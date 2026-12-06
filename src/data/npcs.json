@@ -1,0 +1,21 @@
+[
+  {
+    "id": "aino_baker",
+    "name": "Aino",
+    "district": "harbour",
+    "homeSpawn": "aino_home",
+    "likes": ["fragile"],
+    "heartRewards": [],
+    "lines": [
+      { "stars": 3, "text": "Oh! It's perfect. Not a single crumb out of place!" },
+      { "stars": 3, "text": "You must have floated it here on the wind." },
+      { "stars": 2, "text": "Thank you! A tiny dent, but frosting hides everything." },
+      { "stars": 2, "text": "I'll cut you the first slice." },
+      { "stars": 1, "text": "Ah. It's... more of a cake pile now." },
+      { "stars": 1, "text": "Still tastes the same, I'm sure. Thank you!" },
+      { "stars": 0, "text": "Is that... a pancake? I ordered a cake." },
+      { "stars": 0, "text": "Well. The seagulls will have a feast today." },
+      { "stars": 0, "text": "Thank you for trying. Truly." }
+    ]
+  }
+]

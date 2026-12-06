@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-06 — M2 One delivery, one day
+- Day clock (`sim/day.ts`): `dayLength` in seconds (test day 180 s, `?day=` override; real default `DAY_SECONDS = 900`), golden hour = last 20 %, day ends at sunset and freezes player input. Events (`pickup`, `drop`, `delivered`, `goldenHour`, `sunset`) are appended to `WorldState.events`; the UI reads them, so `sim/` stays DOM-free.
+- Parcels (`sim/parcels.ts`): pick up / drop / deliver with Interact and Drop, one carried parcel per player. The cake is `fragile`: a hard landing while carrying damages it (gliding down or a normal jump is safe). `scoreDelivery` gives 0–3 stars from condition x temperature x timing (temperature and timing are placeholders until M4). Warmth = stars; tips = 5 per star, doubled in golden hour. Unfinished parcels are counted as late mail.
+- Delivery dialogue is sim state (`PlayerState.scene`): Interact advances lines, movement is locked, the clock keeps running. Reactions come from `src/data/npcs.json` (2–3 lines per star rating, 0 stars is funny, not a fail).
+- Seed (`?seed=`) is recorded and picks the recipient from the level's NPCs; with one NPC and no reaction variants yet, every seed currently plays the same.
+- Sky and light (`render/sky.ts`) driven by the day fraction: cold blue by day, orange/pink in golden hour, dusk at sunset.
+- UI (`src/ui/`): morning screen with Start (button, Enter, F or pad X), sun-arc clock with no countdown numbers, prompts with keyboard/gamepad glyphs, dialogue box, golden-hour banner with a Web Audio chime (no assets), fade, results screen with Play again.
+- Tests: 47 Vitest unit tests (clock, scoring, pickup/drop/deliver, fall damage, golden-hour tips, a scripted full 180 s day that is deterministic per seed); Playwright covers the compressed 16 s day: morning, pickup, delivery, dialogue, golden hour, results.
+- Not verified by me: a real 3-minute playthrough by a human, sound on real speakers, 60 fps on real hardware and a real controller. Scoring and sky colours are first guesses.
+- Next: M3 — Online, two players (plan first).
+
 ## 2026-12-06 — M1 Courier moves
 - Courier walks, jumps (coyote time + jump buffer) and glides (hold jump in air; fall speed capped) via a Rapier kinematic character controller; all tuning in `MOVEMENT` (`sim/players.ts`).
 - `InputFrame` (world-space move vector + button bitmask) in `sim/input.ts`; `input/` turns keyboard, mouse and Gamepad API (standard mapping, polled each frame, radial deadzone) into frames. Camera-yaw steps (Q/E, right stick) are separate from sim input.
@@ -9,7 +20,7 @@
 - Tests: 27 Vitest unit tests; first Playwright smoke test (`npm run test:e2e`) with a mocked gamepad walks, teleports to the tower top, glides off and checks the fall-speed cap. CI runs it.
 - Not verified by me: 60 fps on real hardware and a real physical controller (headless software GL only).
 - Note: `window.__onni` debug hook exists in dev and `VITE_E2E` builds only.
-- Next: M2 — One delivery, one day (plan first).
+- Next: M2 — One delivery, one day.
 
 ## 2026-12-06 — M0 Skeleton
 - Vite + TypeScript (strict) + Three.js + Rapier; Vitest.

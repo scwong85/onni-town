@@ -1,0 +1,27 @@
+const CSS = `
+:root { --ink:#33415c; --card:rgba(255,252,247,.94); --accent:#f2a65a; }
+.ui { position:fixed; font-family:system-ui,sans-serif; color:var(--ink); }
+.screen { inset:0; display:flex; align-items:center; justify-content:center; background:rgba(207,230,245,.82); z-index:20; }
+.card { background:var(--card); border-radius:18px; padding:28px 36px; min-width:300px; max-width:460px; box-shadow:0 8px 30px rgba(51,65,92,.25); text-align:center; }
+.card h1 { margin:0 0 4px; font-size:34px; } .card h2 { margin:0 0 8px; font-size:26px; }
+.card p { margin:6px 0; } .muted { opacity:.7; font-size:14px; }
+.btn { margin-top:16px; border:0; border-radius:12px; background:var(--accent); color:#fff; font:600 17px system-ui; padding:10px 26px; cursor:pointer; }
+.btn:hover { filter:brightness(1.07); }
+.stars { color:#f2a65a; letter-spacing:2px; } .stars .off { color:#c9ccd3; }
+.row { display:flex; justify-content:space-between; gap:24px; margin:4px 0; }
+#hud-clock { right:16px; top:14px; width:96px; height:56px; z-index:10; }
+#prompt { left:50%; bottom:90px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; font-size:17px; z-index:10; display:none; }
+#hint { left:12px; bottom:10px; font-size:13px; opacity:.8; z-index:10; }
+#dialogue { left:50%; bottom:40px; transform:translateX(-50%); width:min(560px,90vw); background:var(--card); border-radius:16px; padding:16px 22px; box-shadow:0 6px 24px rgba(51,65,92,.25); z-index:15; display:none; }
+#dialogue .name { font-weight:700; margin-bottom:4px; } #dialogue .text { font-size:19px; min-height:2.4em; }
+#dialogue .next { text-align:right; font-size:13px; opacity:.7; margin-top:6px; }
+#golden-banner { left:50%; top:28px; transform:translateX(-50%); background:#ffd9a0; color:#6a3d12; padding:10px 22px; border-radius:14px; font-weight:700; z-index:12; opacity:0; transition:opacity .6s; pointer-events:none; }
+#golden-banner.show { opacity:1; }
+#fade { inset:0; background:#2a2a48; opacity:0; transition:opacity 1.4s; z-index:18; pointer-events:none; } #fade.on { opacity:.75; }
+`;
+
+export function injectStyles(): void {
+  const el = document.createElement('style');
+  el.textContent = CSS;
+  document.head.appendChild(el);
+}

@@ -17,6 +17,14 @@ export const MOVEMENT = {
   jumpBuffer: 0.1,
 } as const;
 
+export interface Scene {
+  npcId: string;
+  stars: number;
+  /** Index of the line currently shown. */
+  line: number;
+  lineCount: number;
+}
+
 export type MoveMode = 'grounded' | 'airborne' | 'gliding';
 
 export interface PlayerState {
@@ -30,12 +38,19 @@ export interface PlayerState {
   coyote: number;
   jumpBuffer: number;
   jumpHeldPrev: boolean;
+  /** Raw button bits from the previous tick (for press edges). */
+  buttonsPrev: number;
+  /** Speed at which the player touched down this tick; 0 otherwise. */
+  landed: number;
+  /** Active delivery dialogue, which locks this player's movement. */
+  scene: Scene | null;
 }
 
 export function createPlayer(id: number, pos: Vec3): PlayerState {
   return {
     id, pos: { ...pos }, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'airborne',
     grounded: false, coyote: 0, jumpBuffer: 0, jumpHeldPrev: false,
+    buttonsPrev: 0, landed: 0, scene: null,
   };
 }
 
@@ -83,10 +98,13 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.vel.y = Math.max(p.vel.y - M.gravity * dt, -M.terminalFall);
   if (gliding) p.vel.y = Math.max(p.vel.y, -M.glideFall);
 
+  const wasGrounded = p.grounded;
+  const preVy = p.vel.y;
   const desired = { x: p.vel.x * dt, y: p.vel.y * dt, z: p.vel.z * dt };
   const res = body.move(desired);
   p.pos.x += res.movement.x; p.pos.y += res.movement.y; p.pos.z += res.movement.z;
   p.grounded = res.grounded && p.vel.y <= 0;
+  p.landed = !wasGrounded && p.grounded ? Math.max(0, -preVy) : 0;
   if (p.grounded) p.vel.y = 0;
   else if (p.vel.y > 0 && res.movement.y < desired.y - 1e-4) p.vel.y = 0; // bonked a ceiling
   p.vel.x = res.movement.x / dt;

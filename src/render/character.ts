@@ -48,6 +48,13 @@ export class Character {
     this.animator = new Animator({ root, footL, footR, umbrella });
   }
 
+  /** Idle pose for NPCs at a feet-level position. */
+  placeIdle(feet: { x: number; y: number; z: number }, yaw: number, dt: number): void {
+    this.group.position.set(feet.x, feet.y + CAPSULE_CENTER_Y, feet.z);
+    this.group.rotation.y = yaw;
+    this.animator.update('grounded', 0, dt);
+  }
+
   /** Place at the interpolated position and animate from sim state. */
   update(p: PlayerState, pos: { x: number; y: number; z: number }, dt: number): void {
     this.group.position.set(pos.x, pos.y, pos.z);

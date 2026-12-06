@@ -15,4 +15,6 @@ Deploys to GitHub Pages from `main` via `.github/workflows/deploy.yml` (repo Set
 
 ## Controls
 
-WASD / left stick move · Space / A jump, hold in the air to glide · Q E / right stick rotate camera in 45° steps.
+WASD / left stick move · Space / A jump, hold in the air to glide · F / X interact (pick up, deliver, advance dialogue) · G / B drop · Q E / right stick rotate camera in 45° steps.
+
+URL options: `?seed=<n>` day seed, `?day=<seconds>` day length (default 180).
