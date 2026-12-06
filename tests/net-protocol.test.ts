@@ -8,9 +8,9 @@ const snap = (over: Partial<Snapshot> = {}): Snapshot => ({
   players: [0, 1, 2, 3].map((id) => ({
     id, ack: id * 1000 + 7, pos: { x: -12.34 + id, y: 3.21, z: 45.67 }, vel: { x: 5.5, y: -2, z: -3.25 }, facing: -1.2 + id * 0.7,
     mode: (['grounded', 'airborne', 'gliding', 'grounded'] as const)[id]!, grounded: id % 2 === 0, jumpHeldPrev: id === 2,
-    coyote: 0.05, jumpBuffer: 0.02, scene: id === 1 ? { npcId: 'aino_baker', stars: 2, line: 1, lineCount: 3 } : null,
+    coyote: 0.05, jumpBuffer: 0.02, boosting: id === 3, throwCharge: id === 2 ? 0.5 : 0, scene: id === 1 ? { npcId: 'aino_baker', stars: 2, line: 1, lineCount: 3 } : null,
   })),
-  parcels: [{ uid: 0, holder: 2, delivered: false, condition: 0.75, pos: { x: 1, y: 2, z: 3 } }, { uid: 1, holder: null, delivered: true, condition: 0, pos: { x: -4.5, y: 0, z: 9.25 } }],
+  parcels: [{ uid: 0, holder: 2, holder2: 3, delivered: false, flying: false, condition: 0.75, temperature: 0.9, pos: { x: 1, y: 2, z: 3 } }, { uid: 1, holder: null, holder2: null, delivered: true, flying: true, condition: 0, temperature: 0.5, pos: { x: -4.5, y: 0, z: 9.25 } }],
   ...over,
 });
 
@@ -29,10 +29,12 @@ describe('snapshot encoding', () => {
       expect(q.mode).toBe(p.mode); expect(q.grounded).toBe(p.grounded); expect(q.jumpHeldPrev).toBe(p.jumpHeldPrev);
       expect(q.coyote).toBeCloseTo(p.coyote, 2); expect(q.jumpBuffer).toBeCloseTo(p.jumpBuffer, 2);
       expect(q.scene).toEqual(p.scene);
+      expect(q.boosting).toBe(p.boosting); expect(q.throwCharge).toBeCloseTo(p.throwCharge, 2);
     });
-    expect(b.parcels[0]).toMatchObject({ uid: 0, holder: 2, delivered: false });
+    expect(b.parcels[0]).toMatchObject({ uid: 0, holder: 2, holder2: 3, delivered: false, flying: false });
+    expect(b.parcels[0]!.temperature).toBeCloseTo(0.9, 2);
     expect(b.parcels[0]!.condition).toBeCloseTo(0.75, 2);
-    expect(b.parcels[1]).toMatchObject({ uid: 1, holder: null, delivered: true });
+    expect(b.parcels[1]).toMatchObject({ uid: 1, holder: null, holder2: null, delivered: true, flying: true });
     expect(b.parcels[1]!.pos.x).toBeCloseTo(-4.5, 1);
   });
 

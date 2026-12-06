@@ -27,7 +27,7 @@ export function standAt(w: World, x: number, z: number, y = 0): void {
   run(w, 5, frame());
 }
 
-export const parcelPos = () => ({ x: level.parcelSpawn[0], z: level.parcelSpawn[2] });
+export const parcelPos = () => ({ x: level.parcels.cake![0], z: level.parcels.cake![2] });
 export const npcPos = () => ({ x: level.npcs[0]!.pos[0], z: level.npcs[0]!.pos[2] });
 
 /** Walk toward (x, z) with world-space input until within `tol` or `maxTicks`. */

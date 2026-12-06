@@ -1,21 +1,138 @@
 [
-  {
-    "id": "aino_baker",
-    "name": "Aino",
-    "district": "harbour",
-    "homeSpawn": "aino_home",
-    "likes": ["fragile"],
-    "heartRewards": [],
-    "lines": [
-      { "stars": 3, "text": "Oh! It's perfect. Not a single crumb out of place!" },
-      { "stars": 3, "text": "You must have floated it here on the wind." },
-      { "stars": 2, "text": "Thank you! A tiny dent, but frosting hides everything." },
-      { "stars": 2, "text": "I'll cut you the first slice." },
-      { "stars": 1, "text": "Ah. It's... more of a cake pile now." },
-      { "stars": 1, "text": "Still tastes the same, I'm sure. Thank you!" },
-      { "stars": 0, "text": "Is that... a pancake? I ordered a cake." },
-      { "stars": 0, "text": "Well. The seagulls will have a feast today." },
-      { "stars": 0, "text": "Thank you for trying. Truly." }
-    ]
-  }
+ {
+  "id": "aino_baker",
+  "name": "Aino",
+  "district": "harbour",
+  "homeSpawn": "aino_home",
+  "likes": [
+   "fragile"
+  ],
+  "heartRewards": [],
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Oh! It's perfect. Not a single crumb out of place!"
+   },
+   {
+    "stars": 3,
+    "text": "You must have floated it here on the wind."
+   },
+   {
+    "stars": 2,
+    "text": "Thank you! A tiny dent, but frosting hides everything."
+   },
+   {
+    "stars": 2,
+    "text": "I'll cut you the first slice."
+   },
+   {
+    "stars": 1,
+    "text": "Ah. It's... more of a cake pile now."
+   },
+   {
+    "stars": 1,
+    "text": "Still tastes the same, I'm sure. Thank you!"
+   },
+   {
+    "stars": 0,
+    "text": "Is that... a pancake? I ordered a cake."
+   },
+   {
+    "stars": 0,
+    "text": "Well. The seagulls will have a feast today."
+   },
+   {
+    "stars": 0,
+    "text": "Thank you for trying. Truly."
+   }
+  ]
+ },
+ {
+  "id": "old_bram",
+  "name": "Bram",
+  "district": "harbour",
+  "homeSpawn": "old_bram_home",
+  "likes": [
+   "heavy"
+  ],
+  "heartRewards": [],
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Not a scratch! You two carried that like a pair of swans."
+   },
+   {
+    "stars": 3,
+    "text": "Right where I wanted it. Tea?"
+   },
+   {
+    "stars": 2,
+    "text": "A bit scuffed, but it will do nicely."
+   },
+   {
+    "stars": 2,
+    "text": "Good work, both of you."
+   },
+   {
+    "stars": 1,
+    "text": "It's a sofa. I think. Mostly."
+   },
+   {
+    "stars": 1,
+    "text": "I'll sit on it carefully."
+   },
+   {
+    "stars": 0,
+    "text": "Was it supposed to be flat?"
+   },
+   {
+    "stars": 0,
+    "text": "You two should walk in step next time."
+   }
+  ]
+ },
+ {
+  "id": "mrs_pip",
+  "name": "Mrs Pip",
+  "district": "harbour",
+  "homeSpawn": "mrs_pip_home",
+  "likes": [
+   "hot"
+  ],
+  "heartRewards": [],
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Still steaming! Did you throw it across the canal?"
+   },
+   {
+    "stars": 3,
+    "text": "Perfect. Warm hands, warm heart."
+   },
+   {
+    "stars": 2,
+    "text": "Pleasantly warm. Thank you!"
+   },
+   {
+    "stars": 2,
+    "text": "A little cooler than I hoped, but lovely."
+   },
+   {
+    "stars": 1,
+    "text": "Lukewarm soup. Well, it's the thought."
+   },
+   {
+    "stars": 1,
+    "text": "I'll put it back on the stove."
+   },
+   {
+    "stars": 0,
+    "text": "This is a very cold, very sad soup."
+   },
+   {
+    "stars": 0,
+    "text": "Did it take the long way round?"
+   }
+  ]
+ }
 ]

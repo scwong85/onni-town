@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
+import { isDuo } from '../sim/carry';
 import { dayFraction } from '../sim/day';
 import { level } from '../sim/level';
 import type { Vec3 } from '../sim/types';
@@ -30,7 +31,24 @@ export function createRenderer(container: HTMLElement) {
     scene.add(m);
   }
 
+  if (level.water) {
+    const w = new THREE.Mesh(new THREE.BoxGeometry(...level.water.size), toon(level.water.color));
+    w.position.set(...level.water.pos);
+    scene.add(w);
+  }
+
   const characters = new Map<number, Character>();
+  const rings = new Map<number, THREE.Mesh>();
+  const ringFor = (id: number) => {
+    let r = rings.get(id);
+    if (!r) {
+      r = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.07, 6, 24), toon(0xffd34d));
+      r.rotation.x = Math.PI / 2;
+      scene.add(r);
+      rings.set(id, r);
+    }
+    return r;
+  };
   const characterFor = (id: number) => {
     let c = characters.get(id);
     if (!c) { c = new Character(PLAYER_COLORS[id % PLAYER_COLORS.length]); scene.add(c.group); characters.set(id, c); }
@@ -43,18 +61,34 @@ export function createRenderer(container: HTMLElement) {
     return { def: n, character: c };
   });
 
-  // One parcel mesh per parcel (created lazily), plus a bobbing beacon for the next objective.
+  // One mesh per parcel (created lazily from its type), plus a bobbing beacon per parcel for the next objective.
   const parcelMeshes = new Map<number, THREE.Group>();
-  const makeParcel = () => {
+  const beacons = new Map<number, THREE.Mesh>();
+  const box = (w: number, h: number, d: number, color: number, y: number, x = 0) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toon(color));
+    m.position.set(x, y, 0);
+    return m;
+  };
+  const makeParcel = (defId: string) => {
     const g = new THREE.Group();
-    const box = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.5), toon(0xf7d6e0));
-    const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.1, 0.12), toon(0xd9506a));
-    box.position.y = 0.2; ribbon.position.y = 0.2;
-    g.add(box, ribbon);
+    if (defId === 'soup') {
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.3, 14), toon(0xe08a3c));
+      pot.position.y = 0.15;
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.06, 14), toon(0xf2d3a0));
+      lid.position.y = 0.33;
+      g.add(pot, lid);
+    } else if (defId === 'sofa') {
+      g.add(box(1.9, 0.4, 0.8, 0x9b6b8e, 0.3), box(1.9, 0.5, 0.2, 0x84587a, 0.7).translateZ(-0.3), box(0.2, 0.5, 0.8, 0x84587a, 0.55, -0.85), box(0.2, 0.5, 0.8, 0x84587a, 0.55, 0.85));
+    } else {
+      g.add(box(0.5, 0.4, 0.5, 0xf7d6e0, 0.2), box(0.52, 0.1, 0.12, 0xd9506a, 0.2));
+    }
     return g;
   };
-  const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), toon(0xffd34d));
-  scene.add(beacon);
+  const beaconFor = (uid: number) => {
+    let b = beacons.get(uid);
+    if (!b) { b = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), toon(0xffd34d)); scene.add(b); beacons.set(uid, b); }
+    return b;
+  };
 
   const follow = new FollowCamera();
   function resize() {
@@ -79,30 +113,52 @@ export function createRenderer(container: HTMLElement) {
         const c = characterFor(p.id);
         c.group.visible = true;
         c.update(p, pos, dt);
-        if (p.id === localId) follow.update(pos, p.mode === 'gliding', dt);
+        if (p.id === localId) {
+          const duo = state.parcels.some((q) => !q.delivered && (q.holder === localId || q.holder2 === localId) && isDuo(q.defId));
+          follow.update(pos, p.mode === 'gliding' || duo, dt);
+        }
       });
       for (const [id, c] of characters) if (!present.has(id)) c.group.visible = false;
       for (const n of npcs) n.character.placeIdle({ x: n.def.pos[0], y: n.def.pos[1], z: n.def.pos[2] }, 0, dt);
+      state.players.forEach((p, i) => {
+        const r = ringFor(p.id);
+        r.visible = p.boosting;
+        const pos = positions[i] ?? p.pos;
+        r.position.set(pos.x, pos.y - 0.85, pos.z);
+      });
 
       const bob = Math.sin(time * 3) * 0.08;
-      beacon.visible = false;
       for (const pr of state.parcels) {
         let mesh = parcelMeshes.get(pr.uid);
-        if (!mesh) { mesh = makeParcel(); parcelMeshes.set(pr.uid, mesh); scene.add(mesh); }
+        if (!mesh) { mesh = makeParcel(pr.defId); parcelMeshes.set(pr.uid, mesh); scene.add(mesh); }
         mesh.visible = !pr.delivered;
-        const holder = pr.holder === null ? undefined : state.players.find((p) => p.id === pr.holder);
-        if (holder) {
+        const a = pr.holder === null ? undefined : state.players.find((p) => p.id === pr.holder);
+        const b = pr.holder2 === null ? undefined : state.players.find((p) => p.id === pr.holder2);
+        mesh.rotation.set(0, 0, 0);
+        if (a && b) {
+          const ca = characterFor(a.id).group.position, cb = characterFor(b.id).group.position;
+          mesh.position.set((ca.x + cb.x) / 2, (ca.y + cb.y) / 2 - 0.85, (ca.z + cb.z) / 2);
+          mesh.rotation.y = Math.atan2(-(cb.z - ca.z), cb.x - ca.x);
+          // Mismatched walking makes it wobble.
+          const wob = Math.min(1, Math.hypot(a.vel.x - b.vel.x, a.vel.z - b.vel.z) / 6);
+          mesh.rotation.z = Math.sin(time * 14) * 0.12 * wob;
+        } else if (a ?? b) {
+          const holder = (a ?? b)!;
           const c = characterFor(holder.id).group.position;
           mesh.position.set(c.x + Math.sin(holder.facing) * 0.5, c.y - 0.75, c.z + Math.cos(holder.facing) * 0.5);
           mesh.rotation.y = holder.facing;
         } else {
           mesh.position.set(pr.pos.x, pr.pos.y, pr.pos.z);
-          mesh.rotation.y = 0;
+          if (pr.flying) { mesh.rotation.x = time * 9; mesh.position.y += 0.2; }
         }
-        if (!pr.delivered && pr.holder === null) {
+        const beacon = beaconFor(pr.uid);
+        beacon.visible = false;
+        beacon.rotation.y = time * 2;
+        const heldByLocal = pr.holder === localId || pr.holder2 === localId;
+        if (!pr.delivered && pr.holder === null && pr.holder2 === null && !pr.flying) {
           beacon.visible = true;
-          beacon.position.set(pr.pos.x, pr.pos.y + 1.1 + bob, pr.pos.z);
-        } else if (!pr.delivered && pr.holder === localId) {
+          beacon.position.set(pr.pos.x, pr.pos.y + (isDuo(pr.defId) ? 1.6 : 1.1) + bob, pr.pos.z);
+        } else if (!pr.delivered && heldByLocal) {
           const npc = npcs.find((n) => n.def.id === pr.recipientId);
           if (npc) {
             beacon.visible = true;
@@ -110,7 +166,6 @@ export function createRenderer(container: HTMLElement) {
           }
         }
       }
-      beacon.rotation.y = time * 2;
       effect.render(scene, follow.camera);
     },
   };

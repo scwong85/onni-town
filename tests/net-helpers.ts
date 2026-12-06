@@ -26,11 +26,11 @@ export interface Rig {
   addGuest(name?: string): GuestSession;
 }
 
-export async function makeRig(link: LinkOptions, opts: { dayLength?: number; guests?: number; started?: boolean } = {}): Promise<Rig> {
+export async function makeRig(link: LinkOptions, opts: { dayLength?: number; guests?: number; started?: boolean; parcels?: string[] } = {}): Promise<Rig> {
   await initPhysics();
   const clock = new VirtualClock();
   const net = new LoopbackNetwork(clock, link);
-  const world = await createWorld(11, 1, { dayLength: opts.dayLength ?? 600 });
+  const world = await createWorld(11, 1, { dayLength: opts.dayLength ?? 600, parcels: opts.parcels });
   const host = new HostSession(world, { name: 'Host' });
   host.attach(net.join('host'));
   const rig: Rig = {

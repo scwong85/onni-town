@@ -11,6 +11,11 @@ const CSS = `
 .row { display:flex; justify-content:space-between; gap:24px; margin:4px 0; }
 #hud-clock { right:16px; top:14px; width:96px; height:56px; z-index:10; }
 #prompt { left:50%; bottom:90px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; font-size:17px; z-index:10; display:none; }
+#charge { left:50%; bottom:140px; transform:translateX(-50%); width:160px; height:10px; background:var(--card); border-radius:6px; overflow:hidden; z-index:10; display:none; }
+#charge i { display:block; height:100%; background:#d9506a; }
+#thermo { right:16px; top:84px; background:var(--card); padding:6px 12px; border-radius:10px; font-size:14px; z-index:10; display:none; }
+#thermo .bar { display:inline-block; width:70px; height:8px; background:#33415c33; border-radius:4px; vertical-align:middle; margin-left:6px; overflow:hidden; }
+#thermo .bar i { display:block; height:100%; background:#e08a3c; }
 #hint { left:12px; bottom:10px; font-size:13px; opacity:.8; z-index:10; }
 #dialogue { left:50%; bottom:40px; transform:translateX(-50%); width:min(560px,90vw); background:var(--card); border-radius:16px; padding:16px 22px; box-shadow:0 6px 24px rgba(51,65,92,.25); z-index:15; display:none; }
 #dialogue .name { font-weight:700; margin-bottom:4px; } #dialogue .text { font-size:19px; min-height:2.4em; }

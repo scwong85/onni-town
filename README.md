@@ -25,3 +25,10 @@ Click **Invite friends** on the morning screen to copy a share link (`?room=CODE
 
 - `VITE_TURN_ENDPOINT` (optional): URL of the TURN-credentials Worker (`worker/turn-credentials.js`). Without it, only STUN is used and some networks will not connect.
 - E2E/dev only (`VITE_E2E=1`): `?net=bc` (BroadcastChannel transport), `lat=` / `jit=` simulated one-way latency and jitter in ms, `host=1`, `name=`.
+
+## Co-op verbs (M4)
+
+- **Throw:** hold left mouse / right trigger, release to throw; a teammate in front is auto-aimed. **Catch:** Interact while it is in the air.
+- **Two-person parcels (sofa):** Interact to lift one end, a friend Interacts to grab the other; walk the same way. Drop with G / B.
+- **Boost:** stand still holding Interact; a friend who jumps next to you goes much higher.
+- Debug: `?parcels=cake,soup,sofa` chooses the day's parcels.

@@ -13,9 +13,11 @@ export interface ViewPlayer {
   facing: number;
   mode: MoveMode;
   scene: Scene | null;
+  boosting: boolean;
+  throwCharge: number;
 }
 
-export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'holder' | 'delivered' | 'pos'>;
+export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos'>;
 
 export interface ViewState {
   /** May be fractional on a guest (interpolated). */

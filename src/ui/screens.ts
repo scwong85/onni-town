@@ -14,7 +14,6 @@ const starString = (n: number) => `<span class="stars">${'★'.repeat(n)}<span c
 
 export interface MorningOptions {
   parcelName: string;
-  npcName: string;
   dayMinutes: number;
   role: 'host' | 'guest';
   /** Host only: create a room and resolve with the invite link. */
@@ -37,7 +36,7 @@ export function showMorning(o: MorningOptions): MorningUi {
     <h1>Onni town</h1>
     <p class="muted">Morning at the post office</p>
     <p>Forecast: <b>clear</b></p>
-    <p>Today: <b>${o.parcelName}</b> for <b>${o.npcName}</b></p>
+    <p>Today: <b>${o.parcelName}</b></p>
     <p class="muted">The day lasts about ${o.dayMinutes} minute${o.dayMinutes === 1 ? '' : 's'}. Read the time from the sky.</p>
     <p id="lobby-status" class="muted"></p>
     <div id="invite" style="display:none">

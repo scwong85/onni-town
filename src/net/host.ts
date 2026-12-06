@@ -2,7 +2,7 @@ import { TICK_DT } from '../sim/constants';
 import type { InputFrame } from '../sim/input';
 import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
-import { addPlayer, removePlayer, update, type World, type WorldEvent } from '../sim/world';
+import { addPlayer, removePlayer, setParcels, update, type World, type WorldEvent } from '../sim/world';
 import { InputQueue } from './inputQueue';
 import {
   decodeInputs, encodeSnapshot, isReliableMsg, packetKind, PROTOCOL_VERSION, SNAPSHOT_EVERY,
@@ -47,10 +47,16 @@ export class HostSession implements Session {
     t.onPeerLeave((id) => this.onPeerLeave(id));
   }
 
-  start(): void {
+  /** Start the day. `parcelIds` picks the day's parcels (guests learn them from the start message). */
+  start(parcelIds?: readonly string[]): void {
     if (this.started) return;
     this.started = true;
-    this.sendAll({ t: 'start' });
+    if (parcelIds) setParcels(this.world, parcelIds);
+    this.sendAll({ t: 'start', parcels: this.parcelInfo() });
+  }
+
+  private parcelInfo(): ParcelInfo[] {
+    return this.world.state.parcels.map((p) => ({ uid: p.uid, defId: p.defId, recipientId: p.recipientId }));
   }
 
   private sendAll(msg: ReliableMsg): void {
@@ -71,7 +77,7 @@ export class HostSession implements Session {
     this.peerPlayer.set(from, id);
     this.queues.set(id, new InputQueue());
     const s = this.world.state;
-    const parcels: ParcelInfo[] = s.parcels.map((p) => ({ uid: p.uid, defId: p.defId, recipientId: p.recipientId }));
+    const parcels = this.parcelInfo();
     this.transport.sendReliable(from, {
       t: 'welcome', pid: id, seed: s.day.seed, dayLength: s.day.dayLength, started: this.started, tick: s.tick,
       parcels, deliveries: s.deliveries, roster: [...this.roster],
@@ -126,8 +132,12 @@ export class HostSession implements Session {
       players: s.players.filter((p) => p.active).map((p) => ({
         id: p.id, ack: acks.get(p.id) ?? 0, pos: p.pos, vel: p.vel, facing: p.facing, mode: p.mode, grounded: p.grounded,
         jumpHeldPrev: p.jumpHeldPrev, coyote: p.coyote, jumpBuffer: p.jumpBuffer, scene: p.scene,
+        boosting: p.boosting, throwCharge: p.throwCharge,
       })),
-      parcels: s.parcels.map((c) => ({ uid: c.uid, holder: c.holder, delivered: c.delivered, condition: c.condition, pos: c.pos })),
+      parcels: s.parcels.map((c) => ({
+        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, condition: c.condition,
+        temperature: c.temperature, pos: c.pos,
+      })),
     };
   }
 

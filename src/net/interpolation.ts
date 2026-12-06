@@ -14,9 +14,11 @@ const lerpVec = (a: Vec3, b: Vec3, t: number): Vec3 => ({ x: lerp(a.x, b.x, t), 
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
 
 export interface InterpPlayer {
-  id: number; pos: Vec3; vel: Vec3; facing: number; mode: MoveMode; scene: Scene | null;
+  id: number; pos: Vec3; vel: Vec3; facing: number; mode: MoveMode; scene: Scene | null; boosting: boolean; throwCharge: number;
 }
-export interface InterpParcel { uid: number; holder: number | null; delivered: boolean; condition: number; pos: Vec3 }
+export interface InterpParcel {
+  uid: number; holder: number | null; holder2: number | null; delivered: boolean; flying: boolean; condition: number; temperature: number; pos: Vec3;
+}
 export interface Interpolated { tick: number; ended: boolean; players: InterpPlayer[]; parcels: InterpParcel[] }
 
 /**
@@ -80,17 +82,20 @@ export class SnapshotInterpolator {
       const pa = a.players.find((p) => p.id === id), pb = b.players.find((p) => p.id === id);
       const n = (nearest.players.find((p) => p.id === id) ?? pb ?? pa)!;
       if (pa && pb) {
-        players.push({ id, pos: lerpVec(pa.pos, pb.pos, t), vel: lerpVec(pa.vel, pb.vel, t), facing: lerpAngle(pa.facing, pb.facing, t), mode: n.mode, scene: n.scene });
+        players.push({ id, pos: lerpVec(pa.pos, pb.pos, t), vel: lerpVec(pa.vel, pb.vel, t), facing: lerpAngle(pa.facing, pb.facing, t), mode: n.mode, scene: n.scene, boosting: n.boosting, throwCharge: n.throwCharge });
       } else {
         const p = (pa ?? pb) as SnapPlayer;
-        players.push({ id, pos: p.pos, vel: p.vel, facing: p.facing, mode: p.mode, scene: p.scene });
+        players.push({ id, pos: p.pos, vel: p.vel, facing: p.facing, mode: p.mode, scene: p.scene, boosting: p.boosting, throwCharge: p.throwCharge });
       }
     }
     const parcels: InterpParcel[] = [];
     for (const pb of b.parcels) {
       const pa = a.parcels.find((p) => p.uid === pb.uid) as SnapParcel | undefined;
       const n = nearest.parcels.find((p) => p.uid === pb.uid) ?? pb;
-      parcels.push({ uid: pb.uid, holder: n.holder, delivered: n.delivered, condition: n.condition, pos: pa ? lerpVec(pa.pos, pb.pos, t) : pb.pos });
+      parcels.push({
+        uid: pb.uid, holder: n.holder, holder2: n.holder2, delivered: n.delivered, flying: n.flying, condition: n.condition, temperature: n.temperature,
+        pos: pa ? lerpVec(pa.pos, pb.pos, t) : pb.pos,
+      });
     }
     return { tick: lerp(a.tick, b.tick, t), ended: nearest.ended, players, parcels };
   }

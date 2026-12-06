@@ -1,4 +1,5 @@
 import type { InputFrame } from '../sim/input';
+import { movementMods } from '../sim/carry';
 import { level } from '../sim/level';
 import type { Scene } from '../sim/players';
 import type { Vec3 } from '../sim/types';
@@ -16,6 +17,10 @@ import type { PeerId, Transport } from './transport';
 export type GuestPhase = 'connecting' | 'lobby' | 'playing' | 'ended' | 'hostLeft' | 'rejected';
 
 const HELLO_RETRY_MS = 1000;
+const spawnOf = (defId: string): Vec3 => {
+  const [x, y, z] = level.parcels[defId] ?? level.parcels.cake!;
+  return { x, y, z };
+};
 
 /** Guest: sends inputs, predicts its own courier, renders everything else from host snapshots. */
 export class GuestSession implements Session {
@@ -77,7 +82,7 @@ export class GuestSession implements Session {
         if (from === this.hostId) this.roster = raw.roster;
         break;
       case 'start':
-        if (from === this.hostId && this.phase === 'lobby') this.phase = 'playing';
+        if (from === this.hostId && this.phase === 'lobby') { this.parcelInfo = raw.parcels; this.phase = 'playing'; }
         break;
       case 'event':
         if (from !== this.hostId) return;
@@ -106,7 +111,10 @@ export class GuestSession implements Session {
     const seq = ++this.seq;
     const frame = { ...sample(seq), tick: seq };
     const locked = this.lastSelf?.scene != null;
-    this.predictor.step(frame, locked);
+    // Same carry/boost rules as the host, from the latest snapshot (partner positions are one trip old).
+    const latest = this.interp.latest;
+    const mods = latest ? movementMods(this.predictor.state, latest.players, latest.parcels.map((c) => ({ ...c, defId: this.parcelInfo.find((i) => i.uid === c.uid)?.defId ?? '' }))) : undefined;
+    this.predictor.step(frame, locked, mods);
     this.recent.push(frame);
     if (this.recent.length > INPUT_REDUNDANCY) this.recent.shift();
     this.transport.sendUnreliable(this.hostId, encodeInputs(this.recent));
@@ -126,8 +134,9 @@ export class GuestSession implements Session {
       const s = sample?.parcels.find((p) => p.uid === info.uid);
       return {
         uid: info.uid, defId: info.defId, recipientId: info.recipientId,
-        condition: s?.condition ?? 1, holder: s?.holder ?? null, delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === info.uid),
-        pos: s?.pos ?? { x: level.parcelSpawn[0], y: level.parcelSpawn[1], z: level.parcelSpawn[2] },
+        condition: s?.condition ?? 1, temperature: s?.temperature ?? 0.5, holder: s?.holder ?? null, holder2: s?.holder2 ?? null,
+        flying: s?.flying ?? false, delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === info.uid),
+        pos: s?.pos ?? spawnOf(info.defId),
       };
     });
     const players: ViewPlayer[] = [];
@@ -143,6 +152,7 @@ export class GuestSession implements Session {
           facing: local && pr ? pr.state.facing : p.facing,
           mode: local && pr ? pr.state.mode : p.mode,
           scene: local ? (this.lastSelf?.scene ?? null) : p.scene,
+          boosting: p.boosting, throwCharge: p.throwCharge,
         });
         positions.push(local && pr ? pr.renderPos(alpha) : p.pos);
       }
@@ -150,7 +160,7 @@ export class GuestSession implements Session {
       // Lobby / before the first snapshot: everyone idles at their spawn point.
       for (const r of this.roster) {
         const pos = { x: level.spawn[0] + r.id * 1.5, y: level.spawn[1] - 0.08, z: level.spawn[2] };
-        players.push({ id: r.id, name: r.name, pos, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'grounded', scene: null as Scene | null });
+        players.push({ id: r.id, name: r.name, pos, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'grounded', scene: null as Scene | null, boosting: false, throwCharge: 0 });
         positions.push(pos);
       }
     }

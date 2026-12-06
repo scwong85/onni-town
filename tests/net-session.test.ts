@@ -149,7 +149,7 @@ describe('gameplay over the network', () => {
     const rig = await makeRig({ latencyMs: 150, jitterMs: 20, seed: 4, orderedUnreliable: true }, { dayLength: 60 });
     const g = rig.guests[0]!;
     const waypoints: [number, number][] = [
-      [level.parcelSpawn[0], level.parcelSpawn[2] + 0.5], [-14, 10], [-14, -9], [level.npcs[0]!.pos[0] - 0.5, level.npcs[0]!.pos[2] + 1],
+      [level.parcels.cake![0], level.parcels.cake![2] + 0.5], [-14, 10], [-14, -9], [level.npcs[0]!.pos[0] - 0.5, level.npcs[0]!.pos[2] + 1],
     ];
     let wp = 0, phase: 'walk' | 'pressed' = 'walk', pressTick = 0, pressedWp = -1;
     let interactions = 0;

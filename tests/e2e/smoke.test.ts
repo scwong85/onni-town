@@ -55,6 +55,18 @@ const state = (page: Page) =>
     return { mode: p.mode, pos: { ...p.pos }, vel: { ...p.vel }, parcel: { ...s.parcels[0]! } };
   });
 
+const netOf = (page: Page) => page.evaluate(() => (window as any).__onni.net());
+const viewOf = (page: Page) => page.evaluate(() => {
+  const v = (window as any).__onni.view();
+  return {
+    tick: v.tick as number,
+    phase: v.day.phase as string,
+    players: v.players.map((p: any) => ({ id: p.id, name: p.name, pos: { ...p.pos }, mode: p.mode })) as { id: number; name: string; pos: Vec; mode: string }[],
+    delivered: v.deliveries.length as number,
+  };
+});
+
+
 beforeAll(async () => {
   process.env.VITE_E2E = '1';
   await build({ logLevel: 'warn', base: '/', build: { outDir: 'dist-e2e', emptyOutDir: true } });
@@ -75,7 +87,7 @@ afterAll(async () => {
 describe('M1 movement', () => {
   let page: Page, errors: string[];
   beforeAll(async () => {
-    ({ page, errors } = await open(`${BASE}?seed=1`));
+    ({ page, errors } = await open(`${BASE}?seed=1&parcels=cake`));
     await snap(page, '0-morning');
     await page.click('#start-day');
   });
@@ -124,14 +136,13 @@ describe('M1 movement', () => {
 describe('M2 one delivery, one day', () => {
   let page: Page, errors: string[];
   beforeAll(async () => {
-    ({ page, errors } = await open(`${BASE}?seed=5&day=16`));
+    ({ page, errors } = await open(`${BASE}?seed=5&day=16&parcels=cake`));
   });
   afterAll(() => page?.close());
 
   it('shows the morning screen with the day\'s parcel and waits for Start', async () => {
     const text = await page.textContent('#morning');
-    expect(text).toContain('Birthday cake');
-    expect(text).toContain('Aino');
+    expect(text).toContain('birthday cake');
     const t0 = await page.evaluate(() => (window as any).__onni.world.state.tick);
     await page.waitForTimeout(400);
     expect(await page.evaluate(() => (window as any).__onni.world.state.tick)).toBe(t0);
@@ -177,19 +188,8 @@ describe('M3 online: host and guest in two pages, 150 ms simulated latency each 
   let host: Page, guest: Page, hostErrors: string[], guestErrors: string[];
   const room = 'E2EROOM1';
   const lat = 'lat=150&jit=20';
-  const netOf = (page: Page) => page.evaluate(() => (window as any).__onni.net());
-  const viewOf = (page: Page) => page.evaluate(() => {
-    const v = (window as any).__onni.view();
-    return {
-      tick: v.tick as number,
-      phase: v.day.phase as string,
-      players: v.players.map((p: any) => ({ id: p.id, name: p.name, pos: { ...p.pos }, mode: p.mode })) as { id: number; name: string; pos: Vec; mode: string }[],
-      delivered: v.deliveries.length as number,
-    };
-  });
-
   beforeAll(async () => {
-    ({ page: host, errors: hostErrors } = await open(`${BASE}?net=bc&room=${room}&host=1&${lat}&seed=5&day=40&name=Host`));
+    ({ page: host, errors: hostErrors } = await open(`${BASE}?net=bc&room=${room}&host=1&${lat}&seed=5&day=40&parcels=cake&name=Host`));
     ({ page: guest, errors: guestErrors } = await open(`${BASE}?net=bc&room=${room}&${lat}&name=Mika`));
   });
   afterAll(async () => { await host?.close(); await guest?.close(); });
@@ -278,7 +278,7 @@ describe('M3 online: host and guest in two pages, 150 ms simulated latency each 
 describe('M3 online: host leaves', () => {
   it('the guest sees "The post office closed early"', async () => {
     const room = 'E2EROOM2';
-    const { page: host } = await open(`${BASE}?net=bc&room=${room}&host=1&day=40&seed=2`);
+    const { page: host } = await open(`${BASE}?net=bc&room=${room}&host=1&day=40&seed=2&parcels=cake`);
     const { page: guest, errors } = await open(`${BASE}?net=bc&room=${room}`);
     await host.waitForFunction(() => document.querySelector('#roster')?.textContent?.includes('Courier'), undefined, { timeout: 20_000 });
     await host.click('#start-day');
@@ -289,5 +289,110 @@ describe('M3 online: host leaves', () => {
     await snap(guest, '12-host-left');
     expect(errors).toEqual([]);
     await guest.close();
+  });
+});
+
+describe('M4 co-op: relay a hot soup across the canal and carry a sofa, two pages at 150 ms', () => {
+  let host: Page, guest: Page, hostErrors: string[], guestErrors: string[];
+  const room = 'E2EROOM3';
+  const parcels = (page: Page) => page.evaluate(() => (window as any).__onni.view().parcels as { defId: string; holder: number | null; holder2: number | null; delivered: boolean; temperature: number; condition: number }[]);
+  const soup = async (page: Page) => (await parcels(page)).find((p) => p.defId === 'soup')!;
+  const sofa = async (page: Page) => (await parcels(page)).find((p) => p.defId === 'sofa')!;
+  const tpGuest = (x: number, z: number) => host.evaluate(([a, b]) => (window as any).__onni.teleport(a, 0.92, b, 1), [x, z] as const);
+  const tpHost = (x: number, z: number) => teleport(host, x, 0.92, z);
+
+  beforeAll(async () => {
+    ({ page: host, errors: hostErrors } = await open(`${BASE}?net=bc&room=${room}&host=1&lat=150&jit=20&seed=3&day=60&parcels=soup,sofa&name=Host`));
+    ({ page: guest, errors: guestErrors } = await open(`${BASE}?net=bc&room=${room}&lat=150&jit=20&name=Mika`));
+    await host.waitForFunction(() => document.querySelector('#roster')?.textContent?.includes('Mika'), undefined, { timeout: 20_000 });
+    await host.click('#start-day');
+    await guest.waitForFunction(() => (window as any).__onni.net().predictor, undefined, { timeout: 20_000 });
+    await host.waitForTimeout(1000);
+  });
+  afterAll(async () => { await host?.close(); await guest?.close(); });
+
+  it('the host throws the soup across the canal and the guest catches it hot', async () => {
+    for (let i = 0; i < 6 && (await soup(host)).holder !== 0; i++) {
+      await tpHost(3.4, 9);
+      await host.waitForTimeout(400);
+      await tap(host, 2);
+    }
+    expect((await soup(host)).holder).toBe(0);
+    await tpHost(0, -21);
+    await tpGuest(0, -37);
+    await host.waitForTimeout(800);
+    await setPad(host, [0, -1, 0, 0]); // face the canal
+    await host.waitForTimeout(120);
+    await setPad(host, [0, 0, 0, 0]);
+    await snap(host, '13-before-throw');
+    await setPad(host, [0, 0, 0, 0], [7]); // hold throw (right trigger)
+    await host.waitForTimeout(500);
+    await setPad(host, [0, 0, 0, 0]);
+    // the guest taps Interact while the soup is in the air
+    for (let i = 0; i < 40 && (await soup(host)).holder !== 1; i++) {
+      await setPad(guest, [0, 0, 0, 0], [2]);
+      await guest.waitForTimeout(60);
+      await setPad(guest, [0, 0, 0, 0]);
+      await guest.waitForTimeout(60);
+    }
+    const s = await soup(host);
+    expect(s.holder).toBe(1);
+    expect(s.temperature).toBeGreaterThan(0.8);
+    await guest.waitForFunction(() => (window as any).__onni.view().parcels.find((p: any) => p.defId === 'soup').holder === 1, undefined, { timeout: 10_000 });
+    await snap(guest, '14-soup-caught');
+  });
+
+  it('the guest delivers the soup to Mrs Pip', async () => {
+    await tpGuest(1, -51);
+    await guest.waitForTimeout(600);
+    for (let i = 0; i < 5 && !(await soup(host)).delivered; i++) await tap(guest, 2);
+    expect((await soup(host)).delivered).toBe(true);
+    await guest.waitForFunction(() => (window as any).__onni.view().deliveries.length === 1, undefined, { timeout: 10_000 });
+    expect(await guest.textContent('#dialogue')).toContain('Mrs Pip');
+    for (let i = 0; i < 4; i++) await tap(guest, 2); // close the dialogue
+  });
+
+  it('both lift the sofa, walk together and deliver it to Old Bram', async () => {
+    await tpHost(-0.6, 17);
+    await tpGuest(1.2, 17);
+    await host.waitForTimeout(600);
+    for (let i = 0; i < 6 && (await sofa(host)).holder === null; i++) await tap(host, 2);
+    for (let i = 0; i < 6 && (await sofa(host)).holder2 === null; i++) await tap(guest, 2);
+    await host.waitForFunction(() => { const s = (window as any).__onni.view().parcels.find((p: any) => p.defId === 'sofa'); return s.holder !== null && s.holder2 !== null; }, undefined, { timeout: 10_000 });
+    await snap(guest, '15-sofa-lifted');
+    const g0 = (await netOf(guest)).predictor.pos;
+    await setPad(host, [-1, 0, 0, 0]);
+    await setPad(guest, [-1, 0, 0, 0]);
+    await host.waitForTimeout(1500);
+    await setPad(host, [0, 0, 0, 0]);
+    await setPad(guest, [0, 0, 0, 0]);
+    await guest.waitForTimeout(800);
+    const g1 = (await netOf(guest)).predictor.pos;
+    expect(g0.x - g1.x).toBeGreaterThan(2);
+    const v = await viewOf(host);
+    const [a, b] = [v.players[0]!.pos, v.players[1]!.pos];
+    expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(3.2);
+    await snap(guest, '16-sofa-carried');
+    await tpHost(-14 + 0.8, -12 + 0.5);
+    await tpGuest(-14 + 2.2, -12 + 0.5);
+    await host.waitForTimeout(600);
+    for (let i = 0; i < 4 && !(await sofa(host)).delivered; i++) await tap(host, 2);
+    expect((await sofa(host)).delivered).toBe(true);
+    await guest.waitForFunction(() => (window as any).__onni.view().deliveries.length === 2, undefined, { timeout: 10_000 });
+  });
+
+  it('sunset shows the same results on both pages, with the soup and sofa delivered', async () => {
+    await host.waitForSelector('#results', { timeout: 200_000 });
+    await guest.waitForSelector('#results', { timeout: 30_000 });
+    for (const page of [host, guest]) {
+      expect(await page.textContent('#res-late')).toBe('0');
+      expect(Number(await page.textContent('#res-stars'))).toBeGreaterThanOrEqual(4);
+    }
+    await snap(guest, '17-results');
+  }, 260_000);
+
+  it('no console errors on either page', () => {
+    expect(hostErrors).toEqual([]);
+    expect(guestErrors).toEqual([]);
   });
 });
