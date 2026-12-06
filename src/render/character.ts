@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CAPSULE_CENTER_Y } from '../sim/physics';
-import type { PlayerState } from '../sim/players';
+import type { ViewPlayer } from '../sim/view';
 import { Animator } from './animator';
 import { toon } from './toon';
 
@@ -56,7 +56,7 @@ export class Character {
   }
 
   /** Place at the interpolated position and animate from sim state. */
-  update(p: PlayerState, pos: { x: number; y: number; z: number }, dt: number): void {
+  update(p: Pick<ViewPlayer, 'facing' | 'mode' | 'vel'>, pos: { x: number; y: number; z: number }, dt: number): void {
     this.group.position.set(pos.x, pos.y, pos.z);
     let d = p.facing - this.yaw;
     d = Math.atan2(Math.sin(d), Math.cos(d));

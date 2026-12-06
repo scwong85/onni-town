@@ -1,0 +1,97 @@
+import type { MoveMode, Scene } from '../sim/players';
+import type { Vec3 } from '../sim/types';
+import { TICK_RATE } from '../sim/constants';
+import type { SnapParcel, SnapPlayer, Snapshot } from './protocol';
+
+export const INTERP_DELAY_MS = 100;
+const WINDOW = 40; // snapshots (~2 s) used to estimate the least-delayed arrival and the jitter
+const SNAPSHOT_INTERVAL_MS = 50;
+const MAX_DELAY_MS = 300;
+
+const tickMs = (tick: number) => (tick * 1000) / TICK_RATE;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const lerpVec = (a: Vec3, b: Vec3, t: number): Vec3 => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t) });
+const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+
+export interface InterpPlayer {
+  id: number; pos: Vec3; vel: Vec3; facing: number; mode: MoveMode; scene: Scene | null;
+}
+export interface InterpParcel { uid: number; holder: number | null; delivered: boolean; condition: number; pos: Vec3 }
+export interface Interpolated { tick: number; ended: boolean; players: InterpPlayer[]; parcels: InterpParcel[] }
+
+/**
+ * Buffers host snapshots and renders ~100 ms behind. The render clock runs on the local clock and is
+ * slewed (never jumped) toward "host time as seen by the least-delayed recent packet, minus the delay",
+ * so arrival jitter does not show up as motion jitter.
+ */
+export class SnapshotInterpolator {
+  private snaps: Snapshot[] = [];
+  private offsets: number[] = [];
+  private base = 0;
+  private renderMs = NaN;
+  private delay: number;
+  hardResyncs = 0;
+
+  constructor(readonly delayMs = INTERP_DELAY_MS) { this.delay = delayMs; }
+
+  /** Current buffer: at least `delayMs`, grown to cover measured arrival jitter plus one snapshot interval. */
+  get currentDelayMs(): number { return this.delay; }
+
+  get latest(): Snapshot | undefined { return this.snaps[this.snaps.length - 1]; }
+
+  push(s: Snapshot, nowMs: number): void {
+    const last = this.latest;
+    if (last && s.tick <= last.tick) return; // stale or duplicate
+    this.snaps.push(s);
+    this.offsets.push(tickMs(s.tick) - nowMs);
+    if (this.offsets.length > WINDOW) this.offsets.shift();
+    this.base = Math.max(...this.offsets);
+    const spread = this.base - Math.min(...this.offsets);
+    this.delay = Math.min(MAX_DELAY_MS, Math.max(this.delayMs, SNAPSHOT_INTERVAL_MS + spread + 10));
+    if (Number.isNaN(this.renderMs)) this.renderMs = nowMs + this.base - this.delay;
+  }
+
+  advance(nowMs: number, dtMs: number): void {
+    if (Number.isNaN(this.renderMs)) return;
+    this.renderMs += dtMs;
+    const target = nowMs + this.base - this.delay;
+    const diff = target - this.renderMs;
+    if (Math.abs(diff) > 300) { this.renderMs = target; this.hardResyncs++; }
+    else this.renderMs += Math.max(-0.04 * dtMs, Math.min(0.04 * dtMs, diff));
+  }
+
+  sample(): Interpolated | null {
+    if (this.snaps.length === 0 || Number.isNaN(this.renderMs)) return null;
+    let i = -1;
+    for (let k = 0; k < this.snaps.length; k++) if (tickMs(this.snaps[k]!.tick) <= this.renderMs) i = k;
+    if (i > 1) { this.snaps.splice(0, i - 1); i -= i - 1; }
+    const a = this.snaps[Math.max(i, 0)]!;
+    const b = this.snaps[i + 1];
+    if (!b || i < 0) return this.convert(a, a, 0);
+    const t = Math.min(1, Math.max(0, (this.renderMs - tickMs(a.tick)) / (tickMs(b.tick) - tickMs(a.tick))));
+    return this.convert(a, b, t);
+  }
+
+  private convert(a: Snapshot, b: Snapshot, t: number): Interpolated {
+    const nearest = t < 0.5 ? a : b;
+    const ids = new Set<number>([...a.players.map((p) => p.id), ...b.players.map((p) => p.id)]);
+    const players: InterpPlayer[] = [];
+    for (const id of [...ids].sort((x, y) => x - y)) {
+      const pa = a.players.find((p) => p.id === id), pb = b.players.find((p) => p.id === id);
+      const n = (nearest.players.find((p) => p.id === id) ?? pb ?? pa)!;
+      if (pa && pb) {
+        players.push({ id, pos: lerpVec(pa.pos, pb.pos, t), vel: lerpVec(pa.vel, pb.vel, t), facing: lerpAngle(pa.facing, pb.facing, t), mode: n.mode, scene: n.scene });
+      } else {
+        const p = (pa ?? pb) as SnapPlayer;
+        players.push({ id, pos: p.pos, vel: p.vel, facing: p.facing, mode: p.mode, scene: p.scene });
+      }
+    }
+    const parcels: InterpParcel[] = [];
+    for (const pb of b.parcels) {
+      const pa = a.parcels.find((p) => p.uid === pb.uid) as SnapParcel | undefined;
+      const n = nearest.parcels.find((p) => p.uid === pb.uid) ?? pb;
+      parcels.push({ uid: pb.uid, holder: n.holder, delivered: n.delivered, condition: n.condition, pos: pa ? lerpVec(pa.pos, pb.pos, t) : pb.pos });
+    }
+    return { tick: lerp(a.tick, b.tick, t), ended: nearest.ended, players, parcels };
+  }
+}

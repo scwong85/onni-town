@@ -2,14 +2,17 @@ import * as THREE from 'three';
 import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 import { dayFraction } from '../sim/day';
 import { level } from '../sim/level';
-import type { Vec3, WorldState } from '../sim/world';
+import type { Vec3 } from '../sim/types';
+import type { ViewState } from '../sim/view';
 import { FollowCamera } from './camera';
 import { Character } from './character';
 import { createSky } from './sky';
 import { toon } from './toon';
 
-/** Reads sim state only; never mutates it. */
-export function createRenderer(container: HTMLElement, playerCount: number) {
+export const PLAYER_COLORS = [0xf2a65a, 0x6fa8dc, 0x93c47d, 0xc27ba0];
+
+/** Reads view state only; never mutates the sim. */
+export function createRenderer(container: HTMLElement) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.appendChild(renderer.domElement);
@@ -27,11 +30,12 @@ export function createRenderer(container: HTMLElement, playerCount: number) {
     scene.add(m);
   }
 
-  const characters = Array.from({ length: playerCount }, (_, i) => {
-    const c = new Character(i === 0 ? 0xf2a65a : [0x6fa8dc, 0x93c47d, 0xc27ba0][i - 1]);
-    scene.add(c.group);
+  const characters = new Map<number, Character>();
+  const characterFor = (id: number) => {
+    let c = characters.get(id);
+    if (!c) { c = new Character(PLAYER_COLORS[id % PLAYER_COLORS.length]); scene.add(c.group); characters.set(id, c); }
     return c;
-  });
+  };
 
   const npcs = level.npcs.map((n) => {
     const c = new Character(0x5fb3a8);
@@ -39,7 +43,7 @@ export function createRenderer(container: HTMLElement, playerCount: number) {
     return { def: n, character: c };
   });
 
-  // One parcel mesh per sim parcel (created lazily), plus a bobbing beacon for the next objective.
+  // One parcel mesh per parcel (created lazily), plus a bobbing beacon for the next objective.
   const parcelMeshes = new Map<number, THREE.Group>();
   const makeParcel = () => {
     const g = new THREE.Group();
@@ -63,20 +67,21 @@ export function createRenderer(container: HTMLElement, playerCount: number) {
   let time = 0;
   return {
     follow,
-    draw(prev: readonly Vec3[], state: WorldState, alpha: number, dt: number, localId = 0) {
+    /** `positions` is aligned with `state.players`. */
+    draw(positions: readonly Vec3[], state: ViewState, dt: number, localId = 0) {
       time += dt;
       sky.update(dayFraction(state.tick, state.day.dayLength));
 
+      const present = new Set<number>();
       state.players.forEach((p, i) => {
-        const a = prev[i] ?? p.pos;
-        const pos = {
-          x: a.x + (p.pos.x - a.x) * alpha,
-          y: a.y + (p.pos.y - a.y) * alpha,
-          z: a.z + (p.pos.z - a.z) * alpha,
-        };
-        characters[i]!.update(p, pos, dt);
-        if (i === localId) follow.update(pos, p.mode === 'gliding', dt);
+        const pos = positions[i] ?? p.pos;
+        present.add(p.id);
+        const c = characterFor(p.id);
+        c.group.visible = true;
+        c.update(p, pos, dt);
+        if (p.id === localId) follow.update(pos, p.mode === 'gliding', dt);
       });
+      for (const [id, c] of characters) if (!present.has(id)) c.group.visible = false;
       for (const n of npcs) n.character.placeIdle({ x: n.def.pos[0], y: n.def.pos[1], z: n.def.pos[2] }, 0, dt);
 
       const bob = Math.sin(time * 3) * 0.08;
@@ -85,9 +90,9 @@ export function createRenderer(container: HTMLElement, playerCount: number) {
         let mesh = parcelMeshes.get(pr.uid);
         if (!mesh) { mesh = makeParcel(); parcelMeshes.set(pr.uid, mesh); scene.add(mesh); }
         mesh.visible = !pr.delivered;
-        if (pr.holder !== null) {
-          const holder = state.players[pr.holder]!;
-          const c = characters[pr.holder]!.group.position;
+        const holder = pr.holder === null ? undefined : state.players.find((p) => p.id === pr.holder);
+        if (holder) {
+          const c = characterFor(holder.id).group.position;
           mesh.position.set(c.x + Math.sin(holder.facing) * 0.5, c.y - 0.75, c.z + Math.cos(holder.facing) * 0.5);
           mesh.rotation.y = holder.facing;
         } else {

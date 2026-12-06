@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-06 — M3 Online, two players
+- Host-authoritative star topology: the host runs the same sim as solo (solo = host with no transport); guests send inputs and render snapshots. Share link `?room=CODE` via the Invite button on the morning screen; the host starts the day.
+- `src/net/`: `Transport` interface; Trystero (`@trystero-p2p`) for real play, in-memory loopback (virtual clock, latency/jitter/loss) for unit tests, BroadcastChannel for E2E only. Cloudflare STUN always; TURN credentials optional via a Worker (`worker/turn-credentials.js`, set `VITE_TURN_ENDPOINT`).
+- Inputs: 10 B/frame, last 3 frames repeated in every packet, host jitter buffer (target 2, max 6 ticks). Snapshots: 20 Hz binary, 1 cm quantised, per-player input ack.
+- Guest: prediction of its own courier with reconciliation (ignore <2 cm, soft blend up to 0.3 m, hard resync + replay beyond, eased visually); other players interpolated ~100 ms behind with an adaptive delay (max(100, 50 + jitter + 10) ms, capped 300).
+- Renderer/HUD now read a `ViewState` so host and guest share one path.
+- Measured over loopback at 150 ms one-way + 30 ms jitter: own courier max step 0.101 m/frame, 0 hard corrections; remote courier steps 0.097–0.103 m (std/mean 0.013).
+- Tests: 74 unit tests (protocol, interpolation, session rig); Playwright two-page run over BroadcastChannel with 150 ms ± 20 ms simulated latency (lobby, start, both move, delivery, results on both, host leaves).
+- Not verified by me: real Trystero signalling/relays, STUN/TURN and two different networks (not reachable from the build sandbox); subjective smoothness on real hardware; the TURN Worker is not deployed. Trystero 0.27 offers only one reliable ordered channel, so "unreliable" snapshots/inputs are really reliable (head-of-line blocking possible on bad links). Interact is confirmed after a round trip. Interpolation delay is adaptive (>= 100 ms), not fixed. Guests' "Play again" returns to the menu. Host leaving ends the day without saving (no saves until M6). Under shared-CPU headless GL the E2E allows one hard resync.
+- M1/M2 manual checks (real controller at 60 fps, real 3-minute play) still open.
+- Next: M4 — plan first.
+
 ## 2026-12-06 — Fix: running stutter
 - Playtest report: the courier stuttered every now and then while running.
 - Cause (measured in the sim): every tick the movement code asked Rapier's character controller to move slightly into the floor (gravity). With that downward nudge the controller returned zero horizontal movement for one tick about every 0.45 s, then the courier re-accelerated from 0. Any non-zero downward nudge reproduced it.

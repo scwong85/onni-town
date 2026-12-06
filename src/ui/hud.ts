@@ -3,7 +3,7 @@ import { getNpcDef, reactionLines } from '../sim/content';
 import { dayFraction, isGoldenHour } from '../sim/day';
 import { level } from '../sim/level';
 import { findInteraction, recipientName } from '../sim/parcels';
-import type { WorldState } from '../sim/world';
+import type { ViewState } from '../sim/view';
 import { getParcelDef } from '../sim/content';
 
 const div = (id: string, cls = 'ui'): HTMLDivElement => {
@@ -47,7 +47,7 @@ export class Hud {
     this.bannerTimer = window.setTimeout(() => this.banner.classList.remove('show'), 4500);
   }
 
-  update(state: WorldState, device: Device, localId = 0): void {
+  update(state: ViewState, device: Device, localId = 0): void {
     const f = dayFraction(state.tick, state.day.dayLength);
     const dot = this.clock.querySelector('#sun-dot') as SVGCircleElement;
     const x = 48 - 40 * Math.cos(Math.PI * f), y = 50 - 40 * Math.sin(Math.PI * f);
@@ -55,11 +55,11 @@ export class Hud {
     dot.setAttribute('cy', y.toFixed(1));
     dot.setAttribute('fill', isGoldenHour(f) || f >= 1 ? '#ff9a5c' : '#ffd34d');
 
-    const p = state.players[localId]!;
+    const p = state.players.find((q) => q.id === localId);
     const playing = state.day.phase === 'playing';
 
     // Dialogue
-    if (playing && p.scene) {
+    if (playing && p?.scene) {
       const npc = getNpcDef(p.scene.npcId);
       const text = reactionLines(npc, p.scene.stars)[p.scene.line] ?? '';
       const last = p.scene.line >= p.scene.lineCount - 1;
@@ -70,7 +70,7 @@ export class Hud {
 
     // Prompt
     let html = '';
-    if (playing && !p.scene) {
+    if (p && playing && !p.scene) {
       const act = findInteraction(state.parcels, level, p);
       if (act?.kind === 'pickup') html = `<b>${glyph(device, 'interact')}</b> Pick up ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'deliver') html = `<b>${glyph(device, 'interact')}</b> Deliver to ${recipientName(act.parcel)}`;

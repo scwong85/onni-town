@@ -1,0 +1,180 @@
+import { npcDefs } from '../sim/content';
+import type { InputFrame } from '../sim/input';
+import type { MoveMode, Scene } from '../sim/players';
+import type { Vec3 } from '../sim/types';
+import type { DeliveryRecord, WorldEvent } from '../sim/world';
+
+export const PROTOCOL_VERSION = 1;
+export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
+export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
+
+// ---- Reliable channel: small JSON messages ------------------------------------------------------
+
+export interface RosterEntry { id: number; name: string }
+export interface ParcelInfo { uid: number; defId: string; recipientId: string }
+
+export type ReliableMsg =
+  | { t: 'hello'; v: number; name: string }
+  | {
+      t: 'welcome'; pid: number; seed: number; dayLength: number; started: boolean; tick: number;
+      parcels: ParcelInfo[]; deliveries: DeliveryRecord[]; roster: RosterEntry[];
+    }
+  | { t: 'reject'; reason: 'full' | 'version' }
+  | { t: 'roster'; roster: RosterEntry[] }
+  | { t: 'start' }
+  | { t: 'event'; e: WorldEvent };
+
+export function isReliableMsg(x: unknown): x is ReliableMsg {
+  return typeof x === 'object' && x !== null && typeof (x as { t?: unknown }).t === 'string';
+}
+
+// ---- Unreliable channel: binary input + snapshot packets ----------------------------------------
+
+const MSG_INPUT = 1;
+const MSG_SNAPSHOT = 2;
+
+export interface SnapPlayer {
+  id: number;
+  /** Sequence number of the last guest input the host applied (0 for the host's own player). */
+  ack: number;
+  pos: Vec3;
+  vel: Vec3;
+  facing: number;
+  mode: MoveMode;
+  grounded: boolean;
+  jumpHeldPrev: boolean;
+  coyote: number;
+  jumpBuffer: number;
+  scene: Scene | null;
+}
+
+export interface SnapParcel {
+  uid: number;
+  holder: number | null;
+  delivered: boolean;
+  condition: number;
+  pos: Vec3;
+}
+
+export interface Snapshot {
+  tick: number;
+  ended: boolean;
+  players: SnapPlayer[];
+  parcels: SnapParcel[];
+}
+
+const MODES: MoveMode[] = ['grounded', 'airborne', 'gliding'];
+const POS_SCALE = 100; // 1 cm
+const TIME_SCALE = 2550; // coyote/jump-buffer windows are <= 0.1 s -> 1/2550 s steps in a u8
+const q16 = (v: number) => Math.max(-32768, Math.min(32767, Math.round(v * POS_SCALE)));
+const qTime = (v: number) => Math.max(0, Math.min(255, Math.round(v * TIME_SCALE)));
+const npcIndex = (id: string) => Math.max(0, npcDefs.findIndex((n) => n.id === id));
+
+const PLAYER_BYTES = 26;
+const PARCEL_BYTES = 10;
+const SNAP_HEADER = 8;
+
+export function encodeSnapshot(s: Snapshot): ArrayBuffer {
+  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.parcels.length * PARCEL_BYTES);
+  const v = new DataView(buf);
+  let o = 0;
+  v.setUint8(o++, MSG_SNAPSHOT);
+  v.setUint32(o, s.tick); o += 4;
+  v.setUint8(o++, s.ended ? 1 : 0);
+  v.setUint8(o++, s.players.length);
+  v.setUint8(o++, s.parcels.length);
+  for (const p of s.players) {
+    v.setUint8(o++, p.id);
+    v.setUint32(o, p.ack); o += 4;
+    for (const n of [p.pos.x, p.pos.y, p.pos.z, p.vel.x, p.vel.y, p.vel.z]) { v.setInt16(o, q16(n)); o += 2; }
+    const f = ((p.facing + Math.PI) / (2 * Math.PI)) % 1;
+    v.setUint16(o, Math.round((f < 0 ? f + 1 : f) * 65535)); o += 2;
+    v.setUint8(o++, MODES.indexOf(p.mode) | (p.grounded ? 4 : 0) | (p.jumpHeldPrev ? 8 : 0) | (p.scene ? 16 : 0));
+    v.setUint8(o++, qTime(p.coyote));
+    v.setUint8(o++, qTime(p.jumpBuffer));
+    v.setUint8(o++, p.scene ? npcIndex(p.scene.npcId) : 0);
+    v.setUint8(o++, p.scene ? p.scene.stars : 0);
+    v.setUint8(o++, p.scene ? p.scene.line : 0);
+    v.setUint8(o++, p.scene ? p.scene.lineCount : 0);
+  }
+  for (const c of s.parcels) {
+    v.setUint8(o++, c.uid);
+    v.setUint8(o++, c.holder ?? 255);
+    v.setUint8(o++, c.delivered ? 1 : 0);
+    v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.condition)) * 255));
+    for (const n of [c.pos.x, c.pos.y, c.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
+  }
+  return buf;
+}
+
+export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
+  const v = new DataView(buf);
+  let o = 0;
+  if (v.getUint8(o++) !== MSG_SNAPSHOT) throw new Error('not a snapshot');
+  const tick = v.getUint32(o); o += 4;
+  const ended = v.getUint8(o++) === 1;
+  const np = v.getUint8(o++), nc = v.getUint8(o++);
+  const players: SnapPlayer[] = [];
+  for (let i = 0; i < np; i++) {
+    const id = v.getUint8(o++);
+    const ack = v.getUint32(o); o += 4;
+    const n: number[] = [];
+    for (let k = 0; k < 6; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
+    const facing = (v.getUint16(o) / 65535) * 2 * Math.PI - Math.PI; o += 2;
+    const flags = v.getUint8(o++);
+    const coyote = v.getUint8(o++) / TIME_SCALE;
+    const jumpBuffer = v.getUint8(o++) / TIME_SCALE;
+    const npcIdx = v.getUint8(o++), stars = v.getUint8(o++), line = v.getUint8(o++), lineCount = v.getUint8(o++);
+    players.push({
+      id, ack, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, vel: { x: n[3]!, y: n[4]!, z: n[5]! }, facing,
+      mode: MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
+      coyote, jumpBuffer,
+      scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount } : null,
+    });
+  }
+  const parcels: SnapParcel[] = [];
+  for (let i = 0; i < nc; i++) {
+    const uid = v.getUint8(o++), holder = v.getUint8(o++), delivered = v.getUint8(o++) === 1;
+    const condition = v.getUint8(o++) / 255;
+    const n: number[] = [];
+    for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
+    parcels.push({ uid, holder: holder === 255 ? null : holder, delivered, condition, pos: { x: n[0]!, y: n[1]!, z: n[2]! } });
+  }
+  return { tick, ended, players, parcels };
+}
+
+const INPUT_BYTES = 10;
+
+/** Pack the most recent frames (oldest first). `tick` carries the frame's sequence number. */
+export function encodeInputs(frames: readonly InputFrame[]): ArrayBuffer {
+  const buf = new ArrayBuffer(2 + frames.length * INPUT_BYTES);
+  const v = new DataView(buf);
+  v.setUint8(0, MSG_INPUT);
+  v.setUint8(1, frames.length);
+  frames.forEach((f, i) => {
+    const o = 2 + i * INPUT_BYTES;
+    v.setUint32(o, f.tick);
+    v.setInt16(o + 4, Math.round(Math.max(-1, Math.min(1, f.moveX)) * 32767));
+    v.setInt16(o + 6, Math.round(Math.max(-1, Math.min(1, f.moveZ)) * 32767));
+    v.setUint16(o + 8, f.buttons & 0xffff);
+  });
+  return buf;
+}
+
+export function decodeInputs(buf: ArrayBuffer): InputFrame[] {
+  const v = new DataView(buf);
+  if (v.getUint8(0) !== MSG_INPUT) throw new Error('not an input packet');
+  const n = v.getUint8(1);
+  const out: InputFrame[] = [];
+  for (let i = 0; i < n; i++) {
+    const o = 2 + i * INPUT_BYTES;
+    out.push({ tick: v.getUint32(o), moveX: v.getInt16(o + 4) / 32767, moveZ: v.getInt16(o + 6) / 32767, buttons: v.getUint16(o + 8) });
+  }
+  return out;
+}
+
+export const packetKind = (buf: ArrayBuffer): 'input' | 'snapshot' | null => {
+  if (buf.byteLength < 1) return null;
+  const k = new DataView(buf).getUint8(0);
+  return k === MSG_INPUT ? 'input' : k === MSG_SNAPSHOT ? 'snapshot' : null;
+};

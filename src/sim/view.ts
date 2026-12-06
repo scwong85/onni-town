@@ -1,0 +1,27 @@
+import type { DayPhase } from './day';
+import type { ParcelState } from './parcels';
+import type { MoveMode, Scene } from './players';
+import type { Vec3 } from './types';
+import type { DeliveryRecord } from './world';
+
+/** What the renderer and UI read. A host builds it from the sim; a guest rebuilds it from snapshots. */
+export interface ViewPlayer {
+  id: number;
+  name: string;
+  pos: Vec3;
+  vel: Vec3;
+  facing: number;
+  mode: MoveMode;
+  scene: Scene | null;
+}
+
+export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'holder' | 'delivered' | 'pos'>;
+
+export interface ViewState {
+  /** May be fractional on a guest (interpolated). */
+  tick: number;
+  day: { dayLength: number; phase: DayPhase };
+  players: ViewPlayer[];
+  parcels: ViewParcel[];
+  deliveries: DeliveryRecord[];
+}

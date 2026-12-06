@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { InputQueue } from '../src/net/inputQueue';
+import { decodeInputs, decodeSnapshot, encodeInputs, encodeSnapshot, packetKind, type Snapshot } from '../src/net/protocol';
+import { Button } from '../src/sim/input';
+
+const snap = (over: Partial<Snapshot> = {}): Snapshot => ({
+  tick: 123456, ended: false,
+  players: [0, 1, 2, 3].map((id) => ({
+    id, ack: id * 1000 + 7, pos: { x: -12.34 + id, y: 3.21, z: 45.67 }, vel: { x: 5.5, y: -2, z: -3.25 }, facing: -1.2 + id * 0.7,
+    mode: (['grounded', 'airborne', 'gliding', 'grounded'] as const)[id]!, grounded: id % 2 === 0, jumpHeldPrev: id === 2,
+    coyote: 0.05, jumpBuffer: 0.02, scene: id === 1 ? { npcId: 'aino_baker', stars: 2, line: 1, lineCount: 3 } : null,
+  })),
+  parcels: [{ uid: 0, holder: 2, delivered: false, condition: 0.75, pos: { x: 1, y: 2, z: 3 } }, { uid: 1, holder: null, delivered: true, condition: 0, pos: { x: -4.5, y: 0, z: 9.25 } }],
+  ...over,
+});
+
+describe('snapshot encoding', () => {
+  it('round-trips within quantisation error', () => {
+    const a = snap();
+    const b = decodeSnapshot(encodeSnapshot(a));
+    expect(b.tick).toBe(a.tick);
+    expect(b.ended).toBe(false);
+    a.players.forEach((p, i) => {
+      const q = b.players[i]!;
+      expect(q.id).toBe(p.id); expect(q.ack).toBe(p.ack);
+      expect(q.pos.x).toBeCloseTo(p.pos.x, 1); expect(q.pos.y).toBeCloseTo(p.pos.y, 1); expect(q.pos.z).toBeCloseTo(p.pos.z, 1);
+      expect(q.vel.z).toBeCloseTo(p.vel.z, 1);
+      expect(Math.abs(Math.atan2(Math.sin(q.facing - p.facing), Math.cos(q.facing - p.facing)))).toBeLessThan(0.001);
+      expect(q.mode).toBe(p.mode); expect(q.grounded).toBe(p.grounded); expect(q.jumpHeldPrev).toBe(p.jumpHeldPrev);
+      expect(q.coyote).toBeCloseTo(p.coyote, 2); expect(q.jumpBuffer).toBeCloseTo(p.jumpBuffer, 2);
+      expect(q.scene).toEqual(p.scene);
+    });
+    expect(b.parcels[0]).toMatchObject({ uid: 0, holder: 2, delivered: false });
+    expect(b.parcels[0]!.condition).toBeCloseTo(0.75, 2);
+    expect(b.parcels[1]).toMatchObject({ uid: 1, holder: null, delivered: true });
+    expect(b.parcels[1]!.pos.x).toBeCloseTo(-4.5, 1);
+  });
+
+  it('stays well inside the ~5 KB/s per guest budget at 20 Hz', () => {
+    const bytes = encodeSnapshot(snap()).byteLength;
+    expect(bytes * 20).toBeLessThan(5000);
+  });
+
+  it('input packets round-trip and fit 60 Hz well under budget', () => {
+    const frames = [1, 2, 3].map((tick) => ({ tick, moveX: -0.5 * tick / 3, moveZ: 1, buttons: Button.JUMP | Button.INTERACT }));
+    const buf = encodeInputs(frames);
+    const out = decodeInputs(buf);
+    expect(out.map((f) => f.tick)).toEqual([1, 2, 3]);
+    expect(out[0]!.moveX).toBeCloseTo(-1 / 6, 3);
+    expect(out[2]!.moveZ).toBeCloseTo(1, 3);
+    expect(out[1]!.buttons).toBe(Button.JUMP | Button.INTERACT);
+    expect(buf.byteLength * 60).toBeLessThan(5000);
+    expect(packetKind(buf)).toBe('input');
+    expect(packetKind(encodeSnapshot(snap()))).toBe('snapshot');
+  });
+});
+
+describe('InputQueue', () => {
+  const f = (tick: number) => ({ tick, moveX: 0, moveZ: 0, buttons: 0 });
+
+  it('consumes frames in order, one per call, and ignores duplicates from redundant packets', () => {
+    const q = new InputQueue();
+    q.push([f(1), f(2), f(3)]);
+    q.push([f(2), f(3), f(4)]);
+    const seen = [q.next(), q.next(), q.next(), q.next()].map((n) => n.frame.tick);
+    expect(seen).toEqual([1, 2, 3, 4]);
+    expect(q.ack).toBe(4);
+  });
+
+  it('waits for a small buffer, repeats the last frame when starved and re-primes', () => {
+    const q = new InputQueue();
+    q.push([f(1)]);
+    expect(q.next().fresh).toBe(false); // not primed yet (needs 2 queued)
+    q.push([f(2)]);
+    expect(q.next()).toMatchObject({ fresh: true, frame: { tick: 1 } });
+    expect(q.next()).toMatchObject({ fresh: true, frame: { tick: 2 } });
+    const starved = q.next();
+    expect(starved.fresh).toBe(false);
+    expect(starved.frame.tick).toBe(2);
+    expect(q.starved).toBeGreaterThan(0);
+  });
+
+  it('drops the oldest frames when far behind', () => {
+    const q = new InputQueue();
+    q.push(Array.from({ length: 20 }, (_, i) => f(i + 1)));
+    const n = q.next();
+    expect(n.frame.tick).toBeGreaterThan(10);
+    expect(q.dropped).toBeGreaterThan(0);
+  });
+});

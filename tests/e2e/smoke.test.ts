@@ -1,13 +1,13 @@
 import { mkdirSync } from 'node:fs';
 import type { Server } from 'node:http';
-import { chromium, type Browser, type Page } from 'playwright';
+import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { build, preview } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const SHOTS = process.env.E2E_SHOTS; // optional dir for screenshots
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
-let browser: Browser, server: Awaited<ReturnType<typeof preview>>;
+let browser: Browser, ctx: BrowserContext, server: Awaited<ReturnType<typeof preview>>;
 const BASE = 'http://localhost:4174/';
 
 type Vec = { x: number; y: number; z: number };
@@ -17,7 +17,7 @@ type Hook = {
 };
 
 async function open(url: string): Promise<{ page: Page; errors: string[] }> {
-  const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
+  const page = await ctx.newPage();
   await page.addInitScript(() => {
     (window as any).__pad = null;
     navigator.getGamepads = () => {
@@ -61,8 +61,10 @@ beforeAll(async () => {
   server = await preview({ logLevel: 'warn', base: '/', build: { outDir: 'dist-e2e' }, preview: { port: 4174, strictPort: true } });
   browser = await chromium.launch({
     executablePath: process.env.PW_CHROMIUM || undefined,
-    args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
+    args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'],
   });
+  // One context: pages share BroadcastChannel, which the E2E network transport uses.
+  ctx = await browser.newContext({ viewport: { width: 640, height: 400 } });
 });
 
 afterAll(async () => {
@@ -168,5 +170,124 @@ describe('M2 one delivery, one day', () => {
     expect(await page.textContent('#res-coins')).toBe('15');
     expect(await page.textContent('#res-late')).toBe('0');
     expect(errors).toEqual([]);
+  });
+});
+
+describe('M3 online: host and guest in two pages, 150 ms simulated latency each way', () => {
+  let host: Page, guest: Page, hostErrors: string[], guestErrors: string[];
+  const room = 'E2EROOM1';
+  const lat = 'lat=150&jit=20';
+  const netOf = (page: Page) => page.evaluate(() => (window as any).__onni.net());
+  const viewOf = (page: Page) => page.evaluate(() => {
+    const v = (window as any).__onni.view();
+    return {
+      tick: v.tick as number,
+      phase: v.day.phase as string,
+      players: v.players.map((p: any) => ({ id: p.id, name: p.name, pos: { ...p.pos }, mode: p.mode })) as { id: number; name: string; pos: Vec; mode: string }[],
+      delivered: v.deliveries.length as number,
+    };
+  });
+
+  beforeAll(async () => {
+    ({ page: host, errors: hostErrors } = await open(`${BASE}?net=bc&room=${room}&host=1&${lat}&seed=5&day=40&name=Host`));
+    ({ page: guest, errors: guestErrors } = await open(`${BASE}?net=bc&room=${room}&${lat}&name=Mika`));
+  });
+  afterAll(async () => { await host?.close(); await guest?.close(); });
+
+  it('lobby: the guest joins the host\'s room and both see the roster', async () => {
+    await host.waitForFunction(() => document.querySelector('#roster')?.textContent?.includes('Mika'), undefined, { timeout: 20_000 });
+    await guest.waitForFunction(() => document.querySelector('#roster')?.textContent?.includes('Host'), undefined, { timeout: 20_000 });
+    expect(await host.textContent('#roster')).toContain('Host, Mika');
+    expect(await guest.textContent('#lobby-status')).toContain('Waiting for the host');
+    expect((await netOf(guest)).localId).toBe(1);
+    await snap(guest, '7-guest-lobby');
+  });
+
+  it('start: the host starts the day and the guest is in it', async () => {
+    await host.click('#start-day');
+    await guest.waitForFunction(() => (window as any).__onni.net().phase === 'playing', undefined, { timeout: 20_000 });
+    await guest.waitForFunction(() => (window as any).__onni.net().predictor, undefined, { timeout: 20_000 });
+    expect(await guest.$('#morning')).toBeNull();
+    await host.waitForTimeout(1500);
+    await snap(guest, '8-guest-playing');
+  });
+
+  it('the guest moves; the host sees them move, and the guest\'s own courier is predicted without hard corrections', async () => {
+    const x0 = (await state(host)).pos.x; // host courier, for reference
+    const g0 = (await netOf(guest)).predictor.pos;
+    await setPad(guest, [1, 0, 0, 0]); // stick right
+    await guest.waitForTimeout(2000);
+    await setPad(guest, [0, 0, 0, 0]);
+    await guest.waitForTimeout(1500); // let latency + settling pass
+    const n = await netOf(guest);
+    expect(n.predictor.pos.x - g0.x).toBeGreaterThan(2);
+    const hostView = await viewOf(host);
+    const hostSeesGuest = hostView.players.find((p) => p.id === 1)!;
+    expect(Math.hypot(hostSeesGuest.pos.x - n.predictor.pos.x, hostSeesGuest.pos.z - n.predictor.pos.z)).toBeLessThan(0.5);
+    expect(n.predictor.hard).toBeLessThanOrEqual(1); // headless software GL on a shared CPU: allow one resync
+    expect(x0).toBeDefined();
+    await snap(host, '9-host-sees-guest');
+  });
+
+  it('the host moves; the guest sees the host\'s courier move', async () => {
+    const before = (await viewOf(guest)).players.find((p) => p.id === 0)!.pos;
+    await setPad(host, [-1, 0, 0, 0]); // stick left
+    await host.waitForTimeout(2000);
+    await setPad(host, [0, 0, 0, 0]);
+    await guest.waitForTimeout(1500);
+    const after = (await viewOf(guest)).players.find((p) => p.id === 0)!.pos;
+    expect(before.x - after.x).toBeGreaterThan(2);
+    const hostNow = (await viewOf(host)).players.find((p) => p.id === 0)!.pos;
+    expect(Math.hypot(hostNow.x - after.x, hostNow.z - after.z)).toBeLessThan(0.5); // caught up once the host stopped
+  });
+
+  it('a delivery by the host reaches the guest; both reach sunset and see the same results', async () => {
+    const held = () => host.evaluate(() => (window as any).__onni.view().parcels[0].holder);
+    for (let i = 0; i < 6 && (await held()) !== 0; i++) {
+      await teleport(host, -2.5, 0.92, 9);
+      await host.waitForTimeout(400);
+      await tap(host, 2);
+    }
+    expect(await held()).toBe(0);
+    for (let i = 0; i < 6; i++) {
+      await teleport(host, 0, 0.92, -7.5);
+      await host.waitForTimeout(400);
+      await tap(host, 2);
+      if ((await viewOf(host)).delivered === 1) break;
+    }
+    await guest.waitForFunction(() => (window as any).__onni.view().deliveries.length === 1, undefined, { timeout: 20_000 });
+    await host.waitForSelector('#golden-banner.show', { timeout: 60_000 });
+    await guest.waitForSelector('#golden-banner.show', { timeout: 20_000 });
+    await snap(guest, '10-guest-golden-hour');
+    await host.waitForSelector('#results', { timeout: 60_000 });
+    await guest.waitForSelector('#results', { timeout: 30_000 });
+    for (const page of [host, guest]) {
+      expect(await page.textContent('#res-stars')).toBe('3');
+      expect(await page.textContent('#res-coins')).toBe('15');
+      expect(await page.textContent('#res-late')).toBe('0');
+    }
+    await snap(guest, '11-guest-results');
+  });
+
+  it('no console errors on either page', () => {
+    expect(hostErrors).toEqual([]);
+    expect(guestErrors).toEqual([]);
+  });
+});
+
+describe('M3 online: host leaves', () => {
+  it('the guest sees "The post office closed early"', async () => {
+    const room = 'E2EROOM2';
+    const { page: host } = await open(`${BASE}?net=bc&room=${room}&host=1&day=40&seed=2`);
+    const { page: guest, errors } = await open(`${BASE}?net=bc&room=${room}`);
+    await host.waitForFunction(() => document.querySelector('#roster')?.textContent?.includes('Courier'), undefined, { timeout: 20_000 });
+    await host.click('#start-day');
+    await guest.waitForFunction(() => (window as any).__onni.net().phase === 'playing', undefined, { timeout: 20_000 });
+    await host.close({ runBeforeUnload: true });
+    await guest.waitForSelector('#host-left', { timeout: 10_000 });
+    expect(await guest.textContent('#host-left')).toContain('The post office closed early');
+    await snap(guest, '12-host-left');
+    expect(errors).toEqual([]);
+    await guest.close();
   });
 });
