@@ -1,0 +1,444 @@
+# Onni town — Design & Implementation Doc
+
+6 Dec 2026 · @Swee
+
+## Overview
+
+Onni town is a browser-based 3D cozy delivery roguelite for 1–4 players: chibi anime couriers deliver parcels around a windy Nordic harbour town before sunset, online over WebRTC, with keyboard or controller.
+
+**Pitch:** PlateUp's run structure meets A Short Hike's movement, in a cozy anime harbour town.
+
+### Pillars
+
+- **Movement is the joy.** Gliding, sledding and rooftop hopping feel good before any goal is added.
+- **Nothing fails hard.** Bad deliveries are funny, never punishing. The day always ends at sunset.
+- **Better together, fine alone.** Co-op adds verbs (carry, throw, relay); solo gets a companion and tuned parcel counts.
+- **Small runs, lasting town.** One run is one 15-minute day; the town and your courier grow across runs.
+
+### Scope
+
+- Platform: desktop browsers (Chrome, Firefox, Edge, Safari) on WebGL2. Mobile is out of scope.
+- Players: 1–4, online only (no split-screen).
+- Input: keyboard + mouse, and standard gamepads via the Gamepad API.
+- Content target for v1: one town with 4 districts, ~20 townsfolk, ~25 Stamps, ~15 parcel traits.
+- Out of scope for v1: matchmaking with strangers, accounts, server-side saves, voice chat.
+
+## Core gameplay
+
+One run is one in-game day of about 15 real minutes, ending at sunset; unfinished parcels become next day's late mail rather than a failure.
+
+### Day loop
+
+1. **Morning at the post office (≈1 min):** see the forecast and today's event, pick up the satchel, choose a starting Stamp.
+2. **Route (≈12 min):** free-roam the town, deliver parcels in any order, pick up new requests from townsfolk on the way.
+3. **Golden hour (last 3 min):** light turns gold, tips double, music swells.
+4. **Sunset:** the day ends wherever players stand; a short walk-home montage.
+5. **Evening at the post office:** results screen, spend Warmth and Coins, town upgrades, then save.
+
+### Sunset clock
+
+- Day length is a tuning constant (`DAY_SECONDS = 900`). The sun's angle and sky colour are driven by it, so time is read from the sky, with a small clock icon as backup.
+- No countdown numbers during play. Golden hour is announced with a chime.
+
+### Parcels and traits
+
+Each parcel has a recipient, a district, a size (small, medium, large, two-person) and 0–2 traits. Traits change how it must be carried:
+
+- **Fragile:** breaks a little on each hard landing or throw.
+- **Hot / Cold:** a temperature bar drifts toward room temperature over time.
+- **Alive:** wiggles, occasionally escapes and must be caught.
+- **Secret:** recipient only accepts it if no other NPC sees the hand-off.
+- **Heavy:** slows the carrier, no gliding.
+- **Urgent:** a bonus if delivered before noon.
+
+### Deliveries and outcomes
+
+- A delivery is a short scene: walk up, press Interact, a 2–4 line reaction.
+- Quality is scored 0–3 stars from condition, temperature and timing. Stars set the Warmth and tip earned.
+- Every outcome has a reaction line, including 0 stars (a squashed cake gets a laugh, not a fail screen). This keeps the cozy promise while still rewarding skill.
+
+## Roguelite layer
+
+Each day is seeded: the seed sets the forecast, event, parcel list and Stamp offers, and Stamps drafted during the day form the run's build.
+
+### Stamps (the build)
+
+- Offered as a pick-1-of-3 draft at the start of the day and after every 3rd delivery.
+- Stamps last one day. Rarity: common, uncommon, rare.
+- Examples:
+
+| Stamp | Effect | Rarity |
+|---|---|---|
+| Tailwind | Glide 30% further | Common |
+| Thermos Lining | Hot/Cold parcels drift 50% slower | Common |
+| Gossip | Next recipient shows on the map | Common |
+| Butterfingers Insurance | First breakage of the day is ignored | Uncommon |
+| Postal Pigeon | Small parcels can be thrown twice as far | Uncommon |
+| Sled Season | Kick-sled is faster on any surface, not only ice | Rare |
+| Sweet Talk | 0-star deliveries count as 1 star | Rare |
+
+- Synergies come from tags on Stamps (movement, throw, temperature, social). Owning 3 of a tag unlocks a bonus, e.g. 3 throw = catches restore stamina.
+- In co-op, each draft offers one shared Stamp (applies to all) and each player picks one personal Stamp.
+
+### Daily randomness
+
+- **Weather:** clear, fog (shorter view distance, Gossip-style hints valued), snow (icy streets favour sleds), gale (gliding goes further downwind, light parcels blow away).
+- **One town event per day:** market festival blocks the square, seagull raid on the harbour, ferry strike, choir practice (Secret parcels harder).
+- **Shortcut state:** some gates, ladders and ferry routes open or closed each day.
+- Rare mystery parcel with no address, solved by asking townsfolk.
+
+### Fairness rules
+
+- The seed is shared in co-op, so all clients agree on the day.
+- A day always has enough deliverable parcels to reach a 3-star day with no Stamps.
+
+## Progression
+
+Four things persist between runs: courier rank (per player), friendships (per player), town restoration (per save) and cosmetics (per player).
+
+### Currencies earned per day
+
+- **Warmth:** from delivery stars; spent on town restoration and rank-ups.
+- **Coins:** from tips; spent on cosmetics and starting-Stamp rerolls.
+
+### Courier rank (movement unlocks)
+
+| Rank | Unlock | Opens up |
+|---|---|---|
+| 1 Trainee | Walk, jump, carry, throw | Harbour district |
+| 2 Courier | Umbrella glide | Rooftops, Old Town |
+| 3 Senior Courier | Kick-sled | Frozen canals, Hill district |
+| 4 Postmaster's Pick | Wall kick + double jump | Lighthouse cliffs |
+| 5 Wind Rider | Gale dash (ride wind gusts) | Island ferry routes |
+
+Rank-ups need Warmth plus a short rank test delivery, so each new verb is introduced in a small tutorial moment.
+
+### Friendships
+
+- Each townsperson has 0–5 hearts, earned by good deliveries to them and their side requests.
+- Hearts unlock: a personal shortcut, a side story scene, and one new Stamp added to the draft pool.
+
+### Town restoration
+
+- A shared project board in the post office: lighthouse, café, sauna, ferry pier, bakery, ski hill.
+- Each restored place changes the map (new route, new NPCs, new parcel types) and adds a cozy hangout spot.
+
+### Cosmetics
+
+Outfits, hats, satchels, sled and umbrella skins, and a pet companion (seal pup or cat) that follows you.
+
+## Co-op design
+
+Co-op adds three verbs that need a second player (two-person carry, relay throw, boost), and solo gets a pet companion so the same content stays playable alone.
+
+### Co-op verbs
+
+- **Two-person carry:** large items (sofa, cello, wedding cake) need two players holding opposite ends. Both must walk the same way; mismatched input makes it wobble and rotate. This is the main comedy engine.
+- **Relay throw:** any small or medium parcel can be thrown to a teammate, who catches it with Interact. Throws across canals and up to rooftops save long walks.
+- **Boost:** stand still and hold Interact to give a teammate a leg-up onto a ledge or a launch into a glide.
+
+### Roles that emerge from Stamps
+
+- **Glider scout** (movement Stamps): rooftops and far districts.
+- **Hauler** (carry Stamps): heavy and two-person items.
+- **Sweet-talker** (social Stamps): grumpy recipients, Secret parcels.
+
+Roles are never chosen from a menu; they come from the personal Stamp picks.
+
+### Solo mode
+
+- A pet companion holds one small parcel and fetches thrown parcels back.
+- Two-person items are replaced by a cart the solo player pushes.
+- Boost is replaced by springboard props placed around town.
+
+### Scaling by player count
+
+| Players | Parcels per day | Two-person items | Stars needed for 3-star day |
+|---|---|---|---|
+| 1 | 8 | 0 (cart instead) | 18 |
+| 2 | 12 | 2 | 28 |
+| 3 | 15 | 3 | 36 |
+| 4 | 18 | 4 | 44 |
+
+These are starting values for playtesting, not final balance.
+
+## Camera and controls
+
+The camera is an angled follow camera at about 45° pitch that rotates in 45° steps, chosen because chibi models read best from above and throws need a wide view of the surroundings.
+
+### Camera
+
+- Follows the local player with smoothing (critically damped spring, ~0.15 s).
+- Pitch ~45°, distance ~10 m; pulls back to ~14 m while gliding or carrying a two-person item.
+- Yaw snaps in 45° steps (right stick left/right, or Q/E). Snapping keeps throws and controls predictable.
+- Occluding walls and roofs between camera and player fade to 30% opacity.
+- Each online player has their own camera; no shared screen.
+
+### Controller mapping (standard gamepad layout)
+
+| Action | Gamepad | Keyboard + mouse |
+|---|---|---|
+| Move | Left stick | WASD |
+| Rotate camera | Right stick left/right | Q / E |
+| Jump / glide (hold in air) | A / Cross | Space |
+| Interact / pick up / catch / deliver | X / Square | F |
+| Throw (hold to aim, release to throw) | Right trigger | Left mouse |
+| Drop | B / Circle | G |
+| Sled / dash | Left trigger | Shift |
+| Map | Select / Share | M |
+| Ping a spot for teammates | Y / Triangle | Middle mouse |
+| Menu | Start / Options | Esc |
+
+### Input rules
+
+- Use the Gamepad API's standard mapping; poll every frame.
+- Input is converted into an `InputFrame` (move vector, buttons bitmask) before the game reads it, so local play and networked play read the same thing.
+- The prompt icons switch between gamepad and keyboard glyphs based on the last device used.
+
+## Art direction and asset pipeline
+
+The look is chibi low-poly with flat toon shading and outlines, built on CC0 kits (KayKit characters, Quaternius buildings) plus your own Blender models matched to the same palette.
+
+### Look
+
+- Chibi proportions (head ≈ 1/3 of height), flat colours from one gradient palette texture.
+- Toon shading: `MeshToonMaterial` with a 3–4 step gradientMap, plus outlines via an inverted-hull mesh (done in Blender with a Solidify modifier, flipped normals, black material) or Three.js `OutlineEffect` as a quick start.
+- Time of day drives a single hemisphere + directional light and a sky gradient; windows and street lamps get emissive materials that switch on at golden hour.
+- Palette: cold blues and whites by day, warm orange and pink at golden hour.
+
+### Free asset sources (CC0)
+
+| Need | Source | Notes |
+|---|---|---|
+| Characters + animations | KayKit Adventurers, KayKit Character Animations | Rigged chibi bodies, one gradient atlas, 100+ free animations |
+| Town buildings | Quaternius Downtown City MegaKit, Medieval Village MegaKit | Modular, glTF included |
+| Extra townsfolk parts | OverScore Proxy | 315 clothing and accessory pieces |
+| Toon avatar base | Tiby | Manga-style rig with IK |
+
+Re-texture every kit onto your own palette texture so the kits look like one world. Keep a `CREDITS.md` even for CC0.
+
+### Blender → Three.js pipeline
+
+1. Model or import in Blender; apply scale; +Y up on export; 1 unit = 1 m.
+2. Name objects with suffixes the loader understands: `_col` (collision only, hidden), `_spawn`, `_npc`, `_door`.
+3. Export glTF binary (.glb) with Draco or Meshopt compression; animations as NLA actions.
+4. One .glb per district plus one per character; load with GLTFLoader and swap materials to toon at load time.
+5. Budget: ≤ 150k triangles visible, ≤ 150 draw calls, textures ≤ 1024².
+
+## Technical architecture
+
+The game is a static TypeScript site (Vite + Three.js + Rapier) where simulation and rendering are separate, so the same simulation code runs on the host in online play and locally in solo.
+
+### Stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Language / build | TypeScript, Vite | Fast dev server, static build for any host |
+| Rendering | Three.js (WebGLRenderer) | Mature, toon material and glTF built in |
+| Physics | Rapier (`@dimforge/rapier3d-compat`) | Deterministic-enough WASM physics, character controller included |
+| Networking | Trystero + WebRTC data channels | Serverless signalling, P2P data |
+| Audio | Howler.js or Web Audio | Simple music cross-fades for golden hour |
+| UI | Plain DOM/CSS overlay | Menus and dialogue are easier in HTML than in WebGL |
+| Tests | Vitest (simulation), Playwright (smoke) | Simulation is pure logic and testable headless |
+| Hosting | GitHub Pages or Cloudflare Pages | Static files only |
+
+### Folder layout
+
+```
+src/
+  main.ts            boot, scene setup, mode select
+  sim/               pure game state, no Three.js imports
+    world.ts         fixed-step update(state, inputs, dt)
+    day.ts           sunset clock, golden hour, day seed
+    parcels.ts       traits, temperature, damage, scoring
+    stamps.ts        draft, effects, tag synergies
+    players.ts       movement states (walk, glide, sled, carry)
+    physics.ts       Rapier world wrapper
+    rng.ts           seeded RNG (mulberry32)
+  render/            Three.js only, reads sim state
+    scene.ts, camera.ts, toon.ts, sky.ts, animator.ts
+  net/               Trystero room, protocol, snapshot interpolation
+  input/             keyboard + Gamepad API -> InputFrame
+  ui/                HUD, dialogue, menus, results
+  data/              JSON: parcels, stamps, npcs, dialogue
+  save/              localStorage save + schema migrations
+assets/              .glb models, textures, audio
+```
+
+### Game loop
+
+- Simulation runs at a fixed 60 Hz step with an accumulator; rendering runs at display rate and interpolates between the last two sim states.
+- `sim/` never imports Three.js. `render/` never mutates sim state. This rule makes networking and testing possible.
+- Each player is a Rapier kinematic character controller; parcels are dynamic rigid bodies when thrown and attached to a hand bone when carried.
+- Two-person carry = the item is a dynamic body with two joint anchors, one per player.
+
+### Performance targets
+
+- 60 fps on a 2020-era laptop with integrated graphics at 1080p.
+- Initial load ≤ 15 MB; districts stream in as players approach.
+
+## Networking
+
+Online play is host-authoritative peer-to-peer: the host's browser runs the only simulation, guests send inputs and render snapshots, and Trystero handles signalling so no game server is needed.
+
+Signalling is used only to connect; after that, all game traffic flows directly between each guest and the host (star topology).
+
+### Joining
+
+1. The host clicks Host, which creates a random room ID and a link `https://…/?room=ABC123`.
+2. Guests open the link; Trystero (Nostr strategy by default) finds peers in that room.
+3. WebRTC data channels open directly between each guest and the host (star topology, max 4 players).
+4. ICE servers: Cloudflare STUN always; Cloudflare TURN as relay for strict NATs (first 1,000 GB/month free). TURN credentials are short-lived, issued by a tiny Cloudflare Worker.
+
+### Message protocol
+
+| Message | Direction | Rate | Content |
+|---|---|---|---|
+| hello | guest → host | once | name, cosmetics, protocol version |
+| welcome | host → guest | once | player ID, day seed, full state |
+| input | guest → host | 60 Hz | tick, InputFrame (move vector, button bits) |
+| snapshot | host → all | 20 Hz | tick, positions/rotations, parcel states, clock |
+| event | host → all | on change | delivery result, Stamp offer, dialogue, sound cue |
+| pick | guest → host | on change | Stamp choice, menu votes |
+
+- `input` and `snapshot` use an unreliable, unordered channel (`ordered:false, maxRetransmits:0`); `event` and `pick` use a reliable one.
+- Snapshots are binary (ArrayBuffer, quantised floats), not JSON, to stay under ~5 KB/s per guest.
+
+### Smoothness
+
+- Remote players and parcels: interpolate between snapshots with a ~100 ms buffer.
+- Local player: client-side prediction of movement, reconciled to the host's position when the error exceeds 0.3 m (smooth correction, not a snap).
+- Carried and thrown parcels are host-owned; the guest sees the throw start instantly as a visual, the host confirms the real trajectory.
+
+### Host leaving
+
+- If the host disconnects, guests see "The post office closed early" and return to the menu. Each guest's personal progress earned so far that day is saved locally.
+- Host migration is out of scope for v1.
+
+### Saves
+
+- Personal data (rank, hearts, cosmetics, coins) lives in each player's localStorage.
+- Town restoration belongs to the host's save slot. Guests see the host's town.
+- No anti-cheat: play is among friends and nothing is competitive.
+
+### Solo
+
+Solo runs the same host code with zero guests and no Trystero room, so there is one code path.
+
+## Data model
+
+Content lives in JSON files under `src/data/` so parcels, Stamps and townsfolk can be added without code changes; runtime state and saves are typed in TypeScript.
+
+```ts
+// Content definitions (src/data/*.json)
+type ParcelTrait = 'fragile' | 'hot' | 'cold' | 'alive' | 'secret' | 'heavy' | 'urgent';
+type ParcelSize = 'small' | 'medium' | 'large' | 'duo';
+
+interface ParcelDef {
+  id: string;              // 'cello'
+  name: string;
+  size: ParcelSize;
+  traits: ParcelTrait[];
+  model: string;           // 'parcel_cello.glb'
+  weight: number;          // spawn weight in the daily draw
+}
+
+interface StampDef {
+  id: string;              // 'tailwind'
+  name: string;
+  rarity: 'common' | 'uncommon' | 'rare';
+  tags: ('movement' | 'throw' | 'temperature' | 'social' | 'carry')[];
+  scope: 'shared' | 'personal' | 'either';
+  effects: { stat: string; op: 'add' | 'mul' | 'flag'; value: number }[];
+}
+
+interface NpcDef {
+  id: string;              // 'aino_baker'
+  name: string;
+  district: string;
+  homeSpawn: string;       // '_spawn' object name in the district .glb
+  likes: ParcelTrait[];
+  lines: { stars: 0 | 1 | 2 | 3; text: string }[];
+  heartRewards: { hearts: number; unlock: string }[];
+}
+
+// Runtime (src/sim)
+interface ParcelState {
+  uid: number; defId: string; recipientId: string;
+  condition: number;       // 0..1
+  temperature: number;     // 0..1, drifts to 0.5
+  holder: number | null;   // player id, or null if on ground
+  delivered: boolean;
+}
+
+interface DayState {
+  seed: number; tick: number; dayLength: number;
+  weather: 'clear' | 'fog' | 'snow' | 'gale';
+  event: string | null;
+  parcels: ParcelState[];
+  sharedStamps: string[];
+}
+
+// Save (localStorage key 'tuulipost.save.v1')
+interface PlayerSave {
+  version: 1;
+  name: string;
+  rank: 1 | 2 | 3 | 4 | 5;
+  warmth: number; coins: number;
+  hearts: Record<string, number>;      // npcId -> 0..5
+  cosmetics: { owned: string[]; equipped: Record<string, string> };
+  town: { restored: string[]; day: number };  // used when this player hosts
+}
+```
+
+Every save carries a version; `save/migrate.ts` upgrades old saves step by step.
+
+## Milestones
+
+Eight milestones, each small enough to test in a browser, with networking at M3 so online play shapes the code from the start.
+
+1. **M0 — Skeleton.** Vite + TS + Three.js + Rapier; fixed-step loop; sim/ and render/ split; Vitest runs.
+   - *Done when:* a capsule stands on a ground plane, the build deploys to GitHub Pages, one sim unit test passes.
+2. **M1 — Courier moves.** KayKit chibi with toon shader and outline; walk, jump, umbrella glide; angled follow camera with 45° snap; keyboard and gamepad via InputFrame.
+   - *Done when:* with a controller, the courier glides off a box tower on a test island at 60 fps.
+3. **M2 — One delivery, one day.** Pick up, carry, deliver one parcel to one NPC; star scoring; sunset clock with sky colour and golden hour; results screen.
+   - *Done when:* a full 3-minute test day plays start to finish solo.
+4. **M3 — Online, two players.** Trystero room via share link; host sim, guest inputs; 20 Hz snapshots with interpolation; local prediction; STUN/TURN config.
+   - *Done when:* two browsers on different networks move together with no visible jitter at 150 ms simulated latency.
+5. **M4 — Co-op verbs.** Throw and catch, two-person carry, boost; parcel traits (fragile, hot/cold, heavy).
+   - *Done when:* two players deliver a two-person sofa and relay a hot soup across a canal online.
+6. **M5 — Run structure.** Day seed, weather, events, Stamp drafts (shared + personal), 10 Stamps, scaling by player count.
+   - *Done when:* two seeds produce visibly different days, and the same seed gives identical days on host and guest.
+7. **M6 — Persistence.** Saves, Warmth/Coins, courier ranks 1–3, hearts for 5 NPCs, first town restoration (café).
+   - *Done when:* after reloading the page, rank, hearts and the restored café are still there.
+8. **M7 — First playable town.** Two districts built from Quaternius kits, 10 NPCs, 15 parcels, solo pet companion, audio.
+   - *Done when:* 4 friends play three 15-minute days online without a crash, and a solo player can finish a day.
+
+## Risks, open questions and Claude Code notes
+
+The biggest risk is networked physics (two-person carry and throws), so it is built at M3–M4 and kept host-owned.
+
+### Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Two-person carry feels bad online | Core co-op verb fails | Host owns the item; guests see their hand follow with prediction; prototype at M4 before more content |
+| Public Nostr relays slow or down | Players can't join | Trystero lets you swap strategy; fall back to MQTT or a self-hosted ws-relay on a free tier |
+| Strict NATs block P2P | Some friends can't connect | Cloudflare TURN relay |
+| Mixed asset kits look inconsistent | Cheap look | One palette texture, one toon material, one outline width for all models |
+| Browser GPU limits | Low fps on laptops | Draw-call budget, instancing for props, district streaming |
+| Scope creep | Never finishes | Milestone gates; no new feature until the current one's "done when" passes |
+
+### Open questions
+
+- Town name and district names.
+- Is the pet companion also available in co-op, or solo only?
+- Should a day's Stamps carry over in a lighter form (e.g. a "favourite Stamp" slot)?
+- Music: commission, CC0 library, or generated?
+
+### Working with Claude Code
+
+- Put this doc in the repo as `docs/DESIGN.md` and add a short `CLAUDE.md` with the rules: `sim/` never imports Three.js; data in JSON; every milestone ends with tests and a deploy.
+- Work one milestone per session: ask for a plan first, review it, then implement.
+- Test multiplayer locally with two browser windows plus Chrome DevTools network throttling before testing across networks.
+- Keep a `CHANGELOG.md` so each session starts by reading what changed last time.
