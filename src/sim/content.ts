@@ -6,6 +6,10 @@ export type ParcelSize = 'small' | 'medium' | 'large' | 'duo';
 
 export interface ParcelDef {
   id: string; name: string; size: ParcelSize; traits: ParcelTrait[]; model: string; weight: number;
+  /** NPC who wants it; a random NPC if omitted. */
+  recipient?: string;
+  /** Hot/cold parcels: starting temperature and seconds to drift to room temperature. */
+  startTemp?: number; driftSeconds?: number;
 }
 
 export interface NpcDef {

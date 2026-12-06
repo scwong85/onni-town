@@ -5,8 +5,8 @@ import { HostSession } from './net/host';
 import { createTransport } from './net/create';
 import type { Session } from './net/session';
 import { createRenderer } from './render/scene';
-import { getNpcDef, getParcelDef } from './sim/content';
 import { Button } from './sim/input';
+import { parcelDefs } from './sim/content';
 import { initPhysics } from './sim/physics';
 import { createWorld, teleportPlayer, TICK_DT, type WorldEvent } from './sim/world';
 import { chime, deliverJingle, dropBlip, pickupBlip, sunsetTone, unlockAudio } from './ui/audio';
@@ -18,6 +18,9 @@ const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed')) || Math.floor(Math.random() * 2 ** 31);
 const dayLength = Math.min(3600, Math.max(3, Number(params.get('day')) || 180));
 const roomParam = params.get('room');
+const parcelIds = (params.get('parcels') ?? '').split(',').filter((id) => parcelDefs.some((d) => d.id === id));
+/** Solo gets the cake and soup; a sofa needs two couriers, so it only appears with a friend. */
+const parcelsFor = (couriers: number) => (parcelIds.length ? parcelIds : couriers > 1 ? ['cake', 'soup', 'sofa'] : ['cake', 'soup']);
 const e2e = Boolean(import.meta.env.VITE_E2E);
 const netKind = e2e ? params.get('net') : null;
 const latencyMs = e2e ? Number(params.get('lat')) || 0 : 0;
@@ -42,7 +45,7 @@ async function boot() {
     guest = new GuestSession(transport, { name: playerName, now: () => performance.now() });
     session = guest;
   } else {
-    const world = await createWorld(seed, 1, { dayLength });
+    const world = await createWorld(seed, 1, { dayLength, parcels: parcelsFor(1) });
     host = new HostSession(world, { name: playerName });
     session = host;
   }
@@ -63,11 +66,9 @@ async function boot() {
   }, TICK_DT);
 
   // ---- Morning screen / lobby ------------------------------------------------------------------
-  const firstParcel = host?.world.state.parcels[0];
   const morning = showMorning({
     role: isGuest ? 'guest' : 'host',
-    parcelName: firstParcel ? getParcelDef(firstParcel.defId).name : 'Birthday cake',
-    npcName: firstParcel ? getNpcDef(firstParcel.recipientId).name : 'Aino',
+    parcelName: 'a birthday cake and a hot soup, plus a sofa when a friend joins',
     dayMinutes: Math.round((dayLength / 60) * 10) / 10,
     onInvite: async () => {
       const room = roomParam ?? randomRoom();
@@ -75,7 +76,7 @@ async function boot() {
       return `${menuUrl()}?room=${room}`;
     },
   });
-  void morning.done.then(() => { unlockAudio(); host?.start(); last = performance.now(); });
+  void morning.done.then(() => { unlockAudio(); host?.start(parcelsFor(host.roster.length)); last = performance.now(); });
 
   if (host && e2e && params.get('host') === '1' && roomParam) {
     // E2E: open the room immediately so a second page can join.
@@ -87,7 +88,7 @@ async function boot() {
     (window as unknown as Record<string, unknown>).__onni = {
       session, input, fps: 0, world: host?.world,
       view: () => session.view(1).state,
-      teleport: (x: number, y: number, z: number) => { if (host) teleportPlayer(host.world, 0, { x, y, z }); },
+      teleport: (x: number, y: number, z: number, id = 0) => { if (host) teleportPlayer(host.world, id, { x, y, z }); },
       net: () => ({
         phase: guest?.phase, localId: session.localId, roster: session.roster,
         predictor: guest?.prediction ? { soft: guest.prediction.softCorrections, hard: guest.prediction.hardCorrections, maxError: guest.prediction.maxError, pos: guest.prediction.state.pos } : null,
@@ -99,7 +100,8 @@ async function boot() {
   const onEvent = (e: WorldEvent) => {
     if (e.type === 'goldenHour') { chime(); hud.showGoldenBanner(); }
     else if (e.type === 'pickup') pickupBlip();
-    else if (e.type === 'drop') dropBlip();
+    else if (e.type === 'drop' || e.type === 'throw') dropBlip();
+    else if (e.type === 'catch') pickupBlip();
     else if (e.type === 'delivered') deliverJingle(e.record.stars);
     else if (e.type === 'sunset') sunsetTone();
   };

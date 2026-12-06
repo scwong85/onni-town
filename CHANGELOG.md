@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-06 — M4 Co-op verbs
+- Throw and catch: hold Mouse / right trigger to charge, release to throw; a teammate within ±40° and 24 m is auto-aimed (speed solved, max 22 m/s, enough for the 14 m canal), otherwise 8–20 m/s along facing. Catch with Interact (0.25 s press buffer, ~2 m reach). Uncaught fragile parcels lose 0.3 condition; parcels that fall in the canal return to their spawn, soggy.
+- Two-person carry (sofa): first Interact lifts one end (that courier waits), second Interact grabs the other. Speed x0.65, no gliding, 2.6 m tether so both must walk the same way; sofa sits between them and wobbles when velocities differ; either drops it, either delivers.
+- Boost: stand still holding Interact for 0.3 s; a teammate within 1.4 m who jumps gets 13.5 m/s instead of 8.5.
+- Temperature: hot/cold parcels drift to room temperature over `driftSeconds` (soup 50 s) and scale the star score; thermometer in the HUD.
+- Level (data only): the ground is cut by a 14 m canal with a far-away bridge (x 42); Mrs Pip (soup) is across it, Old Bram (sofa) is not. Falling below y -3 respawns the courier. Parcel, NPC and level data in JSON; `?parcels=cake,soup,sofa` picks the day (default: cake + soup solo, plus the sofa with a friend).
+- Parcels are host-owned analytic kinematics (ballistic flight, tether), not Rapier bodies as the doc sketched: deterministic and cheap to snapshot. No tumbling or stacking.
+- Net: protocol v2 (player `boosting`/`throwCharge`, parcel `holder2`/`temperature`/`flying`; the start message carries the day's parcels). Guests predict their own carry/boost modifiers using the latest snapshot.
+- Tests: 90 Vitest tests (throw/catch, flight, canal, sofa, boost, temperature, snapshot encoding, loopback relay and sofa at 150 ms); Playwright two-page run relays the soup across the canal (throw, catch, deliver) and carries the sofa to Old Bram at 150 ms, then compares results.
+- Not verified by me: feel (throw range, sofa speed, boost height are first guesses), real network, real controller triggers, sound. Prediction while carrying uses a one-trip-old partner position, so soft corrections can show; the Playwright run tolerates teleports (hard resyncs) by design. No trajectory preview, no new sounds beyond blips.
+- Next: M5 — plan first.
+
 ## 2026-12-06 — M3 Online, two players
 - Host-authoritative star topology: the host runs the same sim as solo (solo = host with no transport); guests send inputs and render snapshots. Share link `?room=CODE` via the Invite button on the morning screen; the host starts the day.
 - `src/net/`: `Transport` interface; Trystero (`@trystero-p2p`) for real play, in-memory loopback (virtual clock, latency/jitter/loss) for unit tests, BroadcastChannel for E2E only. Cloudflare STUN always; TURN credentials optional via a Worker (`worker/turn-credentials.js`, set `VITE_TURN_ENDPOINT`).

@@ -1,3 +1,37 @@
 [
-  { "id": "cake", "name": "Birthday cake", "size": "small", "traits": ["fragile"], "model": "", "weight": 1 }
+ {
+  "id": "cake",
+  "name": "Birthday cake",
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 1,
+  "recipient": "aino_baker"
+ },
+ {
+  "id": "soup",
+  "name": "Hot soup",
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 1,
+  "recipient": "mrs_pip",
+  "startTemp": 1,
+  "driftSeconds": 50
+ },
+ {
+  "id": "sofa",
+  "name": "Sofa",
+  "size": "duo",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 3,
+  "recipient": "old_bram"
+ }
 ]

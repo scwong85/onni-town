@@ -2,7 +2,7 @@ import { TICK_DT } from '../sim/constants';
 import { emptyInput, type InputFrame } from '../sim/input';
 import type { Level } from '../sim/level';
 import { createPhysics, type PlayerBody } from '../sim/physics';
-import { createPlayer, updatePlayer, type PlayerState } from '../sim/players';
+import { createPlayer, NO_MODS, updatePlayer, type MoveMods, type PlayerState } from '../sim/players';
 import type { Vec3 } from '../sim/types';
 import type { SnapPlayer } from './protocol';
 
@@ -13,7 +13,7 @@ const SOFT_FRACTION = 0.5;
 const HISTORY = 240;
 const VIS_DECAY_MS = 120;
 
-interface Entry { pos: Vec3; frame: InputFrame; locked: boolean }
+interface Entry { pos: Vec3; frame: InputFrame; locked: boolean; mods: MoveMods }
 
 /**
  * Guest-side movement prediction: the same `updatePlayer` + Rapier on the static level, driven by the
@@ -53,15 +53,15 @@ export class Predictor {
     this.body.teleport(p.pos);
   }
 
-  private simulate(frame: InputFrame, locked: boolean): void {
-    updatePlayer(this.state, locked ? emptyInput(frame.tick) : frame, TICK_DT, this.body);
+  private simulate(frame: InputFrame, locked: boolean, mods: MoveMods): void {
+    updatePlayer(this.state, locked ? emptyInput(frame.tick) : frame, TICK_DT, this.body, mods);
     this.physics.step(TICK_DT);
   }
 
-  step(frame: InputFrame, locked: boolean): void {
+  step(frame: InputFrame, locked: boolean, mods: MoveMods = NO_MODS): void {
     this.prevPos = { ...this.state.pos };
-    this.simulate(frame, locked);
-    this.history.set(frame.tick, { pos: { ...this.state.pos }, frame, locked });
+    this.simulate(frame, locked, mods);
+    this.history.set(frame.tick, { pos: { ...this.state.pos }, frame, locked, mods });
     this.history.delete(frame.tick - HISTORY);
   }
 
@@ -95,7 +95,7 @@ export class Predictor {
     this.history.set(snap.ack, { ...h, pos: { ...snap.pos } });
     const pending = [...this.history.entries()].filter(([seq]) => seq > snap.ack).sort((a, b) => a[0] - b[0]);
     for (const [seq, e] of pending) {
-      this.simulate(e.frame, e.locked);
+      this.simulate(e.frame, e.locked, e.mods);
       this.history.set(seq, { ...e, pos: { ...this.state.pos } });
     }
     const after = this.state.pos;

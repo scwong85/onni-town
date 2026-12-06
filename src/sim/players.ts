@@ -15,7 +15,19 @@ export const MOVEMENT = {
   terminalFall: 30,
   coyote: 0.1,
   jumpBuffer: 0.1,
+  /** Jump speed when a teammate is boosting you. */
+  boostJumpSpeed: 13.5,
 } as const;
+
+/** Per-tick modifiers from carrying and boosting (computed by `carry.ts`; the same function runs on guests). */
+export interface MoveMods {
+  speedMul: number;
+  noGlide: boolean;
+  jumpSpeed: number;
+  /** Two-person carry: never end the tick further than `max` metres (horizontal) from `pos`. */
+  tether: { pos: Vec3; max: number } | null;
+}
+export const NO_MODS: MoveMods = { speedMul: 1, noGlide: false, jumpSpeed: MOVEMENT.jumpSpeed, tether: null };
 
 export interface Scene {
   npcId: string;
@@ -47,6 +59,15 @@ export interface PlayerState {
   landed: number;
   /** Active delivery dialogue, which locks this player's movement. */
   scene: Scene | null;
+  /** 0..1 while THROW is held with a throwable parcel. */
+  throwCharge: number;
+  throwPrev: boolean;
+  /** Seconds left in which an Interact press still counts as a catch attempt. */
+  interactBuf: number;
+  /** Seconds Interact has been held while standing still with nothing to do. */
+  boostHold: number;
+  /** Standing ready to give a teammate a leg-up. */
+  boosting: boolean;
 }
 
 export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`): PlayerState {
@@ -54,10 +75,11 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`):
     id, name, active: true, pos: { ...pos }, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'airborne',
     grounded: false, coyote: 0, jumpBuffer: 0, jumpHeldPrev: false,
     buttonsPrev: 0, landed: 0, scene: null,
+    throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
   };
 }
 
-export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody): void {
+export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody, mods: MoveMods = NO_MODS): void {
   const M = MOVEMENT;
   let dx = input.moveX, dz = input.moveZ;
   const len = Math.hypot(dx, dz);
@@ -72,13 +94,13 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.coyote = p.grounded ? M.coyote : Math.max(0, p.coyote - dt);
 
   if (p.jumpBuffer > 0 && p.coyote > 0) {
-    p.vel.y = M.jumpSpeed;
+    p.vel.y = mods.jumpSpeed;
     p.jumpBuffer = 0;
     p.coyote = 0;
     p.grounded = false;
   }
 
-  const gliding = !p.grounded && p.vel.y < 0 && jumpHeld;
+  const gliding = !p.grounded && p.vel.y < 0 && jumpHeld && !mods.noGlide;
 
   // Horizontal: approach a target velocity.
   let tx: number, tz: number, accel: number;
@@ -88,7 +110,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     const gl = Math.hypot(gx, gz) || 1;
     tx = (gx / gl) * M.glideSpeed; tz = (gz / gl) * M.glideSpeed; accel = M.glideAccel;
   } else {
-    tx = dx * M.walkSpeed; tz = dz * M.walkSpeed;
+    tx = dx * M.walkSpeed * mods.speedMul; tz = dz * M.walkSpeed * mods.speedMul;
     accel = p.grounded ? M.groundAccel : M.airAccel;
   }
   const ex = tx - p.vel.x, ez = tz - p.vel.z;
@@ -96,6 +118,19 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   const maxStep = accel * dt;
   if (el <= maxStep) { p.vel.x = tx; p.vel.z = tz; }
   else { p.vel.x += (ex / el) * maxStep; p.vel.z += (ez / el) * maxStep; }
+
+  if (mods.tether) {
+    // Remove the part of the horizontal move that would stretch the tether (or pull back if already stretched).
+    const t = mods.tether;
+    const ox = p.pos.x - t.pos.x, oz = p.pos.z - t.pos.z;
+    const dist = Math.hypot(ox, oz);
+    if (dist > 1e-6) {
+      const nx = ox / dist, nz = oz / dist;
+      const vn = p.vel.x * nx + p.vel.z * nz;
+      const allowed = Math.max(-M.walkSpeed, (t.max - dist) / dt);
+      if (vn > allowed) { p.vel.x -= (vn - allowed) * nx; p.vel.z -= (vn - allowed) * nz; }
+    }
+  }
 
   // Vertical.
   p.vel.y = Math.max(p.vel.y - M.gravity * dt, -M.terminalFall);
