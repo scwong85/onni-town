@@ -100,7 +100,10 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
 
   const wasGrounded = p.grounded;
   const preVy = p.vel.y;
-  const desired = { x: p.vel.x * dt, y: p.vel.y * dt, z: p.vel.z * dt };
+  // While standing on the ground, don't push into the floor each tick: snap-to-ground keeps the
+  // character planted, and the constant downward nudge made the controller stall horizontal movement.
+  const planted = wasGrounded && p.vel.y <= 0;
+  const desired = { x: p.vel.x * dt, y: planted ? 0 : p.vel.y * dt, z: p.vel.z * dt };
   const res = body.move(desired);
   p.pos.x += res.movement.x; p.pos.y += res.movement.y; p.pos.z += res.movement.z;
   p.grounded = res.grounded && p.vel.y <= 0;

@@ -15,6 +15,8 @@ describe('players', () => {
 
   it('walks at walk speed', async () => {
     const w = await settled();
+    teleportPlayer(w, 0, { x: -20, y: CAPSULE_CENTER_Y + 0.02, z: 35 }); // open ground
+    run(w, 10, frame());
     const z0 = w.state.players[0]!.pos.z;
     run(w, 60, frame({ moveZ: -1 }));
     const p = w.state.players[0]!;

@@ -60,11 +60,11 @@ describe('pick up, carry, drop, deliver', () => {
 
   it('carried parcel follows the player and can be dropped', async () => {
     const w = await carrying();
-    standAt(w, 5, 5);
+    standAt(w, 20, 20); // open ground, away from the tower
     expect(parcel(w).pos.x).toBeCloseTo(player(w).pos.x, 1);
     dropIt(w);
     expect(parcel(w).holder).toBeNull();
-    expect(parcel(w).pos.x).toBeCloseTo(5, 1);
+    expect(parcel(w).pos.x).toBeCloseTo(20, 1);
     expect(parcel(w).pos.y).toBeCloseTo(0, 1);
   });
 
