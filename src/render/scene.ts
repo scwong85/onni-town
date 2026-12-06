@@ -1,54 +1,59 @@
 import * as THREE from 'three';
-import type { Vec3 } from '../sim/world';
-import { CAPSULE_HALF_HEIGHT, CAPSULE_RADIUS, GROUND_HALF_EXTENT } from '../sim/physics';
+import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
+import { level } from '../sim/level';
+import type { PlayerState } from '../sim/players';
+import { Character } from './character';
+import { FollowCamera } from './camera';
+import { toon } from './toon';
 
 /** Reads sim state only; never mutates it. */
-export function createRenderer(container: HTMLElement) {
+export function createRenderer(container: HTMLElement, playerCount: number) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.appendChild(renderer.domElement);
+  const effect = new OutlineEffect(renderer, { defaultThickness: 0.004, defaultColor: [0.1, 0.08, 0.14] });
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xcfe6f5);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.5));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
   sun.position.set(5, 10, 3);
   scene.add(sun);
 
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(GROUND_HALF_EXTENT * 2, GROUND_HALF_EXTENT * 2),
-    new THREE.MeshLambertMaterial({ color: 0x7fa88f }),
-  );
-  ground.rotation.x = -Math.PI / 2;
-  scene.add(ground);
+  for (const b of level.boxes) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), toon(b.color));
+    m.position.set(...b.pos);
+    scene.add(m);
+  }
 
-  const capsule = new THREE.Mesh(
-    new THREE.CapsuleGeometry(CAPSULE_RADIUS, CAPSULE_HALF_HEIGHT * 2),
-    new THREE.MeshLambertMaterial({ color: 0xf2a65a }),
-  );
-  scene.add(capsule);
+  const characters = Array.from({ length: playerCount }, (_, i) => {
+    const c = new Character(i === 0 ? 0xf2a65a : [0x6fa8dc, 0x93c47d, 0xc27ba0][i - 1]);
+    scene.add(c.group);
+    return c;
+  });
 
-  // Fixed angled camera (~45° pitch, ~10 m). The follow camera arrives in M1.
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
-  camera.position.set(0, 7, 7);
-  camera.lookAt(0, 1, 0);
-
+  const follow = new FollowCamera();
   function resize() {
     renderer.setSize(window.innerWidth, window.innerHeight);
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
+    follow.resize(window.innerWidth, window.innerHeight);
   }
   window.addEventListener('resize', resize);
   resize();
 
   return {
-    draw(prev: Vec3, curr: Vec3, alpha: number) {
-      capsule.position.set(
-        prev.x + (curr.x - prev.x) * alpha,
-        prev.y + (curr.y - prev.y) * alpha,
-        prev.z + (curr.z - prev.z) * alpha,
-      );
-      renderer.render(scene, camera);
+    follow,
+    draw(prev: readonly PlayerState['pos'][], curr: readonly PlayerState[], alpha: number, dt: number, localId = 0) {
+      curr.forEach((p, i) => {
+        const a = prev[i] ?? p.pos;
+        const pos = {
+          x: a.x + (p.pos.x - a.x) * alpha,
+          y: a.y + (p.pos.y - a.y) * alpha,
+          z: a.z + (p.pos.z - a.z) * alpha,
+        };
+        characters[i]!.update(p, pos, dt);
+        if (i === localId) follow.update(pos, p.mode === 'gliding', dt);
+      });
+      effect.render(scene, follow.camera);
     },
   };
 }

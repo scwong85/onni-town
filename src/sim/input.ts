@@ -1,0 +1,22 @@
+/** Per-tick input. Local and networked play both feed the sim through this. */
+export const Button = {
+  JUMP: 1 << 0,
+  INTERACT: 1 << 1,
+  THROW: 1 << 2,
+  DROP: 1 << 3,
+  SLED: 1 << 4,
+  MAP: 1 << 5,
+  PING: 1 << 6,
+  MENU: 1 << 7,
+} as const;
+
+export interface InputFrame {
+  tick: number;
+  /** World-space move vector (already rotated by the sender's camera yaw), length <= 1. */
+  moveX: number;
+  moveZ: number;
+  buttons: number;
+}
+
+export const emptyInput = (tick = 0): InputFrame => ({ tick, moveX: 0, moveZ: 0, buttons: 0 });
+export const isDown = (f: InputFrame, b: number): boolean => (f.buttons & b) !== 0;
