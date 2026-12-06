@@ -4,7 +4,9 @@ import { GuestSession } from './net/guest';
 import { HostSession } from './net/host';
 import { createTransport } from './net/create';
 import type { Session } from './net/session';
+import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
+import { STYLES } from './render/styles';
 import { Button } from './sim/input';
 import { parcelDefs } from './sim/content';
 import { initPhysics } from './sim/physics';
@@ -53,7 +55,30 @@ async function boot() {
   // Guests join by link and never press Start, so unlock audio on the first interaction.
   for (const type of ['pointerdown', 'keydown'] as const) window.addEventListener(type, unlockAudio, { once: true });
 
-  const renderer = createRenderer(document.body);
+  const assets = await loadAssets();
+  const quality = params.get('fx') === '1' || (!e2e && params.get('fx') !== '0') ? 'high' : 'low';
+  const savedStyle = params.get('style') ?? localStorage.getItem('onni.style') ?? STYLES[0]!.id;
+  const renderer = createRenderer(document.body, { assets, style: savedStyle, quality });
+  const toast = document.createElement('div');
+  toast.id = 'style-toast';
+  toast.className = 'ui';
+  document.body.appendChild(toast);
+  let toastTimer = 0;
+  const showStyle = () => {
+    const st = renderer.style;
+    toast.innerHTML = `<b>${st.name}</b> <span class="muted">${st.blurb}</span><br><span class="muted">Press 1 / 2 / 3 to compare art styles</span>`;
+    toast.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove('show'), 4500);
+  };
+  window.addEventListener('keydown', (e) => {
+    const i = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code);
+    if (i < 0 || i >= STYLES.length) return;
+    renderer.setStyle(STYLES[i]!.id);
+    localStorage.setItem('onni.style', STYLES[i]!.id);
+    showStyle();
+  });
+  if (params.get('style') || !localStorage.getItem('onni.style')) window.setTimeout(showStyle, 1200);
   const input = new InputManager();
   const hud = new Hud();
   const fade = document.createElement('div');

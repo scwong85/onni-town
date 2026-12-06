@@ -25,6 +25,8 @@ export class FollowCamera {
   readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 300);
   /** Snapped target yaw; input is converted relative to this so controls stay predictable. */
   yawTarget = 0;
+  /** Debug/screenshot zoom multiplier (?zoom=). */
+  zoom = 1;
   private yaw = 0; private yawVel = 0;
   private fx = 0; private fy = 0; private fz = 0;
   private fvx = 0; private fvy = 0; private fvz = 0;
@@ -41,7 +43,7 @@ export class FollowCamera {
     [this.fy, this.fvy] = smoothDamp(this.fy, ty, this.fvy, T, dt);
     [this.fz, this.fvz] = smoothDamp(this.fz, target.z, this.fvz, T, dt);
     [this.yaw, this.yawVel] = smoothDamp(this.yaw, this.yawTarget, this.yawVel, 0.12, dt);
-    [this.dist, this.distVel] = smoothDamp(this.dist, far ? CAMERA.farDistance : CAMERA.distance, this.distVel, 0.4, dt);
+    [this.dist, this.distVel] = smoothDamp(this.dist, (far ? CAMERA.farDistance : CAMERA.distance) * this.zoom, this.distVel, 0.4, dt);
     const h = Math.cos(CAMERA.pitch) * this.dist;
     this.camera.position.set(
       this.fx + Math.sin(this.yaw) * h,

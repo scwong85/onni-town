@@ -28,6 +28,7 @@ export function initPhysics(): Promise<void> {
 export function createPhysics(level: Level): PhysicsWorld {
   const world = new RAPIER.World({ x: 0, y: 0, z: 0 });
   for (const b of level.boxes) {
+    if (b.visual) continue;
     world.createCollider(
       RAPIER.ColliderDesc.cuboid(b.size[0] / 2, b.size[1] / 2, b.size[2] / 2).setTranslation(...b.pos),
     );

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-06 — Art direction pass (three styles to evaluate)
+- Real assets, generated in-house: `tools/blender/` builds `courier.glb` and `town.glb` headlessly with Blender as a Python module (`python -m venv /tmp/bpyenv && /tmp/bpyenv/bin/pip install bpy numpy`, then `/tmp/bpyenv/bin/python tools/blender/build_assets.py [courier|town]`). Procedural low-poly modelling, not hand-sculpted. Named materials are the contract: the game re-colours them per style.
+- Town: `tools/layout.py` generates `src/data/town.json` (about 170 props, 73 hidden colliders, 25 chimneys, crowd paths) and tags `testIsland.json` with ground materials. Houses, shops, stalls, fountain, trees, lamps, bunting, boats, paved lanes, lawn tufts and flowers.
+- Life (render-only, not synced between players): about 14 ambient villagers on loops, ducks, boats, chimney smoke, birds, petals/fireflies.
+- Styles (`src/render/styles.ts`): Storybook, Cel Anime, Lantern Diorama. Press 1/2/3 in game, or `?style=storybook|cel|diorama` (remembered in localStorage). Other flags: `?fx=0|1` (post-processing), `?zoom=`, and `?tod=0..1` (force time of day, dev/e2e builds only). Screenshots in `docs/art/`.
+- Renderer: toon materials, inverted-hull outlines, static batching, see-through cut-away between camera and courier, sky dome, bloom/tilt-shift/grade post. E2E builds use the low-quality path (no post).
+- Gameplay side effect: houses and props now have colliders; tests that walk open ground use new start points.
+- Tests: 90 Vitest and 19 Playwright pass. Not verified: real GPU/mobile performance (only software GL in headless), and the golden-hour look is only checked through forced `?tod=`.
+- Next: pick a style, then M5 (plan first).
+
 ## 2026-12-06 — M4 Co-op verbs
 - Throw and catch: hold Mouse / right trigger to charge, release to throw; a teammate within ±40° and 24 m is auto-aimed (speed solved, max 22 m/s, enough for the 14 m canal), otherwise 8–20 m/s along facing. Catch with Interact (0.25 s press buffer, ~2 m reach). Uncaught fragile parcels lose 0.3 condition; parcels that fall in the canal return to their spawn, soggy.
 - Two-person carry (sofa): first Interact lifts one end (that courier waits), second Interact grabs the other. Speed x0.65, no gliding, 2.6 m tether so both must walk the same way; sofa sits between them and wobbles when velocities differ; either drops it, either delivers.

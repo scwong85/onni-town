@@ -11,6 +11,8 @@ const CSS = `
 .row { display:flex; justify-content:space-between; gap:24px; margin:4px 0; }
 #hud-clock { right:16px; top:14px; width:96px; height:56px; z-index:10; }
 #prompt { left:50%; bottom:90px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; font-size:17px; z-index:10; display:none; }
+#style-toast { left:50%; top:14px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; font-size:14px; z-index:30; max-width:min(560px,90vw); text-align:center; opacity:0; transition:opacity .4s; pointer-events:none; }
+#style-toast.show { opacity:1; }
 #charge { left:50%; bottom:140px; transform:translateX(-50%); width:160px; height:10px; background:var(--card); border-radius:6px; overflow:hidden; z-index:10; display:none; }
 #charge i { display:block; height:100%; background:#d9506a; }
 #thermo { right:16px; top:84px; background:var(--card); padding:6px 12px; border-radius:10px; font-size:14px; z-index:10; display:none; }
