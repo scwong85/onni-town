@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-06 — Art/camera options
+- Settings panel (gear button or Esc): free camera (C; right-drag orbit, wheel zoom; off = classic 45° snaps), see-through walls on/off (T), art style picker (1/2/3). Choices persist in localStorage.
+- Courier eyes redone: smaller, flatter, one highlight and a lash line, no big white glints.
+- Tests: 91 Vitest, 19 Playwright.
+
 ## 2026-12-06 — Art direction pass (three styles to evaluate)
 - Real assets, generated in-house: `tools/blender/` builds `courier.glb` and `town.glb` headlessly with Blender as a Python module (`python -m venv /tmp/bpyenv && /tmp/bpyenv/bin/pip install bpy numpy`, then `/tmp/bpyenv/bin/python tools/blender/build_assets.py [courier|town]`). Procedural low-poly modelling, not hand-sculpted. Named materials are the contract: the game re-colours them per style.
 - Town: `tools/layout.py` generates `src/data/town.json` (about 170 props, 73 hidden colliders, 25 chimneys, crowd paths) and tags `testIsland.json` with ground materials. Houses, shops, stalls, fountain, trees, lamps, bunting, boats, paved lanes, lawn tufts and flowers.

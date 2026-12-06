@@ -27,6 +27,10 @@ export class FollowCamera {
   yawTarget = 0;
   /** Debug/screenshot zoom multiplier (?zoom=). */
   zoom = 1;
+  /** Free mode: yaw/pitch/zoom are driven continuously by the player instead of 45° snaps. */
+  free = false;
+  private pitch: number = CAMERA.pitch; private pitchVel = 0; private pitchTarget: number = CAMERA.pitch;
+  private userZoom = 1;
   private yaw = 0; private yawVel = 0;
   private fx = 0; private fy = 0; private fz = 0;
   private fvx = 0; private fvy = 0; private fvz = 0;
@@ -34,6 +38,26 @@ export class FollowCamera {
   private initialised = false;
 
   stepYaw(steps: number): void { this.yawTarget += steps * CAMERA.yawStep; }
+
+  orbit(dYaw: number, dPitch: number): void {
+    if (!this.free) return;
+    this.yawTarget += dYaw;
+    this.pitchTarget = THREE.MathUtils.clamp(this.pitchTarget + dPitch, THREE.MathUtils.degToRad(12), THREE.MathUtils.degToRad(82));
+  }
+
+  dolly(f: number): void {
+    if (this.free) this.userZoom = THREE.MathUtils.clamp(this.userZoom * f, 0.5, 2.2);
+  }
+
+  /** Back to the classic angled view (snaps yaw to the nearest 45°). */
+  setFree(on: boolean): void {
+    this.free = on;
+    if (!on) {
+      this.pitchTarget = CAMERA.pitch;
+      this.userZoom = 1;
+      this.yawTarget = Math.round(this.yawTarget / CAMERA.yawStep) * CAMERA.yawStep;
+    }
+  }
 
   update(target: Vec3, far: boolean, dt: number): void {
     const ty = target.y + CAMERA.focusHeight;
@@ -43,11 +67,12 @@ export class FollowCamera {
     [this.fy, this.fvy] = smoothDamp(this.fy, ty, this.fvy, T, dt);
     [this.fz, this.fvz] = smoothDamp(this.fz, target.z, this.fvz, T, dt);
     [this.yaw, this.yawVel] = smoothDamp(this.yaw, this.yawTarget, this.yawVel, 0.12, dt);
-    [this.dist, this.distVel] = smoothDamp(this.dist, (far ? CAMERA.farDistance : CAMERA.distance) * this.zoom, this.distVel, 0.4, dt);
-    const h = Math.cos(CAMERA.pitch) * this.dist;
+    [this.dist, this.distVel] = smoothDamp(this.dist, (far ? CAMERA.farDistance : CAMERA.distance) * this.zoom * this.userZoom, this.distVel, 0.4, dt);
+    [this.pitch, this.pitchVel] = smoothDamp(this.pitch, this.pitchTarget, this.pitchVel, 0.12, dt);
+    const h = Math.cos(this.pitch) * this.dist;
     this.camera.position.set(
       this.fx + Math.sin(this.yaw) * h,
-      this.fy + Math.sin(CAMERA.pitch) * this.dist,
+      this.fy + Math.sin(this.pitch) * this.dist,
       this.fz + Math.cos(this.yaw) * h,
     );
     this.camera.lookAt(this.fx, this.fy, this.fz);

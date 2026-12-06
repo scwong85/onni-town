@@ -59,12 +59,13 @@ def build_courier():
     a.box((0.13, 0.04, 0.03), (0.27, 0.28, 0.37), metal, rot=(0, 0, 25), parent=head)
     # eyes: iris, pupil, two highlights; brows; blush; mouth
     for sx in (-1, 1):
-        a.sphere(0.115, (sx * 0.17, -0.04, 0.385), iris, scale=(0.85, 1.15, 0.28), seg=14, rings=8, parent=head)
-        a.sphere(0.075, (sx * 0.17, -0.055, 0.405), eye, scale=(0.85, 1.15, 0.25), seg=12, rings=8, parent=head)
-        a.sphere(0.035, (sx * 0.15, 0.0, 0.425), white, seg=8, rings=6, parent=head)
-        a.sphere(0.018, (sx * 0.2, -0.1, 0.425), white, seg=6, rings=4, parent=head)
-        a.box((0.14, 0.022, 0.02), (sx * 0.17, 0.12, 0.4), hair, rot=(0, 0, sx * -8), parent=head)
-        a.cyl(0.075, 0.01, (sx * 0.29, -0.16, 0.33), blush, rot=(75, 0, sx * 20), verts=12, parent=head)
+        # calm, slightly sleepy anime eye: flat dark iris, small pupil, one soft highlight, lash line on top
+        a.sphere(0.078, (sx * 0.19, -0.07, 0.395), iris, scale=(0.78, 1.0, 0.22), seg=14, rings=8, parent=head)
+        a.sphere(0.052, (sx * 0.19, -0.085, 0.408), eye, scale=(0.75, 1.0, 0.2), seg=12, rings=8, parent=head)
+        a.sphere(0.02, (sx * 0.175, -0.04, 0.42), white, seg=8, rings=6, parent=head)
+        a.box((0.17, 0.028, 0.02), (sx * 0.19, -0.005, 0.405), eye, rot=(0, 0, sx * -10), parent=head)
+        a.box((0.14, 0.02, 0.02), (sx * 0.19, 0.1, 0.4), hair, rot=(0, 0, sx * -8), parent=head)
+        a.cyl(0.07, 0.01, (sx * 0.3, -0.17, 0.33), blush, rot=(75, 0, sx * 20), verts=12, parent=head)
     a.box((0.07, 0.018, 0.02), (0, -0.2, 0.415), eye, parent=head)
 
     # ---- arms (swing in the animator) with hands

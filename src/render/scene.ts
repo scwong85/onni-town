@@ -137,6 +137,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const forcedTod = (import.meta.env.DEV || import.meta.env.VITE_E2E) && todParam > 0 ? Math.min(1, todParam) : null;
   return {
     follow,
+    setSeeThrough(on: boolean) { kit.occ.uOn.value = on ? 1 : 0; },
     get style() { return style; },
     setStyle(id: string) { applyStyle(styleById(id)); },
     /** `positions` is aligned with `state.players`. */
