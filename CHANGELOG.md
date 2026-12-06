@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-06 — Fix: running stutter
+- Playtest report: the courier stuttered every now and then while running.
+- Cause (measured in the sim): every tick the movement code asked Rapier's character controller to move slightly into the floor (gravity). With that downward nudge the controller returned zero horizontal movement for one tick about every 0.45 s, then the courier re-accelerated from 0. Any non-zero downward nudge reproduced it.
+- Fix (`sim/players.ts`): while standing on the ground, request no vertical movement; snap-to-ground keeps the courier planted, and gravity applies again as soon as the ground is lost.
+- Remaining: ~1 cm vertical blips every half second or so from the controller's ground snapping (about 1 px at the camera distance) and speed dips of up to ~3 %; left alone.
+- Tests: `smooth-movement.test.ts` runs five paths (forward, diagonal, sideways, weaving, circling) and fails if speed ever drops below 90 % of walk speed. Two older tests had been passing by accident (one walked into the tower, one dropped a parcel onto its first step); they now use open ground.
+- Not verified by me: that it feels smooth on your display and controller; frame pacing on real hardware.
+
 ## 2026-12-06 — M2 One delivery, one day
 - Day clock (`sim/day.ts`): `dayLength` in seconds (test day 180 s, `?day=` override; real default `DAY_SECONDS = 900`), golden hour = last 20 %, day ends at sunset and freezes player input. Events (`pickup`, `drop`, `delivered`, `goldenHour`, `sunset`) are appended to `WorldState.events`; the UI reads them, so `sim/` stays DOM-free.
 - Parcels (`sim/parcels.ts`): pick up / drop / deliver with Interact and Drop, one carried parcel per player. The cake is `fragile`: a hard landing while carrying damages it (gliding down or a normal jump is safe). `scoreDelivery` gives 0–3 stars from condition x temperature x timing (temperature and timing are placeholders until M4). Warmth = stars; tips = 5 per star, doubled in golden hour. Unfinished parcels are counted as late mail.
