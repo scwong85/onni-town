@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-06 — M5 Run structure, M6 Persistence, M7 First playable town
+- Done in one session at the user's request (three milestones; plans in `docs/plans/M5-*.md`, `M6-*.md`, `M7-*.md`, written but not reviewed before implementing).
+- Default art style is now Lantern Diorama; the others stay in Settings.
+- M5: `sim/dayplan.ts` plans a day from its seed (weather 40 % clear / 20 % fog / snow / gale, one of four events, parcels scaled 8/12/15/18 with 0/2/3/4 two-person parcels, recipients >12 m away, max 3 per person). Weather and events change the sim: snow = low grip + frozen canal you can walk on, gale = 3.5 m/s wind on gliders and throws, fog = short sight, market stalls and bridge barriers are solid, seagulls carry off parcels left lying for 6 s, lantern night doubles golden hour. Stamps (`src/data/stamps.json`, 10 + 3 synergies) fold into per-courier perks; drafts at day start and every 3rd delivery, picked with 1/2/3. New parcel traits: urgent (bonus before noon), alive (the kitten wriggles free), plus Butterfingers shield and Sweet Talk. Springboards, rank-gated glide (rank 2) and kick-sled (rank 3). Solo seal pup pet.
+- M6: versioned saves (`src/save/`, v1 with a v0 migration): Warmth, Coins, friendship hearts with story lines, rank tests, late mail, town restoration (canal café: Noora the barista and coffee parcels). Evening screen; the next day starts in the same online session (protocol v3).
+- M7: Old Town district (clock tower, houses on the hill, west bridge), 10 NPCs with outfits, 15 parcel types with their own meshes, 6 springboards, the café boarded/restored, day dressing (snow, wind streaks, gulls, stalls, lanterns), procedural music (pentatonic loop, waves, gulls) with a volume slider. 15-minute days by default.
+- Fix found by the 4-player test: single parcels could spawn on top of two-person parcels (the spot lists overlap); single parcels now avoid two-person spots on days that have them.
+- Tests: 126 Vitest (plans, Stamps, drafts, weather/events/traits, pet, saves, loopback host/guest plan agreement, next day, 4 couriers × three 900 s days online with 2 % loss, a solo bot finishing a 900 s day) and 22 Playwright (forecast differs by seed, draft pick, save survives reload with café + rank test + hearts, two pages play a day and start the next together). The M3 Playwright guest-prediction check now allows 2 hard resyncs (it flaked 1 in 3 at the old limit of 1 under headless software GL with the bigger town).
+- Left out of M5–M7 from DESIGN.md: secret parcel trait, cart, cosmetics shop, district rank-gating and shortcut gates; assets are in-house Blender models rather than Quaternius.
+- Not verified by me: feel and balance (scaling, Stamp strength, prices, 15-minute pacing), real 4-player play over Trystero on real networks, real GPU performance with the larger town, how the music sounds.
+
 ## 2026-12-06 — Art/camera options
 - Settings panel (gear button or Esc): free camera (C; right-drag orbit, wheel zoom; off = classic 45° snaps), see-through walls on/off (T), art style picker (1/2/3). Choices persist in localStorage.
 - Courier eyes redone: smaller, flatter, one highlight and a lash line, no big white glints.

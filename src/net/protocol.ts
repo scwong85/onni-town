@@ -2,27 +2,34 @@ import { npcDefs } from '../sim/content';
 import type { InputFrame } from '../sim/input';
 import type { MoveMode, Scene } from '../sim/players';
 import type { Vec3 } from '../sim/types';
+import type { DayPlan } from '../sim/dayplan';
 import type { DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
 // ---- Reliable channel: small JSON messages ------------------------------------------------------
 
-export interface RosterEntry { id: number; name: string }
-export interface ParcelInfo { uid: number; defId: string; recipientId: string }
+export interface RosterEntry { id: number; name: string; rank: number }
+/** What a courier's save says about them (sent on join and whenever it changes between days). */
+export interface Profile { rank: number; rankTest: boolean }
 
 export type ReliableMsg =
-  | { t: 'hello'; v: number; name: string }
+  | { t: 'hello'; v: number; name: string; profile: Profile }
   | {
-      t: 'welcome'; pid: number; seed: number; dayLength: number; started: boolean; tick: number;
-      parcels: ParcelInfo[]; deliveries: DeliveryRecord[]; roster: RosterEntry[];
+      t: 'welcome'; pid: number; dayLength: number; started: boolean; tick: number; day: number;
+      /** Null in the lobby: the plan is made when the host starts the day. */
+      plan: DayPlan | null;
+      deliveries: DeliveryRecord[]; roster: RosterEntry[];
+      shared: string[]; stamps: Record<number, string[]>; drafts: { round: number; offers: string[] }[];
     }
   | { t: 'reject'; reason: 'full' | 'version' }
   | { t: 'roster'; roster: RosterEntry[] }
-  | { t: 'start'; parcels: ParcelInfo[] }
-  | { t: 'event'; e: WorldEvent };
+  /** A day starts (also every following day in the same session; `day` counts them). */
+  | { t: 'start'; plan: DayPlan; dayLength: number; day: number }
+  | { t: 'event'; e: WorldEvent }
+  | { t: 'profile'; profile: Profile };
 
 export function isReliableMsg(x: unknown): x is ReliableMsg {
   return typeof x === 'object' && x !== null && typeof (x as { t?: unknown }).t === 'string';
@@ -57,19 +64,25 @@ export interface SnapParcel {
   holder2: number | null;
   delivered: boolean;
   flying: boolean;
+  pet: boolean;
   condition: number;
   temperature: number;
   pos: Vec3;
 }
 
+export interface SnapPet { pos: Vec3; facing: number; moving: boolean }
+
 export interface Snapshot {
   tick: number;
+  /** Which day of the session (so a late packet from yesterday is dropped). */
+  day: number;
   ended: boolean;
   players: SnapPlayer[];
   parcels: SnapParcel[];
+  pet: SnapPet | null;
 }
 
-const MODES: MoveMode[] = ['grounded', 'airborne', 'gliding'];
+const MODES: MoveMode[] = ['grounded', 'airborne', 'gliding', 'sledding'];
 const POS_SCALE = 100; // 1 cm
 const TIME_SCALE = 2550; // coyote/jump-buffer windows are <= 0.1 s -> 1/2550 s steps in a u8
 const q16 = (v: number) => Math.max(-32768, Math.min(32767, Math.round(v * POS_SCALE)));
@@ -78,17 +91,20 @@ const npcIndex = (id: string) => Math.max(0, npcDefs.findIndex((n) => n.id === i
 
 const PLAYER_BYTES = 27;
 const PARCEL_BYTES = 12;
-const SNAP_HEADER = 8;
+const SNAP_HEADER = 10;
+const PET_BYTES = 9;
 
 export function encodeSnapshot(s: Snapshot): ArrayBuffer {
-  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.parcels.length * PARCEL_BYTES);
+  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.parcels.length * PARCEL_BYTES + (s.pet ? PET_BYTES : 0));
   const v = new DataView(buf);
   let o = 0;
   v.setUint8(o++, MSG_SNAPSHOT);
   v.setUint32(o, s.tick); o += 4;
-  v.setUint8(o++, s.ended ? 1 : 0);
+  v.setUint8(o++, s.day & 255);
+  v.setUint8(o++, (s.ended ? 1 : 0) | (s.pet ? 2 : 0));
   v.setUint8(o++, s.players.length);
   v.setUint8(o++, s.parcels.length);
+  o++; // reserved
   for (const p of s.players) {
     v.setUint8(o++, p.id);
     v.setUint32(o, p.ack); o += 4;
@@ -108,10 +124,16 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, c.uid);
     v.setUint8(o++, c.holder ?? 255);
     v.setUint8(o++, c.holder2 ?? 255);
-    v.setUint8(o++, (c.delivered ? 1 : 0) | (c.flying ? 2 : 0));
+    v.setUint8(o++, (c.delivered ? 1 : 0) | (c.flying ? 2 : 0) | (c.pet ? 4 : 0));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.condition)) * 255));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.temperature)) * 255));
     for (const n of [c.pos.x, c.pos.y, c.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
+  }
+  if (s.pet) {
+    for (const n of [s.pet.pos.x, s.pet.pos.y, s.pet.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
+    const f = ((s.pet.facing + Math.PI) / (2 * Math.PI)) % 1;
+    v.setUint16(o, Math.round((f < 0 ? f + 1 : f) * 65535)); o += 2;
+    v.setUint8(o++, s.pet.moving ? 1 : 0);
   }
   return buf;
 }
@@ -121,8 +143,11 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
   let o = 0;
   if (v.getUint8(o++) !== MSG_SNAPSHOT) throw new Error('not a snapshot');
   const tick = v.getUint32(o); o += 4;
-  const ended = v.getUint8(o++) === 1;
+  const day = v.getUint8(o++);
+  const hf = v.getUint8(o++);
+  const ended = (hf & 1) !== 0;
   const np = v.getUint8(o++), nc = v.getUint8(o++);
+  o++;
   const players: SnapPlayer[] = [];
   for (let i = 0; i < np; i++) {
     const id = v.getUint8(o++);
@@ -151,10 +176,17 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
     parcels.push({
       uid, holder: holder === 255 ? null : holder, holder2: holder2 === 255 ? null : holder2,
-      delivered: (pf & 1) !== 0, flying: (pf & 2) !== 0, condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
+      delivered: (pf & 1) !== 0, flying: (pf & 2) !== 0, pet: (pf & 4) !== 0, condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
     });
   }
-  return { tick, ended, players, parcels };
+  let pet: SnapPet | null = null;
+  if (hf & 2) {
+    const n: number[] = [];
+    for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
+    const facing = (v.getUint16(o) / 65535) * 2 * Math.PI - Math.PI; o += 2;
+    pet = { pos: { x: n[0]!, y: n[1]!, z: n[2]! }, facing, moving: v.getUint8(o++) === 1 };
+  }
+  return { tick, day, ended, players, parcels, pet };
 }
 
 const INPUT_BYTES = 10;

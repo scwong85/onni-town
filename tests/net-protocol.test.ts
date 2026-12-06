@@ -4,13 +4,13 @@ import { decodeInputs, decodeSnapshot, encodeInputs, encodeSnapshot, packetKind,
 import { Button } from '../src/sim/input';
 
 const snap = (over: Partial<Snapshot> = {}): Snapshot => ({
-  tick: 123456, ended: false,
+  tick: 123456, day: 3, ended: false, pet: { pos: { x: 3.5, y: 0.2, z: -7.25 }, facing: 1.1, moving: true },
   players: [0, 1, 2, 3].map((id) => ({
     id, ack: id * 1000 + 7, pos: { x: -12.34 + id, y: 3.21, z: 45.67 }, vel: { x: 5.5, y: -2, z: -3.25 }, facing: -1.2 + id * 0.7,
-    mode: (['grounded', 'airborne', 'gliding', 'grounded'] as const)[id]!, grounded: id % 2 === 0, jumpHeldPrev: id === 2,
+    mode: (['grounded', 'airborne', 'gliding', 'sledding'] as const)[id]!, grounded: id % 2 === 0, jumpHeldPrev: id === 2,
     coyote: 0.05, jumpBuffer: 0.02, boosting: id === 3, throwCharge: id === 2 ? 0.5 : 0, scene: id === 1 ? { npcId: 'aino_baker', stars: 2, line: 1, lineCount: 3 } : null,
   })),
-  parcels: [{ uid: 0, holder: 2, holder2: 3, delivered: false, flying: false, condition: 0.75, temperature: 0.9, pos: { x: 1, y: 2, z: 3 } }, { uid: 1, holder: null, holder2: null, delivered: true, flying: true, condition: 0, temperature: 0.5, pos: { x: -4.5, y: 0, z: 9.25 } }],
+  parcels: [{ uid: 0, holder: 2, holder2: 3, delivered: false, flying: false, pet: false, condition: 0.75, temperature: 0.9, pos: { x: 1, y: 2, z: 3 } }, { uid: 1, holder: null, holder2: null, delivered: true, flying: true, pet: true, condition: 0, temperature: 0.5, pos: { x: -4.5, y: 0, z: 9.25 } }],
   ...over,
 });
 
@@ -36,6 +36,11 @@ describe('snapshot encoding', () => {
     expect(b.parcels[0]!.condition).toBeCloseTo(0.75, 2);
     expect(b.parcels[1]).toMatchObject({ uid: 1, holder: null, holder2: null, delivered: true, flying: true });
     expect(b.parcels[1]!.pos.x).toBeCloseTo(-4.5, 1);
+    expect(b.parcels[1]!.pet).toBe(true);
+    expect(b.day).toBe(3);
+    expect(b.pet!.pos.z).toBeCloseTo(-7.25, 1);
+    expect(b.pet!.moving).toBe(true);
+    expect(decodeSnapshot(encodeSnapshot(snap({ pet: null }))).pet).toBeNull();
   });
 
   it('stays well inside the ~5 KB/s per guest budget at 20 Hz', () => {

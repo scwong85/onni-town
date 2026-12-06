@@ -1,5 +1,5 @@
 import RAPIER from '@dimforge/rapier3d-compat';
-import type { Level } from './level';
+import type { Box, Level } from './level';
 import type { Vec3 } from './types';
 
 export const CAPSULE_HALF_HEIGHT = 0.5;
@@ -17,6 +17,8 @@ export interface PlayerBody {
 export interface PhysicsWorld {
   step(dt: number): void;
   addPlayer(spawn: Vec3): PlayerBody;
+  /** Extra static colliders (the day's weather and event). */
+  addBoxes(boxes: readonly Box[]): void;
 }
 
 let ready: Promise<void> | null = null;
@@ -27,15 +29,19 @@ export function initPhysics(): Promise<void> {
 /** Requires initPhysics() to have resolved. Gravity is applied by the sim, not Rapier. */
 export function createPhysics(level: Level): PhysicsWorld {
   const world = new RAPIER.World({ x: 0, y: 0, z: 0 });
-  for (const b of level.boxes) {
-    if (b.visual) continue;
-    world.createCollider(
-      RAPIER.ColliderDesc.cuboid(b.size[0] / 2, b.size[1] / 2, b.size[2] / 2).setTranslation(...b.pos),
-    );
-  }
-  world.step(); // populate the query pipeline
+  const addBoxes = (boxes: readonly Box[]) => {
+    for (const b of boxes) {
+      if (b.visual) continue;
+      world.createCollider(
+        RAPIER.ColliderDesc.cuboid(b.size[0] / 2, b.size[1] / 2, b.size[2] / 2).setTranslation(...b.pos),
+      );
+    }
+    world.step(); // populate the query pipeline
+  };
+  addBoxes(level.boxes);
 
   return {
+    addBoxes,
     step(dt) {
       world.timestep = dt;
       world.step();

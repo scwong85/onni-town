@@ -1,10 +1,11 @@
 import type { StyleDef } from '../render/styles';
 
-export interface SettingsState { freeCam: boolean; seeThrough: boolean; style: string }
+export interface SettingsState { freeCam: boolean; seeThrough: boolean; style: string; volume: number }
 export interface SettingsHandlers {
   onFreeCam(on: boolean): void;
   onSeeThrough(on: boolean): void;
   onStyle(id: string): void;
+  onVolume(v: number): void;
 }
 
 const KEY = 'onni.settings';
@@ -13,7 +14,7 @@ export function loadSettings(defaults: SettingsState): SettingsState {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return defaults; }
 }
 
-/** Small gear button + panel: camera mode, see-through, art style. Shortcuts: C, T, 1/2/3. */
+/** Small gear button + panel: camera mode, see-through, art style. Shortcuts: C, T, Esc. */
 export function createSettings(styles: readonly StyleDef[], init: SettingsState, h: SettingsHandlers) {
   const st = { ...init };
   const save = () => localStorage.setItem(KEY, JSON.stringify(st));
@@ -31,8 +32,9 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     panel.innerHTML = `<b>Settings</b>
       <label><input type="checkbox" data-k="free" ${st.freeCam ? 'checked' : ''}> Free camera <span class="muted">(C) right-drag to orbit, wheel to zoom</span></label>
       <label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(T)</span></label>
-      <div class="muted">Art style (1 / 2 / 3)</div>
-      ${styles.map((s, i) => `<label><input type="radio" name="style" value="${s.id}" ${st.style === s.id ? 'checked' : ''}> ${i + 1}. ${s.name} <span class="muted">${s.blurb}</span></label>`).join('')}`;
+      <label>Music <input type="range" data-k="vol" min="0" max="1" step="0.05" value="${st.volume}" style="vertical-align:middle"></label>
+      <div class="muted">Art style</div>
+      ${styles.map((s, i) => `<label><input type="radio" name="style" value="${s.id}" ${st.style === s.id ? 'checked' : ''}> ${s.name} <span class="muted">${s.blurb}</span></label>`).join('')}`;
   };
   render();
   const setFree = (on: boolean) => { st.freeCam = on; h.onFreeCam(on); save(); render(); };
@@ -43,6 +45,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     if (el.dataset.k === 'free') setFree(el.checked);
     else if (el.dataset.k === 'see') setSee(el.checked);
     else if (el.name === 'style') setStyle(el.value);
+    else if (el.dataset.k === 'vol') { st.volume = Number(el.value); h.onVolume(st.volume); save(); }
     el.blur();
   });
   btn.addEventListener('click', () => { panel.classList.toggle('show'); btn.blur(); });
@@ -51,11 +54,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     if (e.code === 'Escape') panel.classList.toggle('show');
     else if (e.code === 'KeyC') setFree(!st.freeCam);
     else if (e.code === 'KeyT') setSee(!st.seeThrough);
-    else {
-      const i = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code);
-      if (i >= 0 && i < styles.length) setStyle(styles[i]!.id);
-    }
   });
-  h.onFreeCam(st.freeCam); h.onSeeThrough(st.seeThrough);
+  h.onFreeCam(st.freeCam); h.onSeeThrough(st.seeThrough); h.onVolume(st.volume);
   return { state: st };
 }

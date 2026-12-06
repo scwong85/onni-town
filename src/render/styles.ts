@@ -97,4 +97,6 @@ export const STYLES: StyleDef[] = [
   },
 ];
 
-export const styleById = (id: string | null | undefined): StyleDef => STYLES.find((s) => s.id === id) ?? STYLES[0]!;
+/** The chosen look (M7): Lantern Diorama. The others stay in the settings panel. */
+export const DEFAULT_STYLE = 'diorama';
+export const styleById = (id: string | null | undefined): StyleDef => STYLES.find((s) => s.id === id) ?? STYLES.find((s) => s.id === DEFAULT_STYLE)!;

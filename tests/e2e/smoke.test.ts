@@ -224,7 +224,7 @@ describe('M3 online: host and guest in two pages, 150 ms simulated latency each 
     const hostView = await viewOf(host);
     const hostSeesGuest = hostView.players.find((p) => p.id === 1)!;
     expect(Math.hypot(hostSeesGuest.pos.x - n.predictor.pos.x, hostSeesGuest.pos.z - n.predictor.pos.z)).toBeLessThan(0.5);
-    expect(n.predictor.hard).toBeLessThanOrEqual(1); // headless software GL on a shared CPU: allow one resync
+    expect(n.predictor.hard).toBeLessThanOrEqual(2); // headless software GL on a shared CPU (and the bigger M7 town): allow two resyncs
     expect(x0).toBeDefined();
     await snap(host, '9-host-sees-guest');
   });
@@ -394,5 +394,104 @@ describe('M4 co-op: relay a hot soup across the canal and carry a sofa, two page
   it('no console errors on either page', () => {
     expect(hostErrors).toEqual([]);
     expect(guestErrors).toEqual([]);
+  });
+});
+
+describe('M5–M7 planned days, saves and the next day', () => {
+  const clearSave = (page: Page) => page.evaluate(() => localStorage.removeItem('onni.save'));
+  const plan = (page: Page) => page.evaluate(() => JSON.stringify((window as any).__onni.view().plan));
+
+  it('M5: two seeds give visibly different days (forecast, event, parcels)', async () => {
+    const a = await open(`${BASE}?seed=4&day=30`);
+    await clearSave(a.page);
+    await a.page.reload();
+    await a.page.waitForFunction(() => (window as any).__onni);
+    const forecastA = `${await a.page.textContent('#forecast')} ${await a.page.textContent('#event')}`;
+    await snap(a.page, '20-morning-seed4');
+    const b = await open(`${BASE}?seed=6&day=30`);
+    const forecastB = `${await b.page.textContent('#forecast')} ${await b.page.textContent('#event')}`;
+    expect(forecastA).toContain('snow');
+    expect(forecastA).not.toEqual(forecastB);
+    await a.page.click('#start-day'); await b.page.click('#start-day');
+    await a.page.waitForTimeout(500);
+    const pa = JSON.parse(await plan(a.page)), pb = JSON.parse(await plan(b.page));
+    expect(pa.parcels.map((p: any) => p.defId)).not.toEqual(pb.parcels.map((p: any) => p.defId));
+    expect(pa.weather).toBe('snow');
+    expect(await a.page.evaluate(() => (window as any).__onni.world.state.pet !== null)).toBe(true); // the solo seal pup
+    // The Stamp draft opens as the day starts; key 1 picks the first card.
+    await a.page.waitForSelector('#draft', { state: 'visible' });
+    await snap(a.page, '21-draft');
+    await a.page.keyboard.press('Digit1');
+    await a.page.waitForTimeout(300);
+    expect(await a.page.evaluate(() => (window as any).__onni.world.state.players[0].stamps.length)).toBe(1);
+    expect(await a.page.textContent('#stamps')).not.toBe('');
+    expect(a.errors).toEqual([]);
+    expect(b.errors).toEqual([]);
+    await a.page.close(); await b.page.close();
+  });
+
+  it('M6: rank test, hearts and the restored café survive a page reload', async () => {
+    const { page, errors } = await open(`${BASE}?seed=6&day=6`);
+    await page.evaluate(() => localStorage.setItem('onni.save', JSON.stringify({
+      version: 1, name: 'Onni', rank: 1, rankTest: false, warmth: 40, coins: 0, friendship: { aino_baker: 9 },
+      cosmetics: { owned: [], equipped: {} }, town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
+    })));
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    expect(await page.textContent('#morning-save')).toContain('40 Warmth');
+    await page.click('#start-day');
+    await page.waitForSelector('#results', { timeout: 30_000 });
+    await page.click('#play-again');
+    await page.waitForSelector('#evening');
+    await page.click('#restore-cafe');
+    await page.click('#rank-btn');
+    expect(await page.$('#restored-cafe')).not.toBeNull();
+    await snap(page, '22-evening');
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    const s = await page.evaluate(() => (window as any).__onni.save());
+    expect(s.town.restored).toEqual(['cafe']);
+    expect(s.rankTest).toBe(true);
+    expect(s.warmth).toBe(5);
+    expect(s.friendship.aino_baker).toBe(9);
+    expect(s.town.day).toBe(1);
+    expect(await page.textContent('#morning')).toContain('Day 2');
+    await page.click('#start-day');
+    await page.waitForTimeout(500);
+    const p = JSON.parse(await plan(page));
+    expect(p.restored).toEqual(['cafe']);
+    expect(p.parcels.some((q: any) => q.defId === 'rank_letter' && q.forPlayer === 0)).toBe(true);
+    await snap(page, '23-day2');
+    expect(errors).toEqual([]);
+    await clearSave(page);
+    await page.close();
+  });
+
+  it('M7: host and guest play a planned day online, then the next day together', async () => {
+    const room = 'E2EROOM7';
+    const h = await open(`${BASE}?net=bc&room=${room}&host=1&lat=60&seed=4&day=8&name=Host`);
+    await clearSave(h.page);
+    await h.page.reload();
+    await h.page.waitForFunction(() => (window as any).__onni);
+    const g = await open(`${BASE}?net=bc&room=${room}&lat=60&name=Mika`);
+    await h.page.waitForFunction(() => document.querySelector('#roster')?.textContent?.includes('Mika'), undefined, { timeout: 20_000 });
+    await h.page.click('#start-day');
+    await g.page.waitForFunction(() => (window as any).__onni.net().predictor, undefined, { timeout: 20_000 });
+    expect(await plan(g.page)).toEqual(await plan(h.page));
+    await h.page.waitForSelector('#results', { timeout: 30_000 });
+    await g.page.waitForSelector('#results', { timeout: 30_000 });
+    await h.page.click('#play-again');
+    await h.page.waitForSelector('#next-day');
+    await h.page.click('#next-day');
+    await h.page.click('#start-day');
+    await g.page.waitForFunction(() => (window as any).__onni.net().day === 2, undefined, { timeout: 20_000 });
+    await g.page.waitForFunction(() => (window as any).__onni.view().plan?.dayNumber === 2, undefined, { timeout: 20_000 });
+    expect(await plan(g.page)).toEqual(await plan(h.page));
+    expect(await g.page.$('#results')).toBeNull();
+    await snap(g.page, '24-guest-day2');
+    expect(h.errors).toEqual([]);
+    expect(g.errors).toEqual([]);
+    await clearSave(h.page);
+    await h.page.close(); await g.page.close();
   });
 });

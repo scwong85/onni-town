@@ -19,6 +19,13 @@ export interface Level {
   npcs: NpcPlacement[];
   /** Render only: the canal's water surface. */
   water?: Box;
+  /** Feet positions where the day's parcels can spawn (two-person parcels use `duoSpots`). */
+  spots: [number, number, number][];
+  duoSpots: [number, number, number][];
+  /** Feet positions of springboards (a boosted jump). */
+  springboards: [number, number, number][];
+  /** Restorable town places (render uses them; the café's barista and coffee need it restored). */
+  places: Record<string, [number, number, number]>;
 }
 
 const base = data as unknown as Level;
@@ -31,3 +38,6 @@ export const level: Level = { ...base, boxes: [...base.boxes, ...colliders] };
 
 /** Falling below this height means the canal/void: players respawn, parcels return to their spawn. */
 export const VOID_Y = -3;
+
+/** A level with extra colliders (the day's weather and event add some). */
+export const withBoxes = (base: Level, extra: readonly Box[]): Level => (extra.length ? { ...base, boxes: [...base.boxes, ...extra] } : base);

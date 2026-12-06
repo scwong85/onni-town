@@ -15,7 +15,7 @@ function run(latency: number, jitter: number, seconds = 12, seed = 3) {
     const at = Math.max(lastAt, hostMs + latency + (rng() * 2 - 1) * jitter);
     lastAt = at;
     arrivals.push({ at, s: {
-      tick, ended: false, parcels: [],
+      tick, day: 1, pet: null, ended: false, parcels: [],
       players: [{ id: 0, ack: 0, pos: { x: (hostMs / 1000) * 6, y: 0, z: 0 }, vel: { x: 6, y: 0, z: 0 }, facing: 0, mode: 'grounded', grounded: true, jumpHeldPrev: false, coyote: 0, jumpBuffer: 0, scene: null, boosting: false, throwCharge: 0 }],
     } });
   }
@@ -52,7 +52,7 @@ describe('SnapshotInterpolator', () => {
 
   it('interpolates facing along the shortest arc', () => {
     const interp = new SnapshotInterpolator(0);
-    const base = { ended: false, parcels: [] as Snapshot['parcels'] };
+    const base = { day: 1, pet: null, ended: false, parcels: [] as Snapshot['parcels'] };
     const mk = (tick: number, facing: number): Snapshot => ({ ...base, tick, players: [{ id: 0, ack: 0, pos: { x: 0, y: 0, z: 0 }, vel: { x: 0, y: 0, z: 0 }, facing, mode: 'grounded', grounded: true, jumpHeldPrev: false, coyote: 0, jumpBuffer: 0, scene: null, boosting: false, throwCharge: 0 }] });
     interp.push(mk(0, 3.0), 0);
     interp.push(mk(6, -3.0), 100);

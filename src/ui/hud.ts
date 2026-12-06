@@ -6,6 +6,9 @@ import { findInteraction, recipientName } from '../sim/parcels';
 import type { ViewState } from '../sim/view';
 import { getParcelDef } from '../sim/content';
 import { isDuo, isThrowable } from '../sim/carry';
+import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
+import { activeSynergies, getStampDef, perksFor } from '../sim/stamps';
+import type { WorldEvent } from '../sim/world';
 
 const div = (id: string, cls = 'ui'): HTMLDivElement => {
   const d = document.createElement('div');
@@ -27,6 +30,11 @@ export class Hud {
   private hint = div('hint');
   private charge = div('charge');
   private thermo = div('thermo');
+  private draft = div('draft');
+  private stampBar = div('stamps');
+  private toastEl = div('toast');
+  private dayInfo = div('day-info');
+  private toastTimer = 0;
   private cache = new Map<string, string>();
   private bannerTimer = 0;
 
@@ -34,13 +42,31 @@ export class Hud {
     this.clock.innerHTML = `<svg viewBox="0 0 96 56" width="96" height="56">
       <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#33415c" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
       <circle id="sun-dot" r="7" fill="#ffd34d" stroke="#33415c" stroke-width="1.5"/></svg>`;
-    this.hint.textContent = 'WASD / left stick: move · Space / A: jump, hold in air to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw, F / X to catch · hold F / X still: boost a friend · Q E / right stick: camera';
+    this.hint.textContent = 'WASD / stick: move · Space / A: jump, hold to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw · Shift / LT: sled · 1 2 3 / d-pad: pick a Stamp · Q E: camera · Esc: settings';
   }
 
   private set(el: HTMLElement, key: string, html: string): void {
     if (this.cache.get(key) === html) return;
     this.cache.set(key, html);
     el.innerHTML = html;
+  }
+
+  toast(html: string, ms = 2600): void {
+    this.toastEl.innerHTML = html;
+    this.toastEl.classList.add('show');
+    window.clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => this.toastEl.classList.remove('show'), ms);
+  }
+
+  /** Short notes for world events that concern this courier. */
+  onEvent(e: WorldEvent, localId: number, state: ViewState): void {
+    const name = (uid: number) => { const p = state.parcels.find((q) => q.uid === uid); return p ? getParcelDef(p.defId).name : 'A parcel'; };
+    if (e.type === 'shared') this.toast(`Team Stamp: <b>${getStampDef(e.stampId).name}</b> <span class="muted">${getStampDef(e.stampId).blurb}</span>`, 4000);
+    else if (e.type === 'stamp' && e.playerId === localId) this.toast(`Stamp: <b>${getStampDef(e.stampId).name}</b>`);
+    else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`);
+    else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
+    else if (e.type === 'shielded' && e.playerId === localId) this.toast('Butterfingers Insurance: no harm done!');
+    else if (e.type === 'petFetch') this.toast(`Your seal pup fetched the <b>${name(e.parcelUid)}</b>.`);
   }
 
   showGoldenBanner(): void {
@@ -71,18 +97,47 @@ export class Hud {
       this.dialogue.style.display = 'block';
     } else this.dialogue.style.display = 'none';
 
+    // Day info: weather and event under the clock
+    const plan = state.plan;
+    this.set(this.dayInfo, 'day', plan && plan.drafts ? `${WEATHER_INFO[plan.weather].name}${plan.event !== 'none' ? ' · ' + EVENT_INFO[plan.event].name : ''}` : '');
+    this.dayInfo.style.display = plan && plan.drafts ? 'block' : 'none';
+
+    // Stamp draft (pick 1 of 3) and owned Stamps
+    const draft = playing && p ? p.drafts[0] : undefined;
+    if (draft) {
+      const keys = device === 'gamepad' ? ['◀', '▲', '▶'] : ['1', '2', '3'];
+      this.set(this.draft, 'draft', `<div class="title">Pick a Stamp${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
+        const d = getStampDef(id);
+        return `<div class="stamp ${d.rarity}"><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
+      }).join(''));
+      this.draft.style.display = 'flex';
+    } else this.draft.style.display = 'none';
+    const mine = p ? [...state.shared, ...p.stamps] : [];
+    const syn = activeSynergies(mine).map((s) => `<span class="syn">${s.name}</span>`).join('');
+    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}" title="${getStampDef(id).blurb}">${getStampDef(id).name}</span>`).join('') + syn);
+    this.stampBar.style.display = mine.length && playing ? 'block' : 'none';
+
     // Prompt
     let html = '';
     const held = state.parcels.find((q) => !q.delivered && (q.holder === localId || q.holder2 === localId));
     if (p && playing && !p.scene) {
-      const act = findInteraction(state.parcels, level, p, state.players);
-      if (act?.kind === 'pickup') html = `<b>${glyph(device, 'interact')}</b> Pick up ${getParcelDef(act.parcel.defId).name}`;
+      const petOwner = Boolean(state.pet) && localId === 0;
+      const petFree = petOwner && !state.parcels.some((q) => q.pet && !q.delivered);
+      const reach = perksFor([...state.shared, ...p.stamps], p.rank).catchReach;
+      const act = findInteraction(state.parcels, level, p, state.players, { reach, petFree, petOwner });
+      if (act?.kind === 'pickup') {
+        const tags = getParcelDef(act.parcel.defId).traits.filter((t) => t !== 'heavy').join(', ');
+        html = `<b>${glyph(device, 'interact')}</b> Pick up ${getParcelDef(act.parcel.defId).name}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}`;
+      } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> Let your seal pup carry the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;
       else if (act?.kind === 'deliver') html = `<b>${glyph(device, 'interact')}</b> Deliver to ${recipientName(act.parcel)}`;
       else if (held && isDuo(held.defId) && (held.holder === null || held.holder2 === null)) html = `Waiting for a partner to grab the other end · <span class="muted">${glyph(device, 'drop')} to let go</span>`;
       else if (held && isDuo(held.defId)) html = `Walk the same way together · <span class="muted">${glyph(device, 'drop')} to drop</span>`;
-      else if (held) html = `<span class="muted">${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}</span>`;
+      else if (held) {
+        const npc = getNpcDef(held.recipientId);
+        html = `${getParcelDef(held.defId).name} for <b>${npc.name}</b>, ${npc.title} <span class="muted">(${npc.district === 'oldtown' ? 'Old Town' : 'Harbour'})</span><br><span class="muted">${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}</span>`;
+      }
       else if (p.boosting) html = 'Boosting: a friend can jump from here';
     }
     this.set(this.prompt, 'prompt', html);

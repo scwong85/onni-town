@@ -65,6 +65,9 @@ function groundDetail(name: string): THREE.CanvasTexture | null {
 const hsl = { h: 0, s: 0, l: 0 };
 
 /** Materials for the current art style: toon materials, outline hulls and static batching by material name. */
+const SNOWY = new Set(['grass', 'leaf', 'leaf_alt', 'roof', 'roof_alt', 'pine', 'blossom', 'hill']);
+const SNOW_WHITE = new THREE.Color('#e6eefa');
+
 export class Kit {
   style!: StyleDef;
   private gradient!: THREE.DataTexture;
@@ -138,6 +141,14 @@ bool occluded(vec3 p) {
     return tex;
   }
 
+  private snow = 0;
+  /** Snow day: grass, leaves and roofs go white (0..1). */
+  setSnow(k: number): void {
+    if (k === this.snow) return;
+    this.snow = k;
+    for (const [name, m] of this.mats) if (SNOWY.has(name)) this.apply(m, name);
+  }
+
   setStyle(style: StyleDef): void {
     this.style = style;
     this.gradient?.dispose();
@@ -155,6 +166,7 @@ bool occluded(vec3 p) {
     const detail = groundDetail(name);
     if (detail && m.map !== detail) { m.map = detail; }
     m.color.copy(this.colorFor(name, fallbackHex));
+    if (this.snow > 0 && SNOWY.has(name)) m.color.lerp(SNOW_WHITE, this.snow);
     m.gradientMap = this.gradient;
     m.needsUpdate = true;
   }

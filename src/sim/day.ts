@@ -18,5 +18,5 @@ export interface DayState {
 }
 
 export const dayFraction = (tick: number, dayLength: number): number => Math.min(1, (tick * TICK_DT) / dayLength);
-export const isGoldenHour = (fraction: number): boolean => fraction >= 1 - GOLDEN_FRACTION && fraction < 1;
+export const isGoldenHour = (fraction: number, golden = GOLDEN_FRACTION): boolean => fraction >= 1 - golden && fraction < 1;
 export const hasEnded = (fraction: number): boolean => fraction >= 1;

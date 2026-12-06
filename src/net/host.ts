@@ -1,15 +1,19 @@
 import { TICK_DT } from '../sim/constants';
+import type { DayPlan } from '../sim/dayplan';
 import type { InputFrame } from '../sim/input';
+import { MAX_RANK } from '../sim/stamps';
 import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
-import { addPlayer, removePlayer, setParcels, update, type World, type WorldEvent } from '../sim/world';
+import { addPlayer, beginDay, createWorld, removePlayer, setParcels, setRank, update, type World, type WorldEvent } from '../sim/world';
 import { InputQueue } from './inputQueue';
 import {
   decodeInputs, encodeSnapshot, isReliableMsg, packetKind, PROTOCOL_VERSION, SNAPSHOT_EVERY,
-  type ParcelInfo, type ReliableMsg, type RosterEntry, type Snapshot,
+  type Profile, type ReliableMsg, type RosterEntry, type Snapshot,
 } from './protocol';
 import type { FrameView, Session } from './session';
 import type { PeerId, Transport } from './transport';
+
+export type StartArg = readonly string[] | { plan: DayPlan };
 
 /**
  * Host-authoritative session. Runs the only simulation. With no transport attached it is the solo game,
@@ -20,24 +24,38 @@ export class HostSession implements Session {
   readonly localId = 0;
   started = false;
   readonly hostLeft = false;
+  /** Days started in this session (0 before the first). */
+  day = 0;
   private transport: Transport | null = null;
   private peerPlayer = new Map<PeerId, number>();
   private queues = new Map<number, InputQueue>();
+  private profilesById = new Map<number, Profile>();
   private forwarded = 0;
   private prevPos = new Map<number, Vec3>();
   rejected = 0;
 
-  constructor(readonly world: World, opts: { name?: string } = {}) {
+  constructor(public world: World, opts: { name?: string; profile?: Profile } = {}) {
     if (opts.name) world.state.players[0]!.name = opts.name;
+    this.profilesById.set(0, opts.profile ?? { rank: MAX_RANK, rankTest: false });
+    if (opts.profile) setRank(world, 0, opts.profile.rank);
   }
 
   get events(): readonly WorldEvent[] { return this.world.state.events; }
   get roster(): readonly RosterEntry[] {
-    return this.world.state.players.filter((p) => p.active).map((p) => ({ id: p.id, name: p.name }));
+    return this.world.state.players.filter((p) => p.active).map((p) => ({ id: p.id, name: p.name, rank: p.rank }));
   }
   get guestCount(): number { return this.peerPlayer.size; }
   get queueStats(): { id: number; starved: number; dropped: number }[] {
     return [...this.queues].map(([id, q]) => ({ id, starved: q.starved, dropped: q.dropped }));
+  }
+  /** Rank and rank-test wishes of everyone in the room (for planning the next day). */
+  get profiles(): { id: number; profile: Profile }[] {
+    return this.roster.map((r) => ({ id: r.id, profile: this.profilesById.get(r.id) ?? { rank: MAX_RANK, rankTest: false } }));
+  }
+  /** The host's own save changed between days. */
+  setLocalProfile(p: Profile): void {
+    this.profilesById.set(0, p);
+    setRank(this.world, 0, p.rank);
   }
 
   attach(t: Transport): void {
@@ -47,16 +65,38 @@ export class HostSession implements Session {
     t.onPeerLeave((id) => this.onPeerLeave(id));
   }
 
-  /** Start the day. `parcelIds` picks the day's parcels (guests learn them from the start message). */
-  start(parcelIds?: readonly string[]): void {
+  /**
+   * Start the first day: either a planned day (`{ plan }`) or a fixed test day (parcel ids). With no argument
+   * the world's current (fixed) parcels are kept.
+   */
+  start(arg?: StartArg): void {
     if (this.started) return;
+    if (arg && 'plan' in arg) beginDay(this.world, arg.plan);
+    else if (arg) setParcels(this.world, arg);
     this.started = true;
-    if (parcelIds) setParcels(this.world, parcelIds);
-    this.sendAll({ t: 'start', parcels: this.parcelInfo() });
+    this.day = 1;
+    this.sendStart();
   }
 
-  private parcelInfo(): ParcelInfo[] {
-    return this.world.state.parcels.map((p) => ({ uid: p.uid, defId: p.defId, recipientId: p.recipientId }));
+  /** Start the next day in the same session: a fresh world with everyone in their slots. */
+  async nextDay(plan: DayPlan, dayLength: number = this.world.state.day.dayLength): Promise<void> {
+    const old = this.world.state.players;
+    const w = await createWorld(plan.seed, 1, { dayLength });
+    w.state.players[0]!.name = old[0]!.name;
+    setRank(w, 0, this.profilesById.get(0)?.rank ?? MAX_RANK);
+    for (const p of old) if (p.active && p.id !== 0) addPlayer(w, p.name, this.profilesById.get(p.id)?.rank ?? p.rank, p.id);
+    beginDay(w, plan);
+    this.world = w;
+    this.forwarded = 0;
+    this.prevPos.clear();
+    this.started = true;
+    this.day += 1;
+    this.sendStart();
+  }
+
+  private sendStart(): void {
+    const s = this.world.state;
+    this.sendAll({ t: 'start', plan: s.plan, dayLength: s.day.dayLength, day: this.day });
   }
 
   private sendAll(msg: ReliableMsg): void {
@@ -64,23 +104,33 @@ export class HostSession implements Session {
   }
 
   private onReliable(from: PeerId, raw: unknown): void {
-    if (!isReliableMsg(raw) || raw.t !== 'hello' || !this.transport) return;
+    if (!isReliableMsg(raw) || !this.transport) return;
+    if (raw.t === 'profile') {
+      const id = this.peerPlayer.get(from);
+      if (id !== undefined) this.profilesById.set(id, sanitize(raw.profile));
+      return;
+    }
+    if (raw.t !== 'hello') return;
     if (this.peerPlayer.has(from)) return; // duplicate hello (guest retry)
     if (raw.v !== PROTOCOL_VERSION) { this.transport.sendReliable(from, { t: 'reject', reason: 'version' }); this.rejected++; return; }
     const name = String(raw.name || 'Courier').slice(0, 20);
-    const id = addPlayer(this.world, name);
+    const profile = sanitize(raw.profile);
+    const id = addPlayer(this.world, name, profile.rank);
     if (id === -1) {
       this.transport.sendReliable(from, { t: 'reject', reason: 'full' });
       this.rejected++;
       return;
     }
     this.peerPlayer.set(from, id);
+    this.profilesById.set(id, profile);
     this.queues.set(id, new InputQueue());
     const s = this.world.state;
-    const parcels = this.parcelInfo();
+    const me = s.players[id]!;
     this.transport.sendReliable(from, {
-      t: 'welcome', pid: id, seed: s.day.seed, dayLength: s.day.dayLength, started: this.started, tick: s.tick,
-      parcels, deliveries: s.deliveries, roster: [...this.roster],
+      t: 'welcome', pid: id, dayLength: s.day.dayLength, started: this.started, tick: s.tick, day: this.day,
+      plan: this.started ? s.plan : null, deliveries: s.deliveries, roster: [...this.roster],
+      shared: [...s.shared], stamps: Object.fromEntries(s.players.filter((p) => p.active).map((p) => [p.id, [...p.stamps]])),
+      drafts: me.drafts.map((d) => ({ round: d.round, offers: [...d.offers] })),
     });
     this.sendAll({ t: 'roster', roster: [...this.roster] });
   }
@@ -97,6 +147,7 @@ export class HostSession implements Session {
     if (id === undefined) return;
     this.peerPlayer.delete(peer);
     this.queues.delete(id);
+    this.profilesById.delete(id);
     removePlayer(this.world, id);
     this.sendAll({ t: 'roster', roster: [...this.roster] });
   }
@@ -126,8 +177,10 @@ export class HostSession implements Session {
 
   snapshot(acks: ReadonlyMap<number, number> = new Map()): Snapshot {
     const s = this.world.state;
+    const pet = s.pet;
     return {
       tick: s.tick,
+      day: this.day,
       ended: s.day.phase === 'ended',
       players: s.players.filter((p) => p.active).map((p) => ({
         id: p.id, ack: acks.get(p.id) ?? 0, pos: p.pos, vel: p.vel, facing: p.facing, mode: p.mode, grounded: p.grounded,
@@ -135,9 +188,10 @@ export class HostSession implements Session {
         boosting: p.boosting, throwCharge: p.throwCharge,
       })),
       parcels: s.parcels.map((c) => ({
-        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, condition: c.condition,
+        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, condition: c.condition,
         temperature: c.temperature, pos: c.pos,
       })),
+      pet: pet ? { pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 } : null,
     };
   }
 
@@ -150,7 +204,16 @@ export class HostSession implements Session {
       const a = this.prevPos.get(p.id) ?? p.pos;
       return { x: a.x + (p.pos.x - a.x) * alpha, y: a.y + (p.pos.y - a.y) * alpha, z: a.z + (p.pos.z - a.z) * alpha };
     });
-    const state: ViewState = { tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries };
+    const pet = s.pet ? { pos: s.pet.pos, facing: s.pet.facing, moving: Math.hypot(s.pet.vel.x, s.pet.vel.z) > 0.3 } : null;
+    const state: ViewState = {
+      tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries,
+      plan: this.started ? s.plan : null, shared: s.shared, pet,
+    };
     return { state, positions };
   }
 }
+
+const sanitize = (p: Partial<Profile> | undefined): Profile => ({
+  rank: Math.max(1, Math.min(MAX_RANK, Math.round(Number(p?.rank) || MAX_RANK))),
+  rankTest: Boolean(p?.rankTest),
+});

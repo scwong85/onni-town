@@ -1,6 +1,7 @@
-import { heldBy, isDuo, horizontalDist } from './carry';
+import { heldBy, isDuo, isThrowable, horizontalDist } from './carry';
 import { getNpcDef, getParcelDef } from './content';
 import { THROW } from './flight';
+import type { DayPlan } from './dayplan';
 import type { Level } from './level';
 import { CAPSULE_CENTER_Y } from './physics';
 import type { Vec3 } from './types';
@@ -24,6 +25,18 @@ export interface ParcelState {
   delivered: boolean;
   /** Feet-level position (follows the holder when carried). */
   pos: Vec3;
+  /** Where it spawned today (a parcel lost in the canal returns here). */
+  spawn: Vec3;
+  /** Seconds lying on the ground away from its spawn (seagull raid). */
+  groundTime: number;
+  /** Unfinished yesterday. */
+  late: boolean;
+  /** Rank test letter: who ranks up on delivery (-1 otherwise). */
+  forPlayer: number;
+  /** Seconds until an alive parcel next wriggles free. */
+  wiggle: number;
+  /** The solo courier's pet carries it. */
+  pet: boolean;
 }
 
 export const PARCEL = {
@@ -39,15 +52,15 @@ export const PARCEL = {
 
 export const REWARDS = { warmthPerStar: 1, tipPerStar: 5, goldenTipMultiplier: 2 } as const;
 
-export function spawnParcels(rng: () => number, level: Level, ids: readonly string[] = ['cake']): ParcelState[] {
-  return ids.map((id, uid) => {
-    const def = getParcelDef(id);
-    const npc = level.npcs.find((n) => n.id === def.recipient) ?? level.npcs[Math.floor(rng() * level.npcs.length)]!;
-    const [x, y, z] = level.parcels[id] ?? level.parcels.cake!;
+export function parcelsFromPlan(plan: Pick<DayPlan, 'parcels'>): ParcelState[] {
+  return plan.parcels.map((pp, uid) => {
+    const def = getParcelDef(pp.defId);
+    const [x, y, z] = pp.spawn;
     return {
-      uid, defId: id, recipientId: npc.id, condition: 1, temperature: def.startTemp ?? 0.5,
+      uid, defId: pp.defId, recipientId: pp.recipientId, condition: 1, temperature: def.startTemp ?? 0.5,
       holder: null, holder2: null, flying: false, vel: { x: 0, y: 0, z: 0 }, thrownBy: -1, thrownTick: 0,
-      delivered: false, pos: { x, y, z },
+      delivered: false, pos: { x, y, z }, spawn: { x, y, z }, groundTime: 0, late: Boolean(pp.late), forPlayer: pp.forPlayer ?? -1,
+      wiggle: 8, pet: false,
     };
   });
 }
@@ -55,10 +68,10 @@ export function spawnParcels(rng: () => number, level: Level, ids: readonly stri
 export const heldParcel = <P extends ViewParcel>(parcels: readonly P[], playerId: number): P | undefined => heldBy(parcels, playerId);
 
 /** Move a hot/cold parcel's temperature toward 0.5. */
-export function driftTemperature(parcel: ParcelState, dt: number): void {
+export function driftTemperature(parcel: ParcelState, dt: number, rate = 1): void {
   const def = getParcelDef(parcel.defId);
   if (!def.driftSeconds || parcel.delivered) return;
-  const step = (0.5 / def.driftSeconds) * dt;
+  const step = (0.5 / def.driftSeconds) * dt * rate;
   const t = parcel.temperature;
   parcel.temperature = t > 0.5 ? Math.max(0.5, t - step) : Math.min(0.5, t + step);
 }
@@ -72,20 +85,25 @@ export function temperatureQuality(defId: string, temperature: number): number {
 }
 
 /** A parcel that hits the canal goes back to its spawn, soggy. */
-export function resetParcel(parcel: ParcelState, level: Level, damage: number): void {
-  const [x, y, z] = level.parcels[parcel.defId] ?? level.parcels.cake!;
-  parcel.pos = { x, y, z };
+export function resetParcel(parcel: ParcelState, damage: number): void {
+  parcel.pos = { ...parcel.spawn };
+  parcel.groundTime = 0;
+  parcel.pet = false;
   parcel.holder = null; parcel.holder2 = null;
   parcel.flying = false; parcel.vel = { x: 0, y: 0, z: 0 };
   parcel.condition = Math.max(0, parcel.condition - damage);
 }
 
-/** Damage a carried parcel for a hard landing (only fragile parcels are affected). */
+/** Damage a hard landing does to a carried parcel (only fragile parcels are affected). */
+export function landingDamage(defId: string, landingSpeed: number): number {
+  if (!getParcelDef(defId).traits.includes('fragile')) return 0;
+  if (landingSpeed <= PARCEL.hardLandingSpeed) return 0;
+  return PARCEL.damageBase + (landingSpeed - PARCEL.hardLandingSpeed) * PARCEL.damagePerExtraSpeed;
+}
+
+/** Damage a carried parcel for a hard landing. */
 export function applyLanding(parcel: ParcelState, landingSpeed: number): void {
-  if (!getParcelDef(parcel.defId).traits.includes('fragile')) return;
-  if (landingSpeed <= PARCEL.hardLandingSpeed) return;
-  const dmg = PARCEL.damageBase + (landingSpeed - PARCEL.hardLandingSpeed) * PARCEL.damagePerExtraSpeed;
-  parcel.condition = Math.max(0, parcel.condition - dmg);
+  parcel.condition = Math.max(0, parcel.condition - landingDamage(parcel.defId, landingSpeed));
 }
 
 export interface ScoreInput {
@@ -101,10 +119,10 @@ export function scoreDelivery({ condition, temperatureQuality = 1, onTime = true
   return q >= 0.85 ? 3 : q >= 0.55 ? 2 : q >= 0.2 ? 1 : 0;
 }
 
-export function rewardsFor(stars: number, golden: boolean): { warmth: number; tip: number } {
+export function rewardsFor(stars: number, golden: boolean, tipMul = 1): { warmth: number; tip: number } {
   return {
     warmth: stars * REWARDS.warmthPerStar,
-    tip: stars * REWARDS.tipPerStar * (golden ? REWARDS.goldenTipMultiplier : 1),
+    tip: Math.round(stars * REWARDS.tipPerStar * (golden ? REWARDS.goldenTipMultiplier : 1) * tipMul),
   };
 }
 
@@ -112,7 +130,18 @@ export type Interaction<P extends ViewParcel = ParcelState> =
   | { kind: 'pickup'; parcel: P }
   | { kind: 'join'; parcel: P }
   | { kind: 'catch'; parcel: P }
-  | { kind: 'deliver'; parcel: P; npcId: string };
+  | { kind: 'deliver'; parcel: P; npcId: string }
+  /** Holding a parcel already: the pet takes this one. */
+  | { kind: 'petPickup'; parcel: P };
+
+export interface InteractOpts {
+  /** Catch reach multiplier (Postal Pigeon). */
+  reach?: number;
+  /** This courier owns a pet with free paws. */
+  petFree?: boolean;
+  /** This courier owns the pet (its parcel can be delivered by them). */
+  petOwner?: boolean;
+}
 
 const horizontal = horizontalDist;
 
@@ -130,22 +159,36 @@ export function carryPoint(parcel: ViewParcel, players: readonly { id: number; p
  * to find the midpoint of a two-person carry.
  */
 export function findInteraction<P extends ViewParcel>(
-  parcels: readonly P[], level: Level, p: { id: number; pos: Vec3 }, players: readonly { id: number; pos: Vec3 }[] = [p],
+  parcels: readonly P[], level: Level, p: { id: number; pos: Vec3 }, players: readonly { id: number; pos: Vec3 }[] = [p], opts: InteractOpts = {},
 ): Interaction<P> | null {
+  const reach = opts.reach ?? 1;
   const feet = { x: p.pos.x, y: p.pos.y - CAPSULE_CENTER_Y, z: p.pos.z };
   const held = heldParcel(parcels, p.id);
+  const near = (parcel: P, at: Vec3): Interaction<P> | null => {
+    const npc = level.npcs.find((n) => n.id === parcel.recipientId);
+    if (!npc) return null;
+    const npcPos = { x: npc.pos[0], y: npc.pos[1], z: npc.pos[2] };
+    return horizontal(at, npcPos) <= PARCEL.deliverRadius && Math.abs(at.y - npcPos.y) < 2 ? { kind: 'deliver', parcel, npcId: npc.id } : null;
+  };
+  const petParcel = opts.petOwner ? parcels.find((pr) => pr.pet && !pr.delivered) : undefined;
   if (held) {
-    const npc = level.npcs.find((n) => n.id === held.recipientId);
     const at = carryPoint(held, players) ?? feet;
     const ready = !isDuo(held.defId) || (held.holder !== null && held.holder2 !== null);
-    if (npc && ready) {
-      const npcPos = { x: npc.pos[0], y: npc.pos[1], z: npc.pos[2] };
-      if (horizontal(at, npcPos) <= PARCEL.deliverRadius && Math.abs(at.y - npcPos.y) < 2) {
-        return { kind: 'deliver', parcel: held, npcId: npc.id };
+    const mine = ready ? near(held, at) : null;
+    if (mine) return mine;
+    if (petParcel) { const viaPet = near(petParcel, feet); if (viaPet) return viaPet; }
+    if (opts.petFree && isThrowable(held.defId)) {
+      let best: P | null = null, bestD = Infinity;
+      for (const pr of parcels) {
+        if (pr.delivered || pr.flying || pr.pet || pr.holder !== null || !isThrowable(pr.defId)) continue;
+        const d = horizontal(feet, pr.pos);
+        if (d <= PARCEL.pickupRadius && Math.abs(feet.y - pr.pos.y) < 1.5 && d < bestD) { best = pr; bestD = d; }
       }
+      if (best) return { kind: 'petPickup', parcel: best };
     }
     return null;
   }
+  if (petParcel) { const viaPet = near(petParcel, feet); if (viaPet) return viaPet; }
   // Catch a parcel in the air.
   let best: P | null = null;
   let bestD = Infinity;
@@ -153,7 +196,7 @@ export function findInteraction<P extends ViewParcel>(
     if (!pr.flying || pr.delivered) continue;
     const dy = pr.pos.y + 0.2 - p.pos.y;
     const d = horizontal(p.pos, pr.pos);
-    if (d <= THROW.catchRadius && Math.abs(dy) <= THROW.catchHeight && d < bestD) { best = pr; bestD = d; }
+    if (d <= THROW.catchRadius * reach && Math.abs(dy) <= THROW.catchHeight && d < bestD) { best = pr; bestD = d; }
   }
   if (best) return { kind: 'catch', parcel: best };
   // Join the second end of a two-person parcel someone else has lifted.
@@ -164,7 +207,7 @@ export function findInteraction<P extends ViewParcel>(
   }
   if (best) return { kind: 'join', parcel: best };
   for (const pr of parcels) {
-    if (pr.delivered || pr.flying || pr.holder !== null) continue;
+    if (pr.delivered || pr.flying || pr.pet || pr.holder !== null) continue;
     const d = horizontal(feet, pr.pos);
     if (d <= PARCEL.pickupRadius && Math.abs(feet.y - pr.pos.y) < 1.5 && d < bestD) { best = pr; bestD = d; }
   }

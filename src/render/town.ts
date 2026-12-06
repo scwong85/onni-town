@@ -11,6 +11,8 @@ const emitters = town.emitters as number[][];
 const crowdDefs = town.crowd as { path: number[][]; speed: number; phase: number; pingpong?: boolean }[];
 const ducks = town.ducks as number[][];
 const scatter = town.scatter as number[][];
+/** Drawn by the day dressing instead (they change with the save or the day). */
+const DYNAMIC = new Set(['boat', 'cafe_boarded']);
 const FLOWER_HEX = ['#f28fa5', '#ffd166', '#fff6e6', '#b9a3e6', '#ff9f68'];
 
 const WATER_FRAG = `
@@ -38,7 +40,7 @@ void main(){
  */
 export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { shadows: boolean }) {
   // ---- static: level boxes + props (boats animate, so they are separate)
-  const placements = props.filter((p) => p.type !== 'boat' && assets.town.has(p.type)).map((p) => {
+  const placements = props.filter((p) => !DYNAMIC.has(p.type) && assets.town.has(p.type)).map((p) => {
     const m = new THREE.Matrix4().compose(
       new THREE.Vector3(p.pos[0], p.pos[1], p.pos[2]),
       new THREE.Quaternion().setFromEuler(new THREE.Euler(0, THREE.MathUtils.degToRad(p.rot), 0)),

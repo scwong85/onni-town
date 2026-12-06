@@ -9,7 +9,7 @@ props, colliders, emitters, crowd = [], [], [], []
 
 FOOT = {  # asset -> (w, d, h) footprint for the collider (before rotation); houses add their stone base
     'house_a': (7.3, 6.3, 6), 'house_b': (8.3, 6.3, 6), 'house_c': (5.8, 5.8, 8.5), 'house_d': (7.3, 6.3, 4),
-    'cafe': (9.3, 6.8, 4), 'post_office': (10.3, 7.3, 6),
+    'cafe': (9.3, 6.8, 4), 'cafe_boarded': (9.3, 6.8, 4), 'post_office': (10.3, 7.3, 6), 'clock_tower': (7.3, 6.3, 6),
 }
 CHIM = {'house_a': (7, 6, 2), 'house_b': (8, 6, 2), 'house_c': (5.5, 5.5, 3), 'house_d': (7, 6, 1)}
 
@@ -48,7 +48,7 @@ for i, z in enumerate((2, 14, 26, 38)):
 for kind, x in zip(['house_b', 'house_a', 'house_c', 'house_d'], (-22, -8, 6, 18)):
     building(kind, x, 45, 180)
 # far bank row (doors face the canal) + Mrs Pip's house at x 0
-for kind, x, z in [('house_c', -38, -57), ('house_a', -26, -58), ('house_b', -14, -58), ('house_d', 0, -58), ('cafe', 14, -57.5),
+for kind, x, z in [('house_c', -38, -57), ('house_a', -26, -58), ('house_b', -14, -58), ('house_d', 0, -58), ('cafe_boarded', 14, -57.5),
                    ('house_a', 28, -58), ('house_c', 40, -57)]:
     building(kind, x, z)
 # the wishing tree on top of the stepped terrace (decor only: the terrace itself is the old test tower)
@@ -101,6 +101,49 @@ for x, z in [(-6, -41), (6, -41), (-16, -41), (16, -41), (26, -41), (-26, -41)]:
     prop('bush', x, z, rng.uniform(0, 360))
 prop('flowerbed', -4, -44, 0)
 prop('flowerbed', 4, -44, 0)
+# ---- Old Town (north bank, beyond the far-bank row): a lane, a square with a clock tower, houses and a hill
+for kind, x in [('house_b', -40), ('house_a', -28), ('house_c', 28), ('house_a', 40)]:
+    building(kind, x, -70)
+building('clock_tower', 0, -96)
+building('house_d', -24, -82, 90)
+building('house_b', -24, -96, 90)
+building('house_c', 14, -100)
+building('house_d', 38, -102)  # Kaisu's cottage on the hill (y 2.4: the prop is lifted below)
+props[-1]['pos'][1] = 2.4
+colliders[-1]['pos'][1] += 2.4
+for x in (-12, 12):
+    prop('lamp', x, -75)
+    prop('lamp', x, -89)
+for x in range(-40, 41, 16):
+    prop('lamp', x, -63)
+prop('fountain', 0, -82, collide=(4.6, 4.6, 1.2))
+for dx, r in [(-4.2, 90), (4.2, -90)]:
+    prop('bench', dx, -82, r)
+for x, z in [(-8, -78), (8, -78), (-8, -86), (8, -86)]:
+    prop('planter', x, z, collide=(1.0, 1.0, 1.3))
+for x, z in [(-44, -80), (-44, -96), (-36, -106), (-6, -106), (6, -106), (24, -70), (-12, -70), (12, -70), (-46, -66)]:
+    tree('tree_blossom' if rng.random() < 0.5 else 'tree_pine', x, z)
+for x, z in [(30, -80), (44, -84), (26, -100), (46, -100)]:
+    tree('tree_pine', x, z + 0.0)
+    props[-1]['pos'][1] = 1.2
+    colliders[-1]['pos'][1] += 1.2
+prop('flowerbed', -14, -80, 0)
+prop('flowerbed', 14, -80, 0)
+prop('bunting', 0, -75, 0, y=3.4)
+# the hill: two terraces with stairs (level boxes, see below)
+# west bridge into Old Town's side of the harbour
+for zc in range(-35, -22, 2):
+    prop('railing', -44.9, zc, 90)
+    prop('railing', -39.1, zc, 90)
+colliders.append({'pos': [-44.95, 0.6, -29], 'size': [0.2, 1.2, 14]})
+colliders.append({'pos': [-39.05, 0.6, -29], 'size': [0.2, 1.2, 14]})
+for x, z in [(-44.6, -23), (-39.4, -23), (-44.6, -35), (-39.4, -35)]:
+    prop('lamp', x, z)
+# springboards (a boost for solo couriers, fun for everyone)
+springboards = [[-6.5, 0, -19.6], [22, 0, 4], [-22, 0, 34], [0, 0, -66], [24, 0, -84], [-30, 0, -44]]
+for x, y, z in springboards:
+    prop('springboard', x, z, 0, y=y)
+
 # boats on the canal
 boats = [(-22, -27, 90), (-6, -31, 80), (14, -26, 100), (28, -30, 90)]
 for x, z, r in boats:
@@ -127,11 +170,17 @@ crowd += [
     {'path': [[-14, 42], [14, 42]], 'speed': 1.2, 'phase': 0.5, 'pingpong': True},
     {'path': [[-14, -8], [-8, -8], [-8, -14], [-14, -14]], 'speed': 0.9, 'phase': 0.0},
 ]
-ducks = [[-14, -28], [8, -33], [22, -24]]
+crowd += [
+    {'path': loop(0, -82, 8, 6), 'speed': 1.1, 'phase': 0.1}, {'path': loop(0, -82, 8, 6), 'speed': 1.1, 'phase': 0.6},
+    {'path': [[-40, -64.5], [40, -64.5]], 'speed': 1.3, 'phase': 0.2, 'pingpong': True},
+    {'path': [[30, -64.5], [-30, -64.5]], 'speed': 1.0, 'phase': 0.7, 'pingpong': True},
+]
+ducks = [[-14, -28], [8, -33], [22, -24], [-30, -31]]
 
 # grass tufts and wildflowers on the lawns (render-only), skipping paved areas and building footprints
 paved = [(0, 8, 3.4, 18.4), (0, 30, 24.4, 11.4), (-26.5, 20, 1.6, 22.4), (29, 20, 1.6, 22.4), (0, -13.2, 50, 1.6), (0, -20.4, 50, 1.9), (0, 41, 50, 1.4),
-         (0, -48, 3.4, 12.4), (0, -37.6, 50, 1.9), (0, -54.2, 50, 1.6), (42, -29, 3.6, 7.4)]
+         (0, -48, 3.4, 12.4), (0, -37.6, 50, 1.9), (0, -54.2, 50, 1.6), (42, -29, 3.6, 7.4), (-42, -29, 3.6, 7.4),
+         (0, -64.5, 50, 1.6), (0, -82, 15.4, 8.4), (0, -70, 3.4, 5), (35, -93, 13.5, 15.5), (-6.5, -19.6, 1, 1)]
 def free(x, z):
     for cx, cz, hx, hz in paved:
         if abs(x - cx) < hx and abs(z - cz) < hz:
@@ -143,12 +192,12 @@ def free(x, z):
         return False  # the stepped monument
     if -22 < z < -36 + 14 and False:
         return False
-    return (-48 < x < 48) and ((-20 < z < 48) or (-58 < z < -38))
+    return (-48 < x < 48) and ((-20 < z < 48) or (-108 < z < -38))
 scatter = []
 tries = 0
-while len(scatter) < 900 and tries < 20000:
+while len(scatter) < 1500 and tries < 20000:
     tries += 1
-    x, z = rng.uniform(-48, 48), rng.uniform(-58, 48)
+    x, z = rng.uniform(-48, 48), rng.uniform(-108, 48)
     if free(x, z):
         scatter.append([round(x, 1), round(z, 1), 1 if rng.random() < 0.28 else 0, rng.randrange(4)])
 
@@ -156,10 +205,17 @@ json.dump({'scatter': scatter, 'props': props, 'colliders': colliders, 'emitters
 
 # ---- tag the level boxes with materials; add visual-only paths and canal lips
 lv = json.load(open('src/data/testIsland.json'))
+lv['boxes'] = [b for b in lv['boxes'] if not b.get('visual') and not b.get('gen')][:8]
 mats = ['grass', 'grass', 'wood', 'plaza', 'plaza', 'grass', 'roof', 'leaf']
 for b, m in zip(lv['boxes'], mats):
     b['mat'] = m
-lv['boxes'] = [b for b in lv['boxes'] if not b.get('visual')]
+lv['boxes'][1]['pos'] = [0, -0.5, -73]
+lv['boxes'][1]['size'] = [100, 1, 74]
+G = lambda pos, size, mat: {'pos': pos, 'size': size, 'color': '#ffffff', 'mat': mat, 'gen': True}
+lv['boxes'] += [G([-42, -0.5, -29], [6, 1, 14], 'wood'), G([35, 0.6, -93], [26, 1.2, 30], 'grass'), G([38, 1.8, -98], [18, 1.2, 18], 'grass')]
+for k in range(1, 5):  # stairs up the first terrace (west face x 22) and the second (south face z -89)
+    lv['boxes'].append(G([22 - 0.7 * (5 - k) + 0.35, 0.12 * k, -84], [0.7, 0.24 * k, 4], 'stone'))
+    lv['boxes'].append(G([33, (1.2 + 0.24 * k) / 2, -89 + 0.7 * (5 - k) - 0.35], [4, 1.2 + 0.24 * k, 0.7], 'stone'))
 V = lambda pos, size, mat: {'pos': pos, 'size': size, 'color': '#ffffff', 'mat': mat, 'visual': True}
 lv['boxes'] += [
     # central avenue, market square around the fountain, lanes in front of every row of doors, far-bank street
@@ -168,8 +224,27 @@ lv['boxes'] += [
     V([0, 0.015, -13.2], [100, 0.05, 2.6], 'path'), V([0, 0.017, -20.4], [100, 0.05, 3], 'path'),
     V([0, 0.015, 41], [100, 0.05, 2.2], 'path'),
     V([0, 0.015, -48], [6, 0.05, 24], 'path'), V([0, 0.017, -37.6], [100, 0.05, 3], 'path'), V([0, 0.015, -54.2], [100, 0.05, 2.6], 'path'),
-    V([42, 0.02, -29], [6, 0.05, 14], 'wood2'),
+    V([42, 0.02, -29], [6, 0.05, 14], 'wood2'), V([-42, 0.02, -29], [6, 0.05, 14], 'wood2'),
+    V([0, 0.015, -64.5], [100, 0.05, 2.6], 'path'), V([0, 0.017, -82], [30, 0.05, 16], 'plaza'), V([0, 0.015, -69], [6, 0.05, 8], 'path'),
     V([0, 0.12, -22.15], [100, 0.3, 0.3], 'stone'), V([0, 0.12, -35.85], [100, 0.3, 0.3], 'stone'),
 ]
+lv['npcs'] = [
+    {'id': 'aino_baker', 'pos': [0, 0, -9]}, {'id': 'old_bram', 'pos': [-14, 0, -12]}, {'id': 'mrs_pip', 'pos': [0, 0, -52]},
+    {'id': 'halla_post', 'pos': [12.5, 0, -11.5]}, {'id': 'eino_fisher', 'pos': [5.8, 0, -21.3]}, {'id': 'saga_florist', 'pos': [-13.5, 0, 21]},
+    {'id': 'ilmari_clock', 'pos': [0, 0, -90]}, {'id': 'kaisu_knit', 'pos': [38, 2.4, -95.5]}, {'id': 'vesa_teacher', 'pos': [-18.5, 0, -82]},
+    {'id': 'noora_barista', 'pos': [14, 0, -52.5]},
+]
+lv['spots'] = [[x, y, z] for x, y, z in [
+    (-3, 0, 9), (3, 0, 9), (0, 0, 17), (-20, 0, 10), (20, 0, 10), (-24, 0, 35), (24, 0, 35), (-38, 0, -8), (38, 0, -8), (-40, 0, 24),
+    (40, 0, 24), (8, 0, -9), (-30, 0, -42), (30, 0, -42), (-20, 0, -48), (20, 0, -48), (0, 0, -68), (-10, 0, -86), (10, 0, -86),
+    (-32, 0, -90), (18, 0, -92), (40, 1.2, -84), (-38, 0, -64), (34, 0, -64)]]
+lv['duoSpots'] = [[0, 0, 17], [-20, 0, 10], [30, 0, -42], [0, 0, -68], [20, 0, 10], [-30, 0, -42]]
+lv['springboards'] = springboards
+lv['places'] = {'cafe': [14, 0, -57.5]}
+# sanity: every spot and home is on the ground and clear of colliders
+def clear(x, z, r=0.9):
+    return all(not (abs(x - c['pos'][0]) < c['size'][0] / 2 + r and abs(z - c['pos'][2]) < c['size'][2] / 2 + r) for c in colliders)
+for x, y, z in lv['spots'] + lv['duoSpots'] + [n['pos'] for n in lv['npcs']]:
+    assert clear(x, z), (x, z)
 json.dump(lv, open('src/data/testIsland.json', 'w'), indent=1)
 print(len(props), 'props', len(colliders), 'colliders', len(emitters), 'chimneys')

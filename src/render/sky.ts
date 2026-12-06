@@ -78,6 +78,8 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
 
   return {
     dome, scene,
+    /** Fog distance multiplier (sea fog days pull it in). */
+    setFogScale(k: number) { fog.near = 90 * k; fog.far = 330 * k; },
     setStyle(s: StyleDef) { style = s; uniforms.uDisc.value = s.sunDisc ? 1 : 0; cloudMat.opacity = s.clouds.opacity; clouds.children.forEach((c, i) => { c.visible = i < s.clouds.count + 2; }); },
     /** Returns the glow (0..1) for windows and lanterns. */
     update(fraction: number, focus: THREE.Vector3, camera: THREE.Camera, dt: number): number {

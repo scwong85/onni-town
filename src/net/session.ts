@@ -14,6 +14,8 @@ export interface Session {
   readonly started: boolean;
   readonly roster: readonly RosterEntry[];
   readonly events: readonly WorldEvent[];
+  /** Days started in this session (events restart every day). */
+  readonly day: number;
   /** Guest only: the host has gone away. */
   readonly hostLeft: boolean;
   /** Called once per sim tick (60 Hz). `sample` builds this tick's InputFrame. */
