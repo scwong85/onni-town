@@ -1,8 +1,8 @@
 import { getNpcDef, getParcelDef, parcelDefs } from './content';
 import type { Level } from './level';
 import { CAPSULE_CENTER_Y } from './physics';
-import type { PlayerState } from './players';
 import type { Vec3 } from './types';
+import type { ViewParcel } from './view';
 
 export interface ParcelState {
   uid: number; defId: string; recipientId: string;
@@ -35,7 +35,7 @@ export function spawnParcels(rng: () => number, level: Level): ParcelState[] {
   return [{ uid: 0, defId: def.id, recipientId: npc.id, condition: 1, temperature: 0.5, holder: null, delivered: false, pos: { x, y, z } }];
 }
 
-export const heldParcel = (parcels: readonly ParcelState[], playerId: number): ParcelState | undefined =>
+export const heldParcel = <P extends ViewParcel>(parcels: readonly P[], playerId: number): P | undefined =>
   parcels.find((p) => p.holder === playerId && !p.delivered);
 
 /** Damage a carried parcel for a hard landing (only fragile parcels are affected). */
@@ -66,14 +66,14 @@ export function rewardsFor(stars: number, golden: boolean): { warmth: number; ti
   };
 }
 
-export type Interaction =
-  | { kind: 'pickup'; parcel: ParcelState }
-  | { kind: 'deliver'; parcel: ParcelState; npcId: string };
+export type Interaction<P extends ViewParcel = ParcelState> =
+  | { kind: 'pickup'; parcel: P }
+  | { kind: 'deliver'; parcel: P; npcId: string };
 
 const horizontal = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** What Interact would do for this player right now (also drives the on-screen prompt). */
-export function findInteraction(parcels: readonly ParcelState[], level: Level, p: PlayerState): Interaction | null {
+export function findInteraction<P extends ViewParcel>(parcels: readonly P[], level: Level, p: { id: number; pos: Vec3 }): Interaction<P> | null {
   const feet = { x: p.pos.x, y: p.pos.y - CAPSULE_CENTER_Y, z: p.pos.z };
   const held = heldParcel(parcels, p.id);
   if (held) {
@@ -86,7 +86,7 @@ export function findInteraction(parcels: readonly ParcelState[], level: Level, p
     }
     return null;
   }
-  let best: ParcelState | null = null;
+  let best: P | null = null;
   let bestD = Infinity;
   for (const pr of parcels) {
     if (pr.delivered || pr.holder !== null) continue;
@@ -96,4 +96,4 @@ export function findInteraction(parcels: readonly ParcelState[], level: Level, p
   return best ? { kind: 'pickup', parcel: best } : null;
 }
 
-export const recipientName = (parcel: ParcelState): string => getNpcDef(parcel.recipientId).name;
+export const recipientName = (parcel: ViewParcel): string => getNpcDef(parcel.recipientId).name;

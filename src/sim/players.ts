@@ -29,6 +29,9 @@ export type MoveMode = 'grounded' | 'airborne' | 'gliding';
 
 export interface PlayerState {
   id: number;
+  name: string;
+  /** False once a guest has left; the slot can be reused. */
+  active: boolean;
   pos: Vec3;
   vel: Vec3;
   /** Yaw in radians; forward is (sin, cos) in (x, z). */
@@ -46,9 +49,9 @@ export interface PlayerState {
   scene: Scene | null;
 }
 
-export function createPlayer(id: number, pos: Vec3): PlayerState {
+export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`): PlayerState {
   return {
-    id, pos: { ...pos }, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'airborne',
+    id, name, active: true, pos: { ...pos }, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'airborne',
     grounded: false, coyote: 0, jumpBuffer: 0, jumpHeldPrev: false,
     buttonsPrev: 0, landed: 0, scene: null,
   };

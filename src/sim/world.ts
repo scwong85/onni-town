@@ -8,6 +8,7 @@ import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE
 import { createPlayer, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import type { Vec3 } from './types';
+import type { ViewState } from './view';
 
 export { TICK_DT, TICK_RATE };
 export type { Vec3 };
@@ -49,7 +50,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const bodies: PlayerBody[] = [];
   const players: PlayerState[] = [];
   for (let i = 0; i < playerCount; i++) {
-    const spawn = { x: level.spawn[0] + i * 1.5, y: level.spawn[1], z: level.spawn[2] };
+    const spawn = spawnFor(i);
     bodies.push(physics.addPlayer(spawn));
     players.push(createPlayer(i, spawn));
   }
@@ -66,6 +67,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
   const playing = s.day.phase === 'playing';
 
   s.players.forEach((p, i) => {
+    if (!p.active) return;
     const raw = inputs[i] ?? emptyInput(s.tick);
     const edge = (bit: number) => isDown(raw, bit) && (p.buttonsPrev & bit) === 0;
     const interact = edge(Button.INTERACT);
@@ -135,7 +137,7 @@ export interface DayResults {
   deliveredCount: number; stars: number; warmth: number; tips: number; lateMail: number;
 }
 
-export function dayResults(s: WorldState): DayResults {
+export function dayResults(s: Pick<ViewState, 'deliveries' | 'parcels'>): DayResults {
   return {
     deliveredCount: s.deliveries.length,
     stars: s.deliveries.reduce((a, d) => a + d.stars, 0),
@@ -150,4 +152,33 @@ export function teleportPlayer(world: World, id: number, pos: Vec3): void {
   p.pos = { ...pos };
   p.vel = { x: 0, y: 0, z: 0 };
   world.bodies[id]!.teleport(pos);
+}
+
+export const MAX_PLAYERS = 4;
+
+const spawnFor = (i: number): Vec3 => ({ x: level.spawn[0] + i * 1.5, y: level.spawn[1], z: level.spawn[2] });
+
+/** Add a player in the first free slot (ids stay within 0..MAX_PLAYERS-1). Returns the id, or -1 if full. */
+export function addPlayer(world: World, name?: string): number {
+  const s = world.state;
+  let id = s.players.findIndex((p) => !p.active);
+  if (id === -1) {
+    if (s.players.length >= MAX_PLAYERS) return -1;
+    id = s.players.length;
+  }
+  const spawn = spawnFor(id);
+  world.bodies[id] = world.physics.addPlayer(spawn);
+  s.players[id] = createPlayer(id, spawn, name);
+  return id;
+}
+
+/** Remove a player: any parcel they carried drops where they stood. */
+export function removePlayer(world: World, id: number): void {
+  const p = world.state.players[id];
+  if (!p || !p.active) return;
+  const held = heldParcel(world.state.parcels, id);
+  if (held) { held.holder = null; held.pos = { x: p.pos.x, y: p.pos.y - CAPSULE_CENTER_Y, z: p.pos.z }; }
+  world.bodies[id]!.remove();
+  p.active = false;
+  p.scene = null;
 }

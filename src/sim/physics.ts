@@ -11,6 +11,7 @@ export interface PlayerBody {
   /** Compute a collision-corrected movement for a desired displacement. Applied on the next step(). */
   move(desired: Vec3): { movement: Vec3; grounded: boolean };
   teleport(p: Vec3): void;
+  remove(): void;
 }
 
 export interface PhysicsWorld {
@@ -50,6 +51,10 @@ export function createPhysics(level: Level): PhysicsWorld {
       controller.setMaxSlopeClimbAngle((50 * Math.PI) / 180);
       controller.setSlideEnabled(true);
       return {
+        remove() {
+          world.removeCharacterController(controller);
+          world.removeRigidBody(body);
+        },
         move(desired) {
           controller.computeColliderMovement(collider, desired);
           const m = controller.computedMovement();

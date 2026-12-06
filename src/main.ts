@@ -1,21 +1,56 @@
 import { InputManager } from './input';
 import { createFixedLoop } from './loop';
+import { GuestSession } from './net/guest';
+import { HostSession } from './net/host';
+import { createTransport } from './net/create';
+import type { Session } from './net/session';
 import { createRenderer } from './render/scene';
+import { getNpcDef, getParcelDef } from './sim/content';
 import { Button } from './sim/input';
-import { createWorld, teleportPlayer, TICK_DT, update, type WorldEvent } from './sim/world';
+import { initPhysics } from './sim/physics';
+import { createWorld, teleportPlayer, TICK_DT, type WorldEvent } from './sim/world';
 import { chime, deliverJingle, dropBlip, pickupBlip, sunsetTone, unlockAudio } from './ui/audio';
 import { Hud } from './ui/hud';
-import { showMorning, showResults } from './ui/screens';
+import { showMorning, showNotice, showResults } from './ui/screens';
 import { injectStyles } from './ui/styles';
 
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed')) || Math.floor(Math.random() * 2 ** 31);
 const dayLength = Math.min(3600, Math.max(3, Number(params.get('day')) || 180));
+const roomParam = params.get('room');
+const e2e = Boolean(import.meta.env.VITE_E2E);
+const netKind = e2e ? params.get('net') : null;
+const latencyMs = e2e ? Number(params.get('lat')) || 0 : 0;
+const jitterMs = e2e ? Number(params.get('jit')) || 0 : 0;
+const playerName = (params.get('name') || 'Courier').slice(0, 20);
+const isGuest = Boolean(roomParam) && !(e2e && params.get('host') === '1');
+
+const randomRoom = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+const menuUrl = () => `${location.origin}${location.pathname}`;
+const transportOpts = () => ({ net: netKind, latencyMs, jitterMs });
 
 async function boot() {
   injectStyles();
-  const world = await createWorld(seed, 1, { dayLength });
-  const renderer = createRenderer(document.body, world.state.players.length);
+  await initPhysics();
+
+  let session: Session;
+  let host: HostSession | null = null;
+  let guest: GuestSession | null = null;
+
+  if (isGuest) {
+    const transport = await createTransport(roomParam!, transportOpts());
+    guest = new GuestSession(transport, { name: playerName, now: () => performance.now() });
+    session = guest;
+  } else {
+    const world = await createWorld(seed, 1, { dayLength });
+    host = new HostSession(world, { name: playerName });
+    session = host;
+  }
+
+  // Guests join by link and never press Start, so unlock audio on the first interaction.
+  for (const type of ['pointerdown', 'keydown'] as const) window.addEventListener(type, unlockAudio, { once: true });
+
+  const renderer = createRenderer(document.body);
   const input = new InputManager();
   const hud = new Hud();
   const fade = document.createElement('div');
@@ -23,25 +58,44 @@ async function boot() {
   fade.className = 'ui';
   document.body.appendChild(fade);
 
-  const snapshot = () => world.state.players.map((p) => ({ ...p.pos }));
-  let prev = snapshot();
   const loop = createFixedLoop(() => {
-    prev = snapshot();
-    update(world, [input.sample(world.state.tick, renderer.follow.yawTarget)], TICK_DT);
+    session.tick((t) => input.sample(t, renderer.follow.yawTarget));
   }, TICK_DT);
 
-  let started = false;
-  const morning = showMorning(world.state, Math.round(dayLength / 60 * 10) / 10);
-  void morning.done.then(() => { unlockAudio(); started = true; last = performance.now(); });
+  // ---- Morning screen / lobby ------------------------------------------------------------------
+  const firstParcel = host?.world.state.parcels[0];
+  const morning = showMorning({
+    role: isGuest ? 'guest' : 'host',
+    parcelName: firstParcel ? getParcelDef(firstParcel.defId).name : 'Birthday cake',
+    npcName: firstParcel ? getNpcDef(firstParcel.recipientId).name : 'Aino',
+    dayMinutes: Math.round((dayLength / 60) * 10) / 10,
+    onInvite: async () => {
+      const room = roomParam ?? randomRoom();
+      host!.attach(await createTransport(room, transportOpts()));
+      return `${menuUrl()}?room=${room}`;
+    },
+  });
+  void morning.done.then(() => { unlockAudio(); host?.start(); last = performance.now(); });
 
-  if (import.meta.env.DEV || import.meta.env.VITE_E2E) {
+  if (host && e2e && params.get('host') === '1' && roomParam) {
+    // E2E: open the room immediately so a second page can join.
+    void createTransport(roomParam, transportOpts()).then((t) => host!.attach(t));
+  }
+  if (guest) morning.setStatus('Connecting to the post office…');
+
+  if (import.meta.env.DEV || e2e) {
     (window as unknown as Record<string, unknown>).__onni = {
-      world, input, fps: 0,
-      teleport: (x: number, y: number, z: number) => teleportPlayer(world, 0, { x, y, z }),
+      session, input, fps: 0, world: host?.world,
+      view: () => session.view(1).state,
+      teleport: (x: number, y: number, z: number) => { if (host) teleportPlayer(host.world, 0, { x, y, z }); },
+      net: () => ({
+        phase: guest?.phase, localId: session.localId, roster: session.roster,
+        predictor: guest?.prediction ? { soft: guest.prediction.softCorrections, hard: guest.prediction.hardCorrections, maxError: guest.prediction.maxError, pos: guest.prediction.state.pos } : null,
+        snapshots: guest?.snapshotsReceived, resyncs: guest?.resyncs, queues: host?.queueStats,
+      }),
     };
   }
 
-  let seen = 0;
   const onEvent = (e: WorldEvent) => {
     if (e.type === 'goldenHour') { chime(); hud.showGoldenBanner(); }
     else if (e.type === 'pickup') pickupBlip();
@@ -50,9 +104,11 @@ async function boot() {
     else if (e.type === 'sunset') sunsetTone();
   };
 
-  let endedAt = 0, resultsShown = false;
+  let seen = 0, endedAt = 0, resultsShown = false, noticeShown = false, rosterKey = '';
   let last = performance.now();
   let frames = 0, fpsStart = last;
+  const connectStart = last;
+
   function frame(now: number) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
@@ -60,24 +116,48 @@ async function boot() {
     renderer.follow.stepYaw(input.takeYawSteps());
 
     let alpha = 1;
-    if (started) alpha = loop.advance(dt);
-    else if (input.sample(0, 0).buttons & Button.INTERACT) morning.start();
+    if (session.started) alpha = loop.advance(dt);
+    else if (host && input.sample(0, 0).buttons & Button.INTERACT) morning.start();
+    session.frame(now, dt * 1000);
 
-    const ev = world.state.events;
+    // Lobby bookkeeping
+    if (!session.started) {
+      const key = JSON.stringify(session.roster);
+      if (key !== rosterKey) { rosterKey = key; morning.setRoster(session.roster.map((r) => r.name)); }
+      if (guest?.phase === 'lobby') morning.setStatus('Waiting for the host to start the day…');
+      else if (guest?.phase === 'connecting' && now - connectStart > 8000) morning.setStatus('Still looking for the host. Is the link right and is the host online?');
+    } else if (guest) morning.start();
+
+    // Guest-only overlays
+    if (guest && !noticeShown) {
+      if (guest.phase === 'hostLeft') {
+        noticeShown = true;
+        showNotice('The post office closed early', 'The host has left, so the day is over.', 'Back to menu', () => { location.href = menuUrl(); }, 'host-left');
+      } else if (guest.phase === 'rejected') {
+        noticeShown = true;
+        const msg = guest.rejectReason === 'full' ? 'This room already has 4 couriers.' : 'This room runs a different version of the game.';
+        showNotice('Cannot join', msg, 'Back to menu', () => { location.href = menuUrl(); }, 'rejected');
+      }
+    }
+
+    const ev = session.events;
     while (seen < ev.length) onEvent(ev[seen++]!);
 
-    renderer.draw(prev, world.state, alpha, dt);
-    hud.update(world.state, input.lastDevice);
+    const { state, positions } = session.view(alpha);
+    renderer.draw(positions, state, dt, session.localId);
+    hud.update(state, input.lastDevice, session.localId);
 
-    if (world.state.day.phase === 'ended') {
+    if (state.day.phase === 'ended' && !(guest && guest.phase === 'hostLeft')) {
       if (!endedAt) { endedAt = now; fade.classList.add('on'); }
       if (!resultsShown && now - endedAt > 1500) {
         resultsShown = true;
-        showResults(world.state, () => {
+        showResults(state, () => {
+          if (guest) { location.href = menuUrl(); return; }
           const u = new URL(location.href);
           u.searchParams.set('seed', String(Math.floor(Math.random() * 2 ** 31)));
+          u.searchParams.delete('room');
           location.href = u.toString();
-        });
+        }, guest ? 'Back to menu' : 'Play again');
       }
     }
 

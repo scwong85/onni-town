@@ -18,3 +18,10 @@ Deploys to GitHub Pages from `main` via `.github/workflows/deploy.yml` (repo Set
 WASD / left stick move · Space / A jump, hold in the air to glide · F / X interact (pick up, deliver, advance dialogue) · G / B drop · Q E / right stick rotate camera in 45° steps.
 
 URL options: `?seed=<n>` day seed, `?day=<seconds>` day length (default 180).
+
+## Online play (M3)
+
+Click **Invite friends** on the morning screen to copy a share link (`?room=CODE`); friends who open it join the lobby and the host starts the day. Up to 4 players; solo is the same host code with no guests.
+
+- `VITE_TURN_ENDPOINT` (optional): URL of the TURN-credentials Worker (`worker/turn-credentials.js`). Without it, only STUN is used and some networks will not connect.
+- E2E/dev only (`VITE_E2E=1`): `?net=bc` (BroadcastChannel transport), `lat=` / `jit=` simulated one-way latency and jitter in ms, `host=1`, `name=`.
