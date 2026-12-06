@@ -1,12 +1,21 @@
 import RAPIER from '@dimforge/rapier3d-compat';
+import type { Level } from './level';
+import type { Vec3 } from './types';
 
 export const CAPSULE_HALF_HEIGHT = 0.5;
 export const CAPSULE_RADIUS = 0.4;
-export const GROUND_HALF_EXTENT = 50;
+/** Distance from the capsule centre to the feet. */
+export const CAPSULE_CENTER_Y = CAPSULE_HALF_HEIGHT + CAPSULE_RADIUS;
+
+export interface PlayerBody {
+  /** Compute a collision-corrected movement for a desired displacement. Applied on the next step(). */
+  move(desired: Vec3): { movement: Vec3; grounded: boolean };
+  teleport(p: Vec3): void;
+}
 
 export interface PhysicsWorld {
   step(dt: number): void;
-  capsulePosition(): { x: number; y: number; z: number };
+  addPlayer(spawn: Vec3): PlayerBody;
 }
 
 let ready: Promise<void> | null = null;
@@ -14,22 +23,45 @@ export function initPhysics(): Promise<void> {
   return (ready ??= RAPIER.init());
 }
 
-/** Requires initPhysics() to have resolved. */
-export function createPhysics(startY = 5): PhysicsWorld {
-  const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
-  world.createCollider(
-    RAPIER.ColliderDesc.cuboid(GROUND_HALF_EXTENT, 0.5, GROUND_HALF_EXTENT).setTranslation(0, -0.5, 0),
-  );
-  const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0, startY, 0));
-  world.createCollider(RAPIER.ColliderDesc.capsule(CAPSULE_HALF_HEIGHT, CAPSULE_RADIUS), body);
+/** Requires initPhysics() to have resolved. Gravity is applied by the sim, not Rapier. */
+export function createPhysics(level: Level): PhysicsWorld {
+  const world = new RAPIER.World({ x: 0, y: 0, z: 0 });
+  for (const b of level.boxes) {
+    world.createCollider(
+      RAPIER.ColliderDesc.cuboid(b.size[0] / 2, b.size[1] / 2, b.size[2] / 2).setTranslation(...b.pos),
+    );
+  }
+  world.step(); // populate the query pipeline
+
   return {
     step(dt) {
       world.timestep = dt;
       world.step();
     },
-    capsulePosition() {
-      const t = body.translation();
-      return { x: t.x, y: t.y, z: t.z };
+    addPlayer(spawn) {
+      const body = world.createRigidBody(
+        RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(spawn.x, spawn.y, spawn.z),
+      );
+      const collider = world.createCollider(RAPIER.ColliderDesc.capsule(CAPSULE_HALF_HEIGHT, CAPSULE_RADIUS), body);
+      const controller = world.createCharacterController(0.02);
+      controller.setUp({ x: 0, y: 1, z: 0 });
+      controller.enableAutostep(0.3, 0.1, false);
+      controller.enableSnapToGround(0.3);
+      controller.setMaxSlopeClimbAngle((50 * Math.PI) / 180);
+      controller.setSlideEnabled(true);
+      return {
+        move(desired) {
+          controller.computeColliderMovement(collider, desired);
+          const m = controller.computedMovement();
+          const t = body.translation();
+          body.setNextKinematicTranslation({ x: t.x + m.x, y: t.y + m.y, z: t.z + m.z });
+          return { movement: { x: m.x, y: m.y, z: m.z }, grounded: controller.computedGrounded() };
+        },
+        teleport(p) {
+          body.setTranslation(p, true);
+          body.setNextKinematicTranslation(p);
+        },
+      };
     },
   };
 }

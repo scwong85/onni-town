@@ -1,0 +1,114 @@
+import { Button, isDown, type InputFrame } from './input';
+import type { PlayerBody } from './physics';
+import type { Vec3 } from './types';
+
+/** Single place for movement tuning; Stamps (M5) will modify these. */
+export const MOVEMENT = {
+  walkSpeed: 6,
+  groundAccel: 50,
+  airAccel: 20,
+  glideSpeed: 7,
+  glideAccel: 14,
+  gravity: 22,
+  jumpSpeed: 8.5,
+  glideFall: 2,
+  terminalFall: 30,
+  coyote: 0.1,
+  jumpBuffer: 0.1,
+} as const;
+
+export interface Scene {
+  npcId: string;
+  stars: number;
+  /** Index of the line currently shown. */
+  line: number;
+  lineCount: number;
+}
+
+export type MoveMode = 'grounded' | 'airborne' | 'gliding';
+
+export interface PlayerState {
+  id: number;
+  pos: Vec3;
+  vel: Vec3;
+  /** Yaw in radians; forward is (sin, cos) in (x, z). */
+  facing: number;
+  mode: MoveMode;
+  grounded: boolean;
+  coyote: number;
+  jumpBuffer: number;
+  jumpHeldPrev: boolean;
+  /** Raw button bits from the previous tick (for press edges). */
+  buttonsPrev: number;
+  /** Speed at which the player touched down this tick; 0 otherwise. */
+  landed: number;
+  /** Active delivery dialogue, which locks this player's movement. */
+  scene: Scene | null;
+}
+
+export function createPlayer(id: number, pos: Vec3): PlayerState {
+  return {
+    id, pos: { ...pos }, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'airborne',
+    grounded: false, coyote: 0, jumpBuffer: 0, jumpHeldPrev: false,
+    buttonsPrev: 0, landed: 0, scene: null,
+  };
+}
+
+export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody): void {
+  const M = MOVEMENT;
+  let dx = input.moveX, dz = input.moveZ;
+  const len = Math.hypot(dx, dz);
+  if (len > 1) { dx /= len; dz /= len; }
+  const hasInput = len > 1e-3;
+  if (hasInput) p.facing = Math.atan2(dx, dz);
+
+  const jumpHeld = isDown(input, Button.JUMP);
+  const jumpPressed = jumpHeld && !p.jumpHeldPrev;
+  p.jumpHeldPrev = jumpHeld;
+  p.jumpBuffer = jumpPressed ? M.jumpBuffer : Math.max(0, p.jumpBuffer - dt);
+  p.coyote = p.grounded ? M.coyote : Math.max(0, p.coyote - dt);
+
+  if (p.jumpBuffer > 0 && p.coyote > 0) {
+    p.vel.y = M.jumpSpeed;
+    p.jumpBuffer = 0;
+    p.coyote = 0;
+    p.grounded = false;
+  }
+
+  const gliding = !p.grounded && p.vel.y < 0 && jumpHeld;
+
+  // Horizontal: approach a target velocity.
+  let tx: number, tz: number, accel: number;
+  if (gliding) {
+    const gx = hasInput ? dx : Math.sin(p.facing);
+    const gz = hasInput ? dz : Math.cos(p.facing);
+    const gl = Math.hypot(gx, gz) || 1;
+    tx = (gx / gl) * M.glideSpeed; tz = (gz / gl) * M.glideSpeed; accel = M.glideAccel;
+  } else {
+    tx = dx * M.walkSpeed; tz = dz * M.walkSpeed;
+    accel = p.grounded ? M.groundAccel : M.airAccel;
+  }
+  const ex = tx - p.vel.x, ez = tz - p.vel.z;
+  const el = Math.hypot(ex, ez);
+  const maxStep = accel * dt;
+  if (el <= maxStep) { p.vel.x = tx; p.vel.z = tz; }
+  else { p.vel.x += (ex / el) * maxStep; p.vel.z += (ez / el) * maxStep; }
+
+  // Vertical.
+  p.vel.y = Math.max(p.vel.y - M.gravity * dt, -M.terminalFall);
+  if (gliding) p.vel.y = Math.max(p.vel.y, -M.glideFall);
+
+  const wasGrounded = p.grounded;
+  const preVy = p.vel.y;
+  const desired = { x: p.vel.x * dt, y: p.vel.y * dt, z: p.vel.z * dt };
+  const res = body.move(desired);
+  p.pos.x += res.movement.x; p.pos.y += res.movement.y; p.pos.z += res.movement.z;
+  p.grounded = res.grounded && p.vel.y <= 0;
+  p.landed = !wasGrounded && p.grounded ? Math.max(0, -preVy) : 0;
+  if (p.grounded) p.vel.y = 0;
+  else if (p.vel.y > 0 && res.movement.y < desired.y - 1e-4) p.vel.y = 0; // bonked a ceiling
+  p.vel.x = res.movement.x / dt;
+  p.vel.z = res.movement.z / dt;
+
+  p.mode = p.grounded ? 'grounded' : gliding ? 'gliding' : 'airborne';
+}
