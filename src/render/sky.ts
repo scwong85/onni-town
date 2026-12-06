@@ -1,40 +1,100 @@
 import * as THREE from 'three';
+import type { Stop, StyleDef } from './styles';
 
-interface Stop { t: number; bg: string; hemi: string; ground: string; sun: string; sunI: number; hemiI: number }
+const c1 = new THREE.Color(), c2 = new THREE.Color();
+const mix = (out: THREE.Color, a: string, b: string, k: number) => out.set(a).lerp(c2.set(b), k);
 
-// Cold blues and whites by day, warm orange and pink at golden hour, dusk at sunset.
-const STOPS: Stop[] = [
-  { t: 0.0, bg: '#cfe6f5', hemi: '#ffffff', ground: '#8899aa', sun: '#ffffff', sunI: 1.2, hemiI: 1.5 },
-  { t: 0.5, bg: '#bfe0f7', hemi: '#ffffff', ground: '#8fa3b5', sun: '#fffaf0', sunI: 1.6, hemiI: 1.6 },
-  { t: 0.78, bg: '#e6dcd9', hemi: '#fff1e0', ground: '#a39aa0', sun: '#ffe0b0', sunI: 1.4, hemiI: 1.5 },
-  { t: 0.88, bg: '#f4b183', hemi: '#ffd2a8', ground: '#9a7f86', sun: '#ffa45c', sunI: 1.3, hemiI: 1.4 },
-  { t: 0.96, bg: '#e58fa6', hemi: '#f5a6b5', ground: '#7a6a85', sun: '#ff8a70', sunI: 1.0, hemiI: 1.2 },
-  { t: 1.0, bg: '#5a5a8c', hemi: '#8a8ec0', ground: '#4a4a68', sun: '#c07a90', sunI: 0.6, hemiI: 1.0 },
-];
+const VERT = `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+const FRAG = `
+uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uSun; uniform vec3 uSunDir; uniform float uDisc; uniform float uGlow;
+varying vec3 vDir;
+void main(){
+  vec3 d = normalize(vDir);
+  float h = clamp(d.y * 1.5 + 0.12, 0.0, 1.0);
+  vec3 col = mix(uHorizon, uTop, pow(h, 0.65));
+  float s = max(dot(d, uSunDir), 0.0);
+  col += uSun * (pow(s, 6.0) * 0.18 + pow(s, 48.0) * 0.35);
+  float disc = smoothstep(0.9975, 0.9985, s) * uDisc;
+  col = mix(col, uSun * 1.1, disc);
+  gl_FragColor = vec4(col, 1.0);
+}`;
 
-const tmp = new THREE.Color();
-const lerpColor = (out: THREE.Color, a: string, b: string, k: number) => out.set(a).lerp(tmp.set(b), k);
+/** Sky dome, clouds, fog, sun and hemisphere light driven by the style's time-of-day stops. */
+export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight, initial: StyleDef) {
+  let style = initial;
+  const uniforms = {
+    uTop: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uSun: { value: new THREE.Color() },
+    uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uDisc: { value: 0 }, uGlow: { value: 0 },
+  };
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(400, 24, 16),
+    new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, fog: false }),
+  );
+  dome.renderOrder = -10;
+  dome.frustumCulled = false;
+  scene.add(dome);
+  const fog = new THREE.Fog('#ffffff', 90, 330);
+  scene.fog = fog;
+  scene.background = null;
 
-/** Drives background, lights and sun angle from the day fraction (0..1). */
-export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight) {
-  const bg = new THREE.Color();
-  scene.background = bg;
+  // Puffy clouds: clusters of flattened spheres drifting slowly around the town.
+  const cloudMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 1, fog: false });
+  const clouds = new THREE.Group();
+  const rng = (() => { let a = 11; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 2 ** 32; }; })();
+  for (let i = 0; i < 12; i++) {
+    const g = new THREE.Group();
+    const n = 4 + Math.floor(rng() * 3);
+    for (let k = 0; k < n; k++) {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), cloudMat);
+      const r = 8 + rng() * 9;
+      s.scale.set(r, r * (0.55 + rng() * 0.2), r * 0.8);
+      s.position.set((k - n / 2) * 10 + rng() * 4, rng() * 4, rng() * 6);
+      g.add(s);
+    }
+    const a = (i / 12) * Math.PI * 2 + rng();
+    const rad = 170 + rng() * 80;
+    g.position.set(Math.cos(a) * rad, 70 + rng() * 50, Math.sin(a) * rad);
+    g.rotation.y = -a + Math.PI / 2;
+    clouds.add(g);
+  }
+  scene.add(clouds);
+
+  const apply = (a: Stop, b: Stop, k: number, f: number) => {
+    mix(uniforms.uTop.value, a.top, b.top, k);
+    mix(uniforms.uHorizon.value, a.horizon, b.horizon, k);
+    mix(sun.color, a.sun, b.sun, k);
+    uniforms.uSun.value.copy(sun.color);
+    mix(hemi.color, a.hemi, b.hemi, k);
+    mix(hemi.groundColor, a.ground, b.ground, k);
+    sun.intensity = (a.sunI + (b.sunI - a.sunI) * k) * 0.72;
+    hemi.intensity = (a.hemiI + (b.hemiI - a.hemiI) * k) * 1.3;
+    fog.color.copy(uniforms.uHorizon.value);
+    const elev = THREE.MathUtils.degToRad(26 + 44 * Math.sin(Math.PI * Math.min(1, f)));
+    const az = THREE.MathUtils.degToRad(35 + 110 * f);
+    const dir = new THREE.Vector3(Math.cos(elev) * Math.sin(az), Math.sin(elev), Math.cos(elev) * Math.cos(az));
+    uniforms.uSunDir.value.copy(dir);
+    return dir;
+  };
+
   return {
-    update(fraction: number): void {
+    dome, scene,
+    setStyle(s: StyleDef) { style = s; uniforms.uDisc.value = s.sunDisc ? 1 : 0; cloudMat.opacity = s.clouds.opacity; clouds.children.forEach((c, i) => { c.visible = i < s.clouds.count + 2; }); },
+    /** Returns the glow (0..1) for windows and lanterns. */
+    update(fraction: number, focus: THREE.Vector3, camera: THREE.Camera, dt: number): number {
       const f = Math.min(1, Math.max(0, fraction));
+      const st = style.stops;
       let i = 0;
-      while (i < STOPS.length - 2 && f > STOPS[i + 1]!.t) i++;
-      const a = STOPS[i]!, b = STOPS[i + 1]!;
+      while (i < st.length - 2 && f > st[i + 1]!.t) i++;
+      const a = st[i]!, b = st[i + 1]!;
       const k = Math.min(1, Math.max(0, (f - a.t) / (b.t - a.t)));
-      lerpColor(bg, a.bg, b.bg, k);
-      lerpColor(hemi.color, a.hemi, b.hemi, k);
-      lerpColor(hemi.groundColor, a.ground, b.ground, k);
-      lerpColor(sun.color, a.sun, b.sun, k);
-      sun.intensity = a.sunI + (b.sunI - a.sunI) * k;
-      hemi.intensity = a.hemiI + (b.hemiI - a.hemiI) * k;
-      const elev = THREE.MathUtils.degToRad(8 + 62 * Math.sin(Math.PI * f));
-      const az = THREE.MathUtils.degToRad(40 + 100 * f);
-      sun.position.set(Math.cos(elev) * Math.sin(az), Math.sin(elev), Math.cos(elev) * Math.cos(az)).multiplyScalar(20);
+      const dir = apply(a, b, k, f);
+      sun.position.copy(focus).addScaledVector(dir, 60);
+      sun.target.position.copy(focus);
+      sun.target.updateMatrixWorld();
+      dome.position.copy(camera.position);
+      clouds.rotation.y += dt * 0.004;
+      cloudMat.color.set(style.clouds.tint).lerp(c1.copy(uniforms.uHorizon.value), 0.35 * (a.glow + (b.glow - a.glow) * k));
+      return a.glow + (b.glow - a.glow) * k;
     },
   };
 }

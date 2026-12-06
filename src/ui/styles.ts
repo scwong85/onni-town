@@ -11,6 +11,13 @@ const CSS = `
 .row { display:flex; justify-content:space-between; gap:24px; margin:4px 0; }
 #hud-clock { right:16px; top:14px; width:96px; height:56px; z-index:10; }
 #prompt { left:50%; bottom:90px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; font-size:17px; z-index:10; display:none; }
+#style-toast { left:50%; top:14px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; font-size:14px; z-index:30; max-width:min(560px,90vw); text-align:center; opacity:0; transition:opacity .4s; pointer-events:none; }
+#style-toast.show { opacity:1; }
+#settings-btn { right:12px; bottom:12px; width:38px; height:38px; border-radius:50%; border:0; background:var(--card); font-size:20px; cursor:pointer; z-index:31; }
+#settings-panel { right:12px; bottom:58px; background:var(--card); padding:12px 16px; border-radius:14px; font-size:14px; z-index:31; display:none; max-width:min(380px,90vw); }
+#settings-panel.show { display:block; }
+#settings-panel label { display:block; margin:6px 0; cursor:pointer; }
+#settings-panel b { display:block; margin-bottom:4px; }
 #charge { left:50%; bottom:140px; transform:translateX(-50%); width:160px; height:10px; background:var(--card); border-radius:6px; overflow:hidden; z-index:10; display:none; }
 #charge i { display:block; height:100%; background:#d9506a; }
 #thermo { right:16px; top:84px; background:var(--card); padding:6px 12px; border-radius:10px; font-size:14px; z-index:10; display:none; }

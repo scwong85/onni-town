@@ -77,7 +77,7 @@ export function stepFlight(parcel: ParcelState, level: Level, dt: number): Fligh
   const prev = parcel.pos;
   const next = { x: prev.x + v.x * dt, y: prev.y + v.y * dt, z: prev.z + v.z * dt };
   for (const b of level.boxes) {
-    if (!inside(b, next)) continue;
+    if (b.visual || !inside(b, next)) continue;
     const top = b.pos[1] + b.size[1] / 2;
     if (v.y < 0 && prev.y >= top - 0.05) {
       parcel.pos = { x: next.x, y: top, z: next.z };

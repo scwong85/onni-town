@@ -14,11 +14,15 @@ describe('running is smooth', () => {
     circling: (t: number) => ({ moveX: Math.sin(t / 25), moveZ: Math.cos(t / 25) }),
   };
 
+  // Open ground for each path (the town has houses and props around; tools/layout.py places them).
+  const starts: Record<string, [number, number]> = {
+    forward: [-44, 22], diagonal: [-32, 34], sideways: [-44, -14], weaving: [-44, 22], circling: [-44, -6],
+  };
   for (const [name, input] of Object.entries(paths)) {
     it(`never stalls while running ${name} on flat ground`, async () => {
       const w = await settled();
       const p = w.state.players[0]!;
-      teleportPlayer(w, 0, { x: -20, y: 0.92, z: 35 });
+      teleportPlayer(w, 0, { x: starts[name]![0], y: 0.92, z: starts[name]![1] });
       run(w, 30, frame());
       let px = p.pos.x, pz = p.pos.z;
       let slowest = Infinity;

@@ -1,62 +1,82 @@
 import * as THREE from 'three';
-import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 import { isDuo } from '../sim/carry';
 import { dayFraction } from '../sim/day';
 import { level } from '../sim/level';
 import type { Vec3 } from '../sim/types';
 import type { ViewState } from '../sim/view';
+import type { Assets } from './assets';
 import { FollowCamera } from './camera';
-import { Character } from './character';
+import { Character, type Outfit } from './character';
+import { Kit } from './kit';
+import { Post } from './post';
 import { createSky } from './sky';
-import { toon } from './toon';
+import { styleById, type StyleDef } from './styles';
+import { buildTown } from './town';
 
-export const PLAYER_COLORS = [0xf2a65a, 0x6fa8dc, 0x93c47d, 0xc27ba0];
+export const PLAYER_COLORS = ['#f2a65a', '#6fa8dc', '#93c47d', '#c27ba0'];
+const PLAYER_SCARVES = ['#d9506a', '#fff1dc', '#d9506a', '#fff1dc'];
+const NPC_OUTFITS: Record<string, Outfit> = {
+  aino_baker: { coat: '#fff1dc', scarf: '#d9506a', hair: '#8b5e83', trim: '#f2a65a' },
+  old_bram: { coat: '#6f8fb0', scarf: '#c9b27a', hair: '#d8d8e0', trim: '#fff1dc' },
+  mrs_pip: { coat: '#b4a7d6', scarf: '#7fb069', hair: '#c27c3c', trim: '#fff1dc' },
+};
+
+export interface RendererOptions {
+  assets: Assets;
+  style: string;
+  /** Shadows and post-processing (bloom, tilt-shift, grade). Off for the software-GL test runs. */
+  quality: 'high' | 'low';
+}
 
 /** Reads view state only; never mutates the sim. */
-export function createRenderer(container: HTMLElement) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+export function createRenderer(container: HTMLElement, opts: RendererOptions) {
+  const high = opts.quality === 'high';
+  const renderer = new THREE.WebGLRenderer({ antialias: !high, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = high;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
-  const effect = new OutlineEffect(renderer, { defaultThickness: 0.004, defaultColor: [0.1, 0.08, 0.14] });
 
+  let style: StyleDef = styleById(opts.style);
+  const kit = new Kit(opts.assets, style);
   const scene = new THREE.Scene();
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.4);
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-  scene.add(hemi, sun);
-  const sky = createSky(scene, hemi, sun);
-
-  for (const b of level.boxes) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), toon(b.color));
-    m.position.set(...b.pos);
-    scene.add(m);
-  }
-
-  if (level.water) {
-    const w = new THREE.Mesh(new THREE.BoxGeometry(...level.water.size), toon(level.water.color));
-    w.position.set(...level.water.pos);
-    scene.add(w);
-  }
+  sun.castShadow = high;
+  sun.shadow.mapSize.set(2048, 2048);
+  const cam = sun.shadow.camera;
+  cam.left = -34; cam.right = 34; cam.top = 34; cam.bottom = -34; cam.near = 1; cam.far = 140;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.04;
+  scene.add(hemi, sun, sun.target);
+  const sky = createSky(scene, hemi, sun, style);
+  const town = buildTown(scene, kit, opts.assets, { shadows: high });
 
   const characters = new Map<number, Character>();
+  const characterFor = (id: number) => {
+    let c = characters.get(id);
+    if (!c) {
+      c = new Character(kit, opts.assets, { coat: PLAYER_COLORS[id % PLAYER_COLORS.length], scarf: PLAYER_SCARVES[id % PLAYER_SCARVES.length] });
+      scene.add(c.group);
+      characters.set(id, c);
+    }
+    return c;
+  };
   const rings = new Map<number, THREE.Mesh>();
+  const ringMat = new THREE.MeshBasicMaterial({ color: '#ffd34d', fog: false });
   const ringFor = (id: number) => {
     let r = rings.get(id);
     if (!r) {
-      r = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.07, 6, 24), toon(0xffd34d));
+      r = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.07, 6, 24), ringMat);
       r.rotation.x = Math.PI / 2;
       scene.add(r);
       rings.set(id, r);
     }
     return r;
   };
-  const characterFor = (id: number) => {
-    let c = characters.get(id);
-    if (!c) { c = new Character(PLAYER_COLORS[id % PLAYER_COLORS.length]); scene.add(c.group); characters.set(id, c); }
-    return c;
-  };
 
   const npcs = level.npcs.map((n) => {
-    const c = new Character(0x5fb3a8);
+    const c = new Character(kit, opts.assets, NPC_OUTFITS[n.id] ?? { coat: '#5fb3a8' });
     scene.add(c.group);
     return { def: n, character: c };
   });
@@ -64,47 +84,65 @@ export function createRenderer(container: HTMLElement) {
   // One mesh per parcel (created lazily from its type), plus a bobbing beacon per parcel for the next objective.
   const parcelMeshes = new Map<number, THREE.Group>();
   const beacons = new Map<number, THREE.Mesh>();
-  const box = (w: number, h: number, d: number, color: number, y: number, x = 0) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toon(color));
-    m.position.set(x, y, 0);
+  const parcelOutline = kit.outlineMaterial(0.8);
+  const solid = (geo: THREE.BufferGeometry, hex: string, pos: [number, number, number] = [0, 0, 0]) => {
+    const m = new THREE.Mesh(geo, kit.variant(hex));
+    m.position.set(...pos);
+    m.castShadow = high;
+    m.add(new THREE.Mesh(kit.hull(geo), parcelOutline));
     return m;
   };
+  const box = (w: number, h: number, d: number, hex: string, y: number, x = 0) => solid(new THREE.BoxGeometry(w, h, d), hex, [x, y, 0]);
   const makeParcel = (defId: string) => {
     const g = new THREE.Group();
     if (defId === 'soup') {
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.3, 14), toon(0xe08a3c));
-      pot.position.y = 0.15;
-      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.06, 14), toon(0xf2d3a0));
-      lid.position.y = 0.33;
-      g.add(pot, lid);
+      g.add(solid(new THREE.CylinderGeometry(0.24, 0.2, 0.3, 14), '#e08a3c', [0, 0.15, 0]), solid(new THREE.CylinderGeometry(0.25, 0.25, 0.06, 14), '#f2d3a0', [0, 0.33, 0]));
     } else if (defId === 'sofa') {
-      g.add(box(1.9, 0.4, 0.8, 0x9b6b8e, 0.3), box(1.9, 0.5, 0.2, 0x84587a, 0.7).translateZ(-0.3), box(0.2, 0.5, 0.8, 0x84587a, 0.55, -0.85), box(0.2, 0.5, 0.8, 0x84587a, 0.55, 0.85));
+      g.add(box(1.9, 0.4, 0.8, '#9b6b8e', 0.3), box(1.9, 0.5, 0.2, '#84587a', 0.7).translateZ(-0.3), box(0.2, 0.5, 0.8, '#84587a', 0.55, -0.85), box(0.2, 0.5, 0.8, '#84587a', 0.55, 0.85));
     } else {
-      g.add(box(0.5, 0.4, 0.5, 0xf7d6e0, 0.2), box(0.52, 0.1, 0.12, 0xd9506a, 0.2));
+      g.add(box(0.5, 0.4, 0.5, '#f7d6e0', 0.2), box(0.52, 0.1, 0.12, '#d9506a', 0.2));
     }
     return g;
   };
+  const beaconMat = new THREE.MeshBasicMaterial({ color: '#ffd34d', fog: false });
   const beaconFor = (uid: number) => {
     let b = beacons.get(uid);
-    if (!b) { b = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), toon(0xffd34d)); scene.add(b); beacons.set(uid, b); }
+    if (!b) { b = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), beaconMat); scene.add(b); beacons.set(uid, b); }
     return b;
   };
 
   const follow = new FollowCamera();
+  follow.zoom = Math.max(0.5, Math.min(6, Number(new URLSearchParams(location.search).get('zoom')) || 1));
+  const post = high ? new Post(renderer, scene, follow.camera, style) : null;
   function resize() {
     renderer.setSize(window.innerWidth, window.innerHeight);
     follow.resize(window.innerWidth, window.innerHeight);
+    post?.resize(window.innerWidth, window.innerHeight);
   }
+  const applyStyle = (s: StyleDef) => {
+    style = s;
+    kit.setStyle(s);
+    sky.setStyle(s);
+    post?.setStyle(s);
+    town.setStyle(s);
+    ringMat.color.set('#ffd34d');
+  };
+  applyStyle(style);
   window.addEventListener('resize', resize);
   resize();
 
   let time = 0;
+  const focus = new THREE.Vector3();
+  const todParam = Number(new URLSearchParams(location.search).get('tod'));
+  const forcedTod = (import.meta.env.DEV || import.meta.env.VITE_E2E) && todParam > 0 ? Math.min(1, todParam) : null;
   return {
     follow,
+    setSeeThrough(on: boolean) { kit.occ.uOn.value = on ? 1 : 0; },
+    get style() { return style; },
+    setStyle(id: string) { applyStyle(styleById(id)); },
     /** `positions` is aligned with `state.players`. */
     draw(positions: readonly Vec3[], state: ViewState, dt: number, localId = 0) {
       time += dt;
-      sky.update(dayFraction(state.tick, state.day.dayLength));
 
       const present = new Set<number>();
       state.players.forEach((p, i) => {
@@ -118,6 +156,14 @@ export function createRenderer(container: HTMLElement) {
           follow.update(pos, p.mode === 'gliding' || duo, dt);
         }
       });
+      const me = state.players.findIndex((p) => p.id === localId);
+      const mp = positions[me] ?? state.players[me]?.pos;
+      if (mp) focus.set(mp.x, mp.y, mp.z);
+      const glow = sky.update(forcedTod ?? dayFraction(state.tick, state.day.dayLength), focus, follow.camera, dt);
+      kit.setGlow(glow);
+      kit.occ.uCam.value.copy(follow.camera.position);
+      kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
+      town.update(dt, focus, glow, style);
       for (const [id, c] of characters) if (!present.has(id)) c.group.visible = false;
       for (const n of npcs) n.character.placeIdle({ x: n.def.pos[0], y: n.def.pos[1], z: n.def.pos[2] }, 0, dt);
       state.players.forEach((p, i) => {
@@ -166,7 +212,7 @@ export function createRenderer(container: HTMLElement) {
           }
         }
       }
-      effect.render(scene, follow.camera);
+      if (post) post.render(time); else renderer.render(scene, follow.camera);
     },
   };
 }

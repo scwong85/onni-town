@@ -4,7 +4,9 @@ import { GuestSession } from './net/guest';
 import { HostSession } from './net/host';
 import { createTransport } from './net/create';
 import type { Session } from './net/session';
+import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
+import { STYLES } from './render/styles';
 import { Button } from './sim/input';
 import { parcelDefs } from './sim/content';
 import { initPhysics } from './sim/physics';
@@ -13,6 +15,7 @@ import { chime, deliverJingle, dropBlip, pickupBlip, sunsetTone, unlockAudio } f
 import { Hud } from './ui/hud';
 import { showMorning, showNotice, showResults } from './ui/screens';
 import { injectStyles } from './ui/styles';
+import { createSettings, loadSettings } from './ui/settings';
 
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed')) || Math.floor(Math.random() * 2 ** 31);
@@ -53,7 +56,35 @@ async function boot() {
   // Guests join by link and never press Start, so unlock audio on the first interaction.
   for (const type of ['pointerdown', 'keydown'] as const) window.addEventListener(type, unlockAudio, { once: true });
 
-  const renderer = createRenderer(document.body);
+  const assets = await loadAssets();
+  const quality = params.get('fx') === '1' || (!e2e && params.get('fx') !== '0') ? 'high' : 'low';
+  const savedStyle = params.get('style') ?? localStorage.getItem('onni.style') ?? STYLES[0]!.id;
+  const renderer = createRenderer(document.body, { assets, style: savedStyle, quality });
+  const toast = document.createElement('div');
+  toast.id = 'style-toast';
+  toast.className = 'ui';
+  document.body.appendChild(toast);
+  let toastTimer = 0;
+  const showStyle = () => {
+    const st = renderer.style;
+    toast.innerHTML = `<b>${st.name}</b> <span class="muted">${st.blurb}</span><br><span class="muted">Press 1 / 2 / 3 to switch art styles, C free camera, T see-through</span>`;
+    toast.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove('show'), 4500);
+  };
+  const stored = loadSettings({ freeCam: false, seeThrough: true, style: savedStyle });
+  createSettings(STYLES, { ...stored, style: renderer.style.id }, {
+    onFreeCam: (on) => renderer.follow.setFree(on),
+    onSeeThrough: (on) => renderer.setSeeThrough(on),
+    onStyle: (id) => { renderer.setStyle(id); localStorage.setItem('onni.style', id); showStyle(); },
+  });
+  // Free camera: right-drag orbits, wheel zooms.
+  window.addEventListener('contextmenu', (e) => { if (renderer.follow.free) e.preventDefault(); });
+  window.addEventListener('mousemove', (e) => {
+    if (renderer.follow.free && (e.buttons & 2)) renderer.follow.orbit(e.movementX * 0.006, e.movementY * 0.005);
+  });
+  window.addEventListener('wheel', (e) => renderer.follow.dolly(e.deltaY > 0 ? 1.08 : 1 / 1.08), { passive: true });
+  if (params.get('style') || !localStorage.getItem('onni.style')) window.setTimeout(showStyle, 1200);
   const input = new InputManager();
   const hud = new Hud();
   const fade = document.createElement('div');

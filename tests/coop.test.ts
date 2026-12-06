@@ -72,8 +72,8 @@ describe('throw and catch', () => {
     expect(parcel(w, 'cake').condition).toBeCloseTo(0.7, 5);
 
     // soup thrown into the canal returns to its spawn
-    stand(w, 0, 0, -20); step(w, 3);
-    const soup = parcel(w, 'soup'); soup.holder = 0; soup.pos = { x: 0, y: 0, z: -20 };
+    stand(w, 0, 0, -21.2); step(w, 3);
+    const soup = parcel(w, 'soup'); soup.holder = 0; soup.pos = { x: 0, y: 0, z: -21.2 };
     P(w, 0).facing = Math.PI;
     step(w, 24, () => ({ buttons: Button.THROW }));
     step(w, 1);

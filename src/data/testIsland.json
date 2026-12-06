@@ -16,7 +16,8 @@
     1,
     72
    ],
-   "color": "#7fa88f"
+   "color": "#7fa88f",
+   "mat": "grass"
   },
   {
    "pos": [
@@ -29,7 +30,8 @@
     1,
     24
    ],
-   "color": "#7fa88f"
+   "color": "#7fa88f",
+   "mat": "grass"
   },
   {
    "pos": [
@@ -42,7 +44,8 @@
     1,
     14
    ],
-   "color": "#b08b62"
+   "color": "#b08b62",
+   "mat": "wood"
   },
   {
    "pos": [
@@ -55,7 +58,8 @@
     1.2,
     12
    ],
-   "color": "#c9b8a6"
+   "color": "#c9b8a6",
+   "mat": "plaza"
   },
   {
    "pos": [
@@ -68,7 +72,8 @@
     1.2,
     8
    ],
-   "color": "#d9c7b4"
+   "color": "#d9c7b4",
+   "mat": "plaza"
   },
   {
    "pos": [
@@ -81,7 +86,8 @@
     1.2,
     4
    ],
-   "color": "#e8d6c3"
+   "color": "#e8d6c3",
+   "mat": "grass"
   },
   {
    "pos": [
@@ -94,7 +100,8 @@
     0.8,
     3
    ],
-   "color": "#a9c4d9"
+   "color": "#a9c4d9",
+   "mat": "roof"
   },
   {
    "pos": [
@@ -107,7 +114,203 @@
     1.8,
     3
    ],
-   "color": "#d9a9b8"
+   "color": "#d9a9b8",
+   "mat": "leaf"
+  },
+  {
+   "pos": [
+    0,
+    0.015,
+    8
+   ],
+   "size": [
+    6,
+    0.05,
+    36
+   ],
+   "color": "#ffffff",
+   "mat": "path",
+   "visual": true
+  },
+  {
+   "pos": [
+    0,
+    0.017,
+    30
+   ],
+   "size": [
+    48,
+    0.05,
+    22
+   ],
+   "color": "#ffffff",
+   "mat": "plaza",
+   "visual": true
+  },
+  {
+   "pos": [
+    -26.5,
+    0.015,
+    20
+   ],
+   "size": [
+    2.6,
+    0.05,
+    44
+   ],
+   "color": "#ffffff",
+   "mat": "path",
+   "visual": true
+  },
+  {
+   "pos": [
+    29,
+    0.015,
+    20
+   ],
+   "size": [
+    2.6,
+    0.05,
+    44
+   ],
+   "color": "#ffffff",
+   "mat": "path",
+   "visual": true
+  },
+  {
+   "pos": [
+    0,
+    0.015,
+    -13.2
+   ],
+   "size": [
+    100,
+    0.05,
+    2.6
+   ],
+   "color": "#ffffff",
+   "mat": "path",
+   "visual": true
+  },
+  {
+   "pos": [
+    0,
+    0.017,
+    -20.4
+   ],
+   "size": [
+    100,
+    0.05,
+    3
+   ],
+   "color": "#ffffff",
+   "mat": "path",
+   "visual": true
+  },
+  {
+   "pos": [
+    0,
+    0.015,
+    41
+   ],
+   "size": [
+    100,
+    0.05,
+    2.2
+   ],
+   "color": "#ffffff",
+   "mat": "path",
+   "visual": true
+  },
+  {
+   "pos": [
+    0,
+    0.015,
+    -48
+   ],
+   "size": [
+    6,
+    0.05,
+    24
+   ],
+   "color": "#ffffff",
+   "mat": "path",
+   "visual": true
+  },
+  {
+   "pos": [
+    0,
+    0.017,
+    -37.6
+   ],
+   "size": [
+    100,
+    0.05,
+    3
+   ],
+   "color": "#ffffff",
+   "mat": "path",
+   "visual": true
+  },
+  {
+   "pos": [
+    0,
+    0.015,
+    -54.2
+   ],
+   "size": [
+    100,
+    0.05,
+    2.6
+   ],
+   "color": "#ffffff",
+   "mat": "path",
+   "visual": true
+  },
+  {
+   "pos": [
+    42,
+    0.02,
+    -29
+   ],
+   "size": [
+    6,
+    0.05,
+    14
+   ],
+   "color": "#ffffff",
+   "mat": "wood2",
+   "visual": true
+  },
+  {
+   "pos": [
+    0,
+    0.12,
+    -22.15
+   ],
+   "size": [
+    100,
+    0.3,
+    0.3
+   ],
+   "color": "#ffffff",
+   "mat": "stone",
+   "visual": true
+  },
+  {
+   "pos": [
+    0,
+    0.12,
+    -35.85
+   ],
+   "size": [
+    100,
+    0.3,
+    0.3
+   ],
+   "color": "#ffffff",
+   "mat": "stone",
+   "visual": true
   }
  ],
  "npcs": [

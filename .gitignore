@@ -2,3 +2,5 @@ node_modules
 dist
 *.log
 dist-e2e
+dist-art
+__pycache__/
