@@ -1,0 +1,180 @@
+[
+ {
+  "id": "coat_mint",
+  "slot": "outfit",
+  "name": "Mint coat",
+  "cost": 30,
+  "colors": [
+   "#8fd1b5",
+   "#f4fff8"
+  ]
+ },
+ {
+  "id": "coat_plum",
+  "slot": "outfit",
+  "name": "Plum coat",
+  "cost": 30,
+  "colors": [
+   "#8e5b8f",
+   "#f6e6ff"
+  ]
+ },
+ {
+  "id": "coat_sunflower",
+  "slot": "outfit",
+  "name": "Sunflower coat",
+  "cost": 40,
+  "colors": [
+   "#f6c945",
+   "#fff6d8"
+  ]
+ },
+ {
+  "id": "coat_navy",
+  "slot": "outfit",
+  "name": "Navy pea coat",
+  "cost": 50,
+  "colors": [
+   "#2f4f7f",
+   "#e8d9b0"
+  ]
+ },
+ {
+  "id": "hat_beanie",
+  "slot": "hat",
+  "name": "Bobble beanie",
+  "cost": 20,
+  "colors": [
+   "#d9506a",
+   "#fff1dc"
+  ]
+ },
+ {
+  "id": "hat_beret",
+  "slot": "hat",
+  "name": "Painter beret",
+  "cost": 25,
+  "colors": [
+   "#3a3a5a",
+   "#3a3a5a"
+  ]
+ },
+ {
+  "id": "hat_sailor",
+  "slot": "hat",
+  "name": "Sailor cap",
+  "cost": 35,
+  "colors": [
+   "#ffffff",
+   "#2f4f7f"
+  ]
+ },
+ {
+  "id": "hat_flower",
+  "slot": "hat",
+  "name": "Flower crown",
+  "cost": 45,
+  "colors": [
+   "#9fd4a0",
+   "#f28fa5"
+  ]
+ },
+ {
+  "id": "satchel_red",
+  "slot": "satchel",
+  "name": "Post-red satchel",
+  "cost": 20,
+  "colors": [
+   "#c8384f"
+  ]
+ },
+ {
+  "id": "satchel_canvas",
+  "slot": "satchel",
+  "name": "Canvas satchel",
+  "cost": 20,
+  "colors": [
+   "#d8c8a0"
+  ]
+ },
+ {
+  "id": "satchel_night",
+  "slot": "satchel",
+  "name": "Starry satchel",
+  "cost": 40,
+  "colors": [
+   "#2c2c4c"
+  ]
+ },
+ {
+  "id": "sled_red",
+  "slot": "sled",
+  "name": "Red runner sled",
+  "cost": 25,
+  "colors": [
+   "#c8384f"
+  ]
+ },
+ {
+  "id": "sled_birch",
+  "slot": "sled",
+  "name": "Birch sled",
+  "cost": 25,
+  "colors": [
+   "#efe6d0"
+  ]
+ },
+ {
+  "id": "sled_gold",
+  "slot": "sled",
+  "name": "Gilded sled",
+  "cost": 60,
+  "colors": [
+   "#e0b040"
+  ]
+ },
+ {
+  "id": "umbrella_sky",
+  "slot": "umbrella",
+  "name": "Sky umbrella",
+  "cost": 25,
+  "colors": [
+   "#6fa8dc",
+   "#ffffff"
+  ]
+ },
+ {
+  "id": "umbrella_sunset",
+  "slot": "umbrella",
+  "name": "Sunset umbrella",
+  "cost": 30,
+  "colors": [
+   "#f6a04d",
+   "#f2668b"
+  ]
+ },
+ {
+  "id": "umbrella_leaf",
+  "slot": "umbrella",
+  "name": "Leaf umbrella",
+  "cost": 30,
+  "colors": [
+   "#6aa84f",
+   "#d9ead3"
+  ]
+ },
+ {
+  "id": "pet_seal",
+  "slot": "pet",
+  "name": "Seal pup",
+  "cost": 0,
+  "colors": []
+ },
+ {
+  "id": "pet_cat",
+  "slot": "pet",
+  "name": "Harbour cat",
+  "cost": 60,
+  "colors": []
+ }
+]

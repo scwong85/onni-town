@@ -15,9 +15,11 @@ Deploys to GitHub Pages from `main` via `.github/workflows/deploy.yml` (repo Set
 
 ## Controls
 
-WASD / left stick move · Space / A jump, hold in the air to glide (rank 2+) · Shift / LT kick-sled (rank 3) · F / X interact (pick up, deliver, advance dialogue) · G / B drop · hold Mouse / RT throw · 1 2 3 / d-pad pick a Stamp · Q E / right stick rotate camera · Esc settings (free camera, see-through, music volume, art style).
+WASD / left stick move · Space / A jump, hold in the air to glide (rank 2+), jump again in the air or against a wall to double-jump / wall-kick (rank 4+) · Shift / LT kick-sled (rank 3+) · C / RB gale dash (rank 5) · F / X interact (pick up, deliver, advance dialogue) · G / B drop · hold Mouse / RT throw · 1 2 3 / d-pad pick a Stamp · Q E / right stick rotate camera · Esc settings (free camera, see-through, music volume, art style).
 
 URL options: `?seed=<n>` day seed, `?day=<seconds>` day length (default 900 = 15 minutes), `?weather=clear|fog|snow|gale` and `?event=market|gulls|bridge|lanterns` force today's forecast, `?style=diorama|storybook|cel` (default: Lantern Diorama).
+
+On phones and tablets (or with `?touch=1`): left thumb stick to move, buttons on the right, swipe the right side to turn the camera, tap Stamp cards to pick them. Play in landscape.
 
 ## Online play (M3)
 
@@ -40,3 +42,11 @@ Click **Invite friends** on the morning screen to copy a share link (`?room=CODE
 - Evening at the post office: Warmth, Coins and friendship hearts are saved in this browser (`localStorage` key `onni.save`). Spend Warmth on a rank test (the letter arrives the next morning) or on restoring the canal café. Unfinished parcels come back as late mail. The host's save decides the town; everyone keeps their own rank and hearts.
 - Solo couriers get a seal pup that follows them and fetches parcels they threw and nobody caught.
 - `?parcels=cake,soup,sofa` still gives the fixed M2–M4 test days (nothing is saved on those).
+
+## Depth and growth (M8–M9)
+
+- Five ranks: Trainee, then glide (2), kick-sled (3), double jump and wall kick (4), gale dash and gust riding (5). Districts open with the team's best rank: Harbour (1), Old Town (2), Hill (3), Lighthouse Cliffs (4), Island (5).
+- Secret parcels: deliver only when nobody else is standing near the recipient. Solo couriers carry two-person parcels on a cart.
+- Friendship: 3 hearts with some townsfolk opens a shortcut; 5 hearts unlocks their personal Stamp.
+- Restore the café, bakery, sauna, ski hill, lighthouse and ferry pier in the evening (each needs a rank). The outfitter sells outfits, hats, satchels, sled paint, umbrellas and a cat for Coins.
+

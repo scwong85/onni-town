@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07 — M8 Depth, M9 Growth, M10 Mobile browsers
+- Done in one session at the user's request (plans in `docs/plans/M8-*.md`, `M9-*.md`, `M10-*.md`, written but not reviewed before implementing). DESIGN.md gains M8–M10 and no longer lists mobile as out of scope.
+- M8: secret parcels (refused while another NPC or a crowd walker is within 6 m of the recipient; the crowd is now a pure function of time in `sim/crowd.ts`), solo hand cart for two-person parcels (70 % speed, no jump or glide), districts gated by the team's best rank with walls and rope lines, heart shortcuts (plank, jetty, steps, ladder at 3 hearts), seven heart Stamps (5 hearts, personal drafts only), and an evening outfitter (`src/data/cosmetics.json`: outfits, hats, satchels, sled paint, umbrellas, cat pet) whose look reaches guests through the roster.
+- M9: ranks 4 (double jump, wall kick) and 5 (gale dash on C / RB, gust riding); Hill, Lighthouse Cliffs and Island districts; restorations for bakery, sauna, ski hill, lighthouse (thins fog) and ferry pier, each rank-gated; 7 new NPCs (17 total) and 8 new parcels (24 total). Protocol v4 (31-byte players) and save v2 with a v1 migration.
+- M10: touch controls (`src/input/touch.ts`: left stick, right-hand buttons filtered by rank, swipe camera; `?touch=1` forces them), tap-to-pick Stamp cards, responsive layout, no page zoom or scroll, low-quality rendering and pixel ratio ≤ 1.5 on touch devices.
+- Tests: 151 Vitest (new `m8-depth`, `m9-growth`) and 25 Playwright (outfitter purchase survives a reload and is worn, a rank-5 day opens every district and dashes, a phone viewport walks with the touch stick, jumps and picks a Stamp by tapping). The M6 e2e save is now rank 2, since the café needs it.
+- Not verified by me: real phones (only Chromium touch emulation), feel and balance of the new moves and prices, real multi-player sessions with the new districts.
+
 ## 2026-12-06 — M5 Run structure, M6 Persistence, M7 First playable town
 - Done in one session at the user's request (three milestones; plans in `docs/plans/M5-*.md`, `M6-*.md`, `M7-*.md`, written but not reviewed before implementing).
 - Default art style is now Lantern Diorama; the others stay in Settings.

@@ -4,7 +4,8 @@ import type { InputFrame } from '../sim/input';
 import { MAX_RANK } from '../sim/stamps';
 import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
-import { addPlayer, beginDay, createWorld, removePlayer, setParcels, setRank, update, type World, type WorldEvent } from '../sim/world';
+import { heartStampsOf } from '../sim/content';
+import { addPlayer, beginDay, createWorld, removePlayer, setCourier, setParcels, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
 import { InputQueue } from './inputQueue';
 import {
   decodeInputs, encodeSnapshot, isReliableMsg, packetKind, PROTOCOL_VERSION, SNAPSHOT_EVERY,
@@ -37,12 +38,12 @@ export class HostSession implements Session {
   constructor(public world: World, opts: { name?: string; profile?: Profile } = {}) {
     if (opts.name) world.state.players[0]!.name = opts.name;
     this.profilesById.set(0, opts.profile ?? { rank: MAX_RANK, rankTest: false });
-    if (opts.profile) setRank(world, 0, opts.profile.rank);
+    if (opts.profile) setCourier(world, 0, courierInfo(opts.profile));
   }
 
   get events(): readonly WorldEvent[] { return this.world.state.events; }
   get roster(): readonly RosterEntry[] {
-    return this.world.state.players.filter((p) => p.active).map((p) => ({ id: p.id, name: p.name, rank: p.rank }));
+    return this.world.state.players.filter((p) => p.active).map((p) => ({ id: p.id, name: p.name, rank: p.rank, look: p.look }));
   }
   get guestCount(): number { return this.peerPlayer.size; }
   get queueStats(): { id: number; starved: number; dropped: number; target: number }[] {
@@ -55,7 +56,8 @@ export class HostSession implements Session {
   /** The host's own save changed between days. */
   setLocalProfile(p: Profile): void {
     this.profilesById.set(0, p);
-    setRank(this.world, 0, p.rank);
+    setCourier(this.world, 0, courierInfo(p));
+    if (this.transport) this.sendAll({ t: 'roster', roster: [...this.roster] });
   }
 
   attach(t: Transport): void {
@@ -83,8 +85,12 @@ export class HostSession implements Session {
     const old = this.world.state.players;
     const w = await createWorld(plan.seed, 1, { dayLength });
     w.state.players[0]!.name = old[0]!.name;
-    setRank(w, 0, this.profilesById.get(0)?.rank ?? MAX_RANK);
-    for (const p of old) if (p.active && p.id !== 0) addPlayer(w, p.name, this.profilesById.get(p.id)?.rank ?? p.rank, p.id);
+    setCourier(w, 0, courierInfo(this.profilesById.get(0)));
+    for (const p of old) {
+      if (!p.active || p.id === 0) continue;
+      const prof = this.profilesById.get(p.id);
+      addPlayer(w, p.name, prof?.rank ?? p.rank, p.id, courierInfo(prof));
+    }
     beginDay(w, plan);
     this.world = w;
     this.forwarded = 0;
@@ -107,7 +113,13 @@ export class HostSession implements Session {
     if (!isReliableMsg(raw) || !this.transport) return;
     if (raw.t === 'profile') {
       const id = this.peerPlayer.get(from);
-      if (id !== undefined) this.profilesById.set(id, sanitize(raw.profile));
+      if (id === undefined) return;
+      const prof = sanitize(raw.profile);
+      this.profilesById.set(id, prof);
+      // Cosmetics show at once; rank and Stamps apply from the next day (setCourier runs again then).
+      const pl = this.world.state.players[id];
+      if (pl) pl.look = { ...(prof.look ?? {}) };
+      this.sendAll({ t: 'roster', roster: [...this.roster] });
       return;
     }
     if (raw.t !== 'hello') return;
@@ -115,7 +127,7 @@ export class HostSession implements Session {
     if (raw.v !== PROTOCOL_VERSION) { this.transport.sendReliable(from, { t: 'reject', reason: 'version' }); this.rejected++; return; }
     const name = String(raw.name || 'Courier').slice(0, 20);
     const profile = sanitize(raw.profile);
-    const id = addPlayer(this.world, name, profile.rank);
+    const id = addPlayer(this.world, name, profile.rank, undefined, courierInfo(profile));
     if (id === -1) {
       this.transport.sendReliable(from, { t: 'reject', reason: 'full' });
       this.rejected++;
@@ -185,10 +197,11 @@ export class HostSession implements Session {
       players: s.players.filter((p) => p.active).map((p) => ({
         id: p.id, ack: acks.get(p.id) ?? 0, pos: p.pos, vel: p.vel, facing: p.facing, mode: p.mode, grounded: p.grounded,
         jumpHeldPrev: p.jumpHeldPrev, coyote: p.coyote, jumpBuffer: p.jumpBuffer, scene: p.scene,
-        boosting: p.boosting, throwCharge: p.throwCharge,
+        boosting: p.boosting, throwCharge: p.throwCharge, airJumpUsed: p.airJumpUsed, wallTime: p.wallTime, wallNx: p.wallNx,
+        wallNz: p.wallNz, dashTime: p.dashTime, dashUsed: p.dashUsed, dashHeldPrev: p.dashHeldPrev,
       })),
       parcels: s.parcels.map((c) => ({
-        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, condition: c.condition,
+        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, cart: c.cart, condition: c.condition,
         temperature: c.temperature, pos: c.pos,
       })),
       pet: pet ? { pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 } : null,
@@ -213,7 +226,19 @@ export class HostSession implements Session {
   }
 }
 
-const sanitize = (p: Partial<Profile> | undefined): Profile => ({
-  rank: Math.max(1, Math.min(MAX_RANK, Math.round(Number(p?.rank) || MAX_RANK))),
-  rankTest: Boolean(p?.rankTest),
-});
+const strList = (x: unknown, max: number): string[] =>
+  Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string' && v.length <= 40).slice(0, max) : [];
+const sanitize = (p: Partial<Profile> | undefined): Profile => {
+  const look: Record<string, string> = {};
+  if (p?.look && typeof p.look === 'object') {
+    for (const [k, v] of Object.entries(p.look)) if (typeof v === 'string' && k.length <= 12 && v.length <= 40) look[k] = v;
+  }
+  return {
+    rank: Math.max(1, Math.min(MAX_RANK, Math.round(Number(p?.rank) || MAX_RANK))),
+    rankTest: Boolean(p?.rankTest), look, unlocks: strList(p?.unlocks, 64),
+  };
+};
+
+/** The parts of a profile the sim keeps on the courier. */
+const courierInfo = (p: Profile | undefined): CourierInfo =>
+  p ? { rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []) } : {};

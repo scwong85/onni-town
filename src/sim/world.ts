@@ -3,8 +3,10 @@ import { getNpcDef, getParcelDef, reactionLines } from './content';
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
 import { CLEAR_ENV, envFor, fixedPlan, levelFor, planBoxes, type DayPlan, type Env } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
-import { level as baseLevel, VOID_Y, type Level } from './level';
-import { CARRY, isThrowable, movementMods } from './carry';
+import { BOUNDS, districtAt, level as baseLevel, VOID_Y, type Level } from './level';
+import { watched } from './crowd';
+import type { Look } from './content';
+import { CARRY, isDuo, isThrowable, movementMods } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
   carryPoint, driftTemperature, findInteraction, heldParcel, landingDamage, parcelsFromPlan, resetParcel, rewardsFor, scoreDelivery,
@@ -46,7 +48,9 @@ export type WorldEvent =
   | { tick: number; type: 'gull'; parcelUid: number }
   | { tick: number; type: 'escape'; parcelUid: number }
   | { tick: number; type: 'shielded'; playerId: number; parcelUid: number }
-  | { tick: number; type: 'petFetch'; parcelUid: number };
+  | { tick: number; type: 'petFetch'; parcelUid: number }
+  /** A Secret parcel: someone was watching, so the recipient would not take it. */
+  | { tick: number; type: 'watched'; playerId: number; npcId: string };
 
 /** The solo courier's seal pup (render-visible, sim-owned so it is deterministic). */
 export interface PetState { owner: number; pos: Vec3; vel: Vec3; facing: number; fetching: number }
@@ -146,7 +150,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
 
     const locked = !playing || p.scene !== null;
     const active = s.players.filter((q) => q.active);
-    const mods = movementMods(p, active, s.parcels, p.perks, world.env, level.springboards);
+    const mods = movementMods(p, active, s.parcels, p.perks, world.env, level);
     updatePlayer(p, locked ? emptyInput(s.tick) : raw, dt, world.bodies[i]!, mods);
     if (p.pos.y < VOID_Y) respawn(world, p);
     if (!playing) return;
@@ -179,6 +183,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (act.kind === 'pickup') {
         act.parcel.holder = p.id;
         act.parcel.groundTime = 0;
+        // Alone with a two-person parcel: it goes on the hand cart.
+        if (isDuo(act.parcel.defId) && active.length === 1) act.parcel.cart = true;
         s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid });
       } else if (act.kind === 'join') {
         act.parcel.holder2 = p.id;
@@ -265,6 +271,7 @@ function release(s: WorldState, parcel: ParcelState, playerId: number, active: r
   const at = carryPoint(parcel, active) ?? feetOf(s.players[playerId]!);
   parcel.holder = null;
   parcel.holder2 = null;
+  parcel.cart = false;
   parcel.pos = at;
   parcel.groundTime = 0;
   s.events.push({ tick: s.tick, type: 'drop', playerId, parcelUid: parcel.uid });
@@ -293,17 +300,18 @@ function groundTick(world: World, parcel: ParcelState, dt: number): void {
   parcel.groundTime = moved ? parcel.groundTime + dt : 0;
   if (s.plan.event !== 'gulls' || parcel.groundTime < GULL_DELAY) return;
   const a = world.rng() * Math.PI * 2, d = 3 + world.rng() * 5;
-  let x = Math.max(-46, Math.min(46, parcel.pos.x + Math.cos(a) * d));
+  let x = Math.max(BOUNDS.minX, Math.min(BOUNDS.maxX, parcel.pos.x + Math.cos(a) * d));
   let z = parcel.pos.z + Math.sin(a) * d;
-  if (z < -21.5 && z > -36.5) z = parcel.pos.z > -29 ? -19 : -39; // not into the canal
-  z = Math.max(-106, Math.min(48, z));
+  if (z < -21.5 && z > -36.5 && Math.abs(x) < 50) z = parcel.pos.z > -29 ? -19 : -39; // not into the canal
+  z = Math.max(BOUNDS.minZ, Math.min(BOUNDS.maxZ, z));
   // land on top of whatever is there (roofs count: gulls are like that)
-  let y = 0;
+  let y = -Infinity;
   for (const b of world.level.boxes) {
-    if (b.visual) continue;
+    if (b.visual || b.hidden && b.size[1] > 9) continue; // district walls are not roofs
     if (Math.abs(x - b.pos[0]) < b.size[0] / 2 && Math.abs(z - b.pos[2]) < b.size[2] / 2) y = Math.max(y, b.pos[1] + b.size[1] / 2);
   }
-  if (y > 3) { x = parcel.pos.x; z = parcel.pos.z; y = parcel.pos.y; } // not onto a tall roof after all
+  // not onto a tall roof, over the sea, or into another district after all
+  if (y - parcel.pos.y > 3 || y === -Infinity || districtAt(x, z) !== districtAt(parcel.pos.x, parcel.pos.z)) { x = parcel.pos.x; z = parcel.pos.z; y = parcel.pos.y; }
   parcel.pos = { x, y, z };
   parcel.groundTime = 0;
   s.events.push({ tick: s.tick, type: 'gull', parcelUid: parcel.uid });
@@ -360,6 +368,12 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const s = world.state;
   const golden = isGoldenHour(dayFraction(s.tick, s.day.dayLength), s.plan.goldenFraction);
   const def = getParcelDef(parcel.defId);
+  if (def.traits.includes('secret') && watched(world.level, npcId, s.tick / TICK_RATE, s.plan.restored)) {
+    if (!s.events.some((e) => e.type === 'watched' && e.playerId === p.id && s.tick - e.tick < TICK_RATE * 2)) {
+      s.events.push({ tick: s.tick, type: 'watched', playerId: p.id, npcId });
+    }
+    return;
+  }
   let stars: number = scoreDelivery({ condition: parcel.condition, temperatureQuality: temperatureQuality(parcel.defId, parcel.temperature), onTime: true });
   if (stars === 0 && p.perks.sweetTalk >= 1) stars = 1;
   const urgentBonus = def.traits.includes('urgent') && isMorning(s.tick, s.day.dayLength);
@@ -368,6 +382,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   parcel.holder = null;
   parcel.holder2 = null;
   parcel.pet = false;
+  parcel.cart = false;
   parcel.delivered = true;
   const record: DeliveryRecord = {
     parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? 1 : 0), tip: r.tip, golden, tick: s.tick,
@@ -386,7 +401,7 @@ export function refreshPerks(s: WorldState, p: PlayerState): void {
 }
 
 function offerTo(s: WorldState, p: PlayerState, round: number): void {
-  const offers = personalOffers(s.plan.seed, round, p.id, [...p.stamps, ...s.shared], p.rank);
+  const offers = personalOffers(s.plan.seed, round, p.id, [...p.stamps, ...s.shared], p.rank, p.heartStamps);
   if (!offers.length) return;
   p.drafts.push({ round, offers });
   s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round, offers });
@@ -461,7 +476,7 @@ export const spawnFor = (i: number): Vec3 => ({ x: baseLevel.spawn[0] + i * 1.5,
  * Add a player in the first free slot, or in slot `at` (ids stay within 0..MAX_PLAYERS-1).
  * Returns the id, or -1 if full.
  */
-export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: number): number {
+export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: number, info: CourierInfo = {}): number {
   const s = world.state;
   let id = at ?? s.players.findIndex((p) => !p.active);
   if (at !== undefined && s.players[at]?.active) return -1;
@@ -478,16 +493,28 @@ export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: num
   world.bodies[id] = world.physics.addPlayer(spawn);
   s.players[id] = createPlayer(id, spawn, name, rank);
   const p = s.players[id]!;
+  if (info.look) p.look = { ...info.look };
+  if (info.heartStamps) p.heartStamps = [...info.heartStamps];
   refreshPerks(s, p);
   if (s.plan.drafts && s.draftRound > 0 && s.day.phase === 'playing') offerTo(s, p, s.draftRound - 1);
   return id;
 }
 
+/** What a courier's save brings into the day. */
+export interface CourierInfo { rank?: number; look?: Look; heartStamps?: readonly string[] }
+
 /** Change a courier's rank (from their save) before the day starts. */
 export function setRank(world: World, id: number, rank: number): void {
+  setCourier(world, id, { rank });
+}
+
+/** Apply a courier's save (rank, cosmetics, heart Stamps) before the day starts. */
+export function setCourier(world: World, id: number, info: CourierInfo): void {
   const p = world.state.players[id];
   if (!p) return;
-  p.rank = rank;
+  if (info.rank !== undefined) p.rank = info.rank;
+  if (info.look) p.look = { ...info.look };
+  if (info.heartStamps) p.heartStamps = [...info.heartStamps];
   refreshPerks(world.state, p);
 }
 

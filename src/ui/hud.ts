@@ -9,6 +9,13 @@ import { isDuo, isThrowable } from '../sim/carry';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import { activeSynergies, getStampDef, perksFor } from '../sim/stamps';
 import type { WorldEvent } from '../sim/world';
+import { watched } from '../sim/crowd';
+import { TICK_RATE } from '../sim/constants';
+import { Button } from '../sim/input';
+
+const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island' };
+/** Fire a sim button from the UI (Stamp cards, touch buttons): the input manager latches it for one tick. */
+export const pressButton = (bit: number): void => { window.dispatchEvent(new CustomEvent('onni:button', { detail: bit })); };
 
 const div = (id: string, cls = 'ui'): HTMLDivElement => {
   const d = document.createElement('div');
@@ -19,7 +26,7 @@ const div = (id: string, cls = 'ui'): HTMLDivElement => {
 };
 
 const glyph = (device: Device, action: 'interact' | 'drop' | 'throw') =>
-  device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
+  device === 'touch' ? (action === 'interact' ? '✋' : action === 'drop' ? '⤓' : '➶') : device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
 export class Hud {
@@ -42,7 +49,12 @@ export class Hud {
     this.clock.innerHTML = `<svg viewBox="0 0 96 56" width="96" height="56">
       <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#33415c" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
       <circle id="sun-dot" r="7" fill="#ffd34d" stroke="#33415c" stroke-width="1.5"/></svg>`;
-    this.hint.textContent = 'WASD / stick: move · Space / A: jump, hold to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw · Shift / LT: sled · 1 2 3 / d-pad: pick a Stamp · Q E: camera · Esc: settings';
+    this.hint.textContent = 'WASD / stick: move · Space / A: jump, hold to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw · Shift / LT: sled · C / RB: dash · 1 2 3 / d-pad: pick a Stamp · Q E: camera · Esc: settings';
+    // Tap or click a Stamp card to pick it (touch screens have no number keys).
+    this.draft.addEventListener('pointerdown', (e) => {
+      const card = (e.target as HTMLElement).closest('[data-pick]');
+      if (card) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3][Number(card.getAttribute('data-pick'))]!); }
+    });
   }
 
   private set(el: HTMLElement, key: string, html: string): void {
@@ -66,7 +78,8 @@ export class Hud {
     else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
     else if (e.type === 'shielded' && e.playerId === localId) this.toast('Butterfingers Insurance: no harm done!');
-    else if (e.type === 'petFetch') this.toast(`Your seal pup fetched the <b>${name(e.parcelUid)}</b>.`);
+    else if (e.type === 'petFetch') this.toast(`Your ${state.plan?.petKind === 'cat' ? 'cat' : 'seal pup'} fetched the <b>${name(e.parcelUid)}</b>.`);
+    else if (e.type === 'watched' && e.playerId === localId) this.toast(`<b>${getNpcDef(e.npcId).name}</b> whispers: "Not now, someone's watching!" Wait for a quiet moment.`, 3200);
   }
 
   showGoldenBanner(): void {
@@ -108,7 +121,7 @@ export class Hud {
       const keys = device === 'gamepad' ? ['◀', '▲', '▶'] : ['1', '2', '3'];
       this.set(this.draft, 'draft', `<div class="title">Pick a Stamp${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
         const d = getStampDef(id);
-        return `<div class="stamp ${d.rarity}"><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
+        return `<div class="stamp ${d.rarity}" data-pick="${i}"><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
       }).join(''));
       this.draft.style.display = 'flex';
     } else this.draft.style.display = 'none';
@@ -125,18 +138,24 @@ export class Hud {
       const petFree = petOwner && !state.parcels.some((q) => q.pet && !q.delivered);
       const reach = perksFor([...state.shared, ...p.stamps], p.rank).catchReach;
       const act = findInteraction(state.parcels, level, p, state.players, { reach, petFree, petOwner });
+      const pet = state.plan?.petKind === 'cat' ? 'cat' : 'seal pup';
       if (act?.kind === 'pickup') {
         const tags = getParcelDef(act.parcel.defId).traits.filter((t) => t !== 'heavy').join(', ');
-        html = `<b>${glyph(device, 'interact')}</b> Pick up ${getParcelDef(act.parcel.defId).name}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}`;
-      } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> Let your seal pup carry the ${getParcelDef(act.parcel.defId).name}`;
+        const cart = isDuo(act.parcel.defId) && state.players.length === 1;
+        html = `<b>${glyph(device, 'interact')}</b> ${cart ? 'Load' : 'Pick up'} ${getParcelDef(act.parcel.defId).name}${cart ? ' onto your cart' : ''}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}`;
+      } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> Let your ${pet} carry the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;
-      else if (act?.kind === 'deliver') html = `<b>${glyph(device, 'interact')}</b> Deliver to ${recipientName(act.parcel)}`;
+      else if (act?.kind === 'deliver' && getParcelDef(act.parcel.defId).traits.includes('secret') && watched(level, act.npcId, state.tick / TICK_RATE, state.plan?.restored ?? [])) {
+        html = `Secret! Someone is watching ${recipientName(act.parcel)}'s door · <span class="muted">wait for them to pass</span>`;
+      } else if (act?.kind === 'deliver') html = `<b>${glyph(device, 'interact')}</b> Deliver to ${recipientName(act.parcel)}`;
+      else if (held?.cart) html = `Pushing the cart: no jumping · <span class="muted">${glyph(device, 'drop')} to unload</span>`;
       else if (held && isDuo(held.defId) && (held.holder === null || held.holder2 === null)) html = `Waiting for a partner to grab the other end · <span class="muted">${glyph(device, 'drop')} to let go</span>`;
       else if (held && isDuo(held.defId)) html = `Walk the same way together · <span class="muted">${glyph(device, 'drop')} to drop</span>`;
       else if (held) {
         const npc = getNpcDef(held.recipientId);
-        html = `${getParcelDef(held.defId).name} for <b>${npc.name}</b>, ${npc.title} <span class="muted">(${npc.district === 'oldtown' ? 'Old Town' : 'Harbour'})</span><br><span class="muted">${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}</span>`;
+        const secret = getParcelDef(held.defId).traits.includes('secret') ? ' <span class="muted">(secret: hand it over unseen)</span>' : '';
+        html = `${getParcelDef(held.defId).name} for <b>${npc.name}</b>, ${npc.title} <span class="muted">(${DISTRICT_NAMES[npc.district] ?? npc.district})</span>${secret}<br><span class="muted">${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}</span>`;
       }
       else if (p.boosting) html = 'Boosting: a friend can jump from here';
     }

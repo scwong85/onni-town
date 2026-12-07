@@ -1,4 +1,5 @@
-import { getNpcDef } from '../sim/content';
+import { cosmeticDefs, getCosmetic, getNpcDef, heartUnlocks, type Look } from '../sim/content';
+import { MAX_RANK } from '../sim/stamps';
 import type { ViewParcel } from '../sim/view';
 import type { DeliveryRecord } from '../sim/world';
 import { migrate } from './migrate';
@@ -25,16 +26,58 @@ export const POINTS_PER_HEART = 4;
 export const MAX_HEARTS = 5;
 export const heartsFor = (save: PlayerSave, npcId: string): number => Math.min(MAX_HEARTS, Math.floor((save.friendship[npcId] ?? 0) / POINTS_PER_HEART));
 
-/** Warmth to take the rank test for rank 2 and 3. */
-export const RANK_COST: Record<number, number> = { 2: 10, 3: 30 };
-export const RANK_NAMES = ['', 'Trainee', 'Courier', 'Senior Courier'] as const;
-export const RANK_UNLOCKS = ['', 'walk, jump, carry, throw', 'umbrella glide', 'kick-sled (hold Shift / LT)'] as const;
+/** Warmth to take the rank test for ranks 2–5. */
+export const RANK_COST: Record<number, number> = { 2: 10, 3: 30, 4: 60, 5: 100 };
+export const RANK_NAMES = ['', 'Trainee', 'Courier', 'Senior Courier', "Postmaster's Pick", 'Wind Rider'] as const;
+export const RANK_UNLOCKS = [
+  '', 'walk, jump, carry, throw', 'umbrella glide · opens Old Town', 'kick-sled (hold Shift / LT) · opens the Hill',
+  'double jump and wall kick · opens the Lighthouse cliffs', 'gale dash (C / RB) and riding wind gusts · opens the Island',
+] as const;
 
-export interface Project { id: string; name: string; cost: number; blurb: string }
-/** The post office's restoration board. M6 has the first one. */
+export interface Project { id: string; name: string; cost: number; blurb: string; /** District it is in (must be open to restore). */ district: string; rank: number }
+/** The post office's restoration board. */
 export const PROJECTS: readonly Project[] = [
-  { id: 'cafe', name: 'The canal café', cost: 25, blurb: 'Reopen the boarded-up café on the far bank: Noora the barista moves in, and coffee joins the parcels.' },
+  { id: 'cafe', name: 'The canal café', cost: 25, district: 'Old Town', rank: 2, blurb: 'Reopen the boarded-up café on the far bank: Noora the barista moves in, and coffee joins the parcels.' },
+  { id: 'bakery', name: 'The harbour bakery', cost: 35, district: 'the Harbour', rank: 1, blurb: 'Light the ovens on the square again: cinnamon buns join the parcels, hot from the oven.' },
+  { id: 'sauna', name: 'The hill sauna', cost: 45, district: 'the Hill', rank: 3, blurb: 'Rebuild the wood sauna: Pekka moves in, and sauna whisks need delivering.' },
+  { id: 'ferry_pier', name: 'The ferry pier', cost: 50, district: 'the Island', rank: 5, blurb: 'A boardwalk across the strait to the Island, and fish crates for Olli.' },
+  { id: 'ski_hill', name: 'The ski hill', cost: 60, district: 'the Hill', rank: 3, blurb: 'Snow on the Hill all year: the kick-sled is fast on every terrace, and Tove wants ski wax.' },
+  { id: 'lighthouse', name: 'The lighthouse', cost: 70, district: 'the Lighthouse cliffs', rank: 4, blurb: 'Relight the great lamp: sea fog lifts sooner, and Aarne needs lantern oil.' },
 ];
+
+/** Heart unlocks (shortcuts and Stamps) this courier has earned. */
+export const unlocksOf = (save: PlayerSave): string[] =>
+  heartUnlocks(Object.fromEntries(Object.keys(save.friendship).map((id) => [id, heartsFor(save, id)])));
+
+/** What a courier wears today: equipped cosmetics they own (the seal pup is free). */
+export function lookOf(save: PlayerSave): Look {
+  const out: Look = {};
+  for (const [slot, id] of Object.entries(save.cosmetics.equipped)) {
+    const c = getCosmetic(id);
+    if (c && c.slot === slot && (c.cost === 0 || save.cosmetics.owned.includes(id))) out[c.slot] = id;
+  }
+  return out;
+}
+
+/** Buy a cosmetic with Coins (and wear it). */
+export function buyCosmetic(save: PlayerSave, id: string): PlayerSave | null {
+  const c = cosmeticDefs.find((d) => d.id === id);
+  if (!c || save.cosmetics.owned.includes(id) || save.coins < c.cost) return null;
+  return {
+    ...save, coins: save.coins - c.cost,
+    cosmetics: { owned: [...save.cosmetics.owned, id], equipped: { ...save.cosmetics.equipped, [c.slot]: id } },
+  };
+}
+
+/** Wear (or, with the same id again, take off) an owned cosmetic. */
+export function equipCosmetic(save: PlayerSave, id: string): PlayerSave | null {
+  const c = cosmeticDefs.find((d) => d.id === id);
+  if (!c || (c.cost > 0 && !save.cosmetics.owned.includes(id))) return null;
+  const equipped = { ...save.cosmetics.equipped };
+  if (equipped[c.slot] === id) delete equipped[c.slot];
+  else equipped[c.slot] = id;
+  return { ...save, cosmetics: { ...save.cosmetics, equipped } };
+}
 
 export interface DaySummary {
   warmth: number; coins: number; stars: number; deliveries: number;
@@ -69,7 +112,7 @@ export function applyDay(
   });
   let rankedUp: number | null = null;
   if (s.rankTest && day.deliveries.some((d) => d.forPlayer === localId && d.stars >= 1)) {
-    s.rank = Math.min(3, s.rank + 1);
+    s.rank = Math.min(MAX_RANK, s.rank + 1);
     s.rankTest = false;
     rankedUp = s.rank;
   }
@@ -90,9 +133,9 @@ export function buyRankTest(save: PlayerSave): PlayerSave | null {
   return { ...save, warmth: save.warmth - cost, rankTest: true };
 }
 
-/** Restore a town place (host's save). */
+/** Restore a town place (host's save). Its district must be open to the host. */
 export function restore(save: PlayerSave, id: string): PlayerSave | null {
   const p = PROJECTS.find((q) => q.id === id);
-  if (!p || save.town.restored.includes(id) || save.warmth < p.cost) return null;
+  if (!p || save.town.restored.includes(id) || save.warmth < p.cost || save.rank < p.rank) return null;
   return { ...save, warmth: save.warmth - p.cost, town: { ...save.town, restored: [...save.town.restored, id] } };
 }

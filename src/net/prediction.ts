@@ -50,6 +50,9 @@ export class Predictor {
     p.coyote = s.coyote;
     p.jumpBuffer = s.jumpBuffer;
     p.jumpHeldPrev = s.jumpHeldPrev;
+    p.airJumpUsed = s.airJumpUsed;
+    p.wallTime = s.wallTime; p.wallNx = s.wallNx; p.wallNz = s.wallNz;
+    p.dashTime = s.dashTime; p.dashUsed = s.dashUsed; p.dashHeldPrev = s.dashHeldPrev;
     this.body.teleport(p.pos);
   }
 

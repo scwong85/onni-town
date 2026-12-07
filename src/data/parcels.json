@@ -165,6 +165,103 @@
   "weight": 2
  },
  {
+  "id": "love_letter",
+  "name": "Love letter",
+  "size": "small",
+  "traits": [
+   "secret"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "secret_gift",
+  "name": "Secret gift",
+  "size": "small",
+  "traits": [
+   "secret",
+   "fragile"
+  ],
+  "model": "",
+  "weight": 1
+ },
+ {
+  "id": "telescope",
+  "name": "Telescope",
+  "size": "duo",
+  "traits": [
+   "heavy",
+   "fragile"
+  ],
+  "model": "",
+  "weight": 1
+ },
+ {
+  "id": "cinnamon_buns",
+  "name": "Cinnamon buns",
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "startTemp": 1,
+  "driftSeconds": 55,
+  "requires": "bakery"
+ },
+ {
+  "id": "sauna_whisk",
+  "name": "Sauna whisk",
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 2,
+  "requires": "sauna",
+  "recipient": "pekka_sauna"
+ },
+ {
+  "id": "ski_wax",
+  "name": "Ski wax",
+  "size": "small",
+  "traits": [
+   "cold"
+  ],
+  "model": "",
+  "weight": 2,
+  "startTemp": 0,
+  "driftSeconds": 80,
+  "requires": "ski_hill",
+  "recipient": "tove_skier"
+ },
+ {
+  "id": "lantern_oil",
+  "name": "Lantern oil",
+  "size": "medium",
+  "traits": [
+   "fragile",
+   "urgent"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "lighthouse",
+  "recipient": "aarne_keeper"
+ },
+ {
+  "id": "fish_crate",
+  "name": "Fish crate",
+  "size": "medium",
+  "traits": [
+   "heavy",
+   "cold"
+  ],
+  "model": "",
+  "weight": 2,
+  "startTemp": 0,
+  "driftSeconds": 90,
+  "requires": "ferry_pier",
+  "recipient": "olli_ferry"
+ },
+ {
   "id": "rank_letter",
   "name": "Rank test letter",
   "size": "small",

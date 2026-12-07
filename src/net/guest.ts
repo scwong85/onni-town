@@ -164,7 +164,7 @@ export class GuestSession implements Session {
     const latest = this.interp.latest;
     const perks = perksFor([...(this.stamps.get(this.localId) ?? []), ...this.shared], this.rank);
     const parcels = latest ? latest.parcels.map((c) => ({ ...c, defId: this.plan!.parcels[c.uid]?.defId ?? 'cake' })) : [];
-    const mods = movementMods(this.predictor.state, latest?.players ?? [], parcels, perks, envFor(this.plan), this.level.springboards);
+    const mods = movementMods(this.predictor.state, latest?.players ?? [], parcels, perks, envFor(this.plan), this.level);
     this.predictor.step(frame, locked, mods);
     this.recent.push(frame);
     if (this.recent.length > INPUT_REDUNDANCY) this.recent.shift();
@@ -187,7 +187,7 @@ export class GuestSession implements Session {
       return {
         uid, defId: info.defId, recipientId: info.recipientId,
         condition: s?.condition ?? 1, temperature: s?.temperature ?? getParcelDef(info.defId).startTemp ?? 0.5,
-        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false,
+        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, cart: s?.cart ?? false,
         delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === uid),
         pos: s?.pos ?? { x, y, z }, late: Boolean(info.late), forPlayer: info.forPlayer ?? -1,
       };
@@ -196,6 +196,7 @@ export class GuestSession implements Session {
     const positions: Vec3[] = [];
     const extra = (id: number) => ({
       rank: names.get(id)?.rank ?? MAX_RANK, stamps: this.stamps.get(id) ?? [], drafts: id === this.localId ? this.drafts : [],
+      look: names.get(id)?.look,
     });
     if (sample) {
       for (const p of sample.players) {

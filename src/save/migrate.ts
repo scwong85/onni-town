@@ -1,7 +1,13 @@
+import { MAX_RANK } from '../sim/stamps';
 import { freshSave, SAVE_VERSION, type PlayerSave } from './types';
 
 type Raw = Record<string, unknown>;
 const num = (x: unknown, d: number) => (typeof x === 'number' && Number.isFinite(x) ? x : d);
+const equipped = (x: unknown): Record<string, string> => {
+  const out: Record<string, string> = {};
+  if (typeof x === 'object' && x !== null) for (const [k, v] of Object.entries(x)) if (typeof v === 'string') out[k] = v;
+  return out;
+};
 const strs = (x: unknown) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
 
 /**
@@ -13,6 +19,8 @@ export function migrate(raw: unknown): PlayerSave {
   let r = raw as Raw;
   // v0: the M2-era scratch shape { warmth, coins } without a version.
   if (r.version === undefined) r = { ...freshSave(), warmth: num(r.warmth, 0), coins: num(r.coins, 0), version: 1 };
+  // v1 -> v2 (M8–M10): ranks go up to 5 and cosmetics are real. Nothing to move; the shape is the same.
+  if (r.version === 1) r = { ...r, version: 2 };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -21,14 +29,14 @@ export function migrate(raw: unknown): PlayerSave {
   const friendship: Record<string, number> = {};
   for (const [k, v] of Object.entries((r.friendship ?? {}) as Raw)) if (typeof v === 'number' && v >= 0) friendship[k] = v;
   return {
-    version: 1,
+    version: 2,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
-    rank: Math.max(1, Math.min(3, Math.round(num(r.rank, 1)))),
+    rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
     warmth: Math.max(0, num(r.warmth, 0)),
     coins: Math.max(0, num(r.coins, 0)),
     friendship,
-    cosmetics: { owned: strs(cos.owned), equipped: { ...((cos.equipped ?? {}) as Record<string, string>) } },
+    cosmetics: { owned: strs(cos.owned), equipped: equipped(cos.equipped) },
     town: {
       restored: strs(town.restored),
       day: Math.max(0, Math.round(num(town.day, 0))),

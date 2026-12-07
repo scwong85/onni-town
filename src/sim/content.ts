@@ -1,5 +1,6 @@
 import npcData from '../data/npcs.json';
 import parcelData from '../data/parcels.json';
+import cosmeticData from '../data/cosmetics.json';
 
 export type ParcelTrait = 'fragile' | 'hot' | 'cold' | 'alive' | 'secret' | 'heavy' | 'urgent';
 export type ParcelSize = 'small' | 'medium' | 'large' | 'duo';
@@ -23,7 +24,29 @@ export interface NpcDef {
   /** Only in town once this place is restored. */
   requires?: string;
   lines: { stars: 0 | 1 | 2 | 3; text: string }[];
+  /** `story`, `shortcut:<id>` (a level shortcut) or `stamp:<id>` (a heart Stamp joins this courier's pool). */
   heartRewards: { hearts: number; unlock: string; text: string }[];
+}
+
+export type CosmeticSlot = 'outfit' | 'hat' | 'satchel' | 'sled' | 'umbrella' | 'pet';
+export interface CosmeticDef { id: string; slot: CosmeticSlot; name: string; cost: number; colors: string[] }
+export const cosmeticDefs = cosmeticData as CosmeticDef[];
+export const COSMETIC_SLOTS: readonly CosmeticSlot[] = ['outfit', 'hat', 'satchel', 'umbrella', 'sled', 'pet'];
+export const getCosmetic = (id: string | undefined): CosmeticDef | undefined => cosmeticDefs.find((c) => c.id === id);
+
+/** A courier's equipped cosmetics (slot -> cosmetic id). Plain data: render reads it, the sim only carries it. */
+export type Look = Partial<Record<CosmeticSlot, string>>;
+
+/** Heart Stamp ids among a courier's unlocks. */
+export const heartStampsOf = (unlocks: readonly string[]): string[] => unlocks.filter((u) => u.startsWith('stamp:')).map((u) => u.slice(6));
+/** Shortcut ids among unlocks. */
+export const shortcutsOf = (unlocks: readonly string[]): string[] => unlocks.filter((u) => u.startsWith('shortcut:')).map((u) => u.slice(9));
+
+/** Every heart unlock (shortcut / stamp ids) for the given hearts per NPC. */
+export function heartUnlocks(hearts: Readonly<Record<string, number>>): string[] {
+  const out: string[] = [];
+  for (const n of npcDefs) for (const r of n.heartRewards) if ((hearts[n.id] ?? 0) >= r.hearts && r.unlock !== 'story') out.push(r.unlock);
+  return out;
 }
 
 export const parcelDefs = parcelData as unknown as ParcelDef[];

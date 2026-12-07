@@ -1,4 +1,5 @@
 import { InputManager } from './input';
+import { isTouchDevice, TouchControls } from './input/touch';
 import { createFixedLoop } from './loop';
 import { GuestSession } from './net/guest';
 import { HostSession } from './net/host';
@@ -8,7 +9,8 @@ import type { Session } from './net/session';
 import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
-import { applyDay, loadSave, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { applyDay, loadSave, lookOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { shortcutsOf } from './sim/content';
 import { Button } from './sim/input';
 import { parcelDefs } from './sim/content';
 import { DAY_SECONDS } from './sim/day';
@@ -51,7 +53,9 @@ async function boot() {
   let save: PlayerSave = loadSave();
   const playerName = (params.get('name') || save.name || 'Courier').slice(0, 20);
   if (params.get('name')) save = { ...save, name: playerName };
-  const profileOf = (s: PlayerSave): Profile => (fixed ? { rank: MAX_RANK, rankTest: false } : { rank: s.rank, rankTest: s.rankTest });
+  const profileOf = (s: PlayerSave): Profile => (fixed
+    ? { rank: MAX_RANK, rankTest: false, look: lookOf(s) }
+    : { rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s) });
   const seedFor = (dayNumber: number) => (dayNumber === save.town.day + 1 && params.get('seed') ? baseSeed : hashSeed(baseSeed, dayNumber));
 
   let session: Session;
@@ -69,10 +73,17 @@ async function boot() {
     session = host;
   }
 
-  const makePlan = (n: number): DayPlan => planDay({
-    seed: seedFor(n), players: host!.roster.length, dayNumber: n, restored: save.town.restored, lateMail: save.town.lateMail,
-    rankTests: host!.profiles.filter((p) => p.profile.rankTest).map((p) => p.id), weather: forceWeather, event: forceEvent,
-  });
+  const makePlan = (n: number): DayPlan => {
+    const profiles = host!.profiles;
+    return planDay({
+      seed: seedFor(n), players: host!.roster.length, dayNumber: n, restored: save.town.restored, lateMail: save.town.lateMail,
+      rankTests: profiles.filter((p) => p.profile.rankTest).map((p) => p.id), weather: forceWeather, event: forceEvent,
+      // The best courier in the room opens the districts; anyone's heart shortcuts are open for everyone.
+      teamRank: Math.max(1, ...profiles.map((p) => p.profile.rank)),
+      shortcuts: profiles.flatMap((p) => shortcutsOf(p.profile.unlocks ?? [])),
+      petKind: lookOf(save).pet === 'pet_cat' ? 'cat' : 'seal',
+    });
+  };
   const forecastFor = (n: number) => {
     const p = planDay({ seed: seedFor(n), players: 1, weather: forceWeather, event: forceEvent });
     return { weather: p.weather, event: p.event };
@@ -85,9 +96,12 @@ async function boot() {
   const music = new Music();
 
   const assets = await loadAssets();
-  const quality = params.get('fx') === '1' || (!e2e && params.get('fx') !== '0') ? 'high' : 'low';
+  const touch = isTouchDevice();
+  if (touch) document.body.classList.add('touch');
+  // Phones and tablets skip post-processing and shadows and render at most 1.5x DPR (`?fx=1` forces them on).
+  const quality = params.get('fx') === '1' || (!e2e && !touch && params.get('fx') !== '0') ? 'high' : 'low';
   const savedStyle = params.get('style') ?? localStorage.getItem('onni.style') ?? DEFAULT_STYLE;
-  const renderer = createRenderer(document.body, { assets, style: savedStyle, quality });
+  const renderer = createRenderer(document.body, { assets, style: savedStyle, quality, maxPixelRatio: touch ? 1.5 : 2 });
   const stored = loadSettings({ freeCam: false, seeThrough: true, style: savedStyle, volume: 0.6 });
   createSettings(STYLES, { ...stored, style: renderer.style.id }, {
     onFreeCam: (on) => renderer.follow.setFree(on),
@@ -102,6 +116,8 @@ async function boot() {
   });
   window.addEventListener('wheel', (e) => renderer.follow.dolly(e.deltaY > 0 ? 1.08 : 1 / 1.08), { passive: true });
   const input = new InputManager();
+  const touchUi = touch ? new TouchControls() : null;
+  if (touchUi) input.attachTouch(touchUi);
   const hud = new Hud();
   const fade = document.createElement('div');
   fade.id = 'fade';
@@ -110,8 +126,10 @@ async function boot() {
 
   // The sim is cheap (well under 1 ms a tick), so slow frames catch up: the day clock keeps real time down to
   // about 2 fps instead of slowing whenever rendering drops below 12 fps.
+  let onTick: (() => void) | null = null; // dev/e2e probe: runs after every sim tick
   const loop = createFixedLoop(() => {
     session.tick((t) => input.sample(t, renderer.follow.yawTarget));
+    onTick?.();
   }, TICK_DT, Math.ceil(MAX_CATCH_UP / TICK_DT));
 
   // ---- Morning screen / lobby ------------------------------------------------------------------
@@ -150,6 +168,7 @@ async function boot() {
   if (import.meta.env.DEV || e2e) {
     (window as unknown as Record<string, unknown>).__onni = {
       session, input, fps: 0,
+      set onTick(f: (() => void) | null) { onTick = f; },
       get world() { return host?.world; },
       view: () => session.view(1).state,
       save: () => save,
@@ -243,6 +262,11 @@ async function boot() {
     const dt = Math.min(0.1, elapsed); // animation / camera step
     last = now;
     input.poll();
+    if (touchUi && renderer.follow.free) {
+      const o = touchUi.takeOrbit();
+      renderer.follow.orbit(o.dx * 0.006, o.dy * 0.005);
+      touchUi.yawSteps = 0;
+    } else touchUi?.takeOrbit();
     renderer.follow.stepYaw(input.takeYawSteps());
 
     let alpha = 1;
@@ -278,6 +302,10 @@ async function boot() {
 
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
+    if (touchUi) {
+      const me = state.players.find((p) => p.id === session.localId);
+      touchUi.setAbilities({ sled: (me?.rank ?? 1) >= 3, dash: (me?.rank ?? 1) >= 5 });
+    }
     music.update(state, dt);
 
     if (session.started && state.day.phase === 'ended' && !(guest && guest.phase === 'hostLeft')) {

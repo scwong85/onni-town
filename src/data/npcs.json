@@ -64,8 +64,8 @@
    },
    {
     "hearts": 5,
-    "unlock": "story",
-    "text": "Aino names a cinnamon bun after you. It sells out by noon."
+    "unlock": "stamp:aino_buns",
+    "text": "Aino names a cinnamon bun after you. It sells out by noon. (New Stamp: Aino's Buns)"
    }
   ]
  },
@@ -125,13 +125,13 @@
    },
    {
     "hearts": 3,
-    "unlock": "story",
-    "text": "Bram teaches you a knot that he swears can hold a whale."
+    "unlock": "shortcut:bram_plank",
+    "text": "Bram lays an old gangplank across the canal for you. (Shortcut: Bram's plank)"
    },
    {
     "hearts": 5,
-    "unlock": "story",
-    "text": "Bram gives you his old compass. It points at the post office, somehow."
+    "unlock": "stamp:sea_legs",
+    "text": "Bram gives you his old compass. It points at the post office, somehow. (New Stamp: Sea Legs)"
    }
   ]
  },
@@ -262,8 +262,8 @@
    },
    {
     "hearts": 5,
-    "unlock": "story",
-    "text": "Halla pins your photo on the \"Couriers of the Year\" board."
+    "unlock": "stamp:franking",
+    "text": "Halla pins your photo on the \"Couriers of the Year\" board. (New Stamp: Express Franking)"
    }
   ]
  },
@@ -323,8 +323,8 @@
    },
    {
     "hearts": 3,
-    "unlock": "story",
-    "text": "Eino lets you ring the harbour bell at sunset."
+    "unlock": "shortcut:eino_jetty",
+    "text": "Eino builds a jetty across the canal from spare boat planks. (Shortcut: Eino's jetty)"
    },
    {
     "hearts": 5,
@@ -394,8 +394,8 @@
    },
    {
     "hearts": 5,
-    "unlock": "story",
-    "text": "Saga plants a flowerbed shaped like a postage stamp."
+    "unlock": "stamp:green_thumb",
+    "text": "Saga plants a flowerbed shaped like a postage stamp. (New Stamp: Green Thumb)"
    }
   ]
  },
@@ -460,8 +460,8 @@
    },
    {
     "hearts": 5,
-    "unlock": "story",
-    "text": "Ilmari engraves your name on a tiny bell in the tower."
+    "unlock": "stamp:clockwork",
+    "text": "Ilmari engraves your name on a tiny bell in the tower. (New Stamp: Clockwork)"
    }
   ]
  },
@@ -521,8 +521,8 @@
    },
    {
     "hearts": 3,
-    "unlock": "story",
-    "text": "Kaisu shows you the whole town from her window. Your route glows in your mind."
+    "unlock": "shortcut:kaisu_steps",
+    "text": "Kaisu has new steps cut into her hill, right from the lane. (Shortcut: Kaisu's steps)"
    },
    {
     "hearts": 5,
@@ -615,7 +615,7 @@
   "lines": [
    {
     "stars": 3,
-    "text": "Perfect. The caf\u00e9 thanks you!"
+    "text": "Perfect. The café thanks you!"
    },
    {
     "stars": 3,
@@ -643,14 +643,14 @@
    },
    {
     "stars": 0,
-    "text": "The caf\u00e9 forgives everything."
+    "text": "The café forgives everything."
    }
   ],
   "heartRewards": [
    {
     "hearts": 1,
     "unlock": "story",
-    "text": "Noora says the caf\u00e9 only reopened because of the couriers."
+    "text": "Noora says the café only reopened because of the couriers."
    },
    {
     "hearts": 3,
@@ -660,7 +660,386 @@
    {
     "hearts": 5,
     "unlock": "story",
-    "text": "The caf\u00e9 adds a drink called the Golden Hour. It glows a little."
+    "text": "The café adds a drink called the Golden Hour. It glows a little."
+   }
+  ]
+ },
+ {
+  "id": "liisa_hill",
+  "name": "Liisa",
+  "title": "the goatherd",
+  "district": "hill",
+  "homeSpawn": "liisa_home",
+  "likes": [
+   "alive"
+  ],
+  "look": {
+   "hair": "#b5651d",
+   "coat": "#7fb069",
+   "skin": "#f6d2b8"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Perfect! The goats will be so jealous."
+   },
+   {
+    "stars": 3,
+    "text": "You climbed all this way, and not a scratch!"
+   },
+   {
+    "stars": 2,
+    "text": "Lovely. A little bumped, like everything up here."
+   },
+   {
+    "stars": 1,
+    "text": "Oh. Well, the goats won't mind."
+   },
+   {
+    "stars": 0,
+    "text": "Did it fall down the hill? Twice?"
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Liisa introduces you to every goat by name. There are eleven. They all look like Gustav."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Liisa shows you the spot where the whole town glows at sunset."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Liisa knits you a tiny bell. \"So the goats know you are family.\""
+   }
+  ]
+ },
+ {
+  "id": "tove_skier",
+  "name": "Tove",
+  "title": "the ski instructor",
+  "district": "hill",
+  "homeSpawn": "tove_home",
+  "likes": [
+   "cold"
+  ],
+  "look": {
+   "hair": "#f2e2a0",
+   "coat": "#e06666",
+   "skin": "#ffe0c8"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Fresh as powder snow! Perfect run."
+   },
+   {
+    "stars": 3,
+    "text": "Now THAT is a clean line."
+   },
+   {
+    "stars": 2,
+    "text": "Good! Bend the knees a bit more next time."
+   },
+   {
+    "stars": 1,
+    "text": "Hm. A few tumbles on the way?"
+   },
+   {
+    "stars": 0,
+    "text": "That looks like it went down the black slope. Without skis."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Tove tells you she once raced a seagull downhill. She says she won."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Tove shows you how to carve a turn on the kick-sled."
+   },
+   {
+    "hearts": 5,
+    "unlock": "stamp:wax_on",
+    "text": "Tove waxes your umbrella handle \"for speed\". It works, somehow. (New Stamp: Wax On)"
+   }
+  ]
+ },
+ {
+  "id": "pekka_sauna",
+  "name": "Pekka",
+  "title": "the sauna keeper",
+  "district": "hill",
+  "homeSpawn": "pekka_home",
+  "likes": [
+   "hot"
+  ],
+  "requires": "sauna",
+  "look": {
+   "hair": "#5a4a3a",
+   "coat": "#c9a37a",
+   "skin": "#f0c0a0"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Ahh. Warm, like a good löyly."
+   },
+   {
+    "stars": 3,
+    "text": "Splendid. Come in for a steam sometime."
+   },
+   {
+    "stars": 2,
+    "text": "Good, good. A little cool, but so am I."
+   },
+   {
+    "stars": 1,
+    "text": "It has had an adventure, I see."
+   },
+   {
+    "stars": 0,
+    "text": "Hm. Even the sauna cannot fix this one."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Pekka explains the difference between twenty kinds of steam. You remember three."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Pekka lets you throw the water on the stones. Hiss!"
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Pekka carves your name above the sauna door, next to the old couriers."
+   }
+  ]
+ },
+ {
+  "id": "aarne_keeper",
+  "name": "Aarne",
+  "title": "the lighthouse keeper",
+  "district": "cliffs",
+  "homeSpawn": "aarne_home",
+  "likes": [
+   "urgent"
+  ],
+  "look": {
+   "hair": "#eeeeee",
+   "coat": "#2f4f6f",
+   "skin": "#e8b898"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Right on time, like the tide."
+   },
+   {
+    "stars": 3,
+    "text": "Shipshape! The lamp thanks you."
+   },
+   {
+    "stars": 2,
+    "text": "Good work. A bit of spray on it, is all."
+   },
+   {
+    "stars": 1,
+    "text": "Looks like it met a storm. Or a cliff."
+   },
+   {
+    "stars": 0,
+    "text": "Even the gulls would not take this one."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Aarne lets you wind the clockwork of the great lamp."
+   },
+   {
+    "hearts": 3,
+    "unlock": "shortcut:aarne_ladder",
+    "text": "Aarne lowers the old keeper's stair down the cliff. (Shortcut: the keeper's stair)"
+   },
+   {
+    "hearts": 5,
+    "unlock": "stamp:beacon",
+    "text": "Aarne gives you a pocket lantern. Everyone can see you coming now. (New Stamp: Beacon)"
+   }
+  ]
+ },
+ {
+  "id": "meri_painter",
+  "name": "Meri",
+  "title": "the painter",
+  "district": "cliffs",
+  "homeSpawn": "meri_home",
+  "likes": [
+   "fragile"
+  ],
+  "look": {
+   "hair": "#8b5e83",
+   "coat": "#f6b26b",
+   "skin": "#f2c8a0"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Exquisite! I will paint it."
+   },
+   {
+    "stars": 3,
+    "text": "Not a smudge. You have an artist's hands."
+   },
+   {
+    "stars": 2,
+    "text": "Lovely, with a touch of character."
+   },
+   {
+    "stars": 1,
+    "text": "It is... abstract now."
+   },
+   {
+    "stars": 0,
+    "text": "Modern art, perhaps. Very modern."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Meri shows you a painting of the harbour. There is a tiny courier in it."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Meri teaches you to mix the exact blue of the sea at noon."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Meri hangs a portrait of you in the post office. You look heroic."
+   }
+  ]
+ },
+ {
+  "id": "olli_ferry",
+  "name": "Olli",
+  "title": "the ferryman",
+  "district": "island",
+  "homeSpawn": "olli_home",
+  "likes": [
+   "heavy"
+  ],
+  "look": {
+   "hair": "#3b2f2f",
+   "coat": "#3d85c6",
+   "skin": "#d8a888"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Steady as a calm sea. Thank you!"
+   },
+   {
+    "stars": 3,
+    "text": "Not a drop of water on it. Impressive."
+   },
+   {
+    "stars": 2,
+    "text": "Bit of a bumpy crossing, eh? Still good."
+   },
+   {
+    "stars": 1,
+    "text": "Did it swim here?"
+   },
+   {
+    "stars": 0,
+    "text": "I think it fell overboard. Twice."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Olli tells you the names of all the islands. Some of them are rocks."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Olli lets you ring the ferry bell. Everyone in the harbour waves."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Olli gives you a ferry pass for life. It is a seashell with a hole in it."
+   }
+  ]
+ },
+ {
+  "id": "sanni_island",
+  "name": "Sanni",
+  "title": "the islander",
+  "district": "island",
+  "homeSpawn": "sanni_home",
+  "likes": [
+   "secret"
+  ],
+  "look": {
+   "hair": "#d9a066",
+   "coat": "#b4a7d6",
+   "skin": "#f6d2b8"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Shh! Perfect. Nobody saw a thing."
+   },
+   {
+    "stars": 3,
+    "text": "You are very good at secrets."
+   },
+   {
+    "stars": 2,
+    "text": "Thank you. It is our little secret."
+   },
+   {
+    "stars": 1,
+    "text": "Oh dear. Was it opened?"
+   },
+   {
+    "stars": 0,
+    "text": "Everyone knows now, don't they?"
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Sanni shows you a hidden cove full of glass floats."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Sanni tells you a secret about the town. You promise to keep it."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Sanni gives you a map of the island with an X on it. The X is her house."
    }
   ]
  }

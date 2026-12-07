@@ -45,6 +45,12 @@ export class Animator {
       r.footL.position.y = 0.28; r.footR.position.y = 0.22;
       r.footL.position.z = 0.1; r.footR.position.z = -0.1;
       armL = -0.6; armR = -0.6; armSpread = 0.55;
+    } else if (mode === 'dashing') {
+      // Gale dash: lean into the wind, arms swept back.
+      r.root.position.y = 0.05; r.root.rotation.x = 0.45;
+      r.footL.position.y = 0.3; r.footR.position.y = 0.18;
+      r.footL.position.z = -0.15; r.footR.position.z = -0.25;
+      armL = 1.1; armR = 1.1; armSpread = 0.35;
     } else {
       r.root.position.y = Math.sin(this.t * 0.6) * 0.03; r.root.rotation.x = 0;
       r.footL.position.y = 0.05; r.footR.position.y = 0.05;

@@ -17,7 +17,7 @@ Onni town is a browser-based 3D cozy delivery roguelite for 1–4 players: chibi
 
 ### Scope
 
-- Platform: desktop browsers (Chrome, Firefox, Edge, Safari) on WebGL2. Mobile is out of scope.
+- Platform: desktop browsers (Chrome, Firefox, Edge, Safari) on WebGL2, plus mobile browsers in landscape with touch controls (added in M10).
 - Players: 1–4, online only (no split-screen).
 - Input: keyboard + mouse, and standard gamepads via the Gamepad API.
 - Content target for v1: one town with 4 districts, ~20 townsfolk, ~25 Stamps, ~15 parcel traits.
@@ -413,6 +413,12 @@ Eight milestones, each small enough to test in a browser, with networking at M3 
    - *Done when:* after reloading the page, rank, hearts and the restored café are still there.
 8. **M7 — First playable town.** Two districts built from Quaternius kits, 10 NPCs, 15 parcels, solo pet companion, audio.
    - *Done when:* 4 friends play three 15-minute days online without a crash, and a solo player can finish a day.
+9. **M8 — Depth.** Secret parcels, solo cart, rank-gated districts and heart shortcuts, heart Stamps, cosmetics shop and pet choice. Plan: `docs/plans/M8-depth.md`.
+   - *Done when:* a secret parcel can only be delivered unseen, a solo courier carts a two-person parcel, and a bought hat is worn the next day.
+10. **M9 — Growth.** Ranks 4–5 (double jump, wall kick, gale dash, gusts), Hill / Lighthouse Cliffs / Island districts, five more restorations. Plan: `docs/plans/M9-growth.md`.
+   - *Done when:* a rank-5 courier reaches every district with the new moves, and guests predict them.
+11. **M10 — Mobile browsers.** Touch controls, responsive UI, lighter rendering on phones. Plan: `docs/plans/M10-mobile.md`.
+   - *Done when:* a full day is playable by touch on a phone in landscape.
 
 ## Risks, open questions and Claude Code notes
 

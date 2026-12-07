@@ -1,3 +1,4 @@
+import type { Look } from './content';
 import type { DayPhase } from './day';
 import type { DayPlan } from './dayplan';
 import type { ParcelState } from './parcels';
@@ -21,11 +22,13 @@ export interface ViewPlayer {
   stamps: readonly string[];
   /** Pending drafts (local courier only on guests). */
   drafts: readonly { round: number; offers: readonly string[] }[];
+  /** Equipped cosmetics. */
+  look?: Look;
 }
 
 export interface ViewPet { pos: Vec3; facing: number; moving: boolean }
 
-export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'>;
+export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { cart?: boolean };
 
 export interface ViewState {
   /** May be fractional on a guest (interpolated). */

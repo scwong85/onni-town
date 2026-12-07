@@ -9,6 +9,8 @@ export interface StampDef {
   tags: StampTag[]; scope: 'shared' | 'personal' | 'either';
   /** Only offered to couriers who have this ability. */
   requires?: 'sled';
+  /** Earned with 5 hearts: only in the pool of couriers who unlocked it. */
+  heart?: boolean;
   effects: StampEffect[];
 }
 export interface SynergyDef { tag: StampTag; name: string; blurb: string; effects: StampEffect[] }
@@ -26,20 +28,26 @@ export interface Perks {
   walk: number; jump: number; glideSpeed: number; glideFall: number; heavy: number;
   throwRange: number; catchReach: number; drift: number; tips: number;
   shield: number; sweetTalk: number; gossip: number; sledAnywhere: number;
-  /** Rank unlocks (1 = yes). */
-  canGlide: number; canSled: number;
+  /** Rank unlocks (1 = yes): 2 glide, 3 kick-sled, 4 double jump + wall kick, 5 gale dash + wind gusts. */
+  canGlide: number; canSled: number; canAirJump: number; canWallKick: number; canDash: number; canGust: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
   walk: 1, jump: 1, glideSpeed: 1, glideFall: 1, heavy: 1, throwRange: 1, catchReach: 1, drift: 1, tips: 1,
-  shield: 0, sweetTalk: 0, gossip: 0, sledAnywhere: 0, canGlide: 1, canSled: 1,
+  shield: 0, sweetTalk: 0, gossip: 0, sledAnywhere: 0, canGlide: 1, canSled: 1, canAirJump: 1, canWallKick: 1, canDash: 1, canGust: 1,
 };
 
-/** Rank 1 walks, jumps, carries and throws; 2 adds the umbrella glide; 3 the kick-sled. */
-export const MAX_RANK = 3;
+/**
+ * Rank 1 walks, jumps, carries and throws; 2 adds the umbrella glide; 3 the kick-sled; 4 the double jump and
+ * wall kick; 5 the gale dash and riding wind gusts.
+ */
+export const MAX_RANK = 5;
 
 export function perksFor(stamps: readonly string[], rank = MAX_RANK): Perks {
-  const p: Perks = { ...BASE_PERKS, canGlide: rank >= 2 ? 1 : 0, canSled: rank >= 3 ? 1 : 0 };
+  const p: Perks = {
+    ...BASE_PERKS, canGlide: rank >= 2 ? 1 : 0, canSled: rank >= 3 ? 1 : 0, canAirJump: rank >= 4 ? 1 : 0, canWallKick: rank >= 4 ? 1 : 0,
+    canDash: rank >= 5 ? 1 : 0, canGust: rank >= 5 ? 1 : 0,
+  };
   const apply = (e: StampEffect) => {
     if (e.op === 'mul') p[e.stat] *= e.value;
     else if (e.op === 'add') p[e.stat] += e.value;
@@ -81,14 +89,16 @@ function weightedPick(rng: () => number, pool: StampDef[]): StampDef | undefined
 /** The team's shared Stamp for a draft round (or null when none is left). */
 export function sharedOffer(seed: number, round: number, owned: readonly string[]): string | null {
   const rng = mulberry32(hashSeed(seed, round, 0x5ad));
-  const pool = stampDefs.filter((s) => s.scope !== 'personal' && !owned.includes(s.id));
+  const pool = stampDefs.filter((s) => s.scope !== 'personal' && !s.heart && !owned.includes(s.id));
   return weightedPick(rng, pool)?.id ?? null;
 }
 
-/** Up to three different personal Stamps offered to one courier. */
-export function personalOffers(seed: number, round: number, playerId: number, owned: readonly string[], rank = MAX_RANK): string[] {
+/** Up to three different personal Stamps offered to one courier. `hearts` are the heart Stamps they have unlocked. */
+export function personalOffers(
+  seed: number, round: number, playerId: number, owned: readonly string[], rank = MAX_RANK, hearts: readonly string[] = [],
+): string[] {
   const rng = mulberry32(hashSeed(seed, round, playerId + 1, 0x9e1));
-  let pool = stampDefs.filter((s) => s.scope !== 'shared' && !owned.includes(s.id) && !(s.requires === 'sled' && rank < 3));
+  let pool = stampDefs.filter((s) => s.scope !== 'shared' && !owned.includes(s.id) && !(s.requires === 'sled' && rank < 3) && (!s.heart || hearts.includes(s.id)));
   const out: string[] = [];
   while (out.length < 3 && pool.length) {
     const s = weightedPick(rng, pool)!;

@@ -47,7 +47,47 @@ const CSS = `
 .hearts { color:#e0607e; letter-spacing:1px; } .hearts .off { color:#d8d0d4; }
 .story { font-style:italic; font-size:14px; margin:2px 0 8px 12px; opacity:.85; }
 .good { color:#3f8f5a; } .btn.small { font-size:14px; padding:6px 14px; margin-top:6px; } .btn:disabled { opacity:.45; cursor:default; }
+.shop .slot { margin:6px 0 10px; } .shop .slot > b { display:block; font-size:14px; margin-bottom:2px; }
+.shop .item { display:flex; align-items:center; gap:8px; padding:2px 0; font-size:14px; } .shop .item span { flex:1; }
+.shop .sw { display:inline-block; width:12px; height:12px; border-radius:50%; box-shadow:inset 0 0 0 1px #0002; }
+.btn.tiny { font-size:12px; padding:3px 10px; margin:0; border-radius:8px; } .btn.tiny.on { background:#3f8f5a; }
 .project { background:#f5efe6; border-radius:12px; padding:8px 12px; margin:6px 0; }
+/* ---- touch controls (phones and tablets) */
+#touch { inset:0; pointer-events:none; z-index:16; display:none; }
+body.touch #touch { display:block; } body.touch #hint { display:none; }
+body.touch, body.touch canvas { touch-action:none; }
+#touch .stick-base { position:absolute; width:112px; height:112px; border-radius:50%; background:rgba(255,252,247,.25); box-shadow:inset 0 0 0 3px rgba(51,65,92,.25); display:none; }
+#touch .stick-base.on { display:block; }
+#touch .stick-knob { position:absolute; left:31px; top:31px; width:50px; height:50px; border-radius:50%; background:rgba(255,252,247,.85); box-shadow:0 2px 8px rgba(51,65,92,.3); }
+#touch .pads { position:absolute; right:calc(14px + env(safe-area-inset-right)); bottom:calc(16px + env(safe-area-inset-bottom)); width:220px; height:200px; }
+#touch .pad { position:absolute; pointer-events:auto; touch-action:none; border-radius:50%; background:rgba(255,252,247,.78); color:var(--ink); font:700 15px system-ui; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(51,65,92,.25); user-select:none; -webkit-user-select:none; }
+#touch .pad.down { background:#ffd9a0; transform:scale(.94); }
+#touch .pad-jump { right:0; bottom:0; width:84px; height:84px; font-size:17px; background:rgba(242,166,90,.88); color:#fff; }
+#touch .pad-interact { right:94px; bottom:6px; width:64px; height:64px; font-size:26px; }
+#touch .pad-throw { right:12px; bottom:96px; width:58px; height:58px; font-size:24px; }
+#touch .pad-drop { right:162px; bottom:2px; width:50px; height:50px; font-size:22px; }
+#touch .pad-sled { right:84px; bottom:86px; width:52px; height:52px; font-size:13px; }
+#touch .pad-dash { right:146px; bottom:68px; width:52px; height:52px; font-size:13px; background:rgba(159,212,240,.9); }
+#touch .cam { position:absolute; left:calc(12px + env(safe-area-inset-left)); top:76px; display:flex; gap:8px; }
+#touch .pad-cam { position:relative; width:42px; height:42px; font-size:20px; }
+body.touch #prompt { bottom:auto; top:64px; font-size:15px; max-width:70vw; text-align:center; }
+body.touch #charge { bottom:auto; top:110px; }
+body.touch #settings-btn { right:auto; left:calc(12px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); }
+body.touch #settings-panel { right:auto; left:12px; }
+body.touch #draft { bottom:auto; top:108px; } body.touch #draft .title { width:auto; flex-basis:100%; max-width:60vw; margin:0 auto; }
+body.touch #draft .stamp { cursor:pointer; }
+body.touch #dialogue { bottom:auto; top:64px; }
+body.touch #stamps { top:126px; }
+.card, .card.wide, #settings-panel { touch-action:pan-y; -webkit-user-select:text; user-select:text; }
+@media (max-width: 760px), (max-height: 520px) {
+  .card { padding:16px 18px; min-width:0; max-width:92vw; } .card h1 { font-size:26px; } .card h2 { font-size:21px; }
+  .card.wide { max-height:92vh; } .btn { font-size:15px; padding:8px 20px; margin-top:10px; }
+  #hud-clock { transform:scale(.8); transform-origin:top right; top:8px; right:8px; }
+  #day-info { top:56px; } #thermo { top:84px; }
+  #draft .stamp { width:min(150px, 30vw); padding:6px 8px; font-size:12px; }
+  #dialogue .text { font-size:16px; } #toast { max-width:70vw; font-size:13px; }
+  #stamps { max-width:40vw; } #stamps .chip, #stamps .syn { font-size:11px; }
+}
 #fade { inset:0; background:#2a2a48; opacity:0; transition:opacity 1.4s; z-index:18; pointer-events:none; } #fade.on { opacity:.75; }
 `;
 

@@ -1,7 +1,7 @@
 import { getParcelDef, isAvailable, npcDefs, parcelDefs, type ParcelDef } from './content';
-import { level as baseLevel, withBoxes, type Box, type Level } from './level';
+import { districtAt, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
 import { mulberry32 } from './rng';
-import { hashSeed } from './stamps';
+import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
@@ -25,7 +25,7 @@ export const EVENT_INFO: Record<DayEvent, { name: string; blurb: string }> = {
 
 /** DESIGN.md scaling table: parcels per day, two-person items, stars needed for a 3-star day. */
 export const SCALING: Record<number, { parcels: number; duo: number; starsForThree: number }> = {
-  1: { parcels: 8, duo: 0, starsForThree: 18 },
+  1: { parcels: 8, duo: 1, starsForThree: 18 }, // solo: the two-person parcel goes on a cart
   2: { parcels: 12, duo: 2, starsForThree: 28 },
   3: { parcels: 15, duo: 3, starsForThree: 36 },
   4: { parcels: 18, duo: 4, starsForThree: 44 },
@@ -54,8 +54,14 @@ export interface DayPlan {
   restored: string[];
   /** Stamp drafts happen (off for the fixed test days). */
   drafts: boolean;
-  /** Solo days bring the seal pup. */
+  /** Solo days bring the pet. */
   pet: boolean;
+  /** Which pet the solo courier brought. */
+  petKind: 'seal' | 'cat';
+  /** Districts open today (the room's best rank opens them); the Harbour is always open. */
+  open: string[];
+  /** Heart shortcuts anyone in the room has unlocked. */
+  shortcuts: string[];
 }
 
 export interface PlanOptions {
@@ -64,7 +70,16 @@ export interface PlanOptions {
   /** Player ids with a rank test today. */
   rankTests?: readonly number[];
   weather?: Weather; event?: DayEvent;
+  /** The best rank in the room: districts up to it are open (all of them if omitted). */
+  teamRank?: number;
+  /** Heart shortcuts unlocked by anyone in the room. */
+  shortcuts?: readonly string[];
+  petKind?: 'seal' | 'cat';
 }
+
+/** Districts the given rank opens (the Harbour is always open). */
+export const openDistricts = (rank: number, level: Level = baseLevel): string[] =>
+  ['harbour', ...level.districts.filter((d) => d.rank <= rank).map((d) => d.id)];
 
 const pickWeighted = <T>(rng: () => number, items: readonly T[], weight: (t: T) => number): T => {
   const total = items.reduce((a, t) => a + weight(t), 0);
@@ -92,26 +107,30 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const angle = rng() * Math.PI * 2;
   const wind = weather === 'gale' ? { x: Math.cos(angle) * 3.5, z: Math.sin(angle) * 3.5 } : { x: 0, z: 0 };
 
+  const open = openDistricts(o.teamRank ?? MAX_RANK, level);
+  const isOpen = (p: readonly number[]) => open.includes(districtAt(p[0]!, p[2]!));
+  const shortcuts = (o.shortcuts ?? []).filter((id, i, a) => id in level.shortcuts && a.indexOf(id) === i);
   const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
-  const npcs = npcDefs.filter((n) => isAvailable(n, restored) && homes.has(n.id));
+  const npcs = npcDefs.filter((n) => isAvailable(n, restored) && homes.has(n.id) && isOpen(homes.get(n.id)!));
   const given = new Map<string, number>();
-  const recipientFor = (spawn: readonly number[]): string => {
+  const recipientFor = (spawn: readonly number[], def?: ParcelDef): string => {
+    // Project parcels (ski wax, lantern oil...) go to the person who asked for them, when they are in town.
+    if (def?.requires && def.recipient && npcs.some((n) => n.id === def.recipient)) return def.recipient;
     const far = npcs.filter((n) => dist2(homes.get(n.id)!, spawn) > 12 && (given.get(n.id) ?? 0) < 3);
     const pick = (far.length ? far : npcs)[Math.floor(rng() * (far.length || npcs.length))]!;
     given.set(pick.id, (given.get(pick.id) ?? 0) + 1);
     return pick.id;
   };
 
-  const duoSpots = shuffled(rng, level.duoSpots);
+  const duoSpots = shuffled(rng, level.duoSpots).filter(isOpen);
   // On days with two-person parcels, keep single parcels off the two-person spots (they share places).
   const clash = (s: readonly number[]) => scale.duo > 0 && level.duoSpots.some((d) => Math.hypot(d[0]! - s[0]!, d[2]! - s[2]!) < 3);
-  const spots = shuffled(rng, level.spots).filter((s) => !clash(s));
+  const spots = shuffled(rng, level.spots).filter((s) => !clash(s) && isOpen(s));
   let si = 0, di = 0;
   const parcels: PlannedParcel[] = [];
   for (const late of (o.lateMail ?? []).slice(0, 4)) {
     if (!parcelDefs.some((d) => d.id === late.defId) || !npcs.some((n) => n.id === late.recipientId)) continue;
     const duo = getParcelDef(late.defId).size === 'duo';
-    if (duo && players < 2) continue;
     parcels.push({ defId: late.defId, recipientId: late.recipientId, spawn: duo ? duoSpots[di++ % duoSpots.length]! : spots[si++ % spots.length]!, late: true });
   }
   for (const id of o.rankTests ?? []) {
@@ -130,17 +149,18 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   for (let i = 0; i < scale.duo; i++) {
     const d = draw(duos);
     const spawn = duoSpots[di++ % duoSpots.length]!;
-    parcels.push({ defId: d.id, recipientId: recipientFor(spawn), spawn });
+    parcels.push({ defId: d.id, recipientId: recipientFor(spawn, d), spawn });
   }
   for (let i = 0; i < scale.parcels - scale.duo; i++) {
     const d = draw(singles);
     const spawn = spots[si++ % spots.length]!;
-    parcels.push({ defId: d.id, recipientId: recipientFor(spawn), spawn });
+    parcels.push({ defId: d.id, recipientId: recipientFor(spawn, d), spawn });
   }
   return {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
     goldenFraction: event === 'lanterns' ? GOLDEN_FRACTION * 2 : GOLDEN_FRACTION,
-    starsForThree: scale.starsForThree, parcels, restored, drafts: true, pet: players === 1,
+    starsForThree: scale.starsForThree, parcels, restored, drafts: true, pet: players === 1, petKind: o.petKind ?? 'seal',
+    open, shortcuts,
   };
 }
 
@@ -148,7 +168,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
 export function fixedPlan(seed: number, ids: readonly string[], rng: () => number, players = 1, level: Level = baseLevel): DayPlan {
   return {
     seed, dayNumber: 1, players, weather: 'clear', event: 'none', wind: { x: 0, z: 0 }, goldenFraction: GOLDEN_FRACTION,
-    starsForThree: SCALING[Math.max(1, Math.min(4, players))]!.starsForThree, restored: [], drafts: false, pet: false,
+    starsForThree: SCALING[Math.max(1, Math.min(4, players))]!.starsForThree, restored: [], drafts: false, pet: false, petKind: 'seal',
+    open: openDistricts(MAX_RANK, level), shortcuts: [],
     parcels: ids.map((id) => {
       const def = getParcelDef(id);
       const npc = level.npcs.find((n) => n.id === def.recipient) ?? level.npcs[Math.floor(rng() * level.npcs.length)]!;
@@ -157,9 +178,22 @@ export function fixedPlan(seed: number, ids: readonly string[], rng: () => numbe
   };
 }
 
-/** Extra colliders for the day: ice on the canal, festival stalls, bridge barriers. */
-export function planBoxes(plan: Pick<DayPlan, 'weather' | 'event'>): Box[] {
+type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored'>>;
+
+/**
+ * Extra colliders for the day: ice on the canal, festival stalls, bridge barriers, the walls of closed
+ * districts, heart shortcuts and the ferry pier.
+ */
+export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   const out: Box[] = [];
+  if (plan.open) {
+    for (const d of level.districts) {
+      if (plan.open.includes(d.id)) continue;
+      for (const w of d.walls) out.push({ pos: w.pos, size: w.size, color: '#000000', hidden: true });
+    }
+  }
+  for (const id of plan.shortcuts ?? []) for (const b of level.shortcuts[id]?.boxes ?? []) out.push(b);
+  for (const id of plan.restored ?? []) for (const b of level.projectBoxes[id] ?? []) out.push(b);
   if (plan.weather === 'snow') out.push({ pos: [0, -0.55, -29], size: [100, 0.5, 14], color: '#e8f4fb', mat: 'ice' });
   if (plan.event === 'market') {
     for (const [x, z] of MARKET_STALLS) out.push({ pos: [x, 0.55, z], size: [3.1, 1.1, 1.6], color: '#000000', hidden: true });
@@ -171,13 +205,17 @@ export function planBoxes(plan: Pick<DayPlan, 'weather' | 'event'>): Box[] {
 }
 export const MARKET_STALLS: readonly [number, number][] = [[-12, 35], [-6, 35], [6, 35], [12, 35], [-6, 21.5], [6, 21.5]];
 
-export const levelFor = (plan: Pick<DayPlan, 'weather' | 'event'>, base: Level = baseLevel): Level => withBoxes(base, planBoxes(plan));
+export const levelFor = (plan: BoxPlan, base: Level = baseLevel): Level => withBoxes(base, planBoxes(plan, base));
+
+/** The restored ski hill keeps the Hill's terraces snowy: the kick-sled is fast there. */
+export const SKI_ZONE: Zone = { pos: [82, 4, -48], size: [36, 10, 96] };
 
 /** Movement-relevant weather. The guest's prediction uses the same values. */
-export interface Env { grip: number; wind: { x: number; z: number }; snow: boolean }
+export interface Env { grip: number; wind: { x: number; z: number }; snow: boolean; snowZones?: Zone[] }
 export const CLEAR_ENV: Env = { grip: 1, wind: { x: 0, z: 0 }, snow: false };
-export const envFor = (plan: Pick<DayPlan, 'weather' | 'wind'>): Env => ({
+export const envFor = (plan: Pick<DayPlan, 'weather' | 'wind'> & Partial<Pick<DayPlan, 'restored'>>): Env => ({
   grip: plan.weather === 'snow' ? 0.35 : 1, wind: { ...plan.wind }, snow: plan.weather === 'snow',
+  snowZones: plan.restored?.includes('ski_hill') ? [SKI_ZONE] : [],
 });
 
 /** Day rating from team stars, against the "3-star day" bar. */

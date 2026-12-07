@@ -1,5 +1,6 @@
 import { Button, isDown, type InputFrame } from './input';
 import type { PlayerBody } from './physics';
+import type { Look } from './content';
 import type { Vec3 } from './types';
 import { BASE_PERKS, MAX_RANK, perksFor, type Perks } from './stamps';
 
@@ -23,6 +24,12 @@ export const MOVEMENT = {
 /** Kick-sled (rank 3): fast and drifty; much faster on snow. */
 export const SLED = { speed: 7.5, snowSpeed: 10.5, accel: 6 } as const;
 
+/** Rank 4: a second jump in the air, and a kick off a wall you are pressed against. */
+export const AIR = { airJumpMul: 0.92, wallWindow: 0.15, wallKickSpeed: 8, wallKickUp: 8.5 } as const;
+/** Rank 5: a short burst of wind (once per air time, with a short cooldown on the ground); gusts lift gliders. */
+export const DASH = { speed: 17, time: 0.22, cooldown: 0.3, gustLift: 6, gustAccel: 30 } as const;
+export const DASH_READY = -DASH.cooldown;
+
 /** Per-tick modifiers from carrying and boosting (computed by `carry.ts`; the same function runs on guests). */
 export interface MoveMods {
   speedMul: number;
@@ -38,10 +45,18 @@ export interface MoveMods {
   wind: { x: number; z: number };
   /** Kick-sled top speed, or 0 when the courier cannot sled right now. */
   sledSpeed: number;
+  /** Rank 4: double jump and wall kick are allowed now. */
+  airJump: boolean;
+  wallKick: boolean;
+  /** Rank 5: gale dash allowed now. */
+  dash: boolean;
+  /** Upward speed a gust gives a glider here (0 outside gusts or below rank 5). */
+  gustLift: number;
 }
 export const NO_MODS: MoveMods = {
   speedMul: 1, noGlide: false, jumpSpeed: MOVEMENT.jumpSpeed, tether: null,
   glideSpeed: MOVEMENT.glideSpeed, glideFall: MOVEMENT.glideFall, grip: 1, wind: { x: 0, z: 0 }, sledSpeed: 0,
+  airJump: false, wallKick: false, dash: false, gustLift: 0,
 };
 
 export interface Scene {
@@ -52,7 +67,7 @@ export interface Scene {
   lineCount: number;
 }
 
-export type MoveMode = 'grounded' | 'airborne' | 'gliding' | 'sledding';
+export type MoveMode = 'grounded' | 'airborne' | 'gliding' | 'sledding' | 'dashing';
 
 export interface PlayerState {
   id: number;
@@ -93,6 +108,21 @@ export interface PlayerState {
   perks: Perks;
   /** Breakages ignored so far (Butterfingers Insurance). */
   shieldUsed: number;
+  /** The double jump has been used since the last landing. */
+  airJumpUsed: boolean;
+  /** Seconds left in which a jump counts as a wall kick, and the wall's outward normal (x, z). */
+  wallTime: number;
+  wallNx: number;
+  wallNz: number;
+  /** Gale dash: > 0 while dashing, counts down to DASH_READY (cooldown). */
+  dashTime: number;
+  /** Dashed since the last landing. */
+  dashUsed: boolean;
+  dashHeldPrev: boolean;
+  /** Heart Stamps this courier can be offered. */
+  heartStamps: string[];
+  /** Equipped cosmetics (render only). */
+  look: Look;
 }
 
 export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, rank = MAX_RANK): PlayerState {
@@ -102,6 +132,8 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     grounded: false, coyote: 0, jumpBuffer: 0, jumpHeldPrev: false,
     buttonsPrev: 0, landed: 0, scene: null,
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
+    airJumpUsed: false, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false,
+    heartStamps: [], look: {},
   };
 }
 
@@ -119,19 +151,52 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.jumpBuffer = jumpPressed ? M.jumpBuffer : Math.max(0, p.jumpBuffer - dt);
   p.coyote = p.grounded ? M.coyote : Math.max(0, p.coyote - dt);
 
+  p.wallTime = Math.max(0, p.wallTime - dt);
   if (p.jumpBuffer > 0 && p.coyote > 0) {
     p.vel.y = mods.jumpSpeed;
     p.jumpBuffer = 0;
     p.coyote = 0;
     p.grounded = false;
+  } else if (jumpPressed && !p.grounded && mods.airJump && !p.airJumpUsed && p.dashTime <= 0) {
+    // Double jump first (it climbs a ledge you are pressed against); once it is spent, a wall kick.
+    p.vel.y = mods.jumpSpeed * AIR.airJumpMul;
+    p.airJumpUsed = true;
+    p.jumpBuffer = 0;
+  } else if (jumpPressed && !p.grounded && mods.wallKick && p.wallTime > 0) {
+    // Wall kick: up and away from the wall; the double jump comes back.
+    p.vel.y = AIR.wallKickUp;
+    p.vel.x = p.wallNx * AIR.wallKickSpeed;
+    p.vel.z = p.wallNz * AIR.wallKickSpeed;
+    p.facing = Math.atan2(p.wallNx, p.wallNz);
+    p.wallTime = 0;
+    p.jumpBuffer = 0;
+    p.airJumpUsed = false;
   }
 
-  const gliding = !p.grounded && p.vel.y < 0 && jumpHeld && !mods.noGlide;
-  const sledding = p.grounded && isDown(input, Button.SLED) && mods.sledSpeed > 0;
+  // Gale dash: a burst along the facing (or stick) direction.
+  const dashHeld = isDown(input, Button.DASH);
+  const dashPressed = dashHeld && !p.dashHeldPrev;
+  p.dashHeldPrev = dashHeld;
+  if (dashPressed && mods.dash && !p.dashUsed && p.dashTime <= DASH_READY + 1e-6) {
+    p.dashTime = DASH.time;
+    p.dashUsed = true;
+    if (hasInput) p.facing = Math.atan2(dx, dz);
+  } else p.dashTime = Math.max(DASH_READY, p.dashTime - dt);
+  const dashing = p.dashTime > 0;
+
+  const gliding = !dashing && !p.grounded && (p.vel.y < 0 || mods.gustLift > 0) && jumpHeld && !mods.noGlide;
+  const sledding = !dashing && p.grounded && isDown(input, Button.SLED) && mods.sledSpeed > 0;
 
   // Horizontal: approach a target velocity.
   let tx: number, tz: number, accel: number;
-  if (gliding || sledding) {
+  if (dashing) {
+    tx = Math.sin(p.facing) * DASH.speed + mods.wind.x; tz = Math.cos(p.facing) * DASH.speed + mods.wind.z;
+    accel = 1e4;
+  } else if (gliding && mods.gustLift > 0) {
+    // Riding a gust: hover upwards, steering gently with the stick.
+    tx = dx * mods.glideSpeed * 0.5 + mods.wind.x; tz = dz * mods.glideSpeed * 0.5 + mods.wind.z;
+    accel = M.glideAccel;
+  } else if (gliding || sledding) {
     const gx = hasInput ? dx : Math.sin(p.facing);
     const gz = hasInput ? dz : Math.cos(p.facing);
     const gl = Math.hypot(gx, gz) || 1;
@@ -163,8 +228,10 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   }
 
   // Vertical.
-  p.vel.y = Math.max(p.vel.y - M.gravity * dt, -M.terminalFall);
-  if (gliding) p.vel.y = Math.max(p.vel.y, -mods.glideFall);
+  if (dashing) p.vel.y = 0;
+  else p.vel.y = Math.max(p.vel.y - M.gravity * dt, -M.terminalFall);
+  if (gliding && mods.gustLift > 0) p.vel.y = Math.min(mods.gustLift, p.vel.y + (M.gravity + DASH.gustAccel) * dt);
+  else if (gliding) p.vel.y = Math.max(p.vel.y, -mods.glideFall);
 
   const wasGrounded = p.grounded;
   const preVy = p.vel.y;
@@ -178,8 +245,15 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.landed = !wasGrounded && p.grounded ? Math.max(0, -preVy) : 0;
   if (p.grounded) p.vel.y = 0;
   else if (p.vel.y > 0 && res.movement.y < desired.y - 1e-4) p.vel.y = 0; // bonked a ceiling
+  // Pressed against a wall in the air: remember it briefly for a wall kick.
+  const want = Math.hypot(desired.x, desired.z), got = Math.hypot(res.movement.x, res.movement.z);
+  if (!p.grounded && want > 1e-3 && got < want * 0.4) {
+    p.wallTime = AIR.wallWindow;
+    p.wallNx = -desired.x / want; p.wallNz = -desired.z / want;
+  }
   p.vel.x = res.movement.x / dt;
   p.vel.z = res.movement.z / dt;
+  if (p.grounded) { p.airJumpUsed = false; if (!dashing) p.dashUsed = false; }
 
-  p.mode = p.grounded ? (sledding ? 'sledding' : 'grounded') : gliding ? 'gliding' : 'airborne';
+  p.mode = dashing ? 'dashing' : p.grounded ? (sledding ? 'sledding' : 'grounded') : gliding ? 'gliding' : 'airborne';
 }
