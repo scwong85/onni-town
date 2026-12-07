@@ -1,5 +1,7 @@
 # M12 — Busy days: plan (for review)
 
+> **Superseded** by `docs/plans/roadmap-enrichment.md` (M12 "Endless days and a purse"). Kept for its analysis.
+
 Requested after the third play test: a solo courier delivered everything in about a minute and then had nothing to do for the rest of a 15-minute day.
 
 **Why it happens.** Every parcel of the day exists at dawn: 8 for a solo courier (12 / 15 / 18 for 2 / 3 / 4). At rank 1 only the Harbour is open, so they are all close together, and nothing new arrives after that. Rank, Stamps and moves make you faster, but the amount of work never grows.
