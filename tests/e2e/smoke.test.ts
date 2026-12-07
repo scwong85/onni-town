@@ -233,6 +233,7 @@ describe('M3 online: host and guest in two pages, 150 ms simulated latency each 
     // GL on a shared CPU). Below 10 fps both pages run a dozen ticks per frame; when the host's frame lands before
     // the guest's burst of inputs it repeats the last input and the guest has to correct, so allow more there.
     const guestFps = await guest.evaluate(() => (window as any).__onni.fps as number);
+    expect(guestFps).toBeGreaterThan(0); // measured once a second
     console.log(`guest fps ${guestFps.toFixed(1)}, hard resyncs ${n.predictor.hard}`);
     expect(n.predictor.hard).toBeLessThanOrEqual(guestFps >= 10 ? 2 : 12);
     expect(x0).toBeDefined();
@@ -383,8 +384,8 @@ describe('M4 co-op: relay a hot soup across the canal and carry a sofa, two page
     const [a, b] = [v.players[0]!.pos, v.players[1]!.pos];
     expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(3.2);
     await snap(guest, '16-sofa-carried');
-    await tpHost(-14 + 0.8, -12 + 0.5);
-    await tpGuest(-14 + 2.2, -12 + 0.5);
+    // Move both carriers in one call: separate calls let ticks run in between with the couriers far apart.
+    await host.evaluate(() => { const o = (window as any).__onni; o.teleport(-14 + 0.8, 0.92, -12 + 0.5, 0); o.teleport(-14 + 2.2, 0.92, -12 + 0.5, 1); });
     await host.waitForTimeout(600);
     for (let i = 0; i < 4 && !(await sofa(host)).delivered; i++) await tap(host, 2);
     expect((await sofa(host)).delivered).toBe(true);

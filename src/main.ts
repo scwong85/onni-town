@@ -288,7 +288,7 @@ async function boot() {
       }
     }
 
-    if (++frames === 60) {
+    if (++frames >= 2 && now - fpsStart >= 1000) {
       const hook = (window as unknown as { __onni?: { fps: number } }).__onni;
       if (hook) hook.fps = (frames * 1000) / (now - fpsStart);
       frames = 0; fpsStart = now;
