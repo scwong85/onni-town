@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
-/** How a floating name tag looks: plain (a name), to (deliver here), from (has a parcel for you), wait (Gossip). */
-export type LabelTone = 'plain' | 'to' | 'from' | 'wait' | 'player';
+/** How a floating name tag looks: plain (a name), to (deliver here), from (has a parcel for you), wait (Gossip), speech (chatter). */
+export type LabelTone = 'plain' | 'to' | 'from' | 'wait' | 'player' | 'speech';
 
 // Darkish backgrounds: a bright white tag would bloom into a glow under the post-processing.
 const TONES: Record<LabelTone, { bg: string; fg: string; sub: string }> = {
@@ -10,6 +10,8 @@ const TONES: Record<LabelTone, { bg: string; fg: string; sub: string }> = {
   from: { bg: 'rgba(46,122,60,0.92)', fg: '#ffffff', sub: '#d8f2dc' },
   wait: { bg: 'rgba(120,84,40,0.88)', fg: '#fff6e6', sub: '#f2dcb8' },
   player: { bg: 'rgba(40,36,48,0.78)', fg: '#ffffff', sub: '#d8d0e8' },
+  /** Townsfolk chatting, passers-by greeting you. */
+  speech: { bg: 'rgba(78,64,104,0.86)', fg: '#fff6e6', sub: '#e6dcf2' },
 };
 
 /** World-space height of a one-line tag (metres); two-line tags are taller. */

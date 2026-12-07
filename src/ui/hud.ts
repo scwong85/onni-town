@@ -8,7 +8,9 @@ import { getParcelDef } from '../sim/content';
 import { isDuo, isThrowable } from '../sim/carry';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import { activeSynergies, getStampDef, perksFor } from '../sim/stamps';
-import type { WorldEvent } from '../sim/world';
+import { awaitingReply, townNow, type WorldEvent } from '../sim/world';
+import { talkAt, talkText } from '../sim/dialogue';
+import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
 import { TICK_RATE } from '../sim/constants';
 import { Button } from '../sim/input';
@@ -51,6 +53,11 @@ export class Hud {
       <circle id="sun-dot" r="7" fill="#ffd34d" stroke="#33415c" stroke-width="1.5"/></svg>`;
     this.hint.textContent = 'WASD / stick: move · Space / A: jump, hold to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw · Shift / LT: sled · C / RB: dash · 1 2 3 / d-pad: pick a Stamp · Q E: camera · V: free camera (mouse / right stick look) · Esc: settings';
     // Tap or click a Stamp card to pick it (touch screens have no number keys).
+    // Tap or click a reply in a chat.
+    this.dialogue.addEventListener('pointerdown', (e) => {
+      const r = (e.target as HTMLElement).closest('[data-reply]');
+      if (r) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3][Number(r.getAttribute('data-reply'))]!); }
+    });
     this.draft.addEventListener('pointerdown', (e) => {
       const card = (e.target as HTMLElement).closest('[data-pick]');
       if (card) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3][Number(card.getAttribute('data-pick'))]!); }
@@ -78,8 +85,10 @@ export class Hud {
     else if (e.type === 'pickup' && e.from && e.playerId === localId) {
       const pr = state.parcels.find((q) => q.uid === e.parcelUid);
       const to = pr ? getNpcDef(pr.recipientId) : undefined;
-      this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>${to ? `: "Please take it to ${to.name}, ${to.title}."` : ''}`, 3600);
-    } else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`);
+      if (e.inPerson === false) this.toast(`You take the <b>${name(e.parcelUid)}</b> ${getNpcDef(e.from).name} left out${to ? ` for <b>${to.name}</b>, ${to.title}` : ''}.`, 3600);
+      else this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>${to ? `: "Please take it to ${to.name}, ${to.title}."` : ''} <span class="muted">♥ friendship</span>`, 3600);
+    } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.toast(`<b>${getNpcDef(e.bond.npcId).name}</b> liked that. <span class="muted">♥ friendship</span>`);
+    else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.toast(`You chatted with <b>${getNpcDef(e.bond.npcId).name}</b>. <span class="muted">♥ friendship</span>`, 1800); else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
     else if (e.type === 'shielded' && e.playerId === localId) this.toast('Butterfingers Insurance: no harm done!');
     else if (e.type === 'petFetch') this.toast(`Your ${state.plan?.petKind === 'cat' ? 'cat' : 'seal pup'} fetched the <b>${name(e.parcelUid)}</b>.`);
@@ -104,8 +113,25 @@ export class Hud {
     const p = state.players.find((q) => q.id === localId);
     const playing = state.day.phase === 'playing';
 
+    const secs = state.tick / TICK_RATE;
+    const now = townNow(level, state.plan, secs, state.day.dayLength);
     // Dialogue
-    if (playing && p?.scene) {
+    if (playing && p?.scene?.talk) {
+      const npc = getNpcDef(p.scene.npcId);
+      const { convo, about, choice } = p.scene.talk;
+      const t = talkText(convo, about, npc.id, { level, schedule: state.plan?.schedule, dayLength: state.day.dayLength, seconds: secs, name: p.name });
+      const raw = talkAt(convo);
+      const choosing = awaitingReply(p);
+      const text = p.scene.line < t.lines.length ? t.lines[p.scene.line] : t.choices[choice]?.reply ?? '';
+      const you = choice >= 0 && p.scene.line >= t.lines.length ? `<div class="you">“${t.choices[choice]!.text}”</div>` : '';
+      const keys = device === 'gamepad' ? ['◀', '▲'] : device === 'touch' ? ['', ''] : ['1', '2'];
+      const replies = choosing ? `<div class="replies">${t.choices.map((c, i) => `<div class="reply" data-reply="${i}">${keys[i] ? `<b class="key">${keys[i]}</b> ` : ''}${c.text}</div>`).join('')}</div>` : '';
+      const last = p.scene.line >= p.scene.lineCount - 1;
+      const next = choosing ? `pick a reply · ${glyph(device, 'drop')} walk away` : `${glyph(device, 'interact')} ${last ? 'bye' : 'next'} · ${glyph(device, 'drop')} walk away`;
+      this.set(this.dialogue, 'dlg', `<div class="name">${npc.name} <span class="muted">${npc.title}${raw?.npc === '*' ? ' · gossip' : ''}</span></div>
+        ${you}<div class="text">${text}</div>${replies}<div class="next">${next}</div>`);
+      this.dialogue.style.display = 'block';
+    } else if (playing && p?.scene) {
       const npc = getNpcDef(p.scene.npcId);
       const text = reactionLines(npc, p.scene.stars)[p.scene.line] ?? '';
       const last = p.scene.line >= p.scene.lineCount - 1;
@@ -141,7 +167,7 @@ export class Hud {
       const petOwner = Boolean(state.pet) && localId === 0;
       const petFree = petOwner && !state.parcels.some((q) => q.pet && !q.delivered);
       const reach = perksFor([...state.shared, ...p.stamps], p.rank).catchReach;
-      const act = findInteraction(state.parcels, level, p, state.players, { reach, petFree, petOwner });
+      const act = findInteraction(state.parcels, level, p, state.players, { reach, petFree, petOwner, npcPos: now.posOf, talkable: now.talkable });
       const pet = state.plan?.petKind === 'cat' ? 'cat' : 'seal pup';
       if (act?.kind === 'pickup') {
         const tags = getParcelDef(act.parcel.defId).traits.filter((t) => t !== 'heavy').join(', ');
@@ -153,16 +179,24 @@ export class Hud {
       } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> Let your ${pet} carry the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;
-      else if (act?.kind === 'deliver' && getParcelDef(act.parcel.defId).traits.includes('secret') && watched(level, act.npcId, state.tick / TICK_RATE, state.plan?.restored ?? [])) {
-        html = `Secret! Someone is watching ${recipientName(act.parcel)}'s door · <span class="muted">wait for them to pass</span>`;
+      else if (act?.kind === 'deliver' && getParcelDef(act.parcel.defId).traits.includes('secret') && watched(level, act.npcId, secs, state.plan?.restored ?? [], now.posOf)) {
+        html = `Secret! Someone is near ${recipientName(act.parcel)} · <span class="muted">wait for a quiet moment</span>`;
       } else if (act?.kind === 'deliver') html = `<b>${glyph(device, 'interact')}</b> Deliver to ${recipientName(act.parcel)}`;
+      else if (act?.kind === 'talk' && !held) {
+        const npc = getNpcDef(act.npcId);
+        const pose = npcAt(level, act.npcId, secs, state.plan?.schedule, state.day.dayLength);
+        html = `<b>${glyph(device, 'interact')}</b> Talk to ${npc.name} <span class="muted">${describeStop(pose.stop, pose.walking) || npc.title}</span>`;
+      }
       else if (held?.cart) html = `Pushing the cart: no jumping · <span class="muted">${glyph(device, 'drop')} to unload</span>`;
       else if (held && isDuo(held.defId) && (held.holder === null || held.holder2 === null)) html = `Waiting for a partner to grab the other end · <span class="muted">${glyph(device, 'drop')} to let go</span>`;
       else if (held && isDuo(held.defId)) html = `Walk the same way together · <span class="muted">${glyph(device, 'drop')} to drop</span>`;
       else if (held) {
         const npc = getNpcDef(held.recipientId);
         const secret = getParcelDef(held.defId).traits.includes('secret') ? ' <span class="muted">(secret: hand it over unseen)</span>' : '';
-        html = `${getParcelDef(held.defId).name} for <b>${npc.name}</b>, ${npc.title} <span class="muted">(${DISTRICT_NAMES[npc.district] ?? npc.district})</span>${secret}<br><span class="muted">${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}</span>`;
+        const pose = npcAt(level, npc.id, secs, state.plan?.schedule, state.day.dayLength);
+        const where = !state.plan?.schedule ? '' : pose.stop?.haunt === 'home' && !pose.walking ? `at home, ${pose.stop.doing}` : describeStop(pose.stop, pose.walking).replace(/^on the way/, 'heading');
+        const ask = act?.kind === 'talk' ? ` · ${glyph(device, 'interact')} ask ${getNpcDef(act.npcId).name}` : '';
+        html = `${getParcelDef(held.defId).name} for <b>${npc.name}</b>, ${npc.title} <span class="muted">(${where || DISTRICT_NAMES[npc.district] || npc.district})</span>${secret}<br><span class="muted">${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}${ask}</span>`;
       }
       else if (p.boosting) html = 'Boosting: a friend can jump from here';
     }

@@ -6,7 +6,7 @@ import { Button, emptyInput, isDown, type InputFrame } from './input';
 import { BOUNDS, districtAt, level as baseLevel, VOID_Y, type Level } from './level';
 import { watched } from './crowd';
 import { pickTalk, talkAt } from './dialogue';
-import { townsfolkAt, type NpcPose } from './routines';
+import { routineDefs, townsfolkAt, type NpcPose } from './routines';
 import type { Look } from './content';
 import { CARRY, isDuo, isThrowable, movementMods } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
@@ -482,7 +482,7 @@ function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): v
   const { convo, about } = pickTalk({
     seed: s.plan.seed, playerId: p.id, npcId, count, fraction: dayFraction(s.tick, s.day.dayLength),
     weather: s.plan.weather, event: s.plan.event, restored: s.plan.restored, hearts: p.hearts[npcId] ?? 0, rank: p.rank,
-    stop: pose?.stop ?? null, carryingFor: held ? held.recipientId : null,
+    stop: pose?.stop ?? homeStop(npcId), carryingFor: held ? held.recipientId : null,
     inTown: s.plan.schedule ? Object.keys(s.plan.schedule) : now.talkable.map((t) => t.id), heard: p.heard,
   });
   const t = talkAt(convo);
@@ -493,6 +493,12 @@ function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): v
   s.events.push({ tick: s.tick, type: 'talk', playerId: p.id, npcId, convo, about });
   bond(s, p.id, npcId, 'chat');
 }
+
+/** On days without routines everyone is at home, doing what they do there first thing. */
+const homeStop = (npcId: string) => {
+  const d = routineDefs[npcId]?.[0];
+  return d ? { at: 0, haunt: d.haunt, doing: d.doing } : null;
+};
 
 /** On a chat's last line, waiting for PICK1/PICK2. */
 export const awaitingReply = (p: { scene: PlayerState['scene'] }): boolean => {

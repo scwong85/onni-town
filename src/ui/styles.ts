@@ -27,6 +27,12 @@ const CSS = `
 #dialogue { left:50%; bottom:40px; transform:translateX(-50%); width:min(560px,90vw); background:var(--card); border-radius:16px; padding:16px 22px; box-shadow:0 6px 24px rgba(51,65,92,.25); z-index:15; display:none; }
 #dialogue .name { font-weight:700; margin-bottom:4px; } #dialogue .text { font-size:19px; min-height:2.4em; }
 #dialogue .next { text-align:right; font-size:13px; opacity:.7; margin-top:6px; }
+#dialogue .name .muted { font-weight:500; font-size:13px; opacity:.65; margin-left:6px; }
+#dialogue .you { font-size:14px; opacity:.7; font-style:italic; margin-bottom:4px; }
+#dialogue .replies { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+#dialogue .reply { background:rgba(51,65,92,.08); border-radius:10px; padding:6px 12px; cursor:pointer; pointer-events:auto; }
+#dialogue .reply:hover { background:rgba(242,166,90,.25); }
+#dialogue .key { display:inline-block; background:var(--ink); color:#fff; border-radius:6px; padding:0 7px; margin-right:4px; font-size:13px; }
 #golden-banner { left:50%; top:28px; transform:translateX(-50%); background:#ffd9a0; color:#6a3d12; padding:10px 22px; border-radius:14px; font-weight:700; z-index:12; opacity:0; transition:opacity .6s; pointer-events:none; }
 #golden-banner.show { opacity:1; }
 #draft { left:50%; bottom:110px; transform:translateX(-50%); width:max-content; display:none; gap:10px; z-index:14; align-items:stretch; flex-wrap:wrap; justify-content:center; max-width:94vw; }
