@@ -1,6 +1,10 @@
 import { getNpcDef } from '../sim/content';
+import { dayRating, EVENT_INFO, WEATHER_INFO, type DayEvent, type Weather } from '../sim/dayplan';
 import type { ViewState } from '../sim/view';
 import { dayResults } from '../sim/world';
+import {
+  buyRankTest, heartsFor, MAX_HEARTS, PROJECTS, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
+} from '../save/save';
 
 const el = (html: string, cls = 'ui screen', id?: string): HTMLDivElement => {
   const d = document.createElement('div');
@@ -11,12 +15,20 @@ const el = (html: string, cls = 'ui screen', id?: string): HTMLDivElement => {
 };
 
 const starString = (n: number) => `<span class="stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(3 - n)}</span></span>`;
+const heartString = (n: number) => `<span class="hearts">${'♥'.repeat(n)}<span class="off">${'♥'.repeat(MAX_HEARTS - n)}</span></span>`;
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 export interface MorningOptions {
+  /** What today brings, in words. */
   parcelName: string;
   dayMinutes: number;
   role: 'host' | 'guest';
-  /** Host only: create a room and resolve with the invite link. */
+  dayNumber?: number;
+  /** Known from the seed before the day starts (null for fixed test days). */
+  forecast?: { weather: Weather; event: DayEvent } | null;
+  /** The courier's own save, for the header line. */
+  save?: PlayerSave | null;
+  /** Host only: create a room and resolve with the invite link. Omit on later days (the room is open). */
   onInvite?: () => Promise<string>;
 }
 
@@ -32,12 +44,16 @@ export interface MorningUi {
 /** Morning at the post office, doubling as the lobby for online play. */
 export function showMorning(o: MorningOptions): MorningUi {
   const host = o.role === 'host';
+  const f = o.forecast;
+  const sv = o.save;
   const html = `<div class="card">
     <h1>Onni town</h1>
-    <p class="muted">Morning at the post office</p>
-    <p>Forecast: <b>clear</b></p>
-    <p>Today: <b>${o.parcelName}</b></p>
-    <p class="muted">The day lasts about ${o.dayMinutes} minute${o.dayMinutes === 1 ? '' : 's'}. Read the time from the sky.</p>
+    <p class="muted">${o.dayNumber ? `Day ${o.dayNumber} · ` : ''}Morning at the post office</p>
+    ${sv ? `<p class="muted" id="morning-save">${RANK_NAMES[sv.rank]} · ${sv.warmth} Warmth · ${sv.coins} Coins</p>` : ''}
+    <p>Forecast: <b id="forecast">${f ? WEATHER_INFO[f.weather].name.toLowerCase() : 'clear'}</b>${f ? ` <span class="muted">${WEATHER_INFO[f.weather].blurb}</span>` : ''}</p>
+    ${f && f.event !== 'none' ? `<p>Today: <b id="event">${EVENT_INFO[f.event].name}</b> <span class="muted">${EVENT_INFO[f.event].blurb}</span></p>` : ''}
+    <p>Parcels: <b>${o.parcelName}</b></p>
+    <p class="muted">The day lasts about ${o.dayMinutes} minute${o.dayMinutes === 1 ? '' : 's'}. Read the time from the sky.${f ? ' A Stamp draft opens as you set off (keys 1 / 2 / 3).' : ''}</p>
     <p id="lobby-status" class="muted"></p>
     <div id="invite" style="display:none">
       <p class="muted">Share this link with up to 3 friends:</p>
@@ -46,7 +62,7 @@ export function showMorning(o: MorningOptions): MorningUi {
     </div>
     <p id="roster" class="muted"></p>
     ${host ? `<button class="btn" id="start-day">Start day</button>
-    <button class="btn" id="invite-btn" style="background:#6fa8dc;margin-left:8px">Invite friends</button>
+    ${o.onInvite ? '<button class="btn" id="invite-btn" style="background:#6fa8dc;margin-left:8px">Invite friends</button>' : ''}
     <p class="muted">Enter, F or controller X also starts</p>` : ''}
   </div>`;
   const root = el(html, 'ui screen', 'morning');
@@ -68,7 +84,7 @@ export function showMorning(o: MorningOptions): MorningUi {
 
   if (host) {
     q('#start-day').addEventListener('click', finish);
-    q('#invite-btn').addEventListener('click', async () => {
+    q('#invite-btn')?.addEventListener('click', async () => {
       const btn = q<HTMLButtonElement>('#invite-btn');
       btn.disabled = true;
       q('#lobby-status').textContent = 'Opening the post office doors…';
@@ -107,22 +123,84 @@ export function showNotice(title: string, body: string, button: string, onClick:
   root.querySelector('#notice-btn')!.addEventListener('click', onClick);
 }
 
-export function showResults(state: ViewState, onAgain: () => void, againLabel = 'Play again'): void {
+/** Sunset: the day's deliveries and totals. */
+export function showResults(state: ViewState, onNext: () => void, nextLabel = 'Evening at the post office'): HTMLDivElement {
   const r = dayResults(state);
   const rows = state.deliveries
-    .map((d) => `<div class="row"><span>${getNpcDef(d.npcId).name}</span><span>${starString(d.stars)}${d.golden ? ' <span class="muted">golden hour</span>' : ''}</span></div>`)
+    .map((d) => `<div class="row"><span>${getNpcDef(d.npcId).name}</span><span>${starString(d.stars)}${d.golden ? ' <span class="muted">golden hour</span>' : ''}${d.urgentBonus ? ' <span class="muted">on time!</span>' : ''}</span></div>`)
     .join('');
+  const plan = state.plan;
+  const rating = plan ? dayRating(r.stars, plan.starsForThree) : null;
   const root = el(`<div class="card">
     <h2>Sunset</h2>
     <p class="muted">The day ends wherever you stand.</p>
-    ${rows || '<p class="muted">No deliveries today.</p>'}
-    <hr style="border:0;border-top:1px solid #d8dbe2;margin:12px 0">
+    <div class="list">${rows || '<p class="muted">No deliveries today.</p>'}</div>
+    <hr>
+    ${rating !== null ? `<div class="row"><span>Day rating</span><b id="res-rating">${starString(rating)}</b></div><p class="muted">${r.stars} of ${plan!.starsForThree} stars for a 3-star day</p>` : ''}
     <div class="row"><span>Warmth earned</span><b id="res-warmth">${r.warmth}</b></div>
     <div class="row"><span>Coins from tips</span><b id="res-coins">${r.tips}</b></div>
     <div class="row"><span>Stars</span><b id="res-stars">${r.stars}</b></div>
     <div class="row"><span>Late mail for tomorrow</span><b id="res-late">${r.lateMail}</b></div>
-    <button class="btn" id="play-again">${againLabel}</button>
+    <button class="btn" id="play-again">${nextLabel}</button>
   </div>`, 'ui screen', 'results');
   document.body.appendChild(root);
-  root.querySelector('#play-again')!.addEventListener('click', onAgain);
+  root.querySelector('#play-again')!.addEventListener('click', onNext);
+  return root;
 }
+
+export interface EveningOptions {
+  save: PlayerSave;
+  summary: DaySummary;
+  host: boolean;
+  /** Saves and returns the new save. */
+  onChange: (s: PlayerSave) => void;
+  /** Host: start the next day. Guest: nothing (they wait for the host). */
+  onNext: () => void;
+  nextLabel: string;
+}
+
+/** Evening at the post office: what the day earned, friendships, rank, and the town's restoration board. */
+export function showEvening(o: EveningOptions): { close: () => void; setStatus: (t: string) => void } {
+  let save = o.save;
+  const root = el('', 'ui screen', 'evening');
+  document.body.appendChild(root);
+  let status = '';
+  const render = () => {
+    const sm = o.summary;
+    const heartRows = sm.hearts.map((h) => `<div class="row"><span>${getNpcDef(h.npcId).name}</span><span>${heartString(h.after)}${h.after > h.before ? ' <b>+' + (h.after - h.before) + '</b>' : ''}</span></div>${h.stories.map((t) => `<p class="story">${esc(t)}</p>`).join('')}`).join('');
+    const nextRank = save.rank + 1;
+    const cost = RANK_COST[nextRank];
+    const rankBlock = sm.rankedUp
+      ? `<p class="good" id="ranked-up">Promoted to <b>${RANK_NAMES[sm.rankedUp]}</b>! New: ${RANK_UNLOCKS[sm.rankedUp]}.</p>`
+      : save.rankTest ? '<p class="muted">Your rank test letter waits at the post office tomorrow. Deliver it to rank up.</p>'
+      : cost ? `<button class="btn small" id="rank-btn" ${save.warmth < cost ? 'disabled' : ''}>Take the ${RANK_NAMES[nextRank]} test (${cost} Warmth)</button><p class="muted">Unlocks the ${RANK_UNLOCKS[nextRank]}.</p>` : '<p class="muted">Top rank reached.</p>';
+    const board = PROJECTS.map((p) => {
+      const done = save.town.restored.includes(p.id);
+      return `<div class="project"><b>${p.name}</b> ${done ? '<span class="good" id="restored-' + p.id + '">restored</span>' : ''}<p class="muted">${p.blurb}</p>
+        ${!done && o.host ? `<button class="btn small" id="restore-${p.id}" ${save.warmth < p.cost ? 'disabled' : ''}>Restore (${p.cost} Warmth)</button>` : ''}</div>`;
+    }).join('');
+    root.innerHTML = `<div class="card wide">
+      <h2>Evening at the post office</h2>
+      <div class="row"><span>Earned today</span><b>${sm.warmth} Warmth · ${sm.coins} Coins</b></div>
+      <div class="row"><span>Your purse</span><b id="eve-purse">${save.warmth} Warmth · ${save.coins} Coins</b></div>
+      ${heartRows ? `<h3>Friendships</h3>${heartRows}` : ''}
+      <h3>Courier rank: <span id="eve-rank">${RANK_NAMES[save.rank]}</span></h3>
+      ${rankBlock}
+      <h3>Town restoration</h3>
+      ${o.host ? '' : '<p class="muted">The town belongs to the host\'s save; restore places in your own games.</p>'}
+      ${board}
+      <p class="muted" id="eve-status">${status}</p>
+      ${o.nextLabel ? `<button class="btn" id="next-day">${o.nextLabel}</button>` : ''}
+    </div>`;
+    root.querySelector('#rank-btn')?.addEventListener('click', () => { const s = buyRankTest(save); if (s) { save = s; o.onChange(s); render(); } });
+    for (const p of PROJECTS) root.querySelector(`#restore-${p.id}`)?.addEventListener('click', () => { const s = restore(save, p.id); if (s) { save = s; o.onChange(s); render(); } });
+    root.querySelector('#next-day')?.addEventListener('click', () => o.onNext());
+  };
+  render();
+  return {
+    close: () => root.remove(),
+    setStatus: (t) => { status = t; const n = root.querySelector('#eve-status'); if (n) n.textContent = t; },
+  };
+}
+
+export { heartsFor };

@@ -15,9 +15,9 @@ Deploys to GitHub Pages from `main` via `.github/workflows/deploy.yml` (repo Set
 
 ## Controls
 
-WASD / left stick move · Space / A jump, hold in the air to glide · F / X interact (pick up, deliver, advance dialogue) · G / B drop · Q E / right stick rotate camera in 45° steps.
+WASD / left stick move · Space / A jump, hold in the air to glide (rank 2+) · Shift / LT kick-sled (rank 3) · F / X interact (pick up, deliver, advance dialogue) · G / B drop · hold Mouse / RT throw · 1 2 3 / d-pad pick a Stamp · Q E / right stick rotate camera · Esc settings (free camera, see-through, music volume, art style).
 
-URL options: `?seed=<n>` day seed, `?day=<seconds>` day length (default 180).
+URL options: `?seed=<n>` day seed, `?day=<seconds>` day length (default 900 = 15 minutes), `?weather=clear|fog|snow|gale` and `?event=market|gulls|bridge|lanterns` force today's forecast, `?style=diorama|storybook|cel` (default: Lantern Diorama).
 
 ## Online play (M3)
 
@@ -28,7 +28,15 @@ Click **Invite friends** on the morning screen to copy a share link (`?room=CODE
 
 ## Co-op verbs (M4)
 
-- **Throw:** hold left mouse / right trigger, release to throw; a teammate in front is auto-aimed. **Catch:** Interact while it is in the air.
+- **Throw:** hold left mouse / right trigger, release to throw; a teammate in front is auto-aimed. **Catch:** press or hold Interact while it is in the air.
 - **Two-person parcels (sofa):** Interact to lift one end, a friend Interacts to grab the other; walk the same way. Drop with G / B.
 - **Boost:** stand still holding Interact; a friend who jumps next to you goes much higher.
 - Debug: `?parcels=cake,soup,sofa` chooses the day's parcels.
+
+## Days, Stamps and saves (M5–M7)
+
+- Every day is planned from its seed: weather (clear, fog, snow, gale), one town event (market festival, seagull raid, bridge works, lantern night), and 8–18 parcels scaled to the number of couriers. The morning screen shows the forecast.
+- Stamp drafts: a shared Stamp for the team plus a pick-1-of-3 for each courier when the day starts and after every third delivery. Three Stamps of a kind unlock a synergy.
+- Evening at the post office: Warmth, Coins and friendship hearts are saved in this browser (`localStorage` key `onni.save`). Spend Warmth on a rank test (the letter arrives the next morning) or on restoring the canal café. Unfinished parcels come back as late mail. The host's save decides the town; everyone keeps their own rank and hearts.
+- Solo couriers get a seal pup that follows them and fetches parcels they threw and nobody caught.
+- `?parcels=cake,soup,sofa` still gives the fixed M2–M4 test days (nothing is saved on those).

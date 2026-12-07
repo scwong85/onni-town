@@ -7,7 +7,7 @@
    "fragile"
   ],
   "model": "",
-  "weight": 1,
+  "weight": 3,
   "recipient": "aino_baker"
  },
  {
@@ -18,7 +18,7 @@
    "hot"
   ],
   "model": "",
-  "weight": 1,
+  "weight": 3,
   "recipient": "mrs_pip",
   "startTemp": 1,
   "driftSeconds": 50
@@ -33,5 +33,144 @@
   "model": "",
   "weight": 3,
   "recipient": "old_bram"
+ },
+ {
+  "id": "ice_cream",
+  "name": "Ice cream",
+  "size": "small",
+  "traits": [
+   "cold"
+  ],
+  "model": "",
+  "weight": 2,
+  "startTemp": 0,
+  "driftSeconds": 45
+ },
+ {
+  "id": "flowers",
+  "name": "Bouquet",
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 3
+ },
+ {
+  "id": "fish",
+  "name": "Fresh fish",
+  "size": "medium",
+  "traits": [
+   "cold"
+  ],
+  "model": "",
+  "weight": 2,
+  "startTemp": 0,
+  "driftSeconds": 70
+ },
+ {
+  "id": "bread",
+  "name": "Warm bread",
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "startTemp": 0.9,
+  "driftSeconds": 60
+ },
+ {
+  "id": "coffee",
+  "name": "Coffee",
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "startTemp": 1,
+  "driftSeconds": 35,
+  "requires": "cafe"
+ },
+ {
+  "id": "cello",
+  "name": "Cello",
+  "size": "duo",
+  "traits": [
+   "heavy",
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "wedding_cake",
+  "name": "Wedding cake",
+  "size": "duo",
+  "traits": [
+   "heavy",
+   "fragile"
+  ],
+  "model": "",
+  "weight": 1
+ },
+ {
+  "id": "urgent_letter",
+  "name": "Urgent letter",
+  "size": "small",
+  "traits": [
+   "urgent"
+  ],
+  "model": "",
+  "weight": 3
+ },
+ {
+  "id": "kitten",
+  "name": "Kitten",
+  "size": "small",
+  "traits": [
+   "alive"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "toolbox",
+  "name": "Toolbox",
+  "size": "medium",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "yarn",
+  "name": "Yarn basket",
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 3
+ },
+ {
+  "id": "clock",
+  "name": "Mantel clock",
+  "size": "medium",
+  "traits": [
+   "fragile",
+   "urgent"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "rank_letter",
+  "name": "Rank test letter",
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "rankTest"
  }
 ]

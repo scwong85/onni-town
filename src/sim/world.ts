@@ -1,17 +1,19 @@
 import { TICK_DT, TICK_RATE } from './constants';
 import { getNpcDef, getParcelDef, reactionLines } from './content';
-import { dayFraction, GOLDEN_FRACTION, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
+import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
+import { CLEAR_ENV, envFor, fixedPlan, levelFor, planBoxes, type DayPlan, type Env } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
-import { level, VOID_Y } from './level';
-import { CARRY, isDuo, isThrowable, movementMods } from './carry';
+import { level as baseLevel, VOID_Y, type Level } from './level';
+import { CARRY, isThrowable, movementMods } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
-  applyLanding, carryPoint, driftTemperature, findInteraction, heldParcel, resetParcel, rewardsFor, scoreDelivery, spawnParcels,
+  carryPoint, driftTemperature, findInteraction, heldParcel, landingDamage, parcelsFromPlan, resetParcel, rewardsFor, scoreDelivery,
   temperatureQuality, type ParcelState,
 } from './parcels';
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y } from './physics';
 import { createPlayer, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
+import { MAX_RANK, perksFor, personalOffers, sharedOffer } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
 
@@ -20,6 +22,13 @@ export type { Vec3 };
 
 export interface DeliveryRecord {
   parcelUid: number; npcId: string; stars: number; warmth: number; tip: number; golden: boolean; tick: number;
+  /** Who handed it over (hearts go to them). */
+  playerId: number;
+  defId: string;
+  /** Urgent parcel delivered before noon. */
+  urgentBonus: boolean;
+  /** Rank test letter: whose test it was (-1 otherwise). */
+  forPlayer: number;
 }
 
 export type WorldEvent =
@@ -30,16 +39,32 @@ export type WorldEvent =
   | { tick: number; type: 'splash'; parcelUid: number }
   | { tick: number; type: 'delivered'; playerId: number; record: DeliveryRecord }
   | { tick: number; type: 'goldenHour' }
-  | { tick: number; type: 'sunset' };
+  | { tick: number; type: 'sunset' }
+  | { tick: number; type: 'shared'; stampId: string }
+  | { tick: number; type: 'draft'; playerId: number; round: number; offers: string[] }
+  | { tick: number; type: 'stamp'; playerId: number; stampId: string }
+  | { tick: number; type: 'gull'; parcelUid: number }
+  | { tick: number; type: 'escape'; parcelUid: number }
+  | { tick: number; type: 'shielded'; playerId: number; parcelUid: number }
+  | { tick: number; type: 'petFetch'; parcelUid: number };
+
+/** The solo courier's seal pup (render-visible, sim-owned so it is deterministic). */
+export interface PetState { owner: number; pos: Vec3; vel: Vec3; facing: number; fetching: number }
 
 /** Plain data the renderer and UI read. No engine objects. Events are append-only. */
 export interface WorldState {
   tick: number;
   day: DayState;
+  plan: DayPlan;
   players: PlayerState[];
   parcels: ParcelState[];
   deliveries: DeliveryRecord[];
   events: WorldEvent[];
+  /** The team's shared Stamps. */
+  shared: string[];
+  /** Draft rounds opened so far. */
+  draftRound: number;
+  pet: PetState | null;
 }
 
 export interface World {
@@ -47,13 +72,18 @@ export interface World {
   physics: PhysicsWorld;
   bodies: PlayerBody[];
   rng: () => number;
+  /** Today's level (base level plus the plan's colliders). */
+  level: Level;
+  env: Env;
+  /** beginDay has run. */
+  begun: boolean;
 }
 
-export interface WorldOptions { dayLength?: number; parcels?: readonly string[] }
+export interface WorldOptions { dayLength?: number; parcels?: readonly string[]; plan?: DayPlan }
 
 export async function createWorld(seed: number, playerCount = 1, opts: WorldOptions = {}): Promise<World> {
   await initPhysics();
-  const physics = createPhysics(level);
+  const physics = createPhysics(baseLevel);
   const rng = mulberry32(seed);
   const bodies: PlayerBody[] = [];
   const players: PlayerState[] = [];
@@ -63,15 +93,40 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
     players.push(createPlayer(i, spawn));
   }
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
-  return {
-    state: { tick: 0, day, players, parcels: spawnParcels(rng, level, opts.parcels), deliveries: [], events: [] },
-    physics, bodies, rng,
+  const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
+  const world: World = {
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pet: null },
+    physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false,
   };
+  if (opts.plan) beginDay(world, opts.plan);
+  return world;
 }
+
+/**
+ * Lay out the day from its plan: parcels, weather, event colliders, the pet, the first Stamp draft.
+ * Call once, before the first tick.
+ */
+export function beginDay(world: World, plan: DayPlan): void {
+  if (world.begun) throw new Error('beginDay called twice');
+  world.begun = true;
+  const s = world.state;
+  s.plan = plan;
+  s.day.seed = plan.seed;
+  s.parcels = parcelsFromPlan(plan);
+  world.level = levelFor(plan);
+  world.physics.addBoxes(planBoxes(plan));
+  world.env = envFor(plan);
+  const owner = s.players.find((p) => p.active);
+  s.pet = plan.pet && owner ? { owner: owner.id, pos: { x: owner.pos.x - 1, y: owner.pos.y - CAPSULE_CENTER_Y, z: owner.pos.z + 1 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, fetching: -1 } : null;
+  if (plan.drafts) openDraftRound(world);
+}
+
+const PICKS = [Button.PICK1, Button.PICK2, Button.PICK3] as const;
 
 /** Inputs are indexed by player id; a missing entry means no input. */
 export function update(world: World, inputs: readonly (InputFrame | undefined)[], dt: number = TICK_DT): void {
   const s = world.state;
+  const level = world.level;
   const playing = s.day.phase === 'playing';
 
   s.players.forEach((p, i) => {
@@ -80,21 +135,24 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const edge = (bit: number) => isDown(raw, bit) && (p.buttonsPrev & bit) === 0;
     const interact = edge(Button.INTERACT);
     const drop = edge(Button.DROP);
+    const picked = PICKS.findIndex((b) => edge(b));
     const throwHeld = isDown(raw, Button.THROW);
     const throwReleased = p.throwPrev && !throwHeld;
     p.throwPrev = throwHeld;
     p.buttonsPrev = raw.buttons;
     p.interactBuf = interact ? CATCH_BUFFER : Math.max(0, p.interactBuf - dt);
 
+    if (playing && picked >= 0) pickStamp(s, p, picked);
+
     const locked = !playing || p.scene !== null;
     const active = s.players.filter((q) => q.active);
-    const mods = movementMods(p, active, s.parcels);
+    const mods = movementMods(p, active, s.parcels, p.perks, world.env, level.springboards);
     updatePlayer(p, locked ? emptyInput(s.tick) : raw, dt, world.bodies[i]!, mods);
     if (p.pos.y < VOID_Y) respawn(world, p);
     if (!playing) return;
 
     const held = heldParcel(s.parcels, p.id);
-    if (held && p.landed > 0) applyLanding(held, p.landed);
+    if (held && p.landed > 0) damage(s, p, held, landingDamage(held.defId, p.landed));
 
     // Throw: charge while THROW is held, throw on release.
     const throwable = held && isThrowable(held.defId);
@@ -102,26 +160,34 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (throwable && throwReleased && !p.scene) throwParcel(s, p, held);
     if (!throwHeld || !throwable) p.throwCharge = 0;
 
-    const act = p.scene ? null : findInteraction(s.parcels, level, p, active);
+    const pet = s.pet && s.pet.owner === p.id ? s.pet : null;
+    const petBusy = s.parcels.some((q) => q.pet && !q.delivered);
+    const act = p.scene ? null : findInteraction(s.parcels, level, p, active, { reach: p.perks.catchReach, petFree: Boolean(pet) && !petBusy, petOwner: Boolean(pet) });
     if (p.scene) {
       if (interact) {
         p.scene.line += 1;
         if (p.scene.line >= p.scene.lineCount) p.scene = null;
       }
-    } else if (act?.kind === 'catch' && p.interactBuf > 0 && !(act.parcel.thrownBy === p.id && s.tick - act.parcel.thrownTick < THROW.selfCatchDelay)) {
+    } else if (act?.kind === 'catch' && (p.interactBuf > 0 || isDown(raw, Button.INTERACT)) && !(act.parcel.thrownBy === p.id && s.tick - act.parcel.thrownTick < THROW.selfCatchDelay)) {
       act.parcel.flying = false;
       act.parcel.vel = { x: 0, y: 0, z: 0 };
       act.parcel.holder = p.id;
+      act.parcel.groundTime = 0;
       p.interactBuf = 0;
       s.events.push({ tick: s.tick, type: 'catch', playerId: p.id, parcelUid: act.parcel.uid });
     } else if (interact && act) {
       if (act.kind === 'pickup') {
         act.parcel.holder = p.id;
+        act.parcel.groundTime = 0;
         s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid });
       } else if (act.kind === 'join') {
         act.parcel.holder2 = p.id;
         s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid });
-      } else if (act.kind === 'deliver') deliver(s, p, act.parcel, act.npcId, active);
+      } else if (act.kind === 'petPickup') {
+        act.parcel.pet = true;
+        act.parcel.groundTime = 0;
+        s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid });
+      } else if (act.kind === 'deliver') deliver(world, p, act.parcel, act.npcId);
     } else if (drop && held) {
       release(s, held, p.id, active);
     }
@@ -133,16 +199,24 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     p.boosting = p.boostHold >= CARRY.boostHold;
   });
 
+  if (playing) updatePet(world, dt);
+
   for (const parcel of s.parcels) {
     if (parcel.delivered) continue;
-    driftTemperature(parcel, dt);
+    const holder = parcel.holder !== null ? s.players[parcel.holder] : parcel.holder2 !== null ? s.players[parcel.holder2] : undefined;
+    driftTemperature(parcel, dt, holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1);
     if (parcel.flying) {
-      const r = stepFlight(parcel, level, dt);
-      if (r === 'landed') landUncaught(parcel);
-      else if (r === 'lost') { resetParcel(parcel, level, THROW.lostDamage); s.events.push({ tick: s.tick, type: 'splash', parcelUid: parcel.uid }); }
-    } else if (parcel.holder !== null || parcel.holder2 !== null) {
+      const r = stepFlight(parcel, level, dt, world.env.wind);
+      if (r === 'landed') landUncaught(s, parcel);
+      else if (r === 'lost') { resetParcel(parcel, THROW.lostDamage); s.events.push({ tick: s.tick, type: 'splash', parcelUid: parcel.uid }); }
+    } else if (parcel.pet && s.pet) {
+      parcel.pos = { ...s.pet.pos };
+    } else if (holder) {
       const at = carryPoint(parcel, s.players);
       if (at) parcel.pos = at;
+      if (playing && getParcelDef(parcel.defId).traits.includes('alive')) wriggle(world, parcel);
+    } else if (playing) {
+      groundTick(world, parcel, dt);
     }
   }
 
@@ -152,17 +226,31 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
 }
 
 const CATCH_BUFFER = 0.25;
+/** Seagull raid: seconds a parcel may lie around before a gull takes it. */
+export const GULL_DELAY = 6;
 
 const feetOf = (p: PlayerState): Vec3 => ({ x: p.pos.x, y: p.pos.y - CAPSULE_CENTER_Y, z: p.pos.z });
 
-function landUncaught(parcel: ParcelState): void {
+/** Breakage, unless the courier's Butterfingers Insurance covers it. */
+function damage(s: WorldState, p: PlayerState | undefined, parcel: ParcelState, amount: number): void {
+  if (amount <= 0) return;
+  if (p && p.perks.shield > p.shieldUsed) {
+    p.shieldUsed++;
+    s.events.push({ tick: s.tick, type: 'shielded', playerId: p.id, parcelUid: parcel.uid });
+    return;
+  }
+  parcel.condition = Math.max(0, parcel.condition - amount);
+}
+
+function landUncaught(s: WorldState, parcel: ParcelState): void {
   parcel.flying = false;
-  if (getParcelDef(parcel.defId).traits.includes('fragile')) parcel.condition = Math.max(0, parcel.condition - THROW.landingDamage);
+  parcel.groundTime = 0;
+  if (getParcelDef(parcel.defId).traits.includes('fragile')) damage(s, s.players[parcel.thrownBy], parcel, THROW.landingDamage);
 }
 
 function throwParcel(s: WorldState, p: PlayerState, parcel: ParcelState): void {
   const others = s.players.filter((q) => q.active && q.id !== p.id).map((q) => ({ id: q.id, pos: q.pos, vel: q.vel }));
-  const v = aimThrow(p, p.throwCharge, others);
+  const v = aimThrow(p, p.throwCharge, others, p.perks.throwRange);
   parcel.holder = null;
   parcel.flying = true;
   parcel.vel = v;
@@ -178,33 +266,162 @@ function release(s: WorldState, parcel: ParcelState, playerId: number, active: r
   parcel.holder = null;
   parcel.holder2 = null;
   parcel.pos = at;
+  parcel.groundTime = 0;
   s.events.push({ tick: s.tick, type: 'drop', playerId, parcelUid: parcel.uid });
+}
+
+/** Alive parcels (the kitten) wriggle free now and then and hop away. */
+function wriggle(world: World, parcel: ParcelState): void {
+  parcel.wiggle -= TICK_DT;
+  if (parcel.wiggle > 0) return;
+  const a = world.rng() * Math.PI * 2;
+  parcel.holder = null;
+  parcel.holder2 = null;
+  parcel.flying = true;
+  parcel.thrownBy = -1;
+  parcel.thrownTick = world.state.tick;
+  parcel.pos = { ...parcel.pos, y: parcel.pos.y + 1.2 };
+  parcel.vel = { x: Math.cos(a) * 3.2, y: 5, z: Math.sin(a) * 3.2 };
+  parcel.wiggle = 7 + world.rng() * 6;
+  world.state.events.push({ tick: world.state.tick, type: 'escape', parcelUid: parcel.uid });
+}
+
+/** A parcel lying on the ground: on a seagull raid, a gull carries it off a few metres. */
+function groundTick(world: World, parcel: ParcelState, dt: number): void {
+  const s = world.state;
+  const moved = Math.hypot(parcel.pos.x - parcel.spawn.x, parcel.pos.z - parcel.spawn.z) > 1;
+  parcel.groundTime = moved ? parcel.groundTime + dt : 0;
+  if (s.plan.event !== 'gulls' || parcel.groundTime < GULL_DELAY) return;
+  const a = world.rng() * Math.PI * 2, d = 3 + world.rng() * 5;
+  let x = Math.max(-46, Math.min(46, parcel.pos.x + Math.cos(a) * d));
+  let z = parcel.pos.z + Math.sin(a) * d;
+  if (z < -21.5 && z > -36.5) z = parcel.pos.z > -29 ? -19 : -39; // not into the canal
+  z = Math.max(-106, Math.min(48, z));
+  // land on top of whatever is there (roofs count: gulls are like that)
+  let y = 0;
+  for (const b of world.level.boxes) {
+    if (b.visual) continue;
+    if (Math.abs(x - b.pos[0]) < b.size[0] / 2 && Math.abs(z - b.pos[2]) < b.size[2] / 2) y = Math.max(y, b.pos[1] + b.size[1] / 2);
+  }
+  if (y > 3) { x = parcel.pos.x; z = parcel.pos.z; y = parcel.pos.y; } // not onto a tall roof after all
+  parcel.pos = { x, y, z };
+  parcel.groundTime = 0;
+  s.events.push({ tick: s.tick, type: 'gull', parcelUid: parcel.uid });
+}
+
+const PET = { speed: 7.5, follow: 1.6, grab: 0.8 } as const;
+
+/** The pet trots after its courier and fetches parcels they threw that nobody caught. */
+function updatePet(world: World, dt: number): void {
+  const s = world.state;
+  const pet = s.pet;
+  if (!pet) return;
+  const owner = s.players[pet.owner];
+  if (!owner || !owner.active) return;
+  const carrying = s.parcels.some((q) => q.pet && !q.delivered);
+  if (pet.fetching < 0 && !carrying) {
+    const stray = s.parcels.find((q) => !q.delivered && !q.flying && !q.pet && q.holder === null && q.thrownBy === owner.id && q.groundTime > 0.4 &&
+      Math.hypot(q.pos.x - owner.pos.x, q.pos.z - owner.pos.z) < 25);
+    if (stray) pet.fetching = stray.uid;
+  }
+  const goal = s.parcels.find((q) => q.uid === pet.fetching);
+  if (goal && (goal.holder !== null || goal.flying || goal.delivered || goal.pet)) pet.fetching = -1;
+  let tx: number, tz: number, ty: number, stop: number;
+  if (pet.fetching >= 0 && goal) { tx = goal.pos.x; tz = goal.pos.z; ty = goal.pos.y; stop = 0.1; }
+  else {
+    const f = feetOf(owner);
+    tx = f.x - Math.sin(owner.facing) * PET.follow; tz = f.z - Math.cos(owner.facing) * PET.follow; ty = f.y; stop = 0.4;
+  }
+  const dx = tx - pet.pos.x, dz = tz - pet.pos.z, d = Math.hypot(dx, dz);
+  if (d > 18 && pet.fetching < 0) { pet.pos = { x: tx, y: ty, z: tz }; return; } // lost: hop back to heel
+  const speed = Math.min(PET.speed, Math.max(0, d - stop) / dt);
+  pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
+  pet.pos = { x: pet.pos.x + pet.vel.x * dt, y: pet.pos.y + (ty - pet.pos.y) * Math.min(1, dt * 10), z: pet.pos.z + pet.vel.z * dt };
+  if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
+  if (goal && pet.fetching >= 0 && d <= PET.grab) {
+    goal.pet = true;
+    goal.groundTime = 0;
+    pet.fetching = -1;
+    s.events.push({ tick: s.tick, type: 'petFetch', parcelUid: goal.uid });
+  }
 }
 
 /** A courier fell into the canal: back to the spawn point; whatever they held returns to its spawn. */
 function respawn(world: World, p: PlayerState): void {
   const held = heldParcel(world.state.parcels, p.id);
-  if (held) { resetParcel(held, level, THROW.lostDamage); world.state.events.push({ tick: world.state.tick, type: 'splash', parcelUid: held.uid }); }
+  if (held) { resetParcel(held, THROW.lostDamage); world.state.events.push({ tick: world.state.tick, type: 'splash', parcelUid: held.uid }); }
   teleportPlayer(world, p.id, spawnFor(p.id));
 }
 
-function deliver(s: WorldState, p: PlayerState, parcel: ParcelState, npcId: string, active: readonly PlayerState[]): void {
-  const golden = isGoldenHour(dayFraction(s.tick, s.day.dayLength));
-  const stars = scoreDelivery({ condition: parcel.condition, temperatureQuality: temperatureQuality(parcel.defId, parcel.temperature), onTime: true });
-  const { warmth, tip } = rewardsFor(stars, golden);
+/** Before noon. */
+export const isMorning = (tick: number, dayLength: number) => dayFraction(tick, dayLength) < 0.5;
+
+function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: string): void {
+  const s = world.state;
+  const golden = isGoldenHour(dayFraction(s.tick, s.day.dayLength), s.plan.goldenFraction);
+  const def = getParcelDef(parcel.defId);
+  let stars: number = scoreDelivery({ condition: parcel.condition, temperatureQuality: temperatureQuality(parcel.defId, parcel.temperature), onTime: true });
+  if (stars === 0 && p.perks.sweetTalk >= 1) stars = 1;
+  const urgentBonus = def.traits.includes('urgent') && isMorning(s.tick, s.day.dayLength);
+  const tipMul = p.perks.tips * (s.plan.event === 'market' ? 1.5 : 1) * (urgentBonus ? 2 : 1);
+  const r = rewardsFor(stars, golden, tipMul);
   parcel.holder = null;
   parcel.holder2 = null;
+  parcel.pet = false;
   parcel.delivered = true;
-  const record: DeliveryRecord = { parcelUid: parcel.uid, npcId, stars, warmth, tip, golden, tick: s.tick };
+  const record: DeliveryRecord = {
+    parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? 1 : 0), tip: r.tip, golden, tick: s.tick,
+    playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer,
+  };
   s.deliveries.push(record);
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });
   p.scene = { npcId, stars, line: 0, lineCount: Math.max(1, reactionLines(getNpcDef(npcId), stars).length) };
+  if (s.plan.drafts && s.deliveries.length % 3 === 0) openDraftRound(world);
+}
+
+// ---- Stamps ------------------------------------------------------------------------------------
+
+export function refreshPerks(s: WorldState, p: PlayerState): void {
+  p.perks = perksFor([...p.stamps, ...s.shared], p.rank);
+}
+
+function offerTo(s: WorldState, p: PlayerState, round: number): void {
+  const offers = personalOffers(s.plan.seed, round, p.id, [...p.stamps, ...s.shared], p.rank);
+  if (!offers.length) return;
+  p.drafts.push({ round, offers });
+  s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round, offers });
+}
+
+/** A draft: one shared Stamp for the team, and a pick-1-of-3 personal offer for every courier. */
+export function openDraftRound(world: World): void {
+  const s = world.state;
+  const round = s.draftRound++;
+  const shared = sharedOffer(s.plan.seed, round, [...s.shared, ...s.players.flatMap((p) => p.stamps)]);
+  if (shared) {
+    s.shared.push(shared);
+    s.events.push({ tick: s.tick, type: 'shared', stampId: shared });
+  }
+  for (const p of s.players) {
+    if (!p.active) continue;
+    refreshPerks(s, p);
+    offerTo(s, p, round);
+  }
+}
+
+function pickStamp(s: WorldState, p: PlayerState, index: number): void {
+  const d = p.drafts[0];
+  if (!d || index >= d.offers.length) return;
+  const id = d.offers[index]!;
+  p.drafts.shift();
+  if (!p.stamps.includes(id) && !s.shared.includes(id)) p.stamps.push(id);
+  refreshPerks(s, p);
+  s.events.push({ tick: s.tick, type: 'stamp', playerId: p.id, stampId: id });
 }
 
 function advanceClock(s: WorldState): void {
   if (s.day.phase !== 'playing') return;
   const f = dayFraction(s.tick, s.day.dayLength);
-  if (!s.day.goldenAnnounced && f >= 1 - GOLDEN_FRACTION) {
+  if (!s.day.goldenAnnounced && f >= 1 - s.plan.goldenFraction) {
     s.day.goldenAnnounced = true;
     s.events.push({ tick: s.tick, type: 'goldenHour' });
   }
@@ -225,7 +442,7 @@ export function dayResults(s: Pick<ViewState, 'deliveries' | 'parcels'>): DayRes
     stars: s.deliveries.reduce((a, d) => a + d.stars, 0),
     warmth: s.deliveries.reduce((a, d) => a + d.warmth, 0),
     tips: s.deliveries.reduce((a, d) => a + d.tip, 0),
-    lateMail: s.parcels.filter((p) => !p.delivered).length,
+    lateMail: s.parcels.filter((p) => !p.delivered && p.defId !== 'rank_letter').length,
   };
 }
 
@@ -238,20 +455,40 @@ export function teleportPlayer(world: World, id: number, pos: Vec3): void {
 
 export const MAX_PLAYERS = 4;
 
-const spawnFor = (i: number): Vec3 => ({ x: level.spawn[0] + i * 1.5, y: level.spawn[1], z: level.spawn[2] });
+export const spawnFor = (i: number): Vec3 => ({ x: baseLevel.spawn[0] + i * 1.5, y: baseLevel.spawn[1], z: baseLevel.spawn[2] });
 
-/** Add a player in the first free slot (ids stay within 0..MAX_PLAYERS-1). Returns the id, or -1 if full. */
-export function addPlayer(world: World, name?: string): number {
+/**
+ * Add a player in the first free slot, or in slot `at` (ids stay within 0..MAX_PLAYERS-1).
+ * Returns the id, or -1 if full.
+ */
+export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: number): number {
   const s = world.state;
-  let id = s.players.findIndex((p) => !p.active);
+  let id = at ?? s.players.findIndex((p) => !p.active);
+  if (at !== undefined && s.players[at]?.active) return -1;
   if (id === -1) {
     if (s.players.length >= MAX_PLAYERS) return -1;
     id = s.players.length;
   }
+  if (id >= MAX_PLAYERS) return -1;
+  while (s.players.length < id) {
+    const k = s.players.length;
+    s.players.push({ ...createPlayer(k, spawnFor(k)), active: false });
+  }
   const spawn = spawnFor(id);
   world.bodies[id] = world.physics.addPlayer(spawn);
-  s.players[id] = createPlayer(id, spawn, name);
+  s.players[id] = createPlayer(id, spawn, name, rank);
+  const p = s.players[id]!;
+  refreshPerks(s, p);
+  if (s.plan.drafts && s.draftRound > 0 && s.day.phase === 'playing') offerTo(s, p, s.draftRound - 1);
   return id;
+}
+
+/** Change a courier's rank (from their save) before the day starts. */
+export function setRank(world: World, id: number, rank: number): void {
+  const p = world.state.players[id];
+  if (!p) return;
+  p.rank = rank;
+  refreshPerks(world.state, p);
 }
 
 /** Remove a player: any parcel they carried drops where they stood. */
@@ -263,9 +500,11 @@ export function removePlayer(world: World, id: number): void {
   world.bodies[id]!.remove();
   p.active = false;
   p.scene = null;
+  p.drafts = [];
 }
 
-/** Choose the day's parcels (before the first tick). */
+/** Choose the day's parcels for a fixed test day (before the first tick). */
 export function setParcels(world: World, ids: readonly string[]): void {
-  world.state.parcels = spawnParcels(world.rng, level, ids);
+  world.state.plan = fixedPlan(world.state.day.seed, ids, world.rng, world.state.players.filter((p) => p.active).length);
+  world.state.parcels = parcelsFromPlan(world.state.plan);
 }

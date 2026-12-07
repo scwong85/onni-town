@@ -8,6 +8,10 @@ export const Button = {
   MAP: 1 << 5,
   PING: 1 << 6,
   MENU: 1 << 7,
+  /** Stamp draft choices. */
+  PICK1: 1 << 8,
+  PICK2: 1 << 9,
+  PICK3: 1 << 10,
 } as const;
 
 export interface InputFrame {

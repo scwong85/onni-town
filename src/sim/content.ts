@@ -10,16 +10,27 @@ export interface ParcelDef {
   recipient?: string;
   /** Hot/cold parcels: starting temperature and seconds to drift to room temperature. */
   startTemp?: number; driftSeconds?: number;
+  /** Only appears once this town place is restored. */
+  requires?: string;
+  /** Not drawn for ordinary days (the rank test letter). */
+  special?: 'rankTest';
 }
 
 export interface NpcDef {
-  id: string; name: string; district: string; homeSpawn: string; likes: ParcelTrait[];
+  id: string; name: string; title: string; district: string; homeSpawn: string; likes: ParcelTrait[];
+  /** Render colours. */
+  look: { hair: string; coat: string; skin: string };
+  /** Only in town once this place is restored. */
+  requires?: string;
   lines: { stars: 0 | 1 | 2 | 3; text: string }[];
-  heartRewards: { hearts: number; unlock: string }[];
+  heartRewards: { hearts: number; unlock: string; text: string }[];
 }
 
-export const parcelDefs = parcelData as ParcelDef[];
-export const npcDefs = npcData as NpcDef[];
+export const parcelDefs = parcelData as unknown as ParcelDef[];
+export const npcDefs = npcData as unknown as NpcDef[];
+
+/** Is this NPC / parcel in town, given the restored places? */
+export const isAvailable = (d: { requires?: string }, restored: readonly string[]): boolean => !d.requires || restored.includes(d.requires);
 
 export const getParcelDef = (id: string): ParcelDef => {
   const d = parcelDefs.find((p) => p.id === id);

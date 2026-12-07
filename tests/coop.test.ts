@@ -59,6 +59,22 @@ describe('throw and catch', () => {
     expect(getNpcDef('mrs_pip').name).toBe('Mrs Pip');
   });
 
+  it('holding Interact while the parcel flies in also catches it', async () => {
+    const w = await two(['soup']);
+    near(w, 0, 'soup');
+    tap(w, 0, Button.INTERACT);
+    stand(w, 0, 0, -21); stand(w, 1, 0, -37, 0);
+    step(w, 5);
+    P(w, 0).facing = Math.PI;
+    step(w, 30, (_, i) => (i === 0 ? { buttons: Button.THROW } : i === 1 ? { buttons: Button.INTERACT } : {}));
+    let caught = false;
+    for (let t = 0; t < 180 && !caught; t++) {
+      step(w, 1, (_, i) => (i === 1 ? { buttons: Button.INTERACT } : {}));
+      caught = parcel(w, 'soup').holder === 1;
+    }
+    expect(caught).toBe(true);
+  });
+
   it('an uncaught throw lands and damages a fragile parcel; falling into the canal sends the parcel home', async () => {
     const w = await two(['cake', 'soup']);
     near(w, 0, 'cake'); tap(w, 0, Button.INTERACT);

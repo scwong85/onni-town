@@ -1,7 +1,11 @@
 import type { PeerId, Transport } from './transport';
 
 const BEAT_MS = 500;
-const TIMEOUT_MS = 2000;
+/**
+ * Silence before a peer counts as gone. Generous: a page on a slow CI runner can block its main thread for
+ * seconds while loading the town or compiling shaders. Pages that close send 'bye' and leave at once.
+ */
+const TIMEOUT_MS = 10_000;
 
 type Wire =
   | { k: 'hi'; from: PeerId }

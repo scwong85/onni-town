@@ -2,16 +2,21 @@
  {
   "id": "aino_baker",
   "name": "Aino",
+  "title": "the baker",
   "district": "harbour",
   "homeSpawn": "aino_home",
   "likes": [
    "fragile"
   ],
-  "heartRewards": [],
+  "look": {
+   "hair": "#e0a060",
+   "coat": "#f2c6d0",
+   "skin": "#ffe0c8"
+  },
   "lines": [
    {
     "stars": 3,
-    "text": "Oh! It's perfect. Not a single crumb out of place!"
+    "text": "Oh! It's perfect. Not a crumb out of place!"
    },
    {
     "stars": 3,
@@ -23,15 +28,15 @@
    },
    {
     "stars": 2,
-    "text": "I'll cut you the first slice."
+    "text": "I'll save you the first slice."
    },
    {
     "stars": 1,
-    "text": "Ah. It's... more of a cake pile now."
+    "text": "Ah. It's... more of a pile now."
    },
    {
     "stars": 1,
-    "text": "Still tastes the same, I'm sure. Thank you!"
+    "text": "Still the thought that counts. Thank you!"
    },
    {
     "stars": 0,
@@ -45,21 +50,43 @@
     "stars": 0,
     "text": "Thank you for trying. Truly."
    }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Aino tells you she bakes one extra bun every morning, just in case a courier looks hungry."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Aino shows you her grandmother's recipe book, flour on every page."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Aino names a cinnamon bun after you. It sells out by noon."
+   }
   ]
  },
  {
   "id": "old_bram",
   "name": "Bram",
+  "title": "the retired sailor",
   "district": "harbour",
   "homeSpawn": "old_bram_home",
   "likes": [
    "heavy"
   ],
-  "heartRewards": [],
+  "look": {
+   "hair": "#d8d8d8",
+   "coat": "#3f5f7f",
+   "skin": "#f0c8a8"
+  },
   "lines": [
    {
     "stars": 3,
-    "text": "Not a scratch! You two carried that like a pair of swans."
+    "text": "Not a scratch! Carried like a pair of swans."
    },
    {
     "stars": 3,
@@ -71,67 +98,569 @@
    },
    {
     "stars": 2,
-    "text": "Good work, both of you."
+    "text": "Good work, good work."
    },
    {
     "stars": 1,
-    "text": "It's a sofa. I think. Mostly."
+    "text": "It's in one piece. Mostly."
    },
    {
     "stars": 1,
-    "text": "I'll sit on it carefully."
+    "text": "I'll treat it gently from now on."
    },
    {
     "stars": 0,
-    "text": "Was it supposed to be flat?"
+    "text": "Was it supposed to look like that?"
    },
    {
     "stars": 0,
-    "text": "You two should walk in step next time."
+    "text": "Walk in step next time, eh?"
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Bram points at a ship in a bottle: \"That one I sailed. Rounder in real life.\""
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Bram teaches you a knot that he swears can hold a whale."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Bram gives you his old compass. It points at the post office, somehow."
    }
   ]
  },
  {
   "id": "mrs_pip",
   "name": "Mrs Pip",
-  "district": "harbour",
+  "title": "of the far bank",
+  "district": "oldtown",
   "homeSpawn": "mrs_pip_home",
   "likes": [
    "hot"
   ],
-  "heartRewards": [],
+  "look": {
+   "hair": "#b0a0c8",
+   "coat": "#c8a0a0",
+   "skin": "#ffe0c8"
+  },
   "lines": [
    {
     "stars": 3,
-    "text": "Still steaming! Did you throw it across the canal?"
+    "text": "Perfect! Did you fly it across the canal?"
    },
    {
     "stars": 3,
-    "text": "Perfect. Warm hands, warm heart."
+    "text": "Warm hands, warm heart."
    },
    {
     "stars": 2,
-    "text": "Pleasantly warm. Thank you!"
+    "text": "Lovely. Thank you, dear!"
    },
    {
     "stars": 2,
-    "text": "A little cooler than I hoped, but lovely."
+    "text": "A little later than I hoped, but lovely."
    },
    {
     "stars": 1,
-    "text": "Lukewarm soup. Well, it's the thought."
+    "text": "It's had an adventure, hasn't it."
    },
    {
     "stars": 1,
-    "text": "I'll put it back on the stove."
+    "text": "I'll fix it up on the stove."
    },
    {
     "stars": 0,
-    "text": "This is a very cold, very sad soup."
+    "text": "Oh dear. Oh dear oh dear."
    },
    {
     "stars": 0,
     "text": "Did it take the long way round?"
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Mrs Pip knits you a tiny scarf for your parcels."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Mrs Pip tells you the canal froze solid the winter she met Mr Pip."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Mrs Pip keeps a chair by her window just for watching couriers glide by."
+   }
+  ]
+ },
+ {
+  "id": "halla_post",
+  "name": "Halla",
+  "title": "the postmaster",
+  "district": "harbour",
+  "homeSpawn": "halla_home",
+  "likes": [
+   "urgent"
+  ],
+  "look": {
+   "hair": "#5a3f32",
+   "coat": "#d9506a",
+   "skin": "#f0c8a8"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Textbook delivery. I'll write it in the ledger."
+   },
+   {
+    "stars": 3,
+    "text": "Sharp work, courier!"
+   },
+   {
+    "stars": 2,
+    "text": "Good. The ledger approves."
+   },
+   {
+    "stars": 2,
+    "text": "Not bad at all."
+   },
+   {
+    "stars": 1,
+    "text": "It arrived. That counts for something."
+   },
+   {
+    "stars": 1,
+    "text": "We'll practise the corners."
+   },
+   {
+    "stars": 0,
+    "text": "Hmm. I'll file this under 'learning'."
+   },
+   {
+    "stars": 0,
+    "text": "Every courier has a day like this."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Halla shows you the first stamp the post office ever printed: a gull with a letter."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Halla admits she once glided off the clock tower. Once."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Halla pins your photo on the \"Couriers of the Year\" board."
+   }
+  ]
+ },
+ {
+  "id": "eino_fisher",
+  "name": "Eino",
+  "title": "the fisher",
+  "district": "harbour",
+  "homeSpawn": "eino_home",
+  "likes": [
+   "cold"
+  ],
+  "look": {
+   "hair": "#7a5a45",
+   "coat": "#e8b04a",
+   "skin": "#e8b898"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Fresh as the morning tide!"
+   },
+   {
+    "stars": 3,
+    "text": "You're quicker than a herring."
+   },
+   {
+    "stars": 2,
+    "text": "Good catch, that one."
+   },
+   {
+    "stars": 2,
+    "text": "That'll do, that'll do."
+   },
+   {
+    "stars": 1,
+    "text": "Bit soggy. Like everything round here."
+   },
+   {
+    "stars": 1,
+    "text": "Thanks, courier."
+   },
+   {
+    "stars": 0,
+    "text": "Did the gulls get to it first?"
+   },
+   {
+    "stars": 0,
+    "text": "Ah well. Tomorrow's another tide."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Eino shows you where the ducks hide when it rains."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Eino lets you ring the harbour bell at sunset."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Eino names his new boat the Swift Parcel."
+   }
+  ]
+ },
+ {
+  "id": "saga_florist",
+  "name": "Saga",
+  "title": "the florist",
+  "district": "harbour",
+  "homeSpawn": "saga_home",
+  "likes": [
+   "fragile"
+  ],
+  "look": {
+   "hair": "#d96a8a",
+   "coat": "#8fc48a",
+   "skin": "#ffe0c8"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Every petal where it should be!"
+   },
+   {
+    "stars": 3,
+    "text": "You carry things like they're made of light."
+   },
+   {
+    "stars": 2,
+    "text": "Lovely! Just a little windswept."
+   },
+   {
+    "stars": 2,
+    "text": "Thank you, it brightens the stall."
+   },
+   {
+    "stars": 1,
+    "text": "It's... rustic now."
+   },
+   {
+    "stars": 1,
+    "text": "I'll find a vase that hides it."
+   },
+   {
+    "stars": 0,
+    "text": "Oh. It's compost now. Lovely compost."
+   },
+   {
+    "stars": 0,
+    "text": "Never mind. Flowers grow back."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Saga tucks a daisy behind your ear."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Saga tells you every flower in the square has a name."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Saga plants a flowerbed shaped like a postage stamp."
+   }
+  ]
+ },
+ {
+  "id": "ilmari_clock",
+  "name": "Ilmari",
+  "title": "the clockmaker",
+  "district": "oldtown",
+  "homeSpawn": "ilmari_home",
+  "likes": [
+   "urgent"
+  ],
+  "look": {
+   "hair": "#a0a0a0",
+   "coat": "#6a5a8a",
+   "skin": "#f0c8a8"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Right on time. Precisely."
+   },
+   {
+    "stars": 3,
+    "text": "Tick, tock, perfect."
+   },
+   {
+    "stars": 2,
+    "text": "Two minutes late. Acceptable."
+   },
+   {
+    "stars": 2,
+    "text": "Thank you, courier."
+   },
+   {
+    "stars": 1,
+    "text": "Hm. Some gears are loose."
+   },
+   {
+    "stars": 1,
+    "text": "I'll tinker with it."
+   },
+   {
+    "stars": 0,
+    "text": "Time is kind. I'll fix it."
+   },
+   {
+    "stars": 0,
+    "text": "It's ticking. Sort of."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Ilmari lets you peek inside the clock tower: so many gears."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Ilmari says the clock runs a minute fast so nobody is ever late."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Ilmari engraves your name on a tiny bell in the tower."
+   }
+  ]
+ },
+ {
+  "id": "kaisu_knit",
+  "name": "Kaisu",
+  "title": "the knitter on the hill",
+  "district": "oldtown",
+  "homeSpawn": "kaisu_home",
+  "likes": [
+   "cold"
+  ],
+  "look": {
+   "hair": "#f0d080",
+   "coat": "#6aa0c8",
+   "skin": "#ffe0c8"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "All the way up the hill, and perfect!"
+   },
+   {
+    "stars": 3,
+    "text": "You've earned a cup of cocoa."
+   },
+   {
+    "stars": 2,
+    "text": "Thank you! The view's worth the climb, isn't it?"
+   },
+   {
+    "stars": 2,
+    "text": "Lovely, dear."
+   },
+   {
+    "stars": 1,
+    "text": "A bit bumped from the stairs."
+   },
+   {
+    "stars": 1,
+    "text": "Still very welcome."
+   },
+   {
+    "stars": 0,
+    "text": "The hill wins sometimes."
+   },
+   {
+    "stars": 0,
+    "text": "Sit down and catch your breath."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Kaisu measures your neck for a scarf. \"For the gale days.\""
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Kaisu shows you the whole town from her window. Your route glows in your mind."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Kaisu knits a scarf in post-office red, with your initials."
+   }
+  ]
+ },
+ {
+  "id": "vesa_teacher",
+  "name": "Vesa",
+  "title": "the teacher",
+  "district": "oldtown",
+  "homeSpawn": "vesa_home",
+  "likes": [
+   "fragile"
+  ],
+  "look": {
+   "hair": "#3f2f2f",
+   "coat": "#8a9a5a",
+   "skin": "#d8a888"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Full marks!"
+   },
+   {
+    "stars": 3,
+    "text": "The children will love it."
+   },
+   {
+    "stars": 2,
+    "text": "A solid B plus."
+   },
+   {
+    "stars": 2,
+    "text": "Thank you, courier."
+   },
+   {
+    "stars": 1,
+    "text": "We'll call it a learning experience."
+   },
+   {
+    "stars": 1,
+    "text": "Still, thank you."
+   },
+   {
+    "stars": 0,
+    "text": "Hmm. Show your working next time."
+   },
+   {
+    "stars": 0,
+    "text": "Everyone starts somewhere."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Vesa's class drew you gliding over the canal."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Vesa asks you to give a talk on parcel safety. You mostly talk about gliding."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "The school names its relay race after you."
+   }
+  ]
+ },
+ {
+  "id": "noora_barista",
+  "name": "Noora",
+  "title": "the barista",
+  "district": "oldtown",
+  "homeSpawn": "noora_home",
+  "likes": [
+   "hot"
+  ],
+  "requires": "cafe",
+  "look": {
+   "hair": "#2f2f3f",
+   "coat": "#c88a5a",
+   "skin": "#e8b898"
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Perfect. The caf\u00e9 thanks you!"
+   },
+   {
+    "stars": 3,
+    "text": "Coffee on the house, any time."
+   },
+   {
+    "stars": 2,
+    "text": "Nice and toasty. Thanks!"
+   },
+   {
+    "stars": 2,
+    "text": "The regulars will be happy."
+   },
+   {
+    "stars": 1,
+    "text": "A little lukewarm, but cheerful."
+   },
+   {
+    "stars": 1,
+    "text": "Thanks, courier."
+   },
+   {
+    "stars": 0,
+    "text": "We'll just reheat it. No harm done."
+   },
+   {
+    "stars": 0,
+    "text": "The caf\u00e9 forgives everything."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Noora says the caf\u00e9 only reopened because of the couriers."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Noora draws a gull in your coffee foam."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "The caf\u00e9 adds a drink called the Golden Hour. It glows a little."
    }
   ]
  }

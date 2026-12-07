@@ -1,15 +1,18 @@
-import type { InputFrame } from '../sim/input';
 import { movementMods } from '../sim/carry';
-import { level } from '../sim/level';
+import { getParcelDef } from '../sim/content';
+import { envFor, levelFor, type DayPlan } from '../sim/dayplan';
+import type { InputFrame } from '../sim/input';
+import { level as baseLevel, type Level } from '../sim/level';
 import type { Scene } from '../sim/players';
+import { MAX_RANK, perksFor } from '../sim/stamps';
 import type { Vec3 } from '../sim/types';
-import type { ViewParcel, ViewPlayer, ViewState } from '../sim/view';
+import type { ViewParcel, ViewPet, ViewPlayer, ViewState } from '../sim/view';
 import type { DeliveryRecord, WorldEvent } from '../sim/world';
 import { SnapshotInterpolator } from './interpolation';
 import { Predictor } from './prediction';
 import {
   decodeSnapshot, encodeInputs, INPUT_REDUNDANCY, isReliableMsg, packetKind, PROTOCOL_VERSION,
-  type ParcelInfo, type RosterEntry, type SnapPlayer,
+  type Profile, type RosterEntry, type SnapPlayer,
 } from './protocol';
 import type { FrameView, Session } from './session';
 import type { PeerId, Transport } from './transport';
@@ -17,10 +20,6 @@ import type { PeerId, Transport } from './transport';
 export type GuestPhase = 'connecting' | 'lobby' | 'playing' | 'ended' | 'hostLeft' | 'rejected';
 
 const HELLO_RETRY_MS = 1000;
-const spawnOf = (defId: string): Vec3 => {
-  const [x, y, z] = level.parcels[defId] ?? level.parcels.cake!;
-  return { x, y, z };
-};
 
 /** Guest: sends inputs, predicts its own courier, renders everything else from host snapshots. */
 export class GuestSession implements Session {
@@ -29,12 +28,19 @@ export class GuestSession implements Session {
   rejectReason: 'full' | 'version' | null = null;
   localId = -1;
   roster: RosterEntry[] = [];
-  readonly events: WorldEvent[] = [];
+  /** Today's events (cleared when the next day starts). */
+  events: WorldEvent[] = [];
+  /** Days started in this session, as the host counts them. */
+  day = 0;
 
   private hostId: PeerId | null = null;
   private dayLength = 180;
-  private parcelInfo: ParcelInfo[] = [];
+  private plan: DayPlan | null = null;
+  private level: Level = baseLevel;
   private deliveries: DeliveryRecord[] = [];
+  private shared: string[] = [];
+  private stamps = new Map<number, string[]>();
+  private drafts: { round: number; offers: string[] }[] = [];
   private interp = new SnapshotInterpolator();
   private predictor: Predictor | null = null;
   private seq = 0;
@@ -45,7 +51,7 @@ export class GuestSession implements Session {
   private ended = false;
   snapshotsReceived = 0;
 
-  constructor(private transport: Transport, private opts: { name: string; now: () => number }) {
+  constructor(private transport: Transport, private opts: { name: string; now: () => number; profile?: Profile }) {
     transport.onPeerJoin((id) => this.sendHello(id));
     transport.onPeerLeave((id) => { if (id === this.hostId) this.phase = 'hostLeft'; });
     transport.onReliable((from, msg) => this.onReliable(from, msg));
@@ -56,9 +62,34 @@ export class GuestSession implements Session {
   get hostLeft(): boolean { return this.phase === 'hostLeft'; }
   get prediction(): Predictor | null { return this.predictor; }
   get resyncs(): number { return this.interp.hardResyncs; }
+  private get profile(): Profile { return this.opts.profile ?? { rank: MAX_RANK, rankTest: false }; }
+  private get rank(): number { return this.roster.find((r) => r.id === this.localId)?.rank ?? this.profile.rank; }
+
+  /** Tell the host about a changed save (rank, rank test) for the next day. */
+  setProfile(p: Profile): void {
+    this.opts.profile = p;
+    if (this.hostId !== null) this.transport.sendReliable(this.hostId, { t: 'profile', profile: p });
+  }
 
   private sendHello(to: PeerId | null): void {
-    this.transport.sendReliable(to, { t: 'hello', v: PROTOCOL_VERSION, name: this.opts.name });
+    this.transport.sendReliable(to, { t: 'hello', v: PROTOCOL_VERSION, name: this.opts.name, profile: this.profile });
+  }
+
+  /** A new day (first or next): forget yesterday. */
+  private beginDay(plan: DayPlan, dayLength: number, day: number): void {
+    this.plan = plan;
+    this.level = levelFor(plan);
+    this.dayLength = dayLength;
+    this.day = day;
+    this.events = [];
+    this.deliveries = [];
+    this.shared = [];
+    this.stamps.clear();
+    this.drafts = [];
+    this.interp = new SnapshotInterpolator();
+    this.predictor = null;
+    this.lastSelf = undefined;
+    this.ended = false;
   }
 
   private onReliable(from: PeerId, raw: unknown): void {
@@ -68,10 +99,15 @@ export class GuestSession implements Session {
         if (this.hostId !== null) return;
         this.hostId = from;
         this.localId = raw.pid;
-        this.dayLength = raw.dayLength;
-        this.parcelInfo = raw.parcels;
-        this.deliveries = [...raw.deliveries];
         this.roster = raw.roster;
+        this.dayLength = raw.dayLength;
+        if (raw.plan) {
+          this.beginDay(raw.plan, raw.dayLength, raw.day);
+          this.deliveries = [...raw.deliveries];
+          this.shared = [...raw.shared];
+          for (const [id, st] of Object.entries(raw.stamps)) this.stamps.set(Number(id), [...st]);
+          this.drafts = raw.drafts.map((d) => ({ round: d.round, offers: [...d.offers] }));
+        }
         this.phase = raw.started ? 'playing' : 'lobby';
         break;
       case 'reject':
@@ -82,38 +118,53 @@ export class GuestSession implements Session {
         if (from === this.hostId) this.roster = raw.roster;
         break;
       case 'start':
-        if (from === this.hostId && this.phase === 'lobby') { this.parcelInfo = raw.parcels; this.phase = 'playing'; }
+        if (from !== this.hostId || raw.day === this.day) return;
+        this.beginDay(raw.plan, raw.dayLength, raw.day);
+        if (this.phase === 'lobby' || this.phase === 'ended' || this.phase === 'playing') this.phase = 'playing';
         break;
-      case 'event':
+      case 'event': {
         if (from !== this.hostId) return;
-        this.events.push(raw.e);
-        if (raw.e.type === 'delivered') this.deliveries.push(raw.e.record);
-        if (raw.e.type === 'sunset') this.ended = true;
+        const e = raw.e;
+        this.events.push(e);
+        if (e.type === 'delivered') this.deliveries.push(e.record);
+        else if (e.type === 'sunset') this.ended = true;
+        else if (e.type === 'shared') this.shared.push(e.stampId);
+        else if (e.type === 'draft' && e.playerId === this.localId) this.drafts.push({ round: e.round, offers: [...e.offers] });
+        else if (e.type === 'stamp') {
+          const list = this.stamps.get(e.playerId) ?? [];
+          if (!list.includes(e.stampId)) list.push(e.stampId);
+          this.stamps.set(e.playerId, list);
+          if (e.playerId === this.localId) this.drafts.shift();
+        }
         break;
+      }
     }
   }
 
   private onUnreliable(from: PeerId, data: ArrayBuffer): void {
     if (from !== this.hostId || packetKind(data) !== 'snapshot') return;
     const snap = decodeSnapshot(data);
+    if (snap.day !== (this.day & 255) || !this.plan) return; // yesterday's packet, or before the day began
     this.snapshotsReceived++;
     this.interp.push(snap, this.nowMs);
     if (snap.ended) { this.ended = true; if (this.phase === 'playing') this.phase = 'ended'; }
     const self = snap.players.find((p) => p.id === this.localId);
     if (!self) return;
     this.lastSelf = self;
-    if (!this.predictor) this.predictor = new Predictor(level, self, this.opts.name);
+    if (!this.predictor) this.predictor = new Predictor(this.level, self, this.opts.name);
     else this.predictor.reconcile(self);
   }
 
   tick(sample: (tick: number) => InputFrame): void {
-    if (this.phase !== 'playing' || !this.predictor || this.hostId === null) return;
+    if (this.phase !== 'playing' || !this.predictor || this.hostId === null || !this.plan) return;
     const seq = ++this.seq;
     const frame = { ...sample(seq), tick: seq };
     const locked = this.lastSelf?.scene != null;
-    // Same carry/boost rules as the host, from the latest snapshot (partner positions are one trip old).
+    // Same movement rules as the host, from the latest snapshot (partner positions are one trip old).
     const latest = this.interp.latest;
-    const mods = latest ? movementMods(this.predictor.state, latest.players, latest.parcels.map((c) => ({ ...c, defId: this.parcelInfo.find((i) => i.uid === c.uid)?.defId ?? '' }))) : undefined;
+    const perks = perksFor([...(this.stamps.get(this.localId) ?? []), ...this.shared], this.rank);
+    const parcels = latest ? latest.parcels.map((c) => ({ ...c, defId: this.plan!.parcels[c.uid]?.defId ?? 'cake' })) : [];
+    const mods = movementMods(this.predictor.state, latest?.players ?? [], parcels, perks, envFor(this.plan), this.level.springboards);
     this.predictor.step(frame, locked, mods);
     this.recent.push(frame);
     if (this.recent.length > INPUT_REDUNDANCY) this.recent.shift();
@@ -129,47 +180,52 @@ export class GuestSession implements Session {
 
   view(alpha: number): FrameView {
     const sample = this.interp.sample();
-    const names = new Map(this.roster.map((r) => [r.id, r.name]));
-    const parcels: ViewParcel[] = this.parcelInfo.map((info) => {
-      const s = sample?.parcels.find((p) => p.uid === info.uid);
+    const names = new Map(this.roster.map((r) => [r.id, r]));
+    const parcels: ViewParcel[] = (this.plan?.parcels ?? []).map((info, uid) => {
+      const s = sample?.parcels.find((p) => p.uid === uid);
+      const [x, y, z] = info.spawn;
       return {
-        uid: info.uid, defId: info.defId, recipientId: info.recipientId,
-        condition: s?.condition ?? 1, temperature: s?.temperature ?? 0.5, holder: s?.holder ?? null, holder2: s?.holder2 ?? null,
-        flying: s?.flying ?? false, delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === info.uid),
-        pos: s?.pos ?? spawnOf(info.defId),
+        uid, defId: info.defId, recipientId: info.recipientId,
+        condition: s?.condition ?? 1, temperature: s?.temperature ?? getParcelDef(info.defId).startTemp ?? 0.5,
+        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false,
+        delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === uid),
+        pos: s?.pos ?? { x, y, z }, late: Boolean(info.late), forPlayer: info.forPlayer ?? -1,
       };
     });
     const players: ViewPlayer[] = [];
     const positions: Vec3[] = [];
+    const extra = (id: number) => ({
+      rank: names.get(id)?.rank ?? MAX_RANK, stamps: this.stamps.get(id) ?? [], drafts: id === this.localId ? this.drafts : [],
+    });
     if (sample) {
       for (const p of sample.players) {
         const local = p.id === this.localId && this.predictor;
         const pr = this.predictor;
         players.push({
-          id: p.id, name: names.get(p.id) ?? `Courier ${p.id + 1}`,
+          id: p.id, name: names.get(p.id)?.name ?? `Courier ${p.id + 1}`,
           pos: local && pr ? pr.state.pos : p.pos,
           vel: local && pr ? pr.state.vel : p.vel,
           facing: local && pr ? pr.state.facing : p.facing,
           mode: local && pr ? pr.state.mode : p.mode,
           scene: local ? (this.lastSelf?.scene ?? null) : p.scene,
-          boosting: p.boosting, throwCharge: p.throwCharge,
+          boosting: p.boosting, throwCharge: p.throwCharge, ...extra(p.id),
         });
         positions.push(local && pr ? pr.renderPos(alpha) : p.pos);
       }
     } else {
       // Lobby / before the first snapshot: everyone idles at their spawn point.
       for (const r of this.roster) {
-        const pos = { x: level.spawn[0] + r.id * 1.5, y: level.spawn[1] - 0.08, z: level.spawn[2] };
-        players.push({ id: r.id, name: r.name, pos, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'grounded', scene: null as Scene | null, boosting: false, throwCharge: 0 });
+        const pos = { x: baseLevel.spawn[0] + r.id * 1.5, y: baseLevel.spawn[1] - 0.08, z: baseLevel.spawn[2] };
+        players.push({ id: r.id, name: r.name, pos, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'grounded', scene: null as Scene | null, boosting: false, throwCharge: 0, ...extra(r.id) });
         positions.push(pos);
       }
     }
+    const pet: ViewPet | null = sample?.pet ?? null;
     const state: ViewState = {
       tick: sample?.tick ?? 0,
       day: { dayLength: this.dayLength, phase: this.ended ? 'ended' : 'playing' },
-      players, parcels, deliveries: this.deliveries,
+      players, parcels, deliveries: this.deliveries, plan: this.plan, shared: this.shared, pet,
     };
     return { state, positions };
   }
 }
-

@@ -1,4 +1,5 @@
 import type { DayPhase } from './day';
+import type { DayPlan } from './dayplan';
 import type { ParcelState } from './parcels';
 import type { MoveMode, Scene } from './players';
 import type { Vec3 } from './types';
@@ -15,9 +16,16 @@ export interface ViewPlayer {
   scene: Scene | null;
   boosting: boolean;
   throwCharge: number;
+  rank: number;
+  /** Personal Stamps. */
+  stamps: readonly string[];
+  /** Pending drafts (local courier only on guests). */
+  drafts: readonly { round: number; offers: readonly string[] }[];
 }
 
-export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos'>;
+export interface ViewPet { pos: Vec3; facing: number; moving: boolean }
+
+export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'>;
 
 export interface ViewState {
   /** May be fractional on a guest (interpolated). */
@@ -26,4 +34,9 @@ export interface ViewState {
   players: ViewPlayer[];
   parcels: ViewParcel[];
   deliveries: DeliveryRecord[];
+  /** Null before the day's plan is known (guest lobby). */
+  plan: DayPlan | null;
+  /** The team's shared Stamps. */
+  shared: readonly string[];
+  pet: ViewPet | null;
 }

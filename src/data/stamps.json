@@ -1,0 +1,32 @@
+{
+ "stamps": [
+  { "id": "tailwind", "name": "Tailwind", "blurb": "Glide about 30% further.", "rarity": "common", "tags": ["movement"], "scope": "either",
+    "effects": [{ "stat": "glideFall", "op": "mul", "value": 0.7 }, { "stat": "glideSpeed", "op": "mul", "value": 1.1 }] },
+  { "id": "thermos", "name": "Thermos Lining", "blurb": "Hot and cold parcels drift 50% slower.", "rarity": "common", "tags": ["temperature", "carry"], "scope": "either",
+    "effects": [{ "stat": "drift", "op": "mul", "value": 0.5 }] },
+  { "id": "gossip", "name": "Gossip", "blurb": "Recipients light up when you hold their parcel.", "rarity": "common", "tags": ["social"], "scope": "either",
+    "effects": [{ "stat": "gossip", "op": "flag", "value": 1 }] },
+  { "id": "quick_step", "name": "Quick Step", "blurb": "Walk 12% faster.", "rarity": "common", "tags": ["movement"], "scope": "personal",
+    "effects": [{ "stat": "walk", "op": "mul", "value": 1.12 }] },
+  { "id": "strong_arms", "name": "Strong Arms", "blurb": "Heavy and two-person parcels slow you 25% less.", "rarity": "common", "tags": ["carry"], "scope": "personal",
+    "effects": [{ "stat": "heavy", "op": "mul", "value": 1.25 }] },
+  { "id": "butterfingers", "name": "Butterfingers Insurance", "blurb": "Your first breakage of the day is ignored.", "rarity": "uncommon", "tags": ["carry"], "scope": "either",
+    "effects": [{ "stat": "shield", "op": "add", "value": 1 }] },
+  { "id": "pigeon", "name": "Postal Pigeon", "blurb": "Throw 40% further and catch from further away.", "rarity": "uncommon", "tags": ["throw", "social"], "scope": "personal",
+    "effects": [{ "stat": "throwRange", "op": "mul", "value": 1.4 }, { "stat": "catchReach", "op": "mul", "value": 1.3 }] },
+  { "id": "spring_heels", "name": "Spring Heels", "blurb": "Jump 15% higher.", "rarity": "uncommon", "tags": ["movement"], "scope": "personal",
+    "effects": [{ "stat": "jump", "op": "mul", "value": 1.15 }] },
+  { "id": "sled_season", "name": "Sled Season", "blurb": "The kick-sled is fast on any surface, not only snow.", "rarity": "rare", "tags": ["movement"], "scope": "personal", "requires": "sled",
+    "effects": [{ "stat": "sledAnywhere", "op": "flag", "value": 1 }] },
+  { "id": "sweet_talk", "name": "Sweet Talk", "blurb": "0-star deliveries count as 1 star.", "rarity": "rare", "tags": ["social"], "scope": "either",
+    "effects": [{ "stat": "sweetTalk", "op": "flag", "value": 1 }] }
+ ],
+ "synergies": [
+  { "tag": "movement", "name": "Featherweight", "blurb": "3 movement Stamps: glide and walk a little better still.",
+    "effects": [{ "stat": "glideFall", "op": "mul", "value": 0.85 }, { "stat": "walk", "op": "mul", "value": 1.05 }] },
+  { "tag": "carry", "name": "Packhorse", "blurb": "3 carry Stamps: one more breakage ignored, heavy loads lighter.",
+    "effects": [{ "stat": "shield", "op": "add", "value": 1 }, { "stat": "heavy", "op": "mul", "value": 1.1 }] },
+  { "tag": "social", "name": "Town Favourite", "blurb": "3 social Stamps: tips +25%.",
+    "effects": [{ "stat": "tips", "op": "mul", "value": 1.25 }] }
+ ]
+}

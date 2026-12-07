@@ -1,6 +1,7 @@
 import { Button, isDown, type InputFrame } from './input';
 import type { PlayerBody } from './physics';
 import type { Vec3 } from './types';
+import { BASE_PERKS, MAX_RANK, perksFor, type Perks } from './stamps';
 
 /** Single place for movement tuning; Stamps (M5) will modify these. */
 export const MOVEMENT = {
@@ -15,9 +16,12 @@ export const MOVEMENT = {
   terminalFall: 30,
   coyote: 0.1,
   jumpBuffer: 0.1,
-  /** Jump speed when a teammate is boosting you. */
+  /** Jump speed when a teammate is boosting you (or on a springboard). */
   boostJumpSpeed: 13.5,
 } as const;
+
+/** Kick-sled (rank 3): fast and drifty; much faster on snow. */
+export const SLED = { speed: 7.5, snowSpeed: 10.5, accel: 6 } as const;
 
 /** Per-tick modifiers from carrying and boosting (computed by `carry.ts`; the same function runs on guests). */
 export interface MoveMods {
@@ -26,8 +30,19 @@ export interface MoveMods {
   jumpSpeed: number;
   /** Two-person carry: never end the tick further than `max` metres (horizontal) from `pos`. */
   tether: { pos: Vec3; max: number } | null;
+  glideSpeed: number;
+  glideFall: number;
+  /** Ground acceleration multiplier (snow is slippery). */
+  grip: number;
+  /** Added to the glide velocity (gale). */
+  wind: { x: number; z: number };
+  /** Kick-sled top speed, or 0 when the courier cannot sled right now. */
+  sledSpeed: number;
 }
-export const NO_MODS: MoveMods = { speedMul: 1, noGlide: false, jumpSpeed: MOVEMENT.jumpSpeed, tether: null };
+export const NO_MODS: MoveMods = {
+  speedMul: 1, noGlide: false, jumpSpeed: MOVEMENT.jumpSpeed, tether: null,
+  glideSpeed: MOVEMENT.glideSpeed, glideFall: MOVEMENT.glideFall, grip: 1, wind: { x: 0, z: 0 }, sledSpeed: 0,
+};
 
 export interface Scene {
   npcId: string;
@@ -37,7 +52,7 @@ export interface Scene {
   lineCount: number;
 }
 
-export type MoveMode = 'grounded' | 'airborne' | 'gliding';
+export type MoveMode = 'grounded' | 'airborne' | 'gliding' | 'sledding';
 
 export interface PlayerState {
   id: number;
@@ -68,10 +83,21 @@ export interface PlayerState {
   boostHold: number;
   /** Standing ready to give a teammate a leg-up. */
   boosting: boolean;
+  /** Courier rank (1–3): 1 cannot glide, 3 can sled. */
+  rank: number;
+  /** Personal Stamps drafted today. */
+  stamps: string[];
+  /** Pending Stamp drafts (oldest first): pick one of `offers` with PICK1..3. */
+  drafts: { round: number; offers: string[] }[];
+  /** Stamps (personal + the team's shared) folded into numbers. */
+  perks: Perks;
+  /** Breakages ignored so far (Butterfingers Insurance). */
+  shieldUsed: number;
 }
 
-export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`): PlayerState {
+export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, rank = MAX_RANK): PlayerState {
   return {
+    rank, stamps: [], drafts: [], perks: rank === MAX_RANK ? { ...BASE_PERKS } : perksFor([], rank), shieldUsed: 0,
     id, name, active: true, pos: { ...pos }, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'airborne',
     grounded: false, coyote: 0, jumpBuffer: 0, jumpHeldPrev: false,
     buttonsPrev: 0, landed: 0, scene: null,
@@ -101,17 +127,21 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   }
 
   const gliding = !p.grounded && p.vel.y < 0 && jumpHeld && !mods.noGlide;
+  const sledding = p.grounded && isDown(input, Button.SLED) && mods.sledSpeed > 0;
 
   // Horizontal: approach a target velocity.
   let tx: number, tz: number, accel: number;
-  if (gliding) {
+  if (gliding || sledding) {
     const gx = hasInput ? dx : Math.sin(p.facing);
     const gz = hasInput ? dz : Math.cos(p.facing);
     const gl = Math.hypot(gx, gz) || 1;
-    tx = (gx / gl) * M.glideSpeed; tz = (gz / gl) * M.glideSpeed; accel = M.glideAccel;
+    const speed = gliding ? mods.glideSpeed : mods.sledSpeed;
+    tx = (gx / gl) * speed; tz = (gz / gl) * speed;
+    if (gliding) { tx += mods.wind.x; tz += mods.wind.z; }
+    accel = gliding ? M.glideAccel : SLED.accel;
   } else {
     tx = dx * M.walkSpeed * mods.speedMul; tz = dz * M.walkSpeed * mods.speedMul;
-    accel = p.grounded ? M.groundAccel : M.airAccel;
+    accel = p.grounded ? M.groundAccel * mods.grip : M.airAccel;
   }
   const ex = tx - p.vel.x, ez = tz - p.vel.z;
   const el = Math.hypot(ex, ez);
@@ -134,7 +164,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
 
   // Vertical.
   p.vel.y = Math.max(p.vel.y - M.gravity * dt, -M.terminalFall);
-  if (gliding) p.vel.y = Math.max(p.vel.y, -M.glideFall);
+  if (gliding) p.vel.y = Math.max(p.vel.y, -mods.glideFall);
 
   const wasGrounded = p.grounded;
   const preVy = p.vel.y;
@@ -151,5 +181,5 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.vel.x = res.movement.x / dt;
   p.vel.z = res.movement.z / dt;
 
-  p.mode = p.grounded ? 'grounded' : gliding ? 'gliding' : 'airborne';
+  p.mode = p.grounded ? (sledding ? 'sledding' : 'grounded') : gliding ? 'gliding' : 'airborne';
 }

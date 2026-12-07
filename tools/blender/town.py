@@ -38,7 +38,7 @@ def windows(a, m, w, y, zs, depth, count, shutters=True, flower=False, face='fro
                 a.sphere(0.1, (x - 0.27 + k * 0.18, y - 0.4, sgn * (depth + 0.18)), m['flower'] if k % 2 else m['flower2'], seg=8, rings=5)
 
 
-def house(name, w=7.0, d=6.0, floors=2, roof='roof', wall='wall', shop=False, tower=False, chimney=True, round_roof=False, sign=None):
+def house(name, w=7.0, d=6.0, floors=2, roof='roof', wall='wall', shop=False, tower=False, chimney=True, round_roof=False, sign=None, boarded=False):
     m = M()
     a = Asset(name)
     fh = 2.5
@@ -94,6 +94,16 @@ def house(name, w=7.0, d=6.0, floors=2, roof='roof', wall='wall', shop=False, to
         a.cyl(0.8, 0.12, (0, top + 2.5, 1.12), m['trim'], rot=(90, 0, 0), verts=20)
         a.box((0.08, 0.5, 0.1), (0, top + 2.62, 1.2), m['dark'])
         a.box((0.35, 0.08, 0.1), (0.1, top + 2.5, 1.2), m['dark'], rot=(0, 0, 30))
+    if boarded:
+        # closed for years: planks across the door and windows, a faded notice
+        dz = d / 2
+        for rz in (24, -24):
+            a.box((1.7, 0.2, 0.06), (0, 1.5, dz + 0.2), m['dark'], rot=(0, 0, rz))
+        for i in range(2):
+            x = (i - 0.5) * (w / 2)
+            for rz in (18, -18):
+                a.box((1.1, 0.16, 0.06), (x, 2.2, dz + 0.16), m['dark'], rot=(0, 0, rz))
+        a.box((0.8, 0.6, 0.04), (1.6, 1.4, dz + 0.12), m['paper'], rot=(0, 0, 6))
     a.join_by_material()
     return a
 
@@ -313,6 +323,55 @@ def fountain(name='fountain'):
     return a
 
 
+def springboard(name='springboard'):
+    m = M()
+    a = Asset(name)
+    a.box((1.8, 0.16, 1.8), (0, 0.08, 0), m['dark'])
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            a.torus(0.16, 0.04, (sx * 0.55, 0.26, sz * 0.55), m['metal'])
+    a.cyl(0.85, 0.12, (0, 0.42, 0), m['red'], verts=20)
+    a.cyl(0.5, 0.13, (0, 0.43, 0), m['cloth2'], verts=20)
+    a.join_by_material()
+    return a
+
+
+def barrier(name='barrier'):
+    m = M()
+    a = Asset(name)
+    for sx in (-1, 1):
+        a.box((0.16, 1.2, 0.16), (sx * 2.6, 0.6, 0), m['dark'])
+    for i in range(6):
+        a.box((0.88, 0.3, 0.1), (-2.2 + i * 0.88, 0.95, 0), m['red'] if i % 2 else m['cloth2'])
+    a.box((0.9, 0.6, 0.06), (0, 0.4, 0.06), m['paper'])
+    a.sphere(0.12, (2.6, 1.32, 0), m['lamp'], seg=8, rings=6)
+    a.join_by_material()
+    return a
+
+
+def seal(name='seal'):
+    """The solo courier's pet: a round seal pup with a tiny courier cap."""
+    a = Asset(name)
+    body = mat('seal', hexrgb('#9fb4c7'))
+    belly = mat('seal_belly', hexrgb('#e9eef2'))
+    eye = mat('eye', hexrgb('#2a2236'))
+    nose = mat('seal_nose', hexrgb('#4a3a44'))
+    cap = mat('cap', hexrgb('#d9506a'))
+    a.sphere(0.36, (0, 0.32, 0), body, scale=(1, 0.85, 1.3))
+    a.sphere(0.3, (0, 0.27, 0.12), belly, scale=(0.9, 0.7, 1.1))
+    a.sphere(0.27, (0, 0.62, 0.32), body)
+    a.sphere(0.12, (0, 0.56, 0.56), belly, scale=(1.2, 0.8, 0.8))
+    a.sphere(0.04, (0, 0.6, 0.65), nose, seg=8, rings=5)
+    for sx in (-1, 1):
+        a.sphere(0.045, (sx * 0.11, 0.7, 0.55), eye, seg=8, rings=5)
+        a.sphere(0.1, (sx * 0.3, 0.12, 0.2), body, scale=(1.4, 0.4, 0.8))
+    a.sphere(0.12, (0, 0.12, -0.5), body, scale=(1.6, 0.4, 0.9))
+    a.cyl(0.17, 0.1, (0, 0.87, 0.3), cap, verts=14)
+    a.box((0.2, 0.03, 0.14), (0, 0.84, 0.46), cap)
+    a.join_by_material()
+    return a
+
+
 def build_town():
     # Lay each asset out in a row so the GLB opens tidily in a viewer; the game clones them by name.
     builders = [
@@ -322,6 +381,9 @@ def build_town():
         lambda: house('house_d', 7, 6, 1, 'roof2', 'wall', round_roof=True),
         lambda: house('cafe', 9, 6.5, 1, 'roof', 'wall', shop=True, chimney=False),
         lambda: post_office('post_office'),
+        lambda: house('cafe_boarded', 9, 6.5, 1, 'roof', 'wall', shop=False, chimney=False, boarded=True),
+        lambda: house('clock_tower', 7, 6, 2, 'roof2', 'wall2', tower=True, chimney=False),
+        springboard, barrier, seal,
         lambda: tree_round('tree_round'),
         lambda: tree_round('tree_blossom', blossom=True),
         lambda: tree_pine('tree_pine'), bush, flowerbed, lamp, bench, crate, stall, boat, railing, fence, bunting, signpost,

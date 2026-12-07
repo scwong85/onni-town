@@ -47,8 +47,8 @@ export async function makeRig(link: LinkOptions, opts: { dayLength?: number; gue
       rig.guests.forEach((g, i) => g.tick((seq) => toFrame(rig.guestPads[i]!(seq), seq)));
       rig.guests.forEach((g) => g.frame(clock.now, FRAME_MS));
       const pos: Record<number, Vec3> = {};
-      for (const p of world.state.players) if (p.active) pos[p.id] = { ...p.pos };
-      rig.hostHistory.push({ tick: world.state.tick, pos });
+      for (const p of host.world.state.players) if (p.active) pos[p.id] = { ...p.pos };
+      rig.hostHistory.push({ tick: host.world.state.tick, pos });
       const g0 = rig.guests[0];
       if (g0 && g0.started) {
         const v = g0.view(1);
