@@ -1,0 +1,709 @@
+{
+ "_comment": "Quests (M14). A giver with a quest for you shows ! and offers it in a chat. Steps: carry (a quest parcel waits with `from`, goes to `to`; with `hint` its recipient is a riddle until someone tells you), visit (walk up to each spot), back (talk to the giver again). Story quests (`chain`, `once`) unlock by `after` and friendship `hearts`; their letters are kept in the quest log. Thanks lines are spoken by whoever the last step ends with.",
+ "quests": [
+  {
+   "id": "aino_glasses",
+   "giver": "aino_baker",
+   "kind": "favour",
+   "title": "Aino's glasses",
+   "offer": [
+    "Oh, {name}, thank goodness. I can't read a single order slip.",
+    "I left my reading glasses at the post office this morning. Could you fetch them from Halla?"
+   ],
+   "accept": "I'll get them.",
+   "decline": "Oh, no hurry. I'll squint.",
+   "steps": [
+    {
+     "say": "Fetch Aino's glasses from Halla at the post office.",
+     "carry": {
+      "parcel": "glasses_case",
+      "from": "halla_post",
+      "to": "aino_baker"
+     }
+    }
+   ],
+   "thanks": [
+    "My glasses! Now I can see that this order says 'forty buns', not 'four'.",
+    "...Forty buns. Thank you, I think."
+   ],
+   "reward": {
+    "coins": 30,
+    "friendship": 2
+   }
+  },
+  {
+   "id": "bram_tackle",
+   "giver": "old_bram",
+   "kind": "favour",
+   "title": "Bram's tackle box",
+   "offer": [
+    "Eino borrowed my tackle box. Three summers ago.",
+    "I've been too proud to ask for it back. Would you?"
+   ],
+   "accept": "I'll ask Eino.",
+   "decline": "Pride it is, then.",
+   "steps": [
+    {
+     "say": "Collect Bram's tackle box from Eino the fisher.",
+     "carry": {
+      "parcel": "tackle_box",
+      "from": "eino_fisher",
+      "to": "old_bram"
+     }
+    }
+   ],
+   "thanks": [
+    "Ha! My lucky lure is still in it. The fish don't stand a chance.",
+    "Well. They stand some chance."
+   ],
+   "reward": {
+    "coins": 30,
+    "friendship": 2
+   }
+  },
+  {
+   "id": "lumi_cogs",
+   "giver": "lumi_tinker",
+   "kind": "favour",
+   "title": "A box of cogs",
+   "offer": [
+    "I need cogs. Lots of cogs. Small, shiny, the clicky kind.",
+    "Grandpa Ilmari keeps a box of spares. He says I'm not allowed. Could you ask him nicely? He likes you."
+   ],
+   "accept": "I'll ask nicely.",
+   "decline": "Fine. I'll invent cogs myself.",
+   "steps": [
+    {
+     "say": "Ask Ilmari for his box of spare cogs and bring it to Lumi.",
+     "carry": {
+      "parcel": "cog_box",
+      "from": "ilmari_clock",
+      "to": "lumi_tinker"
+     }
+    }
+   ],
+   "thanks": [
+    "Cogs! Tick, tock, click! Thank you!",
+    "Grandpa put a note in: 'Only the small ones.' Hmm. We'll see."
+   ],
+   "reward": {
+    "coins": 35,
+    "friendship": 2
+   },
+   "when": {
+    "rank": 2
+   }
+  },
+  {
+   "id": "elsa_jars",
+   "giver": "elsa_bees",
+   "kind": "favour",
+   "title": "Jars for the honey",
+   "offer": [
+    "The bees have been busy, dear, and I've run out of jars.",
+    "Aino keeps the empty ones from the bakery for me. Would you fetch them? Gently, they clink."
+   ],
+   "accept": "Gently. Got it.",
+   "decline": "Another day, then. The bees can wait. They won't, but they can.",
+   "steps": [
+    {
+     "say": "Fetch the empty honey jars from Aino at the bakery.",
+     "carry": {
+      "parcel": "honey_jars",
+      "from": "aino_baker",
+      "to": "elsa_bees"
+     }
+    }
+   ],
+   "thanks": [
+    "Not a single crack! You've the hands of a beekeeper.",
+    "There'll be a jar of honey in it for you. Well, Coins. The honey is spoken for."
+   ],
+   "reward": {
+    "coins": 30,
+    "friendship": 2
+   }
+  },
+  {
+   "id": "veikko_chisel",
+   "giver": "veikko_carver",
+   "kind": "favour",
+   "title": "The lost chisel",
+   "offer": [
+    "My best chisel. Pekka borrowed it to split kindling.",
+    "Nobody splits kindling with a chisel. Bring it back?"
+   ],
+   "accept": "I'll get it.",
+   "decline": "Hm.",
+   "steps": [
+    {
+     "say": "Get Veikko's chisel back from Pekka at the sauna.",
+     "carry": {
+      "parcel": "chisel",
+      "from": "pekka_sauna",
+      "to": "veikko_carver"
+     }
+    }
+   ],
+   "thanks": [
+    "Hm. Still sharp. Good.",
+    "Tell Pekka he can borrow an axe. Like a person."
+   ],
+   "reward": {
+    "coins": 40,
+    "friendship": 2
+   },
+   "when": {
+    "rank": 3
+   }
+  },
+  {
+   "id": "rasmus_odd",
+   "giver": "rasmus_clerk",
+   "kind": "lost",
+   "title": "No name, no address",
+   "offer": [
+    "This parcel came in with no name on it. Just a note: 'for whoever bakes the bread'.",
+    "There's a form for this but I can't find the form. Could you find them? Ask around if you're stuck."
+   ],
+   "accept": "I'll find them.",
+   "decline": "I'll keep looking for the form, then.",
+   "steps": [
+    {
+     "say": "Find who bakes the bread. Ask anyone in town.",
+     "carry": {
+      "parcel": "odd_parcel",
+      "from": "rasmus_clerk",
+      "to": "aino_baker",
+      "hint": "whoever bakes the bread"
+     }
+    }
+   ],
+   "thanks": [
+    "A parcel for me? Oh! New baking tins, from my sister.",
+    "Tell Rasmus his form is under the counter. It always is."
+   ],
+   "reward": {
+    "coins": 35,
+    "friendship": 1
+   }
+  },
+  {
+   "id": "halla_odd",
+   "giver": "halla_post",
+   "kind": "lost",
+   "title": "For the clock mender",
+   "offer": [
+    "A letter from the city, addressed to 'the one who fixes clocks in the old town'.",
+    "I know who it is. Do you? Have a guess, or ask about."
+   ],
+   "accept": "I'll find them.",
+   "decline": "It'll keep till tomorrow.",
+   "steps": [
+    {
+     "say": "Find the one who fixes clocks in the old town.",
+     "carry": {
+      "parcel": "odd_letter",
+      "from": "halla_post",
+      "to": "ilmari_clock",
+      "hint": "the one who fixes clocks"
+     }
+    }
+   ],
+   "thanks": [
+    "For me? Ah, the clockmakers' guild. They want my secret for oiling gears.",
+    "They shan't have it."
+   ],
+   "reward": {
+    "coins": 35,
+    "friendship": 1
+   },
+   "when": {
+    "rank": 2
+   }
+  },
+  {
+   "id": "pip_odd",
+   "giver": "mrs_pip",
+   "kind": "lost",
+   "title": "To the old sailor",
+   "offer": [
+    "I knitted a scarf for someone, dear, but I've forgotten his name.",
+    "The old sailor with the ship in a bottle. Lovely man. Would you find him?"
+   ],
+   "accept": "I'll find him.",
+   "decline": "I'll remember his name eventually.",
+   "steps": [
+    {
+     "say": "Find the old sailor with the ship in a bottle.",
+     "carry": {
+      "parcel": "odd_parcel",
+      "from": "mrs_pip",
+      "to": "old_bram",
+      "hint": "the old sailor with the ship in a bottle"
+     }
+    }
+   ],
+   "thanks": [
+    "A scarf? From Mrs Pip? It's... very long.",
+    "I'll wear it twice round. Thank her for me."
+   ],
+   "reward": {
+    "coins": 35,
+    "friendship": 1
+   },
+   "when": {
+    "rank": 2
+   }
+  },
+  {
+   "id": "marit_odd",
+   "giver": "marit_books",
+   "kind": "lost",
+   "title": "A reserved book",
+   "offer": [
+    "Someone in town ordered a book by letter. They signed it 'the one who teaches the little ones'.",
+    "I'm only here till the ferry goes. Would you take it to them?"
+   ],
+   "accept": "I'll take it.",
+   "decline": "Next time I'm in town, then.",
+   "steps": [
+    {
+     "say": "Find the one who teaches the little ones.",
+     "carry": {
+      "parcel": "reserved_book",
+      "from": "marit_books",
+      "to": "vesa_teacher",
+      "hint": "the one who teaches the little ones"
+     }
+    }
+   ],
+   "thanks": [
+    "My atlas! Now the children can see how big the sea really is.",
+    "They'll want to sail it all. Help."
+   ],
+   "reward": {
+    "coins": 45,
+    "friendship": 1
+   },
+   "when": {
+    "rank": 2
+   }
+  },
+  {
+   "id": "rasmus_round",
+   "giver": "rasmus_clerk",
+   "kind": "round",
+   "title": "The harbour letterboxes",
+   "offer": [
+    "Aunt Halla wants the harbour letterboxes emptied, but there's a big gull sitting on one of them.",
+    "Could you do the round? Four red boxes. Then bring the letters back to me."
+   ],
+   "accept": "Leave it to me.",
+   "decline": "I'll face the gull myself. Probably. Tomorrow.",
+   "steps": [
+    {
+     "say": "Empty the four red letterboxes around the harbour.",
+     "visit": {
+      "item": "letterbox",
+      "spots": [
+       [
+        -40,
+        0,
+        -6
+       ],
+       [
+        8,
+        0,
+        4
+       ],
+       [
+        44,
+        0,
+        6
+       ],
+       [
+        -16,
+        0,
+        30
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring the letters back to Rasmus.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "Twenty-three letters and a sock. Who posts a sock?",
+    "Thank you! And the gull?",
+    "...Don't tell me."
+   ],
+   "reward": {
+    "coins": 40,
+    "friendship": 2
+   }
+  },
+  {
+   "id": "elsa_flowers",
+   "giver": "elsa_bees",
+   "kind": "gather",
+   "title": "Flowers for the bees",
+   "offer": [
+    "The bees are fussy this week. They want clover and cornflowers, and they want them here.",
+    "Would you pick a few around the gardens for me? Five will do."
+   ],
+   "accept": "Five flowers coming up.",
+   "decline": "Another day, dear.",
+   "steps": [
+    {
+     "say": "Pick five flowers around the west gardens.",
+     "visit": {
+      "item": "flower",
+      "spots": [
+       [
+        -12,
+        0,
+        14
+       ],
+       [
+        -24,
+        0,
+        18
+       ],
+       [
+        -18,
+        0,
+        8
+       ],
+       [
+        -22,
+        0,
+        24
+       ],
+       [
+        -46,
+        0,
+        18
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring the flowers to Elsa.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "Oh, lovely. The bees will be beside themselves.",
+    "That's a good thing, for bees."
+   ],
+   "reward": {
+    "coins": 35,
+    "friendship": 2
+   },
+   "when": {
+    "notWeather": [
+     "snow"
+    ]
+   }
+  },
+  {
+   "id": "juho_shells",
+   "giver": "juho_net",
+   "kind": "gather",
+   "title": "Shells for a necklace",
+   "offer": [
+    "Don't tell Dad, but I'm making a necklace for Lumi. For her birthday.",
+    "I need four nice shells. They wash up along the east quay. Would you look?"
+   ],
+   "accept": "Four shells. Secret's safe.",
+   "decline": "Okay. Don't tell anyone I asked!",
+   "steps": [
+    {
+     "say": "Find four shells along the east of the harbour.",
+     "visit": {
+      "item": "shell",
+      "spots": [
+       [
+        46,
+        0,
+        -10
+       ],
+       [
+        46,
+        0,
+        14
+       ],
+       [
+        40,
+        0,
+        30
+       ],
+       [
+        24,
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring the shells to Juho.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "These are perfect! This one's got a little hole already. It's fate.",
+    "Remember: you saw nothing."
+   ],
+   "reward": {
+    "coins": 35,
+    "friendship": 2
+   }
+  },
+  {
+   "id": "albin_feathers",
+   "giver": "albin_birds",
+   "kind": "gather",
+   "title": "Feathers for the log",
+   "offer": [
+    "I'm cataloguing the harbour's birds by their feathers. A splendid method, if slow.",
+    "Four feathers, from around the harbour. Would you be so kind?"
+   ],
+   "accept": "I'll find four.",
+   "decline": "Ah well. The birds will moult again.",
+   "steps": [
+    {
+     "say": "Find four feathers around the harbour.",
+     "visit": {
+      "item": "feather",
+      "spots": [
+       [
+        30,
+        0,
+        -6
+       ],
+       [
+        -40,
+        0,
+        10
+       ],
+       [
+        -44,
+        0,
+        30
+       ],
+       [
+        8,
+        0,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring the feathers to Albin.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "Herring gull, herring gull, eider... and a pigeon. Hm.",
+    "Splendid. Even the pigeon."
+   ],
+   "reward": {
+    "coins": 45,
+    "friendship": 2
+   }
+  },
+  {
+   "id": "hilda_1",
+   "giver": "hilda_sorter",
+   "kind": "story",
+   "chain": "hilda",
+   "once": true,
+   "title": "The postmaster's ledger",
+   "offer": [
+    "You're the new courier. Good. I sorted mail with Ragnar for thirty years, before the boat stopped coming.",
+    "He kept a ledger of every route. Halla has it somewhere in the post office attic. Would you bring it to me?"
+   ],
+   "accept": "I'll bring it.",
+   "decline": "It's waited this long.",
+   "steps": [
+    {
+     "say": "Bring Ragnar's ledger from Halla to Hilda.",
+     "carry": {
+      "parcel": "ragnar_ledger",
+      "from": "halla_post",
+      "to": "hilda_sorter"
+     }
+    }
+   ],
+   "thanks": [
+    "His handwriting. Like spiders dancing.",
+    "Look here: routes I've never heard of. 'Fog Point'. 'The Skerries'. 'Over the pass'. Where did they go?"
+   ],
+   "reward": {
+    "coins": 50,
+    "friendship": 3
+   }
+  },
+  {
+   "id": "hilda_2",
+   "giver": "hilda_sorter",
+   "kind": "story",
+   "chain": "hilda",
+   "once": true,
+   "title": "Ragnar's letterboxes",
+   "offer": [
+    "The ledger lists four old letterboxes in this part of town. Nobody's opened them since he left.",
+    "Would you empty them for me? Who knows what's been waiting."
+   ],
+   "accept": "I'll do the round.",
+   "decline": "Another day.",
+   "steps": [
+    {
+     "say": "Empty Ragnar's four old letterboxes in Old Town.",
+     "visit": {
+      "item": "letterbox",
+      "spots": [
+       [
+        -6,
+        0,
+        -64
+       ],
+       [
+        16,
+        0,
+        -66
+       ],
+       [
+        -34,
+        0,
+        -76
+       ],
+       [
+        10,
+        0,
+        -78
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring what you found to Hilda.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "Mostly bills. Forty years of bills.",
+    "And this. A letter in his hand, never sent. Read it, dear. I can't, yet."
+   ],
+   "reward": {
+    "coins": 60,
+    "friendship": 3,
+    "letter": "ragnar_1"
+   },
+   "when": {
+    "after": "hilda_1",
+    "hearts": 1
+   }
+  },
+  {
+   "id": "hilda_3",
+   "giver": "hilda_sorter",
+   "kind": "story",
+   "chain": "hilda",
+   "once": true,
+   "title": "Someone who knew him",
+   "offer": [
+    "The letter mentions 'the girl who danced with me at midsummer'. I have a guess who.",
+    "I've written to her. Would you take it? I won't say who. Ask around, if you like. Everyone remembers that dance."
+   ],
+   "accept": "I'll find her.",
+   "decline": "It's a delicate letter. Another day.",
+   "steps": [
+    {
+     "say": "Find the one who danced with Ragnar at midsummer.",
+     "carry": {
+      "parcel": "hilda_letter",
+      "from": "hilda_sorter",
+      "to": "elsa_bees",
+      "hint": "the one who danced with Ragnar at midsummer"
+     }
+    }
+   ],
+   "thanks": [
+    "From Hilda? About Ragnar?",
+    "...He said he'd come back for the next midsummer. He wrote me this. I've kept it fifty years. Show it to Hilda, dear. She should see."
+   ],
+   "reward": {
+    "coins": 60,
+    "friendship": 3,
+    "letter": "ragnar_2"
+   },
+   "when": {
+    "after": "hilda_2",
+    "hearts": 2
+   }
+  },
+  {
+   "id": "hilda_4",
+   "giver": "hilda_sorter",
+   "kind": "story",
+   "chain": "hilda",
+   "once": true,
+   "title": "The last mail boat",
+   "offer": [
+    "Elsa's letter says he took the mail boat out himself, the winter it stopped coming. To find the lost routes.",
+    "Bram served on that boat. If anyone kept its logbook, it's him. Will you ask?"
+   ],
+   "accept": "I'll ask Bram.",
+   "decline": "Not yet. I'm not ready.",
+   "steps": [
+    {
+     "say": "Bring the mail boat's logbook from Bram to Hilda.",
+     "carry": {
+      "parcel": "boat_logbook",
+      "from": "old_bram",
+      "to": "hilda_sorter"
+     }
+    }
+   ],
+   "thanks": [
+    "The last page. In his hand.",
+    "He didn't run away. He went to open the roads again. Read it, dear. Then go and find them."
+   ],
+   "reward": {
+    "coins": 80,
+    "friendship": 4,
+    "letter": "ragnar_3"
+   },
+   "when": {
+    "after": "hilda_3",
+    "hearts": 3
+   }
+  }
+ ],
+ "letters": [
+  {
+   "id": "ragnar_1",
+   "title": "A letter never sent",
+   "from": "Ragnar",
+   "text": "Hilda, the boat is late again. Third time this month. The captain says the fog off Fog Point is worse every year, and the pass road is washed out past the old mill. If the mail can't come to us, I've half a mind to go and fetch it. Don't laugh. Yours in haste, R."
+  },
+  {
+   "id": "ragnar_2",
+   "title": "For the girl who danced",
+   "from": "Ragnar",
+   "text": "Elsa. I'm sorry I trod on your feet. I am a postmaster, not a dancer. I'll be back for next midsummer and I'll practise till then. If I'm late, it's the fault of the boat, not of me. R."
+  },
+  {
+   "id": "ragnar_3",
+   "title": "The last page of the logbook",
+   "from": "Ragnar",
+   "text": "Day 9. Fog Point light is out. The Skerries crossing is gone under the ice. The pass needs a bridge. Every route that brought the mail to Onni has broken at once, and the town will forget there was anything beyond the harbour. I'm going on alone to mark the old ways. Whoever reads this: the routes are still there. Open them again. Ragnar, postmaster."
+  }
+ ]
+}

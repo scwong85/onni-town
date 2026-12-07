@@ -5,6 +5,7 @@ import { MAX_RANK } from '../sim/stamps';
 import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
 import { getGear, heartStampsOf, isPetKind } from '../sim/content';
+import { getQuestDef, type QuestBook } from '../sim/quests';
 import { addPlayer, beginDay, createWorld, removePlayer, setCourier, setParcels, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
 import { InputQueue } from './inputQueue';
 import {
@@ -140,7 +141,7 @@ export class HostSession implements Session {
     const me = s.players[id]!;
     this.transport.sendReliable(from, {
       t: 'welcome', pid: id, dayLength: s.day.dayLength, started: this.started, tick: s.tick, day: this.day,
-      plan: this.started ? s.plan : null, deliveries: s.deliveries, bonds: s.bonds, roster: [...this.roster],
+      plan: this.started ? s.plan : null, deliveries: s.deliveries, bonds: s.bonds, quests: questBookOf(this.world), roster: [...this.roster],
       shared: [...s.shared], stamps: Object.fromEntries(s.players.filter((p) => p.active).map((p) => [p.id, [...p.stamps]])),
       drafts: me.drafts.map((d) => ({ round: d.round, offers: [...d.offers] })),
     });
@@ -221,11 +222,18 @@ export class HostSession implements Session {
     const pets = s.pets.map((pet) => ({ owner: pet.owner, kind: pet.kind, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 }));
     const state: ViewState = {
       tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries, bonds: s.bonds,
-      plan: this.started ? s.plan : null, shared: s.shared, pets,
+      plan: this.started ? s.plan : null, shared: s.shared, pets, quests: questBookOf(this.world),
     };
     return { state, positions };
   }
 }
+
+/** The host's quest book is the world itself. */
+const questBookOf = (w: World): QuestBook => ({
+  active: Object.fromEntries(w.state.players.map((p) => [p.id, p.quests.map((q) => ({ ...q }))])),
+  today: Object.fromEntries(w.state.players.map((p) => [p.id, [...p.questsToday]])),
+  records: [...w.state.questLog],
+});
 
 const strList = (x: unknown, max: number): string[] =>
   Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string' && v.length <= 40).slice(0, max) : [];
@@ -245,9 +253,10 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(Number(p?.rank) || MAX_RANK))),
     rankTest: Boolean(p?.rankTest), look, unlocks: strList(p?.unlocks, 64), hearts: heartsMap(p?.hearts),
     gear: strList(p?.gear, 16).filter((g) => getGear(g)), pet: isPetKind(p?.pet) ? p.pet : null,
+    questsDone: strList(p?.questsDone, 128).filter((q) => getQuestDef(q)),
   };
 };
 
 /** The parts of a profile the sim keeps on the courier. */
 const courierInfo = (p: Profile | undefined): CourierInfo =>
-  p ? { rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []), hearts: p.hearts ?? {}, gear: p.gear ?? [] } : {};
+  p ? { rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []), hearts: p.hearts ?? {}, gear: p.gear ?? [], questsDone: p.questsDone ?? [] } : {};

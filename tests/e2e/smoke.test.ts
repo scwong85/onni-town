@@ -881,3 +881,65 @@ describe('M13 shops and pets', () => {
     await page.close();
   });
 });
+
+describe('M14 quests and townsfolk', () => {
+  const folkOf = (page: Page): Promise<{ id: string; x: number; y: number; z: number }[]> => page.evaluate(() => (window as any).__onni.folk());
+  it('a ! over Rasmus, a round of letterboxes, the quest log, and the quest done', async () => {
+    const { page, errors } = await open(`${BASE}?seed=20&day=900&weather=clear`);
+    await page.evaluate(() => localStorage.setItem('onni.save', JSON.stringify({
+      version: 4, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+      cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], chosen: null }, quests: { done: [] }, letters: [],
+      town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
+    })));
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(500);
+    await page.keyboard.press('Digit1');
+    await page.waitForFunction(() => (window as any).__onni.quests().marks.rasmus_clerk === '!', undefined, { timeout: 3000 });
+    const rasmus = (await folkOf(page)).find((p) => p.id === 'rasmus_clerk')!;
+    await teleport(page, rasmus.x, rasmus.y + 1, rasmus.z - 1.2);
+    await page.waitForTimeout(500);
+    expect(await page.textContent('#prompt')).toMatch(/Talk to Rasmus.*quest/);
+    await snap(page, '70-quest-mark');
+    await page.keyboard.press('KeyF');
+    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
+    let picked = false;
+    for (let i = 0; i < 6 && !picked; i++) {
+      if (/pick a reply/.test((await page.textContent('#dialogue')) ?? '')) {
+        expect(await page.textContent('#dialogue [data-reply="0"]')).toContain('Leave it to me');
+        await page.click('#dialogue [data-reply="0"]');
+        picked = true;
+      } else { await page.keyboard.press('KeyF'); await page.waitForTimeout(300); }
+    }
+    expect(picked).toBe(true);
+    await page.waitForTimeout(300);
+    await page.keyboard.press('KeyF');
+    await page.waitForSelector('#dialogue', { state: 'hidden', timeout: 3000 });
+    // The quest log (Tab): the round, none of the four letterboxes yet.
+    await page.keyboard.press('Tab');
+    await page.waitForSelector('#questlog', { state: 'visible', timeout: 2000 });
+    expect(await page.textContent('#questlog')).toMatch(/The harbour letterboxes.*\(0 \/ 4\)/);
+    const spots = await page.evaluate(() => (window as any).__onni.quests().spots);
+    expect(spots).toHaveLength(4);
+    await teleport(page, spots[1].pos[0] + 2.5, 1, spots[1].pos[2] + 2.5);
+    await page.waitForTimeout(400);
+    await snap(page, '71-letterbox');
+    for (const sp of spots) { await teleport(page, sp.pos[0] + 0.6, 1, sp.pos[2]); await page.waitForTimeout(250); }
+    await page.waitForFunction(() => /Bring the letters back/.test(document.querySelector('#questlog')?.textContent ?? ''), undefined, { timeout: 3000 });
+    await snap(page, '72-quest-log');
+    expect(await page.evaluate(() => (window as any).__onni.quests().marks.rasmus_clerk)).toBe('?');
+    // Back to Rasmus: thanks, Coins, and the log moves it to "done today".
+    const r2 = (await folkOf(page)).find((p) => p.id === 'rasmus_clerk')!;
+    await teleport(page, r2.x, r2.y + 1, r2.z - 1.2);
+    await page.waitForTimeout(900);
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction(() => /Quest done/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 3000 });
+    await page.waitForFunction(() => /Done today/.test(document.querySelector('#questlog')?.textContent ?? ''), undefined, { timeout: 3000 });
+    expect(await page.textContent('#purse')).toMatch(/today \+4\d/);
+    await page.keyboard.press('Tab');
+    await page.waitForSelector('#questlog', { state: 'hidden', timeout: 2000 });
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});

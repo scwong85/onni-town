@@ -12,6 +12,7 @@ import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { applyDay, heartsOf, loadSave, lookOf, petOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { isPetKind, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
+import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
 import { parcelDefs } from './sim/content';
 import { DAY_SECONDS } from './sim/day';
@@ -57,7 +58,10 @@ async function boot() {
   if (params.get('name')) save = { ...save, name: playerName };
   const profileOf = (s: PlayerSave): Profile => (fixed
     ? { rank: MAX_RANK, rankTest: false, look: lookOf(s) }
-    : { rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...s.gear], pet: petOf(s) });
+    : {
+      rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...s.gear], pet: petOf(s),
+      questsDone: [...s.quests.done],
+    });
   const seedFor = (dayNumber: number) => (dayNumber === save.town.day + 1 && params.get('seed') ? baseSeed : hashSeed(baseSeed, dayNumber));
 
   let session: Session;
@@ -133,6 +137,9 @@ async function boot() {
   const hud = new Hud();
   // Walk-in shops (M13): buying changes the save (and, through the profile, what the host knows).
   const shop = new ShopPanel((s) => persist(s));
+  // Quests (M14): the log (Tab / 📜), and the ! and ? over townsfolk.
+  const questLog = new QuestLog();
+  let questFrame = 0;
   hud.setPurse(save.coins);
   const fade = document.createElement('div');
   fade.id = 'fade';
@@ -189,6 +196,8 @@ async function boot() {
       view: () => session.view(1).state,
       level: baseLevel,
       save: () => save,
+      /** The local courier's quest marks and spots (M14). */
+      quests: () => { const v = questView(session.view(1).state, session.localId, { hearts: heartsOf(save), done: save.quests.done }); return { marks: Object.fromEntries(v.marks), spots: v.spots }; },
       teleport: (x: number, y: number, z: number, id = 0) => { if (host) teleportPlayer(host.world, id, { x, y, z }); },
       /** Where the townsfolk are now, or at `tick` (M11 routines). */
       folk: (tick?: number) => { const v = session.view(1).state; return townNow(baseLevel, v.plan, (tick ?? v.tick) / TICK_RATE, v.day.dayLength).folk; },
@@ -323,6 +332,12 @@ async function boot() {
     const ev = session.events;
     while (seen < ev.length) onEvent(ev[seen++]!, state);
 
+    if (questFrame++ % 10 === 0) {
+      const qv = questView(state, session.localId, { hearts: fixed ? {} : heartsOf(save), done: save.quests.done });
+      renderer.setQuests(qv);
+      hud.marks = qv.marks;
+    }
+    questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts));
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
     // The shop closes when its courier walks away from the counter.

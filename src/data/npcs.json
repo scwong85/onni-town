@@ -1432,5 +1432,699 @@
     "text": "Sanni gives you a map of the island with an X on it. The X is her house."
    }
   ]
+ },
+ {
+  "id": "hilda_sorter",
+  "name": "Hilda",
+  "title": "the retired sorter",
+  "district": "oldtown",
+  "homeSpawn": "hilda_home",
+  "likes": [
+   "secret"
+  ],
+  "look": {
+   "hair": "#e6e2dc",
+   "coat": "#6a5a8a",
+   "skin": "#f2d2bc",
+   "hat": {
+    "id": "headscarf",
+    "colors": [
+     "#b84a5a",
+     "#b84a5a"
+    ]
+   },
+   "height": 0.9,
+   "build": 1.0,
+   "figure": "f",
+   "hairStyle": "bun",
+   "skirt": "#3f3550",
+   "face": {
+    "eyes": "narrow",
+    "brows": "thin",
+    "mouth": "smirk",
+    "lashes": true,
+    "lips": "#b06070",
+    "wrinkles": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Sorted, stamped and spotless. Ragnar would have hired you on the spot."
+   },
+   {
+    "stars": 3,
+    "text": "Now that is how the post is meant to arrive."
+   },
+   {
+    "stars": 2,
+    "text": "Very good. A crease or two, but who's counting? I am. Two."
+   },
+   {
+    "stars": 2,
+    "text": "Thank you, dear."
+   },
+   {
+    "stars": 1,
+    "text": "Hm. In my day we carried these like eggs."
+   },
+   {
+    "stars": 1,
+    "text": "It got here. That's the main thing."
+   },
+   {
+    "stars": 0,
+    "text": "Oh dear. Oh dear, dear, dear."
+   },
+   {
+    "stars": 0,
+    "text": "I'll pretend I didn't see that."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Hilda shows you the sorting frame she kept when the old post office closed. Every slot still has a name."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Hilda admits she still writes to Ragnar every winter. The letters come back unopened."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Hilda gives you Ragnar's brass postmark. \"He'd want it used,\" she says."
+   }
+  ]
+ },
+ {
+  "id": "juho_net",
+  "name": "Juho",
+  "title": "Eino's son",
+  "district": "harbour",
+  "homeSpawn": "juho_home",
+  "likes": [
+   "wet"
+  ],
+  "look": {
+   "hair": "#8a4a2a",
+   "coat": "#e0a040",
+   "skin": "#f0c8a8",
+   "hat": {
+    "id": "hat_beanie",
+    "colors": [
+     "#3a6a8a",
+     "#3a6a8a"
+    ]
+   },
+   "height": 0.92,
+   "build": 0.9,
+   "figure": "m",
+   "hairStyle": "crop",
+   "face": {
+    "eyes": "round",
+    "brows": "thick",
+    "mouth": "grin",
+    "nose": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Whoa, not a drop spilled! Dad's going to be so jealous."
+   },
+   {
+    "stars": 3,
+    "text": "You're faster than a mackerel. Thanks!"
+   },
+   {
+    "stars": 2,
+    "text": "Great, cheers!"
+   },
+   {
+    "stars": 2,
+    "text": "Smells a bit like the harbour now. So, perfect."
+   },
+   {
+    "stars": 1,
+    "text": "It's fine! Fish don't mind a few bumps."
+   },
+   {
+    "stars": 1,
+    "text": "Bit battered. Like Dad's boat."
+   },
+   {
+    "stars": 0,
+    "text": "Did you drop it in the canal? Me too, last week."
+   },
+   {
+    "stars": 0,
+    "text": "Ha. Don't tell Dad."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Juho teaches you a knot that he says nobody can untie. He can't untie it either."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Juho shows you the rowing boat he's building. It is mostly hope so far."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Juho names his boat after you. He paints it a bit crooked, proudly."
+   }
+  ]
+ },
+ {
+  "id": "rasmus_clerk",
+  "name": "Rasmus",
+  "title": "Halla's nephew",
+  "district": "harbour",
+  "homeSpawn": "rasmus_home",
+  "likes": [
+   "urgent"
+  ],
+  "look": {
+   "hair": "#2a2a2a",
+   "coat": "#3a5a8a",
+   "skin": "#d8a888",
+   "hat": {
+    "id": "cap",
+    "colors": [
+     "#3a5a8a",
+     "#e8c040"
+    ]
+   },
+   "height": 1.02,
+   "build": 0.88,
+   "figure": "m",
+   "hairStyle": "swept",
+   "face": {
+    "eyes": "wide",
+    "brows": "worried",
+    "mouth": "o",
+    "nose": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Textbook delivery. I'm writing that down. In the book."
+   },
+   {
+    "stars": 3,
+    "text": "Aunt Halla said you were good. She undersold you."
+   },
+   {
+    "stars": 2,
+    "text": "Received, logged, thank you!"
+   },
+   {
+    "stars": 2,
+    "text": "Very nearly regulation."
+   },
+   {
+    "stars": 1,
+    "text": "There's a form for this. I'll fill it in later."
+   },
+   {
+    "stars": 1,
+    "text": "Um. Thanks?"
+   },
+   {
+    "stars": 0,
+    "text": "Is it supposed to rattle?"
+   },
+   {
+    "stars": 0,
+    "text": "I'm sure it's fine. Probably. Mostly."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Rasmus confesses he is scared of seagulls. All of them. Especially the big one."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Rasmus shows you the old route maps he found in the post office attic. Roads you've never seen."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Rasmus gives you a stamp he designed himself: a courier with an umbrella. It looks a lot like you."
+   }
+  ]
+ },
+ {
+  "id": "elsa_bees",
+  "name": "Elsa",
+  "title": "Saga's grandmother",
+  "district": "harbour",
+  "homeSpawn": "elsa_home",
+  "likes": [
+   "alive"
+  ],
+  "look": {
+   "hair": "#f4f0ea",
+   "coat": "#e8c860",
+   "skin": "#f6dccb",
+   "hat": {
+    "id": "straw",
+    "colors": [
+     "#e8d090",
+     "#e8d090"
+    ]
+   },
+   "height": 0.86,
+   "build": 1.08,
+   "figure": "f",
+   "hairStyle": "curly",
+   "skirt": "#7a9a5a",
+   "face": {
+    "eyes": "smile",
+    "brows": "arched",
+    "mouth": "smile",
+    "lashes": true,
+    "lips": "#c07080",
+    "blush": true,
+    "wrinkles": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Sweet as honey, every bit of it. Thank you, petal."
+   },
+   {
+    "stars": 3,
+    "text": "The bees approve. They're very fussy, you know."
+   },
+   {
+    "stars": 2,
+    "text": "Lovely, dear. Mind the hive on your way out."
+   },
+   {
+    "stars": 2,
+    "text": "Thank you kindly."
+   },
+   {
+    "stars": 1,
+    "text": "A little bruised. Like an old apple. Still good."
+   },
+   {
+    "stars": 1,
+    "text": "Never mind, dear. We'll manage."
+   },
+   {
+    "stars": 0,
+    "text": "Goodness. Did a bear carry it?"
+   },
+   {
+    "stars": 0,
+    "text": "Well, the bees will have a look at it anyway."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Elsa lets you taste the first honey of the year. It tastes like a whole summer."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Elsa tells you she danced with Ragnar the postmaster at the midsummer fair, long ago. \"Terrible dancer. Lovely man.\""
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Elsa gives you a jar of honey with your name on the lid, in her wobbly handwriting."
+   }
+  ]
+ },
+ {
+  "id": "lumi_tinker",
+  "name": "Lumi",
+  "title": "Ilmari's granddaughter",
+  "district": "oldtown",
+  "homeSpawn": "lumi_home",
+  "likes": [
+   "fragile"
+  ],
+  "look": {
+   "hair": "#3a2a5a",
+   "coat": "#5aa0a0",
+   "skin": "#f0c8a8",
+   "hat": {
+    "id": "pigtails",
+    "colors": [
+     "#3a2a5a",
+     "#3a2a5a"
+    ]
+   },
+   "height": 0.8,
+   "build": 0.85,
+   "figure": "f",
+   "hairStyle": "short",
+   "skirt": "#e0a040",
+   "face": {
+    "eyes": "wide",
+    "iris": "#4a7a5a",
+    "brows": "thin",
+    "mouth": "grin",
+    "lashes": true,
+    "lips": "#d08080"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Every cog in place! You'd make a good clockmaker."
+   },
+   {
+    "stars": 3,
+    "text": "Tick, tock, perfect!"
+   },
+   {
+    "stars": 2,
+    "text": "Nice! Only a teensy wobble."
+   },
+   {
+    "stars": 2,
+    "text": "Thanks! Grandpa will be pleased."
+   },
+   {
+    "stars": 1,
+    "text": "It's making a new noise. I like new noises."
+   },
+   {
+    "stars": 1,
+    "text": "I can fix it. Probably."
+   },
+   {
+    "stars": 0,
+    "text": "It's... in more pieces than I ordered."
+   },
+   {
+    "stars": 0,
+    "text": "More parts for my invention, then!"
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Lumi shows you her invention: a machine that winds up other machines."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Lumi says she will build a mail boat that flies, so the post never stops again."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Lumi gives you a tiny brass gull that flaps its wings when you wind it."
+   }
+  ]
+ },
+ {
+  "id": "veikko_carver",
+  "name": "Veikko",
+  "title": "the woodcarver",
+  "district": "hill",
+  "homeSpawn": "veikko_home",
+  "likes": [
+   "heavy"
+  ],
+  "look": {
+   "hair": "#6a4a2a",
+   "coat": "#8a5a3a",
+   "skin": "#e0b090",
+   "hat": {
+    "id": "hat_beanie",
+    "colors": [
+     "#a04a3a",
+     "#a04a3a"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#6a4a2a"
+    }
+   ],
+   "height": 1.08,
+   "build": 1.25,
+   "figure": "m",
+   "hairStyle": "short",
+   "face": {
+    "eyes": "dot",
+    "brows": "bushy",
+    "mouth": "flat",
+    "nose": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Good. Solid. Like a well-cut joint."
+   },
+   {
+    "stars": 3,
+    "text": "Liisa will bake you something for that."
+   },
+   {
+    "stars": 2,
+    "text": "Thanks."
+   },
+   {
+    "stars": 2,
+    "text": "Fine work. Few splinters."
+   },
+   {
+    "stars": 1,
+    "text": "Hm. I can sand that out."
+   },
+   {
+    "stars": 1,
+    "text": "Wood forgives. So do I."
+   },
+   {
+    "stars": 0,
+    "text": "Kindling, then."
+   },
+   {
+    "stars": 0,
+    "text": "...Hm."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Veikko carves you a little wooden goat. It looks exactly like Liisa's grumpiest one."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Veikko says he carved the old post office sign. \"Ragnar paid me in coffee for a year.\""
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Veikko carves your name over his workshop door, next to Liisa's and the goats'."
+   }
+  ]
+ },
+ {
+  "id": "marit_books",
+  "name": "Marit",
+  "title": "the travelling bookseller",
+  "district": "harbour",
+  "homeSpawn": "marit_home",
+  "likes": [
+   "secret"
+  ],
+  "requires": "visitor:marit_books",
+  "visitor": true,
+  "look": {
+   "hair": "#b04a2a",
+   "coat": "#2a6a5a",
+   "skin": "#f0d0b8",
+   "hat": {
+    "id": "hat_beret",
+    "colors": [
+     "#2a2a3a",
+     "#2a2a3a"
+    ]
+   },
+   "height": 1.0,
+   "build": 0.95,
+   "figure": "f",
+   "hairStyle": "long",
+   "skirt": "#5a3a2a",
+   "face": {
+    "eyes": "narrow",
+    "iris": "#3a6a5a",
+    "brows": "arched",
+    "mouth": "smile",
+    "lashes": true,
+    "lips": "#a04050"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Pristine! Not even a dog-ear."
+   },
+   {
+    "stars": 3,
+    "text": "You deliver like a good story ends: right on time."
+   },
+   {
+    "stars": 2,
+    "text": "Thank you, courier."
+   },
+   {
+    "stars": 2,
+    "text": "A little foxed. Adds character."
+   },
+   {
+    "stars": 1,
+    "text": "Well. Every book has a bent corner somewhere."
+   },
+   {
+    "stars": 1,
+    "text": "Thanks all the same."
+   },
+   {
+    "stars": 0,
+    "text": "That's... a different genre now."
+   },
+   {
+    "stars": 0,
+    "text": "I've seen worse on the ferry. Not much worse."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Marit lends you a book of sea poems, \"to be returned whenever the tide says\"."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Marit says she bought a box of letters at a market far down the coast. They were all addressed to this town."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Marit writes you into the back of her travel journal: \"the kindest courier on the coast\"."
+   }
+  ]
+ },
+ {
+  "id": "albin_birds",
+  "name": "Albin",
+  "title": "the bird-watcher",
+  "district": "harbour",
+  "homeSpawn": "albin_home",
+  "likes": [
+   "alive"
+  ],
+  "requires": "visitor:albin_birds",
+  "visitor": true,
+  "look": {
+   "hair": "#9a9a9a",
+   "coat": "#6a7a4a",
+   "skin": "#e8c0a0",
+   "hat": {
+    "id": "tophat",
+    "colors": [
+     "#3a3a2a",
+     "#8a6a3a"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#a8a8a8"
+    }
+   ],
+   "height": 1.05,
+   "build": 0.9,
+   "figure": "m",
+   "hairStyle": "short",
+   "face": {
+    "eyes": "round",
+    "brows": "bushy",
+    "mouth": "o",
+    "nose": true,
+    "wrinkles": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Splendid! Not a feather out of place."
+   },
+   {
+    "stars": 3,
+    "text": "You move like a tern in a tailwind."
+   },
+   {
+    "stars": 2,
+    "text": "Most kind. Most kind indeed."
+   },
+   {
+    "stars": 2,
+    "text": "Jolly good."
+   },
+   {
+    "stars": 1,
+    "text": "Slightly ruffled. Like an eider in a squall."
+   },
+   {
+    "stars": 1,
+    "text": "No matter, no matter."
+   },
+   {
+    "stars": 0,
+    "text": "Was it attacked by a skua?"
+   },
+   {
+    "stars": 0,
+    "text": "I shall note this in my log. Under 'mishaps'."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Albin lends you his spare binoculars. A gull stares back at you through them."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Albin says the old mail boat's flag still flies from a wreck on the outer skerries. He has seen it."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Albin names a puffin he spotted after you. He swears it winked."
+   }
+  ]
  }
 ]

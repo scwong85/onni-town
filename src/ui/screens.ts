@@ -1,5 +1,6 @@
 import { COSMETIC_SLOTS, cosmeticDefs, getNpcDef, petDefs, type CosmeticSlot } from '../sim/content';
 import { dayRating, EVENT_INFO, WEATHER_INFO, type DayEvent, type Weather } from '../sim/dayplan';
+import { getLetter, getQuestDef } from '../sim/quests';
 import type { ViewState } from '../sim/view';
 import { dayResults } from '../sim/world';
 import {
@@ -179,6 +180,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
   const render = () => {
     const sm = o.summary;
     const heartRows = sm.hearts.map((h) => `<div class="row"><span>${getNpcDef(h.npcId).name}</span><span>${heartString(h.after)}${h.after > h.before ? ' <b>+' + (h.after - h.before) + '</b>' : ''}</span></div>${h.stories.map((t) => `<p class="story">${esc(t)}</p>`).join('')}`).join('');
+    const questRows = (sm.quests ?? []).map((q) => `<div class="row" id="quest-done-${q.questId}"><span>${esc(getQuestDef(q.questId)?.title ?? q.questId)}</span><span>+${q.coins} 🪙</span></div>${q.letter ? `<p class="story">A letter for your quest log: “${esc(getLetter(q.letter)?.title ?? '')}”</p>` : ''}`).join('');
     const nextRank = save.rank + 1;
     const cost = RANK_COST[nextRank];
     const rankBlock = sm.rankedUp
@@ -210,6 +212,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       <h2>Evening at the post office</h2>
       <div class="row"><span>Earned today</span><b>${sm.warmth} Warmth · ${sm.coins} Coins</b></div>
       <div class="row"><span>Your purse</span><b id="eve-purse">${save.warmth} Warmth · ${save.coins} Coins</b></div>
+      ${questRows ? `<h3>Quests</h3>${questRows}` : ''}
       ${heartRows ? `<h3>Friendships</h3>${heartRows}` : ''}
       <h3>Courier rank: <span id="eve-rank">${RANK_NAMES[save.rank]}</span></h3>
       ${rankBlock}

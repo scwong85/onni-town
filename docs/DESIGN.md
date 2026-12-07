@@ -425,6 +425,8 @@ Eight milestones, each small enough to test in a browser, with networking at M3 
    - *Done when:* a solo bot still has mail to deliver 13 minutes into a 15-minute day; the purse matches the evening total; host and guest get identical parcels.
 14. **M13 — Shops and pets.** Walk-in shops in town (outfitter, courier supply, pet shop), gear that adds to rank moves, five pets with their own abilities (no pet at the start), a pet per courier in co-op, the evening wardrobe. Save v3, protocol v8. Plan: `docs/plans/M13-shops-and-pets.md`.
    - *Done when:* you buy and wear something mid-day, a bought pet comes along the next morning and uses its ability, and the save migrates.
+15. **M14 — Quests and more townsfolk.** Quests offered in chats (! over the giver, ? where to bring one back): favours, lost-address parcels whose recipient is a riddle until someone in town says, rounds of letterboxes, gathering, and Hilda's story chain about the lost postmaster Ragnar, ending in letters. Up to three at a time, a quest log (Tab / 📜), rewards in Coins, friendship and letters. Six new townsfolk and two ferry visitors (in town on some days). Save v4, protocol v9. Plan: `docs/plans/M14-quests-and-townsfolk.md`.
+   - *Done when:* each quest kind works solo and online, finished quests and letters survive a reload, and a bot finishes a favour, a lost-address parcel and a round.
 
 ## Risks, open questions and Claude Code notes
 

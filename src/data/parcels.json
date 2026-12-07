@@ -359,5 +359,121 @@
   "model": "",
   "weight": 0,
   "special": "rankTest"
+ },
+ {
+  "id": "glasses_case",
+  "name": "Aino's glasses",
+  "senders": [],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "tackle_box",
+  "name": "Bram's tackle box",
+  "senders": [],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "cog_box",
+  "name": "A box of cogs",
+  "senders": [],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "honey_jars",
+  "name": "Empty honey jars",
+  "senders": [],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "chisel",
+  "name": "Veikko's chisel",
+  "senders": [],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "odd_parcel",
+  "name": "A parcel with no name",
+  "senders": [],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "odd_letter",
+  "name": "A letter with no name",
+  "senders": [],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "reserved_book",
+  "name": "A reserved book",
+  "senders": [],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "ragnar_ledger",
+  "name": "Ragnar's ledger",
+  "senders": [],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "hilda_letter",
+  "name": "Hilda's letter",
+  "senders": [],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "boat_logbook",
+  "name": "The mail boat logbook",
+  "senders": [],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
  }
 ]

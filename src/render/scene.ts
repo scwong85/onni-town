@@ -24,6 +24,8 @@ import { Labels } from './labels';
 import { RANK_COST, RANK_NAMES } from '../save/save';
 import { shopDefs, type PetKind } from '../sim/content';
 import { districtAt } from '../sim/level';
+import { parcelRiddle, type VisitItem } from '../sim/quests';
+import type { QuestMark, VisitSpot } from '../ui/quests';
 
 /** What opens a closed district, for the sign at its gate. */
 export const gateRule = (rank: number): string =>
@@ -142,6 +144,17 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const sniff = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 3).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd166', transparent: true, opacity: 0.85 }));
   sniff.visible = false;
   scene.add(sniff);
+
+  // Quests (M14): ! / ? over townsfolk, and the letterboxes, flowers, shells and feathers of visit steps.
+  let questMarks = new Map<string, QuestMark>();
+  let questStory = new Set<string>();
+  let visitSpots: VisitSpot[] = [];
+  const spotViews = new Map<string, THREE.Object3D>();
+  const spotFor = (sp: VisitSpot) => {
+    let o = spotViews.get(sp.key);
+    if (!o) { o = makeVisitItem(kit, sp.item); o.position.set(sp.pos[0], sp.pos[1], sp.pos[2]); scene.add(o); spotViews.set(sp.key, o); }
+    return o;
+  };
 
   // Kick-sled under a courier who is sledding (coloured by their sled cosmetic).
   const sledGeo = new THREE.BoxGeometry(0.7, 0.08, 1.5);
@@ -280,6 +293,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       if (e.type === 'gull') { const pr = state.parcels.find((q) => q.uid === e.parcelUid); if (pr) dressing.gull(pr.pos); }
     },
     setStyle(id: string) { applyStyle(styleById(id)); },
+    /** The local courier's quest marks and spots to visit (ui/quests.ts questView). */
+    setQuests(v: { marks: Map<string, QuestMark>; spots: VisitSpot[]; story: Set<string> }) { questMarks = v.marks; questStory = v.story; visitSpots = v.spots; },
     /** `positions` is aligned with `state.players`. */
     draw(positions: readonly Vec3[], state: ViewState, dt: number, localId = 0) {
       time += dt;
@@ -343,7 +358,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const gossip = Boolean(state.plan?.drafts) && (meP ? perksFor([...state.shared, ...meP.stamps], meP.rank).gossip >= 1 : false);
       // Name tags: who you are carrying for (always), who has parcels to hand over, Gossip's waiting list, and
       // everyone's name up close.
-      const carrying = new Set(state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.pet || q.bag) && keeperOf(q) === localId))).map((q) => q.recipientId));
+      // (A riddle parcel's recipient stays a riddle until someone in town says who it is.)
+      const carrying = new Set(state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.pet || q.bag) && keeperOf(q) === localId)) &&
+        !parcelRiddle(state.plan?.parcels[q.uid]?.quest, state.quests)).map((q) => q.recipientId));
       const sending = new Map<string, number>();
       const sentFrom = new Map<string, { x: number; z: number }>();
       for (const q of state.parcels) {
@@ -397,7 +414,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const k = sending.get(def.id) ?? 0;
         const doing = schedule ? describeStop(pose.stop, pose.walking) : '';
         if (listener?.local) continue; // the dialogue panel says it all
+        const mark = questMarks.get(def.id);
         if (carrying.has(def.id)) labels.show(def.id, top, `✉ ${def.name}`, doing ? `deliver here · ${doing}` : 'deliver here', 'to', tagBob);
+        else if (mark && d < (mark === '?' ? 70 : 40)) labels.show(def.id, top, `${mark} ${def.name}`, mark === '?' ? 'bring it back here' : questStory.has(def.id) ? 'has something to ask you' : 'has a favour to ask', 'quest', tagBob);
         else if (chatLine.has(def.id) && d < 22) labels.show(def.id, top, chatLine.get(def.id)!, def.name, 'speech');
         else if (listening.has(def.id) && d < 22) continue; // their friend has the floor (tags would overlap)
         else if (k > 0 && d < 45) {
@@ -409,6 +428,18 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         else if (listener && d < 40) labels.show(def.id, top, '…', 'chatting', 'speech');
         else if (waiting.has(def.id) && d < 70) labels.show(def.id, top, def.name, doing ? `waiting for mail · ${doing}` : 'waiting for mail', 'wait');
         else if (d < 14) labels.show(def.id, top, def.name, doing || def.title, 'plain');
+      }
+      // Spots to visit for a quest: hidden once reached; a little tag from afar so they can be found.
+      const wanted = new Set(visitSpots.map((sp) => sp.key));
+      for (const [k, o] of spotViews) if (!wanted.has(k)) o.visible = false;
+      for (const sp of visitSpots) {
+        const o = spotFor(sp);
+        o.visible = true;
+        const bob = sp.item === 'letterbox' ? 0 : 0.12 + Math.sin(time * 2.4 + sp.pos[0]) * 0.08;
+        o.position.y = sp.pos[1] + bob;
+        if (sp.item !== 'letterbox') o.rotation.y = time * 0.8;
+        const d = Math.hypot(sp.pos[0] - focus.x, sp.pos[2] - focus.z);
+        if (d < 45 && d > 2) labels.show(`spot-${sp.key}`, { x: sp.pos[0], y: sp.pos[1] + 1.7, z: sp.pos[2] }, VISIT_ICONS[sp.item], '', 'quest');
       }
       // Shop counters (M13): a sign over each; the pet shop opens with Old Town.
       if (state.plan?.drafts) {
@@ -543,6 +574,41 @@ const parts = (kit: Kit, g: THREE.Group): PartFn => (geo, hex, x, y, z) => {
 };
 
 /** The corgi: long, low, big ears, built from primitives. */
+const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿' };
+
+/** A quest's spot to visit: a red letterbox on a post, or a flower, shell, feather or sprig to pick up. */
+function makeVisitItem(kit: Kit, item: VisitItem): THREE.Group {
+  const g = new THREE.Group();
+  const add = (geo: THREE.BufferGeometry, hex: string, x = 0, y = 0, z = 0) => {
+    const m = new THREE.Mesh(geo, kit.variant(hex));
+    m.position.set(x, y, z);
+    m.add(new THREE.Mesh(kit.hull(geo), kit.outlineMaterial(0.8)));
+    g.add(m);
+    return m;
+  };
+  if (item === 'letterbox') {
+    add(new THREE.BoxGeometry(0.12, 0.9, 0.12), '#5a4a3a', 0, 0.45, 0);
+    add(new THREE.BoxGeometry(0.5, 0.42, 0.36), '#d9343f', 0, 1.1, 0);
+    add(new THREE.BoxGeometry(0.3, 0.04, 0.02), '#2a2a2a', 0, 1.2, 0.19);
+  } else if (item === 'flower') {
+    add(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 5), '#4f8f3f', 0, 0.25, 0);
+    add(new THREE.SphereGeometry(0.16, 8, 6).scale(1, 0.45, 1), '#6f8fe8', 0, 0.52, 0);
+    add(new THREE.SphereGeometry(0.07, 6, 5), '#ffd166', 0, 0.58, 0);
+  } else if (item === 'shell') {
+    add(new THREE.ConeGeometry(0.2, 0.22, 7).rotateX(-Math.PI / 2.6), '#f2c6b8', 0, 0.12, 0);
+  } else if (item === 'feather') {
+    add(new THREE.SphereGeometry(0.2, 6, 4).scale(0.25, 0.06, 1), '#f4f4f0', 0, 0.12, 0);
+    add(new THREE.CylinderGeometry(0.01, 0.01, 0.42, 4).rotateX(Math.PI / 2), '#b8b0a0', 0, 0.12, 0);
+  } else {
+    add(new THREE.ConeGeometry(0.16, 0.36, 5), '#5f9f4f', 0, 0.18, 0);
+  }
+  // A soft ring on the ground so it stands out from the scenery.
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd166', transparent: true, opacity: 0.6, depthWrite: false }));
+  ring.position.y = 0.03;
+  g.add(ring);
+  return g;
+}
+
 function makeCorgi(kit: Kit): THREE.Group {
   const g = new THREE.Group();
   const part = parts(kit, g);

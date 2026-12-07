@@ -29,8 +29,8 @@ describe('M6 saves', () => {
   });
 
   it('migrates the unversioned M2 shape and refuses broken or future data without crashing', () => {
-    expect(migrate({ warmth: 7, coins: 40 })).toMatchObject({ version: 3, warmth: 7, coins: 40, rank: 1, pets: { owned: ['seal'], chosen: 'seal' } });
-    expect(migrate({ ...freshSave(), version: 1, rank: 3, coins: 9 })).toMatchObject({ version: 3, rank: 3, coins: 9 });
+    expect(migrate({ warmth: 7, coins: 40 })).toMatchObject({ version: 4, warmth: 7, coins: 40, rank: 1, pets: { owned: ['seal'], chosen: 'seal' } });
+    expect(migrate({ ...freshSave(), version: 1, rank: 3, coins: 9 })).toMatchObject({ version: 4, rank: 3, coins: 9 });
     expect(migrate({ version: 99, warmth: 5 })).toEqual(freshSave());
     expect(migrate('nonsense')).toEqual(freshSave());
     const store = memStore();

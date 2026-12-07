@@ -116,7 +116,7 @@
         -50.6
       ],
       "yaw": 0,
-      "name": "the caf\u00e9 terrace"
+      "name": "the café terrace"
     },
     "cafe_terrace_2": {
       "pos": [
@@ -125,7 +125,7 @@
         -50.6
       ],
       "yaw": 0,
-      "name": "the caf\u00e9 terrace"
+      "name": "the café terrace"
     },
     "clock_chat_a": {
       "pos": [
@@ -741,6 +741,205 @@
         "at": 0.74,
         "haunt": "home",
         "doing": "collecting shells"
+      }
+    ],
+    "hilda_sorter": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "sorting old letters"
+      },
+      {
+        "at": 0.22,
+        "haunt": "cafe_terrace_2",
+        "doing": "reading yesterday's paper",
+        "when": {
+          "restored": "cafe"
+        }
+      },
+      {
+        "at": 0.4,
+        "haunt": "home",
+        "doing": "writing a letter"
+      },
+      {
+        "at": 0.6,
+        "haunt": "far_bank_rail",
+        "doing": "watching for the mail boat",
+        "when": {
+          "notWeather": [
+            "snow"
+          ]
+        }
+      },
+      {
+        "at": 0.78,
+        "haunt": "home",
+        "doing": "sorting old letters"
+      }
+    ],
+    "juho_net": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "untangling nets"
+      },
+      {
+        "at": 0.25,
+        "haunt": "bench_w",
+        "doing": "eating a fish sandwich"
+      },
+      {
+        "at": 0.42,
+        "haunt": "home",
+        "doing": "untangling nets"
+      },
+      {
+        "at": 0.6,
+        "haunt": "east_quay",
+        "doing": "helping his dad"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "home for supper"
+      }
+    ],
+    "rasmus_clerk": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "studying the postal codes"
+      },
+      {
+        "at": 0.42,
+        "haunt": "harbour_gate_w",
+        "doing": "eating lunch by the gate"
+      },
+      {
+        "at": 0.55,
+        "haunt": "home",
+        "doing": "stamping forms"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fountain_chat_b",
+        "doing": "reading by the fountain",
+        "when": {
+          "notWeather": [
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "stamping forms"
+      }
+    ],
+    "elsa_bees": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "tending her hives"
+      },
+      {
+        "at": 0.3,
+        "haunt": "flowerbeds",
+        "doing": "counting bees",
+        "when": {
+          "notWeather": [
+            "snow"
+          ]
+        }
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "jarring honey"
+      },
+      {
+        "at": 0.66,
+        "haunt": "fountain_chat_a",
+        "doing": "resting by the fountain"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "tending her hives"
+      }
+    ],
+    "lumi_tinker": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "tinkering"
+      },
+      {
+        "at": 0.3,
+        "haunt": "clock_chat_a",
+        "doing": "timing the clock"
+      },
+      {
+        "at": 0.44,
+        "haunt": "home",
+        "doing": "tinkering"
+      }
+    ],
+    "veikko_carver": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "carving"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "sanding a bowl"
+      }
+    ],
+    "marit_books": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "selling books from a crate"
+      },
+      {
+        "at": 0.66,
+        "haunt": "bench_w",
+        "doing": "reading on the bench"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "packing up her books"
+      }
+    ],
+    "albin_birds": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "watching gulls through binoculars"
+      },
+      {
+        "at": 0.3,
+        "haunt": "west_lawn",
+        "doing": "watching the swifts"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "writing in his bird log"
+      },
+      {
+        "at": 0.65,
+        "haunt": "fountain_lunch_a",
+        "doing": "feeding the sparrows"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "watching gulls through binoculars"
       }
     ]
   }

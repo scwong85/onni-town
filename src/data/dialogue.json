@@ -1354,6 +1354,545 @@
    "lines": [
     "Hi! Hi! Did you bring anything for me?"
    ]
+  },
+  {
+   "id": "hilda_sorting",
+   "npc": "hilda_sorter",
+   "when": {
+    "doing": [
+     "sorting old letters"
+    ]
+   },
+   "lines": [
+    "Every slot in this frame had a name once. Some still get post. Most don't.",
+    "I sort them anyway. Old habits."
+   ]
+  },
+  {
+   "id": "hilda_boat",
+   "npc": "hilda_sorter",
+   "when": {
+    "doing": [
+     "watching for the mail boat"
+    ]
+   },
+   "lines": [
+    "The mail boat came round that point every Tuesday. You could hear its horn from the clock square.",
+    "I still listen for it. Silly."
+   ],
+   "choices": [
+    {
+     "text": "It's not silly.",
+     "reply": "...No. Perhaps it isn't. Thank you, dear.",
+     "good": true
+    },
+    {
+     "text": "Maybe it'll come back.",
+     "reply": "Boats don't come back on their own. Someone has to bring them."
+    }
+   ]
+  },
+  {
+   "id": "hilda_paper",
+   "npc": "hilda_sorter",
+   "when": {
+    "doing": [
+     "reading yesterday's paper"
+    ]
+   },
+   "lines": [
+    "The paper says it'll rain. The paper has said that every day for forty years.",
+    "It's been right about half the time. Like Ragnar."
+   ]
+  },
+  {
+   "id": "hilda_ragnar",
+   "npc": "hilda_sorter",
+   "when": {
+    "hearts": 2
+   },
+   "lines": [
+    "Ragnar used to say a letter is a promise you can hold.",
+    "He made a lot of promises. He kept most of them."
+   ]
+  },
+  {
+   "id": "hilda_hello",
+   "npc": "hilda_sorter",
+   "lines": [
+    "Mind the cobbles, {name}. They've tripped better couriers than you."
+   ]
+  },
+  {
+   "id": "juho_nets",
+   "npc": "juho_net",
+   "when": {
+    "doing": [
+     "untangling nets"
+    ]
+   },
+   "lines": [
+    "Dad says untangling nets builds patience.",
+    "I think it just builds more tangles."
+   ]
+  },
+  {
+   "id": "juho_sandwich",
+   "npc": "juho_net",
+   "when": {
+    "doing": [
+     "eating a fish sandwich"
+    ]
+   },
+   "lines": [
+    "Fish sandwich. Again. Every day since I was four.",
+    "I'm not complaining. I'm just saying."
+   ],
+   "choices": [
+    {
+     "text": "Want half of mine?",
+     "reply": "You'd do that? You're the best courier ever.",
+     "good": true
+    },
+    {
+     "text": "Sounds delicious.",
+     "reply": "...It's fine. It's always fine."
+    }
+   ]
+  },
+  {
+   "id": "juho_dad",
+   "npc": "juho_net",
+   "when": {
+    "doing": [
+     "helping his dad"
+    ]
+   },
+   "lines": [
+    "Dad pretends he can't see me helping. Then he tells everyone I did it all.",
+    "Don't tell him I told you."
+   ]
+  },
+  {
+   "id": "juho_boat",
+   "npc": "juho_net",
+   "when": {
+    "hearts": 2
+   },
+   "lines": [
+    "When my boat's finished, I'll row all the way round the point.",
+    "Past where the mail boat used to go. Further, maybe."
+   ]
+  },
+  {
+   "id": "juho_hello",
+   "npc": "juho_net",
+   "lines": [
+    "Hey, {name}! Seen any big fish today?"
+   ]
+  },
+  {
+   "id": "rasmus_codes",
+   "npc": "rasmus_clerk",
+   "when": {
+    "doing": [
+     "studying the postal codes"
+    ]
+   },
+   "lines": [
+    "Did you know every street in town used to have a number? I'm learning them all.",
+    "Three of them don't exist any more. I'm learning those too."
+   ]
+  },
+  {
+   "id": "rasmus_forms",
+   "npc": "rasmus_clerk",
+   "when": {
+    "doing": [
+     "stamping forms"
+    ]
+   },
+   "lines": [
+    "Form 12B: Report of a Lost Parcel. Form 12C: Report of a Found Parcel.",
+    "There's no form for a parcel that's both. I've written to someone about it."
+   ]
+  },
+  {
+   "id": "rasmus_gate",
+   "npc": "rasmus_clerk",
+   "when": {
+    "doing": [
+     "eating lunch by the gate"
+    ]
+   },
+   "lines": [
+    "I eat lunch by the gate because nobody else does. It's quiet.",
+    "Except for the gull. There's always the gull."
+   ],
+   "choices": [
+    {
+     "text": "I'll keep the gull away.",
+     "reply": "Would you? I'd owe you a whole form.",
+     "good": true
+    },
+    {
+     "text": "Gulls are harmless.",
+     "reply": "That's what they want you to think."
+    }
+   ]
+  },
+  {
+   "id": "rasmus_maps",
+   "npc": "rasmus_clerk",
+   "when": {
+    "hearts": 2
+   },
+   "lines": [
+    "Aunt Halla says the old routes went past the hills and out to the skerries.",
+    "Imagine. Mail from places we've never seen."
+   ]
+  },
+  {
+   "id": "rasmus_hello",
+   "npc": "rasmus_clerk",
+   "lines": [
+    "Oh! Hello, {name}. Everything in order? Good. Good good good."
+   ]
+  },
+  {
+   "id": "elsa_hives",
+   "npc": "elsa_bees",
+   "when": {
+    "doing": [
+     "tending her hives"
+    ]
+   },
+   "lines": [
+    "Hush now, they're counting. Bees can count to four, you know.",
+    "After that they just say 'lots'."
+   ]
+  },
+  {
+   "id": "elsa_flowers",
+   "npc": "elsa_bees",
+   "when": {
+    "doing": [
+     "counting bees"
+    ]
+   },
+   "lines": [
+    "I count the bees and the bees count the flowers.",
+    "Nobody counts me. That suits me fine."
+   ]
+  },
+  {
+   "id": "elsa_honey",
+   "npc": "elsa_bees",
+   "when": {
+    "doing": [
+     "jarring honey"
+    ]
+   },
+   "lines": [
+    "A spoonful of honey for a sore throat, two for a sore heart.",
+    "I've given out a lot of second spoonfuls this year."
+   ],
+   "choices": [
+    {
+     "text": "Can I have one?",
+     "reply": "Of course, petal. Here. Two, then.",
+     "good": true
+    },
+    {
+     "text": "That's a lot of honey.",
+     "reply": "It's a lot of hearts."
+    }
+   ]
+  },
+  {
+   "id": "elsa_saga",
+   "npc": "elsa_bees",
+   "when": {
+    "hearts": 1
+   },
+   "lines": [
+    "My granddaughter thinks I don't know she talks to her flowers.",
+    "Where do you think she learned it?"
+   ]
+  },
+  {
+   "id": "elsa_hello",
+   "npc": "elsa_bees",
+   "lines": [
+    "Hello, dear. Mind the bees, they're friendly but nosy."
+   ]
+  },
+  {
+   "id": "lumi_tinker",
+   "npc": "lumi_tinker",
+   "when": {
+    "doing": [
+     "tinkering"
+    ]
+   },
+   "lines": [
+    "I'm building a machine that makes toast while you're still asleep.",
+    "It's mostly a fire hazard right now."
+   ]
+  },
+  {
+   "id": "lumi_clock",
+   "npc": "lumi_tinker",
+   "when": {
+    "doing": [
+     "timing the clock"
+    ]
+   },
+   "lines": [
+    "Grandpa's clock is exactly four seconds slow. I've timed it three hundred times.",
+    "He says it's not slow, the rest of the world is fast."
+   ],
+   "choices": [
+    {
+     "text": "He might be right.",
+     "reply": "Don't encourage him. Please.",
+     "good": true
+    },
+    {
+     "text": "Have you told him?",
+     "reply": "Every day. He says thank you, and changes nothing."
+    }
+   ]
+  },
+  {
+   "id": "lumi_gull",
+   "npc": "lumi_tinker",
+   "when": {
+    "hearts": 1
+   },
+   "lines": [
+    "Do you think a gull could carry a letter? A small one?",
+    "I'm asking for an invention."
+   ]
+  },
+  {
+   "id": "lumi_rain",
+   "npc": "lumi_tinker",
+   "when": {
+    "weather": [
+     "fog",
+     "snow",
+     "gale"
+    ]
+   },
+   "lines": [
+    "Rain is just the sky sending water by post.",
+    "Very bad delivery, though. Lands everywhere."
+   ]
+  },
+  {
+   "id": "lumi_hello",
+   "npc": "lumi_tinker",
+   "lines": [
+    "Oh hi, {name}! Want to see something that might explode? No? Okay."
+   ]
+  },
+  {
+   "id": "veikko_carve",
+   "npc": "veikko_carver",
+   "when": {
+    "doing": [
+     "carving"
+    ]
+   },
+   "lines": [
+    "Spoon.",
+    "...It's a spoon. It'll be a spoon."
+   ]
+  },
+  {
+   "id": "veikko_bowl",
+   "npc": "veikko_carver",
+   "when": {
+    "doing": [
+     "sanding a bowl"
+    ]
+   },
+   "lines": [
+    "Birch. Grain runs true here.",
+    "Liisa wants a bowl for the goats. The goats want the bowl for chewing."
+   ],
+   "choices": [
+    {
+     "text": "It's beautiful.",
+     "reply": "Hm. Thank you.",
+     "good": true
+    },
+    {
+     "text": "Can goats use bowls?",
+     "reply": "No. That's the trouble."
+    }
+   ]
+  },
+  {
+   "id": "veikko_sign",
+   "npc": "veikko_carver",
+   "when": {
+    "hearts": 1
+   },
+   "lines": [
+    "Carved the post office sign once. Forty years ago.",
+    "Still up. Wood remembers."
+   ]
+  },
+  {
+   "id": "veikko_snow",
+   "npc": "veikko_carver",
+   "when": {
+    "weather": [
+     "snow"
+    ]
+   },
+   "lines": [
+    "Snow on the hill. Good. Keeps the wood quiet."
+   ]
+  },
+  {
+   "id": "veikko_hello",
+   "npc": "veikko_carver",
+   "lines": [
+    "Hm. {name}."
+   ]
+  },
+  {
+   "id": "marit_books",
+   "npc": "marit_books",
+   "when": {
+    "doing": [
+     "selling books from a crate"
+    ]
+   },
+   "lines": [
+    "Books for every mood! Except grumpy. I sold the last grumpy book in the last town.",
+    "I'll get more."
+   ]
+  },
+  {
+   "id": "marit_bench",
+   "npc": "marit_books",
+   "when": {
+    "doing": [
+     "reading on the bench"
+    ]
+   },
+   "lines": [
+    "A good bench and a bad novel. The perfect afternoon.",
+    "This one's terrible. I can't put it down."
+   ],
+   "choices": [
+    {
+     "text": "What's it about?",
+     "reply": "A courier who saves a town. Ridiculous, isn't it?",
+     "good": true
+    },
+    {
+     "text": "Why read a bad book?",
+     "reply": "Because good books are always over too soon."
+    }
+   ]
+  },
+  {
+   "id": "marit_letters",
+   "npc": "marit_books",
+   "when": {
+    "hearts": 1
+   },
+   "lines": [
+    "I buy old letters at markets, you know. Lost post. People's lives, in boxes.",
+    "Some of the oldest ones have this town's postmark on them."
+   ]
+  },
+  {
+   "id": "marit_ferry",
+   "npc": "marit_books",
+   "lines": [
+    "I came on the morning ferry. I'll go on the evening one. Same as the tide."
+   ]
+  },
+  {
+   "id": "marit_hello",
+   "npc": "marit_books",
+   "lines": [
+    "Hello, courier! Are you a reader? Everyone's a reader, eventually."
+   ]
+  },
+  {
+   "id": "albin_gulls",
+   "npc": "albin_birds",
+   "when": {
+    "doing": [
+     "watching gulls through binoculars"
+    ]
+   },
+   "lines": [
+    "Herring gull, herring gull, lesser black-backed... herring gull.",
+    "This harbour is very committed to herring gulls."
+   ]
+  },
+  {
+   "id": "albin_swifts",
+   "npc": "albin_birds",
+   "when": {
+    "doing": [
+     "watching the swifts"
+    ]
+   },
+   "lines": [
+    "The swifts sleep on the wing, you know. Up there, all night.",
+    "I can barely sleep in a bed."
+   ],
+   "choices": [
+    {
+     "text": "That's amazing.",
+     "reply": "Isn't it? I never tire of it.",
+     "good": true
+    },
+    {
+     "text": "Sounds tiring.",
+     "reply": "For us, perhaps. For them it's simply living."
+    }
+   ]
+  },
+  {
+   "id": "albin_log",
+   "npc": "albin_birds",
+   "when": {
+    "doing": [
+     "writing in his bird log"
+    ]
+   },
+   "lines": [
+    "Today: three eiders, one cormorant, and a pigeon with an attitude.",
+    "I've given the pigeon a name. Gustav."
+   ]
+  },
+  {
+   "id": "albin_skerries",
+   "npc": "albin_birds",
+   "when": {
+    "hearts": 1
+   },
+   "lines": [
+    "Out past the skerries there's a colony of puffins nobody's counted in fifty years.",
+    "The boats stopped going. So the counting stopped too."
+   ]
+  },
+  {
+   "id": "albin_hello",
+   "npc": "albin_birds",
+   "lines": [
+    "Good day! Do keep your eyes up, courier. The sky is full of news."
+   ]
   }
  ],
  "gossip": [
@@ -1406,6 +1945,19 @@
      "midday"
     ]
    }
+  },
+  {
+   "id": "lost_1",
+   "lines": [
+    "Who's it for? Let me read that... Oh, that's {other}, {job}! {They}'s {where} right now."
+   ]
+  },
+  {
+   "id": "lost_2",
+   "lines": [
+    "Ha, a riddle! That can only be {other}.",
+    "You'll find {them} {where}, I should think."
+   ]
   }
  ],
  "greetings": [

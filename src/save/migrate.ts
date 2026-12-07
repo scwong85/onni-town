@@ -1,4 +1,5 @@
 import { getGear, isPetKind } from '../sim/content';
+import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
 import { freshSave, SAVE_VERSION, type PlayerSave } from './types';
 
@@ -35,6 +36,8 @@ export function migrate(raw: unknown): PlayerSave {
       pets: { owned: pets, chosen: worn === 'pet_cat' && pets.includes('cat') ? 'cat' : 'seal' },
     };
   }
+  // v3 -> v4 (M14): quests and their letters, none yet.
+  if (r.version === 3) r = { ...r, version: 4, quests: { done: [] }, letters: [] };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -44,8 +47,9 @@ export function migrate(raw: unknown): PlayerSave {
   const ownedPets = [...new Set(strs(petsRaw.owned).filter(isPetKind))];
   const friendship: Record<string, number> = {};
   for (const [k, v] of Object.entries((r.friendship ?? {}) as Raw)) if (typeof v === 'number' && v >= 0) friendship[k] = v;
+  const quests = (r.quests ?? {}) as Raw;
   return {
-    version: 3,
+    version: 4,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -54,6 +58,8 @@ export function migrate(raw: unknown): PlayerSave {
     friendship,
     cosmetics: { owned: strs(cos.owned), equipped: equipped(cos.equipped) },
     gear: [...new Set(strs(r.gear).filter((id) => getGear(id)))],
+    quests: { done: [...new Set(strs(quests.done).filter((id) => getQuestDef(id)))] },
+    letters: [...new Set(strs(r.letters).filter((id) => getLetter(id)))],
     pets: { owned: ownedPets, chosen: typeof petsRaw.chosen === 'string' && (ownedPets as string[]).includes(petsRaw.chosen) ? petsRaw.chosen : null },
     town: {
       restored: strs(town.restored),

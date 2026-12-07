@@ -2,6 +2,7 @@ import data from '../data/dialogue.json';
 import { getNpcDef, npcDefs } from './content';
 import { type Level } from './level';
 import { mulberry32 } from './rng';
+import { questDefs } from './quests';
 import { describeStop, haunts, nextStop, npcAt, type Stop } from './routines';
 import { hashSeed } from './stamps';
 
@@ -28,8 +29,26 @@ export interface PairChat { a: string; b: string; lines: [('a' | 'b'), string][]
 
 interface DialogueData { talks: Talk[]; gossip: Talk[]; greetings: string[]; pairs: PairChat[] }
 const d = data as unknown as DialogueData;
-/** Every conversation, townsfolk's own first, then gossip (npc '*'). A scene's `convo` indexes this list. */
-export const talks: readonly Talk[] = [...d.talks, ...d.gossip.map((g) => ({ ...g, npc: '*' }))];
+/** Never picked as a chat: quest offers and thanks (M14), started by world.ts. */
+export const QUEST_NPC = '#quest';
+/**
+ * Every conversation, townsfolk's own first, then gossip (npc '*'), then each quest's offer and thanks (M14). A
+ * scene's `convo` indexes this list.
+ */
+export const talks: readonly Talk[] = [
+  ...d.talks, ...d.gossip.map((g) => ({ ...g, npc: '*' })),
+  ...questDefs.flatMap((q): Talk[] => [
+    { id: `quest:${q.id}`, npc: QUEST_NPC, lines: q.offer, choices: [{ text: q.accept, reply: 'Thank you!', good: true }, { text: 'Not today.', reply: q.decline }] },
+    { id: `thanks:${q.id}`, npc: QUEST_NPC, lines: q.thanks },
+  ]),
+];
+const firstQuestTalk = d.talks.length + d.gossip.length;
+/** The conversation that offers quest `i` (questDefs index), and the one that thanks you for it. */
+export const questOfferConvo = (i: number): number => firstQuestTalk + 2 * i;
+export const questThanksConvo = (i: number): number => firstQuestTalk + 2 * i + 1;
+/** The quest a conversation offers (questDefs index), or -1. */
+export const offeredQuest = (convo: number): number =>
+  convo >= firstQuestTalk && (convo - firstQuestTalk) % 2 === 0 ? (convo - firstQuestTalk) / 2 : -1;
 export const greetings: readonly string[] = d.greetings;
 export const pairChats: readonly PairChat[] = d.pairs;
 export const NO_ABOUT = 255;
@@ -141,3 +160,10 @@ export function talkText(convo: number, about: number, speaker: string, c: TalkT
 
 /** Raw conversation (no template filling): for the sim, which only cares about the choices' worth. */
 export const talkAt = (convo: number): Talk | undefined => talks[convo];
+
+/** Someone reads a riddle parcel's note (M14): "oh, that's {other}!", about its recipient. */
+export function riddleTalk(seed: number, playerId: number, npcId: string, recipientId: string): { convo: number; about: number } {
+  const options = talks.map((t, i) => ({ t, i })).filter(({ t }) => t.npc === '*' && t.id.startsWith('lost'));
+  const r = mulberry32(hashSeed(seed, 0x1057, playerId, npcDefs.findIndex((n) => n.id === npcId)))();
+  return { convo: options[Math.floor(r * options.length)]!.i, about: npcDefs.findIndex((n) => n.id === recipientId) };
+}

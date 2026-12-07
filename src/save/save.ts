@@ -1,6 +1,7 @@
 import { cosmeticDefs, getCosmetic, getGear, getNpcDef, heartUnlocks, isPetKind, petDefs, type Look, type PetKind } from '../sim/content';
 import { MAX_RANK } from '../sim/stamps';
 import type { ViewParcel } from '../sim/view';
+import type { QuestRecord } from '../sim/quests';
 import type { BondRecord, DeliveryRecord } from '../sim/world';
 import { migrate } from './migrate';
 import { freshSave, SAVE_KEY, type PlayerSave } from './types';
@@ -111,6 +112,8 @@ export interface DaySummary {
   /** Hearts gained per NPC today, with any story text unlocked. */
   hearts: { npcId: string; before: number; after: number; stories: string[] }[];
   rankedUp: number | null;
+  /** Quests this courier finished today (M14): their Coins are in `coins`. */
+  quests: QuestRecord[];
 }
 
 /**
@@ -118,7 +121,9 @@ export interface DaySummary {
  * over, or chatted. `host` also records the town's day and the late mail.
  */
 export function applyDay(
-  save: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; parcels: readonly ViewParcel[]; bonds?: readonly BondRecord[] }, localId: number, host: boolean,
+  save: PlayerSave,
+  day: { deliveries: readonly DeliveryRecord[]; parcels: readonly ViewParcel[]; bonds?: readonly BondRecord[]; quests?: { records: readonly QuestRecord[] } },
+  localId: number, host: boolean,
 ): { save: PlayerSave; summary: DaySummary } {
   const s: PlayerSave = structuredClone(save);
   const warmth = day.deliveries.reduce((a, d) => a + d.warmth, 0);
@@ -138,6 +143,15 @@ export function applyDay(
     if (!before.has(b.npcId)) before.set(b.npcId, heartsFor(s, b.npcId));
     s.friendship[b.npcId] = (s.friendship[b.npcId] ?? 0) + b.points;
   }
+  // Quests (M14): their Coins, friendship and letters go to the courier who finished them.
+  const quests = (day.quests?.records ?? []).filter((q) => q.playerId === localId);
+  for (const q of quests) {
+    if (!before.has(q.giver)) before.set(q.giver, heartsFor(s, q.giver));
+    s.friendship[q.giver] = (s.friendship[q.giver] ?? 0) + q.friendship;
+    s.coins += q.coins;
+    if (!s.quests.done.includes(q.questId)) s.quests.done.push(q.questId);
+    if (q.letter && !s.letters.includes(q.letter)) s.letters.push(q.letter);
+  }
   const hearts = [...before].map(([npcId, b]) => {
     const after = heartsFor(s, npcId);
     const stories = getNpcDef(npcId).heartRewards.filter((r) => r.hearts > b && r.hearts <= after).map((r) => r.text);
@@ -156,7 +170,7 @@ export function applyDay(
   s.stats.days += 1;
   s.stats.deliveries += day.deliveries.filter((d) => d.playerId === localId).length;
   s.stats.stars += stars;
-  return { save: s, summary: { warmth, coins, stars, deliveries: day.deliveries.length, hearts, rankedUp } };
+  return { save: s, summary: { warmth, coins: coins + quests.reduce((a, q) => a + q.coins, 0), stars, deliveries: day.deliveries.length, hearts, rankedUp, quests } };
 }
 
 /** Pay for the next rank test. */

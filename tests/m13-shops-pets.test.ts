@@ -56,7 +56,7 @@ describe('M13 saves: pets leave the cosmetics, gear and pets are bought', () => 
     const v2 = { ...freshSave(), version: 2, coins: 50, cosmetics: { owned: ['coat_mint'], equipped: { outfit: 'coat_mint' } } } as Record<string, unknown>;
     delete v2.gear; delete v2.pets;
     const a = migrate(v2);
-    expect(a.version).toBe(3);
+    expect(a.version).toBe(4); // through v3 (M13) to v4 (M14)
     expect(a.pets).toEqual({ owned: ['seal'], chosen: 'seal' });
     expect(a.gear).toEqual([]);
     expect(a.cosmetics.equipped).toEqual({ outfit: 'coat_mint' });
