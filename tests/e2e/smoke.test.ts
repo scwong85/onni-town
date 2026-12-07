@@ -391,7 +391,7 @@ describe('M4 co-op: relay a hot soup across the canal and carry a sofa, two page
     expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(3.2);
     await snap(guest, '16-sofa-carried');
     // Move both carriers in one call: separate calls let ticks run in between with the couriers far apart.
-    await host.evaluate(() => { const o = (window as any).__onni; o.teleport(-14 + 0.8, 0.92, -12 + 0.5, 0); o.teleport(-14 + 2.2, 0.92, -12 + 0.5, 1); });
+    await host.evaluate(() => { const o = (window as any).__onni; o.teleport(-17.5 + 0.8, 0.92, -12 + 0.5, 0); o.teleport(-17.5 + 2.2, 0.92, -12 + 0.5, 1); });
     await host.waitForTimeout(600);
     for (let i = 0; i < 4 && !(await sofa(host)).delivered; i++) await tap(host, 2);
     expect((await sofa(host)).delivered).toBe(true);
@@ -708,6 +708,14 @@ describe('M11 living town', () => {
   type Folk = { id: string; x: number; y: number; z: number; walking: boolean; stop: { haunt: string; doing: string } | null };
   const setTick = (page: Page, tick: number) => page.evaluate((t) => { (window as any).__onni.world.state.tick = t; }, tick);
   const folkOf = (page: Page, tick?: number): Promise<Folk[]> => page.evaluate((t) => (window as any).__onni.folk(t), tick);
+  /** Stand beside a townsperson, trying each side (some stand at the canal's edge or by a wall) until `re` shows. */
+  const besides = async (page: Page, f: Folk, re: RegExp) => {
+    for (const [dx, dz] of [[0, 1.2], [1.2, 0], [-1.2, 0], [0, -1.2]] as const) {
+      await teleport(page, f.x + dx, f.y + 1, f.z + dz);
+      await page.waitForTimeout(500);
+      if (re.test((await page.textContent('#prompt')) ?? '')) return;
+    }
+  };
 
   it('a recipient out and about is found by their tag and takes the parcel where they are', async () => {
     const { page, errors } = await open(`${BASE}?seed=5&day=900`);
@@ -737,8 +745,7 @@ describe('M11 living town', () => {
     await page.waitForTimeout(400);
     expect(await page.textContent('#prompt')).toMatch(/\((.* at .*|heading to .*)\)/);
     const now = (await folkOf(page)).find((p) => p.id === found!.to.id)!;
-    await teleport(page, now.x + 1.1, now.y + 1, now.z);
-    await page.waitForTimeout(500);
+    await besides(page, now, /Deliver to|watching|Secret/);
     await snap(page, '50-away-recipient');
     expect(await page.textContent('#prompt')).toMatch(/Deliver to|watching|Secret/);
     if (/Deliver to/.test((await page.textContent('#prompt')) ?? '')) {
@@ -756,8 +763,7 @@ describe('M11 living town', () => {
     await page.keyboard.press('Digit1');
     await setTick(page, Math.round(0.2 * 900 * 60));
     const bram = (await folkOf(page)).find((p) => p.id === 'old_bram')!;
-    await teleport(page, bram.x + 1.3, bram.y + 1, bram.z);
-    await page.waitForTimeout(500);
+    await besides(page, bram, /Talk to Bram/);
     expect(await page.textContent('#prompt')).toMatch(/Talk to Bram/);
     await page.keyboard.press('KeyF');
     await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
