@@ -22,6 +22,8 @@ import { styleById, type StyleDef } from './styles';
 import { buildTown } from './town';
 import { Labels } from './labels';
 import { RANK_COST, RANK_NAMES } from '../save/save';
+import { shopDefs, type PetKind } from '../sim/content';
+import { districtAt } from '../sim/level';
 
 /** What opens a closed district, for the sign at its gate. */
 export const gateRule = (rank: number): string =>
@@ -119,14 +121,27 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const labels = new Labels(scene);
   const dressing = createDressing(scene, kit, opts.assets);
 
-  // The solo courier's pet: the seal pup (Blender) or the harbour cat (built here).
+  // Every courier's pet (M13): the seal pup is modelled in Blender, the others are built here.
   const petSrc = opts.assets.town.get('seal');
-  const seal = petSrc ? petSrc.clone(true) : new THREE.Group();
-  if (petSrc) kit.skin(seal, {}, 0.8);
-  const cat = makeCat(kit);
-  seal.visible = false; cat.visible = false;
-  scene.add(seal, cat);
-  let petYaw = 0;
+  const makePet = (kind: PetKind): THREE.Object3D => {
+    if (kind === 'seal') {
+      const seal = petSrc ? petSrc.clone(true) : new THREE.Group();
+      if (petSrc) kit.skin(seal, {}, 0.8);
+      return seal;
+    }
+    return kind === 'cat' ? makeCat(kit) : kind === 'corgi' ? makeCorgi(kit) : kind === 'pelican' ? makePelican(kit) : makeGoat(kit);
+  };
+  const petViews = new Map<number, { kind: PetKind; group: THREE.Object3D; yaw: number }>();
+  const petFor = (owner: number, kind: PetKind) => {
+    let v = petViews.get(owner);
+    if (v && v.kind !== kind) { scene.remove(v.group); v = undefined; }
+    if (!v) { v = { kind, group: makePet(kind), yaw: 0 }; scene.add(v.group); petViews.set(owner, v); }
+    return v;
+  };
+  // The corgi's nose: an arrow on the ground toward whoever its parcel is for.
+  const sniff = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 3).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd166', transparent: true, opacity: 0.85 }));
+  sniff.visible = false;
+  scene.add(sniff);
 
   // Kick-sled under a courier who is sledding (coloured by their sled cosmetic).
   const sledGeo = new THREE.BoxGeometry(0.7, 0.08, 1.5);
@@ -297,17 +312,30 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined);
       dressing.setPlan(state.plan, sky);
       dressing.update(dt, time, focus);
-      const pet = state.plan?.petKind === 'cat' ? cat : seal;
-      (pet === cat ? seal : cat).visible = false;
-      if (state.pet) {
-        pet.visible = true;
-        const hop = state.pet.moving ? Math.abs(Math.sin(time * 12)) * 0.12 : 0;
-        pet.position.set(state.pet.pos.x, state.pet.pos.y + hop, state.pet.pos.z);
-        let d = state.pet.facing - petYaw;
+      for (const v of petViews.values()) v.group.visible = false;
+      sniff.visible = false;
+      for (const pet of state.pets ?? []) {
+        const v = petFor(pet.owner, pet.kind);
+        v.group.visible = true;
+        const hop = pet.moving ? Math.abs(Math.sin(time * (pet.kind === 'goat' ? 9 : 12))) * 0.12 : 0;
+        v.group.position.set(pet.pos.x, pet.pos.y + hop, pet.pos.z);
+        let d = pet.facing - v.yaw;
         d = Math.atan2(Math.sin(d), Math.cos(d));
-        petYaw += d * Math.min(1, dt * 10);
-        pet.rotation.y = petYaw;
-      } else pet.visible = false;
+        v.yaw += d * Math.min(1, dt * 10);
+        v.group.rotation.y = v.yaw;
+        if (pet.kind === 'corgi' && pet.owner === localId) {
+          const q = state.parcels.find((x) => x.pet && !x.delivered && x.petOf === pet.owner);
+          const npc = q ? npcs.find((n) => n.def.id === q.recipientId) : undefined;
+          if (npc) {
+            const at = npc.pose ?? { x: npc.def.pos[0], y: npc.def.pos[1], z: npc.def.pos[2] };
+            const a = Math.atan2(at.x - pet.pos.x, at.z - pet.pos.z);
+            sniff.visible = Math.hypot(at.x - pet.pos.x, at.z - pet.pos.z) > 3;
+            sniff.position.set(pet.pos.x + Math.sin(a) * 1.1, pet.pos.y + 0.08, pet.pos.z + Math.cos(a) * 1.1);
+            sniff.rotation.set(0, a, 0);
+            (sniff.material as THREE.MeshBasicMaterial).opacity = 0.55 + 0.3 * Math.sin(time * 5);
+          }
+        }
+      }
       const restored = state.plan?.restored ?? [];
       for (const [id, c] of characters) if (!present.has(id)) c.group.visible = false;
       for (const [id, t] of trails) if (!present.has(id)) t.visible = false;
@@ -315,7 +343,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const gossip = Boolean(state.plan?.drafts) && (meP ? perksFor([...state.shared, ...meP.stamps], meP.rank).gossip >= 1 : false);
       // Name tags: who you are carrying for (always), who has parcels to hand over, Gossip's waiting list, and
       // everyone's name up close.
-      const carrying = new Set(state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || (q.pet && localId === 0))).map((q) => q.recipientId));
+      const carrying = new Set(state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.pet || q.bag) && keeperOf(q) === localId))).map((q) => q.recipientId));
       const sending = new Map<string, number>();
       const sentFrom = new Map<string, { x: number; z: number }>();
       for (const q of state.parcels) {
@@ -382,6 +410,15 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         else if (waiting.has(def.id) && d < 70) labels.show(def.id, top, def.name, doing ? `waiting for mail · ${doing}` : 'waiting for mail', 'wait');
         else if (d < 14) labels.show(def.id, top, def.name, doing || def.title, 'plain');
       }
+      // Shop counters (M13): a sign over each; the pet shop opens with Old Town.
+      if (state.plan?.drafts) {
+        const open = state.plan.open ?? [];
+        for (const sh of shopDefs) {
+          const d = Math.hypot(sh.counter[0] - focus.x, sh.counter[2] - focus.z);
+          if (d > 32 || !open.includes(districtAt(sh.counter[0], sh.counter[2]))) continue;
+          labels.show(`shop-${sh.id}`, { x: sh.counter[0], y: sh.counter[1] + 3.1, z: sh.counter[2] }, `${sh.icon} ${sh.name}`, d < 8 ? 'Interact at the counter to shop' : '', 'from');
+        }
+      }
       // Closed districts: the sign on each path in says how to open it.
       if (state.plan) {
         const open = state.plan.open ?? [];
@@ -434,9 +471,22 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           // Mismatched walking makes it wobble.
           const wob = Math.min(1, Math.hypot(a.vel.x - b.vel.x, a.vel.z - b.vel.z) / 6);
           mesh.rotation.z = Math.sin(time * 14) * 0.12 * wob;
-        } else if (pr.pet && state.pet) {
-          mesh.position.set(state.pet.pos.x, state.pet.pos.y + 0.95, state.pet.pos.z);
-          mesh.scale.setScalar(0.8);
+        } else if (pr.pet && petViews.get(keeperOf(pr))?.group.visible) {
+          const g = petViews.get(keeperOf(pr))!;
+          // Stacked on its back (the corgi carries two), in its beak for the pelican, on a little sledge for the goat.
+          const k = state.parcels.filter((x) => x.pet && !x.delivered && keeperOf(x) === keeperOf(pr) && x.uid < pr.uid).length;
+          const duo = isDuo(pr.defId);
+          mesh.position.set(g.group.position.x, g.group.position.y + (duo ? 0.35 : g.kind === 'pelican' ? 0.75 : 0.62 + k * 0.32), g.group.position.z);
+          if (duo) { mesh.position.x -= Math.sin(g.yaw) * 1.1; mesh.position.z -= Math.cos(g.yaw) * 1.1; mesh.rotation.y = g.yaw; }
+          mesh.scale.setScalar(duo ? 0.7 : 0.6);
+        } else if (pr.bag) {
+          const owner = state.players.find((p) => p.id === keeperOf(pr));
+          if (owner) {
+            const c = characterFor(owner.id).group.position;
+            mesh.position.set(c.x - Math.sin(owner.facing) * 0.32, c.y - 0.35, c.z - Math.cos(owner.facing) * 0.32);
+            mesh.rotation.y = owner.facing;
+          }
+          mesh.scale.setScalar(0.5);
         } else if ((a ?? b) && pr.cart) {
           // Pushed on the hand cart in front of the courier.
           const holder = (a ?? b)!;
@@ -463,10 +513,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         beacon.visible = false;
         beacon.rotation.y = time * 2;
         const heldByLocal = pr.holder === localId || pr.holder2 === localId;
-        if (!pr.delivered && pr.holder === null && pr.holder2 === null && !pr.flying && !pr.pet) {
+        if (!pr.delivered && pr.holder === null && pr.holder2 === null && !pr.flying && !pr.pet && !pr.bag) {
           beacon.visible = true;
           beacon.position.set(pr.pos.x, pr.pos.y + (isDuo(pr.defId) ? 1.6 : 1.1) + bob, pr.pos.z);
-        } else if (!pr.delivered && (heldByLocal || (pr.pet && localId === 0))) {
+        } else if (!pr.delivered && (heldByLocal || ((pr.pet || pr.bag) && keeperOf(pr) === localId))) {
           const npc = npcs.find((n) => n.def.id === pr.recipientId);
           if (npc) {
             beacon.visible = true;
@@ -480,7 +530,79 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   };
 }
 
-/** The harbour cat (a pet cosmetic), built from primitives. */
+/** Whose pet or satchel a parcel is in (older plans: the solo courier's). */
+const keeperOf = (q: { petOf?: number }): number => q.petOf ?? 0;
+
+type PartFn = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number) => THREE.Mesh;
+const parts = (kit: Kit, g: THREE.Group): PartFn => (geo, hex, x, y, z) => {
+  const m = new THREE.Mesh(geo, kit.variant(hex));
+  m.position.set(x, y, z);
+  m.add(new THREE.Mesh(kit.hull(geo), kit.outlineMaterial(0.8)));
+  g.add(m);
+  return m;
+};
+
+/** The corgi: long, low, big ears, built from primitives. */
+function makeCorgi(kit: Kit): THREE.Group {
+  const g = new THREE.Group();
+  const part = parts(kit, g);
+  const fur = '#d98a3d', light = '#fff6e6';
+  part(new THREE.CapsuleGeometry(0.17, 0.42, 4, 10).rotateX(Math.PI / 2), fur, 0, 0.3, 0);
+  part(new THREE.SphereGeometry(0.15, 10, 8).scale(1, 0.7, 1.2), light, 0, 0.25, 0.05);
+  part(new THREE.SphereGeometry(0.16, 12, 8), fur, 0, 0.45, 0.34);
+  part(new THREE.SphereGeometry(0.08, 8, 6).scale(1, 0.8, 1.3), light, 0, 0.41, 0.48);
+  part(new THREE.SphereGeometry(0.03, 6, 4), '#2a1d1a', 0, 0.43, 0.58);
+  for (const sx of [-1, 1]) {
+    part(new THREE.ConeGeometry(0.07, 0.18, 4), fur, sx * 0.09, 0.62, 0.32);
+    part(new THREE.CylinderGeometry(0.045, 0.045, 0.16, 6), light, sx * 0.09, 0.08, 0.2);
+    part(new THREE.CylinderGeometry(0.045, 0.045, 0.16, 6), light, sx * 0.09, 0.08, -0.2);
+  }
+  part(new THREE.SphereGeometry(0.06, 8, 6), light, 0, 0.36, -0.36);
+  return g;
+}
+
+/** The pelican: white body, big orange bill, built from primitives. */
+function makePelican(kit: Kit): THREE.Group {
+  const g = new THREE.Group();
+  const part = parts(kit, g);
+  part(new THREE.SphereGeometry(0.24, 12, 8).scale(0.85, 0.9, 1.25), '#f4f1ea', 0, 0.45, 0);
+  const neck = part(new THREE.CylinderGeometry(0.06, 0.08, 0.32, 8), '#f4f1ea', 0, 0.75, 0.16);
+  neck.rotation.x = 0.3;
+  part(new THREE.SphereGeometry(0.11, 10, 8), '#f4f1ea', 0, 0.92, 0.22);
+  const bill = part(new THREE.ConeGeometry(0.07, 0.42, 6).rotateX(Math.PI / 2), '#f2a33a', 0, 0.86, 0.46);
+  bill.scale.set(1, 0.6, 1);
+  part(new THREE.SphereGeometry(0.07, 8, 6).scale(0.9, 1, 1.6), '#f6c56a', 0, 0.78, 0.4);
+  for (const sx of [-1, 1]) {
+    part(new THREE.SphereGeometry(0.16, 8, 6).scale(0.3, 0.7, 1.2), '#cfd4d8', sx * 0.2, 0.48, -0.02);
+    part(new THREE.CylinderGeometry(0.025, 0.025, 0.24, 6), '#f2a33a', sx * 0.08, 0.12, 0);
+    part(new THREE.SphereGeometry(0.02, 6, 4), '#2a1d1a', sx * 0.07, 0.95, 0.3);
+  }
+  return g;
+}
+
+/** The goat: shaggy white, short horns, a beard, built from primitives. */
+function makeGoat(kit: Kit): THREE.Group {
+  const g = new THREE.Group();
+  const part = parts(kit, g);
+  const coat = '#efe8dc', dark = '#6b5a4a';
+  part(new THREE.CapsuleGeometry(0.22, 0.42, 4, 10).rotateX(Math.PI / 2), coat, 0, 0.55, 0);
+  const neck = part(new THREE.CylinderGeometry(0.09, 0.11, 0.3, 8), coat, 0, 0.78, 0.3);
+  neck.rotation.x = 0.5;
+  part(new THREE.SphereGeometry(0.14, 10, 8).scale(0.9, 0.9, 1.2), coat, 0, 0.92, 0.42);
+  part(new THREE.ConeGeometry(0.04, 0.14, 6), coat, 0, 0.74, 0.5);
+  for (const sx of [-1, 1]) {
+    const horn = part(new THREE.ConeGeometry(0.03, 0.18, 6), dark, sx * 0.06, 1.08, 0.38);
+    horn.rotation.x = -0.5;
+    part(new THREE.SphereGeometry(0.05, 6, 4).scale(1.6, 0.5, 0.8), coat, sx * 0.15, 0.96, 0.38);
+    part(new THREE.CylinderGeometry(0.045, 0.04, 0.36, 6), coat, sx * 0.12, 0.18, 0.24);
+    part(new THREE.CylinderGeometry(0.045, 0.04, 0.36, 6), coat, sx * 0.12, 0.18, -0.24);
+    part(new THREE.SphereGeometry(0.02, 6, 4), '#2a1d1a', sx * 0.07, 0.96, 0.54);
+  }
+  part(new THREE.SphereGeometry(0.06, 8, 6), coat, 0, 0.66, -0.36);
+  return g;
+}
+
+/** The harbour cat, built from primitives. */
 function makeCat(kit: Kit): THREE.Group {
   const g = new THREE.Group();
   const fur = '#e8a05a', light = '#fff1dc';

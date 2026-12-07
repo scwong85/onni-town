@@ -35,8 +35,12 @@ export interface ParcelState {
   forPlayer: number;
   /** Seconds until an alive parcel next wriggles free. */
   wiggle: number;
-  /** The solo courier's pet carries it. */
+  /** A pet carries it (whose: `petOf`). */
   pet: boolean;
+  /** In a courier's big satchel (whose: `petOf`) (M13). */
+  bag?: boolean;
+  /** Whose pet or satchel has it (-1: nobody's). */
+  petOf?: number;
   /** A two-person parcel on the solo courier's hand cart. */
   cart: boolean;
   /** Still waiting with its sender (`plan.parcels[uid].senderId`): nobody has received it yet. */
@@ -95,6 +99,8 @@ export function resetParcel(parcel: ParcelState, damage: number): void {
   parcel.pos = { ...parcel.spawn };
   parcel.groundTime = 0;
   parcel.pet = false;
+  parcel.bag = false;
+  parcel.petOf = -1;
   parcel.cart = false;
   parcel.holder = null; parcel.holder2 = null;
   parcel.flying = false; parcel.vel = { x: 0, y: 0, z: 0 };
@@ -138,23 +144,37 @@ export type Interaction<P extends ViewParcel = ParcelState> =
   | { kind: 'join'; parcel: P }
   | { kind: 'catch'; parcel: P }
   | { kind: 'deliver'; parcel: P; npcId: string }
-  /** Holding a parcel already: the pet takes this one. */
+  /** The courier's pet takes this one (they hold one already, or it is a two-person parcel for the goat). */
   | { kind: 'petPickup'; parcel: P }
+  /** Holding a parcel already: this small one goes in the big satchel (M13). */
+  | { kind: 'bagPickup'; parcel: P }
+  /** At a shop counter with nothing else to do: open the shop (M13). */
+  | { kind: 'shop'; shopId: string }
   /** Nothing else to do here: chat with the townsperson in front of you (M11). */
   | { kind: 'talk'; npcId: string };
 
 export interface InteractOpts {
   /** Catch reach multiplier (Postal Pigeon). */
   reach?: number;
-  /** This courier owns a pet with free paws. */
-  petFree?: boolean;
-  /** This courier owns the pet (its parcel can be delivered by them). */
+  /** Room left with this courier's pet (0: none or full), and whether it pulls two-person parcels (the goat). */
+  petRoom?: number;
+  petDuo?: boolean;
+  /** This courier owns a pet (its parcels can be delivered by them). Older callers: true means the solo pet. */
   petOwner?: boolean;
+  /** Room left in this courier's big satchel. */
+  bagRoom?: number;
+  /** Shop counters open today: where a courier stands to shop. */
+  shops?: readonly { id: string; x: number; y: number; z: number }[];
   /** Where a townsperson is now (days with routines). Default: their door. */
   npcPos?: (id: string) => Vec3;
   /** Townsfolk who can be talked to (standing, in town), feet positions. Omit: no talking. */
   talkable?: readonly { id: string; x: number; y: number; z: number }[];
 }
+
+/** How close (horizontally) to a shop counter's front a courier must stand to shop. */
+export const SHOP_RADIUS = 1.6;
+/** Small enough for the big satchel. */
+export const isSmall = (defId: string): boolean => getParcelDef(defId).size === 'small';
 
 /** How close (horizontally) a courier must be to chat with a townsperson. */
 export const TALK_RADIUS = 1.8;
@@ -194,25 +214,54 @@ export function findInteraction<P extends ViewParcel>(
     }
     return id ? { kind: 'talk', npcId: id } : null;
   };
-  const petParcel = opts.petOwner ? parcels.find((pr) => pr.pet && !pr.delivered) : undefined;
+  const shop = (): Interaction<P> | null => {
+    for (const sh of opts.shops ?? []) if (horizontal(feet, sh) <= SHOP_RADIUS && Math.abs(feet.y - sh.y) < 1.5) return { kind: 'shop', shopId: sh.id };
+    return null;
+  };
+  // What this courier's pet or satchel carries: delivered by walking up to the recipient.
+  const keptNear = (): Interaction<P> | null => {
+    for (const pr of parcels) {
+      if (pr.delivered || !(pr.pet || pr.bag) || !(pr.petOf === p.id || (pr.petOf === undefined && opts.petOwner && pr.pet))) continue;
+      const via = near(pr, feet);
+      if (via) return via;
+    }
+    return null;
+  };
+  /** The nearest loose parcel on the ground that `ok` accepts. */
+  const loose = (ok: (pr: P) => boolean): P | null => {
+    let best: P | null = null, bestD = Infinity;
+    for (const pr of parcels) {
+      if (pr.delivered || pr.flying || pr.pet || pr.bag || pr.holder !== null || pr.holder2 !== null || !ok(pr)) continue;
+      const d = horizontal(feet, pr.pos);
+      if (d <= PARCEL.pickupRadius && Math.abs(feet.y - pr.pos.y) < 1.5 && d < bestD) { best = pr; bestD = d; }
+    }
+    return best;
+  };
+  const petRoom = opts.petRoom ?? 0, bagRoom = opts.bagRoom ?? 0;
   if (held) {
     const at = carryPoint(held, players) ?? feet;
     const ready = !isDuo(held.defId) || held.cart || (held.holder !== null && held.holder2 !== null);
     const mine = ready ? near(held, at) : null;
     if (mine) return mine;
-    if (petParcel) { const viaPet = near(petParcel, feet); if (viaPet) return viaPet; }
-    if (opts.petFree && isThrowable(held.defId)) {
-      let best: P | null = null, bestD = Infinity;
-      for (const pr of parcels) {
-        if (pr.delivered || pr.flying || pr.pet || pr.holder !== null || !isThrowable(pr.defId)) continue;
-        const d = horizontal(feet, pr.pos);
-        if (d <= PARCEL.pickupRadius && Math.abs(feet.y - pr.pos.y) < 1.5 && d < bestD) { best = pr; bestD = d; }
-      }
-      if (best) return { kind: 'petPickup', parcel: best };
+    const viaKept = keptNear();
+    if (viaKept) return viaKept;
+    if (bagRoom > 0 && isThrowable(held.defId)) {
+      const pr = loose((q) => isSmall(q.defId));
+      if (pr) return { kind: 'bagPickup', parcel: pr };
     }
-    return isDuo(held.defId) ? null : talk();
+    if (petRoom > 0 && isThrowable(held.defId)) {
+      const pr = loose((q) => isThrowable(q.defId) || (Boolean(opts.petDuo) && isDuo(q.defId)));
+      if (pr) return { kind: 'petPickup', parcel: pr };
+    }
+    return isDuo(held.defId) ? null : talk() ?? shop();
   }
-  if (petParcel) { const viaPet = near(petParcel, feet); if (viaPet) return viaPet; }
+  const viaKept = keptNear();
+  if (viaKept) return viaKept;
+  // The goat pulls a two-person parcel by itself.
+  if (petRoom > 0 && opts.petDuo) {
+    const pr = loose((q) => isDuo(q.defId));
+    if (pr) return { kind: 'petPickup', parcel: pr };
+  }
   // Catch a parcel in the air.
   let best: P | null = null;
   let bestD = Infinity;
@@ -231,11 +280,11 @@ export function findInteraction<P extends ViewParcel>(
   }
   if (best) return { kind: 'join', parcel: best };
   for (const pr of parcels) {
-    if (pr.delivered || pr.flying || pr.pet || pr.holder !== null) continue;
+    if (pr.delivered || pr.flying || pr.pet || pr.bag || pr.holder !== null) continue;
     const d = horizontal(feet, pr.pos);
     if (d <= PARCEL.pickupRadius && Math.abs(feet.y - pr.pos.y) < 1.5 && d < bestD) { best = pr; bestD = d; }
   }
-  return best ? { kind: 'pickup', parcel: best } : talk();
+  return best ? { kind: 'pickup', parcel: best } : talk() ?? shop();
 }
 
 export const recipientName = (parcel: ViewParcel): string => getNpcDef(parcel.recipientId).name;

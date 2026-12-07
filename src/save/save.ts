@@ -1,4 +1,4 @@
-import { cosmeticDefs, getCosmetic, getNpcDef, heartUnlocks, type Look } from '../sim/content';
+import { cosmeticDefs, getCosmetic, getGear, getNpcDef, heartUnlocks, isPetKind, petDefs, type Look, type PetKind } from '../sim/content';
 import { MAX_RANK } from '../sim/stamps';
 import type { ViewParcel } from '../sim/view';
 import type { BondRecord, DeliveryRecord } from '../sim/world';
@@ -53,7 +53,7 @@ export const heartsOf = (save: PlayerSave): Record<string, number> =>
 export const unlocksOf = (save: PlayerSave): string[] =>
   heartUnlocks(Object.fromEntries(Object.keys(save.friendship).map((id) => [id, heartsFor(save, id)])));
 
-/** What a courier wears today: equipped cosmetics they own (the seal pup is free). */
+/** What a courier wears today: equipped cosmetics they own. */
 export function lookOf(save: PlayerSave): Look {
   const out: Look = {};
   for (const [slot, id] of Object.entries(save.cosmetics.equipped)) {
@@ -72,6 +72,29 @@ export function buyCosmetic(save: PlayerSave, id: string): PlayerSave | null {
     cosmetics: { owned: [...save.cosmetics.owned, id], equipped: { ...save.cosmetics.equipped, [c.slot]: id } },
   };
 }
+
+/** Buy gear at the courier supply (M13): it works at once and for good. */
+export function buyGear(save: PlayerSave, id: string): PlayerSave | null {
+  const g = getGear(id);
+  if (!g || save.gear.includes(id) || save.coins < g.cost || save.rank < g.rank) return null;
+  return { ...save, coins: save.coins - g.cost, gear: [...save.gear, id] };
+}
+
+/** Adopt a pet at the pet shop (M13). A first pet is chosen to come along from tomorrow. */
+export function adoptPet(save: PlayerSave, id: string): PlayerSave | null {
+  const d = petDefs.find((p) => p.id === id);
+  if (!d || save.pets.owned.includes(id) || save.coins < d.cost) return null;
+  return { ...save, coins: save.coins - d.cost, pets: { owned: [...save.pets.owned, id], chosen: save.pets.chosen ?? id } };
+}
+
+/** Choose which owned pet comes along tomorrow (null: none). */
+export function choosePet(save: PlayerSave, id: string | null): PlayerSave | null {
+  if (id !== null && !save.pets.owned.includes(id)) return null;
+  return { ...save, pets: { ...save.pets, chosen: id } };
+}
+
+/** The pet that comes along today, if any. */
+export const petOf = (save: PlayerSave): PetKind | null => (isPetKind(save.pets.chosen) && save.pets.owned.includes(save.pets.chosen) ? save.pets.chosen : null);
 
 /** Wear (or, with the same id again, take off) an owned cosmetic. */
 export function equipCosmetic(save: PlayerSave, id: string): PlayerSave | null {

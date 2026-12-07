@@ -423,6 +423,8 @@ Eight milestones, each small enough to test in a browser, with networking at M3 
    - *Done when:* a recipient away from home takes a parcel where they are, a chat with a reply earns friendship that is saved, and host and guest agree on where every townsperson is.
 13. **M12 — Endless days and a purse.** A mail stream keeps parcels arriving until just before sunset (drawn from the day seed; the host sends each arrival as a `mail` event), due times shown on the sun clock, a chain bonus for quick deliveries, a purse in the HUD with the tip breakdown on the results, and signs at closed districts saying how to open them. Roadmap: `docs/plans/roadmap-enrichment.md` (M13 shops and pets, M14 quests and townsfolk, M15 streamed regions follow).
    - *Done when:* a solo bot still has mail to deliver 13 minutes into a 15-minute day; the purse matches the evening total; host and guest get identical parcels.
+14. **M13 — Shops and pets.** Walk-in shops in town (outfitter, courier supply, pet shop), gear that adds to rank moves, five pets with their own abilities (no pet at the start), a pet per courier in co-op, the evening wardrobe. Save v3, protocol v8. Plan: `docs/plans/M13-shops-and-pets.md`.
+   - *Done when:* you buy and wear something mid-day, a bought pet comes along the next morning and uses its ability, and the save migrates.
 
 ## Risks, open questions and Claude Code notes
 

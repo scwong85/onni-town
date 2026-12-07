@@ -1,0 +1,91 @@
+[
+ {
+  "id": "shoes",
+  "name": "Running shoes",
+  "blurb": "Light soles: walk a little faster.",
+  "cost": 300,
+  "rank": 1,
+  "effects": [
+   {
+    "stat": "walk",
+    "op": "mul",
+    "value": 1.06
+   }
+  ]
+ },
+ {
+  "id": "whistle",
+  "name": "Pet whistle",
+  "blurb": "Your pet keeps up, and comes running.",
+  "cost": 250,
+  "rank": 1,
+  "effects": [
+   {
+    "stat": "petSpeed",
+    "op": "mul",
+    "value": 1.4
+   }
+  ]
+ },
+ {
+  "id": "insulated_bag",
+  "name": "Insulated bag",
+  "blurb": "Hot and cold parcels drift 40 % slower in your hands.",
+  "cost": 400,
+  "rank": 1,
+  "effects": [
+   {
+    "stat": "drift",
+    "op": "mul",
+    "value": 0.6
+   }
+  ]
+ },
+ {
+  "id": "padded_box",
+  "name": "Padded box",
+  "blurb": "Fragile parcels take half the damage.",
+  "cost": 600,
+  "rank": 2,
+  "effects": [
+   {
+    "stat": "padding",
+    "op": "mul",
+    "value": 0.5
+   }
+  ]
+ },
+ {
+  "id": "storm_umbrella",
+  "name": "Storm umbrella",
+  "blurb": "Glide 10 % faster and fall 20 % slower.",
+  "cost": 900,
+  "rank": 2,
+  "effects": [
+   {
+    "stat": "glideSpeed",
+    "op": "mul",
+    "value": 1.1
+   },
+   {
+    "stat": "glideFall",
+    "op": "mul",
+    "value": 0.8
+   }
+  ]
+ },
+ {
+  "id": "big_satchel",
+  "name": "Big satchel",
+  "blurb": "A second small parcel rides in your satchel.",
+  "cost": 1500,
+  "rank": 3,
+  "effects": [
+   {
+    "stat": "satchel",
+    "op": "add",
+    "value": 1
+   }
+  ]
+ }
+]

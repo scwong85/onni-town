@@ -1,4 +1,5 @@
 import data from '../data/stamps.json';
+import { getGear } from './content';
 import { mulberry32 } from './rng';
 
 export type StampTag = 'movement' | 'throw' | 'temperature' | 'social' | 'carry';
@@ -28,13 +29,15 @@ export interface Perks {
   walk: number; jump: number; glideSpeed: number; glideFall: number; heavy: number;
   throwRange: number; catchReach: number; drift: number; tips: number;
   shield: number; sweetTalk: number; gossip: number; sledAnywhere: number;
+  /** Gear (M13): damage taken by fragile parcels, room for a second small parcel, pet trot speed. */
+  padding: number; satchel: number; petSpeed: number;
   /** Rank unlocks (1 = yes): 2 glide, 3 kick-sled, 4 double jump + wall kick, 5 gale dash + wind gusts. */
   canGlide: number; canSled: number; canAirJump: number; canWallKick: number; canDash: number; canGust: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
   walk: 1, jump: 1, glideSpeed: 1, glideFall: 1, heavy: 1, throwRange: 1, catchReach: 1, drift: 1, tips: 1,
-  shield: 0, sweetTalk: 0, gossip: 0, sledAnywhere: 0, canGlide: 1, canSled: 1, canAirJump: 1, canWallKick: 1, canDash: 1, canGust: 1,
+  shield: 0, sweetTalk: 0, gossip: 0, sledAnywhere: 0, padding: 1, satchel: 0, petSpeed: 1, canGlide: 1, canSled: 1, canAirJump: 1, canWallKick: 1, canDash: 1, canGust: 1,
 };
 
 /**
@@ -43,7 +46,7 @@ export const BASE_PERKS: Readonly<Perks> = {
  */
 export const MAX_RANK = 5;
 
-export function perksFor(stamps: readonly string[], rank = MAX_RANK): Perks {
+export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: readonly string[] = []): Perks {
   const p: Perks = {
     ...BASE_PERKS, canGlide: rank >= 2 ? 1 : 0, canSled: rank >= 3 ? 1 : 0, canAirJump: rank >= 4 ? 1 : 0, canWallKick: rank >= 4 ? 1 : 0,
     canDash: rank >= 5 ? 1 : 0, canGust: rank >= 5 ? 1 : 0,
@@ -60,6 +63,7 @@ export function perksFor(stamps: readonly string[], rank = MAX_RANK): Perks {
     for (const t of d.tags) tags.set(t, (tags.get(t) ?? 0) + 1);
   }
   for (const s of synergyDefs) if ((tags.get(s.tag) ?? 0) >= 3) s.effects.forEach(apply);
+  for (const id of gear) for (const e of getGear(id)?.effects ?? []) if (e.stat in p) apply(e as StampEffect);
   return p;
 }
 

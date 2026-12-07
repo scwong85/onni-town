@@ -63,6 +63,9 @@ const CSS = `
 .shop .slot { margin:6px 0 10px; } .shop .slot > b { display:block; font-size:14px; margin-bottom:2px; }
 .shop .item { display:flex; align-items:center; gap:8px; padding:2px 0; font-size:14px; } .shop .item span { flex:1; }
 .shop .sw { display:inline-block; width:12px; height:12px; border-radius:50%; box-shadow:inset 0 0 0 1px #0002; }
+#shop { right:16px; top:150px; width:min(360px,40vw); max-height:calc(100vh - 230px); overflow:auto; background:var(--card); border-radius:16px; padding:14px 18px; box-shadow:0 6px 24px rgba(51,65,92,.25); z-index:17; display:none; pointer-events:auto; }
+#shop .head { display:flex; justify-content:space-between; font-size:18px; } #shop .item { padding:4px 0; } #shop .good { color:#2e7a3c; font-size:14px; }
+body.touch #shop { width:min(420px,58vw); top:56px; transform:none; max-height:calc(100vh - 140px); }
 .btn.tiny { font-size:12px; padding:3px 10px; margin:0; border-radius:8px; } .btn.tiny.on { background:#3f8f5a; }
 .project { background:#f5efe6; border-radius:12px; padding:8px 12px; margin:6px 0; }
 /* ---- touch controls (phones and tablets) */

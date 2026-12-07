@@ -1,0 +1,38 @@
+[
+ {
+  "id": "outfitter",
+  "name": "The outfitter",
+  "icon": "🧥",
+  "blurb": "Coats, hats, satchels, umbrellas and sled paint.",
+  "counter": [
+   -15,
+   0,
+   -4
+  ],
+  "rot": 90
+ },
+ {
+  "id": "supply",
+  "name": "Courier supply",
+  "icon": "🎒",
+  "blurb": "Gear that adds to what your rank gives you.",
+  "counter": [
+   18,
+   0,
+   -4
+  ],
+  "rot": -90
+ },
+ {
+  "id": "pets",
+  "name": "The pet shop",
+  "icon": "🐾",
+  "blurb": "Adopt a helper; choose who comes along each morning.",
+  "counter": [
+   -24,
+   0,
+   -52
+  ],
+  "rot": 90
+ }
+]

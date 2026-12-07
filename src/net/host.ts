@@ -4,7 +4,7 @@ import type { InputFrame } from '../sim/input';
 import { MAX_RANK } from '../sim/stamps';
 import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
-import { heartStampsOf } from '../sim/content';
+import { getGear, heartStampsOf, isPetKind } from '../sim/content';
 import { addPlayer, beginDay, createWorld, removePlayer, setCourier, setParcels, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
 import { InputQueue } from './inputQueue';
 import {
@@ -116,9 +116,9 @@ export class HostSession implements Session {
       if (id === undefined) return;
       const prof = sanitize(raw.profile);
       this.profilesById.set(id, prof);
-      // Cosmetics show at once; rank and Stamps apply from the next day (setCourier runs again then).
+      // Cosmetics and gear work at once; rank and Stamps apply from the next day (setCourier runs again then).
       const pl = this.world.state.players[id];
-      if (pl) pl.look = { ...(prof.look ?? {}) };
+      if (pl) { pl.look = { ...(prof.look ?? {}) }; setCourier(this.world, id, { gear: prof.gear ?? [] }); }
       this.sendAll({ t: 'roster', roster: [...this.roster] });
       return;
     }
@@ -189,7 +189,6 @@ export class HostSession implements Session {
 
   snapshot(acks: ReadonlyMap<number, number> = new Map()): Snapshot {
     const s = this.world.state;
-    const pet = s.pet;
     return {
       tick: s.tick,
       day: this.day,
@@ -203,10 +202,10 @@ export class HostSession implements Session {
       // Delivered parcels drop out of snapshots after a moment (guests know them from the delivery events), so
       // the endless mail of M12 keeps snapshots small.
       parcels: s.parcels.filter((c) => !c.delivered || s.deliveries.some((d) => d.parcelUid === c.uid && s.tick - d.tick < 2 * TICK_RATE)).map((c) => ({
-        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, cart: c.cart, withSender: c.withSender, condition: c.condition,
+        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, ...(c.bag ? { bag: true } : {}), ...(c.pet || c.bag ? { petOf: c.petOf ?? 0 } : {}), cart: c.cart, withSender: c.withSender, condition: c.condition,
         temperature: c.temperature, pos: c.pos,
       })),
-      pet: pet ? { pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 } : null,
+      pets: s.pets.map((pet) => ({ owner: pet.owner, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 })),
     };
   }
 
@@ -219,10 +218,10 @@ export class HostSession implements Session {
       const a = this.prevPos.get(p.id) ?? p.pos;
       return { x: a.x + (p.pos.x - a.x) * alpha, y: a.y + (p.pos.y - a.y) * alpha, z: a.z + (p.pos.z - a.z) * alpha };
     });
-    const pet = s.pet ? { pos: s.pet.pos, facing: s.pet.facing, moving: Math.hypot(s.pet.vel.x, s.pet.vel.z) > 0.3 } : null;
+    const pets = s.pets.map((pet) => ({ owner: pet.owner, kind: pet.kind, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 }));
     const state: ViewState = {
       tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries, bonds: s.bonds,
-      plan: this.started ? s.plan : null, shared: s.shared, pet,
+      plan: this.started ? s.plan : null, shared: s.shared, pets,
     };
     return { state, positions };
   }
@@ -245,9 +244,10 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
   return {
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(Number(p?.rank) || MAX_RANK))),
     rankTest: Boolean(p?.rankTest), look, unlocks: strList(p?.unlocks, 64), hearts: heartsMap(p?.hearts),
+    gear: strList(p?.gear, 16).filter((g) => getGear(g)), pet: isPetKind(p?.pet) ? p.pet : null,
   };
 };
 
 /** The parts of a profile the sim keeps on the courier. */
 const courierInfo = (p: Profile | undefined): CourierInfo =>
-  p ? { rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []), hearts: p.hearts ?? {} } : {};
+  p ? { rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []), hearts: p.hearts ?? {}, gear: p.gear ?? [] } : {};

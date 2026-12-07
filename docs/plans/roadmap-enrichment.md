@@ -1,6 +1,6 @@
 # Enrichment roadmap: M12–M15
 
-> **Agreed** with the user: the recommended answer to every question below, plus a sign at each closed route saying how to open it. M12 is built (see CHANGELOG).
+> **Agreed** with the user: the recommended answer to every question below, plus a sign at each closed route saying how to open it. M12 and M13 are built (see CHANGELOG).
 
 Asked for after the third play test: a cozy day where deliveries never run out, more townsfolk who give and receive quests, bigger regions loaded progressively, tips you can see and spend in shops (powers, cosmetics, pets), and no pet at the start. This supersedes `M12-busy-days.md`, whose ideas are folded in below.
 

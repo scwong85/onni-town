@@ -1,3 +1,4 @@
+import { getGear, isPetKind } from '../sim/content';
 import { MAX_RANK } from '../sim/stamps';
 import { freshSave, SAVE_VERSION, type PlayerSave } from './types';
 
@@ -21,15 +22,30 @@ export function migrate(raw: unknown): PlayerSave {
   if (r.version === undefined) r = { ...freshSave(), warmth: num(r.warmth, 0), coins: num(r.coins, 0), version: 1 };
   // v1 -> v2 (M8–M10): ranks go up to 5 and cosmetics are real. Nothing to move; the shape is the same.
   if (r.version === 1) r = { ...r, version: 2 };
+  // v2 -> v3 (M13): pets leave the cosmetics. Everyone had the seal pup for free, so they keep it (and the cat
+  // if they bought one); the one they wore comes along. Gear starts empty.
+  if (r.version === 2) {
+    const cos = (r.cosmetics ?? {}) as Raw;
+    const owned = strs(cos.owned), eq = equipped(cos.equipped);
+    const pets = ['seal', ...(owned.includes('pet_cat') ? ['cat'] : [])];
+    const { pet: worn, ...rest } = eq;
+    r = {
+      ...r, version: 3, gear: [],
+      cosmetics: { owned: owned.filter((id) => !id.startsWith('pet_')), equipped: rest },
+      pets: { owned: pets, chosen: worn === 'pet_cat' && pets.includes('cat') ? 'cat' : 'seal' },
+    };
+  }
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
   const stats = (r.stats ?? {}) as Raw;
   const cos = (r.cosmetics ?? {}) as Raw;
+  const petsRaw = (r.pets ?? {}) as Raw;
+  const ownedPets = [...new Set(strs(petsRaw.owned).filter(isPetKind))];
   const friendship: Record<string, number> = {};
   for (const [k, v] of Object.entries((r.friendship ?? {}) as Raw)) if (typeof v === 'number' && v >= 0) friendship[k] = v;
   return {
-    version: 2,
+    version: 3,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -37,6 +53,8 @@ export function migrate(raw: unknown): PlayerSave {
     coins: Math.max(0, num(r.coins, 0)),
     friendship,
     cosmetics: { owned: strs(cos.owned), equipped: equipped(cos.equipped) },
+    gear: [...new Set(strs(r.gear).filter((id) => getGear(id)))],
+    pets: { owned: ownedPets, chosen: typeof petsRaw.chosen === 'string' && (ownedPets as string[]).includes(petsRaw.chosen) ? petsRaw.chosen : null },
     town: {
       restored: strs(town.restored),
       day: Math.max(0, Math.round(num(town.day, 0))),

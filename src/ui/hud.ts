@@ -1,5 +1,5 @@
 import type { Device } from '../input';
-import { getNpcDef, reactionLines } from '../sim/content';
+import { getNpcDef, getPetDef, reactionLines, shopDefs } from '../sim/content';
 import { dayFraction, isGoldenHour } from '../sim/day';
 import { level } from '../sim/level';
 import { findInteraction, recipientName } from '../sim/parcels';
@@ -8,7 +8,7 @@ import { getParcelDef } from '../sim/content';
 import { isDuo, isThrowable } from '../sim/carry';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import { activeSynergies, getStampDef, perksFor } from '../sim/stamps';
-import { awaitingReply, chainMultiplier, CHAIN_SECONDS, townNow, type WorldEvent } from '../sim/world';
+import { awaitingReply, chainMultiplier, CHAIN_SECONDS, keeperRoom, openShops, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -108,7 +108,8 @@ export class Hud {
     else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.toast(`You chatted with <b>${getNpcDef(e.bond.npcId).name}</b>. <span class="muted">♥ friendship</span>`, 1800); else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
     else if (e.type === 'shielded' && e.playerId === localId) this.toast('Butterfingers Insurance: no harm done!');
-    else if (e.type === 'petFetch') this.toast(`Your ${state.plan?.petKind === 'cat' ? 'cat' : 'seal pup'} fetched the <b>${name(e.parcelUid)}</b>.`);
+    else if (e.type === 'petFetch' && (e.owner ?? 0) === localId) this.toast(`Your cat fetched the <b>${name(e.parcelUid)}</b>.`);
+    else if (e.type === 'petCatch' && e.owner === localId) this.toast(`Your pelican caught the <b>${name(e.parcelUid)}</b>!`, 1800);
     else if (e.type === 'delivered') {
       if (e.record.tip > 0) this.popTip(e.record.tip);
       if (e.playerId === localId && e.record.late) this.toast('Late: one star off. <span class="muted">Watch the marks on the sun clock.</span>');
@@ -208,11 +209,17 @@ export class Hud {
     let html = '';
     const held = state.parcels.find((q) => !q.delivered && (q.holder === localId || q.holder2 === localId));
     if (p && playing && !p.scene) {
-      const petOwner = Boolean(state.pet) && localId === 0;
-      const petFree = petOwner && !state.parcels.some((q) => q.pet && !q.delivered);
-      const reach = perksFor([...state.shared, ...p.stamps], p.rank).catchReach;
-      const act = findInteraction(state.parcels, level, p, state.players, { reach, petFree, petOwner, npcPos: now.posOf, talkable: now.talkable });
-      const pet = state.plan?.petKind === 'cat' ? 'cat' : 'seal pup';
+      const perks = perksFor([...state.shared, ...p.stamps], p.rank, p.gear ?? []);
+      const dueWordsFor = (uid: number) => {
+        const d = state.plan?.parcels[uid]?.due;
+        return d !== undefined ? ` <span class="due">due ${dueWords(d - f)}</span>` : '';
+      };
+      const room = keeperRoom(state, localId, perks.satchel);
+      const act = findInteraction(state.parcels, level, p, state.players, {
+        reach: perks.catchReach, npcPos: now.posOf, talkable: now.talkable, petOwner: room.petOwner, petRoom: room.petRoom, petDuo: room.petDuo,
+        bagRoom: room.bagRoom, shops: openShops(state.plan),
+      });
+      const pet = room.kind ? getPetDef(room.kind).name.toLowerCase().replace('harbour ', '') : 'pet';
       if (act?.kind === 'pickup') {
         const tags = getParcelDef(act.parcel.defId).traits.filter((t) => t !== 'heavy').join(', ');
         const cart = isDuo(act.parcel.defId) && state.players.length === 1;
@@ -222,7 +229,12 @@ export class Hud {
         const dueF = state.plan?.parcels[act.parcel.uid]?.due;
         const dueTxt = dueF !== undefined ? ` <span class="due">due ${dueWords(dueF - f)}</span>` : '';
         html = `<b>${glyph(device, 'interact')}</b> ${verb}${cart ? ' onto your cart' : ''}${dueTxt}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> <b>${to.name}</b>, ${to.title} <span class="muted">(${DISTRICT_NAMES[to.district] ?? to.district})</span>`;
-      } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> Let your ${pet} carry the ${getParcelDef(act.parcel.defId).name}`;
+      } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> ${isDuo(act.parcel.defId) ? `Hitch the ${getParcelDef(act.parcel.defId).name} to your ${pet}` : `Let your ${pet} carry the ${getParcelDef(act.parcel.defId).name}`}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
+      else if (act?.kind === 'bagPickup') html = `<b>${glyph(device, 'interact')}</b> Slip the ${getParcelDef(act.parcel.defId).name} into your satchel${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
+      else if (act?.kind === 'shop') {
+        const sh = shopDefs.find((x) => x.id === act.shopId)!;
+        html = `<b>${glyph(device, 'interact')}</b> Shop at ${sh.icon} ${sh.name} <span class="muted">${sh.blurb}</span>`;
+      }
       else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;
       else if (act?.kind === 'deliver' && getParcelDef(act.parcel.defId).traits.includes('secret') && watched(level, act.npcId, secs, state.plan?.restored ?? [], now.posOf)) {

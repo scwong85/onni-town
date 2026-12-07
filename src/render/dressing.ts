@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
+import { shopDefs } from '../sim/content';
 import { level } from '../sim/level';
 import type { Assets } from './assets';
 import type { Kit } from './kit';
@@ -216,6 +217,8 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
         }
         for (const [x, y, z, rot] of d.gates) { place('barrier', x, y, z, rot, day); place('signpost', x + (rot ? 0 : 2.2), y, z + (rot ? 2.2 : 0), rot, day); }
       }
+      // Shop counters (M13).
+      for (const sh of shopDefs) place('stall', sh.counter[0], sh.counter[1], sh.counter[2], sh.rot, day);
       if (plan.event === 'market') {
         for (const [x, z] of MARKET_STALLS) place('stall', x, 0, z, z > 30 ? 180 : 0, day);
         for (const [x, z] of [[-9, 28], [9, 28], [0, 22], [0, 36]] as const) place('bunting', x, 3.4, z, x === 0 ? 0 : 90, day);
