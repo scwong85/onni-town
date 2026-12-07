@@ -41,6 +41,8 @@ export interface PadSnapshot {
   moveX: number; moveY: number; // screen space, y up
   buttons: number;
   rightX: number;
+  /** Right stick with a deadzone, x right, y up (free-camera look). */
+  look: { x: number; y: number };
 }
 
 export interface PadLike {
@@ -55,7 +57,7 @@ export function readPad(pad: PadLike): PadSnapshot {
     const b = pad.buttons[i];
     if (b && (b.pressed || (b.value ?? 0) > 0.5)) buttons |= bit;
   }
-  return { moveX: dz.x, moveY: dz.y, buttons, rightX: pad.axes[2] ?? 0 };
+  return { moveX: dz.x, moveY: dz.y, buttons, rightX: pad.axes[2] ?? 0, look: applyDeadzone(pad.axes[2] ?? 0, -(pad.axes[3] ?? 0)) };
 }
 
 /** Right-stick flick -> -1 / 0 / +1 camera steps, with hysteresis so one flick is one step. */

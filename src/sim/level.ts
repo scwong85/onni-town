@@ -10,7 +10,15 @@ export interface Box {
   /** Drawn only: no collision (paths, kerbs). */
   visual?: boolean;
 }
-export interface NpcPlacement { id: string; /** Feet position. */ pos: [number, number, number] }
+export interface NpcPlacement {
+  id: string;
+  /** Feet position. */
+  pos: [number, number, number];
+  /** Facing (radians, 0 = +z). */
+  yaw?: number;
+  /** Where parcels this NPC sends wait for a courier: slots in front of them (feet positions), one parcel each. */
+  handoff?: [number, number, number][];
+}
 export interface Level {
   spawn: [number, number, number];
   boxes: Box[];

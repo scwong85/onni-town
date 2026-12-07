@@ -14,13 +14,28 @@ FOOT = {  # asset -> (w, d, h) footprint for the collider (before rotation); hou
 CHIM = {'house_a': (7, 6, 2), 'house_b': (8, 6, 2), 'house_c': (5.5, 5.5, 3), 'house_d': (7, 6, 1)}
 
 
+# Small props are solid too (w, d, h before rotation and scale): couriers bump into lamp posts and benches.
+SOLID = {
+    'lamp': (0.35, 0.35, 3.3), 'tree_pine': (0.6, 0.6, 3.0), 'tree_blossom': (0.6, 0.6, 3.0), 'bench': (1.8, 0.6, 0.9),
+    'mailbox': (0.6, 0.5, 1.4), 'signpost': (0.3, 0.3, 2.2), 'fence': (2.0, 0.2, 1.0), 'bush': (1.2, 1.2, 1.0),
+    'flowerbed': (2.4, 1.0, 0.28),  # low enough to step onto
+}
+
+
 def prop(kind, x, z, rot=0, y=0.0, scale=1.0, collide=None):
     props.append({'type': kind, 'pos': [round(x, 2), y, round(z, 2)], 'rot': rot, 'scale': scale})
+    small = collide is None and kind in SOLID
+    if small:
+        w, d, h = SOLID[kind]
+        collide = (w * scale, d * scale, h * scale)
     if collide:
         w, d, h = collide
-        if abs(rot) % 180 == 90:
+        r = abs(rot) % 180
+        if 45 < r < 135:
             w, d = d, w
-        colliders.append({'pos': [round(x, 2), h / 2, round(z, 2)], 'size': [round(w, 2), h, round(d, 2)]})
+        elif r not in (0,) and kind in ('bush',):
+            w = d = max(w, d)
+        colliders.append({'pos': [round(x, 2), round(h / 2 + (y if small else 0), 2), round(z, 2)], 'size': [round(w, 2), round(h, 2), round(d, 2)]})
 
 
 def building(kind, x, z, rot=0, y=0.0):
@@ -335,9 +350,35 @@ lv['shortcuts'] = {
     'aarne_ladder': {'name': "The keeper's stair", 'boxes': [W([-82, 0.15 * k, -30 + 0.6 * (25 - k) + 0.3], [3, 0.3 * k, 0.6], 'stone') for k in range(1, 26)]},
 }
 lv['projectBoxes'] = {'ferry_pier': [W([26, -0.3, 58], [4, 0.6, 16.6])]}
-# sanity: every spot and home is on the ground and clear of colliders
+# Which way each townsperson faces (radians; 0 = +z, toward most doors' street), and the hand-off slots in front
+# of them where the parcels they send wait: a row 1.4 m out (then a second row), one parcel per slot, so a
+# courier walks up to the one they want.
+NPC_YAW = {'eino_fisher': math.pi, 'vesa_teacher': -math.pi / 2, 'olli_ferry': math.pi, 'meri_painter': math.pi / 2}
+# Facing the water: the hand-off spot is behind or beside them instead (angle relative to their facing).
+HANDOFF_TURN = {'eino_fisher': math.pi, 'olli_ferry': math.pi / 2}
+def district_at(x, z):  # mirrors sim/level.ts districtAt
+    return 'hill' if x > 50 else 'cliffs' if x < -50 else 'island' if z > 50 else 'oldtown' if z < -22.4 else 'harbour'
 def clear(x, z, r=0.9):
     return all(not (abs(x - c['pos'][0]) < c['size'][0] / 2 + r and abs(z - c['pos'][2]) < c['size'][2] / 2 + r) for c in colliders)
+SLOTS = {'halla_post': 8}
+for n in lv['npcs']:
+    yaw = NPC_YAW.get(n['id'], 0.0)
+    n['yaw'] = round(yaw, 4)
+    x, y, z = n['pos']
+    a = yaw + HANDOFF_TURN.get(n['id'], 0.0)
+    fx, fz, rx, rz = math.sin(a), math.cos(a), math.cos(a), -math.sin(a)
+    slots = []
+    for row in (1.4, 2.6):
+        for k in (0, 1, -1, 2, -2, 3, -3):
+            sx, sz = x + fx * row + rx * k * 1.1, z + fz * row + rz * k * 1.1
+            if not clear(sx, sz, 0.55) or district_at(sx, sz) != district_at(x, z) or (-36.2 < sz < -21.8 and abs(sx) < 50):
+                continue
+            if any(math.hypot(sx - m['pos'][0], sz - m['pos'][2]) < 1.0 for m in lv['npcs']):
+                continue
+            slots.append([round(sx, 2), y, round(sz, 2)])
+    n['handoff'] = slots[:SLOTS.get(n['id'], 4)]
+    assert len(n['handoff']) >= 2, (n['id'], 'needs at least 2 clear hand-off slots', slots)
+# sanity: every spot and home is on the ground and clear of colliders
 for x, y, z in lv['spots'] + lv['duoSpots'] + [n['pos'] for n in lv['npcs']]:
     assert clear(x, z), (x, z)
 # NPC homes far enough apart that a Secret hand-off can happen unseen

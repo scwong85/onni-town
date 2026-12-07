@@ -9,6 +9,11 @@ export interface Outfit {
   coat?: string; scarf?: string; hair?: string; trim?: string;
   /** Cosmetics: satchel leather, umbrella panels, a hat (cosmetic id + colours). */
   satchel?: string; umbrellaA?: string; umbrellaB?: string; hat?: { id: string; colors: string[] };
+  skin?: string;
+  /** Face extras (townsfolk): glasses, beard, moustache, goggles. */
+  extras?: { id: string; color?: string }[];
+  /** Body proportions: height and width multipliers (1 = the courier). */
+  height?: number; build?: number;
 }
 
 /**
@@ -22,19 +27,25 @@ export class Character {
 
   constructor(kit: Kit, assets: Assets, outfit: Outfit = {}) {
     const model = assets.courier.clone(true);
-    model.position.set(0, -CAPSULE_CENTER_Y, 0); // capsule centre -> feet
+    // Scale about the feet, so taller or broader townsfolk still stand on the ground.
+    const body = new THREE.Group();
+    body.position.set(0, -CAPSULE_CENTER_Y, 0); // capsule centre -> feet
+    body.scale.set(outfit.build ?? 1, outfit.height ?? 1, outfit.build ?? 1);
+    body.add(model);
     const overrides: Record<string, string> = {};
     if (outfit.coat) overrides.coat = outfit.coat;
     if (outfit.scarf) overrides.scarf = outfit.scarf;
     if (outfit.hair) { overrides.hair = outfit.hair; overrides.hair_light = outfit.hair; }
     if (outfit.trim) overrides.coat_trim = outfit.trim;
+    if (outfit.skin) overrides.skin = outfit.skin;
     if (outfit.satchel) overrides.leather = outfit.satchel;
     if (outfit.umbrellaA) overrides.umbrella_a = outfit.umbrellaA;
     if (outfit.umbrellaB) overrides.umbrella_b = outfit.umbrellaB;
     kit.skin(model, overrides, 1);
-    this.group.add(model);
+    this.group.add(body);
     const n = (name: string) => model.getObjectByName(name)!;
     if (outfit.hat) n('Head').add(makeHat(kit, outfit.hat.id, outfit.hat.colors));
+    for (const e of outfit.extras ?? []) n('Head').add(makeExtra(kit, e.id, e.color));
     const umbrella = n('Umbrella');
     umbrella.scale.setScalar(0.001);
     this.animator = new Animator({
@@ -90,6 +101,38 @@ function makeHat(kit: Kit, id: string, colors: string[]): THREE.Object3D {
   } else if (id === 'hat_sailor') {
     add(new THREE.CylinderGeometry(0.36, 0.4, 0.22, 18), a, 0, 0.5, -0.04);
     add(new THREE.CylinderGeometry(0.405, 0.405, 0.06, 18), b, 0, 0.43, -0.04);
+  } else if (id === 'chef') {
+    add(new THREE.CylinderGeometry(0.34, 0.3, 0.42, 16), a, 0, 0.62, -0.04);
+    add(new THREE.SphereGeometry(0.4, 16, 10).scale(1, 0.55, 1), a, 0, 0.88, -0.04);
+  } else if (id === 'cap') {
+    add(new THREE.CylinderGeometry(0.4, 0.44, 0.2, 18), a, 0, 0.48, -0.06);
+    const peak = add(new THREE.BoxGeometry(0.5, 0.04, 0.3), b, 0, 0.42, 0.32);
+    peak.rotation.x = 0.15;
+  } else if (id === 'captain') {
+    add(new THREE.CylinderGeometry(0.48, 0.42, 0.18, 18), b, 0, 0.55, -0.04);
+    add(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 18), a, 0, 0.44, -0.04);
+    const peak = add(new THREE.BoxGeometry(0.46, 0.04, 0.26), a, 0, 0.42, 0.34);
+    peak.rotation.x = 0.2;
+    add(new THREE.SphereGeometry(0.06, 8, 6), '#ffd166', 0, 0.5, 0.42);
+  } else if (id === 'tophat') {
+    add(new THREE.CylinderGeometry(0.3, 0.3, 0.6, 18), a, 0, 0.78, -0.04);
+    add(new THREE.CylinderGeometry(0.52, 0.52, 0.05, 20), a, 0, 0.5, -0.04);
+    add(new THREE.CylinderGeometry(0.305, 0.305, 0.1, 18), b, 0, 0.56, -0.04);
+  } else if (id === 'straw') {
+    add(new THREE.CylinderGeometry(0.75, 0.78, 0.05, 22), a, 0, 0.42, -0.04);
+    add(new THREE.SphereGeometry(0.4, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), a, 0, 0.42, -0.04);
+    add(new THREE.CylinderGeometry(0.405, 0.405, 0.08, 18), b, 0, 0.48, -0.04);
+  } else if (id === 'rainhat') {
+    add(new THREE.SphereGeometry(0.47, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), a, 0, 0.22, -0.04);
+    add(new THREE.CylinderGeometry(0.62, 0.7, 0.06, 20), a, 0, 0.24, -0.1);
+  } else if (id === 'headscarf') {
+    add(new THREE.SphereGeometry(0.5, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.6).scale(1, 0.95, 1.02), a, 0, 0.06, -0.06);
+    add(new THREE.SphereGeometry(0.12, 8, 6), b, 0, -0.02, -0.52);
+  } else if (id === 'bun') {
+    add(new THREE.SphereGeometry(0.2, 12, 8), a, 0, 0.5, -0.24);
+    add(new THREE.TorusGeometry(0.15, 0.035, 6, 14), b, 0, 0.42, -0.2).rotation.x = Math.PI / 2;
+  } else if (id === 'pigtails') {
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.16, 10, 8).scale(0.8, 1.3, 0.8), a, sx * 0.48, -0.05, -0.12);
   } else {
     const ring = add(new THREE.TorusGeometry(0.4, 0.05, 6, 20), a, 0, 0.42, -0.04);
     ring.rotation.x = Math.PI / 2;
@@ -100,3 +143,32 @@ function makeHat(kit: Kit, id: string, colors: string[]): THREE.Object3D {
   }
   return g;
 }
+
+/** Face extras for townsfolk (Head-local; the face is on +z, eyes at about y -0.085, z 0.41). */
+function makeExtra(kit: Kit, id: string, color = '#3a2a2a'): THREE.Object3D {
+  const g = new THREE.Group();
+  const add = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, outline = true) => {
+    const m = new THREE.Mesh(geo, kit.variant(hex));
+    m.position.set(x, y, z);
+    if (outline) m.add(new THREE.Mesh(kit.hull(geo), kit.outlineMaterial(1)));
+    g.add(m);
+    return m;
+  };
+  if (id === 'glasses' || id === 'goggles') {
+    const goggles = id === 'goggles';
+    for (const sx of [-1, 1]) {
+      const r = add(new THREE.TorusGeometry(goggles ? 0.12 : 0.095, goggles ? 0.035 : 0.018, 6, 16), color, sx * 0.19, -0.075, 0.44, false);
+      if (goggles) add(new THREE.CircleGeometry(0.1, 14), '#9fd3f0', sx * 0.19, -0.075, 0.445, false);
+      r.rotation.y = sx * 0.12;
+    }
+    add(new THREE.BoxGeometry(0.12, 0.022, 0.02), color, 0, -0.07, 0.445, false);
+    if (goggles) add(new THREE.TorusGeometry(0.45, 0.03, 6, 28), color, 0, -0.075, 0, false).rotation.x = Math.PI / 2;
+  } else if (id === 'beard') {
+    add(new THREE.SphereGeometry(0.3, 14, 10).scale(1.1, 0.85, 0.6), color, 0, -0.33, 0.26);
+    add(new THREE.BoxGeometry(0.26, 0.06, 0.06), color, 0, -0.2, 0.42, false);
+  } else if (id === 'moustache') {
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.075, 8, 6).scale(1.5, 0.6, 0.7), color, sx * 0.07, -0.17, 0.42, false);
+  }
+  return g;
+}
+

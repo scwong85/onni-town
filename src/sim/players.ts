@@ -52,11 +52,13 @@ export interface MoveMods {
   dash: boolean;
   /** Upward speed a gust gives a glider here (0 outside gusts or below rank 5). */
   gustLift: number;
+  /** Nudge (m/s) from passers-by bumping into the courier; goes through the controller, so never into walls. */
+  push: { x: number; z: number };
 }
 export const NO_MODS: MoveMods = {
   speedMul: 1, noGlide: false, jumpSpeed: MOVEMENT.jumpSpeed, tether: null,
   glideSpeed: MOVEMENT.glideSpeed, glideFall: MOVEMENT.glideFall, grip: 1, wind: { x: 0, z: 0 }, sledSpeed: 0,
-  airJump: false, wallKick: false, dash: false, gustLift: 0,
+  airJump: false, wallKick: false, dash: false, gustLift: 0, push: { x: 0, z: 0 },
 };
 
 export interface Scene {
@@ -238,7 +240,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   // While standing on the ground, don't push into the floor each tick: snap-to-ground keeps the
   // character planted, and the constant downward nudge made the controller stall horizontal movement.
   const planted = wasGrounded && p.vel.y <= 0;
-  const desired = { x: p.vel.x * dt, y: planted ? 0 : p.vel.y * dt, z: p.vel.z * dt };
+  const desired = { x: (p.vel.x + mods.push.x) * dt, y: planted ? 0 : p.vel.y * dt, z: (p.vel.z + mods.push.z) * dt };
   const res = body.move(desired);
   p.pos.x += res.movement.x; p.pos.y += res.movement.y; p.pos.z += res.movement.z;
   p.grounded = res.grounded && p.vel.y <= 0;

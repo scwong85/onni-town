@@ -17,7 +17,7 @@ export interface InterpPlayer {
   id: number; pos: Vec3; vel: Vec3; facing: number; mode: MoveMode; scene: Scene | null; boosting: boolean; throwCharge: number;
 }
 export interface InterpParcel {
-  uid: number; holder: number | null; holder2: number | null; delivered: boolean; flying: boolean; pet: boolean; cart?: boolean; condition: number; temperature: number; pos: Vec3;
+  uid: number; holder: number | null; holder2: number | null; delivered: boolean; flying: boolean; pet: boolean; cart?: boolean; withSender?: boolean; condition: number; temperature: number; pos: Vec3;
 }
 export interface InterpPet { pos: Vec3; facing: number; moving: boolean }
 export interface Interpolated { tick: number; ended: boolean; players: InterpPlayer[]; parcels: InterpParcel[]; pet: InterpPet | null }
@@ -94,7 +94,7 @@ export class SnapshotInterpolator {
       const pa = a.parcels.find((p) => p.uid === pb.uid) as SnapParcel | undefined;
       const n = nearest.parcels.find((p) => p.uid === pb.uid) ?? pb;
       parcels.push({
-        uid: pb.uid, holder: n.holder, holder2: n.holder2, delivered: n.delivered, flying: n.flying, pet: n.pet, cart: n.cart, condition: n.condition, temperature: n.temperature,
+        uid: pb.uid, holder: n.holder, holder2: n.holder2, delivered: n.delivered, flying: n.flying, pet: n.pet, cart: n.cart, withSender: n.withSender, condition: n.condition, temperature: n.temperature,
         pos: pa ? lerpVec(pa.pos, pb.pos, t) : pb.pos,
       });
     }

@@ -201,7 +201,7 @@ export class HostSession implements Session {
         wallNz: p.wallNz, dashTime: p.dashTime, dashUsed: p.dashUsed, dashHeldPrev: p.dashHeldPrev,
       })),
       parcels: s.parcels.map((c) => ({
-        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, cart: c.cart, condition: c.condition,
+        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, cart: c.cart, withSender: c.withSender, condition: c.condition,
         temperature: c.temperature, pos: c.pos,
       })),
       pet: pet ? { pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 } : null,

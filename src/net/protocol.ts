@@ -5,7 +5,7 @@ import type { Vec3 } from '../sim/types';
 import type { DayPlan } from '../sim/dayplan';
 import type { DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -79,6 +79,7 @@ export interface SnapParcel {
   flying: boolean;
   pet: boolean;
   cart: boolean;
+  withSender: boolean;
   condition: number;
   temperature: number;
   pos: Vec3;
@@ -146,7 +147,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, c.uid);
     v.setUint8(o++, c.holder ?? 255);
     v.setUint8(o++, c.holder2 ?? 255);
-    v.setUint8(o++, (c.delivered ? 1 : 0) | (c.flying ? 2 : 0) | (c.pet ? 4 : 0) | (c.cart ? 8 : 0));
+    v.setUint8(o++, (c.delivered ? 1 : 0) | (c.flying ? 2 : 0) | (c.pet ? 4 : 0) | (c.cart ? 8 : 0) | (c.withSender ? 16 : 0));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.condition)) * 255));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.temperature)) * 255));
     for (const n of [c.pos.x, c.pos.y, c.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
@@ -204,7 +205,7 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
     parcels.push({
       uid, holder: holder === 255 ? null : holder, holder2: holder2 === 255 ? null : holder2,
-      delivered: (pf & 1) !== 0, flying: (pf & 2) !== 0, pet: (pf & 4) !== 0, cart: (pf & 8) !== 0, condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
+      delivered: (pf & 1) !== 0, flying: (pf & 2) !== 0, pet: (pf & 4) !== 0, cart: (pf & 8) !== 0, withSender: (pf & 16) !== 0, condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
     });
   }
   let pet: SnapPet | null = null;

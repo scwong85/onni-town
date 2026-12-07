@@ -43,7 +43,7 @@
   {
    "id": "gossip",
    "name": "Gossip",
-   "blurb": "Recipients light up when you hold their parcel.",
+   "blurb": "Everyone waiting for mail today shows a tag, near or far.",
    "rarity": "common",
    "tags": [
     "social"
@@ -304,7 +304,7 @@
   {
    "id": "beacon",
    "name": "Beacon",
-   "blurb": "Recipients light up, and you catch from further away.",
+   "blurb": "Everyone waiting for mail shows a tag, and you catch from further away.",
    "rarity": "rare",
    "tags": [
     "social",

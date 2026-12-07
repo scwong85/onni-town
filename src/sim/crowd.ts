@@ -33,6 +33,27 @@ export function crowdAt(i: number, seconds: number): { x: number; z: number; yaw
   return { x: a[0]! + (b[0]! - a[0]!) * f, z: a[1]! + (b[1]! - a[1]!) * f, yaw: Math.atan2((b[0]! - a[0]!) * dir, (b[1]! - a[1]!) * dir) };
 }
 
+/** Passers-by are solid: a courier closer than this (centre to centre) is nudged aside. */
+export const CROWD_RADIUS = 0.8;
+const PUSH_GAIN = 10, PUSH_MAX = 4;
+
+/** Sideways velocity (m/s) that keeps a courier at (pos: capsule centre) out of the passers-by at `seconds`. */
+export function crowdPush(pos: { x: number; y: number; z: number }, seconds: number): { x: number; z: number } {
+  let x = 0, z = 0;
+  if (pos.y > 2.6 || pos.y < -1) return { x, z }; // walkers stroll at ground level
+  for (let i = 0; i < walkers.length; i++) {
+    const c = crowdAt(i, seconds);
+    const dx = pos.x - c.x, dz = pos.z - c.z;
+    const d = Math.hypot(dx, dz);
+    if (d >= CROWD_RADIUS) continue;
+    const k = Math.min(PUSH_MAX, (CROWD_RADIUS - d) * PUSH_GAIN);
+    // Dead centre: step out to the walker's right.
+    const nx = d > 1e-4 ? dx / d : Math.cos(c.yaw), nz = d > 1e-4 ? dz / d : -Math.sin(c.yaw);
+    x += nx * k; z += nz * k;
+  }
+  return { x, z };
+}
+
 /** A Secret hand-off needs nobody else (villager or townsperson) this close to the recipient. */
 export const SECRET_RADIUS = 6;
 

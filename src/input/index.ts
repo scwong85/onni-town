@@ -15,6 +15,10 @@ export class InputManager {
   private yawSteps = 0;
   private stepper = new StickStepper();
   private padMove = { x: 0, y: 0 };
+  /** Right stick (free camera): continuous look instead of 45° steps. */
+  padLook = { x: 0, y: 0 };
+  /** Set while the free camera is on: the right stick looks around instead of stepping. */
+  freeLook = false;
   private padButtons = 0;
   /** Bits fired by the UI (Stamp cards) or touch taps, latched until the next sample. */
   private uiTapped = 0;
@@ -60,11 +64,13 @@ export class InputManager {
     }
     const pads = navigator.getGamepads?.() ?? [];
     const pad = Array.from(pads).find((p) => p && p.connected);
-    if (!pad) { this.padMove = { x: 0, y: 0 }; this.padButtons = 0; return; }
+    if (!pad) { this.padMove = { x: 0, y: 0 }; this.padLook = { x: 0, y: 0 }; this.padButtons = 0; return; }
     const s = readPad(pad);
     this.padMove = { x: s.moveX, y: s.moveY };
     this.padButtons = s.buttons;
-    this.yawSteps += this.stepper.step(s.rightX);
+    this.padLook = s.look;
+    if (this.freeLook) this.stepper.step(0);
+    else this.yawSteps += this.stepper.step(s.rightX);
     if (s.buttons !== 0 || s.moveX !== 0 || s.moveY !== 0 || Math.abs(s.rightX) > 0.5) this.lastDevice = 'gamepad';
   }
 

@@ -17,12 +17,13 @@ import { Post } from './post';
 import { createSky } from './sky';
 import { styleById, type StyleDef } from './styles';
 import { buildTown } from './town';
+import { Labels } from './labels';
 
 export const PLAYER_COLORS = ['#f2a65a', '#6fa8dc', '#93c47d', '#c27ba0'];
 const PLAYER_SCARVES = ['#d9506a', '#fff1dc', '#d9506a', '#fff1dc'];
 const npcOutfit = (id: string): Outfit => {
   const look = getNpcDef(id).look;
-  return { coat: look.coat, hair: look.hair, scarf: '#fff1dc', trim: '#fff6e6' };
+  return { coat: look.coat, hair: look.hair, skin: look.skin, scarf: '#fff1dc', trim: '#fff6e6', hat: look.hat, extras: look.extras, height: look.height, build: look.build };
 };
 
 /** A courier's outfit: their player colour, with cosmetics on top. */
@@ -36,7 +37,6 @@ const lookOutfit = (id: number, look: Look | undefined): Outfit => {
   return o;
 };
 const lookKey = (look: Look | undefined) => (look ? Object.entries(look).sort().map((e) => e.join('=')).join(',') : '');
-const NPC_YAW: Record<string, number> = { eino_fisher: Math.PI, vesa_teacher: -Math.PI / 2, olli_ferry: Math.PI, meri_painter: Math.PI / 2 };
 
 export interface RendererOptions {
   assets: Assets;
@@ -102,10 +102,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const npcs = level.npcs.map((n) => {
     const c = new Character(kit, opts.assets, npcOutfit(n.id));
     scene.add(c.group);
-    // Face the street: toward the nearest open side (most homes have their door facing +z).
-    const yaw = NPC_YAW[n.id] ?? 0;
-    return { def: n, character: c, yaw };
+    // Facing comes from the layout (most face the street in front of their door, +z).
+    return { def: n, character: c, yaw: n.yaw ?? 0, head: 2.2 * (getNpcDef(n.id).look.height ?? 1) };
   });
+  const labels = new Labels(scene);
   const dressing = createDressing(scene, kit, opts.assets);
 
   // The solo courier's pet: the seal pup (Blender) or the harbour cat (built here).
@@ -300,12 +300,42 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const restored = state.plan?.restored ?? [];
       for (const [id, c] of characters) if (!present.has(id)) c.group.visible = false;
       for (const [id, t] of trails) if (!present.has(id)) t.visible = false;
-      for (const n of npcs) {
-        n.character.group.visible = isAvailable(getNpcDef(n.def.id), restored);
-        if (n.character.group.visible) n.character.placeIdle({ x: n.def.pos[0], y: n.def.pos[1], z: n.def.pos[2] }, n.yaw, dt);
-      }
       const meP = state.players.find((p) => p.id === localId);
-      const gossip = !state.plan?.drafts || (meP ? perksFor([...state.shared, ...meP.stamps], meP.rank).gossip >= 1 : false);
+      const gossip = Boolean(state.plan?.drafts) && (meP ? perksFor([...state.shared, ...meP.stamps], meP.rank).gossip >= 1 : false);
+      // Name tags: who you are carrying for (always), who has parcels to hand over, Gossip's waiting list, and
+      // everyone's name up close.
+      const carrying = new Set(state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || (q.pet && localId === 0))).map((q) => q.recipientId));
+      const sending = new Map<string, number>();
+      for (const q of state.parcels) {
+        const from = q.withSender && !q.delivered && q.holder === null ? state.plan?.parcels[q.uid]?.senderId : undefined;
+        if (from) sending.set(from, (sending.get(from) ?? 0) + 1);
+      }
+      const waiting = new Set(gossip ? state.parcels.filter((q) => !q.delivered).map((q) => q.recipientId) : []);
+      labels.begin();
+      const tagBob = Math.sin(time * 3) * 0.06;
+      for (const n of npcs) {
+        const def = getNpcDef(n.def.id);
+        n.character.group.visible = isAvailable(def, restored);
+        if (!n.character.group.visible) continue;
+        const at = { x: n.def.pos[0], y: n.def.pos[1], z: n.def.pos[2] };
+        n.character.placeIdle(at, n.yaw, dt);
+        if (!state.plan) continue;
+        const d = Math.hypot(at.x - focus.x, at.z - focus.z);
+        const top = { x: at.x, y: at.y + n.head, z: at.z };
+        const k = sending.get(def.id) ?? 0;
+        if (carrying.has(def.id)) labels.show(def.id, top, `✉ ${def.name}`, 'deliver here', 'to', tagBob);
+        else if (k > 0 && d < 45) labels.show(def.id, top, def.name, `has ${k === 1 ? 'a parcel' : `${k} parcels`} to send`, 'from');
+        else if (waiting.has(def.id) && d < 70) labels.show(def.id, top, def.name, 'waiting for mail', 'wait');
+        else if (d < 14) labels.show(def.id, top, def.name, def.title, 'plain');
+      }
+      if (state.players.length > 1) {
+        state.players.forEach((p, i) => {
+          if (p.id === localId) return;
+          const pos = positions[i] ?? p.pos;
+          labels.show(`player-${p.id}`, { x: pos.x, y: pos.y + 1.35, z: pos.z }, p.name, '', 'player');
+        });
+      }
+      labels.end();
       state.players.forEach((p, i) => {
         const r = ringFor(p.id);
         r.visible = p.boosting;
@@ -361,11 +391,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (!pr.delivered && pr.holder === null && pr.holder2 === null && !pr.flying && !pr.pet) {
           beacon.visible = true;
           beacon.position.set(pr.pos.x, pr.pos.y + (isDuo(pr.defId) ? 1.6 : 1.1) + bob, pr.pos.z);
-        } else if (!pr.delivered && (heldByLocal || (pr.pet && localId === 0)) && gossip) {
+        } else if (!pr.delivered && (heldByLocal || (pr.pet && localId === 0))) {
           const npc = npcs.find((n) => n.def.id === pr.recipientId);
           if (npc) {
             beacon.visible = true;
-            beacon.position.set(npc.def.pos[0], npc.def.pos[1] + 2.6 + bob, npc.def.pos[2]);
+            beacon.position.set(npc.def.pos[0], npc.def.pos[1] + npc.head + 1.0 + bob, npc.def.pos[2]);
           }
         }
       }

@@ -15,7 +15,7 @@ Deploys to GitHub Pages from `main` via `.github/workflows/deploy.yml` (repo Set
 
 ## Controls
 
-WASD / left stick move · Space / A jump, hold in the air to glide (rank 2+), jump again in the air or against a wall to double-jump / wall-kick (rank 4+) · Shift / LT kick-sled (rank 3+) · C / RB gale dash (rank 5) · F / X interact (pick up, deliver, advance dialogue) · G / B drop · hold Mouse / RT throw · 1 2 3 / d-pad pick a Stamp · Q E / right stick rotate camera · Esc settings (free camera, see-through, music volume, art style).
+WASD / left stick move · Space / A jump, hold in the air to glide (rank 2+), jump again in the air or against a wall to double-jump / wall-kick (rank 4+) · Shift / LT kick-sled (rank 3+) · C / RB gale dash (rank 5) · F / X interact (pick up, deliver, advance dialogue) · G / B drop · hold Mouse / RT throw · 1 2 3 / d-pad pick a Stamp · Q E / right stick rotate camera · V free camera (click the game, then move the mouse to look, Esc frees the mouse; right-drag and the right stick also look) · Esc settings (free camera, see-through, music volume, art style).
 
 URL options: `?seed=<n>` day seed, `?day=<seconds>` day length (default 900 = 15 minutes), `?weather=clear|fog|snow|gale` and `?event=market|gulls|bridge|lanterns` force today's forecast, `?style=diorama|storybook|cel` (default: Lantern Diorama).
 
@@ -49,4 +49,10 @@ Click **Invite friends** on the morning screen to copy a share link (`?room=CODE
 - Secret parcels: deliver only when nobody else is standing near the recipient. Solo couriers carry two-person parcels on a cart.
 - Friendship: 3 hearts with some townsfolk opens a shortcut; 5 hearts unlocks their personal Stamp.
 - Restore the café, bakery, sauna, ski hill, lighthouse and ferry pier in the evening (each needs a rank). The outfitter sells outfits, hats, satchels, sled paint, umbrellas and a cat for Coins.
+
+## Who's who and where parcels come from
+
+- Every parcel waits with the townsperson who sends it, in front of them (green tag: "has 2 parcels to send"). Walk up and press Interact to receive it; they tell you who it is for. Unfinished mail and rank letters wait at the post office with Halla.
+- Townsfolk wear their own hats and glasses and come in different heights; their name and job show when you are close. The person you are carrying a parcel for has a gold tag and a marker, wherever they are. The Gossip Stamp tags everyone who is waiting for mail.
+- Townsfolk, passers-by, lamp posts, trees, benches, fences and signposts are solid.
 

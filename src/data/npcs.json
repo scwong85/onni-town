@@ -11,7 +11,16 @@
   "look": {
    "hair": "#e0a060",
    "coat": "#f2c6d0",
-   "skin": "#ffe0c8"
+   "skin": "#ffe0c8",
+   "hat": {
+    "id": "chef",
+    "colors": [
+     "#fffaf2",
+     "#fffaf2"
+    ]
+   },
+   "height": 0.95,
+   "build": 1.12
   },
   "lines": [
    {
@@ -81,7 +90,22 @@
   "look": {
    "hair": "#d8d8d8",
    "coat": "#3f5f7f",
-   "skin": "#f0c8a8"
+   "skin": "#f0c8a8",
+   "hat": {
+    "id": "hat_sailor",
+    "colors": [
+     "#fffaf2",
+     "#3f5f7f"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#e8e8e8"
+    }
+   ],
+   "height": 1.0,
+   "build": 1.2
   },
   "lines": [
    {
@@ -147,7 +171,22 @@
   "look": {
    "hair": "#b0a0c8",
    "coat": "#c8a0a0",
-   "skin": "#ffe0c8"
+   "skin": "#ffe0c8",
+   "hat": {
+    "id": "bun",
+    "colors": [
+     "#b0a0c8",
+     "#d9506a"
+    ]
+   },
+   "extras": [
+    {
+     "id": "glasses",
+     "color": "#6a4a3a"
+    }
+   ],
+   "height": 0.86,
+   "build": 1.05
   },
   "lines": [
    {
@@ -213,7 +252,16 @@
   "look": {
    "hair": "#5a3f32",
    "coat": "#d9506a",
-   "skin": "#f0c8a8"
+   "skin": "#f0c8a8",
+   "hat": {
+    "id": "cap",
+    "colors": [
+     "#2f3f6f",
+     "#1f2a4a"
+    ]
+   },
+   "height": 1.05,
+   "build": 1.0
   },
   "lines": [
    {
@@ -279,7 +327,22 @@
   "look": {
    "hair": "#7a5a45",
    "coat": "#e8b04a",
-   "skin": "#e8b898"
+   "skin": "#e8b898",
+   "hat": {
+    "id": "rainhat",
+    "colors": [
+     "#f2c14e",
+     "#f2c14e"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#7a5a45"
+    }
+   ],
+   "height": 1.08,
+   "build": 1.1
   },
   "lines": [
    {
@@ -345,7 +408,16 @@
   "look": {
    "hair": "#d96a8a",
    "coat": "#8fc48a",
-   "skin": "#ffe0c8"
+   "skin": "#ffe0c8",
+   "hat": {
+    "id": "hat_flower",
+    "colors": [
+     "#8fc48a",
+     "#ff9ec4"
+    ]
+   },
+   "height": 0.95,
+   "build": 0.95
   },
   "lines": [
    {
@@ -411,7 +483,26 @@
   "look": {
    "hair": "#a0a0a0",
    "coat": "#6a5a8a",
-   "skin": "#f0c8a8"
+   "skin": "#f0c8a8",
+   "hat": {
+    "id": "tophat",
+    "colors": [
+     "#3a3046",
+     "#c8a050"
+    ]
+   },
+   "extras": [
+    {
+     "id": "glasses",
+     "color": "#c8a050"
+    },
+    {
+     "id": "moustache",
+     "color": "#a0a0a0"
+    }
+   ],
+   "height": 1.15,
+   "build": 0.88
   },
   "lines": [
    {
@@ -477,7 +568,16 @@
   "look": {
    "hair": "#f0d080",
    "coat": "#6aa0c8",
-   "skin": "#ffe0c8"
+   "skin": "#ffe0c8",
+   "hat": {
+    "id": "hat_beanie",
+    "colors": [
+     "#d9506a",
+     "#fff1dc"
+    ]
+   },
+   "height": 0.92,
+   "build": 1.05
   },
   "lines": [
    {
@@ -543,7 +643,22 @@
   "look": {
    "hair": "#3f2f2f",
    "coat": "#8a9a5a",
-   "skin": "#d8a888"
+   "skin": "#d8a888",
+   "hat": {
+    "id": "hat_beret",
+    "colors": [
+     "#556b2f",
+     "#556b2f"
+    ]
+   },
+   "extras": [
+    {
+     "id": "glasses",
+     "color": "#2a2a2a"
+    }
+   ],
+   "height": 1.12,
+   "build": 0.95
   },
   "lines": [
    {
@@ -610,7 +725,16 @@
   "look": {
    "hair": "#2f2f3f",
    "coat": "#c88a5a",
-   "skin": "#e8b898"
+   "skin": "#e8b898",
+   "hat": {
+    "id": "bun",
+    "colors": [
+     "#2f2f3f",
+     "#c88a5a"
+    ]
+   },
+   "height": 1.0,
+   "build": 0.95
   },
   "lines": [
    {
@@ -676,7 +800,16 @@
   "look": {
    "hair": "#b5651d",
    "coat": "#7fb069",
-   "skin": "#f6d2b8"
+   "skin": "#f6d2b8",
+   "hat": {
+    "id": "straw",
+    "colors": [
+     "#e8c872",
+     "#7fb069"
+    ]
+   },
+   "height": 0.98,
+   "build": 1.0
   },
   "lines": [
    {
@@ -730,7 +863,22 @@
   "look": {
    "hair": "#f2e2a0",
    "coat": "#e06666",
-   "skin": "#ffe0c8"
+   "skin": "#ffe0c8",
+   "hat": {
+    "id": "hat_beanie",
+    "colors": [
+     "#3d85c6",
+     "#fff1dc"
+    ]
+   },
+   "extras": [
+    {
+     "id": "goggles",
+     "color": "#2f2f3f"
+    }
+   ],
+   "height": 1.06,
+   "build": 1.0
   },
   "lines": [
    {
@@ -785,7 +933,22 @@
   "look": {
    "hair": "#5a4a3a",
    "coat": "#c9a37a",
-   "skin": "#f0c0a0"
+   "skin": "#f0c0a0",
+   "hat": {
+    "id": "headscarf",
+    "colors": [
+     "#fffaf2",
+     "#d0c0a0"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#5a4a3a"
+    }
+   ],
+   "height": 1.04,
+   "build": 1.28
   },
   "lines": [
    {
@@ -839,7 +1002,22 @@
   "look": {
    "hair": "#eeeeee",
    "coat": "#2f4f6f",
-   "skin": "#e8b898"
+   "skin": "#e8b898",
+   "hat": {
+    "id": "captain",
+    "colors": [
+     "#1f2f4f",
+     "#fffaf2"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#eeeeee"
+    }
+   ],
+   "height": 1.08,
+   "build": 1.08
   },
   "lines": [
    {
@@ -893,7 +1071,16 @@
   "look": {
    "hair": "#8b5e83",
    "coat": "#f6b26b",
-   "skin": "#f2c8a0"
+   "skin": "#f2c8a0",
+   "hat": {
+    "id": "hat_beret",
+    "colors": [
+     "#c0392b",
+     "#c0392b"
+    ]
+   },
+   "height": 0.96,
+   "build": 0.95
   },
   "lines": [
    {
@@ -947,7 +1134,22 @@
   "look": {
    "hair": "#3b2f2f",
    "coat": "#3d85c6",
-   "skin": "#d8a888"
+   "skin": "#d8a888",
+   "hat": {
+    "id": "cap",
+    "colors": [
+     "#5a4632",
+     "#3b2f2f"
+    ]
+   },
+   "extras": [
+    {
+     "id": "moustache",
+     "color": "#3b2f2f"
+    }
+   ],
+   "height": 1.1,
+   "build": 1.12
   },
   "lines": [
    {
@@ -1001,7 +1203,16 @@
   "look": {
    "hair": "#d9a066",
    "coat": "#b4a7d6",
-   "skin": "#f6d2b8"
+   "skin": "#f6d2b8",
+   "hat": {
+    "id": "pigtails",
+    "colors": [
+     "#d9a066",
+     "#d9a066"
+    ]
+   },
+   "height": 0.88,
+   "build": 0.95
   },
   "lines": [
    {

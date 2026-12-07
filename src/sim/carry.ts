@@ -1,5 +1,6 @@
 import { getParcelDef } from './content';
 import { CLEAR_ENV, type Env } from './dayplan';
+import { crowdPush } from './crowd';
 import { inZone, type Zone } from './level';
 import { DASH, MOVEMENT, NO_MODS, SLED, type MoveMods } from './players';
 import { BASE_PERKS, type Perks } from './stamps';
@@ -44,6 +45,8 @@ export const horizontalDist = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x
 export function movementMods(
   self: { id: number; pos: Vec3 }, players: readonly ModPlayer[], parcels: readonly ModParcel[],
   perks: Perks = BASE_PERKS, env: Env = CLEAR_ENV, feats: MoveFeatures = { springboards: [] },
+  /** Sim time in seconds, for the passers-by (omit: nobody to bump into). */
+  seconds?: number,
 ): MoveMods {
   const held = heldBy(parcels, self.id);
   let speedMul: number = perks.walk, noGlide = perks.canGlide < 1, heavy = false;
@@ -78,6 +81,7 @@ export function movementMods(
     sledSpeed: perks.canSled >= 1 && !heavy ? (snow || perks.sledAnywhere >= 1 ? SLED.snowSpeed : SLED.speed) : 0,
     airJump: perks.canAirJump >= 1 && !heavy, wallKick: perks.canWallKick >= 1 && !heavy, dash: perks.canDash >= 1 && !heavy,
     gustLift: gust ? DASH.gustLift : 0,
+    push: seconds === undefined ? { x: 0, z: 0 } : crowdPush(self.pos, seconds),
   };
   return mods;
 }

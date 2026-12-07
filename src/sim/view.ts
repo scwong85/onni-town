@@ -28,7 +28,7 @@ export interface ViewPlayer {
 
 export interface ViewPet { pos: Vec3; facing: number; moving: boolean }
 
-export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { cart?: boolean };
+export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { cart?: boolean; withSender?: boolean };
 
 export interface ViewState {
   /** May be fractional on a guest (interpolated). */

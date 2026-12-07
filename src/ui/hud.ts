@@ -49,7 +49,7 @@ export class Hud {
     this.clock.innerHTML = `<svg viewBox="0 0 96 56" width="96" height="56">
       <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#33415c" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
       <circle id="sun-dot" r="7" fill="#ffd34d" stroke="#33415c" stroke-width="1.5"/></svg>`;
-    this.hint.textContent = 'WASD / stick: move · Space / A: jump, hold to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw · Shift / LT: sled · C / RB: dash · 1 2 3 / d-pad: pick a Stamp · Q E: camera · Esc: settings';
+    this.hint.textContent = 'WASD / stick: move · Space / A: jump, hold to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw · Shift / LT: sled · C / RB: dash · 1 2 3 / d-pad: pick a Stamp · Q E: camera · V: free camera (mouse / right stick look) · Esc: settings';
     // Tap or click a Stamp card to pick it (touch screens have no number keys).
     this.draft.addEventListener('pointerdown', (e) => {
       const card = (e.target as HTMLElement).closest('[data-pick]');
@@ -75,7 +75,11 @@ export class Hud {
     const name = (uid: number) => { const p = state.parcels.find((q) => q.uid === uid); return p ? getParcelDef(p.defId).name : 'A parcel'; };
     if (e.type === 'shared') this.toast(`Team Stamp: <b>${getStampDef(e.stampId).name}</b> <span class="muted">${getStampDef(e.stampId).blurb}</span>`, 4000);
     else if (e.type === 'stamp' && e.playerId === localId) this.toast(`Stamp: <b>${getStampDef(e.stampId).name}</b>`);
-    else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`);
+    else if (e.type === 'pickup' && e.from && e.playerId === localId) {
+      const pr = state.parcels.find((q) => q.uid === e.parcelUid);
+      const to = pr ? getNpcDef(pr.recipientId) : undefined;
+      this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>${to ? `: "Please take it to ${to.name}, ${to.title}."` : ''}`, 3600);
+    } else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
     else if (e.type === 'shielded' && e.playerId === localId) this.toast('Butterfingers Insurance: no harm done!');
     else if (e.type === 'petFetch') this.toast(`Your ${state.plan?.petKind === 'cat' ? 'cat' : 'seal pup'} fetched the <b>${name(e.parcelUid)}</b>.`);
@@ -142,7 +146,10 @@ export class Hud {
       if (act?.kind === 'pickup') {
         const tags = getParcelDef(act.parcel.defId).traits.filter((t) => t !== 'heavy').join(', ');
         const cart = isDuo(act.parcel.defId) && state.players.length === 1;
-        html = `<b>${glyph(device, 'interact')}</b> ${cart ? 'Load' : 'Pick up'} ${getParcelDef(act.parcel.defId).name}${cart ? ' onto your cart' : ''}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}`;
+        const from = act.parcel.withSender ? state.plan?.parcels[act.parcel.uid]?.senderId : undefined;
+        const to = getNpcDef(act.parcel.recipientId);
+        const verb = from ? `Receive the ${getParcelDef(act.parcel.defId).name} from ${getNpcDef(from).name}` : `${cart ? 'Load' : 'Pick up'} ${getParcelDef(act.parcel.defId).name}`;
+        html = `<b>${glyph(device, 'interact')}</b> ${verb}${cart ? ' onto your cart' : ''}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> <b>${to.name}</b>, ${to.title} <span class="muted">(${DISTRICT_NAMES[to.district] ?? to.district})</span>`;
       } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> Let your ${pet} carry the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;

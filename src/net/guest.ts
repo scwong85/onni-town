@@ -1,3 +1,4 @@
+import { TICK_RATE } from '../sim/constants';
 import { movementMods } from '../sim/carry';
 import { getParcelDef } from '../sim/content';
 import { envFor, levelFor, type DayPlan } from '../sim/dayplan';
@@ -164,7 +165,9 @@ export class GuestSession implements Session {
     const latest = this.interp.latest;
     const perks = perksFor([...(this.stamps.get(this.localId) ?? []), ...this.shared], this.rank);
     const parcels = latest ? latest.parcels.map((c) => ({ ...c, defId: this.plan!.parcels[c.uid]?.defId ?? 'cake' })) : [];
-    const mods = movementMods(this.predictor.state, latest?.players ?? [], parcels, perks, envFor(this.plan), this.level);
+    // Passers-by at the host's time (one trip old, plus the ticks predicted since).
+    const seconds = latest && this.plan.drafts ? (latest.tick + Math.max(0, seq - (this.lastSelf?.ack ?? seq))) / TICK_RATE : undefined;
+    const mods = movementMods(this.predictor.state, latest?.players ?? [], parcels, perks, envFor(this.plan), this.level, seconds);
     this.predictor.step(frame, locked, mods);
     this.recent.push(frame);
     if (this.recent.length > INPUT_REDUNDANCY) this.recent.shift();
@@ -187,7 +190,7 @@ export class GuestSession implements Session {
       return {
         uid, defId: info.defId, recipientId: info.recipientId,
         condition: s?.condition ?? 1, temperature: s?.temperature ?? getParcelDef(info.defId).startTemp ?? 0.5,
-        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, cart: s?.cart ?? false,
+        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, cart: s?.cart ?? false, withSender: s?.withSender ?? false,
         delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === uid),
         pos: s?.pos ?? { x, y, z }, late: Boolean(info.late), forPlayer: info.forPlayer ?? -1,
       };

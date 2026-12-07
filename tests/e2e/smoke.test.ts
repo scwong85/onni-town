@@ -614,3 +614,78 @@ describe('M8–M10: depth, growth and mobile', () => {
   });
 });
 
+describe('Play-test fixes: camera, townsfolk, senders', () => {
+  const cam = (page: Page) => page.evaluate(() => (window as any).__onni.camera() as { yaw: number; free: boolean; locked: boolean });
+
+  it('free camera: V turns it on (C stays the dash), the mouse and the right stick look around smoothly', async () => {
+    const { page, errors } = await open(`${BASE}?seed=9&day=60`);
+    await page.evaluate(() => localStorage.removeItem('onni.settings'));
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    expect((await cam(page)).free).toBe(false);
+    await page.keyboard.press('KeyC');
+    await page.waitForTimeout(200);
+    expect((await cam(page)).free).toBe(false); // C is the dash now, not the camera
+    await page.keyboard.press('KeyV');
+    expect((await cam(page)).free).toBe(true);
+    // Right stick: a continuous turn, not 45° steps.
+    const y0 = (await cam(page)).yaw;
+    await setPad(page, [0, 0, 0.8, 0]);
+    await page.waitForTimeout(500);
+    await setPad(page, [0, 0, 0, 0]);
+    const y1 = (await cam(page)).yaw;
+    expect(Math.abs(y1 - y0)).toBeGreaterThan(0.05);
+    expect(Math.abs(((y1 - y0) / (Math.PI / 4)) % 1)).toBeGreaterThan(0.01);
+    // Mouse: right-drag turns the camera; a click captures the mouse so plain movement looks around.
+    await page.mouse.move(480, 300);
+    await page.mouse.down({ button: 'right' });
+    await page.mouse.move(620, 300, { steps: 6 });
+    await page.mouse.up({ button: 'right' });
+    const y2 = (await cam(page)).yaw;
+    expect(Math.abs(y2 - y1)).toBeGreaterThan(0.2);
+    await page.mouse.click(480, 300);
+    await page.waitForTimeout(200);
+    if ((await cam(page)).locked) {
+      await page.mouse.move(300, 300, { steps: 6 });
+      expect(Math.abs((await cam(page)).yaw - y2)).toBeGreaterThan(0.1);
+    }
+    await page.keyboard.press('KeyV');
+    expect((await cam(page)).free).toBe(false);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('a parcel is received from its sender, the recipient is marked, and townsfolk are solid', async () => {
+    const { page, errors } = await open(`${BASE}?seed=21&day=120`);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    const info = await page.evaluate(() => {
+      const s = (window as any).__onni.world.state;
+      const i = s.parcels.findIndex((q: any) => q.withSender && !['sofa', 'cello', 'wedding_cake', 'telescope'].includes(q.defId));
+      return { i, pos: s.parcels[i].pos, from: s.plan.parcels[i].senderId as string, to: s.parcels[i].recipientId as string };
+    });
+    await teleport(page, info.pos.x, info.pos.y + 1, info.pos.z);
+    await page.waitForTimeout(500);
+    expect(await page.textContent('#prompt')).toMatch(/Receive the .* from /);
+    expect(await page.textContent('#prompt')).toContain('for');
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction((i) => (window as any).__onni.world.state.parcels[i].holder === 0, info.i, { timeout: 5000 });
+    await page.waitForFunction(() => /hands you the/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 5000 });
+    expect(await page.evaluate((i) => (window as any).__onni.world.state.parcels[i].withSender, info.i)).toBe(false);
+    await snap(page, '40-received');
+    // Walk straight into the recipient: you stop at their body.
+    const npc = await page.evaluate((id) => (window as any).__onni.world.level.npcs.find((n: any) => n.id === id), info.to);
+    await teleport(page, npc.pos[0] + 3, npc.pos[1] + 1, npc.pos[2]);
+    await page.waitForTimeout(300);
+    await page.keyboard.down('KeyA');
+    await page.waitForTimeout(1200);
+    await page.keyboard.up('KeyA');
+    const me = (await state(page)).pos;
+    expect(Math.abs(me.x - npc.pos[0])).toBeGreaterThan(0.6);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+

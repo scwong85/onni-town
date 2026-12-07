@@ -68,8 +68,10 @@ describe('M5 day plans', () => {
 
   it('weather and events change the world: ice on the canal, stalls, barriers, wind, lantern golden hour', () => {
     expect(planBoxes({ weather: 'snow', event: 'gulls' }).some((b) => b.mat === 'ice')).toBe(true);
-    expect(planBoxes({ weather: 'clear', event: 'market' })).toHaveLength(MARKET_STALLS.length);
-    expect(planBoxes({ weather: 'fog', event: 'bridge' })).toHaveLength(2);
+    const townsfolk = planBoxes({ weather: 'clear', event: 'none' }).length; // their bodies are solid
+    expect(townsfolk).toBeGreaterThan(10);
+    expect(planBoxes({ weather: 'clear', event: 'market' })).toHaveLength(townsfolk + MARKET_STALLS.length);
+    expect(planBoxes({ weather: 'fog', event: 'bridge' })).toHaveLength(townsfolk + 2);
     const gale = plan(1, 1, { weather: 'gale' });
     expect(Math.hypot(gale.wind.x, gale.wind.z)).toBeCloseTo(3.5);
     expect(plan(1, 1, { event: 'lanterns' }).goldenFraction).toBeCloseTo(plan(1, 1, { event: 'market' }).goldenFraction * 2);
@@ -270,12 +272,17 @@ describe('M5 weather, events and parcel traits in the sim', () => {
 });
 
 describe('M5 plan layout', () => {
-  it('no two parcels wait on the same spot', () => {
+  it('every parcel waits on its own spot (a sender\'s hand-off slots are 1.1 m apart; at most 3 per sender)', () => {
     for (let seed = 0; seed < 40; seed++) for (const n of [1, 2, 3, 4]) {
       const ps = planDay({ seed, players: n }).parcels;
       for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
-        expect(Math.hypot(ps[i]!.spawn[0] - ps[j]!.spawn[0], ps[i]!.spawn[2] - ps[j]!.spawn[2])).toBeGreaterThan(2);
+        const d = Math.hypot(ps[i]!.spawn[0] - ps[j]!.spawn[0], ps[i]!.spawn[2] - ps[j]!.spawn[2]);
+        expect(d).toBeGreaterThan(1);
+        if (d <= 2) expect(ps[i]!.senderId).toBe(ps[j]!.senderId);
       }
+      const per = new Map<string, number>();
+      for (const pp of ps) if (pp.senderId) per.set(pp.senderId, (per.get(pp.senderId) ?? 0) + 1);
+      for (const [id, k] of per) if (id !== 'halla_post') expect(k).toBeLessThanOrEqual(3);
     }
   });
 });

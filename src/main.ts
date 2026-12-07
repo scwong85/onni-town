@@ -102,20 +102,29 @@ async function boot() {
   const quality = params.get('fx') === '1' || (!e2e && !touch && params.get('fx') !== '0') ? 'high' : 'low';
   const savedStyle = params.get('style') ?? localStorage.getItem('onni.style') ?? DEFAULT_STYLE;
   const renderer = createRenderer(document.body, { assets, style: savedStyle, quality, maxPixelRatio: touch ? 1.5 : 2 });
+  const input = new InputManager();
   const stored = loadSettings({ freeCam: false, seeThrough: true, style: savedStyle, volume: 0.6 });
   createSettings(STYLES, { ...stored, style: renderer.style.id }, {
-    onFreeCam: (on) => renderer.follow.setFree(on),
+    onFreeCam: (on) => {
+      renderer.follow.setFree(on);
+      input.freeLook = on;
+      if (!on && document.pointerLockElement) document.exitPointerLock();
+    },
     onSeeThrough: (on) => renderer.setSeeThrough(on),
     onStyle: (id) => { renderer.setStyle(id); localStorage.setItem('onni.style', id); },
     onVolume: (v) => music.setVolume(v),
   });
-  // Free camera: right-drag orbits, wheel zooms.
+  // Free camera: clicking the game captures the mouse (pointer lock), then moving it looks around; Esc frees
+  // it. Right-drag also orbits without capturing; the wheel zooms.
+  const canvas = document.querySelector('canvas')!;
   window.addEventListener('contextmenu', (e) => { if (renderer.follow.free) e.preventDefault(); });
+  canvas.addEventListener('mousedown', () => {
+    if (renderer.follow.free && !touch && document.pointerLockElement !== canvas) void canvas.requestPointerLock?.()?.catch?.(() => {});
+  });
   window.addEventListener('mousemove', (e) => {
-    if (renderer.follow.free && (e.buttons & 2)) renderer.follow.orbit(e.movementX * 0.006, e.movementY * 0.005);
+    if (renderer.follow.free && (document.pointerLockElement === canvas || (e.buttons & 2))) renderer.follow.orbit(-e.movementX * 0.005, e.movementY * 0.004);
   });
   window.addEventListener('wheel', (e) => renderer.follow.dolly(e.deltaY > 0 ? 1.08 : 1 / 1.08), { passive: true });
-  const input = new InputManager();
   const touchUi = touch ? new TouchControls() : null;
   if (touchUi) input.attachTouch(touchUi);
   const hud = new Hud();
@@ -169,6 +178,7 @@ async function boot() {
     (window as unknown as Record<string, unknown>).__onni = {
       session, input, fps: 0,
       set onTick(f: (() => void) | null) { onTick = f; },
+      camera: () => ({ yaw: renderer.follow.yawTarget, free: renderer.follow.free, locked: document.pointerLockElement === canvas }),
       get world() { return host?.world; },
       view: () => session.view(1).state,
       save: () => save,
@@ -268,6 +278,7 @@ async function boot() {
       touchUi.yawSteps = 0;
     } else touchUi?.takeOrbit();
     renderer.follow.stepYaw(input.takeYawSteps());
+    if (renderer.follow.free) renderer.follow.orbit(-input.padLook.x * 2.6 * dt, -input.padLook.y * 1.6 * dt);
 
     let alpha = 1;
     if (session.started) alpha = loop.advance(Math.min(MAX_CATCH_UP, elapsed));
