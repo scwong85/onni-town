@@ -955,7 +955,8 @@ describe('Play-test fixes after M13', () => {
     })));
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
-    // The morning screen: A presses the highlighted button (Start day).
+    // The morning screen: once a pad is connected, the first button is highlighted and A presses it.
+    await setPad(page, [0, 0, 0, 0]);
     await page.waitForTimeout(300);
     expect(await focused(page)).toBe('start-day');
     await tap(page, 0);
