@@ -14,6 +14,8 @@ void main(){
   vec3 col = mix(uHorizon, uTop, pow(h, 0.65));
   float s = max(dot(d, uSunDir), 0.0);
   col += uSun * (pow(s, 6.0) * 0.18 + pow(s, 48.0) * 0.35);
+  // Keep the sky under the bloom threshold: a low camera looks across a lot of horizon, which glowed white.
+  col = min(col, vec3(0.8));
   float disc = smoothstep(0.9975, 0.9985, s) * uDisc;
   col = mix(col, uSun * 1.1, disc);
   gl_FragColor = vec4(col, 1.0);
@@ -96,6 +98,7 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
       dome.position.copy(camera.position);
       clouds.rotation.y += dt * 0.004;
       cloudMat.color.set(style.clouds.tint).lerp(c1.copy(uniforms.uHorizon.value), 0.35 * (a.glow + (b.glow - a.glow) * k));
+      cloudMat.color.multiplyScalar(0.84); // under the bloom threshold too
       return a.glow + (b.glow - a.glow) * k;
     },
   };

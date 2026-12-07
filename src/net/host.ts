@@ -140,7 +140,7 @@ export class HostSession implements Session {
     const me = s.players[id]!;
     this.transport.sendReliable(from, {
       t: 'welcome', pid: id, dayLength: s.day.dayLength, started: this.started, tick: s.tick, day: this.day,
-      plan: this.started ? s.plan : null, deliveries: s.deliveries, roster: [...this.roster],
+      plan: this.started ? s.plan : null, deliveries: s.deliveries, bonds: s.bonds, roster: [...this.roster],
       shared: [...s.shared], stamps: Object.fromEntries(s.players.filter((p) => p.active).map((p) => [p.id, [...p.stamps]])),
       drafts: me.drafts.map((d) => ({ round: d.round, offers: [...d.offers] })),
     });
@@ -219,7 +219,7 @@ export class HostSession implements Session {
     });
     const pet = s.pet ? { pos: s.pet.pos, facing: s.pet.facing, moving: Math.hypot(s.pet.vel.x, s.pet.vel.z) > 0.3 } : null;
     const state: ViewState = {
-      tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries,
+      tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries, bonds: s.bonds,
       plan: this.started ? s.plan : null, shared: s.shared, pet,
     };
     return { state, positions };
@@ -228,6 +228,13 @@ export class HostSession implements Session {
 
 const strList = (x: unknown, max: number): string[] =>
   Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string' && v.length <= 40).slice(0, max) : [];
+const heartsMap = (x: unknown): Record<string, number> => {
+  const out: Record<string, number> = {};
+  if (x && typeof x === 'object') {
+    for (const [k, v] of Object.entries(x).slice(0, 64)) if (k.length <= 40 && typeof v === 'number') out[k] = Math.max(0, Math.min(5, Math.round(v)));
+  }
+  return out;
+};
 const sanitize = (p: Partial<Profile> | undefined): Profile => {
   const look: Record<string, string> = {};
   if (p?.look && typeof p.look === 'object') {
@@ -235,10 +242,10 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
   }
   return {
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(Number(p?.rank) || MAX_RANK))),
-    rankTest: Boolean(p?.rankTest), look, unlocks: strList(p?.unlocks, 64),
+    rankTest: Boolean(p?.rankTest), look, unlocks: strList(p?.unlocks, 64), hearts: heartsMap(p?.hearts),
   };
 };
 
 /** The parts of a profile the sim keeps on the courier. */
 const courierInfo = (p: Profile | undefined): CourierInfo =>
-  p ? { rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []) } : {};
+  p ? { rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []), hearts: p.hearts ?? {} } : {};

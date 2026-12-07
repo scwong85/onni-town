@@ -694,3 +694,97 @@ describe('Play-test fixes: camera, townsfolk, senders', () => {
   });
 });
 
+
+describe('M11 living town', () => {
+  type Folk = { id: string; x: number; y: number; z: number; walking: boolean; stop: { haunt: string; doing: string } | null };
+  const setTick = (page: Page, tick: number) => page.evaluate((t) => { (window as any).__onni.world.state.tick = t; }, tick);
+  const folkOf = (page: Page, tick?: number): Promise<Folk[]> => page.evaluate((t) => (window as any).__onni.folk(t), tick);
+
+  it('a recipient out and about is found by their tag and takes the parcel where they are', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=900`);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    // A moment when someone with mail waiting is away from home and standing still.
+    let found: { tick: number; uid: number; to: Folk; pos: Vec } | null = null;
+    for (let f = 0.15; f < 0.8 && !found; f += 0.05) {
+      const tick = Math.round(f * 900 * 60);
+      const folk = await folkOf(page, tick);
+      const parcels = await page.evaluate(() => (window as any).__onni.world.state.parcels.map((q: any) => ({ uid: q.uid, to: q.recipientId, defId: q.defId, pos: q.pos, delivered: q.delivered })));
+      for (const q of parcels) {
+        const to = folk.find((p) => p.id === q.to && !p.walking && p.stop && p.stop.haunt !== 'home');
+        if (to && !q.delivered && !['sofa', 'cello', 'wedding_cake', 'telescope'].includes(q.defId)) { found = { tick, uid: q.uid, to, pos: q.pos }; break; }
+      }
+    }
+    expect(found).not.toBeNull();
+    await setTick(page, found!.tick);
+    await teleport(page, found!.pos.x, found!.pos.y + 1, found!.pos.z);
+    await page.waitForTimeout(400);
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction((u) => (window as any).__onni.world.state.parcels.find((q: any) => q.uid === u).holder === 0, found!.uid, { timeout: 5000 });
+    // The carry prompt says where they are now (checked out in the open, away from other parcels).
+    const spawn = await page.evaluate(() => (window as any).__onni.world.level.spawn as number[]);
+    await teleport(page, spawn[0]!, spawn[1]! + 0.2, spawn[2]!);
+    await page.waitForTimeout(400);
+    expect(await page.textContent('#prompt')).toMatch(/\((.* at .*|heading to .*)\)/);
+    const now = (await folkOf(page)).find((p) => p.id === found!.to.id)!;
+    await teleport(page, now.x + 1.1, now.y + 1, now.z);
+    await page.waitForTimeout(500);
+    await snap(page, '50-away-recipient');
+    expect(await page.textContent('#prompt')).toMatch(/Deliver to|watching|Secret/);
+    if (/Deliver to/.test((await page.textContent('#prompt')) ?? '')) {
+      await page.keyboard.press('KeyF');
+      await page.waitForFunction(() => (window as any).__onni.view().deliveries.length === 1, undefined, { timeout: 5000 });
+    }
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('talk to a townsperson: the panel shows, a reply can be picked, and a toast appears', async () => {
+    const { page, errors } = await open(`${BASE}?seed=11&day=900`);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    await setTick(page, Math.round(0.2 * 900 * 60));
+    const bram = (await folkOf(page)).find((p) => p.id === 'old_bram')!;
+    await teleport(page, bram.x + 1.3, bram.y + 1, bram.z);
+    await page.waitForTimeout(500);
+    expect(await page.textContent('#prompt')).toMatch(/Talk to Bram/);
+    await page.keyboard.press('KeyF');
+    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
+    expect(await page.textContent('#dialogue')).toContain('Bram');
+    await page.waitForFunction(() => /chatted with/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 3000 });
+    let picked = false;
+    for (let i = 0; i < 6 && !picked; i++) {
+      const text = (await page.textContent('#dialogue')) ?? '';
+      if (/pick a reply/.test(text)) {
+        await snap(page, '51-reply');
+        await page.click('#dialogue [data-reply="0"]');
+        await page.waitForFunction(() => /“/.test(document.querySelector('#dialogue')?.textContent ?? ''), undefined, { timeout: 3000 });
+        picked = true;
+      } else { await page.keyboard.press('KeyF'); await page.waitForTimeout(300); }
+    }
+    expect(picked).toBe(true);
+    await page.keyboard.press('KeyG');
+    await page.waitForSelector('#dialogue', { state: 'hidden', timeout: 3000 });
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('two pages agree on where every townsperson is at the same tick', async () => {
+    const room = 'E2EROOM11';
+    const h = await open(`${BASE}?net=bc&room=${room}&host=1&lat=40&seed=9&day=900&name=Host`);
+    const g = await open(`${BASE}?net=bc&room=${room}&lat=40&name=Mika`);
+    await h.page.waitForFunction(() => document.querySelector('#roster')?.textContent?.includes('Mika'), undefined, { timeout: 20_000 });
+    await h.page.click('#start-day');
+    await g.page.waitForFunction(() => (window as any).__onni.net().predictor, undefined, { timeout: 20_000 });
+    for (const tick of [6000, 21000, 39000]) {
+      const a = await folkOf(h.page, tick), b = await folkOf(g.page, tick);
+      expect(a.length).toBeGreaterThan(0);
+      expect(b).toEqual(a);
+    }
+    expect(h.errors).toEqual([]);
+    expect(g.errors).toEqual([]);
+    await h.page.close(); await g.page.close();
+  });
+});

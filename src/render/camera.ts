@@ -21,8 +21,9 @@ export const CAMERA = {
 } as const;
 
 /** Angled follow camera; yaw snaps in 45° steps. */
+// Far plane: past the sky dome (radius 400, centred on the camera) and the clouds, or a low camera sees black sky.
 export class FollowCamera {
-  readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 300);
+  readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 600);
   /** Snapped target yaw; input is converted relative to this so controls stay predictable. */
   yawTarget = 0;
   /** Debug/screenshot zoom multiplier (?zoom=). */

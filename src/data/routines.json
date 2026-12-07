@@ -1,0 +1,747 @@
+{
+  "_comment": "Townsfolk daily routines (M11). Haunts are named places (feet position x, y, z and facing in radians, 0 = +z); 'home' is each person's own door (testIsland.json npcs). A stop starts at a fraction of the day; optional stops have 'when' conditions and are dropped on days they fail. tools/layout.py checks every haunt and routes the walks between them into town.json (npcRoutes).",
+  "haunts": {
+    "canal_steps": {
+      "pos": [
+        -29.6,
+        0,
+        -21.1
+      ],
+      "yaw": 3.1416,
+      "name": "the canal steps"
+    },
+    "east_quay": {
+      "pos": [
+        38.7,
+        0,
+        -20.9
+      ],
+      "yaw": 3.1416,
+      "name": "the east quay"
+    },
+    "bench_w": {
+      "pos": [
+        -3.2,
+        0,
+        29
+      ],
+      "yaw": 1.5708,
+      "name": "the plaza bench"
+    },
+    "fountain_chat_a": {
+      "pos": [
+        -2.0,
+        0,
+        25.6
+      ],
+      "yaw": 1.5708,
+      "name": "the fountain"
+    },
+    "fountain_chat_b": {
+      "pos": [
+        -0.6,
+        0,
+        25.6
+      ],
+      "yaw": -1.5708,
+      "name": "the fountain"
+    },
+    "fountain_lunch_a": {
+      "pos": [
+        1.6,
+        0,
+        32.4
+      ],
+      "yaw": 1.5708,
+      "name": "the fountain"
+    },
+    "fountain_lunch_b": {
+      "pos": [
+        3.0,
+        0,
+        32.4
+      ],
+      "yaw": -1.5708,
+      "name": "the fountain"
+    },
+    "market_w": {
+      "pos": [
+        -9,
+        0,
+        32.6
+      ],
+      "yaw": 3.1416,
+      "name": "the market"
+    },
+    "market_e": {
+      "pos": [
+        9,
+        0,
+        32.6
+      ],
+      "yaw": 3.1416,
+      "name": "the market"
+    },
+    "flowerbeds": {
+      "pos": [
+        -20,
+        0,
+        13.6
+      ],
+      "yaw": 3.1416,
+      "name": "the flowerbeds"
+    },
+    "west_lawn": {
+      "pos": [
+        -38,
+        0,
+        14
+      ],
+      "yaw": 1.5708,
+      "name": "the west lawn"
+    },
+    "far_bank_rail": {
+      "pos": [
+        -12,
+        0,
+        -40.6
+      ],
+      "yaw": 3.1416,
+      "name": "the far bank railing"
+    },
+    "cafe_terrace": {
+      "pos": [
+        10.5,
+        0,
+        -50.6
+      ],
+      "yaw": 0,
+      "name": "the caf\u00e9 terrace"
+    },
+    "cafe_terrace_2": {
+      "pos": [
+        17.6,
+        0,
+        -50.6
+      ],
+      "yaw": 0,
+      "name": "the caf\u00e9 terrace"
+    },
+    "clock_chat_a": {
+      "pos": [
+        -5.6,
+        0,
+        -78.6
+      ],
+      "yaw": 1.5708,
+      "name": "the clock square"
+    },
+    "clock_chat_b": {
+      "pos": [
+        -4.2,
+        0,
+        -78.6
+      ],
+      "yaw": -1.5708,
+      "name": "the clock square"
+    },
+    "clock_square_e": {
+      "pos": [
+        5.6,
+        0,
+        -85.4
+      ],
+      "yaw": -1.5708,
+      "name": "the clock square"
+    },
+    "oldtown_lane": {
+      "pos": [
+        -30,
+        0,
+        -66.2
+      ],
+      "yaw": 0,
+      "name": "the Old Town lane"
+    },
+    "kaisu_garden": {
+      "pos": [
+        32,
+        2.4,
+        -92
+      ],
+      "yaw": 0,
+      "name": "her garden"
+    },
+    "goat_meadow": {
+      "pos": [
+        69,
+        1.8,
+        -42
+      ],
+      "yaw": 1.5708,
+      "name": "the goat meadow"
+    },
+    "hill_foot": {
+      "pos": [
+        57,
+        0,
+        -30
+      ],
+      "yaw": 1.5708,
+      "name": "the foot of the hill"
+    },
+    "woodpile": {
+      "pos": [
+        80,
+        3.6,
+        -40
+      ],
+      "yaw": 0,
+      "name": "the woodpile"
+    },
+    "ski_top": {
+      "pos": [
+        95,
+        5.4,
+        -66
+      ],
+      "yaw": 3.1416,
+      "name": "the top of the ski slope"
+    },
+    "summit": {
+      "pos": [
+        89,
+        5.4,
+        -50
+      ],
+      "yaw": -1.5708,
+      "name": "the summit"
+    },
+    "cliff_edge": {
+      "pos": [
+        -79,
+        7.5,
+        -50
+      ],
+      "yaw": 1.5708,
+      "name": "the cliff edge"
+    },
+    "keeper_cottage": {
+      "pos": [
+        -86.0,
+        7.5,
+        -81.2
+      ],
+      "yaw": 0,
+      "name": "the keeper's cottage"
+    },
+    "easel_cliffs": {
+      "pos": [
+        -62.8,
+        0,
+        -40.0
+      ],
+      "yaw": -1.5708,
+      "name": "her easel below the cliffs"
+    },
+    "harbour_gate_w": {
+      "pos": [
+        -56,
+        0,
+        -8
+      ],
+      "yaw": 3.1416,
+      "name": "the west gate"
+    },
+    "ferry_pier": {
+      "pos": [
+        23.0,
+        0,
+        66.6
+      ],
+      "yaw": 3.1416,
+      "name": "the ferry pier"
+    },
+    "island_bench": {
+      "pos": [
+        10,
+        0,
+        73.3
+      ],
+      "yaw": 0,
+      "name": "the island bench"
+    },
+    "island_lookout": {
+      "pos": [
+        -24,
+        0,
+        78
+      ],
+      "yaw": -1.5708,
+      "name": "the lookout rock"
+    },
+    "island_beach": {
+      "pos": [
+        -20,
+        0,
+        98
+      ],
+      "yaw": 0,
+      "name": "the beach"
+    }
+  },
+  "routines": {
+    "aino_baker": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "baking"
+      },
+      {
+        "at": 0.3,
+        "haunt": "market_w",
+        "doing": "selling bread",
+        "when": {
+          "event": [
+            "market"
+          ]
+        }
+      },
+      {
+        "at": 0.42,
+        "haunt": "fountain_lunch_a",
+        "doing": "having lunch with Halla",
+        "when": {
+          "notEvent": [
+            "market"
+          ]
+        }
+      },
+      {
+        "at": 0.55,
+        "haunt": "home",
+        "doing": "baking"
+      },
+      {
+        "at": 0.68,
+        "haunt": "cafe_terrace",
+        "doing": "having coffee",
+        "when": {
+          "restored": "cafe"
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "closing up"
+      }
+    ],
+    "old_bram": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "sweeping his step"
+      },
+      {
+        "at": 0.12,
+        "haunt": "canal_steps",
+        "doing": "fishing"
+      },
+      {
+        "at": 0.45,
+        "haunt": "bench_w",
+        "doing": "dozing"
+      },
+      {
+        "at": 0.62,
+        "haunt": "canal_steps",
+        "doing": "fishing",
+        "when": {
+          "chance": 0.5,
+          "notWeather": [
+            "snow"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "home for supper"
+      }
+    ],
+    "mrs_pip": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "watering her plants"
+      },
+      {
+        "at": 0.22,
+        "haunt": "far_bank_rail",
+        "doing": "watching the boats",
+        "when": {
+          "notWeather": [
+            "snow",
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.46,
+        "haunt": "clock_chat_a",
+        "doing": "chatting with Vesa"
+      },
+      {
+        "at": 0.6,
+        "haunt": "cafe_terrace_2",
+        "doing": "having tea",
+        "when": {
+          "restored": "cafe"
+        }
+      },
+      {
+        "at": 0.78,
+        "haunt": "home",
+        "doing": "knitting by the window"
+      }
+    ],
+    "halla_post": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "sorting the mail"
+      },
+      {
+        "at": 0.42,
+        "haunt": "fountain_lunch_b",
+        "doing": "having lunch with Aino",
+        "when": {
+          "notEvent": [
+            "market"
+          ]
+        }
+      },
+      {
+        "at": 0.55,
+        "haunt": "home",
+        "doing": "sorting the mail"
+      }
+    ],
+    "eino_fisher": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "mending nets"
+      },
+      {
+        "at": 0.3,
+        "haunt": "east_quay",
+        "doing": "selling fish"
+      },
+      {
+        "at": 0.3,
+        "haunt": "market_e",
+        "doing": "selling fish",
+        "when": {
+          "event": [
+            "market"
+          ]
+        }
+      },
+      {
+        "at": 0.58,
+        "haunt": "home",
+        "doing": "fishing"
+      }
+    ],
+    "saga_florist": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "arranging flowers"
+      },
+      {
+        "at": 0.25,
+        "haunt": "fountain_chat_a",
+        "doing": "chatting with Meri",
+        "when": {
+          "npc": "meri_painter"
+        }
+      },
+      {
+        "at": 0.4,
+        "haunt": "home",
+        "doing": "arranging flowers"
+      },
+      {
+        "at": 0.58,
+        "haunt": "flowerbeds",
+        "doing": "tending the flowerbeds",
+        "when": {
+          "notWeather": [
+            "snow"
+          ]
+        }
+      },
+      {
+        "at": 0.78,
+        "haunt": "home",
+        "doing": "closing the shop"
+      }
+    ],
+    "ilmari_clock": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "winding the clock"
+      },
+      {
+        "at": 0.34,
+        "haunt": "clock_square_e",
+        "doing": "checking his pocket watch"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "oiling gears"
+      },
+      {
+        "at": 0.68,
+        "haunt": "oldtown_lane",
+        "doing": "taking his afternoon stroll",
+        "when": {
+          "notWeather": [
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "winding the clock"
+      }
+    ],
+    "kaisu_knit": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "knitting on the porch"
+      },
+      {
+        "at": 0.38,
+        "haunt": "kaisu_garden",
+        "doing": "hanging yarn to dry",
+        "when": {
+          "notWeather": [
+            "snow",
+            "fog"
+          ]
+        }
+      },
+      {
+        "at": 0.66,
+        "haunt": "home",
+        "doing": "knitting on the porch"
+      }
+    ],
+    "vesa_teacher": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "teaching"
+      },
+      {
+        "at": 0.45,
+        "haunt": "clock_chat_b",
+        "doing": "chatting with Mrs Pip",
+        "when": {
+          "npc": "mrs_pip"
+        }
+      },
+      {
+        "at": 0.6,
+        "haunt": "home",
+        "doing": "marking homework"
+      }
+    ],
+    "noora_barista": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "making coffee"
+      },
+      {
+        "at": 0.5,
+        "haunt": "cafe_terrace",
+        "doing": "wiping the tables"
+      },
+      {
+        "at": 0.6,
+        "haunt": "home",
+        "doing": "making coffee"
+      }
+    ],
+    "liisa_hill": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "milking the goats"
+      },
+      {
+        "at": 0.28,
+        "haunt": "goat_meadow",
+        "doing": "herding goats"
+      },
+      {
+        "at": 0.65,
+        "haunt": "home",
+        "doing": "making cheese"
+      }
+    ],
+    "tove_skier": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "waxing skis"
+      },
+      {
+        "at": 0.25,
+        "haunt": "ski_top",
+        "doing": "teaching a ski class",
+        "when": {
+          "restored": "ski_hill"
+        }
+      },
+      {
+        "at": 0.25,
+        "haunt": "summit",
+        "doing": "enjoying the view",
+        "when": {
+          "notRestored": "ski_hill"
+        }
+      },
+      {
+        "at": 0.6,
+        "haunt": "home",
+        "doing": "waxing skis"
+      }
+    ],
+    "pekka_sauna": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "heating the sauna"
+      },
+      {
+        "at": 0.4,
+        "haunt": "woodpile",
+        "doing": "chopping wood"
+      },
+      {
+        "at": 0.6,
+        "haunt": "home",
+        "doing": "heating the sauna"
+      }
+    ],
+    "aarne_keeper": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "polishing the lamp"
+      },
+      {
+        "at": 0.32,
+        "haunt": "cliff_edge",
+        "doing": "watching the sea"
+      },
+      {
+        "at": 0.55,
+        "haunt": "keeper_cottage",
+        "doing": "having a nap"
+      },
+      {
+        "at": 0.76,
+        "haunt": "home",
+        "doing": "lighting the lamp"
+      }
+    ],
+    "meri_painter": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "painting"
+      },
+      {
+        "at": 0.2,
+        "haunt": "fountain_chat_b",
+        "doing": "chatting with Saga",
+        "when": {
+          "npc": "saga_florist"
+        }
+      },
+      {
+        "at": 0.44,
+        "haunt": "easel_cliffs",
+        "doing": "painting the cliffs"
+      },
+      {
+        "at": 0.74,
+        "haunt": "home",
+        "doing": "painting"
+      }
+    ],
+    "olli_ferry": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "running the ferry"
+      },
+      {
+        "at": 0.38,
+        "haunt": "ferry_pier",
+        "doing": "fixing the pier",
+        "when": {
+          "restored": "ferry_pier"
+        }
+      },
+      {
+        "at": 0.52,
+        "haunt": "island_bench",
+        "doing": "eating his lunch"
+      },
+      {
+        "at": 0.64,
+        "haunt": "home",
+        "doing": "running the ferry"
+      }
+    ],
+    "sanni_island": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "collecting shells"
+      },
+      {
+        "at": 0.28,
+        "haunt": "island_lookout",
+        "doing": "looking for whales"
+      },
+      {
+        "at": 0.52,
+        "haunt": "island_beach",
+        "doing": "building a sandcastle",
+        "when": {
+          "notWeather": [
+            "snow",
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.74,
+        "haunt": "home",
+        "doing": "collecting shells"
+      }
+    ]
+  }
+}

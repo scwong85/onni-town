@@ -9,7 +9,7 @@ import type { Session } from './net/session';
 import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
-import { applyDay, loadSave, lookOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { applyDay, heartsOf, loadSave, lookOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { shortcutsOf } from './sim/content';
 import { Button } from './sim/input';
 import { parcelDefs } from './sim/content';
@@ -18,7 +18,8 @@ import { EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type W
 import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK } from './sim/stamps';
 import type { ViewState } from './sim/view';
-import { createWorld, teleportPlayer, TICK_DT, type WorldEvent } from './sim/world';
+import { level as baseLevel } from './sim/level';
+import { createWorld, teleportPlayer, TICK_DT, TICK_RATE, townNow, type WorldEvent } from './sim/world';
 import { Music, chime, deliverJingle, dropBlip, pickupBlip, sunsetTone, unlockAudio } from './ui/audio';
 import { Hud } from './ui/hud';
 import { showEvening, showMorning, showNotice, showResults, type MorningUi } from './ui/screens';
@@ -55,7 +56,7 @@ async function boot() {
   if (params.get('name')) save = { ...save, name: playerName };
   const profileOf = (s: PlayerSave): Profile => (fixed
     ? { rank: MAX_RANK, rankTest: false, look: lookOf(s) }
-    : { rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s) });
+    : { rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s) });
   const seedFor = (dayNumber: number) => (dayNumber === save.town.day + 1 && params.get('seed') ? baseSeed : hashSeed(baseSeed, dayNumber));
 
   let session: Session;
@@ -183,6 +184,8 @@ async function boot() {
       view: () => session.view(1).state,
       save: () => save,
       teleport: (x: number, y: number, z: number, id = 0) => { if (host) teleportPlayer(host.world, id, { x, y, z }); },
+      /** Where the townsfolk are now, or at `tick` (M11 routines). */
+      folk: (tick?: number) => { const v = session.view(1).state; return townNow(baseLevel, v.plan, (tick ?? v.tick) / TICK_RATE, v.day.dayLength).folk; },
       net: () => ({
         phase: guest?.phase, localId: session.localId, roster: session.roster, day: session.day,
         predictor: guest?.prediction ? { soft: guest.prediction.softCorrections, hard: guest.prediction.hardCorrections, maxError: guest.prediction.maxError, pos: guest.prediction.state.pos } : null,

@@ -2,11 +2,14 @@ import * as THREE from 'three';
 import { isDuo } from '../sim/carry';
 import { getCosmetic, getNpcDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
-import type { WorldEvent } from '../sim/world';
+import { HANDOVER_RADIUS, type WorldEvent } from '../sim/world';
 import { createDressing } from './dressing';
 import { dayFraction } from '../sim/day';
 import { TICK_RATE } from '../sim/constants';
 import { level } from '../sim/level';
+import { crowdAt, crowdDefs } from '../sim/crowd';
+import { greetings, pairChats } from '../sim/dialogue';
+import { describeStop, npcAt, NPC_WALK_SPEED } from '../sim/routines';
 import type { Vec3 } from '../sim/types';
 import type { ViewState } from '../sim/view';
 import type { Assets } from './assets';
@@ -106,7 +109,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     const c = new Character(kit, opts.assets, npcOutfit(n.id));
     scene.add(c.group);
     // Facing comes from the layout (most face the street in front of their door, +z).
-    return { def: n, character: c, yaw: n.yaw ?? 0, head: 2.2 * (getNpcDef(n.id).look.height ?? 1) };
+    return { def: n, character: c, yaw: n.yaw ?? 0, head: 2.2 * (getNpcDef(n.id).look.height ?? 1), pose: undefined as ReturnType<typeof npcAt> | undefined };
   });
   const labels = new Labels(scene);
   const dressing = createDressing(scene, kit, opts.assets);
@@ -309,27 +312,79 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       // everyone's name up close.
       const carrying = new Set(state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || (q.pet && localId === 0))).map((q) => q.recipientId));
       const sending = new Map<string, number>();
+      const sentFrom = new Map<string, { x: number; z: number }>();
       for (const q of state.parcels) {
         const from = q.withSender && !q.delivered && q.holder === null ? state.plan?.parcels[q.uid]?.senderId : undefined;
-        if (from) sending.set(from, (sending.get(from) ?? 0) + 1);
+        if (from) { sending.set(from, (sending.get(from) ?? 0) + 1); sentFrom.set(from, q.pos); }
       }
       const waiting = new Set(gossip ? state.parcels.filter((q) => !q.delivered).map((q) => q.recipientId) : []);
       labels.begin();
       const tagBob = Math.sin(time * 3) * 0.06;
+      // Townsfolk go about their day (M11): where they are is a pure function of the sim clock.
+      const secs = state.tick / TICK_RATE;
+      const schedule = state.plan?.schedule;
+      const talkingTo = new Map<string, { x: number; z: number; local: boolean }>();
+      state.players.forEach((p, i) => {
+        if (!p.scene?.talk) return;
+        const pos = positions[i] ?? p.pos;
+        talkingTo.set(p.scene.npcId, { x: pos.x, z: pos.z, local: p.id === localId });
+      });
+      for (const n of npcs) n.pose = npcAt(level, n.def.id, secs, schedule, state.day.dayLength);
+      // Pairs chatting together: a line each, taking turns (render only).
+      const chatLine = new Map<string, string>();
+      const listening = new Set<string>();
+      for (const pc of pairChats) {
+        const a = npcs.find((n) => n.def.id === pc.a)?.pose, b = npcs.find((n) => n.def.id === pc.b)?.pose;
+        if (!schedule || !a || !b || a.walking || b.walking || Math.hypot(a.x - b.x, a.z - b.z) > 3.5) continue;
+        const k = Math.floor(secs / 3.4) % (pc.lines.length + 2);
+        const line = pc.lines[k];
+        if (line) { chatLine.set(line[0] === 'a' ? pc.a : pc.b, line[1]); listening.add(line[0] === 'a' ? pc.b : pc.a); }
+      }
       for (const n of npcs) {
         const def = getNpcDef(n.def.id);
         n.character.group.visible = isAvailable(def, restored);
         if (!n.character.group.visible) continue;
-        const at = { x: n.def.pos[0], y: n.def.pos[1], z: n.def.pos[2] };
-        n.character.placeIdle(at, n.yaw, dt);
+        const pose = n.pose!;
+        const at = { x: pose.x, y: pose.y, z: pose.z };
+        const listener = talkingTo.get(def.id);
+        let want = pose.yaw;
+        if (listener) want = Math.atan2(listener.x - at.x, listener.z - at.z);
+        else if (!pose.walking && chatLine.size) {
+          const pc = pairChats.find((q) => (q.a === def.id || q.b === def.id) && (chatLine.has(q.a) || chatLine.has(q.b)));
+          const other = pc ? npcs.find((m) => m.def.id === (pc.a === def.id ? pc.b : pc.a))?.pose : undefined;
+          if (other) want = Math.atan2(other.x - at.x, other.z - at.z);
+        }
+        let dy = want - n.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+        n.yaw += dy * Math.min(1, dt * (pose.walking ? 10 : 5));
+        if (pose.walking) n.character.placeWalking(at, n.yaw, NPC_WALK_SPEED * 2.6, dt);
+        else n.character.placeIdle(at, n.yaw, dt);
         if (!state.plan) continue;
         const d = Math.hypot(at.x - focus.x, at.z - focus.z);
         const top = { x: at.x, y: at.y + n.head, z: at.z };
         const k = sending.get(def.id) ?? 0;
-        if (carrying.has(def.id)) labels.show(def.id, top, `✉ ${def.name}`, 'deliver here', 'to', tagBob);
-        else if (k > 0 && d < 45) labels.show(def.id, top, def.name, `has ${k === 1 ? 'a parcel' : `${k} parcels`} to send`, 'from');
-        else if (waiting.has(def.id) && d < 70) labels.show(def.id, top, def.name, 'waiting for mail', 'wait');
-        else if (d < 14) labels.show(def.id, top, def.name, def.title, 'plain');
+        const doing = schedule ? describeStop(pose.stop, pose.walking) : '';
+        if (listener?.local) continue; // the dialogue panel says it all
+        if (carrying.has(def.id)) labels.show(def.id, top, `✉ ${def.name}`, doing ? `deliver here · ${doing}` : 'deliver here', 'to', tagBob);
+        else if (chatLine.has(def.id) && d < 22) labels.show(def.id, top, chatLine.get(def.id)!, def.name, 'speech');
+        else if (listening.has(def.id) && d < 22) continue; // their friend has the floor (tags would overlap)
+        else if (k > 0 && d < 45) {
+          // Out and about: the parcel waits on their counter at home.
+          const q = sentFrom.get(def.id)!;
+          const away = Math.hypot(q.x - at.x, q.z - at.z) > HANDOVER_RADIUS;
+          labels.show(def.id, top, def.name, away ? `left ${k === 1 ? 'a parcel' : `${k} parcels`} out at home` : `has ${k === 1 ? 'a parcel' : `${k} parcels`} to send`, 'from');
+        }
+        else if (listener && d < 40) labels.show(def.id, top, '…', 'chatting', 'speech');
+        else if (waiting.has(def.id) && d < 70) labels.show(def.id, top, def.name, doing ? `waiting for mail · ${doing}` : 'waiting for mail', 'wait');
+        else if (d < 14) labels.show(def.id, top, def.name, doing || def.title, 'plain');
+      }
+      // Passers-by greet a courier who walks close.
+      if (state.plan && state.day.phase === 'playing') {
+        for (let i = 0; i < crowdDefs.length; i++) {
+          const c = crowdAt(i, secs);
+          if (Math.hypot(c.x - focus.x, c.z - focus.z) > 2.6 || Math.abs(focus.y) > 2.5) continue;
+          const g = greetings[(i * 7 + Math.floor(secs / 40)) % greetings.length] ?? '';
+          labels.show(`crowd-${i}`, { x: c.x, y: 2.05, z: c.z }, g, '', 'speech');
+        }
       }
       if (state.players.length > 1) {
         state.players.forEach((p, i) => {
@@ -398,7 +453,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           const npc = npcs.find((n) => n.def.id === pr.recipientId);
           if (npc) {
             beacon.visible = true;
-            beacon.position.set(npc.def.pos[0], npc.def.pos[1] + npc.head + 1.0 + bob, npc.def.pos[2]);
+            const at = npc.pose ?? { x: npc.def.pos[0], y: npc.def.pos[1], z: npc.def.pos[2] };
+            beacon.position.set(at.x, at.y + npc.head + 1.0 + bob, at.z);
           }
         }
       }

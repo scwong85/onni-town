@@ -54,11 +54,13 @@ export interface MoveMods {
   gustLift: number;
   /** Nudge (m/s) from passers-by bumping into the courier; goes through the controller, so never into walls. */
   push: { x: number; z: number };
+  /** Outward normals (x, z) of people the courier is touching: walking into them is cancelled (they are solid). */
+  solid: readonly (readonly [number, number])[];
 }
 export const NO_MODS: MoveMods = {
   speedMul: 1, noGlide: false, jumpSpeed: MOVEMENT.jumpSpeed, tether: null,
   glideSpeed: MOVEMENT.glideSpeed, glideFall: MOVEMENT.glideFall, grip: 1, wind: { x: 0, z: 0 }, sledSpeed: 0,
-  airJump: false, wallKick: false, dash: false, gustLift: 0, push: { x: 0, z: 0 },
+  airJump: false, wallKick: false, dash: false, gustLift: 0, push: { x: 0, z: 0 }, solid: [],
 };
 
 export interface Scene {
@@ -67,6 +69,11 @@ export interface Scene {
   /** Index of the line currently shown. */
   line: number;
   lineCount: number;
+  /**
+   * A chat (M11) rather than a delivery: `convo` indexes dialogue.ts `talks`, `about` is the npcDefs index of
+   * the townsperson it is about (NO_ABOUT otherwise), `choice` the reply picked (-1: none yet).
+   */
+  talk?: { convo: number; about: number; choice: number };
 }
 
 export type MoveMode = 'grounded' | 'airborne' | 'gliding' | 'sledding' | 'dashing';
@@ -125,6 +132,13 @@ export interface PlayerState {
   heartStamps: string[];
   /** Equipped cosmetics (render only). */
   look: Look;
+  /** Friendship hearts per townsperson, from the save (what they will talk about). */
+  hearts: Record<string, number>;
+  /** Chats today per townsperson, and the conversation ids heard. */
+  talkCount: Record<string, number>;
+  heard: string[];
+  /** Tick the last dialogue closed (a quick extra Interact shouldn't start a chat). */
+  sceneEnd: number;
 }
 
 export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, rank = MAX_RANK): PlayerState {
@@ -135,7 +149,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     buttonsPrev: 0, landed: 0, scene: null,
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
     airJumpUsed: false, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false,
-    heartStamps: [], look: {},
+    heartStamps: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000,
   };
 }
 
@@ -227,6 +241,12 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
       const allowed = Math.max(-M.walkSpeed, (t.max - dist) / dt);
       if (vn > allowed) { p.vel.x -= (vn - allowed) * nx; p.vel.z -= (vn - allowed) * nz; }
     }
+  }
+
+  // People are solid: no walking into someone you are touching (the push then eases you out).
+  for (const [nx, nz] of mods.solid) {
+    const vn = p.vel.x * nx + p.vel.z * nz;
+    if (vn < 0) { p.vel.x -= vn * nx; p.vel.z -= vn * nz; }
   }
 
   // Vertical.

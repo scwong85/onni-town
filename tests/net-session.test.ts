@@ -4,6 +4,9 @@ import { level } from '../src/sim/level';
 import { dayResults } from '../src/sim/world';
 import { circle, FRAME_MS, idle, makeRig, type Pad } from './net-helpers';
 
+/** Clicking on after a delivery starts a chat with the recipient (M11): not what these tests are about. */
+const CHAT_EVENTS: string[] = ['talk', 'reply', 'bond'];
+
 const LATENCY = { latencyMs: 150, jitterMs: 30, seed: 5, orderedUnreliable: true } as const;
 const stats = (xs: number[]) => {
   const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
@@ -183,7 +186,7 @@ describe('gameplay over the network', () => {
     expect(s.deliveries[0]!.stars).toBe(3);
     expect(s.day.phase).toBe('ended');
     expect(g.phase).toBe('ended');
-    expect(g.events.map((e) => e.type)).toEqual(['pickup', 'delivered', 'goldenHour', 'sunset']);
+    expect(g.events.map((e) => e.type).filter((t) => !CHAT_EVENTS.includes(t))).toEqual(['pickup', 'delivered', 'goldenHour', 'sunset']);
     const v = g.view(1).state;
     expect(dayResults(v)).toEqual({ deliveredCount: 1, stars: 3, warmth: 3, tips: 15, lateMail: 0 });
     expect(v.day.phase).toBe('ended');

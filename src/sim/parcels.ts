@@ -137,7 +137,9 @@ export type Interaction<P extends ViewParcel = ParcelState> =
   | { kind: 'catch'; parcel: P }
   | { kind: 'deliver'; parcel: P; npcId: string }
   /** Holding a parcel already: the pet takes this one. */
-  | { kind: 'petPickup'; parcel: P };
+  | { kind: 'petPickup'; parcel: P }
+  /** Nothing else to do here: chat with the townsperson in front of you (M11). */
+  | { kind: 'talk'; npcId: string };
 
 export interface InteractOpts {
   /** Catch reach multiplier (Postal Pigeon). */
@@ -146,7 +148,14 @@ export interface InteractOpts {
   petFree?: boolean;
   /** This courier owns the pet (its parcel can be delivered by them). */
   petOwner?: boolean;
+  /** Where a townsperson is now (days with routines). Default: their door. */
+  npcPos?: (id: string) => Vec3;
+  /** Townsfolk who can be talked to (standing, in town), feet positions. Omit: no talking. */
+  talkable?: readonly { id: string; x: number; y: number; z: number }[];
 }
+
+/** How close (horizontally) a courier must be to chat with a townsperson. */
+export const TALK_RADIUS = 1.8;
 
 const horizontal = horizontalDist;
 
@@ -172,8 +181,16 @@ export function findInteraction<P extends ViewParcel>(
   const near = (parcel: P, at: Vec3): Interaction<P> | null => {
     const npc = level.npcs.find((n) => n.id === parcel.recipientId);
     if (!npc) return null;
-    const npcPos = { x: npc.pos[0], y: npc.pos[1], z: npc.pos[2] };
+    const npcPos = opts.npcPos ? opts.npcPos(npc.id) : { x: npc.pos[0], y: npc.pos[1], z: npc.pos[2] };
     return horizontal(at, npcPos) <= PARCEL.deliverRadius && Math.abs(at.y - npcPos.y) < 2 ? { kind: 'deliver', parcel, npcId: npc.id } : null;
+  };
+  const talk = (): Interaction<P> | null => {
+    let id: string | null = null, bestT = TALK_RADIUS;
+    for (const t of opts.talkable ?? []) {
+      const d = horizontal(feet, t);
+      if (d <= bestT && Math.abs(feet.y - t.y) < 1.5) { id = t.id; bestT = d; }
+    }
+    return id ? { kind: 'talk', npcId: id } : null;
   };
   const petParcel = opts.petOwner ? parcels.find((pr) => pr.pet && !pr.delivered) : undefined;
   if (held) {
@@ -191,7 +208,7 @@ export function findInteraction<P extends ViewParcel>(
       }
       if (best) return { kind: 'petPickup', parcel: best };
     }
-    return null;
+    return isDuo(held.defId) ? null : talk();
   }
   if (petParcel) { const viaPet = near(petParcel, feet); if (viaPet) return viaPet; }
   // Catch a parcel in the air.
@@ -216,7 +233,7 @@ export function findInteraction<P extends ViewParcel>(
     const d = horizontal(feet, pr.pos);
     if (d <= PARCEL.pickupRadius && Math.abs(feet.y - pr.pos.y) < 1.5 && d < bestD) { best = pr; bestD = d; }
   }
-  return best ? { kind: 'pickup', parcel: best } : null;
+  return best ? { kind: 'pickup', parcel: best } : talk();
 }
 
 export const recipientName = (parcel: ViewParcel): string => getNpcDef(parcel.recipientId).name;

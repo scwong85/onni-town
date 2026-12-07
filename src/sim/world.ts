@@ -1,10 +1,12 @@
 import { TICK_DT, TICK_RATE } from './constants';
-import { getNpcDef, getParcelDef, reactionLines } from './content';
+import { getNpcDef, getParcelDef, isAvailable, npcDefs, reactionLines } from './content';
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
 import { CLEAR_ENV, envFor, fixedPlan, levelFor, planBoxes, type DayPlan, type Env } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
 import { BOUNDS, districtAt, level as baseLevel, VOID_Y, type Level } from './level';
 import { watched } from './crowd';
+import { pickTalk, talkAt } from './dialogue';
+import { routineDefs, townsfolkAt, type NpcPose } from './routines';
 import type { Look } from './content';
 import { CARRY, isDuo, isThrowable, movementMods } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
@@ -34,7 +36,11 @@ export interface DeliveryRecord {
 }
 
 export type WorldEvent =
-  | { tick: number; type: 'pickup'; playerId: number; parcelUid: number; /** The townsperson who handed it over. */ from?: string }
+  | {
+      tick: number; type: 'pickup'; playerId: number; parcelUid: number;
+      /** The townsperson it was waiting with. */ from?: string;
+      /** They were there to hand it over (not just left on the counter). */ inPerson?: boolean;
+    }
   | { tick: number; type: 'drop'; playerId: number; parcelUid: number }
   | { tick: number; type: 'throw'; playerId: number; parcelUid: number }
   | { tick: number; type: 'catch'; playerId: number; parcelUid: number }
@@ -50,7 +56,15 @@ export type WorldEvent =
   | { tick: number; type: 'shielded'; playerId: number; parcelUid: number }
   | { tick: number; type: 'petFetch'; parcelUid: number }
   /** A Secret parcel: someone was watching, so the recipient would not take it. */
-  | { tick: number; type: 'watched'; playerId: number; npcId: string };
+  | { tick: number; type: 'watched'; playerId: number; npcId: string }
+  /** A chat started (M11): which conversation, and who it is about (dialogue.ts). */
+  | { tick: number; type: 'talk'; playerId: number; npcId: string; convo: number; about: number }
+  /** A reply was picked in a chat. */
+  | { tick: number; type: 'reply'; playerId: number; npcId: string; choice: number }
+  | { tick: number; type: 'bond'; bond: BondRecord };
+
+/** Friendship earned outside deliveries (M11): chatting, a kind reply, a parcel handed over in person. */
+export interface BondRecord { playerId: number; npcId: string; points: number; reason: 'chat' | 'reply' | 'handover'; tick: number }
 
 /** The solo courier's seal pup (render-visible, sim-owned so it is deterministic). */
 export interface PetState { owner: number; pos: Vec3; vel: Vec3; facing: number; fetching: number }
@@ -69,6 +83,8 @@ export interface WorldState {
   /** Draft rounds opened so far. */
   draftRound: number;
   pet: PetState | null;
+  /** Friendship from chats and hand-overs (deliveries carry their own). */
+  bonds: BondRecord[];
 }
 
 export interface World {
@@ -99,7 +115,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
-    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pet: null },
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pet: null, bonds: [] },
     physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false,
   };
   if (opts.plan) beginDay(world, opts.plan);
@@ -127,11 +143,44 @@ export function beginDay(world: World, plan: DayPlan): void {
 
 const PICKS = [Button.PICK1, Button.PICK2, Button.PICK3] as const;
 
+/** Where the townsfolk are this tick (M11). */
+export interface TownNow {
+  /** Out and about on days with routines (empty otherwise). */
+  folk: (NpcPose & { id: string })[];
+  /** A townsperson's feet position now (their door on days without routines). */
+  posOf: (id: string) => Vec3;
+  /** Who can be chatted with: in town and standing still. */
+  talkable: { id: string; x: number; y: number; z: number }[];
+}
+
+export function townNow(level: Level, plan: DayPlan | null, seconds: number, dayLength: number): TownNow {
+  const folk = plan?.schedule ? townsfolkAt(level, plan.schedule, seconds, dayLength) : [];
+  const byId = new Map(folk.map((f) => [f.id, f]));
+  const posOf = (id: string): Vec3 => {
+    const f = byId.get(id);
+    if (f) return { x: f.x, y: f.y, z: f.z };
+    const n = level.npcs.find((q) => q.id === id);
+    return { x: n?.pos[0] ?? 0, y: n?.pos[1] ?? 0, z: n?.pos[2] ?? 0 };
+  };
+  const restored = plan?.restored ?? [];
+  const talkable = plan?.schedule
+    ? folk.filter((f) => !f.walking).map((f) => ({ id: f.id, x: f.x, y: f.y, z: f.z }))
+    : level.npcs.filter((n) => { const d = npcDefs.find((q) => q.id === n.id); return !d || isAvailable(d, restored); })
+      .map((n) => ({ id: n.id, x: n.pos[0], y: n.pos[1], z: n.pos[2] }));
+  return { folk, posOf, talkable };
+}
+
+/** Within this distance of their parcel, a sender hands it over in person. */
+export const HANDOVER_RADIUS = 3;
+/** Seconds after a dialogue closes before Interact starts a chat. */
+export const TALK_PAUSE = 0.75;
+
 /** Inputs are indexed by player id; a missing entry means no input. */
 export function update(world: World, inputs: readonly (InputFrame | undefined)[], dt: number = TICK_DT): void {
   const s = world.state;
   const level = world.level;
   const playing = s.day.phase === 'playing';
+  const now = townNow(level, s.plan, s.tick / TICK_RATE, s.day.dayLength);
 
   s.players.forEach((p, i) => {
     if (!p.active) return;
@@ -146,11 +195,15 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     p.buttonsPrev = raw.buttons;
     p.interactBuf = interact ? CATCH_BUFFER : Math.max(0, p.interactBuf - dt);
 
-    if (playing && picked >= 0) pickStamp(s, p, picked);
+    const choosing = awaitingReply(p);
+    if (playing && picked >= 0) {
+      if (choosing) chooseReply(s, p, picked);
+      else pickStamp(s, p, picked);
+    }
 
     const locked = !playing || p.scene !== null;
     const active = s.players.filter((q) => q.active);
-    const mods = movementMods(p, active, s.parcels, p.perks, world.env, level, s.plan?.drafts ? s.tick / TICK_RATE : undefined);
+    const mods = movementMods(p, active, s.parcels, p.perks, world.env, level, s.plan?.drafts ? s.tick / TICK_RATE : undefined, now.folk);
     updatePlayer(p, locked ? emptyInput(s.tick) : raw, dt, world.bodies[i]!, mods);
     if (p.pos.y < VOID_Y) respawn(world, p);
     if (!playing) return;
@@ -166,8 +219,17 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
 
     const pet = s.pet && s.pet.owner === p.id ? s.pet : null;
     const petBusy = s.parcels.some((q) => q.pet && !q.delivered);
-    const act = p.scene ? null : findInteraction(s.parcels, level, p, active, { reach: p.perks.catchReach, petFree: Boolean(pet) && !petBusy, petOwner: Boolean(pet) });
-    if (p.scene) {
+    const act = p.scene ? null : findInteraction(s.parcels, level, p, active, {
+      reach: p.perks.catchReach, petFree: Boolean(pet) && !petBusy, petOwner: Boolean(pet), npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
+    });
+    const hadScene = p.scene !== null;
+    if (p.scene?.talk) {
+      if (drop) p.scene = null;
+      else if (interact && !choosing) {
+        p.scene.line += 1;
+        if (p.scene.line >= p.scene.lineCount) p.scene = null;
+      }
+    } else if (p.scene) {
       if (interact) {
         p.scene.line += 1;
         if (p.scene.line >= p.scene.lineCount) p.scene = null;
@@ -183,23 +245,28 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       // Received from the townsperson who was holding it for a courier.
       const from = (act.kind === 'pickup' || act.kind === 'petPickup') && act.parcel.withSender ? s.plan?.parcels[act.parcel.uid]?.senderId : undefined;
       if (act.kind === 'pickup' || act.kind === 'petPickup') act.parcel.withSender = false;
+      const inPerson = Boolean(from) && Math.hypot(now.posOf(from!).x - p.pos.x, now.posOf(from!).z - p.pos.z) <= HANDOVER_RADIUS;
+      if (from && inPerson) bond(s, p.id, from, 'handover');
+      const fromInfo = from ? { from, inPerson } : {};
       if (act.kind === 'pickup') {
         act.parcel.holder = p.id;
         act.parcel.groundTime = 0;
         // Alone with a two-person parcel: it goes on the hand cart.
         if (isDuo(act.parcel.defId) && active.length === 1) act.parcel.cart = true;
-        s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid, ...(from ? { from } : {}) });
+        s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid, ...fromInfo });
       } else if (act.kind === 'join') {
         act.parcel.holder2 = p.id;
         s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid });
       } else if (act.kind === 'petPickup') {
         act.parcel.pet = true;
         act.parcel.groundTime = 0;
-        s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid, ...(from ? { from } : {}) });
-      } else if (act.kind === 'deliver') deliver(world, p, act.parcel, act.npcId);
+        s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid, ...fromInfo });
+      } else if (act.kind === 'deliver') deliver(world, p, act.parcel, act.npcId, now);
+      else if (act.kind === 'talk') startTalk(world, p, act.npcId, now);
     } else if (drop && held) {
       release(s, held, p.id, active);
     }
+    if (hadScene && !p.scene) p.sceneEnd = s.tick;
 
     // Boost: stand still holding Interact with nothing else to do.
     const still = Math.hypot(p.vel.x, p.vel.z) < 0.6;
@@ -367,11 +434,11 @@ function respawn(world: World, p: PlayerState): void {
 /** Before noon. */
 export const isMorning = (tick: number, dayLength: number) => dayFraction(tick, dayLength) < 0.5;
 
-function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: string): void {
+function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: string, now: TownNow): void {
   const s = world.state;
   const golden = isGoldenHour(dayFraction(s.tick, s.day.dayLength), s.plan.goldenFraction);
   const def = getParcelDef(parcel.defId);
-  if (def.traits.includes('secret') && watched(world.level, npcId, s.tick / TICK_RATE, s.plan.restored)) {
+  if (def.traits.includes('secret') && watched(world.level, npcId, s.tick / TICK_RATE, s.plan.restored, now.posOf)) {
     if (!s.events.some((e) => e.type === 'watched' && e.playerId === p.id && s.tick - e.tick < TICK_RATE * 2)) {
       s.events.push({ tick: s.tick, type: 'watched', playerId: p.id, npcId });
     }
@@ -395,6 +462,61 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });
   p.scene = { npcId, stars, line: 0, lineCount: Math.max(1, reactionLines(getNpcDef(npcId), stars).length) };
   if (s.plan.drafts && s.deliveries.length % 3 === 0) openDraftRound(world);
+}
+
+// ---- Chats (M11) -------------------------------------------------------------------------------
+
+/** Friendship outside deliveries: once a day per townsperson for each reason (so it can't be farmed). */
+function bond(s: WorldState, playerId: number, npcId: string, reason: BondRecord['reason']): void {
+  if (s.bonds.some((b) => b.playerId === playerId && b.npcId === npcId && b.reason === reason)) return;
+  const b: BondRecord = { playerId, npcId, points: 1, reason, tick: s.tick };
+  s.bonds.push(b);
+  s.events.push({ tick: s.tick, type: 'bond', bond: b });
+}
+
+function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): void {
+  const s = world.state;
+  const count = p.talkCount[npcId] ?? 0;
+  const held = heldParcel(s.parcels, p.id);
+  const pose = now.folk.find((f) => f.id === npcId);
+  const { convo, about } = pickTalk({
+    seed: s.plan.seed, playerId: p.id, npcId, count, fraction: dayFraction(s.tick, s.day.dayLength),
+    weather: s.plan.weather, event: s.plan.event, restored: s.plan.restored, hearts: p.hearts[npcId] ?? 0, rank: p.rank,
+    stop: pose?.stop ?? homeStop(npcId), carryingFor: held ? held.recipientId : null,
+    inTown: s.plan.schedule ? Object.keys(s.plan.schedule) : now.talkable.map((t) => t.id), heard: p.heard,
+  });
+  const t = talkAt(convo);
+  if (!t) return;
+  p.talkCount[npcId] = count + 1;
+  if (!p.heard.includes(t.id) && t.npc !== '*') p.heard.push(t.id);
+  p.scene = { npcId, stars: 0, line: 0, lineCount: t.lines.length + (t.choices?.length ? 1 : 0), talk: { convo, about, choice: -1 } };
+  s.events.push({ tick: s.tick, type: 'talk', playerId: p.id, npcId, convo, about });
+  bond(s, p.id, npcId, 'chat');
+}
+
+/** On days without routines everyone is at home, doing what they do there first thing. */
+const homeStop = (npcId: string) => {
+  const d = routineDefs[npcId]?.[0];
+  return d ? { at: 0, haunt: d.haunt, doing: d.doing } : null;
+};
+
+/** On a chat's last line, waiting for PICK1/PICK2. */
+export const awaitingReply = (p: { scene: PlayerState['scene'] }): boolean => {
+  const sc = p.scene;
+  if (!sc?.talk || sc.talk.choice >= 0) return false;
+  const t = talkAt(sc.talk.convo);
+  return Boolean(t?.choices?.length) && sc.line === t!.lines.length - 1;
+};
+
+function chooseReply(s: WorldState, p: PlayerState, index: number): void {
+  const sc = p.scene!;
+  const t = talkAt(sc.talk!.convo)!;
+  const ch = t.choices?.[index];
+  if (!ch) return;
+  sc.talk!.choice = index;
+  sc.line = t.lines.length;
+  s.events.push({ tick: s.tick, type: 'reply', playerId: p.id, npcId: sc.npcId, choice: index });
+  if (ch.good) bond(s, p.id, sc.npcId, 'reply');
 }
 
 // ---- Stamps ------------------------------------------------------------------------------------
@@ -498,13 +620,18 @@ export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: num
   const p = s.players[id]!;
   if (info.look) p.look = { ...info.look };
   if (info.heartStamps) p.heartStamps = [...info.heartStamps];
+  if (info.hearts) p.hearts = { ...info.hearts };
   refreshPerks(s, p);
   if (s.plan.drafts && s.draftRound > 0 && s.day.phase === 'playing') offerTo(s, p, s.draftRound - 1);
   return id;
 }
 
 /** What a courier's save brings into the day. */
-export interface CourierInfo { rank?: number; look?: Look; heartStamps?: readonly string[] }
+export interface CourierInfo {
+  rank?: number; look?: Look; heartStamps?: readonly string[];
+  /** Friendship hearts per townsperson (what they talk about). */
+  hearts?: Readonly<Record<string, number>>;
+}
 
 /** Change a courier's rank (from their save) before the day starts. */
 export function setRank(world: World, id: number, rank: number): void {
@@ -518,6 +645,7 @@ export function setCourier(world: World, id: number, info: CourierInfo): void {
   if (info.rank !== undefined) p.rank = info.rank;
   if (info.look) p.look = { ...info.look };
   if (info.heartStamps) p.heartStamps = [...info.heartStamps];
+  if (info.hearts) p.hearts = { ...info.hearts };
   refreshPerks(world.state, p);
 }
 

@@ -90,7 +90,7 @@ describe('play test: solid town', () => {
   });
 
   it('passers-by nudge a courier aside instead of walking through them', async () => {
-    expect(crowdPush({ x: 999, y: 1, z: 999 }, 0)).toEqual({ x: 0, z: 0 });
+    expect(crowdPush({ x: 999, y: 1, z: 999 }, 0)).toEqual({ x: 0, z: 0, normals: [] });
     const c = crowdAt(0, 10);
     const push = crowdPush({ x: c.x + 0.2, y: 0.92, z: c.z }, 10);
     expect(push.x).toBeGreaterThan(0);

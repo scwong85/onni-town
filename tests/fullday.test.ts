@@ -3,6 +3,9 @@ import { level } from '../src/sim/level';
 import { createWorld, dayResults, type World } from '../src/sim/world';
 import { frame, interact, npcPos, parcelPos, run, walkTo } from './helpers';
 
+/** Clicking on after a delivery starts a chat with the recipient (M11): not what these tests are about. */
+const CHAT_EVENTS: string[] = ['talk', 'reply', 'bond'];
+
 /** Walk the courier around the tower: parcel -> west side -> behind the tower -> Aino. */
 async function playDay(seed: number): Promise<World> {
   const w = await createWorld(seed); // 180 s test day
@@ -23,7 +26,7 @@ describe('full 180 s test day', () => {
     expect(w.state.deliveries[0]!.stars).toBe(3);
     expect(w.state.deliveries[0]!.golden).toBe(false);
     expect(w.state.day.phase).toBe('ended');
-    expect(w.state.events.map((e) => e.type)).toEqual(['pickup', 'delivered', 'goldenHour', 'sunset']);
+    expect(w.state.events.map((e) => e.type).filter((t) => !CHAT_EVENTS.includes(t))).toEqual(['pickup', 'delivered', 'goldenHour', 'sunset']);
     expect(dayResults(w.state)).toEqual({ deliveredCount: 1, stars: 3, warmth: 3, tips: 15, lateMail: 0 });
   }, 60_000);
 

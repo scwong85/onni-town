@@ -3,6 +3,7 @@ import { districtAt, level as baseLevel, withBoxes, type Box, type Level, type Z
 import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
+import { planSchedule, type Stop } from './routines';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
 export type DayEvent = 'none' | 'market' | 'gulls' | 'bridge' | 'lanterns';
@@ -64,6 +65,8 @@ export interface DayPlan {
   open: string[];
   /** Heart shortcuts anyone in the room has unlocked. */
   shortcuts: string[];
+  /** Townsfolk routines for the day (M11). Absent: everyone stays at their door (fixed test days, older plans). */
+  schedule?: Record<string, Stop[]>;
 }
 
 export interface PlanOptions {
@@ -186,6 +189,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     goldenFraction: event === 'lanterns' ? GOLDEN_FRACTION * 2 : GOLDEN_FRACTION,
     starsForThree: scale.starsForThree, parcels, restored, drafts: true, pet: players === 1, petKind: o.petKind ?? 'seal',
     open, shortcuts,
+    schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
   };
 }
 
@@ -203,7 +207,7 @@ export function fixedPlan(seed: number, ids: readonly string[], rng: () => numbe
   };
 }
 
-type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored'>>;
+type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule'>>;
 
 /**
  * Extra colliders for the day: ice on the canal, festival stalls, bridge barriers, the walls of closed
@@ -217,8 +221,9 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
       for (const w of d.walls) out.push({ pos: w.pos, size: w.size, color: '#000000', hidden: true });
     }
   }
-  // Townsfolk are solid (whoever is in town today: Noora only once the café is open, and so on).
-  for (const n of level.npcs) {
+  // Townsfolk are solid (whoever is in town today: Noora only once the café is open, and so on). On days with
+  // routines they move, so instead of a collider they nudge couriers aside like the passers-by (crowd.ts).
+  if (!plan.schedule) for (const n of level.npcs) {
     if (!isAvailable(getNpcDef(n.id), plan.restored ?? [])) continue;
     out.push({ pos: [n.pos[0], n.pos[1] + NPC_BODY[1] / 2, n.pos[2]], size: [...NPC_BODY], color: '#000000', hidden: true });
   }
