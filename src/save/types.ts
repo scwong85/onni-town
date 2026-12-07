@@ -1,6 +1,6 @@
 /** A courier's progress, kept in this browser (DESIGN.md "Saves"). Town restoration matters when this player hosts. */
 export interface PlayerSave {
-  version: 3;
+  version: 4;
   name: string;
   /** 1 Trainee, 2 Courier (glide), 3 Senior Courier (kick-sled), 4 Postmaster's Pick (double jump, wall kick), 5 Wind Rider (gale dash). */
   rank: number;
@@ -16,6 +16,9 @@ export interface PlayerSave {
   gear: string[];
   /** Adopted pets (M13), and the one who comes along tomorrow (null: none). */
   pets: { owned: string[]; chosen: string | null };
+  /** Quests finished (M14; story chains carry on from here) and the letters they gave, to read again in the quest log. */
+  quests: { done: string[] };
+  letters: string[];
   town: {
     restored: string[];
     /** Days played as host (the next day's number is day + 1). */
@@ -26,10 +29,10 @@ export interface PlayerSave {
   stats: { days: number; deliveries: number; stars: number };
 }
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const SAVE_KEY = 'onni.save';
 
 export const freshSave = (name = 'Courier'): PlayerSave => ({
-  version: 3, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
-  cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], chosen: null }, town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
+  version: 4, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+  cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], chosen: null }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
 });

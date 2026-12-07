@@ -14,6 +14,8 @@ M8–M10 additions (hats, outfits, cat, hand cart, lighthouse and beam, bakery, 
 
 M13 additions (the corgi, pelican and goat, the corgi's scent arrow, shop stalls reuse the market stall prop) are built in code at runtime. No new third-party assets.
 
+M14 additions (the quest letterboxes, flowers, shells and feathers, and the eight new townsfolk's looks) are built in code at runtime. No new third-party assets.
+
 M11: routines, conversations and speech bubbles are our own writing and data (`src/data/routines.json`, `src/data/dialogue.json`); no new assets.
 
 Play-test 2: townsfolk faces, hair styles and figures (`src/render/face.ts`) are built in code at runtime; the doorsteps are part of the generated `town.glb`. No new third-party assets.

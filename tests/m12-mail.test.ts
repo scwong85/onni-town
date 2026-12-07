@@ -30,14 +30,13 @@ describe('M12 endless days', () => {
     const w = await createWorld(1212, 1, { plan, dayLength: DAY_SECONDS });
     startDay(w);
     let delivered = 0;
-    let waitingLate = 0;
     while (w.state.day.phase === 'playing') {
-      const secs = w.state.tick / TICK_RATE;
-      if (secs >= 13 * 60 && !waitingLate) waitingLate = w.state.parcels.filter((p) => !p.delivered).length || -1;
       delivered += deliverAll(w);
       run(w, 15);
     }
-    expect(waitingLate).toBeGreaterThan(0);
+    // However fast the courier is, new mail still comes in after the 13th minute (until the last-mail time).
+    const lateArrivals = w.state.events.filter((e) => e.type === 'mail' && e.tick >= 13 * 60 * TICK_RATE);
+    expect(lateArrivals.length).toBeGreaterThan(0);
     expect(w.state.parcels.length).toBeGreaterThan(dawn + 15);
     expect(delivered).toBeGreaterThan(dawn + 10);
     const arrivals = w.state.parcels.slice(dawn);

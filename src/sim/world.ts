@@ -5,7 +5,10 @@ import { CLEAR_ENV, envFor, fixedPlan, levelFor, MAIL, planBoxes, shopFront, typ
 import { Button, emptyInput, isDown, type InputFrame } from './input';
 import { BOUNDS, districtAt, level as baseLevel, VOID_Y, type Level } from './level';
 import { watched } from './crowd';
-import { pickTalk, talkAt } from './dialogue';
+import { NO_ABOUT, offeredQuest, pickTalk, questOfferConvo, questThanksConvo, riddleTalk, talkAt } from './dialogue';
+import {
+  getQuestDef, questDefs, questOffer, stepOf, visitDone, visitReach, type QuestEvent, type QuestProgress, type QuestRecord,
+} from './quests';
 import { routineDefs, townsfolkAt, type NpcPose } from './routines';
 import type { Look } from './content';
 import { CARRY, isDuo, isThrowable, movementMods } from './carry';
@@ -74,7 +77,9 @@ export type WorldEvent =
   | { tick: number; type: 'reply'; playerId: number; npcId: string; choice: number }
   | { tick: number; type: 'bond'; bond: BondRecord }
   /** A parcel arrived during the day (M12 mail stream): `parcel` is appended to the plan as `uid`. */
-  | { tick: number; type: 'mail'; uid: number; parcel: PlannedParcel };
+  | { tick: number; type: 'mail'; uid: number; parcel: PlannedParcel }
+  /** Quest progress (M14): accepted, turned down, a step or spot done, a riddle solved, finished (with its reward). */
+  | ({ tick: number; type: 'quest' } & QuestEvent);
 
 /** Friendship earned outside deliveries (M11): chatting, a kind reply, a parcel handed over in person. */
 export interface BondRecord { playerId: number; npcId: string; points: number; reason: 'chat' | 'reply' | 'handover'; tick: number }
@@ -100,6 +105,8 @@ export interface WorldState {
   bonds: BondRecord[];
   /** The mail stream (M12): next stream entry, and the earliest tick it may arrive. */
   mail: { index: number; next: number };
+  /** Quests finished today (M14): the save adds their rewards. */
+  questLog: QuestRecord[];
 }
 
 export interface World {
@@ -130,7 +137,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
-    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 } },
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [] },
     physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false,
   };
   if (opts.plan) beginDay(world, opts.plan);
@@ -177,34 +184,43 @@ function arriveMail(world: World): void {
   const stream = s.plan.stream, target = s.plan.mailTarget ?? 0;
   if (!stream || s.mail.index >= stream.length || s.tick < s.mail.next) return;
   if (dayFraction(s.tick, s.day.dayLength) >= MAIL.lastFraction) return;
-  if (s.parcels.filter((q) => !q.delivered).length >= target) return;
+  if (s.parcels.filter((q) => !q.delivered && !s.plan.parcels[q.uid]?.quest).length >= target) return; // quest parcels don't hold the mail up
   const entry = stream[s.mail.index]!;
   const need = getParcelDef(entry.defId).size === 'duo' ? 2 : 1;
-  // The first free hand-off slot: the sender's, or the post office's (the mail boat, or a full counter).
-  const freeSlot = (id: string): [number, number, number] | null => {
-    const slots = world.level.npcs.find((n) => n.id === id)?.handoff ?? [];
-    const free = slots.filter((sl) => !s.parcels.some((q) => !q.delivered && q.holder === null && q.holder2 === null && !q.pet && !q.bag && !q.flying &&
-      Math.hypot(q.pos.x - sl[0], q.pos.z - sl[2]) < 0.6));
-    return free.length >= need ? [free[0]![0], free[0]![1], free[0]![2]] : null;
-  };
+  // The sender's first free hand-off slot, or the post office's (the mail boat, or a full counter).
   let senderId = entry.senderId;
-  let spawn = senderId ? freeSlot(senderId) : null;
-  if (!spawn) { senderId = POST_OFFICE; spawn = freeSlot(POST_OFFICE); }
+  let spawn = senderId ? freeSlot(world, senderId, need) : null;
+  if (!spawn) { senderId = POST_OFFICE; spawn = freeSlot(world, POST_OFFICE, need); }
   const scale = mailScale(s);
   if (!spawn) { s.mail.next = s.tick + Math.round(5 * TICK_RATE); return; } // counters full: try again shortly
   const { dueIn, ...rest } = entry;
-  const planned: PlannedParcel = {
+  addParcel(world, {
     ...rest, spawn, senderId,
     ...(dueIn ? { due: Math.min(0.97, (s.tick + dueIn * scale * TICK_RATE) / (s.day.dayLength * TICK_RATE)) } : {}),
-  };
+  });
+  s.mail.index += 1;
+  const r = mulberry32(hashSeed(s.plan.seed, 0x6a1, s.mail.index))();
+  s.mail.next = s.tick + Math.round((MAIL.gapMin + r * (MAIL.gapMax - MAIL.gapMin)) * scale * TICK_RATE);
+}
+
+/** The first free hand-off slot in front of a townsperson (`need` free: a two-person parcel takes two). */
+function freeSlot(world: World, id: string, need = 1): [number, number, number] | null {
+  const s = world.state;
+  const slots = world.level.npcs.find((n) => n.id === id)?.handoff ?? [];
+  const free = slots.filter((sl) => !s.parcels.some((q) => !q.delivered && q.holder === null && q.holder2 === null && !q.pet && !q.bag && !q.flying &&
+    Math.hypot(q.pos.x - sl[0], q.pos.z - sl[2]) < 0.6));
+  return free.length >= need ? [free[0]![0], free[0]![1], free[0]![2]] : null;
+}
+
+/** A parcel joins the day (stream mail, quest parcels): its uid is its index in the plan; guests get the `mail` event. */
+function addParcel(world: World, planned: PlannedParcel): number {
+  const s = world.state;
   const uid = s.plan.parcels.length;
   s.plan.parcels.push(planned);
   const [state] = parcelsFromPlan({ parcels: [planned] });
   s.parcels.push({ ...state!, uid });
   s.events.push({ tick: s.tick, type: 'mail', uid, parcel: planned });
-  s.mail.index += 1;
-  const r = mulberry32(hashSeed(s.plan.seed, 0x6a1, s.mail.index))();
-  s.mail.next = s.tick + Math.round((MAIL.gapMin + r * (MAIL.gapMax - MAIL.gapMin)) * scale * TICK_RATE);
+  return uid;
 }
 
 const PICKS = [Button.PICK1, Button.PICK2, Button.PICK3] as const;
@@ -263,7 +279,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
 
     const choosing = awaitingReply(p);
     if (playing && picked >= 0) {
-      if (choosing) chooseReply(s, p, picked);
+      if (choosing) chooseReply(world, p, picked);
       else pickStamp(s, p, picked);
     }
 
@@ -338,6 +354,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       release(s, held, p.id, active);
     }
     if (hadScene && !p.scene) p.sceneEnd = s.tick;
+    if (p.quests.length) visitSpots(world, p);
 
     // Boost: stand still holding Interact with nothing else to do.
     const still = Math.hypot(p.vel.x, p.vel.z) < 0.6;
@@ -586,7 +603,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   };
   s.deliveries.push(record);
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });
-  p.scene = { npcId, stars, line: 0, lineCount: Math.max(1, reactionLines(getNpcDef(npcId), stars).length) };
+  const finished = questParcelDelivered(world, parcel);
+  p.scene = finished >= 0 ? thanksScene(s, p, npcId, finished) : { npcId, stars, line: 0, lineCount: Math.max(1, reactionLines(getNpcDef(npcId), stars).length) };
   if (s.plan.drafts && s.deliveries.length % 3 === 0) openDraftRound(world);
 }
 
@@ -605,20 +623,52 @@ function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): v
   const count = p.talkCount[npcId] ?? 0;
   const held = heldParcel(s.parcels, p.id);
   const pose = now.folk.find((f) => f.id === npcId);
+  // Quests (M14) come first: bringing something back, a riddle parcel's note read out, a quest on offer.
+  const back = p.quests.find((q) => getQuestDef(q.id)!.giver === npcId && stepOf(q)?.back);
+  if (back) {
+    const i = advanceQuest(world, p, back);
+    if (i >= 0) { p.scene = thanksScene(s, p, npcId, i); bond(s, p.id, npcId, 'chat'); }
+    return;
+  }
+  const riddle = held && heldRiddle(s, held);
+  if (riddle && held.recipientId !== npcId) {
+    const { convo, about } = riddleTalk(s.plan.seed, p.id, npcId, held.recipientId);
+    openTalk(s, p, npcId, convo, about);
+    riddle.progress.known = true;
+    s.events.push({ tick: s.tick, type: 'quest', playerId: riddle.owner, status: 'reveal', progress: { ...riddle.progress } });
+    return;
+  }
+  const offer = questOffer({
+    seed: s.plan.seed, npcId, rank: p.rank, hearts: p.hearts[npcId] ?? 0, weather: s.plan.weather, restored: s.plan.restored,
+    done: p.questsDone, today: p.questsToday, active: p.quests, inTown: inTownToday(s, now),
+  });
+  if (offer) {
+    openTalk(s, p, npcId, questOfferConvo(questDefs.indexOf(offer)), NO_ABOUT);
+    p.talkCount[npcId] = count + 1;
+    bond(s, p.id, npcId, 'chat');
+    return;
+  }
   const { convo, about } = pickTalk({
     seed: s.plan.seed, playerId: p.id, npcId, count, fraction: dayFraction(s.tick, s.day.dayLength),
     weather: s.plan.weather, event: s.plan.event, restored: s.plan.restored, hearts: p.hearts[npcId] ?? 0, rank: p.rank,
     stop: pose?.stop ?? homeStop(npcId), carryingFor: held ? held.recipientId : null,
-    inTown: s.plan.schedule ? Object.keys(s.plan.schedule) : now.talkable.map((t) => t.id), heard: p.heard,
+    inTown: inTownToday(s, now), heard: p.heard,
   });
   const t = talkAt(convo);
   if (!t) return;
   p.talkCount[npcId] = count + 1;
   if (!p.heard.includes(t.id) && t.npc !== '*') p.heard.push(t.id);
-  p.scene = { npcId, stars: 0, line: 0, lineCount: t.lines.length + (t.choices?.length ? 1 : 0), talk: { convo, about, choice: -1 } };
-  s.events.push({ tick: s.tick, type: 'talk', playerId: p.id, npcId, convo, about });
+  openTalk(s, p, npcId, convo, about);
   bond(s, p.id, npcId, 'chat');
 }
+
+function openTalk(s: WorldState, p: PlayerState, npcId: string, convo: number, about: number): void {
+  const t = talkAt(convo)!;
+  p.scene = { npcId, stars: 0, line: 0, lineCount: t.lines.length + (t.choices?.length ? 1 : 0), talk: { convo, about, choice: -1 } };
+  s.events.push({ tick: s.tick, type: 'talk', playerId: p.id, npcId, convo, about });
+}
+
+const inTownToday = (s: WorldState, now: TownNow): string[] => (s.plan.schedule ? Object.keys(s.plan.schedule) : now.talkable.map((t) => t.id));
 
 /** On days without routines everyone is at home, doing what they do there first thing. */
 const homeStop = (npcId: string) => {
@@ -634,7 +684,8 @@ export const awaitingReply = (p: { scene: PlayerState['scene'] }): boolean => {
   return Boolean(t?.choices?.length) && sc.line === t!.lines.length - 1;
 };
 
-function chooseReply(s: WorldState, p: PlayerState, index: number): void {
+function chooseReply(world: World, p: PlayerState, index: number): void {
+  const s = world.state;
   const sc = p.scene!;
   const t = talkAt(sc.talk!.convo)!;
   const ch = t.choices?.[index];
@@ -643,6 +694,91 @@ function chooseReply(s: WorldState, p: PlayerState, index: number): void {
   sc.line = t.lines.length;
   s.events.push({ tick: s.tick, type: 'reply', playerId: p.id, npcId: sc.npcId, choice: index });
   if (ch.good) bond(s, p.id, sc.npcId, 'reply');
+  const q = questDefs[offeredQuest(sc.talk!.convo)];
+  if (q && index === 0 && !p.quests.some((a) => a.id === q.id)) acceptQuest(world, p, q.id);
+  else if (q && index === 1) {
+    p.questsToday.push(q.id);
+    s.events.push({ tick: s.tick, type: 'quest', playerId: p.id, status: 'decline', progress: { id: q.id, step: 0, got: 0 } });
+  }
+}
+
+// ---- Quests (M14) ------------------------------------------------------------------------------
+
+function acceptQuest(world: World, p: PlayerState, id: string): void {
+  const prog: QuestProgress = { id, step: 0, got: 0 };
+  p.quests.push(prog);
+  world.state.events.push({ tick: world.state.tick, type: 'quest', playerId: p.id, status: 'accept', progress: { ...prog } });
+  startStep(world, p, prog);
+}
+
+/** A carry step's parcel waits with its sender (at their first free hand-off slot, or the post office's). */
+function startStep(world: World, p: PlayerState, prog: QuestProgress): void {
+  const c = stepOf(prog)?.carry;
+  if (!c) return;
+  let senderId = c.from;
+  let spawn = freeSlot(world, senderId);
+  if (!spawn) { senderId = POST_OFFICE; spawn = freeSlot(world, POST_OFFICE); }
+  if (!spawn) { senderId = c.from; const n = world.level.npcs.find((q) => q.id === c.from)!; spawn = [...(n.handoff?.[0] ?? n.pos)] as [number, number, number]; }
+  addParcel(world, { defId: c.parcel, recipientId: c.to, spawn, senderId, streamed: true, quest: { owner: p.id, id: prog.id } });
+}
+
+/** On to the next step; returns the quest's index if that finished it (-1 otherwise). */
+function advanceQuest(world: World, p: PlayerState, prog: QuestProgress): number {
+  const s = world.state;
+  const def = getQuestDef(prog.id)!;
+  prog.step += 1;
+  prog.got = 0;
+  prog.known = false;
+  if (prog.step < def.steps.length) {
+    s.events.push({ tick: s.tick, type: 'quest', playerId: p.id, status: 'progress', progress: { ...prog } });
+    startStep(world, p, prog);
+    return -1;
+  }
+  p.quests = p.quests.filter((q) => q !== prog);
+  p.questsToday.push(def.id);
+  const record: QuestRecord = {
+    playerId: p.id, questId: def.id, giver: def.giver, coins: def.reward.coins, friendship: def.reward.friendship, tick: s.tick,
+    ...(def.reward.letter ? { letter: def.reward.letter } : {}),
+  };
+  s.questLog.push(record);
+  s.events.push({ tick: s.tick, type: 'quest', playerId: p.id, status: 'done', progress: { ...prog }, record });
+  return questDefs.indexOf(def);
+}
+
+/** The thanks at the end of a quest, from whoever it ends with. */
+function thanksScene(s: WorldState, p: PlayerState, npcId: string, quest: number): PlayerState['scene'] {
+  const convo = questThanksConvo(quest);
+  s.events.push({ tick: s.tick, type: 'talk', playerId: p.id, npcId, convo, about: NO_ABOUT });
+  return { npcId, stars: 0, line: 0, lineCount: talkAt(convo)!.lines.length, talk: { convo, about: NO_ABOUT, choice: -1 } };
+}
+
+/** A delivered quest parcel moves its courier's quest on (anyone may carry it). Returns the quest if that finished it. */
+function questParcelDelivered(world: World, parcel: ParcelState): number {
+  const tag = world.state.plan.parcels[parcel.uid]?.quest;
+  const owner = tag ? world.state.players[tag.owner] : undefined;
+  const prog = owner?.quests.find((q) => q.id === tag!.id && stepOf(q)?.carry?.parcel === parcel.defId);
+  return owner && prog ? advanceQuest(world, owner, prog) : -1;
+}
+
+/** The quest behind a held riddle parcel whose recipient its courier has not found out yet. */
+function heldRiddle(s: WorldState, held: ParcelState): { owner: number; progress: QuestProgress } | null {
+  const tag = s.plan.parcels[held.uid]?.quest;
+  const prog = tag ? s.players[tag.owner]?.quests.find((q) => q.id === tag.id) : undefined;
+  return prog && stepOf(prog)?.carry?.hint && !prog.known ? { owner: tag!.owner, progress: prog } : null;
+}
+
+/** Letterboxes, flowers, shells...: a courier on a visit step collects each spot by walking up to it. */
+function visitSpots(world: World, p: PlayerState): void {
+  const s = world.state;
+  const feet = feetOf(p);
+  for (const prog of [...p.quests]) {
+    if (!stepOf(prog)?.visit) continue;
+    const got = visitReach(prog, feet);
+    if (got === prog.got) continue;
+    prog.got = got;
+    if (visitDone(prog)) advanceQuest(world, p, prog);
+    else s.events.push({ tick: s.tick, type: 'quest', playerId: p.id, status: 'progress', progress: { ...prog } });
+  }
 }
 
 // ---- Stamps ------------------------------------------------------------------------------------
@@ -748,6 +884,7 @@ export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: num
   if (info.heartStamps) p.heartStamps = [...info.heartStamps];
   if (info.hearts) p.hearts = { ...info.hearts };
   if (info.gear) p.gear = [...info.gear];
+  if (info.questsDone) p.questsDone = [...info.questsDone];
   refreshPerks(s, p);
   if (s.plan.drafts && s.draftRound > 0 && s.day.phase === 'playing') offerTo(s, p, s.draftRound - 1);
   return id;
@@ -760,6 +897,8 @@ export interface CourierInfo {
   gear?: readonly string[];
   /** Friendship hearts per townsperson (what they talk about). */
   hearts?: Readonly<Record<string, number>>;
+  /** Quests finished on earlier days (M14): story chains carry on from there. */
+  questsDone?: readonly string[];
 }
 
 /** Change a courier's rank (from their save) before the day starts. */
@@ -776,6 +915,7 @@ export function setCourier(world: World, id: number, info: CourierInfo): void {
   if (info.heartStamps) p.heartStamps = [...info.heartStamps];
   if (info.hearts) p.hearts = { ...info.hearts };
   if (info.gear) p.gear = [...info.gear];
+  if (info.questsDone) p.questsDone = [...info.questsDone];
   refreshPerks(world.state, p);
 }
 

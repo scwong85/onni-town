@@ -14,6 +14,8 @@ import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
 import { TICK_RATE } from '../sim/constants';
 import { Button } from '../sim/input';
+import { bitCount, getQuestDef } from '../sim/quests';
+import { itemWord, riddleFor, type QuestMark } from './quests';
 
 const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island' };
 /** Fire a sim button from the UI (Stamp cards, touch buttons): the input manager latches it for one tick. */
@@ -37,6 +39,8 @@ const glyph = (device: Device, action: 'interact' | 'drop' | 'throw') =>
 export class Hud {
   private clock = div('hud-clock');
   private prompt = div('prompt');
+  /** Quest marks for the local courier (M14), set from main each frame. */
+  marks = new Map<string, QuestMark>();
   private dialogue = div('dialogue');
   private banner = div('golden-banner');
   private hint = div('hint');
@@ -99,7 +103,9 @@ export class Hud {
     const name = (uid: number) => { const p = state.parcels.find((q) => q.uid === uid); return p ? getParcelDef(p.defId).name : 'A parcel'; };
     if (e.type === 'shared') this.toast(`Team Stamp: <b>${getStampDef(e.stampId).name}</b> <span class="muted">${getStampDef(e.stampId).blurb}</span>`, 4000);
     else if (e.type === 'stamp' && e.playerId === localId) this.toast(`Stamp: <b>${getStampDef(e.stampId).name}</b>`);
-    else if (e.type === 'pickup' && e.from && e.playerId === localId) {
+    else if (e.type === 'pickup' && e.from && e.playerId === localId && riddleFor(state, e.parcelUid)) {
+      this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>: "It's for ${riddleFor(state, e.parcelUid)}." <span class="muted">Ask anyone who that is.</span>`, 4200);
+    } else if (e.type === 'pickup' && e.from && e.playerId === localId) {
       const pr = state.parcels.find((q) => q.uid === e.parcelUid);
       const to = pr ? getNpcDef(pr.recipientId) : undefined;
       if (e.inPerson === false) this.toast(`You take the <b>${name(e.parcelUid)}</b> ${getNpcDef(e.from).name} left out${to ? ` for <b>${to.name}</b>, ${to.title}` : ''}.`, 3600);
@@ -114,6 +120,19 @@ export class Hud {
       if (e.record.tip > 0) this.popTip(e.record.tip);
       if (e.playerId === localId && e.record.late) this.toast('Late: one star off. <span class="muted">Watch the marks on the sun clock.</span>');
       else if (e.playerId === localId && e.record.urgentBonus) this.toast(`On time! <span class="muted">Tips ×2</span>`, 1800);
+    } else if (e.type === 'quest' && e.playerId === localId) {
+      const def = getQuestDef(e.progress.id);
+      const step = def?.steps[e.progress.step];
+      if (!def) return;
+      if (e.status === 'accept') this.toast(`New quest: <b>${def.title}</b> <span class="muted">${step?.say ?? ''} · Tab for the quest log</span>`, 4200);
+      else if (e.status === 'done') this.toast(`Quest done: <b>${def.title}</b> <span class="muted">+${e.record?.coins ?? 0} 🪙 · ♥ ${getNpcDef(def.giver).name}${e.record?.letter ? ' · a letter for your quest log' : ''}</span>`, 4200);
+      else if (e.status === 'reveal') this.toast(`Now you know who it's for: <b>${getNpcDef(step?.carry?.to ?? def.giver).name}</b>.`, 3000);
+      else if (e.status === 'progress' && step?.visit) {
+        const n = bitCount(e.progress.got), all = step.visit.spots.length;
+        this.toast(`${n} of ${all} ${itemWord(step.visit.item, all)}`, 1600);
+      } else if (e.status === 'progress') this.toast(`<b>${def.title}</b>: <span class="muted">${step?.say ?? ''}</span>`, 3200);
+    } else if (e.type === 'mail' && e.parcel.quest) {
+      // A quest's parcel: the quest's own toast says what to do.
     } else if (e.type === 'mail') {
       const def = getParcelDef(e.parcel.defId), to = getNpcDef(e.parcel.recipientId);
       const due = e.parcel.due !== undefined ? ' <span class="muted">(due soon)</span>' : '';
@@ -141,7 +160,7 @@ export class Hud {
     const playing = state.day.phase === 'playing';
 
     // Purse (M12): saved Coins plus today's tips, and the chain you are on.
-    const today = state.deliveries.reduce((a, d) => a + d.tip, 0);
+    const today = state.deliveries.reduce((a, d) => a + d.tip, 0) + state.quests.records.filter((r) => r.playerId === localId).reduce((a, r) => a + r.coins, 0);
     const myLast = [...state.deliveries].reverse().find((d) => d.playerId === localId);
     const left = myLast ? CHAIN_SECONDS - (state.tick - myLast.tick) / TICK_RATE : 0;
     const chain = playing && myLast && left > 0
@@ -228,7 +247,9 @@ export class Hud {
         const verb = from ? `Receive the ${getParcelDef(act.parcel.defId).name} from ${getNpcDef(from).name}` : `${cart ? 'Load' : 'Pick up'} ${getParcelDef(act.parcel.defId).name}`;
         const dueF = state.plan?.parcels[act.parcel.uid]?.due;
         const dueTxt = dueF !== undefined ? ` <span class="due">due ${dueWords(dueF - f)}</span>` : '';
-        html = `<b>${glyph(device, 'interact')}</b> ${verb}${cart ? ' onto your cart' : ''}${dueTxt}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> <b>${to.name}</b>, ${to.title} <span class="muted">(${DISTRICT_NAMES[to.district] ?? to.district})</span>`;
+        const riddle = riddleFor(state, act.parcel.uid);
+        const forWhom = riddle ? `<i>${riddle}</i> <span class="muted">(ask around)</span>` : `<b>${to.name}</b>, ${to.title} <span class="muted">(${DISTRICT_NAMES[to.district] ?? to.district})</span>`;
+        html = `<b>${glyph(device, 'interact')}</b> ${verb}${cart ? ' onto your cart' : ''}${dueTxt}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> ${forWhom}`;
       } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> ${isDuo(act.parcel.defId) ? `Hitch the ${getParcelDef(act.parcel.defId).name} to your ${pet}` : `Let your ${pet} carry the ${getParcelDef(act.parcel.defId).name}`}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       else if (act?.kind === 'bagPickup') html = `<b>${glyph(device, 'interact')}</b> Slip the ${getParcelDef(act.parcel.defId).name} into your satchel${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       else if (act?.kind === 'shop') {
@@ -243,7 +264,9 @@ export class Hud {
       else if (act?.kind === 'talk' && !held) {
         const npc = getNpcDef(act.npcId);
         const pose = npcAt(level, act.npcId, secs, state.plan?.schedule, state.day.dayLength);
-        html = `<b>${glyph(device, 'interact')}</b> Talk to ${npc.name} <span class="muted">${describeStop(pose.stop, pose.walking) || npc.title}</span>`;
+        const mark = this.marks.get(act.npcId);
+        const q = mark === '!' ? ' · <b class="qmark">!</b> has a quest for you' : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : '';
+        html = `<b>${glyph(device, 'interact')}</b> Talk to ${npc.name} <span class="muted">${describeStop(pose.stop, pose.walking) || npc.title}</span>${q}`;
       }
       else if (held?.cart) html = `Pushing the cart: no jumping · <span class="muted">${glyph(device, 'drop')} to unload</span>`;
       else if (held && isDuo(held.defId) && (held.holder === null || held.holder2 === null)) html = `Waiting for a partner to grab the other end · <span class="muted">${glyph(device, 'drop')} to let go</span>`;
@@ -256,7 +279,9 @@ export class Hud {
         const ask = act?.kind === 'talk' ? ` · ${glyph(device, 'interact')} ask ${getNpcDef(act.npcId).name}` : '';
         const dueF = state.plan?.parcels[held.uid]?.due ?? (getParcelDef(held.defId).traits.includes('urgent') ? 0.5 : undefined);
         const dueTxt = dueF !== undefined ? ` <span class="due">${dueF < f ? 'late' : `due ${dueWords(dueF - f)}`}</span>` : '';
-        html = `${getParcelDef(held.defId).name}${dueTxt} for <b>${npc.name}</b>, ${npc.title} <span class="muted">(${where || DISTRICT_NAMES[npc.district] || npc.district})</span>${secret}<br><span class="muted">${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}${ask}</span>`;
+        const riddle = riddleFor(state, held.uid);
+        const forWhom = riddle ? `<i>${riddle}</i> <span class="muted">(who could that be? ask anyone)</span>` : `<b>${npc.name}</b>, ${npc.title} <span class="muted">(${where || DISTRICT_NAMES[npc.district] || npc.district})</span>`;
+        html = `${getParcelDef(held.defId).name}${dueTxt} for ${forWhom}${secret}<br><span class="muted">${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}${ask}</span>`;
       }
       else if (p.boosting) html = 'Boosting: a friend can jump from here';
     }

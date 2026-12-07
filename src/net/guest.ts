@@ -18,6 +18,7 @@ import {
 } from './protocol';
 import type { FrameView, Session } from './session';
 import type { PeerId, Transport } from './transport';
+import { bookEvent, emptyBook, type QuestBook } from '../sim/quests';
 
 export type GuestPhase = 'connecting' | 'lobby' | 'playing' | 'ended' | 'hostLeft' | 'rejected';
 
@@ -41,6 +42,7 @@ export class GuestSession implements Session {
   private level: Level = baseLevel;
   private deliveries: DeliveryRecord[] = [];
   private bonds: BondRecord[] = [];
+  private quests: QuestBook = emptyBook();
   private shared: string[] = [];
   private stamps = new Map<number, string[]>();
   private drafts: { round: number; offers: string[] }[] = [];
@@ -87,6 +89,7 @@ export class GuestSession implements Session {
     this.events = [];
     this.deliveries = [];
     this.bonds = [];
+    this.quests = emptyBook();
     this.shared = [];
     this.stamps.clear();
     this.drafts = [];
@@ -109,6 +112,7 @@ export class GuestSession implements Session {
           this.beginDay(raw.plan, raw.dayLength, raw.day);
           this.deliveries = [...raw.deliveries];
           this.bonds = [...(raw.bonds ?? [])];
+          if (raw.quests) this.quests = structuredClone(raw.quests);
           this.shared = [...raw.shared];
           for (const [id, st] of Object.entries(raw.stamps)) this.stamps.set(Number(id), [...st]);
           this.drafts = raw.drafts.map((d) => ({ round: d.round, offers: [...d.offers] }));
@@ -133,6 +137,7 @@ export class GuestSession implements Session {
         this.events.push(e);
         if (e.type === 'delivered') this.deliveries.push(e.record);
         else if (e.type === 'bond') this.bonds.push(e.bond);
+        else if (e.type === 'quest') bookEvent(this.quests, e);
         else if (e.type === 'mail' && this.plan && e.uid === this.plan.parcels.length) this.plan.parcels.push(e.parcel);
         else if (e.type === 'sunset') this.ended = true;
         else if (e.type === 'shared') this.shared.push(e.stampId);
@@ -237,7 +242,7 @@ export class GuestSession implements Session {
     const state: ViewState = {
       tick: sample?.tick ?? 0,
       day: { dayLength: this.dayLength, phase: this.ended ? 'ended' : 'playing' },
-      players, parcels, deliveries: this.deliveries, bonds: this.bonds, plan: this.plan, shared: this.shared, pets,
+      players, parcels, deliveries: this.deliveries, bonds: this.bonds, plan: this.plan, shared: this.shared, pets, quests: this.quests,
     };
     return { state, positions };
   }

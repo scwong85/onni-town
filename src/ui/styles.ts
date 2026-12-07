@@ -67,6 +67,17 @@ const CSS = `
 #shop .head { display:flex; justify-content:space-between; font-size:18px; } #shop .item { padding:4px 0; } #shop .good { color:#2e7a3c; font-size:14px; }
 body.touch #shop { width:min(420px,58vw); top:56px; transform:none; max-height:calc(100vh - 140px); }
 .btn.tiny { font-size:12px; padding:3px 10px; margin:0; border-radius:8px; } .btn.tiny.on { background:#3f8f5a; }
+/* ---- quests (M14): the log, and the button that opens it */
+#quest-btn { right:58px; bottom:12px; width:38px; height:38px; border-radius:50%; padding:0; font-size:19px; z-index:31; display:none; pointer-events:auto; }
+body.touch #quest-btn { right:auto; left:calc(58px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); }
+#questlog { left:16px; top:150px; width:min(380px,42vw); max-height:calc(100vh - 230px); overflow:auto; background:var(--card); border-radius:16px; padding:14px 18px; box-shadow:0 6px 24px rgba(51,65,92,.25); z-index:17; display:none; pointer-events:auto; }
+#questlog .head { display:flex; justify-content:space-between; align-items:center; font-size:18px; margin-bottom:6px; }
+#questlog .quest { background:#f5efe6; border-radius:10px; padding:6px 10px; margin:6px 0; font-size:14px; } #questlog .quest.done { background:#e6f2e8; }
+#questlog .sub { font-weight:700; margin-top:10px; font-size:13px; opacity:.75; } #questlog .small { font-size:12px; }
+#questlog .letter { background:#fbf4dc; border-radius:10px; padding:6px 10px; margin:6px 0; font-size:14px; cursor:pointer; }
+#questlog .letter-text { font-family:Georgia, serif; font-style:italic; margin:6px 0 2px; line-height:1.45; }
+.qmark { color:#c77a1c; }
+body.touch #questlog { width:min(440px,60vw); top:56px; max-height:calc(100vh - 140px); }
 .project { background:#f5efe6; border-radius:12px; padding:8px 12px; margin:6px 0; }
 /* ---- touch controls (phones and tablets) */
 #touch { inset:0; pointer-events:none; z-index:16; display:none; }

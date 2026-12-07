@@ -176,7 +176,7 @@ describe('M11 conversations', () => {
     for (const n of npcDefs) expect(talks.filter((t) => t.npc === n.id).length).toBeGreaterThanOrEqual(4);
     const plan = planDay({ seed: 2, players: 1 });
     for (let i = 0; i < talks.length; i++) {
-      const t = talkText(i, 3, talks[i]!.npc === '*' ? 'aino_baker' : talks[i]!.npc, { level, schedule: plan.schedule, dayLength: DAY, seconds: 300, name: 'Robin' });
+      const t = talkText(i, 3, talks[i]!.npc === '*' || talks[i]!.npc === '#quest' ? 'aino_baker' : talks[i]!.npc, { level, schedule: plan.schedule, dayLength: DAY, seconds: 300, name: 'Robin' });
       for (const s of [...t.lines, ...t.choices.flatMap((c) => [c.text, c.reply])]) expect(s).not.toMatch(/[{}]/);
     }
   });

@@ -3,9 +3,10 @@ import type { InputFrame } from '../sim/input';
 import type { MoveMode, Scene } from '../sim/players';
 import type { Vec3 } from '../sim/types';
 import type { DayPlan } from '../sim/dayplan';
+import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -25,6 +26,8 @@ export interface Profile {
   unlocks?: string[];
   /** Friendship hearts per townsperson (what they chat about). */
   hearts?: Record<string, number>;
+  /** Quests finished on earlier days (M14): which story step a townsperson offers. */
+  questsDone?: string[];
 }
 
 export type ReliableMsg =
@@ -34,6 +37,8 @@ export type ReliableMsg =
       /** Null in the lobby: the plan is made when the host starts the day. */
       plan: DayPlan | null;
       deliveries: DeliveryRecord[]; bonds?: BondRecord[]; roster: RosterEntry[];
+      /** Everyone's quests so far today (M14). */
+      quests?: QuestBook;
       shared: string[]; stamps: Record<number, string[]>; drafts: { round: number; offers: string[] }[];
     }
   | { t: 'reject'; reason: 'full' | 'version' }

@@ -5,6 +5,7 @@ import type { ParcelState } from './parcels';
 import type { MoveMode, Scene } from './players';
 import type { Vec3 } from './types';
 import type { BondRecord, DeliveryRecord } from './world';
+import type { QuestBook } from './quests';
 
 /** What the renderer and UI read. A host builds it from the sim; a guest rebuilds it from snapshots. */
 export interface ViewPlayer {
@@ -46,4 +47,6 @@ export interface ViewState {
   /** The team's shared Stamps. */
   shared: readonly string[];
   pets: ViewPet[];
+  /** Everyone's quests today, as far as this client knows (M14). */
+  quests: QuestBook;
 }

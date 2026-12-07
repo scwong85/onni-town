@@ -3,6 +3,7 @@ import type { PlayerBody } from './physics';
 import type { Look } from './content';
 import type { Vec3 } from './types';
 import { BASE_PERKS, MAX_RANK, perksFor, type Perks } from './stamps';
+import type { QuestProgress } from './quests';
 
 /** Single place for movement tuning; Stamps (M5) will modify these. */
 export const MOVEMENT = {
@@ -141,6 +142,10 @@ export interface PlayerState {
   heard: string[];
   /** Tick the last dialogue closed (a quick extra Interact shouldn't start a chat). */
   sceneEnd: number;
+  /** Quests under way (M14), quests finished on earlier days (from the save), and finished or turned down today. */
+  quests: QuestProgress[];
+  questsDone: string[];
+  questsToday: string[];
 }
 
 export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, rank = MAX_RANK): PlayerState {
@@ -152,6 +157,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
     airJumpUsed: false, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false,
     heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000,
+    quests: [], questsDone: [], questsToday: [],
   };
 }
 

@@ -19,11 +19,13 @@ export interface ParcelDef {
   /** Only appears once this town place is restored. */
   requires?: string;
   /** Not drawn for ordinary days (the rank test letter). */
-  special?: 'rankTest';
+  special?: 'rankTest' | 'quest';
 }
 
 export interface NpcDef {
   id: string; name: string; title: string; district: string; homeSpawn: string; likes: ParcelTrait[];
+  /** A ferry visitor (M14): in town on some days only (`requires: "visitor:<id>"`, which planDay adds to the day). */
+  visitor?: boolean;
   /** Render colours. */
   look: {
     hair: string; coat: string; skin: string;

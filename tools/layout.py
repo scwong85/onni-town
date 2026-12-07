@@ -331,6 +331,10 @@ lv['npcs'] = [
     {'id': 'liisa_hill', 'pos': [70, HILL_T1, -18.7]}, {'id': 'tove_skier', 'pos': [94, HILL_T3, -35.0]},
     {'id': 'pekka_sauna', 'pos': [84, HILL_T2, -20.4]}, {'id': 'aarne_keeper', 'pos': [-84, CLIFF, -60]},
     {'id': 'meri_painter', 'pos': [-62, 0, -18]}, {'id': 'olli_ferry', 'pos': [20, 0, 69.5]}, {'id': 'sanni_island', 'pos': [-10, 0, 95.1]},
+    # M14: family of the townsfolk, Ragnar's old friend Hilda, and two ferry visitors at the south row (in town on some days)
+    {'id': 'hilda_sorter', 'pos': [-14, 0, -52]}, {'id': 'juho_net', 'pos': [-24, 0, -12]}, {'id': 'rasmus_clerk', 'pos': [25, 0, -12]},
+    {'id': 'elsa_bees', 'pos': [-27, 0, 2]}, {'id': 'lumi_tinker', 'pos': [28, 0, -52]}, {'id': 'veikko_carver', 'pos': [70, HILL_T1, -31]},
+    {'id': 'marit_books', 'pos': [-9.5, 0, 39]}, {'id': 'albin_birds', 'pos': [9.5, 0, 39]},
 ]
 lv['spots'] = [[x, y, z] for x, y, z in [
     (-3, 0, 9), (3, 0, 9), (0, 0, 17), (-20, 0, 10), (20, 0, 10), (-24, 0, 35), (24, 0, 35), (-38, 0, -8), (38, 0, -8), (-40, 0, 24),
@@ -364,7 +368,8 @@ lv['projectBoxes'] = {'ferry_pier': [W([26, -0.3, 58], [4, 0.6, 16.6])]}
 # Which way each townsperson faces (radians; 0 = +z, toward most doors' street), and the hand-off slots in front
 # of them where the parcels they send wait: a row 1.4 m out (then a second row), one parcel per slot, so a
 # courier walks up to the one they want.
-NPC_YAW = {'eino_fisher': math.pi, 'vesa_teacher': -math.pi / 2, 'olli_ferry': math.pi, 'meri_painter': math.pi / 2}
+NPC_YAW = {'eino_fisher': math.pi, 'vesa_teacher': -math.pi / 2, 'olli_ferry': math.pi, 'meri_painter': math.pi / 2,
+           'elsa_bees': math.pi / 2, 'marit_books': math.pi, 'albin_birds': math.pi}
 # Facing the water: the hand-off spot is behind or beside them instead (angle relative to their facing).
 HANDOFF_TURN = {'eino_fisher': math.pi, 'olli_ferry': math.pi / 2}
 def district_at(x, z):  # mirrors sim/level.ts districtAt
@@ -402,6 +407,9 @@ for a in lv['npcs']:
 # parcels waiting with them), on open ground (not the canal). A* on a 0.25 m grid, then shortcut by line of sight.
 WALKER_R = 0.5   # body radius (0.35) plus a margin
 MARKET_STALLS = [(-12, 35), (-6, 35), (6, 35), (12, 35), (-6, 21.5), (6, 21.5)]  # mirrors sim/dayplan.ts
+# the shop counters (M13), solid every day: (cx, cz, half w, half d), as sim/dayplan.ts planBoxes makes them
+SHOP_STALLS = [(sh['counter'][0], sh['counter'][2], *((0.8, 1.55) if abs(sh['rot']) % 180 == 90 else (1.55, 0.8)))
+               for sh in json.load(open('src/data/shops.json'))]
 def crowd_obstacles():
     obs = []  # axis-aligned rectangles (cx, cz, half w, half d)
     for c in colliders:
@@ -420,6 +428,7 @@ def crowd_obstacles():
             obs.append((h[0], h[2], 0.35, 0.35))
     for x, z in MARKET_STALLS:
         obs.append((x, z, 1.55, 0.8))
+    obs += SHOP_STALLS
     for z in (-22.6, -35.4):
         obs.append((42, z, 3, 0.15))
     for x, _, z in springboards:
@@ -443,6 +452,7 @@ def level_obstacles(y, skip_slots_of=None):
     if abs(y) < 0.05:
         for x, z in MARKET_STALLS:
             obs.append((x, z, 1.55, 0.8))
+        obs += SHOP_STALLS
         for z in (-22.6, -35.4):
             obs.append((42, z, 3, 0.15))
         for x, _, z in springboards:

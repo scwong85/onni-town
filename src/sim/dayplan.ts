@@ -46,6 +46,8 @@ export interface PlannedParcel {
   dueIn?: number;
   /** Arrived during the day (M12): left over at sunset, it is not carried over as late mail. */
   streamed?: boolean;
+  /** A quest parcel (M14): whose quest it belongs to. */
+  quest?: { owner: number; id: string };
 }
 
 /** Everything about a day that the seed decides. Plain data: the host sends it to guests as is. */
@@ -78,6 +80,9 @@ export interface DayPlan {
   stream?: PlannedParcel[];
   mailTarget?: number;
 }
+
+/** Share of days each ferry visitor is in town (M14). */
+export const VISITOR_CHANCE = 0.5;
 
 /** Mail stream pacing (seconds, at a 900 s day; shorter days scale down). */
 export const MAIL = { firstAfter: 25, gapMin: 18, gapMax: 36, lastFraction: 0.93 } as const;
@@ -124,6 +129,10 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const players = Math.max(1, Math.min(4, o.players));
   const scale = SCALING[players]!;
   const restored = [...(o.restored ?? [])];
+  // Ferry visitors (M14) are in town on some days: `visitor:<id>` joins the day's restored list, which is what
+  // makes a townsperson available everywhere. Their own random stream, so nothing else about the day shifts.
+  const ferry = mulberry32(hashSeed(o.seed, 0xfe44));
+  for (const n of npcDefs) if (n.visitor && !restored.includes(`visitor:${n.id}`) && ferry() < VISITOR_CHANCE) restored.push(`visitor:${n.id}`);
   const weather = o.weather ?? pickWeighted(rng, WEATHERS, (w) => (w === 'clear' ? 4 : 2));
   const event = o.event ?? EVENTS[Math.floor(rng() * EVENTS.length)]!;
   const angle = rng() * Math.PI * 2;
