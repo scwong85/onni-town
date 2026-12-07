@@ -126,8 +126,10 @@ async function boot() {
 
   // The sim is cheap (well under 1 ms a tick), so slow frames catch up: the day clock keeps real time down to
   // about 2 fps instead of slowing whenever rendering drops below 12 fps.
+  let onTick: (() => void) | null = null; // dev/e2e probe: runs after every sim tick
   const loop = createFixedLoop(() => {
     session.tick((t) => input.sample(t, renderer.follow.yawTarget));
+    onTick?.();
   }, TICK_DT, Math.ceil(MAX_CATCH_UP / TICK_DT));
 
   // ---- Morning screen / lobby ------------------------------------------------------------------
@@ -166,6 +168,7 @@ async function boot() {
   if (import.meta.env.DEV || e2e) {
     (window as unknown as Record<string, unknown>).__onni = {
       session, input, fps: 0,
+      set onTick(f: (() => void) | null) { onTick = f; },
       get world() { return host?.world; },
       view: () => session.view(1).state,
       save: () => save,

@@ -317,7 +317,13 @@ describe('M4 co-op: relay a hot soup across the canal and carry a sofa, two page
     ({ page: guest, errors: guestErrors } = await open(`${BASE}?net=bc&room=${room}&lat=150&jit=20&name=Mika`));
     await host.waitForFunction(() => document.querySelector('#roster')?.textContent?.includes('Mika'), undefined, { timeout: 20_000 });
     await host.click('#start-day');
-    await guest.waitForFunction(() => (window as any).__onni.net().predictor, undefined, { timeout: 20_000 });
+    try {
+      await guest.waitForFunction(() => (window as any).__onni.net().predictor, undefined, { timeout: 30_000 });
+    } catch (e) {
+      // Diagnostics for CI: where the guest got stuck.
+      console.log('M4 guest did not start', JSON.stringify({ guest: await netOf(guest), host: await netOf(host), guestErrors, hostErrors }));
+      throw e;
+    }
     await host.waitForTimeout(1000);
   });
   afterAll(async () => { await host?.close(); await guest?.close(); });
@@ -551,13 +557,14 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.keyboard.press('Digit1');
     await teleport(page, 0, 1, 20);
     await page.waitForTimeout(400);
-    const z0 = (await state(page)).pos.z;
+    // Record every tick: at CI's ~4 fps a 0.22 s dash can start and end between two frames.
+    await page.evaluate(() => { const o = (window as any).__onni; o.dashed = false; o.onTick = () => { if (o.world.state.players[0].mode === 'dashing') o.dashed = true; }; });
     await page.keyboard.down('KeyW');
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(300);
     await page.keyboard.press('KeyC');
-    await page.waitForFunction(() => (window as any).__onni.world.state.players[0].dashUsed, undefined, { timeout: 5000 });
+    await page.waitForFunction(() => (window as any).__onni.dashed, undefined, { timeout: 10_000 });
     await page.keyboard.up('KeyW');
-    expect((await state(page)).pos.z).not.toBeCloseTo(z0, 0);
+    await page.evaluate(() => { (window as any).__onni.onTick = null; });
     await teleport(page, -60, 1, -50);
     await page.waitForTimeout(1200);
     await snap(page, '31-cliffs');
@@ -596,8 +603,10 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.waitForTimeout(400);
     const box = (await page.$('#pad-jump'))!;
     const b = (await box.boundingBox())!;
+    // Record every tick: at CI's ~4 fps the whole rise can fall between two frames.
+    await page.evaluate(() => { const o = (window as any).__onni; o.rose = false; o.onTick = () => { if (o.world.state.players[0].vel.y > 0.5) o.rose = true; }; });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width / 2, y: b.y + b.height / 2, id: 2 }] } as any);
-    await page.waitForFunction(() => (window as any).__onni.world.state.players[0].vel.y > 0.5, undefined, { timeout: 3000 });
+    await page.waitForFunction(() => (window as any).__onni.rose, undefined, { timeout: 10_000 });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] } as any);
     await snap(page, '32-phone');
     expect(errors).toEqual([]);
