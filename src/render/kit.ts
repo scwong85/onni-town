@@ -121,6 +121,7 @@ bool occluded(vec3 p) {
   float t = dot(p - uCam, ab) / dot(ab, ab);
   if (t < 0.0 || t > 0.985) return false;
   if (distance(p, uPlayer) < 1.7) return false;
+  if (p.y < uPlayer.y - 0.6) return false; // never cut the ground or anything below the courier's knees
   float d = distance(p, uCam + ab * t);
   float ring = 2.1 + 1.2 * t;
   if (d < ring * 0.62) return true;

@@ -39,7 +39,7 @@ export const STYLES: StyleDef[] = [
       sea: '#8fd0e4', hill: '#b4d8b0', water_a: '#86d3e8', water_b: '#bfeaf2',
     },
     outline: { thickness: 0.016, color: '#6c4c4a' },
-    post: { bloom: 0.38, bloomRadius: 0.85, bloomThreshold: 0.78, vignette: 0.28, tiltShift: 0.3, saturation: 1.06, contrast: 0.98, lift: '#fff2e0', grain: 0.025 },
+    post: { bloom: 0.38, bloomRadius: 0.85, bloomThreshold: 0.85, vignette: 0.28, tiltShift: 0.3, saturation: 1.06, contrast: 0.98, lift: '#fff2e0', grain: 0.025 },
     stops: stops([
       [0.0, '#8fcdf5', '#fff4dd', '#fffaf0', '#c9b9a8', '#fff3d6', 1.5, 1.35, 0.0],
       [0.5, '#7cc4f2', '#fdf0d8', '#ffffff', '#cdbfae', '#fff6e0', 1.7, 1.4, 0.0],
@@ -83,7 +83,7 @@ export const STYLES: StyleDef[] = [
       sea: '#5d8fb2', hill: '#7b9a86', water_a: '#5a8fb4', water_b: '#9cc6dc',
     },
     outline: { thickness: 0.012, color: '#3a2c3c' },
-    post: { bloom: 0.85, bloomRadius: 1.0, bloomThreshold: 0.6, vignette: 0.55, tiltShift: 1.0, saturation: 0.98, contrast: 1.04, lift: '#ffe2bc', grain: 0.04 },
+    post: { bloom: 0.85, bloomRadius: 1.0, bloomThreshold: 0.85, vignette: 0.55, tiltShift: 1.0, saturation: 0.98, contrast: 1.04, lift: '#ffe2bc', grain: 0.04 },
     stops: stops([
       [0.0, '#9bb9d6', '#ffe3bd', '#ffe8cc', '#9a8878', '#ffd9a0', 1.3, 1.1, 0.25],
       [0.5, '#8fb2d8', '#ffe0b4', '#ffe6c8', '#a09080', '#ffd89a', 1.5, 1.15, 0.2],

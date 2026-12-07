@@ -166,7 +166,18 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
   const pPos = new Float32Array(N * 3);
   const pSeed = Array.from({ length: N }, (_, i) => ({ x: ((i * 97) % 100) / 100, y: ((i * 53) % 100) / 100, z: ((i * 31) % 100) / 100 }));
   const pGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-  const pMat = new THREE.PointsMaterial({ size: 0.22, sizeAttenuation: true, transparent: true, depthWrite: false, fog: false });
+  // A soft round dot (points are square without a texture, which read as stray lights from afar).
+  const dot = (() => {
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const g = c.getContext('2d')!;
+    const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.45, 'rgba(255,255,255,0.8)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, 32, 32);
+    return new THREE.CanvasTexture(c);
+  })();
+  const pMat = new THREE.PointsMaterial({ size: 0.22, sizeAttenuation: true, transparent: true, depthWrite: false, fog: false, map: dot });
   const points = new THREE.Points(pGeo, pMat);
   points.frustumCulled = false;
   scene.add(points);
@@ -248,16 +259,20 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
       // particles
       if (style.particles !== 'none') {
         const fire = style.particles === 'fireflies';
+        // Fireflies only come out at dusk, and only close by: spread over 70 m they looked like stray lights
+        // across the whole town from a low camera.
+        const spread = fire ? 26 : 70;
         for (let i = 0; i < N; i++) {
           const s = pSeed[i]!;
-          const x = focus.x + (((s.x + (fire ? Math.sin(t * 0.3 + i) * 0.03 : t * 0.015)) % 1) - 0.5) * 70;
+          const x = focus.x + (((s.x + (fire ? Math.sin(t * 0.3 + i) * 0.03 : t * 0.015)) % 1) - 0.5) * spread;
           const y = fire ? 0.6 + s.y * 4 + Math.sin(t * 0.8 + i) * 0.4 : 14 - (((s.y + t * 0.05) % 1) * 14);
-          const z = focus.z + (((s.z + (fire ? Math.cos(t * 0.27 + i) * 0.03 : t * 0.008)) % 1) - 0.5) * 70;
+          const z = focus.z + (((s.z + (fire ? Math.cos(t * 0.27 + i) * 0.03 : t * 0.008)) % 1) - 0.5) * spread;
           pPos[i * 3] = x + (fire ? 0 : Math.sin(t * 0.9 + i) * 0.8); pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z;
         }
         pGeo.attributes.position!.needsUpdate = true;
-        pMat.opacity = fire ? Math.min(1, 0.15 + glow * 1.2) : 0.9;
-        pMat.size = fire ? 0.28 : 0.2;
+        pMat.opacity = fire ? Math.min(1, Math.max(0, glow - 0.15) * 1.6) : 0.9;
+        points.visible = !fire || pMat.opacity > 0.02;
+        pMat.size = fire ? 0.22 : 0.2;
       }
       // villagers: positions come from the sim's clock (Secret parcels care who is watching)
       villagers.forEach((v, i) => {
