@@ -12,6 +12,8 @@ export const Button = {
   PICK1: 1 << 8,
   PICK2: 1 << 9,
   PICK3: 1 << 10,
+  /** Gale dash (rank 5). */
+  DASH: 1 << 11,
 } as const;
 
 export interface InputFrame {

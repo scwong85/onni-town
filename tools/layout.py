@@ -23,14 +23,16 @@ def prop(kind, x, z, rot=0, y=0.0, scale=1.0, collide=None):
         colliders.append({'pos': [round(x, 2), h / 2, round(z, 2)], 'size': [round(w, 2), h, round(d, 2)]})
 
 
-def building(kind, x, z, rot=0):
-    prop(kind, x, z, rot, collide=FOOT[kind])
+def building(kind, x, z, rot=0, y=0.0):
+    prop(kind, x, z, rot, y=y, collide=FOOT[kind])
+    if y:
+        colliders[-1]['pos'][1] += y
     if kind in CHIM:
         w, d, fl = CHIM[kind]
         top = 0.5 + 2.5 * fl
         lx, lz = w * 0.27, -d * 0.18
         a = math.radians(rot)
-        emitters.append([round(x + lx * math.cos(a) + lz * math.sin(a), 2), round(top + 2.6, 2), round(z - lx * math.sin(a) + lz * math.cos(a), 2)])
+        emitters.append([round(x + lx * math.cos(a) + lz * math.sin(a), 2), round(y + top + 2.6, 2), round(z - lx * math.sin(a) + lz * math.cos(a), 2)])
 
 
 def tree(kind, x, z):
@@ -144,6 +146,48 @@ springboards = [[-6.5, 0, -19.6], [22, 0, 4], [-22, 0, 34], [0, 0, -66], [24, 0,
 for x, y, z in springboards:
     prop('springboard', x, z, 0, y=y)
 
+
+# ---- M9 districts (level boxes are added at the bottom). Hill east (rank 3), Lighthouse cliffs west (rank 4),
+# the Island south across the strait (rank 5).
+HILL_T1, HILL_T2, HILL_T3 = 1.8, 3.6, 5.4
+building('house_d', 70, -24, 0, y=HILL_T1)       # Liisa's farmhouse
+building('house_c', 94, -40, 0, y=HILL_T3)       # Tove's ski hut on the summit
+building('house_a', 58, -88, 90)                 # a cottage at the foot of the hill
+building('house_b', 88, -76, 0, y=HILL_T2)
+colliders.append({'pos': [84, HILL_T2 + 1.5, -24], 'size': [5, 3, 4]})  # the sauna (drawn by the renderer)
+for x, z, y in [(56, 4, 0), (60, -100, 0), (68, -60, HILL_T1), (72, -92, HILL_T1), (80, -50, HILL_T2), (96, -20, HILL_T2), (98, -90, HILL_T1), (90, -26, HILL_T2)]:
+    tree('tree_pine', x, z)
+    props[-1]['pos'][1] = y
+    colliders[-1]['pos'][1] += y
+for x, z, y in [(62, -5, 0), (62, -64.5, 0), (79, -32, HILL_T2), (89, -46, HILL_T3)]:
+    prop('lamp', x, z, 0, y=y)
+# Cliffs: a stone plateau (top 7.5) with ledges, a wall-kick chimney and the lighthouse on top
+CLIFF = 7.5
+colliders.append({'pos': [-90, CLIFF + 6, -66], 'size': [4, 12, 4]})  # the lighthouse tower (drawn by the renderer)
+building('house_d', -86, -86, 0, y=CLIFF)        # keeper's cottage
+building('house_a', -64, -100, 0)                # fishermen's huts at the foot of the cliffs
+building('house_c', -88, -10, 0)
+for x, z in [(-58, -4), (-96, 4), (-60, -78), (-70, -104)]:
+    tree('tree_pine', x, z)
+for x, z in [(-82, -40), (-96, -50), (-80, -92)]:
+    tree('tree_pine', x, z)
+    props[-1]['pos'][1] = CLIFF
+    colliders[-1]['pos'][1] += CLIFF
+for x, z in [(-56, -5), (-56, -64.5), (-62, -40)]:
+    prop('lamp', x, z)
+# the Island: cottages, a few trees, a lookout rock
+building('house_b', -10, 90, 0)
+building('house_d', 14, 92, 0)
+for x, z in [(-30, 96), (30, 96), (-4, 72), (32, 76), (-32, 70)]:
+    tree('tree_blossom' if rng.random() < 0.5 else 'tree_pine', x, z)
+for x, z in [(20, 66.6), (32, 66.6)]:
+    prop('lamp', x, z)
+for x, z in [(10, 72), (-14, 78)]:
+    prop('bench', x, z, 0)
+prop('signpost', 23, 48.6, 0)
+prop('signpost', 52, -4, 90)
+prop('signpost', -52, -4, -90)
+
 # boats on the canal
 boats = [(-22, -27, 90), (-6, -31, 80), (14, -26, 100), (28, -30, 90)]
 for x, z, r in boats:
@@ -192,12 +236,18 @@ def free(x, z):
         return False  # the stepped monument
     if -22 < z < -36 + 14 and False:
         return False
-    return (-48 < x < 48) and ((-20 < z < 48) or (-108 < z < -38))
+    if (-48 < x < 48) and ((-20 < z < 48) or (-108 < z < -38)):
+        return True
+    if 52 < x < 62 and -108 < z < 8:
+        return True  # foot of the hill
+    if -98 < x < -52 and -108 < z < 8 and not (x < -72 and -98 < z < -28):
+        return True  # below the cliffs
+    return -33 < x < 33 and 68 < z < 100
 scatter = []
 tries = 0
-while len(scatter) < 1500 and tries < 20000:
+while len(scatter) < 2300 and tries < 40000:
     tries += 1
-    x, z = rng.uniform(-48, 48), rng.uniform(-108, 48)
+    x, z = rng.uniform(-98, 98), rng.uniform(-108, 100)
     if free(x, z):
         scatter.append([round(x, 1), round(z, 1), 1 if rng.random() < 0.28 else 0, rng.randrange(4)])
 
@@ -216,6 +266,21 @@ lv['boxes'] += [G([-42, -0.5, -29], [6, 1, 14], 'wood'), G([35, 0.6, -93], [26, 
 for k in range(1, 5):  # stairs up the first terrace (west face x 22) and the second (south face z -89)
     lv['boxes'].append(G([22 - 0.7 * (5 - k) + 0.35, 0.12 * k, -84], [0.7, 0.24 * k, 4], 'stone'))
     lv['boxes'].append(G([33, (1.2 + 0.24 * k) / 2, -89 + 0.7 * (5 - k) - 0.35], [4, 1.2 + 0.24 * k, 0.7], 'stone'))
+# Hill: ground, three terraces, stairs (6 steps of 0.3 m) on the west faces
+lv['boxes'] += [G([75, -0.5, -50], [50, 1, 120], 'grass'), G([82, HILL_T1 / 2, -48], [36, HILL_T1, 96], 'grass'),
+                G([88, HILL_T2 / 2, -49], [24, HILL_T2, 70], 'grass'), G([93, HILL_T3 / 2, -51], [14, HILL_T3, 42], 'grass')]
+def stairs_x(face, z, base, out=[]):
+    for k in range(1, 7):
+        lv['boxes'].append(G([face - 0.6 * (6 - k) - 0.3, (base + 0.3 * k) / 2, z], [0.6, base + 0.3 * k, 4], 'stone'))
+stairs_x(64, -5, 0); stairs_x(64, -64.5, 0); stairs_x(76, -30, HILL_T1); stairs_x(86, -50, HILL_T2)
+# Cliffs: ground, plateau, ledges (2.5 m each: a double jump or a boost), a chimney pillar for wall kicks
+lv['boxes'] += [G([-75, -0.5, -50], [50, 1, 120], 'grass'), G([-88, CLIFF / 2, -63], [24, CLIFF, 66], 'stone'),
+                G([-71.5, 1.25, -52], [3, 2.5, 4], 'stone'), G([-74.5, 2.5, -52], [3, 5, 4], 'stone'),
+                G([-73, CLIFF / 2, -40], [1, CLIFF, 4], 'stone'), G([-73, CLIFF / 2, -78], [1, CLIFF, 4], 'stone')]
+# the Island: ground, stepping stones across the strait (x 26), a lookout rock
+lv['boxes'] += [G([0, -0.5, 84], [70, 1, 36], 'grass'), G([-28, 2, 82], [6, 4, 6], 'stone')]
+for z in (52.6, 57.2, 61.8):
+    lv['boxes'].append(G([26, -0.5, z], [2.6, 1, 2.6], 'stone'))
 V = lambda pos, size, mat: {'pos': pos, 'size': size, 'color': '#ffffff', 'mat': mat, 'visual': True}
 lv['boxes'] += [
     # central avenue, market square around the fountain, lanes in front of every row of doors, far-bank street
@@ -227,24 +292,58 @@ lv['boxes'] += [
     V([42, 0.02, -29], [6, 0.05, 14], 'wood2'), V([-42, 0.02, -29], [6, 0.05, 14], 'wood2'),
     V([0, 0.015, -64.5], [100, 0.05, 2.6], 'path'), V([0, 0.017, -82], [30, 0.05, 16], 'plaza'), V([0, 0.015, -69], [6, 0.05, 8], 'path'),
     V([0, 0.12, -22.15], [100, 0.3, 0.3], 'stone'), V([0, 0.12, -35.85], [100, 0.3, 0.3], 'stone'),
+    V([-88, CLIFF + 0.02, -63], [24, 0.05, 66], 'grass'),
+    V([56, 0.015, -5], [12, 0.05, 2.6], 'path'), V([56, 0.015, -64.5], [12, 0.05, 2.6], 'path'),
+    V([-56, 0.015, -5], [12, 0.05, 2.6], 'path'), V([-56, 0.015, -64.5], [12, 0.05, 2.6], 'path'),
+    V([26, 0.015, 45.5], [2.6, 0.05, 9], 'path'),
 ]
 lv['npcs'] = [
     {'id': 'aino_baker', 'pos': [0, 0, -9]}, {'id': 'old_bram', 'pos': [-14, 0, -12]}, {'id': 'mrs_pip', 'pos': [0, 0, -52]},
     {'id': 'halla_post', 'pos': [12.5, 0, -11.5]}, {'id': 'eino_fisher', 'pos': [5.8, 0, -21.3]}, {'id': 'saga_florist', 'pos': [-13.5, 0, 21]},
     {'id': 'ilmari_clock', 'pos': [0, 0, -90]}, {'id': 'kaisu_knit', 'pos': [38, 2.4, -95.5]}, {'id': 'vesa_teacher', 'pos': [-18.5, 0, -82]},
     {'id': 'noora_barista', 'pos': [14, 0, -52.5]},
+    {'id': 'liisa_hill', 'pos': [70, HILL_T1, -19.3]}, {'id': 'tove_skier', 'pos': [94, HILL_T3, -35.6]},
+    {'id': 'pekka_sauna', 'pos': [84, HILL_T2, -20.4]}, {'id': 'aarne_keeper', 'pos': [-84, CLIFF, -60]},
+    {'id': 'meri_painter', 'pos': [-62, 0, -18]}, {'id': 'olli_ferry', 'pos': [20, 0, 69.5]}, {'id': 'sanni_island', 'pos': [-10, 0, 94.4]},
 ]
 lv['spots'] = [[x, y, z] for x, y, z in [
     (-3, 0, 9), (3, 0, 9), (0, 0, 17), (-20, 0, 10), (20, 0, 10), (-24, 0, 35), (24, 0, 35), (-38, 0, -8), (38, 0, -8), (-40, 0, 24),
     (40, 0, 24), (8, 0, -9), (-30, 0, -42), (30, 0, -42), (-20, 0, -48), (20, 0, -48), (0, 0, -68), (-10, 0, -86), (10, 0, -86),
-    (-32, 0, -90), (18, 0, -92), (40, 1.2, -84), (-38, 0, -64), (34, 0, -64)]]
-lv['duoSpots'] = [[0, 0, 17], [-20, 0, 10], [30, 0, -42], [0, 0, -68], [20, 0, 10], [-30, 0, -42]]
+    (-32, 0, -90), (18, 0, -92), (40, 1.2, -84), (-38, 0, -64), (34, 0, -64),
+    (58, 0, -12), (68, HILL_T1, -42), (80, HILL_T2, -62), (92, HILL_T3, -62), (57, 0, -80), (72, HILL_T1, -84),
+    (-60, 0, -30), (-64, 0, -88), (-82, CLIFF, -45), (-95, CLIFF, -80), (-58, 0, -60),
+    (0, 0, 76), (-24, 0, 92), (24, 0, 88), (8, 0, 98)]]
+lv['duoSpots'] = [[0, 0, 17], [-20, 0, 10], [30, 0, -42], [0, 0, -68], [20, 0, 10], [-30, 0, -42], [57, 0, -40], [-60, 0, -44], [4, 0, 82]]
 lv['springboards'] = springboards
-lv['places'] = {'cafe': [14, 0, -57.5]}
+lv['places'] = {'cafe': [14, 0, -57.5], 'bakery': [-8, 0, 45], 'sauna': [84, HILL_T2, -24], 'ski_hill': [93, HILL_T3, -56],
+                'lighthouse': [-90, CLIFF, -66], 'ferry_pier': [26, 0, 58]}
+# Wind gusts: a rank-5 glider rides them upwards.
+lv['gusts'] = [{'pos': [-66, 7, -66], 'size': [5, 14, 5]}, {'pos': [-22, 6, 74], 'size': [5, 12, 5]}, {'pos': [-20, 5, -2], 'size': [5, 10, 5]}]
+# Districts: a closed district is walled off (tall invisible walls; the renderer draws a gate on each path).
+lv['districts'] = [
+    {'id': 'oldtown', 'name': 'Old Town', 'rank': 2, 'walls': [{'pos': [0, 5, -22.4], 'size': [100, 10, 0.3]}], 'gates': [[42, 0, -22.4, 0], [-42, 0, -22.4, 0]]},
+    {'id': 'hill', 'name': 'the Hill', 'rank': 3, 'walls': [{'pos': [50.2, 6, -30], 'size': [0.4, 12, 160]}], 'gates': [[50.2, 0, -5, 90], [50.2, 0, -64.5, 90]]},
+    {'id': 'cliffs', 'name': 'the Lighthouse cliffs', 'rank': 4, 'walls': [{'pos': [-50.2, 6, -30], 'size': [0.4, 12, 160]}], 'gates': [[-50.2, 0, -5, 90], [-50.2, 0, -64.5, 90]]},
+    {'id': 'island', 'name': 'the Island', 'rank': 5, 'walls': [{'pos': [0, 6, 50.2], 'size': [100, 12, 0.4]}], 'gates': [[26, 0, 50.2, 0]]},
+]
+# Heart shortcuts (3 hearts with an NPC): extra walkable boxes while anyone in the room has them.
+W = lambda pos, size, mat='wood': {'pos': pos, 'size': size, 'color': '#ffffff', 'mat': mat}
+lv['shortcuts'] = {
+    'bram_plank': {'name': "Bram's plank", 'boxes': [W([-15, -0.3, -29], [2.4, 0.6, 14.6])]},
+    'eino_jetty': {'name': "Eino's jetty", 'boxes': [W([21, -0.3, -29], [2.4, 0.6, 14.6])]},
+    'kaisu_steps': {'name': "Kaisu's steps", 'boxes': [W([40, 0.15 * k, -78 + 0.7 * (5 - k) - 0.35], [4, 0.3 * k, 0.7], 'stone') for k in range(1, 5)]},
+    'aarne_ladder': {'name': "The keeper's stair", 'boxes': [W([-82, 0.15 * k, -30 + 0.6 * (25 - k) + 0.3], [3, 0.3 * k, 0.6], 'stone') for k in range(1, 26)]},
+}
+lv['projectBoxes'] = {'ferry_pier': [W([26, -0.3, 58], [4, 0.6, 16.6])]}
 # sanity: every spot and home is on the ground and clear of colliders
 def clear(x, z, r=0.9):
     return all(not (abs(x - c['pos'][0]) < c['size'][0] / 2 + r and abs(z - c['pos'][2]) < c['size'][2] / 2 + r) for c in colliders)
 for x, y, z in lv['spots'] + lv['duoSpots'] + [n['pos'] for n in lv['npcs']]:
     assert clear(x, z), (x, z)
+# NPC homes far enough apart that a Secret hand-off can happen unseen
+for a in lv['npcs']:
+    for b in lv['npcs']:
+        if a is not b:
+            assert math.hypot(a['pos'][0] - b['pos'][0], a['pos'][2] - b['pos'][2]) > 7, (a['id'], b['id'])
 json.dump(lv, open('src/data/testIsland.json', 'w'), indent=1)
 print(len(props), 'props', len(colliders), 'colliders', len(emitters), 'chimneys')

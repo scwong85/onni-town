@@ -1,19 +1,25 @@
-import { npcDefs } from '../sim/content';
+import { npcDefs, type Look } from '../sim/content';
 import type { InputFrame } from '../sim/input';
 import type { MoveMode, Scene } from '../sim/players';
 import type { Vec3 } from '../sim/types';
 import type { DayPlan } from '../sim/dayplan';
 import type { DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
 // ---- Reliable channel: small JSON messages ------------------------------------------------------
 
-export interface RosterEntry { id: number; name: string; rank: number }
+export interface RosterEntry { id: number; name: string; rank: number; look?: Look }
 /** What a courier's save says about them (sent on join and whenever it changes between days). */
-export interface Profile { rank: number; rankTest: boolean }
+export interface Profile {
+  rank: number; rankTest: boolean;
+  /** Equipped cosmetics. */
+  look?: Look;
+  /** Heart unlocks: `shortcut:<id>` and `stamp:<id>`. */
+  unlocks?: string[];
+}
 
 export type ReliableMsg =
   | { t: 'hello'; v: number; name: string; profile: Profile }
@@ -56,6 +62,13 @@ export interface SnapPlayer {
   boosting: boolean;
   /** 0..1 */
   throwCharge: number;
+  airJumpUsed: boolean;
+  wallTime: number;
+  wallNx: number;
+  wallNz: number;
+  dashTime: number;
+  dashUsed: boolean;
+  dashHeldPrev: boolean;
 }
 
 export interface SnapParcel {
@@ -65,6 +78,7 @@ export interface SnapParcel {
   delivered: boolean;
   flying: boolean;
   pet: boolean;
+  cart: boolean;
   condition: number;
   temperature: number;
   pos: Vec3;
@@ -89,7 +103,10 @@ const q16 = (v: number) => Math.max(-32768, Math.min(32767, Math.round(v * POS_S
 const qTime = (v: number) => Math.max(0, Math.min(255, Math.round(v * TIME_SCALE)));
 const npcIndex = (id: string) => Math.max(0, npcDefs.findIndex((n) => n.id === id));
 
-const PLAYER_BYTES = 27;
+const PLAYER_BYTES = 31;
+/** Dash time (-cooldown..+dash) is sent offset and scaled into a u8. */
+const DASH_OFFSET = 0.3, DASH_SCALE = 400;
+const WALL_SCALE = 1000;
 const PARCEL_BYTES = 12;
 const SNAP_HEADER = 10;
 const PET_BYTES = 9;
@@ -111,7 +128,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     for (const n of [p.pos.x, p.pos.y, p.pos.z, p.vel.x, p.vel.y, p.vel.z]) { v.setInt16(o, q16(n)); o += 2; }
     const f = ((p.facing + Math.PI) / (2 * Math.PI)) % 1;
     v.setUint16(o, Math.round((f < 0 ? f + 1 : f) * 65535)); o += 2;
-    v.setUint8(o++, MODES.indexOf(p.mode) | (p.grounded ? 4 : 0) | (p.jumpHeldPrev ? 8 : 0) | (p.scene ? 16 : 0) | (p.boosting ? 32 : 0));
+    v.setUint8(o++, Math.max(0, MODES.indexOf(p.mode)) | (p.grounded ? 4 : 0) | (p.jumpHeldPrev ? 8 : 0) | (p.scene ? 16 : 0) | (p.boosting ? 32 : 0));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, p.throwCharge)) * 255));
     v.setUint8(o++, qTime(p.coyote));
     v.setUint8(o++, qTime(p.jumpBuffer));
@@ -119,12 +136,17 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, p.scene ? p.scene.stars : 0);
     v.setUint8(o++, p.scene ? p.scene.line : 0);
     v.setUint8(o++, p.scene ? p.scene.lineCount : 0);
+    v.setUint8(o++, (p.airJumpUsed ? 1 : 0) | (p.dashUsed ? 2 : 0) | (p.mode === 'dashing' ? 4 : 0) | (p.dashHeldPrev ? 8 : 0));
+    v.setUint8(o++, Math.max(0, Math.min(255, Math.round((p.dashTime + DASH_OFFSET) * DASH_SCALE))));
+    v.setUint8(o++, Math.max(0, Math.min(255, Math.round(p.wallTime * WALL_SCALE))));
+    const wa = ((Math.atan2(p.wallNx, p.wallNz) + Math.PI) / (2 * Math.PI)) % 1;
+    v.setUint8(o++, Math.round(wa * 255));
   }
   for (const c of s.parcels) {
     v.setUint8(o++, c.uid);
     v.setUint8(o++, c.holder ?? 255);
     v.setUint8(o++, c.holder2 ?? 255);
-    v.setUint8(o++, (c.delivered ? 1 : 0) | (c.flying ? 2 : 0) | (c.pet ? 4 : 0));
+    v.setUint8(o++, (c.delivered ? 1 : 0) | (c.flying ? 2 : 0) | (c.pet ? 4 : 0) | (c.cart ? 8 : 0));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.condition)) * 255));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.temperature)) * 255));
     for (const n of [c.pos.x, c.pos.y, c.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
@@ -160,9 +182,15 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const coyote = v.getUint8(o++) / TIME_SCALE;
     const jumpBuffer = v.getUint8(o++) / TIME_SCALE;
     const npcIdx = v.getUint8(o++), stars = v.getUint8(o++), line = v.getUint8(o++), lineCount = v.getUint8(o++);
+    const f2 = v.getUint8(o++);
+    const dashTime = v.getUint8(o++) / DASH_SCALE - DASH_OFFSET;
+    const wallTime = v.getUint8(o++) / WALL_SCALE;
+    const wa = (v.getUint8(o++) / 255) * 2 * Math.PI - Math.PI;
     players.push({
       id, ack, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, vel: { x: n[3]!, y: n[4]!, z: n[5]! }, facing,
-      mode: MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
+      airJumpUsed: (f2 & 1) !== 0, dashUsed: (f2 & 2) !== 0, dashHeldPrev: (f2 & 8) !== 0, dashTime, wallTime,
+      wallNx: Math.sin(wa), wallNz: Math.cos(wa),
+      mode: f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
       coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge,
       scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount } : null,
     });
@@ -176,7 +204,7 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
     parcels.push({
       uid, holder: holder === 255 ? null : holder, holder2: holder2 === 255 ? null : holder2,
-      delivered: (pf & 1) !== 0, flying: (pf & 2) !== 0, pet: (pf & 4) !== 0, condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
+      delivered: (pf & 1) !== 0, flying: (pf & 2) !== 0, pet: (pf & 4) !== 0, cart: (pf & 8) !== 0, condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
     });
   }
   let pet: SnapPet | null = null;

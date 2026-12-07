@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyDay, freshSave } from '../src/save/save';
+import { isDuo } from '../src/sim/carry';
 import { DAY_SECONDS } from '../src/sim/day';
 import { dayRating, planDay } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
@@ -70,12 +71,13 @@ describe('M7 first playable town', () => {
       delivered++;
       tickAs(w, 0, { buttons: Button.PICK1 }); tickAs(w, 0);
     }
-    expect(delivered).toBe(plan.parcels.length); // solo days have no two-person parcels
+    expect(plan.parcels.some((p) => isDuo(p.defId))).toBe(true); // solo days have one, on the hand cart
+    expect(delivered).toBe(plan.parcels.length);
     while (w.state.day.phase === 'playing') tickAs(w, 0);
     const r = dayResults(w.state);
     expect(r.deliveredCount).toBe(plan.parcels.length);
     expect(dayRating(r.stars, plan.starsForThree)).toBeGreaterThanOrEqual(2);
     expect(w.state.players[0]!.stamps.length).toBeGreaterThanOrEqual(2);
-    expect(level.npcs).toHaveLength(10);
+    expect(level.npcs).toHaveLength(17);
   }, 120_000);
 });

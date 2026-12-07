@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { isDuo } from '../sim/carry';
-import { getNpcDef, isAvailable } from '../sim/content';
+import { getCosmetic, getNpcDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
 import type { WorldEvent } from '../sim/world';
 import { createDressing } from './dressing';
 import { dayFraction } from '../sim/day';
+import { TICK_RATE } from '../sim/constants';
 import { level } from '../sim/level';
 import type { Vec3 } from '../sim/types';
 import type { ViewState } from '../sim/view';
@@ -24,18 +25,33 @@ const npcOutfit = (id: string): Outfit => {
   return { coat: look.coat, hair: look.hair, scarf: '#fff1dc', trim: '#fff6e6' };
 };
 
+/** A courier's outfit: their player colour, with cosmetics on top. */
+const lookOutfit = (id: number, look: Look | undefined): Outfit => {
+  const o: Outfit = { coat: PLAYER_COLORS[id % PLAYER_COLORS.length], scarf: PLAYER_SCARVES[id % PLAYER_SCARVES.length] };
+  const coat = getCosmetic(look?.outfit), hat = getCosmetic(look?.hat), bag = getCosmetic(look?.satchel), umb = getCosmetic(look?.umbrella);
+  if (coat) { o.coat = coat.colors[0]; o.trim = coat.colors[1]; }
+  if (hat) o.hat = { id: hat.id, colors: hat.colors };
+  if (bag) o.satchel = bag.colors[0];
+  if (umb) { o.umbrellaA = umb.colors[0]; o.umbrellaB = umb.colors[1]; }
+  return o;
+};
+const lookKey = (look: Look | undefined) => (look ? Object.entries(look).sort().map((e) => e.join('=')).join(',') : '');
+const NPC_YAW: Record<string, number> = { eino_fisher: Math.PI, vesa_teacher: -Math.PI / 2, olli_ferry: Math.PI, meri_painter: Math.PI / 2 };
+
 export interface RendererOptions {
   assets: Assets;
   style: string;
   /** Shadows and post-processing (bloom, tilt-shift, grade). Off for the software-GL test runs. */
   quality: 'high' | 'low';
+  /** Device pixel ratio cap (phones render at a lower one). */
+  maxPixelRatio?: number;
 }
 
 /** Reads view state only; never mutates the sim. */
 export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const high = opts.quality === 'high';
   const renderer = new THREE.WebGLRenderer({ antialias: !high, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, opts.maxPixelRatio ?? 2));
   renderer.shadowMap.enabled = high;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
@@ -56,12 +72,17 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const town = buildTown(scene, kit, opts.assets, { shadows: high });
 
   const characters = new Map<number, Character>();
-  const characterFor = (id: number) => {
+  const characterKeys = new Map<number, string>();
+  /** A courier's character, rebuilt when their cosmetics change. */
+  const characterFor = (id: number, look?: Look) => {
     let c = characters.get(id);
+    const k = lookKey(look);
+    if (c && look !== undefined && characterKeys.get(id) !== k) { scene.remove(c.group); c = undefined; }
     if (!c) {
-      c = new Character(kit, opts.assets, { coat: PLAYER_COLORS[id % PLAYER_COLORS.length], scarf: PLAYER_SCARVES[id % PLAYER_SCARVES.length] });
+      c = new Character(kit, opts.assets, lookOutfit(id, look));
       scene.add(c.group);
       characters.set(id, c);
+      characterKeys.set(id, k);
     }
     return c;
   };
@@ -82,27 +103,50 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     const c = new Character(kit, opts.assets, npcOutfit(n.id));
     scene.add(c.group);
     // Face the street: toward the nearest open side (most homes have their door facing +z).
-    const yaw = n.id === 'eino_fisher' ? Math.PI : n.id === 'vesa_teacher' ? -Math.PI / 2 : 0;
+    const yaw = NPC_YAW[n.id] ?? 0;
     return { def: n, character: c, yaw };
   });
   const dressing = createDressing(scene, kit, opts.assets);
 
-  // The solo courier's seal pup.
+  // The solo courier's pet: the seal pup (Blender) or the harbour cat (built here).
   const petSrc = opts.assets.town.get('seal');
-  const pet = petSrc ? petSrc.clone(true) : new THREE.Group();
-  if (petSrc) kit.skin(pet, {}, 0.8);
-  pet.visible = false;
-  scene.add(pet);
+  const seal = petSrc ? petSrc.clone(true) : new THREE.Group();
+  if (petSrc) kit.skin(seal, {}, 0.8);
+  const cat = makeCat(kit);
+  seal.visible = false; cat.visible = false;
+  scene.add(seal, cat);
   let petYaw = 0;
 
-  // Kick-sled under a courier who is sledding.
+  // Kick-sled under a courier who is sledding (coloured by their sled cosmetic).
   const sledGeo = new THREE.BoxGeometry(0.7, 0.08, 1.5);
-  const sledMat = kit.variant('#9a6b48');
-  const sleds = new Map<number, THREE.Mesh>();
-  const sledFor = (id: number) => {
+  const sleds = new Map<number, { mesh: THREE.Mesh; key: string }>();
+  const sledFor = (id: number, look?: Look) => {
+    const hex = getCosmetic(look?.sled)?.colors[0] ?? '#9a6b48';
     let s = sleds.get(id);
-    if (!s) { s = new THREE.Mesh(sledGeo, sledMat); s.add(new THREE.Mesh(kit.hull(sledGeo), kit.outlineMaterial(0.8))); scene.add(s); sleds.set(id, s); }
-    return s;
+    if (s && s.key !== hex) { scene.remove(s.mesh); s = undefined; }
+    if (!s) {
+      const mesh = new THREE.Mesh(sledGeo, kit.variant(hex));
+      mesh.add(new THREE.Mesh(kit.hull(sledGeo), kit.outlineMaterial(0.8)));
+      scene.add(mesh);
+      s = { mesh, key: hex };
+      sleds.set(id, s);
+    }
+    return s.mesh;
+  };
+  // The solo courier's hand cart (two-person parcels).
+  const carts = new Map<number, THREE.Group>();
+  const cartFor = (uid: number) => {
+    let c = carts.get(uid);
+    if (!c) { c = makeCart(kit); scene.add(c); carts.set(uid, c); }
+    return c;
+  };
+  // Gale dash: a short wind trail behind the courier.
+  const trailMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5, depthWrite: false });
+  const trails = new Map<number, THREE.Mesh>();
+  const trailFor = (id: number) => {
+    let t = trails.get(id);
+    if (!t) { t = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.4, 10, 1, true).rotateX(-Math.PI / 2), trailMat); scene.add(t); trails.set(id, t); }
+    return t;
   };
 
   // One mesh per parcel (created lazily from its type), plus a bobbing beacon per parcel for the next objective.
@@ -148,6 +192,22 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       g.add(box(0.5, 0.6, 0.3, '#9a6b48', 0.3), cyl(0.18, 0.05, '#fffaf0', 0.36, 0, 0.16).rotateX(Math.PI / 2));
     } else if (defId === 'soup') {
       g.add(solid(new THREE.CylinderGeometry(0.24, 0.2, 0.3, 14), '#e08a3c', [0, 0.15, 0]), solid(new THREE.CylinderGeometry(0.25, 0.25, 0.06, 14), '#f2d3a0', [0, 0.33, 0]));
+    } else if (defId === 'love_letter') {
+      g.add(box(0.46, 0.06, 0.32, '#ffe3ec', 0.05), solid(new THREE.SphereGeometry(0.07, 8, 6).scale(1, 0.5, 1), '#d9506a', [0, 0.1, 0]));
+    } else if (defId === 'secret_gift') {
+      g.add(box(0.42, 0.36, 0.42, '#4a4a7a', 0.18), box(0.44, 0.38, 0.08, '#ffd166', 0.19), box(0.08, 0.38, 0.44, '#ffd166', 0.19));
+    } else if (defId === 'telescope') {
+      g.add(solid(new THREE.CylinderGeometry(0.16, 0.24, 1.8, 14).rotateZ(Math.PI / 2), '#c9a06a', [0, 0.35, 0]), box(1.2, 0.12, 0.5, '#6b4a3a', 0.08));
+    } else if (defId === 'cinnamon_buns') {
+      g.add(box(0.56, 0.06, 0.4, '#9a6b48', 0.03), ball(0.12, '#d99a5a', 0.14, -0.14), ball(0.12, '#d99a5a', 0.14, 0.12), ball(0.12, '#c98a4a', 0.14, 0, 0.1));
+    } else if (defId === 'sauna_whisk') {
+      g.add(solid(new THREE.ConeGeometry(0.22, 0.5, 8).rotateZ(Math.PI / 2), '#6aa84f', [0.1, 0.18, 0]), box(0.3, 0.06, 0.06, '#9a6b48', 0.18, -0.3));
+    } else if (defId === 'ski_wax') {
+      g.add(box(0.36, 0.2, 0.24, '#6fa8dc', 0.1), box(0.38, 0.05, 0.26, '#ffffff', 0.21));
+    } else if (defId === 'lantern_oil') {
+      g.add(cyl(0.16, 0.42, '#e0b040', 0.21), cyl(0.05, 0.12, '#4a4a5a', 0.48));
+    } else if (defId === 'fish_crate') {
+      g.add(box(0.8, 0.4, 0.55, '#b08b62', 0.2), solid(new THREE.SphereGeometry(0.16, 8, 6).scale(1.8, 0.6, 0.8), '#8fb0c8', [0, 0.44, 0]));
     } else if (defId === 'sofa') {
       g.add(box(1.9, 0.4, 0.8, '#9b6b8e', 0.3), box(1.9, 0.5, 0.2, '#84587a', 0.7).translateZ(-0.3), box(0.2, 0.5, 0.8, '#84587a', 0.55, -0.85), box(0.2, 0.5, 0.8, '#84587a', 0.55, 0.85));
     } else {
@@ -202,12 +262,15 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       state.players.forEach((p, i) => {
         const pos = positions[i] ?? p.pos;
         present.add(p.id);
-        const c = characterFor(p.id);
+        const c = characterFor(p.id, p.look ?? {});
         c.group.visible = true;
         c.update(p, pos, dt);
-        const sled = sledFor(p.id);
+        const sled = sledFor(p.id, p.look);
         sled.visible = p.mode === 'sledding';
         if (sled.visible) { sled.position.set(pos.x, pos.y - 0.86, pos.z); sled.rotation.y = c.group.rotation.y; }
+        const trail = trailFor(p.id);
+        trail.visible = p.mode === 'dashing';
+        if (trail.visible) { trail.position.set(pos.x - Math.sin(p.facing) * 1.3, pos.y, pos.z - Math.cos(p.facing) * 1.3); trail.rotation.y = p.facing; }
         if (p.id === localId) {
           const duo = state.parcels.some((q) => !q.delivered && (q.holder === localId || q.holder2 === localId) && isDuo(q.defId));
           follow.update(pos, p.mode === 'gliding' || duo, dt);
@@ -220,9 +283,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       kit.setGlow(glow);
       kit.occ.uCam.value.copy(follow.camera.position);
       kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
-      town.update(dt, focus, glow, style);
+      town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined);
       dressing.setPlan(state.plan, sky);
       dressing.update(dt, time, focus);
+      const pet = state.plan?.petKind === 'cat' ? cat : seal;
+      (pet === cat ? seal : cat).visible = false;
       if (state.pet) {
         pet.visible = true;
         const hop = state.pet.moving ? Math.abs(Math.sin(time * 12)) * 0.12 : 0;
@@ -234,6 +299,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       } else pet.visible = false;
       const restored = state.plan?.restored ?? [];
       for (const [id, c] of characters) if (!present.has(id)) c.group.visible = false;
+      for (const [id, t] of trails) if (!present.has(id)) t.visible = false;
       for (const n of npcs) {
         n.character.group.visible = isAvailable(getNpcDef(n.def.id), restored);
         if (n.character.group.visible) n.character.placeIdle({ x: n.def.pos[0], y: n.def.pos[1], z: n.def.pos[2] }, n.yaw, dt);
@@ -266,6 +332,17 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         } else if (pr.pet && state.pet) {
           mesh.position.set(state.pet.pos.x, state.pet.pos.y + 0.95, state.pet.pos.z);
           mesh.scale.setScalar(0.8);
+        } else if ((a ?? b) && pr.cart) {
+          // Pushed on the hand cart in front of the courier.
+          const holder = (a ?? b)!;
+          const c = characterFor(holder.id).group.position;
+          const cart = cartFor(pr.uid);
+          cart.visible = true;
+          cart.position.set(c.x + Math.sin(holder.facing) * 1.25, c.y - 0.86, c.z + Math.cos(holder.facing) * 1.25);
+          cart.rotation.y = holder.facing;
+          mesh.position.set(cart.position.x, cart.position.y + 0.5, cart.position.z);
+          mesh.rotation.y = holder.facing + Math.PI / 2;
+          mesh.scale.setScalar(0.75);
         } else if (a ?? b) {
           const holder = (a ?? b)!;
           const c = characterFor(holder.id).group.position;
@@ -275,6 +352,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           mesh.position.set(pr.pos.x, pr.pos.y, pr.pos.z);
           if (pr.flying) { mesh.rotation.x = time * 9; mesh.position.y += 0.2; }
         }
+        const cart = carts.get(pr.uid);
+        if (cart && !(pr.cart && !pr.delivered)) cart.visible = false;
         const beacon = beaconFor(pr.uid);
         beacon.visible = false;
         beacon.rotation.y = time * 2;
@@ -293,4 +372,49 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       if (post) post.render(time); else renderer.render(scene, follow.camera);
     },
   };
+}
+
+/** The harbour cat (a pet cosmetic), built from primitives. */
+function makeCat(kit: Kit): THREE.Group {
+  const g = new THREE.Group();
+  const fur = '#e8a05a', light = '#fff1dc';
+  const part = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number) => {
+    const m = new THREE.Mesh(geo, kit.variant(hex));
+    m.position.set(x, y, z);
+    m.add(new THREE.Mesh(kit.hull(geo), kit.outlineMaterial(0.8)));
+    g.add(m);
+    return m;
+  };
+  part(new THREE.SphereGeometry(0.22, 12, 8).scale(0.8, 0.75, 1.3), fur, 0, 0.26, 0);
+  part(new THREE.SphereGeometry(0.17, 12, 8), fur, 0, 0.45, 0.26);
+  part(new THREE.SphereGeometry(0.08, 8, 6), light, 0, 0.41, 0.4);
+  for (const sx of [-1, 1]) {
+    part(new THREE.ConeGeometry(0.06, 0.12, 4), fur, sx * 0.09, 0.62, 0.24);
+    part(new THREE.CylinderGeometry(0.04, 0.04, 0.18, 6), light, sx * 0.08, 0.09, 0.15);
+    part(new THREE.CylinderGeometry(0.04, 0.04, 0.18, 6), light, sx * 0.08, 0.09, -0.15);
+  }
+  const tail = part(new THREE.CylinderGeometry(0.035, 0.03, 0.42, 6), fur, 0, 0.42, -0.32);
+  tail.rotation.x = -0.6;
+  return g;
+}
+
+/** A wooden hand cart (two wheels, a handle). Feet-level origin, facing +z. */
+function makeCart(kit: Kit): THREE.Group {
+  const g = new THREE.Group();
+  const part = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number) => {
+    const m = new THREE.Mesh(geo, kit.variant(hex));
+    m.position.set(x, y, z);
+    m.add(new THREE.Mesh(kit.hull(geo), kit.outlineMaterial(0.8)));
+    g.add(m);
+    return m;
+  };
+  part(new THREE.BoxGeometry(1.1, 0.1, 1.3), '#b08b62', 0, 0.45, 0);
+  for (const sx of [-1, 1]) {
+    part(new THREE.BoxGeometry(0.06, 0.25, 1.3), '#9a6b48', sx * 0.55, 0.6, 0);
+    const w = part(new THREE.CylinderGeometry(0.3, 0.3, 0.08, 14).rotateZ(Math.PI / 2), '#6b4a3a', sx * 0.62, 0.3, 0.1);
+    void w;
+    part(new THREE.BoxGeometry(0.06, 0.06, 0.7), '#9a6b48', sx * 0.35, 0.7, -0.95);
+  }
+  part(new THREE.BoxGeometry(0.76, 0.06, 0.06), '#9a6b48', 0, 0.7, -1.3);
+  return g;
 }

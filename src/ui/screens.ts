@@ -1,9 +1,9 @@
-import { getNpcDef } from '../sim/content';
+import { COSMETIC_SLOTS, cosmeticDefs, getNpcDef, type CosmeticSlot } from '../sim/content';
 import { dayRating, EVENT_INFO, WEATHER_INFO, type DayEvent, type Weather } from '../sim/dayplan';
 import type { ViewState } from '../sim/view';
 import { dayResults } from '../sim/world';
 import {
-  buyRankTest, heartsFor, MAX_HEARTS, PROJECTS, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
+  buyCosmetic, buyRankTest, equipCosmetic, heartsFor, MAX_HEARTS, PROJECTS, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
 } from '../save/save';
 
 const el = (html: string, cls = 'ui screen', id?: string): HTMLDivElement => {
@@ -173,11 +173,24 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
     const rankBlock = sm.rankedUp
       ? `<p class="good" id="ranked-up">Promoted to <b>${RANK_NAMES[sm.rankedUp]}</b>! New: ${RANK_UNLOCKS[sm.rankedUp]}.</p>`
       : save.rankTest ? '<p class="muted">Your rank test letter waits at the post office tomorrow. Deliver it to rank up.</p>'
-      : cost ? `<button class="btn small" id="rank-btn" ${save.warmth < cost ? 'disabled' : ''}>Take the ${RANK_NAMES[nextRank]} test (${cost} Warmth)</button><p class="muted">Unlocks the ${RANK_UNLOCKS[nextRank]}.</p>` : '<p class="muted">Top rank reached.</p>';
+      : cost ? `<button class="btn small" id="rank-btn" ${save.warmth < cost ? 'disabled' : ''}>Take the ${RANK_NAMES[nextRank]} test (${cost} Warmth)</button><p class="muted">Unlocks: ${RANK_UNLOCKS[nextRank]}.</p>` : '<p class="muted">Top rank reached.</p>';
     const board = PROJECTS.map((p) => {
       const done = save.town.restored.includes(p.id);
+      const locked = save.rank < p.rank;
       return `<div class="project"><b>${p.name}</b> ${done ? '<span class="good" id="restored-' + p.id + '">restored</span>' : ''}<p class="muted">${p.blurb}</p>
-        ${!done && o.host ? `<button class="btn small" id="restore-${p.id}" ${save.warmth < p.cost ? 'disabled' : ''}>Restore (${p.cost} Warmth)</button>` : ''}</div>`;
+        ${!done && o.host ? (locked ? `<p class="muted">${p.district} opens at ${RANK_NAMES[p.rank]} rank.</p>` : `<button class="btn small" id="restore-${p.id}" ${save.warmth < p.cost ? 'disabled' : ''}>Restore (${p.cost} Warmth)</button>`) : ''}</div>`;
+    }).join('');
+    const shop = COSMETIC_SLOTS.map((slot) => {
+      const items = cosmeticDefs.filter((c) => c.slot === slot).map((c) => {
+        const owned = c.cost === 0 || save.cosmetics.owned.includes(c.id);
+        const worn = save.cosmetics.equipped[slot] === c.id || (slot === 'pet' && !save.cosmetics.equipped.pet && c.id === 'pet_seal');
+        const sw = c.colors.map((h) => `<i class="sw" style="background:${h}"></i>`).join('');
+        const btn = owned
+          ? `<button class="btn tiny${worn ? ' on' : ''}" id="wear-${c.id}">${worn ? 'Wearing' : 'Wear'}</button>`
+          : `<button class="btn tiny" id="buy-${c.id}" ${save.coins < c.cost ? 'disabled' : ''}>${c.cost} Coins</button>`;
+        return `<div class="item">${sw}<span>${c.name}</span>${btn}</div>`;
+      }).join('');
+      return `<div class="slot"><b>${SLOT_NAMES[slot]}</b>${items}</div>`;
     }).join('');
     root.innerHTML = `<div class="card wide">
       <h2>Evening at the post office</h2>
@@ -189,11 +202,21 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       <h3>Town restoration</h3>
       ${o.host ? '' : '<p class="muted">The town belongs to the host\'s save; restore places in your own games.</p>'}
       ${board}
+      <h3>The outfitter <span class="muted">(spend Coins)</span></h3>
+      <div class="shop">${shop}</div>
       <p class="muted" id="eve-status">${status}</p>
       ${o.nextLabel ? `<button class="btn" id="next-day">${o.nextLabel}</button>` : ''}
     </div>`;
     root.querySelector('#rank-btn')?.addEventListener('click', () => { const s = buyRankTest(save); if (s) { save = s; o.onChange(s); render(); } });
     for (const p of PROJECTS) root.querySelector(`#restore-${p.id}`)?.addEventListener('click', () => { const s = restore(save, p.id); if (s) { save = s; o.onChange(s); render(); } });
+    const apply = (s: PlayerSave | null) => { if (s) { save = s; o.onChange(s); const top = root.querySelector('.card')?.scrollTop ?? 0; render(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; } };
+    for (const c of cosmeticDefs) {
+      root.querySelector(`#buy-${c.id}`)?.addEventListener('click', () => apply(buyCosmetic(save, c.id)));
+      root.querySelector(`#wear-${c.id}`)?.addEventListener('click', () => {
+        if (c.slot === 'pet' && (save.cosmetics.equipped.pet ?? 'pet_seal') === c.id) return; // always bring a pet
+        apply(equipCosmetic(save, c.id));
+      });
+    }
     root.querySelector('#next-day')?.addEventListener('click', () => o.onNext());
   };
   render();
@@ -202,5 +225,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
     setStatus: (t) => { status = t; const n = root.querySelector('#eve-status'); if (n) n.textContent = t; },
   };
 }
+
+const SLOT_NAMES: Record<CosmeticSlot, string> = { outfit: 'Coat', hat: 'Hat', satchel: 'Satchel', umbrella: 'Umbrella', sled: 'Kick-sled', pet: 'Pet (solo days)' };
 
 export { heartsFor };

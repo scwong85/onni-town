@@ -13,13 +13,15 @@ export function tickAs(w: World, id: number, f: Partial<InputFrame> = {}): void 
 const press = (w: World, id: number, bit: number) => { tickAs(w, id, { buttons: bit }); tickAs(w, id); };
 
 /**
- * Test bot: teleports to a single-courier parcel, picks it up, teleports to the recipient's door, hands it
+ * Test bot: teleports to a single-courier parcel (or a cart parcel when alone), picks it up, teleports to the recipient's door, hands it
  * over and clicks through the dialogue. Returns whether the parcel was delivered.
  */
 export function botDeliver(w: World, id: number, uid: number): boolean {
   const s = w.state;
   const parcel = s.parcels.find((p) => p.uid === uid);
-  if (!parcel || parcel.delivered || isDuo(parcel.defId) || s.day.phase !== 'playing') return false;
+  if (!parcel || parcel.delivered || s.day.phase !== 'playing') return false;
+  // Two-person parcels only alone (they go on the hand cart).
+  if (isDuo(parcel.defId) && s.players.filter((q) => q.active).length > 1) return false;
   const p = s.players[id]!;
   if (!parcel.pet) {
     if (parcel.holder !== id) {

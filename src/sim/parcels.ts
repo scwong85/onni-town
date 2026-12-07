@@ -37,6 +37,8 @@ export interface ParcelState {
   wiggle: number;
   /** The solo courier's pet carries it. */
   pet: boolean;
+  /** A two-person parcel on the solo courier's hand cart. */
+  cart: boolean;
 }
 
 export const PARCEL = {
@@ -60,7 +62,7 @@ export function parcelsFromPlan(plan: Pick<DayPlan, 'parcels'>): ParcelState[] {
       uid, defId: pp.defId, recipientId: pp.recipientId, condition: 1, temperature: def.startTemp ?? 0.5,
       holder: null, holder2: null, flying: false, vel: { x: 0, y: 0, z: 0 }, thrownBy: -1, thrownTick: 0,
       delivered: false, pos: { x, y, z }, spawn: { x, y, z }, groundTime: 0, late: Boolean(pp.late), forPlayer: pp.forPlayer ?? -1,
-      wiggle: 8, pet: false,
+      wiggle: 8, pet: false, cart: false,
     };
   });
 }
@@ -89,6 +91,7 @@ export function resetParcel(parcel: ParcelState, damage: number): void {
   parcel.pos = { ...parcel.spawn };
   parcel.groundTime = 0;
   parcel.pet = false;
+  parcel.cart = false;
   parcel.holder = null; parcel.holder2 = null;
   parcel.flying = false; parcel.vel = { x: 0, y: 0, z: 0 };
   parcel.condition = Math.max(0, parcel.condition - damage);
@@ -173,7 +176,7 @@ export function findInteraction<P extends ViewParcel>(
   const petParcel = opts.petOwner ? parcels.find((pr) => pr.pet && !pr.delivered) : undefined;
   if (held) {
     const at = carryPoint(held, players) ?? feet;
-    const ready = !isDuo(held.defId) || (held.holder !== null && held.holder2 !== null);
+    const ready = !isDuo(held.defId) || held.cart || (held.holder !== null && held.holder2 !== null);
     const mine = ready ? near(held, at) : null;
     if (mine) return mine;
     if (petParcel) { const viaPet = near(petParcel, feet); if (viaPet) return viaPet; }

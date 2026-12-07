@@ -29,13 +29,14 @@ describe('M6 saves', () => {
   });
 
   it('migrates the unversioned M2 shape and refuses broken or future data without crashing', () => {
-    expect(migrate({ warmth: 7, coins: 40 })).toMatchObject({ version: 1, warmth: 7, coins: 40, rank: 1 });
+    expect(migrate({ warmth: 7, coins: 40 })).toMatchObject({ version: 2, warmth: 7, coins: 40, rank: 1 });
+    expect(migrate({ ...freshSave(), version: 1, rank: 3, coins: 9 })).toMatchObject({ version: 2, rank: 3, coins: 9 });
     expect(migrate({ version: 99, warmth: 5 })).toEqual(freshSave());
     expect(migrate('nonsense')).toEqual(freshSave());
     const store = memStore();
     store.data.set(SAVE_KEY, '{not json');
     expect(loadSave(store)).toEqual(freshSave());
-    expect(migrate({ version: 1, rank: 9, warmth: -4, friendship: { a: 'x', b: 3 } })).toMatchObject({ rank: 3, warmth: 0, friendship: { b: 3 } });
+    expect(migrate({ version: 1, rank: 9, warmth: -4, friendship: { a: 'x', b: 3 } })).toMatchObject({ rank: 5, warmth: 0, friendship: { b: 3 } });
   });
 
   it('a day adds Warmth and Coins for everyone, but hearts only for the courier who handed each parcel over', () => {
@@ -75,8 +76,9 @@ describe('M6 saves', () => {
   });
 
   it('restoring the café costs Warmth and changes the next day\'s town', () => {
-    expect(restore({ ...freshSave(), warmth: 20 }, 'cafe')).toBeNull();
-    const s = restore({ ...freshSave(), warmth: 30 }, 'cafe')!;
+    expect(restore({ ...freshSave(), rank: 2, warmth: 20 }, 'cafe')).toBeNull();
+    expect(restore({ ...freshSave(), warmth: 30 }, 'cafe')).toBeNull(); // Old Town is not open to a Trainee
+    const s = restore({ ...freshSave(), rank: 2, warmth: 30 }, 'cafe')!;
     expect(s.warmth).toBe(5);
     expect(s.town.restored).toEqual(['cafe']);
     expect(restore(s, 'cafe')).toBeNull();

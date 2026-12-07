@@ -7,10 +7,11 @@ const snap = (over: Partial<Snapshot> = {}): Snapshot => ({
   tick: 123456, day: 3, ended: false, pet: { pos: { x: 3.5, y: 0.2, z: -7.25 }, facing: 1.1, moving: true },
   players: [0, 1, 2, 3].map((id) => ({
     id, ack: id * 1000 + 7, pos: { x: -12.34 + id, y: 3.21, z: 45.67 }, vel: { x: 5.5, y: -2, z: -3.25 }, facing: -1.2 + id * 0.7,
-    mode: (['grounded', 'airborne', 'gliding', 'sledding'] as const)[id]!, grounded: id % 2 === 0, jumpHeldPrev: id === 2,
+    mode: (['grounded', 'airborne', 'gliding', 'dashing'] as const)[id]!, grounded: id % 2 === 0, jumpHeldPrev: id === 2,
+    airJumpUsed: id === 1, wallTime: id === 2 ? 0.12 : 0, wallNx: 0.6, wallNz: -0.8, dashTime: id === 3 ? 0.15 : -0.3, dashUsed: id === 3, dashHeldPrev: id === 3,
     coyote: 0.05, jumpBuffer: 0.02, boosting: id === 3, throwCharge: id === 2 ? 0.5 : 0, scene: id === 1 ? { npcId: 'aino_baker', stars: 2, line: 1, lineCount: 3 } : null,
   })),
-  parcels: [{ uid: 0, holder: 2, holder2: 3, delivered: false, flying: false, pet: false, condition: 0.75, temperature: 0.9, pos: { x: 1, y: 2, z: 3 } }, { uid: 1, holder: null, holder2: null, delivered: true, flying: true, pet: true, condition: 0, temperature: 0.5, pos: { x: -4.5, y: 0, z: 9.25 } }],
+  parcels: [{ uid: 0, holder: 2, holder2: 3, delivered: false, flying: false, pet: false, cart: true, condition: 0.75, temperature: 0.9, pos: { x: 1, y: 2, z: 3 } }, { uid: 1, holder: null, holder2: null, delivered: true, flying: true, pet: true, cart: false, condition: 0, temperature: 0.5, pos: { x: -4.5, y: 0, z: 9.25 } }],
   ...over,
 });
 
@@ -28,6 +29,9 @@ describe('snapshot encoding', () => {
       expect(Math.abs(Math.atan2(Math.sin(q.facing - p.facing), Math.cos(q.facing - p.facing)))).toBeLessThan(0.001);
       expect(q.mode).toBe(p.mode); expect(q.grounded).toBe(p.grounded); expect(q.jumpHeldPrev).toBe(p.jumpHeldPrev);
       expect(q.coyote).toBeCloseTo(p.coyote, 2); expect(q.jumpBuffer).toBeCloseTo(p.jumpBuffer, 2);
+      expect(q.airJumpUsed).toBe(p.airJumpUsed); expect(q.dashUsed).toBe(p.dashUsed); expect(q.dashHeldPrev).toBe(p.dashHeldPrev);
+      expect(q.dashTime).toBeCloseTo(p.dashTime, 2); expect(q.wallTime).toBeCloseTo(p.wallTime, 2);
+      if (p.wallTime > 0) { expect(q.wallNx).toBeCloseTo(p.wallNx, 1); expect(q.wallNz).toBeCloseTo(p.wallNz, 1); }
       expect(q.scene).toEqual(p.scene);
       expect(q.boosting).toBe(p.boosting); expect(q.throwCharge).toBeCloseTo(p.throwCharge, 2);
     });

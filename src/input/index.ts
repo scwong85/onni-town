@@ -1,8 +1,9 @@
 import type { InputFrame } from '../sim/input';
 import { Button } from '../sim/input';
 import { KEY_BUTTONS, readPad, StickStepper, toWorldMove } from './mapping';
+import type { TouchControls } from './touch';
 
-export type Device = 'keyboard' | 'gamepad';
+export type Device = 'keyboard' | 'gamepad' | 'touch';
 
 /** Keyboard/mouse + Gamepad API -> InputFrame. Call poll() every render frame, sample() once per sim tick. */
 export class InputManager {
@@ -15,8 +16,12 @@ export class InputManager {
   private stepper = new StickStepper();
   private padMove = { x: 0, y: 0 };
   private padButtons = 0;
+  /** Bits fired by the UI (Stamp cards) or touch taps, latched until the next sample. */
+  private uiTapped = 0;
+  private touch: TouchControls | null = null;
 
   constructor(target: Window = window) {
+    target.addEventListener('onni:button', (e) => { this.uiTapped |= Number((e as CustomEvent).detail) || 0; });
     target.addEventListener('keydown', (e) => {
       if (e.repeat) return;
       this.keys.add(e.code);
@@ -39,8 +44,20 @@ export class InputManager {
     });
   }
 
+  /** Use on-screen touch controls as another device. */
+  attachTouch(t: TouchControls): void {
+    this.touch = t;
+    this.lastDevice = 'touch';
+  }
+
   /** Poll the gamepad (standard mapping). Must run every frame. */
   poll(): void {
+    const t = this.touch;
+    if (t) {
+      this.yawSteps += t.yawSteps;
+      t.yawSteps = 0;
+      if (t.buttons || t.move.x || t.move.y) this.lastDevice = 'touch';
+    }
     const pads = navigator.getGamepads?.() ?? [];
     const pad = Array.from(pads).find((p) => p && p.connected);
     if (!pad) { this.padMove = { x: 0, y: 0 }; this.padButtons = 0; return; }
@@ -60,7 +77,10 @@ export class InputManager {
 
   /** Build the InputFrame for a sim tick. `cameraYaw` is the camera's snapped target yaw. */
   sample(tick: number, cameraYaw: number): InputFrame {
-    let kx = 0, ky = 0, buttons = this.padButtons | this.mouse;
+    const t = this.touch;
+    let kx = 0, ky = 0, buttons = this.padButtons | this.mouse | this.uiTapped | (t ? t.buttons | t.tapped : 0);
+    this.uiTapped = 0;
+    if (t) t.tapped = 0;
     if (this.keys.has('KeyD')) kx += 1;
     if (this.keys.has('KeyA')) kx -= 1;
     if (this.keys.has('KeyW')) ky += 1;
@@ -69,8 +89,9 @@ export class InputManager {
     for (const code of this.tapped) buttons |= KEY_BUTTONS[code] ?? 0;
     this.tapped.clear();
     const useKeys = kx !== 0 || ky !== 0;
-    const x = useKeys ? kx : this.padMove.x;
-    const y = useKeys ? ky : this.padMove.y;
+    const useTouch = !useKeys && t !== null && (t.move.x !== 0 || t.move.y !== 0);
+    const x = useKeys ? kx : useTouch ? t!.move.x : this.padMove.x;
+    const y = useKeys ? ky : useTouch ? t!.move.y : this.padMove.y;
     const w = toWorldMove(x, y, cameraYaw);
     return { tick, moveX: w.x, moveZ: w.z, buttons };
   }

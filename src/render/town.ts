@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import town from '../data/town.json';
 import { level } from '../sim/level';
+import { crowdAt, crowdDefs } from '../sim/crowd';
 import type { Assets } from './assets';
 import { Character } from './character';
 import type { Kit } from './kit';
@@ -8,7 +9,6 @@ import type { Kit } from './kit';
 interface Prop { type: string; pos: number[]; rot: number; scale: number }
 const props = town.props as Prop[];
 const emitters = town.emitters as number[][];
-const crowdDefs = town.crowd as { path: number[][]; speed: number; phase: number; pingpong?: boolean }[];
 const ducks = town.ducks as number[][];
 const scatter = town.scatter as number[][];
 /** Drawn by the day dressing instead (they change with the save or the day). */
@@ -177,16 +177,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
   const villagers = crowdDefs.map((d, i) => {
     const c = new Character(kit, assets, { coat: coats[i % coats.length], hair: hairs[(i * 5) % hairs.length], scarf: scarves[(i * 3) % scarves.length] });
     scene.add(c.group);
-    const lens: number[] = [];
-    const pts = d.path;
-    const n = d.pingpong ? pts.length - 1 : pts.length;
-    let total = 0;
-    for (let k = 0; k < n; k++) {
-      const a = pts[k]!, b = pts[(k + 1) % pts.length]!;
-      const l = Math.hypot(b[0]! - a[0]!, b[1]! - a[1]!);
-      lens.push(l); total += l;
-    }
-    return { c, d, lens, total, n, yaw: 0 };
+    return { c, d, yaw: 0 };
   });
 
   const tmpV = new THREE.Vector3();
@@ -205,7 +196,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
       tintFlowers();
       if (flowerMesh.instanceColor) flowerMesh.instanceColor.needsUpdate = true;
     },
-    update(dt: number, focus: THREE.Vector3, glow: number, style: import('./styles').StyleDef) {
+    update(dt: number, focus: THREE.Vector3, glow: number, style: import('./styles').StyleDef, simSeconds?: number) {
       t += dt;
       waterUniforms.uTime.value = t;
       for (const b of boats) {
@@ -249,21 +240,12 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
         pMat.opacity = fire ? Math.min(1, 0.15 + glow * 1.2) : 0.9;
         pMat.size = fire ? 0.28 : 0.2;
       }
-      // villagers
-      for (const v of villagers) {
-        const dist = ((t * v.d.speed + v.d.phase * v.total) % (v.d.pingpong ? v.total * 2 : v.total));
-        let s = dist;
-        let dir = 1;
-        if (v.d.pingpong && s > v.total) { s = v.total * 2 - s; dir = -1; }
-        let k = 0;
-        while (k < v.n - 1 && s > v.lens[k]!) { s -= v.lens[k]!; k++; }
-        const a = v.d.path[k]!, b = v.d.path[(k + 1) % v.d.path.length]!;
-        const f = Math.min(1, s / Math.max(0.001, v.lens[k]!));
-        const x = a[0]! + (b[0]! - a[0]!) * f, z = a[1]! + (b[1]! - a[1]!) * f;
-        const yaw = Math.atan2((b[0]! - a[0]!) * dir, (b[1]! - a[1]!) * dir);
-        let dy = yaw - v.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); v.yaw += dy * Math.min(1, dt * 8);
-        v.c.placeWalking(tmpV.set(x, 0, z), v.yaw, v.d.speed * 2.6, dt);
-      }
+      // villagers: positions come from the sim's clock (Secret parcels care who is watching)
+      villagers.forEach((v, i) => {
+        const c = crowdAt(i, simSeconds ?? t);
+        let dy = c.yaw - v.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); v.yaw += dy * Math.min(1, dt * 8);
+        v.c.placeWalking(tmpV.set(c.x, 0, c.z), v.yaw, v.d.speed * 2.6, dt);
+      });
     },
   };
 }

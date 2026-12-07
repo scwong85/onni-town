@@ -26,7 +26,30 @@ export interface Level {
   springboards: [number, number, number][];
   /** Restorable town places (render uses them; the café's barista and coffee need it restored). */
   places: Record<string, [number, number, number]>;
+  /** Wind gusts: zones where a rank-5 glider is lifted upwards. */
+  gusts: Zone[];
+  /** Districts past the Harbour: walled off unless someone in the room has the rank. */
+  districts: District[];
+  /** Heart shortcuts: extra walkable boxes while anyone in the room has unlocked them. */
+  shortcuts: Record<string, { name: string; boxes: Box[] }>;
+  /** Walkable boxes a restoration project adds (the ferry pier). */
+  projectBoxes: Record<string, Box[]>;
 }
+export interface Zone { pos: [number, number, number]; size: [number, number, number] }
+export interface District {
+  id: string; name: string; rank: number;
+  walls: Zone[];
+  /** Gate markers on the paths in (x, y, z, rotation in degrees). */
+  gates: [number, number, number, number][];
+}
+
+export type DistrictId = 'harbour' | 'oldtown' | 'hill' | 'cliffs' | 'island';
+/** Which district a position is in (by area). */
+export const districtAt = (x: number, z: number): DistrictId =>
+  x > 50 ? 'hill' : x < -50 ? 'cliffs' : z > 50 ? 'island' : z < -22.4 ? 'oldtown' : 'harbour';
+
+export const inZone = (z: Zone, p: { x: number; y: number; z: number }): boolean =>
+  Math.abs(p.x - z.pos[0]) <= z.size[0] / 2 && Math.abs(p.y - z.pos[1]) <= z.size[1] / 2 && Math.abs(p.z - z.pos[2]) <= z.size[2] / 2;
 
 const base = data as unknown as Level;
 const colliders: Box[] = (town.colliders as { pos: number[]; size: number[] }[]).map((c) => ({
@@ -35,6 +58,9 @@ const colliders: Box[] = (town.colliders as { pos: number[]; size: number[] }[])
 
 /** Walkable level: the test island plus hidden colliders for buildings and props (see tools/layout.py). */
 export const level: Level = { ...base, boxes: [...base.boxes, ...colliders] };
+
+/** The playable area, for clamping things like seagull hops. */
+export const BOUNDS = { minX: -98, maxX: 98, minZ: -108, maxZ: 100 } as const;
 
 /** Falling below this height means the canal/void: players respawn, parcels return to their spawn. */
 export const VOID_Y = -3;

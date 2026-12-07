@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Button } from '../src/sim/input';
 import { CAPSULE_CENTER_Y } from '../src/sim/physics';
 import { MOVEMENT } from '../src/sim/players';
-import { createWorld, teleportPlayer } from '../src/sim/world';
+import { createWorld, teleportPlayer, setRank } from '../src/sim/world';
 import { frame, run, settled } from './helpers';
 
 describe('players', () => {
@@ -62,6 +62,7 @@ describe('players', () => {
 
   it('glides: caps fall speed while jump is held, ends on release', async () => {
     const w = await settled();
+    setRank(w, 0, 3); // from rank 4 the press in mid-air would be a double jump first
     teleportPlayer(w, 0, { x: 0, y: 30, z: 12 });
     run(w, 30, frame()); // free fall
     expect(w.state.players[0]!.vel.y).toBeLessThan(-MOVEMENT.glideFall);

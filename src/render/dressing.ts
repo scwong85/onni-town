@@ -31,6 +31,93 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
   for (const [dx, dz] of [[-3.2, 5.2], [3.2, 5.2]] as const) place('planter', cafePos[0] + dx, 0, cafePos[2] + dz, 0, cafeExtras);
   place('bench', cafePos[0] - 5.5, 0, cafePos[2] + 4.5, 90, cafeExtras);
 
+  // Restorable places beyond the café, built from primitives: each has a "before" and an "after" group.
+  const part = (parent: THREE.Object3D, geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, outline = true) => {
+    const m = new THREE.Mesh(geo, kit.variant(hex));
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    if (outline) m.add(new THREE.Mesh(kit.hull(geo), kit.outlineMaterial(1)));
+    parent.add(m);
+    return m;
+  };
+  const B = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
+  const places = new Map<string, { before: THREE.Group; after: THREE.Group }>();
+  const placeGroup = (id: string) => {
+    const at = level.places[id] ?? [0, -50, 0];
+    const before = new THREE.Group(), after = new THREE.Group();
+    before.position.set(...at); after.position.set(...at);
+    root.add(before, after);
+    places.set(id, { before, after });
+    return { before, after };
+  };
+  {
+    // Bakery (a house on the square): boards over the door, or an awning, a sign and a bread basket.
+    const { before, after } = placeGroup('bakery');
+    for (const r of [-0.3, 0.25]) { const pl = part(before, B(2.6, 0.25, 0.08), '#9a7a5a', 0, 1.2 + r * 2, -3.25); pl.rotation.z = r; }
+    const aw = part(after, B(4.4, 0.12, 1.6), '#d9506a', 0, 2.6, -3.9); aw.rotation.x = -0.35;
+    part(after, B(1.8, 0.6, 0.1), '#fff1dc', 0, 3.4, -3.3);
+    part(after, new THREE.SphereGeometry(0.28, 10, 8).scale(1.6, 0.7, 1), '#d99a5a', 0, 3.45, -3.42);
+    part(after, new THREE.CylinderGeometry(0.4, 0.32, 0.4, 12), '#b08b62', 1.6, 0.2, -4.2);
+  }
+  {
+    // Sauna: a heap of logs, or a log cabin with a stove pipe.
+    const { before, after } = placeGroup('sauna');
+    for (let i = 0; i < 5; i++) part(before, new THREE.CylinderGeometry(0.22, 0.22, 3, 8).rotateZ(Math.PI / 2), '#8a6448', 0, 0.22 + Math.floor(i / 3) * 0.4, (i % 3) * 0.45 - 0.45 + (i >= 3 ? 0.22 : 0));
+    part(after, B(5, 2.6, 4), '#8a6448', 0, 1.3, 0);
+    const roof = part(after, new THREE.ConeGeometry(3.8, 1.4, 4).rotateY(Math.PI / 4).scale(1, 1, 0.8), '#5a4a6a', 0, 3.3, 0); void roof;
+    part(after, B(1, 1.8, 0.12), '#5a3f32', 0, 0.9, 2.02);
+    part(after, new THREE.CylinderGeometry(0.15, 0.15, 1.6, 8), '#4a4a5a', 1.4, 3.6, -0.8);
+  }
+  {
+    // Ski hill: snow caps on the terraces and a row of lift poles; before, just a "closed" signpost.
+    const { before, after } = placeGroup('ski_hill');
+    place('signpost', 0, 0, 3, 0, before);
+    after.position.set(0, 0, 0);
+    const snow = '#f4f8ff';
+    part(after, B(36, 0.06, 96), snow, 82, 1.83, -48, false);
+    part(after, B(24, 0.06, 70), snow, 88, 3.63, -49, false);
+    part(after, B(14, 0.06, 42), snow, 93, 5.43, -51, false);
+    for (const [x, y] of [[66, 1.8], [74, 1.8], [82, 3.6], [90, 5.4]] as const) part(after, new THREE.CylinderGeometry(0.12, 0.12, 4, 6), '#c8384f', x, y + 2, -60);
+  }
+  {
+    // Lighthouse: the tower always stands; restored, its lamp burns and a beam sweeps the sea.
+    const { before, after } = placeGroup('lighthouse');
+    const tower = new THREE.Group();
+    tower.position.set(...(level.places.lighthouse ?? [0, 0, 0]));
+    root.add(tower);
+    for (let i = 0; i < 4; i++) part(tower, new THREE.CylinderGeometry(1.8 - i * 0.2, 2 - i * 0.2, 2.6, 16), i % 2 ? '#d9506a' : '#fff6e6', 0, 1.3 + i * 2.6, 0);
+    part(tower, new THREE.CylinderGeometry(1.4, 1.4, 0.2, 16), '#4a4a5a', 0, 10.5, 0);
+    part(tower, new THREE.ConeGeometry(1.3, 1.2, 16), '#4a4a5a', 0, 12.4, 0);
+    part(before, new THREE.CylinderGeometry(0.9, 0.9, 1.4, 12), '#7a8a9a', 0, 11.3, 0);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.8, 14, 10), new THREE.MeshBasicMaterial({ color: '#fff2b0' }));
+    lamp.position.y = 11.3;
+    after.add(lamp);
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(3, 40, 16, 1, true).translate(0, -20, 0).rotateZ(Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }));
+    beam.position.y = 11.3;
+    beam.name = 'beam';
+    after.add(beam);
+  }
+  {
+    // Ferry pier: the boardwalk itself is a collider (drawn with the day's boxes); here, the moored ferry.
+    const { after } = placeGroup('ferry_pier');
+    const ferry = place('boat', 4, -0.35, 4, 0, after);
+    ferry?.scale.setScalar(1.6);
+  }
+
+  // Wind gusts: leaves spiralling up each column (always there; only a Wind Rider can ride them).
+  const LEAVES = 40;
+  const gustPts = level.gusts.map((z) => {
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(LEAVES * 3);
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#cfe8c0', size: 0.22, transparent: true, opacity: 0.85, depthWrite: false }));
+    pts.position.set(z.pos[0], z.pos[1] - z.size[1] / 2, z.pos[2]);
+    pts.frustumCulled = false;
+    root.add(pts);
+    return { pts, pos, h: z.size[1], r: z.size[0] / 2 };
+  });
+
   // Day group: rebuilt whenever the plan changes.
   let day = new THREE.Group();
   root.add(day);
@@ -71,7 +158,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
   return {
     /** Lay out the day's look. Cheap to call every frame: it only rebuilds when the plan changes. */
     setPlan(plan: DayPlan | null, sky: { setFogScale(k: number): void }) {
-      const k = plan ? `${plan.seed}:${plan.dayNumber}:${plan.weather}:${plan.event}:${plan.restored.join(',')}` : 'none';
+      const k = plan ? `${plan.seed}:${plan.dayNumber}:${plan.weather}:${plan.event}:${plan.restored.join(',')}:${(plan.open ?? []).join(',')}:${(plan.shortcuts ?? []).join(',')}` : 'none';
       if (k === key) return;
       key = k;
       root.remove(day);
@@ -83,16 +170,51 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       cafeExtras.visible = restored;
       wind = plan?.wind ?? { x: 0, z: 0 };
       kit.setSnow(plan?.weather === 'snow' ? 0.88 : 0);
-      sky.setFogScale(plan?.weather === 'fog' ? 0.22 : 1);
+      sky.setFogScale(plan?.weather === 'fog' ? (plan.restored.includes('lighthouse') ? 0.45 : 0.22) : 1);
+      for (const [id, g] of places) {
+        const done = plan?.restored.includes(id) ?? false;
+        g.before.visible = !done; g.after.visible = done;
+      }
       flakes.visible = plan?.weather === 'snow';
       streaks.visible = plan?.weather === 'gale';
       if (!plan) return;
       for (const b of planBoxes(plan)) {
-        if (b.mat !== 'ice') continue;
-        const ice = new THREE.Mesh(new THREE.BoxGeometry(...b.size), kit.variant('#dfeef7'));
-        ice.position.set(...b.pos);
-        ice.receiveShadow = true;
-        day.add(ice);
+        if (b.hidden) continue;
+        if (b.mat === 'ice') {
+          const ice = new THREE.Mesh(new THREE.BoxGeometry(...b.size), kit.variant('#dfeef7'));
+          ice.position.set(...b.pos);
+          ice.receiveShadow = true;
+          day.add(ice);
+        } else if (b.mat) {
+          // Heart shortcuts and the ferry pier.
+          const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), kit.mat(b.mat));
+          m.position.set(...b.pos);
+          m.receiveShadow = true; m.castShadow = true;
+          m.add(new THREE.Mesh(kit.hull(m.geometry), kit.outlineMaterial(1)));
+          day.add(m);
+        }
+      }
+      // Closed districts: a rope line along the wall, and a barrier with a signpost on each path in.
+      const postGeo = new THREE.CylinderGeometry(0.09, 0.09, 1.1, 6);
+      for (const d of level.districts) {
+        if ((plan.open ?? []).includes(d.id)) continue;
+        for (const w of d.walls) {
+          const along = w.size[0] > w.size[2] ? 'x' : 'z';
+          const len = Math.max(w.size[0], w.size[2]);
+          const n = Math.floor(len / 4);
+          const posts = new THREE.InstancedMesh(postGeo, kit.variant('#9a6b48'), n + 1);
+          const m = new THREE.Matrix4();
+          for (let i = 0; i <= n; i++) {
+            const t = -len / 2 + (i * len) / n;
+            m.makeTranslation(w.pos[0] + (along === 'x' ? t : 0), 0.55, w.pos[2] + (along === 'z' ? t : 0));
+            posts.setMatrixAt(i, m);
+          }
+          day.add(posts);
+          const rope = new THREE.Mesh(new THREE.BoxGeometry(along === 'x' ? len : 0.05, 0.05, along === 'z' ? len : 0.05), kit.variant('#d9506a'));
+          rope.position.set(w.pos[0], 0.95, w.pos[2]);
+          day.add(rope);
+        }
+        for (const [x, y, z, rot] of d.gates) { place('barrier', x, y, z, rot, day); place('signpost', x + (rot ? 0 : 2.2), y, z + (rot ? 2.2 : 0), rot, day); }
       }
       if (plan.event === 'market') {
         for (const [x, z] of MARKET_STALLS) place('stall', x, 0, z, z > 30 ? 180 : 0, day);
@@ -115,6 +237,19 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
     },
 
     update(dt: number, time: number, focus: THREE.Vector3) {
+      const lh = places.get('lighthouse');
+      const beam = lh?.after.getObjectByName('beam');
+      if (beam && lh!.after.visible) beam.rotation.y = time * 0.6;
+      for (const g of gustPts) {
+        for (let i = 0; i < LEAVES; i++) {
+          const f = ((time * 0.35 + i / LEAVES) % 1);
+          const a = time * 3 + i * 2.4;
+          g.pos[i * 3] = Math.cos(a) * g.r * (0.4 + f * 0.6);
+          g.pos[i * 3 + 1] = f * g.h;
+          g.pos[i * 3 + 2] = Math.sin(a) * g.r * (0.4 + f * 0.6);
+        }
+        g.pts.geometry.attributes.position!.needsUpdate = true;
+      }
       if (flakes.visible) {
         for (let i = 0; i < FLAKES; i++) {
           let y = flakePos[i * 3 + 1]! - dt * (1.4 + (i % 5) * 0.2);

@@ -444,12 +444,12 @@ describe('M5–M7 planned days, saves and the next day', () => {
   it('M6: rank test, hearts and the restored café survive a page reload', async () => {
     const { page, errors } = await open(`${BASE}?seed=6&day=6`);
     await page.evaluate(() => localStorage.setItem('onni.save', JSON.stringify({
-      version: 1, name: 'Onni', rank: 1, rankTest: false, warmth: 40, coins: 0, friendship: { aino_baker: 9 },
+      version: 1, name: 'Onni', rank: 2, rankTest: false, warmth: 60, coins: 0, friendship: { aino_baker: 9 },
       cosmetics: { owned: [], equipped: {} }, town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
     })));
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
-    expect(await page.textContent('#morning-save')).toContain('40 Warmth');
+    expect(await page.textContent('#morning-save')).toContain('60 Warmth');
     await page.click('#start-day');
     await page.waitForSelector('#results', { timeout: 30_000 });
     await page.click('#play-again');
@@ -506,3 +506,102 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await h.page.close(); await g.page.close();
   });
 });
+
+describe('M8–M10: depth, growth and mobile', () => {
+  const plan = (page: Page) => page.evaluate(() => JSON.stringify((window as any).__onni.view().plan));
+  const setSave = (page: Page, save: object) => page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), save);
+  const base = {
+    version: 2, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+    cosmetics: { owned: [], equipped: {} }, town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
+  };
+
+  it('M8: a Trainee\'s day stays in the Harbour; the outfitter sells a hat that the courier then wears', async () => {
+    const { page, errors } = await open(`${BASE}?seed=9&day=6`);
+    await setSave(page, { ...base, coins: 30 });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(500);
+    const p = JSON.parse(await plan(page));
+    expect(p.open).toEqual(['harbour']);
+    await page.waitForSelector('#results', { timeout: 30_000 });
+    await page.click('#play-again');
+    await page.waitForSelector('#evening');
+    await page.click('#buy-hat_beanie');
+    expect(await page.textContent('#wear-hat_beanie')).toBe('Wearing');
+    await snap(page, '30-outfitter');
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    expect(await page.evaluate(() => (window as any).__onni.save().cosmetics.equipped.hat)).toBe('hat_beanie');
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].look.hat)).toBe('hat_beanie');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('M9: a Wind Rider opens every district and dashes with C', async () => {
+    const { page, errors } = await open(`${BASE}?seed=9&day=60`);
+    await setSave(page, { ...base, rank: 5, town: { restored: ['ferry_pier', 'lighthouse'], day: 2, lateMail: [] } });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(500);
+    expect(JSON.parse(await plan(page)).open).toEqual(['harbour', 'oldtown', 'hill', 'cliffs', 'island']);
+    await page.keyboard.press('Digit1');
+    await teleport(page, 0, 1, 20);
+    await page.waitForTimeout(400);
+    const z0 = (await state(page)).pos.z;
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(150);
+    await page.keyboard.press('KeyC');
+    await page.waitForFunction(() => (window as any).__onni.world.state.players[0].dashUsed, undefined, { timeout: 5000 });
+    await page.keyboard.up('KeyW');
+    expect((await state(page)).pos.z).not.toBeCloseTo(z0, 0);
+    await teleport(page, -60, 1, -50);
+    await page.waitForTimeout(1200);
+    await snap(page, '31-cliffs');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('M10: on a phone, the touch stick walks, the Jump button jumps and a tap picks a Stamp', async () => {
+    const phone = await browser.newContext({ viewport: { width: 780, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const page = await phone.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.goto(`${BASE}?seed=12&day=60&touch=1`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.tap('#start-day');
+    await page.waitForSelector('#pad-jump', { state: 'visible' });
+    expect(await page.evaluate(() => document.body.classList.contains('touch'))).toBe(true);
+    // The page never scrolls or zooms.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
+    // Pick a Stamp by tapping its card.
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.tap('#draft [data-pick="0"]');
+    await page.waitForFunction(() => (window as any).__onni.world.state.players[0].stamps.length === 1, undefined, { timeout: 5000 });
+    // Drag the stick (left half) upward: the courier walks.
+    const cdp = await phone.newCDPSession(page);
+    const before = (await state(page)).pos;
+    const touch = (type: string, x: number, y: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] } as any);
+    await touch('touchStart', 150, 250);
+    for (let i = 1; i <= 6; i++) { await touch('touchMove', 150, 250 - i * 10); await page.waitForTimeout(30); }
+    await page.waitForTimeout(900);
+    await touch('touchEnd', 0, 0);
+    const after = (await state(page)).pos;
+    expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(1);
+    // Jump.
+    await page.waitForTimeout(400);
+    const box = (await page.$('#pad-jump'))!;
+    const b = (await box.boundingBox())!;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width / 2, y: b.y + b.height / 2, id: 2 }] } as any);
+    await page.waitForFunction(() => (window as any).__onni.world.state.players[0].vel.y > 0.5, undefined, { timeout: 3000 });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] } as any);
+    await snap(page, '32-phone');
+    expect(errors).toEqual([]);
+    await phone.close();
+  });
+});
+
