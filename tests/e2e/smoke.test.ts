@@ -801,8 +801,12 @@ describe('M12 endless days and a purse', () => {
     await page.waitForSelector('#purse', { state: 'visible', timeout: 3000 });
     expect(await page.textContent('#purse')).toMatch(/🪙\s*\d+.*today \+0/);
     const dawn = await page.evaluate(() => (window as any).__onni.view().plan.parcels.length);
-    // Mid-morning: the post office keeps the mail coming.
-    await page.evaluate(() => { (window as any).__onni.world.state.tick = Math.round(0.2 * 900 * 60); });
+    // Mid-morning with the dawn mail done (new mail only comes when few parcels are waiting).
+    await page.evaluate(() => {
+      const st = (window as any).__onni.world.state;
+      st.tick = Math.round(0.2 * 900 * 60);
+      for (const q of st.parcels) q.delivered = true;
+    });
     await page.waitForFunction(() => /Mail boat in|to send/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 15_000 });
     await snap(page, '60-mail-toast');
     expect(await page.evaluate(() => (window as any).__onni.view().plan.parcels.length)).toBeGreaterThan(dawn);

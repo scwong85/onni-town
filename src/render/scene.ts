@@ -25,7 +25,7 @@ import { RANK_COST, RANK_NAMES } from '../save/save';
 
 /** What opens a closed district, for the sign at its gate. */
 export const gateRule = (rank: number): string =>
-  `opens at rank ${rank} (${RANK_NAMES[rank] ?? ''}) · earn ${RANK_COST[rank] ?? '?'} Warmth, then take the rank test in the evening`;
+  `opens at rank ${rank} · ${RANK_NAMES[rank] ?? ''} (${RANK_COST[rank] ?? '?'} Warmth + evening test)`;
 
 export const PLAYER_COLORS = ['#f2a65a', '#6fa8dc', '#93c47d', '#c27ba0'];
 const PLAYER_SCARVES = ['#d9506a', '#fff1dc', '#d9506a', '#fff1dc'];

@@ -6,7 +6,7 @@ First milestone of the agreed enrichment roadmap (`docs/plans/roadmap-enrichment
 - Due times: urgent dawn parcels are due at noon, and some stream parcels a few minutes after they arrive. They show as marks on the sun clock and in the prompt. On time doubles the tip and adds 1 Warmth; late costs a star.
 - Chain bonus: a delivery within 30 s of your last builds a streak, ×1.2 per step up to ×2 tips.
 - Purse: Coins (saved plus today's tips) under the Stamps, with a "+12" pop on each delivery and the chain bar. The results screen breaks the tips down (golden hour, due time, chain).
-- Closed districts: a sign over each gate says how to open it ("🔒 Old Town · opens at rank 2 (Courier) · earn 10 Warmth, then take the rank test in the evening").
+- Closed districts: a sign over each gate says how to open it ("🔒 Old Town · opens at rank 2 · Courier (10 Warmth + evening test)").
 - Network: the host sends each arrival as a `mail` event; snapshots leave out parcels delivered more than 2 s ago, so they stay small on long days. Protocol v7. No save change.
 - Tests: 184 Vitest (new `m12-mail.test.ts`: mail still waiting 13 minutes into a solo 900 s day with every parcel delivered as it comes, the purse equals the Coins saved, the same stream every time, nothing after 93 % of the day, guest and host agree on every arrival over a lossy link, due on time and late, chain and tip parts) and a Playwright check (purse, a mail toast, the gate sign).
 - Not verified by me: pacing on a real day by hand (is 18–36 s between arrivals cozy or busy?), and how the gate sign reads at a distance.
