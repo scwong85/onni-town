@@ -3,9 +3,9 @@ import type { InputFrame } from '../sim/input';
 import type { MoveMode, Scene } from '../sim/players';
 import type { Vec3 } from '../sim/types';
 import type { DayPlan } from '../sim/dayplan';
-import type { DeliveryRecord, WorldEvent } from '../sim/world';
+import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -19,6 +19,8 @@ export interface Profile {
   look?: Look;
   /** Heart unlocks: `shortcut:<id>` and `stamp:<id>`. */
   unlocks?: string[];
+  /** Friendship hearts per townsperson (what they chat about). */
+  hearts?: Record<string, number>;
 }
 
 export type ReliableMsg =
@@ -27,7 +29,7 @@ export type ReliableMsg =
       t: 'welcome'; pid: number; dayLength: number; started: boolean; tick: number; day: number;
       /** Null in the lobby: the plan is made when the host starts the day. */
       plan: DayPlan | null;
-      deliveries: DeliveryRecord[]; roster: RosterEntry[];
+      deliveries: DeliveryRecord[]; bonds?: BondRecord[]; roster: RosterEntry[];
       shared: string[]; stamps: Record<number, string[]>; drafts: { round: number; offers: string[] }[];
     }
   | { t: 'reject'; reason: 'full' | 'version' }
@@ -104,7 +106,8 @@ const q16 = (v: number) => Math.max(-32768, Math.min(32767, Math.round(v * POS_S
 const qTime = (v: number) => Math.max(0, Math.min(255, Math.round(v * TIME_SCALE)));
 const npcIndex = (id: string) => Math.max(0, npcDefs.findIndex((n) => n.id === id));
 
-const PLAYER_BYTES = 31;
+const PLAYER_BYTES = 35;
+const NO_CONVO = 0xffff;
 /** Dash time (-cooldown..+dash) is sent offset and scaled into a u8. */
 const DASH_OFFSET = 0.3, DASH_SCALE = 400;
 const WALL_SCALE = 1000;
@@ -137,6 +140,9 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, p.scene ? p.scene.stars : 0);
     v.setUint8(o++, p.scene ? p.scene.line : 0);
     v.setUint8(o++, p.scene ? p.scene.lineCount : 0);
+    v.setUint16(o, p.scene?.talk ? p.scene.talk.convo : NO_CONVO); o += 2;
+    v.setUint8(o++, p.scene?.talk ? p.scene.talk.about : 0);
+    v.setUint8(o++, p.scene?.talk && p.scene.talk.choice >= 0 ? p.scene.talk.choice : 255);
     v.setUint8(o++, (p.airJumpUsed ? 1 : 0) | (p.dashUsed ? 2 : 0) | (p.mode === 'dashing' ? 4 : 0) | (p.dashHeldPrev ? 8 : 0));
     v.setUint8(o++, Math.max(0, Math.min(255, Math.round((p.dashTime + DASH_OFFSET) * DASH_SCALE))));
     v.setUint8(o++, Math.max(0, Math.min(255, Math.round(p.wallTime * WALL_SCALE))));
@@ -183,6 +189,8 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const coyote = v.getUint8(o++) / TIME_SCALE;
     const jumpBuffer = v.getUint8(o++) / TIME_SCALE;
     const npcIdx = v.getUint8(o++), stars = v.getUint8(o++), line = v.getUint8(o++), lineCount = v.getUint8(o++);
+    const convo = v.getUint16(o); o += 2;
+    const about = v.getUint8(o++), choice = v.getUint8(o++);
     const f2 = v.getUint8(o++);
     const dashTime = v.getUint8(o++) / DASH_SCALE - DASH_OFFSET;
     const wallTime = v.getUint8(o++) / WALL_SCALE;
@@ -193,7 +201,7 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
       wallNx: Math.sin(wa), wallNz: Math.cos(wa),
       mode: f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
       coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge,
-      scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount } : null,
+      scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount, ...(convo !== NO_CONVO ? { talk: { convo, about, choice: choice === 255 ? -1 : choice } } : {}) } : null,
     });
   }
   const parcels: SnapParcel[] = [];

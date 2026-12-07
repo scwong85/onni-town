@@ -9,7 +9,7 @@ import type { Session } from './net/session';
 import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
-import { applyDay, loadSave, lookOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { applyDay, heartsOf, loadSave, lookOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { shortcutsOf } from './sim/content';
 import { Button } from './sim/input';
 import { parcelDefs } from './sim/content';
@@ -55,7 +55,7 @@ async function boot() {
   if (params.get('name')) save = { ...save, name: playerName };
   const profileOf = (s: PlayerSave): Profile => (fixed
     ? { rank: MAX_RANK, rankTest: false, look: lookOf(s) }
-    : { rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s) });
+    : { rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s) });
   const seedFor = (dayNumber: number) => (dayNumber === save.town.day + 1 && params.get('seed') ? baseSeed : hashSeed(baseSeed, dayNumber));
 
   let session: Session;

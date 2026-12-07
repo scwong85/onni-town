@@ -1,0 +1,1509 @@
+{
+ "_comment": "Conversations with townsfolk (M11). talks: per townsperson, picked by conditions (when). gossip: about someone else ({other}, {they}, {where}, {later}, {likes}). greetings: passers-by. pairs: townsfolk chatting together when they meet.",
+ "talks": [
+  {
+   "id": "aino_morning",
+   "npc": "aino_baker",
+   "when": {
+    "time": [
+     "morning"
+    ],
+    "doing": [
+     "baking"
+    ]
+   },
+   "lines": [
+    "Morning, {name}! Mind the step, it's warm from the oven.",
+    "I make one extra bun every day, just in case a courier looks hungry. You look a little hungry."
+   ],
+   "choices": [
+    {
+     "text": "I could eat a bun.",
+     "reply": "Ha! I knew it. Here. Don't tell Halla.",
+     "good": true
+    },
+    {
+     "text": "Just looking, thanks.",
+     "reply": "Hmph. Your loss, it's cardamom."
+    }
+   ]
+  },
+  {
+   "id": "aino_market",
+   "npc": "aino_baker",
+   "when": {
+    "doing": [
+     "selling bread"
+    ]
+   },
+   "lines": [
+    "Market day! Half the town wants rye, the other half wants gossip.",
+    "I sell both. The gossip's free."
+   ]
+  },
+  {
+   "id": "aino_lunch",
+   "npc": "aino_baker",
+   "when": {
+    "doing": [
+     "having lunch with Halla"
+    ]
+   },
+   "lines": [
+    "Halla and I have had lunch by this fountain for twenty years.",
+    "She eats exactly half a sandwich. Every day. I've never seen the other half."
+   ]
+  },
+  {
+   "id": "aino_coffee",
+   "npc": "aino_baker",
+   "when": {
+    "doing": [
+     "having coffee"
+    ]
+   },
+   "lines": [
+    "Noora's coffee goes perfectly with my buns. Don't tell her I said so, she'll get ideas."
+   ]
+  },
+  {
+   "id": "aino_evening",
+   "npc": "aino_baker",
+   "when": {
+    "time": [
+     "evening"
+    ]
+   },
+   "lines": [
+    "Closing up. Tomorrow's dough is resting.",
+    "Everything good needs a little rest, {name}. Even couriers."
+   ]
+  },
+  {
+   "id": "aino_snow",
+   "npc": "aino_baker",
+   "when": {
+    "weather": [
+     "snow"
+    ]
+   },
+   "lines": [
+    "Snow day! Everyone wants something warm. My ovens have never been so popular."
+   ]
+  },
+  {
+   "id": "aino_heart",
+   "npc": "aino_baker",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "You know, I was a courier once. Before the bakery.",
+    "I dropped a wedding cake in the canal. The couple laughed so hard they asked me to bake the next one.",
+    "That's how I became a baker."
+   ],
+   "choices": [
+    {
+     "text": "That's a lovely story.",
+     "reply": "It's a true one! Mostly.",
+     "good": true
+    },
+    {
+     "text": "Did the fish like the cake?",
+     "reply": "The ducks did. They followed me for a week."
+    }
+   ]
+  },
+  {
+   "id": "aino_hello",
+   "npc": "aino_baker",
+   "lines": [
+    "Hello again! Flour on my nose? Don't answer that."
+   ]
+  },
+  {
+   "id": "bram_fish",
+   "npc": "old_bram",
+   "when": {
+    "doing": [
+     "fishing"
+    ]
+   },
+   "lines": [
+    "Shh. The fish are listening.",
+    "I caught a pike this long once. Longer. It caught me first, but that's a detail."
+   ],
+   "choices": [
+    {
+     "text": "Tell me about the pike.",
+     "reply": "Ah! It had a gold tooth and a grudge. Another day, lad.",
+     "good": true
+    },
+    {
+     "text": "Bit hard to believe.",
+     "reply": "Everything worth telling is."
+    }
+   ]
+  },
+  {
+   "id": "bram_doze",
+   "npc": "old_bram",
+   "when": {
+    "doing": [
+     "dozing"
+    ]
+   },
+   "lines": [
+    "Mm? I wasn't asleep. I was resting my eyes on the horizon."
+   ]
+  },
+  {
+   "id": "bram_morning",
+   "npc": "old_bram",
+   "when": {
+    "time": [
+     "morning"
+    ]
+   },
+   "lines": [
+    "A clean step is a clean conscience. That's what my old captain said.",
+    "He had a very dirty ship."
+   ]
+  },
+  {
+   "id": "bram_gale",
+   "npc": "old_bram",
+   "when": {
+    "weather": [
+     "gale"
+    ]
+   },
+   "lines": [
+    "Now THIS is weather! Reminds me of rounding the cape in '71.",
+    "Hold on to your parcels, the wind's a thief."
+   ]
+  },
+  {
+   "id": "bram_fog",
+   "npc": "old_bram",
+   "when": {
+    "weather": [
+     "fog"
+    ]
+   },
+   "lines": [
+    "Fog like this, you steer by smell. The bakery's north, the fish market's east."
+   ]
+  },
+  {
+   "id": "bram_heart",
+   "npc": "old_bram",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "Sit a moment. I sailed eleven seas, you know.",
+    "But this little harbour's the only place I ever wanted to come back to.",
+    "Funny, that."
+   ],
+   "choices": [
+    {
+     "text": "Glad you came back.",
+     "reply": "...Aye. So am I.",
+     "good": true
+    },
+    {
+     "text": "Only eleven?",
+     "reply": "The twelfth was a lake. Doesn't count."
+    }
+   ]
+  },
+  {
+   "id": "bram_hello",
+   "npc": "old_bram",
+   "lines": [
+    "Ahoy, {name}. Steady as she goes."
+   ]
+  },
+  {
+   "id": "pip_plants",
+   "npc": "mrs_pip",
+   "when": {
+    "doing": [
+     "watering her plants"
+    ]
+   },
+   "lines": [
+    "My geraniums are thirsty little things. Like my late husband.",
+    "He'd have liked you, dear. He liked anyone who was punctual."
+   ]
+  },
+  {
+   "id": "pip_boats",
+   "npc": "mrs_pip",
+   "when": {
+    "doing": [
+     "watching the boats"
+    ]
+   },
+   "lines": [
+    "I count the boats every morning. Twelve today.",
+    "Yesterday there were thirteen. Somebody's up to something."
+   ],
+   "choices": [
+    {
+     "text": "I'll keep an eye out.",
+     "reply": "Good. I knew I could count on you.",
+     "good": true
+    },
+    {
+     "text": "Maybe you miscounted?",
+     "reply": "I have never miscounted anything in my life, dear."
+    }
+   ]
+  },
+  {
+   "id": "pip_vesa",
+   "npc": "mrs_pip",
+   "when": {
+    "doing": [
+     "chatting with Vesa"
+    ]
+   },
+   "lines": [
+    "Vesa says I should write my memoirs.",
+    "I said I'd need a bigger pencil."
+   ]
+  },
+  {
+   "id": "pip_tea",
+   "npc": "mrs_pip",
+   "when": {
+    "doing": [
+     "having tea"
+    ]
+   },
+   "lines": [
+    "Noora makes the tea too strong. I drink it anyway. It's character building."
+   ]
+  },
+  {
+   "id": "pip_heart",
+   "npc": "mrs_pip",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "Would you like to know a secret, dear?",
+    "I am the one who leaves flowers on Ilmari's doorstep every spring.",
+    "He thinks it's the clock fairies. Let him."
+   ],
+   "choices": [
+    {
+     "text": "Your secret's safe with me.",
+     "reply": "I know it is. That's why I told you.",
+     "good": true
+    },
+    {
+     "text": "Clock fairies?",
+     "reply": "Don't you start."
+    }
+   ]
+  },
+  {
+   "id": "pip_hello",
+   "npc": "mrs_pip",
+   "lines": [
+    "Oh hello, dear. Cold hands? Warm heart. That's what they say."
+   ]
+  },
+  {
+   "id": "halla_sort",
+   "npc": "halla_post",
+   "when": {
+    "doing": [
+     "sorting the mail"
+    ]
+   },
+   "lines": [
+    "Every letter in this town passes through my hands. Every one!",
+    "Well. Except the ones that go in the canal."
+   ]
+  },
+  {
+   "id": "halla_lunch",
+   "npc": "halla_post",
+   "when": {
+    "doing": [
+     "having lunch with Aino"
+    ]
+   },
+   "lines": [
+    "Half a sandwich at lunch, half at tea. Discipline, {name}."
+   ]
+  },
+  {
+   "id": "halla_busy",
+   "npc": "halla_post",
+   "when": {
+    "carrying": true
+   },
+   "lines": [
+    "Busy day? Good. A busy courier is a happy town."
+   ]
+  },
+  {
+   "id": "halla_rank",
+   "npc": "halla_post",
+   "when": {
+    "rank": 2,
+    "maxHearts": 2
+   },
+   "lines": [
+    "I've been watching your rounds. Very tidy.",
+    "Keep it up and I'll have a word with the rank board."
+   ],
+   "choices": [
+    {
+     "text": "Thank you, Halla!",
+     "reply": "Don't thank me. Thank your legs.",
+     "good": true
+    },
+    {
+     "text": "Is there a rank board?",
+     "reply": "There is now. It's me."
+    }
+   ]
+  },
+  {
+   "id": "halla_heart",
+   "npc": "halla_post",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "I keep every postcard nobody claimed. Two hundred and six of them.",
+    "One day I'll find where they all belong."
+   ],
+   "choices": [
+    {
+     "text": "I'll help you find them.",
+     "reply": "...You would, wouldn't you. Thank you.",
+     "good": true
+    },
+    {
+     "text": "That's a lot of postcards.",
+     "reply": "Two hundred and six. I told you."
+    }
+   ]
+  },
+  {
+   "id": "halla_hello",
+   "npc": "halla_post",
+   "lines": [
+    "Stamp straight, address clear. Good day, {name}."
+   ]
+  },
+  {
+   "id": "eino_nets",
+   "npc": "eino_fisher",
+   "when": {
+    "doing": [
+     "mending nets"
+    ]
+   },
+   "lines": [
+    "...",
+    "Nets don't mend themselves.",
+    "Neither do people. Takes patience."
+   ]
+  },
+  {
+   "id": "eino_sell",
+   "npc": "eino_fisher",
+   "when": {
+    "doing": [
+     "selling fish"
+    ]
+   },
+   "lines": [
+    "Herring. Fresh. Want one?"
+   ],
+   "choices": [
+    {
+     "text": "Yes please!",
+     "reply": "...Good choice. Fry it in butter.",
+     "good": true
+    },
+    {
+     "text": "Smells a bit fishy.",
+     "reply": "...It's a fish."
+    }
+   ]
+  },
+  {
+   "id": "eino_fishing",
+   "npc": "eino_fisher",
+   "when": {
+    "doing": [
+     "fishing"
+    ]
+   },
+   "lines": [
+    "Quiet morning. Fish like quiet."
+   ]
+  },
+  {
+   "id": "eino_bram",
+   "npc": "eino_fisher",
+   "when": {
+    "hearts": 2
+   },
+   "lines": [
+    "Bram tells everyone about his pike.",
+    "I caught that pike. He was holding the net."
+   ]
+  },
+  {
+   "id": "eino_heart",
+   "npc": "eino_fisher",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "My father fished from this very spot.",
+    "I talk to him sometimes. He doesn't say much. Like me."
+   ]
+  },
+  {
+   "id": "eino_hello",
+   "npc": "eino_fisher",
+   "lines": [
+    "Mm. Hello."
+   ]
+  },
+  {
+   "id": "saga_flowers",
+   "npc": "saga_florist",
+   "when": {
+    "doing": [
+     "arranging flowers"
+    ]
+   },
+   "lines": [
+    "Every flower has a meaning, did you know? Tulips are 'thank you'.",
+    "I give the post office a lot of tulips."
+   ],
+   "choices": [
+    {
+     "text": "What would you give me?",
+     "reply": "Sunflowers. You always turn up.",
+     "good": true
+    },
+    {
+     "text": "Do weeds mean anything?",
+     "reply": "Weeds mean 'Saga's busy'."
+    }
+   ]
+  },
+  {
+   "id": "saga_meri",
+   "npc": "saga_florist",
+   "when": {
+    "doing": [
+     "chatting with Meri"
+    ]
+   },
+   "lines": [
+    "Meri wants to paint me holding a hydrangea.",
+    "I said only if the hydrangea gets top billing."
+   ]
+  },
+  {
+   "id": "saga_beds",
+   "npc": "saga_florist",
+   "when": {
+    "doing": [
+     "tending the flowerbeds"
+    ]
+   },
+   "lines": [
+    "Shh, I'm listening to the tulips grow.",
+    "Kidding. They're too slow to hear."
+   ]
+  },
+  {
+   "id": "saga_market",
+   "npc": "saga_florist",
+   "when": {
+    "event": [
+     "market"
+    ]
+   },
+   "lines": [
+    "Market day means bunches, bunches, bunches!"
+   ]
+  },
+  {
+   "id": "saga_heart",
+   "npc": "saga_florist",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "I'm growing a new rose. It's orange, like the courier coats.",
+    "I'm going to call it the Onni Express."
+   ],
+   "choices": [
+    {
+     "text": "I'm honoured!",
+     "reply": "You should be! It has thorns, though. Like all good things.",
+     "good": true
+    },
+    {
+     "text": "Will it deliver itself?",
+     "reply": "If it could, you'd be out of a job."
+    }
+   ]
+  },
+  {
+   "id": "saga_hello",
+   "npc": "saga_florist",
+   "lines": [
+    "Hi {name}! You've got a petal on your shoulder. No, leave it, it suits you."
+   ]
+  },
+  {
+   "id": "ilmari_wind",
+   "npc": "ilmari_clock",
+   "when": {
+    "doing": [
+     "winding the clock"
+    ]
+   },
+   "lines": [
+    "Seven hundred and twelve turns. Every morning. Not seven hundred and eleven."
+   ]
+  },
+  {
+   "id": "ilmari_watch",
+   "npc": "ilmari_clock",
+   "when": {
+    "doing": [
+     "checking his pocket watch"
+    ]
+   },
+   "lines": [
+    "You are four seconds late. For what? I don't know. But you are."
+   ],
+   "choices": [
+    {
+     "text": "I'll be on time tomorrow.",
+     "reply": "Excellent. I'll check.",
+     "good": true
+    },
+    {
+     "text": "Late for what?",
+     "reply": "That is precisely the problem."
+    }
+   ]
+  },
+  {
+   "id": "ilmari_stroll",
+   "npc": "ilmari_clock",
+   "when": {
+    "doing": [
+     "taking his afternoon stroll"
+    ]
+   },
+   "lines": [
+    "A stroll at fourteen minutes past three. It aids the digestion and the mind."
+   ]
+  },
+  {
+   "id": "ilmari_gears",
+   "npc": "ilmari_clock",
+   "when": {
+    "doing": [
+     "oiling gears"
+    ]
+   },
+   "lines": [
+    "A clock is just a very patient argument between springs."
+   ]
+  },
+  {
+   "id": "ilmari_heart",
+   "npc": "ilmari_clock",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "Every spring someone leaves flowers on my doorstep.",
+    "I've built a clock to catch them. It only works if they come at noon.",
+    "They never come at noon."
+   ]
+  },
+  {
+   "id": "ilmari_hello",
+   "npc": "ilmari_clock",
+   "lines": [
+    "Good day, {name}."
+   ]
+  },
+  {
+   "id": "kaisu_porch",
+   "npc": "kaisu_knit",
+   "when": {
+    "doing": [
+     "knitting on the porch"
+    ]
+   },
+   "lines": [
+    "Knit one, purl one, wave at the courier.",
+    "Want me to make you a scarf? Everyone gets a scarf eventually."
+   ],
+   "choices": [
+    {
+     "text": "I'd love one!",
+     "reply": "Wonderful. What colour? No, don't tell me, I'll know.",
+     "good": true
+    },
+    {
+     "text": "I already have a scarf.",
+     "reply": "Then you'll have two. Problem solved."
+    }
+   ]
+  },
+  {
+   "id": "kaisu_dry",
+   "npc": "kaisu_knit",
+   "when": {
+    "doing": [
+     "hanging yarn to dry"
+    ]
+   },
+   "lines": [
+    "The sun dries wool best. And the wind. And patience."
+   ]
+  },
+  {
+   "id": "kaisu_snow",
+   "npc": "kaisu_knit",
+   "when": {
+    "weather": [
+     "snow"
+    ]
+   },
+   "lines": [
+    "Snow! Everyone suddenly remembers they want mittens."
+   ]
+  },
+  {
+   "id": "kaisu_heart",
+   "npc": "kaisu_knit",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "I knitted a jumper for every child on the island.",
+    "Sanni wears hers inside out. She says the pattern is shyer that way."
+   ]
+  },
+  {
+   "id": "kaisu_hello",
+   "npc": "kaisu_knit",
+   "lines": [
+    "Hello, dear! Mind the yarn, it's everywhere."
+   ]
+  },
+  {
+   "id": "vesa_teach",
+   "npc": "vesa_teacher",
+   "when": {
+    "doing": [
+     "teaching"
+    ]
+   },
+   "lines": [
+    "Quick quiz! How many bridges does the town have?"
+   ],
+   "choices": [
+    {
+     "text": "Two, east and west.",
+     "reply": "Correct! Gold star. Well, a paper one.",
+     "good": true
+    },
+    {
+     "text": "As many as I can jump over?",
+     "reply": "...Technically zero then. Very creative."
+    }
+   ]
+  },
+  {
+   "id": "vesa_pip",
+   "npc": "vesa_teacher",
+   "when": {
+    "doing": [
+     "chatting with Mrs Pip"
+    ]
+   },
+   "lines": [
+    "Mrs Pip has taught me more about this town than any book.",
+    "Mostly about who borrowed whose ladder."
+   ]
+  },
+  {
+   "id": "vesa_marking",
+   "npc": "vesa_teacher",
+   "when": {
+    "doing": [
+     "marking homework"
+    ]
+   },
+   "lines": [
+    "Marking essays. 'What I did on my holiday.' Three of them are about you."
+   ]
+  },
+  {
+   "id": "vesa_heart",
+   "npc": "vesa_teacher",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "I came here to teach for one year. That was nine years ago.",
+    "Towns like this have a way of keeping people."
+   ],
+   "choices": [
+    {
+     "text": "I know what you mean.",
+     "reply": "I thought you might.",
+     "good": true
+    },
+    {
+     "text": "Did you miss the bus?",
+     "reply": "Nine times, apparently."
+    }
+   ]
+  },
+  {
+   "id": "vesa_hello",
+   "npc": "vesa_teacher",
+   "lines": [
+    "Ah, {name}! Our most educational courier."
+   ]
+  },
+  {
+   "id": "noora_coffee",
+   "npc": "noora_barista",
+   "when": {
+    "doing": [
+     "making coffee"
+    ]
+   },
+   "lines": [
+    "Coffee? It's on the house. The house is very generous today."
+   ],
+   "choices": [
+    {
+     "text": "Yes please.",
+     "reply": "Good. Strong, no sugar, like the weather.",
+     "good": true
+    },
+    {
+     "text": "Do you have hot chocolate?",
+     "reply": "...I'll pretend I didn't hear that."
+    }
+   ]
+  },
+  {
+   "id": "noora_tables",
+   "npc": "noora_barista",
+   "when": {
+    "doing": [
+     "wiping the tables"
+    ]
+   },
+   "lines": [
+    "Terrace tables. Somebody keeps leaving pastry crumbs.",
+    "It's Aino. It's always Aino."
+   ]
+  },
+  {
+   "id": "noora_morning",
+   "npc": "noora_barista",
+   "when": {
+    "time": [
+     "morning"
+    ]
+   },
+   "lines": [
+    "Too early. Come back after my second cup."
+   ]
+  },
+  {
+   "id": "noora_heart",
+   "npc": "noora_barista",
+   "when": {
+    "hearts": 2
+   },
+   "lines": [
+    "This café was boarded up for six years.",
+    "Thanks to you lot it smells of coffee again. That's... nice. Don't make it weird."
+   ]
+  },
+  {
+   "id": "noora_hello",
+   "npc": "noora_barista",
+   "lines": [
+    "Hey. Need a refill? You look like you need a refill."
+   ]
+  },
+  {
+   "id": "liisa_goats",
+   "npc": "liisa_hill",
+   "when": {
+    "doing": [
+     "herding goats"
+    ]
+   },
+   "lines": [
+    "That one's Gustav. And that one's Gustav. That's Gustav's cousin, also Gustav."
+   ],
+   "choices": [
+    {
+     "text": "Hello, Gustav!",
+     "reply": "He likes you. He's eating your bag, that's how you know.",
+     "good": true
+    },
+    {
+     "text": "They all look the same.",
+     "reply": "Rude. Gustav will remember that."
+    }
+   ]
+  },
+  {
+   "id": "liisa_milk",
+   "npc": "liisa_hill",
+   "when": {
+    "doing": [
+     "milking the goats"
+    ]
+   },
+   "lines": [
+    "Milking first thing. The goats are grumpier than me before breakfast."
+   ]
+  },
+  {
+   "id": "liisa_cheese",
+   "npc": "liisa_hill",
+   "when": {
+    "doing": [
+     "making cheese"
+    ]
+   },
+   "lines": [
+    "This cheese will be ready in about four months. Come back then."
+   ]
+  },
+  {
+   "id": "liisa_heart",
+   "npc": "liisa_hill",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "Old Gustav, the first one, was a gift from my grandmother.",
+    "Every Gustav since is his great-great-something. I like that it never ends."
+   ]
+  },
+  {
+   "id": "liisa_hello",
+   "npc": "liisa_hill",
+   "lines": [
+    "Hi, {name}! Watch your step, the goats aren't tidy."
+   ]
+  },
+  {
+   "id": "tove_class",
+   "npc": "tove_skier",
+   "when": {
+    "doing": [
+     "teaching a ski class"
+    ]
+   },
+   "lines": [
+    "Knees bent, poles back, smile! Smiling makes you faster. Probably."
+   ],
+   "choices": [
+    {
+     "text": "Can I join the class?",
+     "reply": "Yes! First lesson: falling with style.",
+     "good": true
+    },
+    {
+     "text": "I'll stick to running.",
+     "reply": "Coward! Lovingly."
+    }
+   ]
+  },
+  {
+   "id": "tove_view",
+   "npc": "tove_skier",
+   "when": {
+    "doing": [
+     "enjoying the view"
+    ]
+   },
+   "lines": [
+    "On a clear day you can see the island from up here. And on a foggy day, you can see fog."
+   ]
+  },
+  {
+   "id": "tove_wax",
+   "npc": "tove_skier",
+   "when": {
+    "doing": [
+     "waxing skis"
+    ]
+   },
+   "lines": [
+    "Wax on, wax off. Yes, I've heard the joke. Everyone makes the joke."
+   ]
+  },
+  {
+   "id": "tove_snow",
+   "npc": "tove_skier",
+   "when": {
+    "weather": [
+     "snow"
+    ]
+   },
+   "lines": [
+    "SNOW DAY! Best day! Did you bring your sled?"
+   ]
+  },
+  {
+   "id": "tove_heart",
+   "npc": "tove_skier",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "I raced for the national team once. Came fourth.",
+    "Fourth is the best place. Nobody's jealous and you still get a sticker."
+   ]
+  },
+  {
+   "id": "tove_hello",
+   "npc": "tove_skier",
+   "lines": [
+    "Hey hey! Race you to the bottom!"
+   ]
+  },
+  {
+   "id": "pekka_heat",
+   "npc": "pekka_sauna",
+   "when": {
+    "doing": [
+     "heating the sauna"
+    ]
+   },
+   "lines": [
+    "Löyly is ready in an hour. The sauna is never in a hurry. Neither am I."
+   ],
+   "choices": [
+    {
+     "text": "I'll come by tonight.",
+     "reply": "Good. Bring a towel and leave your worries.",
+     "good": true
+    },
+    {
+     "text": "Isn't it very hot?",
+     "reply": "That is the point, friend."
+    }
+   ]
+  },
+  {
+   "id": "pekka_wood",
+   "npc": "pekka_sauna",
+   "when": {
+    "doing": [
+     "chopping wood"
+    ]
+   },
+   "lines": [
+    "Chop wood, carry water. Then sit in the steam and think about nothing."
+   ]
+  },
+  {
+   "id": "pekka_gale",
+   "npc": "pekka_sauna",
+   "when": {
+    "weather": [
+     "gale",
+     "snow",
+     "fog"
+    ]
+   },
+   "lines": [
+    "Wind like this? Perfect sauna weather. All weather is sauna weather."
+   ]
+  },
+  {
+   "id": "pekka_heart",
+   "npc": "pekka_sauna",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "People tell the sauna things they never tell anyone.",
+    "The sauna doesn't gossip. Neither do I. Except about Bram's pike. Everyone knows about the pike."
+   ]
+  },
+  {
+   "id": "pekka_hello",
+   "npc": "pekka_sauna",
+   "lines": [
+    "Terve. Slow down, the hill isn't going anywhere."
+   ]
+  },
+  {
+   "id": "aarne_lamp",
+   "npc": "aarne_keeper",
+   "when": {
+    "doing": [
+     "polishing the lamp",
+     "lighting the lamp"
+    ]
+   },
+   "lines": [
+    "A clean lens throws the light twenty miles. A dirty one, nine. I keep it clean."
+   ]
+  },
+  {
+   "id": "aarne_sea",
+   "npc": "aarne_keeper",
+   "when": {
+    "doing": [
+     "watching the sea"
+    ]
+   },
+   "lines": [
+    "The sea's in a mood today. It usually is.",
+    "We get along."
+   ],
+   "choices": [
+    {
+     "text": "It's beautiful up here.",
+     "reply": "Aye. Worth the climb, isn't it.",
+     "good": true
+    },
+    {
+     "text": "Bit windy for me.",
+     "reply": "Wind keeps the mind clear. And the hat off."
+    }
+   ]
+  },
+  {
+   "id": "aarne_nap",
+   "npc": "aarne_keeper",
+   "when": {
+    "doing": [
+     "having a nap"
+    ]
+   },
+   "lines": [
+    "Zzz... Oh. Courier. I was just... checking the inside of my eyelids."
+   ]
+  },
+  {
+   "id": "aarne_fog",
+   "npc": "aarne_keeper",
+   "when": {
+    "weather": [
+     "fog"
+    ]
+   },
+   "lines": [
+    "Fog day. The lamp earns its keep today."
+   ]
+  },
+  {
+   "id": "aarne_heart",
+   "npc": "aarne_keeper",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "Forty years I've kept this light.",
+    "Never once did a ship founder on my watch. I'd like someone to keep it after me.",
+    "Someone steady. Someone who comes back."
+   ]
+  },
+  {
+   "id": "aarne_hello",
+   "npc": "aarne_keeper",
+   "lines": [
+    "Mind the edge, {name}. It's further down than it looks."
+   ]
+  },
+  {
+   "id": "meri_paint",
+   "npc": "meri_painter",
+   "when": {
+    "doing": [
+     "painting"
+    ]
+   },
+   "lines": [
+    "Hold still! No, keep moving, you're a courier, it's your natural pose."
+   ],
+   "choices": [
+    {
+     "text": "Paint me running!",
+     "reply": "Yes! Motion! Drama! Slightly blurry!",
+     "good": true
+    },
+    {
+     "text": "I'd rather not be painted.",
+     "reply": "Too late, you're in the background of three already."
+    }
+   ]
+  },
+  {
+   "id": "meri_cliffs",
+   "npc": "meri_painter",
+   "when": {
+    "doing": [
+     "painting the cliffs"
+    ]
+   },
+   "lines": [
+    "These cliffs change colour every hour. I'll never finish this painting. That's the best part."
+   ]
+  },
+  {
+   "id": "meri_saga",
+   "npc": "meri_painter",
+   "when": {
+    "doing": [
+     "chatting with Saga"
+    ]
+   },
+   "lines": [
+    "Saga's helping me choose colours. She says everything should be pink."
+   ]
+  },
+  {
+   "id": "meri_heart",
+   "npc": "meri_painter",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "I'm painting the whole town, one house at a time.",
+    "When it's done I'll hang it in the post office. You'll be on it. Running, obviously."
+   ]
+  },
+  {
+   "id": "meri_hello",
+   "npc": "meri_painter",
+   "lines": [
+    "Oh, the light on you right now! Don't move. Okay, you can move."
+   ]
+  },
+  {
+   "id": "olli_ferry",
+   "npc": "olli_ferry",
+   "when": {
+    "doing": [
+     "running the ferry"
+    ]
+   },
+   "lines": [
+    "Ferry leaves when it leaves. Arrives when it arrives. Very relaxing system."
+   ],
+   "choices": [
+    {
+     "text": "Sounds perfect.",
+     "reply": "It is. Nobody's ever been late for the ferry. The ferry's late for them.",
+     "good": true
+    },
+    {
+     "text": "Is there a timetable?",
+     "reply": "Yes. I keep it in my head. Mostly."
+    }
+   ]
+  },
+  {
+   "id": "olli_pier",
+   "npc": "olli_ferry",
+   "when": {
+    "doing": [
+     "fixing the pier"
+    ]
+   },
+   "lines": [
+    "New planks on the pier! Thanks to you lot. Mind the nails, I'm not done."
+   ]
+  },
+  {
+   "id": "olli_lunch",
+   "npc": "olli_ferry",
+   "when": {
+    "doing": [
+     "eating his lunch"
+    ]
+   },
+   "lines": [
+    "Smoked fish sandwich. Same lunch for thirty years. Why change perfection?"
+   ]
+  },
+  {
+   "id": "olli_heart",
+   "npc": "olli_ferry",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "My grandad rowed the first ferry across this strait.",
+    "No engine, just arms and stubbornness. I've got the stubbornness."
+   ]
+  },
+  {
+   "id": "olli_hello",
+   "npc": "olli_ferry",
+   "lines": [
+    "Welcome aboard, so to speak."
+   ]
+  },
+  {
+   "id": "sanni_shells",
+   "npc": "sanni_island",
+   "when": {
+    "doing": [
+     "collecting shells"
+    ]
+   },
+   "lines": [
+    "I found a shell shaped like a ear! An ear. Listen!"
+   ],
+   "choices": [
+    {
+     "text": "I can hear the sea!",
+     "reply": "RIGHT? It's the best shell!",
+     "good": true
+    },
+    {
+     "text": "It's just a shell.",
+     "reply": "...You have to LISTEN properly."
+    }
+   ]
+  },
+  {
+   "id": "sanni_whales",
+   "npc": "sanni_island",
+   "when": {
+    "doing": [
+     "looking for whales"
+    ]
+   },
+   "lines": [
+    "I'm looking for whales. I saw one once. Okay, it was a rock. But it LOOKED like a whale."
+   ]
+  },
+  {
+   "id": "sanni_castle",
+   "npc": "sanni_island",
+   "when": {
+    "doing": [
+     "building a sandcastle"
+    ]
+   },
+   "lines": [
+    "This sandcastle has a post office. You can deliver to it! Here's a pebble. It's a parcel."
+   ],
+   "choices": [
+    {
+     "text": "Delivered! Three stars.",
+     "reply": "YES! Kaisu said you were the best.",
+     "good": true
+    },
+    {
+     "text": "I only deliver real parcels.",
+     "reply": "The pebble IS real."
+    }
+   ]
+  },
+  {
+   "id": "sanni_heart",
+   "npc": "sanni_island",
+   "when": {
+    "hearts": 2
+   },
+   "lines": [
+    "When I grow up I'm going to be a courier like you.",
+    "Or a whale. I haven't decided."
+   ]
+  },
+  {
+   "id": "sanni_hello",
+   "npc": "sanni_island",
+   "lines": [
+    "Hi! Hi! Did you bring anything for me?"
+   ]
+  }
+ ],
+ "gossip": [
+  {
+   "id": "where_1",
+   "lines": [
+    "Looking for {other}? {They}'s {where} right now."
+   ]
+  },
+  {
+   "id": "where_2",
+   "lines": [
+    "{other}? Last I saw, {they} was {where}.",
+    "After that, {they}'ll be {later}, I expect."
+   ]
+  },
+  {
+   "id": "where_3",
+   "lines": [
+    "Oh, {other}'s {where}. Same as every day at this hour, you could set a clock by {them}."
+   ]
+  },
+  {
+   "id": "where_4",
+   "lines": [
+    "If it's {other} you want, try {where}. Or wait, and catch {them} {later}."
+   ]
+  },
+  {
+   "id": "likes_1",
+   "lines": [
+    "Between you and me, {other} loves {likes}.",
+    "Bring {them} that and you'll have a friend for life."
+   ]
+  },
+  {
+   "id": "likes_2",
+   "lines": [
+    "Did you know {other} the {job} goes soft for {likes}? Don't say I told you."
+   ]
+  },
+  {
+   "id": "likes_3",
+   "lines": [
+    "{other}'s been {where} all morning. If you're passing, {they}'d like {likes}."
+   ],
+   "when": {
+    "time": [
+     "morning",
+     "midday"
+    ]
+   }
+  }
+ ],
+ "greetings": [
+  "Morning!",
+  "Lovely day for it!",
+  "Oh! Sorry, after you.",
+  "Busy, busy!",
+  "Hello, courier!",
+  "Mind the puddles!",
+  "Is that for me? No? Oh well.",
+  "Nice coat!",
+  "The bakery smells wonderful today.",
+  "Have you seen my cat?",
+  "Hei hei!",
+  "Careful, it's slippery."
+ ],
+ "pairs": [
+  {
+   "a": "saga_florist",
+   "b": "meri_painter",
+   "lines": [
+    [
+     "b",
+     "What colour is happiness, Saga?"
+    ],
+    [
+     "a",
+     "Pink. Obviously."
+    ],
+    [
+     "b",
+     "And sadness?"
+    ],
+    [
+     "a",
+     "Also pink, but a bit wet."
+    ],
+    [
+     "b",
+     "I'll need more pink."
+    ],
+    [
+     "a",
+     "Everyone does."
+    ]
+   ]
+  },
+  {
+   "a": "mrs_pip",
+   "b": "vesa_teacher",
+   "lines": [
+    [
+     "a",
+     "Thirteen boats yesterday, Vesa. Thirteen."
+    ],
+    [
+     "b",
+     "Perhaps a visitor?"
+    ],
+    [
+     "a",
+     "Visitors don't come in rowing boats at midnight."
+    ],
+    [
+     "b",
+     "...Now I want to know too."
+    ],
+    [
+     "a",
+     "That's the spirit, dear."
+    ]
+   ]
+  },
+  {
+   "a": "aino_baker",
+   "b": "halla_post",
+   "lines": [
+    [
+     "a",
+     "Half a sandwich again?"
+    ],
+    [
+     "b",
+     "Discipline, Aino."
+    ],
+    [
+     "a",
+     "Have a bun."
+    ],
+    [
+     "b",
+     "...Half a bun."
+    ],
+    [
+     "a",
+     "Progress!"
+    ]
+   ]
+  }
+ ]
+}

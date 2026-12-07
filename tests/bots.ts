@@ -1,7 +1,8 @@
 import { isDuo } from '../src/sim/carry';
 import { Button, emptyInput, type InputFrame } from '../src/sim/input';
 import { CAPSULE_CENTER_Y } from '../src/sim/physics';
-import { teleportPlayer, update, type World } from '../src/sim/world';
+import { npcAt } from '../src/sim/routines';
+import { teleportPlayer, TICK_RATE, update, type World } from '../src/sim/world';
 
 /** One tick with `frame` for player `id` and nothing for everyone else. */
 export function tickAs(w: World, id: number, f: Partial<InputFrame> = {}): void {
@@ -31,12 +32,14 @@ export function botDeliver(w: World, id: number, uid: number): boolean {
       if (parcel.holder !== id) return false;
     }
   }
-  const npc = w.level.npcs.find((n) => n.id === parcel.recipientId)!;
   for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]] as const) {
-    teleportPlayer(w, id, { x: npc.pos[0] + dx * 0.9, y: npc.pos[1] + CAPSULE_CENTER_Y + 0.05, z: npc.pos[2] + dz * 0.9 });
+    // Wherever their routine has taken them right now.
+    const npc = npcAt(w.level, parcel.recipientId, s.tick / TICK_RATE, s.plan.schedule, s.day.dayLength);
+    teleportPlayer(w, id, { x: npc.x + dx * 0.9, y: npc.y + CAPSULE_CENTER_Y + 0.05, z: npc.z + dz * 0.9 });
     for (let i = 0; i < 3; i++) tickAs(w, id);
     if (parcel.holder !== id && !parcel.pet) return false; // a kitten got away, say
     press(w, id, Button.INTERACT);
+    if (p.scene?.talk) press(w, id, Button.DROP); // started a chat instead: walk away
     if (parcel.delivered) break;
   }
   for (let i = 0; i < 8 && p.scene; i++) press(w, id, Button.INTERACT);

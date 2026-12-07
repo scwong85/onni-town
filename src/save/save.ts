@@ -1,7 +1,7 @@
 import { cosmeticDefs, getCosmetic, getNpcDef, heartUnlocks, type Look } from '../sim/content';
 import { MAX_RANK } from '../sim/stamps';
 import type { ViewParcel } from '../sim/view';
-import type { DeliveryRecord } from '../sim/world';
+import type { BondRecord, DeliveryRecord } from '../sim/world';
 import { migrate } from './migrate';
 import { freshSave, SAVE_KEY, type PlayerSave } from './types';
 
@@ -44,6 +44,10 @@ export const PROJECTS: readonly Project[] = [
   { id: 'ski_hill', name: 'The ski hill', cost: 60, district: 'the Hill', rank: 3, blurb: 'Snow on the Hill all year: the kick-sled is fast on every terrace, and Tove wants ski wax.' },
   { id: 'lighthouse', name: 'The lighthouse', cost: 70, district: 'the Lighthouse cliffs', rank: 4, blurb: 'Relight the great lamp: sea fog lifts sooner, and Aarne needs lantern oil.' },
 ];
+
+/** Hearts per townsperson (sent to the host so townsfolk know how well they know you). */
+export const heartsOf = (save: PlayerSave): Record<string, number> =>
+  Object.fromEntries(Object.keys(save.friendship).map((id) => [id, heartsFor(save, id)]));
 
 /** Heart unlocks (shortcuts and Stamps) this courier has earned. */
 export const unlocksOf = (save: PlayerSave): string[] =>
@@ -88,10 +92,10 @@ export interface DaySummary {
 
 /**
  * Add a finished day to a save. Co-op shares Warmth and Coins; friendship goes to whoever handed each parcel
- * over. `host` also records the town's day and the late mail.
+ * over, or chatted. `host` also records the town's day and the late mail.
  */
 export function applyDay(
-  save: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; parcels: readonly ViewParcel[] }, localId: number, host: boolean,
+  save: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; parcels: readonly ViewParcel[]; bonds?: readonly BondRecord[] }, localId: number, host: boolean,
 ): { save: PlayerSave; summary: DaySummary } {
   const s: PlayerSave = structuredClone(save);
   const warmth = day.deliveries.reduce((a, d) => a + d.warmth, 0);
@@ -104,6 +108,12 @@ export function applyDay(
     if (d.playerId !== localId) continue;
     if (!before.has(d.npcId)) before.set(d.npcId, heartsFor(s, d.npcId));
     s.friendship[d.npcId] = (s.friendship[d.npcId] ?? 0) + d.stars + (d.stars === 3 ? 1 : 0);
+  }
+  // Chats, kind replies and parcels handed over in person (M11).
+  for (const b of day.bonds ?? []) {
+    if (b.playerId !== localId) continue;
+    if (!before.has(b.npcId)) before.set(b.npcId, heartsFor(s, b.npcId));
+    s.friendship[b.npcId] = (s.friendship[b.npcId] ?? 0) + b.points;
   }
   const hearts = [...before].map(([npcId, b]) => {
     const after = heartsFor(s, npcId);

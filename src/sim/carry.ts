@@ -47,6 +47,8 @@ export function movementMods(
   perks: Perks = BASE_PERKS, env: Env = CLEAR_ENV, feats: MoveFeatures = { springboards: [] },
   /** Sim time in seconds, for the passers-by (omit: nobody to bump into). */
   seconds?: number,
+  /** Townsfolk out and about (days with routines): feet positions. */
+  people: readonly { x: number; y: number; z: number; yaw: number }[] = [],
 ): MoveMods {
   const held = heldBy(parcels, self.id);
   let speedMul: number = perks.walk, noGlide = perks.canGlide < 1, heavy = false;
@@ -81,7 +83,11 @@ export function movementMods(
     sledSpeed: perks.canSled >= 1 && !heavy ? (snow || perks.sledAnywhere >= 1 ? SLED.snowSpeed : SLED.speed) : 0,
     airJump: perks.canAirJump >= 1 && !heavy, wallKick: perks.canWallKick >= 1 && !heavy, dash: perks.canDash >= 1 && !heavy,
     gustLift: gust ? DASH.gustLift : 0,
-    push: seconds === undefined ? { x: 0, z: 0 } : crowdPush(self.pos, seconds),
   };
+  if (seconds !== undefined) {
+    const c = crowdPush(self.pos, seconds, people);
+    mods.push = { x: c.x, z: c.z };
+    mods.solid = c.normals;
+  }
   return mods;
 }

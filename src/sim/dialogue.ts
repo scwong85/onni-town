@@ -1,0 +1,143 @@
+import data from '../data/dialogue.json';
+import { getNpcDef, npcDefs } from './content';
+import { type Level } from './level';
+import { mulberry32 } from './rng';
+import { describeStop, haunts, nextStop, npcAt, type Stop } from './routines';
+import { hashSeed } from './stamps';
+
+/**
+ * Conversations with townsfolk (M11). Content lives in src/data/dialogue.json. The host picks a conversation
+ * (a sim decision: it can give friendship), every client renders its text from the same index.
+ */
+export type TimeOfDay = 'morning' | 'midday' | 'afternoon' | 'evening';
+export interface TalkCondition {
+  time?: TimeOfDay[]; weather?: string[]; event?: string[];
+  /** Friendship hearts with this townsperson, at least / at most. */
+  hearts?: number; maxHearts?: number;
+  /** What they are doing (exact `doing` of their stop) or that they are away from home. */
+  doing?: string[]; away?: boolean;
+  restored?: string;
+  /** The courier's rank, at least. */
+  rank?: number;
+  /** The courier is carrying a parcel. */
+  carrying?: boolean;
+}
+export interface Choice { text: string; reply: string; good?: boolean }
+export interface Talk { id: string; npc: string; when?: TalkCondition; lines: string[]; choices?: Choice[] }
+export interface PairChat { a: string; b: string; lines: [('a' | 'b'), string][] }
+
+interface DialogueData { talks: Talk[]; gossip: Talk[]; greetings: string[]; pairs: PairChat[] }
+const d = data as unknown as DialogueData;
+/** Every conversation, townsfolk's own first, then gossip (npc '*'). A scene's `convo` indexes this list. */
+export const talks: readonly Talk[] = [...d.talks, ...d.gossip.map((g) => ({ ...g, npc: '*' }))];
+export const greetings: readonly string[] = d.greetings;
+export const pairChats: readonly PairChat[] = d.pairs;
+export const NO_ABOUT = 255;
+
+export const timeOfDay = (fraction: number): TimeOfDay =>
+  fraction < 0.3 ? 'morning' : fraction < 0.55 ? 'midday' : fraction < 0.8 ? 'afternoon' : 'evening';
+
+export interface TalkContext {
+  seed: number; playerId: number; npcId: string;
+  /** How many times this courier has talked to them today (before this one). */
+  count: number;
+  fraction: number; weather: string; event: string; restored: readonly string[];
+  hearts: number; rank: number;
+  /** Their current stop (null: at their door on a day without routines). */
+  stop: Stop | null;
+  /** Recipient of the parcel the courier carries, if any. */
+  carryingFor: string | null;
+  /** Townsfolk in town today (gossip is only about them). */
+  inTown: readonly string[];
+  /** Conversation ids this courier already heard today. */
+  heard: readonly string[];
+}
+
+const fits = (w: TalkCondition | undefined, c: TalkContext): boolean => {
+  if (!w) return true;
+  if (w.time && !w.time.includes(timeOfDay(c.fraction))) return false;
+  if (w.weather && !w.weather.includes(c.weather)) return false;
+  if (w.event && !w.event.includes(c.event)) return false;
+  if (w.hearts !== undefined && c.hearts < w.hearts) return false;
+  if (w.maxHearts !== undefined && c.hearts > w.maxHearts) return false;
+  if (w.doing && !(c.stop && w.doing.includes(c.stop.doing))) return false;
+  if (w.away !== undefined && w.away !== Boolean(c.stop && c.stop.haunt !== 'home')) return false;
+  if (w.restored && !c.restored.includes(w.restored)) return false;
+  if (w.rank !== undefined && c.rank < w.rank) return false;
+  if (w.carrying !== undefined && w.carrying !== (c.carryingFor !== null)) return false;
+  return true;
+};
+const specificity = (w: TalkCondition | undefined) => (w ? Object.keys(w).length : 0);
+
+/** Pick today's conversation: a hint about who you carry for first, then the most fitting unheard one. */
+export function pickTalk(c: TalkContext): { convo: number; about: number } {
+  const rng = mulberry32(hashSeed(c.seed, 0x7a1c, c.playerId, npcDefs.findIndex((n) => n.id === c.npcId), c.count));
+  const others = c.inTown.filter((id) => id !== c.npcId);
+  const gossip = talks.map((t, i) => ({ t, i })).filter(({ t }) => t.npc === '*');
+  const gossipAbout = (id: string, kind: 'where' | 'likes') => {
+    const g = gossip.filter(({ t }) => t.id.startsWith(kind) && fits(t.when, c));
+    const pick = g[Math.floor(rng() * g.length)] ?? gossip[0]!;
+    return { convo: pick.i, about: npcDefs.findIndex((n) => n.id === id) };
+  };
+  // Carrying something for someone else: they tell you where to find them (the useful part of chatting).
+  if (c.carryingFor && c.carryingFor !== c.npcId && others.includes(c.carryingFor) && c.count === 0) return gossipAbout(c.carryingFor, 'where');
+  const own = talks.map((t, i) => ({ t, i })).filter(({ t }) => t.npc === c.npcId && fits(t.when, c));
+  const fresh = own.filter(({ t }) => !c.heard.includes(t.id));
+  if (fresh.length && (c.count === 0 || rng() < 0.7 || !others.length)) {
+    const best = Math.max(...fresh.map(({ t }) => specificity(t.when)));
+    const top = fresh.filter(({ t }) => specificity(t.when) === best);
+    return { convo: top[Math.floor(rng() * top.length)]!.i, about: NO_ABOUT };
+  }
+  if (others.length) return gossipAbout(others[Math.floor(rng() * others.length)]!, rng() < 0.5 ? 'where' : 'likes');
+  const any = own.length ? own : talks.map((t, i) => ({ t, i })).filter(({ t }) => t.npc === c.npcId);
+  return { convo: any[Math.floor(rng() * any.length)]?.i ?? 0, about: NO_ABOUT };
+}
+
+export interface TalkTextContext {
+  level: Level; schedule: Record<string, Stop[]> | undefined; dayLength: number; seconds: number;
+  /** The courier's name. */
+  name: string;
+}
+
+const LIKE_WORDS: Record<string, string> = {
+  fragile: 'anything that needs a careful hand', hot: 'something warm', cold: 'a cold treat', heavy: 'big deliveries',
+  urgent: 'post that arrives early', alive: 'little animals', secret: 'a secret or two', wet: 'anything from the sea',
+};
+
+/** A conversation's lines and choices with names, pronouns and whereabouts filled in. */
+export function talkText(convo: number, about: number, speaker: string, c: TalkTextContext): { lines: string[]; choices: Choice[] } {
+  const t = talks[convo];
+  if (!t) return { lines: ['…'], choices: [] };
+  const other = about !== NO_ABOUT ? npcDefs[about] : undefined;
+  const fill = (s: string): string => s.replace(/\{(\w+)\}/g, (_, k: string) => {
+    const she = other?.look.figure === 'f';
+    switch (k) {
+      case 'name': return c.name;
+      case 'npc': return getNpcDef(speaker).name;
+      case 'other': return other?.name ?? 'someone';
+      case 'they': return she ? 'she' : 'he';
+      case 'They': return she ? 'She' : 'He';
+      case 'them': return she ? 'her' : 'him';
+      case 'their': return she ? 'her' : 'his';
+      case 'job': return other?.title ?? '';
+      case 'where': {
+        if (!other) return 'around';
+        const p = npcAt(c.level, other.id, c.seconds, c.schedule, c.dayLength);
+        return p.stop ? describeStop(p.stop, p.walking).replace(/^home$/, 'at home') : 'at home';
+      }
+      case 'later': {
+        if (!other) return 'around town';
+        const n = nextStop(c.schedule, other.id, c.seconds / Math.max(1, c.dayLength));
+        if (!n) return 'at home until evening';
+        const where = n.haunt === 'home' ? 'back home' : `at ${haunts[n.haunt]?.name ?? 'town'}`;
+        return `${where} in the ${timeOfDay(n.at)}`;
+      }
+      case 'likes': return LIKE_WORDS[other?.likes?.[0] ?? ''] ?? 'a kind word';
+      default: return `{${k}}`;
+    }
+  });
+  return { lines: t.lines.map(fill), choices: (t.choices ?? []).map((ch) => ({ ...ch, text: fill(ch.text), reply: fill(ch.reply) })) };
+}
+
+/** Raw conversation (no template filling): for the sim, which only cares about the choices' worth. */
+export const talkAt = (convo: number): Talk | undefined => talks[convo];

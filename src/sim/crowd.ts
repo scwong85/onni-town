@@ -38,11 +38,17 @@ export const CROWD_RADIUS = 0.8;
 const PUSH_GAIN = 10, PUSH_MAX = 4;
 
 /** Sideways velocity (m/s) that keeps a courier at (pos: capsule centre) out of the passers-by at `seconds`. */
-export function crowdPush(pos: { x: number; y: number; z: number }, seconds: number): { x: number; z: number } {
+export function crowdPush(
+  pos: { x: number; y: number; z: number }, seconds: number,
+  /** Townsfolk on days with routines (feet positions): they nudge couriers aside too. */
+  people: readonly { x: number; y: number; z: number; yaw: number }[] = [],
+): { x: number; z: number; normals: [number, number][] } {
   let x = 0, z = 0;
-  if (pos.y > 2.6 || pos.y < -1) return { x, z }; // walkers stroll at ground level
-  for (let i = 0; i < walkers.length; i++) {
-    const c = crowdAt(i, seconds);
+  const normals: [number, number][] = [];
+  const near = pos.y <= 2.6 && pos.y >= -1; // walkers stroll at ground level
+  const others = near ? [...walkers.map((_, i) => ({ ...crowdAt(i, seconds), y: 0 })), ...people] : people;
+  for (const c of others) {
+    if (Math.abs(pos.y - 0.92 - c.y) > 1.2) continue; // capsule centre vs feet: not on the same level
     const dx = pos.x - c.x, dz = pos.z - c.z;
     const d = Math.hypot(dx, dz);
     if (d >= CROWD_RADIUS) continue;
@@ -50,23 +56,28 @@ export function crowdPush(pos: { x: number; y: number; z: number }, seconds: num
     // Dead centre: step out to the walker's right.
     const nx = d > 1e-4 ? dx / d : Math.cos(c.yaw), nz = d > 1e-4 ? dz / d : -Math.sin(c.yaw);
     x += nx * k; z += nz * k;
+    normals.push([nx, nz]);
   }
-  return { x, z };
+  return { x, z, normals };
 }
 
 /** A Secret hand-off needs nobody else (villager or townsperson) this close to the recipient. */
 export const SECRET_RADIUS = 6;
 
-/** Is anyone watching `npcId`'s doorstep at this moment? */
-export function watched(level: Level, npcId: string, seconds: number, restored: readonly string[]): boolean {
-  const home = level.npcs.find((n) => n.id === npcId);
-  if (!home) return false;
-  const [hx, , hz] = home.pos;
+/** Is anyone watching `npcId` (at their door, or wherever their routine has taken them) at this moment? */
+export function watched(
+  level: Level, npcId: string, seconds: number, restored: readonly string[],
+  /** Where a townsperson is now (days with routines); default: at their door. */
+  posOf: (id: string) => { x: number; z: number } = (id) => { const n = level.npcs.find((q) => q.id === id)!; return { x: n.pos[0], z: n.pos[2] }; },
+): boolean {
+  if (!level.npcs.some((n) => n.id === npcId)) return false;
+  const { x: hx, z: hz } = posOf(npcId);
   for (const n of level.npcs) {
     if (n.id === npcId) continue;
     const def = npcDefs.find((d) => d.id === n.id);
     if (def && !isAvailable(def, restored)) continue;
-    if (Math.hypot(n.pos[0] - hx, n.pos[2] - hz) < SECRET_RADIUS) return true;
+    const q = posOf(n.id);
+    if (Math.hypot(q.x - hx, q.z - hz) < SECRET_RADIUS) return true;
   }
   for (let i = 0; i < walkers.length; i++) {
     const c = crowdAt(i, seconds);

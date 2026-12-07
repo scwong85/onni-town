@@ -1,5 +1,6 @@
 import { TICK_RATE } from '../sim/constants';
 import { movementMods } from '../sim/carry';
+import { townsfolkAt } from '../sim/routines';
 import { getParcelDef } from '../sim/content';
 import { envFor, levelFor, type DayPlan } from '../sim/dayplan';
 import type { InputFrame } from '../sim/input';
@@ -8,7 +9,7 @@ import type { Scene } from '../sim/players';
 import { MAX_RANK, perksFor } from '../sim/stamps';
 import type { Vec3 } from '../sim/types';
 import type { ViewParcel, ViewPet, ViewPlayer, ViewState } from '../sim/view';
-import type { DeliveryRecord, WorldEvent } from '../sim/world';
+import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 import { SnapshotInterpolator } from './interpolation';
 import { Predictor } from './prediction';
 import {
@@ -39,6 +40,7 @@ export class GuestSession implements Session {
   private plan: DayPlan | null = null;
   private level: Level = baseLevel;
   private deliveries: DeliveryRecord[] = [];
+  private bonds: BondRecord[] = [];
   private shared: string[] = [];
   private stamps = new Map<number, string[]>();
   private drafts: { round: number; offers: string[] }[] = [];
@@ -84,6 +86,7 @@ export class GuestSession implements Session {
     this.day = day;
     this.events = [];
     this.deliveries = [];
+    this.bonds = [];
     this.shared = [];
     this.stamps.clear();
     this.drafts = [];
@@ -105,6 +108,7 @@ export class GuestSession implements Session {
         if (raw.plan) {
           this.beginDay(raw.plan, raw.dayLength, raw.day);
           this.deliveries = [...raw.deliveries];
+          this.bonds = [...(raw.bonds ?? [])];
           this.shared = [...raw.shared];
           for (const [id, st] of Object.entries(raw.stamps)) this.stamps.set(Number(id), [...st]);
           this.drafts = raw.drafts.map((d) => ({ round: d.round, offers: [...d.offers] }));
@@ -128,6 +132,7 @@ export class GuestSession implements Session {
         const e = raw.e;
         this.events.push(e);
         if (e.type === 'delivered') this.deliveries.push(e.record);
+        else if (e.type === 'bond') this.bonds.push(e.bond);
         else if (e.type === 'sunset') this.ended = true;
         else if (e.type === 'shared') this.shared.push(e.stampId);
         else if (e.type === 'draft' && e.playerId === this.localId) this.drafts.push({ round: e.round, offers: [...e.offers] });
@@ -167,7 +172,8 @@ export class GuestSession implements Session {
     const parcels = latest ? latest.parcels.map((c) => ({ ...c, defId: this.plan!.parcels[c.uid]?.defId ?? 'cake' })) : [];
     // Passers-by at the host's time (one trip old, plus the ticks predicted since).
     const seconds = latest && this.plan.drafts ? (latest.tick + Math.max(0, seq - (this.lastSelf?.ack ?? seq))) / TICK_RATE : undefined;
-    const mods = movementMods(this.predictor.state, latest?.players ?? [], parcels, perks, envFor(this.plan), this.level, seconds);
+    const people = seconds === undefined ? [] : townsfolkAt(this.level, this.plan.schedule, seconds, this.dayLength);
+    const mods = movementMods(this.predictor.state, latest?.players ?? [], parcels, perks, envFor(this.plan), this.level, seconds, people);
     this.predictor.step(frame, locked, mods);
     this.recent.push(frame);
     if (this.recent.length > INPUT_REDUNDANCY) this.recent.shift();
@@ -228,7 +234,7 @@ export class GuestSession implements Session {
     const state: ViewState = {
       tick: sample?.tick ?? 0,
       day: { dayLength: this.dayLength, phase: this.ended ? 'ended' : 'playing' },
-      players, parcels, deliveries: this.deliveries, plan: this.plan, shared: this.shared, pet,
+      players, parcels, deliveries: this.deliveries, bonds: this.bonds, plan: this.plan, shared: this.shared, pet,
     };
     return { state, positions };
   }

@@ -424,18 +424,50 @@ def crowd_obstacles():
         obs.append((42, z, 3, 0.15))
     for x, _, z in springboards:
         obs.append((x, z, 0.9, 0.9))
+    for h in ROUTINES['haunts'].values():  # where townsfolk stand during the day (M11)
+        if abs(h['pos'][1]) < 0.05:
+            obs.append((h['pos'][0], h['pos'][2], 0.35, 0.35))
     return obs
+def level_obstacles(y, skip_slots_of=None):
+    """Solid things a townsperson walking at height y must go round (their own counter excepted)."""
+    obs = []
+    for c in colliders + [b for b in lv['boxes'] if not b.get('visual')]:
+        bot, top = c['pos'][1] - c['size'][1] / 2, c['pos'][1] + c['size'][1] / 2
+        if top > y + 0.05 and bot < y + 1.8:
+            obs.append((c['pos'][0], c['pos'][2], c['size'][0] / 2, c['size'][2] / 2))
+    for n in lv['npcs']:
+        if n['id'] != skip_slots_of:
+            for h in n['handoff']:
+                if abs(h[1] - y) < 0.3:
+                    obs.append((h[0], h[2], 0.35, 0.35))
+    if abs(y) < 0.05:
+        for x, z in MARKET_STALLS:
+            obs.append((x, z, 1.55, 0.8))
+        for z in (-22.6, -35.4):
+            obs.append((42, z, 3, 0.15))
+        for x, _, z in springboards:
+            obs.append((x, z, 0.9, 0.9))
+    return obs
+def ground_at(y):
+    return [b for b in lv['boxes'] if not b.get('visual') and abs(b['pos'][1] + b['size'][1] / 2 - y) < 0.05]
+ROUTINES = json.load(open('src/data/routines.json'))
 OBS = crowd_obstacles()
-GROUND = [b for b in lv['boxes'] if not b.get('visual') and abs(b['pos'][1] + b['size'][1] / 2) < 0.05]
-def walkable(x, z, r=WALKER_R):
-    if not any(abs(x - g['pos'][0]) <= g['size'][0] / 2 - r and abs(z - g['pos'][2]) <= g['size'][2] / 2 - r for g in GROUND):
-        return False  # off the ground (the canal, the void) or too near its edge
+GROUND = ground_at(0)
+EDGE = None  # how close to a ground edge a walker's centre may come (default: its radius)
+def on_ground(x, z):
+    return any(abs(x - g['pos'][0]) <= g['size'][0] / 2 and abs(z - g['pos'][2]) <= g['size'][2] / 2 for g in GROUND)
+def walkable(x, z, r=None):
+    r = WALKER_R if r is None else r
+    e = r if EDGE is None else EDGE
+    # off the ground (the canal, the void) or too near its edge; touching ground boxes count as one
+    if not all(on_ground(x + dx, z + dz) for dx, dz in ((0, 0), (e, 0), (-e, 0), (0, e), (0, -e), (e, e), (-e, e), (e, -e), (-e, -e))):
+        return False
     return all(not (abs(x - cx) < hw + r and abs(z - cz) < hd + r) for cx, cz, hw, hd in OBS)
-def seg_clear(a, b, r=WALKER_R):
+def seg_clear(a, b, r=None):
     n = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1))
     return all(walkable(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, r) for i in range(n + 1))
 CELL = 0.25
-def route(a, b):
+def route(a, b, margin=120, exact=False):
     import heapq
     snap = lambda p: (round(p[0] / CELL), round(p[1] / CELL))
     def nearest_free(p):
@@ -447,8 +479,8 @@ def route(a, b):
                         return (i + di, j + dj)
         raise AssertionError(('no free ground near', p))
     s, g = nearest_free(a), nearest_free(b)
-    lo_i, hi_i = min(s[0], g[0]) - 120, max(s[0], g[0]) + 120
-    lo_j, hi_j = min(s[1], g[1]) - 120, max(s[1], g[1]) + 120
+    lo_i, hi_i = min(s[0], g[0]) - margin, max(s[0], g[0]) + margin
+    lo_j, hi_j = min(s[1], g[1]) - margin, max(s[1], g[1]) + margin
     free_cache = {}
     def free(c):
         if c not in free_cache:
@@ -475,6 +507,8 @@ def route(a, b):
         cells.append((c[0] * CELL, c[1] * CELL))
         c = came[c]
     cells.reverse()
+    if exact:  # start and end exactly at the given spots (townsfolk stand on their haunt)
+        cells = [tuple(a)] + cells + [tuple(b)]
     out = [cells[0]]  # string-pull: keep the farthest point still in line of sight
     k = 0
     while k < len(cells) - 1:
@@ -505,6 +539,48 @@ def route_crowd(w):
         assert seg_clear(out[k], out[(k + 1) % len(out)], WALKER_R - 0.05), ('passer-by walks through something', out[k])
 for w in crowd:
     route_crowd(w)
-json.dump({'scatter': scatter, 'props': props, 'colliders': colliders, 'emitters': emitters, 'crowd': crowd, 'ducks': ducks}, open('src/data/town.json', 'w'), indent=0, separators=(',', ':'))
+
+# ---- townsfolk routines (M11): check every haunt, then route each walk a routine can make (any stop to any later
+# one, since optional stops drop out on some days) at the walker's own height (terraces, the cliff top).
+homes = {n['id']: n for n in lv['npcs']}
+def spot(hid, npc):
+    if hid == 'home':
+        return homes[npc]['pos'], '@' + npc
+    return ROUTINES['haunts'][hid]['pos'], hid
+for hid, h in ROUTINES['haunts'].items():
+    x, y, z = h['pos']
+    OBS, GROUND = level_obstacles(y), ground_at(y)
+    if not walkable(x, z, 0.45):
+        near = min(((x + dx * 0.2, z + dz * 0.2) for dx in range(-25, 26) for dz in range(-25, 26) if walkable(x + dx * 0.2, z + dz * 0.2, 0.45)
+                    and all(math.hypot(x + dx * 0.2 - n['pos'][0], z + dz * 0.2 - n['pos'][2]) > 1.3 for n in lv['npcs'])), key=lambda q: math.hypot(q[0] - x, q[1] - z), default=None)
+        raise AssertionError(('haunt is blocked or off the ground', hid, 'nearest clear spot', near))
+    for n in lv['npcs']:
+        assert math.hypot(x - n['pos'][0], z - n['pos'][2]) > 1.2, ('haunt too close to a home', hid, n['id'])
+        for sl in n['handoff']:
+            assert math.hypot(x - sl[0], z - sl[2]) > 1.0, ('haunt on a hand-off slot', hid, n['id'])
+npc_routes = {}
+for npc, stops in ROUTINES['routines'].items():
+    assert npc in homes, npc
+    assert stops[0]['at'] == 0 and stops[0]['haunt'] == 'home', (npc, 'starts at home')
+    assert all(st['at'] <= 0.82 for st in stops), (npc, 'everyone is settled before the last tenth of the day')
+    for st in stops:
+        assert st['haunt'] == 'home' or st['haunt'] in ROUTINES['haunts'], (npc, st['haunt'])
+    for i in range(len(stops)):
+        for j in range(i + 1, len(stops)):
+            if any('when' not in stops[k] for k in range(i + 1, j)):
+                break  # a fixed stop in between: this walk never happens
+            (a, ka), (b, kb) = spot(stops[i]['haunt'], npc), spot(stops[j]['haunt'], npc)
+            if ka == kb or f'{ka}>{kb}' in npc_routes or f'{kb}>{ka}' in npc_routes:
+                continue
+            assert abs(a[1] - b[1]) < 0.05, (npc, 'walks stay on one level', ka, kb)
+            OBS, GROUND, WALKER_R, EDGE = level_obstacles(a[1], skip_slots_of=npc), ground_at(a[1]), 0.36, 0.2
+            path = route([a[0], a[2]], [b[0], b[2]], margin=200, exact=True)
+            length = sum(math.hypot(path[k + 1][0] - path[k][0], path[k + 1][1] - path[k][1]) for k in range(len(path) - 1))
+            assert length < 130, (npc, ka, kb, 'too far to walk', round(length))  # about 90 s at a stroll
+            for k in range(len(path) - 1):
+                assert seg_clear(path[k], path[k + 1], 0.34), ('townsperson walks through something', npc, ka, kb, path[k])
+            npc_routes[f'{ka}>{kb}'] = path
+print(len(npc_routes), 'townsfolk walks')
+json.dump({'scatter': scatter, 'props': props, 'colliders': colliders, 'emitters': emitters, 'crowd': crowd, 'ducks': ducks, 'npcRoutes': npc_routes}, open('src/data/town.json', 'w'), indent=0, separators=(',', ':'))
 json.dump(lv, open('src/data/testIsland.json', 'w'), indent=1)
 print(len(props), 'props', len(colliders), 'colliders', len(emitters), 'chimneys')
