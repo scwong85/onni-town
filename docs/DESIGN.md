@@ -419,6 +419,8 @@ Eight milestones, each small enough to test in a browser, with networking at M3 
    - *Done when:* a rank-5 courier reaches every district with the new moves, and guests predict them.
 11. **M10 — Mobile browsers.** Touch controls, responsive UI, lighter rendering on phones. Plan: `docs/plans/M10-mobile.md`.
    - *Done when:* a full day is playable by touch on a phone in landscape.
+12. **M11 — Living town.** Townsfolk daily routines (`src/data/routines.json`, routed walks, a pure function of sim time), conversations with reply choices and gossip (`src/data/dialogue.json`), friendship from chatting and in-person hand-overs, pairs chatting and passers-by greeting. Plan: `docs/plans/M11-living-town.md`.
+   - *Done when:* a recipient away from home takes a parcel where they are, a chat with a reply earns friendship that is saved, and host and guest agree on where every townsperson is.
 
 ## Risks, open questions and Claude Code notes
 

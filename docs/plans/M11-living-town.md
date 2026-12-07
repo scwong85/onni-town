@@ -2,7 +2,7 @@
 
 Requested after the second play test: the town feels static (every townsperson stands at their door all day, so a day is a known route and every parcel gets delivered), and townsfolk have nothing to say outside a delivery. Two parts: **daily routines** and **conversations**.
 
-Not started. Nothing below is built until this plan is agreed.
+**Agreed 2026-12-07** (answers to the questions at the end): parcels wait on the sender's counter; chatting gives friendship; some chats end in a reply choice; the difficulty curve goes in the next milestone. Built in the same session; see "As built" below.
 
 ## 1. Daily routines
 
@@ -87,7 +87,20 @@ You delivered every parcel, so later days could ask more:
 
 Voice acting; branching quests; townsfolk reacting to being bumped; indoor scenes.
 
-## Questions for review
+## As built (differences from the plan above)
+
+- **Counters.** Parcels keep the senders' hand-off slots (their front door is their counter). When the sender is within 3 m of the parcel it is handed over in person (+1 friendship, once a day per sender); when they are out you take it from the counter and the toast says so. Their tag says "left a parcel out at home".
+- **A chat pauses the courier**, like a delivery scene (the reaction scene already locked movement and is in the snapshot). G / B walks away at any time. A chat can't start in the 0.75 s after a dialogue closes, so clicking through a delivery doesn't open a chat by accident.
+- **Only standing townsfolk chat.** You can't chat with someone walking between stops.
+- **Gossip about where someone is** comes first when you carry a parcel for someone else, on your first chat of the day with that person.
+- **Friendship from chats:** +1 for the first chat of the day with someone, +1 for a good reply (once a day), +1 for an in-person hand-over (once a day per sender). That is 3 points at most a day per townsperson, against 1–4 for a delivery. Recorded as `bonds` in the sim and as `bond` events; `applyDay` adds them to the save.
+- **Hearts reach the host** in the profile (`Profile.hearts`), so heart-gated chats work for guests too.
+- **Protocol v6:** each player in a snapshot carries the chat (conversation u16, who it is about u8, reply u8); 35 bytes a player.
+- **Townsfolk are solid but not boxes.** On days with routines they are not static colliders. The courier's velocity into anyone they touch is cancelled (`MoveMods.solid`, which applies to passers-by too), and the existing push eases them apart.
+- **Pairs chat** in speech bubbles when both are standing within 3.5 m of each other (Aino and Halla at lunch, Saga and Meri, Mrs Pip and Vesa). Passers-by greet a courier within 2.6 m. Both are render only.
+- **Content:** 32 haunts, 17 routines, 40 routed walks, 97 conversations (24 with reply choices), 7 gossip templates, 12 greetings, 3 pair chats.
+
+## Questions for review (answered above)
 
 1. **Senders when away:** parcels left on the workplace counter (recommended), or only receivable from the sender in person (you might have to chase them)?
 2. **Friendship from talking:** +1 per townsperson per day plus a reply bonus (recommended), or conversations as flavour only?

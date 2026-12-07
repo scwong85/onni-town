@@ -18,7 +18,8 @@ import { EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type W
 import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK } from './sim/stamps';
 import type { ViewState } from './sim/view';
-import { createWorld, teleportPlayer, TICK_DT, type WorldEvent } from './sim/world';
+import { level as baseLevel } from './sim/level';
+import { createWorld, teleportPlayer, TICK_DT, TICK_RATE, townNow, type WorldEvent } from './sim/world';
 import { Music, chime, deliverJingle, dropBlip, pickupBlip, sunsetTone, unlockAudio } from './ui/audio';
 import { Hud } from './ui/hud';
 import { showEvening, showMorning, showNotice, showResults, type MorningUi } from './ui/screens';
@@ -183,6 +184,8 @@ async function boot() {
       view: () => session.view(1).state,
       save: () => save,
       teleport: (x: number, y: number, z: number, id = 0) => { if (host) teleportPlayer(host.world, id, { x, y, z }); },
+      /** Where the townsfolk are now, or at `tick` (M11 routines). */
+      folk: (tick?: number) => { const v = session.view(1).state; return townNow(baseLevel, v.plan, (tick ?? v.tick) / TICK_RATE, v.day.dayLength).folk; },
       net: () => ({
         phase: guest?.phase, localId: session.localId, roster: session.roster, day: session.day,
         predictor: guest?.prediction ? { soft: guest.prediction.softCorrections, hard: guest.prediction.hardCorrections, maxError: guest.prediction.maxError, pos: guest.prediction.state.pos } : null,

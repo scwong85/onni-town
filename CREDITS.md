@@ -12,6 +12,8 @@ M7 models added by the same scripts: clock tower, boarded-up café, springboard,
 
 M8–M10 additions (hats, outfits, cat, hand cart, lighthouse and beam, bakery, sauna, ski hill, ferry pier, shortcuts, gust leaves, dash trail, district rope lines) are built in code at runtime. No new third-party assets.
 
+M11: routines, conversations and speech bubbles are our own writing and data (`src/data/routines.json`, `src/data/dialogue.json`); no new assets.
+
 Play-test 2: townsfolk faces, hair styles and figures (`src/render/face.ts`) are built in code at runtime; the doorsteps are part of the generated `town.glb`. No new third-party assets.
 
 ## Audio

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { isDuo } from '../sim/carry';
 import { getCosmetic, getNpcDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
-import type { WorldEvent } from '../sim/world';
+import { HANDOVER_RADIUS, type WorldEvent } from '../sim/world';
 import { createDressing } from './dressing';
 import { dayFraction } from '../sim/day';
 import { TICK_RATE } from '../sim/constants';
@@ -312,9 +312,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       // everyone's name up close.
       const carrying = new Set(state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || (q.pet && localId === 0))).map((q) => q.recipientId));
       const sending = new Map<string, number>();
+      const sentFrom = new Map<string, { x: number; z: number }>();
       for (const q of state.parcels) {
         const from = q.withSender && !q.delivered && q.holder === null ? state.plan?.parcels[q.uid]?.senderId : undefined;
-        if (from) sending.set(from, (sending.get(from) ?? 0) + 1);
+        if (from) { sending.set(from, (sending.get(from) ?? 0) + 1); sentFrom.set(from, q.pos); }
       }
       const waiting = new Set(gossip ? state.parcels.filter((q) => !q.delivered).map((q) => q.recipientId) : []);
       labels.begin();
@@ -331,12 +332,13 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       for (const n of npcs) n.pose = npcAt(level, n.def.id, secs, schedule, state.day.dayLength);
       // Pairs chatting together: a line each, taking turns (render only).
       const chatLine = new Map<string, string>();
+      const listening = new Set<string>();
       for (const pc of pairChats) {
         const a = npcs.find((n) => n.def.id === pc.a)?.pose, b = npcs.find((n) => n.def.id === pc.b)?.pose;
         if (!schedule || !a || !b || a.walking || b.walking || Math.hypot(a.x - b.x, a.z - b.z) > 3.5) continue;
         const k = Math.floor(secs / 3.4) % (pc.lines.length + 2);
         const line = pc.lines[k];
-        if (line) chatLine.set(line[0] === 'a' ? pc.a : pc.b, line[1]);
+        if (line) { chatLine.set(line[0] === 'a' ? pc.a : pc.b, line[1]); listening.add(line[0] === 'a' ? pc.b : pc.a); }
       }
       for (const n of npcs) {
         const def = getNpcDef(n.def.id);
@@ -363,9 +365,15 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const doing = schedule ? describeStop(pose.stop, pose.walking) : '';
         if (listener?.local) continue; // the dialogue panel says it all
         if (carrying.has(def.id)) labels.show(def.id, top, `✉ ${def.name}`, doing ? `deliver here · ${doing}` : 'deliver here', 'to', tagBob);
-        else if (k > 0 && d < 45) labels.show(def.id, top, def.name, `has ${k === 1 ? 'a parcel' : `${k} parcels`} to send`, 'from');
-        else if (listener && d < 40) labels.show(def.id, top, '…', 'chatting', 'speech');
         else if (chatLine.has(def.id) && d < 22) labels.show(def.id, top, chatLine.get(def.id)!, def.name, 'speech');
+        else if (listening.has(def.id) && d < 22) continue; // their friend has the floor (tags would overlap)
+        else if (k > 0 && d < 45) {
+          // Out and about: the parcel waits on their counter at home.
+          const q = sentFrom.get(def.id)!;
+          const away = Math.hypot(q.x - at.x, q.z - at.z) > HANDOVER_RADIUS;
+          labels.show(def.id, top, def.name, away ? `left ${k === 1 ? 'a parcel' : `${k} parcels`} out at home` : `has ${k === 1 ? 'a parcel' : `${k} parcels`} to send`, 'from');
+        }
+        else if (listener && d < 40) labels.show(def.id, top, '…', 'chatting', 'speech');
         else if (waiting.has(def.id) && d < 70) labels.show(def.id, top, def.name, doing ? `waiting for mail · ${doing}` : 'waiting for mail', 'wait');
         else if (d < 14) labels.show(def.id, top, def.name, doing || def.title, 'plain');
       }

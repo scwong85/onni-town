@@ -146,7 +146,7 @@ export class Hud {
     this.dayInfo.style.display = plan && plan.drafts ? 'block' : 'none';
 
     // Stamp draft (pick 1 of 3) and owned Stamps
-    const draft = playing && p ? p.drafts[0] : undefined;
+    const draft = playing && p && !p.scene ? p.drafts[0] : undefined; // not over a dialogue (1 / 2 pick a reply there)
     if (draft) {
       const keys = device === 'gamepad' ? ['◀', '▲', '▶'] : ['1', '2', '3'];
       this.set(this.draft, 'draft', `<div class="title">Pick a Stamp${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
