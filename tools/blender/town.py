@@ -67,7 +67,9 @@ def house(name, w=7.0, d=6.0, floors=2, roof='roof', wall='wall', shop=False, to
     a.box((1.1, 1.95, 0.14), (0, 0.5 + 0.97, dz + 0.05), m['door'])
     a.cyl(0.55, 0.14, (0, 0.5 + 1.95, dz + 0.05), m['door'], rot=(90, 0, 0), verts=14)
     a.sphere(0.07, (0.36, 0.5 + 1.0, dz + 0.14), m['brass'], seg=8, rings=5)
-    a.box((1.7, 0.2, 0.9), (0, 0.6, dz + 0.45), m['stone'])
+    # doorstep: a landing level with the plinth and one low step (tools/layout.py gives both a collider)
+    a.box((1.7, 0.5, 0.5), (0, 0.25, dz + 0.15 + 0.25), m['stone'])
+    a.box((1.9, 0.25, 0.5), (0, 0.125, dz + 0.15 + 0.75), m['stone'])
     a.box((0.18, 0.4, 0.18), (1.0, 0.5 + 1.9, dz + 0.2), m['dark'])
     a.sphere(0.17, (1.0, 0.5 + 1.6, dz + 0.2), m['lamp'], seg=8, rings=6)
     # windows

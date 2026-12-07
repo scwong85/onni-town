@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import town from '../data/town.json';
 import { level } from '../sim/level';
 import { crowdAt, crowdDefs } from '../sim/crowd';
+import type { EyeStyle, HairStyle, MouthStyle } from './face';
 import type { Assets } from './assets';
 import { Character } from './character';
 import type { Kit } from './kit';
@@ -174,8 +175,26 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
   const coats = ['#e9788f', '#6fa8dc', '#93c47d', '#f6b26b', '#b4a7d6', '#ffd966', '#76a5af', '#e06666'];
   const hairs = ['#3b2f2f', '#6b4423', '#c27c3c', '#2c2c3c', '#8b5e83', '#d9a066'];
   const scarves = ['#fff1dc', '#d9506a', '#5b8fc9', '#ffd166', '#7fb069'];
+  const skins = ['#ffe0c8', '#f0c8a8', '#e8b898', '#d8a888', '#c08a68', '#f6d2b8'];
+  const irises = ['#5a4a3a', '#3d85c6', '#4f9a5a', '#6b4423', '#8b5e83'];
+  const herHair: HairStyle[] = ['long', 'bob', 'ponytail', 'braids', 'curly'];
+  const hisHair: HairStyle[] = ['short', 'crop', 'swept', 'spiky', 'bald', 'curly'];
+  const eyes: EyeStyle[] = ['round', 'smile', 'wide', 'narrow', 'dot', 'sleepy'];
+  const mouths: MouthStyle[] = ['smile', 'grin', 'flat', 'smirk', 'cat', 'o'];
   const villagers = crowdDefs.map((d, i) => {
-    const c = new Character(kit, assets, { coat: coats[i % coats.length], hair: hairs[(i * 5) % hairs.length], scarf: scarves[(i * 3) % scarves.length] });
+    // Every passer-by looks different: alternate women and men, then vary hair, face and build by index.
+    const f = i % 2 === 0;
+    const c = new Character(kit, assets, {
+      coat: coats[i % coats.length], hair: hairs[(i * 5) % hairs.length], scarf: scarves[(i * 3) % scarves.length], skin: skins[(i * 7) % skins.length],
+      figure: f ? 'f' : 'm', skirt: f ? scarves[(i * 2 + 1) % scarves.length] : undefined,
+      hairStyle: f ? herHair[(i >> 1) % herHair.length] : hisHair[(i >> 1) % hisHair.length],
+      face: {
+        eyes: eyes[(i * 5) % eyes.length]!, iris: irises[i % irises.length], mouth: mouths[(i * 3) % mouths.length],
+        brows: f ? (i % 3 ? 'thin' : 'arched') : i % 3 ? 'thick' : 'bushy', lashes: f, lips: f && i % 4 === 0 ? '#c0405a' : undefined,
+        freckles: i % 5 === 1, blush: f && i % 3 !== 1, nose: !f, stubble: !f && i % 4 === 1, wrinkles: i % 6 === 3,
+      },
+      height: (f ? 0.95 : 1.05) + ((i * 37) % 11) / 100 - 0.05, build: (f ? 0.95 : 1.08) + ((i * 53) % 9) / 100 - 0.04,
+    });
     scene.add(c.group);
     return { c, d, yaw: 0 };
   });

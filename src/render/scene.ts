@@ -23,7 +23,10 @@ export const PLAYER_COLORS = ['#f2a65a', '#6fa8dc', '#93c47d', '#c27ba0'];
 const PLAYER_SCARVES = ['#d9506a', '#fff1dc', '#d9506a', '#fff1dc'];
 const npcOutfit = (id: string): Outfit => {
   const look = getNpcDef(id).look;
-  return { coat: look.coat, hair: look.hair, skin: look.skin, scarf: '#fff1dc', trim: '#fff6e6', hat: look.hat, extras: look.extras, height: look.height, build: look.build };
+  return {
+    coat: look.coat, hair: look.hair, skin: look.skin, scarf: look.scarf ?? '#fff1dc', trim: '#fff6e6', hat: look.hat, extras: look.extras, height: look.height, build: look.build,
+    face: look.face as Outfit['face'], hairStyle: look.hairStyle as Outfit['hairStyle'], figure: look.figure, skirt: look.skirt,
+  };
 };
 
 /** A courier's outfit: their player colour, with cosmetics on top. */
