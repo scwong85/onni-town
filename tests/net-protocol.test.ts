@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InputQueue } from '../src/net/inputQueue';
+import { INPUT_BUFFER_MAX, InputQueue } from '../src/net/inputQueue';
 import { decodeInputs, decodeSnapshot, encodeInputs, encodeSnapshot, packetKind, type Snapshot } from '../src/net/protocol';
 import { Button } from '../src/sim/input';
 
@@ -89,9 +89,30 @@ describe('InputQueue', () => {
 
   it('drops the oldest frames when far behind', () => {
     const q = new InputQueue();
-    q.push(Array.from({ length: 20 }, (_, i) => f(i + 1)));
+    q.push(Array.from({ length: 100 }, (_, i) => f(i + 1)));
     const n = q.next();
-    expect(n.frame.tick).toBeGreaterThan(10);
+    // A 100-frame dump counts as a burst: the target grows to its cap and the queue keeps twice that.
+    expect(q.target).toBe(INPUT_BUFFER_MAX - 2);
+    expect(n.frame.tick).toBe(100 - 2 * (INPUT_BUFFER_MAX - 2) + 1);
     expect(q.dropped).toBeGreaterThan(0);
+  });
+
+  it('keeps a 2-frame buffer for a steady guest, and grows it for a guest whose frames arrive in bursts', () => {
+    const steady = new InputQueue();
+    for (let t = 1; t <= 300; t++) { steady.push([f(t)]); steady.next(); }
+    expect(steady.target).toBe(2);
+    const bursty = new InputQueue();
+    let sent = 0;
+    for (let frame = 0; frame < 40; frame++) {
+      bursty.push(Array.from({ length: 12 }, () => f(++sent)));
+      for (let k = 0; k < 12; k++) bursty.next();
+    }
+    expect(bursty.target).toBeGreaterThanOrEqual(12);
+    const starvedBefore = bursty.starved;
+    for (let frame = 0; frame < 40; frame++) {
+      for (let k = 0; k < 12; k++) bursty.next(); // the host's frame runs first...
+      bursty.push(Array.from({ length: 12 }, () => f(++sent))); // ...then the guest's burst lands
+    }
+    expect(bursty.starved - starvedBefore).toBeLessThanOrEqual(12);
   });
 });

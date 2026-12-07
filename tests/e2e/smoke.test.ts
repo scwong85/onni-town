@@ -5,6 +5,7 @@ import { build, preview } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const SHOTS = process.env.E2E_SHOTS; // optional dir for screenshots
+const THROTTLE = Number(process.env.E2E_CPU_THROTTLE) || 1;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 let browser: Browser, ctx: BrowserContext, server: Awaited<ReturnType<typeof preview>>;
@@ -32,6 +33,10 @@ async function open(url: string): Promise<{ page: Page; errors: string[] }> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  if (THROTTLE > 1) { // E2E_CPU_THROTTLE=3 mimics a slow CI runner
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
+  }
   await page.goto(url);
   await page.waitForFunction(() => (window as any).__onni);
   return { page, errors };

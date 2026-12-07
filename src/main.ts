@@ -23,6 +23,8 @@ import { showEvening, showMorning, showNotice, showResults, type MorningUi } fro
 import { injectStyles } from './ui/styles';
 import { createSettings, loadSettings } from './ui/settings';
 
+/** Longest frame (s) the fixed-step loop catches up on; longer stalls (a background tab) are dropped. */
+const MAX_CATCH_UP = 0.5;
 const params = new URLSearchParams(location.search);
 const baseSeed = Number(params.get('seed')) || Math.floor(Math.random() * 2 ** 31);
 const dayLength = Math.min(3600, Math.max(3, Number(params.get('day')) || DAY_SECONDS));
@@ -106,9 +108,11 @@ async function boot() {
   fade.className = 'ui';
   document.body.appendChild(fade);
 
+  // The sim is cheap (well under 1 ms a tick), so slow frames catch up: the day clock keeps real time down to
+  // about 2 fps instead of slowing whenever rendering drops below 12 fps.
   const loop = createFixedLoop(() => {
     session.tick((t) => input.sample(t, renderer.follow.yawTarget));
-  }, TICK_DT);
+  }, TICK_DT, Math.ceil(MAX_CATCH_UP / TICK_DT));
 
   // ---- Morning screen / lobby ------------------------------------------------------------------
   let roomOpen = false;
@@ -235,13 +239,14 @@ async function boot() {
   const connectStart = last;
 
   function frame(now: number) {
-    const dt = Math.min(0.1, (now - last) / 1000);
+    const elapsed = (now - last) / 1000;
+    const dt = Math.min(0.1, elapsed); // animation / camera step
     last = now;
     input.poll();
     renderer.follow.stepYaw(input.takeYawSteps());
 
     let alpha = 1;
-    if (session.started) alpha = loop.advance(dt);
+    if (session.started) alpha = loop.advance(Math.min(MAX_CATCH_UP, elapsed));
     else if (host && input.sample(0, 0).buttons & Button.INTERACT) morning.start();
     session.frame(now, dt * 1000);
 

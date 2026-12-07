@@ -8,6 +8,8 @@ export type Device = 'keyboard' | 'gamepad';
 export class InputManager {
   lastDevice: Device = 'keyboard';
   private keys = new Set<string>();
+  /** Keys pressed since the last sample, so a tap shorter than a frame still counts for one tick. */
+  private tapped = new Set<string>();
   private mouse = 0;
   private yawSteps = 0;
   private stepper = new StickStepper();
@@ -18,13 +20,14 @@ export class InputManager {
     target.addEventListener('keydown', (e) => {
       if (e.repeat) return;
       this.keys.add(e.code);
+      this.tapped.add(e.code);
       this.lastDevice = 'keyboard';
       if (e.code === 'KeyQ') this.yawSteps -= 1;
       if (e.code === 'KeyE') this.yawSteps += 1;
       if (e.code === 'Space') e.preventDefault();
     });
     target.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    target.addEventListener('blur', () => { this.keys.clear(); this.mouse = 0; });
+    target.addEventListener('blur', () => { this.keys.clear(); this.tapped.clear(); this.mouse = 0; });
     target.addEventListener('mousedown', (e) => {
       if (e.button === 0) this.mouse |= Button.THROW;
       if (e.button === 1) { this.mouse |= Button.PING; e.preventDefault(); }
@@ -63,6 +66,8 @@ export class InputManager {
     if (this.keys.has('KeyW')) ky += 1;
     if (this.keys.has('KeyS')) ky -= 1;
     for (const code of this.keys) buttons |= KEY_BUTTONS[code] ?? 0;
+    for (const code of this.tapped) buttons |= KEY_BUTTONS[code] ?? 0;
+    this.tapped.clear();
     const useKeys = kx !== 0 || ky !== 0;
     const x = useKeys ? kx : this.padMove.x;
     const y = useKeys ? ky : this.padMove.y;
