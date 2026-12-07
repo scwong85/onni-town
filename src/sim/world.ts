@@ -188,9 +188,15 @@ function arriveMail(world: World): void {
   const entry = stream[s.mail.index]!;
   const need = getParcelDef(entry.defId).size === 'duo' ? 2 : 1;
   // The sender's first free hand-off slot, or the post office's (the mail boat, or a full counter).
-  let senderId = entry.senderId;
-  let spawn = senderId ? freeSlot(world, senderId, need) : null;
-  if (!spawn) { senderId = POST_OFFICE; spawn = freeSlot(world, POST_OFFICE, need); }
+  // Never from the person it is for: mail for Halla that would wait at her own counter goes to another
+  // sender in town instead.
+  let senderId: string | undefined, spawn: [number, number, number] | null = null;
+  const fallback = entry.recipientId === POST_OFFICE ? Object.keys(s.plan.schedule ?? {}).sort() : [POST_OFFICE];
+  for (const id of [entry.senderId, ...fallback]) {
+    if (!id || id === entry.recipientId || !world.level.npcs.some((n) => n.id === id)) continue;
+    spawn = freeSlot(world, id, need);
+    if (spawn) { senderId = id; break; }
+  }
   const scale = mailScale(s);
   if (!spawn) { s.mail.next = s.tick + Math.round(5 * TICK_RATE); return; } // counters full: try again shortly
   const { dueIn, ...rest } = entry;

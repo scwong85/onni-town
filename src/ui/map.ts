@@ -1,0 +1,152 @@
+import { getNpcDef, shopDefs } from '../sim/content';
+import { TICK_RATE } from '../sim/constants';
+import { level } from '../sim/level';
+import type { ViewState } from '../sim/view';
+import { townNow } from '../sim/world';
+import type { QuestMark, VisitSpot } from './quests';
+
+/** World area the map shows (x, z). */
+const X0 = -100, X1 = 100, Z0 = -112, Z1 = 102;
+const S = 2.6; // pixels per metre on the canvas
+const W = (X1 - X0) * S, H = (Z1 - Z0) * S;
+const px = (x: number) => (x - X0) * S;
+const pz = (z: number) => (z - Z0) * S;
+
+const GROUND: Record<string, string> = {
+  grass: '#a8cf92', path: '#ecdcb9', plaza: '#efdfbd', stone: '#cbc4b6', wood: '#c9a072', wood2: '#c9a072', leaf: '#8dbb7a',
+};
+/** Where each district lies (matches sim/level.ts districtAt). */
+const AREAS: Record<string, [number, number, number, number]> = {
+  oldtown: [-50, -112, 50, -22.4], hill: [50, -112, 100, 102], cliffs: [-100, -112, -50, 102], island: [-50, 50, 50, 102],
+};
+
+/**
+ * The town map (M, or Back on a controller): streets, houses, the shops, closed districts and what opens them,
+ * you and your friends, who your parcel is for, and who has a quest. The game keeps going while it is open.
+ */
+export class MapPanel {
+  private root = document.createElement('div');
+  private canvas = document.createElement('canvas');
+  private base = document.createElement('canvas');
+  private open = false;
+  private baseKey = '';
+
+  constructor() {
+    this.root.id = 'map';
+    this.root.className = 'ui';
+    this.canvas.width = this.base.width = W;
+    this.canvas.height = this.base.height = H;
+    this.root.innerHTML = '<div class="head"><b>🗺 Map</b><span class="muted">M / Back to close</span></div>';
+    this.root.append(this.canvas);
+    const legend = document.createElement('div');
+    legend.className = 'legend muted';
+    legend.innerHTML = '<span><i class="dot you"></i>You</span><span><i class="dot friend"></i>Friends</span><span><b class="star">★</b> Your parcel goes here</span><span><b class="qmark">!</b> Has a quest</span><span>🔒 Not open yet</span>';
+    this.root.append(legend);
+    document.body.append(this.root);
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'KeyM' || e.repeat || (e.target as HTMLElement)?.tagName === 'INPUT') return;
+      this.toggle();
+    });
+    this.root.addEventListener('click', () => this.toggle(false));
+  }
+
+  get isOpen(): boolean { return this.open; }
+  get el(): HTMLElement { return this.root; }
+
+  toggle(on = !this.open): void {
+    this.open = on;
+    this.root.style.display = on ? 'block' : 'none';
+  }
+
+  /** The streets and houses (redrawn when the open districts or shortcuts change). */
+  private drawBase(state: ViewState): void {
+    const open = state.plan?.open ?? [];
+    const key = JSON.stringify([open, state.plan?.shortcuts ?? []]);
+    if (key === this.baseKey) return;
+    this.baseKey = key;
+    const g = this.base.getContext('2d')!;
+    g.fillStyle = '#8fc3e0';
+    g.fillRect(0, 0, W, H);
+    const rect = (b: { pos: number[]; size: number[] }) => [px(b.pos[0]! - b.size[0]! / 2), pz(b.pos[2]! - b.size[2]! / 2), b.size[0]! * S, b.size[2]! * S] as const;
+    const boxes = [...level.boxes.filter((b) => !b.hidden), ...(state.plan?.shortcuts ?? []).flatMap((id) => level.shortcuts[id]?.boxes ?? [])]
+      .sort((a, b) => a.pos[1] + a.size[1] / 2 - (b.pos[1] + b.size[1] / 2));
+    for (const b of boxes) {
+      const c = GROUND[b.mat ?? ''];
+      if (!c) continue;
+      g.fillStyle = c;
+      g.fillRect(...rect(b));
+    }
+    // Houses: the big solid footprints.
+    g.lineWidth = 1.5;
+    for (const b of level.boxes) {
+      if (!b.hidden || b.size[1] < 2.5 || b.size[0] * b.size[2] < 9) continue;
+      g.fillStyle = '#c98a6a';
+      g.strokeStyle = '#7a4f3e';
+      g.fillRect(...rect(b));
+      g.strokeRect(...rect(b));
+    }
+    // Closed districts: shaded, with what opens them.
+    g.textAlign = 'center';
+    for (const d of level.districts) {
+      if (open.includes(d.id)) continue;
+      const a = AREAS[d.id];
+      if (!a) continue;
+      g.fillStyle = 'rgba(60, 60, 80, 0.45)';
+      g.fillRect(px(a[0]), pz(a[1]), (a[2] - a[0]) * S, (a[3] - a[1]) * S);
+      g.fillStyle = '#ffffff';
+      g.font = 'bold 18px sans-serif';
+      const cx = px((a[0] + a[2]) / 2), cz = pz((a[1] + a[3]) / 2);
+      const words = d.name.replace(/^the /, '').split(' ');
+      const lines = words.length > 1 && (a[2] - a[0]) < 60 ? words : [words.join(' ')];
+      lines.forEach((w, i) => g.fillText(`${i === 0 ? '🔒 ' : ''}${w[0]!.toUpperCase()}${w.slice(1)}`, cx, cz + i * 20));
+      g.font = '14px sans-serif';
+      g.fillText(`opens at rank ${d.rank}`, cx, cz + lines.length * 20 + 2);
+    }
+    // Shops.
+    g.font = '24px sans-serif';
+    for (const sh of shopDefs) {
+      g.fillText(sh.icon, px(sh.counter[0]), pz(sh.counter[2]) + 8);
+      g.font = 'bold 13px sans-serif';
+      g.fillStyle = '#33415c';
+      g.fillText(sh.name, px(sh.counter[0]), pz(sh.counter[2]) + 24);
+      g.font = '24px sans-serif';
+      g.fillStyle = '#ffffff';
+    }
+  }
+
+  /** Redraw while open. */
+  update(state: ViewState, localId: number, marks: ReadonlyMap<string, QuestMark>, spots: readonly VisitSpot[]): void {
+    if (!this.open) return;
+    this.drawBase(state);
+    const g = this.canvas.getContext('2d')!;
+    g.drawImage(this.base, 0, 0);
+    g.textAlign = 'center';
+    const now = townNow(level, state.plan, state.tick / TICK_RATE, state.day.dayLength);
+    for (const s of spots) {
+      g.strokeStyle = '#d9506a'; g.lineWidth = 2.5;
+      g.beginPath(); g.arc(px(s.pos[0]), pz(s.pos[2]), 5, 0, Math.PI * 2); g.stroke();
+    }
+    for (const [id, m] of marks) {
+      const p = now.posOf(id);
+      g.font = 'bold 22px sans-serif';
+      g.fillStyle = '#d9506a';
+      g.fillText(m, px(p.x), pz(p.z) - 4);
+    }
+    const mine = state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.bag || q.pet) && q.petOf === localId)));
+    for (const q of mine) {
+      const p = now.posOf(q.recipientId);
+      g.font = 'bold 26px sans-serif';
+      g.fillStyle = '#f2b705'; g.strokeStyle = '#5a4300'; g.lineWidth = 2;
+      g.strokeText('★', px(p.x), pz(p.z) + 9); g.fillText('★', px(p.x), pz(p.z) + 9);
+      g.font = 'bold 14px sans-serif'; g.fillStyle = '#33415c';
+      g.fillText(getNpcDef(q.recipientId).name, px(p.x), pz(p.z) + 26);
+    }
+    for (const pl of state.players) {
+      const me = pl.id === localId;
+      g.fillStyle = me ? '#ff7a3d' : '#5b8def';
+      g.strokeStyle = '#ffffff'; g.lineWidth = 3;
+      g.beginPath(); g.arc(px(pl.pos.x), pz(pl.pos.z), me ? 8 : 6, 0, Math.PI * 2); g.fill(); g.stroke();
+      if (me) { g.font = 'bold 14px sans-serif'; g.fillStyle = '#33415c'; g.fillText('You', px(pl.pos.x), pz(pl.pos.z) - 12); }
+    }
+  }
+}

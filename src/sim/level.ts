@@ -47,8 +47,10 @@ export interface Zone { pos: [number, number, number]; size: [number, number, nu
 export interface District {
   id: string; name: string; rank: number;
   walls: Zone[];
-  /** Gate markers on the paths in (x, y, z, rotation in degrees). */
-  gates: [number, number, number, number][];
+  /** Gate markers on the paths in (x, y, z, rotation in degrees, optional width: a row of barriers). */
+  gates: [number, number, number, number, number?][];
+  /** What is inside, for the sign at the gate. */
+  inside?: string;
 }
 
 export type DistrictId = 'harbour' | 'oldtown' | 'hill' | 'cliffs' | 'island';

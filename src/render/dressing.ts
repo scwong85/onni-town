@@ -215,7 +215,15 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
           rope.position.set(w.pos[0], 0.95, w.pos[2]);
           day.add(rope);
         }
-        for (const [x, y, z, rot] of d.gates) { place('barrier', x, y, z, rot, day); place('signpost', x + (rot ? 0 : 2.2), y, z + (rot ? 2.2 : 0), rot, day); }
+        for (const [x, y, z, rot, width] of d.gates) {
+          const k = width ? Math.ceil(width / 2.6) : 1;
+          for (let i = 0; i < k; i++) {
+            const o = k === 1 ? 0 : -width! / 2 + 1.3 + (i * (width! - 2.6)) / (k - 1);
+            place('barrier', x + (rot ? 0 : o), y, z + (rot ? o : 0), rot, day);
+          }
+          const side = (width ?? 0) / 2 + 2.2;
+          place('signpost', x + (rot ? 0 : side), y, z + (rot ? side : 0), rot, day);
+        }
       }
       // Shop counters (M13).
       for (const sh of shopDefs) place('stall', sh.counter[0], sh.counter[1], sh.counter[2], sh.rot, day);

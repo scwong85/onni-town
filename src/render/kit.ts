@@ -3,6 +3,8 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import type { Assets } from './assets';
 import type { StyleDef } from './styles';
 
+const NO_HULL = new Set(['flower_a', 'flower_b']);
+
 const tmp = new THREE.Color();
 
 const detailCache = new Map<string, THREE.CanvasTexture | null>();
@@ -150,12 +152,24 @@ bool occluded(vec3 p) {
     for (const [name, m] of this.mats) if (SNOWY.has(name)) this.apply(m, name);
   }
 
+  /** Bumped on every art-style change (baked vertex colours check it). */
+  styleVersion = 0;
+  private vertexMats = new Map<THREE.Side, THREE.MeshToonMaterial>();
+  /** A white toon material that takes its colours from the vertices (baked townsfolk, character.ts). */
+  vertexMaterial(side: THREE.Side = THREE.FrontSide): THREE.MeshToonMaterial {
+    let m = this.vertexMats.get(side);
+    if (!m) { m = new THREE.MeshToonMaterial({ gradientMap: this.gradient, side, vertexColors: true }); this.vertexMats.set(side, m); }
+    return m;
+  }
+
   setStyle(style: StyleDef): void {
     this.style = style;
+    this.styleVersion++;
     this.gradient?.dispose();
     this.gradient = this.makeGradient();
     for (const [name, m] of this.mats) this.apply(m, name);
     for (const v of this.variants) { v.mat.color.copy(this.tone(v.hex)); v.mat.gradientMap = this.gradient; v.mat.needsUpdate = true; }
+    for (const m of this.vertexMats.values()) { m.gradientMap = this.gradient; m.needsUpdate = true; }
     for (const o of this.outlines) {
       o.uniform.value = (style.outline?.thickness ?? 0) * o.scale;
       o.mat.color.set(style.outline?.color ?? '#000000');
@@ -240,6 +254,7 @@ bool occluded(vec3 p) {
       mesh.receiveShadow = true;
       const hull = new THREE.Mesh(this.hull(mesh.geometry), outline);
       hull.castShadow = false;
+      hull.userData.hull = true;
       mesh.add(hull);
     }
   }
@@ -258,10 +273,14 @@ bool occluded(vec3 p) {
     boxes: { pos: number[]; size: number[]; mat: string; color: string }[],
     shadows: boolean,
   ): THREE.Group {
-    const buckets = new Map<string, { geos: THREE.BufferGeometry[]; fallback?: string; ground: boolean }>();
-    const bucket = (name: string, fallback?: string, ground = false) => {
-      let b = buckets.get(name);
-      if (!b) { b = { geos: [], fallback, ground }; buckets.set(name, b); }
+    // One mesh per material per tile (not one for the whole town), so the camera can skip what is out of view.
+    // Ground slabs bigger than a tile stay whole.
+    const TILE = 32;
+    const buckets = new Map<string, { name: string; geos: THREE.BufferGeometry[]; fallback?: string; ground: boolean }>();
+    const bucket = (name: string, at: { x: number; z: number } | null, fallback?: string, ground = false) => {
+      const key = at ? `${name}|${Math.floor(at.x / TILE)}|${Math.floor(at.z / TILE)}` : `${name}|all`;
+      let b = buckets.get(key);
+      if (!b) { b = { name, geos: [], fallback, ground }; buckets.set(key, b); }
       return b;
     };
     const clean = (g: THREE.BufferGeometry) => {
@@ -278,7 +297,10 @@ bool occluded(vec3 p) {
       return g;
     };
     const m4 = new THREE.Matrix4();
+    const at = new THREE.Vector3();
     for (const p of placements) {
+      at.setFromMatrixPosition(p.matrix);
+      const tile = { x: at.x, z: at.z };
       p.asset.updateWorldMatrix(true, true);
       const inv = new THREE.Matrix4().copy(p.asset.matrixWorld).invert();
       p.asset.traverse((o) => {
@@ -287,25 +309,28 @@ bool occluded(vec3 p) {
         const g = clean(mesh.geometry);
         m4.multiplyMatrices(p.matrix, inv).multiply(mesh.matrixWorld);
         g.applyMatrix4(m4);
-        bucket((mesh.material as THREE.Material).name).geos.push(withUv(g));
+        bucket((mesh.material as THREE.Material).name, tile).geos.push(withUv(g));
       });
     }
     for (const b of boxes) {
       const g = clean(new THREE.BoxGeometry(b.size[0]!, b.size[1]!, b.size[2]!));
       g.translate(b.pos[0]!, b.pos[1]!, b.pos[2]!);
       withUv(g);
-      bucket(b.mat || `plain${b.color}`, b.color, true).geos.push(g);
+      const big = b.size[0]! > TILE || b.size[2]! > TILE;
+      bucket(b.mat || `plain${b.color}`, big ? null : { x: b.pos[0]!, z: b.pos[2]! }, b.color, true).geos.push(g);
     }
     const group = new THREE.Group();
     const outline = this.outlineMaterial(1.5);
-    for (const [name, b] of buckets) {
+    for (const b of buckets.values()) {
+      const name = b.name;
       const geo = mergeGeometries(b.geos, false);
       if (!geo) continue;
       const mesh = new THREE.Mesh(geo, this.mat(name, b.fallback));
       mesh.castShadow = shadows;
       mesh.receiveShadow = shadows;
       group.add(mesh);
-      if (!b.ground || name === 'stone' || name === 'plaza') {
+      // Flower beds are tiny and countless: an outline adds a third of the town's triangles for no visible line.
+      if ((!b.ground || name === 'stone' || name === 'plaza') && !NO_HULL.has(name)) {
         const hull = new THREE.Mesh(this.hull(geo), outline);
         group.add(hull);
       }

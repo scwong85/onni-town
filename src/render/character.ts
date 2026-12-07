@@ -1,6 +1,8 @@
 import * as THREE from 'three';
+import { activityPose, makeActivityProp, type Activity } from './activity';
 import { CAPSULE_CENTER_Y } from '../sim/physics';
 import type { ViewPlayer } from '../sim/view';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Animator } from './animator';
 import type { Assets } from './assets';
 import { FACE_MESHES, HAIR_MESHES, makeFace, makeFigure, makeHair, type Face, type HairStyle } from './face';
@@ -54,7 +56,9 @@ export class Character {
     hide(['Head__blush']);
     if (outfit.face) {
       hide(FACE_MESHES);
-      n('Head').add(makeFace(kit, outfit.face, outfit.hair ?? '#4a3b5c', outfit.skin ?? '#ffd9c0'));
+      const face = makeFace(kit, outfit.face, outfit.hair ?? '#4a3b5c', outfit.skin ?? '#ffd9c0');
+      this.faces.push(face);
+      n('Head').add(face);
     }
     if (outfit.hairStyle) {
       hide(HAIR_MESHES);
@@ -63,16 +67,149 @@ export class Character {
     if (outfit.figure) n('root').add(makeFigure(kit, outfit.figure, outfit.coat ?? '#f2a65a', outfit.skirt));
     if (outfit.hat) n('Head').add(makeHat(kit, outfit.hat.id, outfit.hat.colors));
     for (const e of outfit.extras ?? []) n('Head').add(makeExtra(kit, e.id, e.color));
+    this.rig = { armL: n('ArmL'), armR: n('ArmR'), head: n('Head'), root: n('root') };
+    this.kit = kit;
     const umbrella = n('Umbrella');
     umbrella.scale.setScalar(0.001);
     this.animator = new Animator({
       root: n('root'), footL: n('FootL'), footR: n('FootR'), umbrella,
       armL: n('ArmL'), armR: n('ArmR'), head: n('Head'), scarf: n('ScarfTail'),
     });
+    // Townsfolk and passers-by (they have a face of their own) are many on screen at once: bake their rigid pieces.
+    if (outfit.face) this.bake(['root', 'Head', 'ArmL', 'ArmR', 'FootL', 'FootR', 'Umbrella', 'ScarfTail'].map(n));
+  }
+
+  /**
+   * Merge the rigid pieces of each moving part (body, head, arms, feet, umbrella, scarf, face) into one
+   * vertex-coloured mesh plus one outline: about 85 meshes per townsperson become about 16 draw calls. The face
+   * stays a part of its own, so the level of detail can still hide it. Colours follow art-style changes (recolor).
+   */
+  private bake(parts: THREE.Object3D[]): void {
+    this.group.updateWorldMatrix(true, true);
+    const owners = new Set<THREE.Object3D>([...parts, ...this.faces]);
+    const shown = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p && p !== this.group; p = p.parent) if (!p.visible) return false; return true; };
+    type Bucket = { owner: THREE.Object3D; side: THREE.Side; hull: THREE.Material | null; shadow: boolean; geos: THREE.BufferGeometry[]; mats: THREE.MeshToonMaterial[] };
+    const buckets = new Map<string, Bucket>();
+    const meshes: THREE.Mesh[] = [];
+    this.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+    const inv = new THREE.Matrix4(), m4 = new THREE.Matrix4();
+    for (const mesh of meshes) {
+      let owner: THREE.Object3D | null = mesh.parent;
+      while (owner && !owners.has(owner)) owner = owner.parent;
+      const mat = mesh.material as THREE.MeshToonMaterial;
+      if (!owner || Array.isArray(mesh.material) || !shown(mesh)) continue;
+      const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+      for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+      g.morphAttributes = {};
+      g.applyMatrix4(m4.multiplyMatrices(inv.copy(owner.matrixWorld).invert(), mesh.matrixWorld));
+      const hull = !!mesh.userData.hull;
+      const key = `${owner.uuid}|${hull ? 'hull' : mat.side}`;
+      let b = buckets.get(key);
+      if (!b) { b = { owner, side: mat.side, hull: hull ? mat : null, shadow: mesh.castShadow, geos: [], mats: [] }; buckets.set(key, b); }
+      b.geos.push(g);
+      b.mats.push(mat);
+    }
+    for (const mesh of meshes) mesh.removeFromParent();
+    for (const b of buckets.values()) {
+      const geo = mergeGeometries(b.geos, false);
+      if (!geo) continue;
+      const mesh = new THREE.Mesh(geo, b.hull ?? this.kit.vertexMaterial(b.side));
+      mesh.castShadow = b.shadow;
+      mesh.receiveShadow = !b.hull;
+      if (b.hull) mesh.userData.hull = true;
+      else {
+        geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position!.count * 3), 3));
+        this.tints.push({ attr: geo.attributes.color as THREE.BufferAttribute, spans: b.geos.map((g, k) => ({ mat: b.mats[k]!, count: g.attributes.position!.count })) });
+      }
+      b.owner.add(mesh);
+    }
+    this.recolor();
+  }
+
+  private tints: { attr: THREE.BufferAttribute; spans: { mat: THREE.MeshToonMaterial; count: number }[] }[] = [];
+  private tintVersion = -1;
+  /** Copy the source materials' current colours into the baked vertex colours (after an art-style change). */
+  private recolor(): void {
+    if (this.tintVersion === this.kit.styleVersion) return;
+    this.tintVersion = this.kit.styleVersion;
+    for (const t of this.tints) {
+      const a = t.attr.array as Float32Array;
+      let i = 0;
+      for (const sp of t.spans) for (let v = 0; v < sp.count; v++, i += 3) { a[i] = sp.mat.color.r; a[i + 1] = sp.mat.color.g; a[i + 2] = sp.mat.color.b; }
+      t.attr.needsUpdate = true;
+    }
+  }
+
+  private rig: { armL: THREE.Object3D; armR: THREE.Object3D; head: THREE.Object3D; root: THREE.Object3D };
+  private kit: Kit;
+  private props = new Map<Activity, THREE.Object3D | null>();
+  private act: Activity = 'idle';
+  private actWeight = 0;
+  private actClock = 0;
+  private detail = 2;
+  private hulls: THREE.Object3D[] | null = null;
+  private faces: THREE.Object3D[] = [];
+  /**
+   * Level of detail for townsfolk and passers-by: 2 full, 1 far (no outlines, face or shadow), 0 hidden.
+   * Animation is skipped while hidden.
+   */
+  setDetail(level: 0 | 1 | 2): void {
+    if (level === this.detail) return;
+    this.detail = level;
+    this.group.visible = level > 0;
+    if (level === 0) return;
+    if (!this.hulls) {
+      this.hulls = [];
+      this.group.traverse((o) => { if (o.userData.hull) this.hulls!.push(o); });
+    }
+    for (const h of this.hulls) h.visible = level === 2;
+    for (const f of this.faces) f.visible = level === 2;
+    this.group.traverse((o) => { if ((o as THREE.Mesh).isMesh && !o.userData.hull) o.castShadow = level === 2; });
+  }
+  get shown(): boolean { return this.detail > 0; }
+
+  /**
+   * A townsperson at their stop, busy with something (render/activity.ts): the idle animation with the arms,
+   * head and lean of the activity blended over it, and its prop in the right hand.
+   */
+  placeActivity(feet: { x: number; y: number; z: number }, yaw: number, act: Activity, dt: number, seed: number): void {
+    this.idle(feet, yaw, dt);
+    if (act !== this.act) {
+      this.props.get(this.act)?.removeFromParent();
+      this.act = act;
+      this.actWeight = 0;
+    }
+    if (!this.props.has(act)) this.props.set(act, makeActivityProp(this.kit, act));
+    const prop = this.props.get(act);
+    if (prop && !prop.parent) this.rig.armR.add(prop);
+    this.actClock += dt;
+    this.actWeight = Math.min(1, this.actWeight + dt * 2.5);
+    this.applyPose(activityPose(act, this.actClock, seed), this.actWeight);
+  }
+
+  /** Walking or standing without an activity: put the prop away. */
+  private dropActivity(): void {
+    this.props.get(this.act)?.removeFromParent();
+    this.actWeight = 0;
+  }
+
+  private applyPose(p: ReturnType<typeof activityPose>, w: number): void {
+    const mix = (o: THREE.Object3D, x: number, z: number) => { o.rotation.x += (x - o.rotation.x) * w; o.rotation.z += (z - o.rotation.z) * w; };
+    mix(this.rig.armL, p.armL[0], p.armL[1]);
+    mix(this.rig.armR, p.armR[0], p.armR[1]);
+    this.rig.head.rotation.x += (p.head[0] - this.rig.head.rotation.x) * w;
+    this.rig.head.rotation.y = p.head[1] * w;
+    this.rig.root.rotation.x += (p.lean - this.rig.root.rotation.x) * w;
   }
 
   /** Idle pose for NPCs at a feet-level position. */
   placeIdle(feet: { x: number; y: number; z: number }, yaw: number, dt: number): void {
+    if (this.actWeight > 0) { this.dropActivity(); this.rig.head.rotation.y = 0; }
+    this.idle(feet, yaw, dt);
+  }
+
+  private idle(feet: { x: number; y: number; z: number }, yaw: number, dt: number): void {
+    if (this.tints.length) this.recolor();
     this.group.position.set(feet.x, feet.y + CAPSULE_CENTER_Y, feet.z);
     this.group.rotation.y = yaw;
     this.animator.update('grounded', 0, dt);
@@ -80,6 +217,9 @@ export class Character {
 
   /** Walk-style placement for ambient villagers (feet position, yaw, speed in m/s). */
   placeWalking(feet: { x: number; y: number; z: number }, yaw: number, speed: number, dt: number): void {
+    if (this.tints.length) this.recolor();
+    this.dropActivity();
+    this.rig.head.rotation.y = 0;
     this.group.position.set(feet.x, feet.y + CAPSULE_CENTER_Y, feet.z);
     this.group.rotation.y = yaw;
     this.animator.update('grounded', speed, dt);

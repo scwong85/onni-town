@@ -61,7 +61,7 @@ export class Hud {
       <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#33415c" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
       <g id="due-marks"></g>
       <circle id="sun-dot" r="7" fill="#ffd34d" stroke="#33415c" stroke-width="1.5"/></svg>`;
-    this.hint.textContent = 'WASD / stick: move · Space / A: jump, hold to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw · Shift / LT: sled · C / RB: dash · 1 2 3 / d-pad: pick a Stamp · Q E: camera · V: free camera (mouse / right stick look) · Esc: settings';
+    this.hint.textContent = 'WASD / stick: move · Space / A: jump, hold to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw · Shift / LT: sled · C / RB: dash · 1 2 3 / d-pad ◀▲▶: pick a Stamp · Q E / right stick: camera · wheel / LB + right stick: zoom · V / R3: free camera · M / Back: map · Tab / d-pad ▼: quests · Esc / Start: settings';
     // Tap or click a Stamp card to pick it (touch screens have no number keys).
     // Tap or click a reply in a chat.
     this.dialogue.addEventListener('pointerdown', (e) => {
@@ -268,10 +268,8 @@ export class Hud {
         const q = mark === '!' ? ' · <b class="qmark">!</b> has a quest for you' : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : '';
         html = `<b>${glyph(device, 'interact')}</b> Talk to ${npc.name} <span class="muted">${describeStop(pose.stop, pose.walking) || npc.title}</span>${q}`;
       }
-      else if (held?.cart) html = `Pushing the cart: no jumping · <span class="muted">${glyph(device, 'drop')} to unload</span>`;
-      else if (held && isDuo(held.defId) && (held.holder === null || held.holder2 === null)) html = `Waiting for a partner to grab the other end · <span class="muted">${glyph(device, 'drop')} to let go</span>`;
-      else if (held && isDuo(held.defId)) html = `Walk the same way together · <span class="muted">${glyph(device, 'drop')} to drop</span>`;
       else if (held) {
+        // Whatever the carry (hands, cart, two people), the prompt says who it is for first.
         const npc = getNpcDef(held.recipientId);
         const secret = getParcelDef(held.defId).traits.includes('secret') ? ' <span class="muted">(secret: hand it over unseen)</span>' : '';
         const pose = npcAt(level, npc.id, secs, state.plan?.schedule, state.day.dayLength);
@@ -281,7 +279,11 @@ export class Hud {
         const dueTxt = dueF !== undefined ? ` <span class="due">${dueF < f ? 'late' : `due ${dueWords(dueF - f)}`}</span>` : '';
         const riddle = riddleFor(state, held.uid);
         const forWhom = riddle ? `<i>${riddle}</i> <span class="muted">(who could that be? ask anyone)</span>` : `<b>${npc.name}</b>, ${npc.title} <span class="muted">(${where || DISTRICT_NAMES[npc.district] || npc.district})</span>`;
-        html = `${getParcelDef(held.defId).name}${dueTxt} for ${forWhom}${secret}<br><span class="muted">${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}${ask}</span>`;
+        const how = held.cart ? `On your cart: no jumping · ${glyph(device, 'drop')} to unload`
+          : isDuo(held.defId) && (held.holder === null || held.holder2 === null) ? `Waiting for a partner to grab the other end · ${glyph(device, 'drop')} to let go`
+          : isDuo(held.defId) ? `Walk the same way together · ${glyph(device, 'drop')} to drop`
+          : `${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}`;
+        html = `${getParcelDef(held.defId).name}${dueTxt} for ${forWhom}${secret}<br><span class="muted">${how}${ask}</span>`;
       }
       else if (p.boosting) html = 'Boosting: a friend can jump from here';
     }

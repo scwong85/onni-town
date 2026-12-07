@@ -123,7 +123,7 @@ describe('M8 hearts: shortcuts and heart Stamps', () => {
     expect(shortcutsOf(unlocks)).toEqual(['bram_plank']);
     for (const [shortcuts, dry] of [[[], false], [['bram_plank'], true]] as const) {
       const w = await createWorld(1, 1, { plan: planDay({ seed: 2, players: 1, shortcuts: [...shortcuts], weather: 'clear' }) });
-      teleportPlayer(w, 0, { x: -15, y: CAPSULE_CENTER_Y + 0.05, z: -21 });
+      teleportPlayer(w, 0, { x: -34, y: CAPSULE_CENTER_Y + 0.05, z: -21 });
       walk(w, 0, 0, -1, 200);
       const p = w.state.players[0]!;
       expect(p.pos.z < -37 && p.pos.y > 0, `shortcut ${shortcuts.join()}`).toBe(dry);

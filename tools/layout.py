@@ -64,7 +64,7 @@ def tree(kind, x, z):
 
 
 # ---- near side: north row facing the canal promenade (z -18), gaps at x -10..-4.5 and 4.6..6.9
-for kind, x, z in [('house_a', -42, -18), ('house_c', -34, -18.2), ('house_b', -24, -18), ('house_d', -14, -18),
+for kind, x, z in [('house_a', -42, -18), ('house_c', -34, -18.2), ('house_b', -25.5, -18), ('house_d', -17.5, -18),
                    ('cafe', 0, -16.7), ('post_office', 12.5, -17.6), ('house_a', 25, -18), ('house_b', 34, -18), ('house_c', 43, -18.2)]:
     building(kind, x, z)
 # west row (door faces +x), east row (door faces -x), south row (door faces -z)
@@ -74,7 +74,7 @@ for i, z in enumerate((2, 14, 26, 38)):
 for kind, x in zip(['house_b', 'house_a', 'house_c', 'house_d'], (-22, -8, 6, 18)):
     building(kind, x, 45, 180)
 # far bank row (doors face the canal) + Mrs Pip's house at x 0
-for kind, x, z in [('house_c', -38, -57), ('house_a', -26, -58), ('house_b', -14, -58), ('house_d', 0, -58), ('cafe_boarded', 14, -57.5),
+for kind, x, z in [('house_c', -40.5, -57), ('house_a', -30.5, -58), ('house_b', -18.5, -58), ('house_d', 0, -58), ('cafe_boarded', 14, -57.5),
                    ('house_a', 28, -58), ('house_c', 40, -57)]:
     building(kind, x, z)
 # the wishing tree on top of the stepped terrace (decor only: the terrace itself is the old test tower)
@@ -95,12 +95,13 @@ for x, z in [(-27, 8), (-27, 32), (28, 8), (28, 32), (-18, 42), (22, 42), (-26, 
     tree('tree_blossom', x, z)
 for x, z in [(-46, 0), (46, 0), (-48, 30), (48, 30), (-44, -10), (44, -10), (-48, 46), (48, 46)]:
     tree('tree_pine', x, z)
-for x, z in [(-30, 20), (30, 20), (-12, 36), (12, 36), (-28, -8), (28, -8), (-6, -19), (-3, -20)]:
+for x, z in [(-30, 20), (30, 20), (-12, 36), (12, 36), (-28, -8), (28, -8), (-2.5, -11), (-22, -8)]:
     prop('bush', x, z, rng.uniform(0, 360), scale=rng.uniform(0.9, 1.2))
 # lamps along the avenues, the promenade, the bridge and the far bank
 for x in range(-40, 41, 10):
-    prop('lamp', x, -20.4)
-    prop('lamp', x, -37.6)
+    if x != -10:  # the Grand Bridge's own lamps stand there
+        prop('lamp', x, -20.4)
+        prop('lamp', x, -37.6)
 for z in range(-6, 46, 10):
     prop('lamp', -9, z, 0)
     prop('lamp', 9, z, 0)
@@ -119,13 +120,13 @@ colliders.append({'pos': [44.95, 0.6, -29], 'size': [0.2, 1.2, 14]})
 for x, z, r in [(-20, -21, 0), (-8, -21, 0), (22, -21, 0), (-22, 30, 0), (22, 30, 0)]:
     prop('bunting', x, z, r, y=3.4)
 # fences on the far bank; trees and bushes there
-for x in range(-8, 9, 2):
+for x in range(-2, 9, 2):
     prop('fence', x, -39.2, 0)
-for x, z in [(-44, -44), (-30, -46), (30, -46), (44, -44), (-10, -45), (10, -45), (-20, -52), (20, -52)]:
+for x, z in [(-44, -44), (-30, -46), (30, -46), (44, -44), (-1.5, -48.5), (10, -45), (-24, -50), (20, -52)]:
     tree('tree_blossom' if rng.random() < 0.6 else 'tree_pine', x, z)
-for x, z in [(-6, -41), (6, -41), (-16, -41), (16, -41), (26, -41), (-26, -41)]:
+for x, z in [(6, -41), (-17, -41), (16, -41), (26, -41), (-26, -41)]:
     prop('bush', x, z, rng.uniform(0, 360))
-prop('flowerbed', -4, -44, 0)
+prop('flowerbed', -2.6, -44, 0)
 prop('flowerbed', 4, -44, 0)
 # ---- Old Town (north bank, beyond the far-bank row): a lane, a square with a clock tower, houses and a hill
 for kind, x in [('house_b', -40), ('house_a', -28), ('house_c', 28), ('house_a', 40)]:
@@ -138,16 +139,17 @@ building('house_d', 38, -102)  # Kaisu's cottage on the hill (y 2.4: the prop is
 props[-1]['pos'][1] = 2.4
 colliders[-1]['pos'][1] += 2.4
 for x in (-12, 12):
-    prop('lamp', x, -75)
     prop('lamp', x, -89)
-for x in range(-40, 41, 16):
+for x in (-14.5, 12):
+    prop('lamp', x, -75)
+for x in (-40, -24, -14.2, -4.3, 8, 24, 40):
     prop('lamp', x, -63)
 prop('fountain', 0, -82, collide=(4.6, 4.6, 1.2))
 for dx, r in [(-4.2, 90), (4.2, -90)]:
     prop('bench', dx, -82, r)
 for x, z in [(-8, -78), (8, -78), (-8, -86), (8, -86)]:
     prop('planter', x, z, collide=(1.0, 1.0, 1.3))
-for x, z in [(-44, -80), (-44, -96), (-36, -106), (-6, -106), (6, -106), (24, -70), (-12, -70), (12, -70), (-46, -66)]:
+for x, z in [(-44, -80), (-44, -96), (-36, -106), (-6, -106), (6, -106), (24, -70), (-17, -70), (12, -70), (-46, -66)]:
     tree('tree_blossom' if rng.random() < 0.5 else 'tree_pine', x, z)
 for x, z in [(30, -80), (44, -84), (26, -100), (46, -100)]:
     tree('tree_pine', x, z + 0.0)
@@ -165,8 +167,22 @@ colliders.append({'pos': [-44.95, 0.6, -29], 'size': [0.2, 1.2, 14]})
 colliders.append({'pos': [-39.05, 0.6, -29], 'size': [0.2, 1.2, 14]})
 for x, z in [(-44.6, -23), (-39.4, -23), (-44.6, -35), (-39.4, -35)]:
     prop('lamp', x, z)
+# the Grand Bridge on the west avenue (x -9.25, 8 m wide) into Old Town Way, straight up to the clock square
+GRAND_X, GRAND_W = -9.25, 8
+for zc in range(-35, -22, 2):
+    prop('railing', GRAND_X - GRAND_W / 2 + 0.1, zc, 90)
+    prop('railing', GRAND_X + GRAND_W / 2 - 0.1, zc, 90)
+colliders.append({'pos': [GRAND_X - GRAND_W / 2 + 0.05, 0.6, -29], 'size': [0.2, 1.2, 14]})
+colliders.append({'pos': [GRAND_X + GRAND_W / 2 - 0.05, 0.6, -29], 'size': [0.2, 1.2, 14]})
+for x, z in [(GRAND_X - GRAND_W / 2 + 0.35, -22.9), (GRAND_X + GRAND_W / 2 - 0.35, -22.9), (GRAND_X - GRAND_W / 2 + 0.35, -35.1), (GRAND_X + GRAND_W / 2 - 0.35, -35.1)]:
+    prop('lamp', x, z)
+for z in (-46, -56, -66):  # lamps along Old Town Way
+    prop('lamp', GRAND_X - GRAND_W / 2 - 0.6, z)
+    prop('lamp', GRAND_X + GRAND_W / 2 + 0.6, z)
+prop('bunting', GRAND_X, -38, 0, y=3.6)
+prop('bunting', GRAND_X, -63, 0, y=3.6)
 # springboards (a boost for solo couriers, fun for everyone)
-springboards = [[-6.5, 0, -19.6], [22, 0, 4], [-22, 0, 34], [0, 0, -66], [24, 0, -84], [-30, 0, -44]]
+springboards = [[-2.5, 0, -42.5], [22, 0, 4], [-22, 0, 34], [0, 0, -66], [24, 0, -84], [-30, 0, -44]]
 for x, y, z in springboards:
     prop('springboard', x, z, 0, y=y)
 
@@ -213,11 +229,11 @@ prop('signpost', 52, -4, 90)
 prop('signpost', -52, -4, -90)
 
 # boats on the canal
-boats = [(-22, -27, 90), (-6, -31, 80), (14, -26, 100), (28, -30, 90)]
+boats = [(-22, -27, 90), (2, -31, 80), (14, -26, 100), (28, -30, 90)]
 for x, z, r in boats:
     prop('boat', x, z, r, y=-0.35)
 # crates at the promenade
-for x, z in [(-8, -20.4), (9, -20.4), (-20, 38), (20, 38)]:
+for x, z in [(16, -41.5), (9, -20.4), (-20, 38), (20, 38)]:
     prop('crate_stack', x, z, rng.uniform(0, 360), collide=(2.8, 1.6, 1.4))
 
 # ---- ambient villagers (sim/crowd.ts): waypoints (x, z) they stroll through. These are only anchors: route_crowd()
@@ -246,12 +262,11 @@ crowd += [
     {'path': [[-40, -64.5], [40, -64.5]], 'speed': 1.3, 'phase': 0.2, 'pingpong': True},
     {'path': [[30, -64.5], [-30, -64.5]], 'speed': 1.0, 'phase': 0.7, 'pingpong': True},
 ]
-ducks = [[-14, -28], [8, -33], [22, -24], [-30, -31]]
 
 # grass tufts and wildflowers on the lawns (render-only), skipping paved areas and building footprints
 paved = [(0, 8, 3.4, 18.4), (0, 30, 24.4, 11.4), (-26.5, 20, 1.6, 22.4), (29, 20, 1.6, 22.4), (0, -13.2, 50, 1.6), (0, -20.4, 50, 1.9), (0, 41, 50, 1.4),
-         (0, -48, 3.4, 12.4), (0, -37.6, 50, 1.9), (0, -54.2, 50, 1.6), (42, -29, 3.6, 7.4), (-42, -29, 3.6, 7.4),
-         (0, -64.5, 50, 1.6), (0, -82, 15.4, 8.4), (0, -70, 3.4, 5), (35, -93, 13.5, 15.5), (-6.5, -19.6, 1, 1)]
+         (-9.25, -56, 4.6, 20.6), (-9.25, -29, 4.6, 7.4), (0, -37.6, 50, 1.9), (0, -54.2, 50, 1.6), (42, -29, 3.6, 7.4), (-42, -29, 3.6, 7.4),
+         (0, -64.5, 50, 1.6), (0, -82, 15.4, 8.4), (35, -93, 13.5, 15.5), (-6.5, -19.6, 1, 1)]
 def free(x, z):
     for cx, cz, hx, hz in paved:
         if abs(x - cx) < hx and abs(z - cz) < hz:
@@ -288,7 +303,7 @@ for b, m in zip(lv['boxes'], mats):
 lv['boxes'][1]['pos'] = [0, -0.5, -73]
 lv['boxes'][1]['size'] = [100, 1, 74]
 G = lambda pos, size, mat: {'pos': pos, 'size': size, 'color': '#ffffff', 'mat': mat, 'gen': True}
-lv['boxes'] += [G([-42, -0.5, -29], [6, 1, 14], 'wood'), G([35, 0.6, -93], [26, 1.2, 30], 'grass'), G([38, 1.8, -98], [18, 1.2, 18], 'grass')]
+lv['boxes'] += [G([GRAND_X, -0.5, -29], [GRAND_W, 1, 14], 'stone'), G([-42, -0.5, -29], [6, 1, 14], 'wood'), G([35, 0.6, -93], [26, 1.2, 30], 'grass'), G([38, 1.8, -98], [18, 1.2, 18], 'grass')]
 for k in range(1, 5):  # stairs up the first terrace (west face x 22) and the second (south face z -89)
     lv['boxes'].append(G([22 - 0.7 * (5 - k) + 0.35, 0.12 * k, -84], [0.7, 0.24 * k, 4], 'stone'))
     lv['boxes'].append(G([33, (1.2 + 0.24 * k) / 2, -89 + 0.7 * (5 - k) - 0.35], [4, 1.2 + 0.24 * k, 0.7], 'stone'))
@@ -314,9 +329,10 @@ lv['boxes'] += [
     V([-26.5, 0.015, 20], [2.6, 0.05, 44], 'path'), V([29, 0.015, 20], [2.6, 0.05, 44], 'path'),
     V([0, 0.015, -13.2], [100, 0.05, 2.6], 'path'), V([0, 0.017, -20.4], [100, 0.05, 3], 'path'),
     V([0, 0.015, 41], [100, 0.05, 2.2], 'path'),
-    V([0, 0.015, -48], [6, 0.05, 24], 'path'), V([0, 0.017, -37.6], [100, 0.05, 3], 'path'), V([0, 0.015, -54.2], [100, 0.05, 2.6], 'path'),
+    V([GRAND_X, 0.02, -29], [GRAND_W, 0.05, 14], 'plaza'), V([GRAND_X, 0.016, -55.5], [GRAND_W, 0.05, 37], 'plaza'),
+    V([0, 0.017, -37.6], [100, 0.05, 3], 'path'), V([0, 0.015, -54.2], [100, 0.05, 2.6], 'path'),
     V([42, 0.02, -29], [6, 0.05, 14], 'wood2'), V([-42, 0.02, -29], [6, 0.05, 14], 'wood2'),
-    V([0, 0.015, -64.5], [100, 0.05, 2.6], 'path'), V([0, 0.017, -82], [30, 0.05, 16], 'plaza'), V([0, 0.015, -69], [6, 0.05, 8], 'path'),
+    V([0, 0.015, -64.5], [100, 0.05, 2.6], 'path'), V([0, 0.017, -82], [30, 0.05, 16], 'plaza'),
     V([0, 0.12, -22.15], [100, 0.3, 0.3], 'stone'), V([0, 0.12, -35.85], [100, 0.3, 0.3], 'stone'),
     V([-88, CLIFF + 0.02, -63], [24, 0.05, 66], 'grass'),
     V([56, 0.015, -5], [12, 0.05, 2.6], 'path'), V([56, 0.015, -64.5], [12, 0.05, 2.6], 'path'),
@@ -324,7 +340,7 @@ lv['boxes'] += [
     V([26, 0.015, 45.5], [2.6, 0.05, 9], 'path'),
 ]
 lv['npcs'] = [
-    {'id': 'aino_baker', 'pos': [0, 0, -9]}, {'id': 'old_bram', 'pos': [-14, 0, -12]}, {'id': 'mrs_pip', 'pos': [0, 0, -52]},
+    {'id': 'aino_baker', 'pos': [0, 0, -9]}, {'id': 'old_bram', 'pos': [-17.5, 0, -12]}, {'id': 'mrs_pip', 'pos': [0, 0, -52]},
     {'id': 'halla_post', 'pos': [12.5, 0, -11.5]}, {'id': 'eino_fisher', 'pos': [5.8, 0, -21.3]}, {'id': 'saga_florist', 'pos': [-13.5, 0, 21]},
     {'id': 'ilmari_clock', 'pos': [0, 0, -90]}, {'id': 'kaisu_knit', 'pos': [38, 2.4, -95.5]}, {'id': 'vesa_teacher', 'pos': [-18.5, 0, -82]},
     {'id': 'noora_barista', 'pos': [14, 0, -51.9]},
@@ -332,7 +348,7 @@ lv['npcs'] = [
     {'id': 'pekka_sauna', 'pos': [84, HILL_T2, -20.4]}, {'id': 'aarne_keeper', 'pos': [-84, CLIFF, -60]},
     {'id': 'meri_painter', 'pos': [-62, 0, -18]}, {'id': 'olli_ferry', 'pos': [20, 0, 69.5]}, {'id': 'sanni_island', 'pos': [-10, 0, 95.1]},
     # M14: family of the townsfolk, Ragnar's old friend Hilda, and two ferry visitors at the south row (in town on some days)
-    {'id': 'hilda_sorter', 'pos': [-14, 0, -52]}, {'id': 'juho_net', 'pos': [-24, 0, -12]}, {'id': 'rasmus_clerk', 'pos': [25, 0, -12]},
+    {'id': 'hilda_sorter', 'pos': [-18.5, 0, -52]}, {'id': 'juho_net', 'pos': [-25.5, 0, -12]}, {'id': 'rasmus_clerk', 'pos': [25, 0, -12]},
     {'id': 'elsa_bees', 'pos': [-27, 0, 2]}, {'id': 'lumi_tinker', 'pos': [28, 0, -52]}, {'id': 'veikko_carver', 'pos': [70, HILL_T1, -31]},
     {'id': 'marit_books', 'pos': [-9.5, 0, 39]}, {'id': 'albin_birds', 'pos': [9.5, 0, 39]},
 ]
@@ -351,15 +367,18 @@ lv['places'] = {'cafe': [14, 0, -57.5], 'bakery': [-8, 0, 45], 'sauna': [84, HIL
 lv['gusts'] = [{'pos': [-66, 7, -66], 'size': [5, 14, 5]}, {'pos': [-22, 6, 74], 'size': [5, 12, 5]}, {'pos': [-20, 5, -2], 'size': [5, 10, 5]}]
 # Districts: a closed district is walled off (tall invisible walls; the renderer draws a gate on each path).
 lv['districts'] = [
-    {'id': 'oldtown', 'name': 'Old Town', 'rank': 2, 'walls': [{'pos': [0, 5, -22.4], 'size': [100, 10, 0.3]}], 'gates': [[42, 0, -22.4, 0], [-42, 0, -22.4, 0]]},
-    {'id': 'hill', 'name': 'the Hill', 'rank': 3, 'walls': [{'pos': [50.2, 6, -30], 'size': [0.4, 12, 160]}], 'gates': [[50.2, 0, -5, 90], [50.2, 0, -64.5, 90]]},
-    {'id': 'cliffs', 'name': 'the Lighthouse cliffs', 'rank': 4, 'walls': [{'pos': [-50.2, 6, -30], 'size': [0.4, 12, 160]}], 'gates': [[-50.2, 0, -5, 90], [-50.2, 0, -64.5, 90]]},
-    {'id': 'island', 'name': 'the Island', 'rank': 5, 'walls': [{'pos': [0, 6, 50.2], 'size': [100, 12, 0.4]}], 'gates': [[26, 0, 50.2, 0]]},
+    {'id': 'oldtown', 'name': 'Old Town', 'rank': 2, 'walls': [{'pos': [0, 5, -22.4], 'size': [100, 10, 0.3]}], 'gates': [[GRAND_X, 0, -22.4, 0, GRAND_W], [42, 0, -22.4, 0], [-42, 0, -22.4, 0]],
+     'inside': 'the pet shop, the café, Hilda and the clock square'},
+    {'id': 'hill', 'name': 'the Hill', 'rank': 3, 'walls': [{'pos': [50.2, 6, -30], 'size': [0.4, 12, 160]}], 'gates': [[50.2, 0, -5, 90], [50.2, 0, -64.5, 90]],
+     'inside': "Liisa's goats, the sauna and the ski hill"},
+    {'id': 'cliffs', 'name': 'the Lighthouse cliffs', 'rank': 4, 'walls': [{'pos': [-50.2, 6, -30], 'size': [0.4, 12, 160]}], 'gates': [[-50.2, 0, -5, 90], [-50.2, 0, -64.5, 90]],
+     'inside': 'the lighthouse and its keeper'},
+    {'id': 'island', 'name': 'the Island', 'rank': 5, 'walls': [{'pos': [0, 6, 50.2], 'size': [100, 12, 0.4]}], 'gates': [[26, 0, 50.2, 0]], 'inside': 'the ferry pier, the beach and the lookout'},
 ]
 # Heart shortcuts (3 hearts with an NPC): extra walkable boxes while anyone in the room has them.
 W = lambda pos, size, mat='wood': {'pos': pos, 'size': size, 'color': '#ffffff', 'mat': mat}
 lv['shortcuts'] = {
-    'bram_plank': {'name': "Bram's plank", 'boxes': [W([-15, -0.3, -29], [2.4, 0.6, 14.6])]},
+    'bram_plank': {'name': "Bram's plank", 'boxes': [W([-34, -0.3, -29], [2.4, 0.6, 14.6])]},
     'eino_jetty': {'name': "Eino's jetty", 'boxes': [W([21, -0.3, -29], [2.4, 0.6, 14.6])]},
     'kaisu_steps': {'name': "Kaisu's steps", 'boxes': [W([40, 0.15 * k, -78 + 0.7 * (5 - k) - 0.35], [4, 0.3 * k, 0.7], 'stone') for k in range(1, 5)]},
     'aarne_ladder': {'name': "The keeper's stair", 'boxes': [W([-82, 0.15 * k, -30 + 0.6 * (25 - k) + 0.3], [3, 0.3 * k, 0.6], 'stone') for k in range(1, 26)]},
@@ -591,6 +610,15 @@ for npc, stops in ROUTINES['routines'].items():
                 assert seg_clear(path[k], path[k + 1], 0.34), ('townsperson walks through something', npc, ka, kb, path[k])
             npc_routes[f'{ka}>{kb}'] = path
 print(len(npc_routes), 'townsfolk walks')
+# Ducks paddle back and forth on the canal, never under a bridge, plank or jetty: (x, z, reach) with x +- reach clear.
+crossings = [(b['pos'][0], b['size'][0] / 2) for b in lv['boxes'] if not b.get('visual') and -36 < b['pos'][2] < -22 and b['size'][2] >= 10]
+crossings += [(b['pos'][0], b['size'][0] / 2) for sc in lv['shortcuts'].values() for b in sc['boxes'] if -36 < b['pos'][2] < -22 and b['size'][2] >= 10]
+ducks = []
+for x, z in [(-21, -28), (5, -33), (30, -24), (12, -26)]:
+    gaps = [abs(x - cx) - hw for cx, hw in crossings]
+    reach = round(min(4.0, min(gaps) - 1.0), 2)
+    assert reach >= 1, ('duck too close to a crossing', x, z, reach)
+    ducks.append([x, z, reach])
 json.dump({'scatter': scatter, 'props': props, 'colliders': colliders, 'emitters': emitters, 'crowd': crowd, 'ducks': ducks, 'npcRoutes': npc_routes}, open('src/data/town.json', 'w'), indent=0, separators=(',', ':'))
 json.dump(lv, open('src/data/testIsland.json', 'w'), indent=1)
 print(len(props), 'props', len(colliders), 'colliders', len(emitters), 'chimneys')
