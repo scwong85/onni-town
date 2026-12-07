@@ -1,7 +1,7 @@
 import { TICK_DT, TICK_RATE } from './constants';
 import { getNpcDef, getParcelDef, isAvailable, npcDefs, reactionLines } from './content';
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
-import { CLEAR_ENV, envFor, fixedPlan, levelFor, planBoxes, type DayPlan, type Env } from './dayplan';
+import { CLEAR_ENV, envFor, fixedPlan, levelFor, MAIL, planBoxes, type DayPlan, type Env, type PlannedParcel } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
 import { BOUNDS, districtAt, level as baseLevel, VOID_Y, type Level } from './level';
 import { watched } from './crowd';
@@ -11,12 +11,13 @@ import type { Look } from './content';
 import { CARRY, isDuo, isThrowable, movementMods } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
-  carryPoint, driftTemperature, findInteraction, heldParcel, landingDamage, parcelsFromPlan, resetParcel, rewardsFor, scoreDelivery,
+  carryPoint, driftTemperature, findInteraction, heldParcel, landingDamage, parcelsFromPlan, resetParcel, REWARDS, rewardsFor, scoreDelivery,
   temperatureQuality, type ParcelState,
 } from './parcels';
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y } from './physics';
 import { createPlayer, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
+import { hashSeed } from './stamps';
 import { MAX_RANK, perksFor, personalOffers, sharedOffer } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
@@ -28,6 +29,12 @@ export interface DeliveryRecord {
   parcelUid: number; npcId: string; stars: number; warmth: number; tip: number; golden: boolean; tick: number;
   /** Who handed it over (hearts go to them). */
   playerId: number;
+  /** Deliveries in a row by this courier, each within CHAIN_SECONDS of the last (0: not part of a chain). */
+  streak?: number;
+  /** How the tip was made up (M12): `tip` minus these is the base tip. */
+  tipParts?: { golden: number; due: number; streak: number };
+  /** Had a due time and missed it (cost a star). */
+  late?: boolean;
   defId: string;
   /** Urgent parcel delivered before noon. */
   urgentBonus: boolean;
@@ -61,7 +68,9 @@ export type WorldEvent =
   | { tick: number; type: 'talk'; playerId: number; npcId: string; convo: number; about: number }
   /** A reply was picked in a chat. */
   | { tick: number; type: 'reply'; playerId: number; npcId: string; choice: number }
-  | { tick: number; type: 'bond'; bond: BondRecord };
+  | { tick: number; type: 'bond'; bond: BondRecord }
+  /** A parcel arrived during the day (M12 mail stream): `parcel` is appended to the plan as `uid`. */
+  | { tick: number; type: 'mail'; uid: number; parcel: PlannedParcel };
 
 /** Friendship earned outside deliveries (M11): chatting, a kind reply, a parcel handed over in person. */
 export interface BondRecord { playerId: number; npcId: string; points: number; reason: 'chat' | 'reply' | 'handover'; tick: number }
@@ -85,6 +94,8 @@ export interface WorldState {
   pet: PetState | null;
   /** Friendship from chats and hand-overs (deliveries carry their own). */
   bonds: BondRecord[];
+  /** The mail stream (M12): next stream entry, and the earliest tick it may arrive. */
+  mail: { index: number; next: number };
 }
 
 export interface World {
@@ -115,7 +126,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
-    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pet: null, bonds: [] },
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pet: null, bonds: [], mail: { index: 0, next: 0 } },
     physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false,
   };
   if (opts.plan) beginDay(world, opts.plan);
@@ -139,6 +150,47 @@ export function beginDay(world: World, plan: DayPlan): void {
   const owner = s.players.find((p) => p.active);
   s.pet = plan.pet && owner ? { owner: owner.id, pos: { x: owner.pos.x - 1, y: owner.pos.y - CAPSULE_CENTER_Y, z: owner.pos.z + 1 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, fetching: -1 } : null;
   if (plan.drafts) openDraftRound(world);
+  s.mail = { index: 0, next: Math.round(MAIL.firstAfter * mailScale(s) * TICK_RATE) };
+}
+
+/** Mail pacing scales with the day (MAIL is written for 900 s days). */
+const mailScale = (s: WorldState) => Math.min(1, s.day.dayLength / 900);
+const POST_OFFICE = 'halla_post';
+
+/** Whenever fewer than the plan's target are waiting, the next parcel of the stream arrives (M12). */
+function arriveMail(world: World): void {
+  const s = world.state;
+  const stream = s.plan.stream, target = s.plan.mailTarget ?? 0;
+  if (!stream || s.mail.index >= stream.length || s.tick < s.mail.next) return;
+  if (dayFraction(s.tick, s.day.dayLength) >= MAIL.lastFraction) return;
+  if (s.parcels.filter((q) => !q.delivered).length >= target) return;
+  const entry = stream[s.mail.index]!;
+  const need = getParcelDef(entry.defId).size === 'duo' ? 2 : 1;
+  // The first free hand-off slot: the sender's, or the post office's (the mail boat, or a full counter).
+  const freeSlot = (id: string): [number, number, number] | null => {
+    const slots = world.level.npcs.find((n) => n.id === id)?.handoff ?? [];
+    const free = slots.filter((sl) => !s.parcels.some((q) => !q.delivered && q.holder === null && q.holder2 === null && !q.pet && !q.flying &&
+      Math.hypot(q.pos.x - sl[0], q.pos.z - sl[2]) < 0.6));
+    return free.length >= need ? [free[0]![0], free[0]![1], free[0]![2]] : null;
+  };
+  let senderId = entry.senderId;
+  let spawn = senderId ? freeSlot(senderId) : null;
+  if (!spawn) { senderId = POST_OFFICE; spawn = freeSlot(POST_OFFICE); }
+  const scale = mailScale(s);
+  if (!spawn) { s.mail.next = s.tick + Math.round(5 * TICK_RATE); return; } // counters full: try again shortly
+  const { dueIn, ...rest } = entry;
+  const planned: PlannedParcel = {
+    ...rest, spawn, senderId,
+    ...(dueIn ? { due: Math.min(0.97, (s.tick + dueIn * scale * TICK_RATE) / (s.day.dayLength * TICK_RATE)) } : {}),
+  };
+  const uid = s.plan.parcels.length;
+  s.plan.parcels.push(planned);
+  const [state] = parcelsFromPlan({ parcels: [planned] });
+  s.parcels.push({ ...state!, uid });
+  s.events.push({ tick: s.tick, type: 'mail', uid, parcel: planned });
+  s.mail.index += 1;
+  const r = mulberry32(hashSeed(s.plan.seed, 0x6a1, s.mail.index))();
+  s.mail.next = s.tick + Math.round((MAIL.gapMin + r * (MAIL.gapMax - MAIL.gapMin)) * scale * TICK_RATE);
 }
 
 const PICKS = [Button.PICK1, Button.PICK2, Button.PICK3] as const;
@@ -276,6 +328,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
   });
 
   if (playing) updatePet(world, dt);
+  if (playing) arriveMail(world);
 
   for (const parcel of s.parcels) {
     if (parcel.delivered) continue;
@@ -432,6 +485,11 @@ function respawn(world: World, p: PlayerState): void {
 }
 
 /** Before noon. */
+/** Deliveries within this many seconds of your last one build a chain (M12). */
+export const CHAIN_SECONDS = 30;
+/** Tip multiplier for a chain: ×1.2 per delivery in a row, up to ×2. */
+export const chainMultiplier = (streak: number): number => 1 + 0.2 * Math.min(5, Math.max(0, streak));
+
 export const isMorning = (tick: number, dayLength: number) => dayFraction(tick, dayLength) < 0.5;
 
 function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: string, now: TownNow): void {
@@ -446,9 +504,24 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   }
   let stars: number = scoreDelivery({ condition: parcel.condition, temperatureQuality: temperatureQuality(parcel.defId, parcel.temperature), onTime: true });
   if (stars === 0 && p.perks.sweetTalk >= 1) stars = 1;
-  const urgentBonus = def.traits.includes('urgent') && isMorning(s.tick, s.day.dayLength);
-  const tipMul = p.perks.tips * (s.plan.event === 'market' ? 1.5 : 1) * (urgentBonus ? 2 : 1);
-  const r = rewardsFor(stars, golden, tipMul);
+  // Due times (M12): urgent parcels are due at noon; some stream parcels a few minutes after they arrive.
+  const due = s.plan.parcels[parcel.uid]?.due ?? (def.traits.includes('urgent') ? 0.5 : undefined);
+  const onTime = due !== undefined && dayFraction(s.tick, s.day.dayLength) <= due;
+  const late = due !== undefined && !onTime;
+  if (late && stars > 1) stars -= 1;
+  const urgentBonus = onTime;
+  // Chain: this courier's last delivery was less than CHAIN_SECONDS ago.
+  const prev = [...s.deliveries].reverse().find((d) => d.playerId === p.id);
+  const streak = prev && s.tick - prev.tick <= CHAIN_SECONDS * TICK_RATE ? (prev.streak ?? 0) + 1 : 0;
+  const base = stars * REWARDS.tipPerStar * p.perks.tips * (s.plan.event === 'market' ? 1.5 : 1);
+  const withGolden = base * (golden ? REWARDS.goldenTipMultiplier : 1);
+  const withDue = withGolden * (urgentBonus ? 2 : 1);
+  const withStreak = withDue * chainMultiplier(streak);
+  const tip = Math.round(withStreak);
+  const tipParts = {
+    golden: Math.round(withGolden) - Math.round(base), due: Math.round(withDue) - Math.round(withGolden), streak: tip - Math.round(withDue),
+  };
+  const r = { warmth: rewardsFor(stars, golden).warmth, tip };
   parcel.holder = null;
   parcel.holder2 = null;
   parcel.pet = false;
@@ -456,7 +529,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   parcel.delivered = true;
   const record: DeliveryRecord = {
     parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? 1 : 0), tip: r.tip, golden, tick: s.tick,
-    playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer,
+    playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, ...(late ? { late: true } : {}),
   };
   s.deliveries.push(record);
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });
@@ -582,7 +655,7 @@ export function dayResults(s: Pick<ViewState, 'deliveries' | 'parcels'>): DayRes
     stars: s.deliveries.reduce((a, d) => a + d.stars, 0),
     warmth: s.deliveries.reduce((a, d) => a + d.warmth, 0),
     tips: s.deliveries.reduce((a, d) => a + d.tip, 0),
-    lateMail: s.parcels.filter((p) => !p.delivered && p.defId !== 'rank_letter').length,
+    lateMail: s.parcels.filter((p) => !p.delivered && !p.streamed && p.defId !== 'rank_letter').length,
   };
 }
 

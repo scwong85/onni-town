@@ -21,6 +21,11 @@ import { createSky } from './sky';
 import { styleById, type StyleDef } from './styles';
 import { buildTown } from './town';
 import { Labels } from './labels';
+import { RANK_COST, RANK_NAMES } from '../save/save';
+
+/** What opens a closed district, for the sign at its gate. */
+export const gateRule = (rank: number): string =>
+  `opens at rank ${rank} (${RANK_NAMES[rank] ?? ''}) · earn ${RANK_COST[rank] ?? '?'} Warmth, then take the rank test in the evening`;
 
 export const PLAYER_COLORS = ['#f2a65a', '#6fa8dc', '#93c47d', '#c27ba0'];
 const PLAYER_SCARVES = ['#d9506a', '#fff1dc', '#d9506a', '#fff1dc'];
@@ -376,6 +381,18 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         else if (listener && d < 40) labels.show(def.id, top, '…', 'chatting', 'speech');
         else if (waiting.has(def.id) && d < 70) labels.show(def.id, top, def.name, doing ? `waiting for mail · ${doing}` : 'waiting for mail', 'wait');
         else if (d < 14) labels.show(def.id, top, def.name, doing || def.title, 'plain');
+      }
+      // Closed districts: the sign on each path in says how to open it.
+      if (state.plan) {
+        const open = state.plan.open ?? [];
+        for (const dd of level.districts) {
+          if (open.includes(dd.id)) continue;
+          dd.gates.forEach(([x, y, z, rot], gi) => {
+            const sx = x + (rot ? 0 : 2.2), sz = z + (rot ? 2.2 : 0);
+            if (Math.hypot(sx - focus.x, sz - focus.z) > 18) return;
+            labels.show(`gate-${dd.id}-${gi}`, { x: sx, y: y + 2.4, z: sz }, `🔒 ${dd.name}`, gateRule(dd.rank), 'wait');
+          });
+        }
       }
       // Passers-by greet a courier who walks close.
       if (state.plan && state.day.phase === 'playing') {

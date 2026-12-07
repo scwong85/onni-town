@@ -129,6 +129,7 @@ async function boot() {
   const touchUi = touch ? new TouchControls() : null;
   if (touchUi) input.attachTouch(touchUi);
   const hud = new Hud();
+  hud.setPurse(save.coins);
   const fade = document.createElement('div');
   fade.id = 'fade';
   fade.className = 'ui';
@@ -182,6 +183,7 @@ async function boot() {
       camera: () => ({ yaw: renderer.follow.yawTarget, free: renderer.follow.free, locked: document.pointerLockElement === canvas }),
       get world() { return host?.world; },
       view: () => session.view(1).state,
+      level: baseLevel,
       save: () => save,
       teleport: (x: number, y: number, z: number, id = 0) => { if (host) teleportPlayer(host.world, id, { x, y, z }); },
       /** Where the townsfolk are now, or at `tick` (M11 routines). */
@@ -212,6 +214,7 @@ async function boot() {
   const persist = (s: PlayerSave) => {
     save = s;
     writeSave(s);
+    hud.setPurse(s.coins);
     const prof = profileOf(s);
     host?.setLocalProfile(prof);
     guest?.setProfile(prof);

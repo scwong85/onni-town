@@ -66,16 +66,18 @@ describe('M7 first playable town', () => {
     const plan = planDay({ seed: 404, players: 1 });
     const w = await createWorld(404, 1, { plan, dayLength: DAY_SECONDS });
     tickAs(w, 0, { buttons: Button.PICK1 }); tickAs(w, 0);
+    const dawn = plan.parcels.length; // more mail arrives during the day (M12)
     let delivered = 0;
-    for (const p of w.state.parcels) if (botDeliver(w, 0, p.uid)) {
+    for (const p of w.state.parcels.slice(0, dawn)) if (botDeliver(w, 0, p.uid)) {
       delivered++;
       tickAs(w, 0, { buttons: Button.PICK1 }); tickAs(w, 0);
     }
     expect(plan.parcels.some((p) => isDuo(p.defId))).toBe(true); // solo days have one, on the hand cart
-    expect(delivered).toBe(plan.parcels.length);
+    expect(delivered).toBe(dawn);
     while (w.state.day.phase === 'playing') tickAs(w, 0);
     const r = dayResults(w.state);
-    expect(r.deliveredCount).toBe(plan.parcels.length);
+    expect(r.deliveredCount).toBe(dawn);
+    expect(r.lateMail).toBe(0); // what arrived and was left at sunset isn't late mail
     expect(dayRating(r.stars, plan.starsForThree)).toBeGreaterThanOrEqual(2);
     expect(w.state.players[0]!.stamps.length).toBeGreaterThanOrEqual(2);
     expect(level.npcs).toHaveLength(17);

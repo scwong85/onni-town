@@ -123,11 +123,21 @@ export function showNotice(title: string, body: string, button: string, onClick:
   root.querySelector('#notice-btn')!.addEventListener('click', onClick);
 }
 
+/** Where the day's tips came from (M12): base, golden hour, on time, chains. */
+function tipBreakdown(state: ViewState): string {
+  const sum = (f: (d: ViewState['deliveries'][number]) => number) => state.deliveries.reduce((a, d) => a + f(d), 0);
+  const golden = sum((d) => d.tipParts?.golden ?? 0), due = sum((d) => d.tipParts?.due ?? 0), chain = sum((d) => d.tipParts?.streak ?? 0);
+  const base = sum((d) => d.tip) - golden - due - chain;
+  if (!golden && !due && !chain) return '';
+  const part = (label: string, n: number) => (n ? `<span>${label} <b>${n}</b></span>` : '');
+  return `<p class="muted" id="res-tip-parts">${[part('deliveries', base), part('golden hour', golden), part('on time', due), part('chains', chain)].filter(Boolean).join(' · ')}</p>`;
+}
+
 /** Sunset: the day's deliveries and totals. */
 export function showResults(state: ViewState, onNext: () => void, nextLabel = 'Evening at the post office'): HTMLDivElement {
   const r = dayResults(state);
   const rows = state.deliveries
-    .map((d) => `<div class="row"><span>${getNpcDef(d.npcId).name}</span><span>${starString(d.stars)}${d.golden ? ' <span class="muted">golden hour</span>' : ''}${d.urgentBonus ? ' <span class="muted">on time!</span>' : ''}</span></div>`)
+    .map((d) => `<div class="row"><span>${getNpcDef(d.npcId).name}</span><span>${starString(d.stars)}${d.golden ? ' <span class="muted">golden hour</span>' : ''}${d.urgentBonus ? ' <span class="muted">on time!</span>' : ''}${d.late ? ' <span class="muted">late</span>' : ''}${d.streak ? ` <span class="muted">chain ×${(1 + 0.2 * Math.min(5, d.streak)).toFixed(1)}</span>` : ''} <span class="muted">· ${d.tip} Coins</span></span></div>`)
     .join('');
   const plan = state.plan;
   const rating = plan ? dayRating(r.stars, plan.starsForThree) : null;
@@ -139,6 +149,7 @@ export function showResults(state: ViewState, onNext: () => void, nextLabel = 'E
     ${rating !== null ? `<div class="row"><span>Day rating</span><b id="res-rating">${starString(rating)}</b></div><p class="muted">${r.stars} of ${plan!.starsForThree} stars for a 3-star day</p>` : ''}
     <div class="row"><span>Warmth earned</span><b id="res-warmth">${r.warmth}</b></div>
     <div class="row"><span>Coins from tips</span><b id="res-coins">${r.tips}</b></div>
+    ${tipBreakdown(state)}
     <div class="row"><span>Stars</span><b id="res-stars">${r.stars}</b></div>
     <div class="row"><span>Late mail for tomorrow</span><b id="res-late">${r.lateMail}</b></div>
     <button class="btn" id="play-again">${nextLabel}</button>

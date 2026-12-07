@@ -8,7 +8,7 @@ import { getParcelDef } from '../sim/content';
 import { isDuo, isThrowable } from '../sim/carry';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import { activeSynergies, getStampDef, perksFor } from '../sim/stamps';
-import { awaitingReply, townNow, type WorldEvent } from '../sim/world';
+import { awaitingReply, chainMultiplier, CHAIN_SECONDS, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -18,6 +18,9 @@ import { Button } from '../sim/input';
 const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island' };
 /** Fire a sim button from the UI (Stamp cards, touch buttons): the input manager latches it for one tick. */
 export const pressButton = (bit: number): void => { window.dispatchEvent(new CustomEvent('onni:button', { detail: bit })); };
+
+/** How soon a due time is, in words (the clock has no numbers): a fraction of the day left. */
+const dueWords = (left: number): string => (left < 0 ? 'now (late)' : left < 0.05 ? 'very soon' : left < 0.15 ? 'soon' : 'later today');
 
 const div = (id: string, cls = 'ui'): HTMLDivElement => {
   const d = document.createElement('div');
@@ -43,6 +46,8 @@ export class Hud {
   private stampBar = div('stamps');
   private toastEl = div('toast');
   private dayInfo = div('day-info');
+  private purse = div('purse');
+  private purseBase = 0;
   private toastTimer = 0;
   private cache = new Map<string, string>();
   private bannerTimer = 0;
@@ -50,6 +55,7 @@ export class Hud {
   constructor() {
     this.clock.innerHTML = `<svg viewBox="0 0 96 56" width="96" height="56">
       <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#33415c" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+      <g id="due-marks"></g>
       <circle id="sun-dot" r="7" fill="#ffd34d" stroke="#33415c" stroke-width="1.5"/></svg>`;
     this.hint.textContent = 'WASD / stick: move · Space / A: jump, hold to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw · Shift / LT: sled · C / RB: dash · 1 2 3 / d-pad: pick a Stamp · Q E: camera · V: free camera (mouse / right stick look) · Esc: settings';
     // Tap or click a Stamp card to pick it (touch screens have no number keys).
@@ -68,6 +74,17 @@ export class Hud {
     if (this.cache.get(key) === html) return;
     this.cache.set(key, html);
     el.innerHTML = html;
+  }
+
+  /** Coins in the save before today (the purse shows them plus today's tips). */
+  setPurse(coins: number): void { this.purseBase = coins; }
+
+  private popTip(n: number): void {
+    const s = document.createElement('span');
+    s.className = 'pop';
+    s.textContent = `+${n}`;
+    this.purse.appendChild(s);
+    window.setTimeout(() => s.remove(), 1400);
   }
 
   toast(html: string, ms = 2600): void {
@@ -92,7 +109,16 @@ export class Hud {
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
     else if (e.type === 'shielded' && e.playerId === localId) this.toast('Butterfingers Insurance: no harm done!');
     else if (e.type === 'petFetch') this.toast(`Your ${state.plan?.petKind === 'cat' ? 'cat' : 'seal pup'} fetched the <b>${name(e.parcelUid)}</b>.`);
-    else if (e.type === 'watched' && e.playerId === localId) this.toast(`<b>${getNpcDef(e.npcId).name}</b> whispers: "Not now, someone's watching!" Wait for a quiet moment.`, 3200);
+    else if (e.type === 'delivered') {
+      if (e.record.tip > 0) this.popTip(e.record.tip);
+      if (e.playerId === localId && e.record.late) this.toast('Late: one star off. <span class="muted">Watch the marks on the sun clock.</span>');
+      else if (e.playerId === localId && e.record.urgentBonus) this.toast(`On time! <span class="muted">Tips ×2</span>`, 1800);
+    } else if (e.type === 'mail') {
+      const def = getParcelDef(e.parcel.defId), to = getNpcDef(e.parcel.recipientId);
+      const due = e.parcel.due !== undefined ? ' <span class="muted">(due soon)</span>' : '';
+      if (e.parcel.senderId === 'halla_post') this.toast(`Mail boat in: a <b>${def.name}</b> for ${to.name} at the post office${due}`, 2400);
+      else if (e.parcel.senderId) this.toast(`<b>${getNpcDef(e.parcel.senderId).name}</b> has a ${def.name} to send${due}`, 2400);
+    } else if (e.type === 'watched' && e.playerId === localId) this.toast(`<b>${getNpcDef(e.npcId).name}</b> whispers: "Not now, someone's watching!" Wait for a quiet moment.`, 3200);
   }
 
   showGoldenBanner(): void {
@@ -112,6 +138,24 @@ export class Hud {
 
     const p = state.players.find((q) => q.id === localId);
     const playing = state.day.phase === 'playing';
+
+    // Purse (M12): saved Coins plus today's tips, and the chain you are on.
+    const today = state.deliveries.reduce((a, d) => a + d.tip, 0);
+    const myLast = [...state.deliveries].reverse().find((d) => d.playerId === localId);
+    const left = myLast ? CHAIN_SECONDS - (state.tick - myLast.tick) / TICK_RATE : 0;
+    const chain = playing && myLast && left > 0
+      ? `<div class="chain">next ×${chainMultiplier((myLast.streak ?? 0) + 1).toFixed(1)} <span class="bar"><i style="width:${Math.round((left / CHAIN_SECONDS) * 100)}%"></i></span></div>` : '';
+    this.set(this.purse, 'purse', `<div class="coins">🪙 <b>${this.purseBase + today}</b> <span class="muted">today +${today}</span></div>${chain}`);
+    this.purse.style.display = state.plan?.drafts ? 'block' : 'none';
+    // Due times: a mark on the sun's arc for each parcel you carry that is wanted by a certain time.
+    const dueMarks = state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || (q.pet && localId === 0)))
+      .map((q) => state.plan?.parcels[q.uid]?.due ?? (getParcelDef(q.defId).traits.includes('urgent') ? 0.5 : undefined))
+      .filter((d): d is number => d !== undefined);
+    this.set(this.clock.querySelector('#due-marks') as unknown as HTMLElement, 'due', dueMarks.map((d) => {
+      const a = Math.PI * d, x = 48 - 40 * Math.cos(a), y = 50 - 40 * Math.sin(a);
+      const ix = 48 - 32 * Math.cos(a), iy = 50 - 32 * Math.sin(a);
+      return `<line x1="${ix.toFixed(1)}" y1="${iy.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d9506a" stroke-width="3" stroke-linecap="round"/>`;
+    }).join(''));
 
     const secs = state.tick / TICK_RATE;
     const now = townNow(level, state.plan, secs, state.day.dayLength);
@@ -175,7 +219,9 @@ export class Hud {
         const from = act.parcel.withSender ? state.plan?.parcels[act.parcel.uid]?.senderId : undefined;
         const to = getNpcDef(act.parcel.recipientId);
         const verb = from ? `Receive the ${getParcelDef(act.parcel.defId).name} from ${getNpcDef(from).name}` : `${cart ? 'Load' : 'Pick up'} ${getParcelDef(act.parcel.defId).name}`;
-        html = `<b>${glyph(device, 'interact')}</b> ${verb}${cart ? ' onto your cart' : ''}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> <b>${to.name}</b>, ${to.title} <span class="muted">(${DISTRICT_NAMES[to.district] ?? to.district})</span>`;
+        const dueF = state.plan?.parcels[act.parcel.uid]?.due;
+        const dueTxt = dueF !== undefined ? ` <span class="due">due ${dueWords(dueF - f)}</span>` : '';
+        html = `<b>${glyph(device, 'interact')}</b> ${verb}${cart ? ' onto your cart' : ''}${dueTxt}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> <b>${to.name}</b>, ${to.title} <span class="muted">(${DISTRICT_NAMES[to.district] ?? to.district})</span>`;
       } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> Let your ${pet} carry the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;
@@ -196,7 +242,9 @@ export class Hud {
         const pose = npcAt(level, npc.id, secs, state.plan?.schedule, state.day.dayLength);
         const where = !state.plan?.schedule ? '' : pose.stop?.haunt === 'home' && !pose.walking ? `at home, ${pose.stop.doing}` : describeStop(pose.stop, pose.walking).replace(/^on the way/, 'heading');
         const ask = act?.kind === 'talk' ? ` · ${glyph(device, 'interact')} ask ${getNpcDef(act.npcId).name}` : '';
-        html = `${getParcelDef(held.defId).name} for <b>${npc.name}</b>, ${npc.title} <span class="muted">(${where || DISTRICT_NAMES[npc.district] || npc.district})</span>${secret}<br><span class="muted">${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}${ask}</span>`;
+        const dueF = state.plan?.parcels[held.uid]?.due ?? (getParcelDef(held.defId).traits.includes('urgent') ? 0.5 : undefined);
+        const dueTxt = dueF !== undefined ? ` <span class="due">${dueF < f ? 'late' : `due ${dueWords(dueF - f)}`}</span>` : '';
+        html = `${getParcelDef(held.defId).name}${dueTxt} for <b>${npc.name}</b>, ${npc.title} <span class="muted">(${where || DISTRICT_NAMES[npc.district] || npc.district})</span>${secret}<br><span class="muted">${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}${ask}</span>`;
       }
       else if (p.boosting) html = 'Boosting: a friend can jump from here';
     }

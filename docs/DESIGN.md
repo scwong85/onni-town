@@ -421,6 +421,8 @@ Eight milestones, each small enough to test in a browser, with networking at M3 
    - *Done when:* a full day is playable by touch on a phone in landscape.
 12. **M11 — Living town.** Townsfolk daily routines (`src/data/routines.json`, routed walks, a pure function of sim time), conversations with reply choices and gossip (`src/data/dialogue.json`), friendship from chatting and in-person hand-overs, pairs chatting and passers-by greeting. Plan: `docs/plans/M11-living-town.md`.
    - *Done when:* a recipient away from home takes a parcel where they are, a chat with a reply earns friendship that is saved, and host and guest agree on where every townsperson is.
+13. **M12 — Endless days and a purse.** A mail stream keeps parcels arriving until just before sunset (drawn from the day seed; the host sends each arrival as a `mail` event), due times shown on the sun clock, a chain bonus for quick deliveries, a purse in the HUD with the tip breakdown on the results, and signs at closed districts saying how to open them. Roadmap: `docs/plans/roadmap-enrichment.md` (M13 shops and pets, M14 quests and townsfolk, M15 streamed regions follow).
+   - *Done when:* a solo bot still has mail to deliver 13 minutes into a 15-minute day; the purse matches the evening total; host and guest get identical parcels.
 
 ## Risks, open questions and Claude Code notes
 

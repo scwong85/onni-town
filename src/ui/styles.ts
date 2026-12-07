@@ -20,7 +20,7 @@ const CSS = `
 #settings-panel b { display:block; margin-bottom:4px; }
 #charge { left:50%; bottom:140px; transform:translateX(-50%); width:160px; height:10px; background:var(--card); border-radius:6px; overflow:hidden; z-index:10; display:none; }
 #charge i { display:block; height:100%; background:#d9506a; }
-#thermo { right:16px; top:104px; background:var(--card); padding:6px 12px; border-radius:10px; font-size:14px; z-index:10; display:none; }
+#thermo { right:16px; top:156px; background:var(--card); padding:6px 12px; border-radius:10px; font-size:14px; z-index:10; display:none; }
 #thermo .bar { display:inline-block; width:70px; height:8px; background:#33415c33; border-radius:4px; vertical-align:middle; margin-left:6px; overflow:hidden; }
 #thermo .bar i { display:block; height:100%; background:#e08a3c; }
 #hint { left:12px; bottom:10px; font-size:13px; opacity:.8; z-index:10; }
@@ -46,6 +46,13 @@ const CSS = `
 #stamps .chip.shared { box-shadow:inset 0 0 0 2px #6fa8dc; } #stamps .syn { background:#ffd9a0; font-weight:600; }
 #toast { left:50%; top:12px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; z-index:13; opacity:0; transition:opacity .4s; pointer-events:none; max-width:min(420px,48vw); text-align:center; font-size:14px; }
 #toast.show { opacity:1; }
+#purse { right:12px; top:100px; font-size:15px; background:var(--card); border-radius:10px; padding:4px 10px; z-index:10; display:none; min-width:110px; }
+#purse .muted { font-size:12px; opacity:.65; } #purse .chain { font-size:12px; margin-top:2px; }
+#purse .bar { display:inline-block; width:46px; height:6px; background:#33415c33; border-radius:3px; vertical-align:middle; overflow:hidden; }
+#purse .bar i { display:block; height:100%; background:#f2a65a; }
+#purse .pop { position:absolute; right:10px; top:-6px; font-weight:700; color:#c77a1c; animation:pop 1.4s ease-out forwards; pointer-events:none; }
+@keyframes pop { from { transform:translateY(0); opacity:1; } to { transform:translateY(-26px); opacity:0; } }
+#prompt .due { color:#d9506a; font-weight:600; font-size:14px; }
 #day-info { right:12px; top:72px; font-size:13px; background:var(--card); border-radius:10px; padding:3px 10px; z-index:10; display:none; }
 .card.wide { max-width:560px; max-height:88vh; overflow:auto; text-align:left; } .card.wide h2 { text-align:center; }
 .card h3 { margin:14px 0 4px; font-size:17px; } .card hr { border:0; border-top:1px solid #d8dbe2; margin:12px 0; }
@@ -89,7 +96,7 @@ body.touch #stamps { top:126px; }
   .card { padding:16px 18px; min-width:0; max-width:92vw; } .card h1 { font-size:26px; } .card h2 { font-size:21px; }
   .card.wide { max-height:92vh; } .btn { font-size:15px; padding:8px 20px; margin-top:10px; }
   #hud-clock { transform:scale(.8); transform-origin:top right; top:8px; right:8px; }
-  #day-info { top:56px; } #thermo { top:84px; }
+  #day-info { top:56px; } #purse { top:82px; font-size:13px; } #thermo { top:132px; }
   #draft .stamp { width:min(150px, 30vw); padding:6px 8px; font-size:12px; }
   #dialogue .text { font-size:16px; } #toast { max-width:70vw; font-size:13px; }
   #prompt { max-width:44vw; font-size:14px; bottom:48px; }

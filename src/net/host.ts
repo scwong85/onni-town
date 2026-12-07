@@ -5,7 +5,7 @@ import { MAX_RANK } from '../sim/stamps';
 import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
 import { heartStampsOf } from '../sim/content';
-import { addPlayer, beginDay, createWorld, removePlayer, setCourier, setParcels, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
+import { addPlayer, beginDay, createWorld, removePlayer, setCourier, setParcels, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
 import { InputQueue } from './inputQueue';
 import {
   decodeInputs, encodeSnapshot, isReliableMsg, packetKind, PROTOCOL_VERSION, SNAPSHOT_EVERY,
@@ -200,7 +200,9 @@ export class HostSession implements Session {
         boosting: p.boosting, throwCharge: p.throwCharge, airJumpUsed: p.airJumpUsed, wallTime: p.wallTime, wallNx: p.wallNx,
         wallNz: p.wallNz, dashTime: p.dashTime, dashUsed: p.dashUsed, dashHeldPrev: p.dashHeldPrev,
       })),
-      parcels: s.parcels.map((c) => ({
+      // Delivered parcels drop out of snapshots after a moment (guests know them from the delivery events), so
+      // the endless mail of M12 keeps snapshots small.
+      parcels: s.parcels.filter((c) => !c.delivered || s.deliveries.some((d) => d.parcelUid === c.uid && s.tick - d.tick < 2 * TICK_RATE)).map((c) => ({
         uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, cart: c.cart, withSender: c.withSender, condition: c.condition,
         temperature: c.temperature, pos: c.pos,
       })),

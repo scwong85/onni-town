@@ -1,4 +1,6 @@
-# Enrichment roadmap: M12–M15 (for review)
+# Enrichment roadmap: M12–M15
+
+> **Agreed** with the user: the recommended answer to every question below, plus a sign at each closed route saying how to open it. M12 is built (see CHANGELOG).
 
 Asked for after the third play test: a cozy day where deliveries never run out, more townsfolk who give and receive quests, bigger regions loaded progressively, tips you can see and spend in shops (powers, cosmetics, pets), and no pet at the start. This supersedes `M12-busy-days.md`, whose ideas are folded in below.
 
@@ -15,7 +17,7 @@ Each milestone is playable and play-testable on its own. Nothing is built until 
 
 **Mail never runs out.**
 - The post office keeps a mail stream going until sunset. Whenever fewer than N parcels are waiting for each courier (N about 4, rising with rank), a new one arrives within 20–40 s: posted at a townsperson's counter, or brought by the mail boat to the post office.
-- Every new parcel is drawn from the day seed and a running counter, so host and guests agree and no new network message is needed.
+- Every new parcel is drawn from the day seed and a running counter. Where it waits depends on which counters are free, so the host sends each arrival to guests as a small `mail` event (protocol v7).
 - The day still ends at sunset: the supply is endless, the day is not.
 - Variety comes in as the day goes on: a due time on some parcels ("by noon", shown on the sun clock), and a short "rush" around lunch and at golden hour.
 
