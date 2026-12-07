@@ -1,4 +1,4 @@
-import { getParcelDef, isAvailable, npcDefs, parcelDefs, type ParcelDef } from './content';
+import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, type ParcelDef } from './content';
 import { districtAt, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
 import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
@@ -37,6 +37,8 @@ export interface PlannedParcel {
   late?: boolean;
   /** Rank test letter: the courier who ranks up when it is delivered. */
   forPlayer?: number;
+  /** The townsperson who hands it over (it waits at their hand-off spot until a courier receives it). */
+  senderId?: string;
 }
 
 /** Everything about a day that the seed decides. Plain data: the host sends it to guests as is. */
@@ -113,13 +115,33 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
   const npcs = npcDefs.filter((n) => isAvailable(n, restored) && homes.has(n.id) && isOpen(homes.get(n.id)!));
   const given = new Map<string, number>();
-  const recipientFor = (spawn: readonly number[], def?: ParcelDef): string => {
+  const recipientFor = (spawn: readonly number[], def?: ParcelDef, sender?: string): string => {
     // Project parcels (ski wax, lantern oil...) go to the person who asked for them, when they are in town.
-    if (def?.requires && def.recipient && npcs.some((n) => n.id === def.recipient)) return def.recipient;
-    const far = npcs.filter((n) => dist2(homes.get(n.id)!, spawn) > 12 && (given.get(n.id) ?? 0) < 3);
-    const pick = (far.length ? far : npcs)[Math.floor(rng() * (far.length || npcs.length))]!;
+    if (def?.requires && def.recipient && def.recipient !== sender && npcs.some((n) => n.id === def.recipient)) return def.recipient;
+    const others = npcs.filter((n) => n.id !== sender);
+    const far = others.filter((n) => dist2(homes.get(n.id)!, spawn) > 12 && (given.get(n.id) ?? 0) < 3);
+    const pick = (far.length ? far : others)[Math.floor(rng() * (far.length || others.length))]!;
     given.set(pick.id, (given.get(pick.id) ?? 0) + 1);
     return pick.id;
+  };
+  // Senders: each parcel waits with someone who hands it over, one parcel per hand-off slot in front of them
+  // (a two-person parcel takes two). Up to 3 slots per sender; the rest wait at the post office with Halla.
+  const placements = new Map(level.npcs.map((n) => [n.id, n]));
+  const used = new Map<string, number>();
+  const POST = 'halla_post';
+  const senderFor = (def: ParcelDef): { id: string; spawn: [number, number, number] } | null => {
+    const need = def.size === 'duo' ? 2 : 1;
+    const ok = (id: string) => {
+      const slots = placements.get(id)?.handoff ?? [];
+      if (!npcs.some((n) => n.id === id) || id === def.recipient) return false;
+      const cap = id === POST ? slots.length : Math.min(3, slots.length);
+      return (used.get(id) ?? 0) + need <= cap;
+    };
+    const id = [...(def.senders ?? []), POST].find(ok);
+    if (!id) return null;
+    const k = used.get(id) ?? 0;
+    used.set(id, k + need);
+    return { id, spawn: [...placements.get(id)!.handoff![k]!] };
   };
 
   const duoSpots = shuffled(rng, level.duoSpots).filter(isOpen);
@@ -128,14 +150,20 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const spots = shuffled(rng, level.spots).filter((s) => !clash(s) && isOpen(s));
   let si = 0, di = 0;
   const parcels: PlannedParcel[] = [];
+  // Late mail comes back through the post office.
   for (const late of (o.lateMail ?? []).slice(0, 4)) {
     if (!parcelDefs.some((d) => d.id === late.defId) || !npcs.some((n) => n.id === late.recipientId)) continue;
-    const duo = getParcelDef(late.defId).size === 'duo';
-    parcels.push({ defId: late.defId, recipientId: late.recipientId, spawn: duo ? duoSpots[di++ % duoSpots.length]! : spots[si++ % spots.length]!, late: true });
+    const def = getParcelDef(late.defId);
+    const s = late.recipientId === POST ? null : senderFor({ ...def, senders: [POST] });
+    const duo = def.size === 'duo';
+    const spawn = s?.spawn ?? (duo ? duoSpots[di++ % duoSpots.length]! : spots[si++ % spots.length]!);
+    parcels.push({ defId: late.defId, recipientId: late.recipientId, spawn, late: true, ...(s ? { senderId: s.id } : {}) });
   }
   for (const id of o.rankTests ?? []) {
-    const spawn: [number, number, number] = [8 + id * 1.2, 0, -9];
-    parcels.push({ defId: 'rank_letter', recipientId: recipientFor(spawn), spawn, forPlayer: id });
+    const def = getParcelDef('rank_letter');
+    const s = senderFor(def);
+    const spawn: [number, number, number] = s?.spawn ?? [8 + id * 1.2, 0, -9];
+    parcels.push({ defId: 'rank_letter', recipientId: recipientFor(spawn, def, s?.id), spawn, forPlayer: id, ...(s ? { senderId: s.id } : {}) });
   }
   const pool = parcelDefs.filter((d) => d.weight > 0 && !d.special && isAvailable(d, restored));
   const count = new Map<string, number>();
@@ -146,16 +174,13 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     return d;
   };
   const duos = pool.filter((d) => d.size === 'duo'), singles = pool.filter((d) => d.size !== 'duo');
-  for (let i = 0; i < scale.duo; i++) {
-    const d = draw(duos);
-    const spawn = duoSpots[di++ % duoSpots.length]!;
-    parcels.push({ defId: d.id, recipientId: recipientFor(spawn, d), spawn });
-  }
-  for (let i = 0; i < scale.parcels - scale.duo; i++) {
-    const d = draw(singles);
-    const spawn = spots[si++ % spots.length]!;
-    parcels.push({ defId: d.id, recipientId: recipientFor(spawn, d), spawn });
-  }
+  const add = (d: ParcelDef, fallback: () => [number, number, number]) => {
+    const s = senderFor(d);
+    const spawn = s?.spawn ?? fallback();
+    parcels.push({ defId: d.id, recipientId: recipientFor(spawn, d, s?.id), spawn, ...(s ? { senderId: s.id } : {}) });
+  };
+  for (let i = 0; i < scale.duo; i++) add(draw(duos), () => duoSpots[di++ % duoSpots.length]!);
+  for (let i = 0; i < scale.parcels - scale.duo; i++) add(draw(singles), () => spots[si++ % spots.length]!);
   return {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
     goldenFraction: event === 'lanterns' ? GOLDEN_FRACTION * 2 : GOLDEN_FRACTION,
@@ -192,6 +217,11 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
       for (const w of d.walls) out.push({ pos: w.pos, size: w.size, color: '#000000', hidden: true });
     }
   }
+  // Townsfolk are solid (whoever is in town today: Noora only once the café is open, and so on).
+  for (const n of level.npcs) {
+    if (!isAvailable(getNpcDef(n.id), plan.restored ?? [])) continue;
+    out.push({ pos: [n.pos[0], n.pos[1] + NPC_BODY[1] / 2, n.pos[2]], size: [...NPC_BODY], color: '#000000', hidden: true });
+  }
   for (const id of plan.shortcuts ?? []) for (const b of level.shortcuts[id]?.boxes ?? []) out.push(b);
   for (const id of plan.restored ?? []) for (const b of level.projectBoxes[id] ?? []) out.push(b);
   if (plan.weather === 'snow') out.push({ pos: [0, -0.55, -29], size: [100, 0.5, 14], color: '#e8f4fb', mat: 'ice' });
@@ -203,6 +233,8 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   }
   return out;
 }
+/** A townsperson's collider (width, height, depth). */
+export const NPC_BODY: readonly [number, number, number] = [0.7, 1.7, 0.7];
 export const MARKET_STALLS: readonly [number, number][] = [[-12, 35], [-6, 35], [6, 35], [12, 35], [-6, 21.5], [6, 21.5]];
 
 export const levelFor = (plan: BoxPlan, base: Level = baseLevel): Level => withBoxes(base, planBoxes(plan, base));

@@ -14,7 +14,7 @@ export function loadSettings(defaults: SettingsState): SettingsState {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return defaults; }
 }
 
-/** Small gear button + panel: camera mode, see-through, art style. Shortcuts: C, T, Esc. */
+/** Small gear button + panel: camera mode, see-through, art style. Shortcuts: V, T, Esc. */
 export function createSettings(styles: readonly StyleDef[], init: SettingsState, h: SettingsHandlers) {
   const st = { ...init };
   const save = () => localStorage.setItem(KEY, JSON.stringify(st));
@@ -30,7 +30,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
 
   const render = () => {
     panel.innerHTML = `<b>Settings</b>
-      <label><input type="checkbox" data-k="free" ${st.freeCam ? 'checked' : ''}> Free camera <span class="muted">(C) right-drag to orbit, wheel to zoom</span></label>
+      <label><input type="checkbox" data-k="free" ${st.freeCam ? 'checked' : ''}> Free camera <span class="muted">(V) click the game, then move the mouse to look (Esc frees the mouse); right stick; wheel to zoom</span></label>
       <label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(T)</span></label>
       <label>Music <input type="range" data-k="vol" min="0" max="1" step="0.05" value="${st.volume}" style="vertical-align:middle"></label>
       <div class="muted">Art style</div>
@@ -52,7 +52,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     if (e.code === 'Escape') panel.classList.toggle('show');
-    else if (e.code === 'KeyC') setFree(!st.freeCam);
+    else if (e.code === 'KeyV') setFree(!st.freeCam);
     else if (e.code === 'KeyT') setSee(!st.seeThrough);
   });
   h.onFreeCam(st.freeCam); h.onSeeThrough(st.seeThrough); h.onVolume(st.volume);

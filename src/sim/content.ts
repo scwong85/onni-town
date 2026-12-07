@@ -9,6 +9,8 @@ export interface ParcelDef {
   id: string; name: string; size: ParcelSize; traits: ParcelTrait[]; model: string; weight: number;
   /** NPC who wants it; a random NPC if omitted. */
   recipient?: string;
+  /** Who hands it over on planned days, in order of preference (Halla at the post office if none is in town). */
+  senders?: string[];
   /** Hot/cold parcels: starting temperature and seconds to drift to room temperature. */
   startTemp?: number; driftSeconds?: number;
   /** Only appears once this town place is restored. */
@@ -20,7 +22,11 @@ export interface ParcelDef {
 export interface NpcDef {
   id: string; name: string; title: string; district: string; homeSpawn: string; likes: ParcelTrait[];
   /** Render colours. */
-  look: { hair: string; coat: string; skin: string };
+  look: {
+    hair: string; coat: string; skin: string;
+    /** Headwear (render only), face extras, and body height/width multipliers: so townsfolk read apart. */
+    hat?: { id: string; colors: string[] }; extras?: { id: string; color?: string }[]; height?: number; build?: number;
+  };
   /** Only in town once this place is restored. */
   requires?: string;
   lines: { stars: 0 | 1 | 2 | 3; text: string }[];

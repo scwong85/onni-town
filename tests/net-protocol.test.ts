@@ -11,7 +11,7 @@ const snap = (over: Partial<Snapshot> = {}): Snapshot => ({
     airJumpUsed: id === 1, wallTime: id === 2 ? 0.12 : 0, wallNx: 0.6, wallNz: -0.8, dashTime: id === 3 ? 0.15 : -0.3, dashUsed: id === 3, dashHeldPrev: id === 3,
     coyote: 0.05, jumpBuffer: 0.02, boosting: id === 3, throwCharge: id === 2 ? 0.5 : 0, scene: id === 1 ? { npcId: 'aino_baker', stars: 2, line: 1, lineCount: 3 } : null,
   })),
-  parcels: [{ uid: 0, holder: 2, holder2: 3, delivered: false, flying: false, pet: false, cart: true, condition: 0.75, temperature: 0.9, pos: { x: 1, y: 2, z: 3 } }, { uid: 1, holder: null, holder2: null, delivered: true, flying: true, pet: true, cart: false, condition: 0, temperature: 0.5, pos: { x: -4.5, y: 0, z: 9.25 } }],
+  parcels: [{ uid: 0, holder: 2, holder2: 3, delivered: false, flying: false, pet: false, cart: true, withSender: true, condition: 0.75, temperature: 0.9, pos: { x: 1, y: 2, z: 3 } }, { uid: 1, holder: null, holder2: null, delivered: true, flying: true, pet: true, cart: false, withSender: false, condition: 0, temperature: 0.5, pos: { x: -4.5, y: 0, z: 9.25 } }],
   ...over,
 });
 

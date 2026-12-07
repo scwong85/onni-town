@@ -30,7 +30,7 @@ One run is one in-game day of about 15 real minutes, ending at sunset; unfinishe
 ### Day loop
 
 1. **Morning at the post office (≈1 min):** see the forecast and today's event, pick up the satchel, choose a starting Stamp.
-2. **Route (≈12 min):** free-roam the town, deliver parcels in any order, pick up new requests from townsfolk on the way.
+2. **Route (≈12 min):** free-roam the town, receive parcels from the townsfolk who send them (Aino's bread, Saga's flowers, the post office's letters), and deliver them to other townsfolk in any order. Name tags show who is who; the person you are carrying for is marked.
 3. **Golden hour (last 3 min):** light turns gold, tips double, music swells.
 4. **Sunset:** the day ends wherever players stand; a short walk-home montage.
 5. **Evening at the post office:** results screen, spend Warmth and Coins, town upgrades, then save.

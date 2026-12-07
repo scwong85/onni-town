@@ -2,6 +2,9 @@
  {
   "id": "cake",
   "name": "Birthday cake",
+  "senders": [
+   "aino_baker"
+  ],
   "size": "small",
   "traits": [
    "fragile"
@@ -13,6 +16,10 @@
  {
   "id": "soup",
   "name": "Hot soup",
+  "senders": [
+   "eino_fisher",
+   "aino_baker"
+  ],
   "size": "small",
   "traits": [
    "hot"
@@ -26,6 +33,10 @@
  {
   "id": "sofa",
   "name": "Sofa",
+  "senders": [
+   "vesa_teacher",
+   "kaisu_knit"
+  ],
   "size": "duo",
   "traits": [
    "heavy"
@@ -37,6 +48,12 @@
  {
   "id": "ice_cream",
   "name": "Ice cream",
+  "senders": [
+   "tove_skier",
+   "noora_barista",
+   "sanni_island",
+   "aino_baker"
+  ],
   "size": "small",
   "traits": [
    "cold"
@@ -49,6 +66,9 @@
  {
   "id": "flowers",
   "name": "Bouquet",
+  "senders": [
+   "saga_florist"
+  ],
   "size": "small",
   "traits": [
    "fragile"
@@ -59,6 +79,10 @@
  {
   "id": "fish",
   "name": "Fresh fish",
+  "senders": [
+   "eino_fisher",
+   "olli_ferry"
+  ],
   "size": "medium",
   "traits": [
    "cold"
@@ -71,6 +95,9 @@
  {
   "id": "bread",
   "name": "Warm bread",
+  "senders": [
+   "aino_baker"
+  ],
   "size": "small",
   "traits": [
    "hot"
@@ -83,6 +110,9 @@
  {
   "id": "coffee",
   "name": "Coffee",
+  "senders": [
+   "noora_barista"
+  ],
   "size": "small",
   "traits": [
    "hot"
@@ -96,6 +126,10 @@
  {
   "id": "cello",
   "name": "Cello",
+  "senders": [
+   "vesa_teacher",
+   "meri_painter"
+  ],
   "size": "duo",
   "traits": [
    "heavy",
@@ -107,6 +141,9 @@
  {
   "id": "wedding_cake",
   "name": "Wedding cake",
+  "senders": [
+   "aino_baker"
+  ],
   "size": "duo",
   "traits": [
    "heavy",
@@ -118,6 +155,9 @@
  {
   "id": "urgent_letter",
   "name": "Urgent letter",
+  "senders": [
+   "halla_post"
+  ],
   "size": "small",
   "traits": [
    "urgent"
@@ -128,6 +168,11 @@
  {
   "id": "kitten",
   "name": "Kitten",
+  "senders": [
+   "liisa_hill",
+   "mrs_pip",
+   "sanni_island"
+  ],
   "size": "small",
   "traits": [
    "alive"
@@ -138,6 +183,10 @@
  {
   "id": "toolbox",
   "name": "Toolbox",
+  "senders": [
+   "ilmari_clock",
+   "old_bram"
+  ],
   "size": "medium",
   "traits": [
    "heavy"
@@ -148,6 +197,10 @@
  {
   "id": "yarn",
   "name": "Yarn basket",
+  "senders": [
+   "kaisu_knit",
+   "liisa_hill"
+  ],
   "size": "small",
   "traits": [],
   "model": "",
@@ -156,6 +209,9 @@
  {
   "id": "clock",
   "name": "Mantel clock",
+  "senders": [
+   "ilmari_clock"
+  ],
   "size": "medium",
   "traits": [
    "fragile",
@@ -167,6 +223,11 @@
  {
   "id": "love_letter",
   "name": "Love letter",
+  "senders": [
+   "meri_painter",
+   "saga_florist",
+   "halla_post"
+  ],
   "size": "small",
   "traits": [
    "secret"
@@ -177,6 +238,10 @@
  {
   "id": "secret_gift",
   "name": "Secret gift",
+  "senders": [
+   "saga_florist",
+   "meri_painter"
+  ],
   "size": "small",
   "traits": [
    "secret",
@@ -188,6 +253,10 @@
  {
   "id": "telescope",
   "name": "Telescope",
+  "senders": [
+   "aarne_keeper",
+   "old_bram"
+  ],
   "size": "duo",
   "traits": [
    "heavy",
@@ -199,6 +268,9 @@
  {
   "id": "cinnamon_buns",
   "name": "Cinnamon buns",
+  "senders": [
+   "aino_baker"
+  ],
   "size": "small",
   "traits": [
    "hot"
@@ -212,6 +284,10 @@
  {
   "id": "sauna_whisk",
   "name": "Sauna whisk",
+  "senders": [
+   "liisa_hill",
+   "kaisu_knit"
+  ],
   "size": "small",
   "traits": [],
   "model": "",
@@ -222,6 +298,10 @@
  {
   "id": "ski_wax",
   "name": "Ski wax",
+  "senders": [
+   "ilmari_clock",
+   "halla_post"
+  ],
   "size": "small",
   "traits": [
    "cold"
@@ -236,6 +316,10 @@
  {
   "id": "lantern_oil",
   "name": "Lantern oil",
+  "senders": [
+   "olli_ferry",
+   "halla_post"
+  ],
   "size": "medium",
   "traits": [
    "fragile",
@@ -249,6 +333,9 @@
  {
   "id": "fish_crate",
   "name": "Fish crate",
+  "senders": [
+   "eino_fisher"
+  ],
   "size": "medium",
   "traits": [
    "heavy",
@@ -264,6 +351,9 @@
  {
   "id": "rank_letter",
   "name": "Rank test letter",
+  "senders": [
+   "halla_post"
+  ],
   "size": "small",
   "traits": [],
   "model": "",

@@ -34,7 +34,7 @@ export interface DeliveryRecord {
 }
 
 export type WorldEvent =
-  | { tick: number; type: 'pickup'; playerId: number; parcelUid: number }
+  | { tick: number; type: 'pickup'; playerId: number; parcelUid: number; /** The townsperson who handed it over. */ from?: string }
   | { tick: number; type: 'drop'; playerId: number; parcelUid: number }
   | { tick: number; type: 'throw'; playerId: number; parcelUid: number }
   | { tick: number; type: 'catch'; playerId: number; parcelUid: number }
@@ -150,7 +150,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
 
     const locked = !playing || p.scene !== null;
     const active = s.players.filter((q) => q.active);
-    const mods = movementMods(p, active, s.parcels, p.perks, world.env, level);
+    const mods = movementMods(p, active, s.parcels, p.perks, world.env, level, s.plan?.drafts ? s.tick / TICK_RATE : undefined);
     updatePlayer(p, locked ? emptyInput(s.tick) : raw, dt, world.bodies[i]!, mods);
     if (p.pos.y < VOID_Y) respawn(world, p);
     if (!playing) return;
@@ -180,19 +180,22 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       p.interactBuf = 0;
       s.events.push({ tick: s.tick, type: 'catch', playerId: p.id, parcelUid: act.parcel.uid });
     } else if (interact && act) {
+      // Received from the townsperson who was holding it for a courier.
+      const from = (act.kind === 'pickup' || act.kind === 'petPickup') && act.parcel.withSender ? s.plan?.parcels[act.parcel.uid]?.senderId : undefined;
+      if (act.kind === 'pickup' || act.kind === 'petPickup') act.parcel.withSender = false;
       if (act.kind === 'pickup') {
         act.parcel.holder = p.id;
         act.parcel.groundTime = 0;
         // Alone with a two-person parcel: it goes on the hand cart.
         if (isDuo(act.parcel.defId) && active.length === 1) act.parcel.cart = true;
-        s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid });
+        s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid, ...(from ? { from } : {}) });
       } else if (act.kind === 'join') {
         act.parcel.holder2 = p.id;
         s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid });
       } else if (act.kind === 'petPickup') {
         act.parcel.pet = true;
         act.parcel.groundTime = 0;
-        s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid });
+        s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid, ...(from ? { from } : {}) });
       } else if (act.kind === 'deliver') deliver(world, p, act.parcel, act.npcId);
     } else if (drop && held) {
       release(s, held, p.id, active);
