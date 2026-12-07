@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07 — Play-test fixes 3
+From the user's third play test (walking looks natural; the far-off lights are gone).
+- The interaction prompt ("Deliver to …") was hidden under the Stamp draft cards whenever a draft was waiting, which happens every third delivery. With a cart or a second parcel it was easy to have one pending, so the prompt seemed missing. The prompt now sits bottom-left, above the cards. On touch screens it stays at the top centre.
+- The courier's modelled blush is hidden (it looked artificial). Townsfolk keep their own faces.
+
 ## 2026-12-07 — M11 Living town: routines and conversations
 Plan `docs/plans/M11-living-town.md`, agreed with the user (counter, friendship, reply choices, difficulty curve next).
 - Routines: the 17 townsfolk go about their day (`src/data/routines.json`: 32 haunts, 3–6 stops each, some only on market day, in snow, with the café restored, or by chance from the seed). `tools/layout.py` routes every walk a routine can make (40 routes) around everything solid and checks the haunts; everyone has stopped walking before the last tenth of the day. `sim/routines.ts` gives each person's position as a pure function of the day's schedule and sim time, so host and guests agree without sending positions. Nobody walks into a district the team hasn't opened.
