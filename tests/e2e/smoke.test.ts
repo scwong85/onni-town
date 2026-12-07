@@ -326,19 +326,19 @@ describe('M4 co-op: relay a hot soup across the canal and carry a sofa, two page
     await tpHost(0, -21);
     await tpGuest(0, -37);
     await host.waitForTimeout(800);
-    await setPad(host, [0, -1, 0, 0]); // face the canal
-    await host.waitForTimeout(120);
+    await setPad(host, [0, -0.35, 0, 0]); // face the canal: a light push held for a few frames (gamepads are polled once a frame)
+    await host.waitForTimeout(300);
     await setPad(host, [0, 0, 0, 0]);
     await snap(host, '13-before-throw');
     await setPad(host, [0, 0, 0, 0], [7]); // hold throw (right trigger)
     await host.waitForTimeout(500);
     await setPad(host, [0, 0, 0, 0]);
     // the guest taps Interact while the soup is in the air
-    for (let i = 0; i < 40 && (await soup(host)).holder !== 1; i++) {
+    for (let i = 0; i < 24 && (await soup(host)).holder !== 1; i++) {
       await setPad(guest, [0, 0, 0, 0], [2]);
-      await guest.waitForTimeout(60);
+      await guest.waitForTimeout(150);
       await setPad(guest, [0, 0, 0, 0]);
-      await guest.waitForTimeout(60);
+      await guest.waitForTimeout(100);
     }
     const s = await soup(host);
     expect(s.holder).toBe(1);
@@ -360,9 +360,11 @@ describe('M4 co-op: relay a hot soup across the canal and carry a sofa, two page
   it('both lift the sofa, walk together and deliver it to Old Bram', async () => {
     await tpHost(-0.6, 17);
     await tpGuest(1.2, 17);
-    await host.waitForTimeout(600);
+    await host.waitForTimeout(1200); // let any late guest input from the dialogue land first
     for (let i = 0; i < 6 && (await sofa(host)).holder === null; i++) await tap(host, 2);
-    for (let i = 0; i < 6 && (await sofa(host)).holder2 === null; i++) await tap(guest, 2);
+    // Whoever lifted first, the other courier takes the second end.
+    const second = (await sofa(host)).holder === 0 ? guest : host;
+    for (let i = 0; i < 6 && (await sofa(host)).holder2 === null; i++) await tap(second, 2);
     await host.waitForFunction(() => { const s = (window as any).__onni.view().parcels.find((p: any) => p.defId === 'sofa'); return s.holder !== null && s.holder2 !== null; }, undefined, { timeout: 10_000 });
     await snap(guest, '15-sofa-lifted');
     const g0 = (await netOf(guest)).predictor.pos;
