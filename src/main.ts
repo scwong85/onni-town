@@ -27,6 +27,9 @@ import { Hud } from './ui/hud';
 import { showEvening, showMorning, showNotice, showResults, type MorningUi } from './ui/screens';
 import { injectStyles } from './ui/styles';
 import { createSettings, loadSettings } from './ui/settings';
+import { MapPanel } from './ui/map';
+import { PadNav } from './ui/padnav';
+import type { QuestView as QuestViewT } from './ui/quests';
 
 /** Longest frame (s) the fixed-step loop catches up on; longer stalls (a background tab) are dropped. */
 const MAX_CATCH_UP = 0.5;
@@ -111,7 +114,7 @@ async function boot() {
   const renderer = createRenderer(document.body, { assets, style: savedStyle, quality, maxPixelRatio: touch ? 1.5 : 2 });
   const input = new InputManager();
   const stored = loadSettings({ freeCam: false, seeThrough: true, style: savedStyle, volume: 0.6 });
-  createSettings(STYLES, { ...stored, style: renderer.style.id }, {
+  const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
     onFreeCam: (on) => {
       renderer.follow.setFree(on);
       input.freeLook = on;
@@ -140,6 +143,23 @@ async function boot() {
   // Quests (M14): the log (Tab / 📜), and the ! and ? over townsfolk.
   const questLog = new QuestLog();
   let questFrame = 0;
+  let questMarks: QuestViewT = { marks: new Map(), spots: [], story: new Set() };
+  // The map (M / Back) and controller navigation of every menu (ui/padnav.ts).
+  const map = new MapPanel();
+  const padNav = new PadNav([
+    { root: () => document.querySelector<HTMLElement>('.ui.screen') },
+    { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
+    { root: () => (map.isOpen ? map.el : null), close: () => map.toggle(false) },
+    { root: () => (shop.isOpen ? document.getElementById('shop') : null), close: () => shop.close() },
+    { root: () => (questLog.isOpen ? document.getElementById('questlog') : null), close: () => questLog.toggle(false) },
+  ], {
+    settings: settings.toggle,
+    map: () => map.toggle(),
+    questLog: () => { if (document.getElementById('quest-btn')?.style.display !== 'none') questLog.toggle(); },
+    freeCam: settings.toggleFree,
+    seeThrough: settings.toggleSee,
+    zoom: (f) => renderer.follow.dolly(f),
+  });
   hud.setPurse(save.coins);
   const fade = document.createElement('div');
   fade.id = 'fade';
@@ -190,6 +210,7 @@ async function boot() {
   if (import.meta.env.DEV || e2e) {
     (window as unknown as Record<string, unknown>).__onni = {
       session, input, fps: 0,
+      renderInfo: () => renderer.stats(),
       set onTick(f: (() => void) | null) { onTick = f; },
       camera: () => ({ yaw: renderer.follow.yawTarget, free: renderer.follow.free, locked: document.pointerLockElement === canvas }),
       get world() { return host?.world; },
@@ -292,6 +313,9 @@ async function boot() {
     const elapsed = (now - last) / 1000;
     const dt = Math.min(0.1, elapsed); // animation / camera step
     last = now;
+    padNav.poll(now, dt);
+    input.padCaptured = padNav.captured;
+    input.padZooming = padNav.zooming;
     input.poll();
     if (touchUi && renderer.follow.free) {
       const o = touchUi.takeOrbit();
@@ -336,7 +360,9 @@ async function boot() {
       const qv = questView(state, session.localId, { hearts: fixed ? {} : heartsOf(save), done: save.quests.done });
       renderer.setQuests(qv);
       hud.marks = qv.marks;
+      questMarks = qv;
     }
+    if (questFrame % 3 === 0) map.update(state, session.localId, questMarks.marks, questMarks.spots);
     questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts));
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);

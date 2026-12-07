@@ -1,0 +1,125 @@
+import { applyDeadzone } from '../input/mapping';
+
+/**
+ * Controller support for everything outside the sim: menus, panels and the camera shortcuts that are keys or
+ * clicks elsewhere. While a panel is open, the D-pad or left stick moves a highlighted focus between its
+ * buttons, A presses it, B closes the panel, and the game ignores the controller (keyboard play is unaffected).
+ *
+ * Standard mapping: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 Back, 9 Start, 10 L3, 11 R3, 12-15 D-pad.
+ */
+export interface NavPanel {
+  /** The panel's root, when it is showing. */
+  root: () => HTMLElement | null;
+  /** B: close it (screens that must be answered have none). */
+  close?: () => void;
+}
+
+export interface PadShortcuts {
+  settings: () => void;
+  map: () => void;
+  questLog: () => void;
+  freeCam: () => void;
+  seeThrough: () => void;
+  /** Zoom by a factor (> 1: further away). */
+  zoom: (factor: number) => void;
+}
+
+const FOCUSABLE = 'button:not([disabled]), input[type=checkbox]:not([disabled]), input[type=radio]:not([disabled]), input[type=range], [data-letter], [data-nav]';
+const visible = (el: HTMLElement) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed';
+
+export const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, BACK: 8, START: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 } as const;
+
+export class PadNav {
+  private prev: boolean[] = [];
+  private focus: HTMLElement | null = null;
+  private heldDir = '';
+  private repeatAt = 0;
+  /** True while a panel takes the controller: the input manager then hands the sim no pad input. */
+  captured = false;
+  /** True while LB is held: the right stick zooms instead of turning the camera. */
+  zooming = false;
+
+  /** `panels` in priority order (the first one showing takes the controller). */
+  constructor(private panels: NavPanel[], private shortcuts: PadShortcuts) {}
+
+  /** Poll once a frame. */
+  poll(now: number, dt: number): void {
+    const pad = Array.from(navigator.getGamepads?.() ?? []).find((p) => p && p.connected) ?? null;
+    if (!pad) { this.captured = false; this.zooming = false; this.prev = []; this.setFocus(null); return; }
+    const down = pad.buttons.map((b) => b.pressed || (b.value ?? 0) > 0.5);
+    const hit = (i: number) => Boolean(down[i]) && !this.prev[i];
+    const panel = this.panels.map((p) => ({ p, el: p.root() })).find((x) => x.el && visible(x.el)) ?? null;
+
+    // Shortcuts that work everywhere.
+    if (hit(PAD.START)) this.shortcuts.settings();
+    if (!panel || panel.el?.id === 'map' || panel.el?.id === 'questlog') {
+      if (hit(PAD.BACK)) this.shortcuts.map();
+      if (!panel && hit(PAD.DOWN)) this.shortcuts.questLog();
+    }
+    if (!panel) {
+      if (hit(PAD.R3)) this.shortcuts.freeCam();
+      if (hit(PAD.L3)) this.shortcuts.seeThrough();
+    }
+    this.zooming = Boolean(down[PAD.LB]);
+    if (this.zooming) {
+      const y = applyDeadzone(pad.axes[2] ?? 0, -(pad.axes[3] ?? 0)).y;
+      if (y) this.shortcuts.zoom(Math.pow(1.9, -y * dt));
+    }
+
+    this.captured = panel !== null;
+    if (!panel) { this.setFocus(null); this.prev = down; return; }
+    const items = Array.from(panel.el!.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(visible);
+    if (!this.focus || !items.includes(this.focus)) this.setFocus(items[0] ?? null);
+
+    const stick = applyDeadzone(pad.axes[0] ?? 0, -(pad.axes[1] ?? 0), 0.45);
+    const dir = down[PAD.UP] || stick.y > 0.5 ? 'up' : down[PAD.DOWN] || stick.y < -0.5 ? 'down'
+      : down[PAD.LEFT] || stick.x < -0.5 ? 'left' : down[PAD.RIGHT] || stick.x > 0.5 ? 'right' : '';
+    if (dir && (dir !== this.heldDir || now >= this.repeatAt)) {
+      this.repeatAt = now + (dir !== this.heldDir ? 380 : 140);
+      this.move(dir, items);
+    }
+    this.heldDir = dir;
+    if ((hit(PAD.A) || hit(PAD.X)) && this.focus) this.press(this.focus);
+    if (hit(PAD.B)) panel.p.close?.();
+    this.prev = down;
+  }
+
+  private press(el: HTMLElement): void {
+    el.click();
+    el.blur();
+  }
+
+  private move(dir: string, items: HTMLElement[]): void {
+    const cur = this.focus;
+    if (!cur) { this.setFocus(items[0] ?? null); return; }
+    if (cur instanceof HTMLInputElement && cur.type === 'range' && (dir === 'left' || dir === 'right')) {
+      const step = Number(cur.step) || 0.1;
+      cur.value = String(Math.min(Number(cur.max), Math.max(Number(cur.min), Number(cur.value) + (dir === 'right' ? step : -step))));
+      cur.dispatchEvent(new Event('change', { bubbles: true }));
+      return;
+    }
+    const a = cur.getBoundingClientRect();
+    const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best: HTMLElement | null = null, bestScore = Infinity;
+    for (const el of items) {
+      if (el === cur) continue;
+      const b = el.getBoundingClientRect();
+      const dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
+      const along = dir === 'up' ? -dy : dir === 'down' ? dy : dir === 'left' ? -dx : dx;
+      const across = dir === 'up' || dir === 'down' ? Math.abs(dx) : Math.abs(dy);
+      if (along <= 2) continue;
+      const score = along + across * 2.2;
+      if (score < bestScore) { bestScore = score; best = el; }
+    }
+    // Up/down past the ends wrap round, so long lists are never a dead end.
+    if (!best && (dir === 'down' || dir === 'up')) best = dir === 'down' ? items[0]! : items[items.length - 1]!;
+    this.setFocus(best ?? cur);
+  }
+
+  private setFocus(el: HTMLElement | null): void {
+    if (el === this.focus) return;
+    this.focus?.classList.remove('pad-focus');
+    this.focus = el;
+    if (el) { el.classList.add('pad-focus'); el.scrollIntoView?.({ block: 'nearest' }); }
+  }
+}

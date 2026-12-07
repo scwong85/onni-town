@@ -124,8 +124,8 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
     scene.add(obj);
     boats.push({ obj, base: obj.position.clone(), phase: p.pos[0]! });
   }
-  const duckGroup: { g: THREE.Group; x: number; z: number; ph: number }[] = [];
-  for (const [x, z] of ducks) {
+  const duckGroup: { g: THREE.Group; x: number; z: number; reach: number; ph: number }[] = [];
+  for (const [x, z, reach] of ducks) {
     const g = new THREE.Group();
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), kit.mat('trim'));
     body.scale.set(1, 0.7, 1.3);
@@ -135,7 +135,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
     beak.rotation.x = Math.PI / 2; beak.position.set(0, 0.3, 0.6);
     g.add(body, head, beak);
     scene.add(g);
-    duckGroup.push({ g, x: x!, z: z!, ph: x! });
+    duckGroup.push({ g, x: x!, z: z!, reach: reach ?? 4, ph: x! });
   }
 
   // ---- chimney smoke: one instanced mesh, each puff rises, swells and fades by shrinking
@@ -234,7 +234,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
         b.obj.rotation.z = Math.sin(t * 0.9 + b.phase) * 0.03;
       }
       for (const d of duckGroup) {
-        const x = d.x + Math.sin(t * 0.25 + d.ph) * 4;
+        const x = d.x + Math.sin(t * 0.25 + d.ph) * d.reach; // never under a bridge (tools/layout.py)
         d.g.position.set(x, -0.3 + Math.sin(t * 2 + d.ph) * 0.02, d.z + Math.sin(t * 0.4 + d.ph) * 1.2);
         d.g.rotation.y = Math.cos(t * 0.25 + d.ph) > 0 ? Math.PI / 2 : -Math.PI / 2;
       }
@@ -278,7 +278,9 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
       villagers.forEach((v, i) => {
         const c = crowdAt(i, simSeconds ?? t);
         let dy = c.yaw - v.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); v.yaw += dy * Math.min(1, dt * 8);
-        v.c.placeWalking(tmpV.set(c.x, 0, c.z), v.yaw, v.d.speed * 2.6, dt);
+        const d = Math.hypot(c.x - focus.x, c.z - focus.z);
+        v.c.setDetail(d > 75 ? 0 : d > 18 ? 1 : 2);
+        if (v.c.shown) v.c.placeWalking(tmpV.set(c.x, 0, c.z), v.yaw, v.d.speed * 2.6, dt);
       });
     },
   };

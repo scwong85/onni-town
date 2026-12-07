@@ -3,7 +3,7 @@
   "haunts": {
     "canal_steps": {
       "pos": [
-        -29.6,
+        -30.4,
         0,
         -21.1
       ],
@@ -102,7 +102,7 @@
     },
     "far_bank_rail": {
       "pos": [
-        -12,
+        -20,
         0,
         -40.6
       ],
@@ -288,6 +288,24 @@
       ],
       "yaw": 0,
       "name": "the beach"
+    },
+    "grand_bridge": {
+      "pos": [
+        -12.4,
+        0,
+        -28.5
+      ],
+      "yaw": -1.5708,
+      "name": "the Grand Bridge"
+    },
+    "bridge_e": {
+      "pos": [
+        -6.1,
+        0,
+        -31
+      ],
+      "yaw": 1.5708,
+      "name": "the Grand Bridge"
     }
   },
   "routines": {
@@ -412,19 +430,34 @@
         "doing": "sorting the mail"
       },
       {
+        "at": 0.2,
+        "haunt": "grand_bridge",
+        "doing": "watching the boats go by"
+      },
+      {
+        "at": 0.26,
+        "haunt": "home",
+        "doing": "sorting the mail"
+      },
+      {
         "at": 0.42,
         "haunt": "fountain_lunch_b",
-        "doing": "having lunch with Aino",
-        "when": {
-          "notEvent": [
-            "market"
-          ]
-        }
+        "doing": "having lunch with Aino"
       },
       {
         "at": 0.55,
         "haunt": "home",
         "doing": "sorting the mail"
+      },
+      {
+        "at": 0.72,
+        "haunt": "bridge_e",
+        "doing": "chatting with the boatmen"
+      },
+      {
+        "at": 0.78,
+        "haunt": "home",
+        "doing": "closing up the counter"
       }
     ],
     "eino_fisher": [
@@ -528,6 +561,16 @@
         "doing": "knitting on the porch"
       },
       {
+        "at": 0.2,
+        "haunt": "kaisu_garden",
+        "doing": "watering her herbs"
+      },
+      {
+        "at": 0.3,
+        "haunt": "home",
+        "doing": "knitting on the porch"
+      },
+      {
         "at": 0.38,
         "haunt": "kaisu_garden",
         "doing": "hanging yarn to dry",
@@ -539,7 +582,17 @@
         }
       },
       {
+        "at": 0.55,
+        "haunt": "home",
+        "doing": "winding yarn"
+      },
+      {
         "at": 0.66,
+        "haunt": "kaisu_garden",
+        "doing": "picking berries"
+      },
+      {
+        "at": 0.75,
         "haunt": "home",
         "doing": "knitting on the porch"
       }
@@ -551,22 +604,44 @@
         "doing": "teaching"
       },
       {
+        "at": 0.25,
+        "haunt": "clock_square_e",
+        "doing": "reading the notices"
+      },
+      {
+        "at": 0.32,
+        "haunt": "home",
+        "doing": "teaching"
+      },
+      {
         "at": 0.45,
         "haunt": "clock_chat_b",
-        "doing": "chatting with Mrs Pip",
-        "when": {
-          "npc": "mrs_pip"
-        }
+        "doing": "chatting with Mrs Pip"
       },
       {
         "at": 0.6,
         "haunt": "home",
         "doing": "marking homework"
+      },
+      {
+        "at": 0.75,
+        "haunt": "far_bank_rail",
+        "doing": "watching the boats"
       }
     ],
     "noora_barista": [
       {
         "at": 0,
+        "haunt": "home",
+        "doing": "making coffee"
+      },
+      {
+        "at": 0.22,
+        "haunt": "cafe_terrace",
+        "doing": "wiping the tables"
+      },
+      {
+        "at": 0.3,
         "haunt": "home",
         "doing": "making coffee"
       },
@@ -579,6 +654,11 @@
         "at": 0.6,
         "haunt": "home",
         "doing": "making coffee"
+      },
+      {
+        "at": 0.75,
+        "haunt": "grand_bridge",
+        "doing": "watching the boats go by"
       }
     ],
     "liisa_hill": [
@@ -593,7 +673,17 @@
         "doing": "herding goats"
       },
       {
-        "at": 0.65,
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "having lunch"
+      },
+      {
+        "at": 0.58,
+        "haunt": "goat_meadow",
+        "doing": "herding goats"
+      },
+      {
+        "at": 0.72,
         "haunt": "home",
         "doing": "making cheese"
       }
@@ -633,14 +723,29 @@
         "doing": "heating the sauna"
       },
       {
-        "at": 0.4,
+        "at": 0.25,
         "haunt": "woodpile",
         "doing": "chopping wood"
       },
       {
-        "at": 0.6,
+        "at": 0.35,
         "haunt": "home",
         "doing": "heating the sauna"
+      },
+      {
+        "at": 0.5,
+        "haunt": "woodpile",
+        "doing": "chopping wood"
+      },
+      {
+        "at": 0.62,
+        "haunt": "home",
+        "doing": "heating the sauna"
+      },
+      {
+        "at": 0.78,
+        "haunt": "woodpile",
+        "doing": "stacking logs"
       }
     ],
     "aarne_keeper": [
@@ -876,12 +981,27 @@
         "doing": "tinkering"
       },
       {
+        "at": 0.22,
+        "haunt": "clock_square_e",
+        "doing": "checking the clock hands"
+      },
+      {
         "at": 0.3,
         "haunt": "clock_chat_a",
         "doing": "timing the clock"
       },
       {
         "at": 0.44,
+        "haunt": "home",
+        "doing": "tinkering"
+      },
+      {
+        "at": 0.6,
+        "haunt": "cafe_terrace_2",
+        "doing": "having cocoa"
+      },
+      {
+        "at": 0.72,
         "haunt": "home",
         "doing": "tinkering"
       }
@@ -893,14 +1013,39 @@
         "doing": "carving"
       },
       {
-        "at": 0.5,
+        "at": 0.3,
+        "haunt": "goat_meadow",
+        "doing": "looking for good wood"
+      },
+      {
+        "at": 0.4,
         "haunt": "home",
         "doing": "sanding a bowl"
+      },
+      {
+        "at": 0.6,
+        "haunt": "goat_meadow",
+        "doing": "whittling by the goats"
+      },
+      {
+        "at": 0.75,
+        "haunt": "home",
+        "doing": "carving"
       }
     ],
     "marit_books": [
       {
         "at": 0,
+        "haunt": "home",
+        "doing": "selling books from a crate"
+      },
+      {
+        "at": 0.4,
+        "haunt": "fountain_chat_a",
+        "doing": "chatting with a reader"
+      },
+      {
+        "at": 0.48,
         "haunt": "home",
         "doing": "selling books from a crate"
       },

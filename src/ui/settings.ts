@@ -29,9 +29,9 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
   document.body.append(btn, panel);
 
   const render = () => {
-    panel.innerHTML = `<b>Settings</b>
-      <label><input type="checkbox" data-k="free" ${st.freeCam ? 'checked' : ''}> Free camera <span class="muted">(V) click the game, then move the mouse to look (Esc frees the mouse); right stick; wheel to zoom</span></label>
-      <label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(T)</span></label>
+    panel.innerHTML = `<b>Settings</b> <span class="muted">(Esc / Start)</span>
+      <label><input type="checkbox" data-k="free" ${st.freeCam ? 'checked' : ''}> Free camera <span class="muted">(V, R3) click the game, then move the mouse to look (Esc frees the mouse); right stick; wheel or LB + right stick to zoom</span></label>
+      <label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(T, L3)</span></label>
       <label>Music <input type="range" data-k="vol" min="0" max="1" step="0.05" value="${st.volume}" style="vertical-align:middle"></label>
       <div class="muted">Art style</div>
       ${styles.map((s, i) => `<label><input type="radio" name="style" value="${s.id}" ${st.style === s.id ? 'checked' : ''}> ${s.name} <span class="muted">${s.blurb}</span></label>`).join('')}`;
@@ -56,5 +56,11 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     else if (e.code === 'KeyT') setSee(!st.seeThrough);
   });
   h.onFreeCam(st.freeCam); h.onSeeThrough(st.seeThrough); h.onVolume(st.volume);
-  return { state: st };
+  return {
+    state: st, panel,
+    toggle: () => panel.classList.toggle('show'),
+    close: () => panel.classList.remove('show'),
+    toggleFree: () => setFree(!st.freeCam),
+    toggleSee: () => setSee(!st.seeThrough),
+  };
 }

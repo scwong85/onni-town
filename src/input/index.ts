@@ -20,6 +20,10 @@ export class InputManager {
   /** Set while the free camera is on: the right stick looks around instead of stepping. */
   freeLook = false;
   private padButtons = 0;
+  /** Set each frame by the menu navigation: a panel has the controller. */
+  padCaptured = false;
+  /** LB held: the right stick zooms instead. */
+  padZooming = false;
   /** Bits fired by the UI (Stamp cards) or touch taps, latched until the next sample. */
   private uiTapped = 0;
   private touch: TouchControls | null = null;
@@ -66,12 +70,14 @@ export class InputManager {
     const pad = Array.from(pads).find((p) => p && p.connected);
     if (!pad) { this.padMove = { x: 0, y: 0 }; this.padLook = { x: 0, y: 0 }; this.padButtons = 0; return; }
     const s = readPad(pad);
-    this.padMove = { x: s.moveX, y: s.moveY };
-    this.padButtons = s.buttons;
-    this.padLook = s.look;
-    if (this.freeLook) this.stepper.step(0);
-    else this.yawSteps += this.stepper.step(s.rightX);
+    // A menu has the controller (ui/padnav.ts): the game gets none of it.
+    const blocked = this.padCaptured;
+    this.padMove = blocked ? { x: 0, y: 0 } : { x: s.moveX, y: s.moveY };
+    this.padButtons = blocked ? 0 : s.buttons;
+    this.padLook = blocked || this.padZooming ? { x: 0, y: 0 } : s.look;
     if (s.buttons !== 0 || s.moveX !== 0 || s.moveY !== 0 || Math.abs(s.rightX) > 0.5) this.lastDevice = 'gamepad';
+    if (blocked || this.padZooming || this.freeLook) this.stepper.step(0);
+    else this.yawSteps += this.stepper.step(s.rightX);
   }
 
   /** Camera yaw steps accumulated since the last call (Q/E and right stick). */

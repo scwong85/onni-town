@@ -21,8 +21,10 @@ import { createSky } from './sky';
 import { styleById, type StyleDef } from './styles';
 import { buildTown } from './town';
 import { Labels } from './labels';
+import { parcelBuilder } from './parcels';
+import { activityOf, WANDER, type Activity } from './activity';
 import { RANK_COST, RANK_NAMES } from '../save/save';
-import { shopDefs, type PetKind } from '../sim/content';
+import { parcelDefs, shopDefs, type PetKind } from '../sim/content';
 import { districtAt } from '../sim/level';
 import { parcelRiddle, type VisitItem } from '../sim/quests';
 import type { QuestMark, VisitSpot } from '../ui/quests';
@@ -66,6 +68,7 @@ export interface RendererOptions {
 export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const high = opts.quality === 'high';
   const renderer = new THREE.WebGLRenderer({ antialias: !high, powerPreference: 'high-performance' });
+  renderer.info.autoReset = false;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, opts.maxPixelRatio ?? 2));
   renderer.shadowMap.enabled = high;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -118,7 +121,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     const c = new Character(kit, opts.assets, npcOutfit(n.id));
     scene.add(c.group);
     // Facing comes from the layout (most face the street in front of their door, +z).
-    return { def: n, character: c, yaw: n.yaw ?? 0, head: 2.2 * (getNpcDef(n.id).look.height ?? 1), pose: undefined as ReturnType<typeof npcAt> | undefined };
+    return {
+      def: n, character: c, yaw: n.yaw ?? 0, head: 2.2 * (getNpcDef(n.id).look.height ?? 1), pose: undefined as ReturnType<typeof npcAt> | undefined,
+      // Pottering about in front of their spot (render only): where they are now, relative to it.
+      off: { x: 0, z: 0 }, seed: n.id.length * 7 + n.id.charCodeAt(0),
+    };
   });
   const labels = new Labels(scene);
   const dressing = createDressing(scene, kit, opts.assets);
@@ -191,69 +198,16 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   // One mesh per parcel (created lazily from its type), plus a bobbing beacon per parcel for the next objective.
   const parcelMeshes = new Map<number, THREE.Group>();
   const beacons = new Map<number, THREE.Mesh>();
-  const parcelOutline = kit.outlineMaterial(0.8);
-  const solid = (geo: THREE.BufferGeometry, hex: string, pos: [number, number, number] = [0, 0, 0]) => {
-    const m = new THREE.Mesh(geo, kit.variant(hex));
-    m.position.set(...pos);
-    m.castShadow = high;
-    m.add(new THREE.Mesh(kit.hull(geo), parcelOutline));
-    return m;
-  };
-  const box = (w: number, h: number, d: number, hex: string, y: number, x = 0) => solid(new THREE.BoxGeometry(w, h, d), hex, [x, y, 0]);
-  void box;
-  const cyl = (r: number, h: number, hex: string, y: number, x = 0, z = 0) => solid(new THREE.CylinderGeometry(r, r, h, 14), hex, [x, y, z]);
-  const ball = (r: number, hex: string, y: number, x = 0, z = 0) => solid(new THREE.SphereGeometry(r, 12, 8), hex, [x, y, z]);
-  const makeParcel = (defId: string) => {
-    const g = new THREE.Group();
-    if (defId === 'ice_cream') {
-      g.add(box(0.42, 0.34, 0.42, '#bfe3f2', 0.17), ball(0.14, '#f7c6d9', 0.42, -0.06), ball(0.13, '#fff1dc', 0.44, 0.08));
-    } else if (defId === 'flowers') {
-      g.add(solid(new THREE.ConeGeometry(0.2, 0.5, 10).rotateX(Math.PI), '#9fd4a0', [0, 0.25, 0]), ball(0.1, '#f28fa5', 0.55, -0.08), ball(0.1, '#ffd166', 0.58, 0.07), ball(0.09, '#b9a3e6', 0.52, 0, 0.09));
-    } else if (defId === 'fish') {
-      g.add(box(0.8, 0.22, 0.4, '#d9e8ef', 0.11), solid(new THREE.SphereGeometry(0.2, 10, 8).scale(1.6, 0.6, 0.7), '#8fb0c8', [0, 0.32, 0]));
-    } else if (defId === 'bread') {
-      g.add(solid(new THREE.SphereGeometry(0.22, 12, 8).scale(1.5, 0.7, 0.9), '#d99a5a', [0, 0.15, 0]), box(0.5, 0.05, 0.3, '#fff6e6', 0.03));
-    } else if (defId === 'coffee') {
-      g.add(cyl(0.12, 0.26, '#fff1dc', 0.13, -0.1), cyl(0.12, 0.26, '#fff1dc', 0.13, 0.12), box(0.5, 0.04, 0.3, '#9a6b48', 0.02));
-    } else if (defId === 'cello') {
-      g.add(solid(new THREE.SphereGeometry(0.4, 14, 10).scale(1.8, 0.45, 1), '#b0643a', [0, 0.3, 0]), box(1.4, 0.12, 0.12, '#5a3f32', 0.38, 0.7));
-    } else if (defId === 'wedding_cake') {
-      g.add(cyl(0.6, 0.35, '#fff6e6', 0.2), cyl(0.42, 0.3, '#fff1dc', 0.5), cyl(0.26, 0.26, '#fff6e6', 0.77), ball(0.08, '#f28fa5', 0.95));
-    } else if (defId === 'urgent_letter' || defId === 'rank_letter') {
-      g.add(box(0.5, 0.06, 0.34, defId === 'rank_letter' ? '#ffe9a8' : '#fffaf0', 0.05), ball(0.06, '#d9506a', 0.1));
-    } else if (defId === 'kitten') {
-      g.add(box(0.5, 0.3, 0.4, '#c8a070', 0.15), ball(0.16, '#f2b880', 0.42), solid(new THREE.ConeGeometry(0.05, 0.1, 4), '#f2b880', [-0.08, 0.58, 0]), solid(new THREE.ConeGeometry(0.05, 0.1, 4), '#f2b880', [0.08, 0.58, 0]));
-    } else if (defId === 'toolbox') {
-      g.add(box(0.7, 0.35, 0.32, '#d9506a', 0.18), box(0.4, 0.06, 0.06, '#4a4a5a', 0.42));
-    } else if (defId === 'yarn') {
-      g.add(cyl(0.28, 0.22, '#c28f5c', 0.11), ball(0.12, '#6aa0c8', 0.28, -0.1), ball(0.12, '#f28fa5', 0.3, 0.1));
-    } else if (defId === 'clock') {
-      g.add(box(0.5, 0.6, 0.3, '#9a6b48', 0.3), cyl(0.18, 0.05, '#fffaf0', 0.36, 0, 0.16).rotateX(Math.PI / 2));
-    } else if (defId === 'soup') {
-      g.add(solid(new THREE.CylinderGeometry(0.24, 0.2, 0.3, 14), '#e08a3c', [0, 0.15, 0]), solid(new THREE.CylinderGeometry(0.25, 0.25, 0.06, 14), '#f2d3a0', [0, 0.33, 0]));
-    } else if (defId === 'love_letter') {
-      g.add(box(0.46, 0.06, 0.32, '#ffe3ec', 0.05), solid(new THREE.SphereGeometry(0.07, 8, 6).scale(1, 0.5, 1), '#d9506a', [0, 0.1, 0]));
-    } else if (defId === 'secret_gift') {
-      g.add(box(0.42, 0.36, 0.42, '#4a4a7a', 0.18), box(0.44, 0.38, 0.08, '#ffd166', 0.19), box(0.08, 0.38, 0.44, '#ffd166', 0.19));
-    } else if (defId === 'telescope') {
-      g.add(solid(new THREE.CylinderGeometry(0.16, 0.24, 1.8, 14).rotateZ(Math.PI / 2), '#c9a06a', [0, 0.35, 0]), box(1.2, 0.12, 0.5, '#6b4a3a', 0.08));
-    } else if (defId === 'cinnamon_buns') {
-      g.add(box(0.56, 0.06, 0.4, '#9a6b48', 0.03), ball(0.12, '#d99a5a', 0.14, -0.14), ball(0.12, '#d99a5a', 0.14, 0.12), ball(0.12, '#c98a4a', 0.14, 0, 0.1));
-    } else if (defId === 'sauna_whisk') {
-      g.add(solid(new THREE.ConeGeometry(0.22, 0.5, 8).rotateZ(Math.PI / 2), '#6aa84f', [0.1, 0.18, 0]), box(0.3, 0.06, 0.06, '#9a6b48', 0.18, -0.3));
-    } else if (defId === 'ski_wax') {
-      g.add(box(0.36, 0.2, 0.24, '#6fa8dc', 0.1), box(0.38, 0.05, 0.26, '#ffffff', 0.21));
-    } else if (defId === 'lantern_oil') {
-      g.add(cyl(0.16, 0.42, '#e0b040', 0.21), cyl(0.05, 0.12, '#4a4a5a', 0.48));
-    } else if (defId === 'fish_crate') {
-      g.add(box(0.8, 0.4, 0.55, '#b08b62', 0.2), solid(new THREE.SphereGeometry(0.16, 8, 6).scale(1.8, 0.6, 0.8), '#8fb0c8', [0, 0.44, 0]));
-    } else if (defId === 'sofa') {
-      g.add(box(1.9, 0.4, 0.8, '#9b6b8e', 0.3), box(1.9, 0.5, 0.2, '#84587a', 0.7).translateZ(-0.3), box(0.2, 0.5, 0.8, '#84587a', 0.55, -0.85), box(0.2, 0.5, 0.8, '#84587a', 0.55, 0.85));
-    } else {
-      g.add(box(0.5, 0.4, 0.5, '#f7d6e0', 0.2), box(0.52, 0.1, 0.12, '#d9506a', 0.2));
-    }
-    return g;
-  };
+  const makeParcel = parcelBuilder(kit, high);
+  // Dev gallery (?gallery=1): every parcel type in a row near the spawn with its name, to check models.
+  const gallery = (import.meta.env.DEV || import.meta.env.VITE_E2E) && new URLSearchParams(location.search).has('gallery')
+    ? parcelDefs.map((d, i) => {
+      const g = makeParcel(d.id);
+      g.position.set(-14 + (i % 12) * 2.6, 0, 2 + Math.floor(i / 12) * 4);
+      scene.add(g);
+      return { id: `gallery:${d.id}`, name: d.name, pos: { x: g.position.x, y: 1.3, z: g.position.z - 0.6 } };
+    })
+    : [];
   const beaconMat = new THREE.MeshBasicMaterial({ color: '#ffd34d', fog: false });
   const beaconFor = (uid: number) => {
     let b = beacons.get(uid);
@@ -287,6 +241,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const forcedTod = (import.meta.env.DEV || import.meta.env.VITE_E2E) && todParam > 0 ? Math.min(1, todParam) : null;
   return {
     follow,
+    /** Draw calls and triangles of the last frame (dev hook). */
+    stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries }),
     setSeeThrough(on: boolean) { kit.occ.uOn.value = on ? 1 : 0; },
     get style() { return style; },
     onEvent(e: WorldEvent, state: ViewState) {
@@ -404,12 +360,40 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           const other = pc ? npcs.find((m) => m.def.id === (pc.a === def.id ? pc.b : pc.a))?.pose : undefined;
           if (other) want = Math.atan2(other.x - at.x, other.z - at.z);
         }
+        // At a stop: busy with what the routine says (activity.ts), stepping about a little in front of the spot.
+        const act: Activity = pose.walking ? 'idle' : listener ? 'idle' : chatLine.has(def.id) || listening.has(def.id) ? 'chat' : activityOf(pose.stop?.doing);
+        let moving = false;
+        if (!pose.walking && !listener) {
+          const r = WANDER[act];
+          const slot = Math.floor((secs + n.seed) / 9);
+          const h1 = Math.sin(slot * 12.9898 + n.seed * 78.233) * 43758.5453, h2 = Math.sin(slot * 39.346 + n.seed * 11.135) * 24634.6345;
+          const fwd = r * (h1 - Math.floor(h1)), side = r * 0.6 * (2 * (h2 - Math.floor(h2)) - 1);
+          const fy = pose.yaw;
+          const tx = Math.sin(fy) * fwd + Math.cos(fy) * side, tz = Math.cos(fy) * fwd - Math.sin(fy) * side;
+          const ex = tx - n.off.x, ez = tz - n.off.z, dist = Math.hypot(ex, ez);
+          if (dist > 0.06) {
+            const step = Math.min(dist, 0.7 * dt);
+            n.off.x += (ex / dist) * step; n.off.z += (ez / dist) * step;
+            moving = true;
+            want = Math.atan2(ex, ez);
+          }
+        } else {
+          const back = Math.min(1, dt * 3);
+          n.off.x -= n.off.x * back; n.off.z -= n.off.z * back;
+        }
+        at.x += n.off.x; at.z += n.off.z;
         let dy = want - n.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-        n.yaw += dy * Math.min(1, dt * (pose.walking ? 10 : 5));
-        if (pose.walking) n.character.placeWalking(at, n.yaw, NPC_WALK_SPEED * 2.6, dt);
-        else n.character.placeIdle(at, n.yaw, dt);
-        if (!state.plan) continue;
+        n.yaw += dy * Math.min(1, dt * (pose.walking || moving ? 10 : 5));
         const d = Math.hypot(at.x - focus.x, at.z - focus.z);
+        // Far townsfolk are drawn simply, and not at all past the fog (unless your parcel is for them).
+        n.character.setDetail(d > 90 && !carrying.has(def.id) ? 0 : d > 18 ? 1 : 2);
+        if (n.character.shown) {
+          if (pose.walking) n.character.placeWalking(at, n.yaw, NPC_WALK_SPEED * 2.6, dt);
+          else if (moving) n.character.placeWalking(at, n.yaw, 0.7 * 2.6, dt);
+          else if (listener) n.character.placeIdle(at, n.yaw, dt);
+          else n.character.placeActivity(at, n.yaw, act, dt, n.seed);
+        }
+        if (!state.plan) continue;
         const top = { x: at.x, y: at.y + n.head, z: at.z };
         const k = sending.get(def.id) ?? 0;
         const doing = schedule ? describeStop(pose.stop, pose.walking) : '';
@@ -455,10 +439,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const open = state.plan.open ?? [];
         for (const dd of level.districts) {
           if (open.includes(dd.id)) continue;
-          dd.gates.forEach(([x, y, z, rot], gi) => {
-            const sx = x + (rot ? 0 : 2.2), sz = z + (rot ? 2.2 : 0);
+          dd.gates.forEach(([x, y, z, rot, width], gi) => {
+            const side = (width ?? 0) / 2 + 2.2;
+            const sx = x + (rot ? 0 : side), sz = z + (rot ? side : 0);
             if (Math.hypot(sx - focus.x, sz - focus.z) > 18) return;
-            labels.show(`gate-${dd.id}-${gi}`, { x: sx, y: y + 2.4, z: sz }, `🔒 ${dd.name}`, gateRule(dd.rank), 'wait');
+            labels.show(`gate-${dd.id}-${gi}`, { x: sx, y: y + 2.4, z: sz }, `🔒 ${dd.name}${dd.inside ? `: ${dd.inside}` : ''}`, gateRule(dd.rank), 'wait');
           });
         }
       }
@@ -478,6 +463,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           labels.show(`player-${p.id}`, { x: pos.x, y: pos.y + 1.35, z: pos.z }, p.name, '', 'player');
         });
       }
+      for (const gi of gallery) labels.show(gi.id, gi.pos, gi.name, gi.id.slice(8), 'plain');
       labels.end();
       state.players.forEach((p, i) => {
         const r = ringFor(p.id);
@@ -556,6 +542,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           }
         }
       }
+      renderer.info.reset();
       if (post) post.render(time); else renderer.render(scene, follow.camera);
     },
   };

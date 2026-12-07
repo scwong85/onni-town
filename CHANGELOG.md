@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-07 — Play-test fixes after M13
+Plan `docs/plans/playtest-M13-fixes.md` (with an "As built" section), from the user's play test up to M13.
+- Every parcel has its own model (the birthday cake and the eleven quest items fell back to a gift box). `?gallery=1` in dev shows them all.
+- Mail arriving through the day is never sent by its own recipient (the post office fallback could pick Halla for Halla's mail).
+- Pushing the cart or carrying a two-person parcel keeps "for Name, title (where)" on top. The carrying hint goes below it.
+- Townsfolk do something at their stops: sweeping, fishing, knitting, reading, chatting with gestures, sipping coffee, watering, chopping, looking out, painting, dozing. Each has a pose and a small prop, picked from the routine's "doing" text. They potter around their spot, and the quiet routines have more stops (62 walks).
+- Controller for everything: the D-pad or stick moves a focus in any panel, A clicks, B closes. Start opens settings, Back the new map, D-pad ▼ the quest log, R3 the free camera, L3 see-through, LB + right stick zoom.
+- A town map (M): shops, closed districts and their rank, quest marks, your parcel's recipient, the couriers.
+- Old Town: a wide Grand Bridge on the west avenue opens at rank 2, and Old Town Way runs straight from it to the clock square. Every gate sign says what is inside. Ducks keep clear of every bridge and plank. The pet shop moved onto Old Town Way, just past the bridge.
+- Performance: the static town is merged per 32 m tile, so what is off-screen is culled. Flower beds have no outline. Townsfolk are baked to about 16 draw calls each (from about 85), with detail levels by distance. Clock square: 429k → about 170k triangles, 328 → about 217 draw calls.
+- Tests: 212 Vitest (new `playtest3.test.ts`: models for every parcel, sender ≠ recipient at dawn and through the day, the Grand Bridge closed at rank 1 and walkable at rank 2, the wall holding at the planks, the pet shop's place and duck clearances) and Playwright (a pad-only shop, quest log, map and settings; the cart prompt naming the recipient).
+- Not verified by me: a real gamepad (only the mock gamepad in Playwright), and frame times on a real GPU. The software renderer in tests is fill-bound, so its frame times barely move.
+
 ## 2026-12-07 — M14 Quests and more townsfolk
 Plan `docs/plans/M14-quests-and-townsfolk.md` (with an "As built" section), from the agreed roadmap.
 - Quests (`src/data/quests.json`, `sim/quests.ts`): a townsperson with a quest for you shows **!** and offers it in a chat that ends in two replies, take it on or "not today". Kinds: favours (fetch something from another townsperson; the quest parcel waits with them like any sent parcel), lost addresses (a parcel whose recipient is a riddle, "for whoever bakes the bread", until anyone you chat with while carrying it says who), rounds (empty the red letterboxes, then bring the letters back), gathering (flowers, shells, feathers), and a story chain.

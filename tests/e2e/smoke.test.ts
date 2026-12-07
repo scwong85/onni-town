@@ -857,7 +857,7 @@ describe('M13 shops and pets', () => {
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.walk)).toBeCloseTo(1.06);
     await snap(page, '62-supply');
     // The pet shop in Old Town.
-    await teleport(page, -22.4, 0.92, -52);
+    await teleport(page, -14, 0.92, -44);
     await page.waitForTimeout(500);
     await page.keyboard.press('KeyF');
     await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
@@ -939,6 +939,78 @@ describe('M14 quests and townsfolk', () => {
     expect(await page.textContent('#purse')).toMatch(/today \+4\d/);
     await page.keyboard.press('Tab');
     await page.waitForSelector('#questlog', { state: 'hidden', timeout: 2000 });
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
+describe('Play-test fixes after M13', () => {
+  const focused = (page: Page) => page.evaluate(() => (document.querySelector('.pad-focus') as HTMLElement | null)?.dataset.act ?? document.querySelector('.pad-focus')?.id ?? '');
+
+  it('a controller works every menu: start the day, shop, quest log, map and settings', async () => {
+    const { page, errors } = await open(`${BASE}?seed=9&day=120`);
+    await page.evaluate(() => localStorage.setItem('onni.save', JSON.stringify({
+      version: 2, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 30, friendship: {},
+      cosmetics: { owned: [], equipped: {} }, town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
+    })));
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    // The morning screen: A presses the highlighted button (Start day).
+    await page.waitForTimeout(300);
+    expect(await focused(page)).toBe('start-day');
+    await tap(page, 0);
+    await page.waitForSelector('.ui.screen', { state: 'detached', timeout: 3000 });
+    await tap(page, 14); // pick a Stamp
+    // The outfitter: X at the counter opens the shop; the D-pad walks the focus to the beanie, A buys it.
+    await teleport(page, -13.4, 0.92, -4);
+    await page.waitForTimeout(400);
+    await tap(page, 2);
+    await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
+    for (let i = 0; i < 40 && (await focused(page)) !== 'buy:hat_beanie'; i++) await tap(page, 13);
+    expect(await focused(page)).toBe('buy:hat_beanie');
+    const before = await state(page);
+    await tap(page, 0);
+    await page.waitForFunction(() => document.querySelector('#shop [data-act="wear:hat_beanie"]')?.textContent === 'Wearing', undefined, { timeout: 2000 });
+    expect((await state(page)).pos.y).toBeCloseTo(before.pos.y, 1); // A bought, it did not jump
+    await snap(page, '80-pad-shop');
+    await tap(page, 1); // B closes it
+    await page.waitForSelector('#shop', { state: 'hidden', timeout: 2000 });
+    // D-pad down: the quest log; B closes it. Back: the map; Back again closes it. Start: settings.
+    await tap(page, 13);
+    await page.waitForSelector('#questlog', { state: 'visible', timeout: 2000 });
+    await tap(page, 1);
+    await page.waitForSelector('#questlog', { state: 'hidden', timeout: 2000 });
+    await tap(page, 8);
+    await page.waitForSelector('#map', { state: 'visible', timeout: 2000 });
+    await snap(page, '81-map');
+    expect(await page.evaluate(() => (document.querySelector('#map canvas') as HTMLCanvasElement).width)).toBeGreaterThan(400);
+    await tap(page, 8);
+    await page.waitForSelector('#map', { state: 'hidden', timeout: 2000 });
+    await tap(page, 9);
+    await page.waitForSelector('#settings-panel.show', { timeout: 2000 });
+    expect(await focused(page)).toBe('');
+    expect(await page.evaluate(() => document.querySelector('.pad-focus')?.tagName)).toBe('INPUT');
+    await tap(page, 1);
+    await page.waitForSelector('#settings-panel.show', { state: 'detached', timeout: 2000 });
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('pushing the cart still says who the parcel is for', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=900&parcels=sofa`);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    const s = await state(page) as unknown as { parcel: { pos: { x: number; z: number } } };
+    await teleport(page, s.parcel.pos.x, 0.92, s.parcel.pos.z + 1.4);
+    await page.waitForTimeout(400);
+    expect(await page.textContent('#prompt')).toContain('onto your cart');
+    await page.keyboard.press('KeyF');
+    await page.waitForTimeout(400);
+    const text = await page.textContent('#prompt');
+    expect(text).toContain('On your cart');
+    expect(text).toMatch(/Sofa.* for .+/);
+    await snap(page, '82-cart-prompt');
     expect(errors).toEqual([]);
     await page.close();
   });

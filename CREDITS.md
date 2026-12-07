@@ -22,3 +22,5 @@ Play-test 2: townsfolk faces, hair styles and figures (`src/render/face.ts`) are
 
 ## Audio
 All sound effects and the background music (pentatonic loop, sea waves, gull calls) are synthesised at runtime with the Web Audio API in `src/ui/audio.ts`. No audio files.
+
+Play-test fixes after M13 (the parcel models, activity props, the Grand Bridge and its lamps, the map) are built in code at runtime. No new third-party assets.
