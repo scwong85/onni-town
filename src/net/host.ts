@@ -45,8 +45,8 @@ export class HostSession implements Session {
     return this.world.state.players.filter((p) => p.active).map((p) => ({ id: p.id, name: p.name, rank: p.rank }));
   }
   get guestCount(): number { return this.peerPlayer.size; }
-  get queueStats(): { id: number; starved: number; dropped: number }[] {
-    return [...this.queues].map(([id, q]) => ({ id, starved: q.starved, dropped: q.dropped }));
+  get queueStats(): { id: number; starved: number; dropped: number; target: number }[] {
+    return [...this.queues].map(([id, q]) => ({ id, starved: q.starved, dropped: q.dropped, target: q.target }));
   }
   /** Rank and rank-test wishes of everyone in the room (for planning the next day). */
   get profiles(): { id: number; profile: Profile }[] {

@@ -168,7 +168,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
         p.scene.line += 1;
         if (p.scene.line >= p.scene.lineCount) p.scene = null;
       }
-    } else if (act?.kind === 'catch' && p.interactBuf > 0 && !(act.parcel.thrownBy === p.id && s.tick - act.parcel.thrownTick < THROW.selfCatchDelay)) {
+    } else if (act?.kind === 'catch' && (p.interactBuf > 0 || isDown(raw, Button.INTERACT)) && !(act.parcel.thrownBy === p.id && s.tick - act.parcel.thrownTick < THROW.selfCatchDelay)) {
       act.parcel.flying = false;
       act.parcel.vel = { x: 0, y: 0, z: 0 };
       act.parcel.holder = p.id;

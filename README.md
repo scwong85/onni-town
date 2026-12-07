@@ -28,7 +28,7 @@ Click **Invite friends** on the morning screen to copy a share link (`?room=CODE
 
 ## Co-op verbs (M4)
 
-- **Throw:** hold left mouse / right trigger, release to throw; a teammate in front is auto-aimed. **Catch:** Interact while it is in the air.
+- **Throw:** hold left mouse / right trigger, release to throw; a teammate in front is auto-aimed. **Catch:** press or hold Interact while it is in the air.
 - **Two-person parcels (sofa):** Interact to lift one end, a friend Interacts to grab the other; walk the same way. Drop with G / B.
 - **Boost:** stand still holding Interact; a friend who jumps next to you goes much higher.
 - Debug: `?parcels=cake,soup,sofa` chooses the day's parcels.
