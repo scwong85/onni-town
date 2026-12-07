@@ -20,7 +20,18 @@
     ]
    },
    "height": 0.95,
-   "build": 1.12
+   "build": 1.12,
+   "figure": "f",
+   "hairStyle": "bob",
+   "skirt": "#fffaf2",
+   "face": {
+    "eyes": "smile",
+    "brows": "arched",
+    "mouth": "grin",
+    "lashes": true,
+    "lips": "#d9707a",
+    "blush": true
+   }
   },
   "lines": [
    {
@@ -105,7 +116,16 @@
     }
    ],
    "height": 1.0,
-   "build": 1.2
+   "build": 1.2,
+   "figure": "m",
+   "hairStyle": "bald",
+   "face": {
+    "eyes": "dot",
+    "brows": "bushy",
+    "mouth": "flat",
+    "nose": true,
+    "wrinkles": true
+   }
   },
   "lines": [
    {
@@ -186,7 +206,19 @@
     }
    ],
    "height": 0.86,
-   "build": 1.05
+   "build": 1.05,
+   "figure": "f",
+   "hairStyle": "bob",
+   "skirt": "#8a6a8a",
+   "face": {
+    "eyes": "smile",
+    "brows": "thin",
+    "mouth": "cat",
+    "lashes": true,
+    "lips": "#c06070",
+    "wrinkles": true,
+    "blush": true
+   }
   },
   "lines": [
    {
@@ -261,7 +293,18 @@
     ]
    },
    "height": 1.05,
-   "build": 1.0
+   "build": 1.0,
+   "figure": "f",
+   "hairStyle": "ponytail",
+   "skirt": "#2f3f6f",
+   "face": {
+    "eyes": "round",
+    "iris": "#6b4423",
+    "brows": "thin",
+    "mouth": "smile",
+    "lashes": true,
+    "lips": "#c0405a"
+   }
   },
   "lines": [
    {
@@ -342,7 +385,15 @@
     }
    ],
    "height": 1.08,
-   "build": 1.1
+   "build": 1.1,
+   "figure": "m",
+   "hairStyle": "short",
+   "face": {
+    "eyes": "narrow",
+    "brows": "thick",
+    "mouth": "flat",
+    "nose": true
+   }
   },
   "lines": [
    {
@@ -417,7 +468,19 @@
     ]
    },
    "height": 0.95,
-   "build": 0.95
+   "build": 0.95,
+   "figure": "f",
+   "hairStyle": "long",
+   "skirt": "#e9a0b8",
+   "face": {
+    "eyes": "wide",
+    "iris": "#4f9a5a",
+    "brows": "thin",
+    "mouth": "grin",
+    "lashes": true,
+    "freckles": true,
+    "blush": true
+   }
   },
   "lines": [
    {
@@ -502,7 +565,16 @@
     }
    ],
    "height": 1.15,
-   "build": 0.88
+   "build": 0.88,
+   "figure": "m",
+   "hairStyle": "swept",
+   "face": {
+    "eyes": "narrow",
+    "brows": "arched",
+    "mouth": "smirk",
+    "nose": true,
+    "wrinkles": true
+   }
   },
   "lines": [
    {
@@ -577,7 +649,19 @@
     ]
    },
    "height": 0.92,
-   "build": 1.05
+   "build": 1.05,
+   "figure": "f",
+   "hairStyle": "braids",
+   "skirt": "#d9506a",
+   "face": {
+    "eyes": "round",
+    "iris": "#3d85c6",
+    "brows": "thin",
+    "mouth": "smile",
+    "lashes": true,
+    "freckles": true,
+    "blush": true
+   }
   },
   "lines": [
    {
@@ -658,7 +742,17 @@
     }
    ],
    "height": 1.12,
-   "build": 0.95
+   "build": 0.95,
+   "figure": "m",
+   "hairStyle": "crop",
+   "face": {
+    "eyes": "round",
+    "iris": "#3a2a2a",
+    "brows": "thick",
+    "mouth": "flat",
+    "nose": true,
+    "stubble": true
+   }
   },
   "lines": [
    {
@@ -734,7 +828,18 @@
     ]
    },
    "height": 1.0,
-   "build": 0.95
+   "build": 0.95,
+   "figure": "f",
+   "hairStyle": "long",
+   "skirt": "#3a2a2a",
+   "face": {
+    "eyes": "sleepy",
+    "iris": "#5a3a2a",
+    "brows": "arched",
+    "mouth": "smile",
+    "lashes": true,
+    "lips": "#b0405a"
+   }
   },
   "lines": [
    {
@@ -809,7 +914,18 @@
     ]
    },
    "height": 0.98,
-   "build": 1.0
+   "build": 1.0,
+   "figure": "f",
+   "hairStyle": "braids",
+   "skirt": "#a0784a",
+   "face": {
+    "eyes": "smile",
+    "brows": "thin",
+    "mouth": "grin",
+    "lashes": true,
+    "freckles": true,
+    "blush": true
+   }
   },
   "lines": [
    {
@@ -873,12 +989,24 @@
    },
    "extras": [
     {
-     "id": "goggles",
+     "id": "goggles_up",
      "color": "#2f2f3f"
     }
    ],
    "height": 1.06,
-   "build": 1.0
+   "build": 1.0,
+   "figure": "f",
+   "hairStyle": "ponytail",
+   "skirt": "#3d85c6",
+   "face": {
+    "eyes": "wide",
+    "iris": "#3d85c6",
+    "brows": "arched",
+    "mouth": "grin",
+    "lashes": true,
+    "lips": "#d9506a",
+    "blush": true
+   }
   },
   "lines": [
    {
@@ -948,7 +1076,15 @@
     }
    ],
    "height": 1.04,
-   "build": 1.28
+   "build": 1.28,
+   "figure": "m",
+   "hairStyle": "crop",
+   "face": {
+    "eyes": "smile",
+    "brows": "bushy",
+    "mouth": "grin",
+    "nose": true
+   }
   },
   "lines": [
    {
@@ -1017,7 +1153,16 @@
     }
    ],
    "height": 1.08,
-   "build": 1.08
+   "build": 1.08,
+   "figure": "m",
+   "hairStyle": "short",
+   "face": {
+    "eyes": "narrow",
+    "brows": "bushy",
+    "mouth": "flat",
+    "nose": true,
+    "wrinkles": true
+   }
   },
   "lines": [
    {
@@ -1080,7 +1225,19 @@
     ]
    },
    "height": 0.96,
-   "build": 0.95
+   "build": 0.95,
+   "figure": "f",
+   "hairStyle": "bob",
+   "skirt": "#5b8fc9",
+   "face": {
+    "eyes": "wide",
+    "iris": "#8b5e83",
+    "brows": "arched",
+    "mouth": "smile",
+    "lashes": true,
+    "lips": "#c0392b",
+    "freckles": true
+   }
   },
   "lines": [
    {
@@ -1149,7 +1306,17 @@
     }
    ],
    "height": 1.1,
-   "build": 1.12
+   "build": 1.12,
+   "figure": "m",
+   "hairStyle": "curly",
+   "face": {
+    "eyes": "round",
+    "iris": "#5a4a3a",
+    "brows": "thick",
+    "mouth": "smile",
+    "nose": true,
+    "stubble": true
+   }
   },
   "lines": [
    {
@@ -1212,7 +1379,19 @@
     ]
    },
    "height": 0.88,
-   "build": 0.95
+   "build": 0.95,
+   "figure": "f",
+   "hairStyle": "bob",
+   "skirt": "#7fb069",
+   "face": {
+    "eyes": "wide",
+    "iris": "#c27c3c",
+    "brows": "worried",
+    "mouth": "o",
+    "lashes": true,
+    "freckles": true,
+    "blush": true
+   }
   },
   "lines": [
    {

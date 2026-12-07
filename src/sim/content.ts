@@ -26,6 +26,9 @@ export interface NpcDef {
     hair: string; coat: string; skin: string;
     /** Headwear (render only), face extras, and body height/width multipliers: so townsfolk read apart. */
     hat?: { id: string; colors: string[] }; extras?: { id: string; color?: string }[]; height?: number; build?: number;
+    /** Render only: woman or man (skirt or broad shoulders), hair style, face (see render/face.ts). */
+    figure?: 'f' | 'm'; hairStyle?: string; skirt?: string; scarf?: string;
+    face?: { eyes: string; iris?: string; brows?: string; mouth?: string; lashes?: boolean; lips?: string; freckles?: boolean; blush?: boolean; nose?: boolean; wrinkles?: boolean; stubble?: boolean };
   };
   /** Only in town once this place is restored. */
   requires?: string;

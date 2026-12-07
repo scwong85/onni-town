@@ -648,6 +648,11 @@ describe('Play-test fixes: camera, townsfolk, senders', () => {
     await page.waitForTimeout(200);
     if ((await cam(page)).locked) {
       await page.mouse.move(300, 300, { steps: 6 });
+      // Headless Chromium sometimes grants the lock but reports movementX 0 for synthetic moves (about 1 run
+      // in 2 here); then send the locked mouse's movement directly, which still goes through the game's handler.
+      if (Math.abs((await cam(page)).yaw - y2) < 1e-6) {
+        await page.evaluate(() => window.dispatchEvent(new MouseEvent('mousemove', { movementX: -150, movementY: 0 })));
+      }
       expect(Math.abs((await cam(page)).yaw - y2)).toBeGreaterThan(0.1);
     }
     await page.keyboard.press('KeyV');

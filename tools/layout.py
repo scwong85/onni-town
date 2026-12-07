@@ -42,6 +42,15 @@ def building(kind, x, z, rot=0, y=0.0):
     prop(kind, x, z, rot, y=y, collide=FOOT[kind])
     if y:
         colliders[-1]['pos'][1] += y
+    # the doorstep in front of the door (local +z): a landing level with the 0.5 m plinth, then a 0.25 m step,
+    # both low enough for the character controller's autostep (0.3 m)
+    a = math.radians(rot)
+    face = FOOT[kind][1] / 2
+    for out, (w, h, d) in ((0.25, (1.7, 0.5, 0.5)), (0.75, (1.9, 0.25, 0.5))):
+        cx, cz = x + math.sin(a) * (face + out), z + math.cos(a) * (face + out)
+        if 45 < abs(rot) % 180 < 135:
+            w, d = d, w
+        colliders.append({'pos': [round(cx, 2), round(y + h / 2, 2), round(cz, 2)], 'size': [w, h, d], 'step': True})
     if kind in CHIM:
         w, d, fl = CHIM[kind]
         top = 0.5 + 2.5 * fl
@@ -211,7 +220,8 @@ for x, z, r in boats:
 for x, z in [(-8, -20.4), (9, -20.4), (-20, 38), (20, 38)]:
     prop('crate_stack', x, z, rng.uniform(0, 360), collide=(2.8, 1.6, 1.4))
 
-# ---- ambient villagers: closed loops of waypoints (x, z); avoid buildings; walked in the renderer only
+# ---- ambient villagers (sim/crowd.ts): waypoints (x, z) they stroll through. These are only anchors: route_crowd()
+# below routes between them around everything solid, so a passer-by never walks through a lamp, a stall or a townsperson.
 def loop(cx, cz, rx, rz, n=14, phase=0):
     return [[round(cx + rx * math.cos(2 * math.pi * i / n + phase), 1), round(cz + rz * math.sin(2 * math.pi * i / n + phase), 1)] for i in range(n)]
 
@@ -220,8 +230,10 @@ crowd += [
     {'path': loop(0, 29, 9.5, 8.5), 'speed': 1.0, 'phase': 0.2}, {'path': loop(0, 29, 9.5, 8.5), 'speed': 1.0, 'phase': 0.7},
     {'path': [[-18, 24], [-12, 22], [-6, 23], [-12, 26]], 'speed': 0.9, 'phase': 0.0},
     {'path': [[14, 22], [18, 22], [16, 26], [12, 26]], 'speed': 0.8, 'phase': 0.3},
-    {'path': [[-26, -21], [26, -21]], 'speed': 1.5, 'phase': 0.0, 'pingpong': True},
-    {'path': [[24, -21], [-24, -21]], 'speed': 1.2, 'phase': 0.4, 'pingpong': True},
+    # (the strip behind the north row is too narrow to stroll, and the lane in front of its doors would put a
+    # watcher on Aino's and Halla's doorsteps all day, so these two walk the west and east lawns)
+    {'path': [[-42, 4], [-42, 44]], 'speed': 1.5, 'phase': 0.0, 'pingpong': True},
+    {'path': [[42, 44], [42, 4]], 'speed': 1.2, 'phase': 0.4, 'pingpong': True},
     {'path': [[-24, -39], [24, -39]], 'speed': 1.4, 'phase': 0.1, 'pingpong': True},
     {'path': [[22, -39], [-22, -39]], 'speed': 1.0, 'phase': 0.6, 'pingpong': True},
     {'path': [[-28, 0], [-28, 40]], 'speed': 1.3, 'phase': 0.3, 'pingpong': True},
@@ -266,7 +278,6 @@ while len(scatter) < 2300 and tries < 40000:
     if free(x, z):
         scatter.append([round(x, 1), round(z, 1), 1 if rng.random() < 0.28 else 0, rng.randrange(4)])
 
-json.dump({'scatter': scatter, 'props': props, 'colliders': colliders, 'emitters': emitters, 'crowd': crowd, 'ducks': ducks}, open('src/data/town.json', 'w'), indent=0, separators=(',', ':'))
 
 # ---- tag the level boxes with materials; add visual-only paths and canal lips
 lv = json.load(open('src/data/testIsland.json'))
@@ -316,10 +327,10 @@ lv['npcs'] = [
     {'id': 'aino_baker', 'pos': [0, 0, -9]}, {'id': 'old_bram', 'pos': [-14, 0, -12]}, {'id': 'mrs_pip', 'pos': [0, 0, -52]},
     {'id': 'halla_post', 'pos': [12.5, 0, -11.5]}, {'id': 'eino_fisher', 'pos': [5.8, 0, -21.3]}, {'id': 'saga_florist', 'pos': [-13.5, 0, 21]},
     {'id': 'ilmari_clock', 'pos': [0, 0, -90]}, {'id': 'kaisu_knit', 'pos': [38, 2.4, -95.5]}, {'id': 'vesa_teacher', 'pos': [-18.5, 0, -82]},
-    {'id': 'noora_barista', 'pos': [14, 0, -52.5]},
-    {'id': 'liisa_hill', 'pos': [70, HILL_T1, -19.3]}, {'id': 'tove_skier', 'pos': [94, HILL_T3, -35.6]},
+    {'id': 'noora_barista', 'pos': [14, 0, -51.9]},
+    {'id': 'liisa_hill', 'pos': [70, HILL_T1, -18.7]}, {'id': 'tove_skier', 'pos': [94, HILL_T3, -35.0]},
     {'id': 'pekka_sauna', 'pos': [84, HILL_T2, -20.4]}, {'id': 'aarne_keeper', 'pos': [-84, CLIFF, -60]},
-    {'id': 'meri_painter', 'pos': [-62, 0, -18]}, {'id': 'olli_ferry', 'pos': [20, 0, 69.5]}, {'id': 'sanni_island', 'pos': [-10, 0, 94.4]},
+    {'id': 'meri_painter', 'pos': [-62, 0, -18]}, {'id': 'olli_ferry', 'pos': [20, 0, 69.5]}, {'id': 'sanni_island', 'pos': [-10, 0, 95.1]},
 ]
 lv['spots'] = [[x, y, z] for x, y, z in [
     (-3, 0, 9), (3, 0, 9), (0, 0, 17), (-20, 0, 10), (20, 0, 10), (-24, 0, 35), (24, 0, 35), (-38, 0, -8), (38, 0, -8), (-40, 0, 24),
@@ -386,5 +397,114 @@ for a in lv['npcs']:
     for b in lv['npcs']:
         if a is not b:
             assert math.hypot(a['pos'][0] - b['pos'][0], a['pos'][2] - b['pos'][2]) > 7, (a['id'], b['id'])
+
+# ---- route the passers-by around everything solid on any day (market stalls, bridge barriers, townsfolk and the
+# parcels waiting with them), on open ground (not the canal). A* on a 0.25 m grid, then shortcut by line of sight.
+WALKER_R = 0.5   # body radius (0.35) plus a margin
+MARKET_STALLS = [(-12, 35), (-6, 35), (6, 35), (12, 35), (-6, 21.5), (6, 21.5)]  # mirrors sim/dayplan.ts
+def crowd_obstacles():
+    obs = []  # axis-aligned rectangles (cx, cz, half w, half d)
+    for c in colliders:
+        bot, top = c['pos'][1] - c['size'][1] / 2, c['pos'][1] + c['size'][1] / 2
+        if top > 0.05 and bot < 1.8:
+            obs.append((c['pos'][0], c['pos'][2], c['size'][0] / 2, c['size'][2] / 2))
+    for b in lv['boxes']:
+        if b.get('visual'):
+            continue
+        bot, top = b['pos'][1] - b['size'][1] / 2, b['pos'][1] + b['size'][1] / 2
+        if top > 0.05 and bot < 1.8:
+            obs.append((b['pos'][0], b['pos'][2], b['size'][0] / 2, b['size'][2] / 2))
+    for n in lv['npcs']:
+        obs.append((n['pos'][0], n['pos'][2], 0.35, 0.35))
+        for h in n['handoff']:
+            obs.append((h[0], h[2], 0.35, 0.35))
+    for x, z in MARKET_STALLS:
+        obs.append((x, z, 1.55, 0.8))
+    for z in (-22.6, -35.4):
+        obs.append((42, z, 3, 0.15))
+    for x, _, z in springboards:
+        obs.append((x, z, 0.9, 0.9))
+    return obs
+OBS = crowd_obstacles()
+GROUND = [b for b in lv['boxes'] if not b.get('visual') and abs(b['pos'][1] + b['size'][1] / 2) < 0.05]
+def walkable(x, z, r=WALKER_R):
+    if not any(abs(x - g['pos'][0]) <= g['size'][0] / 2 - r and abs(z - g['pos'][2]) <= g['size'][2] / 2 - r for g in GROUND):
+        return False  # off the ground (the canal, the void) or too near its edge
+    return all(not (abs(x - cx) < hw + r and abs(z - cz) < hd + r) for cx, cz, hw, hd in OBS)
+def seg_clear(a, b, r=WALKER_R):
+    n = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1))
+    return all(walkable(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, r) for i in range(n + 1))
+CELL = 0.25
+def route(a, b):
+    import heapq
+    snap = lambda p: (round(p[0] / CELL), round(p[1] / CELL))
+    def nearest_free(p):
+        i, j = snap(p)
+        for rad in range(0, 40):
+            for di in range(-rad, rad + 1):
+                for dj in range(-rad, rad + 1):
+                    if max(abs(di), abs(dj)) == rad and walkable((i + di) * CELL, (j + dj) * CELL):
+                        return (i + di, j + dj)
+        raise AssertionError(('no free ground near', p))
+    s, g = nearest_free(a), nearest_free(b)
+    lo_i, hi_i = min(s[0], g[0]) - 120, max(s[0], g[0]) + 120
+    lo_j, hi_j = min(s[1], g[1]) - 120, max(s[1], g[1]) + 120
+    free_cache = {}
+    def free(c):
+        if c not in free_cache:
+            free_cache[c] = lo_i <= c[0] <= hi_i and lo_j <= c[1] <= hi_j and walkable(c[0] * CELL, c[1] * CELL)
+        return free_cache[c]
+    h = lambda c: math.hypot(c[0] - g[0], c[1] - g[1])
+    openq, came, cost = [(h(s), s)], {s: None}, {s: 0.0}
+    while openq:
+        _, c = heapq.heappop(openq)
+        if c == g:
+            break
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            nb = (c[0] + di, c[1] + dj)
+            if not free(nb) or (di and dj and not (free((c[0] + di, c[1])) and free((c[0], c[1] + dj)))):
+                continue
+            nc = cost[c] + math.hypot(di, dj)
+            if nc < cost.get(nb, 1e18):
+                cost[nb], came[nb] = nc, c
+                heapq.heappush(openq, (nc + h(nb), nb))
+    assert g in came, ('no route for a passer-by', a, b)
+    cells = []
+    c = g
+    while c is not None:
+        cells.append((c[0] * CELL, c[1] * CELL))
+        c = came[c]
+    cells.reverse()
+    out = [cells[0]]  # string-pull: keep the farthest point still in line of sight
+    k = 0
+    while k < len(cells) - 1:
+        m = len(cells) - 1
+        while m > k + 1 and not seg_clear(cells[k], cells[m]):
+            m -= 1
+        out.append(cells[m])
+        k = m
+    return [[round(x, 2), round(z, 2)] for x, z in out]
+def route_crowd(w):
+    anchors, pp = w['path'], w.get('pingpong')
+    pairs = len(anchors) - 1 if pp else len(anchors)
+    path = []
+    for k in range(pairs):
+        leg = route(anchors[k], anchors[(k + 1) % len(anchors)])
+        path += leg if not path else leg[1:]
+    if not pp and len(path) > 1 and path[-1] == path[0]:
+        path.pop()
+    # drop points that sit on a straight line (or repeat)
+    out = []
+    for p in path:
+        if out and p == out[-1]:
+            continue
+        out.append(p)
+    w['path'] = out
+    n = len(out) - 1 if pp else len(out)
+    for k in range(n):
+        assert seg_clear(out[k], out[(k + 1) % len(out)], WALKER_R - 0.05), ('passer-by walks through something', out[k])
+for w in crowd:
+    route_crowd(w)
+json.dump({'scatter': scatter, 'props': props, 'colliders': colliders, 'emitters': emitters, 'crowd': crowd, 'ducks': ducks}, open('src/data/town.json', 'w'), indent=0, separators=(',', ':'))
 json.dump(lv, open('src/data/testIsland.json', 'w'), indent=1)
 print(len(props), 'props', len(colliders), 'colliders', len(emitters), 'chimneys')

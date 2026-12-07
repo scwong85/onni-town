@@ -16,7 +16,7 @@ describe('running is smooth', () => {
 
   // Open ground for each path (the town has houses and props around; tools/layout.py places them).
   const starts: Record<string, [number, number]> = {
-    forward: [-44, 22], diagonal: [-32, 34], sideways: [-44, -14], weaving: [-44, 22], circling: [-44, -6],
+    forward: [-44, 22], diagonal: [-32, 34], sideways: [-44, -12.5], weaving: [-44, 22], circling: [-44, -6],
   };
   for (const [name, input] of Object.entries(paths)) {
     it(`never stalls while running ${name} on flat ground`, async () => {

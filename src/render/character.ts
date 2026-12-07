@@ -3,6 +3,7 @@ import { CAPSULE_CENTER_Y } from '../sim/physics';
 import type { ViewPlayer } from '../sim/view';
 import { Animator } from './animator';
 import type { Assets } from './assets';
+import { FACE_MESHES, HAIR_MESHES, makeFace, makeFigure, makeHair, type Face, type HairStyle } from './face';
 import type { Kit } from './kit';
 
 export interface Outfit {
@@ -14,6 +15,10 @@ export interface Outfit {
   extras?: { id: string; color?: string }[];
   /** Body proportions: height and width multipliers (1 = the courier). */
   height?: number; build?: number;
+  /** Townsfolk and passers-by: their own face, hair style and figure (see face.ts); the courier keeps the modelled ones. */
+  face?: Face; hairStyle?: HairStyle; figure?: 'f' | 'm';
+  /** Skirt colour (figure 'f'). */
+  skirt?: string;
 }
 
 /**
@@ -44,6 +49,16 @@ export class Character {
     kit.skin(model, overrides, 1);
     this.group.add(body);
     const n = (name: string) => model.getObjectByName(name)!;
+    const hide = (names: string[]) => { for (const name of names) { const o = model.getObjectByName(name); if (o) o.visible = false; } };
+    if (outfit.face) {
+      hide(FACE_MESHES);
+      n('Head').add(makeFace(kit, outfit.face, outfit.hair ?? '#4a3b5c', outfit.skin ?? '#ffd9c0'));
+    }
+    if (outfit.hairStyle) {
+      hide(HAIR_MESHES);
+      n('Head').add(makeHair(kit, outfit.hairStyle, outfit.hair ?? '#4a3b5c'));
+    }
+    if (outfit.figure) n('root').add(makeFigure(kit, outfit.figure, outfit.coat ?? '#f2a65a', outfit.skirt));
     if (outfit.hat) n('Head').add(makeHat(kit, outfit.hat.id, outfit.hat.colors));
     for (const e of outfit.extras ?? []) n('Head').add(makeExtra(kit, e.id, e.color));
     const umbrella = n('Umbrella');
@@ -126,7 +141,8 @@ function makeHat(kit: Kit, id: string, colors: string[]): THREE.Object3D {
     add(new THREE.SphereGeometry(0.47, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), a, 0, 0.22, -0.04);
     add(new THREE.CylinderGeometry(0.62, 0.7, 0.06, 20), a, 0, 0.24, -0.1);
   } else if (id === 'headscarf') {
-    add(new THREE.SphereGeometry(0.5, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.6).scale(1, 0.95, 1.02), a, 0, 0.06, -0.06);
+    // tied back off the face: tilt the cap backwards so its front edge sits on the hairline
+    add(new THREE.SphereGeometry(0.5, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1, 0.95, 1.02), a, 0, 0.1, -0.08).rotation.x = -0.55;
     add(new THREE.SphereGeometry(0.12, 8, 6), b, 0, -0.02, -0.52);
   } else if (id === 'bun') {
     add(new THREE.SphereGeometry(0.2, 12, 8), a, 0, 0.5, -0.24);
@@ -163,6 +179,12 @@ function makeExtra(kit: Kit, id: string, color = '#3a2a2a'): THREE.Object3D {
     }
     add(new THREE.BoxGeometry(0.12, 0.022, 0.02), color, 0, -0.07, 0.445, false);
     if (goggles) add(new THREE.TorusGeometry(0.45, 0.03, 6, 28), color, 0, -0.075, 0, false).rotation.x = Math.PI / 2;
+  } else if (id === 'goggles_up') { // ski goggles pushed up onto the forehead
+    for (const sx of [-1, 1]) {
+      add(new THREE.TorusGeometry(0.1, 0.035, 6, 16), color, sx * 0.17, 0.25, 0.37, false).rotation.set(-0.6, sx * 0.3, 0);
+      add(new THREE.CircleGeometry(0.085, 14), '#9fd3f0', sx * 0.17, 0.255, 0.375, false).rotation.set(-0.6, sx * 0.3, 0);
+    }
+    add(new THREE.TorusGeometry(0.47, 0.028, 6, 28), color, 0, 0.2, 0, false).rotation.x = Math.PI / 2 - 0.25;
   } else if (id === 'beard') {
     add(new THREE.SphereGeometry(0.3, 14, 10).scale(1.1, 0.85, 0.6), color, 0, -0.33, 0.26);
     add(new THREE.BoxGeometry(0.26, 0.06, 0.06), color, 0, -0.2, 0.42, false);

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07 — Play-test fixes 2: faces, passers-by, doorsteps
+From the user's second play test (plan in `docs/plans/playtest-2.md`).
+- Faces and figures: townsfolk and passers-by get their own faces (eye style and colour, brows, mouth, lashes, lips, freckles, blush, nose, wrinkles, stubble), one of 10 hair styles, and a woman's or man's figure (skirt; broad shoulders and collar), built at runtime in `src/render/face.ts` from `npcs.json` (`look.figure`, `hairStyle`, `skirt`, `face`). Passers-by alternate women and men and vary by index. Tove's goggles are pushed up onto her forehead, and Pekka's headscarf no longer covers his face.
+- Passers-by no longer walk through things: `tools/layout.py` routes them (A*, then line-of-sight shortcuts) around buildings, props, doorsteps, townsfolk, the parcels waiting with them, market stalls, bridge barriers and springboards, on ground only, and fails if any segment crosses something. The two canal-promenade walkers now stroll the west and east lawns.
+- Doorsteps are solid: each door has a landing level with the plinth and a low step you can walk up (`tools/blender/town.py`, `town.glb` rebuilt, 2 colliders per building, 241 → 333 colliders). Noora, Liisa, Tove and Sanni stand a little further out.
+- Tests: 161 Vitest (new `playtest2.test.ts`: walkers clear of every solid box on the busiest day and off the water, clear of hand-off slots, a doorstep per building, a courier climbs onto one). The smooth-running test's sideways start moved off a new doorstep.
+- Not verified by me: how the faces read at normal camera distance on a real GPU, and whether the routed walkers' turns look natural.
+
 ## 2026-12-07 — Play-test fixes: camera, townsfolk, collisions, senders
 From the user's play test. Not a milestone; plan agreed in chat (townsfolk hand parcels over), written up in `docs/plans/playtest-1.md`.
 - Free camera: it only orbited while right-dragging, the right stick still snapped in 45° steps, and C both toggled it and dashed (so every dash flipped the camera). Now V toggles it; clicking the game captures the mouse (Esc frees it) so moving the mouse looks around; right-drag still works; the right stick looks smoothly.
