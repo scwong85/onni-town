@@ -788,3 +788,35 @@ describe('M11 living town', () => {
     await h.page.close(); await g.page.close();
   });
 });
+
+describe('M12 endless days and a purse', () => {
+  it('the purse shows Coins, mail keeps arriving, and a closed district says how to open it', async () => {
+    const { page, errors } = await open(`${BASE}?seed=12&day=900`);
+    await page.evaluate(() => localStorage.removeItem('onni.save'));
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    await page.waitForSelector('#purse', { state: 'visible', timeout: 3000 });
+    expect(await page.textContent('#purse')).toMatch(/🪙\s*\d+.*today \+0/);
+    const dawn = await page.evaluate(() => (window as any).__onni.view().plan.parcels.length);
+    // Mid-morning with the dawn mail done (new mail only comes when few parcels are waiting).
+    await page.evaluate(() => {
+      const st = (window as any).__onni.world.state;
+      st.tick = Math.round(0.2 * 900 * 60);
+      for (const q of st.parcels) q.delivered = true;
+    });
+    await page.waitForFunction(() => /Mail boat in|to send/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 15_000 });
+    await snap(page, '60-mail-toast');
+    expect(await page.evaluate(() => (window as any).__onni.view().plan.parcels.length)).toBeGreaterThan(dawn);
+    // The rope line into Old Town (rank 2) with its sign.
+    const gate: number[] = await page.evaluate(() => (window as any).__onni.level.districts.find((d: any) => d.id === 'oldtown').gates[0]);
+    expect(await page.evaluate(() => (window as any).__onni.view().plan.open)).not.toContain('oldtown');
+    await teleport(page, gate[0]! + (gate[3] ? 4 : 2.2), 0.92, gate[2]! + (gate[3] ? 2.2 : 4));
+    await page.waitForTimeout(800);
+    await snap(page, '61-gate-sign');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});

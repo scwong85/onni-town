@@ -133,6 +133,7 @@ export class GuestSession implements Session {
         this.events.push(e);
         if (e.type === 'delivered') this.deliveries.push(e.record);
         else if (e.type === 'bond') this.bonds.push(e.bond);
+        else if (e.type === 'mail' && this.plan && e.uid === this.plan.parcels.length) this.plan.parcels.push(e.parcel);
         else if (e.type === 'sunset') this.ended = true;
         else if (e.type === 'shared') this.shared.push(e.stampId);
         else if (e.type === 'draft' && e.playerId === this.localId) this.drafts.push({ round: e.round, offers: [...e.offers] });
@@ -198,7 +199,7 @@ export class GuestSession implements Session {
         condition: s?.condition ?? 1, temperature: s?.temperature ?? getParcelDef(info.defId).startTemp ?? 0.5,
         holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, cart: s?.cart ?? false, withSender: s?.withSender ?? false,
         delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === uid),
-        pos: s?.pos ?? { x, y, z }, late: Boolean(info.late), forPlayer: info.forPlayer ?? -1,
+        pos: s?.pos ?? { x, y, z }, late: Boolean(info.late), forPlayer: info.forPlayer ?? -1, ...(info.streamed ? { streamed: true } : {}),
       };
     });
     const players: ViewPlayer[] = [];

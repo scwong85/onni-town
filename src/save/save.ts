@@ -128,7 +128,7 @@ export function applyDay(
   }
   if (host) {
     s.town.day += 1;
-    s.town.lateMail = day.parcels.filter((p) => !p.delivered && p.defId !== 'rank_letter').map((p) => ({ defId: p.defId, recipientId: p.recipientId }));
+    s.town.lateMail = day.parcels.filter((p) => !p.delivered && !p.streamed && p.defId !== 'rank_letter').map((p) => ({ defId: p.defId, recipientId: p.recipientId }));
   }
   s.stats.days += 1;
   s.stats.deliveries += day.deliveries.filter((d) => d.playerId === localId).length;

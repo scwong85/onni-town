@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-07 — M12 Endless days and a purse
+First milestone of the agreed enrichment roadmap (`docs/plans/roadmap-enrichment.md`; it supersedes `docs/plans/M12-busy-days.md`).
+- Mail never runs out: the day's dawn parcels are unchanged, and a mail stream (`plan.stream`, its own random stream from the day seed) tops up the waiting mail whenever fewer than `mailTarget` parcels are undelivered (3 + couriers + half the team's rank above 1). The first arrives about 25 s in, then one every 18–36 s (scaled to the day length), until 93 % of the day. Each waits at its sender's counter, or at the post office when the counter is full or it came on the mail boat. A toast says who has something to send. The day still ends at sunset; mail that arrived during the day and is left over is not late mail.
+- Due times: urgent dawn parcels are due at noon, and some stream parcels a few minutes after they arrive. They show as marks on the sun clock and in the prompt. On time doubles the tip and adds 1 Warmth; late costs a star.
+- Chain bonus: a delivery within 30 s of your last builds a streak, ×1.2 per step up to ×2 tips.
+- Purse: Coins (saved plus today's tips) under the Stamps, with a "+12" pop on each delivery and the chain bar. The results screen breaks the tips down (golden hour, due time, chain).
+- Closed districts: a sign over each gate says how to open it ("🔒 Old Town · opens at rank 2 · Courier (10 Warmth + evening test)").
+- Network: the host sends each arrival as a `mail` event; snapshots leave out parcels delivered more than 2 s ago, so they stay small on long days. Protocol v7. No save change.
+- Tests: 184 Vitest (new `m12-mail.test.ts`: mail still waiting 13 minutes into a solo 900 s day with every parcel delivered as it comes, the purse equals the Coins saved, the same stream every time, nothing after 93 % of the day, guest and host agree on every arrival over a lossy link, due on time and late, chain and tip parts) and a Playwright check (purse, a mail toast, the gate sign).
+- Not verified by me: pacing on a real day by hand (is 18–36 s between arrivals cozy or busy?), and how the gate sign reads at a distance.
+
+## 2026-12-07 — Play-test fixes 3
+From the user's third play test (walking looks natural; the far-off lights are gone).
+- The interaction prompt ("Deliver to …") was hidden under the Stamp draft cards whenever a draft was waiting, which happens every third delivery. With a cart or a second parcel it was easy to have one pending, so the prompt seemed missing. The prompt now sits bottom-left, above the cards. On touch screens it stays at the top centre.
+- The courier's modelled blush is hidden (it looked artificial). Townsfolk keep their own faces.
+
 ## 2026-12-07 — M11 Living town: routines and conversations
 Plan `docs/plans/M11-living-town.md`, agreed with the user (counter, friendship, reply choices, difficulty curve next).
 - Routines: the 17 townsfolk go about their day (`src/data/routines.json`: 32 haunts, 3–6 stops each, some only on market day, in snow, with the café restored, or by chance from the seed). `tools/layout.py` routes every walk a routine can make (40 routes) around everything solid and checks the haunts; everyone has stopped walking before the last tenth of the day. `sim/routines.ts` gives each person's position as a pure function of the day's schedule and sim time, so host and guests agree without sending positions. Nobody walks into a district the team hasn't opened.

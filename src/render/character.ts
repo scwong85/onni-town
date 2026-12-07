@@ -50,6 +50,8 @@ export class Character {
     this.group.add(body);
     const n = (name: string) => model.getObjectByName(name)!;
     const hide = (names: string[]) => { for (const name of names) { const o = model.getObjectByName(name); if (o) o.visible = false; } };
+    // The modelled blush read as artificial on the courier (play test 3): townsfolk opt into their own.
+    hide(['Head__blush']);
     if (outfit.face) {
       hide(FACE_MESHES);
       n('Head').add(makeFace(kit, outfit.face, outfit.hair ?? '#4a3b5c', outfit.skin ?? '#ffd9c0'));

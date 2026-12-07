@@ -40,6 +40,12 @@ export interface PlannedParcel {
   forPlayer?: number;
   /** The townsperson who hands it over (it waits at their hand-off spot until a courier receives it). */
   senderId?: string;
+  /** Wanted by this fraction of the day: on time earns a bonus, late costs a star (M12). */
+  due?: number;
+  /** Stream parcels: due this many seconds after it arrives (turned into `due` on arrival). */
+  dueIn?: number;
+  /** Arrived during the day (M12): left over at sunset, it is not carried over as late mail. */
+  streamed?: boolean;
 }
 
 /** Everything about a day that the seed decides. Plain data: the host sends it to guests as is. */
@@ -67,7 +73,16 @@ export interface DayPlan {
   shortcuts: string[];
   /** Townsfolk routines for the day (M11). Absent: everyone stays at their door (fixed test days, older plans). */
   schedule?: Record<string, Stop[]>;
+  /**
+   * The mail stream (M12): parcels that arrive during the day, in this order, whenever fewer than `mailTarget`
+   * are waiting. On arrival the host appends one to `parcels` (its uid is its index there). Absent: no stream.
+   */
+  stream?: PlannedParcel[];
+  mailTarget?: number;
 }
+
+/** Mail stream pacing (seconds, at a 900 s day; shorter days scale down). */
+export const MAIL = { firstAfter: 25, gapMin: 18, gapMax: 36, lastFraction: 0.93 } as const;
 
 export interface PlanOptions {
   seed: number; players: number; dayNumber?: number; restored?: readonly string[];
@@ -180,7 +195,10 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const add = (d: ParcelDef, fallback: () => [number, number, number]) => {
     const s = senderFor(d);
     const spawn = s?.spawn ?? fallback();
-    parcels.push({ defId: d.id, recipientId: recipientFor(spawn, d, s?.id), spawn, ...(s ? { senderId: s.id } : {}) });
+    parcels.push({
+      defId: d.id, recipientId: recipientFor(spawn, d, s?.id), spawn, ...(s ? { senderId: s.id } : {}),
+      ...(d.traits.includes('urgent') ? { due: 0.5 } : {}),
+    });
   };
   for (let i = 0; i < scale.duo; i++) add(draw(duos), () => duoSpots[di++ % duoSpots.length]!);
   for (let i = 0; i < scale.parcels - scale.duo; i++) add(draw(singles), () => spots[si++ % spots.length]!);
@@ -190,7 +208,39 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     starsForThree: scale.starsForThree, parcels, restored, drafts: true, pet: players === 1, petKind: o.petKind ?? 'seal',
     open, shortcuts,
     schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
+    stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements),
+    mailTarget: 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
   };
+}
+
+/**
+ * The day's mail stream: what arrives, from whom, for whom, in order. Its own random stream, so it never
+ * changes the dawn parcels. Where a parcel waits is decided on arrival (the first free hand-off slot).
+ */
+function planStream(
+  seed: number, players: number, pool: readonly ParcelDef[], inTown: readonly string[],
+  placements: ReadonlyMap<string, { handoff?: readonly (readonly number[])[] }>,
+): PlannedParcel[] {
+  const rng = mulberry32(hashSeed(seed, 0x57e4));
+  const senders = inTown.filter((id) => (placements.get(id)?.handoff ?? []).length > 0);
+  const out: PlannedParcel[] = [];
+  let lastTo = '';
+  const n = 30 + 15 * players;
+  for (let i = 0; i < n; i++) {
+    let d = pickWeighted(rng, pool, (x) => x.weight * (x.size === 'duo' ? 0.4 : 1));
+    if (d.size === 'duo' && players === 1 && rng() < 0.5) d = pickWeighted(rng, pool.filter((x) => x.size !== 'duo'), (x) => x.weight);
+    // From its usual senders when one is in town, else anyone (or the mail boat, a third of the time).
+    const usual = (d.senders ?? []).filter((id) => senders.includes(id));
+    const from = usual.length && rng() < 0.7 ? usual[Math.floor(rng() * usual.length)]! : rng() < 0.33 ? undefined : senders[Math.floor(rng() * senders.length)];
+    const fixed = d.requires && d.recipient && inTown.includes(d.recipient) && d.recipient !== from ? d.recipient : undefined;
+    const choices = inTown.filter((id) => id !== from && id !== lastTo);
+    const to = fixed ?? choices[Math.floor(rng() * choices.length)] ?? inTown[0]!;
+    lastTo = to;
+    const urgent = d.traits.includes('urgent');
+    const dueIn = urgent ? 150 : rng() < 0.25 ? 180 + Math.floor(rng() * 4) * 30 : undefined;
+    out.push({ defId: d.id, recipientId: to, spawn: [0, 0, 0], streamed: true, ...(from ? { senderId: from } : {}), ...(dueIn ? { dueIn } : {}) });
+  }
+  return out;
 }
 
 /** The fixed M2–M4 test days (`?parcels=`): clear, no event, no drafts, the parcels' own spawns and recipients. */
