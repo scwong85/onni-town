@@ -1,0 +1,46 @@
+[
+ {
+  "id": "cat",
+  "name": "Harbour cat",
+  "blurb": "Fetches parcels you threw that nobody caught.",
+  "cost": 600,
+  "carry": 0,
+  "fetch": true,
+  "speed": 7.5
+ },
+ {
+  "id": "seal",
+  "name": "Seal pup",
+  "blurb": "Carries one extra parcel.",
+  "cost": 800,
+  "carry": 1,
+  "speed": 7.5
+ },
+ {
+  "id": "pelican",
+  "name": "Pelican",
+  "blurb": "Carries one, and catches parcels you throw to it.",
+  "cost": 1200,
+  "carry": 1,
+  "catches": true,
+  "speed": 8
+ },
+ {
+  "id": "corgi",
+  "name": "Corgi",
+  "blurb": "Carries two, and sniffs out the way to their recipient.",
+  "cost": 1600,
+  "carry": 2,
+  "sniff": true,
+  "speed": 8
+ },
+ {
+  "id": "goat",
+  "name": "Goat",
+  "blurb": "Pulls a two-person parcel on its own, or carries one small.",
+  "cost": 2000,
+  "carry": 1,
+  "duo": true,
+  "speed": 6.5
+ }
+]

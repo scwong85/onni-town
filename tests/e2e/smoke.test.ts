@@ -434,7 +434,7 @@ describe('M5–M7 planned days, saves and the next day', () => {
     const pa = JSON.parse(await plan(a.page)), pb = JSON.parse(await plan(b.page));
     expect(pa.parcels.map((p: any) => p.defId)).not.toEqual(pb.parcels.map((p: any) => p.defId));
     expect(pa.weather).toBe('snow');
-    expect(await a.page.evaluate(() => (window as any).__onni.world.state.pet !== null)).toBe(true); // the solo seal pup
+    expect(await a.page.evaluate(() => (window as any).__onni.world.state.pets.length)).toBe(0); // a new courier has no pet (M13)
     // The Stamp draft opens as the day starts; key 1 picks the first card.
     await a.page.waitForSelector('#draft', { state: 'visible' });
     await snap(a.page, '21-draft');
@@ -521,8 +521,8 @@ describe('M8–M10: depth, growth and mobile', () => {
     cosmetics: { owned: [], equipped: {} }, town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
   };
 
-  it('M8: a Trainee\'s day stays in the Harbour; the outfitter sells a hat that the courier then wears', async () => {
-    const { page, errors } = await open(`${BASE}?seed=9&day=6`);
+  it('M8/M13: a Trainee\'s day stays in the Harbour; the outfitter in town sells a hat that the courier wears at once', async () => {
+    const { page, errors } = await open(`${BASE}?seed=9&day=60`);
     await setSave(page, { ...base, coins: 30 });
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -530,12 +530,21 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.waitForTimeout(500);
     const p = JSON.parse(await plan(page));
     expect(p.open).toEqual(['harbour']);
-    await page.waitForSelector('#results', { timeout: 30_000 });
-    await page.click('#play-again');
-    await page.waitForSelector('#evening');
-    await page.click('#buy-hat_beanie');
-    expect(await page.textContent('#wear-hat_beanie')).toBe('Wearing');
+    await page.keyboard.press('Digit1');
+    // Walk up to the outfitter's counter and shop (the day keeps going).
+    await teleport(page, -13.4, 0.92, -4);
+    await page.waitForTimeout(400);
+    expect(await page.textContent('#prompt')).toMatch(/Shop at .*outfitter/);
+    await page.keyboard.press('KeyF');
+    await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
+    await page.click('#shop [data-act="buy:hat_beanie"]');
+    expect(await page.textContent('#shop [data-act="wear:hat_beanie"]')).toBe('Wearing');
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].look.hat)).toBe('hat_beanie');
     await snap(page, '30-outfitter');
+    await teleport(page, -6, 0.92, 4);
+    await page.waitForTimeout(400);
+    expect(await page.isVisible('#shop')).toBe(false); // walked away
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     expect(await page.evaluate(() => (window as any).__onni.save().cosmetics.equipped.hat)).toBe('hat_beanie');
@@ -816,6 +825,58 @@ describe('M12 endless days and a purse', () => {
     await teleport(page, gate[0]! + (gate[3] ? 4 : 2.2), 0.92, gate[2]! + (gate[3] ? 2.2 : 4));
     await page.waitForTimeout(800);
     await snap(page, '61-gate-sign');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
+describe('M13 shops and pets', () => {
+  const v3 = (over: Record<string, unknown>) => ({
+    version: 3, name: 'Onni', rank: 2, rankTest: false, warmth: 0, coins: 3000, friendship: {},
+    cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: ['seal'], chosen: 'seal' },
+    town: { restored: [], day: 3, lateMail: [] }, stats: { days: 3, deliveries: 0, stars: 0 }, ...over,
+  });
+
+  it('the chosen pet comes along; gear bought mid-day works at once; a pet adopted today comes tomorrow', async () => {
+    const { page, errors } = await open(`${BASE}?seed=21&day=900`);
+    await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), v3({}));
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['seal']);
+    // Courier supply, by the post office.
+    await teleport(page, 16.4, 0.92, -4);
+    await page.waitForTimeout(400);
+    await page.keyboard.press('KeyF');
+    await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
+    expect(await page.isDisabled('#shop [data-act="buy:big_satchel"]')).toBe(true); // from rank 3
+    await page.click('#shop [data-act="buy:shoes"]');
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.walk)).toBeCloseTo(1.06);
+    await snap(page, '62-supply');
+    // The pet shop in Old Town.
+    await teleport(page, -22.4, 0.92, -52);
+    await page.waitForTimeout(500);
+    await page.keyboard.press('KeyF');
+    await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
+    await page.click('#shop [data-act="buy:corgi"]');
+    await page.click('#shop [data-act="pet:corgi"]');
+    expect(await page.textContent('#shop [data-act="pet:corgi"]')).toBe('Comes along');
+    await snap(page, '63-pet-shop');
+    const save = await page.evaluate(() => (window as any).__onni.save());
+    expect(save.gear).toEqual(['shoes']);
+    expect(save.pets).toEqual({ owned: ['seal', 'corgi'], chosen: 'corgi' });
+    expect(save.coins).toBe(3000 - 300 - 1600);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['seal']); // tomorrow
+    // Next morning: the corgi comes along.
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['corgi']);
+    await snap(page, '64-corgi');
     expect(errors).toEqual([]);
     await page.close();
   });

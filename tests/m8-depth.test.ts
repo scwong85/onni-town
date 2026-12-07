@@ -149,12 +149,12 @@ describe('M8 cosmetics', () => {
     s = buyCosmetic(s, 'hat_beret')!;
     expect(s.coins).toBe(25);
     expect(buyCosmetic(s, 'hat_beret')).toBeNull(); // already owned
-    expect(buyCosmetic(s, 'pet_cat')).toBeNull(); // too dear
+    expect(buyCosmetic(s, 'coat_rose')).toBeNull(); // too dear
     expect(lookOf(s)).toEqual({ hat: 'hat_beret' });
     expect(lookOf(equipCosmetic(s, 'hat_beret')!)).toEqual({}); // taking it off
     expect(equipCosmetic(s, 'coat_mint')).toBeNull(); // not owned
     // An equipped item that is not owned (a hand-edited save) is not worn.
-    expect(lookOf({ ...s, cosmetics: { owned: [], equipped: { hat: 'hat_flower', pet: 'pet_seal' } } })).toEqual({ pet: 'pet_seal' });
+    expect(lookOf({ ...s, cosmetics: { owned: [], equipped: { hat: 'hat_flower' } } })).toEqual({});
   });
 
   it('the host shares each courier\'s look in the roster, and the cat comes along on solo days', async () => {
@@ -162,6 +162,6 @@ describe('M8 cosmetics', () => {
     const host = new HostSession(w, { name: 'Onni', profile: { rank: 2, rankTest: false, look: { hat: 'hat_sailor', outfit: 'coat_plum' }, unlocks: ['stamp:clockwork'] } });
     expect(host.roster[0]).toMatchObject({ rank: 2, look: { hat: 'hat_sailor', outfit: 'coat_plum' } });
     expect(w.state.players[0]!.heartStamps).toEqual(['clockwork']);
-    expect(planDay({ seed: 1, players: 1, petKind: 'cat' }).petKind).toBe('cat');
+    expect(planDay({ seed: 1, players: 1, petKind: 'cat' }).pets).toEqual([{ owner: 0, kind: 'cat' }]);
   });
 });

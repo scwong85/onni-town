@@ -1,4 +1,4 @@
-import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, type ParcelDef } from './content';
+import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
 import { districtAt, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
 import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
@@ -63,10 +63,8 @@ export interface DayPlan {
   restored: string[];
   /** Stamp drafts happen (off for the fixed test days). */
   drafts: boolean;
-  /** Solo days bring the pet. */
-  pet: boolean;
-  /** Which pet the solo courier brought. */
-  petKind: 'seal' | 'cat';
+  /** Pets that came along today, one per courier at most (M13). */
+  pets: DayPet[];
   /** Districts open today (the room's best rank opens them); the Harbour is always open. */
   open: string[];
   /** Heart shortcuts anyone in the room has unlocked. */
@@ -94,8 +92,12 @@ export interface PlanOptions {
   teamRank?: number;
   /** Heart shortcuts unlocked by anyone in the room. */
   shortcuts?: readonly string[];
-  petKind?: 'seal' | 'cat';
+  /** Who brings which pet today (M13). Omitted: a solo courier brings `petKind` (default the seal pup), as before M13. */
+  pets?: readonly DayPet[];
+  petKind?: PetKind;
 }
+
+export interface DayPet { owner: number; kind: PetKind }
 
 /** Districts the given rank opens (the Harbour is always open). */
 export const openDistricts = (rank: number, level: Level = baseLevel): string[] =>
@@ -205,7 +207,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   return {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
     goldenFraction: event === 'lanterns' ? GOLDEN_FRACTION * 2 : GOLDEN_FRACTION,
-    starsForThree: scale.starsForThree, parcels, restored, drafts: true, pet: players === 1, petKind: o.petKind ?? 'seal',
+    starsForThree: scale.starsForThree, parcels, restored, drafts: true,
+    pets: o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : [],
     open, shortcuts,
     schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
     stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements),
@@ -247,7 +250,7 @@ function planStream(
 export function fixedPlan(seed: number, ids: readonly string[], rng: () => number, players = 1, level: Level = baseLevel): DayPlan {
   return {
     seed, dayNumber: 1, players, weather: 'clear', event: 'none', wind: { x: 0, z: 0 }, goldenFraction: GOLDEN_FRACTION,
-    starsForThree: SCALING[Math.max(1, Math.min(4, players))]!.starsForThree, restored: [], drafts: false, pet: false, petKind: 'seal',
+    starsForThree: SCALING[Math.max(1, Math.min(4, players))]!.starsForThree, restored: [], drafts: false, pets: [],
     open: openDistricts(MAX_RANK, level), shortcuts: [],
     parcels: ids.map((id) => {
       const def = getParcelDef(id);
@@ -286,10 +289,18 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   if (plan.event === 'bridge') {
     for (const z of [-22.6, -35.4]) out.push({ pos: [42, 0.6, z], size: [6, 1.2, 0.3], color: '#000000', hidden: true });
   }
+  // The shop counters (M13): a stall each, solid like the market stalls.
+  for (const sh of shopDefs) out.push({ pos: [sh.counter[0], sh.counter[1] + 0.55, sh.counter[2]], size: shopBoxSize(sh.rot), color: '#000000', hidden: true });
   return out;
 }
 /** A townsperson's collider (width, height, depth). */
 export const NPC_BODY: readonly [number, number, number] = [0.7, 1.7, 0.7];
+const shopBoxSize = (rot: number): [number, number, number] => (Math.abs(rot) % 180 === 90 ? [1.6, 1.1, 3.1] : [3.1, 1.1, 1.6]);
+/** Where a courier stands to shop: in front of the counter (the stall faces +z rotated by `rot`). */
+export const shopFront = (sh: { counter: readonly number[]; rot: number }): { x: number; y: number; z: number } => {
+  const a = (sh.rot * Math.PI) / 180;
+  return { x: sh.counter[0]! + Math.sin(a) * 1.6, y: sh.counter[1]!, z: sh.counter[2]! + Math.cos(a) * 1.6 };
+};
 export const MARKET_STALLS: readonly [number, number][] = [[-12, 35], [-6, 35], [6, 35], [12, 35], [-6, 21.5], [6, 21.5]];
 
 export const levelFor = (plan: BoxPlan, base: Level = baseLevel): Level => withBoxes(base, planBoxes(plan, base));

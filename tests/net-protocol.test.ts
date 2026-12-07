@@ -4,7 +4,7 @@ import { decodeInputs, decodeSnapshot, encodeInputs, encodeSnapshot, packetKind,
 import { Button } from '../src/sim/input';
 
 const snap = (over: Partial<Snapshot> = {}): Snapshot => ({
-  tick: 123456, day: 3, ended: false, pet: { pos: { x: 3.5, y: 0.2, z: -7.25 }, facing: 1.1, moving: true },
+  tick: 123456, day: 3, ended: false, pets: [{ owner: 2, pos: { x: 3.5, y: 0.2, z: -7.25 }, facing: 1.1, moving: true }, { owner: 0, pos: { x: 1, y: 0, z: 1 }, facing: 0, moving: false }],
   players: [0, 1, 2, 3].map((id) => ({
     id, ack: id * 1000 + 7, pos: { x: -12.34 + id, y: 3.21, z: 45.67 }, vel: { x: 5.5, y: -2, z: -3.25 }, facing: -1.2 + id * 0.7,
     mode: (['grounded', 'airborne', 'gliding', 'dashing'] as const)[id]!, grounded: id % 2 === 0, jumpHeldPrev: id === 2,
@@ -42,9 +42,11 @@ describe('snapshot encoding', () => {
     expect(b.parcels[1]!.pos.x).toBeCloseTo(-4.5, 1);
     expect(b.parcels[1]!.pet).toBe(true);
     expect(b.day).toBe(3);
-    expect(b.pet!.pos.z).toBeCloseTo(-7.25, 1);
-    expect(b.pet!.moving).toBe(true);
-    expect(decodeSnapshot(encodeSnapshot(snap({ pet: null }))).pet).toBeNull();
+    expect(b.pets).toHaveLength(2);
+    expect(b.pets[0]!.owner).toBe(2);
+    expect(b.pets[0]!.pos.z).toBeCloseTo(-7.25, 1);
+    expect(b.pets[0]!.moving).toBe(true);
+    expect(decodeSnapshot(encodeSnapshot(snap({ pets: [] }))).pets).toEqual([]);
   });
 
   it('stays well inside the ~5 KB/s per guest budget at 20 Hz', () => {

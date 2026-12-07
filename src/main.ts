@@ -9,8 +9,9 @@ import type { Session } from './net/session';
 import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
-import { applyDay, heartsOf, loadSave, lookOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
-import { shortcutsOf } from './sim/content';
+import { applyDay, heartsOf, loadSave, lookOf, petOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { isPetKind, shortcutsOf, type ShopId } from './sim/content';
+import { ShopPanel } from './ui/shop';
 import { Button } from './sim/input';
 import { parcelDefs } from './sim/content';
 import { DAY_SECONDS } from './sim/day';
@@ -19,7 +20,7 @@ import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK } from './sim/stamps';
 import type { ViewState } from './sim/view';
 import { level as baseLevel } from './sim/level';
-import { createWorld, teleportPlayer, TICK_DT, TICK_RATE, townNow, type WorldEvent } from './sim/world';
+import { createWorld, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { Music, chime, deliverJingle, dropBlip, pickupBlip, sunsetTone, unlockAudio } from './ui/audio';
 import { Hud } from './ui/hud';
 import { showEvening, showMorning, showNotice, showResults, type MorningUi } from './ui/screens';
@@ -56,7 +57,7 @@ async function boot() {
   if (params.get('name')) save = { ...save, name: playerName };
   const profileOf = (s: PlayerSave): Profile => (fixed
     ? { rank: MAX_RANK, rankTest: false, look: lookOf(s) }
-    : { rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s) });
+    : { rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...s.gear], pet: petOf(s) });
   const seedFor = (dayNumber: number) => (dayNumber === save.town.day + 1 && params.get('seed') ? baseSeed : hashSeed(baseSeed, dayNumber));
 
   let session: Session;
@@ -82,7 +83,8 @@ async function boot() {
       // The best courier in the room opens the districts; anyone's heart shortcuts are open for everyone.
       teamRank: Math.max(1, ...profiles.map((p) => p.profile.rank)),
       shortcuts: profiles.flatMap((p) => shortcutsOf(p.profile.unlocks ?? [])),
-      petKind: lookOf(save).pet === 'pet_cat' ? 'cat' : 'seal',
+      // Everyone brings the pet they chose (M13).
+      pets: profiles.flatMap((p) => (isPetKind(p.profile.pet) ? [{ owner: p.id, kind: p.profile.pet }] : [])),
     });
   };
   const forecastFor = (n: number) => {
@@ -129,6 +131,8 @@ async function boot() {
   const touchUi = touch ? new TouchControls() : null;
   if (touchUi) input.attachTouch(touchUi);
   const hud = new Hud();
+  // Walk-in shops (M13): buying changes the save (and, through the profile, what the host knows).
+  const shop = new ShopPanel((s) => persist(s));
   hud.setPurse(save.coins);
   const fade = document.createElement('div');
   fade.id = 'fade';
@@ -202,7 +206,8 @@ async function boot() {
     else if (e.type === 'drop' || e.type === 'throw') dropBlip();
     else if (e.type === 'catch' || e.type === 'petFetch') pickupBlip();
     else if (e.type === 'delivered') deliverJingle(e.record.stars);
-    else if (e.type === 'sunset') { sunsetTone(); music.setGolden(false); }
+    else if (e.type === 'sunset') { sunsetTone(); music.setGolden(false); shop.close(); }
+    else if (e.type === 'shop' && e.playerId === session.localId && !fixed) { pickupBlip(); shop.show(e.shopId as ShopId, save); }
     hud.onEvent(e, session.localId, state);
     renderer.onEvent(e, state);
   };
@@ -215,6 +220,7 @@ async function boot() {
     save = s;
     writeSave(s);
     hud.setPurse(s.coins);
+    shop.setSave(s);
     const prof = profileOf(s);
     host?.setLocalProfile(prof);
     guest?.setProfile(prof);
@@ -319,6 +325,12 @@ async function boot() {
 
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
+    // The shop closes when its courier walks away from the counter.
+    if (shop.isOpen) {
+      const me = state.players.find((p) => p.id === session.localId);
+      const front = openShops(state.plan).find((q) => q.id === shop.isOpen);
+      if (!me || !front || Math.hypot(me.pos.x - front.x, me.pos.z - front.z) > 3.2 || me.scene) shop.close();
+    }
     if (touchUi) {
       const me = state.players.find((p) => p.id === session.localId);
       touchUi.setAbilities({ sled: (me?.rank ?? 1) >= 3, dash: (me?.rank ?? 1) >= 5 });

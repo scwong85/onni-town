@@ -1,6 +1,6 @@
 /** A courier's progress, kept in this browser (DESIGN.md "Saves"). Town restoration matters when this player hosts. */
 export interface PlayerSave {
-  version: 2;
+  version: 3;
   name: string;
   /** 1 Trainee, 2 Courier (glide), 3 Senior Courier (kick-sled), 4 Postmaster's Pick (double jump, wall kick), 5 Wind Rider (gale dash). */
   rank: number;
@@ -10,8 +10,12 @@ export interface PlayerSave {
   coins: number;
   /** Friendship points per NPC; hearts = floor(points / POINTS_PER_HEART), max 5. */
   friendship: Record<string, number>;
-  /** Bought cosmetics, and the one worn in each slot (outfit, hat, satchel, umbrella, sled, pet). */
+  /** Bought cosmetics, and the one worn in each slot (outfit, hat, satchel, umbrella, sled). */
   cosmetics: { owned: string[]; equipped: Record<string, string> };
+  /** Gear from the courier supply (M13), owned for good. */
+  gear: string[];
+  /** Adopted pets (M13), and the one who comes along tomorrow (null: none). */
+  pets: { owned: string[]; chosen: string | null };
   town: {
     restored: string[];
     /** Days played as host (the next day's number is day + 1). */
@@ -22,10 +26,10 @@ export interface PlayerSave {
   stats: { days: number; deliveries: number; stars: number };
 }
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const SAVE_KEY = 'onni.save';
 
 export const freshSave = (name = 'Courier'): PlayerSave => ({
-  version: 2, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
-  cosmetics: { owned: [], equipped: {} }, town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
+  version: 3, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+  cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], chosen: null }, town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
 });

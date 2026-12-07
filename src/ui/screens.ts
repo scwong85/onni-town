@@ -1,9 +1,9 @@
-import { COSMETIC_SLOTS, cosmeticDefs, getNpcDef, type CosmeticSlot } from '../sim/content';
+import { COSMETIC_SLOTS, cosmeticDefs, getNpcDef, petDefs, type CosmeticSlot } from '../sim/content';
 import { dayRating, EVENT_INFO, WEATHER_INFO, type DayEvent, type Weather } from '../sim/dayplan';
 import type { ViewState } from '../sim/view';
 import { dayResults } from '../sim/world';
 import {
-  buyCosmetic, buyRankTest, equipCosmetic, heartsFor, MAX_HEARTS, PROJECTS, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
+  buyRankTest, choosePet, equipCosmetic, heartsFor, MAX_HEARTS, PROJECTS, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
 } from '../save/save';
 
 const el = (html: string, cls = 'ui screen', id?: string): HTMLDivElement => {
@@ -191,18 +191,21 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       return `<div class="project"><b>${p.name}</b> ${done ? '<span class="good" id="restored-' + p.id + '">restored</span>' : ''}<p class="muted">${p.blurb}</p>
         ${!done && o.host ? (locked ? `<p class="muted">${p.district} opens at ${RANK_NAMES[p.rank]} rank.</p>` : `<button class="btn small" id="restore-${p.id}" ${save.warmth < p.cost ? 'disabled' : ''}>Restore (${p.cost} Warmth)</button>`) : ''}</div>`;
     }).join('');
+    // The wardrobe (M13): wear what you own and choose tomorrow's pet. Buying happens at the shops in town.
     const shop = COSMETIC_SLOTS.map((slot) => {
-      const items = cosmeticDefs.filter((c) => c.slot === slot).map((c) => {
-        const owned = c.cost === 0 || save.cosmetics.owned.includes(c.id);
-        const worn = save.cosmetics.equipped[slot] === c.id || (slot === 'pet' && !save.cosmetics.equipped.pet && c.id === 'pet_seal');
+      const items = cosmeticDefs.filter((c) => c.slot === slot && (c.cost === 0 || save.cosmetics.owned.includes(c.id))).map((c) => {
+        const worn = save.cosmetics.equipped[slot] === c.id;
         const sw = c.colors.map((h) => `<i class="sw" style="background:${h}"></i>`).join('');
-        const btn = owned
-          ? `<button class="btn tiny${worn ? ' on' : ''}" id="wear-${c.id}">${worn ? 'Wearing' : 'Wear'}</button>`
-          : `<button class="btn tiny" id="buy-${c.id}" ${save.coins < c.cost ? 'disabled' : ''}>${c.cost} Coins</button>`;
-        return `<div class="item">${sw}<span>${c.name}</span>${btn}</div>`;
+        return `<div class="item">${sw}<span>${c.name}</span><button class="btn tiny${worn ? ' on' : ''}" id="wear-${c.id}">${worn ? 'Wearing' : 'Wear'}</button></div>`;
       }).join('');
-      return `<div class="slot"><b>${SLOT_NAMES[slot]}</b>${items}</div>`;
+      return items ? `<div class="slot"><b>${SLOT_NAMES[slot]}</b>${items}</div>` : '';
     }).join('');
+    const petRows = save.pets.owned.length ? `<div class="slot"><b>Pet for tomorrow</b>${[...save.pets.owned, ''].map((id) => {
+      const chosen = (save.pets.chosen ?? '') === id;
+      const name = id ? (petDefs.find((d) => d.id === id)?.name ?? id) : 'No pet';
+      return `<div class="item"><span>${name}</span><button class="btn tiny${chosen ? ' on' : ''}" id="pet-${id || 'none'}">${chosen ? 'Comes along' : 'Choose'}</button></div>`;
+    }).join('')}</div>` : '';
+    const wardrobe = shop + petRows || '<p class="muted">Nothing here yet: the outfitter and the courier supply are in the Harbour, the pet shop in Old Town.</p>';
     root.innerHTML = `<div class="card wide">
       <h2>Evening at the post office</h2>
       <div class="row"><span>Earned today</span><b>${sm.warmth} Warmth · ${sm.coins} Coins</b></div>
@@ -213,21 +216,16 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       <h3>Town restoration</h3>
       ${o.host ? '' : '<p class="muted">The town belongs to the host\'s save; restore places in your own games.</p>'}
       ${board}
-      <h3>The outfitter <span class="muted">(spend Coins)</span></h3>
-      <div class="shop">${shop}</div>
+      <h3>Wardrobe <span class="muted">(shops are in town)</span></h3>
+      <div class="shop">${wardrobe}</div>
       <p class="muted" id="eve-status">${status}</p>
       ${o.nextLabel ? `<button class="btn" id="next-day">${o.nextLabel}</button>` : ''}
     </div>`;
     root.querySelector('#rank-btn')?.addEventListener('click', () => { const s = buyRankTest(save); if (s) { save = s; o.onChange(s); render(); } });
     for (const p of PROJECTS) root.querySelector(`#restore-${p.id}`)?.addEventListener('click', () => { const s = restore(save, p.id); if (s) { save = s; o.onChange(s); render(); } });
     const apply = (s: PlayerSave | null) => { if (s) { save = s; o.onChange(s); const top = root.querySelector('.card')?.scrollTop ?? 0; render(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; } };
-    for (const c of cosmeticDefs) {
-      root.querySelector(`#buy-${c.id}`)?.addEventListener('click', () => apply(buyCosmetic(save, c.id)));
-      root.querySelector(`#wear-${c.id}`)?.addEventListener('click', () => {
-        if (c.slot === 'pet' && (save.cosmetics.equipped.pet ?? 'pet_seal') === c.id) return; // always bring a pet
-        apply(equipCosmetic(save, c.id));
-      });
-    }
+    for (const c of cosmeticDefs) root.querySelector(`#wear-${c.id}`)?.addEventListener('click', () => apply(equipCosmetic(save, c.id)));
+    for (const id of [...save.pets.owned, '']) root.querySelector(`#pet-${id || 'none'}`)?.addEventListener('click', () => apply(choosePet(save, id || null)));
     root.querySelector('#next-day')?.addEventListener('click', () => o.onNext());
   };
   render();
@@ -237,6 +235,6 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
   };
 }
 
-const SLOT_NAMES: Record<CosmeticSlot, string> = { outfit: 'Coat', hat: 'Hat', satchel: 'Satchel', umbrella: 'Umbrella', sled: 'Kick-sled', pet: 'Pet (solo days)' };
+const SLOT_NAMES: Record<CosmeticSlot, string> = { outfit: 'Coat', hat: 'Hat', satchel: 'Satchel', umbrella: 'Umbrella', sled: 'Kick-sled' };
 
 export { heartsFor };

@@ -32,7 +32,7 @@ describe('M5 day plans', () => {
       const duos = p.parcels.filter((q) => getParcelDef(q.defId).size === 'duo');
       expect(duos).toHaveLength(SCALING[n]!.duo);
       expect(p.starsForThree).toBe(SCALING[n]!.starsForThree);
-      expect(p.pet).toBe(n === 1);
+      expect(p.pets.length).toBe(n === 1 ? 1 : 0); // planDay without `pets`: the pre-M13 solo seal pup
     }
   });
 
@@ -252,10 +252,11 @@ describe('M5 weather, events and parcel traits in the sim', () => {
 
   it('the solo courier\'s seal pup follows and fetches a parcel thrown and left uncaught', async () => {
     const pl = plan(6, 1, { weather: 'clear', event: 'market' });
-    expect(pl.pet).toBe(true);
+    expect(pl.pets).toEqual([{ owner: 0, kind: 'seal' }]);
     pl.parcels[0] = { ...pl.parcels[0]!, defId: 'bread' };
     const w = await createWorld(6, 1, { plan: pl, dayLength: 900 });
-    expect(w.state.pet).not.toBeNull();
+    expect(w.state.pets).toHaveLength(1);
+    w.state.pets[0]!.kind = 'cat'; // since M13 only the cat fetches
     const b = w.state.parcels[0]!;
     teleportPlayer(w, 0, { x: b.pos.x, y: b.pos.y + CAPSULE_CENTER_Y + 0.05, z: b.pos.z + 0.6 });
     run(w, 5, frame());

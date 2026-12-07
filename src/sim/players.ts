@@ -130,6 +130,8 @@ export interface PlayerState {
   dashHeldPrev: boolean;
   /** Heart Stamps this courier can be offered. */
   heartStamps: string[];
+  /** Gear from the courier supply (M13): adds to Perks. */
+  gear: string[];
   /** Equipped cosmetics (render only). */
   look: Look;
   /** Friendship hearts per townsperson, from the save (what they will talk about). */
@@ -149,7 +151,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     buttonsPrev: 0, landed: 0, scene: null,
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
     airJumpUsed: false, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false,
-    heartStamps: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000,
+    heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000,
   };
 }
 

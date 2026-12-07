@@ -1,6 +1,9 @@
 import npcData from '../data/npcs.json';
 import parcelData from '../data/parcels.json';
 import cosmeticData from '../data/cosmetics.json';
+import gearData from '../data/gear.json';
+import petData from '../data/pets.json';
+import shopData from '../data/shops.json';
 
 export type ParcelTrait = 'fragile' | 'hot' | 'cold' | 'alive' | 'secret' | 'heavy' | 'urgent';
 export type ParcelSize = 'small' | 'medium' | 'large' | 'duo';
@@ -37,11 +40,52 @@ export interface NpcDef {
   heartRewards: { hearts: number; unlock: string; text: string }[];
 }
 
-export type CosmeticSlot = 'outfit' | 'hat' | 'satchel' | 'sled' | 'umbrella' | 'pet';
+export type CosmeticSlot = 'outfit' | 'hat' | 'satchel' | 'sled' | 'umbrella';
 export interface CosmeticDef { id: string; slot: CosmeticSlot; name: string; cost: number; colors: string[] }
 export const cosmeticDefs = cosmeticData as CosmeticDef[];
-export const COSMETIC_SLOTS: readonly CosmeticSlot[] = ['outfit', 'hat', 'satchel', 'umbrella', 'sled', 'pet'];
+export const COSMETIC_SLOTS: readonly CosmeticSlot[] = ['outfit', 'hat', 'satchel', 'umbrella', 'sled'];
 export const getCosmetic = (id: string | undefined): CosmeticDef | undefined => cosmeticDefs.find((c) => c.id === id);
+
+/** Gear from the courier supply (M13): permanent, adds to Perks like a Stamp. */
+export interface GearDef {
+  id: string; name: string; blurb: string; cost: number;
+  /** Stocked from this rank. */
+  rank: number;
+  effects: { stat: string; op: 'add' | 'mul' | 'flag'; value: number }[];
+}
+export const gearDefs = gearData as GearDef[];
+export const getGear = (id: string): GearDef | undefined => gearDefs.find((g) => g.id === id);
+
+/** Pets from the pet shop (M13). */
+export type PetKind = 'cat' | 'seal' | 'pelican' | 'corgi' | 'goat';
+export interface PetDef {
+  id: PetKind; name: string; blurb: string; cost: number;
+  /** Parcels it can carry for you (the cat carries only what it fetched). */
+  carry: number;
+  /** Fetches parcels its courier threw that nobody caught. */
+  fetch?: boolean;
+  /** Catches parcels its courier throws to it. */
+  catches?: boolean;
+  /** Shows the way to the recipient of what it carries. */
+  sniff?: boolean;
+  /** Can pull a two-person parcel alone. */
+  duo?: boolean;
+  /** Trot speed (m/s). */
+  speed: number;
+}
+export const petDefs = petData as PetDef[];
+export const PET_KINDS = petDefs.map((p) => p.id);
+export const getPetDef = (id: string): PetDef => {
+  const d = petDefs.find((p) => p.id === id);
+  if (!d) throw new Error(`unknown pet ${id}`);
+  return d;
+};
+export const isPetKind = (x: unknown): x is PetKind => typeof x === 'string' && (PET_KINDS as string[]).includes(x);
+
+/** Walk-in shops in town (M13). */
+export type ShopId = 'outfitter' | 'supply' | 'pets';
+export interface ShopDef { id: ShopId; name: string; icon: string; blurb: string; counter: [number, number, number]; rot: number }
+export const shopDefs = shopData as ShopDef[];
 
 /** A courier's equipped cosmetics (slot -> cosmetic id). Plain data: render reads it, the sim only carries it. */
 export type Look = Partial<Record<CosmeticSlot, string>>;

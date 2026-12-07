@@ -169,7 +169,7 @@ export class GuestSession implements Session {
     const locked = this.lastSelf?.scene != null;
     // Same movement rules as the host, from the latest snapshot (partner positions are one trip old).
     const latest = this.interp.latest;
-    const perks = perksFor([...(this.stamps.get(this.localId) ?? []), ...this.shared], this.rank);
+    const perks = perksFor([...(this.stamps.get(this.localId) ?? []), ...this.shared], this.rank, this.profile.gear ?? []);
     const parcels = latest ? latest.parcels.map((c) => ({ ...c, defId: this.plan!.parcels[c.uid]?.defId ?? 'cake' })) : [];
     // Passers-by at the host's time (one trip old, plus the ticks predicted since).
     const seconds = latest && this.plan.drafts ? (latest.tick + Math.max(0, seq - (this.lastSelf?.ack ?? seq))) / TICK_RATE : undefined;
@@ -197,7 +197,7 @@ export class GuestSession implements Session {
       return {
         uid, defId: info.defId, recipientId: info.recipientId,
         condition: s?.condition ?? 1, temperature: s?.temperature ?? getParcelDef(info.defId).startTemp ?? 0.5,
-        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, cart: s?.cart ?? false, withSender: s?.withSender ?? false,
+        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, ...(s?.bag ? { bag: true } : {}), ...(s?.petOf !== undefined ? { petOf: s.petOf } : {}), cart: s?.cart ?? false, withSender: s?.withSender ?? false,
         delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === uid),
         pos: s?.pos ?? { x, y, z }, late: Boolean(info.late), forPlayer: info.forPlayer ?? -1, ...(info.streamed ? { streamed: true } : {}),
       };
@@ -207,6 +207,7 @@ export class GuestSession implements Session {
     const extra = (id: number) => ({
       rank: names.get(id)?.rank ?? MAX_RANK, stamps: this.stamps.get(id) ?? [], drafts: id === this.localId ? this.drafts : [],
       look: names.get(id)?.look,
+      ...(id === this.localId ? { gear: this.profile.gear ?? [] } : {}),
     });
     if (sample) {
       for (const p of sample.players) {
@@ -231,11 +232,12 @@ export class GuestSession implements Session {
         positions.push(pos);
       }
     }
-    const pet: ViewPet | null = sample?.pet ?? null;
+    const kinds = new Map((this.plan?.pets ?? []).map((p) => [p.owner, p.kind]));
+    const pets: ViewPet[] = (sample?.pets ?? []).flatMap((p) => { const kind = kinds.get(p.owner); return kind ? [{ ...p, kind }] : []; });
     const state: ViewState = {
       tick: sample?.tick ?? 0,
       day: { dayLength: this.dayLength, phase: this.ended ? 'ended' : 'playing' },
-      players, parcels, deliveries: this.deliveries, bonds: this.bonds, plan: this.plan, shared: this.shared, pet,
+      players, parcels, deliveries: this.deliveries, bonds: this.bonds, plan: this.plan, shared: this.shared, pets,
     };
     return { state, positions };
   }

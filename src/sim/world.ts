@@ -1,7 +1,7 @@
 import { TICK_DT, TICK_RATE } from './constants';
-import { getNpcDef, getParcelDef, isAvailable, npcDefs, reactionLines } from './content';
+import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines, shopDefs, type PetKind } from './content';
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
-import { CLEAR_ENV, envFor, fixedPlan, levelFor, MAIL, planBoxes, type DayPlan, type Env, type PlannedParcel } from './dayplan';
+import { CLEAR_ENV, envFor, fixedPlan, levelFor, MAIL, planBoxes, shopFront, type DayPlan, type Env, type PlannedParcel } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
 import { BOUNDS, districtAt, level as baseLevel, VOID_Y, type Level } from './level';
 import { watched } from './crowd';
@@ -61,7 +61,11 @@ export type WorldEvent =
   | { tick: number; type: 'gull'; parcelUid: number }
   | { tick: number; type: 'escape'; parcelUid: number }
   | { tick: number; type: 'shielded'; playerId: number; parcelUid: number }
-  | { tick: number; type: 'petFetch'; parcelUid: number }
+  | { tick: number; type: 'petFetch'; parcelUid: number; owner?: number }
+  /** A pelican caught a parcel its courier threw (M13). */
+  | { tick: number; type: 'petCatch'; parcelUid: number; owner: number }
+  /** A courier stepped up to a shop counter (M13): the shop opens for them. */
+  | { tick: number; type: 'shop'; playerId: number; shopId: string }
   /** A Secret parcel: someone was watching, so the recipient would not take it. */
   | { tick: number; type: 'watched'; playerId: number; npcId: string }
   /** A chat started (M11): which conversation, and who it is about (dialogue.ts). */
@@ -75,8 +79,8 @@ export type WorldEvent =
 /** Friendship earned outside deliveries (M11): chatting, a kind reply, a parcel handed over in person. */
 export interface BondRecord { playerId: number; npcId: string; points: number; reason: 'chat' | 'reply' | 'handover'; tick: number }
 
-/** The solo courier's seal pup (render-visible, sim-owned so it is deterministic). */
-export interface PetState { owner: number; pos: Vec3; vel: Vec3; facing: number; fetching: number }
+/** A courier's pet (render-visible, sim-owned so it is deterministic). One per courier at most (M13). */
+export interface PetState { owner: number; kind: PetKind; pos: Vec3; vel: Vec3; facing: number; fetching: number }
 
 /** Plain data the renderer and UI read. No engine objects. Events are append-only. */
 export interface WorldState {
@@ -91,7 +95,7 @@ export interface WorldState {
   shared: string[];
   /** Draft rounds opened so far. */
   draftRound: number;
-  pet: PetState | null;
+  pets: PetState[];
   /** Friendship from chats and hand-overs (deliveries carry their own). */
   bonds: BondRecord[];
   /** The mail stream (M12): next stream entry, and the earliest tick it may arrive. */
@@ -126,7 +130,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
-    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pet: null, bonds: [], mail: { index: 0, next: 0 } },
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 } },
     physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false,
   };
   if (opts.plan) beginDay(world, opts.plan);
@@ -147,11 +151,21 @@ export function beginDay(world: World, plan: DayPlan): void {
   world.level = levelFor(plan);
   world.physics.addBoxes(planBoxes(plan));
   world.env = envFor(plan);
-  const owner = s.players.find((p) => p.active);
-  s.pet = plan.pet && owner ? { owner: owner.id, pos: { x: owner.pos.x - 1, y: owner.pos.y - CAPSULE_CENTER_Y, z: owner.pos.z + 1 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, fetching: -1 } : null;
+  s.pets = [];
+  for (const dp of plan.pets ?? []) {
+    const owner = s.players[dp.owner];
+    if (owner?.active && !s.pets.some((q) => q.owner === dp.owner)) s.pets.push(newPet(owner, dp.kind));
+  }
   if (plan.drafts) openDraftRound(world);
   s.mail = { index: 0, next: Math.round(MAIL.firstAfter * mailScale(s) * TICK_RATE) };
 }
+
+const newPet = (owner: PlayerState, kind: PetKind): PetState =>
+  ({ owner: owner.id, kind, pos: { x: owner.pos.x - 1, y: owner.pos.y - CAPSULE_CENTER_Y, z: owner.pos.z + 1 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, fetching: -1 });
+
+/** What a courier's pet and satchel are carrying. */
+const keptBy = (s: WorldState, id: number, what: 'pet' | 'bag'): number =>
+  s.parcels.filter((q) => !q.delivered && q[what] && q.petOf === id).length;
 
 /** Mail pacing scales with the day (MAIL is written for 900 s days). */
 const mailScale = (s: WorldState) => Math.min(1, s.day.dayLength / 900);
@@ -169,7 +183,7 @@ function arriveMail(world: World): void {
   // The first free hand-off slot: the sender's, or the post office's (the mail boat, or a full counter).
   const freeSlot = (id: string): [number, number, number] | null => {
     const slots = world.level.npcs.find((n) => n.id === id)?.handoff ?? [];
-    const free = slots.filter((sl) => !s.parcels.some((q) => !q.delivered && q.holder === null && q.holder2 === null && !q.pet && !q.flying &&
+    const free = slots.filter((sl) => !s.parcels.some((q) => !q.delivered && q.holder === null && q.holder2 === null && !q.pet && !q.bag && !q.flying &&
       Math.hypot(q.pos.x - sl[0], q.pos.z - sl[2]) < 0.6));
     return free.length >= need ? [free[0]![0], free[0]![1], free[0]![2]] : null;
   };
@@ -269,10 +283,12 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (throwable && throwReleased && !p.scene) throwParcel(s, p, held);
     if (!throwHeld || !throwable) p.throwCharge = 0;
 
-    const pet = s.pet && s.pet.owner === p.id ? s.pet : null;
-    const petBusy = s.parcels.some((q) => q.pet && !q.delivered);
+    const pet = s.pets.find((q) => q.owner === p.id);
+    const petDef = pet ? getPetDef(pet.kind) : null;
     const act = p.scene ? null : findInteraction(s.parcels, level, p, active, {
-      reach: p.perks.catchReach, petFree: Boolean(pet) && !petBusy, petOwner: Boolean(pet), npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
+      reach: p.perks.catchReach, petOwner: Boolean(pet), npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
+      petRoom: petDef ? Math.max(0, petDef.carry - keptBy(s, p.id, 'pet')) : 0, petDuo: Boolean(petDef?.duo),
+      bagRoom: Math.max(0, p.perks.satchel - keptBy(s, p.id, 'bag')), shops: openShops(s.plan),
     });
     const hadScene = p.scene !== null;
     if (p.scene?.talk) {
@@ -295,8 +311,9 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       s.events.push({ tick: s.tick, type: 'catch', playerId: p.id, parcelUid: act.parcel.uid });
     } else if (interact && act) {
       // Received from the townsperson who was holding it for a courier.
-      const from = (act.kind === 'pickup' || act.kind === 'petPickup') && act.parcel.withSender ? s.plan?.parcels[act.parcel.uid]?.senderId : undefined;
-      if (act.kind === 'pickup' || act.kind === 'petPickup') act.parcel.withSender = false;
+      const taking = act.kind === 'pickup' || act.kind === 'petPickup' || act.kind === 'bagPickup';
+      const from = taking && act.parcel.withSender ? s.plan?.parcels[act.parcel.uid]?.senderId : undefined;
+      if (taking) act.parcel.withSender = false;
       const inPerson = Boolean(from) && Math.hypot(now.posOf(from!).x - p.pos.x, now.posOf(from!).z - p.pos.z) <= HANDOVER_RADIUS;
       if (from && inPerson) bond(s, p.id, from, 'handover');
       const fromInfo = from ? { from, inPerson } : {};
@@ -309,12 +326,14 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       } else if (act.kind === 'join') {
         act.parcel.holder2 = p.id;
         s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid });
-      } else if (act.kind === 'petPickup') {
-        act.parcel.pet = true;
+      } else if (act.kind === 'petPickup' || act.kind === 'bagPickup') {
+        if (act.kind === 'petPickup') act.parcel.pet = true; else act.parcel.bag = true;
+        act.parcel.petOf = p.id;
         act.parcel.groundTime = 0;
         s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid, ...fromInfo });
       } else if (act.kind === 'deliver') deliver(world, p, act.parcel, act.npcId, now);
       else if (act.kind === 'talk') startTalk(world, p, act.npcId, now);
+      else if (act.kind === 'shop') s.events.push({ tick: s.tick, type: 'shop', playerId: p.id, shopId: act.shopId });
     } else if (drop && held) {
       release(s, held, p.id, active);
     }
@@ -327,19 +346,22 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     p.boosting = p.boostHold >= CARRY.boostHold;
   });
 
-  if (playing) updatePet(world, dt);
+  if (playing) for (const pet of s.pets) updatePet(world, pet, dt);
   if (playing) arriveMail(world);
 
   for (const parcel of s.parcels) {
     if (parcel.delivered) continue;
-    const holder = parcel.holder !== null ? s.players[parcel.holder] : parcel.holder2 !== null ? s.players[parcel.holder2] : undefined;
+    const holder = parcel.holder !== null ? s.players[parcel.holder] : parcel.holder2 !== null ? s.players[parcel.holder2] : parcel.bag ? s.players[parcel.petOf ?? -1] : undefined;
     driftTemperature(parcel, dt, holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1);
     if (parcel.flying) {
       const r = stepFlight(parcel, level, dt, world.env.wind);
       if (r === 'landed') landUncaught(s, parcel);
       else if (r === 'lost') { resetParcel(parcel, THROW.lostDamage); s.events.push({ tick: s.tick, type: 'splash', parcelUid: parcel.uid }); }
-    } else if (parcel.pet && s.pet) {
-      parcel.pos = { ...s.pet.pos };
+    } else if (parcel.pet) {
+      const pet = s.pets.find((q) => q.owner === parcel.petOf);
+      if (pet) parcel.pos = { ...pet.pos };
+    } else if (parcel.bag) {
+      if (holder) parcel.pos = feetOf(holder);
     } else if (holder) {
       const at = carryPoint(parcel, s.players);
       if (at) parcel.pos = at;
@@ -362,6 +384,7 @@ const feetOf = (p: PlayerState): Vec3 => ({ x: p.pos.x, y: p.pos.y - CAPSULE_CEN
 
 /** Breakage, unless the courier's Butterfingers Insurance covers it. */
 function damage(s: WorldState, p: PlayerState | undefined, parcel: ParcelState, amount: number): void {
+  if (p) amount *= p.perks.padding;
   if (amount <= 0) return;
   if (p && p.perks.shield > p.shieldUsed) {
     p.shieldUsed++;
@@ -440,23 +463,33 @@ function groundTick(world: World, parcel: ParcelState, dt: number): void {
   s.events.push({ tick: s.tick, type: 'gull', parcelUid: parcel.uid });
 }
 
-const PET = { speed: 7.5, follow: 1.6, grab: 0.8 } as const;
+const PET = { follow: 1.6, grab: 0.8, catchReach: 1.7, catchHeight: 2.6 } as const;
 
-/** The pet trots after its courier and fetches parcels they threw that nobody caught. */
-function updatePet(world: World, dt: number): void {
+/**
+ * A pet trots after its courier. The cat fetches parcels they threw that nobody caught; the pelican catches
+ * parcels they throw near it (M13). Pets with something to carry keep it until it is delivered.
+ */
+function updatePet(world: World, pet: PetState, dt: number): void {
   const s = world.state;
-  const pet = s.pet;
-  if (!pet) return;
   const owner = s.players[pet.owner];
   if (!owner || !owner.active) return;
-  const carrying = s.parcels.some((q) => q.pet && !q.delivered);
-  if (pet.fetching < 0 && !carrying) {
-    const stray = s.parcels.find((q) => !q.delivered && !q.flying && !q.pet && q.holder === null && q.thrownBy === owner.id && q.groundTime > 0.4 &&
+  const def = getPetDef(pet.kind);
+  const carrying = keptBy(s, owner.id, 'pet');
+  if (def.fetch && pet.fetching < 0 && carrying === 0) {
+    const stray = s.parcels.find((q) => !q.delivered && !q.flying && !q.pet && !q.bag && q.holder === null && q.thrownBy === owner.id && q.groundTime > 0.4 &&
       Math.hypot(q.pos.x - owner.pos.x, q.pos.z - owner.pos.z) < 25);
     if (stray) pet.fetching = stray.uid;
   }
+  if (def.catches && carrying < def.carry) {
+    const ball = s.parcels.find((q) => q.flying && !q.delivered && q.thrownBy === owner.id && s.tick - q.thrownTick > TICK_RATE * 0.15 &&
+      Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= PET.catchReach && q.pos.y - pet.pos.y < PET.catchHeight && q.pos.y >= pet.pos.y - 0.2);
+    if (ball) {
+      ball.flying = false; ball.vel = { x: 0, y: 0, z: 0 }; ball.pet = true; ball.petOf = owner.id; ball.groundTime = 0;
+      s.events.push({ tick: s.tick, type: 'petCatch', parcelUid: ball.uid, owner: owner.id });
+    }
+  }
   const goal = s.parcels.find((q) => q.uid === pet.fetching);
-  if (goal && (goal.holder !== null || goal.flying || goal.delivered || goal.pet)) pet.fetching = -1;
+  if (goal && (goal.holder !== null || goal.flying || goal.delivered || goal.pet || goal.bag)) pet.fetching = -1;
   let tx: number, tz: number, ty: number, stop: number;
   if (pet.fetching >= 0 && goal) { tx = goal.pos.x; tz = goal.pos.z; ty = goal.pos.y; stop = 0.1; }
   else {
@@ -465,17 +498,36 @@ function updatePet(world: World, dt: number): void {
   }
   const dx = tx - pet.pos.x, dz = tz - pet.pos.z, d = Math.hypot(dx, dz);
   if (d > 18 && pet.fetching < 0) { pet.pos = { x: tx, y: ty, z: tz }; return; } // lost: hop back to heel
-  const speed = Math.min(PET.speed, Math.max(0, d - stop) / dt);
+  const speed = Math.min(def.speed * owner.perks.petSpeed, Math.max(0, d - stop) / dt);
   pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
   pet.pos = { x: pet.pos.x + pet.vel.x * dt, y: pet.pos.y + (ty - pet.pos.y) * Math.min(1, dt * 10), z: pet.pos.z + pet.vel.z * dt };
   if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
   if (goal && pet.fetching >= 0 && d <= PET.grab) {
     goal.pet = true;
+    goal.petOf = owner.id;
     goal.groundTime = 0;
     pet.fetching = -1;
-    s.events.push({ tick: s.tick, type: 'petFetch', parcelUid: goal.uid });
+    s.events.push({ tick: s.tick, type: 'petFetch', parcelUid: goal.uid, owner: owner.id });
   }
 }
+
+/** What a courier's pet and satchel can still take, from what the renderer and UI see (same rules as the sim). */
+export function keeperRoom(
+  state: { pets?: readonly { owner: number; kind: PetKind }[]; parcels: readonly { delivered: boolean; pet: boolean; bag?: boolean; petOf?: number }[] },
+  id: number, satchel: number,
+): { petOwner: boolean; petRoom: number; petDuo: boolean; bagRoom: number; kind: PetKind | null } {
+  const pet = state.pets?.find((q) => q.owner === id);
+  const def = pet ? getPetDef(pet.kind) : null;
+  const n = (what: 'pet' | 'bag') => state.parcels.filter((q) => !q.delivered && q[what] && (q.petOf ?? 0) === id).length;
+  return {
+    petOwner: Boolean(pet), petRoom: def ? Math.max(0, def.carry - n('pet')) : 0, petDuo: Boolean(def?.duo),
+    bagRoom: Math.max(0, satchel - n('bag')), kind: pet?.kind ?? null,
+  };
+}
+
+/** Shop counters open today (the pet shop opens with Old Town): where a courier stands to shop. */
+export const openShops = (plan: DayPlan | null | undefined): { id: string; x: number; y: number; z: number }[] =>
+  plan?.drafts ? shopDefs.filter((sh) => (plan.open ?? []).includes(districtAt(sh.counter[0], sh.counter[2]))).map((sh) => ({ id: sh.id, ...shopFront(sh) })) : [];
 
 /** A courier fell into the canal: back to the spawn point; whatever they held returns to its spawn. */
 function respawn(world: World, p: PlayerState): void {
@@ -525,6 +577,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   parcel.holder = null;
   parcel.holder2 = null;
   parcel.pet = false;
+  parcel.bag = false;
   parcel.cart = false;
   parcel.delivered = true;
   const record: DeliveryRecord = {
@@ -595,7 +648,7 @@ function chooseReply(s: WorldState, p: PlayerState, index: number): void {
 // ---- Stamps ------------------------------------------------------------------------------------
 
 export function refreshPerks(s: WorldState, p: PlayerState): void {
-  p.perks = perksFor([...p.stamps, ...s.shared], p.rank);
+  p.perks = perksFor([...p.stamps, ...s.shared], p.rank, p.gear);
 }
 
 function offerTo(s: WorldState, p: PlayerState, round: number): void {
@@ -694,6 +747,7 @@ export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: num
   if (info.look) p.look = { ...info.look };
   if (info.heartStamps) p.heartStamps = [...info.heartStamps];
   if (info.hearts) p.hearts = { ...info.hearts };
+  if (info.gear) p.gear = [...info.gear];
   refreshPerks(s, p);
   if (s.plan.drafts && s.draftRound > 0 && s.day.phase === 'playing') offerTo(s, p, s.draftRound - 1);
   return id;
@@ -702,6 +756,8 @@ export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: num
 /** What a courier's save brings into the day. */
 export interface CourierInfo {
   rank?: number; look?: Look; heartStamps?: readonly string[];
+  /** Gear from the courier supply (M13). */
+  gear?: readonly string[];
   /** Friendship hearts per townsperson (what they talk about). */
   hearts?: Readonly<Record<string, number>>;
 }
@@ -719,6 +775,7 @@ export function setCourier(world: World, id: number, info: CourierInfo): void {
   if (info.look) p.look = { ...info.look };
   if (info.heartStamps) p.heartStamps = [...info.heartStamps];
   if (info.hearts) p.hearts = { ...info.hearts };
+  if (info.gear) p.gear = [...info.gear];
   refreshPerks(world.state, p);
 }
 

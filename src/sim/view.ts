@@ -1,4 +1,4 @@
-import type { Look } from './content';
+import type { Look, PetKind } from './content';
 import type { DayPhase } from './day';
 import type { DayPlan } from './dayplan';
 import type { ParcelState } from './parcels';
@@ -24,11 +24,13 @@ export interface ViewPlayer {
   drafts: readonly { round: number; offers: readonly string[] }[];
   /** Equipped cosmetics. */
   look?: Look;
+  /** Gear (M13; on guests only the local courier's is known). */
+  gear?: readonly string[];
 }
 
-export interface ViewPet { pos: Vec3; facing: number; moving: boolean }
+export interface ViewPet { owner: number; kind: PetKind; pos: Vec3; facing: number; moving: boolean }
 
-export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { cart?: boolean; withSender?: boolean; streamed?: boolean };
+export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { bag?: boolean; petOf?: number; cart?: boolean; withSender?: boolean; streamed?: boolean };
 
 export interface ViewState {
   /** May be fractional on a guest (interpolated). */
@@ -43,5 +45,5 @@ export interface ViewState {
   plan: DayPlan | null;
   /** The team's shared Stamps. */
   shared: readonly string[];
-  pet: ViewPet | null;
+  pets: ViewPet[];
 }

@@ -164,17 +164,53 @@
   ]
  },
  {
-  "id": "pet_seal",
-  "slot": "pet",
-  "name": "Seal pup",
-  "cost": 0,
-  "colors": []
+  "id": "coat_forest",
+  "slot": "outfit",
+  "name": "Forest duffel",
+  "cost": 180,
+  "colors": [
+   "#3f6b4a",
+   "#f1e6c8"
+  ]
  },
  {
-  "id": "pet_cat",
-  "slot": "pet",
-  "name": "Harbour cat",
-  "cost": 60,
-  "colors": []
+  "id": "coat_rose",
+  "slot": "outfit",
+  "name": "Rose raincoat",
+  "cost": 240,
+  "colors": [
+   "#e8879a",
+   "#fff0f3"
+  ]
+ },
+ {
+  "id": "hat_cap",
+  "slot": "hat",
+  "name": "Courier's cap",
+  "cost": 150,
+  "colors": [
+   "#2f4f7f",
+   "#f6c945"
+  ]
+ },
+ {
+  "id": "satchel_quilt",
+  "slot": "satchel",
+  "name": "Quilted satchel",
+  "cost": 160,
+  "colors": [
+   "#c9784b",
+   "#f4e3c3"
+  ]
+ },
+ {
+  "id": "umbrella_stars",
+  "slot": "umbrella",
+  "name": "Starry umbrella",
+  "cost": 220,
+  "colors": [
+   "#27305a",
+   "#f6e08a"
+  ]
  }
 ]
