@@ -659,7 +659,7 @@ export function keeperRoom(
 
 /** Shop counters open today (the pet shop opens with Old Town): where a courier stands to shop. */
 export const openShops = (plan: DayPlan | null | undefined): { id: string; x: number; y: number; z: number }[] =>
-  plan?.drafts ? shopDefs.filter((sh) => (plan.open ?? []).includes(districtAt(sh.counter[0], sh.counter[2]))).map((sh) => ({ id: sh.id, ...shopFront(sh) })) : [];
+  plan?.drafts && !plan.round ? shopDefs.filter((sh) => (plan.open ?? []).includes(districtAt(sh.counter[0], sh.counter[2]))).map((sh) => ({ id: sh.id, ...shopFront(sh) })) : [];
 
 /** How long the post bus takes between the town and Fog Point (M15): day time the courier spends riding. */
 export const BUS_SECONDS = 20;
