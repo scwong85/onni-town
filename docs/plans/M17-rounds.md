@@ -268,3 +268,97 @@ Agreed with the user:
 3. **Story quests:** pause them in M17 (proposed), or keep them running inside the 3-minute days as they are? Kept, they are long for 3-minute days.
 4. **Cosmetics:** bought with a meta currency, "post stamps", earned per round (proposed); or simply all unlocked?
 5. **Numbers:** the day targets (10 → 26), Goodwill (10, −3 for a missed target), and the shop prices. Start with these and tune from play, or do you want something gentler or harsher from the start?
+
+## As built (M17a)
+
+The round core, as planned, with these differences and choices:
+
+**The flow** (`src/ui/round.ts`, `src/main.ts`):
+- Title → New run (Goodwill or Relaxed, 8 slots or unlimited, optional seed) → dawn pick → the day's briefing → a 3-minute day → results → the shop → the next briefing … → the round's end → title.
+- The run is saved at each dawn, after the results and at every purchase. Reloading mid-day replays that day from its dawn; reloading after the results opens the shop.
+- Co-op is hidden: the title has no host or join buttons. A `?room=` link, a `?parcels=` fixed day and `?mode=endless` still play the old endless day; the older browser tests use `?mode=endless`.
+- The town's shop counters are closed on round days; story quests are paused there (no offers, no quest marks).
+
+**Days** (`src/sim/round.ts`, `src/data/daycards.json`):
+- Day curve as in the table. The tier weights per day are `DAY_CURVE`.
+- A parcel's tier comes from its own traits, far mail and a due time. The planner doesn't add traits on top yet. The tier shows as postmark rings (◉) in the pickup prompt, not on the tag.
+- 85% of the mail goes to townsfolk in the card's districts.
+- 12 day cards. Three are gentle (day 1). Fog Point run needs the coast road.
+- Two Festivals:
+  - **The Wedding:** fragile parcels only, Warmth ×2, target 40. It has no fixed list of wedding parcels.
+  - **Midsummer Market:** as planned.
+- Golden hour is the last sixth of a round day (doubled on lantern night).
+
+**Goodwill and score:**
+- Goodwill as planned. Signature Required heals 1 per three 3-star deliveries.
+- Leftover mail (up to 3) comes back the next day.
+- In Relaxed, a score of 110 wins.
+- Post stamps from a round are score/10, plus 10 for a win.
+- A won round restores the next place on the board, in board order (rank and quest gates don't apply).
+
+**Stamps** (`src/data/stamps.json`, `src/sim/stamps.ts`):
+- The book lasts the round, and copies stack.
+- In-day offers come after every 3rd delivery from the courier's pool. Skip pays 10 coins: key 4, or D-pad ▼ on a controller.
+- No dawn draft on round days, and no Team Stamp.
+- 8 new commons:
+  - Bigger Book
+  - Doorstep Manner: hand-over reach ×1.4, in place of "the recipient walks toward you"
+  - Early Bird
+  - Thick Soles
+  - Lucky Penny
+  - Night Owl
+  - Overarm
+  - Fine Print
+- Today's 17 commons are kept as they were (not rebalanced). Ice Pack Pocket is not in.
+- Ronja's own:
+  - Rounds
+  - Quick Sort
+  - Momentum
+  - Encore
+  - Pigeonholes
+  - Envelope Folding
+  - Bulk Rate
+  - Round Robin
+  - Registered Post
+  - Gold Standard
+  - Signature Required
+  - Express Bag
+  - Special Delivery: double tips on every 3rd link, in place of Shortcut Map
+- Her signature: First-class (+1 star on every 3rd link), a satchel of 2, and the glide.
+- Skills: the sled, the double jump with wall kick, and the dash with gusts. One is for sale per shop (90 coins), and skills take no slot.
+- The chain is per courier now (`chainEnds`, `chainLinks`, `chainWindow` on the player). Its time is 30 s plus Stamps.
+
+**Shop:**
+- 3 Stamps (rarer later in the round), a skill, a pet and a piece of gear.
+- Pets cost at least 60 coins, or a twentieth of their old price if that is more. Gear costs at least 50, or a fifteenth of its old price.
+- A reroll replaces only the Stamps.
+- Removing a Stamp is free while the book is over its slots, and the next day can't start until it fits.
+
+**Save v6** (`src/save/types.ts`, `migrate.ts`):
+- `meta` holds post stamps, unlocked Stamps and per-courier records. `album` holds parcels (count, best stars, first delivered), cards played and Festivals won. `run` holds the round in progress. `notice` is the one-time notice.
+- Restored places stay in `town.restored`; friendship and cosmetics stay where they were.
+- The old fields (rank, Warmth, Coins, gear, pets, quests) remain for the endless day.
+- A v5 (or older) save starts fresh, keeping the name, cosmetics and friendships. If it had played any days, the title shows a notice.
+- The wardrobe on the title sells cosmetics for post stamps: a tenth of the old coin price, at least 2.
+
+**Tests:**
+- `tests/m17-rounds.test.ts` (17 Vitest) covers:
+  - seeded runs;
+  - each day's plan against the curve;
+  - Goodwill;
+  - Relaxed;
+  - cards;
+  - the shop's prices, reroll, removal and slots;
+  - Ronja's perks, skills and stacking;
+  - picks and skip;
+  - First-class and the chain time;
+  - a bot playing a whole round, saved and replayed at every shop visit;
+  - the save migration, run round-trip, album, round end and the wardrobe.
+- The older migration tests now check the steps up to v5 (`upTo5`).
+- Playwright "M17 rounds":
+  - an old save starts fresh with the notice;
+  - new run → dawn pick → day 1 → results;
+  - reload → shop (reroll, buy, choose a card);
+  - reload at dawn → day 2 with the same book and the chosen card.
+
+**Not done in M17a:** postmark rings on the parcel tag, the planner adding traits for tiers, Ice Pack Pocket, talking to shopkeepers at the closed counters, and tuning from play.

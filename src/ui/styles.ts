@@ -166,6 +166,8 @@ body.touch #stamps { top:126px; }
 #round-bar { top:10px; left:50%; transform:translateX(-50%); background:var(--card); border-radius:14px; padding:4px 14px; font-size:15px; box-shadow:0 3px 12px rgba(51,65,92,.2); white-space:nowrap; z-index:6; }
 #round-bar .bar { display:inline-block; width:110px; height:9px; border-radius:6px; background:#dde3ea; vertical-align:middle; overflow:hidden; } #round-bar .bar i { display:block; height:100%; background:#f2a65a; }
 #round-bar.met .bar i { background:#3f8f5a; }
+@media (max-width: 900px) { body.round:not(.touch) #stamps { top:48px; } }
+#prompt .tier { color:#c8323c; letter-spacing:1px; font-size:12px; }
 body.touch #round-bar { top:calc(6px + env(safe-area-inset-top)); font-size:13px; } body.touch #round-bar .bar { width:70px; }
 `;
 
