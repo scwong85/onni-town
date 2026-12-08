@@ -1,5 +1,7 @@
 # Plan: rounds, couriers, the shop and the album (a roguelite rework)
 
+Build depth, the Stamp catalogue and the Slay the Spire research: `builds-and-stamps.md`.
+
 From the user's answers to `brainstorm-power-and-satisfaction.md`:
 - **Day difficulty:** random, but also tied to which day of the round it is.
 - **Brokenness:** no limit.
@@ -183,6 +185,7 @@ Each courier has:
 
 ## 4. Stamps, synergies and breaking the game
 
+- **Only usable Stamps are offered (agreed):** the shop skips common Stamps a courier can't use yet (glide Stamps for Bruno until he buys the glide skill; satchel Stamps for Siri). This extends today's `requires` field (Sled Season needs the sled).
 - **Pools:** a common pool (today's 17 Stamps, rebalanced for a 5-day build) + each courier's own pool + **rares unlocked by finishing rounds**.
   - Example: finishing a round with Kai unlocks *Homing Mail* in the shop for later Kai runs.
   - Unlocks are per courier; some are shared.
