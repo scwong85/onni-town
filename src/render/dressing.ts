@@ -226,7 +226,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
         }
       }
       // Shop counters (M13).
-      for (const sh of shopDefs) place('stall', sh.counter[0], sh.counter[1], sh.counter[2], sh.rot, day);
+      if (!plan.round) for (const sh of shopDefs) place('stall', sh.counter[0], sh.counter[1], sh.counter[2], sh.rot, day);
       if (plan.event === 'market') {
         for (const [x, z] of MARKET_STALLS) place('stall', x, 0, z, z > 30 ? 180 : 0, day);
         for (const [x, z] of [[-9, 28], [9, 28], [0, 22], [0, 36]] as const) place('bunting', x, 3.4, z, x === 0 ? 0 : 90, day);

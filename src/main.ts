@@ -10,7 +10,7 @@ import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { applyDay, applyRoundDay, finishRound, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
-import { dayOutcome, newRun, openShop, ROUND, roundPlanOptions, settleDay, takeDawnPick, type RunState } from './sim/round';
+import { courierTheme, dayOutcome, newRun, openShop, ROUND, roundPlanOptions, settleDay, takeDawnPick, type RunState } from './sim/round';
 import { RoundBar, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
@@ -53,7 +53,7 @@ const latencyMs = e2e ? Number(params.get('lat')) || 0 : 0;
 const jitterMs = e2e ? Number(params.get('jit')) || 0 : 0;
 const isGuest = Boolean(roomParam) && !(e2e && params.get('host') === '1');
 /**
- * Rounds (M17) are the game: five 3-minute days and a shop between them. The endless day of M12–M16 is still
+ * Rounds (M17) are the game: five 5-minute days and a shop between them. The endless day of M12–M16 is still
  * reached by URL: a co-op link (`?room=`, co-op is hidden for now), a fixed test day (`?parcels=`) or
  * `?mode=endless` (the older browser tests).
  */
@@ -443,7 +443,14 @@ async function boot() {
     });
     overlays.push(results);
   };
-  if (roundMode) { document.body.classList.add('round'); toTitle(); }
+  if (roundMode) {
+    document.body.classList.add('round');
+    // The courier's colour theme (play test after M17a): their own Stamps wear it everywhere.
+    const theme = courierTheme(run?.courier ?? 'ronja');
+    document.body.style.setProperty('--courier', theme.color);
+    document.body.style.setProperty('--courier-soft', theme.soft);
+    toTitle();
+  }
 
   let last = performance.now();
   let frames = 0, fpsStart = last;

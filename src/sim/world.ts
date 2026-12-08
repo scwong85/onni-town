@@ -232,7 +232,11 @@ function arriveMail(world: World): void {
   const stream = s.plan.stream, target = s.plan.mailTarget ?? 0;
   if (!stream || s.mail.index >= stream.length || s.tick < s.mail.next) return;
   if (dayFraction(s.tick, s.day.dayLength) >= MAIL.lastFraction) return;
-  if (s.parcels.filter((q) => !q.delivered && !s.plan.parcels[q.uid]?.quest).length >= target) return; // quest parcels don't hold the mail up
+  // Quest parcels don't hold the mail up. On round days (play test after M17a) only mail nobody has taken yet
+  // counts, so a courier carrying a stuck parcel (a secret letter, say) still gets new mail.
+  const waiting = s.parcels.filter((q) => !q.delivered && !s.plan.parcels[q.uid]?.quest && !s.plan.parcels[q.uid]?.surprise &&
+    (!s.plan.round || (q.holder === null && q.holder2 === null && !q.bag && !q.pet)));
+  if (waiting.length >= target) return;
   const entry = stream[s.mail.index]!;
   const need = getParcelDef(entry.defId).size === 'duo' ? 2 : 1;
   // The sender's first free hand-off slot, or the post office's (the mail boat, or a full counter).
@@ -403,7 +407,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       s.events.push({ tick: s.tick, type: 'catch', playerId: p.id, parcelUid: act.parcel.uid });
     } else if (interact && act) {
       // Received from the townsperson who was holding it for a courier.
-      const taking = act.kind === 'pickup' || act.kind === 'petPickup' || act.kind === 'bagPickup';
+      const taking = act.kind === 'pickup' || act.kind === 'petPickup' || act.kind === 'bagPickup' || act.kind === 'swap';
       const from = taking && act.parcel.withSender ? s.plan?.parcels[act.parcel.uid]?.senderId : undefined;
       if (taking) act.parcel.withSender = false;
       const inPerson = Boolean(from) && Math.hypot(now.posOf(from!).x - p.pos.x, now.posOf(from!).z - p.pos.z) <= HANDOVER_RADIUS;
@@ -412,7 +416,14 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (taking) claimHeist(s, p, act.parcel.uid);
       // Quick Sort (M17): taking a parcel keeps the chain going.
       if (taking && p.perks.quickSort && p.chainEnds >= 0) p.chainEnds = Math.max(p.chainEnds, s.tick + Math.round(chainWindowOf(s, p) * TICK_RATE));
-      if (act.kind === 'pickup') {
+      if (act.kind === 'swap' && held) {
+        // What was in hand goes into the satchel or onto a pet, then the new one is picked up.
+        if (act.stash === 'pet') { held.petSlot = petFor(s, p.id, held.defId)?.slot ?? 0; held.pet = true; } else held.bag = true;
+        held.holder = null;
+        held.petOf = p.id;
+        held.groundTime = 0;
+      }
+      if (act.kind === 'pickup' || act.kind === 'swap') {
         act.parcel.holder = p.id;
         act.parcel.groundTime = 0;
         // Alone with a two-person parcel: it goes on the hand cart.

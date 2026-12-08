@@ -84,3 +84,19 @@ One-use items. You carry up to 2 (two pockets). The shop sells one per visit for
 
 ## Review
 Agreed with the user: the 6 happenings at the proposed pace, the 6 between-day events on about half of the shop visits, and Snacks with 2 pockets (keys 5/6, D-pad ▼, a touch button).
+
+## As built
+- As planned, with these details:
+  - **Data and rules:** the surprises' data is in `src/data/surprises.json`. `src/sim/surprises.ts` plans the happenings (`planHappenings`), the letters' ring and the event draw (`eventFor`).
+  - **Planning:** `planDay` adds `plan.surprises` on round days: the happenings, the bottle's parcel and the gold seal. It draws them after all the dawn mail, so they never change it.
+  - **Live state:** the world keeps the happenings going on now in `state.surprise`. The host's view passes it to the HUD and the renderer.
+  - **Events:** a happening's start and end, and coins outside deliveries (`coins`: heist, letter, letters, treasure), are world events. `dayOutcome` counts the coins.
+  - **Gull heist:** the parcel lands on a low roof or ledge, 0.5–1.4 m up, so Ronja can jump to it. With no such ledge nearby it lands on the ground a few metres away.
+  - **New parcel types:** `bottle_message` and `treasure_chest` (special: `surprise`), each with its own model.
+  - **Map Snack:** shows waiting mail as ✉ on the map. Surprises are always marked: 🏅 seal, 🍾 bottle, ✖ treasure, 🐦 the gull's parcel, 📮 the postbox, ✉✉ the letters.
+  - **D-pad ▼ and key 4:** both send SKIP. With no offer showing, SKIP eats the first pocket.
+  - **Events:** a visit can only open with the fortune teller when tomorrow has cards to redraw. The visit before the Festival never does.
+- **Play-test fixes after M17a** (CHANGELOG): 5-minute days and new targets, a gentler day 1, mail that keeps coming, the parcel mesh fix, swap pickup, Stamp descriptions in the book, courier colours, no in-town shops in rounds.
+- **Tests:**
+  - `tests/m17b-surprises.test.ts` has 24 tests.
+  - The e2e test covers the event card, a Snack bought and eaten with 5, and the rainbow banner.

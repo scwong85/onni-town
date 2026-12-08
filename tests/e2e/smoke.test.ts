@@ -1297,7 +1297,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 6, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 7, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.fill('#run-seed', '4242');
@@ -1349,6 +1349,57 @@ describe('M17 rounds', () => {
     await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round.day === 2);
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].stamps)).toEqual(bought.stamps);
     expect(await page.evaluate(() => (window as any).__onni.world.state.plan.round.card)).toBe(bought.nextCards[1]);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('M17b: the shop opens with an event card; a Snack bought there is eaten with 5; a happening shows its banner', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=60`);
+    await page.evaluate(() => {
+      const run = {
+        seed: 77, courier: 'ronja', ascension: 0, options: { goodwill: true, slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
+        nextCards: ['sunny_rounds', 'harbour_morning'], goodwill: 10, stamps: ['tailwind'], skills: [], gear: [], coins: 100, score: 20,
+        removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],
+        shop: { stock: [{ kind: 'snack', id: 'coffee', price: 25 }], bought: [] }, event: { id: 'sauna', done: false },
+      };
+      const save = { version: 7, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
+        pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: {} }, album: { parcels: {}, cards: [], festivals: [] }, run };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#continue-run');
+    await page.waitForSelector('#event-card');
+    await snap(page, '120-event');
+    await page.click('#ev-bet');
+    await page.waitForSelector('#event-result');
+    const after = await runOf(page);
+    expect([80, 120]).toContain(after.coins);
+    expect(after.event).toMatchObject({ id: 'sauna', done: true });
+    await page.click('#buy-0');
+    expect((await runOf(page)).snacks).toEqual(['coffee']);
+    await snap(page, '121-shop-snack');
+    await page.click('#shop-done');
+    await page.waitForSelector('#briefing');
+    expect(await page.isVisible('#brief-snacks')).toBe(true);
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round?.day === 3);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].snacks)).toEqual(['coffee']);
+    await page.waitForSelector('#pockets .pocket[data-snack="0"]');
+    await page.keyboard.press('Digit5');
+    await page.waitForFunction(() => (window as any).__onni.world.state.players[0].coffeeEnds > 0);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].snacks)).toEqual([]);
+    // A rainbow, right now.
+    await page.evaluate(() => {
+      const s = (window as any).__onni.world.state;
+      s.plan.surprises = { happenings: [{ id: 'rainbow', at: 0 }] };
+      s.surprise.next = 0;
+    });
+    await page.waitForSelector('#happening.show');
+    expect(await page.textContent('#happening')).toContain('Rainbow');
+    await page.waitForSelector('#live .chip');
+    await snap(page, '122-rainbow');
     expect(errors).toEqual([]);
     await page.close();
   });

@@ -152,6 +152,11 @@ export type Interaction<P extends ViewParcel = ParcelState> =
   | { kind: 'petPickup'; parcel: P }
   /** Holding a parcel already: this small one goes in the big satchel (M13). */
   | { kind: 'bagPickup'; parcel: P }
+  /**
+   * Holding a light parcel by a heavier one (play test after M17a): the one in hand goes into the satchel or onto
+   * a pet, and this one is picked up.
+   */
+  | { kind: 'swap'; parcel: P; stash: 'bag' | 'pet' }
   /** At a shop counter with nothing else to do: open the shop (M13). */
   | { kind: 'shop'; shopId: string }
   /** At a post bus stop with nothing else to do: ride to the other stop (M15). */
@@ -276,6 +281,13 @@ export function findInteraction<P extends ViewParcel>(
     if (!together && petRoom > 0) {
       const pr = loose((q) => petTakes(q.defId, Boolean(opts.petDuo)) && !(held.cart && isDuo(q.defId)));
       if (pr) return { kind: 'petPickup', parcel: pr };
+    }
+    // A parcel that only fits in hands: what you hold goes in the satchel or to a pet first, if it can.
+    if (!together && !held.cart) {
+      const toBag = bagRoom > 0 && (isSmall(held.defId) || Boolean(opts.bagMedium && getParcelDef(held.defId).size === 'medium')) && isThrowable(held.defId);
+      const toPet = petRoom > 0 && petTakes(held.defId, Boolean(opts.petDuo));
+      const pr = toBag || toPet ? loose(() => true) : null;
+      if (pr) return { kind: 'swap', parcel: pr, stash: toBag ? 'bag' : 'pet' };
     }
     // Two couriers on one sofa: Interact means "set it down together". On your own cart you can still chat.
     return isDuo(held.defId) && !held.cart ? null : talk() ?? shop();

@@ -1,0 +1,5 @@
+{
+  "couriers": [
+    { "id": "ronja", "name": "Ronja", "title": "the harbour courier", "color": "#d9506a", "soft": "#fbe1e6" }
+  ]
+}

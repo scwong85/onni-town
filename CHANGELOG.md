@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026-12-08 — M17b The round's surprises, and play-test fixes
+Plan `docs/plans/M17b-surprises.md` (with an "As built" section). Agreed at review: the 6 happenings at the proposed pace, the 6 between-day events on about half of the shop visits, and Snacks with 2 pockets.
+
+**Surprises** (content in `src/data/surprises.json`, rules in `src/sim/surprises.ts`; all seeded by the run):
+- **Gold seal:** one tier-4 parcel on days 2–4, arriving at 30–50% of the day and due a minute later. It glows, the map marks it, and 2+ stars opens an offer of three rare Stamps. Left waiting, it never costs Goodwill.
+- **Happenings:** 1 a day on days 1–2, 2 on days 3–5, with a banner and a timer chip.
+  - Rainbow: +1 star for 40 s.
+  - Sudden downpour: 30 s; hot parcels cool twice as fast, gliding is 20% faster and floats longer.
+  - Lucky postbox: 40 s; walk into it and your next Stamp offer is all rares.
+  - Gull heist: a waiting parcel lands on a low roof or ledge nearby; take it within 30 s for +15 coins, or it goes back to its sender.
+  - Mailbag burst: 6 letters for 30 s, +3 coins each and +10 for all six.
+  - Message in a bottle: a tier-3 parcel on a beach, with a story line on delivery.
+- **Events between days:** about half of the shop visits after days 2–4 open with an encounter card. Leave is always a choice.
+  - The fortune teller: pay 15 to redraw tomorrow's cards.
+  - Night market: trade a Stamp for a random one a rarity higher.
+  - The stamp collector: sell a Stamp for its shop price.
+  - A stray: adopt it as your pet, or feed it for a bun.
+  - Sauna card game: bet 20, double or nothing.
+  - Treasure map: tomorrow a hidden tier-4 parcel pays +30 coins.
+- **Snacks:** two pockets; the shop sells one per visit for 25.
+  - Coffee (walk +30% for 30 s), ice pack (the parcel in hand back to its best temperature), map (all waiting mail on the map), bun (+1 star next delivery).
+  - Eat with 5 / 6, D-pad ▼ when no offer is showing, or tap a pocket button.
+  - Snacks eaten in a day are gone; a reload mid-day replays the day with the dawn's pockets.
+- **Save v7:** a run gains `snacks`, `event` and `treasure`. v6 saves migrate with empty pockets.
+
+**Play-test fixes:**
+- Round days are 5 minutes, not 3. Targets are now 12/18/23/28/33, the Festivals 52 (Wedding) and 34 (Midsummer), and Relaxed wins at 140.
+- Day 1 has no secret letters or wriggling kittens.
+- On round days only mail still waiting with a sender holds new mail back. Before, carrying a stuck parcel (a secret letter that could not be handed over) stopped the mail for the rest of the day. This is why day 1 could end after 2 deliveries.
+- Parcel models matched the wrong parcel from day 2 on. Meshes were cached by uid, and uids start again each day. Now a mesh is rebuilt when the type changes, and the previous day's meshes are hidden.
+- Holding a light parcel by a heavier one: Interact puts the light one in the satchel or on a pet and picks the heavy one up.
+- The shop's Stamp book shows what each Stamp does and its rarity.
+- Couriers have a colour theme (`src/data/couriers.json`). Ronja's own Stamps wear her colours in the shop, the dawn pick, in-day offers and the book.
+- No shop stalls in town on round days: the round's shop is the one between days. The stalls, signs and map icons are gone, and so are their colliders.
+
 ## 2026-12-08 — M17a Rounds: the round core
 Plan `docs/plans/M17-rounds.md` (with an "As built" section). Agreed at review:
 - split into M17a and M17b;

@@ -312,14 +312,14 @@ export class Hud {
       const keys = device === 'gamepad' ? ['◀', '▲', '▶'] : ['1', '2', '3'];
       this.set(this.draft, 'draft', `<div class="title">Pick a Stamp${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
         const d = getStampDef(id);
-        return `<div class="stamp ${d.rarity}" data-pick="${i}"><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
+        return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}"><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
       }).join('') + (p!.courier ? `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
       this.draft.style.display = 'flex';
     } else this.draft.style.display = 'none';
     const mine = p ? [...state.shared, ...p.stamps.filter((id, i, a) => a.indexOf(id) === i)] : [];
     const copies = (id: string) => p?.stamps.filter((q) => q === id).length ?? 0;
     const syn = activeSynergies(mine).map((s) => `<span class="syn">${s.name}</span>`).join('');
-    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}" title="${getStampDef(id).blurb}">${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
+    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}" title="${getStampDef(id).blurb}">${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
     this.stampBar.style.display = mine.length && playing ? 'block' : 'none';
 
     // Prompt
@@ -356,6 +356,10 @@ export class Hud {
         html = `<b>${glyph(device, 'interact')}</b> ${verb}${rings}${cart ? ' onto your cart' : ''}${dueTxt}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> ${forWhom}`;
       } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> ${isHeavy(act.parcel.defId) ? `Hitch the ${getParcelDef(act.parcel.defId).name} to your ${petName(act.parcel.defId)}` : `Let your ${petName(act.parcel.defId)} carry the ${getParcelDef(act.parcel.defId).name}`}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       else if (act?.kind === 'bagPickup') html = `<b>${glyph(device, 'interact')}</b> Slip the ${getParcelDef(act.parcel.defId).name} into your satchel${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
+      else if (act?.kind === 'swap' && held) {
+        const into = act.stash === 'bag' ? 'your satchel' : `your ${petName(held.defId)}`;
+        html = `<b>${glyph(device, 'interact')}</b> Put the ${getParcelDef(held.defId).name} in ${into} and pick up the ${getParcelDef(act.parcel.defId).name}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
+      }
       else if (act?.kind === 'shop') {
         const sh = shopDefs.find((x) => x.id === act.shopId)!;
         html = `<b>${glyph(device, 'interact')}</b> Shop at ${sh.icon} ${sh.name} <span class="muted">${sh.blurb}</span>`;

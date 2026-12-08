@@ -533,7 +533,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (d < 45 && d > 2) labels.show(`spot-${sp.key}`, { x: sp.pos[0], y: sp.pos[1] + 1.7, z: sp.pos[2] }, VISIT_ICONS[sp.item], '', 'quest');
       }
       // Shop counters (M13): a sign over each; the pet shop opens with Old Town.
-      if (state.plan?.drafts) {
+      if (state.plan?.drafts && !state.plan.round) {
         const open = state.plan.open ?? [];
         for (const sh of shopDefs) {
           const d = Math.hypot(sh.counter[0] - focus.x, sh.counter[2] - focus.z);
@@ -580,9 +580,21 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       });
 
       const bob = Math.sin(time * 3) * 0.08;
+      // Parcels of an earlier day with no parcel at that uid today stay hidden.
+      const uidsToday = new Set(state.parcels.map((q) => q.uid));
+      for (const [uid, m] of parcelMeshes) {
+        if (uidsToday.has(uid)) continue;
+        m.visible = false;
+        const b = beacons.get(uid);
+        if (b) b.visible = false;
+        const g = glows.get(uid);
+        if (g) g.visible = false;
+      }
       for (const pr of state.parcels) {
         let mesh = parcelMeshes.get(pr.uid);
-        if (!mesh) { mesh = makeParcel(pr.defId); parcelMeshes.set(pr.uid, mesh); scene.add(mesh); }
+        // Uids start again each day (and each round day): a mesh left from another parcel type is rebuilt.
+        if (mesh && mesh.userData.defId !== pr.defId) { scene.remove(mesh); mesh = undefined; }
+        if (!mesh) { mesh = makeParcel(pr.defId); mesh.userData.defId = pr.defId; parcelMeshes.set(pr.uid, mesh); scene.add(mesh); }
         const a = pr.holder === null ? undefined : state.players.find((p) => p.id === pr.holder);
         const b = pr.holder2 === null ? undefined : state.players.find((p) => p.id === pr.holder2);
         mesh.visible = !pr.delivered && !(a?.ride || b?.ride);

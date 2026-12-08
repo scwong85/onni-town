@@ -68,7 +68,7 @@ export class MapPanel {
   /** The streets and houses (redrawn when the open districts or shortcuts change). */
   private drawBase(state: ViewState): void {
     const open = state.plan?.open ?? [];
-    const key = JSON.stringify([view, open, state.plan?.shortcuts ?? []]);
+    const key = JSON.stringify([view, open, state.plan?.shortcuts ?? [], Boolean(state.plan?.round)]);
     if (key === this.baseKey) return;
     this.baseKey = key;
     const g = this.base.getContext('2d')!;
@@ -111,7 +111,7 @@ export class MapPanel {
     }
     // Shops.
     g.font = '24px sans-serif';
-    for (const sh of shopDefs) {
+    for (const sh of state.plan?.round ? [] : shopDefs) {
       g.fillText(sh.icon, px(sh.counter[0]), pz(sh.counter[2]) + 8);
       g.font = 'bold 13px sans-serif';
       g.fillStyle = '#33415c';

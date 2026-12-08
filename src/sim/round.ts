@@ -1,9 +1,10 @@
 /**
- * Rounds (M17): five 3-minute days as one courier, a shop between days, a Festival on day 5. Pure rules:
+ * Rounds (M17): five 5-minute days as one courier, a shop between days, a Festival on day 5. Pure rules:
  * the day curve, day cards, Goodwill, the score, and the seeded shop. The UI drives the flow and the save
  * keeps a `RunState`; the sim only sees the `RoundDay` that `planDay` gets.
  */
 import cardData from '../data/daycards.json';
+import courierData from '../data/couriers.json';
 import { gearDefs, petDefs, type PetKind } from './content';
 import type { DayEvent, PlanOptions, RoundDay, Weather } from './dayplan';
 import { mulberry32 } from './rng';
@@ -22,6 +23,11 @@ export interface DayCard {
 }
 export interface FestivalDef extends Omit<DayCard, 'reward' | 'gentle' | 'needs'> { target: number; bonus: number }
 
+/** A playable courier: their colour theme marks their own Stamps (play test after M17a). */
+export interface CourierDef { id: string; name: string; title: string; color: string; soft: string }
+export const courierDefs = courierData.couriers as CourierDef[];
+export const courierTheme = (id: string | undefined): CourierDef => courierDefs.find((c) => c.id === id) ?? courierDefs[0]!;
+
 export const dayCards = cardData.cards as DayCard[];
 export const festivalDefs = cardData.festivals as FestivalDef[];
 export const getCard = (id: string): DayCard | FestivalDef => {
@@ -33,7 +39,8 @@ export const getCard = (id: string): DayCard | FestivalDef => {
 /** The shape of a round. Numbers are first guesses (M17 plan, Q5): tune from play. */
 export const ROUND = {
   days: 5,
-  dayLength: 180,
+  /** Five minutes (play test after M17a: three was too short to cross two districts). */
+  dayLength: 300,
   goldenFraction: 1 / 6,
   goodwill: 10,
   missCost: 3,
@@ -43,16 +50,16 @@ export const ROUND = {
   healPer: 5,
   healMax: 2,
   /** Relaxed mode: a round "wins" at this score. */
-  relaxedWin: 110,
+  relaxedWin: 140,
 } as const;
 
 /** Day 1–4 of the curve; day 5 is the Festival's (its target, the day-4 mix one step harder). */
 export const DAY_CURVE: readonly { target: number; mailTarget: number; dawn: number; tierWeights: RoundDay['tierWeights']; dueShare: number }[] = [
-  { target: 10, mailTarget: 3, dawn: 3, tierWeights: [0, 6, 2, 0, 0], dueShare: 0.1 },
-  { target: 14, mailTarget: 4, dawn: 3, tierWeights: [0, 4, 4, 1, 0], dueShare: 0.2 },
-  { target: 18, mailTarget: 4, dawn: 4, tierWeights: [0, 1, 4, 3, 0], dueShare: 0.25 },
-  { target: 22, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 3, 3, 1], dueShare: 0.3 },
-  { target: 26, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 2, 3, 2], dueShare: 0.35 },
+  { target: 12, mailTarget: 3, dawn: 3, tierWeights: [0, 6, 2, 0, 0], dueShare: 0.1 },
+  { target: 18, mailTarget: 4, dawn: 3, tierWeights: [0, 4, 4, 1, 0], dueShare: 0.2 },
+  { target: 23, mailTarget: 4, dawn: 4, tierWeights: [0, 1, 4, 3, 0], dueShare: 0.25 },
+  { target: 28, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 3, 3, 1], dueShare: 0.3 },
+  { target: 33, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 2, 3, 2], dueShare: 0.35 },
 ];
 
 export const PRICES = { common: 40, uncommon: 70, rare: 120, skill: 90, pet: 60, gear: 50, remove: 50, removeStep: 25, reroll: 15, rerollStep: 10 } as const;

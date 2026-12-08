@@ -14,7 +14,7 @@
     { "id": "fogpoint_run", "name": "Fog Point run", "blurb": "Mail to and from the village across the coast road.", "weather": "fog", "event": "none", "focus": ["fogpoint"], "needs": "coast_road", "tipMul": 1.2, "reward": 30 }
   ],
   "festivals": [
-    { "id": "wedding", "name": "The Wedding", "blurb": "Everything for the wedding is fragile, and every parcel counts double.", "weather": "clear", "event": "none", "focus": ["oldtown", "harbour"], "onlyTrait": "fragile", "warmthMul": 2, "target": 40, "bonus": 20 },
-    { "id": "midsummer", "name": "Midsummer Market", "blurb": "Stalls fill the square, mail comes twice as fast, and half of it is urgent.", "weather": "clear", "event": "market", "focus": ["harbour", "oldtown"], "mailPace": 2, "dueShare": 0.5, "target": 26, "bonus": 20 }
+    { "id": "wedding", "name": "The Wedding", "blurb": "Everything for the wedding is fragile, and every parcel counts double.", "weather": "clear", "event": "none", "focus": ["oldtown", "harbour"], "onlyTrait": "fragile", "warmthMul": 2, "target": 52, "bonus": 20 },
+    { "id": "midsummer", "name": "Midsummer Market", "blurb": "Stalls fill the square, mail comes twice as fast, and half of it is urgent.", "weather": "clear", "event": "market", "focus": ["harbour", "oldtown"], "mailPace": 2, "dueShare": 0.5, "target": 34, "bonus": 20 }
   ]
 }

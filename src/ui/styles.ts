@@ -155,7 +155,10 @@ body.touch #stamps { top:126px; }
 /* ---- rounds (M17): title, dawn pick, briefing, shop between days, in-day bar */
 .screen .stamps { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:10px 0; }
 .screen .stamp { box-sizing:border-box; background:#fffdf8; border-radius:14px; padding:10px 12px; width:min(160px, 40vw); box-shadow:0 3px 12px rgba(51,65,92,.18); border-top:5px solid #9fb4c7; font-size:13px; text-align:left; display:flex; flex-direction:column; gap:4px; }
-.screen .stamp.uncommon { border-top-color:#6fa8dc; } .screen .stamp.rare { border-top-color:#f2a65a; } .screen .stamp.own { box-shadow:0 3px 12px rgba(51,65,92,.18), inset 0 0 0 2px #e9b8c0; }
+.screen .stamp.uncommon { border-top-color:#6fa8dc; } .screen .stamp.rare { border-top-color:#f2a65a; } .screen .stamp.own, #draft .stamp.own { background:var(--courier-soft,#fbe1e6); border-top-color:var(--courier,#d9506a); box-shadow:0 3px 12px rgba(51,65,92,.18), inset 0 0 0 2px var(--courier,#d9506a); }
+#stamps .chip.own, .screen .chip.own, .screen .item.own { background:var(--courier-soft,#fbe1e6); box-shadow:inset 0 0 0 2px var(--courier,#d9506a); }
+.screen .stamp .own-tag, .screen .item .own-tag { color:var(--courier,#d9506a); font-weight:700; font-size:11px; }
+.screen .shop .item .blurb { display:block; font-size:12px; opacity:.7; }
 .screen .stamp .n { font-weight:700; font-size:15px; } .screen .stamp .kind { font-size:11px; text-transform:uppercase; letter-spacing:1px; }
 .screen .stamp .btn { margin-top:auto; align-self:flex-start; } .screen .stamp.sold { opacity:.55; }
 .screen .pick { all:unset; cursor:pointer; border-radius:14px; } .screen .pick:hover .stamp, .screen .pick:focus .stamp, .screen .pick.pad-focus .stamp { outline:3px solid var(--accent); }
@@ -170,15 +173,15 @@ body.touch #stamps { top:126px; }
 #prompt .tier { color:#c8323c; letter-spacing:1px; font-size:12px; }
 body.touch #round-bar { top:calc(6px + env(safe-area-inset-top)); font-size:13px; } body.touch #round-bar .bar { width:70px; }
 /* M17b surprises: happening banner, what is on now, Snack pockets, the shop's event card */
-#happening { left:50%; top:56px; transform:translateX(-50%); background:#fff3c4; color:#5a3d12; padding:8px 20px; border-radius:14px; text-align:center; z-index:12; opacity:0; transition:opacity .5s; pointer-events:none; max-width:min(520px,90vw); }
+#happening { left:50%; top:118px; transform:translateX(-50%); background:#fff3c4; color:#5a3d12; padding:8px 20px; border-radius:14px; text-align:center; z-index:12; opacity:0; transition:opacity .5s; pointer-events:none; max-width:min(520px,90vw); }
 #happening.show { opacity:1; } #happening .muted { font-size:13px; }
-#live { left:50%; top:44px; transform:translateX(-50%); z-index:6; display:none; white-space:nowrap; pointer-events:none; }
-#live .chip { display:inline-block; background:var(--card); border-radius:10px; padding:2px 9px; margin:0 3px; font-size:13px; }
+#live { right:12px; top:198px; z-index:6; display:none; pointer-events:none; text-align:right; max-width:40vw; }
+#live .chip { display:inline-block; background:var(--card); border-radius:10px; padding:2px 9px; margin:0 0 4px 4px; font-size:13px; }
 #pockets { right:12px; top:150px; z-index:17; display:none; gap:6px; }
 #pockets .pocket { width:40px; height:40px; border-radius:12px; border:0; background:var(--card); font-size:22px; position:relative; box-shadow:0 2px 8px rgba(51,65,92,.2); pointer-events:auto; cursor:pointer; padding:0; }
 #pockets .pocket.empty { display:inline-flex; align-items:center; justify-content:center; opacity:.45; box-shadow:none; }
 #pockets .pocket .key { position:absolute; left:-4px; top:-6px; font-size:10px; background:#33415c; color:#fff; border-radius:6px; padding:0 4px; }
-body.touch #pockets { top:128px; } body.touch #live { top:34px; }
+body.touch #pockets { top:128px; } body.touch #live { top:174px; } body.touch #happening { top:96px; }
 #prompt .seal { color:#a8740c; font-weight:600; font-size:13px; }
 .screen .event-card { text-align:center; } .screen .event-card .choices { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0; }
 .screen .pocket { font-size:18px; margin:0 2px; }

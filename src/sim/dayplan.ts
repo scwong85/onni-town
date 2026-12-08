@@ -259,7 +259,9 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   }
   const allMail = parcelDefs.filter((d) => d.weight > 0 && !d.special && isAvailable(d, restored));
   const themed = R?.onlyTrait ? allMail.filter((d) => (d.traits as readonly string[]).includes(R.onlyTrait!)) : allMail;
-  const pool = themed.length ? themed : allMail;
+  // Day 1 of a round (play test after M17a): no secret letters or wriggling kittens while learning the town.
+  const learning = R?.day === 1 ? themed.filter((d) => !d.traits.some((t) => t === 'secret' || t === 'alive')) : themed;
+  const pool = learning.length ? learning : themed.length ? themed : allMail;
   const weightOf = (x: ParcelDef) => x.weight * (R ? R.tierWeights[tierOf(x.traits, false, false)] ?? 0.05 : 1) + (R ? 0.01 : 0);
   const count = new Map<string, number>();
   const draw = (defs: ParcelDef[]) => {
@@ -384,7 +386,7 @@ export function fixedPlan(seed: number, ids: readonly string[], rng: () => numbe
   };
 }
 
-type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule'>>;
+type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule' | 'round'>>;
 
 /**
  * Extra colliders for the day: ice on the canal, festival stalls, bridge barriers, the walls of closed
@@ -413,8 +415,9 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   if (plan.event === 'bridge') {
     for (const z of [-22.6, -35.4]) out.push({ pos: [42, 0.6, z], size: [6, 1.2, 0.3], color: '#000000', hidden: true });
   }
-  // The shop counters (M13): a stall each, solid like the market stalls.
-  for (const sh of shopDefs) out.push({ pos: [sh.counter[0], sh.counter[1] + 0.55, sh.counter[2]], size: shopBoxSize(sh.rot), color: '#000000', hidden: true });
+  // The shop counters (M13): a stall each, solid like the market stalls. Not on round days (play test after M17a):
+  // a round's shop is the one between days.
+  if (!plan.round) for (const sh of shopDefs) out.push({ pos: [sh.counter[0], sh.counter[1] + 0.55, sh.counter[2]], size: shopBoxSize(sh.rot), color: '#000000', hidden: true });
   return out;
 }
 /** A townsperson's collider (width, height, depth). */

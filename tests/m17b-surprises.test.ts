@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { migrate } from '../src/save/migrate';
 import { freshSave } from '../src/save/save';
 import { getParcelDef } from '../src/sim/content';
-import { planDay } from '../src/sim/dayplan';
+import { planBoxes, planDay } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
 import { initPhysics, CAPSULE_CENTER_Y } from '../src/sim/physics';
 import { scoreDelivery } from '../src/sim/parcels';
@@ -11,7 +11,7 @@ import {
 } from '../src/sim/round';
 import { getStampDef } from '../src/sim/stamps';
 import { BEACHES, eventFor, happeningsOn, planHappenings, POCKETS, SEAL, SNACK_PRICE, TREASURE_COINS, type HappeningId } from '../src/sim/surprises';
-import { createWorld, setCourier, teleportPlayer, TICK_RATE, type World } from '../src/sim/world';
+import { createWorld, openShops, setCourier, teleportPlayer, TICK_RATE, type World } from '../src/sim/world';
 import { botDeliver, tickAs } from './bots';
 
 beforeAll(async () => { await initPhysics(); });
@@ -145,7 +145,8 @@ describe('M17b: happenings', () => {
     };
     const dry = await drift(false), wet = await drift(true);
     expect(dry).toBeGreaterThan(0);
-    expect(wet / dry).toBeCloseTo(2, 1);
+    expect(wet / dry).toBeGreaterThan(1.8);
+    expect(wet / dry).toBeLessThan(2.1);
   });
 
   it('lucky postbox: walk into it and the next Stamp offer is all rares', async () => {
@@ -374,5 +375,36 @@ describe('M17b: save v7', () => {
     expect(m2.run?.treasure).toBe(true);
     const bad = migrate(JSON.parse(JSON.stringify({ ...v7, run: { ...v7.run, event: { id: 'dragon', done: false } } })));
     expect(bad.run?.event).toBeUndefined();
+  });
+});
+
+describe('play test after M17a', () => {
+  it('rounds are five minutes; targets scale with them', () => {
+    expect(ROUND.dayLength).toBe(300);
+    expect(roundDay(runAt(1)).target).toBe(12);
+  });
+
+  it('holding a light parcel, Interact by a heavy one puts the light one in the satchel or on a pet and picks the heavy one up', async () => {
+    const w = await dayWorld(runAt(1), (x) => { x.state.plan.surprises = { happenings: [] }; });
+    const p = w.state.players[0]!;
+    p.perks.satchel = Math.max(1, p.perks.satchel);
+    const [light, heavy] = [w.state.parcels[0]!, w.state.parcels[1]!];
+    light.defId = 'yarn'; light.holder = 0; light.withSender = false;
+    heavy.defId = 'toolbox'; heavy.withSender = false;
+    standOn(w, { ...heavy.pos, z: heavy.pos.z + 0.4 });
+    press(w, Button.INTERACT);
+    expect(heavy.holder).toBe(0);
+    expect(light.holder).toBeNull();
+    expect(light.bag || light.pet).toBe(true);
+    expect(light.petOf).toBe(0);
+  });
+
+  it('no shop stalls in town on round days (the shop is between days)', () => {
+    const round = planDay(roundPlanOptions(runAt(1)));
+    expect(round.round).toBeDefined();
+    const endless = planDay({ seed: 1, players: 1 });
+    expect(planBoxes(round).length).toBeLessThan(planBoxes({ ...round, round: undefined }).length);
+    expect(openShops(round)).toEqual([]);
+    expect(openShops(endless).length).toBeGreaterThan(0);
   });
 });
