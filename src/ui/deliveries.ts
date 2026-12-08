@@ -1,0 +1,106 @@
+import { getNpcDef, getParcelDef } from '../sim/content';
+import { TICK_RATE } from '../sim/constants';
+import { dayFraction } from '../sim/day';
+import { level } from '../sim/level';
+import { describeStop } from '../sim/routines';
+import type { ViewParcel, ViewState } from '../sim/view';
+import { townNow } from '../sim/world';
+import { riddleFor } from './quests';
+
+/** Where a point is on screen: x, y in pixels; `behind` when it is behind the camera. */
+export type Project = (x: number, y: number, z: number) => { x: number; y: number; behind: boolean };
+
+const ICON = { hands: '✋', cart: '🛒', bag: '🎒', pet: '🐾' } as const;
+const TINTS = ['#f2b705', '#4cb8c4', '#d9506a', '#7a5ad9', '#5aa05a', '#e07b39'];
+const dueWords = (left: number): string => (left < 0 ? 'late' : left < 0.05 ? 'due very soon' : left < 0.15 ? 'due soon' : 'due later');
+
+/** Every parcel this courier answers for: in their hands or on their cart, in their satchel, on their pets. */
+export function myParcels(state: ViewState, localId: number): ViewParcel[] {
+  return state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.bag || q.pet) && (q.petOf ?? 0) === localId)));
+}
+
+/**
+ * The delivery list (play test after M14): one row per parcel you carry, wherever it rides, with who it is for,
+ * where they are now, the due time and the way to go; recipients off screen get an arrow on the screen's edge.
+ */
+export class DeliveryList {
+  private root = document.createElement('div');
+  private edges = document.createElement('div');
+  private arrows: HTMLElement[] = [];
+  private last = '';
+  /** The row the prompt and the brighter arrow follow (cycled with R or D-pad ▲). */
+  private followUid: number | null = null;
+  private uids: number[] = [];
+
+  constructor() {
+    this.root.id = 'deliveries';
+    this.edges.id = 'edge-arrows';
+    document.body.append(this.root, this.edges);
+  }
+
+  /** Follow the next parcel in the list. */
+  cycle(): void {
+    if (!this.uids.length) return;
+    const i = this.followUid === null ? -1 : this.uids.indexOf(this.followUid);
+    this.followUid = this.uids[(i + 1) % this.uids.length]!;
+    this.last = '';
+  }
+
+  get followed(): number | null { return this.followUid; }
+
+  update(state: ViewState, localId: number, project: Project, w: number, h: number): void {
+    const mine = state.day.phase === 'playing' ? myParcels(state, localId) : [];
+    this.uids = mine.map((q) => q.uid);
+    if (this.followUid !== null && !this.uids.includes(this.followUid)) this.followUid = null;
+    if (this.followUid === null) this.followUid = mine.find((q) => q.holder === localId || q.holder2 === localId)?.uid ?? mine[0]?.uid ?? null;
+    const me = state.players.find((p) => p.id === localId);
+    if (!mine.length || !me) {
+      if (this.last !== '') { this.root.style.display = 'none'; this.edges.innerHTML = ''; this.arrows = []; this.last = ''; }
+      return;
+    }
+    const now = townNow(level, state.plan, state.tick / TICK_RATE, state.day.dayLength);
+    const f = dayFraction(state.tick, state.day.dayLength);
+    const centre = project(me.pos.x, me.pos.y, me.pos.z);
+    const rows: string[] = [];
+    const edge: { tint: string; x: number; y: number; angle: number; strong: boolean }[] = [];
+    mine.forEach((q, i) => {
+      const tint = TINTS[i % TINTS.length]!;
+      const where = q.pet ? 'pet' : q.bag ? 'bag' : q.cart ? 'cart' : 'hands';
+      const riddle = riddleFor(state, q.uid);
+      const to = getNpcDef(q.recipientId);
+      const pos = now.posOf(q.recipientId);
+      const folk = now.folk.find((x) => x.id === q.recipientId);
+      const doing = riddle ? 'ask around' : folk ? describeStop(folk.stop, folk.walking) : 'at home';
+      const due = state.plan?.parcels[q.uid]?.due;
+      const dist = Math.hypot(pos.x - me.pos.x, pos.z - me.pos.z);
+      // Direction on screen from the courier to the recipient (flipped when they are behind the camera).
+      const s = project(pos.x, pos.y + 1.5, pos.z);
+      let dx = s.x - centre.x, dy = s.y - centre.y;
+      if (s.behind) { dx = -dx; dy = -dy; }
+      const angle = Math.atan2(dx, -dy);
+      const strong = q.uid === this.followUid;
+      rows.push(`<div class="row${strong ? ' follow' : ''}" style="--tint:${tint}"><span class="ic">${ICON[where]}</span>` +
+        `<span class="what"><b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span></span>` +
+        `<span class="dir" ${riddle ? 'hidden' : ''}><i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m</span></div>`);
+      const off = s.behind || s.x < 24 || s.y < 24 || s.x > w - 24 || s.y > h - 24;
+      if (!riddle && off) {
+        // Put the arrow where the line from the screen's centre toward them leaves the screen.
+        const cx = w / 2, cy = h / 2, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+        const k = Math.min(ux ? (w / 2 - 30) / Math.abs(ux) : Infinity, uy ? (h / 2 - 30) / Math.abs(uy) : Infinity);
+        edge.push({ tint, x: cx + ux * k, y: cy + uy * k, angle, strong });
+      }
+    });
+    const html = rows.join('');
+    if (html !== this.last) { this.root.innerHTML = `<div class="head">Deliveries <span class="muted">R / d-pad ▲: follow</span></div>${html}`; this.last = html; }
+    this.root.style.display = 'block';
+    while (this.arrows.length < edge.length) { const a = document.createElement('div'); a.className = 'edge'; a.textContent = '➤'; this.edges.append(a); this.arrows.push(a); }
+    this.arrows.forEach((a, i) => {
+      const e = edge[i];
+      a.style.display = e ? 'block' : 'none';
+      if (!e) return;
+      a.style.color = e.tint;
+      a.style.transform = `translate(${(e.x - 14).toFixed(0)}px, ${(e.y - 14).toFixed(0)}px) rotate(${(e.angle - Math.PI / 2).toFixed(2)}rad) scale(${e.strong ? 1.35 : 1})`;
+      a.classList.toggle('strong', e.strong);
+    });
+  }
+}

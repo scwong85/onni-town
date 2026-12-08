@@ -22,9 +22,20 @@ export interface PadShortcuts {
   seeThrough: () => void;
   /** Zoom by a factor (> 1: further away). */
   zoom: (factor: number) => void;
+  /** D-pad ▲ with no panel open: follow the next parcel in the delivery list (ignored while a Stamp draft waits). */
+  follow?: () => void;
 }
 
 const FOCUSABLE = 'button:not([disabled]), input[type=checkbox]:not([disabled]), input[type=radio]:not([disabled]), input[type=range], [data-letter], [data-nav]';
+/** The element that scrolls in a panel: the panel itself or the tallest scrolling element inside it. */
+function scroller(root: HTMLElement): HTMLElement | null {
+  const can = (el: HTMLElement) => el.scrollHeight > el.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(el).overflowY);
+  if (can(root)) return root;
+  let best: HTMLElement | null = null;
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>('*'))) if (can(el) && (!best || el.clientHeight > best.clientHeight)) best = el;
+  return best;
+}
+
 const visible = (el: HTMLElement) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed';
 
 export const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, BACK: 8, START: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 } as const;
@@ -55,6 +66,7 @@ export class PadNav {
     if (!panel || panel.el?.id === 'map' || panel.el?.id === 'questlog') {
       if (hit(PAD.BACK)) this.shortcuts.map();
       if (!panel && hit(PAD.DOWN)) this.shortcuts.questLog();
+      if (!panel && hit(PAD.UP)) this.shortcuts.follow?.();
     }
     if (!panel) {
       if (hit(PAD.R3)) this.shortcuts.freeCam();
@@ -76,8 +88,11 @@ export class PadNav {
       : down[PAD.LEFT] || stick.x < -0.5 ? 'left' : down[PAD.RIGHT] || stick.x > 0.5 ? 'right' : '';
     if (dir && (dir !== this.heldDir || now >= this.repeatAt)) {
       this.repeatAt = now + (dir !== this.heldDir ? 380 : 140);
-      this.move(dir, items);
+      this.move(dir, items, panel.el!);
     }
+    // The right stick scrolls the panel (the results, a long shop or quest log).
+    const scroll = this.zooming ? 0 : applyDeadzone(pad.axes[2] ?? 0, -(pad.axes[3] ?? 0)).y;
+    if (scroll) { const sc = scroller(panel.el!); if (sc) sc.scrollTop -= scroll * 900 * dt; }
     this.heldDir = dir;
     if ((hit(PAD.A) || hit(PAD.X)) && this.focus) this.press(this.focus);
     if (hit(PAD.B)) panel.p.close?.();
@@ -89,9 +104,11 @@ export class PadNav {
     el.blur();
   }
 
-  private move(dir: string, items: HTMLElement[]): void {
+  private move(dir: string, items: HTMLElement[], root: HTMLElement): void {
     const cur = this.focus;
-    if (!cur) { this.setFocus(items[0] ?? null); return; }
+    const sc = dir === 'up' || dir === 'down' ? scroller(root) : null;
+    const scrollBy = (dy: number) => { if (!sc) return false; const before = sc.scrollTop; sc.scrollTop += dy; return sc.scrollTop !== before; };
+    if (!cur) { if (!scrollBy(dir === 'down' ? 120 : -120)) this.setFocus(items[0] ?? null); return; }
     if (cur instanceof HTMLInputElement && cur.type === 'range' && (dir === 'left' || dir === 'right')) {
       const step = Number(cur.step) || 0.1;
       cur.value = String(Math.min(Number(cur.max), Math.max(Number(cur.min), Number(cur.value) + (dir === 'right' ? step : -step))));
@@ -111,8 +128,11 @@ export class PadNav {
       const score = along + across * 2.2;
       if (score < bestScore) { bestScore = score; best = el; }
     }
-    // Up/down past the ends wrap round, so long lists are never a dead end.
-    if (!best && (dir === 'down' || dir === 'up')) best = dir === 'down' ? items[0]! : items[items.length - 1]!;
+    // Nothing further that way: scroll the panel if it can, else wrap round, so long lists are never a dead end.
+    if (!best && (dir === 'down' || dir === 'up')) {
+      if (scrollBy(dir === 'down' ? 120 : -120)) return;
+      best = dir === 'down' ? items[0]! : items[items.length - 1]!;
+    }
     this.setFocus(best ?? cur);
   }
 

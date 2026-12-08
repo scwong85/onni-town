@@ -29,9 +29,9 @@ export interface ViewPlayer {
   gear?: readonly string[];
 }
 
-export interface ViewPet { owner: number; kind: PetKind; pos: Vec3; facing: number; moving: boolean }
+export interface ViewPet { owner: number; slot?: number; kind: PetKind; pos: Vec3; facing: number; moving: boolean }
 
-export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { bag?: boolean; petOf?: number; cart?: boolean; withSender?: boolean; streamed?: boolean };
+export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { bag?: boolean; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; streamed?: boolean };
 
 export interface ViewState {
   /** May be fractional on a guest (interpolated). */

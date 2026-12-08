@@ -1,4 +1,4 @@
-import { adoptPet, buyCosmetic, buyGear, choosePet, equipCosmetic, RANK_NAMES, type PlayerSave } from '../save/save';
+import { adoptPet, buyCosmetic, buyGear, equipCosmetic, petsAllowed, togglePet, RANK_NAMES, type PlayerSave } from '../save/save';
 import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, petDefs, shopDefs, type CosmeticSlot, type ShopId } from '../sim/content';
 
 const SLOT_NAMES: Record<CosmeticSlot, string> = { outfit: 'Coats', hat: 'Hats', satchel: 'Satchels', umbrella: 'Umbrellas', sled: 'Kick-sled paint' };
@@ -28,20 +28,21 @@ export function shopRows(shop: ShopId, save: PlayerSave): string {
       return `<div class="item"><span><b>${esc(g.name)}</b><br><span class="muted">${esc(g.blurb)}</span></span>${btn}</div>`;
     }).join('');
   }
-  const none = `<div class="item"><span><b>No pet</b><br><span class="muted">Go it alone tomorrow.</span></span><button class="btn tiny${save.pets.chosen === null ? ' on' : ''}" data-act="pet:">${save.pets.chosen === null ? 'Chosen' : 'Choose'}</button></div>`;
-  return petDefs.map((d) => {
+  const room = petsAllowed(save);
+  const head = save.pets.owned.length ? `<p class="muted">Pets along tomorrow: ${save.pets.along.length} of ${room}${room < 4 ? ' (more from Senior Courier, Wind Rider, or with a pet harness)' : ''}</p>` : '';
+  return head + petDefs.map((d) => {
     const owned = save.pets.owned.includes(d.id);
-    const chosen = save.pets.chosen === d.id;
-    const btn = owned ? `<button class="btn tiny${chosen ? ' on' : ''}" data-act="pet:${d.id}">${chosen ? 'Comes along' : 'Bring tomorrow'}</button>` : coin(d.cost, d.id);
+    const along = save.pets.along.includes(d.id);
+    const btn = owned ? `<button class="btn tiny${along ? ' on' : ''}" data-act="pet:${d.id}">${along ? '✓ Comes along' : 'Bring tomorrow'}</button>` : coin(d.cost, d.id);
     return `<div class="item"><span><b>${esc(d.name)}</b><br><span class="muted">${esc(d.blurb)}</span></span>${btn}</div>`;
-  }).join('') + (save.pets.owned.length ? none : '');
+  }).join('');
 }
 
 /** Apply a shop button's action to the save (null: nothing changed). */
 export function shopAction(shop: ShopId, save: PlayerSave, act: string): PlayerSave | null {
   const [verb, id = ''] = act.split(':');
   if (verb === 'wear') return equipCosmetic(save, id);
-  if (verb === 'pet') return choosePet(save, id || null);
+  if (verb === 'pet') return togglePet(save, id);
   if (verb !== 'buy') return null;
   return shop === 'outfitter' ? buyCosmetic(save, id) : shop === 'supply' ? buyGear(save, id) : adoptPet(save, id);
 }

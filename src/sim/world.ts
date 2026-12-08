@@ -85,7 +85,8 @@ export type WorldEvent =
 export interface BondRecord { playerId: number; npcId: string; points: number; reason: 'chat' | 'reply' | 'handover'; tick: number }
 
 /** A courier's pet (render-visible, sim-owned so it is deterministic). One per courier at most (M13). */
-export interface PetState { owner: number; kind: PetKind; pos: Vec3; vel: Vec3; facing: number; fetching: number }
+/** A courier's pet; `slot` tells a courier's pets apart (0 first; play test after M14: up to four each). */
+export interface PetState { owner: number; slot: number; kind: PetKind; pos: Vec3; vel: Vec3; facing: number; fetching: number }
 
 /** Plain data the renderer and UI read. No engine objects. Events are append-only. */
 export interface WorldState {
@@ -161,18 +162,27 @@ export function beginDay(world: World, plan: DayPlan): void {
   s.pets = [];
   for (const dp of plan.pets ?? []) {
     const owner = s.players[dp.owner];
-    if (owner?.active && !s.pets.some((q) => q.owner === dp.owner)) s.pets.push(newPet(owner, dp.kind));
+    const slot = s.pets.filter((q) => q.owner === dp.owner).length;
+    if (owner?.active && slot < 4) s.pets.push(newPet(owner, dp.kind, slot));
   }
   if (plan.drafts) openDraftRound(world);
   s.mail = { index: 0, next: Math.round(MAIL.firstAfter * mailScale(s) * TICK_RATE) };
 }
 
-const newPet = (owner: PlayerState, kind: PetKind): PetState =>
-  ({ owner: owner.id, kind, pos: { x: owner.pos.x - 1, y: owner.pos.y - CAPSULE_CENTER_Y, z: owner.pos.z + 1 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, fetching: -1 });
+const newPet = (owner: PlayerState, kind: PetKind, slot = 0): PetState =>
+  ({ owner: owner.id, slot, kind, pos: { x: owner.pos.x - 1 - slot * 0.6, y: owner.pos.y - CAPSULE_CENTER_Y, z: owner.pos.z + 1 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, fetching: -1 });
 
-/** What a courier's pet and satchel are carrying. */
+/** What a courier's satchel, or all their pets, are carrying. */
 const keptBy = (s: WorldState, id: number, what: 'pet' | 'bag'): number =>
   s.parcels.filter((q) => !q.delivered && q[what] && q.petOf === id).length;
+/** What one pet carries. */
+const keptByPet = (s: { parcels: readonly { delivered: boolean; pet: boolean; petOf?: number; petSlot?: number }[] }, pet: { owner: number; slot: number }): number =>
+  s.parcels.filter((q) => !q.delivered && q.pet && (q.petOf ?? 0) === pet.owner && (q.petSlot ?? 0) === pet.slot).length;
+/** The pet of `owner` with room for this parcel: the goat for a two-person parcel, else others before the goat. */
+const petWithRoom = (s: WorldState, owner: number, duo: boolean): PetState | undefined => {
+  const room = s.pets.filter((q) => q.owner === owner && keptByPet(s, q) < getPetDef(q.kind).carry);
+  return duo ? room.find((q) => getPetDef(q.kind).duo) : room.find((q) => !getPetDef(q.kind).duo) ?? room[0];
+};
 
 /** Mail pacing scales with the day (MAIL is written for 900 s days). */
 const mailScale = (s: WorldState) => Math.min(1, s.day.dayLength / 900);
@@ -237,8 +247,8 @@ export interface TownNow {
   folk: (NpcPose & { id: string })[];
   /** A townsperson's feet position now (their door on days without routines). */
   posOf: (id: string) => Vec3;
-  /** Who can be chatted with: in town and standing still. */
-  talkable: { id: string; x: number; y: number; z: number }[];
+  /** Who can be chatted with: everyone in town (walkers stop for a chat, render only). */
+  talkable: { id: string; x: number; y: number; z: number; walking?: boolean }[];
 }
 
 export function townNow(level: Level, plan: DayPlan | null, seconds: number, dayLength: number): TownNow {
@@ -252,7 +262,7 @@ export function townNow(level: Level, plan: DayPlan | null, seconds: number, day
   };
   const restored = plan?.restored ?? [];
   const talkable = plan?.schedule
-    ? folk.filter((f) => !f.walking).map((f) => ({ id: f.id, x: f.x, y: f.y, z: f.z }))
+    ? folk.map((f) => ({ id: f.id, x: f.x, y: f.y, z: f.z, ...(f.walking ? { walking: true } : {}) }))
     : level.npcs.filter((n) => { const d = npcDefs.find((q) => q.id === n.id); return !d || isAvailable(d, restored); })
       .map((n) => ({ id: n.id, x: n.pos[0], y: n.pos[1], z: n.pos[2] }));
   return { folk, posOf, talkable };
@@ -305,11 +315,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (throwable && throwReleased && !p.scene) throwParcel(s, p, held);
     if (!throwHeld || !throwable) p.throwCharge = 0;
 
-    const pet = s.pets.find((q) => q.owner === p.id);
-    const petDef = pet ? getPetDef(pet.kind) : null;
+    const room = keeperRoom(s, p.id, p.perks.satchel);
     const act = p.scene ? null : findInteraction(s.parcels, level, p, active, {
-      reach: p.perks.catchReach, petOwner: Boolean(pet), npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
-      petRoom: petDef ? Math.max(0, petDef.carry - keptBy(s, p.id, 'pet')) : 0, petDuo: Boolean(petDef?.duo),
+      reach: p.perks.catchReach, petOwner: room.petOwner, npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
+      petRoom: room.petRoom, petDuo: room.petDuo,
       bagRoom: Math.max(0, p.perks.satchel - keptBy(s, p.id, 'bag')), shops: openShops(s.plan),
     });
     const hadScene = p.scene !== null;
@@ -349,7 +358,11 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
         act.parcel.holder2 = p.id;
         s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid });
       } else if (act.kind === 'petPickup' || act.kind === 'bagPickup') {
-        if (act.kind === 'petPickup') act.parcel.pet = true; else act.parcel.bag = true;
+        if (act.kind === 'petPickup') {
+          // Choose the pet before this parcel counts as riding one.
+          act.parcel.petSlot = petWithRoom(s, p.id, isDuo(act.parcel.defId))?.slot ?? 0;
+          act.parcel.pet = true;
+        } else act.parcel.bag = true;
         act.parcel.petOf = p.id;
         act.parcel.groundTime = 0;
         s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid, ...fromInfo });
@@ -381,7 +394,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (r === 'landed') landUncaught(s, parcel);
       else if (r === 'lost') { resetParcel(parcel, THROW.lostDamage); s.events.push({ tick: s.tick, type: 'splash', parcelUid: parcel.uid }); }
     } else if (parcel.pet) {
-      const pet = s.pets.find((q) => q.owner === parcel.petOf);
+      const pet = s.pets.find((q) => q.owner === parcel.petOf && q.slot === (parcel.petSlot ?? 0));
       if (pet) parcel.pos = { ...pet.pos };
     } else if (parcel.bag) {
       if (holder) parcel.pos = feetOf(holder);
@@ -487,6 +500,8 @@ function groundTick(world: World, parcel: ParcelState, dt: number): void {
 }
 
 const PET = { follow: 1.6, grab: 0.8, catchReach: 1.7, catchHeight: 2.6 } as const;
+/** Where each pet keeps to behind its courier: [metres behind, metres to the side]. */
+const PET_HEEL: readonly (readonly [number, number])[] = [[PET.follow, 0], [1.4, -1.1], [1.4, 1.1], [2.6, 0]];
 
 /**
  * A pet trots after its courier. The cat fetches parcels they threw that nobody caught; the pelican catches
@@ -497,9 +512,10 @@ function updatePet(world: World, pet: PetState, dt: number): void {
   const owner = s.players[pet.owner];
   if (!owner || !owner.active) return;
   const def = getPetDef(pet.kind);
-  const carrying = keptBy(s, owner.id, 'pet');
+  const carrying = keptByPet(s, pet);
   if (def.fetch && pet.fetching < 0 && carrying === 0) {
     const stray = s.parcels.find((q) => !q.delivered && !q.flying && !q.pet && !q.bag && q.holder === null && q.thrownBy === owner.id && q.groundTime > 0.4 &&
+      !s.pets.some((o) => o !== pet && o.fetching === q.uid) &&
       Math.hypot(q.pos.x - owner.pos.x, q.pos.z - owner.pos.z) < 25);
     if (stray) pet.fetching = stray.uid;
   }
@@ -507,7 +523,7 @@ function updatePet(world: World, pet: PetState, dt: number): void {
     const ball = s.parcels.find((q) => q.flying && !q.delivered && q.thrownBy === owner.id && s.tick - q.thrownTick > TICK_RATE * 0.15 &&
       Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= PET.catchReach && q.pos.y - pet.pos.y < PET.catchHeight && q.pos.y >= pet.pos.y - 0.2);
     if (ball) {
-      ball.flying = false; ball.vel = { x: 0, y: 0, z: 0 }; ball.pet = true; ball.petOf = owner.id; ball.groundTime = 0;
+      ball.flying = false; ball.vel = { x: 0, y: 0, z: 0 }; ball.pet = true; ball.petOf = owner.id; ball.petSlot = pet.slot; ball.groundTime = 0;
       s.events.push({ tick: s.tick, type: 'petCatch', parcelUid: ball.uid, owner: owner.id });
     }
   }
@@ -517,7 +533,10 @@ function updatePet(world: World, pet: PetState, dt: number): void {
   if (pet.fetching >= 0 && goal) { tx = goal.pos.x; tz = goal.pos.z; ty = goal.pos.y; stop = 0.1; }
   else {
     const f = feetOf(owner);
-    tx = f.x - Math.sin(owner.facing) * PET.follow; tz = f.z - Math.cos(owner.facing) * PET.follow; ty = f.y; stop = 0.4;
+    // Several pets walk in a little fan behind their courier: straight behind, then left, right, further back.
+    const [back, side] = PET_HEEL[pet.slot % PET_HEEL.length]!;
+    const sx = Math.cos(owner.facing), sz = -Math.sin(owner.facing);
+    tx = f.x - Math.sin(owner.facing) * back + sx * side; tz = f.z - Math.cos(owner.facing) * back + sz * side; ty = f.y; stop = 0.4;
   }
   const dx = tx - pet.pos.x, dz = tz - pet.pos.z, d = Math.hypot(dx, dz);
   if (d > 18 && pet.fetching < 0) { pet.pos = { x: tx, y: ty, z: tz }; return; } // lost: hop back to heel
@@ -528,23 +547,26 @@ function updatePet(world: World, pet: PetState, dt: number): void {
   if (goal && pet.fetching >= 0 && d <= PET.grab) {
     goal.pet = true;
     goal.petOf = owner.id;
+    goal.petSlot = pet.slot;
     goal.groundTime = 0;
     pet.fetching = -1;
     s.events.push({ tick: s.tick, type: 'petFetch', parcelUid: goal.uid, owner: owner.id });
   }
 }
 
-/** What a courier's pet and satchel can still take, from what the renderer and UI see (same rules as the sim). */
+/** What a courier's pets and satchel can still take, from what the renderer and UI see (same rules as the sim). */
 export function keeperRoom(
-  state: { pets?: readonly { owner: number; kind: PetKind }[]; parcels: readonly { delivered: boolean; pet: boolean; bag?: boolean; petOf?: number }[] },
+  state: { pets?: readonly { owner: number; slot?: number; kind: PetKind }[]; parcels: readonly { delivered: boolean; pet: boolean; bag?: boolean; petOf?: number; petSlot?: number }[] },
   id: number, satchel: number,
 ): { petOwner: boolean; petRoom: number; petDuo: boolean; bagRoom: number; kind: PetKind | null } {
-  const pet = state.pets?.find((q) => q.owner === id);
-  const def = pet ? getPetDef(pet.kind) : null;
-  const n = (what: 'pet' | 'bag') => state.parcels.filter((q) => !q.delivered && q[what] && (q.petOf ?? 0) === id).length;
+  const mine = (state.pets ?? []).filter((q) => q.owner === id);
+  const free = mine.map((q) => ({ def: getPetDef(q.kind), room: Math.max(0, getPetDef(q.kind).carry - keptByPet(state, { owner: id, slot: q.slot ?? 0 })) }));
+  const bag = state.parcels.filter((q) => !q.delivered && q.bag && (q.petOf ?? 0) === id).length;
+  // Which pet the prompt names: the first one with room (for a small parcel), else the first.
+  const named = free.find((f) => f.room > 0 && !f.def.duo) ?? free.find((f) => f.room > 0) ?? free[0];
   return {
-    petOwner: Boolean(pet), petRoom: def ? Math.max(0, def.carry - n('pet')) : 0, petDuo: Boolean(def?.duo),
-    bagRoom: Math.max(0, satchel - n('bag')), kind: pet?.kind ?? null,
+    petOwner: mine.length > 0, petRoom: free.reduce((n, f) => n + f.room, 0),
+    petDuo: free.some((f) => f.def.duo && f.room > 0), bagRoom: Math.max(0, satchel - bag), kind: named?.def.id ?? null,
   };
 }
 

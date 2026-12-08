@@ -17,9 +17,9 @@ export interface InterpPlayer {
   id: number; pos: Vec3; vel: Vec3; facing: number; mode: MoveMode; scene: Scene | null; boosting: boolean; throwCharge: number;
 }
 export interface InterpParcel {
-  uid: number; holder: number | null; holder2: number | null; delivered: boolean; flying: boolean; pet: boolean; bag?: boolean; petOf?: number; cart?: boolean; withSender?: boolean; condition: number; temperature: number; pos: Vec3;
+  uid: number; holder: number | null; holder2: number | null; delivered: boolean; flying: boolean; pet: boolean; bag?: boolean; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; condition: number; temperature: number; pos: Vec3;
 }
-export interface InterpPet { owner: number; pos: Vec3; facing: number; moving: boolean }
+export interface InterpPet { owner: number; slot?: number; pos: Vec3; facing: number; moving: boolean }
 export interface Interpolated { tick: number; ended: boolean; players: InterpPlayer[]; parcels: InterpParcel[]; pets: InterpPet[] }
 
 /**
@@ -94,13 +94,14 @@ export class SnapshotInterpolator {
       const pa = a.parcels.find((p) => p.uid === pb.uid) as SnapParcel | undefined;
       const n = nearest.parcels.find((p) => p.uid === pb.uid) ?? pb;
       parcels.push({
-        uid: pb.uid, holder: n.holder, holder2: n.holder2, delivered: n.delivered, flying: n.flying, pet: n.pet, ...(n.bag ? { bag: true } : {}), ...(n.petOf !== undefined ? { petOf: n.petOf } : {}), cart: n.cart, withSender: n.withSender, condition: n.condition, temperature: n.temperature,
+        uid: pb.uid, holder: n.holder, holder2: n.holder2, delivered: n.delivered, flying: n.flying, pet: n.pet, ...(n.bag ? { bag: true } : {}), ...(n.petOf !== undefined ? { petOf: n.petOf } : {}), ...(n.petSlot ? { petSlot: n.petSlot } : {}), cart: n.cart, withSender: n.withSender, condition: n.condition, temperature: n.temperature,
         pos: pa ? lerpVec(pa.pos, pb.pos, t) : pb.pos,
       });
     }
     const pets = b.pets.map((pb) => {
-      const pa = a.pets.find((q) => q.owner === pb.owner);
-      return pa ? { owner: pb.owner, pos: lerpVec(pa.pos, pb.pos, t), facing: lerpAngle(pa.facing, pb.facing, t), moving: nearest.pets.find((q) => q.owner === pb.owner)?.moving ?? false } : pb;
+      const same = (q: InterpPet) => q.owner === pb.owner && (q.slot ?? 0) === (pb.slot ?? 0);
+      const pa = a.pets.find(same);
+      return pa ? { owner: pb.owner, slot: pb.slot, pos: lerpVec(pa.pos, pb.pos, t), facing: lerpAngle(pa.facing, pb.facing, t), moving: nearest.pets.find(same)?.moving ?? false } : pb;
     });
     return { tick: lerp(a.tick, b.tick, t), ended: nearest.ended, players, parcels, pets };
   }

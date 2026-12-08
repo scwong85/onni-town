@@ -9,8 +9,8 @@ import type { Session } from './net/session';
 import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
-import { applyDay, heartsOf, loadSave, lookOf, petOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
-import { isPetKind, shortcutsOf, type ShopId } from './sim/content';
+import { applyDay, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
@@ -18,7 +18,7 @@ import { parcelDefs } from './sim/content';
 import { DAY_SECONDS } from './sim/day';
 import { EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
-import { hashSeed, MAX_RANK } from './sim/stamps';
+import { hashSeed, MAX_RANK, perksFor } from './sim/stamps';
 import type { ViewState } from './sim/view';
 import { level as baseLevel } from './sim/level';
 import { createWorld, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
@@ -28,6 +28,7 @@ import { showEvening, showMorning, showNotice, showResults, type MorningUi } fro
 import { injectStyles } from './ui/styles';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
+import { DeliveryList } from './ui/deliveries';
 import { PadNav } from './ui/padnav';
 import type { QuestView as QuestViewT } from './ui/quests';
 
@@ -62,7 +63,7 @@ async function boot() {
   const profileOf = (s: PlayerSave): Profile => (fixed
     ? { rank: MAX_RANK, rankTest: false, look: lookOf(s) }
     : {
-      rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...s.gear], pet: petOf(s),
+      rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...s.gear], pets: petsOf(s),
       questsDone: [...s.quests.done],
     });
   const seedFor = (dayNumber: number) => (dayNumber === save.town.day + 1 && params.get('seed') ? baseSeed : hashSeed(baseSeed, dayNumber));
@@ -90,8 +91,9 @@ async function boot() {
       // The best courier in the room opens the districts; anyone's heart shortcuts are open for everyone.
       teamRank: Math.max(1, ...profiles.map((p) => p.profile.rank)),
       shortcuts: profiles.flatMap((p) => shortcutsOf(p.profile.unlocks ?? [])),
-      // Everyone brings the pet they chose (M13).
-      pets: profiles.flatMap((p) => (isPetKind(p.profile.pet) ? [{ owner: p.id, kind: p.profile.pet }] : [])),
+      // Everyone brings the pets they chose (M13), as many as their rank and harness allow.
+      pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petLimit(p.profile.rank, perksFor([], p.profile.rank, p.profile.gear ?? []).petsAlong))
+        .map((kind) => ({ owner: p.id, kind }))),
     });
   };
   const forecastFor = (n: number) => {
@@ -146,6 +148,10 @@ async function boot() {
   let questMarks: QuestViewT = { marks: new Map(), spots: [], story: new Set() };
   // The map (M / Back) and controller navigation of every menu (ui/padnav.ts).
   const map = new MapPanel();
+  // Every parcel you answer for, with an arrow to each recipient (play test after M14). R / D-pad ▲ follows the next.
+  const deliveries = new DeliveryList();
+  let draftWaiting = false;
+  window.addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !(e.target instanceof HTMLInputElement)) deliveries.cycle(); });
   const padNav = new PadNav([
     { root: () => document.querySelector<HTMLElement>('.ui.screen') },
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
@@ -159,6 +165,7 @@ async function boot() {
     freeCam: settings.toggleFree,
     seeThrough: settings.toggleSee,
     zoom: (f) => renderer.follow.dolly(f),
+    follow: () => { if (!draftWaiting) deliveries.cycle(); },
   });
   hud.setPurse(save.coins);
   const fade = document.createElement('div');
@@ -366,6 +373,8 @@ async function boot() {
     questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts));
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
+    draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);
+    deliveries.update(state, session.localId, renderer.project, window.innerWidth, window.innerHeight);
     // The shop closes when its courier walks away from the counter.
     if (shop.isOpen) {
       const me = state.players.find((p) => p.id === session.localId);

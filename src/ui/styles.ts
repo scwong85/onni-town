@@ -1,7 +1,7 @@
 const CSS = `
 :root { --ink:#33415c; --card:rgba(255,252,247,.94); --accent:#f2a65a; }
 .ui { position:fixed; font-family:system-ui,sans-serif; color:var(--ink); }
-.screen { inset:0; display:flex; align-items:center; justify-content:center; background:rgba(207,230,245,.82); z-index:20; }
+.screen { inset:0; display:flex; align-items:safe center; justify-content:safe center; overflow-y:auto; overscroll-behavior:contain; background:rgba(207,230,245,.82); z-index:20; }
 .card { background:var(--card); border-radius:18px; padding:28px 36px; min-width:300px; max-width:460px; box-shadow:0 8px 30px rgba(51,65,92,.25); text-align:center; }
 .card h1 { margin:0 0 4px; font-size:34px; } .card h2 { margin:0 0 8px; font-size:26px; }
 .card p { margin:6px 0; } .muted { opacity:.7; font-size:14px; }
@@ -47,6 +47,15 @@ const CSS = `
 #toast { left:50%; top:12px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; z-index:13; opacity:0; transition:opacity .4s; pointer-events:none; max-width:min(420px,48vw); text-align:center; font-size:14px; }
 #toast.show { opacity:1; }
 #purse { right:12px; top:100px; font-size:15px; background:var(--card); border-radius:10px; padding:4px 10px; z-index:10; display:none; min-width:110px; }
+#deliveries { position:fixed; right:12px; top:150px; width:min(300px,34vw); background:var(--card); border-radius:12px; padding:6px 10px; z-index:9; font-family:system-ui,sans-serif; color:var(--ink); display:none; font-size:13px; pointer-events:none; box-shadow:0 4px 14px rgba(51,65,92,.18); }
+#deliveries .head { font-weight:700; margin-bottom:2px; } #deliveries .head .muted { font-weight:400; font-size:11px; }
+#deliveries .row { display:flex; align-items:center; gap:6px; padding:3px 0 3px 6px; border-left:4px solid var(--tint); margin:4px 0; opacity:.82; }
+#deliveries .row.follow { opacity:1; background:#ffd34d22; border-radius:0 6px 6px 0; }
+#deliveries .ic { font-size:16px; } #deliveries .what { flex:1; line-height:1.25; }
+#deliveries .dir { white-space:nowrap; color:var(--tint); font-weight:700; font-size:12px; } #deliveries .dir i { display:inline-block; font-style:normal; margin-right:3px; }
+#edge-arrows { position:fixed; inset:0; pointer-events:none; z-index:8; }
+#edge-arrows .edge { position:absolute; left:0; top:0; width:28px; height:28px; font-size:24px; line-height:28px; text-align:center; text-shadow:0 0 3px #fff, 0 1px 2px #0006; opacity:.8; }
+#edge-arrows .edge.strong { opacity:1; }
 #purse .muted { font-size:12px; opacity:.65; } #purse .chain { font-size:12px; margin-top:2px; }
 #purse .bar { display:inline-block; width:46px; height:6px; background:#33415c33; border-radius:3px; vertical-align:middle; overflow:hidden; }
 #purse .bar i { display:block; height:100%; background:#f2a65a; }
@@ -117,7 +126,7 @@ body.touch #stamps { top:126px; }
   .card { padding:16px 18px; min-width:0; max-width:92vw; } .card h1 { font-size:26px; } .card h2 { font-size:21px; }
   .card.wide { max-height:92vh; } .btn { font-size:15px; padding:8px 20px; margin-top:10px; }
   #hud-clock { transform:scale(.8); transform-origin:top right; top:8px; right:8px; }
-  #day-info { top:56px; } #purse { top:82px; font-size:13px; } #thermo { top:132px; }
+  #day-info { top:56px; } #purse { top:82px; font-size:13px; } #deliveries { top:124px; font-size:11px; width:46vw; } #thermo { top:132px; }
   #draft .stamp { width:min(150px, 30vw); padding:6px 8px; font-size:12px; }
   #dialogue .text { font-size:16px; } #toast { max-width:70vw; font-size:13px; }
   #prompt { max-width:44vw; font-size:14px; bottom:48px; }

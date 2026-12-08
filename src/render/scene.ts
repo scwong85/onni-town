@@ -22,6 +22,7 @@ import { styleById, type StyleDef } from './styles';
 import { buildTown } from './town';
 import { Labels } from './labels';
 import { parcelBuilder } from './parcels';
+import { PetView } from './pets';
 import { activityOf, WANDER, type Activity } from './activity';
 import { RANK_COST, RANK_NAMES } from '../save/save';
 import { parcelDefs, shopDefs, type PetKind } from '../sim/content';
@@ -125,26 +126,21 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       def: n, character: c, yaw: n.yaw ?? 0, head: 2.2 * (getNpcDef(n.id).look.height ?? 1), pose: undefined as ReturnType<typeof npcAt> | undefined,
       // Pottering about in front of their spot (render only): where they are now, relative to it.
       off: { x: 0, z: 0 }, seed: n.id.length * 7 + n.id.charCodeAt(0),
+      /** Stopped mid-walk for a chat (render only): where they stand, then hurry back to their route from. */
+      hold: null as { x: number; y: number; z: number } | null, last: null as { x: number; y: number; z: number } | null,
     };
   });
   const labels = new Labels(scene);
   const dressing = createDressing(scene, kit, opts.assets);
 
-  // Every courier's pet (M13): the seal pup is modelled in Blender, the others are built here.
-  const petSrc = opts.assets.town.get('seal');
-  const makePet = (kind: PetKind): THREE.Object3D => {
-    if (kind === 'seal') {
-      const seal = petSrc ? petSrc.clone(true) : new THREE.Group();
-      if (petSrc) kit.skin(seal, {}, 0.8);
-      return seal;
-    }
-    return kind === 'cat' ? makeCat(kit) : kind === 'corgi' ? makeCorgi(kit) : kind === 'pelican' ? makePelican(kit) : makeGoat(kit);
-  };
-  const petViews = new Map<number, { kind: PetKind; group: THREE.Object3D; yaw: number }>();
-  const petFor = (owner: number, kind: PetKind) => {
-    let v = petViews.get(owner);
+  // Every courier's pet (M13), with legs, head and tail that move (render/pets.ts).
+  const petViews = new Map<number, PetView>();
+  /** One view per pet: a courier may bring several (keyed by owner and slot). */
+  const petKey = (owner: number, slot = 0) => owner * 8 + slot;
+  const petFor = (owner: number, slot: number, kind: PetKind) => {
+    let v = petViews.get(petKey(owner, slot));
     if (v && v.kind !== kind) { scene.remove(v.group); v = undefined; }
-    if (!v) { v = { kind, group: makePet(kind), yaw: 0 }; scene.add(v.group); petViews.set(owner, v); }
+    if (!v) { v = new PetView(kit, kind, owner * 3.1 + slot * 1.7); scene.add(v.group); petViews.set(petKey(owner, slot), v); }
     return v;
   };
   // The corgi's nose: an arrow on the ground toward whoever its parcel is for.
@@ -237,10 +233,17 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
 
   let time = 0;
   const focus = new THREE.Vector3();
+  const projV = new THREE.Vector3();
   const todParam = Number(new URLSearchParams(location.search).get('tod'));
   const forcedTod = (import.meta.env.DEV || import.meta.env.VITE_E2E) && todParam > 0 ? Math.min(1, todParam) : null;
   return {
     follow,
+    /** A world point on screen, in CSS pixels (the delivery list's edge arrows). */
+    project(x: number, y: number, z: number) {
+      const v = projV.set(x, y, z).project(follow.camera);
+      const behind = v.z > 1;
+      return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight, behind };
+    },
     /** Draw calls and triangles of the last frame (dev hook). */
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries }),
     setSeeThrough(on: boolean) { kit.occ.uOn.value = on ? 1 : 0; },
@@ -286,16 +289,13 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       for (const v of petViews.values()) v.group.visible = false;
       sniff.visible = false;
       for (const pet of state.pets ?? []) {
-        const v = petFor(pet.owner, pet.kind);
+        const slot = pet.slot ?? 0;
+        const v = petFor(pet.owner, slot, pet.kind);
         v.group.visible = true;
-        const hop = pet.moving ? Math.abs(Math.sin(time * (pet.kind === 'goat' ? 9 : 12))) * 0.12 : 0;
-        v.group.position.set(pet.pos.x, pet.pos.y + hop, pet.pos.z);
-        let d = pet.facing - v.yaw;
-        d = Math.atan2(Math.sin(d), Math.cos(d));
-        v.yaw += d * Math.min(1, dt * 10);
-        v.group.rotation.y = v.yaw;
+        const loaded = state.parcels.some((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
+        v.update(pet.pos, pet.facing, pet.moving, loaded, dt, time);
         if (pet.kind === 'corgi' && pet.owner === localId) {
-          const q = state.parcels.find((x) => x.pet && !x.delivered && x.petOf === pet.owner);
+          const q = state.parcels.find((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
           const npc = q ? npcs.find((n) => n.def.id === q.recipientId) : undefined;
           if (npc) {
             const at = npc.pose ?? { x: npc.def.pos[0], y: npc.def.pos[1], z: npc.def.pos[2] };
@@ -382,13 +382,28 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           n.off.x -= n.off.x * back; n.off.z -= n.off.z * back;
         }
         at.x += n.off.x; at.z += n.off.z;
+        // Stopped while walking (M14 play test): they stand where you caught them, then catch up with their routine.
+        let catching = false;
+        if (listener && pose.walking && !n.hold && n.last) n.hold = { ...n.last };
+        if (n.hold) {
+          if (!listener) {
+            const ex = at.x - n.hold.x, ez = at.z - n.hold.z, dist = Math.hypot(ex, ez);
+            const step = NPC_WALK_SPEED * 1.5 * dt;
+            if (dist <= step + 0.05) n.hold = null;
+            else { n.hold.x += (ex / dist) * step; n.hold.z += (ez / dist) * step; n.hold.y += (at.y - n.hold.y) * Math.min(1, dt * 4); want = Math.atan2(ex, ez); catching = true; }
+          }
+          if (n.hold) { at.x = n.hold.x; at.y = n.hold.y; at.z = n.hold.z; }
+        }
+        n.last = { x: at.x, y: at.y, z: at.z };
         let dy = want - n.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-        n.yaw += dy * Math.min(1, dt * (pose.walking || moving ? 10 : 5));
+        n.yaw += dy * Math.min(1, dt * (pose.walking || moving || catching ? 10 : 5));
         const d = Math.hypot(at.x - focus.x, at.z - focus.z);
         // Far townsfolk are drawn simply, and not at all past the fog (unless your parcel is for them).
         n.character.setDetail(d > 90 && !carrying.has(def.id) ? 0 : d > 18 ? 1 : 2);
         if (n.character.shown) {
-          if (pose.walking) n.character.placeWalking(at, n.yaw, NPC_WALK_SPEED * 2.6, dt);
+          if (catching) n.character.placeWalking(at, n.yaw, NPC_WALK_SPEED * 1.5 * 2.6, dt);
+          else if (listener) n.character.placeIdle(at, n.yaw, dt);
+          else if (pose.walking) n.character.placeWalking(at, n.yaw, NPC_WALK_SPEED * 2.6, dt);
           else if (moving) n.character.placeWalking(at, n.yaw, 0.7 * 2.6, dt);
           else if (listener) n.character.placeIdle(at, n.yaw, dt);
           else n.character.placeActivity(at, n.yaw, act, dt, n.seed);
@@ -488,10 +503,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           // Mismatched walking makes it wobble.
           const wob = Math.min(1, Math.hypot(a.vel.x - b.vel.x, a.vel.z - b.vel.z) / 6);
           mesh.rotation.z = Math.sin(time * 14) * 0.12 * wob;
-        } else if (pr.pet && petViews.get(keeperOf(pr))?.group.visible) {
-          const g = petViews.get(keeperOf(pr))!;
+        } else if (pr.pet && petViews.get(petKey(keeperOf(pr), pr.petSlot))?.group.visible) {
+          const g = petViews.get(petKey(keeperOf(pr), pr.petSlot))!;
           // Stacked on its back (the corgi carries two), in its beak for the pelican, on a little sledge for the goat.
-          const k = state.parcels.filter((x) => x.pet && !x.delivered && keeperOf(x) === keeperOf(pr) && x.uid < pr.uid).length;
+          const k = state.parcels.filter((x) => x.pet && !x.delivered && keeperOf(x) === keeperOf(pr) && (x.petSlot ?? 0) === (pr.petSlot ?? 0) && x.uid < pr.uid).length;
           const duo = isDuo(pr.defId);
           mesh.position.set(g.group.position.x, g.group.position.y + (duo ? 0.35 : g.kind === 'pelican' ? 0.75 : 0.62 + k * 0.32), g.group.position.z);
           if (duo) { mesh.position.x -= Math.sin(g.yaw) * 1.1; mesh.position.z -= Math.cos(g.yaw) * 1.1; mesh.rotation.y = g.yaw; }
@@ -596,88 +611,9 @@ function makeVisitItem(kit: Kit, item: VisitItem): THREE.Group {
   return g;
 }
 
-function makeCorgi(kit: Kit): THREE.Group {
-  const g = new THREE.Group();
-  const part = parts(kit, g);
-  const fur = '#d98a3d', light = '#fff6e6';
-  part(new THREE.CapsuleGeometry(0.17, 0.42, 4, 10).rotateX(Math.PI / 2), fur, 0, 0.3, 0);
-  part(new THREE.SphereGeometry(0.15, 10, 8).scale(1, 0.7, 1.2), light, 0, 0.25, 0.05);
-  part(new THREE.SphereGeometry(0.16, 12, 8), fur, 0, 0.45, 0.34);
-  part(new THREE.SphereGeometry(0.08, 8, 6).scale(1, 0.8, 1.3), light, 0, 0.41, 0.48);
-  part(new THREE.SphereGeometry(0.03, 6, 4), '#2a1d1a', 0, 0.43, 0.58);
-  for (const sx of [-1, 1]) {
-    part(new THREE.ConeGeometry(0.07, 0.18, 4), fur, sx * 0.09, 0.62, 0.32);
-    part(new THREE.CylinderGeometry(0.045, 0.045, 0.16, 6), light, sx * 0.09, 0.08, 0.2);
-    part(new THREE.CylinderGeometry(0.045, 0.045, 0.16, 6), light, sx * 0.09, 0.08, -0.2);
-  }
-  part(new THREE.SphereGeometry(0.06, 8, 6), light, 0, 0.36, -0.36);
-  return g;
-}
 
-/** The pelican: white body, big orange bill, built from primitives. */
-function makePelican(kit: Kit): THREE.Group {
-  const g = new THREE.Group();
-  const part = parts(kit, g);
-  part(new THREE.SphereGeometry(0.24, 12, 8).scale(0.85, 0.9, 1.25), '#f4f1ea', 0, 0.45, 0);
-  const neck = part(new THREE.CylinderGeometry(0.06, 0.08, 0.32, 8), '#f4f1ea', 0, 0.75, 0.16);
-  neck.rotation.x = 0.3;
-  part(new THREE.SphereGeometry(0.11, 10, 8), '#f4f1ea', 0, 0.92, 0.22);
-  const bill = part(new THREE.ConeGeometry(0.07, 0.42, 6).rotateX(Math.PI / 2), '#f2a33a', 0, 0.86, 0.46);
-  bill.scale.set(1, 0.6, 1);
-  part(new THREE.SphereGeometry(0.07, 8, 6).scale(0.9, 1, 1.6), '#f6c56a', 0, 0.78, 0.4);
-  for (const sx of [-1, 1]) {
-    part(new THREE.SphereGeometry(0.16, 8, 6).scale(0.3, 0.7, 1.2), '#cfd4d8', sx * 0.2, 0.48, -0.02);
-    part(new THREE.CylinderGeometry(0.025, 0.025, 0.24, 6), '#f2a33a', sx * 0.08, 0.12, 0);
-    part(new THREE.SphereGeometry(0.02, 6, 4), '#2a1d1a', sx * 0.07, 0.95, 0.3);
-  }
-  return g;
-}
 
-/** The goat: shaggy white, short horns, a beard, built from primitives. */
-function makeGoat(kit: Kit): THREE.Group {
-  const g = new THREE.Group();
-  const part = parts(kit, g);
-  const coat = '#efe8dc', dark = '#6b5a4a';
-  part(new THREE.CapsuleGeometry(0.22, 0.42, 4, 10).rotateX(Math.PI / 2), coat, 0, 0.55, 0);
-  const neck = part(new THREE.CylinderGeometry(0.09, 0.11, 0.3, 8), coat, 0, 0.78, 0.3);
-  neck.rotation.x = 0.5;
-  part(new THREE.SphereGeometry(0.14, 10, 8).scale(0.9, 0.9, 1.2), coat, 0, 0.92, 0.42);
-  part(new THREE.ConeGeometry(0.04, 0.14, 6), coat, 0, 0.74, 0.5);
-  for (const sx of [-1, 1]) {
-    const horn = part(new THREE.ConeGeometry(0.03, 0.18, 6), dark, sx * 0.06, 1.08, 0.38);
-    horn.rotation.x = -0.5;
-    part(new THREE.SphereGeometry(0.05, 6, 4).scale(1.6, 0.5, 0.8), coat, sx * 0.15, 0.96, 0.38);
-    part(new THREE.CylinderGeometry(0.045, 0.04, 0.36, 6), coat, sx * 0.12, 0.18, 0.24);
-    part(new THREE.CylinderGeometry(0.045, 0.04, 0.36, 6), coat, sx * 0.12, 0.18, -0.24);
-    part(new THREE.SphereGeometry(0.02, 6, 4), '#2a1d1a', sx * 0.07, 0.96, 0.54);
-  }
-  part(new THREE.SphereGeometry(0.06, 8, 6), coat, 0, 0.66, -0.36);
-  return g;
-}
 
-/** The harbour cat, built from primitives. */
-function makeCat(kit: Kit): THREE.Group {
-  const g = new THREE.Group();
-  const fur = '#e8a05a', light = '#fff1dc';
-  const part = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number) => {
-    const m = new THREE.Mesh(geo, kit.variant(hex));
-    m.position.set(x, y, z);
-    m.add(new THREE.Mesh(kit.hull(geo), kit.outlineMaterial(0.8)));
-    g.add(m);
-    return m;
-  };
-  part(new THREE.SphereGeometry(0.22, 12, 8).scale(0.8, 0.75, 1.3), fur, 0, 0.26, 0);
-  part(new THREE.SphereGeometry(0.17, 12, 8), fur, 0, 0.45, 0.26);
-  part(new THREE.SphereGeometry(0.08, 8, 6), light, 0, 0.41, 0.4);
-  for (const sx of [-1, 1]) {
-    part(new THREE.ConeGeometry(0.06, 0.12, 4), fur, sx * 0.09, 0.62, 0.24);
-    part(new THREE.CylinderGeometry(0.04, 0.04, 0.18, 6), light, sx * 0.08, 0.09, 0.15);
-    part(new THREE.CylinderGeometry(0.04, 0.04, 0.18, 6), light, sx * 0.08, 0.09, -0.15);
-  }
-  const tail = part(new THREE.CylinderGeometry(0.035, 0.03, 0.42, 6), fur, 0, 0.42, -0.32);
-  tail.rotation.x = -0.6;
-  return g;
-}
 
 /** A wooden hand cart (two wheels, a handle). Feet-level origin, facing +z. */
 function makeCart(kit: Kit): THREE.Group {

@@ -31,13 +31,15 @@ export interface Perks {
   shield: number; sweetTalk: number; gossip: number; sledAnywhere: number;
   /** Gear (M13): damage taken by fragile parcels, room for a second small parcel, pet trot speed. */
   padding: number; satchel: number; petSpeed: number;
+  /** Extra pets that may come along (the pet harness). */
+  petsAlong: number;
   /** Rank unlocks (1 = yes): 2 glide, 3 kick-sled, 4 double jump + wall kick, 5 gale dash + wind gusts. */
   canGlide: number; canSled: number; canAirJump: number; canWallKick: number; canDash: number; canGust: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
   walk: 1, jump: 1, glideSpeed: 1, glideFall: 1, heavy: 1, throwRange: 1, catchReach: 1, drift: 1, tips: 1,
-  shield: 0, sweetTalk: 0, gossip: 0, sledAnywhere: 0, padding: 1, satchel: 0, petSpeed: 1, canGlide: 1, canSled: 1, canAirJump: 1, canWallKick: 1, canDash: 1, canGust: 1,
+  shield: 0, sweetTalk: 0, gossip: 0, sledAnywhere: 0, padding: 1, satchel: 0, petSpeed: 1, petsAlong: 0, canGlide: 1, canSled: 1, canAirJump: 1, canWallKick: 1, canDash: 1, canGust: 1,
 };
 
 /**

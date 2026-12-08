@@ -4,7 +4,7 @@ import { getLetter, getQuestDef } from '../sim/quests';
 import type { ViewState } from '../sim/view';
 import { dayResults } from '../sim/world';
 import {
-  buyRankTest, choosePet, equipCosmetic, heartsFor, MAX_HEARTS, PROJECTS, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
+  buyRankTest, equipCosmetic, petsAllowed, togglePet, heartsFor, MAX_HEARTS, PROJECTS, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
 } from '../save/save';
 
 const el = (html: string, cls = 'ui screen', id?: string): HTMLDivElement => {
@@ -202,10 +202,10 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       }).join('');
       return items ? `<div class="slot"><b>${SLOT_NAMES[slot]}</b>${items}</div>` : '';
     }).join('');
-    const petRows = save.pets.owned.length ? `<div class="slot"><b>Pet for tomorrow</b>${[...save.pets.owned, ''].map((id) => {
-      const chosen = (save.pets.chosen ?? '') === id;
-      const name = id ? (petDefs.find((d) => d.id === id)?.name ?? id) : 'No pet';
-      return `<div class="item"><span>${name}</span><button class="btn tiny${chosen ? ' on' : ''}" id="pet-${id || 'none'}">${chosen ? 'Comes along' : 'Choose'}</button></div>`;
+    const petRows = save.pets.owned.length ? `<div class="slot"><b>Pets for tomorrow <span class="muted">(${save.pets.along.length} of ${petsAllowed(save)})</span></b>${save.pets.owned.map((id) => {
+      const along = save.pets.along.includes(id);
+      const name = petDefs.find((d) => d.id === id)?.name ?? id;
+      return `<div class="item"><span>${name}</span><button class="btn tiny${along ? ' on' : ''}" id="pet-${id}">${along ? '✓ Comes along' : 'Bring along'}</button></div>`;
     }).join('')}</div>` : '';
     const wardrobe = shop + petRows || '<p class="muted">Nothing here yet: the outfitter and the courier supply are in the Harbour, the pet shop in Old Town.</p>';
     root.innerHTML = `<div class="card wide">
@@ -228,7 +228,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
     for (const p of PROJECTS) root.querySelector(`#restore-${p.id}`)?.addEventListener('click', () => { const s = restore(save, p.id); if (s) { save = s; o.onChange(s); render(); } });
     const apply = (s: PlayerSave | null) => { if (s) { save = s; o.onChange(s); const top = root.querySelector('.card')?.scrollTop ?? 0; render(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; } };
     for (const c of cosmeticDefs) root.querySelector(`#wear-${c.id}`)?.addEventListener('click', () => apply(equipCosmetic(save, c.id)));
-    for (const id of [...save.pets.owned, '']) root.querySelector(`#pet-${id || 'none'}`)?.addEventListener('click', () => apply(choosePet(save, id || null)));
+    for (const id of save.pets.owned) root.querySelector(`#pet-${id}`)?.addEventListener('click', () => apply(togglePet(save, id)));
     root.querySelector('#next-day')?.addEventListener('click', () => o.onNext());
   };
   render();
