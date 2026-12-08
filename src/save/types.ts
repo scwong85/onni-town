@@ -1,6 +1,22 @@
-/** A courier's progress, kept in this browser (DESIGN.md "Saves"). Town restoration matters when this player hosts. */
+import type { RunState } from '../sim/round';
+
+/** Per courier (M17): ascension, best score, wins and rounds played. */
+export interface CourierRecord { ascension: number; bestScore: number; wins: number; rounds: number }
+
+/** Recorded from M17 (the album screen comes in M20). */
+export interface Album {
+  parcels: Record<string, { delivered: number; bestStars: number; first?: { courier: string; round: number } }>;
+  cards: string[];
+  festivals: string[];
+}
+
+/**
+ * A courier's progress, kept in this browser (DESIGN.md "Saves"). Town restoration matters when this player hosts.
+ * Save v6 (M17): rounds are the game. `meta`, `album` and `run` are new; rank, Warmth, Coins, gear, pets, quests
+ * and the town's day stay for the endless day reached by URL (co-op links, fixed test days).
+ */
 export interface PlayerSave {
-  version: 5;
+  version: 6;
   name: string;
   /** 1 Trainee, 2 Courier (glide), 3 Senior Courier (kick-sled), 4 Postmaster's Pick (double jump, wall kick), 5 Wind Rider (gale dash). */
   rank: number;
@@ -26,13 +42,21 @@ export interface PlayerSave {
     /** Unfinished parcels that come back first tomorrow. */
     lateMail: { defId: string; recipientId: string }[];
   };
-  stats: { days: number; deliveries: number; stars: number };
+  stats: { days: number; deliveries: number; stars: number; rounds: number };
+  /** M17: the meta between rounds. Restored places are `town.restored`; friendship and cosmetics stay where they were. */
+  meta: { postStamps: number; stampsUnlocked: string[]; couriers: Record<string, CourierRecord> };
+  album: Album;
+  /** The round in progress (saved at each dawn and each shop visit). */
+  run?: RunState;
+  /** A one-time notice for the title screen ('fresh': an older save started over, keeping name, looks and friends). */
+  notice?: 'fresh';
 }
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 export const SAVE_KEY = 'onni.save';
 
 export const freshSave = (name = 'Courier'): PlayerSave => ({
-  version: 5, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
-  cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
+  version: 6, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+  cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+  meta: { postStamps: 0, stampsUnlocked: [], couriers: {} }, album: { parcels: {}, cards: [], festivals: [] },
 });

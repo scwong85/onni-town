@@ -27,14 +27,14 @@ export function toWorldMove(x: number, y: number, yaw: number): { x: number; z: 
 export const GAMEPAD_BUTTONS: readonly [index: number, bit: number][] = [
   [0, Button.JUMP], [2, Button.INTERACT], [7, Button.THROW], [1, Button.DROP],
   [6, Button.SLED], [8, Button.MAP], [3, Button.PING], [9, Button.MENU],
-  [14, Button.PICK1], [12, Button.PICK2], [15, Button.PICK3], [5, Button.DASH],
+  [14, Button.PICK1], [12, Button.PICK2], [15, Button.PICK3], [5, Button.DASH], [13, Button.SKIP],
 ];
 
 /** Keyboard (KeyboardEvent.code) -> sim button bits. Mouse is handled separately. */
 export const KEY_BUTTONS: Readonly<Record<string, number>> = {
   Space: Button.JUMP, KeyF: Button.INTERACT, KeyG: Button.DROP,
   ShiftLeft: Button.SLED, ShiftRight: Button.SLED, KeyM: Button.MAP, Escape: Button.MENU,
-  Digit1: Button.PICK1, Digit2: Button.PICK2, Digit3: Button.PICK3, KeyC: Button.DASH,
+  Digit1: Button.PICK1, Digit2: Button.PICK2, Digit3: Button.PICK3, Digit4: Button.SKIP, KeyC: Button.DASH,
 };
 
 export interface PadSnapshot {

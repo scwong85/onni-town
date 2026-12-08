@@ -9,7 +9,9 @@ import type { Session } from './net/session';
 import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
-import { applyDay, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { applyDay, applyRoundDay, finishRound, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { dayOutcome, newRun, openShop, ROUND, roundPlanOptions, settleDay, takeDawnPick, type RunState } from './sim/round';
+import { RoundBar, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
@@ -21,7 +23,7 @@ import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK, perksFor } from './sim/stamps';
 import type { ViewState } from './sim/view';
 import { level as baseLevel, regionAt } from './sim/level';
-import { createWorld, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
+import { createWorld, perksOf, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { Music, chime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
@@ -50,6 +52,13 @@ const netKind = e2e ? params.get('net') : null;
 const latencyMs = e2e ? Number(params.get('lat')) || 0 : 0;
 const jitterMs = e2e ? Number(params.get('jit')) || 0 : 0;
 const isGuest = Boolean(roomParam) && !(e2e && params.get('host') === '1');
+/**
+ * Rounds (M17) are the game: five 3-minute days and a shop between them. The endless day of M12–M16 is still
+ * reached by URL: a co-op link (`?room=`, co-op is hidden for now), a fixed test day (`?parcels=`) or
+ * `?mode=endless` (the older browser tests).
+ */
+const roundMode = !fixed && !roomParam && params.get('mode') !== 'endless';
+const roundLength = params.get('day') ? dayLength : ROUND.dayLength;
 
 const randomRoom = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 const menuUrl = () => `${location.origin}${location.pathname}`;
@@ -64,6 +73,12 @@ async function boot() {
   if (params.get('name')) save = { ...save, name: playerName };
   const profileOf = (s: PlayerSave): Profile => (fixed
     ? { rank: MAX_RANK, rankTest: false, look: lookOf(s) }
+    : roundMode
+    ? {
+      // In a round everything in town is open and talks freely; the courier's verbs come from the run.
+      rank: MAX_RANK, rankTest: false, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...(s.run?.gear ?? [])], pets: [], questsDone: [],
+      round: { courier: s.run?.courier ?? 'ronja', stamps: [...(s.run?.stamps ?? [])], skills: [...(s.run?.skills ?? [])] },
+    }
     : {
       rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...s.gear], pets: petsOf(s),
       questsDone: [...s.quests.done],
@@ -80,7 +95,7 @@ async function boot() {
     guest = new GuestSession(transport, { name: playerName, now: () => performance.now(), profile: profileOf(save) });
     session = guest;
   } else {
-    const world = await createWorld(seedFor(dayNumber), 1, { dayLength, parcels: fixed ? parcelIds : ['cake'] });
+    const world = await createWorld(seedFor(dayNumber), 1, { dayLength: roundMode ? roundLength : dayLength, parcels: fixed ? parcelIds : ['cake'] });
     host = new HostSession(world, { name: playerName, profile: profileOf(save) });
     session = host;
   }
@@ -216,7 +231,8 @@ async function boot() {
       return `${menuUrl()}?room=${room}`;
     } : undefined,
   });
-  let morning = openMorning(dayNumber, true);
+  const noMorning: MorningUi = { done: new Promise<void>(() => {}), start: () => {}, setRoster: () => {}, setStatus: () => {} };
+  let morning = roundMode ? noMorning : openMorning(dayNumber, true);
   const startFirstDay = () => {
     unlockAudio();
     if (host) host.start(fixed ? fixedParcels(host.roster.length) : { plan: makePlan(dayNumber) });
@@ -243,6 +259,8 @@ async function boot() {
       view: () => session.view(1).state,
       level: baseLevel,
       save: () => save,
+      /** The round in progress (M17). */
+      run: () => run,
       /** The hand-off (M16): camera punch-ins so far and the music playing. */
       handoff: () => ({ punches: renderer.follow.punches, music: music.situation, swell: music.swelling }),
       /** The local courier's quest marks and spots (M14). */
@@ -261,6 +279,8 @@ async function boot() {
   /** Which music fits now (M16): the morning screen, night, the shop, Fog Point, golden hour, a festival, snow, the afternoon, town. */
   const situationOf = (state: ViewState): Situation => {
     if (!session.started) return 'title';
+    if (roundScreen === 'shop') return 'shop';
+    if (roundScreen === 'title') return 'title';
     if (state.day.phase === 'ended') return 'night';
     if (shop.isOpen) return 'shop';
     const me = state.players.find((p) => p.id === session.localId);
@@ -296,7 +316,7 @@ async function boot() {
   const persist = (s: PlayerSave) => {
     save = s;
     writeSave(s);
-    hud.setPurse(s.coins);
+    if (!roundMode) hud.setPurse(s.coins); // a round's coins are the run's (set at each dawn)
     shop.setSave(s);
     const prof = profileOf(s);
     host?.setLocalProfile(prof);
@@ -328,6 +348,7 @@ async function boot() {
     });
   };
   const showEndOfDay = (state: ViewState) => {
+    if (roundMode) { endRoundDay(); return; }
     saveDay(state);
     if (fixed) {
       const root = showResults(state, () => {
@@ -351,6 +372,77 @@ async function boot() {
     });
     overlays.push({ close: () => root.remove() });
   };
+
+  // ---- Rounds (M17): title → new run → dawn → day → results → shop → … → round end ---------------
+  let run: RunState | null = roundMode ? save.run ?? null : null;
+  let screen: Closable | null = null;
+  /** Which round screen is up (null: a day is being played). */
+  let roundScreen: 'title' | 'run' | 'shop' | null = roundMode ? 'title' : null;
+  const roundBar = new RoundBar();
+  const show = (c: Closable, which: 'title' | 'run' | 'shop' = 'run') => { screen?.close(); screen = c; roundScreen = which; };
+  /** Keep the run in the save (each dawn and each shop visit, and every purchase). */
+  const saveRun = () => { const { run: _old, ...rest } = save; persist(run ? { ...rest, run } : rest); };
+  const toTitle = () => {
+    run = save.run ?? null;
+    const notice = save.notice;
+    show(showTitle({
+      save, onNew: newRunScreen, onSettings: settings.toggle,
+      onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
+      ...(run ? { onContinue: resumeRun } : {}),
+    }), 'title');
+    if (notice) { const { notice: _n, ...rest } = save; persist(rest); }
+  };
+  const newRunScreen = () => show(showNewRun((options, seed) => {
+    run = newRun(seed ?? Math.floor(Math.random() * 2 ** 31), options, 'ronja', save.town.restored, save.meta.stampsUnlocked);
+    saveRun();
+    dawn();
+  }, toTitle), 'title');
+  const dawn = () => {
+    const r = run!;
+    if (r.dawnPick) show(showDawnPick(r, (i) => { takeDawnPick(r, i); saveRun(); dawn(); }));
+    else show(showBriefing(r, () => void startRoundDay(), toTitle));
+  };
+  const resumeRun = () => { if (run?.shop) shopScreen(); else dawn(); };
+  const shopScreen = () => show(showRoundShop(run!, save.meta.stampsUnlocked, saveRun, () => {
+    delete run!.shop;
+    saveRun();
+    dawn();
+  }), 'shop');
+  const startRoundDay = async () => {
+    const r = run!;
+    screen?.close(); screen = null; roundScreen = null;
+    saveRun(); // the dawn: leaving mid-day replays this day from here
+    unlockAudio();
+    hud.setPurse(r.coins);
+    await host!.nextDay(planDay(roundPlanOptions(r, save.town.restored)), roundLength);
+    resetDay();
+  };
+  /** Sunset on a round day: settle the run, record the day, then results → shop (or the round's end). */
+  const endRoundDay = () => {
+    if (saved || !run || !host) return;
+    saved = true;
+    const r = run;
+    const w = host.world.state;
+    const me = w.players[0]!;
+    r.stamps = [...me.stamps];
+    const card = r.day >= ROUND.days ? r.festival : r.card;
+    const sm = settleDay(r, dayOutcome(w, 0), me.perks);
+    const rec = applyRoundDay(save, w, { courier: r.courier, card });
+    save = rec.save;
+    if (!r.ended) openShop(r, save.meta.stampsUnlocked);
+    saveRun();
+    const mine = w.deliveries.filter((d) => d.playerId === 0);
+    const results = showRoundResults(sm, r, { deliveries: mine.length, stars: mine.reduce((a, d) => a + d.stars, 0), hearts: rec.hearts }, () => {
+      results.close();
+      if (!r.ended) { shopScreen(); return; }
+      const done = finishRound({ ...save, run: r }, r);
+      run = null;
+      persist(done.save);
+      show(showRoundEnd(r, done.reward, toTitle), 'title');
+    });
+    overlays.push(results);
+  };
+  if (roundMode) { document.body.classList.add('round'); toTitle(); }
 
   let last = performance.now();
   let frames = 0, fpsStart = last;
@@ -410,7 +502,7 @@ async function boot() {
       questMarks = qv;
     }
     if (questFrame % 3 === 0) map.update(state, session.localId, questMarks.marks, questMarks.spots);
-    questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts));
+    questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts) && !state.plan?.round);
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);
@@ -423,11 +515,13 @@ async function boot() {
     }
     if (touchUi) {
       const me = state.players.find((p) => p.id === session.localId);
-      touchUi.setAbilities({ sled: (me?.rank ?? 1) >= 3, dash: (me?.rank ?? 1) >= 5 });
+      const k = me ? perksOf(state.shared, me) : null;
+      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash) });
     }
     renderer.setChainGlow(hud.chainFull);
     music.setSwell(hud.chainFull && state.day.phase === 'playing');
     music.update(state, dt, situationOf(state));
+    roundBar.update(roundMode ? run : null, state.deliveries.filter((d) => d.playerId === session.localId).reduce((a, d) => a + d.warmth, 0), session.started && state.day.phase === 'playing' && roundScreen === null);
 
     if (session.started && state.day.phase === 'ended' && !(guest && guest.phase === 'hostLeft')) {
       if (!endedAt) { endedAt = now; fade.classList.add('on'); }

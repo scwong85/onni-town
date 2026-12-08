@@ -24,7 +24,8 @@ export function questView(state: ViewState, localId: number, mine: { hearts: Rea
   const spots: VisitSpot[] = [];
   const plan = state.plan;
   const me = state.players.find((p) => p.id === localId);
-  if (!plan?.drafts || !me || state.day.phase !== 'playing') return { marks, spots, story };
+  // Story quests are paused in rounds (M17, back in M19–M20).
+  if (!plan?.drafts || plan.round || !me || state.day.phase !== 'playing') return { marks, spots, story };
   const active = state.quests.active[localId] ?? [];
   for (const q of active) {
     const def = getQuestDef(q.id);

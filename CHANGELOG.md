@@ -1,5 +1,51 @@
 # Changelog
 
+## 2026-12-08 — M17a Rounds: the round core
+Plan `docs/plans/M17-rounds.md` (with an "As built" section). Agreed at review:
+- split into M17a and M17b;
+- co-op hidden;
+- story quests paused until M19–M20;
+- cosmetics cost post stamps;
+- start with the proposed numbers.
+
+**The game is now a round:** five 3-minute days as Ronja, a shop between days, and a Festival on day 5.
+- **Title screen:**
+  - Continue run, New run, Wardrobe and Settings.
+  - Ronja's best score and wins.
+  - A one-time notice when an older save started fresh.
+- **New run:** Goodwill or Relaxed, 8 Stamp slots or unlimited, and an optional seed.
+- **Dawn pick** (day 1): one of three common Stamps.
+- **Briefing:** the day's card (weather, event, districts, any twist and its reward), the Warmth target, the Festival ahead, and the Stamp book.
+- **Days:**
+  - Targets 10/14/18/22, and the Festival's on day 5.
+  - Mail concentrates in the card's districts.
+  - Parcel tiers 1–4 pay tips ×1 to ×2 (◉ rings in the pickup prompt).
+  - An in-day bar shows the day, Warmth against the target, and Goodwill.
+- **12 day cards and 2 Festivals** (The Wedding, Midsummer Market) in `src/data/daycards.json`. Tomorrow's card is chosen from two in the shop.
+- **Goodwill:**
+  - It starts at 10.
+  - A missed target costs 3. A break costs 1, and so does each parcel left waiting (at most 3).
+  - Warmth over the target heals up to 2.
+  - At 0 the town gives you a holiday.
+  - Relaxed has no Goodwill and is won on score.
+- **Stamps last the round and stack:**
+  - After every 3rd delivery: pick 1 of 3, or skip for 10 coins (key 4, D-pad ▼).
+  - 8 new commons, and 13 of Ronja's own (chain time, Quick Sort, Momentum, Encore, Bulk Rate, Gold Standard, Special Delivery…).
+  - Her signature: First-class (+1 star on every 3rd link), a satchel of 2, and the glide.
+  - The sled, the double jump and the dash are shop skills.
+- **The shop between days:**
+  - 3 Stamps, a skill, a pet and gear, bought with the round's coins.
+  - Reroll (15, +10 each time) and remove a Stamp (50, +25 each time).
+  - A book over its slots must shed Stamps (free) before the next day.
+- **Round end:** the score, post stamps, Ronja's ascension on a win, and the next place on the restoration board restored.
+- **Save v6:** adds the meta (post stamps, courier records), the album (parcels, cards, Festivals) and the run in progress. Saved at each dawn and each shop visit; a reload mid-day replays the day.
+  - Older saves start fresh, keeping the name, cosmetics and friendships.
+- **Old endless days** are still reached by `?room=` links, `?parcels=` test days and `?mode=endless`; the town's shop counters and quests stay with them.
+- **Tests:**
+  - Vitest: `m17-rounds.test.ts` (17 tests), including a bot that plays a whole round and replays every day from the saved run. Older migration tests now check the steps up to v5.
+  - Playwright: a round from title to day 2 with reloads in the shop and at dawn. The older browser tests use `?mode=endless`.
+- **Not verified by me:** whether the targets, prices and coin flow feel right in real play. They are the plan's first guesses, tuned only against test bots.
+
 ## 2026-12-08 — M16 The hand-off
 Plan `docs/plans/M16-handoff.md` (with an "As built" section), the first slice of `runs-and-couriers.md`. Agreed at review: the music comes in now, and flourishes add +10% of the base tip each.
 - **Flourishes:** style lines a delivery earns (sim, deterministic). Each adds a tenth of the base tip, and the results list them as "style". Optional record fields; no protocol or save change.

@@ -419,13 +419,13 @@ describe('M5–M7 planned days, saves and the next day', () => {
   const plan = (page: Page) => page.evaluate(() => JSON.stringify((window as any).__onni.view().plan));
 
   it('M5: two seeds give visibly different days (forecast, event, parcels)', async () => {
-    const a = await open(`${BASE}?seed=4&day=30`);
+    const a = await open(`${BASE}?seed=4&day=30&mode=endless`);
     await clearSave(a.page);
     await a.page.reload();
     await a.page.waitForFunction(() => (window as any).__onni);
     const forecastA = `${await a.page.textContent('#forecast')} ${await a.page.textContent('#event')}`;
     await snap(a.page, '20-morning-seed4');
-    const b = await open(`${BASE}?seed=6&day=30`);
+    const b = await open(`${BASE}?seed=6&day=30&mode=endless`);
     const forecastB = `${await b.page.textContent('#forecast')} ${await b.page.textContent('#event')}`;
     expect(forecastA).toContain('snow');
     expect(forecastA).not.toEqual(forecastB);
@@ -448,9 +448,9 @@ describe('M5–M7 planned days, saves and the next day', () => {
   });
 
   it('M6: rank test, hearts and the restored café survive a page reload', async () => {
-    const { page, errors } = await open(`${BASE}?seed=6&day=6`);
+    const { page, errors } = await open(`${BASE}?seed=6&day=6&mode=endless`);
     await page.evaluate(() => localStorage.setItem('onni.save', JSON.stringify({
-      version: 1, name: 'Onni', rank: 2, rankTest: false, warmth: 60, coins: 0, friendship: { aino_baker: 9 },
+      version: 6, name: 'Onni', rank: 2, rankTest: false, warmth: 60, coins: 0, friendship: { aino_baker: 9 },
       cosmetics: { owned: [], equipped: {} }, town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
     })));
     await page.reload();
@@ -517,12 +517,12 @@ describe('M8–M10: depth, growth and mobile', () => {
   const plan = (page: Page) => page.evaluate(() => JSON.stringify((window as any).__onni.view().plan));
   const setSave = (page: Page, save: object) => page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), save);
   const base = {
-    version: 2, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+    version: 6, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, pets: { owned: ['seal'], along: ['seal'] },
     cosmetics: { owned: [], equipped: {} }, town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
   };
 
   it('M8/M13: a Trainee\'s day stays in the Harbour; the outfitter in town sells a hat that the courier wears at once', async () => {
-    const { page, errors } = await open(`${BASE}?seed=9&day=60`);
+    const { page, errors } = await open(`${BASE}?seed=9&day=60&mode=endless`);
     await setSave(page, { ...base, coins: 30 });
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -556,7 +556,7 @@ describe('M8–M10: depth, growth and mobile', () => {
   });
 
   it('M9: a Wind Rider opens every district and dashes with C', async () => {
-    const { page, errors } = await open(`${BASE}?seed=9&day=60`);
+    const { page, errors } = await open(`${BASE}?seed=9&day=60&mode=endless`);
     await setSave(page, { ...base, rank: 5, town: { restored: ['ferry_pier', 'lighthouse'], day: 2, lateMail: [] } });
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -587,7 +587,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-    await page.goto(`${BASE}?seed=12&day=60&touch=1`);
+    await page.goto(`${BASE}?seed=12&day=60&touch=1&mode=endless`);
     await page.waitForFunction(() => (window as any).__onni);
     await page.tap('#start-day');
     await page.waitForSelector('#pad-jump', { state: 'visible' });
@@ -627,7 +627,7 @@ describe('Play-test fixes: camera, townsfolk, senders', () => {
   const cam = (page: Page) => page.evaluate(() => (window as any).__onni.camera() as { yaw: number; free: boolean; locked: boolean });
 
   it('free camera: V turns it on (C stays the dash), the mouse and the right stick look around smoothly', async () => {
-    const { page, errors } = await open(`${BASE}?seed=9&day=60`);
+    const { page, errors } = await open(`${BASE}?seed=9&day=60&mode=endless`);
     await page.evaluate(() => localStorage.removeItem('onni.settings'));
     await page.click('#start-day');
     await page.waitForTimeout(400);
@@ -671,7 +671,7 @@ describe('Play-test fixes: camera, townsfolk, senders', () => {
   });
 
   it('a parcel is received from its sender, the recipient is marked, and townsfolk are solid', async () => {
-    const { page, errors } = await open(`${BASE}?seed=21&day=120`);
+    const { page, errors } = await open(`${BASE}?seed=21&day=120&mode=endless`);
     await page.click('#start-day');
     await page.waitForTimeout(400);
     await page.keyboard.press('Digit1');
@@ -718,7 +718,7 @@ describe('M11 living town', () => {
   };
 
   it('a recipient out and about is found by their tag and takes the parcel where they are', async () => {
-    const { page, errors } = await open(`${BASE}?seed=5&day=900`);
+    const { page, errors } = await open(`${BASE}?seed=5&day=900&mode=endless`);
     await page.click('#start-day');
     await page.waitForTimeout(400);
     await page.keyboard.press('Digit1');
@@ -757,7 +757,7 @@ describe('M11 living town', () => {
   });
 
   it('talk to a townsperson: the panel shows, a reply can be picked, and a toast appears', async () => {
-    const { page, errors } = await open(`${BASE}?seed=11&day=900`);
+    const { page, errors } = await open(`${BASE}?seed=11&day=900&mode=endless`);
     await page.click('#start-day');
     await page.waitForTimeout(400);
     await page.keyboard.press('Digit1');
@@ -806,7 +806,7 @@ describe('M11 living town', () => {
 
 describe('M12 endless days and a purse', () => {
   it('the purse shows Coins, mail keeps arriving, and a closed district says how to open it', async () => {
-    const { page, errors } = await open(`${BASE}?seed=12&day=900`);
+    const { page, errors } = await open(`${BASE}?seed=12&day=900&mode=endless`);
     await page.evaluate(() => localStorage.removeItem('onni.save'));
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -838,13 +838,13 @@ describe('M12 endless days and a purse', () => {
 
 describe('M13 shops and pets', () => {
   const v3 = (over: Record<string, unknown>) => ({
-    version: 3, name: 'Onni', rank: 2, rankTest: false, warmth: 0, coins: 3000, friendship: {},
-    cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: ['seal'], chosen: 'seal' },
+    version: 6, name: 'Onni', rank: 2, rankTest: false, warmth: 0, coins: 3000, friendship: {},
+    cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: ['seal'], along: ['seal'] },
     town: { restored: [], day: 3, lateMail: [] }, stats: { days: 3, deliveries: 0, stars: 0 }, ...over,
   });
 
   it('the chosen pet comes along; gear bought mid-day works at once; a pet adopted today comes tomorrow', async () => {
-    const { page, errors } = await open(`${BASE}?seed=21&day=900`);
+    const { page, errors } = await open(`${BASE}?seed=21&day=900&mode=endless`);
     await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), v3({}));
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -891,9 +891,9 @@ describe('M13 shops and pets', () => {
 describe('M14 quests and townsfolk', () => {
   const folkOf = (page: Page): Promise<{ id: string; x: number; y: number; z: number }[]> => page.evaluate(() => (window as any).__onni.folk());
   it('a ! over Rasmus, a round of letterboxes, the quest log, and the quest done', async () => {
-    const { page, errors } = await open(`${BASE}?seed=20&day=900&weather=clear`);
+    const { page, errors } = await open(`${BASE}?seed=20&day=900&weather=clear&mode=endless`);
     await page.evaluate(() => localStorage.setItem('onni.save', JSON.stringify({
-      version: 4, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+      version: 6, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
       cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] }, quests: { done: [] }, letters: [],
       town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
     })));
@@ -954,9 +954,9 @@ describe('Play-test fixes after M13', () => {
   const focused = (page: Page) => page.evaluate(() => (document.querySelector('.pad-focus') as HTMLElement | null)?.dataset.act ?? document.querySelector('.pad-focus')?.id ?? '');
 
   it('a controller works every menu: start the day, shop, quest log, map and settings', async () => {
-    const { page, errors } = await open(`${BASE}?seed=9&day=120`);
+    const { page, errors } = await open(`${BASE}?seed=9&day=120&mode=endless`);
     await page.evaluate(() => localStorage.setItem('onni.save', JSON.stringify({
-      version: 2, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 30, friendship: {},
+      version: 6, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 30, friendship: {}, pets: { owned: ['seal'], along: ['seal'] },
       cosmetics: { owned: [], equipped: {} }, town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
     })));
     await page.reload();
@@ -1025,13 +1025,13 @@ describe('Play-test fixes after M13', () => {
 
 describe('Play test after M14: two pets, the delivery list, a pad on the results screen', () => {
   const v5 = {
-    version: 5, name: 'Onni', rank: 3, rankTest: false, warmth: 0, coins: 0, friendship: {},
+    version: 6, name: 'Onni', rank: 3, rankTest: false, warmth: 0, coins: 0, friendship: {},
     cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: ['corgi', 'seal'], along: ['corgi', 'seal'] },
     town: { restored: [], day: 3, lateMail: [] }, stats: { days: 3, deliveries: 0, stars: 0 },
   };
 
   it('both pets come along, and every parcel carried gets a row in the delivery list', async () => {
-    const { page, errors } = await open(`${BASE}?seed=21&day=900&weather=clear`);
+    const { page, errors } = await open(`${BASE}?seed=21&day=900&weather=clear&mode=endless`);
     await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), v5);
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -1061,7 +1061,7 @@ describe('Play test after M14: two pets, the delivery list, a pad on the results
   });
 
   it('the right stick scrolls the results screen', async () => {
-    const { page, errors } = await open(`${BASE}?seed=6&day=6`);
+    const { page, errors } = await open(`${BASE}?seed=6&day=6&mode=endless`);
     await page.setViewportSize({ width: 800, height: 220 });
     await page.click('#start-day');
     await page.waitForSelector('#results', { timeout: 30_000 });
@@ -1082,7 +1082,7 @@ describe('Play test after M14: two pets, the delivery list, a pad on the results
 
 describe('M15 streamed regions: the coast road to Fog Point', () => {
   const v5 = {
-    version: 5, name: 'Onni', rank: 3, rankTest: false, warmth: 0, coins: 0, friendship: {},
+    version: 6, name: 'Onni', rank: 3, rankTest: false, warmth: 0, coins: 0, friendship: {},
     cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] }, quests: { done: ['hilda_1', 'hilda_2', 'hilda_3', 'hilda_4'] }, letters: [],
     town: { restored: ['coast_road'], day: 6, lateMail: [] }, stats: { days: 6, deliveries: 0, stars: 0 },
   };
@@ -1090,7 +1090,7 @@ describe('M15 streamed regions: the coast road to Fog Point', () => {
   const regionsOf = (page: Page): Promise<RegionInfo> => page.evaluate(() => (window as any).__onni.regions());
 
   it('down the road into the village and back on the post bus: streams in without a hitch, and out again', async () => {
-    const { page, errors } = await open(`${BASE}?seed=31&day=900&weather=clear`);
+    const { page, errors } = await open(`${BASE}?seed=31&day=900&weather=clear&mode=endless`);
     await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), v5);
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -1162,13 +1162,13 @@ describe('M15 streamed regions: the coast road to Fog Point', () => {
 
 describe('Play test after M15: giving parcels back, setting down what the pets carry', () => {
   const v6 = {
-    version: 5, name: 'Onni', rank: 3, rankTest: false, warmth: 0, coins: 0, friendship: {},
+    version: 6, name: 'Onni', rank: 3, rankTest: false, warmth: 0, coins: 0, friendship: {},
     cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: ['corgi'], along: ['corgi'] },
     town: { restored: [], day: 3, lateMail: [] }, stats: { days: 3, deliveries: 0, stars: 0 },
   };
 
   it('the ✕ in the delivery list sends a parcel back; G with empty hands sets down the corgi\'s', async () => {
-    const { page, errors } = await open(`${BASE}?seed=21&day=900&weather=clear`);
+    const { page, errors } = await open(`${BASE}?seed=21&day=900&weather=clear&mode=endless`);
     await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), v6);
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -1223,7 +1223,7 @@ describe('M16 the hand-off', () => {
   };
 
   it('stamps each delivery, lists its flourishes, and a chain of six reaches ×2.0; Reduce motion stops the punch-in', async () => {
-    const { page, errors } = await open(`${BASE}?seed=21&day=900&weather=clear`);
+    const { page, errors } = await open(`${BASE}?seed=21&day=900&weather=clear&mode=endless`);
     await page.evaluate(() => localStorage.removeItem('onni.save'));
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -1252,6 +1252,103 @@ describe('M16 the hand-off', () => {
     expect(await deliverOne(page)).toMatch(/DELIVERED|Delivered… ish/);
     expect((await page.evaluate(() => (window as any).__onni.handoff())).punches).toBe(6);
     await page.evaluate(() => localStorage.removeItem('onni.settings'));
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
+describe('M17 rounds', () => {
+  const runOf = (page: Page) => page.evaluate(() => (window as any).__onni.run());
+  /** Hands the courier waiting parcels and delivers them at the recipient (like the M16 helper). */
+  const deliverSome = async (page: Page, n: number) => {
+    for (let i = 0; i < n; i++) {
+      const uid: number | null = await page.evaluate(() => {
+        const o = (window as any).__onni, s = o.world.state;
+        if (s.day.phase !== 'playing') return null;
+        const folk = o.folk();
+        const q = s.parcels.find((p: any) => !p.delivered && p.holder === null && !p.pet && !p.bag && !p.cart && folk.some((f: any) => f.id === p.recipientId) && !['sofa', 'wedding_cake', 'cello', 'telescope'].includes(p.defId));
+        if (!q) return null;
+        q.holder = 0;
+        const f = folk.find((x: any) => x.id === q.recipientId);
+        o.teleport(f.x + 1.2, f.y + 0.92, f.z);
+        return q.uid;
+      });
+      if (uid === null) return;
+      for (let k = 0; k < 8; k++) {
+        await page.waitForTimeout(150);
+        await page.keyboard.press('KeyF');
+        if (await page.evaluate((u) => (window as any).__onni.world.state.parcels.find((p: any) => p.uid === u).delivered, uid)) break;
+      }
+      for (let k = 0; k < 8 && (await page.isVisible('#dialogue')); k++) { await page.keyboard.press('KeyF'); await page.waitForTimeout(100); }
+      if (await page.isVisible('#draft .stamp')) await page.keyboard.press('Digit1');
+    }
+  };
+
+  it('new run → dawn pick → day 1 → results → shop (buy, reroll, card) → day 2 keeps the Stamp; reloads resume', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=25`);
+    await page.evaluate(() => localStorage.setItem('onni.save', JSON.stringify({
+      version: 5, name: 'Onni', rank: 4, rankTest: false, warmth: 300, coins: 900, friendship: { aino_baker: 9 },
+      cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: [], pets: { owned: [], along: [] }, quests: { done: [] }, letters: [],
+      town: { restored: [], day: 5, lateMail: [] }, stats: { days: 5, deliveries: 9, stars: 20 },
+    })));
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    // The old save started fresh, with a notice; no co-op buttons on the title.
+    await page.waitForSelector('#title');
+    expect(await page.isVisible('#fresh-notice')).toBe(true);
+    expect(await page.isVisible('#invite-btn')).toBe(false);
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 6, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    await snap(page, '110-title');
+    await page.click('#new-run');
+    await page.fill('#run-seed', '4242');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await snap(page, '111-dawn');
+    await page.click('#dawn-0');
+    const run0 = await runOf(page);
+    expect(run0.stamps).toHaveLength(1);
+    expect(run0.seed).toBe(4242);
+    await page.waitForSelector('#briefing');
+    await snap(page, '112-briefing');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].stamps)).toEqual(run0.stamps);
+    expect(await page.isVisible('#round-bar')).toBe(true);
+    await deliverSome(page, 4);
+    await snap(page, '113-day');
+    await page.waitForSelector('#results', { timeout: 60_000 });
+    await snap(page, '114-results');
+    const after = await runOf(page);
+    expect(after.day).toBe(2);
+    expect(after.history).toHaveLength(1);
+    expect(after.shop).toBeTruthy();
+    // Reload on the results: the run resumes in the shop.
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#continue-run');
+    await page.waitForSelector('#round-shop');
+    // Give the courier coins to spend, then buy the first Stamp, reroll and pick the second card.
+    await page.evaluate(() => { const o = (window as any).__onni; o.run().coins = 500; });
+    await page.click('#reroll');
+    await page.click('#buy-0');
+    const bought = await runOf(page);
+    expect(bought.stamps.length).toBe(after.stamps.length + 1); // the dawn pick, today's picks, and the one bought
+    expect(after.stamps.length).toBeGreaterThanOrEqual(2);
+    expect(bought.rerollCount).toBe(1);
+    await page.click('#card-1');
+    await snap(page, '115-shop');
+    expect((await runOf(page)).card).toBe(bought.nextCards[1]);
+    await page.click('#shop-done');
+    await page.waitForSelector('#briefing');
+    // Reload at day 2's dawn: the same run, the same book.
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#continue-run');
+    await page.waitForSelector('#briefing');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round.day === 2);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].stamps)).toEqual(bought.stamps);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.round.card)).toBe(bought.nextCards[1]);
     expect(errors).toEqual([]);
     await page.close();
   });

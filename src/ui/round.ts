@@ -1,0 +1,319 @@
+/**
+ * Round screens (M17): title, new run, dawn pick, the day's briefing, results, the shop between days, the
+ * round's end and the wardrobe. Plain DOM over the game, like `screens.ts`; every change goes back through
+ * callbacks, which save the run.
+ */
+import { COSMETIC_SLOTS, cosmeticDefs, getGear, getNpcDef, getPetDef, type CosmeticSlot, type PetKind } from '../sim/content';
+import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
+import {
+  buy, chooseCard, getCard, openShop, overSlots, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf, type DayCard,
+  type DaySummary, type FestivalDef, type RunOptions, type RunState, type ShopItem,
+} from '../sim/round';
+import { bookCount, getStampDef } from '../sim/stamps';
+import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
+
+const el = (html: string, id: string, cls = 'ui screen'): HTMLDivElement => {
+  const d = document.createElement('div');
+  d.className = cls;
+  d.id = id;
+  d.innerHTML = html;
+  document.body.appendChild(d);
+  return d;
+};
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const on = (root: HTMLElement, sel: string, f: () => void) => root.querySelector(sel)?.addEventListener('click', f);
+const hearts = (n: number) => `<span class="gw">🫶 <b>${n}</b></span>`;
+
+export interface Closable { close: () => void }
+
+/** One Stamp as a card (shop, dawn pick, book). */
+const stampCard = (id: string, extra = '') => {
+  const d = getStampDef(id);
+  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="n">${esc(d.name)}</div><div class="muted">${esc(d.blurb)}</div>${extra}</div>`;
+};
+
+/** A day card's ingredients, in a line. */
+function cardLine(c: DayCard | FestivalDef): string {
+  const bits = [WEATHER_INFO[c.weather].name, c.event !== 'none' ? EVENT_INFO[c.event].name : '', c.focus.map(districtName).join(' & ')];
+  if (c.tipMul) bits.push(`tips ×${c.tipMul}`);
+  if ('reward' in c && c.reward) bits.push(`+${c.reward} 🪙 if you meet the target`);
+  return bits.filter(Boolean).join(' · ');
+}
+const DISTRICTS: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island', fogpoint: 'Fog Point' };
+const districtName = (id: string) => DISTRICTS[id] ?? id;
+
+// ---- Title -------------------------------------------------------------------------------------
+
+export interface TitleOptions {
+  save: PlayerSave;
+  onContinue?: () => void;
+  onNew: () => void;
+  onWardrobe: () => void;
+  onSettings: () => void;
+}
+
+export function showTitle(o: TitleOptions): Closable {
+  const s = o.save;
+  const r = s.run;
+  const best = s.meta.couriers.ronja;
+  const root = el(`<div class="card">
+    <h1>Onni town</h1>
+    <p class="muted">A delivery round in five short days</p>
+    ${s.notice === 'fresh' ? `<p class="story" id="fresh-notice">The post office has changed how it works: deliveries now come in rounds of five days. Your name, your clothes and your friends in town came with you; everything else starts fresh.</p>` : ''}
+    ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button><br>` : ''}
+    <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run</button><br>
+    <button class="btn small" id="wardrobe-btn">Wardrobe <span class="muted">(${s.meta.postStamps} post stamps)</span></button>
+    <button class="btn small" id="title-settings">Settings</button>
+    ${best ? `<p class="muted" id="title-best">Ronja · ascension ${best.ascension} · best score ${best.bestScore} · ${best.wins} of ${best.rounds} rounds won</p>` : ''}
+  </div>`, 'title');
+  if (o.onContinue) on(root, '#continue-run', o.onContinue);
+  on(root, '#new-run', o.onNew);
+  on(root, '#wardrobe-btn', o.onWardrobe);
+  on(root, '#title-settings', o.onSettings);
+  return { close: () => root.remove() };
+}
+
+// ---- New run -------------------------------------------------------------------------------------
+
+export function showNewRun(onStart: (options: RunOptions, seed: number | null) => void, onBack: () => void): Closable {
+  const opts: RunOptions = { goodwill: true, slots: true };
+  const root = el('', 'new-run');
+  const render = () => {
+    root.innerHTML = `<div class="card">
+      <h2>New run</h2>
+      <p class="muted">Ronja · A0</p>
+      <h3>How forgiving?</h3>
+      <button class="btn tiny${opts.goodwill ? ' on' : ''}" id="opt-goodwill">Goodwill</button>
+      <button class="btn tiny${opts.goodwill ? '' : ' on'}" id="opt-relaxed">Relaxed</button>
+      <p class="muted">${opts.goodwill
+        ? `The town's Goodwill (${hearts(ROUND.goodwill)}) drops when you miss a day's target, break a parcel or leave mail waiting. At 0 the round ends early.`
+        : `No Goodwill and no early end: all five days, scored.`}</p>
+      <h3>Stamp book</h3>
+      <button class="btn tiny${opts.slots ? ' on' : ''}" id="opt-slots">8 slots</button>
+      <button class="btn tiny${opts.slots ? '' : ' on'}" id="opt-unlimited">Unlimited</button>
+      <h3>Seed <span class="muted">(optional)</span></h3>
+      <input id="run-seed" inputmode="numeric" placeholder="random" style="width:60%;padding:6px;border-radius:8px;border:1px solid #c9ccd3">
+      <br><button class="btn" id="start-run">Start the round</button>
+      <button class="btn small" id="back-title" style="background:#9fb4c7">Back</button>
+    </div>`;
+    on(root, '#opt-goodwill', () => { opts.goodwill = true; render(); });
+    on(root, '#opt-relaxed', () => { opts.goodwill = false; render(); });
+    on(root, '#opt-slots', () => { opts.slots = true; render(); });
+    on(root, '#opt-unlimited', () => { opts.slots = false; render(); });
+    on(root, '#start-run', () => {
+      const v = (root.querySelector('#run-seed') as HTMLInputElement).value.trim();
+      onStart({ ...opts }, v && Number.isFinite(Number(v)) ? Number(v) : null);
+    });
+    on(root, '#back-title', onBack);
+  };
+  render();
+  return { close: () => root.remove() };
+}
+
+// ---- Dawn pick (day 1) --------------------------------------------------------------------------
+
+export function showDawnPick(run: RunState, onPick: (index: number) => void): Closable {
+  const offers = run.dawnPick ?? [];
+  const root = el(`<div class="card wide">
+    <h2>Dawn</h2>
+    <p class="muted" style="text-align:center">Before the first round, Halla lets you pick a Stamp for your book.</p>
+    <div class="stamps">${offers.map((id, i) => `<button class="pick" id="dawn-${i}" data-nav>${stampCard(id)}</button>`).join('')}</div>
+    <p style="text-align:center"><button class="btn small" id="dawn-skip" style="background:#9fb4c7">No thanks</button></p>
+  </div>`, 'dawn');
+  offers.forEach((_, i) => on(root, `#dawn-${i}`, () => onPick(i)));
+  on(root, '#dawn-skip', () => onPick(-1));
+  return { close: () => root.remove() };
+}
+
+// ---- The day's briefing ---------------------------------------------------------------------------
+
+/** What a Stamp book holds, with copies counted. */
+export function bookList(stamps: readonly string[]): { id: string; n: number }[] {
+  const out: { id: string; n: number }[] = [];
+  for (const id of stamps) { const e = out.find((q) => q.id === id); if (e) e.n++; else out.push({ id, n: 1 }); }
+  return out;
+}
+const bookChips = (run: RunState) => bookList(run.stamps).map((b) => `<span class="chip" title="${esc(getStampDef(b.id).blurb)}">${esc(getStampDef(b.id).name)}${b.n > 1 ? ` ×${b.n}` : ''}</span>`).join('') || '<span class="muted">empty</span>';
+
+export function showBriefing(run: RunState, onStart: () => void, onQuit: () => void): Closable {
+  const R = roundDay(run);
+  const c = getCard(R.card);
+  const fest = run.day >= ROUND.days;
+  const festival = getCard(run.festival) as FestivalDef;
+  const root = el(`<div class="card">
+    <p class="muted">Day ${run.day} of ${ROUND.days}${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ' · Relaxed'} · ${run.coins} 🪙</p>
+    <h2 id="brief-card">${fest ? '🎉 ' : ''}${esc(c.name)}</h2>
+    <p>${esc(c.blurb)}</p>
+    <p class="muted">${cardLine(c)}</p>
+    <div class="row"><span>Warmth to reach</span><b id="brief-target">${R.target}</b></div>
+    ${fest ? '' : `<p class="muted">Day ${ROUND.days}: <b>${esc(festival.name)}</b>. ${esc(festival.blurb)}</p>`}
+    <h3>Stamp book <span class="muted">(${bookCount(run.stamps)}${run.options.slots ? ` of ${slotsOf(run)}` : ''})</span></h3>
+    <div class="chips" id="brief-book">${bookChips(run)}</div>
+    ${run.skills.length || run.pet || run.gear.length ? `<p class="muted">${[...run.skills.map((s) => getStampDef(s).name), run.pet ? getPetDef(run.pet).name : '', ...run.gear.map((g) => getGear(g)?.name ?? g)].filter(Boolean).join(' · ')}</p>` : ''}
+    <p class="muted">Three minutes. After every third delivery, pick a Stamp (1 / 2 / 3) or skip it for 10 🪙 (4).</p>
+    <button class="btn" id="start-day">Start day ${run.day}</button>
+    <br><button class="btn tiny" id="quit-run" style="background:#9fb4c7;margin-top:10px">Back to title</button>
+  </div>`, 'briefing');
+  on(root, '#start-day', onStart);
+  on(root, '#quit-run', onQuit);
+  const onKey = (e: KeyboardEvent) => { if (e.code === 'Enter') onStart(); };
+  window.addEventListener('keydown', onKey);
+  return { close: () => { root.remove(); window.removeEventListener('keydown', onKey); } };
+}
+
+// ---- Results ------------------------------------------------------------------------------------
+
+export function showRoundResults(
+  sm: DaySummary, run: RunState, extra: { deliveries: number; stars: number; hearts: { npcId: string; before: number; after: number; stories: string[] }[] }, onNext: () => void,
+): Closable {
+  const heartRows = extra.hearts.filter((h) => h.after > h.before).map((h) => `<div class="row"><span>${getNpcDef(h.npcId).name}</span><span class="hearts">${'♥'.repeat(h.after)}<span class="off">${'♥'.repeat(MAX_HEARTS - h.after)}</span></span></div>${h.stories.map((t) => `<p class="story">${esc(t)}</p>`).join('')}`).join('');
+  const gw = run.options.goodwill ? `<div class="row"><span>Goodwill</span><b id="res-goodwill">${sm.goodwill > 0 ? '+' : ''}${sm.goodwill} → ${run.goodwill}</b></div>` : '';
+  const root = el(`<div class="card">
+    <h2>Sunset · day ${sm.day}</h2>
+    <p class="${sm.met ? 'good' : 'muted'}" id="res-met">${sm.met ? 'Target met!' : 'Target missed'}</p>
+    <div class="row"><span>Warmth</span><b id="res-warmth">${sm.warmth} / ${sm.target}</b></div>
+    <div class="row"><span>Deliveries</span><b>${extra.deliveries} · ${extra.stars} ★</b></div>
+    <div class="row"><span>Coins</span><b id="res-coins">+${sm.coins} → ${run.coins} 🪙</b></div>
+    ${gw}
+    ${sm.broken ? `<div class="row"><span>Broken</span><b>${sm.broken}</b></div>` : ''}
+    ${sm.leftover ? `<div class="row"><span>Still waiting</span><b>${sm.leftover}</b></div>` : ''}
+    ${heartRows ? `<h3>Friendships</h3>${heartRows}` : ''}
+    <button class="btn" id="results-next">${run.ended ? 'The end of the round' : 'To the shop'}</button>
+  </div>`, 'results');
+  on(root, '#results-next', onNext);
+  return { close: () => root.remove() };
+}
+
+// ---- The shop between days -----------------------------------------------------------------------
+
+const itemName = (i: ShopItem) => (i.kind === 'pet' ? getPetDef(i.id as PetKind).name : i.kind === 'gear' ? getGear(i.id)?.name ?? i.id : getStampDef(i.id).name);
+const itemBlurb = (i: ShopItem) => (i.kind === 'pet' ? `${getPetDef(i.id as PetKind).blurb} Comes along for the rest of the round${''}.` : i.kind === 'gear' ? getGear(i.id)?.blurb ?? '' : getStampDef(i.id).blurb);
+const KIND_LABEL: Record<ShopItem['kind'], string> = { stamp: 'Stamp', skill: 'Skill', pet: 'Pet', gear: 'Gear' };
+
+export function showRoundShop(run: RunState, unlocked: readonly string[], onChange: () => void, onDone: () => void): Closable {
+  const root = el('', 'round-shop');
+  const render = () => {
+    const shop = openShop(run, unlocked);
+    const over = overSlots(run);
+    const items = shop.stock.map((it, i) => {
+      const sold = shop.bought.includes(i);
+      const rarity = it.kind === 'stamp' || it.kind === 'skill' ? getStampDef(it.id).rarity : 'common';
+      return `<div class="stamp ${rarity}${sold ? ' sold' : ''}"><div class="kind muted">${KIND_LABEL[it.kind]}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>
+        <button class="btn tiny" id="buy-${i}" ${sold || run.coins < it.price ? 'disabled' : ''}>${sold ? 'Sold' : `${it.price} 🪙`}</button></div>`;
+    }).join('');
+    const book = bookList(run.stamps).map((b) => `<div class="item"><span title="${esc(getStampDef(b.id).blurb)}">${esc(getStampDef(b.id).name)}${b.n > 1 ? ` ×${b.n}` : ''}</span>
+      <button class="btn tiny" id="remove-${b.id}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)} 🪙`}</button></div>`).join('');
+    const next = run.nextCards;
+    const cards = next ? next.map((id, i) => {
+      const c = getCard(id);
+      return `<button class="daycard${run.card === id ? ' on' : ''}" id="card-${i}" data-nav><b>${esc(c.name)}</b><div class="muted">${esc(c.blurb)}</div><div class="muted">${cardLine(c)}</div></button>`;
+    }).join('') : `<p class="muted">Tomorrow is the Festival: <b>${esc(getCard(run.festival).name)}</b>.</p>`;
+    root.innerHTML = `<div class="card wide">
+      <h2>The post office shop</h2>
+      <p style="text-align:center"><b id="shop-coins">${run.coins} 🪙</b>${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ''} · before day ${run.day}</p>
+      <div class="stamps shop-items">${items}</div>
+      <p style="text-align:center"><button class="btn small" id="reroll" ${run.coins < rerollPrice(run) ? 'disabled' : ''}>New Stamps · ${rerollPrice(run)} 🪙</button></p>
+      <h3>Stamp book <span class="muted">(${bookCount(run.stamps)}${run.options.slots ? ` of ${slotsOf(run)}` : ''})</span></h3>
+      ${over ? `<p class="bad" id="over-slots">Your book is ${over} over its slots: remove ${over === 1 ? 'one' : over} before tomorrow (free).</p>` : ''}
+      <div class="shop">${book || '<p class="muted">No Stamps yet.</p>'}</div>
+      <h3>Tomorrow</h3>
+      <div class="daycards">${cards}</div>
+      <p style="text-align:center"><button class="btn" id="shop-done" ${over ? 'disabled' : ''}>On to day ${run.day}</button></p>
+    </div>`;
+    shop.stock.forEach((_, i) => on(root, `#buy-${i}`, () => { if (buy(run, i)) { onChange(); keep(render); } }));
+    on(root, '#reroll', () => { if (reroll(run, unlocked)) { onChange(); keep(render); } });
+    for (const b of bookList(run.stamps)) on(root, `#remove-${b.id}`, () => { if (removeStamp(run, b.id)) { onChange(); keep(render); } });
+    next?.forEach((_, i) => on(root, `#card-${i}`, () => { chooseCard(run, i as 0 | 1); onChange(); keep(render); }));
+    on(root, '#shop-done', () => { if (!overSlots(run)) onDone(); });
+  };
+  /** Re-render without losing the scroll position. */
+  const keep = (f: () => void) => { const top = root.querySelector('.card')?.scrollTop ?? 0; f(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; };
+  render();
+  return { close: () => root.remove() };
+}
+
+// ---- Round end -----------------------------------------------------------------------------------
+
+export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => void): Closable {
+  const title = run.ended === 'won' ? 'The round is done: well delivered!' : run.ended === 'holiday' ? 'The town gives you a holiday' : 'The round is over';
+  const rows = run.history.map((h) => `<div class="row"><span>Day ${h.day} · ${esc(getCard(h.card).name)}</span><span>${h.warmth} / ${h.target} ${h.met ? '<span class="good">✓</span>' : '<span class="muted">✗</span>'}</span></div>`).join('');
+  const place = reward.restored ? PROJECTS.find((p) => p.id === reward.restored) : undefined;
+  const root = el(`<div class="card">
+    <h2 id="end-title">${title}</h2>
+    ${run.ended === 'holiday' ? '<p class="muted">Goodwill ran out. Rest up, and try another round.</p>' : ''}
+    <div class="list">${rows}</div>
+    <hr>
+    <div class="row"><span>Score</span><b id="end-score">${run.score}</b></div>
+    <div class="row"><span>Post stamps</span><b id="end-post">+${reward.postStamps}</b></div>
+    ${place ? `<p class="good" id="end-restored">The town restored <b>${esc(place.name)}</b>!</p><p class="muted">${esc(place.blurb)}</p>` : ''}
+    ${run.ended === 'won' ? '<p class="muted">Ronja\'s ascension went up by one.</p>' : ''}
+    <button class="btn" id="end-title-btn">Back to the title</button>
+  </div>`, 'round-end');
+  on(root, '#end-title-btn', onTitle);
+  return { close: () => root.remove() };
+}
+
+// ---- Wardrobe (post stamps) ------------------------------------------------------------------------
+
+const SLOT_NAMES: Record<CosmeticSlot, string> = { outfit: 'Coat', hat: 'Hat', satchel: 'Satchel', umbrella: 'Umbrella', sled: 'Kick-sled' };
+
+export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void, onClose: () => void): Closable {
+  let s = save;
+  const root = el('', 'wardrobe');
+  const render = () => {
+    const slots = COSMETIC_SLOTS.map((slot) => {
+      const items = cosmeticDefs.filter((c) => c.slot === slot).map((c) => {
+        const owned = c.cost === 0 || s.cosmetics.owned.includes(c.id);
+        const worn = s.cosmetics.equipped[slot] === c.id;
+        const sw = c.colors.map((h) => `<i class="sw" style="background:${h}"></i>`).join('');
+        const btn = owned
+          ? `<button class="btn tiny${worn ? ' on' : ''}" id="wear-${c.id}">${worn ? 'Wearing' : 'Wear'}</button>`
+          : `<button class="btn tiny" id="buy-${c.id}" ${s.meta.postStamps < postStampCost(c.id) ? 'disabled' : ''}>${postStampCost(c.id)} ✉</button>`;
+        return `<div class="item">${sw}<span>${esc(c.name)}</span>${btn}</div>`;
+      }).join('');
+      return `<div class="slot"><b>${SLOT_NAMES[slot]}</b>${items}</div>`;
+    }).join('');
+    root.innerHTML = `<div class="card wide">
+      <h2>Wardrobe</h2>
+      <p style="text-align:center" class="muted"><b id="post-stamps">${s.meta.postStamps}</b> post stamps (✉), earned by finishing rounds.</p>
+      <div class="shop">${slots}</div>
+      <p style="text-align:center"><button class="btn" id="wardrobe-close">Done</button></p>
+    </div>`;
+    for (const c of cosmeticDefs) {
+      on(root, `#wear-${c.id}`, () => { const n = equipCosmetic(s, c.id); if (n) { s = n; onChange(s); keep(); } });
+      on(root, `#buy-${c.id}`, () => { const n = buyCosmeticWithPostStamps(s, c.id); if (n) { s = n; onChange(s); keep(); } });
+    }
+    on(root, '#wardrobe-close', onClose);
+  };
+  const keep = () => { const top = root.querySelector('.card')?.scrollTop ?? 0; render(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; };
+  render();
+  return { close: () => root.remove() };
+}
+
+// ---- In-day bar ------------------------------------------------------------------------------------
+
+/** Day, Warmth against the target and Goodwill, top centre during a round day. */
+export class RoundBar {
+  readonly el: HTMLDivElement;
+  private key = '';
+  constructor() {
+    this.el = document.createElement('div');
+    this.el.id = 'round-bar';
+    this.el.className = 'ui';
+    this.el.style.display = 'none';
+    document.body.appendChild(this.el);
+  }
+  update(run: RunState | null, warmth: number, playing: boolean): void {
+    if (!run || !playing) { this.el.style.display = 'none'; return; }
+    const R = roundDay(run);
+    const key = `${run.day}|${warmth}|${run.goodwill}`;
+    this.el.style.display = 'block';
+    if (key === this.key) return;
+    this.key = key;
+    const pct = Math.min(100, Math.round((warmth / R.target) * 100));
+    this.el.innerHTML = `<span>Day ${run.day}/${ROUND.days}</span> <span class="bar"><i style="width:${pct}%"></i></span> <b id="round-warmth">${warmth}/${R.target}</b>${run.options.goodwill ? ` ${hearts(run.goodwill)}` : ''}`;
+    this.el.classList.toggle('met', warmth >= R.target);
+  }
+}
+
+export { heartsFor };

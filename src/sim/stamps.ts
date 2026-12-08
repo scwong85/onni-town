@@ -12,6 +12,12 @@ export interface StampDef {
   requires?: 'sled';
   /** Earned with 5 hearts: only in the pool of couriers who unlocked it. */
   heart?: boolean;
+  /** M17: only in this courier's pool (rounds). */
+  courier?: string;
+  /** M17: a movement skill bought in the round's shop; takes no slot in the book. */
+  skill?: boolean;
+  /** M17: a courier's signature, always on for them; never offered. */
+  innate?: boolean;
   effects: StampEffect[];
 }
 export interface SynergyDef { tag: StampTag; name: string; blurb: string; effects: StampEffect[] }
@@ -35,11 +41,18 @@ export interface Perks {
   petsAlong: number;
   /** Rank unlocks (1 = yes): 2 glide, 3 kick-sled, 4 double jump + wall kick, 5 gale dash + wind gusts. */
   canGlide: number; canSled: number; canAirJump: number; canWallKick: number; canDash: number; canGust: number;
+  /** M17 rounds: extra slots in the Stamp book; hand-over reach; first-30-s Warmth ×2; flat coins per delivery; extra golden-hour tip multiple; Warmth for on-time mail. */
+  slots: number; reach: number; earlyBird: number; flatTip: number; goldenBonus: number; dueWarmth: number;
+  /** M17 Ronja: chain seconds; pickups refresh the chain; walk per link; daylight per delivery at ×2.0; medium parcels in the satchel; tip per parcel carried; Warmth from the satchel; tip per 3-star delivery today; Goodwill per three 3-stars; chain seconds per satchel parcel; double tips on every 3rd link; +1 star on every 3rd link. */
+  chainSecs: number; quickSort: number; momentum: number; encore: number; envelope: number; bulkRate: number; satchelWarmth: number;
+  goldStandard: number; signature: number; expressBag: number; specialDelivery: number; firstClass: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
   walk: 1, jump: 1, glideSpeed: 1, glideFall: 1, heavy: 1, throwRange: 1, catchReach: 1, drift: 1, tips: 1,
   shield: 0, sweetTalk: 0, gossip: 0, sledAnywhere: 0, padding: 1, satchel: 0, petSpeed: 1, petsAlong: 0, canGlide: 1, canSled: 1, canAirJump: 1, canWallKick: 1, canDash: 1, canGust: 1,
+  slots: 0, reach: 1, earlyBird: 0, flatTip: 0, goldenBonus: 0, dueWarmth: 0,
+  chainSecs: 0, quickSort: 0, momentum: 0, encore: 0, envelope: 0, bulkRate: 0, satchelWarmth: 0, goldStandard: 0, signature: 0, expressBag: 0, specialDelivery: 0, firstClass: 0,
 };
 
 /**
@@ -95,7 +108,7 @@ function weightedPick(rng: () => number, pool: StampDef[]): StampDef | undefined
 /** The team's shared Stamp for a draft round (or null when none is left). */
 export function sharedOffer(seed: number, round: number, owned: readonly string[]): string | null {
   const rng = mulberry32(hashSeed(seed, round, 0x5ad));
-  const pool = stampDefs.filter((s) => s.scope !== 'personal' && !s.heart && !owned.includes(s.id));
+  const pool = stampDefs.filter((s) => s.scope !== 'personal' && !s.heart && !s.courier && !s.skill && !s.innate && !owned.includes(s.id));
   return weightedPick(rng, pool)?.id ?? null;
 }
 
@@ -104,7 +117,7 @@ export function personalOffers(
   seed: number, round: number, playerId: number, owned: readonly string[], rank = MAX_RANK, hearts: readonly string[] = [],
 ): string[] {
   const rng = mulberry32(hashSeed(seed, round, playerId + 1, 0x9e1));
-  let pool = stampDefs.filter((s) => s.scope !== 'shared' && !owned.includes(s.id) && !(s.requires === 'sled' && rank < 3) && (!s.heart || hearts.includes(s.id)));
+  let pool = stampDefs.filter((s) => s.scope !== 'shared' && !s.courier && !s.skill && !s.innate && !ROUND_ONLY.has(s.id) && !owned.includes(s.id) && !(s.requires === 'sled' && rank < 3) && (!s.heart || hearts.includes(s.id)));
   const out: string[] = [];
   while (out.length < 3 && pool.length) {
     const s = weightedPick(rng, pool)!;
@@ -113,3 +126,39 @@ export function personalOffers(
   }
   return out;
 }
+
+/** Common Stamps new in M17 whose effects only mean something in a round (kept out of the old day drafts). */
+const ROUND_ONLY = new Set(['bigger_book']);
+
+// ---- Rounds (M17) --------------------------------------------------------------------------------
+
+/** Stamp book slots at the start of a round (option on). */
+export const BASE_SLOTS = 8;
+
+/** Stamps a courier can be offered in a round: commons plus their own, no skills or signatures, heart Stamps only if unlocked. */
+export function roundPool(courier: string, unlocked: readonly string[] = []): StampDef[] {
+  return stampDefs.filter((s) => !s.skill && !s.innate && (!s.courier || s.courier === courier) && (!s.heart || unlocked.includes(s.id)));
+}
+
+/** Up to `n` different Stamps from a pool, weighted by rarity (`rareBoost` multiplies the uncommon and rare weights). */
+export function drawStamps(rng: () => number, pool: readonly StampDef[], n: number, rareBoost = 1): string[] {
+  let left = [...pool];
+  const out: string[] = [];
+  const w = (s: StampDef) => RARITY_WEIGHT[s.rarity] * (s.rarity === 'common' ? 1 : rareBoost);
+  while (out.length < n && left.length) {
+    const total = left.reduce((a, s) => a + w(s), 0);
+    let r = rng() * total;
+    let pick = left[left.length - 1]!;
+    for (const s of left) { r -= w(s); if (r < 0) { pick = s; break; } }
+    out.push(pick.id);
+    left = left.filter((q) => q !== pick);
+  }
+  return out;
+}
+
+/** Perks for a courier in a round: their signature, skills and book (rank 1 underneath: verbs come from skills). */
+export const roundPerks = (courier: string, book: readonly string[], skills: readonly string[], gear: readonly string[] = []): Perks =>
+  perksFor([...stampDefs.filter((s) => s.innate && s.courier === courier).map((s) => s.id), ...skills, ...book], 1, gear);
+
+/** Stamps that count against the book's slots (skills and signatures don't). */
+export const bookCount = (book: readonly string[]): number => book.filter((id) => !getStampDef(id).skill && !getStampDef(id).innate).length;

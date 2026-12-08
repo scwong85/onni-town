@@ -6,9 +6,9 @@ import { findInteraction, recipientName } from '../sim/parcels';
 import type { ViewState } from '../sim/view';
 import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
-import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
+import { EVENT_INFO, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
 import { activeSynergies, getStampDef, perksFor } from '../sim/stamps';
-import { awaitingReply, chainMultiplier, CHAIN_SECONDS, keeperRoom, nextKept, openShops, openStops, petFor, townNow, type WorldEvent } from '../sim/world';
+import { awaitingReply, chainMultiplier, CHAIN_SECONDS, keeperRoom, perksOf, SKIP_COINS, nextKept, openShops, openStops, petFor, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -85,7 +85,7 @@ export class Hud {
     });
     this.draft.addEventListener('pointerdown', (e) => {
       const card = (e.target as HTMLElement).closest('[data-pick]');
-      if (card) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3][Number(card.getAttribute('data-pick'))]!); }
+      if (card) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3, Button.SKIP][Number(card.getAttribute('data-pick'))]!); }
     });
   }
 
@@ -96,7 +96,9 @@ export class Hud {
   }
 
   /** Coins in the save before today (the purse shows them plus today's tips). */
-  setPurse(coins: number): void { this.purseBase = coins; }
+  /** Coins before today; today's skipped-offer coins (M17) start again from 0. */
+  setPurse(coins: number): void { this.purseBase = coins; this.skipped = 0; }
+  private skipped = 0;
 
   private popTip(n: number): void {
     const s = document.createElement('span');
@@ -115,6 +117,7 @@ export class Hud {
 
   /** Short notes for world events that concern this courier. */
   onEvent(e: WorldEvent, localId: number, state: ViewState): void {
+    if (e.type === 'skip' && e.playerId === localId) this.skipped += e.coins;
     const name = (uid: number) => { const p = state.parcels.find((q) => q.uid === uid); return p ? getParcelDef(p.defId).name : 'A parcel'; };
     if (e.type === 'shared') this.toast(`Team Stamp: <b>${getStampDef(e.stampId).name}</b> <span class="muted">${getStampDef(e.stampId).blurb}</span>`, 4000);
     else if (e.type === 'stamp' && e.playerId === localId) this.toast(`Stamp: <b>${getStampDef(e.stampId).name}</b>`);
@@ -182,7 +185,9 @@ export class Hud {
     // Purse (M12): saved Coins plus today's tips, and the chain you are on.
     const today = state.deliveries.reduce((a, d) => a + d.tip, 0) + state.quests.records.filter((r) => r.playerId === localId).reduce((a, r) => a + r.coins, 0);
     const myLast = [...state.deliveries].reverse().find((d) => d.playerId === localId);
-    const left = myLast ? CHAIN_SECONDS - (state.tick - myLast.tick) / TICK_RATE : 0;
+    // The chain's time is per courier since M17 (Stamps stretch it); guests only know the old fixed time.
+    const span = p?.chainWindow || CHAIN_SECONDS;
+    const left = p?.chainEnds !== undefined ? (p.chainEnds >= 0 ? (p.chainEnds - state.tick) / TICK_RATE : 0) : myLast ? CHAIN_SECONDS - (state.tick - myLast.tick) / TICK_RATE : 0;
     const alive = playing && Boolean(myLast) && left > 0;
     // Chain meter (M16): this chain's multiplier, the next one, and a draining bar; it glows at ×2.0.
     const streak = alive ? (myLast!.streak ?? 0) : -1;
@@ -190,9 +195,9 @@ export class Hud {
     this.chainStreak = streak;
     this.chainFull = streak >= 5;
     const chain = alive
-      ? `<div class="chain${this.chainFull ? ' full' : ''}"><b class="mult">×${chainMultiplier(streak).toFixed(1)}</b> <span class="bar"><i style="width:${Math.round((left / CHAIN_SECONDS) * 100)}%"></i></span>${this.chainFull ? ' <span class="muted">max!</span>' : ` <span class="muted">next ×${chainMultiplier(streak + 1).toFixed(1)}</span>`}</div>` : '';
+      ? `<div class="chain${this.chainFull ? ' full' : ''}"><b class="mult">×${chainMultiplier(streak).toFixed(1)}</b> <span class="bar"><i style="width:${Math.round(Math.min(1, left / span) * 100)}%"></i></span>${this.chainFull ? ' <span class="muted">max!</span>' : ` <span class="muted">next ×${chainMultiplier(streak + 1).toFixed(1)}</span>`}</div>` : '';
     // Coins roll up to the new total (M16), a soft tick per step, never longer than a second.
-    const total = this.purseBase + today;
+    const total = this.purseBase + today + this.skipped;
     const nowMs = performance.now();
     if (total !== this.roll.to) {
       const shown = this.rolled(nowMs);
@@ -255,19 +260,20 @@ export class Hud {
       this.set(this.draft, 'draft', `<div class="title">Pick a Stamp${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
         const d = getStampDef(id);
         return `<div class="stamp ${d.rarity}" data-pick="${i}"><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
-      }).join(''));
+      }).join('') + (p!.courier ? `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
       this.draft.style.display = 'flex';
     } else this.draft.style.display = 'none';
-    const mine = p ? [...state.shared, ...p.stamps] : [];
+    const mine = p ? [...state.shared, ...p.stamps.filter((id, i, a) => a.indexOf(id) === i)] : [];
+    const copies = (id: string) => p?.stamps.filter((q) => q === id).length ?? 0;
     const syn = activeSynergies(mine).map((s) => `<span class="syn">${s.name}</span>`).join('');
-    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}" title="${getStampDef(id).blurb}">${getStampDef(id).name}</span>`).join('') + syn);
+    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}" title="${getStampDef(id).blurb}">${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
     this.stampBar.style.display = mine.length && playing ? 'block' : 'none';
 
     // Prompt
     let html = '';
     const held = state.parcels.find((q) => !q.delivered && (q.holder === localId || q.holder2 === localId));
     if (p && playing && !p.scene) {
-      const perks = perksFor([...state.shared, ...p.stamps], p.rank, p.gear ?? []);
+      const perks = perksOf(state.shared, p);
       const dueWordsFor = (uid: number) => {
         const d = state.plan?.parcels[uid]?.due;
         return d !== undefined ? ` <span class="due">due ${dueWords(d - f)}</span>` : '';
@@ -275,7 +281,7 @@ export class Hud {
       const room = keeperRoom(state, localId, perks.satchel);
       const act = findInteraction(state.parcels, level, p, state.players, {
         reach: perks.catchReach, npcPos: now.posOf, talkable: now.talkable, petOwner: room.petOwner, petRoom: room.petRoom, petDuo: room.petDuo,
-        bagRoom: room.bagRoom, shops: openShops(state.plan), stops: openStops(state.plan, level),
+        bagRoom: room.bagRoom, shops: openShops(state.plan), stops: openStops(state.plan, level), bagMedium: perks.envelope > 0, deliverReach: perks.reach,
       });
       // The pet that would take it: the goat for heavy parcels, another pet first for light ones.
       const petName = (defId: string) => { const k = petFor(state, localId, defId)?.kind; return k ? getPetDef(k).name.toLowerCase().replace('harbour ', '') : 'pet'; };
@@ -289,7 +295,10 @@ export class Hud {
         const dueTxt = dueF !== undefined ? ` <span class="due">due ${dueWords(dueF - f)}</span>` : '';
         const riddle = riddleFor(state, act.parcel.uid);
         const forWhom = riddle ? `<i>${riddle}</i> <span class="muted">(ask around)</span>` : `<b>${to.name}</b>, ${to.title} <span class="muted">(${DISTRICT_NAMES[to.district] ?? to.district})</span>`;
-        html = `<b>${glyph(device, 'interact')}</b> ${verb}${cart ? ' onto your cart' : ''}${dueTxt}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> ${forWhom}`;
+        // Round days (M17): the parcel's tier as postmark rings (tips ×1 to ×2).
+        const tier = state.plan?.round ? state.plan.parcels[act.parcel.uid]?.tier ?? 1 : 0;
+        const rings = tier ? ` <span class="tier" title="Tier ${tier}: tips ×${TIER_TIPS[tier]}">${'◉'.repeat(tier)}</span>` : '';
+        html = `<b>${glyph(device, 'interact')}</b> ${verb}${rings}${cart ? ' onto your cart' : ''}${dueTxt}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> ${forWhom}`;
       } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> ${isHeavy(act.parcel.defId) ? `Hitch the ${getParcelDef(act.parcel.defId).name} to your ${petName(act.parcel.defId)}` : `Let your ${petName(act.parcel.defId)} carry the ${getParcelDef(act.parcel.defId).name}`}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       else if (act?.kind === 'bagPickup') html = `<b>${glyph(device, 'interact')}</b> Slip the ${getParcelDef(act.parcel.defId).name} into your satchel${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       else if (act?.kind === 'shop') {

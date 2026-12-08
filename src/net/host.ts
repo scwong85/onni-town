@@ -57,7 +57,10 @@ export class HostSession implements Session {
   /** The host's own save changed between days. */
   setLocalProfile(p: Profile): void {
     this.profilesById.set(0, p);
-    setCourier(this.world, 0, courierInfo(p));
+    // Mid-day, a round's Stamp book is the one in play (in-day picks): it is only set at dawn.
+    const info = courierInfo(p);
+    if (this.started) delete info.stamps;
+    setCourier(this.world, 0, info);
     if (this.transport) this.sendAll({ t: 'roster', roster: [...this.roster] });
   }
 
@@ -259,4 +262,7 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
 
 /** The parts of a profile the sim keeps on the courier. */
 const courierInfo = (p: Profile | undefined): CourierInfo =>
-  p ? { rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []), hearts: p.hearts ?? {}, gear: p.gear ?? [], questsDone: p.questsDone ?? [] } : {};
+  p ? {
+    rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []), hearts: p.hearts ?? {}, gear: p.gear ?? [], questsDone: p.questsDone ?? [],
+    ...(p.round ? { courier: p.round.courier, stamps: p.round.stamps, skills: p.round.skills } : { courier: '' }),
+  } : {};

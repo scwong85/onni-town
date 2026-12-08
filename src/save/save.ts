@@ -3,6 +3,7 @@ import { MAX_RANK, perksFor } from '../sim/stamps';
 import type { ViewParcel } from '../sim/view';
 import type { QuestRecord } from '../sim/quests';
 import type { BondRecord, DeliveryRecord } from '../sim/world';
+import { postStampsFor, type RunState } from '../sim/round';
 import { migrate } from './migrate';
 import { freshSave, SAVE_KEY, type PlayerSave } from './types';
 
@@ -152,6 +153,88 @@ export interface DaySummary {
   quests: QuestRecord[];
 }
 
+/** Friendship from a day's deliveries, chats and hand-overs (mutates `s`); returns the hearts each had before. */
+function befriend(s: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; bonds?: readonly BondRecord[] }, localId: number): Map<string, number> {
+  const before = new Map<string, number>();
+  for (const d of day.deliveries) {
+    if (d.playerId !== localId) continue;
+    if (!before.has(d.npcId)) before.set(d.npcId, heartsFor(s, d.npcId));
+    s.friendship[d.npcId] = (s.friendship[d.npcId] ?? 0) + d.stars + (d.stars === 3 ? 1 : 0);
+  }
+  // Chats, kind replies and parcels handed over in person (M11).
+  for (const b of day.bonds ?? []) {
+    if (b.playerId !== localId) continue;
+    if (!before.has(b.npcId)) before.set(b.npcId, heartsFor(s, b.npcId));
+    s.friendship[b.npcId] = (s.friendship[b.npcId] ?? 0) + b.points;
+  }
+  return before;
+}
+
+const heartsGained = (s: PlayerSave, before: Map<string, number>): DaySummary['hearts'] => [...before].map(([npcId, b]) => {
+  const after = heartsFor(s, npcId);
+  const stories = getNpcDef(npcId).heartRewards.filter((r) => r.hearts > b && r.hearts <= after).map((r) => r.text);
+  return { npcId, before: b, after, stories };
+});
+
+/**
+ * A round day's end in the save (M17): friendship, the album and the stats. Coins and Warmth belong to the run
+ * (`settleDay`), not the save.
+ */
+export function applyRoundDay(
+  save: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; bonds?: readonly BondRecord[] }, run: Pick<RunState, 'courier' | 'card'>, localId = 0,
+): { save: PlayerSave; hearts: DaySummary['hearts'] } {
+  const s: PlayerSave = structuredClone(save);
+  const before = befriend(s, day, localId);
+  const round = s.stats.rounds + 1;
+  for (const d of day.deliveries) {
+    if (d.playerId !== localId) continue;
+    const a = s.album.parcels[d.defId] ?? { delivered: 0, bestStars: 0, first: { courier: run.courier, round } };
+    s.album.parcels[d.defId] = { ...a, delivered: a.delivered + 1, bestStars: Math.max(a.bestStars, d.stars) };
+  }
+  if (!s.album.cards.includes(run.card)) s.album.cards.push(run.card);
+  const mine = day.deliveries.filter((d) => d.playerId === localId);
+  s.stats.days += 1;
+  s.stats.deliveries += mine.length;
+  s.stats.stars += mine.reduce((a, d) => a + d.stars, 0);
+  return { save: s, hearts: heartsGained(s, before) };
+}
+
+/** What a finished round gave: post stamps, and the place a win restored. */
+export interface RoundReward { postStamps: number; restored: string | null }
+
+/** The next place on the board a round win restores (in board order; ranks and quest gates don't apply to rounds). */
+export const nextRestoration = (save: PlayerSave): Project | undefined =>
+  PROJECTS.find((p) => !save.town.restored.includes(p.id) && (!p.needs || save.town.restored.includes(p.needs)));
+
+/** Close a round in the save: the courier's record, post stamps, a restored place on a win; the run is cleared. */
+export function finishRound(save: PlayerSave, run: RunState): { save: PlayerSave; reward: RoundReward } {
+  const s: PlayerSave = structuredClone(save);
+  const won = run.ended === 'won';
+  const c = s.meta.couriers[run.courier] ?? { ascension: 0, bestScore: 0, wins: 0, rounds: 0 };
+  s.meta.couriers[run.courier] = { ascension: c.ascension + (won ? 1 : 0), bestScore: Math.max(c.bestScore, run.score), wins: c.wins + (won ? 1 : 0), rounds: c.rounds + 1 };
+  const postStamps = postStampsFor(run);
+  s.meta.postStamps += postStamps;
+  if (!s.album.festivals.includes(run.festival) && won) s.album.festivals.push(run.festival);
+  s.stats.rounds += 1;
+  const place = won ? nextRestoration(s) : undefined;
+  if (place) s.town.restored.push(place.id);
+  delete s.run;
+  return { save: s, reward: { postStamps, restored: place?.id ?? null } };
+}
+
+/** A cosmetic's price in post stamps (M17's wardrobe): a tenth of its old coin price, at least 2. */
+export const postStampCost = (id: string): number => Math.max(2, Math.ceil((cosmeticDefs.find((d) => d.id === id)?.cost ?? 0) / 10));
+
+/** Buy a cosmetic with post stamps (and wear it). */
+export function buyCosmeticWithPostStamps(save: PlayerSave, id: string): PlayerSave | null {
+  const c = cosmeticDefs.find((d) => d.id === id);
+  if (!c || c.cost === 0 || save.cosmetics.owned.includes(id) || save.meta.postStamps < postStampCost(id)) return null;
+  return {
+    ...save, meta: { ...save.meta, postStamps: save.meta.postStamps - postStampCost(id) },
+    cosmetics: { owned: [...save.cosmetics.owned, id], equipped: { ...save.cosmetics.equipped, [c.slot]: id } },
+  };
+}
+
 /**
  * Add a finished day to a save. Co-op shares Warmth and Coins; friendship goes to whoever handed each parcel
  * over, or chatted. `host` also records the town's day and the late mail.
@@ -167,18 +250,7 @@ export function applyDay(
   const stars = day.deliveries.reduce((a, d) => a + d.stars, 0);
   s.warmth += warmth;
   s.coins += coins;
-  const before = new Map<string, number>();
-  for (const d of day.deliveries) {
-    if (d.playerId !== localId) continue;
-    if (!before.has(d.npcId)) before.set(d.npcId, heartsFor(s, d.npcId));
-    s.friendship[d.npcId] = (s.friendship[d.npcId] ?? 0) + d.stars + (d.stars === 3 ? 1 : 0);
-  }
-  // Chats, kind replies and parcels handed over in person (M11).
-  for (const b of day.bonds ?? []) {
-    if (b.playerId !== localId) continue;
-    if (!before.has(b.npcId)) before.set(b.npcId, heartsFor(s, b.npcId));
-    s.friendship[b.npcId] = (s.friendship[b.npcId] ?? 0) + b.points;
-  }
+  const before = befriend(s, day, localId);
   // Quests (M14): their Coins, friendship and letters go to the courier who finished them.
   const quests = (day.quests?.records ?? []).filter((q) => q.playerId === localId);
   for (const q of quests) {
@@ -188,11 +260,7 @@ export function applyDay(
     if (!s.quests.done.includes(q.questId)) s.quests.done.push(q.questId);
     if (q.letter && !s.letters.includes(q.letter)) s.letters.push(q.letter);
   }
-  const hearts = [...before].map(([npcId, b]) => {
-    const after = heartsFor(s, npcId);
-    const stories = getNpcDef(npcId).heartRewards.filter((r) => r.hearts > b && r.hearts <= after).map((r) => r.text);
-    return { npcId, before: b, after, stories };
-  });
+  const hearts = heartsGained(s, before);
   let rankedUp: number | null = null;
   if (s.rankTest && day.deliveries.some((d) => d.forPlayer === localId && d.stars >= 1)) {
     s.rank = Math.min(MAX_RANK, s.rank + 1);
