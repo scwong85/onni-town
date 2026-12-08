@@ -8,7 +8,7 @@ import { getParcelDef } from '../sim/content';
 import { isDuo, isThrowable } from '../sim/carry';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import { activeSynergies, getStampDef, perksFor } from '../sim/stamps';
-import { awaitingReply, chainMultiplier, CHAIN_SECONDS, keeperRoom, openShops, townNow, type WorldEvent } from '../sim/world';
+import { awaitingReply, chainMultiplier, CHAIN_SECONDS, keeperRoom, openShops, openStops, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -17,7 +17,7 @@ import { Button } from '../sim/input';
 import { bitCount, getQuestDef } from '../sim/quests';
 import { itemWord, riddleFor, type QuestMark } from './quests';
 
-const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island' };
+const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island', fogpoint: 'Fog Point' };
 /** Fire a sim button from the UI (Stamp cards, touch buttons): the input manager latches it for one tick. */
 export const pressButton = (bit: number): void => { window.dispatchEvent(new CustomEvent('onni:button', { detail: bit })); };
 
@@ -112,6 +112,7 @@ export class Hud {
       else this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>${to ? `: "Please take it to ${to.name}, ${to.title}."` : ''} <span class="muted">♥ friendship</span>`, 3600);
     } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.toast(`<b>${getNpcDef(e.bond.npcId).name}</b> liked that. <span class="muted">♥ friendship</span>`);
     else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.toast(`You chatted with <b>${getNpcDef(e.bond.npcId).name}</b>. <span class="muted">♥ friendship</span>`, 1800); else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`);
+    else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
     else if (e.type === 'shielded' && e.playerId === localId) this.toast('Butterfingers Insurance: no harm done!');
     else if (e.type === 'petFetch' && (e.owner ?? 0) === localId) this.toast(`Your cat fetched the <b>${name(e.parcelUid)}</b>.`);
@@ -236,7 +237,7 @@ export class Hud {
       const room = keeperRoom(state, localId, perks.satchel);
       const act = findInteraction(state.parcels, level, p, state.players, {
         reach: perks.catchReach, npcPos: now.posOf, talkable: now.talkable, petOwner: room.petOwner, petRoom: room.petRoom, petDuo: room.petDuo,
-        bagRoom: room.bagRoom, shops: openShops(state.plan),
+        bagRoom: room.bagRoom, shops: openShops(state.plan), stops: openStops(state.plan, level),
       });
       const pet = room.kind ? getPetDef(room.kind).name.toLowerCase().replace('harbour ', '') : 'pet';
       if (act?.kind === 'pickup') {
@@ -255,6 +256,11 @@ export class Hud {
       else if (act?.kind === 'shop') {
         const sh = shopDefs.find((x) => x.id === act.shopId)!;
         html = `<b>${glyph(device, 'interact')}</b> Shop at ${sh.icon} ${sh.name} <span class="muted">${sh.blurb}</span>`;
+      }
+      else if (act?.kind === 'travel') {
+        const where = act.to === 'town' ? 'back to town' : `to ${DISTRICT_NAMES[act.to] ?? act.to}`;
+        const load = held ? ` <span class="muted">(your ${getParcelDef(held.defId).name} comes too)</span>` : '';
+        html = `<b>${glyph(device, 'interact')}</b> 🚌 Take the post bus ${where}${load} <span class="muted">· free, about 20 s of the day</span>`;
       }
       else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;

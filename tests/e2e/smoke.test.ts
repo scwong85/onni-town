@@ -1079,3 +1079,83 @@ describe('Play test after M14: two pets, the delivery list, a pad on the results
     await page.close();
   });
 });
+
+describe('M15 streamed regions: the coast road to Fog Point', () => {
+  const v5 = {
+    version: 5, name: 'Onni', rank: 3, rankTest: false, warmth: 0, coins: 0, friendship: {},
+    cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] }, quests: { done: ['hilda_1', 'hilda_2', 'hilda_3', 'hilda_4'] }, letters: [],
+    town: { restored: ['coast_road'], day: 6, lateMail: [] }, stats: { days: 6, deliveries: 0, stars: 0 },
+  };
+  type RegionInfo = { regions: { id: string; state: string; dist: number; held: number }[]; memory: { geometries: number; textures: number } };
+  const regionsOf = (page: Page): Promise<RegionInfo> => page.evaluate(() => (window as any).__onni.regions());
+
+  it('down the road into the village and back on the post bus: streams in without a hitch, and out again', async () => {
+    const { page, errors } = await open(`${BASE}?seed=31&day=900&weather=clear`);
+    await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), v5);
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    await page.waitForTimeout(800);
+    const before = await regionsOf(page);
+    expect(before.regions[0]).toMatchObject({ id: 'fogpoint', state: 'silhouette' });
+    expect(await page.evaluate(() => (window as any).__onni.view().plan.open)).toContain('fogpoint');
+
+    // Walk the coast road (in quick hops), timing every frame on the way.
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__frames = []; let last = performance.now();
+      const tick = (t: number) => { w.__frames.push(t - last); last = t; if (w.__frames.length < 100000) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+    const road: [number, number][] = [];
+    for (let z = -100; z >= -180; z -= 6) road.push([-30, z]);
+    for (let z = -186; z >= -262; z -= 6) road.push([-45, z]);
+    for (const [x, z] of road) { await teleport(page, x, 1, z); await page.waitForTimeout(220); }
+    await teleport(page, -42, 1, -290);
+    await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'loaded', undefined, { timeout: 20_000 });
+    await page.waitForTimeout(600);
+    const inside = await regionsOf(page);
+    const frames: number[] = await page.evaluate(() => (window as any).__frames.slice(5));
+    const sorted = [...frames].sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)]!, worst = sorted[sorted.length - 1]!;
+    console.log(`M15 road walk: ${frames.length} frames, median ${median.toFixed(1)} ms, worst ${worst.toFixed(1)} ms; geometries ${before.memory.geometries} -> ${inside.memory.geometries}`);
+    expect(inside.memory.geometries).toBeGreaterThan(before.memory.geometries + 50);
+    // No hitch over 100 ms beyond the software renderer's own frame time.
+    expect(worst).toBeLessThan(Math.max(100, median * 2) + 100);
+    await snap(page, '80-fog-point');
+
+    // The post bus home: the prompt, a veil while on board, the town stop at the other end.
+    const stopFront = await page.evaluate(() => { const s = (window as any).__onni.level.busStops.fogpoint; const a = (s[3] * Math.PI) / 180; return [s[0] + Math.sin(a) * 2.4, s[2] + Math.cos(a) * 2.4]; });
+    await teleport(page, stopFront[0]!, 1, stopFront[1]!);
+    await page.waitForTimeout(500);
+    expect(await page.textContent('#prompt')).toMatch(/post bus back to town/);
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction(() => document.querySelector('#bus-veil')?.classList.contains('on'), undefined, { timeout: 3000 });
+    await page.waitForFunction(() => /Back in town/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
+    const home = await state(page);
+    expect(Math.hypot(home.pos.x - 18.5, home.pos.z + 9)).toBeLessThan(5);
+    await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'silhouette', undefined, { timeout: 5000 });
+    await page.waitForTimeout(600);
+    // Memory: the village gives back everything it streamed in. Measured either side of the unload line, a few
+    // steps apart, so the town in view is the same (mail parcels spawning through the day add a few of their own).
+    await teleport(page, -42, 1, -290);
+    await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'loaded', undefined, { timeout: 20_000 });
+    await page.waitForTimeout(400);
+    await teleport(page, -10, 1, -27); // 238 m from the village: still loaded
+    await page.waitForTimeout(800);
+    const near = await regionsOf(page);
+    expect(near.regions[0]).toMatchObject({ state: 'loaded' });
+    await teleport(page, -10, 1, -12); // 253 m: past the unload radius
+    await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'silhouette', undefined, { timeout: 5000 });
+    await page.waitForTimeout(600);
+    const far = await regionsOf(page);
+    console.log(`M15 memory: geometries ${near.memory.geometries} (loaded) -> ${far.memory.geometries} (unloaded), region held ${near.regions[0]!.held}`);
+    expect(near.regions[0]!.held).toBeGreaterThan(100);
+    expect(far.regions[0]!.held).toBe(0);
+    expect(near.memory.geometries - far.memory.geometries).toBeGreaterThan(40);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});

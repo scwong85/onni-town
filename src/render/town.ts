@@ -6,6 +6,7 @@ import type { EyeStyle, HairStyle, MouthStyle } from './face';
 import type { Assets } from './assets';
 import { Character } from './character';
 import type { Kit } from './kit';
+import { nearRegion } from './regions';
 
 interface Prop { type: string; pos: number[]; rot: number; scale: number }
 const props = town.props as Prop[];
@@ -49,7 +50,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
     );
     return { asset: assets.town.get(p.type)!, matrix: m };
   });
-  const boxes = level.boxes.filter((b) => !b.hidden).map((b) => ({ pos: b.pos, size: b.size, mat: b.mat ?? '', color: b.color }));
+  const boxes = level.boxes.filter((b) => !b.hidden && !b.region).map((b) => ({ pos: b.pos, size: b.size, mat: b.mat ?? '', color: b.color }));
   scene.add(kit.buildStatic(placements, boxes, opts.shadows));
 
   // ---- water: one big plane under the island; foam hugs the ground slabs
@@ -82,6 +83,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
     h.scale.set(s * 1.5, s * 0.55, s);
     h.position.set(Math.cos(a) * r, -s * 0.12, Math.sin(a) * r);
     h.rotation.y = a;
+    if (nearRegion(h.position.x, h.position.z, s * 1.5 + 10)) continue; // the coast road and Fog Point are there
     hills.add(h);
   }
   scene.add(hills);

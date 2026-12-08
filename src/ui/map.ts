@@ -5,19 +5,21 @@ import type { ViewState } from '../sim/view';
 import { townNow } from '../sim/world';
 import type { QuestMark, VisitSpot } from './quests';
 
-/** World area the map shows (x, z). */
-const X0 = -100, X1 = 100, Z0 = -112, Z1 = 102;
+/** World areas the map can show (x0, z0, x1, z1): the town, or Fog Point and the coast road (M15). */
+const VIEWS = { town: [-100, -112, 100, 102], fogpoint: [-100, -390, 22, -108] } as const;
+type ViewId = keyof typeof VIEWS;
 const S = 2.6; // pixels per metre on the canvas
-const W = (X1 - X0) * S, H = (Z1 - Z0) * S;
-const px = (x: number) => (x - X0) * S;
-const pz = (z: number) => (z - Z0) * S;
+let view: ViewId = 'town';
+const px = (x: number) => (x - VIEWS[view][0]) * S;
+const pz = (z: number) => (z - VIEWS[view][1]) * S;
+const sizeOf = (v: ViewId) => ({ w: (VIEWS[v][2] - VIEWS[v][0]) * S, h: (VIEWS[v][3] - VIEWS[v][1]) * S });
 
 const GROUND: Record<string, string> = {
   grass: '#a8cf92', path: '#ecdcb9', plaza: '#efdfbd', stone: '#cbc4b6', wood: '#c9a072', wood2: '#c9a072', leaf: '#8dbb7a',
 };
 /** Where each district lies (matches sim/level.ts districtAt). */
 const AREAS: Record<string, [number, number, number, number]> = {
-  oldtown: [-50, -112, 50, -22.4], hill: [50, -112, 100, 102], cliffs: [-100, -112, -50, 102], island: [-50, 50, 50, 102],
+  oldtown: [-50, -112, 50, -22.4], hill: [50, -112, 100, 102], cliffs: [-100, -112, -50, 102], island: [-50, 50, 50, 102], fogpoint: [-100, -390, 22, -112],
 };
 
 /**
@@ -34,8 +36,7 @@ export class MapPanel {
   constructor() {
     this.root.id = 'map';
     this.root.className = 'ui';
-    this.canvas.width = this.base.width = W;
-    this.canvas.height = this.base.height = H;
+    this.resize();
     this.root.innerHTML = '<div class="head"><b>🗺 Map</b><span class="muted">M / Back to close</span></div>';
     this.root.append(this.canvas);
     const legend = document.createElement('div');
@@ -58,15 +59,21 @@ export class MapPanel {
     this.root.style.display = on ? 'block' : 'none';
   }
 
+  private resize(): void {
+    const { w, h } = sizeOf(view);
+    this.canvas.width = this.base.width = w;
+    this.canvas.height = this.base.height = h;
+  }
+
   /** The streets and houses (redrawn when the open districts or shortcuts change). */
   private drawBase(state: ViewState): void {
     const open = state.plan?.open ?? [];
-    const key = JSON.stringify([open, state.plan?.shortcuts ?? []]);
+    const key = JSON.stringify([view, open, state.plan?.shortcuts ?? []]);
     if (key === this.baseKey) return;
     this.baseKey = key;
     const g = this.base.getContext('2d')!;
     g.fillStyle = '#8fc3e0';
-    g.fillRect(0, 0, W, H);
+    g.fillRect(0, 0, this.base.width, this.base.height);
     const rect = (b: { pos: number[]; size: number[] }) => [px(b.pos[0]! - b.size[0]! / 2), pz(b.pos[2]! - b.size[2]! / 2), b.size[0]! * S, b.size[2]! * S] as const;
     const boxes = [...level.boxes.filter((b) => !b.hidden), ...(state.plan?.shortcuts ?? []).flatMap((id) => level.shortcuts[id]?.boxes ?? [])]
       .sort((a, b) => a.pos[1] + a.size[1] / 2 - (b.pos[1] + b.size[1] / 2));
@@ -90,7 +97,7 @@ export class MapPanel {
     for (const d of level.districts) {
       if (open.includes(d.id)) continue;
       const a = AREAS[d.id];
-      if (!a) continue;
+      if (!a || (d.id === 'fogpoint') !== (view === 'fogpoint')) continue;
       g.fillStyle = 'rgba(60, 60, 80, 0.45)';
       g.fillRect(px(a[0]), pz(a[1]), (a[2] - a[0]) * S, (a[3] - a[1]) * S);
       g.fillStyle = '#ffffff';
@@ -117,6 +124,10 @@ export class MapPanel {
   /** Redraw while open. */
   update(state: ViewState, localId: number, marks: ReadonlyMap<string, QuestMark>, spots: readonly VisitSpot[]): void {
     if (!this.open) return;
+    // The map follows you: in Fog Point (or on the coast road) it shows the village.
+    const me = state.players.find((p) => p.id === localId);
+    const want: ViewId = me && me.pos.z < VIEWS.town[1] + 4 ? 'fogpoint' : 'town';
+    if (want !== view) { view = want; this.baseKey = ''; this.resize(); }
     this.drawBase(state);
     const g = this.canvas.getContext('2d')!;
     g.drawImage(this.base, 0, 0);

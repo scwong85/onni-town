@@ -427,6 +427,8 @@ Eight milestones, each small enough to test in a browser, with networking at M3 
    - *Done when:* you buy and wear something mid-day, a bought pet comes along the next morning and uses its ability, and the save migrates.
 15. **M14 — Quests and more townsfolk.** Quests offered in chats (! over the giver, ? where to bring one back): favours, lost-address parcels whose recipient is a riddle until someone in town says, rounds of letterboxes, gathering, and Hilda's story chain about the lost postmaster Ragnar, ending in letters. Up to three at a time, a quest log (Tab / 📜), rewards in Coins, friendship and letters. Six new townsfolk and two ferry visitors (in town on some days). Save v4, protocol v9. Plan: `docs/plans/M14-quests-and-townsfolk.md`.
    - *Done when:* each quest kind works solo and online, finished quests and letters survive a reload, and a bot finishes a favour, a lost-address parcel and a round.
+16. **M15 — Streamed regions: Fog Point.** The world grows past the town in regions: their colliders always in the sim, their meshes streamed in by the renderer as you come near (a silhouette from afar). First region: Fog Point, a fishing village up the coast road (rank 3, 80 Warmth, after Hilda's story). Six villagers, Fog Point mail and far mail between town and village, the chandlery, Fog Point light to restore, Torsti's story chapter, and a free post bus (20 s of day time). Protocol v11. Plan: `docs/plans/M15-regions.md`.
+   - *Done when:* a courier walks from town into the village and back with no hitch over 100 ms, memory drops when the village unloads, host and guest agree on its colliders, and a parcel crosses regions.
 
 ## Risks, open questions and Claude Code notes
 

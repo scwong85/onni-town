@@ -128,10 +128,11 @@ export function showNotice(title: string, body: string, button: string, onClick:
 function tipBreakdown(state: ViewState): string {
   const sum = (f: (d: ViewState['deliveries'][number]) => number) => state.deliveries.reduce((a, d) => a + f(d), 0);
   const golden = sum((d) => d.tipParts?.golden ?? 0), due = sum((d) => d.tipParts?.due ?? 0), chain = sum((d) => d.tipParts?.streak ?? 0);
-  const base = sum((d) => d.tip) - golden - due - chain;
-  if (!golden && !due && !chain) return '';
+  const far = sum((d) => d.tipParts?.far ?? 0);
+  const base = sum((d) => d.tip) - golden - due - chain - far;
+  if (!golden && !due && !chain && !far) return '';
   const part = (label: string, n: number) => (n ? `<span>${label} <b>${n}</b></span>` : '');
-  return `<p class="muted" id="res-tip-parts">${[part('deliveries', base), part('golden hour', golden), part('on time', due), part('chains', chain)].filter(Boolean).join(' · ')}</p>`;
+  return `<p class="muted" id="res-tip-parts">${[part('deliveries', base), part('golden hour', golden), part('on time', due), part('chains', chain), part('far mail', far)].filter(Boolean).join(' · ')}</p>`;
 }
 
 /** Sunset: the day's deliveries and totals. */

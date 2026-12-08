@@ -123,3 +123,35 @@ From the agreed roadmap (`roadmap-enrichment.md`, "M15 — Bigger world, loaded 
 1. **Where Fog Point opens:** rank 3 + 80 Warmth + Hilda's story finished (recommended), or rank alone?
 2. **Fast travel:** a free post bus that costs 20 s of day time (recommended), or no fast travel in M15 (walk only)?
 3. **Size:** the six townsfolk, six parcels, shop, restoration and a 4-step story chapter (recommended), or a smaller village first (3 townsfolk, no shop) to land the engine sooner?
+
+## As built
+Agreed at review: the coast road needs rank 3, 80 Warmth and the end of Hilda's story; a free post bus that costs 20 s of day time; the full village.
+
+**Engine**
+- Every region's data is bundled (`src/data/regions/fogpoint.json`, split off by `tools/layout.py` at `z < FOG_Z = -112`). The sim always has its ground and colliders (tagged `region`), so physics, guests and bots never wait for a download. Only the meshes stream.
+- `RegionStreamer` (`src/render/regions.ts`) measures from the region's heart, the village's ground slab, not its whole bounds: those include the coast road, which starts at the town's edge, so measuring from them would load the village at spawn. Load at 150 m, unload at 250 m (110 / 180 m on touch devices), checked every 0.5 s. `fogpoint.glb` (225 KB) is a dynamic `?url` import in its own file. The village builds one 32 m tile per frame, then boats, the bus stop, the light, scatter and chimney smoke. Unloading disposes every geometry and material the region made, its outline materials (`Kit.releaseOutline`) and the kit models. The silhouette is the region's slabs and its building-sized colliders, merged into one vertex-coloured mesh.
+- The town renderer leaves out region boxes, and its horizon hills keep clear of the road and the village.
+- Fog Point is a district (`requires: 'coast_road'`, rank 3). The closed-district wall, gate sign, rope line, "not open yet" for townsfolk and parcels, and the shop rule all work as before. Day plans on days the road is closed are byte-identical to before M15: Fog Point's spots are dropped before the shuffle. Checked for seeds 1–60 × 1/2/4 couriers × rank 1/3/5.
+- Post bus: a `travel` interaction at either stop (bus stops are drawn in code, `makeBusStop`). The courier is locked for `BUS_SECONDS = 20` (snapshot flag, protocol v11), then set down at the other stop with whatever they hold and their pets. The view veils over while you ride. A toast greets you at the other end.
+- Far mail: parcels whose start and recipient are in different regions are marked `far`. They pay ×1.5 (its own `tipParts.far`, shown on the results as "far mail"), and stream parcels get 120 s more when due.
+- Fog: Fog Point thickens the fog on top of the day's weather (×0.6, or ×0.8 with the light restored), easing in as you arrive.
+- Map: in Fog Point (or on the road) the map shows the village and the road.
+
+**Content**
+- Six villagers. The names changed from the plan: Greta (smokehouse), Edvin (nets, her brother), Maja (fish market), Leo (the pastor), Torsti (the old light-keeper, Aarne's cousin), Tilda (his granddaughter). Each has routines, conversations and pair chats.
+- Six parcels (smoked herring, net bundle, herring crate (two-person), cloudberry jam, tide table, lamp oil once the light is restored) and three quest parcels, each with its own model.
+- The chandlery on the harbour: oilskins (less drift), sea boots (heavy parcels go a little quicker) and three wearables (sou'wester, cable-knit, net satchel).
+- Restorations: the coast road (a route, listed under "Routes" on the board) and Fog Point light (rank 4, 60 Warmth, after the road). The light burns at night with a beam, thins the fog and gives Torsti two stops there.
+- Torsti's story (chapter 2, after `hilda_4`): Ragnar's three marks, Leo's sealed parcel to Hilda, the lamp oil from Halla to Torsti, the letter under the lens (`ragnar_4`). Plus two odd jobs (Maja's shells, Tilda's paints).
+
+**Deviations from the plan**
+- The causeway doesn't flood, and there is no tide watch: the chandlery sells sea boots instead.
+- Aarne's lamp oil comes by way of Halla at the post office. Aarne lives on the rank-4 cliffs, and the chain must be possible from rank 3.
+- Region homes and spots stay in `testIsland.json` with the town's. The region file has its ground, props, colliders, smoke and scatter.
+- A two-person parcel rides the bus only on the solo cart. Two carriers can't board together yet.
+- No fade in the sim: the 20 s ride is the wait, and the render veils it.
+
+**Tests**
+- Vitest: `m15-regions.test.ts` (13 tests). Region data inside its bounds and tagged; villagers and their mail gated by the road; `projectLock` for the road and the light; the wall at the gate stops a courier; far mail across regions with more time; a bot delivers a town parcel in Fog Point and gets the far tip; the bus locks you, carries your parcel and pets, and doesn't run while the road is closed; host and guest hash identical colliders online; Torsti's chain is well formed, and his first quest is taken and done.
+- Playwright: walk the coast road in hops into the village; the state goes silhouette → loaded; frame times are logged (median 33 ms, worst 83–100 ms on the software renderer, checked against its median plus 100 ms); geometry count up as it loads, then down across the unload line, with the region holding nothing after; the bus home, with the prompt, the veil and the town stop; a screenshot.
+- Not verified by me: frame times on a real GPU and a phone, and how the 20 s ride feels against walking the road (about 40 s).
