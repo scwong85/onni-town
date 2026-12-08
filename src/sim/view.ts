@@ -29,6 +29,11 @@ export interface ViewPlayer {
   look?: Look;
   /** Gear (M13; on guests only the local courier's is known). */
   gear?: readonly string[];
+  /** M17 rounds (host only): the courier played, skills bought, and the chain's end tick and length (seconds). */
+  courier?: string;
+  skills?: readonly string[];
+  chainEnds?: number;
+  chainWindow?: number;
 }
 
 export interface ViewPet { owner: number; slot?: number; kind: PetKind; pos: Vec3; facing: number; moving: boolean }

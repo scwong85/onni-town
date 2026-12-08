@@ -1,7 +1,7 @@
 import { TICK_DT, TICK_RATE } from './constants';
 import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines, shopDefs, type PetKind } from './content';
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
-import { CLEAR_ENV, envFor, fixedPlan, levelFor, MAIL, planBoxes, shopFront, type DayPlan, type Env, type PlannedParcel } from './dayplan';
+import { CLEAR_ENV, envFor, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIER_TIPS, type DayPlan, type Env, type PlannedParcel } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
 import { BOUNDS, districtAt, level as baseLevel, VOID_Y, type Level } from './level';
 import { watched } from './crowd';
@@ -21,7 +21,7 @@ import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE
 import { createPlayer, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import { hashSeed } from './stamps';
-import { MAX_RANK, perksFor, personalOffers, sharedOffer } from './stamps';
+import { drawStamps, MAX_RANK, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
 import flourishData from '../data/flourishes.json';
@@ -66,6 +66,8 @@ export type WorldEvent =
   | { tick: number; type: 'shared'; stampId: string }
   | { tick: number; type: 'draft'; playerId: number; round: number; offers: string[] }
   | { tick: number; type: 'stamp'; playerId: number; stampId: string }
+  /** A Stamp offer passed up for a few coins (M17 rounds). */
+  | { tick: number; type: 'skip'; playerId: number; coins: number }
   | { tick: number; type: 'gull'; parcelUid: number }
   | { tick: number; type: 'escape'; parcelUid: number }
   | { tick: number; type: 'shielded'; playerId: number; parcelUid: number }
@@ -173,7 +175,8 @@ export function beginDay(world: World, plan: DayPlan): void {
     const slot = s.pets.filter((q) => q.owner === dp.owner).length;
     if (owner?.active && slot < 4) s.pets.push(newPet(owner, dp.kind, slot));
   }
-  if (plan.drafts) openDraftRound(world);
+  // Round days (M17) have no dawn draft: day 1's dawn pick is made before the day, the rest come every 3rd delivery.
+  if (plan.drafts && !plan.round) openDraftRound(world);
   s.mail = { index: 0, next: Math.round(MAIL.firstAfter * mailScale(s) * TICK_RATE) };
 }
 
@@ -227,7 +230,7 @@ function arriveMail(world: World): void {
   });
   s.mail.index += 1;
   const r = mulberry32(hashSeed(s.plan.seed, 0x6a1, s.mail.index))();
-  s.mail.next = s.tick + Math.round((MAIL.gapMin + r * (MAIL.gapMax - MAIL.gapMin)) * scale * TICK_RATE);
+  s.mail.next = s.tick + Math.round((MAIL.gapMin + r * (MAIL.gapMax - MAIL.gapMin)) * scale * (s.plan.round?.mailPace ?? 1) * TICK_RATE);
 }
 
 /** The first free hand-off slot in front of a townsperson (`need` free: a two-person parcel takes two). */
@@ -298,6 +301,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const interact = edge(Button.INTERACT);
     const drop = edge(Button.DROP);
     const picked = PICKS.findIndex((b) => edge(b));
+    const skip = edge(Button.SKIP);
     const giveBackNow = edge(Button.RETURN);
     const throwHeld = isDown(raw, Button.THROW);
     const throwReleased = p.throwPrev && !throwHeld;
@@ -309,6 +313,16 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (playing && picked >= 0) {
       if (choosing) chooseReply(world, p, picked);
       else pickStamp(s, p, picked);
+    }
+    if (playing && skip && !choosing && p.courier && p.drafts.length) {
+      p.drafts.shift();
+      s.events.push({ tick: s.tick, type: 'skip', playerId: p.id, coins: SKIP_COINS });
+    }
+    // The chain breaks once its time has run out (M17: the time is per courier).
+    if (p.chainEnds >= 0 && s.tick > p.chainEnds) {
+      p.chainEnds = -1;
+      p.chainLinks = 0;
+      if (p.perks.momentum) refreshPerks(s, p);
     }
 
     // On the post bus (M15): held at the stop, out of sight, until the ride is over.
@@ -337,6 +351,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       reach: p.perks.catchReach, petOwner: room.petOwner, npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
       petRoom: room.petRoom, petDuo: room.petDuo,
       bagRoom: Math.max(0, p.perks.satchel - keptBy(s, p.id, 'bag')), shops: openShops(s.plan), stops: openStops(s.plan, level),
+      bagMedium: p.perks.envelope > 0, deliverReach: p.perks.reach,
     });
     const hadScene = p.scene !== null;
     if (p.scene?.talk) {
@@ -365,6 +380,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       const inPerson = Boolean(from) && Math.hypot(now.posOf(from!).x - p.pos.x, now.posOf(from!).z - p.pos.z) <= HANDOVER_RADIUS;
       if (from && inPerson) bond(s, p.id, from, 'handover');
       const fromInfo = from ? { from, inPerson } : {};
+      // Quick Sort (M17): taking a parcel keeps the chain going.
+      if (taking && p.perks.quickSort && p.chainEnds >= 0) p.chainEnds = Math.max(p.chainEnds, s.tick + Math.round(chainWindowOf(s, p) * TICK_RATE));
       if (act.kind === 'pickup') {
         act.parcel.holder = p.id;
         act.parcel.groundTime = 0;
@@ -687,6 +704,15 @@ export const CHAIN_SECONDS = 30;
 /** Tip multiplier for a chain: ×1.2 per delivery in a row, up to ×2. */
 export const chainMultiplier = (streak: number): number => 1 + 0.2 * Math.min(5, Math.max(0, streak));
 
+/** Coins for passing up a Stamp offer (M17 rounds). */
+export const SKIP_COINS = 10;
+
+/** How long this courier's chain stays open after a delivery (M17: Stamps and the satchel stretch it). */
+export function chainWindowOf(s: { parcels: readonly { delivered: boolean; bag?: boolean; petOf?: number }[] }, p: { id: number; perks: Perks }): number {
+  const inBag = s.parcels.filter((q) => !q.delivered && q.bag && q.petOf === p.id).length;
+  return CHAIN_SECONDS + p.perks.chainSecs + p.perks.expressBag * inBag;
+}
+
 /** Each flourish adds this share of the base tip (M16). */
 export const FLOURISH_BONUS: number = (flourishData as { bonus: number }).bonus;
 export const FLOURISH_IDS: readonly string[] = (flourishData as { flourishes: { id: string }[] }).flourishes.map((f) => f.id);
@@ -719,39 +745,56 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   }
   let stars: number = scoreDelivery({ condition: parcel.condition, temperatureQuality: temperatureQuality(parcel.defId, parcel.temperature), onTime: true });
   if (stars === 0 && p.perks.sweetTalk >= 1) stars = 1;
+  const R = s.plan.round;
+  const k = p.perks;
   // Due times (M12): urgent parcels are due at noon; some stream parcels a few minutes after they arrive.
   const due = s.plan.parcels[parcel.uid]?.due ?? (def.traits.includes('urgent') ? 0.5 : undefined);
   const onTime = due !== undefined && dayFraction(s.tick, s.day.dayLength) <= due;
   const late = due !== undefined && !onTime;
   if (late && stars > 1) stars -= 1;
   const urgentBonus = onTime;
-  // Chain: this courier's last delivery was less than CHAIN_SECONDS ago.
-  const prev = [...s.deliveries].reverse().find((d) => d.playerId === p.id);
-  const streak = prev && s.tick - prev.tick <= CHAIN_SECONDS * TICK_RATE ? (prev.streak ?? 0) + 1 : 0;
-  const plain = stars * REWARDS.tipPerStar * p.perks.tips * (s.plan.event === 'market' ? 1.5 : 1);
+  // Chain: this courier's last delivery was inside their chain time.
+  const streak = p.chainEnds >= 0 && s.tick <= p.chainEnds ? p.chainLinks + 1 : 0;
+  // Every third link (M17 Ronja): First Class (her signature) adds a star, Special Delivery doubles the tip.
+  const third = streak > 0 && (streak + 1) % 3 === 0;
+  if (third && k.firstClass && stars > 0) stars = Math.min(3, stars + 1);
+  const mine = s.deliveries.filter((d) => d.playerId === p.id);
+  // Round tips (M17): the parcel's tier and the day card; Bulk Rate per parcel on the courier; Gold Standard per 3-star today.
+  const carried = s.parcels.filter((q) => !q.delivered && q !== parcel && (q.holder === p.id || q.holder2 === p.id || (q.bag && q.petOf === p.id))).length;
+  const roundMul = R ? TIER_TIPS[s.plan.parcels[parcel.uid]?.tier ?? 1]! * (R.tipMul ?? 1) * (1 + k.bulkRate * carried) * (1 + k.goldStandard * mine.filter((d) => d.stars === 3).length) : 1;
+  const plain = stars * REWARDS.tipPerStar * k.tips * (s.plan.event === 'market' ? 1.5 : 1) * roundMul;
   // Mail between the town and Fog Point (M15) pays half as much again.
   const base = plain * (s.plan.parcels[parcel.uid]?.far ? FAR_TIP : 1);
-  const withGolden = base * (golden ? REWARDS.goldenTipMultiplier : 1);
+  const withGolden = base * (golden ? REWARDS.goldenTipMultiplier + k.goldenBonus : 1);
   const withDue = withGolden * (urgentBonus ? 2 : 1);
-  const withStreak = withDue * chainMultiplier(streak);
+  const withStreak = withDue * chainMultiplier(streak) * (third && k.specialDelivery ? 2 : 1);
   const flourishes = stars > 0 ? flourishesFor({
     traits: def.traits, temperatureQuality: temperatureQuality(parcel.defId, parcel.temperature), condition: parcel.condition,
     onTime: urgentBonus, streak, far: Boolean(s.plan.parcels[parcel.uid]?.far), golden,
   }) : [];
   const flourishTip = Math.round(base * FLOURISH_BONUS * flourishes.length);
-  const tip = Math.round(withStreak) + flourishTip;
+  const tip = Math.round(withStreak) + flourishTip + (stars > 0 ? k.flatTip : 0);
   const tipParts = {
     golden: Math.round(withGolden) - Math.round(base), due: Math.round(withDue) - Math.round(withGolden), streak: Math.round(withStreak) - Math.round(withDue),
     ...(base !== plain ? { far: Math.round(base) - Math.round(plain) } : {}),
     ...(flourishTip ? { flourish: flourishTip } : {}),
   };
-  const r = { warmth: rewardsFor(stars, golden).warmth, tip };
+  // Round Warmth (M17): the day card, Early Bird's first half-minute, on-time mail, the satchel.
+  const extraWarmth = stars > 0 ? (onTime ? k.dueWarmth : 0) + (parcel.bag ? k.satchelWarmth : 0) : 0;
+  const warmthMul = R ? (R.warmthMul ?? 1) * (k.earlyBird && s.tick < 30 * TICK_RATE ? 2 : 1) : 1;
+  const r = { warmth: Math.round((rewardsFor(stars, golden).warmth + extraWarmth) * warmthMul), tip };
   parcel.holder = null;
   parcel.holder2 = null;
   parcel.pet = false;
   parcel.bag = false;
   parcel.cart = false;
   parcel.delivered = true;
+  // The chain runs on from here; Encore buys daylight while it is at ×2.0.
+  p.chainLinks = streak;
+  p.chainWindow = chainWindowOf(s, p);
+  p.chainEnds = s.tick + Math.round(p.chainWindow * TICK_RATE);
+  if (k.encore && chainMultiplier(streak) >= 2) s.day.dayLength += k.encore;
+  if (k.momentum) refreshPerks(s, p);
   const record: DeliveryRecord = {
     parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? 1 : 0), tip: r.tip, golden, tick: s.tick,
     playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, ...(late ? { late: true } : {}),
@@ -794,7 +837,7 @@ function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): v
     s.events.push({ tick: s.tick, type: 'quest', playerId: riddle.owner, status: 'reveal', progress: { ...riddle.progress } });
     return;
   }
-  const offer = questOffer({
+  const offer = s.plan.round ? null : questOffer({
     seed: s.plan.seed, npcId, rank: p.rank, hearts: p.hearts[npcId] ?? 0, weather: s.plan.weather, restored: s.plan.restored,
     done: p.questsDone, today: p.questsToday, active: p.quests, inTown: inTownToday(s, now),
   });
@@ -939,12 +982,24 @@ function visitSpots(world: World, p: PlayerState): void {
 
 // ---- Stamps ------------------------------------------------------------------------------------
 
+/** A courier's perks: in a round their signature, skills and book (M17); otherwise rank, Stamps and the team's. */
+export function perksOf(
+  shared: readonly string[], p: { courier?: string; stamps: readonly string[]; skills?: readonly string[]; rank: number; gear?: readonly string[] },
+): Perks {
+  return p.courier ? roundPerks(p.courier, p.stamps, p.skills ?? [], p.gear ?? []) : perksFor([...p.stamps, ...shared], p.rank, p.gear ?? []);
+}
+
 export function refreshPerks(s: WorldState, p: PlayerState): void {
-  p.perks = perksFor([...p.stamps, ...s.shared], p.rank, p.gear);
+  p.perks = perksOf(s.shared, p);
+  // Momentum (M17): quicker with every link of the chain.
+  if (p.perks.momentum && p.chainLinks) p.perks.walk *= 1 + p.perks.momentum * Math.min(5, p.chainLinks);
 }
 
 function offerTo(s: WorldState, p: PlayerState, round: number): void {
-  const offers = personalOffers(s.plan.seed, round, p.id, [...p.stamps, ...s.shared], p.rank, p.heartStamps);
+  // In a round (M17) copies stack, so nothing owned is left out; the pool is the commons and the courier's own.
+  const offers = p.courier
+    ? drawStamps(mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x70d)), roundPool(p.courier, p.heartStamps), 3)
+    : personalOffers(s.plan.seed, round, p.id, [...p.stamps, ...s.shared], p.rank, p.heartStamps);
   if (!offers.length) return;
   p.drafts.push({ round, offers });
   s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round, offers });
@@ -954,7 +1009,7 @@ function offerTo(s: WorldState, p: PlayerState, round: number): void {
 export function openDraftRound(world: World): void {
   const s = world.state;
   const round = s.draftRound++;
-  const shared = sharedOffer(s.plan.seed, round, [...s.shared, ...s.players.flatMap((p) => p.stamps)]);
+  const shared = s.plan.round ? null : sharedOffer(s.plan.seed, round, [...s.shared, ...s.players.flatMap((p) => p.stamps)]);
   if (shared) {
     s.shared.push(shared);
     s.events.push({ tick: s.tick, type: 'shared', stampId: shared });
@@ -971,7 +1026,7 @@ function pickStamp(s: WorldState, p: PlayerState, index: number): void {
   if (!d || index >= d.offers.length) return;
   const id = d.offers[index]!;
   p.drafts.shift();
-  if (!p.stamps.includes(id) && !s.shared.includes(id)) p.stamps.push(id);
+  if (p.courier || (!p.stamps.includes(id) && !s.shared.includes(id))) p.stamps.push(id);
   refreshPerks(s, p);
   s.events.push({ tick: s.tick, type: 'stamp', playerId: p.id, stampId: id });
 }
@@ -1041,6 +1096,7 @@ export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: num
   if (info.hearts) p.hearts = { ...info.hearts };
   if (info.gear) p.gear = [...info.gear];
   if (info.questsDone) p.questsDone = [...info.questsDone];
+  applyRound(p, info);
   refreshPerks(s, p);
   if (s.plan.drafts && s.draftRound > 0 && s.day.phase === 'playing') offerTo(s, p, s.draftRound - 1);
   return id;
@@ -1055,6 +1111,14 @@ export interface CourierInfo {
   hearts?: Readonly<Record<string, number>>;
   /** Quests finished on earlier days (M14): story chains carry on from there. */
   questsDone?: readonly string[];
+  /** M17 rounds: the courier played, their Stamp book so far and the skills bought. */
+  courier?: string; stamps?: readonly string[]; skills?: readonly string[];
+}
+
+function applyRound(p: PlayerState, info: CourierInfo): void {
+  if (info.courier !== undefined) p.courier = info.courier;
+  if (info.stamps) p.stamps = [...info.stamps];
+  if (info.skills) p.skills = [...info.skills];
 }
 
 /** Change a courier's rank (from their save) before the day starts. */
@@ -1072,6 +1136,7 @@ export function setCourier(world: World, id: number, info: CourierInfo): void {
   if (info.hearts) p.hearts = { ...info.hearts };
   if (info.gear) p.gear = [...info.gear];
   if (info.questsDone) p.questsDone = [...info.questsDone];
+  applyRound(p, info);
   refreshPerks(world.state, p);
 }
 

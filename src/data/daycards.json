@@ -1,0 +1,20 @@
+{
+  "cards": [
+    { "id": "sunny_rounds", "name": "Sunny rounds", "blurb": "Clear skies over the harbour and Old Town.", "weather": "clear", "event": "none", "focus": ["harbour", "oldtown"], "gentle": true, "reward": 10 },
+    { "id": "harbour_morning", "name": "Harbour morning", "blurb": "Boats in, crates out. Mail for the harbour and the Island.", "weather": "clear", "event": "none", "focus": ["harbour", "island"], "gentle": true, "reward": 10 },
+    { "id": "lantern_night", "name": "Lantern night", "blurb": "Lanterns on the cliffs path; Old Town is out late.", "weather": "clear", "event": "lanterns", "focus": ["oldtown", "cliffs"], "gentle": true, "reward": 15 },
+    { "id": "quiet_sunday", "name": "Quiet Sunday", "blurb": "Few parcels, all of them hot. Don't let them cool.", "weather": "clear", "event": "none", "focus": ["oldtown", "hill"], "onlyTrait": "hot", "mailTargetAdd": -1, "warmthMul": 1.25, "reward": 15 },
+    { "id": "market_rush", "name": "Market rush", "blurb": "The square is full of stalls, and mail comes twice as fast.", "weather": "clear", "event": "market", "focus": ["harbour", "oldtown"], "mailPace": 2, "reward": 25 },
+    { "id": "fog_morning", "name": "Fog on the cliffs", "blurb": "Thick fog from the harbour up to the lighthouse.", "weather": "fog", "event": "none", "focus": ["harbour", "cliffs"], "tipMul": 1.15, "reward": 20 },
+    { "id": "first_snow", "name": "First snow", "blurb": "Snow on the Hill: slippery steps, warm thanks.", "weather": "snow", "event": "none", "focus": ["hill", "oldtown"], "warmthMul": 1.1, "reward": 20 },
+    { "id": "storm_harbour", "name": "Storm over the harbour", "blurb": "A gale off the sea. Tips ×1.3 for braving it.", "weather": "gale", "event": "none", "focus": ["harbour", "island"], "tipMul": 1.3, "reward": 20 },
+    { "id": "gull_season", "name": "Gull season", "blurb": "Gulls take anything left lying around.", "weather": "clear", "event": "gulls", "focus": ["harbour", "island"], "tipMul": 1.15, "reward": 20 },
+    { "id": "bridge_works", "name": "Bridge works", "blurb": "The bridge is under repair: find another way up the Hill.", "weather": "clear", "event": "bridge", "focus": ["oldtown", "hill"], "reward": 25 },
+    { "id": "hill_errands", "name": "Errands on the Hill", "blurb": "Half the mail is due soon after it arrives.", "weather": "clear", "event": "none", "focus": ["hill", "cliffs"], "dueShare": 0.5, "tipMul": 1.2, "reward": 25 },
+    { "id": "fogpoint_run", "name": "Fog Point run", "blurb": "Mail to and from the village across the coast road.", "weather": "fog", "event": "none", "focus": ["fogpoint"], "needs": "coast_road", "tipMul": 1.2, "reward": 30 }
+  ],
+  "festivals": [
+    { "id": "wedding", "name": "The Wedding", "blurb": "Everything for the wedding is fragile, and every parcel counts double.", "weather": "clear", "event": "none", "focus": ["oldtown", "harbour"], "onlyTrait": "fragile", "warmthMul": 2, "target": 40, "bonus": 20 },
+    { "id": "midsummer", "name": "Midsummer Market", "blurb": "Stalls fill the square, mail comes twice as fast, and half of it is urgent.", "weather": "clear", "event": "market", "focus": ["harbour", "oldtown"], "mailPace": 2, "dueShare": 0.5, "target": 26, "bonus": 20 }
+  ]
+}

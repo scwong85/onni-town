@@ -1,0 +1,309 @@
+/**
+ * Rounds (M17): five 3-minute days as one courier, a shop between days, a Festival on day 5. Pure rules:
+ * the day curve, day cards, Goodwill, the score, and the seeded shop. The UI drives the flow and the save
+ * keeps a `RunState`; the sim only sees the `RoundDay` that `planDay` gets.
+ */
+import cardData from '../data/daycards.json';
+import { gearDefs, petDefs, type PetKind } from './content';
+import type { DayEvent, PlanOptions, RoundDay, Weather } from './dayplan';
+import { mulberry32 } from './rng';
+import { bookCount, BASE_SLOTS, drawStamps, getStampDef, hashSeed, roundPerks, roundPool, stampDefs, type Perks } from './stamps';
+
+export interface DayCard {
+  id: string; name: string; blurb: string; weather: Weather; event: DayEvent; focus: string[];
+  /** Day 1 draws only gentle cards. */
+  gentle?: boolean;
+  /** Coins on top when the day's target is met. */
+  reward?: number;
+  /** A place that must be restored first (the coast road for Fog Point). */
+  needs?: string;
+  tipMul?: number; warmthMul?: number; mailPace?: number; onlyTrait?: string; dueShare?: number; mailTargetAdd?: number;
+}
+export interface FestivalDef extends Omit<DayCard, 'reward' | 'gentle' | 'needs'> { target: number; bonus: number }
+
+export const dayCards = cardData.cards as DayCard[];
+export const festivalDefs = cardData.festivals as FestivalDef[];
+export const getCard = (id: string): DayCard | FestivalDef => {
+  const c = dayCards.find((q) => q.id === id) ?? festivalDefs.find((q) => q.id === id);
+  if (!c) throw new Error(`unknown day card ${id}`);
+  return c;
+};
+
+/** The shape of a round. Numbers are first guesses (M17 plan, Q5): tune from play. */
+export const ROUND = {
+  days: 5,
+  dayLength: 180,
+  goldenFraction: 1 / 6,
+  goodwill: 10,
+  missCost: 3,
+  breakCost: 1,
+  leftoverCost: 1,
+  leftoverMax: 3,
+  healPer: 5,
+  healMax: 2,
+  /** Relaxed mode: a round "wins" at this score. */
+  relaxedWin: 110,
+} as const;
+
+/** Day 1–4 of the curve; day 5 is the Festival's (its target, the day-4 mix one step harder). */
+export const DAY_CURVE: readonly { target: number; mailTarget: number; dawn: number; tierWeights: RoundDay['tierWeights']; dueShare: number }[] = [
+  { target: 10, mailTarget: 3, dawn: 3, tierWeights: [0, 6, 2, 0, 0], dueShare: 0.1 },
+  { target: 14, mailTarget: 4, dawn: 3, tierWeights: [0, 4, 4, 1, 0], dueShare: 0.2 },
+  { target: 18, mailTarget: 4, dawn: 4, tierWeights: [0, 1, 4, 3, 0], dueShare: 0.25 },
+  { target: 22, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 3, 3, 1], dueShare: 0.3 },
+  { target: 26, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 2, 3, 2], dueShare: 0.35 },
+];
+
+export const PRICES = { common: 40, uncommon: 70, rare: 120, skill: 90, pet: 60, gear: 50, remove: 50, removeStep: 25, reroll: 15, rerollStep: 10 } as const;
+
+export interface RunOptions { goodwill: boolean; slots: boolean }
+export type ShopKind = 'stamp' | 'skill' | 'pet' | 'gear';
+export interface ShopItem { kind: ShopKind; id: string; price: number }
+
+/** A round in progress: plain data, saved at each dawn and each shop visit. */
+export interface RunState {
+  seed: number; courier: string; ascension: number; options: RunOptions;
+  /** Day about to be played (1–5), or 6 once the round is over. */
+  day: number;
+  /** Today's card, and the Festival rolled for day 5. */
+  card: string; festival: string;
+  /** Tomorrow's two cards, offered in the shop. */
+  nextCards?: [string, string];
+  goodwill: number;
+  stamps: string[]; skills: string[]; pet?: PetKind; gear: string[];
+  coins: number; score: number; removeCount: number; rerollCount: number;
+  /** Mail still waiting at sunset comes back the next day. */
+  lateMail: { defId: string; recipientId: string }[];
+  /** The shop as shown (so a reload shows the same stock), and the indexes bought. */
+  shop?: { stock: ShopItem[]; bought: number[] };
+  /** Day results so far (for the round end). */
+  history: DaySummary[];
+  /** The dawn pick is still to make (day 1), with its offer. */
+  dawnPick?: string[];
+  /** Set once the round is over. */
+  ended?: 'won' | 'lost' | 'holiday';
+}
+
+export interface DaySummary { day: number; card: string; warmth: number; target: number; met: boolean; goodwill: number; coins: number; broken: number; leftover: number }
+
+const rngFor = (run: Pick<RunState, 'seed'>, ...xs: number[]) => mulberry32(hashSeed(run.seed, 0x40d, ...xs));
+
+/** Cards a round may draw (`restored` decides Fog Point). */
+const cardPool = (restored: readonly string[]) => dayCards.filter((c) => !c.needs || restored.includes(c.needs));
+
+/** A new round: day 1's gentle card, the Festival, three common Stamps for the dawn pick. */
+export function newRun(seed: number, options: RunOptions, courier = 'ronja', restored: readonly string[] = [], unlocked: readonly string[] = []): RunState {
+  const r = mulberry32(hashSeed(seed, 0x40d));
+  const gentle = cardPool(restored).filter((c) => c.gentle);
+  const festival = festivalDefs[Math.floor(r() * festivalDefs.length)]!.id;
+  const card = gentle[Math.floor(r() * gentle.length)]!.id;
+  const commons = roundPool(courier, unlocked).filter((s) => s.rarity === 'common' && !s.courier);
+  return {
+    seed: seed >>> 0, courier, ascension: 0, options, day: 1, card, festival, goodwill: ROUND.goodwill,
+    stamps: [], skills: [], gear: [], coins: 0, score: 0, removeCount: 0, rerollCount: 0, lateMail: [], history: [],
+    dawnPick: drawStamps(r, commons, 3),
+  };
+}
+
+/** Take the dawn pick (index into `dawnPick`; -1 skips it). */
+export function takeDawnPick(run: RunState, index: number): void {
+  const id = run.dawnPick?.[index];
+  if (id) run.stamps.push(id);
+  delete run.dawnPick;
+}
+
+/** The seed of a day of the round: the same run always plays the same days. */
+export const daySeed = (run: Pick<RunState, 'seed' | 'day'>): number => hashSeed(run.seed, 0xda7, run.day);
+
+/** What `planDay` needs for today. */
+export function roundDay(run: RunState): RoundDay {
+  const fest = run.day >= ROUND.days;
+  const c = getCard(fest ? run.festival : run.card);
+  const curve = DAY_CURVE[Math.min(DAY_CURVE.length, run.day) - 1]!;
+  return {
+    day: run.day, card: c.id, festival: run.festival,
+    target: fest ? (c as FestivalDef).target : curve.target,
+    focus: [...c.focus], tierWeights: [...curve.tierWeights], dawn: curve.dawn,
+    mailTarget: Math.max(2, curve.mailTarget + ((c as DayCard).mailTargetAdd ?? 0)),
+    dueShare: c.dueShare ?? curve.dueShare,
+    ...(c.mailPace ? { mailPace: 1 / c.mailPace } : {}),
+    ...(c.onlyTrait ? { onlyTrait: c.onlyTrait } : {}),
+    ...(c.tipMul ? { tipMul: c.tipMul } : {}),
+    ...(c.warmthMul ? { warmthMul: c.warmthMul } : {}),
+  };
+}
+
+/** `planDay` options for today's round day. */
+export function roundPlanOptions(run: RunState, restored: readonly string[] = []): PlanOptions {
+  const c = getCard(run.day >= ROUND.days ? run.festival : run.card);
+  return {
+    seed: daySeed(run), players: 1, dayNumber: run.day, restored, lateMail: run.lateMail, weather: c.weather, event: c.event,
+    pets: run.pet ? [{ owner: 0, kind: run.pet }] : [], round: roundDay(run),
+  };
+}
+
+/** Two different cards for tomorrow (none on the eve of the Festival: it is known from day 1). */
+export function cardChoices(run: RunState, restored: readonly string[] = []): [string, string] | undefined {
+  if (run.day + 1 >= ROUND.days) return undefined;
+  const r = rngFor(run, 0xca2d, run.day);
+  const pool = cardPool(restored).filter((c) => c.id !== run.card);
+  const a = pool.splice(Math.floor(r() * pool.length), 1)[0]!;
+  const b = pool[Math.floor(r() * pool.length)]!;
+  return [a.id, b.id];
+}
+
+/** What a day's end changes in Goodwill (before the floor at 0). */
+export function goodwillChange(o: { warmth: number; target: number; broken: number; leftover: number; threeStars?: number; signature?: number }): number {
+  const met = o.warmth >= o.target;
+  let d = met ? Math.min(ROUND.healMax, Math.floor((o.warmth - o.target) / ROUND.healPer)) : -ROUND.missCost;
+  d -= o.broken * ROUND.breakCost;
+  d -= Math.min(ROUND.leftoverMax, o.leftover) * ROUND.leftoverCost;
+  // Signature Required (M17 Ronja): every three 3-star deliveries heal 1.
+  if (o.signature) d += o.signature * Math.floor((o.threeStars ?? 0) / 3);
+  return d;
+}
+
+export interface DayOutcome {
+  warmth: number; coins: number; broken: number; threeStars: number;
+  leftover: { defId: string; recipientId: string }[];
+}
+
+/**
+ * Close a day: Goodwill, score, coins, the card's reward, leftover mail. Moves the run on to the next day
+ * (or ends it). Returns the day's summary.
+ */
+export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'signature'>): DaySummary {
+  const R = roundDay(run);
+  const met = o.warmth >= R.target;
+  const delta = run.options.goodwill
+    ? goodwillChange({ warmth: o.warmth, target: R.target, broken: o.broken, leftover: o.leftover.length, threeStars: o.threeStars, signature: perks?.signature })
+    : 0;
+  run.goodwill = Math.max(0, Math.min(ROUND.goodwill + 10, run.goodwill + delta));
+  const fest = run.day >= ROUND.days;
+  const reward = met ? (fest ? (getCard(run.festival) as FestivalDef).bonus : (getCard(run.card) as DayCard).reward ?? 0) : 0;
+  run.coins += o.coins + reward;
+  run.score += o.warmth + (fest && met ? (getCard(run.festival) as FestivalDef).bonus : 0);
+  run.lateMail = o.leftover.slice(0, 3);
+  const summary: DaySummary = { day: run.day, card: R.card, warmth: o.warmth, target: R.target, met, goodwill: delta, coins: o.coins + reward, broken: o.broken, leftover: o.leftover.length };
+  run.history.push(summary);
+  if (run.options.goodwill && run.goodwill <= 0) run.ended = 'holiday';
+  else if (fest) run.ended = (run.options.goodwill ? met : run.score >= ROUND.relaxedWin) ? 'won' : 'lost';
+  run.day += 1;
+  delete run.shop;
+  run.rerollCount = 0;
+  if (!run.ended) {
+    run.nextCards = cardChoices({ ...run, day: run.day - 1 });
+    // The Festival's eve has no choice; other days keep the first card until one is chosen.
+    run.card = run.day >= ROUND.days ? run.festival : run.nextCards?.[0] ?? run.card;
+  }
+  return summary;
+}
+
+/** Choose tomorrow's card in the shop. */
+export function chooseCard(run: RunState, index: 0 | 1): void {
+  const id = run.nextCards?.[index];
+  if (id) run.card = id;
+}
+
+/** Perks a run's courier has now (outside a day). */
+export const runPerks = (run: RunState): Perks => roundPerks(run.courier, run.stamps, run.skills, run.gear);
+
+/** Book slots (option on), or Infinity. */
+export const slotsOf = (run: RunState): number => (run.options.slots ? BASE_SLOTS + runPerks(run).slots : Infinity);
+/** Stamps over the slot count: the shop makes the player remove this many (free) before the next day. */
+export const overSlots = (run: RunState): number => Math.max(0, bookCount(run.stamps) - slotsOf(run));
+
+const stampPrice = (id: string): number => PRICES[getStampDef(id).rarity];
+
+/** The movement skills a courier can still buy. */
+export function skillsFor(run: RunState): string[] {
+  const k = runPerks(run);
+  return stampDefs.filter((s) => s.skill && s.effects.some((e) => !k[e.stat])).map((s) => s.id);
+}
+
+/** The shop's stock for today's visit (seeded by day and reroll count; rarer Stamps later in the round). */
+export function shopStock(run: RunState, unlocked: readonly string[] = []): ShopItem[] {
+  const r = rngFor(run, 0x5409, run.day, run.rerollCount);
+  const items: ShopItem[] = drawStamps(r, roundPool(run.courier, unlocked), 3, 1 + 0.35 * (run.day - 1)).map((id) => ({ kind: 'stamp', id, price: stampPrice(id) }));
+  const skills = skillsFor(run);
+  if (skills.length) items.push({ kind: 'skill', id: skills[Math.floor(r() * skills.length)]!, price: PRICES.skill });
+  const pets = petDefs.filter((p) => p.id !== run.pet);
+  const pet = pets[Math.floor(r() * pets.length)];
+  if (pet) items.push({ kind: 'pet', id: pet.id, price: Math.max(PRICES.pet, roundTo5(pet.cost / 20)) });
+  const gear = gearDefs.filter((g) => !run.gear.includes(g.id));
+  const g = gear[Math.floor(r() * gear.length)];
+  if (g) items.push({ kind: 'gear', id: g.id, price: Math.max(PRICES.gear, roundTo5(g.cost / 15)) });
+  return items;
+}
+
+const roundTo5 = (x: number) => Math.round(x / 5) * 5;
+
+/** Open (or reopen) the shop: the stock is kept in the run so reloading shows the same table. */
+export function openShop(run: RunState, unlocked: readonly string[] = []): NonNullable<RunState['shop']> {
+  if (!run.shop) run.shop = { stock: shopStock(run, unlocked), bought: [] };
+  return run.shop;
+}
+
+/** Buy item `i` of the open shop. False if it is gone or too dear. */
+export function buy(run: RunState, i: number): boolean {
+  const shop = run.shop, item = shop?.stock[i];
+  if (!shop || !item || shop.bought.includes(i) || run.coins < item.price) return false;
+  run.coins -= item.price;
+  shop.bought.push(i);
+  if (item.kind === 'stamp') run.stamps.push(item.id);
+  else if (item.kind === 'skill') run.skills.push(item.id);
+  else if (item.kind === 'pet') run.pet = item.id as PetKind;
+  else run.gear.push(item.id);
+  return true;
+}
+
+export const rerollPrice = (run: RunState): number => PRICES.reroll + PRICES.rerollStep * run.rerollCount;
+export const removePrice = (run: RunState): number => PRICES.remove + PRICES.removeStep * run.removeCount;
+
+/** New Stamps on the table (the pet and gear stay as they were). */
+export function reroll(run: RunState, unlocked: readonly string[] = []): boolean {
+  const price = rerollPrice(run);
+  if (!run.shop || run.coins < price) return false;
+  run.coins -= price;
+  run.rerollCount += 1;
+  const old = run.shop.stock.filter((q) => q.kind === 'stamp').length;
+  const fresh = shopStock(run, unlocked).filter((q) => q.kind === 'stamp');
+  run.shop.stock = [...fresh, ...run.shop.stock.filter((q) => q.kind !== 'stamp')];
+  run.shop.bought = run.shop.bought.filter((i) => i >= old).map((i) => i - old + fresh.length);
+  return true;
+}
+
+/** Remove one copy of a Stamp from the book: paid, unless the book is over its slots (then it is free). */
+export function removeStamp(run: RunState, id: string): boolean {
+  const i = run.stamps.indexOf(id);
+  if (i < 0) return false;
+  const free = overSlots(run) > 0;
+  const price = removePrice(run);
+  if (!free && run.coins < price) return false;
+  if (!free) { run.coins -= price; run.removeCount += 1; }
+  run.stamps.splice(i, 1);
+  return true;
+}
+
+/** Post stamps (the meta currency) a finished round pays: a share of the score, more for a win. */
+export const postStampsFor = (run: RunState): number => Math.round(run.score / 10) + (run.ended === 'won' ? 10 : 0);
+
+/** A day's outcome for one courier, from the end-of-day state (host or solo). */
+export function dayOutcome(
+  s: {
+    deliveries: readonly { playerId: number; warmth: number; tip: number; stars: number }[];
+    parcels: readonly { delivered: boolean; condition: number; defId: string; recipientId: string }[];
+    events: readonly { type: string; playerId?: number; coins?: number }[];
+  },
+  playerId = 0,
+): DayOutcome {
+  const mine = s.deliveries.filter((d) => d.playerId === playerId);
+  const skips = s.events.filter((e) => e.type === 'skip' && e.playerId === playerId).reduce((a, e) => a + (e.coins ?? 0), 0);
+  return {
+    warmth: mine.reduce((a, d) => a + d.warmth, 0),
+    coins: mine.reduce((a, d) => a + d.tip, 0) + skips,
+    broken: s.parcels.filter((q) => q.condition <= 0).length,
+    threeStars: mine.filter((d) => d.stars === 3).length,
+    leftover: s.parcels.filter((q) => !q.delivered).map((q) => ({ defId: q.defId, recipientId: q.recipientId })),
+  };
+}

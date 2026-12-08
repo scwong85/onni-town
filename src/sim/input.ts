@@ -16,6 +16,8 @@ export const Button = {
   DASH: 1 << 11,
   /** Give a parcel back to its sender (play test after M15): which one is `target`. */
   RETURN: 1 << 12,
+  /** Skip a Stamp offer for a few coins (M17 rounds). */
+  SKIP: 1 << 13,
 } as const;
 
 export interface InputFrame {

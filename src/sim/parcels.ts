@@ -167,6 +167,10 @@ export interface InteractOpts {
   petOwner?: boolean;
   /** Room left in this courier's big satchel. */
   bagRoom?: number;
+  /** M17: medium parcels fit in the satchel too (Envelope Folding). */
+  bagMedium?: boolean;
+  /** M17: hand-over reach multiplier (Doorstep Manner). */
+  deliverReach?: number;
   /** Shop counters open today: where a courier stands to shop. */
   shops?: readonly { id: string; x: number; y: number; z: number }[];
   /** Post bus stops running today (M15): where a courier stands to ride, and the stop the bus goes to. */
@@ -218,7 +222,7 @@ export function findInteraction<P extends ViewParcel>(
     const npc = level.npcs.find((n) => n.id === parcel.recipientId);
     if (!npc) return null;
     const npcPos = opts.npcPos ? opts.npcPos(npc.id) : { x: npc.pos[0], y: npc.pos[1], z: npc.pos[2] };
-    return horizontal(at, npcPos) <= PARCEL.deliverRadius && Math.abs(at.y - npcPos.y) < 2 ? { kind: 'deliver', parcel, npcId: npc.id } : null;
+    return horizontal(at, npcPos) <= PARCEL.deliverRadius * (opts.deliverReach ?? 1) && Math.abs(at.y - npcPos.y) < 2 ? { kind: 'deliver', parcel, npcId: npc.id } : null;
   };
   const talk = (): Interaction<P> | null => {
     let id: string | null = null, bestT = TALK_RADIUS;
@@ -264,7 +268,7 @@ export function findInteraction<P extends ViewParcel>(
     // after M15); only a two-person carry with a friend keeps Interact for setting it down together.
     const together = isDuo(held.defId) && !held.cart;
     if (!together && bagRoom > 0) {
-      const pr = loose((q) => isSmall(q.defId) && isThrowable(q.defId));
+      const pr = loose((q) => (isSmall(q.defId) || Boolean(opts.bagMedium && getParcelDef(q.defId).size === 'medium')) && isThrowable(q.defId));
       if (pr) return { kind: 'bagPickup', parcel: pr };
     }
     if (!together && petRoom > 0) {

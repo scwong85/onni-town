@@ -279,7 +279,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   for (let i = 0; i < total - duoCount; i++) add(draw(singles), () => spots[si++ % spots.length]!);
   return {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
-    goldenFraction: event === 'lanterns' ? GOLDEN_FRACTION * 2 : GOLDEN_FRACTION,
+    goldenFraction: (R ? 1 / 6 : GOLDEN_FRACTION) * (event === 'lanterns' ? 2 : 1),
     starsForThree: scale.starsForThree, parcels, restored, drafts: true,
     pets: o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : [],
     open, shortcuts,

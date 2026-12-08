@@ -149,6 +149,13 @@ export interface PlayerState {
   quests: QuestProgress[];
   questsDone: string[];
   questsToday: string[];
+  /** M17 rounds: the courier being played ('' outside a round), movement skills bought this round. */
+  courier: string;
+  skills: string[];
+  /** Chain (M12, per courier since M17): tick after which it breaks (-1: no chain), links so far, its length in seconds. */
+  chainEnds: number;
+  chainLinks: number;
+  chainWindow: number;
 }
 
 export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, rank = MAX_RANK): PlayerState {
@@ -160,7 +167,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
     airJumpUsed: false, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false,
     heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
-    quests: [], questsDone: [], questsToday: [],
+    quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0,
   };
 }
 
