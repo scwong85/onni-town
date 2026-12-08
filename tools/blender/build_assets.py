@@ -27,3 +27,10 @@ if 'town' in which:
     build_town()
     lib.export(os.path.join(OUT, 'town.glb'))
     print('town ok')
+
+if 'fogpoint' in which:
+    lib.reset()
+    from fogpoint import build_fogpoint
+    build_fogpoint()
+    lib.export(os.path.join(OUT, 'fogpoint.glb'))
+    print('fogpoint ok')

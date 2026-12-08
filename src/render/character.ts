@@ -279,6 +279,11 @@ function makeHat(kit: Kit, id: string, colors: string[]): THREE.Object3D {
     add(new THREE.CylinderGeometry(0.75, 0.78, 0.05, 22), a, 0, 0.42, -0.04);
     add(new THREE.SphereGeometry(0.4, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), a, 0, 0.42, -0.04);
     add(new THREE.CylinderGeometry(0.405, 0.405, 0.08, 18), b, 0, 0.48, -0.04);
+  } else if (id === 'hat_souwester') {
+    // An oilskin sou'wester (M15): a round crown and a brim that dips long at the back.
+    add(new THREE.SphereGeometry(0.47, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), a, 0, 0.24, -0.04);
+    add(new THREE.CylinderGeometry(0.6, 0.66, 0.05, 20).scale(1, 1, 1.18), a, 0, 0.25, -0.16).rotation.x = -0.18;
+    add(new THREE.CylinderGeometry(0.475, 0.475, 0.06, 18), b, 0, 0.3, -0.04);
   } else if (id === 'rainhat') {
     add(new THREE.SphereGeometry(0.47, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), a, 0, 0.22, -0.04);
     add(new THREE.CylinderGeometry(0.62, 0.7, 0.06, 20), a, 0, 0.24, -0.1);

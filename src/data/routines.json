@@ -306,6 +306,78 @@
       ],
       "yaw": 1.5708,
       "name": "the Grand Bridge"
+    },
+    "fp_quay": {
+      "pos": [
+        -12,
+        0,
+        -306
+      ],
+      "yaw": 1.5708,
+      "name": "the quay at Fog Point"
+    },
+    "fp_jetty": {
+      "pos": [
+        8,
+        0,
+        -310
+      ],
+      "yaw": 1.5708,
+      "name": "the end of the jetty"
+    },
+    "fp_breakwater": {
+      "pos": [
+        14,
+        0,
+        -326
+      ],
+      "yaw": 3.1416,
+      "name": "the breakwater"
+    },
+    "fp_light": {
+      "pos": [
+        -86,
+        0,
+        -377
+      ],
+      "yaw": 3.1416,
+      "name": "Fog Point light"
+    },
+    "fp_market": {
+      "pos": [
+        -49.5,
+        0,
+        -287
+      ],
+      "yaw": -1.5708,
+      "name": "the fish market"
+    },
+    "fp_bus": {
+      "pos": [
+        -42.5,
+        0,
+        -277
+      ],
+      "yaw": 1.5708,
+      "name": "the bus stop at Fog Point"
+    },
+    "fp_racks": {
+      "pos": [
+        -28,
+        0,
+        -324
+      ],
+      "yaw": 3.1416,
+      "name": "the drying racks"
+    },
+    "fp_lookout": {
+      "pos": [
+        -96,
+        0,
+        -304
+      ],
+      "yaw": -1.5708,
+      "name": "the lookout over the bay"
     }
   },
   "routines": {
@@ -1085,6 +1157,201 @@
         "at": 0.8,
         "haunt": "home",
         "doing": "watching gulls through binoculars"
+      }
+    ],
+    "greta_smoke": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "smoking herring"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fp_market",
+        "doing": "chatting with Maja"
+      },
+      {
+        "at": 0.45,
+        "haunt": "home",
+        "doing": "hanging fish to smoke"
+      },
+      {
+        "at": 0.62,
+        "haunt": "fp_jetty",
+        "doing": "watching for the boats",
+        "when": {
+          "notWeather": [
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "smoking herring"
+      }
+    ],
+    "edvin_nets": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "mending nets"
+      },
+      {
+        "at": 0.25,
+        "haunt": "fp_racks",
+        "doing": "turning the drying fish"
+      },
+      {
+        "at": 0.42,
+        "haunt": "home",
+        "doing": "mending nets"
+      },
+      {
+        "at": 0.58,
+        "haunt": "fp_breakwater",
+        "doing": "fishing off the breakwater",
+        "when": {
+          "notWeather": [
+            "snow",
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.78,
+        "haunt": "home",
+        "doing": "mending nets"
+      }
+    ],
+    "maja_market": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "selling fish"
+      },
+      {
+        "at": 0.5,
+        "haunt": "fp_quay",
+        "doing": "buying from the boats"
+      },
+      {
+        "at": 0.62,
+        "haunt": "home",
+        "doing": "selling fish"
+      }
+    ],
+    "pastor_leo": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "sweeping the chapel steps"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fp_lookout",
+        "doing": "looking out to sea"
+      },
+      {
+        "at": 0.48,
+        "haunt": "home",
+        "doing": "reading in the porch"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fp_market",
+        "doing": "chatting at the market",
+        "when": {
+          "notWeather": [
+            "snow"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "sweeping the chapel steps"
+      }
+    ],
+    "torsti_light": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "dozing in the sun"
+      },
+      {
+        "at": 0.2,
+        "haunt": "fp_light",
+        "doing": "looking out at his dark light"
+      },
+      {
+        "at": 0.45,
+        "haunt": "home",
+        "doing": "polishing an old lens"
+      },
+      {
+        "at": 0.45,
+        "haunt": "fp_light",
+        "doing": "tending the lamp",
+        "when": {
+          "restored": "fog_light"
+        }
+      },
+      {
+        "at": 0.68,
+        "haunt": "fp_light",
+        "doing": "looking out to sea"
+      },
+      {
+        "at": 0.82,
+        "haunt": "home",
+        "doing": "dozing in the sun"
+      },
+      {
+        "at": 0.82,
+        "haunt": "fp_light",
+        "doing": "lighting the lamp for the night",
+        "when": {
+          "restored": "fog_light"
+        }
+      }
+    ],
+    "tilda_point": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "reading"
+      },
+      {
+        "at": 0.28,
+        "haunt": "fp_bus",
+        "doing": "waiting for the post bus"
+      },
+      {
+        "at": 0.4,
+        "haunt": "fp_jetty",
+        "doing": "looking out at the boats",
+        "when": {
+          "notWeather": [
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.55,
+        "haunt": "fp_lookout",
+        "doing": "painting the bay",
+        "when": {
+          "notWeather": [
+            "snow",
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.75,
+        "haunt": "home",
+        "doing": "reading"
       }
     ]
   }

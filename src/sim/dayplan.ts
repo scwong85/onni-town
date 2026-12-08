@@ -1,5 +1,5 @@
 import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
-import { districtAt, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
+import { districtAt, regionAt, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
 import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
@@ -48,7 +48,12 @@ export interface PlannedParcel {
   streamed?: boolean;
   /** A quest parcel (M14): whose quest it belongs to. */
   quest?: { owner: number; id: string };
+  /** Goes from one region to another (M15: town to Fog Point or back): more time, a bigger tip. */
+  far?: boolean;
 }
+
+/** Extra seconds a stream parcel that crosses regions has before it is due (M15). */
+export const FAR_DUE_SECONDS = 120;
 
 /** Everything about a day that the seed decides. Plain data: the host sends it to guests as is. */
 export interface DayPlan {
@@ -104,9 +109,9 @@ export interface PlanOptions {
 
 export interface DayPet { owner: number; kind: PetKind }
 
-/** Districts the given rank opens (the Harbour is always open). */
-export const openDistricts = (rank: number, level: Level = baseLevel): string[] =>
-  ['harbour', ...level.districts.filter((d) => d.rank <= rank).map((d) => d.id)];
+/** Districts the given rank opens (the Harbour is always open). A region also needs its route restored (M15). */
+export const openDistricts = (rank: number, level: Level = baseLevel, restored: readonly string[] = []): string[] =>
+  ['harbour', ...level.districts.filter((d) => d.rank <= rank && (!d.requires || restored.includes(d.requires))).map((d) => d.id)];
 
 const pickWeighted = <T>(rng: () => number, items: readonly T[], weight: (t: T) => number): T => {
   const total = items.reduce((a, t) => a + weight(t), 0);
@@ -138,7 +143,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const angle = rng() * Math.PI * 2;
   const wind = weather === 'gale' ? { x: Math.cos(angle) * 3.5, z: Math.sin(angle) * 3.5 } : { x: 0, z: 0 };
 
-  const open = openDistricts(o.teamRank ?? MAX_RANK, level);
+  const open = openDistricts(o.teamRank ?? MAX_RANK, level, restored);
   const isOpen = (p: readonly number[]) => open.includes(districtAt(p[0]!, p[2]!));
   const shortcuts = (o.shortcuts ?? []).filter((id, i, a) => id in level.shortcuts && a.indexOf(id) === i);
   const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
@@ -173,10 +178,12 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     return { id, spawn: [...placements.get(id)!.handoff![k]!] };
   };
 
-  const duoSpots = shuffled(rng, level.duoSpots).filter(isOpen);
+  // Spots in a region only join the shuffle once it is open (M15), so days before then are drawn as they were.
+  const inPlay = (p: readonly number[]) => regionAt(p[0]!, p[2]!) === null || isOpen(p);
+  const duoSpots = shuffled(rng, level.duoSpots.filter(inPlay)).filter(isOpen);
   // On days with two-person parcels, keep single parcels off the two-person spots (they share places).
   const clash = (s: readonly number[]) => scale.duo > 0 && level.duoSpots.some((d) => Math.hypot(d[0]! - s[0]!, d[2]! - s[2]!) < 3);
-  const spots = shuffled(rng, level.spots).filter((s) => !clash(s) && isOpen(s));
+  const spots = shuffled(rng, level.spots.filter(inPlay)).filter((s) => !clash(s) && isOpen(s));
   let si = 0, di = 0;
   const parcels: PlannedParcel[] = [];
   // Late mail comes back through the post office.
@@ -206,9 +213,12 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const add = (d: ParcelDef, fallback: () => [number, number, number]) => {
     const s = senderFor(d);
     const spawn = s?.spawn ?? fallback();
+    const to = recipientFor(spawn, d, s?.id);
+    const home = homes.get(to)!;
     parcels.push({
-      defId: d.id, recipientId: recipientFor(spawn, d, s?.id), spawn, ...(s ? { senderId: s.id } : {}),
+      defId: d.id, recipientId: to, spawn, ...(s ? { senderId: s.id } : {}),
       ...(d.traits.includes('urgent') ? { due: 0.5 } : {}),
+      ...(regionAt(spawn[0], spawn[2]) !== regionAt(home[0]!, home[2]!) ? { far: true } : {}),
     });
   };
   for (let i = 0; i < scale.duo; i++) add(draw(duos), () => duoSpots[di++ % duoSpots.length]!);
@@ -220,7 +230,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     pets: o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : [],
     open, shortcuts,
     schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
-    stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements),
+    stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes),
     mailTarget: 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
   };
 }
@@ -231,8 +241,9 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
  */
 function planStream(
   seed: number, players: number, pool: readonly ParcelDef[], inTown: readonly string[],
-  placements: ReadonlyMap<string, { handoff?: readonly (readonly number[])[] }>,
+  placements: ReadonlyMap<string, { handoff?: readonly (readonly number[])[] }>, homes: ReadonlyMap<string, readonly number[]>,
 ): PlannedParcel[] {
+  const regionOf = (id: string | undefined) => { const h = homes.get(id ?? 'halla_post'); return h ? regionAt(h[0]!, h[2]!) : null; };
   const rng = mulberry32(hashSeed(seed, 0x57e4));
   const senders = inTown.filter((id) => (placements.get(id)?.handoff ?? []).length > 0);
   const out: PlannedParcel[] = [];
@@ -249,8 +260,13 @@ function planStream(
     const to = fixed ?? choices[Math.floor(rng() * choices.length)] ?? inTown[0]!;
     lastTo = to;
     const urgent = d.traits.includes('urgent');
+    // Mail with no sender comes off the mail boat at the post office.
+    const far = regionOf(from) !== regionOf(to);
     const dueIn = urgent ? 150 : rng() < 0.25 ? 180 + Math.floor(rng() * 4) * 30 : undefined;
-    out.push({ defId: d.id, recipientId: to, spawn: [0, 0, 0], streamed: true, ...(from ? { senderId: from } : {}), ...(dueIn ? { dueIn } : {}) });
+    out.push({
+      defId: d.id, recipientId: to, spawn: [0, 0, 0], streamed: true, ...(from ? { senderId: from } : {}),
+      ...(dueIn ? { dueIn: dueIn + (far ? FAR_DUE_SECONDS : 0) } : {}), ...(far ? { far: true } : {}),
+    });
   }
   return out;
 }

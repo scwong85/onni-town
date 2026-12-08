@@ -2126,5 +2126,489 @@
     "text": "Albin names a puffin he spotted after you. He swears it winked."
    }
   ]
+ },
+ {
+  "district": "fogpoint",
+  "requires": "coast_road",
+  "id": "greta_smoke",
+  "name": "Greta",
+  "title": "the smokehouse keeper",
+  "homeSpawn": "greta_home",
+  "likes": [
+   "hot",
+   "heavy"
+  ],
+  "look": {
+   "hair": "#b0402a",
+   "coat": "#5a3f32",
+   "skin": "#f0c8a8",
+   "hat": {
+    "id": "headscarf",
+    "colors": [
+     "#d9a441",
+     "#d9a441"
+    ]
+   },
+   "height": 1.02,
+   "build": 1.22,
+   "figure": "f",
+   "hairStyle": "braids",
+   "skirt": "#3f3a36",
+   "face": {
+    "eyes": "round",
+    "brows": "thick",
+    "mouth": "grin",
+    "lashes": true,
+    "lips": "#c0606a",
+    "freckles": true,
+    "blush": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "All the way from town and not a scratch! Come in, come in, mind the smoke!"
+   },
+   {
+    "stars": 3,
+    "text": "Ha! Faster than the herring run. I like you."
+   },
+   {
+    "stars": 2,
+    "text": "Bit knocked about, but so am I. Thank you!"
+   },
+   {
+    "stars": 2,
+    "text": "Good enough for Fog Point. Most things are."
+   },
+   {
+    "stars": 1,
+    "text": "Oh dear. Well, it smells the same, at least."
+   },
+   {
+    "stars": 0,
+    "text": "Did you carry it or did you row it here? Never mind. Never mind."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Greta gives you a twist of smoked herring for the road. \"Fuel,\" she says."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Greta tells you her mother smoked fish for Ragnar's mail boat crew, every crossing, for twenty years."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Greta carves your name on the smokehouse beam, beside the fishermen's. \"Now you're Fog Point.\""
+   }
+  ]
+ },
+ {
+  "district": "fogpoint",
+  "requires": "coast_road",
+  "id": "edvin_nets",
+  "name": "Edvin",
+  "title": "Greta's brother, who mends nets",
+  "homeSpawn": "edvin_home",
+  "likes": [
+   "heavy"
+  ],
+  "look": {
+   "hair": "#8a3a26",
+   "coat": "#3f5f6f",
+   "skin": "#eec2a0",
+   "hat": {
+    "id": "hat_beanie",
+    "colors": [
+     "#2f4f6f",
+     "#2f4f6f"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#8a3a26"
+    }
+   ],
+   "height": 1.1,
+   "build": 0.95,
+   "figure": "m",
+   "hairStyle": "short",
+   "face": {
+    "eyes": "sleepy",
+    "brows": "bushy",
+    "mouth": "flat",
+    "nose": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Mm. Good."
+   },
+   {
+    "stars": 3,
+    "text": "Dry, too. Thanks."
+   },
+   {
+    "stars": 2,
+    "text": "Fine. That's fine."
+   },
+   {
+    "stars": 2,
+    "text": "A knot or two. I can fix knots."
+   },
+   {
+    "stars": 1,
+    "text": "Mm. Torn."
+   },
+   {
+    "stars": 0,
+    "text": "...I'll mend it. I mend things."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Edvin shows you how to tie a reef knot without looking. You can nearly do it."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Edvin says, very quietly, that he and Greta keep a lamp in the loft window on foggy nights, for whoever is still out."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Edvin gives you a little net bag he made \"for parcels that wriggle\". It is very well made."
+   }
+  ]
+ },
+ {
+  "district": "fogpoint",
+  "requires": "coast_road",
+  "id": "maja_market",
+  "name": "Maja",
+  "title": "the fish seller",
+  "homeSpawn": "maja_home",
+  "likes": [
+   "cold",
+   "urgent"
+  ],
+  "look": {
+   "hair": "#2a2a2a",
+   "coat": "#d9506a",
+   "skin": "#c89878",
+   "hat": {
+    "id": "rainhat",
+    "colors": [
+     "#f2c14e",
+     "#f2c14e"
+    ]
+   },
+   "height": 0.94,
+   "build": 1.05,
+   "figure": "f",
+   "hairStyle": "curly",
+   "skirt": "#2f4f6f",
+   "face": {
+    "eyes": "wide",
+    "brows": "arched",
+    "mouth": "smile",
+    "lashes": true,
+    "lips": "#b0506a"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Fresh as the morning catch! Did you hear about the pastor's cat? Later. Later!"
+   },
+   {
+    "stars": 3,
+    "text": "Perfect! Now, what news from town?"
+   },
+   {
+    "stars": 2,
+    "text": "Not bad, not bad. Who dropped it? I won't tell. I'll tell everyone."
+   },
+   {
+    "stars": 2,
+    "text": "That'll sell."
+   },
+   {
+    "stars": 1,
+    "text": "Bruised. Like a three-day herring."
+   },
+   {
+    "stars": 0,
+    "text": "Oh, that's a story for the whole market."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Maja tells you which villager is secretly writing poems to whom. It's everyone. Everyone is writing poems."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Maja admits she started all the rumours about Ragnar herself, \"so people would keep saying his name.\""
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Maja saves you the best fish every morning, wrapped in yesterday's gossip."
+   }
+  ]
+ },
+ {
+  "district": "fogpoint",
+  "requires": "coast_road",
+  "id": "pastor_leo",
+  "name": "Leo",
+  "title": "the pastor",
+  "homeSpawn": "leo_home",
+  "likes": [
+   "secret",
+   "fragile"
+  ],
+  "look": {
+   "hair": "#d8d2c8",
+   "coat": "#1f1f2a",
+   "skin": "#e8c0a0",
+   "extras": [
+    {
+     "id": "glasses",
+     "color": "#3a3a3a"
+    }
+   ],
+   "height": 1.04,
+   "build": 0.9,
+   "figure": "m",
+   "hairStyle": "bald",
+   "face": {
+    "eyes": "smile",
+    "brows": "thin",
+    "mouth": "smile",
+    "nose": true,
+    "wrinkles": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Bless you, and bless your boots."
+   },
+   {
+    "stars": 3,
+    "text": "Right on the hour. The bell could learn from you."
+   },
+   {
+    "stars": 2,
+    "text": "A little weathered. Aren't we all."
+   },
+   {
+    "stars": 2,
+    "text": "Thank you, child. It arrived, and that is the miracle."
+   },
+   {
+    "stars": 1,
+    "text": "Hm. Patience is a virtue. So is padding."
+   },
+   {
+    "stars": 0,
+    "text": "I shall pray for it. And for whoever packed it."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Leo lets you ring the chapel bell at noon. Three villagers wave from their windows."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Leo shows you the chapel register: Ragnar signed it the night before he left, with a little drawing of a boat."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Leo writes a blessing for couriers and pins it in the bus shelter. Someone has added \"and their pets\"."
+   }
+  ]
+ },
+ {
+  "district": "fogpoint",
+  "requires": "coast_road",
+  "id": "torsti_light",
+  "name": "Torsti",
+  "title": "the old light-keeper",
+  "homeSpawn": "torsti_home",
+  "likes": [
+   "fragile",
+   "alive"
+  ],
+  "look": {
+   "hair": "#f0f0f0",
+   "coat": "#2f3f5f",
+   "skin": "#e0b090",
+   "hat": {
+    "id": "captain",
+    "colors": [
+     "#2f3f5f",
+     "#fffaf2"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#f0f0f0"
+    }
+   ],
+   "height": 0.98,
+   "build": 1.1,
+   "figure": "m",
+   "hairStyle": "short",
+   "face": {
+    "eyes": "narrow",
+    "brows": "bushy",
+    "mouth": "smirk",
+    "nose": true,
+    "wrinkles": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Steady hands. You'd have made a keeper."
+   },
+   {
+    "stars": 3,
+    "text": "Good. Cousin Aarne said you were sound."
+   },
+   {
+    "stars": 2,
+    "text": "A knock or two. The light took worse."
+   },
+   {
+    "stars": 2,
+    "text": "It'll do, it'll do."
+   },
+   {
+    "stars": 1,
+    "text": "Tch. In my day we carried things."
+   },
+   {
+    "stars": 0,
+    "text": "Well. I've seen worse wrecks. Not many."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Torsti lets you hold the old lens. It throws a tiny rainbow on his wall that he says has been there forty years."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Torsti tells you he and Aarne were boys together, racing up the town lighthouse stairs every evening."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Torsti gives you his old keeper's whistle. \"For fog,\" he says. \"You'll know when.\""
+   }
+  ]
+ },
+ {
+  "district": "fogpoint",
+  "requires": "coast_road",
+  "id": "tilda_point",
+  "name": "Tilda",
+  "title": "Torsti's granddaughter",
+  "homeSpawn": "tilda_home",
+  "likes": [
+   "alive",
+   "secret"
+  ],
+  "look": {
+   "hair": "#e8c878",
+   "coat": "#7a5ad9",
+   "skin": "#f6d8c0",
+   "hat": {
+    "id": "hat_beret",
+    "colors": [
+     "#f2c14e",
+     "#f2c14e"
+    ]
+   },
+   "height": 0.86,
+   "build": 0.92,
+   "figure": "f",
+   "hairStyle": "ponytail",
+   "skirt": "#4f3f7a",
+   "face": {
+    "eyes": "wide",
+    "brows": "arched",
+    "mouth": "grin",
+    "lashes": true,
+    "freckles": true,
+    "blush": true,
+    "lips": "#d9707a"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "From TOWN? Is it true there's a café? With cakes?"
+   },
+   {
+    "stars": 3,
+    "text": "You came on the bus? Or did you walk the whole coast? Both?!"
+   },
+   {
+    "stars": 2,
+    "text": "It's a bit squashed but I don't mind at all."
+   },
+   {
+    "stars": 2,
+    "text": "Thank you thank you!"
+   },
+   {
+    "stars": 1,
+    "text": "Oh. Well. It's still from town."
+   },
+   {
+    "stars": 0,
+    "text": "...Grandad says things break so you can mend them."
+   }
+  ],
+  "heartRewards": [
+   {
+    "hearts": 1,
+    "unlock": "story",
+    "text": "Tilda shows you her drawings of the town, made from postcards. The clock tower has a face."
+   },
+   {
+    "hearts": 3,
+    "unlock": "story",
+    "text": "Tilda tells you she wants to be a courier. She has already practised carrying a cabbage across the jetty."
+   },
+   {
+    "hearts": 5,
+    "unlock": "story",
+    "text": "Tilda draws you, with a parcel and a scarf, flying over Fog Point light. It goes on Torsti's mantelpiece."
+   }
+  ]
  }
 ]

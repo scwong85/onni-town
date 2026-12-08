@@ -113,6 +113,15 @@ export function parcelModels(p: Prims): Record<string, Build> {
       g.add(...book(p, '#2f5a5a', 0.4, 0.52, 0.12));
       g.add(solid(new THREE.TorusGeometry(0.08, 0.015, 6, 14).rotateX(Math.PI / 2), '#e0b040', [0, 0.125, 0]));
     },
+    smoked_herring: (g) => { g.add(box(0.6, 0.05, 0.36, '#c9a06a', 0.03)); for (const z of [-0.1, 0, 0.1]) g.add(solid(new THREE.SphereGeometry(0.1, 8, 6).scale(2.4, 0.6, 0.7), '#b07a3a', [0, 0.1, z])); },
+    net_bundle: (g) => { g.add(solid(new THREE.SphereGeometry(0.28, 10, 8).scale(1.3, 0.7, 1), '#5a8a7a', [0, 0.2, 0]), ball(0.06, '#e0b040', 0.36, 0.12), ball(0.06, '#e0b040', 0.33, -0.15, 0.1)); },
+    herring_crate: (g) => { g.add(box(1.2, 0.45, 0.6, '#8a6a4a', 0.23), box(1.22, 0.04, 0.62, '#6b4a3a', 0.46)); for (const x of [-0.35, 0, 0.35]) g.add(solid(new THREE.SphereGeometry(0.1, 8, 6).scale(2, 0.5, 0.8), '#c8d8e0', [x, 0.5, 0])); },
+    cloudberry_jam: (g) => { g.add(cyl(0.14, 0.24, '#f2a040', 0.12, -0.09), cyl(0.14, 0.24, '#f2a040', 0.12, 0.11), cyl(0.15, 0.05, '#f2e6c8', 0.26, -0.09), cyl(0.15, 0.05, '#f2e6c8', 0.26, 0.11)); },
+    tide_table: (g) => { g.add(box(0.5, 0.04, 0.36, '#e6eef2', 0.02), solid(new THREE.BoxGeometry(0.42, 0.01, 0.04), '#4a7a9a', [0, 0.045, -0.08]), solid(new THREE.BoxGeometry(0.3, 0.01, 0.04), '#4a7a9a', [0, 0.045, 0.04])); },
+    lamp_oil: (g) => { g.add(box(0.36, 0.44, 0.24, '#b03a30', 0.22), cyl(0.05, 0.1, '#4a4a5a', 0.49, 0.1), box(0.2, 0.04, 0.04, '#4a4a5a', 0.48, -0.06)); },
+    sealed_parcel: (g) => { g.add(box(0.46, 0.3, 0.34, '#c9a06a', 0.15), box(0.48, 0.02, 0.05, '#7a5a3a', 0.31)); g.add(solid(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 12), '#b03a48', [0, 0.32, 0])); },
+    keeper_oil: (g) => { g.add(cyl(0.18, 0.5, '#d0a030', 0.25), cyl(0.06, 0.12, '#3a3a4a', 0.56), solid(new THREE.TorusGeometry(0.1, 0.015, 6, 12), '#3a3a4a', [0, 0.62, 0])); },
+    paint_box: (g) => { g.add(box(0.5, 0.12, 0.34, '#9a6b48', 0.06)); for (const [x, c] of [[-0.15, '#d9506a'], [0, '#ffd166'], [0.15, '#6aa0c8']] as const) g.add(ball(0.05, c, 0.14, x)); },
     hilda_letter: (g) => {
       g.add(box(0.46, 0.06, 0.3, '#fff6e6', 0.05), box(0.47, 0.065, 0.05, '#9fc6e6', 0.05));
       g.add(solid(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 12), '#b03a48', [0.1, 0.09, 0]));

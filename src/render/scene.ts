@@ -20,6 +20,7 @@ import { Post } from './post';
 import { createSky } from './sky';
 import { styleById, type StyleDef } from './styles';
 import { buildTown } from './town';
+import { RegionStreamer } from './regions';
 import { Labels } from './labels';
 import { parcelBuilder } from './parcels';
 import { PetView } from './pets';
@@ -63,6 +64,8 @@ export interface RendererOptions {
   quality: 'high' | 'low';
   /** Device pixel ratio cap (phones render at a lower one). */
   maxPixelRatio?: number;
+  /** Phones and tablets: streamed regions load closer and unload sooner. */
+  mobile?: boolean;
 }
 
 /** Reads view state only; never mutates the sim. */
@@ -89,6 +92,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   scene.add(hemi, sun, sun.target);
   const sky = createSky(scene, hemi, sun, style);
   const town = buildTown(scene, kit, opts.assets, { shadows: high });
+  const streamer = new RegionStreamer(scene, kit, opts.assets, { shadows: high, mobile: opts.mobile });
+  // Sea fog: the day's weather sets a base (dressing.ts); Fog Point lives up to its name on top of that.
+  let baseFog = 1, regionFog = 1;
+  const fogSky = { setFogScale(k: number) { baseFog = k; } };
 
   const characters = new Map<number, Character>();
   const characterKeys = new Map<number, string>();
@@ -232,6 +239,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   resize();
 
   let time = 0;
+  // The post bus ride (M15): the view veils over while your courier is on board, and clears at the other stop.
+  const veil = document.createElement('div');
+  veil.id = 'bus-veil';
+  veil.innerHTML = '<span>🚌 On the post bus…</span>';
+  container.appendChild(veil);
   const focus = new THREE.Vector3();
   const projV = new THREE.Vector3();
   const todParam = Number(new URLSearchParams(location.search).get('tod'));
@@ -246,6 +258,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     },
     /** Draw calls and triangles of the last frame (dev hook). */
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries }),
+    /** Streamed regions and GPU memory (E2E hook). */
+    regions: () => ({ regions: streamer.info(), memory: { ...renderer.info.memory } }),
     setSeeThrough(on: boolean) { kit.occ.uOn.value = on ? 1 : 0; },
     get style() { return style; },
     onEvent(e: WorldEvent, state: ViewState) {
@@ -263,7 +277,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const pos = positions[i] ?? p.pos;
         present.add(p.id);
         const c = characterFor(p.id, p.look ?? {});
-        c.group.visible = true;
+        // On the post bus (M15): out of sight until it pulls in at the other stop.
+        c.group.visible = !p.ride;
         c.update(p, pos, dt);
         const sled = sledFor(p.id, p.look);
         sled.visible = p.mode === 'sledding';
@@ -277,14 +292,21 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         }
       });
       const me = state.players.findIndex((p) => p.id === localId);
+      veil.classList.toggle('on', Boolean(state.players[me]?.ride));
       const mp = positions[me] ?? state.players[me]?.pos;
       if (mp) focus.set(mp.x, mp.y, mp.z);
+      const restored = state.plan?.restored ?? [];
       const glow = sky.update(forcedTod ?? dayFraction(state.tick, state.day.dayLength), focus, follow.camera, dt);
       kit.setGlow(glow);
       kit.occ.uCam.value.copy(follow.camera.position);
       kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
       town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined);
-      dressing.setPlan(state.plan, sky);
+      dressing.setPlan(state.plan, fogSky);
+      streamer.setFogLight(restored.includes('fog_light'));
+      streamer.update(dt, focus);
+      const wantFog = streamer.inside(focus.x, focus.z) === 'fogpoint' ? (restored.includes('fog_light') ? 0.8 : 0.6) : 1;
+      regionFog += (wantFog - regionFog) * Math.min(1, dt * 0.8);
+      sky.setFogScale(baseFog * regionFog);
       dressing.update(dt, time, focus);
       for (const v of petViews.values()) v.group.visible = false;
       sniff.visible = false;
@@ -307,7 +329,6 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           }
         }
       }
-      const restored = state.plan?.restored ?? [];
       for (const [id, c] of characters) if (!present.has(id)) c.group.visible = false;
       for (const [id, t] of trails) if (!present.has(id)) t.visible = false;
       const meP = state.players.find((p) => p.id === localId);
@@ -434,9 +455,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       for (const sp of visitSpots) {
         const o = spotFor(sp);
         o.visible = true;
-        const bob = sp.item === 'letterbox' ? 0 : 0.12 + Math.sin(time * 2.4 + sp.pos[0]) * 0.08;
+        const still = sp.item === 'letterbox' || sp.item === 'mark';
+        const bob = still ? 0 : 0.12 + Math.sin(time * 2.4 + sp.pos[0]) * 0.08;
         o.position.y = sp.pos[1] + bob;
-        if (sp.item !== 'letterbox') o.rotation.y = time * 0.8;
+        if (!still) o.rotation.y = time * 0.8;
         const d = Math.hypot(sp.pos[0] - focus.x, sp.pos[2] - focus.z);
         if (d < 45 && d > 2) labels.show(`spot-${sp.key}`, { x: sp.pos[0], y: sp.pos[1] + 1.7, z: sp.pos[2] }, VISIT_ICONS[sp.item], '', 'quest');
       }
@@ -491,9 +513,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       for (const pr of state.parcels) {
         let mesh = parcelMeshes.get(pr.uid);
         if (!mesh) { mesh = makeParcel(pr.defId); parcelMeshes.set(pr.uid, mesh); scene.add(mesh); }
-        mesh.visible = !pr.delivered;
         const a = pr.holder === null ? undefined : state.players.find((p) => p.id === pr.holder);
         const b = pr.holder2 === null ? undefined : state.players.find((p) => p.id === pr.holder2);
+        mesh.visible = !pr.delivered && !(a?.ride || b?.ride);
         mesh.rotation.set(0, 0, 0);
         mesh.scale.setScalar(1);
         if (a && b) {
@@ -575,8 +597,7 @@ const parts = (kit: Kit, g: THREE.Group): PartFn => (geo, hex, x, y, z) => {
   return m;
 };
 
-/** The corgi: long, low, big ears, built from primitives. */
-const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿' };
+const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿', mark: '🪨' };
 
 /** A quest's spot to visit: a red letterbox on a post, or a flower, shell, feather or sprig to pick up. */
 function makeVisitItem(kit: Kit, item: VisitItem): THREE.Group {
@@ -598,6 +619,11 @@ function makeVisitItem(kit: Kit, item: VisitItem): THREE.Group {
     add(new THREE.SphereGeometry(0.07, 6, 5), '#ffd166', 0, 0.58, 0);
   } else if (item === 'shell') {
     add(new THREE.ConeGeometry(0.2, 0.22, 7).rotateX(-Math.PI / 2.6), '#f2c6b8', 0, 0.12, 0);
+  } else if (item === 'mark') {
+    // Ragnar's mark (M15): a stone with a carved envelope and an arrow pointing along an old route.
+    add(new THREE.DodecahedronGeometry(0.42, 0).scale(1, 0.75, 0.8), '#9a958c', 0, 0.3, 0);
+    add(new THREE.BoxGeometry(0.34, 0.22, 0.04), '#e8e2d4', 0, 0.38, 0.33);
+    add(new THREE.ConeGeometry(0.06, 0.16, 3).rotateZ(-Math.PI / 2), '#d9506a', 0.26, 0.38, 0.33);
   } else if (item === 'feather') {
     add(new THREE.SphereGeometry(0.2, 6, 4).scale(0.25, 0.06, 1), '#f4f4f0', 0, 0.12, 0);
     add(new THREE.CylinderGeometry(0.01, 0.01, 0.42, 4).rotateX(Math.PI / 2), '#b8b0a0', 0, 0.12, 0);

@@ -349,6 +349,100 @@
   "recipient": "olli_ferry"
  },
  {
+  "id": "smoked_herring",
+  "name": "Smoked herring",
+  "senders": [
+   "greta_smoke"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "startTemp": 0.9,
+  "driftSeconds": 70,
+  "requires": "coast_road"
+ },
+ {
+  "id": "net_bundle",
+  "name": "Net bundle",
+  "senders": [
+   "edvin_nets"
+  ],
+  "size": "medium",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "coast_road"
+ },
+ {
+  "id": "herring_crate",
+  "name": "Crate of herring",
+  "senders": [
+   "maja_market",
+   "greta_smoke"
+  ],
+  "size": "duo",
+  "traits": [
+   "heavy",
+   "cold"
+  ],
+  "model": "",
+  "weight": 1,
+  "startTemp": 0,
+  "driftSeconds": 100,
+  "requires": "coast_road"
+ },
+ {
+  "id": "cloudberry_jam",
+  "name": "Cloudberry jam",
+  "senders": [
+   "tilda_point",
+   "greta_smoke"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "coast_road"
+ },
+ {
+  "id": "tide_table",
+  "name": "Tide table",
+  "senders": [
+   "torsti_light",
+   "pastor_leo"
+  ],
+  "size": "small",
+  "traits": [
+   "urgent"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "coast_road"
+ },
+ {
+  "id": "lamp_oil",
+  "name": "Lamp oil",
+  "senders": [
+   "aarne_keeper",
+   "halla_post"
+  ],
+  "size": "medium",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "fog_light",
+  "recipient": "torsti_light"
+ },
+ {
   "id": "rank_letter",
   "name": "Rank test letter",
   "senders": [
@@ -472,6 +566,42 @@
   "senders": [],
   "size": "small",
   "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "sealed_parcel",
+  "name": "Ragnar's sealed parcel",
+  "senders": [],
+  "size": "small",
+  "traits": [
+   "secret"
+  ],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "keeper_oil",
+  "name": "Aarne's best lamp oil",
+  "senders": [],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "paint_box",
+  "name": "Meri's old paint box",
+  "senders": [],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
   "model": "",
   "weight": 0,
   "special": "quest"

@@ -227,6 +227,12 @@ bool occluded(vec3 p) {
     return m;
   }
 
+  /** Forget an outline material whose meshes were disposed (streamed regions unload, render/regions.ts). */
+  releaseOutline(m: THREE.Material): void {
+    const i = this.outlines.findIndex((o) => o.mat === m);
+    if (i >= 0) this.outlines.splice(i, 1);
+  }
+
   /** Smooth-normal copy of a geometry for the inverted-hull outline (hard edges would otherwise leave gaps). */
   hull(geo: THREE.BufferGeometry): THREE.BufferGeometry {
     let h = this.hullCache.get(geo);

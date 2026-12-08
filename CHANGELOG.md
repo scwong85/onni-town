@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-08 — M15 Streamed regions: Fog Point
+Plan `docs/plans/M15-regions.md` (with an "As built" section). Agreed at review: the coast road needs rank 3, 80 Warmth and the end of Hilda's story; a free post bus costing 20 s of day time; the full village.
+- Regions: the world grows past the town. A region's ground and colliders are always in the sim (host, guests and bots never wait). Only its meshes stream: a silhouette from afar, loaded within 150 m of the village (110 m on phones) one 32 m tile per frame, and disposed again past 250 m (180 m).
+- Fog Point, a fishing village up the coast road: harbour, breakwater, smokehouse, net loft, fish market, chapel and Fog Point light (`fogpoint.glb`, 225 KB, from `tools/blender/fogpoint.py`). Thicker fog there.
+- Six villagers (Greta, Edvin, Maja, Leo, Torsti, Tilda) with routines, chats and pair chats. Six parcels and three quest parcels, each with a model. Far mail between town and village pays ×1.5 tips and gets 120 s more when it has a due time.
+- The chandlery: oilskins, sea boots, a sou'wester, a cable-knit and a net satchel.
+- Restorations: the coast road (under "Routes" on the board) and Fog Point light (rank 4), which burns at night with a beam and thins the fog.
+- Torsti's story, chapter 2: Ragnar's three marks, Leo's sealed parcel to Hilda, the lamp oil, and the letter under the lens. Plus two odd jobs.
+- Post bus: Interact at a stop; you ride 20 s and get off at the other stop with your parcel and your pets. Protocol v11 (a riding flag). No save change.
+- The map shows the village when you are there; the results list far-mail tips.
+- Tests: 230 Vitest (new `m15-regions.test.ts`: region data, gating, the gate wall, far mail, a cross-region bot delivery, the bus, host and guest colliders hash the same online, Torsti's first quest) and 38 Playwright (walk the road into the village: frame times, the region streaming in, memory freed past the unload line, the bus home).
+- Not verified by me: frame times on a real GPU and a phone, and how the 20 s bus feels against walking the road.
+
 ## 2026-12-08 — Play-test fixes after M14
 Plan `docs/plans/playtest-M14-fixes.md` (with an "As built" section), from the user's play test after M14. The roadmap gains "After M15: replay value once everything is open".
 - With the cart (or a one-hand parcel), Interact talks to townsfolk and shops again.

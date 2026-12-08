@@ -57,7 +57,7 @@ describe('M14 quest content', () => {
       for (const st of q.steps) {
         expect(Boolean(st.carry) || Boolean(st.visit) || Boolean(st.back)).toBe(true);
         if (st.carry) { expect(ids.has(st.carry.from)).toBe(true); expect(ids.has(st.carry.to)).toBe(true); }
-        if (st.visit) expect(st.visit.spots.length).toBeGreaterThanOrEqual(3);
+        if (st.visit) expect(st.visit.spots.length).toBeGreaterThanOrEqual(q.kind === 'story' ? 1 : 3);
       }
       if (q.when?.after) expect(getQuestDef(q.when.after)).toBeTruthy();
     }

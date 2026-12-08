@@ -10,6 +10,8 @@ const CSS = `
 .stars { color:#f2a65a; letter-spacing:2px; } .stars .off { color:#c9ccd3; }
 .row { display:flex; justify-content:space-between; gap:24px; margin:4px 0; }
 #hud-clock { right:16px; top:14px; width:96px; height:56px; z-index:10; }
+#bus-veil { position:fixed; inset:0; z-index:8; pointer-events:none; opacity:0; transition:opacity .6s; background:radial-gradient(circle, rgba(232,238,242,.75), rgba(200,214,224,.96)); display:flex; align-items:center; justify-content:center; font:600 22px/1.2 system-ui, sans-serif; color:#3a4a5a; }
+#bus-veil.on { opacity:1; }
 #prompt { left:16px; bottom:56px; background:var(--card); padding:8px 16px; border-radius:12px; font-size:17px; z-index:16; display:none; max-width:min(340px, 28vw); box-shadow:0 4px 16px rgba(51,65,92,.2); }
 #style-toast { left:50%; top:14px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; font-size:14px; z-index:30; max-width:min(560px,90vw); text-align:center; opacity:0; transition:opacity .4s; pointer-events:none; }
 #style-toast.show { opacity:1; }

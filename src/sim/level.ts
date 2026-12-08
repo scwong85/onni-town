@@ -1,5 +1,6 @@
 import data from '../data/testIsland.json';
 import town from '../data/town.json';
+import fogpoint from '../data/regions/fogpoint.json';
 
 export interface Box {
   pos: [number, number, number]; size: [number, number, number]; color: string;
@@ -9,6 +10,8 @@ export interface Box {
   hidden?: boolean;
   /** Drawn only: no collision (paths, kerbs). */
   visual?: boolean;
+  /** Part of a streamed region (M15): the renderer draws it with the region, not with the town. */
+  region?: string;
 }
 export interface NpcPlacement {
   id: string;
@@ -42,6 +45,8 @@ export interface Level {
   shortcuts: Record<string, { name: string; boxes: Box[] }>;
   /** Walkable boxes a restoration project adds (the ferry pier). */
   projectBoxes: Record<string, Box[]>;
+  /** Post bus stops (M15 fast travel): x, y, z and rotation in degrees, by the region they are in. */
+  busStops: Record<string, [number, number, number, number]>;
 }
 export interface Zone { pos: [number, number, number]; size: [number, number, number] }
 export interface District {
@@ -51,12 +56,16 @@ export interface District {
   gates: [number, number, number, number, number?][];
   /** What is inside, for the sign at the gate. */
   inside?: string;
+  /** A restoration (a route, M15) that must be done before the district opens, as well as the rank. */
+  requires?: string;
 }
 
-export type DistrictId = 'harbour' | 'oldtown' | 'hill' | 'cliffs' | 'island';
+export type DistrictId = 'harbour' | 'oldtown' | 'hill' | 'cliffs' | 'island' | 'fogpoint';
+/** North of this line is the Fog Point region (M15): the coast road and the fishing village. */
+export const FOG_Z = -112;
 /** Which district a position is in (by area). */
 export const districtAt = (x: number, z: number): DistrictId =>
-  x > 50 ? 'hill' : x < -50 ? 'cliffs' : z > 50 ? 'island' : z < -22.4 ? 'oldtown' : 'harbour';
+  z < FOG_Z ? 'fogpoint' : x > 50 ? 'hill' : x < -50 ? 'cliffs' : z > 50 ? 'island' : z < -22.4 ? 'oldtown' : 'harbour';
 
 export const inZone = (z: Zone, p: { x: number; y: number; z: number }): boolean =>
   Math.abs(p.x - z.pos[0]) <= z.size[0] / 2 && Math.abs(p.y - z.pos[1]) <= z.size[1] / 2 && Math.abs(p.z - z.pos[2]) <= z.size[2] / 2;
@@ -66,11 +75,35 @@ const colliders: Box[] = (town.colliders as { pos: number[]; size: number[] }[])
   pos: c.pos as Box['pos'], size: c.size as Box['size'], color: '#000000', hidden: true,
 }));
 
-/** Walkable level: the test island plus hidden colliders for buildings and props (see tools/layout.py). */
-export const level: Level = { ...base, boxes: [...base.boxes, ...colliders] };
+/**
+ * A streamed region (M15): its own boxes, colliders and props, in world space. The sim always has its colliders
+ * (small, bundled with the code), so host and guests agree without loading meshes; the renderer streams the meshes.
+ */
+export interface RegionData {
+  id: string;
+  /** minX, minZ, maxX, maxZ. */
+  bounds: [number, number, number, number];
+  boxes: Box[];
+  props: { type: string; pos: [number, number, number]; rot: number; scale: number }[];
+  colliders: { pos: number[]; size: number[]; step?: boolean }[];
+  emitters: number[][];
+  /** Grass tufts and flowers: x, z, kind (0 tuft, 1 flower), colour. */
+  scatter: number[][];
+}
+export const regions: RegionData[] = [fogpoint as unknown as RegionData];
+/** Which streamed region a position is in, if any. */
+export const regionAt = (x: number, z: number): string | null => (z < FOG_Z ? 'fogpoint' : null);
+
+const regionBoxes: Box[] = regions.flatMap((r) => [
+  ...r.boxes.map((b) => ({ ...b, region: r.id })),
+  ...r.colliders.map((c) => ({ pos: c.pos as Box['pos'], size: c.size as Box['size'], color: '#000000', hidden: true, region: r.id })),
+]);
+
+/** Walkable level: the test island plus hidden colliders for buildings and props (see tools/layout.py), and every region. */
+export const level: Level = { ...base, boxes: [...base.boxes, ...colliders, ...regionBoxes] };
 
 /** The playable area, for clamping things like seagull hops. */
-export const BOUNDS = { minX: -98, maxX: 98, minZ: -108, maxZ: 100 } as const;
+export const BOUNDS = { minX: -100, maxX: 98, minZ: -390, maxZ: 100 } as const;
 
 /** Falling below this height means the canal/void: players respawn, parcels return to their spawn. */
 export const VOID_Y = -3;

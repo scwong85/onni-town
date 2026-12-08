@@ -34,5 +34,17 @@
    -44
   ],
   "rot": 90
+ },
+ {
+  "id": "chandlery",
+  "name": "The chandlery",
+  "icon": "⚓",
+  "blurb": "Sea gear and oilskins, from the fishermen's own supplier.",
+  "counter": [
+   -34,
+   0,
+   -290
+  ],
+  "rot": 90
  }
 ]

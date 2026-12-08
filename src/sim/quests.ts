@@ -9,7 +9,7 @@ import type { Vec3 } from './types';
  * world.ts runs them (offers in chats, quest parcels, spots to visit, rewards). Content: src/data/quests.json.
  */
 export type QuestKind = 'favour' | 'lost' | 'round' | 'gather' | 'story';
-export type VisitItem = 'letterbox' | 'flower' | 'shell' | 'feather' | 'herb';
+export type VisitItem = 'letterbox' | 'flower' | 'shell' | 'feather' | 'herb' | 'mark';
 export interface QuestStep {
   /** For the quest log. */
   say: string;

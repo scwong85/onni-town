@@ -1893,6 +1893,346 @@
    "lines": [
     "Good day! Do keep your eyes up, courier. The sky is full of news."
    ]
+  },
+  {
+   "id": "greta_smoking",
+   "npc": "greta_smoke",
+   "when": {
+    "doing": [
+     "smoking herring",
+     "hanging fish to smoke"
+    ]
+   },
+   "lines": [
+    "Alder wood, that's the secret. Alder and patience and not opening the door every five minutes, Edvin.",
+    "He opens the door every five minutes."
+   ],
+   "choices": [
+    {
+     "text": "Can I have a look inside?",
+     "reply": "Ha! Smoke in your eyes and herring in your hair for a week. Go on then, quick look.",
+     "good": true
+    },
+    {
+     "text": "Smells strong.",
+     "reply": "That's the smell of money, dear. Fog Point money."
+    }
+   ]
+  },
+  {
+   "id": "greta_boats",
+   "npc": "greta_smoke",
+   "when": {
+    "doing": [
+     "watching for the boats"
+    ]
+   },
+   "lines": [
+    "Three boats out this morning. I count them out and I count them in. Always have."
+   ]
+  },
+  {
+   "id": "greta_heart",
+   "npc": "greta_smoke",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "My mother said the mail boat always stopped here first, for herring. Then it went on to town smelling of smoke.",
+    "Town folk used to say they could smell the post coming."
+   ]
+  },
+  {
+   "id": "greta_hello",
+   "npc": "greta_smoke",
+   "lines": [
+    "Look who's walked up the coast! Hungry, {name}? You're always hungry, couriers."
+   ]
+  },
+  {
+   "id": "edvin_nets",
+   "npc": "edvin_nets",
+   "when": {
+    "doing": [
+     "mending nets"
+    ]
+   },
+   "lines": [
+    "Mm. Holes.",
+    "...Fish go through holes. So I mend them."
+   ],
+   "choices": [
+    {
+     "text": "Can you show me a knot?",
+     "reply": "Mm. Over, under, through. ...Again. Good.",
+     "good": true
+    },
+    {
+     "text": "Sounds boring.",
+     "reply": "...It's quiet. Quiet's good."
+    }
+   ]
+  },
+  {
+   "id": "edvin_fishing",
+   "npc": "edvin_nets",
+   "when": {
+    "doing": [
+     "fishing off the breakwater"
+    ]
+   },
+   "lines": [
+    "Fishing off the breakwater. Greta says I'm hiding.",
+    "...I am hiding. Don't tell her."
+   ]
+  },
+  {
+   "id": "edvin_heart",
+   "npc": "edvin_nets",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "Ragnar gave me my first net needle. Bone. I still use it.",
+    "He said a courier and a net-mender do the same job. Keep things from falling through."
+   ]
+  },
+  {
+   "id": "edvin_hello",
+   "npc": "edvin_nets",
+   "lines": [
+    "Mm. {name}."
+   ]
+  },
+  {
+   "id": "maja_selling",
+   "npc": "maja_market",
+   "when": {
+    "doing": [
+     "selling fish"
+    ]
+   },
+   "lines": [
+    "Herring! Cod! Gossip! Two for one on gossip today, {name}.",
+    "Did you hear Tilda wants to be a courier? She practises with a cabbage."
+   ],
+   "choices": [
+    {
+     "text": "Tell me more gossip.",
+     "reply": "Pastor Leo sings to his cat. In Latin. The cat prefers Finnish.",
+     "good": true
+    },
+    {
+     "text": "Just the fish, thanks.",
+     "reply": "Boring! Here, the freshest. Tell your town friends."
+    }
+   ]
+  },
+  {
+   "id": "maja_boats",
+   "npc": "maja_market",
+   "when": {
+    "doing": [
+     "buying from the boats"
+    ]
+   },
+   "lines": [
+    "The boats are in! First pick of the catch goes to me, and the first pick of the news."
+   ]
+  },
+  {
+   "id": "maja_fog",
+   "npc": "maja_market",
+   "when": {
+    "weather": [
+     "fog"
+    ]
+   },
+   "lines": [
+    "Fog day. Can't see the boats, can't see the gossip coming. Terrible for business."
+   ]
+  },
+  {
+   "id": "maja_hello",
+   "npc": "maja_market",
+   "lines": [
+    "{name}! What's the news from town? Don't leave anything out."
+   ]
+  },
+  {
+   "id": "leo_sweeping",
+   "npc": "pastor_leo",
+   "when": {
+    "doing": [
+     "sweeping the chapel steps"
+    ]
+   },
+   "lines": [
+    "Sand blows in every night, and every morning I sweep it out. The sea and I have an understanding."
+   ],
+   "choices": [
+    {
+     "text": "Can I help?",
+     "reply": "Bless you. Here, the corner by the door. The sea likes that corner.",
+     "good": true
+    },
+    {
+     "text": "Seems endless.",
+     "reply": "It is. That's rather the point of it."
+    }
+   ]
+  },
+  {
+   "id": "leo_sea",
+   "npc": "pastor_leo",
+   "when": {
+    "doing": [
+     "looking out to sea"
+    ]
+   },
+   "lines": [
+    "I come up here to think. Mostly I think about lunch.",
+    "Don't tell the parish."
+   ]
+  },
+  {
+   "id": "leo_heart",
+   "npc": "pastor_leo",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "Forty years I've kept a parcel for a man who said he'd be back by midsummer.",
+    "Faith is a long wait, child. So is the post."
+   ]
+  },
+  {
+   "id": "leo_hello",
+   "npc": "pastor_leo",
+   "lines": [
+    "Peace be with you, {name}. And with your parcels."
+   ]
+  },
+  {
+   "id": "torsti_light",
+   "npc": "torsti_light",
+   "when": {
+    "doing": [
+     "looking out at his dark light"
+    ]
+   },
+   "lines": [
+    "Look at her. Dark forty years. Still the finest light on the coast, dark or not."
+   ],
+   "choices": [
+    {
+     "text": "We could light it again.",
+     "reply": "...Could we now. Could we.",
+     "good": true
+    },
+    {
+     "text": "It looks old.",
+     "reply": "Old? I'm old. She's just resting."
+    }
+   ]
+  },
+  {
+   "id": "torsti_lamp",
+   "npc": "torsti_light",
+   "when": {
+    "doing": [
+     "tending the lamp",
+     "lighting the lamp for the night"
+    ]
+   },
+   "lines": [
+    "Trim the wick, polish the glass, wind the clock. Same as before. My hands remembered before I did."
+   ]
+  },
+  {
+   "id": "torsti_lens",
+   "npc": "torsti_light",
+   "when": {
+    "doing": [
+     "polishing an old lens"
+    ]
+   },
+   "lines": [
+    "Polishing a lens with no lamp behind it. Habit. Or hope. Same thing at my age."
+   ]
+  },
+  {
+   "id": "torsti_heart",
+   "npc": "torsti_light",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "Aarne and I raced up the town lighthouse every night as boys. He always won.",
+    "Then he got the town light and I got this one. I think I won, in the end."
+   ]
+  },
+  {
+   "id": "torsti_hello",
+   "npc": "torsti_light",
+   "lines": [
+    "Mind the causeway, {name}. Slippery as a herring."
+   ]
+  },
+  {
+   "id": "tilda_bus",
+   "npc": "tilda_point",
+   "when": {
+    "doing": [
+     "waiting for the post bus"
+    ]
+   },
+   "lines": [
+    "The bus comes and goes and comes and goes. One day I'm getting ON it.",
+    "Grandad says when I'm twelve. I'm eleven and three quarters."
+   ],
+   "choices": [
+    {
+     "text": "Nearly there!",
+     "reply": "Nearly there! Three months! Ninety-one days!",
+     "good": true
+    },
+    {
+     "text": "Town's not that exciting.",
+     "reply": "Not exciting?! There's a CAFÉ. And a clock with a FACE."
+    }
+   ]
+  },
+  {
+   "id": "tilda_painting",
+   "npc": "tilda_point",
+   "when": {
+    "doing": [
+     "painting the bay"
+    ]
+   },
+   "lines": [
+    "I'm painting the bay. It's mostly grey. I'm adding pink.",
+    "Saga in town says everything's better with pink. I've never met her but I agree."
+   ]
+  },
+  {
+   "id": "tilda_heart",
+   "npc": "tilda_point",
+   "when": {
+    "hearts": 3
+   },
+   "lines": [
+    "When I'm a courier I'll run the coast road every day and know everyone's name in both places.",
+    "...Can you teach me to throw a parcel? Grandad says no."
+   ]
+  },
+  {
+   "id": "tilda_hello",
+   "npc": "tilda_point",
+   "lines": [
+    "Hi {name}! Did you come on the bus? What's it like inside? Are the seats soft?"
+   ]
   }
  ],
  "gossip": [
@@ -2054,6 +2394,68 @@
     [
      "a",
      "Progress!"
+    ]
+   ]
+  },
+  {
+   "a": "greta_smoke",
+   "b": "maja_market",
+   "lines": [
+    [
+     "b",
+     "Three herring for a secret, Greta."
+    ],
+    [
+     "a",
+     "You haven't got a secret."
+    ],
+    [
+     "b",
+     "I've got yours."
+    ],
+    [
+     "a",
+     "...Four herring."
+    ]
+   ]
+  },
+  {
+   "a": "pastor_leo",
+   "b": "tilda_point",
+   "lines": [
+    [
+     "b",
+     "Pastor, can paintings go to heaven?"
+    ],
+    [
+     "a",
+     "The good ones, I expect."
+    ],
+    [
+     "b",
+     "Mine are mostly pink."
+    ],
+    [
+     "a",
+     "Then certainly."
+    ]
+   ]
+  },
+  {
+   "a": "greta_smoke",
+   "b": "edvin_nets",
+   "lines": [
+    [
+     "a",
+     "You opened the door again."
+    ],
+    [
+     "b",
+     "...Mm."
+    ],
+    [
+     "a",
+     "The herring knows, Edvin. The herring always knows."
     ]
    ]
   }

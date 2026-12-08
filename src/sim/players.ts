@@ -142,6 +142,9 @@ export interface PlayerState {
   heard: string[];
   /** Tick the last dialogue closed (a quick extra Interact shouldn't start a chat). */
   sceneEnd: number;
+  /** On the post bus (M15): ticks left of the ride (0: not riding) and the stop it goes to. */
+  ride: number;
+  rideTo: string;
   /** Quests under way (M14), quests finished on earlier days (from the save), and finished or turned down today. */
   quests: QuestProgress[];
   questsDone: string[];
@@ -156,7 +159,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     buttonsPrev: 0, landed: 0, scene: null,
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
     airJumpUsed: false, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false,
-    heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000,
+    heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
     quests: [], questsDone: [], questsToday: [],
   };
 }

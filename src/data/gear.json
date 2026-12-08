@@ -101,5 +101,35 @@
     "value": 1
    }
   ]
+ },
+ {
+  "id": "oilskins",
+  "name": "Oilskins",
+  "blurb": "Spray rolls off: hot and cold parcels keep their temperature longer.",
+  "cost": 700,
+  "rank": 3,
+  "shop": "chandlery",
+  "effects": [
+   {
+    "stat": "drift",
+    "op": "mul",
+    "value": 0.85
+   }
+  ]
+ },
+ {
+  "id": "sea_boots",
+  "name": "Sea boots",
+  "blurb": "Steady on wet stones: heavy loads slow you less.",
+  "cost": 800,
+  "rank": 3,
+  "shop": "chandlery",
+  "effects": [
+   {
+    "stat": "heavy",
+    "op": "mul",
+    "value": 1.15
+   }
+  ]
  }
 ]

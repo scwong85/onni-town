@@ -113,7 +113,7 @@ async function boot() {
   // Phones and tablets skip post-processing and shadows and render at most 1.5x DPR (`?fx=1` forces them on).
   const quality = params.get('fx') === '1' || (!e2e && !touch && params.get('fx') !== '0') ? 'high' : 'low';
   const savedStyle = params.get('style') ?? localStorage.getItem('onni.style') ?? DEFAULT_STYLE;
-  const renderer = createRenderer(document.body, { assets, style: savedStyle, quality, maxPixelRatio: touch ? 1.5 : 2 });
+  const renderer = createRenderer(document.body, { assets, style: savedStyle, quality, maxPixelRatio: touch ? 1.5 : 2, mobile: touch });
   const input = new InputManager();
   const stored = loadSettings({ freeCam: false, seeThrough: true, style: savedStyle, volume: 0.6 });
   const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
@@ -218,6 +218,8 @@ async function boot() {
     (window as unknown as Record<string, unknown>).__onni = {
       session, input, fps: 0,
       renderInfo: () => renderer.stats(),
+      /** Streamed regions (M15): state per region and GPU memory. */
+      regions: () => renderer.regions(),
       set onTick(f: (() => void) | null) { onTick = f; },
       camera: () => ({ yaw: renderer.follow.yawTarget, free: renderer.follow.free, locked: document.pointerLockElement === canvas }),
       get world() { return host?.world; },
