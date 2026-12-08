@@ -46,23 +46,84 @@ const book = (p: Prims, cover: string, w: number, d: number, h: number, band?: s
 export function parcelModels(p: Prims): Record<string, Build> {
   const { solid, box, cyl, ball } = p;
   return {
-    ice_cream: (g) => { g.add(box(0.42, 0.34, 0.42, '#bfe3f2', 0.17), ball(0.14, '#f7c6d9', 0.42, -0.06), ball(0.13, '#fff1dc', 0.44, 0.08)); },
-    flowers: (g) => { g.add(solid(new THREE.ConeGeometry(0.2, 0.5, 10).rotateX(Math.PI), '#9fd4a0', [0, 0.25, 0]), ball(0.1, '#f28fa5', 0.55, -0.08), ball(0.1, '#ffd166', 0.58, 0.07), ball(0.09, '#b9a3e6', 0.52, 0, 0.09)); },
+    ice_cream: (g) => {
+      // A waffle cone in a little card stand, two scoops and a cherry.
+      g.add(box(0.36, 0.08, 0.36, '#bfe3f2', 0.04));
+      g.add(solid(new THREE.ConeGeometry(0.13, 0.42, 12).rotateX(Math.PI), '#d9a35a', [0, 0.29, 0]));
+      g.add(ball(0.14, '#f7c6d9', 0.54), ball(0.12, '#fff1dc', 0.71), ball(0.04, '#d9343f', 0.84));
+      g.add(solid(new THREE.SphereGeometry(0.05, 8, 6).scale(1, 1.6, 1), '#f7c6d9', [0.1, 0.47, 0.06]));
+    },
+    flowers: (g) => {
+      // Brown paper around green stems and leaves, a ribbon, and a crown of flowers.
+      g.add(solid(new THREE.CylinderGeometry(0.22, 0.07, 0.45, 10, 1, true), '#e2c89a', [0, 0.25, 0]));
+      for (const [x, z] of [[-0.05, 0], [0.05, 0.02], [0, -0.05]] as const) g.add(cyl(0.015, 0.3, '#5a9a4a', 0.12, x, z));
+      g.add(solid(new THREE.TorusGeometry(0.1, 0.025, 6, 14).rotateX(Math.PI / 2), '#d9506a', [0, 0.2, 0]));
+      for (const [x, z, a] of [[-0.18, 0.05, 0.6], [0.17, -0.05, -0.6], [0.02, 0.18, 0.4]] as const) {
+        g.add(solid(new THREE.SphereGeometry(0.09, 8, 6).scale(1.6, 0.3, 0.7).rotateZ(a), '#6aa84f', [x, 0.5, z]));
+      }
+      const heads: [number, number, number, string][] = [[0, 0.58, 0, '#ffd166'], [-0.11, 0.53, 0.05, '#f28fa5'], [0.11, 0.54, 0.04, '#b9a3e6'], [0.05, 0.55, -0.1, '#ff8a6a'], [-0.06, 0.55, -0.1, '#fffaf0']];
+      for (const [x, y, z, c] of heads) g.add(ball(0.065, c, y, x, z), ball(0.025, '#f2a040', y + 0.06, x, z));
+    },
     fish: (g) => { g.add(box(0.8, 0.22, 0.4, '#d9e8ef', 0.11), solid(new THREE.SphereGeometry(0.2, 10, 8).scale(1.6, 0.6, 0.7), '#8fb0c8', [0, 0.32, 0])); },
     bread: (g) => { g.add(solid(new THREE.SphereGeometry(0.22, 12, 8).scale(1.5, 0.7, 0.9), '#d99a5a', [0, 0.15, 0]), box(0.5, 0.05, 0.3, '#fff6e6', 0.03)); },
-    coffee: (g) => { g.add(cyl(0.12, 0.26, '#fff1dc', 0.13, -0.1), cyl(0.12, 0.26, '#fff1dc', 0.13, 0.12), box(0.5, 0.04, 0.3, '#9a6b48', 0.02)); },
-    cello: (g) => { g.add(solid(new THREE.SphereGeometry(0.4, 14, 10).scale(1.8, 0.45, 1), '#b0643a', [0, 0.3, 0]), box(1.4, 0.12, 0.12, '#5a3f32', 0.38, 0.7)); },
+    coffee: (g) => {
+      // Two takeaway cups with sleeves and lids in a card tray.
+      g.add(box(0.5, 0.06, 0.3, '#c9a06a', 0.03));
+      for (const x of [-0.12, 0.12]) {
+        g.add(solid(new THREE.CylinderGeometry(0.1, 0.08, 0.28, 14), '#fffaf0', [x, 0.2, 0]), solid(new THREE.CylinderGeometry(0.097, 0.088, 0.1, 14), '#9a6b48', [x, 0.2, 0]));
+        g.add(cyl(0.105, 0.04, '#3a2a22', 0.36, x), cyl(0.02, 0.03, '#3a2a22', 0.39, x + 0.05));
+      }
+      g.add(ball(0.04, '#ffffff', 0.47, -0.1), ball(0.03, '#ffffff', 0.54, -0.08));
+    },
+    cello: (g) => {
+      // A cello standing on its endpin: two bouts and a waist, the fingerboard, strings, bridge and scroll.
+      const c = new THREE.Group();
+      c.add(solid(new THREE.SphereGeometry(0.38, 16, 10).scale(1.05, 0.3, 1), '#b0643a', [-0.3, 0.13, 0]));
+      c.add(solid(new THREE.SphereGeometry(0.3, 16, 10).scale(1.05, 0.3, 0.9), '#b0643a', [0.28, 0.13, 0]));
+      c.add(box(0.3, 0.2, 0.42, '#a0582f', 0.13, -0.02));
+      c.add(box(1.25, 0.05, 0.09, '#2a2420', 0.25, 0.45));
+      for (const z of [-0.03, -0.01, 0.01, 0.03]) c.add(solid(new THREE.BoxGeometry(1.35, 0.01, 0.006), '#e8e0c8', [0.3, 0.285, z]));
+      c.add(box(0.03, 0.1, 0.22, '#e8d0a0', 0.27, -0.28));
+      c.add(box(0.18, 0.08, 0.07, '#5a3f32', 0.24, 1.12), solid(new THREE.TorusGeometry(0.05, 0.02, 6, 10).rotateY(Math.PI / 2), '#5a3f32', [1.24, 0.26, 0]));
+      c.add(solid(new THREE.CylinderGeometry(0.015, 0.015, 0.3, 6).rotateZ(Math.PI / 2), '#b8c0c8', [-0.82, 0.13, 0]));
+      c.rotation.z = Math.PI / 2;
+      c.position.set(0.13, 0.97, 0);
+      const front = new THREE.Group(); // the strings face forward
+      front.rotation.y = Math.PI / 2;
+      front.scale.setScalar(0.65); // about 1.4 m, endpin to scroll
+      front.add(c);
+      g.add(front);
+    },
     wedding_cake: (g) => { g.add(cyl(0.6, 0.35, '#fff6e6', 0.2), cyl(0.42, 0.3, '#fff1dc', 0.5), cyl(0.26, 0.26, '#fff6e6', 0.77), ball(0.08, '#f28fa5', 0.95)); },
     urgent_letter: (g, id) => { g.add(box(0.5, 0.06, 0.34, id === 'rank_letter' ? '#ffe9a8' : '#fffaf0', 0.05), ball(0.06, '#d9506a', 0.1)); },
     rank_letter: (g, id) => { g.add(box(0.5, 0.06, 0.34, id === 'rank_letter' ? '#ffe9a8' : '#fffaf0', 0.05), ball(0.06, '#d9506a', 0.1)); },
     kitten: (g) => { g.add(box(0.5, 0.3, 0.4, '#c8a070', 0.15), ball(0.16, '#f2b880', 0.42), solid(new THREE.ConeGeometry(0.05, 0.1, 4), '#f2b880', [-0.08, 0.58, 0]), solid(new THREE.ConeGeometry(0.05, 0.1, 4), '#f2b880', [0.08, 0.58, 0])); },
     toolbox: (g) => { g.add(box(0.7, 0.35, 0.32, '#d9506a', 0.18), box(0.4, 0.06, 0.06, '#4a4a5a', 0.42)); },
     yarn: (g) => { g.add(cyl(0.28, 0.22, '#c28f5c', 0.11), ball(0.12, '#6aa0c8', 0.28, -0.1), ball(0.12, '#f28fa5', 0.3, 0.1)); },
-    clock: (g) => { g.add(box(0.5, 0.6, 0.3, '#9a6b48', 0.3), cyl(0.18, 0.05, '#fffaf0', 0.36, 0, 0.16).rotateX(Math.PI / 2)); },
-    soup: (g) => { g.add(solid(new THREE.CylinderGeometry(0.24, 0.2, 0.3, 14), '#e08a3c', [0, 0.15, 0]), solid(new THREE.CylinderGeometry(0.25, 0.25, 0.06, 14), '#f2d3a0', [0, 0.33, 0])); },
+    clock: (g) => {
+      g.add(box(0.5, 0.6, 0.3, '#9a6b48', 0.3), solid(new THREE.SphereGeometry(0.25, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.5, 0.6), '#9a6b48', [0, 0.6, 0]));
+      g.add(cyl(0.18, 0.05, '#fffaf0', 0.36, 0, 0.16).rotateX(Math.PI / 2), solid(new THREE.TorusGeometry(0.18, 0.02, 6, 20), '#c9a040', [0, 0.36, 0.17]));
+      g.add(solid(new THREE.BoxGeometry(0.02, 0.13, 0.01), '#2a2a2a', [0, 0.41, 0.2]), solid(new THREE.BoxGeometry(0.1, 0.02, 0.01), '#2a2a2a', [0.04, 0.36, 0.2]));
+      g.add(cyl(0.05, 0.04, '#c9a040', 0.04, -0.18, 0.08), cyl(0.05, 0.04, '#c9a040', 0.04, 0.18, 0.08));
+    },
+    soup: (g) => {
+      // An enamel pot with a lid, side handles and steam.
+      g.add(cyl(0.24, 0.28, '#e0703c', 0.14), cyl(0.25, 0.03, '#fffaf0', 0.27), solid(new THREE.SphereGeometry(0.25, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.3, 1), '#e0703c', [0, 0.29, 0]));
+      g.add(ball(0.04, '#3a2a22', 0.38));
+      for (const x of [-0.27, 0.27]) g.add(solid(new THREE.TorusGeometry(0.05, 0.015, 6, 10), '#3a2a22', [x, 0.22, 0]));
+      g.add(ball(0.05, '#ffffff', 0.48, -0.05), ball(0.04, '#ffffff', 0.56, 0.02), ball(0.03, '#ffffff', 0.63, -0.03));
+    },
     love_letter: (g) => { g.add(box(0.46, 0.06, 0.32, '#ffe3ec', 0.05), solid(new THREE.SphereGeometry(0.07, 8, 6).scale(1, 0.5, 1), '#d9506a', [0, 0.1, 0])); },
     secret_gift: (g) => { g.add(box(0.42, 0.36, 0.42, '#4a4a7a', 0.18), box(0.44, 0.38, 0.08, '#ffd166', 0.19), box(0.08, 0.38, 0.44, '#ffd166', 0.19)); },
-    telescope: (g) => { g.add(solid(new THREE.CylinderGeometry(0.16, 0.24, 1.8, 14).rotateZ(Math.PI / 2), '#c9a06a', [0, 0.35, 0]), box(1.2, 0.12, 0.5, '#6b4a3a', 0.08)); },
+    telescope: (g) => {
+      // A brass telescope, its draw tubes pulled out a little, in a wooden cradle.
+      g.add(box(0.2, 0.14, 0.4, '#6b4a3a', 0.07, -0.45), box(0.2, 0.14, 0.4, '#6b4a3a', 0.07, 0.4));
+      g.add(solid(new THREE.CylinderGeometry(0.17, 0.17, 0.9, 16).rotateZ(Math.PI / 2), '#c9a040', [-0.2, 0.3, 0]));
+      g.add(solid(new THREE.CylinderGeometry(0.13, 0.13, 0.5, 16).rotateZ(Math.PI / 2), '#d8b458', [0.45, 0.3, 0]));
+      g.add(solid(new THREE.CylinderGeometry(0.09, 0.09, 0.3, 16).rotateZ(Math.PI / 2), '#c9a040', [0.83, 0.3, 0]));
+      g.add(solid(new THREE.CylinderGeometry(0.19, 0.19, 0.06, 16).rotateZ(Math.PI / 2), '#5a3f32', [-0.65, 0.3, 0]), solid(new THREE.CylinderGeometry(0.15, 0.15, 0.01, 16).rotateZ(Math.PI / 2), '#5a8ab0', [-0.685, 0.3, 0]));
+      g.add(solid(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 10).rotateZ(Math.PI / 2), '#2a2a2a', [1.0, 0.3, 0]));
+    },
     cinnamon_buns: (g) => { g.add(box(0.56, 0.06, 0.4, '#9a6b48', 0.03), ball(0.12, '#d99a5a', 0.14, -0.14), ball(0.12, '#d99a5a', 0.14, 0.12), ball(0.12, '#c98a4a', 0.14, 0, 0.1)); },
     sauna_whisk: (g) => { g.add(solid(new THREE.ConeGeometry(0.22, 0.5, 8).rotateZ(Math.PI / 2), '#6aa84f', [0.1, 0.18, 0]), box(0.3, 0.06, 0.06, '#9a6b48', 0.18, -0.3)); },
     ski_wax: (g) => { g.add(box(0.36, 0.2, 0.24, '#6fa8dc', 0.1), box(0.38, 0.05, 0.26, '#ffffff', 0.21)); },
@@ -76,8 +137,12 @@ export function parcelModels(p: Prims): Record<string, Build> {
       g.add(ball(0.05, '#d9506a', 0.36, 0.12, -0.1));
     },
     glasses_case: (g) => {
-      g.add(solid(new THREE.CapsuleGeometry(0.1, 0.3, 4, 10).rotateZ(Math.PI / 2), '#3e6e8e', [0, 0.1, 0]));
-      g.add(solid(new THREE.TorusGeometry(0.06, 0.012, 6, 14), '#d8c27a', [-0.08, 0.22, 0]), solid(new THREE.TorusGeometry(0.06, 0.012, 6, 14), '#d8c27a', [0.08, 0.22, 0]));
+      // A spectacles case, and the spectacles folded on top of it.
+      g.add(solid(new THREE.CapsuleGeometry(0.09, 0.3, 4, 10).rotateZ(Math.PI / 2).scale(1, 0.7, 1), '#3e6e8e', [0, 0.07, 0]));
+      for (const x of [-0.09, 0.09]) {
+        g.add(solid(new THREE.TorusGeometry(0.07, 0.012, 6, 16).rotateX(Math.PI / 2), '#2a2a2a', [x, 0.145, 0]), solid(new THREE.CylinderGeometry(0.06, 0.06, 0.005, 14), '#dfeef7', [x, 0.145, 0]));
+      }
+      g.add(box(0.05, 0.015, 0.015, '#2a2a2a', 0.15), box(0.015, 0.015, 0.22, '#2a2a2a', 0.15, -0.16).translateZ(-0.1), box(0.015, 0.015, 0.22, '#2a2a2a', 0.15, 0.16).translateZ(-0.1));
     },
     tackle_box: (g) => {
       g.add(box(0.6, 0.28, 0.34, '#4f8f6a', 0.14), box(0.62, 0.06, 0.36, '#3c7055', 0.3), box(0.26, 0.05, 0.05, '#d9d9d9', 0.37));
@@ -137,13 +202,26 @@ export function parcelModels(p: Prims): Record<string, Build> {
       g.add(solid(new THREE.SphereGeometry(0.14, 10, 8).scale(2.2, 0.8, 0.9), '#ffd84a', [0, 0.12, 0]), ball(0.08, '#ffd84a', 0.2, 0.32));
       g.add(solid(new THREE.ConeGeometry(0.04, 0.12, 4).rotateZ(-Math.PI / 2), '#f2a040', [0.44, 0.2, 0]), box(0.16, 0.02, 0.12, '#ffe3ec', 0.22, 0.48), ball(0.04, '#d9343f', 0.3, 0.3));
     },
-    spare_teeth: (g) => { g.add(box(0.4, 0.14, 0.3, '#9fc6e6', 0.07), solid(new THREE.TorusGeometry(0.1, 0.035, 6, 12, Math.PI).rotateX(-Math.PI / 2), '#fffaf0', [0, 0.17, 0]), ball(0.05, '#f28fa5', 0.16, 0, 0.05)); },
+    spare_teeth: (g) => {
+      // Grandma's dentures on a velvet cushion: pink gums, a row of white teeth.
+      g.add(box(0.44, 0.08, 0.34, '#7a3b6a', 0.04));
+      g.add(solid(new THREE.TorusGeometry(0.12, 0.04, 8, 16, Math.PI).rotateX(-Math.PI / 2).scale(1, 0.8, 1), '#f28fa5', [0, 0.11, 0.04]));
+      for (let i = 0; i < 9; i++) {
+        const a = (Math.PI * (i + 0.5)) / 9;
+        g.add(solid(new THREE.BoxGeometry(0.035, 0.05, 0.03).rotateY(-a + Math.PI / 2), '#fffaf0', [Math.cos(a) * 0.12, 0.155, 0.04 - Math.sin(a) * 0.12]));
+      }
+    },
     haunted_accordion: (g) => {
       g.add(box(0.2, 0.4, 0.4, '#b03a48', 0.22, -0.3), box(0.2, 0.4, 0.4, '#b03a48', 0.22, 0.3));
       for (let i = 0; i < 4; i++) g.add(box(0.08, 0.36, 0.38, i % 2 ? '#f6ead0' : '#4a4a5a', 0.22, -0.15 + i * 0.1));
       g.add(ball(0.06, '#dfeef7', 0.6, 0), ball(0.025, '#2a2a2a', 0.62, -0.02, 0.05), ball(0.025, '#2a2a2a', 0.62, 0.02, 0.05));
     },
-    jar_of_fog: (g) => { g.add(cyl(0.16, 0.36, '#dfe8ee', 0.18), cyl(0.17, 0.06, '#9a6b48', 0.39), ball(0.1, '#ffffff', 0.2, -0.03), ball(0.08, '#f2f6f8', 0.25, 0.04)); },
+    jar_of_fog: (g) => {
+      // A glass jar full of fog, a label, a corked lid, and a wisp sneaking out.
+      g.add(cyl(0.16, 0.36, '#cfe0ea', 0.18), cyl(0.165, 0.12, '#fffaf0', 0.17), cyl(0.12, 0.06, '#9a6b48', 0.39));
+      for (const [x, y, z, r] of [[-0.06, 0.12, 0.13, 0.07], [0.07, 0.24, 0.12, 0.06], [0.1, 0.1, 0.1, 0.05]] as const) g.add(ball(r, '#ffffff', y, x, z));
+      g.add(ball(0.06, '#f2f6f8', 0.47, 0.05), ball(0.045, '#f2f6f8', 0.54, 0.12), ball(0.035, '#f2f6f8', 0.6, 0.18));
+    },
     mystery_meat: (g) => { g.add(box(0.5, 0.05, 0.36, '#fffaf0', 0.03), solid(new THREE.SphereGeometry(0.18, 10, 8).scale(1.5, 0.6, 1), '#c86a6a', [0, 0.13, 0]), box(0.14, 0.01, 0.1, '#fffaf0', 0.22, 0.1)); },
     hilda_letter: (g) => {
       g.add(box(0.46, 0.06, 0.3, '#fff6e6', 0.05), box(0.47, 0.065, 0.05, '#9fc6e6', 0.05));
