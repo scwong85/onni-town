@@ -430,7 +430,7 @@
       {
         "at": 0,
         "haunt": "home",
-        "doing": "sweeping his step"
+        "doing": "sweeping the same leaf back and forth"
       },
       {
         "at": 0.12,
@@ -492,7 +492,7 @@
       {
         "at": 0.78,
         "haunt": "home",
-        "doing": "knitting by the window"
+        "doing": "knitting a hat for a seagull"
       }
     ],
     "halla_post": [
@@ -504,7 +504,7 @@
       {
         "at": 0.2,
         "haunt": "grand_bridge",
-        "doing": "watching the boats go by"
+        "doing": "glaring at the gulls, who owe her money"
       },
       {
         "at": 0.26,
@@ -656,7 +656,7 @@
       {
         "at": 0.55,
         "haunt": "home",
-        "doing": "winding yarn"
+        "doing": "winding yarn around a very patient goat"
       },
       {
         "at": 0.66,
@@ -678,7 +678,7 @@
       {
         "at": 0.25,
         "haunt": "clock_square_e",
-        "doing": "reading the notices"
+        "doing": "reading the notices out loud to a pigeon"
       },
       {
         "at": 0.32,
@@ -730,7 +730,7 @@
       {
         "at": 0.75,
         "haunt": "grand_bridge",
-        "doing": "watching the boats go by"
+        "doing": "watching the boats and rating them out of ten"
       }
     ],
     "liisa_hill": [
@@ -817,7 +817,7 @@
       {
         "at": 0.78,
         "haunt": "woodpile",
-        "doing": "stacking logs"
+        "doing": "building a tiny wooden cabin for a mouse"
       }
     ],
     "aarne_keeper": [
@@ -937,7 +937,7 @@
       {
         "at": 0.4,
         "haunt": "home",
-        "doing": "writing a letter"
+        "doing": "writing a strongly worded letter to the weather"
       },
       {
         "at": 0.6,
@@ -1001,7 +1001,7 @@
       {
         "at": 0.7,
         "haunt": "fountain_chat_b",
-        "doing": "reading by the fountain",
+        "doing": "reading a book upside down by the fountain",
         "when": {
           "notWeather": [
             "gale"
@@ -1038,7 +1038,7 @@
       {
         "at": 0.66,
         "haunt": "fountain_chat_a",
-        "doing": "resting by the fountain"
+        "doing": "dozing with a bee on her nose"
       },
       {
         "at": 0.8,
@@ -1055,7 +1055,7 @@
       {
         "at": 0.22,
         "haunt": "clock_square_e",
-        "doing": "checking the clock hands"
+        "doing": "checking the clock hands are still attached"
       },
       {
         "at": 0.3,
@@ -1087,7 +1087,7 @@
       {
         "at": 0.3,
         "haunt": "goat_meadow",
-        "doing": "looking for good wood"
+        "doing": "looking for wood that looks like Bram"
       },
       {
         "at": 0.4,
@@ -1151,7 +1151,7 @@
       {
         "at": 0.65,
         "haunt": "fountain_lunch_a",
-        "doing": "feeding the sparrows"
+        "doing": "feeding the sparrows a five-course dinner"
       },
       {
         "at": 0.8,
@@ -1200,7 +1200,7 @@
       {
         "at": 0.25,
         "haunt": "fp_racks",
-        "doing": "turning the drying fish"
+        "doing": "talking the drying fish to sleep"
       },
       {
         "at": 0.42,
@@ -1255,7 +1255,7 @@
       {
         "at": 0.48,
         "haunt": "home",
-        "doing": "reading in the porch"
+        "doing": "reading a cookbook to the gulls"
       },
       {
         "at": 0.7,
@@ -1277,7 +1277,7 @@
       {
         "at": 0,
         "haunt": "home",
-        "doing": "dozing in the sun"
+        "doing": "dozing, one eye open, guarding a biscuit"
       },
       {
         "at": 0.2,
@@ -1305,7 +1305,7 @@
       {
         "at": 0.82,
         "haunt": "home",
-        "doing": "dozing in the sun"
+        "doing": "dozing, one eye open, guarding a biscuit"
       },
       {
         "at": 0.82,
@@ -1330,7 +1330,7 @@
       {
         "at": 0.4,
         "haunt": "fp_jetty",
-        "doing": "looking out at the boats",
+        "doing": "looking out at the boats and naming them all Steve",
         "when": {
           "notWeather": [
             "gale"

@@ -14,6 +14,8 @@ export const Button = {
   PICK3: 1 << 10,
   /** Gale dash (rank 5). */
   DASH: 1 << 11,
+  /** Give a parcel back to its sender (play test after M15): which one is `target`. */
+  RETURN: 1 << 12,
 } as const;
 
 export interface InputFrame {
@@ -22,6 +24,8 @@ export interface InputFrame {
   moveX: number;
   moveZ: number;
   buttons: number;
+  /** With RETURN: the uid of the parcel to give back. */
+  target?: number;
 }
 
 export const emptyInput = (tick = 0): InputFrame => ({ tick, moveX: 0, moveZ: 0, buttons: 0 });

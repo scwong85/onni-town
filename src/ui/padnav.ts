@@ -24,6 +24,8 @@ export interface PadShortcuts {
   zoom: (factor: number) => void;
   /** D-pad ▲ with no panel open: follow the next parcel in the delivery list (ignored while a Stamp draft waits). */
   follow?: () => void;
+  /** D-pad ▲ held for a second: give the followed parcel back to its sender (play test after M15). */
+  giveBack?: () => void;
 }
 
 const FOCUSABLE = 'button:not([disabled]), input[type=checkbox]:not([disabled]), input[type=radio]:not([disabled]), input[type=range], [data-letter], [data-nav]';
@@ -40,6 +42,9 @@ const visible = (el: HTMLElement) => el.offsetParent !== null || getComputedStyl
 
 export const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, BACK: 8, START: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 } as const;
 
+/** Seconds to hold Follow (R / D-pad ▲) to give the followed parcel back. */
+export const HOLD_TO_RETURN = 1;
+
 export class PadNav {
   private prev: boolean[] = [];
   private focus: HTMLElement | null = null;
@@ -52,6 +57,9 @@ export class PadNav {
 
   /** `panels` in priority order (the first one showing takes the controller). */
   constructor(private panels: NavPanel[], private shortcuts: PadShortcuts) {}
+
+  private upHeld = 0;
+  private upFired = false;
 
   /** Poll once a frame. */
   poll(now: number, dt: number): void {
@@ -66,7 +74,14 @@ export class PadNav {
     if (!panel || panel.el?.id === 'map' || panel.el?.id === 'questlog') {
       if (hit(PAD.BACK)) this.shortcuts.map();
       if (!panel && hit(PAD.DOWN)) this.shortcuts.questLog();
-      if (!panel && hit(PAD.UP)) this.shortcuts.follow?.();
+      // D-pad ▲: a tap follows the next parcel (on release); held for a second, the followed one goes back.
+      if (!panel && down[PAD.UP]) {
+        this.upHeld += dt;
+        if (this.upHeld >= HOLD_TO_RETURN && !this.upFired) { this.upFired = true; this.shortcuts.giveBack?.(); }
+      } else if (this.upHeld > 0) {
+        if (!this.upFired && !panel) this.shortcuts.follow?.();
+        this.upHeld = 0; this.upFired = false;
+      }
     }
     if (!panel) {
       if (hit(PAD.R3)) this.shortcuts.freeCam();

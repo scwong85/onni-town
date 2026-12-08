@@ -24,7 +24,7 @@ export interface TalkCondition {
   carrying?: boolean;
 }
 export interface Choice { text: string; reply: string; good?: boolean }
-export interface Talk { id: string; npc: string; when?: TalkCondition; lines: string[]; choices?: Choice[] }
+export interface Talk { id: string; npc: string; when?: TalkCondition; lines: string[]; choices?: Choice[]; /** Rumours: who it is about. */ about?: string }
 export interface PairChat { a: string; b: string; lines: [('a' | 'b'), string][] }
 
 interface DialogueData { talks: Talk[]; gossip: Talk[]; greetings: string[]; pairs: PairChat[] }
@@ -107,7 +107,15 @@ export function pickTalk(c: TalkContext): { convo: number; about: number } {
     const top = fresh.filter(({ t }) => specificity(t.when) === best);
     return { convo: top[Math.floor(rng() * top.length)]!.i, about: NO_ABOUT };
   }
-  if (others.length) return gossipAbout(others[Math.floor(rng() * others.length)]!, rng() < 0.5 ? 'where' : 'likes');
+  if (others.length) {
+    // Now and then a rumour about someone in town today (play test after M15), one not heard yet.
+    const rumours = gossip.filter(({ t }) => t.id.startsWith('rumour') && t.about && t.about !== c.npcId && others.includes(t.about) && !c.heard.includes(t.id));
+    if (rumours.length && rng() < 0.45) {
+      const r = rumours[Math.floor(rng() * rumours.length)]!;
+      return { convo: r.i, about: npcDefs.findIndex((n) => n.id === r.t.about) };
+    }
+    return gossipAbout(others[Math.floor(rng() * others.length)]!, rng() < 0.5 ? 'where' : 'likes');
+  }
   const any = own.length ? own : talks.map((t, i) => ({ t, i })).filter(({ t }) => t.npc === c.npcId);
   return { convo: any[Math.floor(rng() * any.length)]?.i ?? 0, about: NO_ABOUT };
 }
