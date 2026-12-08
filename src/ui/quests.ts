@@ -13,7 +13,7 @@ export interface VisitSpot { key: string; item: VisitItem; pos: [number, number,
 export interface QuestView { marks: Map<string, QuestMark>; spots: VisitSpot[]; story: Set<string> }
 
 const ITEM_NAMES: Record<VisitItem, [string, string]> = {
-  letterbox: ['letterbox', 'letterboxes'], flower: ['flower', 'flowers'], shell: ['shell', 'shells'], feather: ['feather', 'feathers'], herb: ['herb', 'herbs'],
+  letterbox: ['letterbox', 'letterboxes'], flower: ['flower', 'flowers'], shell: ['shell', 'shells'], feather: ['feather', 'feathers'], herb: ['herb', 'herbs'], mark: ["Ragnar's mark", "Ragnar's marks"],
 };
 export const itemWord = (item: VisitItem, n: number): string => ITEM_NAMES[item][n === 1 ? 0 : 1];
 

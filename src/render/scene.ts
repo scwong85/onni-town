@@ -434,9 +434,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       for (const sp of visitSpots) {
         const o = spotFor(sp);
         o.visible = true;
-        const bob = sp.item === 'letterbox' ? 0 : 0.12 + Math.sin(time * 2.4 + sp.pos[0]) * 0.08;
+        const still = sp.item === 'letterbox' || sp.item === 'mark';
+        const bob = still ? 0 : 0.12 + Math.sin(time * 2.4 + sp.pos[0]) * 0.08;
         o.position.y = sp.pos[1] + bob;
-        if (sp.item !== 'letterbox') o.rotation.y = time * 0.8;
+        if (!still) o.rotation.y = time * 0.8;
         const d = Math.hypot(sp.pos[0] - focus.x, sp.pos[2] - focus.z);
         if (d < 45 && d > 2) labels.show(`spot-${sp.key}`, { x: sp.pos[0], y: sp.pos[1] + 1.7, z: sp.pos[2] }, VISIT_ICONS[sp.item], '', 'quest');
       }
@@ -575,8 +576,7 @@ const parts = (kit: Kit, g: THREE.Group): PartFn => (geo, hex, x, y, z) => {
   return m;
 };
 
-/** The corgi: long, low, big ears, built from primitives. */
-const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿' };
+const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿', mark: '🪨' };
 
 /** A quest's spot to visit: a red letterbox on a post, or a flower, shell, feather or sprig to pick up. */
 function makeVisitItem(kit: Kit, item: VisitItem): THREE.Group {
@@ -598,6 +598,11 @@ function makeVisitItem(kit: Kit, item: VisitItem): THREE.Group {
     add(new THREE.SphereGeometry(0.07, 6, 5), '#ffd166', 0, 0.58, 0);
   } else if (item === 'shell') {
     add(new THREE.ConeGeometry(0.2, 0.22, 7).rotateX(-Math.PI / 2.6), '#f2c6b8', 0, 0.12, 0);
+  } else if (item === 'mark') {
+    // Ragnar's mark (M15): a stone with a carved envelope and an arrow pointing along an old route.
+    add(new THREE.DodecahedronGeometry(0.42, 0).scale(1, 0.75, 0.8), '#9a958c', 0, 0.3, 0);
+    add(new THREE.BoxGeometry(0.34, 0.22, 0.04), '#e8e2d4', 0, 0.38, 0.33);
+    add(new THREE.ConeGeometry(0.06, 0.16, 3).rotateZ(-Math.PI / 2), '#d9506a', 0.26, 0.38, 0.33);
   } else if (item === 'feather') {
     add(new THREE.SphereGeometry(0.2, 6, 4).scale(0.25, 0.06, 1), '#f4f4f0', 0, 0.12, 0);
     add(new THREE.CylinderGeometry(0.01, 0.01, 0.42, 4).rotateX(Math.PI / 2), '#b8b0a0', 0, 0.12, 0);

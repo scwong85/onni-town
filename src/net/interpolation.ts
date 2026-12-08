@@ -14,7 +14,7 @@ const lerpVec = (a: Vec3, b: Vec3, t: number): Vec3 => ({ x: lerp(a.x, b.x, t), 
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
 
 export interface InterpPlayer {
-  id: number; pos: Vec3; vel: Vec3; facing: number; mode: MoveMode; scene: Scene | null; boosting: boolean; throwCharge: number;
+  id: number; pos: Vec3; vel: Vec3; facing: number; mode: MoveMode; scene: Scene | null; boosting: boolean; throwCharge: number; ride?: number;
 }
 export interface InterpParcel {
   uid: number; holder: number | null; holder2: number | null; delivered: boolean; flying: boolean; pet: boolean; bag?: boolean; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; condition: number; temperature: number; pos: Vec3;
@@ -83,10 +83,10 @@ export class SnapshotInterpolator {
       const pa = a.players.find((p) => p.id === id), pb = b.players.find((p) => p.id === id);
       const n = (nearest.players.find((p) => p.id === id) ?? pb ?? pa)!;
       if (pa && pb) {
-        players.push({ id, pos: lerpVec(pa.pos, pb.pos, t), vel: lerpVec(pa.vel, pb.vel, t), facing: lerpAngle(pa.facing, pb.facing, t), mode: n.mode, scene: n.scene, boosting: n.boosting, throwCharge: n.throwCharge });
+        players.push({ id, pos: lerpVec(pa.pos, pb.pos, t), vel: lerpVec(pa.vel, pb.vel, t), facing: lerpAngle(pa.facing, pb.facing, t), mode: n.mode, scene: n.scene, boosting: n.boosting, throwCharge: n.throwCharge, ride: n.ride ?? 0 });
       } else {
         const p = (pa ?? pb) as SnapPlayer;
-        players.push({ id, pos: p.pos, vel: p.vel, facing: p.facing, mode: p.mode, scene: p.scene, boosting: p.boosting, throwCharge: p.throwCharge });
+        players.push({ id, pos: p.pos, vel: p.vel, facing: p.facing, mode: p.mode, scene: p.scene, boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0 });
       }
     }
     const parcels: InterpParcel[] = [];

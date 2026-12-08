@@ -35,7 +35,15 @@ export const RANK_UNLOCKS = [
   'double jump and wall kick · opens the Lighthouse cliffs', 'gale dash (C / RB) and riding wind gusts · opens the Island',
 ] as const;
 
-export interface Project { id: string; name: string; cost: number; blurb: string; /** District it is in (must be open to restore). */ district: string; rank: number }
+export interface Project {
+  id: string; name: string; cost: number; blurb: string; /** District it is in (must be open to restore). */ district: string; rank: number;
+  /** A route to a new region (M15): the board lists these apart. */
+  route?: boolean;
+  /** A quest that must be finished first (the story leads there), with the hint the board shows until then. */
+  after?: { quest: string; hint: string };
+  /** Another project that must be restored first. */
+  needs?: string;
+}
 /** The post office's restoration board. */
 export const PROJECTS: readonly Project[] = [
   { id: 'cafe', name: 'The canal café', cost: 25, district: 'Old Town', rank: 2, blurb: 'Reopen the boarded-up café on the far bank: Noora the barista moves in, and coffee joins the parcels.' },
@@ -44,7 +52,25 @@ export const PROJECTS: readonly Project[] = [
   { id: 'ferry_pier', name: 'The ferry pier', cost: 50, district: 'the Island', rank: 5, blurb: 'A boardwalk across the strait to the Island, and fish crates for Olli.' },
   { id: 'ski_hill', name: 'The ski hill', cost: 60, district: 'the Hill', rank: 3, blurb: 'Snow on the Hill all year: the kick-sled is fast on every terrace, and Tove wants ski wax.' },
   { id: 'lighthouse', name: 'The lighthouse', cost: 70, district: 'the Lighthouse cliffs', rank: 4, blurb: 'Relight the great lamp: sea fog lifts sooner, and Aarne needs lantern oil.' },
+  // M15: routes open new regions.
+  {
+    id: 'coast_road', name: 'The coast road', cost: 80, district: 'Old Town', rank: 3, route: true,
+    after: { quest: 'hilda_4', hint: "Hilda knows the way: finish her story first." },
+    blurb: 'Rebuild the washed-out road up the coast to Fog Point, the fishing village Ragnar wrote about. Six villagers, their mail, the chandlery, and a post bus from the post office.',
+  },
+  {
+    id: 'fog_light', name: 'Fog Point light', cost: 60, district: 'Fog Point', rank: 4, needs: 'coast_road',
+    blurb: 'Relight the old light on its rock: Torsti moves back in, sea fog lifts sooner everywhere, and he needs lamp oil from town.',
+  },
 ];
+
+/** Why a project can't be restored yet (null: it can, Warmth permitting). */
+export function projectLock(save: PlayerSave, p: Project): string | null {
+  if (save.rank < p.rank) return `${p.district} opens at ${RANK_NAMES[p.rank]} rank.`;
+  if (p.needs && !save.town.restored.includes(p.needs)) return `Restore ${PROJECTS.find((q) => q.id === p.needs)?.name ?? p.needs} first.`;
+  if (p.after && !save.quests.done.includes(p.after.quest)) return p.after.hint;
+  return null;
+}
 
 /** Hearts per townsperson (sent to the host so townsfolk know how well they know you). */
 export const heartsOf = (save: PlayerSave): Record<string, number> =>
@@ -193,6 +219,6 @@ export function buyRankTest(save: PlayerSave): PlayerSave | null {
 /** Restore a town place (host's save). Its district must be open to the host. */
 export function restore(save: PlayerSave, id: string): PlayerSave | null {
   const p = PROJECTS.find((q) => q.id === id);
-  if (!p || save.town.restored.includes(id) || save.warmth < p.cost || save.rank < p.rank) return null;
+  if (!p || save.town.restored.includes(id) || save.warmth < p.cost || projectLock(save, p)) return null;
   return { ...save, warmth: save.warmth - p.cost, town: { ...save.town, restored: [...save.town.restored, id] } };
 }

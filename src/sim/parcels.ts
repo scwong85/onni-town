@@ -152,6 +152,8 @@ export type Interaction<P extends ViewParcel = ParcelState> =
   | { kind: 'bagPickup'; parcel: P }
   /** At a shop counter with nothing else to do: open the shop (M13). */
   | { kind: 'shop'; shopId: string }
+  /** At a post bus stop with nothing else to do: ride to the other stop (M15). */
+  | { kind: 'travel'; to: string }
   /** Nothing else to do here: chat with the townsperson in front of you (M11). */
   | { kind: 'talk'; npcId: string };
 
@@ -167,6 +169,8 @@ export interface InteractOpts {
   bagRoom?: number;
   /** Shop counters open today: where a courier stands to shop. */
   shops?: readonly { id: string; x: number; y: number; z: number }[];
+  /** Post bus stops running today (M15): where a courier stands to ride, and the stop the bus goes to. */
+  stops?: readonly { id: string; to: string; x: number; y: number; z: number }[];
   /** Where a townsperson is now (days with routines). Default: their door. */
   npcPos?: (id: string) => Vec3;
   /** Townsfolk who can be talked to (standing, in town), feet positions. Omit: no talking. */
@@ -175,6 +179,8 @@ export interface InteractOpts {
 
 /** How close (horizontally) to a shop counter's front a courier must stand to shop. */
 export const SHOP_RADIUS = 1.6;
+/** How close (horizontally) to a bus stop's front a courier must stand to ride. */
+export const STOP_RADIUS = 1.8;
 /** Small enough for the big satchel. */
 export const isSmall = (defId: string): boolean => getParcelDef(defId).size === 'small';
 
@@ -220,6 +226,7 @@ export function findInteraction<P extends ViewParcel>(
   };
   const shop = (): Interaction<P> | null => {
     for (const sh of opts.shops ?? []) if (horizontal(feet, sh) <= SHOP_RADIUS && Math.abs(feet.y - sh.y) < 1.5) return { kind: 'shop', shopId: sh.id };
+    for (const st of opts.stops ?? []) if (horizontal(feet, st) <= STOP_RADIUS && Math.abs(feet.y - st.y) < 1.5) return { kind: 'travel', to: st.to };
     return null;
   };
   // What this courier's pet or satchel carries: delivered by walking up to the recipient.

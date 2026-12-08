@@ -171,7 +171,7 @@ export class GuestSession implements Session {
     if (this.phase !== 'playing' || !this.predictor || this.hostId === null || !this.plan) return;
     const seq = ++this.seq;
     const frame = { ...sample(seq), tick: seq };
-    const locked = this.lastSelf?.scene != null;
+    const locked = this.lastSelf?.scene != null || (this.lastSelf?.ride ?? 0) > 0;
     // Same movement rules as the host, from the latest snapshot (partner positions are one trip old).
     const latest = this.interp.latest;
     const perks = perksFor([...(this.stamps.get(this.localId) ?? []), ...this.shared], this.rank, this.profile.gear ?? []);
@@ -225,7 +225,7 @@ export class GuestSession implements Session {
           facing: local && pr ? pr.state.facing : p.facing,
           mode: local && pr ? pr.state.mode : p.mode,
           scene: local ? (this.lastSelf?.scene ?? null) : p.scene,
-          boosting: p.boosting, throwCharge: p.throwCharge, ...extra(p.id),
+          boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, ...extra(p.id),
         });
         positions.push(local && pr ? pr.renderPos(alpha) : p.pos);
       }

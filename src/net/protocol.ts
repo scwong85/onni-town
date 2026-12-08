@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 10;
+export const PROTOCOL_VERSION = 11;
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -80,6 +80,8 @@ export interface SnapPlayer {
   dashTime: number;
   dashUsed: boolean;
   dashHeldPrev: boolean;
+  /** On the post bus (M15): more than 0 while riding (guests only learn whether, not how long). */
+  ride?: number;
 }
 
 export interface SnapParcel {
@@ -158,7 +160,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint16(o, p.scene?.talk ? p.scene.talk.convo : NO_CONVO); o += 2;
     v.setUint8(o++, p.scene?.talk ? p.scene.talk.about : 0);
     v.setUint8(o++, p.scene?.talk && p.scene.talk.choice >= 0 ? p.scene.talk.choice : 255);
-    v.setUint8(o++, (p.airJumpUsed ? 1 : 0) | (p.dashUsed ? 2 : 0) | (p.mode === 'dashing' ? 4 : 0) | (p.dashHeldPrev ? 8 : 0));
+    v.setUint8(o++, (p.airJumpUsed ? 1 : 0) | (p.dashUsed ? 2 : 0) | (p.mode === 'dashing' ? 4 : 0) | (p.dashHeldPrev ? 8 : 0) | ((p.ride ?? 0) > 0 ? 16 : 0));
     v.setUint8(o++, Math.max(0, Math.min(255, Math.round((p.dashTime + DASH_OFFSET) * DASH_SCALE))));
     v.setUint8(o++, Math.max(0, Math.min(255, Math.round(p.wallTime * WALL_SCALE))));
     const wa = ((Math.atan2(p.wallNx, p.wallNz) + Math.PI) / (2 * Math.PI)) % 1;
@@ -216,7 +218,7 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
       airJumpUsed: (f2 & 1) !== 0, dashUsed: (f2 & 2) !== 0, dashHeldPrev: (f2 & 8) !== 0, dashTime, wallTime,
       wallNx: Math.sin(wa), wallNz: Math.cos(wa),
       mode: f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
-      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge,
+      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0,
       scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount, ...(convo !== NO_CONVO ? { talk: { convo, about, choice: choice === 255 ? -1 : choice } } : {}) } : null,
     });
   }

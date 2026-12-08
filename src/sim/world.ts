@@ -35,7 +35,7 @@ export interface DeliveryRecord {
   /** Deliveries in a row by this courier, each within CHAIN_SECONDS of the last (0: not part of a chain). */
   streak?: number;
   /** How the tip was made up (M12): `tip` minus these is the base tip. */
-  tipParts?: { golden: number; due: number; streak: number };
+  tipParts?: { golden: number; due: number; streak: number; far?: number };
   /** Had a due time and missed it (cost a star). */
   late?: boolean;
   defId: string;
@@ -69,6 +69,9 @@ export type WorldEvent =
   | { tick: number; type: 'petCatch'; parcelUid: number; owner: number }
   /** A courier stepped up to a shop counter (M13): the shop opens for them. */
   | { tick: number; type: 'shop'; playerId: number; shopId: string }
+  /** Boarded the post bus (M15), and got off at the other stop. */
+  | { tick: number; type: 'bus'; playerId: number; to: string }
+  | { tick: number; type: 'busArrive'; playerId: number; at: string }
   /** A Secret parcel: someone was watching, so the recipient would not take it. */
   | { tick: number; type: 'watched'; playerId: number; npcId: string }
   /** A chat started (M11): which conversation, and who it is about (dialogue.ts). */
@@ -299,7 +302,12 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       else pickStamp(s, p, picked);
     }
 
-    const locked = !playing || p.scene !== null;
+    // On the post bus (M15): held at the stop, out of sight, until the ride is over.
+    if (p.ride > 0) {
+      p.ride -= 1;
+      if (p.ride === 0) arrive(world, p);
+    }
+    const locked = !playing || p.scene !== null || p.ride > 0;
     const active = s.players.filter((q) => q.active);
     const mods = movementMods(p, active, s.parcels, p.perks, world.env, level, s.plan?.drafts ? s.tick / TICK_RATE : undefined, now.folk);
     updatePlayer(p, locked ? emptyInput(s.tick) : raw, dt, world.bodies[i]!, mods);
@@ -316,10 +324,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (!throwHeld || !throwable) p.throwCharge = 0;
 
     const room = keeperRoom(s, p.id, p.perks.satchel);
-    const act = p.scene ? null : findInteraction(s.parcels, level, p, active, {
+    const act = p.scene || p.ride > 0 ? null : findInteraction(s.parcels, level, p, active, {
       reach: p.perks.catchReach, petOwner: room.petOwner, npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
       petRoom: room.petRoom, petDuo: room.petDuo,
-      bagRoom: Math.max(0, p.perks.satchel - keptBy(s, p.id, 'bag')), shops: openShops(s.plan),
+      bagRoom: Math.max(0, p.perks.satchel - keptBy(s, p.id, 'bag')), shops: openShops(s.plan), stops: openStops(s.plan, level),
     });
     const hadScene = p.scene !== null;
     if (p.scene?.talk) {
@@ -369,6 +377,12 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       } else if (act.kind === 'deliver') deliver(world, p, act.parcel, act.npcId, now);
       else if (act.kind === 'talk') startTalk(world, p, act.npcId, now);
       else if (act.kind === 'shop') s.events.push({ tick: s.tick, type: 'shop', playerId: p.id, shopId: act.shopId });
+      else if (act.kind === 'travel') {
+        p.ride = BUS_SECONDS * TICK_RATE;
+        p.rideTo = act.to;
+        p.vel = { x: 0, y: 0, z: 0 };
+        s.events.push({ tick: s.tick, type: 'bus', playerId: p.id, to: act.to });
+      }
     } else if (drop && held) {
       release(s, held, p.id, active);
     }
@@ -574,6 +588,34 @@ export function keeperRoom(
 export const openShops = (plan: DayPlan | null | undefined): { id: string; x: number; y: number; z: number }[] =>
   plan?.drafts ? shopDefs.filter((sh) => (plan.open ?? []).includes(districtAt(sh.counter[0], sh.counter[2]))).map((sh) => ({ id: sh.id, ...shopFront(sh) })) : [];
 
+/** How long the post bus takes between the town and Fog Point (M15): day time the courier spends riding. */
+export const BUS_SECONDS = 20;
+
+/** Where a courier stands to board at a bus stop, and where they get off (in front of the shelter). */
+export const stopFront = (stop: readonly number[], out: number): Vec3 => {
+  const r = (stop[3]! * Math.PI) / 180;
+  return { x: stop[0]! + Math.sin(r) * out, y: stop[1]!, z: stop[2]! + Math.cos(r) * out };
+};
+
+/** Post bus stops running today (M15): both ends of the line once Fog Point is open. */
+export const openStops = (plan: DayPlan | null | undefined, level: Level = baseLevel): { id: string; to: string; x: number; y: number; z: number }[] => {
+  const ids = Object.keys(level.busStops ?? {});
+  if (!plan?.drafts || !(plan.open ?? []).includes('fogpoint') || ids.length < 2) return [];
+  return ids.map((id) => ({ id, to: ids.find((k) => k !== id)!, ...stopFront(level.busStops[id]!, 2.0) }));
+};
+
+/** Off the bus at the other stop, with whatever they carry; their pets hop off too. */
+function arrive(world: World, p: PlayerState): void {
+  const stop = world.level.busStops[p.rideTo];
+  if (stop) {
+    const at = stopFront(stop, 2.4);
+    teleportPlayer(world, p.id, { x: at.x, y: at.y + CAPSULE_CENTER_Y + 0.05, z: at.z });
+    for (const pet of world.state.pets) if (pet.owner === p.id) { pet.pos = { x: at.x + 0.8 * (pet.slot - 1), y: at.y, z: at.z + 0.8 }; pet.vel = { x: 0, y: 0, z: 0 }; }
+    world.state.events.push({ tick: world.state.tick, type: 'busArrive', playerId: p.id, at: p.rideTo });
+  }
+  p.rideTo = '';
+}
+
 /** A courier fell into the canal: back to the spawn point; whatever they held returns to its spawn. */
 function respawn(world: World, p: PlayerState): void {
   const held = heldParcel(world.state.parcels, p.id);
@@ -582,6 +624,8 @@ function respawn(world: World, p: PlayerState): void {
 }
 
 /** Before noon. */
+/** Tip multiplier for mail that crosses regions (M15). */
+export const FAR_TIP = 1.5;
 /** Deliveries within this many seconds of your last one build a chain (M12). */
 export const CHAIN_SECONDS = 30;
 /** Tip multiplier for a chain: ×1.2 per delivery in a row, up to ×2. */
@@ -610,13 +654,16 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Chain: this courier's last delivery was less than CHAIN_SECONDS ago.
   const prev = [...s.deliveries].reverse().find((d) => d.playerId === p.id);
   const streak = prev && s.tick - prev.tick <= CHAIN_SECONDS * TICK_RATE ? (prev.streak ?? 0) + 1 : 0;
-  const base = stars * REWARDS.tipPerStar * p.perks.tips * (s.plan.event === 'market' ? 1.5 : 1);
+  const plain = stars * REWARDS.tipPerStar * p.perks.tips * (s.plan.event === 'market' ? 1.5 : 1);
+  // Mail between the town and Fog Point (M15) pays half as much again.
+  const base = plain * (s.plan.parcels[parcel.uid]?.far ? FAR_TIP : 1);
   const withGolden = base * (golden ? REWARDS.goldenTipMultiplier : 1);
   const withDue = withGolden * (urgentBonus ? 2 : 1);
   const withStreak = withDue * chainMultiplier(streak);
   const tip = Math.round(withStreak);
   const tipParts = {
     golden: Math.round(withGolden) - Math.round(base), due: Math.round(withDue) - Math.round(withGolden), streak: tip - Math.round(withDue),
+    ...(base !== plain ? { far: Math.round(base) - Math.round(plain) } : {}),
   };
   const r = { warmth: rewardsFor(stars, golden).warmth, tip };
   parcel.holder = null;

@@ -18,6 +18,8 @@ export interface ViewPlayer {
   scene: Scene | null;
   boosting: boolean;
   throwCharge: number;
+  /** On the post bus (M15): out of sight until they get off. */
+  ride?: number;
   rank: number;
   /** Personal Stamps. */
   stamps: readonly string[];

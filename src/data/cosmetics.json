@@ -212,5 +212,38 @@
    "#27305a",
    "#f6e08a"
   ]
+ },
+ {
+  "id": "hat_souwester",
+  "slot": "hat",
+  "name": "Sou'wester",
+  "cost": 120,
+  "colors": [
+   "#f2c14e",
+   "#e0a62e"
+  ],
+  "shop": "chandlery"
+ },
+ {
+  "id": "coat_cableknit",
+  "slot": "outfit",
+  "name": "Cable-knit jumper",
+  "cost": 160,
+  "colors": [
+   "#efe6d2",
+   "#c9b89a"
+  ],
+  "shop": "chandlery"
+ },
+ {
+  "id": "satchel_net",
+  "slot": "satchel",
+  "name": "Net bag",
+  "cost": 90,
+  "colors": [
+   "#3f5f6f",
+   "#d9a441"
+  ],
+  "shop": "chandlery"
  }
 ]

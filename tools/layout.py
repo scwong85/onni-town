@@ -294,6 +294,60 @@ while len(scatter) < 2300 and tries < 40000:
         scatter.append([round(x, 1), round(z, 1), 1 if rng.random() < 0.28 else 0, rng.randrange(4)])
 
 
+# ---- M15: the coast road and Fog Point, the fishing village up the coast (a streamed region: everything north of
+# z -112 is written to src/data/regions/fogpoint.json instead of town.json, see the end). Laid out after the town's
+# scatter, so the town's own random layout is unchanged.
+FOG_Z = -112  # mirrors sim/level.ts: north of this is the Fog Point region
+FOOT.update({'smokehouse': (8.3, 6.3, 7), 'net_loft': (7.2, 6.2, 7), 'chapel': (6.3, 10.3, 9)})
+fp_first = (len(props), len(colliders), len(emitters))
+# Bus stops (M15 fast travel; drawn by the renderer): by the post office and at the village gate
+BUS_STOPS = {'town': (18.5, -9.0, 0), 'fogpoint': (-39.6, -272.0, -90)}
+for x, z, r in BUS_STOPS.values():
+    prop('bus_stop', x, z, r, collide=(2.6, 1.0, 2.6))
+# the road: lamps and signposts along the shore, the cliffs on the west side
+for z in range(-122, -180, -14):
+    prop('lamp', -25.6, z)
+for z in range(-196, -262, -14):
+    prop('lamp', -40.6, z)
+prop('signpost', -25.8, -113.5, 0)
+prop('signpost', -40.8, -262, 0)
+for x, z in [(-33.5, -150), (-33.6, -168), (-48.6, -210), (-48.5, -240)]:
+    prop('crate_stack', x, z, rng.uniform(0, 360), collide=(2.8, 1.6, 1.4))
+# Fog Point: a main street (x -45) from the gate to the chapel lane, a cross street (z -310) to the harbour
+for kind, x, z, r in [('house_a', -86, -318, 0), ('chapel', -66, -319, 0), ('smokehouse', -30, -318, 0),
+                      ('house_b', -84, -302, 180), ('house_c', -66, -302, 180), ('net_loft', -18, -302, 180),
+                      ('house_d', -84, -342, 0), ('house_a', -66, -342, 0), ('house_c', -26, -342, 0)]:
+    building(kind, x, z, r)
+emitters.append([-27.6, 11.5, -319.2])  # the smokehouse stack
+prop('fish_market', -57, -283, 90, collide=(3.8, 1.2, 6.2))
+prop('fog_light', -90, -382, 0, collide=(4.2, 14, 4.2))
+for x, z, r in [(-34, -328, 0), (-30, -333, 0), (-22, -328, 0), (-76, -286, 90)]:
+    prop('drying_rack', x, z, r, collide=(3.6, 2.0, 0.4) if r == 0 else (0.4, 2.0, 3.6))
+for x, z in [(-12.5, -298), (-12.6, -316), (-14, -326)]:
+    prop('lobster_pots', x, z, rng.uniform(0, 360), collide=(1.8, 1.1, 1.4))
+for x, z in [(12, -296), (6, -318), (22, -306)]:
+    prop('buoy', x, z, 0, y=-0.3)
+for x, z, r in [(2, -302, 90), (6, -317, 80), (-2, -292, 100)]:
+    prop('boat', x, z, r, y=-0.35)
+for x in range(-92, -14, 12):
+    if abs(x + 45) > 4:
+        prop('lamp', x, -307.4)
+for z in range(-276, -352, -12):
+    prop('lamp', -42.4, z)
+for x, z in [(-96, -276), (-98, -330), (-72, -356), (-56, -356), (-36, -354), (-96, -292), (-14, -350), (-60, -272), (-30, -282)]:
+    tree('tree_pine', x, z)
+for x, z in [(-50, -330), (-58, -272)]:
+    prop('bench', x, z, 90)
+prop('mailbox', -47.6, -305, 90)
+prop('signpost', -47.8, -268, 0)
+for x, z in [(-24, -292), (-8, -340)]:
+    prop('crate_stack', x, z, rng.uniform(0, 360), collide=(2.8, 1.6, 1.4))
+crowd += [
+    {'path': [[-44.6, -270], [-44.6, -350]], 'speed': 1.1, 'phase': 0.2, 'pingpong': True},
+    {'path': [[-96, -309.6], [-12, -309.6]], 'speed': 1.3, 'phase': 0.6, 'pingpong': True},
+]
+
+
 # ---- tag the level boxes with materials; add visual-only paths and canal lips
 lv = json.load(open('src/data/testIsland.json'))
 lv['boxes'] = [b for b in lv['boxes'] if not b.get('visual') and not b.get('gen')][:8]
@@ -384,15 +438,40 @@ lv['shortcuts'] = {
     'aarne_ladder': {'name': "The keeper's stair", 'boxes': [W([-82, 0.15 * k, -30 + 0.6 * (25 - k) + 0.3], [3, 0.3 * k, 0.6], 'stone') for k in range(1, 26)]},
 }
 lv['projectBoxes'] = {'ferry_pier': [W([26, -0.3, 58], [4, 0.6, 16.6])]}
+# M15: the coast road and Fog Point. Ground, the cliffs along the road, a low kerb on the sea side, the harbour.
+FP = 'fogpoint'
+R = lambda pos, size, mat: {**G(pos, size, mat), 'region': FP}
+RV = lambda pos, size, mat: {**V(pos, size, mat), 'region': FP}
+lv['boxes'] += [
+    R([-30, -0.5, -146], [10, 1, 72], 'grass'), R([-37.5, -0.5, -186], [25, 1, 10], 'grass'), R([-45, -0.5, -228], [10, 1, 76], 'grass'),
+    R([-55, -0.5, -310], [90, 1, 90], 'grass'),
+    R([-37, 3, -146], [4, 6, 72], 'stone'), R([-52, 3, -228], [4, 6, 76], 'stone'),
+    R([-24.8, 0.3, -150.5], [0.4, 0.6, 81], 'stone'), R([-32.5, 0.3, -191.2], [15, 0.6, 0.4], 'stone'),
+    R([-39.8, 0.3, -228.5], [0.4, 0.6, 75], 'stone'), R([-44.5, 0.3, -180.8], [11, 0.6, 0.4], 'stone'), R([-50.2, 0.3, -186], [0.4, 0.6, 10], 'stone'),
+    R([6, -0.6, -326], [32, 1.2, 4], 'stone'), R([0, -0.3, -310], [20, 0.6, 3], 'wood'),
+    R([-90, -0.4, -364], [4, 0.8, 18], 'stone'), R([-90, -0.5, -381], [16, 1, 16], 'stone'),
+    RV([-30, 0.016, -146], [6, 0.05, 72], 'path'), RV([-37.5, 0.016, -186], [21, 0.05, 6], 'path'), RV([-45, 0.016, -228], [6, 0.05, 76], 'path'),
+    RV([-45, 0.015, -309], [4, 0.05, 88], 'path'), RV([-55, 0.017, -310], [90, 0.05, 3], 'plaza'), RV([-55, 0.015, -334], [70, 0.05, 2.6], 'path'),
+]
+lv['npcs'] += [
+    {'id': 'greta_smoke', 'pos': [-30, 0, -312.0]}, {'id': 'edvin_nets', 'pos': [-18, 0, -307.9]}, {'id': 'maja_market', 'pos': [-52.5, 0, -283]},
+    {'id': 'pastor_leo', 'pos': [-66, 0, -311.0]}, {'id': 'torsti_light', 'pos': [-84, 0, -336.0]}, {'id': 'tilda_point', 'pos': [-66, 0, -336.0]},
+]
+lv['spots'] += [[-45, 0, -280], [-38, 0, -298], [-52, 0, -326], [-28, 0, -297], [-76, 0, -310], [-90, 0, -330], [-58, 0, -292], [-36, 0, -347], [-94, 0, -376]]
+lv['duoSpots'] += [[-45, 0, -292], [-70, 0, -328]]
+lv['places']['fog_light'] = [-90, 0, -382]
+lv['districts'].append({'id': FP, 'name': 'Fog Point', 'rank': 3, 'requires': 'coast_road', 'walls': [{'pos': [-30, 6, -116], 'size': [60, 12, 0.4]}],
+                        'gates': [[-30, 0, -116, 0, 10]], 'inside': 'the fishing village, the smokehouse and Fog Point light'})
+lv['busStops'] = {k: [x, 0, z, r] for k, (x, z, r) in BUS_STOPS.items()}
 # Which way each townsperson faces (radians; 0 = +z, toward most doors' street), and the hand-off slots in front
 # of them where the parcels they send wait: a row 1.4 m out (then a second row), one parcel per slot, so a
 # courier walks up to the one they want.
-NPC_YAW = {'eino_fisher': math.pi, 'vesa_teacher': -math.pi / 2, 'olli_ferry': math.pi, 'meri_painter': math.pi / 2,
+NPC_YAW = {'maja_market': math.pi / 2, 'edvin_nets': math.pi, 'eino_fisher': math.pi, 'vesa_teacher': -math.pi / 2, 'olli_ferry': math.pi, 'meri_painter': math.pi / 2,
            'elsa_bees': math.pi / 2, 'marit_books': math.pi, 'albin_birds': math.pi}
 # Facing the water: the hand-off spot is behind or beside them instead (angle relative to their facing).
 HANDOFF_TURN = {'eino_fisher': math.pi, 'olli_ferry': math.pi / 2}
 def district_at(x, z):  # mirrors sim/level.ts districtAt
-    return 'hill' if x > 50 else 'cliffs' if x < -50 else 'island' if z > 50 else 'oldtown' if z < -22.4 else 'harbour'
+    return 'fogpoint' if z < FOG_Z else 'hill' if x > 50 else 'cliffs' if x < -50 else 'island' if z > 50 else 'oldtown' if z < -22.4 else 'harbour'
 def clear(x, z, r=0.9):
     return all(not (abs(x - c['pos'][0]) < c['size'][0] / 2 + r and abs(z - c['pos'][2]) < c['size'][2] / 2 + r) for c in colliders)
 SLOTS = {'halla_post': 8}
@@ -619,6 +698,41 @@ for x, z in [(-21, -28), (5, -33), (30, -24), (12, -26)]:
     reach = round(min(4.0, min(gaps) - 1.0), 2)
     assert reach >= 1, ('duck too close to a crossing', x, z, reach)
     ducks.append([x, z, reach])
+# ---- M15: split off the Fog Point region (everything north of FOG_Z): its boxes, colliders, props and chimneys go
+# to src/data/regions/fogpoint.json (the renderer streams its meshes in and out; the sim always has its colliders).
+north = lambda p: p[2] < FOG_Z
+fp_boxes = [b for b in lv['boxes'] if b.get('region') == FP]
+lv['boxes'] = [b for b in lv['boxes'] if b.get('region') != FP]
+fp_paved = [(b['pos'][0], b['pos'][2], b['size'][0] / 2 + 0.3, b['size'][2] / 2 + 0.3) for b in fp_boxes if b.get('visual')]
+fp_land = [b for b in fp_boxes if not b.get('visual') and b['mat'] == 'grass' and b['pos'][1] < 0]
+def fp_free(x, z):
+    if not any(abs(x - b['pos'][0]) < b['size'][0] / 2 - 0.6 and abs(z - b['pos'][2]) < b['size'][2] / 2 - 0.6 for b in fp_land):
+        return False
+    if any(abs(x - cx) < hx and abs(z - cz) < hz for cx, cz, hx, hz in fp_paved):
+        return False
+    return all(not (abs(x - c['pos'][0]) < c['size'][0] / 2 + 0.5 and abs(z - c['pos'][2]) < c['size'][2] / 2 + 0.5) for c in colliders) and \
+        all(not (abs(x - b['pos'][0]) < b['size'][0] / 2 + 0.3 and abs(z - b['pos'][2]) < b['size'][2] / 2 + 0.3) for b in fp_boxes if b['mat'] == 'stone')
+fp_scatter, tries = [], 0
+while len(fp_scatter) < 700 and tries < 20000:
+    tries += 1
+    x, z = rng.uniform(-100, -10), rng.uniform(-355, -110)
+    if fp_free(x, z):
+        fp_scatter.append([round(x, 1), round(z, 1), 1 if rng.random() < 0.2 else 0, rng.randrange(4)])
+xs = [b['pos'][0] - b['size'][0] / 2 for b in fp_boxes] + [b['pos'][0] + b['size'][0] / 2 for b in fp_boxes]
+zs = [b['pos'][2] - b['size'][2] / 2 for b in fp_boxes] + [b['pos'][2] + b['size'][2] / 2 for b in fp_boxes]
+region = {
+    'id': FP, 'bounds': [round(min(xs)), round(min(zs)), round(max(xs)), round(max(zs))],
+    'boxes': [{k: v for k, v in b.items() if k not in ('gen', 'region')} for b in fp_boxes],
+    'props': [q for q in props if north(q['pos'])], 'colliders': [c for c in colliders if north(c['pos'])],
+    'emitters': [e for e in emitters if north(e)], 'scatter': fp_scatter,
+}
+import os
+os.makedirs('src/data/regions', exist_ok=True)
+json.dump(region, open('src/data/regions/fogpoint.json', 'w'), indent=0, separators=(',', ':'))
+print('fogpoint:', len(region['boxes']), 'boxes', len(region['props']), 'props', len(region['colliders']), 'colliders', 'bounds', region['bounds'])
+props = [q for q in props if not north(q['pos'])]
+colliders = [c for c in colliders if not north(c['pos'])]
+emitters = [e for e in emitters if not north(e)]
 json.dump({'scatter': scatter, 'props': props, 'colliders': colliders, 'emitters': emitters, 'crowd': crowd, 'ducks': ducks, 'npcRoutes': npc_routes}, open('src/data/town.json', 'w'), indent=0, separators=(',', ':'))
 json.dump(lv, open('src/data/testIsland.json', 'w'), indent=1)
 print(len(props), 'props', len(colliders), 'colliders', len(emitters), 'chimneys')

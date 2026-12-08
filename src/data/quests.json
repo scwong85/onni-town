@@ -684,6 +684,262 @@
     "after": "hilda_3",
     "hearts": 3
    }
+  },
+  {
+   "id": "maja_shells",
+   "giver": "maja_market",
+   "kind": "gather",
+   "title": "Pretty shells for the stall",
+   "offer": [
+    "Fish sells itself, but a pretty stall sells more fish. That's science.",
+    "Find me four nice shells along the shore? The breakwater, the quay, by the light. You'll know nice when you see it."
+   ],
+   "accept": "Four nice shells.",
+   "decline": "Your loss. Prettiest stall on the coast, it'd be.",
+   "steps": [
+    {
+     "say": "Find four shells along the Fog Point shore.",
+     "visit": {
+      "item": "shell",
+      "spots": [
+       [
+        18,
+        0,
+        -326
+       ],
+       [
+        -11.5,
+        0,
+        -290
+       ],
+       [
+        -80,
+        0,
+        -354
+       ],
+       [
+        -96,
+        0,
+        -382
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring the shells to Maja at the fish market.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "Oh, these are lovely. This one looks like Pastor Leo's ear.",
+    "Don't tell him I said that. I'll tell him."
+   ],
+   "reward": {
+    "coins": 45,
+    "friendship": 2
+   }
+  },
+  {
+   "id": "tilda_paints",
+   "giver": "tilda_point",
+   "kind": "favour",
+   "title": "A real paint box",
+   "offer": [
+    "I wrote to Meri the painter in town and she said she'd lend me her old paint box!",
+    "Only the bus is so slow and Grandad won't let me go alone. Would you bring it?"
+   ],
+   "accept": "I'll fetch it from Meri.",
+   "decline": "Okay. I'll keep drawing in pencil. Grey sea, grey sky. Grey.",
+   "steps": [
+    {
+     "say": "Fetch Meri's old paint box from town for Tilda.",
+     "carry": {
+      "parcel": "paint_box",
+      "from": "meri_painter",
+      "to": "tilda_point"
+     }
+    }
+   ],
+   "thanks": [
+    "REAL paints! There's even a gold one!",
+    "I'm going to paint the light the colour it used to be. Grandad says it was the colour of butter."
+   ],
+   "reward": {
+    "coins": 60,
+    "friendship": 3
+   }
+  },
+  {
+   "id": "torsti_1",
+   "giver": "torsti_light",
+   "kind": "story",
+   "chain": "torsti",
+   "once": true,
+   "title": "Ragnar's marks",
+   "offer": [
+    "Hilda's courier, eh? She wrote you'd come. Sit. No, don't sit, there's work.",
+    "Ragnar came through here the winter he left. Carved a mark at every old mail route, so they'd not be forgotten. Three of them. Find them for me. My knees won't do the rocks."
+   ],
+   "accept": "I'll find his marks.",
+   "decline": "The rocks'll wait. They always do.",
+   "steps": [
+    {
+     "say": "Find the three marks Ragnar carved around Fog Point.",
+     "visit": {
+      "item": "mark",
+      "spots": [
+       [
+        -97,
+        0,
+        -348
+       ],
+       [
+        20,
+        0,
+        -326
+       ],
+       [
+        -90,
+        0,
+        -368
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Tell Torsti what the marks say.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "An envelope and an arrow. North, north, and... out to sea.",
+    "Out to sea. To the Skerries. The old fool. The old brave fool."
+   ],
+   "reward": {
+    "coins": 70,
+    "friendship": 3
+   },
+   "when": {
+    "after": "hilda_4"
+   }
+  },
+  {
+   "id": "torsti_2",
+   "giver": "torsti_light",
+   "kind": "story",
+   "chain": "torsti",
+   "once": true,
+   "title": "The sealed parcel",
+   "offer": [
+    "Leo at the chapel has kept a parcel of Ragnar's these forty years. Sealed with the post office seal.",
+    "He'll only hand it to the town's postmaster, by the rules. Hilda sorted for Ragnar; that's close enough for Leo. Take it to her."
+   ],
+   "accept": "I'll carry it to Hilda.",
+   "decline": "Leo's waited forty years. Another day won't hurt him.",
+   "steps": [
+    {
+     "say": "Carry Ragnar's sealed parcel from Pastor Leo to Hilda in town.",
+     "carry": {
+      "parcel": "sealed_parcel",
+      "from": "pastor_leo",
+      "to": "hilda_sorter"
+     }
+    }
+   ],
+   "thanks": [
+    "His seal. I'd know it anywhere.",
+    "...A recipe. For lamp oil. 'For Fog Point, when someone's ready to light it again.' Oh, Ragnar."
+   ],
+   "reward": {
+    "coins": 80,
+    "friendship": 3
+   },
+   "when": {
+    "after": "torsti_1",
+    "hearts": 1
+   }
+  },
+  {
+   "id": "torsti_3",
+   "giver": "torsti_light",
+   "kind": "story",
+   "chain": "torsti",
+   "once": true,
+   "title": "Oil for the old light",
+   "offer": [
+    "Hilda sent word: a lamp-oil recipe, in Ragnar's hand. My cousin Aarne brewed it up at the town lighthouse and sent a jar down to the post office.",
+    "Fetch it from Halla for me? Mind, it's fragile stuff. Like me."
+   ],
+   "accept": "I'll fetch it from Halla.",
+   "decline": "The light's been dark this long.",
+   "steps": [
+    {
+     "say": "Fetch Aarne's lamp oil from Halla at the post office for Torsti.",
+     "carry": {
+      "parcel": "keeper_oil",
+      "from": "halla_post",
+      "to": "torsti_light"
+     }
+    }
+   ],
+   "thanks": [
+    "Smell that. Ragnar's recipe. Pine tar and whale-song, he used to say.",
+    "Now. One more thing, and you'll see why I never stopped waiting."
+   ],
+   "reward": {
+    "coins": 80,
+    "friendship": 3
+   },
+   "when": {
+    "after": "torsti_2",
+    "hearts": 2
+   }
+  },
+  {
+   "id": "torsti_4",
+   "giver": "torsti_light",
+   "kind": "story",
+   "chain": "torsti",
+   "once": true,
+   "title": "A light for the Skerries",
+   "offer": [
+    "Take the oil up to the lamp and light it. Just once. Just tonight.",
+    "There's something he left up there, under the lens. I never had the heart to look."
+   ],
+   "accept": "I'll light it.",
+   "decline": "Not yet. I'm not ready either.",
+   "steps": [
+    {
+     "say": "Climb to Fog Point light and look under the lens.",
+     "visit": {
+      "item": "mark",
+      "spots": [
+       [
+        -86,
+        0,
+        -379.5
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring what you found to Torsti.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "A letter. Of course a letter. He was a postman.",
+    "Read it to me. Slowly. My eyes are full of the light, that's all."
+   ],
+   "reward": {
+    "coins": 100,
+    "friendship": 4,
+    "letter": "ragnar_4"
+   },
+   "when": {
+    "after": "torsti_3",
+    "hearts": 3
+   }
   }
  ],
  "letters": [
@@ -704,6 +960,12 @@
    "title": "The last page of the logbook",
    "from": "Ragnar",
    "text": "Day 9. Fog Point light is out. The Skerries crossing is gone under the ice. The pass needs a bridge. Every route that brought the mail to Onni has broken at once, and the town will forget there was anything beyond the harbour. I'm going on alone to mark the old ways. Whoever reads this: the routes are still there. Open them again. Ragnar, postmaster."
+  },
+  {
+   "id": "ragnar_4",
+   "title": "Under the lens",
+   "from": "Ragnar",
+   "text": "Torsti, if you're reading this, someone lit the old lamp, and the town remembered. Good. The ice is thick this winter and the Skerries crossing is open for a week, maybe two. The mail for the outer islands has sat in their boathouse since the boat stopped. I'm going to fetch it. If I don't come back by midsummer, don't come after me. Send a courier. A good one. Ragnar."
   }
  ]
 }

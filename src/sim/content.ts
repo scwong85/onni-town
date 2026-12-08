@@ -43,7 +43,7 @@ export interface NpcDef {
 }
 
 export type CosmeticSlot = 'outfit' | 'hat' | 'satchel' | 'sled' | 'umbrella';
-export interface CosmeticDef { id: string; slot: CosmeticSlot; name: string; cost: number; colors: string[] }
+export interface CosmeticDef { id: string; slot: CosmeticSlot; name: string; cost: number; colors: string[]; /** Sold at this shop (default: the outfitter). */ shop?: ShopId }
 export const cosmeticDefs = cosmeticData as CosmeticDef[];
 export const COSMETIC_SLOTS: readonly CosmeticSlot[] = ['outfit', 'hat', 'satchel', 'umbrella', 'sled'];
 export const getCosmetic = (id: string | undefined): CosmeticDef | undefined => cosmeticDefs.find((c) => c.id === id);
@@ -54,6 +54,8 @@ export interface GearDef {
   /** Stocked from this rank. */
   rank: number;
   effects: { stat: string; op: 'add' | 'mul' | 'flag'; value: number }[];
+  /** Sold at this shop (default: the courier supply). */
+  shop?: ShopId;
 }
 export const gearDefs = gearData as GearDef[];
 export const getGear = (id: string): GearDef | undefined => gearDefs.find((g) => g.id === id);
@@ -87,7 +89,7 @@ export const petLimit = (rank: number, extra = 0): number => Math.min(4, (rank >
 export const isPetKind = (x: unknown): x is PetKind => typeof x === 'string' && (PET_KINDS as string[]).includes(x);
 
 /** Walk-in shops in town (M13). */
-export type ShopId = 'outfitter' | 'supply' | 'pets';
+export type ShopId = 'outfitter' | 'supply' | 'pets' | 'chandlery';
 export interface ShopDef { id: ShopId; name: string; icon: string; blurb: string; counter: [number, number, number]; rot: number }
 export const shopDefs = shopData as ShopDef[];
 

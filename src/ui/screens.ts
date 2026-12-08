@@ -4,7 +4,7 @@ import { getLetter, getQuestDef } from '../sim/quests';
 import type { ViewState } from '../sim/view';
 import { dayResults } from '../sim/world';
 import {
-  buyRankTest, equipCosmetic, petsAllowed, togglePet, heartsFor, MAX_HEARTS, PROJECTS, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
+  buyRankTest, equipCosmetic, petsAllowed, togglePet, heartsFor, MAX_HEARTS, PROJECTS, projectLock, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
 } from '../save/save';
 
 const el = (html: string, cls = 'ui screen', id?: string): HTMLDivElement => {
@@ -187,12 +187,14 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       ? `<p class="good" id="ranked-up">Promoted to <b>${RANK_NAMES[sm.rankedUp]}</b>! New: ${RANK_UNLOCKS[sm.rankedUp]}.</p>`
       : save.rankTest ? '<p class="muted">Your rank test letter waits at the post office tomorrow. Deliver it to rank up.</p>'
       : cost ? `<button class="btn small" id="rank-btn" ${save.warmth < cost ? 'disabled' : ''}>Take the ${RANK_NAMES[nextRank]} test (${cost} Warmth)</button><p class="muted">Unlocks: ${RANK_UNLOCKS[nextRank]}.</p>` : '<p class="muted">Top rank reached.</p>';
-    const board = PROJECTS.map((p) => {
+    const card = (p: (typeof PROJECTS)[number]) => {
       const done = save.town.restored.includes(p.id);
-      const locked = save.rank < p.rank;
+      const locked = projectLock(save, p);
       return `<div class="project"><b>${p.name}</b> ${done ? '<span class="good" id="restored-' + p.id + '">restored</span>' : ''}<p class="muted">${p.blurb}</p>
-        ${!done && o.host ? (locked ? `<p class="muted">${p.district} opens at ${RANK_NAMES[p.rank]} rank.</p>` : `<button class="btn small" id="restore-${p.id}" ${save.warmth < p.cost ? 'disabled' : ''}>Restore (${p.cost} Warmth)</button>`) : ''}</div>`;
-    }).join('');
+        ${!done && o.host ? (locked ? `<p class="muted" id="lock-${p.id}">${locked}</p>` : `<button class="btn small" id="restore-${p.id}" ${save.warmth < p.cost ? 'disabled' : ''}>Restore (${p.cost} Warmth)</button>`) : ''}</div>`;
+    };
+    // Places in town, then the routes out of it (M15).
+    const board = PROJECTS.filter((p) => !p.route).map(card).join('') + `<h4>Routes</h4>` + PROJECTS.filter((p) => p.route).map(card).join('');
     // The wardrobe (M13): wear what you own and choose tomorrow's pet. Buying happens at the shops in town.
     const shop = COSMETIC_SLOTS.map((slot) => {
       const items = cosmeticDefs.filter((c) => c.slot === slot && (c.cost === 0 || save.cosmetics.owned.includes(c.id))).map((c) => {
