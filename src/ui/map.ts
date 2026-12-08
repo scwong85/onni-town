@@ -152,6 +152,21 @@ export class MapPanel {
       g.font = 'bold 14px sans-serif'; g.fillStyle = '#33415c';
       g.fillText(getNpcDef(q.recipientId).name, px(p.x), pz(p.z) + 26);
     }
+    // M17b: waiting mail (all of it after the Map Snack; the surprises always), the postbox, the letters.
+    const mapAll = Boolean(me?.mapAll);
+    for (const q of state.parcels) {
+      if (q.delivered || q.holder !== null || q.holder2 !== null || q.pet || q.bag) continue;
+      const kind = state.plan?.parcels[q.uid]?.surprise;
+      const heist = state.surprise?.live.some((h) => h.id === 'gulls' && h.uid === q.uid);
+      if (!kind && !heist && !mapAll) continue;
+      g.font = 'bold 18px sans-serif';
+      g.fillText(kind === 'seal' ? '🏅' : kind === 'bottle' ? '🍾' : kind === 'treasure' ? '✖' : heist ? '🐦' : '✉', px(q.pos.x), pz(q.pos.z) + 6);
+    }
+    for (const h of state.surprise?.live ?? []) {
+      if (!h.spot) continue;
+      g.font = 'bold 20px sans-serif';
+      g.fillText(h.id === 'postbox' ? '📮' : '✉✉', px(h.spot.x), pz(h.spot.z) + 6);
+    }
     for (const pl of state.players) {
       const me = pl.id === localId;
       g.fillStyle = me ? '#ff7a3d' : '#5b8def';

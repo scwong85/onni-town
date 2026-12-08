@@ -766,5 +766,25 @@
   "model": "",
   "weight": 1,
   "note": "It's fine. It's fine! Just go."
+ },
+ {
+  "id": "bottle_message",
+  "name": "Message in a bottle",
+  "senders": [],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "surprise"
+ },
+ {
+  "id": "treasure_chest",
+  "name": "Buried treasure",
+  "senders": [],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "surprise"
  }
 ]

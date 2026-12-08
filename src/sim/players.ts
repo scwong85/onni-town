@@ -156,6 +156,13 @@ export interface PlayerState {
   chainEnds: number;
   chainLinks: number;
   chainWindow: number;
+  /** M17b Snacks: what is in the pockets, coffee's end tick (-1: none), a bun waiting for the next delivery, the map eaten. */
+  snacks: string[];
+  coffeeEnds: number;
+  bun: boolean;
+  mapAll: boolean;
+  /** Found the lucky postbox (M17b): the next Stamp offer is all rares. */
+  lucky: boolean;
 }
 
 export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, rank = MAX_RANK): PlayerState {
@@ -168,6 +175,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     airJumpUsed: false, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false,
     heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
     quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0,
+    snacks: [], coffeeEnds: -1, bun: false, mapAll: false, lucky: false,
   };
 }
 

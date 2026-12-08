@@ -24,6 +24,8 @@ import { hashSeed } from './stamps';
 import { drawStamps, MAX_RANK, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
+import { getHappening, getSnack, letterSpots, POCKETS, type HappeningId, type PlannedHappening } from './surprises';
+import type { PlannedParcel as Planned } from './dayplan';
 import flourishData from '../data/flourishes.json';
 
 export { TICK_DT, TICK_RATE };
@@ -89,10 +91,29 @@ export type WorldEvent =
   /** A parcel arrived during the day (M12 mail stream): `parcel` is appended to the plan as `uid`. */
   | { tick: number; type: 'mail'; uid: number; parcel: PlannedParcel }
   /** Quest progress (M14): accepted, turned down, a step or spot done, a riddle solved, finished (with its reward). */
-  | ({ tick: number; type: 'quest' } & QuestEvent);
+  | ({ tick: number; type: 'quest' } & QuestEvent)
+  /** A round happening (M17b) began or ended (`playerId`: who found the postbox; `missed`: the gull's parcel went home). */
+  | { tick: number; type: 'happening'; id: HappeningId; phase: 'start' | 'end'; playerId?: number; missed?: boolean }
+  /** Coins outside deliveries (M17b): the gull's parcel, the mailbag letters, buried treasure. */
+  | { tick: number; type: 'coins'; playerId: number; coins: number; why: 'heist' | 'letter' | 'letters' | 'treasure' }
+  /** A Snack eaten (M17b). */
+  | { tick: number; type: 'snack'; playerId: number; snack: string };
 
 /** Friendship earned outside deliveries (M11): chatting, a kind reply, a parcel handed over in person. */
 export interface BondRecord { playerId: number; npcId: string; points: number; reason: 'chat' | 'reply' | 'handover'; tick: number }
+
+/** A happening going on now (M17b). */
+export interface LiveHappening {
+  id: HappeningId; start: number; end: number;
+  /** The postbox, or the middle of the mailbag's letters. */
+  spot?: Vec3;
+  /** The mailbag's letters, and which have been picked up. */
+  letters?: Vec3[]; got?: number[];
+  /** The gull's parcel, and whether it waited with its sender before. */
+  uid?: number; hadSender?: boolean;
+}
+/** Round surprises (M17b): the next planned happening, whether the gold seal has arrived, what is going on now. */
+export interface SurpriseState { next: number; seal: boolean; live: LiveHappening[] }
 
 /** A courier's pet (render-visible, sim-owned so it is deterministic). One per courier at most (M13). */
 /** A courier's pet; `slot` tells a courier's pets apart (0 first; play test after M14: up to four each). */
@@ -118,6 +139,8 @@ export interface WorldState {
   mail: { index: number; next: number };
   /** Quests finished today (M14): the save adds their rewards. */
   questLog: QuestRecord[];
+  /** Round surprises (M17b). */
+  surprise: SurpriseState;
 }
 
 export interface World {
@@ -148,7 +171,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
-    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [] },
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] } },
     physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false,
   };
   if (opts.plan) beginDay(world, opts.plan);
@@ -178,6 +201,7 @@ export function beginDay(world: World, plan: DayPlan): void {
   // Round days (M17) have no dawn draft: day 1's dawn pick is made before the day, the rest come every 3rd delivery.
   if (plan.drafts && !plan.round) openDraftRound(world);
   s.mail = { index: 0, next: Math.round(MAIL.firstAfter * mailScale(s) * TICK_RATE) };
+  s.surprise = { next: 0, seal: false, live: [] };
 }
 
 const newPet = (owner: PlayerState, kind: PetKind, slot = 0): PetState =>
@@ -302,6 +326,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const drop = edge(Button.DROP);
     const picked = PICKS.findIndex((b) => edge(b));
     const skip = edge(Button.SKIP);
+    const snack = edge(Button.SNACK);
     const giveBackNow = edge(Button.RETURN);
     const throwHeld = isDown(raw, Button.THROW);
     const throwReleased = p.throwPrev && !throwHeld;
@@ -317,7 +342,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (playing && skip && !choosing && p.courier && p.drafts.length) {
       p.drafts.shift();
       s.events.push({ tick: s.tick, type: 'skip', playerId: p.id, coins: SKIP_COINS });
-    }
+    } else if (playing && skip && !choosing && p.courier) eatSnack(s, p, 0); // D-pad down with no offer: the first pocket
+    if (playing && snack && !p.scene) eatSnack(s, p, raw.target ?? 0);
     // The chain breaks once its time has run out (M17: the time is per courier).
     if (p.chainEnds >= 0 && s.tick > p.chainEnds) {
       p.chainEnds = -1;
@@ -333,6 +359,9 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const locked = !playing || p.scene !== null || p.ride > 0;
     const active = s.players.filter((q) => q.active);
     const mods = movementMods(p, active, s.parcels, p.perks, world.env, level, s.plan?.drafts ? s.tick / TICK_RATE : undefined, now.folk);
+    // M17b: coffee, and the downpour's wind under a glider.
+    if (p.coffeeEnds > s.tick) mods.speedMul *= COFFEE_WALK;
+    if (happening(s, 'downpour')) { mods.glideSpeed *= 1.2; mods.glideFall *= 0.8; }
     updatePlayer(p, locked ? emptyInput(s.tick) : raw, dt, world.bodies[i]!, mods);
     if (p.pos.y < VOID_Y) respawn(world, p);
     if (!playing) return;
@@ -380,6 +409,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       const inPerson = Boolean(from) && Math.hypot(now.posOf(from!).x - p.pos.x, now.posOf(from!).z - p.pos.z) <= HANDOVER_RADIUS;
       if (from && inPerson) bond(s, p.id, from, 'handover');
       const fromInfo = from ? { from, inPerson } : {};
+      if (taking) claimHeist(s, p, act.parcel.uid);
       // Quick Sort (M17): taking a parcel keeps the chain going.
       if (taking && p.perks.quickSort && p.chainEnds >= 0) p.chainEnds = Math.max(p.chainEnds, s.tick + Math.round(chainWindowOf(s, p) * TICK_RATE));
       if (act.kind === 'pickup') {
@@ -419,6 +449,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (giveBackNow && raw.target !== undefined && !p.scene) giveBack(world, p, raw.target);
     if (hadScene && !p.scene) p.sceneEnd = s.tick;
     if (p.quests.length) visitSpots(world, p);
+    if (s.surprise.live.length) walkInto(s, p);
 
     // Boost: stand still holding Interact with nothing else to do.
     const still = Math.hypot(p.vel.x, p.vel.z) < 0.6;
@@ -429,11 +460,15 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
 
   if (playing) for (const pet of s.pets) updatePet(world, pet, dt);
   if (playing) arriveMail(world);
+  if (playing && s.plan.surprises) runSurprises(world);
 
+  const raining = happening(s, 'downpour');
   for (const parcel of s.parcels) {
     if (parcel.delivered) continue;
     const holder = parcel.holder !== null ? s.players[parcel.holder] : parcel.holder2 !== null ? s.players[parcel.holder2] : parcel.bag ? s.players[parcel.petOf ?? -1] : undefined;
-    driftTemperature(parcel, dt, holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1);
+    // A sudden downpour (M17b) cools hot parcels twice as fast.
+    const rain = raining && getParcelDef(parcel.defId).traits.includes('hot') ? 2 : 1;
+    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain);
     if (parcel.flying) {
       const r = stepFlight(parcel, level, dt, world.env.wind);
       if (r === 'landed') landUncaught(s, parcel);
@@ -752,6 +787,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const onTime = due !== undefined && dayFraction(s.tick, s.day.dayLength) <= due;
   const late = due !== undefined && !onTime;
   if (late && stars > 1) stars -= 1;
+  // M17b: a rainbow adds a star; so does a bun eaten earlier (even to a battered parcel).
+  if (stars > 0 && happening(s, 'rainbow')) stars = Math.min(3, stars + 1);
+  if (p.bun) { stars = Math.min(3, stars + 1); p.bun = false; }
   const urgentBonus = onTime;
   // Chain: this courier's last delivery was inside their chain time.
   const streak = p.chainEnds >= 0 && s.tick <= p.chainEnds ? p.chainLinks + 1 : 0;
@@ -802,6 +840,10 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   };
   s.deliveries.push(record);
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });
+  // Gold seal (M17b): 2+ stars opens an offer of three rare Stamps; buried treasure pays its coins.
+  const planned = s.plan.parcels[parcel.uid];
+  if (planned?.surprise === 'seal' && stars >= 2 && p.courier) offerTo(s, p, SEAL_ROUND + parcel.uid, true);
+  if (planned?.bonus && stars > 0) s.events.push({ tick: s.tick, type: 'coins', playerId: p.id, coins: planned.bonus, why: 'treasure' });
   const finished = questParcelDelivered(world, parcel);
   p.scene = finished >= 0 ? thanksScene(s, p, npcId, finished) : { npcId, stars, line: 0, lineCount: Math.max(1, reactionLines(getNpcDef(npcId), stars).length) };
   if (s.plan.drafts && s.deliveries.length % 3 === 0) openDraftRound(world);
@@ -980,6 +1022,167 @@ function visitSpots(world: World, p: PlayerState): void {
   }
 }
 
+// ---- Round surprises (M17b) --------------------------------------------------------------------
+
+/** Walk speed with coffee. */
+const COFFEE_WALK = getSnack('coffee')?.walk ?? 1.3;
+/** Offer numbers for gold-seal offers (kept apart from the delivery drafts' numbers). */
+const SEAL_ROUND = 1000;
+
+/** Is this happening going on now? */
+export const happening = (s: { surprise?: SurpriseState }, id: HappeningId): boolean => Boolean(s.surprise?.live.some((h) => h.id === id));
+
+/** Eat the Snack in pocket `pocket`. Only when it would do something (the ice pack needs a hot or cold parcel in hand). */
+function eatSnack(s: WorldState, p: PlayerState, pocket: number): void {
+  const id = p.snacks[pocket];
+  const def = id ? getSnack(id) : undefined;
+  if (!def) return;
+  if (def.id === 'coffee') p.coffeeEnds = Math.max(p.coffeeEnds, s.tick) + Math.round((def.seconds ?? 30) * TICK_RATE);
+  else if (def.id === 'icepack') {
+    const held = heldParcel(s.parcels, p.id);
+    const d = held ? getParcelDef(held.defId) : undefined;
+    if (!held || !d || d.startTemp === undefined || !(d.traits.includes('hot') || d.traits.includes('cold'))) return;
+    held.temperature = d.startTemp;
+  } else if (def.id === 'map') {
+    if (p.mapAll) return;
+    p.mapAll = true;
+  } else if (def.id === 'bun') {
+    if (p.bun) return;
+    p.bun = true;
+  }
+  p.snacks.splice(pocket, 1);
+  s.events.push({ tick: s.tick, type: 'snack', playerId: p.id, snack: def.id });
+}
+
+/** The day's surprises: the gold seal arrives, happenings start on time and end when their time is up. */
+function runSurprises(world: World): void {
+  const s = world.state;
+  const plan = s.plan.surprises!;
+  const f = dayFraction(s.tick, s.day.dayLength);
+  if (plan.seal && !s.surprise.seal && f >= plan.seal.at) s.surprise.seal = arriveSeal(world, plan.seal.parcel);
+  while (s.surprise.next < plan.happenings.length && f >= plan.happenings[s.surprise.next]!.at) {
+    startHappening(world, plan.happenings[s.surprise.next]!);
+    s.surprise.next += 1;
+  }
+  for (const h of [...s.surprise.live]) if (s.tick >= h.end) endHappening(world, h);
+}
+
+/** The gold seal waits with its sender (or at the post office), due a minute after it arrives. False: counters full. */
+function arriveSeal(world: World, entry: Planned): boolean {
+  const s = world.state;
+  let senderId: string | undefined, spawn: [number, number, number] | null = null;
+  for (const id of [entry.senderId, POST_OFFICE]) {
+    if (!id || id === entry.recipientId || !world.level.npcs.some((n) => n.id === id)) continue;
+    spawn = freeSlot(world, id);
+    if (spawn) { senderId = id; break; }
+  }
+  if (!spawn) return false;
+  const { dueIn, ...rest } = entry;
+  addParcel(world, { ...rest, spawn, senderId, due: Math.min(0.97, (s.tick + (dueIn ?? 60) * TICK_RATE) / (s.day.dayLength * TICK_RATE)) });
+  return true;
+}
+
+function startHappening(world: World, ph: PlannedHappening): void {
+  const s = world.state;
+  const def = getHappening(ph.id);
+  const h: LiveHappening = { id: ph.id, start: s.tick, end: s.tick + Math.round(def.seconds * TICK_RATE) };
+  const at = ph.spot ? { x: ph.spot[0], y: ph.spot[1], z: ph.spot[2] } : undefined;
+  if (ph.id === 'postbox') { if (!at) return; h.spot = at; }
+  else if (ph.id === 'mailbag') {
+    if (!at) return;
+    h.spot = at;
+    h.letters = letterSpots(ph.spot!, def.letters).map(([x, y, z]) => ({ x, y, z }));
+    h.got = [];
+  } else if (ph.id === 'gulls') {
+    // A parcel waiting with its sender, chosen by the day's seed.
+    const waiting = s.parcels.filter((q) => !q.delivered && q.withSender && q.holder === null && !q.pet && !q.bag && !q.flying && !q.surprise);
+    if (!waiting.length) return;
+    const r = mulberry32(hashSeed(s.plan.seed, 0x9a11, s.tick));
+    const q = waiting[Math.floor(r() * waiting.length)]!;
+    q.pos = roofNear(world, q.pos, r);
+    q.withSender = false;
+    q.groundTime = 0;
+    h.uid = q.uid;
+    h.hadSender = true;
+  } else if (ph.id === 'bottle') {
+    if (!ph.parcel) return;
+    addParcel(world, { ...ph.parcel, spawn: [...ph.parcel.spawn] as [number, number, number] });
+  }
+  s.events.push({ tick: s.tick, type: 'happening', id: ph.id, phase: 'start' });
+  if (def.seconds > 0) s.surprise.live.push(h);
+}
+
+function endHappening(world: World, h: LiveHappening, playerId?: number): void {
+  const s = world.state;
+  s.surprise.live = s.surprise.live.filter((x) => x !== h);
+  let missed = false;
+  if (h.id === 'gulls' && h.uid !== undefined) {
+    // Not fetched in time: it goes back to its sender.
+    const q = s.parcels.find((x) => x.uid === h.uid);
+    if (q && !q.delivered && q.holder === null && q.holder2 === null && !q.pet && !q.bag && !q.flying) {
+      q.pos = { ...q.spawn };
+      q.withSender = Boolean(h.hadSender);
+      q.groundTime = 0;
+      missed = true;
+    }
+  }
+  s.events.push({ tick: s.tick, type: 'happening', id: h.id, phase: 'end', ...(playerId !== undefined ? { playerId } : {}), ...(missed ? { missed } : {}) });
+}
+
+/** Taking the gull's parcel back in time pays a reward. */
+function claimHeist(s: WorldState, p: PlayerState, uid: number): void {
+  const h = s.surprise.live.find((x) => x.id === 'gulls' && x.uid === uid);
+  if (!h) return;
+  s.events.push({ tick: s.tick, type: 'coins', playerId: p.id, coins: getHappening('gulls').coins ?? 15, why: 'heist' });
+  s.surprise.live = s.surprise.live.filter((x) => x !== h);
+  s.events.push({ tick: s.tick, type: 'happening', id: 'gulls', phase: 'end', playerId: p.id });
+}
+
+/** Postbox and letters: walked into. */
+function walkInto(s: WorldState, p: PlayerState): void {
+  const f = feetOf(p);
+  const near = (v: Vec3, r: number) => Math.hypot(v.x - f.x, v.z - f.z) <= r && Math.abs(v.y - f.y) < 2;
+  for (const h of [...s.surprise.live]) {
+    if (h.id === 'postbox' && h.spot && near(h.spot, 1.4) && p.courier) {
+      p.lucky = true;
+      s.surprise.live = s.surprise.live.filter((x) => x !== h);
+      s.events.push({ tick: s.tick, type: 'happening', id: 'postbox', phase: 'end', playerId: p.id });
+    } else if (h.id === 'mailbag' && h.letters && h.got) {
+      const def = getHappening('mailbag');
+      h.letters.forEach((l, i) => {
+        if (h.got!.includes(i) || !near(l, 1.1)) return;
+        h.got!.push(i);
+        s.events.push({ tick: s.tick, type: 'coins', playerId: p.id, coins: def.coins ?? 3, why: 'letter' });
+      });
+      if (h.got.length === h.letters.length) {
+        s.events.push({ tick: s.tick, type: 'coins', playerId: p.id, coins: def.allCoins ?? 10, why: 'letters' });
+        s.surprise.live = s.surprise.live.filter((x) => x !== h);
+        s.events.push({ tick: s.tick, type: 'happening', id: 'mailbag', phase: 'end', playerId: p.id });
+      }
+    }
+  }
+}
+
+/** Where the gull drops its parcel: a low roof or ledge a few metres off (one a courier can jump onto), else the ground. */
+function roofNear(world: World, pos: Vec3, r: () => number): Vec3 {
+  let best: Vec3 | null = null;
+  for (let i = 0; i < 16 && !best; i++) {
+    const a = r() * Math.PI * 2, d = 3 + r() * 6;
+    const x = Math.max(BOUNDS.minX, Math.min(BOUNDS.maxX, pos.x + Math.cos(a) * d));
+    const z = Math.max(BOUNDS.minZ, Math.min(BOUNDS.maxZ, pos.z + Math.sin(a) * d));
+    if (districtAt(x, z) !== districtAt(pos.x, pos.z)) continue;
+    let y = -Infinity;
+    for (const b of world.level.boxes) {
+      if (b.visual || b.hidden && b.size[1] > 9) continue;
+      if (Math.abs(x - b.pos[0]) < b.size[0] / 2 - 0.3 && Math.abs(z - b.pos[2]) < b.size[2] / 2 - 0.3) y = Math.max(y, b.pos[1] + b.size[1] / 2);
+    }
+    if (y - pos.y >= 0.5 && y - pos.y <= 1.4) best = { x, y, z };
+  }
+  if (best) return best;
+  const a = r() * Math.PI * 2;
+  return { x: pos.x + Math.cos(a) * 4, y: pos.y, z: pos.z + Math.sin(a) * 4 };
+}
+
 // ---- Stamps ------------------------------------------------------------------------------------
 
 /** A courier's perks: in a round their signature, skills and book (M17); otherwise rank, Stamps and the team's. */
@@ -995,10 +1198,15 @@ export function refreshPerks(s: WorldState, p: PlayerState): void {
   if (p.perks.momentum && p.chainLinks) p.perks.walk *= 1 + p.perks.momentum * Math.min(5, p.chainLinks);
 }
 
-function offerTo(s: WorldState, p: PlayerState, round: number): void {
+function offerTo(s: WorldState, p: PlayerState, round: number, rare = false): void {
+  // The lucky postbox (M17b) makes the next ordinary offer all rares (a gold seal's offer is already).
+  let allRare = rare;
+  if (!rare && p.lucky && p.courier) { allRare = true; p.lucky = false; }
   // In a round (M17) copies stack, so nothing owned is left out; the pool is the commons and the courier's own.
+  const pool = p.courier ? roundPool(p.courier, p.heartStamps) : [];
+  const rares = pool.filter((d) => d.rarity === 'rare');
   const offers = p.courier
-    ? drawStamps(mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x70d)), roundPool(p.courier, p.heartStamps), 3)
+    ? drawStamps(mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x70d)), allRare && rares.length ? rares : pool, 3)
     : personalOffers(s.plan.seed, round, p.id, [...p.stamps, ...s.shared], p.rank, p.heartStamps);
   if (!offers.length) return;
   p.drafts.push({ round, offers });
@@ -1113,12 +1321,15 @@ export interface CourierInfo {
   questsDone?: readonly string[];
   /** M17 rounds: the courier played, their Stamp book so far and the skills bought. */
   courier?: string; stamps?: readonly string[]; skills?: readonly string[];
+  /** M17b: Snacks in the pockets at dawn. */
+  snacks?: readonly string[];
 }
 
 function applyRound(p: PlayerState, info: CourierInfo): void {
   if (info.courier !== undefined) p.courier = info.courier;
   if (info.stamps) p.stamps = [...info.stamps];
   if (info.skills) p.skills = [...info.skills];
+  if (info.snacks) p.snacks = info.snacks.filter((x) => getSnack(x)).slice(0, POCKETS);
 }
 
 /** Change a courier's rank (from their save) before the day starts. */

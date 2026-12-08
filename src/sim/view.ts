@@ -4,7 +4,7 @@ import type { DayPlan } from './dayplan';
 import type { ParcelState } from './parcels';
 import type { MoveMode, Scene } from './players';
 import type { Vec3 } from './types';
-import type { BondRecord, DeliveryRecord } from './world';
+import type { BondRecord, DeliveryRecord, SurpriseState } from './world';
 import type { QuestBook } from './quests';
 
 /** What the renderer and UI read. A host builds it from the sim; a guest rebuilds it from snapshots. */
@@ -34,11 +34,17 @@ export interface ViewPlayer {
   skills?: readonly string[];
   chainEnds?: number;
   chainWindow?: number;
+  /** M17b (host only): Snacks in the pockets, coffee's end tick, a bun eaten, the map eaten, the lucky postbox found. */
+  snacks?: readonly string[];
+  coffeeEnds?: number;
+  bun?: boolean;
+  mapAll?: boolean;
+  lucky?: boolean;
 }
 
 export interface ViewPet { owner: number; slot?: number; kind: PetKind; pos: Vec3; facing: number; moving: boolean }
 
-export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { bag?: boolean; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; streamed?: boolean };
+export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { bag?: boolean; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; streamed?: boolean; surprise?: ParcelState['surprise'] };
 
 export interface ViewState {
   /** May be fractional on a guest (interpolated). */
@@ -56,4 +62,6 @@ export interface ViewState {
   pets: ViewPet[];
   /** Everyone's quests today, as far as this client knows (M14). */
   quests: QuestBook;
+  /** Round days (M17b, host only): the happenings going on now. */
+  surprise?: SurpriseState;
 }

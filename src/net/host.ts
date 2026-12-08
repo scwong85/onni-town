@@ -57,9 +57,9 @@ export class HostSession implements Session {
   /** The host's own save changed between days. */
   setLocalProfile(p: Profile): void {
     this.profilesById.set(0, p);
-    // Mid-day, a round's Stamp book is the one in play (in-day picks): it is only set at dawn.
+    // Mid-day, a round's Stamp book and Snacks are the ones in play (in-day picks, Snacks eaten): set only at dawn.
     const info = courierInfo(p);
-    if (this.started) delete info.stamps;
+    if (this.started) { delete info.stamps; delete info.snacks; }
     setCourier(this.world, 0, info);
     if (this.transport) this.sendAll({ t: 'roster', roster: [...this.roster] });
   }
@@ -226,6 +226,7 @@ export class HostSession implements Session {
     const state: ViewState = {
       tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries, bonds: s.bonds,
       plan: this.started ? s.plan : null, shared: s.shared, pets, quests: questBookOf(this.world),
+      ...(s.plan.surprises ? { surprise: s.surprise } : {}),
     };
     return { state, positions };
   }
@@ -264,5 +265,5 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
 const courierInfo = (p: Profile | undefined): CourierInfo =>
   p ? {
     rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []), hearts: p.hearts ?? {}, gear: p.gear ?? [], questsDone: p.questsDone ?? [],
-    ...(p.round ? { courier: p.round.courier, stamps: p.round.stamps, skills: p.round.skills } : { courier: '' }),
+    ...(p.round ? { courier: p.round.courier, stamps: p.round.stamps, skills: p.round.skills, snacks: p.round.snacks ?? [] } : { courier: '' }),
   } : {};

@@ -18,6 +18,8 @@ export const Button = {
   RETURN: 1 << 12,
   /** Skip a Stamp offer for a few coins (M17 rounds). */
   SKIP: 1 << 13,
+  /** Eat a Snack (M17b): which pocket is `target`. */
+  SNACK: 1 << 14,
 } as const;
 
 export interface InputFrame {
@@ -26,7 +28,7 @@ export interface InputFrame {
   moveX: number;
   moveZ: number;
   buttons: number;
-  /** With RETURN: the uid of the parcel to give back. */
+  /** With RETURN: the uid of the parcel to give back. With SNACK: the pocket. */
   target?: number;
 }
 

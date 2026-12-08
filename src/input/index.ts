@@ -28,13 +28,17 @@ export class InputManager {
   private uiTapped = 0;
   /** A parcel the UI asked to give back (delivery list ✕), latched until the next sample. */
   private returnUid: number | null = null;
+  /** A Snack pocket to eat from (keys 5 / 6, the pocket buttons; M17b), latched until the next sample. */
+  private snackPocket: number | null = null;
   private touch: TouchControls | null = null;
 
   constructor(target: Window = window) {
     target.addEventListener('onni:button', (e) => { this.uiTapped |= Number((e as CustomEvent).detail) || 0; });
     target.addEventListener('onni:return', (e) => { const uid = Number((e as CustomEvent).detail); if (Number.isInteger(uid) && uid >= 0) this.returnUid = uid; });
+    target.addEventListener('onni:snack', (e) => { const i = Number((e as CustomEvent).detail); if (Number.isInteger(i) && i >= 0) this.snackPocket = i; });
     target.addEventListener('keydown', (e) => {
       if (e.repeat) return;
+      if (e.code === 'Digit5' || e.code === 'Digit6') this.snackPocket = e.code === 'Digit5' ? 0 : 1;
       this.keys.add(e.code);
       this.tapped.add(e.code);
       this.lastDevice = 'keyboard';
@@ -112,6 +116,10 @@ export class InputManager {
     const ret = this.returnUid;
     this.returnUid = null;
     if (ret !== null) return { tick, moveX: w.x, moveZ: w.z, buttons: buttons | Button.RETURN, target: ret };
+    // A Snack (M17b): the SNACK bit with the pocket (one at a time with RETURN, which also uses `target`).
+    const snack = this.snackPocket;
+    this.snackPocket = null;
+    if (snack !== null) return { tick, moveX: w.x, moveZ: w.z, buttons: buttons | Button.SNACK, target: snack };
     return { tick, moveX: w.x, moveZ: w.z, buttons };
   }
 }

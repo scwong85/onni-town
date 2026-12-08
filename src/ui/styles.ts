@@ -169,6 +169,19 @@ body.touch #stamps { top:126px; }
 @media (max-width: 900px) { body.round:not(.touch) #stamps { top:48px; } }
 #prompt .tier { color:#c8323c; letter-spacing:1px; font-size:12px; }
 body.touch #round-bar { top:calc(6px + env(safe-area-inset-top)); font-size:13px; } body.touch #round-bar .bar { width:70px; }
+/* M17b surprises: happening banner, what is on now, Snack pockets, the shop's event card */
+#happening { left:50%; top:56px; transform:translateX(-50%); background:#fff3c4; color:#5a3d12; padding:8px 20px; border-radius:14px; text-align:center; z-index:12; opacity:0; transition:opacity .5s; pointer-events:none; max-width:min(520px,90vw); }
+#happening.show { opacity:1; } #happening .muted { font-size:13px; }
+#live { left:50%; top:44px; transform:translateX(-50%); z-index:6; display:none; white-space:nowrap; pointer-events:none; }
+#live .chip { display:inline-block; background:var(--card); border-radius:10px; padding:2px 9px; margin:0 3px; font-size:13px; }
+#pockets { right:12px; top:150px; z-index:17; display:none; gap:6px; }
+#pockets .pocket { width:40px; height:40px; border-radius:12px; border:0; background:var(--card); font-size:22px; position:relative; box-shadow:0 2px 8px rgba(51,65,92,.2); pointer-events:auto; cursor:pointer; padding:0; }
+#pockets .pocket.empty { display:inline-flex; align-items:center; justify-content:center; opacity:.45; box-shadow:none; }
+#pockets .pocket .key { position:absolute; left:-4px; top:-6px; font-size:10px; background:#33415c; color:#fff; border-radius:6px; padding:0 4px; }
+body.touch #pockets { top:128px; } body.touch #live { top:34px; }
+#prompt .seal { color:#a8740c; font-weight:600; font-size:13px; }
+.screen .event-card { text-align:center; } .screen .event-card .choices { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0; }
+.screen .pocket { font-size:18px; margin:0 2px; }
 `;
 
 export function injectStyles(): void {

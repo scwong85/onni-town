@@ -1,5 +1,6 @@
 import { getGear, getParcelDef, isPetKind } from '../sim/content';
 import { dayCards, festivalDefs, ROUND, type RunState } from '../sim/round';
+import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
 import { stampDefs } from '../sim/stamps';
 import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
@@ -28,6 +29,9 @@ export function migrate(raw: unknown): PlayerSave {
     const played = num(((r.stats ?? {}) as Raw).days, 0) > 0;
     r = { ...f, name: r.name, cosmetics: r.cosmetics, friendship: r.friendship, ...(played ? { notice: 'fresh' } : {}) };
   }
+  // v6 -> v7 (M17b): a run gains Snack pockets, the shop's event card and the treasure map. sanitizeRun fills in
+  // their defaults (empty pockets, no card), so the shape is otherwise the same.
+  if (r.version === 6) r = { ...r, version: 7 };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -57,7 +61,7 @@ export function migrate(raw: unknown): PlayerSave {
   }
   const run = sanitizeRun(r.run);
   return {
-    version: 6,
+    version: 7,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -98,9 +102,10 @@ export function sanitizeRun(x: unknown): RunState | undefined {
   if (day < 1 || day > ROUND.days) return undefined;
   const items = (xs: unknown) => (Array.isArray(xs) ? (xs as Raw[]) : []);
   const shop = r.shop as Raw | undefined;
-  const stock = items(shop?.stock).filter((i) => ['stamp', 'skill', 'pet', 'gear'].includes(i.kind as string) && typeof i.id === 'string' && typeof i.price === 'number')
+  const stock = items(shop?.stock).filter((i) => ['stamp', 'skill', 'pet', 'gear', 'snack'].includes(i.kind as string) && typeof i.id === 'string' && typeof i.price === 'number')
     .map((i) => ({ kind: i.kind as 'stamp', id: i.id as string, price: i.price as number }));
   const next = strs(r.nextCards);
+  const ev = r.event as Raw | undefined;
   return {
     seed: r.seed >>> 0, courier: r.courier, ascension: Math.max(0, num(r.ascension, 0)),
     options: { goodwill: opts.goodwill !== false, slots: opts.slots !== false },
@@ -120,6 +125,9 @@ export function sanitizeRun(x: unknown): RunState | undefined {
       goodwill: num(h.goodwill, 0), coins: num(h.coins, 0), broken: num(h.broken, 0), leftover: num(h.leftover, 0),
     })),
     ...(Array.isArray(r.dawnPick) ? { dawnPick: strs(r.dawnPick).filter(isStamp) } : {}),
+    snacks: strs(r.snacks).filter(isSnack).slice(0, POCKETS),
+    ...(ev && eventDefs.some((d) => d.id === ev.id) ? { event: { id: ev.id as NonNullable<RunState['event']>['id'], done: ev.done === true, ...(typeof ev.result === 'string' ? { result: ev.result.slice(0, 120) } : {}) } } : {}),
+    ...(r.treasure === true ? { treasure: true } : {}),
   };
 }
 

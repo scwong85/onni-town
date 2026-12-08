@@ -77,7 +77,7 @@ async function boot() {
     ? {
       // In a round everything in town is open and talks freely; the courier's verbs come from the run.
       rank: MAX_RANK, rankTest: false, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...(s.run?.gear ?? [])], pets: [], questsDone: [],
-      round: { courier: s.run?.courier ?? 'ronja', stamps: [...(s.run?.stamps ?? [])], skills: [...(s.run?.skills ?? [])] },
+      round: { courier: s.run?.courier ?? 'ronja', stamps: [...(s.run?.stamps ?? [])], skills: [...(s.run?.skills ?? [])], snacks: [...(s.run?.snacks ?? [])] },
     }
     : {
       rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...s.gear], pets: petsOf(s),
@@ -425,6 +425,7 @@ async function boot() {
     const w = host.world.state;
     const me = w.players[0]!;
     r.stamps = [...me.stamps];
+    r.snacks = [...me.snacks]; // Snacks eaten today are gone
     const card = r.day >= ROUND.days ? r.festival : r.card;
     const sm = settleDay(r, dayOutcome(w, 0), me.perks);
     const rec = applyRoundDay(save, w, { courier: r.courier, card });

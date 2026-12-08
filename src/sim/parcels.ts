@@ -49,6 +49,8 @@ export interface ParcelState {
   withSender: boolean;
   /** Arrived during the day (M12 mail stream). */
   streamed?: boolean;
+  /** A round surprise (M17b): never costs Goodwill when left at sunset. */
+  surprise?: 'seal' | 'bottle' | 'treasure';
 }
 
 export const PARCEL = {
@@ -72,7 +74,7 @@ export function parcelsFromPlan(plan: Pick<DayPlan, 'parcels'>): ParcelState[] {
       uid, defId: pp.defId, recipientId: pp.recipientId, condition: 1, temperature: def.startTemp ?? 0.5,
       holder: null, holder2: null, flying: false, vel: { x: 0, y: 0, z: 0 }, thrownBy: -1, thrownTick: 0,
       delivered: false, pos: { x, y, z }, spawn: { x, y, z }, groundTime: 0, late: Boolean(pp.late), forPlayer: pp.forPlayer ?? -1,
-      wiggle: 8, pet: false, cart: false, withSender: Boolean(pp.senderId), ...(pp.streamed ? { streamed: true } : {}),
+      wiggle: 8, pet: false, cart: false, withSender: Boolean(pp.senderId), ...(pp.streamed ? { streamed: true } : {}), ...(pp.surprise ? { surprise: pp.surprise } : {}),
     };
   });
 }
