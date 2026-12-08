@@ -244,7 +244,7 @@ They glow and show on the map. All of them are optional: return to sender any ti
 | **Gold-seal parcel** | ~1 a day from day 2 | tier 4: two traits, far, due soon | choose 1 of 3 **rare Stamps** (courier and common rares you've unlocked) |
 | **Black-seal parcel** | ~1 a round, more at high ascension | three traits, a different district, a 40 s due time, and the recipient wanders | choose 1 of 2 **Keepsakes** |
 | **Chain-lock parcel** | appears only at chain ×2.0, vanishes if the chain breaks | delivering it without breaking the chain | **upgrade** a Stamp (Stamp+) |
-| **Mystery parcel** (from the design doc) | ~1 in 3 days | no address: ask townsfolk for clues | a random roll: a rare Stamp, a Snack, coins, or **Junk Mail** (below) |
+| **Mystery parcel** (from the design doc) | ~1 in 3 days | no address: ask townsfolk for clues | a random roll: a rare Stamp, a Snack or coins (always something good) |
 | **Courier challenge** | 1 per round, per courier | built for that courier | that courier's rarest Stamp, or an early unlock of a locked one |
 
 The courier challenges:
@@ -257,22 +257,12 @@ The courier challenges:
 | Bruno | a grand piano, solo |
 | Siri | a message to the top of Fog Point light, without touching the ground |
 
-**Junk Mail:** Slay the Spire's curses, played for laughs. A junk Stamp takes a slot (when slots are on) with a small, silly drawback. The shop removes it, or a later event can turn it good.
-
-| Junk Stamp | Drawback |
-|---|---|
-| *Chain Letter* | break your chain and a gull follows you |
-| *Wet Socks* | walk 5% slower |
-| *Pen Pal* | someone keeps writing; a letter to deliver appears every minute, worth nothing |
-| *Sticky Stamp* | the first parcel you pick up each day can't be thrown |
-
 ### Happenings during the day (short, surprising, 20–40 s)
 About 1–2 a day, more on later days. Each is announced by a sound and a banner.
 
 | Happening | What happens |
 |---|---|
 | **Gull heist** | a gull snatches a parcel; chase it. Catch it for coins, or lose a star |
-| **Rival courier** | Speedy Svante, a recurring cocky rival, races you for one parcel. Win for a rare Stamp; he gloats if you lose. He gets faster with ascension |
 | **Mailbag burst** | six letters scatter across the square: a scramble, each worth a little |
 | **Rainbow** | the next 3 deliveries get +1 star |
 | **Sudden downpour** | hot parcels cool and umbrellas glide further |
@@ -294,16 +284,16 @@ Sometimes the shop screen opens with an encounter card first. Each has 2–3 cho
 | **A stray at the door** | adopt it (it replaces your pet, or joins Wilma's pack), or feed it for a Snack |
 | **Sauna card game** | bet coins, double or nothing (seeded) |
 | **The stamp collector** | sell a Stamp for many coins |
-| **Veikko's workbench** | upgrade a Stamp for free, but it gains a random quirk (good or junk) |
+| **Veikko's workbench** | upgrade a Stamp for free, or pay to upgrade two |
 | **Hilda's letter** (story) | take on tomorrow's favour with a known reward |
 | **Treasure map** | tomorrow, a hidden parcel spot is marked on the map |
-| **A chain letter** | promise a 3-link chain tomorrow: keep it for a rare Stamp, break it for Junk Mail |
+| **A chain letter** | promise a 3-link chain tomorrow: keep it for a rare Stamp; break it and nothing happens |
 
 ### Where these land in the milestones
 - **M17 (rounds):** gold-seal parcels, about 6 happenings and about 6 between-day events.
 - **M18 (couriers):** courier challenge parcels.
-- **M19 (ascension):** black-seal parcels and Keepsakes, Junk Mail, the rival courier, and the rest of the events.
-- **M20 (album):** pages for events seen, rare parcels delivered and the rival's record.
+- **M19 (ascension):** black-seal parcels and Keepsakes, and the rest of the events.
+- **M20 (album):** pages for events seen and rare parcels delivered.
 
 ## 6. The album
 
@@ -399,6 +389,7 @@ Agreed with the user:
 - **Names and playstyles:** keep Ronja, Kai, Wilma, Bruno and Siri as written.
 - **Co-op:** not planned now.
 - **Pets:** every courier brings one pet; only Wilma brings several (agreed after review).
+- **Random events (agreed):** no Junk Mail (every random reward is good; gambles risk only coins or Goodwill) and no rival courier.
 - **Next:** M16 Hand-off effect first.
 
 ## Questions for review (answered above)
