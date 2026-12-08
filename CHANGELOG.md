@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-08 — Parcel models checked against their names
+Every parcel model rendered on its own and compared with its name. Ten were remodelled:
+- **Didn't read as the item:**
+  - the cello (a flat paddle; now standing on its endpin with bouts, fingerboard, strings, bridge and scroll, about 1.4 m);
+  - the bouquet (looked like an ice-cream cone; now paper, stems, leaves, a ribbon and five flowers);
+  - the ice cream (a box; now a waffle cone with two scoops and a cherry);
+  - the soup (a flowerpot; now a lidded pot with handles and steam);
+  - Aino's glasses (a handbag; now a case with spectacles on it);
+  - Grandma's spare teeth (now dentures on a cushion);
+  - the jar of fog (a grey tin; now a labelled jar with fog leaking out);
+  - the telescope (a log; now brass draw tubes and a lens in a cradle).
+- **Clearer:** the coffee (takeaway cups with sleeves and lids) and the mantel clock (hands, a brass rim and feet).
+- Tests: 239 Vitest pass. No sim change.
+
 ## 2026-12-08 — Play-test fixes after M15
 Plan `docs/plans/playtest-M15-fixes.md` (with an "As built" section), from the user's play test after M15. Agreed at review: both ways to give up a delivery, no penalty for returning, the goat takes heavy and two-person parcels.
 - Carrying something heavy (or pushing the cart), your pets and satchel still take light parcels. Only a two-person parcel carried together fills your hands.
