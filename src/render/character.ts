@@ -202,6 +202,34 @@ export class Character {
     this.rig.root.rotation.x += (p.lean - this.rig.root.rotation.x) * w;
   }
 
+  /**
+   * Holding a parcel just delivered to them, and reacting to it (M16, render/reactions.ts): blended by `w` over the
+   * pose already placed this frame.
+   */
+  holdPose(pose: string, t: number, w: number): void {
+    const s = Math.sin;
+    let ax = -1.15, az = 0.3, lean = 0, sway = 0, hop = 0, turn = 0, back = 0;
+    switch (pose) {
+      case 'lift': ax = -2.7; az = 0.12; hop = t < 1.4 ? Math.max(0, s(t * 8)) * 0.16 : 0; break;
+      case 'hug': ax = -1.3; az = 0.6; sway = s(t * 3) * 0.12; break;
+      case 'cradle': ax = -1.0; az = 0.5; sway = s(t * 1.7) * 0.1; lean = 0.08; break;
+      case 'blow': ax = -1.9; az = 0.35; lean = -0.06; break;
+      case 'shiver': ax = -1.1; az = 0.55; sway = s(t * 45) * 0.04; break;
+      case 'recoil': { const k = Math.min(1, t * 5) * Math.min(1, Math.max(0, 2.2 - t)); ax = -1.6 - k * 0.6; az = 0.1; lean = -0.3 * k; back = 0.35 * k; break; }
+      case 'play': ax = -1.2; az = 0.3; sway = s(t * 5) * 0.08; hop = Math.abs(s(t * 5)) * 0.05; break;
+      case 'peek': ax = -1.0; az = 0.4; turn = s(t * 4) * 0.6; break;
+      default: break;
+    }
+    const mix = (o: THREE.Object3D, x: number, z: number) => { o.rotation.x += (x - o.rotation.x) * w; o.rotation.z += (z - o.rotation.z) * w; };
+    mix(this.rig.armL, ax, -az);
+    mix(this.rig.armR, ax, az);
+    this.rig.root.rotation.x += (lean - this.rig.root.rotation.x) * w;
+    this.rig.root.rotation.z = sway * w;
+    this.rig.head.rotation.y += (turn - this.rig.head.rotation.y) * w;
+    this.group.position.y += hop * w;
+    if (back) { this.group.position.x -= Math.sin(this.group.rotation.y) * back * w; this.group.position.z -= Math.cos(this.group.rotation.y) * back * w; }
+  }
+
   /** Idle pose for NPCs at a feet-level position. */
   placeIdle(feet: { x: number; y: number; z: number }, yaw: number, dt: number): void {
     if (this.actWeight > 0) { this.dropActivity(); this.rig.head.rotation.y = 0; }

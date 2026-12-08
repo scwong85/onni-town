@@ -14,15 +14,17 @@ import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
-import { parcelDefs } from './sim/content';
-import { DAY_SECONDS } from './sim/day';
+import { getParcelDef, parcelDefs } from './sim/content';
+import { DAY_SECONDS, dayFraction, isGoldenHour } from './sim/day';
 import { EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK, perksFor } from './sim/stamps';
 import type { ViewState } from './sim/view';
-import { level as baseLevel } from './sim/level';
+import { level as baseLevel, regionAt } from './sim/level';
 import { createWorld, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
-import { Music, chime, deliverJingle, dropBlip, pickupBlip, sunsetTone, unlockAudio } from './ui/audio';
+import { Music, chime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
+import { Handoff } from './ui/handoff';
+import { reactionFor } from './ui/reactions';
 import { Hud } from './ui/hud';
 import { showEvening, showMorning, showNotice, showResults, type MorningUi } from './ui/screens';
 import { injectStyles } from './ui/styles';
@@ -115,7 +117,7 @@ async function boot() {
   const savedStyle = params.get('style') ?? localStorage.getItem('onni.style') ?? DEFAULT_STYLE;
   const renderer = createRenderer(document.body, { assets, style: savedStyle, quality, maxPixelRatio: touch ? 1.5 : 2, mobile: touch });
   const input = new InputManager();
-  const stored = loadSettings({ freeCam: false, seeThrough: true, style: savedStyle, volume: 0.6 });
+  const stored = loadSettings({ freeCam: false, seeThrough: true, style: savedStyle, volume: 0.6, reduceMotion: false });
   const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
     onFreeCam: (on) => {
       renderer.follow.setFree(on);
@@ -125,7 +127,9 @@ async function boot() {
     onSeeThrough: (on) => renderer.setSeeThrough(on),
     onStyle: (id) => { renderer.setStyle(id); localStorage.setItem('onni.style', id); },
     onVolume: (v) => music.setVolume(v),
+    onReduceMotion: (on) => { renderer.setReduceMotion(on); document.body.classList.toggle('reduce-motion', on); },
   });
+  const handoff = new Handoff();
   // Free camera: clicking the game captures the mouse (pointer lock), then moving it looks around; Esc frees
   // it. Right-drag also orbits without capturing; the wheel zooms.
   const canvas = document.querySelector('canvas')!;
@@ -239,6 +243,8 @@ async function boot() {
       view: () => session.view(1).state,
       level: baseLevel,
       save: () => save,
+      /** The hand-off (M16): camera punch-ins so far and the music playing. */
+      handoff: () => ({ punches: renderer.follow.punches, music: music.situation, swell: music.swelling }),
       /** The local courier's quest marks and spots (M14). */
       quests: () => { const v = questView(session.view(1).state, session.localId, { hearts: heartsOf(save), done: save.quests.done }); return { marks: Object.fromEntries(v.marks), spots: v.spots }; },
       teleport: (x: number, y: number, z: number, id = 0) => { if (host) teleportPlayer(host.world, id, { x, y, z }); },
@@ -252,16 +258,35 @@ async function boot() {
     };
   }
 
+  /** Which music fits now (M16): the morning screen, night, the shop, Fog Point, golden hour, a festival, snow, the afternoon, town. */
+  const situationOf = (state: ViewState): Situation => {
+    if (!session.started) return 'title';
+    if (state.day.phase === 'ended') return 'night';
+    if (shop.isOpen) return 'shop';
+    const me = state.players.find((p) => p.id === session.localId);
+    if (me && regionAt(me.pos.x, me.pos.z) === 'fogpoint') return 'fogpoint';
+    const f = dayFraction(state.tick, state.day.dayLength);
+    if (isGoldenHour(f, state.plan?.goldenFraction)) return 'golden';
+    if (state.plan?.event === 'market') return 'festival';
+    if (state.plan?.weather === 'snow') return 'snow';
+    return f >= 0.55 ? 'busy' : 'town';
+  };
   const onEvent = (e: WorldEvent, state: ViewState) => {
     if (e.type === 'goldenHour') { chime(); hud.showGoldenBanner(); music.setGolden(true); }
     else if (e.type === 'pickup') pickupBlip();
     else if (e.type === 'drop' || e.type === 'throw') dropBlip();
     else if (e.type === 'catch' || e.type === 'petFetch') pickupBlip();
-    else if (e.type === 'delivered') deliverJingle(e.record.stars);
+    else if (e.type === 'delivered') {
+      deliverJingle(e.record.stars, e.record.streak ?? 0);
+      // The hand-off (M16): your own deliveries get the stamp; everyone's recipient reacts.
+      if (e.record.playerId === session.localId) handoff.show(e.record);
+      const sound = reactionFor(getParcelDef(e.record.defId)).sound as ReactionSound;
+      window.setTimeout(() => reactionSound(sound), 260);
+    }
     else if (e.type === 'sunset') { sunsetTone(); music.setGolden(false); shop.close(); }
     else if (e.type === 'shop' && e.playerId === session.localId && !fixed) { pickupBlip(); shop.show(e.shopId as ShopId, save); }
     hud.onEvent(e, session.localId, state);
-    renderer.onEvent(e, state);
+    renderer.onEvent(e, state, session.localId);
   };
 
   // ---- End of day: results, save, evening, next day ---------------------------------------------
@@ -400,7 +425,9 @@ async function boot() {
       const me = state.players.find((p) => p.id === session.localId);
       touchUi.setAbilities({ sled: (me?.rank ?? 1) >= 3, dash: (me?.rank ?? 1) >= 5 });
     }
-    music.update(state, dt);
+    renderer.setChainGlow(hud.chainFull);
+    music.setSwell(hud.chainFull && state.day.phase === 'playing');
+    music.update(state, dt, situationOf(state));
 
     if (session.started && state.day.phase === 'ended' && !(guest && guest.phase === 'hostLeft')) {
       if (!endedAt) { endedAt = now; fade.classList.add('on'); }

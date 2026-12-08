@@ -86,7 +86,7 @@ describe('pick up, carry, drop, deliver', () => {
     expect(player(w).scene).toBeNull();
     run(w, 30, frame({ moveZ: 1 }));
     expect(player(w).pos.z).toBeGreaterThan(z + 1); // free again
-    expect(dayResults(w.state)).toMatchObject({ deliveredCount: 1, stars: 3, warmth: 3, tips: 15, lateMail: 0 });
+    expect(dayResults(w.state)).toMatchObject({ deliveredCount: 1, stars: 3, warmth: 3, tips: 17, lateMail: 0 });
   });
 
   it('does not deliver away from the recipient', async () => {
@@ -128,7 +128,8 @@ describe('pick up, carry, drop, deliver', () => {
     run(w, 9 * 60 - 30, frame()); // fraction ~0.9
     standAt(w, npcPos().x, npcPos().z + 1.5);
     interact(w);
-    expect(w.state.deliveries[0]).toMatchObject({ golden: true, stars: 3, tip: 30 });
+    // 15 doubled, plus two M16 flourishes (still perfect, golden hour) at a tenth of the base 15 each.
+    expect(w.state.deliveries[0]).toMatchObject({ golden: true, stars: 3, tip: 33, tipParts: { golden: 15, flourish: 3 } });
   });
 
   it('undelivered parcels become late mail at sunset', async () => {

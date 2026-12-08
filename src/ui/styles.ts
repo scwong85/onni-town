@@ -64,6 +64,22 @@ const CSS = `
 #purse .bar i { display:block; height:100%; background:#f2a65a; }
 #purse .pop { position:absolute; right:10px; top:-6px; font-weight:700; color:#c77a1c; animation:pop 1.4s ease-out forwards; pointer-events:none; }
 @keyframes pop { from { transform:translateY(0); opacity:1; } to { transform:translateY(-26px); opacity:0; } }
+#purse .chain .mult { font-size:15px; color:#c77a1c; } #purse .chain.full { color:#a8540c; }
+#purse .chain.full .bar { box-shadow:0 0 6px 2px #ffc94d; } #purse .chain.full .bar i { background:linear-gradient(90deg,#ffb547,#ffe27a,#ffb547); background-size:200% 100%; animation:shine 1s linear infinite; }
+#purse .chain.full .mult { text-shadow:0 0 6px #ffd34d, 0 0 12px #ffb547; }
+@keyframes shine { from { background-position:0 0; } to { background-position:-200% 0; } }
+#handoff { position:fixed; left:50%; top:34%; transform:translate(-50%,-50%); z-index:14; pointer-events:none; text-align:center; font-family:system-ui,sans-serif; display:none; }
+#handoff.show, #handoff.fade { display:block; } #handoff.fade { opacity:0; transition:opacity .6s; }
+#handoff .stamp { display:inline-block; padding:6px 18px 4px; border:5px solid #c8323c; border-radius:10px; color:#c8323c; transform:rotate(-8deg); background:#fffaf2d9; box-shadow:0 3px 12px #33415c33; animation:slam .26s cubic-bezier(.3,1.6,.6,1) both; }
+#handoff .stamp.soft { border-color:#9a7fb5; color:#8a6fa8; transform:rotate(-5deg); }
+#handoff .ink { font:900 42px/1 Georgia,'Times New Roman',serif; letter-spacing:4px; text-transform:uppercase; } #handoff .stamp.soft .ink { font-size:30px; letter-spacing:1px; text-transform:none; font-style:italic; }
+#handoff .stars { font-size:28px; letter-spacing:4px; line-height:1.1; }
+#handoff .lines { margin-top:10px; } #handoff .line { font-weight:800; font-size:20px; color:#33415c; text-shadow:0 0 4px #fff, 0 0 8px #fff, 0 1px 0 #fff; opacity:0; animation:lineIn .3s ease-out forwards; }
+#handoff .line b { color:#c77a1c; font-size:16px; }
+@keyframes slam { 0% { transform:rotate(-8deg) scale(2.6); opacity:0; } 60% { opacity:1; } 100% { transform:rotate(-8deg) scale(1); opacity:1; } }
+@keyframes lineIn { from { opacity:0; transform:translateY(10px) scale(.8); } to { opacity:1; transform:none; } }
+body.reduce-motion #handoff .stamp { animation:none; } body.reduce-motion #handoff .line { animation:lineFade .3s forwards; }
+@keyframes lineFade { to { opacity:1; } }
 #prompt .due { color:#d9506a; font-weight:600; font-size:14px; }
 #day-info { right:12px; top:72px; font-size:13px; background:var(--card); border-radius:10px; padding:3px 10px; z-index:10; display:none; }
 .card.wide { max-width:560px; max-height:88vh; overflow:auto; text-align:left; } .card.wide h2 { text-align:center; }

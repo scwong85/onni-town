@@ -183,7 +183,7 @@ describe('M2 one delivery, one day', () => {
     await snap(page, '6-results');
     expect(await page.textContent('#res-stars')).toBe('3');
     expect(await page.textContent('#res-warmth')).toBe('3');
-    expect(await page.textContent('#res-coins')).toBe('15');
+    expect(await page.textContent('#res-coins')).toBe('17'); // 15 + "Not a scratch!" (M16)
     expect(await page.textContent('#res-late')).toBe('0');
     expect(errors).toEqual([]);
   });
@@ -274,7 +274,7 @@ describe('M3 online: host and guest in two pages, 150 ms simulated latency each 
     await guest.waitForSelector('#results', { timeout: 30_000 });
     for (const page of [host, guest]) {
       expect(await page.textContent('#res-stars')).toBe('3');
-      expect(await page.textContent('#res-coins')).toBe('15');
+      expect(await page.textContent('#res-coins')).toBe('17'); // 15 + "Not a scratch!" (M16)
       expect(await page.textContent('#res-late')).toBe('0');
     }
     await snap(guest, '11-guest-results');
@@ -1192,6 +1192,66 @@ describe('Play test after M15: giving parcels back, setting down what the pets c
     await page.keyboard.press('KeyG');
     await page.waitForFunction((u) => !(window as any).__onni.world.state.parcels.find((q: any) => q.uid === u).pet, uids[1], { timeout: 5000 });
     await page.waitForSelector('#deliveries', { state: 'hidden', timeout: 2000 }); // nothing left to carry
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
+describe('M16 the hand-off', () => {
+  /** Hands the courier a parcel for someone in town and walks them over; F until it is delivered, then through the chat. */
+  const deliverOne = async (page: Page) => {
+    const uid: number | null = await page.evaluate(() => {
+      const o = (window as any).__onni, s = o.world.state;
+      const folk = o.folk();
+      const q = s.parcels.find((p: any) => !p.delivered && p.holder === null && !p.pet && !p.bag && !p.cart && !s.plan.parcels[p.uid]?.quest &&
+        !['sofa', 'wedding_cake', 'cello', 'telescope'].includes(p.defId) && folk.some((f: any) => f.id === p.recipientId));
+      if (!q) return null;
+      q.holder = 0;
+      const f = folk.find((x: any) => x.id === q.recipientId);
+      o.teleport(f.x + 1.2, f.y + 0.92, f.z);
+      return q.uid;
+    });
+    expect(uid).not.toBeNull();
+    for (let k = 0; k < 8; k++) {
+      await page.waitForTimeout(200);
+      await page.keyboard.press('KeyF');
+      if (await page.evaluate((u) => (window as any).__onni.world.state.parcels.find((p: any) => p.uid === u).delivered, uid)) break;
+    }
+    const stamp = await page.evaluate(() => document.querySelector('#handoff')!.innerHTML);
+    for (let k = 0; k < 8 && (await page.isVisible('#dialogue')); k++) { await page.keyboard.press('KeyF'); await page.waitForTimeout(120); }
+    return stamp;
+  };
+
+  it('stamps each delivery, lists its flourishes, and a chain of six reaches ×2.0; Reduce motion stops the punch-in', async () => {
+    const { page, errors } = await open(`${BASE}?seed=21&day=900&weather=clear`);
+    await page.evaluate(() => localStorage.removeItem('onni.save'));
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    await page.waitForTimeout(500);
+    const stamps: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      stamps.push(await deliverOne(page));
+      if (i === 2) await snap(page, '100-handoff-chain');
+    }
+    expect(stamps.every((s) => /DELIVERED|Delivered… ish/.test(s))).toBe(true);
+    expect(stamps[2]).toContain('Chain ×3!');
+    const recs = await page.evaluate(() => (window as any).__onni.world.state.deliveries.map((d: any) => ({ streak: d.streak, flourishes: d.flourishes ?? [] })));
+    expect(recs.map((r: any) => r.streak)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(await page.locator('#purse .chain.full').count()).toBe(1);
+    expect(await page.textContent('#purse .chain')).toContain('×2.0');
+    expect(await page.evaluate(() => (window as any).__onni.handoff())).toMatchObject({ punches: 6, swell: true });
+    await snap(page, '101-chain-max');
+    // Reduce motion: the stamp still shows, the camera stays put.
+    await page.keyboard.press('Escape');
+    await page.locator('#settings-panel input[data-k="motion"]').check();
+    await page.keyboard.press('Escape');
+    expect(await page.evaluate(() => document.body.classList.contains('reduce-motion'))).toBe(true);
+    expect(await deliverOne(page)).toMatch(/DELIVERED|Delivered… ish/);
+    expect((await page.evaluate(() => (window as any).__onni.handoff())).punches).toBe(6);
+    await page.evaluate(() => localStorage.removeItem('onni.settings'));
     expect(errors).toEqual([]);
     await page.close();
   });

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { isDuo, isHeavy } from '../sim/carry';
-import { getCosmetic, getNpcDef, isAvailable, type Look } from '../sim/content';
+import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
 import { HANDOVER_RADIUS, type WorldEvent } from '../sim/world';
 import { createDressing } from './dressing';
@@ -23,6 +23,8 @@ import { buildTown } from './town';
 import { RegionStreamer } from './regions';
 import { Labels } from './labels';
 import { parcelBuilder } from './parcels';
+import { createHandoffFx } from './reactions';
+import { reactionFor } from '../ui/reactions';
 import { PetView } from './pets';
 import { activityOf, WANDER, type Activity } from './activity';
 import { RANK_COST, RANK_NAMES } from '../save/save';
@@ -218,6 +220,23 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     return b;
   };
 
+  // The hand-off (M16): confetti, recipients reacting, a beat of hit-stop and a camera punch-in; render only.
+  const fx = createHandoffFx(scene, makeParcel);
+  let hitStop = 0;
+  let reduceMotion = false;
+  let chainGlow = false;
+  const glowTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d')!;
+    const grd = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+    grd.addColorStop(0, 'rgba(255,230,140,1)'); grd.addColorStop(0.4, 'rgba(255,190,80,0.55)'); grd.addColorStop(1, 'rgba(255,170,60,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  })();
+  const scarfGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  scarfGlow.visible = false;
+  scene.add(scarfGlow);
   const follow = new FollowCamera();
   follow.zoom = Math.max(0.5, Math.min(6, Number(new URLSearchParams(location.search).get('zoom')) || 1));
   const post = high ? new Post(renderer, scene, follow.camera, style) : null;
@@ -261,15 +280,30 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     /** Streamed regions and GPU memory (E2E hook). */
     regions: () => ({ regions: streamer.info(), memory: { ...renderer.info.memory } }),
     setSeeThrough(on: boolean) { kit.occ.uOn.value = on ? 1 : 0; },
+    /** M16 comfort option: no hit-stop or camera punch-in. */
+    setReduceMotion(on: boolean) { reduceMotion = on; },
+    /** The local courier's chain is at ×2.0: their scarf glows. */
+    setChainGlow(on: boolean) { chainGlow = on; },
     get style() { return style; },
-    onEvent(e: WorldEvent, state: ViewState) {
+    onEvent(e: WorldEvent, state: ViewState, localId = 0) {
+      if (e.type === 'delivered') {
+        const npc = npcs.find((n) => n.def.id === e.record.npcId);
+        const at = npc?.character.shown ? npc.character.group.position : state.parcels.find((q) => q.uid === e.record.parcelUid)?.pos;
+        const mine = e.record.playerId === localId;
+        if (at && (mine || e.record.stars > 0)) fx.burst({ x: at.x, y: at.y + 0.6, z: at.z }, e.record.defId, mine ? 44 : 24);
+        if (npc) fx.react(npc.def.id, e.record.defId, reactionFor(getParcelDef(e.record.defId)));
+        if (mine && !reduceMotion) { hitStop = 0.07; follow.punch(); }
+      }
       if (e.type === 'gull') { const pr = state.parcels.find((q) => q.uid === e.parcelUid); if (pr) dressing.gull(pr.pos); }
     },
     setStyle(id: string) { applyStyle(styleById(id)); },
     /** The local courier's quest marks and spots to visit (ui/quests.ts questView). */
     setQuests(v: { marks: Map<string, QuestMark>; spots: VisitSpot[]; story: Set<string> }) { questMarks = v.marks; questStory = v.story; visitSpots = v.spots; },
     /** `positions` is aligned with `state.players`. */
-    draw(positions: readonly Vec3[], state: ViewState, dt: number, localId = 0) {
+    draw(positions: readonly Vec3[], state: ViewState, frameDt: number, localId = 0) {
+      // Hit-stop (M16): for a beat after your hand-off the animation clocks and particles hold still. The sim runs on.
+      const dt = hitStop > 0 ? 0 : frameDt;
+      hitStop = Math.max(0, hitStop - frameDt);
       time += dt;
 
       const present = new Set<number>();
@@ -288,7 +322,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (trail.visible) { trail.position.set(pos.x - Math.sin(p.facing) * 1.3, pos.y, pos.z - Math.cos(p.facing) * 1.3); trail.rotation.y = p.facing; }
         if (p.id === localId) {
           const duo = state.parcels.some((q) => !q.delivered && (q.holder === localId || q.holder2 === localId) && isDuo(q.defId));
-          follow.update(pos, p.mode === 'gliding' || duo, dt);
+          follow.update(pos, p.mode === 'gliding' || duo, frameDt);
+          scarfGlow.visible = chainGlow && !p.ride;
+          if (scarfGlow.visible) { scarfGlow.position.set(pos.x, pos.y + 0.42, pos.z); scarfGlow.scale.setScalar(1.1 + Math.sin(time * 6) * 0.12); }
         }
       });
       const me = state.players.findIndex((p) => p.id === localId);
@@ -449,6 +485,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         else if (waiting.has(def.id) && d < 70) labels.show(def.id, top, def.name, doing ? `waiting for mail · ${doing}` : 'waiting for mail', 'wait');
         else if (d < 14) labels.show(def.id, top, def.name, doing || def.title, 'plain');
       }
+      fx.update(dt, (id) => {
+        const n = npcs.find((m) => m.def.id === id);
+        return n && n.character.group.visible && n.character.shown ? n.character : null;
+      });
       // Spots to visit for a quest: hidden once reached; a little tag from afar so they can be found.
       const wanted = new Set(visitSpots.map((sp) => sp.key));
       for (const [k, o] of spotViews) if (!wanted.has(k)) o.visible = false;

@@ -1,0 +1,50 @@
+import flourishData from '../data/flourishes.json';
+import { getNpcDef, getParcelDef } from '../sim/content';
+import type { DeliveryRecord } from '../sim/world';
+import { flourishPip, stampThunk } from './audio';
+
+interface FlourishDef { id: string; text: string; textCold?: string; textUrgent?: string; textToVillage?: string }
+const FLOURISHES = (flourishData as { flourishes: FlourishDef[] }).flourishes;
+
+/** The line a flourish shows for this delivery (M16). */
+export function flourishText(id: string, r: Pick<DeliveryRecord, 'defId' | 'npcId' | 'streak'>): string {
+  const f = FLOURISHES.find((x) => x.id === id);
+  if (!f) return id;
+  const traits = getParcelDef(r.defId).traits;
+  if (id === 'warm' && traits.includes('cold') && f.textCold) return f.textCold;
+  if (id === 'early' && traits.includes('urgent') && f.textUrgent) return f.textUrgent;
+  if (id === 'far' && getNpcDef(r.npcId).district === 'fogpoint' && f.textToVillage) return f.textToVillage;
+  return f.text.replace('{n}', String((r.streak ?? 0) + 1));
+}
+
+/**
+ * The DELIVERED rubber stamp (M16): it slams onto the screen with the stars inked under it, then the delivery's
+ * flourishes pop up one by one, each with its share of the tip. Render-side only.
+ */
+export class Handoff {
+  readonly el = document.createElement('div');
+  private timers: number[] = [];
+
+  constructor() {
+    this.el.id = 'handoff';
+    document.body.appendChild(this.el);
+  }
+
+  show(r: DeliveryRecord): void {
+    for (const t of this.timers) window.clearTimeout(t);
+    this.timers = [];
+    const flourishes = r.flourishes ?? [];
+    const each = flourishes.length ? Math.round((r.tipParts?.flourish ?? 0) / flourishes.length) : 0;
+    const stars = r.stars > 0 ? `<div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(Math.max(0, 3 - r.stars))}</div>` : '';
+    const ink = r.stars > 0 ? 'DELIVERED' : 'Delivered… ish';
+    this.el.className = '';
+    this.el.innerHTML = `<div class="stamp${r.stars > 0 ? '' : ' soft'}"><div class="ink">${ink}</div>${stars}</div>
+      <div class="lines">${flourishes.map((id, i) => `<div class="line" data-f="${id}" style="animation-delay:${0.32 + i * 0.22}s">${flourishText(id, r)} <b>+${each} 🪙</b></div>`).join('')}</div>`;
+    void this.el.offsetWidth; // restart the animations
+    this.el.className = 'show';
+    stampThunk(r.stars);
+    flourishes.forEach((_, i) => this.timers.push(window.setTimeout(() => flourishPip(i), 320 + i * 220)));
+    this.timers.push(window.setTimeout(() => { this.el.className = 'fade'; }, 1400 + flourishes.length * 220));
+    this.timers.push(window.setTimeout(() => { this.el.className = ''; }, 2100 + flourishes.length * 220));
+  }
+}

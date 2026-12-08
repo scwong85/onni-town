@@ -16,6 +16,7 @@ import { TICK_RATE } from '../sim/constants';
 import { Button } from '../sim/input';
 import { bitCount, getQuestDef } from '../sim/quests';
 import { itemWord, riddleFor, type QuestMark } from './quests';
+import { chainAww, coinTick } from './audio';
 
 const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island', fogpoint: 'Fog Point' };
 /** Fire a sim button from the UI (Stamp cards, touch buttons): the input manager latches it for one tick. */
@@ -52,6 +53,20 @@ export class Hud {
   private dayInfo = div('day-info');
   private purse = div('purse');
   private purseBase = 0;
+  /** Coin roll-up (M16): from, to, start time and length in ms. */
+  private roll = { from: 0, to: 0, t0: 0, ms: 0 };
+  private lastShown = 0;
+  private lastTick = 0;
+  private rollReady = false;
+  /** The local courier's chain: its streak (-1 for none), and whether it is at ×2.0. */
+  private chainStreak = -1;
+  chainFull = false;
+  private rolled(now: number): number {
+    const r = this.roll;
+    if (r.ms <= 0 || now - r.t0 >= r.ms) return r.to;
+    const k = (now - r.t0) / r.ms;
+    return Math.round(r.from + (r.to - r.from) * (1 - (1 - k) ** 2));
+  }
   private toastTimer = 0;
   private cache = new Map<string, string>();
   private bannerTimer = 0;
@@ -168,9 +183,28 @@ export class Hud {
     const today = state.deliveries.reduce((a, d) => a + d.tip, 0) + state.quests.records.filter((r) => r.playerId === localId).reduce((a, r) => a + r.coins, 0);
     const myLast = [...state.deliveries].reverse().find((d) => d.playerId === localId);
     const left = myLast ? CHAIN_SECONDS - (state.tick - myLast.tick) / TICK_RATE : 0;
-    const chain = playing && myLast && left > 0
-      ? `<div class="chain">next ×${chainMultiplier((myLast.streak ?? 0) + 1).toFixed(1)} <span class="bar"><i style="width:${Math.round((left / CHAIN_SECONDS) * 100)}%"></i></span></div>` : '';
-    this.set(this.purse, 'purse', `<div class="coins">🪙 <b>${this.purseBase + today}</b> <span class="muted">today +${today}</span></div>${chain}`);
+    const alive = playing && Boolean(myLast) && left > 0;
+    // Chain meter (M16): this chain's multiplier, the next one, and a draining bar; it glows at ×2.0.
+    const streak = alive ? (myLast!.streak ?? 0) : -1;
+    if (this.chainStreak >= 1 && streak < 0 && playing) chainAww();
+    this.chainStreak = streak;
+    this.chainFull = streak >= 5;
+    const chain = alive
+      ? `<div class="chain${this.chainFull ? ' full' : ''}"><b class="mult">×${chainMultiplier(streak).toFixed(1)}</b> <span class="bar"><i style="width:${Math.round((left / CHAIN_SECONDS) * 100)}%"></i></span>${this.chainFull ? ' <span class="muted">max!</span>' : ` <span class="muted">next ×${chainMultiplier(streak + 1).toFixed(1)}</span>`}</div>` : '';
+    // Coins roll up to the new total (M16), a soft tick per step, never longer than a second.
+    const total = this.purseBase + today;
+    const nowMs = performance.now();
+    if (total !== this.roll.to) {
+      const shown = this.rolled(nowMs);
+      this.roll = this.rollReady && total > shown && total - shown <= 2000 && playing ? { from: shown, to: total, t0: nowMs, ms: Math.min(1000, 35 * (total - shown)) } : { from: total, to: total, t0: nowMs, ms: 0 };
+    }
+    const shownCoins = this.rolled(nowMs);
+    if (shownCoins !== this.lastShown) {
+      if (this.rollReady && shownCoins > this.lastShown && nowMs - this.lastTick > 45) { coinTick(shownCoins); this.lastTick = nowMs; }
+      this.lastShown = shownCoins;
+    }
+    this.rollReady = true;
+    this.set(this.purse, 'purse', `<div class="coins">🪙 <b>${shownCoins}</b> <span class="muted">today +${today}</span></div>${chain}`);
     this.purse.style.display = state.plan?.drafts ? 'block' : 'none';
     // Due times: a mark on the sun's arc for each parcel you carry that is wanted by a certain time.
     const dueMarks = state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || (q.pet && localId === 0)))

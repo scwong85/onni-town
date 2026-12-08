@@ -1,0 +1,25 @@
+{
+  "_comment": "M16: how a recipient reacts to what you brought. Looked up by parcel id, then by trait (in this order), then the default. Poses, particles and sounds are the render's building blocks (src/render/reactions.ts, src/ui/audio.ts).",
+  "byParcel": {
+    "cello": { "pose": "play", "particles": "notes", "sound": "cello" },
+    "bees_box": { "pose": "recoil", "particles": "bees", "sound": "buzz" },
+    "rubber_chicken": { "pose": "lift", "particles": "sparkles", "sound": "squeak", "squash": true },
+    "haunted_accordion": { "pose": "play", "particles": "notes", "sound": "wheeze" },
+    "soup": { "pose": "blow", "particles": "steam", "sound": "slurp" },
+    "left_shoes": { "pose": "recoil", "particles": "shoes", "sound": "none" },
+    "kitten": { "pose": "hug", "particles": "hearts", "sound": "meow" },
+    "flowers": { "pose": "hug", "particles": "petals", "sound": "chime" },
+    "jar_of_fog": { "pose": "lift", "particles": "fog", "sound": "none" },
+    "warm_egg": { "pose": "cradle", "particles": "hearts", "sound": "chirp" },
+    "spare_teeth": { "pose": "lift", "particles": "sparkles", "sound": "chime" },
+    "wedding_cake": { "pose": "lift", "particles": "hearts", "sound": "chime", "confetti": true }
+  },
+  "byTrait": [
+    { "trait": "alive", "pose": "hug", "particles": "hearts", "sound": "none" },
+    { "trait": "hot", "pose": "blow", "particles": "steam", "sound": "none" },
+    { "trait": "cold", "pose": "shiver", "particles": "sparkles", "sound": "none" },
+    { "trait": "fragile", "pose": "cradle", "particles": "sparkles", "sound": "none" },
+    { "trait": "secret", "pose": "peek", "particles": "none", "sound": "none" }
+  ],
+  "default": { "pose": "lift", "particles": "sparkles", "sound": "none" }
+}

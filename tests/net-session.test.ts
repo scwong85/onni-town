@@ -188,7 +188,7 @@ describe('gameplay over the network', () => {
     expect(g.phase).toBe('ended');
     expect(g.events.map((e) => e.type).filter((t) => !CHAT_EVENTS.includes(t))).toEqual(['pickup', 'delivered', 'goldenHour', 'sunset']);
     const v = g.view(1).state;
-    expect(dayResults(v)).toEqual({ deliveredCount: 1, stars: 3, warmth: 3, tips: 15, lateMail: 0 });
+    expect(dayResults(v)).toEqual({ deliveredCount: 1, stars: 3, warmth: 3, tips: 17, lateMail: 0 });
     expect(v.day.phase).toBe('ended');
   }, 60_000);
 });
