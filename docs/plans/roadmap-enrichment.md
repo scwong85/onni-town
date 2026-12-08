@@ -104,6 +104,55 @@ Rewards are Coins, friendship, sometimes an item or a recipe the shops then stoc
 
 **Done when:** a courier walks from the town into the fishing village and back with the frame rate steady and no hitch over 100 ms; memory drops when the village unloads; host and guest agree on its colliders; a parcel crosses regions.
 
+## After M15: replay value once everything is open
+
+Once every district and region is open and rank 5 is reached, today's progression stops: Warmth, rank and restoration have nothing left to buy. What still varies day to day is the Stamp draft, the weather, the day's event and which parcels come. That is good for a few weeks. To keep it going for months, each idea below adds a reason to play *one more day* that doesn't run out. They are listed in recommended order.
+
+### M16 Postmarks: a difficulty dial (the main endgame)
+- After rank 5 you choose the day's **Postmarks** each morning. Each is a rule that makes the day harder and pays more. Examples:
+  - "Fog all day";
+  - "Fragile everything";
+  - "Recipients wander twice as much";
+  - "No cart";
+  - "Half the daylight";
+  - "Mail from the regions only";
+  - "Pets stay home".
+- Each Postmark has a heat value. Total heat sets a **Seal** rank for the day (bronze → gold → aurora), and that sets the tips multiplier.
+- The best Seal per region and per pair of Postmarks goes on the restoration board. There is always a harder combination to try, and you choose how hard; nothing is forced.
+- It reuses the Stamp, weather and event systems, so it is mostly data (`postmarks.json`).
+
+### M17 Seasons and the calendar
+- Every 7 in-game days the season turns: spring blossom, summer evenings, autumn storms, winter snow and the sled hill.
+- Each season changes:
+  - the weather odds;
+  - the parcels (seed packets, harvest crates, skates);
+  - townsfolk routines (swimming, the cider press);
+  - one festival day with its own rules and a keepsake to win.
+- The calendar is the long rhythm: there is always "next festival" to wait for, and a year has 28 festival chances across 4 seasons.
+
+### M18 The album: collections without an end
+- **Stamp album:** each region's parcels can carry a rare real postage stamp (seeded, about 1 in 15). Pages are completed per region and season, and full pages unlock a cosmetic.
+- **Postcards:** a photo mode (a free camera with a frame) and a list of shots townsfolk ask for ("the lighthouse at sunset in the rain"). Not all can be done in one season.
+- **Pet bond:** each pet grows a bond by working with you and learns one trick at each level (the corgi digs up a lost parcel, the pelican spots recipients at range).
+- **Friend stories:** each townsperson gets a heart-event chain to 10 hearts, with a gift you can only send by mail.
+
+### M19 Weekly route (shared seed)
+- Every week has one seeded day, the same for everyone: same parcels, weather, Postmarks and Stamp offers.
+- Your best score is saved, and a short share code lets friends compare without a server (the code is the seed plus a hash of the result).
+- Co-op teams compare as a team.
+
+### Smaller ideas worth slotting in
+- **Stamp synergies:** pairs of Stamps that unlock a hidden third ("Tailwind + Quick Step → Slipstream"). Finding them is its own collection.
+- **Rare visitors:** a travelling merchant with odd stock, a celebrity whose parcel draws a crowd, a mail-thief seagull to chase.
+- **Your post office:** decorate the post office and choose which restoration comes next where there is a choice.
+
+### Recommended order
+**M15 (regions, as planned)**, then **M16 Postmarks**, then **M17 Seasons**, then **M18 Album**, then **M19 Weekly route**.
+
+- Postmarks first: they give endless challenge with the least content.
+- Seasons multiply what is already built.
+- The album and the weekly route are the long tail.
+
 ## Order and size
 
 | Milestone | Why this order | Size |
