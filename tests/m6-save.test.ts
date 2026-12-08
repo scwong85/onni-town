@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { migrate } from '../src/save/migrate';
+import { migrate, upTo5 } from '../src/save/migrate';
 import { applyDay, buyRankTest, freshSave, heartsFor, loadSave, restore, SAVE_KEY, writeSave, type KV } from '../src/save/save';
 import { planDay } from '../src/sim/dayplan';
 import { initPhysics } from '../src/sim/physics';
@@ -29,14 +29,16 @@ describe('M6 saves', () => {
   });
 
   it('migrates the unversioned M2 shape and refuses broken or future data without crashing', () => {
-    expect(migrate({ warmth: 7, coins: 40 })).toMatchObject({ version: 5, warmth: 7, coins: 40, rank: 1, pets: { owned: ['seal'], along: ['seal'] } });
-    expect(migrate({ ...freshSave(), version: 1, rank: 3, coins: 9 })).toMatchObject({ version: 5, rank: 3, coins: 9 });
+    expect(upTo5({ warmth: 7, coins: 40 })).toMatchObject({ version: 5, warmth: 7, coins: 40, rank: 1, pets: { owned: ['seal'], along: ['seal'] } });
+    expect(upTo5({ ...freshSave(), version: 1, rank: 3, coins: 9 })).toMatchObject({ version: 5, rank: 3, coins: 9 });
+    // v6 (M17): older saves start fresh.
+    expect(migrate({ warmth: 7, coins: 40 })).toMatchObject({ version: 6, warmth: 0, coins: 0 });
     expect(migrate({ version: 99, warmth: 5 })).toEqual(freshSave());
     expect(migrate('nonsense')).toEqual(freshSave());
     const store = memStore();
     store.data.set(SAVE_KEY, '{not json');
     expect(loadSave(store)).toEqual(freshSave());
-    expect(migrate({ version: 1, rank: 9, warmth: -4, friendship: { a: 'x', b: 3 } })).toMatchObject({ rank: 5, warmth: 0, friendship: { b: 3 } });
+    expect(migrate({ ...freshSave(), rank: 9, warmth: -4, friendship: { a: 'x', b: 3 } })).toMatchObject({ rank: 5, warmth: 0, friendship: { b: 3 } });
   });
 
   it('a day adds Warmth and Coins for everyone, but hearts only for the courier who handed each parcel over', () => {

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { migrate } from '../src/save/migrate';
+import { upTo5 } from '../src/save/migrate';
 import { adoptPet, freshSave, petsAllowed, petsOf, togglePet } from '../src/save/save';
 import { petLimit } from '../src/sim/content';
 import { TICK_RATE } from '../src/sim/constants';
@@ -56,7 +56,7 @@ describe('play-test fixes after M14', () => {
     expect([1, 2, 3, 4, 5].map((r) => petLimit(r))).toEqual([1, 1, 2, 2, 3]);
     expect(petLimit(5, 1)).toBe(4);
     const v4 = { ...freshSave(), version: 4, pets: { owned: ['seal', 'corgi'], chosen: 'corgi' } } as Record<string, unknown>;
-    expect(migrate(v4).pets).toEqual({ owned: ['seal', 'corgi'], along: ['corgi'] });
+    expect(upTo5(v4).pets).toEqual({ owned: ['seal', 'corgi'], along: ['corgi'] });
     let s = { ...freshSave(), coins: 5000, rank: 3 };
     s = adoptPet(s, 'seal')!; s = adoptPet(s, 'corgi')!; s = adoptPet(s, 'cat')!;
     expect(petsAllowed(s)).toBe(2);

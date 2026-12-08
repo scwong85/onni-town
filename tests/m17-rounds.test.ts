@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { migrate } from '../src/save/migrate';
+import { applyRoundDay, buyCosmeticWithPostStamps, finishRound, freshSave, nextRestoration, postStampCost } from '../src/save/save';
 import { getParcelDef } from '../src/sim/content';
 import { scoreDelivery, temperatureQuality } from '../src/sim/parcels';
 import { planDay, TIER_TIPS } from '../src/sim/dayplan';
@@ -7,7 +9,7 @@ import { districtAt, level } from '../src/sim/level';
 import { initPhysics } from '../src/sim/physics';
 import {
   buy, cardChoices, chooseCard, dayOutcome, daySeed, DAY_CURVE, festivalDefs, getCard, goodwillChange, newRun, openShop, overSlots, PRICES,
-  removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, roundPlanOptions, runPerks, settleDay, shopStock, slotsOf, takeDawnPick, type RunState,
+  postStampsFor, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, roundPlanOptions, runPerks, settleDay, shopStock, slotsOf, takeDawnPick, type RunState,
 } from '../src/sim/round';
 import { BASE_SLOTS, getStampDef, roundPerks } from '../src/sim/stamps';
 import { chainWindowOf, CHAIN_SECONDS, createWorld, setCourier, TICK_RATE, type World } from '../src/sim/world';
@@ -257,4 +259,62 @@ describe('M17 rounds: a bot plays a whole round', () => {
     expect(decent.day).toBe(6);
     expect(['won', 'lost']).toContain(decent.ended);
   }, 600_000);
+});
+
+describe('M17 save v6', () => {
+  it('a v5 save starts fresh, keeping the name, looks and friends, with a one-time notice', () => {
+    const v5 = {
+      version: 5, name: 'Ilona', rank: 4, rankTest: false, warmth: 120, coins: 900, friendship: { aino_baker: 9 },
+      cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: ['shoes'], pets: { owned: ['seal'], along: ['seal'] },
+      quests: { done: ['hilda_1'] }, letters: [], town: { restored: ['cafe'], day: 12, lateMail: [] }, stats: { days: 12, deliveries: 80, stars: 200 },
+    };
+    const s = migrate(v5);
+    expect(s).toMatchObject({
+      version: 6, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
+      cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: [], town: { restored: [], day: 0 },
+    });
+    expect(s.run).toBeUndefined();
+    expect(migrate(freshSave())).toEqual(freshSave());
+  });
+
+  it('a run round-trips through the save; a broken one is dropped', () => {
+    const run = newRun(77, { goodwill: true, slots: true });
+    takeDawnPick(run, 0);
+    openShop(run);
+    const s = migrate(JSON.parse(JSON.stringify({ ...freshSave(), run })));
+    expect(s.run).toEqual(run);
+    expect(migrate({ ...freshSave(), run: { ...run, card: 'nope' } }).run).toBeUndefined();
+    expect(migrate({ ...freshSave(), run: { ...run, day: 9 } }).run).toBeUndefined();
+    expect(migrate({ ...freshSave(), run: { ...run, stamps: ['rounds', 'bogus'] } }).run!.stamps).toEqual(['rounds']);
+  });
+
+  it('round days fill the album; a won round pays post stamps, raises ascension and restores the next place', () => {
+    const run = newRun(5, { goodwill: true, slots: true });
+    const day = { deliveries: [{ parcelUid: 0, npcId: 'aino_baker', stars: 3, warmth: 3, tip: 15, golden: false, tick: 10, playerId: 0, defId: 'cake', urgentBonus: false, forPlayer: -1 }] };
+    const { save, hearts } = applyRoundDay(freshSave(), day, run);
+    expect(save.album.parcels.cake).toEqual({ delivered: 1, bestStars: 3, first: { courier: 'ronja', round: 1 } });
+    expect(save.album.cards).toEqual([run.card]);
+    expect(save.coins).toBe(0); // coins belong to the run
+    expect(hearts[0]!.npcId).toBe('aino_baker');
+    run.score = 130; run.ended = 'won';
+    const done = finishRound({ ...save, run }, run);
+    expect(done.save.run).toBeUndefined();
+    expect(done.reward).toEqual({ postStamps: postStampsFor(run), restored: nextRestoration(save)!.id });
+    expect(done.save.meta.couriers.ronja).toEqual({ ascension: 1, bestScore: 130, wins: 1, rounds: 1 });
+    expect(done.save.meta.postStamps).toBe(23);
+    expect(done.save.album.festivals).toEqual([run.festival]);
+    const lost = finishRound(save, { ...run, ended: 'holiday', score: 40 });
+    expect(lost.reward.restored).toBeNull();
+    expect(lost.save.meta.couriers.ronja!.ascension).toBe(0);
+  });
+
+  it('cosmetics cost post stamps in the wardrobe', () => {
+    const s = { ...freshSave(), meta: { ...freshSave().meta, postStamps: 10 } };
+    expect(postStampCost('hat_beret')).toBe(3);
+    const b = buyCosmeticWithPostStamps(s, 'hat_beret')!;
+    expect(b.meta.postStamps).toBe(7);
+    expect(b.cosmetics.equipped.hat).toBe('hat_beret');
+    expect(buyCosmeticWithPostStamps(b, 'hat_beret')).toBeNull();
+    expect(buyCosmeticWithPostStamps(s, 'coat_rose')).toBeNull(); // 24
+  });
 });

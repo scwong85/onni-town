@@ -1,4 +1,6 @@
-import { getGear, isPetKind } from '../sim/content';
+import { getGear, getParcelDef, isPetKind } from '../sim/content';
+import { dayCards, festivalDefs, ROUND, type RunState } from '../sim/round';
+import { stampDefs } from '../sim/stamps';
 import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
 import { freshSave, SAVE_VERSION, type PlayerSave } from './types';
@@ -18,7 +20,111 @@ const strs = (x: unknown) => (Array.isArray(x) ? x.filter((s): s is string => ty
  */
 export function migrate(raw: unknown): PlayerSave {
   if (typeof raw !== 'object' || raw === null) return freshSave();
-  let r = raw as Raw;
+  let r = upTo5(raw as Raw);
+  // v5 -> v6 (M17): rounds replace the endless days. A fresh start that keeps the name, the cosmetics and the
+  // friendships (they cost nothing to keep), with a one-time notice.
+  if (r.version === 5) {
+    const f = freshSave();
+    const played = num(((r.stats ?? {}) as Raw).days, 0) > 0;
+    r = { ...f, name: r.name, cosmetics: r.cosmetics, friendship: r.friendship, ...(played ? { notice: 'fresh' } : {}) };
+  }
+  if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
+  const f = freshSave();
+  const town = (r.town ?? {}) as Raw;
+  const stats = (r.stats ?? {}) as Raw;
+  const cos = (r.cosmetics ?? {}) as Raw;
+  const petsRaw = (r.pets ?? {}) as Raw;
+  const ownedPets = [...new Set(strs(petsRaw.owned).filter(isPetKind))];
+  const friendship: Record<string, number> = {};
+  for (const [k, v] of Object.entries((r.friendship ?? {}) as Raw)) if (typeof v === 'number' && v >= 0) friendship[k] = v;
+  const quests = (r.quests ?? {}) as Raw;
+  const meta = (r.meta ?? {}) as Raw;
+  const album = (r.album ?? {}) as Raw;
+  const couriers: PlayerSave['meta']['couriers'] = {};
+  for (const [k, v] of Object.entries((meta.couriers ?? {}) as Raw)) {
+    const c = (v ?? {}) as Raw;
+    couriers[k] = { ascension: Math.max(0, num(c.ascension, 0)), bestScore: Math.max(0, num(c.bestScore, 0)), wins: Math.max(0, num(c.wins, 0)), rounds: Math.max(0, num(c.rounds, 0)) };
+  }
+  const parcels: PlayerSave['album']['parcels'] = {};
+  for (const [k, v] of Object.entries((album.parcels ?? {}) as Raw)) {
+    const a = (v ?? {}) as Raw;
+    if (!isParcel(k)) continue;
+    const first = a.first as Raw | undefined;
+    parcels[k] = {
+      delivered: Math.max(0, num(a.delivered, 0)), bestStars: Math.max(0, Math.min(3, num(a.bestStars, 0))),
+      ...(first && typeof first.courier === 'string' ? { first: { courier: first.courier, round: num(first.round, 0) } } : {}),
+    };
+  }
+  const run = sanitizeRun(r.run);
+  return {
+    version: 6,
+    name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
+    rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
+    rankTest: r.rankTest === true,
+    warmth: Math.max(0, num(r.warmth, 0)),
+    coins: Math.max(0, num(r.coins, 0)),
+    friendship,
+    cosmetics: { owned: strs(cos.owned), equipped: equipped(cos.equipped) },
+    gear: [...new Set(strs(r.gear).filter((id) => getGear(id)))],
+    quests: { done: [...new Set(strs(quests.done).filter((id) => getQuestDef(id)))] },
+    letters: [...new Set(strs(r.letters).filter((id) => getLetter(id)))],
+    pets: { owned: ownedPets, along: [...new Set(strs(petsRaw.along).filter((id) => (ownedPets as string[]).includes(id)))].slice(0, 4) },
+    town: {
+      restored: strs(town.restored),
+      day: Math.max(0, Math.round(num(town.day, 0))),
+      lateMail: Array.isArray(town.lateMail)
+        ? (town.lateMail as Raw[]).filter((m) => typeof m?.defId === 'string' && typeof m?.recipientId === 'string').map((m) => ({ defId: m.defId as string, recipientId: m.recipientId as string }))
+        : [],
+    },
+    stats: { days: num(stats.days, 0), deliveries: num(stats.deliveries, 0), stars: num(stats.stars, 0), rounds: num(stats.rounds, 0) },
+    meta: { postStamps: Math.max(0, num(meta.postStamps, 0)), stampsUnlocked: strs(meta.stampsUnlocked).filter(isStamp), couriers },
+    album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals) },
+    ...(run ? { run } : {}),
+    ...(r.notice === 'fresh' ? { notice: 'fresh' as const } : {}),
+  };
+}
+
+const isStamp = (id: string) => stampDefs.some((s) => s.id === id);
+const isParcel = (id: string) => { try { getParcelDef(id); return true; } catch { return false; } };
+const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => c.id === id) || festivalDefs.some((c) => c.id === id));
+
+/** A saved round, checked field by field; anything that doesn't fit drops the run (the player starts a new one). */
+export function sanitizeRun(x: unknown): RunState | undefined {
+  if (typeof x !== 'object' || x === null) return undefined;
+  const r = x as Raw;
+  const opts = (r.options ?? {}) as Raw;
+  if (typeof r.seed !== 'number' || typeof r.courier !== 'string' || !isCard(r.card) || !isCard(r.festival)) return undefined;
+  const day = Math.round(num(r.day, 0));
+  if (day < 1 || day > ROUND.days) return undefined;
+  const items = (xs: unknown) => (Array.isArray(xs) ? (xs as Raw[]) : []);
+  const shop = r.shop as Raw | undefined;
+  const stock = items(shop?.stock).filter((i) => ['stamp', 'skill', 'pet', 'gear'].includes(i.kind as string) && typeof i.id === 'string' && typeof i.price === 'number')
+    .map((i) => ({ kind: i.kind as 'stamp', id: i.id as string, price: i.price as number }));
+  const next = strs(r.nextCards);
+  return {
+    seed: r.seed >>> 0, courier: r.courier, ascension: Math.max(0, num(r.ascension, 0)),
+    options: { goodwill: opts.goodwill !== false, slots: opts.slots !== false },
+    day, card: r.card as string, festival: r.festival as string,
+    ...(next.length === 2 && next.every(isCard) ? { nextCards: [next[0]!, next[1]!] as [string, string] } : {}),
+    goodwill: Math.max(0, num(r.goodwill, ROUND.goodwill)),
+    stamps: strs(r.stamps).filter(isStamp), skills: strs(r.skills).filter(isStamp),
+    ...(isPetKind(r.pet) ? { pet: r.pet } : {}),
+    gear: strs(r.gear).filter((id) => getGear(id)),
+    coins: Math.max(0, num(r.coins, 0)), score: Math.max(0, num(r.score, 0)),
+    removeCount: Math.max(0, num(r.removeCount, 0)), rerollCount: Math.max(0, num(r.rerollCount, 0)),
+    lateMail: items(r.lateMail).filter((m) => typeof m.defId === 'string' && isParcel(m.defId) && typeof m.recipientId === 'string')
+      .map((m) => ({ defId: m.defId as string, recipientId: m.recipientId as string })),
+    ...(shop ? { shop: { stock, bought: (Array.isArray(shop.bought) ? shop.bought : []).filter((i): i is number => typeof i === 'number' && i >= 0 && i < stock.length) } } : {}),
+    history: items(r.history).map((h) => ({
+      day: num(h.day, 0), card: String(h.card ?? ''), warmth: num(h.warmth, 0), target: num(h.target, 0), met: h.met === true,
+      goodwill: num(h.goodwill, 0), coins: num(h.coins, 0), broken: num(h.broken, 0), leftover: num(h.leftover, 0),
+    })),
+    ...(Array.isArray(r.dawnPick) ? { dawnPick: strs(r.dawnPick).filter(isStamp) } : {}),
+  };
+}
+
+/** Older saves, step by step, up to the v5 shape (unvalidated). */
+export function upTo5(r: Raw): Raw {
   // v0: the M2-era scratch shape { warmth, coins } without a version.
   if (r.version === undefined) r = { ...freshSave(), warmth: num(r.warmth, 0), coins: num(r.coins, 0), version: 1 };
   // v1 -> v2 (M8–M10): ranks go up to 5 and cosmetics are real. Nothing to move; the shape is the same.
@@ -43,36 +149,5 @@ export function migrate(raw: unknown): PlayerSave {
     const pr = (r.pets ?? {}) as Raw;
     r = { ...r, version: 5, pets: { owned: pr.owned, along: typeof pr.chosen === 'string' ? [pr.chosen] : [] } };
   }
-  if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
-  const f = freshSave();
-  const town = (r.town ?? {}) as Raw;
-  const stats = (r.stats ?? {}) as Raw;
-  const cos = (r.cosmetics ?? {}) as Raw;
-  const petsRaw = (r.pets ?? {}) as Raw;
-  const ownedPets = [...new Set(strs(petsRaw.owned).filter(isPetKind))];
-  const friendship: Record<string, number> = {};
-  for (const [k, v] of Object.entries((r.friendship ?? {}) as Raw)) if (typeof v === 'number' && v >= 0) friendship[k] = v;
-  const quests = (r.quests ?? {}) as Raw;
-  return {
-    version: 5,
-    name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
-    rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
-    rankTest: r.rankTest === true,
-    warmth: Math.max(0, num(r.warmth, 0)),
-    coins: Math.max(0, num(r.coins, 0)),
-    friendship,
-    cosmetics: { owned: strs(cos.owned), equipped: equipped(cos.equipped) },
-    gear: [...new Set(strs(r.gear).filter((id) => getGear(id)))],
-    quests: { done: [...new Set(strs(quests.done).filter((id) => getQuestDef(id)))] },
-    letters: [...new Set(strs(r.letters).filter((id) => getLetter(id)))],
-    pets: { owned: ownedPets, along: [...new Set(strs(petsRaw.along).filter((id) => (ownedPets as string[]).includes(id)))].slice(0, 4) },
-    town: {
-      restored: strs(town.restored),
-      day: Math.max(0, Math.round(num(town.day, 0))),
-      lateMail: Array.isArray(town.lateMail)
-        ? (town.lateMail as Raw[]).filter((m) => typeof m?.defId === 'string' && typeof m?.recipientId === 'string').map((m) => ({ defId: m.defId as string, recipientId: m.recipientId as string }))
-        : [],
-    },
-    stats: { days: num(stats.days, 0), deliveries: num(stats.deliveries, 0), stars: num(stats.stars, 0) },
-  };
+  return r;
 }

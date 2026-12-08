@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { migrate } from '../src/save/migrate';
+import { migrate, upTo5 } from '../src/save/migrate';
+import type { PlayerSave } from '../src/save/types';
 import { adoptPet, buyGear, freshSave, noPets, petsOf, togglePet } from '../src/save/save';
 import { type PetKind } from '../src/sim/content';
 import { planDay, shopFront } from '../src/sim/dayplan';
@@ -55,13 +56,14 @@ describe('M13 saves: pets leave the cosmetics, gear and pets are bought', () => 
   it('a v2 save keeps its seal pup (and the cat it bought); a new courier has no pet', () => {
     const v2 = { ...freshSave(), version: 2, coins: 50, cosmetics: { owned: ['coat_mint'], equipped: { outfit: 'coat_mint' } } } as Record<string, unknown>;
     delete v2.gear; delete v2.pets;
-    const a = migrate(v2);
+    const a = upTo5(v2) as unknown as PlayerSave; // the steps before v6 (M17), which then starts fresh
     expect(a.version).toBe(5); // through v3 (M13), v4 (M14) and v5 (several pets)
     expect(a.pets).toEqual({ owned: ['seal'], along: ['seal'] });
     expect(a.gear).toEqual([]);
     expect(a.cosmetics.equipped).toEqual({ outfit: 'coat_mint' });
-    const b = migrate({ ...v2, cosmetics: { owned: ['pet_cat', 'hat_beret'], equipped: { pet: 'pet_cat', hat: 'hat_beret' } } });
+    const b = upTo5({ ...v2, cosmetics: { owned: ['pet_cat', 'hat_beret'], equipped: { pet: 'pet_cat', hat: 'hat_beret' } } });
     expect(b.pets).toEqual({ owned: ['seal', 'cat'], along: ['cat'] });
+    expect(migrate(b).cosmetics).toEqual({ owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }); // v6 keeps the looks
     expect(b.cosmetics).toEqual({ owned: ['hat_beret'], equipped: { hat: 'hat_beret' } });
     expect(freshSave().pets).toEqual({ owned: [], along: [] });
     expect(petsOf(freshSave())).toEqual([]);

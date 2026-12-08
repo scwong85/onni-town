@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { migrate } from '../src/save/migrate';
+import { upTo5 } from '../src/save/migrate';
 import { freshSave, PROJECTS, RANK_COST, restore } from '../src/save/save';
 import { movementMods } from '../src/sim/carry';
 import { envFor, planDay, SKI_ZONE } from '../src/sim/dayplan';
@@ -111,8 +111,8 @@ describe('M9 districts and restoration projects', () => {
   it('ranks 4 and 5 cost Warmth; saves from v1 keep their rank and may now reach 5', () => {
     expect(RANK_COST[4]).toBeGreaterThan(RANK_COST[3]!);
     expect(RANK_COST[5]).toBeGreaterThan(RANK_COST[4]!);
-    expect(migrate({ ...freshSave(), version: 1, rank: 3 }).rank).toBe(3);
-    expect(migrate({ ...freshSave(), version: 2, rank: 5 }).rank).toBe(5);
+    expect(upTo5({ ...freshSave(), version: 1, rank: 3 }).rank).toBe(3);
+    expect(upTo5({ ...freshSave(), version: 2, rank: 5 }).rank).toBe(5);
   });
 
   it('six projects; each needs its district\'s rank', () => {
