@@ -9,6 +9,8 @@ export type ParcelTrait = 'fragile' | 'hot' | 'cold' | 'alive' | 'secret' | 'hea
 export type ParcelSize = 'small' | 'medium' | 'large' | 'duo';
 
 export interface ParcelDef {
+  /** What the sender says as they hand it over (the funny ones, play test after M15). */
+  note?: string;
   id: string; name: string; size: ParcelSize; traits: ParcelTrait[]; model: string; weight: number;
   /** NPC who wants it; a random NPC if omitted. */
   recipient?: string;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { isDuo } from '../sim/carry';
+import { isDuo, isHeavy } from '../sim/carry';
 import { getCosmetic, getNpcDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
 import { HANDOVER_RADIUS, type WorldEvent } from '../sim/world';
@@ -529,7 +529,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           const g = petViews.get(petKey(keeperOf(pr), pr.petSlot))!;
           // Stacked on its back (the corgi carries two), in its beak for the pelican, on a little sledge for the goat.
           const k = state.parcels.filter((x) => x.pet && !x.delivered && keeperOf(x) === keeperOf(pr) && (x.petSlot ?? 0) === (pr.petSlot ?? 0) && x.uid < pr.uid).length;
-          const duo = isDuo(pr.defId);
+          const duo = isHeavy(pr.defId); // the goat pulls heavy and two-person parcels behind it
           mesh.position.set(g.group.position.x, g.group.position.y + (duo ? 0.35 : g.kind === 'pelican' ? 0.75 : 0.62 + k * 0.32), g.group.position.z);
           if (duo) { mesh.position.x -= Math.sin(g.yaw) * 1.1; mesh.position.z -= Math.cos(g.yaw) * 1.1; mesh.rotation.y = g.yaw; }
           mesh.scale.setScalar(duo ? 0.7 : 0.6);

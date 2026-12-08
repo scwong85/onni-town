@@ -605,5 +605,166 @@
   "model": "",
   "weight": 0,
   "special": "quest"
+ },
+ {
+  "id": "left_shoes",
+  "name": "40 left shoes",
+  "senders": [
+   "veikko_carver",
+   "old_bram",
+   "olli_ferry"
+  ],
+  "size": "large",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 2,
+  "note": "No right ones. Don't ask."
+ },
+ {
+  "id": "warm_egg",
+  "name": "A suspiciously warm egg",
+  "senders": [
+   "elsa_bees",
+   "liisa_hill",
+   "albin_birds"
+  ],
+  "size": "small",
+  "traits": [
+   "hot",
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2,
+  "note": "Keep it warm. Don't ask what's in it. We don't know either."
+ },
+ {
+  "id": "goose_portrait",
+  "name": "Portrait of a goose, signed by the goose",
+  "senders": [
+   "meri_painter",
+   "marit_books"
+  ],
+  "size": "medium",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2,
+  "note": "The goose insisted."
+ },
+ {
+  "id": "bees_box",
+  "name": "Box marked DO NOT OPEN: BEES",
+  "senders": [
+   "elsa_bees"
+  ],
+  "size": "small",
+  "traits": [
+   "alive",
+   "secret"
+  ],
+  "model": "",
+  "weight": 2,
+  "note": "Whatever you do, don't open it. They know."
+ },
+ {
+  "id": "giant_spoon",
+  "name": "One enormous spoon",
+  "senders": [
+   "veikko_carver",
+   "aino_baker",
+   "lumi_tinker"
+  ],
+  "size": "large",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 1,
+  "note": "It's for soup. Big soup."
+ },
+ {
+  "id": "rubber_chicken",
+  "name": "A rubber chicken (with a love letter)",
+  "senders": [
+   "rasmus_clerk",
+   "juho_net",
+   "tove_skier"
+  ],
+  "size": "small",
+  "traits": [
+   "secret"
+  ],
+  "model": "",
+  "weight": 2,
+  "note": "It's a love letter. The chicken is the envelope."
+ },
+ {
+  "id": "spare_teeth",
+  "name": "Grandma's spare teeth",
+  "senders": [
+   "elsa_bees",
+   "hilda_sorter",
+   "mrs_pip"
+  ],
+  "size": "small",
+  "traits": [
+   "urgent"
+  ],
+  "model": "",
+  "weight": 2,
+  "note": "She can't eat her porridge without them. Hurry!"
+ },
+ {
+  "id": "haunted_accordion",
+  "name": "A haunted accordion",
+  "senders": [
+   "pekka_sauna",
+   "olli_ferry",
+   "ilmari_clock"
+  ],
+  "size": "medium",
+  "traits": [
+   "alive"
+  ],
+  "model": "",
+  "weight": 1,
+  "note": "It plays at night. On its own. Please. Just take it."
+ },
+ {
+  "id": "jar_of_fog",
+  "name": "A jar of Fog Point fog",
+  "senders": [
+   "torsti_light",
+   "maja_market",
+   "tilda_point"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "coast_road",
+  "note": "Fresh this morning. Don't let it out, it's shy."
+ },
+ {
+  "id": "mystery_meat",
+  "name": "Unlabelled meat, still moving",
+  "senders": [
+   "eino_fisher",
+   "greta_smoke",
+   "pekka_sauna"
+  ],
+  "size": "medium",
+  "traits": [
+   "alive",
+   "cold"
+  ],
+  "model": "",
+  "weight": 1,
+  "note": "It's fine. It's fine! Just go."
  }
 ]

@@ -5,10 +5,10 @@ import { level } from '../sim/level';
 import { findInteraction, recipientName } from '../sim/parcels';
 import type { ViewState } from '../sim/view';
 import { getParcelDef } from '../sim/content';
-import { isDuo, isThrowable } from '../sim/carry';
+import { isDuo, isHeavy, isThrowable } from '../sim/carry';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import { activeSynergies, getStampDef, perksFor } from '../sim/stamps';
-import { awaitingReply, chainMultiplier, CHAIN_SECONDS, keeperRoom, openShops, openStops, townNow, type WorldEvent } from '../sim/world';
+import { awaitingReply, chainMultiplier, CHAIN_SECONDS, keeperRoom, nextKept, openShops, openStops, petFor, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -109,9 +109,13 @@ export class Hud {
       const pr = state.parcels.find((q) => q.uid === e.parcelUid);
       const to = pr ? getNpcDef(pr.recipientId) : undefined;
       if (e.inPerson === false) this.toast(`You take the <b>${name(e.parcelUid)}</b> ${getNpcDef(e.from).name} left out${to ? ` for <b>${to.name}</b>, ${to.title}` : ''}.`, 3600);
-      else this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>${to ? `: "Please take it to ${to.name}, ${to.title}."` : ''} <span class="muted">♥ friendship</span>`, 3600);
+      else {
+        const note = pr ? getParcelDef(pr.defId).note : undefined;
+        this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>${to ? `: "${note ? `${note} ` : ''}It's for ${to.name}, ${to.title}."` : ''} <span class="muted">♥ friendship</span>`, note ? 4200 : 3600);
+      }
     } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.toast(`<b>${getNpcDef(e.bond.npcId).name}</b> liked that. <span class="muted">♥ friendship</span>`);
     else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.toast(`You chatted with <b>${getNpcDef(e.bond.npcId).name}</b>. <span class="muted">♥ friendship</span>`, 1800); else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`);
+    else if (e.type === 'returned' && e.playerId === localId) this.toast(`The <b>${name(e.parcelUid)}</b> goes back to ${getNpcDef(e.to).name}. <span class="muted">Someone else can take it.</span>`, 2600);
     else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
     else if (e.type === 'shielded' && e.playerId === localId) this.toast('Butterfingers Insurance: no harm done!');
@@ -239,7 +243,8 @@ export class Hud {
         reach: perks.catchReach, npcPos: now.posOf, talkable: now.talkable, petOwner: room.petOwner, petRoom: room.petRoom, petDuo: room.petDuo,
         bagRoom: room.bagRoom, shops: openShops(state.plan), stops: openStops(state.plan, level),
       });
-      const pet = room.kind ? getPetDef(room.kind).name.toLowerCase().replace('harbour ', '') : 'pet';
+      // The pet that would take it: the goat for heavy parcels, another pet first for light ones.
+      const petName = (defId: string) => { const k = petFor(state, localId, defId)?.kind; return k ? getPetDef(k).name.toLowerCase().replace('harbour ', '') : 'pet'; };
       if (act?.kind === 'pickup') {
         const tags = getParcelDef(act.parcel.defId).traits.filter((t) => t !== 'heavy').join(', ');
         const cart = isDuo(act.parcel.defId) && state.players.length === 1;
@@ -251,7 +256,7 @@ export class Hud {
         const riddle = riddleFor(state, act.parcel.uid);
         const forWhom = riddle ? `<i>${riddle}</i> <span class="muted">(ask around)</span>` : `<b>${to.name}</b>, ${to.title} <span class="muted">(${DISTRICT_NAMES[to.district] ?? to.district})</span>`;
         html = `<b>${glyph(device, 'interact')}</b> ${verb}${cart ? ' onto your cart' : ''}${dueTxt}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> ${forWhom}`;
-      } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> ${isDuo(act.parcel.defId) ? `Hitch the ${getParcelDef(act.parcel.defId).name} to your ${pet}` : `Let your ${pet} carry the ${getParcelDef(act.parcel.defId).name}`}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
+      } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> ${isHeavy(act.parcel.defId) ? `Hitch the ${getParcelDef(act.parcel.defId).name} to your ${petName(act.parcel.defId)}` : `Let your ${petName(act.parcel.defId)} carry the ${getParcelDef(act.parcel.defId).name}`}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       else if (act?.kind === 'bagPickup') html = `<b>${glyph(device, 'interact')}</b> Slip the ${getParcelDef(act.parcel.defId).name} into your satchel${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       else if (act?.kind === 'shop') {
         const sh = shopDefs.find((x) => x.id === act.shopId)!;
@@ -292,6 +297,15 @@ export class Hud {
         html = `${getParcelDef(held.defId).name}${dueTxt} for ${forWhom}${secret}<br><span class="muted">${how}${ask}</span>`;
       }
       else if (p.boosting) html = 'Boosting: a friend can jump from here';
+      // Empty hands: Drop sets down what the satchel and pets carry (play test after M15).
+      if (!held) {
+        const k = nextKept(state, localId);
+        if (k) {
+          const on = k.bag ? 'satchel' : getPetDef(state.pets?.find((x) => x.owner === localId && (x.slot ?? 0) === (k.petSlot ?? 0))?.kind ?? 'seal').name.toLowerCase().replace('harbour ', '');
+          const line = `<span class="muted">${glyph(device, 'drop')} set down the ${getParcelDef(k.defId).name} (${on})</span>`;
+          html = html ? `${html}<br>${line}` : line;
+        }
+      }
     }
     this.set(this.prompt, 'prompt', html);
     this.prompt.style.display = html ? 'block' : 'none';

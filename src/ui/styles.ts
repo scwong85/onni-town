@@ -53,6 +53,7 @@ const CSS = `
 #deliveries .head { font-weight:700; margin-bottom:2px; } #deliveries .head .muted { font-weight:400; font-size:11px; }
 #deliveries .row { display:flex; align-items:center; gap:6px; padding:3px 0 3px 6px; border-left:4px solid var(--tint); margin:4px 0; opacity:.82; }
 #deliveries .row.follow { opacity:1; background:#ffd34d22; border-radius:0 6px 6px 0; }
+#deliveries .ret { pointer-events:auto; border:0; background:#33415c18; color:var(--ink); border-radius:8px; width:22px; height:22px; font-size:12px; cursor:pointer; padding:0; flex:none; } #deliveries .ret:hover { background:#d9506a; color:#fff; }
 #deliveries .ic { font-size:16px; } #deliveries .what { flex:1; line-height:1.25; }
 #deliveries .dir { white-space:nowrap; color:var(--tint); font-weight:700; font-size:12px; } #deliveries .dir i { display:inline-block; font-style:normal; margin-right:3px; }
 #edge-arrows { position:fixed; inset:0; pointer-events:none; z-index:8; }

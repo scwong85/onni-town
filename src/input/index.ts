@@ -26,10 +26,13 @@ export class InputManager {
   padZooming = false;
   /** Bits fired by the UI (Stamp cards) or touch taps, latched until the next sample. */
   private uiTapped = 0;
+  /** A parcel the UI asked to give back (delivery list ✕), latched until the next sample. */
+  private returnUid: number | null = null;
   private touch: TouchControls | null = null;
 
   constructor(target: Window = window) {
     target.addEventListener('onni:button', (e) => { this.uiTapped |= Number((e as CustomEvent).detail) || 0; });
+    target.addEventListener('onni:return', (e) => { const uid = Number((e as CustomEvent).detail); if (Number.isInteger(uid) && uid >= 0) this.returnUid = uid; });
     target.addEventListener('keydown', (e) => {
       if (e.repeat) return;
       this.keys.add(e.code);
@@ -105,6 +108,10 @@ export class InputManager {
     const x = useKeys ? kx : useTouch ? t!.move.x : this.padMove.x;
     const y = useKeys ? ky : useTouch ? t!.move.y : this.padMove.y;
     const w = toWorldMove(x, y, cameraYaw);
+    // Return to sender (delivery list ✕, or holding Follow): the RETURN bit with the parcel's uid.
+    const ret = this.returnUid;
+    this.returnUid = null;
+    if (ret !== null) return { tick, moveX: w.x, moveZ: w.z, buttons: buttons | Button.RETURN, target: ret };
     return { tick, moveX: w.x, moveZ: w.z, buttons };
   }
 }

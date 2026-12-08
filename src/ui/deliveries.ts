@@ -4,7 +4,7 @@ import { dayFraction } from '../sim/day';
 import { level } from '../sim/level';
 import { describeStop } from '../sim/routines';
 import type { ViewParcel, ViewState } from '../sim/view';
-import { townNow } from '../sim/world';
+import { canGiveBack, townNow } from '../sim/world';
 import { riddleFor } from './quests';
 
 /** Where a point is on screen: x, y in pixels; `behind` when it is behind the camera. */
@@ -31,12 +31,24 @@ export class DeliveryList {
   /** The row the prompt and the brighter arrow follow (cycled with R or D-pad ▲). */
   private followUid: number | null = null;
   private uids: number[] = [];
+  private state: ViewState | null = null;
+  private localId = 0;
 
   constructor() {
     this.root.id = 'deliveries';
     this.edges.id = 'edge-arrows';
     document.body.append(this.root, this.edges);
+    // ✕ on a row: give that parcel back to its sender (play test after M15).
+    this.root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button.ret');
+      if (!b) return;
+      const uid = Number(b.dataset.uid);
+      if (this.canReturn(uid)) window.dispatchEvent(new CustomEvent('onni:return', { detail: uid }));
+    });
   }
+
+  /** Whether this parcel can go back to its sender (yours, and not a quest's). */
+  canReturn(uid: number): boolean { return this.state !== null && canGiveBack(this.state, this.localId, uid); }
 
   /** Follow the next parcel in the list. */
   cycle(): void {
@@ -49,6 +61,7 @@ export class DeliveryList {
   get followed(): number | null { return this.followUid; }
 
   update(state: ViewState, localId: number, project: Project, w: number, h: number): void {
+    this.state = state; this.localId = localId;
     const mine = state.day.phase === 'playing' ? myParcels(state, localId) : [];
     this.uids = mine.map((q) => q.uid);
     if (this.followUid !== null && !this.uids.includes(this.followUid)) this.followUid = null;
@@ -81,7 +94,8 @@ export class DeliveryList {
       const strong = q.uid === this.followUid;
       rows.push(`<div class="row${strong ? ' follow' : ''}" style="--tint:${tint}"><span class="ic">${ICON[where]}</span>` +
         `<span class="what"><b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span></span>` +
-        `<span class="dir" ${riddle ? 'hidden' : ''}><i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m</span></div>`);
+        `<span class="dir" ${riddle ? 'hidden' : ''}><i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m</span>` +
+        `${canGiveBack(state, localId, q.uid) ? `<button class="ret" data-uid="${q.uid}" title="Return to sender">✕</button>` : ''}</div>`);
       const off = s.behind || s.x < 24 || s.y < 24 || s.x > w - 24 || s.y > h - 24;
       if (!riddle && off) {
         // Put the arrow where the line from the screen's centre toward them leaves the screen.
@@ -91,7 +105,7 @@ export class DeliveryList {
       }
     });
     const html = rows.join('');
-    if (html !== this.last) { this.root.innerHTML = `<div class="head">Deliveries <span class="muted">R / d-pad ▲: follow</span></div>${html}`; this.last = html; }
+    if (html !== this.last) { this.root.innerHTML = `<div class="head">Deliveries <span class="muted">R / d-pad ▲: follow · hold: return · ✕ return to sender</span></div>${html}`; this.last = html; }
     this.root.style.display = 'block';
     while (this.arrows.length < edge.length) { const a = document.createElement('div'); a.className = 'edge'; a.textContent = '➤'; this.edges.append(a); this.arrows.push(a); }
     this.arrows.forEach((a, i) => {

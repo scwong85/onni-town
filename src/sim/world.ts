@@ -14,7 +14,7 @@ import type { Look } from './content';
 import { CARRY, isDuo, isThrowable, movementMods } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
-  carryPoint, driftTemperature, findInteraction, heldParcel, landingDamage, parcelsFromPlan, resetParcel, REWARDS, rewardsFor, scoreDelivery,
+  carryPoint, driftTemperature, findInteraction, heldParcel, isGoatLoad, landingDamage, parcelsFromPlan, resetParcel, REWARDS, rewardsFor, scoreDelivery,
   temperatureQuality, type ParcelState,
 } from './parcels';
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y } from './physics';
@@ -52,6 +52,8 @@ export type WorldEvent =
       /** They were there to hand it over (not just left on the counter). */ inPerson?: boolean;
     }
   | { tick: number; type: 'drop'; playerId: number; parcelUid: number }
+  /** Given back to its sender (or the post office) by the courier who had it (play test after M15). */
+  | { tick: number; type: 'returned'; playerId: number; parcelUid: number; to: string }
   | { tick: number; type: 'throw'; playerId: number; parcelUid: number }
   | { tick: number; type: 'catch'; playerId: number; parcelUid: number }
   | { tick: number; type: 'splash'; parcelUid: number }
@@ -182,10 +184,13 @@ const keptBy = (s: WorldState, id: number, what: 'pet' | 'bag'): number =>
 const keptByPet = (s: { parcels: readonly { delivered: boolean; pet: boolean; petOf?: number; petSlot?: number }[] }, pet: { owner: number; slot: number }): number =>
   s.parcels.filter((q) => !q.delivered && q.pet && (q.petOf ?? 0) === pet.owner && (q.petSlot ?? 0) === pet.slot).length;
 /** The pet of `owner` with room for this parcel: the goat for a two-person parcel, else others before the goat. */
-const petWithRoom = (s: WorldState, owner: number, duo: boolean): PetState | undefined => {
-  const room = s.pets.filter((q) => q.owner === owner && keptByPet(s, q) < getPetDef(q.kind).carry);
-  return duo ? room.find((q) => getPetDef(q.kind).duo) : room.find((q) => !getPetDef(q.kind).duo) ?? room[0];
-};
+/** Which of a courier's pets takes this parcel: the goat the heavy ones, the others the light ones first. */
+export function petFor<Q extends { owner: number; slot?: number; kind: PetKind }>(
+  state: { pets?: readonly Q[]; parcels: readonly { delivered: boolean; pet: boolean; petOf?: number; petSlot?: number }[] }, owner: number, defId: string,
+): Q | undefined {
+  const room = (state.pets ?? []).filter((q) => q.owner === owner && keptByPet(state, { owner, slot: q.slot ?? 0 }) < getPetDef(q.kind).carry);
+  return isGoatLoad(defId) ? room.find((q) => getPetDef(q.kind).duo) : room.find((q) => !getPetDef(q.kind).duo) ?? room[0];
+}
 
 /** Mail pacing scales with the day (MAIL is written for 900 s days). */
 const mailScale = (s: WorldState) => Math.min(1, s.day.dayLength / 900);
@@ -290,6 +295,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const interact = edge(Button.INTERACT);
     const drop = edge(Button.DROP);
     const picked = PICKS.findIndex((b) => edge(b));
+    const giveBackNow = edge(Button.RETURN);
     const throwHeld = isDown(raw, Button.THROW);
     const throwReleased = p.throwPrev && !throwHeld;
     p.throwPrev = throwHeld;
@@ -368,7 +374,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       } else if (act.kind === 'petPickup' || act.kind === 'bagPickup') {
         if (act.kind === 'petPickup') {
           // Choose the pet before this parcel counts as riding one.
-          act.parcel.petSlot = petWithRoom(s, p.id, isDuo(act.parcel.defId))?.slot ?? 0;
+          act.parcel.petSlot = petFor(s, p.id, act.parcel.defId)?.slot ?? 0;
           act.parcel.pet = true;
         } else act.parcel.bag = true;
         act.parcel.petOf = p.id;
@@ -385,7 +391,12 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       }
     } else if (drop && held) {
       release(s, held, p.id, active);
+    } else if (drop) {
+      // Empty hands: set down what the satchel and the pets carry, one per press (play test after M15).
+      const kept = nextKept(s, p.id);
+      if (kept) setDown(s, kept, p);
     }
+    if (giveBackNow && raw.target !== undefined && !p.scene) giveBack(world, p, raw.target);
     if (hadScene && !p.scene) p.sceneEnd = s.tick;
     if (p.quests.length) visitSpots(world, p);
 
@@ -471,6 +482,48 @@ function release(s: WorldState, parcel: ParcelState, playerId: number, active: r
   parcel.pos = at;
   parcel.groundTime = 0;
   s.events.push({ tick: s.tick, type: 'drop', playerId, parcelUid: parcel.uid });
+}
+
+/** What Drop with empty hands sets down next: the satchel first, then the pets, last slot first (the same order everywhere). */
+export function nextKept<Q extends { uid: number; delivered: boolean; pet: boolean; bag?: boolean; petOf?: number; petSlot?: number }>(
+  s: { parcels: readonly Q[] }, id: number,
+): Q | undefined {
+  const mine = s.parcels.filter((q) => !q.delivered && (q.pet || q.bag) && (q.petOf ?? 0) === id);
+  return mine.sort((a, b) => Number(Boolean(b.bag)) - Number(Boolean(a.bag)) || (b.petSlot ?? 0) - (a.petSlot ?? 0) || b.uid - a.uid)[0];
+}
+
+/** A parcel off a pet or out of the satchel, onto the ground at the courier's feet. */
+function setDown(s: WorldState, parcel: ParcelState, p: PlayerState): void {
+  parcel.pet = false; parcel.bag = false; parcel.petOf = -1; parcel.petSlot = undefined;
+  parcel.pos = { x: p.pos.x + Math.sin(p.facing) * 0.7, y: p.pos.y - CAPSULE_CENTER_Y, z: p.pos.z + Math.cos(p.facing) * 0.7 };
+  parcel.groundTime = 0;
+  s.events.push({ tick: s.tick, type: 'drop', playerId: p.id, parcelUid: parcel.uid });
+}
+
+/** Can this courier give this parcel back? It must be theirs (hands, cart, satchel or pet), and no quest's. */
+export function canGiveBack(
+  s: { parcels: readonly { uid: number; delivered: boolean; holder: number | null; holder2: number | null; pet: boolean; bag?: boolean; petOf?: number }[]; plan?: { parcels: readonly { quest?: unknown }[] } | null },
+  id: number, uid: number,
+): boolean {
+  const q = s.parcels.find((x) => x.uid === uid);
+  if (!q || q.delivered || s.plan?.parcels[uid]?.quest) return false;
+  return q.holder === id || q.holder2 === id || ((q.pet || Boolean(q.bag)) && (q.petOf ?? 0) === id);
+}
+
+/** Return to sender: from wherever it is, back to the sender's counter (or the post office), for anyone to take. */
+function giveBack(world: World, p: PlayerState, uid: number): void {
+  const s = world.state;
+  if (!canGiveBack(s, p.id, uid)) return;
+  const parcel = s.parcels.find((x) => x.uid === uid)!;
+  const sender = s.plan.parcels[uid]?.senderId;
+  const to = sender && freeSlot(world, sender) ? sender : POST_OFFICE;
+  const slot = freeSlot(world, to);
+  resetParcel(parcel, 0);
+  parcel.petSlot = undefined;
+  if (slot) parcel.pos = { x: slot[0], y: slot[1], z: slot[2] };
+  // Back in the sender's hands; at the post office it just waits on the counter.
+  parcel.withSender = to === sender && Boolean(slot);
+  s.events.push({ tick: s.tick, type: 'returned', playerId: p.id, parcelUid: uid, to });
 }
 
 /** Alive parcels (the kitten) wriggle free now and then and hop away. */

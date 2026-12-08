@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-08 — Play-test fixes after M15
+Plan `docs/plans/playtest-M15-fixes.md` (with an "As built" section), from the user's play test after M15. Agreed at review: both ways to give up a delivery, no penalty for returning, the goat takes heavy and two-person parcels.
+- Carrying something heavy (or pushing the cart), your pets and satchel still take light parcels. Only a two-person parcel carried together fills your hands.
+- Several pets: the goat takes the heavy and two-person parcels, the others the light ones first. Heavy parcels ride behind the goat.
+- Giving up a delivery: Drop (G) with empty hands sets down what the satchel and pets carry, one per press. Return to sender: the ✕ in the delivery list, or hold R / D-pad ▲ for a second, sends a parcel back to its sender (or the post office) from wherever it is, for anyone to take again. No penalty; quest parcels can't be returned. Protocol v12 (the input names the parcel). No save change.
+- Ten odd parcels nobody's job explains: left shoes, a warm egg, a goose portrait, a box of bees, a giant spoon, a rubber chicken, spare teeth, a haunted accordion, a jar of fog and mystery meat. Each has a model and a note from its sender.
+- Rumours: one about each townsperson, told only when they are in town. Eight more pair chats and greetings, and eighteen townsfolk do odder things (knitting a hat for a seagull, reading the notices to a pigeon).
+- Fixed on the way: Return was read after the button state was stored, so it never fired.
+- Tests: 239 Vitest (new `playtest5.test.ts`) and 39 Playwright (the ✕ sends a parcel back; G sets down the corgi's).
+- Not verified by me: a real gamepad hold on ▲, and whether the new rumours read well in play.
+
 ## 2026-12-08 — M15 Streamed regions: Fog Point
 Plan `docs/plans/M15-regions.md` (with an "As built" section). Agreed at review: the coast road needs rank 3, 80 Warmth and the end of Hilda's story; a free post bus costing 20 s of day time; the full village.
 - Regions: the world grows past the town. A region's ground and colliders are always in the sim (host, guests and bots never wait). Only its meshes stream: a silhouette from afar, loaded within 150 m of the village (110 m on phones) one 32 m tile per frame, and disposed again past 250 m (180 m).

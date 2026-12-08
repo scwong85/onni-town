@@ -29,7 +29,7 @@ import { injectStyles } from './ui/styles';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
 import { DeliveryList } from './ui/deliveries';
-import { PadNav } from './ui/padnav';
+import { HOLD_TO_RETURN, PadNav } from './ui/padnav';
 import type { QuestView as QuestViewT } from './ui/quests';
 
 /** Longest frame (s) the fixed-step loop catches up on; longer stalls (a background tab) are dropped. */
@@ -151,7 +151,19 @@ async function boot() {
   // Every parcel you answer for, with an arrow to each recipient (play test after M14). R / D-pad ▲ follows the next.
   const deliveries = new DeliveryList();
   let draftWaiting = false;
-  window.addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !(e.target instanceof HTMLInputElement)) deliveries.cycle(); });
+  // R: a tap follows the next parcel; held for a second, the followed one goes back to its sender (play test after M15).
+  let rDown: number | null = null, rTimer = 0;
+  const giveBack = () => { const uid = deliveries.followed; if (uid !== null && deliveries.canReturn(uid)) window.dispatchEvent(new CustomEvent('onni:return', { detail: uid })); };
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyR' || e.repeat || e.target instanceof HTMLInputElement) return;
+    rDown = performance.now();
+    rTimer = window.setTimeout(() => { rDown = null; giveBack(); }, HOLD_TO_RETURN * 1000);
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code !== 'KeyR' || rDown === null) return;
+    clearTimeout(rTimer); rDown = null;
+    deliveries.cycle();
+  });
   const padNav = new PadNav([
     { root: () => document.querySelector<HTMLElement>('.ui.screen') },
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
@@ -166,6 +178,7 @@ async function boot() {
     seeThrough: settings.toggleSee,
     zoom: (f) => renderer.follow.dolly(f),
     follow: () => { if (!draftWaiting) deliveries.cycle(); },
+    giveBack: () => { if (!draftWaiting) giveBack(); },
   });
   hud.setPurse(save.coins);
   const fade = document.createElement('div');

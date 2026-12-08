@@ -1,4 +1,4 @@
-import { heldBy, isDuo, isThrowable, horizontalDist } from './carry';
+import { heldBy, isDuo, isHeavy, isThrowable, horizontalDist } from './carry';
 import { getNpcDef, getParcelDef } from './content';
 import { THROW } from './flight';
 import type { DayPlan } from './dayplan';
@@ -160,7 +160,7 @@ export type Interaction<P extends ViewParcel = ParcelState> =
 export interface InteractOpts {
   /** Catch reach multiplier (Postal Pigeon). */
   reach?: number;
-  /** Room left with this courier's pet (0: none or full), and whether it pulls two-person parcels (the goat). */
+  /** Room left with this courier's pets (0: none or full), and whether the goat has room (heavy and two-person parcels). */
   petRoom?: number;
   petDuo?: boolean;
   /** This courier owns a pet (its parcels can be delivered by them). Older callers: true means the solo pet. */
@@ -183,6 +183,10 @@ export const SHOP_RADIUS = 1.6;
 export const STOP_RADIUS = 1.8;
 /** Small enough for the big satchel. */
 export const isSmall = (defId: string): boolean => getParcelDef(defId).size === 'small';
+
+/** Heavy and two-person parcels are the goat's; light ones (that could be thrown) any pet's. */
+export const isGoatLoad = (defId: string): boolean => isHeavy(defId);
+export const petTakes = (defId: string, goatRoom: boolean): boolean => (isGoatLoad(defId) ? goatRoom : isThrowable(defId));
 
 /** How close (horizontally) a courier must be to chat with a townsperson. */
 export const TALK_RADIUS = 1.8;
@@ -256,12 +260,15 @@ export function findInteraction<P extends ViewParcel>(
     if (mine) return mine;
     const viaKept = keptNear();
     if (viaKept) return viaKept;
-    if (bagRoom > 0 && isThrowable(held.defId)) {
-      const pr = loose((q) => isSmall(q.defId));
+    // Whatever is in your hands, heavy or on the cart, the satchel and the pets can still take more (play test
+    // after M15); only a two-person carry with a friend keeps Interact for setting it down together.
+    const together = isDuo(held.defId) && !held.cart;
+    if (!together && bagRoom > 0) {
+      const pr = loose((q) => isSmall(q.defId) && isThrowable(q.defId));
       if (pr) return { kind: 'bagPickup', parcel: pr };
     }
-    if (petRoom > 0 && isThrowable(held.defId)) {
-      const pr = loose((q) => isThrowable(q.defId) || (Boolean(opts.petDuo) && isDuo(q.defId)));
+    if (!together && petRoom > 0) {
+      const pr = loose((q) => petTakes(q.defId, Boolean(opts.petDuo)) && !(held.cart && isDuo(q.defId)));
       if (pr) return { kind: 'petPickup', parcel: pr };
     }
     // Two couriers on one sofa: Interact means "set it down together". On your own cart you can still chat.
@@ -269,9 +276,9 @@ export function findInteraction<P extends ViewParcel>(
   }
   const viaKept = keptNear();
   if (viaKept) return viaKept;
-  // The goat pulls a two-person parcel by itself.
+  // The goat pulls a two-person parcel by itself, and carries a heavy one.
   if (petRoom > 0 && opts.petDuo) {
-    const pr = loose((q) => isDuo(q.defId));
+    const pr = loose((q) => isHeavy(q.defId));
     if (pr) return { kind: 'petPickup', parcel: pr };
   }
   // Catch a parcel in the air.

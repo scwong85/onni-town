@@ -1,5 +1,5 @@
 {
- "_comment": "Conversations with townsfolk (M11). talks: per townsperson, picked by conditions (when). gossip: about someone else ({other}, {they}, {where}, {later}, {likes}). greetings: passers-by. pairs: townsfolk chatting together when they meet.",
+ "_comment": "Conversations with townsfolk (M11). talks: per townsperson, picked by conditions (when). gossip: about someone else ({other}, {they}, {where}, {later}, {likes}). greetings: passers-by. pairs: townsfolk chatting together when they meet. Gossip ids starting rumour_ are about one townsperson (`about`), told when they are in town.",
  "talks": [
   {
    "id": "aino_morning",
@@ -2298,6 +2298,230 @@
     "Ha, a riddle! That can only be {other}.",
     "You'll find {them} {where}, I should think."
    ]
+  },
+  {
+   "id": "rumour_aino_baker",
+   "about": "aino_baker",
+   "lines": [
+    "Aino talks to her sourdough. Last week it talked back.",
+    "She won't say what it said. She's been baking very carefully since."
+   ]
+  },
+  {
+   "id": "rumour_rasmus_clerk",
+   "about": "rasmus_clerk",
+   "lines": [
+    "Rasmus has been sorting the same letter since Tuesday.",
+    "He says it keeps moving. Halla says he needs a holiday. I say the letter does."
+   ]
+  },
+  {
+   "id": "rumour_greta_smoke",
+   "about": "greta_smoke",
+   "lines": [
+    "Greta smoked a fish so long it turned into a different fish.",
+    "A better fish, she says. It has opinions now."
+   ]
+  },
+  {
+   "id": "rumour_pastor_leo",
+   "about": "pastor_leo",
+   "lines": [
+    "Nobody has ever seen Leo blink.",
+    "Not once. Forty years. Maja timed him with an egg timer and the egg gave up."
+   ]
+  },
+  {
+   "id": "rumour_old_bram",
+   "about": "old_bram",
+   "lines": [
+    "Bram says he once arm-wrestled a walrus.",
+    "He also says he lost on purpose. Diplomacy, he calls it."
+   ]
+  },
+  {
+   "id": "rumour_mrs_pip",
+   "about": "mrs_pip",
+   "lines": [
+    "Mrs Pip has a cat for every day of the week.",
+    "None of them are hers. They just turn up, on rota."
+   ]
+  },
+  {
+   "id": "rumour_halla_post",
+   "about": "halla_post",
+   "lines": [
+    "Halla can tell what's in a parcel by sniffing it.",
+    "She was wrong once, in 1987. She still sends that parcel a card every Christmas."
+   ]
+  },
+  {
+   "id": "rumour_eino_fisher",
+   "about": "eino_fisher",
+   "lines": [
+    "Eino named every fish he's ever thrown back.",
+    "He waves at them. Some days I swear one waves back."
+   ]
+  },
+  {
+   "id": "rumour_saga_florist",
+   "about": "saga_florist",
+   "lines": [
+    "Saga's been growing a flower that only blooms when someone lies nearby.",
+    "It's been in full bloom since the town council met."
+   ]
+  },
+  {
+   "id": "rumour_ilmari_clock",
+   "about": "ilmari_clock",
+   "lines": [
+    "Ilmari set one clock in his shop five minutes fast and one five minutes slow.",
+    "He says it's so he's always on time somewhere. He has never been on time."
+   ]
+  },
+  {
+   "id": "rumour_kaisu_knit",
+   "about": "kaisu_knit",
+   "lines": [
+    "Kaisu knitted a jumper for the lighthouse.",
+    "It didn't fit. She's started on a scarf for the harbour."
+   ]
+  },
+  {
+   "id": "rumour_vesa_teacher",
+   "about": "vesa_teacher",
+   "lines": [
+    "Vesa gives the seagulls marks out of ten.",
+    "Most of them are failing. One got an A and it's unbearable now."
+   ]
+  },
+  {
+   "id": "rumour_noora_barista",
+   "about": "noora_barista",
+   "lines": [
+    "Noora can make coffee so strong a spoon stands up in it.",
+    "Then the spoon walks off. She's lost eleven spoons that way."
+   ]
+  },
+  {
+   "id": "rumour_liisa_hill",
+   "about": "liisa_hill",
+   "lines": [
+    "Liisa's goats voted her out of the barn.",
+    "She's appealing. The goats have a lawyer. It's also a goat."
+   ]
+  },
+  {
+   "id": "rumour_tove_skier",
+   "about": "tove_skier",
+   "lines": [
+    "Tove skied down the church roof once.",
+    "For a bet. She won a sandwich. She says it was worth it."
+   ]
+  },
+  {
+   "id": "rumour_pekka_sauna",
+   "about": "pekka_sauna",
+   "lines": [
+    "Pekka heated the sauna so hot last winter a rubber duck became a philosopher.",
+    "It sits on the top bench now and judges us."
+   ]
+  },
+  {
+   "id": "rumour_aarne_keeper",
+   "about": "aarne_keeper",
+   "lines": [
+    "Aarne talks to the lighthouse lamp like an old friend.",
+    "Last week they had a row. It went off in a huff for an hour."
+   ]
+  },
+  {
+   "id": "rumour_meri_painter",
+   "about": "meri_painter",
+   "lines": [
+    "Meri painted a portrait of the wind.",
+    "It's a blank canvas. She sold it for forty coins. I'm in the wrong job."
+   ]
+  },
+  {
+   "id": "rumour_olli_ferry",
+   "about": "olli_ferry",
+   "lines": [
+    "Olli has never once left the ferry.",
+    "He sleeps on it. He bathes off it. He says land makes him seasick."
+   ]
+  },
+  {
+   "id": "rumour_sanni_island",
+   "about": "sanni_island",
+   "lines": [
+    "Sanni keeps a seal as a doorbell.",
+    "You knock, it barks. If it doesn't like you, it just stares."
+   ]
+  },
+  {
+   "id": "rumour_hilda_sorter",
+   "about": "hilda_sorter",
+   "lines": [
+    "Hilda can still sort a whole sack of post blindfolded.",
+    "She does it to relax. On Sundays she does it upside down."
+   ]
+  },
+  {
+   "id": "rumour_juho_net",
+   "about": "juho_net",
+   "lines": [
+    "Juho caught a boot with a fish in it with a smaller boot in its mouth.",
+    "He's keeping the whole set. Calls it a family."
+   ]
+  },
+  {
+   "id": "rumour_elsa_bees",
+   "about": "elsa_bees",
+   "lines": [
+    "Elsa's bees spell out words in the sky.",
+    "Mostly rude ones. She swears she didn't teach them."
+   ]
+  },
+  {
+   "id": "rumour_lumi_tinker",
+   "about": "lumi_tinker",
+   "lines": [
+    "Lumi built a machine that butters toast from across the room.",
+    "It's very accurate. Nobody is allowed near it with their face."
+   ]
+  },
+  {
+   "id": "rumour_veikko_carver",
+   "about": "veikko_carver",
+   "lines": [
+    "Veikko carved a wooden duck so real it migrated.",
+    "He's had a postcard from it. From Spain."
+   ]
+  },
+  {
+   "id": "rumour_edvin_nets",
+   "about": "edvin_nets",
+   "lines": [
+    "Edvin has been untangling one net for six years.",
+    "He says he's nearly there. He said that five years ago too."
+   ]
+  },
+  {
+   "id": "rumour_maja_market",
+   "about": "maja_market",
+   "lines": [
+    "Maja knows every secret in Fog Point, and three in town she hasn't told anyone yet.",
+    "She sells them in winter. Two for a herring."
+   ]
+  },
+  {
+   "id": "rumour_torsti_light",
+   "about": "torsti_light",
+   "lines": [
+    "Torsti still salutes the dark light every evening.",
+    "The light hasn't saluted back yet. He says it's thinking about it."
+   ]
   }
  ],
  "greetings": [
@@ -2312,7 +2536,15 @@
   "The bakery smells wonderful today.",
   "Have you seen my cat?",
   "Hei hei!",
-  "Careful, it's slippery."
+  "Careful, it's slippery.",
+  "Have you seen my other shoe? Either one.",
+  "Don't eat the yellow snow. Or the blue. Just don't eat snow.",
+  "If a goose asks, you never saw me.",
+  "I'm not lost, I'm exploring backwards.",
+  "Lovely day to stare at a wall. Highly recommend.",
+  "Morning! Or is it? Nobody tells me anything.",
+  "Psst. The fish are planning something.",
+  "My hat's been missing since Tuesday. I'm wearing it. That's the problem."
  ],
  "pairs": [
   {
@@ -2456,6 +2688,174 @@
     [
      "a",
      "The herring knows, Edvin. The herring always knows."
+    ]
+   ]
+  },
+  {
+   "a": "aino_baker",
+   "b": "noora_barista",
+   "lines": [
+    [
+     "a",
+     "Do you think bread dreams?"
+    ],
+    [
+     "b",
+     "Of being toast, probably."
+    ],
+    [
+     "a",
+     "That's horrible."
+    ],
+    [
+     "b",
+     "That's coffee talk. Want one?"
+    ]
+   ]
+  },
+  {
+   "a": "old_bram",
+   "b": "eino_fisher",
+   "lines": [
+    [
+     "a",
+     "I once caught a fish this big."
+    ],
+    [
+     "b",
+     "That's a door."
+    ],
+    [
+     "a",
+     "It was a big fish."
+    ],
+    [
+     "b",
+     "It's a door, Bram."
+    ]
+   ]
+  },
+  {
+   "a": "vesa_teacher",
+   "b": "rasmus_clerk",
+   "lines": [
+    [
+     "a",
+     "Spell 'parcel'."
+    ],
+    [
+     "b",
+     "P... A... R... no."
+    ],
+    [
+     "a",
+     "Take your time."
+    ],
+    [
+     "b",
+     "I'll just say 'box' from now on."
+    ]
+   ]
+  },
+  {
+   "a": "pekka_sauna",
+   "b": "tove_skier",
+   "lines": [
+    [
+     "a",
+     "Snow or sauna?"
+    ],
+    [
+     "b",
+     "Snow."
+    ],
+    [
+     "a",
+     "Wrong. Both. At once."
+    ],
+    [
+     "b",
+     "That's just being wet and confused, Pekka."
+    ]
+   ]
+  },
+  {
+   "a": "ilmari_clock",
+   "b": "lumi_tinker",
+   "lines": [
+    [
+     "b",
+     "Grandpa, the cuckoo's stuck again."
+    ],
+    [
+     "a",
+     "It's not stuck. It's on strike."
+    ],
+    [
+     "b",
+     "What does it want?"
+    ],
+    [
+     "a",
+     "Fewer hours. Who doesn't."
+    ]
+   ]
+  },
+  {
+   "a": "elsa_bees",
+   "b": "saga_florist",
+   "lines": [
+    [
+     "a",
+     "The bees are angry with your tulips."
+    ],
+    [
+     "b",
+     "What did the tulips do?"
+    ],
+    [
+     "a",
+     "They know what they did."
+    ]
+   ]
+  },
+  {
+   "a": "liisa_hill",
+   "b": "veikko_carver",
+   "lines": [
+    [
+     "a",
+     "A goat ate your sign."
+    ],
+    [
+     "b",
+     "Which sign?"
+    ],
+    [
+     "a",
+     "The one that said 'no goats'."
+    ],
+    [
+     "b",
+     "Fair."
+    ]
+   ]
+  },
+  {
+   "a": "torsti_light",
+   "b": "edvin_nets",
+   "lines": [
+    [
+     "a",
+     "Smell that? Eighteen hours of smoke."
+    ],
+    [
+     "b",
+     "Torsti, that's Greta's hair. She hugged you."
+    ],
+    [
+     "a",
+     "...Nineteen, then."
     ]
    ]
   }

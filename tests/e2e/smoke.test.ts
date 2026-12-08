@@ -1159,3 +1159,40 @@ describe('M15 streamed regions: the coast road to Fog Point', () => {
     await page.close();
   });
 });
+
+describe('Play test after M15: giving parcels back, setting down what the pets carry', () => {
+  const v6 = {
+    version: 5, name: 'Onni', rank: 3, rankTest: false, warmth: 0, coins: 0, friendship: {},
+    cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: ['corgi'], along: ['corgi'] },
+    town: { restored: [], day: 3, lateMail: [] }, stats: { days: 3, deliveries: 0, stars: 0 },
+  };
+
+  it('the ✕ in the delivery list sends a parcel back; G with empty hands sets down the corgi\'s', async () => {
+    const { page, errors } = await open(`${BASE}?seed=21&day=900&weather=clear`);
+    await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), v6);
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    await page.waitForTimeout(600);
+    const uids = await page.evaluate(() => {
+      const s = (window as any).__onni.world.state;
+      const free = s.parcels.filter((q: any) => !q.delivered && q.holder === null && !q.bag && !q.pet && !q.cart && !s.plan.parcels[q.uid]?.quest);
+      for (const q of free.slice(0, 2)) { q.pet = true; q.petOf = 0; q.petSlot = 0; }
+      (window as any).__onni.teleport(0, 0.92, 6);
+      return free.slice(0, 2).map((q: any) => q.uid);
+    });
+    await page.waitForTimeout(500);
+    expect(await page.locator('#deliveries .row').count()).toBe(2);
+    await snap(page, '90-return-to-sender');
+    await page.locator(`#deliveries button.ret[data-uid="${uids[0]}"]`).click();
+    await page.waitForFunction((u) => !(window as any).__onni.world.state.parcels.find((q: any) => q.uid === u).pet, uids[0], { timeout: 5000 });
+    expect(await page.locator('#deliveries .row').count()).toBe(1);
+    await page.keyboard.press('KeyG');
+    await page.waitForFunction((u) => !(window as any).__onni.world.state.parcels.find((q: any) => q.uid === u).pet, uids[1], { timeout: 5000 });
+    await page.waitForSelector('#deliveries', { state: 'hidden', timeout: 2000 }); // nothing left to carry
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
