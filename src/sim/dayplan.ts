@@ -178,10 +178,12 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     return { id, spawn: [...placements.get(id)!.handoff![k]!] };
   };
 
-  const duoSpots = shuffled(rng, level.duoSpots).filter(isOpen);
+  // Spots in a region only join the shuffle once it is open (M15), so days before then are drawn as they were.
+  const inPlay = (p: readonly number[]) => regionAt(p[0]!, p[2]!) === null || isOpen(p);
+  const duoSpots = shuffled(rng, level.duoSpots.filter(inPlay)).filter(isOpen);
   // On days with two-person parcels, keep single parcels off the two-person spots (they share places).
   const clash = (s: readonly number[]) => scale.duo > 0 && level.duoSpots.some((d) => Math.hypot(d[0]! - s[0]!, d[2]! - s[2]!) < 3);
-  const spots = shuffled(rng, level.spots).filter((s) => !clash(s) && isOpen(s));
+  const spots = shuffled(rng, level.spots.filter(inPlay)).filter((s) => !clash(s) && isOpen(s));
   let si = 0, di = 0;
   const parcels: PlannedParcel[] = [];
   // Late mail comes back through the post office.

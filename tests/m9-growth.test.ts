@@ -116,12 +116,12 @@ describe('M9 districts and restoration projects', () => {
   });
 
   it('six projects; each needs its district\'s rank', () => {
-    expect(PROJECTS.map((p) => p.id).sort()).toEqual(['bakery', 'cafe', 'ferry_pier', 'lighthouse', 'sauna', 'ski_hill']);
+    expect(PROJECTS.filter((p) => p.district !== 'Fog Point' && !p.route).map((p) => p.id).sort()).toEqual(['bakery', 'cafe', 'ferry_pier', 'lighthouse', 'sauna', 'ski_hill']);
     const rich = { ...freshSave(), warmth: 999 };
     expect(restore({ ...rich, rank: 1 }, 'bakery')).not.toBeNull();
     expect(restore({ ...rich, rank: 4 }, 'ferry_pier')).toBeNull();
     expect(restore({ ...rich, rank: 5 }, 'ferry_pier')).not.toBeNull();
-    for (const p of PROJECTS) expect(level.places[p.id], p.id).toBeDefined();
+    for (const p of PROJECTS.filter((q) => !q.route)) expect(level.places[p.id], p.id).toBeDefined();
   });
 
   it('project parcels only appear once restored, and go to whoever asked for them', () => {
