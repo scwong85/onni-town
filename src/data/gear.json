@@ -87,5 +87,19 @@
     "value": 1
    }
   ]
+ },
+ {
+  "id": "pet_harness",
+  "name": "Pet harness",
+  "blurb": "Room for one more pet on your walks.",
+  "cost": 900,
+  "rank": 2,
+  "effects": [
+   {
+    "stat": "petsAlong",
+    "op": "add",
+    "value": 1
+   }
+  ]
  }
 ]

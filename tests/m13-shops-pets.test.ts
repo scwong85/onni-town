@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { migrate } from '../src/save/migrate';
-import { adoptPet, buyGear, choosePet, freshSave, petOf } from '../src/save/save';
+import { adoptPet, buyGear, freshSave, noPets, petsOf, togglePet } from '../src/save/save';
 import { type PetKind } from '../src/sim/content';
 import { planDay, shopFront } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
@@ -22,7 +22,7 @@ async function dayWith(ids: string[], pet: PetKind | null, gear: string[] = []):
   const w = await createWorld(31, 1, { parcels: ids, dayLength: 900 });
   if (gear.length) setCourier(w, 0, { gear });
   const p = w.state.players[0]!;
-  if (pet) w.state.pets.push({ owner: 0, kind: pet, pos: { x: p.pos.x - 1, y: 0, z: p.pos.z + 1 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, fetching: -1 });
+  if (pet) w.state.pets.push({ owner: 0, slot: 0, kind: pet, pos: { x: p.pos.x - 1, y: 0, z: p.pos.z + 1 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, fetching: -1 });
   // Lay the parcels out in a row on the square, a step apart.
   w.state.parcels.forEach((q, i) => { q.pos = { x: -6 + i * 3, y: 0, z: 4 }; q.spawn = { ...q.pos }; });
   return w;
@@ -56,19 +56,19 @@ describe('M13 saves: pets leave the cosmetics, gear and pets are bought', () => 
     const v2 = { ...freshSave(), version: 2, coins: 50, cosmetics: { owned: ['coat_mint'], equipped: { outfit: 'coat_mint' } } } as Record<string, unknown>;
     delete v2.gear; delete v2.pets;
     const a = migrate(v2);
-    expect(a.version).toBe(4); // through v3 (M13) to v4 (M14)
-    expect(a.pets).toEqual({ owned: ['seal'], chosen: 'seal' });
+    expect(a.version).toBe(5); // through v3 (M13), v4 (M14) and v5 (several pets)
+    expect(a.pets).toEqual({ owned: ['seal'], along: ['seal'] });
     expect(a.gear).toEqual([]);
     expect(a.cosmetics.equipped).toEqual({ outfit: 'coat_mint' });
     const b = migrate({ ...v2, cosmetics: { owned: ['pet_cat', 'hat_beret'], equipped: { pet: 'pet_cat', hat: 'hat_beret' } } });
-    expect(b.pets).toEqual({ owned: ['seal', 'cat'], chosen: 'cat' });
+    expect(b.pets).toEqual({ owned: ['seal', 'cat'], along: ['cat'] });
     expect(b.cosmetics).toEqual({ owned: ['hat_beret'], equipped: { hat: 'hat_beret' } });
-    expect(freshSave().pets).toEqual({ owned: [], chosen: null });
-    expect(petOf(freshSave())).toBeNull();
-    // Junk in a v3 save is dropped.
-    const c = migrate({ ...freshSave(), gear: ['shoes', 'rocket'], pets: { owned: ['corgi', 'dragon'], chosen: 'dragon' } });
+    expect(freshSave().pets).toEqual({ owned: [], along: [] });
+    expect(petsOf(freshSave())).toEqual([]);
+    // Junk in a save is dropped.
+    const c = migrate({ ...freshSave(), gear: ['shoes', 'rocket'], pets: { owned: ['corgi', 'dragon'], along: ['dragon', 'corgi'] } });
     expect(c.gear).toEqual(['shoes']);
-    expect(c.pets).toEqual({ owned: ['corgi'], chosen: null });
+    expect(c.pets).toEqual({ owned: ['corgi'], along: ['corgi'] });
   });
 
   it('gear needs the Coins and the rank; a first pet is chosen to come along; pets can be swapped or left home', () => {
@@ -79,10 +79,11 @@ describe('M13 saves: pets leave the cosmetics, gear and pets are bought', () => 
     expect(g.coins).toBe(1700);
     expect(buyGear(g, 'shoes')).toBeNull();
     const p = adoptPet(g, 'seal')!;
-    expect(p.pets).toEqual({ owned: ['seal'], chosen: 'seal' });
-    expect(adoptPet(p, 'cat')!.pets.chosen).toBe('seal');
-    expect(choosePet(p, 'corgi')).toBeNull();
-    expect(choosePet(p, null)!.pets.chosen).toBeNull();
+    expect(p.pets).toEqual({ owned: ['seal'], along: ['seal'] });
+    expect(adoptPet(p, 'cat')!.pets.along).toEqual(['seal']); // rank 1: one pet along
+    expect(togglePet(p, 'corgi')).toBeNull();
+    expect(togglePet(p, 'seal')!.pets.along).toEqual([]);
+    expect(noPets(p).pets.along).toEqual([]);
   });
 
   it('gear adds to what the rank gives', () => {
@@ -180,10 +181,10 @@ describe('M13 pets and the big satchel', () => {
       expect(Math.hypot(h.pos.x - p.pos.x, h.pos.z - p.pos.z)).toBeLessThan(1);
     }
     expect(rig.host.world.state.players[1]!.perks.walk).toBe(1);
-    g.setProfile({ rank: 1, rankTest: false, gear: ['shoes'], pet: 'corgi' });
+    g.setProfile({ rank: 1, rankTest: false, gear: ['shoes'], pets: ['corgi'] });
     rig.run(1);
     expect(rig.host.world.state.players[1]!.perks.walk).toBeCloseTo(1.06);
-    expect(rig.host.profiles.find((p) => p.id === 1)!.profile.pet).toBe('corgi');
+    expect(rig.host.profiles.find((p) => p.id === 1)!.profile.pets).toEqual(['corgi']);
   }, 60_000);
 });
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-08 — Play-test fixes after M14
+Plan `docs/plans/playtest-M14-fixes.md` (with an "As built" section), from the user's play test after M14. The roadmap gains "After M15: replay value once everything is open".
+- With the cart (or a one-hand parcel), Interact talks to townsfolk and shops again.
+- A delivery list on the right: one row for each parcel you carry, in hands, cart, satchel or on a pet, with who it is for, what they are doing, how due it is, an arrow and the distance. Recipients off screen get an arrow on the screen's edge. R / D-pad ▲ follows the next one.
+- Townsfolk who are walking can be talked to (their quests too). They stop for the chat, then catch up.
+- Pets have rigs and gaits: legs, tails, ears and heads move, each kind walks its own way, and they sit, wag, preen and lean into turns.
+- Several pets: two from rank 3, three at rank 5, plus one with the new pet harness (up to 4). Tick them in the wardrobe or the pet shop. Their abilities stack. Save v5 and protocol v10.
+- The right stick scrolls any open panel, and D-pad ▲/▼ scrolls at the ends. Full-screen panels such as the results now scroll on short screens at all.
+- Tests: 217 Vitest (new `playtest4.test.ts`) and 37 Playwright (two pets and the delivery list; the results scrolled by pad).
+- Not verified by me: a real gamepad, and how the delivery list feels with four couriers and a full cart.
+
 ## 2026-12-07 — Play-test fixes after M13
 Plan `docs/plans/playtest-M13-fixes.md` (with an "As built" section), from the user's play test up to M13.
 - Every parcel has its own model (the birthday cake and the eleven quest items fell back to a gift box). `?gallery=1` in dev shows them all.

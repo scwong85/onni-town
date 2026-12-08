@@ -203,10 +203,10 @@ export class HostSession implements Session {
       // Delivered parcels drop out of snapshots after a moment (guests know them from the delivery events), so
       // the endless mail of M12 keeps snapshots small.
       parcels: s.parcels.filter((c) => !c.delivered || s.deliveries.some((d) => d.parcelUid === c.uid && s.tick - d.tick < 2 * TICK_RATE)).map((c) => ({
-        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, ...(c.bag ? { bag: true } : {}), ...(c.pet || c.bag ? { petOf: c.petOf ?? 0 } : {}), cart: c.cart, withSender: c.withSender, condition: c.condition,
+        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, ...(c.bag ? { bag: true } : {}), ...(c.pet || c.bag ? { petOf: c.petOf ?? 0 } : {}), ...(c.pet && c.petSlot ? { petSlot: c.petSlot } : {}), cart: c.cart, withSender: c.withSender, condition: c.condition,
         temperature: c.temperature, pos: c.pos,
       })),
-      pets: s.pets.map((pet) => ({ owner: pet.owner, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 })),
+      pets: s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 })),
     };
   }
 
@@ -219,7 +219,7 @@ export class HostSession implements Session {
       const a = this.prevPos.get(p.id) ?? p.pos;
       return { x: a.x + (p.pos.x - a.x) * alpha, y: a.y + (p.pos.y - a.y) * alpha, z: a.z + (p.pos.z - a.z) * alpha };
     });
-    const pets = s.pets.map((pet) => ({ owner: pet.owner, kind: pet.kind, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 }));
+    const pets = s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, kind: pet.kind, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 }));
     const state: ViewState = {
       tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries, bonds: s.bonds,
       plan: this.started ? s.plan : null, shared: s.shared, pets, quests: questBookOf(this.world),
@@ -252,7 +252,7 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
   return {
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(Number(p?.rank) || MAX_RANK))),
     rankTest: Boolean(p?.rankTest), look, unlocks: strList(p?.unlocks, 64), hearts: heartsMap(p?.hearts),
-    gear: strList(p?.gear, 16).filter((g) => getGear(g)), pet: isPetKind(p?.pet) ? p.pet : null,
+    gear: strList(p?.gear, 16).filter((g) => getGear(g)), pets: [...new Set(strList(p?.pets, 8).filter(isPetKind))],
     questsDone: strList(p?.questsDone, 128).filter((q) => getQuestDef(q)),
   };
 };

@@ -61,7 +61,7 @@ export class Hud {
       <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#33415c" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
       <g id="due-marks"></g>
       <circle id="sun-dot" r="7" fill="#ffd34d" stroke="#33415c" stroke-width="1.5"/></svg>`;
-    this.hint.textContent = 'WASD / stick: move · Space / A: jump, hold to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw · Shift / LT: sled · C / RB: dash · 1 2 3 / d-pad ◀▲▶: pick a Stamp · Q E / right stick: camera · wheel / LB + right stick: zoom · V / R3: free camera · M / Back: map · Tab / d-pad ▼: quests · Esc / Start: settings';
+    this.hint.textContent = 'WASD / stick: move · Space / A: jump, hold to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw · Shift / LT: sled · C / RB: dash · 1 2 3 / d-pad ◀▲▶: pick a Stamp · Q E / right stick: camera · wheel / LB + right stick: zoom · V / R3: free camera · M / Back: map · Tab / d-pad ▼: quests · R / d-pad ▲: follow a parcel · Esc / Start: settings';
     // Tap or click a Stamp card to pick it (touch screens have no number keys).
     // Tap or click a reply in a chat.
     this.dialogue.addEventListener('pointerdown', (e) => {

@@ -4,7 +4,7 @@ import { decodeInputs, decodeSnapshot, encodeInputs, encodeSnapshot, packetKind,
 import { Button } from '../src/sim/input';
 
 const snap = (over: Partial<Snapshot> = {}): Snapshot => ({
-  tick: 123456, day: 3, ended: false, pets: [{ owner: 2, pos: { x: 3.5, y: 0.2, z: -7.25 }, facing: 1.1, moving: true }, { owner: 0, pos: { x: 1, y: 0, z: 1 }, facing: 0, moving: false }],
+  tick: 123456, day: 3, ended: false, pets: [{ owner: 2, slot: 3, pos: { x: 3.5, y: 0.2, z: -7.25 }, facing: 1.1, moving: true }, { owner: 0, slot: 0, pos: { x: 1, y: 0, z: 1 }, facing: 0, moving: false }],
   players: [0, 1, 2, 3].map((id) => ({
     id, ack: id * 1000 + 7, pos: { x: -12.34 + id, y: 3.21, z: 45.67 }, vel: { x: 5.5, y: -2, z: -3.25 }, facing: -1.2 + id * 0.7,
     mode: (['grounded', 'airborne', 'gliding', 'dashing'] as const)[id]!, grounded: id % 2 === 0, jumpHeldPrev: id === 2,

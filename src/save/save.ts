@@ -1,5 +1,5 @@
-import { cosmeticDefs, getCosmetic, getGear, getNpcDef, heartUnlocks, isPetKind, petDefs, type Look, type PetKind } from '../sim/content';
-import { MAX_RANK } from '../sim/stamps';
+import { cosmeticDefs, getCosmetic, getGear, getNpcDef, heartUnlocks, isPetKind, petDefs, petLimit, type Look, type PetKind } from '../sim/content';
+import { MAX_RANK, perksFor } from '../sim/stamps';
 import type { ViewParcel } from '../sim/view';
 import type { QuestRecord } from '../sim/quests';
 import type { BondRecord, DeliveryRecord } from '../sim/world';
@@ -81,21 +81,31 @@ export function buyGear(save: PlayerSave, id: string): PlayerSave | null {
   return { ...save, coins: save.coins - g.cost, gear: [...save.gear, id] };
 }
 
-/** Adopt a pet at the pet shop (M13). A first pet is chosen to come along from tomorrow. */
+/** Adopt a pet at the pet shop (M13). It comes along from tomorrow if there is room for another. */
 export function adoptPet(save: PlayerSave, id: string): PlayerSave | null {
   const d = petDefs.find((p) => p.id === id);
   if (!d || save.pets.owned.includes(id) || save.coins < d.cost) return null;
-  return { ...save, coins: save.coins - d.cost, pets: { owned: [...save.pets.owned, id], chosen: save.pets.chosen ?? id } };
+  const along = save.pets.along.length < petsAllowed(save) ? [...save.pets.along, id] : save.pets.along;
+  return { ...save, coins: save.coins - d.cost, pets: { owned: [...save.pets.owned, id], along } };
 }
 
-/** Choose which owned pet comes along tomorrow (null: none). */
-export function choosePet(save: PlayerSave, id: string | null): PlayerSave | null {
-  if (id !== null && !save.pets.owned.includes(id)) return null;
-  return { ...save, pets: { ...save.pets, chosen: id } };
+/** How many pets this courier may bring (rank, and the pet harness). */
+export const petsAllowed = (save: PlayerSave): number => petLimit(save.rank, perksFor([], save.rank, save.gear).petsAlong);
+
+/** Take an owned pet along tomorrow, or leave it at home (a toggle). Full: the earliest chosen stays home. */
+export function togglePet(save: PlayerSave, id: string): PlayerSave | null {
+  if (!save.pets.owned.includes(id)) return null;
+  if (save.pets.along.includes(id)) return { ...save, pets: { ...save.pets, along: save.pets.along.filter((p) => p !== id) } };
+  const along = [...save.pets.along, id];
+  return { ...save, pets: { ...save.pets, along: along.slice(Math.max(0, along.length - petsAllowed(save))) } };
 }
 
-/** The pet that comes along today, if any. */
-export const petOf = (save: PlayerSave): PetKind | null => (isPetKind(save.pets.chosen) && save.pets.owned.includes(save.pets.chosen) ? save.pets.chosen : null);
+/** Leave every pet at home tomorrow. */
+export const noPets = (save: PlayerSave): PlayerSave => ({ ...save, pets: { ...save.pets, along: [] } });
+
+/** The pets that come along today, within the limit. */
+export const petsOf = (save: PlayerSave): PetKind[] =>
+  save.pets.along.filter((id): id is PetKind => isPetKind(id) && save.pets.owned.includes(id)).slice(0, petsAllowed(save));
 
 /** Wear (or, with the same id again, take off) an owned cosmetic. */
 export function equipCosmetic(save: PlayerSave, id: string): PlayerSave | null {

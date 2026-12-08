@@ -38,6 +38,11 @@ export function migrate(raw: unknown): PlayerSave {
   }
   // v3 -> v4 (M14): quests and their letters, none yet.
   if (r.version === 3) r = { ...r, version: 4, quests: { done: [] }, letters: [] };
+  // v4 -> v5 (play test after M14): several pets may come along; the chosen one is the first of them.
+  if (r.version === 4) {
+    const pr = (r.pets ?? {}) as Raw;
+    r = { ...r, version: 5, pets: { owned: pr.owned, along: typeof pr.chosen === 'string' ? [pr.chosen] : [] } };
+  }
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -49,7 +54,7 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((r.friendship ?? {}) as Raw)) if (typeof v === 'number' && v >= 0) friendship[k] = v;
   const quests = (r.quests ?? {}) as Raw;
   return {
-    version: 4,
+    version: 5,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -60,7 +65,7 @@ export function migrate(raw: unknown): PlayerSave {
     gear: [...new Set(strs(r.gear).filter((id) => getGear(id)))],
     quests: { done: [...new Set(strs(quests.done).filter((id) => getQuestDef(id)))] },
     letters: [...new Set(strs(r.letters).filter((id) => getLetter(id)))],
-    pets: { owned: ownedPets, chosen: typeof petsRaw.chosen === 'string' && (ownedPets as string[]).includes(petsRaw.chosen) ? petsRaw.chosen : null },
+    pets: { owned: ownedPets, along: [...new Set(strs(petsRaw.along).filter((id) => (ownedPets as string[]).includes(id)))].slice(0, 4) },
     town: {
       restored: strs(town.restored),
       day: Math.max(0, Math.round(num(town.day, 0))),

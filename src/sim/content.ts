@@ -82,6 +82,8 @@ export const getPetDef = (id: string): PetDef => {
   if (!d) throw new Error(`unknown pet ${id}`);
   return d;
 };
+/** How many pets may come along (play test after M14): one, two from rank 3, three at rank 5, plus the harness. */
+export const petLimit = (rank: number, extra = 0): number => Math.min(4, (rank >= 5 ? 3 : rank >= 3 ? 2 : 1) + Math.max(0, Math.round(extra)));
 export const isPetKind = (x: unknown): x is PetKind => typeof x === 'string' && (PET_KINDS as string[]).includes(x);
 
 /** Walk-in shops in town (M13). */

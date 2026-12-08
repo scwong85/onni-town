@@ -869,11 +869,11 @@ describe('M13 shops and pets', () => {
     await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
     await page.click('#shop [data-act="buy:corgi"]');
     await page.click('#shop [data-act="pet:corgi"]');
-    expect(await page.textContent('#shop [data-act="pet:corgi"]')).toBe('Comes along');
+    expect(await page.textContent('#shop [data-act="pet:corgi"]')).toBe('✓ Comes along');
     await snap(page, '63-pet-shop');
     const save = await page.evaluate(() => (window as any).__onni.save());
     expect(save.gear).toEqual(['shoes']);
-    expect(save.pets).toEqual({ owned: ['seal', 'corgi'], chosen: 'corgi' });
+    expect(save.pets).toEqual({ owned: ['seal', 'corgi'], along: ['corgi'] });
     expect(save.coins).toBe(3000 - 300 - 1600);
     expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['seal']); // tomorrow
     // Next morning: the corgi comes along.
@@ -894,7 +894,7 @@ describe('M14 quests and townsfolk', () => {
     const { page, errors } = await open(`${BASE}?seed=20&day=900&weather=clear`);
     await page.evaluate(() => localStorage.setItem('onni.save', JSON.stringify({
       version: 4, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
-      cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], chosen: null }, quests: { done: [] }, letters: [],
+      cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] }, quests: { done: [] }, letters: [],
       town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 },
     })));
     await page.reload();
@@ -1018,6 +1018,63 @@ describe('Play-test fixes after M13', () => {
     expect(text).toContain('On your cart');
     expect(text).toMatch(/Sofa.* for .+/);
     await snap(page, '82-cart-prompt');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
+describe('Play test after M14: two pets, the delivery list, a pad on the results screen', () => {
+  const v5 = {
+    version: 5, name: 'Onni', rank: 3, rankTest: false, warmth: 0, coins: 0, friendship: {},
+    cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: ['corgi', 'seal'], along: ['corgi', 'seal'] },
+    town: { restored: [], day: 3, lateMail: [] }, stats: { days: 3, deliveries: 0, stars: 0 },
+  };
+
+  it('both pets come along, and every parcel carried gets a row in the delivery list', async () => {
+    const { page, errors } = await open(`${BASE}?seed=21&day=900&weather=clear`);
+    await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), v5);
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => [p.kind, p.slot]))).toEqual([['corgi', 0], ['seal', 1]]);
+    // One parcel in hand, two on the corgi.
+    await page.evaluate(() => {
+      const s = (window as any).__onni.world.state;
+      const free = s.parcels.filter((q: any) => !q.delivered && q.holder === null && !q.bag && !q.pet && !q.cart);
+      free[0].holder = 0;
+      for (const q of free.slice(1, 3)) { q.pet = true; q.petOf = 0; q.petSlot = 0; }
+      (window as any).__onni.teleport(0, 0.92, 6);
+    });
+    await page.waitForTimeout(500);
+    expect(await page.locator('#deliveries .row').count()).toBe(3);
+    expect(await page.locator('#deliveries .row.follow').count()).toBe(1);
+    const first = await page.textContent('#deliveries .row.follow');
+    await page.keyboard.press('KeyR');
+    await page.waitForTimeout(200);
+    expect(await page.textContent('#deliveries .row.follow')).not.toBe(first);
+    await snap(page, '80-two-pets-deliveries');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('the right stick scrolls the results screen', async () => {
+    const { page, errors } = await open(`${BASE}?seed=6&day=6`);
+    await page.setViewportSize({ width: 800, height: 220 });
+    await page.click('#start-day');
+    await page.waitForSelector('#results', { timeout: 30_000 });
+    await page.waitForTimeout(400);
+    const top = () => page.evaluate(() => {
+      const all = [document.querySelector('#results') as HTMLElement, ...document.querySelectorAll<HTMLElement>('#results *')];
+      return Math.max(...all.map((e) => e.scrollTop));
+    });
+    expect(await top()).toBe(0);
+    await setPad(page, [0, 0, 0, 1]);
+    await page.waitForTimeout(400);
+    await setPad(page, [0, 0, 0, 0]);
+    expect(await top()).toBeGreaterThan(0);
     expect(errors).toEqual([]);
     await page.close();
   });

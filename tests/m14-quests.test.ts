@@ -194,7 +194,7 @@ describe('M14 quests in play (a bot)', () => {
   it('a v3 save migrates to v4 with no quests yet', () => {
     const v3 = { ...freshSave(), version: 3, coins: 12 } as Record<string, unknown>;
     delete v3.quests; delete v3.letters;
-    expect(migrate(v3)).toMatchObject({ version: 4, coins: 12, quests: { done: [] }, letters: [] });
+    expect(migrate(v3)).toMatchObject({ version: 5, coins: 12, quests: { done: [] }, letters: [] });
     expect(migrate({ ...freshSave(), quests: { done: ['hilda_1', 'nonsense'] }, letters: ['ragnar_1', 'x'] })).toMatchObject({ quests: { done: ['hilda_1'] }, letters: ['ragnar_1'] });
   });
 });

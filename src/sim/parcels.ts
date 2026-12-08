@@ -41,6 +41,8 @@ export interface ParcelState {
   bag?: boolean;
   /** Whose pet or satchel has it (-1: nobody's). */
   petOf?: number;
+  /** Which of that courier's pets carries it (0: the first). */
+  petSlot?: number;
   /** A two-person parcel on the solo courier's hand cart. */
   cart: boolean;
   /** Still waiting with its sender (`plan.parcels[uid].senderId`): nobody has received it yet. */
@@ -168,7 +170,7 @@ export interface InteractOpts {
   /** Where a townsperson is now (days with routines). Default: their door. */
   npcPos?: (id: string) => Vec3;
   /** Townsfolk who can be talked to (standing, in town), feet positions. Omit: no talking. */
-  talkable?: readonly { id: string; x: number; y: number; z: number }[];
+  talkable?: readonly { id: string; x: number; y: number; z: number; walking?: boolean }[];
 }
 
 /** How close (horizontally) to a shop counter's front a courier must stand to shop. */
@@ -178,6 +180,8 @@ export const isSmall = (defId: string): boolean => getParcelDef(defId).size === 
 
 /** How close (horizontally) a courier must be to chat with a townsperson. */
 export const TALK_RADIUS = 1.8;
+/** Someone walking past can be stopped from a little further away. */
+export const WALKER_TALK_RADIUS = 2.2;
 
 const horizontal = horizontalDist;
 
@@ -209,7 +213,7 @@ export function findInteraction<P extends ViewParcel>(
   const talk = (): Interaction<P> | null => {
     let id: string | null = null, bestT = TALK_RADIUS;
     for (const t of opts.talkable ?? []) {
-      const d = horizontal(feet, t);
+      const d = horizontal(feet, t) - (t.walking ? WALKER_TALK_RADIUS - TALK_RADIUS : 0);
       if (d <= bestT && Math.abs(feet.y - t.y) < 1.5) { id = t.id; bestT = d; }
     }
     return id ? { kind: 'talk', npcId: id } : null;
@@ -253,7 +257,8 @@ export function findInteraction<P extends ViewParcel>(
       const pr = loose((q) => isThrowable(q.defId) || (Boolean(opts.petDuo) && isDuo(q.defId)));
       if (pr) return { kind: 'petPickup', parcel: pr };
     }
-    return isDuo(held.defId) ? null : talk() ?? shop();
+    // Two couriers on one sofa: Interact means "set it down together". On your own cart you can still chat.
+    return isDuo(held.defId) && !held.cart ? null : talk() ?? shop();
   }
   const viaKept = keptNear();
   if (viaKept) return viaKept;

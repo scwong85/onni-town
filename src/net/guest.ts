@@ -1,7 +1,7 @@
 import { TICK_RATE } from '../sim/constants';
 import { movementMods } from '../sim/carry';
 import { townsfolkAt } from '../sim/routines';
-import { getParcelDef } from '../sim/content';
+import { getParcelDef, type PetKind } from '../sim/content';
 import { envFor, levelFor, type DayPlan } from '../sim/dayplan';
 import type { InputFrame } from '../sim/input';
 import { level as baseLevel, type Level } from '../sim/level';
@@ -202,7 +202,7 @@ export class GuestSession implements Session {
       return {
         uid, defId: info.defId, recipientId: info.recipientId,
         condition: s?.condition ?? 1, temperature: s?.temperature ?? getParcelDef(info.defId).startTemp ?? 0.5,
-        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, ...(s?.bag ? { bag: true } : {}), ...(s?.petOf !== undefined ? { petOf: s.petOf } : {}), cart: s?.cart ?? false, withSender: s?.withSender ?? false,
+        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, ...(s?.bag ? { bag: true } : {}), ...(s?.petOf !== undefined ? { petOf: s.petOf } : {}), ...(s?.petSlot ? { petSlot: s.petSlot } : {}), cart: s?.cart ?? false, withSender: s?.withSender ?? false,
         delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === uid),
         pos: s?.pos ?? { x, y, z }, late: Boolean(info.late), forPlayer: info.forPlayer ?? -1, ...(info.streamed ? { streamed: true } : {}),
       };
@@ -237,8 +237,10 @@ export class GuestSession implements Session {
         positions.push(pos);
       }
     }
-    const kinds = new Map((this.plan?.pets ?? []).map((p) => [p.owner, p.kind]));
-    const pets: ViewPet[] = (sample?.pets ?? []).flatMap((p) => { const kind = kinds.get(p.owner); return kind ? [{ ...p, kind }] : []; });
+    // A courier's pets are in the plan in slot order (the sim numbers them the same way).
+    const kinds = new Map<string, PetKind>();
+    for (const p of this.plan?.pets ?? []) { let k = 0; while (kinds.has(`${p.owner}:${k}`)) k++; kinds.set(`${p.owner}:${k}`, p.kind); }
+    const pets: ViewPet[] = (sample?.pets ?? []).flatMap((p) => { const kind = kinds.get(`${p.owner}:${p.slot ?? 0}`); return kind ? [{ ...p, kind }] : []; });
     const state: ViewState = {
       tick: sample?.tick ?? 0,
       day: { dayLength: this.dayLength, phase: this.ended ? 'ended' : 'playing' },
