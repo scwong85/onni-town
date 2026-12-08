@@ -37,6 +37,13 @@ export class FollowCamera {
   private fvx = 0; private fvy = 0; private fvz = 0;
   private dist: number = CAMERA.distance; private distVel = 0;
   private initialised = false;
+  /** Hand-off punch-in (M16): seconds left of a short ease toward the courier and back. */
+  private punchT = 0;
+  private static readonly PUNCH = 0.4;
+
+  /** How many punch-ins so far (E2E hook). */
+  punches = 0;
+  punch(): void { this.punchT = FollowCamera.PUNCH; this.punches++; }
 
   stepYaw(steps: number): void { this.yawTarget += steps * CAMERA.yawStep; }
 
@@ -70,10 +77,12 @@ export class FollowCamera {
     [this.yaw, this.yawVel] = smoothDamp(this.yaw, this.yawTarget, this.yawVel, 0.12, dt);
     [this.dist, this.distVel] = smoothDamp(this.dist, (far ? CAMERA.farDistance : CAMERA.distance) * this.zoom * this.userZoom, this.distVel, 0.4, dt);
     [this.pitch, this.pitchVel] = smoothDamp(this.pitch, this.pitchTarget, this.pitchVel, 0.12, dt);
-    const h = Math.cos(this.pitch) * this.dist;
+    this.punchT = Math.max(0, this.punchT - dt);
+    const dist = this.dist * (1 - 0.16 * Math.sin(Math.PI * (1 - this.punchT / FollowCamera.PUNCH)) * (this.punchT > 0 ? 1 : 0));
+    const h = Math.cos(this.pitch) * dist;
     this.camera.position.set(
       this.fx + Math.sin(this.yaw) * h,
-      this.fy + Math.sin(this.pitch) * this.dist,
+      this.fy + Math.sin(this.pitch) * dist,
       this.fz + Math.cos(this.yaw) * h,
     );
     this.camera.lookAt(this.fx, this.fy, this.fz);

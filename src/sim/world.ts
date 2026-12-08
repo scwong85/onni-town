@@ -24,6 +24,7 @@ import { hashSeed } from './stamps';
 import { MAX_RANK, perksFor, personalOffers, sharedOffer } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
+import flourishData from '../data/flourishes.json';
 
 export { TICK_DT, TICK_RATE };
 export type { Vec3 };
@@ -35,7 +36,9 @@ export interface DeliveryRecord {
   /** Deliveries in a row by this courier, each within CHAIN_SECONDS of the last (0: not part of a chain). */
   streak?: number;
   /** How the tip was made up (M12): `tip` minus these is the base tip. */
-  tipParts?: { golden: number; due: number; streak: number; far?: number };
+  tipParts?: { golden: number; due: number; streak: number; far?: number; flourish?: number };
+  /** Style lines earned (M16, ids from flourishes.json): each adds a share of the base tip. */
+  flourishes?: string[];
   /** Had a due time and missed it (cost a star). */
   late?: boolean;
   defId: string;
@@ -684,6 +687,24 @@ export const CHAIN_SECONDS = 30;
 /** Tip multiplier for a chain: ×1.2 per delivery in a row, up to ×2. */
 export const chainMultiplier = (streak: number): number => 1 + 0.2 * Math.min(5, Math.max(0, streak));
 
+/** Each flourish adds this share of the base tip (M16). */
+export const FLOURISH_BONUS: number = (flourishData as { bonus: number }).bonus;
+export const FLOURISH_IDS: readonly string[] = (flourishData as { flourishes: { id: string }[] }).flourishes.map((f) => f.id);
+
+/** Which style lines a delivery earned (M16): pure, from what the sim already knows at the hand-off. */
+export function flourishesFor(d: {
+  traits: readonly string[]; temperatureQuality: number; condition: number; onTime: boolean; streak: number; far: boolean; golden: boolean;
+}): string[] {
+  const out: string[] = [];
+  if ((d.traits.includes('hot') || d.traits.includes('cold')) && d.temperatureQuality >= 0.9) out.push('warm');
+  if (d.traits.includes('fragile') && d.condition >= 0.999) out.push('perfect');
+  if (d.onTime) out.push('early');
+  if (d.streak >= 2) out.push('chain');
+  if (d.far) out.push('far');
+  if (d.golden) out.push('golden');
+  return out.filter((id) => FLOURISH_IDS.includes(id));
+}
+
 export const isMorning = (tick: number, dayLength: number) => dayFraction(tick, dayLength) < 0.5;
 
 function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: string, now: TownNow): void {
@@ -713,10 +734,16 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const withGolden = base * (golden ? REWARDS.goldenTipMultiplier : 1);
   const withDue = withGolden * (urgentBonus ? 2 : 1);
   const withStreak = withDue * chainMultiplier(streak);
-  const tip = Math.round(withStreak);
+  const flourishes = stars > 0 ? flourishesFor({
+    traits: def.traits, temperatureQuality: temperatureQuality(parcel.defId, parcel.temperature), condition: parcel.condition,
+    onTime: urgentBonus, streak, far: Boolean(s.plan.parcels[parcel.uid]?.far), golden,
+  }) : [];
+  const flourishTip = Math.round(base * FLOURISH_BONUS * flourishes.length);
+  const tip = Math.round(withStreak) + flourishTip;
   const tipParts = {
-    golden: Math.round(withGolden) - Math.round(base), due: Math.round(withDue) - Math.round(withGolden), streak: tip - Math.round(withDue),
+    golden: Math.round(withGolden) - Math.round(base), due: Math.round(withDue) - Math.round(withGolden), streak: Math.round(withStreak) - Math.round(withDue),
     ...(base !== plain ? { far: Math.round(base) - Math.round(plain) } : {}),
+    ...(flourishTip ? { flourish: flourishTip } : {}),
   };
   const r = { warmth: rewardsFor(stars, golden).warmth, tip };
   parcel.holder = null;
@@ -728,6 +755,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const record: DeliveryRecord = {
     parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? 1 : 0), tip: r.tip, golden, tick: s.tick,
     playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, ...(late ? { late: true } : {}),
+    ...(flourishes.length ? { flourishes } : {}),
   };
   s.deliveries.push(record);
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });

@@ -1,11 +1,13 @@
 import type { StyleDef } from '../render/styles';
 
-export interface SettingsState { freeCam: boolean; seeThrough: boolean; style: string; volume: number }
+export interface SettingsState { freeCam: boolean; seeThrough: boolean; style: string; volume: number; reduceMotion: boolean }
 export interface SettingsHandlers {
   onFreeCam(on: boolean): void;
   onSeeThrough(on: boolean): void;
   onStyle(id: string): void;
   onVolume(v: number): void;
+  /** M16: no hit-stop, camera punch-in or stamp slam. */
+  onReduceMotion(on: boolean): void;
 }
 
 const KEY = 'onni.settings';
@@ -32,6 +34,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     panel.innerHTML = `<b>Settings</b> <span class="muted">(Esc / Start)</span>
       <label><input type="checkbox" data-k="free" ${st.freeCam ? 'checked' : ''}> Free camera <span class="muted">(V, R3) click the game, then move the mouse to look (Esc frees the mouse); right stick; wheel or LB + right stick to zoom</span></label>
       <label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(T, L3)</span></label>
+      <label><input type="checkbox" data-k="motion" ${st.reduceMotion ? 'checked' : ''}> Reduce motion <span class="muted">(no hit-stop, camera punch-in or stamp slam)</span></label>
       <label>Music <input type="range" data-k="vol" min="0" max="1" step="0.05" value="${st.volume}" style="vertical-align:middle"></label>
       <div class="muted">Art style</div>
       ${styles.map((s, i) => `<label><input type="radio" name="style" value="${s.id}" ${st.style === s.id ? 'checked' : ''}> ${s.name} <span class="muted">${s.blurb}</span></label>`).join('')}`;
@@ -44,6 +47,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     const el = e.target as HTMLInputElement;
     if (el.dataset.k === 'free') setFree(el.checked);
     else if (el.dataset.k === 'see') setSee(el.checked);
+    else if (el.dataset.k === 'motion') { st.reduceMotion = el.checked; h.onReduceMotion(el.checked); save(); }
     else if (el.name === 'style') setStyle(el.value);
     else if (el.dataset.k === 'vol') { st.volume = Number(el.value); h.onVolume(st.volume); save(); }
     el.blur();
@@ -55,7 +59,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     else if (e.code === 'KeyV') setFree(!st.freeCam);
     else if (e.code === 'KeyT') setSee(!st.seeThrough);
   });
-  h.onFreeCam(st.freeCam); h.onSeeThrough(st.seeThrough); h.onVolume(st.volume);
+  h.onFreeCam(st.freeCam); h.onSeeThrough(st.seeThrough); h.onVolume(st.volume); h.onReduceMotion(st.reduceMotion);
   return {
     state: st, panel,
     toggle: () => panel.classList.toggle('show'),

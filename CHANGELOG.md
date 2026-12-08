@@ -1,5 +1,42 @@
 # Changelog
 
+## 2026-12-08 — M16 The hand-off
+Plan `docs/plans/M16-handoff.md` (with an "As built" section), the first slice of `runs-and-couriers.md`. Agreed at review: the music comes in now, and flourishes add +10% of the base tip each.
+- **Flourishes:** style lines a delivery earns (sim, deterministic). Each adds a tenth of the base tip, and the results list them as "style". Optional record fields; no protocol or save change.
+  - "Still warm!" / "Still cold!"
+  - "Not a scratch!"
+  - "Before noon!" / "Right on time!"
+  - "Chain ×N!" from the 3rd link
+  - "All the way from / to Fog Point!"
+  - "Golden hour!"
+- **The moment of delivery** (render and UI only):
+  - a red DELIVERED rubber stamp slams on with the stars inked under it ("Delivered… ish" for no stars), and the flourish lines pop up under it, each with its coins;
+  - a 70 ms hit-stop and a short camera punch-in;
+  - confetti in the parcel's own colours;
+  - the purse rolls up with soft ticks.
+- **Chain meter:** the purse's chain line shows the current ×, the next ×, and a draining bar. The jingle rises a tone per link. At ×2.0 the meter shines, the music brightens and gains a shaker, and your scarf glows. When the chain runs out: a soft "aww".
+- **Recipients react:** they hold what you brought for 2.5 s with a pose, particles and a sound, from `src/data/reactions.json`. There are reactions per trait plus twelve signatures: the cello, the bees, the rubber chicken (it squashes), the haunted accordion, the soup, the 40 left shoes (they spill), the kitten, the bouquet, the jar of fog, the warm egg, the spare teeth, and the wedding cake (confetti).
+- **Music:** nine CC0 and public-domain tracks (8.6 MB) replace the procedural loop, cross-fading by situation:
+
+  | Situation | Track |
+  |---|---|
+  | Morning screen | Grieg's *Morning Mood* |
+  | Town | Quaint Town |
+  | Afternoon | Market Day |
+  | Golden hour | Rejoicing |
+  | Market festival | King's Feast |
+  | Shop | Hot Springs Town |
+  | Fog Point | A sailor's chant |
+  | Snow | Snow Theme |
+  | Night and results | Hush Hamlet |
+
+  Credits are in `CREDITS.md`.
+- **Settings:** "Reduce motion" (no hit-stop, punch-in or stamp slam).
+- **Tests:**
+  - 244 Vitest. New `m16-handoff.test.ts` covers the flourish rules, the tip shares, and that the reactions data names only known poses, particles and sounds. Four older tip totals now include the flourish.
+  - 40 Playwright. A chain of six deliveries reaches ×2.0 with the stamp and lines, and Reduce motion stops the punch-in.
+- **Not verified by me:** how the music sounds and loops on real speakers (headless Chrome plays nothing I can hear), and how the hit-stop feels at 60 fps on a real GPU.
+
 ## 2026-12-08 — Parcel models checked against their names
 Every parcel model rendered on its own and compared with its name. Ten were remodelled:
 - **Didn't read as the item:**
