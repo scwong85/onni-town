@@ -32,44 +32,77 @@ Nothing is added to the game yet. Any track that gets added needs a `CREDITS.md`
    - Or **play the score ourselves**: the game already has a Web Audio synth, so an arrangement of a public-domain score rendered in code has no recording rights at all.
 3. **Sibelius is not public domain yet** in most countries (he died in 1957). Avoid him until it is.
 
-## Candidates (not yet verified)
-This session's network blocks opengameart.org, freepd.com, musopen.org and commons.wikimedia.org, so I couldn't open the pages. The list below comes from search results. **Check each licence on its own page before adding anything.**
+## Candidates (checked on their pages, 2026-12-08)
+Each licence below was read on the track's own page, and every file was downloaded and checked with ffprobe.
 
-### CC0 game music (OpenGameArt)
-| Track | Author | Licence (per search result) | Fits |
+Two sources dropped out:
+- **FreePD closed for good in 2025** ("FreePD.com is now permanently closed").
+- **musopen.org refuses automated requests.** Its Grieg recordings are mirrored on Wikimedia Commons, below.
+
+The files are in the session scratchpad and **not in the repo yet**.
+
+### CC0 (no credit needed), OpenGameArt
+| Track | Author | Length | Loop | Fits |
+|---|---|---|---|---|
+| [Quaint Town](https://opengameart.org/content/quaint-town) (LOOPABLE version) | neonarkade | 1:43 | yes, a loop file | **town by day** |
+| [Apple Cider](https://opengameart.org/content/apple-cider) + [Apple Cider Juiced!](https://opengameart.org/content/apple-cider-juiced) (10 tracks: course themes, results, victory and failure fanfares, loop versions) | Zane Little Music | 3:20 (main) | yes, loop versions | **a whole set**: town, results, Festival win |
+| [Hush Hamlet](https://opengameart.org/content/hush-hamlet) | Zane Little Music | 1:36 | yes, a loop file | night, results |
+| [Hot Springs Town](https://opengameart.org/content/hot-springs-town) | Kistol | 2:40 | "relatively seamless" | the shop screen, the sauna |
+| [Snow Theme](https://opengameart.org/content/snow-theme) ("Through the Snow"; zip: normal and slowed loops in WAV, OGG, FLAC; readme says CC0) | CleytonKauffman | 0:25 / 0:34 | yes | snow days |
+| [Medieval: Market Day](https://opengameart.org/content/medieval-market-day) | RandomMind | 1:05 | yes, a loop file | busy afternoon, market event |
+| [Medieval: King's Feast](https://opengameart.org/content/medieval-kings-feast) | RandomMind | 1:21 | yes, a loop file | **Festival day** |
+| [Medieval: Rejoicing](https://opengameart.org/content/medieval-rejoicing) | RandomMind | 0:42 | yes, a loop file | Festival win, golden hour |
+| [Medieval: The Old Tower Inn](https://opengameart.org/content/medieval-the-old-tower-inn) | RandomMind | 0:50 | yes, a loop file | the shop screen, evening |
+| [A sailor's chant](https://opengameart.org/content/a-sailors-chant) (sea-shanty folk: harpsichord, flutes, voice) | Thimras | 1:08 | yes | **Fog Point** |
+| [Pirate's Orchestra](https://opengameart.org/content/pirates-orchestra-208) (orchestra and accordion, "a little bit silly") | Dizzy Crow | 2:08 | not stated | harbour, gull raid |
+| [Seaside Village](https://opengameart.org/content/seaside-village) | KarateStudios | 1:16 | not stated | harbour |
+| [Cozy Puzzle In-Game 1](https://opengameart.org/content/cozy-puzzle-in-game-1) (118 BPM) | MintoDog | 2:10 | yes | busy afternoon |
+| [Cozy Puzzle Stage Select](https://opengameart.org/content/cozy-puzzle-stage-select) (100 BPM) | MintoDog | 1:17 | yes | the shop screen, character select |
+| [Town Theme RPG](https://opengameart.org/content/town-theme-rpg) (harps and recorders) | cynicmusic | 1:38 | not stated | town alternative |
+| [SummerTown](https://opengameart.org/content/summertown) | LushoGames | 1:43 | "perfectly loopable" | summer town alternative |
+| [Homely Arcade](https://opengameart.org/content/homely-arcade) | Spring Spring | 2:15 | not stated | title screen |
+| [A Small Fire Will Do](https://opengameart.org/content/a-small-fire-will-do-calming-loop) | Trex0n | 1:04 | yes | night |
+
+Some authors ask for credit even on CC0 tracks: cynicmusic, KarateStudios, Thimras. CC0 doesn't require it, but `CREDITS.md` should credit every track anyway.
+
+### Public domain recordings of Grieg (Wikimedia Commons)
+| Recording | Licence on Commons | Length | Use |
 |---|---|---|---|
-| [Snow Theme](https://opengameart.org/content/snow-theme) | CleytonKauffman | CC0, seamless loop, 0:24 | winter days, snow weather (short: needs variation) |
-| Quaint Town | neonarkade | CC0, tagged town, village, peaceful, loopable | town by day |
-| Hot Springs Town | Kistol | CC0, cozy and calm; "should loop relatively seamlessly" | sauna district, the shop screen |
-| [Peaceful Village Loop](https://opengameart.org/content/peaceful-village-loop) | not checked | not checked | town by day |
-| [Village Life Was Hard (looping)](https://opengameart.org/content/village-life-was-hard-looping) | not checked | not checked | evening, results |
-| [Great CC0 music](https://opengameart.org/content/great-cc0-music) (collection, includes "Snowy Cozyness") | various | CC0 collection | a pool to browse |
-| CC0 – Calm / Relaxing Music (collection) | various | CC0 collection | the shop, night |
+| *Morning Mood*, Musopen Symphony Orchestra (`Musopen - Morning.ogg`; FLAC also on Commons) | Public domain | 3:49 | **title screen / dawn** |
+| *Holberg Suite*, I. Praeludium, US Marine Band chamber orchestra | Public domain (US government work) | 2:41 | Festival opening |
+| *Holberg Suite*, V. Rigaudon, US Marine Band chamber orchestra | Public domain | 4:27 | busy afternoon |
 
-**Not CC0** (credit needed, so kept separate):
-- [Snowy Village](https://opengameart.org/content/snowy-village) (CC-BY 3.0);
-- [Relaxed Village](https://opengameart.org/content/relaxed-village) (CC-BY 4.0);
-- [Indie Meditations pack](https://opengameart.org/content/indie-meditations-free-music-pack) (CC-BY 4.0);
-- [snowy cozyness calm piano/guitar](https://opengameart.org/content/snowy-cozyness-calm-pianoguitar) (CC-BY 3.0, per search).
+These three are **not downloaded yet**. Commons serves its audio from `upload.wikimedia.org`. That host is now allowed in the environment, but the download was stopped by a permission check in this session.
 
-### FreePD (CC0)
-- FreePD states its music is CC0 1.0 and allows commercial use (from [a mirror of its README](https://a.ocv.me/pub/stuff/music/freepd/README.md); check the live site).
-- Its "World" and "Upbeat" categories are the place to look for accordion, guitar and music-box pieces.
-- I couldn't get a track list. Note that Kevin MacLeod's Incompetech tracks are **CC-BY, not CC0**.
+**Credit needed (CC-BY / CC-BY-SA) on Commons:**
+- *Wedding Day at Troldhaugen*, Harald Vetter (CC BY 4.0, 6:56);
+- *Notturno* Op. 54/4, Mark Gasser (CC BY-SA 3.0);
+- *Folkevise* Op. 12/5 and *Sommeraften* Op. 71/2, Constantin Stephan (CC BY-SA 4.0);
+- *Kobold*, *Little Bird*, *Album Leaf*, *Wedding Day* (CC BY-SA 2.0/3.0 de).
 
-### Public-domain compositions with a Nordic feel (play them ourselves, or find a PD recording)
-These are well-known pieces whose scores are free on IMSLP.
+**Credit needed (CC-BY) on OpenGameArt:**
+- Peaceful Village Loop (CC-BY 3.0);
+- Village Life Was Hard, Eric Matyas (CC-BY 3.0);
+- Squirrel Village (CC-BY 4.0);
+- Snowy Village (CC-BY 3.0);
+- Relaxed Village (CC-BY 4.0).
 
-| Piece | Use in game |
+### Recommended set
+| Situation | Track |
 |---|---|
-| **Grieg, *Morning Mood*** (Peer Gynt Suite No. 1) | the title screen or dawn. IMSLP lists a Musopen recording (Czech National Symphony Orchestra); check that its page marks it PD |
-| **Grieg, *Lyric Pieces*** | short, gentle piano pieces. The shop screen (*Arietta*, Op. 12/1), the night and results (*Notturno*, Op. 54/4), the Festival (*Wedding Day at Troldhaugen*, Op. 65/6, a perfect fit for the Wedding Festival) |
-| **Grieg, *Norwegian Dances*, Op. 35; *Holberg Suite*** | busy afternoons |
-| **Traditional Nordic folk tunes** (polska, hambo, sea shanties) | town by day, Fog Point. Arranged by us for accordion, fiddle and kantele in the synth |
+| Title / dawn | Grieg, *Morning Mood* (Musopen, PD) |
+| Town by day | Quaint Town (loop), with Apple Cider as a second track |
+| Busy afternoon | Medieval: Market Day (loop), or Cozy Puzzle In-Game 1 |
+| Golden hour | Medieval: Rejoicing (loop) |
+| Festival day | Medieval: King's Feast (loop); Festival win: the Apple Cider Juiced victory fanfare |
+| Shop screen | Hot Springs Town, or Cozy Puzzle Stage Select |
+| Fog Point | A sailor's chant |
+| Snow days | Snow Theme (slowed loop) |
+| Night / results | Hush Hamlet (loop) |
 
-Grieg's own 1903 and 1906 piano recordings exist on IMSLP, but their pages show unclear or "Copyright" labels, so don't rely on them.
+The instruments differ (medieval lute and flute, chiptune-flavoured cozy, orchestral), so the set will not sound like one composer. The generation prompt below, or our own synth arrangements, can fill gaps or replace tracks later.
 
-**Recommendation:** use CC0 game loops for the bulk of play. Add our own synth arrangements of Grieg and folk tunes for moments (dawn, the Wedding Festival, results). That avoids recording rights entirely, and the music can react to play (the chain meter).
+**Size:** re-encode to OGG at 96–128 kbps (about 1 MB a minute). The full set comes to about 15–20 MB.
 
 ## A prompt for generated background music
 These prompts are for a text-to-music tool. They are written to give seamless loops in one consistent style, as a set.
@@ -103,6 +136,7 @@ Ask for separate stems: melody, harmony, bass, percussion. The game can then add
 - [OpenGameArt: Relaxed Village](https://opengameart.org/content/relaxed-village)
 - [OpenGameArt: Indie Meditations free music pack](https://opengameart.org/content/indie-meditations-free-music-pack)
 - [OpenGameArt: Snowy Cozyness calm piano/guitar](https://opengameart.org/content/snowy-cozyness-calm-pianoguitar)
+- [FreePD (closed 2025)](https://freepd.com/)
 - [FreePD README (mirror)](https://a.ocv.me/pub/stuff/music/freepd/README.md)
 - [Kevin MacLeod on free-stock-music.com (CC BY 4.0)](https://www.free-stock-music.com/artist.kevin-macleod.html)
 - [Musopen FAQ (composition vs recording rights)](https://musopen.org:443/faq/)
