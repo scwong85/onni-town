@@ -284,7 +284,20 @@ So the pool grows over the first ~15 rounds, and the "rarer Stamps after a round
 | A9 | fewer Stamp offers per day |
 | A10 | Double Festival: day 5 has two set pieces |
 
-## Questions
+## Review
+Agreed with the user:
+- **Stamp slots:** a game option, **on by default**.
+  - On: 8 slots to start, more gained during the round; skipping an offer and removing a Stamp are real decisions.
+  - Off: unlimited Stamps.
+
+  Copies stack without limit either way. The option is chosen when a run starts, next to Goodwill / Relaxed.
+- **Ascension:** 10 bundled levels per courier (the table in section 4).
+- **In-day Stamp offers:** kept, after every 3rd delivery (1 of 3, or skip for coins), on top of the shop.
+- **Keepsakes:** yes, as a separate layer that doesn't use a slot.
+  - **Festival Keepsakes have drawbacks only sometimes.** Some trade power for a cost (*Night Shift*); others are simply powerful.
+  - The plan's legendaries become Keepsakes.
+
+## Questions (answered above)
 1. **Stamp book slots** (8 to start, grow in the run; makes skipping and removal real decisions), or unlimited Stamps?
 2. **Ascension:** 10 bundled levels (recommended, like StS2), or 15–20 finer ones?
 3. **Keep the in-day Stamp offers** (1 of 3 after every 3rd delivery) on top of the shop?
