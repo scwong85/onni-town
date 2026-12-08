@@ -17,10 +17,13 @@ import { Button } from '../sim/input';
 import { bitCount, getQuestDef } from '../sim/quests';
 import { itemWord, riddleFor, type QuestMark } from './quests';
 import { chainAww, coinTick } from './audio';
+import { BOTTLE_STORIES, getHappening, getSnack, POCKETS } from '../sim/surprises';
 
 const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island', fogpoint: 'Fog Point' };
 /** Fire a sim button from the UI (Stamp cards, touch buttons): the input manager latches it for one tick. */
 export const pressButton = (bit: number): void => { window.dispatchEvent(new CustomEvent('onni:button', { detail: bit })); };
+/** Eat the Snack in a pocket (M17b): the input manager sends SNACK with the pocket for one tick. */
+export const eatSnack = (pocket: number): void => { window.dispatchEvent(new CustomEvent('onni:snack', { detail: pocket })); };
 
 /** How soon a due time is, in words (the clock has no numbers): a fraction of the day left. */
 const dueWords = (left: number): string => (left < 0 ? 'now (late)' : left < 0.05 ? 'very soon' : left < 0.15 ? 'soon' : 'later today');
@@ -52,6 +55,11 @@ export class Hud {
   private toastEl = div('toast');
   private dayInfo = div('day-info');
   private purse = div('purse');
+  /** M17b: happening banner, what is going on now, and the Snack pockets. */
+  private happenBanner = div('happening');
+  private happenTimer = 0;
+  private live = div('live');
+  private pockets = div('pockets');
   private purseBase = 0;
   /** Coin roll-up (M16): from, to, start time and length in ms. */
   private roll = { from: 0, to: 0, t0: 0, ms: 0 };
@@ -82,6 +90,10 @@ export class Hud {
     this.dialogue.addEventListener('pointerdown', (e) => {
       const r = (e.target as HTMLElement).closest('[data-reply]');
       if (r) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3][Number(r.getAttribute('data-reply'))]!); }
+    });
+    this.pockets.addEventListener('pointerdown', (e) => {
+      const b = (e.target as HTMLElement).closest('[data-snack]');
+      if (b) { e.preventDefault(); eatSnack(Number(b.getAttribute('data-snack'))); }
     });
     this.draft.addEventListener('pointerdown', (e) => {
       const card = (e.target as HTMLElement).closest('[data-pick]');
@@ -117,7 +129,21 @@ export class Hud {
 
   /** Short notes for world events that concern this courier. */
   onEvent(e: WorldEvent, localId: number, state: ViewState): void {
-    if (e.type === 'skip' && e.playerId === localId) this.skipped += e.coins;
+    if ((e.type === 'skip' || e.type === 'coins') && e.playerId === localId) this.skipped += e.coins;
+    if (e.type === 'coins' && e.playerId === localId) this.popTip(e.coins);
+    if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
+    else if (e.type === 'happening' && e.id === 'postbox' && e.playerId === localId) this.toast('📮 The lucky postbox! Your next Stamp offer is <b>all rares</b>.', 3200);
+    else if (e.type === 'happening' && e.id === 'gulls' && e.missed) this.toast('🐦 Too slow: the gull\'s parcel went back to its sender.', 2600);
+    else if (e.type === 'happening' && e.id === 'mailbag' && e.playerId === localId) this.toast('✉ All six letters! <span class="muted">+10 🪙</span>', 2400);
+    else if (e.type === 'coins' && e.playerId === localId && e.why === 'heist') this.toast(`🐦 Got it back from the gull! <span class="muted">+${e.coins} 🪙</span>`, 2400);
+    else if (e.type === 'coins' && e.playerId === localId && e.why === 'treasure') this.toast(`💰 Buried treasure! <span class="muted">+${e.coins} 🪙</span>`, 2600);
+    else if (e.type === 'snack' && e.playerId === localId) { const d = getSnack(e.snack); if (d) this.toast(`${d.icon} <b>${d.name}</b> <span class="muted">${d.blurb}</span>`, 2400); }
+    else if (e.type === 'draft' && e.playerId === localId && e.offers.every((id) => getStampDef(id).rarity === 'rare')) this.toast('✨ A rare Stamp offer!', 2200);
+    else if (e.type === 'delivered' && e.playerId === localId && state.plan?.parcels[e.record.parcelUid]?.surprise === 'bottle') {
+      const story = BOTTLE_STORIES[state.plan.parcels[e.record.parcelUid]!.story ?? 0];
+      if (story) window.setTimeout(() => this.toast(`🍾 ${story}`, 5200), 1200);
+    }
+    if (e.type === 'mail' && e.parcel.surprise === 'seal') { this.toast(`🏅 A <b>gold-seal</b> parcel! Due in a minute. <span class="muted">2+ stars: a rare Stamp offer</span>`, 3600); return; }
     const name = (uid: number) => { const p = state.parcels.find((q) => q.uid === uid); return p ? getParcelDef(p.defId).name : 'A parcel'; };
     if (e.type === 'shared') this.toast(`Team Stamp: <b>${getStampDef(e.stampId).name}</b> <span class="muted">${getStampDef(e.stampId).blurb}</span>`, 4000);
     else if (e.type === 'stamp' && e.playerId === localId) this.toast(`Stamp: <b>${getStampDef(e.stampId).name}</b>`);
@@ -162,6 +188,15 @@ export class Hud {
       if (e.parcel.senderId === 'halla_post') this.toast(`Mail boat in: a <b>${def.name}</b> for ${to.name} at the post office${due}`, 2400);
       else if (e.parcel.senderId) this.toast(`<b>${getNpcDef(e.parcel.senderId).name}</b> has a ${def.name} to send${due}`, 2400);
     } else if (e.type === 'watched' && e.playerId === localId) this.toast(`<b>${getNpcDef(e.npcId).name}</b> whispers: "Not now, someone's watching!" Wait for a quiet moment.`, 3200);
+  }
+
+  /** A happening's banner (M17b): its name and what it means, for a few seconds. */
+  showHappening(id: string): void {
+    const h = getHappening(id);
+    this.happenBanner.innerHTML = `<b>${h.name}</b><div class="muted">${h.line}</div>`;
+    this.happenBanner.classList.add('show');
+    window.clearTimeout(this.happenTimer);
+    this.happenTimer = window.setTimeout(() => this.happenBanner.classList.remove('show'), 4500);
   }
 
   showGoldenBanner(): void {
@@ -253,20 +288,38 @@ export class Hud {
     this.set(this.dayInfo, 'day', plan && plan.drafts ? `${WEATHER_INFO[plan.weather].name}${plan.event !== 'none' ? ' · ' + EVENT_INFO[plan.event].name : ''}` : '');
     this.dayInfo.style.display = plan && plan.drafts ? 'block' : 'none';
 
+    // Round surprises (M17b): what is going on now, and the Snack pockets.
+    const liveNow = playing ? state.surprise?.live ?? [] : [];
+    const coffee = p?.coffeeEnds !== undefined && p.coffeeEnds > state.tick ? Math.ceil((p.coffeeEnds - state.tick) / TICK_RATE) : 0;
+    const liveBits = liveNow.map((h) => `${getHappening(h.id).name} <b>${Math.max(0, Math.ceil((h.end - state.tick) / TICK_RATE))}s</b>${h.got ? ` <span class="muted">${h.got.length}/${h.letters?.length ?? 6}</span>` : ''}`);
+    if (coffee) liveBits.push(`☕ <b>${coffee}s</b>`);
+    if (p?.bun) liveBits.push('🥐 +1 star next');
+    if (p?.lucky) liveBits.push('📮 next offer all rares');
+    this.set(this.live, 'live', liveBits.map((b) => `<span class="chip">${b}</span>`).join(''));
+    this.live.style.display = liveBits.length ? 'block' : 'none';
+    if (p?.courier && playing) {
+      const keys = device === 'gamepad' ? ['▼', ''] : device === 'touch' ? ['', ''] : ['5', '6'];
+      this.set(this.pockets, 'pockets', Array.from({ length: POCKETS }, (_, i) => {
+        const d = p.snacks?.[i] ? getSnack(p.snacks[i]!) : undefined;
+        return d ? `<button class="pocket" data-snack="${i}" title="${d.name}: ${d.blurb}">${keys[i] ? `<b class="key">${keys[i]}</b>` : ''}${d.icon}</button>` : '<span class="pocket empty">·</span>';
+      }).join(''));
+      this.pockets.style.display = 'flex';
+    } else this.pockets.style.display = 'none';
+
     // Stamp draft (pick 1 of 3) and owned Stamps
     const draft = playing && p && !p.scene ? p.drafts[0] : undefined; // not over a dialogue (1 / 2 pick a reply there)
     if (draft) {
       const keys = device === 'gamepad' ? ['◀', '▲', '▶'] : ['1', '2', '3'];
       this.set(this.draft, 'draft', `<div class="title">Pick a Stamp${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
         const d = getStampDef(id);
-        return `<div class="stamp ${d.rarity}" data-pick="${i}"><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
+        return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}"><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
       }).join('') + (p!.courier ? `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
       this.draft.style.display = 'flex';
     } else this.draft.style.display = 'none';
     const mine = p ? [...state.shared, ...p.stamps.filter((id, i, a) => a.indexOf(id) === i)] : [];
     const copies = (id: string) => p?.stamps.filter((q) => q === id).length ?? 0;
     const syn = activeSynergies(mine).map((s) => `<span class="syn">${s.name}</span>`).join('');
-    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}" title="${getStampDef(id).blurb}">${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
+    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}" title="${getStampDef(id).blurb}">${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
     this.stampBar.style.display = mine.length && playing ? 'block' : 'none';
 
     // Prompt
@@ -297,10 +350,16 @@ export class Hud {
         const forWhom = riddle ? `<i>${riddle}</i> <span class="muted">(ask around)</span>` : `<b>${to.name}</b>, ${to.title} <span class="muted">(${DISTRICT_NAMES[to.district] ?? to.district})</span>`;
         // Round days (M17): the parcel's tier as postmark rings (tips ×1 to ×2).
         const tier = state.plan?.round ? state.plan.parcels[act.parcel.uid]?.tier ?? 1 : 0;
-        const rings = tier ? ` <span class="tier" title="Tier ${tier}: tips ×${TIER_TIPS[tier]}">${'◉'.repeat(tier)}</span>` : '';
+        const kind = state.plan?.parcels[act.parcel.uid]?.surprise;
+        const rings = (tier ? ` <span class="tier" title="Tier ${tier}: tips ×${TIER_TIPS[tier]}">${'◉'.repeat(tier)}</span>` : '')
+          + (kind === 'seal' ? ' <span class="seal">🏅 gold seal</span>' : kind === 'bottle' ? ' <span class="seal">🍾 message in a bottle</span>' : kind === 'treasure' ? ' <span class="seal">💰 treasure</span>' : '');
         html = `<b>${glyph(device, 'interact')}</b> ${verb}${rings}${cart ? ' onto your cart' : ''}${dueTxt}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> ${forWhom}`;
       } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> ${isHeavy(act.parcel.defId) ? `Hitch the ${getParcelDef(act.parcel.defId).name} to your ${petName(act.parcel.defId)}` : `Let your ${petName(act.parcel.defId)} carry the ${getParcelDef(act.parcel.defId).name}`}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       else if (act?.kind === 'bagPickup') html = `<b>${glyph(device, 'interact')}</b> Slip the ${getParcelDef(act.parcel.defId).name} into your satchel${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
+      else if (act?.kind === 'swap' && held) {
+        const into = act.stash === 'bag' ? 'your satchel' : `your ${petName(held.defId)}`;
+        html = `<b>${glyph(device, 'interact')}</b> Put the ${getParcelDef(held.defId).name} in ${into} and pick up the ${getParcelDef(act.parcel.defId).name}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
+      }
       else if (act?.kind === 'shop') {
         const sh = shopDefs.find((x) => x.id === act.shopId)!;
         html = `<b>${glyph(device, 'interact')}</b> Shop at ${sh.icon} ${sh.name} <span class="muted">${sh.blurb}</span>`;

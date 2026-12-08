@@ -10,7 +10,7 @@ import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { applyDay, applyRoundDay, finishRound, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
-import { dayOutcome, newRun, openShop, ROUND, roundPlanOptions, settleDay, takeDawnPick, type RunState } from './sim/round';
+import { courierTheme, dayOutcome, newRun, openShop, ROUND, roundPlanOptions, settleDay, takeDawnPick, type RunState } from './sim/round';
 import { RoundBar, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
@@ -53,7 +53,7 @@ const latencyMs = e2e ? Number(params.get('lat')) || 0 : 0;
 const jitterMs = e2e ? Number(params.get('jit')) || 0 : 0;
 const isGuest = Boolean(roomParam) && !(e2e && params.get('host') === '1');
 /**
- * Rounds (M17) are the game: five 3-minute days and a shop between them. The endless day of M12–M16 is still
+ * Rounds (M17) are the game: five 5-minute days and a shop between them. The endless day of M12–M16 is still
  * reached by URL: a co-op link (`?room=`, co-op is hidden for now), a fixed test day (`?parcels=`) or
  * `?mode=endless` (the older browser tests).
  */
@@ -77,7 +77,7 @@ async function boot() {
     ? {
       // In a round everything in town is open and talks freely; the courier's verbs come from the run.
       rank: MAX_RANK, rankTest: false, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...(s.run?.gear ?? [])], pets: [], questsDone: [],
-      round: { courier: s.run?.courier ?? 'ronja', stamps: [...(s.run?.stamps ?? [])], skills: [...(s.run?.skills ?? [])] },
+      round: { courier: s.run?.courier ?? 'ronja', stamps: [...(s.run?.stamps ?? [])], skills: [...(s.run?.skills ?? [])], snacks: [...(s.run?.snacks ?? [])] },
     }
     : {
       rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...s.gear], pets: petsOf(s),
@@ -425,6 +425,7 @@ async function boot() {
     const w = host.world.state;
     const me = w.players[0]!;
     r.stamps = [...me.stamps];
+    r.snacks = [...me.snacks]; // Snacks eaten today are gone
     const card = r.day >= ROUND.days ? r.festival : r.card;
     const sm = settleDay(r, dayOutcome(w, 0), me.perks);
     const rec = applyRoundDay(save, w, { courier: r.courier, card });
@@ -442,7 +443,14 @@ async function boot() {
     });
     overlays.push(results);
   };
-  if (roundMode) { document.body.classList.add('round'); toTitle(); }
+  if (roundMode) {
+    document.body.classList.add('round');
+    // The courier's colour theme (play test after M17a): their own Stamps wear it everywhere.
+    const theme = courierTheme(run?.courier ?? 'ronja');
+    document.body.style.setProperty('--courier', theme.color);
+    document.body.style.setProperty('--courier-soft', theme.soft);
+    toTitle();
+  }
 
   let last = performance.now();
   let frames = 0, fpsStart = last;

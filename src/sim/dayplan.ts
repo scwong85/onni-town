@@ -4,6 +4,7 @@ import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
 import { planSchedule, type Stop } from './routines';
+import { BOTTLE_STORIES, planHappenings, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
 export type DayEvent = 'none' | 'market' | 'gulls' | 'bridge' | 'lanterns';
@@ -52,6 +53,12 @@ export interface PlannedParcel {
   far?: boolean;
   /** Round days (M17): how hard it is, 1 plain to 4 nightmare; tips scale with it. */
   tier?: number;
+  /** Round surprises (M17b): a gold seal, a message in a bottle, buried treasure. Never costs Goodwill if left. */
+  surprise?: 'seal' | 'bottle' | 'treasure';
+  /** Coins on top of the tip when it is delivered (the treasure). */
+  bonus?: number;
+  /** A message in a bottle: which story its note tells (surprises.json). */
+  story?: number;
 }
 
 /** Tip multiple per parcel tier (M17). */
@@ -87,6 +94,8 @@ export interface RoundDay {
   /** Tips ×, and Warmth × (the Wedding counts double). */
   tipMul?: number;
   warmthMul?: number;
+  /** The treasure map was taken last night (M17b): a hidden tier-4 parcel waits today. */
+  treasure?: boolean;
 }
 
 /** Extra seconds a stream parcel that crosses regions has before it is due (M15). */
@@ -123,6 +132,8 @@ export interface DayPlan {
   mailTarget?: number;
   /** A round day (M17): the round's rules for today. Absent: the old endless days (co-op links, test days). */
   round?: RoundDay;
+  /** Round days (M17b): today's happenings and the gold seal, if any (it arrives at `at`, a fraction of the day). */
+  surprises?: { happenings: PlannedHappening[]; seal?: { at: number; parcel: PlannedParcel } };
 }
 
 /** Share of days each ferry visitor is in town (M14). */
@@ -248,7 +259,9 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   }
   const allMail = parcelDefs.filter((d) => d.weight > 0 && !d.special && isAvailable(d, restored));
   const themed = R?.onlyTrait ? allMail.filter((d) => (d.traits as readonly string[]).includes(R.onlyTrait!)) : allMail;
-  const pool = themed.length ? themed : allMail;
+  // Day 1 of a round (play test after M17a): no secret letters or wriggling kittens while learning the town.
+  const learning = R?.day === 1 ? themed.filter((d) => !d.traits.some((t) => t === 'secret' || t === 'alive')) : themed;
+  const pool = learning.length ? learning : themed.length ? themed : allMail;
   const weightOf = (x: ParcelDef) => x.weight * (R ? R.tierWeights[tierOf(x.traits, false, false)] ?? 0.05 : 1) + (R ? 0.01 : 0);
   const count = new Map<string, number>();
   const draw = (defs: ParcelDef[]) => {
@@ -277,6 +290,33 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const total = R ? R.dawn : scale.parcels;
   for (let i = 0; i < duoCount; i++) add(draw(duos), () => duoSpots[di++ % duoSpots.length]!);
   for (let i = 0; i < total - duoCount; i++) add(draw(singles), () => spots[si++ % spots.length]!);
+  // Round surprises (M17b), drawn after everything above so they never change the dawn mail.
+  let surprises: DayPlan['surprises'];
+  if (R) {
+    if (R.treasure && spots.length) {
+      const spawn = spots[si++ % spots.length]!;
+      parcels.push({ defId: 'treasure_chest', recipientId: recipientFor(spawn), spawn, tier: 4, surprise: 'treasure', bonus: TREASURE_COINS });
+    }
+    const happenings = planHappenings(o.seed, R.day, spots);
+    for (const h of happenings) {
+      if (h.id !== 'bottle' || !h.spot) continue;
+      const story = Math.floor(mulberry32(hashSeed(o.seed, 0xb07))() * BOTTLE_STORIES.length);
+      h.parcel = { defId: 'bottle_message', recipientId: recipientFor(h.spot), spawn: h.spot, tier: 3, surprise: 'bottle', story, streamed: true };
+    }
+    let seal: { at: number; parcel: PlannedParcel } | undefined;
+    if (SEAL.days.includes(R.day)) {
+      const r = mulberry32(hashSeed(o.seed, 0x5ea1));
+      const kinds = singles.filter((d) => d.traits.length > 0);
+      const d = pickWeighted(r, kinds.length ? kinds : singles, (x) => x.weight);
+      const to = recipientFor([0, 0, 0], d);
+      const from = (d.senders ?? []).find((id) => id !== to && npcs.some((n) => n.id === id)) ?? (to === POST ? undefined : POST);
+      seal = {
+        at: SEAL.from + r() * (SEAL.to - SEAL.from),
+        parcel: { defId: d.id, recipientId: to, spawn: [0, 0, 0], streamed: true, tier: SEAL.tier, surprise: 'seal', dueIn: SEAL.dueSeconds, ...(from ? { senderId: from } : {}) },
+      };
+    }
+    surprises = { happenings, ...(seal ? { seal } : {}) };
+  }
   return {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
     goldenFraction: (R ? 1 / 6 : GOLDEN_FRACTION) * (event === 'lanterns' ? 2 : 1),
@@ -287,6 +327,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0 } : undefined),
     mailTarget: R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
     ...(R ? { round: { ...R, focus: [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
+    ...(surprises ? { surprises } : {}),
   };
 }
 
@@ -345,7 +386,7 @@ export function fixedPlan(seed: number, ids: readonly string[], rng: () => numbe
   };
 }
 
-type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule'>>;
+type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule' | 'round'>>;
 
 /**
  * Extra colliders for the day: ice on the canal, festival stalls, bridge barriers, the walls of closed
@@ -374,8 +415,9 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   if (plan.event === 'bridge') {
     for (const z of [-22.6, -35.4]) out.push({ pos: [42, 0.6, z], size: [6, 1.2, 0.3], color: '#000000', hidden: true });
   }
-  // The shop counters (M13): a stall each, solid like the market stalls.
-  for (const sh of shopDefs) out.push({ pos: [sh.counter[0], sh.counter[1] + 0.55, sh.counter[2]], size: shopBoxSize(sh.rot), color: '#000000', hidden: true });
+  // The shop counters (M13): a stall each, solid like the market stalls. Not on round days (play test after M17a):
+  // a round's shop is the one between days.
+  if (!plan.round) for (const sh of shopDefs) out.push({ pos: [sh.counter[0], sh.counter[1] + 0.55, sh.counter[2]], size: shopBoxSize(sh.rot), color: '#000000', hidden: true });
   return out;
 }
 /** A townsperson's collider (width, height, depth). */

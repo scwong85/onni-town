@@ -1,0 +1,36 @@
+{
+  "seal": { "days": [2, 3, 4], "from": 0.3, "to": 0.5, "dueSeconds": 60, "tier": 4 },
+  "happenings": [
+    { "id": "rainbow", "name": "Rainbow!", "line": "A rainbow over town: every delivery gets a star more.", "seconds": 40 },
+    { "id": "downpour", "name": "Sudden downpour", "line": "Rain! Hot parcels cool fast, but the wind carries gliders.", "seconds": 30 },
+    { "id": "postbox", "name": "Lucky postbox", "line": "A golden postbox has appeared. Find it for a rare Stamp offer!", "seconds": 40 },
+    { "id": "gulls", "name": "Gull heist!", "line": "A gull snatched a parcel onto a roof. Fetch it back for 15 coins!", "seconds": 30, "coins": 15 },
+    { "id": "mailbag", "name": "Mailbag burst", "line": "A mailbag burst! Grab the letters: 3 coins each, 10 more for all six.", "seconds": 30, "coins": 3, "allCoins": 10, "letters": 6 },
+    { "id": "bottle", "name": "Message in a bottle", "line": "A bottle washed up on the beach, with a note for someone in town.", "seconds": 0 }
+  ],
+  "pace": { "from": 0.15, "to": 0.75, "perDay": [1, 1, 2, 2, 2] },
+  "beaches": [[-20, 0, 96], [-24, 0, 92], [8, 0, 98], [24, 0, 88]],
+  "bottleStories": [
+    "The note inside is fifty years old: a sailor promising to come home for midsummer.",
+    "A child's drawing of a whale, signed \"to whoever finds this\".",
+    "A recipe for cloudberry jam, with one ingredient smudged by the sea.",
+    "A map of the islands with a small heart drawn on this very town."
+  ],
+  "events": [
+    { "id": "fortune", "name": "The fortune teller", "line": "\"Your road tomorrow is cloudy. For 15 coins, I can look again.\"", "cost": 15 },
+    { "id": "market", "name": "Night market", "line": "A lantern-lit stall swaps Stamps: one of yours for something rarer." },
+    { "id": "collector", "name": "The stamp collector", "line": "\"Oh, what a fine book! I'd pay well for one of those.\"" },
+    { "id": "stray", "name": "A stray at the door", "line": "Something small and hungry is waiting at the post office door." },
+    { "id": "sauna", "name": "Sauna card game", "line": "The sauna regulars are playing cards. \"Twenty coins, double or nothing?\"", "bet": 20 },
+    { "id": "treasure", "name": "Treasure map", "line": "An old map with a cross on it. Tomorrow, something waits there.", "coins": 30 }
+  ],
+  "eventChance": 0.5,
+  "snacks": [
+    { "id": "coffee", "name": "Coffee", "icon": "☕", "blurb": "Walk 30% faster for 30 s.", "seconds": 30, "walk": 1.3 },
+    { "id": "icepack", "name": "Ice pack", "icon": "🧊", "blurb": "The parcel in your hands goes back to its best temperature." },
+    { "id": "map", "name": "Map", "icon": "🗺", "blurb": "Shows all of today's waiting mail on the map." },
+    { "id": "bun", "name": "Bun", "icon": "🥐", "blurb": "+1 star on your next delivery." }
+  ],
+  "pockets": 2,
+  "snackPrice": 25
+}

@@ -6,9 +6,10 @@
 import { COSMETIC_SLOTS, cosmeticDefs, getGear, getNpcDef, getPetDef, type CosmeticSlot, type PetKind } from '../sim/content';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import {
-  buy, chooseCard, getCard, openShop, overSlots, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf, type DayCard,
-  type DaySummary, type FestivalDef, type RunOptions, type RunState, type ShopItem,
+  answerEvent, buy, chooseCard, eventChoices, getCard, openShop, overSlots, PRICES, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf,
+  courierTheme, tradeable, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
+import { getEvent, getSnack, POCKETS } from '../sim/surprises';
 import { bookCount, getStampDef } from '../sim/stamps';
 import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
 
@@ -29,7 +30,7 @@ export interface Closable { close: () => void }
 /** One Stamp as a card (shop, dawn pick, book). */
 const stampCard = (id: string, extra = '') => {
   const d = getStampDef(id);
-  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="n">${esc(d.name)}</div><div class="muted">${esc(d.blurb)}</div>${extra}</div>`;
+  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}">${d.courier ? `<div class="own-tag">${esc(courierTheme(d.courier).name)}'s</div>` : ''}<div class="n">${esc(d.name)}</div><div class="muted">${esc(d.blurb)}</div>${extra}</div>`;
 };
 
 /** A day card's ingredients, in a line. */
@@ -133,7 +134,7 @@ export function bookList(stamps: readonly string[]): { id: string; n: number }[]
   for (const id of stamps) { const e = out.find((q) => q.id === id); if (e) e.n++; else out.push({ id, n: 1 }); }
   return out;
 }
-const bookChips = (run: RunState) => bookList(run.stamps).map((b) => `<span class="chip" title="${esc(getStampDef(b.id).blurb)}">${esc(getStampDef(b.id).name)}${b.n > 1 ? ` ×${b.n}` : ''}</span>`).join('') || '<span class="muted">empty</span>';
+const bookChips = (run: RunState) => bookList(run.stamps).map((b) => `<span class="chip${getStampDef(b.id).courier ? ' own' : ''}" title="${esc(getStampDef(b.id).blurb)}">${esc(getStampDef(b.id).name)}${b.n > 1 ? ` ×${b.n}` : ''}</span>`).join('') || '<span class="muted">empty</span>';
 
 export function showBriefing(run: RunState, onStart: () => void, onQuit: () => void): Closable {
   const R = roundDay(run);
@@ -150,7 +151,9 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
     <h3>Stamp book <span class="muted">(${bookCount(run.stamps)}${run.options.slots ? ` of ${slotsOf(run)}` : ''})</span></h3>
     <div class="chips" id="brief-book">${bookChips(run)}</div>
     ${run.skills.length || run.pet || run.gear.length ? `<p class="muted">${[...run.skills.map((s) => getStampDef(s).name), run.pet ? getPetDef(run.pet).name : '', ...run.gear.map((g) => getGear(g)?.name ?? g)].filter(Boolean).join(' · ')}</p>` : ''}
-    <p class="muted">Three minutes. After every third delivery, pick a Stamp (1 / 2 / 3) or skip it for 10 🪙 (4).</p>
+    ${run.snacks.length ? `<p id="brief-snacks">Pockets: ${pocketsLine(run.snacks)} <span class="muted">(5 / 6 to eat)</span></p>` : ''}
+    ${run.treasure ? '<p class="good" id="brief-treasure">✖ The treasure map: something waits at the cross today (see the map, M).</p>' : ''}
+    <p class="muted">Five minutes. After every third delivery, pick a Stamp (1 / 2 / 3) or skip it for 10 🪙 (4).</p>
     <button class="btn" id="start-day">Start day ${run.day}</button>
     <br><button class="btn tiny" id="quit-run" style="background:#9fb4c7;margin-top:10px">Back to title</button>
   </div>`, 'briefing');
@@ -186,23 +189,66 @@ export function showRoundResults(
 
 // ---- The shop between days -----------------------------------------------------------------------
 
-const itemName = (i: ShopItem) => (i.kind === 'pet' ? getPetDef(i.id as PetKind).name : i.kind === 'gear' ? getGear(i.id)?.name ?? i.id : getStampDef(i.id).name);
-const itemBlurb = (i: ShopItem) => (i.kind === 'pet' ? `${getPetDef(i.id as PetKind).blurb} Comes along for the rest of the round${''}.` : i.kind === 'gear' ? getGear(i.id)?.blurb ?? '' : getStampDef(i.id).blurb);
-const KIND_LABEL: Record<ShopItem['kind'], string> = { stamp: 'Stamp', skill: 'Skill', pet: 'Pet', gear: 'Gear' };
+const itemName = (i: ShopItem) => (i.kind === 'pet' ? getPetDef(i.id as PetKind).name : i.kind === 'gear' ? getGear(i.id)?.name ?? i.id
+  : i.kind === 'snack' ? `${getSnack(i.id)?.icon ?? ''} ${getSnack(i.id)?.name ?? i.id}` : getStampDef(i.id).name);
+const itemBlurb = (i: ShopItem) => (i.kind === 'pet' ? `${getPetDef(i.id as PetKind).blurb} Comes along for the rest of the round.` : i.kind === 'gear' ? getGear(i.id)?.blurb ?? ''
+  : i.kind === 'snack' ? `${getSnack(i.id)?.blurb ?? ''} One use: 5 or 6 in the day.` : getStampDef(i.id).blurb);
+const KIND_LABEL: Record<ShopItem['kind'], string> = { stamp: 'Stamp', skill: 'Skill', pet: 'Pet', gear: 'Gear', snack: 'Snack' };
+
+/** The Snacks in the pockets, as icons. */
+export const pocketsLine = (snacks: readonly string[]): string =>
+  Array.from({ length: POCKETS }, (_, i) => { const d = snacks[i] ? getSnack(snacks[i]!) : undefined; return `<span class="pocket" title="${esc(d?.name ?? 'Empty pocket')}">${d?.icon ?? '·'}</span>`; }).join('');
+
+const CHOICE_LABEL: Record<EventChoice, string> = {
+  leave: 'Leave', pay: 'Pay 15 🪙', trade: 'Trade a Stamp', sell: 'Sell a Stamp', adopt: 'Adopt it', feed: 'Feed it', bet: 'Bet 20 🪙', take: 'Take the map',
+};
+
+/** The encounter card a shop visit may open with (M17b). Trading and selling ask which Stamp. */
+function eventCard(run: RunState, picking: EventChoice | null): string {
+  const ev = run.event!;
+  const def = getEvent(ev.id);
+  if (picking === 'trade' || picking === 'sell') {
+    const ids = tradeable(run, picking === 'trade');
+    const rows = ids.map((id) => {
+      const d = getStampDef(id);
+      const extra = picking === 'sell' ? ` · ${PRICES[d.rarity]} 🪙` : '';
+      return `<button class="btn small" id="ev-stamp-${id}" data-nav>${esc(d.name)} <span class="muted">(${d.rarity}${extra})</span></button>`;
+    }).join(' ');
+    return `<div class="event-card" id="event-card"><h2>${esc(def.name)}</h2><p>${picking === 'trade' ? 'Which Stamp do you trade?' : 'Which Stamp do you sell?'}</p>
+      <div class="choices">${rows}</div><p><button class="btn small" id="ev-back">Back</button></p></div>`;
+  }
+  const choices = eventChoices(run).map((c) => `<button class="btn${c.choice === 'leave' ? ' small' : ''}" id="ev-${c.choice}" ${c.ok ? '' : 'disabled'} data-nav>${CHOICE_LABEL[c.choice]}</button>`).join(' ');
+  return `<div class="event-card" id="event-card"><h2>${esc(def.name)}</h2><p>${esc(def.line)}</p><div class="choices">${choices}</div></div>`;
+}
 
 export function showRoundShop(run: RunState, unlocked: readonly string[], onChange: () => void, onDone: () => void): Closable {
   const root = el('', 'round-shop');
+  let picking: EventChoice | null = null;
   const render = () => {
     const shop = openShop(run, unlocked);
+    // An encounter first (M17b): the shop opens once it is answered.
+    if (run.event && !run.event.done) {
+      root.innerHTML = `<div class="card">${eventCard(run, picking)}</div>`;
+      const answer = (c: EventChoice, stamp?: string) => { if (answerEvent(run, c, stamp, unlocked)) { picking = null; onChange(); render(); } };
+      for (const c of eventChoices(run)) {
+        on(root, `#ev-${c.choice}`, () => { if (c.choice === 'trade' || c.choice === 'sell') { picking = c.choice; render(); } else answer(c.choice); });
+      }
+      if (picking) for (const id of tradeable(run, picking === 'trade')) on(root, `#ev-stamp-${id}`, () => answer(picking!, id));
+      on(root, '#ev-back', () => { picking = null; render(); });
+      return;
+    }
     const over = overSlots(run);
     const items = shop.stock.map((it, i) => {
       const sold = shop.bought.includes(i);
       const rarity = it.kind === 'stamp' || it.kind === 'skill' ? getStampDef(it.id).rarity : 'common';
-      return `<div class="stamp ${rarity}${sold ? ' sold' : ''}"><div class="kind muted">${KIND_LABEL[it.kind]}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>
-        <button class="btn tiny" id="buy-${i}" ${sold || run.coins < it.price ? 'disabled' : ''}>${sold ? 'Sold' : `${it.price} 🪙`}</button></div>`;
+      const full = it.kind === 'snack' && run.snacks.length >= POCKETS;
+      const own = it.kind === 'stamp' && getStampDef(it.id).courier;
+      return `<div class="stamp ${rarity}${own ? ' own' : ''}${sold ? ' sold' : ''}"><div class="kind muted">${own ? `<span class="own-tag">${esc(courierTheme(own).name)}'s</span> ` : ''}${KIND_LABEL[it.kind]}${it.kind === 'stamp' ? ` · ${rarity}` : ''}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>
+        <button class="btn tiny" id="buy-${i}" ${sold || full || run.coins < it.price ? 'disabled' : ''}>${sold ? 'Sold' : full ? 'Pockets full' : `${it.price} 🪙`}</button></div>`;
     }).join('');
-    const book = bookList(run.stamps).map((b) => `<div class="item"><span title="${esc(getStampDef(b.id).blurb)}">${esc(getStampDef(b.id).name)}${b.n > 1 ? ` ×${b.n}` : ''}</span>
-      <button class="btn tiny" id="remove-${b.id}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)} 🪙`}</button></div>`).join('');
+    // The book (play test after M17a): each Stamp with what it does, the courier's own in their colours.
+    const book = bookList(run.stamps).map((b) => { const d = getStampDef(b.id); return `<div class="item${d.courier ? ' own' : ''}"><span><b>${esc(d.name)}</b>${b.n > 1 ? ` ×${b.n}` : ''} <span class="muted">${d.rarity}</span><span class="blurb">${esc(d.blurb)}</span></span>
+      <button class="btn tiny" id="remove-${b.id}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)} 🪙`}</button></div>`; }).join('');
     const next = run.nextCards;
     const cards = next ? next.map((id, i) => {
       const c = getCard(id);
@@ -210,7 +256,8 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     }).join('') : `<p class="muted">Tomorrow is the Festival: <b>${esc(getCard(run.festival).name)}</b>.</p>`;
     root.innerHTML = `<div class="card wide">
       <h2>The post office shop</h2>
-      <p style="text-align:center"><b id="shop-coins">${run.coins} 🪙</b>${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ''} · before day ${run.day}</p>
+      <p style="text-align:center"><b id="shop-coins">${run.coins} 🪙</b>${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ''} · before day ${run.day} · <span id="shop-pockets">${pocketsLine(run.snacks)}</span></p>
+      ${run.event?.result ? `<p class="muted" id="event-result" style="text-align:center">${esc(getEvent(run.event.id).name)}: ${esc(run.event.result)}</p>` : ''}
       <div class="stamps shop-items">${items}</div>
       <p style="text-align:center"><button class="btn small" id="reroll" ${run.coins < rerollPrice(run) ? 'disabled' : ''}>New Stamps · ${rerollPrice(run)} 🪙</button></p>
       <h3>Stamp book <span class="muted">(${bookCount(run.stamps)}${run.options.slots ? ` of ${slotsOf(run)}` : ''})</span></h3>

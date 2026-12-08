@@ -96,6 +96,16 @@ export function parcelModels(p: Prims): Record<string, Build> {
     },
     wedding_cake: (g) => { g.add(cyl(0.6, 0.35, '#fff6e6', 0.2), cyl(0.42, 0.3, '#fff1dc', 0.5), cyl(0.26, 0.26, '#fff6e6', 0.77), ball(0.08, '#f28fa5', 0.95)); },
     urgent_letter: (g, id) => { g.add(box(0.5, 0.06, 0.34, id === 'rank_letter' ? '#ffe9a8' : '#fffaf0', 0.05), ball(0.06, '#d9506a', 0.1)); },
+    // M17b surprises: a corked bottle with a rolled note, and a little iron-banded chest.
+    bottle_message: (g) => {
+      g.add(solid(new THREE.CylinderGeometry(0.11, 0.11, 0.42, 12).rotateZ(Math.PI / 2), '#7fc8a9', [0, 0.11, 0]));
+      g.add(solid(new THREE.CylinderGeometry(0.045, 0.07, 0.14, 10).rotateZ(Math.PI / 2), '#7fc8a9', [0.27, 0.11, 0]), solid(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 8).rotateZ(Math.PI / 2), '#b07a4a', [0.36, 0.11, 0]));
+      g.add(solid(new THREE.CylinderGeometry(0.06, 0.06, 0.24, 8).rotateZ(Math.PI / 2), '#f4ead0', [-0.02, 0.11, 0]));
+    },
+    treasure_chest: (g) => {
+      g.add(box(0.56, 0.3, 0.38, '#8a5a34', 0.15), solid(new THREE.CylinderGeometry(0.19, 0.19, 0.56, 12, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), '#9a6a3e', [0, 0.3, 0]));
+      g.add(box(0.06, 0.5, 0.4, '#4a4a5a', 0.25, -0.2), box(0.06, 0.5, 0.4, '#4a4a5a', 0.25, 0.2), box(0.1, 0.1, 0.42, '#e8c040', 0.3));
+    },
     rank_letter: (g, id) => { g.add(box(0.5, 0.06, 0.34, id === 'rank_letter' ? '#ffe9a8' : '#fffaf0', 0.05), ball(0.06, '#d9506a', 0.1)); },
     kitten: (g) => { g.add(box(0.5, 0.3, 0.4, '#c8a070', 0.15), ball(0.16, '#f2b880', 0.42), solid(new THREE.ConeGeometry(0.05, 0.1, 4), '#f2b880', [-0.08, 0.58, 0]), solid(new THREE.ConeGeometry(0.05, 0.1, 4), '#f2b880', [0.08, 0.58, 0])); },
     toolbox: (g) => { g.add(box(0.7, 0.35, 0.32, '#d9506a', 0.18), box(0.4, 0.06, 0.06, '#4a4a5a', 0.42)); },

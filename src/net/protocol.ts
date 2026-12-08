@@ -29,7 +29,7 @@ export interface Profile {
   /** Quests finished on earlier days (M14): which story step a townsperson offers. */
   questsDone?: string[];
   /** A round (M17, solo only; never sent by guests): the courier played, the Stamp book and skills bought. */
-  round?: { courier: string; stamps: string[]; skills: string[] };
+  round?: { courier: string; stamps: string[]; skills: string[]; snacks?: string[] };
 }
 
 export type ReliableMsg =

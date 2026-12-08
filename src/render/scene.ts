@@ -220,6 +220,36 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     return b;
   };
 
+  // Round surprises (M17b): a gold glow under special parcels, the lucky postbox, the mailbag's letters.
+  const glowMat = new THREE.MeshBasicMaterial({ color: '#ffd34d', transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
+  const glows = new Map<number, THREE.Mesh>();
+  const glowFor = (uid: number) => {
+    let g = glows.get(uid);
+    if (!g) { g = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.8, 28).rotateX(-Math.PI / 2), glowMat); scene.add(g); glows.set(uid, g); }
+    return g;
+  };
+  const postbox = new THREE.Group();
+  {
+    const red = new THREE.MeshLambertMaterial({ color: '#d9a22a', emissive: '#6a4a08' });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.1, 16), red);
+    body.position.y = 0.55;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), red);
+    cap.position.y = 1.1;
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: '#2a2420' }));
+    slot.position.set(0, 0.85, 0.31);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.0, 28).rotateX(-Math.PI / 2), glowMat);
+    ring.position.y = 0.04;
+    postbox.add(body, cap, slot, ring);
+    postbox.visible = false;
+    scene.add(postbox);
+  }
+  const letterMat = new THREE.MeshLambertMaterial({ color: '#fffaf0', emissive: '#4a4030' });
+  const letters: THREE.Mesh[] = [];
+  const letterAt = (i: number) => {
+    while (letters.length <= i) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.04, 0.28), letterMat); scene.add(m); letters.push(m); }
+    return letters[i]!;
+  };
+
   // The hand-off (M16): confetti, recipients reacting, a beat of hit-stop and a camera punch-in; render only.
   const fx = createHandoffFx(scene, makeParcel);
   let hitStop = 0;
@@ -503,7 +533,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (d < 45 && d > 2) labels.show(`spot-${sp.key}`, { x: sp.pos[0], y: sp.pos[1] + 1.7, z: sp.pos[2] }, VISIT_ICONS[sp.item], '', 'quest');
       }
       // Shop counters (M13): a sign over each; the pet shop opens with Old Town.
-      if (state.plan?.drafts) {
+      if (state.plan?.drafts && !state.plan.round) {
         const open = state.plan.open ?? [];
         for (const sh of shopDefs) {
           const d = Math.hypot(sh.counter[0] - focus.x, sh.counter[2] - focus.z);
@@ -550,9 +580,21 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       });
 
       const bob = Math.sin(time * 3) * 0.08;
+      // Parcels of an earlier day with no parcel at that uid today stay hidden.
+      const uidsToday = new Set(state.parcels.map((q) => q.uid));
+      for (const [uid, m] of parcelMeshes) {
+        if (uidsToday.has(uid)) continue;
+        m.visible = false;
+        const b = beacons.get(uid);
+        if (b) b.visible = false;
+        const g = glows.get(uid);
+        if (g) g.visible = false;
+      }
       for (const pr of state.parcels) {
         let mesh = parcelMeshes.get(pr.uid);
-        if (!mesh) { mesh = makeParcel(pr.defId); parcelMeshes.set(pr.uid, mesh); scene.add(mesh); }
+        // Uids start again each day (and each round day): a mesh left from another parcel type is rebuilt.
+        if (mesh && mesh.userData.defId !== pr.defId) { scene.remove(mesh); mesh = undefined; }
+        if (!mesh) { mesh = makeParcel(pr.defId); mesh.userData.defId = pr.defId; parcelMeshes.set(pr.uid, mesh); scene.add(mesh); }
         const a = pr.holder === null ? undefined : state.players.find((p) => p.id === pr.holder);
         const b = pr.holder2 === null ? undefined : state.players.find((p) => p.id === pr.holder2);
         mesh.visible = !pr.delivered && !(a?.ride || b?.ride);
@@ -619,6 +661,29 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           }
         }
       }
+      // Round surprises (M17b).
+      const live = state.day.phase === 'playing' ? state.surprise?.live ?? [] : [];
+      for (const pr of state.parcels) {
+        const special = Boolean(state.plan?.parcels[pr.uid]?.surprise) || live.some((h) => h.id === 'gulls' && h.uid === pr.uid);
+        const glow = special ? glowFor(pr.uid) : glows.get(pr.uid);
+        if (!glow) continue;
+        const mesh = parcelMeshes.get(pr.uid);
+        glow.visible = special && !pr.delivered && !pr.pet && !pr.bag && Boolean(mesh?.visible) && pr.holder === null;
+        if (mesh) glow.position.set(mesh.position.x, mesh.position.y + 0.06, mesh.position.z);
+        glow.scale.setScalar(1 + 0.15 * Math.sin(time * 4));
+      }
+      const box = live.find((h) => h.id === 'postbox');
+      postbox.visible = Boolean(box?.spot);
+      if (box?.spot) { postbox.position.set(box.spot.x, box.spot.y, box.spot.z); postbox.rotation.y = time * 0.6; }
+      const bag = live.find((h) => h.id === 'mailbag');
+      letters.forEach((m) => { m.visible = false; });
+      bag?.letters?.forEach((l, i) => {
+        if (bag.got?.includes(i)) return;
+        const m = letterAt(i);
+        m.visible = true;
+        m.position.set(l.x, l.y + 0.25 + Math.sin(time * 3 + i) * 0.08, l.z);
+        m.rotation.y = time * 1.5 + i;
+      });
       renderer.info.reset();
       if (post) post.render(time); else renderer.render(scene, follow.camera);
     },

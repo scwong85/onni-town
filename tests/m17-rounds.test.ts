@@ -83,7 +83,7 @@ describe('M17 rounds: the run', () => {
 
   it('settling days moves the run on; Goodwill at 0 ends it with a holiday', () => {
     const run = newRun(3, { goodwill: true, slots: true });
-    const s1 = settleDay(run, { warmth: 15, coins: 40, broken: 0, threeStars: 0, leftover: [{ defId: 'cake', recipientId: 'aino' }] });
+    const s1 = settleDay(run, { warmth: 17, coins: 40, broken: 0, threeStars: 0, leftover: [{ defId: 'cake', recipientId: 'aino' }] });
     expect(s1).toMatchObject({ day: 1, met: true, goodwill: 0 });
     expect(run.day).toBe(2);
     expect(run.coins).toBe(40 + (getCard(s1.card) as { reward: number }).reward);
@@ -237,7 +237,7 @@ describe('M17 rounds: a bot plays a whole round', () => {
     const w1 = await playDay(decent, 8);
     const o1 = dayOutcome(w1.state);
     expect(o1.warmth).toBeGreaterThanOrEqual(roundDay(decent).target);
-    const wl = await playDay(lazy, 45);
+    const wl = await playDay(lazy, 120);
     expect(dayOutcome(wl.state).warmth).toBeLessThan(roundDay(lazy).target);
     settleDay(decent, o1, w1.state.players[0]!.perks);
     decent.stamps = [...w1.state.players[0]!.stamps];
@@ -270,7 +270,7 @@ describe('M17 save v6', () => {
     };
     const s = migrate(v5);
     expect(s).toMatchObject({
-      version: 6, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
+      version: 7, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
       cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: [], town: { restored: [], day: 0 },
     });
     expect(s.run).toBeUndefined();
