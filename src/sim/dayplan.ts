@@ -50,6 +50,43 @@ export interface PlannedParcel {
   quest?: { owner: number; id: string };
   /** Goes from one region to another (M15: town to Fog Point or back): more time, a bigger tip. */
   far?: boolean;
+  /** Round days (M17): how hard it is, 1 plain to 4 nightmare; tips scale with it. */
+  tier?: number;
+}
+
+/** Tip multiple per parcel tier (M17). */
+export const TIER_TIPS = [1, 1, 1.25, 1.5, 2] as const;
+
+/** A parcel's tier (M17): 1 plain, 2 one trait, 3 two traits or far, 4 two traits, far and due. */
+export function tierOf(traits: readonly string[], far: boolean, due: boolean): number {
+  const t = traits.filter((x) => x !== 'urgent').length + (due || traits.includes('urgent') ? 1 : 0);
+  return Math.max(1, Math.min(4, 1 + t + (far ? 1 : 0) - (t >= 3 ? 1 : 0)));
+}
+
+/** What a round day (M17) asks of the planner. Plain data: comes from sim/round.ts. */
+export interface RoundDay {
+  /** Day of the round, 1–5. */
+  day: number;
+  card: string;
+  festival: string;
+  /** Warmth to reach today. */
+  target: number;
+  /** Districts where most of today's mail goes (the rest of town is still reachable). */
+  focus: string[];
+  /** Relative weight of parcels by their own tier (index 1–4). */
+  tierWeights: [number, number, number, number, number];
+  /** Parcels at dawn, and how many may wait at once during the day. */
+  dawn: number;
+  mailTarget: number;
+  /** Mail gaps are divided by this (2: twice as fast). */
+  mailPace?: number;
+  /** Only parcels with this trait today (Quiet Sunday: hot; the Wedding: fragile). */
+  onlyTrait?: string;
+  /** Share of stream mail that gets a due time. */
+  dueShare?: number;
+  /** Tips ×, and Warmth × (the Wedding counts double). */
+  tipMul?: number;
+  warmthMul?: number;
 }
 
 /** Extra seconds a stream parcel that crosses regions has before it is due (M15). */
@@ -84,6 +121,8 @@ export interface DayPlan {
    */
   stream?: PlannedParcel[];
   mailTarget?: number;
+  /** A round day (M17): the round's rules for today. Absent: the old endless days (co-op links, test days). */
+  round?: RoundDay;
 }
 
 /** Share of days each ferry visitor is in town (M14). */
@@ -105,6 +144,8 @@ export interface PlanOptions {
   /** Who brings which pet today (M13). Omitted: a solo courier brings `petKind` (default the seal pup), as before M13. */
   pets?: readonly DayPet[];
   petKind?: PetKind;
+  /** A round day (M17): every district reachable, mail focused on the card's districts, tiers by day. */
+  round?: RoundDay;
 }
 
 export interface DayPet { owner: number; kind: PetKind }
@@ -143,16 +184,20 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const angle = rng() * Math.PI * 2;
   const wind = weather === 'gale' ? { x: Math.cos(angle) * 3.5, z: Math.sin(angle) * 3.5 } : { x: 0, z: 0 };
 
-  const open = openDistricts(o.teamRank ?? MAX_RANK, level, restored);
+  const R = o.round;
+  const open = openDistricts(R ? MAX_RANK : o.teamRank ?? MAX_RANK, level, restored);
   const isOpen = (p: readonly number[]) => open.includes(districtAt(p[0]!, p[2]!));
   const shortcuts = (o.shortcuts ?? []).filter((id, i, a) => id in level.shortcuts && a.indexOf(id) === i);
   const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
   const npcs = npcDefs.filter((n) => isAvailable(n, restored) && homes.has(n.id) && isOpen(homes.get(n.id)!));
   const given = new Map<string, number>();
+  // Round days (M17): most mail is for townsfolk who live in the day card's districts.
+  const focusIds = R ? npcs.filter((n) => R.focus.includes(districtAt(homes.get(n.id)![0]!, homes.get(n.id)![2]!))).map((n) => n.id) : [];
   const recipientFor = (spawn: readonly number[], def?: ParcelDef, sender?: string): string => {
     // Project parcels (ski wax, lantern oil...) go to the person who asked for them, when they are in town.
     if (def?.requires && def.recipient && def.recipient !== sender && npcs.some((n) => n.id === def.recipient)) return def.recipient;
-    const others = npcs.filter((n) => n.id !== sender);
+    const focused = focusIds.length && rng() < 0.85 ? npcs.filter((n) => focusIds.includes(n.id)) : npcs;
+    const others = focused.filter((n) => n.id !== sender).length ? focused.filter((n) => n.id !== sender) : npcs.filter((n) => n.id !== sender);
     const far = others.filter((n) => dist2(homes.get(n.id)!, spawn) > 12 && (given.get(n.id) ?? 0) < 3);
     const pick = (far.length ? far : others)[Math.floor(rng() * (far.length || others.length))]!;
     given.set(pick.id, (given.get(pick.id) ?? 0) + 1);
@@ -201,11 +246,14 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     const spawn: [number, number, number] = s?.spawn ?? [8 + id * 1.2, 0, -9];
     parcels.push({ defId: 'rank_letter', recipientId: recipientFor(spawn, def, s?.id), spawn, forPlayer: id, ...(s ? { senderId: s.id } : {}) });
   }
-  const pool = parcelDefs.filter((d) => d.weight > 0 && !d.special && isAvailable(d, restored));
+  const allMail = parcelDefs.filter((d) => d.weight > 0 && !d.special && isAvailable(d, restored));
+  const themed = R?.onlyTrait ? allMail.filter((d) => (d.traits as readonly string[]).includes(R.onlyTrait!)) : allMail;
+  const pool = themed.length ? themed : allMail;
+  const weightOf = (x: ParcelDef) => x.weight * (R ? R.tierWeights[tierOf(x.traits, false, false)] ?? 0.05 : 1) + (R ? 0.01 : 0);
   const count = new Map<string, number>();
   const draw = (defs: ParcelDef[]) => {
     const ok = defs.filter((d) => (count.get(d.id) ?? 0) < 2);
-    const d = pickWeighted(rng, ok.length ? ok : defs, (x) => x.weight);
+    const d = pickWeighted(rng, ok.length ? ok : defs, weightOf);
     count.set(d.id, (count.get(d.id) ?? 0) + 1);
     return d;
   };
@@ -215,14 +263,20 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     const spawn = s?.spawn ?? fallback();
     const to = recipientFor(spawn, d, s?.id);
     const home = homes.get(to)!;
+    const far = regionAt(spawn[0], spawn[2]) !== regionAt(home[0]!, home[2]!);
+    // Round days: an urgent parcel is due at noon; some others get a due time too (later days).
+    const due = d.traits.includes('urgent') ? 0.5 : R && rng() < (R.dueShare ?? 0) ? 0.55 + rng() * 0.3 : undefined;
     parcels.push({
       defId: d.id, recipientId: to, spawn, ...(s ? { senderId: s.id } : {}),
-      ...(d.traits.includes('urgent') ? { due: 0.5 } : {}),
-      ...(regionAt(spawn[0], spawn[2]) !== regionAt(home[0]!, home[2]!) ? { far: true } : {}),
+      ...(due !== undefined ? { due } : {}),
+      ...(far ? { far: true } : {}),
+      ...(R ? { tier: tierOf(d.traits, far, due !== undefined) } : {}),
     });
   };
-  for (let i = 0; i < scale.duo; i++) add(draw(duos), () => duoSpots[di++ % duoSpots.length]!);
-  for (let i = 0; i < scale.parcels - scale.duo; i++) add(draw(singles), () => spots[si++ % spots.length]!);
+  const duoCount = R ? (R.day >= 2 && duos.length && !R.onlyTrait ? 1 : 0) : scale.duo;
+  const total = R ? R.dawn : scale.parcels;
+  for (let i = 0; i < duoCount; i++) add(draw(duos), () => duoSpots[di++ % duoSpots.length]!);
+  for (let i = 0; i < total - duoCount; i++) add(draw(singles), () => spots[si++ % spots.length]!);
   return {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
     goldenFraction: event === 'lanterns' ? GOLDEN_FRACTION * 2 : GOLDEN_FRACTION,
@@ -230,8 +284,9 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     pets: o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : [],
     open, shortcuts,
     schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
-    stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes),
-    mailTarget: 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
+    stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0 } : undefined),
+    mailTarget: R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
+    ...(R ? { round: { ...R, focus: [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
   };
 }
 
@@ -242,6 +297,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
 function planStream(
   seed: number, players: number, pool: readonly ParcelDef[], inTown: readonly string[],
   placements: ReadonlyMap<string, { handoff?: readonly (readonly number[])[] }>, homes: ReadonlyMap<string, readonly number[]>,
+  /** Round days (M17): focused recipients, tier weights and the share of mail with a due time. */
+  r?: { focus: readonly string[]; weightOf: (d: ParcelDef) => number; dueShare: number },
 ): PlannedParcel[] {
   const regionOf = (id: string | undefined) => { const h = homes.get(id ?? 'halla_post'); return h ? regionAt(h[0]!, h[2]!) : null; };
   const rng = mulberry32(hashSeed(seed, 0x57e4));
@@ -250,22 +307,25 @@ function planStream(
   let lastTo = '';
   const n = 30 + 15 * players;
   for (let i = 0; i < n; i++) {
-    let d = pickWeighted(rng, pool, (x) => x.weight * (x.size === 'duo' ? 0.4 : 1));
-    if (d.size === 'duo' && players === 1 && rng() < 0.5) d = pickWeighted(rng, pool.filter((x) => x.size !== 'duo'), (x) => x.weight);
+    const w = r?.weightOf ?? ((x: ParcelDef) => x.weight);
+    let d = pickWeighted(rng, pool, (x) => w(x) * (x.size === 'duo' ? 0.4 : 1));
+    if (d.size === 'duo' && players === 1 && rng() < 0.5 && pool.some((x) => x.size !== 'duo')) d = pickWeighted(rng, pool.filter((x) => x.size !== 'duo'), w);
     // From its usual senders when one is in town, else anyone (or the mail boat, a third of the time).
     const usual = (d.senders ?? []).filter((id) => senders.includes(id));
     const from = usual.length && rng() < 0.7 ? usual[Math.floor(rng() * usual.length)]! : rng() < 0.33 ? undefined : senders[Math.floor(rng() * senders.length)];
     const fixed = d.requires && d.recipient && inTown.includes(d.recipient) && d.recipient !== from ? d.recipient : undefined;
-    const choices = inTown.filter((id) => id !== from && id !== lastTo);
+    const near = r && r.focus.length && rng() < 0.85 ? inTown.filter((id) => r.focus.includes(id)) : inTown;
+    const choices = near.filter((id) => id !== from && id !== lastTo).length ? near.filter((id) => id !== from && id !== lastTo) : inTown.filter((id) => id !== from && id !== lastTo);
     const to = fixed ?? choices[Math.floor(rng() * choices.length)] ?? inTown[0]!;
     lastTo = to;
     const urgent = d.traits.includes('urgent');
     // Mail with no sender comes off the mail boat at the post office.
     const far = regionOf(from) !== regionOf(to);
-    const dueIn = urgent ? 150 : rng() < 0.25 ? 180 + Math.floor(rng() * 4) * 30 : undefined;
+    const dueIn = urgent ? 150 : rng() < (r ? r.dueShare : 0.25) ? 180 + Math.floor(rng() * 4) * 30 : undefined;
     out.push({
       defId: d.id, recipientId: to, spawn: [0, 0, 0], streamed: true, ...(from ? { senderId: from } : {}),
       ...(dueIn ? { dueIn: dueIn + (far ? FAR_DUE_SECONDS : 0) } : {}), ...(far ? { far: true } : {}),
+      ...(r ? { tier: tierOf(d.traits, far, Boolean(dueIn)) } : {}),
     });
   }
   return out;
