@@ -109,6 +109,8 @@ Each courier has:
 - a **starting kit**;
 - about **12 Stamps of their own** in the shop.
 
+**Pets:** every courier can bring **one pet**, bought in the shop or swapped there for another. Only Wilma brings several. The pet harness gear is dropped: a second pet is Wilma's alone.
+
 ### Ronja, the Postie (the all-rounder; unlocked at start)
 - **Signature:**
   - *First-class*: every 3rd delivery in a chain gets +1 star (up to 3).
@@ -137,7 +139,7 @@ Each courier has:
 
 ### Wilma, the Shepherd (pet tamer)
 - **Signature:**
-  - She brings **all 4 pet slots from the start**.
+  - She is the only courier with more than one pet: **4 pet slots from the start** (everyone else has 1).
   - New: she can **send a pet** with a parcel to its recipient (a command). The pet delivers on its own.
 - **Drawback:** she can't carry anything heavy in her own hands, and walks 10% slower.
 - **Kit:** corgi, pet whistle.
@@ -167,7 +169,7 @@ Each courier has:
 - **Signature:**
   - Glide, double jump, wall kick and gale dash from the start.
   - *Drop-off*: let go of a parcel mid-air above the recipient, and it is delivered.
-- **Drawback:** she carries one parcel only. No satchel, no pets.
+- **Drawback:** she carries one parcel only, and has no satchel. Like everyone but Wilma, she can bring one pet, so a pelican or corgi is her way to carry a second parcel.
 - **Kit:** all movement verbs, Wax On.
 - **Her Stamps:**
   - *Updraft:* every delivery launches you into the air.
@@ -318,6 +320,7 @@ Agreed with the user:
 - **Old saves:** start fresh. Save v6 replaces v5, and the old save is dropped with a one-time notice. `migrate.ts` records v5 → fresh, so the rule "a migration for every schema change" still holds.
 - **Names and playstyles:** keep Ronja, Kai, Wilma, Bruno and Siri as written.
 - **Co-op:** not planned now.
+- **Pets:** every courier brings one pet; only Wilma brings several (agreed after review).
 - **Next:** M16 Hand-off effect first.
 
 ## Questions for review (answered above)
