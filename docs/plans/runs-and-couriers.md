@@ -230,6 +230,81 @@ Each courier has:
 - **Next day:** you pick it here from 2 day cards.
 - **Pets and gear last the round.** They are no longer owned for good; the courier's kit replaces that.
 
+## 5b. Rare parcels and random events
+
+The user asked for difficult deliveries that can grant rare Stamps, and for more random events. These follow Slay the Spire's elites (optional risk for a better reward) and its "?" rooms (choices with trade-offs).
+
+Every rare parcel and event is seeded, so the same seed gives the same round. Odds rise with the day number and ascension. A *pity rule* keeps them coming: each day without a rare parcel raises tomorrow's odds.
+
+### Rare parcels (hard deliveries, rare rewards)
+They glow and show on the map. All of them are optional: return to sender any time, with no penalty beyond the time spent.
+
+| Parcel | How often | What makes it hard | Reward (at 2+ stars) |
+|---|---|---|---|
+| **Gold-seal parcel** | ~1 a day from day 2 | tier 4: two traits, far, due soon | choose 1 of 3 **rare Stamps** (courier and common rares you've unlocked) |
+| **Black-seal parcel** | ~1 a round, more at high ascension | three traits, a different district, a 40 s due time, and the recipient wanders | choose 1 of 2 **Keepsakes** |
+| **Chain-lock parcel** | appears only at chain ×2.0, vanishes if the chain breaks | delivering it without breaking the chain | **upgrade** a Stamp (Stamp+) |
+| **Mystery parcel** (from the design doc) | ~1 in 3 days | no address: ask townsfolk for clues | a random roll: a rare Stamp, a Snack, coins, or **Junk Mail** (below) |
+| **Courier challenge** | 1 per round, per courier | built for that courier | that courier's rarest Stamp, or an early unlock of a locked one |
+
+The courier challenges:
+
+| Courier | Challenge |
+|---|---|
+| Ronja | a registered letter that must arrive at 100% condition |
+| Kai | throw it through the bell-tower arch to the far side |
+| Wilma | herd three lost lambs home with your pets |
+| Bruno | a grand piano, solo |
+| Siri | a message to the top of Fog Point light, without touching the ground |
+
+**Junk Mail:** Slay the Spire's curses, played for laughs. A junk Stamp takes a slot (when slots are on) with a small, silly drawback. The shop removes it, or a later event can turn it good.
+
+| Junk Stamp | Drawback |
+|---|---|
+| *Chain Letter* | break your chain and a gull follows you |
+| *Wet Socks* | walk 5% slower |
+| *Pen Pal* | someone keeps writing; a letter to deliver appears every minute, worth nothing |
+| *Sticky Stamp* | the first parcel you pick up each day can't be thrown |
+
+### Happenings during the day (short, surprising, 20–40 s)
+About 1–2 a day, more on later days. Each is announced by a sound and a banner.
+
+| Happening | What happens |
+|---|---|
+| **Gull heist** | a gull snatches a parcel; chase it. Catch it for coins, or lose a star |
+| **Rival courier** | Speedy Svante, a recurring cocky rival, races you for one parcel. Win for a rare Stamp; he gloats if you lose. He gets faster with ascension |
+| **Mailbag burst** | six letters scatter across the square: a scramble, each worth a little |
+| **Rainbow** | the next 3 deliveries get +1 star |
+| **Sudden downpour** | hot parcels cool and umbrellas glide further |
+| **Parade** | it crosses the square, blocking the way; deliveries along its route tip double |
+| **Lucky postbox** | a glowing postbox appears; post a letter in it and the next Stamp offer is all rares |
+| **Lost tourist** | walk them to a landmark for a Snack |
+| **Message in a bottle** | it washes ashore and someone in town wants it: a surprise delivery with a story |
+| **Stampede** | the goats got out: everything on four legs runs through Old Town |
+| **Photo op** | the mayor poses at the fountain; deliver in frame for an album postcard |
+
+### Events between days (choices with trade-offs)
+Sometimes the shop screen opens with an encounter card first. Each has 2–3 choices, and some cost something:
+
+| Event | Choices |
+|---|---|
+| **The fortune teller** | pay coins to see tomorrow's day cards and the Festival's twist |
+| **Night market** | trade a Stamp for a random one of higher rarity |
+| **The old postmaster's ghost** | lose some Goodwill for a Keepsake, or leave politely |
+| **A stray at the door** | adopt it (it replaces your pet, or joins Wilma's pack), or feed it for a Snack |
+| **Sauna card game** | bet coins, double or nothing (seeded) |
+| **The stamp collector** | sell a Stamp for many coins |
+| **Veikko's workbench** | upgrade a Stamp for free, but it gains a random quirk (good or junk) |
+| **Hilda's letter** (story) | take on tomorrow's favour with a known reward |
+| **Treasure map** | tomorrow, a hidden parcel spot is marked on the map |
+| **A chain letter** | promise a 3-link chain tomorrow: keep it for a rare Stamp, break it for Junk Mail |
+
+### Where these land in the milestones
+- **M17 (rounds):** gold-seal parcels, about 6 happenings and about 6 between-day events.
+- **M18 (couriers):** courier challenge parcels.
+- **M19 (ascension):** black-seal parcels and Keepsakes, Junk Mail, the rival courier, and the rest of the events.
+- **M20 (album):** pages for events seen, rare parcels delivered and the rival's record.
+
 ## 6. The album
 
 A new screen from the title menu. It persists across all rounds.
