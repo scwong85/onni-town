@@ -78,7 +78,7 @@ export interface RoundDay {
   /** Parcels at dawn, and how many may wait at once during the day. */
   dawn: number;
   mailTarget: number;
-  /** Mail gaps are divided by this (2: twice as fast). */
+  /** Mail gaps are multiplied by this (0.5: twice as fast). */
   mailPace?: number;
   /** Only parcels with this trait today (Quiet Sunday: hot; the Wedding: fragile). */
   onlyTrait?: string;

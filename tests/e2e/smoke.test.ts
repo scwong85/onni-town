@@ -587,7 +587,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-    await page.goto(`${BASE}?seed=12&day=60&touch=1`);
+    await page.goto(`${BASE}?seed=12&day=60&touch=1&mode=endless`);
     await page.waitForFunction(() => (window as any).__onni);
     await page.tap('#start-day');
     await page.waitForSelector('#pad-jump', { state: 'visible' });
