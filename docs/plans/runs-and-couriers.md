@@ -307,7 +307,20 @@ This needs no change to the rules, so it fits before the rework and carries over
    - Parcels, favours, Stamps and combos, courier records.
    - The album also starts recording in M17, so no data is lost before its screen exists.
 
-## Questions for review
+## Review
+Agreed with the user:
+- **Losing:** a game option, chosen when a run starts.
+  - *Goodwill*: run health; the round can end early, and ascension rises only on a full win.
+  - *Relaxed*: score only; always 5 days, and a score threshold raises ascension.
+- **Old progression:** folded into the meta (the proposal in section 8). Rank is removed. Round wins restore places, which add day cards and Festivals. Quests become favours and Festival story events.
+- **Map per day:** the day card concentrates mail in 2–3 neighbouring districts. Regions come from specific cards.
+- **Couriers:** all five are open from the start. Unlocks come from Stamps and ascension only. The courier-unlock line in section 3 no longer applies.
+- **Old saves:** start fresh. Save v6 replaces v5, and the old save is dropped with a one-time notice. `migrate.ts` records v5 → fresh, so the rule "a migration for every schema change" still holds.
+- **Names and playstyles:** keep Ronja, Kai, Wilma, Bruno and Siri as written.
+- **Co-op:** not planned now.
+- **Next:** M16 Hand-off effect first.
+
+## Questions for review (answered above)
 1. **Losing:** Goodwill as run health (the round can end early), or a softer score-only round (no early end, the score decides the ascension unlock)?
 2. **Old progression:** fold restoration, friendships and story quests into the meta (proposed), or drop them for a clean roguelite?
 3. **Map per day:** mail concentrated in the day card's districts (proposed), the whole town every day, or a Spire-style route map choosing districts?
