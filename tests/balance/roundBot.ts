@@ -12,7 +12,7 @@ import { PacedBot, roundWorld, SKILLS, type DayStats, type Ranking, type Skill }
 
 export interface DayRecord {
   day: number; card: string; warmth: number; target: number; met: boolean; deliveries: number; coins: number; goodwill: number;
-  goodwillAfter: number; broken: number; leftover: number; idle: number; peakWaiting: number; spent: number; book: number; pages: number;
+  goodwillAfter: number; broken: number; leftover: number; idle: number; peakWaiting: number; spent: number; book: number; pages: number; slots: number;
   black: boolean; seal: boolean;
 }
 
@@ -104,7 +104,7 @@ export async function playRound(courier: string, level: number, skill: Skill, se
     const st: DayStats = bot.stats;
     const d: DayRecord = {
       day, card, warmth: o.warmth, target, met: sm.met, deliveries: o.deliveries ?? 0, coins: sm.coins, goodwill: sm.goodwill, goodwillAfter: run.goodwill,
-      broken: o.broken, leftover: o.overdue ?? 0, idle: st.idle, peakWaiting: st.peakWaiting, spent: 0, book: run.stamps.length, pages: bookPages(run.stamps),
+      broken: o.broken, leftover: o.overdue ?? 0, idle: st.idle, peakWaiting: st.peakWaiting, spent: 0, book: run.stamps.length, pages: bookPages(run.stamps), slots: slotsOf(run),
       black: Boolean(plan.surprises?.black), seal: Boolean(plan.surprises?.seal),
     };
     rec.days.push(d);

@@ -51,13 +51,13 @@ if (rounds.length) {
 
   line('## Days (typical player, A0, all couriers)');
   line();
-  line('| Day | Target met | Warmth / target | Deliveries | Coins earned | Coins spent | Goodwill change | Goodwill after | Left waiting | Broken | Most waiting | Idle s | Book pages |');
+  line('| Day | Target met | Warmth / target | Deliveries | Coins earned | Coins spent | Goodwill change | Goodwill after | Late mail left again | Broken | Most waiting | Idle s | Book pages / slots (before the shop) |');
   line('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   const days = goodwill.filter((r) => r.level === 0 && r.skill === 'typical').flatMap((r) => r.days);
   for (let d = 1; d <= 5; d++) {
     const ds = days.filter((x) => x.day === d);
     if (!ds.length) continue;
-    line(`| ${d} | ${pct(mean(ds.map((x) => (x.met ? 1 : 0))))} | ${r1(mean(ds.map((x) => x.warmth)))} / ${r1(mean(ds.map((x) => x.target)))} | ${r1(mean(ds.map((x) => x.deliveries)))} | ${Math.round(mean(ds.map((x) => x.coins)))} | ${Math.round(mean(ds.map((x) => x.spent)))} | ${r1(mean(ds.map((x) => x.goodwill)))} | ${r1(mean(ds.map((x) => x.goodwillAfter)))} | ${r1(mean(ds.map((x) => x.leftover)))} | ${r1(mean(ds.map((x) => x.broken)))} | ${r1(mean(ds.map((x) => x.peakWaiting)))} | ${Math.round(mean(ds.map((x) => x.idle)))} | ${r1(mean(ds.map((x) => x.pages)))} |`);
+    line(`| ${d} | ${pct(mean(ds.map((x) => (x.met ? 1 : 0))))} | ${r1(mean(ds.map((x) => x.warmth)))} / ${r1(mean(ds.map((x) => x.target)))} | ${r1(mean(ds.map((x) => x.deliveries)))} | ${Math.round(mean(ds.map((x) => x.coins)))} | ${Math.round(mean(ds.map((x) => x.spent)))} | ${r1(mean(ds.map((x) => x.goodwill)))} | ${r1(mean(ds.map((x) => x.goodwillAfter)))} | ${r1(mean(ds.map((x) => x.leftover)))} | ${r1(mean(ds.map((x) => x.broken)))} | ${r1(mean(ds.map((x) => x.peakWaiting)))} | ${Math.round(mean(ds.map((x) => x.idle)))} | ${r1(mean(ds.map((x) => x.pages)))} / ${r1(mean(ds.map((x) => x.slots ?? NaN)))} |`);
   }
   line();
   line('## Days by level (typical player, all couriers): target met');

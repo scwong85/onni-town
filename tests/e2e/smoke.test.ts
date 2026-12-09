@@ -1331,10 +1331,10 @@ describe('M17 rounds', () => {
     // Reload on the results: the run resumes in the shop.
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
+    // Give the courier coins to spend (before the shop draws its buttons), then buy the first Stamp, reroll and pick the second card.
+    await page.evaluate(() => { const o = (window as any).__onni; o.run().coins = 500; });
     await page.click('#continue-run');
     await page.waitForSelector('#round-shop');
-    // Give the courier coins to spend, then buy the first Stamp, reroll and pick the second card.
-    await page.evaluate(() => { const o = (window as any).__onni; o.run().coins = 500; });
     await page.click('#reroll');
     await page.click('#buy-0');
     const bought = await runOf(page);

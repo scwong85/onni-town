@@ -11,6 +11,6 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
   for (let d = 1; d <= 5; d++) {
     const ds = ok.flatMap((r) => r.days.filter((x) => x.day === d));
     if (!ds.length) continue;
-    console.log(`  day ${d} (${ds.length}): met ${Math.round(100 * avg(ds.map((x) => (x.met ? 1 : 0))))}%  warmth ${f1(avg(ds.map((x) => x.warmth)))}/${f1(avg(ds.map((x) => x.target)))}  gw ${f1(avg(ds.map((x) => x.goodwill)))} → ${f1(avg(ds.map((x) => x.goodwillAfter)))}  stale ${f1(avg(ds.map((x) => x.leftover)))}  coins ${Math.round(avg(ds.map((x) => x.coins)))}`);
+    console.log(`  day ${d} (${ds.length}): met ${Math.round(100 * avg(ds.map((x) => (x.met ? 1 : 0))))}%  warmth ${f1(avg(ds.map((x) => x.warmth)))}/${f1(avg(ds.map((x) => x.target)))}  gw ${f1(avg(ds.map((x) => x.goodwill)))} → ${f1(avg(ds.map((x) => x.goodwillAfter)))}  stale ${f1(avg(ds.map((x) => x.leftover)))}  coins ${Math.round(avg(ds.map((x) => x.coins)))} spent ${Math.round(avg(ds.map((x) => x.spent)))}  book ${f1(avg(ds.map((x) => x.book)))} pages ${f1(avg(ds.map((x) => x.pages)))}/${f1(avg(ds.map((x) => x.slots ?? NaN)))}`);
   }
 }
