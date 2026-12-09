@@ -200,6 +200,47 @@ body.touch #pockets { top:128px; } body.touch #live { top:174px; } body.touch #h
 #prompt .seal { color:#a8740c; font-weight:600; font-size:13px; }
 .screen .event-card { text-align:center; } .screen .event-card .choices { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0; }
 .screen .pocket { font-size:18px; margin:0 2px; }
+/* ---- Graphics PR 3: the phone HUD. Three rows at the top, inside the safe area, and the prompt by the thumb:
+   row 1: the round bar (left), coins and the sun clock (right); row 2: the book chip and merged-note counter (left),
+   the ticker (centre), what is on now (right); row 3: the delivery chip (right), which opens into a drawer.
+   The prompt sits above the action pads. Nothing covers the middle of the screen, where the courier is. */
+#toast.critical { background:#fff3c4; box-shadow:inset 0 0 0 2px #e0a030; color:#5a3d12; }
+#notify-count, #book-chip { display:none; }
+body.touch { --st:env(safe-area-inset-top); --sl:env(safe-area-inset-left); --sr:env(safe-area-inset-right); --sb:env(safe-area-inset-bottom); }
+body.touch #round-bar, body.touch.round #round-bar { left:calc(8px + var(--sl)); top:calc(4px + var(--st)); transform:none; font-size:12px; padding:3px 10px; }
+body.touch #round-bar .bar { width:56px; }
+body.touch #hud-clock { transform:scale(.56); transform-origin:top right; top:calc(2px + var(--st)); right:calc(6px + var(--sr)); }
+body.touch #purse { top:calc(4px + var(--st)); right:calc(64px + var(--sr)); font-size:12px; padding:2px 8px; min-width:0; }
+body.touch #purse .chain { font-size:11px; margin-top:0; }
+body.touch #day-info, body.touch #happening { display:none !important; }
+body.touch #toast, body.touch.round #toast { top:calc(38px + var(--st)); max-width:min(52vw, 440px); font-size:13px; padding:4px 12px; border-radius:10px; transform:translate(-50%, -6px); transition:opacity .15s, transform .15s;
+  overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+body.touch #toast.show { transform:translate(-50%, 0); }
+body.touch.reduce-motion #toast { transform:translateX(-50%); transition:opacity .2s; }
+body.touch #book-chip { left:calc(8px + var(--sl)); top:calc(38px + var(--st)); background:var(--card); border-radius:10px; padding:3px 10px; font-size:13px; z-index:11; pointer-events:auto; cursor:pointer; box-shadow:0 2px 8px rgba(51,65,92,.18); }
+body.touch #notify-count { left:calc(66px + var(--sl)); top:calc(38px + var(--st)); background:var(--card); color:#c0506a; border-radius:10px; padding:3px 9px; font-size:12px; font-weight:700; z-index:11; pointer-events:none; }
+body.touch #notify-count.show { display:block; }
+body.touch #stamps:not(.open) { display:none !important; }
+body.touch #stamps.open { top:calc(70px + var(--st)); left:calc(8px + var(--sl)); max-width:min(60vw, 420px); z-index:15; pointer-events:auto; }
+body.touch #live { top:calc(38px + var(--st)); right:calc(8px + var(--sr)); max-width:22vw; max-height:28px; overflow:hidden; white-space:nowrap; }
+body.touch #live .chip { font-size:11px; padding:2px 7px; }
+body.touch #deliveries { top:calc(72px + var(--st)); right:calc(8px + var(--sr)); width:auto; max-width:min(320px, 46vw); padding:4px 10px; font-size:12px; pointer-events:auto; }
+body.touch #deliveries .chip-head { cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; font-weight:600; }
+body.touch #deliveries .chip-head i { display:inline-block; font-style:normal; color:var(--accent, #c77a1c); }
+body.touch #deliveries .chip-head .due { color:#d9506a; } body.touch #deliveries .caret { opacity:.6; margin-left:2px; }
+body.touch #deliveries:not(.open) .row, body.touch #deliveries:not(.open) .help { display:none; }
+body.touch #deliveries.open { max-height:calc(100vh - 72px - 200px - var(--st) - var(--sb)); overflow:auto; }
+body.touch #deliveries .row { min-height:36px; } body.touch #deliveries .ret { width:30px; height:30px; font-size:14px; }
+body.touch #deliveries .help { font-size:11px; margin-top:2px; }
+body.touch #prompt { left:auto; right:calc(14px + var(--sr)); top:auto; bottom:calc(182px + var(--sb)); transform:none; max-width:240px; font-size:13px; text-align:left; padding:6px 12px; }
+body.touch #pockets { top:auto; bottom:calc(16px + var(--sb)); right:calc(244px + var(--sr)); }
+body.touch #charge { top:calc(110px + var(--st)); }
+body.touch.drafting #prompt { display:none !important; }
+body.touch #draft { top:calc(104px + var(--st)); gap:6px; max-width:calc(100vw - 16px - var(--sl) - var(--sr)); flex-wrap:nowrap; }
+body.touch #draft .title { position:absolute; top:-26px; left:50%; transform:translateX(-50%); width:max-content; font-size:13px; padding:2px 10px; }
+body.touch #draft .stamp { width:min(150px, 22vw); padding:6px 8px; font-size:12px; }
+body.touch #draft .stamp .tags { display:none; }
+body.touch.drawer-open #prompt { display:none !important; } body.touch #deliveries.open { z-index:17; }
 `;
 
 export function injectStyles(): void {

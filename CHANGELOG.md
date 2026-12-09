@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-09 — Graphics PR 3: mobile HUD
+On a phone the HUD keeps to the edges, so the middle of the screen, where the courier is, stays clear.
+- **Layout on touch:**
+  - Top row: the round bar on the left; the purse and the clock on the right.
+  - Second row: a 📖 book chip and the note counter on the left, the ticker in the middle (two lines at most), live chips on the right.
+  - The deliveries list is a chip (📦 count · next name, arrow, distance). Tapping it opens a drawer; tapping a row follows that parcel. The drawer closes itself after 5 s, or when nothing is left to carry.
+  - The action prompt sits above the pads and steps aside while a pick or the drawer is open. The dawn pick is one compact row.
+  - Everything respects the safe-area insets.
+- **Notifications queue by priority** (new `src/ui/notify.ts`):
+  - Critical (seals, the gull, running late) comes first. Normal comes next. Low (pet finds, quest steps, mail, friendship) comes last.
+  - While others wait, a note gives way after 1.5 s (a critical note only to another critical note), so a busy moment doesn't fall behind.
+  - At most 3 wait. On a phone, low notes of a kind fold into a counter (♥ +2, ✉ +3) instead of queueing, and asides are trimmed.
+  - Desktop shows the same notes in the same order, untrimmed.
+- **Tests:**
+  - New `tests/notify.test.ts`.
+  - A new phone e2e runs at 844×390 and 667×375 with three parcels. It checks that the toast, prompt, deliveries, pads, purse and book chip don't overlap and keep the centre clear. It fires six notes and checks their order and counter, then opens the drawer and follows a row.
+  - The M10 phone test opens the drawer to read its help line.
+
 ## 2026-12-09 — Graphics PR 2: props in the right place
 - **Nothing stands in the way any more.** Changes in `tools/layout.py`, which regenerates `town.json`, `fogpoint.json` and `testIsland.json`:
   - The lamps in the middle of the hill stairs and the cliffs gate paths now stand beside them.

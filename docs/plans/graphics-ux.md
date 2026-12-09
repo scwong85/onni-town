@@ -4,11 +4,12 @@
 
 **Status:**
 - **PR 1 (mobile controls):** built, PR #31.
-- **PR 2 (props in the right place):** built. The owner questions it touches were settled with the recommended answers:
+- **PR 2 (props in the right place):** built, PR #33. The owner questions it touches were settled with the recommended answers:
   - Promenade: wall lanterns, no move.
   - Lantern night: lanterns on the cliffs path and the canal's far bank.
   - Harbour test blocks: dressed as a woodpile and a hay stack.
-- **PRs 3–10:** not started.
+- **PR 3 (mobile HUD):** built. Phones get the edge layout, the notification queue with priorities, the book chip and the delivery chip with its drawer.
+- **PRs 4–10:** not started.
 
 This plan covers five areas the owner asked about:
 
