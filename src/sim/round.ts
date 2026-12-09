@@ -31,7 +31,10 @@ export interface CourierDef {
   id: string; name: string; title: string; color: string; soft: string; icon: string;
   blurb: string; signature: string; drawback: string; kit: string[];
   /** Render only (render/character.ts). */
-  look: Record<string, unknown>;
+  look: {
+    coat: string; trim?: string; scarf?: string; hair?: string; skin?: string; hairStyle?: string; figure?: 'f' | 'm'; skirt?: string;
+    hat?: { id: string; colors: string[] }; extras?: { id: string; color?: string }[]; build?: number; height?: number; props?: string[]; noBag?: boolean;
+  };
   anim: string;
   pet?: PetKind;
   challenge: { parcel: string; goal: string; distance?: number; height?: number };

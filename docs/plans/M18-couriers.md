@@ -170,4 +170,32 @@ These come later:
 - **Playwright:** the new-run courier picker starts a round as Kai, the day starts, and the HUD wears Kai's colour. A smoke screenshot of the five couriers side by side, in a dev gallery (`?couriers=1`).
 
 ## As built
-(filled in at the end)
+
+Built as planned, in one go. Differences and details:
+
+- **Sim:** the signatures and all 41 courier Stamps are new `Perks` stats (`sim/stamps.ts`), applied in `sim/world.ts`, `sim/parcels.ts`, `sim/carry.ts` and `sim/players.ts`.
+  - `throwVelocity` (world.ts) is shared by the sim and the renderer's aim arc.
+  - Bruno's throw cap allows for the release height (about 1.2 m), so a throw lands within 3 m.
+  - `courierOptsFor` gives the sim and the HUD's prompts the same pick-up rules.
+- **Stamps a courier can't use are never offered:** `requires: 'glide' | 'sled' | 'satchel'`. Tailwind, Wax On and Kite String need a glide; Ronja's satchel Stamps need a satchel.
+- **Challenge day:** drawn from its own seed (`hashSeed(seed, 0xc4a1)`), so the run's other draws are unchanged.
+- **Looks (`render/character.ts`):**
+  - Props sit on the rig's own parts: Kai's mitt, wristband and ball; Wilma's crook and shawl; Bruno's gloves and lifting belt; Siri's long scarf and knee pads.
+  - Siri's satchel is hidden, and her glider wings open where the umbrella would.
+  - Wilma wears a headscarf rather than the straw hat. From the game's camera, the straw hat hid her face.
+- **Animation (`render/animator.ts`):** each courier has a gait (cadence, bob, lean, stride, arm swing, sway) and an idle that blends in after 1.2 s standing still.
+  - Kai: tosses a ball; winds up while charging a throw; reaches up in the air.
+  - Wilma: sways; whistles every few seconds.
+  - Bruno: dips on each footfall, arms wide; stretches.
+  - Siri: leans into a springy run; bounces on her toes; somersaults on an air jump; glides arms out.
+- **Drawn as planned:** the stack on Bruno's hands sways as he walks. A pet on an errand wears a 📨 label with the recipient's name. The challenge parcel's glow is in its courier's colour.
+- **Not built:**
+  - Siri's parachute puff. A drop-off shows the usual confetti and the "Special delivery from above!" line.
+  - The `?couriers=1` gallery. The Playwright test screenshots the courier picker and a Kai round instead.
+- **UI:**
+  - The new-run picker remembers the last courier in `localStorage` (`onni.courier`), not in the save.
+  - The title lists the best line of each courier played.
+  - The briefing names the courier and shows the signature, and the challenge on its day.
+  - Prompts: stacking, Send, Air Mail and Drop-off. Toasts: a pet sent off, a scattered stack, a challenge done or missed. A 🐾 touch button shows for couriers who can send.
+  - A pet's errand shows "Good dog!" for the corgi and "Good {pet}!" for other pets.
+

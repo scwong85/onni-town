@@ -392,11 +392,11 @@ async function boot() {
     }), 'title');
     if (notice) { const { notice: _n, ...rest } = save; persist(rest); }
   };
-  const newRunScreen = () => show(showNewRun((options, seed) => {
-    run = newRun(seed ?? Math.floor(Math.random() * 2 ** 31), options, 'ronja', save.town.restored, save.meta.stampsUnlocked);
+  const newRunScreen = () => show(showNewRun((options, seed, courier) => {
+    run = newRun(seed ?? Math.floor(Math.random() * 2 ** 31), options, courier, save.town.restored, save.meta.stampsUnlocked);
     saveRun();
     dawn();
-  }, toTitle), 'title');
+  }, toTitle, save), 'title');
   const dawn = () => {
     const r = run!;
     if (r.dawnPick) show(showDawnPick(r, (i) => { takeDawnPick(r, i); saveRun(); dawn(); }));
@@ -524,7 +524,7 @@ async function boot() {
     if (touchUi) {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
-      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash) });
+      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), send: Boolean(k?.petSend) && Boolean(state.pets?.some((x) => x.owner === session.localId)) });
     }
     renderer.setChainGlow(hud.chainFull);
     music.setSwell(hud.chainFull && state.day.phase === 'playing');

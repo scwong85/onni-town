@@ -1,18 +1,20 @@
 import flourishData from '../data/flourishes.json';
-import { getNpcDef, getParcelDef } from '../sim/content';
+import { getNpcDef, getParcelDef, getPetDef } from '../sim/content';
 import type { DeliveryRecord } from '../sim/world';
 import { flourishPip, stampThunk } from './audio';
 
-interface FlourishDef { id: string; text: string; textCold?: string; textUrgent?: string; textToVillage?: string }
+interface FlourishDef { id: string; text: string; textCold?: string; textUrgent?: string; textToVillage?: string; textOther?: string }
 const FLOURISHES = (flourishData as { flourishes: FlourishDef[] }).flourishes;
 
 /** The line a flourish shows for this delivery (M16). */
-export function flourishText(id: string, r: Pick<DeliveryRecord, 'defId' | 'npcId' | 'streak'>): string {
+export function flourishText(id: string, r: Pick<DeliveryRecord, 'defId' | 'npcId' | 'streak'> & { pet?: DeliveryRecord['pet'] }): string {
   const f = FLOURISHES.find((x) => x.id === id);
   if (!f) return id;
   const traits = getParcelDef(r.defId).traits;
   if (id === 'warm' && traits.includes('cold') && f.textCold) return f.textCold;
   if (id === 'early' && traits.includes('urgent') && f.textUrgent) return f.textUrgent;
+  // A pet's errand (M18): "Good dog!" for the corgi, "Good goat!" and so on for the rest.
+  if (id === 'goodpet' && r.pet && r.pet !== 'corgi' && f.textOther) return f.textOther.replace('{pet}', getPetDef(r.pet).name.toLowerCase().replace('harbour ', ''));
   if (id === 'far' && getNpcDef(r.npcId).district === 'fogpoint' && f.textToVillage) return f.textToVillage;
   return f.text.replace('{n}', String((r.streak ?? 0) + 1));
 }

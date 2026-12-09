@@ -575,13 +575,17 @@ function landUncaught(s: WorldState, parcel: ParcelState): void {
 /** Where a recipient's arms are, for Air Mail aim (their chest, standing still). */
 const chestOf = (at: Vec3): Vec3 => ({ x: at.x, y: at.y + CAPSULE_CENTER_Y + 0.3, z: at.z });
 
-function throwParcel(world: World, p: PlayerState, parcel: ParcelState, now: TownNow): void {
-  const s = world.state;
-  const others = s.players.filter((q) => q.active && q.id !== p.id).map((q) => ({ id: q.id, pos: q.pos, vel: q.vel }));
-  // Air Mail (M18 Kai): the aim helps toward the recipient too, as it does toward a teammate.
-  if (p.perks.airMail) others.push({ id: -1, pos: chestOf(now.posOf(parcel.recipientId)), vel: { x: 0, y: 0, z: 0 } });
+/**
+ * Where a throw goes (shared by the sim and the renderer's aim arc, M18): the aim helps toward teammates and, with
+ * Air Mail, toward the parcel's recipient; Bruno's throws are cut short at his cap.
+ */
+export function throwVelocity(
+  p: { id: number; pos: Vec3; facing: number; throwCharge: number; perks: Pick<Perks, 'throwRange' | 'throwCap' | 'airMail'> },
+  mates: readonly { id: number; pos: Vec3; vel: Vec3 }[], recipient: Vec3 | null,
+): Vec3 {
+  const others = mates.filter((q) => q.id !== p.id).map((q) => ({ id: q.id, pos: q.pos, vel: q.vel }));
+  if (p.perks.airMail && recipient) others.push({ id: -1, pos: chestOf(recipient), vel: { x: 0, y: 0, z: 0 } });
   const v = aimThrow(p, p.throwCharge, others, p.perks.throwRange);
-  // Bruno (M18) can't throw far: the speed is cut so it lands within his reach.
   if (p.perks.throwCap > 0) {
     // Range from about hand height (1.2 m above the landing): find the speed scale that lands at the cap.
     const g = THROW.gravity, h = Math.hypot(v.x, v.z);
@@ -592,6 +596,12 @@ function throwParcel(world: World, p: PlayerState, parcel: ParcelState, now: Tow
       v.x *= lo; v.y *= lo; v.z *= lo;
     }
   }
+  return v;
+}
+
+function throwParcel(world: World, p: PlayerState, parcel: ParcelState, now: TownNow): void {
+  const s = world.state;
+  const v = throwVelocity(p, s.players.filter((q) => q.active), now.posOf(parcel.recipientId));
   parcel.holder = null;
   parcel.flying = true;
   parcel.vel = v;
@@ -626,12 +636,16 @@ export const airMailCaught = (parcel: { pos: Vec3 }, at: Vec3, reach = 1): boole
 };
 
 /** What this courier's rules add to `findInteraction` (M18). */
-function courierOpts(s: WorldState, p: PlayerState): Partial<import('./parcels').InteractOpts> {
-  const k = p.perks;
+const courierOpts = (s: WorldState, p: PlayerState) => courierOptsFor(p.perks, s, p.id, p.grounded);
+
+/** A courier's own ways of picking up and handing over (M18), for the sim and the UI's prompts alike. */
+export function courierOptsFor(
+  k: Perks, s: { parcels: readonly { delivered: boolean; stack?: boolean; petOf?: number }[] }, id: number, grounded: boolean,
+): Partial<import('./parcels').InteractOpts> {
   return {
-    ...(k.stack > 0 ? { stackRoom: Math.max(0, Math.round(k.stack) - stackedBy(s, p.id)) } : {}),
+    ...(k.stack > 0 ? { stackRoom: Math.max(0, Math.round(k.stack) - stackedBy(s, id)) } : {}),
     ...(k.duoSolo ? { duoSolo: true } : {}), ...(k.noCart ? { noCart: true } : {}), ...(k.noHeavy ? { noHeavy: true } : {}),
-    ...(k.airDrop ? { airDrop: true, airborne: !p.grounded } : {}),
+    ...(k.airDrop ? { airDrop: true, airborne: !grounded } : {}),
   };
 }
 

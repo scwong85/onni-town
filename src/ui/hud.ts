@@ -8,7 +8,7 @@ import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
 import { EVENT_INFO, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
 import { activeSynergies, getStampDef, perksFor } from '../sim/stamps';
-import { awaitingReply, chainMultiplier, CHAIN_SECONDS, keeperRoom, perksOf, SKIP_COINS, nextKept, openShops, openStops, petFor, townNow, type WorldEvent } from '../sim/world';
+import { awaitingReply, chainMultiplier, CHAIN_SECONDS, courierOptsFor, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -36,8 +36,9 @@ const div = (id: string, cls = 'ui'): HTMLDivElement => {
   return d;
 };
 
-const glyph = (device: Device, action: 'interact' | 'drop' | 'throw') =>
-  device === 'touch' ? (action === 'interact' ? '✋' : action === 'drop' ? '⤓' : '➶') : device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
+const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send') =>
+  action === 'send' ? (device === 'touch' ? '🐾' : device === 'gamepad' ? 'LB' : 'X')
+  : device === 'touch' ? (action === 'interact' ? '✋' : action === 'drop' ? '⤓' : '➶') : device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
 export class Hud {
@@ -163,6 +164,12 @@ export class Hud {
     else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
     else if (e.type === 'shielded' && e.playerId === localId) this.toast('Butterfingers Insurance: no harm done!');
+    else if (e.type === 'petSend' && e.playerId === localId) {
+      const pet = state.pets?.find((x) => x.owner === localId && (x.slot ?? 0) === e.slot);
+      const to = state.parcels.find((q) => q.uid === e.parcelUid);
+      this.toast(`🐾 Off goes your ${pet ? getPetDef(pet.kind).name.toLowerCase().replace('harbour ', '') : 'pet'} with the <b>${name(e.parcelUid)}</b>${to ? ` for ${getNpcDef(to.recipientId).name}` : ''}!`, 2200);
+    } else if (e.type === 'scatter' && e.playerId === localId) this.toast(`📦 Whoops! The stack went everywhere (${e.count} parcel${e.count === 1 ? '' : 's'}).`, 2400);
+    else if (e.type === 'challenge' && e.playerId === localId) this.toast(e.done ? `⭐ <b>Challenge done!</b> <span class="muted">Pick one of your own Stamps</span>` : `The challenge parcel is delivered, but not the way it asked. <span class="muted">No challenge reward</span>`, 3200);
     else if (e.type === 'petFetch' && (e.owner ?? 0) === localId) this.toast(`Your cat fetched the <b>${name(e.parcelUid)}</b>.`);
     else if (e.type === 'petCatch' && e.owner === localId) this.toast(`Your pelican caught the <b>${name(e.parcelUid)}</b>!`, 1800);
     else if (e.type === 'delivered') {
@@ -331,13 +338,14 @@ export class Hud {
         const d = state.plan?.parcels[uid]?.due;
         return d !== undefined ? ` <span class="due">due ${dueWords(d - f)}</span>` : '';
       };
-      const room = keeperRoom(state, localId, perks.satchel);
+      const room = keeperRoom(state, localId, perks.satchel, perks.petCarry);
       const act = findInteraction(state.parcels, level, p, state.players, {
         reach: perks.catchReach, npcPos: now.posOf, talkable: now.talkable, petOwner: room.petOwner, petRoom: room.petRoom, petDuo: room.petDuo,
         bagRoom: room.bagRoom, shops: openShops(state.plan), stops: openStops(state.plan, level), bagMedium: perks.envelope > 0, deliverReach: perks.reach,
+        ...courierOptsFor(perks, state, localId, p.mode === 'grounded' || p.mode === 'sledding'),
       });
       // The pet that would take it: the goat for heavy parcels, another pet first for light ones.
-      const petName = (defId: string) => { const k = petFor(state, localId, defId)?.kind; return k ? getPetDef(k).name.toLowerCase().replace('harbour ', '') : 'pet'; };
+      const petName = (defId: string) => { const k = petFor(state, localId, defId, perks.petCarry)?.kind; return k ? getPetDef(k).name.toLowerCase().replace('harbour ', '') : 'pet'; };
       if (act?.kind === 'pickup') {
         const tags = getParcelDef(act.parcel.defId).traits.filter((t) => t !== 'heavy').join(', ');
         const cart = isDuo(act.parcel.defId) && state.players.length === 1;
@@ -355,6 +363,7 @@ export class Hud {
           + (kind === 'seal' ? ' <span class="seal">🏅 gold seal</span>' : kind === 'bottle' ? ' <span class="seal">🍾 message in a bottle</span>' : kind === 'treasure' ? ' <span class="seal">💰 treasure</span>' : '');
         html = `<b>${glyph(device, 'interact')}</b> ${verb}${rings}${cart ? ' onto your cart' : ''}${dueTxt}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> ${forWhom}`;
       } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> ${isHeavy(act.parcel.defId) ? `Hitch the ${getParcelDef(act.parcel.defId).name} to your ${petName(act.parcel.defId)}` : `Let your ${petName(act.parcel.defId)} carry the ${getParcelDef(act.parcel.defId).name}`}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
+      else if (act?.kind === 'stackPickup') html = `<b>${glyph(device, 'interact')}</b> Stack the ${getParcelDef(act.parcel.defId).name} on top <span class="muted">(${stackedBy(state, localId) + 1} of ${Math.round(perks.stack)} · a fall scatters the stack)</span>${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       else if (act?.kind === 'bagPickup') html = `<b>${glyph(device, 'interact')}</b> Slip the ${getParcelDef(act.parcel.defId).name} into your satchel${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       else if (act?.kind === 'swap' && held) {
         const into = act.stash === 'bag' ? 'your satchel' : `your ${petName(held.defId)}`;
@@ -373,7 +382,7 @@ export class Hud {
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;
       else if (act?.kind === 'deliver' && getParcelDef(act.parcel.defId).traits.includes('secret') && watched(level, act.npcId, secs, state.plan?.restored ?? [], now.posOf)) {
         html = `Secret! Someone is near ${recipientName(act.parcel)} · <span class="muted">wait for a quiet moment</span>`;
-      } else if (act?.kind === 'deliver') html = `<b>${glyph(device, 'interact')}</b> Deliver to ${recipientName(act.parcel)}`;
+      } else if (act?.kind === 'deliver') html = `<b>${glyph(device, 'interact')}</b> ${perks.airDrop && p.mode !== 'grounded' && act.parcel.holder === localId ? 'Drop it off' : 'Deliver'} to ${recipientName(act.parcel)}`;
       else if (act?.kind === 'talk' && !held) {
         const npc = getNpcDef(act.npcId);
         const pose = npcAt(level, act.npcId, secs, state.plan?.schedule, state.day.dayLength);
@@ -396,7 +405,11 @@ export class Hud {
           : isDuo(held.defId) && (held.holder === null || held.holder2 === null) ? `Waiting for a partner to grab the other end · ${glyph(device, 'drop')} to let go`
           : isDuo(held.defId) ? `Walk the same way together · ${glyph(device, 'drop')} to drop`
           : `${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}`;
-        html = `${getParcelDef(held.defId).name}${dueTxt} for ${forWhom}${secret}<br><span class="muted">${how}${ask}</span>`;
+        // The couriers' own ways (M18).
+        const own = perks.airMail && isThrowable(held.defId) && !held.cart && !isDuo(held.defId) ? ` · <b class="own">Air Mail</b>: throw it into ${npc.name}'s arms`
+          : perks.airDrop && !held.cart && held.holder2 === null ? ` · <b class="own">Drop-off</b>: let go (${glyph(device, 'drop')}) in the air over ${npc.name}`
+          : perks.stack > 0 && stackedBy(state, localId) > 0 ? ` · <b class="own">${stackedBy(state, localId)} stacked on top</b>` : '';
+        html = `${getParcelDef(held.defId).name}${dueTxt} for ${forWhom}${secret}<br><span class="muted">${how}${own}${ask}</span>`;
       }
       else if (p.boosting) html = 'Boosting: a friend can jump from here';
       // Empty hands: Drop sets down what the satchel and pets carry (play test after M15).
@@ -404,7 +417,8 @@ export class Hud {
         const k = nextKept(state, localId);
         if (k) {
           const on = k.bag ? 'satchel' : getPetDef(state.pets?.find((x) => x.owner === localId && (x.slot ?? 0) === (k.petSlot ?? 0))?.kind ?? 'seal').name.toLowerCase().replace('harbour ', '');
-          const line = `<span class="muted">${glyph(device, 'drop')} set down the ${getParcelDef(k.defId).name} (${on})</span>`;
+          const send = perks.petSend && k.pet && !k.stack ? ` · <b class="own">${glyph(device, 'send')}</b> send your ${on} to ${getNpcDef(k.recipientId).name}` : '';
+          const line = `<span class="muted">${glyph(device, 'drop')} set down the ${getParcelDef(k.defId).name} (${on})${send}</span>`;
           html = html ? `${html}<br>${line}` : line;
         }
       }

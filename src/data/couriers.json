@@ -56,7 +56,7 @@
         "hat": {
           "id": "cap_back",
           "colors": [
-            "#1d5f99",
+            "#2f8fd6",
             "#ffffff"
           ]
         },
@@ -91,17 +91,17 @@
       "look": {
         "coat": "#5a9e4b",
         "trim": "#f6ead0",
-        "scarf": "#f6ead0",
+        "scarf": "#c0614f",
         "hair": "#d99a4a",
         "hairStyle": "braids",
         "skin": "#ffd9c0",
         "figure": "f",
         "skirt": "#3f7a35",
         "hat": {
-          "id": "straw",
+          "id": "headscarf",
           "colors": [
-            "#e8c878",
-            "#5a9e4b"
+            "#3f7a35",
+            "#f6ead0"
           ]
         },
         "height": 0.96,
@@ -181,7 +181,7 @@
         "coat": "#7b5cd6",
         "trim": "#ffd166",
         "scarf": "#59d0e6",
-        "hair": "#f0e0c0",
+        "hair": "#e07ab0",
         "hairStyle": "ponytail",
         "skin": "#ffe0cc",
         "build": 0.9,
@@ -195,7 +195,8 @@
         "props": [
           "longscarf",
           "kneepads"
-        ]
+        ],
+        "noBag": true
       },
       "anim": "siri",
       "challenge": {

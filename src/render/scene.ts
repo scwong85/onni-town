@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { isDuo, isHeavy } from '../sim/carry';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
-import { HANDOVER_RADIUS, type WorldEvent } from '../sim/world';
+import { HANDOVER_RADIUS, perksOf, throwVelocity, type WorldEvent } from '../sim/world';
+import { THROW } from '../sim/flight';
 import { createDressing } from './dressing';
 import { dayFraction } from '../sim/day';
 import { TICK_RATE } from '../sim/constants';
@@ -25,6 +26,7 @@ import { Labels } from './labels';
 import { parcelBuilder } from './parcels';
 import { createHandoffFx } from './reactions';
 import { reactionFor } from '../ui/reactions';
+import { courierDefs } from '../sim/round';
 import { PetView } from './pets';
 import { activityOf, WANDER, type Activity } from './activity';
 import { RANK_COST, RANK_NAMES } from '../save/save';
@@ -47,9 +49,17 @@ const npcOutfit = (id: string): Outfit => {
   };
 };
 
-/** A courier's outfit: their player colour, with cosmetics on top. */
-const lookOutfit = (id: number, look: Look | undefined): Outfit => {
+/** A courier's outfit: their player colour (or, in a round, the courier played: M18), with cosmetics on top. */
+const lookOutfit = (id: number, look: Look | undefined, courier?: string): Outfit => {
   const o: Outfit = { coat: PLAYER_COLORS[id % PLAYER_COLORS.length], scarf: PLAYER_SCARVES[id % PLAYER_SCARVES.length] };
+  const def = courier ? courierDefs.find((c) => c.id === courier) : undefined;
+  if (def) {
+    const l = def.look;
+    Object.assign(o, {
+      coat: l.coat, trim: l.trim, scarf: l.scarf, hair: l.hair, skin: l.skin, hat: l.hat, extras: l.extras, build: l.build, height: l.height,
+      hairStyle: l.hairStyle as Outfit['hairStyle'], figure: l.figure, skirt: l.skirt, props: l.props, noBag: l.noBag, courier: def.id as Outfit['courier'],
+    });
+  }
   const coat = getCosmetic(look?.outfit), hat = getCosmetic(look?.hat), bag = getCosmetic(look?.satchel), umb = getCosmetic(look?.umbrella);
   if (coat) { o.coat = coat.colors[0]; o.trim = coat.colors[1]; }
   if (hat) o.hat = { id: hat.id, colors: hat.colors };
@@ -102,12 +112,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const characters = new Map<number, Character>();
   const characterKeys = new Map<number, string>();
   /** A courier's character, rebuilt when their cosmetics change. */
-  const characterFor = (id: number, look?: Look) => {
+  const characterFor = (id: number, look?: Look, courier?: string) => {
     let c = characters.get(id);
-    const k = lookKey(look);
+    const k = `${lookKey(look)}|${courier ?? ''}`;
     if (c && look !== undefined && characterKeys.get(id) !== k) { scene.remove(c.group); c = undefined; }
     if (!c) {
-      c = new Character(kit, opts.assets, lookOutfit(id, look));
+      c = new Character(kit, opts.assets, lookOutfit(id, look, courier));
       scene.add(c.group);
       characters.set(id, c);
       characterKeys.set(id, k);
@@ -255,6 +265,13 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   let hitStop = 0;
   let reduceMotion = false;
   let chainGlow = false;
+  // Kai's aim arc (M18): dots along the throw he is charging, in his colour.
+  const ARC_DOTS = 18;
+  const arc = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({ color: '#2f8fd6', fog: false, transparent: true, opacity: 0.85 }), ARC_DOTS);
+  arc.frustumCulled = false;
+  arc.visible = false;
+  scene.add(arc);
+  const arcM = new THREE.Matrix4();
   const glowTex = (() => {
     const c = document.createElement('canvas');
     c.width = c.height = 64;
@@ -340,7 +357,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       state.players.forEach((p, i) => {
         const pos = positions[i] ?? p.pos;
         present.add(p.id);
-        const c = characterFor(p.id, p.look ?? {});
+        const c = characterFor(p.id, p.look ?? {}, p.courier || undefined);
         // On the post bus (M15): out of sight until it pulls in at the other stop.
         c.group.visible = !p.ride;
         c.update(p, pos, dt);
@@ -358,6 +375,29 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         }
       });
       const me = state.players.findIndex((p) => p.id === localId);
+      arc.visible = false;
+      const aimer = state.players[me];
+      if (aimer && aimer.throwCharge > 0 && aimer.courier) {
+        const perks = perksOf(state.shared, aimer);
+        const held = state.parcels.find((q) => !q.delivered && q.holder === aimer.id && q.holder2 === null && !q.cart);
+        if (perks.airMail && held) {
+          const npc = npcs.find((n) => n.def.id === held.recipientId);
+          const at = npc ? (npc.pose ?? { x: npc.def.pos[0], y: npc.def.pos[1], z: npc.def.pos[2] }) : null;
+          const v = throwVelocity({ ...aimer, perks }, state.players.map((q) => ({ id: q.id, pos: q.pos, vel: q.vel })), at);
+          const from = positions[me] ?? aimer.pos;
+          let x = from.x + Math.sin(aimer.facing) * 0.6, y = from.y + 0.1, z = from.z + Math.cos(aimer.facing) * 0.6, vy = v.y;
+          const step = 0.07;
+          let n = 0;
+          for (; n < ARC_DOTS && y > from.y - 2; n++) {
+            arcM.makeTranslation(x, y, z);
+            arc.setMatrixAt(n, arcM.scale(new THREE.Vector3().setScalar(1 - n / (ARC_DOTS * 1.4))));
+            x += v.x * step; z += v.z * step; y += vy * step; vy -= THROW.gravity * step;
+          }
+          arc.count = n;
+          arc.instanceMatrix.needsUpdate = true;
+          arc.visible = n > 0;
+        }
+      }
       veil.classList.toggle('on', Boolean(state.players[me]?.ride));
       const mp = positions[me] ?? state.players[me]?.pos;
       if (mp) focus.set(mp.x, mp.y, mp.z);
@@ -519,6 +559,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const n = npcs.find((m) => m.def.id === id);
         return n && n.character.group.visible && n.character.shown ? n.character : null;
       });
+      // A pet out on an errand (M18 Wilma): a little letter over it, and who it is for.
+      for (const pet of state.pets ?? []) {
+        if ((pet.errand ?? -1) < 0 || pet.owner !== localId) continue;
+        const q = state.parcels.find((x) => x.uid === pet.errand);
+        labels.show(`errand-${pet.owner}-${pet.slot ?? 0}`, { x: pet.pos.x, y: pet.pos.y + 1.1, z: pet.pos.z }, '📨', q ? getNpcDef(q.recipientId).name : '', 'to', tagBob);
+      }
       // Spots to visit for a quest: hidden once reached; a little tag from afar so they can be found.
       const wanted = new Set(visitSpots.map((sp) => sp.key));
       for (const [k, o] of spotViews) if (!wanted.has(k)) o.visible = false;
@@ -615,6 +661,18 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           mesh.position.set(g.group.position.x, g.group.position.y + (duo ? 0.35 : g.kind === 'pelican' ? 0.75 : 0.62 + k * 0.32), g.group.position.z);
           if (duo) { mesh.position.x -= Math.sin(g.yaw) * 1.1; mesh.position.z -= Math.cos(g.yaw) * 1.1; mesh.rotation.y = g.yaw; }
           mesh.scale.setScalar(duo ? 0.7 : 0.6);
+        } else if (pr.stack) {
+          // Bruno's tower (M18): stacked on top of the parcel in his hands.
+          const owner = state.players.find((p) => p.id === keeperOf(pr));
+          if (owner) {
+            const c = characterFor(owner.id).group.position;
+            const k = state.parcels.filter((x) => x.stack && !x.delivered && keeperOf(x) === owner.id && x.uid < pr.uid).length;
+            const sway = Math.sin(time * 3 + k) * 0.03 * (k + 1) * Math.min(1, Math.hypot(owner.vel.x, owner.vel.z) / 4);
+            mesh.position.set(c.x + Math.sin(owner.facing) * 0.5 + Math.cos(owner.facing) * sway, c.y - 0.42 + k * 0.36, c.z + Math.cos(owner.facing) * 0.5 - Math.sin(owner.facing) * sway);
+            mesh.rotation.y = owner.facing + k * 0.25;
+            mesh.rotation.z = sway;
+          }
+          mesh.scale.setScalar(0.8);
         } else if (pr.bag) {
           const owner = state.players.find((p) => p.id === keeperOf(pr));
           if (owner) {
@@ -664,9 +722,15 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       // Round surprises (M17b).
       const live = state.day.phase === 'playing' ? state.surprise?.live ?? [] : [];
       for (const pr of state.parcels) {
-        const special = Boolean(state.plan?.parcels[pr.uid]?.surprise) || live.some((h) => h.id === 'gulls' && h.uid === pr.uid);
+        const kind = state.plan?.parcels[pr.uid]?.surprise;
+        const special = Boolean(kind) || live.some((h) => h.id === 'gulls' && h.uid === pr.uid);
         const glow = special ? glowFor(pr.uid) : glows.get(pr.uid);
         if (!glow) continue;
+        // The challenge parcel (M18) glows in the colours of the courier it is for.
+        if (kind === 'challenge' && glow.material === glowMat) {
+          glow.material = glowMat.clone();
+          (glow.material as THREE.MeshBasicMaterial).color.set(courierDefs.find((c) => c.id === state.plan?.round?.challenge)?.color ?? '#ffd34d');
+        } else if (kind !== 'challenge' && glow.material !== glowMat) glow.material = glowMat;
         const mesh = parcelMeshes.get(pr.uid);
         glow.visible = special && !pr.delivered && !pr.pet && !pr.bag && Boolean(mesh?.visible) && pr.holder === null;
         if (mesh) glow.position.set(mesh.position.x, mesh.position.y + 0.06, mesh.position.z);
