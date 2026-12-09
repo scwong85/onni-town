@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import type { Server } from 'node:http';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { build, preview } from 'vite';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest';
 
 const SHOTS = process.env.E2E_SHOTS; // optional dir for screenshots
 const THROTTLE = Number(process.env.E2E_CPU_THROTTLE) || 1;
@@ -19,6 +19,8 @@ type Hook = {
 
 async function open(url: string): Promise<{ page: Page; errors: string[] }> {
   const page = await ctx.newPage();
+  // A test that fails before its own page.close() must not leave a WebGL page running: it slows every later test.
+  try { onTestFinished(() => page.close().catch(() => undefined)); } catch { /* opened in a beforeAll: closed by its afterAll */ }
   await page.addInitScript(() => {
     (window as any).__pad = null;
     navigator.getGamepads = () => {
@@ -40,6 +42,13 @@ async function open(url: string): Promise<{ page: Page; errors: string[] }> {
   await page.goto(url);
   await page.waitForFunction(() => (window as any).__onni);
   return { page, errors };
+}
+
+/** A phone-sized context for one test, closed when the test ends (pass or fail). */
+async function phoneContext(opts: Parameters<Browser['newContext']>[0]) {
+  const c = await browser.newContext(opts);
+  try { onTestFinished(() => c.close().catch(() => undefined)); } catch { /* outside a test */ }
+  return c;
 }
 
 const setPad = (page: Page, axes: number[], pressed: number[] = []) =>
@@ -584,7 +593,7 @@ describe('M8–M10: depth, growth and mobile', () => {
   });
 
   it('M10: on a phone, the touch stick walks, the Jump button jumps and a tap picks a Stamp', async () => {
-    const phone = await browser.newContext({ viewport: { width: 780, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const phone = await phoneContext({ viewport: { width: 780, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
     const page = await phone.newPage();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
@@ -650,7 +659,7 @@ describe('M8–M10: depth, growth and mobile', () => {
 
   it('graphics PR 3: on a phone the HUD keeps to the edges, notes queue by priority, and the delivery chip opens a drawer', async () => {
     for (const [w, h] of [[844, 390], [667, 375]] as const) {
-      const phone = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+      const phone = await phoneContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
       const page = await phone.newPage();
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(String(e)));
@@ -699,10 +708,11 @@ describe('M8–M10: depth, growth and mobile', () => {
       await page.tap('#deliveries [data-toggle]');
       await page.waitForSelector('#deliveries.open .row', { state: 'visible' });
       expect(await page.isVisible('#prompt')).toBe(false); // the prompt steps aside for the drawer
-      const rows = await page.$$('#deliveries .row');
-      expect(rows.length).toBe(3);
-      const uid = Number(await rows[2]!.getAttribute('data-uid'));
-      await rows[2]!.tap();
+      expect(await page.locator('#deliveries .row').count()).toBe(3);
+      // A locator, not an element handle: the drawer redraws as distances change, and a handle can go stale.
+      const row = page.locator('#deliveries .row').nth(2);
+      const uid = Number(await row.getAttribute('data-uid'));
+      await row.tap();
       await page.waitForFunction((u) => (window as any).__onni.followed() === u, uid);
       await snap(page, `41-phone-drawer-${w}`);
       expect(errors).toEqual([]);
@@ -1685,7 +1695,7 @@ describe('Graphics PR 4: the UI foundation', () => {
   });
 
   it('on a phone: the title fits, primary buttons are thumb-sized, and a pick-up buzzes', async () => {
-    const phone = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
     const page = await phone.newPage();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
