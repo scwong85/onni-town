@@ -13,7 +13,8 @@
   - Font: Fredoka.
   - Haptics: on by default on Android.
 - **PR 5 (Stamp art I):** built. Owner question 5 was settled with the recommended answer: our own SVG glyphs. The Stamp album comes with the screens (PR 9).
-- **PRs 6–10:** not started.
+- **PR 6 (Stamp art II):** built. Every Stamp, set and combo is drawn; the detail pop-up and the pick-into-book flight are in.
+- **PRs 7–10:** not started.
 
 This plan covers five areas the owner asked about:
 

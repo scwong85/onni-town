@@ -24,13 +24,14 @@ import { hashSeed, MAX_RANK, perksFor, stampDefs } from './sim/stamps';
 import type { ViewState } from './sim/view';
 import { level as baseLevel, regionAt } from './sim/level';
 import { createWorld, perksOf, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
-import { Music, chime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, stampPick, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
+import { Music, chime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
 import { Hud } from './ui/hud';
 import { showEvening, showMorning, showNotice, showResults, type MorningUi } from './ui/screens';
 import { injectStyles } from './ui/styles';
 import { showStampGallery } from './ui/stampart';
+import { installStampDetail } from './ui/stampdetail';
 import { buzz, installUiSounds, lastBuzz, setHaptics } from './ui/feel';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
@@ -69,6 +70,7 @@ const transportOpts = () => ({ net: netKind, latencyMs, jitterMs });
 async function boot() {
   injectStyles();
   installUiSounds();
+  installStampDetail();
   // Graphics PR 5: ?gallery=stamps (DEV and E2E builds) lays every Stamp out for review, over the game.
   if ((import.meta.env.DEV || import.meta.env.VITE_E2E) && new URLSearchParams(location.search).get('gallery') === 'stamps') showStampGallery(stampDefs);
   await initPhysics();
@@ -305,7 +307,7 @@ async function boot() {
   };
   const onEvent = (e: WorldEvent, state: ViewState) => {
     if (e.type === 'goldenHour') { chime(); hud.showGoldenBanner(); music.setGolden(true); }
-    else if (e.type === 'stamp' && e.playerId === session.localId) stampPick();
+    else if (e.type === 'stamp' && e.playerId === session.localId) hud.flyPick(e.stampId);
     else if (e.type === 'pickup') { pickupBlip(); if (e.playerId === session.localId) buzz('pickup'); }
     else if (e.type === 'drop' || e.type === 'throw') dropBlip();
     else if (e.type === 'scatter' && e.playerId === session.localId) buzz('drop');

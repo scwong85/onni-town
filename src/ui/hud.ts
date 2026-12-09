@@ -1,4 +1,5 @@
-import { stampSvg } from './stampart';
+import { sealSvg, stampSvg } from './stampart';
+import { flyToBook } from './stampdetail';
 import { pageTurn } from './audio';
 import { COIN, icon } from './icons';
 import type { Device } from '../input';
@@ -111,6 +112,15 @@ export class Hud {
       if (card) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3, Button.SKIP][Number(card.getAttribute('data-pick'))]!); }
     });
   }
+
+  /** Graphics PR 6: the Stamp just picked flies from its draft card into the book. */
+  flyPick(id: string): void {
+    const card = [...this.draft.querySelectorAll<HTMLElement>('[data-id]')].find((c) => c.dataset.id === id);
+    const rect = card?.isConnected ? (card.querySelector('.art') ?? card).getBoundingClientRect() : this.lastDraftRects.get(id) ?? new DOMRect(innerWidth / 2 - 40, innerHeight - 200, 80, 96);
+    flyToBook(id, rect);
+  }
+  private lastDraftRects = new Map<string, DOMRect>();
+  private rectsAt = 0;
 
   private set(el: HTMLElement, key: string, html: string): void {
     if (this.cache.get(key) === html) return;
@@ -363,9 +373,15 @@ export class Hud {
       const keys = device === 'gamepad' ? ['◀', '▲', '▶'] : ['1', '2', '3'];
       this.set(this.draft, 'draft', `<div class="title">Pick a ${getStampDef(draft.offers[0]!).keepsake ? 'Keepsake' : 'Stamp'}${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
         const d = getStampDef(id);
-        return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}"><div class="art">${stampSvg(d, 64)}</div><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
+        return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}" data-id="${id}"><div class="art">${stampSvg(d, 64)}</div><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
       }).join('') + (p!.courier ? `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
       this.draft.style.display = 'flex';
+      // Where each card is, for the flight into the book (measured a few times a second, not every frame).
+      const now = performance.now();
+      if (now - this.rectsAt > 250) {
+        this.rectsAt = now;
+        for (const c of this.draft.querySelectorAll<HTMLElement>('[data-id]')) this.lastDraftRects.set(c.dataset.id!, (c.querySelector('.art') ?? c).getBoundingClientRect());
+      }
     } else this.draft.style.display = 'none';
     // Graphics PR 3: on a phone the prompt steps aside while a pick is open (it sat on the cards).
     document.body.classList.toggle('drafting', Boolean(draft));
@@ -375,11 +391,11 @@ export class Hud {
     // M19a: a hidden combo found shows once with what it does (the first look at a book only notes them).
     if (playing && p) {
       const fresh = combos.filter((c) => !this.combosSeen?.has(c.id));
-      if (this.combosSeen && fresh.length) for (const c of fresh) this.toast(`✨ Combo found: <b>${c.name}</b> <span class="muted">${c.blurb}</span>`, 3600);
+      if (this.combosSeen && fresh.length) for (const c of fresh) this.toast(`${sealSvg(c, 20)} Combo found: <b>${c.name}</b> <span class="muted">${c.blurb}</span>`, 3600);
       this.combosSeen = new Set([...(this.combosSeen ?? []), ...combos.map((c) => c.id)]);
     }
-    const syn = [...activeSynergies(mine), ...combos].map((s) => `<span class="syn">${s.name}</span>`).join('');
-    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}" title="${getStampDef(id).blurb}">${stampSvg(id, 18)} ${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
+    const syn = [...activeSynergies(mine).map((s) => `<span class="syn" data-seal="syn:${s.name}">${sealSvg(s, 18)} ${s.name}</span>`), ...combos.map((c) => `<span class="syn combo" data-seal="combo:${c.id}">${sealSvg(c, 18)} ${c.name}</span>`)].join('');
+    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}" data-stamp="${id}" title="${getStampDef(id).blurb}">${stampSvg(id, 18)} ${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
     this.stampBar.style.display = mine.length && playing ? 'block' : 'none';
     this.set(this.bookChip, 'book', `${icon('book')} ${mine.length}`);
     this.bookChip.style.display = mine.length && playing ? 'block' : 'none';

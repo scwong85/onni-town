@@ -33,9 +33,9 @@ export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
  * A set bonus: `count` (default 3) Stamps of a tag, or (M19a) 3 of a courier's own Stamps (their mastery).
  * M19a adds 5-of-a-tag sets on top of the 3-of ones.
  */
-export interface SynergyDef { tag?: StampTag; courier?: string; count?: number; name: string; blurb: string; effects: StampEffect[] }
+export interface SynergyDef { tag?: StampTag; courier?: string; count?: number; name: string; blurb: string; effects: StampEffect[]; art?: { glyph: string } }
 /** M19a: a hidden pair of Stamps with a bonus of its own, found by owning both. */
-export interface ComboDef { id: string; name: string; needs: [string, string]; blurb: string; effects: StampEffect[] }
+export interface ComboDef { id: string; name: string; needs: [string, string]; blurb: string; effects: StampEffect[]; art?: { glyph: string } }
 
 export const stampDefs = data.stamps as StampDef[];
 export const synergyDefs = data.synergies as SynergyDef[];
