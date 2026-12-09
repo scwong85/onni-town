@@ -104,7 +104,7 @@ export async function playRound(courier: string, level: number, skill: Skill, se
     const st: DayStats = bot.stats;
     const d: DayRecord = {
       day, card, warmth: o.warmth, target, met: sm.met, deliveries: o.deliveries ?? 0, coins: sm.coins, goodwill: sm.goodwill, goodwillAfter: run.goodwill,
-      broken: o.broken, leftover: o.leftover.length, idle: st.idle, peakWaiting: st.peakWaiting, spent: 0, book: run.stamps.length, pages: bookPages(run.stamps),
+      broken: o.broken, leftover: o.overdue ?? 0, idle: st.idle, peakWaiting: st.peakWaiting, spent: 0, book: run.stamps.length, pages: bookPages(run.stamps),
       black: Boolean(plan.surprises?.black), seal: Boolean(plan.surprises?.seal),
     };
     rec.days.push(d);

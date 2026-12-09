@@ -381,7 +381,7 @@ describe('M17b: save v7', () => {
 describe('play test after M17a', () => {
   it('rounds are five minutes; targets scale with them', () => {
     expect(ROUND.dayLength).toBe(300);
-    expect(roundDay(runAt(1)).target).toBe(12);
+    expect(roundDay(runAt(1)).target).toBe(16); // balancing phase 2 (was 12)
   });
 
   it('holding a light parcel, Interact by a heavy one puts the light one in the satchel or on a pet and picks the heavy one up', async () => {

@@ -74,17 +74,17 @@ describe('M17 rounds: the run', () => {
     expect(roundDay(run).target).toBe((getCard(run.festival) as { target: number }).target);
   });
 
-  it('Goodwill: a miss costs 3, breaks and leftovers 1 each (at most 3), overflow heals up to 2', () => {
+  it('Goodwill: a miss costs 3, breaks and leftovers 1 each (at most 3), overflow heals up to 1 (balancing phase 2)', () => {
     expect(goodwillChange({ warmth: 9, target: 10, broken: 0, leftover: 0 })).toBe(-3);
     expect(goodwillChange({ warmth: 10, target: 10, broken: 2, leftover: 5 })).toBe(-5);
-    expect(goodwillChange({ warmth: 21, target: 10, broken: 0, leftover: 0 })).toBe(2);
+    expect(goodwillChange({ warmth: 21, target: 10, broken: 0, leftover: 0 })).toBe(1);
     expect(goodwillChange({ warmth: 16, target: 10, broken: 0, leftover: 1 })).toBe(0);
     expect(goodwillChange({ warmth: 10, target: 10, broken: 0, leftover: 0, threeStars: 7, signature: 1 })).toBe(2);
   });
 
   it('settling days moves the run on; Goodwill at 0 ends it with a holiday', () => {
     const run = newRun(3, { goodwill: true, slots: true });
-    const s1 = settleDay(run, { warmth: 17, coins: 40, broken: 0, threeStars: 0, leftover: [{ defId: 'cake', recipientId: 'aino' }] });
+    const s1 = settleDay(run, { warmth: DAY_CURVE[0]!.target + 5, coins: 40, broken: 0, threeStars: 0, leftover: [{ defId: 'cake', recipientId: 'aino' }], overdue: 1 });
     expect(s1).toMatchObject({ day: 1, met: true, goodwill: 0 });
     expect(run.day).toBe(2);
     expect(run.coins).toBe(40 + (getCard(s1.card) as { reward: number }).reward);
@@ -318,5 +318,27 @@ describe('M17 save v6', () => {
     expect(b.cosmetics.equipped.hat).toBe('hat_beret');
     expect(buyCosmeticWithPostStamps(b, 'hat_beret')).toBeNull();
     expect(buyCosmeticWithPostStamps(s, 'coat_rose')).toBeNull(); // 24
+  });
+});
+
+describe('balancing phase 2: only late mail left a second day costs Goodwill', () => {
+  it('fresh mail waiting at sunset carries over but costs nothing; late mail left again costs', () => {
+    const mail = (late: boolean) => ({ delivered: false, condition: 1, defId: 'cake', recipientId: 'aino', late });
+    const o = dayOutcome({ deliveries: [], events: [], parcels: [mail(false), mail(false), mail(true)] }, 0);
+    expect(o.leftover).toHaveLength(3);
+    expect(o.overdue).toBe(1);
+    const run = newRun(3, { goodwill: true, slots: true });
+    const s = settleDay(run, { ...o, warmth: DAY_CURVE[0]!.target + 5 });
+    expect(s.leftover).toBe(1);
+    expect(s.goodwill).toBe(0); // +1 for beating the target by 5, −1 for the late parcel
+    expect(run.lateMail).toHaveLength(3);
+  });
+});
+
+describe('balancing phase 2: Fair Wind (was the Slipstream combo)', () => {
+  it('a save that found the old combo keeps it under its new name', () => {
+    const s = freshSave();
+    const old = migrate(JSON.parse(JSON.stringify({ ...s, meta: { ...s.meta, combos: ['slipstream', 'kite'] } })));
+    expect(old.meta.combos).toEqual(['fair_wind', 'kite']);
   });
 });
