@@ -1,0 +1,40 @@
+/**
+ * The UI icon set (graphics PR 4). Our own drawings, in the same hand as the Stamp glyphs: a 24×24 grid, a 2 px ink
+ * line with round joins and one or two flat fills. Emoji rendered differently on every OS, so the HUD and menus use
+ * these instead; flavour text may keep its emoji. Inline SVG: `icon('coin')` returns markup to drop into a template.
+ */
+const INK = 'var(--ink, #33415c)';
+
+/** The drawing of each icon, inside a 24×24 view box. `currentColor` takes the text colour. */
+const PATHS = {
+  coin: `<circle cx="12" cy="12" r="8.5" fill="#f5c04a" stroke="${INK}"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="#c98a1a"/><path d="M12 9v6" stroke="#c98a1a"/>`,
+  heart: `<path d="M12 20s-7.5-4.6-7.5-10A4.1 4.1 0 0 1 12 7.6 4.1 4.1 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="#e0607e" stroke="${INK}"/>`,
+  parcel: `<path d="M4 8l8-4 8 4v8l-8 4-8-4z" fill="#d9a066" stroke="${INK}"/><path d="M4 8l8 4 8-4M12 12v8" fill="none" stroke="${INK}"/><path d="M8 6l8 4" stroke="#f6efe3" stroke-width="1.6"/>`,
+  satchel: `<path d="M5 9h14v10H5z" fill="#c8693c" stroke="${INK}"/><path d="M5 9l2-3h10l2 3M8 9a4 4 0 0 0 8 0" fill="none" stroke="${INK}"/><circle cx="12" cy="13" r="1" fill="${INK}"/>`,
+  hand: `<path d="M8 13V6.5a1.4 1.4 0 0 1 2.8 0V11V5a1.4 1.4 0 0 1 2.8 0v6V6a1.4 1.4 0 0 1 2.8 0v7.5c0 4-2.4 6.5-5.6 6.5-2.4 0-3.6-1.2-5-3.4l-2-3.2a1.3 1.3 0 0 1 2.1-1.5z" fill="#ffd9b8" stroke="${INK}"/>`,
+  throw: `<path d="M4 18C7 9 13 6 19 7" fill="none" stroke="${INK}" stroke-dasharray="2.4 2.6"/><path d="M15.5 4.5L19.5 7l-2.6 3.8" fill="none" stroke="${INK}"/><rect x="2.5" y="15.5" width="5" height="5" rx="1" fill="#d9a066" stroke="${INK}"/>`,
+  drop: `<path d="M12 3v9" stroke="${INK}"/><path d="M8.5 9L12 12.5 15.5 9" fill="none" stroke="${INK}"/><rect x="7" y="14" width="10" height="6" rx="1.2" fill="#d9a066" stroke="${INK}"/><path d="M4 21h16" stroke="${INK}"/>`,
+  sled: `<path d="M5 15h12l2-4" fill="none" stroke="${INK}"/><path d="M3 18h15a3 3 0 0 0 3-3" fill="none" stroke="${INK}"/><path d="M7 15v3M14 15v3" stroke="${INK}"/><rect x="6" y="10" width="9" height="5" rx="1" fill="#9fd4f0" stroke="${INK}"/>`,
+  dash: `<path d="M3 8h8M2 12h10M3 16h8" stroke="${INK}"/><path d="M13 5l8 7-8 7z" fill="#9fd4f0" stroke="${INK}"/>`,
+  paw: `<ellipse cx="12" cy="15.5" rx="4.4" ry="3.6" fill="#d9a066" stroke="${INK}"/><circle cx="6.5" cy="10.5" r="1.9" fill="#d9a066" stroke="${INK}"/><circle cx="10" cy="7" r="1.9" fill="#d9a066" stroke="${INK}"/><circle cx="14" cy="7" r="1.9" fill="#d9a066" stroke="${INK}"/><circle cx="17.5" cy="10.5" r="1.9" fill="#d9a066" stroke="${INK}"/>`,
+  map: `<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#f6efe3" stroke="${INK}"/><path d="M9 4v14M15 6v14" stroke="${INK}"/><path d="M5.5 12.5l2 1.5M17 10l1.8 1.8" stroke="#d9506a"/>`,
+  quests: `<path d="M6 4h10a2 2 0 0 1 2 2v12a2 2 0 0 0 2 2H8a2 2 0 0 1-2-2z" fill="#fbf4dc" stroke="${INK}"/><path d="M4 6a2 2 0 0 1 2-2v4H4zM9 9h6M9 12.5h6M9 16h4" fill="none" stroke="${INK}"/>`,
+  settings: `<path d="M12 2.8l1.6 2.3 2.7-.7.5 2.8 2.6 1-1 2.6 1.9 2-2.4 1.6.3 2.8-2.8.2-1.1 2.6-2.3-1.6-2.3 1.6-1.1-2.6-2.8-.2.3-2.8-2.4-1.6 1.9-2-1-2.6 2.6-1 .5-2.8 2.7.7z" fill="#dfe6ee" stroke="${INK}" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="#fffaf2" stroke="${INK}"/>`,
+  book: `<path d="M3 5.5c3-1.2 6-1.2 9 .5 3-1.7 6-1.7 9-.5V19c-3-1.2-6-1.2-9 .5-3-1.7-6-1.7-9-.5z" fill="#f6efe3" stroke="${INK}"/><path d="M12 6v13.5" stroke="${INK}"/><rect x="5" y="8" width="4.5" height="5" fill="#e0607e" stroke="${INK}" stroke-width="1.2"/>`,
+  cart: `<path d="M3 6h3l2.2 9h10L20 8H7" fill="none" stroke="${INK}"/><rect x="8.5" y="8.5" width="9" height="5" fill="#d9a066" stroke="${INK}" stroke-width="1.4"/><circle cx="9.5" cy="18.5" r="1.7" fill="${INK}"/><circle cx="16.5" cy="18.5" r="1.7" fill="${INK}"/>`,
+  star: `<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#f5c04a" stroke="${INK}" stroke-linejoin="round"/>`,
+  letter: `<rect x="3" y="6" width="18" height="12" rx="1.5" fill="#fffaf2" stroke="${INK}"/><path d="M3.5 7l8.5 6.5L20.5 7" fill="none" stroke="${INK}"/>`,
+  close: `<path d="M6 6l12 12M18 6L6 18" stroke="currentColor"/>`,
+} as const;
+
+export type IconName = keyof typeof PATHS;
+export const ICON_NAMES = Object.keys(PATHS) as IconName[];
+
+/** Inline SVG for an icon. Sized by the font (1.15em) unless a size in px is given. */
+export function icon(name: IconName, size?: number): string {
+  const s = size ? ` width="${size}" height="${size}"` : '';
+  return `<svg class="ic ic-${name}" viewBox="0 0 24 24"${s} fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
+}
+
+/** The coin, for prices and purses. */
+export const COIN = icon('coin');

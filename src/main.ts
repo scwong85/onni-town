@@ -24,12 +24,13 @@ import { hashSeed, MAX_RANK, perksFor } from './sim/stamps';
 import type { ViewState } from './sim/view';
 import { level as baseLevel, regionAt } from './sim/level';
 import { createWorld, perksOf, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
-import { Music, chime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
+import { Music, chime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, stampPick, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
 import { Hud } from './ui/hud';
 import { showEvening, showMorning, showNotice, showResults, type MorningUi } from './ui/screens';
 import { injectStyles } from './ui/styles';
+import { buzz, installUiSounds, lastBuzz, setHaptics } from './ui/feel';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
 import { DeliveryList } from './ui/deliveries';
@@ -66,6 +67,7 @@ const transportOpts = () => ({ net: netKind, latencyMs, jitterMs });
 
 async function boot() {
   injectStyles();
+  installUiSounds();
   await initPhysics();
 
   let save: PlayerSave = loadSave();
@@ -134,11 +136,13 @@ async function boot() {
   const savedStyle = params.get('style') ?? localStorage.getItem('onni.style') ?? DEFAULT_STYLE;
   const renderer = createRenderer(document.body, { assets, style: savedStyle, quality, maxPixelRatio: touch ? 1.5 : 2, mobile: touch });
   const input = new InputManager();
-  const stored = loadSettings({ seeThrough: true, style: savedStyle, volume: 0.6, reduceMotion: false });
+  const stored = loadSettings({ seeThrough: true, style: savedStyle, volume: 0.6, reduceMotion: false, sfx: 0.8, haptics: true });
   const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
     onSeeThrough: (on) => renderer.setSeeThrough(on),
     onStyle: (id) => { renderer.setStyle(id); localStorage.setItem('onni.style', id); },
     onVolume: (v) => music.setVolume(v),
+    onSfx: (v) => setSfxVolume(v),
+    onHaptics: (on) => setHaptics(on),
     onReduceMotion: (on) => { renderer.setReduceMotion(on); document.body.classList.toggle('reduce-motion', on); },
     // Balancing pass: the last rounds, to copy into a play-test report (save v11).
     onRoundLog: () => { document.getElementById('round-log')?.remove(); showRoundLog(save.meta.roundLog, () => {}); },
@@ -258,6 +262,8 @@ async function boot() {
       /** Graphics PR 3: post a note as the game would, and where the local courier is on screen. */
       notify: (html: string, ms?: number, priority?: 'critical' | 'normal' | 'low', merge?: string) => hud.toast(html, ms, priority, merge),
       followed: () => deliveries.followed,
+      /** Graphics PR 4: the last haptic pattern sent (a test can't feel the buzz). */
+      lastBuzz: () => lastBuzz,
       get world() { return host?.world; },
       view: () => session.view(1).state,
       level: baseLevel,
@@ -296,13 +302,15 @@ async function boot() {
   };
   const onEvent = (e: WorldEvent, state: ViewState) => {
     if (e.type === 'goldenHour') { chime(); hud.showGoldenBanner(); music.setGolden(true); }
-    else if (e.type === 'pickup') pickupBlip();
+    else if (e.type === 'stamp' && e.playerId === session.localId) stampPick();
+    else if (e.type === 'pickup') { pickupBlip(); if (e.playerId === session.localId) buzz('pickup'); }
     else if (e.type === 'drop' || e.type === 'throw') dropBlip();
+    else if (e.type === 'scatter' && e.playerId === session.localId) buzz('drop');
     else if (e.type === 'catch' || e.type === 'petFetch') pickupBlip();
     else if (e.type === 'delivered') {
       deliverJingle(e.record.stars, e.record.streak ?? 0);
       // The hand-off (M16): your own deliveries get the stamp; everyone's recipient reacts.
-      if (e.record.playerId === session.localId) handoff.show(e.record);
+      if (e.record.playerId === session.localId) { handoff.show(e.record); buzz('deliver'); }
       const sound = reactionFor(getParcelDef(e.record.defId)).sound as ReactionSound;
       window.setTimeout(() => reactionSound(sound), 260);
     }

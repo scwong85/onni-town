@@ -1,3 +1,4 @@
+import { leave } from './feel';
 import { COSMETIC_SLOTS, cosmeticDefs, getNpcDef, petDefs, type CosmeticSlot } from '../sim/content';
 import { dayRating, EVENT_INFO, WEATHER_INFO, type DayEvent, type Weather } from '../sim/dayplan';
 import { getLetter, getQuestDef } from '../sim/quests';
@@ -76,7 +77,7 @@ export function showMorning(o: MorningOptions): MorningUi {
   const finish = () => {
     if (finished) return;
     finished = true;
-    root.remove();
+    leave(root);
     window.removeEventListener('keydown', onKey);
     resolve();
   };
@@ -236,7 +237,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
   };
   render();
   return {
-    close: () => root.remove(),
+    close: () => leave(root),
     setStatus: (t) => { status = t; const n = root.querySelector('#eve-status'); if (n) n.textContent = t; },
   };
 }

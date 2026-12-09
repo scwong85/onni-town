@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-09 — Graphics PR 4: UI foundation
+The menus and HUD share one look, the "post office" theme.
+- **Font:** headings, buttons and numbers use Fredoka, a rounded display font (SIL OFL 1.1, self-hosted, two Latin weights, 32 KB). Body text stays `system-ui`.
+- **Colour tokens:** paper, ink, accent, good, bad and the rarity colours are CSS variables in `:root`. The stylesheet uses them instead of hard-coded hexes.
+- **Cards** are paper with a faint grain and a soft ink border. Headings get a perforated divider.
+- **Buttons:** three styles, primary, `.secondary` and `.danger`. They press down when tapped and are at least 44 px tall on touch.
+- **Icons:** a small SVG set of our own (`src/ui/icons.ts`, 18 icons) replaces emoji in the chrome:
+  - the settings and quest buttons, the purse coin and the book chip;
+  - the deliveries chip and its row icons;
+  - the touch pads (hand, throw, drop, paw) and the touch prompt glyphs;
+  - coin prices on the round screens.
+  
+  Flavour text keeps its emoji.
+- **Screen transitions:**
+  - Screens fade in over 180 ms, and cards stagger in by 40 ms.
+  - Screens fade out over 120 ms as an inert ghost copy. The real screen goes at once, so the code and tests see it gone.
+  - Reduce motion turns both off.
+- **UI sounds**, synthesised like the rest:
+  - a tick on hover and focus;
+  - a tap on every button, and a lower one for Back, Close and Skip;
+  - a page turn for the book chip;
+  - coins on a purchase or reroll;
+  - a lighter stamp when a Stamp is picked.
+- **Sounds slider:** a new setting next to Music. All sound effects now go through one gain.
+- **Haptics on touch** (Android; iOS has no vibrate API): 10 ms on a pick-up, 20 ms on a delivery, a double buzz on a scatter. A setting turns it off; it is on by default.
+- **The warmth bar** pulses when Warmth goes up and bursts with a ✓ when the target is met.
+- **Tests:**
+  - New `tests/icons.test.ts`.
+  - A new e2e checks that the font loads, the title leaves as an inert ghost, the icons are in place and the Sounds slider is saved.
+  - A new phone e2e checks that the title fits, its buttons are at least 44 px and a pick-up buzzes.
+  - The M17 purse check no longer looks for the coin emoji.
+
 ## 2026-12-09 — Graphics PR 3: mobile HUD
 On a phone the HUD keeps to the edges, so the middle of the screen, where the courier is, stays clear.
 - **Layout on touch:**

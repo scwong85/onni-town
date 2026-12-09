@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import type { Server } from 'node:http';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { build, preview } from 'vite';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest';
 
 const SHOTS = process.env.E2E_SHOTS; // optional dir for screenshots
 const THROTTLE = Number(process.env.E2E_CPU_THROTTLE) || 1;
@@ -19,6 +19,8 @@ type Hook = {
 
 async function open(url: string): Promise<{ page: Page; errors: string[] }> {
   const page = await ctx.newPage();
+  // A test that fails before its own page.close() must not leave a WebGL page running: it slows every later test.
+  try { onTestFinished(() => page.close().catch(() => undefined)); } catch { /* opened in a beforeAll: closed by its afterAll */ }
   await page.addInitScript(() => {
     (window as any).__pad = null;
     navigator.getGamepads = () => {
@@ -40,6 +42,13 @@ async function open(url: string): Promise<{ page: Page; errors: string[] }> {
   await page.goto(url);
   await page.waitForFunction(() => (window as any).__onni);
   return { page, errors };
+}
+
+/** A phone-sized context for one test, closed when the test ends (pass or fail). */
+async function phoneContext(opts: Parameters<Browser['newContext']>[0]) {
+  const c = await browser.newContext(opts);
+  try { onTestFinished(() => c.close().catch(() => undefined)); } catch { /* outside a test */ }
+  return c;
 }
 
 const setPad = (page: Page, axes: number[], pressed: number[] = []) =>
@@ -584,7 +593,7 @@ describe('M8–M10: depth, growth and mobile', () => {
   });
 
   it('M10: on a phone, the touch stick walks, the Jump button jumps and a tap picks a Stamp', async () => {
-    const phone = await browser.newContext({ viewport: { width: 780, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const phone = await phoneContext({ viewport: { width: 780, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
     const page = await phone.newPage();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
@@ -650,7 +659,7 @@ describe('M8–M10: depth, growth and mobile', () => {
 
   it('graphics PR 3: on a phone the HUD keeps to the edges, notes queue by priority, and the delivery chip opens a drawer', async () => {
     for (const [w, h] of [[844, 390], [667, 375]] as const) {
-      const phone = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+      const phone = await phoneContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
       const page = await phone.newPage();
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(String(e)));
@@ -699,10 +708,11 @@ describe('M8–M10: depth, growth and mobile', () => {
       await page.tap('#deliveries [data-toggle]');
       await page.waitForSelector('#deliveries.open .row', { state: 'visible' });
       expect(await page.isVisible('#prompt')).toBe(false); // the prompt steps aside for the drawer
-      const rows = await page.$$('#deliveries .row');
-      expect(rows.length).toBe(3);
-      const uid = Number(await rows[2]!.getAttribute('data-uid'));
-      await rows[2]!.tap();
+      expect(await page.locator('#deliveries .row').count()).toBe(3);
+      // A locator, not an element handle: the drawer redraws as distances change, and a handle can go stale.
+      const row = page.locator('#deliveries .row').nth(2);
+      const uid = Number(await row.getAttribute('data-uid'));
+      await row.tap();
       await page.waitForFunction((u) => (window as any).__onni.followed() === u, uid);
       await snap(page, `41-phone-drawer-${w}`);
       expect(errors).toEqual([]);
@@ -897,7 +907,7 @@ describe('M12 endless days and a purse', () => {
     await page.waitForTimeout(400);
     await page.keyboard.press('Digit1');
     await page.waitForSelector('#purse', { state: 'visible', timeout: 3000 });
-    expect(await page.textContent('#purse')).toMatch(/🪙\s*\d+.*today \+0/);
+    expect(await page.textContent('#purse')).toMatch(/\d+.*today \+0/);
     const dawn = await page.evaluate(() => (window as any).__onni.view().plan.parcels.length);
     // Mid-morning with the dawn mail done (new mail only comes when few parcels are waiting).
     await page.evaluate(() => {
@@ -1650,5 +1660,71 @@ describe('M19b keepsakes', () => {
     expect(errors).toEqual([]);
     await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
     await page.close();
+  });
+});
+
+describe('Graphics PR 4: the UI foundation', () => {
+  it('the display font loads, screens fade out as an inert ghost, buttons sound, and the Sounds slider is kept', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=25`);
+    await page.waitForSelector('#title');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.fonts.check('600 20px Fredoka'))).toBe(true);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('#title h1, #title h2')!).fontFamily)).toContain('Fredoka');
+    // The title leaves as a ghost: no ids, no data attributes, nothing to click; gone within a fifth of a second.
+    await page.evaluate(() => {
+      new MutationObserver((muts, obs) => {
+        for (const m of muts) for (const n of m.addedNodes) if (n instanceof HTMLElement && n.classList.contains('screen-ghost')) {
+          (window as any).__ghost = { ids: n.querySelectorAll('[id]').length, data: n.querySelectorAll('[data-nav]').length, pe: getComputedStyle(n).pointerEvents };
+          obs.disconnect();
+        }
+      }).observe(document.body, { childList: true });
+    });
+    await page.click('#new-run');
+    const ghost = await page.evaluate(() => (window as any).__ghost ?? null);
+    expect(ghost).toEqual({ ids: 0, data: 0, pe: 'none' });
+    await page.waitForFunction(() => !document.querySelector('.screen-ghost'), undefined, { timeout: 1000 });
+    expect(await page.$$eval('.screen', (s) => s.length)).toBe(1);
+    // Icons replace emoji in the chrome.
+    expect(await page.$eval('#settings-btn', (b) => b.querySelector('svg.ic-settings') !== null)).toBe(true);
+    // The Sounds slider is saved with the settings.
+    await page.click('#settings-btn');
+    await page.$eval('#settings-panel [data-k="sfx"]', (el) => { (el as HTMLInputElement).value = '0.3'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('onni.settings') ?? '{}').sfx)).toBe(0.3);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('on a phone: the title fits, primary buttons are thumb-sized, and a pick-up buzzes', async () => {
+    const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const page = await phone.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(`${BASE}?seed=3&day=25&touch=1`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.waitForSelector('#title');
+    await page.waitForTimeout(300);
+    const fit = await page.evaluate(() => {
+      const b = document.querySelector('#new-run')!.getBoundingClientRect();
+      return { overflow: document.documentElement.scrollWidth > window.innerWidth, inView: b.bottom <= window.innerHeight, h: b.height };
+    });
+    expect(fit.overflow).toBe(false);
+    expect(fit.inView).toBe(true);
+    expect(fit.h).toBeGreaterThanOrEqual(44);
+    await snap(page, '42-phone-title');
+    // A pick-up on a touch screen sends the short buzz.
+    await page.goto(`${BASE}?seed=12&day=60&touch=1&mode=endless`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.tap('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.tap('#draft [data-pick="0"]');
+    const free = () => (window as any).__onni.world.state.parcels.find((q: any) => q.holder === null && !q.delivered && !q.bag && !q.pet);
+    await page.waitForFunction(free, undefined, { timeout: 10000 });
+    const p0 = await page.evaluate(() => { const q = (window as any).__onni.world.state.parcels.find((q: any) => q.holder === null && !q.delivered && !q.bag && !q.pet); return { ...q.pos }; });
+    await teleport(page, p0.x, p0.y + 1, p0.z);
+    await page.waitForTimeout(400);
+    await page.tap('#pad-interact');
+    await page.waitForFunction(() => (window as any).__onni.lastBuzz() === 'pickup', undefined, { timeout: 3000 });
+    expect(errors).toEqual([]);
+    await phone.close();
   });
 });

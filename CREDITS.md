@@ -20,8 +20,12 @@ M11: routines, conversations and speech bubbles are our own writing and data (`s
 
 Play-test 2: townsfolk faces, hair styles and figures (`src/render/face.ts`) are built in code at runtime; the doorsteps are part of the generated `town.glb`. No new third-party assets.
 
+## Fonts and UI art (graphics PR 4)
+- **Fredoka** (`src/assets/fonts/fredoka-500.woff2`, `fredoka-700.woff2`; Latin subset from [Fontsource](https://fontsource.org/fonts/fredoka)), © 2016 The Fredoka Project Authors, [SIL Open Font License 1.1](src/assets/fonts/OFL.txt). Used for headings, buttons and numbers.
+- UI icons (`src/ui/icons.ts`): our own SVG drawings.
+
 ## Audio
-Sound effects (jingles, the stamp, coin ticks, the chain's "aww", the recipients' squeaks, meows and cello phrase), the sea waves, gull calls and the ×2.0 chain shaker are synthesised at runtime with the Web Audio API in `src/ui/audio.ts`.
+Sound effects (jingles, the stamp, coin ticks, the chain's "aww", the recipients' squeaks, meows and cello phrase), the sea waves, gull calls and the ×2.0 chain shaker are synthesised at runtime with the Web Audio API in `src/ui/audio.ts`. So are the UI sounds (graphics PR 4: tick, tap, back, page turn, coin spend, Stamp pick).
 
 Background music (M16), in `src/assets/music/`, re-encoded to Ogg Vorbis (stereo, 44.1 kHz) with no other change. Sources and the reasoning are in `docs/music.md`.
 

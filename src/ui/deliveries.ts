@@ -1,3 +1,4 @@
+import { icon } from './icons';
 import { getNpcDef, getParcelDef } from '../sim/content';
 import { TICK_RATE } from '../sim/constants';
 import { dayFraction } from '../sim/day';
@@ -17,7 +18,7 @@ export const deliveryHelp = (device: Device): string =>
 /** Where a point is on screen: x, y in pixels; `behind` when it is behind the camera. */
 export type Project = (x: number, y: number, z: number) => { x: number; y: number; behind: boolean };
 
-const ICON = { hands: '✋', cart: '🛒', bag: '🎒', pet: '🐾' } as const;
+const ICON = { hands: icon('hand'), cart: icon('cart'), bag: icon('satchel'), pet: icon('paw') } as const;
 const TINTS = ['#f2b705', '#4cb8c4', '#d9506a', '#7a5ad9', '#5aa05a', '#e07b39'];
 const dueWords = (left: number): string => (left < 0 ? 'late' : left < 0.05 ? 'due very soon' : left < 0.15 ? 'due soon' : 'due later');
 
@@ -125,7 +126,7 @@ export class DeliveryList {
         const late = due !== undefined && due - f < 0.05;
         chip = `<span class="${late ? 'due' : ''}">${riddle ? '? ask around' : `<b>${to.name}</b> <i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i> ${Math.round(dist)} m`}</span>`;
       }
-      rows.push(`<div class="row${strong ? ' follow' : ''}" data-uid="${q.uid}" style="--tint:${tint}"><span class="ic">${ICON[where]}</span>` +
+      rows.push(`<div class="row${strong ? ' follow' : ''}" data-uid="${q.uid}" style="--tint:${tint}"><span class="ico">${ICON[where]}</span>` +
         `<span class="what"><b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span></span>` +
         `<span class="dir" ${riddle ? 'hidden' : ''}><i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m</span>` +
         `${canGiveBack(state, localId, q.uid) ? `<button class="ret" data-uid="${q.uid}" title="Return to sender">✕</button>` : ''}</div>`);
@@ -139,7 +140,7 @@ export class DeliveryList {
     });
     const touch = device === 'touch';
     const head = touch
-      ? `<div class="head chip-head" data-toggle>📦 ${mine.length} · ${chip} <span class="caret">${this.open ? '▴' : '▾'}</span></div>`
+      ? `<div class="head chip-head" data-toggle>${icon('parcel')} ${mine.length} · ${chip} <span class="caret">${this.open ? '▴' : '▾'}</span></div>`
       : `<div class="head">Deliveries <span class="muted">${deliveryHelp(device)}</span></div>`;
     const html = head + rows.join('');
     if (html !== this.last) { this.root.innerHTML = html + (touch && this.open ? `<div class="help muted">${deliveryHelp(device)}</div>` : ''); this.last = html; }

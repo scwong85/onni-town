@@ -1,3 +1,4 @@
+import { icon } from './icons';
 import { getNpcDef } from '../sim/content';
 import { TICK_RATE } from '../sim/constants';
 import { level } from '../sim/level';
@@ -77,7 +78,7 @@ export class QuestLog {
     this.root.className = 'ui';
     this.button.id = 'quest-btn';
     this.button.className = 'ui btn tiny';
-    this.button.textContent = '📜';
+    this.button.innerHTML = icon('quests');
     this.button.title = 'Quest log (Tab)';
     document.body.append(this.root, this.button);
     this.button.addEventListener('click', () => this.toggle());

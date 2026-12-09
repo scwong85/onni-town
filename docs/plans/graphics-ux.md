@@ -8,8 +8,11 @@
   - Promenade: wall lanterns, no move.
   - Lantern night: lanterns on the cliffs path and the canal's far bank.
   - Harbour test blocks: dressed as a woodpile and a hay stack.
-- **PR 3 (mobile HUD):** built. Phones get the edge layout, the notification queue with priorities, the book chip and the delivery chip with its drawer.
-- **PRs 4–10:** not started.
+- **PR 3 (mobile HUD):** built, PR #34. Phones get the edge layout, the notification queue with priorities, the book chip and the delivery chip with its drawer.
+- **PR 4 (UI foundation):** built. The owner questions it touches were settled with the recommended answers:
+  - Font: Fredoka.
+  - Haptics: on by default on Android.
+- **PRs 5–10:** not started.
 
 This plan covers five areas the owner asked about:
 
