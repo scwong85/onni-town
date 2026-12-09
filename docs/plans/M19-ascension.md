@@ -276,3 +276,16 @@ Built as planned, with these differences:
 - **A3's tier shift:** each tier's weight moves up one tier, and the top tier keeps its own as well, so the total weight stays the same.
 - **A5** also adds 0.1 to the day's share of parcels that are due, capped at 0.9.
 - **Lighthouse Night** uses only its six parcels, ignoring their usual weights and gates. It has no two-person parcels.
+
+## As built (M19b)
+
+Built as planned, with these differences:
+
+- **Keepsakes live in `run.stamps`**, not a new `run.keepsakes` list. They are Stamp defs with `keepsake: true`: they take 0 pages and are left out of the book list, removal, trades and sales. The UI shows them on a "Keepsakes" shelf. This needed no new run field and no new network field.
+- **Borrowed Stamps use a `needs` field**, not `portable`. `needs` names the perk a Stamp can't work without (`airMail`, `petSend`, `stack`, `duoSolo`, `airDrop`, `canAirJump`, `canDash`), and `usable` checks it. Stamps without `needs` can be borrowed. Air Mail (for all) gives the `airMail` perk, so Kai's throwing Stamps become usable.
+- **The black-seal recipient doesn't wander faster.** Their routine runs as usual. Instead, the seal goes to someone outside the day's focus districts.
+- **Black-seal odds:** below A5, a 40% chance of one, on day 3 or day 4. From A5, one; from A12, one on each of days 3 and 4. The numbers are in `surprises.json`.
+- **The chain letter's reward** is a pick of three rare Stamps at the next dawn, not at sunset. A pick at sunset would have needed a second results screen.
+- **Stamp+** (`id+`) costs one more page than its base Stamp. Its multipliers grow by 50% of their bonus (×1.2 becomes ×1.3), its additions by 50%, and its flags stay the same. Each Stamp can be upgraded once, and combos and sets count it as its base Stamp. Upgraded Stamps and legendaries can't be traded at the market.
+- **Legendaries** cost 3 pages. They show up in gold-seal offers at 1 in 15 and in the A8+ shop. They also appear in black-seal offers, but those offer only Keepsakes, so in practice gold seals and the shop are where they appear.
+- **The v10 migration** opens the legendaries and badges for any courier already at A5 or A8, keeps `id+` entries in the book, and makes sure the promise and the shop's Wishbone flag are valid.

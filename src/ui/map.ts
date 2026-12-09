@@ -2,7 +2,7 @@ import { getNpcDef, shopDefs } from '../sim/content';
 import { TICK_RATE } from '../sim/constants';
 import { level } from '../sim/level';
 import type { ViewState } from '../sim/view';
-import { townNow } from '../sim/world';
+import { perksOf, townNow } from '../sim/world';
 import type { QuestMark, VisitSpot } from './quests';
 
 /** World areas the map can show (x0, z0, x1, z1): the town, or Fog Point and the coast road (M15). */
@@ -153,14 +153,15 @@ export class MapPanel {
       g.fillText(getNpcDef(q.recipientId).name, px(p.x), pz(p.z) + 26);
     }
     // M17b: waiting mail (all of it after the Map Snack; the surprises always), the postbox, the letters.
-    const mapAll = Boolean(me?.mapAll);
+    // (M19b: the Pocket Compass shows it all, every day.)
+    const mapAll = Boolean(me?.mapAll) || Boolean(me && perksOf(state.shared, me).compass);
     for (const q of state.parcels) {
       if (q.delivered || q.holder !== null || q.holder2 !== null || q.pet || q.bag) continue;
       const kind = state.plan?.parcels[q.uid]?.surprise;
       const heist = state.surprise?.live.some((h) => h.id === 'gulls' && h.uid === q.uid);
       if (!kind && !heist && !mapAll) continue;
       g.font = 'bold 18px sans-serif';
-      g.fillText(kind === 'seal' ? '🏅' : kind === 'bottle' ? '🍾' : kind === 'treasure' ? '✖' : heist ? '🐦' : '✉', px(q.pos.x), pz(q.pos.z) + 6);
+      g.fillText(kind === 'black' ? '⚫' : kind === 'seal' ? '🏅' : kind === 'bottle' ? '🍾' : kind === 'treasure' ? '✖' : heist ? '🐦' : '✉', px(q.pos.x), pz(q.pos.z) + 6);
     }
     for (const h of state.surprise?.live ?? []) {
       if (!h.spot) continue;

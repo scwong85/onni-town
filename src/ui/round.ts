@@ -6,11 +6,11 @@
 import { COSMETIC_SLOTS, cosmeticDefs, getGear, getNpcDef, getPetDef, type CosmeticSlot, type PetKind } from '../sim/content';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import {
-  answerEvent, buy, chooseCard, eventChoices, getCard, openShop, overSlots, PRICES, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf, BOOK, finalScore, outOfReach, runPerks,
+  answerEvent, buy, chooseCard, eventChoices, getCard, openShop, overSlots, PRICES, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf, BOOK, finalScore, outOfReach, runPerks, ghostOffers, upgradableIn,
   courierDefs, courierTheme, runPets, tradeable, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
-import { bookCount, bookPages, comboDefs, getStampDef, pageCost } from '../sim/stamps';
+import { bookCount, bookPages, comboDefs, getStampDef, isKeepsake, pageCost } from '../sim/stamps';
 import { ascRules, ASCENSION, MAX_ASCENSION } from '../sim/ascension';
 import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
 
@@ -149,7 +149,7 @@ export function showDawnPick(run: RunState, onPick: (index: number) => void): Cl
   const offers = run.dawnPick ?? [];
   const root = el(`<div class="card wide">
     <h2>Dawn</h2>
-    <p class="muted" style="text-align:center">Before the first round, Halla lets you pick a Stamp for your book.</p>
+    <p class="muted" style="text-align:center">${run.day > 1 ? 'The chain letter kept its word: pick a rare Stamp for your book.' : 'Before the first round, Halla lets you pick a Stamp for your book.'}</p>
     <div class="stamps">${offers.map((id, i) => `<button class="pick" id="dawn-${i}" data-nav>${stampCard(id)}</button>`).join('')}</div>
     <p style="text-align:center"><button class="btn small" id="dawn-skip" style="background:#9fb4c7">No thanks</button></p>
   </div>`, 'dawn');
@@ -163,7 +163,8 @@ export function showDawnPick(run: RunState, onPick: (index: number) => void): Cl
 /** What a Stamp book holds, with copies counted. */
 export function bookList(stamps: readonly string[]): { id: string; n: number }[] {
   const out: { id: string; n: number }[] = [];
-  for (const id of stamps) { const e = out.find((q) => q.id === id); if (e) e.n++; else out.push({ id, n: 1 }); }
+  // Keepsakes (M19b) sit on their own shelf, not in the book.
+  for (const id of stamps) { if (isKeepsake(id)) continue; const e = out.find((q) => q.id === id); if (e) e.n++; else out.push({ id, n: 1 }); }
   return out;
 }
 /** "(7 of 9 pages)" with pips, or the count with the limit off (M19a). */
@@ -172,6 +173,13 @@ const pagesLine = (run: RunState): string => {
   const used = bookPages(run.stamps), of = slotsOf(run);
   const pips = Array.from({ length: Math.max(used, of) }, (_, i) => `<i class="pip${i < used ? ' on' : ''}${i >= of ? ' over' : ''}"></i>`).join('');
   return `(${used} of ${of} pages) <span class="pips">${pips}</span>`;
+};
+/** An element id for a Stamp (a Stamp+ ends in `+`, which a selector can't hold). */
+const domId = (id: string) => id.replace('+', '-plus');
+/** The Keepsake shelf (M19b), or nothing. */
+const shelf = (run: RunState): string => {
+  const ks = run.stamps.filter(isKeepsake);
+  return ks.length ? `<h3>Keepsakes</h3><div class="chips shelf" id="keepsakes">${ks.map((id) => `<span class="chip keepsake" title="${esc(getStampDef(id).blurb)}">🗝 ${esc(getStampDef(id).name)}</span>`).join('')}</div>` : '';
 };
 const bookChips = (run: RunState) => bookList(run.stamps).map((b) => `<span class="chip${getStampDef(b.id).courier ? ' own' : ''}" title="${esc(getStampDef(b.id).blurb)}">${esc(getStampDef(b.id).name)}${b.n > 1 ? ` ×${b.n}` : ''}</span>`).join('') || '<span class="muted">empty</span>';
 
@@ -193,6 +201,8 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
     ${fest ? '' : `<p class="muted">Day ${ROUND.days}: <b>${esc(festival.name)}</b>. ${esc(festival.blurb)}</p>`}
     <h3>Stamp book <span class="muted">${pagesLine(run)}</span></h3>
     <div class="chips" id="brief-book">${bookChips(run)}</div>
+    ${shelf(run)}
+    ${run.promise ? '<p class="good" id="brief-promise">✉ The chain letter: deliver three in a row today for a pick of rare Stamps.</p>' : ''}
     ${run.skills.length || runPets(run).length || run.gear.length ? `<p class="muted">${[...run.skills.map((s) => getStampDef(s).name), ...runPets(run).map((k) => getPetDef(k).name), ...run.gear.map((g) => getGear(g)?.name ?? g)].filter(Boolean).join(' · ')}</p>` : ''}
     ${run.snacks.length ? `<p id="brief-snacks">Pockets: ${pocketsLine(run.snacks)} <span class="muted">(5 / 6 to eat)</span></p>` : ''}
     ${run.treasure ? '<p class="good" id="brief-treasure">✖ The treasure map: something waits at the cross today (see the map, M).</p>' : ''}
@@ -245,18 +255,33 @@ export const pocketsLine = (snacks: readonly string[]): string =>
 
 const CHOICE_LABEL: Record<EventChoice, string> = {
   leave: 'Leave', pay: 'Pay 15 🪙', trade: 'Trade a Stamp', sell: 'Sell a Stamp', adopt: 'Adopt it', feed: 'Feed it', bet: 'Bet 20 🪙', take: 'Take the map',
+  ghost: 'Give 2 Goodwill for a Keepsake', upgrade: 'Upgrade one (free)', upgrade2: 'Upgrade two · 40 🪙', promise: 'Promise',
 };
+/** Choices that ask for a Stamp (or a Keepsake) next. */
+const PICKS: readonly EventChoice[] = ['trade', 'sell', 'ghost', 'upgrade', 'upgrade2'];
+/** What a picking choice can pick from. */
+const pickable = (run: RunState, c: EventChoice): string[] =>
+  c === 'ghost' ? ghostOffers(run) : c === 'upgrade' || c === 'upgrade2' ? upgradableIn(run) : tradeable(run, c === 'trade');
 
 /** The encounter card a shop visit may open with (M17b). Trading and selling ask which Stamp. */
-function eventCard(run: RunState, picking: EventChoice | null): string {
+function eventCard(run: RunState, picking: EventChoice | null, first: string | null = null): string {
   const ev = run.event!;
   const def = getEvent(ev.id);
+  // M19b: the ghost's Keepsakes, and Veikko's workbench (one Stamp, or two in turn).
+  if (picking === 'ghost' || picking === 'upgrade' || picking === 'upgrade2') {
+    const ids = pickable(run, picking).filter((id) => id !== first || run.stamps.filter((x) => x === id).length > 1);
+    const rows = picking === 'ghost'
+      ? `<div class="stamps">${ids.map((id) => `<button class="pick" id="ev-stamp-${domId(id)}" data-nav>${stampCard(id)}</button>`).join('')}</div>`
+      : `<div class="choices">${ids.map((id) => `<button class="btn small" id="ev-stamp-${domId(id)}" data-nav>${esc(getStampDef(id).name)} <span class="muted">→ ${esc(getStampDef(`${id}+`).blurb)}</span></button>`).join(' ')}</div>`;
+    const ask = picking === 'ghost' ? 'Which Keepsake?' : picking === 'upgrade2' ? (first ? `And the second? (first: ${esc(getStampDef(first).name)})` : 'Which two Stamps? Pick the first.') : 'Which Stamp?';
+    return `<div class="event-card" id="event-card"><h2>${esc(def.name)}</h2><p>${ask}</p>${rows}<p><button class="btn small" id="ev-back">Back</button></p></div>`;
+  }
   if (picking === 'trade' || picking === 'sell') {
     const ids = tradeable(run, picking === 'trade');
     const rows = ids.map((id) => {
       const d = getStampDef(id);
       const extra = picking === 'sell' ? ` · ${PRICES[d.rarity]} 🪙` : '';
-      return `<button class="btn small" id="ev-stamp-${id}" data-nav>${esc(d.name)} <span class="muted">(${d.rarity}${extra})</span></button>`;
+      return `<button class="btn small" id="ev-stamp-${domId(id)}" data-nav>${esc(d.name)} <span class="muted">(${d.rarity}${extra})</span></button>`;
     }).join(' ');
     return `<div class="event-card" id="event-card"><h2>${esc(def.name)}</h2><p>${picking === 'trade' ? 'Which Stamp do you trade?' : 'Which Stamp do you sell?'}</p>
       <div class="choices">${rows}</div><p><button class="btn small" id="ev-back">Back</button></p></div>`;
@@ -268,17 +293,25 @@ function eventCard(run: RunState, picking: EventChoice | null): string {
 export function showRoundShop(run: RunState, unlocked: readonly string[], onChange: () => void, onDone: () => void): Closable {
   const root = el('', 'round-shop');
   let picking: EventChoice | null = null;
+  let first: string | null = null;
   const render = () => {
     const shop = openShop(run, unlocked);
     // An encounter first (M17b): the shop opens once it is answered.
     if (run.event && !run.event.done) {
-      root.innerHTML = `<div class="card">${eventCard(run, picking)}</div>`;
-      const answer = (c: EventChoice, stamp?: string) => { if (answerEvent(run, c, stamp, unlocked)) { picking = null; onChange(); render(); } };
+      root.innerHTML = `<div class="card">${eventCard(run, picking, first)}</div>`;
+      const answer = (c: EventChoice, stamp?: string) => { if (answerEvent(run, c, stamp, unlocked)) { picking = null; first = null; onChange(); render(); } };
       for (const c of eventChoices(run)) {
-        on(root, `#ev-${c.choice}`, () => { if (c.choice === 'trade' || c.choice === 'sell') { picking = c.choice; render(); } else answer(c.choice); });
+        on(root, `#ev-${c.choice}`, () => { if (PICKS.includes(c.choice)) { picking = c.choice; render(); } else answer(c.choice); });
       }
-      if (picking) for (const id of tradeable(run, picking === 'trade')) on(root, `#ev-stamp-${id}`, () => answer(picking!, id));
-      on(root, '#ev-back', () => { picking = null; render(); });
+      if (picking) {
+        for (const id of pickable(run, picking)) {
+          on(root, `#ev-stamp-${domId(id)}`, () => {
+            if (picking === 'upgrade2' && !first) { first = id; render(); return; }
+            answer(picking!, picking === 'upgrade2' ? `${first},${id}` : id);
+          });
+        }
+      }
+      on(root, '#ev-back', () => { picking = null; first = null; render(); });
       return;
     }
     const over = overSlots(run);
@@ -292,7 +325,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     }).join('');
     // The book (play test after M17a): each Stamp with what it does, the courier's own in their colours.
     const book = bookList(run.stamps).map((b) => { const d = getStampDef(b.id); return `<div class="item${d.courier ? ' own' : ''}"><span><b>${esc(d.name)}</b>${b.n > 1 ? ` ×${b.n}` : ''} <span class="muted">${d.rarity}${run.options.slots ? ` · ${pageWord(b.id)}` : ''}</span><span class="blurb">${esc(d.blurb)}</span></span>
-      <button class="btn tiny" id="remove-${b.id}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)} 🪙`}</button></div>`; }).join('');
+      <button class="btn tiny" id="remove-${domId(b.id)}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)} 🪙`}</button></div>`; }).join('');
     const next = run.nextCards;
     const cards = next ? next.map((id, i) => {
       const c = getCard(id);
@@ -307,13 +340,14 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       <h3>Stamp book <span class="muted" id="shop-pages">${pagesLine(run)}</span></h3>
       ${over ? `<p class="bad" id="over-slots">Your book is ${over} page${over === 1 ? '' : 's'} over: take Stamps out (free) before tomorrow.</p>` : ''}
       <div class="shop">${book || '<p class="muted">No Stamps yet.</p>'}</div>
+      ${shelf(run)}
       <h3>Tomorrow</h3>
       <div class="daycards">${cards}</div>
       <p style="text-align:center"><button class="btn" id="shop-done" ${over ? 'disabled' : ''}>On to day ${run.day}</button></p>
     </div>`;
     shop.stock.forEach((_, i) => on(root, `#buy-${i}`, () => { if (buy(run, i)) { onChange(); keep(render); } }));
     on(root, '#reroll', () => { if (reroll(run, unlocked)) { onChange(); keep(render); } });
-    for (const b of bookList(run.stamps)) on(root, `#remove-${b.id}`, () => { if (removeStamp(run, b.id)) { onChange(); keep(render); } });
+    for (const b of bookList(run.stamps)) on(root, `#remove-${domId(b.id)}`, () => { if (removeStamp(run, b.id)) { onChange(); keep(render); } });
     next?.forEach((_, i) => on(root, `#card-${i}`, () => { chooseCard(run, i as 0 | 1); onChange(); keep(render); }));
     on(root, '#shop-done', () => { if (!overSlots(run)) onDone(); });
   };

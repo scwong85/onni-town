@@ -232,6 +232,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
 
   // Round surprises (M17b): a gold glow under special parcels, the lucky postbox, the mailbag's letters.
   const glowMat = new THREE.MeshBasicMaterial({ color: '#ffd34d', transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
+  const blackMat = new THREE.MeshBasicMaterial({ color: '#1d1d26', transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide });
+  const silverMat = new THREE.MeshBasicMaterial({ color: '#d8dde6', transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
   const glows = new Map<number, THREE.Mesh>();
   const glowFor = (uid: number) => {
     let g = glows.get(uid);
@@ -730,7 +732,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (kind === 'challenge' && glow.material === glowMat) {
           glow.material = glowMat.clone();
           (glow.material as THREE.MeshBasicMaterial).color.set(courierDefs.find((c) => c.id === state.plan?.round?.challenge)?.color ?? '#ffd34d');
-        } else if (kind !== 'challenge' && glow.material !== glowMat) glow.material = glowMat;
+        } else if (kind === 'black' && glow.material !== blackMat) {
+          // The black seal (M19b): a dark ring with a silver edge.
+          glow.material = blackMat;
+          if (!glow.children.length) glow.add(new THREE.Mesh(new THREE.RingGeometry(0.8, 0.9, 28).rotateX(-Math.PI / 2), silverMat));
+        } else if (kind !== 'challenge' && kind !== 'black' && glow.material !== glowMat) glow.material = glowMat;
         const mesh = parcelMeshes.get(pr.uid);
         glow.visible = special && !pr.delivered && !pr.pet && !pr.bag && Boolean(mesh?.visible) && pr.holder === null;
         if (mesh) glow.position.set(mesh.position.x, mesh.position.y + 0.06, mesh.position.z);

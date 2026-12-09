@@ -1,5 +1,5 @@
 import { cosmeticDefs, getCosmetic, getGear, getNpcDef, heartUnlocks, isPetKind, petDefs, petLimit, type Look, type PetKind } from '../sim/content';
-import { combosIn, isLocked, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
+import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
 import type { ViewParcel } from '../sim/view';
 import type { QuestRecord } from '../sim/quests';
@@ -222,8 +222,10 @@ export function finishRound(save: PlayerSave, run: RunState): { save: PlayerSave
   // book got early (a courier challenge) stays open.
   const unlocked: string[] = [];
   const open = (id: string | undefined) => { if (id && !s.meta.stampsUnlocked.includes(id)) { s.meta.stampsUnlocked.push(id); unlocked.push(id); } };
-  for (const id of run.stamps) if (isLocked(id, s.meta.stampsUnlocked)) open(id);
+  for (const id of run.stamps.map(baseId)) if (isLocked(id, s.meta.stampsUnlocked)) open(id);
   open(nextLocked('common', s.meta.stampsUnlocked));
+  // M19b: reaching A5 (any courier) opens the legendaries, A8 the borrowed badges.
+  for (const id of levelUnlocks(s.meta.couriers[run.courier]!.ascension)) open(id);
   if (won) open(nextLocked(run.courier, s.meta.stampsUnlocked));
   const combos = combosIn(run.stamps).map((k) => k.id).filter((id) => !s.meta.combos.includes(id));
   s.meta.combos.push(...combos);

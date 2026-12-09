@@ -147,6 +147,7 @@ export class Hud {
       const story = BOTTLE_STORIES[state.plan.parcels[e.record.parcelUid]!.story ?? 0];
       if (story) window.setTimeout(() => this.toast(`🍾 ${story}`, 5200), 1200);
     }
+    if (e.type === 'mail' && e.parcel.surprise === 'black') { this.toast(`⚫ A <b>black-seal</b> parcel, far from today's round! Due in ${e.parcel.dueIn ?? 40} s. <span class="muted">2+ stars: a pick of Keepsakes</span>`, 4000); return; }
     if (e.type === 'mail' && e.parcel.surprise === 'seal') { this.toast(`🏅 A <b>gold-seal</b> parcel! Due in a minute. <span class="muted">2+ stars: a rare Stamp offer</span>`, 3600); return; }
     const name = (uid: number) => { const p = state.parcels.find((q) => q.uid === uid); return p ? getParcelDef(p.defId).name : 'A parcel'; };
     if (e.type === 'shared') this.toast(`Team Stamp: <b>${getStampDef(e.stampId).name}</b> <span class="muted">${getStampDef(e.stampId).blurb}</span>`, 4000);
@@ -320,7 +321,7 @@ export class Hud {
     const draft = playing && p && !p.scene ? p.drafts[0] : undefined; // not over a dialogue (1 / 2 pick a reply there)
     if (draft) {
       const keys = device === 'gamepad' ? ['◀', '▲', '▶'] : ['1', '2', '3'];
-      this.set(this.draft, 'draft', `<div class="title">Pick a Stamp${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
+      this.set(this.draft, 'draft', `<div class="title">Pick a ${getStampDef(draft.offers[0]!).keepsake ? 'Keepsake' : 'Stamp'}${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
         const d = getStampDef(id);
         return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}"><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
       }).join('') + (p!.courier ? `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
@@ -370,7 +371,7 @@ export class Hud {
         const tier = state.plan?.round ? state.plan.parcels[act.parcel.uid]?.tier ?? 1 : 0;
         const kind = state.plan?.parcels[act.parcel.uid]?.surprise;
         const rings = (tier ? ` <span class="tier" title="Tier ${tier}: tips ×${TIER_TIPS[tier]}">${'◉'.repeat(tier)}</span>` : '')
-          + (kind === 'seal' ? ' <span class="seal">🏅 gold seal</span>' : kind === 'bottle' ? ' <span class="seal">🍾 message in a bottle</span>' : kind === 'treasure' ? ' <span class="seal">💰 treasure</span>' : '');
+          + (kind === 'black' ? ' <span class="seal">⚫ black seal</span>' : kind === 'seal' ? ' <span class="seal">🏅 gold seal</span>' : kind === 'bottle' ? ' <span class="seal">🍾 message in a bottle</span>' : kind === 'treasure' ? ' <span class="seal">💰 treasure</span>' : '');
         html = `<b>${glyph(device, 'interact')}</b> ${verb}${rings}${cart ? ' onto your cart' : ''}${dueTxt}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> ${forWhom}`;
       } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> ${isHeavy(act.parcel.defId) ? `Hitch the ${getParcelDef(act.parcel.defId).name} to your ${petName(act.parcel.defId)}` : `Let your ${petName(act.parcel.defId)} carry the ${getParcelDef(act.parcel.defId).name}`}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       else if (act?.kind === 'stackPickup') html = `<b>${glyph(device, 'interact')}</b> Stack the ${getParcelDef(act.parcel.defId).name} on top <span class="muted">(${stackedBy(state, localId) + 1} of ${Math.round(perks.stack)} · a fall scatters the stack)</span>${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;

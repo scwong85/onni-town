@@ -341,7 +341,7 @@ describe('M18: save v8', () => {
   it('a v7 run gains an empty pack and a challenge day; a v8 run keeps its pack', () => {
     const { pack: _p, challengeDay: _c, ...old } = runAs('ronja', 2);
     const m = migrate(JSON.parse(JSON.stringify({ ...freshSave(), version: 7, run: old })));
-    expect(m.version).toBe(9);
+    expect(m.version).toBe(10);
     expect(m.run?.pack).toEqual([]);
     expect(m.run?.challengeDay).toBe(3);
     const w = runAs('wilma', 2);

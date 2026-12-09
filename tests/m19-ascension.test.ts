@@ -10,7 +10,7 @@ import {
   ROUND, roundDay, roundPlanOptions, settleDay, shopStock, slotsOf, daySeed, type RunState,
 } from '../src/sim/round';
 import {
-  activeSynergies, bookPages, combosIn, comboDefs, getStampDef, isLocked, nextLocked, pageCost, perksFor, roundPool, STAMP_LOCKS, stampDefs, synergyDefs,
+  activeSynergies, bookPages, combosIn, comboDefs, getStampDef, isLocked, nextLocked, pageCost, perksFor, rareLocks, roundPool, STAMP_LOCKS, stampDefs, synergyDefs,
 } from '../src/sim/stamps';
 import { createWorld, dialoguePause, TICK_RATE } from '../src/sim/world';
 import { tickAs } from './bots';
@@ -123,7 +123,7 @@ describe('M19a: ascension', () => {
 
 describe('M19a: rare Stamps unlocked by finishing rounds', () => {
   it('locked rares are out of the pool until unlocked; a few rares are open from the start', () => {
-    const all = Object.values(STAMP_LOCKS).flat();
+    const all = rareLocks();
     for (const id of all) expect(getStampDef(id).rarity).toBe('rare');
     const pool = roundPool('ronja', []).map((d) => d.id);
     for (const id of all) expect(pool).not.toContain(id);
@@ -152,8 +152,8 @@ describe('M19a: rare Stamps unlocked by finishing rounds', () => {
   it('a v8 save that has finished rounds gets every locked rare; a new one gets none', () => {
     const v8 = { ...freshSave(), version: 8, stats: { days: 5, deliveries: 20, stars: 40, rounds: 2 }, meta: { postStamps: 3, stampsUnlocked: [], couriers: {} } };
     const m = migrate(v8);
-    expect(m.version).toBe(9);
-    for (const id of Object.values(STAMP_LOCKS).flat()) expect(m.meta.stampsUnlocked).toContain(id);
+    expect(m.version).toBe(10);
+    for (const id of rareLocks()) expect(m.meta.stampsUnlocked).toContain(id);
     expect(m.meta.combos).toEqual([]);
     const fresh = migrate({ ...v8, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 } });
     expect(fresh.meta.stampsUnlocked).toEqual([]);

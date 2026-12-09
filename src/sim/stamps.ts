@@ -6,7 +6,7 @@ export type StampTag = 'movement' | 'throw' | 'temperature' | 'social' | 'carry'
 export type PerkStat = keyof Perks;
 export interface StampEffect { stat: PerkStat; op: 'add' | 'mul' | 'flag'; value: number }
 export interface StampDef {
-  id: string; name: string; blurb: string; rarity: 'common' | 'uncommon' | 'rare';
+  id: string; name: string; blurb: string; rarity: Rarity;
   tags: StampTag[]; scope: 'shared' | 'personal' | 'either';
   /** Only offered to couriers who have this ability (M18: glide and the satchel too). */
   requires?: 'sled' | 'glide' | 'satchel';
@@ -18,8 +18,15 @@ export interface StampDef {
   skill?: boolean;
   /** M17: a courier's signature, always on for them; never offered. */
   innate?: boolean;
+  /** M19b: a run-long relic from a black seal or the ghost; no page, never sold or removed. */
+  keepsake?: boolean;
+  /** M19b: only useful with this perk (a courier's signature, mostly): borrowed badges skip it without. */
+  needs?: PerkStat;
+  /** M19b: a Stamp+ (Veikko's workbench), stored as `id+`. */
+  plus?: boolean;
   effects: StampEffect[];
 }
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
 /**
  * A set bonus: `count` (default 3) Stamps of a tag, or (M19a) 3 of a courier's own Stamps (their mastery).
  * M19a adds 5-of-a-tag sets on top of the 3-of ones.
@@ -33,11 +40,42 @@ export const synergyDefs = data.synergies as SynergyDef[];
 export const comboDefs = data.combos as ComboDef[];
 /** M19a: rares locked on a new save, opened in this order (common ones by finishing rounds, a courier's by winning). */
 export const STAMP_LOCKS = data.locks as Record<string, string[]>;
+/** The rares that rounds unlock one by one (not the legendaries or the badges, which ascension opens). */
+export const rareLocks = (): string[] => Object.entries(STAMP_LOCKS).filter(([k]) => k !== 'legendary' && k !== 'badges').flatMap(([, l]) => l);
+const plusDefs = new Map<string, StampDef>();
 export const getStampDef = (id: string): StampDef => {
+  if (id.endsWith('+')) return plusOf(id.slice(0, -1));
   const d = stampDefs.find((s) => s.id === id);
   if (!d) throw new Error(`unknown stamp ${id}`);
   return d;
 };
+/** A Stamp's base id (`fastball+` → `fastball`). */
+export const baseId = (id: string): string => (id.endsWith('+') ? id.slice(0, -1) : id);
+/**
+ * Stamp+ (M19b): the same Stamp with effects 50% stronger (a ×1.2 becomes ×1.3, a +2 becomes +3; flags stay).
+ * It counts as the same Stamp for sets and combos.
+ */
+function plusOf(id: string): StampDef {
+  let d = plusDefs.get(id);
+  if (!d) {
+    const b = getStampDef(id);
+    d = {
+      ...b, id: `${id}+`, name: `${b.name} ✚`, plus: true,
+      effects: b.effects.map((e) => ({ ...e, value: e.op === 'mul' ? 1 + (e.value - 1) * 1.5 : e.op === 'add' ? e.value * 1.5 : e.value })),
+    };
+    plusDefs.set(id, d);
+  }
+  return d;
+}
+/** Can this Stamp be upgraded? Not twice, and not signatures, skills or Keepsakes; it must change a number. */
+export const upgradable = (id: string): boolean => {
+  if (id.endsWith('+')) return false;
+  const d = getStampDef(id);
+  return !d.innate && !d.skill && !d.keepsake && d.effects.some((e) => e.op !== 'flag');
+};
+/** Keepsakes (M19b). */
+export const keepsakeDefs = stampDefs.filter((s) => s.keepsake);
+export const isKeepsake = (id: string): boolean => Boolean(getStampDef(id).keepsake);
 
 /** Everything a courier's Stamps and rank change. Multipliers start at 1, flags and counters at 0. */
 export interface Perks {
@@ -83,6 +121,13 @@ export interface Perks {
    */
   airDrop: number; noSatchel: number; highDive: number; skyMail: number; updraft: number; airJumps: number;
   expressLane: number; hotPotato: number; tailspin: number; dashMul: number;
+  /**
+   * M19b Keepsakes: golden hour seconds; all parcels on the map; coins at dawn; a free reroll a visit; seconds on
+   * seal due times; no drift in hand; Goodwill at the Festival. Legendaries: lighter parcels per chain link; Goodwill
+   * per 40 coins of tips; seconds sunset waits for a chain. Badges: borrow one courier's Stamps, or everyone's.
+   */
+  goldenSecs: number; compass: number; piggyBank: number; wishbone: number; sealDue: number; flask: number; festivalGoodwill: number;
+  chainLight: number; midas: number; overtime: number; penPal: number; unionCard: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
@@ -94,6 +139,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   petSlots: 1, petSend: 0, petCarry: 0, errandTip: 0, treatPouch: 0, herding: 0, kindWords: 0, sheepdog: 0, petDiscount: 0, noHeavy: 0,
   stack: 0, duoSolo: 0, heavyFree: 0, throwCap: 0, steady: 0, sturdy: 0, shoulder: 0, deadlift: 1, bigMail: 0, forklift: 0, removals: 0,
   airDrop: 0, noSatchel: 0, highDive: 0, skyMail: 0, updraft: 0, airJumps: 1, expressLane: 0, hotPotato: 0, tailspin: 0, dashMul: 1,
+  goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalGoodwill: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0,
 };
 
 /**
@@ -134,7 +180,10 @@ export function activeSynergies(stamps: readonly string[]): SynergyDef[] {
 }
 
 /** Hidden combos a set of Stamps completes (M19a). */
-export const combosIn = (stamps: readonly string[]): ComboDef[] => comboDefs.filter((c) => c.needs.every((n) => stamps.includes(n)));
+export const combosIn = (stamps: readonly string[]): ComboDef[] => {
+  const base = stamps.map(baseId);
+  return comboDefs.filter((c) => c.needs.every((n) => base.includes(n)));
+};
 
 /** Is this Stamp still locked for a save that has opened `unlocked` (M19a)? */
 export const isLocked = (id: string, unlocked: readonly string[]): boolean =>
@@ -144,12 +193,13 @@ export const isLocked = (id: string, unlocked: readonly string[]): boolean =>
 export const nextLocked = (list: string, unlocked: readonly string[]): string | undefined => (STAMP_LOCKS[list] ?? []).find((id) => !unlocked.includes(id));
 
 /** Pages a Stamp takes in the book (M19a): common 1, uncommon 2, rare 3; signatures and skills none. */
-export const PAGE_COST = { common: 1, uncommon: 2, rare: 3 } as const;
-export const pageCost = (id: string): number => { const d = getStampDef(id); return d.skill || d.innate ? 0 : PAGE_COST[d.rarity]; };
+export const PAGE_COST = { common: 1, uncommon: 2, rare: 3, legendary: 3 } as const;
+/** M19b: Keepsakes take none; a Stamp+ one more. */
+export const pageCost = (id: string): number => { const d = getStampDef(id); return d.skill || d.innate || d.keepsake ? 0 : PAGE_COST[d.rarity] + (d.plus ? 1 : 0); };
 /** Pages a book uses. */
 export const bookPages = (book: readonly string[]): number => book.reduce((n, id) => n + pageCost(id), 0);
 
-const RARITY_WEIGHT = { common: 6, uncommon: 3, rare: 1 } as const;
+const RARITY_WEIGHT = { common: 6, uncommon: 3, rare: 1, legendary: 0.2 } as const;
 
 /** Small integer hash so every (seed, round, player) gets its own RNG stream. */
 export const hashSeed = (...xs: number[]): number => {
@@ -168,7 +218,7 @@ function weightedPick(rng: () => number, pool: StampDef[]): StampDef | undefined
 /** The team's shared Stamp for a draft round (or null when none is left). */
 export function sharedOffer(seed: number, round: number, owned: readonly string[]): string | null {
   const rng = mulberry32(hashSeed(seed, round, 0x5ad));
-  const pool = stampDefs.filter((s) => s.scope !== 'personal' && !s.heart && !s.courier && !s.skill && !s.innate && !owned.includes(s.id));
+  const pool = stampDefs.filter((s) => s.scope !== 'personal' && !s.heart && !s.courier && !s.skill && !s.innate && !roundOnly(s) && !owned.includes(s.id));
   return weightedPick(rng, pool)?.id ?? null;
 }
 
@@ -177,7 +227,7 @@ export function personalOffers(
   seed: number, round: number, playerId: number, owned: readonly string[], rank = MAX_RANK, hearts: readonly string[] = [],
 ): string[] {
   const rng = mulberry32(hashSeed(seed, round, playerId + 1, 0x9e1));
-  let pool = stampDefs.filter((s) => s.scope !== 'shared' && !s.courier && !s.skill && !s.innate && !ROUND_ONLY.has(s.id) && !owned.includes(s.id) && !(s.requires === 'sled' && rank < 3) && (!s.heart || hearts.includes(s.id)));
+  let pool = stampDefs.filter((s) => s.scope !== 'shared' && !s.courier && !s.skill && !s.innate && !ROUND_ONLY.has(s.id) && !roundOnly(s) && !owned.includes(s.id) && !(s.requires === 'sled' && rank < 3) && (!s.heart || hearts.includes(s.id)));
   const out: string[] = [];
   while (out.length < 3 && pool.length) {
     const s = weightedPick(rng, pool)!;
@@ -189,6 +239,8 @@ export function personalOffers(
 
 /** Common Stamps new in M17 whose effects only mean something in a round (kept out of the old day drafts). */
 const ROUND_ONLY = new Set(['bigger_book']);
+/** M19b: Keepsakes, legendaries and the borrowed badges belong to rounds too. */
+const roundOnly = (s: StampDef) => Boolean(s.keepsake) || s.rarity === 'legendary' || Boolean(STAMP_LOCKS.badges?.includes(s.id));
 
 // ---- Rounds (M17) --------------------------------------------------------------------------------
 
@@ -196,15 +248,25 @@ const ROUND_ONLY = new Set(['bigger_book']);
  * Stamps a courier can be offered in a round: commons plus their own, no skills or signatures, no locked rares (M19a),
  * and (M18) only Stamps they can use: glide Stamps need the glide, satchel Stamps a satchel.
  */
-export function roundPool(courier: string, unlocked: readonly string[] = [], perks: Perks = roundPerks(courier, [], [])): StampDef[] {
+export function roundPool(courier: string, unlocked: readonly string[] = [], perks: Perks = roundPerks(courier, [], []), borrow: readonly string[] = []): StampDef[] {
   // M19a: locked rares stay out until finishing rounds opens them. In a round this replaces the old heart gate
-  // (every heart Stamp is either on a lock list or open from the start).
-  return stampDefs.filter((s) => !s.skill && !s.innate && (!s.courier || s.courier === courier) && !isLocked(s.id, unlocked) && usable(s, perks));
+  // (every heart Stamp is either on a lock list or open from the start). M19b: Keepsakes and legendaries come
+  // another way; `borrow` adds other couriers' Stamps (the badges), only those that work without their signature.
+  return stampDefs.filter((s) => !s.skill && !s.innate && !s.keepsake && s.rarity !== 'legendary'
+    && (!s.courier || s.courier === courier || borrow.includes(s.courier)) && !isLocked(s.id, unlocked) && usable(s, perks));
 }
+/** Stamps a level opens with any courier (M19b): the legendaries at A5, the borrowed badges at A8. */
+export const levelUnlocks = (level: number): string[] => [...(level >= 5 ? STAMP_LOCKS.legendary ?? [] : []), ...(level >= 8 ? STAMP_LOCKS.badges ?? [] : [])];
+/** M19b: the chance a gold seal's (or the A8+ shop's) offer holds a legendary, once they are open. */
+export const LEGENDARY_CHANCE = 1 / 15;
+/** Legendaries open to this save (M19b). */
+export const legendaryPool = (unlocked: readonly string[], perks: Perks): StampDef[] =>
+  stampDefs.filter((s) => s.rarity === 'legendary' && !isLocked(s.id, unlocked) && usable(s, perks));
 
 /** Can a courier with these perks use this Stamp (M18)? */
 export const usable = (s: StampDef, k: Perks): boolean =>
-  s.requires === 'glide' ? k.canGlide >= 1 : s.requires === 'satchel' ? k.satchel > 0 : s.requires === 'sled' ? k.canSled >= 1 : true;
+  (!s.needs || k[s.needs] > 0)
+  && (s.requires === 'glide' ? k.canGlide >= 1 : s.requires === 'satchel' ? k.satchel > 0 : s.requires === 'sled' ? k.canSled >= 1 : true);
 
 /** Up to `n` different Stamps from a pool, weighted by rarity (`rareBoost` multiplies the uncommon and rare weights). */
 export function drawStamps(rng: () => number, pool: readonly StampDef[], n: number, rareBoost = 1): string[] {
@@ -227,4 +289,4 @@ export const roundPerks = (courier: string, book: readonly string[], skills: rea
   perksFor([...stampDefs.filter((s) => s.innate && s.courier === courier).map((s) => s.id), ...skills, ...book], 1, gear);
 
 /** Stamps that count against the book's slots (skills and signatures don't). */
-export const bookCount = (book: readonly string[]): number => book.filter((id) => !getStampDef(id).skill && !getStampDef(id).innate).length;
+export const bookCount = (book: readonly string[]): number => book.filter((id) => { const d = getStampDef(id); return !d.skill && !d.innate && !d.keepsake; }).length;

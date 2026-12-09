@@ -1,5 +1,6 @@
 {
   "seal": { "days": [2, 3, 4], "from": 0.3, "to": 0.5, "dueSeconds": 60, "tier": 4 },
+  "blackSeal": { "from": 0.4, "to": 0.6, "dueSeconds": 40, "tier": 4, "chance": 0.4, "always": 5, "twice": 12 },
   "happenings": [
     { "id": "rainbow", "name": "Rainbow!", "line": "A rainbow over town: every delivery gets a star more.", "seconds": 40 },
     { "id": "downpour", "name": "Sudden downpour", "line": "Rain! Hot parcels cool fast, but the wind carries gliders.", "seconds": 30 },
@@ -22,7 +23,10 @@
     { "id": "collector", "name": "The stamp collector", "line": "\"Oh, what a fine book! I'd pay well for one of those.\"" },
     { "id": "stray", "name": "A stray at the door", "line": "Something small and hungry is waiting at the post office door." },
     { "id": "sauna", "name": "Sauna card game", "line": "The sauna regulars are playing cards. \"Twenty coins, double or nothing?\"", "bet": 20 },
-    { "id": "treasure", "name": "Treasure map", "line": "An old map with a cross on it. Tomorrow, something waits there.", "coins": 30 }
+    { "id": "treasure", "name": "Treasure map", "line": "An old map with a cross on it. Tomorrow, something waits there.", "coins": 30 },
+    { "id": "ghost", "name": "The old postmaster's ghost", "line": "\"Still delivering? Good. Spare the town a little patience, and I'll lend you something of mine.\"", "cost": 2 },
+    { "id": "workbench", "name": "Veikko's workbench", "line": "\"Bring a Stamp here. I'll make it better. One for free; two for 40 coins.\"", "cost": 40 },
+    { "id": "chainletter", "name": "A chain letter", "line": "\"Deliver three in a row tomorrow, and good luck will find you.\"" }
   ],
   "eventChance": 0.5,
   "snacks": [

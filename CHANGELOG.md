@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-09 — M19b Keepsakes, legendaries and the last events
+Plan `docs/plans/M19-ascension.md`, sections 9–15 (with an "As built (M19b)" section).
+
+- **Black-seal parcels:**
+  - From day 3, the trickiest parcel of the day goes to someone outside the round's districts and is due 40 s after it arrives.
+  - A0–A4: a 40% chance of one. A5+: always one. A12+: one on day 3 and one on day 4.
+  - Black with a silver ring, and shown on the map. Left alone, it costs nothing.
+  - 2+ stars: pick one of two **Keepsakes**.
+- **Keepsakes (10)** last the whole round. They take no page, can't be removed, sold or traded, and sit on a shelf in the briefing and the shop:
+  - Lucky Horseshoe, Grandfather's Watch, Pocket Compass, Brass Bell, Piggy Bank;
+  - Wishbone, Seal Ring, Old Satchel Strap, Thermos Flask, Postmaster's Cap.
+- **Legendaries (4), open at A5 with any courier:** Air Mail (for all), Chain Letter, Midas Post, Overtime.
+  - Each takes 3 pages.
+  - They turn up 1 in 15 in gold-seal offers and in the A8+ shop.
+- **Borrowed badges, open at A8:**
+  - Pen Pal: the shop also stocks one other courier's Stamps.
+  - Union Card: the shop stocks every courier's Stamps.
+  - Only Stamps that work without their courier's signature are offered.
+- **Three new events between days:**
+  - The old postmaster's ghost: 2 Goodwill for a Keepsake.
+  - Veikko's workbench: upgrade one Stamp free, or two for 40 coins. **Stamp+** effects are 50% stronger, cost one more page and show a ✚.
+  - A chain letter: promise a chain of three tomorrow. Keep it for a pick of three rares at the next dawn.
+- **Save v10.** Book entries may end in `+`, and the run may carry a promise. Couriers already at A5 or A8 get the legendaries and badges.
+- **Tests:** `tests/m19b-keepsakes.test.ts`, plus a Playwright test for the workbench, the black seal, the Keepsake pick and the shelf.
+
 ## 2026-12-09 — Play-test fixes after M19a
 - **Day 1 is busier.** 5 parcels at dawn and 5 waiting at a time, and mail arrives twice as fast on day 1 (×0.6 to ×0.8 of the old gap on later days).
 - **No mail where the courier can't go.** The lighthouse cliffs need a double jump, and the Island needs the gale dash or the restored ferry pier. Until a skill opens the way, nobody there sends or gets mail, and the briefing says so. Lighthouse Night only comes to a courier who starts with the double jump.
