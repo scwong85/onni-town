@@ -310,6 +310,19 @@ svg.stampart .foil { animation:foil 3.2s ease-in-out infinite; transform-box:fil
 @keyframes foil { 0%, 100% { opacity:.25; } 50% { opacity:.95; } }
 body.reduce-motion svg.stampart .foil { animation:none; opacity:.5; }
 body.touch #draft .stamp .art svg { width:40px; height:48px; }
+/* ---- Graphics PR 6: seals, the Stamp detail pop-up, the flight into the book */
+[data-stamp], [data-seal] { cursor:pointer; } .art-btn { display:inline-flex; flex:none; }
+#stamps .syn svg.seal, .screen svg.seal { vertical-align:-.3em; } #stamps .syn.combo { background:#ead9fb; }
+#stamp-detail { inset:0; z-index:70; display:flex; align-items:center; justify-content:center; background:rgba(51,65,92,.35); animation:scrIn .15s ease-out; pointer-events:auto; }
+#stamp-detail .sheet { background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:16px 22px; width:min(320px, 86vw); text-align:center; box-shadow:0 10px 30px rgba(51,65,92,.35); animation:cardIn .2s cubic-bezier(.2,.9,.3,1.2); }
+#stamp-detail .big svg { filter:drop-shadow(0 4px 8px rgba(51,65,92,.3)); transform:rotate(-3deg); }
+#stamp-detail h3 { font-family:var(--display); font-size:22px; margin:8px 0 2px; } #stamp-detail p { margin:6px 0; font-size:14px; }
+#stamp-detail .kind { font-family:var(--display); text-transform:uppercase; letter-spacing:1px; font-size:12px; }
+body.touch #stamp-detail .big svg { width:140px; height:168px; }
+.stamp-fly { z-index:80; pointer-events:none; filter:drop-shadow(0 6px 10px rgba(51,65,92,.35)); }
+.stamp-ink { z-index:80; width:28px; height:28px; border-radius:50%; pointer-events:none; border:3px solid #c8323c; animation:ink .4s ease-out forwards; }
+@keyframes ink { from { transform:scale(.4); opacity:.9; } to { transform:scale(1.8); opacity:0; } }
+body.reduce-motion #stamp-detail, body.reduce-motion #stamp-detail .sheet { animation:none; }
 #stamp-gallery { position:fixed; inset:0; overflow:auto; background:var(--paper-2); z-index:100; padding:16px; font-family:system-ui, sans-serif; color:var(--ink); }
 #stamp-gallery h2 { font-family:var(--display); margin:16px 0 8px; } #stamp-gallery .grid { display:flex; flex-wrap:wrap; gap:14px; }
 #stamp-gallery figure { margin:0; width:110px; text-align:center; font-size:11px; } #stamp-gallery figure.fallback figcaption { color:var(--bad); }

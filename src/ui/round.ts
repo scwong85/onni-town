@@ -1,5 +1,6 @@
-import { stampSvg } from './stampart';
-import { coinSpend, stampPick } from './audio';
+import { sealSvg, stampSvg } from './stampart';
+import { flyToBook } from './stampdetail';
+import { coinSpend } from './audio';
 import { COIN } from './icons';
 import { leave } from './feel';
 /**
@@ -159,7 +160,7 @@ export function showDawnPick(run: RunState, onPick: (index: number) => void): Cl
     <div class="stamps">${offers.map((id, i) => `<button class="pick" id="dawn-${i}" data-nav>${stampCard(id)}</button>`).join('')}</div>
     <p style="text-align:center"><button class="btn small" id="dawn-skip" style="background:#9fb4c7">No thanks</button></p>
   </div>`, 'dawn');
-  offers.forEach((_, i) => on(root, `#dawn-${i}`, () => { stampPick(); onPick(i); }));
+  offers.forEach((id, i) => on(root, `#dawn-${i}`, () => { flyToBook(id, (root.querySelector(`#dawn-${i} .art`) ?? root).getBoundingClientRect()); onPick(i); }));
   on(root, '#dawn-skip', () => onPick(-1));
   return { close: () => leave(root) };
 }
@@ -185,9 +186,9 @@ const domId = (id: string) => id.replace('+', '-plus');
 /** The Keepsake shelf (M19b), or nothing. */
 const shelf = (run: RunState): string => {
   const ks = run.stamps.filter(isKeepsake);
-  return ks.length ? `<h3>Keepsakes</h3><div class="chips shelf" id="keepsakes">${ks.map((id) => `<span class="chip keepsake" title="${esc(getStampDef(id).blurb)}">${stampSvg(id, 20)} ${esc(getStampDef(id).name)}</span>`).join('')}</div>` : '';
+  return ks.length ? `<h3>Keepsakes</h3><div class="chips shelf" id="keepsakes">${ks.map((id) => `<span class="chip keepsake" data-stamp="${id}" title="${esc(getStampDef(id).blurb)}">${stampSvg(id, 20)} ${esc(getStampDef(id).name)}</span>`).join('')}</div>` : '';
 };
-const bookChips = (run: RunState) => bookList(run.stamps).map((b) => `<span class="chip${getStampDef(b.id).courier ? ' own' : ''}" title="${esc(getStampDef(b.id).blurb)}">${stampSvg(b.id, 20)} ${esc(getStampDef(b.id).name)}${b.n > 1 ? ` ×${b.n}` : ''}</span>`).join('') || '<span class="muted">empty</span>';
+const bookChips = (run: RunState) => bookList(run.stamps).map((b) => `<span class="chip${getStampDef(b.id).courier ? ' own' : ''}" data-stamp="${b.id}" title="${esc(getStampDef(b.id).blurb)}">${stampSvg(b.id, 20)} ${esc(getStampDef(b.id).name)}${b.n > 1 ? ` ×${b.n}` : ''}</span>`).join('') || '<span class="muted">empty</span>';
 
 export function showBriefing(run: RunState, onStart: () => void, onQuit: () => void, restored: readonly string[] = []): Closable {
   const R = roundDay(run);
@@ -330,7 +331,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
         <button class="btn tiny" id="buy-${i}" ${sold || full || run.coins < it.price ? 'disabled' : ''}>${sold ? 'Sold' : full ? 'Pockets full' : `${it.price} 🪙`}</button></div>`;
     }).join('');
     // The book (play test after M17a): each Stamp with what it does, the courier's own in their colours.
-    const book = bookList(run.stamps).map((b) => { const d = getStampDef(b.id); return `<div class="item${d.courier ? ' own' : ''}">${stampSvg(b.id, 28)}<span><b>${esc(d.name)}</b>${b.n > 1 ? ` ×${b.n}` : ''} <span class="muted">${d.rarity}${run.options.slots ? ` · ${pageWord(b.id)}` : ''}</span><span class="blurb">${esc(d.blurb)}</span></span>
+    const book = bookList(run.stamps).map((b) => { const d = getStampDef(b.id); return `<div class="item${d.courier ? ' own' : ''}"><span class="art-btn" data-stamp="${b.id}">${stampSvg(b.id, 28)}</span><span><b>${esc(d.name)}</b>${b.n > 1 ? ` ×${b.n}` : ''} <span class="muted">${d.rarity}${run.options.slots ? ` · ${pageWord(b.id)}` : ''}</span><span class="blurb">${esc(d.blurb)}</span></span>
       <button class="btn tiny" id="remove-${domId(b.id)}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)} 🪙`}</button></div>`; }).join('');
     const next = run.nextCards;
     const cards = next ? next.map((id, i) => {
@@ -379,7 +380,7 @@ export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => 
     ${place ? `<p class="good" id="end-restored">The town restored <b>${esc(place.name)}</b>!</p><p class="muted">${esc(place.blurb)}</p>` : ''}
     ${reward.ascensionOpened !== null ? `<p class="good" id="end-asc">${esc(courierTheme(run.courier).name)}: <b>A${reward.ascensionOpened}</b> is open. ${esc(ascRules(reward.ascensionOpened)[0]?.blurb ?? '')}</p>` : ''}
     ${reward.unlocked.length ? `<h3>New in the Stamp pool</h3><div class="stamps" id="end-unlocks">${reward.unlocked.map((id) => stampCard(id)).join('')}</div>` : ''}
-    ${reward.combos.length ? `<p class="good" id="end-combos">Combos found: ${reward.combos.map((id) => `<b>${esc(comboDefs.find((c) => c.id === id)?.name ?? id)}</b>`).join(', ')}</p>` : ''}
+    ${reward.combos.length ? `<p class="good" id="end-combos">Combos found: ${reward.combos.map((id) => { const c = comboDefs.find((q) => q.id === id); return `<span data-seal="combo:${id}">${c ? sealSvg(c, 22) : ''} <b>${esc(c?.name ?? id)}</b></span>`; }).join(', ')}</p>` : ''}
     <button class="btn" id="end-title-btn">Back to the title</button>
   </div>`, 'round-end');
   on(root, '#end-title-btn', onTitle);

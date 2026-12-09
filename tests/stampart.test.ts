@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { getStampDef, stampDefs } from '../src/sim/stamps';
-import { artFor, GLYPHS, stampSvg } from '../src/ui/stampart';
+import { comboDefs, getStampDef, stampDefs, synergyDefs } from '../src/sim/stamps';
+import { allSeals, artFor, GLYPHS, sealSvg, stampSvg } from '../src/ui/stampart';
 
 const sprite = readFileSync(new URL('../src/assets/stamps/glyphs.svg', import.meta.url), 'utf8');
 const balanced = (svg: string) => {
-  const opened = (svg.match(/<(?![/!])[a-zA-Z]+[^>]*[^/]>/g) ?? []).length;
+  const opened = (svg.match(/<(?![/!])[a-zA-Z]+(?:\s[^>]*)?(?<!\/)>/g) ?? []).length;
   const closed = (svg.match(/<\/[a-zA-Z]+>/g) ?? []).length;
   return opened === closed;
 };
@@ -49,5 +49,23 @@ describe('Stamp art (graphics PR 5)', () => {
     expect(stampSvg(stampDefs.find((d) => d.rarity === 'legendary')!, 96)).toContain('class="foil"');
     // The same Stamp at the same size is the same markup (the HUD caches by string).
     expect(stampSvg('tailwind', 96)).toBe(stampSvg('tailwind', 96));
+  });
+
+  it('graphics PR 6: every Stamp, set and combo has its own picture; seals render', () => {
+    for (const d of stampDefs) expect(artFor(d).fallback, d.id).toBe(false);
+    for (const d of [...synergyDefs, ...comboDefs]) {
+      expect(d.art?.glyph, d.name).toBeTruthy();
+      expect(GLYPHS.has(d.art!.glyph), d.name).toBe(true);
+    }
+    expect(allSeals()).toHaveLength(23);
+    for (const d of allSeals()) {
+      const svg = sealSvg(d, 28);
+      expect(balanced(svg), d.name).toBe(true);
+      expect(svg).toContain(`href="#g-${d.art!.glyph}"`);
+    }
+    expect(sealSvg(comboDefs[0]!)).toContain('class="seal combo"');
+    // Pictures are one per Stamp: no two Stamps share a glyph.
+    const glyphs = stampDefs.map((d) => d.art!.glyph);
+    expect(new Set(glyphs).size).toBe(glyphs.length);
   });
 });

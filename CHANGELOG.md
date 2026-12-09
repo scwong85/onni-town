@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-09 — Graphics PR 6: Stamp art II
+Every Stamp has its own picture now, and so does every set and combo.
+- **95 more glyphs** in the sprite:
+  - the five courier sets (58: Ronja 14, the others 11 each);
+  - the 10 Keepsakes and the 4 legendaries;
+  - 23 seal pictures for the 13 sets and 10 hidden combos.
+  
+  No Stamp falls back to its tag picture, and no two Stamps share one.
+- **Wax seals** for sets and combos (`sealSvg`): a round seal with a wavy rim and the picture on a paper disc.
+  - Sets are red wax, a courier's mastery set is in their colour, combos are purple.
+  - Seals show in the HUD book, the "Combo found" toast, the round-end "Combos found" line and the gallery.
+- **Stamp detail pop-up:** tap or click any Stamp chip or seal. It shows the big stamp (180 px) or seal, the name, its kind, courier and pages, and what it does. Close, a tap outside, Esc or Back shuts it.
+  - Book chips in the HUD and the briefing, the Keepsake shelf, the shop's book list and the set and combo chips all open it.
+- **The pick flies into the book:**
+  - a picked Stamp leaves its card (the dawn pick or the in-day draft), arcs to the book and lands with an ink ring and the Stamp-pick thump;
+  - Reduce motion skips the flight (the thump still plays).
+- **Tests:**
+  - `tests/stampart.test.ts`:
+    - every Stamp, set and combo has its own picture;
+    - all 23 seals render balanced markup;
+    - the glyphs are unique.
+    
+    Its markup-balance check now also counts bare tags like `<g>`.
+  - A new e2e checks:
+    - the gallery has no fallbacks and shows the seals;
+    - the dawn pick flies;
+    - a briefing chip opens the detail at 180 px, and Close shuts it.
+
 ## 2026-12-09 — Graphics PR 5: Stamp art I
 Stamps look like postage stamps.
 - **The frame** is generated (`src/ui/stampart.ts`):

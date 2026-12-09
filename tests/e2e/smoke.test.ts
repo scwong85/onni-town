@@ -1770,3 +1770,37 @@ describe('Graphics PR 5: Stamp art', () => {
     await phone.close();
   });
 });
+
+describe('Graphics PR 6: Stamp art II', () => {
+  it('every Stamp is drawn; seals in the gallery; a chip opens the detail pop-up; a pick flies into the book', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=25&gallery=stamps`);
+    await page.waitForSelector('#stamp-gallery');
+    expect(await page.$$eval('#stamp-gallery figure.fallback', (f) => f.length)).toBe(0);
+    expect(await page.$$eval('#stamp-gallery svg.seal', (f) => f.length)).toBeGreaterThanOrEqual(23);
+    await snap(page, '46-gallery-full');
+    await page.goto(`${BASE}?seed=3&day=25`);
+    await page.waitForSelector('#title');
+    await page.click('#new-run');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    // The pick flies off its card.
+    const flew = page.waitForSelector('.stamp-fly', { state: 'attached', timeout: 2000 });
+    await page.click('#dawn-0');
+    await flew;
+    await page.waitForSelector('#briefing');
+    await page.waitForTimeout(600);
+    // Tap a book chip: the pop-up shows the big stamp, its name and what it does; Close shuts it.
+    const chip = (await page.textContent('#brief-book .chip'))!.trim();
+    await page.click('#brief-book .chip');
+    await page.waitForSelector('#stamp-detail svg.stampart');
+    const title = (await page.textContent('#stamp-detail h3'))!;
+    expect(title.length).toBeGreaterThan(2);
+    expect(chip).toContain(title);
+    expect(await page.$eval('#stamp-detail svg.stampart', (s) => Number(s.getAttribute('width')))).toBe(180);
+    await snap(page, '47-stamp-detail');
+    await page.click('#stamp-detail-close');
+    expect(await page.$('#stamp-detail')).toBeNull();
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});

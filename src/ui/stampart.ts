@@ -6,7 +6,7 @@
  */
 import spriteText from '../assets/stamps/glyphs.svg?raw';
 import { courierTheme } from '../sim/round';
-import { getStampDef, pageCost, type StampDef } from '../sim/stamps';
+import { comboDefs, getStampDef, pageCost, synergyDefs, type ComboDef, type StampDef, type SynergyDef } from '../sim/stamps';
 
 /** The glyph ids the sprite holds (`g-<id>` symbols). */
 export const GLYPHS: ReadonlySet<string> = new Set([...spriteText.matchAll(/<symbol id="g-([\w-]+)"/g)].map((m) => m[1]!));
@@ -132,7 +132,33 @@ export function showStampGallery(defs: readonly StampDef[]): HTMLElement {
   const drawn = defs.filter((d) => !artFor(d).fallback).length;
   root.innerHTML = `<h2>Stamps: ${drawn} of ${defs.length} drawn</h2>`
     + groups.map(([name, f]) => `<h2>${name}</h2><div class="grid">${defs.filter(f).map(fig).join('')}</div>`).join('')
+    + `<h2>Seals: sets and combos</h2><div class="grid">${allSeals().map((d) => `<figure>${sealSvg(d, 64)}<figcaption>${esc(d.name)}</figcaption></figure>`).join('')}</div>`
     + `<h2>Sizes</h2><div class="grid" id="gallery-sizes">${defs.slice(0, 3).map((d) => `${stampSvg(d, 28)}${stampSvg(d, 96)}${stampSvg(d, 180)}`).join('')}</div>`;
   document.body.appendChild(root);
   return root;
 }
+
+/**
+ * A wax seal for a set bonus (synergy) or a hidden combo (graphics PR 6): round, with a wavy rim and the glyph on a
+ * paper disc. Sets are red wax, a courier's mastery takes their colour, combos are purple.
+ */
+export function sealSvg(def: SynergyDef | ComboDef, size = 28): string {
+  ensureGlyphs();
+  const combo = 'needs' in def;
+  const wax = combo ? '#7b4fb3' : 'courier' in def && def.courier ? courierTheme(def.courier).color : '#b8323c';
+  const glyph = def.art?.glyph && GLYPHS.has(def.art.glyph) ? def.art.glyph : 'tag-social';
+  const rim: string[] = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    rim.push(`${(32 + Math.cos(a) * 29).toFixed(1)},${(32 + Math.sin(a) * 29).toFixed(1)}`);
+    const b = a + Math.PI / 16;
+    rim.push(`${(32 + Math.cos(b) * 26).toFixed(1)},${(32 + Math.sin(b) * 26).toFixed(1)}`);
+  }
+  return `<svg class="seal ${combo ? 'combo' : 'set'}" viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="${esc(def.name)}">`
+    + `<polygon points="${rim.join(' ')}" fill="${wax}" stroke="rgba(0,0,0,.25)" stroke-width="1.5" stroke-linejoin="round"/>`
+    + `<circle cx="32" cy="32" r="19" fill="#fffaf2" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>`
+    + `<use href="#g-${glyph}" x="16" y="16" width="32" height="32"/></svg>`;
+}
+
+/** Every set and combo, for the gallery. */
+export const allSeals = (): (SynergyDef | ComboDef)[] => [...synergyDefs, ...comboDefs];

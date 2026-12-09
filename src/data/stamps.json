@@ -560,7 +560,10 @@
           "value": 10
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "art": {
+        "glyph": "rounds"
+      }
     },
     {
       "id": "quick_sort",
@@ -578,7 +581,10 @@
           "value": 1
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "art": {
+        "glyph": "quick_sort"
+      }
     },
     {
       "id": "momentum",
@@ -596,7 +602,10 @@
           "value": 0.03
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "art": {
+        "glyph": "momentum"
+      }
     },
     {
       "id": "encore",
@@ -614,7 +623,10 @@
           "value": 5
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "art": {
+        "glyph": "encore"
+      }
     },
     {
       "id": "pigeonholes",
@@ -638,7 +650,10 @@
         }
       ],
       "courier": "ronja",
-      "requires": "satchel"
+      "requires": "satchel",
+      "art": {
+        "glyph": "pigeonholes"
+      }
     },
     {
       "id": "envelope_folding",
@@ -657,7 +672,10 @@
         }
       ],
       "courier": "ronja",
-      "requires": "satchel"
+      "requires": "satchel",
+      "art": {
+        "glyph": "envelope_folding"
+      }
     },
     {
       "id": "bulk_rate",
@@ -676,7 +694,10 @@
           "value": 0.08
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "art": {
+        "glyph": "bulk_rate"
+      }
     },
     {
       "id": "round_robin",
@@ -695,7 +716,10 @@
         }
       ],
       "courier": "ronja",
-      "requires": "satchel"
+      "requires": "satchel",
+      "art": {
+        "glyph": "round_robin"
+      }
     },
     {
       "id": "registered_post",
@@ -718,7 +742,10 @@
           "value": 0.7
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "art": {
+        "glyph": "registered_post"
+      }
     },
     {
       "id": "gold_standard",
@@ -736,7 +763,10 @@
           "value": 0.02
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "art": {
+        "glyph": "gold_standard"
+      }
     },
     {
       "id": "signature_required",
@@ -754,7 +784,10 @@
           "value": 1
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "art": {
+        "glyph": "signature_required"
+      }
     },
     {
       "id": "express_bag",
@@ -774,7 +807,10 @@
         }
       ],
       "courier": "ronja",
-      "requires": "satchel"
+      "requires": "satchel",
+      "art": {
+        "glyph": "express_bag"
+      }
     },
     {
       "id": "special_delivery",
@@ -792,7 +828,10 @@
           "value": 1
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "art": {
+        "glyph": "special_delivery"
+      }
     },
     {
       "id": "ronja_signature",
@@ -819,7 +858,10 @@
         }
       ],
       "courier": "ronja",
-      "innate": true
+      "innate": true,
+      "art": {
+        "glyph": "ronja_signature"
+      }
     },
     {
       "id": "skill_glide",
@@ -937,7 +979,10 @@
         }
       ],
       "courier": "kai",
-      "innate": true
+      "innate": true,
+      "art": {
+        "glyph": "kai_signature"
+      }
     },
     {
       "id": "wilma_signature",
@@ -969,7 +1014,10 @@
         }
       ],
       "courier": "wilma",
-      "innate": true
+      "innate": true,
+      "art": {
+        "glyph": "wilma_signature"
+      }
     },
     {
       "id": "bruno_signature",
@@ -1011,7 +1059,10 @@
         }
       ],
       "courier": "bruno",
-      "innate": true
+      "innate": true,
+      "art": {
+        "glyph": "bruno_signature"
+      }
     },
     {
       "id": "siri_signature",
@@ -1063,7 +1114,10 @@
         }
       ],
       "courier": "siri",
-      "innate": true
+      "innate": true,
+      "art": {
+        "glyph": "siri_signature"
+      }
     },
     {
       "id": "fastball",
@@ -1081,7 +1135,10 @@
           "value": 1.25
         }
       ],
-      "courier": "kai"
+      "courier": "kai",
+      "art": {
+        "glyph": "fastball"
+      }
     },
     {
       "id": "quick_release",
@@ -1099,7 +1156,10 @@
           "value": 1.4
         }
       ],
-      "courier": "kai"
+      "courier": "kai",
+      "art": {
+        "glyph": "quick_release"
+      }
     },
     {
       "id": "catchers_mitt",
@@ -1122,7 +1182,10 @@
           "value": 1
         }
       ],
-      "courier": "kai"
+      "courier": "kai",
+      "art": {
+        "glyph": "catchers_mitt"
+      }
     },
     {
       "id": "soft_hands",
@@ -1141,7 +1204,10 @@
           "value": 1
         }
       ],
-      "courier": "kai"
+      "courier": "kai",
+      "art": {
+        "glyph": "soft_hands"
+      }
     },
     {
       "id": "curveball",
@@ -1159,7 +1225,10 @@
           "value": 0.8
         }
       ],
-      "courier": "kai"
+      "courier": "kai",
+      "art": {
+        "glyph": "curveball"
+      }
     },
     {
       "id": "bullseye",
@@ -1178,7 +1247,10 @@
         }
       ],
       "courier": "kai",
-      "needs": "airMail"
+      "needs": "airMail",
+      "art": {
+        "glyph": "bullseye"
+      }
     },
     {
       "id": "trick_shot",
@@ -1198,7 +1270,10 @@
         }
       ],
       "courier": "kai",
-      "needs": "airMail"
+      "needs": "airMail",
+      "art": {
+        "glyph": "trick_shot"
+      }
     },
     {
       "id": "long_ball",
@@ -1217,7 +1292,10 @@
         }
       ],
       "courier": "kai",
-      "needs": "airMail"
+      "needs": "airMail",
+      "art": {
+        "glyph": "long_ball"
+      }
     },
     {
       "id": "homing_mail",
@@ -1235,7 +1313,10 @@
           "value": 2.4
         }
       ],
-      "courier": "kai"
+      "courier": "kai",
+      "art": {
+        "glyph": "homing_mail"
+      }
     },
     {
       "id": "pitch_perfect",
@@ -1255,7 +1336,10 @@
         }
       ],
       "courier": "kai",
-      "needs": "airMail"
+      "needs": "airMail",
+      "art": {
+        "glyph": "pitch_perfect"
+      }
     },
     {
       "id": "good_boy",
@@ -1273,7 +1357,10 @@
           "value": 1.3
         }
       ],
-      "courier": "wilma"
+      "courier": "wilma",
+      "art": {
+        "glyph": "good_boy"
+      }
     },
     {
       "id": "woolly_socks",
@@ -1291,7 +1378,10 @@
           "value": 1.08
         }
       ],
-      "courier": "wilma"
+      "courier": "wilma",
+      "art": {
+        "glyph": "woolly_socks"
+      }
     },
     {
       "id": "whistle_stop",
@@ -1310,7 +1400,10 @@
         }
       ],
       "courier": "wilma",
-      "needs": "petSend"
+      "needs": "petSend",
+      "art": {
+        "glyph": "whistle_stop"
+      }
     },
     {
       "id": "adoption_day",
@@ -1328,7 +1421,10 @@
           "value": 0.4
         }
       ],
-      "courier": "wilma"
+      "courier": "wilma",
+      "art": {
+        "glyph": "adoption_day"
+      }
     },
     {
       "id": "pack_leader",
@@ -1346,7 +1442,10 @@
           "value": 1
         }
       ],
-      "courier": "wilma"
+      "courier": "wilma",
+      "art": {
+        "glyph": "pack_leader"
+      }
     },
     {
       "id": "treat_pouch",
@@ -1365,7 +1464,10 @@
         }
       ],
       "courier": "wilma",
-      "needs": "petSend"
+      "needs": "petSend",
+      "art": {
+        "glyph": "treat_pouch"
+      }
     },
     {
       "id": "kennel",
@@ -1383,7 +1485,10 @@
           "value": 1
         }
       ],
-      "courier": "wilma"
+      "courier": "wilma",
+      "art": {
+        "glyph": "kennel"
+      }
     },
     {
       "id": "herding",
@@ -1401,7 +1506,10 @@
           "value": 1
         }
       ],
-      "courier": "wilma"
+      "courier": "wilma",
+      "art": {
+        "glyph": "herding"
+      }
     },
     {
       "id": "kind_words",
@@ -1420,7 +1528,10 @@
         }
       ],
       "courier": "wilma",
-      "needs": "petSend"
+      "needs": "petSend",
+      "art": {
+        "glyph": "kind_words"
+      }
     },
     {
       "id": "sheepdog_trials",
@@ -1440,7 +1551,10 @@
         }
       ],
       "courier": "wilma",
-      "needs": "petSend"
+      "needs": "petSend",
+      "art": {
+        "glyph": "sheepdog_trials"
+      }
     },
     {
       "id": "iron_grip",
@@ -1458,7 +1572,10 @@
           "value": 0.6
         }
       ],
-      "courier": "bruno"
+      "courier": "bruno",
+      "art": {
+        "glyph": "iron_grip"
+      }
     },
     {
       "id": "sturdy_boots",
@@ -1477,7 +1594,10 @@
           "value": 1
         }
       ],
-      "courier": "bruno"
+      "courier": "bruno",
+      "art": {
+        "glyph": "sturdy_boots"
+      }
     },
     {
       "id": "shoulder_charge",
@@ -1495,7 +1615,10 @@
           "value": 1
         }
       ],
-      "courier": "bruno"
+      "courier": "bruno",
+      "art": {
+        "glyph": "shoulder_charge"
+      }
     },
     {
       "id": "deadlift",
@@ -1514,7 +1637,10 @@
           "value": 1.12
         }
       ],
-      "courier": "bruno"
+      "courier": "bruno",
+      "art": {
+        "glyph": "deadlift"
+      }
     },
     {
       "id": "warm_hands",
@@ -1533,7 +1659,10 @@
           "value": 0.6
         }
       ],
-      "courier": "bruno"
+      "courier": "bruno",
+      "art": {
+        "glyph": "warm_hands"
+      }
     },
     {
       "id": "taller_tower",
@@ -1552,7 +1681,10 @@
         }
       ],
       "courier": "bruno",
-      "needs": "stack"
+      "needs": "stack",
+      "art": {
+        "glyph": "taller_tower"
+      }
     },
     {
       "id": "steady",
@@ -1571,7 +1703,10 @@
         }
       ],
       "courier": "bruno",
-      "needs": "stack"
+      "needs": "stack",
+      "art": {
+        "glyph": "steady"
+      }
     },
     {
       "id": "big_mail_bonus",
@@ -1590,7 +1725,10 @@
           "value": 1
         }
       ],
-      "courier": "bruno"
+      "courier": "bruno",
+      "art": {
+        "glyph": "big_mail_bonus"
+      }
     },
     {
       "id": "forklift",
@@ -1609,7 +1747,10 @@
         }
       ],
       "courier": "bruno",
-      "needs": "stack"
+      "needs": "stack",
+      "art": {
+        "glyph": "forklift"
+      }
     },
     {
       "id": "removals_van",
@@ -1629,7 +1770,10 @@
         }
       ],
       "courier": "bruno",
-      "needs": "duoSolo"
+      "needs": "duoSolo",
+      "art": {
+        "glyph": "removals_van"
+      }
     },
     {
       "id": "kite_string",
@@ -1648,7 +1792,10 @@
         }
       ],
       "courier": "siri",
-      "requires": "glide"
+      "requires": "glide",
+      "art": {
+        "glyph": "kite_string"
+      }
     },
     {
       "id": "featherfall",
@@ -1667,7 +1814,10 @@
           "value": 1
         }
       ],
-      "courier": "siri"
+      "courier": "siri",
+      "art": {
+        "glyph": "featherfall"
+      }
     },
     {
       "id": "slipstream",
@@ -1686,7 +1836,10 @@
         }
       ],
       "courier": "siri",
-      "needs": "canDash"
+      "needs": "canDash",
+      "art": {
+        "glyph": "slipstream"
+      }
     },
     {
       "id": "high_dive",
@@ -1706,7 +1859,10 @@
         }
       ],
       "courier": "siri",
-      "needs": "airDrop"
+      "needs": "airDrop",
+      "art": {
+        "glyph": "high_dive"
+      }
     },
     {
       "id": "updraft",
@@ -1725,7 +1881,10 @@
         }
       ],
       "courier": "siri",
-      "needs": "canAirJump"
+      "needs": "canAirJump",
+      "art": {
+        "glyph": "updraft"
+      }
     },
     {
       "id": "cloud_nine",
@@ -1744,7 +1903,10 @@
         }
       ],
       "courier": "siri",
-      "needs": "canAirJump"
+      "needs": "canAirJump",
+      "art": {
+        "glyph": "cloud_nine"
+      }
     },
     {
       "id": "sky_mail",
@@ -1763,7 +1925,10 @@
         }
       ],
       "courier": "siri",
-      "needs": "airDrop"
+      "needs": "airDrop",
+      "art": {
+        "glyph": "sky_mail"
+      }
     },
     {
       "id": "hot_potato",
@@ -1782,7 +1947,10 @@
           "value": 1
         }
       ],
-      "courier": "siri"
+      "courier": "siri",
+      "art": {
+        "glyph": "hot_potato"
+      }
     },
     {
       "id": "express_lane",
@@ -1802,7 +1970,10 @@
         }
       ],
       "courier": "siri",
-      "needs": "airDrop"
+      "needs": "airDrop",
+      "art": {
+        "glyph": "express_lane"
+      }
     },
     {
       "id": "tailspin",
@@ -1821,7 +1992,10 @@
         }
       ],
       "courier": "siri",
-      "needs": "canAirJump"
+      "needs": "canAirJump",
+      "art": {
+        "glyph": "tailspin"
+      }
     },
     {
       "id": "lucky_horseshoe",
@@ -1837,7 +2011,10 @@
           "op": "add",
           "value": 1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "lucky_horseshoe"
+      }
     },
     {
       "id": "grandfathers_watch",
@@ -1853,7 +2030,10 @@
           "op": "add",
           "value": 30
         }
-      ]
+      ],
+      "art": {
+        "glyph": "grandfathers_watch"
+      }
     },
     {
       "id": "pocket_compass",
@@ -1869,7 +2049,10 @@
           "op": "flag",
           "value": 1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "pocket_compass"
+      }
     },
     {
       "id": "brass_bell",
@@ -1885,7 +2068,10 @@
           "op": "add",
           "value": 2
         }
-      ]
+      ],
+      "art": {
+        "glyph": "brass_bell"
+      }
     },
     {
       "id": "piggy_bank",
@@ -1901,7 +2087,10 @@
           "op": "add",
           "value": 10
         }
-      ]
+      ],
+      "art": {
+        "glyph": "piggy_bank"
+      }
     },
     {
       "id": "wishbone",
@@ -1917,7 +2106,10 @@
           "op": "flag",
           "value": 1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "wishbone"
+      }
     },
     {
       "id": "seal_ring",
@@ -1933,7 +2125,10 @@
           "op": "add",
           "value": 30
         }
-      ]
+      ],
+      "art": {
+        "glyph": "seal_ring"
+      }
     },
     {
       "id": "satchel_strap",
@@ -1950,7 +2145,10 @@
           "op": "add",
           "value": 1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "satchel_strap"
+      }
     },
     {
       "id": "thermos_flask",
@@ -1966,7 +2164,10 @@
           "op": "flag",
           "value": 1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "thermos_flask"
+      }
     },
     {
       "id": "postmasters_cap",
@@ -1982,7 +2183,10 @@
           "op": "add",
           "value": 2
         }
-      ]
+      ],
+      "art": {
+        "glyph": "postmasters_cap"
+      }
     },
     {
       "id": "air_mail_all",
@@ -1999,7 +2203,10 @@
           "op": "flag",
           "value": 1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "air_mail_all"
+      }
     },
     {
       "id": "chain_letter",
@@ -2016,7 +2223,10 @@
           "op": "add",
           "value": 0.1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "chain_letter"
+      }
     },
     {
       "id": "midas_post",
@@ -2033,7 +2243,10 @@
           "op": "flag",
           "value": 1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "midas_post"
+      }
     },
     {
       "id": "overtime",
@@ -2050,7 +2263,10 @@
           "op": "add",
           "value": 30
         }
-      ]
+      ],
+      "art": {
+        "glyph": "overtime"
+      }
     },
     {
       "id": "pen_pal",
@@ -2109,7 +2325,10 @@
           "op": "mul",
           "value": 1.05
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-featherweight"
+      }
     },
     {
       "tag": "carry",
@@ -2126,7 +2345,10 @@
           "op": "mul",
           "value": 1.1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-packhorse"
+      }
     },
     {
       "tag": "social",
@@ -2138,7 +2360,10 @@
           "op": "mul",
           "value": 1.25
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-town_favourite"
+      }
     },
     {
       "tag": "movement",
@@ -2156,7 +2381,10 @@
           "op": "mul",
           "value": 1.05
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-jet_stream"
+      }
     },
     {
       "tag": "carry",
@@ -2174,7 +2402,10 @@
           "op": "add",
           "value": 1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-pack_mule"
+      }
     },
     {
       "tag": "social",
@@ -2192,7 +2423,10 @@
           "op": "add",
           "value": 2
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-toast_of_the_town"
+      }
     },
     {
       "tag": "temperature",
@@ -2205,7 +2439,10 @@
           "op": "mul",
           "value": 0.5
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-thermos"
+      }
     },
     {
       "tag": "throw",
@@ -2223,7 +2460,10 @@
           "op": "mul",
           "value": 1.3
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-sharpshooter"
+      }
     },
     {
       "courier": "ronja",
@@ -2240,7 +2480,10 @@
           "op": "add",
           "value": 1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-postmistress"
+      }
     },
     {
       "courier": "kai",
@@ -2257,7 +2500,10 @@
           "op": "mul",
           "value": 1.2
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-golden_arm"
+      }
     },
     {
       "courier": "wilma",
@@ -2274,7 +2520,10 @@
           "op": "add",
           "value": 0.25
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-top_dog"
+      }
     },
     {
       "courier": "bruno",
@@ -2291,7 +2540,10 @@
           "op": "flag",
           "value": 1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-immovable"
+      }
     },
     {
       "courier": "siri",
@@ -2308,7 +2560,10 @@
           "op": "add",
           "value": 0.25
         }
-      ]
+      ],
+      "art": {
+        "glyph": "syn-cloud_walker"
+      }
     }
   ],
   "combos": [
@@ -2331,7 +2586,10 @@
           "op": "mul",
           "value": 1.05
         }
-      ]
+      ],
+      "art": {
+        "glyph": "combo-fair_wind"
+      }
     },
     {
       "id": "pigeon_post",
@@ -2347,7 +2605,10 @@
           "op": "add",
           "value": 0.8
         }
-      ]
+      ],
+      "art": {
+        "glyph": "combo-pigeon_post"
+      }
     },
     {
       "id": "hot_off_press",
@@ -2368,7 +2629,10 @@
           "op": "mul",
           "value": 0.8
         }
-      ]
+      ],
+      "art": {
+        "glyph": "combo-hot_off_press"
+      }
     },
     {
       "id": "steady_feet",
@@ -2384,7 +2648,10 @@
           "op": "mul",
           "value": 1.15
         }
-      ]
+      ],
+      "art": {
+        "glyph": "combo-steady_feet"
+      }
     },
     {
       "id": "kite",
@@ -2405,7 +2672,10 @@
           "op": "mul",
           "value": 1.05
         }
-      ]
+      ],
+      "art": {
+        "glyph": "combo-kite"
+      }
     },
     {
       "id": "early_riser",
@@ -2421,7 +2691,10 @@
           "op": "add",
           "value": 2
         }
-      ]
+      ],
+      "art": {
+        "glyph": "combo-early_riser"
+      }
     },
     {
       "id": "neighbourly",
@@ -2442,7 +2715,10 @@
           "op": "mul",
           "value": 1.1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "combo-neighbourly"
+      }
     },
     {
       "id": "long_arm",
@@ -2458,7 +2734,10 @@
           "op": "mul",
           "value": 1.2
         }
-      ]
+      ],
+      "art": {
+        "glyph": "combo-long_arm"
+      }
     },
     {
       "id": "sure_footed",
@@ -2474,7 +2753,10 @@
           "op": "add",
           "value": 1
         }
-      ]
+      ],
+      "art": {
+        "glyph": "combo-sure_footed"
+      }
     },
     {
       "id": "charmer",
@@ -2490,7 +2772,10 @@
           "op": "mul",
           "value": 1.2
         }
-      ]
+      ],
+      "art": {
+        "glyph": "combo-charmer"
+      }
     }
   ],
   "locks": {
