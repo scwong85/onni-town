@@ -7,6 +7,8 @@ export interface SettingsHandlers {
   onVolume(v: number): void;
   /** M16: no hit-stop, camera punch-in or stamp slam. */
   onReduceMotion(on: boolean): void;
+  /** Balancing pass: open the Round log. */
+  onRoundLog?(): void;
 }
 
 const KEY = 'onni.settings';
@@ -34,6 +36,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
       <p class="muted">Camera: click the game, then move the mouse to look (Esc frees the mouse), or right-drag; right stick; drag on a touch screen. Wheel or LB + right stick to zoom; Q / E turn it 45°.</p>
       <label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(T, L3)</span></label>
       <label><input type="checkbox" data-k="motion" ${st.reduceMotion ? 'checked' : ''}> Reduce motion <span class="muted">(no hit-stop, camera punch-in or stamp slam)</span></label>
+      <p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>
       <label>Music <input type="range" data-k="vol" min="0" max="1" step="0.05" value="${st.volume}" style="vertical-align:middle"></label>
       <div class="muted">Art style</div>
       ${styles.map((s, i) => `<label><input type="radio" name="style" value="${s.id}" ${st.style === s.id ? 'checked' : ''}> ${s.name} <span class="muted">${s.blurb}</span></label>`).join('')}`;
@@ -50,6 +53,9 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     el.blur();
   });
   btn.addEventListener('click', () => { panel.classList.toggle('show'); btn.blur(); });
+  panel.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).id === 'round-log-btn') { panel.classList.remove('show'); h.onRoundLog?.(); }
+  });
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     if (e.code === 'Escape') panel.classList.toggle('show');

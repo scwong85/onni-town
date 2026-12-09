@@ -1,0 +1,251 @@
+/**
+ * The paced bot (docs/plans/balancing.md, 2a). It plays a real round day in the real sim, but instead of
+ * steering it teleports. Before each move it lets the clock run for as long as the walk would take: the
+ * straight-line distance × a route factor ÷ the courier's speed right now (carried weight, the sled, Stamps).
+ * Everything else (drift, due times, mail arriving, pets on errands, golden hour, Goodwill) is the game's own.
+ */
+import { movementMods } from '../../src/sim/carry';
+import { getParcelDef } from '../../src/sim/content';
+import { planDay } from '../../src/sim/dayplan';
+import { Button } from '../../src/sim/input';
+import { CAPSULE_CENTER_Y } from '../../src/sim/physics';
+import { MOVEMENT } from '../../src/sim/players';
+import { npcAt } from '../../src/sim/routines';
+import { daySeed, ROUND, roundPlanOptions, type RunState } from '../../src/sim/round';
+import { mulberry32 } from '../../src/sim/rng';
+import { createWorld, setCourier, teleportPlayer, TICK_RATE, type World } from '../../src/sim/world';
+import { tickAs } from '../bots';
+
+export type Skill = 'strong' | 'typical' | 'weak';
+
+export interface SkillDef {
+  /** Walked distance ÷ straight-line distance. */
+  route: number;
+  /** Seconds lost at each pick-up or hand-over (finding the door, the prompt, the camera). */
+  fumble: number;
+  /** Chance per parcel of a knock (−35% condition). */
+  knock: number;
+  /** Takes due and drifting parcels first. */
+  prioritises: boolean;
+  /** Seconds of dithering between trips. */
+  idle: number;
+}
+
+export const SKILLS: Record<Skill, SkillDef> = {
+  strong: { route: 1.2, fumble: 0.6, knock: 0, prioritises: true, idle: 0 },
+  typical: { route: 1.5, fumble: 1.5, knock: 0.1, prioritises: true, idle: 2 },
+  weak: { route: 1.9, fumble: 2.5, knock: 0.2, prioritises: false, idle: 5 },
+};
+
+/** How a bot ranks Stamps (higher is better), for drafts and the shop. Unknown ids score 0. */
+export type Ranking = (id: string) => number;
+
+export interface DayStats {
+  /** Seconds the courier had nothing in hand, in a bag or on a pet. */
+  idle: number;
+  /** Most parcels waiting at once. */
+  peakWaiting: number;
+  knocks: number;
+}
+
+const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
+
+/** The world for a run's day, as the game builds it (main.ts startRoundDay + the host's setCourier). */
+export async function roundWorld(run: RunState): Promise<World> {
+  const plan = planDay(roundPlanOptions(run));
+  const w = await createWorld(daySeed(run), 1, { plan, dayLength: ROUND.dayLength });
+  setCourier(w, 0, { courier: run.courier, stamps: run.stamps, skills: run.skills, gear: run.gear, snacks: run.snacks });
+  return w;
+}
+
+export class PacedBot {
+  readonly stats: DayStats = { idle: 0, peakWaiting: 0, knocks: 0 };
+  private rng: () => number;
+  private skipped = new Set<number>();
+
+  constructor(private w: World, private skill: SkillDef, private rank: Ranking, seed: number) {
+    this.rng = mulberry32(seed >>> 0);
+  }
+
+  private get me() { return this.w.state.players[0]!; }
+  private get playing() { return this.w.state.day.phase === 'playing'; }
+  private get now() { return this.w.state.tick / TICK_RATE; }
+
+  /** Let `seconds` of the day pass, standing still (picking any Stamp offered meanwhile). */
+  wait(seconds: number): void {
+    const n = Math.max(1, Math.round(seconds * TICK_RATE));
+    for (let i = 0; i < n && this.playing; i++) {
+      this.pickDrafts();
+      tickAs(this.w, 0);
+      // Close any dialogue that opened (a chat, a reaction): the clock stops in one, so it costs no day time.
+      if (this.me.scene) this.press(Button.INTERACT);
+    }
+  }
+
+  private press(bit: number): void { tickAs(this.w, 0, { buttons: bit }); tickAs(this.w, 0); }
+
+  private pickDrafts(): void {
+    for (let guard = 0; guard < 4 && this.me.drafts.length; guard++) {
+      const offers = this.me.drafts[0]!.offers;
+      let best = 0;
+      offers.forEach((id, i) => { if (this.rank(id) > this.rank(offers[best]!)) best = i; });
+      this.press([Button.PICK1, Button.PICK2, Button.PICK3][best]!);
+    }
+  }
+
+  /** The courier's speed now (m/s): walking with what they carry, or the sled when that is quicker. */
+  private speed(): number {
+    const s = this.w.state, p = this.me;
+    const mods = movementMods(p, s.players, s.parcels, p.perks);
+    const walk = MOVEMENT.walkSpeed * mods.speedMul;
+    // The kick-sled, at about 85% of its top speed (pushing off, corners).
+    const sled = mods.sledSpeed * 0.85;
+    // The dash and the double jump cut corners and climbs: a little quicker over a day.
+    const agile = (mods.dash ? 1.08 : 1) * (mods.airJump ? 1.05 : 1);
+    return Math.max(0.5, Math.max(walk, sled) * agile);
+  }
+
+  /**
+   * Walk (in time) to `to`, then stand there. `to` is read again on arrival: a recipient out walking has moved
+   * on meanwhile, and a player would have followed them (the walk time already covers the chase, roughly).
+   */
+  private travel(to: () => { x: number; y: number; z: number }, shorten = 0): void {
+    const p = this.me;
+    const d = Math.max(0, dist(p.pos, to()) * this.skill.route - shorten);
+    this.wait(d / this.speed() + this.skill.fumble);
+    if (!this.playing) return;
+    const at = to();
+    teleportPlayer(this.w, 0, { x: at.x, y: at.y + CAPSULE_CENTER_Y + 0.05, z: at.z });
+    tickAs(this.w, 0);
+  }
+
+  /** Room for one more parcel besides the one in hand: the satchel, Bruno's stack, or a free pet. */
+  private room(): boolean {
+    const s = this.w.state, k = this.me.perks;
+    const mine = s.parcels.filter((q) => !q.delivered && q.petOf === 0);
+    const bag = mine.filter((q) => q.bag && !q.stack).length, stack = mine.filter((q) => q.stack).length, onPets = mine.filter((q) => q.pet).length;
+    const pets = (s.pets ?? []).filter((q) => q.owner === 0).length;
+    return bag < k.satchel || stack < Math.round(k.stack) || onPets < pets;
+  }
+
+  /** Everything this courier has: in hand, in the bag, on the stack, on their pets. */
+  private load(): number { return this.w.state.parcels.filter((q) => !q.delivered && (q.holder === 0 || q.petOf === 0)).length; }
+
+  private carried() {
+    return this.w.state.parcels.filter((q) => !q.delivered && (q.holder === 0 || ((q.bag || q.stack) && q.petOf === 0)));
+  }
+
+  private waiting() {
+    const s = this.w.state;
+    return s.parcels.filter((q) => !q.delivered && q.holder === null && q.holder2 === null && !q.flying && !q.pet && !q.bag && !q.stack && !this.skipped.has(q.uid)
+      && s.plan.parcels[q.uid] !== undefined);
+  }
+
+  private recipientPos(id: string) {
+    const s = this.w.state;
+    return npcAt(this.w.level, id, s.tick / TICK_RATE, s.plan.schedule, s.day.dayLength);
+  }
+
+  /** How much a waiting parcel should go first (lower is sooner). */
+  private cost(q: ReturnType<PacedBot['waiting']>[number]): number {
+    const s = this.w.state, p = this.me;
+    const to = this.recipientPos(q.recipientId);
+    let c = dist(p.pos, q.pos) + dist(q.pos, to);
+    if (!this.skill.prioritises) return dist(p.pos, q.pos);
+    const due = s.plan.parcels[q.uid]?.due;
+    if (due !== undefined) {
+      const left = due * s.day.dayLength - this.now;
+      if (left > 0) c -= Math.max(0, 60 - left); // due soon: go now
+      else c += 40; // too late for the on-time bonus anyway
+    }
+    const traits = getParcelDef(q.defId).traits as readonly string[];
+    if (traits.includes('hot') || traits.includes('cold')) c -= 15;
+    if (q.surprise) c -= 25; // a seal, a bottle: worth a detour
+    return c;
+  }
+
+  /** One trip: pick up a parcel (and more if there is room), then hand them all over. */
+  trip(): boolean {
+    const s = this.w.state;
+    const list = this.waiting();
+    this.stats.peakWaiting = Math.max(this.stats.peakWaiting, list.length);
+    if (!list.length) return false;
+    list.sort((a, b) => this.cost(a) - this.cost(b));
+    const first = list[0]!;
+    if (!this.pickUp(first)) { this.skipped.add(first.uid); return true; }
+    // Wilma: send a pet off with it (Send with a parcel in hand), and go for the next.
+    if (this.me.perks.petSend > 0) {
+      this.press(Button.SEND);
+      if (first.pet) return true;
+    }
+    // Room for more (the satchel, Bruno's stack, a pet's back): take what is near and going near.
+    const tried = new Set<number>();
+    for (let extra = 0; extra < 4 && this.playing && this.room(); extra++) {
+      const near = this.waiting().filter((q) => !tried.has(q.uid) && dist(q.pos, this.me.pos) < 30).sort((a, b) => dist(a.pos, this.me.pos) - dist(b.pos, this.me.pos))[0];
+      if (!near) break;
+      tried.add(near.uid);
+      const before = this.load();
+      this.pickUp(near);
+      if (this.load() === before) break;
+    }
+    // Hand them over, nearest recipient first.
+    for (let guard = 0; guard < 8 && this.playing; guard++) {
+      const load = this.carried();
+      if (!load.length) break;
+      const next = load.map((q) => ({ q, to: this.recipientPos(q.recipientId) })).sort((a, b) => dist(this.me.pos, a.to) - dist(this.me.pos, b.to))[0]!;
+      if (!this.handOver(next.q)) {
+        // Can't hand it over (a closed door, a wriggler): put it down and leave it.
+        this.skipped.add(next.q.uid);
+        if (next.q.holder === 0) this.press(Button.DROP);
+        if (!next.q.delivered && next.q.holder === 0) break;
+      }
+    }
+    if (this.skill.idle) this.wait(this.skill.idle * (0.5 + this.rng()));
+    void s;
+    return true;
+  }
+
+  private pickUp(q: { uid: number; pos: { x: number; y: number; z: number }; holder: number | null; pet: boolean; bag?: boolean; stack?: boolean; petOf?: number; condition: number }): boolean {
+    // Stand just off it, as the old bot does.
+    this.travel(() => ({ x: q.pos.x, y: q.pos.y, z: q.pos.z + 0.5 }));
+    if (!this.playing) return false;
+    tickAs(this.w, 0);
+    this.press(Button.INTERACT);
+    if (this.me.scene) { for (let i = 0; i < 8 && this.me.scene; i++) this.press(Button.INTERACT); }
+    const got = q.holder === 0 || ((q.bag || q.stack) && q.petOf === 0) || (q.pet && q.petOf === 0);
+    if (got && this.rng() < this.skill.knock) { q.condition = Math.max(0, q.condition - 0.35); this.stats.knocks++; }
+    return got;
+  }
+
+  private handOver(q: { uid: number; recipientId: string; delivered: boolean; holder: number | null }): boolean {
+    const k = this.me.perks;
+    // Kai's Air Mail: he throws from a few metres out, so the last stretch is a throw, not a walk.
+    const throwSave = k.airMail ? 6 * k.throwRange : 0;
+    const to = this.recipientPos(q.recipientId);
+    for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]] as const) {
+      const at = () => { const r = this.recipientPos(q.recipientId); return { x: r.x + dx * 0.9, y: r.y, z: r.z + dz * 0.9 }; };
+      this.travel(at, dx === 0 && dz === 1 ? throwSave : 0);
+      if (!this.playing) return false;
+      this.press(Button.INTERACT);
+      if (this.me.scene?.talk) this.press(Button.DROP);
+      for (let i = 0; i < 8 && this.me.scene; i++) this.press(Button.INTERACT);
+      if (q.delivered) return true;
+    }
+    void to;
+    return q.delivered;
+  }
+
+  /** Play the day out. */
+  play(): void {
+    while (this.playing) {
+      const empty = this.carried().length === 0;
+      if (!this.trip()) {
+        // Nothing waiting: wait for mail.
+        const t0 = this.now;
+        this.wait(2);
+        if (empty) this.stats.idle += this.now - t0;
+      }
+    }
+    this.pickDrafts();
+  }
+}

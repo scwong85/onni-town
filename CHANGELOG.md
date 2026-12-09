@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-09 — Balancing pass, phase 1: the tools and the Round log
+Plan `docs/plans/balancing.md` (reviewed; an "As built (phase 1)" section). Nothing is tuned yet: this phase measures.
+
+- **`npm run balance`** (on demand, not in CI) plays rounds with a **paced bot** and writes `docs/balance/report.md`:
+  - **The paced bot** plays real days in the real sim. It steers by teleport, but the clock runs for as long as each walk would take: distance × a route factor ÷ the courier's speed at the time (carried weight, the sled, Stamps). Everything else is the game's own.
+  - **Skill levels:** strong, typical and weak (route factor, fumbles, knocks, whether it takes due mail first).
+  - **Signatures, roughly:** Kai throws the last few metres, Wilma sends pets, and Bruno and the satchel carry extra parcels.
+  - **Between days**, it plays the dawn pick, the shop, events and the Festival with simple greedy choices.
+  - **Round wins** by courier × level (A0, A5, A10, A15) × skill, plus relaxed mode.
+  - **Day by day:** warmth vs target, deliveries, coins, Goodwill, mail left waiting and idle time.
+  - **A Stamp value table:** each Stamp alone vs a plain courier on the same days, per page, with outliers marked. The bots rank Stamps by it on the next run.
+  - Files: `tests/balance/` (`*.bal.ts` shards, `vitest.balance.config.ts`), raw data in `docs/balance/data/`.
+- **The Round log (save v11).** Settings → **Round log** lists your last 20 finished rounds: each day's warmth and target, coins, Goodwill, breakages, mail left waiting, and the book at the end. **Copy** puts them on the clipboard for a play-test report. The v10 → v11 migration starts the log empty.
+
 ## 2026-12-09 — CI: the M4 co-op e2e test is skipped
 - Since M19b, the guest page in the M4 co-op Playwright test sometimes never gets the day's start on CI (2 runs in 3). Co-op is parked, so the test is skipped when `CI` is set (your call). It still runs locally, where it passes. The cause is not yet known.
 - The balancing plan (`docs/plans/balancing.md`) was reviewed: the targets as proposed, 5-minute days, relaxed mode tuned to the same win rates, and a round log in the save.

@@ -42,6 +42,8 @@ const CSS = `
 #draft .stamp { box-sizing:border-box; background:var(--card); border-radius:14px; padding:10px 12px; width:min(180px, 29vw); box-shadow:0 4px 16px rgba(51,65,92,.2); border-top:5px solid #9fb4c7; font-size:14px; }
 #draft .stamp.uncommon { border-top-color:#6fa8dc; } #draft .stamp.rare { border-top-color:#f2a65a; } #draft .stamp.legendary, .screen .stamp.legendary { border-top-color:#9b59b6; background:#f6eefb; }
 .chip.keepsake { background:#efe6d2; box-shadow:inset 0 0 0 1px #b99a5a; }
+.round-log { max-height:50vh; overflow:auto; white-space:pre-wrap; font:12px/1.45 ui-monospace, monospace; background:#f6f1e7; padding:10px; border-radius:8px; text-align:left; user-select:text; }
+#round-log { z-index:60; }
 #draft .key { display:inline-block; background:var(--ink); color:#fff; border-radius:6px; padding:0 7px; margin-right:6px; }
 #draft .n { display:inline; font-weight:700; } #draft .tags { font-size:11px; opacity:.6; margin-top:4px; }
 #stamps { left:12px; top:12px; z-index:10; max-width:24vw; display:none; }

@@ -152,7 +152,7 @@ describe('M19a: rare Stamps unlocked by finishing rounds', () => {
   it('a v8 save that has finished rounds gets every locked rare; a new one gets none', () => {
     const v8 = { ...freshSave(), version: 8, stats: { days: 5, deliveries: 20, stars: 40, rounds: 2 }, meta: { postStamps: 3, stampsUnlocked: [], couriers: {} } };
     const m = migrate(v8);
-    expect(m.version).toBe(10);
+    expect(m.version).toBe(11);
     for (const id of rareLocks()) expect(m.meta.stampsUnlocked).toContain(id);
     expect(m.meta.combos).toEqual([]);
     const fresh = migrate({ ...v8, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 } });
