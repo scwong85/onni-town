@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-09 — Play-test fixes: Bruno sinking, Siri floating
+Both had one cause.
+
+- **The bug:** in solo, an open dialogue pauses the day. It also skipped the physics step, but the courier's position kept moving.
+- **What players saw:** if a chat or a delivery scene opened while the courier was in the air or stepping up, the two never matched again.
+  - A falling courier then walked around sunk into the ground, up to 3.5 m in the tests. Bruno's earlier fix only covered his animation.
+  - A rising courier stood in the air. This happened to Siri after a drop-off that finished a quest, which opens the thanks scene in mid-air.
+- **The fix:** the physics now steps during the pause too, so the courier lands while the dialogue is up. The clock, mail and townsfolk still wait.
+- Tests: `tests/dialogue-physics.test.ts` (falling, rising after a jump, short fall: the courier lands at ground height and walks off at it). It fails without the fix.
+
 ## 2026-12-09 — Graphics PR 1: mobile controls
 The first slice of `docs/plans/graphics-ux.md`.
 
