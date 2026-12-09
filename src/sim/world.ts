@@ -1035,7 +1035,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
     onTime: urgentBonus, streak, far: Boolean(s.plan.parcels[parcel.uid]?.far), golden, longShot, via,
   }) : [];
   const flourishTip = Math.round(base * FLOURISH_BONUS * flourishes.length);
-  const tip = Math.round(withStreak) + flourishTip + (stars > 0 ? k.flatTip : 0);
+  const tip = Math.round(withStreak) + flourishTip + (stars > 0 ? Math.round(k.flatTip) : 0);
   const tipParts = {
     golden: Math.round(withGolden) - Math.round(base), due: Math.round(withDue) - Math.round(withGolden), streak: Math.round(withStreak) - Math.round(withDue),
     ...(base !== plain ? { far: Math.round(base) - Math.round(plain) } : {}),

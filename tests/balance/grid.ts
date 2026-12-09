@@ -1,7 +1,7 @@
 /**
  * The runs behind the report (docs/plans/balancing.md, 2b and 2c). Each `*.bal.ts` file runs one shard and
  * writes JSON under docs/balance/data/; `tests/balance/report.mjs` turns them into docs/balance/report.md.
- * BAL_ROUNDS (default 10) sets the rounds per cell; BAL_DAYS (default 8) the days per Stamp.
+ * BAL_ROUNDS (default 20) sets the rounds per cell; BAL_DAYS (default 16) the days per Stamp; BAL_STAMPS=a,b measures only those; BAL_DATA writes elsewhere (a quick check).
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { initPhysics } from '../../src/sim/physics';
@@ -12,11 +12,13 @@ import { playRound, rarityRanking, unlockedAt, type RoundRecord } from './roundB
 import type { Ranking } from './pacedBot';
 
 export const DATA = 'docs/balance/data';
-const ROUNDS = Number(process.env.BAL_ROUNDS) || 10;
-const DAYS = Number(process.env.BAL_DAYS) || 8;
+/** Where this run writes (BAL_DATA: a scratch folder for a quick before/after check). */
+const OUT = process.env.BAL_DATA ?? DATA;
+const ROUNDS = Number(process.env.BAL_ROUNDS) || 20;
+const DAYS = Number(process.env.BAL_DAYS) || 16;
 export const LEVELS = [0, 5, 10, 15];
 
-const save = (name: string, data: unknown) => { mkdirSync(DATA, { recursive: true }); writeFileSync(`${DATA}/${name}.json`, JSON.stringify(data)); };
+const save = (name: string, data: unknown) => { mkdirSync(OUT, { recursive: true }); writeFileSync(`${OUT}/${name}.json`, JSON.stringify(data)); };
 
 /** The bot's Stamp ranking: value per page from the last Stamp table, or rarity until there is one. */
 export function ranking(): Ranking {
@@ -68,7 +70,8 @@ async function oneDay(courier: string, stamps: string[], day: number, seed: numb
   const run: RunState = { ...newRun(seed, { goodwill: true, slots: true }, courier, [], unlockedAt(15), 0), dawnPick: undefined, day };
   for (const id of stamps) { if (getStampDef(id).skill) run.skills.push(id); else run.stamps.push(id); }
   const w = await roundWorld(run);
-  new PacedBot(w, SKILLS.typical, rarityRanking, seed).play();
+  // No in-day picks: they would mix other Stamps (and their tuning) into every measurement.
+  new PacedBot(w, SKILLS.typical, rarityRanking, seed, false).play();
   const o = dayOutcome(w.state, 0);
   return { warmth: o.warmth, coins: o.coins, deliveries: o.deliveries ?? 0, broken: o.broken, leftover: o.leftover.length };
 }
@@ -89,7 +92,9 @@ export async function runBaselines(): Promise<void> {
 /** One shard of the Stamp table: the same days with just this Stamp. */
 export async function runStamps(shard: number, of: number): Promise<void> {
   await initPhysics();
-  const ids = measurable().filter((_, i) => i % of === shard);
+  // BAL_STAMPS=a,b measures just those (a before/after check while tuning).
+  const only = process.env.BAL_STAMPS?.split(',');
+  const ids = measurable().filter((id) => !only || only.includes(id)).filter((_, i) => i % of === shard);
   const out: { id: string; name: string; courier: string; rarity: string; pages: number; skill: boolean; keepsake: boolean; flags: boolean; days: DayResult[] }[] = [];
   for (const id of ids) {
     const days: DayResult[] = [];

@@ -63,7 +63,8 @@ export class PacedBot {
   private rng: () => number;
   private skipped = new Set<number>();
 
-  constructor(private w: World, private skill: SkillDef, private rank: Ranking, seed: number) {
+  /** `picks`: take the Stamp offered every few deliveries (off when measuring one Stamp alone). */
+  constructor(private w: World, private skill: SkillDef, private rank: Ranking, seed: number, private picks = true) {
     this.rng = mulberry32(seed >>> 0);
   }
 
@@ -86,6 +87,7 @@ export class PacedBot {
   private press(bit: number): void { tickAs(this.w, 0, { buttons: bit }); tickAs(this.w, 0); }
 
   private pickDrafts(): void {
+    if (!this.picks) return;
     for (let guard = 0; guard < 4 && this.me.drafts.length; guard++) {
       const offers = this.me.drafts[0]!.offers;
       let best = 0;
