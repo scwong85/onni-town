@@ -432,6 +432,12 @@ export class Hud {
           html = html ? `${html}<br>${line}` : line;
         }
       }
+      // Wilma (play test after M19a): Send hands what she holds to a free pet, who takes it to the door.
+      const anyLoaded = state.parcels.some((q) => !q.delivered && q.pet && (q.petOf ?? 0) === localId);
+      if (held && perks.petSend && !anyLoaded && held.holder2 === null && !held.cart && petFor(state, localId, held.defId, perks.petCarry)) {
+        const line = `<span class="muted"><b class="own">${glyph(device, 'send')}</b> send a pet with it to ${getNpcDef(held.recipientId).name}</span>`;
+        html = html ? `${html}<br>${line}` : line;
+      }
     }
     this.set(this.prompt, 'prompt', html);
     this.prompt.style.display = html ? 'block' : 'none';

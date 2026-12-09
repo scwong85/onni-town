@@ -6,7 +6,7 @@
 import { COSMETIC_SLOTS, cosmeticDefs, getGear, getNpcDef, getPetDef, type CosmeticSlot, type PetKind } from '../sim/content';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import {
-  answerEvent, buy, chooseCard, eventChoices, getCard, openShop, overSlots, PRICES, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf, BOOK, finalScore,
+  answerEvent, buy, chooseCard, eventChoices, getCard, openShop, overSlots, PRICES, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf, BOOK, finalScore, outOfReach, runPerks,
   courierDefs, courierTheme, runPets, tradeable, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
@@ -175,17 +175,19 @@ const pagesLine = (run: RunState): string => {
 };
 const bookChips = (run: RunState) => bookList(run.stamps).map((b) => `<span class="chip${getStampDef(b.id).courier ? ' own' : ''}" title="${esc(getStampDef(b.id).blurb)}">${esc(getStampDef(b.id).name)}${b.n > 1 ? ` ×${b.n}` : ''}</span>`).join('') || '<span class="muted">empty</span>';
 
-export function showBriefing(run: RunState, onStart: () => void, onQuit: () => void): Closable {
+export function showBriefing(run: RunState, onStart: () => void, onQuit: () => void, restored: readonly string[] = []): Closable {
   const R = roundDay(run);
   const c = getCard(R.card);
   const fest = run.day >= ROUND.days;
   const festival = getCard(run.festival) as FestivalDef;
+  const blocked = outOfReach(runPerks(run), restored);
   const root = el(`<div class="card">
     <p class="muted"><b class="own-name">${esc(courierTheme(run.courier).icon)} ${esc(courierTheme(run.courier).name)}</b> · Day ${run.day} of ${ROUND.days}${run.ascension ? ` · <b id="brief-asc">A${run.ascension}</b>` : ''}${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ' · Relaxed'} · ${run.coins} 🪙</p>
     <h2 id="brief-card">${fest ? '🎉 ' : ''}${esc(c.name)}</h2>
     <p>${esc(c.blurb)}</p>
     <p class="muted">${cardLine(c)}</p>
     <div class="row"><span>Warmth to reach</span><b id="brief-target">${R.target}</b></div>
+    ${blocked.length ? `<p class="muted" id="brief-reach">No mail today for ${blocked.map((d) => (d === 'cliffs' ? 'the lighthouse cliffs (needs a double jump)' : 'the Island (needs the gale dash or the ferry pier)')).join(' or ')}.</p>` : ''}
     <p class="muted" id="brief-signature"><b>Signature</b> ${esc(courierTheme(run.courier).signature)}</p>
     ${R.challenge ? `<p class="good" id="brief-challenge">⭐ <b>Challenge today:</b> ${esc(courierTheme(R.challenge).challenge.goal)} <span class="muted">It arrives during the day. Do it for a pick of ${esc(courierTheme(R.challenge).name)}'s own Stamps.</span></p>` : ''}
     ${fest ? '' : `<p class="muted">Day ${ROUND.days}: <b>${esc(festival.name)}</b>. ${esc(festival.blurb)}</p>`}

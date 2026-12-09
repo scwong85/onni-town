@@ -681,6 +681,19 @@ function scatter(world: World, p: PlayerState): void {
 
 /** Send a pet off (M18 Wilma): the first pet carrying something trots to its recipient. */
 function sendPet(s: WorldState, p: PlayerState): void {
+  // Play test after M19a: Send with a parcel in hand gives it to a free pet first, so one button does it.
+  // (A pet already loaded and waiting goes first, as before.)
+  const loaded = s.pets.some((pet) => pet.owner === p.id && (pet.errand ?? -1) < 0
+    && s.parcels.some((x) => !x.delivered && x.pet && (x.petOf ?? 0) === p.id && (x.petSlot ?? 0) === pet.slot));
+  const held = loaded ? undefined : s.parcels.find((x) => !x.delivered && x.holder === p.id && x.holder2 === null && !x.cart && !x.stack);
+  if (held && petTakes(held.defId, true)) {
+    const pet = petFor(s, p.id, held.defId, p.perks.petCarry);
+    if (pet) {
+      held.holder = null; held.withSender = false;
+      held.petSlot = pet.slot ?? 0; held.pet = true; held.petOf = p.id; held.groundTime = 0;
+      held.pos = { ...pet.pos };
+    }
+  }
   for (const pet of s.pets) {
     if (pet.owner !== p.id || (pet.errand ?? -1) >= 0) continue;
     const q = s.parcels.find((x) => !x.delivered && x.pet && (x.petOf ?? 0) === p.id && (x.petSlot ?? 0) === pet.slot);

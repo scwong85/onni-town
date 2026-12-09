@@ -58,7 +58,8 @@ describe('M17 rounds: the run', () => {
       run.day = day;
       const plan = planDay(roundPlanOptions(run));
       const R = roundDay(run);
-      expect(plan.round).toEqual(R);
+      // (plus the districts this courier can't reach yet: play test after M19a)
+      expect(plan.round).toEqual({ ...R, ...(plan.round?.unreachable ? { unreachable: plan.round.unreachable } : {}) });
       expect(plan.parcels).toHaveLength(DAY_CURVE[day - 1]!.dawn);
       expect(plan.mailTarget).toBe(R.mailTarget);
       expect(plan.goldenFraction).toBeCloseTo((1 / 6) * (plan.event === 'lanterns' ? 2 : 1));

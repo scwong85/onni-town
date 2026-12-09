@@ -196,7 +196,8 @@ describe('M18 Wilma: the pack', () => {
 describe('M18 Bruno: tower carry', () => {
   it('stacks two parcels on the one in his hands, delivers them in turn, and a Drop scatters the stack', async () => {
     const w = await courierWorld('bruno');
-    const loose = w.state.parcels.filter((q) => !q.delivered && getParcelDef(q.defId).size !== 'duo').slice(0, 4);
+    // Not mail for Halla: the parcels wait at her counter, where an Interact would hand them over.
+    const loose = w.state.parcels.filter((q) => !q.delivered && getParcelDef(q.defId).size !== 'duo' && q.recipientId !== 'halla_post').slice(0, 4);
     expect(loose.length).toBeGreaterThanOrEqual(3);
     hand(w, loose[0]!.uid);
     for (const q of loose.slice(1, 3)) {
