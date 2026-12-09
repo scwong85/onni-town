@@ -18,6 +18,9 @@ import { bitCount, getQuestDef } from '../sim/quests';
 import { itemWord, riddleFor, type QuestMark } from './quests';
 import { chainAww, coinTick } from './audio';
 import { BOTTLE_STORIES, getHappening, getSnack, POCKETS } from '../sim/surprises';
+import { NotifyQueue, shortNote, touchMs, type Priority } from './notify';
+
+const isTouch = (): boolean => document.body.classList.contains('touch');
 
 const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island', fogpoint: 'Fog Point' };
 /** Fire a sim button from the UI (Stamp cards, touch buttons): the input manager latches it for one tick. */
@@ -53,6 +56,8 @@ export class Hud {
   private thermo = div('thermo');
   private draft = div('draft');
   private stampBar = div('stamps');
+  /** Graphics PR 3: on a phone the book's chips stay folded behind this button during play. */
+  private bookChip = div('book-chip');
   private toastEl = div('toast');
   private dayInfo = div('day-info');
   private purse = div('purse');
@@ -92,6 +97,8 @@ export class Hud {
       const r = (e.target as HTMLElement).closest('[data-reply]');
       if (r) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3][Number(r.getAttribute('data-reply'))]!); }
     });
+    this.bookChip.addEventListener('pointerdown', (e) => { e.preventDefault(); this.stampBar.classList.toggle('open'); });
+    this.stampBar.addEventListener('pointerdown', () => { if (isTouch()) this.stampBar.classList.remove('open'); });
     this.pockets.addEventListener('pointerdown', (e) => {
       const b = (e.target as HTMLElement).closest('[data-snack]');
       if (b) { e.preventDefault(); eatSnack(Number(b.getAttribute('data-snack'))); }
@@ -124,11 +131,39 @@ export class Hud {
   /** Combos this book has shown (M19a); null until the first look. */
   private combosSeen: Set<string> | null = null;
 
-  toast(html: string, ms = 2600): void {
-    this.toastEl.innerHTML = html;
-    this.toastEl.classList.add('show');
+  /** Graphics PR 3: notes queue and show one at a time, most important first (src/ui/notify.ts). */
+  private notes = new NotifyQueue({ cap: 3, mergeLow: false, counterMs: 2600 });
+  private countEl = div('notify-count');
+  private shownNote: unknown = null;
+
+  /**
+   * A note at the top of the screen. `priority`: critical notes (seals, late mail) go first; low ones with a `merge`
+   * key (friendship, new mail) fold into a counter on a phone. On a phone the grey asides are left out.
+   */
+  toast(html: string, ms = 2600, priority: Priority = 'normal', merge?: string): void {
+    const touch = isTouch();
+    this.notes.opts.mergeLow = touch;
+    this.notes.push({ html: touch ? shortNote(html) : html, priority, ms: touch ? touchMs(ms, priority) : ms, ...(merge ? { merge } : {}) }, performance.now());
+    this.pumpNotes();
+  }
+
+  private pumpNotes(): void {
+    const now = performance.now();
+    const note = this.notes.update(now);
+    if (note !== this.shownNote) {
+      this.shownNote = note;
+      if (note) {
+        this.toastEl.innerHTML = note.html;
+        this.toastEl.classList.toggle('critical', note.priority === 'critical');
+        this.toastEl.classList.add('show');
+      } else this.toastEl.classList.remove('show');
+    }
+    const count = this.notes.counterText();
+    this.countEl.textContent = count;
+    this.countEl.classList.toggle('show', count !== '');
     window.clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => this.toastEl.classList.remove('show'), ms);
+    const next = this.notes.nextChange();
+    if (next !== null) this.toastTimer = window.setTimeout(() => this.pumpNotes(), Math.max(16, next - now + 5));
   }
 
   /** Short notes for world events that concern this courier. */
@@ -147,8 +182,8 @@ export class Hud {
       const story = BOTTLE_STORIES[state.plan.parcels[e.record.parcelUid]!.story ?? 0];
       if (story) window.setTimeout(() => this.toast(`🍾 ${story}`, 5200), 1200);
     }
-    if (e.type === 'mail' && e.parcel.surprise === 'black') { this.toast(`⚫ A <b>black-seal</b> parcel, far from today's round! Due in ${e.parcel.dueIn ?? 40} s. <span class="muted">2+ stars: a pick of Keepsakes</span>`, 4000); return; }
-    if (e.type === 'mail' && e.parcel.surprise === 'seal') { this.toast(`🏅 A <b>gold-seal</b> parcel! Due in a minute. <span class="muted">2+ stars: a rare Stamp offer</span>`, 3600); return; }
+    if (e.type === 'mail' && e.parcel.surprise === 'black') { this.toast(`⚫ A <b>black-seal</b> parcel, far from today's round! Due in ${e.parcel.dueIn ?? 40} s. <span class="muted">2+ stars: a pick of Keepsakes</span>`, 4000, 'critical'); return; }
+    if (e.type === 'mail' && e.parcel.surprise === 'seal') { this.toast(`🏅 A <b>gold-seal</b> parcel! Due in a minute. <span class="muted">2+ stars: a rare Stamp offer</span>`, 3600, 'critical'); return; }
     const name = (uid: number) => { const p = state.parcels.find((q) => q.uid === uid); return p ? getParcelDef(p.defId).name : 'A parcel'; };
     if (e.type === 'shared') this.toast(`Team Stamp: <b>${getStampDef(e.stampId).name}</b> <span class="muted">${getStampDef(e.stampId).blurb}</span>`, 4000);
     else if (e.type === 'stamp' && e.playerId === localId) this.toast(`Stamp: <b>${getStampDef(e.stampId).name}</b>`);
@@ -162,8 +197,8 @@ export class Hud {
         const note = pr ? getParcelDef(pr.defId).note : undefined;
         this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>${to ? `: "${note ? `${note} ` : ''}It's for ${to.name}, ${to.title}."` : ''} <span class="muted">♥ friendship</span>`, note ? 4200 : 3600);
       }
-    } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.toast(`<b>${getNpcDef(e.bond.npcId).name}</b> liked that. <span class="muted">♥ friendship</span>`);
-    else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.toast(`You chatted with <b>${getNpcDef(e.bond.npcId).name}</b>. <span class="muted">♥ friendship</span>`, 1800); else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`);
+    } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.toast(`<b>${getNpcDef(e.bond.npcId).name}</b> liked that. <span class="muted">♥ friendship</span>`, 2600, 'low', 'friend');
+    else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.toast(`You chatted with <b>${getNpcDef(e.bond.npcId).name}</b>. <span class="muted">♥ friendship</span>`, 1800, 'low', 'friend'); else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`, 2600, 'critical');
     else if (e.type === 'returned' && e.playerId === localId) this.toast(`The <b>${name(e.parcelUid)}</b> goes back to ${getNpcDef(e.to).name}. <span class="muted">Someone else can take it.</span>`, 2600);
     else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
@@ -174,11 +209,11 @@ export class Hud {
       this.toast(`🐾 Off goes your ${pet ? getPetDef(pet.kind).name.toLowerCase().replace('harbour ', '') : 'pet'} with the <b>${name(e.parcelUid)}</b>${to ? ` for ${getNpcDef(to.recipientId).name}` : ''}!`, 2200);
     } else if (e.type === 'scatter' && e.playerId === localId) this.toast(`📦 Whoops! The stack went everywhere (${e.count} parcel${e.count === 1 ? '' : 's'}).`, 2400);
     else if (e.type === 'challenge' && e.playerId === localId) this.toast(e.done ? `⭐ <b>Challenge done!</b> <span class="muted">Pick one of your own Stamps</span>` : `The challenge parcel is delivered, but not the way it asked. <span class="muted">No challenge reward</span>`, 3200);
-    else if (e.type === 'petFetch' && (e.owner ?? 0) === localId) this.toast(`Your cat fetched the <b>${name(e.parcelUid)}</b>.`);
-    else if (e.type === 'petCatch' && e.owner === localId) this.toast(`Your pelican caught the <b>${name(e.parcelUid)}</b>!`, 1800);
+    else if (e.type === 'petFetch' && (e.owner ?? 0) === localId) this.toast(`Your cat fetched the <b>${name(e.parcelUid)}</b>.`, 2600, 'low');
+    else if (e.type === 'petCatch' && e.owner === localId) this.toast(`Your pelican caught the <b>${name(e.parcelUid)}</b>!`, 1800, 'low');
     else if (e.type === 'delivered') {
       if (e.record.tip > 0) this.popTip(e.record.tip);
-      if (e.playerId === localId && e.record.late) this.toast('Late: one star off. <span class="muted">Watch the marks on the sun clock.</span>');
+      if (e.playerId === localId && e.record.late) this.toast('Late: one star off. <span class="muted">Watch the marks on the sun clock.</span>', 2600, 'critical');
       else if (e.playerId === localId && e.record.urgentBonus) this.toast(`On time! <span class="muted">Tips ×2</span>`, 1800);
     } else if (e.type === 'quest' && e.playerId === localId) {
       const def = getQuestDef(e.progress.id);
@@ -189,21 +224,23 @@ export class Hud {
       else if (e.status === 'reveal') this.toast(`Now you know who it's for: <b>${getNpcDef(step?.carry?.to ?? def.giver).name}</b>.`, 3000);
       else if (e.status === 'progress' && step?.visit) {
         const n = bitCount(e.progress.got), all = step.visit.spots.length;
-        this.toast(`${n} of ${all} ${itemWord(step.visit.item, all)}`, 1600);
+        this.toast(`${n} of ${all} ${itemWord(step.visit.item, all)}`, 1600, 'low');
       } else if (e.status === 'progress') this.toast(`<b>${def.title}</b>: <span class="muted">${step?.say ?? ''}</span>`, 3200);
     } else if (e.type === 'mail' && e.parcel.quest) {
       // A quest's parcel: the quest's own toast says what to do.
     } else if (e.type === 'mail') {
       const def = getParcelDef(e.parcel.defId), to = getNpcDef(e.parcel.recipientId);
       const due = e.parcel.due !== undefined ? ' <span class="muted">(due soon)</span>' : '';
-      if (e.parcel.senderId === 'halla_post') this.toast(`Mail boat in: a <b>${def.name}</b> for ${to.name} at the post office${due}`, 2400);
-      else if (e.parcel.senderId) this.toast(`<b>${getNpcDef(e.parcel.senderId).name}</b> has a ${def.name} to send${due}`, 2400);
+      if (e.parcel.senderId === 'halla_post') this.toast(`Mail boat in: a <b>${def.name}</b> for ${to.name} at the post office${due}`, 2400, 'low', due ? undefined : 'mail');
+      else if (e.parcel.senderId) this.toast(`<b>${getNpcDef(e.parcel.senderId).name}</b> has a ${def.name} to send${due}`, 2400, 'low', due ? undefined : 'mail');
     } else if (e.type === 'watched' && e.playerId === localId) this.toast(`<b>${getNpcDef(e.npcId).name}</b> whispers: "Not now, someone's watching!" Wait for a quiet moment.`, 3200);
   }
 
   /** A happening's banner (M17b): its name and what it means, for a few seconds. */
   showHappening(id: string): void {
     const h = getHappening(id);
+    // On a phone it goes through the ticker, at the front of the queue (graphics PR 3: the banner covered the middle).
+    if (isTouch()) { this.toast(`<b>${h.name}</b>: ${h.line}`, 3600, 'critical'); return; }
     this.happenBanner.innerHTML = `<b>${h.name}</b><div class="muted">${h.line}</div>`;
     this.happenBanner.classList.add('show');
     window.clearTimeout(this.happenTimer);
@@ -327,6 +364,8 @@ export class Hud {
       }).join('') + (p!.courier ? `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
       this.draft.style.display = 'flex';
     } else this.draft.style.display = 'none';
+    // Graphics PR 3: on a phone the prompt steps aside while a pick is open (it sat on the cards).
+    document.body.classList.toggle('drafting', Boolean(draft));
     const mine = p ? [...state.shared, ...p.stamps.filter((id, i, a) => a.indexOf(id) === i)] : [];
     const copies = (id: string) => p?.stamps.filter((q) => q === id).length ?? 0;
     const combos = combosIn(mine);
@@ -339,6 +378,8 @@ export class Hud {
     const syn = [...activeSynergies(mine), ...combos].map((s) => `<span class="syn">${s.name}</span>`).join('');
     this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}" title="${getStampDef(id).blurb}">${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
     this.stampBar.style.display = mine.length && playing ? 'block' : 'none';
+    this.set(this.bookChip, 'book', `📖 ${mine.length}`);
+    this.bookChip.style.display = mine.length && playing ? 'block' : 'none';
 
     // Prompt
     let html = '';

@@ -40,6 +40,10 @@ export class DeliveryList {
   private uids: number[] = [];
   private state: ViewState | null = null;
   private localId = 0;
+  /** Graphics PR 3: on a phone the list is a chip; tapping it opens the rows as a drawer, which closes again after a while. */
+  private open = false;
+  private openUntil = 0;
+  static readonly OPEN_MS = 5000;
 
   constructor() {
     this.root.id = 'deliveries';
@@ -47,15 +51,27 @@ export class DeliveryList {
     document.body.append(this.root, this.edges);
     // ✕ on a row: give that parcel back to its sender (play test after M15).
     this.root.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-toggle]')) { this.setOpen(!this.open); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('button.ret');
       // Tapping a row follows that parcel (graphics PR 1).
       const row = (e.target as HTMLElement).closest<HTMLElement>('.row[data-uid]');
-      if (!b && row) { this.followUid = Number(row.dataset.uid); this.last = ''; return; }
+      if (!b && row) { this.followUid = Number(row.dataset.uid); this.last = ''; this.openUntil = performance.now() + DeliveryList.OPEN_MS; return; }
       if (!b) return;
       const uid = Number(b.dataset.uid);
       if (this.canReturn(uid)) window.dispatchEvent(new CustomEvent('onni:return', { detail: uid }));
     });
   }
+
+  /** Open or close the drawer (phones). */
+  setOpen(open: boolean): void {
+    this.open = open;
+    this.openUntil = performance.now() + DeliveryList.OPEN_MS;
+    this.root.classList.toggle('open', open);
+    document.body.classList.toggle('drawer-open', open);
+    this.last = '';
+  }
+
+  get isOpen(): boolean { return this.open; }
 
   /** Whether this parcel can go back to its sender (yours, and not a quest's). */
   canReturn(uid: number): boolean { return this.state !== null && canGiveBack(this.state, this.localId, uid); }
@@ -78,13 +94,16 @@ export class DeliveryList {
     if (this.followUid === null) this.followUid = mine.find((q) => q.holder === localId || q.holder2 === localId)?.uid ?? mine[0]?.uid ?? null;
     const me = state.players.find((p) => p.id === localId);
     if (!mine.length || !me) {
+      if (this.open) this.setOpen(false);
       if (this.last !== '') { this.root.style.display = 'none'; this.edges.innerHTML = ''; this.arrows = []; this.last = ''; }
       return;
     }
     const now = townNow(level, state.plan, state.tick / TICK_RATE, state.day.dayLength);
     const f = dayFraction(state.tick, state.day.dayLength);
     const centre = project(me.pos.x, me.pos.y, me.pos.z);
+    if (this.open && performance.now() > this.openUntil) this.setOpen(false);
     const rows: string[] = [];
+    let chip = '';
     const edge: { tint: string; x: number; y: number; angle: number; strong: boolean }[] = [];
     mine.forEach((q, i) => {
       const tint = TINTS[i % TINTS.length]!;
@@ -102,6 +121,10 @@ export class DeliveryList {
       if (s.behind) { dx = -dx; dy = -dy; }
       const angle = Math.atan2(dx, -dy);
       const strong = q.uid === this.followUid;
+      if (strong) {
+        const late = due !== undefined && due - f < 0.05;
+        chip = `<span class="${late ? 'due' : ''}">${riddle ? '? ask around' : `<b>${to.name}</b> <i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i> ${Math.round(dist)} m`}</span>`;
+      }
       rows.push(`<div class="row${strong ? ' follow' : ''}" data-uid="${q.uid}" style="--tint:${tint}"><span class="ic">${ICON[where]}</span>` +
         `<span class="what"><b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span></span>` +
         `<span class="dir" ${riddle ? 'hidden' : ''}><i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m</span>` +
@@ -114,8 +137,12 @@ export class DeliveryList {
         edge.push({ tint, x: cx + ux * k, y: cy + uy * k, angle, strong });
       }
     });
-    const html = rows.join('') + device;
-    if (html !== this.last) { this.root.innerHTML = `<div class="head">Deliveries <span class="muted">${deliveryHelp(device)}</span></div>${rows.join('')}`; this.last = html; }
+    const touch = device === 'touch';
+    const head = touch
+      ? `<div class="head chip-head" data-toggle>📦 ${mine.length} · ${chip} <span class="caret">${this.open ? '▴' : '▾'}</span></div>`
+      : `<div class="head">Deliveries <span class="muted">${deliveryHelp(device)}</span></div>`;
+    const html = head + rows.join('');
+    if (html !== this.last) { this.root.innerHTML = html + (touch && this.open ? `<div class="help muted">${deliveryHelp(device)}</div>` : ''); this.last = html; }
     this.root.style.display = 'block';
     while (this.arrows.length < edge.length) { const a = document.createElement('div'); a.className = 'edge'; a.textContent = '➤'; this.edges.append(a); this.arrows.push(a); }
     this.arrows.forEach((a, i) => {

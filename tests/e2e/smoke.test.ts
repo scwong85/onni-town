@@ -623,8 +623,12 @@ describe('M8–M10: depth, growth and mobile', () => {
     expect(yaw1).toBeGreaterThan(yaw0);
     // Taps are not a mouse: the device stays touch, and the delivery list speaks touch.
     expect(await page.evaluate(() => (window as any).__onni.device())).toBe('touch');
-    const head = await page.evaluate(() => document.querySelector('#deliveries .head')?.textContent ?? '');
-    if (head) expect(head).toContain('tap a row to follow');
+    // Graphics PR 3: on a phone the list is a chip; its drawer's help line speaks touch.
+    if (await page.isVisible('#deliveries [data-toggle]')) {
+      await page.tap('#deliveries [data-toggle]');
+      expect(await page.textContent('#deliveries .help')).toContain('tap a row to follow');
+      await page.tap('#deliveries [data-toggle]');
+    }
     // Jump.
     await page.waitForTimeout(400);
     const box = (await page.$('#pad-jump'))!;
@@ -642,6 +646,68 @@ describe('M8–M10: depth, growth and mobile', () => {
     expect(await page.isVisible('#pad-jump')).toBe(true);
     expect(errors).toEqual([]);
     await phone.close();
+  });
+
+  it('graphics PR 3: on a phone the HUD keeps to the edges, notes queue by priority, and the delivery chip opens a drawer', async () => {
+    for (const [w, h] of [[844, 390], [667, 375]] as const) {
+      const phone = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+      const page = await phone.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(`${BASE}?seed=12&day=600&touch=1&mode=endless`);
+      await page.waitForFunction(() => (window as any).__onni);
+      await page.tap('#start-day');
+      await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+      // While a pick is open, the prompt steps aside.
+      expect(await page.evaluate(() => document.body.classList.contains('drafting'))).toBe(true);
+      await page.tap('#draft [data-pick="0"]');
+      await page.waitForFunction(() => !document.body.classList.contains('drafting'));
+      // Carry three parcels, as in the play test's screenshot: one in hand, two in the satchel.
+      await page.evaluate(() => {
+        const s = (window as any).__onni.world.state;
+        const free = s.parcels.filter((p: any) => !p.delivered && p.holder === null && !p.pet && !p.bag);
+        free[0].holder = 0;
+        for (const q of free.slice(1, 3)) { q.bag = true; q.petOf = 0; }
+      });
+      await page.waitForSelector('#deliveries [data-toggle]', { state: 'visible' });
+      await page.waitForSelector('#prompt', { state: 'visible' });
+      await page.evaluate(() => (window as any).__onni.notify('A note long enough to need the room, <b>with a name</b> <span class="muted">and an aside</span>', 4000));
+      await page.waitForSelector('#toast.show');
+      expect(await page.textContent('#toast')).not.toContain('an aside'); // the phone form drops the asides
+      await snap(page, `40-phone-hud-${w}`);
+      const box = async (sel: string) => (await page.$(sel))?.boundingBox() ?? null;
+      const boxes: Record<string, { x: number; y: number; width: number; height: number }> = {};
+      for (const sel of ['#toast', '#prompt', '#deliveries', '#touch .pads', '#purse', '#book-chip']) { const b = await box(sel); if (b && b.width > 0) boxes[sel] = b; }
+      const overlap = (a: typeof boxes[string], b: typeof boxes[string]) => a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
+      const keys = Object.keys(boxes);
+      for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
+        // The prompt sits above the pads' box (over its empty top-left corner is fine, the buttons are below it).
+        if ([keys[i], keys[j]].includes('#prompt') && [keys[i], keys[j]].includes('#touch .pads')) continue;
+        expect(overlap(boxes[keys[i]!]!, boxes[keys[j]!]!), `${keys[i]} vs ${keys[j]} at ${w}×${h}`).toBe(false);
+      }
+      // The middle of the screen, where the courier is, stays clear.
+      const centre = { x: w / 2 - 50, y: h / 2 - 40, width: 100, height: 80 };
+      for (const k of keys) expect(overlap(boxes[k]!, centre), `${k} covers the courier at ${w}×${h}`).toBe(false);
+      // Six notes at once: the critical ones first, one at a time; friendship folds into a counter.
+      await page.evaluate(() => {
+        const n = (window as any).__onni.notify;
+        n('low one', 1800, 'low'); n('friend A', 1800, 'low', 'friend'); n('normal one', 1800); n('friend B', 1800, 'low', 'friend'); n('SEAL', 2600, 'critical'); n('normal two', 1800);
+      });
+      await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'SEAL', undefined, { timeout: 4000 });
+      expect(await page.textContent('#notify-count')).toContain('♥ +2');
+      // Tap the chip: the drawer opens; tap a row: it is followed.
+      await page.tap('#deliveries [data-toggle]');
+      await page.waitForSelector('#deliveries.open .row', { state: 'visible' });
+      expect(await page.isVisible('#prompt')).toBe(false); // the prompt steps aside for the drawer
+      const rows = await page.$$('#deliveries .row');
+      expect(rows.length).toBe(3);
+      const uid = Number(await rows[2]!.getAttribute('data-uid'));
+      await rows[2]!.tap();
+      await page.waitForFunction((u) => (window as any).__onni.followed() === u, uid);
+      await snap(page, `41-phone-drawer-${w}`);
+      expect(errors).toEqual([]);
+      await phone.close();
+    }
   });
 });
 
