@@ -410,7 +410,7 @@ async function boot() {
     applyTheme();
     const r = run!;
     if (r.dawnPick) show(showDawnPick(r, (i) => { takeDawnPick(r, i); saveRun(); dawn(); }));
-    else show(showBriefing(r, () => void startRoundDay(), toTitle));
+    else show(showBriefing(r, () => void startRoundDay(), toTitle, save.town.restored));
   };
   const resumeRun = () => { applyTheme(); if (run?.shop) shopScreen(); else dawn(); };
   const shopScreen = () => show(showRoundShop(run!, save.meta.stampsUnlocked, saveRun, () => {

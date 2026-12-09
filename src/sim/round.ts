@@ -77,12 +77,14 @@ export const ROUND = {
 } as const;
 
 /** Day 1–4 of the curve; day 5 is the Festival's (its target, the day-4 mix one step harder). */
-export const DAY_CURVE: readonly { target: number; mailTarget: number; dawn: number; tierWeights: RoundDay['tierWeights']; dueShare: number }[] = [
-  { target: 12, mailTarget: 3, dawn: 3, tierWeights: [0, 6, 2, 0, 0], dueShare: 0.1 },
-  { target: 18, mailTarget: 4, dawn: 3, tierWeights: [0, 4, 4, 1, 0], dueShare: 0.2 },
-  { target: 23, mailTarget: 4, dawn: 4, tierWeights: [0, 1, 4, 3, 0], dueShare: 0.25 },
-  { target: 28, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 3, 3, 1], dueShare: 0.3 },
-  { target: 33, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 2, 3, 2], dueShare: 0.35 },
+// Play test after M19a: day 1 was slow, so more mail waits and it comes twice as fast early in the round
+// (`pace`: a multiplier on the gap between arrivals).
+export const DAY_CURVE: readonly { target: number; mailTarget: number; dawn: number; tierWeights: RoundDay['tierWeights']; dueShare: number; pace: number }[] = [
+  { target: 12, mailTarget: 5, dawn: 5, tierWeights: [0, 6, 2, 0, 0], dueShare: 0.1, pace: 0.5 },
+  { target: 18, mailTarget: 5, dawn: 4, tierWeights: [0, 4, 4, 1, 0], dueShare: 0.2, pace: 0.6 },
+  { target: 23, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 4, 3, 0], dueShare: 0.25, pace: 0.7 },
+  { target: 28, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 3, 3, 1], dueShare: 0.3, pace: 0.8 },
+  { target: 33, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 2, 3, 2], dueShare: 0.35, pace: 0.8 },
 ];
 
 export const PRICES = { common: 40, uncommon: 70, rare: 120, skill: 90, pet: 60, gear: 50, remove: 50, removeStep: 25, reroll: 15, rerollStep: 10 } as const;
@@ -142,7 +144,8 @@ export function newRun(
   const level = Math.max(0, Math.min(MAX_ASCENSION, Math.floor(ascension)));
   // Ascension (M19a): A9 has no gentle first day; A7 adds the harder Festivals to the pool.
   const first = ascOn(level, 'hardCards') ? hardCards(restored) : cardPool(restored).filter((c) => c.gentle);
-  const fests = festivalPool(level);
+  // Lighthouse Night is all cliff-top mail: only for a courier who starts with the double jump.
+  const fests = festivalPool(level).filter((f) => f.id !== 'lighthouse' || roundPerks(courier, [], []).canAirJump);
   const festival = fests[Math.floor(r() * fests.length)]!.id;
   const card = first[Math.floor(r() * first.length)]!.id;
   const commons = roundPool(courier, unlocked).filter((s) => s.rarity === 'common' && !s.courier);
@@ -208,7 +211,7 @@ export function roundDay(run: RunState): RoundDay {
     ...(asc(L, 'drift', 1) !== 1 ? { driftMul: asc(L, 'drift', 1) } : {}),
     ...(asc(L, 'escape', 1) !== 1 ? { escapeMul: asc(L, 'escape', 1) } : {}),
     ...(asc(L, 'damage', 1) !== 1 ? { damageMul: asc(L, 'damage', 1) } : {}),
-    ...(c.mailPace ? { mailPace: 1 / c.mailPace } : {}),
+    mailPace: curve.pace / (c.mailPace ?? 1),
     ...(c.onlyTrait ? { onlyTrait: c.onlyTrait } : {}),
     ...(c.onlyParcels ? { onlyParcels: [...c.onlyParcels] } : {}),
     ...(c.tipMul ? { tipMul: c.tipMul } : {}),
@@ -221,11 +224,22 @@ export function roundDay(run: RunState): RoundDay {
 /** `planDay` options for today's round day. */
 export function roundPlanOptions(run: RunState, restored: readonly string[] = []): PlanOptions {
   const c = getCard(run.day >= ROUND.days ? run.festival : run.card);
+  const blocked = outOfReach(runPerks(run), restored);
   return {
     seed: daySeed(run), players: 1, dayNumber: run.day, restored, lateMail: run.lateMail, weather: c.weather, event: c.event,
-    pets: runPets(run).slice(0, Math.max(1, runPerks(run).petSlots)).map((kind) => ({ owner: 0, kind })), round: roundDay(run),
+    pets: runPets(run).slice(0, Math.max(1, runPerks(run).petSlots)).map((kind) => ({ owner: 0, kind })),
+    round: { ...roundDay(run), ...(blocked.length ? { unreachable: blocked } : {}) },
   };
 }
+
+/**
+ * Districts this courier can't get to (play test after M19a): the lighthouse ledges need a double jump, and the
+ * Island needs the ferry pier or the gale dash. No mail goes there until a skill (or the pier) opens the way.
+ */
+export const outOfReach = (k: Pick<Perks, 'canAirJump' | 'canDash'>, restored: readonly string[] = []): string[] => [
+  ...(k.canAirJump ? [] : ['cliffs']),
+  ...(k.canDash || restored.includes('ferry_pier') ? [] : ['island']),
+];
 
 /** Two different cards for tomorrow (none on the eve of the Festival: it is known from day 1). */
 export function cardChoices(run: RunState, restored: readonly string[] = [], salt = 0): [string, string] | undefined {

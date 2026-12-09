@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-09 — Play-test fixes after M19a
+- **Day 1 is busier.** 5 parcels at dawn and 5 waiting at a time, and mail arrives twice as fast on day 1 (×0.6 to ×0.8 of the old gap on later days).
+- **No mail where the courier can't go.** The lighthouse cliffs need a double jump, and the Island needs the gale dash or the restored ferry pier. Until a skill opens the way, nobody there sends or gets mail, and the briefing says so. Lighthouse Night only comes to a courier who starts with the double jump.
+- **Wilma's Send works from her hands.** With a parcel in hand, Send (X / LB / 🐾) gives it to a free pet, who takes it to the door. The prompt shows this. Loading a pet first (Interact on a second parcel while holding one) still works.
+
 ## 2026-12-09 — M19a Ascension and unlocks
 Plan `docs/plans/M19-ascension.md` (with an "As built" section). Answers from review: a book of pages instead of fixed slots, the clock stops in dialogue, M19 split in two, most rares locked until rounds are finished, A1–A15 as drafted (to revisit in balancing).
 

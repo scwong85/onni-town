@@ -87,6 +87,8 @@ export interface RoundDay {
   mailTarget: number;
   /** Mail gaps are multiplied by this (0.5: twice as fast). */
   mailPace?: number;
+  /** Districts the courier can't reach yet (no mail for anyone who lives there). */
+  unreachable?: string[];
   /** Only parcels with this trait today (Quiet Sunday: hot; the Wedding: fragile). */
   onlyTrait?: string;
   /** M19a: only these parcels (Lighthouse Night). */
@@ -206,7 +208,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const isOpen = (p: readonly number[]) => open.includes(districtAt(p[0]!, p[2]!));
   const shortcuts = (o.shortcuts ?? []).filter((id, i, a) => id in level.shortcuts && a.indexOf(id) === i);
   const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
-  const npcs = npcDefs.filter((n) => isAvailable(n, restored) && homes.has(n.id) && isOpen(homes.get(n.id)!));
+  const reachable = (p: readonly number[]) => !R?.unreachable?.includes(districtAt(p[0]!, p[2]!));
+  const npcs = npcDefs.filter((n) => isAvailable(n, restored) && homes.has(n.id) && isOpen(homes.get(n.id)!) && reachable(homes.get(n.id)!));
   const given = new Map<string, number>();
   // Round days (M17): most mail is for townsfolk who live in the day card's districts.
   const focusIds = R ? npcs.filter((n) => R.focus.includes(districtAt(homes.get(n.id)![0]!, homes.get(n.id)![2]!))).map((n) => n.id) : [];
@@ -242,10 +245,10 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
 
   // Spots in a region only join the shuffle once it is open (M15), so days before then are drawn as they were.
   const inPlay = (p: readonly number[]) => regionAt(p[0]!, p[2]!) === null || isOpen(p);
-  const duoSpots = shuffled(rng, level.duoSpots.filter(inPlay)).filter(isOpen);
+  const duoSpots = shuffled(rng, level.duoSpots.filter(inPlay)).filter((p) => isOpen(p) && reachable(p));
   // On days with two-person parcels, keep single parcels off the two-person spots (they share places).
   const clash = (s: readonly number[]) => scale.duo > 0 && level.duoSpots.some((d) => Math.hypot(d[0]! - s[0]!, d[2]! - s[2]!) < 3);
-  const spots = shuffled(rng, level.spots.filter(inPlay)).filter((s) => !clash(s) && isOpen(s));
+  const spots = shuffled(rng, level.spots.filter(inPlay)).filter((s) => !clash(s) && isOpen(s) && reachable(s));
   let si = 0, di = 0;
   const parcels: PlannedParcel[] = [];
   // Late mail comes back through the post office.
