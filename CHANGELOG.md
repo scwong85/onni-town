@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-09 — CI: the M4 co-op e2e test is skipped
+- Since M19b, the guest page in the M4 co-op Playwright test sometimes never gets the day's start on CI (2 runs in 3). Co-op is parked, so the test is skipped when `CI` is set (your call). It still runs locally, where it passes. The cause is not yet known.
+- The balancing plan (`docs/plans/balancing.md`) was reviewed: the targets as proposed, 5-minute days, relaxed mode tuned to the same win rates, and a round log in the save.
+
 ## 2026-12-09 — Play-test fixes after M19b
 - **The camera is always free.** The fixed 45° camera and its toggle (V, R3, the settings checkbox) are gone. The camera works the same way on desktop, gamepad and touch:
   - The mouse looks around (click the game to capture it; Esc frees it), and a right-drag also works.

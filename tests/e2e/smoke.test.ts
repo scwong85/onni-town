@@ -303,7 +303,9 @@ describe('M3 online: host leaves', () => {
   });
 });
 
-describe('M4 co-op: relay a hot soup across the canal and carry a sofa, two pages at 150 ms', () => {
+// Skipped on CI for now (user's call, 2026-12-09): since M19b the guest sometimes never gets the day's start
+// there. Co-op is parked; it still runs locally.
+describe.skipIf(Boolean(process.env.CI))('M4 co-op: relay a hot soup across the canal and carry a sofa, two pages at 150 ms', () => {
   let host: Page, guest: Page, hostErrors: string[], guestErrors: string[];
   const room = 'E2EROOM3';
   const parcels = (page: Page) => page.evaluate(() => (window as any).__onni.view().parcels as { defId: string; holder: number | null; holder2: number | null; delivered: boolean; temperature: number; condition: number }[]);

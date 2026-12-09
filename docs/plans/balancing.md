@@ -1,0 +1,128 @@
+# Balancing pass
+
+**Reviewed (2026-12-09).** Answers:
+1. The targets in section 1 as proposed.
+2. Keep 5-minute days.
+3. Tune relaxed mode to the same win rates as Goodwill mode.
+4. Build the round log (save v11).
+5. Play so far feels right; no known sore spots.
+
+Every system of the round now exists: the day curve, Goodwill, the shop, Stamps of four rarities, pages, couriers, ascension A0–A15, surprises and Keepsakes. All their numbers are first guesses. They came from separate plans and were never tuned against each other.
+
+This pass tunes the numbers only. It adds no new rules, and the only new code is measuring tools.
+
+---
+
+## 1. What "balanced" means (targets for review)
+
+These are proposed goals, so the tuning has something to aim at. Please change any that feel wrong.
+
+| Goal | Proposed target |
+|---|---|
+| A0, a typical player, any courier | wins about **70%** of rounds |
+| A0, a strong player | wins about **95%** |
+| Each ascension level | about **3–5%** fewer wins; A15 for a strong player about **30%** |
+| Couriers | win rates within **±10 points** of each other, at A0 and at A10 |
+| Day 1 | met almost every time (it teaches the round) |
+| Days 2–4 | met by a typical player about 80–85% of the time; one missed day is survivable |
+| Festival day | the hardest day; met by a typical player about 75% of the time |
+| Idle time | a typical day has under 15% of its time with nothing to carry |
+| Mail waiting | rarely piles up past the day's mail target |
+| Coins | a typical day buys about one Stamp; a good day buys a Stamp and a reroll or a removal |
+| Pages | a typical book fills its pages by about day 3, so removing Stamps becomes a real choice |
+| Stamps | no Stamp is worth more than about **2×** the median Stamp per page; none is worth almost nothing |
+
+---
+
+## 2. The tools (phase 1)
+
+Bots can't judge fun, but they can show which numbers are clearly out of line. Two tools, both test-only (`tests/balance/`, run on demand, not in CI):
+
+### 2a. A paced bot
+
+Today's test bot (`tests/bots.ts`) teleports, so a day takes no time. The paced bot plays a real day in the real sim, with travel costing time:
+- **Choosing the next parcel:** the nearest waiting parcel, preferring ones that are due or drifting (hot or cold).
+- **Travel:** it advances the clock by the walking time, which is the straight-line distance × a route factor (about 1.4) ÷ the courier's speed with their perks. Then it teleports and hands the parcel over as the old bot does. Glide, dash and sled cut the time by their speed.
+- **Skill levels:**
+  - *Strong:* route factor 1.2, no damage.
+  - *Typical:* route factor 1.5, a 10% chance per parcel of a knock, and some idle time between parcels.
+  - *Weak:* route factor 1.9, more knocks, takes the nearest parcel even when another is due.
+- **Signatures, roughly:**
+  - Kai throws to doors within reach, which saves the last stretch.
+  - Wilma sends a pet with every other parcel.
+  - Bruno carries a stack of three going the same way.
+  - Siri goes straight over rooftops (route factor 1.0 within a district).
+  - Ronja gets her Signature Required healing.
+- **Between days:**
+  - The shop is greedy: the Stamp with the best value per page from the ranking in 2b, then a reroll if there's spare money.
+  - Events take their safe choice.
+  - Dawn picks take the highest-ranked Stamp.
+
+It plays whole rounds: 5 days, Goodwill, shop, events, the Festival.
+
+### 2b. A Stamp value table
+
+For each Stamp, the paced bot plays a fixed set of 40 days with and without that one Stamp. The difference in warmth, coins and Goodwill is its value. Dividing by its page cost gives value per page. This finds the Stamps that are far too strong or far too weak. It can't measure Stamps that change how you play (Air Mail, Overtime), so those are listed separately for play-testing.
+
+### 2c. The report
+
+`npm run balance` writes `docs/balance/report.md`:
+- Round wins by courier × level (A0, A5, A10, A15) × skill, from 200 seeded rounds each.
+- Per day: warmth vs target, deliveries, idle time, mail waiting at the end, coins earned and spent, Goodwill.
+- The Stamp value table, and the outliers.
+- Costs and odds as they play out: how often a black seal or a legendary is seen, and how many rerolls are bought.
+
+Each tuning PR includes its before and after reports, so every change can be checked against numbers.
+
+---
+
+## 3. The numbers to tune (phase 2)
+
+All of these are already in data files or a few constants:
+
+| Area | Where | What |
+|---|---|---|
+| Day curve | `round.ts` `DAY_CURVE`, `ROUND` | targets 12/18/23/28/33, mail waiting, dawn mail, pace, due share, tiers, day length 300 s |
+| Goodwill | `ROUND` | start 10, miss −3, break −1, leftover −1 (max 3), heal +1 per 5 over the target (max 2) |
+| Rewards | `parcels.ts` `REWARDS`, `flourishes.json` | warmth per star, tips per star, golden hour ×2, chain bonuses |
+| Shop | `PRICES`, rarity weights | 40/70/120/200, skills 90, rerolls 15 +10, removal 50 +25 |
+| Pages | `PAGE_COST`, book start 6 | 1/2/3/3; +1 page per 6 deliveries; Bookbinding 60 |
+| Stamps | `stamps.json` | every effect value, especially the outliers from 2b |
+| Couriers | `couriers.json`, signatures | drawbacks (Bruno's 3 m throws, Siri's satchel), signature strength |
+| Ascension | `ascension.json` | each level's value; any level that costs far more or less than 3–5% gets retuned or swapped |
+| Surprises | `surprises.json` | gold and black seal odds and due times, happenings, event costs, legendary 1 in 15 |
+| Keepsakes | `stamps.json` | their values, so a Keepsake is worth about a good uncommon |
+
+**Order:**
+1. The day curve and Goodwill (A0, Ronja) until A0 hits its targets.
+2. Coins and pages.
+3. The Stamp outliers.
+4. The couriers, to within ±10 points.
+5. The ascension steps.
+6. Surprises and Keepsakes last. They're rare enough to matter less.
+
+Each step is a small PR with its report.
+
+## 4. Play-testing (phase 3)
+
+The bots stand in for players, so your play-tests decide in the end.
+
+- A **"Round log" in the settings panel** lists your last 20 rounds: each day's warmth and target, coins, Goodwill, the book at the end, and how the round ended. It has a "Copy" button that copies them as text, so you can paste a session's numbers here.
+- The round log needs a short history in the save: the finished rounds' day summaries, which `run.history` already holds until a round ends. That is a save change (**v11**, with a migration that starts the log empty).
+- After each play-test, retune from your notes and the log, then run the report again to check nothing else moved.
+
+---
+
+## 5. Not in this pass
+
+- New Stamps, events or rules. Weak Stamps are tuned up rather than replaced; replacing any is noted for later.
+- Co-op balance: parked with co-op itself (the co-op e2e test currently fails on CI, set aside for now).
+- The Album (M20).
+
+## 6. Questions for review
+
+1. **The targets in section 1:** do 70% (typical, A0), 95% (strong, A0) and 30% (strong, A15) feel right? Or should A0 be gentler or harsher?
+2. **Day length:** keep 5-minute days, or try 4 minutes with fewer, denser parcels?
+3. **Relaxed mode:** should its win score (140) be tuned to the same win rates as Goodwill mode, or kept easy?
+4. **The round log and save v11** (section 4): OK? Or would you rather just tell me the numbers after each play-test?
+5. **Your feel from play so far:** which days, couriers or Stamps felt too easy, too hard or pointless? That goes into the first tuning step, alongside the bot numbers.
