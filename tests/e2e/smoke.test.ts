@@ -1297,7 +1297,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 8, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 9, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.fill('#run-seed', '4242');
@@ -1438,6 +1438,53 @@ describe('M18 couriers', () => {
     if (prompt.includes('to throw')) expect(prompt).toContain('Air Mail');
     await snap(page, '131-kai');
     expect(await page.evaluate(() => localStorage.getItem('onni.courier'))).toBe('kai');
+    expect(errors).toEqual([]);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.close();
+  });
+});
+
+describe('M19a ascension', () => {
+  it('pick A2 on the new-run screen (rules listed, A2 on the briefing); a round end shows the unlock and the score bonus', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    await page.evaluate(() => {
+      // A v8 save with no finished round: the migration grants nothing, and Ronja has A2 open.
+      const save = { version: 8, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
+        pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: { ronja: { ascension: 2, bestScore: 0, wins: 2, rounds: 2 } } }, album: { parcels: {}, cards: [], festivals: [] } };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+      localStorage.setItem('onni.courier', 'ronja');
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#new-run');
+    await page.waitForSelector('#asc-2');
+    expect(await page.getAttribute('#asc-2', 'class')).toContain('on');
+    expect(await page.textContent('#asc-rules')).toContain('Shop prices +10%');
+    expect(await page.textContent('#new-run')).toContain('Book pages');
+    await snap(page, '140-ascension');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-skip');
+    await page.waitForSelector('#briefing');
+    expect(await page.textContent('#brief-asc')).toBe('A2');
+    expect(await page.textContent('#briefing')).toContain('of 6 pages');
+    expect(await page.evaluate(() => (window as any).__onni.run().ascension)).toBe(2);
+    // Jump to the Festival day with one Goodwill left: missing it ends the round.
+    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 5; r.goodwill = 1; r.score = 100; });
+    await page.click('#quit-run');
+    await page.waitForSelector('#continue-run');
+    await page.click('#continue-run');
+    await page.waitForSelector('#briefing');
+    await page.click('#start-day');
+    await page.waitForSelector('#results', { timeout: 60_000 });
+    await page.click('#results-next');
+    await page.waitForSelector('#round-end');
+    expect(await page.textContent('#round-end')).toContain('+10%');
+    expect(Number(await page.textContent('#end-score'))).toBeGreaterThanOrEqual(110);
+    expect(await page.textContent('#end-unlocks')).toContain('Franking');
+    await snap(page, '141-round-end');
+    expect(await page.evaluate(() => (window as any).__onni.save().meta.stampsUnlocked)).toContain('franking');
     expect(errors).toEqual([]);
     await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
     await page.close();

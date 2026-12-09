@@ -7,7 +7,7 @@ import type { ViewState } from '../sim/view';
 import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
 import { EVENT_INFO, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
-import { activeSynergies, getStampDef, perksFor } from '../sim/stamps';
+import { activeSynergies, combosIn, getStampDef, perksFor } from '../sim/stamps';
 import { awaitingReply, chainMultiplier, CHAIN_SECONDS, courierOptsFor, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
@@ -120,6 +120,9 @@ export class Hud {
     this.purse.appendChild(s);
     window.setTimeout(() => s.remove(), 1400);
   }
+
+  /** Combos this book has shown (M19a); null until the first look. */
+  private combosSeen: Set<string> | null = null;
 
   toast(html: string, ms = 2600): void {
     this.toastEl.innerHTML = html;
@@ -325,7 +328,14 @@ export class Hud {
     } else this.draft.style.display = 'none';
     const mine = p ? [...state.shared, ...p.stamps.filter((id, i, a) => a.indexOf(id) === i)] : [];
     const copies = (id: string) => p?.stamps.filter((q) => q === id).length ?? 0;
-    const syn = activeSynergies(mine).map((s) => `<span class="syn">${s.name}</span>`).join('');
+    const combos = combosIn(mine);
+    // M19a: a hidden combo found shows once with what it does (the first look at a book only notes them).
+    if (playing && p) {
+      const fresh = combos.filter((c) => !this.combosSeen?.has(c.id));
+      if (this.combosSeen && fresh.length) for (const c of fresh) this.toast(`✨ Combo found: <b>${c.name}</b> <span class="muted">${c.blurb}</span>`, 3600);
+      this.combosSeen = new Set([...(this.combosSeen ?? []), ...combos.map((c) => c.id)]);
+    }
+    const syn = [...activeSynergies(mine), ...combos].map((s) => `<span class="syn">${s.name}</span>`).join('');
     this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}" title="${getStampDef(id).blurb}">${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
     this.stampBar.style.display = mine.length && playing ? 'block' : 'none';
 

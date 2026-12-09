@@ -1764,6 +1764,384 @@
           "value": 1.25
         }
       ]
+    },
+    {
+      "tag": "movement",
+      "count": 5,
+      "name": "Jet Stream",
+      "blurb": "5 movement Stamps: walk +10%, jump +5%.",
+      "effects": [
+        {
+          "stat": "walk",
+          "op": "mul",
+          "value": 1.1
+        },
+        {
+          "stat": "jump",
+          "op": "mul",
+          "value": 1.05
+        }
+      ]
+    },
+    {
+      "tag": "carry",
+      "count": 5,
+      "name": "Pack Mule",
+      "blurb": "5 carry Stamps: heavy parcels lighter still, one more breakage ignored.",
+      "effects": [
+        {
+          "stat": "heavy",
+          "op": "mul",
+          "value": 1.15
+        },
+        {
+          "stat": "shield",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "tag": "social",
+      "count": 5,
+      "name": "Toast of the Town",
+      "blurb": "5 social Stamps: tips +25% more, +2 coins a delivery.",
+      "effects": [
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.25
+        },
+        {
+          "stat": "flatTip",
+          "op": "add",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "tag": "temperature",
+      "count": 5,
+      "name": "Thermos",
+      "blurb": "5 temperature Stamps: hot and cold drift half as fast.",
+      "effects": [
+        {
+          "stat": "drift",
+          "op": "mul",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "tag": "throw",
+      "count": 5,
+      "name": "Sharpshooter",
+      "blurb": "5 throw Stamps: catch reach +30%, throws charge 30% faster.",
+      "effects": [
+        {
+          "stat": "catchReach",
+          "op": "mul",
+          "value": 1.3
+        },
+        {
+          "stat": "chargeRate",
+          "op": "mul",
+          "value": 1.3
+        }
+      ]
+    },
+    {
+      "courier": "ronja",
+      "name": "Postmistress",
+      "blurb": "3 of Ronja's Stamps: the chain waits 3 s longer, and the satchel holds one more.",
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 3
+        },
+        {
+          "stat": "satchel",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "courier": "kai",
+      "name": "Golden Arm",
+      "blurb": "3 of Kai's Stamps: Air Mail reach ×1.5, catch reach +20%.",
+      "effects": [
+        {
+          "stat": "airMailReach",
+          "op": "mul",
+          "value": 1.5
+        },
+        {
+          "stat": "catchReach",
+          "op": "mul",
+          "value": 1.2
+        }
+      ]
+    },
+    {
+      "courier": "wilma",
+      "name": "Top Dog",
+      "blurb": "3 of Wilma's Stamps: pets run 50% faster, and errands tip 25% more.",
+      "effects": [
+        {
+          "stat": "petSpeed",
+          "op": "mul",
+          "value": 1.5
+        },
+        {
+          "stat": "errandTip",
+          "op": "add",
+          "value": 0.25
+        }
+      ]
+    },
+    {
+      "courier": "bruno",
+      "name": "Immovable",
+      "blurb": "3 of Bruno's Stamps: one more on the stack, and a fallen stack lands softly.",
+      "effects": [
+        {
+          "stat": "stack",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "steady",
+          "op": "flag",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "courier": "siri",
+      "name": "Cloud Walker",
+      "blurb": "3 of Siri's Stamps: one more air jump, and drop-offs tip 25% more.",
+      "effects": [
+        {
+          "stat": "airJumps",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "skyMail",
+          "op": "add",
+          "value": 0.25
+        }
+      ]
     }
-  ]
+  ],
+  "combos": [
+    {
+      "id": "slipstream",
+      "name": "Slipstream",
+      "needs": [
+        "tailwind",
+        "quick_step"
+      ],
+      "blurb": "Tailwind + Quick Step: glide 15% faster, walk 5% faster.",
+      "effects": [
+        {
+          "stat": "glideSpeed",
+          "op": "mul",
+          "value": 1.15
+        },
+        {
+          "stat": "walk",
+          "op": "mul",
+          "value": 1.05
+        }
+      ]
+    },
+    {
+      "id": "pigeon_post",
+      "name": "Pigeon Post",
+      "needs": [
+        "pigeon",
+        "franking"
+      ],
+      "blurb": "Postal Pigeon + Franking: thrown parcels steer toward their recipient.",
+      "effects": [
+        {
+          "stat": "homing",
+          "op": "add",
+          "value": 0.8
+        }
+      ]
+    },
+    {
+      "id": "hot_off_press",
+      "name": "Hot off the Press",
+      "needs": [
+        "thermos",
+        "fine_print"
+      ],
+      "blurb": "Thermos + Fine Print: +1 Warmth more for on-time mail, drift 20% slower.",
+      "effects": [
+        {
+          "stat": "dueWarmth",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "drift",
+          "op": "mul",
+          "value": 0.8
+        }
+      ]
+    },
+    {
+      "id": "steady_feet",
+      "name": "Steady Feet",
+      "needs": [
+        "strong_arms",
+        "thick_soles"
+      ],
+      "blurb": "Strong Arms + Thick Soles: heavy parcels 15% lighter.",
+      "effects": [
+        {
+          "stat": "heavy",
+          "op": "mul",
+          "value": 1.15
+        }
+      ]
+    },
+    {
+      "id": "kite",
+      "name": "Kite",
+      "needs": [
+        "spring_heels",
+        "tailwind"
+      ],
+      "blurb": "Spring Heels + Tailwind: fall 15% slower in a glide, jump 5% higher.",
+      "effects": [
+        {
+          "stat": "glideFall",
+          "op": "mul",
+          "value": 0.85
+        },
+        {
+          "stat": "jump",
+          "op": "mul",
+          "value": 1.05
+        }
+      ]
+    },
+    {
+      "id": "early_riser",
+      "name": "Early Riser",
+      "needs": [
+        "lucky_penny",
+        "early_bird"
+      ],
+      "blurb": "Lucky Penny + Early Bird: +3 coins a delivery.",
+      "effects": [
+        {
+          "stat": "flatTip",
+          "op": "add",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "neighbourly",
+      "name": "Neighbourly",
+      "needs": [
+        "gossip",
+        "doorstep_manner"
+      ],
+      "blurb": "Gossip + Doorstep Manner: hand over from 20% further, tips +10%.",
+      "effects": [
+        {
+          "stat": "reach",
+          "op": "mul",
+          "value": 1.2
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.1
+        }
+      ]
+    },
+    {
+      "id": "long_arm",
+      "name": "Long Arm",
+      "needs": [
+        "overarm",
+        "pigeon"
+      ],
+      "blurb": "Overarm + Postal Pigeon: throws go 20% further.",
+      "effects": [
+        {
+          "stat": "throwRange",
+          "op": "mul",
+          "value": 1.2
+        }
+      ]
+    },
+    {
+      "id": "sure_footed",
+      "name": "Sure-footed",
+      "needs": [
+        "butterfingers",
+        "thick_soles"
+      ],
+      "blurb": "Butterfingers Insurance + Thick Soles: one more breakage ignored.",
+      "effects": [
+        {
+          "stat": "shield",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "charmer",
+      "name": "Charmer",
+      "needs": [
+        "sweet_talk",
+        "green_thumb"
+      ],
+      "blurb": "Sweet Talk + Green Thumb: tips +20%.",
+      "effects": [
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.2
+        }
+      ]
+    }
+  ],
+  "locks": {
+    "common": [
+      "franking",
+      "sea_legs",
+      "aino_buns",
+      "green_thumb",
+      "clockwork",
+      "beacon"
+    ],
+    "ronja": [
+      "gold_standard",
+      "special_delivery"
+    ],
+    "kai": [
+      "pitch_perfect"
+    ],
+    "wilma": [
+      "sheepdog_trials"
+    ],
+    "bruno": [
+      "removals_van"
+    ],
+    "siri": [
+      "tailspin"
+    ]
+  }
 }

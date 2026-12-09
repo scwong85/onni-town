@@ -20,10 +20,19 @@ export interface StampDef {
   innate?: boolean;
   effects: StampEffect[];
 }
-export interface SynergyDef { tag: StampTag; name: string; blurb: string; effects: StampEffect[] }
+/**
+ * A set bonus: `count` (default 3) Stamps of a tag, or (M19a) 3 of a courier's own Stamps (their mastery).
+ * M19a adds 5-of-a-tag sets on top of the 3-of ones.
+ */
+export interface SynergyDef { tag?: StampTag; courier?: string; count?: number; name: string; blurb: string; effects: StampEffect[] }
+/** M19a: a hidden pair of Stamps with a bonus of its own, found by owning both. */
+export interface ComboDef { id: string; name: string; needs: [string, string]; blurb: string; effects: StampEffect[] }
 
 export const stampDefs = data.stamps as StampDef[];
 export const synergyDefs = data.synergies as SynergyDef[];
+export const comboDefs = data.combos as ComboDef[];
+/** M19a: rares locked on a new save, opened in this order (common ones by finishing rounds, a courier's by winning). */
+export const STAMP_LOCKS = data.locks as Record<string, string[]>;
 export const getStampDef = (id: string): StampDef => {
   const d = stampDefs.find((s) => s.id === id);
   if (!d) throw new Error(`unknown stamp ${id}`);
@@ -103,13 +112,9 @@ export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: reado
     else if (e.op === 'add') p[e.stat] += e.value;
     else p[e.stat] = e.value;
   };
-  const tags = new Map<StampTag, number>();
-  for (const id of stamps) {
-    const d = getStampDef(id);
-    d.effects.forEach(apply);
-    for (const t of d.tags) tags.set(t, (tags.get(t) ?? 0) + 1);
-  }
-  for (const s of synergyDefs) if ((tags.get(s.tag) ?? 0) >= 3) s.effects.forEach(apply);
+  for (const id of stamps) getStampDef(id).effects.forEach(apply);
+  for (const s of activeSynergies(stamps)) s.effects.forEach(apply);
+  for (const c of combosIn(stamps)) c.effects.forEach(apply);
   for (const id of gear) for (const e of getGear(id)?.effects ?? []) if (e.stat in p) apply(e as StampEffect);
   // Siri (M18) carries one parcel at a time, whatever satchel she is given.
   if (p.noSatchel) p.satchel = 0;
@@ -118,10 +123,31 @@ export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: reado
 
 /** Synergies a set of Stamps has unlocked (for the HUD). */
 export function activeSynergies(stamps: readonly string[]): SynergyDef[] {
-  const tags = new Map<StampTag, number>();
-  for (const id of stamps) for (const t of getStampDef(id).tags) tags.set(t, (tags.get(t) ?? 0) + 1);
-  return synergyDefs.filter((s) => (tags.get(s.tag) ?? 0) >= 3);
+  const tags = new Map<string, number>(), own = new Map<string, number>();
+  for (const id of stamps) {
+    const d = getStampDef(id);
+    for (const t of d.tags) tags.set(t, (tags.get(t) ?? 0) + 1);
+    // A mastery counts the courier's own Stamps (not the signature or skills).
+    if (d.courier && !d.innate && !d.skill) own.set(d.courier, (own.get(d.courier) ?? 0) + 1);
+  }
+  return synergyDefs.filter((s) => (s.courier ? own.get(s.courier) ?? 0 : tags.get(s.tag ?? '') ?? 0) >= (s.count ?? 3));
 }
+
+/** Hidden combos a set of Stamps completes (M19a). */
+export const combosIn = (stamps: readonly string[]): ComboDef[] => comboDefs.filter((c) => c.needs.every((n) => stamps.includes(n)));
+
+/** Is this Stamp still locked for a save that has opened `unlocked` (M19a)? */
+export const isLocked = (id: string, unlocked: readonly string[]): boolean =>
+  !unlocked.includes(id) && Object.values(STAMP_LOCKS).some((l) => l.includes(id));
+
+/** The next locked Stamp in a list (`common` or a courier's), or undefined when all are open. */
+export const nextLocked = (list: string, unlocked: readonly string[]): string | undefined => (STAMP_LOCKS[list] ?? []).find((id) => !unlocked.includes(id));
+
+/** Pages a Stamp takes in the book (M19a): common 1, uncommon 2, rare 3; signatures and skills none. */
+export const PAGE_COST = { common: 1, uncommon: 2, rare: 3 } as const;
+export const pageCost = (id: string): number => { const d = getStampDef(id); return d.skill || d.innate ? 0 : PAGE_COST[d.rarity]; };
+/** Pages a book uses. */
+export const bookPages = (book: readonly string[]): number => book.reduce((n, id) => n + pageCost(id), 0);
 
 const RARITY_WEIGHT = { common: 6, uncommon: 3, rare: 1 } as const;
 
@@ -166,15 +192,14 @@ const ROUND_ONLY = new Set(['bigger_book']);
 
 // ---- Rounds (M17) --------------------------------------------------------------------------------
 
-/** Stamp book slots at the start of a round (option on). */
-export const BASE_SLOTS = 8;
-
 /**
- * Stamps a courier can be offered in a round: commons plus their own, no skills or signatures, heart Stamps only if
- * unlocked, and (M18) only Stamps they can use: glide Stamps need the glide, satchel Stamps a satchel.
+ * Stamps a courier can be offered in a round: commons plus their own, no skills or signatures, no locked rares (M19a),
+ * and (M18) only Stamps they can use: glide Stamps need the glide, satchel Stamps a satchel.
  */
 export function roundPool(courier: string, unlocked: readonly string[] = [], perks: Perks = roundPerks(courier, [], [])): StampDef[] {
-  return stampDefs.filter((s) => !s.skill && !s.innate && (!s.courier || s.courier === courier) && (!s.heart || unlocked.includes(s.id)) && usable(s, perks));
+  // M19a: locked rares stay out until finishing rounds opens them. In a round this replaces the old heart gate
+  // (every heart Stamp is either on a lock list or open from the start).
+  return stampDefs.filter((s) => !s.skill && !s.innate && (!s.courier || s.courier === courier) && !isLocked(s.id, unlocked) && usable(s, perks));
 }
 
 /** Can a courier with these perks use this Stamp (M18)? */

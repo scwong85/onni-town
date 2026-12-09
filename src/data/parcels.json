@@ -848,5 +848,40 @@
   "weight": 0,
   "special": "surprise",
   "note": "A letter on a kite string. It wants to come down from the sky."
+ },
+ {
+  "id": "lens_case",
+  "name": "Lighthouse lens",
+  "senders": [
+   "halla_post"
+  ],
+  "size": "medium",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2,
+  "special": "festival",
+  "recipient": "aarne_keeper",
+  "note": "The new lens for the lamp. One crack and the light goes crooked."
+ },
+ {
+  "id": "keeper_supper",
+  "name": "Keeper's supper",
+  "senders": [
+   "aino_baker",
+   "halla_post"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "special": "festival",
+  "recipient": "aarne_keeper",
+  "note": "Fish soup for the long night up there. Keep it hot.",
+  "startTemp": 1,
+  "driftSeconds": 50
  }
 ]

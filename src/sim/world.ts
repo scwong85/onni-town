@@ -21,7 +21,7 @@ import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE
 import { createPlayer, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import { hashSeed } from './stamps';
-import { drawStamps, MAX_RANK, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
+import { drawStamps, MAX_RANK, nextLocked, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
 import { CHALLENGE_DISTANCE, CHALLENGE_HEIGHT, getHappening, getSnack, letterSpots, POCKETS, type HappeningId, type PlannedHappening } from './surprises';
@@ -505,6 +505,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     p.boosting = p.boostHold >= CARRY.boostHold;
   });
 
+  // M19 (asked at review): in solo, the day waits while a dialogue is open. Only the dialogue moves on.
+  if (playing && dialoguePause(s)) return;
   if (playing) for (const pet of s.pets) updatePet(world, pet, dt, now);
   if (playing) arriveMail(world);
   if (playing && s.plan.surprises) runSurprises(world);
@@ -517,7 +519,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const rain = raining && getParcelDef(parcel.defId).traits.includes('hot') ? 2 : 1;
     // Hot Potato (M18 Siri): nothing drifts while she is moving fast.
     const potato = holder?.perks.hotPotato && Math.hypot(holder.vel.x, holder.vel.z) > 6.5 ? 0 : 1;
-    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato);
+    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * (s.plan.round?.driftMul ?? 1));
     if (parcel.flying) {
       const thrower = parcel.thrownBy >= 0 ? s.players[parcel.thrownBy] : undefined;
       if (thrower?.perks.homing) steer(parcel, now.posOf(parcel.recipientId), thrower.perks.homing, dt);
@@ -546,6 +548,12 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
   advanceClock(s);
 }
 
+/** Solo, and the courier is in a dialogue: the clock, the town and the mail all wait (co-op keeps running). */
+export const dialoguePause = (s: { players: readonly { active: boolean; scene: unknown }[] }): boolean => {
+  const active = s.players.filter((p) => p.active);
+  return active.length === 1 && active[0]!.scene !== null;
+};
+
 const CATCH_BUFFER = 0.25;
 /** Seagull raid: seconds a parcel may lie around before a gull takes it. */
 export const GULL_DELAY = 6;
@@ -555,6 +563,7 @@ const feetOf = (p: PlayerState): Vec3 => ({ x: p.pos.x, y: p.pos.y - CAPSULE_CEN
 /** Breakage, unless the courier's Butterfingers Insurance covers it. */
 function damage(s: WorldState, p: PlayerState | undefined, parcel: ParcelState, amount: number): void {
   if (p) amount *= p.perks.padding;
+  amount *= s.plan.round?.damageMul ?? 1; // ascension (M19a, A11)
   if (amount <= 0) return;
   if (p && p.perks.shield > p.shieldUsed) {
     p.shieldUsed++;
@@ -738,7 +747,7 @@ function giveBack(world: World, p: PlayerState, uid: number): void {
 
 /** Alive parcels (the kitten) wriggle free now and then and hop away. */
 function wriggle(world: World, parcel: ParcelState): void {
-  parcel.wiggle -= TICK_DT;
+  parcel.wiggle -= TICK_DT * (world.state.plan.round?.escapeMul ?? 1); // ascension (M19a, A12)
   if (parcel.wiggle > 0) return;
   const a = world.rng() * Math.PI * 2;
   parcel.holder = null;
@@ -1442,8 +1451,10 @@ function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | '
   // only those they can use (M18).
   const pool = p.courier ? roundPool(p.courier, p.heartStamps, p.perks) : [];
   const rares = pool.filter((d) => d.rarity === 'rare');
-  // A challenge (M18) offers the courier's own uncommons and rares.
-  const own = pool.filter((d) => d.courier === p.courier && d.rarity !== 'common');
+  // A challenge (M18) offers the courier's own uncommons and rares; M19a adds their next locked rare, an early
+  // look that stays unlocked if it is in the book at the round's end.
+  const early = rare === 'courier' && p.courier ? nextLocked(p.courier, p.heartStamps) : undefined;
+  const own = (early ? roundPool(p.courier!, [...p.heartStamps, early], p.perks) : pool).filter((d) => d.courier === p.courier && d.rarity !== 'common');
   const offers = p.courier
     ? drawStamps(mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x70d)), rare === 'courier' && own.length ? own : allRare && rares.length ? rares : pool, 3)
     : personalOffers(s.plan.seed, round, p.id, [...p.stamps, ...s.shared], p.rank, p.heartStamps);

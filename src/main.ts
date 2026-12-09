@@ -76,7 +76,9 @@ async function boot() {
     : roundMode
     ? {
       // In a round everything in town is open and talks freely; the courier's verbs come from the run.
-      rank: MAX_RANK, rankTest: false, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...(s.run?.gear ?? [])], pets: [], questsDone: [],
+      // M19a: unlocked rares join the pool as `stamp:` unlocks, like heart Stamps.
+      rank: MAX_RANK, rankTest: false, look: lookOf(s), unlocks: [...unlocksOf(s), ...s.meta.stampsUnlocked.map((id) => `stamp:${id}`)], hearts: heartsOf(s),
+      gear: [...(s.run?.gear ?? [])], pets: [], questsDone: [],
       round: { courier: s.run?.courier ?? 'ronja', stamps: [...(s.run?.stamps ?? [])], skills: [...(s.run?.skills ?? [])], snacks: [...(s.run?.snacks ?? [])] },
     }
     : {
@@ -393,8 +395,8 @@ async function boot() {
     }), 'title');
     if (notice) { const { notice: _n, ...rest } = save; persist(rest); }
   };
-  const newRunScreen = () => show(showNewRun((options, seed, courier) => {
-    run = newRun(seed ?? Math.floor(Math.random() * 2 ** 31), options, courier, save.town.restored, save.meta.stampsUnlocked);
+  const newRunScreen = () => show(showNewRun((options, seed, courier, ascension) => {
+    run = newRun(seed ?? Math.floor(Math.random() * 2 ** 31), options, courier, save.town.restored, save.meta.stampsUnlocked, ascension);
     saveRun();
     dawn();
   }, toTitle, save), 'title');

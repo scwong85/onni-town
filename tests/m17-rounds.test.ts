@@ -11,7 +11,7 @@ import {
   buy, cardChoices, chooseCard, dayOutcome, daySeed, DAY_CURVE, festivalDefs, getCard, goodwillChange, newRun, openShop, overSlots, PRICES,
   postStampsFor, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, roundPlanOptions, runPerks, settleDay, shopStock, slotsOf, takeDawnPick, type RunState,
 } from '../src/sim/round';
-import { BASE_SLOTS, getStampDef, roundPerks } from '../src/sim/stamps';
+import { getStampDef, roundPerks } from '../src/sim/stamps';
 import { chainWindowOf, CHAIN_SECONDS, createWorld, setCourier, TICK_RATE, type World } from '../src/sim/world';
 import { botDeliver, tickAs } from './bots';
 
@@ -152,10 +152,11 @@ describe('M17 rounds: the shop', () => {
     expect(run.stamps).toEqual([]);
   });
 
-  it('slots: 8 to start, Pigeonholes adds one, a full book makes removal free', () => {
+  it('pages (M19a: 6 to start, commons take 1), Pigeonholes adds one, a full book makes removal free', () => {
     const run = newRun(1, { goodwill: true, slots: true });
+    const BASE_SLOTS = 6;
     expect(slotsOf(run)).toBe(BASE_SLOTS);
-    run.stamps = Array(8).fill('rounds');
+    run.stamps = Array(6).fill('rounds');
     expect(overSlots(run)).toBe(0);
     run.stamps.push('lucky_penny');
     expect(overSlots(run)).toBe(1);
@@ -270,7 +271,7 @@ describe('M17 save v6', () => {
     };
     const s = migrate(v5);
     expect(s).toMatchObject({
-      version: 8, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
+      version: 9, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
       cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: [], town: { restored: [], day: 0 },
     });
     expect(s.run).toBeUndefined();
@@ -299,7 +300,7 @@ describe('M17 save v6', () => {
     run.score = 130; run.ended = 'won';
     const done = finishRound({ ...save, run }, run);
     expect(done.save.run).toBeUndefined();
-    expect(done.reward).toEqual({ postStamps: postStampsFor(run), restored: nextRestoration(save)!.id });
+    expect(done.reward).toMatchObject({ postStamps: postStampsFor(run), restored: nextRestoration(save)!.id, ascensionOpened: 1 });
     expect(done.save.meta.couriers.ronja).toEqual({ ascension: 1, bestScore: 130, wins: 1, rounds: 1 });
     expect(done.save.meta.postStamps).toBe(23);
     expect(done.save.album.festivals).toEqual([run.festival]);

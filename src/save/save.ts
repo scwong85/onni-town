@@ -1,9 +1,10 @@
 import { cosmeticDefs, getCosmetic, getGear, getNpcDef, heartUnlocks, isPetKind, petDefs, petLimit, type Look, type PetKind } from '../sim/content';
-import { MAX_RANK, perksFor } from '../sim/stamps';
+import { combosIn, isLocked, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
+import { MAX_ASCENSION } from '../sim/ascension';
 import type { ViewParcel } from '../sim/view';
 import type { QuestRecord } from '../sim/quests';
 import type { BondRecord, DeliveryRecord } from '../sim/world';
-import { postStampsFor, type RunState } from '../sim/round';
+import { finalScore, postStampsFor, type RunState } from '../sim/round';
 import { migrate } from './migrate';
 import { freshSave, SAVE_KEY, type PlayerSave } from './types';
 
@@ -199,8 +200,8 @@ export function applyRoundDay(
   return { save: s, hearts: heartsGained(s, before) };
 }
 
-/** What a finished round gave: post stamps, and the place a win restored. */
-export interface RoundReward { postStamps: number; restored: string | null }
+/** What a finished round gave: post stamps, the place a win restored, and (M19a) Stamps unlocked and the level opened. */
+export interface RoundReward { postStamps: number; restored: string | null; unlocked: string[]; ascensionOpened: number | null; combos: string[] }
 
 /** The next place on the board a round win restores (in board order; ranks and quest gates don't apply to rounds). */
 export const nextRestoration = (save: PlayerSave): Project | undefined =>
@@ -211,7 +212,21 @@ export function finishRound(save: PlayerSave, run: RunState): { save: PlayerSave
   const s: PlayerSave = structuredClone(save);
   const won = run.ended === 'won';
   const c = s.meta.couriers[run.courier] ?? { ascension: 0, bestScore: 0, wins: 0, rounds: 0 };
-  s.meta.couriers[run.courier] = { ascension: c.ascension + (won ? 1 : 0), bestScore: Math.max(c.bestScore, run.score), wins: c.wins + (won ? 1 : 0), rounds: c.rounds + 1 };
+  // M19a: a win at the highest level this courier has opened opens the next (up to A15). `ascension` is that level.
+  const level = run.ascension ?? 0;
+  const opens = won && level >= c.ascension && c.ascension < MAX_ASCENSION;
+  s.meta.couriers[run.courier] = {
+    ascension: opens ? c.ascension + 1 : c.ascension, bestScore: Math.max(c.bestScore, finalScore(run)), wins: c.wins + (won ? 1 : 0), rounds: c.rounds + 1,
+  };
+  // M19a unlocks: one common rare per round finished; the courier's next rare on a win; and any locked Stamp the
+  // book got early (a courier challenge) stays open.
+  const unlocked: string[] = [];
+  const open = (id: string | undefined) => { if (id && !s.meta.stampsUnlocked.includes(id)) { s.meta.stampsUnlocked.push(id); unlocked.push(id); } };
+  for (const id of run.stamps) if (isLocked(id, s.meta.stampsUnlocked)) open(id);
+  open(nextLocked('common', s.meta.stampsUnlocked));
+  if (won) open(nextLocked(run.courier, s.meta.stampsUnlocked));
+  const combos = combosIn(run.stamps).map((k) => k.id).filter((id) => !s.meta.combos.includes(id));
+  s.meta.combos.push(...combos);
   const postStamps = postStampsFor(run);
   s.meta.postStamps += postStamps;
   if (!s.album.festivals.includes(run.festival) && won) s.album.festivals.push(run.festival);
@@ -219,7 +234,7 @@ export function finishRound(save: PlayerSave, run: RunState): { save: PlayerSave
   const place = won ? nextRestoration(s) : undefined;
   if (place) s.town.restored.push(place.id);
   delete s.run;
-  return { save: s, reward: { postStamps, restored: place?.id ?? null } };
+  return { save: s, reward: { postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos } };
 }
 
 /** A cosmetic's price in post stamps (M17's wardrobe): a tenth of its old coin price, at least 2. */
