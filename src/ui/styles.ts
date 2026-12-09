@@ -135,8 +135,6 @@ body.touch, body.touch canvas { touch-action:none; }
 #touch .pad-sled { right:84px; bottom:86px; width:52px; height:52px; font-size:13px; }
 #touch .pad-dash { right:146px; bottom:68px; width:52px; height:52px; font-size:13px; background:rgba(159,212,240,.9); }
 #touch .pad-send { right:196px; bottom:122px; width:48px; height:48px; font-size:22px; background:rgba(147,196,125,.9); }
-#touch .cam { position:absolute; left:calc(12px + env(safe-area-inset-left)); top:76px; display:flex; gap:8px; }
-#touch .pad-cam { position:relative; width:42px; height:42px; font-size:20px; }
 body.touch #prompt { left:50%; transform:translateX(-50%); bottom:auto; top:64px; font-size:15px; max-width:70vw; text-align:center; }
 body.touch #charge { bottom:auto; top:110px; }
 body.touch #settings-btn { right:auto; left:calc(12px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); }

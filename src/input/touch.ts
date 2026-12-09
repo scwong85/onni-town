@@ -22,11 +22,9 @@ const PADS: Pad[] = [
 ];
 
 const STICK_RADIUS = 56;
-/** Horizontal swipe distance (px) on the open screen that turns the camera one step. */
-const SWIPE_STEP = 70;
 
 /**
- * Virtual stick (left half of the screen, wherever the thumb lands), action buttons (right) and swipe-to-turn
+ * Virtual stick (left half of the screen, wherever the thumb lands), action buttons (right) and drag-to-look
  * camera. Produces the same screen-space stick + button bits as a gamepad, so it goes through InputFrame like
  * every other device.
  */
@@ -37,13 +35,12 @@ export class TouchControls {
   buttons = 0;
   /** Buttons tapped since the last sample (a tap shorter than a tick still counts). */
   tapped = 0;
-  yawSteps = 0;
-  /** Free camera: drag deltas to orbit with. */
+  /** Drag deltas to orbit the camera with. */
   orbit = { dx: 0, dy: 0 };
   active = false;
   private stickId: number | null = null;
   private stickOrigin = { x: 0, y: 0 };
-  private swipe = new Map<number, { x: number; y: number; acc: number }>();
+  private swipe = new Map<number, { x: number; y: number }>();
   private knob: HTMLDivElement;
   private base: HTMLDivElement;
   private padEls = new Map<string, HTMLDivElement>();
@@ -77,16 +74,7 @@ export class TouchControls {
       pads.appendChild(el);
       this.padEls.set(p.id, el);
     }
-    const cam = document.createElement('div');
-    cam.className = 'cam';
-    for (const [label, step] of [['⟲', -1], ['⟳', 1]] as const) {
-      const b = document.createElement('div');
-      b.className = 'pad pad-cam';
-      b.textContent = label;
-      b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.yawSteps += step; });
-      cam.appendChild(b);
-    }
-    this.root.append(pads, cam);
+    this.root.append(pads);
     document.body.appendChild(this.root);
 
     // The stick: any touch that starts on the left 45% of the screen (outside UI panels).
@@ -120,7 +108,7 @@ export class TouchControls {
       this.base.classList.add('on');
       this.knob.style.transform = 'translate(0px, 0px)';
     } else {
-      this.swipe.set(e.pointerId, { x: e.clientX, y: e.clientY, acc: 0 });
+      this.swipe.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }
   }
 
@@ -140,9 +128,6 @@ export class TouchControls {
     const dx = e.clientX - s.x, dy = e.clientY - s.y;
     s.x = e.clientX; s.y = e.clientY;
     this.orbit.dx += dx; this.orbit.dy += dy;
-    s.acc += dx;
-    while (s.acc > SWIPE_STEP) { this.yawSteps -= 1; s.acc -= SWIPE_STEP; }
-    while (s.acc < -SWIPE_STEP) { this.yawSteps += 1; s.acc += SWIPE_STEP; }
   }
 
   private onUp(e: PointerEvent): void {

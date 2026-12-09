@@ -69,8 +69,6 @@ export class InputManager {
   poll(): void {
     const t = this.touch;
     if (t) {
-      this.yawSteps += t.yawSteps;
-      t.yawSteps = 0;
       if (t.buttons || t.move.x || t.move.y) this.lastDevice = 'touch';
     }
     const pads = navigator.getGamepads?.() ?? [];

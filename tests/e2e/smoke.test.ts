@@ -608,6 +608,15 @@ describe('M8–M10: depth, growth and mobile', () => {
     await touch('touchEnd', 0, 0);
     const after = (await state(page)).pos;
     expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(1);
+    // Drag on the open right side: the camera turns smoothly (no ⟲ ⟳ buttons any more).
+    expect(await page.$('#touch .pad-cam')).toBeNull();
+    const yaw0: number = await page.evaluate(() => (window as any).__onni.camera().yaw);
+    await touch('touchStart', 480, 120);
+    for (let i = 1; i <= 6; i++) { await touch('touchMove', 480 - i * 15, 120); await page.waitForTimeout(30); }
+    await touch('touchEnd', 0, 0);
+    await page.waitForTimeout(200);
+    const yaw1: number = await page.evaluate(() => (window as any).__onni.camera().yaw);
+    expect(Math.abs(yaw1 - yaw0)).toBeGreaterThan(0.2);
     // Jump.
     await page.waitForTimeout(400);
     const box = (await page.$('#pad-jump'))!;
@@ -626,18 +635,15 @@ describe('M8–M10: depth, growth and mobile', () => {
 describe('Play-test fixes: camera, townsfolk, senders', () => {
   const cam = (page: Page) => page.evaluate(() => (window as any).__onni.camera() as { yaw: number; free: boolean; locked: boolean });
 
-  it('free camera: V turns it on (C stays the dash), the mouse and the right stick look around smoothly', async () => {
+  it('the camera is always free (no V toggle, C is the dash): the mouse and the right stick look around smoothly', async () => {
     const { page, errors } = await open(`${BASE}?seed=9&day=60&mode=endless`);
     await page.evaluate(() => localStorage.removeItem('onni.settings'));
     await page.click('#start-day');
     await page.waitForTimeout(400);
     await page.keyboard.press('Digit1');
-    expect((await cam(page)).free).toBe(false);
-    await page.keyboard.press('KeyC');
-    await page.waitForTimeout(200);
-    expect((await cam(page)).free).toBe(false); // C is the dash now, not the camera
-    await page.keyboard.press('KeyV');
     expect((await cam(page)).free).toBe(true);
+    await page.keyboard.press('KeyV');
+    expect((await cam(page)).free).toBe(true); // V no longer turns it off
     // Right stick: a continuous turn, not 45° steps.
     const y0 = (await cam(page)).yaw;
     await setPad(page, [0, 0, 0.8, 0]);
@@ -664,8 +670,6 @@ describe('Play-test fixes: camera, townsfolk, senders', () => {
       }
       expect(Math.abs((await cam(page)).yaw - y2)).toBeGreaterThan(0.1);
     }
-    await page.keyboard.press('KeyV');
-    expect((await cam(page)).free).toBe(false);
     expect(errors).toEqual([]);
     await page.close();
   });

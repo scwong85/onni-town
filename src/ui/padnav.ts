@@ -18,7 +18,6 @@ export interface PadShortcuts {
   settings: () => void;
   map: () => void;
   questLog: () => void;
-  freeCam: () => void;
   seeThrough: () => void;
   /** Zoom by a factor (> 1: further away). */
   zoom: (factor: number) => void;
@@ -84,7 +83,6 @@ export class PadNav {
       }
     }
     if (!panel) {
-      if (hit(PAD.R3)) this.shortcuts.freeCam();
       if (hit(PAD.L3)) this.shortcuts.seeThrough();
     }
     this.zooming = Boolean(down[PAD.LB]);
