@@ -21,7 +21,7 @@ import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE
 import { createPlayer, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import { hashSeed } from './stamps';
-import { drawStamps, MAX_RANK, nextLocked, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
+import { drawStamps, keepsakeDefs, LEGENDARY_CHANCE, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
 import { CHALLENGE_DISTANCE, CHALLENGE_HEIGHT, getHappening, getSnack, letterSpots, POCKETS, type HappeningId, type PlannedHappening } from './surprises';
@@ -123,7 +123,7 @@ export interface LiveHappening {
   uid?: number; hadSender?: boolean;
 }
 /** Round surprises (M17b): the next planned happening, whether the gold seal has arrived, what is going on now. M18: the challenge. */
-export interface SurpriseState { next: number; seal: boolean; live: LiveHappening[]; challenge?: boolean }
+export interface SurpriseState { next: number; seal: boolean; live: LiveHappening[]; challenge?: boolean; black?: boolean }
 
 /** A courier's pet (render-visible, sim-owned so it is deterministic). One per courier at most (M13). */
 /** A courier's pet; `slot` tells a courier's pets apart (0 first; play test after M14: up to four each). */
@@ -376,7 +376,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (p.chainEnds >= 0 && s.tick > p.chainEnds) {
       p.chainEnds = -1;
       p.chainLinks = 0;
-      if (p.perks.momentum) refreshPerks(s, p);
+      if (p.perks.momentum || p.perks.chainLight) refreshPerks(s, p);
     }
 
     // On the post bus (M15): held at the stop, out of sight, until the ride is over.
@@ -519,7 +519,9 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const rain = raining && getParcelDef(parcel.defId).traits.includes('hot') ? 2 : 1;
     // Hot Potato (M18 Siri): nothing drifts while she is moving fast.
     const potato = holder?.perks.hotPotato && Math.hypot(holder.vel.x, holder.vel.z) > 6.5 ? 0 : 1;
-    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * (s.plan.round?.driftMul ?? 1));
+    // Thermos Flask (M19b): nothing drifts in the hands.
+    const flask = holder?.perks.flask && parcel.holder === holder.id && !parcel.bag && !parcel.pet ? 0 : 1;
+    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * (s.plan.round?.driftMul ?? 1));
     if (parcel.flying) {
       const thrower = parcel.thrownBy >= 0 ? s.players[parcel.thrownBy] : undefined;
       if (thrower?.perks.homing) steer(parcel, now.posOf(parcel.recipientId), thrower.perks.homing, dt);
@@ -1075,6 +1077,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Gold seal (M17b): 2+ stars opens an offer of three rare Stamps; buried treasure pays its coins.
   const planned = s.plan.parcels[parcel.uid];
   if (planned?.surprise === 'seal' && stars >= 2 && p.courier) offerTo(s, p, SEAL_ROUND + parcel.uid, true);
+  // The black seal (M19b): a pick of two Keepsakes.
+  if (planned?.surprise === 'black' && stars >= 2 && p.courier) offerTo(s, p, BLACK_ROUND + parcel.uid, 'keepsake');
   if (planned?.bonus && stars > 0) s.events.push({ tick: s.tick, type: 'coins', playerId: p.id, coins: planned.bonus, why: 'treasure' });
   // The courier's challenge (M18): done as asked, with 2+ stars, it opens an offer of their own rarer Stamps.
   if (planned?.surprise === 'challenge' && p.courier) {
@@ -1269,6 +1273,7 @@ const COFFEE_WALK = getSnack('coffee')?.walk ?? 1.3;
 /** Offer numbers for gold-seal offers (kept apart from the delivery drafts' numbers), and for challenges (M18). */
 const SEAL_ROUND = 1000;
 const CHALLENGE_ROUND = 2000;
+const BLACK_ROUND = 3000;
 /** M18: an Air Mail throw this long is a Long shot (metres); Updraft's launch speed. */
 export const LONG_SHOT = 10;
 const UPDRAFT = 11;
@@ -1317,6 +1322,7 @@ function runSurprises(world: World): void {
   const f = dayFraction(s.tick, s.day.dayLength);
   if (plan.seal && !s.surprise.seal && f >= plan.seal.at) s.surprise.seal = arriveSeal(world, plan.seal.parcel);
   if (plan.challenge && !s.surprise.challenge && f >= plan.challenge.at) s.surprise.challenge = arriveSeal(world, plan.challenge.parcel);
+  if (plan.black && !s.surprise.black && f >= plan.black.at) s.surprise.black = arriveSeal(world, plan.black.parcel);
   while (s.surprise.next < plan.happenings.length && f >= plan.happenings[s.surprise.next]!.at) {
     startHappening(world, plan.happenings[s.surprise.next]!);
     s.surprise.next += 1;
@@ -1454,9 +1460,20 @@ export function refreshPerks(s: WorldState, p: PlayerState): void {
   p.perks = perksOf(s.shared, p);
   // Momentum (M17): quicker with every link of the chain.
   if (p.perks.momentum && p.chainLinks) p.perks.walk *= 1 + p.perks.momentum * Math.min(5, p.chainLinks);
+  // Chain Letter (M19b): each link makes parcels lighter, up to half.
+  if (p.perks.chainLight && p.chainLinks) p.perks.heavy /= 1 - Math.min(0.5, p.perks.chainLight * p.chainLinks);
 }
 
-function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | 'courier' = false): void {
+function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | 'courier' | 'keepsake' = false): void {
+  // A black seal (M19b): two Keepsakes this courier hasn't got and can use.
+  if (rare === 'keepsake') {
+    const pool = keepsakeDefs.filter((d) => !p.stamps.includes(d.id) && usable(d, p.perks));
+    const offers = drawStamps(mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x4ee9)), pool, 2);
+    if (!offers.length) return;
+    p.drafts.push({ round, offers });
+    s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round, offers });
+    return;
+  }
   // The lucky postbox (M17b) makes the next ordinary offer all rares (a gold seal's offer is already).
   let allRare = rare === true;
   if (!rare && p.lucky && p.courier) { allRare = true; p.lucky = false; }
@@ -1472,6 +1489,12 @@ function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | '
     ? drawStamps(mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x70d)), rare === 'courier' && own.length ? own : allRare && rares.length ? rares : pool, 3)
     : personalOffers(s.plan.seed, round, p.id, [...p.stamps, ...s.shared], p.rank, p.heartStamps);
   if (!offers.length) return;
+  // A gold seal's offer (M19b) holds a legendary now and then, once they are open.
+  if (rare === true && p.courier) {
+    const r = mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x1e6));
+    const legends = legendaryPool(p.heartStamps, p.perks).filter((d) => !p.stamps.includes(d.id));
+    if (legends.length && r() < LEGENDARY_CHANCE) offers[0] = legends[Math.floor(r() * legends.length)]!.id;
+  }
   p.drafts.push({ round, offers });
   s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round, offers });
 }
@@ -1509,7 +1532,11 @@ function advanceClock(s: WorldState): void {
     s.day.goldenAnnounced = true;
     s.events.push({ tick: s.tick, type: 'goldenHour' });
   }
-  if (hasEnded(f)) {
+  // Overtime (M19b): sunset waits while a courier's chain lasts, up to their seconds of it.
+  const waits = hasEnded(f) && s.players.some((p) => p.active && p.perks.overtime > 0 && p.chainEnds >= s.tick
+    && (s.day.overtime ?? 0) < p.perks.overtime * TICK_RATE);
+  if (waits) s.day.overtime = (s.day.overtime ?? 0) + 1;
+  else if (hasEnded(f)) {
     s.day.phase = 'ended';
     s.players.forEach((p) => { p.scene = null; });
     s.events.push({ tick: s.tick, type: 'sunset' });

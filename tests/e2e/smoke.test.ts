@@ -1297,7 +1297,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 9, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 10, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.fill('#run-seed', '4242');
@@ -1485,6 +1485,76 @@ describe('M19a ascension', () => {
     expect(await page.textContent('#end-unlocks')).toContain('Franking');
     await snap(page, '141-round-end');
     expect(await page.evaluate(() => (window as any).__onni.save().meta.stampsUnlocked)).toContain('franking');
+    expect(errors).toEqual([]);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.close();
+  });
+});
+
+describe('M19b keepsakes', () => {
+  it('Veikko\'s workbench upgrades a Stamp (✚); a black seal delivered well offers Keepsakes; the shelf shows them', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    await page.evaluate(() => {
+      const run = {
+        seed: 91, courier: 'ronja', ascension: 12, options: { goodwill: true, slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
+        nextCards: ['sunny_rounds', 'harbour_morning'], goodwill: 10, stamps: ['tailwind', 'lucky_horseshoe'], skills: [], gear: [], coins: 100, score: 20,
+        removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],
+        shop: { stock: [], bought: [] }, event: { id: 'workbench', done: false },
+      };
+      const save = { version: 9, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
+        pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: { ronja: { ascension: 12, bestScore: 0, wins: 12, rounds: 12 } } }, album: { parcels: {}, cards: [], festivals: [] }, run };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    // The v9 save at A12 got the legendaries and the badges.
+    expect(await page.evaluate(() => (window as any).__onni.save().meta.stampsUnlocked)).toContain('union_card');
+    await page.click('#continue-run');
+    await page.waitForSelector('#event-card');
+    await page.click('#ev-upgrade');
+    await page.waitForSelector('#ev-stamp-tailwind');
+    expect(await page.isVisible('#ev-stamp-lucky_horseshoe')).toBe(false);
+    await snap(page, '150-workbench');
+    await page.click('#ev-stamp-tailwind');
+    await page.waitForSelector('#round-shop .shop');
+    expect((await page.evaluate(() => (window as any).__onni.run().stamps))).toEqual(['tailwind+', 'lucky_horseshoe']);
+    expect(await page.textContent('#round-shop')).toContain('✚');
+    expect(await page.textContent('#keepsakes')).toContain('Lucky Horseshoe');
+    await page.click('#shop-done');
+    await page.waitForSelector('#briefing');
+    expect(await page.textContent('#keepsakes')).toContain('Lucky Horseshoe');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round?.day === 3);
+    // A12: a black seal on day 3. Bring it in now.
+    await page.evaluate(() => {
+      const s = (window as any).__onni.world.state;
+      s.plan.surprises.happenings = [];
+      s.plan.surprises.black.at = 0;
+    });
+    await page.waitForFunction(() => /black-seal/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 20_000 });
+    const uid: number = await page.evaluate(() => {
+      const o = (window as any).__onni, s = o.world.state;
+      const q = s.parcels.find((p: any) => s.plan.parcels[p.uid]?.surprise === 'black');
+      q.holder = 0; q.withSender = false; q.condition = 1;
+      const f = o.folk().find((x: any) => x.id === q.recipientId);
+      o.teleport(f.x + 1.2, f.y + 0.92, f.z);
+      return q.uid;
+    });
+    for (let k = 0; k < 10; k++) {
+      await page.waitForTimeout(150);
+      await page.keyboard.press('KeyF');
+      if (await page.evaluate((u) => (window as any).__onni.world.state.parcels.find((p: any) => p.uid === u).delivered, uid)) break;
+    }
+    expect(await page.evaluate((u) => (window as any).__onni.world.state.parcels.find((p: any) => p.uid === u).delivered, uid)).toBe(true);
+    for (let k = 0; k < 8 && (await page.isVisible('#dialogue')); k++) { await page.keyboard.press('KeyF'); await page.waitForTimeout(100); }
+    if ((await page.evaluate(() => { const s = (window as any).__onni.world.state; return s.deliveries.at(-1).stars; })) >= 2) {
+      await page.waitForSelector('#draft .stamp');
+      expect(await page.textContent('#draft .title')).toContain('Keepsake');
+      await snap(page, '151-keepsake-pick');
+      await page.keyboard.press('Digit1');
+      await page.waitForFunction(() => (window as any).__onni.world.state.players[0].stamps.length === 3);
+    }
     expect(errors).toEqual([]);
     await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
     await page.close();

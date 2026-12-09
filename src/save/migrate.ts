@@ -1,7 +1,7 @@
 import { getGear, getParcelDef, isPetKind } from '../sim/content';
 import { courierDefs, dayCards, festivalDefs, ROUND, type RunState } from '../sim/round';
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
-import { comboDefs, stampDefs, STAMP_LOCKS } from '../sim/stamps';
+import { comboDefs, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
 import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
@@ -45,12 +45,19 @@ export function migrate(raw: unknown): PlayerSave {
   if (r.version === 8) {
     const stats = (r.stats ?? {}) as Raw;
     const meta = (r.meta ?? {}) as Raw;
-    const grant = num(stats.rounds, 0) > 0 ? Object.values(STAMP_LOCKS).flat() : [];
+    const grant = num(stats.rounds, 0) > 0 ? rareLocks() : [];
     const run = r.run as Raw | undefined;
     r = {
       ...r, version: 9, meta: { ...meta, combos: [], stampsUnlocked: [...new Set([...strs(meta.stampsUnlocked), ...grant])] },
       ...(run ? { run: { ...run, bindings: 0, delivered: 0 } } : {}),
     };
+  }
+  // v9 -> v10 (M19b): book ids may end in `+` and a run may carry a promise (nothing to move). Legendaries open
+  // with any courier at A5 and the borrowed badges at A8, so a save already there gets them now.
+  if (r.version === 9) {
+    const meta = (r.meta ?? {}) as Raw;
+    const top = Math.max(0, ...Object.values((meta.couriers ?? {}) as Raw).map((c) => num(((c ?? {}) as Raw).ascension, 0)));
+    r = { ...r, version: 10, meta: { ...meta, stampsUnlocked: [...new Set([...strs(meta.stampsUnlocked), ...levelUnlocks(top)])] } };
   }
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
@@ -81,7 +88,7 @@ export function migrate(raw: unknown): PlayerSave {
   }
   const run = sanitizeRun(r.run);
   return {
-    version: 9,
+    version: 10,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -109,7 +116,8 @@ export function migrate(raw: unknown): PlayerSave {
   };
 }
 
-const isStamp = (id: string) => stampDefs.some((s) => s.id === id);
+// A Stamp+ (M19b) is its Stamp's id and a `+`.
+const isStamp = (id: string) => stampDefs.some((s) => s.id === id || `${s.id}+` === id);
 const isParcel = (id: string) => { try { getParcelDef(id); return true; } catch { return false; } };
 const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => c.id === id) || festivalDefs.some((c) => c.id === id));
 
@@ -140,7 +148,7 @@ export function sanitizeRun(x: unknown): RunState | undefined {
     removeCount: Math.max(0, num(r.removeCount, 0)), rerollCount: Math.max(0, num(r.rerollCount, 0)),
     lateMail: items(r.lateMail).filter((m) => typeof m.defId === 'string' && isParcel(m.defId) && typeof m.recipientId === 'string')
       .map((m) => ({ defId: m.defId as string, recipientId: m.recipientId as string })),
-    ...(shop ? { shop: { stock, bought: (Array.isArray(shop.bought) ? shop.bought : []).filter((i): i is number => typeof i === 'number' && i >= 0 && i < stock.length) } } : {}),
+    ...(shop ? { shop: { stock, bought: (Array.isArray(shop.bought) ? shop.bought : []).filter((i): i is number => typeof i === 'number' && i >= 0 && i < stock.length), ...(shop.wished === true ? { wished: true } : {}) } } : {}),
     history: items(r.history).map((h) => ({
       day: num(h.day, 0), card: String(h.card ?? ''), warmth: num(h.warmth, 0), target: num(h.target, 0), met: h.met === true,
       goodwill: num(h.goodwill, 0), coins: num(h.coins, 0), broken: num(h.broken, 0), leftover: num(h.leftover, 0),
@@ -152,6 +160,7 @@ export function sanitizeRun(x: unknown): RunState | undefined {
     pack: strs(r.pack).filter(isPetKind).slice(0, 5),
     ...(typeof r.challengeDay === 'number' && r.challengeDay >= 2 && r.challengeDay <= 4 ? { challengeDay: Math.round(r.challengeDay) } : {}),
     bindings: Math.max(0, Math.min(20, Math.round(num(r.bindings, 0)))), delivered: Math.max(0, Math.round(num(r.delivered, 0))),
+    ...(r.promise === 'chain3' ? { promise: 'chain3' as const } : {}),
   };
 }
 

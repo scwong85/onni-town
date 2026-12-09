@@ -4,7 +4,7 @@ import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
 import { planSchedule, type Stop } from './routines';
-import { BOTTLE_STORIES, CHALLENGES, planHappenings, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
+import { BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
 export type DayEvent = 'none' | 'market' | 'gulls' | 'bridge' | 'lanterns';
@@ -54,7 +54,7 @@ export interface PlannedParcel {
   /** Round days (M17): how hard it is, 1 plain to 4 nightmare; tips scale with it. */
   tier?: number;
   /** Round surprises (M17b): a gold seal, a message in a bottle, buried treasure. Never costs Goodwill if left. */
-  surprise?: 'seal' | 'bottle' | 'treasure' | 'challenge';
+  surprise?: 'seal' | 'bottle' | 'treasure' | 'challenge' | 'black';
   /** Coins on top of the tip when it is delivered (the treasure). */
   bonus?: number;
   /** A message in a bottle: which story its note tells (surprises.json). */
@@ -87,6 +87,10 @@ export interface RoundDay {
   mailTarget: number;
   /** Mail gaps are multiplied by this (0.5: twice as fast). */
   mailPace?: number;
+  /** M19b: a black seal arrives today; Keepsakes push seal due times and golden hour (fraction of the day). */
+  blackSeal?: boolean;
+  sealDue?: number;
+  goldenBonus?: number;
   /** Districts the courier can't reach yet (no mail for anyone who lives there). */
   unreachable?: string[];
   /** Only parcels with this trait today (Quiet Sunday: hot; the Wedding: fragile). */
@@ -141,7 +145,7 @@ export interface DayPlan {
   /** A round day (M17): the round's rules for today. Absent: the old endless days (co-op links, test days). */
   round?: RoundDay;
   /** Round days (M17b): today's happenings and the gold seal, if any (it arrives at `at`, a fraction of the day). */
-  surprises?: { happenings: PlannedHappening[]; seal?: { at: number; parcel: PlannedParcel }; challenge?: { at: number; parcel: PlannedParcel } };
+  surprises?: { happenings: PlannedHappening[]; seal?: { at: number; parcel: PlannedParcel }; challenge?: { at: number; parcel: PlannedParcel }; black?: { at: number; parcel: PlannedParcel } };
 }
 
 /** Share of days each ferry visitor is in town (M14). */
@@ -324,7 +328,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
       const from = (d.senders ?? []).find((id) => id !== to && npcs.some((n) => n.id === id)) ?? (to === POST ? undefined : POST);
       seal = {
         at: SEAL.from + r() * (SEAL.to - SEAL.from),
-        parcel: { defId: d.id, recipientId: to, spawn: [0, 0, 0], streamed: true, tier: SEAL.tier, surprise: 'seal', dueIn: SEAL.dueSeconds, ...(from ? { senderId: from } : {}) },
+        parcel: { defId: d.id, recipientId: to, spawn: [0, 0, 0], streamed: true, tier: SEAL.tier, surprise: 'seal', dueIn: SEAL.dueSeconds + (R.sealDue ?? 0), ...(from ? { senderId: from } : {}) },
       };
     }
     // The courier's challenge (M18): their own parcel, waiting with a sender from 20–40% of the day.
@@ -338,11 +342,25 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
       const sender = from.length ? from[Math.floor(r() * from.length)]! : POST;
       challenge = { at: 0.2 + r() * 0.2, parcel: { defId: d.id, recipientId: to, spawn: [0, 0, 0], streamed: true, tier: 3, surprise: 'challenge', ...(sender !== to ? { senderId: sender } : {}) } };
     }
-    surprises = { happenings, ...(seal ? { seal } : {}), ...(challenge ? { challenge } : {}) };
+    // The black seal (M19b): the trickiest parcel of the day, for someone outside the day's districts, due soon.
+    let black: { at: number; parcel: PlannedParcel } | undefined;
+    if (R.blackSeal) {
+      const r = mulberry32(hashSeed(o.seed, 0xb1ac));
+      const most = Math.max(...singles.map((d) => d.traits.length));
+      const d = pickWeighted(r, singles.filter((x) => x.traits.length === most), (x) => x.weight);
+      const away = npcs.filter((n) => !focusIds.includes(n.id) && n.id !== POST && n.id !== d.recipient);
+      const to = away.length ? away[Math.floor(r() * away.length)]!.id : recipientFor([0, 0, 0], d);
+      const from = (d.senders ?? []).find((id) => id !== to && npcs.some((n) => n.id === id)) ?? (to === POST ? undefined : POST);
+      black = {
+        at: BLACK_SEAL.from + r() * (BLACK_SEAL.to - BLACK_SEAL.from),
+        parcel: { defId: d.id, recipientId: to, spawn: [0, 0, 0], streamed: true, tier: BLACK_SEAL.tier, surprise: 'black', dueIn: BLACK_SEAL.dueSeconds + (R.sealDue ?? 0), ...(from ? { senderId: from } : {}) },
+      };
+    }
+    surprises = { happenings, ...(seal ? { seal } : {}), ...(challenge ? { challenge } : {}), ...(black ? { black } : {}) };
   }
   return {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
-    goldenFraction: (R ? 1 / 6 : GOLDEN_FRACTION) * (event === 'lanterns' ? 2 : 1),
+    goldenFraction: (R ? 1 / 6 : GOLDEN_FRACTION) * (event === 'lanterns' ? 2 : 1) + (R?.goldenBonus ?? 0),
     starsForThree: scale.starsForThree, parcels, restored, drafts: true,
     pets: o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : [],
     open, shortcuts,

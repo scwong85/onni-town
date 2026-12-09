@@ -10,7 +10,7 @@ import { hashSeed } from './stamps';
 
 export type HappeningId = 'rainbow' | 'downpour' | 'postbox' | 'gulls' | 'mailbag' | 'bottle';
 export interface HappeningDef { id: HappeningId; name: string; line: string; seconds: number; coins?: number; allCoins?: number; letters?: number }
-export type EventId = 'fortune' | 'market' | 'collector' | 'stray' | 'sauna' | 'treasure';
+export type EventId = 'fortune' | 'market' | 'collector' | 'stray' | 'sauna' | 'treasure' | 'ghost' | 'workbench' | 'chainletter';
 export interface EventDef { id: EventId; name: string; line: string; cost?: number; bet?: number; coins?: number }
 export type SnackId = 'coffee' | 'icepack' | 'map' | 'bun';
 export interface SnackDef { id: SnackId; name: string; icon: string; blurb: string; seconds?: number; walk?: number }
@@ -19,6 +19,8 @@ export const happeningDefs = data.happenings as HappeningDef[];
 export const eventDefs = data.events as EventDef[];
 export const snackDefs = data.snacks as SnackDef[];
 export const SEAL = data.seal;
+/** M19b: the black seal (a Keepsake for 2+ stars); `chance` of one a round below A`always`, two from A`twice`. */
+export const BLACK_SEAL = data.blackSeal;
 export const POCKETS: number = data.pockets;
 export const SNACK_PRICE: number = data.snackPrice;
 export const EVENT_CHANCE: number = data.eventChance;

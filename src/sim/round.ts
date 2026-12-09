@@ -9,8 +9,10 @@ import { gearDefs, petDefs, type PetKind } from './content';
 import type { DayEvent, PlanOptions, RoundDay, Weather } from './dayplan';
 import { asc, ascOn, ascScore, MAX_ASCENSION } from './ascension';
 import { mulberry32 } from './rng';
-import { bookCount, bookPages, drawStamps, getStampDef, hashSeed, roundPerks, roundPool, stampDefs, type Perks } from './stamps';
-import { eventFor, getEvent, POCKETS, SNACK_PRICE, snackDefs, type EventId } from './surprises';
+import {
+  bookCount, bookPages, drawStamps, getStampDef, hashSeed, isKeepsake, keepsakeDefs, LEGENDARY_CHANCE, legendaryPool, roundPerks, roundPool, stampDefs, upgradable, usable, type Perks,
+} from './stamps';
+import { BLACK_SEAL, eventFor, getEvent, POCKETS, SNACK_PRICE, snackDefs, type EventId } from './surprises';
 
 export interface DayCard {
   id: string; name: string; blurb: string; weather: Weather; event: DayEvent; focus: string[];
@@ -87,7 +89,7 @@ export const DAY_CURVE: readonly { target: number; mailTarget: number; dawn: num
   { target: 33, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 2, 3, 2], dueShare: 0.35, pace: 0.8 },
 ];
 
-export const PRICES = { common: 40, uncommon: 70, rare: 120, skill: 90, pet: 60, gear: 50, remove: 50, removeStep: 25, reroll: 15, rerollStep: 10 } as const;
+export const PRICES = { common: 40, uncommon: 70, rare: 120, legendary: 200, skill: 90, pet: 60, gear: 50, remove: 50, removeStep: 25, reroll: 15, rerollStep: 10 } as const;
 
 export interface RunOptions { goodwill: boolean; slots: boolean }
 export type ShopKind = 'stamp' | 'skill' | 'pet' | 'gear' | 'snack' | 'binding';
@@ -108,7 +110,7 @@ export interface RunState {
   /** Mail still waiting at sunset comes back the next day. */
   lateMail: { defId: string; recipientId: string }[];
   /** The shop as shown (so a reload shows the same stock), and the indexes bought. */
-  shop?: { stock: ShopItem[]; bought: number[] };
+  shop?: { stock: ShopItem[]; bought: number[]; /** M19b Wishbone: the free reroll was used. */ wished?: boolean };
   /** Day results so far (for the round end). */
   history: DaySummary[];
   /** The dawn pick is still to make (day 1), with its offer. */
@@ -127,6 +129,8 @@ export interface RunState {
   /** M19a: Bookbinding bought (each +2 pages), and deliveries made this round (every 6 add a page). */
   bindings: number;
   delivered: number;
+  /** M19b: the chain letter's promise for tomorrow (a 3-link chain). */
+  promise?: 'chain3';
 }
 
 export interface DaySummary { day: number; card: string; warmth: number; target: number; met: boolean; goodwill: number; coins: number; broken: number; leftover: number }
@@ -224,12 +228,31 @@ export function roundDay(run: RunState): RoundDay {
 /** `planDay` options for today's round day. */
 export function roundPlanOptions(run: RunState, restored: readonly string[] = []): PlanOptions {
   const c = getCard(run.day >= ROUND.days ? run.festival : run.card);
-  const blocked = outOfReach(runPerks(run), restored);
+  const k = runPerks(run);
+  const blocked = outOfReach(k, restored);
+  // M19b: the black seal's days, and Keepsakes that change the plan (the Seal Ring, Grandfather's Watch).
+  const extra = {
+    ...(blackSealDays(run).includes(run.day) ? { blackSeal: true } : {}),
+    ...(k.sealDue ? { sealDue: k.sealDue } : {}),
+    ...(k.goldenSecs ? { goldenBonus: k.goldenSecs / ROUND.dayLength } : {}),
+  };
   return {
     seed: daySeed(run), players: 1, dayNumber: run.day, restored, lateMail: run.lateMail, weather: c.weather, event: c.event,
     pets: runPets(run).slice(0, Math.max(1, runPerks(run).petSlots)).map((kind) => ({ owner: 0, kind })),
-    round: { ...roundDay(run), ...(blocked.length ? { unreachable: blocked } : {}) },
+    round: { ...roundDay(run), ...(blocked.length ? { unreachable: blocked } : {}), ...extra },
   };
+}
+
+/**
+ * The days a black seal arrives (M19b): below A5 a 40% chance of one, on day 3 or 4; from A5 always one; from
+ * A12 one on each.
+ */
+export function blackSealDays(run: Pick<RunState, 'seed' | 'ascension'>): number[] {
+  const r = mulberry32(hashSeed(run.seed, 0xb1ac));
+  const L = run.ascension ?? 0;
+  if (L >= BLACK_SEAL.twice) return [3, 4];
+  const roll = r(), day = r() < 0.5 ? 3 : 4;
+  return L >= BLACK_SEAL.always || roll < BLACK_SEAL.chance ? [day] : [];
 }
 
 /**
@@ -272,6 +295,9 @@ export interface DayOutcome {
   warmth: number; coins: number; broken: number; threeStars: number;
   /** M19a: deliveries made (every 6 in a round add a page to the book). */
   deliveries?: number;
+  /** M19b: coins from tips alone (Midas Post), and the longest chain (deliveries in a row). */
+  tips?: number;
+  bestChain?: number;
   leftover: { defId: string; recipientId: string }[];
 }
 
@@ -292,6 +318,11 @@ export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'sig
   run.score += o.warmth + (fest && met ? (getCard(run.festival) as FestivalDef).bonus : 0);
   run.lateMail = o.leftover.slice(0, 3);
   run.delivered = (run.delivered ?? 0) + (o.deliveries ?? 0);
+  // M19b: Midas Post pays Goodwill for tips; the chain letter's promise, kept, gives a pick of rares at dawn.
+  const k = runPerks(run);
+  if (k.midas && run.options.goodwill) run.goodwill = Math.min(ROUND.goodwill + 10, run.goodwill + Math.floor((o.tips ?? 0) / 40));
+  const kept = run.promise === 'chain3' && (o.bestChain ?? 0) >= 3;
+  delete run.promise;
   const summary: DaySummary = { day: run.day, card: R.card, warmth: o.warmth, target: R.target, met, goodwill: delta, coins: o.coins + reward, broken: o.broken, leftover: o.leftover.length };
   run.history.push(summary);
   if (run.options.goodwill && run.goodwill <= 0) run.ended = 'holiday';
@@ -302,6 +333,13 @@ export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'sig
   delete run.treasure;
   run.rerollCount = 0;
   if (!run.ended) {
+    // Keepsakes (M19b): the Piggy Bank at dawn; the Postmaster's Cap on the Festival's morning.
+    run.coins += k.piggyBank;
+    if (run.day === ROUND.days && run.options.goodwill) run.goodwill += k.festivalGoodwill;
+    if (kept) {
+      const rares = roundPool(run.courier, [], k).filter((d) => d.rarity === 'rare');
+      run.dawnPick = drawStamps(rngFor(run, 0xc4a1, run.day), rares, 3);
+    }
     run.nextCards = cardChoices({ ...run, day: run.day - 1 });
     // The Festival's eve has no choice; other days keep the first card until one is chosen.
     run.card = run.day >= ROUND.days ? run.festival : run.nextCards?.[0] ?? run.card;
@@ -347,7 +385,12 @@ export function shopStock(run: RunState, unlocked: readonly string[] = []): Shop
   const k = runPerks(run);
   // A8 (M19a): two Stamps on the table, not three.
   const n = asc(run.ascension ?? 0, 'shopStamps', 3);
-  const items: ShopItem[] = drawStamps(r, roundPool(run.courier, unlocked, k), n, 1 + 0.35 * (run.day - 1)).map((id) => ({ kind: 'stamp', id, price: stampPrice(run, id) }));
+  const items: ShopItem[] = drawStamps(r, roundPool(run.courier, unlocked, k, borrowedCouriers(run, k)), n, 1 + 0.35 * (run.day - 1)).map((id) => ({ kind: 'stamp', id, price: stampPrice(run, id) }));
+  // M19b: from A8 a legendary sometimes sits on the table (once they are open).
+  if ((run.ascension ?? 0) >= 8) {
+    const legends = legendaryPool(unlocked, k).filter((d) => !run.stamps.includes(d.id));
+    if (legends.length && r() < LEGENDARY_CHANCE) items.push({ kind: 'stamp', id: legends[Math.floor(r() * legends.length)]!.id, price: priced(run, PRICES.legendary) });
+  }
   const skills = skillsFor(run);
   if (skills.length) items.push({ kind: 'skill', id: skills[Math.floor(r() * skills.length)]!, price: priced(run, PRICES.skill) });
   // Bookbinding (M19a): +2 pages, one a visit, dearer each time (only with the page limit on).
@@ -401,7 +444,8 @@ export function addPet(run: RunState, kind: PetKind): void {
   else run.pet = kind;
 }
 
-export const rerollPrice = (run: RunState): number => priced(run, PRICES.reroll + PRICES.rerollStep * run.rerollCount);
+export const rerollPrice = (run: RunState): number =>
+  (runPerks(run).wishbone && !run.shop?.wished ? 0 : priced(run, PRICES.reroll + PRICES.rerollStep * run.rerollCount));
 export const removePrice = (run: RunState): number => priced(run, PRICES.remove + PRICES.removeStep * run.removeCount);
 
 /** New Stamps on the table (the pet and gear stay as they were). */
@@ -409,7 +453,8 @@ export function reroll(run: RunState, unlocked: readonly string[] = []): boolean
   const price = rerollPrice(run);
   if (!run.shop || run.coins < price) return false;
   run.coins -= price;
-  run.rerollCount += 1;
+  if (price === 0) run.shop.wished = true; // the Wishbone's free one (M19b)
+  else run.rerollCount += 1;
   const old = run.shop.stock.filter((q) => q.kind === 'stamp').length;
   const fresh = shopStock(run, unlocked).filter((q) => q.kind === 'stamp');
   run.shop.stock = [...fresh, ...run.shop.stock.filter((q) => q.kind !== 'stamp')];
@@ -420,7 +465,7 @@ export function reroll(run: RunState, unlocked: readonly string[] = []): boolean
 /** Remove one copy of a Stamp from the book: paid, unless the book is over its slots (then it is free). */
 export function removeStamp(run: RunState, id: string): boolean {
   const i = run.stamps.indexOf(id);
-  if (i < 0) return false;
+  if (i < 0 || isKeepsake(id)) return false; // Keepsakes stay (M19b)
   const free = overSlots(run) > 0;
   const price = removePrice(run);
   if (!free && run.coins < price) return false;
@@ -437,7 +482,7 @@ export const finalScore = (run: Pick<RunState, 'score' | 'ascension'>): number =
 /** A day's outcome for one courier, from the end-of-day state (host or solo). */
 export function dayOutcome(
   s: {
-    deliveries: readonly { playerId: number; warmth: number; tip: number; stars: number }[];
+    deliveries: readonly { playerId: number; warmth: number; tip: number; stars: number; streak?: number }[];
     parcels: readonly { delivered: boolean; condition: number; defId: string; recipientId: string; surprise?: string }[];
     events: readonly { type: string; playerId?: number; coins?: number }[];
   },
@@ -452,6 +497,8 @@ export function dayOutcome(
     broken: s.parcels.filter((q) => q.condition <= 0).length,
     threeStars: mine.filter((d) => d.stars === 3).length,
     deliveries: mine.length,
+    tips: mine.reduce((a, d) => a + d.tip, 0),
+    bestChain: mine.reduce((a, d) => Math.max(a, (d.streak ?? 0) + 1), 0),
     // Surprises (the gold seal, a bottle, treasure) left at sunset are not late mail.
     leftover: s.parcels.filter((q) => !q.delivered && !q.surprise).map((q) => ({ defId: q.defId, recipientId: q.recipientId })),
   };
@@ -459,14 +506,37 @@ export function dayOutcome(
 
 // ---- Events between days (M17b) -----------------------------------------------------------------
 
-export type EventChoice = 'leave' | 'pay' | 'trade' | 'sell' | 'adopt' | 'feed' | 'bet' | 'take';
+export type EventChoice = 'leave' | 'pay' | 'trade' | 'sell' | 'adopt' | 'feed' | 'bet' | 'take' | 'ghost' | 'upgrade' | 'upgrade2' | 'promise';
+
+/** The ghost's two Keepsakes (M19b): ones this courier hasn't got and can use. */
+export const ghostOffers = (run: RunState): string[] =>
+  drawStamps(rngFor(run, 0x6057, run.day), keepsakeDefs.filter((d) => !run.stamps.includes(d.id) && usable(d, runPerks(run))), 2);
+/** Book Stamps Veikko can upgrade (M19b). */
+export const upgradableIn = (run: RunState): string[] => [...new Set(run.stamps)].filter(upgradable);
+/** Upgrade one copy of a Stamp in the book to its Stamp+. */
+function upgradeOne(run: RunState, id: string): boolean {
+  const i = run.stamps.indexOf(id);
+  if (i < 0 || !upgradable(id)) return false;
+  run.stamps.splice(i, 1, `${id}+`);
+  return true;
+}
+/**
+ * The couriers whose Stamps the shop borrows (M19b): every other one with the Union Card; with the Pen Pal, one
+ * other chosen by the round's seed.
+ */
+export function borrowedCouriers(run: Pick<RunState, 'seed' | 'courier'>, k: Pick<Perks, 'penPal' | 'unionCard'>): string[] {
+  const others = courierDefs.map((c) => c.id).filter((id) => id !== run.courier);
+  if (k.unionCard) return others;
+  if (k.penPal) return [others[hashSeed(run.seed, 0x9e9a1) % others.length]!];
+  return [];
+}
 
 /** A rarity up: what the night market gives for a Stamp. */
 const RARER = { common: 'uncommon', uncommon: 'rare' } as const;
 
 /** Stamps in the book the night market or the collector would take (not the signature or skills). */
 export const tradeable = (run: RunState, forMarket = false): string[] =>
-  [...new Set(run.stamps)].filter((id) => { const d = getStampDef(id); return !d.innate && !d.skill && (!forMarket || d.rarity !== 'rare'); });
+  [...new Set(run.stamps)].filter((id) => { const d = getStampDef(id); return !d.innate && !d.skill && !d.keepsake && (!forMarket || (d.rarity !== 'rare' && d.rarity !== 'legendary' && !d.plus)); });
 
 /** The choices an event offers right now (Leave is always one); the others say why they can't be taken. */
 export function eventChoices(run: RunState): { choice: EventChoice; ok: boolean }[] {
@@ -480,6 +550,12 @@ export function eventChoices(run: RunState): { choice: EventChoice; ok: boolean 
   else if (ev.id === 'stray') out.push({ choice: 'adopt', ok: runPerks(run).petSlots > 1 || petDefs.some((p) => p.id !== run.pet) }, { choice: 'feed', ok: run.snacks.length < POCKETS });
   else if (ev.id === 'sauna') out.push({ choice: 'bet', ok: run.coins >= (def.bet ?? 20) });
   else if (ev.id === 'treasure') out.push({ choice: 'take', ok: true });
+  // M19b's events.
+  else if (ev.id === 'ghost') out.push({ choice: 'ghost', ok: ghostOffers(run).length > 0 && (!run.options.goodwill || run.goodwill > (def.cost ?? 2)) });
+  else if (ev.id === 'workbench') {
+    const ups = upgradableIn(run);
+    out.push({ choice: 'upgrade', ok: ups.length > 0 }, { choice: 'upgrade2', ok: run.stamps.filter(upgradable).length >= 2 && run.coins >= (def.cost ?? 40) });
+  } else if (ev.id === 'chainletter') out.push({ choice: 'promise', ok: !run.promise });
   out.push({ choice: 'leave', ok: true });
   return out;
 }
@@ -531,6 +607,22 @@ export function answerEvent(run: RunState, choice: EventChoice, stamp?: string, 
   } else if (choice === 'take') {
     run.treasure = true;
     result = 'Tomorrow, something waits at the cross.';
+  } else if (choice === 'ghost') {
+    if (!stamp || !ghostOffers(run).includes(stamp)) return false;
+    if (run.options.goodwill) run.goodwill -= def.cost ?? 2;
+    run.stamps.push(stamp);
+    result = `The ghost lends you the ${getStampDef(stamp).name}.`;
+  } else if (choice === 'upgrade' || choice === 'upgrade2') {
+    const ids = (stamp ?? '').split(',').filter(Boolean);
+    const two = choice === 'upgrade2';
+    if (ids.length !== (two ? 2 : 1)) return false;
+    const before = [...run.stamps];
+    if (!ids.every((id) => upgradeOne(run, id))) { run.stamps = before; return false; }
+    if (two) run.coins -= def.cost ?? 40;
+    result = `Veikko upgraded ${ids.map((id) => getStampDef(id).name).join(' and ')}.`;
+  } else if (choice === 'promise') {
+    run.promise = 'chain3';
+    result = 'You promised a chain of three tomorrow.';
   }
   ev.done = true;
   ev.result = result;

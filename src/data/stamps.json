@@ -1090,7 +1090,8 @@
           "value": 1
         }
       ],
-      "courier": "kai"
+      "courier": "kai",
+      "needs": "airMail"
     },
     {
       "id": "trick_shot",
@@ -1109,7 +1110,8 @@
           "value": 1
         }
       ],
-      "courier": "kai"
+      "courier": "kai",
+      "needs": "airMail"
     },
     {
       "id": "long_ball",
@@ -1127,7 +1129,8 @@
           "value": 0.5
         }
       ],
-      "courier": "kai"
+      "courier": "kai",
+      "needs": "airMail"
     },
     {
       "id": "homing_mail",
@@ -1164,7 +1167,8 @@
           "value": 1.6
         }
       ],
-      "courier": "kai"
+      "courier": "kai",
+      "needs": "airMail"
     },
     {
       "id": "good_boy",
@@ -1218,7 +1222,8 @@
           "value": 0.25
         }
       ],
-      "courier": "wilma"
+      "courier": "wilma",
+      "needs": "petSend"
     },
     {
       "id": "adoption_day",
@@ -1272,7 +1277,8 @@
           "value": 1
         }
       ],
-      "courier": "wilma"
+      "courier": "wilma",
+      "needs": "petSend"
     },
     {
       "id": "kennel",
@@ -1326,7 +1332,8 @@
           "value": 1
         }
       ],
-      "courier": "wilma"
+      "courier": "wilma",
+      "needs": "petSend"
     },
     {
       "id": "sheepdog_trials",
@@ -1345,7 +1352,8 @@
           "value": 1
         }
       ],
-      "courier": "wilma"
+      "courier": "wilma",
+      "needs": "petSend"
     },
     {
       "id": "iron_grip",
@@ -1456,7 +1464,8 @@
           "value": 1
         }
       ],
-      "courier": "bruno"
+      "courier": "bruno",
+      "needs": "stack"
     },
     {
       "id": "steady",
@@ -1474,7 +1483,8 @@
           "value": 1
         }
       ],
-      "courier": "bruno"
+      "courier": "bruno",
+      "needs": "stack"
     },
     {
       "id": "big_mail_bonus",
@@ -1511,7 +1521,8 @@
           "value": 0.1
         }
       ],
-      "courier": "bruno"
+      "courier": "bruno",
+      "needs": "stack"
     },
     {
       "id": "removals_van",
@@ -1530,7 +1541,8 @@
           "value": 2
         }
       ],
-      "courier": "bruno"
+      "courier": "bruno",
+      "needs": "duoSolo"
     },
     {
       "id": "kite_string",
@@ -1586,7 +1598,8 @@
           "value": 1.25
         }
       ],
-      "courier": "siri"
+      "courier": "siri",
+      "needs": "canDash"
     },
     {
       "id": "high_dive",
@@ -1605,7 +1618,8 @@
           "value": 1
         }
       ],
-      "courier": "siri"
+      "courier": "siri",
+      "needs": "airDrop"
     },
     {
       "id": "updraft",
@@ -1623,7 +1637,8 @@
           "value": 1
         }
       ],
-      "courier": "siri"
+      "courier": "siri",
+      "needs": "canAirJump"
     },
     {
       "id": "cloud_nine",
@@ -1641,7 +1656,8 @@
           "value": 1
         }
       ],
-      "courier": "siri"
+      "courier": "siri",
+      "needs": "canAirJump"
     },
     {
       "id": "sky_mail",
@@ -1659,7 +1675,8 @@
           "value": 0.5
         }
       ],
-      "courier": "siri"
+      "courier": "siri",
+      "needs": "airDrop"
     },
     {
       "id": "hot_potato",
@@ -1697,7 +1714,8 @@
           "value": 1
         }
       ],
-      "courier": "siri"
+      "courier": "siri",
+      "needs": "airDrop"
     },
     {
       "id": "tailspin",
@@ -1715,7 +1733,271 @@
           "value": 1
         }
       ],
-      "courier": "siri"
+      "courier": "siri",
+      "needs": "canAirJump"
+    },
+    {
+      "id": "lucky_horseshoe",
+      "name": "Lucky Horseshoe",
+      "blurb": "The first breakage each day does no harm.",
+      "rarity": "rare",
+      "tags": [],
+      "scope": "personal",
+      "keepsake": true,
+      "effects": [
+        {
+          "stat": "shield",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "grandfathers_watch",
+      "name": "Grandfather's Watch",
+      "blurb": "Golden hour is 30 s longer.",
+      "rarity": "rare",
+      "tags": [],
+      "scope": "personal",
+      "keepsake": true,
+      "effects": [
+        {
+          "stat": "goldenSecs",
+          "op": "add",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "pocket_compass",
+      "name": "Pocket Compass",
+      "blurb": "Every waiting parcel shows on the map.",
+      "rarity": "rare",
+      "tags": [],
+      "scope": "personal",
+      "keepsake": true,
+      "effects": [
+        {
+          "stat": "compass",
+          "op": "flag",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "brass_bell",
+      "name": "Brass Bell",
+      "blurb": "The chain waits 2 s longer.",
+      "rarity": "rare",
+      "tags": [],
+      "scope": "personal",
+      "keepsake": true,
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "piggy_bank",
+      "name": "Piggy Bank",
+      "blurb": "+10 coins at each dawn.",
+      "rarity": "rare",
+      "tags": [],
+      "scope": "personal",
+      "keepsake": true,
+      "effects": [
+        {
+          "stat": "piggyBank",
+          "op": "add",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "wishbone",
+      "name": "Wishbone",
+      "blurb": "The first reroll in each shop is free.",
+      "rarity": "rare",
+      "tags": [],
+      "scope": "personal",
+      "keepsake": true,
+      "effects": [
+        {
+          "stat": "wishbone",
+          "op": "flag",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "seal_ring",
+      "name": "Seal Ring",
+      "blurb": "Gold and black seals are due 30 s later.",
+      "rarity": "rare",
+      "tags": [],
+      "scope": "personal",
+      "keepsake": true,
+      "effects": [
+        {
+          "stat": "sealDue",
+          "op": "add",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "satchel_strap",
+      "name": "Old Satchel Strap",
+      "blurb": "The satchel holds one more.",
+      "rarity": "rare",
+      "tags": [],
+      "scope": "personal",
+      "keepsake": true,
+      "requires": "satchel",
+      "effects": [
+        {
+          "stat": "satchel",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "thermos_flask",
+      "name": "Thermos Flask",
+      "blurb": "The parcel in your hands doesn't cool or warm.",
+      "rarity": "rare",
+      "tags": [],
+      "scope": "personal",
+      "keepsake": true,
+      "effects": [
+        {
+          "stat": "flask",
+          "op": "flag",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "postmasters_cap",
+      "name": "Postmaster's Cap",
+      "blurb": "+2 Goodwill at the start of the Festival.",
+      "rarity": "rare",
+      "tags": [],
+      "scope": "personal",
+      "keepsake": true,
+      "effects": [
+        {
+          "stat": "festivalGoodwill",
+          "op": "add",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "air_mail_all",
+      "name": "Air Mail (for all)",
+      "blurb": "Kai's signature for anyone: a parcel thrown into its recipient's arms is delivered.",
+      "rarity": "legendary",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "airMail",
+          "op": "flag",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "chain_letter",
+      "name": "Chain Letter",
+      "blurb": "Each link of a chain makes parcels 10% lighter (up to 50%).",
+      "rarity": "legendary",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chainLight",
+          "op": "add",
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "id": "midas_post",
+      "name": "Midas Post",
+      "blurb": "Every 40 coins of tips in a day also pays 1 Goodwill.",
+      "rarity": "legendary",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "midas",
+          "op": "flag",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "overtime",
+      "name": "Overtime",
+      "blurb": "Sunset waits while your chain lasts (up to 30 s).",
+      "rarity": "legendary",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "overtime",
+          "op": "add",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "pen_pal",
+      "name": "Pen Pal",
+      "blurb": "The shop also offers Stamps of one other courier (chosen by the round's seed).",
+      "rarity": "rare",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "penPal",
+          "op": "flag",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "union_card",
+      "name": "Union Card",
+      "blurb": "The shop offers every courier's Stamps.",
+      "rarity": "rare",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "unionCard",
+          "op": "flag",
+          "value": 1
+        }
+      ]
     }
   ],
   "synergies": [
@@ -2142,6 +2424,16 @@
     ],
     "siri": [
       "tailspin"
+    ],
+    "legendary": [
+      "air_mail_all",
+      "chain_letter",
+      "midas_post",
+      "overtime"
+    ],
+    "badges": [
+      "pen_pal",
+      "union_card"
     ]
   }
 }
