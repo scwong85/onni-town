@@ -45,6 +45,8 @@ export interface CourierDef {
   look: {
     coat: string; trim?: string; scarf?: string; hair?: string; skin?: string; hairStyle?: string; figure?: 'f' | 'm'; skirt?: string;
     hat?: { id: string; colors: string[] }; extras?: { id: string; color?: string }[]; build?: number; height?: number; props?: string[]; noBag?: boolean;
+    /** Graphics PR 7: the courier's own face (render/face.ts Face). */
+    face?: { eyes: string; iris?: string; brows?: string; mouth?: string; lashes?: boolean; freckles?: boolean; blush?: boolean; nose?: boolean };
   };
   anim: string;
   pet?: PetKind;

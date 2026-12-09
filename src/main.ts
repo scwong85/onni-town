@@ -11,7 +11,7 @@ import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { applyDay, applyRoundDay, finishRound, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { courierTheme, dayOutcome, newRun, openShop, ROUND, roundPlanOptions, settleDay, takeDawnPick, type RunState } from './sim/round';
-import { RoundBar, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
+import { RoundBar, setCourierPortraits, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
@@ -259,6 +259,7 @@ async function boot() {
     (window as unknown as Record<string, unknown>).__onni = {
       session, input, fps: 0,
       renderInfo: () => renderer.stats(),
+      courierInfo: (id?: number) => renderer.courierInfo(id ?? session.localId),
       /** Streamed regions (M15): state per region and GPU memory. */
       regions: () => renderer.regions(),
       set onTick(f: (() => void) | null) { onTick = f; },
@@ -409,7 +410,11 @@ async function boot() {
     }), 'title');
     if (notice) { const { notice: _n, ...rest } = save; persist(rest); }
   };
-  const newRunScreen = () => show(showNewRun((options, seed, courier, ascension) => {
+  const newRunScreen = () => {
+    try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
+    newRunScreenShow();
+  };
+  const newRunScreenShow = () => show(showNewRun((options, seed, courier, ascension) => {
     run = newRun(seed ?? Math.floor(Math.random() * 2 ** 31), options, courier, save.town.restored, save.meta.stampsUnlocked, ascension);
     saveRun();
     dawn();
