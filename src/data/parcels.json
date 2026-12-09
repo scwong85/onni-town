@@ -786,5 +786,67 @@
   "model": "",
   "weight": 0,
   "special": "surprise"
+ },
+ {
+  "id": "registered_letter",
+  "name": "Registered letter",
+  "senders": [],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 0,
+  "special": "surprise",
+  "note": "Registered post. Sign here, here and here. And not a crease on it, please."
+ },
+ {
+  "id": "signed_pennant",
+  "name": "Signed pennant",
+  "senders": [],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "surprise",
+  "note": "Signed by the whole Harbour Gulls team! Throw it, they said. They'll catch it."
+ },
+ {
+  "id": "lost_lamb",
+  "name": "Lost lamb",
+  "senders": [],
+  "size": "medium",
+  "traits": [
+   "alive"
+  ],
+  "model": "",
+  "weight": 0,
+  "special": "surprise",
+  "note": "She wandered all the way down from the Hill. Mind, she nibbles."
+ },
+ {
+  "id": "grand_piano",
+  "name": "Grand piano",
+  "senders": [],
+  "size": "duo",
+  "traits": [
+   "heavy",
+   "fragile"
+  ],
+  "model": "",
+  "weight": 0,
+  "special": "surprise",
+  "note": "Tuned this morning. Please don't tip it."
+ },
+ {
+  "id": "kite_letter",
+  "name": "Kite letter",
+  "senders": [],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 0,
+  "special": "surprise",
+  "note": "A letter on a kite string. It wants to come down from the sky."
  }
 ]

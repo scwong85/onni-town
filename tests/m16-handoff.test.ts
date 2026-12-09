@@ -31,7 +31,7 @@ describe('M16 flourishes (sim)', () => {
 
   it('flourishes.json holds every flourish, each with a line, and adds a tenth of the base tip', () => {
     expect(FLOURISH_BONUS).toBe(0.1);
-    expect([...FLOURISH_IDS].sort()).toEqual(['chain', 'early', 'far', 'golden', 'perfect', 'warm']);
+    expect([...FLOURISH_IDS].sort()).toEqual(['above', 'chain', 'early', 'far', 'golden', 'goodpet', 'longshot', 'perfect', 'warm']);
     for (const f of (flourishData as { flourishes: { text: string }[] }).flourishes) expect(f.text.length).toBeGreaterThan(3);
     const r = { defId: 'soup', npcId: 'aino', streak: 3 };
     expect(flourishText('chain', r)).toBe('Chain ×4!');

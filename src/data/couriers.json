@@ -1,5 +1,208 @@
 {
   "couriers": [
-    { "id": "ronja", "name": "Ronja", "title": "the harbour courier", "color": "#d9506a", "soft": "#fbe1e6" }
+    {
+      "id": "ronja",
+      "name": "Ronja",
+      "title": "the Postie",
+      "color": "#d9506a",
+      "soft": "#fbe1e6",
+      "icon": "📮",
+      "blurb": "The all-rounder. Long chains and a satchel stuffed with small mail.",
+      "signature": "First-class: every 3rd link of a chain gets +1 star. The satchel holds 2.",
+      "drawback": "None. Her Stamps are steady rather than wild.",
+      "kit": [
+        "Umbrella glide",
+        "a satchel"
+      ],
+      "look": {
+        "coat": "#d9506a",
+        "trim": "#fff1dc",
+        "scarf": "#ffd166",
+        "hat": {
+          "id": "cap",
+          "colors": [
+            "#c23b57",
+            "#fff1dc"
+          ]
+        }
+      },
+      "anim": "ronja",
+      "challenge": {
+        "parcel": "registered_letter",
+        "goal": "Deliver the registered letter without a scratch."
+      }
+    },
+    {
+      "id": "kai",
+      "name": "Kai",
+      "title": "the Pitcher",
+      "color": "#2f8fd6",
+      "soft": "#dcedfb",
+      "icon": "⚾",
+      "blurb": "The throw specialist. Mail goes in an arc, straight into waiting arms.",
+      "signature": "Air Mail: throw a parcel into its recipient's arms and it counts as delivered. 10 m or more is a Long shot.",
+      "drawback": "No hand cart: two-person parcels need a friend or a goat. Heavy parcels can't be thrown.",
+      "kit": [
+        "Postal Pigeon (throw +40%, catch +30%)",
+        "the aim arc"
+      ],
+      "look": {
+        "coat": "#2f8fd6",
+        "trim": "#ffffff",
+        "scarf": "#ffffff",
+        "hair": "#2a2a35",
+        "hairStyle": "spiky",
+        "skin": "#e9b98f",
+        "hat": {
+          "id": "cap_back",
+          "colors": [
+            "#1d5f99",
+            "#ffffff"
+          ]
+        },
+        "build": 1.0,
+        "height": 1.02,
+        "props": [
+          "mitt",
+          "wristband"
+        ]
+      },
+      "anim": "kai",
+      "challenge": {
+        "parcel": "signed_pennant",
+        "goal": "Deliver the signed pennant by Air Mail from 12 m or more.",
+        "distance": 12
+      }
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma",
+      "title": "the Shepherd",
+      "color": "#5a9e4b",
+      "soft": "#e2f2dc",
+      "icon": "🐑",
+      "blurb": "The pet tamer. A whole pack at her heels, sent off on errands of their own.",
+      "signature": "The Pack: four pets come along, and X / LB sends one off to deliver what it carries.",
+      "drawback": "No heavy parcels in her own hands, and she walks 10% slower.",
+      "kit": [
+        "a corgi",
+        "the pet whistle"
+      ],
+      "look": {
+        "coat": "#5a9e4b",
+        "trim": "#f6ead0",
+        "scarf": "#f6ead0",
+        "hair": "#d99a4a",
+        "hairStyle": "braids",
+        "skin": "#ffd9c0",
+        "figure": "f",
+        "skirt": "#3f7a35",
+        "hat": {
+          "id": "straw",
+          "colors": [
+            "#e8c878",
+            "#5a9e4b"
+          ]
+        },
+        "height": 0.96,
+        "props": [
+          "crook",
+          "shawl"
+        ]
+      },
+      "pet": "corgi",
+      "anim": "wilma",
+      "challenge": {
+        "parcel": "lost_lamb",
+        "goal": "Send a pet off to deliver the lost lamb."
+      }
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno",
+      "title": "the Hauler",
+      "color": "#c8762e",
+      "soft": "#f8e6d4",
+      "icon": "📦",
+      "blurb": "The strong one. A tower of mail, the piano on his own, and never a slower step.",
+      "signature": "Tower Carry: stack 2 more parcels on the one in his hands. He pulls two-person parcels alone, and heavy ones don't slow him.",
+      "drawback": "No glide (the shop sells it). Throws reach 3 m. A dropped stack scatters.",
+      "kit": [
+        "Strong Arms"
+      ],
+      "look": {
+        "coat": "#a85a24",
+        "trim": "#5a3a24",
+        "scarf": "#e8d2a0",
+        "hair": "#4a3020",
+        "hairStyle": "crop",
+        "skin": "#d9a07a",
+        "hat": {
+          "id": "hat_beanie",
+          "colors": [
+            "#c8762e",
+            "#f6ead0"
+          ]
+        },
+        "build": 1.32,
+        "height": 1.1,
+        "extras": [
+          {
+            "id": "beard",
+            "color": "#4a3020"
+          }
+        ],
+        "props": [
+          "gloves",
+          "belt"
+        ]
+      },
+      "anim": "bruno",
+      "challenge": {
+        "parcel": "grand_piano",
+        "goal": "Carry the grand piano there in your own hands."
+      }
+    },
+    {
+      "id": "siri",
+      "name": "Siri",
+      "title": "the Skyrunner",
+      "color": "#7b5cd6",
+      "soft": "#ebe4fb",
+      "icon": "🪂",
+      "blurb": "All movement. Rooftop to rooftop, and the mail dropped from above.",
+      "signature": "Drop-off: let go of a parcel in the air above its recipient, and it is delivered. Every movement skill from the start.",
+      "drawback": "One parcel at a time: no satchel.",
+      "kit": [
+        "glide, double jump, wall kick, gale dash",
+        "Wax On (glide +15%)"
+      ],
+      "look": {
+        "coat": "#7b5cd6",
+        "trim": "#ffd166",
+        "scarf": "#59d0e6",
+        "hair": "#f0e0c0",
+        "hairStyle": "ponytail",
+        "skin": "#ffe0cc",
+        "build": 0.9,
+        "height": 1.0,
+        "extras": [
+          {
+            "id": "goggles_up",
+            "color": "#3a3050"
+          }
+        ],
+        "props": [
+          "longscarf",
+          "kneepads"
+        ]
+      },
+      "anim": "siri",
+      "challenge": {
+        "parcel": "kite_letter",
+        "goal": "Drop the kite letter from 4 m or more above its recipient.",
+        "height": 4
+      }
+    }
   ]
 }

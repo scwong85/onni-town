@@ -49,8 +49,13 @@ export interface ParcelState {
   withSender: boolean;
   /** Arrived during the day (M12 mail stream). */
   streamed?: boolean;
-  /** A round surprise (M17b): never costs Goodwill when left at sunset. */
-  surprise?: 'seal' | 'bottle' | 'treasure';
+  /** A round surprise (M17b): never costs Goodwill when left at sunset. M18 adds the courier's challenge. */
+  surprise?: 'seal' | 'bottle' | 'treasure' | 'challenge';
+  /** M18 Bruno: stacked on the parcel in his hands (it is also `bag`, so it follows him and is delivered like one). */
+  stack?: boolean;
+  /** M18: where it was thrown from, and whether the thrower was in the air (Air Mail's Long shot, Trick Shot). */
+  from?: Vec3;
+  airThrow?: boolean;
 }
 
 export const PARCEL = {
@@ -152,6 +157,8 @@ export type Interaction<P extends ViewParcel = ParcelState> =
   | { kind: 'petPickup'; parcel: P }
   /** Holding a parcel already: this small one goes in the big satchel (M13). */
   | { kind: 'bagPickup'; parcel: P }
+  /** M18 Bruno: holding a parcel already, this one goes on top of it. */
+  | { kind: 'stackPickup'; parcel: P }
   /**
    * Holding a light parcel by a heavier one (play test after M17a): the one in hand goes into the satchel or onto
    * a pet, and this one is picked up.
@@ -186,7 +193,19 @@ export interface InteractOpts {
   npcPos?: (id: string) => Vec3;
   /** Townsfolk who can be talked to (standing, in town), feet positions. Omit: no talking. */
   talkable?: readonly { id: string; x: number; y: number; z: number; walking?: boolean }[];
+  /** M18 Bruno: room left on the stack, and two-person parcels alone (no cart). */
+  stackRoom?: number;
+  duoSolo?: boolean;
+  /** M18 Kai: no hand cart (no two-person parcel alone). Wilma: no heavy parcels in her own hands. */
+  noCart?: boolean;
+  noHeavy?: boolean;
+  /** M18 Siri: in the air, a parcel can be let go over its recipient (`airborne`: not on the ground now). */
+  airDrop?: boolean;
+  airborne?: boolean;
 }
+
+/** How far above its recipient a drop-off may be let go (M18 Siri), and how much wider than a hand-over. */
+export const DROP = { above: 14, reach: 1.4 } as const;
 
 /** How close (horizontally) to a shop counter's front a courier must stand to shop. */
 export const SHOP_RADIUS = 1.6;
@@ -229,7 +248,11 @@ export function findInteraction<P extends ViewParcel>(
     const npc = level.npcs.find((n) => n.id === parcel.recipientId);
     if (!npc) return null;
     const npcPos = opts.npcPos ? opts.npcPos(npc.id) : { x: npc.pos[0], y: npc.pos[1], z: npc.pos[2] };
-    return horizontal(at, npcPos) <= PARCEL.deliverRadius * (opts.deliverReach ?? 1) && Math.abs(at.y - npcPos.y) < 2 ? { kind: 'deliver', parcel, npcId: npc.id } : null;
+    const reach = PARCEL.deliverRadius * (opts.deliverReach ?? 1);
+    if (horizontal(at, npcPos) <= reach && Math.abs(at.y - npcPos.y) < 2) return { kind: 'deliver', parcel, npcId: npc.id };
+    // A drop-off (M18 Siri): from anywhere above them, a little wider.
+    const dy = at.y - npcPos.y;
+    return opts.airDrop && opts.airborne && dy >= 0 && dy <= DROP.above && horizontal(at, npcPos) <= reach * DROP.reach ? { kind: 'deliver', parcel, npcId: npc.id } : null;
   };
   const talk = (): Interaction<P> | null => {
     let id: string | null = null, bestT = TALK_RADIUS;
@@ -263,20 +286,28 @@ export function findInteraction<P extends ViewParcel>(
     }
     return best;
   };
-  const petRoom = opts.petRoom ?? 0, bagRoom = opts.bagRoom ?? 0;
+  const petRoom = opts.petRoom ?? 0, bagRoom = opts.bagRoom ?? 0, stackRoom = opts.stackRoom ?? 0;
+  /** May this courier take it into their own hands (M18 drawbacks)? */
+  const handsOk = (q: P) => !(opts.noHeavy && isHeavy(q.defId)) && !(opts.noCart && isDuo(q.defId) && players.length <= 1);
   if (held) {
     const at = carryPoint(held, players) ?? feet;
-    const ready = !isDuo(held.defId) || held.cart || (held.holder !== null && held.holder2 !== null);
+    const alone = Boolean(opts.duoSolo) && held.holder2 === null;
+    const ready = !isDuo(held.defId) || held.cart || alone || (held.holder !== null && held.holder2 !== null);
     const mine = ready ? near(held, at) : null;
     if (mine) return mine;
     const viaKept = keptNear();
     if (viaKept) return viaKept;
     // Whatever is in your hands, heavy or on the cart, the satchel and the pets can still take more (play test
     // after M15); only a two-person carry with a friend keeps Interact for setting it down together.
-    const together = isDuo(held.defId) && !held.cart;
+    const together = isDuo(held.defId) && !held.cart && !alone;
     if (!together && bagRoom > 0) {
       const pr = loose((q) => (isSmall(q.defId) || Boolean(opts.bagMedium && getParcelDef(q.defId).size === 'medium')) && isThrowable(q.defId));
       if (pr) return { kind: 'bagPickup', parcel: pr };
+    }
+    // Bruno's tower (M18): anything but a two-person parcel goes on top of what he holds.
+    if (!together && stackRoom > 0) {
+      const pr = loose((q) => !isDuo(q.defId));
+      if (pr) return { kind: 'stackPickup', parcel: pr };
     }
     if (!together && petRoom > 0) {
       const pr = loose((q) => petTakes(q.defId, Boolean(opts.petDuo)) && !(held.cart && isDuo(q.defId)));
@@ -286,11 +317,11 @@ export function findInteraction<P extends ViewParcel>(
     if (!together && !held.cart) {
       const toBag = bagRoom > 0 && (isSmall(held.defId) || Boolean(opts.bagMedium && getParcelDef(held.defId).size === 'medium')) && isThrowable(held.defId);
       const toPet = petRoom > 0 && petTakes(held.defId, Boolean(opts.petDuo));
-      const pr = toBag || toPet ? loose(() => true) : null;
+      const pr = toBag || toPet ? loose(handsOk) : null;
       if (pr) return { kind: 'swap', parcel: pr, stash: toBag ? 'bag' : 'pet' };
     }
     // Two couriers on one sofa: Interact means "set it down together". On your own cart you can still chat.
-    return isDuo(held.defId) && !held.cart ? null : talk() ?? shop();
+    return together ? null : talk() ?? shop();
   }
   const viaKept = keptNear();
   if (viaKept) return viaKept;
@@ -311,13 +342,13 @@ export function findInteraction<P extends ViewParcel>(
   if (best) return { kind: 'catch', parcel: best };
   // Join the second end of a two-person parcel someone else has lifted.
   for (const pr of parcels) {
-    if (pr.delivered || pr.flying || !isDuo(pr.defId) || pr.holder === null || pr.holder2 !== null || pr.holder === p.id) continue;
+    if (pr.delivered || pr.flying || !isDuo(pr.defId) || pr.holder === null || pr.holder2 !== null || pr.holder === p.id || opts.noHeavy) continue;
     const d = horizontal(feet, pr.pos);
     if (d <= PARCEL.joinRadius && Math.abs(feet.y - pr.pos.y) < 1.5 && d < bestD) { best = pr; bestD = d; }
   }
   if (best) return { kind: 'join', parcel: best };
   for (const pr of parcels) {
-    if (pr.delivered || pr.flying || pr.pet || pr.bag || pr.holder !== null) continue;
+    if (pr.delivered || pr.flying || pr.pet || pr.bag || pr.holder !== null || !handsOk(pr)) continue;
     const d = horizontal(feet, pr.pos);
     if (d <= PARCEL.pickupRadius && Math.abs(feet.y - pr.pos.y) < 1.5 && d < bestD) { best = pr; bestD = d; }
   }

@@ -20,6 +20,8 @@ export const Button = {
   SKIP: 1 << 13,
   /** Eat a Snack (M17b): which pocket is `target`. */
   SNACK: 1 << 14,
+  /** Send a pet off with the parcel it carries (M18 Wilma). */
+  SEND: 1 << 15,
 } as const;
 
 export interface InputFrame {

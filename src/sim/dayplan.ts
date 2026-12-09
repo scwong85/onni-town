@@ -4,7 +4,7 @@ import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
 import { planSchedule, type Stop } from './routines';
-import { BOTTLE_STORIES, planHappenings, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
+import { BOTTLE_STORIES, CHALLENGES, planHappenings, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
 export type DayEvent = 'none' | 'market' | 'gulls' | 'bridge' | 'lanterns';
@@ -54,7 +54,7 @@ export interface PlannedParcel {
   /** Round days (M17): how hard it is, 1 plain to 4 nightmare; tips scale with it. */
   tier?: number;
   /** Round surprises (M17b): a gold seal, a message in a bottle, buried treasure. Never costs Goodwill if left. */
-  surprise?: 'seal' | 'bottle' | 'treasure';
+  surprise?: 'seal' | 'bottle' | 'treasure' | 'challenge';
   /** Coins on top of the tip when it is delivered (the treasure). */
   bonus?: number;
   /** A message in a bottle: which story its note tells (surprises.json). */
@@ -96,6 +96,8 @@ export interface RoundDay {
   warmthMul?: number;
   /** The treasure map was taken last night (M17b): a hidden tier-4 parcel waits today. */
   treasure?: boolean;
+  /** M18: today brings this courier's challenge parcel. */
+  challenge?: string;
 }
 
 /** Extra seconds a stream parcel that crosses regions has before it is due (M15). */
@@ -133,7 +135,7 @@ export interface DayPlan {
   /** A round day (M17): the round's rules for today. Absent: the old endless days (co-op links, test days). */
   round?: RoundDay;
   /** Round days (M17b): today's happenings and the gold seal, if any (it arrives at `at`, a fraction of the day). */
-  surprises?: { happenings: PlannedHappening[]; seal?: { at: number; parcel: PlannedParcel } };
+  surprises?: { happenings: PlannedHappening[]; seal?: { at: number; parcel: PlannedParcel }; challenge?: { at: number; parcel: PlannedParcel } };
 }
 
 /** Share of days each ferry visitor is in town (M14). */
@@ -315,7 +317,18 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
         parcel: { defId: d.id, recipientId: to, spawn: [0, 0, 0], streamed: true, tier: SEAL.tier, surprise: 'seal', dueIn: SEAL.dueSeconds, ...(from ? { senderId: from } : {}) },
       };
     }
-    surprises = { happenings, ...(seal ? { seal } : {}) };
+    // The courier's challenge (M18): their own parcel, waiting with a sender from 20–40% of the day.
+    let challenge: { at: number; parcel: PlannedParcel } | undefined;
+    const cdef = R.challenge ? CHALLENGES[R.challenge] : undefined;
+    if (cdef) {
+      const r = mulberry32(hashSeed(o.seed, 0xc4a1));
+      const d = getParcelDef(cdef);
+      const to = recipientFor([0, 0, 0], d);
+      const from = npcs.map((n) => n.id).filter((id) => id !== to && id !== POST);
+      const sender = from.length ? from[Math.floor(r() * from.length)]! : POST;
+      challenge = { at: 0.2 + r() * 0.2, parcel: { defId: d.id, recipientId: to, spawn: [0, 0, 0], streamed: true, tier: 3, surprise: 'challenge', ...(sender !== to ? { senderId: sender } : {}) } };
+    }
+    surprises = { happenings, ...(seal ? { seal } : {}), ...(challenge ? { challenge } : {}) };
   }
   return {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,

@@ -7,6 +7,9 @@
     { "id": "early", "text": "Right on time!", "textUrgent": "Before noon!" },
     { "id": "chain", "text": "Chain ×{n}!" },
     { "id": "far", "text": "All the way from Fog Point!", "textToVillage": "All the way to Fog Point!" },
-    { "id": "golden", "text": "Golden hour!" }
+    { "id": "golden", "text": "Golden hour!" },
+    { "id": "longshot", "text": "Long shot!" },
+    { "id": "goodpet", "text": "Good dog!", "textOther": "Good {pet}!" },
+    { "id": "above", "text": "Special delivery from above!" }
   ]
 }

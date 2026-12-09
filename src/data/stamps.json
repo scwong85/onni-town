@@ -20,7 +20,8 @@
           "op": "mul",
           "value": 1.1
         }
-      ]
+      ],
+      "requires": "glide"
     },
     {
       "id": "thermos",
@@ -299,7 +300,8 @@
           "op": "mul",
           "value": 1.15
         }
-      ]
+      ],
+      "requires": "glide"
     },
     {
       "id": "beacon",
@@ -560,7 +562,8 @@
           "value": 1
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "requires": "satchel"
     },
     {
       "id": "envelope_folding",
@@ -578,7 +581,8 @@
           "value": 1
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "requires": "satchel"
     },
     {
       "id": "bulk_rate",
@@ -615,7 +619,8 @@
           "value": 1
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "requires": "satchel"
     },
     {
       "id": "registered_post",
@@ -693,7 +698,8 @@
           "value": 5
         }
       ],
-      "courier": "ronja"
+      "courier": "ronja",
+      "requires": "satchel"
     },
     {
       "id": "special_delivery",
@@ -813,6 +819,903 @@
         }
       ],
       "skill": true
+    },
+    {
+      "id": "kai_signature",
+      "name": "Air Mail",
+      "blurb": "Throw a parcel into its recipient's arms and it counts as delivered. 10 m or more: Long shot! No hand cart.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "airMail",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "noCart",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "throwRange",
+          "op": "mul",
+          "value": 1.4
+        },
+        {
+          "stat": "catchReach",
+          "op": "mul",
+          "value": 1.3
+        }
+      ],
+      "courier": "kai",
+      "innate": true
+    },
+    {
+      "id": "wilma_signature",
+      "name": "The Pack",
+      "blurb": "Four pets come along. X / LB sends a pet off to deliver what it carries. No heavy parcels in your own hands; walk 10% slower.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "petSlots",
+          "op": "flag",
+          "value": 4
+        },
+        {
+          "stat": "petSend",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "noHeavy",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "walk",
+          "op": "mul",
+          "value": 0.9
+        }
+      ],
+      "courier": "wilma",
+      "innate": true
+    },
+    {
+      "id": "bruno_signature",
+      "name": "Tower Carry",
+      "blurb": "Stack 2 more parcels on the one in your hands. Pull two-person parcels alone; heavy ones don't slow you. No glide; throws reach 3 m; a dropped stack scatters.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "stack",
+          "op": "add",
+          "value": 2
+        },
+        {
+          "stat": "duoSolo",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "heavyFree",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "throwCap",
+          "op": "flag",
+          "value": 3
+        },
+        {
+          "stat": "heavy",
+          "op": "mul",
+          "value": 1.25
+        },
+        {
+          "stat": "canGlide",
+          "op": "flag",
+          "value": 0
+        }
+      ],
+      "courier": "bruno",
+      "innate": true
+    },
+    {
+      "id": "siri_signature",
+      "name": "Drop-off",
+      "blurb": "Let go of a parcel in the air above its recipient and it is delivered. Glide, double jump, wall kick and gale dash from the start. One parcel at a time.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "airDrop",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "noSatchel",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "canGlide",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "canAirJump",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "canWallKick",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "canDash",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "canGust",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "glideSpeed",
+          "op": "mul",
+          "value": 1.15
+        }
+      ],
+      "courier": "siri",
+      "innate": true
+    },
+    {
+      "id": "fastball",
+      "name": "Fastball",
+      "blurb": "Throw 25% further.",
+      "rarity": "common",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "throwRange",
+          "op": "mul",
+          "value": 1.25
+        }
+      ],
+      "courier": "kai"
+    },
+    {
+      "id": "quick_release",
+      "name": "Quick Release",
+      "blurb": "Throws charge 40% faster.",
+      "rarity": "common",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chargeRate",
+          "op": "mul",
+          "value": 1.4
+        }
+      ],
+      "courier": "kai"
+    },
+    {
+      "id": "catchers_mitt",
+      "name": "Catcher's Mitt",
+      "blurb": "Catch from 40% further; a catch keeps your chain going.",
+      "rarity": "common",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "catchReach",
+          "op": "mul",
+          "value": 1.4
+        },
+        {
+          "stat": "catchChain",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "kai"
+    },
+    {
+      "id": "soft_hands",
+      "name": "Soft Hands",
+      "blurb": "Fragile parcels you throw take no damage when they land.",
+      "rarity": "common",
+      "tags": [
+        "throw",
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "softHands",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "kai"
+    },
+    {
+      "id": "curveball",
+      "name": "Curveball",
+      "blurb": "Your throws bend gently toward their recipient.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "homing",
+          "op": "add",
+          "value": 0.8
+        }
+      ],
+      "courier": "kai"
+    },
+    {
+      "id": "bullseye",
+      "name": "Bullseye",
+      "blurb": "Air Mail from 8 m or more gets +1 star.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "bullseye",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "kai"
+    },
+    {
+      "id": "trick_shot",
+      "name": "Trick Shot",
+      "blurb": "A parcel thrown while you are in the air pays double tips.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw",
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "trickShot",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "kai"
+    },
+    {
+      "id": "long_ball",
+      "name": "Long Ball",
+      "blurb": "Long shots pay +50% tips.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "longShot",
+          "op": "add",
+          "value": 0.5
+        }
+      ],
+      "courier": "kai"
+    },
+    {
+      "id": "homing_mail",
+      "name": "Homing Mail",
+      "blurb": "Your throws steer hard toward their recipient.",
+      "rarity": "rare",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "homing",
+          "op": "add",
+          "value": 2.4
+        }
+      ],
+      "courier": "kai"
+    },
+    {
+      "id": "pitch_perfect",
+      "name": "Pitch Perfect",
+      "blurb": "Recipients catch your Air Mail from 60% further away.",
+      "rarity": "rare",
+      "tags": [
+        "throw",
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "airMailReach",
+          "op": "mul",
+          "value": 1.6
+        }
+      ],
+      "courier": "kai"
+    },
+    {
+      "id": "good_boy",
+      "name": "Good Boy",
+      "blurb": "Pets trot 30% faster.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "petSpeed",
+          "op": "mul",
+          "value": 1.3
+        }
+      ],
+      "courier": "wilma"
+    },
+    {
+      "id": "woolly_socks",
+      "name": "Woolly Socks",
+      "blurb": "Walk 8% faster.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "walk",
+          "op": "mul",
+          "value": 1.08
+        }
+      ],
+      "courier": "wilma"
+    },
+    {
+      "id": "whistle_stop",
+      "name": "Whistle Stop",
+      "blurb": "Parcels your pets deliver on their own tip +25%.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "errandTip",
+          "op": "add",
+          "value": 0.25
+        }
+      ],
+      "courier": "wilma"
+    },
+    {
+      "id": "adoption_day",
+      "name": "Adoption Day",
+      "blurb": "Pets in the shop cost 40% less.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "petDiscount",
+          "op": "add",
+          "value": 0.4
+        }
+      ],
+      "courier": "wilma"
+    },
+    {
+      "id": "pack_leader",
+      "name": "Pack Leader",
+      "blurb": "Every pet carries one more.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "petCarry",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "courier": "wilma"
+    },
+    {
+      "id": "treat_pouch",
+      "name": "Treat Pouch",
+      "blurb": "Deliveries by your pets get +1 star.",
+      "rarity": "uncommon",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "treatPouch",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "wilma"
+    },
+    {
+      "id": "kennel",
+      "name": "Kennel",
+      "blurb": "One more pet comes along.",
+      "rarity": "uncommon",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "petSlots",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "courier": "wilma"
+    },
+    {
+      "id": "herding",
+      "name": "Herding",
+      "blurb": "Your pets fetch loose parcels lying near you.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "herding",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "wilma"
+    },
+    {
+      "id": "kind_words",
+      "name": "Kind Words",
+      "blurb": "+1 Warmth on every delivery while 3 or more pets are with you.",
+      "rarity": "rare",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "kindWords",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "courier": "wilma"
+    },
+    {
+      "id": "sheepdog_trials",
+      "name": "Sheepdog Trials",
+      "blurb": "Your pets' own deliveries count as links of your chain.",
+      "rarity": "rare",
+      "tags": [
+        "social",
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "sheepdog",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "wilma"
+    },
+    {
+      "id": "iron_grip",
+      "name": "Iron Grip",
+      "blurb": "Fragile parcels take 40% less damage.",
+      "rarity": "common",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "padding",
+          "op": "mul",
+          "value": 0.6
+        }
+      ],
+      "courier": "bruno"
+    },
+    {
+      "id": "sturdy_boots",
+      "name": "Sturdy Boots",
+      "blurb": "Hard landings never damage what you carry.",
+      "rarity": "common",
+      "tags": [
+        "carry",
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "sturdy",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "bruno"
+    },
+    {
+      "id": "shoulder_charge",
+      "name": "Shoulder Charge",
+      "blurb": "Walk straight through crowds.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "shoulder",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "bruno"
+    },
+    {
+      "id": "deadlift",
+      "name": "Deadlift",
+      "blurb": "Walk 12% faster while carrying something.",
+      "rarity": "common",
+      "tags": [
+        "carry",
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "deadlift",
+          "op": "mul",
+          "value": 1.12
+        }
+      ],
+      "courier": "bruno"
+    },
+    {
+      "id": "warm_hands",
+      "name": "Warm Hands",
+      "blurb": "Hot and cold parcels drift 40% slower.",
+      "rarity": "common",
+      "tags": [
+        "temperature",
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "drift",
+          "op": "mul",
+          "value": 0.6
+        }
+      ],
+      "courier": "bruno"
+    },
+    {
+      "id": "taller_tower",
+      "name": "Taller Tower",
+      "blurb": "+1 parcel on your stack. No cap.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "stack",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "courier": "bruno"
+    },
+    {
+      "id": "steady",
+      "name": "Steady",
+      "blurb": "Dropping the stack sets it down neatly, with no damage.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "steady",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "bruno"
+    },
+    {
+      "id": "big_mail_bonus",
+      "name": "Big Mail Bonus",
+      "blurb": "Large, heavy and two-person parcels tip ×2.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry",
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "bigMail",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "bruno"
+    },
+    {
+      "id": "forklift",
+      "name": "Forklift",
+      "blurb": "Tips +10% for each parcel on your stack when you deliver.",
+      "rarity": "rare",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "forklift",
+          "op": "add",
+          "value": 0.1
+        }
+      ],
+      "courier": "bruno"
+    },
+    {
+      "id": "removals_van",
+      "name": "Removals Van",
+      "blurb": "Two-person parcels give +2 Warmth.",
+      "rarity": "rare",
+      "tags": [
+        "carry",
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "removals",
+          "op": "add",
+          "value": 2
+        }
+      ],
+      "courier": "bruno"
+    },
+    {
+      "id": "kite_string",
+      "name": "Kite String",
+      "blurb": "Glide 20% faster.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "glideSpeed",
+          "op": "mul",
+          "value": 1.2
+        }
+      ],
+      "courier": "siri",
+      "requires": "glide"
+    },
+    {
+      "id": "featherfall",
+      "name": "Featherfall",
+      "blurb": "Hard landings never damage what you carry.",
+      "rarity": "common",
+      "tags": [
+        "movement",
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "sturdy",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "siri"
+    },
+    {
+      "id": "slipstream",
+      "name": "Slipstream",
+      "blurb": "The gale dash goes 25% further.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "dashMul",
+          "op": "mul",
+          "value": 1.25
+        }
+      ],
+      "courier": "siri"
+    },
+    {
+      "id": "high_dive",
+      "name": "High Dive",
+      "blurb": "A drop-off from 4 m or more above gets +1 star.",
+      "rarity": "common",
+      "tags": [
+        "movement",
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "highDive",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "siri"
+    },
+    {
+      "id": "updraft",
+      "name": "Updraft",
+      "blurb": "Every delivery launches you into the air.",
+      "rarity": "uncommon",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "updraft",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "siri"
+    },
+    {
+      "id": "cloud_nine",
+      "name": "Cloud Nine",
+      "blurb": "One more jump in the air.",
+      "rarity": "uncommon",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "airJumps",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "courier": "siri"
+    },
+    {
+      "id": "sky_mail",
+      "name": "Sky Mail",
+      "blurb": "Drop-offs tip +50%.",
+      "rarity": "uncommon",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "skyMail",
+          "op": "add",
+          "value": 0.5
+        }
+      ],
+      "courier": "siri"
+    },
+    {
+      "id": "hot_potato",
+      "name": "Hot Potato",
+      "blurb": "Hot and cold parcels don't drift while you move fast.",
+      "rarity": "uncommon",
+      "tags": [
+        "temperature",
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "hotPotato",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "siri"
+    },
+    {
+      "id": "express_lane",
+      "name": "Express Lane",
+      "blurb": "A delivery made in the air is always on time.",
+      "rarity": "rare",
+      "tags": [
+        "movement",
+        "temperature"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "expressLane",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "siri"
+    },
+    {
+      "id": "tailspin",
+      "name": "Tailspin",
+      "blurb": "A wall kick gives you the gale dash back.",
+      "rarity": "rare",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "tailspin",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "courier": "siri"
     }
   ],
   "synergies": [

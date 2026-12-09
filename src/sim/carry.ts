@@ -61,9 +61,13 @@ export function movementMods(
       const other = held.holder === self.id ? held.holder2 : held.holder;
       const partner = other === null ? undefined : players.find((q) => q.id === other);
       if (partner) { speedMul = Math.min(1, CARRY.duoSpeed * perks.heavy); tether = { pos: partner.pos, max: CARRY.tetherMax }; }
+      // Bruno (M18) pulls a two-person parcel alone, at a heavy parcel's pace.
+      else if (perks.duoSolo) speedMul = Math.min(1, CARRY.heavySpeed * perks.heavy);
       else speedMul = 0; // lifted one end, waiting for a partner
-    } else speedMul = Math.min(1, CARRY.heavySpeed * perks.heavy);
+    } else if (!perks.heavyFree) speedMul = Math.min(1, CARRY.heavySpeed * perks.heavy);
   }
+  // Deadlift (M18 Bruno): quicker with something in hand.
+  if (held && speedMul > 0) speedMul *= perks.deadlift;
   let jumpSpeed: number = MOVEMENT.jumpSpeed;
   for (const q of players) {
     if (q.id === self.id || !q.boosting) continue;
@@ -83,8 +87,10 @@ export function movementMods(
     sledSpeed: perks.canSled >= 1 && !heavy ? (snow || perks.sledAnywhere >= 1 ? SLED.snowSpeed : SLED.speed) : 0,
     airJump: perks.canAirJump >= 1 && !heavy, wallKick: perks.canWallKick >= 1 && !heavy, dash: perks.canDash >= 1 && !heavy,
     gustLift: gust ? DASH.gustLift : 0,
+    airJumps: Math.max(1, Math.round(perks.airJumps)), dashMul: perks.dashMul, tailspin: perks.tailspin >= 1,
   };
-  if (seconds !== undefined) {
+  // Shoulder Charge (M18 Bruno): crowds part for him.
+  if (seconds !== undefined && !perks.shoulder) {
     const c = crowdPush(self.pos, seconds, people);
     mods.push = { x: c.x, z: c.z };
     mods.solid = c.normals;

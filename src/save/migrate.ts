@@ -1,5 +1,5 @@
 import { getGear, getParcelDef, isPetKind } from '../sim/content';
-import { dayCards, festivalDefs, ROUND, type RunState } from '../sim/round';
+import { courierDefs, dayCards, festivalDefs, ROUND, type RunState } from '../sim/round';
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
 import { stampDefs } from '../sim/stamps';
 import { getLetter, getQuestDef } from '../sim/quests';
@@ -32,6 +32,13 @@ export function migrate(raw: unknown): PlayerSave {
   // v6 -> v7 (M17b): a run gains Snack pockets, the shop's event card and the treasure map. sanitizeRun fills in
   // their defaults (empty pockets, no card), so the shape is otherwise the same.
   if (r.version === 6) r = { ...r, version: 7 };
+  // v7 -> v8 (M18): a run gains a pack (Wilma's pets beyond the first) and its challenge day. A run under way
+  // gets its challenge on day 3, or on the day it has reached if that is day 4; past that it has none.
+  if (r.version === 7) {
+    const run = r.run as Raw | undefined;
+    const day = num(run?.day, 0);
+    r = { ...r, version: 8, ...(run ? { run: { ...run, pack: [], ...(day <= 4 ? { challengeDay: Math.max(3, day) } : {}) } } : {}) };
+  }
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -61,7 +68,7 @@ export function migrate(raw: unknown): PlayerSave {
   }
   const run = sanitizeRun(r.run);
   return {
-    version: 7,
+    version: 8,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -107,7 +114,7 @@ export function sanitizeRun(x: unknown): RunState | undefined {
   const next = strs(r.nextCards);
   const ev = r.event as Raw | undefined;
   return {
-    seed: r.seed >>> 0, courier: r.courier, ascension: Math.max(0, num(r.ascension, 0)),
+    seed: r.seed >>> 0, courier: courierDefs.some((c) => c.id === r.courier) ? r.courier : 'ronja', ascension: Math.max(0, num(r.ascension, 0)),
     options: { goodwill: opts.goodwill !== false, slots: opts.slots !== false },
     day, card: r.card as string, festival: r.festival as string,
     ...(next.length === 2 && next.every(isCard) ? { nextCards: [next[0]!, next[1]!] as [string, string] } : {}),
@@ -128,6 +135,8 @@ export function sanitizeRun(x: unknown): RunState | undefined {
     snacks: strs(r.snacks).filter(isSnack).slice(0, POCKETS),
     ...(ev && eventDefs.some((d) => d.id === ev.id) ? { event: { id: ev.id as NonNullable<RunState['event']>['id'], done: ev.done === true, ...(typeof ev.result === 'string' ? { result: ev.result.slice(0, 120) } : {}) } } : {}),
     ...(r.treasure === true ? { treasure: true } : {}),
+    pack: strs(r.pack).filter(isPetKind).slice(0, 5),
+    ...(typeof r.challengeDay === 'number' && r.challengeDay >= 2 && r.challengeDay <= 4 ? { challengeDay: Math.round(r.challengeDay) } : {}),
   };
 }
 

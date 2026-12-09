@@ -23,8 +23,19 @@ export interface DayCard {
 }
 export interface FestivalDef extends Omit<DayCard, 'reward' | 'gentle' | 'needs'> { target: number; bonus: number }
 
-/** A playable courier: their colour theme marks their own Stamps (play test after M17a). */
-export interface CourierDef { id: string; name: string; title: string; color: string; soft: string }
+/**
+ * A playable courier (M18): their colour theme marks their own Stamps (play test after M17a); the lines shown on
+ * the new-run card; the look and animation the renderer gives them; the pet they bring; their challenge parcel.
+ */
+export interface CourierDef {
+  id: string; name: string; title: string; color: string; soft: string; icon: string;
+  blurb: string; signature: string; drawback: string; kit: string[];
+  /** Render only (render/character.ts). */
+  look: Record<string, unknown>;
+  anim: string;
+  pet?: PetKind;
+  challenge: { parcel: string; goal: string; distance?: number; height?: number };
+}
 export const courierDefs = courierData.couriers as CourierDef[];
 export const courierTheme = (id: string | undefined): CourierDef => courierDefs.find((c) => c.id === id) ?? courierDefs[0]!;
 
@@ -96,6 +107,9 @@ export interface RunState {
   event?: { id: EventId; done: boolean; result?: string };
   /** The treasure map was taken: tomorrow has a hidden parcel. */
   treasure?: boolean;
+  /** M18: pets beyond the first (Wilma's pack), and the day of the courier's challenge parcel (2–4). */
+  pack: PetKind[];
+  challengeDay?: number;
 }
 
 export interface DaySummary { day: number; card: string; warmth: number; target: number; met: boolean; goodwill: number; coins: number; broken: number; leftover: number }
@@ -112,12 +126,21 @@ export function newRun(seed: number, options: RunOptions, courier = 'ronja', res
   const festival = festivalDefs[Math.floor(r() * festivalDefs.length)]!.id;
   const card = gentle[Math.floor(r() * gentle.length)]!.id;
   const commons = roundPool(courier, unlocked).filter((s) => s.rarity === 'common' && !s.courier);
+  // M18: the courier's own pet comes along (Wilma's corgi), and their challenge falls on a seeded day 2–4.
+  const kitPet = courierDefs.find((c) => c.id === courier)?.pet;
   return {
     seed: seed >>> 0, courier, ascension: 0, options, day: 1, card, festival, goodwill: ROUND.goodwill,
     stamps: [], skills: [], gear: [], coins: 0, score: 0, removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],
-    dawnPick: drawStamps(r, commons, 3),
+    dawnPick: drawStamps(r, commons, 3), pack: [], challengeDay: challengeDayFor(seed),
+    ...(kitPet ? { pet: kitPet } : {}),
   };
 }
+
+/** The day of a run's challenge parcel (M18): 2, 3 or 4, from the run's seed. */
+export const challengeDayFor = (seed: number): number => 2 + Math.floor(mulberry32(hashSeed(seed >>> 0, 0xc4a1))() * 3);
+
+/** Every pet a run brings (the first, then the pack). */
+export const runPets = (run: Pick<RunState, 'pet' | 'pack'>): PetKind[] => [...(run.pet ? [run.pet] : []), ...(run.pack ?? [])];
 
 /** Take the dawn pick (index into `dawnPick`; -1 skips it). */
 export function takeDawnPick(run: RunState, index: number): void {
@@ -145,6 +168,7 @@ export function roundDay(run: RunState): RoundDay {
     ...(c.tipMul ? { tipMul: c.tipMul } : {}),
     ...(c.warmthMul ? { warmthMul: c.warmthMul } : {}),
     ...(run.treasure ? { treasure: true } : {}),
+    ...(run.challengeDay === run.day && run.day < ROUND.days ? { challenge: run.courier } : {}),
   };
 }
 
@@ -153,7 +177,7 @@ export function roundPlanOptions(run: RunState, restored: readonly string[] = []
   const c = getCard(run.day >= ROUND.days ? run.festival : run.card);
   return {
     seed: daySeed(run), players: 1, dayNumber: run.day, restored, lateMail: run.lateMail, weather: c.weather, event: c.event,
-    pets: run.pet ? [{ owner: 0, kind: run.pet }] : [], round: roundDay(run),
+    pets: runPets(run).slice(0, Math.max(1, runPerks(run).petSlots)).map((kind) => ({ owner: 0, kind })), round: roundDay(run),
   };
 }
 
@@ -242,12 +266,14 @@ export function skillsFor(run: RunState): string[] {
 /** The shop's stock for today's visit (seeded by day and reroll count; rarer Stamps later in the round). */
 export function shopStock(run: RunState, unlocked: readonly string[] = []): ShopItem[] {
   const r = rngFor(run, 0x5409, run.day, run.rerollCount);
-  const items: ShopItem[] = drawStamps(r, roundPool(run.courier, unlocked), 3, 1 + 0.35 * (run.day - 1)).map((id) => ({ kind: 'stamp', id, price: stampPrice(id) }));
+  const k = runPerks(run);
+  const items: ShopItem[] = drawStamps(r, roundPool(run.courier, unlocked, k), 3, 1 + 0.35 * (run.day - 1)).map((id) => ({ kind: 'stamp', id, price: stampPrice(id) }));
   const skills = skillsFor(run);
   if (skills.length) items.push({ kind: 'skill', id: skills[Math.floor(r() * skills.length)]!, price: PRICES.skill });
-  const pets = petDefs.filter((p) => p.id !== run.pet);
+  // A courier with room in their pack (Wilma, M18) may be offered one they have; Adoption Day makes it cheaper.
+  const pets = petDefs.filter((p) => k.petSlots > 1 || p.id !== run.pet);
   const pet = pets[Math.floor(r() * pets.length)];
-  if (pet) items.push({ kind: 'pet', id: pet.id, price: Math.max(PRICES.pet, roundTo5(pet.cost / 20)) });
+  if (pet) items.push({ kind: 'pet', id: pet.id, price: roundTo5(Math.max(PRICES.pet, roundTo5(pet.cost / 20)) * Math.max(0.2, 1 - k.petDiscount)) });
   const gear = gearDefs.filter((g) => !run.gear.includes(g.id));
   const g = gear[Math.floor(r() * gear.length)];
   if (g) items.push({ kind: 'gear', id: g.id, price: Math.max(PRICES.gear, roundTo5(g.cost / 15)) });
@@ -279,9 +305,17 @@ export function buy(run: RunState, i: number): boolean {
   if (item.kind === 'stamp') run.stamps.push(item.id);
   else if (item.kind === 'snack') run.snacks.push(item.id);
   else if (item.kind === 'skill') run.skills.push(item.id);
-  else if (item.kind === 'pet') run.pet = item.id as PetKind;
+  else if (item.kind === 'pet') addPet(run, item.id as PetKind);
   else run.gear.push(item.id);
   return true;
+}
+
+/** A new pet joins: into the pack while there is a slot (Wilma, M18), otherwise it replaces the pet. */
+export function addPet(run: RunState, kind: PetKind): void {
+  const slots = runPerks(run).petSlots;
+  if (!run.pet) run.pet = kind;
+  else if (runPets(run).length < slots) (run.pack ??= []).push(kind);
+  else run.pet = kind;
 }
 
 export const rerollPrice = (run: RunState): number => PRICES.reroll + PRICES.rerollStep * run.rerollCount;
@@ -357,7 +391,7 @@ export function eventChoices(run: RunState): { choice: EventChoice; ok: boolean 
   if (ev.id === 'fortune') out.push({ choice: 'pay', ok: run.coins >= (def.cost ?? 15) && Boolean(run.nextCards) });
   else if (ev.id === 'market') out.push({ choice: 'trade', ok: tradeable(run, true).length > 0 });
   else if (ev.id === 'collector') out.push({ choice: 'sell', ok: tradeable(run).length > 0 });
-  else if (ev.id === 'stray') out.push({ choice: 'adopt', ok: petDefs.some((p) => p.id !== run.pet) }, { choice: 'feed', ok: run.snacks.length < POCKETS });
+  else if (ev.id === 'stray') out.push({ choice: 'adopt', ok: runPerks(run).petSlots > 1 || petDefs.some((p) => p.id !== run.pet) }, { choice: 'feed', ok: run.snacks.length < POCKETS });
   else if (ev.id === 'sauna') out.push({ choice: 'bet', ok: run.coins >= (def.bet ?? 20) });
   else if (ev.id === 'treasure') out.push({ choice: 'take', ok: true });
   out.push({ choice: 'leave', ok: true });
@@ -383,7 +417,7 @@ export function answerEvent(run: RunState, choice: EventChoice, stamp?: string, 
     const i = stamp ? run.stamps.indexOf(stamp) : -1;
     if (i < 0 || !tradeable(run, true).includes(stamp!)) return false;
     const up = RARER[getStampDef(stamp!).rarity as 'common' | 'uncommon'];
-    const pool = roundPool(run.courier, unlocked).filter((d) => d.rarity === up && !d.innate && !d.skill && d.id !== stamp);
+    const pool = roundPool(run.courier, unlocked, runPerks(run)).filter((d) => d.rarity === up && !d.innate && !d.skill && d.id !== stamp);
     if (!pool.length) return false;
     const got = pool[Math.floor(r() * pool.length)]!;
     run.stamps.splice(i, 1, got.id);
@@ -396,9 +430,9 @@ export function answerEvent(run: RunState, choice: EventChoice, stamp?: string, 
     run.coins += price;
     result = `Sold for ${price} coins.`;
   } else if (choice === 'adopt') {
-    const pets = petDefs.filter((p) => p.id !== run.pet);
+    const pets = petDefs.filter((p) => runPerks(run).petSlots > 1 || p.id !== run.pet);
     const pet = pets[Math.floor(r() * pets.length)]!;
-    run.pet = pet.id;
+    addPet(run, pet.id);
     result = `A new friend: ${pet.name}.`;
   } else if (choice === 'feed') {
     run.snacks.push('bun');
