@@ -1,3 +1,4 @@
+import { stampSvg } from './stampart';
 import { pageTurn } from './audio';
 import { COIN, icon } from './icons';
 import type { Device } from '../input';
@@ -362,7 +363,7 @@ export class Hud {
       const keys = device === 'gamepad' ? ['◀', '▲', '▶'] : ['1', '2', '3'];
       this.set(this.draft, 'draft', `<div class="title">Pick a ${getStampDef(draft.offers[0]!).keepsake ? 'Keepsake' : 'Stamp'}${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
         const d = getStampDef(id);
-        return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}"><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
+        return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}"><div class="art">${stampSvg(d, 64)}</div><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
       }).join('') + (p!.courier ? `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
       this.draft.style.display = 'flex';
     } else this.draft.style.display = 'none';
@@ -378,7 +379,7 @@ export class Hud {
       this.combosSeen = new Set([...(this.combosSeen ?? []), ...combos.map((c) => c.id)]);
     }
     const syn = [...activeSynergies(mine), ...combos].map((s) => `<span class="syn">${s.name}</span>`).join('');
-    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}" title="${getStampDef(id).blurb}">${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
+    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}" title="${getStampDef(id).blurb}">${stampSvg(id, 18)} ${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
     this.stampBar.style.display = mine.length && playing ? 'block' : 'none';
     this.set(this.bookChip, 'book', `${icon('book')} ${mine.length}`);
     this.bookChip.style.display = mine.length && playing ? 'block' : 'none';

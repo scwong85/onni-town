@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-09 — Graphics PR 5: Stamp art I
+Stamps look like postage stamps.
+- **The frame** is generated (`src/ui/stampart.ts`):
+  - a perforated edge, and paper coloured by rarity: cream, pale blue, warm gold, or purple foil with a slow shimmer for legendaries;
+  - the picture on a background chosen by tag: sky (movement), parcel (carry), field (throw), hearth (temperature) or town (social);
+  - the value in pages, and a country line: ONNI POST, or the courier's name on their colour band;
+  - marks: the courier's initial, a RANK SKILL ribbon, a heart corner, a Keepsake's wax seal, a rarity gem;
+  - at chip size, the picture alone with a rarity rim.
+- **The pictures** are our own SVG drawings in one sprite (`src/assets/stamps/glyphs.svg`), 64×64 each, ink line and flat palette fills:
+  - 31 Stamps: every general common and uncommon, the general rares and heart Stamps, and the four skills;
+  - 5 tag fallbacks, used by any Stamp without its own picture yet (the courier sets, Keepsakes and legendaries come in PR 6).
+  
+  Each Stamp names its picture in `stamps.json` (`"art": {"glyph": …}`).
+- **Where they show:**
+  - the dawn pick, event and round-end unlock cards, and the shop's Stamp items (96 px);
+  - the in-day draft cards (64 px, 40 px on a phone);
+  - the book chips in the HUD, the briefing and the Keepsake shelf, and the shop's book list (18–28 px).
+- **Reduce motion** stops the legendary shimmer.
+- **`?gallery=stamps`** (DEV and E2E builds) lays out every Stamp by group, marks the fallbacks, and shows the three sizes.
+- **Tests:**
+  - New `tests/stampart.test.ts`:
+    - the sprite is well formed, and every `art.glyph` exists in it;
+    - every general common and uncommon and every skill has its own picture;
+    - fallbacks work;
+    - every Stamp renders balanced markup at every size, with the right marks;
+    - the markup is stable, so the HUD's cache holds.
+  - New e2e tests check the gallery (103 Stamps, the sprite in the page) and art on the dawn cards and the briefing chips. A phone test checks the draft cards carry art and stay in the top part of the screen.
+
 ## 2026-12-09 — Graphics PR 4: UI foundation
 The menus and HUD share one look, the "post office" theme.
 - **Font:** headings, buttons and numbers use Fredoka, a rounded display font (SIL OFL 1.1, self-hosted, two Latin weights, 32 KB). Body text stays `system-ui`.

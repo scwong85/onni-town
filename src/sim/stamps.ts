@@ -24,6 +24,8 @@ export interface StampDef {
   needs?: PerkStat;
   /** M19b: a Stamp+ (Veikko's workbench), stored as `id+`. */
   plus?: boolean;
+  /** Graphics PR 5: the picture on the stamp (UI only; the sim never reads it). */
+  art?: { glyph: string; bg?: 'sky' | 'parcel' | 'field' | 'hearth' | 'town' | 'night'; tint?: string };
   effects: StampEffect[];
 }
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';

@@ -23,6 +23,7 @@ Play-test 2: townsfolk faces, hair styles and figures (`src/render/face.ts`) are
 ## Fonts and UI art (graphics PR 4)
 - **Fredoka** (`src/assets/fonts/fredoka-500.woff2`, `fredoka-700.woff2`; Latin subset from [Fontsource](https://fontsource.org/fonts/fredoka)), © 2016 The Fredoka Project Authors, [SIL Open Font License 1.1](src/assets/fonts/OFL.txt). Used for headings, buttons and numbers.
 - UI icons (`src/ui/icons.ts`): our own SVG drawings.
+- Stamp art: our own SVG (`src/assets/stamps/glyphs.svg`); frames generated in `src/ui/stampart.ts`.
 
 ## Audio
 Sound effects (jingles, the stamp, coin ticks, the chain's "aww", the recipients' squeaks, meows and cello phrase), the sea waves, gull calls and the ×2.0 chain shaker are synthesised at runtime with the Web Audio API in `src/ui/audio.ts`. So are the UI sounds (graphics PR 4: tick, tap, back, page turn, coin spend, Stamp pick).

@@ -1728,3 +1728,45 @@ describe('Graphics PR 4: the UI foundation', () => {
     await phone.close();
   });
 });
+
+describe('Graphics PR 5: Stamp art', () => {
+  it('?gallery=stamps lays out every Stamp; dawn, draft and book chips show the pictures', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=25&gallery=stamps`);
+    await page.waitForSelector('#stamp-gallery');
+    const g = await page.evaluate(() => ({
+      figs: document.querySelectorAll('#stamp-gallery figure[data-stamp]').length,
+      sprite: Boolean(document.getElementById('g-tailwind')),
+      size: (() => { const s = document.querySelector('[data-stamp="tailwind"] svg')!.getBoundingClientRect(); return [Math.round(s.width), Math.round(s.height)]; })(),
+    }));
+    expect(g.figs).toBe(103);
+    expect(g.sprite).toBe(true);
+    expect(g.size).toEqual([96, 115]);
+    await snap(page, '43-stamp-gallery');
+    // The dawn pick shows each Stamp as a stamp.
+    await page.goto(`${BASE}?seed=3&day=25`);
+    await page.waitForSelector('#title');
+    await page.click('#new-run');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    expect(await page.$$eval('#dawn .stamp svg.stampart', (s) => s.length)).toBeGreaterThanOrEqual(3);
+    await snap(page, '44-dawn-art');
+    await page.click('#dawn-0');
+    await page.waitForSelector('#briefing');
+    expect(await page.$$eval('#brief-book .chip svg.stampart', (s) => s.length)).toBe(1);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('the in-day draft cards carry their stamp, on a phone too', async () => {
+    const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const page = await phone.newPage();
+    await page.goto(`${BASE}?seed=12&day=60&touch=1&mode=endless`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.tap('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"] svg.stampart', { state: 'visible' });
+    const box = await (await page.$('#draft'))!.boundingBox();
+    expect(box!.y + box!.height).toBeLessThan(390 * 0.62); // the pick stays in the top part of the screen
+    await snap(page, '45-phone-draft-art');
+    await phone.close();
+  });
+});

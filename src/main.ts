@@ -20,7 +20,7 @@ import { getParcelDef, parcelDefs } from './sim/content';
 import { DAY_SECONDS, dayFraction, isGoldenHour } from './sim/day';
 import { EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
-import { hashSeed, MAX_RANK, perksFor } from './sim/stamps';
+import { hashSeed, MAX_RANK, perksFor, stampDefs } from './sim/stamps';
 import type { ViewState } from './sim/view';
 import { level as baseLevel, regionAt } from './sim/level';
 import { createWorld, perksOf, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
@@ -30,6 +30,7 @@ import { reactionFor } from './ui/reactions';
 import { Hud } from './ui/hud';
 import { showEvening, showMorning, showNotice, showResults, type MorningUi } from './ui/screens';
 import { injectStyles } from './ui/styles';
+import { showStampGallery } from './ui/stampart';
 import { buzz, installUiSounds, lastBuzz, setHaptics } from './ui/feel';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
@@ -68,6 +69,8 @@ const transportOpts = () => ({ net: netKind, latencyMs, jitterMs });
 async function boot() {
   injectStyles();
   installUiSounds();
+  // Graphics PR 5: ?gallery=stamps (DEV and E2E builds) lays every Stamp out for review, over the game.
+  if ((import.meta.env.DEV || import.meta.env.VITE_E2E) && new URLSearchParams(location.search).get('gallery') === 'stamps') showStampGallery(stampDefs);
   await initPhysics();
 
   let save: PlayerSave = loadSave();
