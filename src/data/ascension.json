@@ -1,0 +1,21 @@
+{
+  "max": 15,
+  "scorePerLevel": 0.05,
+  "levels": [
+    { "level": 1, "rule": "targets", "value": 1.1, "name": "Busy town", "blurb": "Day targets +10%." },
+    { "level": 2, "rule": "prices", "value": 1.1, "name": "Dear stamps", "blurb": "Shop prices +10%." },
+    { "level": 3, "rule": "tiers", "value": 1, "name": "Tricky mail", "blurb": "Parcels are a tier harder." },
+    { "level": 4, "rule": "goodwill", "value": 8, "name": "Wary town", "blurb": "Goodwill starts at 8." },
+    { "level": 5, "rule": "due", "value": 0.8, "name": "In a hurry", "blurb": "Due times 20% shorter, and more parcels are due." },
+    { "level": 6, "rule": "drift", "value": 1.25, "name": "Fickle weather", "blurb": "Hot and cold parcels drift 25% faster." },
+    { "level": 7, "rule": "festivals", "value": 1, "name": "Grand Festivals", "blurb": "Lighthouse Night joins the Festivals." },
+    { "level": 8, "rule": "shopStamps", "value": 2, "name": "Thin stock", "blurb": "The shop shows 2 Stamps, not 3." },
+    { "level": 9, "rule": "hardCards", "value": 1, "name": "Rough days", "blurb": "No gentle first day; tomorrow's cards are the hard ones." },
+    { "level": 10, "rule": "noDawn", "value": 1, "name": "Cold start", "blurb": "No Stamp pick at dawn." },
+    { "level": 11, "rule": "damage", "value": 1.5, "name": "Butterfingers", "blurb": "Parcels take 50% more damage." },
+    { "level": 12, "rule": "escape", "value": 2, "name": "Restless", "blurb": "Alive parcels wriggle free twice as often." },
+    { "level": 13, "rule": "missCost", "value": 4, "name": "Hard to please", "blurb": "A missed target costs 4 Goodwill." },
+    { "level": 14, "rule": "leftover", "value": 2, "name": "Long memories", "blurb": "Mail left waiting at sunset costs double Goodwill." },
+    { "level": 15, "rule": "festivalTarget", "value": 1.2, "name": "The big day", "blurb": "Festival targets +20%." }
+  ]
+}

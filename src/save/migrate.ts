@@ -1,9 +1,10 @@
 import { getGear, getParcelDef, isPetKind } from '../sim/content';
 import { courierDefs, dayCards, festivalDefs, ROUND, type RunState } from '../sim/round';
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
-import { stampDefs } from '../sim/stamps';
+import { comboDefs, stampDefs, STAMP_LOCKS } from '../sim/stamps';
 import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
+import { MAX_ASCENSION } from '../sim/ascension';
 import { freshSave, SAVE_VERSION, type PlayerSave } from './types';
 
 type Raw = Record<string, unknown>;
@@ -39,6 +40,18 @@ export function migrate(raw: unknown): PlayerSave {
     const day = num(run?.day, 0);
     r = { ...r, version: 8, ...(run ? { run: { ...run, pack: [], ...(day <= 4 ? { challengeDay: Math.max(3, day) } : {}) } } : {}) };
   }
+  // v8 -> v9 (M19a): most rare Stamps are now unlocked by finishing rounds. A courier who has finished one
+  // already keeps them all; a run gains its book pages (no Bookbinding yet, deliveries counted from now).
+  if (r.version === 8) {
+    const stats = (r.stats ?? {}) as Raw;
+    const meta = (r.meta ?? {}) as Raw;
+    const grant = num(stats.rounds, 0) > 0 ? Object.values(STAMP_LOCKS).flat() : [];
+    const run = r.run as Raw | undefined;
+    r = {
+      ...r, version: 9, meta: { ...meta, combos: [], stampsUnlocked: [...new Set([...strs(meta.stampsUnlocked), ...grant])] },
+      ...(run ? { run: { ...run, bindings: 0, delivered: 0 } } : {}),
+    };
+  }
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -68,7 +81,7 @@ export function migrate(raw: unknown): PlayerSave {
   }
   const run = sanitizeRun(r.run);
   return {
-    version: 8,
+    version: 9,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -88,7 +101,8 @@ export function migrate(raw: unknown): PlayerSave {
         : [],
     },
     stats: { days: num(stats.days, 0), deliveries: num(stats.deliveries, 0), stars: num(stats.stars, 0), rounds: num(stats.rounds, 0) },
-    meta: { postStamps: Math.max(0, num(meta.postStamps, 0)), stampsUnlocked: strs(meta.stampsUnlocked).filter(isStamp), couriers },
+    meta: { postStamps: Math.max(0, num(meta.postStamps, 0)), stampsUnlocked: [...new Set(strs(meta.stampsUnlocked).filter(isStamp))], couriers,
+      combos: [...new Set(strs(meta.combos).filter((id) => comboDefs.some((c) => c.id === id)))] },
     album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals) },
     ...(run ? { run } : {}),
     ...(r.notice === 'fresh' ? { notice: 'fresh' as const } : {}),
@@ -109,12 +123,12 @@ export function sanitizeRun(x: unknown): RunState | undefined {
   if (day < 1 || day > ROUND.days) return undefined;
   const items = (xs: unknown) => (Array.isArray(xs) ? (xs as Raw[]) : []);
   const shop = r.shop as Raw | undefined;
-  const stock = items(shop?.stock).filter((i) => ['stamp', 'skill', 'pet', 'gear', 'snack'].includes(i.kind as string) && typeof i.id === 'string' && typeof i.price === 'number')
+  const stock = items(shop?.stock).filter((i) => ['stamp', 'skill', 'pet', 'gear', 'snack', 'binding'].includes(i.kind as string) && typeof i.id === 'string' && typeof i.price === 'number')
     .map((i) => ({ kind: i.kind as 'stamp', id: i.id as string, price: i.price as number }));
   const next = strs(r.nextCards);
   const ev = r.event as Raw | undefined;
   return {
-    seed: r.seed >>> 0, courier: courierDefs.some((c) => c.id === r.courier) ? r.courier : 'ronja', ascension: Math.max(0, num(r.ascension, 0)),
+    seed: r.seed >>> 0, courier: courierDefs.some((c) => c.id === r.courier) ? r.courier : 'ronja', ascension: Math.max(0, Math.min(MAX_ASCENSION, Math.round(num(r.ascension, 0)))),
     options: { goodwill: opts.goodwill !== false, slots: opts.slots !== false },
     day, card: r.card as string, festival: r.festival as string,
     ...(next.length === 2 && next.every(isCard) ? { nextCards: [next[0]!, next[1]!] as [string, string] } : {}),
@@ -137,6 +151,7 @@ export function sanitizeRun(x: unknown): RunState | undefined {
     ...(r.treasure === true ? { treasure: true } : {}),
     pack: strs(r.pack).filter(isPetKind).slice(0, 5),
     ...(typeof r.challengeDay === 'number' && r.challengeDay >= 2 && r.challengeDay <= 4 ? { challengeDay: Math.round(r.challengeDay) } : {}),
+    bindings: Math.max(0, Math.min(20, Math.round(num(r.bindings, 0)))), delivered: Math.max(0, Math.round(num(r.delivered, 0))),
   };
 }
 

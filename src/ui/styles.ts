@@ -45,6 +45,9 @@ const CSS = `
 #draft .n { display:inline; font-weight:700; } #draft .tags { font-size:11px; opacity:.6; margin-top:4px; }
 #stamps { left:12px; top:12px; z-index:10; max-width:24vw; display:none; }
 #stamps .chip, #stamps .syn { display:inline-block; background:var(--card); border-radius:10px; padding:2px 9px; margin:0 4px 4px 0; font-size:13px; }
+.pips { white-space:nowrap; } .pips .pip { display:inline-block; width:8px; height:8px; margin:0 1px; border-radius:2px; background:#d6d9df; vertical-align:middle; }
+.pips .pip.on { background:var(--courier, #e07a5f); } .pips .pip.over { box-shadow:inset 0 0 0 2px #c0392b; }
+.asc-levels { display:flex; flex-wrap:wrap; gap:4px; align-items:center; } #asc-rules { font-size:13px; margin:6px 0; max-height:9em; overflow:auto; }
 #stamps .chip.shared { box-shadow:inset 0 0 0 2px #6fa8dc; } #stamps .syn { background:#ffd9a0; font-weight:600; }
 #toast { left:50%; top:12px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; z-index:13; opacity:0; transition:opacity .4s; pointer-events:none; max-width:min(420px,48vw); text-align:center; font-size:14px; }
 #toast.show { opacity:1; } body.round #toast { top:48px; }

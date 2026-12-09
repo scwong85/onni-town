@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-09 — M19a Ascension and unlocks
+Plan `docs/plans/M19-ascension.md` (with an "As built" section). Answers from review: a book of pages instead of fixed slots, the clock stops in dialogue, M19 split in two, most rares locked until rounds are finished, A1–A15 as drafted (to revisit in balancing).
+
+**Ascension A0–A15, per courier.** A win at the highest level a courier has open opens the next. Each level adds one lasting rule (data in `src/data/ascension.json`):
+- A1 targets +10%; A2 shop prices +10%; A3 parcels a tier harder; A4 Goodwill starts at 8; A5 due times 20% shorter, and more parcels are due.
+- A6 hot and cold drift faster; A7 Lighthouse Night joins the Festivals; A8 two Stamps in the shop; A9 harder day cards, from day 1; A10 no dawn pick.
+- A11 parcels take 50% more damage; A12 live parcels wriggle free twice as fast; A13 a missed target costs 4 Goodwill; A14 mail left waiting costs double; A15 Festival targets +20%.
+- The final score is +5% per level. The new-run screen has a level picker with the rules in force. The briefing shows "A5".
+
+**The Stamp book has pages** (asked at review, replacing the 8 slots). A common Stamp takes 1 page, an uncommon 2 and a rare 3; signatures and skills take none.
+- The book starts with 6 pages.
+- **Bookbinding**, a shop skill, adds 2 pages (60 coins, +30 each time, one a visit).
+- Every 6 deliveries in a round add a page.
+- Pips show the pages used, and an over-full book must lose Stamps (free) before the next day.
+
+**Rare Stamps to unlock.** 12 rares start locked: 6 common ones and each courier's best one or two.
+- Every finished round unlocks the next common rare, and a win unlocks the courier's next.
+- A courier's challenge may offer their next locked rare early; kept in the book to the round's end, it stays unlocked.
+- The round end shows what opened.
+
+**Courier masteries:** 3 of a courier's own Stamps give a set bonus (Postmistress, Golden Arm, Top Dog, Immovable, Cloud Walker).
+
+**Tier-2 tag sets:** 5 Stamps of one tag give a second set bonus (Jet Stream, Pack Mule, Toast of the Town, Thermos, Sharpshooter).
+
+**10 hidden combos** of two Stamps each. A combo shows as a toast when it is found and is recorded in the save.
+
+**The clock stops in dialogue** in solo: the town, the mail and the day wait. Co-op keeps running.
+
+**Lighthouse Night** (A7+): a Festival of lighthouse parcels only, with two new parcels (Lens case, Keeper's supper) and models for them.
+
+**Save v9:** `meta.combos`, and a run's `bindings` and `delivered`. A v8 save that has finished a round gets every locked rare, so nobody loses Stamps they had.
+
 ## 2026-12-09 — M18 Couriers
 Plan `docs/plans/M18-couriers.md` (with an "As built" section). Agreed before planning: all five couriers are open from the start, the milestone is built and merged in one go, and balancing comes after everything is in.
 

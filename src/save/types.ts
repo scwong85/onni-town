@@ -12,11 +12,11 @@ export interface Album {
 
 /**
  * A courier's progress, kept in this browser (DESIGN.md "Saves"). Town restoration matters when this player hosts.
- * Save v6 (M17): rounds are the game. v7 (M17b): Snacks, events, treasure. v8 (M18): the run's pet pack and challenge day. `meta`, `album` and `run` are new; rank, Warmth, Coins, gear, pets, quests
+ * Save v6 (M17): rounds are the game. v7 (M17b): Snacks, events, treasure. v8 (M18): the run's pet pack and challenge day. v9 (M19a): combos found, the run's book pages. `meta`, `album` and `run` are new; rank, Warmth, Coins, gear, pets, quests
  * and the town's day stay for the endless day reached by URL (co-op links, fixed test days).
  */
 export interface PlayerSave {
-  version: 8;
+  version: 9;
   name: string;
   /** 1 Trainee, 2 Courier (glide), 3 Senior Courier (kick-sled), 4 Postmaster's Pick (double jump, wall kick), 5 Wind Rider (gale dash). */
   rank: number;
@@ -44,7 +44,7 @@ export interface PlayerSave {
   };
   stats: { days: number; deliveries: number; stars: number; rounds: number };
   /** M17: the meta between rounds. Restored places are `town.restored`; friendship and cosmetics stay where they were. */
-  meta: { postStamps: number; stampsUnlocked: string[]; couriers: Record<string, CourierRecord> };
+  meta: { postStamps: number; stampsUnlocked: string[]; couriers: Record<string, CourierRecord>; combos: string[] };
   album: Album;
   /** The round in progress (saved at each dawn and each shop visit). */
   run?: RunState;
@@ -52,11 +52,11 @@ export interface PlayerSave {
   notice?: 'fresh';
 }
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 export const SAVE_KEY = 'onni.save';
 
 export const freshSave = (name = 'Courier'): PlayerSave => ({
-  version: 8, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+  version: 9, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
   cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
-  meta: { postStamps: 0, stampsUnlocked: [], couriers: {} }, album: { parcels: {}, cards: [], festivals: [] },
+  meta: { postStamps: 0, stampsUnlocked: [], couriers: {}, combos: [] }, album: { parcels: {}, cards: [], festivals: [] },
 });

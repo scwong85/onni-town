@@ -259,3 +259,20 @@ They join the pool from M17b:
 3. **Ascension rules:** is the A1–A15 list the right kind of difficulty? Any you'd drop? A5 replaces the design's "recipients wander", which black seals use instead.
 4. **Score multiplier** for ascension (+5% per level): yes or no?
 5. **Stamp+ upgrades** (Veikko's workbench): in M19b, or leave them out with the chain-lock parcel?
+
+---
+
+## As built (M19a)
+
+Built as planned, with these differences:
+
+- **A11** is "parcels take 50% more damage", not "an extra trait on each parcel". Parcels have no per-instance traits, so an extra trait would have meant a new parcel field and new rules in many places. The damage multiplier keeps the level's intent (more care needed) with one line in the sim.
+- **Rares open from the start:** Sled Season, Sweet Talk, Wax On, and each courier's first rare. The plan said Wax On, Franking and Sea Legs. Franking and Sea Legs are now the first two common unlocks, so a new save gets them after one or two rounds.
+- **Wax On's heart gate is gone.** The lock list covers it, and `roundPool` checks `isLocked` instead of hearts.
+- **Unlocks reach a round** as `stamp:` ids in the profile's unlocks, as heart Stamps already did. Nothing new crosses the network.
+- **Combos are recorded at the round end**, from the final book, not the moment they are found. The HUD still toasts when one is found in play.
+- **Bookbinding** shows only with the page limit on (the "Book pages" option). With "Unlimited", there are no pages to bind.
+- **Selling a Stamp** at an event pays the base price; the A2 price rise applies to buying only.
+- **A3's tier shift:** each tier's weight moves up one tier, and the top tier keeps its own as well, so the total weight stays the same.
+- **A5** also adds 0.1 to the day's share of parcels that are due, capped at 0.9.
+- **Lighthouse Night** uses only its six parcels, ignoring their usual weights and gates. It has no two-person parcels.
