@@ -2,7 +2,14 @@
 
 The fourth roguelite milestone (`runs-and-couriers.md` sections 2.4, 4, 5b and 9). It gives the couriers a ladder to climb (A0–A15) and gives runs reasons to differ: locked rares to unlock, sets and hidden combos to find, Keepsakes, legendaries and borrowed Stamps.
 
-**This is a plan for review.** Nothing is built yet. Numbers are first guesses for the balancing pass that follows.
+**Reviewed (2026-12-09).** Numbers are first guesses for the balancing pass that follows.
+
+**Agreed at review:**
+- Split into M19a and M19b.
+- Lock most rares; finishing rounds opens them.
+- A1–A15 as listed; they can be revised in balancing.
+- Stamp+ upgrades are in (M19b).
+- **New from review:** the Stamp book's fixed slots become page costs (section 6b), and the day clock stops while a dialogue is open (section 6c).
 
 It is too big for one milestone, so it is split like M17:
 - **M19a:** the ladder and the unlocks.
@@ -96,6 +103,29 @@ Pairs of Stamps that together switch on a bonus. Nothing tells you about them un
   - Good Boy + Iron Grip → **Tug of War**: the goat pulls two-person parcels at full speed.
 - The full list goes in `stamps.json` as `combos: [{ id, name, needs: [a, b], effects, blurb }]`. It is pure data, applied in `perksFor` like the synergies.
 
+## 6b. Book pages (replaces the fixed 8 slots)
+
+Asked at review: instead of "8 Stamps of any kind", each Stamp costs pages to keep in the book, and the book grows during the round.
+- **Page costs:** common 1, uncommon 2, rare 3; legendary 4 (M19b). A Stamp+ costs one page more than its Stamp.
+  - Signatures, skills and Keepsakes cost nothing.
+- **The book starts with 6 pages.**
+- **It grows two ways:**
+  - **Bookbinding (a shop skill):** +2 pages. One a visit. 60 coins, then 30 more each time.
+  - **Deliveries:** every 6 deliveries in the round add a page. The HUD shows the next page filling.
+  - The existing `slots` perk (Stamps that add room) adds pages.
+- **Over the limit:** as now. An in-day pick may go over, and the shop asks you to take Stamps out (free) before the next day.
+- **The run option** "8 slots / Unlimited" becomes "Book pages / Unlimited".
+- **The book shows** "7 of 9 pages", and each Stamp shows its cost as page pips (▮▮).
+- **Save:** the run gains `pages` (pages earned so far) and `delivered` (deliveries this round).
+
+## 6c. The clock stops in a dialogue
+
+Asked at review: while a chat or a hand-over dialogue is open, the day doesn't run.
+- **In solo,** while the courier is in a dialogue, the world doesn't step:
+  - the clock, due times, the chain timer, temperature drift, mail arrivals, happenings and townsfolk all wait;
+  - the dialogue itself still advances with Interact.
+- **In co-op,** the clock runs as now. Pausing a shared world for one player's chat would stop everyone's day.
+
 ## 6. Flow and UI (M19a)
 
 - **New run:** the ascension picker and the rules in force. The courier card shows the highest level opened.
@@ -107,6 +137,7 @@ Pairs of Stamps that together switch on a bonus. Nothing tells you about them un
 ## 7. Save v9 (M19a)
 
 - `meta.combos: string[]` (found combos).
+- The run gains `pages` and `delivered` (section 6b). Old runs get 6 + the slots they had over 6, so nobody's book shrinks.
 - `meta.couriers[c].ascension` keeps its name but means "highest level opened". Old saves keep their value: wins so far counted as levels.
 - `meta.stampsUnlocked` gains the rares that were open before (none were locked), so nobody loses what they had.
   - The migration from v8 adds all rares for any save with a finished round.
@@ -123,6 +154,8 @@ Pairs of Stamps that together switch on a bonus. Nothing tells you about them un
   - the `locked` filter;
   - each mastery and tier-2 set switches on at the right count;
   - combos switch on with both Stamps and are recorded once;
+  - page costs, Bookbinding, pages from deliveries, and over-the-limit removal;
+  - the clock stops in a solo dialogue and runs in co-op;
   - the v8 → v9 migration.
 - **Playwright:** the picker starts an A2 run and the briefing shows A2; a round end lists what opened.
 
@@ -219,7 +252,7 @@ They join the pool from M17b:
 - **Kai's Ricochet and Juggler, Siri's Rooftop Route:** they need level work.
 - **Balancing:** after M19 (the user's plan). The ascension numbers above are placeholders for it.
 
-## Questions for review
+## Questions for review (answered above)
 
 1. **Split** into M19a (ladder, unlocks, sets, combos) and M19b (black seals, Keepsakes, legendaries, badges, events)? (Proposed: yes.)
 2. **Locking rares:** lock most rares on new saves, as above? Or keep everything open and unlock only courier rares, or nothing?
