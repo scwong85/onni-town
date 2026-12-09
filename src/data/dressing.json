@@ -1,0 +1,12 @@
+{
+  "_comment": "Render-only dressing placed by data (graphics PR 2). lanterns: Lantern night's extra lamps [x, y, z], on land beside the paths (tests/placement.test.ts). wallLanterns: lanterns fixed to the canal-side house backs [x, y, z, yaw degrees], lit at dusk, no collider. blocks: skins for the two grey-box blocks in the harbour (level box index -> look).",
+  "lanterns": [
+    [-35, 0, -39.7], [-25, 0, -39.7], [-15, 0, -39.7], [-5, 0, -39.7], [5, 0, -39.7], [15, 0, -39.7], [25, 0, -39.7], [35, 0, -39.7],
+    [-53, 0, -7.1], [-59, 0, -7.1], [-53, 0, -62.4], [-59, 0, -62.4]
+  ],
+  "wallLanterns": [
+    [-42, 2.4, -21.3, 180], [-34, 2.4, -21.25, 180], [-25.5, 2.4, -21.3, 180], [-17.5, 2.4, -21.3, 180], [0, 2.4, -20.25, 180],
+    [12.5, 2.4, -21.4, 180], [25, 2.4, -21.3, 180], [34, 2.4, -21.3, 180], [43, 2.4, -21.25, 180]
+  ],
+  "blocks": { "6": "woodpile", "7": "haybales" }
+}

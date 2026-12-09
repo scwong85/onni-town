@@ -54,6 +54,8 @@ export interface District {
   walls: Zone[];
   /** Gate markers on the paths in (x, y, z, rotation in degrees, optional width: a row of barriers). */
   gates: [number, number, number, number, number?][];
+  /** A sign for each gate (x, y, z, rotation in degrees), on the approach side beside the way in (graphics PR 2). */
+  signs?: [number, number, number, number][];
   /** What is inside, for the sign at the gate. */
   inside?: string;
   /** A restoration (a route, M15) that must be done before the district opens, as well as the rank. */

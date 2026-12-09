@@ -594,9 +594,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const open = state.plan.open ?? [];
         for (const dd of level.districts) {
           if (open.includes(dd.id)) continue;
-          dd.gates.forEach(([x, y, z, rot, width], gi) => {
-            const side = (width ?? 0) / 2 + 2.2;
-            const sx = x + (rot ? 0 : side), sz = z + (rot ? side : 0);
+          dd.gates.forEach(([x, y, z], gi) => {
+            // Over the gate's sign (graphics PR 2: signs stand on the approach side, from data), else over the gate.
+            const [sx, , sz] = dd.signs?.[gi] ?? [x, y, z];
             if (Math.hypot(sx - focus.x, sz - focus.z) > 18) return;
             labels.show(`gate-${dd.id}-${gi}`, { x: sx, y: y + 2.4, z: sz }, `🔒 ${dd.name}${dd.inside ? `: ${dd.inside}` : ''}`, gateRule(dd.rank), 'wait');
           });
