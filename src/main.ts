@@ -384,6 +384,7 @@ async function boot() {
   const saveRun = () => { const { run: _old, ...rest } = save; persist(run ? { ...rest, run } : rest); };
   const toTitle = () => {
     run = save.run ?? null;
+    applyTheme();
     const notice = save.notice;
     show(showTitle({
       save, onNew: newRunScreen, onSettings: settings.toggle,
@@ -397,12 +398,19 @@ async function boot() {
     saveRun();
     dawn();
   }, toTitle, save), 'title');
+  /** The courier's colour theme (play test after M17a; M18: the courier of this run). Their own Stamps wear it everywhere. */
+  const applyTheme = () => {
+    const theme = courierTheme(run?.courier ?? localStorage.getItem('onni.courier') ?? 'ronja');
+    document.body.style.setProperty('--courier', theme.color);
+    document.body.style.setProperty('--courier-soft', theme.soft);
+  };
   const dawn = () => {
+    applyTheme();
     const r = run!;
     if (r.dawnPick) show(showDawnPick(r, (i) => { takeDawnPick(r, i); saveRun(); dawn(); }));
     else show(showBriefing(r, () => void startRoundDay(), toTitle));
   };
-  const resumeRun = () => { if (run?.shop) shopScreen(); else dawn(); };
+  const resumeRun = () => { applyTheme(); if (run?.shop) shopScreen(); else dawn(); };
   const shopScreen = () => show(showRoundShop(run!, save.meta.stampsUnlocked, saveRun, () => {
     delete run!.shop;
     saveRun();
@@ -445,10 +453,6 @@ async function boot() {
   };
   if (roundMode) {
     document.body.classList.add('round');
-    // The courier's colour theme (play test after M17a): their own Stamps wear it everywhere.
-    const theme = courierTheme(run?.courier ?? 'ronja');
-    document.body.style.setProperty('--courier', theme.color);
-    document.body.style.setProperty('--courier-soft', theme.soft);
     toTitle();
   }
 
