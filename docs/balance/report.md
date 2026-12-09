@@ -10,37 +10,37 @@ Rounds per cell: 10. Targets: typical A0 about 70%, strong A0 about 95%, strong 
 
 | Courier | typical A0 | typical A5 | typical A10 | typical A15 | strong A0 | strong A15 | weak A0 | weak A15 | relaxed (typical A0) |
 |---|---|---|---|---|---|---|---|---|---|
-| bruno | 60% | 30% | 40% | 10% | 100% | 80% | 10% | 0% | 100% |
+| bruno | 50% | 30% | 40% | 10% | 100% | 80% | 10% | 0% | 100% |
 | kai | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 40% |
-| ronja | 70% | 70% | 80% | 50% | 100% | 90% | 40% | 0% | 100% |
-| siri | 40% | 0% | 0% | 0% | 100% | 10% | 0% | 0% | 100% |
-| wilma | 80% | 60% | 40% | 30% | 70% | 30% | 50% | 20% | 100% |
+| ronja | 70% | 60% | 50% | 30% | 100% | 70% | 20% | 0% | 100% |
+| siri | 20% | 0% | 0% | 0% | 100% | 10% | 0% | 0% | 100% |
+| wilma | 40% | 30% | 10% | 10% | 60% | 10% | 30% | 10% | 100% |
 
-**How rounds ended** (all cells): won 136, lost 17, holiday 247.
+**How rounds ended** (all cells): won 105, holiday 281, lost 14.
 
 ## Days (typical player, A0, all couriers)
 
-| Day | Target met | Warmth / target | Deliveries | Coins earned | Coins spent | Goodwill change | Goodwill after | Left waiting | Broken | Most waiting | Idle s | Book pages |
+| Day | Target met | Warmth / target | Deliveries | Coins earned | Coins spent | Goodwill change | Goodwill after | Late mail left again | Broken | Most waiting | Idle s | Book pages / slots (before the shop) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 100% | 34.9 / 16 | 12.6 | 455 | 206 | 1 | 11 | 0 | 0 | 5.1 | 4 | 5.3 |
-| 2 | 46% | 49.5 / 44 | 14 | 867 | 178 | -1.8 | 9.1 | 0.7 | 0 | 7 | 5 | 15.6 |
-| 3 | 36% | 50.7 / 48 | 12.8 | 1015 | 201 | -2.7 | 6.1 | 1.1 | 0 | 7.1 | 6 | 19.1 |
-| 4 | 38% | 54.5 / 56 | 13.1 | 1180 | 175 | -2.5 | 4.7 | 1 | 0 | 7.3 | 14 | 24.1 |
-| 5 | 76% | 110.3 / 61.2 | 16.5 | 2384 | 0 | -0.6 | 6.1 | 0.5 | 0 | 7 | 1 | 28.2 |
+| 1 | 100% | 34.9 / 16 | 12.6 | 69 | 39 | 1 | 11 | 0 | 0 | 5.1 | 4 | 5.3 / 7.7 |
+| 2 | 40% | 42.8 / 44 | 12.9 | 128 | 87 | -2.2 | 8.8 | 0.7 | 0 | 7 | 3 | 13 / 9.9 |
+| 3 | 28% | 41.1 / 48 | 11 | 134 | 121 | -3.1 | 5.3 | 1.2 | 0 | 7.1 | 9 | 16.1 / 13 |
+| 4 | 29% | 46.8 / 56 | 12 | 168 | 117 | -3 | 3.8 | 1 | 0 | 7.3 | 15 | 20.9 / 17 |
+| 5 | 62% | 91.7 / 62.3 | 13.9 | 247 | 0 | -1.3 | 5 | 0.8 | 0 | 7 | 6 | 24.7 / 22.5 |
 
 ## Days by level (typical player, all couriers): target met
 
 | Level | Day 1 | Day 2 | Day 3 | Day 4 | Festival |
 |---|---|---|---|---|---|
-| A0 | 100% (50) | 46% (50) | 36% (50) | 38% (47) | 76% (33) |
-| A5 | 100% (50) | 40% (50) | 36% (50) | 33% (42) | 77% (22) |
-| A10 | 96% (50) | 24% (50) | 34% (50) | 39% (36) | 89% (18) |
-| A15 | 96% (50) | 22% (50) | 33% (43) | 63% (19) | 60% (15) |
+| A0 | 100% (50) | 40% (50) | 28% (50) | 29% (45) | 62% (29) |
+| A5 | 100% (50) | 28% (50) | 22% (50) | 24% (38) | 87% (15) |
+| A10 | 96% (50) | 18% (50) | 24% (50) | 29% (35) | 67% (15) |
+| A15 | 96% (50) | 16% (50) | 27% (41) | 41% (17) | 60% (10) |
 
 ## Odds as played
 
-- Black seals: on 18% of days; gold seals on 64%.
-- Rerolls bought: 5.8 a round. Legendaries seen in the shop: 0.1 a round.
+- Black seals: on 18% of days; gold seals on 65%.
+- Rerolls bought: 1.8 a round. Legendaries seen in the shop: 0.1 a round.
 
 ## Stamps
 

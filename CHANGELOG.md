@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-09 — Balancing pass, phase 2.2: coins and pages
+- **Round tips × 0.08** (`ROUND.tipScale`, applied through each day's tip multiplier).
+  - Chains, tiers, golden hour and flourishes had multiplied tips to about 35–90 a delivery: 450–2,400 coins a day against Stamps at 40–200.
+  - A typical day now earns about 70 on day 1 and 130–170 later: one Stamp and a binding or a reroll.
+  - Flat coins (card rewards, happenings, Lucky Penny) are now worth more relatively; the Stamp and surprise steps look at them.
+- **Pages are left as they are.** The Stamp offer every 3 deliveries fills the book by day 2 (13 pages on 10 slots), so choosing what to remove starts early.
+- **Wins at typical A0:**
+  - Ronja holds at 70% (strong 100%).
+  - Wilma drops 80% → 40% (fewer pets bought), Bruno 60% → 50%, Siri 40% → 20%, Kai 0%.
+  - Closing that gap is step 4.
+- The balance report's days table shows book slots beside pages, and late mail left again.
+
 ## 2026-12-09 — Balancing pass, phase 2.1: the day curve and Goodwill
 Tuned on Ronja at A0 (the plan's order). Before and after are in `docs/plans/balancing.md` → "Phase 2.1".
 

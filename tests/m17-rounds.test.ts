@@ -223,7 +223,7 @@ describe('M17 rounds: Stamps and Ronja', () => {
     expect(ds[2]!.stars).toBe(base + 1);
     // The tip carries the parcel's tier.
     const d0 = ds[0]!, tier = w.state.plan.parcels[d0.parcelUid]!.tier!;
-    expect(d0.tip).toBeGreaterThanOrEqual(Math.round(d0.stars * 5 * (TIER_TIPS[tier] ?? 1)));
+    expect(d0.tip).toBeGreaterThanOrEqual(Math.round(d0.stars * 5 * (TIER_TIPS[tier] ?? 1) * ROUND.tipScale));
     // The chain lapses after its time.
     wait(w, CHAIN_SECONDS + 11);
     expect(p.chainLinks).toBe(0);

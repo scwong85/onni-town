@@ -74,6 +74,8 @@ export const ROUND = {
   leftoverMax: 3,
   healPer: 5,
   healMax: 1,
+  /** Balancing (phase 2): every round tip is scaled by this, so a typical day buys about one Stamp. */
+  tipScale: 0.08,
   /** Relaxed mode: a round "wins" at this score. */
   relaxedWin: 140,
 } as const;
@@ -218,7 +220,7 @@ export function roundDay(run: RunState): RoundDay {
     mailPace: curve.pace / (c.mailPace ?? 1),
     ...(c.onlyTrait ? { onlyTrait: c.onlyTrait } : {}),
     ...(c.onlyParcels ? { onlyParcels: [...c.onlyParcels] } : {}),
-    ...(c.tipMul ? { tipMul: c.tipMul } : {}),
+    tipMul: (c.tipMul ?? 1) * ROUND.tipScale,
     ...(c.warmthMul ? { warmthMul: c.warmthMul } : {}),
     ...(run.treasure ? { treasure: true } : {}),
     ...(run.challengeDay === run.day && run.day < ROUND.days ? { challenge: run.courier } : {}),

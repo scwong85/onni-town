@@ -177,3 +177,21 @@ Phase 2 starts with the day curve and Goodwill's leftover drain, then coins and 
 **Other couriers (typical A0, before → after):** Bruno 100% → 60%, Wilma 80% → 80%, Siri 50% → 40%, Kai 0% → 0%. The courier gap is now the biggest problem: step 4.
 
 **For the coins step next:** warmth climbs through the round (the typical bot's festival is about 2× its day 4) because coins buy too much. Reining in coins will lower late-round warmth, so the day 4 and Festival targets get a second look after it.
+
+## Phase 2.2: coins and pages (as built)
+
+**Coins.**
+- Before: 450 / 870 / 1,015 / 1,180 a day (typical, all couriers), with about 200 spent.
+- Every round tip is now × 0.08 (`ROUND.tipScale`). Tried first: 0.14, which still bought 2–3 Stamps a day.
+- After: 69 / 128 / 134 / 168 a day, with 40–120 spent. That's the plan's "about one Stamp a day".
+
+**Pages.**
+- Stamps come mostly from the free offer every 3 deliveries (about 4 a day), not the shop.
+- The book is over its slots from day 2 (13 pages on 10 slots before the shop), so the removal choice starts early.
+- Left as is. Slowing the offer to every 4 deliveries is the lever if play-testing finds the book too crowded.
+
+**Ronja at A0:** typical 70%, strong 100%, weak 20% (quick runs: 70–75%, 100%, 15%).
+
+**Typical A0, before → after:** Wilma 80% → 40% (her greedy bot buys fewer pets), Bruno 60% → 50%, Siri 40% → 20%, Kai 0% → 0%.
+
+**Next:** the Stamp outliers (step 3), then the couriers (step 4). The couriers are now the biggest gap.
