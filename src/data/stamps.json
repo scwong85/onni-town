@@ -404,7 +404,7 @@
     {
       "id": "lucky_penny",
       "name": "Lucky Penny",
-      "blurb": "+2 coins on every delivery.",
+      "blurb": "+1 coin on every delivery.",
       "rarity": "common",
       "tags": [
         "social"
@@ -414,7 +414,7 @@
         {
           "stat": "flatTip",
           "op": "add",
-          "value": 2
+          "value": 1
         }
       ]
     },
@@ -607,7 +607,7 @@
       "id": "round_robin",
       "name": "Round Robin",
       "blurb": "Delivering from the satchel gives +1 Warmth.",
-      "rarity": "common",
+      "rarity": "uncommon",
       "tags": [
         "carry"
       ],
@@ -2321,12 +2321,12 @@
         "lucky_penny",
         "early_bird"
       ],
-      "blurb": "Lucky Penny + Early Bird: +3 coins a delivery.",
+      "blurb": "Lucky Penny + Early Bird: +2 coins a delivery.",
       "effects": [
         {
           "stat": "flatTip",
           "op": "add",
-          "value": 3
+          "value": 2
         }
       ]
     },

@@ -195,3 +195,46 @@ Phase 2 starts with the day curve and Goodwill's leftover drain, then coins and 
 **Typical A0, before → after:** Wilma 80% → 40% (her greedy bot buys fewer pets), Bruno 60% → 50%, Siri 40% → 20%, Kai 0% → 0%.
 
 **Next:** the Stamp outliers (step 3), then the couriers (step 4). The couriers are now the biggest gap.
+
+## Phase 2.3: Stamp outliers (as built)
+
+**The measurement was wrong first.**
+- While measuring one Stamp, the bot still took the free Stamp offered every 3 deliveries. So every measurement (and the plain baseline) carried a few other Stamps, and tuning those moved every row.
+- Two runs with nothing changed disagreed by up to 15 points (Quick Step 5% → 20%).
+- Now: no in-day picks while measuring, 16 days a Stamp (was 8), and the same Stamp measured twice gives the same number.
+- `BAL_STAMPS=a,b` with `BAL_DATA=<folder>` measures just those Stamps elsewhere, for a quick before/after check.
+- The round grid now plays 20 rounds a cell (was 10, which left about ±20 points of noise).
+
+**Bot-blind Stamps.**
+- About half the Stamps (53) leave the bot's day exactly as it was: throws, glides and jumps, breakage shields, pets at heel, the stack, Siri's air tricks.
+- The report marks them "bot can't measure: test by hand" and takes the median over the rest (2% a page).
+- They are not "weak" on this evidence and were not touched.
+
+**Changes (clean method, before → after):**
+
+| Stamp | Change | Before | After |
+|---|---|---|---|
+| Lucky Penny | +2 → +1 coin a delivery | 36% | 18% (still the top: coins only, so it doesn't win days by itself) |
+| Early Riser combo | +3 → +2 coins a delivery | – | – |
+| Round Robin | common → uncommon (2 pages, 70 coins) | 17% a page | 8% a page |
+
+A first pass also trimmed Good Boy, Deadlift, Early Bird, Whistle Stop and Rounds. Measured cleanly, they were in the normal range (5–10%), so they were put back.
+
+**Finding for review: commons are the best buy per page.**
+
+| Rarity | Value per page | Price |
+|---|---|---|
+| Common | 6–9% | 40 |
+| Uncommon | 2–4% | 70 |
+| Rare | 2–3% | 120 |
+
+Uncommons and rares cost 2–3 pages and more coins without being 2–3 times stronger. Options:
+- (a) Page costs 1/1/2/3 (uncommon 1, rare 2).
+- (b) Rares and uncommons about 1.5× stronger.
+- (c) Keep it: rarer Stamps are about new rules and synergies, not raw value.
+
+Not changed yet; the owner decides.
+
+**Round grid after 2.3 (20 rounds a cell), typical A0:** Ronja 95%, Bruno 80%, Wilma 25%, Siri 10%, Kai 0%; strong Ronja 100%, weak 0%.
+- Ronja rose from 70% mostly because the bot now buys by the clean value table (better books), not because of the two Stamp changes.
+- The round numbers depend a lot on the bot's shopping. The day targets are therefore left alone until real Round logs come in.

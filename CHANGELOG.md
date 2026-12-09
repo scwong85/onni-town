@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-09 — Balancing pass, phase 2.3: Stamp outliers; graphics and UX plan
+- **Lucky Penny: +1 coin a delivery** (was +2; Early Riser combo +3 → +2). Under the new economy it was worth 36%, about 4× a good common. It's still the top at 18%, but that is coins only.
+- **Round Robin is uncommon** (2 pages, 70 coins). It was 17% a page as a common.
+- **Flat coins are rounded**, so a Stamp+ never pays half a coin.
+- **A fairer Stamp table:**
+  - No in-day Stamp picks while measuring one Stamp. Before, they mixed other Stamps into every row: runs with nothing changed disagreed by up to 15 points.
+  - 16 days a Stamp; the round grid plays 20 rounds a cell.
+  - Stamps that leave the bot's day unchanged (throws, glides, shields, pets at heel) are marked "bot can't measure", not weak, and are left out of the median.
+  - `BAL_STAMPS` / `BAL_DATA` give a quick before/after check.
+- A first pass that also trimmed Good Boy, Deadlift, Early Bird, Whistle Stop and Rounds was put back: measured cleanly, they were normal.
+- **Finding for review:** commons give 6–9% a page, uncommons and rares only 2–4% (they cost 2–3 pages). Options are in `docs/plans/balancing.md` → "Phase 2.3".
+- **Plan for review:** `docs/plans/graphics-ux.md` covers:
+  - Courier and pet models, and bare districts.
+  - Misplaced lamps and signs, with ids, coordinates and a placement test.
+  - Art for every Stamp; menus, UI and feel.
+  - The reversed touch camera (`src/main.ts:472`).
+  - The mobile HUD: toasts, prompts and the delivery list covering the screen.
+  - Nothing is implemented yet.
+
 ## 2026-12-09 — Balancing pass, phase 2.2: coins and pages
 - **Round tips × 0.08** (`ROUND.tipScale`, applied through each day's tip multiplier).
   - Chains, tiers, golden hour and flourishes had multiplied tips to about 35–90 a delivery: 450–2,400 coins a day against Stamps at 40–200.

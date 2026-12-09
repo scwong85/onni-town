@@ -90,16 +90,19 @@ if (shards.length && files.includes('baselines.json')) {
     return { ...s, dw, dc, value, perPage: value / Math.max(1, s.pages) };
   }).sort((a, b) => b.perPage - a.perPage);
   writeFileSync(`${DATA}/stamps.json`, JSON.stringify(rows.map(({ id, perPage, value }) => ({ id, perPage, value }))));
-  const book = rows.filter((r) => !r.skill && !r.keepsake && !r.flags);
+  // A Stamp whose day is exactly a plain day acts on something the bot doesn't do (throws, glides, breakages,
+  // pets at heel): "the bot can't see it", not weak. The median is over the ones it can see.
+  const blind = (r) => Math.abs(r.dw) < 0.05 && Math.abs(r.dc) < 0.5;
+  const book = rows.filter((r) => !r.skill && !r.keepsake && !r.flags && !blind(r));
   const med = [...book].sort((a, b) => a.perPage - b.perPage)[Math.floor(book.length / 2)]?.perPage ?? 0;
   line('## Stamps');
   line();
-  line(`Each Stamp alone, on the same ${shards[0].days.length} days as a plain courier (days 2–4, a typical player). **Value** is the change in warmth plus half the change in coins, each as a share of a plain day; **per page** divides by its pages. Median per page (book Stamps without rule changes): **${pct(med)}**. Target: none above about 2× the median, none near zero.`);
+  line(`Each Stamp alone, on the same ${shards[0].days.length} days as a plain courier (days 2–4, a typical player). **Value** is the change in warmth plus half the change in coins, each as a share of a plain day; **per page** divides by its pages. Median per page (book Stamps without rule changes that the bot can measure): **${pct(med)}**. Target: none above about 2× the median, none near zero.`);
   line();
   line('| Stamp | Courier | Rarity | Pages | Δ warmth/day | Δ coins/day | Value | Per page | Note |');
   line('|---|---|---|---|---|---|---|---|---|');
   for (const r of rows) {
-    const note = r.keepsake ? 'Keepsake' : r.skill ? 'skill' : r.flags ? 'changes play: test by hand' : r.perPage > 2 * med && med > 0 ? '**strong**' : r.perPage < 0.25 * med ? '**weak**' : '';
+    const note = r.keepsake ? 'Keepsake' : r.skill ? 'skill' : r.flags ? 'changes play: test by hand' : blind(r) ? 'bot can\'t measure: test by hand' : r.perPage > 2 * med && med > 0 ? '**strong**' : r.perPage < 0.25 * med ? '**weak**' : '';
     line(`| ${r.name} | ${r.courier} | ${r.rarity} | ${r.pages} | ${r1(r.dw)} | ${Math.round(r.dc)} | ${pct(r.value)} | ${pct(r.perPage)} | ${note} |`);
   }
   line();
