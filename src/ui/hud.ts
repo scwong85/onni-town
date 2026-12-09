@@ -132,7 +132,7 @@ export class Hud {
   private combosSeen: Set<string> | null = null;
 
   /** Graphics PR 3: notes queue and show one at a time, most important first (src/ui/notify.ts). */
-  private notes = new NotifyQueue({ cap: 3, mergeLow: false, counterMs: 2600 });
+  private notes = new NotifyQueue({ cap: 3, mergeLow: false, counterMs: 2600, hurryMs: 1500 });
   private countEl = div('notify-count');
   private shownNote: unknown = null;
 

@@ -23,6 +23,22 @@ describe('notification queue (graphics PR 3)', () => {
     expect(q.update(1100)?.html).toBe('low');
   });
 
+  it('while others wait, a long note gives way after the hurry time; a critical one only to another critical one', () => {
+    const q = new NotifyQueue({ cap: 3, mergeLow: false, counterMs: 2000, hurryMs: 1500 });
+    q.push(n('long', 'normal', 4000), 0);
+    expect(q.update(0)?.html).toBe('long');
+    expect(q.nextChange()).toBe(4000); // alone, it keeps its time
+    q.push(n('next'), 500);
+    expect(q.nextChange()).toBe(1500);
+    expect(q.update(1500)?.html).toBe('next');
+    const c = new NotifyQueue({ cap: 3, mergeLow: false, counterMs: 2000, hurryMs: 1500 });
+    c.push(n('seal', 'critical', 3000), 0); c.push(n('normal'), 0);
+    expect(c.update(0)?.html).toBe('seal');
+    expect(c.update(2000)?.html).toBe('seal');
+    c.push(n('gull', 'critical', 3000), 2000);
+    expect(c.update(2000)?.html).toBe('gull');
+  });
+
   it('six at once: at most three wait, the oldest of the lowest priority go first', () => {
     const q = new NotifyQueue({ cap: 3, mergeLow: false, counterMs: 2000 });
     for (const [h, p] of [['l1', 'low'], ['c1', 'critical'], ['n1', 'normal'], ['l2', 'low'], ['n2', 'normal'], ['c2', 'critical']] as const) q.push(n(h, p), 0);

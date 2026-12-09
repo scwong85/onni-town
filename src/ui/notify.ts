@@ -27,16 +27,19 @@ export interface QueueOptions {
   mergeLow: boolean;
   /** How long a merged counter stays up after its last note, in ms. */
   counterMs: number;
+  /** While others wait, a note shows at most this long (a critical one only gives way to another critical one). */
+  hurryMs?: number;
 }
 
 export class NotifyQueue {
   readonly waiting: Note[] = [];
   current: Note | null = null;
   private until = 0;
+  private shownAt = 0;
   /** Merged counters: key -> count, and when each goes away. */
   readonly counters = new Map<string, { n: number; until: number }>();
 
-  constructor(readonly opts: QueueOptions = { cap: 3, mergeLow: false, counterMs: 2600 }) {}
+  constructor(readonly opts: QueueOptions = { cap: 3, mergeLow: false, counterMs: 2600, hurryMs: 1500 }) {}
 
   push(note: Note, now: number): void {
     if (this.opts.mergeLow && note.priority === 'low' && note.merge) {
@@ -58,9 +61,10 @@ export class NotifyQueue {
 
   /** Move on: returns the note to show now (null for none). */
   update(now: number): Note | null {
-    if (this.current && now >= this.until) this.current = null;
+    if (this.current && now >= this.end()) this.current = null;
     if (!this.current && this.waiting.length) {
       this.current = this.waiting.shift()!;
+      this.shownAt = now;
       this.until = now + this.current.ms;
     }
     for (const [k, c] of this.counters) if (c.until <= now) this.counters.delete(k);
@@ -69,8 +73,16 @@ export class NotifyQueue {
 
   /** When the next change is due (the note showing ends, or a counter goes), or null when nothing is up. */
   nextChange(): number | null {
-    const times = [...(this.current ? [this.until] : []), ...[...this.counters.values()].map((c) => c.until)];
+    const times = [...(this.current ? [this.end()] : []), ...[...this.counters.values()].map((c) => c.until)];
     return times.length ? Math.min(...times) : null;
+  }
+
+  /** When the note showing ends: its own time, or sooner while others wait their turn. */
+  private end(): number {
+    const next = this.waiting[0];
+    const hurry = this.opts.hurryMs ?? Infinity;
+    if (!this.current || !next || (this.current.priority === 'critical' && next.priority !== 'critical')) return this.until;
+    return Math.min(this.until, this.shownAt + hurry);
   }
 
   /** The counters' text, e.g. "♥ +3 · ✉ +2". */

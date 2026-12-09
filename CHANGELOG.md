@@ -10,6 +10,7 @@ On a phone the HUD keeps to the edges, so the middle of the screen, where the co
   - Everything respects the safe-area insets.
 - **Notifications queue by priority** (new `src/ui/notify.ts`):
   - Critical (seals, the gull, running late) comes first. Normal comes next. Low (pet finds, quest steps, mail, friendship) comes last.
+  - While others wait, a note gives way after 1.5 s (a critical note only to another critical note), so a busy moment doesn't fall behind.
   - At most 3 wait. On a phone, low notes of a kind fold into a counter (♥ +2, ✉ +3) instead of queueing, and asides are trimmed.
   - Desktop shows the same notes in the same order, untrimmed.
 - **Tests:**
