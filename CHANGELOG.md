@@ -12,6 +12,12 @@ Plan `docs/plans/balancing.md` (reviewed; an "As built (phase 1)" section). Noth
   - **Day by day:** warmth vs target, deliveries, coins, Goodwill, mail left waiting and idle time.
   - **A Stamp value table:** each Stamp alone vs a plain courier on the same days, per page, with outliers marked. The bots rank Stamps by it on the next run.
   - Files: `tests/balance/` (`*.bal.ts` shards, `vitest.balance.config.ts`), raw data in `docs/balance/data/`.
+- **The baseline** (450 rounds; details in the plan's "As built"):
+  - Most rounds end in a holiday: Goodwill drains about 1.5 a day from mail left waiting, even when the target is beaten 2–3 times over.
+  - Couriers are far apart: Ronja and Bruno win 100% at A0, Kai 0%.
+  - A15 is 0% for everyone.
+  - Coins far exceed prices.
+  - About 15 commons are worth well over twice the median Stamp, and about 15 Stamps are worth nothing.
 - **The Round log (save v11).** Settings → **Round log** lists your last 20 finished rounds: each day's warmth and target, coins, Goodwill, breakages, mail left waiting, and the book at the end. **Copy** puts them on the clipboard for a play-test report. The v10 → v11 migration starts the log empty.
 
 ## 2026-12-09 — CI: the M4 co-op e2e test is skipped

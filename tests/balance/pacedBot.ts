@@ -78,7 +78,8 @@ export class PacedBot {
       this.pickDrafts();
       tickAs(this.w, 0);
       // Close any dialogue that opened (a chat, a reaction): the clock stops in one, so it costs no day time.
-      if (this.me.scene) this.press(Button.INTERACT);
+      // A chat waiting on a reply is left with Drop (as the hand-over does); anything else moves on with Interact.
+      if (this.me.scene) this.press(this.me.scene.talk ? Button.DROP : Button.INTERACT);
     }
   }
 
