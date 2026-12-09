@@ -237,7 +237,10 @@ export class PacedBot {
 
   /** Play the day out. */
   play(): void {
+    let last = -1, stuck = 0;
     while (this.playing) {
+      // A stopped clock (a scene the bot can't close) would spin forever: fail loudly instead.
+      if (this.w.state.tick === last) { if (++stuck > 200) throw new Error(`paced bot stalled: tick ${last}, phase ${this.w.state.day.phase}, scene ${JSON.stringify(this.me.scene)}`); } else { last = this.w.state.tick; stuck = 0; }
       const empty = this.carried().length === 0;
       if (!this.trip()) {
         // Nothing waiting: wait for mail.

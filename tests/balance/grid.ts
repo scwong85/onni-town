@@ -28,16 +28,24 @@ export function ranking(): Ranking {
 }
 
 /** Couriers × levels × skills: every courier at every level as a typical player; strong and weak at A0 and A15. */
+/** One round; a bot stall (a scene it can't close) is recorded as `stalled: …` rather than hanging the run. */
+async function safeRound(...a: Parameters<typeof playRound>): Promise<RoundRecord> {
+  try { return await playRound(...a); } catch (e) {
+    const [courier, level, skill, seed] = a;
+    return { courier, level, skill, seed, ended: `stalled: ${String(e).slice(0, 300)}`, score: 0, days: [], stamps: [], rerolls: 0, legendariesSeen: 0 };
+  }
+}
+
 export async function runCourier(courier: string): Promise<void> {
   await initPhysics();
   const rank = ranking();
   const out: RoundRecord[] = [];
   const cells: [number, Skill][] = [...LEVELS.map((l) => [l, 'typical'] as [number, Skill]), [0, 'strong'], [0, 'weak'], [15, 'strong'], [15, 'weak']];
   for (const [level, skill] of cells) {
-    for (let i = 0; i < ROUNDS; i++) out.push(await playRound(courier, level, skill, 1000 + i * 7919, rank));
+    for (let i = 0; i < ROUNDS; i++) out.push(await safeRound(courier, level, skill, 1000 + i * 7919, rank));
   }
   // Relaxed mode (review: tuned to the same win rates), a typical player at A0.
-  for (let i = 0; i < ROUNDS; i++) out.push({ ...(await playRound(courier, 0, 'typical', 5000 + i * 7919, rank, { goodwill: false, slots: true })), relaxed: true } as RoundRecord);
+  for (let i = 0; i < ROUNDS; i++) out.push({ ...(await safeRound(courier, 0, 'typical', 5000 + i * 7919, rank, { goodwill: false, slots: true })), relaxed: true } as RoundRecord);
   save(`rounds-${courier}`, out);
 }
 

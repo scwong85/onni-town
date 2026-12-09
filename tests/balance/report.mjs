@@ -23,7 +23,8 @@ line();
 const rounds = files.filter((f) => f.startsWith('rounds-')).flatMap(read);
 const goodwill = rounds.filter((r) => !r.relaxed), relaxed = rounds.filter((r) => r.relaxed);
 const couriers = [...new Set(rounds.map((r) => r.courier))];
-const won = (rs) => (rs.length ? rs.filter((r) => r.ended === 'won').length / rs.length : NaN);
+const stalled = (r) => r.ended.startsWith('stalled');
+const won = (all) => { const rs = all.filter((r) => !stalled(r)); return rs.length ? rs.filter((r) => r.ended === 'won').length / rs.length : NaN; };
 const cell = (c, l, s) => goodwill.filter((r) => r.courier === c && r.level === l && r.skill === s);
 
 if (rounds.length) {
@@ -38,8 +39,15 @@ if (rounds.length) {
     line(`| ${c} | ${cols.map(([s, l]) => pct(won(cell(c, l, s)))).join(' | ')} | ${pct(won(relaxed.filter((r) => r.courier === c)))} |`);
   }
   line();
-  line('**How rounds ended** (all cells): ' + Object.entries(goodwill.reduce((a, r) => ({ ...a, [r.ended]: (a[r.ended] ?? 0) + 1 }), {})).map(([k, v]) => `${k} ${v}`).join(', ') + '.');
+  line('**How rounds ended** (all cells): ' + Object.entries(goodwill.reduce((a, r) => ({ ...a, [stalled(r) ? 'stalled' : r.ended]: (a[stalled(r) ? 'stalled' : r.ended] ?? 0) + 1 }), {})).map(([k, v]) => `${k} ${v}`).join(', ') + '.');
   line();
+
+  const stalls = rounds.filter(stalled);
+  if (stalls.length) {
+    line(`**Bot stalls** (left out of the win rates): ${stalls.length}.`);
+    for (const r of stalls.slice(0, 10)) line(`- ${r.courier} A${r.level} ${r.skill} seed ${r.seed}: ${r.ended.slice(9, 200)}`);
+    line();
+  }
 
   line('## Days (typical player, A0, all couriers)');
   line();
