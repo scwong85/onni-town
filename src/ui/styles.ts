@@ -302,6 +302,17 @@ body.reduce-motion .screen, body.reduce-motion .screen > .card, body.reduce-moti
 @keyframes metRing { from { box-shadow:0 0 0 0 rgba(63,143,90,.7); } to { box-shadow:0 0 0 10px rgba(63,143,90,0); } }
 @keyframes burst { 0% { opacity:0; transform:scale(.4); } 25% { opacity:1; transform:scale(1.4); } 100% { opacity:0; transform:translateY(-14px) scale(1); } }
 body.reduce-motion #round-bar.up .bar, body.reduce-motion #round-bar.burst .bar { animation:none; }
+/* ---- Graphics PR 5: Stamp art. Cards carry the stamp at the top; chips carry a small one before the name. */
+.stamp .art { display:flex; justify-content:center; margin:-2px 0 4px; } .stamp .art svg { filter:drop-shadow(0 2px 3px rgba(51,65,92,.22)); }
+#draft .stamp .art { float:left; margin:0 8px 2px 0; } #draft .stamp { min-height:84px; }
+.chip svg.stampart, .item svg.stampart { vertical-align:-.3em; margin-right:2px; } .shop .item svg.stampart { flex:none; }
+svg.stampart .foil { animation:foil 3.2s ease-in-out infinite; transform-box:fill-box; }
+@keyframes foil { 0%, 100% { opacity:.25; } 50% { opacity:.95; } }
+body.reduce-motion svg.stampart .foil { animation:none; opacity:.5; }
+body.touch #draft .stamp .art svg { width:40px; height:48px; }
+#stamp-gallery { position:fixed; inset:0; overflow:auto; background:var(--paper-2); z-index:100; padding:16px; font-family:system-ui, sans-serif; color:var(--ink); }
+#stamp-gallery h2 { font-family:var(--display); margin:16px 0 8px; } #stamp-gallery .grid { display:flex; flex-wrap:wrap; gap:14px; }
+#stamp-gallery figure { margin:0; width:110px; text-align:center; font-size:11px; } #stamp-gallery figure.fallback figcaption { color:var(--bad); }
 `;
 
 export function injectStyles(): void {

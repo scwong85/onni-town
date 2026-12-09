@@ -12,7 +12,8 @@
 - **PR 4 (UI foundation):** built. The owner questions it touches were settled with the recommended answers:
   - Font: Fredoka.
   - Haptics: on by default on Android.
-- **PRs 5–10:** not started.
+- **PR 5 (Stamp art I):** built. Owner question 5 was settled with the recommended answer: our own SVG glyphs. The Stamp album comes with the screens (PR 9).
+- **PRs 6–10:** not started.
 
 This plan covers five areas the owner asked about:
 
