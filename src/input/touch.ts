@@ -18,6 +18,7 @@ const PADS: Pad[] = [
   { label: '⤓', bit: Button.DROP, id: 'drop' },
   { label: 'Sled', bit: Button.SLED, id: 'sled', hold: true },
   { label: 'Dash', bit: Button.DASH, id: 'dash' },
+  { label: '🐾', bit: Button.SEND, id: 'send' },
 ];
 
 const STICK_RADIUS = 56;
@@ -96,9 +97,10 @@ export class TouchControls {
   }
 
   /** Show only the buttons that do something for this courier right now (a Trainee has no sled). */
-  setAbilities(a: { sled: boolean; dash: boolean }): void {
+  setAbilities(a: { sled: boolean; dash: boolean; send?: boolean }): void {
     this.padEls.get('sled')!.style.display = a.sled ? '' : 'none';
     this.padEls.get('dash')!.style.display = a.dash ? '' : 'none';
+    this.padEls.get('send')!.style.display = a.send ? '' : 'none';
   }
 
   private overUi(e: PointerEvent): boolean {

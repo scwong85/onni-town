@@ -384,6 +384,7 @@ async function boot() {
   const saveRun = () => { const { run: _old, ...rest } = save; persist(run ? { ...rest, run } : rest); };
   const toTitle = () => {
     run = save.run ?? null;
+    applyTheme();
     const notice = save.notice;
     show(showTitle({
       save, onNew: newRunScreen, onSettings: settings.toggle,
@@ -392,17 +393,24 @@ async function boot() {
     }), 'title');
     if (notice) { const { notice: _n, ...rest } = save; persist(rest); }
   };
-  const newRunScreen = () => show(showNewRun((options, seed) => {
-    run = newRun(seed ?? Math.floor(Math.random() * 2 ** 31), options, 'ronja', save.town.restored, save.meta.stampsUnlocked);
+  const newRunScreen = () => show(showNewRun((options, seed, courier) => {
+    run = newRun(seed ?? Math.floor(Math.random() * 2 ** 31), options, courier, save.town.restored, save.meta.stampsUnlocked);
     saveRun();
     dawn();
-  }, toTitle), 'title');
+  }, toTitle, save), 'title');
+  /** The courier's colour theme (play test after M17a; M18: the courier of this run). Their own Stamps wear it everywhere. */
+  const applyTheme = () => {
+    const theme = courierTheme(run?.courier ?? localStorage.getItem('onni.courier') ?? 'ronja');
+    document.body.style.setProperty('--courier', theme.color);
+    document.body.style.setProperty('--courier-soft', theme.soft);
+  };
   const dawn = () => {
+    applyTheme();
     const r = run!;
     if (r.dawnPick) show(showDawnPick(r, (i) => { takeDawnPick(r, i); saveRun(); dawn(); }));
     else show(showBriefing(r, () => void startRoundDay(), toTitle));
   };
-  const resumeRun = () => { if (run?.shop) shopScreen(); else dawn(); };
+  const resumeRun = () => { applyTheme(); if (run?.shop) shopScreen(); else dawn(); };
   const shopScreen = () => show(showRoundShop(run!, save.meta.stampsUnlocked, saveRun, () => {
     delete run!.shop;
     saveRun();
@@ -445,10 +453,6 @@ async function boot() {
   };
   if (roundMode) {
     document.body.classList.add('round');
-    // The courier's colour theme (play test after M17a): their own Stamps wear it everywhere.
-    const theme = courierTheme(run?.courier ?? 'ronja');
-    document.body.style.setProperty('--courier', theme.color);
-    document.body.style.setProperty('--courier-soft', theme.soft);
     toTitle();
   }
 
@@ -524,7 +528,7 @@ async function boot() {
     if (touchUi) {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
-      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash) });
+      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), send: Boolean(k?.petSend) && Boolean(state.pets?.some((x) => x.owner === session.localId)) });
     }
     renderer.setChainGlow(hud.chainFull);
     music.setSwell(hud.chainFull && state.day.phase === 'playing');

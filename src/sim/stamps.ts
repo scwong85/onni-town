@@ -8,8 +8,8 @@ export interface StampEffect { stat: PerkStat; op: 'add' | 'mul' | 'flag'; value
 export interface StampDef {
   id: string; name: string; blurb: string; rarity: 'common' | 'uncommon' | 'rare';
   tags: StampTag[]; scope: 'shared' | 'personal' | 'either';
-  /** Only offered to couriers who have this ability. */
-  requires?: 'sled';
+  /** Only offered to couriers who have this ability (M18: glide and the satchel too). */
+  requires?: 'sled' | 'glide' | 'satchel';
   /** Earned with 5 hearts: only in the pool of couriers who unlocked it. */
   heart?: boolean;
   /** M17: only in this courier's pool (rounds). */
@@ -46,6 +46,34 @@ export interface Perks {
   /** M17 Ronja: chain seconds; pickups refresh the chain; walk per link; daylight per delivery at ×2.0; medium parcels in the satchel; tip per parcel carried; Warmth from the satchel; tip per 3-star delivery today; Goodwill per three 3-stars; chain seconds per satchel parcel; double tips on every 3rd link; +1 star on every 3rd link. */
   chainSecs: number; quickSort: number; momentum: number; encore: number; envelope: number; bulkRate: number; satchelWarmth: number;
   goldStandard: number; signature: number; expressBag: number; specialDelivery: number; firstClass: number;
+  /**
+   * M18 Kai: thrown parcels reaching their recipient are delivered; how far recipients reach for them; Long shot tip
+   * bonus; +1 star for Air Mail from 8 m; double tips for a throw from the air; steering toward the recipient (rad/s);
+   * throw charge speed; a catch keeps the chain; thrown fragile parcels don't break on landing; no hand cart.
+   */
+  airMail: number; airMailReach: number; longShot: number; bullseye: number; trickShot: number; homing: number;
+  chargeRate: number; catchChain: number; softHands: number; noCart: number;
+  /**
+   * M18 Wilma: pet slots in a round; pets can be sent off with a parcel; carry per pet; tip bonus for sent pets;
+   * +1 star for pet deliveries; pets fetch loose parcels near you; Warmth with 3+ pets; sent pets build the chain;
+   * shop pets cheaper; no heavy parcels in your own hands.
+   */
+  petSlots: number; petSend: number; petCarry: number; errandTip: number; treatPouch: number; herding: number;
+  kindWords: number; sheepdog: number; petDiscount: number; noHeavy: number;
+  /**
+   * M18 Bruno: parcels stacked on the one in hand; two-person parcels alone; heavy parcels don't slow; throw
+   * range cap (m, 0: none); a neat stack; no landing damage; no crowds; walk while carrying; tips ×2 for big mail;
+   * tip per stacked parcel; Warmth for two-person parcels.
+   */
+  stack: number; duoSolo: number; heavyFree: number; throwCap: number; steady: number; sturdy: number; shoulder: number;
+  deadlift: number; bigMail: number; forklift: number; removals: number;
+  /**
+   * M18 Siri: let go over the recipient to deliver; no satchel; +1 star for a drop from 4 m; drop-off tip bonus;
+   * a launch after each delivery; more air jumps; deliveries in the air are on time; no drift at speed; a wall
+   * kick gives the dash back; dash distance.
+   */
+  airDrop: number; noSatchel: number; highDive: number; skyMail: number; updraft: number; airJumps: number;
+  expressLane: number; hotPotato: number; tailspin: number; dashMul: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
@@ -53,6 +81,10 @@ export const BASE_PERKS: Readonly<Perks> = {
   shield: 0, sweetTalk: 0, gossip: 0, sledAnywhere: 0, padding: 1, satchel: 0, petSpeed: 1, petsAlong: 0, canGlide: 1, canSled: 1, canAirJump: 1, canWallKick: 1, canDash: 1, canGust: 1,
   slots: 0, reach: 1, earlyBird: 0, flatTip: 0, goldenBonus: 0, dueWarmth: 0,
   chainSecs: 0, quickSort: 0, momentum: 0, encore: 0, envelope: 0, bulkRate: 0, satchelWarmth: 0, goldStandard: 0, signature: 0, expressBag: 0, specialDelivery: 0, firstClass: 0,
+  airMail: 0, airMailReach: 1, longShot: 0, bullseye: 0, trickShot: 0, homing: 0, chargeRate: 1, catchChain: 0, softHands: 0, noCart: 0,
+  petSlots: 1, petSend: 0, petCarry: 0, errandTip: 0, treatPouch: 0, herding: 0, kindWords: 0, sheepdog: 0, petDiscount: 0, noHeavy: 0,
+  stack: 0, duoSolo: 0, heavyFree: 0, throwCap: 0, steady: 0, sturdy: 0, shoulder: 0, deadlift: 1, bigMail: 0, forklift: 0, removals: 0,
+  airDrop: 0, noSatchel: 0, highDive: 0, skyMail: 0, updraft: 0, airJumps: 1, expressLane: 0, hotPotato: 0, tailspin: 0, dashMul: 1,
 };
 
 /**
@@ -79,6 +111,8 @@ export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: reado
   }
   for (const s of synergyDefs) if ((tags.get(s.tag) ?? 0) >= 3) s.effects.forEach(apply);
   for (const id of gear) for (const e of getGear(id)?.effects ?? []) if (e.stat in p) apply(e as StampEffect);
+  // Siri (M18) carries one parcel at a time, whatever satchel she is given.
+  if (p.noSatchel) p.satchel = 0;
   return p;
 }
 
@@ -135,10 +169,17 @@ const ROUND_ONLY = new Set(['bigger_book']);
 /** Stamp book slots at the start of a round (option on). */
 export const BASE_SLOTS = 8;
 
-/** Stamps a courier can be offered in a round: commons plus their own, no skills or signatures, heart Stamps only if unlocked. */
-export function roundPool(courier: string, unlocked: readonly string[] = []): StampDef[] {
-  return stampDefs.filter((s) => !s.skill && !s.innate && (!s.courier || s.courier === courier) && (!s.heart || unlocked.includes(s.id)));
+/**
+ * Stamps a courier can be offered in a round: commons plus their own, no skills or signatures, heart Stamps only if
+ * unlocked, and (M18) only Stamps they can use: glide Stamps need the glide, satchel Stamps a satchel.
+ */
+export function roundPool(courier: string, unlocked: readonly string[] = [], perks: Perks = roundPerks(courier, [], [])): StampDef[] {
+  return stampDefs.filter((s) => !s.skill && !s.innate && (!s.courier || s.courier === courier) && (!s.heart || unlocked.includes(s.id)) && usable(s, perks));
 }
+
+/** Can a courier with these perks use this Stamp (M18)? */
+export const usable = (s: StampDef, k: Perks): boolean =>
+  s.requires === 'glide' ? k.canGlide >= 1 : s.requires === 'satchel' ? k.satchel > 0 : s.requires === 'sled' ? k.canSled >= 1 : true;
 
 /** Up to `n` different Stamps from a pool, weighted by rarity (`rareBoost` multiplies the uncommon and rare weights). */
 export function drawStamps(rng: () => number, pool: readonly StampDef[], n: number, rareBoost = 1): string[] {

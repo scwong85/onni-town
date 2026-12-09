@@ -7,7 +7,7 @@ import { COSMETIC_SLOTS, cosmeticDefs, getGear, getNpcDef, getPetDef, type Cosme
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import {
   answerEvent, buy, chooseCard, eventChoices, getCard, openShop, overSlots, PRICES, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf,
-  courierTheme, tradeable, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
+  courierDefs, courierTheme, runPets, tradeable, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
 import { bookCount, getStampDef } from '../sim/stamps';
@@ -56,7 +56,8 @@ export interface TitleOptions {
 export function showTitle(o: TitleOptions): Closable {
   const s = o.save;
   const r = s.run;
-  const best = s.meta.couriers.ronja;
+  // The best line of each courier played (M18).
+  const best = courierDefs.some((c) => s.meta.couriers[c.id]);
   const root = el(`<div class="card">
     <h1>Onni town</h1>
     <p class="muted">A delivery round in five short days</p>
@@ -65,7 +66,7 @@ export function showTitle(o: TitleOptions): Closable {
     <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run</button><br>
     <button class="btn small" id="wardrobe-btn">Wardrobe <span class="muted">(${s.meta.postStamps} post stamps)</span></button>
     <button class="btn small" id="title-settings">Settings</button>
-    ${best ? `<p class="muted" id="title-best">Ronja · ascension ${best.ascension} · best score ${best.bestScore} · ${best.wins} of ${best.rounds} rounds won</p>` : ''}
+    ${best ? `<p class="muted" id="title-best">${courierDefs.filter((c) => s.meta.couriers[c.id]).map((c) => { const b = s.meta.couriers[c.id]!; return `<span class="best-line">${c.icon} ${esc(c.name)} · A${b.ascension} · best ${b.bestScore} · ${b.wins} of ${b.rounds} won</span>`; }).join('<br>')}</p>` : ''}
   </div>`, 'title');
   if (o.onContinue) on(root, '#continue-run', o.onContinue);
   on(root, '#new-run', o.onNew);
@@ -76,13 +77,26 @@ export function showTitle(o: TitleOptions): Closable {
 
 // ---- New run -------------------------------------------------------------------------------------
 
-export function showNewRun(onStart: (options: RunOptions, seed: number | null) => void, onBack: () => void): Closable {
+export function showNewRun(onStart: (options: RunOptions, seed: number | null, courier: string) => void, onBack: () => void, save?: PlayerSave): Closable {
   const opts: RunOptions = { goodwill: true, slots: true };
+  // M18: every courier is open from the start; the last one played is picked.
+  let courier = courierTheme(localStorage.getItem('onni.courier') ?? 'ronja').id;
   const root = el('', 'new-run');
   const render = () => {
-    root.innerHTML = `<div class="card">
+    const c = courierTheme(courier);
+    const rec = save?.meta.couriers[courier];
+    root.innerHTML = `<div class="card wide">
       <h2>New run</h2>
-      <p class="muted">Ronja · A0</p>
+      <h3>Who's on the round?</h3>
+      <div class="couriers">${courierDefs.map((d) => `<button class="courier-card${d.id === courier ? ' on' : ''}" id="courier-${d.id}" data-nav style="--c:${d.color};--cs:${d.soft}">
+        <span class="icon">${d.icon}</span><b>${esc(d.name)}</b><span class="muted">${esc(d.title)}</span></button>`).join('')}</div>
+      <div class="courier-info" style="--c:${c.color};--cs:${c.soft}">
+        <p><b>${esc(c.name)} ${esc(c.title)}</b> · <span class="muted">${esc(c.blurb)}</span></p>
+        <p><b>Signature</b> ${esc(c.signature)}</p>
+        <p><b>Drawback</b> ${esc(c.drawback)}</p>
+        <p><b>Brings</b> ${c.kit.map(esc).join(' · ')}</p>
+        <p class="muted">A${rec?.ascension ?? 0}${rec ? ` · best score ${rec.bestScore} · ${rec.wins} of ${rec.rounds} rounds won` : ''}</p>
+      </div>
       <h3>How forgiving?</h3>
       <button class="btn tiny${opts.goodwill ? ' on' : ''}" id="opt-goodwill">Goodwill</button>
       <button class="btn tiny${opts.goodwill ? '' : ' on'}" id="opt-relaxed">Relaxed</button>
@@ -97,13 +111,15 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null) =
       <br><button class="btn" id="start-run">Start the round</button>
       <button class="btn small" id="back-title" style="background:#9fb4c7">Back</button>
     </div>`;
+    for (const d of courierDefs) on(root, `#courier-${d.id}`, () => { courier = d.id; render(); });
     on(root, '#opt-goodwill', () => { opts.goodwill = true; render(); });
     on(root, '#opt-relaxed', () => { opts.goodwill = false; render(); });
     on(root, '#opt-slots', () => { opts.slots = true; render(); });
     on(root, '#opt-unlimited', () => { opts.slots = false; render(); });
     on(root, '#start-run', () => {
       const v = (root.querySelector('#run-seed') as HTMLInputElement).value.trim();
-      onStart({ ...opts }, v && Number.isFinite(Number(v)) ? Number(v) : null);
+      localStorage.setItem('onni.courier', courier);
+      onStart({ ...opts }, v && Number.isFinite(Number(v)) ? Number(v) : null, courier);
     });
     on(root, '#back-title', onBack);
   };
@@ -142,15 +158,17 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
   const fest = run.day >= ROUND.days;
   const festival = getCard(run.festival) as FestivalDef;
   const root = el(`<div class="card">
-    <p class="muted">Day ${run.day} of ${ROUND.days}${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ' · Relaxed'} · ${run.coins} 🪙</p>
+    <p class="muted"><b class="own-name">${esc(courierTheme(run.courier).icon)} ${esc(courierTheme(run.courier).name)}</b> · Day ${run.day} of ${ROUND.days}${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ' · Relaxed'} · ${run.coins} 🪙</p>
     <h2 id="brief-card">${fest ? '🎉 ' : ''}${esc(c.name)}</h2>
     <p>${esc(c.blurb)}</p>
     <p class="muted">${cardLine(c)}</p>
     <div class="row"><span>Warmth to reach</span><b id="brief-target">${R.target}</b></div>
+    <p class="muted" id="brief-signature"><b>Signature</b> ${esc(courierTheme(run.courier).signature)}</p>
+    ${R.challenge ? `<p class="good" id="brief-challenge">⭐ <b>Challenge today:</b> ${esc(courierTheme(R.challenge).challenge.goal)} <span class="muted">It arrives during the day. Do it for a pick of ${esc(courierTheme(R.challenge).name)}'s own Stamps.</span></p>` : ''}
     ${fest ? '' : `<p class="muted">Day ${ROUND.days}: <b>${esc(festival.name)}</b>. ${esc(festival.blurb)}</p>`}
     <h3>Stamp book <span class="muted">(${bookCount(run.stamps)}${run.options.slots ? ` of ${slotsOf(run)}` : ''})</span></h3>
     <div class="chips" id="brief-book">${bookChips(run)}</div>
-    ${run.skills.length || run.pet || run.gear.length ? `<p class="muted">${[...run.skills.map((s) => getStampDef(s).name), run.pet ? getPetDef(run.pet).name : '', ...run.gear.map((g) => getGear(g)?.name ?? g)].filter(Boolean).join(' · ')}</p>` : ''}
+    ${run.skills.length || runPets(run).length || run.gear.length ? `<p class="muted">${[...run.skills.map((s) => getStampDef(s).name), ...runPets(run).map((k) => getPetDef(k).name), ...run.gear.map((g) => getGear(g)?.name ?? g)].filter(Boolean).join(' · ')}</p>` : ''}
     ${run.snacks.length ? `<p id="brief-snacks">Pockets: ${pocketsLine(run.snacks)} <span class="muted">(5 / 6 to eat)</span></p>` : ''}
     ${run.treasure ? '<p class="good" id="brief-treasure">✖ The treasure map: something waits at the cross today (see the map, M).</p>' : ''}
     <p class="muted">Five minutes. After every third delivery, pick a Stamp (1 / 2 / 3) or skip it for 10 🪙 (4).</p>

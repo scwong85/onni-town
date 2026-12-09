@@ -1297,7 +1297,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 7, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 8, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.fill('#run-seed', '4242');
@@ -1401,6 +1401,45 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#live .chip');
     await snap(page, '122-rainbow');
     expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
+describe('M18 couriers', () => {
+  it('pick Kai on the new-run screen: his colours, signature and Air Mail prompt; the last courier is remembered', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=25`);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#new-run');
+    await page.waitForSelector('#courier-kai');
+    expect(await page.getAttribute('#courier-ronja', 'class')).toContain('on');
+    await page.click('#courier-kai');
+    expect(await page.textContent('.courier-info')).toContain('Air Mail');
+    await snap(page, '130-couriers');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-skip');
+    await page.waitForSelector('#briefing');
+    expect(await page.textContent('#brief-signature')).toContain('Air Mail');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].courier)).toBe('kai');
+    expect(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--courier').trim())).toBe('#2f8fd6');
+    // Holding a parcel, the prompt offers Air Mail.
+    await page.evaluate(() => {
+      const s = (window as any).__onni.world.state;
+      const q = s.parcels.find((p: any) => !p.delivered && p.holder === null && !p.pet && !p.bag && ['letter', 'cake', 'soup', 'bread', 'flowers', 'book', 'tea'].includes(p.defId))
+        ?? s.parcels.find((p: any) => !p.delivered && p.holder === null && !p.pet && !p.bag);
+      q.holder = 0;
+    });
+    await page.waitForFunction(() => document.querySelector('#prompt')?.textContent?.includes('to drop'));
+    const prompt = (await page.textContent('#prompt')) ?? '';
+    if (prompt.includes('to throw')) expect(prompt).toContain('Air Mail');
+    await snap(page, '131-kai');
+    expect(await page.evaluate(() => localStorage.getItem('onni.courier'))).toBe('kai');
+    expect(errors).toEqual([]);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
     await page.close();
   });
 });

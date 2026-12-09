@@ -57,11 +57,15 @@ export interface MoveMods {
   push: { x: number; z: number };
   /** Outward normals (x, z) of people the courier is touching: walking into them is cancelled (they are solid). */
   solid: readonly (readonly [number, number])[];
+  /** M18: jumps allowed in the air (Cloud Nine adds one), dash speed multiplier (Slipstream), a wall kick gives the dash back (Tailspin). */
+  airJumps: number;
+  dashMul: number;
+  tailspin: boolean;
 }
 export const NO_MODS: MoveMods = {
   speedMul: 1, noGlide: false, jumpSpeed: MOVEMENT.jumpSpeed, tether: null,
   glideSpeed: MOVEMENT.glideSpeed, glideFall: MOVEMENT.glideFall, grip: 1, wind: { x: 0, z: 0 }, sledSpeed: 0,
-  airJump: false, wallKick: false, dash: false, gustLift: 0, push: { x: 0, z: 0 }, solid: [],
+  airJump: false, wallKick: false, dash: false, gustLift: 0, push: { x: 0, z: 0 }, solid: [], airJumps: 1, dashMul: 1, tailspin: false,
 };
 
 export interface Scene {
@@ -118,8 +122,9 @@ export interface PlayerState {
   perks: Perks;
   /** Breakages ignored so far (Butterfingers Insurance). */
   shieldUsed: number;
-  /** The double jump has been used since the last landing. */
+  /** The double jump has been used since the last landing (every one of them, with Cloud Nine: `airJumpCount`). */
   airJumpUsed: boolean;
+  airJumpCount: number;
   /** Seconds left in which a jump counts as a wall kick, and the wall's outward normal (x, z). */
   wallTime: number;
   wallNx: number;
@@ -172,7 +177,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     grounded: false, coyote: 0, jumpBuffer: 0, jumpHeldPrev: false,
     buttonsPrev: 0, landed: 0, scene: null,
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
-    airJumpUsed: false, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false,
+    airJumpUsed: false, airJumpCount: 0, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false,
     heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
     quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0,
     snacks: [], coffeeEnds: -1, bun: false, mapAll: false, lucky: false,
@@ -202,7 +207,8 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   } else if (jumpPressed && !p.grounded && mods.airJump && !p.airJumpUsed && p.dashTime <= 0) {
     // Double jump first (it climbs a ledge you are pressed against); once it is spent, a wall kick.
     p.vel.y = mods.jumpSpeed * AIR.airJumpMul;
-    p.airJumpUsed = true;
+    p.airJumpCount = (p.airJumpCount ?? 0) + 1;
+    p.airJumpUsed = p.airJumpCount >= mods.airJumps;
     p.jumpBuffer = 0;
   } else if (jumpPressed && !p.grounded && mods.wallKick && p.wallTime > 0) {
     // Wall kick: up and away from the wall; the double jump comes back.
@@ -213,6 +219,9 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     p.wallTime = 0;
     p.jumpBuffer = 0;
     p.airJumpUsed = false;
+    p.airJumpCount = 0;
+    // Tailspin (M18 Siri): the kick gives the dash back.
+    if (mods.tailspin) p.dashUsed = false;
   }
 
   // Gale dash: a burst along the facing (or stick) direction.
@@ -232,7 +241,8 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   // Horizontal: approach a target velocity.
   let tx: number, tz: number, accel: number;
   if (dashing) {
-    tx = Math.sin(p.facing) * DASH.speed + mods.wind.x; tz = Math.cos(p.facing) * DASH.speed + mods.wind.z;
+    const ds = DASH.speed * (mods.dashMul ?? 1);
+    tx = Math.sin(p.facing) * ds + mods.wind.x; tz = Math.cos(p.facing) * ds + mods.wind.z;
     accel = 1e4;
   } else if (gliding && mods.gustLift > 0) {
     // Riding a gust: hover upwards, steering gently with the stick.
@@ -301,7 +311,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   }
   p.vel.x = res.movement.x / dt;
   p.vel.z = res.movement.z / dt;
-  if (p.grounded) { p.airJumpUsed = false; if (!dashing) p.dashUsed = false; }
+  if (p.grounded) { p.airJumpUsed = false; p.airJumpCount = 0; if (!dashing) p.dashUsed = false; }
 
   p.mode = dashing ? 'dashing' : p.grounded ? (sledding ? 'sledding' : 'grounded') : gliding ? 'gliding' : 'airborne';
 }

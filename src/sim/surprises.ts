@@ -3,6 +3,7 @@
  * Pure data and seeded planning; the world runs the happenings and the Snacks, round.ts the events.
  */
 import data from '../data/surprises.json';
+import courierData from '../data/couriers.json';
 import type { PlannedParcel } from './dayplan';
 import { mulberry32 } from './rng';
 import { hashSeed } from './stamps';
@@ -23,6 +24,11 @@ export const SNACK_PRICE: number = data.snackPrice;
 export const EVENT_CHANCE: number = data.eventChance;
 export const BEACHES = data.beaches as [number, number, number][];
 export const BOTTLE_STORIES: readonly string[] = data.bottleStories;
+/** Each courier's challenge parcel (M18, couriers.json). */
+export const CHALLENGES: Readonly<Record<string, string>> = Object.fromEntries(courierData.couriers.map((c) => [c.id, c.challenge.parcel]));
+/** How far an Air Mail challenge must fly, and how high a drop-off challenge must fall from (metres). */
+export const CHALLENGE_DISTANCE: number = courierData.couriers.find((c) => c.id === 'kai')?.challenge.distance ?? 12;
+export const CHALLENGE_HEIGHT: number = courierData.couriers.find((c) => c.id === 'siri')?.challenge.height ?? 4;
 
 export const getHappening = (id: string): HappeningDef => {
   const h = happeningDefs.find((q) => q.id === id);

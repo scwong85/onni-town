@@ -3,7 +3,7 @@ import { activityPose, makeActivityProp, type Activity } from './activity';
 import { CAPSULE_CENTER_Y } from '../sim/physics';
 import type { ViewPlayer } from '../sim/view';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Animator } from './animator';
+import { Animator, type AnimStyle } from './animator';
 import type { Assets } from './assets';
 import { FACE_MESHES, HAIR_MESHES, makeFace, makeFigure, makeHair, type Face, type HairStyle } from './face';
 import type { Kit } from './kit';
@@ -21,6 +21,11 @@ export interface Outfit {
   face?: Face; hairStyle?: HairStyle; figure?: 'f' | 'm';
   /** Skirt colour (figure 'f'). */
   skirt?: string;
+  /** M18: the courier played, for their own way of moving (animator.ts), and the props they carry. */
+  courier?: AnimStyle;
+  props?: string[];
+  /** No satchel on the back (Siri). */
+  noBag?: boolean;
 }
 
 /**
@@ -54,6 +59,7 @@ export class Character {
     const hide = (names: string[]) => { for (const name of names) { const o = model.getObjectByName(name); if (o) o.visible = false; } };
     // The modelled blush read as artificial on the courier (play test 3): townsfolk opt into their own.
     hide(['Head__blush']);
+    if (outfit.noBag) hide(['root__leather', 'root__paper', 'root__metal']);
     if (outfit.face) {
       hide(FACE_MESHES);
       const face = makeFace(kit, outfit.face, outfit.hair ?? '#4a3b5c', outfit.skin ?? '#ffd9c0');
@@ -71,10 +77,24 @@ export class Character {
     this.kit = kit;
     const umbrella = n('Umbrella');
     umbrella.scale.setScalar(0.001);
+    for (const id of outfit.props ?? []) addProp(kit, id, outfit, n);
+    // Siri glides on wings, not an umbrella: they open as the umbrella would.
+    let opener: { scale: { setScalar(s: number): unknown } } = umbrella;
+    if (outfit.courier === 'siri') {
+      const wings = [n('ArmL'), n('ArmR')].map((arm, i) => { const w = makeWing(kit, outfit.scarf ?? '#59d0e6', outfit.trim ?? '#ffd166', i ? 1 : -1); arm.add(w); return w; });
+      opener = { scale: { setScalar: (s: number) => { for (const w of wings) { w.scale.setScalar(s); w.visible = s > 0.01; } } } };
+    }
+    if (outfit.courier === 'kai') {
+      this.hand = new THREE.Object3D();
+      this.hand.position.set(0, -0.42, 0.08);
+      n('ArmR').add(this.hand);
+      this.ball = makeBall(kit);
+      this.group.add(this.ball);
+    }
     this.animator = new Animator({
-      root: n('root'), footL: n('FootL'), footR: n('FootR'), umbrella,
+      root: n('root'), footL: n('FootL'), footR: n('FootR'), umbrella: opener,
       armL: n('ArmL'), armR: n('ArmR'), head: n('Head'), scarf: n('ScarfTail'),
-    });
+    }, outfit.courier ?? 'ronja');
     // Townsfolk and passers-by (they have a face of their own) are many on screen at once: bake their rigid pieces.
     if (outfit.face) this.bake(['root', 'Head', 'ArmL', 'ArmR', 'FootL', 'FootR', 'Umbrella', 'ScarfTail'].map(n));
   }
@@ -253,15 +273,135 @@ export class Character {
     this.animator.update('grounded', speed, dt);
   }
 
+  private hand: THREE.Object3D | null = null;
+  private ball: THREE.Object3D | null = null;
+  private lastVy = 0;
+  private lastMode = '';
+
   /** Place at the interpolated position and animate from sim state. */
-  update(p: Pick<ViewPlayer, 'facing' | 'mode' | 'vel'>, pos: { x: number; y: number; z: number }, dt: number): void {
+  update(p: Pick<ViewPlayer, 'facing' | 'mode' | 'vel'> & { throwCharge?: number }, pos: { x: number; y: number; z: number }, dt: number): void {
     this.group.position.set(pos.x, pos.y, pos.z);
     let d = p.facing - this.yaw;
     d = Math.atan2(Math.sin(d), Math.cos(d));
     this.yaw += d * Math.min(1, dt * 14);
     this.group.rotation.y = this.yaw;
+    // An air jump: a sharp kick upwards while already in the air.
+    if (p.mode === 'airborne' && this.lastMode === 'airborne' && p.vel.y - this.lastVy > 4) this.animator.airJump();
+    this.lastVy = p.vel.y; this.lastMode = p.mode;
+    this.animator.charge = p.throwCharge ?? 0;
     this.animator.update(p.mode, Math.hypot(p.vel.x, p.vel.z), dt);
+    if (this.ball && this.hand) {
+      // Kai's idle ball: tossed up from the right hand and caught again.
+      const w = this.animator.idleWeight;
+      this.ball.visible = w > 0.6;
+      if (this.ball.visible) {
+        this.group.updateWorldMatrix(true, true);
+        const v = this.hand.getWorldPosition(BALL_AT);
+        this.group.worldToLocal(v);
+        this.ball.position.set(v.x, v.y + Math.sin(this.animator.idleBeat * Math.PI) * 0.95, v.z);
+        this.ball.rotation.x += dt * 9;
+      }
+    }
   }
+}
+
+const BALL_AT = new THREE.Vector3();
+
+/** A small mesh with an outline. */
+const part = (kit: Kit, geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, outline = true, side?: THREE.Side) => {
+  const m = new THREE.Mesh(geo, kit.variant(hex, side));
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  if (outline) m.add(new THREE.Mesh(kit.hull(geo), kit.outlineMaterial(1)));
+  return m;
+};
+
+/**
+ * A courier's props (M18), on the rig's own parts so they move with it. Arm-local: the hand is at about
+ * y -0.38; root-local: the waist at about y 0.42, the shoulders at about 0.85.
+ */
+function addProp(kit: Kit, id: string, o: Outfit, n: (name: string) => THREE.Object3D): void {
+  const trim = o.trim ?? '#fff1dc', coat = o.coat ?? '#d9506a';
+  switch (id) {
+    case 'mitt': { // Kai's catcher's mitt on the left hand
+      const m = part(kit, new THREE.SphereGeometry(0.15, 12, 8).scale(1, 1.15, 0.55), '#a8692e', 0, -0.42, 0.06);
+      m.add(part(kit, new THREE.SphereGeometry(0.07, 8, 6).scale(1, 1, 0.5), '#7a4a1e', 0, 0, 0.06, false));
+      n('ArmL').add(m);
+      break;
+    }
+    case 'wristband': {
+      const m = part(kit, new THREE.TorusGeometry(0.085, 0.035, 6, 14), trim, 0, -0.27, 0.02, false);
+      m.rotation.x = Math.PI / 2;
+      n('ArmR').add(m);
+      break;
+    }
+    case 'crook': { // Wilma's shepherd's crook in the left hand
+      const g = new THREE.Group();
+      g.add(part(kit, new THREE.CylinderGeometry(0.025, 0.03, 1.5, 6), '#8a5a3a', 0, -0.55, 0.1));
+      const hook = part(kit, new THREE.TorusGeometry(0.11, 0.025, 6, 12, Math.PI * 1.2), '#8a5a3a', 0, 0.2, 0.21);
+      hook.rotation.y = Math.PI / 2;
+      g.add(hook);
+      n('ArmL').add(g);
+      break;
+    }
+    case 'shawl': { // a knitted shawl over her shoulders (her scarf colour), tied at the front
+      const wool = o.scarf ?? '#c0614f';
+      n('root').add(part(kit, new THREE.CylinderGeometry(0.3, 0.5, 0.26, 18, 1, true), wool, 0, 0.86, 0, true, THREE.DoubleSide));
+      n('root').add(part(kit, new THREE.SphereGeometry(0.07, 8, 6), shadeHex(wool, 0.8), 0, 0.76, 0.42, false));
+      break;
+    }
+    case 'gloves': // Bruno's work gloves
+      for (const arm of ['ArmL', 'ArmR']) {
+        n(arm).add(part(kit, new THREE.SphereGeometry(0.13, 10, 8).scale(1, 1.1, 0.9), '#6b4a2e', 0, -0.4, 0.03));
+        const cuff = part(kit, new THREE.CylinderGeometry(0.1, 0.11, 0.08, 10), '#e8b84a', 0, -0.29, 0.02, false);
+        n(arm).add(cuff);
+      }
+      break;
+    case 'belt': { // a lifting belt with a big buckle
+      n('root').add(part(kit, new THREE.CylinderGeometry(0.44, 0.45, 0.12, 20, 1, true), '#4a3020', 0, 0.44, 0, false, THREE.DoubleSide));
+      n('root').add(part(kit, new THREE.BoxGeometry(0.14, 0.11, 0.04), '#ffd166', 0, 0.44, 0.44));
+      break;
+    }
+    case 'longscarf': { // a long scarf streaming behind Siri
+      const tail = n('ScarfTail');
+      for (let i = 0; i < 3; i++) tail.add(part(kit, new THREE.BoxGeometry(0.16, 0.3, 0.04), i % 2 ? (o.trim ?? '#ffd166') : (o.scarf ?? '#59d0e6'), 0, -0.28 - i * 0.28, -0.02 - i * 0.03, false));
+      break;
+    }
+    case 'kneepads':
+      for (const foot of ['FootL', 'FootR']) n(foot).add(part(kit, new THREE.BoxGeometry(0.16, 0.12, 0.06), '#3a3050', 0, 0.22, 0.1));
+      break;
+    default: void coat; break;
+  }
+}
+
+const shadeHex = (hex: string, k: number) => '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
+
+/** One of Siri's glider wings, along the arm (arm-local: down the arm and back). */
+function makeWing(kit: Kit, a: string, b: string, side: number): THREE.Object3D {
+  const g = new THREE.Group();
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0); shape.lineTo(0, -0.75); shape.lineTo(-0.5, -0.55); shape.lineTo(-0.45, 0.05); shape.lineTo(0, 0);
+  const geo = new THREE.ShapeGeometry(shape).rotateY(-Math.PI / 2); // into the arm's y/z plane, trailing behind
+  const m = new THREE.Mesh(geo, kit.variant(a, THREE.DoubleSide));
+  m.add(new THREE.Mesh(kit.hull(geo), kit.outlineMaterial(1)));
+  g.add(m);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.7, 0.05), kit.variant(b));
+  stripe.position.set(0, -0.37, -0.02);
+  g.add(stripe);
+  g.position.set(side * 0.02, 0, 0);
+  g.scale.setScalar(0.001);
+  g.visible = false;
+  return g;
+}
+
+/** Kai's ball (a white ball with red stitching). */
+function makeBall(kit: Kit): THREE.Object3D {
+  const b = part(kit, new THREE.SphereGeometry(0.09, 12, 8), '#fffaf2', 0, 0, 0);
+  const seam = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.008, 4, 18), kit.variant('#d9506a'));
+  seam.rotation.y = 0.6;
+  b.add(seam);
+  b.visible = false;
+  return b;
 }
 
 /** A small hat on top of the head (Head-local: y up, the hair top is about 0.5 above the head centre). */
@@ -289,6 +429,11 @@ function makeHat(kit: Kit, id: string, colors: string[]): THREE.Object3D {
   } else if (id === 'chef') {
     add(new THREE.CylinderGeometry(0.34, 0.3, 0.42, 16), a, 0, 0.62, -0.04);
     add(new THREE.SphereGeometry(0.4, 16, 10).scale(1, 0.55, 1), a, 0, 0.88, -0.04);
+  } else if (id === 'cap_back') { // Kai: a ball cap worn backwards
+    add(new THREE.CylinderGeometry(0.4, 0.44, 0.2, 18), a, 0, 0.48, -0.02);
+    const peak = add(new THREE.BoxGeometry(0.46, 0.04, 0.26), b, 0, 0.44, -0.44);
+    peak.rotation.x = -0.2;
+    add(new THREE.SphereGeometry(0.05, 8, 6), b, 0, 0.59, -0.02);
   } else if (id === 'cap') {
     add(new THREE.CylinderGeometry(0.4, 0.44, 0.2, 18), a, 0, 0.48, -0.06);
     const peak = add(new THREE.BoxGeometry(0.5, 0.04, 0.3), b, 0, 0.42, 0.32);

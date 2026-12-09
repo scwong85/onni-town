@@ -130,6 +130,7 @@ body.touch, body.touch canvas { touch-action:none; }
 #touch .pad-drop { right:162px; bottom:2px; width:50px; height:50px; font-size:22px; }
 #touch .pad-sled { right:84px; bottom:86px; width:52px; height:52px; font-size:13px; }
 #touch .pad-dash { right:146px; bottom:68px; width:52px; height:52px; font-size:13px; background:rgba(159,212,240,.9); }
+#touch .pad-send { right:196px; bottom:122px; width:48px; height:48px; font-size:22px; background:rgba(147,196,125,.9); }
 #touch .cam { position:absolute; left:calc(12px + env(safe-area-inset-left)); top:76px; display:flex; gap:8px; }
 #touch .pad-cam { position:relative; width:42px; height:42px; font-size:20px; }
 body.touch #prompt { left:50%; transform:translateX(-50%); bottom:auto; top:64px; font-size:15px; max-width:70vw; text-align:center; }
@@ -157,6 +158,12 @@ body.touch #stamps { top:126px; }
 .screen .stamp { box-sizing:border-box; background:#fffdf8; border-radius:14px; padding:10px 12px; width:min(160px, 40vw); box-shadow:0 3px 12px rgba(51,65,92,.18); border-top:5px solid #9fb4c7; font-size:13px; text-align:left; display:flex; flex-direction:column; gap:4px; }
 .screen .stamp.uncommon { border-top-color:#6fa8dc; } .screen .stamp.rare { border-top-color:#f2a65a; } .screen .stamp.own, #draft .stamp.own { background:var(--courier-soft,#fbe1e6); border-top-color:var(--courier,#d9506a); box-shadow:0 3px 12px rgba(51,65,92,.18), inset 0 0 0 2px var(--courier,#d9506a); }
 #stamps .chip.own, .screen .chip.own, .screen .item.own { background:var(--courier-soft,#fbe1e6); box-shadow:inset 0 0 0 2px var(--courier,#d9506a); }
+b.own-name { color:var(--courier,#d9506a); } #prompt b.own { color:var(--courier,#d9506a); }
+.screen .couriers { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:6px 0 10px; }
+.screen .courier-card { font:inherit; cursor:pointer; border:0; border-radius:14px; padding:8px 10px; width:min(92px, 17vw); background:#fffdf8; border-top:5px solid var(--c); box-shadow:0 3px 10px rgba(51,65,92,.16); display:flex; flex-direction:column; align-items:center; gap:2px; font-size:12px; color:inherit; }
+.screen .courier-card .icon { font-size:26px; } .screen .courier-card b { font-size:15px; }
+.screen .courier-card.on { background:var(--cs); box-shadow:0 3px 10px rgba(51,65,92,.16), inset 0 0 0 3px var(--c); transform:translateY(-2px); }
+.screen .courier-info { background:var(--cs); border-left:5px solid var(--c); border-radius:10px; padding:4px 12px; font-size:13px; } .screen .courier-info p { margin:6px 0; }
 .screen .stamp .own-tag, .screen .item .own-tag { color:var(--courier,#d9506a); font-weight:700; font-size:11px; }
 .screen .shop .item .blurb { display:block; font-size:12px; opacity:.7; }
 .screen .stamp .n { font-weight:700; font-size:15px; } .screen .stamp .kind { font-size:11px; text-transform:uppercase; letter-spacing:1px; }

@@ -107,6 +107,40 @@ export function parcelModels(p: Prims): Record<string, Build> {
       g.add(box(0.06, 0.5, 0.4, '#4a4a5a', 0.25, -0.2), box(0.06, 0.5, 0.4, '#4a4a5a', 0.25, 0.2), box(0.1, 0.1, 0.42, '#e8c040', 0.3));
     },
     rank_letter: (g, id) => { g.add(box(0.5, 0.06, 0.34, id === 'rank_letter' ? '#ffe9a8' : '#fffaf0', 0.05), ball(0.06, '#d9506a', 0.1)); },
+    // M18 challenge parcels, one per courier.
+    registered_letter: (g) => {
+      // A thick envelope with a red "R" label and a wax seal, tied with string.
+      g.add(box(0.52, 0.09, 0.36, '#f6ecd2', 0.045), box(0.16, 0.01, 0.1, '#d9343f', 0.095, -0.12), box(0.54, 0.1, 0.025, '#b08a5a', 0.05));
+      g.add(solid(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 12), '#b03a48', [0.1, 0.1, 0.04]));
+    },
+    signed_pennant: (g) => {
+      // A felt pennant on a stick, team blue with white scribbles.
+      g.add(cyl(0.018, 0.7, '#9a6b48', 0.35));
+      g.add(solid(new THREE.ConeGeometry(0.16, 0.6, 3).rotateZ(-Math.PI / 2).scale(1, 1, 0.12), '#2f8fd6', [0.3, 0.56, 0]));
+      g.add(box(0.2, 0.012, 0.03, '#ffffff', 0.58, 0.24), box(0.14, 0.012, 0.03, '#ffffff', 0.53, 0.28));
+    },
+    lost_lamb: (g) => {
+      // A woolly lamb, legs tucked, black face and ears.
+      for (const [x, z] of [[-0.12, 0], [0.12, 0.02], [0, 0.1], [0, -0.1], [-0.06, 0.06], [0.06, -0.06]] as const) g.add(ball(0.14, '#f6f2e8', 0.24, x, z));
+      g.add(ball(0.1, '#3a3030', 0.3, 0.26), solid(new THREE.SphereGeometry(0.05, 8, 6).scale(1.4, 0.6, 0.6), '#3a3030', [0.24, 0.36, 0.1]), solid(new THREE.SphereGeometry(0.05, 8, 6).scale(1.4, 0.6, 0.6), '#3a3030', [0.24, 0.36, -0.1]));
+      for (const [x, z] of [[-0.12, 0.08], [0.12, 0.08], [-0.12, -0.08], [0.12, -0.08]] as const) g.add(cyl(0.03, 0.14, '#3a3030', 0.07, x, z));
+    },
+    grand_piano: (g) => {
+      // A black grand on three legs, lid propped, white keys along the front.
+      g.add(solid(new THREE.CylinderGeometry(0.75, 0.75, 0.3, 20, 1, false, 0, Math.PI).scale(1.3, 1, 0.9), '#1e1e26', [0, 0.75, 0]));
+      g.add(box(1.95, 0.3, 0.5, '#1e1e26', 0.75).translateZ(-0.2));
+      g.add(box(1.7, 0.04, 0.22, '#fffaf0', 0.88).translateZ(-0.36), box(1.7, 0.05, 0.05, '#1e1e26', 0.92).translateZ(-0.36));
+      const lid = solid(new THREE.BoxGeometry(1.5, 0.03, 0.9), '#2a2a34', [0, 1.15, 0.15]);
+      lid.rotation.x = -0.45;
+      g.add(lid);
+      for (const [x, z] of [[-0.8, -0.3], [0.8, -0.3], [0, 0.5]] as const) g.add(cyl(0.05, 0.6, '#1e1e26', 0.3, x, z));
+    },
+    kite_letter: (g) => {
+      // A diamond kite with a letter tied to its tail.
+      g.add(solid(new THREE.OctahedronGeometry(0.32, 0).scale(0.8, 1, 0.08), '#7b5cd6', [0, 0.5, 0]));
+      g.add(box(0.02, 0.62, 0.02, '#ffd166', 0.5), box(0.5, 0.02, 0.02, '#ffd166', 0.52));
+      g.add(box(0.3, 0.04, 0.2, '#fffaf0', 0.03, 0.18), cyl(0.008, 0.3, '#59d0e6', 0.2, 0.06));
+    },
     kitten: (g) => { g.add(box(0.5, 0.3, 0.4, '#c8a070', 0.15), ball(0.16, '#f2b880', 0.42), solid(new THREE.ConeGeometry(0.05, 0.1, 4), '#f2b880', [-0.08, 0.58, 0]), solid(new THREE.ConeGeometry(0.05, 0.1, 4), '#f2b880', [0.08, 0.58, 0])); },
     toolbox: (g) => { g.add(box(0.7, 0.35, 0.32, '#d9506a', 0.18), box(0.4, 0.06, 0.06, '#4a4a5a', 0.42)); },
     yarn: (g) => { g.add(cyl(0.28, 0.22, '#c28f5c', 0.11), ball(0.12, '#6aa0c8', 0.28, -0.1), ball(0.12, '#f28fa5', 0.3, 0.1)); },

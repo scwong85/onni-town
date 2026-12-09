@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-09 — M18 Couriers
+Plan `docs/plans/M18-couriers.md` (with an "As built" section). Agreed before planning: all five couriers are open from the start, the milestone is built and merged in one go, and balancing comes after everything is in.
+
+**Four new couriers join Ronja.** Each has a signature, a drawback, a kit, about 10 Stamps of their own (41 in all), a look, a way of moving and a challenge parcel:
+- **Kai, the Pitcher (Air Mail).** A parcel thrown into its recipient's arms is delivered; from 10 m it is a "Long shot!".
+  - Drawbacks: no hand cart.
+  - Kit: Postal Pigeon and an aim arc drawn while he charges.
+  - Look and moves: a backwards cap, a catcher's mitt, a bouncy run, a ball toss idle and a wind-up throw.
+- **Wilma, the Shepherd (a pack of up to 4 pets).** Send (X / LB / 🐾) has a loaded pet trot off and deliver by itself ("Good dog!").
+  - Drawbacks: she can't lift heavy parcels herself, and she walks 10% slower.
+  - Kit: she starts with a corgi.
+  - Look and moves: a crook, a shawl and braids, a swaying walk and a whistle idle.
+- **Bruno, the Hauler (Tower carry).** Two more parcels stack on the one in hand. He pulls two-person parcels alone, and heavy parcels don't slow him.
+  - Drawbacks: no glide, throws stop at 3 m, and a dropped stack scatters.
+  - Look and moves: broad and bearded, with gloves and a lifting belt, a heavy stomp and a stretch idle.
+- **Siri, the Skyrunner (Drop-off).** Let go in the air over the recipient and the parcel is delivered ("Special delivery from above!"). She has every move from the start.
+  - Drawbacks: no satchel.
+  - Look and moves: goggles, a long scarf and glider wings, a springy run, a flip on the air jump and a toe-bounce idle.
+
+**Challenge parcels:** once a round, on a seeded day from 2 to 4, a parcel for the courier arrives with a goal. Done right, it offers a pick of that courier's own Stamps. Left waiting, it costs nothing.
+
+**New run:** a courier picker (the last one played is selected). The briefing shows the signature and the day's challenge. The title shows each courier's best line.
+
+**Stamps a courier can't use** (glide Stamps for Bruno, satchel Stamps for Siri) are never offered to them.
+
+**Save v8:** a run gains `pack` (Wilma's extra pets) and `challengeDay`. v7 runs migrate with an empty pack and a challenge on day 3 if it is still ahead.
+
 ## 2026-12-08 — M17b The round's surprises, and play-test fixes
 Plan `docs/plans/M17b-surprises.md` (with an "As built" section). Agreed at review: the 6 happenings at the proposed pace, the 6 between-day events on about half of the shop visits, and Snacks with 2 pockets.
 
