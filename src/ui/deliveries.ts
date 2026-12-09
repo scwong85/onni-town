@@ -20,6 +20,12 @@ export type Project = (x: number, y: number, z: number) => { x: number; y: numbe
 
 const ICON = { hands: icon('hand'), cart: icon('cart'), bag: icon('satchel'), pet: icon('paw') } as const;
 const TINTS = ['#f2b705', '#4cb8c4', '#d9506a', '#7a5ad9', '#5aa05a', '#e07b39'];
+/** Graphics PR 9: the Okabe–Ito colours, told apart with the common kinds of colour blindness. */
+const SAFE_TINTS = ['#e69f00', '#56b4e9', '#009e73', '#f0e442', '#0072b2', '#d55e00'];
+let tints = TINTS;
+let numbered = false;
+/** Colour-blind-safe delivery colours, with each row's number on its edge arrow (settings, Accessibility). */
+export function setColourSafe(on: boolean): void { tints = on ? SAFE_TINTS : TINTS; numbered = on; }
 const dueWords = (left: number): string => (left < 0 ? 'late' : left < 0.05 ? 'due very soon' : left < 0.15 ? 'due soon' : 'due later');
 
 /** Every parcel this courier answers for: in their hands or on their cart, in their satchel, on their pets. */
@@ -105,9 +111,9 @@ export class DeliveryList {
     if (this.open && performance.now() > this.openUntil) this.setOpen(false);
     const rows: string[] = [];
     let chip = '';
-    const edge: { tint: string; x: number; y: number; angle: number; strong: boolean }[] = [];
+    const edge: { tint: string; x: number; y: number; angle: number; strong: boolean; n: number }[] = [];
     mine.forEach((q, i) => {
-      const tint = TINTS[i % TINTS.length]!;
+      const tint = tints[i % tints.length]!;
       const where = q.pet ? 'pet' : q.bag ? 'bag' : q.cart ? 'cart' : 'hands';
       const riddle = riddleFor(state, q.uid);
       const to = getNpcDef(q.recipientId);
@@ -126,7 +132,7 @@ export class DeliveryList {
         const late = due !== undefined && due - f < 0.05;
         chip = `<span class="${late ? 'due' : ''}">${riddle ? '? ask around' : `<b>${to.name}</b> <i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i> ${Math.round(dist)} m`}</span>`;
       }
-      rows.push(`<div class="row${strong ? ' follow' : ''}" data-uid="${q.uid}" style="--tint:${tint}"><span class="ico">${ICON[where]}</span>` +
+      rows.push(`<div class="row${strong ? ' follow' : ''}" data-uid="${q.uid}" style="--tint:${tint}">${numbered ? `<span class="num">${i + 1}</span>` : ''}<span class="ico">${ICON[where]}</span>` +
         `<span class="what"><b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span></span>` +
         `<span class="dir" ${riddle ? 'hidden' : ''}><i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m</span>` +
         `${canGiveBack(state, localId, q.uid) ? `<button class="ret" data-uid="${q.uid}" title="Return to sender">✕</button>` : ''}</div>`);
@@ -135,7 +141,7 @@ export class DeliveryList {
         // Put the arrow where the line from the screen's centre toward them leaves the screen.
         const cx = w / 2, cy = h / 2, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
         const k = Math.min(ux ? (w / 2 - 30) / Math.abs(ux) : Infinity, uy ? (h / 2 - 30) / Math.abs(uy) : Infinity);
-        edge.push({ tint, x: cx + ux * k, y: cy + uy * k, angle, strong });
+        edge.push({ tint, x: cx + ux * k, y: cy + uy * k, angle, strong, n: i + 1 });
       }
     });
     const touch = device === 'touch';
@@ -145,12 +151,15 @@ export class DeliveryList {
     const html = head + rows.join('');
     if (html !== this.last) { this.root.innerHTML = html + (touch && this.open ? `<div class="help muted">${deliveryHelp(device)}</div>` : ''); this.last = html; }
     this.root.style.display = 'block';
-    while (this.arrows.length < edge.length) { const a = document.createElement('div'); a.className = 'edge'; a.textContent = '➤'; this.edges.append(a); this.arrows.push(a); }
+    while (this.arrows.length < edge.length) { const a = document.createElement('div'); a.className = 'edge'; a.innerHTML = '➤<b></b>'; this.edges.append(a); this.arrows.push(a); }
     this.arrows.forEach((a, i) => {
       const e = edge[i];
       a.style.display = e ? 'block' : 'none';
       if (!e) return;
       a.style.color = e.tint;
+      const num = a.lastElementChild as HTMLElement;
+      num.textContent = numbered ? String(e.n) : '';
+      num.style.transform = `rotate(${(-(e.angle - Math.PI / 2)).toFixed(2)}rad)`;
       a.style.transform = `translate(${(e.x - 14).toFixed(0)}px, ${(e.y - 14).toFixed(0)}px) rotate(${(e.angle - Math.PI / 2).toFixed(2)}rad) scale(${e.strong ? 1.35 : 1})`;
       a.classList.toggle('strong', e.strong);
     });

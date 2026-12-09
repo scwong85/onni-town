@@ -1,7 +1,7 @@
 import { sealSvg, stampSvg } from './stampart';
 import { flyToBook } from './stampdetail';
-import { coinSpend } from './audio';
-import { COIN } from './icons';
+import { coinSpend, coinTick, pageTurn } from './audio';
+import { COIN, icon } from './icons';
 import { leave } from './feel';
 /**
  * Round screens (M17): title, new run, dawn pick, the day's briefing, results, the shop between days, the
@@ -17,7 +17,7 @@ import {
   courierDefs, courierTheme, runPets, tradeable, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
-import { bookCount, bookPages, comboDefs, getStampDef, isKeepsake, pageCost } from '../sim/stamps';
+import { bookCount, bookPages, comboDefs, getStampDef, isKeepsake, isLocked, pageCost, stampDefs, synergyDefs, type StampDef } from '../sim/stamps';
 import { ascRules, ASCENSION, MAX_ASCENSION } from '../sim/ascension';
 import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
 
@@ -59,27 +59,48 @@ export interface TitleOptions {
   onNew: () => void;
   onWardrobe: () => void;
   onSettings: () => void;
+  /** Graphics PR 9: the Stamp album. */
+  onAlbum?: () => void;
+  /** The courier last played, to stand beside the logo (a portrait from render/portraits.ts). */
+  courier?: string;
 }
+
+/** Graphics PR 9: our own logo, a postage stamp with a perforated edge, the name lettered in the display font. */
+export const LOGO = `<svg class="logo" viewBox="0 0 320 132" role="img" aria-label="Onni town">
+  <defs><pattern id="logo-perf" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="4.2" fill="#fff"/></pattern></defs>
+  <rect x="6" y="6" width="308" height="120" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+  <rect x="0" y="0" width="320" height="12" fill="url(#logo-perf)"/><rect x="0" y="120" width="320" height="12" fill="url(#logo-perf)"/>
+  <rect x="16" y="16" width="288" height="100" rx="4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
+  <g transform="translate(266 50) rotate(-12)" opacity=".85"><circle r="30" fill="none" stroke="#d9506a" stroke-width="3"/><circle r="22" fill="none" stroke="#d9506a" stroke-width="1.5"/>
+    <path d="M-16 -6h32v16h-32z" fill="#fffaf2" stroke="#d9506a" stroke-width="2"/><path d="M-16 -6l16 11 16-11" fill="none" stroke="#d9506a" stroke-width="2"/></g>
+  <text x="32" y="74" font-family="var(--display)" font-weight="700" font-size="58" fill="var(--ink)">Onni</text>
+  <text x="36" y="104" font-family="var(--display)" font-weight="500" font-size="26" fill="var(--accent-ink)" letter-spacing="4">TOWN POST</text>
+</svg>`;
 
 export function showTitle(o: TitleOptions): Closable {
   const s = o.save;
   const r = s.run;
   // The best line of each courier played (M18).
   const best = courierDefs.some((c) => s.meta.couriers[c.id]);
-  const root = el(`<div class="card">
-    <h1>Onni town</h1>
+  const pic = o.courier ? portraits[o.courier] : undefined;
+  const root = el(`<div class="card title-card">
+    <div class="title-head">${LOGO}${pic ? `<img class="title-courier" src="${pic}" alt="">` : ''}</div>
+    <h1 class="sr">Onni town</h1>
     <p class="muted">A delivery round in five short days</p>
     ${s.notice === 'fresh' ? `<p class="story" id="fresh-notice">The post office has changed how it works: deliveries now come in rounds of five days. Your name, your clothes and your friends in town came with you; everything else starts fresh.</p>` : ''}
     ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button><br>` : ''}
     <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run</button><br>
     <button class="btn small" id="wardrobe-btn">Wardrobe <span class="muted">(${s.meta.postStamps} post stamps)</span></button>
-    <button class="btn small" id="title-settings">Settings</button>
+    ${o.onAlbum ? `<button class="btn small secondary" id="album-btn">Stamp album</button>` : ''}
+    <button class="btn small secondary" id="title-settings">Settings</button>
     ${best ? `<p class="muted" id="title-best">${courierDefs.filter((c) => s.meta.couriers[c.id]).map((c) => { const b = s.meta.couriers[c.id]!; return `<span class="best-line">${c.icon} ${esc(c.name)} · A${b.ascension} · best ${b.bestScore} · ${b.wins} of ${b.rounds} won</span>`; }).join('<br>')}</p>` : ''}
   </div>`, 'title');
   if (o.onContinue) on(root, '#continue-run', o.onContinue);
   on(root, '#new-run', o.onNew);
   on(root, '#wardrobe-btn', o.onWardrobe);
   on(root, '#title-settings', o.onSettings);
+  if (o.onAlbum) on(root, '#album-btn', o.onAlbum);
+  root.classList.add('title-screen');
   return { close: () => leave(root) };
 }
 
@@ -134,7 +155,7 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
         : 'Keep every Stamp you pick.'}</p>
       <h3>Seed <span class="muted">(optional)</span></h3>
       <input id="run-seed" inputmode="numeric" placeholder="random" style="width:60%;padding:6px;border-radius:8px;border:1px solid #c9ccd3">
-      <br><button class="btn" id="start-run">Start the round</button>
+      <div class="sticky-foot"><button class="btn" id="start-run">Start the round</button></div>
       <button class="btn small" id="back-title" style="background:#9fb4c7">Back</button>
     </div>`;
     for (const d of courierDefs) on(root, `#courier-${d.id}`, () => { courier = d.id; render(); });
@@ -200,26 +221,37 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
   const fest = run.day >= ROUND.days;
   const festival = getCard(run.festival) as FestivalDef;
   const blocked = outOfReach(runPerks(run), restored);
-  const root = el(`<div class="card">
-    <p class="muted"><b class="own-name">${esc(courierTheme(run.courier).icon)} ${esc(courierTheme(run.courier).name)}</b> · Day ${run.day} of ${ROUND.days}${run.ascension ? ` · <b id="brief-asc">A${run.ascension}</b>` : ''}${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ' · Relaxed'} · ${run.coins}&nbsp;${COIN}</p>
-    <h2 id="brief-card">${fest ? '🎉 ' : ''}${esc(c.name)}</h2>
-    <p>${esc(c.blurb)}</p>
-    <p class="muted">${cardLine(c)}</p>
-    <div class="row"><span>Warmth to reach</span><b id="brief-target">${R.target}</b></div>
-    ${blocked.length ? `<p class="muted" id="brief-reach">No mail today for ${blocked.map((d) => (d === 'cliffs' ? 'the lighthouse cliffs (needs a double jump)' : 'the Island (needs the gale dash or the ferry pier)')).join(' or ')}.</p>` : ''}
-    <p class="muted" id="brief-signature"><b>Signature</b> ${esc(courierTheme(run.courier).signature)}</p>
-    ${R.challenge ? `<p class="good" id="brief-challenge">⭐ <b>Challenge today:</b> ${esc(courierTheme(R.challenge).challenge.goal)} <span class="muted">It arrives during the day. Do it for a pick of ${esc(courierTheme(R.challenge).name)}'s own Stamps.</span></p>` : ''}
-    ${fest ? '' : `<p class="muted">Day ${ROUND.days}: <b>${esc(festival.name)}</b>. ${esc(festival.blurb)}</p>`}
-    <h3>Stamp book <span class="muted">${pagesLine(run)}</span></h3>
-    <div class="chips" id="brief-book">${bookChips(run)}</div>
-    ${shelf(run)}
-    ${run.promise ? '<p class="good" id="brief-promise">✉ The chain letter: deliver three in a row today for a pick of rare Stamps.</p>' : ''}
-    ${run.skills.length || runPets(run).length || run.gear.length ? `<p class="muted">${[...run.skills.map((s) => getStampDef(s).name), ...runPets(run).map((k) => getPetDef(k).name), ...run.gear.map((g) => getGear(g)?.name ?? g)].filter(Boolean).join(' · ')}</p>` : ''}
-    ${run.snacks.length ? `<p id="brief-snacks">Pockets: ${pocketsLine(run.snacks)} <span class="muted">(5 / 6 to eat)</span></p>` : ''}
-    ${run.treasure ? '<p class="good" id="brief-treasure">✖ The treasure map: something waits at the cross today (see the map, M).</p>' : ''}
-    <p class="muted">Five minutes. After every third delivery, pick a Stamp (1 / 2 / 3) or skip it for 10&nbsp;${COIN} (4).</p>
-    <button class="btn" id="start-day">Start day ${run.day}</button>
-    <br><button class="btn tiny" id="quit-run" style="background:#9fb4c7;margin-top:10px">Back to title</button>
+  const warnings = [
+    blocked.length ? `<p id="brief-reach">No mail today for ${blocked.map((d) => (d === 'cliffs' ? 'the lighthouse cliffs (needs a double jump)' : 'the Island (needs the gale dash or the ferry pier)')).join(' or ')}.</p>` : '',
+    run.options.goodwill && run.goodwill <= 2 ? `<p id="brief-low-gw">Goodwill is low (${run.goodwill}). If it runs out, the town sends you on holiday and the round ends.</p>` : '',
+  ].filter(Boolean).join('');
+  const good = [
+    R.challenge ? `<p class="good" id="brief-challenge">⭐ <b>Challenge today:</b> ${esc(courierTheme(R.challenge).challenge.goal)} <span class="muted">It arrives during the day. Do it for a pick of ${esc(courierTheme(R.challenge).name)}'s own Stamps.</span></p>` : '',
+    run.promise ? '<p class="good" id="brief-promise">✉ The chain letter: deliver three in a row today for a pick of rare Stamps.</p>' : '',
+    run.treasure ? '<p class="good" id="brief-treasure">✖ The treasure map: something waits at the cross today (see the map, M).</p>' : '',
+  ].join('');
+  // Graphics PR 9: three blocks (today, watch out, your book) instead of a wall of centred text; Start pinned below.
+  const root = el(`<div class="card brief">
+    <p class="muted brief-top"><b class="own-name">${esc(courierTheme(run.courier).icon)} ${esc(courierTheme(run.courier).name)}</b> · Day ${run.day} of ${ROUND.days}${run.ascension ? ` · <b id="brief-asc">A${run.ascension}</b>` : ''}${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ' · Relaxed'} · ${run.coins}&nbsp;${COIN}</p>
+    <section class="block today">
+      <div class="block-head">${icon('letter')} Today</div>
+      <div class="today-row"><div><h2 id="brief-card">${fest ? '🎉 ' : ''}${esc(c.name)}</h2><p>${esc(c.blurb)}</p><p class="muted">${cardLine(c)}</p></div>
+        <div class="target"><span class="muted">Warmth to reach</span><b id="brief-target">${R.target}</b></div></div>
+      ${good}
+      ${fest ? '' : `<p class="muted">Day ${ROUND.days}: <b>${esc(festival.name)}</b>. ${esc(festival.blurb)}</p>`}
+    </section>
+    ${warnings ? `<section class="block watch"><div class="block-head">⚠ Watch out</div>${warnings}</section>` : ''}
+    <section class="block book">
+      <div class="block-head">${icon('book')} Your book <span class="muted">${pagesLine(run)}</span></div>
+      <div class="chips" id="brief-book">${bookChips(run)}</div>
+      ${shelf(run)}
+      ${run.skills.length || runPets(run).length || run.gear.length ? `<p class="muted">${[...run.skills.map((s) => getStampDef(s).name), ...runPets(run).map((k) => getPetDef(k).name), ...run.gear.map((g) => getGear(g)?.name ?? g)].filter(Boolean).join(' · ')}</p>` : ''}
+      ${run.snacks.length ? `<p id="brief-snacks">Pockets: ${pocketsLine(run.snacks)} <span class="muted">(5 / 6 to eat)</span></p>` : ''}
+      <p class="muted" id="brief-signature"><b>Signature</b> ${esc(courierTheme(run.courier).signature)}</p>
+    </section>
+    <details class="rules"><summary>ⓘ How a day works</summary><p class="muted">Five minutes. After every third delivery, pick a Stamp (1 / 2 / 3) or skip it for 10&nbsp;${COIN} (4).</p></details>
+    <div class="sticky-foot"><button class="btn" id="start-day">Start day ${run.day}</button>
+    <button class="btn tiny secondary" id="quit-run">Back to title</button></div>
   </div>`, 'briefing');
   on(root, '#start-day', onStart);
   on(root, '#quit-run', onQuit);
@@ -231,24 +263,48 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
 // ---- Results ------------------------------------------------------------------------------------
 
 export function showRoundResults(
-  sm: DaySummary, run: RunState, extra: { deliveries: number; stars: number; hearts: { npcId: string; before: number; after: number; stories: string[] }[] }, onNext: () => void,
+  sm: DaySummary, run: RunState, extra: { deliveries: number; stars: number; hearts: { npcId: string; before: number; after: number; stories: string[] }[]; snapshot?: string }, onNext: () => void,
 ): Closable {
-  const heartRows = extra.hearts.filter((h) => h.after > h.before).map((h) => `<div class="row"><span>${getNpcDef(h.npcId).name}</span><span class="hearts">${'♥'.repeat(h.after)}<span class="off">${'♥'.repeat(MAX_HEARTS - h.after)}</span></span></div>${h.stories.map((t) => `<p class="story">${esc(t)}</p>`).join('')}`).join('');
+  const heartRows = extra.hearts.filter((h) => h.after > h.before).map((h) => `<div class="row"><span>${getNpcDef(h.npcId).name}</span><span class="hearts">${Array.from({ length: h.after }, (_, k) => `<span class="${k >= h.before ? 'pop' : ''}" style="--d:${0.9 + (k - h.before) * 0.15}s">♥</span>`).join('')}<span class="off">${'♥'.repeat(MAX_HEARTS - h.after)}</span></span></div>${h.stories.map((t) => `<p class="story">${esc(t)}</p>`).join('')}`).join('');
   const gw = run.options.goodwill ? `<div class="row"><span>Goodwill</span><b id="res-goodwill">${sm.goodwill > 0 ? '+' : ''}${sm.goodwill} → ${run.goodwill}</b></div>` : '';
-  const root = el(`<div class="card">
+  // Graphics PR 9: a postcard. The left half is the town at sunset (the renderer's snapshot), the right half the day:
+  // warmth against the target as a filling bar, the stars one by one, coins counting up, new hearts popping.
+  const pct = Math.min(100, Math.round((sm.warmth / Math.max(1, sm.target)) * 100));
+  const stars = Math.min(12, extra.stars);
+  const root = el(`<div class="card postcard">
+    <div class="pc-pic">${extra.snapshot ? `<img id="res-snapshot" src="${extra.snapshot}" alt="The town at sunset">` : '<div class="pc-blank"></div>'}
+      <span class="pc-stamp">${icon('letter', 26)}</span><span class="pc-mark">DAY ${sm.day}</span></div>
+    <div class="pc-body">
     <h2>Sunset · day ${sm.day}</h2>
     <p class="${sm.met ? 'good' : 'muted'}" id="res-met">${sm.met ? 'Target met!' : 'Target missed'}</p>
     <div class="row"><span>Warmth</span><b id="res-warmth">${sm.warmth} / ${sm.target}</b></div>
-    <div class="row"><span>Deliveries</span><b>${extra.deliveries} · ${extra.stars} ★</b></div>
+    <div class="warm-bar${sm.met ? ' met' : ''}"><i style="--w:${pct}%"></i></div>
+    <div class="row"><span>Deliveries</span><b>${extra.deliveries} · <span class="stars">${Array.from({ length: stars }, (_, k) => `<span style="--d:${0.5 + k * 0.12}s">★</span>`).join('')}</span>${extra.stars > stars ? ` ${extra.stars} ★` : ''}</b></div>
     <div class="row"><span>Coins</span><b id="res-coins">+${sm.coins} → ${run.coins}&nbsp;${COIN}</b></div>
     ${gw}
     ${sm.broken ? `<div class="row"><span>Broken</span><b>${sm.broken}</b></div>` : ''}
     ${sm.leftover ? `<div class="row"><span>Late mail left again</span><b>${sm.leftover}</b></div>` : ''}
     ${heartRows ? `<h3>Friendships</h3>${heartRows}` : ''}
-    <button class="btn" id="results-next">${run.ended ? 'The end of the round' : 'To the shop'}</button>
+    <div class="sticky-foot"><button class="btn" id="results-next">${run.ended ? 'The end of the round' : 'To the shop'}</button></div>
+    </div>
   </div>`, 'results');
   on(root, '#results-next', onNext);
-  return { close: () => leave(root) };
+  // Coins count up (with a tick) unless motion is reduced.
+  const coinsEl = root.querySelector<HTMLElement>('#res-coins');
+  let timer = 0;
+  if (coinsEl && sm.coins > 0 && !document.body.classList.contains('reduce-motion')) {
+    const start = run.coins - sm.coins, steps = Math.min(20, sm.coins);
+    let k = 0;
+    coinsEl.innerHTML = `+0 → ${start}&nbsp;${COIN}`;
+    timer = window.setInterval(() => {
+      k++;
+      const got = Math.round((sm.coins * k) / steps);
+      coinsEl.innerHTML = `+${got} → ${start + got}&nbsp;${COIN}`;
+      coinTick(k);
+      if (k >= steps) window.clearInterval(timer);
+    }, 45);
+  }
+  return { close: () => { window.clearInterval(timer); leave(root); } };
 }
 
 // ---- The shop between days -----------------------------------------------------------------------
@@ -326,14 +382,29 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       return;
     }
     const over = overSlots(run);
-    const items = shop.stock.map((it, i) => {
+    const itemHtml = (it: ShopItem, i: number) => {
       const sold = shop.bought.includes(i);
       const rarity = it.kind === 'stamp' || it.kind === 'skill' ? getStampDef(it.id).rarity : 'common';
       const full = it.kind === 'snack' && run.snacks.length >= POCKETS;
       const own = it.kind === 'stamp' && getStampDef(it.id).courier;
-      return `<div class="stamp ${rarity}${own ? ' own' : ''}${sold ? ' sold' : ''}">${it.kind === 'stamp' ? `<div class="art">${stampSvg(it.id, 96)}</div>` : ''}<div class="kind muted">${own ? `<span class="own-tag">${esc(courierTheme(own).name)}'s</span> ` : ''}${KIND_LABEL[it.kind]}${it.kind === 'stamp' ? ` · ${rarity} · ${pageWord(it.id)}` : ''}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>
-        <button class="btn tiny" id="buy-${i}" ${sold || full || run.coins < it.price ? 'disabled' : ''}>${sold ? 'Sold' : full ? 'Pockets full' : `${it.price} 🪙`}</button></div>`;
+      const pic = it.kind === 'stamp' || it.kind === 'skill' ? `<div class="art">${stampSvg(it.id, 96)}</div>` : `<div class="art icon-art">${it.kind === 'pet' ? icon('paw', 48) : it.kind === 'snack' ? `<span class="emoji">${getSnack(it.id)?.icon ?? ''}</span>` : it.kind === 'binding' ? icon('book', 48) : icon('satchel', 48)}</div>`;
+      return `<div class="stamp ${rarity}${own ? ' own' : ''}${sold ? ' sold' : ''}">${pic}${sold ? '<span class="sold-mark">SOLD</span>' : ''}<div class="kind muted">${own ? `<span class="own-tag">${esc(courierTheme(own).name)}'s</span> ` : ''}${KIND_LABEL[it.kind]}${it.kind === 'stamp' ? ` · ${rarity} · ${pageWord(it.id)}` : ''}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>
+        <button class="btn tiny price-tag" id="buy-${i}" ${sold || full || run.coins < it.price ? 'disabled' : ''}>${sold ? 'Sold' : full ? 'Pockets full' : `${it.price}&nbsp;${COIN}`}</button></div>`;
+    };
+    // Graphics PR 9: shelves by kind, each with its own heading.
+    const SHELVES: [string, ShopItem['kind'][]][] = [['Stamps', ['stamp', 'skill', 'binding']], ['Pets', ['pet']], ['Snacks', ['snack']], ['Gear and services', ['gear']]];
+    const items = SHELVES.map(([name, kinds]) => {
+      const here = shop.stock.map((it, i) => ({ it, i })).filter((x) => kinds.includes(x.it.kind));
+      return here.length ? `<div class="shelf-row"><h4 class="shelf-name">${name}</h4><div class="stamps shop-items">${here.map((x) => itemHtml(x.it, x.i)).join('')}</div></div>` : '';
     }).join('');
+    // The book's pages as a row of slots, filled with the Stamps in them.
+    const pagesRow = run.options.slots ? (() => {
+      const cells: string[] = [];
+      for (const b of bookList(run.stamps)) for (let n = 0; n < b.n; n++) for (let k = 0; k < Math.max(1, pageCost(b.id)); k++) cells.push(pageCost(b.id) ? `<span class="slot full" data-stamp="${b.id}" title="${esc(getStampDef(b.id).name)}">${k === 0 ? stampSvg(b.id, 20) : ''}</span>` : '');
+      const filled = cells.filter(Boolean);
+      const total = Math.max(filled.length, slotsOf(run));
+      return `<div class="page-slots" id="page-slots">${filled.join('')}${Array.from({ length: Math.max(0, total - filled.length) }, () => '<span class="slot"></span>').join('')}</div>`;
+    })() : '';
     // The book (play test after M17a): each Stamp with what it does, the courier's own in their colours.
     const book = bookList(run.stamps).map((b) => { const d = getStampDef(b.id); return `<div class="item${d.courier ? ' own' : ''}"><span class="art-btn" data-stamp="${b.id}">${stampSvg(b.id, 28)}</span><span><b>${esc(d.name)}</b>${b.n > 1 ? ` ×${b.n}` : ''} <span class="muted">${d.rarity}${run.options.slots ? ` · ${pageWord(b.id)}` : ''}</span><span class="blurb">${esc(d.blurb)}</span></span>
       <button class="btn tiny" id="remove-${domId(b.id)}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)} 🪙`}</button></div>`; }).join('');
@@ -346,15 +417,16 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       <h2>The post office shop</h2>
       <p style="text-align:center"><b id="shop-coins">${run.coins}&nbsp;${COIN}</b>${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ''} · before day ${run.day} · <span id="shop-pockets">${pocketsLine(run.snacks)}</span></p>
       ${run.event?.result ? `<p class="muted" id="event-result" style="text-align:center">${esc(getEvent(run.event.id).name)}: ${esc(run.event.result)}</p>` : ''}
-      <div class="stamps shop-items">${items}</div>
+      <div class="shelves">${items}</div>
       <p style="text-align:center"><button class="btn small" id="reroll" ${run.coins < rerollPrice(run) ? 'disabled' : ''}>New Stamps · ${rerollPrice(run)}&nbsp;${COIN}</button></p>
       <h3>Stamp book <span class="muted" id="shop-pages">${pagesLine(run)}</span></h3>
+      ${pagesRow}
       ${over ? `<p class="bad" id="over-slots">Your book is ${over} page${over === 1 ? '' : 's'} over: take Stamps out (free) before tomorrow.</p>` : ''}
       <div class="shop">${book || '<p class="muted">No Stamps yet.</p>'}</div>
       ${shelf(run)}
       <h3>Tomorrow</h3>
       <div class="daycards">${cards}</div>
-      <p style="text-align:center"><button class="btn" id="shop-done" ${over ? 'disabled' : ''}>On to day ${run.day}</button></p>
+      <div class="sticky-foot"><button class="btn" id="shop-done" ${over ? 'disabled' : ''}>On to day ${run.day}</button></div>
     </div>`;
     shop.stock.forEach((_, i) => on(root, `#buy-${i}`, () => { if (buy(run, i)) { coinSpend(); onChange(); keep(render); } }));
     on(root, '#reroll', () => { if (reroll(run, unlocked)) { coinSpend(); onChange(); keep(render); } });
@@ -372,20 +444,20 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
 
 export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => void): Closable {
   const title = run.ended === 'won' ? 'The round is done: well delivered!' : run.ended === 'holiday' ? 'The town gives you a holiday' : 'The round is over';
-  const rows = run.history.map((h) => `<div class="row"><span>Day ${h.day} · ${esc(getCard(h.card).name)}</span><span>${h.warmth} / ${h.target} ${h.met ? '<span class="good">✓</span>' : '<span class="muted">✗</span>'}</span></div>`).join('');
+  // Graphics PR 9: a strip of the five days, each a little postcard with its warmth against the target.
+  const rows = run.history.map((h) => `<div class="day${h.met ? ' met' : ''}"><b>Day ${h.day}</b><span class="muted">${esc(getCard(h.card).name)}</span><span class="w">${h.warmth} / ${h.target}</span><span class="tick">${h.met ? '✓' : '✗'}</span></div>`).join('');
   const place = reward.restored ? PROJECTS.find((p) => p.id === reward.restored) : undefined;
-  const root = el(`<div class="card">
-    <h2 id="end-title">${title}</h2>
-    ${run.ended === 'holiday' ? '<p class="muted">Goodwill ran out. Rest up, and try another round.</p>' : ''}
-    <div class="list">${rows}</div>
-    <hr>
+  const root = el(`<div class="card round-end">
+    <div class="end-banner ${run.ended ?? ''}"><h2 id="end-title">${title}</h2>
+    ${run.ended === 'holiday' ? '<p class="muted">Goodwill ran out. Rest up, and try another round.</p>' : ''}</div>
+    <div class="day-strip">${rows}</div>
     <div class="row"><span>Score${run.ascension ? ` <span class="muted">(A${run.ascension}: ${run.score} +${Math.round(ASCENSION.scorePerLevel * run.ascension * 100)}%)</span>` : ''}</span><b id="end-score">${finalScore(run)}</b></div>
     <div class="row"><span>Post stamps</span><b id="end-post">+${reward.postStamps}</b></div>
     ${place ? `<p class="good" id="end-restored">The town restored <b>${esc(place.name)}</b>!</p><p class="muted">${esc(place.blurb)}</p>` : ''}
     ${reward.ascensionOpened !== null ? `<p class="good" id="end-asc">${esc(courierTheme(run.courier).name)}: <b>A${reward.ascensionOpened}</b> is open. ${esc(ascRules(reward.ascensionOpened)[0]?.blurb ?? '')}</p>` : ''}
     ${reward.unlocked.length ? `<h3>New in the Stamp pool</h3><div class="stamps" id="end-unlocks">${reward.unlocked.map((id) => stampCard(id)).join('')}</div>` : ''}
     ${reward.combos.length ? `<p class="good" id="end-combos">Combos found: ${reward.combos.map((id) => { const c = comboDefs.find((q) => q.id === id); return `<span data-seal="combo:${id}">${c ? sealSvg(c, 22) : ''} <b>${esc(c?.name ?? id)}</b></span>`; }).join(', ')}</p>` : ''}
-    <button class="btn" id="end-title-btn">Back to the title</button>
+    <div class="sticky-foot"><button class="btn" id="end-title-btn">Back to the title</button></div>
   </div>`, 'round-end');
   on(root, '#end-title-btn', onTitle);
   return { close: () => leave(root) };
@@ -484,4 +556,42 @@ export function showRoundLog(log: readonly RoundLogEntry[], onClose: () => void)
   const close = () => leave(root);
   on(root, '#round-log-close', () => { close(); onClose(); });
   return { close };
+}
+
+// ---- Stamp album (Graphics PR 9) ------------------------------------------------------------------
+
+const RARITY_ORDER = { common: 0, uncommon: 1, rare: 2, legendary: 3 } as const;
+
+/**
+ * Every Stamp in the game, by courier (general ones first, then the Keepsakes), each in its art; locked ones are
+ * a grey silhouette until a round opens them. Below, the set seals and the combos found so far (hidden ones show
+ * as a blank seal). Tap any to see it big.
+ */
+export function showAlbum(save: PlayerSave, onClose: () => void): Closable {
+  const open = save.meta.stampsUnlocked;
+  const base = stampDefs.filter((d) => !d.id.endsWith('+'));
+  const groups: [string, StampDef[]][] = [
+    ['General', base.filter((d) => !d.courier && !isKeepsake(d.id))],
+    ...courierDefs.map((c) => [`${c.name}'s`, base.filter((d) => d.courier === c.id)] as [string, StampDef[]]),
+    ['Keepsakes', base.filter((d) => isKeepsake(d.id))],
+  ];
+  const cell = (d: StampDef) => {
+    const locked = isLocked(d.id, open);
+    return `<button class="album-cell ${d.rarity}${locked ? ' locked' : ''}" ${locked ? '' : `data-stamp="${d.id}"`} data-nav title="${locked ? 'Locked' : esc(d.name)}">${stampSvg(d, 64)}<span>${locked ? '?' : esc(d.name)}</span></button>`;
+  };
+  const total = base.length, have = base.filter((d) => !isLocked(d.id, open)).length;
+  const sections = groups.filter(([, ds]) => ds.length).map(([name, ds]) => `<h3>${esc(name)} <span class="muted">${ds.filter((d) => !isLocked(d.id, open)).length} / ${ds.length}</span></h3>
+    <div class="album-grid">${[...ds].sort((a, b) => RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]).map(cell).join('')}</div>`).join('');
+  const seals = `<h3>Seals <span class="muted">${save.meta.combos.length} of ${comboDefs.length} combos found</span></h3>
+    <div class="album-grid seals">${synergyDefs.map((d) => `<button class="album-cell" data-seal="syn:${esc(d.name)}" data-nav>${sealSvg(d, 56)}<span>${esc(d.name)}</span></button>`).join('')}
+    ${comboDefs.map((d) => save.meta.combos.includes(d.id) ? `<button class="album-cell" data-seal="combo:${d.id}" data-nav>${sealSvg(d, 56)}<span>${esc(d.name)}</span></button>` : '<div class="album-cell locked"><span class="blank-seal"></span><span>?</span></div>').join('')}</div>`;
+  const root = el(`<div class="card wide album">
+    <h2>Stamp album</h2>
+    <p class="muted" id="album-count" style="text-align:center">${have} of ${total} Stamps open · finish rounds and win with each courier to open the rest</p>
+    ${sections}${seals}
+    <div class="sticky-foot"><button class="btn" id="album-close">Back</button></div>
+  </div>`, 'album');
+  pageTurn();
+  on(root, '#album-close', onClose);
+  return { close: () => leave(root) };
 }

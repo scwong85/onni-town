@@ -342,6 +342,15 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const behind = v.z > 1;
       return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight, behind };
     },
+    /** Graphics PR 9: the town as it is now, as a small JPEG (the results postcard). Drawn straight after a render. */
+    snapshot(width = 420): string {
+      renderer.render(scene, follow.camera);
+      const src = renderer.domElement, c = document.createElement('canvas');
+      c.width = width;
+      c.height = Math.max(1, Math.round((width * src.height) / Math.max(1, src.width)));
+      c.getContext('2d')?.drawImage(src, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.8);
+    },
     /** Graphics PR 7: a picture of each courier (data URLs by courier id), rendered on first use. */
     portraits(): Record<string, string> {
       portraitCache ??= renderPortraits(renderer, kit, opts.assets, courierDefs.map((d) => ({ id: d.id, outfit: lookOutfit(0, undefined, d.id) })));
