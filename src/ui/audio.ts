@@ -1,5 +1,17 @@
 /** Tiny synthesised sound effects (no assets). The context is created on a user gesture. */
 let ctx: AudioContext | null = null;
+/** Graphics PR 4: every sound effect goes through one gain, the SFX slider (music has its own). */
+let sfxBus: GainNode | null = null;
+let sfxVolume = 1;
+const out = (): AudioNode => {
+  if (!sfxBus && ctx) { sfxBus = ctx.createGain(); sfxBus.gain.value = sfxVolume; sfxBus.connect(ctx.destination); }
+  return sfxBus ?? ctx!.destination;
+};
+/** The SFX slider, 0–1. */
+export function setSfxVolume(v: number): void {
+  sfxVolume = Math.max(0, Math.min(1, v));
+  if (sfxBus && ctx) sfxBus.gain.setTargetAtTime(sfxVolume, ctx.currentTime, 0.05);
+}
 
 export function unlockAudio(): void {
   if (!ctx) {
@@ -19,7 +31,7 @@ function tone(freq: number, start: number, dur: number, gain = 0.12, type: Oscil
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.exponentialRampToValueAtTime(gain, t0 + 0.02);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  osc.connect(g).connect(ctx.destination);
+  osc.connect(g).connect(out());
   osc.start(t0);
   osc.stop(t0 + dur + 0.05);
 }
@@ -37,7 +49,7 @@ export const deliverJingle = (stars: number, streak = 0): void => {
 export const sunsetTone = (): void => [523.25, 392, 329.63].forEach((f, i) => tone(f, i * 0.3, 1.4, 0.08));
 
 /** A frequency sweep (squeaks, meows, the chain's "aww"). */
-function glide(from: number, to: number, start: number, dur: number, gain = 0.1, type: OscillatorType = 'sine', out?: AudioNode): void {
+function glide(from: number, to: number, start: number, dur: number, gain = 0.1, type: OscillatorType = 'sine', dest?: AudioNode): void {
   if (!ctx) return;
   const t0 = ctx.currentTime + start;
   const osc = ctx.createOscillator();
@@ -48,14 +60,14 @@ function glide(from: number, to: number, start: number, dur: number, gain = 0.1,
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.exponentialRampToValueAtTime(gain, t0 + Math.min(0.04, dur / 3));
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  osc.connect(g).connect(out ?? ctx.destination);
+  osc.connect(g).connect(dest ?? out());
   osc.start(t0);
   osc.stop(t0 + dur + 0.05);
 }
 
 let noiseBuf: AudioBuffer | null = null;
 /** Filtered white noise (paper, steam, buzz, shaker). */
-function noise(start: number, dur: number, gain: number, filter: BiquadFilterType, freq: number, q = 1, out?: AudioNode): void {
+function noise(start: number, dur: number, gain: number, filter: BiquadFilterType, freq: number, q = 1, dest?: AudioNode): void {
   if (!ctx) return;
   if (!noiseBuf) {
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -72,7 +84,7 @@ function noise(start: number, dur: number, gain: number, filter: BiquadFilterTyp
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.exponentialRampToValueAtTime(gain, t0 + Math.min(0.02, dur / 4));
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  src.connect(f).connect(g).connect(out ?? ctx.destination);
+  src.connect(f).connect(g).connect(dest ?? out());
   src.start(t0);
   src.stop(t0 + dur + 0.05);
 }
@@ -88,6 +100,20 @@ export const coinTick = (step: number): void => tone(1900 + (step % 4) * 120, 0,
 export const flourishPip = (i: number): void => { tone(880 * 2 ** (i / 6), 0, 0.12, 0.05, 'triangle'); };
 /** The chain ran out: a soft, descending "aww" (never a fail buzzer). */
 export const chainAww = (): void => { glide(620, 410, 0, 0.55, 0.06, 'triangle'); glide(520, 340, 0.05, 0.6, 0.04, 'sine'); };
+
+/* ---- Graphics PR 4: UI sounds, small and soft (they follow the SFX slider). */
+/** Hover or focus on a button. */
+export const uiTick = (): void => tone(2400, 0, 0.03, 0.018, 'triangle');
+/** A tap or click that does something. */
+export const uiTap = (): void => { tone(1250, 0, 0.05, 0.04, 'triangle'); tone(1650, 0.025, 0.05, 0.025, 'triangle'); };
+/** Back, close, cancel: the tap turned down. */
+export const uiBack = (): void => { tone(1100, 0, 0.05, 0.035, 'triangle'); tone(780, 0.035, 0.07, 0.03, 'triangle'); };
+/** A page of the book or a menu turning. */
+export const pageTurn = (): void => noise(0, 0.16, 0.05, 'highpass', 2600, 0.7);
+/** Coins leave the purse: two bright clinks. */
+export const coinSpend = (): void => { tone(2100, 0, 0.08, 0.04, 'triangle'); tone(2650, 0.06, 0.1, 0.035, 'triangle'); };
+/** A Stamp picked: a lighter stampThunk. */
+export const stampPick = (): void => { glide(190, 90, 0, 0.14, 0.16, 'sine'); noise(0, 0.05, 0.06, 'bandpass', 2000, 0.8); };
 
 /** Recipient reaction sounds (M16, named in reactions.json). */
 export const REACTION_SOUNDS = ['squeak', 'slurp', 'meow', 'buzz', 'cello', 'wheeze', 'chime', 'chirp', 'none'] as const;

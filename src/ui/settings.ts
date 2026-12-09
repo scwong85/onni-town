@@ -1,14 +1,19 @@
 import type { StyleDef } from '../render/styles';
+import { icon } from './icons';
 
 export interface SettingsState {
   seeThrough: boolean; style: string; volume: number; reduceMotion: boolean;
   /** Touch camera (graphics PR 1): flip the drag's turn or tilt, and how fast it turns (0.5–2). */
   camInvertX?: boolean; camInvertY?: boolean; camSens?: number;
+  /** Graphics PR 4: sound effects and UI sounds (0–1), and a buzz on touch screens that can. */
+  sfx?: number; haptics?: boolean;
 }
 export interface SettingsHandlers {
   onSeeThrough(on: boolean): void;
   onStyle(id: string): void;
   onVolume(v: number): void;
+  onSfx?(v: number): void;
+  onHaptics?(on: boolean): void;
   /** M16: no hit-stop, camera punch-in or stamp slam. */
   onReduceMotion(on: boolean): void;
   /** Balancing pass: open the Round log. */
@@ -28,7 +33,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
   const btn = document.createElement('button');
   btn.id = 'settings-btn';
   btn.className = 'ui';
-  btn.textContent = '⚙';
+  btn.innerHTML = icon('settings');
   btn.title = 'Settings (Esc)';
   const panel = document.createElement('div');
   panel.id = 'settings-panel';
@@ -46,6 +51,8 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
       <label><input type="checkbox" data-k="motion" ${st.reduceMotion ? 'checked' : ''}> Reduce motion <span class="muted">(no hit-stop, camera punch-in or stamp slam)</span></label>
       <p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>
       <label>Music <input type="range" data-k="vol" min="0" max="1" step="0.05" value="${st.volume}" style="vertical-align:middle"></label>
+      <label>Sounds <input type="range" data-k="sfx" min="0" max="1" step="0.05" value="${st.sfx ?? 0.8}" style="vertical-align:middle"></label>
+      <label class="cam-touch"><input type="checkbox" data-k="haptics" ${st.haptics !== false ? 'checked' : ''}> Vibrate on pick-up, delivery and drops <span class="muted">(Android)</span></label>
       <div class="muted">Art style</div>
       ${styles.map((s, i) => `<label><input type="radio" name="style" value="${s.id}" ${st.style === s.id ? 'checked' : ''}> ${s.name} <span class="muted">${s.blurb}</span></label>`).join('')}`;
   };
@@ -61,6 +68,8 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     else if (el.dataset.k === 'invx') { st.camInvertX = el.checked; save(); }
     else if (el.dataset.k === 'invy') { st.camInvertY = el.checked; save(); }
     else if (el.dataset.k === 'sens') { st.camSens = Number(el.value); save(); }
+    else if (el.dataset.k === 'sfx') { st.sfx = Number(el.value); h.onSfx?.(st.sfx); save(); }
+    else if (el.dataset.k === 'haptics') { st.haptics = el.checked; h.onHaptics?.(el.checked); save(); }
     el.blur();
   });
   btn.addEventListener('click', () => { panel.classList.toggle('show'); btn.blur(); });
@@ -72,7 +81,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     if (e.code === 'Escape') panel.classList.toggle('show');
     else if (e.code === 'KeyT') setSee(!st.seeThrough);
   });
-  h.onSeeThrough(st.seeThrough); h.onVolume(st.volume); h.onReduceMotion(st.reduceMotion);
+  h.onSeeThrough(st.seeThrough); h.onVolume(st.volume); h.onReduceMotion(st.reduceMotion); h.onSfx?.(st.sfx ?? 0.8); h.onHaptics?.(st.haptics !== false);
   return {
     state: st, panel,
     toggle: () => panel.classList.toggle('show'),

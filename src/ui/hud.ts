@@ -1,3 +1,5 @@
+import { pageTurn } from './audio';
+import { COIN, icon } from './icons';
 import type { Device } from '../input';
 import { getNpcDef, getPetDef, reactionLines, shopDefs } from '../sim/content';
 import { dayFraction, isGoldenHour } from '../sim/day';
@@ -40,8 +42,8 @@ const div = (id: string, cls = 'ui'): HTMLDivElement => {
 };
 
 const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send') =>
-  action === 'send' ? (device === 'touch' ? '🐾' : device === 'gamepad' ? 'LB' : 'X')
-  : device === 'touch' ? (action === 'interact' ? '✋' : action === 'drop' ? '⤓' : '➶') : device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
+  action === 'send' ? (device === 'touch' ? icon('paw') : device === 'gamepad' ? 'LB' : 'X')
+  : device === 'touch' ? (action === 'interact' ? icon('hand') : action === 'drop' ? icon('drop') : icon('throw')) : device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
 export class Hud {
@@ -97,7 +99,7 @@ export class Hud {
       const r = (e.target as HTMLElement).closest('[data-reply]');
       if (r) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3][Number(r.getAttribute('data-reply'))]!); }
     });
-    this.bookChip.addEventListener('pointerdown', (e) => { e.preventDefault(); this.stampBar.classList.toggle('open'); });
+    this.bookChip.addEventListener('pointerdown', (e) => { e.preventDefault(); this.stampBar.classList.toggle('open'); pageTurn(); });
     this.stampBar.addEventListener('pointerdown', () => { if (isTouch()) this.stampBar.classList.remove('open'); });
     this.pockets.addEventListener('pointerdown', (e) => {
       const b = (e.target as HTMLElement).closest('[data-snack]');
@@ -292,7 +294,7 @@ export class Hud {
       this.lastShown = shownCoins;
     }
     this.rollReady = true;
-    this.set(this.purse, 'purse', `<div class="coins">🪙 <b>${shownCoins}</b> <span class="muted">today +${today}</span></div>${chain}`);
+    this.set(this.purse, 'purse', `<div class="coins">${COIN} <b>${shownCoins}</b> <span class="muted">today +${today}</span></div>${chain}`);
     this.purse.style.display = state.plan?.drafts ? 'block' : 'none';
     // Due times: a mark on the sun's arc for each parcel you carry that is wanted by a certain time.
     const dueMarks = state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || (q.pet && localId === 0)))
@@ -378,7 +380,7 @@ export class Hud {
     const syn = [...activeSynergies(mine), ...combos].map((s) => `<span class="syn">${s.name}</span>`).join('');
     this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}" title="${getStampDef(id).blurb}">${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
     this.stampBar.style.display = mine.length && playing ? 'block' : 'none';
-    this.set(this.bookChip, 'book', `📖 ${mine.length}`);
+    this.set(this.bookChip, 'book', `${icon('book')} ${mine.length}`);
     this.bookChip.style.display = mine.length && playing ? 'block' : 'none';
 
     // Prompt

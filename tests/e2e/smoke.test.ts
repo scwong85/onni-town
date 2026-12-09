@@ -897,7 +897,7 @@ describe('M12 endless days and a purse', () => {
     await page.waitForTimeout(400);
     await page.keyboard.press('Digit1');
     await page.waitForSelector('#purse', { state: 'visible', timeout: 3000 });
-    expect(await page.textContent('#purse')).toMatch(/🪙\s*\d+.*today \+0/);
+    expect(await page.textContent('#purse')).toMatch(/\d+.*today \+0/);
     const dawn = await page.evaluate(() => (window as any).__onni.view().plan.parcels.length);
     // Mid-morning with the dawn mail done (new mail only comes when few parcels are waiting).
     await page.evaluate(() => {
@@ -1650,5 +1650,66 @@ describe('M19b keepsakes', () => {
     expect(errors).toEqual([]);
     await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
     await page.close();
+  });
+});
+
+describe('Graphics PR 4: the UI foundation', () => {
+  it('the display font loads, screens fade out as an inert ghost, buttons sound, and the Sounds slider is kept', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=25`);
+    await page.waitForSelector('#title');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.fonts.check('600 20px Fredoka'))).toBe(true);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('#title h1, #title h2')!).fontFamily)).toContain('Fredoka');
+    // The title leaves as a ghost: no ids, no data attributes, nothing to click; gone within a fifth of a second.
+    await page.click('#new-run');
+    const ghost = await page.evaluate(() => {
+      const g = document.querySelector('.screen-ghost');
+      return g ? { ids: g.querySelectorAll('[id]').length, data: g.querySelectorAll('[data-nav]').length, pe: getComputedStyle(g).pointerEvents } : null;
+    });
+    expect(ghost).toEqual({ ids: 0, data: 0, pe: 'none' });
+    await page.waitForFunction(() => !document.querySelector('.screen-ghost'), undefined, { timeout: 1000 });
+    expect(await page.$$eval('.screen', (s) => s.length)).toBe(1);
+    // Icons replace emoji in the chrome.
+    expect(await page.$eval('#settings-btn', (b) => b.querySelector('svg.ic-settings') !== null)).toBe(true);
+    // The Sounds slider is saved with the settings.
+    await page.click('#settings-btn');
+    await page.$eval('#settings-panel [data-k="sfx"]', (el) => { (el as HTMLInputElement).value = '0.3'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('onni.settings') ?? '{}').sfx)).toBe(0.3);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('on a phone: the title fits, primary buttons are thumb-sized, and a pick-up buzzes', async () => {
+    const phone = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const page = await phone.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(`${BASE}?seed=3&day=25&touch=1`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.waitForSelector('#title');
+    await page.waitForTimeout(300);
+    const fit = await page.evaluate(() => {
+      const b = document.querySelector('#new-run')!.getBoundingClientRect();
+      return { overflow: document.documentElement.scrollWidth > window.innerWidth, inView: b.bottom <= window.innerHeight, h: b.height };
+    });
+    expect(fit.overflow).toBe(false);
+    expect(fit.inView).toBe(true);
+    expect(fit.h).toBeGreaterThanOrEqual(44);
+    await snap(page, '42-phone-title');
+    // A pick-up on a touch screen sends the short buzz.
+    await page.goto(`${BASE}?seed=12&day=60&touch=1&mode=endless`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.tap('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.tap('#draft [data-pick="0"]');
+    const free = () => (window as any).__onni.world.state.parcels.find((q: any) => q.holder === null && !q.delivered && !q.bag && !q.pet);
+    await page.waitForFunction(free, undefined, { timeout: 10000 });
+    const p0 = await page.evaluate(() => { const q = (window as any).__onni.world.state.parcels.find((q: any) => q.holder === null && !q.delivered && !q.bag && !q.pet); return { ...q.pos }; });
+    await teleport(page, p0.x, p0.y + 1, p0.z);
+    await page.waitForTimeout(400);
+    await page.tap('#pad-interact');
+    await page.waitForFunction(() => (window as any).__onni.lastBuzz() === 'pickup', undefined, { timeout: 3000 });
+    expect(errors).toEqual([]);
+    await phone.close();
   });
 });

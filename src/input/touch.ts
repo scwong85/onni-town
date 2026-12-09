@@ -1,3 +1,4 @@
+import { icon } from '../ui/icons';
 import { Button } from '../sim/input';
 import { applyDeadzone } from './mapping';
 
@@ -23,12 +24,12 @@ interface Pad { label: string; bit: number; id: string; hold?: boolean }
 /** On-screen buttons, bottom right (the jump button is the big one). */
 const PADS: Pad[] = [
   { label: 'Jump', bit: Button.JUMP, id: 'jump', hold: true },
-  { label: '✋', bit: Button.INTERACT, id: 'interact', hold: true },
-  { label: '➶', bit: Button.THROW, id: 'throw', hold: true },
-  { label: '⤓', bit: Button.DROP, id: 'drop' },
+  { label: icon('hand'), bit: Button.INTERACT, id: 'interact', hold: true },
+  { label: icon('throw'), bit: Button.THROW, id: 'throw', hold: true },
+  { label: icon('drop'), bit: Button.DROP, id: 'drop' },
   { label: 'Sled', bit: Button.SLED, id: 'sled', hold: true },
   { label: 'Dash', bit: Button.DASH, id: 'dash' },
-  { label: '🐾', bit: Button.SEND, id: 'send' },
+  { label: icon('paw'), bit: Button.SEND, id: 'send' },
 ];
 
 const STICK_RADIUS = 56;
@@ -70,7 +71,7 @@ export class TouchControls {
       const el = document.createElement('div');
       el.className = `pad pad-${p.id}`;
       el.id = `pad-${p.id}`;
-      el.textContent = p.label;
+      el.innerHTML = p.label;
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault(); e.stopPropagation();
         el.setPointerCapture?.(e.pointerId);
