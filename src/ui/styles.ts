@@ -30,7 +30,7 @@ const CSS = `
 #style-toast { left:50%; top:14px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; font-size:14px; z-index:30; max-width:min(560px,90vw); text-align:center; opacity:0; transition:opacity .4s; pointer-events:none; }
 #style-toast.show { opacity:1; }
 #settings-btn { right:12px; bottom:12px; width:38px; height:38px; border-radius:50%; border:0; background:var(--card); font-size:20px; cursor:pointer; z-index:31; }
-#settings-panel { right:12px; bottom:58px; background:var(--card); padding:12px 16px; border-radius:14px; font-size:14px; z-index:31; display:none; max-width:min(380px,90vw); }
+#settings-panel { right:12px; bottom:58px; background:var(--card); padding:12px 16px; border-radius:14px; font-size:14px; z-index:31; display:none; max-width:min(380px,90vw); max-height:calc(100vh - 80px); overflow-y:auto; overscroll-behavior:contain; }
 #settings-panel.show { display:block; }
 #settings-panel label { display:block; margin:6px 0; cursor:pointer; }
 #settings-panel b { display:block; margin-bottom:4px; }

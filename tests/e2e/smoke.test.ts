@@ -1661,11 +1661,16 @@ describe('Graphics PR 4: the UI foundation', () => {
     expect(await page.evaluate(() => document.fonts.check('600 20px Fredoka'))).toBe(true);
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('#title h1, #title h2')!).fontFamily)).toContain('Fredoka');
     // The title leaves as a ghost: no ids, no data attributes, nothing to click; gone within a fifth of a second.
-    await page.click('#new-run');
-    const ghost = await page.evaluate(() => {
-      const g = document.querySelector('.screen-ghost');
-      return g ? { ids: g.querySelectorAll('[id]').length, data: g.querySelectorAll('[data-nav]').length, pe: getComputedStyle(g).pointerEvents } : null;
+    await page.evaluate(() => {
+      new MutationObserver((muts, obs) => {
+        for (const m of muts) for (const n of m.addedNodes) if (n instanceof HTMLElement && n.classList.contains('screen-ghost')) {
+          (window as any).__ghost = { ids: n.querySelectorAll('[id]').length, data: n.querySelectorAll('[data-nav]').length, pe: getComputedStyle(n).pointerEvents };
+          obs.disconnect();
+        }
+      }).observe(document.body, { childList: true });
     });
+    await page.click('#new-run');
+    const ghost = await page.evaluate(() => (window as any).__ghost ?? null);
     expect(ghost).toEqual({ ids: 0, data: 0, pe: 'none' });
     await page.waitForFunction(() => !document.querySelector('.screen-ghost'), undefined, { timeout: 1000 });
     expect(await page.$$eval('.screen', (s) => s.length)).toBe(1);
