@@ -22,6 +22,7 @@ import { Post } from './post';
 import { createSky } from './sky';
 import { styleById, type StyleDef } from './styles';
 import { buildTown } from './town';
+import { createDecor } from './decor';
 import { RegionStreamer } from './regions';
 import { Labels } from './labels';
 import { parcelBuilder } from './parcels';
@@ -108,6 +109,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const sky = createSky(scene, hemi, sun, style);
   const town = buildTown(scene, kit, opts.assets, { shadows: high });
   const streamer = new RegionStreamer(scene, kit, opts.assets, { shadows: high, mobile: opts.mobile });
+  const decor = createDecor(scene, kit, opts.assets, { shadows: high });
   // Sea fog: the day's weather sets a base (dressing.ts); Fog Point lives up to its name on top of that.
   let baseFog = 1, regionFog = 1;
   const fogSky = { setFogScale(k: number) { baseFog = k; } };
@@ -356,6 +358,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       portraitCache ??= renderPortraits(renderer, kit, opts.assets, courierDefs.map((d) => ({ id: d.id, outfit: lookOutfit(0, undefined, d.id) })));
       return portraitCache;
     },
+    /** Graphics PR 10 (E2E hook): decor counts, and the night sky. */
+    decorInfo() { return { ...decor.info(), night: sky.night }; },
     /** Graphics PR 8 (E2E hook): each shown pet's kind, idle, mesh count and where it stands. */
     petInfo() {
       return [...petViews.values()].filter((v) => v.group.visible).map((v) => {
@@ -462,6 +466,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       kit.occ.uCam.value.copy(follow.camera.position);
       kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
       town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined);
+      town.setSun(sky.sunDir, sun.color, (0.25 + 0.55 * glow) * (1 - sky.night));
       dressing.setPlan(state.plan, fogSky);
       streamer.setFogLight(restored.includes('fog_light'));
       streamer.update(dt, focus);
@@ -469,6 +474,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       regionFog += (wantFog - regionFog) * Math.min(1, dt * 0.8);
       sky.setFogScale(baseFog * regionFog);
       dressing.update(dt, time, focus);
+      decor.update(glow, streamer.built('fogpoint'));
       for (const v of petViews.values()) v.group.visible = false;
       sniff.visible = false;
       for (const pet of state.pets ?? []) {

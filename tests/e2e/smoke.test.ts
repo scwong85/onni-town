@@ -1970,3 +1970,45 @@ describe('Graphics PR 9: screens', () => {
     await phone.close();
   });
 });
+
+describe('Graphics PR 10: districts', () => {
+  const save = {
+    version: 6, name: 'Onni', rank: 5, rankTest: false, warmth: 0, coins: 0, friendship: {},
+    cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] },
+    town: { restored: ['coast_road'], day: 3, lateMail: [] }, stats: { days: 3, deliveries: 0, stars: 0 },
+  };
+  const play = async (tod: number) => {
+    const { page, errors } = await open(`${BASE}?seed=21&day=900&weather=clear&mode=endless&tod=${tod}`);
+    await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), save);
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    await page.waitForTimeout(400);
+    return { page, errors };
+  };
+
+  it('dresses every district in a few dozen draw calls, and lights the lamps and the stars at night', async () => {
+    const { page, errors } = await play(0.35);
+    const info = await page.evaluate(() => (window as any).__onni.decorInfo());
+    for (const k of ['hay_bale', 'wattle', 'beehive', 'cairn', 'rope_post', 'beach_hut', 'bonfire', 'milestone', 'sheep', 'window_box']) expect(info.kinds[k], k).toBeGreaterThan(0);
+    expect(info.kerbs).toBeGreaterThan(500);
+    expect(info.lamps).toBeGreaterThan(60);
+    expect(info.drawn).toBeLessThanOrEqual(90);
+    expect(info.night).toBe(0);
+    for (const [name, x, y, z] of [['60-hill', 70, 1.8, -1], ['61-cliffs', -85, 7.5, -55], ['62-island', 20, 0, 94]] as const) {
+      await teleport(page, x, y, z);
+      await page.waitForTimeout(1500);
+      await snap(page, name);
+    }
+    expect(errors).toEqual([]);
+    await page.close();
+    const night = await play(0.98);
+    await night.page.waitForTimeout(800);
+    expect((await night.page.evaluate(() => (window as any).__onni.decorInfo())).night).toBeGreaterThan(0.5);
+    await snap(night.page, '63-night');
+    expect(night.errors).toEqual([]);
+    await night.page.close();
+  });
+});

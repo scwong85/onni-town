@@ -19,7 +19,7 @@ const DYNAMIC = new Set(['boat', 'cafe_boarded']);
 const FLOWER_HEX = ['#f28fa5', '#ffd166', '#fff6e6', '#b9a3e6', '#ff9f68'];
 
 const WATER_FRAG = `
-uniform float uTime; uniform vec3 uA; uniform vec3 uB; uniform vec3 uFoam; uniform float uCel; uniform vec4 uRects[4];
+uniform float uTime; uniform vec3 uA; uniform vec3 uB; uniform vec3 uFoam; uniform float uCel; uniform vec4 uRects[8]; uniform vec3 uSunDir; uniform vec3 uSun; uniform float uGlint;
 varying vec3 vWorld;
 float rectDist(vec2 p, vec4 r){ vec2 d = max(abs(p - r.xy) - r.zw, 0.0); return length(d); }
 void main(){
@@ -31,9 +31,17 @@ void main(){
   float lines = smoothstep(0.93, 0.98, sin(p.x * 1.3 + w * 2.0 + uTime * 0.8) * 0.5 + 0.5);
   col = mix(col, uB, lines * 0.55);
   float d = 99.0;
-  for (int i = 0; i < 4; i++) d = min(d, rectDist(p, uRects[i]));
+  for (int i = 0; i < 8; i++) d = min(d, rectDist(p, uRects[i]));
   float foam = smoothstep(0.95 + 0.25 * sin(p.x * 2.0 + uTime * 1.5), 0.2, d);
   col = mix(col, uFoam, foam * 0.85);
+  // A second, thinner ring of foam drifts out from every shore, pier and bridge (Graphics PR 10).
+  float ring = fract(uTime * 0.22 + p.x * 0.013 + p.y * 0.011);
+  col = mix(col, uFoam, smoothstep(0.18, 0.0, abs(d - 0.6 - ring * 1.6)) * (1.0 - ring) * 0.5);
+  // The sun's glint: a streak of sparkle towards the sun, strongest when it is low.
+  vec3 v = normalize(vWorld - cameraPosition);
+  vec3 r = reflect(v, vec3(0.0, 1.0, 0.0));
+  float g = pow(max(dot(r, uSunDir), 0.0), 40.0) * smoothstep(0.55, 0.85, sin(p.x * 2.1 + uTime * 1.7) * sin(p.y * 1.7 - uTime * 1.3) * 0.5 + 0.5);
+  col += uSun * g * uGlint;
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -57,12 +65,15 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
   scene.add(kit.buildStatic(placements, boxes, opts.shadows));
 
   // ---- water: one big plane under the island; foam hugs the ground slabs
-  const grounds = level.boxes.filter((b) => b.mat === 'grass' || b.mat === 'wood');
-  const rects = grounds.slice(0, 4).map((b) => new THREE.Vector4(b.pos[0], b.pos[2], b.size[0] / 2, b.size[2] / 2));
-  while (rects.length < 4) rects.push(new THREE.Vector4(1e4, 1e4, 0, 0));
+  // Foam hugs the big ground slabs at sea level and the three canal bridges (whose sides stand in the water).
+  const grounds = level.boxes.filter((b) => !b.region && b.pos[1] - b.size[1] / 2 <= -0.4 && b.pos[1] + b.size[1] / 2 >= -0.05 && b.size[0] * b.size[2] >= 60)
+    .sort((a, b) => b.size[0] * b.size[2] - a.size[0] * a.size[2]);
+  const rects = grounds.slice(0, 8).map((b) => new THREE.Vector4(b.pos[0], b.pos[2], b.size[0] / 2, b.size[2] / 2));
+  while (rects.length < 8) rects.push(new THREE.Vector4(1e4, 1e4, 0, 0));
   const waterUniforms = {
     uTime: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uFoam: { value: new THREE.Color('#ffffff') },
     uCel: { value: 0 }, uRects: { value: rects },
+    uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSun: { value: new THREE.Color('#fff0d0') }, uGlint: { value: 0 },
   };
   const water = new THREE.Mesh(
     new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2),
@@ -230,6 +241,12 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
       smokeMat.color.set(s.id === 'diorama' ? '#e8d6c8' : '#ffffff');
       tintFlowers();
       if (flowerMesh.instanceColor) flowerMesh.instanceColor.needsUpdate = true;
+    },
+    /** The water's sun glint (Graphics PR 10): the sun's direction and colour, and how strong (0..1). */
+    setSun(dir: THREE.Vector3, color: THREE.Color, strength: number) {
+      waterUniforms.uSunDir.value.copy(dir);
+      waterUniforms.uSun.value.copy(color);
+      waterUniforms.uGlint.value = strength;
     },
     update(dt: number, focus: THREE.Vector3, glow: number, style: import('./styles').StyleDef, simSeconds?: number) {
       t += dt;

@@ -6,7 +6,7 @@ const mix = (out: THREE.Color, a: string, b: string, k: number) => out.set(a).le
 
 const VERT = `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
 const FRAG = `
-uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uSun; uniform vec3 uSunDir; uniform float uDisc; uniform float uGlow;
+uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uSun; uniform vec3 uSunDir; uniform float uDisc; uniform float uGlow; uniform float uNight; uniform vec3 uMoonDir;
 varying vec3 vDir;
 void main(){
   vec3 d = normalize(vDir);
@@ -16,6 +16,17 @@ void main(){
   col += uSun * (pow(s, 6.0) * 0.18 + pow(s, 48.0) * 0.35);
   // Keep the sky under the bloom threshold: a low camera looks across a lot of horizon, which glowed white.
   col = min(col, vec3(0.8));
+  // Graphics PR 10: stars and a moon come out late in the day (under the bloom threshold too).
+  if (uNight > 0.0 && d.y > 0.0) {
+    vec3 cell = floor(d * 140.0);
+    float h = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+    float star = step(0.9965, h) * smoothstep(0.0, 0.25, d.y) * (0.55 + 0.45 * fract(h * 97.0));
+    col = mix(col, vec3(0.8, 0.78, 0.7), star * uNight);
+    float m = dot(d, uMoonDir);
+    float moon = smoothstep(0.9989, 0.9993, m);
+    col = mix(col, vec3(0.8, 0.79, 0.72), moon * uNight);
+    col += vec3(0.08, 0.08, 0.1) * pow(max(m, 0.0), 80.0) * uNight;
+  }
   float disc = smoothstep(0.9975, 0.9985, s) * uDisc;
   col = mix(col, uSun * 1.1, disc);
   gl_FragColor = vec4(col, 1.0);
@@ -27,6 +38,7 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
   const uniforms = {
     uTop: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uSun: { value: new THREE.Color() },
     uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uDisc: { value: 0 }, uGlow: { value: 0 },
+    uNight: { value: 0 }, uMoonDir: { value: new THREE.Vector3(-0.5, 0.45, -0.74).normalize() },
   };
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(400, 24, 16),
@@ -75,11 +87,16 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
     const az = THREE.MathUtils.degToRad(35 + 110 * f);
     const dir = new THREE.Vector3(Math.cos(elev) * Math.sin(az), Math.sin(elev), Math.cos(elev) * Math.cos(az));
     uniforms.uSunDir.value.copy(dir);
+    // Stars and the moon: from late golden hour on (the day's last stops have glow near 1).
+    uniforms.uNight.value = THREE.MathUtils.smoothstep(a.glow + (b.glow - a.glow) * k, 0.55, 0.95);
     return dir;
   };
 
   return {
     dome, scene,
+    /** The sun's direction (for the water's glint) and how far into the night it is (0..1). */
+    get sunDir() { return uniforms.uSunDir.value; },
+    get night() { return uniforms.uNight.value; },
     /** Fog distance multiplier (sea fog days pull it in). */
     setFogScale(k: number) { fog.near = 90 * k; fog.far = 330 * k; },
     setStyle(s: StyleDef) { style = s; uniforms.uDisc.value = s.sunDisc ? 1 : 0; cloudMat.opacity = s.clouds.opacity; clouds.children.forEach((c, i) => { c.visible = i < s.clouds.count + 2; }); },

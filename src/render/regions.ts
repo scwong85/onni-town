@@ -84,6 +84,9 @@ export class RegionStreamer {
   /** Fog Point light restored: its lamp burns and a beam sweeps the sea. */
   setFogLight(on: boolean) { this.fogLight = on; }
 
+  /** Whether a region's own geometry is built (not just its silhouette). */
+  built(id: string): boolean { return this.slots.some((s) => s.data.id === id && s.state !== 'silhouette'); }
+
   /** Which region the camera focus is inside, if any. */
   inside(x: number, z: number): string | null {
     for (const s of this.slots) if (rectDist(s.data.bounds, x, z) === 0) return s.data.id;
