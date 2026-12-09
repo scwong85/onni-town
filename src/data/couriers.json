@@ -24,7 +24,21 @@
             "#c23b57",
             "#fff1dc"
           ]
-        }
+        },
+        "face": {
+          "eyes": "round",
+          "iris": "#6a4a3a",
+          "brows": "none",
+          "mouth": "smile",
+          "freckles": true
+        },
+        "props": [
+          "postbadge",
+          "whistle",
+          "letterfan",
+          "hemstripe",
+          "shoes"
+        ]
       },
       "anim": "ronja",
       "challenge": {
@@ -64,8 +78,16 @@
         "height": 1.02,
         "props": [
           "mitt",
-          "wristband"
-        ]
+          "wristband",
+          "jersey",
+          "sneakers"
+        ],
+        "face": {
+          "eyes": "wide",
+          "iris": "#3a5a8a",
+          "brows": "thick",
+          "mouth": "grin"
+        }
       },
       "anim": "kai",
       "challenge": {
@@ -107,8 +129,18 @@
         "height": 0.96,
         "props": [
           "crook",
-          "shawl"
-        ]
+          "shawl",
+          "bell",
+          "toggles",
+          "wellies"
+        ],
+        "face": {
+          "eyes": "smile",
+          "lashes": true,
+          "brows": "thin",
+          "mouth": "cat",
+          "blush": true
+        }
       },
       "pet": "corgi",
       "anim": "wilma",
@@ -154,8 +186,16 @@
         ],
         "props": [
           "gloves",
-          "belt"
-        ]
+          "belt",
+          "straps",
+          "boots"
+        ],
+        "face": {
+          "eyes": "narrow",
+          "brows": "bushy",
+          "mouth": "flat",
+          "nose": true
+        }
       },
       "anim": "bruno",
       "challenge": {
@@ -194,9 +234,18 @@
         ],
         "props": [
           "longscarf",
-          "kneepads"
+          "kneepads",
+          "wingpack",
+          "runners",
+          "glint"
         ],
-        "noBag": true
+        "noBag": true,
+        "face": {
+          "eyes": "wide",
+          "iris": "#4ab0c8",
+          "brows": "thin",
+          "mouth": "smirk"
+        }
       },
       "anim": "siri",
       "challenge": {

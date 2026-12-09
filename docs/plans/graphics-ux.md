@@ -14,7 +14,8 @@
   - Haptics: on by default on Android.
 - **PR 5 (Stamp art I):** built. Owner question 5 was settled with the recommended answer: our own SVG glyphs. The Stamp album comes with the screens (PR 9).
 - **PR 6 (Stamp art II):** built. Every Stamp, set and combo is drawn; the detail pop-up and the pick-into-book flight are in.
-- **PRs 7–10:** not started.
+- **PR 7 (Couriers):** built. Each courier has their own face with blinks and four expressions, silhouette pieces and shoes, is baked to about 20 meshes, and has a portrait on the new-run cards. Not in it: section C's animation polish (landing squash, carry poses, turn steps, delivery gestures, look-at) and new hands in `courier.py` (the modelled hands stay; Blender is not available here).
+- **PRs 8–10:** not started.
 
 This plan covers five areas the owner asked about:
 

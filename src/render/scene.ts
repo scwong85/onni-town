@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { isDuo, isHeavy } from '../sim/carry';
+import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
 import { HANDOVER_RADIUS, perksOf, throwVelocity, type WorldEvent } from '../sim/world';
@@ -58,6 +59,7 @@ const lookOutfit = (id: number, look: Look | undefined, courier?: string): Outfi
     Object.assign(o, {
       coat: l.coat, trim: l.trim, scarf: l.scarf, hair: l.hair, skin: l.skin, hat: l.hat, extras: l.extras, build: l.build, height: l.height,
       hairStyle: l.hairStyle as Outfit['hairStyle'], figure: l.figure, skirt: l.skirt, props: l.props, noBag: l.noBag, courier: def.id as Outfit['courier'],
+      face: l.face as Outfit['face'], seed: id,
     });
   }
   const coat = getCosmetic(look?.outfit), hat = getCosmetic(look?.hat), bag = getCosmetic(look?.satchel), umb = getCosmetic(look?.umbrella);
@@ -307,6 +309,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   resize();
 
   let time = 0;
+  let portraitCache: Record<string, string> | undefined;
   // The post bus ride (M15): the view veils over while your courier is on board, and clears at the other stop.
   const veil = document.createElement('div');
   veil.id = 'bus-veil';
@@ -323,6 +326,19 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const v = projV.set(x, y, z).project(follow.camera);
       const behind = v.z > 1;
       return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight, behind };
+    },
+    /** Graphics PR 7: a picture of each courier (data URLs by courier id), rendered on first use. */
+    portraits(): Record<string, string> {
+      portraitCache ??= renderPortraits(renderer, kit, opts.assets, courierDefs.map((d) => ({ id: d.id, outfit: lookOutfit(0, undefined, d.id) })));
+      return portraitCache;
+    },
+    /** Graphics PR 7 (E2E hook): a courier's face on show and how many meshes draw for them. */
+    courierInfo(id: number) {
+      const c = characters.get(id);
+      if (!c) return null;
+      let meshes = 0;
+      c.group.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
+      return { face: c.face, meshes };
     },
     /** Draw calls and triangles of the last frame (dev hook). */
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries }),
@@ -343,6 +359,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (npc) fx.react(npc.def.id, e.record.defId, reactionFor(getParcelDef(e.record.defId)));
         if (mine && !reduceMotion) { hitStop = 0.07; follow.punch(); }
       }
+      // Graphics PR 7: the courier's face answers: happy on a hand-off, oops on a scatter or a dropped stack.
+      if (e.type === 'delivered') characters.get(e.record.playerId)?.express('happy', 1.8);
+      if (e.type === 'scatter') characters.get(e.playerId)?.express('oops', 1.4);
       if (e.type === 'gull') { const pr = state.parcels.find((q) => q.uid === e.parcelUid); if (pr) dressing.gull(pr.pos); }
     },
     setStyle(id: string) { applyStyle(styleById(id)); },
@@ -362,6 +381,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const c = characterFor(p.id, p.look ?? {}, p.courier || undefined);
         // On the post bus (M15): out of sight until it pulls in at the other stop.
         c.group.visible = !p.ride;
+        // Graphics PR 7: straining under a heavy or shared parcel, or winding up a throw.
+        c.effort = (p.throwCharge ?? 0) > 0.05 || state.parcels.some((q) => !q.delivered && (q.holder === p.id || q.holder2 === p.id) && isHeavy(q.defId));
         c.update(p, pos, dt);
         const sled = sledFor(p.id, p.look);
         sled.visible = p.mode === 'sledding';

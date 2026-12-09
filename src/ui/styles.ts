@@ -183,7 +183,7 @@ body.touch #stamps { top:126px; }
 b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--courier,var(--hot)); }
 .screen .couriers { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:6px 0 10px; }
 .screen .courier-card { font:inherit; cursor:pointer; border:0; border-radius:14px; padding:8px 10px; width:min(92px, 17vw); background:var(--paper); border-top:5px solid var(--c); box-shadow:0 3px 10px rgba(51,65,92,.16); display:flex; flex-direction:column; align-items:center; gap:2px; font-size:12px; color:inherit; }
-.screen .courier-card .icon { font-size:26px; } .screen .courier-card b { font-size:15px; }
+.screen .courier-card .icon { font-size:26px; } .screen .courier-card .portrait { width:64px; height:64px; margin:-4px 0 -2px; border-radius:50%; background:radial-gradient(circle at 50% 40%, var(--cs) 0 60%, transparent 61%); } .screen .courier-card b { font-size:15px; }
 .screen .courier-card.on { background:var(--cs); box-shadow:0 3px 10px rgba(51,65,92,.16), inset 0 0 0 3px var(--c); transform:translateY(-2px); }
 .screen .courier-info { background:var(--cs); border-left:5px solid var(--c); border-radius:10px; padding:4px 12px; font-size:13px; } .screen .courier-info p { margin:6px 0; }
 .screen .stamp .own-tag, .screen .item .own-tag { color:var(--courier,var(--hot)); font-weight:700; font-size:11px; }

@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-09 — Graphics PR 7: Couriers
+The five couriers no longer read as one recoloured doll.
+- **A face for each courier** (`look.face` in `couriers.json`, drawn with `face.ts`):
+  - Ronja: round eyes and freckles;
+  - Kai: wide eyes, thick brows and a grin;
+  - Wilma: smiling eyes with lashes, a cat mouth and blush;
+  - Bruno: narrow eyes, bushy brows, a nose and a flat mouth;
+  - Siri: wide teal eyes and a smirk.
+- **Blinks and expressions:**
+  - Each courier blinks every 2.5–5 s, on their own seeded rhythm (render-side, keyed by player id).
+  - The face turns happy on a hand-off and "oops" on a scatter.
+  - It strains under a heavy or shared parcel or a throw wind-up, and goes sleepy after 8 s standing idle.
+  - Each expression's eyes and rest are built once and swapped; a blink squashes the eyes towards their own line.
+- **Silhouette pieces and shoes**, built in code (`addProp`):
+  - Ronja: a horn badge on the post cap, a whistle on a cord, envelopes fanned from the satchel, red hem piping, polished shoes with socks.
+  - Kai: a number 7 on his back, sneakers with white soles and toe caps.
+  - Wilma: a sheep bell on the crook, a cardigan toggle row with a lamb-patch pocket, yellow wellies.
+  - Bruno: overall straps with brass buttons, chunky boots.
+  - Siri: a wing pack on her back, a glint on her goggles, striped runners.
+- **Baking:** couriers now go through the same `bake()` as townsfolk, so one courier draws in about 20 meshes instead of about 70. Siri's wings stay apart, because they open and close.
+- **Portraits:** the new-run cards show each courier's head and shoulders, rendered once by the game's own renderer, in place of the emoji.
+- **Tests:**
+  - `tests/courier-look.test.ts`: every courier has their own face and one pair of shoes, and each expression changes the face.
+  - A new e2e checks:
+    - five portraits on the new-run screen;
+    - a baked courier (at most 30 meshes);
+    - the happy face after a hand-off.
+
 ## 2026-12-09 — Graphics PR 6: Stamp art II
 Every Stamp has its own picture now, and so does every set and combo.
 - **95 more glyphs** in the sprite:

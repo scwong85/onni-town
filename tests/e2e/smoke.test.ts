@@ -1804,3 +1804,52 @@ describe('Graphics PR 6: Stamp art II', () => {
     await page.close();
   });
 });
+
+describe('Graphics PR 7: couriers', () => {
+  it('portraits on the new-run cards; a courier is baked, blinks and smiles on a hand-off', async () => {
+    const { page, errors } = await open(`${BASE}?seed=21&day=900&weather=clear`);
+    await page.evaluate(() => localStorage.removeItem('onni.save'));
+    await page.reload();
+    await page.waitForSelector('#title');
+    await page.click('#new-run');
+    await page.waitForSelector('#courier-ronja img.portrait');
+    const pics = await page.$$eval('.courier-card img.portrait', (im) => im.map((i) => (i as HTMLImageElement).src.length));
+    expect(pics.length).toBe(5);
+    expect(Math.min(...pics)).toBeGreaterThan(2000);
+    await snap(page, '48-courier-portraits');
+    await page.click('#courier-kai');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-0');
+    await page.waitForSelector('#briefing');
+    await page.click('#start-day');
+    await page.waitForTimeout(600);
+    // Baked: the body, head, arms, feet, scarf, umbrella and one face are a handful of meshes, not seventy.
+    const info = await page.evaluate(() => (window as any).__onni.courierInfo());
+    expect(info.meshes).toBeLessThanOrEqual(30);
+    expect(['neutral', 'sleepy', 'effort']).toContain(info.face);
+    // A hand-off: the courier's face lights up.
+    const uid: number | null = await page.evaluate(() => {
+      const o = (window as any).__onni, s = o.world.state;
+      const folk = o.folk();
+      const q = s.parcels.find((p: any) => !p.delivered && p.holder === null && !p.pet && !p.bag && !p.cart && !s.plan.parcels[p.uid]?.quest &&
+        !['sofa', 'wedding_cake', 'cello', 'telescope'].includes(p.defId) && folk.some((f: any) => f.id === p.recipientId));
+      if (!q) return null;
+      q.holder = 0;
+      const f = folk.find((x: any) => x.id === q.recipientId);
+      o.teleport(f.x + 1.2, f.y + 0.92, f.z);
+      return q.uid;
+    });
+    expect(uid).not.toBeNull();
+    let happy = false;
+    for (let k = 0; k < 10 && !happy; k++) {
+      await page.waitForTimeout(150);
+      await page.keyboard.press('KeyF');
+      happy = (await page.evaluate(() => (window as any).__onni.courierInfo().face)) === 'happy';
+    }
+    expect(happy).toBe(true);
+    await snap(page, '49-courier-happy');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});

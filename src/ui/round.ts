@@ -85,6 +85,10 @@ export function showTitle(o: TitleOptions): Closable {
 
 // ---- New run -------------------------------------------------------------------------------------
 
+let portraits: Record<string, string> = {};
+/** Graphics PR 7: courier pictures for the new-run cards (render/portraits.ts); the emoji until they are set. */
+export function setCourierPortraits(p: Record<string, string>): void { portraits = p; }
+
 export function showNewRun(onStart: (options: RunOptions, seed: number | null, courier: string, ascension: number) => void, onBack: () => void, save?: PlayerSave): Closable {
   const opts: RunOptions = { goodwill: true, slots: true };
   // M18: every courier is open from the start; the last one played is picked.
@@ -102,7 +106,7 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
       <h2>New run</h2>
       <h3>Who's on the round?</h3>
       <div class="couriers">${courierDefs.map((d) => `<button class="courier-card${d.id === courier ? ' on' : ''}" id="courier-${d.id}" data-nav style="--c:${d.color};--cs:${d.soft}">
-        <span class="icon">${d.icon}</span><b>${esc(d.name)}</b><span class="muted">${esc(d.title)}</span></button>`).join('')}</div>
+        ${portraits[d.id] ? `<img class="portrait" src="${portraits[d.id]}" alt="">` : `<span class="icon">${d.icon}</span>`}<b>${esc(d.name)}</b><span class="muted">${esc(d.title)}</span></button>`).join('')}</div>
       <div class="courier-info" style="--c:${c.color};--cs:${c.soft}">
         <p><b>${esc(c.name)} ${esc(c.title)}</b> · <span class="muted">${esc(c.blurb)}</span></p>
         <p><b>Signature</b> ${esc(c.signature)}</p>

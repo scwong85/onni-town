@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Kit } from './kit';
 
 /**
- * Faces, hair and figures for townsfolk and passers-by (the courier keeps the face modelled in Blender).
+ * Faces, hair and figures for townsfolk, passers-by and (Graphics PR 7) the couriers, who get one face per expression.
  * Everything here is Head-local or root-local: the head is a sphere of radius 0.44 (scaled 1, 0.95, 0.96)
  * at the Head node, its face looks along +z; the body's root has the feet at y 0 and the head at y 1.32.
  */
@@ -67,14 +67,21 @@ class Builder {
   }
 }
 
-/** Eyes, brows, mouth and the rest of a face (Head-local). */
-export function makeFace(kit: Kit, f: Face, hair: string, skin: string): THREE.Object3D {
+/** The height of the eyes on the face (Head-local): the pivot a blink squashes towards. */
+export const EYE_Y = -0.07;
+
+/**
+ * Eyes, brows, mouth and the rest of a face (Head-local). `only` builds just the eyes (with their lashes), for a
+ * part that blinks, or just the rest (brows, mouth, cheeks).
+ */
+export function makeFace(kit: Kit, f: Face, hair: string, skin: string, only?: 'eyes' | 'rest'): THREE.Object3D {
   const b = new Builder(kit);
+  const eyes = only !== 'rest', rest = only !== 'eyes';
   const ink = '#2a2236';
-  const EX = 0.175, EY = -0.07;
+  const EX = 0.175, EY = EYE_Y;
   for (const sx of [-1, 1]) {
     const x = sx * EX;
-    switch (f.eyes) {
+    if (eyes) switch (f.eyes) {
       case 'round':
       case 'wide': {
         const big = f.eyes === 'wide' ? 1.18 : 1;
@@ -101,11 +108,12 @@ export function makeFace(kit: Kit, f: Face, hair: string, skin: string): THREE.O
         b.decal(new THREE.CircleGeometry(0.028, 12), ink, x, EY - 0.01, 0.005);
         break;
     }
-    if (f.lashes) {
+    if (eyes && f.lashes) {
       const top = f.eyes === 'smile' ? EY + 0.03 : EY + 0.055;
       b.decal(new THREE.PlaneGeometry(0.12, 0.02), ink, x, top, 0.01, sx * -0.12);
       b.decal(new THREE.PlaneGeometry(0.045, 0.016), ink, x + sx * 0.066, top + 0.012, 0.011, sx * 0.7);
     }
+    if (!rest) continue;
     const brows = f.brows ?? 'thin';
     if (brows !== 'none') {
       const w = brows === 'bushy' ? 0.15 : brows === 'thick' ? 0.13 : 0.11;
@@ -126,6 +134,7 @@ export function makeFace(kit: Kit, f: Face, hair: string, skin: string): THREE.O
       b.decal(new THREE.PlaneGeometry(0.008, 0.07), shade(skin, 0.75), sx * 0.11, -0.22, 0.005, sx * 0.35);
     }
   }
+  if (!rest) return b.g;
   if (f.nose) b.add(new THREE.SphereGeometry(0.034, 10, 8).scale(1, 0.9, 0.8), shade(skin, 0.9), 0, -0.135, surf(0, -0.135, 0.0));
   if (f.stubble) {
     const st = b.add(new THREE.SphereGeometry(0.36, 18, 10, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.3), mix(skin, hair, 0.35), 0, -0.04, 0.035);
