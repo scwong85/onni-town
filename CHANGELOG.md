@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-09 — Graphics PR 1: mobile controls
+The first slice of `docs/plans/graphics-ux.md`.
+
+- **Touch camera:** a drag to the right now turns the view right, as the mouse and the right stick do (it turned left before).
+  - Settings → Touch camera adds **Invert left / right**, **Invert up / down** and **Drag speed** (0.5–2×).
+  - Only touch screens show these options. They are stored with the other settings.
+- **No keyboard keys on phones.** Browsers fire a pretend mouse click after a tap, which switched the prompts to keyboard keys ("G to drop · hold Mouse to throw") and could also count as a throw. Mouse events within 800 ms of a touch are now ignored.
+- **Delivery list:** its help line uses the device's own words ("tap a row to follow" on a phone), and tapping a row follows that parcel.
+- **Menus:** the touch pads hide while a menu screen is open.
+- Tests: `tests/touch-camera.test.ts`. The phone e2e now checks the drag direction, that the device stays touch, and the pads on a menu.
+
 ## 2026-12-09 — Balancing pass, phase 2.3: Stamp outliers; graphics and UX plan
 - **Lucky Penny: +1 coin a delivery** (was +2; Early Riser combo +3 → +2). Under the new economy it was worth 36%, about 4× a good common. It's still the top at 18%, but that is coins only.
 - **Round Robin is uncommon** (2 pages, 70 coins). It was 17% a page as a common.

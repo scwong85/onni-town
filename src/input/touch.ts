@@ -1,6 +1,16 @@
 import { Button } from '../sim/input';
 import { applyDeadzone } from './mapping';
 
+/** How a touch drag turns the camera (play test: a drag to the right now turns the view right, as the mouse and
+ *  the right stick do). Pure, for tests: pixels in, radians of yaw and pitch out. */
+export interface TouchCam { invertX: boolean; invertY: boolean; sens: number }
+export const TOUCH_CAM_DEFAULT: TouchCam = { invertX: false, invertY: false, sens: 1 };
+export function touchOrbit(dx: number, dy: number, o: TouchCam = TOUCH_CAM_DEFAULT): { yaw: number; pitch: number } {
+  const sens = Math.min(2, Math.max(0.5, o.sens || 1));
+  return { yaw: -dx * 0.006 * sens * (o.invertX ? -1 : 1), pitch: dy * 0.005 * sens * (o.invertY ? -1 : 1) };
+}
+
+
 /** Is this a touch-first device (phone / tablet), or forced with `?touch=1`? */
 export function isTouchDevice(): boolean {
   const q = new URLSearchParams(location.search).get('touch');
@@ -93,7 +103,7 @@ export class TouchControls {
 
   private overUi(e: PointerEvent): boolean {
     const t = e.target as HTMLElement | null;
-    return Boolean(t && t !== document.body && t.closest('.screen, .card, #settings-panel, #settings-btn, #draft, .pad, button, input, a'));
+    return Boolean(t && t !== document.body && t.closest('.screen, .card, #settings-panel, #settings-btn, #draft, .pad, button, input, a, #deliveries .row'));
   }
 
   private onDown(e: PointerEvent): void {

@@ -619,6 +619,12 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.waitForTimeout(200);
     const yaw1: number = await page.evaluate(() => (window as any).__onni.camera().yaw);
     expect(Math.abs(yaw1 - yaw0)).toBeGreaterThan(0.2);
+    // Graphics PR 1: a drag to the left turns the view left (yaw up), as the mouse and the right stick do.
+    expect(yaw1).toBeGreaterThan(yaw0);
+    // Taps are not a mouse: the device stays touch, and the delivery list speaks touch.
+    expect(await page.evaluate(() => (window as any).__onni.device())).toBe('touch');
+    const head = await page.evaluate(() => document.querySelector('#deliveries .head')?.textContent ?? '');
+    if (head) expect(head).toContain('tap a row to follow');
     // Jump.
     await page.waitForTimeout(400);
     const box = (await page.$('#pad-jump'))!;
@@ -629,6 +635,11 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.waitForFunction(() => (window as any).__onni.rose, undefined, { timeout: 10_000 });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] } as any);
     await snap(page, '32-phone');
+    // The pads hide while a menu screen is open.
+    await page.evaluate(() => { const d = document.createElement('div'); d.className = 'ui screen'; d.id = 'pad-test'; document.body.append(d); });
+    expect(await page.isVisible('#pad-jump')).toBe(false);
+    await page.evaluate(() => document.getElementById('pad-test')?.remove());
+    expect(await page.isVisible('#pad-jump')).toBe(true);
     expect(errors).toEqual([]);
     await phone.close();
   });
