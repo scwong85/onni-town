@@ -32,7 +32,7 @@ describe('M6 saves', () => {
     expect(upTo5({ warmth: 7, coins: 40 })).toMatchObject({ version: 5, warmth: 7, coins: 40, rank: 1, pets: { owned: ['seal'], along: ['seal'] } });
     expect(upTo5({ ...freshSave(), version: 1, rank: 3, coins: 9 })).toMatchObject({ version: 5, rank: 3, coins: 9 });
     // v6 (M17): older saves start fresh.
-    expect(migrate({ warmth: 7, coins: 40 })).toMatchObject({ version: 10, warmth: 0, coins: 0 });
+    expect(migrate({ warmth: 7, coins: 40 })).toMatchObject({ version: 11, warmth: 0, coins: 0 });
     expect(migrate({ version: 99, warmth: 5 })).toEqual(freshSave());
     expect(migrate('nonsense')).toEqual(freshSave());
     const store = memStore();

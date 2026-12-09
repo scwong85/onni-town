@@ -126,3 +126,29 @@ The bots stand in for players, so your play-tests decide in the end.
 3. **Relaxed mode:** should its win score (140) be tuned to the same win rates as Goodwill mode, or kept easy?
 4. **The round log and save v11** (section 4): OK? Or would you rather just tell me the numbers after each play-test?
 5. **Your feel from play so far:** which days, couriers or Stamps felt too easy, too hard or pointless? That goes into the first tuning step, alongside the bot numbers.
+
+## As built (phase 1)
+
+- **`npm run balance`** runs the Stamp table (`tests/balance/stamps-*.bal.ts`, `baselines.bal.ts`) and then the round grid (`rounds-<courier>.bal.ts`), each followed by `tests/balance/report.mjs`, which writes `docs/balance/report.md` and `docs/balance/data/*.json`. It takes about 35 minutes on 4 cores. `BAL_ROUNDS` and `BAL_DAYS` shrink it for a quick look. The everyday `vitest run` doesn't pick these files up.
+- **The paced bot** (`tests/balance/pacedBot.ts`) waits real sim time for each walk: distance × route factor ÷ the courier's speed now, plus a fumble. It uses the strong, typical and weak skills from section 2. It reads a walking recipient's position again after the wait. If the day's clock stops (a dialogue it can't close), it throws instead of spinning, and the grid records that round as `stalled` and leaves it out of the win rates.
+- **The round bot** (`tests/balance/roundBot.ts`) plays whole rounds with a greedy shop: the event, the best Stamp by the value table, a binding or swap when the book is full, Wilma's pets and rerolls when rich.
+- **Round log** (save v11): the last 20 rounds, kept in `meta.roundLog` and shown under Settings → Round log with a Copy button.
+
+### Baseline (450 rounds, 10 a cell; `docs/balance/report.md`)
+
+- **Wins, typical A0:**
+  - Ronja and Bruno 100%, Wilma 80%, Siri 50%, Kai 0%.
+  - Every courier gets 0% at A15, even strong.
+  - Couriers are far outside ±10 points.
+- **How rounds end:** most losses are holidays, not missed Festivals. Goodwill falls 1–2 every day because about 5 parcels are always still waiting at sunset, even on days whose target is met 2–3 times over.
+- **Targets are easy at A0:** warmth runs 2–3× the target on every day (day 1: 35 vs 12).
+- **Coins run far ahead of prices:** 450–2,100 earned a day, about 200 spent. The book reaches about 27 pages.
+- **Stamps:** the median value is 2% a page.
+  - Above 2× the median: about 15 cheap commons, led by Round Robin, Good Boy, Deadlift, Early Bird and Whistle Stop.
+  - At zero: Kai's throw Stamps, Overarm, Tailwind, Spring Heels, Sea Legs, Wax On and some Keepsakes.
+  - The bot can't read the rows marked "changes play", nor movement skills (Double Jump and Gale Dash show as losses because the bot gains nothing from them). Those get tested by hand.
+- **Known bot limits:**
+  - Kai's throws are modelled only as a shorter last stretch, so his 0% is partly the bot.
+  - Talk scenes waiting on a reply stalled 2 rounds. The bot now leaves them with Drop.
+
+Phase 2 starts with the day curve and Goodwill's leftover drain, then coins and pages.

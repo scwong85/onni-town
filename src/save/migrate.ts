@@ -1,11 +1,11 @@
 import { getGear, getParcelDef, isPetKind } from '../sim/content';
-import { courierDefs, dayCards, festivalDefs, ROUND, type RunState } from '../sim/round';
+import { courierDefs, dayCards, festivalDefs, ROUND, type DaySummary, type RunState } from '../sim/round';
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
 import { comboDefs, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
 import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
-import { freshSave, SAVE_VERSION, type PlayerSave } from './types';
+import { freshSave, ROUND_LOG_MAX, SAVE_VERSION, type PlayerSave, type RoundLogEntry } from './types';
 
 type Raw = Record<string, unknown>;
 const num = (x: unknown, d: number) => (typeof x === 'number' && Number.isFinite(x) ? x : d);
@@ -59,6 +59,8 @@ export function migrate(raw: unknown): PlayerSave {
     const top = Math.max(0, ...Object.values((meta.couriers ?? {}) as Raw).map((c) => num(((c ?? {}) as Raw).ascension, 0)));
     r = { ...r, version: 10, meta: { ...meta, stampsUnlocked: [...new Set([...strs(meta.stampsUnlocked), ...levelUnlocks(top)])] } };
   }
+  // v10 -> v11 (balancing pass): the Round log starts empty.
+  if (r.version === 10) r = { ...r, version: 11, meta: { ...((r.meta ?? {}) as Raw), roundLog: [] } };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -88,7 +90,7 @@ export function migrate(raw: unknown): PlayerSave {
   }
   const run = sanitizeRun(r.run);
   return {
-    version: 10,
+    version: 11,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -109,7 +111,7 @@ export function migrate(raw: unknown): PlayerSave {
     },
     stats: { days: num(stats.days, 0), deliveries: num(stats.deliveries, 0), stars: num(stats.stars, 0), rounds: num(stats.rounds, 0) },
     meta: { postStamps: Math.max(0, num(meta.postStamps, 0)), stampsUnlocked: [...new Set(strs(meta.stampsUnlocked).filter(isStamp))], couriers,
-      combos: [...new Set(strs(meta.combos).filter((id) => comboDefs.some((c) => c.id === id)))] },
+      combos: [...new Set(strs(meta.combos).filter((id) => comboDefs.some((c) => c.id === id)))], roundLog: roundLogOf(meta.roundLog) },
     album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals) },
     ...(run ? { run } : {}),
     ...(r.notice === 'fresh' ? { notice: 'fresh' as const } : {}),
@@ -191,4 +193,28 @@ export function upTo5(r: Raw): Raw {
     r = { ...r, version: 5, pets: { owned: pr.owned, along: typeof pr.chosen === 'string' ? [pr.chosen] : [] } };
   }
   return r;
+}
+
+/** The Round log as stored, keeping only entries that read right (v11). */
+function roundLogOf(x: unknown): RoundLogEntry[] {
+  if (!Array.isArray(x)) return [];
+  const out: RoundLogEntry[] = [];
+  for (const e of x.slice(0, ROUND_LOG_MAX)) {
+    if (!e || typeof e !== 'object') continue;
+    const o = e as Raw;
+    const days: DaySummary[] = [];
+    for (const d of Array.isArray(o.days) ? o.days.slice(0, 8) : []) {
+      const q = (d ?? {}) as Raw;
+      days.push({
+        day: num(q.day, 0), card: typeof q.card === 'string' ? q.card : '', warmth: num(q.warmth, 0), target: num(q.target, 0), met: q.met === true,
+        goodwill: num(q.goodwill, 0), coins: num(q.coins, 0), broken: num(q.broken, 0), leftover: num(q.leftover, 0),
+      });
+    }
+    out.push({
+      at: typeof o.at === 'string' ? o.at : '', courier: typeof o.courier === 'string' ? o.courier : 'ronja', ascension: Math.max(0, num(o.ascension, 0)),
+      relaxed: o.relaxed === true, seed: num(o.seed, 0), ended: typeof o.ended === 'string' ? o.ended : '', score: num(o.score, 0), days,
+      stamps: strs(o.stamps).filter(isStamp),
+    });
+  }
+  return out;
 }

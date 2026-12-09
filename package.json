@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/sim/tsconfig.json",
     "test": "vitest run",
-    "test:e2e": "vitest run -c vitest.e2e.config.ts"
+    "test:e2e": "vitest run -c vitest.e2e.config.ts",
+    "balance": "vitest run -c vitest.balance.config.ts stamps baselines && node tests/balance/report.mjs && vitest run -c vitest.balance.config.ts rounds && node tests/balance/report.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

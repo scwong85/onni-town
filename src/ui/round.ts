@@ -4,6 +4,8 @@
  * callbacks, which save the run.
  */
 import { COSMETIC_SLOTS, cosmeticDefs, getGear, getNpcDef, getPetDef, type CosmeticSlot, type PetKind } from '../sim/content';
+import { roundLogText } from '../save/roundlog';
+import type { RoundLogEntry } from '../save/types';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import {
   answerEvent, buy, chooseCard, eventChoices, getCard, openShop, overSlots, PRICES, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf, BOOK, finalScore, outOfReach, runPerks, ghostOffers, upgradableIn,
@@ -444,3 +446,22 @@ export class RoundBar {
 }
 
 export { heartsFor };
+
+/** The Round log (balancing pass): the last rounds, with a Copy button for play-test reports. */
+export function showRoundLog(log: readonly RoundLogEntry[], onClose: () => void): Closable {
+  const text = roundLogText(log);
+  const root = el(`<div class="card">
+    <h2>Round log</h2>
+    <p class="muted">Your last ${log.length || 'few'} rounds, newest first. Copy them and paste them into a play-test report.</p>
+    <pre id="round-log-text" class="round-log">${esc(text)}</pre>
+    <p><button class="btn" id="round-log-copy" data-nav>Copy</button> <button class="btn small" id="round-log-close" data-nav>Close</button> <span class="muted" id="round-log-copied"></span></p>
+  </div>`, 'round-log');
+  on(root, '#round-log-copy', () => {
+    const done = (ok: boolean) => { root.querySelector('#round-log-copied')!.textContent = ok ? 'Copied.' : 'Select the text and copy it.'; };
+    if (navigator.clipboard) void navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+    else done(false);
+  });
+  const close = () => root.remove();
+  on(root, '#round-log-close', () => { close(); onClose(); });
+  return { close };
+}

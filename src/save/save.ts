@@ -6,7 +6,7 @@ import type { QuestRecord } from '../sim/quests';
 import type { BondRecord, DeliveryRecord } from '../sim/world';
 import { finalScore, postStampsFor, type RunState } from '../sim/round';
 import { migrate } from './migrate';
-import { freshSave, SAVE_KEY, type PlayerSave } from './types';
+import { freshSave, ROUND_LOG_MAX, SAVE_KEY, type PlayerSave } from './types';
 
 export { freshSave, SAVE_KEY, type PlayerSave };
 
@@ -208,8 +208,13 @@ export const nextRestoration = (save: PlayerSave): Project | undefined =>
   PROJECTS.find((p) => !save.town.restored.includes(p.id) && (!p.needs || save.town.restored.includes(p.needs)));
 
 /** Close a round in the save: the courier's record, post stamps, a restored place on a win; the run is cleared. */
-export function finishRound(save: PlayerSave, run: RunState): { save: PlayerSave; reward: RoundReward } {
+export function finishRound(save: PlayerSave, run: RunState, at = new Date().toISOString()): { save: PlayerSave; reward: RoundReward } {
   const s: PlayerSave = structuredClone(save);
+  // v11 (balancing pass): the Round log, newest first.
+  s.meta.roundLog = [{
+    at, courier: run.courier, ascension: run.ascension ?? 0, relaxed: !run.options.goodwill, seed: run.seed, ended: run.ended ?? '',
+    score: finalScore(run), days: structuredClone(run.history), stamps: [...run.stamps],
+  }, ...(s.meta.roundLog ?? [])].slice(0, ROUND_LOG_MAX);
   const won = run.ended === 'won';
   const c = s.meta.couriers[run.courier] ?? { ascension: 0, bestScore: 0, wins: 0, rounds: 0 };
   // M19a: a win at the highest level this courier has opened opens the next (up to A15). `ascension` is that level.

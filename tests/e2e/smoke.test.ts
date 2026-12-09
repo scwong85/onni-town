@@ -1303,7 +1303,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 10, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 11, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.fill('#run-seed', '4242');
@@ -1491,6 +1491,15 @@ describe('M19a ascension', () => {
     expect(await page.textContent('#end-unlocks')).toContain('Franking');
     await snap(page, '141-round-end');
     expect(await page.evaluate(() => (window as any).__onni.save().meta.stampsUnlocked)).toContain('franking');
+    // Balancing pass: the round is in the Round log (settings), ready to copy.
+    await page.click('#settings-btn');
+    await page.click('#round-log-btn');
+    await page.waitForSelector('#round-log-text');
+    expect(await page.textContent('#round-log-text')).toMatch(/ronja A2 · seed \d+ · (won|lost|holiday)/);
+    expect(await page.textContent('#round-log-text')).toContain('Day 5');
+    await snap(page, '142-round-log');
+    await page.click('#round-log-close');
+    expect(await page.isVisible('#round-log')).toBe(false);
     expect(errors).toEqual([]);
     await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
     await page.close();

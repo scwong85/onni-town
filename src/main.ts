@@ -11,7 +11,7 @@ import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { applyDay, applyRoundDay, finishRound, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { courierTheme, dayOutcome, newRun, openShop, ROUND, roundPlanOptions, settleDay, takeDawnPick, type RunState } from './sim/round';
-import { RoundBar, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
+import { RoundBar, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
@@ -140,6 +140,8 @@ async function boot() {
     onStyle: (id) => { renderer.setStyle(id); localStorage.setItem('onni.style', id); },
     onVolume: (v) => music.setVolume(v),
     onReduceMotion: (on) => { renderer.setReduceMotion(on); document.body.classList.toggle('reduce-motion', on); },
+    // Balancing pass: the last rounds, to copy into a play-test report (save v11).
+    onRoundLog: () => { document.getElementById('round-log')?.remove(); showRoundLog(save.meta.roundLog, () => {}); },
   });
   const handoff = new Handoff();
   input.freeLook = true;
