@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
 import { shopDefs } from '../sim/content';
 import { level } from '../sim/level';
+import dressingData from '../data/dressing.json';
 import type { Assets } from './assets';
 import type { Kit } from './kit';
 
@@ -42,6 +43,50 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
     return m;
   };
   const B = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
+
+  // Graphics PR 2: wall lanterns on the canal-side house backs light the canal (the lamp posts there stood in house
+  // backs and alleys), and the two grey-box hop blocks in the harbour get a look: a woodpile and a hay stack.
+  {
+    const iron = kit.variant('#3a3a46'), glow = kit.mat('lamp');
+    const bracket = new THREE.BoxGeometry(0.06, 0.06, 0.34), body = new THREE.BoxGeometry(0.24, 0.32, 0.24), cap = new THREE.ConeGeometry(0.2, 0.16, 4).rotateY(Math.PI / 4);
+    for (const [x, y, z, yaw] of dressingData.wallLanterns as [number, number, number, number][]) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = THREE.MathUtils.degToRad(yaw);
+      const arm = new THREE.Mesh(bracket, iron); arm.position.set(0, 0.22, 0.17); g.add(arm);
+      const lamp = new THREE.Mesh(body, glow); lamp.position.set(0, 0, 0.34); g.add(lamp);
+      const top = new THREE.Mesh(cap, iron); top.position.set(0, 0.24, 0.34); g.add(top);
+      root.add(g);
+    }
+  }
+  for (const [index, look] of Object.entries(dressingData.blocks as Record<string, string>)) {
+    const b = level.boxes[Number(index)];
+    if (!b) continue;
+    const [bx, by, bz] = b.pos, [w, h, d] = b.size, base = by - h / 2;
+    const g = new THREE.Group();
+    g.position.set(bx, base, bz);
+    root.add(g);
+    if (look === 'woodpile') {
+      // Logs along x, two layers of 0.4 m: the top stays at the block's height, so the hop feels the same.
+      const r = h / 4, n = Math.floor(d / (r * 2.05));
+      const log = new THREE.CylinderGeometry(r, r, w, 9).rotateZ(Math.PI / 2);
+      for (let layer = 0; layer < 2; layer++) {
+        for (let i = 0; i < n - layer; i++) {
+          const z = -d / 2 + r * 1.02 + i * r * 2.05 + layer * r;
+          part(g, log, i % 3 === 0 ? '#9a6a44' : i % 3 === 1 ? '#8a5c3a' : '#a8784e', 0, r + layer * r * 1.8, z);
+        }
+      }
+    } else if (look === 'haybales') {
+      // Two layers of bales, the top bales turned across.
+      const lh = h / 2;
+      for (let layer = 0; layer < 2; layer++) {
+        for (let i = 0; i < 2; i++) {
+          const bale = layer === 0 ? B(w / 2 - 0.04, lh - 0.02, d - 0.04) : B(w - 0.04, lh - 0.02, d / 2 - 0.04);
+          part(g, bale, (i + layer) % 2 ? '#e0bf62' : '#d4b056', layer === 0 ? -w / 4 + (i * w) / 2 : 0, lh / 2 + layer * lh, layer === 0 ? 0 : -d / 4 + (i * d) / 2);
+        }
+      }
+    }
+  }
   const places = new Map<string, { before: THREE.Group; after: THREE.Group }>();
   const placeGroup = (id: string) => {
     const at = level.places[id] ?? [0, -50, 0];
@@ -221,9 +266,9 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
             const o = k === 1 ? 0 : -width! / 2 + 1.3 + (i * (width! - 2.6)) / (k - 1);
             place('barrier', x + (rot ? 0 : o), y, z + (rot ? o : 0), rot, day);
           }
-          const side = (width ?? 0) / 2 + 2.2;
-          place('signpost', x + (rot ? 0 : side), y, z + (rot ? side : 0), rot, day);
         }
+        // Each gate's sign stands on the approach side, beside the way in (graphics PR 2: they stood on bridge decks).
+        for (const [x, y, z, rot] of d.signs ?? []) place('signpost', x, y, z, rot, day);
       }
       // Shop counters (M13).
       if (!plan.round) for (const sh of shopDefs) place('stall', sh.counter[0], sh.counter[1], sh.counter[2], sh.rot, day);
@@ -235,7 +280,8 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
         for (const z of [-22.6, -35.4]) place('barrier', 42, 0, z, 0, day);
       }
       if (plan.event === 'lanterns') {
-        for (let x = -40; x <= 40; x += 8) { place('lamp', x, 0, -22.9, 0, day); place('lamp', x + 4, 0, -35.1, 0, day); }
+        // On land beside the paths: the far bank of the canal and the cliffs path (graphics PR 2: they stood on bridges and over the water).
+        for (const [x, y, z] of dressingData.lanterns as [number, number, number][]) place('lamp', x, y, z, 0, day);
         for (const [x, z] of [[-14, 28], [14, 28], [0, -76], [-20, -64.5], [20, -64.5]] as const) place('bunting', x, 3.6, z, 0, day);
       }
     },

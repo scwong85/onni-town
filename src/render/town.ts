@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import town from '../data/town.json';
+import dressingData from '../data/dressing.json';
 import { level } from '../sim/level';
 import { crowdAt, crowdDefs } from '../sim/crowd';
 import type { EyeStyle, HairStyle, MouthStyle } from './face';
@@ -50,7 +51,9 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
     );
     return { asset: assets.town.get(p.type)!, matrix: m };
   });
-  const boxes = level.boxes.filter((b) => !b.hidden && !b.region).map((b) => ({ pos: b.pos, size: b.size, mat: b.mat ?? '', color: b.color }));
+  // The grey-box hop blocks dressed as a woodpile and a hay stack (dressing.json, drawn by dressing.ts) keep their collider only.
+  const skinned = new Set(Object.keys(dressingData.blocks).map(Number).map((i) => level.boxes[i]));
+  const boxes = level.boxes.filter((b) => !b.hidden && !b.region && !skinned.has(b)).map((b) => ({ pos: b.pos, size: b.size, mat: b.mat ?? '', color: b.color }));
   scene.add(kit.buildStatic(placements, boxes, opts.shadows));
 
   // ---- water: one big plane under the island; foam hugs the ground slabs

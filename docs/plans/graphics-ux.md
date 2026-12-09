@@ -1,6 +1,14 @@
 # Graphics, UI and UX: plan
 
-9 Dec 2026 · draft for review. Nothing here is built yet.
+9 Dec 2026 · draft for review.
+
+**Status:**
+- **PR 1 (mobile controls):** built, PR #31.
+- **PR 2 (props in the right place):** built. The owner questions it touches were settled with the recommended answers:
+  - Promenade: wall lanterns, no move.
+  - Lantern night: lanterns on the cliffs path and the canal's far bank.
+  - Harbour test blocks: dressed as a woodpile and a hay stack.
+- **PRs 3–10:** not started.
 
 This plan covers five areas the owner asked about:
 

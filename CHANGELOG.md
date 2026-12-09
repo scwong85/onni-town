@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-09 — Graphics PR 2: props in the right place
+- **Nothing stands in the way any more.** Changes in `tools/layout.py`, which regenerates `town.json`, `fogpoint.json` and `testIsland.json`:
+  - The lamps in the middle of the hill stairs and the cliffs gate paths now stand beside them.
+  - The lamps in the west and east bridge mouths are gone.
+  - The promenade row of lamps stood in house backs and alleys and is gone. Wall lanterns on the canal-side house backs light the canal instead.
+  - The far-bank lamps now stand beside their path, not in it.
+  - The lamp inside the bakery moved, and the signpost buried in the stepped terrace moved.
+  - Blossoms are off the side lanes and the south lane. One pine is no longer sunk into the upper hill terrace.
+  - A crate stack stood in the post office's back wall and is gone.
+  - At Fog Point: crates are off the coast road, a drying rack is off the lane, and two pines and a crate no longer stand off the edge of the ground.
+- **Lantern night:** its lamps stood on the Grand Bridge and the other bridges, or hung over the water. They are now data (`src/data/dressing.json`) on land: 8 along the canal's far bank and 4 on the cliffs path, as the day card promises.
+- **Closed-district gate signs** stood on bridge decks or past the sea wall. Each gate now has a sign in data (`signs` in `testIsland.json`), on the approach side beside the way in. The gate's lock label follows its sign.
+- **The two grey blocks in the harbour** (left over from the movement test island) are a woodpile and a hay stack now. Same height and collider, so the hop is unchanged.
+- **CI caches the Playwright browser,** keyed by the Playwright version. One run spent 14 minutes downloading it.
+- Tests:
+  - New `tests/placement.test.ts` covers every lamp, signpost, bench, tree, bush, crate, planter and mailbox in the town and Fog Point, plus the lanterns and gate signs. Each must:
+    - stand on the ground and not be buried;
+    - keep off bridge and shortcut decks (and 2 m into their mouths);
+    - keep out of buildings and the middle of narrow paths;
+    - keep 1 m from parcel spots, townsfolk, hand-off slots, springboards, bus stops and gates.
+  - The diagonal run in `smooth-movement.test.ts` starts in a new open spot, because a moved blossom now stands on its old line.
+
 ## 2026-12-09 — Play-test fixes: Bruno sinking, Siri floating
 Both had one cause.
 
