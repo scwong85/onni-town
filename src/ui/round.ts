@@ -115,7 +115,7 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
       <button class="btn tiny${opts.goodwill ? ' on' : ''}" id="opt-goodwill">Goodwill</button>
       <button class="btn tiny${opts.goodwill ? '' : ' on'}" id="opt-relaxed">Relaxed</button>
       <p class="muted">${opts.goodwill
-        ? `The town's Goodwill (${hearts(ROUND.goodwill)}) drops when you miss a day's target, break a parcel or leave mail waiting. At 0 the round ends early.`
+        ? `The town's Goodwill (${hearts(ROUND.goodwill)}) drops when you miss a day's target, break a parcel or leave late mail (yesterday's) waiting a second day. At 0 the round ends early.`
         : `No Goodwill and no early end: all five days, scored.`}</p>
       <h3>Stamp book</h3>
       <button class="btn tiny${opts.slots ? ' on' : ''}" id="opt-slots">Book pages</button>
@@ -234,7 +234,7 @@ export function showRoundResults(
     <div class="row"><span>Coins</span><b id="res-coins">+${sm.coins} → ${run.coins} 🪙</b></div>
     ${gw}
     ${sm.broken ? `<div class="row"><span>Broken</span><b>${sm.broken}</b></div>` : ''}
-    ${sm.leftover ? `<div class="row"><span>Still waiting</span><b>${sm.leftover}</b></div>` : ''}
+    ${sm.leftover ? `<div class="row"><span>Late mail left again</span><b>${sm.leftover}</b></div>` : ''}
     ${heartRows ? `<h3>Friendships</h3>${heartRows}` : ''}
     <button class="btn" id="results-next">${run.ended ? 'The end of the round' : 'To the shop'}</button>
   </div>`, 'results');

@@ -10,7 +10,7 @@ export function roundLogText(log: readonly RoundLogEntry[]): string {
   if (!log.length) return 'No rounds finished yet.';
   return log.map((r) => {
     const head = `${r.at.slice(0, 16).replace('T', ' ')} · ${r.courier} A${r.ascension}${r.relaxed ? ' (relaxed)' : ''} · seed ${r.seed} · ${r.ended} · score ${r.score}`;
-    const days = r.days.map((d) => `  Day ${d.day} ${cardName(d.card)}: warmth ${d.warmth}/${d.target} ${d.met ? 'met' : 'missed'}, coins +${d.coins}, Goodwill ${d.goodwill >= 0 ? '+' : ''}${d.goodwill}, broken ${d.broken}, left waiting ${d.leftover}`);
+    const days = r.days.map((d) => `  Day ${d.day} ${cardName(d.card)}: warmth ${d.warmth}/${d.target} ${d.met ? 'met' : 'missed'}, coins +${d.coins}, Goodwill ${d.goodwill >= 0 ? '+' : ''}${d.goodwill}, broken ${d.broken}, late mail left ${d.leftover}`);
     return [head, ...days, `  Book: ${r.stamps.map(stampName).join(', ') || '(empty)'}`].join('\n');
   }).join('\n\n');
 }

@@ -152,3 +152,28 @@ The bots stand in for players, so your play-tests decide in the end.
   - Talk scenes waiting on a reply stalled 2 rounds. The bot now leaves them with Drop.
 
 Phase 2 starts with the day curve and Goodwill's leftover drain, then coins and pages.
+
+## Phase 2.1: the day curve and Goodwill (as built)
+
+**Goodwill.** Mail left at sunset was structural: the stream refills to the day's mail target, so about 5 were always waiting, −3 every day.
+- First try: count only mail that had waited 90 s or more. It still left about 3 a day, even for the strong bot (far parcels sit all day), and players can't see a parcel's age.
+- Shipped: only **late mail left a second day** costs Goodwill. Late mail is already labelled in the HUD, so the risk is visible.
+- Healing is capped at +1 a day.
+
+**Targets** were set near the typical bot's 15th–25th percentile of warmth for Ronja at A0:
+
+| | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Wedding | Midsummer | Lighthouse |
+|---|---|---|---|---|---|---|---|---|
+| Before | 12 | 18 | 23 | 28 | 33 | 52 | 34 | 44 |
+| After | 16 | 44 | 48 | 56 | 62 | 80 | 53 | 68 |
+
+**Ronja at A0** (10 rounds a cell in the grid; the quick runs had 20):
+
+| | typical | strong | weak |
+|---|---|---|---|
+| Before | 100% | 100% | 30% |
+| After | 70% | 100% | 40% |
+
+**Other couriers (typical A0, before → after):** Bruno 100% → 60%, Wilma 80% → 80%, Siri 50% → 40%, Kai 0% → 0%. The courier gap is now the biggest problem: step 4.
+
+**For the coins step next:** warmth climbs through the round (the typical bot's festival is about 2× its day 4) because coins buy too much. Reining in coins will lower late-round warmth, so the day 4 and Festival targets get a second look after it.

@@ -73,7 +73,7 @@ export const ROUND = {
   leftoverCost: 1,
   leftoverMax: 3,
   healPer: 5,
-  healMax: 2,
+  healMax: 1,
   /** Relaxed mode: a round "wins" at this score. */
   relaxedWin: 140,
 } as const;
@@ -82,11 +82,11 @@ export const ROUND = {
 // Play test after M19a: day 1 was slow, so more mail waits and it comes twice as fast early in the round
 // (`pace`: a multiplier on the gap between arrivals).
 export const DAY_CURVE: readonly { target: number; mailTarget: number; dawn: number; tierWeights: RoundDay['tierWeights']; dueShare: number; pace: number }[] = [
-  { target: 12, mailTarget: 5, dawn: 5, tierWeights: [0, 6, 2, 0, 0], dueShare: 0.1, pace: 0.5 },
-  { target: 18, mailTarget: 5, dawn: 4, tierWeights: [0, 4, 4, 1, 0], dueShare: 0.2, pace: 0.6 },
-  { target: 23, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 4, 3, 0], dueShare: 0.25, pace: 0.7 },
-  { target: 28, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 3, 3, 1], dueShare: 0.3, pace: 0.8 },
-  { target: 33, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 2, 3, 2], dueShare: 0.35, pace: 0.8 },
+  { target: 16, mailTarget: 5, dawn: 5, tierWeights: [0, 6, 2, 0, 0], dueShare: 0.1, pace: 0.5 },
+  { target: 44, mailTarget: 5, dawn: 4, tierWeights: [0, 4, 4, 1, 0], dueShare: 0.2, pace: 0.6 },
+  { target: 48, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 4, 3, 0], dueShare: 0.25, pace: 0.7 },
+  { target: 56, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 3, 3, 1], dueShare: 0.3, pace: 0.8 },
+  { target: 62, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 2, 3, 2], dueShare: 0.35, pace: 0.8 },
 ];
 
 export const PRICES = { common: 40, uncommon: 70, rare: 120, legendary: 200, skill: 90, pet: 60, gear: 50, remove: 50, removeStep: 25, reroll: 15, rerollStep: 10 } as const;
@@ -299,6 +299,8 @@ export interface DayOutcome {
   tips?: number;
   bestChain?: number;
   leftover: { defId: string; recipientId: string }[];
+  /** Late mail (yesterday's) still waiting at sunset: what costs Goodwill (balancing phase 2). */
+  overdue?: number;
 }
 
 /**
@@ -309,7 +311,7 @@ export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'sig
   const R = roundDay(run);
   const met = o.warmth >= R.target;
   const delta = run.options.goodwill
-    ? goodwillChange({ warmth: o.warmth, target: R.target, broken: o.broken, leftover: o.leftover.length, threeStars: o.threeStars, signature: perks?.signature, ascension: run.ascension })
+    ? goodwillChange({ warmth: o.warmth, target: R.target, broken: o.broken, leftover: o.overdue ?? 0, threeStars: o.threeStars, signature: perks?.signature, ascension: run.ascension })
     : 0;
   run.goodwill = Math.max(0, Math.min(ROUND.goodwill + 10, run.goodwill + delta));
   const fest = run.day >= ROUND.days;
@@ -323,7 +325,7 @@ export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'sig
   if (k.midas && run.options.goodwill) run.goodwill = Math.min(ROUND.goodwill + 10, run.goodwill + Math.floor((o.tips ?? 0) / 40));
   const kept = run.promise === 'chain3' && (o.bestChain ?? 0) >= 3;
   delete run.promise;
-  const summary: DaySummary = { day: run.day, card: R.card, warmth: o.warmth, target: R.target, met, goodwill: delta, coins: o.coins + reward, broken: o.broken, leftover: o.leftover.length };
+  const summary: DaySummary = { day: run.day, card: R.card, warmth: o.warmth, target: R.target, met, goodwill: delta, coins: o.coins + reward, broken: o.broken, leftover: o.overdue ?? 0 };
   run.history.push(summary);
   if (run.options.goodwill && run.goodwill <= 0) run.ended = 'holiday';
   else if (fest) run.ended = (run.options.goodwill ? met : run.score >= ROUND.relaxedWin) ? 'won' : 'lost';
@@ -483,7 +485,7 @@ export const finalScore = (run: Pick<RunState, 'score' | 'ascension'>): number =
 export function dayOutcome(
   s: {
     deliveries: readonly { playerId: number; warmth: number; tip: number; stars: number; streak?: number }[];
-    parcels: readonly { delivered: boolean; condition: number; defId: string; recipientId: string; surprise?: string }[];
+    parcels: readonly { delivered: boolean; condition: number; defId: string; recipientId: string; surprise?: string; late?: boolean }[];
     events: readonly { type: string; playerId?: number; coins?: number }[];
   },
   playerId = 0,
@@ -501,6 +503,9 @@ export function dayOutcome(
     bestChain: mine.reduce((a, d) => Math.max(a, (d.streak ?? 0) + 1), 0),
     // Surprises (the gold seal, a bottle, treasure) left at sunset are not late mail.
     leftover: s.parcels.filter((q) => !q.delivered && !q.surprise).map((q) => ({ defId: q.defId, recipientId: q.recipientId })),
+    // Balancing (phase 2): the stream keeps the day's mail target waiting at all times, so only late mail (yesterday's)
+    // left waiting a second day costs Goodwill.
+    overdue: s.parcels.filter((q) => !q.delivered && !q.surprise && q.late).length,
   };
 }
 

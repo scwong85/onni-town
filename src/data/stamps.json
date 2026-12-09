@@ -2220,8 +2220,8 @@
   ],
   "combos": [
     {
-      "id": "slipstream",
-      "name": "Slipstream",
+      "id": "fair_wind",
+      "name": "Fair Wind",
       "needs": [
         "tailwind",
         "quick_step"

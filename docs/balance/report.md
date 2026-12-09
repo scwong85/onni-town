@@ -10,41 +10,37 @@ Rounds per cell: 10. Targets: typical A0 about 70%, strong A0 about 95%, strong 
 
 | Courier | typical A0 | typical A5 | typical A10 | typical A15 | strong A0 | strong A15 | weak A0 | weak A15 | relaxed (typical A0) |
 |---|---|---|---|---|---|---|---|---|---|
-| bruno | 100% | 70% | 80% | 0% | 100% | 0% | 10% | 0% | 100% |
-| kai | 0% | 10% | 0% | 0% | 20% | 0% | 0% | 0% | 44% |
-| ronja | 100% | 100% | 90% | 0% | 100% | 0% | 30% | 0% | 100% |
-| siri | 50% | 10% | 0% | 0% | 100% | 0% | 0% | 0% | 100% |
-| wilma | 80% | 70% | 50% | 0% | 60% | 0% | 70% | 0% | 100% |
+| bruno | 60% | 30% | 40% | 10% | 100% | 80% | 10% | 0% | 100% |
+| kai | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 40% |
+| ronja | 70% | 70% | 80% | 50% | 100% | 90% | 40% | 0% | 100% |
+| siri | 40% | 0% | 0% | 0% | 100% | 10% | 0% | 0% | 100% |
+| wilma | 80% | 60% | 40% | 30% | 70% | 30% | 50% | 20% | 100% |
 
-**How rounds ended** (all cells): won 130, holiday 267, lost 2, stalled 1.
-
-**Bot stalls** (left out of the win rates): 2.
-- kai A0 typical seed 44595: Error: paced bot stalled: tick 11975, phase playing, scene {"npcId":"halla_post","stars":0,"line":1,"lineCount":3,"talk":{"convo":24,"about":255,"choice":-1}}
-- wilma A15 strong seed 48514: Error: paced bot stalled: tick 11917, phase playing, scene {"npcId":"halla_post","stars":0,"line":1,"lineCount":3,"talk":{"convo":24,"about":255,"choice":-1}}
+**How rounds ended** (all cells): won 136, lost 17, holiday 247.
 
 ## Days (typical player, A0, all couriers)
 
 | Day | Target met | Warmth / target | Deliveries | Coins earned | Coins spent | Goodwill change | Goodwill after | Left waiting | Broken | Most waiting | Idle s | Book pages |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 100% | 34.9 / 12 | 12.6 | 455 | 206 | -1 | 9 | 4.7 | 0 | 5.1 | 4 | 5.3 |
-| 2 | 96% | 49.5 / 18 | 14 | 874 | 178 | -1.2 | 7.7 | 4.6 | 0 | 7 | 5 | 15.6 |
-| 3 | 86% | 50.7 / 23 | 12.8 | 1025 | 201 | -1.9 | 5.5 | 4.9 | 0 | 7.1 | 6 | 19.1 |
-| 4 | 85% | 55.2 / 28 | 13.3 | 1190 | 211 | -1.8 | 4.5 | 4.6 | 0 | 7.3 | 14 | 24.2 |
-| 5 | 90% | 103.5 / 40.6 | 15.3 | 2126 | 0 | -1.6 | 3.9 | 5 | 0 | 7 | 4 | 27 |
+| 1 | 100% | 34.9 / 16 | 12.6 | 455 | 206 | 1 | 11 | 0 | 0 | 5.1 | 4 | 5.3 |
+| 2 | 46% | 49.5 / 44 | 14 | 867 | 178 | -1.8 | 9.1 | 0.7 | 0 | 7 | 5 | 15.6 |
+| 3 | 36% | 50.7 / 48 | 12.8 | 1015 | 201 | -2.7 | 6.1 | 1.1 | 0 | 7.1 | 6 | 19.1 |
+| 4 | 38% | 54.5 / 56 | 13.1 | 1180 | 175 | -2.5 | 4.7 | 1 | 0 | 7.3 | 14 | 24.1 |
+| 5 | 76% | 110.3 / 61.2 | 16.5 | 2384 | 0 | -0.6 | 6.1 | 0.5 | 0 | 7 | 1 | 28.2 |
 
 ## Days by level (typical player, all couriers): target met
 
 | Level | Day 1 | Day 2 | Day 3 | Day 4 | Festival |
 |---|---|---|---|---|---|
-| A0 | 100% (50) | 96% (50) | 86% (50) | 85% (47) | 90% (41) |
-| A5 | 100% (50) | 90% (50) | 76% (50) | 88% (34) | 100% (28) |
-| A10 | 100% (50) | 90% (50) | 83% (48) | 84% (37) | 86% (29) |
-| A15 | 100% (50) | 90% (50) | 100% (3) | – | – |
+| A0 | 100% (50) | 46% (50) | 36% (50) | 38% (47) | 76% (33) |
+| A5 | 100% (50) | 40% (50) | 36% (50) | 33% (42) | 77% (22) |
+| A10 | 96% (50) | 24% (50) | 34% (50) | 39% (36) | 89% (18) |
+| A15 | 96% (50) | 22% (50) | 33% (43) | 63% (19) | 60% (15) |
 
 ## Odds as played
 
-- Black seals: on 8% of days; gold seals on 60%.
-- Rerolls bought: 4.9 a round. Legendaries seen in the shop: 0.1 a round.
+- Black seals: on 18% of days; gold seals on 64%.
+- Rerolls bought: 5.8 a round. Legendaries seen in the shop: 0.1 a round.
 
 ## Stamps
 

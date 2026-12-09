@@ -7,6 +7,9 @@ import { MAX_RANK } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
 import { freshSave, ROUND_LOG_MAX, SAVE_VERSION, type PlayerSave, type RoundLogEntry } from './types';
 
+/** Combos renamed since they shipped (balancing: Tailwind + Quick Step was Slipstream, the name of a Siri Stamp). */
+const RENAMED_COMBOS: Record<string, string> = { slipstream: 'fair_wind' };
+
 type Raw = Record<string, unknown>;
 const num = (x: unknown, d: number) => (typeof x === 'number' && Number.isFinite(x) ? x : d);
 const equipped = (x: unknown): Record<string, string> => {
@@ -111,7 +114,7 @@ export function migrate(raw: unknown): PlayerSave {
     },
     stats: { days: num(stats.days, 0), deliveries: num(stats.deliveries, 0), stars: num(stats.stars, 0), rounds: num(stats.rounds, 0) },
     meta: { postStamps: Math.max(0, num(meta.postStamps, 0)), stampsUnlocked: [...new Set(strs(meta.stampsUnlocked).filter(isStamp))], couriers,
-      combos: [...new Set(strs(meta.combos).filter((id) => comboDefs.some((c) => c.id === id)))], roundLog: roundLogOf(meta.roundLog) },
+      combos: [...new Set(strs(meta.combos).map((id) => RENAMED_COMBOS[id] ?? id).filter((id) => comboDefs.some((c) => c.id === id)))], roundLog: roundLogOf(meta.roundLog) },
     album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals) },
     ...(run ? { run } : {}),
     ...(r.notice === 'fresh' ? { notice: 'fresh' as const } : {}),

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-09 — Balancing pass, phase 2.1: the day curve and Goodwill
+Tuned on Ronja at A0 (the plan's order). Before and after are in `docs/plans/balancing.md` → "Phase 2.1".
+
+- **Late mail, not all mail.** The stream keeps the day's mail waiting at all times, so about 5 parcels were always left at sunset. That cost −3 Goodwill a day whatever you did, and most rounds ended in a holiday. Now:
+  - Everything unfinished still carries over to tomorrow as late mail (up to 3).
+  - Goodwill drops only for late mail left a second day (−1 each, at most 3).
+  - The day results show "Late mail left again".
+- **Targets** were 2–3× too easy:
+  - Days 1–5: 12/18/23/28/33 → **16/44/48/56/62**.
+  - Festivals: wedding 52 → 80, midsummer 34 → 53, lighthouse 44 → 68.
+- **Healing:** beating a target heals at most **+1** Goodwill (was +2), so a strong start no longer banks a huge cushion.
+- **Ronja's wins at A0:** typical 100% → 70%, strong 100% → 100%, weak 30% → 40%. Kai and Siri now fall further behind; that is step 4 (the couriers).
+- **Fair Wind:** the Tailwind + Quick Step combo was called Slipstream, the same name as one of Siri's Stamps. Saves that found it keep it under the new name.
+- `tests/balance/tune-*.bal.ts` and `tune-report.mjs`: a quick tuning run (one courier, one skill, `BAL_TUNE_*` options).
+
 ## 2026-12-09 — Balancing pass, phase 1: the tools and the Round log
 Plan `docs/plans/balancing.md` (reviewed; an "As built (phase 1)" section). Nothing is tuned yet: this phase measures.
 

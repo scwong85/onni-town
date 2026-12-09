@@ -27,7 +27,7 @@ describe('balancing pass: the Round log (save v11)', () => {
     const s = finishRound(freshSave(), finished(7), '2026-12-09T10:00:00Z').save;
     const text = roundLogText(s.meta.roundLog);
     expect(text).toContain('2026-12-09 10:00 · kai A2 · seed 7 · won');
-    expect(text).toMatch(/Day 1 .*: warmth 30\/\d+ met, coins \+\d+, Goodwill [+-]\d+, broken 1, left waiting 0/);
+    expect(text).toMatch(/Day 1 .*: warmth 30\/\d+ met, coins \+\d+, Goodwill [+-]\d+, broken 1, late mail left 0/);
     expect(text).toContain('Book: Tailwind');
     expect(roundLogText([])).toBe('No rounds finished yet.');
   });
