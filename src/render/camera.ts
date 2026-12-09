@@ -20,7 +20,7 @@ export const CAMERA = {
   focusHeight: 1.0,
 } as const;
 
-/** Angled follow camera; yaw snaps in 45° steps. */
+/** Follow camera, free to orbit and zoom (the fixed 45° view was removed after M19b); Q/E still turn it 45°. */
 // Far plane: past the sky dome (radius 400, centred on the camera) and the clouds, or a low camera sees black sky.
 export class FollowCamera {
   readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 600);
@@ -28,8 +28,8 @@ export class FollowCamera {
   yawTarget = 0;
   /** Debug/screenshot zoom multiplier (?zoom=). */
   zoom = 1;
-  /** Free mode: yaw/pitch/zoom are driven continuously by the player instead of 45° snaps. */
-  free = false;
+  /** Always true: the camera is always free (kept for the E2E hook). */
+  readonly free = true;
   private pitch: number = CAMERA.pitch; private pitchVel = 0; private pitchTarget: number = CAMERA.pitch;
   private userZoom = 1;
   private yaw = 0; private yawVel = 0;
@@ -48,23 +48,12 @@ export class FollowCamera {
   stepYaw(steps: number): void { this.yawTarget += steps * CAMERA.yawStep; }
 
   orbit(dYaw: number, dPitch: number): void {
-    if (!this.free) return;
     this.yawTarget += dYaw;
     this.pitchTarget = THREE.MathUtils.clamp(this.pitchTarget + dPitch, THREE.MathUtils.degToRad(12), THREE.MathUtils.degToRad(82));
   }
 
   dolly(f: number): void {
-    if (this.free) this.userZoom = THREE.MathUtils.clamp(this.userZoom * f, 0.5, 2.2);
-  }
-
-  /** Back to the classic angled view (snaps yaw to the nearest 45°). */
-  setFree(on: boolean): void {
-    this.free = on;
-    if (!on) {
-      this.pitchTarget = CAMERA.pitch;
-      this.userZoom = 1;
-      this.yawTarget = Math.round(this.yawTarget / CAMERA.yawStep) * CAMERA.yawStep;
-    }
+    this.userZoom = THREE.MathUtils.clamp(this.userZoom * f, 0.5, 2.2);
   }
 
   update(target: Vec3, far: boolean, dt: number): void {

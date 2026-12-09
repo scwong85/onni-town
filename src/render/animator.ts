@@ -17,7 +17,7 @@ export interface Rig {
  * postie trot.
  *  - kai: a bouncy athlete's run; tosses a ball up and down at rest; winds the arm back while charging a throw.
  *  - wilma: an unhurried swaying walk; whistles for her dogs at rest.
- *  - bruno: a heavy, wide-armed stomp that dips on each footfall; stretches his back at rest.
+ *  - bruno: a heavy, wide-armed stomp that drops hard on each footfall; stretches his back at rest.
  *  - siri: a springy, forward-leaning run; bounces on her toes at rest; flips on an air jump; glides on wings.
  */
 export type AnimStyle = 'ronja' | 'kai' | 'wilma' | 'bruno' | 'siri';
@@ -64,9 +64,10 @@ export class Animator {
 
     let armL = 0, armR = 0, spreadL = 0, spreadR = 0, headTilt = 0, headNod = run * 0.06, sway = 0;
     if (mode === 'grounded') {
-      // Bruno's stomp lands hard: the body dips on each footfall instead of bouncing up.
-      const bob = this.style === 'bruno' ? -(1 - Math.abs(swing)) * g.bob * run : Math.abs(swing) * g.bob * run;
-      r.root.position.y = bob + Math.sin(this.t * 0.5) * 0.015 * (1 - run);
+      // Bruno's stomp lands hard: a sharp drop back to the ground on each footfall. The body never goes below
+      // the feet line, or he looks sunk into the floor (play test after M19b).
+      const bob = this.style === 'bruno' ? Math.sqrt(Math.abs(swing)) * g.bob * run : Math.abs(swing) * g.bob * run;
+      r.root.position.y = bob + (0.5 + 0.5 * Math.sin(this.t * 0.5)) * 0.015 * (1 - run);
       r.root.rotation.x = run * g.lean;
       r.footL.position.y = Math.max(0, swing) * g.lift * run + 0.1;
       r.footR.position.y = Math.max(0, -swing) * g.lift * run + 0.1;
@@ -164,7 +165,7 @@ export class Animator {
         const beat = (c % 6) / 6, stretch = beat > 0.55 && beat < 0.9 ? s(((beat - 0.55) / 0.35) * Math.PI) : 0;
         p.spreadL = p.spreadR = 0.2 + 0.25 * stretch; p.armL = p.armR = -2.8 * stretch;
         p.lean = -0.18 * stretch; p.headNod = -0.2 * stretch;
-        p.rootY = -0.02 + s(c * 1.4) * 0.012;
+        p.rootY = 0.012 + s(c * 1.4) * 0.012;
         break;
       }
       case 'siri': { // bouncing on her toes, ready to go

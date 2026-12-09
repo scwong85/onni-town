@@ -134,28 +134,24 @@ async function boot() {
   const savedStyle = params.get('style') ?? localStorage.getItem('onni.style') ?? DEFAULT_STYLE;
   const renderer = createRenderer(document.body, { assets, style: savedStyle, quality, maxPixelRatio: touch ? 1.5 : 2, mobile: touch });
   const input = new InputManager();
-  const stored = loadSettings({ freeCam: false, seeThrough: true, style: savedStyle, volume: 0.6, reduceMotion: false });
+  const stored = loadSettings({ seeThrough: true, style: savedStyle, volume: 0.6, reduceMotion: false });
   const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
-    onFreeCam: (on) => {
-      renderer.follow.setFree(on);
-      input.freeLook = on;
-      if (!on && document.pointerLockElement) document.exitPointerLock();
-    },
     onSeeThrough: (on) => renderer.setSeeThrough(on),
     onStyle: (id) => { renderer.setStyle(id); localStorage.setItem('onni.style', id); },
     onVolume: (v) => music.setVolume(v),
     onReduceMotion: (on) => { renderer.setReduceMotion(on); document.body.classList.toggle('reduce-motion', on); },
   });
   const handoff = new Handoff();
-  // Free camera: clicking the game captures the mouse (pointer lock), then moving it looks around; Esc frees
+  input.freeLook = true;
+  // The camera (always free): clicking the game captures the mouse (pointer lock), then moving it looks around; Esc frees
   // it. Right-drag also orbits without capturing; the wheel zooms.
   const canvas = document.querySelector('canvas')!;
-  window.addEventListener('contextmenu', (e) => { if (renderer.follow.free) e.preventDefault(); });
+  window.addEventListener('contextmenu', (e) => { if (e.target === canvas) e.preventDefault(); });
   canvas.addEventListener('mousedown', () => {
-    if (renderer.follow.free && !touch && document.pointerLockElement !== canvas) void canvas.requestPointerLock?.()?.catch?.(() => {});
+    if (!touch && document.pointerLockElement !== canvas) void canvas.requestPointerLock?.()?.catch?.(() => {});
   });
   window.addEventListener('mousemove', (e) => {
-    if (renderer.follow.free && (document.pointerLockElement === canvas || (e.buttons & 2))) renderer.follow.orbit(-e.movementX * 0.005, e.movementY * 0.004);
+    if ((document.pointerLockElement === canvas || (e.buttons & 2))) renderer.follow.orbit(-e.movementX * 0.005, e.movementY * 0.004);
   });
   window.addEventListener('wheel', (e) => renderer.follow.dolly(e.deltaY > 0 ? 1.08 : 1 / 1.08), { passive: true });
   const touchUi = touch ? new TouchControls() : null;
@@ -195,7 +191,6 @@ async function boot() {
     settings: settings.toggle,
     map: () => map.toggle(),
     questLog: () => { if (document.getElementById('quest-btn')?.style.display !== 'none') questLog.toggle(); },
-    freeCam: settings.toggleFree,
     seeThrough: settings.toggleSee,
     zoom: (f) => renderer.follow.dolly(f),
     follow: () => { if (!draftWaiting) deliveries.cycle(); },
@@ -470,13 +465,12 @@ async function boot() {
     input.padCaptured = padNav.captured;
     input.padZooming = padNav.zooming;
     input.poll();
-    if (touchUi && renderer.follow.free) {
+    if (touchUi) {
       const o = touchUi.takeOrbit();
       renderer.follow.orbit(o.dx * 0.006, o.dy * 0.005);
-      touchUi.yawSteps = 0;
-    } else touchUi?.takeOrbit();
+    }
     renderer.follow.stepYaw(input.takeYawSteps());
-    if (renderer.follow.free) renderer.follow.orbit(-input.padLook.x * 2.6 * dt, -input.padLook.y * 1.6 * dt);
+    renderer.follow.orbit(-input.padLook.x * 2.6 * dt, -input.padLook.y * 1.6 * dt);
 
     let alpha = 1;
     if (session.started) alpha = loop.advance(Math.min(MAX_CATCH_UP, elapsed));

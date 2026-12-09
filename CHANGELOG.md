@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-09 — Play-test fixes after M19b
+- **The camera is always free.** The fixed 45° camera and its toggle (V, R3, the settings checkbox) are gone. The camera works the same way on desktop, gamepad and touch:
+  - The mouse looks around (click the game to capture it; Esc frees it), and a right-drag also works.
+  - The right stick looks around.
+  - The wheel, or LB + right stick, zooms.
+  - Q / E still turn it 45°.
+  - On a phone, dragging on the open right side of the screen orbits the camera. The ⟲ ⟳ buttons are gone.
+- **Bruno no longer sinks into the floor.** His stomp and his idle used to drop his body up to 5 cm below his feet. Now the body never goes below the ground (`tests/animator.test.ts` checks every courier).
+
 ## 2026-12-09 — M19b Keepsakes, legendaries and the last events
 Plan `docs/plans/M19-ascension.md`, sections 9–15 (with an "As built (M19b)" section).
 

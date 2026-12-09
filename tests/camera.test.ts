@@ -16,14 +16,12 @@ describe('smoothDamp', () => {
 });
 
 describe('free camera', () => {
-  it('ignores orbit until enabled, then orbits continuously and snaps back when disabled', () => {
+  it('always orbits continuously, and Q/E still step it 45°', () => {
     const c = new FollowCamera();
-    c.orbit(0.3, 0.2);
-    expect(c.yawTarget).toBe(0);
-    c.setFree(true);
+    expect(c.free).toBe(true);
     c.orbit(0.3, 0.2);
     expect(c.yawTarget).toBeCloseTo(0.3);
-    c.setFree(false);
-    expect(c.yawTarget % (Math.PI / 4)).toBeCloseTo(0);
+    c.stepYaw(1);
+    expect(c.yawTarget).toBeCloseTo(0.3 + Math.PI / 4);
   });
 });
