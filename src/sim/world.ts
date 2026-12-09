@@ -506,7 +506,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
   });
 
   // M19 (asked at review): in solo, the day waits while a dialogue is open. Only the dialogue moves on.
-  if (playing && dialoguePause(s)) return;
+  // The physics still steps: updatePlayer has already moved `p.pos` by the controller's movement, and the body must
+  // follow, or the two drift apart for good (play test: Bruno sunk into the ground, Siri standing in the air after a
+  // drop-off). The courier lands while the dialogue is up.
+  if (playing && dialoguePause(s)) { world.physics.step(dt); return; }
   if (playing) for (const pet of s.pets) updatePet(world, pet, dt, now);
   if (playing) arriveMail(world);
   if (playing && s.plan.surprises) runSurprises(world);
