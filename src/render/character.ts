@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { activityPose, makeActivityProp, type Activity } from './activity';
 import { CAPSULE_CENTER_Y } from '../sim/physics';
 import type { ViewPlayer } from '../sim/view';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { bakeParts, recolorTints, type Tint } from './bake';
 import { Animator, type AnimStyle } from './animator';
 import type { Assets } from './assets';
 import { EYE_Y, FACE_MESHES, HAIR_MESHES, makeFace, makeFigure, makeHair, type Face, type HairStyle } from './face';
@@ -187,61 +187,19 @@ export class Character {
    * stays a part of its own, so the level of detail can still hide it. Colours follow art-style changes (recolor).
    */
   private bake(parts: THREE.Object3D[], extra: THREE.Object3D[] = []): void {
-    this.group.updateWorldMatrix(true, true);
-    const owners = new Set<THREE.Object3D>([...extra, ...parts, ...this.faces]);
-    const shown = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p && p !== this.group; p = p.parent) if (!p.visible || p.userData.noBake) return false; return true; };
-    type Bucket = { owner: THREE.Object3D; side: THREE.Side; hull: THREE.Material | null; shadow: boolean; geos: THREE.BufferGeometry[]; mats: THREE.MeshToonMaterial[]; meshes: THREE.Mesh[] };
-    const buckets = new Map<string, Bucket>();
-    const meshes: THREE.Mesh[] = [];
-    this.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
-    const inv = new THREE.Matrix4(), m4 = new THREE.Matrix4();
-    for (const mesh of meshes) {
-      let owner: THREE.Object3D | null = mesh.parent;
-      while (owner && !owners.has(owner)) owner = owner.parent;
-      const mat = mesh.material as THREE.MeshToonMaterial;
-      if (!owner || Array.isArray(mesh.material) || !shown(mesh)) continue;
-      const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
-      for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
-      g.morphAttributes = {};
-      g.applyMatrix4(m4.multiplyMatrices(inv.copy(owner.matrixWorld).invert(), mesh.matrixWorld));
-      const hull = !!mesh.userData.hull;
-      const key = `${owner.uuid}|${hull ? 'hull' : mat.side}`;
-      let b = buckets.get(key);
-      if (!b) { b = { owner, side: mat.side, hull: hull ? mat : null, shadow: mesh.castShadow, geos: [], mats: [], meshes: [] }; buckets.set(key, b); }
-      b.meshes.push(mesh);
-      b.geos.push(g);
-      b.mats.push(mat);
-    }
-    for (const b of buckets.values()) for (const m of b.meshes) m.removeFromParent();
-    for (const b of buckets.values()) {
-      const geo = mergeGeometries(b.geos, false);
-      if (!geo) continue;
-      const mesh = new THREE.Mesh(geo, b.hull ?? this.kit.vertexMaterial(b.side));
-      mesh.castShadow = b.shadow;
-      mesh.receiveShadow = !b.hull;
-      if (b.hull) mesh.userData.hull = true;
-      else {
-        geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position!.count * 3), 3));
-        this.tints.push({ attr: geo.attributes.color as THREE.BufferAttribute, spans: b.geos.map((g, k) => ({ mat: b.mats[k]!, count: g.attributes.position!.count })) });
-      }
-      b.owner.add(mesh);
-    }
-    this.recolor();
+    this.tints = bakeParts(this.group, new Set<THREE.Object3D>([...extra, ...parts, ...this.faces]), this.kit);
+    this.tintVersion = this.kit.styleVersion;
   }
 
-  private tints: { attr: THREE.BufferAttribute; spans: { mat: THREE.MeshToonMaterial; count: number }[] }[] = [];
+  private tints: Tint[] = [];
   private tintVersion = -1;
   /** Copy the source materials' current colours into the baked vertex colours (after an art-style change). */
   private recolor(): void {
     if (this.tintVersion === this.kit.styleVersion) return;
     this.tintVersion = this.kit.styleVersion;
-    for (const t of this.tints) {
-      const a = t.attr.array as Float32Array;
-      let i = 0;
-      for (const sp of t.spans) for (let v = 0; v < sp.count; v++, i += 3) { a[i] = sp.mat.color.r; a[i + 1] = sp.mat.color.g; a[i + 2] = sp.mat.color.b; }
-      t.attr.needsUpdate = true;
-    }
+    recolorTints(this.tints);
   }
+
 
   private rig: { armL: THREE.Object3D; armR: THREE.Object3D; head: THREE.Object3D; root: THREE.Object3D };
   private kit: Kit;

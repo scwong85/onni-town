@@ -78,6 +78,8 @@ export interface PetDef {
   duo?: boolean;
   /** Trot speed (m/s). */
   speed: number;
+  /** Graphics PR 8 (render only): coats to choose from; the renderer picks one per pet, deterministically. */
+  variants?: { name: string; colors: Record<string, string> }[];
 }
 export const petDefs = petData as PetDef[];
 export const PET_KINDS = petDefs.map((p) => p.id);

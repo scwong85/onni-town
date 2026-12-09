@@ -6,7 +6,40 @@
   "cost": 600,
   "carry": 0,
   "fetch": true,
-  "speed": 7.5
+  "speed": 7.5,
+  "variants": [
+   {
+    "name": "Ginger",
+    "colors": {
+     "fur": "#e8a05a",
+     "light": "#fff1dc"
+    }
+   },
+   {
+    "name": "Grey tabby",
+    "colors": {
+     "fur": "#9a9aa2",
+     "light": "#e8e8ea",
+     "stripe": "#5a5a62"
+    }
+   },
+   {
+    "name": "Black and white",
+    "colors": {
+     "fur": "#2e2a30",
+     "light": "#f4f1ea"
+    }
+   },
+   {
+    "name": "Calico",
+    "colors": {
+     "fur": "#f4f1ea",
+     "light": "#fffaf2",
+     "patch": "#e8a05a",
+     "patch2": "#3a3036"
+    }
+   }
+  ]
  },
  {
   "id": "seal",
@@ -14,7 +47,24 @@
   "blurb": "Carries one extra parcel.",
   "cost": 800,
   "carry": 1,
-  "speed": 7.5
+  "speed": 7.5,
+  "variants": [
+   {
+    "name": "Grey",
+    "colors": {
+     "grey": "#9aa6ad",
+     "belly": "#d8dee0"
+    }
+   },
+   {
+    "name": "Spotted",
+    "colors": {
+     "grey": "#b8b0a0",
+     "belly": "#e8e2d6",
+     "spots": "#6a6258"
+    }
+   }
+  ]
  },
  {
   "id": "pelican",
@@ -23,7 +73,25 @@
   "cost": 1200,
   "carry": 1,
   "catches": true,
-  "speed": 8
+  "speed": 8,
+  "variants": [
+   {
+    "name": "White",
+    "colors": {
+     "white": "#f4f1ea",
+     "bill": "#f2a33a",
+     "wing": "#cfd4d8"
+    }
+   },
+   {
+    "name": "Pink-tinged",
+    "colors": {
+     "white": "#f6dcd8",
+     "bill": "#f28a5a",
+     "wing": "#e8b8b8"
+    }
+   }
+  ]
  },
  {
   "id": "corgi",
@@ -32,7 +100,24 @@
   "cost": 1600,
   "carry": 2,
   "sniff": true,
-  "speed": 8
+  "speed": 8,
+  "variants": [
+   {
+    "name": "Red",
+    "colors": {
+     "fur": "#d98a3d",
+     "light": "#fff6e6"
+    }
+   },
+   {
+    "name": "Tricolour",
+    "colors": {
+     "fur": "#3a2e2a",
+     "light": "#fff6e6",
+     "patch": "#c8783a"
+    }
+   }
+  ]
  },
  {
   "id": "goat",
@@ -41,6 +126,30 @@
   "cost": 2000,
   "carry": 1,
   "duo": true,
-  "speed": 6.5
+  "speed": 6.5,
+  "variants": [
+   {
+    "name": "White",
+    "colors": {
+     "coat": "#efe8dc",
+     "dark": "#6b5a4a"
+    }
+   },
+   {
+    "name": "Brown",
+    "colors": {
+     "coat": "#9a6a44",
+     "dark": "#3a2a20"
+    }
+   },
+   {
+    "name": "Black-headed",
+    "colors": {
+     "coat": "#efe8dc",
+     "dark": "#6b5a4a",
+     "head": "#2e2a2a"
+    }
+   }
+  ]
  }
 ]
