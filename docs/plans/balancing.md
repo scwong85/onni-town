@@ -1,6 +1,11 @@
 # Balancing pass
 
-**A plan for review. Nothing is implemented yet.**
+**Reviewed (2026-12-09).** Answers:
+1. The targets in section 1 as proposed.
+2. Keep 5-minute days.
+3. Tune relaxed mode to the same win rates as Goodwill mode.
+4. Build the round log (save v11).
+5. Play so far feels right; no known sore spots.
 
 Every system of the round now exists: the day curve, Goodwill, the shop, Stamps of four rarities, pages, couriers, ascension A0–A15, surprises and Keepsakes. All their numbers are first guesses. They came from separate plans and were never tuned against each other.
 
