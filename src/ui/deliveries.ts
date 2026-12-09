@@ -6,6 +6,13 @@ import { describeStop } from '../sim/routines';
 import type { ViewParcel, ViewState } from '../sim/view';
 import { canGiveBack, townNow } from '../sim/world';
 import { riddleFor } from './quests';
+import type { Device } from '../input';
+
+/** The list's help line, in the device's own words (graphics PR 1: phones had keyboard and pad keys). */
+export const deliveryHelp = (device: Device): string =>
+  device === 'touch' ? 'tap a row to follow · ✕ return to sender'
+  : device === 'gamepad' ? 'd-pad ▲: follow · hold: return · ✕ return to sender'
+  : 'R: follow · hold R: return · ✕ return to sender';
 
 /** Where a point is on screen: x, y in pixels; `behind` when it is behind the camera. */
 export type Project = (x: number, y: number, z: number) => { x: number; y: number; behind: boolean };
@@ -41,6 +48,9 @@ export class DeliveryList {
     // ✕ on a row: give that parcel back to its sender (play test after M15).
     this.root.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('button.ret');
+      // Tapping a row follows that parcel (graphics PR 1).
+      const row = (e.target as HTMLElement).closest<HTMLElement>('.row[data-uid]');
+      if (!b && row) { this.followUid = Number(row.dataset.uid); this.last = ''; return; }
       if (!b) return;
       const uid = Number(b.dataset.uid);
       if (this.canReturn(uid)) window.dispatchEvent(new CustomEvent('onni:return', { detail: uid }));
@@ -60,7 +70,7 @@ export class DeliveryList {
 
   get followed(): number | null { return this.followUid; }
 
-  update(state: ViewState, localId: number, project: Project, w: number, h: number): void {
+  update(state: ViewState, localId: number, project: Project, w: number, h: number, device: Device = 'keyboard'): void {
     this.state = state; this.localId = localId;
     const mine = state.day.phase === 'playing' ? myParcels(state, localId) : [];
     this.uids = mine.map((q) => q.uid);
@@ -92,7 +102,7 @@ export class DeliveryList {
       if (s.behind) { dx = -dx; dy = -dy; }
       const angle = Math.atan2(dx, -dy);
       const strong = q.uid === this.followUid;
-      rows.push(`<div class="row${strong ? ' follow' : ''}" style="--tint:${tint}"><span class="ic">${ICON[where]}</span>` +
+      rows.push(`<div class="row${strong ? ' follow' : ''}" data-uid="${q.uid}" style="--tint:${tint}"><span class="ic">${ICON[where]}</span>` +
         `<span class="what"><b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span></span>` +
         `<span class="dir" ${riddle ? 'hidden' : ''}><i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m</span>` +
         `${canGiveBack(state, localId, q.uid) ? `<button class="ret" data-uid="${q.uid}" title="Return to sender">✕</button>` : ''}</div>`);
@@ -104,8 +114,8 @@ export class DeliveryList {
         edge.push({ tint, x: cx + ux * k, y: cy + uy * k, angle, strong });
       }
     });
-    const html = rows.join('');
-    if (html !== this.last) { this.root.innerHTML = `<div class="head">Deliveries <span class="muted">R / d-pad ▲: follow · hold: return · ✕ return to sender</span></div>${html}`; this.last = html; }
+    const html = rows.join('') + device;
+    if (html !== this.last) { this.root.innerHTML = `<div class="head">Deliveries <span class="muted">${deliveryHelp(device)}</span></div>${rows.join('')}`; this.last = html; }
     this.root.style.display = 'block';
     while (this.arrows.length < edge.length) { const a = document.createElement('div'); a.className = 'edge'; a.textContent = '➤'; this.edges.append(a); this.arrows.push(a); }
     this.arrows.forEach((a, i) => {

@@ -1,5 +1,5 @@
 import { InputManager } from './input';
-import { isTouchDevice, TouchControls } from './input/touch';
+import { isTouchDevice, TouchControls, touchOrbit } from './input/touch';
 import { createFixedLoop } from './loop';
 import { GuestSession } from './net/guest';
 import { HostSession } from './net/host';
@@ -254,6 +254,7 @@ async function boot() {
       regions: () => renderer.regions(),
       set onTick(f: (() => void) | null) { onTick = f; },
       camera: () => ({ yaw: renderer.follow.yawTarget, free: renderer.follow.free, locked: document.pointerLockElement === canvas }),
+      device: () => input.lastDevice,
       get world() { return host?.world; },
       view: () => session.view(1).state,
       level: baseLevel,
@@ -469,7 +470,8 @@ async function boot() {
     input.poll();
     if (touchUi) {
       const o = touchUi.takeOrbit();
-      renderer.follow.orbit(o.dx * 0.006, o.dy * 0.005);
+      const t = touchOrbit(o.dx, o.dy, { invertX: Boolean(settings.state.camInvertX), invertY: Boolean(settings.state.camInvertY), sens: settings.state.camSens ?? 1 });
+      renderer.follow.orbit(t.yaw, t.pitch);
     }
     renderer.follow.stepYaw(input.takeYawSteps());
     renderer.follow.orbit(-input.padLook.x * 2.6 * dt, -input.padLook.y * 1.6 * dt);
@@ -516,7 +518,7 @@ async function boot() {
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);
-    deliveries.update(state, session.localId, renderer.project, window.innerWidth, window.innerHeight);
+    deliveries.update(state, session.localId, renderer.project, window.innerWidth, window.innerHeight, input.lastDevice);
     // The shop closes when its courier walks away from the counter.
     if (shop.isOpen) {
       const me = state.players.find((p) => p.id === session.localId);

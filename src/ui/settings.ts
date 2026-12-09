@@ -1,6 +1,10 @@
 import type { StyleDef } from '../render/styles';
 
-export interface SettingsState { seeThrough: boolean; style: string; volume: number; reduceMotion: boolean }
+export interface SettingsState {
+  seeThrough: boolean; style: string; volume: number; reduceMotion: boolean;
+  /** Touch camera (graphics PR 1): flip the drag's turn or tilt, and how fast it turns (0.5–2). */
+  camInvertX?: boolean; camInvertY?: boolean; camSens?: number;
+}
 export interface SettingsHandlers {
   onSeeThrough(on: boolean): void;
   onStyle(id: string): void;
@@ -35,6 +39,10 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     panel.innerHTML = `<b>Settings</b> <span class="muted">(Esc / Start)</span>
       <p class="muted">Camera: click the game, then move the mouse to look (Esc frees the mouse), or right-drag; right stick; drag on a touch screen. Wheel or LB + right stick to zoom; Q / E turn it 45°.</p>
       <label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(T, L3)</span></label>
+      <div class="muted cam-touch">Touch camera</div>
+      <label class="cam-touch"><input type="checkbox" data-k="invx" ${st.camInvertX ? 'checked' : ''}> Invert left / right <span class="muted">(a drag to the right turns the view left)</span></label>
+      <label class="cam-touch"><input type="checkbox" data-k="invy" ${st.camInvertY ? 'checked' : ''}> Invert up / down</label>
+      <label class="cam-touch">Drag speed <input type="range" data-k="sens" min="0.5" max="2" step="0.1" value="${st.camSens ?? 1}" style="vertical-align:middle"></label>
       <label><input type="checkbox" data-k="motion" ${st.reduceMotion ? 'checked' : ''}> Reduce motion <span class="muted">(no hit-stop, camera punch-in or stamp slam)</span></label>
       <p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>
       <label>Music <input type="range" data-k="vol" min="0" max="1" step="0.05" value="${st.volume}" style="vertical-align:middle"></label>
@@ -50,6 +58,9 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     else if (el.dataset.k === 'motion') { st.reduceMotion = el.checked; h.onReduceMotion(el.checked); save(); }
     else if (el.name === 'style') setStyle(el.value);
     else if (el.dataset.k === 'vol') { st.volume = Number(el.value); h.onVolume(st.volume); save(); }
+    else if (el.dataset.k === 'invx') { st.camInvertX = el.checked; save(); }
+    else if (el.dataset.k === 'invy') { st.camInvertY = el.checked; save(); }
+    else if (el.dataset.k === 'sens') { st.camSens = Number(el.value); save(); }
     el.blur();
   });
   btn.addEventListener('click', () => { panel.classList.toggle('show'); btn.blur(); });

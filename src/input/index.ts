@@ -48,7 +48,10 @@ export class InputManager {
     });
     target.addEventListener('keyup', (e) => this.keys.delete(e.code));
     target.addEventListener('blur', () => { this.keys.clear(); this.tapped.clear(); this.mouse = 0; });
+    // Phones fire emulated mouse events after a tap: they are not a mouse (graphics PR 1: no keyboard keys on phones).
+    target.addEventListener('touchstart', () => { this.lastTouchAt = performance.now(); }, { passive: true });
     target.addEventListener('mousedown', (e) => {
+      if (this.emulatedMouse()) return;
       if (e.button === 0) this.mouse |= Button.THROW;
       if (e.button === 1) { this.mouse |= Button.PING; e.preventDefault(); }
       this.lastDevice = 'keyboard';
@@ -58,6 +61,10 @@ export class InputManager {
       if (e.button === 1) this.mouse &= ~Button.PING;
     });
   }
+
+  private lastTouchAt = -Infinity;
+  /** A mouse event that a touch made (within 800 ms of one, with touch controls on). */
+  private emulatedMouse(): boolean { return this.touch !== null && performance.now() - this.lastTouchAt < 800; }
 
   /** Use on-screen touch controls as another device. */
   attachTouch(t: TouchControls): void {

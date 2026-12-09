@@ -58,6 +58,7 @@ const CSS = `
 #deliveries { position:fixed; right:12px; top:150px; width:min(300px,34vw); background:var(--card); border-radius:12px; padding:6px 10px; z-index:9; font-family:system-ui,sans-serif; color:var(--ink); display:none; font-size:13px; pointer-events:none; box-shadow:0 4px 14px rgba(51,65,92,.18); }
 #deliveries .head { font-weight:700; margin-bottom:2px; } #deliveries .head .muted { font-weight:400; font-size:11px; }
 #deliveries .row { display:flex; align-items:center; gap:6px; padding:3px 0 3px 6px; border-left:4px solid var(--tint); margin:4px 0; opacity:.82; }
+body.touch #deliveries .row { pointer-events:auto; cursor:pointer; }
 #deliveries .row.follow { opacity:1; background:#ffd34d22; border-radius:0 6px 6px 0; }
 #deliveries .ret { pointer-events:auto; border:0; background:#33415c18; color:var(--ink); border-radius:8px; width:22px; height:22px; font-size:12px; cursor:pointer; padding:0; flex:none; } #deliveries .ret:hover { background:#d9506a; color:#fff; }
 #deliveries .ic { font-size:16px; } #deliveries .what { flex:1; line-height:1.25; }
@@ -123,6 +124,9 @@ body.touch #questlog { width:min(440px,60vw); top:56px; max-height:calc(100vh - 
 /* ---- touch controls (phones and tablets) */
 #touch { inset:0; pointer-events:none; z-index:16; display:none; }
 body.touch #touch { display:block; } body.touch #hint { display:none; }
+/* Graphics PR 1: the pads hide while a menu screen is open (they covered its buttons). */
+body.touch:has(> .screen) #touch { display:none; }
+body:not(.touch) #settings-panel .cam-touch { display:none; }
 body.touch, body.touch canvas { touch-action:none; }
 #touch .stick-base { position:absolute; width:112px; height:112px; border-radius:50%; background:rgba(255,252,247,.25); box-shadow:inset 0 0 0 3px rgba(51,65,92,.25); display:none; }
 #touch .stick-base.on { display:block; }
