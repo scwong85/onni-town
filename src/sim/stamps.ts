@@ -163,6 +163,13 @@ export interface Perks {
    */
   onTimeChain: number; dueChain: number; bagWeight: number; airMailMin: number; longShotMin: number; longShotLink: number;
   ownTip: number; noSend: number; hardLanding: number; airRefreshAll: number;
+  /**
+   * M22 Ronja: due parcels the satchel keeps in the priority pouch; Warmth per street-run delivery after the first;
+   * +1 star within 3 s of pick-up (Hand-off); the chain holds 4 s more once a day (Second Wind); slot deliveries are on
+   * time (Rush Slot); extra run Warmth with a full satchel (The Round); seals ride in the pouch, +1 star from it
+   * (First Class Rush); a run of 4 heals Goodwill (Postbag's capstone).
+   */
+  pouch: number; streetRun: number; handOff: number; secondWind: number; rushSlot: number; theRound: number; sealPouch: number; runHeal: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
@@ -177,7 +184,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalGoodwill: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0,
   favourCoins: 0, favourWarmth: 0, favourChance: 0,
   heavyThrow: 0, postSlot: 0, fetchThrow: 0, heave: 0, dropThrow: 0,
-  onTimeChain: 0, dueChain: 0, bagWeight: 0, airMailMin: 0, longShotMin: 0, longShotLink: 0, ownTip: 1, noSend: 0, hardLanding: 0, airRefreshAll: 0,
+  onTimeChain: 0, dueChain: 0, bagWeight: 0, airMailMin: 0, longShotMin: 0, longShotLink: 0, ownTip: 1, noSend: 0, hardLanding: 0, airRefreshAll: 0, pouch: 0, streetRun: 0, handOff: 0, secondWind: 0, rushSlot: 0, theRound: 0, sealPouch: 0, runHeal: 0,
 };
 
 /**

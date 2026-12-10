@@ -12,7 +12,7 @@ import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
 import { EVENT_INFO, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
 import { activeStyles, activeSynergies, combosIn, getStampDef, perksFor } from '../sim/stamps';
-import { atHome, awaitingReply, chainMultiplier, CHAIN_SECONDS, courierOptsFor, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
+import { atHome, awaitingReply, dueOf, RUN_SECS, chainMultiplier, CHAIN_SECONDS, courierOptsFor, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -297,6 +297,9 @@ export class Hud {
     this.chainFull = streak >= 5;
     const chain = alive
       ? `<div class="chain${this.chainFull ? ' full' : ''}"><b class="mult">×${chainMultiplier(streak).toFixed(1)}</b> <span class="bar"><i style="width:${Math.round(Math.min(1, left / span) * 100)}%"></i></span>${this.chainFull ? ' <span class="muted">max!</span>' : ` <span class="muted">next ×${chainMultiplier(streak + 1).toFixed(1)}</span>`}</div>` : '';
+    // A street run (M22 Ronja): its length while it is still open.
+    const runOn = playing && myLast?.run && state.tick - myLast.tick <= RUN_SECS * TICK_RATE;
+    const runHtml = runOn ? `<div class="chain run"><b class="mult">Run ×${myLast!.run}</b> <span class="muted">same district, ${Math.ceil(RUN_SECS - (state.tick - myLast!.tick) / TICK_RATE)} s</span></div>` : '';
     // Coins roll up to the new total (M16), a soft tick per step, never longer than a second.
     const total = this.purseBase + today + this.skipped;
     const nowMs = performance.now();
@@ -310,7 +313,7 @@ export class Hud {
       this.lastShown = shownCoins;
     }
     this.rollReady = true;
-    this.set(this.purse, 'purse', `<div class="coins">${COIN} <b>${shownCoins}</b> <span class="muted">today +${today}</span></div>${chain}`);
+    this.set(this.purse, 'purse', `<div class="coins">${COIN} <b>${shownCoins}</b> <span class="muted">today +${today}</span></div>${chain}${runHtml}`);
     this.purse.style.display = state.plan?.drafts ? 'block' : 'none';
     // Due times: a mark on the sun's arc for each parcel you carry that is wanted by a certain time.
     const dueMarks = state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || (q.pet && localId === 0)))
@@ -474,7 +477,7 @@ export class Hud {
         const pose = npcAt(level, npc.id, secs, state.plan?.schedule, state.day.dayLength);
         const where = !state.plan?.schedule ? '' : pose.stop?.haunt === 'home' && !pose.walking ? `at home, ${pose.stop.doing}` : describeStop(pose.stop, pose.walking).replace(/^on the way/, 'heading');
         const ask = act?.kind === 'talk' ? ` · ${glyph(device, 'interact')} ask ${getNpcDef(act.npcId).name}` : '';
-        const dueF = state.plan?.parcels[held.uid]?.due ?? (getParcelDef(held.defId).traits.includes('urgent') ? 0.5 : undefined);
+        const dueF = state.plan ? dueOf({ plan: state.plan, day: state.day }, held) : undefined;
         const dueTxt = dueF !== undefined ? ` <span class="due">${dueF < f ? 'late' : `due ${dueWords(dueF - f)}`}</span>` : '';
         const riddle = riddleFor(state, held.uid);
         const forWhom = riddle ? `<i>${riddle}</i> <span class="muted">(who could that be? ask anyone)</span>` : `<b>${npc.name}</b>, ${npc.title} <span class="muted">(${where || DISTRICT_NAMES[npc.district] || npc.district})</span>`;

@@ -329,6 +329,8 @@ export interface DayOutcome {
   /** M19b: coins from tips alone (Midas Post), and the longest chain (deliveries in a row). */
   tips?: number;
   bestChain?: number;
+  /** M22 Ronja: the longest street run. */
+  bestRun?: number;
   leftover: { defId: string; recipientId: string }[];
   /** Late mail (yesterday's) still waiting at sunset: what costs Goodwill (balancing phase 2). */
   overdue?: number;
@@ -355,6 +357,8 @@ export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'sig
   run.delivered = (run.delivered ?? 0) + (o.deliveries ?? 0);
   // M19b: Midas Post pays Goodwill for tips; the chain letter's promise, kept, gives a pick of rares at dawn.
   const k = runPerks(run);
+  // Postbag's capstone (M22 Ronja): a street run of 4 or more heals 1 Goodwill (once a day).
+  if (k.runHeal && run.options.goodwill && (o.bestRun ?? 0) >= 4) run.goodwill = Math.min(ROUND.goodwill + 10, run.goodwill + k.runHeal);
   if (k.midas && run.options.goodwill) run.goodwill = Math.min(ROUND.goodwill + 10, run.goodwill + Math.floor((o.tips ?? 0) / 40));
   const kept = run.promise === 'chain3' && (o.bestChain ?? 0) >= 3;
   delete run.promise;
@@ -517,7 +521,7 @@ export const finalScore = (run: Pick<RunState, 'score' | 'ascension'>): number =
 /** A day's outcome for one courier, from the end-of-day state (host or solo). */
 export function dayOutcome(
   s: {
-    deliveries: readonly { playerId: number; warmth: number; tip: number; stars: number; streak?: number }[];
+    deliveries: readonly { playerId: number; warmth: number; tip: number; stars: number; streak?: number; run?: number }[];
     parcels: readonly { delivered: boolean; condition: number; defId: string; recipientId: string; surprise?: string; late?: boolean }[];
     events: readonly { type: string; playerId?: number; coins?: number; status?: string; record?: unknown }[];
   },
@@ -537,6 +541,7 @@ export function dayOutcome(
     deliveries: mine.length,
     tips: mine.reduce((a, d) => a + d.tip, 0),
     bestChain: mine.reduce((a, d) => Math.max(a, (d.streak ?? 0) + 1), 0),
+    bestRun: mine.reduce((a, d) => Math.max(a, d.run ?? 0), 0),
     // Surprises (the gold seal, a bottle, treasure) left at sunset are not late mail.
     leftover: s.parcels.filter((q) => !q.delivered && !q.surprise).map((q) => ({ defId: q.defId, recipientId: q.recipientId })),
     // Balancing (phase 2): the stream keeps the day's mail target waiting at all times, so only late mail (yesterday's)
