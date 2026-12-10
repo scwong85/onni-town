@@ -37,6 +37,8 @@ export interface ViewPlayer {
   /** M22 Bruno: the stack's lean (1: the top slides off) and the barge charge (1: full). */
   sway?: number;
   charge?: number;
+  /** M22 Wilma (Shepherd): which pet leads her herd. */
+  lead?: number;
   /** M17b (host only): Snacks in the pockets, coffee's end tick, a bun eaten, the map eaten, the lucky postbox found. */
   snacks?: readonly string[];
   coffeeEnds?: number;

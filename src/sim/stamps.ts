@@ -178,6 +178,7 @@ export interface Perks {
    */
   sway: number; bargeTime: number; topOff: number; dumbwaiter: number; skyscraper: number; bargeKnock: number; wreckingBall: number; chargeGrip: number; clearTheWay: number;
   steadyAim: number; bankShot: number; crowsNest: number; shotPut: number; juggler: number; rapidFire: number; heaveHo: number;
+  petJobs: number; longLeash: number; recall: number; relay: number; courierDogs: number; errandFast: number; tossLead: number; crook: number; petBackWarmth: number; heelChain: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
@@ -192,7 +193,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalGoodwill: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0,
   favourCoins: 0, favourWarmth: 0, favourChance: 0,
   heavyThrow: 0, postSlot: 0, fetchThrow: 0, heave: 0, dropThrow: 0,
-  onTimeChain: 0, dueChain: 0, bagWeight: 0, airMailMin: 0, longShotMin: 0, longShotLink: 0, ownTip: 1, noSend: 0, hardLanding: 0, airRefreshAll: 0, pouch: 0, streetRun: 0, handOff: 0, secondWind: 0, rushSlot: 0, theRound: 0, sealPouch: 0, runHeal: 0, sway: 1, bargeTime: 0, topOff: 0, dumbwaiter: 0, skyscraper: 0, bargeKnock: 0, wreckingBall: 0, chargeGrip: 0, clearTheWay: 0, steadyAim: 0, bankShot: 0, crowsNest: 0, shotPut: 0, juggler: 0, rapidFire: 0, heaveHo: 0,
+  onTimeChain: 0, dueChain: 0, bagWeight: 0, airMailMin: 0, longShotMin: 0, longShotLink: 0, ownTip: 1, noSend: 0, hardLanding: 0, airRefreshAll: 0, pouch: 0, streetRun: 0, handOff: 0, secondWind: 0, rushSlot: 0, theRound: 0, sealPouch: 0, runHeal: 0, sway: 1, bargeTime: 0, topOff: 0, dumbwaiter: 0, skyscraper: 0, bargeKnock: 0, wreckingBall: 0, chargeGrip: 0, clearTheWay: 0, steadyAim: 0, bankShot: 0, crowsNest: 0, shotPut: 0, juggler: 0, rapidFire: 0, heaveHo: 0, petJobs: 0, longLeash: 0, recall: 0, relay: 0, courierDogs: 0, errandFast: 0, tossLead: 0, crook: 0, petBackWarmth: 0, heelChain: 0,
 };
 
 /**

@@ -136,6 +136,26 @@ Kai delivers by throw. The others get a throw that **feeds their own plan**, not
   - New: *Flock* (c): walk +3% for each pet at heel (up to 4). *Bellwether* (u): crowds part for the herd.
 - Keystone, *Shepherd's Crook* (r): every pet's job counts as if it were the lead.
 - Bonus (3): +1 Warmth on deliveries from a pet's back. Capstone (5): each pet at heel adds 1 s to the chain timer.
+- **As built (PR 4b):**
+  - **Pet jobs are in Wilma's signature,** so both styles have them; the lead pet (2×) matters most to Shepherd, who picks it with Send. The jobs, per level:
+    - Corgi: +0.25 m hand-over reach.
+    - Goat: her parcels (in hand, satchel or on a pet) cool 25% slower.
+    - Pelican: +1 s on the chain timer.
+    - Cat: +5 s on due times.
+    - Seal: lifts her no-heavy rule.
+  - **The planned jobs were swapped for ones the sim already models:** door pushing, barking walkers over, toss-and-catch and the 30 s warning would each need new systems. A pet on an errand or fetching does no job. A star marks the lead pet over the network (protocol 15).
+  - **Dispatcher:**
+    - Long Leash: pets catch from 50% further away, not 12 m.
+    - Recall Whistle: pets run home 50% faster, always (no hold).
+    - Relay: as planned, within 2.5 m.
+    - Courier Dogs (open keystone): only the chain part. The fence and crowd shortcuts are left out.
+    - The bonus stays the PR 2 errand speed (+15%). The capstone is as planned.
+  - **Shepherd:**
+    - With Send off, Fetch! catches stay on the pet's back.
+    - Toss to the Lead: the lead pet hands over what it carries when it walks within 1.8 m of the recipient (via a hand-over, so no errand tip cut).
+    - Flock: a flat +10% walk.
+    - Bellwether: heavy parcels don't slow her (crowds parting was left out).
+    - Shepherd's Crook is locked until a win with Wilma, at the front of her lock list. The bonus and capstone are as planned.
 
 ## 7. Bruno: the strong one
 **Style A, Tower (many parcels stacked high).**

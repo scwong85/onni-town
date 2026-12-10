@@ -51,10 +51,11 @@ describe('snapshot encoding', () => {
 
   it('M22: carries Bruno\'s sway and charge, the pouch flag and what he has broken', () => {
     const a = snap({ broken: [0, 3] });
-    a.players[0] = { ...a.players[0]!, sway: 0.5, charge: 1 };
+    a.players[0] = { ...a.players[0]!, sway: 0.5, charge: 1, lead: 5, ride: 1 };
     a.parcels[0] = { ...a.parcels[0]!, bag: true, petOf: 1, pouch: true };
     const b = decodeSnapshot(encodeSnapshot(a));
     expect(b.players[0]!.sway).toBeCloseTo(0.5, 2);
+    expect([b.players[0]!.lead, b.players[0]!.ride]).toEqual([5, 1]); // M22 Wilma: the lead slot shares a byte with the bus flag
     expect(b.players[0]!.charge).toBe(1);
     expect(b.players[1]!.charge).toBe(0);
     expect(b.parcels[0]).toMatchObject({ bag: true, petOf: 1, pouch: true });
