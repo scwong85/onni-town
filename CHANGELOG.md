@@ -20,6 +20,10 @@
 - **Balance bot:**
   - A Stamp not yet in the value table now counts as average (the median), not `rarity × 0.5`.
   - The old fallback ranked every new Stamp above all measured ones, so the bot bought weak new Stamps over proven ones. In a balance run, that alone dropped Ronja to 17% / 0%.
+- **Balance check** (typical bot, 12 rounds a cell, A0 / A5, with the fixed ranking):
+  - Ronja 83% / 67%.
+  - Bruno 92% / 58%. Bruno is unchanged in this PR, yet his figure was 50% / 42% before, so the old fallback held every courier back.
+  - All five couriers get a fresh baseline in PR 6.
 - **Tests:** four new tests in `m22-throws.test.ts` (pouch, runs, Stamps, Rush thresholds). The e2e gallery now has 111 Stamps.
 
 ## 2026-12-10 — M22 Courier play styles, PR 2: the style system
