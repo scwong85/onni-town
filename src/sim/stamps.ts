@@ -130,6 +130,8 @@ export interface Perks {
    */
   goldenSecs: number; compass: number; piggyBank: number; wishbone: number; sealDue: number; flask: number; festivalGoodwill: number;
   chainLight: number; midas: number; overtime: number; penPal: number; unionCard: number;
+  /** M21 favours: coins and Warmth per favour finished; added chance of a favour on days 2–4. */
+  favourCoins: number; favourWarmth: number; favourChance: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
@@ -142,6 +144,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   stack: 0, duoSolo: 0, heavyFree: 0, throwCap: 0, steady: 0, sturdy: 0, shoulder: 0, deadlift: 1, bigMail: 0, forklift: 0, removals: 0,
   airDrop: 0, noSatchel: 0, highDive: 0, skyMail: 0, updraft: 0, airJumps: 1, expressLane: 0, hotPotato: 0, tailspin: 0, dashMul: 1,
   goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalGoodwill: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0,
+  favourCoins: 0, favourWarmth: 0, favourChance: 0,
 };
 
 /**

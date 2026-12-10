@@ -322,7 +322,7 @@ export const pocketsLine = (snacks: readonly string[]): string =>
 
 const CHOICE_LABEL: Record<EventChoice, string> = {
   leave: 'Leave', pay: 'Pay 15 🪙', trade: 'Trade a Stamp', sell: 'Sell a Stamp', adopt: 'Adopt it', feed: 'Feed it', bet: 'Bet 20 🪙', take: 'Take the map',
-  ghost: 'Give 2 Goodwill for a Keepsake', upgrade: 'Upgrade one (free)', upgrade2: 'Upgrade two · 40 🪙', promise: 'Promise',
+  ghost: 'Give 2 Goodwill for a Keepsake', upgrade: 'Upgrade one (free)', upgrade2: 'Upgrade two · 40 🪙', promise: 'Promise', favour: 'I\'ll be there',
 };
 /** Choices that ask for a Stamp (or a Keepsake) next. */
 const PICKS: readonly EventChoice[] = ['trade', 'sell', 'ghost', 'upgrade', 'upgrade2'];

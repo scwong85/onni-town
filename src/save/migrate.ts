@@ -184,6 +184,9 @@ export function sanitizeRun(x: unknown): RunState | undefined {
     ...(typeof r.challengeDay === 'number' && r.challengeDay >= 2 && r.challengeDay <= 4 ? { challengeDay: Math.round(r.challengeDay) } : {}),
     bindings: Math.max(0, Math.min(20, Math.round(num(r.bindings, 0)))), delivered: Math.max(0, Math.round(num(r.delivered, 0))),
     ...(r.promise === 'chain3' ? { promise: 'chain3' as const } : {}),
+    // v12 (M21): a story chapter due this round, and Hilda's promised favour.
+    ...(typeof r.story === 'string' && getQuestDef(r.story)?.kind === 'story' ? { story: r.story, storyDay: Math.max(2, Math.min(4, Math.round(num(r.storyDay, 2)))) } : {}),
+    ...(typeof r.favourDay === 'number' && r.favourDay >= 1 && r.favourDay <= ROUND.days ? { favourDay: Math.round(r.favourDay) } : {}),
   };
 }
 

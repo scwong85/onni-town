@@ -1,3 +1,4 @@
+import { pickFavour, type FavourAsk } from './favours';
 import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
 import { districtAt, regionAt, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
 import { mulberry32 } from './rng';
@@ -95,6 +96,8 @@ export interface RoundDay {
   unreachable?: string[];
   /** Only parcels with this trait today (Quiet Sunday: hot; the Wedding: fragile). */
   onlyTrait?: string;
+  /** M21: whether a favour may come today (see sim/favours.ts). */
+  favour?: FavourAsk;
   /** M19a: only these parcels (Lighthouse Night). */
   onlyParcels?: string[];
   /** M19a ascension: due times ×, temperature drift ×, escapes ×, damage ×. */
@@ -144,6 +147,8 @@ export interface DayPlan {
   mailTarget?: number;
   /** A round day (M17): the round's rules for today. Absent: the old endless days (co-op links, test days). */
   round?: RoundDay;
+  /** M21: today's favour on a round day (a quest id), and its pay multiplier from Hilda's letter. */
+  favour?: { id: string; bonus?: number };
   /** Round days (M17b): today's happenings and the gold seal, if any (it arrives at `at`, a fraction of the day). */
   surprises?: { happenings: PlannedHappening[]; seal?: { at: number; parcel: PlannedParcel }; challenge?: { at: number; parcel: PlannedParcel }; black?: { at: number; parcel: PlannedParcel } };
 }
@@ -364,6 +369,9 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     }
     surprises = { happenings, ...(seal ? { seal } : {}), ...(challenge ? { challenge } : {}), ...(black ? { black } : {}) };
   }
+  // M21: a favour from someone in town today whose errand fits the day.
+  const inTown = new Set(npcs.map((n) => n.id));
+  const favour = R?.favour ? pickFavour(o.seed, R.favour, (id) => (inTown.has(id) ? homes.get(id) : undefined), weather) : undefined;
   return {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
     goldenFraction: (R ? 1 / 6 : GOLDEN_FRACTION) * (event === 'lanterns' ? 2 : 1) + (R?.goldenBonus ?? 0),
@@ -375,6 +383,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     mailTarget: R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
     ...(R ? { round: { ...R, focus: [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
     ...(surprises ? { surprises } : {}),
+    ...(favour ? { favour } : {}),
   };
 }
 

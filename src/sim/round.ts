@@ -12,6 +12,7 @@ import { mulberry32 } from './rng';
 import {
   bookCount, bookPages, drawStamps, getStampDef, hashSeed, isKeepsake, keepsakeDefs, LEGENDARY_CHANCE, legendaryPool, roundPerks, roundPool, stampDefs, upgradable, usable, type Perks,
 } from './stamps';
+import { FAVOUR } from './favours';
 import { BLACK_SEAL, eventFor, getEvent, POCKETS, SNACK_PRICE, snackDefs, type EventId } from './surprises';
 
 export interface DayCard {
@@ -137,6 +138,11 @@ export interface RunState {
   delivered: number;
   /** M19b: the chain letter's promise for tomorrow (a 3-link chain). */
   promise?: 'chain3';
+  /** M21: a story chapter (quest id) told as a favour on `storyDay` this round, after a round won before. */
+  story?: string;
+  storyDay?: number;
+  /** M21: Hilda's letter promised a favour on this day (sure to come, and it pays more). */
+  favourDay?: number;
 }
 
 export interface DaySummary { day: number; card: string; warmth: number; target: number; met: boolean; goodwill: number; coins: number; broken: number; leftover: number }
@@ -229,7 +235,19 @@ export function roundDay(run: RunState): RoundDay {
     ...(c.warmthMul ? { warmthMul: c.warmthMul } : {}),
     ...(run.treasure ? { treasure: true } : {}),
     ...(run.challengeDay === run.day && run.day < ROUND.days ? { challenge: run.courier } : {}),
+    // M21: favours on days 2–4 (more with Errand Runner); a story chapter or Hilda's letter makes one sure.
+    favour: {
+      chance: run.day >= 2 && !fest ? Math.min(1, FAVOUR.chance + runPerks(run).favourChance) : 0,
+      ...(run.story && run.storyDay === run.day ? { story: run.story } : {}),
+      ...(run.favourDay === run.day ? { promised: true } : {}),
+    },
   };
+}
+
+/** M21: the story chapter due this round goes on day 2 or 3 (seeded). */
+export function setStory(run: RunState, chapter: string): void {
+  run.story = chapter;
+  run.storyDay = 2 + Math.floor(rngFor(run, 0x5701)() * 2);
 }
 
 /** `planDay` options for today's round day. */
@@ -310,6 +328,8 @@ export interface DayOutcome {
   leftover: { defId: string; recipientId: string }[];
   /** Late mail (yesterday's) still waiting at sunset: what costs Goodwill (balancing phase 2). */
   overdue?: number;
+  /** M21: favours finished. */
+  favours?: number;
 }
 
 /**
@@ -495,16 +515,19 @@ export function dayOutcome(
   s: {
     deliveries: readonly { playerId: number; warmth: number; tip: number; stars: number; streak?: number }[];
     parcels: readonly { delivered: boolean; condition: number; defId: string; recipientId: string; surprise?: string; late?: boolean }[];
-    events: readonly { type: string; playerId?: number; coins?: number }[];
+    events: readonly { type: string; playerId?: number; coins?: number; status?: string; record?: unknown }[];
   },
   playerId = 0,
 ): DayOutcome {
   const mine = s.deliveries.filter((d) => d.playerId === playerId);
+  // M21: favours finished today pay Warmth and coins.
+  const favours = s.events.filter((e) => e.type === 'quest' && e.status === 'done' && e.playerId === playerId && e.record).map((e) => e.record as { coins: number; warmth?: number });
   // Skipped offers (M17) and coins from happenings and treasure (M17b).
   const skips = s.events.filter((e) => (e.type === 'skip' || e.type === 'coins') && e.playerId === playerId).reduce((a, e) => a + (e.coins ?? 0), 0);
   return {
-    warmth: mine.reduce((a, d) => a + d.warmth, 0),
-    coins: mine.reduce((a, d) => a + d.tip, 0) + skips,
+    warmth: mine.reduce((a, d) => a + d.warmth, 0) + favours.reduce((a, f) => a + (f.warmth ?? 0), 0),
+    coins: mine.reduce((a, d) => a + d.tip, 0) + skips + favours.reduce((a, f) => a + f.coins, 0),
+    favours: favours.length,
     broken: s.parcels.filter((q) => q.condition <= 0).length,
     threeStars: mine.filter((d) => d.stars === 3).length,
     deliveries: mine.length,
@@ -520,7 +543,7 @@ export function dayOutcome(
 
 // ---- Events between days (M17b) -----------------------------------------------------------------
 
-export type EventChoice = 'leave' | 'pay' | 'trade' | 'sell' | 'adopt' | 'feed' | 'bet' | 'take' | 'ghost' | 'upgrade' | 'upgrade2' | 'promise';
+export type EventChoice = 'leave' | 'pay' | 'trade' | 'sell' | 'adopt' | 'feed' | 'bet' | 'take' | 'ghost' | 'upgrade' | 'upgrade2' | 'promise' | 'favour';
 
 /** The ghost's two Keepsakes (M19b): ones this courier hasn't got and can use. */
 export const ghostOffers = (run: RunState): string[] =>
@@ -570,6 +593,7 @@ export function eventChoices(run: RunState): { choice: EventChoice; ok: boolean 
     const ups = upgradableIn(run);
     out.push({ choice: 'upgrade', ok: ups.length > 0 }, { choice: 'upgrade2', ok: run.stamps.filter(upgradable).length >= 2 && run.coins >= (def.cost ?? 40) });
   } else if (ev.id === 'chainletter') out.push({ choice: 'promise', ok: !run.promise });
+  else if (ev.id === 'hilda') out.push({ choice: 'favour', ok: run.favourDay !== run.day });
   out.push({ choice: 'leave', ok: true });
   return out;
 }
@@ -637,6 +661,10 @@ export function answerEvent(run: RunState, choice: EventChoice, stamp?: string, 
   } else if (choice === 'promise') {
     run.promise = 'chain3';
     result = 'You promised a chain of three tomorrow.';
+  } else if (choice === 'favour') {
+    // M21: the shop comes after a day is settled, so `run.day` is already tomorrow.
+    run.favourDay = run.day;
+    result = 'Tomorrow someone is sure to ask a favour, and it pays half as much again.';
   }
   ev.done = true;
   ev.result = result;

@@ -68,6 +68,51 @@
       }
     },
     {
+      "id": "good_neighbour",
+      "name": "Good Neighbour",
+      "blurb": "+15 coins for each favour you finish on a round day.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "favourCoins",
+          "op": "add",
+          "value": 15
+        }
+      ],
+      "art": {
+        "glyph": "good_neighbour"
+      }
+    },
+    {
+      "id": "errand_runner",
+      "name": "Errand Runner",
+      "blurb": "+4 Warmth for each favour you finish, and favours come more often.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "favourWarmth",
+          "op": "add",
+          "value": 4
+        },
+        {
+          "stat": "favourChance",
+          "op": "add",
+          "value": 0.25
+        }
+      ],
+      "art": {
+        "glyph": "errand_runner"
+      }
+    },
+    {
       "id": "quick_step",
       "name": "Quick Step",
       "blurb": "Walk 12% faster.",

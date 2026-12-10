@@ -113,7 +113,7 @@ export const visitDone = (p: QuestProgress): boolean => {
 export const bitCount = (n: number): number => { let c = 0; while (n) { c += n & 1; n >>>= 1; } return c; };
 
 /** A finished quest, for the day's results (the save adds its reward). */
-export interface QuestRecord { playerId: number; questId: string; giver: string; coins: number; friendship: number; letter?: string; tick: number }
+export interface QuestRecord { playerId: number; questId: string; giver: string; coins: number; friendship: number; letter?: string; tick: number; /** M21: Warmth, for a favour on a round day. */ warmth?: number }
 
 export type QuestStatus = 'accept' | 'decline' | 'progress' | 'reveal' | 'done';
 /** The `quest` world event, as clients see it. */

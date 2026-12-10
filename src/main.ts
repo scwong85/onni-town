@@ -10,8 +10,8 @@ import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { showAlbum } from './ui/album';
-import { applyDay, applyRoundDay, finishRound, recordEventSeen, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
-import { courierTheme, dayOutcome, newRun, openShop, ROUND, roundPlanOptions, settleDay, takeDawnPick, type RunState } from './sim/round';
+import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { courierTheme, dayOutcome, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnPick, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
@@ -430,6 +430,9 @@ async function boot() {
   };
   const newRunScreenShow = () => show(showNewRun((options, seed, courier, ascension) => {
     run = newRun(seed ?? Math.floor(Math.random() * 2 ** 31), options, courier, save.town.restored, save.meta.stampsUnlocked, ascension);
+    // M21: after a round won, the next story chapter is told as a favour this round.
+    const chapter = storyDue(save);
+    if (chapter) setStory(run, chapter);
     saveRun();
     dawn();
   }, toTitle, save), 'title');
