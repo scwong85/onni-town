@@ -79,7 +79,7 @@ Today's quests (`quests.json`, 23 of them) were sized for 15-minute days. Favour
 - **The "!":** hangs over the giver and shows on the map, from the same quest marks as M14. The edge arrows still point only at parcels, and a favour parcel has no tint of its own in the delivery list yet (the quest log names it).
 - **Run fields:** `favourDay` (the day Hilda's letter promised), with `story` and `storyDay`, instead of `run.favour` and `run.storyNext`. A chapter waits for a later round if its people aren't in town on its day.
 - **e2e:** the favour test plays with the keyboard; pad and touch use the same chat and interact paths already covered by the M14 and M10 tests.
-- **Balance:** BALANCE_PLACEHOLDER
+- **Balance:** `tests/balance/favours.bal.ts` plays the same rounds twice with the typical bot (the grid's seeds and Stamp ranking): once taking every favour and Hilda's letter, once ignoring them. Over 120 rounds each (five couriers, A0 and A5, 12 seeds), wins went from 29.2% to 33.3%, +4.1 points, inside the ~5 the plan allowed. Single cells move by up to 25 points either way at 12 seeds, which is noise. Favours help Ronja, Bruno and Wilma a little. Siri and Kai find fewer favours that fit their day, and a favour costs them slightly. Output: `docs/balance/favours.txt`.
 
 ## Not in M21
 - The chain-lock and mystery parcels.

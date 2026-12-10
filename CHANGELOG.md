@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-10 — M21 Album and favours, PR 5: balance check and docs (M21 done)
+- **Balance:**
+  - The paced bot can take the day's favour (talk, carry, visit, go back), paying walking time for all of it.
+  - The round bot takes Hilda's letter. `BAL_FAVOURS=0` turns both off.
+  - New `tests/balance/favours.bal.ts` compares rounds with and without favours. Over 120 rounds each, wins went from 29.2% to 33.3% (+4.1 points; the plan allowed about 5). Results: `docs/balance/favours.txt`.
+- **Plan:** `docs/plans/M21-album-and-favours.md` is marked done. It has a new section 7 on where the build differs: parcels grouped by size; no LB/RB tab keys; Warmth instead of Goodwill; Errand Runner reworked; a straight-line budget; no tint for favour parcels in the delivery list yet.
+- **Fix (in #45):** the Stamp gallery e2e test now counts 105 Stamps.
+
 ## 2026-12-10 — M21 Album and favours, PR 4: favours on screen
 - **Briefing:** a line names the story chapter due today, or says Hilda's letter promises a favour (`#brief-story`, `#brief-favour`).
 - **In the day:** a "!" hangs over the day's favour giver until the favour is taken. The usual "?" marks and spots to visit lead the way, the same as on free days. The prompt says the person "has a favour for you".

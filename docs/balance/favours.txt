@@ -1,0 +1,12 @@
+
+ronja  A0   off  67%  on  75%  favours 27/59 days
+ronja  A5   off  17%  on  42%  favours 27/54 days
+bruno  A0   off  67%  on  50%  favours 29/58 days
+bruno  A5   off  17%  on  42%  favours 28/55 days
+siri   A0   off  17%  on   8%  favours 19/49 days
+siri   A5   off   0%  on   0%  favours 14/42 days
+wilma  A0   off  50%  on  58%  favours 31/54 days
+wilma  A5   off  33%  on  42%  favours 29/54 days
+kai    A0   off  17%  on   8%  favours 24/54 days
+kai    A5   off   8%  on   8%  favours 13/43 days
+all rounds: off 29.2%, on 33.3% (120 rounds each); largest change in one cell: 25 points
