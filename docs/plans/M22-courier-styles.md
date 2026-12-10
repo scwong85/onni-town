@@ -104,6 +104,13 @@ Kai delivers by throw. The others get a throw that **feeds their own plan**, not
     - *Rapid Fire* (u): each Air Mail within 4 s of the last tips +10% more, up to +50%.
 - Keystone, *Heave-Ho* (r): Kai can throw a two-person parcel 3 m on his own, and heavy Air Mail gives +2 Warmth.
 - Bonus (3): throws charge 25% faster. Capstone (5): heavy parcels don't slow you.
+- **As built (PR 4a):**
+  - Every Sharpshooter and Strongarm part was already live from PR 2.
+  - Steady Aim: +10% range for a full charge thrown standing still. The aim arc already shows the landing, so no new ring was added.
+  - Bank Shot: the first wall a throw hits sends it back at 75% speed instead of dropping it. A banked Air Mail tips +50%.
+  - Crow's Nest is the open keystone. Heave-Ho is locked until a win with Kai, at the front of his lock list.
+  - **Juggler is simplified:** a throw within 1.5 s of the last needs no charge. A second parcel in the other hand would need a two-hands carry model that nothing else uses, so it is left out.
+  - Heave-Ho clears Kai's no-cart rule. He carries two-person parcels himself (as Bruno does) and throws them the short heavy distance. With it, solo rounds deal him two-person mail again. A two-person parcel a partner is also holding can't be thrown.
 
 ## 6. Wilma: the pet tamer
 **Style A, Dispatcher (a fleet sent around town).** Built on errands, with the section 1 return trip as its limit.
