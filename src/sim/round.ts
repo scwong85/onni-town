@@ -50,6 +50,8 @@ export interface CourierDef {
   };
   anim: string;
   pet?: PetKind;
+  /** More pets that start in the pack (Wilma's goat, after the M20 play test). */
+  pack?: PetKind[];
   challenge: { parcel: string; goal: string; distance?: number; height?: number };
 }
 export const courierDefs = courierData.couriers as CourierDef[];
@@ -158,13 +160,14 @@ export function newRun(
   const card = first[Math.floor(r() * first.length)]!.id;
   const commons = roundPool(courier, unlocked).filter((s) => s.rarity === 'common' && !s.courier);
   // M18: the courier's own pet comes along (Wilma's corgi), and their challenge falls on a seeded day 2–4.
-  const kitPet = courierDefs.find((c) => c.id === courier)?.pet;
+  const kitDef = courierDefs.find((c) => c.id === courier);
+  const kitPet = kitDef?.pet;
   const dawn = drawStamps(r, commons, 3);
   return {
     seed: seed >>> 0, courier, ascension: level, options, day: 1, card, festival, goodwill: asc(level, 'goodwill', ROUND.goodwill),
     stamps: [], skills: [], gear: [], coins: 0, score: 0, removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],
     // A10: no dawn pick.
-    ...(ascOn(level, 'noDawn') ? {} : { dawnPick: dawn }), pack: [], challengeDay: challengeDayFor(seed), bindings: 0, delivered: 0,
+    ...(ascOn(level, 'noDawn') ? {} : { dawnPick: dawn }), pack: [...(kitDef?.pack ?? [])], challengeDay: challengeDayFor(seed), bindings: 0, delivered: 0,
     ...(kitPet ? { pet: kitPet } : {}),
   };
 }
@@ -243,6 +246,8 @@ export function roundPlanOptions(run: RunState, restored: readonly string[] = []
   return {
     seed: daySeed(run), players: 1, dayNumber: run.day, restored, lateMail: run.lateMail, weather: c.weather, event: c.event,
     pets: runPets(run).slice(0, Math.max(1, runPerks(run).petSlots)).map((kind) => ({ owner: 0, kind })),
+    // Kai has no hand cart (M18): alone, his days bring a heavy parcel instead of a two-person one.
+    ...(k.noCart ? { noDuo: true } : {}),
     round: { ...roundDay(run), ...(blocked.length ? { unreachable: blocked } : {}), ...extra },
   };
 }

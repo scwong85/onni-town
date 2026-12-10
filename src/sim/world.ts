@@ -689,9 +689,10 @@ function sendPet(s: WorldState, p: PlayerState): void {
   // Play test after M19a: Send with a parcel in hand gives it to a free pet first, so one button does it.
   // (A pet already loaded and waiting goes first, as before.)
   const loaded = s.pets.some((pet) => pet.owner === p.id && (pet.errand ?? -1) < 0
-    && s.parcels.some((x) => !x.delivered && x.pet && (x.petOf ?? 0) === p.id && (x.petSlot ?? 0) === pet.slot));
+    && s.parcels.some((x) => !x.delivered && x.pet && (x.petOf ?? 0) === p.id && (x.petSlot ?? 0) === pet.slot && !isGoatLoad(x.defId)));
   const held = loaded ? undefined : s.parcels.find((x) => !x.delivered && x.holder === p.id && x.holder2 === null && !x.cart && !x.stack);
-  if (held && petTakes(held.defId, true)) {
+  // Play test after M20: heavy and two-person parcels ride on the goat but can't be sent off alone; Wilma walks them over.
+  if (held && !isGoatLoad(held.defId) && petTakes(held.defId, true)) {
     const pet = petFor(s, p.id, held.defId, p.perks.petCarry);
     if (pet) {
       held.holder = null; held.withSender = false;
@@ -702,7 +703,7 @@ function sendPet(s: WorldState, p: PlayerState): void {
   for (const pet of s.pets) {
     if (pet.owner !== p.id || (pet.errand ?? -1) >= 0) continue;
     const q = s.parcels.find((x) => !x.delivered && x.pet && (x.petOf ?? 0) === p.id && (x.petSlot ?? 0) === pet.slot);
-    if (!q) continue;
+    if (!q || isGoatLoad(q.defId)) continue;
     pet.errand = q.uid;
     pet.fetching = -1;
     s.events.push({ tick: s.tick, type: 'petSend', playerId: p.id, parcelUid: q.uid, slot: pet.slot });

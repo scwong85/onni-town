@@ -55,7 +55,7 @@
       "icon": "⚾",
       "blurb": "The throw specialist. Mail goes in an arc, straight into waiting arms.",
       "signature": "Air Mail: throw a parcel into its recipient's arms and it counts as delivered. 10 m or more is a Long shot.",
-      "drawback": "No hand cart: two-person parcels need a friend or a goat. Heavy parcels can't be thrown.",
+      "drawback": "No hand cart: two-person parcels need a friend or a goat. Days on his own bring him a heavy parcel instead of a two-person one.",
       "kit": [
         "Postal Pigeon (throw +40%, catch +30%)",
         "the aim arc"
@@ -105,9 +105,9 @@
       "icon": "🐑",
       "blurb": "The pet tamer. A whole pack at her heels, sent off on errands of their own.",
       "signature": "The Pack: four pets come along, and X / LB sends one off to deliver what it carries.",
-      "drawback": "No heavy parcels in her own hands, and she walks 10% slower.",
+      "drawback": "No heavy parcels in her own hands, and she walks 10% slower. The goat carries heavy and two-person parcels for her, but walks them over at her side rather than going alone; she can also take the other end of a two-person parcel.",
       "kit": [
-        "a corgi",
+        "a corgi and a goat",
         "the pet whistle"
       ],
       "look": {
@@ -143,6 +143,9 @@
         }
       },
       "pet": "corgi",
+      "pack": [
+        "goat"
+      ],
       "anim": "wilma",
       "challenge": {
         "parcel": "lost_lamb",

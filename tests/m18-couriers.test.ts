@@ -118,6 +118,24 @@ describe('M18 Kai: Air Mail', () => {
     expect(findInteraction([sofa], lvl, me, [me], opts('ronja'))?.kind).toBe('pickup');
     expect(findInteraction([sofa], lvl, me, [me], opts('wilma'))).toBeNull(); // no heavy in her own hands
     expect(findInteraction([sofa], lvl, me, [me], opts('bruno'))?.kind).toBe('pickup');
+    // But Wilma can take the other end of one a friend has lifted (play test after M20).
+    const friend = { id: 1, pos: { x: -0.3, y: CAPSULE_CENTER_Y, z: 0 } };
+    const lifted = { ...sofa, holder: 1 };
+    expect(findInteraction([lifted], lvl, me, [me, friend], opts('wilma'))?.kind).toBe('join');
+  });
+
+  it('alone, Kai\'s days bring a heavy one-person parcel instead of a two-person one; other couriers keep theirs', () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      for (const day of [2, 3, 4]) {
+        const kai = { ...runAs('kai', seed), day };
+        const plan = planDay(roundPlanOptions(kai));
+        const all = [...plan.parcels, ...(plan.stream ?? [])];
+        expect(all.filter((q) => getParcelDef(q.defId).size === 'duo'), `seed ${seed} day ${day}`).toEqual([]);
+        expect(plan.parcels.some((q) => getParcelDef(q.defId).traits.includes('heavy')), `seed ${seed} day ${day} heavy`).toBe(true);
+      }
+    }
+    const ronja = { ...runAs('ronja', 3), day: 2 };
+    expect(planDay(roundPlanOptions(ronja)).parcels.some((q) => getParcelDef(q.defId).size === 'duo')).toBe(true);
   });
 
   it('Bullseye adds a star from 8 m; Homing bends the throw', async () => {
@@ -138,14 +156,15 @@ describe('M18 Kai: Air Mail', () => {
 });
 
 describe('M18 Wilma: the pack', () => {
-  it('starts with a corgi; pets join her pack up to four, then replace', () => {
+  it('starts with a corgi and a goat; pets join her pack up to four, then replace', () => {
     const run = runAs('wilma');
     expect(run.pet).toBe('corgi');
+    expect(runPets(run)).toEqual(['corgi', 'goat']);
     expect(runPerks(run).petSlots).toBe(4);
-    for (const k of ['cat', 'goat', 'pelican'] as PetKind[]) addPet(run, k);
-    expect(runPets(run)).toEqual(['corgi', 'cat', 'goat', 'pelican']);
+    for (const k of ['cat', 'pelican'] as PetKind[]) addPet(run, k);
+    expect(runPets(run)).toEqual(['corgi', 'goat', 'cat', 'pelican']);
     addPet(run, 'seal');
-    expect(runPets(run)).toEqual(['seal', 'cat', 'goat', 'pelican']);
+    expect(runPets(run)).toEqual(['seal', 'goat', 'cat', 'pelican']);
     expect(roundPlanOptions(run).pets).toHaveLength(4);
     run.stamps.push('kennel');
     addPet(run, 'cat');
@@ -162,7 +181,7 @@ describe('M18 Wilma: the pack', () => {
 
   it('X sends the pet carrying a parcel off: it delivers by itself, with no dialogue, and does not link the chain', async () => {
     const w = await courierWorld('wilma');
-    expect(w.state.pets.map((p) => p.kind)).toEqual(['corgi']);
+    expect(w.state.pets.map((p) => p.kind)).toEqual(['corgi', 'goat']);
     const q = plainParcel(w);
     q.pet = true; q.petOf = 0; q.petSlot = 0; q.withSender = false;
     press(w, Button.SEND);
@@ -178,6 +197,21 @@ describe('M18 Wilma: the pack', () => {
     expect(w.state.players[0]!.scene).toBeNull();
     expect(w.state.players[0]!.chainEnds).toBe(-1);
     expect(pet.errand).toBe(-1);
+  });
+
+  it('the goat carries a heavy parcel for her but is not sent off alone with it; a light one still goes (play test after M20)', async () => {
+    const w = await courierWorld('wilma');
+    const heavy = w.state.parcels.find((q) => !q.delivered && getParcelDef(q.defId).traits.includes('heavy'))
+      ?? w.state.parcels.find((q) => !q.delivered)!;
+    heavy.defId = parcelDefs.find((d) => d.traits.includes('heavy') && d.size !== 'duo')!.id;
+    heavy.pet = true; heavy.petOf = 0; heavy.petSlot = 1; heavy.withSender = false;
+    press(w, Button.SEND);
+    expect(w.state.pets[1]!.errand).toBe(-1);
+    expect(w.state.events.some((e) => e.type === 'petSend')).toBe(false);
+    const light = plainParcel(w);
+    light.pet = true; light.petOf = 0; light.petSlot = 0; light.withSender = false;
+    press(w, Button.SEND);
+    expect(w.state.pets[0]!.errand).toBe(light.uid);
   });
 
   it('Treat Pouch: +1 star for a pet\'s delivery; Sheepdog Trials: it links the chain; Pack Leader: one more each', async () => {
