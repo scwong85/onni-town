@@ -297,6 +297,9 @@ export class Hud {
     this.chainFull = streak >= 5;
     const chain = alive
       ? `<div class="chain${this.chainFull ? ' full' : ''}"><b class="mult">×${chainMultiplier(streak).toFixed(1)}</b> <span class="bar"><i style="width:${Math.round(Math.min(1, left / span) * 100)}%"></i></span>${this.chainFull ? ' <span class="muted">max!</span>' : ` <span class="muted">next ×${chainMultiplier(streak + 1).toFixed(1)}</span>`}</div>` : '';
+    // M22 Bruno: the barge charge filling, and a warning while a tall stack sways.
+    const bargeHtml = playing && p && (p.charge ?? 0) > 0.05 ? `<div class="chain barge${(p.charge ?? 0) >= 1 ? ' full' : ''}"><b class="mult">${(p.charge ?? 0) >= 1 ? 'Barge!' : 'Charge'}</b> <span class="bar"><i style="width:${Math.round(Math.min(1, p.charge ?? 0) * 100)}%"></i></span></div>` : '';
+    const swayHtml = playing && p && (p.sway ?? 0) > 0.3 ? `<div class="chain sway"><b class="mult">Steady!</b> <span class="muted">the stack is swaying</span></div>` : '';
     // A street run (M22 Ronja): its length while it is still open.
     const runOn = playing && myLast?.run && state.tick - myLast.tick <= RUN_SECS * TICK_RATE;
     const runHtml = runOn ? `<div class="chain run"><b class="mult">Run ×${myLast!.run}</b> <span class="muted">same district, ${Math.ceil(RUN_SECS - (state.tick - myLast!.tick) / TICK_RATE)} s</span></div>` : '';
@@ -313,7 +316,7 @@ export class Hud {
       this.lastShown = shownCoins;
     }
     this.rollReady = true;
-    this.set(this.purse, 'purse', `<div class="coins">${COIN} <b>${shownCoins}</b> <span class="muted">today +${today}</span></div>${chain}${runHtml}`);
+    this.set(this.purse, 'purse', `<div class="coins">${COIN} <b>${shownCoins}</b> <span class="muted">today +${today}</span></div>${chain}${runHtml}${bargeHtml}${swayHtml}`);
     this.purse.style.display = state.plan?.drafts ? 'block' : 'none';
     // Due times: a mark on the sun's arc for each parcel you carry that is wanted by a certain time.
     const dueMarks = state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || (q.pet && localId === 0)))
@@ -493,7 +496,7 @@ export class Hud {
           // M22: everyone's own throw.
           : perks.postSlot && free && slotsIn(held.defId) ? ` · <b class="own">Post slot</b>: ${home ? `throw it into ${npc.name}'s letterbox` : `${npc.name} is out; their letterbox waits at home`}`
           : perks.fetchThrow && free && petTakes(held.defId, true) ? ` · <b class="own">Fetch!</b>: throw it to a pet and it sets off`
-          : perks.stack > 0 && stackedBy(state, localId) > 0 ? ` · <b class="own">${stackedBy(state, localId)} stacked on top</b>`
+          : perks.stack > 0 && stackedBy(state, localId) > 0 ? ` · <b class="own">${stackedBy(state, localId)} stacked on top</b>${perks.topOff ? ` · ${glyph(device, 'throw')} throws the top one (Top Off)` : ''}${perks.dumbwaiter ? ' · walk past its recipient to hand the top one over' : ''}`
           : perks.heave && free ? ` · <b class="own">Heave</b>: throw it over a fence or canal; it lands unharmed` : '';
         html = `${getParcelDef(held.defId).name}${dueTxt} for ${forWhom}${secret}<br><span class="muted">${how}${own}${ask}</span>`;
       }

@@ -53,6 +53,8 @@ export interface ParcelState {
   surprise?: 'seal' | 'bottle' | 'treasure' | 'challenge' | 'black';
   /** M22 Ronja: stowed in her priority pouch (a due parcel in the satchel): no drift there, and 15 s more to its due time. */
   pouch?: boolean;
+  /** M22 Bruno: thrown off the top of his stack (Top Off): delivered if it lands at the letterbox. */
+  topOff?: boolean;
   /** M22: the tick a courier last took it (Hand-off). Sim only. */
   takenAt?: number;
   /** M18 Bruno: stacked on the parcel in his hands (it is also `bag`, so it follows him and is delivered like one). */

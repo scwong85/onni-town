@@ -83,6 +83,7 @@ Kai delivers by throw. The others get a throw that **feeds their own plan**, not
   - New: *Street Map* (c): satchel parcels for this district glow on the list, and starting a run refills the chain timer. *Doorstep Drop* (u): handing over from the satchel takes no pause.
 - Keystone, *The Round* (r): while your satchel is full, runs give +2 Warmth per delivery.
 - Bonus (3): satchel +1. Capstone (5): a run of 4 or more heals 1 Goodwill (once a day).
+- **As built (PR 3a):** the pouch and street runs are in Ronja's signature, so both styles have them; Rush's bonus is +1 pouch, as planned, but Postbag's bonus stays satchel +1 from PR 2. Street Map and Doorstep Drop were not added: Hand-off and Second Wind cover Rush, and Letterbox Spree (post slots reach 6 m) covers Postbag. A seal in the pouch also gets the 15 s.
 
 ## 5. Kai: the thrower
 **Style A, Sharpshooter (far, precise, flashy).**
@@ -149,6 +150,15 @@ Kai delivers by throw. The others get a throw that **feeds their own plan**, not
   - New: *Battering Ram* (c): charge builds in 1 s. *Clear the Way* (u): a shortcut he breaks stays open for the rest of the day.
 - Keystone, *Wrecking Ball* (r): at full charge, heavy and two-person parcels give +1 star, and a broken shortcut gives +2 Warmth.
 - Bonus (3): heavy parcels take no drop damage. Capstone (5): full charge also makes you immune to slips (snow, rain).
+- **As built (PR 3b):**
+  - Sway counts the parcels **on** the stack: it starts at 4 there, plus the one in his arms. Each parcel over the limit makes it build faster. It builds from turns faster than about 170°/s and from hard landings, and settles by itself. At full sway the top parcel slides off in front of him. Steady saves it from damage.
+  - The barge is in Bruno's signature, so both styles have it. The charge builds while he walks fast and straight, and resets on a turn or a stop. At full charge, walkers and townsfolk don't block him and he isn't pushed. A HUD bar shows the charge.
+  - Top Off sends the stack's top parcel with the normal throw. It is delivered by the letterbox, like Ronja's post slot, if it lands within reach of a home recipient. Dumbwaiter hands the top parcel over within 1.8 m without the thank-you pause.
+  - Over the Top lifts the heave and the throw cap to 6 m. Rooftop arcs come with the normal throw physics.
+  - Skyscraper gives +6 stack, not "no limit": the HUD and the bot still need a number.
+  - Bulldozer's bonus stays the interim +5% walk. Heavy parcels hardly take drop damage once heaved, so the planned bonus would add little.
+  - **Moved to PR 3c:** breakable shortcuts, Clear the Way, and Wrecking Ball's +2 Warmth per broken shortcut. Wrecking Ball's +1 star is in.
+  - Guests don't see sway, the charge or the lean: player snapshots are binary and carry neither yet. Solo and the host do.
 
 ## 8. Siri: agility
 **Style A, Sky Courier (stay off the ground).** Builds on the section 1 dash refresh.
@@ -202,7 +212,7 @@ Kai delivers by throw. The others get a throw that **feeds their own plan**, not
 ## 11. Slices (each its own PR)
 1. **Foundation:** Wilma's pets run back, Kai's heavy throws, Siri's dash refresh, the four signature throw uses (with letterboxes), and a quick balance check.
 2. **Style system:** tags, badges, set bonuses and costs, the dawn pick, keystone locks. Existing Stamps are tagged.
-3. **Ronja and Bruno:** priority pouch, street runs, sway, barge and breakable shortcuts, and their Stamps.
+3. **Ronja and Bruno:** priority pouch, street runs, sway, barge and breakable shortcuts, and their Stamps. (Built as 3a Ronja, 3b Bruno's Tower and barge, 3c breakable shortcuts.)
 4. **Kai and Wilma:** bank shots, juggling, relay and recall, pet jobs, and their Stamps.
 5. **Siri:** momentum and the running drop, the second dash, dive, thermals, and her Stamps.
 6. **Balance** with the style-preferring bot, then docs and deploy.

@@ -1238,7 +1238,7 @@
     {
       "id": "bruno_signature",
       "name": "Tower Carry",
-      "blurb": "Stack 2 more parcels on the one in your hands. Pull two-person parcels alone; heavy ones don't slow you. Heave: throw any parcel up to 3 m, heavy ones too, over fences and canals, and it lands unharmed. No glide; a dropped stack scatters.",
+      "blurb": "Stack 2 more parcels on the one in your hands. Pull two-person parcels alone; heavy ones don't slow you. Heave: throw any parcel up to 3 m, heavy ones too, over fences and canals, and it lands unharmed. Barge: walk straight for 1.5 s and crowds part before you. No glide; a dropped stack scatters.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
@@ -1247,6 +1247,11 @@
           "stat": "heave",
           "op": "flag",
           "value": 3
+        },
+        {
+          "stat": "bargeTime",
+          "op": "add",
+          "value": 1.5
         },
         {
           "stat": "stack",
@@ -2029,6 +2034,177 @@
       "needs": "duoSolo",
       "art": {
         "glyph": "removals_van"
+      }
+    },
+    {
+      "id": "top_off",
+      "name": "Top Off",
+      "blurb": "With a stack, Throw sends its top parcel (up to 3 m). Landed by the recipient's letterbox while they're home, it is delivered.",
+      "rarity": "common",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "stack",
+      "effects": [
+        {
+          "stat": "topOff",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "bruno",
+      "art": {
+        "glyph": "top_off"
+      }
+    },
+    {
+      "id": "balancing_act",
+      "name": "Balancing Act",
+      "blurb": "A tall stack sways half as much.",
+      "rarity": "common",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "needs": "stack",
+      "effects": [
+        {
+          "stat": "sway",
+          "op": "mul",
+          "value": 0.5
+        }
+      ],
+      "style": "a",
+      "courier": "bruno",
+      "art": {
+        "glyph": "balancing_act"
+      }
+    },
+    {
+      "id": "dumbwaiter",
+      "name": "Dumbwaiter",
+      "blurb": "Walk past the recipient of your stack's top parcel and it is handed over, without stopping.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "needs": "stack",
+      "effects": [
+        {
+          "stat": "dumbwaiter",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "bruno",
+      "art": {
+        "glyph": "dumbwaiter"
+      }
+    },
+    {
+      "id": "skyscraper",
+      "name": "Skyscraper",
+      "blurb": "Your stack has no limit, and mail delivered off a stack taller than 4 gives +1 Warmth.",
+      "rarity": "rare",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "needs": "stack",
+      "effects": [
+        {
+          "stat": "stack",
+          "op": "add",
+          "value": 6
+        },
+        {
+          "stat": "skyscraper",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "bruno",
+      "art": {
+        "glyph": "skyscraper"
+      }
+    },
+    {
+      "id": "battering_ram",
+      "name": "Battering Ram",
+      "blurb": "Your barge charge builds in 1 s.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "bargeTime",
+      "effects": [
+        {
+          "stat": "bargeTime",
+          "op": "mul",
+          "value": 0.67
+        }
+      ],
+      "style": "b",
+      "courier": "bruno",
+      "art": {
+        "glyph": "battering_ram"
+      }
+    },
+    {
+      "id": "over_the_top",
+      "name": "Over the Top",
+      "blurb": "Heaves reach 6 m.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "heave",
+      "effects": [
+        {
+          "stat": "heave",
+          "op": "flag",
+          "value": 6
+        },
+        {
+          "stat": "throwCap",
+          "op": "flag",
+          "value": 6
+        }
+      ],
+      "style": "b",
+      "courier": "bruno",
+      "art": {
+        "glyph": "over_the_top"
+      }
+    },
+    {
+      "id": "wrecking_ball",
+      "name": "Wrecking Ball",
+      "blurb": "At full barge charge, heavy and two-person parcels get +1 star.",
+      "rarity": "rare",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "bargeTime",
+      "effects": [
+        {
+          "stat": "wreckingBall",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "bruno",
+      "art": {
+        "glyph": "wrecking_ball"
       }
     },
     {
@@ -3075,6 +3251,7 @@
       "sheepdog_trials"
     ],
     "bruno": [
+      "wrecking_ball",
       "removals_van"
     ],
     "siri": [
@@ -3316,6 +3493,16 @@
             "value": 1
           }
         ]
+      },
+      "capstone": {
+        "blurb": "Your stack never sways.",
+        "effects": [
+          {
+            "stat": "sway",
+            "op": "flag",
+            "value": 0
+          }
+        ]
       }
     },
     {
@@ -3336,12 +3523,27 @@
         ]
       },
       "cost": {
-        "blurb": "One parcel fewer on your stack.",
+        "blurb": "One parcel fewer on your stack, and a hit at full charge knocks the top one off.",
         "effects": [
           {
             "stat": "stack",
             "op": "add",
             "value": -1
+          },
+          {
+            "stat": "bargeKnock",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "capstone": {
+        "blurb": "At full charge, nothing slips (snow, rain).",
+        "effects": [
+          {
+            "stat": "chargeGrip",
+            "op": "flag",
+            "value": 1
           }
         ]
       }

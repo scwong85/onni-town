@@ -321,3 +321,86 @@ describe('M22 PR 3a: Ronja\'s pouch, street runs and Stamps', () => {
     expect(roundPerks('ronja', ['rounds', 'quick_sort', 'encore', 'hand_off', 'second_wind'], []).dueChain).toBe(2);
   });
 });
+
+describe('M22 PR 3b: Bruno\'s sway, barge, Top Off and Dumbwaiter', () => {
+  /** Put `n` light parcels on Bruno's stack (and one in his hands); returns them, bottom first. */
+  const tower = (w: World, n: number) => {
+    const s = w.state;
+    const qs = s.parcels.filter((q) => !q.delivered && getParcelDef(q.defId).size !== 'duo' && q.recipientId !== 'halla_post').slice(0, n + 1);
+    while (qs.length < n + 1) {
+      const src = qs[qs.length - 1]!, uid = s.plan.parcels.length;
+      s.plan.parcels.push({ ...s.plan.parcels[src.uid]! });
+      const q = { ...structuredClone(src), uid };
+      s.parcels.push(q); qs.push(q);
+    }
+    const lightId = parcelDefs.find((d) => light(d.id))!.id;
+    qs.forEach((q, i) => { q.defId = lightId; q.withSender = false; if (i === 0) hand(w, q.uid); else { q.bag = true; q.stack = true; q.petOf = 0; q.takenAt = i; } });
+    return qs.slice(1);
+  };
+
+  it('walking straight fills the barge charge in 1.5 s; Battering Ram in 1 s; turning resets it', async () => {
+    const w = await courierWorld('bruno');
+    const [x, y, z] = w.level.spawn;
+    stand(w, x, y, z - 6, 0);
+    const p = w.state.players[0]!;
+    for (let i = 0; i < 1.2 * TICK_RATE; i++) tickAs(w, 0, { moveX: 0, moveZ: 1 });
+    expect(p.charge).toBeGreaterThan(0.3);
+    expect(p.charge).toBeLessThan(1);
+    for (let i = 0; i < 0.8 * TICK_RATE; i++) tickAs(w, 0, { moveX: 0, moveZ: 1 });
+    expect(p.charge).toBe(1);
+    tickAs(w, 0, { moveX: 1, moveZ: -1 });
+    expect(p.charge).toBe(0);
+    expect(roundPerks('bruno', ['battering_ram'], []).bargeTime).toBeCloseTo(1.0, 1);
+  });
+
+  it('Bulldozer\'s cost: a hit at full charge knocks the top parcel off', async () => {
+    const w = await courierWorld('bruno');
+    setCourier(w, 0, { courier: 'bruno', stamps: ['bruno_signature', 'shoulder_charge', 'big_mail_bonus', 'iron_grip', 'taller_tower'], skills: [], gear: [] });
+    const p = w.state.players[0]!;
+    expect(p.perks.bargeKnock).toBe(1);
+    const stack = tower(w, 2);
+    const [x0, y0, z0] = w.level.spawn;
+    stand(w, x0, y0, z0, 0); wait(w, 0.5);
+    p.charge = 1; p.vel = { x: 0, y: 0, z: 0 };
+    tickAs(w, 0, { moveX: 0, moveZ: 1 });
+    expect(p.charge).toBe(0);
+    expect(stack[1]!.stack).toBe(false);
+    expect(stack[0]!.stack).toBe(true);
+  });
+
+  it('a stack of 4+ sways on sharp turns until the top slides off; Tower\'s capstone stops it', async () => {
+    for (const [book, slides] of [[['taller_tower', 'skyscraper'], true], [['taller_tower', 'forklift', 'steady', 'deadlift', 'skyscraper'], false]] as const) {
+      const w = await courierWorld('bruno');
+      setCourier(w, 0, { courier: 'bruno', stamps: [...book], skills: [], gear: [] });
+      const stack = tower(w, 5);
+      const [x, y, z] = w.level.spawn;
+      stand(w, x, y, z);
+      for (let i = 0; i < 6 * TICK_RATE; i++) { const a = Math.floor(i / 6) % 2 ? 1 : -1; tickAs(w, 0, { moveX: a, moveZ: -a }); }
+      expect(stack.some((q) => !q.stack)).toBe(slides);
+    }
+  });
+
+  it('Top Off throws the top of the stack to the letterbox; Dumbwaiter hands it over in passing', async () => {
+    const w = await courierWorld('bruno');
+    setCourier(w, 0, { courier: 'bruno', stamps: ['top_off'], skills: [], gear: [] });
+    const [, top] = tower(w, 2);
+    const d = doorOf(w, top!.recipientId);
+    const box = letterboxOf(w.level, top!.recipientId)!;
+    stand(w, box.x, d.y, box.z + 2.5);
+    throwFor(w, 0.4);
+    expect(top!.flying || top!.delivered).toBe(true);
+    wait(w, 3);
+    expect(top!.delivered).toBe(true);
+    expect(w.state.deliveries.at(-1)!.via).toBe('slot');
+
+    const w2 = await courierWorld('bruno');
+    setCourier(w2, 0, { courier: 'bruno', stamps: ['dumbwaiter'], skills: [], gear: [] });
+    const [, top2] = tower(w2, 2);
+    const d2 = doorOf(w2, top2!.recipientId);
+    stand(w2, d2.x + 1, d2.y, d2.z + 1);
+    tickAs(w2, 0);
+    expect(top2!.delivered).toBe(true);
+    expect(w2.state.deliveries.at(-1)!.via).toBe('pass');
+    expect(w2.state.players[0]!.scene).toBeNull();
+  });
+});
