@@ -6,6 +6,7 @@
 import { writeFileSync } from 'node:fs';
 import { beforeAll, it } from 'vitest';
 import { initPhysics } from '../../src/sim/physics';
+import { ranking } from './grid';
 import { playRound } from './roundBot';
 
 const COURIERS = ['ronja', 'bruno', 'siri', 'wilma', 'kai'];
@@ -15,6 +16,7 @@ const SEEDS = Number(process.env.BAL_SEEDS ?? 8);
 beforeAll(async () => { await initPhysics(); });
 
 it('favours: win rates with and without', async () => {
+  const rank = ranking();
   const rows: string[] = [];
   let worst = 0;
   for (const c of COURIERS) for (const lv of LEVELS) {
@@ -23,7 +25,7 @@ it('favours: win rates with and without', async () => {
       process.env.BAL_FAVOURS = mode;
       const r = { won: 0, favours: 0, days: 0 };
       for (let i = 0; i < SEEDS; i++) {
-        const rec = await playRound(c, lv, 'typical', 7100 + i);
+        const rec = await playRound(c, lv, 'typical', 1000 + i * 7919, rank); // the grid's seeds and ranking
         if (rec.ended === 'won') r.won++;
         for (const d of rec.days) { r.favours += d.favours ?? 0; r.days++; }
       }
