@@ -132,6 +132,12 @@ export interface Perks {
   chainLight: number; midas: number; overtime: number; penPal: number; unionCard: number;
   /** M21 favours: coins and Warmth per favour finished; added chance of a favour on days 2–4. */
   favourCoins: number; favourWarmth: number; favourChance: number;
+  /**
+   * M22 signature throws: Kai throws heavy one-person parcels (short); Ronja's post slot (a letterbox throw, m);
+   * Wilma's Fetch! (a pet catching a throw sets off); Bruno's heave (no drop damage, heavy parcels too, m);
+   * Siri's drop throw (thrown down from the air, landing at the recipient's feet).
+   */
+  heavyThrow: number; postSlot: number; fetchThrow: number; heave: number; dropThrow: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
@@ -145,6 +151,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   airDrop: 0, noSatchel: 0, highDive: 0, skyMail: 0, updraft: 0, airJumps: 1, expressLane: 0, hotPotato: 0, tailspin: 0, dashMul: 1,
   goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalGoodwill: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0,
   favourCoins: 0, favourWarmth: 0, favourChance: 0,
+  heavyThrow: 0, postSlot: 0, fetchThrow: 0, heave: 0, dropThrow: 0,
 };
 
 /**

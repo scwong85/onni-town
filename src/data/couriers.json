@@ -8,7 +8,7 @@
       "soft": "#fbe1e6",
       "icon": "📮",
       "blurb": "The all-rounder. Long chains and a satchel stuffed with small mail.",
-      "signature": "First-class: every 3rd link of a chain gets +1 star. The satchel holds 2.",
+      "signature": "First-class: every 3rd link of a chain gets +1 star. The satchel holds 2. Post slot: throw a letter or small parcel into its recipient's letterbox from up to 4 m, and if they're home it is delivered.",
       "drawback": "None. Her Stamps are steady rather than wild.",
       "kit": [
         "Umbrella glide",
@@ -54,7 +54,7 @@
       "soft": "#dcedfb",
       "icon": "⚾",
       "blurb": "The throw specialist. Mail goes in an arc, straight into waiting arms.",
-      "signature": "Air Mail: throw a parcel into its recipient's arms and it counts as delivered. 10 m or more is a Long shot.",
+      "signature": "Air Mail: throw a parcel into its recipient's arms and it counts as delivered. 10 m or more is a Long shot. Heavy parcels can be thrown too, a short way.",
       "drawback": "No hand cart: two-person parcels need a friend or a goat. Days on his own bring him a heavy parcel instead of a two-person one.",
       "kit": [
         "Postal Pigeon (throw +40%, catch +30%)",
@@ -104,8 +104,8 @@
       "soft": "#e2f2dc",
       "icon": "🐑",
       "blurb": "The pet tamer. A whole pack at her heels, sent off on errands of their own.",
-      "signature": "The Pack: four pets come along, and X / LB sends one off to deliver what it carries.",
-      "drawback": "No heavy parcels in her own hands, and she walks 10% slower. The goat carries heavy and two-person parcels for her, but walks them over at her side rather than going alone; she can also take the other end of a two-person parcel.",
+      "signature": "The Pack: four pets come along, and X / LB sends one off to deliver what it carries. Fetch!: throw a parcel to a pet and it sets off with it.",
+      "drawback": "No heavy parcels in her own hands, and she walks 10% slower. A pet back from an errand runs home to her before it can go again. The goat carries heavy and two-person parcels for her, but walks them over at her side rather than going alone; she can also take the other end of a two-person parcel.",
       "kit": [
         "a corgi and a goat",
         "the pet whistle"
@@ -160,8 +160,8 @@
       "soft": "#f8e6d4",
       "icon": "📦",
       "blurb": "The strong one. A tower of mail, the piano on his own, and never a slower step.",
-      "signature": "Tower Carry: stack 2 more parcels on the one in his hands. He pulls two-person parcels alone, and heavy ones don't slow him.",
-      "drawback": "No glide (the shop sells it). Throws reach 3 m. A dropped stack scatters.",
+      "signature": "Tower Carry: stack 2 more parcels on the one in his hands. He pulls two-person parcels alone, and heavy ones don't slow him. Heave: he throws any parcel, heavy ones too, up to 3 m over a fence or canal, and it lands unharmed.",
+      "drawback": "No glide (the shop sells it). Throws reach only 3 m. A dropped stack scatters.",
       "kit": [
         "Strong Arms"
       ],
@@ -214,7 +214,7 @@
       "soft": "#ebe4fb",
       "icon": "🪂",
       "blurb": "All movement. Rooftop to rooftop, and the mail dropped from above.",
-      "signature": "Drop-off: let go of a parcel in the air above its recipient, and it is delivered. Every movement skill from the start.",
+      "signature": "Drop-off: let go of a parcel in the air above its recipient, or throw it down to land at their feet, and it is delivered. A drop-off in the air gives back the gale dash and the double jump. Every movement skill from the start.",
       "drawback": "One parcel at a time: no satchel.",
       "kit": [
         "glide, double jump, wall kick, gale dash",

@@ -1,6 +1,6 @@
 # M22 — Courier play styles
 
-**Status: plan for review, revision 2 (2026-12-10).** Nothing is built yet. Revision 2:
+**Status: agreed 2026-12-10 (revision 2) with the recommended answers to every question in section 10.** Being built in the slices of section 11. Revision 2:
 - Every style now has a **cost** as well as its bonuses.
 - Every courier gets a **reason to throw**.
 - Express becomes **Rush**, Removals becomes **Bulldozer**, and Shepherd gets **pet jobs**.
@@ -35,8 +35,8 @@ Play-test feedback after M21:
 | Courier | Change |
 |---|---|
 | **Wilma** | A pet that delivers on an errand **runs back** at its trot speed. It counts as *returning* and takes no new parcel until it reaches her (within 3 m). Pets at heel (following her, not on an errand) may still hop back if left more than 18 m behind; returning pets never do. |
-| **Kai** | Heavy one-person parcels can be thrown at **40% of the normal range** (about 4–5 m), with a 50% slower charge. Air Mail works with them, but they never count as a Long shot. Two-person parcels still can't be thrown. |
-| **Siri** | **Air dash refresh:** a drop-off gives the gale dash back, and so does landing on a roof (any surface above 3 m). |
+| **Kai** | Heavy one-person parcels can be thrown **a short way** (15% of his range, about 4–5 m), with a 50% slower charge. Air Mail works with them, but they never count as a Long shot. Two-person parcels still can't be thrown. |
+| **Siri** | **Air refresh:** a drop-off made in the air gives back the gale dash *and* the double jump. (As built: the dash already came back on any landing, roofs included, so the roof rule added nothing; the double jump came instead.) |
 
 ## 2. The style system
 - **Styles come from the Stamps you collect** (no menu). Each courier Stamp is tagged with style `a` or `b` in `stamps.json`, and the card shows a badge with the style's name and colour.

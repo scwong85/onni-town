@@ -51,7 +51,7 @@ export interface DeliveryRecord {
   /** Rank test letter: whose test it was (-1 otherwise). */
   forPlayer: number;
   /** M18: handed over from afar: thrown (Air Mail), by a pet sent off, or let go from the air (a drop-off). */
-  via?: 'throw' | 'pet' | 'drop';
+  via?: 'throw' | 'pet' | 'drop' | 'slot';
   /** M18: how far it was thrown, how far it fell (metres), and which pet took it. */
   distance?: number;
   pet?: PetKind;
@@ -130,7 +130,7 @@ export interface SurpriseState { next: number; seal: boolean; live: LiveHappenin
 /** A courier's pet; `slot` tells a courier's pets apart (0 first; play test after M14: up to four each). */
 export interface PetState {
   owner: number; slot: number; kind: PetKind; pos: Vec3; vel: Vec3; facing: number; fetching: number;
-  /** M18: sent off to deliver this parcel (uid; -1: at heel). */
+  /** M18: sent off to deliver this parcel (uid; -1: at heel). M22: -2, running back to its courier afterwards. */
   errand?: number;
 }
 
@@ -241,7 +241,7 @@ const keptByPet = (s: { parcels: readonly { delivered: boolean; pet: boolean; pe
 export function petFor<Q extends { owner: number; slot?: number; kind: PetKind; errand?: number }>(
   state: { pets?: readonly Q[]; parcels: readonly { delivered: boolean; pet: boolean; petOf?: number; petSlot?: number }[] }, owner: number, defId: string, petCarry = 0,
 ): Q | undefined {
-  const room = (state.pets ?? []).filter((q) => q.owner === owner && (q.errand ?? -1) < 0 && keptByPet(state, { owner, slot: q.slot ?? 0 }) < carryOf(q.kind, petCarry));
+  const room = (state.pets ?? []).filter((q) => q.owner === owner && (q.errand ?? -1) === -1 && keptByPet(state, { owner, slot: q.slot ?? 0 }) < carryOf(q.kind, petCarry));
   return isGoatLoad(defId) ? room.find((q) => getPetDef(q.kind).duo) : room.find((q) => !getPetDef(q.kind).duo) ?? room[0];
 }
 
@@ -403,8 +403,9 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     }
 
     // Throw: charge while THROW is held, throw on release.
-    const throwable = held && isThrowable(held.defId);
-    if (throwable && throwHeld) p.throwCharge = Math.min(1, p.throwCharge + (dt / THROW.chargeTime) * p.perks.chargeRate);
+    const rule = held && !held.cart && !held.stack ? throwRule(held.defId, p.perks) : null;
+    const throwable = held && rule;
+    if (throwable && throwHeld) p.throwCharge = Math.min(1, p.throwCharge + (dt / THROW.chargeTime) * p.perks.chargeRate * rule.charge);
     if (throwable && throwReleased && !p.scene) throwParcel(world, p, held, now);
     if (!throwHeld || !throwable) p.throwCharge = 0;
 
@@ -486,6 +487,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     } else if (drop && held && act?.kind === 'deliver' && act.parcel === held && p.perks.airDrop && !p.grounded) {
       // A drop-off (M18 Siri): let go in the air above the recipient.
       deliver(world, p, held, act.npcId, now, 'drop');
+      if (held.delivered) refreshAir(p);
     } else if (drop && held) {
       release(s, held, p.id, active);
       scatter(world, p);
@@ -533,6 +535,12 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       // Air Mail (M18 Kai): it reached its recipient's arms.
       if (r === 'flying' && playing && thrower?.perks.airMail && airMailCaught(parcel, now.posOf(parcel.recipientId), thrower.perks.airMailReach)) {
         deliver(world, thrower, parcel, parcel.recipientId, now, 'throw');
+      } else if (r === 'flying' && playing && thrower && postSlotted(level, thrower, parcel, now)) {
+        deliver(world, thrower, parcel, parcel.recipientId, now, 'slot');
+      } else if (r === 'landed' && playing && thrower?.perks.dropThrow && parcel.airThrow && dropThrowLanded(parcel, now.posOf(parcel.recipientId))) {
+        parcel.flying = false;
+        deliver(world, thrower, parcel, parcel.recipientId, now, 'drop');
+        if (parcel.delivered && !thrower.grounded) refreshAir(thrower);
       } else if (r === 'landed') landUncaught(s, parcel);
       else if (r === 'lost') { resetParcel(parcel, THROW.lostDamage); s.events.push({ tick: s.tick, type: 'splash', parcelUid: parcel.uid }); }
     } else if (parcel.pet) {
@@ -583,8 +591,26 @@ function landUncaught(s: WorldState, parcel: ParcelState): void {
   parcel.flying = false;
   parcel.groundTime = 0;
   const thrower = s.players[parcel.thrownBy];
-  // Soft Hands (M18 Kai): what he throws lands softly.
-  if (getParcelDef(parcel.defId).traits.includes('fragile') && !thrower?.perks.softHands) damage(s, thrower, parcel, THROW.landingDamage);
+  // Soft Hands (M18 Kai): what he throws lands softly. Bruno's heave (M22) too.
+  if (getParcelDef(parcel.defId).traits.includes('fragile') && !thrower?.perks.softHands && !thrower?.perks.heave) damage(s, thrower, parcel, THROW.landingDamage);
+}
+
+/** M22 Ronja: a thrown parcel going into its recipient's letterbox, thrown from within reach, while they're home. */
+function postSlotted(level: Level, p: PlayerState, parcel: ParcelState, now: TownNow): boolean {
+  if (!p.perks.postSlot || !slotsIn(parcel.defId) || !parcel.from) return false;
+  const box = letterboxOf(level, parcel.recipientId);
+  if (!box || Math.hypot(parcel.pos.x - box.x, parcel.pos.y - box.y, parcel.pos.z - box.z) > LETTERBOX.reach) return false;
+  if (Math.hypot(parcel.from.x - box.x, parcel.from.z - box.z) > p.perks.postSlot + LETTERBOX.reach) return false;
+  return atHome(level, parcel.recipientId, now.posOf(parcel.recipientId));
+}
+
+/** M22 Siri: a drop-off made in the air gives back the gale dash and the double jump, to keep going roof to roof. */
+function refreshAir(p: PlayerState): void { p.dashUsed = false; p.airJumpUsed = false; p.airJumpCount = 0; }
+
+/** M22 Siri: a parcel thrown from the air that came down at its recipient's feet. */
+export const DROP_THROW = { reach: 1.5, drop: 1.5, aim: 8, speed: 12 } as const;
+function dropThrowLanded(parcel: ParcelState, at: Vec3): boolean {
+  return Math.hypot(parcel.pos.x - at.x, parcel.pos.z - at.z) <= DROP_THROW.reach && (parcel.from?.y ?? 0) - CAPSULE_CENTER_Y - at.y >= DROP_THROW.drop;
 }
 
 /** Where a recipient's arms are, for Air Mail aim (their chest, standing still). */
@@ -595,12 +621,21 @@ const chestOf = (at: Vec3): Vec3 => ({ x: at.x, y: at.y + CAPSULE_CENTER_Y + 0.3
  * Air Mail, toward the parcel's recipient; Bruno's throws are cut short at his cap.
  */
 export function throwVelocity(
-  p: { id: number; pos: Vec3; facing: number; throwCharge: number; perks: Pick<Perks, 'throwRange' | 'throwCap' | 'airMail'> },
-  mates: readonly { id: number; pos: Vec3; vel: Vec3 }[], recipient: Vec3 | null,
+  p: { id: number; pos: Vec3; facing: number; throwCharge: number; perks: Pick<Perks, 'throwRange' | 'throwCap' | 'airMail' | 'dropThrow'> },
+  mates: readonly { id: number; pos: Vec3; vel: Vec3 }[], recipient: Vec3 | null, rangeMul = 1, airborne = false,
 ): Vec3 {
+  // M22 Siri: from the air, a throw at a recipient below goes down at their feet, not up in an arc.
+  if (p.perks.dropThrow && airborne && recipient) {
+    const dx = recipient.x - p.pos.x, dz = recipient.z - p.pos.z, h = Math.hypot(dx, dz), dy = recipient.y - (p.pos.y + 0.1);
+    if (dy < -DROP_THROW.drop && h <= DROP_THROW.aim) {
+      const len = Math.hypot(dx, dy, dz) || 1;
+      return { x: (dx / len) * DROP_THROW.speed, y: (dy / len) * DROP_THROW.speed, z: (dz / len) * DROP_THROW.speed };
+    }
+  }
   const others = mates.filter((q) => q.id !== p.id).map((q) => ({ id: q.id, pos: q.pos, vel: q.vel }));
-  if (p.perks.airMail && recipient) others.push({ id: -1, pos: chestOf(recipient), vel: { x: 0, y: 0, z: 0 } });
-  const v = aimThrow(p, p.throwCharge, others, p.perks.throwRange);
+  // `recipient`: where the aim helps toward (Air Mail: their arms; M22 Ronja: the letterbox, already at its height).
+  if (recipient) others.push({ id: -1, pos: p.perks.airMail ? chestOf(recipient) : recipient, vel: { x: 0, y: 0, z: 0 } });
+  const v = aimThrow(p, p.throwCharge, others, p.perks.throwRange * rangeMul);
   if (p.perks.throwCap > 0) {
     // Range from about hand height (1.2 m above the landing): find the speed scale that lands at the cap.
     const g = THROW.gravity, h = Math.hypot(v.x, v.z);
@@ -616,7 +651,7 @@ export function throwVelocity(
 
 function throwParcel(world: World, p: PlayerState, parcel: ParcelState, now: TownNow): void {
   const s = world.state;
-  const v = throwVelocity(p, s.players.filter((q) => q.active), now.posOf(parcel.recipientId));
+  const v = throwVelocity(p, aimTargets(s, p), throwAim(world.level, p.perks, parcel, now, !p.grounded), throwRule(parcel.defId, p.perks)?.range ?? 1, !p.grounded);
   parcel.holder = null;
   parcel.flying = true;
   parcel.vel = v;
@@ -649,6 +684,57 @@ export const airMailCaught = (parcel: { pos: Vec3 }, at: Vec3, reach = 1): boole
   const dy = parcel.pos.y - at.y;
   return Math.hypot(parcel.pos.x - at.x, parcel.pos.z - at.z) <= AIR_MAIL.reach * reach && dy >= AIR_MAIL.low && dy <= AIR_MAIL.high;
 };
+
+/**
+ * M22: whether this courier can throw this parcel, and how: light parcels as ever; Kai's heavy one-person parcels a
+ * short way (`heavyThrow` of the range, charging half as fast); Bruno's heave takes heavy ones too (his 3 m cap).
+ * Two-person parcels are never thrown.
+ */
+export function throwRule(defId: string, k: Pick<Perks, 'heavyThrow' | 'heave'>): { range: number; charge: number } | null {
+  if (isThrowable(defId)) return { range: 1, charge: 1 };
+  if (isDuo(defId)) return null;
+  if (k.heave > 0) return { range: 1, charge: 1 };
+  if (k.heavyThrow > 0) return { range: k.heavyThrow, charge: 0.5 };
+  return null;
+}
+
+/** M22 Ronja: a letterbox beside each townsperson's home spot, at the height a letter goes in. */
+export function letterboxOf(level: Level, npcId: string): Vec3 | null {
+  const n = level.npcs.find((q) => q.id === npcId);
+  if (!n) return null;
+  const yaw = n.yaw ?? 0;
+  // A step to their right as they face out of the door, at chest height.
+  return { x: n.pos[0] + Math.cos(yaw) * LETTERBOX.side, y: n.pos[1] + LETTERBOX.height, z: n.pos[2] - Math.sin(yaw) * LETTERBOX.side };
+}
+export const LETTERBOX = { side: 1.1, height: 1.0, reach: 0.7, home: 6 } as const;
+
+/** Is this townsperson at home (near their home spot) now? Post slots only reach people who are in. */
+export const atHome = (level: Level, npcId: string, at: Vec3): boolean => {
+  const n = level.npcs.find((q) => q.id === npcId);
+  return Boolean(n) && Math.hypot(at.x - n!.pos[0], at.z - n!.pos[2]) <= LETTERBOX.home;
+};
+
+/** Can this parcel go through a letterbox (M22 Ronja)? Small mail that isn't alive. */
+export const slotsIn = (defId: string): boolean => { const d = getParcelDef(defId); return d.size === 'small' && !d.traits.includes('alive'); };
+
+/** Where a throw's aim helps toward: Kai the recipient, Ronja their letterbox (if they're home and it fits), Siri in the air their feet. */
+export function throwAim(
+  level: Level, k: Pick<Perks, 'airMail' | 'postSlot' | 'dropThrow'>, parcel: { defId: string; recipientId: string }, now: { posOf(id: string): Vec3 }, airborne = false,
+): Vec3 | null {
+  if (k.airMail) return now.posOf(parcel.recipientId);
+  if (k.dropThrow && airborne) return now.posOf(parcel.recipientId);
+  if (k.postSlot && slotsIn(parcel.defId) && atHome(level, parcel.recipientId, now.posOf(parcel.recipientId))) return letterboxOf(level, parcel.recipientId);
+  return null;
+}
+
+/** Who a throw can be aimed at: teammates, and (M22 Wilma, Fetch!) the courier's own pets at heel with room. */
+function aimTargets(s: WorldState, p: PlayerState): { id: number; pos: Vec3; vel: Vec3 }[] {
+  const out = s.players.filter((q) => q.active).map((q) => ({ id: q.id, pos: q.pos, vel: q.vel }));
+  if (p.perks.fetchThrow) {
+    for (const pet of s.pets) if (pet.owner === p.id && (pet.errand ?? -1) === -1) out.push({ id: 100 + pet.slot, pos: { ...pet.pos, y: pet.pos.y + 0.5 }, vel: pet.vel });
+  }
+  return out;
+}
 
 /** What this courier's rules add to `findInteraction` (M18). */
 const courierOpts = (s: WorldState, p: PlayerState) => courierOptsFor(p.perks, s, p.id, p.grounded);
@@ -689,7 +775,7 @@ function scatter(world: World, p: PlayerState): void {
 function sendPet(s: WorldState, p: PlayerState): void {
   // Play test after M19a: Send with a parcel in hand gives it to a free pet first, so one button does it.
   // (A pet already loaded and waiting goes first, as before.)
-  const loaded = s.pets.some((pet) => pet.owner === p.id && (pet.errand ?? -1) < 0
+  const loaded = s.pets.some((pet) => pet.owner === p.id && (pet.errand ?? -1) === -1
     && s.parcels.some((x) => !x.delivered && x.pet && (x.petOf ?? 0) === p.id && (x.petSlot ?? 0) === pet.slot && !isGoatLoad(x.defId)));
   const held = loaded ? undefined : s.parcels.find((x) => !x.delivered && x.holder === p.id && x.holder2 === null && !x.cart && !x.stack);
   // Play test after M20: heavy and two-person parcels ride on the goat but can't be sent off alone; Wilma walks them over.
@@ -702,7 +788,7 @@ function sendPet(s: WorldState, p: PlayerState): void {
     }
   }
   for (const pet of s.pets) {
-    if (pet.owner !== p.id || (pet.errand ?? -1) >= 0) continue;
+    if (pet.owner !== p.id || (pet.errand ?? -1) !== -1) continue;
     const q = s.parcels.find((x) => !x.delivered && x.pet && (x.petOf ?? 0) === p.id && (x.petSlot ?? 0) === pet.slot);
     if (!q || isGoatLoad(q.defId)) continue;
     pet.errand = q.uid;
@@ -810,6 +896,9 @@ const PET = { follow: 1.6, grab: 0.8, catchReach: 1.7, catchHeight: 2.6 } as con
 const PET_HEEL: readonly (readonly [number, number])[] = [[PET.follow, 0], [1.4, -1.1], [1.4, 1.1], [2.6, 0], [2.4, -1.6], [2.4, 1.6]];
 /** A pet sent off (M18) hurries a little, and hands over this close to its recipient. */
 const ERRAND_PACE = 1.15;
+/** M22: a pet back from an errand (`errand` = RETURNING) is home within this many metres of its courier. */
+export const RETURNING = -2;
+const PET_HOME = 3;
 const PARCEL_HANDOVER = 1.4;
 
 /**
@@ -826,7 +915,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   // On an errand (M18 Wilma): straight to the recipient, and the parcel is handed over on arrival.
   if ((pet.errand ?? -1) >= 0) {
     const q = s.parcels.find((x) => x.uid === pet.errand);
-    if (!q || q.delivered || !q.pet || q.petOf !== owner.id || (q.petSlot ?? 0) !== pet.slot) pet.errand = -1;
+    if (!q || q.delivered || !q.pet || q.petOf !== owner.id || (q.petSlot ?? 0) !== pet.slot) pet.errand = RETURNING;
     else {
       const at = now.posOf(q.recipientId);
       const dx = at.x - pet.pos.x, dz = at.z - pet.pos.z, d = Math.hypot(dx, dz);
@@ -834,9 +923,21 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
       pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
       pet.pos = { x: pet.pos.x + pet.vel.x * dt, y: pet.pos.y + (at.y - pet.pos.y) * Math.min(1, dt * 10), z: pet.pos.z + pet.vel.z * dt };
       if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
-      if (d <= PARCEL_HANDOVER) { deliver(world, owner, q, q.recipientId, now, 'pet'); if (q.delivered) pet.errand = -1; }
+      if (d <= PARCEL_HANDOVER) { deliver(world, owner, q, q.recipientId, now, 'pet'); if (q.delivered) pet.errand = RETURNING; }
       return;
     }
+  }
+  // M22 (play test after M21): back from an errand, the pet runs home to its courier; it never hops back, and it
+  // takes nothing new until it is there.
+  if (pet.errand === RETURNING) {
+    const f = feetOf(owner);
+    const dx = f.x - pet.pos.x, dz = f.z - pet.pos.z, d = Math.hypot(dx, dz);
+    if (d <= PET_HOME) { pet.errand = -1; pet.vel = { x: 0, y: 0, z: 0 }; return; }
+    const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE, d / dt);
+    pet.vel = { x: (dx / d) * speed, y: 0, z: (dz / d) * speed };
+    pet.pos = { x: pet.pos.x + pet.vel.x * dt, y: pet.pos.y + (f.y - pet.pos.y) * Math.min(1, dt * 10), z: pet.pos.z + pet.vel.z * dt };
+    pet.facing = Math.atan2(dx, dz);
+    return;
   }
   // Herding (M18 Wilma): loose parcels lying near her are fetched too, not only what was thrown.
   if ((def.fetch || owner.perks.herding) && pet.fetching < 0 && carrying < (def.fetch ? 1 : cap)) {
@@ -847,12 +948,18 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
       Math.hypot(q.pos.x - owner.pos.x, q.pos.z - owner.pos.z) < 25);
     if (stray) pet.fetching = stray.uid;
   }
-  if (def.catches && carrying < cap) {
-    const ball = s.parcels.find((q) => q.flying && !q.delivered && q.thrownBy === owner.id && s.tick - q.thrownTick > TICK_RATE * 0.15 &&
+  // M22 Wilma, Fetch!: any of her pets catches what she throws to it, like the pelican, and sets off with it.
+  if ((def.catches || owner.perks.fetchThrow) && carrying < cap) {
+    const ball = s.parcels.find((q) => q.flying && !q.delivered && q.thrownBy === owner.id && s.tick - q.thrownTick > TICK_RATE * 0.15 && (def.catches || petTakes(q.defId, Boolean(def.duo))) &&
       Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= PET.catchReach && q.pos.y - pet.pos.y < PET.catchHeight && q.pos.y >= pet.pos.y - 0.2);
     if (ball) {
       ball.flying = false; ball.vel = { x: 0, y: 0, z: 0 }; ball.pet = true; ball.petOf = owner.id; ball.petSlot = pet.slot; ball.groundTime = 0;
       s.events.push({ tick: s.tick, type: 'petCatch', parcelUid: ball.uid, owner: owner.id });
+      if (owner.perks.fetchThrow && owner.perks.petSend && !isGoatLoad(ball.defId) && s.plan.parcels[ball.uid]) {
+        pet.errand = ball.uid;
+        pet.fetching = -1;
+        s.events.push({ tick: s.tick, type: 'petSend', playerId: owner.id, parcelUid: ball.uid, slot: pet.slot });
+      }
     }
   }
   const goal = s.parcels.find((q) => q.uid === pet.fetching);
@@ -889,7 +996,7 @@ export function keeperRoom(
 ): { petOwner: boolean; petRoom: number; petDuo: boolean; bagRoom: number; kind: PetKind | null } {
   // A pet out on an errand (M18) takes nothing new until it is back.
   const mine = (state.pets ?? []).filter((q) => q.owner === id);
-  const free = mine.map((q) => ({ def: getPetDef(q.kind), room: (q.errand ?? -1) >= 0 ? 0 : Math.max(0, carryOf(q.kind, petCarry) - keptByPet(state, { owner: id, slot: q.slot ?? 0 })) }));
+  const free = mine.map((q) => ({ def: getPetDef(q.kind), room: (q.errand ?? -1) !== -1 ? 0 : Math.max(0, carryOf(q.kind, petCarry) - keptByPet(state, { owner: id, slot: q.slot ?? 0 })) }));
   const bag = state.parcels.filter((q) => !q.delivered && q.bag && !q.stack && (q.petOf ?? 0) === id).length;
   // Which pet the prompt names: the first one with room (for a small parcel), else the first.
   const named = free.find((f) => f.room > 0 && !f.def.duo) ?? free.find((f) => f.room > 0) ?? free[0];
@@ -975,6 +1082,7 @@ export function flourishesFor(d: {
   if (d.longShot) out.push('longshot');
   if (d.via === 'pet') out.push('goodpet');
   if (d.via === 'drop') out.push('above');
+  if (d.via === 'slot') out.push('letterbox');
   return out.filter((id) => FLOURISH_IDS.includes(id));
 }
 
@@ -1026,7 +1134,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const roundMul = R ? TIER_TIPS[s.plan.parcels[parcel.uid]?.tier ?? 1]! * (R.tipMul ?? 1) * (1 + k.bulkRate * carried) * (1 + k.goldStandard * mine.filter((d) => d.stars === 3).length) : 1;
   // M18 courier tips: big mail, Bruno's stack, a pet's errand, a drop-off, a trick shot, a long shot.
   const big = def.size === 'large' || def.size === 'duo' || def.traits.includes('heavy');
-  const longShot = via === 'throw' && distance >= LONG_SHOT;
+  // M22: Kai's heavy throws are short, never a Long shot.
+  const longShot = via === 'throw' && distance >= LONG_SHOT && !def.traits.includes('heavy');
   const courierMul = (big && k.bigMail ? 2 : 1) * (1 + k.forklift * stackedBy(s, p.id)) * (via === 'pet' ? 1 + k.errandTip : 1) *
     (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1);
   const plain = stars * REWARDS.tipPerStar * k.tips * (s.plan.event === 'market' ? 1.5 : 1) * roundMul * courierMul;

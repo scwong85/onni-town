@@ -4,7 +4,7 @@ import { renderParcelStrips } from './parcelshots';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
-import { HANDOVER_RADIUS, perksOf, throwVelocity, type WorldEvent } from '../sim/world';
+import { HANDOVER_RADIUS, letterboxOf, perksOf, throwAim, throwRule, throwVelocity, type WorldEvent } from '../sim/world';
 import { THROW } from '../sim/flight';
 import { createDressing } from './dressing';
 import { dayFraction } from '../sim/day';
@@ -155,6 +155,22 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       hold: null as { x: number; y: number; z: number } | null, last: null as { x: number; y: number; z: number } | null,
     };
   });
+  // M22 (Ronja's post slot): a letterbox on a post beside each townsperson's home spot.
+  {
+    const spots = level.npcs.map((n) => ({ at: letterboxOf(level, n.id)!, yaw: n.yaw ?? 0 })).filter((q) => q.at);
+    const post = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 1, 0.08), new THREE.MeshLambertMaterial({ color: '#6b4a32' }), spots.length);
+    const box = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 0.26, 0.22), new THREE.MeshLambertMaterial({ color: '#c8463c' }), spots.length);
+    const slot = new THREE.InstancedMesh(new THREE.BoxGeometry(0.2, 0.03, 0.02), new THREE.MeshBasicMaterial({ color: '#2a1a14' }), spots.length);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
+    spots.forEach(({ at, yaw }, i) => {
+      q.setFromAxisAngle(up, yaw);
+      post.setMatrixAt(i, m.compose(new THREE.Vector3(at.x, at.y - 0.6, at.z), q, one));
+      box.setMatrixAt(i, m.compose(new THREE.Vector3(at.x, at.y, at.z), q, one));
+      const f = new THREE.Vector3(Math.sin(yaw) * 0.115, 0.04, Math.cos(yaw) * 0.115);
+      slot.setMatrixAt(i, m.compose(new THREE.Vector3(at.x + f.x, at.y + f.y, at.z + f.z), q, one));
+    });
+    for (const mesh of [post, box, slot]) { mesh.castShadow = true; scene.add(mesh); }
+  }
   const labels = new Labels(scene);
   const dressing = createDressing(scene, kit, opts.assets);
 
@@ -446,10 +462,16 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       if (aimer && aimer.throwCharge > 0 && aimer.courier) {
         const perks = perksOf(state.shared, aimer);
         const held = state.parcels.find((q) => !q.delivered && q.holder === aimer.id && q.holder2 === null && !q.cart);
-        if (perks.airMail && held) {
-          const npc = npcs.find((n) => n.def.id === held.recipientId);
-          const at = npc ? (npc.pose ?? { x: npc.def.pos[0], y: npc.def.pos[1], z: npc.def.pos[2] }) : null;
-          const v = throwVelocity({ ...aimer, perks }, state.players.map((q) => ({ id: q.id, pos: q.pos, vel: q.vel })), at);
+        // The aim arc (M18 Kai; M22: every courier's own throw).
+        const ownThrow = perks.airMail || perks.postSlot || perks.heave || perks.dropThrow || perks.fetchThrow;
+        const rule = held ? throwRule(held.defId, perks) : null;
+        if (ownThrow && held && rule) {
+          const posOf = (id: string) => { const n = npcs.find((q) => q.def.id === id); return n ? (n.pose ?? { x: n.def.pos[0], y: n.def.pos[1], z: n.def.pos[2] }) : { x: 0, y: -999, z: 0 }; };
+          const airborne = aimer.mode !== 'grounded' && aimer.mode !== 'sledding';
+          const at = throwAim(level, perks, held, { posOf }, airborne);
+          const mates = state.players.map((q) => ({ id: q.id, pos: q.pos, vel: q.vel }));
+          if (perks.fetchThrow) for (const pet of state.pets ?? []) if (pet.owner === aimer.id && (pet.errand ?? -1) === -1) mates.push({ id: 100 + (pet.slot ?? 0), pos: { ...pet.pos, y: pet.pos.y + 0.5 }, vel: { x: 0, y: 0, z: 0 } });
+          const v = throwVelocity({ ...aimer, perks }, mates, at, rule.range, airborne);
           const from = positions[me] ?? aimer.pos;
           let x = from.x + Math.sin(aimer.facing) * 0.6, y = from.y + 0.1, z = from.z + Math.cos(aimer.facing) * 0.6, vy = v.y;
           const step = 0.07;

@@ -3,6 +3,7 @@ import type { Server } from 'node:http';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { build, preview } from 'vite';
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest';
+import parcelsJson from '../../src/data/parcels.json';
 
 const SHOTS = process.env.E2E_SHOTS; // optional dir for screenshots
 const THROTTLE = Number(process.env.E2E_CPU_THROTTLE) || 1;
@@ -2137,6 +2138,52 @@ describe('M21: favours', () => {
     const rec = await page.evaluate(() => (window as any).__onni.world.state.questLog[0]);
     expect(rec).toMatchObject({ questId: 'aino_glasses', warmth: 12 });
     await snap(page, '173-favour-done');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
+describe('M22: every courier\'s throw', () => {
+  it('Ronja sees the letterbox and the post-slot prompt, and a letter thrown into it is delivered through the letterbox', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3`);
+    await page.click('#new-run');
+    await page.fill('#run-seed', '4004');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-0');
+    await page.waitForSelector('#briefing');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world?.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round);
+    // A small parcel for someone at home: into her hands, and stand 3 m out from their letterbox, facing it.
+    const small = (parcelsJson as { id: string; size: string; traits: string[] }[]).filter((d) => d.size === 'small' && !d.traits.includes('alive')).map((d) => d.id);
+    const t = await page.evaluate((small) => {
+      const o = (window as any).__onni, s = o.world.state;
+      const folk = o.folk() as { id: string; x: number; z: number }[];
+      const homeOf = (id: string) => o.level.npcs.find((n: any) => n.id === id);
+      const q = s.parcels.find((x: any) => !x.delivered && x.holder === null && small.includes(x.defId)
+        && (() => { const f = folk.find((p) => p.id === x.recipientId), h = homeOf(x.recipientId); return f && h && Math.hypot(f.x - h.pos[0], f.z - h.pos[2]) < 2; })());
+      if (!q) return null;
+      q.holder = 0; q.withSender = false;
+      const box = o.letterbox(q.recipientId), h = homeOf(q.recipientId);
+      const yaw = h.yaw ?? 0;
+      return { uid: q.uid, box, at: { x: box.x + Math.sin(yaw) * 3, z: box.z + Math.cos(yaw) * 3 }, facing: yaw + Math.PI };
+    }, small);
+    expect(t).not.toBeNull();
+    await page.evaluate((t) => { const o = (window as any).__onni; o.teleport(t.at.x, t.box.y + 1, t.at.z); o.world.state.players[0].facing = t.facing; }, t!);
+    await page.waitForTimeout(500);
+    expect(await page.textContent('#prompt')).toContain('Post slot');
+    await snap(page, '180-post-slot');
+    // A short throw (left mouse) at the letterbox.
+    await page.evaluate((t) => { (window as any).__onni.world.state.players[0].facing = t.facing; }, t!);
+    await page.mouse.move(640, 360);
+    await page.mouse.down();
+    await page.waitForTimeout(250);
+    await page.mouse.up();
+    await page.waitForFunction((uid) => (window as any).__onni.world.state.parcels.find((x: any) => x.uid === uid).delivered, t!.uid, { timeout: 4000 });
+    const rec = await page.evaluate(() => (window as any).__onni.world.state.deliveries.at(-1));
+    expect(rec.via).toBe('slot');
+    expect(rec.flourishes).toContain('letterbox');
+    await snap(page, '181-through-the-letterbox');
     expect(errors).toEqual([]);
     await page.close();
   });

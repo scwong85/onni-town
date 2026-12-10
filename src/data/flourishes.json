@@ -10,6 +10,7 @@
     { "id": "golden", "text": "Golden hour!" },
     { "id": "longshot", "text": "Long shot!" },
     { "id": "goodpet", "text": "Good dog!", "textOther": "Good {pet}!" },
-    { "id": "above", "text": "Special delivery from above!" }
+    { "id": "above", "text": "Special delivery from above!" },
+    { "id": "letterbox", "text": "Through the letterbox!" }
   ]
 }

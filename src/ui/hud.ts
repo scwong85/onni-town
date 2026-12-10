@@ -6,13 +6,13 @@ import type { Device } from '../input';
 import { getNpcDef, getPetDef, reactionLines, shopDefs } from '../sim/content';
 import { dayFraction, isGoldenHour } from '../sim/day';
 import { level } from '../sim/level';
-import { findInteraction, recipientName } from '../sim/parcels';
+import { findInteraction, petTakes, recipientName } from '../sim/parcels';
 import type { ViewState } from '../sim/view';
 import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
 import { EVENT_INFO, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
 import { activeSynergies, combosIn, getStampDef, perksFor } from '../sim/stamps';
-import { awaitingReply, chainMultiplier, CHAIN_SECONDS, courierOptsFor, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, townNow, type WorldEvent } from '../sim/world';
+import { atHome, awaitingReply, chainMultiplier, CHAIN_SECONDS, courierOptsFor, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -480,11 +480,17 @@ export class Hud {
         const how = held.cart ? `On your cart: no jumping · ${glyph(device, 'drop')} to unload`
           : isDuo(held.defId) && (held.holder === null || held.holder2 === null) ? `Waiting for a partner to grab the other end · ${glyph(device, 'drop')} to let go`
           : isDuo(held.defId) ? `Walk the same way together · ${glyph(device, 'drop')} to drop`
-          : `${glyph(device, 'drop')} to drop${isThrowable(held.defId) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}`;
+          : `${glyph(device, 'drop')} to drop${throwRule(held.defId, perks) ? ` · hold ${glyph(device, 'throw')} to throw` : ''}`;
         // The couriers' own ways (M18).
-        const own = perks.airMail && isThrowable(held.defId) && !held.cart && !isDuo(held.defId) ? ` · <b class="own">Air Mail</b>: throw it into ${npc.name}'s arms`
-          : perks.airDrop && !held.cart && held.holder2 === null ? ` · <b class="own">Drop-off</b>: let go (${glyph(device, 'drop')}) in the air over ${npc.name}`
-          : perks.stack > 0 && stackedBy(state, localId) > 0 ? ` · <b class="own">${stackedBy(state, localId)} stacked on top</b>` : '';
+        const free = !held.cart && held.holder2 === null && !isDuo(held.defId);
+        const home = atHome(level, npc.id, pose);
+        const own = perks.airMail && free && throwRule(held.defId, perks) ? ` · <b class="own">Air Mail</b>: throw it into ${npc.name}'s arms${isThrowable(held.defId) ? '' : ' (heavy: a short throw)'}`
+          : perks.airDrop && free ? ` · <b class="own">Drop-off</b>: let go (${glyph(device, 'drop')}) in the air over ${npc.name}, or throw it down at their feet`
+          // M22: everyone's own throw.
+          : perks.postSlot && free && slotsIn(held.defId) ? ` · <b class="own">Post slot</b>: ${home ? `throw it into ${npc.name}'s letterbox` : `${npc.name} is out; their letterbox waits at home`}`
+          : perks.fetchThrow && free && petTakes(held.defId, true) ? ` · <b class="own">Fetch!</b>: throw it to a pet and it sets off`
+          : perks.stack > 0 && stackedBy(state, localId) > 0 ? ` · <b class="own">${stackedBy(state, localId)} stacked on top</b>`
+          : perks.heave && free ? ` · <b class="own">Heave</b>: throw it over a fence or canal; it lands unharmed` : '';
         html = `${getParcelDef(held.defId).name}${dueTxt} for ${forWhom}${secret}<br><span class="muted">${how}${own}${ask}</span>`;
       }
       else if (p.boosting) html = 'Boosting: a friend can jump from here';

@@ -13,7 +13,7 @@ import {
 } from '../src/sim/round';
 import { getStampDef, roundPerks, roundPool, stampDefs } from '../src/sim/stamps';
 import { CHALLENGES } from '../src/sim/surprises';
-import { challengeDone, createWorld, LONG_SHOT, setCourier, teleportPlayer, TICK_RATE, type World } from '../src/sim/world';
+import { challengeDone, createWorld, LONG_SHOT, RETURNING, setCourier, teleportPlayer, TICK_RATE, type World } from '../src/sim/world';
 import { botDeliver, tickAs } from './bots';
 
 beforeAll(async () => { await initPhysics(); });
@@ -197,6 +197,9 @@ describe('M18 Wilma: the pack', () => {
     expect(rec.flourishes).toContain('goodpet');
     expect(w.state.players[0]!.scene).toBeNull();
     expect(w.state.players[0]!.chainEnds).toBe(-1);
+    // M22: it runs back afterwards, and is at heel again once it reaches her.
+    expect(pet.errand).toBe(RETURNING);
+    for (let i = 0; i < 60 * TICK_RATE && pet.errand !== -1; i++) tickAs(w, 0);
     expect(pet.errand).toBe(-1);
   });
 
