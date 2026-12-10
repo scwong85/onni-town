@@ -167,6 +167,8 @@ export interface PlanOptions {
   /** Who brings which pet today (M13). Omitted: a solo courier brings `petKind` (default the seal pup), as before M13. */
   pets?: readonly DayPet[];
   petKind?: PetKind;
+  /** A solo courier with no hand cart (Kai): no two-person parcels; a heavy one-person parcel takes the dawn one's place. */
+  noDuo?: boolean;
   /** A round day (M17): every district reachable, mail focused on the card's districts, tiers by day. */
   round?: RoundDay;
 }
@@ -304,7 +306,11 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   };
   const duoCount = R ? (R.day >= 2 && duos.length && !R.onlyTrait && !R.onlyParcels ? 1 : 0) : scale.duo;
   const total = R ? R.dawn : scale.parcels;
-  for (let i = 0; i < duoCount; i++) add(draw(duos), () => duoSpots[di++ % duoSpots.length]!);
+  const heavies = singles.filter((d) => d.traits.includes('heavy'));
+  for (let i = 0; i < duoCount; i++) {
+    if (o.noDuo && heavies.length) add(draw(heavies), () => spots[si++ % spots.length]!);
+    else if (!o.noDuo) add(draw(duos), () => duoSpots[di++ % duoSpots.length]!);
+  }
   for (let i = 0; i < total - duoCount; i++) add(draw(singles), () => spots[si++ % spots.length]!);
   // Round surprises (M17b), drawn after everything above so they never change the dawn mail.
   let surprises: DayPlan['surprises'];
@@ -365,7 +371,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     pets: o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : [],
     open, shortcuts,
     schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
-    stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined),
+    stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined, Boolean(o.noDuo)),
     mailTarget: R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
     ...(R ? { round: { ...R, focus: [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
     ...(surprises ? { surprises } : {}),
@@ -381,6 +387,7 @@ function planStream(
   placements: ReadonlyMap<string, { handoff?: readonly (readonly number[])[] }>, homes: ReadonlyMap<string, readonly number[]>,
   /** Round days (M17): focused recipients, tier weights and the share of mail with a due time. */
   r?: { focus: readonly string[]; weightOf: (d: ParcelDef) => number; dueShare: number; dueMul?: number },
+  noDuo = false,
 ): PlannedParcel[] {
   const regionOf = (id: string | undefined) => { const h = homes.get(id ?? 'halla_post'); return h ? regionAt(h[0]!, h[2]!) : null; };
   const rng = mulberry32(hashSeed(seed, 0x57e4));
@@ -391,7 +398,7 @@ function planStream(
   for (let i = 0; i < n; i++) {
     const w = r?.weightOf ?? ((x: ParcelDef) => x.weight);
     let d = pickWeighted(rng, pool, (x) => w(x) * (x.size === 'duo' ? 0.4 : 1));
-    if (d.size === 'duo' && players === 1 && rng() < 0.5 && pool.some((x) => x.size !== 'duo')) d = pickWeighted(rng, pool.filter((x) => x.size !== 'duo'), w);
+    if (d.size === 'duo' && players === 1 && (noDuo || rng() < 0.5) && pool.some((x) => x.size !== 'duo')) d = pickWeighted(rng, pool.filter((x) => x.size !== 'duo'), w);
     // From its usual senders when one is in town, else anyone (or the mail boat, a third of the time).
     const usual = (d.senders ?? []).filter((id) => senders.includes(id));
     const from = usual.length && rng() < 0.7 ? usual[Math.floor(rng() * usual.length)]! : rng() < 0.33 ? undefined : senders[Math.floor(rng() * senders.length)];

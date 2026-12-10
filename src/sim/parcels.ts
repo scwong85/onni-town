@@ -196,7 +196,7 @@ export interface InteractOpts {
   /** M18 Bruno: room left on the stack, and two-person parcels alone (no cart). */
   stackRoom?: number;
   duoSolo?: boolean;
-  /** M18 Kai: no hand cart (no two-person parcel alone). Wilma: no heavy parcels in her own hands. */
+  /** M18 Kai: no hand cart (no two-person parcel alone). Wilma: no heavy parcels in her own hands (she can join a carry). */
   noCart?: boolean;
   noHeavy?: boolean;
   /** M18 Siri: in the air, a parcel can be let go over its recipient (`airborne`: not on the ground now). */
@@ -340,9 +340,10 @@ export function findInteraction<P extends ViewParcel>(
     if (d <= THROW.catchRadius * reach && Math.abs(dy) <= THROW.catchHeight && d < bestD) { best = pr; bestD = d; }
   }
   if (best) return { kind: 'catch', parcel: best };
-  // Join the second end of a two-person parcel someone else has lifted.
+  // Join the second end of a two-person parcel someone else has lifted (Wilma too: sharing the load is not lifting
+  // it alone, play test after M20).
   for (const pr of parcels) {
-    if (pr.delivered || pr.flying || !isDuo(pr.defId) || pr.holder === null || pr.holder2 !== null || pr.holder === p.id || opts.noHeavy) continue;
+    if (pr.delivered || pr.flying || !isDuo(pr.defId) || pr.holder === null || pr.holder2 !== null || pr.holder === p.id) continue;
     const d = horizontal(feet, pr.pos);
     if (d <= PARCEL.joinRadius && Math.abs(feet.y - pr.pos.y) < 1.5 && d < bestD) { best = pr; bestD = d; }
   }
