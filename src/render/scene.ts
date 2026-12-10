@@ -661,6 +661,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const q = state.parcels.find((x) => x.uid === pet.errand);
         labels.show(`errand-${pet.owner}-${pet.slot ?? 0}`, { x: pet.pos.x, y: pet.pos.y + 1.1, z: pet.pos.z }, '📨', q ? getNpcDef(q.recipientId).name : '', 'to', tagBob);
       }
+      // The pet leading Wilma's herd (M22 Shepherd: Send picks it): a little star over it.
+      const herd = aimer?.courier === 'wilma' ? perksOf(state.shared, aimer) : null;
+      if (aimer && herd?.noSend && herd.petJobs) {
+        const lead = (state.pets ?? []).find((q) => q.owner === localId && (q.slot ?? 0) === (aimer.lead ?? 0) && (q.errand ?? -1) === -1);
+        if (lead) labels.show(`lead-${localId}`, { x: lead.pos.x, y: lead.pos.y + 1, z: lead.pos.z }, '★', 'lead', 'plain', tagBob);
+      }
       // Spots to visit for a quest: hidden once reached; a little tag from afar so they can be found.
       const wanted = new Set(visitSpots.map((sp) => sp.key));
       for (const [k, o] of spotViews) if (!wanted.has(k)) o.visible = false;

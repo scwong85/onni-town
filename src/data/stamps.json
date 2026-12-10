@@ -1198,11 +1198,16 @@
     {
       "id": "wilma_signature",
       "name": "The Pack",
-      "blurb": "Four pets come along. X / LB sends a pet off to deliver what it carries; it runs back afterwards. Fetch!: throw a parcel to a pet and it sets off with it. No heavy parcels in your own hands; walk 10% slower.",
+      "blurb": "Four pets come along. X / LB sends a pet off to deliver what it carries; it runs back afterwards. Fetch!: throw a parcel to a pet and it sets off with it. Pets at heel do a job: the corgi lends reach, the goat keeps parcels warm, the pelican stretches your chain, the cat stretches due times, the seal carries heavy for you; the lead pet does it twice as well. No heavy parcels in your own hands; walk 10% slower.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
       "effects": [
+        {
+          "stat": "petJobs",
+          "op": "flag",
+          "value": 1
+        },
         {
           "stat": "fetchThrow",
           "op": "flag",
@@ -1976,6 +1981,186 @@
       "needs": "petSend",
       "art": {
         "glyph": "sheepdog_trials"
+      }
+    },
+    {
+      "id": "long_leash",
+      "name": "Long Leash",
+      "blurb": "Your pets catch thrown parcels from 50% further away.",
+      "rarity": "common",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "longLeash",
+          "op": "add",
+          "value": 0.5
+        }
+      ],
+      "style": "a",
+      "courier": "wilma",
+      "art": {
+        "glyph": "long_leash"
+      }
+    },
+    {
+      "id": "recall_whistle",
+      "name": "Recall Whistle",
+      "blurb": "Pets run home from an errand 50% faster.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "petSend",
+      "effects": [
+        {
+          "stat": "recall",
+          "op": "add",
+          "value": 0.5
+        }
+      ],
+      "style": "a",
+      "courier": "wilma",
+      "art": {
+        "glyph": "recall_whistle"
+      }
+    },
+    {
+      "id": "relay",
+      "name": "Relay",
+      "blurb": "A pet on its way home picks up a parcel waiting within 2.5 m of its path and brings it to you.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "needs": "petSend",
+      "effects": [
+        {
+          "stat": "relay",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "wilma",
+      "art": {
+        "glyph": "relay"
+      }
+    },
+    {
+      "id": "courier_dogs",
+      "name": "Courier Dogs",
+      "blurb": "Your chain does not run down while a pet is out on an errand.",
+      "rarity": "rare",
+      "tags": [
+        "social",
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "petSend",
+      "effects": [
+        {
+          "stat": "courierDogs",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "wilma",
+      "art": {
+        "glyph": "courier_dogs"
+      }
+    },
+    {
+      "id": "toss_to_the_lead",
+      "name": "Toss to the Lead",
+      "blurb": "Your lead pet hands over what it carries as it walks past the recipient.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "tossLead",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "wilma",
+      "art": {
+        "glyph": "toss_to_the_lead"
+      }
+    },
+    {
+      "id": "flock",
+      "name": "Flock",
+      "blurb": "Walk 10% faster.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "walk",
+          "op": "mul",
+          "value": 1.1
+        }
+      ],
+      "style": "b",
+      "courier": "wilma",
+      "art": {
+        "glyph": "flock"
+      }
+    },
+    {
+      "id": "bellwether",
+      "name": "Bellwether",
+      "blurb": "Heavy parcels no longer slow you down (with the seal at heel).",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "shoulder",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "wilma",
+      "art": {
+        "glyph": "bellwether"
+      }
+    },
+    {
+      "id": "shepherds_crook",
+      "name": "Shepherd’s Crook",
+      "blurb": "Every pet at heel does its job as well as the lead.",
+      "rarity": "rare",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "crook",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "wilma",
+      "art": {
+        "glyph": "shepherds_crook"
       }
     },
     {
@@ -3443,6 +3628,7 @@
       "pitch_perfect"
     ],
     "wilma": [
+      "shepherds_crook",
       "sheepdog_trials"
     ],
     "bruno": [
@@ -3642,6 +3828,16 @@
             "value": 0.75
           }
         ]
+      },
+      "capstone": {
+        "blurb": "A pet that delivers for 3 stars runs home at double speed.",
+        "effects": [
+          {
+            "stat": "errandFast",
+            "op": "flag",
+            "value": 1
+          }
+        ]
       }
     },
     {
@@ -3652,10 +3848,10 @@
       "blurb": "The whole herd walks with her.",
       "starter": "woolly_socks",
       "bonus": {
-        "blurb": "Every pet carries one more.",
+        "blurb": "+1 Warmth on every parcel carried to its door on a pet's back.",
         "effects": [
           {
-            "stat": "petCarry",
+            "stat": "petBackWarmth",
             "op": "add",
             "value": 1
           }
@@ -3667,6 +3863,16 @@
           {
             "stat": "noSend",
             "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "capstone": {
+        "blurb": "Your chain lasts 1 s longer for every pet at heel.",
+        "effects": [
+          {
+            "stat": "heelChain",
+            "op": "add",
             "value": 1
           }
         ]

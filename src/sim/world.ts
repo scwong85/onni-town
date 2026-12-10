@@ -112,6 +112,8 @@ export type WorldEvent =
   | { tick: number; type: 'scatter'; playerId: number; count: number }
   /** M22 Bruno barged through a crate stack, a stall or a barrier (`id`: the breakable box). */
   | { tick: number; type: 'smash'; playerId: number; id: string; pos: Vec3 }
+  /** M22 Wilma (Shepherd): a new pet leads the herd. */
+  | { tick: number; type: 'lead'; playerId: number; slot: number }
   | { tick: number; type: 'challenge'; playerId: number; parcelUid: number; done: boolean };
 
 /** Friendship earned outside deliveries (M11): chatting, a kind reply, a parcel handed over in person. */
@@ -136,6 +138,8 @@ export interface PetState {
   owner: number; slot: number; kind: PetKind; pos: Vec3; vel: Vec3; facing: number; fetching: number;
   /** M18: sent off to deliver this parcel (uid; -1: at heel). M22: -2, running back to its courier afterwards. */
   errand?: number;
+  /** M22 Dispatcher's capstone: back from a 3-star errand, it runs home at double speed. */
+  fast?: boolean;
 }
 
 /** Plain data the renderer and UI read. No engine objects. Events are append-only. */
@@ -397,6 +401,13 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     } else if (playing && skip && !choosing && p.courier) eatSnack(s, p, 0); // D-pad down with no offer: the first pocket
     if (playing && snack && !p.scene) eatSnack(s, p, raw.target ?? 0);
     if (playing && send && !p.scene && p.perks.petSend && !p.perks.noSend) sendPet(s, p);
+    // Shepherd (M22 Wilma): with Send off, Send picks the next pet to lead the herd.
+    else if (playing && send && !p.scene && p.perks.petJobs && p.perks.noSend) {
+      const slots = s.pets.filter((q) => q.owner === p.id).map((q) => q.slot).sort((a, b) => a - b);
+      if (slots.length) { p.lead = slots[(slots.indexOf(p.lead) + 1) % slots.length]!; s.events.push({ tick: s.tick, type: 'lead', playerId: p.id, slot: p.lead }); }
+    }
+    // Courier Dogs (M22 Wilma): the chain doesn't run down while one of her pets is out on an errand.
+    if (p.perks.courierDogs && p.chainEnds >= 0 && s.tick <= p.chainEnds && s.pets.some((q) => q.owner === p.id && (q.errand ?? -1) >= 0)) p.chainEnds += 1;
     // The chain breaks once its time has run out (M17: the time is per courier).
     if (p.chainEnds >= 0 && s.tick > p.chainEnds) {
       p.chainEnds = -1;
@@ -459,7 +470,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       reach: p.perks.catchReach, petOwner: room.petOwner, npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
       petRoom: room.petRoom, petDuo: room.petDuo,
       bagRoom: Math.max(0, p.perks.satchel - keptBy(s, p.id, 'bag')), shops: openShops(s.plan), stops: openStops(s.plan, level),
-      bagMedium: p.perks.envelope > 0, deliverReach: p.perks.reach,
+      bagMedium: p.perks.envelope > 0, deliverReach: p.perks.reach + JOB.corgiReach * jobOf(s, p, 'corgi'),
       ...courierOpts(s, p),
     });
     const hadScene = p.scene !== null;
@@ -573,7 +584,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const flask = holder?.perks.flask && parcel.holder === holder.id && !parcel.bag && !parcel.pet ? 0 : 1;
     // The priority pouch (M22 Ronja): nothing drifts in it.
     const pouch = parcel.bag && parcel.pouch ? 0 : 1;
-    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * (s.plan.round?.driftMul ?? 1));
+    // The goat at heel (M22 Wilma's pet jobs): her parcels, in hand, satchel or on a pet, drift less.
+    const keeper = holder ?? (parcel.pet ? s.players[parcel.petOf ?? -1] : undefined);
+    const goat = keeper ? 1 - JOB.goatDrift * jobOf(s, keeper, 'goat') : 1;
+    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * (s.plan.round?.driftMul ?? 1));
     if (parcel.flying) {
       const thrower = parcel.thrownBy >= 0 ? s.players[parcel.thrownBy] : undefined;
       if (thrower?.perks.homing) steer(parcel, now.posOf(parcel.recipientId), thrower.perks.homing, dt);
@@ -806,7 +820,12 @@ function aimTargets(s: WorldState, p: PlayerState): { id: number; pos: Vec3; vel
 }
 
 /** What this courier's rules add to `findInteraction` (M18). */
-const courierOpts = (s: WorldState, p: PlayerState) => courierOptsFor(p.perks, s, p.id, p.grounded);
+const courierOpts = (s: WorldState, p: PlayerState) => {
+  const o = courierOptsFor(p.perks, s, p.id, p.grounded);
+  // The seal at heel (M22 Wilma's pet jobs) takes the weight: heavy parcels in her own hands.
+  if (o.noHeavy && jobOf(s, p, 'seal')) delete o.noHeavy;
+  return o;
+};
 
 /** A courier's own ways of picking up and handing over (M18), for the sim and the UI's prompts alike. */
 export function courierOptsFor(
@@ -1052,6 +1071,8 @@ const ERRAND_PACE = 1.15;
 /** M22: a pet back from an errand (`errand` = RETURNING) is home within this many metres of its courier. */
 export const RETURNING = -2;
 const PET_HOME = 3;
+/** Relay (M22 Wilma): how close to a waiting parcel a pet on its way home must pass. Toss to the Lead: how close to its recipient. */
+const RELAY_REACH = 2.5, LEAD_HANDOVER = 1.8;
 const PARCEL_HANDOVER = 1.4;
 
 /**
@@ -1076,7 +1097,10 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
       pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
       pet.pos = { x: pet.pos.x + pet.vel.x * dt, y: pet.pos.y + (at.y - pet.pos.y) * Math.min(1, dt * 10), z: pet.pos.z + pet.vel.z * dt };
       if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
-      if (d <= PARCEL_HANDOVER) { deliver(world, owner, q, q.recipientId, now, 'pet'); if (q.delivered) pet.errand = RETURNING; }
+      if (d <= PARCEL_HANDOVER) {
+        deliver(world, owner, q, q.recipientId, now, 'pet');
+        if (q.delivered) { pet.errand = RETURNING; pet.fast = Boolean(owner.perks.errandFast) && s.deliveries.at(-1)?.stars === 3; }
+      }
       return;
     }
   }
@@ -1085,8 +1109,18 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   if (pet.errand === RETURNING) {
     const f = feetOf(owner);
     const dx = f.x - pet.pos.x, dz = f.z - pet.pos.z, d = Math.hypot(dx, dz);
-    if (d <= PET_HOME) { pet.errand = -1; pet.vel = { x: 0, y: 0, z: 0 }; return; }
-    const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE, d / dt);
+    if (d <= PET_HOME) { pet.errand = -1; pet.fast = false; pet.vel = { x: 0, y: 0, z: 0 }; return; }
+    // Recall Whistle and Dispatcher's capstone (M22 Wilma): quicker home.
+    const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE * (1 + owner.perks.recall) * (pet.fast ? 2 : 1), d / dt);
+    // Relay (M22 Wilma): on the way home it picks up a parcel waiting near its path and brings it to her.
+    if (owner.perks.relay && carrying < cap) {
+      const near = s.parcels.find((q) => !q.delivered && !q.flying && !q.pet && !q.bag && q.holder === null && q.holder2 === null && !q.cart &&
+        petTakes(q.defId, Boolean(def.duo)) && Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= RELAY_REACH);
+      if (near) {
+        near.withSender = false; near.pet = true; near.petOf = owner.id; near.petSlot = pet.slot; near.groundTime = 0;
+        s.events.push({ tick: s.tick, type: 'petCatch', parcelUid: near.uid, owner: owner.id });
+      }
+    }
     pet.vel = { x: (dx / d) * speed, y: 0, z: (dz / d) * speed };
     pet.pos = { x: pet.pos.x + pet.vel.x * dt, y: pet.pos.y + (f.y - pet.pos.y) * Math.min(1, dt * 10), z: pet.pos.z + pet.vel.z * dt };
     pet.facing = Math.atan2(dx, dz);
@@ -1104,15 +1138,24 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   // M22 Wilma, Fetch!: any of her pets catches what she throws to it, like the pelican, and sets off with it.
   if ((def.catches || owner.perks.fetchThrow) && carrying < cap) {
     const ball = s.parcels.find((q) => q.flying && !q.delivered && q.thrownBy === owner.id && s.tick - q.thrownTick > TICK_RATE * 0.15 && (def.catches || petTakes(q.defId, Boolean(def.duo))) &&
-      Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= PET.catchReach && q.pos.y - pet.pos.y < PET.catchHeight && q.pos.y >= pet.pos.y - 0.2);
+      Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= PET.catchReach * (1 + owner.perks.longLeash) && q.pos.y - pet.pos.y < PET.catchHeight && q.pos.y >= pet.pos.y - 0.2);
     if (ball) {
       ball.flying = false; ball.vel = { x: 0, y: 0, z: 0 }; ball.pet = true; ball.petOf = owner.id; ball.petSlot = pet.slot; ball.groundTime = 0;
       s.events.push({ tick: s.tick, type: 'petCatch', parcelUid: ball.uid, owner: owner.id });
-      if (owner.perks.fetchThrow && owner.perks.petSend && !isGoatLoad(ball.defId) && s.plan.parcels[ball.uid]) {
+      // With Send off (Shepherd), a caught parcel stays on the pet's back.
+      if (owner.perks.fetchThrow && owner.perks.petSend && !owner.perks.noSend && !isGoatLoad(ball.defId) && s.plan.parcels[ball.uid]) {
         pet.errand = ball.uid;
         pet.fetching = -1;
         s.events.push({ tick: s.tick, type: 'petSend', playerId: owner.id, parcelUid: ball.uid, slot: pet.slot });
       }
+    }
+  }
+  // Toss to the Lead (M22 Wilma, Shepherd): the lead pet at heel hands over what it carries when it passes the recipient.
+  if (owner.perks.tossLead && pet.slot === owner.lead && pet.fetching < 0) {
+    for (const q of s.parcels) {
+      if (q.delivered || !q.pet || q.petOf !== owner.id || (q.petSlot ?? 0) !== pet.slot || !s.plan.parcels[q.uid]) continue;
+      const at = now.posOf(q.recipientId);
+      if (Math.hypot(at.x - pet.pos.x, at.z - pet.pos.z) <= LEAD_HANDOVER) deliver(world, owner, q, q.recipientId, now, 'pass');
     }
   }
   const goal = s.parcels.find((q) => q.uid === pet.fetching);
@@ -1210,9 +1253,26 @@ export const chainMultiplier = (streak: number): number => 1 + 0.2 * Math.min(5,
 export const SKIP_COINS = 10;
 
 /** How long this courier's chain stays open after a delivery (M17: Stamps and the satchel stretch it). */
-export function chainWindowOf(s: { parcels: readonly { delivered: boolean; bag?: boolean; petOf?: number }[] }, p: { id: number; perks: Perks }): number {
+export function chainWindowOf(
+  s: { parcels: readonly { delivered: boolean; bag?: boolean; petOf?: number }[]; pets?: readonly PetState[] }, p: { id: number; perks: Perks; lead?: number },
+): number {
   const inBag = s.parcels.filter((q) => !q.delivered && q.bag && q.petOf === p.id).length;
-  return CHAIN_SECONDS + p.perks.chainSecs + p.perks.expressBag * inBag;
+  // M22 Wilma: Shepherd's capstone (a second per pet at heel) and the pelican's job.
+  const heel = s.pets ? heelPets(s.pets, p.id).length : 0;
+  const pelican = s.pets ? JOB.pelicanSecs * jobOf({ pets: s.pets }, { id: p.id, perks: p.perks, lead: p.lead ?? 0 }, 'pelican') : 0;
+  return CHAIN_SECONDS + p.perks.chainSecs + p.perks.expressBag * inBag + p.perks.heelChain * heel + pelican;
+}
+
+/** M22 Wilma: her pets at heel (not on an errand, not off fetching). */
+export const heelPets = (pets: readonly PetState[], id: number): PetState[] => pets.filter((q) => q.owner === id && (q.errand ?? -1) === -1 && q.fetching < 0);
+/** Pet jobs (M22 Wilma, her signature): what each kind does at heel, per level (the lead pet, or Shepherd's Crook: 2). */
+export const JOB = { corgiReach: 0.25, goatDrift: 0.25, pelicanSecs: 1, catSecs: 5 } as const;
+/** How strongly a kind of pet at heel works for her: 2 for the lead (or with Shepherd's Crook), 1 for another, 0 for none. */
+export function jobOf(s: { pets: readonly PetState[] }, p: { id: number; perks: Perks; lead: number }, kind: PetKind): number {
+  if (!p.perks.petJobs) return 0;
+  let best = 0;
+  for (const q of heelPets(s.pets, p.id)) if (q.kind === kind) best = Math.max(best, p.perks.crook || q.slot === p.lead ? 2 : 1);
+  return best;
 }
 
 /** Each flourish adds this share of the base tip (M16). */
@@ -1261,7 +1321,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Express Lane (M18 Siri): a delivery made in the air is always on time.
   const inAir = via === 'drop' || (via === undefined && !p.grounded);
   // Rush Slot (M22 Ronja): mail through a letterbox is never late.
-  const onTime = due !== undefined && (dayFraction(s.tick, s.day.dayLength) <= due || (inAir && k.expressLane >= 1) || (via === 'slot' && k.rushSlot >= 1));
+  // The cat at heel (M22 Wilma's pet jobs) gives her due mail a few seconds more.
+  const catSecs = JOB.catSecs * jobOf(s, p, 'cat');
+  const onTime = due !== undefined && (dayFraction(s.tick, s.day.dayLength) <= due + catSecs / s.day.dayLength || (inAir && k.expressLane >= 1) || (via === 'slot' && k.rushSlot >= 1));
   const late = due !== undefined && !onTime;
   if (late && stars > 1) stars -= 1;
   // M17b: a rainbow adds a star; so does a bun eaten earlier (even to a battered parcel).
@@ -1340,7 +1402,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   if (smashWarmth) p.smashedAt = -1;
   // Crow's Nest +1; Heave-Ho (M22 Kai): heavy and two-person Air Mail +2.
   const kaiWarmth = (high ? 1 : 0) + (via === 'throw' && k.heaveHo && big ? 2 : 0);
-  const extraWarmth = stars > 0 ? kaiWarmth + smashWarmth + towerWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
+  // Shepherd's bonus (M22 Wilma): mail she hands over from a pet's back.
+  const herdWarmth = parcel.pet && via !== 'pet' ? k.petBackWarmth : 0;
+  const extraWarmth = stars > 0 ? herdWarmth + kaiWarmth + smashWarmth + towerWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
   const warmthMul = R ? (R.warmthMul ?? 1) * (k.earlyBird && s.tick < 30 * TICK_RATE ? 2 : 1) : 1;
   const r = { warmth: Math.round((rewardsFor(stars, golden).warmth + extraWarmth) * warmthMul), tip };
   const byPet = parcel.pet, onCart = parcel.cart;

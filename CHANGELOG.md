@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-10 — M22 Courier play styles, PR 4b: Wilma's new Stamps
+- **Pet jobs** (Wilma's signature): each pet at heel helps; the lead pet twice as much.
+  - Corgi: hand-over reach. Goat: parcels cool slower. Pelican: a longer chain. Cat: later due times. Seal: she can carry heavy parcels.
+- **Dispatcher:**
+  - Long Leash (c): pets catch thrown parcels from 50% further.
+  - Recall Whistle (c): pets run home 50% faster.
+  - Relay (u): a pet on its way home picks up a waiting parcel near its path.
+  - Keystone, Courier Dogs (r): the chain doesn't run down while a pet is on an errand.
+  - Capstone: a 3★ errand sends the pet home at double speed.
+- **Shepherd:**
+  - Send picks the lead pet (a star over it).
+  - Toss to the Lead (u): the lead pet hands over what it carries as it passes the recipient.
+  - Flock (c): walk 10% faster.
+  - Bellwether (u): heavy parcels don't slow her.
+  - Keystone, Shepherd's Crook (r): every pet works as well as the lead. It is locked until a win with Wilma.
+  - The bonus is now +1 Warmth for parcels carried to the door on a pet's back; the capstone is +1 s of chain per pet at heel.
+- **Protocol 15:** the lead pet's slot.
+- **Tests:** six new tests in `m22-throws.test.ts`, plus a protocol round-trip. The e2e gallery now has 134 Stamps.
+
 ## 2026-12-10 — M22 Courier play styles, PR 4a: Kai's new Stamps
 - **Sharpshooter:**
   - Steady Aim (c): +10% range for a full charge thrown standing still.

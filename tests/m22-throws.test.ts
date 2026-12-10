@@ -11,7 +11,7 @@ import { BANK, stepFlight } from '../src/sim/flight';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
 import { daySeed, newRun, ROUND, roundPlanOptions } from '../src/sim/round';
 import { roundPerks } from '../src/sim/stamps';
-import { breakables, createWorld, letterboxOf, RETURNING, setCourier, teleportPlayer, throwRule, TICK_RATE, type World } from '../src/sim/world';
+import { breakables, chainWindowOf, createWorld, jobOf, letterboxOf, RETURNING, setCourier, teleportPlayer, throwRule, TICK_RATE, type World } from '../src/sim/world';
 import { tickAs } from './bots';
 
 beforeAll(async () => { await initPhysics(); });
@@ -550,5 +550,93 @@ describe('M22 PR 4a: Kai\'s Sharpshooter and Strongarm', () => {
     q.vel = { x: 8, y: 0, z: 0 };
     stepFlight(q, w.level, 1 / TICK_RATE, { x: 0, z: 0 }, true);
     expect(q.vel.x).toBe(0);
+  });
+});
+
+describe('M22 PR 4b: Wilma\'s Dispatcher and Shepherd', () => {
+  const SHEPHERD = ['pack_leader', 'kennel', 'herding'];
+  const wilma = async (stamps: string[], kinds?: string[]) => {
+    const w = await courierWorld('wilma');
+    setCourier(w, 0, { courier: 'wilma', stamps: ['wilma_signature', ...stamps], skills: [], gear: [] });
+    if (kinds) w.state.pets.forEach((q, i) => { q.kind = (kinds[i] ?? q.kind) as typeof q.kind; });
+    const [x, y, z] = w.level.spawn;
+    stand(w, x + 20, y, z + 20);
+    return w;
+  };
+
+  it('pets at heel do their jobs; the lead twice as well, every pet with Shepherd\'s Crook', async () => {
+    const w = await wilma([], ['corgi', 'pelican']);
+    const p = w.state.players[0]!;
+    expect(w.state.pets.length).toBeGreaterThanOrEqual(2);
+    expect([jobOf(w.state, p, 'corgi'), jobOf(w.state, p, 'pelican'), jobOf(w.state, p, 'seal')]).toEqual([2, 1, 0]);
+    const plain = chainWindowOf(w.state, p);
+    p.lead = 1;
+    expect(chainWindowOf(w.state, p)).toBeCloseTo(plain + 1); // the pelican leads now: one more second
+    w.state.pets[1]!.fetching = 999; // the pelican is busy: no job
+    expect(jobOf(w.state, p, 'pelican')).toBe(0);
+    const crook = await wilma(['shepherds_crook'], ['corgi', 'pelican']);
+    expect(jobOf(crook.state, crook.state.players[0]!, 'pelican')).toBe(2);
+  });
+
+  it('Shepherd: Send picks the next lead pet', async () => {
+    const w = await wilma(SHEPHERD);
+    const p = w.state.players[0]!;
+    expect(p.perks.noSend).toBe(1);
+    expect(p.perks.petBackWarmth).toBe(1); // the style bonus
+    press(w, Button.SEND);
+    expect(p.lead).toBe(1);
+    expect(w.state.events.some((e) => e.type === 'lead')).toBe(true);
+    for (let i = 0; i < w.state.pets.filter((q) => q.owner === 0).length - 1; i++) press(w, Button.SEND);
+    expect(p.lead).toBe(0);
+  });
+
+  it('Toss to the Lead: the lead pet hands over what it carries as it passes the recipient', async () => {
+    const w = await wilma([...SHEPHERD, 'toss_to_the_lead']);
+    const q = parcelOf(w, light);
+    const d = doorOf(w, q.recipientId);
+    stand(w, d.x, d.y, d.z - 1.6); // the lead pet walks at heel 1.6 m behind her: right at the door
+    q.pet = true; q.petOf = 0; q.petSlot = 0; q.withSender = false; q.holder = null;
+    for (let i = 0; i < 3 * TICK_RATE && !q.delivered; i++) tickAs(w, 0);
+    expect(q.delivered).toBe(true);
+    const rec = w.state.deliveries.at(-1)!;
+    expect(rec.via).toBe('pass');
+  });
+
+  it('Recall Whistle and Relay: quicker home, bringing a waiting parcel along', async () => {
+    const home = async (stamps: string[]) => {
+      const w = await wilma(stamps);
+      const pet = w.state.pets[0]!, p = w.state.players[0]!;
+      pet.errand = RETURNING; pet.pos = { x: p.pos.x + 20, y: pet.pos.y, z: p.pos.z };
+      const q = parcelOf(w, light);
+      q.withSender = false; q.holder = null; q.pos = { x: pet.pos.x - 1, y: pet.pos.y, z: pet.pos.z };
+      let ticks = 0;
+      while (pet.errand === RETURNING && ticks < 30 * TICK_RATE) { tickAs(w, 0); ticks++; }
+      return { ticks, relayed: q.pet && q.petOf === 0 };
+    };
+    const plain = await home([]), whistle = await home(['recall_whistle']), relay = await home(['relay']);
+    expect(whistle.ticks).toBeLessThan(plain.ticks * 0.8);
+    expect(plain.relayed).toBe(false);
+    expect(relay.relayed).toBe(true);
+  });
+
+  it('Courier Dogs: the chain holds while a pet is out on an errand', async () => {
+    const w = await wilma(['courier_dogs']);
+    const p = w.state.players[0]!;
+    p.chainEnds = w.state.tick + 2; p.chainLinks = 2;
+    const q = parcelOf(w, light);
+    q.pet = true; q.petOf = 0; q.petSlot = 0; q.withSender = false; q.holder = null;
+    const pet = w.state.pets[0]!;
+    pet.errand = q.uid;
+    wait(w, 1);
+    expect(q.delivered).toBe(false); // still on its way
+    expect(p.chainEnds).toBeGreaterThan(w.state.tick - 1);
+    pet.errand = -1; q.pet = false;
+    wait(w, 1);
+    expect(p.chainEnds).toBeLessThan(w.state.tick);
+  });
+
+  it('Long Leash: pets catch from further away', () => {
+    expect(roundPerks('wilma', ['long_leash'], []).longLeash).toBe(0.5);
+    expect(roundPerks('wilma', ['wilma_signature'], []).petJobs).toBe(1);
   });
 });
