@@ -1407,6 +1407,7 @@ describe('M17 rounds', () => {
     expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 12, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
+    await page.click('#courier-ronja');
     await page.fill('#run-seed', '4242');
     await page.click('#start-run');
     await page.waitForSelector('#dawn');
