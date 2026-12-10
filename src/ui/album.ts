@@ -4,6 +4,7 @@ import { stampAlbumHtml } from './round';
 import { getNpcDef, parcelDefs, type ParcelDef } from '../sim/content';
 import { getLetter, questDefs, type QuestDef } from '../sim/quests';
 import { courierDefs, dayCards, festivalDefs } from '../sim/round';
+import { stylesOf } from '../sim/stamps';
 import { eventDefs } from '../sim/surprises';
 import type { AlbumFirst, PlayerSave } from '../save/types';
 
@@ -100,7 +101,8 @@ function couriersTab(save: PlayerSave, portraits: Record<string, string>): strin
     return `<div class="album-courier${r ? '' : ' unplayed'}" data-nav tabindex="0" data-courier="${c.id}" style="--soft:${c.soft}">${pic}
       <div><b>${esc(c.name)}</b> <span class="muted">${esc(c.title)}</span>
       ${r ? `<dl><dt>Highest ascension</dt><dd>A${r.ascension}</dd><dt>Best round</dt><dd>${r.bestScore}</dd><dt>Rounds won</dt><dd>${r.wins} of ${r.rounds}</dd><dt>Festivals won</dt><dd>${r.festivalsWon ?? 0}</dd></dl>`
-        : '<p class="muted">No rounds yet.</p>'}</div></div>`;
+        : '<p class="muted">No rounds yet.</p>'}
+      <div class="album-styles">${stylesOf(c.id).map((st) => `<p><span class="style-tag" style="--style:${st.color}">${esc(st.name)}</span> <span class="muted">${esc(st.blurb)}${st.cost ? ` Cost: ${esc(st.cost.blurb)}` : ''}</span></p>`).join('')}</div></div></div>`;
   }).join('')}</div>`;
 }
 

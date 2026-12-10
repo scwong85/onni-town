@@ -46,6 +46,12 @@ Play-test feedback after M21:
 - **Keystones:** each style has one, a courier rare that changes a rule. One per courier is available from the start; the other unlocks after the first round won with that courier (M19a lock list).
 - **The throw:** each courier's own throw use comes from their signature (section 3) or their style. Kai keeps the only throw that delivers into someone's arms.
 - **Album:** the Couriers tab shows the two styles and how often each was played through a round.
+- **As built (PR 2):**
+  - Styles live in `stamps.json` `styles` (courier, id, name, colour, blurb, starter, bonus, capstone, cost). `perksFor` applies them after combos, via `activeStyles()`. Badge counterfeits (Pen Pal, Union Card) count too, as masteries do.
+  - Every existing courier Stamp is tagged. Kai's Strongarm and Siri's Sprinter have few Stamps until PRs 4 and 5 add theirs.
+  - Parts that need a later mechanic are left out until it exists: Rush's pouch, Postbag's capstone, Tower's capstone (sway), Bulldozer's (barge), Shepherd's capstone, Dispatcher's (errand speed-up) and Sprinter's momentum.
+  - Interim bonuses until then: Rush gives +2 s of chain per on-time due delivery; Dispatcher's pets trot 15% faster; Shepherd's pets carry one more; Bulldozer and Sprinter walk 5% and 6% faster.
+  - Keystones and their locks come with their Stamps in PRs 3–5. The Album shows each courier's styles; how often each was played comes with PR 6.
 
 ## 3. Everyone's throw
 Kai delivers by throw. The others get a throw that **feeds their own plan**, not a weaker Air Mail. The signature uses below are added to each courier's signature card, so every round has them; the styles extend them.

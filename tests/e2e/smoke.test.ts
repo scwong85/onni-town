@@ -1411,6 +1411,8 @@ describe('M17 rounds', () => {
     await page.click('#start-run');
     await page.waitForSelector('#dawn');
     await snap(page, '111-dawn');
+    // M22: the dawn pick shows each courier style's starter, with its style tag.
+    expect(await page.$$eval('#dawn .style-tag', (els) => els.map((e) => e.textContent))).toEqual(['Rush', 'Postbag']);
     await page.click('#dawn-0');
     const run0 = await runOf(page);
     expect(run0.stamps).toHaveLength(1);

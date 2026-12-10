@@ -11,6 +11,7 @@ import { asc, ascOn, ascScore, MAX_ASCENSION } from './ascension';
 import { mulberry32 } from './rng';
 import {
   bookCount, bookPages, drawStamps, getStampDef, hashSeed, isKeepsake, keepsakeDefs, LEGENDARY_CHANCE, legendaryPool, roundPerks, roundPool, stampDefs, upgradable, usable, type Perks,
+  stylesOf,
 } from './stamps';
 import { FAVOUR } from './favours';
 import { BLACK_SEAL, eventFor, getEvent, POCKETS, SNACK_PRICE, snackDefs, type EventId } from './surprises';
@@ -152,7 +153,7 @@ const rngFor = (run: Pick<RunState, 'seed'>, ...xs: number[]) => mulberry32(hash
 /** Cards a round may draw (`restored` decides Fog Point). */
 const cardPool = (restored: readonly string[]) => dayCards.filter((c) => !c.needs || restored.includes(c.needs));
 
-/** A new round: day 1's gentle card, the Festival, three common Stamps for the dawn pick. */
+/** A new round: day 1's gentle card, the Festival, and the dawn pick (M22: both style starters and a common). */
 export function newRun(
   seed: number, options: RunOptions, courier = 'ronja', restored: readonly string[] = [], unlocked: readonly string[] = [], ascension = 0,
 ): RunState {
@@ -168,7 +169,10 @@ export function newRun(
   // M18: the courier's own pet comes along (Wilma's corgi), and their challenge falls on a seeded day 2–4.
   const kitDef = courierDefs.find((c) => c.id === courier);
   const kitPet = kitDef?.pet;
-  const dawn = drawStamps(r, commons, 3);
+  // M22: the dawn pick offers a starter from each of the courier's styles and one general Stamp.
+  const drawn = drawStamps(r, commons, 3);
+  const starters = stylesOf(courier).map((st) => st.starter);
+  const dawn = starters.length ? [...starters, ...drawn.filter((id) => !starters.includes(id))].slice(0, starters.length + 1) : drawn;
   return {
     seed: seed >>> 0, courier, ascension: level, options, day: 1, card, festival, goodwill: asc(level, 'goodwill', ROUND.goodwill),
     stamps: [], skills: [], gear: [], coins: 0, score: 0, removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],
