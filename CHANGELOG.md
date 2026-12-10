@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-10 — M22 Courier play styles, PR 3a: Ronja's Rush and Postbag
+- **Slice 3 is split in two:** 3a is Ronja; 3b is Bruno (sway, barge, breakable shortcuts).
+- **Priority pouch** (Ronja's signature, Rush's mechanic):
+  - A due parcel stowed in the satchel goes in the pouch. There it never drifts, and it gets 15 s more on its due time.
+  - She starts with one pouch slot; Rush's bonus adds a second.
+- **Street runs** (Ronja's signature, Postbag's mechanic): deliveries in one district within 10 s of each other form a run. Each one after the first gives +1 Warmth. The HUD shows "Run ×N" while it's open.
+- **New Stamps:**
+  - Hand-off (c): +1 star within 3 s of pick-up.
+  - Second Wind (u): once a day, a chain that has just run out holds 4 s more.
+  - Rush Slot (u): letterbox mail is always on time.
+  - Letterbox Spree (u): post slots reach 6 m.
+  - Keystone, First Class Rush (r): seals ride in the pouch, and a seal from it gets +1 star.
+  - Keystone, The Round (r): with a full satchel, runs give +2 Warmth more. It is locked until a win with Ronja.
+- **Style parts now real:**
+  - Rush: bonus +1 pouch; capstone +2 s of chain per on-time due delivery.
+  - Postbag: capstone, a run of 4+ heals 1 Goodwill at day's end.
+- **Protocol 13:** the pouch flag travels in snapshots.
+- **Balance bot:**
+  - A Stamp not yet in the value table now counts as average (the median), not `rarity × 0.5`.
+  - The old fallback ranked every new Stamp above all measured ones, so the bot bought weak new Stamps over proven ones. In a balance run, that alone dropped Ronja to 17% / 0%.
+- **Tests:** four new tests in `m22-throws.test.ts` (pouch, runs, Stamps, Rush thresholds). The e2e gallery now has 111 Stamps.
+
 ## 2026-12-10 — M22 Courier play styles, PR 2: the style system
 - **Two styles per courier**, from the Stamps you collect:
   - Ronja: Rush and Postbag.

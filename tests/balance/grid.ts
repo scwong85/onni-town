@@ -26,7 +26,10 @@ export function ranking(): Ranking {
   if (!existsSync(f)) return rarityRanking;
   const rows = JSON.parse(readFileSync(f, 'utf8')) as { id: string; perPage: number }[];
   const v = new Map(rows.map((r) => [r.id, r.perPage]));
-  return (id) => v.get(id.replace(/\+$/, '')) ?? rarityRanking(id) * 0.5;
+  // A Stamp not measured yet (new since the table was made) counts as an average one, not as a sure pick (M22).
+  const sorted = rows.map((r) => r.perPage).sort((x, y) => x - y);
+  const median = sorted[Math.floor(sorted.length / 2)] ?? 0;
+  return (id) => v.get(id.replace(/\+$/, '')) ?? median;
 }
 
 /** Couriers × levels × skills: every courier at every level as a typical player; strong and weak at A0 and A15. */
