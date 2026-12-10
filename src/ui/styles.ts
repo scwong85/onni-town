@@ -189,6 +189,7 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 .screen .stamp .own-tag, .screen .item .own-tag { color:var(--courier,var(--hot)); font-weight:700; font-size:11px; }
 .style-tag { display:inline-block; padding:0 6px; border-radius:8px; background:var(--style); color:#fff; font-weight:700; font-size:10px; line-height:16px; vertical-align:middle; }
 .syn.style { border-left:4px solid var(--style); }
+.style-note { font-size:11px; line-height:1.3; margin-top:4px; padding:2px 6px; border-left:3px solid var(--style); text-align:left; }
 .screen .shop .item .blurb { display:block; font-size:12px; opacity:.7; }
 .screen .stamp .n { font-weight:700; font-size:15px; } .screen .stamp .kind { font-size:11px; text-transform:uppercase; letter-spacing:1px; }
 .screen .stamp .btn { margin-top:auto; align-self:flex-start; } .screen .stamp.sold { opacity:.55; }

@@ -73,6 +73,10 @@ export interface MoveMods {
   strideWalk: number;
   longJump: boolean;
   hurdler: boolean;
+  /** M22 play-test (Sprinter): a hard turn keeps 3/4 (Cornering), a stop keeps half (Steady Pace), a ground dash fills it (Flying Start). */
+  strideTurn?: boolean;
+  strideStop?: boolean;
+  dashStride?: boolean;
   /** M22 Siri: gale dashes per jump (Second Dash), dive (Sled held in the air), lift over a building while gliding (Thermals). */
   dashes: number;
   dive: boolean;
@@ -314,6 +318,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   const ex = tx - p.vel.x, ez = tz - p.vel.z;
   const el = Math.hypot(ex, ez);
   const maxStep = accel * dt;
+  const ramping = el > maxStep;
   if (el <= maxStep) { p.vel.x = tx; p.vel.z = tz; }
   else { p.vel.x += (ex / el) * maxStep; p.vel.z += (ez / el) * maxStep; }
 
@@ -370,11 +375,17 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   if (p.grounded) { p.airJumpUsed = false; p.airJumpCount = 0; if (!dashing) { p.dashUsed = false; p.dashCount = 0; } p.leap = false; p.diving = false; }
   // Momentum (M22 Siri): fills while running on; a stop, a hard turn or a bump (not with Hurdler) empties it.
   if ((mods.strideFill ?? 0) > 0) {
+    // Flying Start: a gale dash on the ground fills it.
+    if (p.grounded && dashing && mods.dashStride) p.stride = Math.max(p.stride ?? 0, 1);
     if (p.grounded && !dashing) {
       const speed = Math.hypot(p.vel.x, p.vel.z), bumped = want > 1e-3 && got < want * 0.5;
-      const slow = bumped || speed < M.walkSpeed * mods.speedMul * STRIDE.minSpeed;
+      // With Steady Pace or Cornering, speeding back up out of a stop or a turn is not slowing down.
+      const slow = bumped || (speed < M.walkSpeed * mods.speedMul * STRIDE.minSpeed && !(ramping && (mods.strideStop || mods.strideTurn)));
       // Hurdler: only a stop or a hard turn empties it; a bump or a slow patch just holds it.
-      if (!hasInput || turn > STRIDE.hardTurn * dt || (slow && !mods.hurdler)) p.stride = 0;
+      // Steady Pace keeps half through a stop; Cornering keeps three quarters through a hard turn.
+      if (!hasInput) p.stride = mods.strideStop ? Math.min(p.stride ?? 0, 0.5) : 0;
+      else if (turn > STRIDE.hardTurn * dt) p.stride = mods.strideTurn ? Math.min(p.stride ?? 0, 0.75) : 0;
+      else if (slow && !mods.hurdler) p.stride = 0;
       else if (slow) { /* held */ }
       else p.stride = Math.min(mods.strideMax ?? 1, (p.stride ?? 0) + dt / mods.strideFill);
     }

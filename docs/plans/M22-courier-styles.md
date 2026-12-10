@@ -243,6 +243,24 @@ Kai delivers by throw. The others get a throw that **feeds their own plan**, not
     - Second Gear (locked until a win with Siri, at the front of her lock list): momentum goes to 1.75, which is +35% speed; a drop-off at 1.5 or more gets +1 star.
     - The capstone stops drift at full momentum.
     - **Pass on the Run is left out:** a self-pass would need a new catch-your-own-throw rule, and the running drop already gives Sprinter her "throw".
+- **Play-test changes (PR 6), from the user's own play-test:**
+  - **Siri:** Sprinter had 6 Stamps to Sky's 14, and running was slower than gliding with glide Stamps (glide about 11 m/s against a run at 7.2 m/s), so there was no reason to stay on the ground.
+    - Momentum is faster: Running Start now goes to +40% (8.4 m/s). The Sprinter bonus adds +10% at full. Second Gear goes to 2.0, which is +80% (+100% with the bonus).
+    - Six new Sprinter Stamps:
+      - Spikes (c): run 10% faster.
+      - Cornering (c): a hard turn drops momentum to 3/4.
+      - Steady Pace (c): a stop keeps half.
+      - Flying Start (u): a ground gale dash fills momentum.
+      - Hot Streak (u): +40% tips at full momentum.
+      - Pacer (r): the chain holds at full momentum, Sprinter's answer to Never Land.
+    - Sprinter now has 12 Stamps.
+  - **Wilma:** the two styles played alike until the third Shepherd Stamp silently turned Send off.
+    - Shepherd's dawn starter is now Toss to the Lead (made common), so a Shepherd pick changes how she delivers from day one.
+    - Flock is now "pets at heel do their jobs 50% better" (it was a second walk-speed Stamp).
+    - Every style-tagged card, in a pick or the shop, now says where it takes its style (*Shepherd 2/3*). The card that would turn a style on spells out the bonus and the cost.
+    - A toast says when a style turns on (with its cost) and when its capstone does.
+    - Send with Send off names the new lead pet.
+  - **The balance pass is skipped** at the user's request; they play-test instead. The style-leaning balance bot (`BAL_STYLE`) stays in `roundBot.ts` for later. Its first runs showed it losing with styles because the Stamp value table predates M22.
 
 ## 9. Tech notes
 - **Data:** new Stamps, `style` tags, set bonuses and costs (as synergies with negative perks), letterbox positions (`town.json` doors), and breakable shortcuts (`dressing.json` with a `breakable` flag). All of it goes in JSON.

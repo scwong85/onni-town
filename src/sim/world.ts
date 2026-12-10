@@ -410,6 +410,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     }
     // Never Land (M22 Siri): the chain doesn't run down while she is in the air.
     if (p.perks.neverLand && p.chainEnds >= 0 && s.tick <= p.chainEnds && !p.grounded && p.ride <= 0) p.chainEnds += 1;
+    // Pacer (M22 play-test): nor while she runs at full momentum.
+    else if (p.perks.pacer && p.chainEnds >= 0 && s.tick <= p.chainEnds && p.grounded && (p.stride ?? 0) >= 1) p.chainEnds += 1;
     // Courier Dogs (M22 Wilma): the chain doesn't run down while one of her pets is out on an errand.
     if (p.perks.courierDogs && p.chainEnds >= 0 && s.tick <= p.chainEnds && s.pets.some((q) => q.owner === p.id && (q.errand ?? -1) >= 0)) p.chainEnds += 1;
     // The chain breaks once its time has run out (M17: the time is per courier).
@@ -1282,12 +1284,13 @@ export function chainWindowOf(
 export const heelPets = (pets: readonly PetState[], id: number): PetState[] => pets.filter((q) => q.owner === id && (q.errand ?? -1) === -1 && q.fetching < 0);
 /** Pet jobs (M22 Wilma, her signature): what each kind does at heel, per level (the lead pet, or Shepherd's Crook: 2). */
 export const JOB = { corgiReach: 0.25, goatDrift: 0.25, pelicanSecs: 1, catSecs: 5 } as const;
-/** How strongly a kind of pet at heel works for her: 2 for the lead (or with Shepherd's Crook), 1 for another, 0 for none. */
+/** How strongly a kind of pet at heel works for her: 2 for the lead (or with Shepherd's Crook), 1 for another, 0 for none (Flock adds half). */
 export function jobOf(s: { pets: readonly PetState[] }, p: { id: number; perks: Perks; lead: number }, kind: PetKind): number {
   if (!p.perks.petJobs) return 0;
   let best = 0;
   for (const q of heelPets(s.pets, p.id)) if (q.kind === kind) best = Math.max(best, p.perks.crook || q.slot === p.lead ? 2 : 1);
-  return best;
+  // Flock (M22 play-test): every job at heel works harder.
+  return best * (1 + p.perks.herdJob);
 }
 
 /** Each flourish adds this share of the base tip (M16). */
@@ -1387,7 +1390,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const big = def.size === 'large' || def.size === 'duo' || def.traits.includes('heavy');
   // Dispatcher (M22 Wilma): mail you hand over yourself tips less.
   const courierMul = (via === 'pet' ? 1 : k.ownTip) * (big && k.bigMail ? 2 : 1) * (1 + k.forklift * stackedBy(s, p.id)) * (via === 'pet' ? 1 + k.errandTip : 1) *
-    (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'drop' && p.diving ? 1 + k.diveTip : 1) * (via === 'drop' && k.runningDrop >= 1 && p.stride >= 1 ? 1.25 : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1) *
+    (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'drop' && p.diving ? 1 + k.diveTip : 1) * (via === 'drop' && k.runningDrop >= 1 && p.stride >= 1 ? 1.25 : 1) * (p.stride >= 1 ? 1 + k.strideTip : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1) *
     (via === 'throw' && parcel.banked && k.bankShot ? 1 + k.bankShot : 1) * (via === 'throw' ? 1 + Math.min(RAPID.max, k.rapidFire * rapid) : 1);
   const plain = stars * REWARDS.tipPerStar * k.tips * (s.plan.event === 'market' ? 1.5 : 1) * roundMul * courierMul;
   // Mail between the town and Fog Point (M15) pays half as much again.

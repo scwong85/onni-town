@@ -1,4 +1,4 @@
-import { sealSvg, stampSvg, styleTag } from './stampart';
+import { sealSvg, stampSvg, styleNote, styleTag } from './stampart';
 import { flyToBook } from './stampdetail';
 import { pageTurn } from './audio';
 import { COIN, icon } from './icons';
@@ -145,6 +145,7 @@ export class Hud {
 
   /** Combos this book has shown (M19a); null until the first look. */
   private combosSeen: Set<string> | null = null;
+  private stylesSeen: Set<string> | null = null;
 
   /** Graphics PR 3: notes queue and show one at a time, most important first (src/ui/notify.ts). */
   private notes = new NotifyQueue({ cap: 3, mergeLow: false, counterMs: 2600, hurryMs: 1500 });
@@ -185,6 +186,11 @@ export class Hud {
   onEvent(e: WorldEvent, localId: number, state: ViewState): void {
     if ((e.type === 'skip' || e.type === 'coins') && e.playerId === localId) this.skipped += e.coins;
     if (e.type === 'coins' && e.playerId === localId) this.popTip(e.coins);
+    // Shepherd (M22 play-test): Send picks the lead pet; say which.
+    if (e.type === 'lead' && e.playerId === localId) {
+      const pet = state.pets?.find((q) => q.owner === localId && q.slot === e.slot);
+      this.toast(`★ ${pet ? getPetDef(pet.kind).name : 'A new pet'} leads the herd`, 1600, 'normal', 'lead');
+    }
     if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
     else if (e.type === 'happening' && e.id === 'postbox' && e.playerId === localId) this.toast('📮 The lucky postbox! Your next Stamp offer is <b>all rares</b>.', 3200);
     else if (e.type === 'happening' && e.id === 'gulls' && e.missed) this.toast('🐦 Too slow: the gull\'s parcel went back to its sender.', 2600);
@@ -387,7 +393,7 @@ export class Hud {
       const keys = device === 'gamepad' ? ['◀', '▲', '▶'] : ['1', '2', '3'];
       this.set(this.draft, 'draft', `<div class="title">Pick a ${getStampDef(draft.offers[0]!).keepsake ? 'Keepsake' : 'Stamp'}${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
         const d = getStampDef(id);
-        return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}" data-id="${id}"><div class="art">${stampSvg(d, 64)}</div><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${styleTag(id)} ${d.tags.join(' · ')}</div></div>`;
+        return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}" data-id="${id}"><div class="art">${stampSvg(d, 64)}</div><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div>${styleNote(id, p!.stamps)}<div class="tags">${styleTag(id)} ${d.tags.join(' · ')}</div></div>`;
       }).join('') + (p!.courier ? `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
       this.draft.style.display = 'flex';
       // Where each card is, for the flight into the book (measured a few times a second, not every frame).
@@ -409,6 +415,15 @@ export class Hud {
       this.combosSeen = new Set([...(this.combosSeen ?? []), ...combos.map((c) => c.id)]);
     }
     const styles = p ? activeStyles(p.stamps) : [];
+    // M22 play-test: a style turning on (or its capstone) says so once, with its cost.
+    if (playing && p) {
+      const keys = styles.map((a) => `${a.def.courier}:${a.def.id}:${a.capstone ? 5 : 3}`);
+      if (this.stylesSeen) for (const a of styles) if (!this.stylesSeen.has(`${a.def.courier}:${a.def.id}:${a.capstone ? 5 : 3}`)) {
+        this.toast(a.capstone && a.def.capstone ? `<b>${a.def.name} ★</b> <span class="muted">${a.def.capstone.blurb}</span>`
+          : `<b>${a.def.name}</b> is on: ${a.def.bonus?.blurb ?? ''}${a.def.cost ? ` <span class="bad">${a.def.cost.blurb}</span>` : ''}`, 4200);
+      }
+      this.stylesSeen = new Set([...(this.stylesSeen ?? []), ...keys]);
+    }
     const syn = [...styles.map((a) => `<span class="syn style" style="--style:${a.def.color}" title="${a.def.bonus?.blurb ?? ''}${a.def.cost ? ` Cost: ${a.def.cost.blurb}` : ''}${a.capstone && a.def.capstone ? ` Capstone: ${a.def.capstone.blurb}` : ''}">${a.def.name}${a.capstone ? ' ★' : ''}</span>`), ...activeSynergies(mine).map((s) => `<span class="syn" data-seal="syn:${s.name}">${sealSvg(s, 18)} ${s.name}</span>`), ...combos.map((c) => `<span class="syn combo" data-seal="combo:${c.id}">${sealSvg(c, 18)} ${c.name}</span>`)].join('');
     this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}" data-stamp="${id}" title="${getStampDef(id).blurb}">${stampSvg(id, 18)} ${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
     this.stampBar.style.display = mine.length && playing ? 'block' : 'none';

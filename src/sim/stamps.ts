@@ -143,6 +143,8 @@ export interface Perks {
   /** M22 Siri: momentum (on, fill seconds, top, walk per full), its moves, and her new air moves and rewards. */
   stride: number; strideFill: number; strideMax: number; strideWalk: number; longJump: number; hurdler: number; slideBy: number; runningDrop: number;
   secondGear: number; strideKeep: number; dashes: number; dive: number; diveTip: number; thermals: number; neverLand: number; diveBomb: number;
+  /** M22 play-test: Sprinter's corner and stop keeps, a ground dash to full, a full-momentum tip and chain; Flock's heel jobs. */
+  strideTurn: number; strideStop: number; dashStride: number; strideTip: number; pacer: number; herdJob: number;
   /**
    * M19b Keepsakes: golden hour seconds; all parcels on the map; coins at dawn; a free reroll a visit; seconds on
    * seal due times; no drift in hand; Goodwill at the Festival. Legendaries: lighter parcels per chain link; Goodwill
@@ -195,6 +197,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   airDrop: 0, noSatchel: 0, highDive: 0, skyMail: 0, updraft: 0, airJumps: 1, expressLane: 0, hotPotato: 0, tailspin: 0, dashMul: 1,
   stride: 0, strideFill: 3, strideMax: 1, strideWalk: 0, longJump: 0, hurdler: 0, slideBy: 0, runningDrop: 0,
   secondGear: 0, strideKeep: 0, dashes: 1, dive: 0, diveTip: 0, thermals: 0, neverLand: 0, diveBomb: 0,
+  strideTurn: 0, strideStop: 0, dashStride: 0, strideTip: 0, pacer: 0, herdJob: 0,
   goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalGoodwill: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0,
   favourCoins: 0, favourWarmth: 0, favourChance: 0,
   heavyThrow: 0, postSlot: 0, fetchThrow: 0, heave: 0, dropThrow: 0,

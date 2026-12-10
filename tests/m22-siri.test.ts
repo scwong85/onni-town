@@ -105,6 +105,38 @@ describe('M22 PR 5: Siri\'s moves', () => {
   });
 });
 
+describe('M22 play-test: Sprinter\'s new moves', () => {
+  const full = (m: MoveMods) => { const p = runner(), body = flat(p); for (let i = 0; i < 3.5 * TICK_RATE; i++) step(p, body, m, { moveZ: 1 }); return { p, body }; };
+
+  it('Cornering keeps three quarters through a hard turn, and she keeps it as she speeds back up', () => {
+    for (const strideTurn of [false, true]) {
+      const m = mods({ ...SPRINT, strideTurn }), { p, body } = full(m);
+      step(p, body, m, { moveX: 1 });
+      for (let i = 0; i < 0.3 * TICK_RATE; i++) step(p, body, m, { moveX: 1 });
+      if (strideTurn) expect(p.stride).toBeGreaterThan(0.8); // 3/4, filling again
+      else expect(p.stride).toBeLessThan(0.15);
+    }
+  });
+
+  it('Steady Pace keeps half through a stop', () => {
+    for (const strideStop of [false, true]) {
+      const m = mods({ ...SPRINT, strideStop }), { p, body } = full(m);
+      for (let i = 0; i < TICK_RATE; i++) step(p, body, m);
+      expect(p.stride).toBe(strideStop ? 0.5 : 0);
+      for (let i = 0; i < 0.5 * TICK_RATE; i++) step(p, body, m, { moveZ: 1 });
+      expect(p.stride).toBeGreaterThan(strideStop ? 0.6 : 0.1);
+    }
+  });
+
+  it('Flying Start: a gale dash on the ground fills it', () => {
+    for (const dashStride of [false, true]) {
+      const p = runner(), body = flat(p), m = mods({ ...SPRINT, dashStride });
+      step(p, body, m, { moveZ: 1, buttons: Button.DASH });
+      expect(p.stride).toBe(dashStride ? 1 : 0);
+    }
+  });
+});
+
 async function siriWorld(stamps: string[]): Promise<World> {
   const run = { ...newRun(11, { goodwill: true, slots: true }, 'siri'), day: 2, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
@@ -132,9 +164,10 @@ describe('M22 PR 5: Siri in town', () => {
 
   it('Running Start, Second Gear and Sprinter\'s style parts', () => {
     const b = roundPerks('siri', ['running_start', 'hurdler', 'long_jump'], []);
-    expect([b.stride, b.strideWalk, b.runningDrop]).toEqual([1, 0.2, 1]);
+    expect([b.stride, b.runningDrop]).toEqual([1, 1]);
+    expect(b.strideWalk).toBeCloseTo(0.5); // +40%, and the bonus's +10%
     expect(b.strideFill).toBeCloseTo(2); // the bonus
-    expect(roundPerks('siri', ['running_start', 'second_gear'], []).strideMax).toBe(1.75);
+    expect(roundPerks('siri', ['running_start', 'second_gear'], []).strideMax).toBe(2);
     expect(roundPerks('siri', ['second_dash'], []).dashes).toBe(2);
   });
 
@@ -182,5 +215,19 @@ describe('M22 PR 5: Siri in town', () => {
     };
     expect(await hold([])).toBe(false);
     expect(await hold(['never_land'])).toBe(true);
+  });
+
+  it('Pacer holds the chain at full momentum; Hot Streak tips more', async () => {
+    const hold = async (stamps: string[], stride: number) => {
+      const w = await siriWorld(['running_start', ...stamps]);
+      const p = w.state.players[0]!;
+      tickAs(w, 0);
+      p.chainEnds = w.state.tick + 3; p.chainLinks = 2;
+      for (let i = 0; i < TICK_RATE; i++) { p.stride = stride; tickAs(w, 0); }
+      return p.chainEnds >= w.state.tick;
+    };
+    expect(await hold(['pacer'], 0.5)).toBe(false);
+    expect(await hold(['pacer'], 1)).toBe(true);
+    expect(roundPerks('siri', ['running_start', 'hot_streak'], []).strideTip).toBeCloseTo(0.4);
   });
 });
