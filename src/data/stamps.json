@@ -2819,6 +2819,253 @@
       }
     },
     {
+      "id": "thermals",
+      "name": "Thermals",
+      "blurb": "Gliding over a rooftop lifts you gently.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "canGlide",
+      "effects": [
+        {
+          "stat": "thermals",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "siri",
+      "art": {
+        "glyph": "thermals"
+      }
+    },
+    {
+      "id": "second_dash",
+      "name": "Second Dash",
+      "blurb": "Two gale dashes per jump.",
+      "rarity": "uncommon",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "canDash",
+      "effects": [
+        {
+          "stat": "dashes",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "siri",
+      "art": {
+        "glyph": "second_dash"
+      }
+    },
+    {
+      "id": "dive",
+      "name": "Dive",
+      "blurb": "Hold Sled in the air to dive. A drop-off made in a dive tips +50%.",
+      "rarity": "uncommon",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "dive",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "diveTip",
+          "op": "add",
+          "value": 0.5
+        }
+      ],
+      "style": "a",
+      "courier": "siri",
+      "art": {
+        "glyph": "dive"
+      }
+    },
+    {
+      "id": "dive_bomb",
+      "name": "Dive Bomb",
+      "blurb": "A drop throw from 6 m or more above its recipient gets +1 star.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "dropThrow",
+      "effects": [
+        {
+          "stat": "diveBomb",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "siri",
+      "art": {
+        "glyph": "dive_bomb"
+      }
+    },
+    {
+      "id": "never_land",
+      "name": "Never Land",
+      "blurb": "Your chain doesn't run down while you are in the air.",
+      "rarity": "rare",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "neverLand",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "siri",
+      "art": {
+        "glyph": "never_land"
+      }
+    },
+    {
+      "id": "running_start",
+      "name": "Running Start",
+      "blurb": "Momentum: run on without a stop or a hard turn and you speed up, to +20% after 3 s. At full momentum, a drop-off reaches 4 m and tips +25%.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "stride",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "strideWalk",
+          "op": "add",
+          "value": 0.2
+        },
+        {
+          "stat": "runningDrop",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "running_start"
+      }
+    },
+    {
+      "id": "hurdler",
+      "name": "Hurdler",
+      "blurb": "Bumping into things or slowing down doesn't empty your momentum: only a stop or a hard turn does.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "stride",
+      "effects": [
+        {
+          "stat": "hurdler",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "hurdler"
+      }
+    },
+    {
+      "id": "long_jump",
+      "name": "Long Jump",
+      "blurb": "A jump at full momentum goes 50% further and keeps its speed.",
+      "rarity": "uncommon",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "stride",
+      "effects": [
+        {
+          "stat": "longJump",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "long_jump"
+      }
+    },
+    {
+      "id": "slide_by",
+      "name": "Slide-by",
+      "blurb": "At full momentum, hand over what you carry just by running past its recipient.",
+      "rarity": "uncommon",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "needs": "stride",
+      "effects": [
+        {
+          "stat": "slideBy",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "slide_by"
+      }
+    },
+    {
+      "id": "second_gear",
+      "name": "Second Gear",
+      "blurb": "Momentum goes past full, to +35% speed; a running drop at that speed gets +1 star.",
+      "rarity": "rare",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "stride",
+      "effects": [
+        {
+          "stat": "strideMax",
+          "op": "flag",
+          "value": 1.75
+        },
+        {
+          "stat": "secondGear",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "second_gear"
+      }
+    },
+    {
       "id": "lucky_horseshoe",
       "name": "Lucky Horseshoe",
       "blurb": "The first breakage each day does no harm.",
@@ -3636,6 +3883,7 @@
       "removals_van"
     ],
     "siri": [
+      "second_gear",
       "tailspin"
     ],
     "legendary": [
@@ -3993,14 +4241,14 @@
       "name": "Sprinter",
       "color": "#d97a3b",
       "blurb": "On the ground, at speed, with a jump at the end.",
-      "starter": "hot_potato",
+      "starter": "running_start",
       "bonus": {
-        "blurb": "Walk 6% faster.",
+        "blurb": "Momentum fills in 2 s.",
         "effects": [
           {
-            "stat": "walk",
+            "stat": "strideFill",
             "op": "mul",
-            "value": 1.06
+            "value": 0.6666666666666666
           }
         ]
       },
@@ -4011,6 +4259,16 @@
             "stat": "glideSpeed",
             "op": "mul",
             "value": 0.7
+          }
+        ]
+      },
+      "capstone": {
+        "blurb": "At full momentum, hot and cold parcels don't drift.",
+        "effects": [
+          {
+            "stat": "strideKeep",
+            "op": "flag",
+            "value": 1
           }
         ]
       }

@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 15;
+export const PROTOCOL_VERSION = 16;
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -89,6 +89,11 @@ export interface SnapPlayer {
   charge?: number;
   /** M22 Wilma (Shepherd): the slot of the pet leading her herd (3 bits). */
   lead?: number;
+  /** M22 Siri: momentum (to 1/100), in a Long Jump, diving, dashes since the last landing. */
+  stride?: number;
+  leap?: boolean;
+  diving?: boolean;
+  dashCount?: number;
 }
 
 export interface SnapParcel {
@@ -134,7 +139,7 @@ const q16 = (v: number) => Math.max(-32768, Math.min(32767, Math.round(v * POS_S
 const qTime = (v: number) => Math.max(0, Math.min(255, Math.round(v * TIME_SCALE)));
 const npcIndex = (id: string) => Math.max(0, npcDefs.findIndex((n) => n.id === id));
 
-const PLAYER_BYTES = 37;
+const PLAYER_BYTES = 39;
 const NO_CONVO = 0xffff;
 /** Dash time (-cooldown..+dash) is sent offset and scaled into a u8. */
 const DASH_OFFSET = 0.3, DASH_SCALE = 400;
@@ -179,6 +184,8 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, Math.round(wa * 255));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, p.sway ?? 0)) * 255));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, p.charge ?? 0)) * 255));
+    v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, p.stride ?? 0)) * 100));
+    v.setUint8(o++, (p.leap ? 1 : 0) | (p.diving ? 2 : 0) | ((Math.min(3, p.dashCount ?? 0) & 3) << 2));
   }
   for (const c of s.parcels) {
     v.setUint8(o++, c.uid);
@@ -230,12 +237,13 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const wallTime = v.getUint8(o++) / WALL_SCALE;
     const wa = (v.getUint8(o++) / 255) * 2 * Math.PI - Math.PI;
     const sway = v.getUint8(o++) / 255, charge = v.getUint8(o++) / 255;
+    const stride = v.getUint8(o++) / 100, moves = v.getUint8(o++);
     players.push({
       id, ack, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, vel: { x: n[3]!, y: n[4]!, z: n[5]! }, facing,
       airJumpUsed: (f2 & 1) !== 0, dashUsed: (f2 & 2) !== 0, dashHeldPrev: (f2 & 8) !== 0, dashTime, wallTime,
       wallNx: Math.sin(wa), wallNz: Math.cos(wa),
       mode: f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
-      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5,
+      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3,
       scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount, ...(convo !== NO_CONVO ? { talk: { convo, about, choice: choice === 255 ? -1 : choice } } : {}) } : null,
     });
   }

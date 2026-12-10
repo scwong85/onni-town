@@ -225,6 +225,24 @@ Kai delivers by throw. The others get a throw that **feeds their own plan**, not
   - Existing, moved here: Hot Potato.
 - Keystone, *Second Gear* (r): momentum can go past full to +35%, and a running drop at that speed gets +1 star.
 - Bonus (3): momentum fills in 2 s. Capstone (5): full momentum stops hot and cold parcels drifting.
+- **As built (PR 5):**
+  - **Sky Courier:**
+    - Second Dash: two gale dashes per jump.
+    - Thermals: gliding up to 10 m over a building at least 3 m tall and 3 m wide rises at up to 1.5 m/s. The level has no chimney or sunny-roof data, so any building counts.
+    - Dive: *Sled held* in the air (there is no Crouch button) drops her at 18 m/s with no glide. She lands no harder than a long drop, so the Sky cost doesn't punish it. A drop-off made in a dive tips +50%.
+    - Dive Bomb: a drop throw from 6 m above its recipient gets +1 star.
+    - Never Land (open keystone): the chain stops while she is in the air.
+    - The bonus and capstone were already built in PR 2.
+  - **Sprinter:**
+    - Momentum is part of movement state and the snapshot (protocol 16), so guests predict it. It fills over 3 s (2 s with the bonus) while she runs at 80% of her speed or more. A stop, a turn faster than 5 rad/s or a bump empties it. A HUD bar shows it.
+    - Running Start (the starter, replacing Hot Potato) turns momentum on, adds up to +20% speed, and adds the running drop.
+    - **The running drop was reworked:** her signature drop-off already reaches about 3 m sideways at any jump height, so "a drop-off at any height within 2 m" would add nothing. Instead, at full momentum a drop-off reaches 4 m and tips +25%.
+    - Long Jump: 1.5× speed, kept until landing.
+    - Slide-by: the held parcel is handed over within 1.8 m while running past.
+    - Hurdler: there is no vault move, so only a stop or a hard turn empties momentum.
+    - Second Gear (locked until a win with Siri, at the front of her lock list): momentum goes to 1.75, which is +35% speed; a drop-off at 1.5 or more gets +1 star.
+    - The capstone stops drift at full momentum.
+    - **Pass on the Run is left out:** a self-pass would need a new catch-your-own-throw rule, and the running drop already gives Sprinter her "throw".
 
 ## 9. Tech notes
 - **Data:** new Stamps, `style` tags, set bonuses and costs (as synergies with negative perks), letterbox positions (`town.json` doors), and breakable shortcuts (`dressing.json` with a `breakable` flag). All of it goes in JSON.

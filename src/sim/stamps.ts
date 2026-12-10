@@ -140,6 +140,9 @@ export interface Perks {
    */
   airDrop: number; noSatchel: number; highDive: number; skyMail: number; updraft: number; airJumps: number;
   expressLane: number; hotPotato: number; tailspin: number; dashMul: number;
+  /** M22 Siri: momentum (on, fill seconds, top, walk per full), its moves, and her new air moves and rewards. */
+  stride: number; strideFill: number; strideMax: number; strideWalk: number; longJump: number; hurdler: number; slideBy: number; runningDrop: number;
+  secondGear: number; strideKeep: number; dashes: number; dive: number; diveTip: number; thermals: number; neverLand: number; diveBomb: number;
   /**
    * M19b Keepsakes: golden hour seconds; all parcels on the map; coins at dawn; a free reroll a visit; seconds on
    * seal due times; no drift in hand; Goodwill at the Festival. Legendaries: lighter parcels per chain link; Goodwill
@@ -190,6 +193,8 @@ export const BASE_PERKS: Readonly<Perks> = {
   petSlots: 1, petSend: 0, petCarry: 0, errandTip: 0, treatPouch: 0, herding: 0, kindWords: 0, sheepdog: 0, petDiscount: 0, noHeavy: 0,
   stack: 0, duoSolo: 0, heavyFree: 0, throwCap: 0, steady: 0, sturdy: 0, shoulder: 0, deadlift: 1, bigMail: 0, forklift: 0, removals: 0,
   airDrop: 0, noSatchel: 0, highDive: 0, skyMail: 0, updraft: 0, airJumps: 1, expressLane: 0, hotPotato: 0, tailspin: 0, dashMul: 1,
+  stride: 0, strideFill: 3, strideMax: 1, strideWalk: 0, longJump: 0, hurdler: 0, slideBy: 0, runningDrop: 0,
+  secondGear: 0, strideKeep: 0, dashes: 1, dive: 0, diveTip: 0, thermals: 0, neverLand: 0, diveBomb: 0,
   goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalGoodwill: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0,
   favourCoins: 0, favourWarmth: 0, favourChance: 0,
   heavyThrow: 0, postSlot: 0, fetchThrow: 0, heave: 0, dropThrow: 0,

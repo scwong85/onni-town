@@ -30,6 +30,12 @@ export const AIR = { airJumpMul: 0.92, wallWindow: 0.15, wallKickSpeed: 8, wallK
 /** Rank 5: a short burst of wind (once per air time, with a short cooldown on the ground); gusts lift gliders. */
 export const DASH = { speed: 17, time: 0.22, cooldown: 0.3, gustLift: 6, gustAccel: 30 } as const;
 export const DASH_READY = -DASH.cooldown;
+/**
+ * M22 Siri (Sprinter): momentum fills while she runs on without a hard turn (rad/s) or a stop, and keeps in the
+ * air. A Long Jump at full momentum carries `leap` times the speed; a dive drops at `dive` m/s; Thermals lift a
+ * glider at `thermal` m/s at most.
+ */
+export const STRIDE = { minSpeed: 0.8, hardTurn: 5, leap: 1.5, dive: 18, thermal: 1.5 } as const;
 
 /** Per-tick modifiers from carrying and boosting (computed by `carry.ts`; the same function runs on guests). */
 export interface MoveMods {
@@ -61,11 +67,22 @@ export interface MoveMods {
   airJumps: number;
   dashMul: number;
   tailspin: boolean;
+  /** M22 Siri: seconds momentum takes to fill (0: no momentum), its top (1: full), walk bonus per full; Long Jump; Hurdler. */
+  strideFill: number;
+  strideMax: number;
+  strideWalk: number;
+  longJump: boolean;
+  hurdler: boolean;
+  /** M22 Siri: gale dashes per jump (Second Dash), dive (Sled held in the air), lift over a building while gliding (Thermals). */
+  dashes: number;
+  dive: boolean;
+  thermal: number;
 }
 export const NO_MODS: MoveMods = {
   speedMul: 1, noGlide: false, jumpSpeed: MOVEMENT.jumpSpeed, tether: null,
   glideSpeed: MOVEMENT.glideSpeed, glideFall: MOVEMENT.glideFall, grip: 1, wind: { x: 0, z: 0 }, sledSpeed: 0,
   airJump: false, wallKick: false, dash: false, gustLift: 0, push: { x: 0, z: 0 }, solid: [], airJumps: 1, dashMul: 1, tailspin: false,
+  strideFill: 0, strideMax: 1, strideWalk: 0, longJump: false, hurdler: false, dashes: 1, dive: false, thermal: 0,
 };
 
 export interface Scene {
@@ -131,8 +148,13 @@ export interface PlayerState {
   wallNz: number;
   /** Gale dash: > 0 while dashing, counts down to DASH_READY (cooldown). */
   dashTime: number;
-  /** Dashed since the last landing. */
+  /** Dashed since the last landing (all of them, with Second Dash: `dashCount`). */
   dashUsed: boolean;
+  dashCount: number;
+  /** M22 Siri: momentum (1: full; Second Gear goes past it), in a Long Jump, diving. */
+  stride: number;
+  leap: boolean;
+  diving: boolean;
   dashHeldPrev: boolean;
   /** Heart Stamps this courier can be offered. */
   heartStamps: string[];
@@ -194,7 +216,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     grounded: false, coyote: 0, jumpBuffer: 0, jumpHeldPrev: false,
     buttonsPrev: 0, landed: 0, scene: null,
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
-    airJumpUsed: false, airJumpCount: 0, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false,
+    airJumpUsed: false, airJumpCount: 0, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false, dashCount: 0, stride: 0, leap: false, diving: false,
     heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
     quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: false, sway: 0, charge: 0, lastFacing: 0, smashedAt: -1, lastThrow: -1, lastAirMail: -1, rapid: 0, lead: 0,
     snacks: [], coffeeEnds: -1, bun: false, mapAll: false, lucky: false,
@@ -207,7 +229,10 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   const len = Math.hypot(dx, dz);
   if (len > 1) { dx /= len; dz /= len; }
   const hasInput = len > 1e-3;
+  const facedBefore = p.facing;
   if (hasInput) p.facing = Math.atan2(dx, dz);
+  let turn = Math.abs(p.facing - facedBefore);
+  if (turn > Math.PI) turn = 2 * Math.PI - turn;
 
   const jumpHeld = isDown(input, Button.JUMP);
   const jumpPressed = jumpHeld && !p.jumpHeldPrev;
@@ -221,6 +246,8 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     p.jumpBuffer = 0;
     p.coyote = 0;
     p.grounded = false;
+    // Long Jump (M22 Siri): at full momentum the jump carries much further.
+    if (mods.longJump && p.stride >= 1) { p.leap = true; p.vel.x *= STRIDE.leap; p.vel.z *= STRIDE.leap; }
   } else if (jumpPressed && !p.grounded && mods.airJump && !p.airJumpUsed && p.dashTime <= 0) {
     // Double jump first (it climbs a ledge you are pressed against); once it is spent, a wall kick.
     p.vel.y = mods.jumpSpeed * AIR.airJumpMul;
@@ -247,12 +274,17 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.dashHeldPrev = dashHeld;
   if (dashPressed && mods.dash && !p.dashUsed && p.dashTime <= DASH_READY + 1e-6) {
     p.dashTime = DASH.time;
-    p.dashUsed = true;
+    // Second Dash (M22 Siri): more than one per jump.
+    p.dashCount = (p.dashCount ?? 0) + 1;
+    p.dashUsed = p.grounded || p.dashCount >= (mods.dashes ?? 1);
     if (hasInput) p.facing = Math.atan2(dx, dz);
   } else p.dashTime = Math.max(DASH_READY, p.dashTime - dt);
   const dashing = p.dashTime > 0;
 
-  const gliding = !dashing && !p.grounded && (p.vel.y < 0 || mods.gustLift > 0) && jumpHeld && !mods.noGlide;
+  // Dive (M22 Siri): Sled held in the air drops her fast; she can't glide until she lands.
+  if (mods.dive && !p.grounded && !dashing && isDown(input, Button.SLED)) p.diving = true;
+  const thermal = mods.thermal ?? 0;
+  const gliding = !dashing && !p.diving && !p.grounded && (p.vel.y < 0 || mods.gustLift > 0 || thermal > 0) && jumpHeld && !mods.noGlide;
   const sledding = !dashing && p.grounded && isDown(input, Button.SLED) && mods.sledSpeed > 0;
 
   // Horizontal: approach a target velocity.
@@ -274,7 +306,9 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     if (gliding) { tx += mods.wind.x; tz += mods.wind.z; }
     accel = gliding ? M.glideAccel : SLED.accel;
   } else {
-    tx = dx * M.walkSpeed * mods.speedMul; tz = dz * M.walkSpeed * mods.speedMul;
+    // Momentum (M22 Siri, Sprinter): up to `strideWalk` faster per full meter; a Long Jump keeps its speed.
+    const run = M.walkSpeed * mods.speedMul * (1 + (mods.strideWalk ?? 0) * (p.stride ?? 0)) * (p.leap && !p.grounded ? STRIDE.leap : 1);
+    tx = dx * run; tz = dz * run;
     accel = p.grounded ? M.groundAccel * mods.grip : M.airAccel;
   }
   const ex = tx - p.vel.x, ez = tz - p.vel.z;
@@ -307,6 +341,9 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   else p.vel.y = Math.max(p.vel.y - M.gravity * dt, -M.terminalFall);
   if (gliding && mods.gustLift > 0) p.vel.y = Math.min(mods.gustLift, p.vel.y + (M.gravity + DASH.gustAccel) * dt);
   else if (gliding) p.vel.y = Math.max(p.vel.y, -mods.glideFall);
+  // Thermals (M22 Siri): rising air over the rooftops lifts a glider gently.
+  if (gliding && thermal > 0 && mods.gustLift <= 0) p.vel.y = Math.min(thermal, p.vel.y + (M.gravity + 4) * dt);
+  if (p.diving && !dashing) p.vel.y = Math.min(p.vel.y, -STRIDE.dive);
 
   const wasGrounded = p.grounded;
   const preVy = p.vel.y;
@@ -318,6 +355,8 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.pos.x += res.movement.x; p.pos.y += res.movement.y; p.pos.z += res.movement.z;
   p.grounded = res.grounded && p.vel.y <= 0;
   p.landed = !wasGrounded && p.grounded ? Math.max(0, -preVy) : 0;
+  // A dive is a controlled fall: it lands no harder than a long drop.
+  if (p.diving && p.landed > 0) p.landed = Math.min(p.landed, 9);
   if (p.grounded) p.vel.y = 0;
   else if (p.vel.y > 0 && res.movement.y < desired.y - 1e-4) p.vel.y = 0; // bonked a ceiling
   // Pressed against a wall in the air: remember it briefly for a wall kick.
@@ -328,7 +367,18 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   }
   p.vel.x = res.movement.x / dt;
   p.vel.z = res.movement.z / dt;
-  if (p.grounded) { p.airJumpUsed = false; p.airJumpCount = 0; if (!dashing) p.dashUsed = false; }
+  if (p.grounded) { p.airJumpUsed = false; p.airJumpCount = 0; if (!dashing) { p.dashUsed = false; p.dashCount = 0; } p.leap = false; p.diving = false; }
+  // Momentum (M22 Siri): fills while running on; a stop, a hard turn or a bump (not with Hurdler) empties it.
+  if ((mods.strideFill ?? 0) > 0) {
+    if (p.grounded && !dashing) {
+      const speed = Math.hypot(p.vel.x, p.vel.z), bumped = want > 1e-3 && got < want * 0.5;
+      const slow = bumped || speed < M.walkSpeed * mods.speedMul * STRIDE.minSpeed;
+      // Hurdler: only a stop or a hard turn empties it; a bump or a slow patch just holds it.
+      if (!hasInput || turn > STRIDE.hardTurn * dt || (slow && !mods.hurdler)) p.stride = 0;
+      else if (slow) { /* held */ }
+      else p.stride = Math.min(mods.strideMax ?? 1, (p.stride ?? 0) + dt / mods.strideFill);
+    }
+  } else p.stride = 0;
 
   p.mode = dashing ? 'dashing' : p.grounded ? (sledding ? 'sledding' : 'grounded') : gliding ? 'gliding' : 'airborne';
 }

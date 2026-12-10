@@ -2,7 +2,7 @@ import { getParcelDef } from './content';
 import { CLEAR_ENV, type Env } from './dayplan';
 import { crowdPush } from './crowd';
 import { inZone, type Zone } from './level';
-import { DASH, MOVEMENT, NO_MODS, SLED, type MoveMods } from './players';
+import { DASH, MOVEMENT, NO_MODS, SLED, STRIDE, type MoveMods } from './players';
 import { BASE_PERKS, type Perks } from './stamps';
 import type { Vec3 } from './types';
 
@@ -25,7 +25,23 @@ export const CARRY = {
 export interface ModPlayer { id: number; pos: Vec3; boosting: boolean }
 export interface ModParcel { defId: string; holder: number | null; holder2: number | null; delivered: boolean; cart?: boolean; bag?: boolean; petOf?: number }
 /** Level features that change movement. */
-export interface MoveFeatures { springboards: readonly (readonly number[])[]; gusts?: readonly Zone[] }
+export interface MoveFeatures {
+  springboards: readonly (readonly number[])[]; gusts?: readonly Zone[];
+  /** The level's colliders: Thermals (M22 Siri) rise over the tall ones. */
+  boxes?: readonly { pos: readonly number[]; size: readonly number[]; visual?: boolean }[];
+}
+/** Thermals (M22 Siri): buildings at least this tall and wide warm the air above them, up to `reach` m over the roof. */
+const ROOF = { height: 3, width: 3, reach: 10 } as const;
+const roofCache = new WeakMap<object, readonly { x0: number; x1: number; z0: number; z1: number; top: number }[]>();
+function roofsOf(boxes: NonNullable<MoveFeatures['boxes']>) {
+  let r = roofCache.get(boxes);
+  if (!r) {
+    r = boxes.filter((b) => !b.visual && b.pos[1]! + b.size[1]! / 2 >= ROOF.height && b.size[0]! >= ROOF.width && b.size[2]! >= ROOF.width)
+      .map((b) => ({ x0: b.pos[0]! - b.size[0]! / 2, x1: b.pos[0]! + b.size[0]! / 2, z0: b.pos[2]! - b.size[2]! / 2, z1: b.pos[2]! + b.size[2]! / 2, top: b.pos[1]! + b.size[1]! / 2 }));
+    roofCache.set(boxes, r);
+  }
+  return r;
+}
 
 export const isDuo = (defId: string): boolean => getParcelDef(defId).size === 'duo';
 export const isHeavy = (defId: string): boolean => getParcelDef(defId).traits.includes('heavy') || isDuo(defId);
@@ -90,6 +106,10 @@ export function movementMods(
     airJump: perks.canAirJump >= 1 && !heavy, wallKick: perks.canWallKick >= 1 && !heavy, dash: perks.canDash >= 1 && !heavy,
     gustLift: gust ? DASH.gustLift : 0,
     airJumps: Math.max(1, Math.round(perks.airJumps)), dashMul: perks.dashMul, tailspin: perks.tailspin >= 1,
+    strideFill: perks.stride >= 1 ? perks.strideFill : 0, strideMax: perks.strideMax, strideWalk: perks.strideWalk,
+    longJump: perks.longJump >= 1, hurdler: perks.hurdler >= 1, dashes: Math.max(1, Math.round(perks.dashes)), dive: perks.dive >= 1 && !heavy,
+    thermal: perks.thermals >= 1 && perks.canGlide >= 1 && feats.boxes && roofsOf(feats.boxes).some((r) =>
+      self.pos.x >= r.x0 && self.pos.x <= r.x1 && self.pos.z >= r.z0 && self.pos.z <= r.z1 && self.pos.y > r.top && self.pos.y - r.top < ROOF.reach) ? STRIDE.thermal : 0,
   };
   // Shoulder Charge (M18 Bruno): crowds part for him.
   if (seconds !== undefined && !perks.shoulder) {
