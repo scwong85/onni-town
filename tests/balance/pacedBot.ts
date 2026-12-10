@@ -14,7 +14,7 @@ import { npcAt } from '../../src/sim/routines';
 import { daySeed, ROUND, roundPlanOptions, type RunState } from '../../src/sim/round';
 import { mulberry32 } from '../../src/sim/rng';
 import { getQuestDef } from '../../src/sim/quests';
-import { awaitingReply, createWorld, setCourier, teleportPlayer, TICK_RATE, type World } from '../../src/sim/world';
+import { atHome, awaitingReply, createWorld, setCourier, slotsIn, teleportPlayer, TICK_RATE, type World } from '../../src/sim/world';
 import { tickAs } from '../bots';
 
 export type Skill = 'strong' | 'typical' | 'weak';
@@ -225,10 +225,14 @@ export class PacedBot {
     return got;
   }
 
-  private handOver(q: { uid: number; recipientId: string; delivered: boolean; holder: number | null }): boolean {
+  private handOver(q: { uid: number; defId?: string; recipientId: string; delivered: boolean; holder: number | null }): boolean {
     const k = this.me.perks;
-    // Kai's Air Mail: he throws from a few metres out, so the last stretch is a throw, not a walk.
-    const throwSave = k.airMail ? 6 * k.throwRange : 0;
+    // Kai's Air Mail: he throws from a few metres out, so the last stretch is a throw, not a walk (heavy ones from
+    // about 4 m, M22). Ronja's post slot (M22): small mail goes into the letterbox from 3 m, when they're home.
+    const def = getParcelDef((q as { defId?: string }).defId ?? '');
+    const heavyOne = Boolean(def?.traits.includes('heavy'));
+    const home = atHome(this.w.level, q.recipientId, this.recipientPos(q.recipientId));
+    const throwSave = k.airMail ? (heavyOne ? 3.5 : 6 * k.throwRange) : k.postSlot && def && slotsIn(def.id) && home ? 3 : 0;
     const to = this.recipientPos(q.recipientId);
     for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]] as const) {
       const at = () => { const r = this.recipientPos(q.recipientId); return { x: r.x + dx * 0.9, y: r.y, z: r.z + dz * 0.9 }; };

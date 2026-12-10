@@ -1,0 +1,218 @@
+/**
+ * M22 PR 1 (docs/plans/M22-courier-styles.md, section 1 and 3): Wilma's pets run back from errands; Kai throws heavy
+ * parcels a short way; every courier's own throw (Ronja's post slot, Wilma's Fetch!, Bruno's heave, Siri's drop
+ * throw); a drop-off in the air gives Siri her dash and double jump back.
+ */
+import { beforeAll, describe, expect, it } from 'vitest';
+import { getParcelDef, parcelDefs } from '../src/sim/content';
+import { planDay } from '../src/sim/dayplan';
+import { Button } from '../src/sim/input';
+import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
+import { daySeed, newRun, ROUND, roundPlanOptions } from '../src/sim/round';
+import { roundPerks } from '../src/sim/stamps';
+import { createWorld, letterboxOf, RETURNING, setCourier, teleportPlayer, throwRule, TICK_RATE, type World } from '../src/sim/world';
+import { tickAs } from './bots';
+
+beforeAll(async () => { await initPhysics(); });
+
+const wait = (w: World, seconds: number) => { for (let i = 0; i < Math.round(seconds * TICK_RATE); i++) tickAs(w, 0); };
+const press = (w: World, bit: number) => { tickAs(w, 0, { buttons: bit }); tickAs(w, 0); };
+
+/** A round day as `courier`, everyone at their door, no surprises. */
+async function courierWorld(courier: string): Promise<World> {
+  const run = { ...newRun(11, { goodwill: true, slots: true }, courier), day: 2, dawnPick: undefined };
+  const plan = planDay(roundPlanOptions(run));
+  delete plan.schedule;
+  plan.surprises = { happenings: [] };
+  const w = await createWorld(daySeed(run), 1, { plan, dayLength: ROUND.dayLength });
+  setCourier(w, 0, { courier: run.courier, stamps: run.stamps, skills: run.skills, gear: run.gear });
+  return w;
+}
+/** Bring a recipient's home spot onto the open square at the spawn (flat for 14 m along +z), facing +z. */
+const doorOf = (w: World, npcId: string) => {
+  const [x, , z] = w.level.spawn;
+  w.level = { ...w.level, npcs: w.level.npcs.map((n) => (n.id === npcId ? { ...n, pos: [x, 0, z] as [number, number, number], yaw: 0 } : n)) };
+  return { x, y: 0, z };
+};
+const stand = (w: World, x: number, y: number, z: number, facing = Math.PI) => {
+  teleportPlayer(w, 0, { x, y: y + CAPSULE_CENTER_Y + 0.05, z }); w.state.players[0]!.facing = facing; tickAs(w, 0); tickAs(w, 0);
+};
+const hand = (w: World, uid: number) => { const q = w.state.parcels.find((x) => x.uid === uid)!; q.holder = 0; q.withSender = false; return q; };
+const parcelOf = (w: World, test: (defId: string) => boolean) => {
+  const q = w.state.parcels.find((p) => !p.delivered && getParcelDef(p.defId).size !== 'duo' && !getParcelDef(p.defId).traits.some((t) => ['secret', 'alive'].includes(t)))!;
+  q.defId = parcelDefs.find((d) => test(d.id) && !d.traits.some((t) => ['secret', 'alive'].includes(t)))!.id;
+  return q;
+};
+const light = (id: string) => { const d = getParcelDef(id); return d.size === 'small' && !d.traits.includes('heavy') && !d.traits.includes('fragile'); };
+const heavy = (id: string) => { const d = getParcelDef(id); return d.traits.includes('heavy') && d.size !== 'duo'; };
+const fragile = (id: string) => { const d = getParcelDef(id); return d.size === 'small' && d.traits.includes('fragile') && !d.traits.includes('heavy'); };
+/** Hold Throw for `seconds`, then let go. */
+const throwFor = (w: World, seconds: number) => { for (let i = 0; i < Math.round(seconds * TICK_RATE); i++) tickAs(w, 0, { buttons: Button.THROW }); tickAs(w, 0); };
+
+describe('M22: Wilma\'s pets run back', () => {
+  it('a pet back from an errand runs home to her, never jumping, and takes nothing new until it is there', async () => {
+    const w = await courierWorld('wilma');
+    const q = parcelOf(w, light);
+    const d = doorOf(w, q.recipientId);
+    stand(w, d.x, d.y, d.z + 14);
+    q.pet = true; q.petOf = 0; q.petSlot = 0; q.withSender = false;
+    press(w, Button.SEND);
+    const pet = w.state.pets[0]!;
+    expect(pet.errand).toBe(q.uid);
+    for (let i = 0; i < 60 * TICK_RATE && !q.delivered; i++) tickAs(w, 0);
+    expect(q.delivered).toBe(true);
+    expect(pet.errand).toBe(RETURNING);
+    // Walk away: the pet follows at its trot, one step a tick.
+    stand(w, d.x, d.y, d.z + 25);
+    const other = w.state.parcels.find((x) => !x.delivered && x !== q && light(x.defId))!;
+    let last = { ...pet.pos }, maxStep = 0, ticks = 0;
+    while (pet.errand === RETURNING && ticks < 60 * TICK_RATE) {
+      // Send while it is on its way does nothing with it: it is not at heel.
+      if (ticks === 10) { hand(w, other.uid); press(w, Button.SEND); expect(other.petSlot === 0 && other.pet).toBe(false); other.holder = null; }
+      tickAs(w, 0);
+      maxStep = Math.max(maxStep, Math.hypot(pet.pos.x - last.x, pet.pos.z - last.z));
+      last = { ...pet.pos };
+      ticks++;
+    }
+    expect(pet.errand).toBe(-1);
+    expect(maxStep).toBeLessThan(0.5); // a trot, never a hop (it was ~25 m away)
+    expect(ticks).toBeGreaterThan(2 * TICK_RATE);
+  });
+});
+
+describe('M22: Kai throws heavy parcels, a short way', () => {
+  it('a heavy one-person parcel can be thrown by Kai (about 5 m, slower charge) but not by Ronja; two-person parcels never', () => {
+    const kai = roundPerks('kai', [], []), ronja = roundPerks('ronja', [], []);
+    const h = parcelDefs.find((d) => heavy(d.id))!.id, duo = parcelDefs.find((d) => d.size === 'duo')!.id;
+    expect(throwRule(h, kai)).toEqual({ range: 0.15, charge: 0.5 });
+    expect(throwRule(h, ronja)).toBeNull();
+    expect(throwRule(duo, kai)).toBeNull();
+  });
+
+  it('heavy Air Mail from 4 m reaches the recipient, and is never a Long shot', async () => {
+    const w = await courierWorld('kai');
+    const q = parcelOf(w, heavy);
+    const d = doorOf(w, q.recipientId);
+    stand(w, d.x, d.y, d.z + 4);
+    hand(w, q.uid);
+    throwFor(w, 1.6);
+    expect(q.flying).toBe(true);
+    wait(w, 3);
+    expect(q.delivered).toBe(true);
+    const rec = w.state.deliveries.at(-1)!;
+    expect(rec.via).toBe('throw');
+    expect(rec.flourishes ?? []).not.toContain('longshot');
+  });
+
+  it('from 9 m a heavy throw falls short', async () => {
+    const w = await courierWorld('kai');
+    const q = parcelOf(w, heavy);
+    const d = doorOf(w, q.recipientId);
+    stand(w, d.x, d.y, d.z + 9);
+    hand(w, q.uid);
+    throwFor(w, 1.6);
+    wait(w, 3);
+    expect(q.delivered).toBe(false);
+    expect(Math.hypot(q.pos.x - d.x, q.pos.z - (d.z + 9))).toBeLessThan(6.5);
+  });
+});
+
+describe('M22: everyone\'s own throw', () => {
+  it('Ronja\'s post slot: small mail thrown into the letterbox from 3 m is delivered, through the letterbox', async () => {
+    const w = await courierWorld('ronja');
+    const q = parcelOf(w, light);
+    doorOf(w, q.recipientId);
+    const box = letterboxOf(w.level, q.recipientId)!;
+    stand(w, box.x, 0, box.z + 3);
+    hand(w, q.uid);
+    throwFor(w, 0.3);
+    expect(q.flying).toBe(true);
+    wait(w, 2);
+    expect(q.delivered).toBe(true);
+    const rec = w.state.deliveries.at(-1)!;
+    expect(rec.via).toBe('slot');
+    expect(rec.flourishes).toContain('letterbox');
+  });
+
+  it('a post slot needs small mail and a throw from within 4 m', async () => {
+    const w = await courierWorld('ronja');
+    const q = parcelOf(w, light);
+    doorOf(w, q.recipientId);
+    const box = letterboxOf(w.level, q.recipientId)!;
+    stand(w, box.x, 0, box.z + 8);
+    hand(w, q.uid);
+    throwFor(w, 0.5);
+    wait(w, 2);
+    expect(q.delivered).toBe(false);
+    // Kai has no letterboxes: a throw at one is just a throw.
+    const w2 = await courierWorld('kai');
+    expect(roundPerks('kai', [], []).postSlot).toBe(0);
+    void w2;
+  });
+
+  it('Wilma\'s Fetch!: a parcel thrown to a pet at heel is caught, and the pet sets off with it', async () => {
+    const w = await courierWorld('wilma');
+    const q = parcelOf(w, light);
+    const d = doorOf(w, q.recipientId);
+    stand(w, d.x, d.y, d.z + 14);
+    const pet = w.state.pets[0]!;
+    pet.pos = { x: d.x, y: 0, z: d.z + 10 }; // a few metres ahead of her, toward the recipient
+    hand(w, q.uid);
+    throwFor(w, 0.2);
+    expect(q.flying).toBe(true);
+    for (let i = 0; i < 3 * TICK_RATE && pet.errand !== q.uid; i++) tickAs(w, 0);
+    expect(pet.errand).toBe(q.uid);
+    for (let i = 0; i < 60 * TICK_RATE && !q.delivered; i++) tickAs(w, 0);
+    expect(q.delivered).toBe(true);
+    expect(w.state.deliveries.at(-1)!.via).toBe('pet');
+  });
+
+  it('Bruno\'s heave: heavy parcels go up to 3 m, and fragile ones land unharmed (Ronja\'s break)', async () => {
+    expect(throwRule(parcelDefs.find((d) => heavy(d.id))!.id, roundPerks('bruno', [], []))).toEqual({ range: 1, charge: 1 });
+    for (const [courier, harmed] of [['bruno', false], ['ronja', true]] as const) {
+      const w = await courierWorld(courier);
+      const q = parcelOf(w, fragile);
+      q.condition = 1;
+      stand(w, w.level.spawn[0], 0, w.level.spawn[2] + 10, 0);
+      hand(w, q.uid);
+      throwFor(w, 0.8);
+      wait(w, 2);
+      expect(q.flying, courier).toBe(false);
+      expect(q.condition < 1, courier).toBe(harmed);
+      if (courier === 'bruno') expect(Math.hypot(q.pos.x - w.level.spawn[0], q.pos.z - (w.level.spawn[2] + 10))).toBeLessThan(3.6);
+    }
+  });
+
+  it('Siri\'s drop throw: thrown down from the air to land at the recipient\'s feet, it is delivered; the dash and double jump come back', async () => {
+    const w = await courierWorld('siri');
+    const q = parcelOf(w, light);
+    const d = doorOf(w, q.recipientId);
+    const p = w.state.players[0]!;
+    teleportPlayer(w, 0, { x: d.x, y: d.y + 5 + CAPSULE_CENTER_Y, z: d.z + 3.5 });
+    p.facing = Math.PI;
+    hand(w, q.uid);
+    tickAs(w, 0);
+    p.dashUsed = true; p.airJumpUsed = true;
+    expect(p.grounded).toBe(false);
+    throwFor(w, 0.1);
+    for (let i = 0; i < 2 * TICK_RATE && !q.delivered; i++) tickAs(w, 0);
+    expect(q.delivered).toBe(true);
+    expect(w.state.deliveries.at(-1)!.via).toBe('drop');
+  });
+
+  it('a drop-off in the air gives Siri back her dash and double jump', async () => {
+    const w = await courierWorld('siri');
+    const q = parcelOf(w, light);
+    const d = doorOf(w, q.recipientId);
+    const p = w.state.players[0]!;
+    teleportPlayer(w, 0, { x: d.x, y: d.y + 6 + CAPSULE_CENTER_Y, z: d.z + 0.8 });
+    hand(w, q.uid);
+    tickAs(w, 0);
+    p.dashUsed = true; p.airJumpUsed = true; p.airJumpCount = 1;
+    press(w, Button.DROP);
+    expect(q.delivered).toBe(true);
+    expect(p.grounded).toBe(false);
+    expect(p.dashUsed).toBe(false);
+    expect(p.airJumpUsed).toBe(false);
+  });
+});

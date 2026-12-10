@@ -24,7 +24,7 @@ import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK, perksFor, stampDefs } from './sim/stamps';
 import type { ViewState } from './sim/view';
 import { level as baseLevel, regionAt } from './sim/level';
-import { createWorld, perksOf, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
+import { createWorld, letterboxOf, perksOf, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { Music, chime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
@@ -287,6 +287,8 @@ async function boot() {
       /** The local courier's quest marks and spots (M14). */
       quests: () => { const v = questView(session.view(1).state, session.localId, { hearts: heartsOf(save), done: save.quests.done }); return { marks: Object.fromEntries(v.marks), spots: v.spots }; },
       teleport: (x: number, y: number, z: number, id = 0) => { if (host) teleportPlayer(host.world, id, { x, y, z }); },
+      /** M22: where a townsperson's letterbox is (Ronja's post slot). */
+      letterbox: (npcId: string) => letterboxOf(baseLevel, npcId),
       /** Where the townsfolk are now, or at `tick` (M11 routines). */
       folk: (tick?: number) => { const v = session.view(1).state; return townNow(baseLevel, v.plan, (tick ?? v.tick) / TICK_RATE, v.day.dayLength).folk; },
       net: () => ({

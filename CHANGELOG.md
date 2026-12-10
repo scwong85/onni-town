@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-10 — M22 Courier play styles, PR 1: foundation fixes and everyone's throw
+- **Plan:** `docs/plans/M22-courier-styles.md` (revision 2), agreed with the recommended answers.
+- **Wilma:** a pet that delivers on an errand now **runs back** to her (`errand` = `RETURNING`). It never teleports, and it takes nothing new until it is within 3 m of her. Errands now cost the pet's round trip.
+- **Kai:** heavy one-person parcels can be thrown a short way (about 4–5 m, half-speed charge). Air Mail works with them, but never as a Long shot. Two-person parcels still can't be thrown.
+- **Siri:** a drop-off in the air gives back the gale dash and the double jump.
+- **Every courier's own throw** (on their signature cards):
+  - **Ronja, post slot:** small mail (not alive) thrown into its recipient's **letterbox** from up to 4 m is delivered, if they are home. Each townsperson now has a red letterbox beside their home spot. New flourish: "Through the letterbox!"
+  - **Wilma, Fetch!:** any of her pets catches a parcel she throws to it, and sets off on the errand at once.
+  - **Bruno, heave:** he can throw heavy parcels within his 3 m cap, and what he throws lands unharmed.
+  - **Siri, drop throw:** from the air, a throw at a recipient below goes straight down. If it lands within 1.5 m of their feet, it is a drop-off.
+- The carry prompt names each courier's throw, and the aim arc shows for all of them.
+- **Balance bot:** it uses Ronja's post slot and Kai's shorter heavy throws. New `tests/balance/couriers.bal.ts` gives a quick win rate per courier.
+- **Balance check** (typical bot, 12 rounds a cell, A0 / A5; before is M21 with favours):
+  - Wilma 42% / 17% (was 58% / 42%): the nerf worked.
+  - Ronja 75% / 33% (was 75% / 42%).
+  - Bruno 50% / 42% (unchanged).
+  - Kai 8% / 8% (unchanged).
+  - Siri 8% / 0% (unchanged).
+  Kai and Siri are still far behind. Their styles (PRs 4 and 5) are where they get stronger; the bot doesn't yet use the drop throw.
+- **Tests:**
+  - New `tests/m22-throws.test.ts` (10 tests).
+  - The M18 errand test now expects the pet to run back.
+  - New e2e "M22: every courier's throw": Ronja's post slot in the game (screenshots 180–181).
+
 ## 2026-12-10 — M21 Album and favours, PR 5: balance check and docs (M21 done)
 - **Balance:**
   - The paced bot can take the day's favour (talk, carry, visit, go back), paying walking time for all of it.

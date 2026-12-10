@@ -881,11 +881,16 @@
     {
       "id": "ronja_signature",
       "name": "First-class",
-      "blurb": "Every 3rd link of a chain gets +1 star (up to 3). Satchel holds 2.",
+      "blurb": "Every 3rd link of a chain gets +1 star (up to 3). Satchel holds 2. Post slot: a letter or small parcel thrown into its recipient's letterbox from up to 4 m is delivered, if they are home.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
       "effects": [
+        {
+          "stat": "postSlot",
+          "op": "flag",
+          "value": 4
+        },
         {
           "stat": "firstClass",
           "op": "flag",
@@ -997,11 +1002,16 @@
     {
       "id": "kai_signature",
       "name": "Air Mail",
-      "blurb": "Throw a parcel into its recipient's arms and it counts as delivered. 10 m or more: Long shot! No hand cart.",
+      "blurb": "Throw a parcel into its recipient's arms and it counts as delivered. 10 m or more: Long shot! Heavy parcels can be thrown too, but only a short way. No hand cart.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
       "effects": [
+        {
+          "stat": "heavyThrow",
+          "op": "flag",
+          "value": 0.15
+        },
         {
           "stat": "airMail",
           "op": "flag",
@@ -1032,11 +1042,16 @@
     {
       "id": "wilma_signature",
       "name": "The Pack",
-      "blurb": "Four pets come along. X / LB sends a pet off to deliver what it carries. No heavy parcels in your own hands; walk 10% slower.",
+      "blurb": "Four pets come along. X / LB sends a pet off to deliver what it carries; it runs back afterwards. Fetch!: throw a parcel to a pet and it sets off with it. No heavy parcels in your own hands; walk 10% slower.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
       "effects": [
+        {
+          "stat": "fetchThrow",
+          "op": "flag",
+          "value": 1
+        },
         {
           "stat": "petSlots",
           "op": "flag",
@@ -1067,11 +1082,16 @@
     {
       "id": "bruno_signature",
       "name": "Tower Carry",
-      "blurb": "Stack 2 more parcels on the one in your hands. Pull two-person parcels alone; heavy ones don't slow you. No glide; throws reach 3 m; a dropped stack scatters.",
+      "blurb": "Stack 2 more parcels on the one in your hands. Pull two-person parcels alone; heavy ones don't slow you. Heave: throw any parcel up to 3 m, heavy ones too, over fences and canals, and it lands unharmed. No glide; a dropped stack scatters.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
       "effects": [
+        {
+          "stat": "heave",
+          "op": "flag",
+          "value": 3
+        },
         {
           "stat": "stack",
           "op": "add",
@@ -1112,11 +1132,16 @@
     {
       "id": "siri_signature",
       "name": "Drop-off",
-      "blurb": "Let go of a parcel in the air above its recipient and it is delivered. Glide, double jump, wall kick and gale dash from the start. One parcel at a time.",
+      "blurb": "Let go of a parcel in the air above its recipient and it is delivered; so is one thrown down from the air to land at their feet. A drop-off in the air gives back the dash and the double jump. Glide, double jump, wall kick and gale dash from the start. One parcel at a time.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
       "effects": [
+        {
+          "stat": "dropThrow",
+          "op": "flag",
+          "value": 1
+        },
         {
           "stat": "airDrop",
           "op": "flag",
