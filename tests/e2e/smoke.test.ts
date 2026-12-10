@@ -1234,6 +1234,10 @@ describe('M15 streamed regions: the coast road to Fog Point', () => {
     await page.waitForTimeout(600);
     // Memory: the village gives back everything it streamed in. Measured either side of the unload line, a few
     // steps apart, so the town in view is the same (mail parcels spawning through the day add a few of their own).
+    // Look at the far spot first: town decor seen for the first time there would otherwise upload its geometry
+    // between the two counts (Graphics PR 10).
+    await teleport(page, -10, 1, -12);
+    await page.waitForTimeout(600);
     await teleport(page, -42, 1, -290);
     await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'loaded', undefined, { timeout: 20_000 });
     await page.waitForTimeout(400);
