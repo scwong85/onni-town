@@ -6,7 +6,7 @@ import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
 import { getGear, heartStampsOf, isPetKind } from '../sim/content';
 import { getQuestDef, type QuestBook } from '../sim/quests';
-import { addPlayer, beginDay, createWorld, removePlayer, setCourier, setParcels, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
+import { addPlayer, beginDay, breakables, createWorld, removePlayer, setCourier, setParcels, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
 import { InputQueue } from './inputQueue';
 import {
   decodeInputs, encodeSnapshot, isReliableMsg, packetKind, PROTOCOL_VERSION, SNAPSHOT_EVERY,
@@ -202,6 +202,7 @@ export class HostSession implements Session {
         jumpHeldPrev: p.jumpHeldPrev, coyote: p.coyote, jumpBuffer: p.jumpBuffer, scene: p.scene,
         boosting: p.boosting, throwCharge: p.throwCharge, airJumpUsed: p.airJumpUsed, wallTime: p.wallTime, wallNx: p.wallNx,
         wallNz: p.wallNz, dashTime: p.dashTime, dashUsed: p.dashUsed, dashHeldPrev: p.dashHeldPrev, ride: p.ride,
+        sway: p.sway, charge: p.charge,
       })),
       // Delivered parcels drop out of snapshots after a moment (guests know them from the delivery events), so
       // the endless mail of M12 keeps snapshots small.
@@ -210,6 +211,7 @@ export class HostSession implements Session {
         temperature: c.temperature, pos: c.pos,
       })),
       pets: s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 })),
+      broken: breakables(this.world.level).flatMap((b, i) => (s.broken[b.breakable!] !== undefined ? [i] : [])),
     };
   }
 
@@ -227,6 +229,7 @@ export class HostSession implements Session {
       tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries, bonds: s.bonds,
       plan: this.started ? s.plan : null, shared: s.shared, pets, quests: questBookOf(this.world),
       ...(s.plan.surprises ? { surprise: s.surprise } : {}),
+      broken: Object.keys(s.broken),
     };
     return { state, positions };
   }

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
+import { BRIDGE_WORKS, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
 import { shopDefs } from '../sim/content';
-import { level } from '../sim/level';
+import { BREAKABLE_PROPS, level } from '../sim/level';
+import town from '../data/town.json';
 import dressingData from '../data/dressing.json';
 import type { Assets } from './assets';
 import type { Kit } from './kit';
@@ -23,6 +24,16 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
     parent.add(o);
     return o;
   };
+
+  // M22: what Bruno can barge through, by breakable id: the town's crate stacks and stalls (drawn here, not baked
+  // into the town, so a broken one can be hidden) and the day's market stalls and bridge barriers.
+  const breakObjs = new Map<string, THREE.Object3D>();
+  for (const p of town.props as { type: string; pos: number[]; rot: number }[]) {
+    const kind = BREAKABLE_PROPS[p.type];
+    if (!kind) continue;
+    const o = place(p.type, p.pos[0]!, p.pos[1]!, p.pos[2]!, p.rot);
+    if (o) breakObjs.set(`${kind}:${p.pos[0]},${p.pos[2]}`, o);
+  }
 
   // The café on the far bank: boarded up until the host's save restores it.
   const cafePos = level.places.cafe ?? [14, 0, -57.5];
@@ -210,6 +221,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       root.remove(day);
       day = new THREE.Group();
       root.add(day);
+      for (const id of [...breakObjs.keys()]) if (id.startsWith('market:') || id.startsWith('bridge:')) breakObjs.delete(id);
       const restored = plan?.restored.includes('cafe') ?? false;
       boarded.visible = !restored;
       cafe.visible = restored;
@@ -273,17 +285,22 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       // Shop counters (M13).
       if (!plan.round) for (const sh of shopDefs) place('stall', sh.counter[0], sh.counter[1], sh.counter[2], sh.rot, day);
       if (plan.event === 'market') {
-        for (const [x, z] of MARKET_STALLS) place('stall', x, 0, z, z > 30 ? 180 : 0, day);
+        MARKET_STALLS.forEach(([x, z], i) => { const o = place('stall', x, 0, z, z > 30 ? 180 : 0, day); if (o) breakObjs.set(`market:${i}`, o); });
         for (const [x, z] of [[-9, 28], [9, 28], [0, 22], [0, 36]] as const) place('bunting', x, 3.4, z, x === 0 ? 0 : 90, day);
       }
       if (plan.event === 'bridge') {
-        for (const z of [-22.6, -35.4]) place('barrier', 42, 0, z, 0, day);
+        BRIDGE_WORKS.forEach((z, i) => { const o = place('barrier', 42, 0, z, 0, day); if (o) breakObjs.set(`bridge:${i}`, o); });
       }
       if (plan.event === 'lanterns') {
         // On land beside the paths: the far bank of the canal and the cliffs path (graphics PR 2: they stood on bridges and over the water).
         for (const [x, y, z] of dressingData.lanterns as [number, number, number][]) place('lamp', x, y, z, 0, day);
         for (const [x, z] of [[-14, 28], [14, 28], [0, -76], [-20, -64.5], [20, -64.5]] as const) place('bunting', x, 3.6, z, 0, day);
       }
+    },
+
+    /** M22: hide what Bruno has broken (and show it again once it stands). */
+    setBroken(ids: readonly string[]) {
+      for (const [id, o] of breakObjs) o.visible = !ids.includes(id);
     },
 
     gull(from: { x: number; y: number; z: number }) {

@@ -421,6 +421,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       // Graphics PR 7: the courier's face answers: happy on a hand-off, oops on a scatter or a dropped stack.
       if (e.type === 'delivered') characters.get(e.record.playerId)?.express('happy', 1.8);
       if (e.type === 'scatter') characters.get(e.playerId)?.express('oops', 1.4);
+      // M22 Bruno broke through: splinters, and a beat of hit-stop if it was you.
+      if (e.type === 'smash') {
+        fx.burst({ x: e.pos.x, y: e.pos.y + 0.4, z: e.pos.z }, 'fish_crate', 30);
+        if (e.playerId === localId && !reduceMotion) { hitStop = 0.05; follow.punch(); }
+      }
       if (e.type === 'gull') { const pr = state.parcels.find((q) => q.uid === e.parcelUid); if (pr) dressing.gull(pr.pos); }
     },
     setStyle(id: string) { applyStyle(styleById(id)); },
@@ -503,6 +508,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       regionFog += (wantFog - regionFog) * Math.min(1, dt * 0.8);
       sky.setFogScale(baseFog * regionFog);
       dressing.update(dt, time, focus);
+      dressing.setBroken(state.broken ?? []);
       decor.update(glow, streamer.built('fogpoint'));
       for (const v of petViews.values()) v.group.visible = false;
       sniff.visible = false;

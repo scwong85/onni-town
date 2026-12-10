@@ -468,10 +468,10 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   for (const id of plan.restored ?? []) for (const b of level.projectBoxes[id] ?? []) out.push(b);
   if (plan.weather === 'snow') out.push({ pos: [0, -0.55, -29], size: [100, 0.5, 14], color: '#e8f4fb', mat: 'ice' });
   if (plan.event === 'market') {
-    for (const [x, z] of MARKET_STALLS) out.push({ pos: [x, 0.55, z], size: [3.1, 1.1, 1.6], color: '#000000', hidden: true });
+    MARKET_STALLS.forEach(([x, z], i) => out.push({ pos: [x, 0.55, z], size: [3.1, 1.1, 1.6], color: '#000000', hidden: true, breakable: `market:${i}` }));
   }
   if (plan.event === 'bridge') {
-    for (const z of [-22.6, -35.4]) out.push({ pos: [42, 0.6, z], size: [6, 1.2, 0.3], color: '#000000', hidden: true });
+    BRIDGE_WORKS.forEach((z, i) => out.push({ pos: [42, 0.6, z], size: [6, 1.2, 0.3], color: '#000000', hidden: true, breakable: `bridge:${i}` }));
   }
   // The shop counters (M13): a stall each, solid like the market stalls. Not on round days (play test after M17a):
   // a round's shop is the one between days.
@@ -486,6 +486,8 @@ export const shopFront = (sh: { counter: readonly number[]; rot: number }): { x:
   const a = (sh.rot * Math.PI) / 180;
   return { x: sh.counter[0]! + Math.sin(a) * 1.6, y: sh.counter[1]!, z: sh.counter[2]! + Math.cos(a) * 1.6 };
 };
+/** The Bridge Works day's barriers across the east bridge (z), at x 42. Bruno can barge through them (M22). */
+export const BRIDGE_WORKS: readonly number[] = [-22.6, -35.4];
 export const MARKET_STALLS: readonly [number, number][] = [[-12, 35], [-6, 35], [6, 35], [12, 35], [-6, 21.5], [6, 21.5]];
 
 export const levelFor = (plan: BoxPlan, base: Level = baseLevel): Level => withBoxes(base, planBoxes(plan, base));

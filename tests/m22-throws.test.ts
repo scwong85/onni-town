@@ -5,12 +5,12 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getParcelDef, parcelDefs } from '../src/sim/content';
-import { planDay } from '../src/sim/dayplan';
+import { fixedPlan, levelFor, planDay } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
 import { daySeed, newRun, ROUND, roundPlanOptions } from '../src/sim/round';
 import { roundPerks } from '../src/sim/stamps';
-import { createWorld, letterboxOf, RETURNING, setCourier, teleportPlayer, throwRule, TICK_RATE, type World } from '../src/sim/world';
+import { breakables, createWorld, letterboxOf, RETURNING, setCourier, teleportPlayer, throwRule, TICK_RATE, type World } from '../src/sim/world';
 import { tickAs } from './bots';
 
 beforeAll(async () => { await initPhysics(); });
@@ -402,5 +402,66 @@ describe('M22 PR 3b: Bruno\'s sway, barge, Top Off and Dumbwaiter', () => {
     expect(top2!.delivered).toBe(true);
     expect(w2.state.deliveries.at(-1)!.via).toBe('pass');
     expect(w2.state.players[0]!.scene).toBeNull();
+  });
+});
+
+describe('M22 PR 3c: Bruno breaks through crates, stalls and barriers', () => {
+  async function bridgeDay(stamps: string[]): Promise<World> {
+    const run = { ...newRun(11, { goodwill: true, slots: true }, 'bruno'), day: 2, dawnPick: undefined };
+    const plan = planDay(roundPlanOptions(run));
+    delete plan.schedule;
+    plan.surprises = { happenings: [] };
+    plan.event = 'bridge';
+    const w = await createWorld(daySeed(run), 1, { plan, dayLength: ROUND.dayLength });
+    setCourier(w, 0, { courier: 'bruno', stamps: ['bruno_signature', ...stamps], skills: [], gear: [] });
+    return w;
+  }
+  /** Bruno barges south onto the east bridge from the far bank, at full charge from the start. */
+  const barge = (w: World, seconds: number) => {
+    stand(w, 42, 0, -38.5, 0); wait(w, 0.3);
+    const p = w.state.players[0]!;
+    p.charge = 1; p.vel = { x: 0, y: 0, z: 5 };
+    for (let i = 0; i < seconds * TICK_RATE; i++) tickAs(w, 0, { moveX: 0, moveZ: 1 });
+    return p;
+  };
+
+  it('the Bridge Works barrier stops everyone else; Bruno at full charge goes through, and it stands again after 20 s', async () => {
+    const ids = breakables(levelFor({ ...fixedPlan(1, ['cake'], () => 0.5, 1), event: 'bridge' })).map((b) => b.breakable);
+    expect(ids).toEqual(expect.arrayContaining(['bridge:0', 'bridge:1', 'crates:16,-41.5', 'stall:-16,24']));
+
+    const w0 = await bridgeDay([]);
+    stand(w0, 42, 0, -38.5, 0); wait(w0, 0.3);
+    for (let i = 0; i < 1.2 * TICK_RATE; i++) tickAs(w0, 0, { moveX: 0, moveZ: 1 }); // no full charge yet: blocked
+    expect(w0.state.players[0]!.pos.z).toBeLessThan(-35.4);
+    expect(w0.state.broken).toEqual({});
+
+    const w = await bridgeDay([]);
+    const p = barge(w, 1.5);
+    expect(w.state.broken['bridge:1']).toBeGreaterThan(w.state.tick);
+    expect(p.pos.z).toBeGreaterThan(-34);
+    expect(w.state.events.some((e) => e.type === 'smash')).toBe(true);
+    wait(w, 21);
+    expect(w.state.broken['bridge:1']).toBeUndefined();
+
+    const w2 = await bridgeDay(['clear_the_way']);
+    barge(w2, 1.5);
+    wait(w2, 21);
+    expect(w2.state.broken['bridge:1']).toBe(-1);
+  });
+
+  it('Wrecking Ball: a delivery soon after breaking through gives +2 Warmth', async () => {
+    const warmth = async (smashed: boolean) => {
+      const w = await courierWorld('bruno');
+      setCourier(w, 0, { courier: 'bruno', stamps: ['bruno_signature', 'dumbwaiter', 'wrecking_ball'], skills: [], gear: [] });
+      const s = w.state;
+      const q = s.parcels.find((x) => !x.delivered && getParcelDef(x.defId).size !== 'duo' && x.recipientId !== 'halla_post')!;
+      q.defId = parcelDefs.find((d) => light(d.id))!.id; q.withSender = false; q.bag = true; q.stack = true; q.petOf = 0; q.takenAt = 1;
+      const d = doorOf(w, q.recipientId);
+      if (smashed) s.players[0]!.smashedAt = s.tick;
+      stand(w, d.x + 1, d.y, d.z + 1);
+      expect(q.delivered).toBe(true);
+      return s.deliveries.at(-1)!.warmth;
+    };
+    expect(await warmth(true)).toBe(await warmth(false) + 2);
   });
 });

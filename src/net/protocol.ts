@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 13;
+export const PROTOCOL_VERSION = 14;
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -84,6 +84,9 @@ export interface SnapPlayer {
   dashHeldPrev: boolean;
   /** On the post bus (M15): more than 0 while riding (guests only learn whether, not how long). */
   ride?: number;
+  /** M22 Bruno: the stack's sway and the barge charge (0..1, sent to 1/255). */
+  sway?: number;
+  charge?: number;
 }
 
 export interface SnapParcel {
@@ -118,6 +121,8 @@ export interface Snapshot {
   parcels: SnapParcel[];
   /** Every courier's pet (M13). */
   pets: SnapPet[];
+  /** M22: what Bruno has broken, as indices into the day's breakable boxes (`breakables(level)`, the same on every peer). */
+  broken?: number[];
 }
 
 const MODES: MoveMode[] = ['grounded', 'airborne', 'gliding', 'sledding'];
@@ -127,7 +132,7 @@ const q16 = (v: number) => Math.max(-32768, Math.min(32767, Math.round(v * POS_S
 const qTime = (v: number) => Math.max(0, Math.min(255, Math.round(v * TIME_SCALE)));
 const npcIndex = (id: string) => Math.max(0, npcDefs.findIndex((n) => n.id === id));
 
-const PLAYER_BYTES = 35;
+const PLAYER_BYTES = 37;
 const NO_CONVO = 0xffff;
 /** Dash time (-cooldown..+dash) is sent offset and scaled into a u8. */
 const DASH_OFFSET = 0.3, DASH_SCALE = 400;
@@ -137,7 +142,8 @@ const SNAP_HEADER = 10;
 const PET_BYTES = 10;
 
 export function encodeSnapshot(s: Snapshot): ArrayBuffer {
-  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.parcels.length * PARCEL_BYTES + s.pets.length * PET_BYTES);
+  const broken = (s.broken ?? []).filter((i) => i >= 0 && i < 255).slice(0, 255);
+  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.parcels.length * PARCEL_BYTES + s.pets.length * PET_BYTES + 1 + broken.length);
   const v = new DataView(buf);
   let o = 0;
   v.setUint8(o++, MSG_SNAPSHOT);
@@ -169,6 +175,8 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, Math.max(0, Math.min(255, Math.round(p.wallTime * WALL_SCALE))));
     const wa = ((Math.atan2(p.wallNx, p.wallNz) + Math.PI) / (2 * Math.PI)) % 1;
     v.setUint8(o++, Math.round(wa * 255));
+    v.setUint8(o++, Math.round(Math.max(0, Math.min(1, p.sway ?? 0)) * 255));
+    v.setUint8(o++, Math.round(Math.max(0, Math.min(1, p.charge ?? 0)) * 255));
   }
   for (const c of s.parcels) {
     v.setUint8(o++, c.uid);
@@ -177,7 +185,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, (c.delivered ? 1 : 0) | (c.flying ? 2 : 0) | (c.pet ? 4 : 0) | (c.cart ? 8 : 0) | (c.withSender ? 16 : 0) | (c.bag ? 32 : 0) | ((Math.max(0, c.petOf ?? 0) & 3) << 6));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.condition)) * 255));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.temperature)) * 255));
-    v.setUint8(o++, c.petSlot ?? 0);
+    v.setUint8(o++, ((c.petSlot ?? 0) & 127) | (c.pouch ? 128 : 0));
     for (const n of [c.pos.x, c.pos.y, c.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
   }
   for (const pet of s.pets.slice(0, 255)) {
@@ -187,6 +195,8 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint16(o, Math.round((f < 0 ? f + 1 : f) * 65535)); o += 2;
     v.setUint8(o++, pet.moving ? 1 : 0);
   }
+  v.setUint8(o++, broken.length);
+  for (const i of broken) v.setUint8(o++, i);
   return buf;
 }
 
@@ -217,12 +227,13 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const dashTime = v.getUint8(o++) / DASH_SCALE - DASH_OFFSET;
     const wallTime = v.getUint8(o++) / WALL_SCALE;
     const wa = (v.getUint8(o++) / 255) * 2 * Math.PI - Math.PI;
+    const sway = v.getUint8(o++) / 255, charge = v.getUint8(o++) / 255;
     players.push({
       id, ack, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, vel: { x: n[3]!, y: n[4]!, z: n[5]! }, facing,
       airJumpUsed: (f2 & 1) !== 0, dashUsed: (f2 & 2) !== 0, dashHeldPrev: (f2 & 8) !== 0, dashTime, wallTime,
       wallNx: Math.sin(wa), wallNz: Math.cos(wa),
       mode: f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
-      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0,
+      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge,
       scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount, ...(convo !== NO_CONVO ? { talk: { convo, about, choice: choice === 255 ? -1 : choice } } : {}) } : null,
     });
   }
@@ -231,13 +242,13 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const uid = v.getUint8(o++), holder = v.getUint8(o++), holder2 = v.getUint8(o++), pf = v.getUint8(o++);
     const condition = v.getUint8(o++) / 255;
     const temperature = v.getUint8(o++) / 255;
-    const petSlot = v.getUint8(o++);
+    const slotByte = v.getUint8(o++), petSlot = slotByte & 127;
     const n: number[] = [];
     for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
     parcels.push({
       uid, holder: holder === 255 ? null : holder, holder2: holder2 === 255 ? null : holder2,
       delivered: (pf & 1) !== 0, flying: (pf & 2) !== 0, pet: (pf & 4) !== 0, cart: (pf & 8) !== 0, withSender: (pf & 16) !== 0,
-      ...((pf & 36) !== 0 ? { petOf: (pf >> 6) & 3 } : {}), ...((pf & 4) !== 0 && petSlot ? { petSlot } : {}), ...((pf & 32) !== 0 ? { bag: true } : {}), condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
+      ...((pf & 36) !== 0 ? { petOf: (pf >> 6) & 3 } : {}), ...((pf & 4) !== 0 && petSlot ? { petSlot } : {}), ...((pf & 32) !== 0 ? { bag: true } : {}), ...(slotByte & 128 ? { pouch: true } : {}), condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
     });
   }
   const pets: SnapPet[] = [];
@@ -248,7 +259,10 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const facing = (v.getUint16(o) / 65535) * 2 * Math.PI - Math.PI; o += 2;
     pets.push({ owner, slot, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, facing, moving: v.getUint8(o++) === 1 });
   }
-  return { tick, day, ended, players, parcels, pets };
+  const broken: number[] = [];
+  const nb = o < buf.byteLength ? v.getUint8(o++) : 0;
+  for (let i = 0; i < nb; i++) broken.push(v.getUint8(o++));
+  return { tick, day, ended, players, parcels, pets, broken };
 }
 
 const INPUT_BYTES = 12;

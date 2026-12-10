@@ -15,7 +15,8 @@ const emitters = town.emitters as number[][];
 const ducks = town.ducks as number[][];
 const scatter = town.scatter as number[][];
 /** Drawn by the day dressing instead (they change with the save or the day). */
-const DYNAMIC = new Set(['boat', 'cafe_boarded']);
+/** M22: crate stacks and stalls too, so a broken one can be hidden (render/dressing.ts). */
+const DYNAMIC = new Set(['boat', 'cafe_boarded', 'crate_stack', 'stall']);
 const FLOWER_HEX = ['#f28fa5', '#ffd166', '#fff6e6', '#b9a3e6', '#ff9f68'];
 
 const WATER_FRAG = `

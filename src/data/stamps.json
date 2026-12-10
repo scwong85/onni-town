@@ -2187,7 +2187,7 @@
     {
       "id": "wrecking_ball",
       "name": "Wrecking Ball",
-      "blurb": "At full barge charge, heavy and two-person parcels get +1 star.",
+      "blurb": "At full barge charge, heavy and two-person parcels get +1 star. A delivery within 10 s of breaking through something gives +2 Warmth.",
       "rarity": "rare",
       "tags": [
         "movement"
@@ -2205,6 +2205,29 @@
       "courier": "bruno",
       "art": {
         "glyph": "wrecking_ball"
+      }
+    },
+    {
+      "id": "clear_the_way",
+      "name": "Clear the Way",
+      "blurb": "Crates, stalls and barriers you barge through stay down for the rest of the day.",
+      "rarity": "uncommon",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "bargeTime",
+      "effects": [
+        {
+          "stat": "clearTheWay",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "bruno",
+      "art": {
+        "glyph": "clear_the_way"
       }
     },
     {

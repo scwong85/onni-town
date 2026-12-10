@@ -12,6 +12,8 @@ export interface Box {
   visual?: boolean;
   /** Part of a streamed region (M15): the renderer draws it with the region, not with the town. */
   region?: string;
+  /** M22 Bruno: a full barge breaks it (its collider switches off for a while). The id is unique in the day's level. */
+  breakable?: string;
 }
 export interface NpcPlacement {
   id: string;
@@ -73,9 +75,16 @@ export const inZone = (z: Zone, p: { x: number; y: number; z: number }): boolean
   Math.abs(p.x - z.pos[0]) <= z.size[0] / 2 && Math.abs(p.y - z.pos[1]) <= z.size[1] / 2 && Math.abs(p.z - z.pos[2]) <= z.size[2] / 2;
 
 const base = data as unknown as Level;
-const colliders: Box[] = (town.colliders as { pos: number[]; size: number[] }[]).map((c) => ({
-  pos: c.pos as Box['pos'], size: c.size as Box['size'], color: '#000000', hidden: true,
-}));
+/** M22: the town's crate stacks and plaza stalls can be barged through; their colliders carry the prop's id. */
+export const BREAKABLE_PROPS: Readonly<Record<string, string>> = { crate_stack: 'crates', stall: 'stall' };
+const breakableAt = (c: { pos: number[] }): string | undefined => {
+  const p = (town.props as { type: string; pos: number[] }[]).find((q) => BREAKABLE_PROPS[q.type] && Math.abs(q.pos[0]! - c.pos[0]!) < 0.05 && Math.abs(q.pos[2]! - c.pos[2]!) < 0.05);
+  return p ? `${BREAKABLE_PROPS[p.type]}:${p.pos[0]},${p.pos[2]}` : undefined;
+};
+const colliders: Box[] = (town.colliders as { pos: number[]; size: number[] }[]).map((c) => {
+  const id = breakableAt(c);
+  return { pos: c.pos as Box['pos'], size: c.size as Box['size'], color: '#000000', hidden: true, ...(id ? { breakable: id } : {}) };
+});
 
 /**
  * A streamed region (M15): its own boxes, colliders and props, in world space. The sim always has its colliders

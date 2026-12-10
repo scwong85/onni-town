@@ -158,7 +158,18 @@ Kai delivers by throw. The others get a throw that **feeds their own plan**, not
   - Skyscraper gives +6 stack, not "no limit": the HUD and the bot still need a number.
   - Bulldozer's bonus stays the interim +5% walk. Heavy parcels hardly take drop damage once heaved, so the planned bonus would add little.
   - **Moved to PR 3c:** breakable shortcuts, Clear the Way, and Wrecking Ball's +2 Warmth per broken shortcut. Wrecking Ball's +1 star is in.
-  - Guests don't see sway, the charge or the lean: player snapshots are binary and carry neither yet. Solo and the host do.
+  - Guests didn't see sway, the charge or the lean until PR 3c added them to the player snapshot.
+- **As built (PR 3c):**
+  - **Breakables are existing obstacles, not new ones.** The town is open, with few chokepoints, and the passers-by's routes are baked. New barriers would make other couriers walk round and break those routes. So Bruno breaks what is already there:
+    - the town's three crate stacks and four plaza stalls;
+    - the Market day's six stalls;
+    - the Bridge Works day's two barriers, which close the east bridge to everyone else: a real shortcut.
+  - The barriers on rank-locked district gates are not breakable: they gate progression.
+  - Breaking: at full charge, walking into one switches its collider off (`physics.setBroken`). It stands again after 20 s, once nobody is inside it, or stays down all day with Clear the Way. Splinters and a beat of hit-stop show it.
+  - Bulldozer's cost (top parcel knocked loose) applies to every break.
+  - Wrecking Ball's Warmth: Warmth only comes from deliveries and favours, so the +2 goes on the first delivery within 10 s of a break.
+  - Protocol 14: snapshots carry what is broken, as indices into the day's breakable list, the same on every peer. They also carry the player's sway and charge, and the pouch flag (PR 3a had mapped it on the host but never encoded it). Guest prediction switches the same colliders off.
+  - The plan's "a few spots in each district" and Market Rush additions are not built; the district layouts would need new chokepoints first.
 
 ## 8. Siri: agility
 **Style A, Sky Courier (stay off the ground).** Builds on the section 1 dash refresh.
