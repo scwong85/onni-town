@@ -5,7 +5,7 @@ import { comboDefs, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
 import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
-import { freshSave, ROUND_LOG_MAX, SAVE_VERSION, type PlayerSave, type RoundLogEntry } from './types';
+import { freshSave, ROUND_LOG_MAX, SAVE_VERSION, type AlbumFirst, type PlayerSave, type RoundLogEntry } from './types';
 
 /** Combos renamed since they shipped (balancing: Tailwind + Quick Step was Slipstream, the name of a Siri Stamp). */
 const RENAMED_COMBOS: Record<string, string> = { slipstream: 'fair_wind' };
@@ -64,6 +64,9 @@ export function migrate(raw: unknown): PlayerSave {
   }
   // v10 -> v11 (balancing pass): the Round log starts empty.
   if (r.version === 10) r = { ...r, version: 11, meta: { ...((r.meta ?? {}) as Raw), roundLog: [] } };
+  // v11 -> v12 (M21): the album gains favours and events seen; Festivals won start at 0 (who won one wasn't
+  // recorded); a parcel's first delivery keeps no day. All filled in below.
+  if (r.version === 11) r = { ...r, version: 12 };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -79,21 +82,28 @@ export function migrate(raw: unknown): PlayerSave {
   const couriers: PlayerSave['meta']['couriers'] = {};
   for (const [k, v] of Object.entries((meta.couriers ?? {}) as Raw)) {
     const c = (v ?? {}) as Raw;
-    couriers[k] = { ascension: Math.max(0, num(c.ascension, 0)), bestScore: Math.max(0, num(c.bestScore, 0)), wins: Math.max(0, num(c.wins, 0)), rounds: Math.max(0, num(c.rounds, 0)) };
+    couriers[k] = {
+      ascension: Math.max(0, num(c.ascension, 0)), bestScore: Math.max(0, num(c.bestScore, 0)), wins: Math.max(0, num(c.wins, 0)), rounds: Math.max(0, num(c.rounds, 0)),
+      festivalsWon: Math.max(0, num(c.festivalsWon, 0)),
+    };
   }
   const parcels: PlayerSave['album']['parcels'] = {};
   for (const [k, v] of Object.entries((album.parcels ?? {}) as Raw)) {
     const a = (v ?? {}) as Raw;
     if (!isParcel(k)) continue;
-    const first = a.first as Raw | undefined;
-    parcels[k] = {
-      delivered: Math.max(0, num(a.delivered, 0)), bestStars: Math.max(0, Math.min(3, num(a.bestStars, 0))),
-      ...(first && typeof first.courier === 'string' ? { first: { courier: first.courier, round: num(first.round, 0) } } : {}),
-    };
+    const first = firstOf(a.first);
+    parcels[k] = { delivered: Math.max(0, num(a.delivered, 0)), bestStars: Math.max(0, Math.min(3, num(a.bestStars, 0))), ...(first ? { first } : {}) };
+  }
+  const favours: PlayerSave['album']['favours'] = {};
+  for (const [k, v] of Object.entries((album.favours ?? {}) as Raw)) {
+    const a = (v ?? {}) as Raw;
+    if (!getQuestDef(k)) continue;
+    const first = firstOf(a.first);
+    favours[k] = { done: Math.max(0, num(a.done, 0)), ...(first ? { first } : {}) };
   }
   const run = sanitizeRun(r.run);
   return {
-    version: 11,
+    version: 12,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -115,10 +125,18 @@ export function migrate(raw: unknown): PlayerSave {
     stats: { days: num(stats.days, 0), deliveries: num(stats.deliveries, 0), stars: num(stats.stars, 0), rounds: num(stats.rounds, 0) },
     meta: { postStamps: Math.max(0, num(meta.postStamps, 0)), stampsUnlocked: [...new Set(strs(meta.stampsUnlocked).filter(isStamp))], couriers,
       combos: [...new Set(strs(meta.combos).map((id) => RENAMED_COMBOS[id] ?? id).filter((id) => comboDefs.some((c) => c.id === id)))], roundLog: roundLogOf(meta.roundLog) },
-    album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals) },
+    album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals), favours, events: [...new Set(strs(album.events).filter((id) => eventDefs.some((e) => e.id === id)))] },
     ...(run ? { run } : {}),
     ...(r.notice === 'fresh' ? { notice: 'fresh' as const } : {}),
   };
+}
+
+/** An album "first" record: who, which round, and (from v12) which day. */
+function firstOf(x: unknown): AlbumFirst | undefined {
+  const f = x as Raw | undefined;
+  if (!f || typeof f.courier !== 'string') return undefined;
+  const day = num(f.day, 0);
+  return { courier: f.courier, round: num(f.round, 0), ...(day > 0 ? { day } : {}) };
 }
 
 // A Stamp+ (M19b) is its Stamp's id and a `+`.

@@ -182,14 +182,14 @@ const heartsGained = (s: PlayerSave, before: Map<string, number>): DaySummary['h
  * (`settleDay`), not the save.
  */
 export function applyRoundDay(
-  save: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; bonds?: readonly BondRecord[] }, run: Pick<RunState, 'courier' | 'card'>, localId = 0,
+  save: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; bonds?: readonly BondRecord[] }, run: Pick<RunState, 'courier' | 'card'> & { day?: number }, localId = 0,
 ): { save: PlayerSave; hearts: DaySummary['hearts'] } {
   const s: PlayerSave = structuredClone(save);
   const before = befriend(s, day, localId);
   const round = s.stats.rounds + 1;
   for (const d of day.deliveries) {
     if (d.playerId !== localId) continue;
-    const a = s.album.parcels[d.defId] ?? { delivered: 0, bestStars: 0, first: { courier: run.courier, round } };
+    const a = s.album.parcels[d.defId] ?? { delivered: 0, bestStars: 0, first: { courier: run.courier, round, ...(run.day ? { day: run.day } : {}) } };
     s.album.parcels[d.defId] = { ...a, delivered: a.delivered + 1, bestStars: Math.max(a.bestStars, d.stars) };
   }
   if (!s.album.cards.includes(run.card)) s.album.cards.push(run.card);
@@ -198,6 +198,19 @@ export function applyRoundDay(
   s.stats.deliveries += mine.length;
   s.stats.stars += mine.reduce((a, d) => a + d.stars, 0);
   return { save: s, hearts: heartsGained(s, before) };
+}
+
+/** M21: the between-day event on the shop's table goes in the album the first time it is seen. */
+export function recordEventSeen(save: PlayerSave, run: Pick<RunState, 'event'>): PlayerSave {
+  const id = run.event?.id;
+  if (!id || save.album.events.includes(id)) return save;
+  return { ...save, album: { ...save.album, events: [...save.album.events, id] } };
+}
+
+/** M21: a favour (or story chapter) finished, counted in the album with who did it first. */
+export function recordFavour(save: PlayerSave, id: string, who: { courier: string; round: number; day: number }): PlayerSave {
+  const a = save.album.favours[id] ?? { done: 0, first: { ...who } };
+  return { ...save, album: { ...save.album, favours: { ...save.album.favours, [id]: { ...a, done: a.done + 1 } } } };
 }
 
 /** What a finished round gave: post stamps, the place a win restored, and (M19a) Stamps unlocked and the level opened. */
@@ -216,12 +229,14 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
     score: finalScore(run), days: structuredClone(run.history), stamps: [...run.stamps],
   }, ...(s.meta.roundLog ?? [])].slice(0, ROUND_LOG_MAX);
   const won = run.ended === 'won';
-  const c = s.meta.couriers[run.courier] ?? { ascension: 0, bestScore: 0, wins: 0, rounds: 0 };
+  const c = s.meta.couriers[run.courier] ?? { ascension: 0, bestScore: 0, wins: 0, rounds: 0, festivalsWon: 0 };
   // M19a: a win at the highest level this courier has opened opens the next (up to A15). `ascension` is that level.
   const level = run.ascension ?? 0;
   const opens = won && level >= c.ascension && c.ascension < MAX_ASCENSION;
   s.meta.couriers[run.courier] = {
     ascension: opens ? c.ascension + 1 : c.ascension, bestScore: Math.max(c.bestScore, finalScore(run)), wins: c.wins + (won ? 1 : 0), rounds: c.rounds + 1,
+    // M21: a win is the Festival day won (the round's last day).
+    festivalsWon: (c.festivalsWon ?? 0) + (won ? 1 : 0),
   };
   // M19a unlocks: one common rare per round finished; the courier's next rare on a win; and any locked Stamp the
   // book got early (a courier challenge) stays open.

@@ -272,7 +272,7 @@ describe('M17 save v6', () => {
     };
     const s = migrate(v5);
     expect(s).toMatchObject({
-      version: 11, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
+      version: 12, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
       cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: [], town: { restored: [], day: 0 },
     });
     expect(s.run).toBeUndefined();
@@ -294,7 +294,7 @@ describe('M17 save v6', () => {
     const run = newRun(5, { goodwill: true, slots: true });
     const day = { deliveries: [{ parcelUid: 0, npcId: 'aino_baker', stars: 3, warmth: 3, tip: 15, golden: false, tick: 10, playerId: 0, defId: 'cake', urgentBonus: false, forPlayer: -1 }] };
     const { save, hearts } = applyRoundDay(freshSave(), day, run);
-    expect(save.album.parcels.cake).toEqual({ delivered: 1, bestStars: 3, first: { courier: 'ronja', round: 1 } });
+    expect(save.album.parcels.cake).toEqual({ delivered: 1, bestStars: 3, first: { courier: 'ronja', round: 1, day: 1 } });
     expect(save.album.cards).toEqual([run.card]);
     expect(save.coins).toBe(0); // coins belong to the run
     expect(hearts[0]!.npcId).toBe('aino_baker');
@@ -302,7 +302,7 @@ describe('M17 save v6', () => {
     const done = finishRound({ ...save, run }, run);
     expect(done.save.run).toBeUndefined();
     expect(done.reward).toMatchObject({ postStamps: postStampsFor(run), restored: nextRestoration(save)!.id, ascensionOpened: 1 });
-    expect(done.save.meta.couriers.ronja).toEqual({ ascension: 1, bestScore: 130, wins: 1, rounds: 1 });
+    expect(done.save.meta.couriers.ronja).toEqual({ ascension: 1, bestScore: 130, wins: 1, rounds: 1, festivalsWon: 1 });
     expect(done.save.meta.postStamps).toBe(23);
     expect(done.save.album.festivals).toEqual([run.festival]);
     const lost = finishRound(save, { ...run, ended: 'holiday', score: 40 });

@@ -147,7 +147,7 @@ describe('M19b: legendaries and borrowed badges', () => {
     expect(roundPool('ronja', all).map((d) => d.id)).toContain('pen_pal');
     // Reaching A5 in a round end opens them.
     let s = freshSave();
-    s.meta.couriers.kai = { ascension: 4, bestScore: 0, wins: 4, rounds: 4 };
+    s.meta.couriers.kai = { ascension: 4, bestScore: 0, wins: 4, rounds: 4, festivalsWon: 0 };
     const done = finishRound(s, { ...runAs('kai', {}, 4), ended: 'won' });
     for (const id of STAMP_LOCKS.legendary!) expect(done.save.meta.stampsUnlocked).toContain(id);
     // A v9 save at A8 gets them all in the migration.

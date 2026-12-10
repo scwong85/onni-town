@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { SAVE_VERSION } from '../src/save/types';
 import { migrate } from '../src/save/migrate';
 import { freshSave } from '../src/save/save';
 import { getParcelDef } from '../src/sim/content';
@@ -366,7 +367,7 @@ describe('M17b: save v7', () => {
     const { snacks: _s, ...oldRun } = runAt(2);
     const v6 = { ...freshSave(), version: 6, run: oldRun };
     const m = migrate(JSON.parse(JSON.stringify(v6)));
-    expect(m.version).toBe(11);
+    expect(m.version).toBe(SAVE_VERSION);
     expect(m.run?.snacks).toEqual([]);
     const v7 = { ...freshSave(), run: { ...runAt(3), snacks: ['bun', 'nope', 'map', 'coffee'], event: { id: 'sauna', done: true, result: 'You won 20 coins!' }, treasure: true } };
     const m2 = migrate(JSON.parse(JSON.stringify(v7)));

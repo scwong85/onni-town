@@ -1,22 +1,28 @@
 import type { DaySummary, RunState } from '../sim/round';
 
 /** Per courier (M17): ascension, best score, wins and rounds played. */
-export interface CourierRecord { ascension: number; bestScore: number; wins: number; rounds: number }
+export interface CourierRecord { ascension: number; bestScore: number; wins: number; rounds: number; /** v12 (M21): Festival days won. */ festivalsWon: number }
 
-/** Recorded from M17 (the album screen comes in M20). */
+/** Who did something first in the album (M21 adds the day; older records have none). */
+export interface AlbumFirst { courier: string; round: number; day?: number }
+
+/** Recorded from M17; shown on the Album screen from M21. */
 export interface Album {
-  parcels: Record<string, { delivered: number; bestStars: number; first?: { courier: string; round: number } }>;
+  parcels: Record<string, { delivered: number; bestStars: number; first?: AlbumFirst }>;
   cards: string[];
   festivals: string[];
+  /** v12 (M21): favours finished (story chapters too), and between-day events seen. */
+  favours: Record<string, { done: number; first?: AlbumFirst }>;
+  events: string[];
 }
 
 /**
  * A courier's progress, kept in this browser (DESIGN.md "Saves"). Town restoration matters when this player hosts.
- * Save v6 (M17): rounds are the game. v7 (M17b): Snacks, events, treasure. v8 (M18): the run's pet pack and challenge day. v9 (M19a): combos found, the run's book pages. v10 (M19b): Stamp+ ids and the chain letter's promise; legendaries and badges unlocked by level. v11 (balancing): the Round log. `meta`, `album` and `run` are new; rank, Warmth, Coins, gear, pets, quests
+ * Save v6 (M17): rounds are the game. v7 (M17b): Snacks, events, treasure. v8 (M18): the run's pet pack and challenge day. v9 (M19a): combos found, the run's book pages. v10 (M19b): Stamp+ ids and the chain letter's promise; legendaries and badges unlocked by level. v11 (balancing): the Round log. v12 (M21): the album's favours and events, a parcel's first day, Festivals won. `meta`, `album` and `run` are new; rank, Warmth, Coins, gear, pets, quests
  * and the town's day stay for the endless day reached by URL (co-op links, fixed test days).
  */
 export interface PlayerSave {
-  version: 11;
+  version: 12;
   name: string;
   /** 1 Trainee, 2 Courier (glide), 3 Senior Courier (kick-sled), 4 Postmaster's Pick (double jump, wall kick), 5 Wind Rider (gale dash). */
   rank: number;
@@ -69,11 +75,11 @@ export interface RoundLogEntry {
 /** How many rounds the log keeps. */
 export const ROUND_LOG_MAX = 20;
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 export const SAVE_KEY = 'onni.save';
 
 export const freshSave = (name = 'Courier'): PlayerSave => ({
-  version: 11, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+  version: 12, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
   cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
-  meta: { postStamps: 0, stampsUnlocked: [], couriers: {}, combos: [], roundLog: [] }, album: { parcels: {}, cards: [], festivals: [] },
+  meta: { postStamps: 0, stampsUnlocked: [], couriers: {}, combos: [], roundLog: [] }, album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [] },
 });

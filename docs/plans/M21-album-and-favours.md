@@ -1,6 +1,6 @@
 # M21 — The Album and favours
 
-**Status: plan for review.** Nothing is built yet.
+**Status: agreed 2026-12-10 with the recommended answers to every question below.** Being built in the slices of section 6.
 
 M20 was "Look and feel" (graphics PRs 1–10). M21 picks up the milestone that `runs-and-couriers.md` called "M20 Album". That plan's milestones were renumbered when the graphics work took the M20 slot.
 
