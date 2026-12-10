@@ -7,7 +7,7 @@ import {
   answerEvent, buy, chooseCard, dayOutcome, eventChoices, ghostOffers, newRun, openShop, overSlots, removeStamp, reroll, rerollPrice, settleDay,
   slotsOf, takeDawnPick, upgradableIn, type RunOptions, type RunState,
 } from '../../src/sim/round';
-import { bookPages, getStampDef, isKeepsake, levelUnlocks, pageCost, rareLocks } from '../../src/sim/stamps';
+import { bookPages, getStampDef, isKeepsake, levelUnlocks, pageCost, rareLocks, stampDefs, styleCounts, styleOf } from '../../src/sim/stamps';
 import { PacedBot, roundWorld, SKILLS, type DayStats, type Ranking, type Skill } from './pacedBot';
 
 export interface DayRecord {
@@ -83,9 +83,29 @@ function shop(run: RunState, rank: Ranking, unlocked: string[]): { spent: number
   return { spent: start - run.coins, rerolls, legendaries };
 }
 
-export async function playRound(courier: string, level: number, skill: Skill, seed: number, rank: Ranking = rarityRanking, options: RunOptions = { goodwill: true, slots: true }): Promise<RoundRecord> {
+/**
+ * M22 PR 6: a player builds towards one style. Once the book leans to a style, its Stamps rank one `unit` higher
+ * and the other style's one lower (`unit`: the median size of this courier's Stamp values). BAL_STYLE=0: off.
+ */
+export function preferStyle(rank: Ranking, courier: string, book: () => readonly string[]): Ranking {
+  if (process.env.BAL_STYLE === '0') return rank;
+  const sizes = stampDefs.filter((d) => d.courier === courier && !d.innate).map((d) => Math.abs(rank(d.id))).sort((x, y) => x - y);
+  const unit = sizes[Math.floor(sizes.length / 2)] || 1;
+  return (id) => {
+    const base = rank(id), st = styleOf(id);
+    if (!st) return base;
+    const lead = styleCounts(book()).sort((x, y) => y.count - x.count)[0];
+    if (!lead) return base;
+    return base + (st === lead.def ? unit : -unit);
+  };
+}
+
+export async function playRound(courier: string, level: number, skill: Skill, seed: number, baseRank: Ranking = rarityRanking, options: RunOptions = { goodwill: true, slots: true }): Promise<RoundRecord> {
   const unlocked = unlockedAt(level);
   const run = newRun(seed, options, courier, [], unlocked, level);
+  // The book the bot is building: the run's between days, its courier's during a day.
+  let live: () => readonly string[] = () => run.stamps;
+  const rank = preferStyle(baseRank, courier, () => live());
   const rec: RoundRecord = { courier, level, skill, seed, ended: '', score: 0, days: [], stamps: [], rerolls: 0, legendariesSeen: 0 };
   for (let guard = 0; guard < 8 && !run.ended; guard++) {
     if (run.dawnPick) {
@@ -93,8 +113,10 @@ export async function playRound(courier: string, level: number, skill: Skill, se
       takeDawnPick(run, best.i);
     }
     const w = await roundWorld(run);
+    live = () => w.state.players[0]!.stamps;
     const bot = new PacedBot(w, SKILLS[skill], rank, seed * 31 + run.day);
     bot.play();
+    live = () => run.stamps;
     const me = w.state.players[0]!;
     run.stamps = [...me.stamps];
     run.snacks = [...me.snacks];
