@@ -5,9 +5,10 @@ import { CLEAR_ENV, envFor, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIE
 import { Button, emptyInput, isDown, type InputFrame } from './input';
 import { BOUNDS, districtAt, level as baseLevel, VOID_Y, type Level } from './level';
 import { watched } from './crowd';
+import { favourPay } from './favours';
 import { NO_ABOUT, offeredQuest, pickTalk, questOfferConvo, questThanksConvo, riddleTalk, talkAt } from './dialogue';
 import {
-  getQuestDef, questDefs, questOffer, stepOf, visitDone, visitReach, type QuestEvent, type QuestProgress, type QuestRecord,
+  getQuestDef, questDefs, questOffer, stepOf, visitDone, visitReach, type QuestDef, type QuestEvent, type QuestProgress, type QuestRecord,
 } from './quests';
 import { routineDefs, townsfolkAt, type NpcPose } from './routines';
 import type { Look } from './content';
@@ -1127,7 +1128,8 @@ function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): v
     s.events.push({ tick: s.tick, type: 'quest', playerId: riddle.owner, status: 'reveal', progress: { ...riddle.progress } });
     return;
   }
-  const offer = s.plan.round ? null : questOffer({
+  // M21: on a round day only today's favour (sim/favours.ts) is on offer, from its giver, once.
+  const offer = s.plan.round ? roundFavour(s, p, npcId) : questOffer({
     seed: s.plan.seed, npcId, rank: p.rank, hearts: p.hearts[npcId] ?? 0, weather: s.plan.weather, restored: s.plan.restored,
     done: p.questsDone, today: p.questsToday, active: p.quests, inTown: inTownToday(s, now),
   });
@@ -1193,6 +1195,14 @@ function chooseReply(world: World, p: PlayerState, index: number): void {
 
 // ---- Quests (M14) ------------------------------------------------------------------------------
 
+/** Today's favour on a round day (M21), if this townsperson gives it and this courier hasn't taken or done it. */
+function roundFavour(s: WorldState, p: PlayerState, npcId: string): QuestDef | null {
+  const f = s.plan.favour;
+  const q = f ? getQuestDef(f.id) : undefined;
+  if (!q || q.giver !== npcId || p.quests.some((a) => a.id === q.id) || p.questsToday.includes(q.id)) return null;
+  return q;
+}
+
 function acceptQuest(world: World, p: PlayerState, id: string): void {
   const prog: QuestProgress = { id, step: 0, got: 0 };
   p.quests.push(prog);
@@ -1225,8 +1235,11 @@ function advanceQuest(world: World, p: PlayerState, prog: QuestProgress): number
   }
   p.quests = p.quests.filter((q) => q !== prog);
   p.questsToday.push(def.id);
+  // M21: a favour on a round day pays Warmth toward the target and fewer coins (sim/favours.ts), plus its Stamps.
+  const pay = s.plan.round ? favourPay(def, s.plan.favour?.id === def.id ? s.plan.favour.bonus : 1) : null;
   const record: QuestRecord = {
-    playerId: p.id, questId: def.id, giver: def.giver, coins: def.reward.coins, friendship: def.reward.friendship, tick: s.tick,
+    playerId: p.id, questId: def.id, giver: def.giver, coins: pay ? pay.coins + p.perks.favourCoins : def.reward.coins, friendship: def.reward.friendship, tick: s.tick,
+    ...(pay ? { warmth: pay.warmth + p.perks.favourWarmth } : {}),
     ...(def.reward.letter ? { letter: def.reward.letter } : {}),
   };
   s.questLog.push(record);

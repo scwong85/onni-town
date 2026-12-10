@@ -53,6 +53,8 @@ export class Hud {
   private prompt = div('prompt');
   /** Quest marks for the local courier (M14), set from main each frame. */
   marks = new Map<string, QuestMark>();
+  /** M21: quests are favours on round days (the words change). */
+  roundDay = false;
   private dialogue = div('dialogue');
   private banner = div('golden-banner');
   private hint = div('hint');
@@ -232,8 +234,10 @@ export class Hud {
       const def = getQuestDef(e.progress.id);
       const step = def?.steps[e.progress.step];
       if (!def) return;
-      if (e.status === 'accept') this.toast(`New quest: <b>${def.title}</b> <span class="muted">${step?.say ?? ''} · Tab for the quest log</span>`, 4200);
-      else if (e.status === 'done') this.toast(`Quest done: <b>${def.title}</b> <span class="muted">+${e.record?.coins ?? 0} 🪙 · ♥ ${getNpcDef(def.giver).name}${e.record?.letter ? ' · a letter for your quest log' : ''}</span>`, 4200);
+      // M21: on a round day it is a favour, and it pays Warmth too.
+      const word = this.roundDay ? 'favour' : 'quest';
+      if (e.status === 'accept') this.toast(`New ${word}: <b>${def.title}</b> <span class="muted">${step?.say ?? ''} · Tab for the ${word === 'favour' ? 'list' : 'quest log'}</span>`, 4200);
+      else if (e.status === 'done') this.toast(`${word === 'favour' ? 'Favour' : 'Quest'} done: <b>${def.title}</b> <span class="muted">${e.record?.warmth ? `+${e.record.warmth} Warmth · ` : ''}+${e.record?.coins ?? 0} 🪙 · ♥ ${getNpcDef(def.giver).name}${e.record?.letter ? ' · a letter for your album' : ''}</span>`, 4200);
       else if (e.status === 'reveal') this.toast(`Now you know who it's for: <b>${getNpcDef(step?.carry?.to ?? def.giver).name}</b>.`, 3000);
       else if (e.status === 'progress' && step?.visit) {
         const n = bitCount(e.progress.got), all = step.visit.spots.length;
@@ -268,6 +272,7 @@ export class Hud {
   }
 
   update(state: ViewState, device: Device, localId = 0): void {
+    this.roundDay = Boolean(state.plan?.round);
     const f = dayFraction(state.tick, state.day.dayLength);
     const dot = this.clock.querySelector('#sun-dot') as SVGCircleElement;
     const x = 48 - 40 * Math.cos(Math.PI * f), y = 50 - 40 * Math.sin(Math.PI * f);
@@ -458,7 +463,7 @@ export class Hud {
         const npc = getNpcDef(act.npcId);
         const pose = npcAt(level, act.npcId, secs, state.plan?.schedule, state.day.dayLength);
         const mark = this.marks.get(act.npcId);
-        const q = mark === '!' ? ' · <b class="qmark">!</b> has a quest for you' : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : '';
+        const q = mark === '!' ? ` · <b class="qmark">!</b> has a ${this.roundDay ? 'favour' : 'quest'} for you` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : '';
         html = `<b>${glyph(device, 'interact')}</b> Talk to ${npc.name} <span class="muted">${describeStop(pose.stop, pose.walking) || npc.title}</span>${q}`;
       }
       else if (held) {

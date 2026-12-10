@@ -1751,7 +1751,7 @@ describe('Graphics PR 5: Stamp art', () => {
       sprite: Boolean(document.getElementById('g-tailwind')),
       size: (() => { const s = document.querySelector('[data-stamp="tailwind"] svg')!.getBoundingClientRect(); return [Math.round(s.width), Math.round(s.height)]; })(),
     }));
-    expect(g.figs).toBe(103);
+    expect(g.figs).toBe(105);
     expect(g.sprite).toBe(true);
     expect(g.size).toEqual([96, 115]);
     await snap(page, '43-stamp-gallery');
@@ -1927,7 +1927,8 @@ describe('Graphics PR 9: screens', () => {
     await snap(page, '51-title');
     // The album: every Stamp drawn, the locked ones grey; a cell opens the detail pop-up.
     await page.click('#album-btn');
-    await page.waitForSelector('#album .album-cell');
+    await page.click('#album [data-tab="stamps"]'); // M21: the Stamp album is a tab of the Album
+    await page.waitForSelector('#album .album-cell svg.stampart');
     expect(await page.$$eval('#album .album-cell svg.stampart', (s) => s.length)).toBeGreaterThanOrEqual(100);
     expect(await page.$$eval('#album .album-cell.locked', (s) => s.length)).toBeGreaterThan(0);
     await snap(page, '52-album');
@@ -2021,5 +2022,122 @@ describe('Graphics PR 10: districts', () => {
     await snap(night.page, '63-night');
     expect(night.errors).toEqual([]);
     await night.page.close();
+  });
+});
+
+describe('M21: the Album', () => {
+  it('opens from the title; every tab shows what the save recorded, and what is missing as silhouettes or ???', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=25`);
+    await page.evaluate(() => {
+      const save = { version: 11, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
+        pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 6, deliveries: 9, stars: 20, rounds: 2 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: { kai: { ascension: 1, bestScore: 240, wins: 1, rounds: 2 } }, combos: ['fair_wind'], roundLog: [] },
+        album: { parcels: { cake: { delivered: 3, bestStars: 3, first: { courier: 'kai', round: 1 } }, sofa: { delivered: 1, bestStars: 2 } }, cards: ['sunny_rounds'], festivals: [] } };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+      localStorage.setItem('onni.courier', 'kai');
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#album-btn');
+    // Parcels: pictures for every parcel, delivered ones in colour with their stars.
+    await page.waitForSelector('#album [data-album-tab="parcels"]');
+    expect(await page.textContent('#album-parcels-count')).toContain('2 of ');
+    expect(await page.$$eval('#album .parcel-shot', (s) => s.filter((e) => (e as HTMLElement).style.backgroundImage.includes('data:image/png')).length)).toBeGreaterThanOrEqual(60);
+    expect(await page.$$eval('#album .parcel-shot.silhouette', (s) => s.length)).toBeGreaterThan(50);
+    expect(await page.textContent('#album [data-parcel="cake"]')).toContain('First by Kai, round 1');
+    await page.focus('#album [data-parcel="cake"]');
+    await snap(page, '160-album-parcels');
+    // Favours: the stories and the favours, none done yet.
+    await page.click('#album [data-tab="favours"]');
+    expect(await page.textContent('#album-favours-count')).toContain('0 of ');
+    expect(await page.$$eval('#album .story-chain', (s) => s.length)).toBeGreaterThanOrEqual(2);
+    await snap(page, '161-album-favours');
+    // Stamps: a found combo has its seal; a hidden one shows ??? and its hint.
+    await page.click('#album [data-tab="stamps"]');
+    await page.waitForSelector('#album [data-seal="combo:fair_wind"]');
+    expect(await page.$$eval('#album .combo-hint .hint', (s) => s.length)).toBeGreaterThan(0);
+    await snap(page, '162-album-stamps');
+    // Days: the card seen is named, the rest are ???.
+    await page.click('#album [data-tab="days"]');
+    expect(await page.textContent('#album .album-body')).toContain('Sunny rounds');
+    expect(await page.$$eval('#album .album-cell.day.locked', (s) => s.length)).toBeGreaterThan(5);
+    await snap(page, '163-album-days');
+    // Couriers: Kai's record, with his picture; the others not played yet.
+    await page.click('#album [data-tab="couriers"]');
+    expect(await page.textContent('#album [data-courier="kai"]')).toContain('A1');
+    expect(await page.$$eval('#album .album-courier.unplayed', (s) => s.length)).toBe(4);
+    await snap(page, '164-album-couriers');
+    await page.click('#album-close');
+    await page.waitForSelector('#title');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
+describe('M21: favours', () => {
+  const folkOf = (page: Page): Promise<{ id: string; x: number; y: number; z: number }[]> => page.evaluate(() => (window as any).__onni.folk());
+  const stepTo = async (page: Page, x: number, y: number, z: number) => { await teleport(page, x, y + 1, z); await page.waitForTimeout(400); };
+  /** Read a chat to its end, taking the first reply. */
+  const chat = async (page: Page) => {
+    for (let i = 0; i < 10; i++) {
+      if (!(await page.isVisible('#dialogue'))) return;
+      if (await page.$('#dialogue [data-reply="0"]')) await page.click('#dialogue [data-reply="0"]');
+      else await page.keyboard.press('KeyF');
+      await page.waitForTimeout(300);
+    }
+  };
+
+  it('Hilda\'s promise on the briefing; a ! over the giver; take the favour, fetch and bring it, and it is done', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3`);
+    await page.click('#new-run');
+    await page.fill('#run-seed', '4004');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-0');
+    await page.waitForSelector('#briefing');
+    // Day 2, with Hilda's letter taken last night.
+    await page.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('onni.save')!);
+      s.run.day = 2; s.run.favourDay = 2; delete s.run.dawnPick; delete s.run.story; delete s.run.storyDay;
+      localStorage.setItem('onni.save', JSON.stringify(s));
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#continue-run');
+    await page.waitForSelector('#brief-favour');
+    await snap(page, '170-brief-favour');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world?.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.favour);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.favour)).toEqual({ id: 'aino_glasses', bonus: 1.5 });
+    await page.waitForFunction(() => (window as any).__onni.quests().marks.aino_baker === '!', undefined, { timeout: 3000 });
+    // Talk to Aino and take it on.
+    const aino = (await folkOf(page)).find((p) => p.id === 'aino_baker')!;
+    await stepTo(page, aino.x, aino.y, aino.z - 1.2);
+    expect(await page.textContent('#prompt')).toMatch(/Aino.*favour/);
+    await snap(page, '171-favour-mark');
+    await page.keyboard.press('KeyF');
+    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
+    await chat(page);
+    await page.waitForFunction(() => (window as any).__onni.world.state.players[0].quests.length === 1);
+    await page.keyboard.press('Tab');
+    await page.waitForSelector('#questlog', { state: 'visible', timeout: 2000 });
+    expect(await page.textContent('#questlog')).toContain("Aino's glasses");
+    await snap(page, '172-favour-log');
+    await page.keyboard.press('Tab');
+    // The glasses wait at the post office: pick them up and bring them back.
+    const q = await page.evaluate(() => { const s = (window as any).__onni.world.state; const p = s.parcels.find((x: any) => s.plan.parcels[x.uid]?.quest); return { uid: p.uid, ...p.pos }; });
+    await stepTo(page, q.x, q.y, q.z - 0.6);
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction((uid) => (window as any).__onni.world.state.parcels.find((x: any) => x.uid === uid).holder === 0, q.uid, { timeout: 3000 });
+    const aino2 = (await folkOf(page)).find((p) => p.id === 'aino_baker')!;
+    await stepTo(page, aino2.x, aino2.y, aino2.z - 1.2);
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction(() => (window as any).__onni.world.state.questLog.length === 1, undefined, { timeout: 3000 });
+    await chat(page);
+    const rec = await page.evaluate(() => (window as any).__onni.world.state.questLog[0]);
+    expect(rec).toMatchObject({ questId: 'aino_glasses', warmth: 12 });
+    await snap(page, '173-favour-done');
+    expect(errors).toEqual([]);
+    await page.close();
   });
 });

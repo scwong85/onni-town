@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { isDuo, isHeavy } from '../sim/carry';
+import { renderParcelStrips } from './parcelshots';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
@@ -327,6 +328,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
 
   let time = 0;
   let portraitCache: Record<string, string> | undefined;
+  let parcelShotCache: Record<string, string> | undefined;
   // The post bus ride (M15): the view veils over while your courier is on board, and clears at the other stop.
   const veil = document.createElement('div');
   veil.id = 'bus-veil';
@@ -357,6 +359,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     portraits(): Record<string, string> {
       portraitCache ??= renderPortraits(renderer, kit, opts.assets, courierDefs.map((d) => ({ id: d.id, outfit: lookOutfit(0, undefined, d.id) })));
       return portraitCache;
+    },
+    /** M21: every parcel as a strip of eight turning views (data URLs by parcel id) for the Album, rendered on first use. */
+    parcelShots(): Record<string, string> {
+      parcelShotCache ??= renderParcelStrips(renderer, makeParcel, parcelDefs.map((d) => d.id));
+      return parcelShotCache;
     },
     /** Graphics PR 10 (E2E hook): decor counts, and the night sky. */
     decorInfo() { return { ...decor.info(), night: sky.night }; },

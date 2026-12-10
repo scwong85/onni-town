@@ -1,0 +1,146 @@
+import { pageTurn } from './audio';
+import { leave } from './feel';
+import { stampAlbumHtml } from './round';
+import { getNpcDef, parcelDefs, type ParcelDef } from '../sim/content';
+import { getLetter, questDefs, type QuestDef } from '../sim/quests';
+import { courierDefs, dayCards, festivalDefs } from '../sim/round';
+import { eventDefs } from '../sim/surprises';
+import type { AlbumFirst, PlayerSave } from '../save/types';
+
+/**
+ * M21: the Album, from the title. Everything this save has recorded since M17, in five tabs: Parcels, Favours,
+ * Stamps (the Stamp album of graphics PR 9), Days and Couriers. Anything not found yet is a silhouette or "???".
+ * Plain DOM over the game, like `round.ts`.
+ */
+export type AlbumTab = 'parcels' | 'favours' | 'stamps' | 'days' | 'couriers';
+export const ALBUM_TABS: [AlbumTab, string][] = [['parcels', 'Parcels'], ['favours', 'Favours'], ['stamps', 'Stamps'], ['days', 'Days'], ['couriers', 'Couriers']];
+
+export interface AlbumOptions {
+  /** Parcel pictures: a strip of 8 turning views per parcel id (render/parcelshots.ts). Missing ones show an icon. */
+  shots?: Record<string, string>;
+  /** Courier pictures by id (render/portraits.ts). */
+  portraits?: Record<string, string>;
+  tab?: AlbumTab;
+}
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const courierName = (id: string) => courierDefs.find((c) => c.id === id)?.name ?? id;
+const npcName = (id: string) => { try { return getNpcDef(id).name; } catch { return id; } };
+const firstLine = (f: AlbumFirst | undefined, verb: string) =>
+  f ? `<span class="first">${verb} by ${esc(courierName(f.courier))}, round ${f.round}${f.day ? `, day ${f.day}` : ''}</span>` : '';
+const stars = (n: number) => `<span class="stars" aria-label="${n} stars">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>`;
+
+/** Parcels by size (the data has no region): small, medium and large, then the two-person ones. */
+const PARCEL_GROUPS: [string, (d: ParcelDef) => boolean][] = [
+  ['Letters and small parcels', (d) => d.size === 'small'],
+  ['Medium parcels', (d) => d.size === 'medium'],
+  ['Large and two-person parcels', (d) => d.size === 'large' || d.size === 'duo'],
+];
+
+function parcelsTab(save: PlayerSave, shots: Record<string, string>): string {
+  const got = parcelDefs.filter((d) => save.album.parcels[d.id]).length;
+  const card = (d: ParcelDef) => {
+    const a = save.album.parcels[d.id];
+    const shot = shots[d.id];
+    const pic = shot ? `<span class="parcel-shot${a ? '' : ' silhouette'}" style="background-image:url(${shot})"></span>` : '<span class="parcel-shot none"></span>';
+    if (!a) return `<div class="album-cell parcel locked" data-nav tabindex="0" title="Not delivered yet">${pic}<span>?</span></div>`;
+    return `<div class="album-cell parcel" data-nav tabindex="0" data-parcel="${d.id}" title="${esc(d.name)}">${pic}<span>${esc(d.name)}</span>
+      ${stars(a.bestStars)}<small>×${a.delivered}</small>${firstLine(a.first, 'First')}</div>`;
+  };
+  return `<p class="muted album-count" id="album-parcels-count">${got} of ${parcelDefs.length} parcels delivered</p>
+    ${PARCEL_GROUPS.map(([name, f]) => { const ds = parcelDefs.filter(f); return `<h3>${esc(name)} <span class="muted">${ds.filter((d) => save.album.parcels[d.id]).length} / ${ds.length}</span></h3>
+    <div class="album-grid parcels">${ds.map(card).join('')}</div>`; }).join('')}`;
+}
+
+function favoursTab(save: PlayerSave): string {
+  const f = save.album.favours;
+  const stories = questDefs.filter((q) => q.kind === 'story');
+  const chains = [...new Set(stories.map((q) => q.chain ?? q.giver))];
+  const chapter = (q: QuestDef, i: number) => {
+    const done = f[q.id];
+    const letter = q.reward.letter ? getLetter(q.reward.letter) : undefined;
+    return `<li class="chapter${done ? ' done' : ''}" data-favour="${q.id}">
+      <b>${done ? esc(q.title) : `Chapter ${i + 1}`}</b> ${done ? firstLine(done.first, 'Done') : '<span class="muted">not yet told</span>'}
+      ${done && letter ? `<details><summary>${esc(letter.title)}</summary><p class="letter-text">${esc(letter.text)}</p><p class="muted">— ${esc(letter.from)}</p></details>` : ''}</li>`;
+  };
+  const storyHtml = chains.map((c) => {
+    const qs = stories.filter((q) => (q.chain ?? q.giver) === c);
+    return `<div class="story-chain"><h4>${esc(npcName(qs[0]!.giver))}'s story <span class="muted">${qs.filter((q) => f[q.id]).length} / ${qs.length}</span></h4><ol>${qs.map(chapter).join('')}</ol></div>`;
+  }).join('');
+  const others = questDefs.filter((q) => q.kind !== 'story');
+  const givers = [...new Set(others.map((q) => q.giver))];
+  const row = (q: QuestDef) => {
+    const done = f[q.id];
+    return `<li class="favour${done ? ' done' : ''}" data-favour="${q.id}"><span class="tick">${done ? '✔' : '·'}</span> ${esc(q.title)}
+      ${done ? `<small>×${done.done}</small> ${firstLine(done.first, 'First')}` : '<span class="muted">not done</span>'}</li>`;
+  };
+  const doneCount = questDefs.filter((q) => f[q.id]).length;
+  return `<p class="muted album-count" id="album-favours-count">${doneCount} of ${questDefs.length} favours done</p>
+    <h3>Stories</h3>${storyHtml}
+    <h3>Favours</h3>${givers.map((g) => `<div class="giver"><h4>${esc(npcName(g))}</h4><ul>${others.filter((q) => q.giver === g).map(row).join('')}</ul></div>`).join('')}`;
+}
+
+function daysTab(save: PlayerSave): string {
+  const a = save.album;
+  const seen = (on: boolean, name: string, blurb: string, cls: string) => on
+    ? `<div class="album-cell day ${cls}" data-nav tabindex="0"><b>${esc(name)}</b><small>${esc(blurb)}</small></div>`
+    : `<div class="album-cell day ${cls} locked" data-nav tabindex="0"><b>???</b><small>not seen yet</small></div>`;
+  return `<h3>Day cards <span class="muted">${dayCards.filter((c) => a.cards.includes(c.id)).length} / ${dayCards.length}</span></h3>
+    <div class="album-grid days">${dayCards.map((c) => seen(a.cards.includes(c.id), c.name, c.blurb, 'card')).join('')}</div>
+    <h3>Festivals won <span class="muted">${festivalDefs.filter((c) => a.festivals.includes(c.id)).length} / ${festivalDefs.length}</span></h3>
+    <div class="album-grid days">${festivalDefs.map((c) => seen(a.festivals.includes(c.id), c.name, c.blurb, 'festival')).join('')}</div>
+    <h3>Between the days <span class="muted">${eventDefs.filter((e) => a.events.includes(e.id)).length} / ${eventDefs.length}</span></h3>
+    <div class="album-grid days">${eventDefs.map((e) => seen(a.events.includes(e.id), e.name, e.line ?? '', 'event')).join('')}</div>`;
+}
+
+function couriersTab(save: PlayerSave, portraits: Record<string, string>): string {
+  return `<div class="album-couriers">${courierDefs.map((c) => {
+    const r = save.meta.couriers[c.id];
+    const pic = portraits[c.id] ? `<img src="${portraits[c.id]}" alt="">` : `<span class="emoji">${c.icon}</span>`;
+    return `<div class="album-courier${r ? '' : ' unplayed'}" data-nav tabindex="0" data-courier="${c.id}" style="--soft:${c.soft}">${pic}
+      <div><b>${esc(c.name)}</b> <span class="muted">${esc(c.title)}</span>
+      ${r ? `<dl><dt>Highest ascension</dt><dd>A${r.ascension}</dd><dt>Best round</dt><dd>${r.bestScore}</dd><dt>Rounds won</dt><dd>${r.wins} of ${r.rounds}</dd><dt>Festivals won</dt><dd>${r.festivalsWon ?? 0}</dd></dl>`
+        : '<p class="muted">No rounds yet.</p>'}</div></div>`;
+  }).join('')}</div>`;
+}
+
+/** The Album screen. `onClose` goes back to the title. */
+export function showAlbum(save: PlayerSave, onClose: () => void, o: AlbumOptions = {}): { close: () => void } {
+  let tab: AlbumTab = o.tab ?? 'parcels';
+  const root = document.createElement('div');
+  root.className = 'ui screen';
+  root.id = 'album';
+  document.body.appendChild(root);
+  const body = (): string => {
+    switch (tab) {
+      case 'parcels': return parcelsTab(save, o.shots ?? {});
+      case 'favours': return favoursTab(save);
+      case 'stamps': return stampAlbumHtml(save);
+      case 'days': return daysTab(save);
+      case 'couriers': return couriersTab(save, o.portraits ?? {});
+    }
+  };
+  const render = () => {
+    root.innerHTML = `<div class="card wide album">
+      <h2>Album</h2>
+      <div class="tabs" role="tablist">${ALBUM_TABS.map(([id, name]) => `<button class="tab${tab === id ? ' on' : ''}" data-tab="${id}" role="tab" aria-selected="${tab === id}" data-nav>${name}</button>`).join('')}</div>
+      <div class="album-body" data-album-tab="${tab}">${body()}</div>
+      <div class="sticky-foot"><button class="btn" id="album-close" data-nav>Back</button></div>
+    </div>`;
+  };
+  render();
+  pageTurn();
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const tb = t.closest<HTMLElement>('[data-tab]');
+    if (tb) {
+      tab = tb.dataset.tab as AlbumTab;
+      render();
+      pageTurn();
+      root.querySelector<HTMLElement>(`[data-tab="${tab}"]`)?.focus();
+      return;
+    }
+    if (t.closest('#album-close')) onClose();
+  });
+  return { close: () => leave(root) };
+}

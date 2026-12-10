@@ -26,7 +26,8 @@
     { "id": "treasure", "name": "Treasure map", "line": "An old map with a cross on it. Tomorrow, something waits there.", "coins": 30 },
     { "id": "ghost", "name": "The old postmaster's ghost", "line": "\"Still delivering? Good. Spare the town a little patience, and I'll lend you something of mine.\"", "cost": 2 },
     { "id": "workbench", "name": "Veikko's workbench", "line": "\"Bring a Stamp here. I'll make it better. One for free; two for 40 coins.\"", "cost": 40 },
-    { "id": "chainletter", "name": "A chain letter", "line": "\"Deliver three in a row tomorrow, and good luck will find you.\"" }
+    { "id": "chainletter", "name": "A chain letter", "line": "\"Deliver three in a row tomorrow, and good luck will find you.\"" },
+    { "id": "hilda", "name": "Hilda's letter", "line": "\"Tomorrow someone in town will need a hand with something. Will you be about?\" (Hilda, at the sorting office)" }
   ],
   "eventChance": 0.5,
   "snacks": [

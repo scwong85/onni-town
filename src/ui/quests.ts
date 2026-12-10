@@ -25,14 +25,22 @@ export function questView(state: ViewState, localId: number, mine: { hearts: Rea
   const spots: VisitSpot[] = [];
   const plan = state.plan;
   const me = state.players.find((p) => p.id === localId);
-  // Story quests are paused in rounds (M17, back in M19–M20).
-  if (!plan?.drafts || plan.round || !me || state.day.phase !== 'playing') return { marks, spots, story };
+  if (!plan?.drafts || !me || state.day.phase !== 'playing') return { marks, spots, story };
   const active = state.quests.active[localId] ?? [];
   for (const q of active) {
     const def = getQuestDef(q.id);
     const step = def?.steps[q.step];
     if (step?.back) marks.set(def!.giver, '?');
     step?.visit?.spots.forEach((s, i) => { if (!(q.got & (1 << i))) spots.push({ key: `${q.id}:${i}`, item: step.visit!.item, pos: s }); });
+  }
+  // M21: on a round day, only today's favour is on offer (sim/favours.ts).
+  if (plan.round) {
+    const f = plan.favour ? getQuestDef(plan.favour.id) : undefined;
+    if (f && !marks.has(f.giver) && !active.some((a) => a.id === f.id) && !(state.quests.today[localId] ?? []).includes(f.id)) {
+      marks.set(f.giver, '!');
+      if (f.kind === 'story') story.add(f.giver);
+    }
+    return { marks, spots, story };
   }
   const now = townNow(level, plan, state.tick / TICK_RATE, state.day.dayLength);
   const inTown = plan.schedule ? Object.keys(plan.schedule) : now.talkable.map((t) => t.id);
@@ -118,7 +126,7 @@ export class QuestLog {
       const def = getQuestDef(q.id)!;
       return `<div class="quest" data-quest="${q.id}"><b>${esc(def.title)}</b> <span class="muted">for ${getNpcDef(def.giver).name}</span><br>${stepLine(q)}</div>`;
     }).join('') || '<p class="muted">No quests on the go. Look for <b class="qmark">!</b> over townsfolk.</p>';
-    const fin = done.map((r) => `<div class="quest done">✔ ${esc(getQuestDef(r.questId)?.title ?? r.questId)} <span class="muted">+${r.coins} 🪙 · ♥</span></div>`).join('');
+    const fin = done.map((r) => `<div class="quest done">✔ ${esc(getQuestDef(r.questId)?.title ?? r.questId)} <span class="muted">${r.warmth ? `+${r.warmth} Warmth · ` : ''}+${r.coins} 🪙 · ♥</span></div>`).join('');
     const let_ = letters.map((id) => {
       const l = getLetter(id);
       if (!l) return '';

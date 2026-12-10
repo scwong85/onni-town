@@ -10,7 +10,7 @@ import { hashSeed } from './stamps';
 
 export type HappeningId = 'rainbow' | 'downpour' | 'postbox' | 'gulls' | 'mailbag' | 'bottle';
 export interface HappeningDef { id: HappeningId; name: string; line: string; seconds: number; coins?: number; allCoins?: number; letters?: number }
-export type EventId = 'fortune' | 'market' | 'collector' | 'stray' | 'sauna' | 'treasure' | 'ghost' | 'workbench' | 'chainletter';
+export type EventId = 'fortune' | 'market' | 'collector' | 'stray' | 'sauna' | 'treasure' | 'ghost' | 'workbench' | 'chainletter' | 'hilda';
 export interface EventDef { id: EventId; name: string; line: string; cost?: number; bet?: number; coins?: number }
 export type SnackId = 'coffee' | 'icepack' | 'map' | 'bun';
 export interface SnackDef { id: SnackId; name: string; icon: string; blurb: string; seconds?: number; walk?: number }

@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-12-10 — M21 Album and favours, PR 4: favours on screen
+- **Briefing:** a line names the story chapter due today, or says Hilda's letter promises a favour (`#brief-story`, `#brief-favour`).
+- **In the day:** a "!" hangs over the day's favour giver until the favour is taken. The usual "?" marks and spots to visit lead the way, the same as on free days. The prompt says the person "has a favour for you".
+- **Toasts:** "New favour" when taken, "Favour done: +X Warmth" when finished. The quest log (Tab) is open on round days with a favour, and a finished favour shows its Warmth.
+- **Results:** a "Favours" row, kept in the run's day history.
+- **Tests:** e2e "M21: favours" takes Hilda's letter, sees the briefing line and the "!", then takes Aino's glasses to her. Screenshots 170–173.
+
+## 2026-12-10 — M21 Album and favours, PR 3: favours on round days
+- **Favours** (`src/sim/favours.ts`):
+  - When: on days 2–4, half the days bring one favour, planned from the day seed in `planDay` (`plan.favour`). Day 1 and the Festival have none.
+  - Which: only town favours whose walk fits a short day, at most 150 m in straight lines (about a minute). Fog Point favours are too far. Everyone involved must be in town, and the weather must suit.
+  - Who offers: only that day's giver, once. The quest machinery of M14 runs it: chats, quest parcels, spots to visit, back to the giver.
+  - Pay: 8 Warmth toward the day's target, and 40% of the old quest's coins (`dayOutcome` counts both).
+- **Stamps:** *Good Neighbour* (common, +15 coins per favour) and *Errand Runner* (common, +4 Warmth per favour, and favours come 25% more often). Each has its own glyph.
+- **Hilda's letter:** a new between-day event. Taking it makes tomorrow's favour certain, and it pays half as much again.
+- **Stories:** each round won (any courier) makes the next story chapter due, Hilda's first and then Torsti's. A new round tells it as a sure favour on day 2 or 3 (`storyDue`, `setStory`). A chapter whose people aren't in town that day waits for a later round.
+- **Album:** finished favours and chapters are recorded in `album.favours`, and a chapter's letter is kept.
+- The run gains `story`, `storyDay` and `favourDay`, all kept by the save (v12).
+- **Tests:** `tests/m21-favours.test.ts`. It checks the pool and budget, chances and determinism, a bot finishing each kind, the pay and Stamps, Hilda's letter, story order, and the album and save.
+
+## 2026-12-10 — M21 Album and favours, PR 2: the Album screen
+- The title's **Album** button replaces "Stamp album". The Album has five tabs:
+  - **Parcels:** every parcel model, rendered once into a strip of eight views (`render/parcelshots.ts`). The card in focus turns; reduce motion stops it. Undelivered parcels are dark silhouettes. Each delivered parcel shows times delivered, best stars, and who delivered it first, on which round and day. Parcels are grouped by size, because the data gives parcels no region (the plan said one page per region).
+  - **Favours:** Hilda's and Torsti's stories as chapters, with their letters to read once a chapter is done, then every favour by who asks. They fill in from PR 3.
+  - **Stamps:** the Stamp album from graphics PR 9. An unfound combo now shows "???" and a one-line hint (`hint` in `stamps.json`).
+  - **Days:** day cards seen, Festivals won and between-day events seen. The rest show as "???".
+  - **Couriers:** a portrait and the record for each courier: highest ascension, best round, rounds won and Festivals won.
+- **Tests:** e2e "M21: the Album" seeds a save, visits every tab and saves screenshots 160–164. The graphics PR 9 test now opens the Stamps tab.
+
 ## 2026-12-10 — M21 Album and favours, PR 1: album records (save v12)
 - **Plan:** `docs/plans/M21-album-and-favours.md`, agreed with the recommended answers.
 - **Save v12:**

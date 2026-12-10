@@ -68,6 +68,51 @@
       }
     },
     {
+      "id": "good_neighbour",
+      "name": "Good Neighbour",
+      "blurb": "+15 coins for each favour you finish on a round day.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "favourCoins",
+          "op": "add",
+          "value": 15
+        }
+      ],
+      "art": {
+        "glyph": "good_neighbour"
+      }
+    },
+    {
+      "id": "errand_runner",
+      "name": "Errand Runner",
+      "blurb": "+4 Warmth for each favour you finish, and favours come more often.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "favourWarmth",
+          "op": "add",
+          "value": 4
+        },
+        {
+          "stat": "favourChance",
+          "op": "add",
+          "value": 0.25
+        }
+      ],
+      "art": {
+        "glyph": "errand_runner"
+      }
+    },
+    {
       "id": "quick_step",
       "name": "Quick Step",
       "blurb": "Walk 12% faster.",
@@ -2575,6 +2620,7 @@
         "quick_step"
       ],
       "blurb": "Tailwind + Quick Step: glide 15% faster, walk 5% faster.",
+      "hint": "Tailwind and something for quick feet.",
       "effects": [
         {
           "stat": "glideSpeed",
@@ -2599,6 +2645,7 @@
         "franking"
       ],
       "blurb": "Postal Pigeon + Franking: thrown parcels steer toward their recipient.",
+      "hint": "A bird that carries, and a stamp that rushes.",
       "effects": [
         {
           "stat": "homing",
@@ -2618,6 +2665,7 @@
         "fine_print"
       ],
       "blurb": "Thermos + Fine Print: +1 Warmth more for on-time mail, drift 20% slower.",
+      "hint": "Keep it warm, and read the small print.",
       "effects": [
         {
           "stat": "dueWarmth",
@@ -2642,6 +2690,7 @@
         "thick_soles"
       ],
       "blurb": "Strong Arms + Thick Soles: heavy parcels 15% lighter.",
+      "hint": "Strong arms need good soles.",
       "effects": [
         {
           "stat": "heavy",
@@ -2661,6 +2710,7 @@
         "tailwind"
       ],
       "blurb": "Spring Heels + Tailwind: fall 15% slower in a glide, jump 5% higher.",
+      "hint": "A wind at your back and a spring in your heels.",
       "effects": [
         {
           "stat": "glideFall",
@@ -2685,6 +2735,7 @@
         "early_bird"
       ],
       "blurb": "Lucky Penny + Early Bird: +2 coins a delivery.",
+      "hint": "A lucky coin for whoever is up first.",
       "effects": [
         {
           "stat": "flatTip",
@@ -2704,6 +2755,7 @@
         "doorstep_manner"
       ],
       "blurb": "Gossip + Doorstep Manner: hand over from 20% further, tips +10%.",
+      "hint": "Good manners at the door, and a little gossip.",
       "effects": [
         {
           "stat": "reach",
@@ -2728,6 +2780,7 @@
         "pigeon"
       ],
       "blurb": "Overarm + Postal Pigeon: throws go 20% further.",
+      "hint": "A big throw, with a bird to help it along.",
       "effects": [
         {
           "stat": "throwRange",
@@ -2747,6 +2800,7 @@
         "thick_soles"
       ],
       "blurb": "Butterfingers Insurance + Thick Soles: one more breakage ignored.",
+      "hint": "Insurance for clumsy hands, and thick soles.",
       "effects": [
         {
           "stat": "shield",
@@ -2766,6 +2820,7 @@
         "green_thumb"
       ],
       "blurb": "Sweet Talk + Green Thumb: tips +20%.",
+      "hint": "Sweet words and a gardener's touch.",
       "effects": [
         {
           "stat": "tips",

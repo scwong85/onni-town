@@ -3,6 +3,7 @@ import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFo
 import { MAX_ASCENSION } from '../sim/ascension';
 import type { ViewParcel } from '../sim/view';
 import type { QuestRecord } from '../sim/quests';
+import { nextChapter, storyChapters } from '../sim/favours';
 import type { BondRecord, DeliveryRecord } from '../sim/world';
 import { finalScore, postStampsFor, type RunState } from '../sim/round';
 import { migrate } from './migrate';
@@ -182,7 +183,7 @@ const heartsGained = (s: PlayerSave, before: Map<string, number>): DaySummary['h
  * (`settleDay`), not the save.
  */
 export function applyRoundDay(
-  save: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; bonds?: readonly BondRecord[] }, run: Pick<RunState, 'courier' | 'card'> & { day?: number }, localId = 0,
+  save: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; bonds?: readonly BondRecord[]; questLog?: readonly QuestRecord[] }, run: Pick<RunState, 'courier' | 'card'> & { day?: number }, localId = 0,
 ): { save: PlayerSave; hearts: DaySummary['hearts'] } {
   const s: PlayerSave = structuredClone(save);
   const before = befriend(s, day, localId);
@@ -193,11 +194,28 @@ export function applyRoundDay(
     s.album.parcels[d.defId] = { ...a, delivered: a.delivered + 1, bestStars: Math.max(a.bestStars, d.stars) };
   }
   if (!s.album.cards.includes(run.card)) s.album.cards.push(run.card);
+  // M21: favours and story chapters finished today; a chapter's letter is kept to read again.
+  for (const q of day.questLog ?? []) {
+    if (q.playerId !== localId) continue;
+    const a = s.album.favours[q.questId] ?? { done: 0, first: { courier: run.courier, round, ...(run.day ? { day: run.day } : {}) } };
+    s.album.favours[q.questId] = { ...a, done: a.done + 1 };
+    if (q.letter && !s.letters.includes(q.letter)) s.letters.push(q.letter);
+  }
   const mine = day.deliveries.filter((d) => d.playerId === localId);
   s.stats.days += 1;
   s.stats.deliveries += mine.length;
   s.stats.stars += mine.reduce((a, d) => a + d.stars, 0);
   return { save: s, hearts: heartsGained(s, before) };
+}
+
+/**
+ * M21: the story chapter a new round tells, if one is due: one chapter for each round won (any courier), in order
+ * (Hilda's, then Torsti's).
+ */
+export function storyDue(save: PlayerSave): string | undefined {
+  const wins = Object.values(save.meta.couriers).reduce((a, c) => a + c.wins, 0);
+  const told = storyChapters().filter((id) => save.album.favours[id]);
+  return told.length < wins ? nextChapter(told) : undefined;
 }
 
 /** M21: the between-day event on the shop's table goes in the album the first time it is seen. */
