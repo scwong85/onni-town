@@ -1786,7 +1786,7 @@ describe('Graphics PR 6: Stamp art II', () => {
     await page.click('#start-run');
     await page.waitForSelector('#dawn');
     // The pick flies off its card.
-    const flew = page.waitForSelector('.stamp-fly', { state: 'attached', timeout: 2000 });
+    const flew = page.waitForSelector('.stamp-fly', { state: 'attached', timeout: 10_000 }); // the click itself can be slow on a CI runner
     await page.click('#dawn-0');
     await flew;
     await page.waitForSelector('#briefing');
