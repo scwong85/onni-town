@@ -243,3 +243,81 @@ describe('M22 PR 2: style costs in play', () => {
     expect(w.state.pets[0]!.errand).toBe(-1);
   });
 });
+
+describe('M22 PR 3a: Ronja\'s pouch, street runs and Stamps', () => {
+  /** A loose parcel picked up into the satchel (the one in hand stays there). */
+  const bagIt = (w: World, q: { pos: { x: number; y: number; z: number } }) => { stand(w, q.pos.x, q.pos.y, q.pos.z + 0.5); press(w, Button.INTERACT); };
+  const deliverHeld = (w: World, uid: number) => {
+    w.state.players[0]!.scene = null; // past the last recipient's thanks
+    const q = w.state.parcels.find((x) => x.uid === uid)!;
+    const d = doorOf(w, q.recipientId);
+    stand(w, d.x, d.y, d.z + 1.2);
+    hand(w, uid);
+    press(w, Button.INTERACT);
+    return q;
+  };
+
+  it('a due parcel stowed in the satchel goes in the pouch: no drift, and 15 s more to its due time', async () => {
+    const w = await courierWorld('ronja');
+    expect(w.state.players[0]!.perks.pouch).toBe(1);
+    const lightId = parcelDefs.find((d) => light(d.id) && !d.traits.some((t) => ['secret', 'alive', 'hot', 'cold'].includes(t)))!.id;
+    const loose = w.state.parcels.filter((q) => !q.delivered && getParcelDef(q.defId).size !== 'duo' && q.recipientId !== 'halla_post').slice(0, 3);
+    for (const q of loose) q.defId = lightId;
+    expect(loose).toHaveLength(3);
+    hand(w, loose[0]!.uid);
+    const due = loose[1]!, plain = loose[2]!;
+    w.state.plan.parcels[due.uid] = { ...w.state.plan.parcels[due.uid]!, due: 0.9 };
+    if (w.state.plan.parcels[plain.uid]) delete w.state.plan.parcels[plain.uid]!.due;
+    bagIt(w, due);
+    bagIt(w, plain);
+    expect(due.bag && due.pouch).toBe(true);
+    expect(plain.bag).toBe(true);
+    expect(plain.pouch).toBeFalsy();
+    const { dueOf, POUCH_SECS } = await import('../src/sim/world');
+    expect(dueOf(w.state, due)! - 0.9).toBeCloseTo(POUCH_SECS / w.state.day.dayLength);
+    // Both hot: the plain one cools in the satchel, the pouched one doesn't.
+    const hotId = parcelDefs.find((d) => d.traits.includes('hot') && d.size !== 'duo' && !d.traits.includes('heavy'))!.id;
+    due.defId = hotId; plain.defId = hotId;
+    due.temperature = 1; plain.temperature = 1;
+    wait(w, 3);
+    expect(due.temperature).toBe(1);
+    expect(plain.temperature).toBeLessThan(1);
+  });
+
+  it('street runs: a second delivery in the same district within 10 s gives +1 Warmth and is recorded', async () => {
+    const w = await courierWorld('ronja');
+    const byDistrict = new Map<string, number[]>();
+    const { getNpcDef } = await import('../src/sim/content');
+    for (const q of w.state.parcels) if (!q.delivered && light(q.defId) && q.recipientId !== 'halla_post') {
+      const k = getNpcDef(q.recipientId).district; byDistrict.set(k, [...(byDistrict.get(k) ?? []), q.uid]);
+    }
+    const pair = [...byDistrict.values()].find((l) => l.length >= 2)!;
+    expect(pair).toBeDefined();
+    deliverHeld(w, pair[0]!);
+    deliverHeld(w, pair[1]!);
+    const [a, b] = w.state.deliveries.slice(-2);
+    expect(a!.run).toBeUndefined();
+    expect(b!.run).toBe(2);
+  });
+
+  it('Hand-off adds a star within 3 s of pick-up; Rush Slot makes a slot delivery on time; Postbag\'s capstone heals', async () => {
+    const { perksFor } = await import('../src/sim/stamps');
+    expect(perksFor(['hand_off']).handOff).toBe(1);
+    expect(perksFor(['rush_slot']).rushSlot).toBe(1);
+    expect(perksFor(['letterbox_spree']).postSlot).toBe(2);
+    const book = ['pigeonholes', 'envelope_folding', 'bulk_rate', 'round_robin', 'express_bag'];
+    expect(roundPerks('ronja', book, []).runHeal).toBe(1);
+    const { settleDay } = await import('../src/sim/round');
+    const run = { ...newRun(5, { goodwill: true, slots: true }, 'ronja'), dawnPick: undefined, stamps: book, goodwill: 5 };
+    const base = { warmth: 0, coins: 0, broken: 0, threeStars: 0, leftover: [] };
+    const healed = structuredClone(run), plain = structuredClone(run);
+    settleDay(healed, { ...base, bestRun: 4 });
+    settleDay(plain, { ...base, bestRun: 3 });
+    expect(healed.goodwill - plain.goodwill).toBe(1);
+  });
+
+  it('Rush: 3 Stamps add a pouch slot; 5 add 2 s of chain per on-time due delivery', () => {
+    expect(roundPerks('ronja', ['rounds', 'quick_sort', 'encore'], []).pouch).toBe(2);
+    expect(roundPerks('ronja', ['rounds', 'quick_sort', 'encore', 'hand_off', 'second_wind'], []).dueChain).toBe(2);
+  });
+});

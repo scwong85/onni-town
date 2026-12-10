@@ -892,9 +892,142 @@
       }
     },
     {
+      "id": "hand_off",
+      "name": "Hand-off",
+      "blurb": "A delivery within 3 s of picking it up gets +1 star.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "handOff",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "ronja",
+      "art": {
+        "glyph": "hand_off"
+      }
+    },
+    {
+      "id": "second_wind",
+      "name": "Second Wind",
+      "blurb": "Once a day, a chain that has just run out still holds for 4 s more.",
+      "rarity": "uncommon",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "secondWind",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "ronja",
+      "art": {
+        "glyph": "second_wind"
+      }
+    },
+    {
+      "id": "rush_slot",
+      "name": "Rush Slot",
+      "blurb": "Mail through a letterbox is always on time.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "rushSlot",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "ronja",
+      "art": {
+        "glyph": "rush_slot"
+      }
+    },
+    {
+      "id": "first_class_rush",
+      "name": "First Class Rush",
+      "blurb": "Gold and black seals ride in the priority pouch too, and a seal delivered from it gets +1 star.",
+      "rarity": "rare",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "sealPouch",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "ronja",
+      "art": {
+        "glyph": "first_class_rush"
+      }
+    },
+    {
+      "id": "letterbox_spree",
+      "name": "Letterbox Spree",
+      "blurb": "Post slots reach 6 m.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "postSlot",
+      "effects": [
+        {
+          "stat": "postSlot",
+          "op": "add",
+          "value": 2
+        }
+      ],
+      "style": "b",
+      "courier": "ronja",
+      "art": {
+        "glyph": "letterbox_spree"
+      }
+    },
+    {
+      "id": "the_round",
+      "name": "The Round",
+      "blurb": "While your satchel is full, each street-run delivery gives +2 Warmth more.",
+      "rarity": "rare",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "theRound",
+          "op": "add",
+          "value": 2
+        }
+      ],
+      "style": "b",
+      "courier": "ronja",
+      "art": {
+        "glyph": "the_round"
+      }
+    },
+    {
       "id": "ronja_signature",
       "name": "First-class",
-      "blurb": "Every 3rd link of a chain gets +1 star (up to 3). Satchel holds 2. Post slot: a letter or small parcel thrown into its recipient's letterbox from up to 4 m is delivered, if they are home.",
+      "blurb": "Every 3rd link of a chain gets +1 star (up to 3). Satchel holds 2, with a priority pouch: a due parcel in it never drifts and gets 15 s more. Street runs: deliveries in one district within 10 s of each other give +1 Warmth each after the first. Post slot: a letter or small parcel thrown into its recipient's letterbox from up to 4 m is delivered, if they are home.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
@@ -903,6 +1036,16 @@
           "stat": "postSlot",
           "op": "flag",
           "value": 4
+        },
+        {
+          "stat": "pouch",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "streetRun",
+          "op": "add",
+          "value": 1
         },
         {
           "stat": "firstClass",
@@ -2921,6 +3064,7 @@
       "beacon"
     ],
     "ronja": [
+      "the_round",
       "gold_standard",
       "special_delivery"
     ],
@@ -2956,12 +3100,12 @@
       "blurb": "Urgent mail, on time. Ronja takes the parcels nobody else wants.",
       "starter": "rounds",
       "bonus": {
-        "blurb": "Each on-time due delivery adds 2 s to your chain timer.",
+        "blurb": "One more parcel fits in the priority pouch.",
         "effects": [
           {
-            "stat": "dueChain",
+            "stat": "pouch",
             "op": "add",
-            "value": 2
+            "value": 1
           }
         ]
       },
@@ -2972,6 +3116,16 @@
             "stat": "onTimeChain",
             "op": "flag",
             "value": 1
+          }
+        ]
+      },
+      "capstone": {
+        "blurb": "Each on-time due delivery adds 2 s to your chain timer.",
+        "effects": [
+          {
+            "stat": "dueChain",
+            "op": "add",
+            "value": 2
           }
         ]
       }
@@ -3000,6 +3154,16 @@
             "stat": "bagWeight",
             "op": "add",
             "value": 0.02
+          }
+        ]
+      },
+      "capstone": {
+        "blurb": "A street run of 4 or more heals 1 Goodwill (once a day).",
+        "effects": [
+          {
+            "stat": "runHeal",
+            "op": "add",
+            "value": 1
           }
         ]
       }

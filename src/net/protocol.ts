@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 12;
+export const PROTOCOL_VERSION = 13;
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -95,6 +95,8 @@ export interface SnapParcel {
   pet: boolean;
   /** In its courier's big satchel (M13); `petOf` says whose pet or satchel. */
   bag?: boolean;
+  /** M22: in Ronja's priority pouch. */
+  pouch?: boolean;
   petOf?: number;
   /** Which of that courier's pets (0: the first). */
   petSlot?: number;
