@@ -166,6 +166,10 @@ export interface PlayerState {
   runEnds: number;
   runLen: number;
   secondWind: boolean;
+  /** M22 Bruno: how far the stack leans (1: the top slides off); barge charge (1: full); facing last tick. */
+  sway: number;
+  charge: number;
+  lastFacing: number;
   /** M17b Snacks: what is in the pockets, coffee's end tick (-1: none), a bun waiting for the next delivery, the map eaten. */
   snacks: string[];
   coffeeEnds: number;
@@ -184,7 +188,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
     airJumpUsed: false, airJumpCount: 0, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false,
     heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
-    quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: false,
+    quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: false, sway: 0, charge: 0, lastFacing: 0,
     snacks: [], coffeeEnds: -1, bun: false, mapAll: false, lucky: false,
   };
 }

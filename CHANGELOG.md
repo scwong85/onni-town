@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-10 — M22 Courier play styles, PR 3b: Bruno's Tower and the barge
+- **Sway** (Tower's mechanic and cost):
+  - With 4 or more parcels on Bruno's stack, sharp turns and hard landings make it sway, more for each parcel above 4.
+  - At full sway the top parcel slides off in front of him (Steady saves it from damage).
+  - The stack's lean follows the sway, and the HUD shows "Steady!" when it's close.
+- **Barge** (Bruno's signature, Bulldozer's mechanic): walking fast and straight for 1.5 s fills a charge (HUD bar). At full charge, walkers and townsfolk no longer block or push him. A turn or a stop resets it.
+- **New Stamps:**
+  - Tower:
+    - Top Off (c): the throw sends the top of the stack. It is delivered by the letterbox when it lands near a home recipient.
+    - Balancing Act (c): half sway.
+    - Dumbwaiter (u): walk within 1.8 m of the top parcel's recipient to hand it over, no pause.
+    - Keystone, Skyscraper (r): stack +6, and +1 Warmth for a delivery from a stack over 4.
+  - Bulldozer:
+    - Battering Ram (c): the charge builds in 1 s.
+    - Over the Top (u): heaves and throws reach 6 m.
+    - Keystone, Wrecking Ball (r): a heavy or two-person parcel delivered at full charge gets +1 star. It is locked until a win with Bruno.
+- **Style parts now real:**
+  - Tower: capstone, no sway.
+  - Bulldozer: cost, stack −1 and a hit at full charge knocks the top parcel loose; capstone, full charge means no slips.
+- **Still to come (PR 3c):** breakable shortcuts, Clear the Way, and Wrecking Ball's shortcut Warmth.
+- **Known gap:** guests don't see sway, the charge or the lean yet. Player snapshots don't carry them.
+- **Tests:** four new tests in `m22-throws.test.ts` (charge, knock, sway, Top Off and Dumbwaiter). The e2e gallery now has 118 Stamps.
+
 ## 2026-12-10 — M22 Courier play styles, PR 3a: Ronja's Rush and Postbag
 - **Slice 3 is split in two:** 3a is Ronja; 3b is Bruno (sway, barge, breakable shortcuts).
 - **Priority pouch** (Ronja's signature, Rush's mechanic):

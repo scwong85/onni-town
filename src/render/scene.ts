@@ -759,7 +759,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           if (owner) {
             const c = characterFor(owner.id).group.position;
             const k = state.parcels.filter((x) => x.stack && !x.delivered && keeperOf(x) === owner.id && x.uid < pr.uid).length;
-            const sway = Math.sin(time * 3 + k) * 0.03 * (k + 1) * Math.min(1, Math.hypot(owner.vel.x, owner.vel.z) / 4);
+            // M22: a tall stack leans with its sway (host and solo; guests see the gentle wobble only).
+            const sway = Math.sin(time * 3 + k) * (0.03 + 0.12 * (owner.sway ?? 0)) * (k + 1) * Math.min(1, Math.max(owner.sway ?? 0, Math.hypot(owner.vel.x, owner.vel.z) / 4));
             mesh.position.set(c.x + Math.sin(owner.facing) * 0.5 + Math.cos(owner.facing) * sway, c.y - 0.42 + k * 0.36, c.z + Math.cos(owner.facing) * 0.5 - Math.sin(owner.facing) * sway);
             mesh.rotation.y = owner.facing + k * 0.25;
             mesh.rotation.z = sway;

@@ -53,7 +53,7 @@ export interface DeliveryRecord {
   /** Rank test letter: whose test it was (-1 otherwise). */
   forPlayer: number;
   /** M18: handed over from afar: thrown (Air Mail), by a pet sent off, or let go from the air (a drop-off). */
-  via?: 'throw' | 'pet' | 'drop' | 'slot';
+  via?: 'throw' | 'pet' | 'drop' | 'slot' | 'pass';
   /** M18: how far it was thrown, how far it fell (metres), and which pet took it. */
   distance?: number;
   pet?: PetKind;
@@ -353,6 +353,8 @@ export function townNow(level: Level, plan: DayPlan | null, seconds: number, day
 
 /** Within this distance of their parcel, a sender hands it over in person. */
 export const HANDOVER_RADIUS = 3;
+/** M22 Bruno's Dumbwaiter: how close he passes a recipient to hand over the stack's top. */
+export const DUMBWAITER_REACH = 1.8;
 /** Seconds after a dialogue closes before Interact starts a chat. */
 export const TALK_PAUSE = 0.75;
 
@@ -409,7 +411,11 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // M17b: coffee, and the downpour's wind under a glider.
     if (p.coffeeEnds > s.tick) mods.speedMul *= COFFEE_WALK;
     if (happening(s, 'downpour')) { mods.glideSpeed *= 1.2; mods.glideFall *= 0.8; }
+    // Barge (M22 Bruno): at full charge crowds part, and with Bulldozer's capstone nothing slips.
+    const charged = p.perks.bargeTime > 0 && p.charge >= 1;
+    if (charged) { mods.push = { x: 0, z: 0 }; mods.solid = []; if (p.perks.chargeGrip) mods.grip = 1; }
     updatePlayer(p, locked ? emptyInput(s.tick) : raw, dt, world.bodies[i]!, mods);
+    if (playing && !locked) bargeAndSway(world, p, raw, dt, charged);
     if (p.pos.y < VOID_Y) respawn(world, p);
     if (!playing) return;
 
@@ -423,10 +429,22 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     }
 
     // Throw: charge while THROW is held, throw on release.
-    const rule = held && !held.cart && !held.stack ? throwRule(held.defId, p.perks) : null;
-    const throwable = held && rule;
+    // Top Off (M22 Bruno): with a stack, Throw sends its top parcel and keeps the rest.
+    const top = p.perks.topOff ? topOfStack(s, p.id) : undefined;
+    const aimed = top ?? held;
+    const rule = aimed && !aimed.cart && (top || !aimed.stack) ? throwRule(aimed.defId, p.perks) : null;
+    const throwable = aimed && rule;
     if (throwable && throwHeld) p.throwCharge = Math.min(1, p.throwCharge + (dt / THROW.chargeTime) * p.perks.chargeRate * rule.charge);
-    if (throwable && throwReleased && !p.scene) throwParcel(world, p, held, now);
+    if (throwable && throwReleased && !p.scene) {
+      if (top) { top.bag = false; top.stack = false; top.petOf = -1; top.topOff = true; }
+      throwParcel(world, p, aimed, now);
+    }
+    // Dumbwaiter (M22 Bruno): walking past the top parcel's recipient hands it over.
+    if (p.perks.dumbwaiter && !p.scene) {
+      const q = topOfStack(s, p.id);
+      const at = q ? now.posOf(q.recipientId) : undefined;
+      if (q && at && Math.hypot(at.x - p.pos.x, at.z - p.pos.z) <= DUMBWAITER_REACH && Math.abs(at.y - (p.pos.y - CAPSULE_CENTER_Y)) < 1.5) deliver(world, p, q, q.recipientId, now, 'pass');
+    }
     if (!throwHeld || !throwable) p.throwCharge = 0;
 
     const room = keeperRoom(s, p.id, p.perks.satchel, p.perks.petCarry);
@@ -558,6 +576,9 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
         deliver(world, thrower, parcel, parcel.recipientId, now, 'throw');
       } else if (r === 'flying' && playing && thrower && postSlotted(level, thrower, parcel, now)) {
         deliver(world, thrower, parcel, parcel.recipientId, now, 'slot');
+      } else if (r === 'landed' && playing && thrower && parcel.topOff && topOffLanded(level, parcel, now)) {
+        parcel.flying = false;
+        deliver(world, thrower, parcel, parcel.recipientId, now, 'slot');
       } else if (r === 'landed' && playing && thrower?.perks.dropThrow && parcel.airThrow && dropThrowLanded(parcel, now.posOf(parcel.recipientId))) {
         parcel.flying = false;
         deliver(world, thrower, parcel, parcel.recipientId, now, 'drop');
@@ -622,6 +643,14 @@ function postSlotted(level: Level, p: PlayerState, parcel: ParcelState, now: Tow
   const box = letterboxOf(level, parcel.recipientId);
   if (!box || Math.hypot(parcel.pos.x - box.x, parcel.pos.y - box.y, parcel.pos.z - box.z) > LETTERBOX.reach) return false;
   if (Math.hypot(parcel.from.x - box.x, parcel.from.z - box.z) > p.perks.postSlot + LETTERBOX.reach) return false;
+  return atHome(level, parcel.recipientId, now.posOf(parcel.recipientId));
+}
+
+/** M22 Bruno's Top Off: the stack's top landed by its recipient's letterbox while they're home. */
+export const TOP_OFF_REACH = 1.5;
+function topOffLanded(level: Level, parcel: ParcelState, now: TownNow): boolean {
+  const box = letterboxOf(level, parcel.recipientId);
+  if (!box || Math.hypot(parcel.pos.x - box.x, parcel.pos.z - box.z) > TOP_OFF_REACH) return false;
   return atHome(level, parcel.recipientId, now.posOf(parcel.recipientId));
 }
 
@@ -777,6 +806,49 @@ export function courierOptsFor(
 /** Handing over while in the air is a drop-off (M18 Siri). */
 const dropVia = (p: PlayerState, parcel: ParcelState): 'drop' | undefined =>
   p.perks.airDrop && !p.grounded && parcel.holder === p.id ? 'drop' : undefined;
+
+/** Bruno's tall stack (M22): from this many parcels on top of the one in hand, it sways. */
+export const SWAY = { from: 4, turn: 3, perTurn: 0.12, perLanding: 0.08, decay: 0.5 } as const;
+/** Barge (M22 Bruno): walking this fast (m/s), turning this little (rad/s), builds the charge; slower than this after full is a hit. */
+export const BARGE = { speed: 4, turn: 1.2, hit: 1.2 } as const;
+
+/** The parcel on top of a courier's stack: the last one put there. */
+export const topOfStack = (s: WorldState, id: number): ParcelState | undefined =>
+  s.parcels.filter((q) => !q.delivered && q.stack && q.petOf === id).sort((a, b) => (a.takenAt ?? a.uid) - (b.takenAt ?? b.uid)).at(-1);
+
+/** The top parcel slides off the stack to the ground at the courier's feet (sway, or a hit at full charge). */
+function slideOff(s: WorldState, p: PlayerState, q: ParcelState): void {
+  q.bag = false; q.stack = false; q.petOf = -1;
+  q.pos = { x: p.pos.x + Math.sin(p.facing) * 0.8, y: p.pos.y, z: p.pos.z + Math.cos(p.facing) * 0.8 };
+  q.groundTime = 0;
+  if (!p.perks.steady) damage(s, p, q, landingDamage(q.defId, PARCEL.hardLandingSpeed + 4));
+  s.events.push({ tick: s.tick, type: 'scatter', playerId: p.id, count: 1 });
+}
+
+/** M22 Bruno: the barge charge and the tall stack's sway, from how he moved this tick. */
+function bargeAndSway(world: World, p: PlayerState, raw: InputFrame, dt: number, charged: boolean): void {
+  const s = world.state, k = p.perks;
+  const turn = Math.abs(Math.atan2(Math.sin(p.facing - p.lastFacing), Math.cos(p.facing - p.lastFacing))) / dt;
+  p.lastFacing = p.facing;
+  const speed = Math.hypot(p.vel.x, p.vel.z);
+  if (k.bargeTime > 0) {
+    const pushing = Math.hypot(raw.moveX, raw.moveZ) > 0.5;
+    // A hit: full charge, still pushing on, stopped by something solid.
+    if (charged && pushing && speed < BARGE.hit && p.grounded) {
+      p.charge = 0;
+      const top = k.bargeKnock ? topOfStack(s, p.id) : undefined;
+      if (top) slideOff(s, p, top);
+    } else if (p.grounded && speed >= BARGE.speed && turn <= BARGE.turn) p.charge = Math.min(1, p.charge + dt / k.bargeTime);
+    else if (!charged || !pushing || turn > BARGE.turn) p.charge = 0;
+  }
+  const stacked = stackedBy(s, p.id);
+  if (k.sway > 0 && stacked >= SWAY.from) {
+    const tall = stacked - SWAY.from + 1;
+    p.sway += (Math.max(0, turn - SWAY.turn) * SWAY.perTurn * dt + (p.landed > 0 ? p.landed * SWAY.perLanding : 0)) * tall * k.sway;
+    p.sway = Math.max(0, p.sway - SWAY.decay * dt);
+    if (p.sway >= 1) { const top = topOfStack(s, p.id); if (top) slideOff(s, p, top); p.sway = 0.4; }
+  } else p.sway = Math.max(0, p.sway - SWAY.decay * dt);
+}
 
 /** Bruno's stack falls (M18): everything on it lands around his feet, fragile mail hurt, unless Steady. */
 function scatter(world: World, p: PlayerState): void {
@@ -1148,6 +1220,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   bump(Boolean(petKind) && p.perks.treatPouch >= 1);
   // M22 Ronja: Hand-off (delivered within 3 s of taking it); First Class Rush (a seal from the pouch).
   bump(k.handOff >= 1 && parcel.takenAt !== undefined && s.tick - parcel.takenAt <= 3 * TICK_RATE);
+  // Wrecking Ball (M22 Bruno): heavy and two-person mail at full charge.
+  bump(k.wreckingBall >= 1 && k.bargeTime > 0 && p.charge >= 1 && (def.traits.includes('heavy') || def.size === 'duo'));
   bump(k.sealPouch >= 1 && Boolean(parcel.pouch) && (parcel.surprise === 'seal' || parcel.surprise === 'black'));
   const urgentBonus = onTime;
   // Chain: this courier's last delivery was inside their chain time. A pet's own delivery only links with Sheepdog Trials.
@@ -1195,7 +1269,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const run = k.streetRun && via !== 'pet' ? (p.runEnds >= 0 && s.tick <= p.runEnds && p.runDistrict === district ? p.runLen + 1 : 1) : 0;
   const full = k.satchel > 0 && s.parcels.filter((q) => !q.delivered && q.bag && !q.stack && q.petOf === p.id).length >= k.satchel;
   const runWarmth = run >= 2 ? k.streetRun + (full ? k.theRound : 0) : 0;
-  const extraWarmth = stars > 0 ? runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
+  // Skyscraper (M22 Bruno): mail off a stack taller than 4.
+  const towerWarmth = k.skyscraper && parcel.stack && stackedBy(s, p.id) > 4 ? k.skyscraper : 0;
+  const extraWarmth = stars > 0 ? towerWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
   const warmthMul = R ? (R.warmthMul ?? 1) * (k.earlyBird && s.tick < 30 * TICK_RATE ? 2 : 1) : 1;
   const r = { warmth: Math.round((rewardsFor(stars, golden).warmth + extraWarmth) * warmthMul), tip };
   const byPet = parcel.pet, onCart = parcel.cart;
