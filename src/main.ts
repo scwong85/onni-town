@@ -9,7 +9,7 @@ import type { Session } from './net/session';
 import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
-import { applyDay, applyRoundDay, finishRound, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { applyDay, applyRoundDay, finishRound, recordEventSeen, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { courierTheme, dayOutcome, newRun, openShop, ROUND, roundPlanOptions, settleDay, takeDawnPick, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, showAlbum, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
@@ -465,9 +465,9 @@ async function boot() {
     r.snacks = [...me.snacks]; // Snacks eaten today are gone
     const card = r.day >= ROUND.days ? r.festival : r.card;
     const sm = settleDay(r, dayOutcome(w, 0), me.perks);
-    const rec = applyRoundDay(save, w, { courier: r.courier, card });
+    const rec = applyRoundDay(save, w, { courier: r.courier, card, day: sm.day });
     save = rec.save;
-    if (!r.ended) openShop(r, save.meta.stampsUnlocked);
+    if (!r.ended) { openShop(r, save.meta.stampsUnlocked); save = recordEventSeen(save, r); }
     saveRun();
     const mine = w.deliveries.filter((d) => d.playerId === 0);
     let snapshot: string | undefined;

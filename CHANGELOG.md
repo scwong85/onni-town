@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-10 — M21 Album and favours, PR 1: album records (save v12)
+- **Plan:** `docs/plans/M21-album-and-favours.md`, agreed with the recommended answers.
+- **Save v12:**
+  - The album gains `favours` (done count and who did it first) and `events` (between-day events seen).
+  - A parcel's first delivery now also records the day.
+  - Each courier's record gains `festivalsWon`.
+  - Migration v11 → v12 keeps everything recorded so far. Festivals won start at 0, because the old saves don't say who won them.
+- **Tests:** `tests/m21-album.test.ts`.
+
 ## 2026-12-10 — Play test after M20: Wilma and Kai
 - **Wilma (shepherd)** now starts with a corgi **and** a goat, so she can move heavy and two-person parcels from day one. She still can't lift heavy parcels in her own hands, but she can now take the other end of a two-person parcel a friend has lifted. Her pack is still four.
   - The goat carries a heavy or two-person parcel for her, but Send no longer sends it off alone with one: she walks it over. Without this rule the bots won almost every round as Wilma, even at A15.
