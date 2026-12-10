@@ -3,7 +3,7 @@ import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
 import { CLEAR_ENV, envFor, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIER_TIPS, type DayPlan, type Env, type PlannedParcel } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
-import { BOUNDS, districtAt, level as baseLevel, VOID_Y, type Level } from './level';
+import { BOUNDS, districtAt, level as baseLevel, VOID_Y, type Box, type Level } from './level';
 import { watched } from './crowd';
 import { favourPay } from './favours';
 import { NO_ABOUT, offeredQuest, pickTalk, questOfferConvo, questThanksConvo, riddleTalk, talkAt } from './dialogue';
@@ -18,7 +18,7 @@ import {
   carryPoint, driftTemperature, findInteraction, heldParcel, isGoatLoad, landingDamage, PARCEL, parcelsFromPlan, petTakes, resetParcel, REWARDS, rewardsFor, scoreDelivery,
   temperatureQuality, type ParcelState,
 } from './parcels';
-import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y } from './physics';
+import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
 import { createPlayer, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import { hashSeed } from './stamps';
@@ -110,6 +110,8 @@ export type WorldEvent =
   /** M18: a pet sent off with a parcel (Wilma); a stack scattered (Bruno); a challenge parcel delivered (done: as asked). */
   | { tick: number; type: 'petSend'; playerId: number; parcelUid: number; slot: number }
   | { tick: number; type: 'scatter'; playerId: number; count: number }
+  /** M22 Bruno barged through a crate stack, a stall or a barrier (`id`: the breakable box). */
+  | { tick: number; type: 'smash'; playerId: number; id: string; pos: Vec3 }
   | { tick: number; type: 'challenge'; playerId: number; parcelUid: number; done: boolean };
 
 /** Friendship earned outside deliveries (M11): chatting, a kind reply, a parcel handed over in person. */
@@ -158,6 +160,8 @@ export interface WorldState {
   questLog: QuestRecord[];
   /** Round surprises (M17b). */
   surprise: SurpriseState;
+  /** M22 Bruno: what he has broken through (a breakable box's id) and the tick it stands again (-1: not today). */
+  broken: Record<string, number>;
 }
 
 export interface World {
@@ -188,7 +192,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
-    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] } },
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {} },
     physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false,
   };
   if (opts.plan) beginDay(world, opts.plan);
@@ -414,6 +418,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // Barge (M22 Bruno): at full charge crowds part, and with Bulldozer's capstone nothing slips.
     const charged = p.perks.bargeTime > 0 && p.charge >= 1;
     if (charged) { mods.push = { x: 0, z: 0 }; mods.solid = []; if (p.perks.chargeGrip) mods.grip = 1; }
+    if (charged && playing && !locked) smash(world, p);
     updatePlayer(p, locked ? emptyInput(s.tick) : raw, dt, world.bodies[i]!, mods);
     if (playing && !locked) bargeAndSway(world, p, raw, dt, charged);
     if (p.pos.y < VOID_Y) respawn(world, p);
@@ -599,6 +604,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     }
   }
 
+  standAgain(world);
   world.physics.step(dt);
   s.tick += 1;
   advanceClock(s);
@@ -823,6 +829,47 @@ function slideOff(s: WorldState, p: PlayerState, q: ParcelState): void {
   q.groundTime = 0;
   if (!p.perks.steady) damage(s, p, q, landingDamage(q.defId, PARCEL.hardLandingSpeed + 4));
   s.events.push({ tick: s.tick, type: 'scatter', playerId: p.id, count: 1 });
+}
+
+/** M22: a broken crate stack, stall or barrier stands again after this long (unless Clear the Way); how soon after it Wrecking Ball's Warmth counts. */
+export const SMASH = { secs: 20, warmSecs: 10, warmth: 2, reach: 0.45 } as const;
+
+/** The boxes Bruno can break today (town props plus the day's event ones). */
+export const breakables = (level: Level): Box[] => level.boxes.filter((b) => b.breakable);
+
+/** M22 Bruno at full charge: break the breakable box just ahead of him. */
+function smash(world: World, p: PlayerState): void {
+  const s = world.state;
+  const r = CAPSULE_RADIUS + SMASH.reach;
+  const ax = p.pos.x + Math.sin(p.facing) * r, az = p.pos.z + Math.cos(p.facing) * r, feet = p.pos.y - CAPSULE_CENTER_Y;
+  for (const b of breakables(world.level)) {
+    const id = b.breakable!;
+    if (s.broken[id] !== undefined) continue;
+    if (Math.abs(ax - b.pos[0]) > b.size[0] / 2 || Math.abs(az - b.pos[2]) > b.size[2] / 2) continue;
+    if (feet > b.pos[1] + b.size[1] / 2 - 0.2 || p.pos.y + CAPSULE_CENTER_Y < b.pos[1] - b.size[1] / 2) continue;
+    s.broken[id] = p.perks.clearTheWay ? -1 : s.tick + SMASH.secs * TICK_RATE;
+    world.physics.setBroken(id, true);
+    p.smashedAt = s.tick;
+    s.events.push({ tick: s.tick, type: 'smash', playerId: p.id, id, pos: { x: b.pos[0], y: b.pos[1], z: b.pos[2] } });
+    // Bulldozer's cost: every hit at full charge knocks the top parcel loose.
+    const top = p.perks.bargeKnock ? topOfStack(s, p.id) : undefined;
+    if (top) slideOff(s, p, top);
+    return;
+  }
+}
+
+/** Broken things stand again when their time is up and nobody is inside them. */
+function standAgain(world: World): void {
+  const s = world.state;
+  for (const [id, at] of Object.entries(s.broken)) {
+    if (at < 0 || s.tick < at) continue;
+    const b = world.level.boxes.find((q) => q.breakable === id);
+    const blocked = b && s.players.some((q) => Math.abs(q.pos.x - b.pos[0]) < b.size[0] / 2 + CAPSULE_RADIUS && Math.abs(q.pos.z - b.pos[2]) < b.size[2] / 2 + CAPSULE_RADIUS
+      && q.pos.y - CAPSULE_CENTER_Y < b.pos[1] + b.size[1] / 2);
+    if (blocked) continue;
+    delete s.broken[id];
+    world.physics.setBroken(id, false);
+  }
 }
 
 /** M22 Bruno: the barge charge and the tall stack's sway, from how he moved this tick. */
@@ -1271,7 +1318,10 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const runWarmth = run >= 2 ? k.streetRun + (full ? k.theRound : 0) : 0;
   // Skyscraper (M22 Bruno): mail off a stack taller than 4.
   const towerWarmth = k.skyscraper && parcel.stack && stackedBy(s, p.id) > 4 ? k.skyscraper : 0;
-  const extraWarmth = stars > 0 ? towerWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
+  // Wrecking Ball (M22 Bruno): the first delivery soon after breaking through something.
+  const smashWarmth = k.wreckingBall && p.smashedAt >= 0 && s.tick - p.smashedAt <= SMASH.warmSecs * TICK_RATE ? SMASH.warmth : 0;
+  if (smashWarmth) p.smashedAt = -1;
+  const extraWarmth = stars > 0 ? smashWarmth + towerWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
   const warmthMul = R ? (R.warmthMul ?? 1) * (k.earlyBird && s.tick < 30 * TICK_RATE ? 2 : 1) : 1;
   const r = { warmth: Math.round((rewardsFor(stars, golden).warmth + extraWarmth) * warmthMul), tip };
   const byPet = parcel.pet, onCart = parcel.cart;

@@ -319,7 +319,7 @@ async function boot() {
     else if (e.type === 'stamp' && e.playerId === session.localId) hud.flyPick(e.stampId);
     else if (e.type === 'pickup') { pickupBlip(); if (e.playerId === session.localId) buzz('pickup'); }
     else if (e.type === 'drop' || e.type === 'throw') dropBlip();
-    else if (e.type === 'scatter' && e.playerId === session.localId) buzz('drop');
+    else if ((e.type === 'scatter' || e.type === 'smash') && e.playerId === session.localId) buzz('drop');
     else if (e.type === 'catch' || e.type === 'petFetch') pickupBlip();
     else if (e.type === 'delivered') {
       deliverJingle(e.record.stars, e.record.streak ?? 0);

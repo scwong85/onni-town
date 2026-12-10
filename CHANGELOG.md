@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-10 — M22 Courier play styles, PR 3c: Bruno breaks through
+- **Breakables:** at full barge charge, Bruno breaks through:
+  - the town's crate stacks and plaza stalls;
+  - the Market day's stalls;
+  - the Bridge Works barriers, which close the east bridge to everyone else.
+
+  Splinters fly and the camera punches in. What he breaks stands again after 20 s. They are existing obstacles, so no other courier has a new detour.
+- **New Stamp, Clear the Way** (u, Bulldozer): what you break stays down all day. The e2e gallery now has 119 Stamps.
+- **Wrecking Ball** also gives +2 Warmth to the first delivery within 10 s of a break.
+- **Bulldozer's cost** applies to breaks too: each one knocks the top parcel loose.
+- **Protocol 14:**
+  - Snapshots carry what is broken, plus each courier's sway and charge, so guests now see the "Steady!" and Charge HUD and the stack's lean.
+  - **Fix:** they also carry Ronja's pouch flag, which PR 3a had left out of the binary encoding.
+  - Guest prediction switches broken colliders off too.
+- **Tests:** two new tests in `m22-throws.test.ts` (bridge barrier, Clear the Way, Wrecking Ball Warmth) and one in `net-protocol.test.ts`.
+
 ## 2026-12-10 — M22 Courier play styles, PR 3b: Bruno's Tower and the barge
 - **Sway** (Tower's mechanic and cost):
   - With 4 or more parcels on Bruno's stack, sharp turns and hard landings make it sway, more for each parcel above 4.

@@ -40,6 +40,15 @@ export class Predictor {
     this.prevPos = { ...snap.pos };
   }
 
+  private broken = new Set<string>();
+  /** M22: switch the broken breakables' colliders off (and mended ones back on), as the host has them. */
+  syncBroken(ids: readonly string[]): void {
+    const now = new Set(ids);
+    for (const id of now) if (!this.broken.has(id)) this.physics.setBroken(id, true);
+    for (const id of this.broken) if (!now.has(id)) this.physics.setBroken(id, false);
+    this.broken = now;
+  }
+
   private applySnapshot(s: SnapPlayer): void {
     const p = this.state;
     p.pos = { ...s.pos };

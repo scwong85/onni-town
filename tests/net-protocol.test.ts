@@ -49,6 +49,20 @@ describe('snapshot encoding', () => {
     expect(decodeSnapshot(encodeSnapshot(snap({ pets: [] }))).pets).toEqual([]);
   });
 
+  it('M22: carries Bruno\'s sway and charge, the pouch flag and what he has broken', () => {
+    const a = snap({ broken: [0, 3] });
+    a.players[0] = { ...a.players[0]!, sway: 0.5, charge: 1 };
+    a.parcels[0] = { ...a.parcels[0]!, bag: true, petOf: 1, pouch: true };
+    const b = decodeSnapshot(encodeSnapshot(a));
+    expect(b.players[0]!.sway).toBeCloseTo(0.5, 2);
+    expect(b.players[0]!.charge).toBe(1);
+    expect(b.players[1]!.charge).toBe(0);
+    expect(b.parcels[0]).toMatchObject({ bag: true, petOf: 1, pouch: true });
+    expect(b.parcels[1]!.pouch).toBeUndefined();
+    expect(b.broken).toEqual([0, 3]);
+    expect(decodeSnapshot(encodeSnapshot(snap())).broken).toEqual([]);
+  });
+
   it('stays well inside the ~5 KB/s per guest budget at 20 Hz', () => {
     const bytes = encodeSnapshot(snap()).byteLength;
     expect(bytes * 20).toBeLessThan(5000);

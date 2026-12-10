@@ -9,7 +9,7 @@ import type { Scene } from '../sim/players';
 import { MAX_RANK, perksFor } from '../sim/stamps';
 import type { Vec3 } from '../sim/types';
 import type { ViewParcel, ViewPet, ViewPlayer, ViewState } from '../sim/view';
-import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
+import { breakables, type BondRecord, type DeliveryRecord, type WorldEvent } from '../sim/world';
 import { SnapshotInterpolator } from './interpolation';
 import { Predictor } from './prediction';
 import {
@@ -165,6 +165,7 @@ export class GuestSession implements Session {
     this.lastSelf = self;
     if (!this.predictor) this.predictor = new Predictor(this.level, self, this.opts.name);
     else this.predictor.reconcile(self);
+    this.predictor.syncBroken(this.brokenIds(snap.broken));
   }
 
   tick(sample: (tick: number) => InputFrame): void {
@@ -193,6 +194,12 @@ export class GuestSession implements Session {
     this.predictor?.decay(dtMs);
   }
 
+  /** M22: the snapshot's broken breakables, as ids in today's level. */
+  private brokenIds(idx: readonly number[] | undefined): string[] {
+    const all = breakables(this.level);
+    return (idx ?? []).flatMap((i) => (all[i]?.breakable ? [all[i]!.breakable!] : []));
+  }
+
   view(alpha: number): FrameView {
     const sample = this.interp.sample();
     const names = new Map(this.roster.map((r) => [r.id, r]));
@@ -202,7 +209,7 @@ export class GuestSession implements Session {
       return {
         uid, defId: info.defId, recipientId: info.recipientId,
         condition: s?.condition ?? 1, temperature: s?.temperature ?? getParcelDef(info.defId).startTemp ?? 0.5,
-        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, ...(s?.bag ? { bag: true } : {}), ...(s?.petOf !== undefined ? { petOf: s.petOf } : {}), ...(s?.petSlot ? { petSlot: s.petSlot } : {}), cart: s?.cart ?? false, withSender: s?.withSender ?? false,
+        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, ...(s?.bag ? { bag: true } : {}), ...(s?.pouch ? { pouch: true } : {}), ...(s?.petOf !== undefined ? { petOf: s.petOf } : {}), ...(s?.petSlot ? { petSlot: s.petSlot } : {}), cart: s?.cart ?? false, withSender: s?.withSender ?? false,
         delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === uid),
         pos: s?.pos ?? { x, y, z }, late: Boolean(info.late), forPlayer: info.forPlayer ?? -1, ...(info.streamed ? { streamed: true } : {}),
       };
@@ -225,7 +232,7 @@ export class GuestSession implements Session {
           facing: local && pr ? pr.state.facing : p.facing,
           mode: local && pr ? pr.state.mode : p.mode,
           scene: local ? (this.lastSelf?.scene ?? null) : p.scene,
-          boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, ...extra(p.id),
+          boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, sway: p.sway ?? 0, charge: p.charge ?? 0, ...extra(p.id),
         });
         positions.push(local && pr ? pr.renderPos(alpha) : p.pos);
       }
@@ -245,6 +252,7 @@ export class GuestSession implements Session {
       tick: sample?.tick ?? 0,
       day: { dayLength: this.dayLength, phase: this.ended ? 'ended' : 'playing' },
       players, parcels, deliveries: this.deliveries, bonds: this.bonds, plan: this.plan, shared: this.shared, pets, quests: this.quests,
+      broken: this.brokenIds(this.interp.latest?.broken),
     };
     return { state, positions };
   }

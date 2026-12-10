@@ -34,7 +34,7 @@ export interface ViewPlayer {
   skills?: readonly string[];
   chainEnds?: number;
   chainWindow?: number;
-  /** M22 Bruno (host only): the stack's lean (1: the top slides off) and the barge charge (1: full). */
+  /** M22 Bruno: the stack's lean (1: the top slides off) and the barge charge (1: full). */
   sway?: number;
   charge?: number;
   /** M17b (host only): Snacks in the pockets, coffee's end tick, a bun eaten, the map eaten, the lucky postbox found. */
@@ -67,4 +67,6 @@ export interface ViewState {
   quests: QuestBook;
   /** Round days (M17b, host only): the happenings going on now. */
   surprise?: SurpriseState;
+  /** M22: the breakable boxes Bruno has broken (their ids). */
+  broken?: readonly string[];
 }
