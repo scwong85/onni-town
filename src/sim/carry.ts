@@ -107,7 +107,8 @@ export function movementMods(
     gustLift: gust ? DASH.gustLift : 0,
     airJumps: Math.max(1, Math.round(perks.airJumps)), dashMul: perks.dashMul, tailspin: perks.tailspin >= 1,
     strideFill: perks.stride >= 1 ? perks.strideFill : 0, strideMax: perks.strideMax, strideWalk: perks.strideWalk,
-    longJump: perks.longJump >= 1, hurdler: perks.hurdler >= 1, dashes: Math.max(1, Math.round(perks.dashes)), dive: perks.dive >= 1 && !heavy,
+    longJump: perks.longJump >= 1, hurdler: perks.hurdler >= 1,
+    strideTurn: perks.strideTurn >= 1, strideStop: perks.strideStop >= 1, dashStride: perks.dashStride >= 1, dashes: Math.max(1, Math.round(perks.dashes)), dive: perks.dive >= 1 && !heavy,
     thermal: perks.thermals >= 1 && perks.canGlide >= 1 && feats.boxes && roofsOf(feats.boxes).some((r) =>
       self.pos.x >= r.x0 && self.pos.x <= r.x1 && self.pos.z >= r.z0 && self.pos.z <= r.z1 && self.pos.y > r.top && self.pos.y - r.top < ROOF.reach) ? STRIDE.thermal : 0,
   };

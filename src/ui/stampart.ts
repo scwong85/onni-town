@@ -6,7 +6,7 @@
  */
 import spriteText from '../assets/stamps/glyphs.svg?raw';
 import { courierTheme } from '../sim/round';
-import { comboDefs, getStampDef, pageCost, styleOf, synergyDefs, type ComboDef, type StampDef, type SynergyDef } from '../sim/stamps';
+import { comboDefs, getStampDef, pageCost, STYLE_BONUS, STYLE_CAPSTONE, styleOf, synergyDefs, type ComboDef, type StampDef, type SynergyDef } from '../sim/stamps';
 
 /** The glyph ids the sprite holds (`g-<id>` symbols). */
 export const GLYPHS: ReadonlySet<string> = new Set([...spriteText.matchAll(/<symbol id="g-([\w-]+)"/g)].map((m) => m[1]!));
@@ -167,4 +167,18 @@ export const allSeals = (): (SynergyDef | ComboDef)[] => [...synergyDefs, ...com
 export function styleTag(id: string): string {
   const st = styleOf(id);
   return st ? `<span class="style-tag" style="--style:${st.color}" title="${st.blurb}">${st.name}</span>` : '';
+}
+
+/**
+ * M22 play-test: what taking this Stamp does to its style, on the card: its count towards the bonus, or, for the
+ * Stamp that turns the style on, the bonus and the cost spelled out (so Send going off is never a surprise).
+ */
+export function styleNote(id: string, owned: readonly string[]): string {
+  const st = styleOf(id);
+  if (!st) return '';
+  const n = owned.filter((x) => styleOf(x) === st).length + 1;
+  const text = n < STYLE_BONUS ? `${st.name} ${n}/${STYLE_BONUS}`
+    : n === STYLE_BONUS ? `Turns on <b>${st.name}</b>: ${st.bonus?.blurb ?? ''}${st.cost ? ` <span class="bad">Cost: ${st.cost.blurb}</span>` : ''}`
+    : n === STYLE_CAPSTONE && st.capstone ? `<b>${st.name}</b> capstone: ${st.capstone.blurb}` : '';
+  return text ? `<div class="style-note" style="--style:${st.color}">${text}</div>` : '';
 }

@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-10 — M22 Courier play styles, PR 6: play-test changes for Siri and Wilma
+- **Sprinter (Siri) is faster and has more Stamps:**
+  - Running Start's momentum now goes to +40%, not +20%.
+  - The Sprinter bonus also adds +10% at full momentum.
+  - Second Gear goes to +80%, not +35%.
+  - New Stamps:
+    - Spikes (c): run 10% faster.
+    - Cornering (c): a hard turn keeps 3/4 of your momentum.
+    - Steady Pace (c): a stop keeps half.
+    - Flying Start (u): a gale dash on the ground fills your momentum.
+    - Hot Streak (u): deliveries at full momentum tip +40%.
+    - Pacer (r): the chain doesn't run down at full momentum.
+- **Shepherd (Wilma) plays differently from the start:**
+  - Toss to the Lead is now the common dawn starter.
+  - Flock now makes pets at heel do their jobs 50% better.
+  - Send with Send off names the new lead pet.
+- **Styles are no longer a surprise:**
+  - Style-tagged Stamp cards (picks and shop) show the count, e.g. *Shepherd 2/3*.
+  - The card that turns a style on shows its bonus and cost.
+  - A toast says when a style or its capstone turns on.
+- **Balance bot:** it can lean into a style (`BAL_STYLE=a|b`, or the style it has most of). The full balance pass is skipped this time: the user is play-testing instead.
+- **Tests:** four new Siri tests (Cornering, Steady Pace, Flying Start, Pacer and Hot Streak). The e2e gallery now has 150 Stamps.
+
 ## 2026-12-10 — M22 Courier play styles, PR 5: Siri's new Stamps
 - **Sky Courier:**
   - Thermals (c): gliding over a rooftop lifts you.

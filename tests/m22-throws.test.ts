@@ -576,6 +576,10 @@ describe('M22 PR 4b: Wilma\'s Dispatcher and Shepherd', () => {
     expect(jobOf(w.state, p, 'pelican')).toBe(0);
     const crook = await wilma(['shepherds_crook'], ['corgi', 'pelican']);
     expect(jobOf(crook.state, crook.state.players[0]!, 'pelican')).toBe(2);
+    // Flock (play-test): every job at heel half as strong again.
+    const flock = await wilma(['flock'], ['corgi', 'pelican']);
+    const f = flock.state.players[0]!;
+    expect([jobOf(flock.state, f, 'corgi'), jobOf(flock.state, f, 'pelican')]).toEqual([3, 1.5]);
   });
 
   it('Shepherd: Send picks the next lead pet', async () => {

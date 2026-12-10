@@ -2079,7 +2079,7 @@
       "id": "toss_to_the_lead",
       "name": "Toss to the Lead",
       "blurb": "Your lead pet hands over what it carries as it walks past the recipient.",
-      "rarity": "uncommon",
+      "rarity": "common",
       "tags": [
         "carry"
       ],
@@ -2100,24 +2100,25 @@
     {
       "id": "flock",
       "name": "Flock",
-      "blurb": "Walk 10% faster.",
+      "blurb": "Pets at heel do their jobs 50% better.",
       "rarity": "common",
       "tags": [
-        "movement"
+        "social"
       ],
       "scope": "personal",
       "effects": [
         {
-          "stat": "walk",
-          "op": "mul",
-          "value": 1.1
+          "stat": "herdJob",
+          "op": "add",
+          "value": 0.5
         }
       ],
       "style": "b",
       "courier": "wilma",
       "art": {
         "glyph": "flock"
-      }
+      },
+      "needs": "petJobs"
     },
     {
       "id": "bellwether",
@@ -2939,7 +2940,7 @@
     {
       "id": "running_start",
       "name": "Running Start",
-      "blurb": "Momentum: run on without a stop or a hard turn and you speed up, to +20% after 3 s. At full momentum, a drop-off reaches 4 m and tips +25%.",
+      "blurb": "Momentum: run on without a stop or a hard turn and you speed up, to +40% after 3 s. At full momentum, a drop-off reaches 4 m and tips +25%.",
       "rarity": "common",
       "tags": [
         "movement"
@@ -2954,7 +2955,7 @@
         {
           "stat": "strideWalk",
           "op": "add",
-          "value": 0.2
+          "value": 0.4
         },
         {
           "stat": "runningDrop",
@@ -3040,7 +3041,7 @@
     {
       "id": "second_gear",
       "name": "Second Gear",
-      "blurb": "Momentum goes past full, to +35% speed; a running drop at that speed gets +1 star.",
+      "blurb": "Momentum goes past full, to +80% speed; a running drop at that speed gets +1 star.",
       "rarity": "rare",
       "tags": [
         "movement"
@@ -3051,7 +3052,7 @@
         {
           "stat": "strideMax",
           "op": "flag",
-          "value": 1.75
+          "value": 2
         },
         {
           "stat": "secondGear",
@@ -3063,6 +3064,143 @@
       "courier": "siri",
       "art": {
         "glyph": "second_gear"
+      }
+    },
+    {
+      "id": "spikes",
+      "name": "Spikes",
+      "blurb": "Run 10% faster.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "walk",
+          "op": "mul",
+          "value": 1.1
+        }
+      ],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "spikes"
+      }
+    },
+    {
+      "id": "cornering",
+      "name": "Cornering",
+      "blurb": "A hard turn only drops your momentum to three quarters.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "stride",
+      "effects": [
+        {
+          "stat": "strideTurn",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "cornering"
+      }
+    },
+    {
+      "id": "steady_pace",
+      "name": "Steady Pace",
+      "blurb": "Stopping keeps half your momentum, ready for the next run.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "stride",
+      "effects": [
+        {
+          "stat": "strideStop",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "steady_pace"
+      }
+    },
+    {
+      "id": "flying_start",
+      "name": "Flying Start",
+      "blurb": "A gale dash on the ground fills your momentum.",
+      "rarity": "uncommon",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "stride",
+      "effects": [
+        {
+          "stat": "dashStride",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "flying_start"
+      }
+    },
+    {
+      "id": "hot_streak",
+      "name": "Hot Streak",
+      "blurb": "Deliveries made at full momentum tip +40%.",
+      "rarity": "uncommon",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "needs": "stride",
+      "effects": [
+        {
+          "stat": "strideTip",
+          "op": "add",
+          "value": 0.4
+        }
+      ],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "hot_streak"
+      }
+    },
+    {
+      "id": "pacer",
+      "name": "Pacer",
+      "blurb": "Your chain doesn't run down while you run at full momentum.",
+      "rarity": "rare",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "stride",
+      "effects": [
+        {
+          "stat": "pacer",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "pacer"
       }
     },
     {
@@ -4094,7 +4232,7 @@
       "name": "Shepherd",
       "color": "#7a9a62",
       "blurb": "The whole herd walks with her.",
-      "starter": "woolly_socks",
+      "starter": "toss_to_the_lead",
       "bonus": {
         "blurb": "+1 Warmth on every parcel carried to its door on a pet's back.",
         "effects": [
@@ -4106,7 +4244,7 @@
         ]
       },
       "cost": {
-        "blurb": "Send is off: the herd never leaves you.",
+        "blurb": "Send is off: the herd never leaves you. Send picks the lead pet instead.",
         "effects": [
           {
             "stat": "noSend",
@@ -4243,12 +4381,17 @@
       "blurb": "On the ground, at speed, with a jump at the end.",
       "starter": "running_start",
       "bonus": {
-        "blurb": "Momentum fills in 2 s.",
+        "blurb": "Momentum fills in 2 s and tops out 10% faster.",
         "effects": [
           {
             "stat": "strideFill",
             "op": "mul",
             "value": 0.6666666666666666
+          },
+          {
+            "stat": "strideWalk",
+            "op": "add",
+            "value": 0.1
           }
         ]
       },
