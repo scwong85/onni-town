@@ -1,3 +1,4 @@
+import { getQuestDef } from '../sim/quests';
 import { sealSvg, stampSvg } from './stampart';
 import { flyToBook } from './stampdetail';
 import { coinSpend, coinTick, pageTurn } from './audio';
@@ -228,6 +229,9 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
   const good = [
     R.challenge ? `<p class="good" id="brief-challenge">⭐ <b>Challenge today:</b> ${esc(courierTheme(R.challenge).challenge.goal)} <span class="muted">It arrives during the day. Do it for a pick of ${esc(courierTheme(R.challenge).name)}'s own Stamps.</span></p>` : '',
     run.promise ? '<p class="good" id="brief-promise">✉ The chain letter: deliver three in a row today for a pick of rare Stamps.</p>' : '',
+    // M21: a favour that is sure to come today.
+    run.story && run.storyDay === run.day ? `<p class="good" id="brief-story">✉ A story: ${esc(storyTeller(run.story))} has something to tell you today. Look for <b class="qmark">!</b>.</p>` : '',
+    run.favourDay === run.day ? '<p class="good" id="brief-favour">✉ Hilda\'s letter: someone will ask a favour today, and it pays half as much again. Look for <b class="qmark">!</b>.</p>' : '',
     run.treasure ? '<p class="good" id="brief-treasure">✖ The treasure map: something waits at the cross today (see the map, M).</p>' : '',
   ].join('');
   // Graphics PR 9: three blocks (today, watch out, your book) instead of a wall of centred text; Start pinned below.
@@ -282,6 +286,7 @@ export function showRoundResults(
     <div class="row"><span>Deliveries</span><b>${extra.deliveries} · <span class="stars">${Array.from({ length: stars }, (_, k) => `<span style="--d:${0.5 + k * 0.12}s">★</span>`).join('')}</span>${extra.stars > stars ? ` ${extra.stars} ★` : ''}</b></div>
     <div class="row"><span>Coins</span><b id="res-coins">+${sm.coins} → ${run.coins}&nbsp;${COIN}</b></div>
     ${gw}
+    ${sm.favours ? `<div class="row" id="res-favours"><span>Favour done</span><b>✔ ${sm.favours > 1 ? `×${sm.favours}` : ''}</b></div>` : ''}
     ${sm.broken ? `<div class="row"><span>Broken</span><b>${sm.broken}</b></div>` : ''}
     ${sm.leftover ? `<div class="row"><span>Late mail left again</span><b>${sm.leftover}</b></div>` : ''}
     ${heartRows ? `<h3>Friendships</h3>${heartRows}` : ''}
@@ -559,6 +564,9 @@ export function showRoundLog(log: readonly RoundLogEntry[], onClose: () => void)
 }
 
 // ---- Stamp album (Graphics PR 9) ------------------------------------------------------------------
+
+/** M21: who tells a story chapter. */
+const storyTeller = (id: string): string => { const q = getQuestDef(id); return q ? getNpcDef(q.giver).name : 'Someone'; };
 
 const RARITY_ORDER = { common: 0, uncommon: 1, rare: 2, legendary: 3 } as const;
 

@@ -556,7 +556,7 @@ async function boot() {
       questMarks = qv;
     }
     if (questFrame % 3 === 0) map.update(state, session.localId, questMarks.marks, questMarks.spots);
-    questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts) && !state.plan?.round);
+    questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts) && (!state.plan?.round || Boolean(state.plan.favour)));
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);

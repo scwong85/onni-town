@@ -145,7 +145,7 @@ export interface RunState {
   favourDay?: number;
 }
 
-export interface DaySummary { day: number; card: string; warmth: number; target: number; met: boolean; goodwill: number; coins: number; broken: number; leftover: number }
+export interface DaySummary { day: number; card: string; warmth: number; target: number; met: boolean; goodwill: number; coins: number; broken: number; leftover: number; /** M21 */ favours?: number }
 
 const rngFor = (run: Pick<RunState, 'seed'>, ...xs: number[]) => mulberry32(hashSeed(run.seed, 0x40d, ...xs));
 
@@ -354,7 +354,7 @@ export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'sig
   if (k.midas && run.options.goodwill) run.goodwill = Math.min(ROUND.goodwill + 10, run.goodwill + Math.floor((o.tips ?? 0) / 40));
   const kept = run.promise === 'chain3' && (o.bestChain ?? 0) >= 3;
   delete run.promise;
-  const summary: DaySummary = { day: run.day, card: R.card, warmth: o.warmth, target: R.target, met, goodwill: delta, coins: o.coins + reward, broken: o.broken, leftover: o.overdue ?? 0 };
+  const summary: DaySummary = { day: run.day, card: R.card, warmth: o.warmth, target: R.target, met, goodwill: delta, coins: o.coins + reward, broken: o.broken, leftover: o.overdue ?? 0, ...(o.favours ? { favours: o.favours } : {}) };
   run.history.push(summary);
   if (run.options.goodwill && run.goodwill <= 0) run.ended = 'holiday';
   else if (fest) run.ended = (run.options.goodwill ? met : run.score >= ROUND.relaxedWin) ? 'won' : 'lost';

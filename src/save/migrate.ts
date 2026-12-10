@@ -175,6 +175,7 @@ export function sanitizeRun(x: unknown): RunState | undefined {
     history: items(r.history).map((h) => ({
       day: num(h.day, 0), card: String(h.card ?? ''), warmth: num(h.warmth, 0), target: num(h.target, 0), met: h.met === true,
       goodwill: num(h.goodwill, 0), coins: num(h.coins, 0), broken: num(h.broken, 0), leftover: num(h.leftover, 0),
+      ...(num(h.favours, 0) > 0 ? { favours: Math.round(num(h.favours, 0)) } : {}),
     })),
     ...(Array.isArray(r.dawnPick) ? { dawnPick: strs(r.dawnPick).filter(isStamp) } : {}),
     snacks: strs(r.snacks).filter(isSnack).slice(0, POCKETS),

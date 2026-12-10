@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10 — M21 Album and favours, PR 4: favours on screen
+- **Briefing:** a line names the story chapter due today, or says Hilda's letter promises a favour (`#brief-story`, `#brief-favour`).
+- **In the day:** a "!" hangs over the day's favour giver until the favour is taken. The usual "?" marks and spots to visit lead the way, the same as on free days. The prompt says the person "has a favour for you".
+- **Toasts:** "New favour" when taken, "Favour done: +X Warmth" when finished. The quest log (Tab) is open on round days with a favour, and a finished favour shows its Warmth.
+- **Results:** a "Favours" row, kept in the run's day history.
+- **Tests:** e2e "M21: favours" takes Hilda's letter, sees the briefing line and the "!", then takes Aino's glasses to her. Screenshots 170–173.
+
 ## 2026-12-10 — M21 Album and favours, PR 3: favours on round days
 - **Favours** (`src/sim/favours.ts`):
   - When: on days 2–4, half the days bring one favour, planned from the day seed in `planDay` (`plan.favour`). Day 1 and the Festival have none.

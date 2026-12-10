@@ -2073,3 +2073,71 @@ describe('M21: the Album', () => {
     await page.close();
   });
 });
+
+describe('M21: favours', () => {
+  const folkOf = (page: Page): Promise<{ id: string; x: number; y: number; z: number }[]> => page.evaluate(() => (window as any).__onni.folk());
+  const stepTo = async (page: Page, x: number, y: number, z: number) => { await teleport(page, x, y + 1, z); await page.waitForTimeout(400); };
+  /** Read a chat to its end, taking the first reply. */
+  const chat = async (page: Page) => {
+    for (let i = 0; i < 10; i++) {
+      if (!(await page.isVisible('#dialogue'))) return;
+      if (await page.$('#dialogue [data-reply="0"]')) await page.click('#dialogue [data-reply="0"]');
+      else await page.keyboard.press('KeyF');
+      await page.waitForTimeout(300);
+    }
+  };
+
+  it('Hilda\'s promise on the briefing; a ! over the giver; take the favour, fetch and bring it, and it is done', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3`);
+    await page.click('#new-run');
+    await page.fill('#run-seed', '4004');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-0');
+    await page.waitForSelector('#briefing');
+    // Day 2, with Hilda's letter taken last night.
+    await page.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('onni.save')!);
+      s.run.day = 2; s.run.favourDay = 2; delete s.run.dawnPick; delete s.run.story; delete s.run.storyDay;
+      localStorage.setItem('onni.save', JSON.stringify(s));
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#continue-run');
+    await page.waitForSelector('#brief-favour');
+    await snap(page, '170-brief-favour');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world?.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.favour);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.favour)).toEqual({ id: 'aino_glasses', bonus: 1.5 });
+    await page.waitForFunction(() => (window as any).__onni.quests().marks.aino_baker === '!', undefined, { timeout: 3000 });
+    // Talk to Aino and take it on.
+    const aino = (await folkOf(page)).find((p) => p.id === 'aino_baker')!;
+    await stepTo(page, aino.x, aino.y, aino.z - 1.2);
+    expect(await page.textContent('#prompt')).toMatch(/Aino.*favour/);
+    await snap(page, '171-favour-mark');
+    await page.keyboard.press('KeyF');
+    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
+    await chat(page);
+    await page.waitForFunction(() => (window as any).__onni.world.state.players[0].quests.length === 1);
+    await page.keyboard.press('Tab');
+    await page.waitForSelector('#questlog', { state: 'visible', timeout: 2000 });
+    expect(await page.textContent('#questlog')).toContain("Aino's glasses");
+    await snap(page, '172-favour-log');
+    await page.keyboard.press('Tab');
+    // The glasses wait at the post office: pick them up and bring them back.
+    const q = await page.evaluate(() => { const s = (window as any).__onni.world.state; const p = s.parcels.find((x: any) => s.plan.parcels[x.uid]?.quest); return { uid: p.uid, ...p.pos }; });
+    await stepTo(page, q.x, q.y, q.z - 0.6);
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction((uid) => (window as any).__onni.world.state.parcels.find((x: any) => x.uid === uid).holder === 0, q.uid, { timeout: 3000 });
+    const aino2 = (await folkOf(page)).find((p) => p.id === 'aino_baker')!;
+    await stepTo(page, aino2.x, aino2.y, aino2.z - 1.2);
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction(() => (window as any).__onni.world.state.questLog.length === 1, undefined, { timeout: 3000 });
+    await chat(page);
+    const rec = await page.evaluate(() => (window as any).__onni.world.state.questLog[0]);
+    expect(rec).toMatchObject({ questId: 'aino_glasses', warmth: 12 });
+    await snap(page, '173-favour-done');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
