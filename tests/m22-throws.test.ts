@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { getParcelDef, parcelDefs } from '../src/sim/content';
 import { fixedPlan, levelFor, planDay } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
+import { BANK, stepFlight } from '../src/sim/flight';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
 import { daySeed, newRun, ROUND, roundPlanOptions } from '../src/sim/round';
 import { roundPerks } from '../src/sim/stamps';
@@ -463,5 +464,91 @@ describe('M22 PR 3c: Bruno breaks through crates, stalls and barriers', () => {
       return s.deliveries.at(-1)!.warmth;
     };
     expect(await warmth(true)).toBe(await warmth(false) + 2);
+  });
+});
+
+describe('M22 PR 4a: Kai\'s Sharpshooter and Strongarm', () => {
+  /** A parcel caught in its recipient's arms this tick, thrown by Kai from `from` (relative to the recipient's feet). */
+  const airMail = (w: World, q: ReturnType<typeof parcelOf>, from: { dx: number; dy: number }, banked = false) => {
+    const d = doorOf(w, q.recipientId);
+    q.holder = null; q.withSender = false; q.flying = true; q.thrownBy = 0; q.thrownTick = w.state.tick - 20; q.banked = banked;
+    q.from = { x: d.x, y: d.y + from.dy + CAPSULE_CENTER_Y + 0.1, z: d.z + from.dx };
+    q.pos = { x: d.x, y: d.y + 1.2, z: d.z + 0.3 }; q.vel = { x: 0, y: 0, z: -0.1 };
+    tickAs(w, 0);
+    expect(q.delivered).toBe(true);
+    return w.state.deliveries.at(-1)!;
+  };
+  const kai = async (stamps: string[]) => {
+    const w = await courierWorld('kai');
+    setCourier(w, 0, { courier: 'kai', stamps: ['kai_signature', ...stamps], skills: [], gear: [] });
+    const [x, y, z] = w.level.spawn;
+    stand(w, x + 20, y, z + 20);
+    return w;
+  };
+
+  it('Shot Put and Heave-Ho change what Kai can throw, and how', () => {
+    const heavyId = parcelDefs.find((d) => heavy(d.id))!.id, duoId = parcelDefs.find((d) => d.size === 'duo')!.id;
+    const base = roundPerks('kai', [], []), put = roundPerks('kai', ['shot_put'], []), ho = roundPerks('kai', ['heave_ho'], []);
+    expect(throwRule(heavyId, base)).toEqual({ range: base.heavyThrow, charge: 0.5 });
+    expect(throwRule(heavyId, put)!.range).toBeCloseTo(base.heavyThrow * 1.6);
+    expect(throwRule(heavyId, put)!.charge).toBe(1);
+    expect(throwRule(duoId, base)).toBeNull();
+    expect(throwRule(duoId, ho)).toEqual({ range: base.heavyThrow, charge: 0.5 });
+    expect([base.noCart, ho.noCart, ho.duoSolo]).toEqual([1, 0, 1]);
+  });
+
+  it('Juggler: a throw soon after the last needs no charging', async () => {
+    const w = await kai(['juggler']);
+    const [a, b] = w.state.parcels.filter((q) => !q.delivered && light(q.defId));
+    hand(w, a!.uid);
+    throwFor(w, 0.3);
+    hand(w, b!.uid);
+    tickAs(w, 0, { buttons: Button.THROW });
+    expect(w.state.players[0]!.throwCharge).toBe(1);
+  });
+
+  it('Crow\'s Nest: Air Mail from 3 m above gets +1 star and +1 Warmth', async () => {
+    const run = async (stamps: string[]) => {
+      const w = await kai(stamps);
+      const q = parcelOf(w, light);
+      q.condition = 0.6;
+      return airMail(w, q, { dx: 5, dy: 4 });
+    };
+    const plain = await run([]), nest = await run(['crows_nest']);
+    expect(plain.stars).toBeLessThan(3);
+    expect(nest.stars).toBe(plain.stars + 1);
+    expect(nest.warmth).toBeGreaterThan(plain.warmth);
+  });
+
+  it('Rapid Fire and Bank Shot raise Air Mail tips', async () => {
+    const tips = async (stamps: string[], banked: boolean) => {
+      const w = await kai(stamps);
+      w.state.players[0]!.perks.tips *= 50; // big enough that rounding doesn't hide a 10% step
+      const [a, b] = w.state.parcels.filter((q) => !q.delivered && light(q.defId) && q.recipientId !== 'halla_post');
+      const first = airMail(w, a!, { dx: 6, dy: 0 });
+      w.state.players[0]!.scene = null;
+      const second = airMail(w, b!, { dx: 6, dy: 0 }, banked);
+      return { first: first.tip, second: second.tip, rapid: w.state.players[0]!.rapid };
+    };
+    const plain = await tips([], false), rapid = await tips(['rapid_fire'], false), bank = await tips(['bank_shot'], true);
+    expect(rapid.rapid).toBe(1);
+    expect(rapid.second / plain.second).toBeCloseTo(1.1, 1);
+    expect(bank.second / plain.second).toBeCloseTo(1.5, 1);
+  });
+
+  it('a Bank Shot bounces off a wall once', async () => {
+    const w = await courierWorld('kai');
+    const q = w.state.parcels[0]!;
+    const box = w.level.boxes.find((b) => b.hidden && b.size[1] > 4 && b.size[0] > 4)!;
+    q.flying = true; q.banked = false;
+    q.pos = { x: box.pos[0] - box.size[0] / 2 - 0.05, y: box.pos[1], z: box.pos[2] };
+    q.vel = { x: 8, y: 0, z: 0 };
+    stepFlight(q, w.level, 1 / TICK_RATE, { x: 0, z: 0 }, true);
+    expect(q.banked).toBe(true);
+    expect(q.vel.x).toBeCloseTo(-8 * BANK, 1);
+    q.pos = { x: box.pos[0] - box.size[0] / 2 - 0.05, y: box.pos[1], z: box.pos[2] };
+    q.vel = { x: 8, y: 0, z: 0 };
+    stepFlight(q, w.level, 1 / TICK_RATE, { x: 0, z: 0 }, true);
+    expect(q.vel.x).toBe(0);
   });
 });

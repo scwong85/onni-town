@@ -1583,6 +1583,177 @@
       }
     },
     {
+      "id": "steady_aim",
+      "name": "Steady Aim",
+      "blurb": "A full charge thrown while standing still goes 10% further.",
+      "rarity": "common",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "steadyAim",
+          "op": "add",
+          "value": 0.1
+        }
+      ],
+      "style": "a",
+      "courier": "kai",
+      "art": {
+        "glyph": "steady_aim"
+      }
+    },
+    {
+      "id": "bank_shot",
+      "name": "Bank Shot",
+      "blurb": "Your throws bounce once off a wall and can still be Air Mail. A banked Air Mail tips +50%.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "bankShot",
+          "op": "add",
+          "value": 0.5
+        }
+      ],
+      "style": "a",
+      "courier": "kai",
+      "art": {
+        "glyph": "bank_shot"
+      }
+    },
+    {
+      "id": "crows_nest",
+      "name": "Crow's Nest",
+      "blurb": "Air Mail thrown from 3 m or more above its recipient gets +1 star and +1 Warmth.",
+      "rarity": "rare",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "crowsNest",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "kai",
+      "art": {
+        "glyph": "crows_nest"
+      }
+    },
+    {
+      "id": "shot_put",
+      "name": "Shot Put",
+      "blurb": "Heavy parcels go 60% further and charge at the normal speed.",
+      "rarity": "common",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "shotPut",
+          "op": "add",
+          "value": 0.6
+        }
+      ],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "shot_put"
+      }
+    },
+    {
+      "id": "juggler",
+      "name": "Juggler",
+      "blurb": "A throw within 1.5 s of your last one needs no charging.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "juggler",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "juggler"
+      }
+    },
+    {
+      "id": "rapid_fire",
+      "name": "Rapid Fire",
+      "blurb": "Each Air Mail within 4 s of the last tips 10% more, up to +50%.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "rapidFire",
+          "op": "add",
+          "value": 0.1
+        }
+      ],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "rapid_fire"
+      }
+    },
+    {
+      "id": "heave_ho",
+      "name": "Heave-Ho",
+      "blurb": "Carry two-person parcels alone and throw them a short way. Heavy and two-person Air Mail gives +2 Warmth.",
+      "rarity": "rare",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "heaveHo",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "duoSolo",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "noCart",
+          "op": "flag",
+          "value": 0
+        }
+      ],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "heave_ho"
+      }
+    },
+    {
       "id": "good_boy",
       "name": "Good Boy",
       "blurb": "Pets trot 30% faster.",
@@ -3268,6 +3439,7 @@
       "special_delivery"
     ],
     "kai": [
+      "heave_ho",
       "pitch_perfect"
     ],
     "wilma": [

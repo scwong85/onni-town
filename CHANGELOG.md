@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-10 — M22 Courier play styles, PR 4a: Kai's new Stamps
+- **Sharpshooter:**
+  - Steady Aim (c): +10% range for a full charge thrown standing still.
+  - Bank Shot (u): the first wall a throw hits bounces it back; a banked Air Mail tips +50%.
+  - Keystone, Crow's Nest (r): Air Mail from 3 m or more above its recipient gets +1 star and +1 Warmth.
+- **Strongarm:**
+  - Shot Put (c): heavy throws go 60% further and charge at the normal speed.
+  - Juggler (u): a throw within 1.5 s of the last needs no charging.
+  - Rapid Fire (u): each Air Mail within 4 s of the last tips 10% more, up to +50%.
+  - Keystone, Heave-Ho (r): Kai carries two-person parcels alone and throws them a short way; heavy and two-person Air Mail gives +2 Warmth. It is locked until a win with Kai.
+- Two-person parcels a partner is also holding can't be thrown.
+- **Tests:** five new tests in `m22-throws.test.ts`. The e2e gallery now has 126 Stamps.
+- **Balance check** (typical bot, 12 rounds a cell, A0 / A5):
+  - Kai 17% / 0%, against 25% / 17% just before this PR.
+  - Kai was already the bot's weakest courier, by far.
+  - With 7 Strongarm Stamps the bot now often reaches 3 of them, which turns on the −30% range cost.
+  - Flagged for PR 6, where the bot learns to prefer one style and all five couriers are re-baselined.
+
 ## 2026-12-10 — M22 Courier play styles, PR 3c: Bruno breaks through
 - **Breakables:** at full barge charge, Bruno breaks through:
   - the town's crate stacks and plaza stalls;

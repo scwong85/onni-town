@@ -72,7 +72,10 @@ const inside = (b: Level['boxes'][number], p: Vec3): boolean =>
   p.y > b.pos[1] - b.size[1] / 2 && p.y < b.pos[1] + b.size[1] / 2;
 
 /** Advance a flying parcel one step (ballistic; lands on box tops, stops against box sides). */
-export function stepFlight(parcel: ParcelState, level: Level, dt: number, wind: { x: number; z: number } = { x: 0, z: 0 }): FlightResult {
+/** How much speed a Bank Shot keeps off the wall. */
+export const BANK = 0.75;
+
+export function stepFlight(parcel: ParcelState, level: Level, dt: number, wind: { x: number; z: number } = { x: 0, z: 0 }, bounce = false): FlightResult {
   const v = parcel.vel;
   v.y -= THROW.gravity * dt;
   // A gale pushes parcels in the air downwind.
@@ -86,6 +89,15 @@ export function stepFlight(parcel: ParcelState, level: Level, dt: number, wind: 
       parcel.pos = { x: next.x, y: top, z: next.z };
       parcel.vel = { x: 0, y: 0, z: 0 };
       return 'landed';
+    }
+    // Bank Shot (M22 Kai): the first wall it hits sends it back off the side it struck, a little slower.
+    if (bounce && !parcel.banked) {
+      // It came in through an x face if it was beside the box along x a moment ago; otherwise through a z face.
+      if (Math.abs(prev.x - b.pos[0]) > b.size[0] / 2) v.x = -v.x; else v.z = -v.z;
+      v.x *= BANK; v.z *= BANK;
+      parcel.banked = true;
+      next.x = prev.x; next.z = prev.z;
+      continue;
     }
     next.x = prev.x; next.z = prev.z; v.x = 0; v.z = 0; // hit a wall: drop straight down
   }

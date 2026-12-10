@@ -437,9 +437,11 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // Top Off (M22 Bruno): with a stack, Throw sends its top parcel and keeps the rest.
     const top = p.perks.topOff ? topOfStack(s, p.id) : undefined;
     const aimed = top ?? held;
-    const rule = aimed && !aimed.cart && (top || !aimed.stack) ? throwRule(aimed.defId, p.perks) : null;
+    const rule = aimed && !aimed.cart && aimed.holder2 === null && (top || !aimed.stack) ? throwRule(aimed.defId, p.perks) : null;
     const throwable = aimed && rule;
     if (throwable && throwHeld) p.throwCharge = Math.min(1, p.throwCharge + (dt / THROW.chargeTime) * p.perks.chargeRate * rule.charge);
+    // Juggler (M22 Kai): the next throw soon after one needs no charging.
+    if (throwable && throwHeld && p.perks.juggler && p.lastThrow >= 0 && s.tick - p.lastThrow <= JUGGLE_SECS * TICK_RATE) p.throwCharge = 1;
     if (throwable && throwReleased && !p.scene) {
       if (top) { top.bag = false; top.stack = false; top.petOf = -1; top.topOff = true; }
       throwParcel(world, p, aimed, now);
@@ -575,7 +577,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (parcel.flying) {
       const thrower = parcel.thrownBy >= 0 ? s.players[parcel.thrownBy] : undefined;
       if (thrower?.perks.homing) steer(parcel, now.posOf(parcel.recipientId), thrower.perks.homing, dt);
-      const r = stepFlight(parcel, level, dt, world.env.wind);
+      const r = stepFlight(parcel, level, dt, world.env.wind, Boolean(thrower?.perks.bankShot));
       // Air Mail (M18 Kai): it reached its recipient's arms.
       if (r === 'flying' && playing && thrower?.perks.airMail && airMailFar(parcel, now.posOf(parcel.recipientId), thrower.perks.airMailMin) && airMailCaught(parcel, now.posOf(parcel.recipientId), thrower.perks.airMailReach)) {
         deliver(world, thrower, parcel, parcel.recipientId, now, 'throw');
@@ -707,7 +709,11 @@ export function throwVelocity(
 
 function throwParcel(world: World, p: PlayerState, parcel: ParcelState, now: TownNow): void {
   const s = world.state;
-  const v = throwVelocity(p, aimTargets(s, p), throwAim(world.level, p.perks, parcel, now, !p.grounded), throwRule(parcel.defId, p.perks)?.range ?? 1, !p.grounded);
+  // Steady Aim (M22 Kai): a full charge from standing still goes further.
+  const still = p.grounded && Math.hypot(p.vel.x, p.vel.z) < 0.5 && p.throwCharge >= 1 ? 1 + p.perks.steadyAim : 1;
+  const v = throwVelocity(p, aimTargets(s, p), throwAim(world.level, p.perks, parcel, now, !p.grounded), (throwRule(parcel.defId, p.perks)?.range ?? 1) * still, !p.grounded);
+  p.lastThrow = s.tick;
+  parcel.banked = false;
   parcel.holder = null;
   parcel.flying = true;
   parcel.vel = v;
@@ -749,13 +755,17 @@ export const airMailCaught = (parcel: { pos: Vec3 }, at: Vec3, reach = 1): boole
  * short way (`heavyThrow` of the range, charging half as fast); Bruno's heave takes heavy ones too (his 3 m cap).
  * Two-person parcels are never thrown.
  */
-export function throwRule(defId: string, k: Pick<Perks, 'heavyThrow' | 'heave'>): { range: number; charge: number } | null {
+export function throwRule(defId: string, k: Pick<Perks, 'heavyThrow' | 'heave'> & Partial<Pick<Perks, 'shotPut' | 'heaveHo'>>): { range: number; charge: number } | null {
   if (isThrowable(defId)) return { range: 1, charge: 1 };
-  if (isDuo(defId)) return null;
+  // Heave-Ho (M22 Kai): a two-person parcel, alone, the short way a heavy one goes.
+  if (isDuo(defId)) return k.heaveHo && k.heavyThrow > 0 ? { range: k.heavyThrow, charge: 0.5 } : null;
   if (k.heave > 0) return { range: 1, charge: 1 };
-  if (k.heavyThrow > 0) return { range: k.heavyThrow, charge: 0.5 };
+  // Shot Put (M22 Kai): heavy throws go further and charge at the normal speed.
+  if (k.heavyThrow > 0) return k.shotPut ? { range: k.heavyThrow * (1 + k.shotPut), charge: 1 } : { range: k.heavyThrow, charge: 0.5 };
   return null;
 }
+/** M22 Kai: Juggler's quick second throw; Rapid Fire's gap between Air Mail; Crow's Nest's height above the recipient. */
+export const JUGGLE_SECS = 1.5, RAPID = { secs: 4, max: 0.5 }, CROWS_NEST = 3;
 
 /** M22 Ronja: a letterbox beside each townsperson's home spot, at the height a letter goes in. */
 export function letterboxOf(level: Level, npcId: string): Vec3 | null {
@@ -1263,6 +1273,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const petKind = via === 'pet' || parcel.pet ? s.pets.find((q) => q.owner === p.id && q.slot === (parcel.petSlot ?? 0))?.kind : undefined;
   const bump = (on: boolean) => { if (on && stars > 0) stars = Math.min(3, stars + 1); };
   bump(via === 'throw' && p.perks.bullseye >= 1 && distance >= 8);
+  // Crow's Nest (M22 Kai): Air Mail thrown from well above the recipient (`from` is at hand height, about 1 m up).
+  const high = via === 'throw' && k.crowsNest >= 1 && Boolean(parcel.from) && parcel.from!.y - CAPSULE_CENTER_Y - 0.1 - npcAt.y >= CROWS_NEST;
+  bump(high);
   bump(via === 'drop' && p.perks.highDive >= 1 && distance >= CHALLENGE_HEIGHT);
   bump(Boolean(petKind) && p.perks.treatPouch >= 1);
   // M22 Ronja: Hand-off (delivered within 3 s of taking it); First Class Rush (a seal from the pouch).
@@ -1278,6 +1291,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   if (wind) p.secondWind = true;
   const open = links && p.chainEnds >= 0 && (s.tick <= p.chainEnds || wind);
   const longShot = via === 'throw' && distance >= LONG_SHOT + k.longShotMin && !def.traits.includes('heavy');
+  // Rapid Fire (M22 Kai): how many Air Mail in a row, each within 4 s of the last.
+  const rapid = via === 'throw' && p.lastAirMail >= 0 && s.tick - p.lastAirMail <= RAPID.secs * TICK_RATE ? p.rapid + 1 : 0;
+  if (via === 'throw') { p.lastAirMail = s.tick; p.rapid = rapid; }
   // Rush (M22 Ronja): late mail keeps the chain but adds no link. Sharpshooter's capstone: a Long shot adds two.
   const streak = open ? p.chainLinks + (late && k.onTimeChain ? 0 : 1) + (longShot && k.longShotLink ? 1 : 0) : 0;
   // Every third link (M17 Ronja): First Class (her signature) adds a star, Special Delivery doubles the tip.
@@ -1291,7 +1307,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const big = def.size === 'large' || def.size === 'duo' || def.traits.includes('heavy');
   // Dispatcher (M22 Wilma): mail you hand over yourself tips less.
   const courierMul = (via === 'pet' ? 1 : k.ownTip) * (big && k.bigMail ? 2 : 1) * (1 + k.forklift * stackedBy(s, p.id)) * (via === 'pet' ? 1 + k.errandTip : 1) *
-    (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1);
+    (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1) *
+    (via === 'throw' && parcel.banked && k.bankShot ? 1 + k.bankShot : 1) * (via === 'throw' ? 1 + Math.min(RAPID.max, k.rapidFire * rapid) : 1);
   const plain = stars * REWARDS.tipPerStar * k.tips * (s.plan.event === 'market' ? 1.5 : 1) * roundMul * courierMul;
   // Mail between the town and Fog Point (M15) pays half as much again.
   const base = plain * (s.plan.parcels[parcel.uid]?.far ? FAR_TIP : 1);
@@ -1321,7 +1338,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Wrecking Ball (M22 Bruno): the first delivery soon after breaking through something.
   const smashWarmth = k.wreckingBall && p.smashedAt >= 0 && s.tick - p.smashedAt <= SMASH.warmSecs * TICK_RATE ? SMASH.warmth : 0;
   if (smashWarmth) p.smashedAt = -1;
-  const extraWarmth = stars > 0 ? smashWarmth + towerWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
+  // Crow's Nest +1; Heave-Ho (M22 Kai): heavy and two-person Air Mail +2.
+  const kaiWarmth = (high ? 1 : 0) + (via === 'throw' && k.heaveHo && big ? 2 : 0);
+  const extraWarmth = stars > 0 ? kaiWarmth + smashWarmth + towerWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
   const warmthMul = R ? (R.warmthMul ?? 1) * (k.earlyBird && s.tick < 30 * TICK_RATE ? 2 : 1) : 1;
   const r = { warmth: Math.round((rewardsFor(stars, golden).warmth + extraWarmth) * warmthMul), tip };
   const byPet = parcel.pet, onCart = parcel.cart;
