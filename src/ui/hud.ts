@@ -1,4 +1,4 @@
-import { sealSvg, stampSvg } from './stampart';
+import { sealSvg, stampSvg, styleTag } from './stampart';
 import { flyToBook } from './stampdetail';
 import { pageTurn } from './audio';
 import { COIN, icon } from './icons';
@@ -11,7 +11,7 @@ import type { ViewState } from '../sim/view';
 import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
 import { EVENT_INFO, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
-import { activeSynergies, combosIn, getStampDef, perksFor } from '../sim/stamps';
+import { activeStyles, activeSynergies, combosIn, getStampDef, perksFor } from '../sim/stamps';
 import { atHome, awaitingReply, chainMultiplier, CHAIN_SECONDS, courierOptsFor, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
@@ -378,7 +378,7 @@ export class Hud {
       const keys = device === 'gamepad' ? ['◀', '▲', '▶'] : ['1', '2', '3'];
       this.set(this.draft, 'draft', `<div class="title">Pick a ${getStampDef(draft.offers[0]!).keepsake ? 'Keepsake' : 'Stamp'}${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
         const d = getStampDef(id);
-        return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}" data-id="${id}"><div class="art">${stampSvg(d, 64)}</div><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${d.tags.join(' · ')}</div></div>`;
+        return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}" data-id="${id}"><div class="art">${stampSvg(d, 64)}</div><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div><div class="tags">${styleTag(id)} ${d.tags.join(' · ')}</div></div>`;
       }).join('') + (p!.courier ? `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
       this.draft.style.display = 'flex';
       // Where each card is, for the flight into the book (measured a few times a second, not every frame).
@@ -399,7 +399,8 @@ export class Hud {
       if (this.combosSeen && fresh.length) for (const c of fresh) this.toast(`${sealSvg(c, 20)} Combo found: <b>${c.name}</b> <span class="muted">${c.blurb}</span>`, 3600);
       this.combosSeen = new Set([...(this.combosSeen ?? []), ...combos.map((c) => c.id)]);
     }
-    const syn = [...activeSynergies(mine).map((s) => `<span class="syn" data-seal="syn:${s.name}">${sealSvg(s, 18)} ${s.name}</span>`), ...combos.map((c) => `<span class="syn combo" data-seal="combo:${c.id}">${sealSvg(c, 18)} ${c.name}</span>`)].join('');
+    const styles = p ? activeStyles(p.stamps) : [];
+    const syn = [...styles.map((a) => `<span class="syn style" style="--style:${a.def.color}" title="${a.def.bonus?.blurb ?? ''}${a.def.cost ? ` Cost: ${a.def.cost.blurb}` : ''}${a.capstone && a.def.capstone ? ` Capstone: ${a.def.capstone.blurb}` : ''}">${a.def.name}${a.capstone ? ' ★' : ''}</span>`), ...activeSynergies(mine).map((s) => `<span class="syn" data-seal="syn:${s.name}">${sealSvg(s, 18)} ${s.name}</span>`), ...combos.map((c) => `<span class="syn combo" data-seal="combo:${c.id}">${sealSvg(c, 18)} ${c.name}</span>`)].join('');
     this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}" data-stamp="${id}" title="${getStampDef(id).blurb}">${stampSvg(id, 18)} ${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
     this.stampBar.style.display = mine.length && playing ? 'block' : 'none';
     this.set(this.bookChip, 'book', `${icon('book')} ${mine.length}`);

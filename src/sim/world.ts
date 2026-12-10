@@ -15,7 +15,7 @@ import type { Look } from './content';
 import { CARRY, isDuo, isThrowable, movementMods } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
-  carryPoint, driftTemperature, findInteraction, heldParcel, isGoatLoad, landingDamage, parcelsFromPlan, petTakes, resetParcel, REWARDS, rewardsFor, scoreDelivery,
+  carryPoint, driftTemperature, findInteraction, heldParcel, isGoatLoad, landingDamage, PARCEL, parcelsFromPlan, petTakes, resetParcel, REWARDS, rewardsFor, scoreDelivery,
   temperatureQuality, type ParcelState,
 } from './parcels';
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y } from './physics';
@@ -372,7 +372,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       s.events.push({ tick: s.tick, type: 'skip', playerId: p.id, coins: SKIP_COINS });
     } else if (playing && skip && !choosing && p.courier) eatSnack(s, p, 0); // D-pad down with no offer: the first pocket
     if (playing && snack && !p.scene) eatSnack(s, p, raw.target ?? 0);
-    if (playing && send && !p.scene && p.perks.petSend) sendPet(s, p);
+    if (playing && send && !p.scene && p.perks.petSend && !p.perks.noSend) sendPet(s, p);
     // The chain breaks once its time has run out (M17: the time is per courier).
     if (p.chainEnds >= 0 && s.tick > p.chainEnds) {
       p.chainEnds = -1;
@@ -397,9 +397,11 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
 
     const held = heldParcel(s.parcels, p.id);
     // Hard landings hurt fragile mail in hand, and on Bruno's stack (M18), unless the boots are sturdy.
+    // Sky Courier (M22 Siri): a hard landing knocks any parcel, fragile or not.
     if (p.landed > 0 && !p.perks.sturdy) {
-      if (held) damage(s, p, held, landingDamage(held.defId, p.landed));
-      for (const q of s.parcels) if (q.stack && !q.delivered && q.petOf === p.id) damage(s, p, q, landingDamage(q.defId, p.landed));
+      const hit = (defId: string) => Math.max(landingDamage(defId, p.landed), p.landed > PARCEL.hardLandingSpeed ? p.perks.hardLanding : 0);
+      if (held) damage(s, p, held, hit(held.defId));
+      for (const q of s.parcels) if (q.stack && !q.delivered && q.petOf === p.id) damage(s, p, q, hit(q.defId));
     }
 
     // Throw: charge while THROW is held, throw on release.
@@ -533,7 +535,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (thrower?.perks.homing) steer(parcel, now.posOf(parcel.recipientId), thrower.perks.homing, dt);
       const r = stepFlight(parcel, level, dt, world.env.wind);
       // Air Mail (M18 Kai): it reached its recipient's arms.
-      if (r === 'flying' && playing && thrower?.perks.airMail && airMailCaught(parcel, now.posOf(parcel.recipientId), thrower.perks.airMailReach)) {
+      if (r === 'flying' && playing && thrower?.perks.airMail && airMailFar(parcel, now.posOf(parcel.recipientId), thrower.perks.airMailMin) && airMailCaught(parcel, now.posOf(parcel.recipientId), thrower.perks.airMailReach)) {
         deliver(world, thrower, parcel, parcel.recipientId, now, 'throw');
       } else if (r === 'flying' && playing && thrower && postSlotted(level, thrower, parcel, now)) {
         deliver(world, thrower, parcel, parcel.recipientId, now, 'slot');
@@ -680,6 +682,9 @@ function steer(parcel: ParcelState, at: Vec3, rate: number, dt: number): void {
 export const AIR_MAIL = { reach: 1.6, low: -0.2, high: 2.6 } as const;
 
 /** Has a flying parcel come into its recipient's arms? (`at`: their feet.) */
+/** Sharpshooter (M22 Kai): a throw from closer than `min` metres isn't Air Mail. */
+export const airMailFar = (parcel: { from?: Vec3 | null }, at: Vec3, min: number): boolean =>
+  !min || !parcel.from || Math.hypot(parcel.from.x - at.x, parcel.from.z - at.z) >= min;
 export const airMailCaught = (parcel: { pos: Vec3 }, at: Vec3, reach = 1): boolean => {
   const dy = parcel.pos.y - at.y;
   return Math.hypot(parcel.pos.x - at.x, parcel.pos.z - at.z) <= AIR_MAIL.reach * reach && dy >= AIR_MAIL.low && dy <= AIR_MAIL.high;
@@ -1124,7 +1129,10 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const urgentBonus = onTime;
   // Chain: this courier's last delivery was inside their chain time. A pet's own delivery only links with Sheepdog Trials.
   const links = via !== 'pet' || k.sheepdog >= 1;
-  const streak = links && p.chainEnds >= 0 && s.tick <= p.chainEnds ? p.chainLinks + 1 : 0;
+  const open = links && p.chainEnds >= 0 && s.tick <= p.chainEnds;
+  const longShot = via === 'throw' && distance >= LONG_SHOT + k.longShotMin && !def.traits.includes('heavy');
+  // Rush (M22 Ronja): late mail keeps the chain but adds no link. Sharpshooter's capstone: a Long shot adds two.
+  const streak = open ? p.chainLinks + (late && k.onTimeChain ? 0 : 1) + (longShot && k.longShotLink ? 1 : 0) : 0;
   // Every third link (M17 Ronja): First Class (her signature) adds a star, Special Delivery doubles the tip.
   const third = streak > 0 && (streak + 1) % 3 === 0;
   if (third && k.firstClass && stars > 0) stars = Math.min(3, stars + 1);
@@ -1134,9 +1142,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const roundMul = R ? TIER_TIPS[s.plan.parcels[parcel.uid]?.tier ?? 1]! * (R.tipMul ?? 1) * (1 + k.bulkRate * carried) * (1 + k.goldStandard * mine.filter((d) => d.stars === 3).length) : 1;
   // M18 courier tips: big mail, Bruno's stack, a pet's errand, a drop-off, a trick shot, a long shot.
   const big = def.size === 'large' || def.size === 'duo' || def.traits.includes('heavy');
-  // M22: Kai's heavy throws are short, never a Long shot.
-  const longShot = via === 'throw' && distance >= LONG_SHOT && !def.traits.includes('heavy');
-  const courierMul = (big && k.bigMail ? 2 : 1) * (1 + k.forklift * stackedBy(s, p.id)) * (via === 'pet' ? 1 + k.errandTip : 1) *
+  // Dispatcher (M22 Wilma): mail you hand over yourself tips less.
+  const courierMul = (via === 'pet' ? 1 : k.ownTip) * (big && k.bigMail ? 2 : 1) * (1 + k.forklift * stackedBy(s, p.id)) * (via === 'pet' ? 1 + k.errandTip : 1) *
     (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1);
   const plain = stars * REWARDS.tipPerStar * k.tips * (s.plan.event === 'market' ? 1.5 : 1) * roundMul * courierMul;
   // Mail between the town and Fog Point (M15) pays half as much again.
@@ -1174,8 +1181,12 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   if (links) {
     p.chainLinks = streak;
     p.chainWindow = chainWindowOf(s, p);
+    // Rush (M22 Ronja): on-time due mail stretches the chain.
+    if (onTime && k.dueChain) p.chainWindow += k.dueChain;
     p.chainEnds = s.tick + Math.round(p.chainWindow * TICK_RATE);
   }
+  // Sky Courier's capstone (M22 Siri): any delivery in the air gives back the dash and double jump.
+  if (k.airRefreshAll && via !== 'pet' && inAir) refreshAir(p);
   // Updraft (M18 Siri): every delivery throws her up into the air.
   if (k.updraft && via !== 'pet') { p.vel.y = Math.max(p.vel.y, UPDRAFT); p.grounded = false; }
   if (k.encore && chainMultiplier(streak) >= 2) s.day.dayLength += k.encore;

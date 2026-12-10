@@ -23,7 +23,7 @@ export const CARRY = {
 } as const;
 
 export interface ModPlayer { id: number; pos: Vec3; boosting: boolean }
-export interface ModParcel { defId: string; holder: number | null; holder2: number | null; delivered: boolean; cart?: boolean }
+export interface ModParcel { defId: string; holder: number | null; holder2: number | null; delivered: boolean; cart?: boolean; bag?: boolean; petOf?: number }
 /** Level features that change movement. */
 export interface MoveFeatures { springboards: readonly (readonly number[])[]; gusts?: readonly Zone[] }
 
@@ -68,6 +68,8 @@ export function movementMods(
   }
   // Deadlift (M18 Bruno): quicker with something in hand.
   if (held && speedMul > 0) speedMul *= perks.deadlift;
+  // Postbag (M22 Ronja): a full satchel weighs on her.
+  if (perks.bagWeight) speedMul *= Math.max(0.5, 1 - perks.bagWeight * parcels.filter((q) => q.bag && !q.delivered && q.petOf === self.id).length);
   let jumpSpeed: number = MOVEMENT.jumpSpeed;
   for (const q of players) {
     if (q.id === self.id || !q.boosting) continue;

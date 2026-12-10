@@ -24,6 +24,8 @@ export interface StampDef {
   needs?: PerkStat;
   /** M19b: a Stamp+ (Veikko's workbench), stored as `id+`. */
   plus?: boolean;
+  /** M22: which of its courier's two styles this Stamp builds. */
+  style?: 'a' | 'b';
   /** Graphics PR 5: the picture on the stamp (UI only; the sim never reads it). */
   art?: { glyph: string; bg?: 'sky' | 'parcel' | 'field' | 'hearth' | 'town' | 'night'; tint?: string };
   effects: StampEffect[];
@@ -37,7 +39,22 @@ export interface SynergyDef { tag?: StampTag; courier?: string; count?: number; 
 /** M19a: a hidden pair of Stamps with a bonus of its own, found by owning both. */
 export interface ComboDef { id: string; name: string; needs: [string, string]; blurb: string; /** M21: a riddle shown in the Album until it is found. */ hint?: string; effects: StampEffect[]; art?: { glyph: string } }
 
+/**
+ * M22: a courier's play style. 3 of its Stamps give the bonus and the cost; 5 add the capstone.
+ * A part's effects are left out until the mechanic it needs exists.
+ */
+export interface StylePart { blurb: string; effects: StampEffect[] }
+export interface StyleDef { courier: string; id: 'a' | 'b'; name: string; color: string; blurb: string; starter: string; bonus?: StylePart; capstone?: StylePart; cost?: StylePart }
+export const STYLE_BONUS = 3;
+export const STYLE_CAPSTONE = 5;
+
 export const stampDefs = data.stamps as StampDef[];
+export const styleDefs = (data as unknown as { styles: StyleDef[] }).styles;
+export const stylesOf = (courier: string): StyleDef[] => styleDefs.filter((d) => d.courier === courier);
+export const styleOf = (id: string): StyleDef | undefined => {
+  const d = getStampDef(id);
+  return d.style && d.courier ? styleDefs.find((x) => x.courier === d.courier && x.id === d.style) : undefined;
+};
 export const synergyDefs = data.synergies as SynergyDef[];
 export const comboDefs = data.combos as ComboDef[];
 /** M19a: rares locked on a new save, opened in this order (common ones by finishing rounds, a courier's by winning). */
@@ -138,6 +155,14 @@ export interface Perks {
    * Siri's drop throw (thrown down from the air, landing at the recipient's feet).
    */
   heavyThrow: number; postSlot: number; fetchThrow: number; heave: number; dropThrow: number;
+  /**
+   * M22 styles: late mail adds no chain link (Rush); chain seconds per on-time due delivery; walk lost per satchel
+   * parcel (Postbag); closest Air Mail (m, Sharpshooter); metres off the Long shot; a Long shot adds a link and refills
+   * the chain; tip on your own hand-overs (Dispatcher); no Send (Shepherd); damage from a hard landing (Sky);
+   * a delivery in the air gives back the dash and double jump.
+   */
+  onTimeChain: number; dueChain: number; bagWeight: number; airMailMin: number; longShotMin: number; longShotLink: number;
+  ownTip: number; noSend: number; hardLanding: number; airRefreshAll: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
@@ -152,6 +177,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalGoodwill: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0,
   favourCoins: 0, favourWarmth: 0, favourChance: 0,
   heavyThrow: 0, postSlot: 0, fetchThrow: 0, heave: 0, dropThrow: 0,
+  onTimeChain: 0, dueChain: 0, bagWeight: 0, airMailMin: 0, longShotMin: 0, longShotLink: 0, ownTip: 1, noSend: 0, hardLanding: 0, airRefreshAll: 0,
 };
 
 /**
@@ -173,6 +199,7 @@ export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: reado
   for (const id of stamps) getStampDef(id).effects.forEach(apply);
   for (const s of activeSynergies(stamps)) s.effects.forEach(apply);
   for (const c of combosIn(stamps)) c.effects.forEach(apply);
+  for (const a of activeStyles(stamps)) for (const part of [a.def.bonus, a.def.cost, a.capstone ? a.def.capstone : undefined]) part?.effects.forEach(apply);
   for (const id of gear) for (const e of getGear(id)?.effects ?? []) if (e.stat in p) apply(e as StampEffect);
   // Siri (M18) carries one parcel at a time, whatever satchel she is given.
   if (p.noSatchel) p.satchel = 0;
@@ -190,6 +217,17 @@ export function activeSynergies(stamps: readonly string[]): SynergyDef[] {
   }
   return synergyDefs.filter((s) => (s.courier ? own.get(s.courier) ?? 0 : tags.get(s.tag ?? '') ?? 0) >= (s.count ?? 3));
 }
+
+/** M22: how many Stamps of each style a set holds (signatures, skills and Keepsakes don't count). */
+export function styleCounts(stamps: readonly string[]): { def: StyleDef; count: number }[] {
+  const n = new Map<StyleDef, number>();
+  for (const id of stamps) { const st = styleOf(id); if (st) n.set(st, (n.get(st) ?? 0) + 1); }
+  return [...n].map(([def, count]) => ({ def, count }));
+}
+
+/** M22: styles with their bonus (and cost) on, and whether the capstone is too. */
+export const activeStyles = (stamps: readonly string[]): { def: StyleDef; count: number; capstone: boolean }[] =>
+  styleCounts(stamps).filter((x) => x.count >= STYLE_BONUS).map((x) => ({ ...x, capstone: x.count >= STYLE_CAPSTONE }));
 
 /** Hidden combos a set of Stamps completes (M19a). */
 export const combosIn = (stamps: readonly string[]): ComboDef[] => {

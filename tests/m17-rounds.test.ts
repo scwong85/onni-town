@@ -46,7 +46,10 @@ describe('M17 rounds: the run', () => {
     expect(getCard(a.card)).toMatchObject({ gentle: true });
     expect(festivalDefs.map((f) => f.id)).toContain(a.festival);
     expect(a.dawnPick).toHaveLength(3);
-    expect(a.dawnPick!.every((id) => getStampDef(id).rarity === 'common' && !getStampDef(id).courier)).toBe(true);
+    // M22: Ronja's two style starters, then one general common.
+    expect(a.dawnPick!.slice(0, 2)).toEqual(['rounds', 'pigeonholes']);
+    expect(getStampDef(a.dawnPick![2]!)).toMatchObject({ rarity: 'common' });
+    expect(getStampDef(a.dawnPick![2]!).courier).toBeUndefined();
     takeDawnPick(a, 1);
     expect(a.stamps).toEqual([b.dawnPick![1]]);
     expect(a.dawnPick).toBeUndefined();

@@ -605,6 +605,7 @@
           "value": 10
         }
       ],
+      "style": "a",
       "courier": "ronja",
       "art": {
         "glyph": "rounds"
@@ -626,6 +627,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "ronja",
       "art": {
         "glyph": "quick_sort"
@@ -647,6 +649,7 @@
           "value": 0.03
         }
       ],
+      "style": "a",
       "courier": "ronja",
       "art": {
         "glyph": "momentum"
@@ -668,6 +671,7 @@
           "value": 5
         }
       ],
+      "style": "a",
       "courier": "ronja",
       "art": {
         "glyph": "encore"
@@ -694,6 +698,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "ronja",
       "requires": "satchel",
       "art": {
@@ -716,6 +721,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "ronja",
       "requires": "satchel",
       "art": {
@@ -739,6 +745,7 @@
           "value": 0.08
         }
       ],
+      "style": "b",
       "courier": "ronja",
       "art": {
         "glyph": "bulk_rate"
@@ -760,6 +767,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "ronja",
       "requires": "satchel",
       "art": {
@@ -787,6 +795,7 @@
           "value": 0.7
         }
       ],
+      "style": "b",
       "courier": "ronja",
       "art": {
         "glyph": "registered_post"
@@ -808,6 +817,7 @@
           "value": 0.02
         }
       ],
+      "style": "a",
       "courier": "ronja",
       "art": {
         "glyph": "gold_standard"
@@ -829,6 +839,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "ronja",
       "art": {
         "glyph": "signature_required"
@@ -851,6 +862,7 @@
           "value": 5
         }
       ],
+      "style": "b",
       "courier": "ronja",
       "requires": "satchel",
       "art": {
@@ -873,6 +885,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "ronja",
       "art": {
         "glyph": "special_delivery"
@@ -1205,6 +1218,7 @@
           "value": 1.25
         }
       ],
+      "style": "a",
       "courier": "kai",
       "art": {
         "glyph": "fastball"
@@ -1226,6 +1240,7 @@
           "value": 1.4
         }
       ],
+      "style": "b",
       "courier": "kai",
       "art": {
         "glyph": "quick_release"
@@ -1252,6 +1267,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "kai",
       "art": {
         "glyph": "catchers_mitt"
@@ -1274,6 +1290,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "kai",
       "art": {
         "glyph": "soft_hands"
@@ -1295,6 +1312,7 @@
           "value": 0.8
         }
       ],
+      "style": "a",
       "courier": "kai",
       "art": {
         "glyph": "curveball"
@@ -1316,6 +1334,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "kai",
       "needs": "airMail",
       "art": {
@@ -1339,6 +1358,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "kai",
       "needs": "airMail",
       "art": {
@@ -1361,6 +1381,7 @@
           "value": 0.5
         }
       ],
+      "style": "a",
       "courier": "kai",
       "needs": "airMail",
       "art": {
@@ -1383,6 +1404,7 @@
           "value": 2.4
         }
       ],
+      "style": "a",
       "courier": "kai",
       "art": {
         "glyph": "homing_mail"
@@ -1405,6 +1427,7 @@
           "value": 1.6
         }
       ],
+      "style": "a",
       "courier": "kai",
       "needs": "airMail",
       "art": {
@@ -1427,6 +1450,7 @@
           "value": 1.3
         }
       ],
+      "style": "a",
       "courier": "wilma",
       "art": {
         "glyph": "good_boy"
@@ -1448,6 +1472,7 @@
           "value": 1.08
         }
       ],
+      "style": "b",
       "courier": "wilma",
       "art": {
         "glyph": "woolly_socks"
@@ -1469,6 +1494,7 @@
           "value": 0.25
         }
       ],
+      "style": "a",
       "courier": "wilma",
       "needs": "petSend",
       "art": {
@@ -1491,6 +1517,7 @@
           "value": 0.4
         }
       ],
+      "style": "a",
       "courier": "wilma",
       "art": {
         "glyph": "adoption_day"
@@ -1512,6 +1539,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "wilma",
       "art": {
         "glyph": "pack_leader"
@@ -1533,6 +1561,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "wilma",
       "needs": "petSend",
       "art": {
@@ -1555,6 +1584,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "wilma",
       "art": {
         "glyph": "kennel"
@@ -1576,6 +1606,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "wilma",
       "art": {
         "glyph": "herding"
@@ -1597,6 +1628,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "wilma",
       "needs": "petSend",
       "art": {
@@ -1620,6 +1652,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "wilma",
       "needs": "petSend",
       "art": {
@@ -1642,6 +1675,7 @@
           "value": 0.6
         }
       ],
+      "style": "b",
       "courier": "bruno",
       "art": {
         "glyph": "iron_grip"
@@ -1664,6 +1698,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "bruno",
       "art": {
         "glyph": "sturdy_boots"
@@ -1685,6 +1720,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "bruno",
       "art": {
         "glyph": "shoulder_charge"
@@ -1707,6 +1743,7 @@
           "value": 1.12
         }
       ],
+      "style": "a",
       "courier": "bruno",
       "art": {
         "glyph": "deadlift"
@@ -1729,6 +1766,7 @@
           "value": 0.6
         }
       ],
+      "style": "b",
       "courier": "bruno",
       "art": {
         "glyph": "warm_hands"
@@ -1750,6 +1788,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "bruno",
       "needs": "stack",
       "art": {
@@ -1772,6 +1811,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "bruno",
       "needs": "stack",
       "art": {
@@ -1795,6 +1835,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "bruno",
       "art": {
         "glyph": "big_mail_bonus"
@@ -1816,6 +1857,7 @@
           "value": 0.1
         }
       ],
+      "style": "a",
       "courier": "bruno",
       "needs": "stack",
       "art": {
@@ -1839,6 +1881,7 @@
           "value": 2
         }
       ],
+      "style": "b",
       "courier": "bruno",
       "needs": "duoSolo",
       "art": {
@@ -1861,6 +1904,7 @@
           "value": 1.2
         }
       ],
+      "style": "a",
       "courier": "siri",
       "requires": "glide",
       "art": {
@@ -1884,6 +1928,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "siri",
       "art": {
         "glyph": "featherfall"
@@ -1905,6 +1950,7 @@
           "value": 1.25
         }
       ],
+      "style": "a",
       "courier": "siri",
       "needs": "canDash",
       "art": {
@@ -1928,6 +1974,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "siri",
       "needs": "airDrop",
       "art": {
@@ -1950,6 +1997,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "siri",
       "needs": "canAirJump",
       "art": {
@@ -1972,6 +2020,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "siri",
       "needs": "canAirJump",
       "art": {
@@ -1994,6 +2043,7 @@
           "value": 0.5
         }
       ],
+      "style": "a",
       "courier": "siri",
       "needs": "airDrop",
       "art": {
@@ -2017,6 +2067,7 @@
           "value": 1
         }
       ],
+      "style": "b",
       "courier": "siri",
       "art": {
         "glyph": "hot_potato"
@@ -2039,6 +2090,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "siri",
       "needs": "airDrop",
       "art": {
@@ -2061,6 +2113,7 @@
           "value": 1
         }
       ],
+      "style": "a",
       "courier": "siri",
       "needs": "canAirJump",
       "art": {
@@ -2893,5 +2946,307 @@
       "pen_pal",
       "union_card"
     ]
-  }
+  },
+  "styles": [
+    {
+      "courier": "ronja",
+      "id": "a",
+      "name": "Rush",
+      "color": "#d9603b",
+      "blurb": "Urgent mail, on time. Ronja takes the parcels nobody else wants.",
+      "starter": "rounds",
+      "bonus": {
+        "blurb": "Each on-time due delivery adds 2 s to your chain timer.",
+        "effects": [
+          {
+            "stat": "dueChain",
+            "op": "add",
+            "value": 2
+          }
+        ]
+      },
+      "cost": {
+        "blurb": "A late delivery keeps your chain but adds no link.",
+        "effects": [
+          {
+            "stat": "onTimeChain",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "courier": "ronja",
+      "id": "b",
+      "name": "Postbag",
+      "color": "#6f8f4e",
+      "blurb": "A full satchel and a planned round.",
+      "starter": "pigeonholes",
+      "bonus": {
+        "blurb": "Your satchel holds one more.",
+        "effects": [
+          {
+            "stat": "satchel",
+            "op": "add",
+            "value": 1
+          }
+        ]
+      },
+      "cost": {
+        "blurb": "You walk 2% slower for each parcel in your satchel.",
+        "effects": [
+          {
+            "stat": "bagWeight",
+            "op": "add",
+            "value": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "courier": "kai",
+      "id": "a",
+      "name": "Sharpshooter",
+      "color": "#3b7dd9",
+      "blurb": "Far, precise and flashy.",
+      "starter": "fastball",
+      "bonus": {
+        "blurb": "A Long shot from 8 m (not 10).",
+        "effects": [
+          {
+            "stat": "longShotMin",
+            "op": "add",
+            "value": -2
+          }
+        ]
+      },
+      "capstone": {
+        "blurb": "Every Long shot adds an extra link to your chain.",
+        "effects": [
+          {
+            "stat": "longShotLink",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "cost": {
+        "blurb": "Throws from closer than 4 m are not Air Mail: walk up and hand those over.",
+        "effects": [
+          {
+            "stat": "airMailMin",
+            "op": "flag",
+            "value": 4
+          }
+        ]
+      }
+    },
+    {
+      "courier": "kai",
+      "id": "b",
+      "name": "Strongarm",
+      "color": "#b5532f",
+      "blurb": "Short, heavy and fast.",
+      "starter": "quick_release",
+      "bonus": {
+        "blurb": "Throws charge 25% faster.",
+        "effects": [
+          {
+            "stat": "chargeRate",
+            "op": "mul",
+            "value": 1.25
+          }
+        ]
+      },
+      "capstone": {
+        "blurb": "Heavy parcels don't slow you.",
+        "effects": [
+          {
+            "stat": "heavyFree",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "cost": {
+        "blurb": "Throws reach 30% less far.",
+        "effects": [
+          {
+            "stat": "throwRange",
+            "op": "mul",
+            "value": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "courier": "wilma",
+      "id": "a",
+      "name": "Dispatcher",
+      "color": "#c9932e",
+      "blurb": "A fleet of pets sent all over town.",
+      "starter": "good_boy",
+      "bonus": {
+        "blurb": "Pets on errands trot 15% faster.",
+        "effects": [
+          {
+            "stat": "petSpeed",
+            "op": "mul",
+            "value": 1.15
+          }
+        ]
+      },
+      "cost": {
+        "blurb": "Parcels you hand over yourself tip 25% less: your pets are the business.",
+        "effects": [
+          {
+            "stat": "ownTip",
+            "op": "mul",
+            "value": 0.75
+          }
+        ]
+      }
+    },
+    {
+      "courier": "wilma",
+      "id": "b",
+      "name": "Shepherd",
+      "color": "#7a9a62",
+      "blurb": "The whole herd walks with her.",
+      "starter": "woolly_socks",
+      "bonus": {
+        "blurb": "Every pet carries one more.",
+        "effects": [
+          {
+            "stat": "petCarry",
+            "op": "add",
+            "value": 1
+          }
+        ]
+      },
+      "cost": {
+        "blurb": "Send is off: the herd never leaves you.",
+        "effects": [
+          {
+            "stat": "noSend",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "courier": "bruno",
+      "id": "a",
+      "name": "Tower",
+      "color": "#8a5a3c",
+      "blurb": "Many parcels, stacked high.",
+      "starter": "deadlift",
+      "bonus": {
+        "blurb": "One more parcel on your stack.",
+        "effects": [
+          {
+            "stat": "stack",
+            "op": "add",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "courier": "bruno",
+      "id": "b",
+      "name": "Bulldozer",
+      "color": "#5f6b78",
+      "blurb": "Straight lines through town.",
+      "starter": "shoulder_charge",
+      "bonus": {
+        "blurb": "Walk 5% faster.",
+        "effects": [
+          {
+            "stat": "walk",
+            "op": "mul",
+            "value": 1.05
+          }
+        ]
+      },
+      "cost": {
+        "blurb": "One parcel fewer on your stack.",
+        "effects": [
+          {
+            "stat": "stack",
+            "op": "add",
+            "value": -1
+          }
+        ]
+      }
+    },
+    {
+      "courier": "siri",
+      "id": "a",
+      "name": "Sky Courier",
+      "color": "#5aa7c9",
+      "blurb": "Stay off the ground.",
+      "starter": "kite_string",
+      "bonus": {
+        "blurb": "Glide 15% faster.",
+        "effects": [
+          {
+            "stat": "glideSpeed",
+            "op": "mul",
+            "value": 1.15
+          }
+        ]
+      },
+      "capstone": {
+        "blurb": "Any delivery made in the air gives back your dash and double jump.",
+        "effects": [
+          {
+            "stat": "airRefreshAll",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "cost": {
+        "blurb": "Hard landings knock what you carry (25% damage).",
+        "effects": [
+          {
+            "stat": "hardLanding",
+            "op": "add",
+            "value": 0.25
+          }
+        ]
+      }
+    },
+    {
+      "courier": "siri",
+      "id": "b",
+      "name": "Sprinter",
+      "color": "#d97a3b",
+      "blurb": "On the ground, at speed, with a jump at the end.",
+      "starter": "hot_potato",
+      "bonus": {
+        "blurb": "Walk 6% faster.",
+        "effects": [
+          {
+            "stat": "walk",
+            "op": "mul",
+            "value": 1.06
+          }
+        ]
+      },
+      "cost": {
+        "blurb": "Glide 30% slower: you are a runner now.",
+        "effects": [
+          {
+            "stat": "glideSpeed",
+            "op": "mul",
+            "value": 0.7
+          }
+        ]
+      }
+    }
+  ]
 }

@@ -216,3 +216,30 @@ describe('M22: everyone\'s own throw', () => {
     expect(p.airJumpUsed).toBe(false);
   });
 });
+
+describe('M22 PR 2: style costs in play', () => {
+  const sharp = ['fastball', 'curveball', 'bullseye'];
+  it('Sharpshooter: a throw from 3 m is no Air Mail; from 6 m it is', async () => {
+    for (const [dist, airMail] of [[3, false], [6, true]] as const) {
+      const w = await courierWorld('kai');
+      setCourier(w, 0, { courier: 'kai', stamps: sharp, skills: [], gear: [] });
+      expect(w.state.players[0]!.perks.airMailMin).toBe(4);
+      const q = parcelOf(w, light);
+      const d = doorOf(w, q.recipientId);
+      stand(w, d.x, d.y, d.z + dist);
+      hand(w, q.uid);
+      throwFor(w, 0.3);
+      wait(w, 3);
+      expect(q.delivered && w.state.deliveries.at(-1)?.via === 'throw').toBe(airMail);
+    }
+  });
+
+  it('Shepherd: Send does nothing', async () => {
+    const w = await courierWorld('wilma');
+    setCourier(w, 0, { courier: 'wilma', stamps: ['kind_words', 'pack_leader', 'kennel'], skills: [], gear: [] });
+    const q = parcelOf(w, light);
+    q.pet = true; q.petOf = 0; q.petSlot = 0; q.withSender = false;
+    press(w, Button.SEND);
+    expect(w.state.pets[0]!.errand).toBe(-1);
+  });
+});

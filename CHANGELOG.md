@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026-12-10 — M22 Courier play styles, PR 2: the style system
+- **Two styles per courier**, from the Stamps you collect:
+  - Ronja: Rush and Postbag.
+  - Kai: Sharpshooter and Strongarm.
+  - Wilma: Dispatcher and Shepherd.
+  - Bruno: Tower and Bulldozer.
+  - Siri: Sky Courier and Sprinter.
+  Every courier Stamp is tagged with one (`style` in `stamps.json`); the styles themselves are in `stamps.json` `styles`.
+- **3 Stamps of a style** turn on its bonus *and* its cost. **5** add its capstone. Costs now in play:
+  - Rush: late mail adds no chain link.
+  - Postbag: −2% walk per satchel parcel.
+  - Sharpshooter: throws from under 4 m aren't Air Mail.
+  - Strongarm: throw range −30%.
+  - Dispatcher: your own hand-overs tip −25%.
+  - Shepherd: Send is off.
+  - Bulldozer: stack −1.
+  - Sky Courier: hard landings knock any parcel (25%).
+  - Sprinter: glide −30%.
+- **Bonuses and capstones now in play:**
+  - Sharpshooter: a Long shot from 8 m; at 5, a Long shot adds two links.
+  - Strongarm: charge +25%; at 5, heavy parcels don't slow you.
+  - Sky Courier: glide +15%; at 5, any delivery in the air gives back the dash and double jump.
+  - Postbag: satchel +1. Tower: stack +1.
+  - The rest are interim until their mechanics arrive in PRs 3–5 (see the plan's "As built").
+- **Dawn pick:** both style starters plus one general common. The general common is still drawn from the same seeded stream.
+- **UI:**
+  - Stamp cards (dawn pick, offers, shop) show a coloured style tag.
+  - The Stamp bar shows active styles (★ at the capstone), with their bonus and cost on hover.
+  - The Album's couriers tab lists each courier's styles.
+- **Tests:**
+  - New `tests/m22-styles.test.ts`: data, thresholds, both costs, Postbag weight, the dawn pick.
+  - Two sim tests in `m22-throws.test.ts`: a Sharpshooter's close throw, and Shepherd's Send.
+  - The e2e dawn pick checks the style tags.
+
 ## 2026-12-10 — M22 Courier play styles, PR 1: foundation fixes and everyone's throw
 - **Plan:** `docs/plans/M22-courier-styles.md` (revision 2), agreed with the recommended answers.
 - **Wilma:** a pet that delivers on an errand now **runs back** to her (`errand` = `RETURNING`). It never teleports, and it takes nothing new until it is within 3 m of her. Errands now cost the pet's round trip.

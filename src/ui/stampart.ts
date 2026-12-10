@@ -6,7 +6,7 @@
  */
 import spriteText from '../assets/stamps/glyphs.svg?raw';
 import { courierTheme } from '../sim/round';
-import { comboDefs, getStampDef, pageCost, synergyDefs, type ComboDef, type StampDef, type SynergyDef } from '../sim/stamps';
+import { comboDefs, getStampDef, pageCost, styleOf, synergyDefs, type ComboDef, type StampDef, type SynergyDef } from '../sim/stamps';
 
 /** The glyph ids the sprite holds (`g-<id>` symbols). */
 export const GLYPHS: ReadonlySet<string> = new Set([...spriteText.matchAll(/<symbol id="g-([\w-]+)"/g)].map((m) => m[1]!));
@@ -162,3 +162,9 @@ export function sealSvg(def: SynergyDef | ComboDef, size = 28): string {
 
 /** Every set and combo, for the gallery. */
 export const allSeals = (): (SynergyDef | ComboDef)[] => [...synergyDefs, ...comboDefs];
+
+/** M22: a Stamp's style, as a small coloured tag (empty for Stamps without one). */
+export function styleTag(id: string): string {
+  const st = styleOf(id);
+  return st ? `<span class="style-tag" style="--style:${st.color}" title="${st.blurb}">${st.name}</span>` : '';
+}
