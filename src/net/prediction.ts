@@ -62,6 +62,7 @@ export class Predictor {
     p.airJumpUsed = s.airJumpUsed;
     p.wallTime = s.wallTime; p.wallNx = s.wallNx; p.wallNz = s.wallNz;
     p.dashTime = s.dashTime; p.dashUsed = s.dashUsed; p.dashHeldPrev = s.dashHeldPrev;
+    p.stride = s.stride ?? 0; p.leap = s.leap ?? false; p.diving = s.diving ?? false; p.dashCount = s.dashCount ?? 0;
     this.body.teleport(p.pos);
   }
 

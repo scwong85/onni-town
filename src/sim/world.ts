@@ -363,6 +363,8 @@ export function townNow(level: Level, plan: DayPlan | null, seconds: number, day
 export const HANDOVER_RADIUS = 3;
 /** M22 Bruno's Dumbwaiter: how close he passes a recipient to hand over the stack's top. */
 export const DUMBWAITER_REACH = 1.8;
+/** M22 Siri: how close (horizontally) a running drop must pass (her plain drop-off: about 3 m); Dive Bomb's height (m); Second Gear's momentum for its star. */
+export const RUNNING_DROP = 4, DIVE_BOMB = 6, SECOND_GEAR = 1.5;
 /** Seconds after a dialogue closes before Interact starts a chat. */
 export const TALK_PAUSE = 0.75;
 
@@ -406,6 +408,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       const slots = s.pets.filter((q) => q.owner === p.id).map((q) => q.slot).sort((a, b) => a - b);
       if (slots.length) { p.lead = slots[(slots.indexOf(p.lead) + 1) % slots.length]!; s.events.push({ tick: s.tick, type: 'lead', playerId: p.id, slot: p.lead }); }
     }
+    // Never Land (M22 Siri): the chain doesn't run down while she is in the air.
+    if (p.perks.neverLand && p.chainEnds >= 0 && s.tick <= p.chainEnds && !p.grounded && p.ride <= 0) p.chainEnds += 1;
     // Courier Dogs (M22 Wilma): the chain doesn't run down while one of her pets is out on an errand.
     if (p.perks.courierDogs && p.chainEnds >= 0 && s.tick <= p.chainEnds && s.pets.some((q) => q.owner === p.id && (q.errand ?? -1) >= 0)) p.chainEnds += 1;
     // The chain breaks once its time has run out (M17: the time is per courier).
@@ -460,6 +464,12 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // Dumbwaiter (M22 Bruno): walking past the top parcel's recipient hands it over.
     if (p.perks.dumbwaiter && !p.scene) {
       const q = topOfStack(s, p.id);
+      const at = q ? now.posOf(q.recipientId) : undefined;
+      if (q && at && Math.hypot(at.x - p.pos.x, at.z - p.pos.z) <= DUMBWAITER_REACH && Math.abs(at.y - (p.pos.y - CAPSULE_CENTER_Y)) < 1.5) deliver(world, p, q, q.recipientId, now, 'pass');
+    }
+    // Slide-by (M22 Siri): at full momentum she hands over what she carries as she runs past.
+    if (p.perks.slideBy && !p.scene && p.grounded && p.stride >= 1) {
+      const q = s.parcels.find((x) => x.holder === p.id && x.holder2 === null && !x.delivered && !x.cart && !x.bag && s.plan.parcels[x.uid]);
       const at = q ? now.posOf(q.recipientId) : undefined;
       if (q && at && Math.hypot(at.x - p.pos.x, at.z - p.pos.z) <= DUMBWAITER_REACH && Math.abs(at.y - (p.pos.y - CAPSULE_CENTER_Y)) < 1.5) deliver(world, p, q, q.recipientId, now, 'pass');
     }
@@ -543,6 +553,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       // A drop-off (M18 Siri): let go in the air above the recipient.
       deliver(world, p, held, act.npcId, now, 'drop');
       if (held.delivered) refreshAir(p);
+    } else if (drop && held && p.perks.runningDrop && !p.grounded && p.stride >= 1 && s.plan.parcels[held.uid] &&
+      Math.hypot(now.posOf(held.recipientId).x - p.pos.x, now.posOf(held.recipientId).z - p.pos.z) <= RUNNING_DROP) {
+      // The running drop (M22 Siri, Sprinter): at full momentum a drop-off reaches further.
+      deliver(world, p, held, held.recipientId, now, 'drop');
     } else if (drop && held) {
       release(s, held, p.id, active);
       scatter(world, p);
@@ -579,7 +593,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // A sudden downpour (M17b) cools hot parcels twice as fast.
     const rain = raining && getParcelDef(parcel.defId).traits.includes('hot') ? 2 : 1;
     // Hot Potato (M18 Siri): nothing drifts while she is moving fast.
-    const potato = holder?.perks.hotPotato && Math.hypot(holder.vel.x, holder.vel.z) > 6.5 ? 0 : 1;
+    // Hot Potato (M18 Siri): moving fast; Sprinter's capstone (M22): at full momentum.
+    const potato = (holder?.perks.hotPotato && Math.hypot(holder.vel.x, holder.vel.z) > 6.5) || (holder?.perks.strideKeep && holder.stride >= 1) ? 0 : 1;
     // Thermos Flask (M19b): nothing drifts in the hands.
     const flask = holder?.perks.flask && parcel.holder === holder.id && !parcel.bag && !parcel.pet ? 0 : 1;
     // The priority pouch (M22 Ronja): nothing drifts in it.
@@ -1339,6 +1354,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const high = via === 'throw' && k.crowsNest >= 1 && Boolean(parcel.from) && parcel.from!.y - CAPSULE_CENTER_Y - 0.1 - npcAt.y >= CROWS_NEST;
   bump(high);
   bump(via === 'drop' && p.perks.highDive >= 1 && distance >= CHALLENGE_HEIGHT);
+  // M22 Siri: Dive Bomb (a drop throw from 6 m up); Second Gear (a running drop past full momentum).
+  bump(via === 'drop' && k.diveBomb >= 1 && Boolean(parcel.airThrow && parcel.from) && parcel.from!.y - CAPSULE_CENTER_Y - 0.1 - npcAt.y >= DIVE_BOMB);
+  bump(via === 'drop' && k.secondGear >= 1 && p.stride >= SECOND_GEAR);
   bump(Boolean(petKind) && p.perks.treatPouch >= 1);
   // M22 Ronja: Hand-off (delivered within 3 s of taking it); First Class Rush (a seal from the pouch).
   bump(k.handOff >= 1 && parcel.takenAt !== undefined && s.tick - parcel.takenAt <= 3 * TICK_RATE);
@@ -1369,7 +1387,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const big = def.size === 'large' || def.size === 'duo' || def.traits.includes('heavy');
   // Dispatcher (M22 Wilma): mail you hand over yourself tips less.
   const courierMul = (via === 'pet' ? 1 : k.ownTip) * (big && k.bigMail ? 2 : 1) * (1 + k.forklift * stackedBy(s, p.id)) * (via === 'pet' ? 1 + k.errandTip : 1) *
-    (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1) *
+    (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'drop' && p.diving ? 1 + k.diveTip : 1) * (via === 'drop' && k.runningDrop >= 1 && p.stride >= 1 ? 1.25 : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1) *
     (via === 'throw' && parcel.banked && k.bankShot ? 1 + k.bankShot : 1) * (via === 'throw' ? 1 + Math.min(RAPID.max, k.rapidFire * rapid) : 1);
   const plain = stars * REWARDS.tipPerStar * k.tips * (s.plan.event === 'market' ? 1.5 : 1) * roundMul * courierMul;
   // Mail between the town and Fog Point (M15) pays half as much again.

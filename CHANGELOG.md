@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-10 — M22 Courier play styles, PR 5: Siri's new Stamps
+- **Sky Courier:**
+  - Thermals (c): gliding over a rooftop lifts you.
+  - Second Dash (u): two gale dashes per jump.
+  - Dive (u): hold Sled in the air to dive; a drop-off in a dive tips +50%.
+  - Dive Bomb (u): a drop throw from 6 m up gets +1 star.
+  - Keystone, Never Land (r): the chain stops while you are in the air.
+- **Sprinter:**
+  - Momentum: run on without a stop or a hard turn, and a meter fills over 3 s.
+  - Running Start (c, the new starter): momentum gives up to +20% speed, and at full momentum a drop-off reaches 4 m and tips +25%.
+  - Hurdler (c): only a stop or a hard turn empties momentum.
+  - Long Jump (u): a jump at full momentum goes 50% further.
+  - Slide-by (u): at full momentum, hand over just by running past.
+  - Keystone, Second Gear (r): momentum goes past full to +35%; a running drop at that speed gets +1 star. It is locked until a win with Siri.
+  - Bonus: momentum fills in 2 s. Capstone: hot and cold parcels don't drift at full momentum.
+- **Protocol 16:** momentum, Long Jump, dive and the dash count.
+- **Tests:** new `m22-siri.test.ts` (seven tests, with movement on a stub body), plus protocol. The e2e gallery now has 144 Stamps.
+
 ## 2026-12-10 — M22 Courier play styles, PR 4b: Wilma's new Stamps
 - **Pet jobs** (Wilma's signature): each pet at heel helps; the lead pet twice as much.
   - Corgi: hand-over reach. Goat: parcels cool slower. Pelican: a longer chain. Cat: later due times. Seal: she can carry heavy parcels.
