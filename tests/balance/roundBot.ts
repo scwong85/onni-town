@@ -13,7 +13,7 @@ import { PacedBot, roundWorld, SKILLS, type DayStats, type Ranking, type Skill }
 export interface DayRecord {
   day: number; card: string; warmth: number; target: number; met: boolean; deliveries: number; coins: number; goodwill: number;
   goodwillAfter: number; broken: number; leftover: number; idle: number; peakWaiting: number; spent: number; book: number; pages: number; slots: number;
-  black: boolean; seal: boolean;
+  black: boolean; seal: boolean; favours?: number;
 }
 
 export interface RoundRecord {
@@ -45,6 +45,7 @@ function shop(run: RunState, rank: Ranking, unlocked: string[]): { spent: number
     else if (ok.has('promise')) answerEvent(run, 'promise');
     else if (ok.has('take')) answerEvent(run, 'take');
     else if (ok.has('adopt') && run.courier === 'wilma') answerEvent(run, 'adopt');
+    else if (ok.has('favour') && process.env.BAL_FAVOURS !== '0') answerEvent(run, 'favour');
     else answerEvent(run, 'leave');
     void getEvent(id);
   }
@@ -105,7 +106,7 @@ export async function playRound(courier: string, level: number, skill: Skill, se
     const d: DayRecord = {
       day, card, warmth: o.warmth, target, met: sm.met, deliveries: o.deliveries ?? 0, coins: sm.coins, goodwill: sm.goodwill, goodwillAfter: run.goodwill,
       broken: o.broken, leftover: o.overdue ?? 0, idle: st.idle, peakWaiting: st.peakWaiting, spent: 0, book: run.stamps.length, pages: bookPages(run.stamps), slots: slotsOf(run),
-      black: Boolean(plan.surprises?.black), seal: Boolean(plan.surprises?.seal),
+      black: Boolean(plan.surprises?.black), seal: Boolean(plan.surprises?.seal), favours: o.favours ?? 0,
     };
     rec.days.push(d);
     if (!run.ended) {

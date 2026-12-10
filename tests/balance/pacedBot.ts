@@ -13,7 +13,8 @@ import { MOVEMENT } from '../../src/sim/players';
 import { npcAt } from '../../src/sim/routines';
 import { daySeed, ROUND, roundPlanOptions, type RunState } from '../../src/sim/round';
 import { mulberry32 } from '../../src/sim/rng';
-import { createWorld, setCourier, teleportPlayer, TICK_RATE, type World } from '../../src/sim/world';
+import { getQuestDef } from '../../src/sim/quests';
+import { awaitingReply, createWorld, setCourier, teleportPlayer, TICK_RATE, type World } from '../../src/sim/world';
 import { tickAs } from '../bots';
 
 export type Skill = 'strong' | 'typical' | 'weak';
@@ -64,6 +65,10 @@ export class PacedBot {
   private skipped = new Set<number>();
 
   /** `picks`: take the Stamp offered every few deliveries (off when measuring one Stamp alone). */
+  /** Take the day's favour (M21). Off for the "no favours" side of the balance check (BAL_FAVOURS=0). */
+  favours = process.env.BAL_FAVOURS !== '0';
+  private favourTried = false;
+
   constructor(private w: World, private skill: SkillDef, private rank: Ranking, seed: number, private picks = true) {
     this.rng = mulberry32(seed >>> 0);
   }
@@ -238,6 +243,44 @@ export class PacedBot {
     return q.delivered;
   }
 
+  /** Talk to someone where they are now (any side), reading the chat to its end and taking the first reply. */
+  private talkTo(id: string): void {
+    for (const [dx, dz] of [[0, 1.2], [1.2, 0], [-1.2, 0], [0, -1.2]] as const) {
+      this.travel(() => { const r = this.recipientPos(id); return { x: r.x + dx, y: r.y, z: r.z + dz }; });
+      if (!this.playing) return;
+      this.press(Button.INTERACT);
+      if (this.me.scene) break;
+    }
+    for (let i = 0; i < 14 && this.me.scene; i++) this.press(awaitingReply(this.me) ? Button.PICK1 : Button.INTERACT);
+  }
+
+  /**
+   * The day's favour, as a player who takes it on would: talk to the giver, then do each step (carry the
+   * favour's parcel, walk to the spots, go back), paying walking time for all of it. Done with empty hands.
+   */
+  private favour(): void {
+    this.favourTried = true;
+    const id = this.w.state.plan.favour?.id;
+    const def = id ? getQuestDef(id) : undefined;
+    if (!def) return;
+    const p = this.me;
+    this.talkTo(def.giver);
+    for (let guard = 0; guard < 8 && this.playing && p.quests.some((q) => q.id === id); guard++) {
+      const step = def.steps[p.quests.find((q) => q.id === id)!.step]!;
+      if (step.carry) {
+        const q = this.w.state.parcels.find((x) => !x.delivered && this.w.state.plan.parcels[x.uid]?.quest?.id === id);
+        if (!q) return;
+        if (q.holder !== 0 && !this.pickUp(q)) return;
+        if (!this.handOver(q)) return;
+        for (let i = 0; i < 14 && p.scene; i++) this.press(awaitingReply(p) ? Button.PICK1 : Button.INTERACT);
+      } else if (step.visit) {
+        for (const at of step.visit.spots) { this.travel(() => ({ x: at[0], y: at[1], z: at[2] })); tickAs(this.w, 0); }
+      } else if (step.back) {
+        this.talkTo(def.giver);
+      } else return;
+    }
+  }
+
   /** Play the day out. */
   play(): void {
     let last = -1, stuck = 0;
@@ -245,6 +288,7 @@ export class PacedBot {
       // A stopped clock (a scene the bot can't close) would spin forever: fail loudly instead.
       if (this.w.state.tick === last) { if (++stuck > 200) throw new Error(`paced bot stalled: tick ${last}, phase ${this.w.state.day.phase}, scene ${JSON.stringify(this.me.scene)}`); } else { last = this.w.state.tick; stuck = 0; }
       const empty = this.carried().length === 0;
+      if (this.favours && !this.favourTried && empty && this.w.state.plan.favour) { this.favour(); continue; }
       if (!this.trip()) {
         // Nothing waiting: wait for mail.
         const t0 = this.now;

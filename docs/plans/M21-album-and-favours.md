@@ -1,6 +1,6 @@
 # M21 — The Album and favours
 
-**Status: agreed 2026-12-10 with the recommended answers to every question below.** Being built in the slices of section 6.
+**Status: done 2026-12-10.** Agreed with the recommended answers to every question below and built in the slices of section 6 (PR #44, then #45 for slices 2–4, then the balance check). Section 7 lists where the build differs from this plan.
 
 M20 was "Look and feel" (graphics PRs 1–10). M21 picks up the milestone that `runs-and-couriers.md` called "M20 Album". That plan's milestones were renumbered when the graphics work took the M20 slot.
 
@@ -69,6 +69,17 @@ Today's quests (`quests.json`, 23 of them) were sized for 15-minute days. Favour
 3. **Favours sim.** Planning, the world integration and Stamps.
 4. **Favours UI.** The "!" marker, offer, delivery list and results line; Hilda's letter; story chapters.
 5. **Balance check**, docs and deploy.
+
+## 7. As built: differences from this plan
+- **Album, Parcels tab:** grouped by size, not one page per region, because the parcel data has no region.
+- **Album, tabs:** chosen by click, Tab-order or the `data-nav` grid. LB/RB don't switch tabs yet.
+- **Reward:** 8 Warmth toward the day's target, plus 40% of the old quest's coins. Goodwill is not paid directly; Warmth feeds it through the day's target, as for any delivery.
+- **Errand Runner:** +4 Warmth per favour, and favours come 25% more often. Counting favour parcels for the chain did little when a day has at most one favour. *Good Neighbour* is as planned (+15 coins).
+- **Budget:** 150 m of straight-line walking from the giver through each stop and back, not a route-graph measure. Givers are everyone in town that day, not limited to the day card's districts, and Fog Point favours are out of reach.
+- **The "!":** hangs over the giver and shows on the map, from the same quest marks as M14. The edge arrows still point only at parcels, and a favour parcel has no tint of its own in the delivery list yet (the quest log names it).
+- **Run fields:** `favourDay` (the day Hilda's letter promised), with `story` and `storyDay`, instead of `run.favour` and `run.storyNext`. A chapter waits for a later round if its people aren't in town on its day.
+- **e2e:** the favour test plays with the keyboard; pad and touch use the same chat and interact paths already covered by the M14 and M10 tests.
+- **Balance:** BALANCE_PLACEHOLDER
 
 ## Not in M21
 - The chain-lock and mystery parcels.
