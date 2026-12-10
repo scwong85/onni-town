@@ -18,6 +18,7 @@
   - The bonus is now +1 Warmth for parcels carried to the door on a pet's back; the capstone is +1 s of chain per pet at heel.
 - **Protocol 15:** the lead pet's slot.
 - **Tests:** six new tests in `m22-throws.test.ts`, plus a protocol round-trip. The e2e gallery now has 134 Stamps.
+- **Balance check** (typical bot, 12 rounds a cell, A0 / A5): Wilma 50% / 42%, against 58% / 33% just before this PR. That is within one round either way, so no change.
 
 ## 2026-12-10 — M22 Courier play styles, PR 4a: Kai's new Stamps
 - **Sharpshooter:**
