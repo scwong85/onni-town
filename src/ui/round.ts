@@ -59,7 +59,7 @@ export interface TitleOptions {
   onNew: () => void;
   onWardrobe: () => void;
   onSettings: () => void;
-  /** Graphics PR 9: the Stamp album. */
+  /** Graphics PR 9: the Stamp album; M21: the whole Album. */
   onAlbum?: () => void;
   /** The courier last played, to stand beside the logo (a portrait from render/portraits.ts). */
   courier?: string;
@@ -91,7 +91,7 @@ export function showTitle(o: TitleOptions): Closable {
     ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button><br>` : ''}
     <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run</button><br>
     <button class="btn small" id="wardrobe-btn">Wardrobe <span class="muted">(${s.meta.postStamps} post stamps)</span></button>
-    ${o.onAlbum ? `<button class="btn small secondary" id="album-btn">Stamp album</button>` : ''}
+    ${o.onAlbum ? `<button class="btn small secondary" id="album-btn">Album</button>` : ''}
     <button class="btn small secondary" id="title-settings">Settings</button>
     ${best ? `<p class="muted" id="title-best">${courierDefs.filter((c) => s.meta.couriers[c.id]).map((c) => { const b = s.meta.couriers[c.id]!; return `<span class="best-line">${c.icon} ${esc(c.name)} · A${b.ascension} · best ${b.bestScore} · ${b.wins} of ${b.rounds} won</span>`; }).join('<br>')}</p>` : ''}
   </div>`, 'title');
@@ -564,10 +564,10 @@ const RARITY_ORDER = { common: 0, uncommon: 1, rare: 2, legendary: 3 } as const;
 
 /**
  * Every Stamp in the game, by courier (general ones first, then the Keepsakes), each in its art; locked ones are
- * a grey silhouette until a round opens them. Below, the set seals and the combos found so far (hidden ones show
- * as a blank seal). Tap any to see it big.
+ * a grey silhouette until a round opens them. Below, the set seals and the combos found so far (M21: a hidden one
+ * shows a blank seal and its hint). Tap any to see it big. The Album's Stamps tab (`ui/album.ts`).
  */
-export function showAlbum(save: PlayerSave, onClose: () => void): Closable {
+export function stampAlbumHtml(save: PlayerSave): string {
   const open = save.meta.stampsUnlocked;
   const base = stampDefs.filter((d) => !d.id.endsWith('+'));
   const groups: [string, StampDef[]][] = [
@@ -584,14 +584,7 @@ export function showAlbum(save: PlayerSave, onClose: () => void): Closable {
     <div class="album-grid">${[...ds].sort((a, b) => RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]).map(cell).join('')}</div>`).join('');
   const seals = `<h3>Seals <span class="muted">${save.meta.combos.length} of ${comboDefs.length} combos found</span></h3>
     <div class="album-grid seals">${synergyDefs.map((d) => `<button class="album-cell" data-seal="syn:${esc(d.name)}" data-nav>${sealSvg(d, 56)}<span>${esc(d.name)}</span></button>`).join('')}
-    ${comboDefs.map((d) => save.meta.combos.includes(d.id) ? `<button class="album-cell" data-seal="combo:${d.id}" data-nav>${sealSvg(d, 56)}<span>${esc(d.name)}</span></button>` : '<div class="album-cell locked"><span class="blank-seal"></span><span>?</span></div>').join('')}</div>`;
-  const root = el(`<div class="card wide album">
-    <h2>Stamp album</h2>
-    <p class="muted" id="album-count" style="text-align:center">${have} of ${total} Stamps open · finish rounds and win with each courier to open the rest</p>
-    ${sections}${seals}
-    <div class="sticky-foot"><button class="btn" id="album-close">Back</button></div>
-  </div>`, 'album');
-  pageTurn();
-  on(root, '#album-close', onClose);
-  return { close: () => leave(root) };
+    ${comboDefs.map((d) => save.meta.combos.includes(d.id) ? `<button class="album-cell" data-seal="combo:${d.id}" data-nav>${sealSvg(d, 56)}<span>${esc(d.name)}</span></button>` : `<div class="album-cell locked combo-hint" title="${esc(d.hint ?? '')}"><span class="blank-seal"></span><span>???</span>${d.hint ? `<small class="hint">${esc(d.hint)}</small>` : ''}</div>`).join('')}</div>`;
+  return `<p class="muted" id="album-count" style="text-align:center">${have} of ${total} Stamps open · finish rounds and win with each courier to open the rest</p>
+    ${sections}${seals}`;
 }

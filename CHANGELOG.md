@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-10 — M21 Album and favours, PR 2: the Album screen
+- The title's **Album** button replaces "Stamp album". The Album has five tabs:
+  - **Parcels:** every parcel model, rendered once into a strip of eight views (`render/parcelshots.ts`). The card in focus turns; reduce motion stops it. Undelivered parcels are dark silhouettes. Each delivered parcel shows times delivered, best stars, and who delivered it first, on which round and day. Parcels are grouped by size, because the data gives parcels no region (the plan said one page per region).
+  - **Favours:** Hilda's and Torsti's stories as chapters, with their letters to read once a chapter is done, then every favour by who asks. They fill in from PR 3.
+  - **Stamps:** the Stamp album from graphics PR 9. An unfound combo now shows "???" and a one-line hint (`hint` in `stamps.json`).
+  - **Days:** day cards seen, Festivals won and between-day events seen. The rest show as "???".
+  - **Couriers:** a portrait and the record for each courier: highest ascension, best round, rounds won and Festivals won.
+- **Tests:** e2e "M21: the Album" seeds a save, visits every tab and saves screenshots 160–164. The graphics PR 9 test now opens the Stamps tab.
+
 ## 2026-12-10 — M21 Album and favours, PR 1: album records (save v12)
 - **Plan:** `docs/plans/M21-album-and-favours.md`, agreed with the recommended answers.
 - **Save v12:**

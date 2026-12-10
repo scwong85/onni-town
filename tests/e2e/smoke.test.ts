@@ -1927,7 +1927,8 @@ describe('Graphics PR 9: screens', () => {
     await snap(page, '51-title');
     // The album: every Stamp drawn, the locked ones grey; a cell opens the detail pop-up.
     await page.click('#album-btn');
-    await page.waitForSelector('#album .album-cell');
+    await page.click('#album [data-tab="stamps"]'); // M21: the Stamp album is a tab of the Album
+    await page.waitForSelector('#album .album-cell svg.stampart');
     expect(await page.$$eval('#album .album-cell svg.stampart', (s) => s.length)).toBeGreaterThanOrEqual(100);
     expect(await page.$$eval('#album .album-cell.locked', (s) => s.length)).toBeGreaterThan(0);
     await snap(page, '52-album');
@@ -2021,5 +2022,54 @@ describe('Graphics PR 10: districts', () => {
     await snap(night.page, '63-night');
     expect(night.errors).toEqual([]);
     await night.page.close();
+  });
+});
+
+describe('M21: the Album', () => {
+  it('opens from the title; every tab shows what the save recorded, and what is missing as silhouettes or ???', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=25`);
+    await page.evaluate(() => {
+      const save = { version: 11, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
+        pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 6, deliveries: 9, stars: 20, rounds: 2 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: { kai: { ascension: 1, bestScore: 240, wins: 1, rounds: 2 } }, combos: ['fair_wind'], roundLog: [] },
+        album: { parcels: { cake: { delivered: 3, bestStars: 3, first: { courier: 'kai', round: 1 } }, sofa: { delivered: 1, bestStars: 2 } }, cards: ['sunny_rounds'], festivals: [] } };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+      localStorage.setItem('onni.courier', 'kai');
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#album-btn');
+    // Parcels: pictures for every parcel, delivered ones in colour with their stars.
+    await page.waitForSelector('#album [data-album-tab="parcels"]');
+    expect(await page.textContent('#album-parcels-count')).toContain('2 of ');
+    expect(await page.$$eval('#album .parcel-shot', (s) => s.filter((e) => (e as HTMLElement).style.backgroundImage.includes('data:image/png')).length)).toBeGreaterThanOrEqual(60);
+    expect(await page.$$eval('#album .parcel-shot.silhouette', (s) => s.length)).toBeGreaterThan(50);
+    expect(await page.textContent('#album [data-parcel="cake"]')).toContain('First by Kai, round 1');
+    await page.focus('#album [data-parcel="cake"]');
+    await snap(page, '160-album-parcels');
+    // Favours: the stories and the favours, none done yet.
+    await page.click('#album [data-tab="favours"]');
+    expect(await page.textContent('#album-favours-count')).toContain('0 of ');
+    expect(await page.$$eval('#album .story-chain', (s) => s.length)).toBeGreaterThanOrEqual(2);
+    await snap(page, '161-album-favours');
+    // Stamps: a found combo has its seal; a hidden one shows ??? and its hint.
+    await page.click('#album [data-tab="stamps"]');
+    await page.waitForSelector('#album [data-seal="combo:fair_wind"]');
+    expect(await page.$$eval('#album .combo-hint .hint', (s) => s.length)).toBeGreaterThan(0);
+    await snap(page, '162-album-stamps');
+    // Days: the card seen is named, the rest are ???.
+    await page.click('#album [data-tab="days"]');
+    expect(await page.textContent('#album .album-body')).toContain('Sunny rounds');
+    expect(await page.$$eval('#album .album-cell.day.locked', (s) => s.length)).toBeGreaterThan(5);
+    await snap(page, '163-album-days');
+    // Couriers: Kai's record, with his picture; the others not played yet.
+    await page.click('#album [data-tab="couriers"]');
+    expect(await page.textContent('#album [data-courier="kai"]')).toContain('A1');
+    expect(await page.$$eval('#album .album-courier.unplayed', (s) => s.length)).toBe(4);
+    await snap(page, '164-album-couriers');
+    await page.click('#album-close');
+    await page.waitForSelector('#title');
+    expect(errors).toEqual([]);
+    await page.close();
   });
 });

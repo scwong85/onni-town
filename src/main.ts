@@ -9,9 +9,10 @@ import type { Session } from './net/session';
 import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
+import { showAlbum } from './ui/album';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { courierTheme, dayOutcome, newRun, openShop, ROUND, roundPlanOptions, settleDay, takeDawnPick, type RunState } from './sim/round';
-import { RoundBar, setCourierPortraits, showAlbum, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
+import { RoundBar, setCourierPortraits, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
@@ -412,7 +413,12 @@ async function boot() {
     show(showTitle({
       save, onNew: newRunScreen, onSettings: settings.toggle,
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
-      onAlbum: () => show(showAlbum(save, toTitle), 'title'),
+      onAlbum: () => {
+        let shots: Record<string, string> = {}, portraits: Record<string, string> = {};
+        try { shots = renderer.parcelShots(); } catch (err) { console.warn('parcel pictures', err); }
+        try { portraits = renderer.portraits(); } catch (err) { console.warn('courier portraits', err); }
+        show(showAlbum(save, toTitle, { shots, portraits }), 'title');
+      },
       courier: run?.courier ?? localStorage.getItem('onni.courier') ?? 'ronja',
       ...(run ? { onContinue: resumeRun } : {}),
     }), 'title');
