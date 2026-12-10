@@ -16,7 +16,8 @@
 - **PR 6 (Stamp art II):** built. Every Stamp, set and combo is drawn; the detail pop-up and the pick-into-book flight are in.
 - **PR 7 (Couriers):** built. Each courier has their own face with blinks and four expressions, silhouette pieces and shoes, is baked to about 20 meshes, and has a portrait on the new-run cards. Not in it: section C's animation polish (landing squash, carry poses, turn steps, delivery gestures, look-at) and new hands in `courier.py` (the modelled hands stay; Blender is not available here).
 - **PR 8 (Pets):** built. Coats per kind (data), a collar in the owner's courier colour, lying down and idle tricks, ride points, baking.
-- **PRs 9–10:** not started.
+- **PR 9 (Screens):** built. Title with logo and portrait, Stamp album, three-block briefing with a sticky footer, postcard results, shop shelves, run-end strip, settings tabs with UI size and colour-safe tints.
+- **PR 10:** not started.
 
 This plan covers five areas the owner asked about:
 

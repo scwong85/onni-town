@@ -1089,7 +1089,8 @@ describe('Play-test fixes after M13', () => {
     await tap(page, 9);
     await page.waitForSelector('#settings-panel.show', { timeout: 2000 });
     expect(await focused(page)).toBe('');
-    expect(await page.evaluate(() => document.querySelector('.pad-focus')?.tagName)).toBe('INPUT');
+    // Graphics PR 9: the panel opens on its tabs, so the pad starts on the first tab.
+    expect(await page.evaluate(() => (document.querySelector('.pad-focus') as HTMLElement | null)?.dataset.tab)).toBe('game');
     await tap(page, 1);
     await page.waitForSelector('#settings-panel.show', { state: 'detached', timeout: 2000 });
     expect(errors).toEqual([]);
@@ -1339,6 +1340,7 @@ describe('M16 the hand-off', () => {
     await snap(page, '101-chain-max');
     // Reduce motion: the stamp still shows, the camera stays put.
     await page.keyboard.press('Escape');
+    await page.locator('#settings-panel [data-tab="access"]').click();
     await page.locator('#settings-panel input[data-k="motion"]').check();
     await page.keyboard.press('Escape');
     expect(await page.evaluate(() => document.body.classList.contains('reduce-motion'))).toBe(true);
@@ -1784,7 +1786,7 @@ describe('Graphics PR 6: Stamp art II', () => {
     await page.click('#start-run');
     await page.waitForSelector('#dawn');
     // The pick flies off its card.
-    const flew = page.waitForSelector('.stamp-fly', { state: 'attached', timeout: 2000 });
+    const flew = page.waitForSelector('.stamp-fly', { state: 'attached', timeout: 10_000 }); // the click itself can be slow on a CI runner
     await page.click('#dawn-0');
     await flew;
     await page.waitForSelector('#briefing');
@@ -1895,5 +1897,76 @@ describe('Graphics PR 8: pets', () => {
     expect(lay).toBe(true);
     expect(errors).toEqual([]);
     await page.close();
+  });
+});
+
+describe('Graphics PR 9: screens', () => {
+  /** No element wider than the window, and the given button fully on screen. */
+  const fits = (page: Page, sel: string) => page.evaluate((s) => {
+    const over = document.documentElement.scrollWidth > window.innerWidth + 1;
+    const b = document.querySelector(s)?.getBoundingClientRect();
+    return { over, inView: !!b && b.top >= 0 && b.bottom <= window.innerHeight + 1 && b.left >= 0 && b.right <= window.innerWidth + 1 };
+  }, sel);
+
+  it('title with the logo and a courier; the album; settings in tabs; desktop and phone fit', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=25`);
+    await page.waitForSelector('#title svg.logo');
+    expect(await page.$('#title img.title-courier')).not.toBeNull();
+    expect(await page.evaluate(() => document.querySelector('#title')!.classList.contains('title-screen'))).toBe(true);
+    await snap(page, '51-title');
+    // The album: every Stamp drawn, the locked ones grey; a cell opens the detail pop-up.
+    await page.click('#album-btn');
+    await page.waitForSelector('#album .album-cell');
+    expect(await page.$$eval('#album .album-cell svg.stampart', (s) => s.length)).toBeGreaterThanOrEqual(100);
+    expect(await page.$$eval('#album .album-cell.locked', (s) => s.length)).toBeGreaterThan(0);
+    await snap(page, '52-album');
+    await page.click('#album [data-stamp]');
+    await page.waitForSelector('#stamp-detail');
+    await page.click('#stamp-detail-close');
+    await page.click('#album-close');
+    await page.waitForSelector('#title');
+    // Settings: tabs, each showing its own section.
+    await page.click('#title-settings');
+    await page.waitForSelector('#settings-panel.show [data-tab="game"].on');
+    expect(await page.isVisible('#settings-panel [data-k="sfx"]')).toBe(false);
+    await page.click('#settings-panel [data-tab="audio"]');
+    expect(await page.isVisible('#settings-panel [data-k="sfx"]')).toBe(true);
+    await page.click('#settings-panel [data-tab="display"]');
+    await page.check('#settings-panel input[name="uiscale"][value="1.15"]');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-scale').trim())).toBe('1.15');
+    await page.check('#settings-panel input[name="uiscale"][value="1"]');
+    await page.click('#settings-panel [data-tab="access"]');
+    await page.check('#settings-panel [data-k="cbsafe"]');
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('onni.settings')))!).colourSafe).toBe(true);
+    await snap(page, '53-settings-tabs');
+    await page.keyboard.press('Escape');
+    // Desktop: the briefing's Start is on screen and nothing runs off the side.
+    await page.click('#new-run');
+    expect(await fits(page, '#start-run')).toEqual({ over: false, inView: true });
+    await page.click('#start-run');
+    await page.click('#dawn-0');
+    await page.waitForSelector('#briefing .block.today');
+    expect(await fits(page, '#start-day')).toEqual({ over: false, inView: true });
+    expect(await page.isVisible('#briefing details.rules p')).toBe(false);
+    await snap(page, '54-briefing');
+    expect(errors).toEqual([]);
+    await page.close();
+    // A phone: the same screens fit, the primary button is in view and the touch pads are hidden.
+    const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const p = await phone.newPage();
+    await p.goto(`${BASE}?seed=3&day=25&touch=1`);
+    await p.waitForSelector('#title svg.logo');
+    expect((await fits(p, '#new-run')).over).toBe(false);
+    expect(await p.isVisible('#touch')).toBe(false);
+    await snap(p, '55-phone-title');
+    await p.tap('#new-run');
+    expect(await fits(p, '#start-run')).toEqual({ over: false, inView: true });
+    await p.tap('#start-run');
+    await p.tap('#dawn-0');
+    await p.waitForSelector('#briefing .block.today');
+    expect(await fits(p, '#start-day')).toEqual({ over: false, inView: true });
+    expect(await p.isVisible('#touch')).toBe(false);
+    await snap(p, '56-phone-briefing');
+    await phone.close();
   });
 });

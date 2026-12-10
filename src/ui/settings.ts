@@ -7,6 +7,8 @@ export interface SettingsState {
   camInvertX?: boolean; camInvertY?: boolean; camSens?: number;
   /** Graphics PR 4: sound effects and UI sounds (0–1), and a buzz on touch screens that can. */
   sfx?: number; haptics?: boolean;
+  /** Graphics PR 9: menus and HUD at 90 / 100 / 115 %, and delivery tints safe for colour-blind players. */
+  uiScale?: number; colourSafe?: boolean;
 }
 export interface SettingsHandlers {
   onSeeThrough(on: boolean): void;
@@ -14,6 +16,8 @@ export interface SettingsHandlers {
   onVolume(v: number): void;
   onSfx?(v: number): void;
   onHaptics?(on: boolean): void;
+  onUiScale?(k: number): void;
+  onColourSafe?(on: boolean): void;
   /** M16: no hit-stop, camera punch-in or stamp slam. */
   onReduceMotion(on: boolean): void;
   /** Balancing pass: open the Round log. */
@@ -26,7 +30,7 @@ export function loadSettings(defaults: SettingsState): SettingsState {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return defaults; }
 }
 
-/** Small gear button + panel: see-through, motion, music, art style. Shortcuts: T, Esc. */
+/** Gear button + a tabbed settings panel (Game, Camera, Audio, Display, Accessibility). Shortcuts: T, Esc. */
 export function createSettings(styles: readonly StyleDef[], init: SettingsState, h: SettingsHandlers) {
   const st = { ...init };
   const save = () => localStorage.setItem(KEY, JSON.stringify(st));
@@ -40,21 +44,29 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
   panel.className = 'ui';
   document.body.append(btn, panel);
 
+  /** Graphics PR 9: a full panel with tabs instead of the little corner box. */
+  const TABS = [['game', 'Game'], ['camera', 'Camera'], ['audio', 'Audio'], ['display', 'Display'], ['access', 'Accessibility']] as const;
+  let tab: (typeof TABS)[number][0] = 'game';
   const render = () => {
-    panel.innerHTML = `<b>Settings</b> <span class="muted">(Esc / Start)</span>
-      <p class="muted">Camera: click the game, then move the mouse to look (Esc frees the mouse), or right-drag; right stick; drag on a touch screen. Wheel or LB + right stick to zoom; Q / E turn it 45°.</p>
-      <label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(T, L3)</span></label>
+    const sec = (id: string, html: string) => `<section data-sec="${id}"${tab === id ? '' : ' hidden'}>${html}</section>`;
+    panel.innerHTML = `<div class="set-head"><b>Settings</b> <span class="muted">(Esc / Start)</span></div>
+      <div class="tabs" role="tablist">${TABS.map(([id, name]) => `<button class="tab${tab === id ? ' on' : ''}" data-tab="${id}" role="tab" aria-selected="${tab === id}" data-nav>${name}</button>`).join('')}</div>
+      ${sec('game', `<label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(T, L3)</span></label>
+      <p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>`)}
+      ${sec('camera', `<p class="muted">Click the game, then move the mouse to look (Esc frees the mouse), or right-drag; right stick; drag on a touch screen. Wheel or LB + right stick to zoom; Q / E turn it 45°.</p>
       <div class="muted cam-touch">Touch camera</div>
       <label class="cam-touch"><input type="checkbox" data-k="invx" ${st.camInvertX ? 'checked' : ''}> Invert left / right <span class="muted">(a drag to the right turns the view left)</span></label>
       <label class="cam-touch"><input type="checkbox" data-k="invy" ${st.camInvertY ? 'checked' : ''}> Invert up / down</label>
-      <label class="cam-touch">Drag speed <input type="range" data-k="sens" min="0.5" max="2" step="0.1" value="${st.camSens ?? 1}" style="vertical-align:middle"></label>
-      <label><input type="checkbox" data-k="motion" ${st.reduceMotion ? 'checked' : ''}> Reduce motion <span class="muted">(no hit-stop, camera punch-in or stamp slam)</span></label>
-      <p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>
-      <label>Music <input type="range" data-k="vol" min="0" max="1" step="0.05" value="${st.volume}" style="vertical-align:middle"></label>
+      <label class="cam-touch">Drag speed <input type="range" data-k="sens" min="0.5" max="2" step="0.1" value="${st.camSens ?? 1}" style="vertical-align:middle"></label>`)}
+      ${sec('audio', `<label>Music <input type="range" data-k="vol" min="0" max="1" step="0.05" value="${st.volume}" style="vertical-align:middle"></label>
       <label>Sounds <input type="range" data-k="sfx" min="0" max="1" step="0.05" value="${st.sfx ?? 0.8}" style="vertical-align:middle"></label>
-      <label class="cam-touch"><input type="checkbox" data-k="haptics" ${st.haptics !== false ? 'checked' : ''}> Vibrate on pick-up, delivery and drops <span class="muted">(Android)</span></label>
+      <label class="cam-touch"><input type="checkbox" data-k="haptics" ${st.haptics !== false ? 'checked' : ''}> Vibrate on pick-up, delivery and drops <span class="muted">(Android)</span></label>`)}
+      ${sec('display', `<div class="muted">Menu and HUD size</div>
+      <div class="seg">${[0.9, 1, 1.15].map((k) => `<label><input type="radio" name="uiscale" value="${k}" ${(st.uiScale ?? 1) === k ? 'checked' : ''}> ${Math.round(k * 100)}%</label>`).join('')}</div>
       <div class="muted">Art style</div>
-      ${styles.map((s, i) => `<label><input type="radio" name="style" value="${s.id}" ${st.style === s.id ? 'checked' : ''}> ${s.name} <span class="muted">${s.blurb}</span></label>`).join('')}`;
+      ${styles.map((s) => `<label><input type="radio" name="style" value="${s.id}" ${st.style === s.id ? 'checked' : ''}> ${s.name} <span class="muted">${s.blurb}</span></label>`).join('')}`)}
+      ${sec('access', `<label><input type="checkbox" data-k="motion" ${st.reduceMotion ? 'checked' : ''}> Reduce motion <span class="muted">(no hit-stop, camera punch-in, stamp slam or screen fades)</span></label>
+      <label><input type="checkbox" data-k="cbsafe" ${st.colourSafe ? 'checked' : ''}> Colour-blind-safe delivery colours <span class="muted">(and numbers on the arrows)</span></label>`)}`;
   };
   render();
   const setSee = (on: boolean) => { st.seeThrough = on; h.onSeeThrough(on); save(); render(); };
@@ -70,11 +82,16 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     else if (el.dataset.k === 'sens') { st.camSens = Number(el.value); save(); }
     else if (el.dataset.k === 'sfx') { st.sfx = Number(el.value); h.onSfx?.(st.sfx); save(); }
     else if (el.dataset.k === 'haptics') { st.haptics = el.checked; h.onHaptics?.(el.checked); save(); }
+    else if (el.name === 'uiscale') { st.uiScale = Number(el.value); h.onUiScale?.(st.uiScale); save(); }
+    else if (el.dataset.k === 'cbsafe') { st.colourSafe = el.checked; h.onColourSafe?.(el.checked); save(); }
     el.blur();
   });
   btn.addEventListener('click', () => { panel.classList.toggle('show'); btn.blur(); });
   panel.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).id === 'round-log-btn') { panel.classList.remove('show'); h.onRoundLog?.(); }
+    const t = e.target as HTMLElement;
+    if (t.id === 'round-log-btn') { panel.classList.remove('show'); h.onRoundLog?.(); }
+    const tb = t.closest<HTMLElement>('[data-tab]');
+    if (tb) { tab = tb.dataset.tab as typeof tab; render(); panel.querySelector<HTMLElement>(`[data-tab="${tab}"]`)?.focus(); }
   });
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
@@ -82,6 +99,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     else if (e.code === 'KeyT') setSee(!st.seeThrough);
   });
   h.onSeeThrough(st.seeThrough); h.onVolume(st.volume); h.onReduceMotion(st.reduceMotion); h.onSfx?.(st.sfx ?? 0.8); h.onHaptics?.(st.haptics !== false);
+  h.onUiScale?.(st.uiScale ?? 1); h.onColourSafe?.(Boolean(st.colourSafe));
   return {
     state: st, panel,
     toggle: () => panel.classList.toggle('show'),

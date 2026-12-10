@@ -11,7 +11,7 @@ import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { applyDay, applyRoundDay, finishRound, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { courierTheme, dayOutcome, newRun, openShop, ROUND, roundPlanOptions, settleDay, takeDawnPick, type RunState } from './sim/round';
-import { RoundBar, setCourierPortraits, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
+import { RoundBar, setCourierPortraits, showAlbum, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
@@ -35,7 +35,7 @@ import { installStampDetail } from './ui/stampdetail';
 import { buzz, installUiSounds, lastBuzz, setHaptics } from './ui/feel';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
-import { DeliveryList } from './ui/deliveries';
+import { DeliveryList, setColourSafe } from './ui/deliveries';
 import { HOLD_TO_RETURN, PadNav } from './ui/padnav';
 import type { QuestView as QuestViewT } from './ui/quests';
 
@@ -148,6 +148,9 @@ async function boot() {
     onVolume: (v) => music.setVolume(v),
     onSfx: (v) => setSfxVolume(v),
     onHaptics: (on) => setHaptics(on),
+    // Graphics PR 9: menu and HUD size, and colour-blind-safe delivery colours.
+    onUiScale: (k) => document.documentElement.style.setProperty('--ui-scale', String(k)),
+    onColourSafe: (on) => setColourSafe(on),
     onReduceMotion: (on) => { renderer.setReduceMotion(on); document.body.classList.toggle('reduce-motion', on); },
     // Balancing pass: the last rounds, to copy into a play-test report (save v11).
     onRoundLog: () => { document.getElementById('round-log')?.remove(); showRoundLog(save.meta.roundLog, () => {}); },
@@ -404,9 +407,12 @@ async function boot() {
     run = save.run ?? null;
     applyTheme();
     const notice = save.notice;
+    try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
     show(showTitle({
       save, onNew: newRunScreen, onSettings: settings.toggle,
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
+      onAlbum: () => show(showAlbum(save, toTitle), 'title'),
+      courier: run?.courier ?? localStorage.getItem('onni.courier') ?? 'ronja',
       ...(run ? { onContinue: resumeRun } : {}),
     }), 'title');
     if (notice) { const { notice: _n, ...rest } = save; persist(rest); }
@@ -463,7 +469,9 @@ async function boot() {
     if (!r.ended) openShop(r, save.meta.stampsUnlocked);
     saveRun();
     const mine = w.deliveries.filter((d) => d.playerId === 0);
-    const results = showRoundResults(sm, r, { deliveries: mine.length, stars: mine.reduce((a, d) => a + d.stars, 0), hearts: rec.hearts }, () => {
+    let snapshot: string | undefined;
+    try { snapshot = renderer.snapshot(); } catch { /* a postcard without a picture */ }
+    const results = showRoundResults(sm, r, { deliveries: mine.length, stars: mine.reduce((a, d) => a + d.stars, 0), hearts: rec.hearts, ...(snapshot ? { snapshot } : {}) }, () => {
       results.close();
       if (!r.ended) { shopScreen(); return; }
       const done = finishRound({ ...save, run: r }, r);
@@ -496,6 +504,8 @@ async function boot() {
       renderer.follow.orbit(t.yaw, t.pitch);
     }
     renderer.follow.stepYaw(input.takeYawSteps());
+    // Graphics PR 9: the title shows the live town, the camera slowly circling.
+    if (roundScreen === 'title' && !document.body.classList.contains('reduce-motion')) renderer.follow.orbit(dt * 0.06, 0);
     renderer.follow.orbit(-input.padLook.x * 2.6 * dt, -input.padLook.y * 1.6 * dt);
 
     let alpha = 1;

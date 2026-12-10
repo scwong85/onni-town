@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-09 — Graphics PR 9: Screens
+- **Title:** our own stamp logo (SVG), the last courier's portrait, a slow camera orbit behind the menu (off under reduce motion) and a Stamp album button.
+- **Stamp album:** every Stamp grouped as General, each courier, and Keepsakes. Locked ones are greyed. A Seals page lists synergies and the combos found so far (unfound ones are blank).
+- **Briefing:** three blocks (Today, Watch out, Your book). The rules fold into a details box. Start and quit sit in a sticky footer, so they stay on screen on phones.
+- **Results:** a postcard with a snapshot of the town, a warmth bar, popping stars and hearts, and a coin count-up (skipped under reduce motion).
+- **Shop:** shelves (Stamps, Pets, Snacks, Gear and services), price tags, a sold mark, the book's page slots and a sticky Done button.
+- **Run end:** a banner and a strip of day cards.
+- **Settings:** tabs (Game, Camera, Audio, Display, Access). New: UI size (small, normal, large) and colour-safe delivery tints (Okabe-Ito), with numbers on delivery rows and edge arrows.
+- **Tests:** e2e "Graphics PR 9: screens" (logo, album, tabs, saved settings, briefing fits on desktop and phone).
+
 ## 2026-12-09 — Graphics PR 8: Pets
 - **Coats** (`variants` in `pets.json`; render only):
   - Cat: ginger, grey tabby (with stripes), black and white, calico (with patches).
