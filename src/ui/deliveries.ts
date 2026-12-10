@@ -42,6 +42,8 @@ export class DeliveryList {
   private edges = document.createElement('div');
   private arrows: HTMLElement[] = [];
   private last = '';
+  /** The drawer's shape (rows, order, buttons): while it holds, rows are patched in place so a tap never lands on a replaced row. */
+  private shape = '';
   /** The row the prompt and the brighter arrow follow (cycled with R or D-pad ▲). */
   private followUid: number | null = null;
   private uids: number[] = [];
@@ -109,7 +111,7 @@ export class DeliveryList {
     const f = dayFraction(state.tick, state.day.dayLength);
     const centre = project(me.pos.x, me.pos.y, me.pos.z);
     if (this.open && performance.now() > this.openUntil) this.setOpen(false);
-    const rows: string[] = [];
+    const rows: { uid: number; open: string; what: string; dir: string; ret: string }[] = [];
     let chip = '';
     const edge: { tint: string; x: number; y: number; angle: number; strong: boolean; n: number }[] = [];
     mine.forEach((q, i) => {
@@ -132,10 +134,13 @@ export class DeliveryList {
         const late = due !== undefined && due - f < 0.05;
         chip = `<span class="${late ? 'due' : ''}">${riddle ? '? ask around' : `<b>${to.name}</b> <i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i> ${Math.round(dist)} m`}</span>`;
       }
-      rows.push(`<div class="row${strong ? ' follow' : ''}" data-uid="${q.uid}" style="--tint:${tint}">${numbered ? `<span class="num">${i + 1}</span>` : ''}<span class="ico">${ICON[where]}</span>` +
-        `<span class="what"><b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span></span>` +
-        `<span class="dir" ${riddle ? 'hidden' : ''}><i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m</span>` +
-        `${canGiveBack(state, localId, q.uid) ? `<button class="ret" data-uid="${q.uid}" title="Return to sender">✕</button>` : ''}</div>`);
+      rows.push({
+        uid: q.uid,
+        open: `<div class="row${strong ? ' follow' : ''}" data-uid="${q.uid}" style="--tint:${tint}">${numbered ? `<span class="num">${i + 1}</span>` : ''}<span class="ico">${ICON[where]}</span>`,
+        what: `<b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span>`,
+        dir: riddle ? '' : `<i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m`,
+        ret: canGiveBack(state, localId, q.uid) ? `<button class="ret" data-uid="${q.uid}" title="Return to sender">✕</button>` : '',
+      });
       const off = s.behind || s.x < 24 || s.y < 24 || s.x > w - 24 || s.y > h - 24;
       if (!riddle && off) {
         // Put the arrow where the line from the screen's centre toward them leaves the screen.
@@ -148,8 +153,28 @@ export class DeliveryList {
     const head = touch
       ? `<div class="head chip-head" data-toggle>${icon('parcel')} ${mine.length} · ${chip} <span class="caret">${this.open ? '▴' : '▾'}</span></div>`
       : `<div class="head">Deliveries <span class="muted">${deliveryHelp(device)}</span></div>`;
-    const html = head + rows.join('');
-    if (html !== this.last) { this.root.innerHTML = html + (touch && this.open ? `<div class="help muted">${deliveryHelp(device)}</div>` : ''); this.last = html; }
+    const html = head + rows.map((r) => `${r.open}<span class="what">${r.what}</span><span class="dir" ${r.dir ? '' : 'hidden'}>${r.dir}</span>${r.ret}</div>`).join('');
+    // Distances and directions change every frame: rebuilding the rows then would swap them under a finger mid-tap.
+    // While the rows, their order and buttons hold, patch their text in place instead.
+    const shape = `${touch}|${this.open}|${numbered}|` + rows.map((r) => `${r.open}${r.ret}${r.dir ? 1 : 0}`).join('|');
+    if (html !== this.last) {
+      const els = shape === this.shape ? this.root.querySelectorAll<HTMLElement>('.row[data-uid]') : null;
+      const headEl = this.root.querySelector<HTMLElement>('.head');
+      if (els && headEl && els.length === rows.length) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = head;
+        if (headEl.innerHTML !== tmp.firstElementChild!.innerHTML) headEl.innerHTML = tmp.firstElementChild!.innerHTML;
+        rows.forEach((r, i) => {
+          const what = els[i]!.querySelector('.what')!, dir = els[i]!.querySelector('.dir')!;
+          if (what.innerHTML !== r.what) what.innerHTML = r.what;
+          if (dir.innerHTML !== r.dir) dir.innerHTML = r.dir;
+        });
+      } else {
+        this.root.innerHTML = html + (touch && this.open ? `<div class="help muted">${deliveryHelp(device)}</div>` : '');
+      }
+      this.last = html;
+      this.shape = shape;
+    }
     this.root.style.display = 'block';
     while (this.arrows.length < edge.length) { const a = document.createElement('div'); a.className = 'edge'; a.innerHTML = '➤<b></b>'; this.edges.append(a); this.arrows.push(a); }
     this.arrows.forEach((a, i) => {
