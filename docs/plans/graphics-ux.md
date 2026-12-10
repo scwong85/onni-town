@@ -17,7 +17,7 @@
 - **PR 7 (Couriers):** built. Each courier has their own face with blinks and four expressions, silhouette pieces and shoes, is baked to about 20 meshes, and has a portrait on the new-run cards. Not in it: section C's animation polish (landing squash, carry poses, turn steps, delivery gestures, look-at) and new hands in `courier.py` (the modelled hands stay; Blender is not available here).
 - **PR 8 (Pets):** built. Coats per kind (data), a collar in the owner's courier colour, lying down and idle tricks, ride points, baking.
 - **PR 9 (Screens):** built. Title with logo and portrait, Stamp album, three-block briefing with a sticky footer, postcard results, shop shelves, run-end strip, settings tabs with UI size and colour-safe tints.
-- **PR 10:** not started.
+- **PR 10 (Districts):** built as one PR: dressing for the Hill, the Cliffs, the Island, the coast road and harbour/Old Town details (`tools/decor.py` → `decor.json`, checked by `tests/decor.test.ts`); kerbs; lamp halos and light pools; stars and a moon; shore and bridge foam and a sun glint on the water. Not in it: a sand ground material for the Island (sand patches instead), laundry lines across lanes (no house anchor points to hang them from), puddles and autumn leaves, fog wisps.
 
 This plan covers five areas the owner asked about:
 
