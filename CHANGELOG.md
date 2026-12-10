@@ -17,6 +17,10 @@
   - Bonus: momentum fills in 2 s. Capstone: hot and cold parcels don't drift at full momentum.
 - **Protocol 16:** momentum, Long Jump, dive and the dash count.
 - **Tests:** new `m22-siri.test.ts` (seven tests, with movement on a stub body), plus protocol. The e2e gallery now has 144 Stamps.
+- **Balance check** (typical bot, 12 rounds a cell, A0 / A5):
+  - Siri 17% / 0%, against 25% / 0% before this PR. That is one round's difference.
+  - The bot uses none of her new moves.
+  - She stays the weakest courier with Kai; PR 6 re-baselines both.
 
 ## 2026-12-10 — M22 Courier play styles, PR 4b: Wilma's new Stamps
 - **Pet jobs** (Wilma's signature): each pet at heel helps; the lead pet twice as much.
