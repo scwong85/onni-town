@@ -12,6 +12,13 @@
   - **Siri, drop throw:** from the air, a throw at a recipient below goes straight down. If it lands within 1.5 m of their feet, it is a drop-off.
 - The carry prompt names each courier's throw, and the aim arc shows for all of them.
 - **Balance bot:** it uses Ronja's post slot and Kai's shorter heavy throws. New `tests/balance/couriers.bal.ts` gives a quick win rate per courier.
+- **Balance check** (typical bot, 12 rounds a cell, A0 / A5; before is M21 with favours):
+  - Wilma 42% / 17% (was 58% / 42%): the nerf worked.
+  - Ronja 75% / 33% (was 75% / 42%).
+  - Bruno 50% / 42% (unchanged).
+  - Kai 8% / 8% (unchanged).
+  - Siri 8% / 0% (unchanged).
+  Kai and Siri are still far behind. Their styles (PRs 4 and 5) are where they get stronger; the bot doesn't yet use the drop throw.
 - **Tests:**
   - New `tests/m22-throws.test.ts` (10 tests).
   - The M18 errand test now expects the pet to run back.
