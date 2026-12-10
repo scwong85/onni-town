@@ -7,7 +7,7 @@ import {
   answerEvent, buy, chooseCard, dayOutcome, eventChoices, ghostOffers, newRun, openShop, overSlots, removeStamp, reroll, rerollPrice, settleDay,
   slotsOf, takeDawnPick, upgradableIn, type RunOptions, type RunState,
 } from '../../src/sim/round';
-import { bookPages, getStampDef, isKeepsake, levelUnlocks, pageCost, rareLocks, stampDefs, styleCounts, styleOf } from '../../src/sim/stamps';
+import { bookPages, getStampDef, isKeepsake, levelUnlocks, pageCost, rareLocks, stampDefs, styleCounts, styleDefs, styleOf } from '../../src/sim/stamps';
 import { PacedBot, roundWorld, SKILLS, type DayStats, type Ranking, type Skill } from './pacedBot';
 
 export interface DayRecord {
@@ -91,12 +91,14 @@ export function preferStyle(rank: Ranking, courier: string, book: () => readonly
   if (process.env.BAL_STYLE === '0') return rank;
   const sizes = stampDefs.filter((d) => d.courier === courier && !d.innate).map((d) => Math.abs(rank(d.id))).sort((x, y) => x - y);
   const unit = sizes[Math.floor(sizes.length / 2)] || 1;
+  // BAL_STYLE=a or b: that style from the first pick (to measure each style on its own).
+  const forced = styleDefs.find((d) => d.courier === courier && d.id === process.env.BAL_STYLE);
   return (id) => {
     const base = rank(id), st = styleOf(id);
     if (!st) return base;
-    const lead = styleCounts(book()).sort((x, y) => y.count - x.count)[0];
+    const lead = forced ?? styleCounts(book()).sort((x, y) => y.count - x.count)[0]?.def;
     if (!lead) return base;
-    return base + (st === lead.def ? unit : -unit);
+    return base + (st === lead ? unit : -unit);
   };
 }
 
