@@ -2147,6 +2147,9 @@ describe('M22: every courier\'s throw', () => {
   it('Ronja sees the letterbox and the post-slot prompt, and a letter thrown into it is delivered through the letterbox', async () => {
     const { page, errors } = await open(`${BASE}?seed=3`);
     await page.click('#new-run');
+    // Earlier tests may leave another courier picked: this one is Ronja's.
+    await page.waitForSelector('#courier-ronja');
+    await page.click('#courier-ronja');
     await page.fill('#run-seed', '4004');
     await page.click('#start-run');
     await page.waitForSelector('#dawn');
