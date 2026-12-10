@@ -21,6 +21,7 @@
   - Bulldozer: cost, stack −1 and a hit at full charge knocks the top parcel loose; capstone, full charge means no slips.
 - **Still to come (PR 3c):** breakable shortcuts, Clear the Way, and Wrecking Ball's shortcut Warmth.
 - **Known gap:** guests don't see sway, the charge or the lean yet. Player snapshots don't carry them.
+- **Balance check** (typical bot, 12 rounds a cell): Bruno 83% / 58% at A0 / A5, against 92% / 58% before. The new Stamps aren't measured yet; PR 6 re-baselines all five.
 - **Tests:** four new tests in `m22-throws.test.ts` (charge, knock, sway, Top Off and Dumbwaiter). The e2e gallery now has 118 Stamps.
 
 ## 2026-12-10 — M22 Courier play styles, PR 3a: Ronja's Rush and Postbag
