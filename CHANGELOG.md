@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-09 — Graphics PR 8: Pets
+- **Coats** (`variants` in `pets.json`; render only):
+  - Cat: ginger, grey tabby (with stripes), black and white, calico (with patches).
+  - Corgi: red, tricolour (with tan cheeks).
+  - Goat: white, brown, black-headed.
+  - Seal: grey, spotted.
+  - Pelican: white, pink-tinged.
+
+  The renderer picks one from a hash of the owner's courier, the owner and the slot. It is deterministic and needs no sim change.
+- **A collar in the owner's courier colour**, with a brass tag, so you can tell whose pet it is in co-op.
+- **Idles:**
+  - Four-legged pets sit after 2.5 s (as before) and now lie down after 6 s, legs tucked.
+  - Every so often, standing or sitting, each pet sniffs the ground, or does its own trick: the cat washes, the corgi play-bows, the goat chews, the pelican stretches its wings, the seal claps.
+- **Ride points:** carried parcels sit on the pet's back and follow its bounce, or in the pelican's pouch, following its nods. They used to float at a fixed height.
+- **Baking:** pets are baked per moving part with the shared `render/bake.ts`, which `Character` now uses too. A pet draws in about 10–14 meshes instead of about 30.
+- **Tests:**
+  - `tests/pet-look.test.ts`: every kind has at least two distinct coats.
+  - A new e2e checks:
+    - pets are baked (at most 24 meshes);
+    - a carrying pet stays standing;
+    - an unloaded corgi lies down.
+
 ## 2026-12-09 — Graphics PR 7: Couriers
 The five couriers no longer read as one recoloured doll.
 - **A face for each courier** (`look.face` in `couriers.json`, drawn with `face.ts`):

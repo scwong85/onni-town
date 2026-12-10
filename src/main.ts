@@ -260,6 +260,7 @@ async function boot() {
       session, input, fps: 0,
       renderInfo: () => renderer.stats(),
       courierInfo: (id?: number) => renderer.courierInfo(id ?? session.localId),
+      petInfo: () => renderer.petInfo(),
       /** Streamed regions (M15): state per region and GPU memory. */
       regions: () => renderer.regions(),
       set onTick(f: (() => void) | null) { onTick = f; },

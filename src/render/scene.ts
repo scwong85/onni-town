@@ -31,7 +31,7 @@ import { courierDefs } from '../sim/round';
 import { PetView } from './pets';
 import { activityOf, WANDER, type Activity } from './activity';
 import { RANK_COST, RANK_NAMES } from '../save/save';
-import { parcelDefs, shopDefs, type PetKind } from '../sim/content';
+import { getPetDef, parcelDefs, shopDefs, type PetKind } from '../sim/content';
 import { districtAt } from '../sim/level';
 import { parcelRiddle, type VisitItem } from '../sim/quests';
 import type { QuestMark, VisitSpot } from '../ui/quests';
@@ -40,6 +40,7 @@ import type { QuestMark, VisitSpot } from '../ui/quests';
 export const gateRule = (rank: number): string =>
   `opens at rank ${rank} · ${RANK_NAMES[rank] ?? ''} (${RANK_COST[rank] ?? '?'} Warmth + evening test)`;
 
+const hashStr = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
 export const PLAYER_COLORS = ['#f2a65a', '#6fa8dc', '#93c47d', '#c27ba0'];
 const PLAYER_SCARVES = ['#d9506a', '#fff1dc', '#d9506a', '#fff1dc'];
 const npcOutfit = (id: string): Outfit => {
@@ -158,10 +159,24 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const petViews = new Map<number, PetView>();
   /** One view per pet: a courier may bring several (keyed by owner and slot). */
   const petKey = (owner: number, slot = 0) => owner * 8 + slot;
-  const petFor = (owner: number, slot: number, kind: PetKind) => {
-    let v = petViews.get(petKey(owner, slot));
-    if (v && v.kind !== kind) { scene.remove(v.group); v = undefined; }
-    if (!v) { v = new PetView(kit, kind, owner * 3.1 + slot * 1.7); scene.add(v.group); petViews.set(petKey(owner, slot), v); }
+  const petLooks = new Map<number, string>();
+  /**
+   * Graphics PR 8: the coat comes from a hash of the owner's courier, the owner and the slot (deterministic, no sim
+   * change), and the collar is in the owner's courier colour.
+   */
+  const petFor = (owner: number, slot: number, kind: PetKind, courier = '') => {
+    const key = petKey(owner, slot), look = `${kind}|${courier}`;
+    let v = petViews.get(key);
+    if (v && petLooks.get(key) !== look) { scene.remove(v.group); v = undefined; }
+    if (!v) {
+      const variants = getPetDef(kind).variants ?? [];
+      const coat = variants.length ? variants[hashStr(`${courier}|${owner}|${slot}|${kind}`) % variants.length]!.colors : {};
+      const collar = courierDefs.find((d) => d.id === courier)?.color ?? PLAYER_COLORS[owner % PLAYER_COLORS.length];
+      v = new PetView(kit, kind, owner * 3.1 + slot * 1.7, coat, collar);
+      scene.add(v.group);
+      petViews.set(key, v);
+      petLooks.set(key, look);
+    }
     return v;
   };
   // The corgi's nose: an arrow on the ground toward whoever its parcel is for.
@@ -332,6 +347,14 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       portraitCache ??= renderPortraits(renderer, kit, opts.assets, courierDefs.map((d) => ({ id: d.id, outfit: lookOutfit(0, undefined, d.id) })));
       return portraitCache;
     },
+    /** Graphics PR 8 (E2E hook): each shown pet's kind, idle, mesh count and where it stands. */
+    petInfo() {
+      return [...petViews.values()].filter((v) => v.group.visible).map((v) => {
+        let meshes = 0;
+        v.group.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
+        return { kind: v.kind, idle: v.idle, meshes, pos: { x: v.group.position.x, y: v.group.position.y, z: v.group.position.z } };
+      });
+    },
     /** Graphics PR 7 (E2E hook): a courier's face on show and how many meshes draw for them. */
     courierInfo(id: number) {
       const c = characters.get(id);
@@ -441,7 +464,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       sniff.visible = false;
       for (const pet of state.pets ?? []) {
         const slot = pet.slot ?? 0;
-        const v = petFor(pet.owner, slot, pet.kind);
+        const v = petFor(pet.owner, slot, pet.kind, state.players.find((p) => p.id === pet.owner)?.courier ?? '');
         v.group.visible = true;
         const loaded = state.parcels.some((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
         v.update(pet.pos, pet.facing, pet.moving, loaded, dt, time);
@@ -681,7 +704,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           // Stacked on its back (the corgi carries two), in its beak for the pelican, on a little sledge for the goat.
           const k = state.parcels.filter((x) => x.pet && !x.delivered && keeperOf(x) === keeperOf(pr) && (x.petSlot ?? 0) === (pr.petSlot ?? 0) && x.uid < pr.uid).length;
           const duo = isHeavy(pr.defId); // the goat pulls heavy and two-person parcels behind it
-          mesh.position.set(g.group.position.x, g.group.position.y + (duo ? 0.35 : g.kind === 'pelican' ? 0.75 : 0.62 + k * 0.32), g.group.position.z);
+          // Graphics PR 8: on the pet's own ride point, which follows its bounce (and the pelican's nods).
+          if (duo) mesh.position.set(g.group.position.x, g.group.position.y + 0.35, g.group.position.z);
+          else g.ridePoint(k, mesh.position);
           if (duo) { mesh.position.x -= Math.sin(g.yaw) * 1.1; mesh.position.z -= Math.cos(g.yaw) * 1.1; mesh.rotation.y = g.yaw; }
           mesh.scale.setScalar(duo ? 0.7 : 0.6);
         } else if (pr.stack) {

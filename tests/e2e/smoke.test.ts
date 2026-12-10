@@ -1853,3 +1853,47 @@ describe('Graphics PR 7: couriers', () => {
     await page.close();
   });
 });
+
+describe('Graphics PR 8: pets', () => {
+  const save = {
+    version: 6, name: 'Onni', rank: 3, rankTest: false, warmth: 0, coins: 0, friendship: {},
+    cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: ['corgi', 'seal'], along: ['corgi', 'seal'] },
+    town: { restored: [], day: 3, lateMail: [] }, stats: { days: 3, deliveries: 0, stars: 0 },
+  };
+
+  it('pets are baked, carry parcels on their backs, and lie down after standing a while', async () => {
+    const { page, errors } = await open(`${BASE}?seed=21&day=900&weather=clear&mode=endless`);
+    await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), save);
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    await page.waitForTimeout(600);
+    const pets = await page.evaluate(() => (window as any).__onni.petInfo());
+    expect(pets.map((p: any) => p.kind).sort()).toEqual(['corgi', 'seal']);
+    // Baked: about one mesh and one outline per moving part (the collar and coat bake in).
+    for (const p of pets) expect(p.meshes, p.kind).toBeLessThanOrEqual(24);
+    // Two parcels on the corgi ride on its back, one above the other.
+    await page.evaluate(() => {
+      const s = (window as any).__onni.world.state;
+      const free = s.parcels.filter((q: any) => !q.delivered && q.holder === null && !q.bag && !q.pet && !q.cart && !['sofa', 'wedding_cake', 'cello', 'telescope'].includes(q.defId));
+      for (const q of free.slice(0, 2)) { q.pet = true; q.petOf = 0; q.petSlot = 0; }
+    });
+    await page.waitForTimeout(8000);
+    const after = await page.evaluate(() => (window as any).__onni.petInfo());
+    const corgi = after.find((p: any) => p.kind === 'corgi');
+    // A carrying corgi stays standing; the seal (nothing on it) keeps to its own idles.
+    expect(['stand', 'sniff', 'bow', 'walk']).toContain(corgi.idle);
+    const seal = after.find((p: any) => p.kind === 'seal');
+    expect(['stand', 'sniff', 'clap', 'walk']).toContain(seal.idle);
+    await snap(page, '50-pets');
+    // Unloaded and left alone, the corgi lies down.
+    await page.evaluate(() => { for (const q of (window as any).__onni.world.state.parcels) if (q.pet) { q.pet = false; q.petOf = undefined; } });
+    let lay = false;
+    for (let k = 0; k < 20 && !lay; k++) { await page.waitForTimeout(500); lay = (await page.evaluate(() => (window as any).__onni.petInfo())).some((p: any) => p.kind === 'corgi' && p.idle === 'lie'); }
+    expect(lay).toBe(true);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
