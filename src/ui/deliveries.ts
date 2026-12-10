@@ -58,6 +58,8 @@ export class DeliveryList {
     this.root.id = 'deliveries';
     this.edges.id = 'edge-arrows';
     document.body.append(this.root, this.edges);
+    // A finger on the open drawer keeps it open (it closes itself after OPEN_MS untouched).
+    this.root.addEventListener('pointerdown', () => { if (this.open) this.openUntil = performance.now() + DeliveryList.OPEN_MS; });
     // ✕ on a row: give that parcel back to its sender (play test after M15).
     this.root.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('[data-toggle]')) { this.setOpen(!this.open); return; }

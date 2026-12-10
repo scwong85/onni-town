@@ -712,8 +712,15 @@ describe('M8–M10: depth, growth and mobile', () => {
       // A locator, not an element handle: the drawer redraws as distances change, and a handle can go stale.
       const row = page.locator('#deliveries .row').nth(2);
       const uid = Number(await row.getAttribute('data-uid'));
-      await row.tap();
-      await page.waitForFunction((u) => (window as any).__onni.followed() === u, uid);
+      // The drawer closes itself after 5 s untouched: on a slow runner it can shut before the tap lands, so open it
+      // again and retry (a few tries, each checked).
+      let followed = false;
+      for (let k = 0; k < 3 && !followed; k++) {
+        if (!(await page.isVisible('#deliveries.open .row'))) { await page.tap('#deliveries [data-toggle]'); await page.waitForSelector('#deliveries.open .row', { state: 'visible' }); }
+        await row.tap({ timeout: 5000 }).catch(() => undefined);
+        followed = await page.waitForFunction((u) => (window as any).__onni.followed() === u, uid, { timeout: 4000 }).then(() => true, () => false);
+      }
+      expect(followed).toBe(true);
       await snap(page, `41-phone-drawer-${w}`);
       expect(errors).toEqual([]);
       await phone.close();
