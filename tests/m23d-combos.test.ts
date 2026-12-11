@@ -1,13 +1,14 @@
 /**
- * M23d PR 1 and 2 (docs/plans/M23d-combos-and-close.md): combos for Ronja's, Kai's, Wilma's and Bruno's subclasses, and
- * the hybrid sets for Ronja, Wilma and Bruno. A subclass combo needs two of that subclass's own Stamps; a generalist finds it too, and the
+ * M23d PR 1–3 (docs/plans/M23d-combos-and-close.md): combos for all ten subclasses, and the hybrid sets for Ronja,
+ * Wilma and Bruno. A subclass combo needs two of that subclass's own Stamps; a generalist finds it too, and the
  * other subclass can't (its Stamps are dormant).
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getParcelDef, parcelDefs } from '../src/sim/content';
 import { planDay } from '../src/sim/dayplan';
-import { Button } from '../src/sim/input';
-import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
+import { Button, emptyInput, type InputFrame } from '../src/sim/input';
+import { createPlayer, FLOW_SLIDE, NO_MODS, SLIDE, updatePlayer, type MoveMods, type PlayerState } from '../src/sim/players';
+import { CAPSULE_CENTER_Y, initPhysics, type PlayerBody } from '../src/sim/physics';
 import { daySeed, newRun, ROUND, roundPlanOptions } from '../src/sim/round';
 import { comboDefs, combosIn, getStampDef, hybridSets, roundPerks, styleDefs } from '../src/sim/stamps';
 import { createWorld, heelSpot, keeperRoom, petFor, setCourier, teleportPlayer, TICK_RATE, type World } from '../src/sim/world';
@@ -17,7 +18,8 @@ beforeAll(async () => { await initPhysics(); });
 
 const ids = (stamps: string[]) => combosIn(stamps).map((c) => c.id);
 const NEW = ['same_day', 'curtain_call', 'big_bag', 'paper_round', 'around_the_corner', 'eagle_eye', 'flurry', 'safe_hands',
-  'round_trip', 'fetch_champion', 'heavy_herd', 'big_family', 'steady_hands', 'penthouse', 'stampede', 'moving_day'];
+  'round_trip', 'fetch_champion', 'heavy_herd', 'big_family', 'steady_hands', 'penthouse', 'stampede', 'moving_day',
+  'kingfisher', 'jet', 'flying_hand_off', 'flow_state'];
 
 describe('M23d: combos for subclasses, the data', () => {
   it('each new combo pairs two Stamps of the subclass it names, has a hint and a glyph', () => {
@@ -30,8 +32,9 @@ describe('M23d: combos for subclasses, the data', () => {
       expect(c.hint).toBeTruthy();
       expect(c.art?.glyph).toBe(`combo-${id}`);
     }
-    // The M19a combos stay general.
+    // The M19a combos stay general; every subclass has two of its own.
     expect(comboDefs.filter((c) => !c.subclass)).toHaveLength(10);
+    for (const st of styleDefs) expect(comboDefs.filter((c) => c.subclass === `${st.courier}.${st.id}`), `${st.courier}.${st.id}`).toHaveLength(2);
   });
 
   it('a generalist and the same subclass find them; the other subclass does not (dormant Stamps)', () => {
@@ -98,6 +101,50 @@ describe('M23d PR 2: Wilma\'s and Bruno\'s combos', () => {
   it('Big Family: the Fan spreads 25% wider', () => {
     expect(heelSpot(1, 1, 3, false, 1.25)[1] / heelSpot(1, 1, 3)[1]).toBeCloseTo(1.25);
     expect(heelSpot(0, 1, 3, false, 1.25)).toEqual(heelSpot(0, 1, 3));
+  });
+});
+
+describe('M23d PR 3: Siri\'s combos', () => {
+  it('the perks', () => {
+    expect(roundPerks('siri', ['dive', 'high_dive'], []).kingfisher).toBe(1);
+    expect(roundPerks('siri', ['second_dash', 'slipstream'], []).dashMul / roundPerks('siri', ['slipstream'], []).dashMul).toBeCloseTo(1.25);
+    expect(roundPerks('siri', ['long_jump', 'slide_by'], []).flyingHandOff).toBe(1);
+    expect(roundPerks('siri', ['cornering', 'steady_pace'], []).flowState).toBe(1);
+  });
+
+  // Movement on flat ground, as in m22-siri.test.ts; `wall` (x) stops her.
+  const DT = 1 / TICK_RATE;
+  const flat = (p: PlayerState, wall?: number): PlayerBody => ({
+    move(d) {
+      let x = d.x;
+      if (wall !== undefined && p.pos.x + x > wall) x = Math.max(0, wall - p.pos.x);
+      const y = Math.max(d.y, CAPSULE_CENTER_Y - p.pos.y);
+      return { movement: { x, y, z: d.z }, grounded: p.pos.y + y <= CAPSULE_CENTER_Y + 1e-6 && d.y <= 0 };
+    },
+    teleport() {}, remove() {},
+  });
+  const mods = (m: Partial<MoveMods>): MoveMods => ({ ...NO_MODS, airJump: true, dash: true, strideFill: 3, strideMax: 1, strideWalk: 0.2, ...m });
+  const step = (p: PlayerState, body: PlayerBody, m: MoveMods, f: Partial<InputFrame> = {}) => updatePlayer(p, { ...emptyInput(), ...f }, DT, body, m);
+  const runner = () => { const p = createPlayer(0, { x: 0, y: CAPSULE_CENTER_Y, z: 0 }); p.grounded = true; p.mode = 'grounded'; return p; };
+
+  it('Flow State: running into a wall at full momentum keeps half while she holds a direction', () => {
+    for (const flow of [false, true]) {
+      const p = runner(), body = flat(p, 25), m = mods({ flow });
+      for (let i = 0; i < 3.5 * TICK_RATE; i++) step(p, body, m, { moveX: 1 });
+      expect(p.stride).toBe(1);
+      for (let i = 0; i < 2 * TICK_RATE; i++) step(p, body, m, { moveX: 1 });
+      expect(p.pos.x).toBeCloseTo(25, 0);
+      expect(p.stride, `flow ${flow}`).toBe(flow ? 0.5 : 0);
+    }
+  });
+
+  it('Flow State: the power slide lasts 50% longer', () => {
+    for (const flow of [false, true]) {
+      const p = runner(), body = flat(p), m = mods({ flow, slide: true });
+      for (let i = 0; i < 3.5 * TICK_RATE; i++) step(p, body, m, { moveZ: 1 });
+      step(p, body, m, { moveZ: 1, buttons: Button.SLED });
+      expect(p.slide).toBeCloseTo(SLIDE.time * (flow ? FLOW_SLIDE : 1), 1);
+    }
   });
 });
 

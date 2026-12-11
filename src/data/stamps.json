@@ -5003,6 +5003,90 @@
       "art": {
         "glyph": "combo-moving_day"
       }
+    },
+    {
+      "id": "kingfisher",
+      "name": "Kingfisher",
+      "needs": [
+        "dive",
+        "high_dive"
+      ],
+      "subclass": "siri.a",
+      "blurb": "Dive + High Dive: a dive drop-off from 4 m or more above gives back an air jump.",
+      "hint": "Two Stamps for a bird that fishes from on high.",
+      "effects": [
+        {
+          "stat": "kingfisher",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-kingfisher"
+      }
+    },
+    {
+      "id": "jet",
+      "name": "Jet",
+      "needs": [
+        "second_dash",
+        "slipstream"
+      ],
+      "subclass": "siri.a",
+      "blurb": "Second Dash + Slipstream: the gale dash is 25% faster again, and goes further with it.",
+      "hint": "Two Stamps for dashing through the sky.",
+      "effects": [
+        {
+          "stat": "dashMul",
+          "op": "mul",
+          "value": 1.25
+        }
+      ],
+      "art": {
+        "glyph": "combo-jet"
+      }
+    },
+    {
+      "id": "flying_hand_off",
+      "name": "Flying Hand-off",
+      "needs": [
+        "long_jump",
+        "slide_by"
+      ],
+      "subclass": "siri.b",
+      "blurb": "Long Jump + Slide-by: a delivery made in the middle of a long jump gets +1 star.",
+      "hint": "Two Stamps for handing over without touching the ground.",
+      "effects": [
+        {
+          "stat": "flyingHandOff",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-flying_hand_off"
+      }
+    },
+    {
+      "id": "flow_state",
+      "name": "Flow State",
+      "needs": [
+        "cornering",
+        "steady_pace"
+      ],
+      "subclass": "siri.b",
+      "blurb": "Cornering + Steady Pace: the power slide lasts 50% longer, and momentum never drops below half while you hold a direction.",
+      "hint": "Two Stamps for a run that never stops.",
+      "effects": [
+        {
+          "stat": "flowState",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-flow_state"
+      }
     }
   ],
   "locks": {

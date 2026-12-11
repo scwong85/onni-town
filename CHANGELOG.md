@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-11 — M23d, PR 3: combos for Siri's subclasses
+- **The 4 new combos.** Every subclass now has its two combos (20 in all, with the 10 general ones from M19a).
+
+  | Subclass | Combo | Needs | Effect |
+  |---|---|---|---|
+  | Sky Courier | Kingfisher | Dive + High Dive | A dive drop-off from 4 m or more above gives back an air jump. |
+  | Sky Courier | Jet | Second Dash + Slipstream | The gale dash is 25% faster again, and goes further with it. |
+  | Sprinter | Flying Hand-off | Long Jump + Slide-by | A delivery made in the middle of a long jump gets +1 star. |
+  | Sprinter | Flow State | Cornering + Steady Pace | The power slide lasts 50% longer, and momentum never drops below half while you hold a direction. |
+
+- **Art:** 4 combo glyphs. All 20 combo glyphs are now drawn: each PR drew its own, so nothing was left for this one.
+- **Tests:** `tests/m23d-combos.test.ts`, now 15. Flow State is tested on the movement code. A data test checks that every subclass has exactly two combos. No save or protocol change.
+
 ## 2026-12-11 — M23d, PR 2: combos for Wilma's and Bruno's subclasses
 - **The 8 new combos:**
 

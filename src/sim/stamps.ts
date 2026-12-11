@@ -261,6 +261,7 @@ export interface Perks {
   /** M23d combos and hybrid sets. */
   sameDay: number; encoreFrom: number; slotReach: number; paperRound: number; bankStar: number; bullseyeMin: number; crowsNestMin: number; juggleSecs: number; mendCatch: number;
   relayReach: number; formationBoost: number; heavyHerd: number; fetchChampion: number; braceCd: number; penthouse: number; movingDay: number; ramFar: number;
+  kingfisher: number; flyingHandOff: number; flowState: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
@@ -280,7 +281,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   heavyThrow: 0, postSlot: 0, fetchThrow: 0, heave: 0, dropThrow: 0,
   onTimeChain: 0, dueChain: 0, bagWeight: 0, airMailMin: 0, longShotMin: 0, longShotLink: 0, aim: 0, noRunThrow: 0, inTheZone: 0, juggle: 0, throwStreak: 0, streakHeal: 0, noLook: 0, hotHands: 0, quarterback: 0, soar: 0, pullOut: 0, airChainAdd: 0, slide: 0, express: 0, expressRefill: 0, expressAll: 0, satchelMax: 0, stopwatch: 0, makeWay: 0, photoFinish: 0, route: 0, noChain: 0, slotPair: 0, routeDouble: 0, postcode: 0, sortingOffice: 0, rainOrShine: 0, ownTip: 1, noSend: 0, hardLanding: 0, airRefreshAll: 0, pouch: 0, streetRun: 0, handOff: 0, secondWind: 0, rushSlot: 0, theRound: 0, sealPouch: 0, runHeal: 0, sway: 1, bargeTime: 0, topOff: 0, dumbwaiter: 0, skyscraper: 0, bargeKnock: 0, wreckingBall: 0, chargeGrip: 0, clearTheWay: 0, steadyAim: 0, bankShot: 0, crowsNest: 0, shotPut: 0, juggler: 0, rapidFire: 0, heaveHo: 0, petJobs: 0, longLeash: 0, recall: 0, relay: 0, courierDogs: 0, errandFast: 0, tossLead: 0, crook: 0, petBackWarmth: 0, heelChain: 0, formation: 0, herdHandOver: 0, herdJobs: 0, noFetch: 0, wideBerth: 0, lostLamb: 0, piedPiper: 0, dispatch: 0, busyKennel: 0, noPetJobs: 0, kennelClub: 0, nightShift: 0, headOffice: 0, balance: 0, stackDumbwaiter: 0, steadyStar: 0, lowCentre: 0, crateStacker: 0, leaningTower: 0, ram: 0, ramDeliver: 0, roadWorks: 0, juggernaut: 0,
   sameDay: 0, encoreFrom: 2, slotReach: 0, paperRound: 0, bankStar: 0, bullseyeMin: 8, crowsNestMin: 3, juggleSecs: 1.5, mendCatch: 0,
-  relayReach: 2.5, formationBoost: 1, heavyHerd: 0, fetchChampion: 0, braceCd: 4, penthouse: 0, movingDay: 0, ramFar: 1,
+  relayReach: 2.5, formationBoost: 1, heavyHerd: 0, fetchChampion: 0, braceCd: 4, penthouse: 0, movingDay: 0, ramFar: 1, kingfisher: 0, flyingHandOff: 0, flowState: 0,
 };
 
 /**
