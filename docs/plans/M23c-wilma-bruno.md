@@ -35,7 +35,7 @@ The M23 brainstorm gave several ranks the same effect as a Stamp that M22 alread
   - Pick a sender pin (stick and Interact, mouse click, or a tap); the next idle pet takes the job.
   - The pet runs to the sender, takes one of their parcels, carries it to the recipient and runs home: a **full errand**, pickup included.
   - Each pet holds one job at a time. Picking another pin gives it to the next idle pet. Close the board with Send or Back.
-- **The clock doesn't stop** while the board is open (she stands still), so it is a quick choice, not a pause. In co-op, only she sees it.
+- **The board pauses solo play**, like a Stamp offer. In co-op, Wilma is "on a break" while it's open (the M23a rule): her chain waits, the others play on. Only she sees it.
 - **What a pet can take:** what it could carry today (its kind's size limit). A pin a pet can't serve is greyed out.
 - **Feedback:**
   - Each pin shows the pet's icon once it is assigned.
@@ -53,19 +53,27 @@ The M23 brainstorm gave several ranks the same effect as a Stamp that M22 alread
 |---|---|
 | **Fantasy** | A parade through town: the herd *is* the delivery |
 | **Verb** | **Formation** (below) |
-| **Rank I (3)** | Formation, and **every pet hands over** what it carries as it passes its recipient (Toss to the Lead for all pets). +1 Warmth on every parcel carried to its door on a pet's back (today's bonus). |
+| **Rank I (3)** | Formation, and **every pet hands over** what it carries as it passes its recipient. +1 Warmth on every parcel carried to its door on a pet's back (today's bonus). |
 | **Rank II (5)** | The chain lasts 1 s longer for every pet at heel (today's capstone, now a plain effect) |
 | **Rank III (7)** | **Pet jobs ×2** for every pet at heel. In co-op, the herd's jobs also work for teammates within 5 m. *(The brainstorm's III was the co-op half alone, which does nothing solo.)* |
 | **Restriction** | **No Send and no Fetch!** The herd never leaves her. (Today's cost is "no Send"; Fetch! goes too.) |
 
 ### Formation
-- **Send cycles** the formation: **Line** → **Fan** → **Ring**.
-  - **Line:** pets follow in single file behind her (narrow streets, bridges).
-  - **Fan:** pets spread out to 3 m on each side (wide streets: more recipients passed).
-  - **Ring:** pets circle her at 1.5 m (crowds: walkers keep off).
-- **The lead** is the pet at the front of the formation (Line: first in the file; Fan: the middle one; Ring: the one ahead). Today's "Send picks the lead" goes, since Send now cycles.
-- **Handing over:** a pet hands its parcel to a recipient within 1.5 m of where it walks. Fan's spread is what makes it strong.
-- **Feedback:** a small formation icon by the pet row, and a faint shape on the ground under the herd for a second after switching.
+- **Tap Send** cycles the formation: **Line** → **Fan** → **Ring**. Each changes where the pets walk, and so what the herd does:
+
+| Formation | Where the pets walk | What it gives |
+|---|---|---|
+| **Line** | Single file behind her, the lead first | The herd keeps up anywhere: no pet snags on a prop, a bridge or a doorway, and none is left behind on stairs. Hand-over reach 1.5 m from each pet. |
+| **Fan** | Spread out to 3 m on each side, the lead in the middle | **Sweeps a street:** a pet hands over to a recipient within 1.5 m of where *it* walks, so Fan reaches recipients on both pavements while she walks the middle. |
+| **Ring** | Circling her at 1.5 m, the lead ahead | **A moving fence:** walkers and crowds keep off (she walks through a crowd without slowing), and hot and cold parcels on the pets drift 40% slower. |
+
+- **Hold Send** (0.3 s) picks the next **lead**, as Send does for a Shepherd today. The new lead moves to the front of the formation.
+- **What the lead does** (it exists today and stays):
+  - **Its job counts double.** Every pet at heel does a job by its kind: the corgi lends reach, the goat keeps parcels warm, the pelican stretches the chain, the cat stretches due times, the seal carries heavy for her. The lead does it twice as well (rank III doubles every pet's job, so the lead's ×2 becomes ×4).
+  - **Picking the lead is picking the job you need right now:** the cat before a due delivery, the goat with a pie, the pelican to stretch a chain.
+  - Shepherd's Crook (rare) already makes every pet work as well as the lead.
+- **Handing over:** at rank I every pet hands over what it carries when it walks within 1.5 m of the recipient (today only the lead does, with the Toss to the Lead Stamp, which then gives +1 Warmth on a lead hand-over instead, so it isn't wasted).
+- **Feedback:** a formation icon by the pet row with the lead's portrait, and a faint shape on the ground under the herd for a second after switching.
 
 ### New Shepherd Stamps
 - **Wide Berth** (c): Fan reaches 4 m. *(The brainstorm's "Sheepdog" is renamed: Sheepdog Trials exists.)*
@@ -107,7 +115,7 @@ Today's capstone, "your stack never sways", **goes**: it would switch the verb o
 | **Rank I (3)** | The Ram. Walk 5% faster (today's bonus). |
 | **Rank II (5)** | At full charge, nothing slips (snow, rain) (today's capstone, now a plain effect) |
 | **Rank III (7)** | A Ram that ends at a recipient's door **delivers** what he carries, heavy and two-person parcels too, with +1 star. *(The brainstorm's "ram delivery +1 star" without the delivery overlapped Wrecking Ball.)* |
-| **Restriction** | **No stack:** he carries one thing, in his hands. (Today's cost is stack −1 and a hit at full charge knocks the top off.) |
+| **Restriction** | **A stack of 1:** one parcel on the one in his hands, two in all. (Today's cost is stack −1 and a hit at full charge knocks the top off; the knock-off stays.) |
 
 ### The Ram
 - **The charge** builds as the barge does today: walk straight for 1.5 s (Battering Ram: 1 s).
@@ -132,11 +140,11 @@ Today's capstone, "your stack never sways", **goes**: it would switch the verb o
   - Dispatcher: `dispatch`, `busyKennel`, `kennelClub`, `nightShift`, `headOffice`.
   - Shepherd: `formation`, `herdHandOver`, `herdJobs`, `noFetch`, `wideBerth`, `lostLamb`, `piedPiper`.
   - Tower: `balance`, `stackDumbwaiter`, `steadyStar`, `noBarge`, `noHeave`, `lowCentre`, `crateStacker`, `leaningTower`.
-  - Bulldozer: `ram`, `ramDeliver`, `stackMax`, `steamroller`, `roadWorks`, `juggernaut`.
+  - Bulldozer: `ram`, `ramDeliver`, `stackMax` (1), `steamroller`, `roadWorks`, `juggernaut`.
 - **Pet fields:** `job?: { senderId, uid? }` for a dispatched pickup.
-- **Player fields:** `formation` (0–2), `sway` becomes signed, `braceUntil`, `ramUntil`, `heelFollowers` (Pied Piper).
+- **Player fields:** `formation` (0–2, the lead stays `lead`), `sway` becomes signed, `braceUntil`, `ramUntil`, `heelFollowers` (Pied Piper).
 - **Sim:**
-  - The Send edge in `world.ts`: tap → send pet (Wilma generalist), hold → board (Dispatcher); Formation cycle (Shepherd); brace (Tower); Ram (Bulldozer).
+  - The Send edge in `world.ts`: tap → send pet (Wilma generalist), hold → board (Dispatcher); tap → formation, hold → lead (Shepherd); brace (Tower); Ram (Bulldozer).
   - Dispatch is an input with a target (the sender's id), as Return and Snack are. The board itself is UI.
   - Pet AI gains a "go to sender, take, deliver" errand (the delivery half exists).
   - Formation sets each pet's heel offset; the hand-over check runs for every pet at heel.
@@ -149,7 +157,7 @@ Today's capstone, "your stack never sways", **goes**: it would switch the verb o
 - **HUD:** the pet row shows jobs (Dispatcher) or the formation (Shepherd); the balance meter (Tower); the charge ring flashes when the Ram is ready.
 - **World:** pets in formation; the ground shape on a switch; the balance needle over Bruno; the Ram's dust and break effects.
 - **Touch:** the Send button's icon follows the verb (paw, board, formation, brace, ram); a long press opens the board.
-- **Prompts:** "Send: Fan", "Hold Send: Dispatch board", "Send: brace", "Send: Ram!".
+- **Prompts:** "Send: Fan · hold: lead", "Hold Send: Dispatch board", "Send: brace", "Send: Ram!".
 
 ## 8. Tests
 - **Vitest `tests/m23-wilma.test.ts` and `tests/m23-bruno.test.ts`:** each verb, each rank, each restriction and the 12 new Stamps, in the same style as `m23-ronja`.
@@ -167,12 +175,12 @@ Today's capstone, "your stack never sways", **goes**: it would switch the verb o
 4. **PR 4, Bulldozer:** the Ram.
 5. **PR 5:** bot read-out, any tuning, docs.
 
-## 10. Questions for review
-1. **Send as the subclass button for Bruno too** (brace and Ram)? The alternative is the Sled button, which Bruno also uses for the kick-sled.
-2. **Dispatch board:** a map overlay you pick from (proposed), or simpler: a tap on Send with empty hands sends the next idle pet to the **nearest** waiting sender, no board?
-3. **Board and the clock:** the clock runs while it's open (proposed), or does it pause solo, like the Stamp offer?
-4. **Shepherd's lead:** the front pet of the formation (proposed), or keep a way to pick it (for example, hold Send)?
-5. **Tower's restriction:** no barge and no heave (proposed). Too harsh with no capstone "never sways" any more?
-6. **Bulldozer's restriction:** no stack at all (proposed, from the brainstorm), or a stack of 1?
-7. **Busy Kennel** (Dispatcher III, +1 star on her own deliveries while 3+ pets are out) and **Pet jobs ×2** (Shepherd III): OK as replacements for the brainstorm's ranks?
-8. **The Ram knocking walkers aside:** fine for a cozy game, or should walkers just step back (as Make Way)?
+## 10. Review answers (2026-12-11)
+1. **Send for Bruno too** (brace and Ram): yes.
+2. **Dispatch board:** the full map board, as planned.
+3. **Board and the clock:** it **pauses** solo (co-op: on a break). §2 updated.
+4. **Shepherd's lead:** keep picking it (hold Send). §3 now says what the lead and each formation do.
+5. **Tower's restriction** (no barge, no heave): keep.
+6. **Bulldozer:** a **stack of 1**, not none. §5 updated.
+7. **Busy Kennel and Pet jobs ×2** as the rank IIIs: OK.
+8. **The Ram knocks walkers aside:** yes.
