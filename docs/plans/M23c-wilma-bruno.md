@@ -237,3 +237,20 @@ Today's capstone, "your stack never sways", **goes**: it would switch the verb o
 - **Protocol 26:**
   - The Ram flag in bit 3 of the verbs byte.
   - The live strips after the broken list.
+
+### PR 5, read-out and tuning (2026-12-11)
+| Subclass (36 rounds a cell, typical bot) | A0 | A5 |
+|---|---|---|
+| Wilma generalist | 42% | 19% |
+| Dispatcher as built (PR 2) | 53% | 56% |
+| Dispatcher, no faster errands | 56% | 44% |
+| Dispatcher, no extra pet | 53% | 56% |
+| Dispatcher, no faster errands, pets 15% slower | 61% | 44% |
+| **Dispatcher, no faster errands, pet deliveries tip 25% less (shipped)** | **56%** | **42%** |
+| Shepherd | 25% | 25% |
+| Bruno generalist | 58% | 8% |
+| Tower | 47% | 14% |
+| Bulldozer | 56% | 8% |
+
+- **Dispatcher** is the only outlier. The tuned version is the closest to the generalist, but it is still ahead at A5. The bot dispatches every idle pet at every trip, with no thought and no pause, so this is an upper bound. Check it in a play-test.
+- **Shepherd, Tower and Bulldozer:** the bot doesn't use their verbs (it teleports). The numbers show only their passive parts, and each is within noise of the generalist. No tuning.

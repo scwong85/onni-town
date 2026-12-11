@@ -4972,7 +4972,7 @@
       "blurb": "A fleet of pets sent all over town from the Dispatch board.",
       "starter": "good_boy",
       "bonus": {
-        "blurb": "The Dispatch board: hold Send to send idle pets to waiting senders; they pick up and deliver. 1 more pet, and pets on errands trot 15% faster.",
+        "blurb": "The Dispatch board: hold Send to send idle pets to waiting senders; they pick up and deliver. 1 more pet.",
         "effects": [
           {
             "stat": "dispatch",
@@ -4983,21 +4983,21 @@
             "stat": "petSlots",
             "op": "add",
             "value": 1
-          },
-          {
-            "stat": "petSpeed",
-            "op": "mul",
-            "value": 1.15
           }
         ]
       },
       "cost": {
-        "blurb": "No pet jobs at heel: your pets are workers, not companions.",
+        "blurb": "No pet jobs at heel, and mail your pets deliver tips 25% less: your pets are workers, not companions.",
         "effects": [
           {
             "stat": "noPetJobs",
             "op": "flag",
             "value": 1
+          },
+          {
+            "stat": "errandTip",
+            "op": "add",
+            "value": -0.25
           }
         ]
       },
