@@ -849,6 +849,7 @@
       "id": "express_bag",
       "name": "Express Bag",
       "blurb": "Your chain timer is 5 s longer for each parcel in your satchel.",
+      "chain": true,
       "rarity": "uncommon",
       "tags": [
         "carry",
@@ -862,7 +863,7 @@
           "value": 5
         }
       ],
-      "style": "b",
+      "style": "a",
       "courier": "ronja",
       "requires": "satchel",
       "art": {
@@ -1090,6 +1091,74 @@
       "courier": "ronja",
       "art": {
         "glyph": "photo_finish"
+      }
+    },
+    {
+      "id": "postcode",
+      "name": "Postcode",
+      "blurb": "A Route all in one district: its last parcel gets +1 star more.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "needs": "route",
+      "effects": [
+        {
+          "stat": "postcode",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "ronja",
+      "art": {
+        "glyph": "postcode"
+      }
+    },
+    {
+      "id": "sorting_office",
+      "name": "Sorting Office",
+      "blurb": "Taking a parcel from a sender takes all their waiting parcels too, as far as your hands and satchel allow.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "sortingOffice",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "ronja",
+      "art": {
+        "glyph": "sorting_office"
+      }
+    },
+    {
+      "id": "rain_or_shine",
+      "name": "Rain or Shine",
+      "blurb": "While a Route is open, wind never pushes you and ice never slips.",
+      "rarity": "rare",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "route",
+      "effects": [
+        {
+          "stat": "rainOrShine",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "ronja",
+      "art": {
+        "glyph": "rain_or_shine"
       }
     },
     {
@@ -2164,6 +2233,7 @@
       "id": "sheepdog_trials",
       "name": "Sheepdog Trials",
       "blurb": "Your pets' own deliveries count as links of your chain.",
+      "chain": true,
       "rarity": "rare",
       "tags": [
         "social",
@@ -2256,6 +2326,7 @@
       "id": "courier_dogs",
       "name": "Courier Dogs",
       "blurb": "Your chain does not run down while a pet is out on an errand.",
+      "chain": true,
       "rarity": "rare",
       "tags": [
         "social",
@@ -3184,6 +3255,7 @@
       "id": "never_land",
       "name": "Never Land",
       "blurb": "Your chain doesn't run down while you are in the air.",
+      "chain": true,
       "rarity": "rare",
       "tags": [
         "movement"
@@ -3449,6 +3521,7 @@
       "id": "pacer",
       "name": "Pacer",
       "blurb": "Your chain doesn't run down while you run at full momentum.",
+      "chain": true,
       "rarity": "rare",
       "tags": [
         "movement"
@@ -3561,6 +3634,7 @@
       "id": "brass_bell",
       "name": "Brass Bell",
       "blurb": "The chain waits 2 s longer.",
+      "chain": true,
       "rarity": "rare",
       "tags": [],
       "scope": "personal",
@@ -3715,6 +3789,7 @@
       "id": "chain_letter",
       "name": "Chain Letter",
       "blurb": "Each link of a chain makes parcels 10% lighter (up to 50%).",
+      "chain": true,
       "rarity": "legendary",
       "tags": [
         "carry"
@@ -3755,6 +3830,7 @@
       "id": "overtime",
       "name": "Overtime",
       "blurb": "Sunset waits while your chain lasts (up to 30 s).",
+      "chain": true,
       "rarity": "legendary",
       "tags": [
         "movement"
@@ -4401,34 +4477,64 @@
       "id": "b",
       "name": "Postbag",
       "color": "#6f8f4e",
-      "blurb": "A full satchel and a planned round.",
+      "blurb": "A full bag and a planned round: the neatest route in town.",
       "starter": "pigeonholes",
       "bonus": {
-        "blurb": "Your satchel holds one more.",
+        "blurb": "Route: Send marks up to 4 parcels you carry as a Route, nearest first. In order, each gives +1 Warmth and the last +2 stars. The satchel holds 2 more, and a street run of 4 heals 1 Goodwill (once a day).",
         "effects": [
           {
+            "stat": "route",
+            "op": "add",
+            "value": 4
+          },
+          {
             "stat": "satchel",
+            "op": "add",
+            "value": 2
+          },
+          {
+            "stat": "runHeal",
             "op": "add",
             "value": 1
           }
         ]
       },
       "cost": {
-        "blurb": "You walk 2% slower for each parcel in your satchel.",
+        "blurb": "No chain: no links, no chain stars, no ×2.0. Chain Stamps are dormant.",
         "effects": [
           {
-            "stat": "bagWeight",
-            "op": "add",
-            "value": 0.02
+            "stat": "noChain",
+            "op": "flag",
+            "value": 1
           }
         ]
       },
       "capstone": {
-        "blurb": "A street run of 4 or more heals 1 Goodwill (once a day).",
+        "blurb": "Post slots work from 6 m, and a second letter in your satchel for a letterbox in reach goes in with the first.",
         "effects": [
           {
-            "stat": "runHeal",
+            "stat": "postSlot",
+            "op": "flag",
+            "value": 6
+          },
+          {
+            "stat": "slotPair",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "Routes of up to 6. A finished Route of 6 doubles the tips of your next Route.",
+        "effects": [
+          {
+            "stat": "route",
             "op": "add",
+            "value": 2
+          },
+          {
+            "stat": "routeDouble",
+            "op": "flag",
             "value": 1
           }
         ]

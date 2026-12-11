@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-11 — M23b Ronja, PR 2: Postbag and the Route
+- **Postbag (Route Carrier):**
+  - **Rank I, the Route:** Send marks what she carries (hands, then satchel; up to 4) as a Route, nearest recipient next from where she stands.
+    - Numbers show on the map (pins joined by a dotted line), in the delivery list and on the recipients' name tags.
+    - In order: +1 Warmth each, and the last gets **+2 stars**.
+    - Out of order: the Route breaks and its numbers clear, with no other penalty. Send again marks a new one (giving up the old).
+    - It comes with 2 more satchel places (replacing the old +1), and the old capstone (a street run of 4 heals 1 Goodwill).
+  - **Restriction: no chain.** No links, no chain stars, no ×2.0. This replaces "2% slower per satchel parcel".
+    - Stamps that need a chain are marked `chain` and are dormant for a Postbag and never offered to her: Express Bag, plus the shared and borrowed chain Stamps (Brass Bell, Chain Letter, Overtime, Sheepdog Trials, Courier Dogs, Never Land, Pacer).
+    - **Express Bag** moves from Postbag to Rush, since it is a chain Stamp.
+  - **Rank II:** post slots from 6 m, and a second letter in her satchel goes in with the first if its letterbox is in reach and its recipient is home.
+  - **Rank III:** Routes of up to 6; a finished Route of 6 doubles the tips of her next Route.
+  - **New Stamps:** *Postcode* (c, a Route in one district gets +1 star more at the end), *Sorting Office* (u, taking a parcel from a sender takes the rest of their waiting mail into the satchel), *Rain or Shine* (r, with a Route open, no wind and no slipping).
+- **Protocol 21:** a parcel's Route stop and owner.
+- **Balance bot:** Rush stamps what is in hand Express, Postbag marks a Route and follows it; `BAL_SUBCLASS=a|b|none` picks the subclass.
+- **Tests:** `m23-ronja.test.ts` now has 18 tests.
+
 ## 2026-12-11 — M23b Ronja, PR 1: Rush and the Express ticket
 - **Rush (Express Courier):**
   - **Rank I, the Express ticket:** Send (X / LB) stamps the parcel in her hands, or else the first in her satchel, Express.

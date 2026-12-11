@@ -159,3 +159,12 @@ Builds on `M23-subclasses.md` §5 (Ronja) and the system shipped in M23a (`M23a-
 - **Moving the ticket:** the first parcel goes back to its own due time.
 - **No separate hybrid set:** Ronja's courier set Postmistress already is her generalist set, and it switches off when she converts. A `hybrid` copy would have counted twice.
 - **Make Way and Photo Finish** need the ticket (`needs: express`), so they're only offered once she is Rush. Stopwatch works for anyone.
+
+### PR 2: Postbag
+- **Chain Stamps:** a `chain: true` field (not a tag), so tag sets don't count it. A subclass whose restriction is `noChain` sleeps them, and `usable()` keeps them out of her offers. M23a's rule ("dormant Stamps can still be offered") doesn't apply here: a chain Stamp can never work for a Postbag.
+- **Express Bag** (chain seconds per satchel parcel) was a Postbag Stamp. It moved to Rush.
+- **Marking again:** Send with a Route open gives the old one up (no bonus, no penalty) and marks a new one. This means a lost parcel can't leave a Route stuck.
+- **Whose Route:** couriers needn't be unique in a team, so each numbered parcel carries `routeOf`. A teammate delivering one of her stops breaks her Route.
+- **Slot pair:** the second letter is the first one in her satchel whose letterbox is within reach of where she threw from and whose recipient is home. "The next letter for the same letterbox" would almost never happen.
+- **Rain or Shine:** wind and slipping (grip) are what weather does to walking, so it zeroes the wind and sets full grip while a Route is open.
+- **Not tested by a unit test:** the slot pair, Postcode and Rain or Shine (the perks are checked; the effects are one-line conditions).

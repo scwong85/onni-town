@@ -55,6 +55,10 @@ export interface ParcelState {
   pouch?: boolean;
   /** M23b Ronja's Rush: stamped Express, due at `expressDue` (a fraction of the day) instead of its own time. */
   expressDue?: number;
+  /** M23b Ronja's Postbag: this parcel's stop on her Route (1, 2, …). */
+  route?: number;
+  /** Whose Route (a player id). */
+  routeOf?: number;
   /** M22 Bruno: thrown off the top of his stack (Top Off): delivered if it lands at the letterbox. */
   topOff?: boolean;
   /** M22 Kai's Bank Shot: it has bounced off a wall once in this flight. */

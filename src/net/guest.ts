@@ -210,7 +210,7 @@ export class GuestSession implements Session {
       return {
         uid, defId: info.defId, recipientId: info.recipientId,
         condition: s?.condition ?? 1, temperature: s?.temperature ?? getParcelDef(info.defId).startTemp ?? 0.5,
-        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, ...(s?.bag ? { bag: true } : {}), ...(s?.pouch ? { pouch: true } : {}), ...(s?.stack ? { stack: true } : {}), ...(s?.expressDue !== undefined ? { expressDue: s.expressDue } : {}), ...(s?.petOf !== undefined ? { petOf: s.petOf } : {}), ...(s?.petSlot ? { petSlot: s.petSlot } : {}), cart: s?.cart ?? false, withSender: s?.withSender ?? false,
+        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, ...(s?.bag ? { bag: true } : {}), ...(s?.pouch ? { pouch: true } : {}), ...(s?.stack ? { stack: true } : {}), ...(s?.expressDue !== undefined ? { expressDue: s.expressDue } : {}), ...(s?.route ? { route: s.route, routeOf: s.routeOf } : {}), ...(s?.petOf !== undefined ? { petOf: s.petOf } : {}), ...(s?.petSlot ? { petSlot: s.petSlot } : {}), cart: s?.cart ?? false, withSender: s?.withSender ?? false,
         delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === uid),
         pos: s?.pos ?? { x, y, z }, late: Boolean(info.late), forPlayer: info.forPlayer ?? -1, ...(info.streamed ? { streamed: true } : {}),
       };

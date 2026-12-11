@@ -95,6 +95,13 @@ export class PacedBot {
     if (!this.picks) return;
     for (let guard = 0; guard < 4 && this.me.drafts.length; guard++) {
       const offers = this.me.drafts[0]!.offers;
+      // M23b read-out: BAL_SUBCLASS=a|b converts to that subclass when offered; none stays a generalist.
+      const want = process.env.BAL_SUBCLASS;
+      if (want && offers.some((id) => id.includes('_sub_'))) {
+        const i = offers.findIndex((id) => id.endsWith(`_sub_${want}`));
+        this.press(i >= 0 ? [Button.PICK1, Button.PICK2, Button.PICK3][i]! : Button.SKIP);
+        continue;
+      }
       let best = 0;
       offers.forEach((id, i) => { if (this.rank(id) > this.rank(offers[best]!)) best = i; });
       this.press([Button.PICK1, Button.PICK2, Button.PICK3][best]!);
@@ -196,11 +203,14 @@ export class PacedBot {
       this.pickUp(near);
       if (this.load() === before) break;
     }
-    // Hand them over, nearest recipient first.
+    // M23b Ronja: Rush stamps what is in hand Express; Postbag marks a Route of what she carries (and follows it).
+    if (this.me.perks.express > 0 || this.me.perks.route > 0) this.press(Button.SEND);
+    // Hand them over, nearest recipient first (a Route in its order).
     for (let guard = 0; guard < 8 && this.playing; guard++) {
       const load = this.carried();
       if (!load.length) break;
-      const next = load.map((q) => ({ q, to: this.recipientPos(q.recipientId) })).sort((a, b) => dist(this.me.pos, a.to) - dist(this.me.pos, b.to))[0]!;
+      const onRoute = load.filter((q) => q.route && q.routeOf === 0).sort((a, b) => a.route! - b.route!);
+      const next = onRoute.length ? { q: onRoute[0]! } : load.map((q) => ({ q, to: this.recipientPos(q.recipientId) })).sort((a, b) => dist(this.me.pos, a.to) - dist(this.me.pos, b.to))[0]!;
       if (!this.handOver(next.q)) {
         // Can't hand it over (a closed door, a wriggler): put it down and leave it.
         this.skipped.add(next.q.uid);
