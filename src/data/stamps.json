@@ -4640,15 +4640,35 @@
       "id": "a",
       "name": "Sky Courier",
       "color": "#5aa7c9",
-      "blurb": "Stay off the ground.",
+      "blurb": "Stay off the ground: soar over the rooftops.",
       "starter": "kite_string",
       "bonus": {
-        "blurb": "Glide 15% faster.",
+        "blurb": "Soar: over a building your glide loses no height. Glide 15% faster, +1 air jump, and Dive (Sled in the air); let go of a dive for a burst (1.5x glide for 1 s).",
         "effects": [
+          {
+            "stat": "soar",
+            "op": "flag",
+            "value": 1
+          },
           {
             "stat": "glideSpeed",
             "op": "mul",
             "value": 1.15
+          },
+          {
+            "stat": "airJumps",
+            "op": "add",
+            "value": 1
+          },
+          {
+            "stat": "dive",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "pullOut",
+            "op": "flag",
+            "value": 1
           }
         ]
       },
@@ -4663,12 +4683,48 @@
         ]
       },
       "cost": {
-        "blurb": "Hard landings knock what you carry (25% damage).",
+        "blurb": "Walk 20% slower, and hard landings knock what you carry (25% damage).",
         "effects": [
+          {
+            "stat": "walk",
+            "op": "mul",
+            "value": 0.8
+          },
           {
             "stat": "hardLanding",
             "op": "add",
             "value": 0.25
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "Your chain holds while you are in the air, and a delivery in the air adds 2 s to it.",
+        "effects": [
+          {
+            "stat": "neverLand",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "airChainAdd",
+            "op": "add",
+            "value": 2
+          }
+        ]
+      },
+      "hybrid": {
+        "name": "Freerunner",
+        "blurb": "Momentum tops out 20% faster; +1 air jump.",
+        "effects": [
+          {
+            "stat": "strideWalk",
+            "op": "add",
+            "value": 0.2
+          },
+          {
+            "stat": "airJumps",
+            "op": "add",
+            "value": 1
           }
         ]
       }
@@ -4681,8 +4737,13 @@
       "blurb": "On the ground, at speed, with a jump at the end.",
       "starter": "running_start",
       "bonus": {
-        "blurb": "Momentum fills in 2 s and tops out 10% faster.",
+        "blurb": "Power slide: Sled at full momentum slides for 1 s, past walkers, handing over to anyone within 1.8 m, and keeps your momentum. Momentum fills in 2 s and tops out 10% faster.",
         "effects": [
+          {
+            "stat": "slide",
+            "op": "flag",
+            "value": 1
+          },
           {
             "stat": "strideFill",
             "op": "mul",
@@ -4696,18 +4757,38 @@
         ]
       },
       "cost": {
-        "blurb": "Glide 30% slower: you are a runner now.",
+        "blurb": "No glide and no double jump: you are a runner now.",
         "effects": [
           {
-            "stat": "glideSpeed",
-            "op": "mul",
-            "value": 0.7
+            "stat": "canGlide",
+            "op": "flag",
+            "value": 0
+          },
+          {
+            "stat": "canAirJump",
+            "op": "flag",
+            "value": 0
           }
         ]
       },
       "capstone": {
-        "blurb": "At full momentum, hot and cold parcels don't drift.",
+        "blurb": "Every jump at full momentum is a Long Jump.",
         "effects": [
+          {
+            "stat": "longJump",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "At full momentum your chain holds, and hot and cold parcels don't drift.",
+        "effects": [
+          {
+            "stat": "pacer",
+            "op": "flag",
+            "value": 1
+          },
           {
             "stat": "strideKeep",
             "op": "flag",

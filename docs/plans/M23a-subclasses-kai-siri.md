@@ -220,3 +220,9 @@ Builds on the brainstorm in `M23-subclasses.md`. The user's review so far:
 - **Aim:** `aimStart` and `aimHold` on the player; `aimPulse(ticks)` is shared with the HUD.
 - **Ricochet:** Sharpshooter holds one parcel, so the "next parcel" comes from his hands, else his satchel.
 - **Streak heal:** once a day (like Postbag's run heal), using the day's best streak.
+
+### PR 3: Siri
+- **Soar** shares Thermals' roof test (`overRoof` in `carry.ts`). A soaring glide is held just below 0 m/s, so she stays in the glide.
+- **The pull-out** ends the dive when Sled is let go in the air.
+- **The power slide** replaces the Sprinter's plain sled. It moves in sled mode, so the render shows the sled pose. The hand-over reuses Slide-by's code at 1.8 m.
+- **Rank II/III:** they reuse Long Jump, Pacer and Never Land's flags, plus the new `airChainAdd`.

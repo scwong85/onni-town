@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-11 — M23a Subclasses, PR 3: Siri's Sky Courier and Sprinter
+- **Sky Courier (Soar):**
+  - **Rank I:**
+    - **Soar:** over a building, her glide loses no height.
+    - Glide 15% faster and +1 air jump.
+    - **Dive** is built in (Sled in the air). Letting go of a dive **pulls out with a burst**: 1.5× glide speed for 1 s.
+  - **Restriction:** walk 20% slower, and hard landings knock what she carries (25% damage).
+  - **Rank II:** any delivery in the air gives back the dash and double jump (as before).
+  - **Rank III:** the chain holds while she is in the air, and a delivery in the air adds 2 s to it.
+  - **Generalist hybrid set "Freerunner" (2+2):** momentum tops out 20% faster, and +1 air jump.
+- **Sprinter (Flow):**
+  - **Rank I, the power slide:** Sled at full momentum slides for 1 s.
+    - It passes through walkers and hands over to a recipient within 1.8 m.
+    - It keeps her momentum, then waits 1.5 s before the next slide.
+    - It comes with the old bonus: momentum fills in 2 s and tops out 10% faster.
+  - **Restriction:** no glide and no double jump. This replaces "glide 30% slower".
+  - **Rank II:** every jump at full momentum is a Long Jump.
+  - **Rank III:** at full momentum her chain holds, and hot and cold parcels don't drift.
+- **Protocol 19:** the pull-out burst and the slide timers, for guest prediction.
+- **Tests:** new `m23-siri.test.ts` (8 tests).
+
 ## 2026-12-11 — M23a Subclasses, PR 2: Kai's Sharpshooter and Strongarm
 - **Sharpshooter (Aim):**
   - **Rank I:**

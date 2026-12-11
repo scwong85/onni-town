@@ -530,7 +530,9 @@ export class Hud {
           : perks.postSlot && free && slotsIn(held.defId) ? ` · <b class="own">Post slot</b>: ${home ? `throw it into ${npc.name}'s letterbox` : `${npc.name} is out; their letterbox waits at home`}`
           : perks.fetchThrow && free && petTakes(held.defId, true) ? ` · <b class="own">Fetch!</b>: throw it to a pet and it sets off`
           : perks.stack > 0 && stackedBy(state, localId) > 0 ? ` · <b class="own">${stackedBy(state, localId)} stacked on top</b>${perks.topOff ? ` · ${glyph(device, 'throw')} throws the top one (Top Off)` : ''}${perks.dumbwaiter ? ' · walk past its recipient to hand the top one over' : ''}`
-          : perks.heave && free ? ` · <b class="own">Heave</b>: throw it over a fence or canal; it lands unharmed` : '') + aimTip;
+          : perks.heave && free ? ` · <b class="own">Heave</b>: throw it over a fence or canal; it lands unharmed` : '') + aimTip +
+          // Sprinter (M23a): at full momentum Sled is a power slide that hands over on the way past.
+          (perks.slide && free && (p.stride ?? 0) >= 1 && p.mode === 'grounded' ? ` · <b class="own">Power slide</b> (Sled) past ${npc.name}` : '');
         html = `${getParcelDef(held.defId).name}${dueTxt} for ${forWhom}${secret}<br><span class="muted">${how}${own}${ask}</span>`;
       }
       else if (p.boosting) html = 'Boosting: a friend can jump from here';

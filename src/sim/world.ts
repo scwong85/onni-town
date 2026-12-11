@@ -363,6 +363,8 @@ export function townNow(level: Level, plan: DayPlan | null, seconds: number, day
 
 /** Within this distance of their parcel, a sender hands it over in person. */
 export const HANDOVER_RADIUS = 3;
+/** M23a Sprinter: how close a power slide passes a recipient to hand over. */
+export const SLIDE_REACH = 1.8;
 /** M22 Bruno's Dumbwaiter: how close he passes a recipient to hand over the stack's top. */
 export const DUMBWAITER_REACH = 1.8;
 /** M22 Siri: how close (horizontally) a running drop must pass (her plain drop-off: about 3 m); Dive Bomb's height (m); Second Gear's momentum for its star. */
@@ -440,6 +442,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // Barge (M22 Bruno): at full charge crowds part, and with Bulldozer's capstone nothing slips.
     const charged = p.perks.bargeTime > 0 && p.charge >= 1;
     if (charged) { mods.push = { x: 0, z: 0 }; mods.solid = []; if (p.perks.chargeGrip) mods.grip = 1; }
+    // Power slide (M23a Sprinter): she slides past walkers.
+    if (p.slide > 0) { mods.push = { x: 0, z: 0 }; mods.solid = []; }
     if (charged && playing && !locked) smash(world, p);
     updatePlayer(p, locked ? emptyInput(s.tick) : raw, dt, world.bodies[i]!, mods);
     if (playing && !locked) bargeAndSway(world, p, raw, dt, charged);
@@ -494,11 +498,11 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       const at = q ? now.posOf(q.recipientId) : undefined;
       if (q && at && Math.hypot(at.x - p.pos.x, at.z - p.pos.z) <= DUMBWAITER_REACH && Math.abs(at.y - (p.pos.y - CAPSULE_CENTER_Y)) < 1.5) deliver(world, p, q, q.recipientId, now, 'pass');
     }
-    // Slide-by (M22 Siri): at full momentum she hands over what she carries as she runs past.
-    if (p.perks.slideBy && !p.scene && p.grounded && p.stride >= 1) {
+    // Slide-by (M22 Siri): at full momentum she hands over what she carries as she runs past. A power slide (M23a) too.
+    if ((p.perks.slideBy || p.slide > 0) && !p.scene && p.grounded && (p.stride >= 1 || p.slide > 0)) {
       const q = s.parcels.find((x) => x.holder === p.id && x.holder2 === null && !x.delivered && !x.cart && !x.bag && s.plan.parcels[x.uid]);
       const at = q ? now.posOf(q.recipientId) : undefined;
-      if (q && at && Math.hypot(at.x - p.pos.x, at.z - p.pos.z) <= DUMBWAITER_REACH && Math.abs(at.y - (p.pos.y - CAPSULE_CENTER_Y)) < 1.5) deliver(world, p, q, q.recipientId, now, 'pass');
+      if (q && at && Math.hypot(at.x - p.pos.x, at.z - p.pos.z) <= (p.slide > 0 ? SLIDE_REACH : DUMBWAITER_REACH) && Math.abs(at.y - (p.pos.y - CAPSULE_CENTER_Y)) < 1.5) deliver(world, p, q, q.recipientId, now, 'pass');
     }
     if (!throwHeld || !throwable) { p.throwCharge = 0; p.aimHold = 0; p.aimStart = -1; }
 
@@ -1560,6 +1564,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
     // Rush (M22 Ronja): on-time due mail stretches the chain.
     if (onTime && k.dueChain) p.chainWindow += k.dueChain;
     p.chainEnds = s.tick + Math.round(p.chainWindow * TICK_RATE);
+    // Sky Courier's rank III (M23a): a delivery in the air adds to the chain.
+    if (k.airChainAdd && inAir) p.chainEnds += Math.round(k.airChainAdd * TICK_RATE);
   }
   // Sky Courier's capstone (M22 Siri): any delivery in the air gives back the dash and double jump.
   if (k.airRefreshAll && via !== 'pet' && inAir) refreshAir(p);
