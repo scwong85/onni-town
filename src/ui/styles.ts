@@ -36,6 +36,9 @@ const CSS = `
 #settings-panel b { display:block; margin-bottom:4px; }
 #charge { left:50%; bottom:140px; transform:translateX(-50%); width:160px; height:10px; background:var(--card); border-radius:6px; overflow:hidden; z-index:10; display:none; }
 #charge i { display:block; height:100%; background:var(--hot); }
+#charge.aiming { outline:2px solid var(--ink, #333); }
+#charge.aiming i { background:var(--cool, #3b7dd9); }
+#charge.perfect i { background:#f5c542; box-shadow:0 0 8px #f5c542; }
 #thermo { right:16px; top:156px; background:var(--card); padding:6px 12px; border-radius:10px; font-size:14px; z-index:10; display:none; }
 #thermo .bar { display:inline-block; width:70px; height:8px; background:#33415c33; border-radius:4px; vertical-align:middle; margin-left:6px; overflow:hidden; }
 #thermo .bar i { display:block; height:100%; background:#e08a3c; }
@@ -189,6 +192,11 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 .screen .stamp .own-tag, .screen .item .own-tag { color:var(--courier,var(--hot)); font-weight:700; font-size:11px; }
 .style-tag { display:inline-block; padding:0 6px; border-radius:8px; background:var(--style); color:#fff; font-weight:700; font-size:10px; line-height:16px; vertical-align:middle; }
 .syn.style { border-left:4px solid var(--style); }
+.shop .item.dormant { opacity:.55; }
+.chip.dormant { opacity:.45; filter:grayscale(1); text-decoration:line-through; }
+#draft .stamp.subclass { width:min(260px, 44vw); border-top-color:var(--style); text-align:left; }
+.terms { font-size:12px; line-height:1.35; margin-top:6px; } .terms > div { margin-top:4px; } .terms .gain > div { margin-top:2px; }
+.subclass-panel { border-left:4px solid var(--style, var(--accent)); padding:6px 10px; margin:8px 0; background:var(--card); border-radius:10px; }
 .style-note { font-size:11px; line-height:1.3; margin-top:4px; padding:2px 6px; border-left:3px solid var(--style); text-align:left; }
 .screen .shop .item .blurb { display:block; font-size:12px; opacity:.7; }
 .screen .stamp .n { font-weight:700; font-size:15px; } .screen .stamp .kind { font-size:11px; text-transform:uppercase; letter-spacing:1px; }

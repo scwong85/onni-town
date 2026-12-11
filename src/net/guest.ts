@@ -142,6 +142,7 @@ export class GuestSession implements Session {
         else if (e.type === 'sunset') this.ended = true;
         else if (e.type === 'shared') this.shared.push(e.stampId);
         else if (e.type === 'draft' && e.playerId === this.localId) this.drafts.push({ round: e.round, offers: [...e.offers] });
+        else if (e.type === 'skip' && e.playerId === this.localId) this.drafts.shift();
         else if (e.type === 'stamp') {
           const list = this.stamps.get(e.playerId) ?? [];
           if (!list.includes(e.stampId)) list.push(e.stampId);
@@ -172,7 +173,7 @@ export class GuestSession implements Session {
     if (this.phase !== 'playing' || !this.predictor || this.hostId === null || !this.plan) return;
     const seq = ++this.seq;
     const frame = { ...sample(seq), tick: seq };
-    const locked = this.lastSelf?.scene != null || (this.lastSelf?.ride ?? 0) > 0;
+    const locked = this.lastSelf?.scene != null || (this.lastSelf?.ride ?? 0) > 0 || (Boolean(this.plan?.round) && this.drafts.length > 0); // M23: a pick or an offer open (rounds)
     // Same movement rules as the host, from the latest snapshot (partner positions are one trip old).
     const latest = this.interp.latest;
     const perks = perksFor([...(this.stamps.get(this.localId) ?? []), ...this.shared], this.rank, this.profile.gear ?? []);
@@ -209,7 +210,7 @@ export class GuestSession implements Session {
       return {
         uid, defId: info.defId, recipientId: info.recipientId,
         condition: s?.condition ?? 1, temperature: s?.temperature ?? getParcelDef(info.defId).startTemp ?? 0.5,
-        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, ...(s?.bag ? { bag: true } : {}), ...(s?.pouch ? { pouch: true } : {}), ...(s?.petOf !== undefined ? { petOf: s.petOf } : {}), ...(s?.petSlot ? { petSlot: s.petSlot } : {}), cart: s?.cart ?? false, withSender: s?.withSender ?? false,
+        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, ...(s?.bag ? { bag: true } : {}), ...(s?.pouch ? { pouch: true } : {}), ...(s?.stack ? { stack: true } : {}), ...(s?.petOf !== undefined ? { petOf: s.petOf } : {}), ...(s?.petSlot ? { petSlot: s.petSlot } : {}), cart: s?.cart ?? false, withSender: s?.withSender ?? false,
         delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === uid),
         pos: s?.pos ?? { x, y, z }, late: Boolean(info.late), forPlayer: info.forPlayer ?? -1, ...(info.streamed ? { streamed: true } : {}),
       };
@@ -232,7 +233,7 @@ export class GuestSession implements Session {
           facing: local && pr ? pr.state.facing : p.facing,
           mode: local && pr ? pr.state.mode : p.mode,
           scene: local ? (this.lastSelf?.scene ?? null) : p.scene,
-          boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, sway: p.sway ?? 0, charge: p.charge ?? 0, lead: p.lead ?? 0, stride: p.stride ?? 0, ...extra(p.id),
+          boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, sway: p.sway ?? 0, charge: p.charge ?? 0, lead: p.lead ?? 0, stride: p.stride ?? 0, aimStart: p.aiming ? 0 : -1, streak: p.streak ?? 0, ...extra(p.id),
         });
         positions.push(local && pr ? pr.renderPos(alpha) : p.pos);
       }

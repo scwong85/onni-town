@@ -1025,6 +1025,38 @@
       }
     },
     {
+      "id": "ronja_sub_a",
+      "name": "Rush",
+      "blurb": "Converted to Rush: Urgent mail, on time. Ronja takes the parcels nobody else wants.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "a",
+      "courier": "ronja",
+      "art": {
+        "glyph": "sub-ronja-a"
+      }
+    },
+    {
+      "id": "ronja_sub_b",
+      "name": "Postbag",
+      "blurb": "Converted to Postbag: A full satchel and a planned round.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "b",
+      "courier": "ronja",
+      "art": {
+        "glyph": "sub-ronja-b"
+      }
+    },
+    {
       "id": "ronja_signature",
       "name": "First-class",
       "blurb": "Every 3rd link of a chain gets +1 star (up to 3). Satchel holds 2, with a priority pouch: a due parcel in it never drifts and gets 15 s more. Street runs: deliveries in one district within 10 s of each other give +1 Warmth each after the first. Post slot: a letter or small parcel thrown into its recipient's letterbox from up to 4 m is delivered, if they are home.",
@@ -1759,6 +1791,107 @@
       }
     },
     {
+      "id": "no_look_pass",
+      "name": "No-look Pass",
+      "blurb": "Juggle: the automatic throw also finds recipients behind you.",
+      "rarity": "common",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "noLook",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "no_look_pass"
+      }
+    },
+    {
+      "id": "hot_hands",
+      "name": "Hot Hands",
+      "blurb": "A catch keeps your throw streak going.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "hotHands",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "hot_hands"
+      }
+    },
+    {
+      "id": "quarterback",
+      "name": "Quarterback",
+      "blurb": "A teammate who catches your throw gets +1 star when they hand it over.",
+      "rarity": "rare",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "quarterback",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "quarterback"
+      }
+    },
+    {
+      "id": "kai_sub_a",
+      "name": "Sharpshooter",
+      "blurb": "Converted to Sharpshooter: Far, precise and flashy.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "a",
+      "courier": "kai",
+      "art": {
+        "glyph": "sub-kai-a"
+      }
+    },
+    {
+      "id": "kai_sub_b",
+      "name": "Strongarm",
+      "blurb": "Converted to Strongarm: Short, heavy and fast.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "sub-kai-b"
+      }
+    },
+    {
       "id": "good_boy",
       "name": "Good Boy",
       "blurb": "Pets trot 30% faster.",
@@ -2162,6 +2295,38 @@
       "courier": "wilma",
       "art": {
         "glyph": "shepherds_crook"
+      }
+    },
+    {
+      "id": "wilma_sub_a",
+      "name": "Dispatcher",
+      "blurb": "Converted to Dispatcher: A fleet of pets sent all over town.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "a",
+      "courier": "wilma",
+      "art": {
+        "glyph": "sub-wilma-a"
+      }
+    },
+    {
+      "id": "wilma_sub_b",
+      "name": "Shepherd",
+      "blurb": "Converted to Shepherd: The whole herd walks with her.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "b",
+      "courier": "wilma",
+      "art": {
+        "glyph": "sub-wilma-b"
       }
     },
     {
@@ -2585,6 +2750,38 @@
       "courier": "bruno",
       "art": {
         "glyph": "clear_the_way"
+      }
+    },
+    {
+      "id": "bruno_sub_a",
+      "name": "Tower",
+      "blurb": "Converted to Tower: Many parcels, stacked high.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "a",
+      "courier": "bruno",
+      "art": {
+        "glyph": "sub-bruno-a"
+      }
+    },
+    {
+      "id": "bruno_sub_b",
+      "name": "Bulldozer",
+      "blurb": "Converted to Bulldozer: Straight lines through town.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "b",
+      "courier": "bruno",
+      "art": {
+        "glyph": "sub-bruno-b"
       }
     },
     {
@@ -3201,6 +3398,38 @@
       "courier": "siri",
       "art": {
         "glyph": "pacer"
+      }
+    },
+    {
+      "id": "siri_sub_a",
+      "name": "Sky Courier",
+      "blurb": "Converted to Sky Courier: Stay off the ground.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "a",
+      "courier": "siri",
+      "art": {
+        "glyph": "sub-siri-a"
+      }
+    },
+    {
+      "id": "siri_sub_b",
+      "name": "Sprinter",
+      "blurb": "Converted to Sprinter: On the ground, at speed, with a jump at the end.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "sub-siri-b"
       }
     },
     {
@@ -4117,11 +4346,16 @@
       "id": "a",
       "name": "Sharpshooter",
       "color": "#3b7dd9",
-      "blurb": "Far, precise and flashy.",
+      "blurb": "Plant your feet and land it from across the square.",
       "starter": "fastball",
       "bonus": {
-        "blurb": "A Long shot from 8 m (not 10).",
+        "blurb": "Aim: hold Throw standing still and release at the top of the pulse for a Perfect (+1 star as Air Mail). A Long shot from 8 m.",
         "effects": [
+          {
+            "stat": "aim",
+            "op": "flag",
+            "value": 1
+          },
           {
             "stat": "longShotMin",
             "op": "add",
@@ -4140,12 +4374,38 @@
         ]
       },
       "cost": {
-        "blurb": "Throws from closer than 4 m are not Air Mail: walk up and hand those over.",
+        "blurb": "No throws while running on the ground. Standing, or in the air, is fine.",
         "effects": [
           {
-            "stat": "airMailMin",
+            "stat": "noRunThrow",
             "op": "flag",
-            "value": 4
+            "value": 1
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "Ricochet: after a Perfect Long shot, the parcel in your hands flies on to its recipient if they are within 8 m of the first.",
+        "effects": [
+          {
+            "stat": "ricochet",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "hybrid": {
+        "name": "Utility Player",
+        "blurb": "A Long shot from 9 m; throws charge 15% faster.",
+        "effects": [
+          {
+            "stat": "longShotMin",
+            "op": "add",
+            "value": -1
+          },
+          {
+            "stat": "chargeRate",
+            "op": "mul",
+            "value": 1.15
           }
         ]
       }
@@ -4155,21 +4415,26 @@
       "id": "b",
       "name": "Strongarm",
       "color": "#b5532f",
-      "blurb": "Short, heavy and fast.",
+      "blurb": "Juggle the whole bag on the run.",
       "starter": "quick_release",
       "bonus": {
-        "blurb": "Throws charge 25% faster.",
+        "blurb": "Juggle: hold 3 parcels. Throw picks the one whose recipient is ahead within 6 m and lobs it into their arms, no charging. Heavy parcels don't slow you.",
         "effects": [
+          {
+            "stat": "juggle",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "stack",
+            "op": "add",
+            "value": 2
+          },
           {
             "stat": "chargeRate",
             "op": "mul",
             "value": 1.25
-          }
-        ]
-      },
-      "capstone": {
-        "blurb": "Heavy parcels don't slow you.",
-        "effects": [
+          },
           {
             "stat": "heavyFree",
             "op": "flag",
@@ -4177,13 +4442,48 @@
           }
         ]
       },
-      "cost": {
-        "blurb": "Throws reach 30% less far.",
+      "capstone": {
+        "blurb": "Streak: each Air Mail within 2 s of the last tips 10% more (up to +50%); every 3rd in a streak gets +1 star.",
         "effects": [
           {
-            "stat": "throwRange",
-            "op": "mul",
-            "value": 0.7
+            "stat": "throwStreak",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "cost": {
+        "blurb": "Throws reach 6 m at most, so there are no Long shots.",
+        "effects": [
+          {
+            "stat": "throwCap",
+            "op": "flag",
+            "value": 6
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "Heave-Ho for all: two-person parcels alone, and heavy Air Mail +2 Warmth. A 5-throw streak heals 1 Goodwill (once a day).",
+        "effects": [
+          {
+            "stat": "heaveHo",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "duoSolo",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "noCart",
+            "op": "flag",
+            "value": 0
+          },
+          {
+            "stat": "streakHeal",
+            "op": "flag",
+            "value": 1
           }
         ]
       }
@@ -4340,15 +4640,35 @@
       "id": "a",
       "name": "Sky Courier",
       "color": "#5aa7c9",
-      "blurb": "Stay off the ground.",
+      "blurb": "Stay off the ground: soar over the rooftops.",
       "starter": "kite_string",
       "bonus": {
-        "blurb": "Glide 15% faster.",
+        "blurb": "Soar: over a building your glide loses no height. Glide 15% faster, +1 air jump, and Dive (Sled in the air); let go of a dive for a burst (1.5x glide for 1 s).",
         "effects": [
+          {
+            "stat": "soar",
+            "op": "flag",
+            "value": 1
+          },
           {
             "stat": "glideSpeed",
             "op": "mul",
             "value": 1.15
+          },
+          {
+            "stat": "airJumps",
+            "op": "add",
+            "value": 1
+          },
+          {
+            "stat": "dive",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "pullOut",
+            "op": "flag",
+            "value": 1
           }
         ]
       },
@@ -4363,12 +4683,48 @@
         ]
       },
       "cost": {
-        "blurb": "Hard landings knock what you carry (25% damage).",
+        "blurb": "Walk 20% slower, and hard landings knock what you carry (25% damage).",
         "effects": [
+          {
+            "stat": "walk",
+            "op": "mul",
+            "value": 0.8
+          },
           {
             "stat": "hardLanding",
             "op": "add",
             "value": 0.25
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "Your chain holds while you are in the air, and a delivery in the air adds 2 s to it.",
+        "effects": [
+          {
+            "stat": "neverLand",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "airChainAdd",
+            "op": "add",
+            "value": 2
+          }
+        ]
+      },
+      "hybrid": {
+        "name": "Freerunner",
+        "blurb": "Momentum tops out 20% faster; +1 air jump.",
+        "effects": [
+          {
+            "stat": "strideWalk",
+            "op": "add",
+            "value": 0.2
+          },
+          {
+            "stat": "airJumps",
+            "op": "add",
+            "value": 1
           }
         ]
       }
@@ -4381,8 +4737,13 @@
       "blurb": "On the ground, at speed, with a jump at the end.",
       "starter": "running_start",
       "bonus": {
-        "blurb": "Momentum fills in 2 s and tops out 10% faster.",
+        "blurb": "Power slide: Sled at full momentum slides for 1 s, past walkers, handing over to anyone within 1.8 m, and keeps your momentum. Momentum fills in 2 s and tops out 10% faster.",
         "effects": [
+          {
+            "stat": "slide",
+            "op": "flag",
+            "value": 1
+          },
           {
             "stat": "strideFill",
             "op": "mul",
@@ -4396,18 +4757,38 @@
         ]
       },
       "cost": {
-        "blurb": "Glide 30% slower: you are a runner now.",
+        "blurb": "No glide and no double jump: you are a runner now.",
         "effects": [
           {
-            "stat": "glideSpeed",
-            "op": "mul",
-            "value": 0.7
+            "stat": "canGlide",
+            "op": "flag",
+            "value": 0
+          },
+          {
+            "stat": "canAirJump",
+            "op": "flag",
+            "value": 0
           }
         ]
       },
       "capstone": {
-        "blurb": "At full momentum, hot and cold parcels don't drift.",
+        "blurb": "Every jump at full momentum is a Long Jump.",
         "effects": [
+          {
+            "stat": "longJump",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "At full momentum your chain holds, and hot and cold parcels don't drift.",
+        "effects": [
+          {
+            "stat": "pacer",
+            "op": "flag",
+            "value": 1
+          },
           {
             "stat": "strideKeep",
             "op": "flag",

@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 16;
+export const PROTOCOL_VERSION = 19; // M23a: Siri's pull-out burst and power slide
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -94,6 +94,13 @@ export interface SnapPlayer {
   leap?: boolean;
   diving?: boolean;
   dashCount?: number;
+  /** M23a Kai: aiming (Sharpshooter), and his Air Mail streak (Strongarm, 0..7). */
+  aiming?: boolean;
+  streak?: number;
+  /** M23a Siri: seconds left of the pull-out burst and of a power slide, and until the next slide (to 1/100 s). */
+  burst?: number;
+  slide?: number;
+  slideCd?: number;
 }
 
 export interface SnapParcel {
@@ -110,6 +117,8 @@ export interface SnapParcel {
   petOf?: number;
   /** Which of that courier's pets (0: the first). */
   petSlot?: number;
+  /** M18 Bruno's stack; M23a Kai's juggle (a `bag` parcel held up, not in the satchel). */
+  stack?: boolean;
   cart: boolean;
   withSender: boolean;
   condition: number;
@@ -139,7 +148,7 @@ const q16 = (v: number) => Math.max(-32768, Math.min(32767, Math.round(v * POS_S
 const qTime = (v: number) => Math.max(0, Math.min(255, Math.round(v * TIME_SCALE)));
 const npcIndex = (id: string) => Math.max(0, npcDefs.findIndex((n) => n.id === id));
 
-const PLAYER_BYTES = 39;
+const PLAYER_BYTES = 42;
 const NO_CONVO = 0xffff;
 /** Dash time (-cooldown..+dash) is sent offset and scaled into a u8. */
 const DASH_OFFSET = 0.3, DASH_SCALE = 400;
@@ -185,7 +194,8 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, p.sway ?? 0)) * 255));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, p.charge ?? 0)) * 255));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, p.stride ?? 0)) * 100));
-    v.setUint8(o++, (p.leap ? 1 : 0) | (p.diving ? 2 : 0) | ((Math.min(3, p.dashCount ?? 0) & 3) << 2));
+    v.setUint8(o++, (p.leap ? 1 : 0) | (p.diving ? 2 : 0) | ((Math.min(3, p.dashCount ?? 0) & 3) << 2) | (p.aiming ? 16 : 0) | ((Math.min(7, p.streak ?? 0) & 7) << 5));
+    for (const t of [p.burst, p.slide, p.slideCd]) v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, t ?? 0)) * 100));
   }
   for (const c of s.parcels) {
     v.setUint8(o++, c.uid);
@@ -194,7 +204,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, (c.delivered ? 1 : 0) | (c.flying ? 2 : 0) | (c.pet ? 4 : 0) | (c.cart ? 8 : 0) | (c.withSender ? 16 : 0) | (c.bag ? 32 : 0) | ((Math.max(0, c.petOf ?? 0) & 3) << 6));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.condition)) * 255));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.temperature)) * 255));
-    v.setUint8(o++, ((c.petSlot ?? 0) & 127) | (c.pouch ? 128 : 0));
+    v.setUint8(o++, ((c.petSlot ?? 0) & 63) | (c.stack ? 64 : 0) | (c.pouch ? 128 : 0));
     for (const n of [c.pos.x, c.pos.y, c.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
   }
   for (const pet of s.pets.slice(0, 255)) {
@@ -238,12 +248,13 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const wa = (v.getUint8(o++) / 255) * 2 * Math.PI - Math.PI;
     const sway = v.getUint8(o++) / 255, charge = v.getUint8(o++) / 255;
     const stride = v.getUint8(o++) / 100, moves = v.getUint8(o++);
+    const burst = v.getUint8(o++) / 100, slide = v.getUint8(o++) / 100, slideCd = v.getUint8(o++) / 100;
     players.push({
       id, ack, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, vel: { x: n[3]!, y: n[4]!, z: n[5]! }, facing,
       airJumpUsed: (f2 & 1) !== 0, dashUsed: (f2 & 2) !== 0, dashHeldPrev: (f2 & 8) !== 0, dashTime, wallTime,
       wallNx: Math.sin(wa), wallNz: Math.cos(wa),
       mode: f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
-      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3,
+      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, burst, slide, slideCd,
       scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount, ...(convo !== NO_CONVO ? { talk: { convo, about, choice: choice === 255 ? -1 : choice } } : {}) } : null,
     });
   }
@@ -252,13 +263,13 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const uid = v.getUint8(o++), holder = v.getUint8(o++), holder2 = v.getUint8(o++), pf = v.getUint8(o++);
     const condition = v.getUint8(o++) / 255;
     const temperature = v.getUint8(o++) / 255;
-    const slotByte = v.getUint8(o++), petSlot = slotByte & 127;
+    const slotByte = v.getUint8(o++), petSlot = slotByte & 63;
     const n: number[] = [];
     for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
     parcels.push({
       uid, holder: holder === 255 ? null : holder, holder2: holder2 === 255 ? null : holder2,
       delivered: (pf & 1) !== 0, flying: (pf & 2) !== 0, pet: (pf & 4) !== 0, cart: (pf & 8) !== 0, withSender: (pf & 16) !== 0,
-      ...((pf & 36) !== 0 ? { petOf: (pf >> 6) & 3 } : {}), ...((pf & 4) !== 0 && petSlot ? { petSlot } : {}), ...((pf & 32) !== 0 ? { bag: true } : {}), ...(slotByte & 128 ? { pouch: true } : {}), condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
+      ...((pf & 36) !== 0 ? { petOf: (pf >> 6) & 3 } : {}), ...((pf & 4) !== 0 && petSlot ? { petSlot } : {}), ...((pf & 32) !== 0 ? { bag: true } : {}), ...(slotByte & 128 ? { pouch: true } : {}), ...(slotByte & 64 ? { stack: true } : {}), condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
     });
   }
   const pets: SnapPet[] = [];

@@ -219,25 +219,31 @@ describe('M22: everyone\'s own throw', () => {
 });
 
 describe('M22 PR 2: style costs in play', () => {
-  const sharp = ['fastball', 'curveball', 'bullseye'];
-  it('Sharpshooter: a throw from 3 m is no Air Mail; from 6 m it is', async () => {
-    for (const [dist, airMail] of [[3, false], [6, true]] as const) {
-      const w = await courierWorld('kai');
-      setCourier(w, 0, { courier: 'kai', stamps: sharp, skills: [], gear: [] });
-      expect(w.state.players[0]!.perks.airMailMin).toBe(4);
-      const q = parcelOf(w, light);
-      const d = doorOf(w, q.recipientId);
-      stand(w, d.x, d.y, d.z + dist);
-      hand(w, q.uid);
-      throwFor(w, 0.3);
-      wait(w, 3);
-      expect(q.delivered && w.state.deliveries.at(-1)?.via === 'throw').toBe(airMail);
-    }
+  const sharp = ['kai_sub_a', 'fastball', 'curveball', 'bullseye']; // M23: converted
+  // M23a: the old cost (no Air Mail from under 4 m) gave way to the restriction: no throws while running on the ground.
+  it('Sharpshooter: a throw from 3 m standing is Air Mail; running, Throw does nothing', async () => {
+    const w = await courierWorld('kai');
+    setCourier(w, 0, { courier: 'kai', stamps: sharp, skills: [], gear: [] });
+    expect(w.state.players[0]!.perks.noRunThrow).toBe(1);
+    const q = parcelOf(w, light);
+    const d = doorOf(w, q.recipientId);
+    stand(w, d.x, d.y, d.z + 3);
+    hand(w, q.uid);
+    throwFor(w, 0.3);
+    wait(w, 3);
+    expect(q.delivered && w.state.deliveries.at(-1)?.via === 'throw').toBe(true);
+    const r = parcelOf(w, light);
+    stand(w, d.x, d.y, d.z + 8);
+    hand(w, r.uid);
+    for (let i = 0; i < TICK_RATE; i++) tickAs(w, 0, { buttons: Button.THROW, moveX: 1 });
+    expect(Math.hypot(w.state.players[0]!.vel.x, w.state.players[0]!.vel.z)).toBeGreaterThan(1);
+    tickAs(w, 0, { moveX: 1 });
+    expect([r.flying, r.holder]).toEqual([false, 0]);
   });
 
   it('Shepherd: Send does nothing', async () => {
     const w = await courierWorld('wilma');
-    setCourier(w, 0, { courier: 'wilma', stamps: ['kind_words', 'pack_leader', 'kennel'], skills: [], gear: [] });
+    setCourier(w, 0, { courier: 'wilma', stamps: ['wilma_sub_b', 'kind_words', 'pack_leader', 'kennel'], skills: [], gear: [] });
     const q = parcelOf(w, light);
     q.pet = true; q.petOf = 0; q.petSlot = 0; q.withSender = false;
     press(w, Button.SEND);
@@ -306,7 +312,7 @@ describe('M22 PR 3a: Ronja\'s pouch, street runs and Stamps', () => {
     expect(perksFor(['hand_off']).handOff).toBe(1);
     expect(perksFor(['rush_slot']).rushSlot).toBe(1);
     expect(perksFor(['letterbox_spree']).postSlot).toBe(2);
-    const book = ['pigeonholes', 'envelope_folding', 'bulk_rate', 'round_robin', 'express_bag'];
+    const book = ['ronja_sub_b', 'pigeonholes', 'envelope_folding', 'bulk_rate', 'round_robin', 'express_bag'];
     expect(roundPerks('ronja', book, []).runHeal).toBe(1);
     const { settleDay } = await import('../src/sim/round');
     const run = { ...newRun(5, { goodwill: true, slots: true }, 'ronja'), dawnPick: undefined, stamps: book, goodwill: 5 };
@@ -318,8 +324,8 @@ describe('M22 PR 3a: Ronja\'s pouch, street runs and Stamps', () => {
   });
 
   it('Rush: 3 Stamps add a pouch slot; 5 add 2 s of chain per on-time due delivery', () => {
-    expect(roundPerks('ronja', ['rounds', 'quick_sort', 'encore'], []).pouch).toBe(2);
-    expect(roundPerks('ronja', ['rounds', 'quick_sort', 'encore', 'hand_off', 'second_wind'], []).dueChain).toBe(2);
+    expect(roundPerks('ronja', ['ronja_sub_a', 'rounds', 'quick_sort', 'encore'], []).pouch).toBe(2);
+    expect(roundPerks('ronja', ['ronja_sub_a', 'rounds', 'quick_sort', 'encore', 'hand_off', 'second_wind'], []).dueChain).toBe(2);
   });
 });
 
@@ -356,7 +362,7 @@ describe('M22 PR 3b: Bruno\'s sway, barge, Top Off and Dumbwaiter', () => {
 
   it('Bulldozer\'s cost: a hit at full charge knocks the top parcel off', async () => {
     const w = await courierWorld('bruno');
-    setCourier(w, 0, { courier: 'bruno', stamps: ['bruno_signature', 'shoulder_charge', 'big_mail_bonus', 'iron_grip', 'taller_tower'], skills: [], gear: [] });
+    setCourier(w, 0, { courier: 'bruno', stamps: ['bruno_signature', 'bruno_sub_b', 'shoulder_charge', 'big_mail_bonus', 'iron_grip', 'taller_tower'], skills: [], gear: [] });
     const p = w.state.players[0]!;
     expect(p.perks.bargeKnock).toBe(1);
     const stack = tower(w, 2);
@@ -554,7 +560,7 @@ describe('M22 PR 4a: Kai\'s Sharpshooter and Strongarm', () => {
 });
 
 describe('M22 PR 4b: Wilma\'s Dispatcher and Shepherd', () => {
-  const SHEPHERD = ['pack_leader', 'kennel', 'herding'];
+  const SHEPHERD = ['wilma_sub_b', 'pack_leader', 'kennel', 'herding'];
   const wilma = async (stamps: string[], kinds?: string[]) => {
     const w = await courierWorld('wilma');
     setCourier(w, 0, { courier: 'wilma', stamps: ['wilma_signature', ...stamps], skills: [], gear: [] });

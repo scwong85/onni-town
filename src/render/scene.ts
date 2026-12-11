@@ -771,13 +771,20 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           if (owner) {
             const c = characterFor(owner.id).group.position;
             const k = state.parcels.filter((x) => x.stack && !x.delivered && keeperOf(x) === owner.id && x.uid < pr.uid).length;
-            // M22: a tall stack leans with its sway (host and solo; guests see the gentle wobble only).
-            const sway = Math.sin(time * 3 + k) * (0.03 + 0.12 * (owner.sway ?? 0)) * (k + 1) * Math.min(1, Math.max(owner.sway ?? 0, Math.hypot(owner.vel.x, owner.vel.z) / 4));
-            mesh.position.set(c.x + Math.sin(owner.facing) * 0.5 + Math.cos(owner.facing) * sway, c.y - 0.42 + k * 0.36, c.z + Math.cos(owner.facing) * 0.5 - Math.sin(owner.facing) * sway);
-            mesh.rotation.y = owner.facing + k * 0.25;
-            mesh.rotation.z = sway;
+            if (owner.courier === 'kai') {
+              // M23a Strongarm's juggle: the parcels circle above his hands.
+              const t = time * 4 + k * Math.PI;
+              mesh.position.set(c.x + Math.sin(owner.facing) * 0.45 + Math.cos(owner.facing) * Math.cos(t) * 0.35, c.y + 0.35 + Math.abs(Math.sin(t)) * 0.45, c.z + Math.cos(owner.facing) * 0.45 - Math.sin(owner.facing) * Math.cos(t) * 0.35);
+              mesh.rotation.set(t, owner.facing, 0);
+            } else {
+              // M22: a tall stack leans with its sway (host and solo; guests see the gentle wobble only).
+              const sway = Math.sin(time * 3 + k) * (0.03 + 0.12 * (owner.sway ?? 0)) * (k + 1) * Math.min(1, Math.max(owner.sway ?? 0, Math.hypot(owner.vel.x, owner.vel.z) / 4));
+              mesh.position.set(c.x + Math.sin(owner.facing) * 0.5 + Math.cos(owner.facing) * sway, c.y - 0.42 + k * 0.36, c.z + Math.cos(owner.facing) * 0.5 - Math.sin(owner.facing) * sway);
+              mesh.rotation.y = owner.facing + k * 0.25;
+              mesh.rotation.z = sway;
+            }
           }
-          mesh.scale.setScalar(0.8);
+          mesh.scale.setScalar(owner?.courier === 'kai' ? 0.6 : 0.8);
         } else if (pr.bag) {
           const owner = state.players.find((p) => p.id === keeperOf(pr));
           if (owner) {

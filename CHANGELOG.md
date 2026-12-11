@@ -1,5 +1,85 @@
 # Changelog
 
+## 2026-12-11 — M23a Subclasses, PR 3: Siri's Sky Courier and Sprinter
+- **Sky Courier (Soar):**
+  - **Rank I:**
+    - **Soar:** over a building, her glide loses no height.
+    - Glide 15% faster and +1 air jump.
+    - **Dive** is built in (Sled in the air). Letting go of a dive **pulls out with a burst**: 1.5× glide speed for 1 s.
+  - **Restriction:** walk 20% slower, and hard landings knock what she carries (25% damage).
+  - **Rank II:** any delivery in the air gives back the dash and double jump (as before).
+  - **Rank III:** the chain holds while she is in the air, and a delivery in the air adds 2 s to it.
+  - **Generalist hybrid set "Freerunner" (2+2):** momentum tops out 20% faster, and +1 air jump.
+- **Sprinter (Flow):**
+  - **Rank I, the power slide:** Sled at full momentum slides for 1 s.
+    - It passes through walkers and hands over to a recipient within 1.8 m.
+    - It keeps her momentum, then waits 1.5 s before the next slide.
+    - It comes with the old bonus: momentum fills in 2 s and tops out 10% faster.
+  - **Restriction:** no glide and no double jump. This replaces "glide 30% slower".
+  - **Rank II:** every jump at full momentum is a Long Jump.
+  - **Rank III:** at full momentum her chain holds, and hot and cold parcels don't drift.
+- **Protocol 19:** the pull-out burst and the slide timers, for guest prediction.
+- **Tests:** new `m23-siri.test.ts` (8 tests).
+
+## 2026-12-11 — M23a Subclasses, PR 2: Kai's Sharpshooter and Strongarm
+- **Sharpshooter (Aim):**
+  - **Rank I:**
+    - Hold Throw standing still for 0.3 s to aim. The meter then pulses, rising and falling every 0.8 s.
+    - Letting go in the top 10% is a **Perfect**: full power, and +1 star if it lands as Air Mail.
+    - A Long shot from 8 m.
+  - **Restriction:** no throws while running on the ground (over 1 m/s). Standing, or in the air (Trick Shot), is fine. This replaces the old "no Air Mail from under 4 m".
+  - **Rank II:** every Long shot adds an extra chain link (as before).
+  - **Rank III, Ricochet:** after a Perfect Long shot, the next parcel he carries (hands, else satchel) flies on to its recipient if they are within 8 m of the first.
+  - **Generalist hybrid set "Utility Player" (2+2):** a Long shot from 9 m, and throws charge 15% faster.
+- **Strongarm (Juggle):**
+  - **Rank I:**
+    - He **juggles 3 parcels**. With full hands, a pickup or a catch goes into the juggle before the satchel.
+    - **Throw picks the parcel by itself:** of those whose recipient stands within 6 m and in front of him (a 120° cone), the one nearest where he faces.
+    - The pick is lobbed into the recipient's arms with no charging, and the next parcel comes to hand.
+    - The prompt names the parcel and the recipient.
+    - Charge +25%, and heavy parcels don't slow him.
+  - **Restriction:** throws reach 6 m at most, so there are no Long shots.
+  - **Rank II, the streak:** each Air Mail within 2 s of the last tips 10% more (up to +50%), and every 3rd in a streak gets +1 star.
+  - **Rank III:** Heave-Ho for all, and a 5-throw streak heals 1 Goodwill (once a day).
+  - **New Stamps:**
+    - No-look Pass (c): the automatic pick also looks behind him.
+    - Hot Hands (u): a catch keeps the streak going.
+    - Quarterback (r): a teammate who catches his throw gets +1 star when they hand it over.
+- **Render and HUD:**
+  - Juggled parcels circle above Kai's hands.
+  - The throw meter turns blue while aiming and gold at a Perfect.
+  - The prompt explains Aim, or "stop to throw" while running.
+- **Protocol 18:** Kai's aiming flag and his streak. Bruno's stack and Kai's juggle are now sent to guests (before, guests saw a stack as the satchel).
+- **Tests:**
+  - New `m23-kai.test.ts` (10 tests).
+  - The Sharpshooter and Strongarm style tests are updated.
+  - The e2e gallery has 163 Stamps.
+
+## 2026-12-11 — M23a Subclasses, PR 1: the subclass system
+- **Generalist or subclass:**
+  - Each courier's two M22 styles are now subclasses. Their parts no longer turn on by themselves at 3 Stamps.
+  - Every courier starts each round as a **generalist**:
+    - every Stamp works;
+    - the courier set applies (Postmistress, Golden Arm and the rest).
+- **Converting:**
+  - With 3 Stamps of a subclass, the game **offers to convert**. The card lists:
+    - the ranks (I at 3 Stamps, II at 5, III at 7, where a subclass has one);
+    - what you lose (the old style cost);
+    - which of your Stamps go dormant.
+  - *Not now* pays nothing. The offer comes back with the next Stamp of that subclass, and at the start of each day.
+  - The shop has the same choice, in a new panel above the Stamp book.
+- **Converted:**
+  - The other subclass's Stamps are **dormant**: greyed out and struck through, and they give nothing.
+  - The ranks replace the courier set.
+  - Conversion is stored as a subclass badge in the Stamp book. Saves and online play carry it, so no save migration is needed.
+- **Back to generalist:** removing, selling or trading Stamps until fewer than 3 of the subclass remain. The shop's Remove button warns first.
+- **Pausing (rounds):**
+  - In solo, the day waits while a Stamp pick or a subclass offer is open, and the courier stands still. This is the same pause as dialogues.
+  - In co-op the day runs on, but the chooser stands still and their chain and the drift of what they carry wait.
+- **Protocol 17.**
+- **Fixed:** a guest's skipped Stamp offer now leaves their screen.
+- **Tests:** new `m23-subclass.test.ts` (8 tests). M22's style tests now convert first. The e2e gallery has 160 Stamps (10 subclass badges).
+
 ## 2026-12-10 — M22 Courier play styles, PR 6: play-test changes for Siri and Wilma
 - **Sprinter (Siri) is faster and has more Stamps:**
   - Running Start's momentum now goes to +40%, not +20%.

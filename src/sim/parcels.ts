@@ -64,6 +64,10 @@ export interface ParcelState {
   /** M18: where it was thrown from, and whether the thrower was in the air (Air Mail's Long shot, Trick Shot). */
   from?: Vec3;
   airThrow?: boolean;
+  /** M23a Sharpshooter: thrown with a Perfect release (+1 star as Air Mail). Sim only. */
+  perfect?: boolean;
+  /** M23a Quarterback: caught by a teammate from this courier's throw (+1 star when they hand it over). Sim only. */
+  assist?: boolean;
 }
 
 export const PARCEL = {
@@ -204,6 +208,8 @@ export interface InteractOpts {
   /** M18 Bruno: room left on the stack, and two-person parcels alone (no cart). */
   stackRoom?: number;
   duoSolo?: boolean;
+  /** M23a Strongarm's Juggle: with room on the stack, a catch or a pickup goes into the juggle before the satchel. */
+  juggle?: boolean;
   /** M18 Kai: no hand cart (no two-person parcel alone). Wilma: no heavy parcels in her own hands (she can join a carry). */
   noCart?: boolean;
   noHeavy?: boolean;
@@ -294,6 +300,17 @@ export function findInteraction<P extends ViewParcel>(
     }
     return best;
   };
+  /** The nearest parcel in the air within catching reach. */
+  const inAir = (): P | null => {
+    let best: P | null = null, bestD = Infinity;
+    for (const pr of parcels) {
+      if (!pr.flying || pr.delivered) continue;
+      const dy = pr.pos.y + 0.2 - p.pos.y;
+      const d = horizontal(p.pos, pr.pos);
+      if (d <= THROW.catchRadius * reach && Math.abs(dy) <= THROW.catchHeight && d < bestD) { best = pr; bestD = d; }
+    }
+    return best;
+  };
   const petRoom = opts.petRoom ?? 0, bagRoom = opts.bagRoom ?? 0, stackRoom = opts.stackRoom ?? 0;
   /** May this courier take it into their own hands (M18 drawbacks)? */
   const handsOk = (q: P) => !(opts.noHeavy && isHeavy(q.defId)) && !(opts.noCart && isDuo(q.defId) && players.length <= 1);
@@ -308,6 +325,12 @@ export function findInteraction<P extends ViewParcel>(
     // Whatever is in your hands, heavy or on the cart, the satchel and the pets can still take more (play test
     // after M15); only a two-person carry with a friend keeps Interact for setting it down together.
     const together = isDuo(held.defId) && !held.cart && !alone;
+    if (!together && opts.juggle && stackRoom > 0) {
+      const caught = inAir();
+      if (caught) return { kind: 'catch', parcel: caught };
+      const pr = loose((q) => !isDuo(q.defId));
+      if (pr) return { kind: 'stackPickup', parcel: pr };
+    }
     if (!together && bagRoom > 0) {
       const pr = loose((q) => (isSmall(q.defId) || Boolean(opts.bagMedium && getParcelDef(q.defId).size === 'medium')) && isThrowable(q.defId));
       if (pr) return { kind: 'bagPickup', parcel: pr };
@@ -339,14 +362,8 @@ export function findInteraction<P extends ViewParcel>(
     if (pr) return { kind: 'petPickup', parcel: pr };
   }
   // Catch a parcel in the air.
-  let best: P | null = null;
+  let best: P | null = inAir();
   let bestD = Infinity;
-  for (const pr of parcels) {
-    if (!pr.flying || pr.delivered) continue;
-    const dy = pr.pos.y + 0.2 - p.pos.y;
-    const d = horizontal(p.pos, pr.pos);
-    if (d <= THROW.catchRadius * reach && Math.abs(dy) <= THROW.catchHeight && d < bestD) { best = pr; bestD = d; }
-  }
   if (best) return { kind: 'catch', parcel: best };
   // Join the second end of a two-person parcel someone else has lifted (Wilma too: sharing the load is not lifting
   // it alone, play test after M20).

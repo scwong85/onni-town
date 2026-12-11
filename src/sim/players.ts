@@ -36,6 +36,9 @@ export const DASH_READY = -DASH.cooldown;
  * glider at `thermal` m/s at most.
  */
 export const STRIDE = { minSpeed: 0.8, hardTurn: 5, leap: 1.5, dive: 18, thermal: 1.5 } as const;
+/** M23a Siri: the dive's pull-out burst (glide speed times `mul`, for `time` s); the power slide (`time` s, then `cooldown` s; speed times `mul`). */
+export const PULL_OUT = { mul: 1.5, time: 1 } as const;
+export const SLIDE = { time: 1, cooldown: 1.5, mul: 1.1 } as const;
 
 /** Per-tick modifiers from carrying and boosting (computed by `carry.ts`; the same function runs on guests). */
 export interface MoveMods {
@@ -81,6 +84,10 @@ export interface MoveMods {
   dashes: number;
   dive: boolean;
   thermal: number;
+  /** M23a Siri: over a building a glide holds its height (Soar); letting go of a dive gives a burst; Sled at full momentum slides. */
+  soar?: boolean;
+  pullOut?: boolean;
+  slide?: boolean;
 }
 export const NO_MODS: MoveMods = {
   speedMul: 1, noGlide: false, jumpSpeed: MOVEMENT.jumpSpeed, tether: null,
@@ -159,6 +166,10 @@ export interface PlayerState {
   stride: number;
   leap: boolean;
   diving: boolean;
+  /** M23a Siri: seconds left of the pull-out burst (Sky Courier) and of a power slide (Sprinter), and until the next slide. */
+  burst: number;
+  slide: number;
+  slideCd: number;
   dashHeldPrev: boolean;
   /** Heart Stamps this courier can be offered. */
   heartStamps: string[];
@@ -202,6 +213,12 @@ export interface PlayerState {
   lastThrow: number;
   lastAirMail: number;
   rapid: number;
+  /** M23a Sharpshooter: seconds Throw has been held standing still, and the tick Aim began (-1: not aiming). */
+  aimHold: number;
+  aimStart: number;
+  /** M23a Strongarm: Air Mail in the current streak (each within 2 s of the last), the tick of the last, its heal spent. */
+  streak: number;
+  streakAt: number;
   /** M22 Wilma: the slot of her lead pet (its job at heel counts twice); Send taps cycle it while Send is off. */
   lead: number;
   /** M17b Snacks: what is in the pockets, coffee's end tick (-1: none), a bun waiting for the next delivery, the map eaten. */
@@ -220,9 +237,9 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     grounded: false, coyote: 0, jumpBuffer: 0, jumpHeldPrev: false,
     buttonsPrev: 0, landed: 0, scene: null,
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
-    airJumpUsed: false, airJumpCount: 0, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false, dashCount: 0, stride: 0, leap: false, diving: false,
+    airJumpUsed: false, airJumpCount: 0, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false, dashCount: 0, stride: 0, leap: false, diving: false, burst: 0, slide: 0, slideCd: 0,
     heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
-    quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: false, sway: 0, charge: 0, lastFacing: 0, smashedAt: -1, lastThrow: -1, lastAirMail: -1, rapid: 0, lead: 0,
+    quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: false, sway: 0, charge: 0, lastFacing: 0, smashedAt: -1, lastThrow: -1, lastAirMail: -1, rapid: 0, aimHold: 0, aimStart: -1, streak: 0, streakAt: -1, lead: 0,
     snacks: [], coffeeEnds: -1, bun: false, mapAll: false, lucky: false,
   };
 }
@@ -286,10 +303,18 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   const dashing = p.dashTime > 0;
 
   // Dive (M22 Siri): Sled held in the air drops her fast; she can't glide until she lands.
+  // Sky Courier (M23a): letting go of Sled pulls out of the dive with a burst of glide speed.
+  p.burst = Math.max(0, (p.burst ?? 0) - dt);
+  if (mods.pullOut && p.diving && !p.grounded && !isDown(input, Button.SLED)) { p.diving = false; p.burst = PULL_OUT.time; }
   if (mods.dive && !p.grounded && !dashing && isDown(input, Button.SLED)) p.diving = true;
+  // Power slide (M23a Sprinter): Sled at full momentum; it ends in the air or after its time.
+  p.slide = Math.max(0, (p.slide ?? 0) - dt); p.slideCd = Math.max(0, (p.slideCd ?? 0) - dt);
+  if (mods.slide && p.grounded && !dashing && (p.stride ?? 0) >= 1 && p.slideCd <= 0 && isDown(input, Button.SLED)) { p.slide = SLIDE.time; p.slideCd = SLIDE.time + SLIDE.cooldown; }
+  if (!p.grounded) p.slide = 0;
+  const sliding = p.slide > 0;
   const thermal = mods.thermal ?? 0;
   const gliding = !dashing && !p.diving && !p.grounded && (p.vel.y < 0 || mods.gustLift > 0 || thermal > 0) && jumpHeld && !mods.noGlide;
-  const sledding = !dashing && p.grounded && isDown(input, Button.SLED) && mods.sledSpeed > 0;
+  const sledding = !dashing && p.grounded && isDown(input, Button.SLED) && mods.sledSpeed > 0 && !mods.slide;
 
   // Horizontal: approach a target velocity.
   let tx: number, tz: number, accel: number;
@@ -297,6 +322,11 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     const ds = DASH.speed * (mods.dashMul ?? 1);
     tx = Math.sin(p.facing) * ds + mods.wind.x; tz = Math.cos(p.facing) * ds + mods.wind.z;
     accel = 1e4;
+  } else if (sliding) {
+    // The slide keeps on along her facing at a full run's speed, a little faster.
+    const ss = M.walkSpeed * mods.speedMul * (1 + (mods.strideWalk ?? 0) * Math.max(1, p.stride ?? 0)) * SLIDE.mul;
+    tx = Math.sin(p.facing) * ss; tz = Math.cos(p.facing) * ss;
+    accel = M.groundAccel;
   } else if (gliding && mods.gustLift > 0) {
     // Riding a gust: hover upwards, steering gently with the stick.
     tx = dx * mods.glideSpeed * 0.5 + mods.wind.x; tz = dz * mods.glideSpeed * 0.5 + mods.wind.z;
@@ -305,7 +335,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     const gx = hasInput ? dx : Math.sin(p.facing);
     const gz = hasInput ? dz : Math.cos(p.facing);
     const gl = Math.hypot(gx, gz) || 1;
-    const speed = gliding ? mods.glideSpeed : mods.sledSpeed;
+    const speed = gliding ? mods.glideSpeed * (p.burst > 0 ? PULL_OUT.mul : 1) : mods.sledSpeed;
     tx = (gx / gl) * speed; tz = (gz / gl) * speed;
     if (gliding) { tx += mods.wind.x; tz += mods.wind.z; }
     accel = gliding ? M.glideAccel : SLED.accel;
@@ -348,6 +378,8 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   else if (gliding) p.vel.y = Math.max(p.vel.y, -mods.glideFall);
   // Thermals (M22 Siri): rising air over the rooftops lifts a glider gently.
   if (gliding && thermal > 0 && mods.gustLift <= 0) p.vel.y = Math.min(thermal, p.vel.y + (M.gravity + 4) * dt);
+  // Soar (M23a Sky Courier): over a building a glide loses no height.
+  if (gliding && mods.soar && mods.gustLift <= 0) p.vel.y = Math.max(p.vel.y, -1e-3); // just below 0, so she stays gliding
   if (p.diving && !dashing) p.vel.y = Math.min(p.vel.y, -STRIDE.dive);
 
   const wasGrounded = p.grounded;
@@ -377,7 +409,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   if ((mods.strideFill ?? 0) > 0) {
     // Flying Start: a gale dash on the ground fills it.
     if (p.grounded && dashing && mods.dashStride) p.stride = Math.max(p.stride ?? 0, 1);
-    if (p.grounded && !dashing) {
+    if (p.grounded && !dashing && !sliding) {
       const speed = Math.hypot(p.vel.x, p.vel.z), bumped = want > 1e-3 && got < want * 0.5;
       // With Steady Pace or Cornering, speeding back up out of a stop or a turn is not slowing down.
       const slow = bumped || (speed < M.walkSpeed * mods.speedMul * STRIDE.minSpeed && !(ramping && (mods.strideStop || mods.strideTurn)));
@@ -391,5 +423,5 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     }
   } else p.stride = 0;
 
-  p.mode = dashing ? 'dashing' : p.grounded ? (sledding ? 'sledding' : 'grounded') : gliding ? 'gliding' : 'airborne';
+  p.mode = dashing ? 'dashing' : p.grounded ? (sledding || sliding ? 'sledding' : 'grounded') : gliding ? 'gliding' : 'airborne';
 }

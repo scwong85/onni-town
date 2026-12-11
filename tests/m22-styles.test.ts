@@ -27,32 +27,36 @@ describe('M22 styles: data', () => {
   });
 });
 
-describe('M22 styles: set bonus, cost and capstone', () => {
-  it('3 Sharpshooter Stamps add the bonus and the cost; 5 add the capstone', () => {
+// M23: a style's parts come only with its subclass badge (converting); a generalist gets none of them.
+describe('M22 styles as M23 subclasses: rank I and the restriction, rank II', () => {
+  it('converted, 3 Sharpshooter Stamps add rank I and the restriction; 5 add rank II', () => {
     const sharp = ofStyle('kai', 'a');
     expect(sharp.length).toBeGreaterThanOrEqual(STYLE_CAPSTONE);
-    const two = roundPerks('kai', sharp.slice(0, STYLE_BONUS - 1), []);
-    expect(two.airMailMin).toBe(0);
-    expect(activeStyles(sharp.slice(0, 2))).toEqual([]);
-    const three = roundPerks('kai', sharp.slice(0, STYLE_BONUS), []);
-    expect(three.airMailMin).toBe(4);
+    expect(roundPerks('kai', sharp.slice(0, STYLE_BONUS), []).noRunThrow).toBe(0); // a generalist
+    const two = roundPerks('kai', ['kai_sub_a', ...sharp.slice(0, STYLE_BONUS - 1)], []);
+    expect(two.noRunThrow).toBe(0);
+    expect(activeStyles(['kai_sub_a', ...sharp.slice(0, 2)])).toEqual([]);
+    const three = roundPerks('kai', ['kai_sub_a', ...sharp.slice(0, STYLE_BONUS)], []);
+    expect(three.noRunThrow).toBe(1);
     expect(three.longShotMin).toBe(-2);
     expect(three.longShotLink).toBe(0);
-    const five = roundPerks('kai', sharp.slice(0, STYLE_CAPSTONE), []);
+    const five = roundPerks('kai', ['kai_sub_a', ...sharp.slice(0, STYLE_CAPSTONE)], []);
     expect(five.longShotLink).toBe(1);
-    expect(activeStyles(sharp.slice(0, 5))).toMatchObject([{ def: { name: 'Sharpshooter' }, count: 5, capstone: true }]);
+    expect(activeStyles(['kai_sub_a', ...sharp.slice(0, 5)])).toMatchObject([{ def: { name: 'Sharpshooter' }, count: 5, capstone: true, rank: 2 }]);
   });
 
-  it('holding 3 of each style pays both costs', () => {
+  it('holding 3 of each: a generalist pays no cost; converted, only that subclass\'s', () => {
     const book = [...ofStyle('ronja', 'a').slice(0, 3), ...ofStyle('ronja', 'b').slice(0, 3)];
     const k = roundPerks('ronja', book, []);
-    expect(k.onTimeChain).toBe(1);
-    expect(k.bagWeight).toBeCloseTo(0.02);
-    expect(activeStyles(book).map((a) => a.def.name).sort()).toEqual(['Postbag', 'Rush']);
+    expect([k.onTimeChain, k.bagWeight]).toEqual([0, 0]);
+    expect(activeStyles(book)).toEqual([]);
+    const rush = roundPerks('ronja', ['ronja_sub_a', ...book], []);
+    expect([rush.onTimeChain, rush.bagWeight]).toEqual([1, 0]);
+    expect(activeStyles(['ronja_sub_a', ...book]).map((a) => a.def.name)).toEqual(['Rush']);
   });
 
   it('Postbag: each parcel in the satchel slows Ronja by 2%', () => {
-    const k = roundPerks('ronja', ofStyle('ronja', 'b').slice(0, 3), []);
+    const k = roundPerks('ronja', ['ronja_sub_b', ...ofStyle('ronja', 'b').slice(0, 3)], []);
     const me = { id: 0, pos: { x: 0, y: 1, z: 0 } };
     const letter = { defId: 'cake', holder: null, holder2: null, delivered: false, bag: true, petOf: 0 };
     const empty = movementMods(me, [{ ...me, boosting: false }], [], k).speedMul;
@@ -60,11 +64,11 @@ describe('M22 styles: set bonus, cost and capstone', () => {
     expect(two / empty).toBeCloseTo(0.96);
   });
 
-  it('Shepherd turns Send off; Strongarm shortens throws; Sprinter slows the glide', () => {
-    expect(roundPerks('wilma', ofStyle('wilma', 'b').slice(0, 3), []).noSend).toBe(1);
-    const strong = ofStyle('kai', 'b');
-    expect(roundPerks('kai', strong, []).throwRange).toBeLessThan(roundPerks('kai', strong.slice(0, 2), []).throwRange);
-    expect(roundPerks('kai', strong, []).chargeRate).toBeGreaterThan(roundPerks('kai', strong.slice(0, 2), []).chargeRate);
+  it('Shepherd turns Send off; Strongarm caps throws at 6 m; Sprinter slows the glide', () => {
+    expect(roundPerks('wilma', ['wilma_sub_b', ...ofStyle('wilma', 'b').slice(0, 3)], []).noSend).toBe(1);
+    const strong = ['kai_sub_b', ...ofStyle('kai', 'b')];
+    expect([roundPerks('kai', strong, []).throwCap, roundPerks('kai', strong.slice(0, 3), []).throwCap]).toEqual([6, 0]); // M23a: a 6 m cap
+    expect(roundPerks('kai', strong, []).chargeRate).toBeGreaterThan(roundPerks('kai', strong.slice(0, 3), []).chargeRate);
   });
 });
 

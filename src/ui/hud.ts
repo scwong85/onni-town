@@ -1,4 +1,4 @@
-import { sealSvg, stampSvg, styleNote, styleTag } from './stampart';
+import { sealSvg, stampSvg, styleNote, styleTag, subclassTerms } from './stampart';
 import { flyToBook } from './stampdetail';
 import { pageTurn } from './audio';
 import { COIN, icon } from './icons';
@@ -11,8 +11,8 @@ import type { ViewState } from '../sim/view';
 import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
 import { EVENT_INFO, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
-import { activeStyles, activeSynergies, combosIn, getStampDef, perksFor } from '../sim/stamps';
-import { atHome, awaitingReply, dueOf, RUN_SECS, chainMultiplier, CHAIN_SECONDS, courierOptsFor, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
+import { activeStyles, activeSynergies, combosIn, getStampDef, hybridSets, isDormant, perksFor, styleOf, subclassOf } from '../sim/stamps';
+import { atHome, awaitingReply, dueOf, RUN_SECS, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -391,10 +391,19 @@ export class Hud {
     const draft = playing && p && !p.scene ? p.drafts[0] : undefined; // not over a dialogue (1 / 2 pick a reply there)
     if (draft) {
       const keys = device === 'gamepad' ? ['◀', '▲', '▶'] : ['1', '2', '3'];
-      this.set(this.draft, 'draft', `<div class="title">Pick a ${getStampDef(draft.offers[0]!).keepsake ? 'Keepsake' : 'Stamp'}${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
+      // M23: an offer to convert to a subclass: what it gives, what it takes, what goes dormant; Skip is "Not now".
+      const sub = getStampDef(draft.offers[0]!).subclass;
+      if (sub) {
+        this.set(this.draft, 'draft', `<div class="title">Convert to a subclass?${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
+          const st = styleOf(id)!;
+          return `<div class="stamp subclass own" data-pick="${i}" data-id="${id}" style="--style:${st.color}"><b class="key">${keys[i]}</b><div class="n">Become a ${st.name}</div><div class="muted">${st.blurb}</div>${subclassTerms(st, p!.stamps)}</div>`;
+        }).join('') + `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Not now</div><div class="muted">Stay a generalist: every Stamp keeps working. You can convert later in the shop.</div></div>`);
+      } else {
+        this.set(this.draft, 'draft', `<div class="title">Pick a ${getStampDef(draft.offers[0]!).keepsake ? 'Keepsake' : 'Stamp'}${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
         const d = getStampDef(id);
         return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}" data-id="${id}"><div class="art">${stampSvg(d, 64)}</div><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div>${styleNote(id, p!.stamps)}<div class="tags">${styleTag(id)} ${d.tags.join(' · ')}</div></div>`;
       }).join('') + (p!.courier ? `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
+      }
       this.draft.style.display = 'flex';
       // Where each card is, for the flight into the book (measured a few times a second, not every frame).
       const now = performance.now();
@@ -417,15 +426,16 @@ export class Hud {
     const styles = p ? activeStyles(p.stamps) : [];
     // M22 play-test: a style turning on (or its capstone) says so once, with its cost.
     if (playing && p) {
-      const keys = styles.map((a) => `${a.def.courier}:${a.def.id}:${a.capstone ? 5 : 3}`);
-      if (this.stylesSeen) for (const a of styles) if (!this.stylesSeen.has(`${a.def.courier}:${a.def.id}:${a.capstone ? 5 : 3}`)) {
-        this.toast(a.capstone && a.def.capstone ? `<b>${a.def.name} ★</b> <span class="muted">${a.def.capstone.blurb}</span>`
-          : `<b>${a.def.name}</b> is on: ${a.def.bonus?.blurb ?? ''}${a.def.cost ? ` <span class="bad">${a.def.cost.blurb}</span>` : ''}`, 4200);
+      const keys = styles.map((a) => `${a.def.courier}:${a.def.id}:${a.rank}`);
+      if (this.stylesSeen) for (const a of styles) if (!this.stylesSeen.has(`${a.def.courier}:${a.def.id}:${a.rank}`)) {
+        const part = [a.def.bonus, a.def.capstone, a.def.mastery][a.rank - 1];
+        this.toast(a.rank > 1 ? `<b>${a.def.name} rank ${'I'.repeat(a.rank)}</b> <span class="muted">${part?.blurb ?? ''}</span>`
+          : `You are a <b>${a.def.name}</b>: ${a.def.bonus?.blurb ?? ''}${a.def.cost ? ` <span class="bad">${a.def.cost.blurb}</span>` : ''}`, 4200);
       }
       this.stylesSeen = new Set([...(this.stylesSeen ?? []), ...keys]);
     }
-    const syn = [...styles.map((a) => `<span class="syn style" style="--style:${a.def.color}" title="${a.def.bonus?.blurb ?? ''}${a.def.cost ? ` Cost: ${a.def.cost.blurb}` : ''}${a.capstone && a.def.capstone ? ` Capstone: ${a.def.capstone.blurb}` : ''}">${a.def.name}${a.capstone ? ' ★' : ''}</span>`), ...activeSynergies(mine).map((s) => `<span class="syn" data-seal="syn:${s.name}">${sealSvg(s, 18)} ${s.name}</span>`), ...combos.map((c) => `<span class="syn combo" data-seal="combo:${c.id}">${sealSvg(c, 18)} ${c.name}</span>`)].join('');
-    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}" data-stamp="${id}" title="${getStampDef(id).blurb}">${stampSvg(id, 18)} ${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
+    const syn = [...styles.map((a) => `<span class="syn style" style="--style:${a.def.color}" title="${a.def.bonus?.blurb ?? ''}${a.def.cost ? ` Lose: ${a.def.cost.blurb}` : ''}${a.capstone && a.def.capstone ? ` Rank II: ${a.def.capstone.blurb}` : ''}${a.rank >= 3 && a.def.mastery ? ` Rank III: ${a.def.mastery.blurb}` : ''}">${a.def.name} ${'I'.repeat(a.rank)}</span>`), ...activeSynergies(mine).map((s) => `<span class="syn" data-seal="syn:${s.name}">${sealSvg(s, 18)} ${s.name}</span>`), ...hybridSets(mine).map((h) => `<span class="syn style" title="${h.blurb}">${h.name}</span>`), ...combos.map((c) => `<span class="syn combo" data-seal="combo:${c.id}">${sealSvg(c, 18)} ${c.name}</span>`)].join('');
+    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}${isDormant(id, subclassOf(mine)) ? ' dormant' : ''}" data-stamp="${id}" title="${getStampDef(id).blurb}">${stampSvg(id, 18)} ${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
     this.stampBar.style.display = mine.length && playing ? 'block' : 'none';
     this.set(this.bookChip, 'book', `${icon('book')} ${mine.length}`);
     this.bookChip.style.display = mine.length && playing ? 'block' : 'none';
@@ -509,13 +519,20 @@ export class Hud {
         // The couriers' own ways (M18).
         const free = !held.cart && held.holder2 === null && !isDuo(held.defId);
         const home = atHome(level, npc.id, pose);
-        const own = perks.airMail && free && throwRule(held.defId, perks) ? ` · <b class="own">Air Mail</b>: throw it into ${npc.name}'s arms${isThrowable(held.defId) ? '' : ' (heavy: a short throw)'}`
+        // Juggle (M23a Strongarm): name the parcel Throw would send, and to whom.
+        const pick = perks.juggle ? jugglePick(state, { ...p, perks }, (id) => npcAt(level, id, secs, state.plan?.schedule, state.day.dayLength)) : undefined;
+        const juggling = perks.juggle ? ` · <b class="own">Juggle ${1 + stackedBy(state, localId)}/3</b>: ${pick ? `${glyph(device, 'throw')} throws the ${getParcelDef(pick.parcel.defId).name} to ${getNpcDef(pick.parcel.recipientId).name}` : 'face a recipient within 6 m to throw'}` : '';
+        // Sharpshooter (M23a): Aim, and no throws while running.
+        const aimTip = perks.aim && free && throwRule(held.defId, perks) ? ((p.aimStart ?? -1) >= 0 ? ' · <b class="own">Aiming</b>: let go at the top of the pulse' : perks.noRunThrow && p.mode === 'grounded' && Math.hypot(p.vel.x, p.vel.z) > AIM.run ? ' · <b class="own">Sharpshooter</b>: stop to throw' : ` · stand still and hold ${glyph(device, 'throw')} to Aim`) : '';
+        const own = juggling ? juggling : (perks.airMail && free && throwRule(held.defId, perks) ? ` · <b class="own">Air Mail</b>: throw it into ${npc.name}'s arms${isThrowable(held.defId) ? '' : ' (heavy: a short throw)'}`
           : perks.airDrop && free ? ` · <b class="own">Drop-off</b>: let go (${glyph(device, 'drop')}) in the air over ${npc.name}, or throw it down at their feet`
           // M22: everyone's own throw.
           : perks.postSlot && free && slotsIn(held.defId) ? ` · <b class="own">Post slot</b>: ${home ? `throw it into ${npc.name}'s letterbox` : `${npc.name} is out; their letterbox waits at home`}`
           : perks.fetchThrow && free && petTakes(held.defId, true) ? ` · <b class="own">Fetch!</b>: throw it to a pet and it sets off`
           : perks.stack > 0 && stackedBy(state, localId) > 0 ? ` · <b class="own">${stackedBy(state, localId)} stacked on top</b>${perks.topOff ? ` · ${glyph(device, 'throw')} throws the top one (Top Off)` : ''}${perks.dumbwaiter ? ' · walk past its recipient to hand the top one over' : ''}`
-          : perks.heave && free ? ` · <b class="own">Heave</b>: throw it over a fence or canal; it lands unharmed` : '';
+          : perks.heave && free ? ` · <b class="own">Heave</b>: throw it over a fence or canal; it lands unharmed` : '') + aimTip +
+          // Sprinter (M23a): at full momentum Sled is a power slide that hands over on the way past.
+          (perks.slide && free && (p.stride ?? 0) >= 1 && p.mode === 'grounded' ? ` · <b class="own">Power slide</b> (Sled) past ${npc.name}` : '');
         html = `${getParcelDef(held.defId).name}${dueTxt} for ${forWhom}${secret}<br><span class="muted">${how}${own}${ask}</span>`;
       }
       else if (p.boosting) html = 'Boosting: a friend can jump from here';
@@ -543,6 +560,9 @@ export class Hud {
     const charge = playing && p ? p.throwCharge : 0;
     this.charge.style.display = charge > 0 ? 'block' : 'none';
     this.charge.innerHTML = `<i style="width:${Math.round(charge * 100)}%"></i>`;
+    // M23a: Aim's pulse lights up at its top (a Perfect); Strongarm's streak shows while it lasts.
+    this.charge.classList.toggle('aiming', Boolean(p && (p.aimStart ?? -1) >= 0));
+    this.charge.classList.toggle('perfect', Boolean(p && (p.aimStart ?? -1) >= 0 && charge >= AIM.perfect));
     const hot = held && getParcelDef(held.defId).traits.includes('hot'), cold = held && getParcelDef(held.defId).traits.includes('cold');
     if (held && (hot || cold)) {
       const q = Math.max(0, Math.min(1, hot ? (held.temperature - 0.5) * 2 : (0.5 - held.temperature) * 2));

@@ -34,6 +34,8 @@ async function playDay(run: RunState, pace: number): Promise<World> {
     const next = w.state.parcels.find((q) => !q.delivered && q.holder === null && !q.flying && !q.bag);
     if (next) botDeliver(w, 0, next.uid);
     while (w.state.players[0]!.drafts.length) press(w, Button.PICK1);
+    // A chat waiting for a reply holds a solo day (M19): the bot walks away from it (Drop leaves a chat).
+    if (w.state.players[0]!.scene) press(w, w.state.players[0]!.scene!.talk ? Button.DROP : Button.INTERACT);
     wait(w, pace);
   }
   return w;

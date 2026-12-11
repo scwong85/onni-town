@@ -1,5 +1,5 @@
 import { getQuestDef } from '../sim/quests';
-import { sealSvg, stampSvg, styleNote, styleTag } from './stampart';
+import { sealSvg, stampSvg, styleNote, styleTag, subclassTerms } from './stampart';
 import { flyToBook } from './stampdetail';
 import { coinSpend, coinTick, pageTurn } from './audio';
 import { COIN, icon } from './icons';
@@ -14,11 +14,11 @@ import { roundLogText } from '../save/roundlog';
 import type { RoundLogEntry } from '../save/types';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import {
-  answerEvent, buy, chooseCard, eventChoices, getCard, openShop, overSlots, PRICES, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf, BOOK, finalScore, outOfReach, runPerks, ghostOffers, upgradableIn,
+  answerEvent, buy, chooseCard, convert, removalReverts, eventChoices, getCard, openShop, overSlots, PRICES, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf, BOOK, finalScore, outOfReach, runPerks, ghostOffers, upgradableIn,
   courierDefs, courierTheme, runPets, tradeable, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
-import { bookCount, bookPages, comboDefs, getStampDef, isKeepsake, isLocked, pageCost, stampDefs, synergyDefs, type StampDef } from '../sim/stamps';
+import { bookCount, bookPages, comboDefs, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassOf, subclassRank, synergyDefs, type StampDef } from '../sim/stamps';
 import { ascRules, ASCENSION, MAX_ASCENSION } from '../sim/ascension';
 import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
 
@@ -411,8 +411,16 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       return `<div class="page-slots" id="page-slots">${filled.join('')}${Array.from({ length: Math.max(0, total - filled.length) }, () => '<span class="slot"></span>').join('')}</div>`;
     })() : '';
     // The book (play test after M17a): each Stamp with what it does, the courier's own in their colours.
-    const book = bookList(run.stamps).map((b) => { const d = getStampDef(b.id); return `<div class="item${d.courier ? ' own' : ''}"><span class="art-btn" data-stamp="${b.id}">${stampSvg(b.id, 28)}</span><span><b>${esc(d.name)}</b>${b.n > 1 ? ` ×${b.n}` : ''} <span class="muted">${d.rarity}${run.options.slots ? ` · ${pageWord(b.id)}` : ''}</span><span class="blurb">${esc(d.blurb)}</span></span>
-      <button class="btn tiny" id="remove-${domId(b.id)}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)} 🪙`}</button></div>`; }).join('');
+    // M23: the subclass: converted (its ranks), or a generalist's progress and the Convert buttons.
+    const sub = subclassOf(run.stamps);
+    const subPanel = sub
+      ? `<div class="subclass-panel" id="subclass-panel" style="--style:${sub.color}"><b>${esc(courierTheme(run.courier).name)} is a ${esc(sub.name)}</b> · rank ${'I'.repeat(Math.max(1, subclassRank(run.stamps)))} <span class="muted">(${styleCount(run.stamps, sub)} Stamps)</span>${subclassTerms(sub, run.stamps)}<div class="muted">Fewer than 3 ${esc(sub.name)} Stamps and you are a generalist again.</div></div>`
+      : stylesOf(run.courier).length ? `<div class="subclass-panel" id="subclass-panel"><b>Generalist</b> <span class="muted">every Stamp works</span>${stylesOf(run.courier).map((st) => {
+        const n = styleCount(run.stamps, st), ok = convertible(run.stamps).includes(st);
+        return `<div style="--style:${st.color}" class="style-note">${esc(st.name)} ${n}/3${ok ? ` <button class="btn tiny" id="convert-${st.id}">Become a ${esc(st.name)}</button>${subclassTerms(st, run.stamps)}` : ''}</div>`;
+      }).join('')}</div>` : '';
+    const book = bookList(run.stamps).map((b) => { const d = getStampDef(b.id); if (d.subclass) return ''; const asleep = isDormant(b.id, sub); const back = removalReverts(run, b.id); return `<div class="item${d.courier ? ' own' : ''}${asleep ? ' dormant' : ''}"><span class="art-btn" data-stamp="${b.id}">${stampSvg(b.id, 28)}</span><span><b>${esc(d.name)}</b>${b.n > 1 ? ` ×${b.n}` : ''} <span class="muted">${d.rarity}${run.options.slots ? ` · ${pageWord(b.id)}` : ''}</span><span class="blurb">${asleep ? '<b class="bad">Dormant.</b> ' : ''}${esc(d.blurb)}</span></span>
+      <button class="btn tiny" id="remove-${domId(b.id)}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)} 🪙`}${back ? ' · back to generalist' : ''}</button></div>`; }).join('');
     const next = run.nextCards;
     const cards = next ? next.map((id, i) => {
       const c = getCard(id);
@@ -425,6 +433,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       <div class="shelves">${items}</div>
       <p style="text-align:center"><button class="btn small" id="reroll" ${run.coins < rerollPrice(run) ? 'disabled' : ''}>New Stamps · ${rerollPrice(run)}&nbsp;${COIN}</button></p>
       <h3>Stamp book <span class="muted" id="shop-pages">${pagesLine(run)}</span></h3>
+      ${subPanel}
       ${pagesRow}
       ${over ? `<p class="bad" id="over-slots">Your book is ${over} page${over === 1 ? '' : 's'} over: take Stamps out (free) before tomorrow.</p>` : ''}
       <div class="shop">${book || '<p class="muted">No Stamps yet.</p>'}</div>
@@ -436,6 +445,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     shop.stock.forEach((_, i) => on(root, `#buy-${i}`, () => { if (buy(run, i)) { coinSpend(); onChange(); keep(render); } }));
     on(root, '#reroll', () => { if (reroll(run, unlocked)) { coinSpend(); onChange(); keep(render); } });
     for (const b of bookList(run.stamps)) on(root, `#remove-${domId(b.id)}`, () => { if (removeStamp(run, b.id)) { onChange(); keep(render); } });
+    for (const st of stylesOf(run.courier)) on(root, `#convert-${st.id}`, () => { if (convert(run, st.id)) { onChange(); keep(render); } });
     next?.forEach((_, i) => on(root, `#card-${i}`, () => { chooseCard(run, i as 0 | 1); onChange(); keep(render); }));
     on(root, '#shop-done', () => { if (!overSlots(run)) onDone(); });
   };
@@ -577,7 +587,7 @@ const RARITY_ORDER = { common: 0, uncommon: 1, rare: 2, legendary: 3 } as const;
  */
 export function stampAlbumHtml(save: PlayerSave): string {
   const open = save.meta.stampsUnlocked;
-  const base = stampDefs.filter((d) => !d.id.endsWith('+'));
+  const base = stampDefs.filter((d) => !d.id.endsWith('+') && !d.subclass); // M23: subclass badges aren't collected
   const groups: [string, StampDef[]][] = [
     ['General', base.filter((d) => !d.courier && !isKeepsake(d.id))],
     ...courierDefs.map((c) => [`${c.name}'s`, base.filter((d) => d.courier === c.id)] as [string, StampDef[]]),

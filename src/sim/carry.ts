@@ -32,6 +32,9 @@ export interface MoveFeatures {
 }
 /** Thermals (M22 Siri): buildings at least this tall and wide warm the air above them, up to `reach` m over the roof. */
 const ROOF = { height: 3, width: 3, reach: 10 } as const;
+/** Above a building's roof, no higher than `ROOF.reach` (Thermals' lift; M23a Sky Courier's Soar). */
+const overRoof = (pos: Vec3, feats: MoveFeatures): boolean => Boolean(feats.boxes) && roofsOf(feats.boxes!).some((r) =>
+  pos.x >= r.x0 && pos.x <= r.x1 && pos.z >= r.z0 && pos.z <= r.z1 && pos.y > r.top && pos.y - r.top < ROOF.reach);
 const roofCache = new WeakMap<object, readonly { x0: number; x1: number; z0: number; z1: number; top: number }[]>();
 function roofsOf(boxes: NonNullable<MoveFeatures['boxes']>) {
   let r = roofCache.get(boxes);
@@ -109,8 +112,8 @@ export function movementMods(
     strideFill: perks.stride >= 1 ? perks.strideFill : 0, strideMax: perks.strideMax, strideWalk: perks.strideWalk,
     longJump: perks.longJump >= 1, hurdler: perks.hurdler >= 1,
     strideTurn: perks.strideTurn >= 1, strideStop: perks.strideStop >= 1, dashStride: perks.dashStride >= 1, dashes: Math.max(1, Math.round(perks.dashes)), dive: perks.dive >= 1 && !heavy,
-    thermal: perks.thermals >= 1 && perks.canGlide >= 1 && feats.boxes && roofsOf(feats.boxes).some((r) =>
-      self.pos.x >= r.x0 && self.pos.x <= r.x1 && self.pos.z >= r.z0 && self.pos.z <= r.z1 && self.pos.y > r.top && self.pos.y - r.top < ROOF.reach) ? STRIDE.thermal : 0,
+    thermal: perks.thermals >= 1 && perks.canGlide >= 1 && overRoof(self.pos, feats) ? STRIDE.thermal : 0,
+    soar: perks.soar >= 1 && perks.canGlide >= 1 && overRoof(self.pos, feats), pullOut: perks.pullOut >= 1, slide: perks.slide >= 1 && perks.stride >= 1,
   };
   // Shoulder Charge (M18 Bruno): crowds part for him.
   if (seconds !== undefined && !perks.shoulder) {
