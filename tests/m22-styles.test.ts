@@ -51,7 +51,7 @@ describe('M22 styles as M23 subclasses: rank I and the restriction, rank II', ()
     expect([k.onTimeChain, k.bagWeight]).toEqual([0, 0]);
     expect(activeStyles(book)).toEqual([]);
     const rush = roundPerks('ronja', ['ronja_sub_a', ...book], []);
-    expect([rush.onTimeChain, rush.bagWeight]).toEqual([1, 0]);
+    expect([rush.satchelMax, rush.bagWeight]).toEqual([1, 0]); // M23b: Rush's satchel holds 1
     expect(activeStyles(['ronja_sub_a', ...book]).map((a) => a.def.name)).toEqual(['Rush']);
   });
 

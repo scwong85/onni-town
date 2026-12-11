@@ -746,6 +746,14 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const a = pr.holder === null ? undefined : state.players.find((p) => p.id === pr.holder);
         const b = pr.holder2 === null ? undefined : state.players.find((p) => p.id === pr.holder2);
         mesh.visible = !pr.delivered && !(a?.ride || b?.ride);
+        // Rush (M23b Ronja): a red Express band round a stamped parcel.
+        let band = mesh.userData.band as THREE.Mesh | undefined;
+        if (pr.expressDue !== undefined && !band) {
+          const box = new THREE.Box3().setFromObject(mesh), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3()).sub(mesh.position);
+          band = new THREE.Mesh(new THREE.BoxGeometry(size.x + 0.04, Math.max(0.05, size.y * 0.22), size.z + 0.04), new THREE.MeshLambertMaterial({ color: 0xd9603b }));
+          band.position.copy(mid); mesh.add(band); mesh.userData.band = band;
+        }
+        if (band) band.visible = pr.expressDue !== undefined;
         mesh.rotation.set(0, 0, 0);
         mesh.scale.setScalar(1);
         if (a && b) {

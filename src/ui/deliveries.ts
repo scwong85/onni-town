@@ -124,7 +124,8 @@ export class DeliveryList {
       const pos = now.posOf(q.recipientId);
       const folk = now.folk.find((x) => x.id === q.recipientId);
       const doing = riddle ? 'ask around' : folk ? describeStop(folk.stop, folk.walking) : 'at home';
-      const due = state.plan?.parcels[q.uid]?.due;
+      // M23b Rush: an Express parcel shows its own (shorter) time.
+      const due = q.expressDue ?? state.plan?.parcels[q.uid]?.due;
       const dist = Math.hypot(pos.x - me.pos.x, pos.z - me.pos.z);
       // Direction on screen from the courier to the recipient (flipped when they are behind the camera).
       const s = project(pos.x, pos.y + 1.5, pos.z);
@@ -139,7 +140,7 @@ export class DeliveryList {
       rows.push({
         uid: q.uid,
         open: `<div class="row${strong ? ' follow' : ''}" data-uid="${q.uid}" style="--tint:${tint}">${numbered ? `<span class="num">${i + 1}</span>` : ''}<span class="ico">${ICON[where]}</span>`,
-        what: `<b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span>`,
+        what: `<b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${q.expressDue !== undefined ? ` · <span class="due">Express ${Math.max(0, Math.ceil((q.expressDue - f) * state.day.dayLength))} s</span>` : due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span>`,
         dir: riddle ? '' : `<i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m`,
         ret: canGiveBack(state, localId, q.uid) ? `<button class="ret" data-uid="${q.uid}" title="Return to sender">✕</button>` : '',
       });

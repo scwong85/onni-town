@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-11 — M23b Ronja, PR 1: Rush and the Express ticket
+- **Rush (Express Courier):**
+  - **Rank I, the Express ticket:** Send (X / LB) stamps the parcel in her hands, or else the first in her satchel, Express.
+    - It keeps half the time it had left, or is due in 40 s if it had no due time. A parcel already late can't be stamped.
+    - On time it gets **+1 star and adds 2 links** (a chain that wasn't running starts at 1). Late, the ticket is spent and the usual late rule applies.
+    - One ticket at a time: Send on another parcel moves it, and the first goes back to its own due time.
+    - It comes with the old bonus (one more pouch slot) and the old capstone (on-time due mail adds 2 s to the chain).
+  - **Restriction:** no street runs, and the satchel holds 1 (the pouch still marks due mail in it). This replaces "a late delivery adds no link".
+  - **Rank II:** an on-time Express delivery keeps the chain open twice as long. Every delivery already refills the chain timer, so "refills to full" from the plan became this.
+  - **Rank III:** at chain ×2.0, every delivery that isn't late counts as Express.
+  - **New Stamps:** *Stopwatch* (c, +1 Warmth for due mail beaten by 30 s), *Make Way* (u, walkers don't block her while she carries an Express parcel), *Photo Finish* (r, +2 stars for an Express delivery in its last 5 s).
+- **HUD:** a red Express countdown in the prompt and the delivery list, a "Send: Express …" line, a toast, and a stamp icon on the touch Send button. The parcel gets a red band.
+- **Generalist set:** Ronja keeps her courier set Postmistress as her generalist set (no separate hybrid set).
+- **Protocol 20:** a parcel's Express time.
+- **Tests:** new `m23-ronja.test.ts` (9 tests).
+
 ## 2026-12-11 — M23a Subclasses, PR 3: Siri's Sky Courier and Sprinter
 - **Sky Courier (Soar):**
   - **Rank I:**
