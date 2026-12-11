@@ -12,7 +12,7 @@ import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
 import { EVENT_INFO, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
 import { activeStyles, activeSynergies, combosIn, getStampDef, hybridSets, isDormant, perksFor, styleOf, subclassOf } from '../sim/stamps';
-import { atHome, awaitingReply, dueOf, EXPRESS, expressTarget, RUN_SECS, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
+import { atHome, awaitingReply, dueOf, EXPRESS, expressTarget, routeOrder, RUN_SECS, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -45,8 +45,8 @@ const div = (id: string, cls = 'ui'): HTMLDivElement => {
   return d;
 };
 
-const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express') =>
-  action === 'send' || action === 'express' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : 'express') : device === 'gamepad' ? 'LB' : 'X')
+const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route') =>
+  action === 'send' || action === 'express' || action === 'route' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : device === 'gamepad' ? 'LB' : 'X')
   : device === 'touch' ? (action === 'interact' ? icon('hand') : action === 'drop' ? icon('drop') : icon('throw')) : device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
@@ -197,6 +197,11 @@ export class Hud {
     if (e.type === 'express' && e.playerId === localId) {
       const q = state.parcels.find((x) => x.uid === e.parcelUid);
       if (q) this.toast(`Express! ${getParcelDef(q.defId).name} → ${getNpcDef(q.recipientId).name}`, 1600, 'normal', 'express');
+    }
+    // Postbag (M23b Ronja): her Route.
+    if (e.type === 'route' && e.playerId === localId) {
+      const first = e.uids?.length ? state.parcels.find((x) => x.uid === e.uids![0]) : undefined;
+      this.toast(e.phase === 'marked' ? `Route of ${e.uids?.length ?? 0} marked${first ? `: first ${getNpcDef(first.recipientId).name}` : ''}` : e.phase === 'done' ? 'Route finished! +2 stars' : 'Route broken: out of order', 1800, 'normal', 'route');
     }
     if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
     else if (e.type === 'happening' && e.id === 'postbox' && e.playerId === localId) this.toast('📮 The lucky postbox! Your next Stamp offer is <b>all rares</b>.', 3200);
@@ -561,6 +566,16 @@ export class Hud {
         const left = due === undefined ? EXPRESS.fresh : ((due - f) * state.day.dayLength) / 2;
         const line = `<span class="muted"><b class="own">${glyph(device, 'express')}</b> Express: the ${getParcelDef(ticket.defId).name} → ${getNpcDef(ticket.recipientId).name} (${clock(left)}): +1 star and 2 links on time</span>`;
         html = html ? `${html}<br>${line}` : line;
+      }
+      // Postbag (M23b Ronja): the Route's next stop, or Send to mark one.
+      if (perks.route) {
+        const stops = state.parcels.filter((q) => !q.delivered && q.route && q.routeOf === localId).sort((a, b) => a.route! - b.route!);
+        const posOf = (id: string) => npcAt(level, id, secs, state.plan?.schedule, state.day.dayLength);
+        const next = stops[0];
+        const can = routeOrder(state.parcels, localId, p.pos, perks.route, posOf);
+        const line = next ? `<span class="muted"><b class="own">Route ${next.route}/${next.route! + stops.length - 1}</b>: next ${getNpcDef(next.recipientId).name}${can.length ? ` · ${glyph(device, 'route')} mark a new Route` : ''}</span>`
+          : can.length ? `<span class="muted"><b class="own">${glyph(device, 'route')}</b> mark a Route (${can.length} parcels, nearest first): in order, +1 Warmth each and +2 stars at the end</span>` : '';
+        if (line) html = html ? `${html}<br>${line}` : line;
       }
       // Wilma (play test after M19a): Send hands what she holds to a free pet, who takes it to the door.
       const anyLoaded = state.parcels.some((q) => !q.delivered && q.pet && (q.petOf ?? 0) === localId);

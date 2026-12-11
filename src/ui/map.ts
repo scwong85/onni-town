@@ -152,6 +152,22 @@ export class MapPanel {
       g.font = 'bold 14px sans-serif'; g.fillStyle = '#33415c';
       g.fillText(getNpcDef(q.recipientId).name, px(p.x), pz(p.z) + 26);
     }
+    // M23b Postbag: her Route, numbered pins joined by a dotted line in order.
+    const route = state.parcels.filter((q) => !q.delivered && q.route && q.routeOf === localId).sort((a, b) => a.route! - b.route!);
+    if (route.length) {
+      g.save();
+      g.strokeStyle = '#6f8f4e'; g.lineWidth = 3; g.setLineDash([6, 6]);
+      g.beginPath();
+      route.forEach((q, i) => { const p = now.posOf(q.recipientId); if (i) g.lineTo(px(p.x), pz(p.z)); else g.moveTo(px(p.x), pz(p.z)); });
+      g.stroke();
+      g.restore();
+      for (const q of route) {
+        const p = now.posOf(q.recipientId);
+        g.fillStyle = '#6f8f4e'; g.beginPath(); g.arc(px(p.x) + 14, pz(p.z) - 12, 10, 0, Math.PI * 2); g.fill();
+        g.font = 'bold 13px sans-serif'; g.fillStyle = '#fffaf2';
+        g.fillText(String(q.route), px(p.x) + 14, pz(p.z) - 7);
+      }
+    }
     // M17b: waiting mail (all of it after the Map Snack; the surprises always), the postbox, the letters.
     // (M19b: the Pocket Compass shows it all, every day.)
     const mapAll = Boolean(me?.mapAll) || Boolean(me && perksOf(state.shared, me).compass);

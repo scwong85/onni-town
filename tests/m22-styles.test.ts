@@ -55,13 +55,14 @@ describe('M22 styles as M23 subclasses: rank I and the restriction, rank II', ()
     expect(activeStyles(['ronja_sub_a', ...book]).map((a) => a.def.name)).toEqual(['Rush']);
   });
 
-  it('Postbag: each parcel in the satchel slows Ronja by 2%', () => {
+  it('Postbag (M23b): the restriction is no chain, so the satchel no longer slows Ronja', () => {
     const k = roundPerks('ronja', ['ronja_sub_b', ...ofStyle('ronja', 'b').slice(0, 3)], []);
     const me = { id: 0, pos: { x: 0, y: 1, z: 0 } };
     const letter = { defId: 'cake', holder: null, holder2: null, delivered: false, bag: true, petOf: 0 };
     const empty = movementMods(me, [{ ...me, boosting: false }], [], k).speedMul;
     const two = movementMods(me, [{ ...me, boosting: false }], [letter, { ...letter }], k).speedMul;
-    expect(two / empty).toBeCloseTo(0.96);
+    expect(two / empty).toBeCloseTo(1);
+    expect(k.noChain).toBe(1);
   });
 
   it('Shepherd turns Send off; Strongarm caps throws at 6 m; Sprinter slows the glide', () => {

@@ -26,6 +26,8 @@ export interface StampDef {
   plus?: boolean;
   /** M22: which of its courier's two styles this Stamp builds. */
   style?: 'a' | 'b';
+  /** M23b: only does something with a chain: dormant for a Postbag (who has none) and never offered to her. */
+  chain?: boolean;
   /** M23: the badge a courier wears once converted to the subclass `style` (innate: no page, never offered). */
   subclass?: boolean;
   /** Graphics PR 5: the picture on the stamp (UI only; the sim never reads it). */
@@ -76,6 +78,8 @@ export const subclassOf = (stamps: readonly string[]): StyleDef | undefined => {
 export const isDormant = (id: string, sub: StyleDef | undefined): boolean => {
   if (!sub) return false;
   const d = getStampDef(id);
+  // M23b: a subclass with no chain (Postbag) sleeps every chain Stamp, whoever's.
+  if (d.chain && sub.cost?.effects.some((e) => e.stat === 'noChain' && e.value > 0)) return true;
   return !d.subclass && d.courier === sub.courier && Boolean(d.style) && d.style !== sub.id;
 };
 export const liveStamps = (stamps: readonly string[]): string[] => {
@@ -217,6 +221,11 @@ export interface Perks {
    * on-time delivery at ×2.0 is Express; the satchel's cap (0: none); Stopwatch, Make Way, Photo Finish.
    */
   express: number; expressRefill: number; expressAll: number; satchelMax: number; stopwatch: number; makeWay: number; photoFinish: number;
+  /**
+   * M23b Ronja's Postbag: a Route's most parcels (0: none), no chain at all, a second letter in a slot, a Route of 6
+   * doubles the next Route's tips; Postcode, Sorting Office, Rain or Shine.
+   */
+  route: number; noChain: number; slotPair: number; routeDouble: number; postcode: number; sortingOffice: number; rainOrShine: number;
   ownTip: number; noSend: number; hardLanding: number; airRefreshAll: number;
   /**
    * M22 Ronja: due parcels the satchel keeps in the priority pouch; Warmth per street-run delivery after the first;
@@ -251,7 +260,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalGoodwill: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0,
   favourCoins: 0, favourWarmth: 0, favourChance: 0,
   heavyThrow: 0, postSlot: 0, fetchThrow: 0, heave: 0, dropThrow: 0,
-  onTimeChain: 0, dueChain: 0, bagWeight: 0, airMailMin: 0, longShotMin: 0, longShotLink: 0, aim: 0, noRunThrow: 0, ricochet: 0, juggle: 0, throwStreak: 0, streakHeal: 0, noLook: 0, hotHands: 0, quarterback: 0, soar: 0, pullOut: 0, airChainAdd: 0, slide: 0, express: 0, expressRefill: 0, expressAll: 0, satchelMax: 0, stopwatch: 0, makeWay: 0, photoFinish: 0, ownTip: 1, noSend: 0, hardLanding: 0, airRefreshAll: 0, pouch: 0, streetRun: 0, handOff: 0, secondWind: 0, rushSlot: 0, theRound: 0, sealPouch: 0, runHeal: 0, sway: 1, bargeTime: 0, topOff: 0, dumbwaiter: 0, skyscraper: 0, bargeKnock: 0, wreckingBall: 0, chargeGrip: 0, clearTheWay: 0, steadyAim: 0, bankShot: 0, crowsNest: 0, shotPut: 0, juggler: 0, rapidFire: 0, heaveHo: 0, petJobs: 0, longLeash: 0, recall: 0, relay: 0, courierDogs: 0, errandFast: 0, tossLead: 0, crook: 0, petBackWarmth: 0, heelChain: 0,
+  onTimeChain: 0, dueChain: 0, bagWeight: 0, airMailMin: 0, longShotMin: 0, longShotLink: 0, aim: 0, noRunThrow: 0, ricochet: 0, juggle: 0, throwStreak: 0, streakHeal: 0, noLook: 0, hotHands: 0, quarterback: 0, soar: 0, pullOut: 0, airChainAdd: 0, slide: 0, express: 0, expressRefill: 0, expressAll: 0, satchelMax: 0, stopwatch: 0, makeWay: 0, photoFinish: 0, route: 0, noChain: 0, slotPair: 0, routeDouble: 0, postcode: 0, sortingOffice: 0, rainOrShine: 0, ownTip: 1, noSend: 0, hardLanding: 0, airRefreshAll: 0, pouch: 0, streetRun: 0, handOff: 0, secondWind: 0, rushSlot: 0, theRound: 0, sealPouch: 0, runHeal: 0, sway: 1, bargeTime: 0, topOff: 0, dumbwaiter: 0, skyscraper: 0, bargeKnock: 0, wreckingBall: 0, chargeGrip: 0, clearTheWay: 0, steadyAim: 0, bankShot: 0, crowsNest: 0, shotPut: 0, juggler: 0, rapidFire: 0, heaveHo: 0, petJobs: 0, longLeash: 0, recall: 0, relay: 0, courierDogs: 0, errandFast: 0, tossLead: 0, crook: 0, petBackWarmth: 0, heelChain: 0,
 };
 
 /**
@@ -407,7 +416,7 @@ export const legendaryPool = (unlocked: readonly string[], perks: Perks): StampD
 
 /** Can a courier with these perks use this Stamp (M18)? */
 export const usable = (s: StampDef, k: Perks): boolean =>
-  (!s.needs || k[s.needs] > 0)
+  (!s.needs || k[s.needs] > 0) && !(s.chain && k.noChain > 0)
   && (s.requires === 'glide' ? k.canGlide >= 1 : s.requires === 'satchel' ? k.satchel > 0 : s.requires === 'sled' ? k.canSled >= 1 : true);
 
 /** Up to `n` different Stamps from a pool, weighted by rarity (`rareBoost` multiplies the uncommon and rare weights). */

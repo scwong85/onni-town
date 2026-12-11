@@ -140,7 +140,7 @@ export class DeliveryList {
       rows.push({
         uid: q.uid,
         open: `<div class="row${strong ? ' follow' : ''}" data-uid="${q.uid}" style="--tint:${tint}">${numbered ? `<span class="num">${i + 1}</span>` : ''}<span class="ico">${ICON[where]}</span>`,
-        what: `<b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${q.expressDue !== undefined ? ` · <span class="due">Express ${Math.max(0, Math.ceil((q.expressDue - f) * state.day.dayLength))} s</span>` : due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span>`,
+        what: `${q.route && q.routeOf === localId ? `<b class="route-no">${q.route}</b> ` : ''}<b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${q.expressDue !== undefined ? ` · <span class="due">Express ${Math.max(0, Math.ceil((q.expressDue - f) * state.day.dayLength))} s</span>` : due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span>`,
         dir: riddle ? '' : `<i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m`,
         ret: canGiveBack(state, localId, q.uid) ? `<button class="ret" data-uid="${q.uid}" title="Return to sender">✕</button>` : '',
       });

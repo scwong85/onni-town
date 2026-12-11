@@ -540,6 +540,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       // (A riddle parcel's recipient stays a riddle until someone in town says who it is.)
       const carrying = new Set(state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.pet || q.bag) && keeperOf(q) === localId)) &&
         !parcelRiddle(state.plan?.parcels[q.uid]?.quest, state.quests)).map((q) => q.recipientId));
+      // Postbag (M23b): a recipient on her Route shows their stop number.
+      const stopOf = new Map<string, number>();
+      for (const q of state.parcels) if (!q.delivered && q.route && q.routeOf === localId && !stopOf.has(q.recipientId)) stopOf.set(q.recipientId, q.route);
       const sending = new Map<string, number>();
       const sentFrom = new Map<string, { x: number; z: number }>();
       for (const q of state.parcels) {
@@ -637,7 +640,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const doing = schedule ? describeStop(pose.stop, pose.walking) : '';
         if (listener?.local) continue; // the dialogue panel says it all
         const mark = questMarks.get(def.id);
-        if (carrying.has(def.id)) labels.show(def.id, top, `✉ ${def.name}`, doing ? `deliver here · ${doing}` : 'deliver here', 'to', tagBob);
+        if (carrying.has(def.id)) labels.show(def.id, top, `${stopOf.has(def.id) ? `${stopOf.get(def.id)} · ` : '✉ '}${def.name}`, doing ? `deliver here · ${doing}` : 'deliver here', 'to', tagBob);
         else if (mark && d < (mark === '?' ? 70 : 40)) labels.show(def.id, top, `${mark} ${def.name}`, mark === '?' ? 'bring it back here' : questStory.has(def.id) ? 'has something to ask you' : 'has a favour to ask', 'quest', tagBob);
         else if (chatLine.has(def.id) && d < 22) labels.show(def.id, top, chatLine.get(def.id)!, def.name, 'speech');
         else if (listening.has(def.id) && d < 22) continue; // their friend has the floor (tags would overlap)

@@ -572,7 +572,7 @@ async function boot() {
     if (touchUi) {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
-      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), send: Boolean(k?.express) || (Boolean(k?.petSend) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : 'paw' });
+      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), send: Boolean(k?.express) || Boolean(k?.route) || (Boolean(k?.petSend) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : 'paw' });
     }
     renderer.setChainGlow(hud.chainFull);
     music.setSwell(hud.chainFull && state.day.phase === 'playing');
