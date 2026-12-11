@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-11 — M23c Wilma, PR 2: Dispatcher's Dispatch board
+- **The Dispatch board, Dispatcher's verb:**
+  - **Hold Send (0.3 s)** to open it; a tap still sends the pet carrying a parcel, as before.
+  - The map becomes the board: every **waiting sender** pinned with how many parcels wait, nearest first in a list beside it.
+    - A pin is grey when no idle pet can take that sender's mail.
+    - The pets out show as 🐾 with a dotted line to where they are going.
+  - **Pick a sender** (click or tap the pin, or the list with pad, mouse or touch): the next idle pet runs there, takes one of their parcels, carries it to its recipient and runs home. Each pet holds one job.
+  - Send or Back closes it.
+  - Solo, the day waits while the board is open; in co-op she is on a break (her chain waits, the others play on).
+  - The HUD prompt lists each pet's job ("Biscuit → Aino"), and a toast shows each dispatch. The touch Send button gets a board icon; a long press opens the board.
+- **Ranks and restriction:**
+  - **Rank I:** the board, 1 more pet, and pets on errands 15% faster.
+  - **Rank II:** a 3-star errand runs home at double speed (as before).
+  - **Rank III, Busy Kennel (new mastery):** while 3 or more of her pets are out, her own deliveries get +1 star.
+  - **Restriction: no pet jobs at heel.** This replaces "her own hand-overs tip 25% less".
+- **New Dispatcher Stamps:**
+  - **Kennel Club** (common): while 2 or more pets are out, they trot 20% faster. *Changed from the plan: pets never slowed in crowds, so "walk through crowds" did nothing.*
+  - **Night Shift** (uncommon): sunset waits up to 10 s while one of her pets is out. *Changed from the plan: the day ends at sunset, so there was no time for errands to "finish".*
+  - **Head Office** (rare): every 5 errands finished today heal 1 Goodwill.
+- Courier Dogs counts pets out on a pickup too.
+- Protocol 24:
+  - The board's flag (the last free player flag bit).
+  - Each pet: out or not, and who it is going to (guests can now see pets' errands).
+- The paced bot dispatches every idle pet to the nearest sender it can serve. Tests: 11 more in `tests/m23-wilma.test.ts`.
+
 ## 2026-12-11 — M23c Wilma, PR 1: Shepherd's Formation
 - **Formation, Shepherd's verb, on Send:**
   - A tap cycles **Line → Fan → Ring**; holding Send for 0.3 s picks the next lead, who moves to the front of the formation.

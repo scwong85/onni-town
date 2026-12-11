@@ -193,3 +193,17 @@ Today's capstone, "your stack never sways", **goes**: it would switch the verb o
 - **Pied Piper simplified:** no followers state. At a hand-over from a pet's back, each townsperson within 5 m of her gives +1 Warmth (up to 3). It needs the herd's hand-overs, and only counts on days with routines (the townsfolk are out).
 - **Feedback:** a toast and the HUD line instead of the ground shape; the shape can come with the graphics pass.
 - **Protocol 23:** a new player byte (formation in bits 0–1; the rest is kept for the Tower's and Bulldozer's flags).
+
+### PR 2, Dispatcher (2026-12-11)
+- **As planned:**
+  - The board opens with a hold of Send, and a tap still sends a pet.
+  - Full pickup errands.
+  - It pauses solo; in co-op she is on a break.
+  - The ranks, Busy Kennel, no pet jobs, Head Office.
+- **Input:** a pick is Send with a target (the sender's townsperson index); Send alone closes the board. No new button bit; the input format is unchanged.
+- **The board is the map panel** in a board mode: pins, routes and a list. The list covers the pad (focus moves through it), and pins and list both take a click or tap.
+- **Kennel Club changed:** pets never slowed in crowds (the sim doesn't push them), so it is "+20% errand pace while 2 or more are out".
+- **Night Shift changed:** sunset ends the day at once, so it now holds sunset for up to 10 s while a pet is out (like Overtime).
+- **Protocol 24:**
+  - The board in the player flags (bit 128, the last free one).
+  - A byte per pet: out, and who it is going to.
