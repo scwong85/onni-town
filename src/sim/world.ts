@@ -413,8 +413,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       const slots = s.pets.filter((q) => q.owner === p.id).map((q) => q.slot).sort((a, b) => a - b);
       if (slots.length) { p.lead = slots[(slots.indexOf(p.lead) + 1) % slots.length]!; s.events.push({ tick: s.tick, type: 'lead', playerId: p.id, slot: p.lead }); }
     }
-    // M23: on a break (a pick or an offer open, co-op), her chain waits.
-    if (onBreak(s, p) && p.chainEnds >= 0 && s.tick <= p.chainEnds) p.chainEnds += 1;
+    // M23: on a break (a pick or an offer open, co-op), her chain waits. In a solo pause the clock itself stops, so
+    // nothing holds the chain then (it would gain a tick for every paused one).
+    if (dialoguePause(s)) { /* the clock is stopped */ }
+    else if (onBreak(s, p) && p.chainEnds >= 0 && s.tick <= p.chainEnds) p.chainEnds += 1;
     // Never Land (M22 Siri): the chain doesn't run down while she is in the air.
     else if (p.perks.neverLand && p.chainEnds >= 0 && s.tick <= p.chainEnds && !p.grounded && p.ride <= 0) p.chainEnds += 1;
     // Pacer (M22 play-test): nor while she runs at full momentum.
