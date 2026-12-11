@@ -45,8 +45,8 @@ const div = (id: string, cls = 'ui'): HTMLDivElement => {
   return d;
 };
 
-const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route' | 'herd') =>
-  action === 'send' || action === 'express' || action === 'route' || action === 'herd' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : device === 'gamepad' ? 'LB' : 'X')
+const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route' | 'herd' | 'board') =>
+  action === 'send' || action === 'express' || action === 'route' || action === 'herd' || action === 'board' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : device === 'gamepad' ? 'LB' : 'X')
   : device === 'touch' ? (action === 'interact' ? icon('hand') : action === 'drop' ? icon('drop') : icon('throw')) : device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
@@ -192,6 +192,11 @@ export class Hud {
     if (e.type === 'lead' && e.playerId === localId) {
       const pet = state.pets?.find((q) => q.owner === localId && q.slot === e.slot);
       this.toast(`★ ${pet ? getPetDef(pet.kind).name : 'A new pet'} leads the herd`, 1600, 'normal', 'lead');
+    }
+    // Dispatcher (M23c): a pet took a job from the board.
+    if (e.type === 'dispatch' && e.playerId === localId) {
+      const pet = state.pets?.find((q) => q.owner === localId && q.slot === e.slot);
+      this.toast(`🐾 ${pet ? getPetDef(pet.kind).name : 'A pet'} → ${getNpcDef(e.senderId).name}`, 1400, 'normal', 'lead');
     }
     // Shepherd (M23c): a tap of Send changed the formation.
     if (e.type === 'formation' && e.playerId === localId) {
@@ -586,6 +591,12 @@ export class Hud {
       const anyLoaded = state.parcels.some((q) => !q.delivered && q.pet && (q.petOf ?? 0) === localId);
       if (held && perks.petSend && !perks.noSend && !anyLoaded && held.holder2 === null && !held.cart && petFor(state, localId, held.defId, perks.petCarry)) {
         const line = `<span class="muted"><b class="own">${glyph(device, 'send')}</b> send a pet with it to ${getNpcDef(held.recipientId).name}</span>`;
+        html = html ? `${html}<br>${line}` : line;
+      }
+      // Dispatcher (M23c): hold Send for the board; each pet's job.
+      if (perks.dispatch && (state.pets ?? []).some((x) => x.owner === localId)) {
+        const jobs = (state.pets ?? []).filter((x) => x.owner === localId && x.out && x.to).map((x) => `${getPetDef(x.kind).name} → ${getNpcDef(x.to!).name}`);
+        const line = `<span class="muted"><b class="own">Hold ${glyph(device, 'board')}</b> Dispatch board${jobs.length ? ` · ${jobs.join(' · ')}` : ''}</span>`;
         html = html ? `${html}<br>${line}` : line;
       }
       // Shepherd (M23c): the herd's formation, and what Send does with it.

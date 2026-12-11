@@ -48,6 +48,8 @@ export interface ViewPlayer {
   inZone?: boolean;
   /** M23c Shepherd: the herd's formation (0 Line, 1 Fan, 2 Ring). */
   formation?: number;
+  /** M23c Dispatcher: the Dispatch board is open. */
+  board?: boolean;
   /** M17b (host only): Snacks in the pockets, coffee's end tick, a bun eaten, the map eaten, the lucky postbox found. */
   snacks?: readonly string[];
   coffeeEnds?: number;
@@ -56,7 +58,8 @@ export interface ViewPlayer {
   lucky?: boolean;
 }
 
-export interface ViewPet { owner: number; slot?: number; kind: PetKind; pos: Vec3; facing: number; moving: boolean; /** M18: the parcel it is taking on an errand (-1 or absent: none). */ errand?: number }
+export interface ViewPet { owner: number; slot?: number; kind: PetKind; pos: Vec3; facing: number; moving: boolean; /** M18: the parcel it is taking on an errand (-1 or absent: none). */ errand?: number;
+  /** M23c: out on an errand or a pickup, and who it is going to. */ out?: boolean; to?: string }
 
 export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { bag?: boolean; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; streamed?: boolean; surprise?: ParcelState['surprise']; stack?: boolean; pouch?: boolean; expressDue?: number; route?: number; routeOf?: number };
 

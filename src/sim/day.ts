@@ -17,6 +17,8 @@ export interface DayState {
   goldenAnnounced: boolean;
   /** M19b Overtime: ticks sunset has waited for a chain. */
   overtime?: number;
+  /** M23c Night Shift: ticks sunset has waited for pets still out. */
+  nightShift?: number;
 }
 
 export const dayFraction = (tick: number, dayLength: number): number => Math.min(1, (tick * TICK_DT) / dayLength);

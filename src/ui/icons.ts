@@ -27,6 +27,7 @@ const PATHS = {
   express: `<rect x="4" y="4" width="16" height="16" rx="1" fill="#fffaf2" stroke="${INK}" stroke-dasharray="2 1.4"/><path d="M13 6.5L8.5 13H12l-1 4.5 4.5-6.5H12z" fill="#d9603b" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`,
   route: `<path d="M6 18c2-6 10-2 12-9" fill="none" stroke="${INK}" stroke-dasharray="2.2 2"/><circle cx="6" cy="18" r="3" fill="#6f8f4e" stroke="${INK}"/><circle cx="18" cy="8" r="3" fill="#6f8f4e" stroke="${INK}"/><path d="M5.3 16.9h1.2v2.4M17 7h1.6l-1.6 2.2h1.8" fill="none" stroke="#fffaf2" stroke-width="1.1"/>`,
   herd: `<circle cx="12" cy="12" r="7.5" fill="none" stroke="${INK}" stroke-dasharray="2.4 2"/><circle cx="12" cy="12" r="2.6" fill="#7a9a62" stroke="${INK}"/><circle cx="12" cy="4.5" r="1.8" fill="#f5c04a" stroke="${INK}" stroke-width="1.2"/><circle cx="5.5" cy="16" r="1.6" fill="#fffaf2" stroke="${INK}" stroke-width="1.2"/><circle cx="18.5" cy="16" r="1.6" fill="#fffaf2" stroke="${INK}" stroke-width="1.2"/>`,
+  board: `<rect x="3.5" y="4.5" width="17" height="15" rx="1.5" fill="#f6efe3" stroke="${INK}"/><circle cx="8" cy="10" r="2" fill="#c9932e" stroke="${INK}" stroke-width="1.2"/><circle cx="16" cy="14.5" r="2" fill="#c9932e" stroke="${INK}" stroke-width="1.2"/><path d="M9.6 11.2l4.8 2.2" stroke="${INK}" stroke-dasharray="1.6 1.4"/>`,
   close: `<path d="M6 6l12 12M18 6L6 18" stroke="currentColor"/>`,
 } as const;
 

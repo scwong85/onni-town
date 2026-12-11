@@ -121,6 +121,8 @@ export type WorldEvent =
   /** M22 Wilma (Shepherd): a new pet leads the herd. */
   | { tick: number; type: 'lead'; playerId: number; slot: number }
   | { tick: number; type: 'formation'; playerId: number; formation: number }
+  | { tick: number; type: 'board'; playerId: number; open: boolean }
+  | { tick: number; type: 'dispatch'; playerId: number; slot: number; senderId: string }
   /** M23b Ronja's Rush: a parcel stamped Express. */
   | { tick: number; type: 'express'; playerId: number; parcelUid: number }
   /** M23b Ronja's Postbag: a Route marked (its parcels' uids in order), finished, or broken. */
@@ -151,6 +153,8 @@ export interface PetState {
   errand?: number;
   /** M22 Dispatcher's capstone: back from a 3-star errand, it runs home at double speed. */
   fast?: boolean;
+  /** M23c Dispatch board: on its way to this sender (`errand` = PICKUP) to take one of their parcels. */
+  job?: string;
 }
 
 /** Plain data the renderer and UI read. No engine objects. Events are append-only. */
@@ -492,7 +496,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (playing && snack && !p.scene) eatSnack(s, p, raw.target ?? 0);
     if (playing && send && !p.scene && p.perks.express) stampExpress(s, p);
     else if (playing && send && !p.scene && p.perks.route) markRoute(s, p, now);
-    else if (playing && send && !p.scene && p.perks.petSend && !p.perks.noSend) sendPet(s, p);
+    else if (playing && send && !p.scene && p.perks.petSend && !p.perks.noSend && !p.perks.dispatch) sendPet(s, p);
     // Shepherd (M22 Wilma): with Send off, Send picks the next pet to lead the herd.
     else if (playing && send && !p.scene && p.perks.petJobs && p.perks.noSend && !p.perks.formation) {
       const slots = s.pets.filter((q) => q.owner === p.id).map((q) => q.slot).sort((a, b) => a - b);
@@ -513,6 +517,23 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
         p.sendHeld = 0;
       }
     }
+    // The Dispatch board (M23c Dispatcher): a tap of Send sends a pet as before; a hold opens the board. While it is
+    // open, Send with a target (a sender, by townsperson) gives that pickup to the next idle pet; Send alone closes it.
+    if (p.perks.dispatch) {
+      if (p.board) {
+        p.sendHeld = 0;
+        if (!playing || p.scene) p.board = false;
+        else if (send && raw.target !== undefined) dispatchPet(s, p, npcDefs[raw.target]?.id ?? '');
+        else if (send) { p.board = false; s.events.push({ tick: s.tick, type: 'board', playerId: p.id, open: false }); }
+      } else if (isDown(raw, Button.SEND) && playing && !p.scene) {
+        const was = p.sendHeld;
+        p.sendHeld += dt;
+        if (was < HERD.hold && p.sendHeld >= HERD.hold) { p.board = true; s.events.push({ tick: s.tick, type: 'board', playerId: p.id, open: true }); }
+      } else {
+        if (p.sendHeld > 0 && p.sendHeld < HERD.hold && playing && !p.scene) sendPet(s, p);
+        p.sendHeld = 0;
+      }
+    }
     // M23: on a break (a pick or an offer open, co-op), her chain waits. In a solo pause the clock itself stops, so
     // nothing holds the chain then (it would gain a tick for every paused one).
     if (dialoguePause(s)) { /* the clock is stopped */ }
@@ -522,7 +543,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // Pacer (M22 play-test): nor while she runs at full momentum.
     else if (p.perks.pacer && p.chainEnds >= 0 && s.tick <= p.chainEnds && p.grounded && (p.stride ?? 0) >= 1) p.chainEnds += 1;
     // Courier Dogs (M22 Wilma): the chain doesn't run down while one of her pets is out on an errand.
-    if (p.perks.courierDogs && p.chainEnds >= 0 && s.tick <= p.chainEnds && s.pets.some((q) => q.owner === p.id && (q.errand ?? -1) >= 0)) p.chainEnds += 1;
+    if (p.perks.courierDogs && p.chainEnds >= 0 && s.tick <= p.chainEnds && s.pets.some((q) => q.owner === p.id && isOut(q))) p.chainEnds += 1;
     // The chain breaks once its time has run out (M17: the time is per courier).
     if (p.chainEnds >= 0 && s.tick > p.chainEnds) {
       p.chainEnds = -1;
@@ -799,15 +820,16 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
  * Solo, and the courier is in a dialogue, or (M23) a Stamp pick or a subclass offer is open: the clock, the town and
  * the mail all wait (co-op keeps running; the chooser is on a break instead).
  */
-export const dialoguePause = (s: { plan?: { round?: unknown } | null; players: readonly { active: boolean; scene: unknown; drafts?: readonly unknown[] }[] }): boolean => {
+export const dialoguePause = (s: { plan?: { round?: unknown } | null; players: readonly { active: boolean; scene: unknown; drafts?: readonly unknown[]; board?: boolean }[] }): boolean => {
   const active = s.players.filter((p) => p.active);
-  return active.length === 1 && (active[0]!.scene !== null || Boolean(s.plan?.round && (active[0]!.drafts?.length ?? 0) > 0));
+  // M23c: the Dispatch board waits too.
+  return active.length === 1 && (active[0]!.scene !== null || Boolean(active[0]!.board) || Boolean(s.plan?.round && (active[0]!.drafts?.length ?? 0) > 0));
 };
 /**
  * M23: in a round, a courier with a pick or an offer open stands still; in co-op their chain and parcels wait for
  * them. (The old free days keep their drafts open while you play.)
  */
-export const onBreak = (s: { plan?: { round?: unknown } | null }, p: { drafts: readonly unknown[] }): boolean => Boolean(s.plan?.round) && p.drafts.length > 0;
+export const onBreak = (s: { plan?: { round?: unknown } | null }, p: { drafts: readonly unknown[]; board?: boolean }): boolean => (Boolean(s.plan?.round) && p.drafts.length > 0) || Boolean(p.board);
 
 const CATCH_BUFFER = 0.25;
 /** Seagull raid: seconds a parcel may lie around before a gull takes it. */
@@ -1206,6 +1228,37 @@ function sendPet(s: WorldState, p: PlayerState): void {
   }
 }
 
+/** M23c Dispatch board: a sender's parcels a pet of this courier could fetch (waiting with them, not yet promised to a pet). */
+export function dispatchable<Q extends { uid: number; defId: string; delivered: boolean; withSender?: boolean; holder: number | null; pet: boolean }>(
+  s: { parcels: readonly Q[]; plan: { parcels: readonly ({ senderId?: string } | undefined)[] } | null; pets?: readonly { owner: number; errand?: number; job?: string }[] },
+  senderId: string,
+): Q[] {
+  const waiting = s.parcels.filter((q) => !q.delivered && q.withSender && q.holder === null && !q.pet && s.plan?.parcels[q.uid]?.senderId === senderId && !isGoatLoad(q.defId) && petTakes(q.defId, true));
+  const coming = (s.pets ?? []).filter((q) => q.errand === PICKUP && q.job === senderId).length;
+  return waiting.slice(coming);
+}
+/** Her pets that can take a job from the board: at heel, carrying nothing. */
+export const idlePets = <P extends { owner: number; slot?: number; errand?: number; fetching?: number }>(
+  s: { pets?: readonly P[]; parcels: readonly { delivered: boolean; pet: boolean; petOf?: number; petSlot?: number }[] }, id: number,
+): P[] => (s.pets ?? []).filter((q) => q.owner === id && (q.errand ?? -1) === -1 && (q.fetching ?? -1) < 0 && keptByPet(s, { owner: id, slot: q.slot ?? 0 }) === 0);
+
+function dispatchPet(s: WorldState, p: PlayerState, senderId: string): void {
+  const left = dispatchable(s, senderId);
+  if (!left.length) return;
+  const pet = idlePets(s, p.id).find((q) => left.some((x) => petTakes(x.defId, Boolean(getPetDef(q.kind).duo))));
+  if (!pet) return;
+  pet.errand = PICKUP; pet.job = senderId; pet.fetching = -1;
+  s.events.push({ tick: s.tick, type: 'dispatch', playerId: p.id, slot: pet.slot, senderId });
+}
+/** M23c: who a pet is on its way to: the sender of a pickup, then the recipient of what it carries. */
+export function petTarget(s: { parcels: readonly { uid: number; recipientId: string }[] }, pet: { errand?: number; job?: string }): string | undefined {
+  if (pet.errand === PICKUP) return pet.job;
+  if ((pet.errand ?? -1) >= 0) return s.parcels.find((q) => q.uid === pet.errand)?.recipientId;
+  return undefined;
+}
+/** M23c: a pet out for her, picking up or delivering. */
+export const isOut = (q: { errand?: number }): boolean => (q.errand ?? -1) >= 0 || q.errand === PICKUP;
+
 /** Let go of a parcel (both ends of a two-person parcel). It lands where it was carried. */
 function release(s: WorldState, parcel: ParcelState, playerId: number, active: readonly PlayerState[]): void {
   const at = carryPoint(parcel, active) ?? feetOf(s.players[playerId]!);
@@ -1355,6 +1408,10 @@ export function herdOrder(pets: readonly PetState[], id: number, lead: number): 
 const ERRAND_PACE = 1.15;
 /** M22: a pet back from an errand (`errand` = RETURNING) is home within this many metres of its courier. */
 export const RETURNING = -2;
+/** M23c: on its way to a sender for a pickup from the Dispatch board (`job` says who). */
+export const PICKUP = -3;
+/** M23c Dispatcher's Stamps: Kennel Club's pace with 2+ pets out; Night Shift's wait at sunset; Busy Kennel's pets out. */
+export const KENNEL = { clubPace: 1.2, clubOut: 2, nightSecs: 10, busyOut: 3 } as const;
 const PET_HOME = 3;
 /** Relay (M22 Wilma): how close to a waiting parcel a pet on its way home must pass. Toss to the Lead: how close to its recipient. */
 const RELAY_REACH = 2.5, LEAD_HANDOVER = 1.8;
@@ -1371,6 +1428,25 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   const def = getPetDef(pet.kind);
   const carrying = keptByPet(s, pet);
   const cap = carryOf(pet.kind, owner.perks.petCarry);
+  // Kennel Club (M23c Dispatcher): errands go quicker while 2 or more pets are out.
+  const club = owner.perks.kennelClub && s.pets.filter((q) => q.owner === owner.id && isOut(q)).length >= KENNEL.clubOut ? KENNEL.clubPace : 1;
+  // A pickup from the Dispatch board (M23c): to the sender, take one of their parcels, then on to its recipient.
+  if (pet.errand === PICKUP) {
+    const q = pet.job ? s.parcels.find((x) => !x.delivered && x.withSender && x.holder === null && !x.pet && s.plan.parcels[x.uid]?.senderId === pet.job && petTakes(x.defId, Boolean(def.duo)) && !isGoatLoad(x.defId)) : undefined;
+    if (!q) { pet.errand = RETURNING; delete pet.job; return; }
+    const at = now.posOf(pet.job!);
+    const dx = at.x - pet.pos.x, dz = at.z - pet.pos.z, d = Math.hypot(dx, dz);
+    const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE * club, Math.max(0, d - 0.6) / dt);
+    pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
+    pet.pos = stepPet(world.level, pet, dt);
+    if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
+    if (d <= PARCEL_HANDOVER) {
+      q.withSender = false; q.pet = true; q.petOf = owner.id; q.petSlot = pet.slot; q.groundTime = 0; q.takenAt = s.tick;
+      pet.errand = q.uid; delete pet.job;
+      s.events.push({ tick: s.tick, type: 'petFetch', parcelUid: q.uid, owner: owner.id });
+    }
+    return;
+  }
   // On an errand (M18 Wilma): straight to the recipient, and the parcel is handed over on arrival.
   if ((pet.errand ?? -1) >= 0) {
     const q = s.parcels.find((x) => x.uid === pet.errand);
@@ -1378,7 +1454,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     else {
       const at = now.posOf(q.recipientId);
       const dx = at.x - pet.pos.x, dz = at.z - pet.pos.z, d = Math.hypot(dx, dz);
-      const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE, Math.max(0, d - 0.6) / dt);
+      const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE * club, Math.max(0, d - 0.6) / dt);
       pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
       pet.pos = stepPet(world.level, pet, dt);
       if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
@@ -1585,7 +1661,8 @@ export function jobOf(
   return job;
 }
 function herdJobOf(pets: readonly PetState[], p: { id: number; perks: Perks; lead: number }, kind: PetKind): number {
-  if (!p.perks.petJobs) return 0;
+  // Dispatcher's restriction (M23c): her pets are workers, not companions.
+  if (!p.perks.petJobs || p.perks.noPetJobs) return 0;
   let best = 0;
   for (const q of heelPets(pets, p.id)) if (q.kind === kind) best = Math.max(best, p.perks.crook || q.slot === p.lead ? 2 : 1);
   // Flock (M22 play-test): every job at heel works harder. Shepherd's rank III (M23c): twice as hard.
@@ -1660,6 +1737,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   bump(via === 'drop' && k.diveBomb >= 1 && Boolean(parcel.airThrow && parcel.from) && parcel.from!.y - CAPSULE_CENTER_Y - 0.1 - npcAt.y >= DIVE_BOMB);
   bump(via === 'drop' && k.secondGear >= 1 && p.stride >= SECOND_GEAR);
   bump(Boolean(petKind) && p.perks.treatPouch >= 1);
+  // Busy Kennel (M23c Dispatcher's rank III): her own deliveries while 3 or more of her pets are out.
+  bump(k.busyKennel >= 1 && via !== 'pet' && s.pets.filter((q) => q.owner === p.id && isOut(q)).length >= KENNEL.busyOut);
   // M22 Ronja: Hand-off (delivered within 3 s of taking it); First Class Rush (a seal from the pouch).
   bump(k.handOff >= 1 && parcel.takenAt !== undefined && s.tick - parcel.takenAt <= 3 * TICK_RATE);
   // Wrecking Ball (M22 Bruno): heavy and two-person mail at full charge.
@@ -2293,7 +2372,11 @@ function advanceClock(s: WorldState): void {
   // Overtime (M19b): sunset waits while a courier's chain lasts, up to their seconds of it.
   const waits = hasEnded(f) && s.players.some((p) => p.active && p.perks.overtime > 0 && p.chainEnds >= s.tick
     && (s.day.overtime ?? 0) < p.perks.overtime * TICK_RATE);
-  if (waits) s.day.overtime = (s.day.overtime ?? 0) + 1;
+  // Night Shift (M23c Dispatcher): and while her pets are still out, up to 10 s.
+  const night = !waits && hasEnded(f) && (s.day.nightShift ?? 0) < KENNEL.nightSecs * TICK_RATE
+    && s.players.some((p) => p.active && p.perks.nightShift > 0 && s.pets.some((q) => q.owner === p.id && isOut(q)));
+  if (night) s.day.nightShift = (s.day.nightShift ?? 0) + 1;
+  else if (waits) s.day.overtime = (s.day.overtime ?? 0) + 1;
   else if (hasEnded(f)) {
     s.day.phase = 'ended';
     s.players.forEach((p) => { p.scene = null; });

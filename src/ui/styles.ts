@@ -138,7 +138,7 @@ body.touch #questlog { width:min(440px,60vw); top:56px; max-height:calc(100vh - 
 #map .head { display:flex; justify-content:space-between; align-items:center; font-size:18px; margin-bottom:6px; gap:16px; }
 #map canvas { display:block; height:min(78vh, 556px); width:auto; aspect-ratio:520/556; border-radius:10px; }
 #map .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; margin-top:6px; } #map .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
-#map .dot.you { background:#ff7a3d; } #map .dot.friend { background:#5b8def; } #map .star { color:#f2b705; }
+#map .board-list { display:none; flex-direction:column; gap:4px; max-height:30vh; overflow-y:auto; margin-top:6px; } #map.board .board-list { display:flex; } #map.board .legend { display:none; } #map .board-list button { text-align:left; } #map .dot.you { background:#ff7a3d; } #map .dot.friend { background:#5b8def; } #map .star { color:#f2b705; }
 .pad-focus { outline:3px solid #ffb62e !important; outline-offset:2px; box-shadow:0 0 0 6px rgba(255,182,46,.25) !important; }
 /* ---- touch controls (phones and tablets) */
 #touch { inset:0; pointer-events:none; z-index:16; display:none; }
