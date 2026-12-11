@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026-12-11 — M23a Subclasses, PR 2: Kai's Sharpshooter and Strongarm
+- **Sharpshooter (Aim):**
+  - **Rank I:**
+    - Hold Throw standing still for 0.3 s to aim. The meter then pulses, rising and falling every 0.8 s.
+    - Letting go in the top 10% is a **Perfect**: full power, and +1 star if it lands as Air Mail.
+    - A Long shot from 8 m.
+  - **Restriction:** no throws while running on the ground (over 1 m/s). Standing, or in the air (Trick Shot), is fine. This replaces the old "no Air Mail from under 4 m".
+  - **Rank II:** every Long shot adds an extra chain link (as before).
+  - **Rank III, Ricochet:** after a Perfect Long shot, the next parcel he carries (hands, else satchel) flies on to its recipient if they are within 8 m of the first.
+  - **Generalist hybrid set "Utility Player" (2+2):** a Long shot from 9 m, and throws charge 15% faster.
+- **Strongarm (Juggle):**
+  - **Rank I:**
+    - He **juggles 3 parcels**. With full hands, a pickup or a catch goes into the juggle before the satchel.
+    - **Throw picks the parcel by itself:** of those whose recipient stands within 6 m and in front of him (a 120° cone), the one nearest where he faces.
+    - The pick is lobbed into the recipient's arms with no charging, and the next parcel comes to hand.
+    - The prompt names the parcel and the recipient.
+    - Charge +25%, and heavy parcels don't slow him.
+  - **Restriction:** throws reach 6 m at most, so there are no Long shots.
+  - **Rank II, the streak:** each Air Mail within 2 s of the last tips 10% more (up to +50%), and every 3rd in a streak gets +1 star.
+  - **Rank III:** Heave-Ho for all, and a 5-throw streak heals 1 Goodwill (once a day).
+  - **New Stamps:**
+    - No-look Pass (c): the automatic pick also looks behind him.
+    - Hot Hands (u): a catch keeps the streak going.
+    - Quarterback (r): a teammate who catches his throw gets +1 star when they hand it over.
+- **Render and HUD:**
+  - Juggled parcels circle above Kai's hands.
+  - The throw meter turns blue while aiming and gold at a Perfect.
+  - The prompt explains Aim, or "stop to throw" while running.
+- **Protocol 18:** Kai's aiming flag and his streak. Bruno's stack and Kai's juggle are now sent to guests (before, guests saw a stack as the satchel).
+- **Tests:**
+  - New `m23-kai.test.ts` (10 tests).
+  - The Sharpshooter and Strongarm style tests are updated.
+  - The e2e gallery has 163 Stamps.
+
 ## 2026-12-11 — M23a Subclasses, PR 1: the subclass system
 - **Generalist or subclass:**
   - Each courier's two M22 styles are now subclasses. Their parts no longer turn on by themselves at 3 Stamps.

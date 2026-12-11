@@ -1791,6 +1791,75 @@
       }
     },
     {
+      "id": "no_look_pass",
+      "name": "No-look Pass",
+      "blurb": "Juggle: the automatic throw also finds recipients behind you.",
+      "rarity": "common",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "noLook",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "no_look_pass"
+      }
+    },
+    {
+      "id": "hot_hands",
+      "name": "Hot Hands",
+      "blurb": "A catch keeps your throw streak going.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "hotHands",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "hot_hands"
+      }
+    },
+    {
+      "id": "quarterback",
+      "name": "Quarterback",
+      "blurb": "A teammate who catches your throw gets +1 star when they hand it over.",
+      "rarity": "rare",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "needs": "airMail",
+      "effects": [
+        {
+          "stat": "quarterback",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "quarterback"
+      }
+    },
+    {
       "id": "kai_sub_a",
       "name": "Sharpshooter",
       "blurb": "Converted to Sharpshooter: Far, precise and flashy.",
@@ -4277,11 +4346,16 @@
       "id": "a",
       "name": "Sharpshooter",
       "color": "#3b7dd9",
-      "blurb": "Far, precise and flashy.",
+      "blurb": "Plant your feet and land it from across the square.",
       "starter": "fastball",
       "bonus": {
-        "blurb": "A Long shot from 8 m (not 10).",
+        "blurb": "Aim: hold Throw standing still and release at the top of the pulse for a Perfect (+1 star as Air Mail). A Long shot from 8 m.",
         "effects": [
+          {
+            "stat": "aim",
+            "op": "flag",
+            "value": 1
+          },
           {
             "stat": "longShotMin",
             "op": "add",
@@ -4300,12 +4374,38 @@
         ]
       },
       "cost": {
-        "blurb": "Throws from closer than 4 m are not Air Mail: walk up and hand those over.",
+        "blurb": "No throws while running on the ground. Standing, or in the air, is fine.",
         "effects": [
           {
-            "stat": "airMailMin",
+            "stat": "noRunThrow",
             "op": "flag",
-            "value": 4
+            "value": 1
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "Ricochet: after a Perfect Long shot, the parcel in your hands flies on to its recipient if they are within 8 m of the first.",
+        "effects": [
+          {
+            "stat": "ricochet",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "hybrid": {
+        "name": "Utility Player",
+        "blurb": "A Long shot from 9 m; throws charge 15% faster.",
+        "effects": [
+          {
+            "stat": "longShotMin",
+            "op": "add",
+            "value": -1
+          },
+          {
+            "stat": "chargeRate",
+            "op": "mul",
+            "value": 1.15
           }
         ]
       }
@@ -4315,21 +4415,26 @@
       "id": "b",
       "name": "Strongarm",
       "color": "#b5532f",
-      "blurb": "Short, heavy and fast.",
+      "blurb": "Juggle the whole bag on the run.",
       "starter": "quick_release",
       "bonus": {
-        "blurb": "Throws charge 25% faster.",
+        "blurb": "Juggle: hold 3 parcels. Throw picks the one whose recipient is ahead within 6 m and lobs it into their arms, no charging. Heavy parcels don't slow you.",
         "effects": [
+          {
+            "stat": "juggle",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "stack",
+            "op": "add",
+            "value": 2
+          },
           {
             "stat": "chargeRate",
             "op": "mul",
             "value": 1.25
-          }
-        ]
-      },
-      "capstone": {
-        "blurb": "Heavy parcels don't slow you.",
-        "effects": [
+          },
           {
             "stat": "heavyFree",
             "op": "flag",
@@ -4337,13 +4442,48 @@
           }
         ]
       },
-      "cost": {
-        "blurb": "Throws reach 30% less far.",
+      "capstone": {
+        "blurb": "Streak: each Air Mail within 2 s of the last tips 10% more (up to +50%); every 3rd in a streak gets +1 star.",
         "effects": [
           {
-            "stat": "throwRange",
-            "op": "mul",
-            "value": 0.7
+            "stat": "throwStreak",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "cost": {
+        "blurb": "Throws reach 6 m at most, so there are no Long shots.",
+        "effects": [
+          {
+            "stat": "throwCap",
+            "op": "flag",
+            "value": 6
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "Heave-Ho for all: two-person parcels alone, and heavy Air Mail +2 Warmth. A 5-throw streak heals 1 Goodwill (once a day).",
+        "effects": [
+          {
+            "stat": "heaveHo",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "duoSolo",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "noCart",
+            "op": "flag",
+            "value": 0
+          },
+          {
+            "stat": "streakHeal",
+            "op": "flag",
+            "value": 1
           }
         ]
       }

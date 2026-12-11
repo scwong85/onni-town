@@ -36,6 +36,9 @@ const CSS = `
 #settings-panel b { display:block; margin-bottom:4px; }
 #charge { left:50%; bottom:140px; transform:translateX(-50%); width:160px; height:10px; background:var(--card); border-radius:6px; overflow:hidden; z-index:10; display:none; }
 #charge i { display:block; height:100%; background:var(--hot); }
+#charge.aiming { outline:2px solid var(--ink, #333); }
+#charge.aiming i { background:var(--cool, #3b7dd9); }
+#charge.perfect i { background:#f5c542; box-shadow:0 0 8px #f5c542; }
 #thermo { right:16px; top:156px; background:var(--card); padding:6px 12px; border-radius:10px; font-size:14px; z-index:10; display:none; }
 #thermo .bar { display:inline-block; width:70px; height:8px; background:#33415c33; border-radius:4px; vertical-align:middle; margin-left:6px; overflow:hidden; }
 #thermo .bar i { display:block; height:100%; background:#e08a3c; }

@@ -199,3 +199,24 @@ Builds on the brainstorm in `M23-subclasses.md`. The user's review so far:
 - **Switching:** only by dropping below 3 Stamps; no paid re-train.
 - **Ranks:** at 3, 5 and 7.
 - **Restrictions:** as listed. Sprinter loses glide and the double jump; Sharpshooter only loses throwing while *running on the ground*, so Trick Shot (an air throw) still works.
+
+## 9. As built
+
+### PR 1: the system
+- **Converting** is stored as an innate subclass badge Stamp in the book: `{courier}_sub_a` or `{courier}_sub_b`, which has no effects of its own.
+- **No save version bump:** the plan's save v13 wasn't needed. Picks, drafts and saves already carry Stamps, so `PROTOCOL_VERSION` is 17 and the save schema is unchanged.
+- **The offer** is a draft whose offers are the two badges:
+  - Pick converts; "Not now" (skip) pays nothing.
+  - It is queued after picking a style Stamp, and at dawn or on join when the courier can convert.
+  - It appears in round days only.
+- **Pausing** applies only in round days: solo pauses the day while any Stamp pick or offer is open; co-op puts the chooser on a break (still, chain held, held parcels don't drift).
+- **Ranks:** a style's `bonus` is rank I, `cost` the restriction, `capstone` rank II, and the new `mastery` rank III. `hybrid` on style `a` is the generalist's 2+2 set.
+- **Shop:** a subclass panel above the book converts, or shows the current subclass. Removing a Stamp that drops the count below 3 says "back to generalist" and reverts.
+- **Fix:** a skipped offer now leaves a guest's screen.
+
+### PR 2: Kai
+- **Juggle reuses Bruno's stack:** the extra parcels are `stack` parcels kept by Kai (`stack +2` in rank I), not a new `hand` order. Empty hands take the next one off the juggle.
+- **Juggle pick:** `jugglePick` picks by facing angle, with distance as the tie-break. `lobTo` solves the lob against the sim's own integrator.
+- **Aim:** `aimStart` and `aimHold` on the player; `aimPulse(ticks)` is shared with the HUD.
+- **Ricochet:** Sharpshooter holds one parcel, so the "next parcel" comes from his hands, else his satchel.
+- **Streak heal:** once a day (like Postbag's run heal), using the day's best streak.

@@ -32,12 +32,12 @@ describe('M22 styles as M23 subclasses: rank I and the restriction, rank II', ()
   it('converted, 3 Sharpshooter Stamps add rank I and the restriction; 5 add rank II', () => {
     const sharp = ofStyle('kai', 'a');
     expect(sharp.length).toBeGreaterThanOrEqual(STYLE_CAPSTONE);
-    expect(roundPerks('kai', sharp.slice(0, STYLE_BONUS), []).airMailMin).toBe(0); // a generalist
+    expect(roundPerks('kai', sharp.slice(0, STYLE_BONUS), []).noRunThrow).toBe(0); // a generalist
     const two = roundPerks('kai', ['kai_sub_a', ...sharp.slice(0, STYLE_BONUS - 1)], []);
-    expect(two.airMailMin).toBe(0);
+    expect(two.noRunThrow).toBe(0);
     expect(activeStyles(['kai_sub_a', ...sharp.slice(0, 2)])).toEqual([]);
     const three = roundPerks('kai', ['kai_sub_a', ...sharp.slice(0, STYLE_BONUS)], []);
-    expect(three.airMailMin).toBe(4);
+    expect(three.noRunThrow).toBe(1);
     expect(three.longShotMin).toBe(-2);
     expect(three.longShotLink).toBe(0);
     const five = roundPerks('kai', ['kai_sub_a', ...sharp.slice(0, STYLE_CAPSTONE)], []);
@@ -64,10 +64,10 @@ describe('M22 styles as M23 subclasses: rank I and the restriction, rank II', ()
     expect(two / empty).toBeCloseTo(0.96);
   });
 
-  it('Shepherd turns Send off; Strongarm shortens throws; Sprinter slows the glide', () => {
+  it('Shepherd turns Send off; Strongarm caps throws at 6 m; Sprinter slows the glide', () => {
     expect(roundPerks('wilma', ['wilma_sub_b', ...ofStyle('wilma', 'b').slice(0, 3)], []).noSend).toBe(1);
     const strong = ['kai_sub_b', ...ofStyle('kai', 'b')];
-    expect(roundPerks('kai', strong, []).throwRange).toBeLessThan(roundPerks('kai', strong.slice(0, 3), []).throwRange);
+    expect([roundPerks('kai', strong, []).throwCap, roundPerks('kai', strong.slice(0, 3), []).throwCap]).toEqual([6, 0]); // M23a: a 6 m cap
     expect(roundPerks('kai', strong, []).chargeRate).toBeGreaterThan(roundPerks('kai', strong.slice(0, 3), []).chargeRate);
   });
 });

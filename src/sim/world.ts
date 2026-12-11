@@ -41,6 +41,8 @@ export interface DeliveryRecord {
   streak?: number;
   /** M22 Ronja: deliveries so far in this street run (2+: a run). */
   run?: number;
+  /** M23a Strongarm: Air Mail so far in his streak (2+). */
+  juggle?: number;
   /** How the tip was made up (M12): `tip` minus these is the base tip. */
   tipParts?: { golden: number; due: number; streak: number; far?: number; flourish?: number };
   /** Style lines earned (M16, ids from flourishes.json): each adds a share of the base tip. */
@@ -444,6 +446,11 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (p.pos.y < VOID_Y) respawn(world, p);
     if (!playing) return;
 
+    // Juggle (M23a Strongarm): empty hands take the next parcel off the juggle.
+    if (p.perks.juggle && !heldParcel(s.parcels, p.id)) {
+      const next = topOfStack(s, p.id);
+      if (next) { next.bag = false; next.stack = false; next.petOf = -1; next.holder = p.id; }
+    }
     const held = heldParcel(s.parcels, p.id);
     // Hard landings hurt fragile mail in hand, and on Bruno's stack (M18), unless the boots are sturdy.
     // Sky Courier (M22 Siri): a hard landing knocks any parcel, fragile or not.
@@ -455,16 +462,31 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
 
     // Throw: charge while THROW is held, throw on release.
     // Top Off (M22 Bruno): with a stack, Throw sends its top parcel and keeps the rest.
-    const top = p.perks.topOff ? topOfStack(s, p.id) : undefined;
-    const aimed = top ?? held;
-    const rule = aimed && !aimed.cart && aimed.holder2 === null && (top || !aimed.stack) ? throwRule(aimed.defId, p.perks) : null;
-    const throwable = aimed && rule;
+    // Juggle (M23a Strongarm): Throw picks the juggled parcel whose recipient is ahead, close by.
+    const juggled = p.perks.juggle ? jugglePick(s, p, now.posOf) : undefined;
+    const top = !juggled && p.perks.topOff ? topOfStack(s, p.id) : undefined;
+    const aimed = juggled?.parcel ?? top ?? held;
+    const rule = aimed && !aimed.cart && aimed.holder2 === null && (top || juggled || !aimed.stack) ? throwRule(aimed.defId, p.perks) : null;
+    // Sharpshooter's restriction (M23a): no throws while running on the ground.
+    const running = p.perks.noRunThrow > 0 && p.grounded && Math.hypot(p.vel.x, p.vel.z) > AIM.run;
+    const throwable = aimed && rule && !running;
     if (throwable && throwHeld) p.throwCharge = Math.min(1, p.throwCharge + (dt / THROW.chargeTime) * p.perks.chargeRate * rule.charge);
-    // Juggler (M22 Kai): the next throw soon after one needs no charging.
+    // Juggler (M22 Kai): the next throw soon after one needs no charging. A juggled lob never does.
     if (throwable && throwHeld && p.perks.juggler && p.lastThrow >= 0 && s.tick - p.lastThrow <= JUGGLE_SECS * TICK_RATE) p.throwCharge = 1;
+    if (throwable && throwHeld && juggled) p.throwCharge = 1;
+    // Aim (M23a Sharpshooter): Throw held standing still; the charge then pulses, and its top is a Perfect.
+    const planted = p.grounded && Math.hypot(p.vel.x, p.vel.z) < AIM.still;
+    if (p.perks.aim && throwable && throwHeld && planted) {
+      p.aimHold += dt;
+      if (p.aimHold >= AIM.hold && p.aimStart < 0) p.aimStart = s.tick;
+    } else if (throwHeld) { p.aimHold = 0; p.aimStart = -1; }
+    if (p.aimStart >= 0 && throwHeld) p.throwCharge = aimPulse(s.tick - p.aimStart);
     if (throwable && throwReleased && !p.scene) {
       if (top) { top.bag = false; top.stack = false; top.petOf = -1; top.topOff = true; }
-      throwParcel(world, p, aimed, now);
+      if (juggled && aimed.stack) { aimed.bag = false; aimed.stack = false; aimed.petOf = -1; aimed.holder = p.id; }
+      const perfect = p.aimStart >= 0 && p.throwCharge >= AIM.perfect;
+      if (perfect) p.throwCharge = 1;
+      throwParcel(world, p, aimed, now, juggled?.at, perfect);
     }
     // Dumbwaiter (M22 Bruno): walking past the top parcel's recipient hands it over.
     if (p.perks.dumbwaiter && !p.scene) {
@@ -478,7 +500,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       const at = q ? now.posOf(q.recipientId) : undefined;
       if (q && at && Math.hypot(at.x - p.pos.x, at.z - p.pos.z) <= DUMBWAITER_REACH && Math.abs(at.y - (p.pos.y - CAPSULE_CENTER_Y)) < 1.5) deliver(world, p, q, q.recipientId, now, 'pass');
     }
-    if (!throwHeld || !throwable) p.throwCharge = 0;
+    if (!throwHeld || !throwable) { p.throwCharge = 0; p.aimHold = 0; p.aimStart = -1; }
 
     const room = keeperRoom(s, p.id, p.perks.satchel, p.perks.petCarry);
     const act = p.scene || p.ride > 0 ? null : findInteraction(s.parcels, level, p, active, {
@@ -503,9 +525,14 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     } else if (act?.kind === 'catch' && (p.interactBuf > 0 || isDown(raw, Button.INTERACT)) && !(act.parcel.thrownBy === p.id && s.tick - act.parcel.thrownTick < THROW.selfCatchDelay)) {
       act.parcel.flying = false;
       act.parcel.vel = { x: 0, y: 0, z: 0 };
-      act.parcel.holder = p.id;
+      // Juggle (M23a Strongarm): with full hands, a catch goes into the juggle.
+      if (held) { act.parcel.bag = true; act.parcel.stack = true; act.parcel.petOf = p.id; act.parcel.takenAt = s.tick; } else act.parcel.holder = p.id;
       act.parcel.groundTime = 0;
       p.interactBuf = 0;
+      // Quarterback (M23a Kai): a teammate caught his throw; Hot Hands: his own catch keeps his streak going.
+      const qb = act.parcel.thrownBy >= 0 && act.parcel.thrownBy !== p.id ? s.players[act.parcel.thrownBy] : undefined;
+      if (qb?.perks.quarterback) act.parcel.assist = true;
+      if (p.perks.hotHands && p.streakAt >= 0) p.streakAt = s.tick;
       // Catcher's Mitt (M18 Kai): a catch keeps the chain going.
       if (p.perks.catchChain && p.chainEnds >= 0) p.chainEnds = Math.max(p.chainEnds, s.tick + Math.round(chainWindowOf(s, p) * TICK_RATE));
       s.events.push({ tick: s.tick, type: 'catch', playerId: p.id, parcelUid: act.parcel.uid });
@@ -749,22 +776,91 @@ export function throwVelocity(
   return v;
 }
 
-function throwParcel(world: World, p: PlayerState, parcel: ParcelState, now: TownNow): void {
+function throwParcel(world: World, p: PlayerState, parcel: ParcelState, now: TownNow, lob?: Vec3, perfect = false): void {
   const s = world.state;
   // Steady Aim (M22 Kai): a full charge from standing still goes further.
   const still = p.grounded && Math.hypot(p.vel.x, p.vel.z) < 0.5 && p.throwCharge >= 1 ? 1 + p.perks.steadyAim : 1;
-  const v = throwVelocity(p, aimTargets(s, p), throwAim(world.level, p.perks, parcel, now, !p.grounded), (throwRule(parcel.defId, p.perks)?.range ?? 1) * still, !p.grounded);
+  const start = { x: p.pos.x + Math.sin(p.facing) * 0.6, y: p.pos.y + 0.1, z: p.pos.z + Math.cos(p.facing) * 0.6 };
+  // Juggle (M23a): a solved lob into the recipient's arms.
+  const v = lob ? lobTo(start, chestOf(lob)) : throwVelocity(p, aimTargets(s, p), throwAim(world.level, p.perks, parcel, now, !p.grounded), (throwRule(parcel.defId, p.perks)?.range ?? 1) * still, !p.grounded);
   p.lastThrow = s.tick;
   parcel.banked = false;
+  parcel.perfect = perfect;
   parcel.holder = null;
   parcel.flying = true;
   parcel.vel = v;
   parcel.thrownBy = p.id;
   parcel.thrownTick = s.tick;
-  parcel.pos = { x: p.pos.x + Math.sin(p.facing) * 0.6, y: p.pos.y + 0.1, z: p.pos.z + Math.cos(p.facing) * 0.6 };
+  parcel.pos = start;
   parcel.from = { ...parcel.pos };
   parcel.airThrow = !p.grounded;
   s.events.push({ tick: s.tick, type: 'throw', playerId: p.id, parcelUid: parcel.uid });
+}
+
+/** M23a Sharpshooter's Aim: run faster than this (m/s) on the ground and you can't throw; stand slower to aim. */
+export const AIM = { run: 1, still: 0.5, hold: 0.3, period: 0.8, perfect: 0.9 } as const;
+/** The Aim pulse, `ticks` after Aim began: it rises to full and falls back once every `AIM.period` seconds. */
+export const aimPulse = (ticks: number): number => {
+  const phase = ((ticks / TICK_RATE) / AIM.period) % 1;
+  return 1 - Math.abs(2 * phase - 1);
+};
+
+/** M23a Strongarm's Juggle: how far and how wide (half-angle) the automatic pick looks; a lob's flight time. */
+export const JUGGLE = { range: 6, cone: Math.PI / 3, flight: 0.4, perMetre: 0.05 } as const;
+/** M23a Strongarm: Air Mail within this many seconds of the last keeps a streak; the tip it adds per throw, and the most. */
+export const STREAK = { secs: 2, tip: 0.1, max: 0.5, heal: 5 } as const;
+/** M23a Ricochet: how close the next recipient must be to the first. */
+export const RICOCHET = 8;
+
+/**
+ * The juggled parcel Throw would send (M23a Strongarm): of those in his hands and on his juggle whose recipient stands
+ * within 6 m and in front of him (No-look Pass: anywhere around), the one nearest where he faces; nearer breaks a tie.
+ * `at`: the recipient's feet.
+ */
+export function jugglePick<P extends { uid: number; defId: string; recipientId: string; delivered: boolean; flying: boolean; cart?: boolean; holder: number | null; holder2: number | null; bag?: boolean; stack?: boolean; petOf?: number }>(
+  s: { parcels: readonly P[] }, p: { id: number; pos: Vec3; facing: number; perks: Pick<Perks, 'noLook' | 'heavyThrow' | 'heave' | 'shotPut' | 'heaveHo'> }, posOf: (id: string) => Vec3,
+): { parcel: P; at: Vec3 } | undefined {
+  const fx = Math.sin(p.facing), fz = Math.cos(p.facing), feet = p.pos.y - CAPSULE_CENTER_Y;
+  let best: { parcel: P; at: Vec3 } | undefined, bestScore = Infinity;
+  for (const q of s.parcels) {
+    if (q.delivered || q.flying || q.cart || q.holder2 !== null) continue;
+    const mine = (q.holder === p.id && !q.bag) || (q.stack && q.petOf === p.id);
+    if (!mine || !throwRule(q.defId, p.perks)) continue;
+    const at = posOf(q.recipientId);
+    const dx = at.x - p.pos.x, dz = at.z - p.pos.z, d = Math.hypot(dx, dz);
+    if (d > JUGGLE.range || d < 0.5 || Math.abs(at.y - feet) > 3) continue;
+    const angle = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / d)));
+    if (!p.perks.noLook && angle > JUGGLE.cone) continue;
+    const score = angle + d * 0.01;
+    if (score < bestScore) { best = { parcel: q, at }; bestScore = score; }
+  }
+  return best;
+}
+
+/** A lob from `from` that passes through `to` (semi-implicit Euler, as `stepFlight` flies it). */
+export function lobTo(from: Vec3, to: Vec3): Vec3 {
+  const dx = to.x - from.x, dz = to.z - from.z, dy = to.y - from.y;
+  const t = JUGGLE.flight + Math.hypot(dx, dz) * JUGGLE.perMetre;
+  const dt = 1 / TICK_RATE;
+  return { x: dx / t, y: (dy + 0.5 * THROW.gravity * t * (t + dt)) / t, z: dz / t };
+}
+
+/**
+ * Ricochet (M23a): the next parcel he carries (in his hands, else his satchel) whose recipient is within 8 m of `at`
+ * flies there from `at`, by itself.
+ */
+function ricochet(world: World, p: PlayerState, at: Vec3, now: TownNow): void {
+  const s = world.state;
+  const near = (q: ParcelState) => !q.delivered && !q.flying && !q.cart && q.holder2 === null && throwRule(q.defId, p.perks) &&
+    Math.hypot(now.posOf(q.recipientId).x - at.x, now.posOf(q.recipientId).z - at.z) <= RICOCHET;
+  const next = s.parcels.find((q) => q.holder === p.id && !q.bag && near(q)) ?? s.parcels.find((q) => q.bag && !q.pet && q.petOf === p.id && near(q));
+  if (!next) return;
+  const start = { x: at.x, y: at.y + CAPSULE_CENTER_Y + 0.5, z: at.z };
+  next.bag = false; next.stack = false; next.pouch = false; next.petOf = -1;
+  next.holder = null; next.flying = true; next.banked = false; next.perfect = false;
+  next.vel = lobTo(start, chestOf(now.posOf(next.recipientId)));
+  next.thrownBy = p.id; next.thrownTick = s.tick; next.pos = start; next.from = { ...start }; next.airThrow = false;
+  s.events.push({ tick: s.tick, type: 'throw', playerId: p.id, parcelUid: next.uid });
 }
 
 /** Curveball and Homing Mail (M18 Kai): turn a flying parcel's course toward its recipient, `rate` radians a second. */
@@ -861,7 +957,7 @@ export function courierOptsFor(
 ): Partial<import('./parcels').InteractOpts> {
   return {
     ...(k.stack > 0 ? { stackRoom: Math.max(0, Math.round(k.stack) - stackedBy(s, id)) } : {}),
-    ...(k.duoSolo ? { duoSolo: true } : {}), ...(k.noCart ? { noCart: true } : {}), ...(k.noHeavy ? { noHeavy: true } : {}),
+    ...(k.juggle ? { juggle: true } : {}), ...(k.duoSolo ? { duoSolo: true } : {}), ...(k.noCart ? { noCart: true } : {}), ...(k.noHeavy ? { noHeavy: true } : {}),
     ...(k.airDrop ? { airDrop: true, airborne: !grounded } : {}),
   };
 }
@@ -1377,6 +1473,13 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Wrecking Ball (M22 Bruno): heavy and two-person mail at full charge.
   bump(k.wreckingBall >= 1 && k.bargeTime > 0 && p.charge >= 1 && (def.traits.includes('heavy') || def.size === 'duo'));
   bump(k.sealPouch >= 1 && Boolean(parcel.pouch) && (parcel.surprise === 'seal' || parcel.surprise === 'black'));
+  // M23a Kai: a Perfect release landed as Air Mail; a teammate hands over what they caught from a Quarterback.
+  bump(via === 'throw' && Boolean(parcel.perfect));
+  bump(Boolean(parcel.assist) && via !== 'pet');
+  // Strongarm's streak (M23a): Air Mail each within 2 s of the last; every third gets a star.
+  const juggles = via === 'throw' && k.throwStreak ? (p.streakAt >= 0 && s.tick - p.streakAt <= STREAK.secs * TICK_RATE ? p.streak + 1 : 1) : 0;
+  if (juggles) { p.streak = juggles; p.streakAt = s.tick; }
+  bump(juggles > 0 && juggles % 3 === 0);
   const urgentBonus = onTime;
   // Chain: this courier's last delivery was inside their chain time. A pet's own delivery only links with Sheepdog Trials.
   const links = via !== 'pet' || k.sheepdog >= 1;
@@ -1402,7 +1505,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Dispatcher (M22 Wilma): mail you hand over yourself tips less.
   const courierMul = (via === 'pet' ? 1 : k.ownTip) * (big && k.bigMail ? 2 : 1) * (1 + k.forklift * stackedBy(s, p.id)) * (via === 'pet' ? 1 + k.errandTip : 1) *
     (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'drop' && p.diving ? 1 + k.diveTip : 1) * (via === 'drop' && k.runningDrop >= 1 && p.stride >= 1 ? 1.25 : 1) * (p.stride >= 1 ? 1 + k.strideTip : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1) *
-    (via === 'throw' && parcel.banked && k.bankShot ? 1 + k.bankShot : 1) * (via === 'throw' ? 1 + Math.min(RAPID.max, k.rapidFire * rapid) : 1);
+    (via === 'throw' && parcel.banked && k.bankShot ? 1 + k.bankShot : 1) * (via === 'throw' ? 1 + Math.min(RAPID.max, k.rapidFire * rapid) : 1) *
+    (juggles > 1 ? 1 + Math.min(STREAK.max, STREAK.tip * (juggles - 1)) : 1);
   const plain = stars * REWARDS.tipPerStar * k.tips * (s.plan.event === 'market' ? 1.5 : 1) * roundMul * courierMul;
   // Mail between the town and Fog Point (M15) pays half as much again.
   const base = plain * (s.plan.parcels[parcel.uid]?.far ? FAR_TIP : 1);
@@ -1466,12 +1570,14 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   if (k.momentum) refreshPerks(s, p);
   const record: DeliveryRecord = {
     parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? 1 : 0), tip: r.tip, golden, tick: s.tick,
-    playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, ...(run >= 2 ? { run } : {}), ...(late ? { late: true } : {}),
+    playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, ...(run >= 2 ? { run } : {}), ...(juggles >= 2 ? { juggle: juggles } : {}), ...(late ? { late: true } : {}),
     ...(flourishes.length ? { flourishes } : {}),
     ...(via ? { via } : {}), ...(distance ? { distance: Math.round(distance * 10) / 10 } : {}), ...(petKind ? { pet: petKind } : {}),
   };
   s.deliveries.push(record);
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });
+  // Ricochet (M23a Sharpshooter's rank III): a Perfect Long shot sends the parcel in his hands on to a recipient nearby.
+  if (k.ricochet && via === 'throw' && parcel.perfect && longShot && stars > 0) ricochet(world, p, npcAt, now);
   // Gold seal (M17b): 2+ stars opens an offer of three rare Stamps; buried treasure pays its coins.
   const planned = s.plan.parcels[parcel.uid];
   if (planned?.surprise === 'seal' && stars >= 2 && p.courier) offerTo(s, p, SEAL_ROUND + parcel.uid, true);

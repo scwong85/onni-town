@@ -202,6 +202,12 @@ export interface PlayerState {
   lastThrow: number;
   lastAirMail: number;
   rapid: number;
+  /** M23a Sharpshooter: seconds Throw has been held standing still, and the tick Aim began (-1: not aiming). */
+  aimHold: number;
+  aimStart: number;
+  /** M23a Strongarm: Air Mail in the current streak (each within 2 s of the last), the tick of the last, its heal spent. */
+  streak: number;
+  streakAt: number;
   /** M22 Wilma: the slot of her lead pet (its job at heel counts twice); Send taps cycle it while Send is off. */
   lead: number;
   /** M17b Snacks: what is in the pockets, coffee's end tick (-1: none), a bun waiting for the next delivery, the map eaten. */
@@ -222,7 +228,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
     airJumpUsed: false, airJumpCount: 0, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false, dashCount: 0, stride: 0, leap: false, diving: false,
     heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
-    quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: false, sway: 0, charge: 0, lastFacing: 0, smashedAt: -1, lastThrow: -1, lastAirMail: -1, rapid: 0, lead: 0,
+    quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: false, sway: 0, charge: 0, lastFacing: 0, smashedAt: -1, lastThrow: -1, lastAirMail: -1, rapid: 0, aimHold: 0, aimStart: -1, streak: 0, streakAt: -1, lead: 0,
     snacks: [], coffeeEnds: -1, bun: false, mapAll: false, lucky: false,
   };
 }

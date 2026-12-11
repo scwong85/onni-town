@@ -210,7 +210,7 @@ export class GuestSession implements Session {
       return {
         uid, defId: info.defId, recipientId: info.recipientId,
         condition: s?.condition ?? 1, temperature: s?.temperature ?? getParcelDef(info.defId).startTemp ?? 0.5,
-        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, ...(s?.bag ? { bag: true } : {}), ...(s?.pouch ? { pouch: true } : {}), ...(s?.petOf !== undefined ? { petOf: s.petOf } : {}), ...(s?.petSlot ? { petSlot: s.petSlot } : {}), cart: s?.cart ?? false, withSender: s?.withSender ?? false,
+        holder: s?.holder ?? null, holder2: s?.holder2 ?? null, flying: s?.flying ?? false, pet: s?.pet ?? false, ...(s?.bag ? { bag: true } : {}), ...(s?.pouch ? { pouch: true } : {}), ...(s?.stack ? { stack: true } : {}), ...(s?.petOf !== undefined ? { petOf: s.petOf } : {}), ...(s?.petSlot ? { petSlot: s.petSlot } : {}), cart: s?.cart ?? false, withSender: s?.withSender ?? false,
         delivered: s?.delivered ?? this.deliveries.some((d) => d.parcelUid === uid),
         pos: s?.pos ?? { x, y, z }, late: Boolean(info.late), forPlayer: info.forPlayer ?? -1, ...(info.streamed ? { streamed: true } : {}),
       };
@@ -233,7 +233,7 @@ export class GuestSession implements Session {
           facing: local && pr ? pr.state.facing : p.facing,
           mode: local && pr ? pr.state.mode : p.mode,
           scene: local ? (this.lastSelf?.scene ?? null) : p.scene,
-          boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, sway: p.sway ?? 0, charge: p.charge ?? 0, lead: p.lead ?? 0, stride: p.stride ?? 0, ...extra(p.id),
+          boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, sway: p.sway ?? 0, charge: p.charge ?? 0, lead: p.lead ?? 0, stride: p.stride ?? 0, aimStart: p.aiming ? 0 : -1, streak: p.streak ?? 0, ...extra(p.id),
         });
         positions.push(local && pr ? pr.renderPos(alpha) : p.pos);
       }

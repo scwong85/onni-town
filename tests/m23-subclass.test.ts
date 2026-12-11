@@ -20,7 +20,7 @@ describe('M23 subclasses: the book', () => {
     expect(subclassOf(book)).toBeUndefined();
     expect(convertible(book).map((d) => d.name).sort()).toEqual(['Sharpshooter', 'Strongarm']);
     const gen = roundPerks('kai', book, []);
-    expect([gen.airMailMin, gen.chargeRate > 1]).toEqual([0, true]); // Quick Release still works
+    expect([gen.noRunThrow, gen.chargeRate > 1]).toEqual([0, true]); // Quick Release still works
     const conv = ['kai_sub_a', ...book];
     expect(subclassOf(conv)?.name).toBe('Sharpshooter');
     expect(subclassRank(conv)).toBe(1);
@@ -28,7 +28,7 @@ describe('M23 subclasses: the book', () => {
     expect(isDormant('quick_release', subclassOf(conv))).toBe(true);
     expect(liveStamps(conv)).not.toContain('quick_release');
     const k = roundPerks('kai', conv, []);
-    expect(k.airMailMin).toBe(4); // the restriction
+    expect(k.noRunThrow).toBe(1); // the restriction
     expect(k.chargeRate).toBe(1); // Quick Release asleep
     expect(subclassRank(['kai_sub_a', ...SHARP])).toBe(3);
   });
@@ -90,7 +90,7 @@ describe('M23 subclasses: the day', () => {
     tickAs(w, 0);
     tickAs(w, 0, { buttons: Button.PICK1 });
     expect(p.stamps).toContain('kai_sub_a');
-    expect(p.perks.airMailMin).toBe(4);
+    expect(p.perks.noRunThrow).toBe(1);
     expect(p.drafts).toEqual([]);
   });
 
