@@ -6,7 +6,7 @@
  */
 import spriteText from '../assets/stamps/glyphs.svg?raw';
 import { courierTheme } from '../sim/round';
-import { comboDefs, getStampDef, pageCost, styleCount, styleOf, subclassOf, SUBCLASS_RANKS, synergyDefs, type StyleDef, type ComboDef, type StampDef, type SynergyDef } from '../sim/stamps';
+import { comboDefs, styleDefs, getStampDef, pageCost, styleCount, styleOf, subclassOf, SUBCLASS_RANKS, synergyDefs, type StyleDef, type ComboDef, type StampDef, type SynergyDef } from '../sim/stamps';
 
 /** The glyph ids the sprite holds (`g-<id>` symbols). */
 export const GLYPHS: ReadonlySet<string> = new Set([...spriteText.matchAll(/<symbol id="g-([\w-]+)"/g)].map((m) => m[1]!));
@@ -140,12 +140,14 @@ export function showStampGallery(defs: readonly StampDef[]): HTMLElement {
 
 /**
  * A wax seal for a set bonus (synergy) or a hidden combo (graphics PR 6): round, with a wavy rim and the glyph on a
- * paper disc. Sets are red wax, a courier's mastery takes their colour, combos are purple.
+ * paper disc. Sets are red wax, a courier's mastery takes their colour, combos are purple (a subclass's combo, its colour).
  */
 export function sealSvg(def: SynergyDef | ComboDef, size = 28): string {
   ensureGlyphs();
   const combo = 'needs' in def;
-  const wax = combo ? '#7b4fb3' : 'courier' in def && def.courier ? courierTheme(def.courier).color : '#b8323c';
+  // M23d: a subclass's combo takes that subclass's colour.
+  const sub = combo && def.subclass ? styleDefs.find((x) => `${x.courier}.${x.id}` === def.subclass) : undefined;
+  const wax = sub ? sub.color : combo ? '#7b4fb3' : 'courier' in def && def.courier ? courierTheme(def.courier).color : '#b8323c';
   const glyph = def.art?.glyph && GLYPHS.has(def.art.glyph) ? def.art.glyph : 'tag-social';
   const rim: string[] = [];
   for (let i = 0; i < 16; i++) {

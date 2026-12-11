@@ -41,7 +41,9 @@ export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
  */
 export interface SynergyDef { tag?: StampTag; courier?: string; count?: number; name: string; blurb: string; effects: StampEffect[]; art?: { glyph: string } }
 /** M19a: a hidden pair of Stamps with a bonus of its own, found by owning both. */
-export interface ComboDef { id: string; name: string; needs: [string, string]; blurb: string; /** M21: a riddle shown in the Album until it is found. */ hint?: string; effects: StampEffect[]; art?: { glyph: string } }
+export interface ComboDef { id: string; name: string; needs: [string, string]; blurb: string; /** M21: a riddle shown in the Album until it is found. */ hint?: string; effects: StampEffect[]; art?: { glyph: string };
+  /** M23d: a combo of one subclass's own Stamps, as `<courier>.<a|b>` (the album groups them; other-subclass Stamps are dormant anyway). */
+  subclass?: string }
 
 /**
  * M22: a courier's play style; M23: a subclass the courier may convert to. Converted, with 3 of its Stamps the
@@ -256,6 +258,8 @@ export interface Perks {
    * Road Works (a prop a Ram breaks leaves a speed strip); Juggernaut (a Ram goes through fences and hedges).
    */
   ram: number; ramDeliver: number; roadWorks: number; juggernaut: number;
+  /** M23d combos and hybrid sets. */
+  sameDay: number; encoreFrom: number; slotReach: number; paperRound: number; bankStar: number; bullseyeMin: number; crowsNestMin: number; juggleSecs: number; mendCatch: number;
 }
 
 export const BASE_PERKS: Readonly<Perks> = {
@@ -274,6 +278,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   favourCoins: 0, favourWarmth: 0, favourChance: 0,
   heavyThrow: 0, postSlot: 0, fetchThrow: 0, heave: 0, dropThrow: 0,
   onTimeChain: 0, dueChain: 0, bagWeight: 0, airMailMin: 0, longShotMin: 0, longShotLink: 0, aim: 0, noRunThrow: 0, inTheZone: 0, juggle: 0, throwStreak: 0, streakHeal: 0, noLook: 0, hotHands: 0, quarterback: 0, soar: 0, pullOut: 0, airChainAdd: 0, slide: 0, express: 0, expressRefill: 0, expressAll: 0, satchelMax: 0, stopwatch: 0, makeWay: 0, photoFinish: 0, route: 0, noChain: 0, slotPair: 0, routeDouble: 0, postcode: 0, sortingOffice: 0, rainOrShine: 0, ownTip: 1, noSend: 0, hardLanding: 0, airRefreshAll: 0, pouch: 0, streetRun: 0, handOff: 0, secondWind: 0, rushSlot: 0, theRound: 0, sealPouch: 0, runHeal: 0, sway: 1, bargeTime: 0, topOff: 0, dumbwaiter: 0, skyscraper: 0, bargeKnock: 0, wreckingBall: 0, chargeGrip: 0, clearTheWay: 0, steadyAim: 0, bankShot: 0, crowsNest: 0, shotPut: 0, juggler: 0, rapidFire: 0, heaveHo: 0, petJobs: 0, longLeash: 0, recall: 0, relay: 0, courierDogs: 0, errandFast: 0, tossLead: 0, crook: 0, petBackWarmth: 0, heelChain: 0, formation: 0, herdHandOver: 0, herdJobs: 0, noFetch: 0, wideBerth: 0, lostLamb: 0, piedPiper: 0, dispatch: 0, busyKennel: 0, noPetJobs: 0, kennelClub: 0, nightShift: 0, headOffice: 0, balance: 0, stackDumbwaiter: 0, steadyStar: 0, lowCentre: 0, crateStacker: 0, leaningTower: 0, ram: 0, ramDeliver: 0, roadWorks: 0, juggernaut: 0,
+  sameDay: 0, encoreFrom: 2, slotReach: 0, paperRound: 0, bankStar: 0, bullseyeMin: 8, crowsNestMin: 3, juggleSecs: 1.5, mendCatch: 0,
 };
 
 /**

@@ -57,7 +57,7 @@ describe('Stamp art (graphics PR 5)', () => {
       expect(d.art?.glyph, d.name).toBeTruthy();
       expect(GLYPHS.has(d.art!.glyph), d.name).toBe(true);
     }
-    expect(allSeals()).toHaveLength(23);
+    expect(allSeals()).toHaveLength(31);
     for (const d of allSeals()) {
       const svg = sealSvg(d, 28);
       expect(balanced(svg), d.name).toBe(true);

@@ -33,6 +33,9 @@ export interface ViewPlayer {
   courier?: string;
   skills?: readonly string[];
   chainEnds?: number;
+  /** M23d: Second Wind saves used today, and the perks that say how many there are (host and solo only). */
+  secondWind?: number;
+  perks?: { secondWind: number };
   chainWindow?: number;
   /** M22 Bruno: the stack's lean (1: the top slides off) and the barge charge (1: full). */
   sway?: number;

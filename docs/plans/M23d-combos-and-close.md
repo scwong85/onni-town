@@ -27,9 +27,9 @@ Where an effect needs a new perk, it says **(new)**. Everything else is an exist
 ### Ronja
 | Subclass | Combo | Needs | Effect |
 |---|---|---|---|
-| Rush (a) | **Same-day** | Hand-off + Quick Sort | A delivery within 3 s of its pickup refills the chain timer **(new)**. |
+| Rush (a) | **Same-day** | Hand-off + Quick Sort | A delivery within 3 s of its pickup adds an extra link to the chain **(new)**. *(Changed in PR 1: every delivery already refills the timer.)* |
 | Rush (a) | **Curtain Call** | Encore + Second Wind | Second Wind works twice a day, and Encore starts at chain ×1.5 instead of ×2.0. |
-| Postbag (b) | **Big Bag** | Pigeonholes + Envelope Folding | A medium parcel takes no more room than a small one **(new)**. |
+| Postbag (b) | **Big Bag** | Pigeonholes + Envelope Folding | The satchel holds two more. *(Changed in PR 1: a medium parcel already takes one place, like a small one.)* |
 | Postbag (b) | **Paper Round** | Letterbox Spree + The Round | While the satchel is full, post slots reach 2 m more and street-run deliveries tip +25%. |
 
 ### Kai
@@ -64,7 +64,7 @@ Where an effect needs a new perk, it says **(new)**. Everything else is an exist
 | Sprinter (b) | **Flying Hand-off** | Long Jump + Slide-by | A delivery made mid-leap gets +1 star **(new)**. |
 | Sprinter (b) | **Flow State** | Cornering + Steady Pace | Power slide lasts 50% longer, and momentum never drops below half while you hold a direction **(new)**. |
 
-**New perks: 10.** Each is one flag in `Perks`, one check in `world.ts`, and one test.
+**New perks: 10** (9 after PR 1's Big Bag change). Each is one flag in `Perks`, one check in `world.ts`, and one test.
 
 ## 4. Hybrid sets for Ronja, Wilma and Bruno
 With 2+ Stamps of each subclass (unchanged rule, `HYBRID_EACH`), on style `a` as `hybrid`, as Kai and Siri have now. Their strength matches Kai's and Siri's: two small buffs, one from each side.
@@ -78,10 +78,10 @@ With 2+ Stamps of each subclass (unchanged rule, `HYBRID_EACH`), on style `a` as
 The courier sets (Postmistress, Top Dog, Immovable …) stay as they are, and still give way to subclass ranks.
 
 ## 5. Art and UI
-- **Glyphs:** 20 `combo-<id>` glyphs in `glyphs.svg`, in the same style as the M19a combos, tinted with the subclass colour. 3 hybrid glyphs (`hybrid-<courier>`) for the new sets.
+- **Glyphs:** 20 `combo-<id>` glyphs in `glyphs.svg`, in the same style as the M19a combos; the seal is the subclass colour. Each PR draws its own combos, since a test needs a glyph for every combo. *(PR 1: the hybrid sets have no seal, as Kai's and Siri's haven't, so no hybrid glyphs.)*
 - **Album:** the subclass groups (§2). A found combo shows its glyph, name and blurb; an unfound one shows the hint.
 - **HUD:** the existing "Combo!" toast when a combo completes. No new UI element.
-- **E2E gallery:** count goes from 181 to 204 (20 combos + 3 hybrids).
+- **E2E gallery:** its count is of Stamps only, so it stays at 181; the seals grid grows by 20.
 
 ## 6. Sim, protocol and save
 - **Sim:** `combosIn` and `roundPerks` already apply combos after Stamps. The `subclass` field is data only (album grouping and tests).
@@ -108,3 +108,9 @@ Each PR: unit tests for every combo (completes, does what it says, dormant in th
 2. **The combo effects:** any that feel too strong (Same-day, Heavy Herd, Flying Hand-off) or too weak (Flurry, Jet)?
 3. **The hybrid sets:** happy with the names and effects?
 4. **The balance band:** ±10 points at A0 and -15 at A5, or something else?
+
+## 10. Done in PR 1
+- The `subclass` field, album groups and subclass-coloured seals.
+- The 3 hybrid sets, and Ronja's and Kai's 8 combos, with their glyphs.
+- Two combo changes, from what the code already did (marked in §3): Same-day and Big Bag.
+- **A fix found on the way:** Second Wind (M22) never worked. The chain broke on the tick its time ran out, so it was gone before Second Wind looked. Now it holds on while a save is left, and the meter says "second wind!".

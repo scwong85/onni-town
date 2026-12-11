@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-11 — M23d, PR 1: combos for Ronja's and Kai's subclasses, and three hybrid sets
+- **Combos for subclasses:** a combo now can belong to a subclass (`"subclass": "ronja.a"` in `stamps.json`). It pairs two of that subclass's own Stamps.
+  - A generalist finds them too. The other subclass can't, because its Stamps are dormant.
+  - The album lists them under their subclass, and their seals take the subclass colour.
+- **The 8 new combos:**
+
+  | Subclass | Combo | Needs | Effect |
+  |---|---|---|---|
+  | Rush | Same-day | Hand-off + Quick Sort | A delivery within 3 s of taking it adds an extra link to the chain. |
+  | Rush | Curtain Call | Encore + Second Wind | Second Wind saves the chain twice a day, and Encore starts at ×1.5. |
+  | Postbag | Big Bag | Pigeonholes + Envelope Folding | The satchel holds two more. |
+  | Postbag | Paper Round | Letterbox Spree + The Round | While the satchel is full, post slots reach 2 m further and street-run deliveries tip 25% more. |
+  | Sharpshooter | Around the Corner | Curveball + Bank Shot | A banked Air Mail also gets +1 star. |
+  | Sharpshooter | Eagle Eye | Bullseye + Crow's Nest | Bullseye counts from 6 m, Crow's Nest from 2 m above. |
+  | Strongarm | Flurry | Quick Release + Juggler | Juggler's quick throw works for 2.5 s after the last. |
+  | Strongarm | Safe Hands | Catcher's Mitt + Soft Hands | Catch from 20% further; a fragile parcel you catch is mended. |
+
+- **Hybrid sets** (a generalist with 2+ Stamps of each subclass):
+  - Ronja's **Village Post:** the chain waits 2 s longer, and post slots reach 1 m further.
+  - Wilma's **Whole Pack:** pets trot 15% faster, and pets at heel do their jobs 25% better.
+  - Bruno's **Removal Man:** the barge charge builds 25% faster, and a tall stack sways 25% less.
+- **Fix: Second Wind never worked.**
+  - The chain broke on the tick its time ran out, before Second Wind could save it.
+  - Now, while a save is left, the chain holds on for the 4 s.
+  - The chain meter stays up during those 4 s, marked "second wind!".
+- **Art:** 8 combo glyphs.
+- **Tests:** `tests/m23d-combos.test.ts` (8). No save or protocol change.
+
 ## 2026-12-11 — M23c, PR 5: bot read-out and Dispatcher tuning
 - **Bot read-out:** the paced bot, typical play, 36 rounds a cell, showing the share of rounds won. Each subclass is compared with the generalist (`BAL_SUBCLASS=none`).
 
