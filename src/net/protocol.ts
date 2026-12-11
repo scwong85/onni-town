@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 22; // M23b: Sharpshooter's In the Zone
+export const PROTOCOL_VERSION = 23; // M23c: Shepherd's formation
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -99,6 +99,8 @@ export interface SnapPlayer {
   streak?: number;
   /** M23a Sharpshooter's In the Zone: his next throw is a Perfect. */
   zone?: boolean;
+  /** M23c Shepherd: the herd's formation (0 Line, 1 Fan, 2 Ring; 2 bits of the verbs byte, the rest for Bruno's verbs). */
+  formation?: number;
   /** M23a Siri: seconds left of the pull-out burst and of a power slide, and until the next slide (to 1/100 s). */
   burst?: number;
   slide?: number;
@@ -155,7 +157,7 @@ const q16 = (v: number) => Math.max(-32768, Math.min(32767, Math.round(v * POS_S
 const qTime = (v: number) => Math.max(0, Math.min(255, Math.round(v * TIME_SCALE)));
 const npcIndex = (id: string) => Math.max(0, npcDefs.findIndex((n) => n.id === id));
 
-const PLAYER_BYTES = 42;
+const PLAYER_BYTES = 43;
 const NO_CONVO = 0xffff;
 /** Dash time (-cooldown..+dash) is sent offset and scaled into a u8. */
 const DASH_OFFSET = 0.3, DASH_SCALE = 400;
@@ -203,6 +205,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, p.stride ?? 0)) * 100));
     v.setUint8(o++, (p.leap ? 1 : 0) | (p.diving ? 2 : 0) | ((Math.min(3, p.dashCount ?? 0) & 3) << 2) | (p.aiming ? 16 : 0) | ((Math.min(7, p.streak ?? 0) & 7) << 5));
     for (const t of [p.burst, p.slide, p.slideCd]) v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, t ?? 0)) * 100));
+    v.setUint8(o++, (p.formation ?? 0) & 3);
   }
   for (const c of s.parcels) {
     v.setUint8(o++, c.uid);
@@ -258,12 +261,13 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const sway = v.getUint8(o++) / 255, charge = v.getUint8(o++) / 255;
     const stride = v.getUint8(o++) / 100, moves = v.getUint8(o++);
     const burst = v.getUint8(o++) / 100, slide = v.getUint8(o++) / 100, slideCd = v.getUint8(o++) / 100;
+    const formation = v.getUint8(o++) & 3;
     players.push({
       id, ack, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, vel: { x: n[3]!, y: n[4]!, z: n[5]! }, facing,
       airJumpUsed: (f2 & 1) !== 0, dashUsed: (f2 & 2) !== 0, dashHeldPrev: (f2 & 8) !== 0, dashTime, wallTime,
       wallNx: Math.sin(wa), wallNz: Math.cos(wa),
       mode: f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
-      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, zone: (flags & 64) !== 0, burst, slide, slideCd,
+      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, zone: (flags & 64) !== 0, burst, slide, slideCd, formation,
       scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount, ...(convo !== NO_CONVO ? { talk: { convo, about, choice: choice === 255 ? -1 : choice } } : {}) } : null,
     });
   }

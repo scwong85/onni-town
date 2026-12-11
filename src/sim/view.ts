@@ -46,6 +46,8 @@ export interface ViewPlayer {
   streak?: number;
   /** M23a Sharpshooter's In the Zone: his next throw is a Perfect. */
   inZone?: boolean;
+  /** M23c Shepherd: the herd's formation (0 Line, 1 Fan, 2 Ring). */
+  formation?: number;
   /** M17b (host only): Snacks in the pockets, coffee's end tick, a bun eaten, the map eaten, the lucky postbox found. */
   snacks?: readonly string[];
   coffeeEnds?: number;

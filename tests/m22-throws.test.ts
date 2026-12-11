@@ -588,15 +588,16 @@ describe('M22 PR 4b: Wilma\'s Dispatcher and Shepherd', () => {
     expect([jobOf(flock.state, f, 'corgi'), jobOf(flock.state, f, 'pelican')]).toEqual([3, 1.5]);
   });
 
-  it('Shepherd: Send picks the next lead pet', async () => {
+  it('Shepherd: holding Send picks the next lead pet (M23c: a tap changes the formation)', async () => {
     const w = await wilma(SHEPHERD);
     const p = w.state.players[0]!;
     expect(p.perks.noSend).toBe(1);
     expect(p.perks.petBackWarmth).toBe(1); // the style bonus
-    press(w, Button.SEND);
+    const hold = () => { for (let i = 0; i < 0.4 * TICK_RATE; i++) tickAs(w, 0, { buttons: Button.SEND }); tickAs(w, 0); };
+    hold();
     expect(p.lead).toBe(1);
     expect(w.state.events.some((e) => e.type === 'lead')).toBe(true);
-    for (let i = 0; i < w.state.pets.filter((q) => q.owner === 0).length - 1; i++) press(w, Button.SEND);
+    for (let i = 0; i < w.state.pets.filter((q) => q.owner === 0).length - 1; i++) hold();
     expect(p.lead).toBe(0);
   });
 

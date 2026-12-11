@@ -96,12 +96,12 @@ export class TouchControls {
   }
 
   /** Show only the buttons that do something for this courier right now (a Trainee has no sled). */
-  setAbilities(a: { sled: boolean; dash: boolean; send?: boolean; sendIcon?: 'paw' | 'express' | 'route' }): void {
+  setAbilities(a: { sled: boolean; dash: boolean; send?: boolean; sendIcon?: 'paw' | 'express' | 'route' | 'herd' }): void {
     this.padEls.get('sled')!.style.display = a.sled ? '' : 'none';
     this.padEls.get('dash')!.style.display = a.dash ? '' : 'none';
     const send = this.padEls.get('send')!;
     send.style.display = a.send ? '' : 'none';
-    // M23b: Send is Wilma's pets, Rush's Express ticket, or Postbag's Route.
+    // M23b: Send is Wilma's pets, Rush's Express ticket, or Postbag's Route; M23c: Shepherd's formation (a long press: the lead).
     const which = a.sendIcon ?? 'paw';
     if (send.dataset.icon !== which) { send.dataset.icon = which; send.innerHTML = icon(which); }
   }

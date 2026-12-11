@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-11 — M23c Wilma, PR 1: Shepherd's Formation
+- **Formation, Shepherd's verb, on Send:**
+  - A tap cycles **Line → Fan → Ring**; holding Send for 0.3 s picks the next lead, who moves to the front of the formation.
+  - **Line:** single file behind her, lead first. The herd is 25% quicker, climbs steps up to 1.5 m, and a pet more than 6 m behind hops straight back.
+  - **Fan:** the lead behind her, the others spread out to 3 m on each side (Wide Berth: 4 m). It sweeps both pavements.
+  - **Ring:** a 1.5 m circle with the lead ahead. Walkers and crowds don't slow her, and hot or cold parcels on the pets drift 40% slower.
+  - The HUD prompt shows the formation and what Send does next; a switch shows a toast; the touch Send button gets a herd icon.
+- **Ranks and restriction:**
+  - **Rank I:** Formation, and every pet at heel hands over what it carries within 1.5 m of its recipient. Plus +1 Warmth on mail from a pet's back (as before).
+  - **Rank II:** +1 s of chain per pet at heel (as before).
+  - **Rank III (new mastery):** pet jobs ×2 at heel; in co-op the herd's jobs also work for teammates within 5 m.
+  - **Restriction:** no Send and **no Fetch!** (her pets don't catch her throws; the pelican still catches by nature).
+  - **Toss to the Lead**, for a Shepherd, now adds +1 Warmth when the lead hands over (every pet hands over anyway).
+- **New Shepherd Stamps:**
+  - **Wide Berth** (common, needs Formation): Fan spreads to 4 m.
+  - **Lost Lamb** (uncommon): mail on a pet's back is never late. *Changed from the plan: "a pet picks up parcels within 3 m" was Herding again.*
+  - **Pied Piper** (rare, needs the herd's hand-overs): a hand-over from a pet gets +1 Warmth for each townsperson within 5 m of her (up to 3). *Simplified from the plan's followers.*
+- **Fixes:**
+  - The goat's job can no longer push drift below zero once jobs stack (rank III × lead × Flock).
+  - The prompts no longer offer "send your pet" to a courier whose Send is off.
+- Protocol 23: a player byte for the formation (2 bits; the rest is kept for Bruno's verbs).
+- The paced bot sets Fan as a Shepherd. Tests: `tests/m23-wilma.test.ts`. In `m22-throws`, the lead is now picked by holding Send.
+
 ## 2026-12-11 — M23b Ronja, slice 3: bot read-out; pets stay on the ground
 - **Sorting Office needs the Route** (Postbag only). Any Ronja could take it, and its auto-pickup of a sender's whole pile cost the generalist and Rush flow. Ronja's win rate on the typical bot (36 rounds a cell, A0 / A5): 53% / 33% before, 67% / 33% after (PR 1 was 69% / 47%). Generalist, Rush and Postbag are within noise of each other. Details in `docs/plans/M23b-ronja.md` §9.
 - **Fix: pets no longer float.** A pet at heel took its height from Wilma's feet, so the herd rose whenever she jumped, glided or stood on a roof (most visible for a Shepherd, whose pets never leave her). Pets now stand on what is under their own paws: a step up to 0.6 m, else the ground. `tests/pets-ground.test.ts`.
