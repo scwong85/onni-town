@@ -1279,7 +1279,28 @@ function groundTick(world: World, parcel: ParcelState, dt: number): void {
   s.events.push({ tick: s.tick, type: 'gull', parcelUid: parcel.uid });
 }
 
-const PET = { follow: 1.6, grab: 0.8, catchReach: 1.7, catchHeight: 2.6 } as const;
+const PET = { follow: 1.6, grab: 0.8, catchReach: 1.7, catchHeight: 2.6, step: 0.6 } as const;
+/**
+ * Where a pet stands at (x, z): the highest surface there it can step up to from `fromY` (a stair, a kerb), or the
+ * ground below. Pets walk; they never rise with a courier who jumps, glides or stands on a roof (play test after
+ * M23b: the Shepherd's herd floated in the sky). Over open water, with nothing below, it keeps its height.
+ */
+/** A pet's walk for this tick: across by its velocity, and down (or a step up) onto what is under it. */
+function stepPet(level: Level, pet: PetState, dt: number): Vec3 {
+  const x = pet.pos.x + pet.vel.x * dt, z = pet.pos.z + pet.vel.z * dt;
+  const ground = petGroundY(level, x, z, pet.pos.y);
+  return { x, y: pet.pos.y + (ground - pet.pos.y) * Math.min(1, dt * 10), z };
+}
+export function petGroundY(level: Level, x: number, z: number, fromY: number): number {
+  let y = -Infinity;
+  for (const b of level.boxes) {
+    if (b.visual) continue;
+    if (Math.abs(x - b.pos[0]) >= b.size[0] / 2 || Math.abs(z - b.pos[2]) >= b.size[2] / 2) continue;
+    const top = b.pos[1] + b.size[1] / 2;
+    if (top <= fromY + PET.step && top > y) y = top;
+  }
+  return y === -Infinity ? fromY : y;
+}
 /** Where each pet keeps to behind its courier: [metres behind, metres to the side]. */
 const PET_HEEL: readonly (readonly [number, number])[] = [[PET.follow, 0], [1.4, -1.1], [1.4, 1.1], [2.6, 0], [2.4, -1.6], [2.4, 1.6]];
 /** A pet sent off (M18) hurries a little, and hands over this close to its recipient. */
@@ -1311,7 +1332,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
       const dx = at.x - pet.pos.x, dz = at.z - pet.pos.z, d = Math.hypot(dx, dz);
       const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE, Math.max(0, d - 0.6) / dt);
       pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
-      pet.pos = { x: pet.pos.x + pet.vel.x * dt, y: pet.pos.y + (at.y - pet.pos.y) * Math.min(1, dt * 10), z: pet.pos.z + pet.vel.z * dt };
+      pet.pos = stepPet(world.level, pet, dt);
       if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
       if (d <= PARCEL_HANDOVER) {
         deliver(world, owner, q, q.recipientId, now, 'pet');
@@ -1338,7 +1359,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
       }
     }
     pet.vel = { x: (dx / d) * speed, y: 0, z: (dz / d) * speed };
-    pet.pos = { x: pet.pos.x + pet.vel.x * dt, y: pet.pos.y + (f.y - pet.pos.y) * Math.min(1, dt * 10), z: pet.pos.z + pet.vel.z * dt };
+    pet.pos = stepPet(world.level, pet, dt);
     pet.facing = Math.atan2(dx, dz);
     return;
   }
@@ -1386,10 +1407,10 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     tx = f.x - Math.sin(owner.facing) * back + sx * side; tz = f.z - Math.cos(owner.facing) * back + sz * side; ty = f.y; stop = 0.4;
   }
   const dx = tx - pet.pos.x, dz = tz - pet.pos.z, d = Math.hypot(dx, dz);
-  if (d > 18 && pet.fetching < 0) { pet.pos = { x: tx, y: ty, z: tz }; return; } // lost: hop back to heel
+  if (d > 18 && pet.fetching < 0) { pet.pos = { x: tx, y: petGroundY(world.level, tx, tz, ty), z: tz }; return; } // lost: hop back to heel
   const speed = Math.min(def.speed * owner.perks.petSpeed, Math.max(0, d - stop) / dt);
   pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
-  pet.pos = { x: pet.pos.x + pet.vel.x * dt, y: pet.pos.y + (ty - pet.pos.y) * Math.min(1, dt * 10), z: pet.pos.z + pet.vel.z * dt };
+  pet.pos = stepPet(world.level, pet, dt);
   if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
   if (goal && pet.fetching >= 0 && d <= PET.grab) {
     goal.pet = true;

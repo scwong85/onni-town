@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11 — M23b Ronja, slice 3: bot read-out; pets stay on the ground
+- **Sorting Office needs the Route** (Postbag only). Any Ronja could take it, and its auto-pickup of a sender's whole pile cost the generalist and Rush flow. Ronja's win rate on the typical bot (36 rounds a cell, A0 / A5): 53% / 33% before, 67% / 33% after (PR 1 was 69% / 47%). Generalist, Rush and Postbag are within noise of each other. Details in `docs/plans/M23b-ronja.md` §9.
+- **Fix: pets no longer float.** A pet at heel took its height from Wilma's feet, so the herd rose whenever she jumped, glided or stood on a roof (most visible for a Shepherd, whose pets never leave her). Pets now stand on what is under their own paws: a step up to 0.6 m, else the ground. `tests/pets-ground.test.ts`.
+
 ## 2026-12-11 — Custom music
 - Seven custom tracks from the project owner replace the M16 music: town day, afternoon (`busy`), golden hour, festival, shop, Fog Point and night. Each is about 2 minutes, converted from MP3 to Ogg Vorbis (q4, 44.1 kHz stereo) with its metadata stripped.
 - The title screen and snow days keep their M16 tracks.

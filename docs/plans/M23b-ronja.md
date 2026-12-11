@@ -168,3 +168,22 @@ Builds on `M23-subclasses.md` §5 (Ronja) and the system shipped in M23a (`M23a-
 - **Slot pair:** the second letter is the first one in her satchel whose letterbox is within reach of where she threw from and whose recipient is home. "The next letter for the same letterbox" would almost never happen.
 - **Rain or Shine:** wind and slipping (grip) are what weather does to walking, so it zeroes the wind and sets full grip while a Route is open.
 - **Not tested by a unit test:** the slot pair, Postcode and Rain or Shine (the perks are checked; the effects are one-line conditions).
+
+### Slice 3: bot read-out and tuning
+Courier check (`couriers.bal.ts`), typical bot, **36 rounds a cell** (12 proved too noisy: one round is 8 points). A0 / A5 win rates:
+
+| Ronja | A0 | A5 |
+|---|---|---|
+| Before M23b (`8807507`, 12 rounds) | 67% | 42% |
+| After PR 1, Rush (`d0dd62a`) | 69% | 47% |
+| After PR 2, Postbag (`b229552`) | 53% | 33% |
+| **Now (Sorting Office needs the Route), bot's own choice** | **67%** | **33%** |
+| Now, generalist (`BAL_SUBCLASS=none`) | 58% | 39% |
+| Now, Rush (`a`) | 67% | 36% |
+| Now, Postbag (`b`) | 58% | 36% |
+
+- **The drop after PR 2 was Sorting Office.** It had no `needs`, so every Ronja was offered it, and it took a sender's whole waiting pile into her satchel whether or not it was on her way. It now needs the Route (`needs: route`), so only a Postbag gets it. That brought A0 back.
+- **Ruled out** (each 36 rounds on `b229552`): the bot not using Send at all (36% / 19%: Send helps), and Express Bag moved back to Postbag (56% / 39%, within noise). Raising Rush's satchel cap to 2 (12 rounds) did not help either.
+- **A5 stays about 10 points under PR 1.** That is about one standard error at 36 rounds. Every Ronja Stamp added since PR 1 reshuffles the seeded shops and drafts, so it is left as noise for the full balance pass after M23c.
+- **The three paths are within noise of each other.** No subclass is a trap for the bot.
+- **The bot** now runs an Express parcel first (a player would). `BAL_SUBCLASS=a|b|none` forces the subclass choice.
