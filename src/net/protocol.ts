@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 21; // M23b: Postbag's Route
+export const PROTOCOL_VERSION = 22; // M23b: Sharpshooter's In the Zone
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -97,6 +97,8 @@ export interface SnapPlayer {
   /** M23a Kai: aiming (Sharpshooter), and his Air Mail streak (Strongarm, 0..7). */
   aiming?: boolean;
   streak?: number;
+  /** M23a Sharpshooter's In the Zone: his next throw is a Perfect. */
+  zone?: boolean;
   /** M23a Siri: seconds left of the pull-out burst and of a power slide, and until the next slide (to 1/100 s). */
   burst?: number;
   slide?: number;
@@ -180,7 +182,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     for (const n of [p.pos.x, p.pos.y, p.pos.z, p.vel.x, p.vel.y, p.vel.z]) { v.setInt16(o, q16(n)); o += 2; }
     const f = ((p.facing + Math.PI) / (2 * Math.PI)) % 1;
     v.setUint16(o, Math.round((f < 0 ? f + 1 : f) * 65535)); o += 2;
-    v.setUint8(o++, Math.max(0, MODES.indexOf(p.mode)) | (p.grounded ? 4 : 0) | (p.jumpHeldPrev ? 8 : 0) | (p.scene ? 16 : 0) | (p.boosting ? 32 : 0));
+    v.setUint8(o++, Math.max(0, MODES.indexOf(p.mode)) | (p.grounded ? 4 : 0) | (p.jumpHeldPrev ? 8 : 0) | (p.scene ? 16 : 0) | (p.boosting ? 32 : 0) | (p.zone ? 64 : 0));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, p.throwCharge)) * 255));
     v.setUint8(o++, qTime(p.coyote));
     v.setUint8(o++, qTime(p.jumpBuffer));
@@ -261,7 +263,7 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
       airJumpUsed: (f2 & 1) !== 0, dashUsed: (f2 & 2) !== 0, dashHeldPrev: (f2 & 8) !== 0, dashTime, wallTime,
       wallNx: Math.sin(wa), wallNz: Math.cos(wa),
       mode: f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
-      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, burst, slide, slideCd,
+      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, zone: (flags & 64) !== 0, burst, slide, slideCd,
       scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount, ...(convo !== NO_CONVO ? { talk: { convo, about, choice: choice === 255 ? -1 : choice } } : {}) } : null,
     });
   }

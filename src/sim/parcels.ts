@@ -72,6 +72,8 @@ export interface ParcelState {
   airThrow?: boolean;
   /** M23a Sharpshooter: thrown with a Perfect release (+1 star as Air Mail). Sim only. */
   perfect?: boolean;
+  /** M23a In the Zone: that Perfect was given by In the Zone, not earned on the gold, so it doesn't arm it again. Sim only. */
+  zonePerfect?: boolean;
   /** M23a Quarterback: caught by a teammate from this courier's throw (+1 star when they hand it over). Sim only. */
   assist?: boolean;
 }

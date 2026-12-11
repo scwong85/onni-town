@@ -593,7 +593,9 @@ export class Hud {
     this.charge.innerHTML = `<i style="width:${Math.round(charge * 100)}%"></i>`;
     // M23a: Aim's pulse lights up at its top (a Perfect); Strongarm's streak shows while it lasts.
     this.charge.classList.toggle('aiming', Boolean(p && (p.aimStart ?? -1) >= 0));
-    this.charge.classList.toggle('perfect', Boolean(p && (p.aimStart ?? -1) >= 0 && charge >= AIM.perfect));
+    // In the Zone (Sharpshooter's rank III): the next throw is a Perfect, so the meter glows from the start.
+    const zone = Boolean(p?.inZone);
+    this.charge.classList.toggle('perfect', zone || Boolean(p && (p.aimStart ?? -1) >= 0 && charge >= AIM.perfect));
     const hot = held && getParcelDef(held.defId).traits.includes('hot'), cold = held && getParcelDef(held.defId).traits.includes('cold');
     if (held && (hot || cold)) {
       const q = Math.max(0, Math.min(1, hot ? (held.temperature - 0.5) * 2 : (0.5 - held.temperature) * 2));

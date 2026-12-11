@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11 — Kai: Sharpshooter's rank III is now In the Zone
+- **In the Zone** replaces Ricochet: after a Perfect Long shot, Kai's next throw is a Perfect however he lets it go (full power, +1 star as Air Mail), with no time limit. The charge meter glows gold until he uses it.
+  - Only a Perfect he earned (released while the Aim meter is gold) arms it, so an In the Zone throw doesn't chain into the next one.
+  - Why: Ricochet sent on "the next parcel he carries", but a Sharpshooter holds one parcel and has no satchel without the Satchel Strap, so it almost never fired.
+- Protocol 22: a player flag bit for In the Zone.
+
 ## 2026-12-11 — M23b Ronja, PR 2: Postbag and the Route
 - **Postbag (Route Carrier):**
   - **Rank I, the Route:** Send marks what she carries (hands, then satchel; up to 4) as a Route, nearest recipient next from where she stands.
@@ -62,7 +68,7 @@
     - A Long shot from 8 m.
   - **Restriction:** no throws while running on the ground (over 1 m/s). Standing, or in the air (Trick Shot), is fine. This replaces the old "no Air Mail from under 4 m".
   - **Rank II:** every Long shot adds an extra chain link (as before).
-  - **Rank III, Ricochet:** after a Perfect Long shot, the next parcel he carries (hands, else satchel) flies on to its recipient if they are within 8 m of the first.
+  - **Rank III, In the Zone** (replaced Ricochet on 2026-12-11; see the top entry): after a Perfect Long shot, his next throw is a Perfect, with no time limit.
   - **Generalist hybrid set "Utility Player" (2+2):** a Long shot from 9 m, and throws charge 15% faster.
 - **Strongarm (Juggle):**
   - **Rank I:**

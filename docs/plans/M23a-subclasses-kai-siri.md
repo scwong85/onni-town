@@ -70,7 +70,7 @@ Builds on the brainstorm in `M23-subclasses.md`. The user's review so far:
 | **Verb** | **Aim** (below) | **Juggle** (below) |
 | **Rank I (3)** | Aim with a Perfect release; Long shot from 8 m | Juggle 3, with automatic pick and aim; heavy throws at full (capped) range |
 | **Rank II (5)** | Every Long shot adds an extra chain link | Streak: each Air Mail within 2 s of the last tips +10% (up to +50%), and the 3rd in a streak gets +1 star |
-| **Rank III (7)** | Ricochet: after a Perfect Long shot, the next parcel in his hands flies on by itself if its recipient is within 8 m of the first | Two-person parcels too (Heave-Ho for all), and a 5-throw streak heals 1 Goodwill |
+| **Rank III (7)** | In the Zone (replaced Ricochet, 2026-12-11): after a Perfect Long shot, his next throw is a Perfect, with no time limit | Two-person parcels too (Heave-Ho for all), and a 5-throw streak heals 1 Goodwill |
 | **Restriction** | No throws while running on the ground (over 1 m/s). Standing, or in the air (Trick Shot), is fine. | Throws reach 6 m at most, so there are no Long shots |
 | **Hybrid set "Utility Player"** (generalist, 2+2) | Long shot from 9 m; throws charge 15% faster | (shared with Sharpshooter) |
 
@@ -171,7 +171,7 @@ Builds on the brainstorm in `M23-subclasses.md`. The user's review so far:
     - Juggle picks the parcel whose recipient is ahead within 6 m, and the auto-aimed throw lands as Air Mail.
     - A Sharpshooter can't throw while running.
     - A Perfect release gives +1 star.
-    - Ricochet.
+    - In the Zone (was Ricochet).
   - **Siri:**
     - Soar holds height over a roof and not over open ground.
     - The dive pull-out burst.
@@ -218,7 +218,7 @@ Builds on the brainstorm in `M23-subclasses.md`. The user's review so far:
 - **Juggle reuses Bruno's stack:** the extra parcels are `stack` parcels kept by Kai (`stack +2` in rank I), not a new `hand` order. Empty hands take the next one off the juggle.
 - **Juggle pick:** `jugglePick` picks by facing angle, with distance as the tie-break. `lobTo` solves the lob against the sim's own integrator.
 - **Aim:** `aimStart` and `aimHold` on the player; `aimPulse(ticks)` is shared with the HUD.
-- **Ricochet:** Sharpshooter holds one parcel, so the "next parcel" comes from his hands, else his satchel.
+- **Ricochet → In the Zone (2026-12-11):** Ricochet needed a second parcel, but a Sharpshooter holds one and has no satchel without the Satchel Strap, so it was replaced: `inZone` on the player, set by a Perfect Long shot released on the gold, makes the next release a Perfect. A Perfect it gave (`zonePerfect` on the parcel) doesn't set it again.
 - **Streak heal:** once a day (like Postbag's run heal), using the day's best streak.
 
 ### PR 3: Siri
