@@ -18,7 +18,7 @@ import {
   courierDefs, courierTheme, runPets, tradeable, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
-import { bookCount, bookPages, comboDefs, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassOf, subclassRank, synergyDefs, type StampDef } from '../sim/stamps';
+import { bookCount, bookPages, comboDefs, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassOf, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
 import { ascRules, ASCENSION, MAX_ASCENSION } from '../sim/ascension';
 import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
 
@@ -600,9 +600,13 @@ export function stampAlbumHtml(save: PlayerSave): string {
   const total = base.length, have = base.filter((d) => !isLocked(d.id, open)).length;
   const sections = groups.filter(([, ds]) => ds.length).map(([name, ds]) => `<h3>${esc(name)} <span class="muted">${ds.filter((d) => !isLocked(d.id, open)).length} / ${ds.length}</span></h3>
     <div class="album-grid">${[...ds].sort((a, b) => RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]).map(cell).join('')}</div>`).join('');
+  // A combo: found shows its seal; not yet found, its riddle (M21). M23d groups a subclass's own combos under it.
+  const comboCell = (d: ComboDef) => save.meta.combos.includes(d.id) ? `<button class="album-cell" data-seal="combo:${d.id}" data-nav>${sealSvg(d, 56)}<span>${esc(d.name)}</span></button>` : `<div class="album-cell locked combo-hint" title="${esc(d.hint ?? '')}"><span class="blank-seal"></span><span>???</span>${d.hint ? `<small class="hint">${esc(d.hint)}</small>` : ''}</div>`;
   const seals = `<h3>Seals <span class="muted">${save.meta.combos.length} of ${comboDefs.length} combos found</span></h3>
     <div class="album-grid seals">${synergyDefs.map((d) => `<button class="album-cell" data-seal="syn:${esc(d.name)}" data-nav>${sealSvg(d, 56)}<span>${esc(d.name)}</span></button>`).join('')}
-    ${comboDefs.map((d) => save.meta.combos.includes(d.id) ? `<button class="album-cell" data-seal="combo:${d.id}" data-nav>${sealSvg(d, 56)}<span>${esc(d.name)}</span></button>` : `<div class="album-cell locked combo-hint" title="${esc(d.hint ?? '')}"><span class="blank-seal"></span><span>???</span>${d.hint ? `<small class="hint">${esc(d.hint)}</small>` : ''}</div>`).join('')}</div>`;
+    ${comboDefs.filter((d) => !d.subclass).map(comboCell).join('')}</div>
+    ${styleDefs.filter((st) => comboDefs.some((d) => d.subclass === `${st.courier}.${st.id}`)).map((st) => `<h4 class="album-sub" style="--style:${st.color}">${esc(st.name)}</h4>
+    <div class="album-grid seals">${comboDefs.filter((d) => d.subclass === `${st.courier}.${st.id}`).map(comboCell).join('')}</div>`).join('')}`;
   return `<p class="muted" id="album-count" style="text-align:center">${have} of ${total} Stamps open · finish rounds and win with each courier to open the rest</p>
     ${sections}${seals}`;
 }

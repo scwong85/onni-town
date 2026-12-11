@@ -390,6 +390,7 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span, body.r
 .album .tab { font:600 13px var(--display); border:0; border-radius:8px; padding:6px 12px; background:#33415c12; color:var(--ink); cursor:pointer; min-height:34px; } .album .tab.on { background:var(--accent); color:#fff; }
 .album .album-count { text-align:center; } .album h4 { margin:8px 0 2px; }
 .album-cell.combo-hint .hint { font-size:10px; color:var(--muted, #6b7280); font-style:italic; max-width:110px; }
+#album h4.album-sub { margin:10px 0 4px; font-size:13px; color:var(--style); }
 .album-grid.parcels { grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); }
 .album-cell.parcel { cursor:default; } .album-cell.parcel small { font-size:10px; } .album-cell .first { font-size:9.5px; opacity:.75; line-height:1.15; text-align:center; }
 .album-cell .stars { color:#e2a92c; letter-spacing:1px; font-size:12px; }

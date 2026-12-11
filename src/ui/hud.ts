@@ -12,7 +12,7 @@ import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
 import { EVENT_INFO, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
 import { activeStyles, activeSynergies, combosIn, getStampDef, hybridSets, isDormant, perksFor, styleOf, subclassOf } from '../sim/stamps';
-import { atHome, awaitingReply, BALANCE, braced, dueOf, EXPRESS, expressTarget, routeOrder, RUN_SECS, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, FORMATIONS, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, SWAY, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
+import { atHome, awaitingReply, BALANCE, braced, dueOf, EXPRESS, expressTarget, routeOrder, RUN_SECS, SECOND_WIND, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, FORMATIONS, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, SWAY, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -319,14 +319,16 @@ export class Hud {
     // The chain's time is per courier since M17 (Stamps stretch it); guests only know the old fixed time.
     const span = p?.chainWindow || CHAIN_SECONDS;
     const left = p?.chainEnds !== undefined ? (p.chainEnds >= 0 ? (p.chainEnds - state.tick) / TICK_RATE : 0) : myLast ? CHAIN_SECONDS - (state.tick - myLast.tick) / TICK_RATE : 0;
-    const alive = playing && Boolean(myLast) && left > 0;
+    // Second Wind (M22 Ronja; shown since M23d): a chain just past its time still holds while a save is left.
+    const wind = Boolean(p && (p.chainEnds ?? -1) >= 0 && left <= 0 && left > -SECOND_WIND && (p.secondWind ?? 0) < (p.perks?.secondWind ?? 0));
+    const alive = playing && Boolean(myLast) && (left > 0 || wind);
     // Chain meter (M16): this chain's multiplier, the next one, and a draining bar; it glows at ×2.0.
     const streak = alive ? (myLast!.streak ?? 0) : -1;
     if (this.chainStreak >= 1 && streak < 0 && playing) chainAww();
     this.chainStreak = streak;
     this.chainFull = streak >= 5;
     const chain = alive
-      ? `<div class="chain${this.chainFull ? ' full' : ''}"><b class="mult">×${chainMultiplier(streak).toFixed(1)}</b> <span class="bar"><i style="width:${Math.round(Math.min(1, left / span) * 100)}%"></i></span>${this.chainFull ? ' <span class="muted">max!</span>' : ` <span class="muted">next ×${chainMultiplier(streak + 1).toFixed(1)}</span>`}</div>` : '';
+      ? `<div class="chain${this.chainFull ? ' full' : ''}"><b class="mult">×${chainMultiplier(streak).toFixed(1)}</b> <span class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, left / span)) * 100)}%"></i></span>${wind ? ' <span class="muted">second wind!</span>' : this.chainFull ? ' <span class="muted">max!</span>' : ` <span class="muted">next ×${chainMultiplier(streak + 1).toFixed(1)}</span>`}</div>` : '';
     // M22 Bruno: the barge charge filling, and a warning while a tall stack sways.
     const bargeHtml = playing && p && (p.charge ?? 0) > 0.05 ? `<div class="chain barge${(p.charge ?? 0) >= 1 ? ' full' : ''}"><b class="mult">${(p.charge ?? 0) >= 1 ? 'Barge!' : 'Charge'}</b> <span class="bar"><i style="width:${Math.round(Math.min(1, p.charge ?? 0) * 100)}%"></i></span></div>` : '';
     // M22 Siri (Sprinter): momentum filling; past full with Second Gear.

@@ -204,7 +204,8 @@ export interface PlayerState {
   runDistrict: string;
   runEnds: number;
   runLen: number;
-  secondWind: boolean;
+  /** Second Wind saves used today (M22 Ronja; Curtain Call gives two). */
+  secondWind: number;
   /**
    * M22 Bruno: how far the stack leans (1: the top slides off); barge charge (1: full); facing last tick.
    * M23c Tower: the sway has a side (+ his right, - his left).
@@ -267,7 +268,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
     airJumpUsed: false, airJumpCount: 0, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false, dashCount: 0, stride: 0, leap: false, diving: false, burst: 0, slide: 0, slideCd: 0,
     heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
-    quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: false, sway: 0, charge: 0, lastFacing: 0, smashedAt: -1, lastThrow: -1, lastAirMail: -1, rapid: 0, aimHold: 0, aimStart: -1, streak: 0, streakAt: -1, inZone: false, routeNext: 0, routeLen: 0, routeDistrict: '', routeMul: 1, routeDoubleNext: false, lead: 0, formation: 0, sendHeld: 0, board: false, braceAt: -1, swayRed: false, leanWarm: false, ram: 0,
+    quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: 0, sway: 0, charge: 0, lastFacing: 0, smashedAt: -1, lastThrow: -1, lastAirMail: -1, rapid: 0, aimHold: 0, aimStart: -1, streak: 0, streakAt: -1, inZone: false, routeNext: 0, routeLen: 0, routeDistrict: '', routeMul: 1, routeDoubleNext: false, lead: 0, formation: 0, sendHeld: 0, board: false, braceAt: -1, swayRed: false, leanWarm: false, ram: 0,
     snacks: [], coffeeEnds: -1, bun: false, mapAll: false, lucky: false,
   };
 }

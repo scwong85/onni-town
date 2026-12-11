@@ -4642,6 +4642,189 @@
       "art": {
         "glyph": "combo-charmer"
       }
+    },
+    {
+      "id": "same_day",
+      "name": "Same-day",
+      "needs": [
+        "hand_off",
+        "quick_sort"
+      ],
+      "subclass": "ronja.a",
+      "blurb": "Hand-off + Quick Sort: a delivery within 3 s of taking it adds an extra link to the chain.",
+      "hint": "Two Stamps for mail that's in and out in a blink.",
+      "effects": [
+        {
+          "stat": "sameDay",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-same_day"
+      }
+    },
+    {
+      "id": "curtain_call",
+      "name": "Curtain Call",
+      "needs": [
+        "encore",
+        "second_wind"
+      ],
+      "subclass": "ronja.a",
+      "blurb": "Encore + Second Wind: Second Wind saves the chain twice a day, and Encore starts at chain ×1.5.",
+      "hint": "Two Stamps for a show that won't end.",
+      "effects": [
+        {
+          "stat": "secondWind",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "encoreFrom",
+          "op": "add",
+          "value": -0.5
+        }
+      ],
+      "art": {
+        "glyph": "combo-curtain_call"
+      }
+    },
+    {
+      "id": "big_bag",
+      "name": "Big Bag",
+      "needs": [
+        "pigeonholes",
+        "envelope_folding"
+      ],
+      "subclass": "ronja.b",
+      "blurb": "Pigeonholes + Envelope Folding: the satchel holds two more.",
+      "hint": "Two Stamps for a satchel that's bigger inside.",
+      "effects": [
+        {
+          "stat": "satchel",
+          "op": "add",
+          "value": 2
+        }
+      ],
+      "art": {
+        "glyph": "combo-big_bag"
+      }
+    },
+    {
+      "id": "paper_round",
+      "name": "Paper Round",
+      "needs": [
+        "letterbox_spree",
+        "the_round"
+      ],
+      "subclass": "ronja.b",
+      "blurb": "Letterbox Spree + The Round: while the satchel is full, post slots reach 2 m further and street-run deliveries tip 25% more.",
+      "hint": "Two Stamps for a full bag and a street of letterboxes.",
+      "effects": [
+        {
+          "stat": "paperRound",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-paper_round"
+      }
+    },
+    {
+      "id": "around_the_corner",
+      "name": "Around the Corner",
+      "needs": [
+        "curveball",
+        "bank_shot"
+      ],
+      "subclass": "kai.a",
+      "blurb": "Curveball + Bank Shot: a banked Air Mail also gets +1 star.",
+      "hint": "Two Stamps for throws that don't go straight.",
+      "effects": [
+        {
+          "stat": "bankStar",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-around_the_corner"
+      }
+    },
+    {
+      "id": "eagle_eye",
+      "name": "Eagle Eye",
+      "needs": [
+        "bullseye",
+        "crows_nest"
+      ],
+      "subclass": "kai.a",
+      "blurb": "Bullseye + Crow's Nest: Bullseye counts from 6 m, and Crow's Nest from 2 m above.",
+      "hint": "Two Stamps for a sharp eye, far and high.",
+      "effects": [
+        {
+          "stat": "bullseyeMin",
+          "op": "add",
+          "value": -2
+        },
+        {
+          "stat": "crowsNestMin",
+          "op": "add",
+          "value": -1
+        }
+      ],
+      "art": {
+        "glyph": "combo-eagle_eye"
+      }
+    },
+    {
+      "id": "flurry",
+      "name": "Flurry",
+      "needs": [
+        "quick_release",
+        "juggler"
+      ],
+      "subclass": "kai.b",
+      "blurb": "Quick Release + Juggler: Juggler's quick throw works for 2.5 s after the last.",
+      "hint": "Two Stamps for throws in a hurry.",
+      "effects": [
+        {
+          "stat": "juggleSecs",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-flurry"
+      }
+    },
+    {
+      "id": "safe_hands",
+      "name": "Safe Hands",
+      "needs": [
+        "catchers_mitt",
+        "soft_hands"
+      ],
+      "subclass": "kai.b",
+      "blurb": "Catcher's Mitt + Soft Hands: catch from 20% further, and a fragile parcel you catch is mended.",
+      "hint": "Two Stamps for gentle hands.",
+      "effects": [
+        {
+          "stat": "catchReach",
+          "op": "mul",
+          "value": 1.2
+        },
+        {
+          "stat": "mendCatch",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-safe_hands"
+      }
     }
   ],
   "locks": {
@@ -4744,6 +4927,22 @@
           {
             "stat": "expressAll",
             "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "hybrid": {
+        "name": "Village Post",
+        "blurb": "The chain waits 2 s longer, and post slots reach 1 m further.",
+        "effects": [
+          {
+            "stat": "chainSecs",
+            "op": "add",
+            "value": 2
+          },
+          {
+            "stat": "slotReach",
+            "op": "add",
             "value": 1
           }
         ]
@@ -5020,6 +5219,22 @@
             "value": 1
           }
         ]
+      },
+      "hybrid": {
+        "name": "Whole Pack",
+        "blurb": "Pets trot 15% faster, and pets at heel do their jobs 25% better.",
+        "effects": [
+          {
+            "stat": "petSpeed",
+            "op": "mul",
+            "value": 1.15
+          },
+          {
+            "stat": "herdJob",
+            "op": "add",
+            "value": 0.25
+          }
+        ]
       }
     },
     {
@@ -5139,6 +5354,22 @@
             "stat": "steadyStar",
             "op": "flag",
             "value": 1
+          }
+        ]
+      },
+      "hybrid": {
+        "name": "Removal Man",
+        "blurb": "The barge charge builds 25% faster, and a tall stack sways 25% less.",
+        "effects": [
+          {
+            "stat": "bargeTime",
+            "op": "mul",
+            "value": 0.8
+          },
+          {
+            "stat": "sway",
+            "op": "mul",
+            "value": 0.75
           }
         ]
       }

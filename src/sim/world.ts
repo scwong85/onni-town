@@ -550,8 +550,9 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     else if (p.perks.pacer && p.chainEnds >= 0 && s.tick <= p.chainEnds && p.grounded && (p.stride ?? 0) >= 1) p.chainEnds += 1;
     // Courier Dogs (M22 Wilma): the chain doesn't run down while one of her pets is out on an errand.
     if (p.perks.courierDogs && p.chainEnds >= 0 && s.tick <= p.chainEnds && s.pets.some((q) => q.owner === p.id && isOut(q))) p.chainEnds += 1;
-    // The chain breaks once its time has run out (M17: the time is per courier).
-    if (p.chainEnds >= 0 && s.tick > p.chainEnds) {
+    // The chain breaks once its time has run out (M17: the time is per courier). With a Second Wind left (M22 Ronja;
+    // M23d fix: before, the chain broke before Second Wind could save it), it holds on for SECOND_WIND s more.
+    if (p.chainEnds >= 0 && s.tick > p.chainEnds + (p.secondWind < p.perks.secondWind ? SECOND_WIND * TICK_RATE : 0)) {
       p.chainEnds = -1;
       p.chainLinks = 0;
       if (p.perks.momentum || p.perks.chainLight) refreshPerks(s, p);
@@ -624,7 +625,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const throwable = aimed && rule && !running;
     if (throwable && throwHeld) p.throwCharge = Math.min(1, p.throwCharge + (dt / THROW.chargeTime) * p.perks.chargeRate * rule.charge);
     // Juggler (M22 Kai): the next throw soon after one needs no charging. A juggled lob never does.
-    if (throwable && throwHeld && p.perks.juggler && p.lastThrow >= 0 && s.tick - p.lastThrow <= JUGGLE_SECS * TICK_RATE) p.throwCharge = 1;
+    if (throwable && throwHeld && p.perks.juggler && p.lastThrow >= 0 && s.tick - p.lastThrow <= p.perks.juggleSecs * TICK_RATE) p.throwCharge = 1;
     if (throwable && throwHeld && juggled) p.throwCharge = 1;
     // Aim (M23a Sharpshooter): Throw held standing still; the charge then pulses, and its top is a Perfect.
     const planted = p.grounded && Math.hypot(p.vel.x, p.vel.z) < AIM.still;
@@ -693,6 +694,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (p.perks.hotHands && p.streakAt >= 0) p.streakAt = s.tick;
       // Catcher's Mitt (M18 Kai): a catch keeps the chain going.
       if (p.perks.catchChain && p.chainEnds >= 0) p.chainEnds = Math.max(p.chainEnds, s.tick + Math.round(chainWindowOf(s, p) * TICK_RATE));
+      // Safe Hands (M23d Strongarm combo): a fragile parcel caught is mended.
+      if (p.perks.mendCatch && getParcelDef(act.parcel.defId).traits.includes('fragile')) act.parcel.condition = 1;
       s.events.push({ tick: s.tick, type: 'catch', playerId: p.id, parcelUid: act.parcel.uid });
     } else if (interact && act) {
       // Received from the townsperson who was holding it for a courier.
@@ -804,7 +807,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       // Air Mail (M18 Kai): it reached its recipient's arms.
       if (r === 'flying' && playing && thrower?.perks.airMail && airMailFar(parcel, now.posOf(parcel.recipientId), thrower.perks.airMailMin) && airMailCaught(parcel, now.posOf(parcel.recipientId), thrower.perks.airMailReach)) {
         deliver(world, thrower, parcel, parcel.recipientId, now, 'throw');
-      } else if (r === 'flying' && playing && thrower && postSlotted(level, thrower, parcel, now)) {
+      } else if (r === 'flying' && playing && thrower && postSlotted(level, s, thrower, parcel, now)) {
         deliver(world, thrower, parcel, parcel.recipientId, now, 'slot');
         // Postbag's rank II (M23b): a second letter in her satchel for a letterbox in reach goes in with it.
         if (parcel.delivered && thrower.perks.slotPair && parcel.from) slotPair(world, thrower, parcel.from, now);
@@ -880,18 +883,27 @@ function landUncaught(s: WorldState, parcel: ParcelState): void {
 }
 
 /** M22 Ronja: a thrown parcel going into its recipient's letterbox, thrown from within reach, while they're home. */
-function postSlotted(level: Level, p: PlayerState, parcel: ParcelState, now: TownNow): boolean {
+function postSlotted(level: Level, s: WorldState, p: PlayerState, parcel: ParcelState, now: TownNow): boolean {
   if (!p.perks.postSlot || !slotsIn(parcel.defId) || !parcel.from) return false;
   const box = letterboxOf(level, parcel.recipientId);
   if (!box || Math.hypot(parcel.pos.x - box.x, parcel.pos.y - box.y, parcel.pos.z - box.z) > LETTERBOX.reach) return false;
-  if (Math.hypot(parcel.from.x - box.x, parcel.from.z - box.z) > p.perks.postSlot + LETTERBOX.reach) return false;
+  if (Math.hypot(parcel.from.x - box.x, parcel.from.z - box.z) > slotReachOf(s, p) + LETTERBOX.reach) return false;
   return atHome(level, parcel.recipientId, now.posOf(parcel.recipientId));
 }
+
+/** M22 Ronja: her satchel is full (The Round; Paper Round). */
+const satchelFull = (s: WorldState, p: PlayerState): boolean =>
+  p.perks.satchel > 0 && s.parcels.filter((q) => !q.delivered && q.bag && !q.stack && q.petOf === p.id).length >= p.perks.satchel;
+/** How far from a letterbox she can post (Letterbox Spree); Village Post adds 1 m, Paper Round (M23d) 2 m while the satchel is full. */
+const slotReachOf = (s: WorldState, p: PlayerState): number =>
+  p.perks.postSlot + p.perks.slotReach + (p.perks.paperRound && satchelFull(s, p) ? PAPER_ROUND.reach : 0);
+/** M23d Paper Round: post-slot reach and the street-run tip while the satchel is full. */
+export const PAPER_ROUND = { reach: 2, tip: 0.25 };
 
 /** M23b Postbag's rank II: the first letter in her satchel whose recipient is home, letterbox in reach, is delivered too. */
 function slotPair(world: World, p: PlayerState, from: Vec3, now: TownNow): void {
   const q = world.state.parcels.find((x) => !x.delivered && x.bag && !x.stack && !x.pet && x.petOf === p.id && slotsIn(x.defId)
-    && (() => { const box = letterboxOf(world.level, x.recipientId); return Boolean(box) && Math.hypot(from.x - box!.x, from.z - box!.z) <= p.perks.postSlot + LETTERBOX.reach; })()
+    && (() => { const box = letterboxOf(world.level, x.recipientId); return Boolean(box) && Math.hypot(from.x - box!.x, from.z - box!.z) <= slotReachOf(world.state, p) + LETTERBOX.reach; })()
     && atHome(world.level, x.recipientId, now.posOf(x.recipientId)));
   if (!q) return;
   q.bag = false; q.pouch = false; q.petOf = -1;
@@ -1057,8 +1069,10 @@ export function throwRule(defId: string, k: Pick<Perks, 'heavyThrow' | 'heave'> 
   if (k.heavyThrow > 0) return k.shotPut ? { range: k.heavyThrow * (1 + k.shotPut), charge: 1 } : { range: k.heavyThrow, charge: 0.5 };
   return null;
 }
-/** M22 Kai: Juggler's quick second throw; Rapid Fire's gap between Air Mail; Crow's Nest's height above the recipient. */
-export const JUGGLE_SECS = 1.5, RAPID = { secs: 4, max: 0.5 }, CROWS_NEST = 3;
+/** M22 Kai: Rapid Fire's gap between Air Mail. Juggler's time and Crow's Nest's height are perks (`juggleSecs`, `crowsNestMin`) since M23d. */
+export const RAPID = { secs: 4, max: 0.5 };
+/** M22 Ronja: Second Wind holds a chain this many seconds past its time. */
+export const SECOND_WIND = 4;
 
 /** M22 Ronja: a letterbox beside each townsperson's home spot, at the height a letter goes in. */
 export function letterboxOf(level: Level, npcId: string): Vec3 | null {
@@ -1842,10 +1856,12 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const distance = via === 'throw' && parcel.from ? Math.hypot(parcel.from.x - npcAt.x, parcel.from.z - npcAt.z) : via === 'drop' ? Math.max(0, parcel.pos.y - npcAt.y) : 0;
   const petKind = via === 'pet' || parcel.pet ? s.pets.find((q) => q.owner === p.id && q.slot === (parcel.petSlot ?? 0))?.kind : undefined;
   const bump = (on: boolean) => { if (on && stars > 0) stars = Math.min(3, stars + 1); };
-  bump(via === 'throw' && p.perks.bullseye >= 1 && distance >= 8);
+  bump(via === 'throw' && p.perks.bullseye >= 1 && distance >= k.bullseyeMin);
   // Crow's Nest (M22 Kai): Air Mail thrown from well above the recipient (`from` is at hand height, about 1 m up).
-  const high = via === 'throw' && k.crowsNest >= 1 && Boolean(parcel.from) && parcel.from!.y - CAPSULE_CENTER_Y - 0.1 - npcAt.y >= CROWS_NEST;
+  const high = via === 'throw' && k.crowsNest >= 1 && Boolean(parcel.from) && parcel.from!.y - CAPSULE_CENTER_Y - 0.1 - npcAt.y >= k.crowsNestMin;
   bump(high);
+  // Around the Corner (M23d Sharpshooter combo): a banked Air Mail.
+  bump(via === 'throw' && Boolean(parcel.banked) && k.bankStar >= 1);
   bump(via === 'drop' && p.perks.highDive >= 1 && distance >= CHALLENGE_HEIGHT);
   // M22 Siri: Dive Bomb (a drop throw from 6 m up); Second Gear (a running drop past full momentum).
   bump(via === 'drop' && k.diveBomb >= 1 && Boolean(parcel.airThrow && parcel.from) && parcel.from!.y - CAPSULE_CENTER_Y - 0.1 - npcAt.y >= DIVE_BOMB);
@@ -1874,9 +1890,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Chain: this courier's last delivery was inside their chain time. A pet's own delivery only links with Sheepdog Trials.
   // Postbag (M23b) has no chain at all.
   const links = (via !== 'pet' || k.sheepdog >= 1) && !k.noChain;
-  // Second Wind (M22 Ronja): once a day, a chain just past its time still holds for 4 s.
-  const wind = links && k.secondWind && !p.secondWind && p.chainEnds >= 0 && s.tick > p.chainEnds && s.tick <= p.chainEnds + 4 * TICK_RATE;
-  if (wind) p.secondWind = true;
+  // Second Wind (M22 Ronja): once a day (Curtain Call, M23d: twice), a chain just past its time still holds for 4 s.
+  const wind = links && p.secondWind < k.secondWind && p.chainEnds >= 0 && s.tick > p.chainEnds && s.tick <= p.chainEnds + SECOND_WIND * TICK_RATE;
+  if (wind) p.secondWind += 1;
   const open = Boolean(links && p.chainEnds >= 0 && (s.tick <= p.chainEnds || wind));
   const longShot = via === 'throw' && distance >= LONG_SHOT + k.longShotMin && !def.traits.includes('heavy');
   // The Route (M23b Postbag): her next stop in order warms, and the last gets two stars (Postcode: three, in one district).
@@ -1896,7 +1912,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const rapid = via === 'throw' && p.lastAirMail >= 0 && s.tick - p.lastAirMail <= RAPID.secs * TICK_RATE ? p.rapid + 1 : 0;
   if (via === 'throw') { p.lastAirMail = s.tick; p.rapid = rapid; }
   // Rush (M22 Ronja): late mail keeps the chain but adds no link. Sharpshooter's capstone: a Long shot adds two.
-  const streak = open ? p.chainLinks + (late && k.onTimeChain ? 0 : 1) + (longShot && k.longShotLink ? 1 : 0) + (express ? 1 : 0) : express ? 1 : 0;
+  // Same-day (M23d Rush combo): a delivery within 3 s of taking it adds a link more.
+  const sameDay = k.sameDay >= 1 && !late && parcel.takenAt !== undefined && s.tick - parcel.takenAt <= 3 * TICK_RATE ? 1 : 0;
+  const streak = open ? p.chainLinks + (late && k.onTimeChain ? 0 : 1) + (longShot && k.longShotLink ? 1 : 0) + (express ? 1 : 0) + sameDay : express ? 1 : 0;
   // Every third link (M17 Ronja): First Class (her signature) adds a star, Special Delivery doubles the tip.
   const third = streak > 0 && (streak + 1) % 3 === 0;
   if (third && k.firstClass && stars > 0) stars = Math.min(3, stars + 1);
@@ -1907,10 +1925,15 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // M18 courier tips: big mail, Bruno's stack, a pet's errand, a drop-off, a trick shot, a long shot.
   const big = def.size === 'large' || def.size === 'duo' || def.traits.includes('heavy');
   // Dispatcher (M22 Wilma): mail you hand over yourself tips less.
+  // Street runs (M22 Ronja): deliveries in one district within 10 s of each other; each after the first warms.
+  const district = getNpcDef(npcId).district;
+  const run = k.streetRun && via !== 'pet' ? (p.runEnds >= 0 && s.tick <= p.runEnds && p.runDistrict === district ? p.runLen + 1 : 1) : 0;
+  const full = satchelFull(s, p);
   const courierMul = (via === 'pet' ? 1 : k.ownTip) * (big && k.bigMail ? 2 : 1) * (1 + k.forklift * stackedBy(s, p.id)) * (tower && steadyStack(p) ? 1 + BALANCE.tip * towerTip(s, p, parcel) : 1) * (via === 'pet' ? 1 + k.errandTip : 1) *
     (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'drop' && p.diving ? 1 + k.diveTip : 1) * (via === 'drop' && k.runningDrop >= 1 && p.stride >= 1 ? 1.25 : 1) * (p.stride >= 1 ? 1 + k.strideTip : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1) *
     (via === 'throw' && parcel.banked && k.bankShot ? 1 + k.bankShot : 1) * (via === 'throw' ? 1 + Math.min(RAPID.max, k.rapidFire * rapid) : 1) *
-    (juggles > 1 ? 1 + Math.min(STREAK.max, STREAK.tip * (juggles - 1)) : 1) * (stop > 0 ? p.routeMul : 1);
+    (juggles > 1 ? 1 + Math.min(STREAK.max, STREAK.tip * (juggles - 1)) : 1) * (stop > 0 ? p.routeMul : 1) *
+    (run >= 2 && full && k.paperRound ? 1 + PAPER_ROUND.tip : 1);
   const plain = stars * REWARDS.tipPerStar * k.tips * (s.plan.event === 'market' ? 1.5 : 1) * roundMul * courierMul;
   // Mail between the town and Fog Point (M15) pays half as much again.
   const base = plain * (s.plan.parcels[parcel.uid]?.far ? FAR_TIP : 1);
@@ -1930,10 +1953,6 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   };
   // Round Warmth (M17): the day card, Early Bird's first half-minute, on-time mail, the satchel.
   const myPets = s.pets.filter((q) => q.owner === p.id).length;
-  // Street runs (M22 Ronja): deliveries in one district within 10 s of each other; each after the first warms.
-  const district = getNpcDef(npcId).district;
-  const run = k.streetRun && via !== 'pet' ? (p.runEnds >= 0 && s.tick <= p.runEnds && p.runDistrict === district ? p.runLen + 1 : 1) : 0;
-  const full = k.satchel > 0 && s.parcels.filter((q) => !q.delivered && q.bag && !q.stack && q.petOf === p.id).length >= k.satchel;
   const runWarmth = run >= 2 ? k.streetRun + (full ? k.theRound : 0) : 0;
   // Skyscraper (M22 Bruno): mail off a stack taller than 4.
   const towerWarmth = k.skyscraper && parcel.stack && stackedBy(s, p.id) > 4 ? k.skyscraper : 0;
@@ -1994,7 +2013,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   if (run) { p.runDistrict = district; p.runLen = run; p.runEnds = s.tick + RUN_SECS * TICK_RATE; }
   // Updraft (M18 Siri): every delivery throws her up into the air.
   if (k.updraft && via !== 'pet') { p.vel.y = Math.max(p.vel.y, UPDRAFT); p.grounded = false; }
-  if (k.encore && chainMultiplier(streak) >= 2) s.day.dayLength += k.encore;
+  if (k.encore && chainMultiplier(streak) >= k.encoreFrom - 1e-9) s.day.dayLength += k.encore;
   if (k.momentum) refreshPerks(s, p);
   const record: DeliveryRecord = {
     parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? 1 : 0), tip: r.tip, golden, tick: s.tick,
