@@ -233,7 +233,7 @@ export class GuestSession implements Session {
           facing: local && pr ? pr.state.facing : p.facing,
           mode: local && pr ? pr.state.mode : p.mode,
           scene: local ? (this.lastSelf?.scene ?? null) : p.scene,
-          boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, sway: p.sway ?? 0, charge: p.charge ?? 0, lead: p.lead ?? 0, stride: p.stride ?? 0, aimStart: p.aiming ? 0 : -1, streak: p.streak ?? 0, inZone: p.zone ?? false, formation: p.formation ?? 0, board: p.board ?? false, ...extra(p.id),
+          boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, sway: p.sway ?? 0, charge: p.charge ?? 0, lead: p.lead ?? 0, stride: p.stride ?? 0, aimStart: p.aiming ? 0 : -1, streak: p.streak ?? 0, inZone: p.zone ?? false, formation: p.formation ?? 0, board: p.board ?? false, braced: p.braced ?? false, ...extra(p.id),
         });
         positions.push(local && pr ? pr.renderPos(alpha) : p.pos);
       }

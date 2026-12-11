@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-11 — M23c Bruno, PR 3: Tower's Balance
+- **Balance, Tower's verb:**
+  - A stack of 4 or more now sways **to a side**. A turn throws it to the outside, and a landing to a random side.
+  - **Steadying:** turn into the lean to catch it, or ease off (a gentle walk, or standing) and it settles 3× faster. Turning away throws it further, and at full sway the top parcel slides off, as before.
+  - **Send braces:** Bruno stops dead for 0.5 s and the sway drops to nothing. It has a 4 s cooldown.
+  - **A steady stack** (the needle in the green, under a third of full sway) tips **+5% for each parcel left on it**. Forklift stacks on top.
+  - **The balance meter** floats over the stack: a needle that leans with it, green in the middle and red at the ends, blue while braced.
+  - The HUD says which way it leans and what Send does. The touch Send button gets a brace icon.
+- **Ranks and restriction:**
+  - **Rank I:** Balance, and 2 more parcels on the stack (the generalist's courier set gave 1).
+  - **Rank II:** **Dumbwaiter for the whole stack**: walking past the recipient of *any* parcel on it hands it over.
+  - **Rank III (new mastery):** a delivery off a steady stack of 6 or more (counting the parcel in his hands) gets +1 star.
+  - **Restriction: no barge and no heave.** The old capstone, "your stack never sways", is gone; it would switch the verb off.
+- **New Tower Stamps:**
+  - **Low Centre** (common): landings sway the stack half as much. *Changed from the plan: the sim has no slope sway, so it is the landing (steps, kerbs, jumps) that it halves.*
+  - **Crate Stacker** (uncommon): heavy and large parcels count twice for a steady stack's tip. *Changed from the plan: heavy parcels already go on the stack.*
+  - **Leaning Tower** (rare): steady the stack from red back to green and the next delivery gives +1 Warmth.
+- Protocol 25: the sway is signed (one byte, to 1/127), and the brace is a bit in the verbs byte.
+- Tests: `tests/m23-bruno.test.ts` (13).
+
 ## 2026-12-11 — M23c Wilma, PR 2: Dispatcher's Dispatch board
 - **The Dispatch board, Dispatcher's verb:**
   - **Hold Send (0.3 s)** to open it; a tap still sends the pet carrying a parcel, as before.

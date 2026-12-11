@@ -12,7 +12,7 @@ import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
 import { EVENT_INFO, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
 import { activeStyles, activeSynergies, combosIn, getStampDef, hybridSets, isDormant, perksFor, styleOf, subclassOf } from '../sim/stamps';
-import { atHome, awaitingReply, dueOf, EXPRESS, expressTarget, routeOrder, RUN_SECS, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, FORMATIONS, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
+import { atHome, awaitingReply, BALANCE, braced, dueOf, EXPRESS, expressTarget, routeOrder, RUN_SECS, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, FORMATIONS, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, SWAY, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -45,12 +45,14 @@ const div = (id: string, cls = 'ui'): HTMLDivElement => {
   return d;
 };
 
-const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route' | 'herd' | 'board') =>
-  action === 'send' || action === 'express' || action === 'route' || action === 'herd' || action === 'board' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : device === 'gamepad' ? 'LB' : 'X')
+const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route' | 'herd' | 'board' | 'brace') =>
+  action === 'send' || action === 'express' || action === 'route' || action === 'herd' || action === 'board' || action === 'brace' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : device === 'gamepad' ? 'LB' : 'X')
   : device === 'touch' ? (action === 'interact' ? icon('hand') : action === 'drop' ? icon('drop') : icon('throw')) : device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
 export class Hud {
+  /** M23c: the local courier is a Tower (the sway line says which way to steer). */
+  private tower = false;
   private clock = div('hud-clock');
   private prompt = div('prompt');
   /** Quest marks for the local courier (M14), set from main each frame. */
@@ -330,7 +332,9 @@ export class Hud {
     // M22 Siri (Sprinter): momentum filling; past full with Second Gear.
     const stride = playing && p ? p.stride ?? 0 : 0;
     const strideHtml = stride > 0.05 ? `<div class="chain barge${stride >= 1 ? ' full' : ''}"><b class="mult">${stride > 1.05 ? 'Second gear!' : stride >= 1 ? 'Sprint!' : 'Momentum'}</b> <span class="bar"><i style="width:${Math.round(Math.min(1, stride) * 100)}%"></i></span></div>` : '';
-    const swayHtml = playing && p && (p.sway ?? 0) > 0.3 ? `<div class="chain sway"><b class="mult">Steady!</b> <span class="muted">the stack is swaying</span></div>` : '';
+    // M23c Tower: the sway has a side; steer the other way.
+    const sw = playing && p ? p.sway ?? 0 : 0;
+    const swayHtml = Math.abs(sw) > 0.3 ? `<div class="chain sway"><b class="mult">Steady!</b> <span class="muted">${p && (p.braced ?? braced(state, p)) ? 'braced' : sw < 0 && this.tower ? 'leaning left: turn left or ease off' : sw > 0 && this.tower ? 'leaning right: turn right or ease off' : 'the stack is swaying'}</span></div>` : '';
     // A street run (M22 Ronja): its length while it is still open.
     const runOn = playing && myLast?.run && state.tick - myLast.tick <= RUN_SECS * TICK_RATE;
     const runHtml = runOn ? `<div class="chain run"><b class="mult">Run ×${myLast!.run}</b> <span class="muted">same district, ${Math.ceil(RUN_SECS - (state.tick - myLast!.tick) / TICK_RATE)} s</span></div>` : '';
@@ -591,6 +595,12 @@ export class Hud {
       const anyLoaded = state.parcels.some((q) => !q.delivered && q.pet && (q.petOf ?? 0) === localId);
       if (held && perks.petSend && !perks.noSend && !anyLoaded && held.holder2 === null && !held.cart && petFor(state, localId, held.defId, perks.petCarry)) {
         const line = `<span class="muted"><b class="own">${glyph(device, 'send')}</b> send a pet with it to ${getNpcDef(held.recipientId).name}</span>`;
+        html = html ? `${html}<br>${line}` : line;
+      }
+      // Tower (M23c): Send braces the stack.
+      this.tower = perks.balance > 0;
+      if (perks.balance && stackedBy(state, localId) >= SWAY.from) {
+        const line = `<span class="muted"><b class="own">${glyph(device, 'brace')}</b> brace · turn into the lean or ease off${Math.abs(p.sway ?? 0) < BALANCE.steady ? ' · <b class="own">steady</b>: +5% a parcel' : ''}</span>`;
         html = html ? `${html}<br>${line}` : line;
       }
       // Dispatcher (M23c): hold Send for the board; each pet's job.
