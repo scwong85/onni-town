@@ -210,7 +210,9 @@ export class PacedBot {
       const load = this.carried();
       if (!load.length) break;
       const onRoute = load.filter((q) => q.route && q.routeOf === 0).sort((a, b) => a.route! - b.route!);
-      const next = onRoute.length ? { q: onRoute[0]! } : load.map((q) => ({ q, to: this.recipientPos(q.recipientId) })).sort((a, b) => dist(this.me.pos, a.to) - dist(this.me.pos, b.to))[0]!;
+      // An Express parcel goes first, as a player would run it (late, it loses its star).
+      const express = load.find((q) => q.expressDue !== undefined);
+      const next = express ? { q: express } : onRoute.length ? { q: onRoute[0]! } : load.map((q) => ({ q, to: this.recipientPos(q.recipientId) })).sort((a, b) => dist(this.me.pos, a.to) - dist(this.me.pos, b.to))[0]!;
       if (!this.handOver(next.q)) {
         // Can't hand it over (a closed door, a wriggler): put it down and leave it.
         this.skipped.add(next.q.uid);
