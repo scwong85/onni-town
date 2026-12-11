@@ -30,17 +30,19 @@ Sound effects (jingles, the stamp, coin ticks, the chain's "aww", the recipients
 
 Background music (M16), in `src/assets/music/`, re-encoded to Ogg Vorbis (stereo, 44.1 kHz) with no other change. Sources and the reasoning are in `docs/music.md`.
 
+2026-12-11: seven of the nine tracks were replaced by custom tracks supplied by the project owner (converted from MP3 to Ogg Vorbis q4, 44.1 kHz stereo, metadata stripped, no other change). `title.ogg` and `snow.ogg` are still the M16 tracks.
+
 | File | Track | Author | Licence |
 |---|---|---|---|
 | `title.ogg` | [*Morning Mood*](https://commons.wikimedia.org/wiki/File:Musopen_-_Morning.ogg) (Grieg, *Peer Gynt*), Musopen Symphony Orchestra | Edvard Grieg; Musopen | Public domain (composition and recording, per Wikimedia Commons) |
-| `town.ogg` | [Quaint Town](https://opengameart.org/content/quaint-town) (loop) | neonarkade | CC0 |
-| `busy.ogg` | [Medieval: Market Day](https://opengameart.org/content/medieval-market-day) (loop) | RandomMind | CC0 |
-| `golden.ogg` | [Medieval: Rejoicing](https://opengameart.org/content/medieval-rejoicing) (loop) | RandomMind | CC0 |
-| `festival.ogg` | [Medieval: King's Feast](https://opengameart.org/content/medieval-kings-feast) (loop) | RandomMind | CC0 |
-| `shop.ogg` | [Hot Springs Town](https://opengameart.org/content/hot-springs-town) | Kistol | CC0 |
-| `fogpoint.ogg` | [A sailor's chant](https://opengameart.org/content/a-sailors-chant) | Thimras | CC0 |
+| `town.ogg` | Town day (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
+| `busy.ogg` | Afternoon (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
+| `golden.ogg` | Golden hour (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
+| `festival.ogg` | Festival (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
+| `shop.ogg` | Shop (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
+| `fogpoint.ogg` | Fog (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
 | `snow.ogg` | [Snow Theme](https://opengameart.org/content/snow-theme) (slowed loop) | CleytonKauffman | CC0 |
-| `night.ogg` | [Hush Hamlet](https://opengameart.org/content/hush-hamlet) (loop) | Zane Little Music | CC0 |
+| `night.ogg` | Night (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
 
 CC0 asks for no credit; it is given anyway, with thanks.
 

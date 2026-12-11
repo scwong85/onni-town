@@ -1125,6 +1125,7 @@
         "carry"
       ],
       "scope": "personal",
+      "needs": "route",
       "effects": [
         {
           "stat": "sortingOffice",
