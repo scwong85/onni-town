@@ -55,6 +55,7 @@ export class MapPanel {
       else if ((e.target as HTMLElement).closest('[data-close]')) MapPanel.closeBoard();
     });
     this.root.append(this.list);
+    this.head.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-close]')) { e.stopPropagation(); MapPanel.closeBoard(); } });
     // A tap or click on a sender's pin picks it.
     this.canvas.addEventListener('click', (e) => {
       if (!this.boarding) return;
@@ -87,7 +88,7 @@ export class MapPanel {
     this.boarding = on;
     this.listKey = '';
     this.root.classList.toggle('board', on);
-    this.head.innerHTML = on ? '<b>🐾 Dispatch board</b><span class="muted">pick a sender · Send / Back to close</span>' : '<b>🗺 Map</b><span class="muted">M / Back to close</span>';
+    this.head.innerHTML = on ? '<b>🐾 Dispatch board</b><span class="muted">pick a sender</span><button data-close="1">Close</button>' : '<b>🗺 Map</b><span class="muted">M / Back to close</span>';
     this.toggle(on);
   }
 
@@ -272,6 +273,6 @@ export class MapPanel {
     const dist = (p: { x: number; z: number }) => (me ? `${Math.round(Math.hypot(p.x - me.pos.x, p.z - me.pos.z))} m` : '');
     this.list.innerHTML = `<div class="muted">${idle.length ? `${idle.length} pet${idle.length > 1 ? 's' : ''} free` : 'Every pet is out'}</div>` +
       this.pins.map((p) => `<button data-sender="${p.id}"${p.ok ? '' : ' disabled'}><b>${getNpcDef(p.id).name}</b> <span class="muted">${p.n} waiting · ${dist(p)}${coming(p.id) ? ` · 🐾 ${coming(p.id)}` : ''}</span></button>`).join('') +
-      '<button data-close="1">Close</button>';
+      '';
   }
 }
