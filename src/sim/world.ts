@@ -3,7 +3,7 @@ import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
 import { CLEAR_ENV, envFor, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIER_TIPS, type DayPlan, type Env, type PlannedParcel } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
-import { BOUNDS, districtAt, level as baseLevel, VOID_Y, type Box, type Level } from './level';
+import { BOUNDS, districtAt, level as baseLevel, ramOnly, VOID_Y, type Box, type Level } from './level';
 import { watched } from './crowd';
 import { favourPay } from './favours';
 import { NO_ABOUT, offeredQuest, pickTalk, questOfferConvo, questThanksConvo, riddleTalk, talkAt } from './dialogue';
@@ -123,6 +123,7 @@ export type WorldEvent =
   | { tick: number; type: 'formation'; playerId: number; formation: number }
   | { tick: number; type: 'board'; playerId: number; open: boolean }
   | { tick: number; type: 'brace'; playerId: number }
+  | { tick: number; type: 'ram'; playerId: number }
   | { tick: number; type: 'dispatch'; playerId: number; slot: number; senderId: string }
   /** M23b Ronja's Rush: a parcel stamped Express. */
   | { tick: number; type: 'express'; playerId: number; parcelUid: number }
@@ -182,6 +183,8 @@ export interface WorldState {
   surprise: SurpriseState;
   /** M22 Bruno: what he has broken through (a breakable box's id) and the tick it stands again (-1: not today). */
   broken: Record<string, number>;
+  /** M23c Road Works: speed strips a Ram left where it broke something, until a tick. */
+  strips?: { x: number; y: number; z: number; until: number }[];
 }
 
 export interface World {
@@ -498,6 +501,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (playing && send && !p.scene && p.perks.express) stampExpress(s, p);
     else if (playing && send && !p.scene && p.perks.route) markRoute(s, p, now);
     else if (playing && send && !p.scene && p.perks.balance) brace(s, p);
+    else if (playing && send && !p.scene && p.perks.ram) startRam(s, p);
     else if (playing && send && !p.scene && p.perks.petSend && !p.perks.noSend && !p.perks.dispatch) sendPet(s, p);
     // Shepherd (M22 Wilma): with Send off, Send picks the next pet to lead the herd.
     else if (playing && send && !p.scene && p.perks.petJobs && p.perks.noSend && !p.perks.formation) {
@@ -575,11 +579,21 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (p.perks.makeWay && s.parcels.some((q) => !q.delivered && q.expressDue !== undefined && (q.holder === p.id || q.petOf === p.id))) { mods.push = { x: 0, z: 0 }; mods.solid = []; }
     // Ring (M23c Shepherd): the herd round her is a moving fence; walkers and crowds keep off.
     if (p.perks.formation && p.formation === 2 && heelPets(s.pets, p.id).length) { mods.push = { x: 0, z: 0 }; mods.solid = []; }
-    if (charged && playing && !locked) smash(world, p);
+    // Road Works (M23c Bulldozer): a speed strip underfoot, for anyone.
+    if (s.strips?.some((q) => s.tick < q.until && Math.hypot(q.x - p.pos.x, q.z - p.pos.z) <= RAM.stripR)) mods.speedMul *= RAM.stripWalk;
+    // The Ram (M23c Bulldozer): straight ahead, through walkers, breaking what is in the way.
+    const ramming = p.ram > 0 && !locked;
+    if (ramming) { mods.ramSpeed = p.perks.ram / RAM.time; mods.push = { x: 0, z: 0 }; mods.solid = []; }
+    if ((charged || ramming) && playing && !locked) smash(world, p, ramming);
     // A brace (M23c Tower): he stands stock still for half a second.
     const stock = !locked && braced(s, p) && p.grounded;
-    updatePlayer(p, locked ? emptyInput(s.tick) : stock ? { ...raw, moveX: 0, moveZ: 0, buttons: raw.buttons & ~Button.JUMP } : raw, dt, world.bodies[i]!, mods);
+    const ahead = { ...raw, moveX: Math.sin(p.facing), moveZ: Math.cos(p.facing) };
+    updatePlayer(p, locked ? emptyInput(s.tick) : stock ? { ...raw, moveX: 0, moveZ: 0, buttons: raw.buttons & ~Button.JUMP } : ramming ? ahead : raw, dt, world.bodies[i]!, mods);
     if (stock) { p.vel.x = 0; p.vel.z = 0; }
+    if (ramming) {
+      p.ram = Math.max(0, p.ram - dt);
+      if (p.ram === 0) endRam(world, p, now);
+    }
     if (playing && !locked) bargeAndSway(world, p, raw, dt, charged);
     if (p.pos.y < VOID_Y) respawn(world, p);
     if (!playing) return;
@@ -1108,7 +1122,9 @@ const dropVia = (p: PlayerState, parcel: ParcelState): 'drop' | undefined =>
   p.perks.airDrop && !p.grounded && parcel.holder === p.id ? 'drop' : undefined;
 
 /** Within Dumbwaiter's reach of a courier: close by and at about his level. */
-const inReach = (at: Vec3 | undefined, pos: Vec3): boolean => Boolean(at) && Math.hypot(at!.x - pos.x, at!.z - pos.z) <= DUMBWAITER_REACH && Math.abs(at!.y - (pos.y - CAPSULE_CENTER_Y)) < 1.5;
+const inReach = (at: Vec3 | undefined, pos: Vec3, reach = DUMBWAITER_REACH): boolean => Boolean(at) && Math.hypot(at!.x - pos.x, at!.z - pos.z) <= reach && Math.abs(at!.y - (pos.y - CAPSULE_CENTER_Y)) < 1.5;
+/** M23c Bulldozer: a Ram ends "at the door" this close to the recipient. */
+const RAM_DOOR = 2.5;
 
 /** Bruno's tall stack (M22): from this many parcels on top of the one in hand, it sways. */
 export const SWAY = { from: 4, turn: 3, perTurn: 0.12, perLanding: 0.08, decay: 0.5 } as const;
@@ -1149,24 +1165,57 @@ export const SMASH = { secs: 20, warmSecs: 10, warmth: 2, reach: 0.45 } as const
 export const breakables = (level: Level): Box[] => level.boxes.filter((b) => b.breakable);
 
 /** M22 Bruno at full charge: break the breakable box just ahead of him. */
-function smash(world: World, p: PlayerState): void {
+function smash(world: World, p: PlayerState, ram = false): void {
   const s = world.state;
   const r = CAPSULE_RADIUS + SMASH.reach;
   const ax = p.pos.x + Math.sin(p.facing) * r, az = p.pos.z + Math.cos(p.facing) * r, feet = p.pos.y - CAPSULE_CENTER_Y;
   for (const b of breakables(world.level)) {
     const id = b.breakable!;
     if (s.broken[id] !== undefined) continue;
+    // Fences and hedges: only Juggernaut's Ram (M23c).
+    if (ramOnly(id) && !(ram && p.perks.juggernaut)) continue;
     if (Math.abs(ax - b.pos[0]) > b.size[0] / 2 || Math.abs(az - b.pos[2]) > b.size[2] / 2) continue;
     if (feet > b.pos[1] + b.size[1] / 2 - 0.2 || p.pos.y + CAPSULE_CENTER_Y < b.pos[1] - b.size[1] / 2) continue;
     s.broken[id] = p.perks.clearTheWay ? -1 : s.tick + SMASH.secs * TICK_RATE;
     world.physics.setBroken(id, true);
     p.smashedAt = s.tick;
     s.events.push({ tick: s.tick, type: 'smash', playerId: p.id, id, pos: { x: b.pos[0], y: b.pos[1], z: b.pos[2] } });
+    // Road Works (M23c): what a Ram breaks leaves a speed strip behind.
+    if (ram && p.perks.roadWorks) (s.strips = (s.strips ?? []).filter((q) => s.tick < q.until)).push({ x: b.pos[0], y: b.pos[1] - b.size[1] / 2, z: b.pos[2], until: s.tick + RAM.strip * TICK_RATE });
     // Bulldozer's cost: every hit at full charge knocks the top parcel loose.
     const top = p.perks.bargeKnock ? topOfStack(s, p.id) : undefined;
     if (top) slideOff(s, p, top);
     return;
   }
+}
+
+/**
+ * M23c Bulldozer's Ram: `time` s straight ahead over the Ram's reach; Road Works' strips last `strip` s, `stripR` m
+ * round, walking `stripWalk`x as fast.
+ */
+export const RAM = { time: 0.5, strip: 30, stripR: 2, stripWalk: 1.2 } as const;
+
+/** Road Works' strips still down. */
+export const liveStrips = (s: WorldState): { x: number; y: number; z: number }[] => (s.strips ?? []).filter((q) => s.tick < q.until).map((q) => ({ x: q.x, y: q.y, z: q.z }));
+
+/** Send at full charge: the Ram. Without full charge it does nothing. */
+function startRam(s: WorldState, p: PlayerState): void {
+  if (p.ram > 0 || p.charge < 1 || !p.grounded) return;
+  p.ram = RAM.time;
+  p.charge = 0;
+  s.events.push({ tick: s.tick, type: 'ram', playerId: p.id });
+}
+
+/** The Ram's end: Bulldozer's rank III hands over what he holds if it stopped at its recipient's door. */
+function endRam(world: World, p: PlayerState, now: TownNow): void {
+  const s = world.state;
+  p.charge = 0;
+  if (!p.perks.ramDeliver || p.scene) return;
+  const held = s.parcels.find((q) => !q.delivered && q.holder === p.id && !q.stack && !q.cart && s.plan.parcels[q.uid]);
+  if (!held || !inReach(now.posOf(held.recipientId), p.pos, RAM_DOOR)) return;
+  p.rammed = true;
+  deliver(world, p, held, held.recipientId, now, 'pass');
+  p.rammed = false;
 }
 
 /** Broken things stand again when their time is up and nobody is inside them. */
@@ -1189,7 +1238,7 @@ function bargeAndSway(world: World, p: PlayerState, raw: InputFrame, dt: number,
   const dTurn = Math.atan2(Math.sin(p.facing - p.lastFacing), Math.cos(p.facing - p.lastFacing)) / dt, turn = Math.abs(dTurn);
   p.lastFacing = p.facing;
   const speed = Math.hypot(p.vel.x, p.vel.z);
-  if (k.bargeTime > 0) {
+  if (k.bargeTime > 0 && p.ram <= 0) {
     const pushing = Math.hypot(raw.moveX, raw.moveZ) > 0.5;
     // A hit: full charge, still pushing on, stopped by something solid.
     if (charged && pushing && speed < BARGE.hit && p.grounded) {
@@ -1809,6 +1858,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Tower's rank III (M23c): mail off a steady stack of 6 or more.
   const tower = (via === undefined || via === 'pass' || via === 'throw') && (parcel.stack || parcel.holder === p.id) ? towerHeight(s, p.id) : 0;
   bump(k.steadyStar >= 1 && steadyStack(p) && tower >= BALANCE.starFrom);
+  // Bulldozer's rank III (M23c): a Ram that ends at the door.
+  bump(k.ramDeliver >= 1 && Boolean(p.rammed));
   // Wrecking Ball (M22 Bruno): heavy and two-person mail at full charge.
   bump(k.wreckingBall >= 1 && k.bargeTime > 0 && p.charge >= 1 && (def.traits.includes('heavy') || def.size === 'duo'));
   bump(k.sealPouch >= 1 && Boolean(parcel.pouch) && (parcel.surprise === 'seal' || parcel.surprise === 'black'));

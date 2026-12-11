@@ -53,6 +53,9 @@ export interface ViewPlayer {
   /** M23c Tower: braced now (guests), or the tick of his last brace (host and solo). */
   braced?: boolean;
   braceAt?: number;
+  /** M23c Bulldozer: ramming now (guests), or seconds of Ram left (host and solo). */
+  ramming?: boolean;
+  ram?: number;
   /** M17b (host only): Snacks in the pockets, coffee's end tick, a bun eaten, the map eaten, the lucky postbox found. */
   snacks?: readonly string[];
   coffeeEnds?: number;
@@ -86,4 +89,6 @@ export interface ViewState {
   surprise?: SurpriseState;
   /** M22: the breakable boxes Bruno has broken (their ids). */
   broken?: readonly string[];
+  /** M23c Road Works: the speed strips down now. */
+  strips?: readonly { x: number; y: number; z: number }[];
 }

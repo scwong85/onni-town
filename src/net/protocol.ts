@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 25; // M23c: Tower's signed sway and brace
+export const PROTOCOL_VERSION = 26; // M23c: Bulldozer's Ram and Road Works' strips
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -103,6 +103,8 @@ export interface SnapPlayer {
   formation?: number;
   /** M23c Tower: the stack's sway is signed (-1..1, his left to his right); braced this moment (bit 2 of the verbs byte). */
   braced?: boolean;
+  /** M23c Bulldozer: ramming this moment (bit 3 of the verbs byte). */
+  ramming?: boolean;
   /** M23c Dispatcher: the Dispatch board is open (flags bit 128). */
   board?: boolean;
   /** M23a Siri: seconds left of the pull-out burst and of a power slide, and until the next slide (to 1/100 s). */
@@ -153,6 +155,8 @@ export interface Snapshot {
   pets: SnapPet[];
   /** M22: what Bruno has broken, as indices into the day's breakable boxes (`breakables(level)`, the same on every peer). */
   broken?: number[];
+  /** M23c Road Works: the speed strips down now (x, z; to 1 cm). */
+  strips?: { x: number; y: number; z: number }[];
 }
 
 const MODES: MoveMode[] = ['grounded', 'airborne', 'gliding', 'sledding'];
@@ -173,7 +177,8 @@ const PET_BYTES = 11;
 
 export function encodeSnapshot(s: Snapshot): ArrayBuffer {
   const broken = (s.broken ?? []).filter((i) => i >= 0 && i < 255).slice(0, 255);
-  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.parcels.length * PARCEL_BYTES + s.pets.length * PET_BYTES + 1 + broken.length);
+  const strips = (s.strips ?? []).slice(0, 255);
+  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.parcels.length * PARCEL_BYTES + s.pets.length * PET_BYTES + 1 + broken.length + 1 + strips.length * 6);
   const v = new DataView(buf);
   let o = 0;
   v.setUint8(o++, MSG_SNAPSHOT);
@@ -210,7 +215,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, p.stride ?? 0)) * 100));
     v.setUint8(o++, (p.leap ? 1 : 0) | (p.diving ? 2 : 0) | ((Math.min(3, p.dashCount ?? 0) & 3) << 2) | (p.aiming ? 16 : 0) | ((Math.min(7, p.streak ?? 0) & 7) << 5));
     for (const t of [p.burst, p.slide, p.slideCd]) v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, t ?? 0)) * 100));
-    v.setUint8(o++, ((p.formation ?? 0) & 3) | (p.braced ? 4 : 0));
+    v.setUint8(o++, ((p.formation ?? 0) & 3) | (p.braced ? 4 : 0) | (p.ramming ? 8 : 0));
   }
   for (const c of s.parcels) {
     v.setUint8(o++, c.uid);
@@ -234,6 +239,8 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
   }
   v.setUint8(o++, broken.length);
   for (const i of broken) v.setUint8(o++, i);
+  v.setUint8(o++, strips.length);
+  for (const q of strips) for (const n of [q.x, q.y, q.z]) { v.setInt16(o, q16(n / 10)); o += 2; }
   return buf;
 }
 
@@ -267,13 +274,13 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const sway = v.getInt8(o++) / 127, charge = v.getUint8(o++) / 255;
     const stride = v.getUint8(o++) / 100, moves = v.getUint8(o++);
     const burst = v.getUint8(o++) / 100, slide = v.getUint8(o++) / 100, slideCd = v.getUint8(o++) / 100;
-    const verbs = v.getUint8(o++), formation = verbs & 3, braced = (verbs & 4) !== 0;
+    const verbs = v.getUint8(o++), formation = verbs & 3, braced = (verbs & 4) !== 0, ramming = (verbs & 8) !== 0;
     players.push({
       id, ack, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, vel: { x: n[3]!, y: n[4]!, z: n[5]! }, facing,
       airJumpUsed: (f2 & 1) !== 0, dashUsed: (f2 & 2) !== 0, dashHeldPrev: (f2 & 8) !== 0, dashTime, wallTime,
       wallNx: Math.sin(wa), wallNz: Math.cos(wa),
       mode: f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
-      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, zone: (flags & 64) !== 0, board: (flags & 128) !== 0, burst, slide, slideCd, formation, braced,
+      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, zone: (flags & 64) !== 0, board: (flags & 128) !== 0, burst, slide, slideCd, formation, braced, ramming,
       scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount, ...(convo !== NO_CONVO ? { talk: { convo, about, choice: choice === 255 ? -1 : choice } } : {}) } : null,
     });
   }
@@ -305,7 +312,10 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
   const broken: number[] = [];
   const nb = o < buf.byteLength ? v.getUint8(o++) : 0;
   for (let i = 0; i < nb; i++) broken.push(v.getUint8(o++));
-  return { tick, day, ended, players, parcels, pets, broken };
+  const strips: { x: number; y: number; z: number }[] = [];
+  const ns = o < buf.byteLength ? v.getUint8(o++) : 0;
+  for (let i = 0; i < ns; i++) { const x = v.getInt16(o) / 10, y = v.getInt16(o + 2) / 10, z = v.getInt16(o + 4) / 10; o += 6; strips.push({ x, y, z }); }
+  return { tick, day, ended, players, parcels, pets, broken, ...(strips.length ? { strips } : {}) };
 }
 
 const INPUT_BYTES = 12;

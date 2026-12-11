@@ -6,7 +6,7 @@ import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
 import { getGear, heartStampsOf, isPetKind } from '../sim/content';
 import { getQuestDef, type QuestBook } from '../sim/quests';
-import { addPlayer, beginDay, braced, breakables, createWorld, isOut, petTarget, removePlayer, setCourier, setParcels, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
+import { addPlayer, beginDay, braced, breakables, liveStrips, createWorld, isOut, petTarget, removePlayer, setCourier, setParcels, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
 import { InputQueue } from './inputQueue';
 import {
   decodeInputs, encodeSnapshot, isReliableMsg, packetKind, PROTOCOL_VERSION, SNAPSHOT_EVERY,
@@ -202,7 +202,7 @@ export class HostSession implements Session {
         jumpHeldPrev: p.jumpHeldPrev, coyote: p.coyote, jumpBuffer: p.jumpBuffer, scene: p.scene,
         boosting: p.boosting, throwCharge: p.throwCharge, airJumpUsed: p.airJumpUsed, wallTime: p.wallTime, wallNx: p.wallNx,
         wallNz: p.wallNz, dashTime: p.dashTime, dashUsed: p.dashUsed, dashHeldPrev: p.dashHeldPrev, ride: p.ride,
-        sway: p.sway, charge: p.charge, lead: p.lead, stride: p.stride, leap: p.leap, diving: p.diving, dashCount: p.dashCount, aiming: p.aimStart >= 0, streak: p.streak, zone: p.inZone, formation: p.formation, board: p.board, braced: braced(s, p), burst: p.burst, slide: p.slide, slideCd: p.slideCd,
+        sway: p.sway, charge: p.charge, lead: p.lead, stride: p.stride, leap: p.leap, diving: p.diving, dashCount: p.dashCount, aiming: p.aimStart >= 0, streak: p.streak, zone: p.inZone, formation: p.formation, board: p.board, braced: braced(s, p), ramming: p.ram > 0, burst: p.burst, slide: p.slide, slideCd: p.slideCd,
       })),
       // Delivered parcels drop out of snapshots after a moment (guests know them from the delivery events), so
       // the endless mail of M12 keeps snapshots small.
@@ -212,6 +212,7 @@ export class HostSession implements Session {
       })),
       pets: s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3, ...(isOut(pet) ? { out: true } : {}), ...(petTarget(s, pet) ? { to: petTarget(s, pet) } : {}) })),
       broken: breakables(this.world.level).flatMap((b, i) => (s.broken[b.breakable!] !== undefined ? [i] : [])),
+      strips: liveStrips(s),
     };
   }
 
@@ -230,6 +231,7 @@ export class HostSession implements Session {
       plan: this.started ? s.plan : null, shared: s.shared, pets, quests: questBookOf(this.world),
       ...(s.plan.surprises ? { surprise: s.surprise } : {}),
       broken: Object.keys(s.broken),
+      strips: liveStrips(s),
     };
     return { state, positions };
   }
