@@ -1,6 +1,6 @@
 /**
  * M23a PR 2 (docs/plans/M23a-subclasses-kai-siri.md, section 3): Kai's subclasses. Sharpshooter aims (a pulse whose
- * top is a Perfect), can't throw on the run, and at rank III ricochets; Strongarm juggles 3 parcels, Throw picks the
+ * top is a Perfect), can't throw on the run, and at rank III gets In the Zone; Strongarm juggles 3 parcels, Throw picks the
  * one whose recipient is ahead and lobs it into their arms, throws reach 6 m, and Air Mail in quick succession streaks.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -180,34 +180,47 @@ describe('M23a Sharpshooter: Aim', () => {
     expect(stars[1]).toBe(stars[0]! + 1);
   });
 
-  it('rank III Ricochet: a Perfect Long shot sends the next parcel on to a recipient within 8 m of the first', async () => {
+  it('rank III In the Zone: after a Perfect Long shot, his next throw is a Perfect however late or loose', async () => {
     const w = await kaiWorld(['kai_sub_a', ...ofStyle('a').slice(0, 7)]);
-    expect(w.state.players[0]!.perks.ricochet).toBe(1);
-    const [a, b] = parcels(w, 2);
+    expect(w.state.players[0]!.perks.inTheZone).toBe(1);
+    const [a, b, c] = parcels(w, 3);
     // Along +z: the square is open that way.
     placeAt(w, a!.recipientId, 0, 9);
-    placeAt(w, b!.recipientId, 4, 12);
+    placeAt(w, b!.recipientId, 0, 9.5);
+    placeAt(w, c!.recipientId, 0, 10);
     stand(w, 0);
     inHands(a!);
-    b!.bag = true; b!.petOf = 0; // in his satchel
-    aimAndRelease(w, (c) => c >= AIM.perfect);
-    wait(w, 3);
+    aimAndRelease(w, (x) => x >= AIM.perfect);
+    wait(w, 2);
     expect(a!.delivered).toBe(true);
-    expect(w.state.deliveries.find((d) => d.parcelUid === a!.uid)?.via).toBe('throw');
+    const p = w.state.players[0]!;
+    expect(p.inZone).toBe(true);
+    // No time limit: much later, a loose release is still a Perfect, and spends it.
+    wait(w, 30);
+    expect(p.inZone).toBe(true);
+    inHands(b!);
+    aimAndRelease(w, (x) => x > 0.1 && x < 0.5);
+    expect(b!.perfect).toBe(true);
+    expect(p.inZone).toBe(false);
+    // b lands as a Perfect Long shot, but one In the Zone gave: it doesn't arm it again, so c is an ordinary throw.
+    wait(w, 2);
     expect(b!.delivered).toBe(true);
-    expect(w.state.deliveries.find((d) => d.parcelUid === b!.uid)?.via).toBe('throw');
+    expect(p.inZone).toBe(false);
+    inHands(c!);
+    aimAndRelease(w, (x) => x > 0.1 && x < 0.5);
+    expect(c!.perfect ?? false).toBe(false);
   });
 });
 
-describe('M23a protocol: aim, streak and the juggle stack', () => {
+describe('M23a protocol: aim, streak, In the Zone and the juggle stack', () => {
   it('round-trips', () => {
     const snap: Snapshot = {
       tick: 5, day: 1, ended: false, pets: [],
-      players: [{ id: 0, ack: 0, pos: { x: 0, y: 1, z: 0 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'grounded', grounded: true, jumpHeldPrev: false, coyote: 0, jumpBuffer: 0, scene: null, boosting: false, throwCharge: 0.5, airJumpUsed: false, wallTime: 0, wallNx: 0, wallNz: 1, dashTime: 0, dashUsed: false, dashHeldPrev: false, aiming: true, streak: 4 }],
+      players: [{ id: 0, ack: 0, pos: { x: 0, y: 1, z: 0 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'grounded', grounded: true, jumpHeldPrev: false, coyote: 0, jumpBuffer: 0, scene: null, boosting: false, throwCharge: 0.5, airJumpUsed: false, wallTime: 0, wallNx: 0, wallNz: 1, dashTime: 0, dashUsed: false, dashHeldPrev: false, aiming: true, streak: 4, zone: true }],
       parcels: [{ uid: 3, holder: null, holder2: null, delivered: false, flying: false, pet: false, bag: true, stack: true, petOf: 0, cart: false, withSender: false, condition: 1, temperature: 0.5, pos: { x: 0, y: 0, z: 0 } }],
     };
     const back = decodeSnapshot(encodeSnapshot(snap));
-    expect([back.players[0]!.aiming, back.players[0]!.streak]).toEqual([true, 4]);
+    expect([back.players[0]!.aiming, back.players[0]!.streak, back.players[0]!.zone]).toEqual([true, 4, true]);
     expect(back.parcels[0]!.stack).toBe(true);
   });
 });

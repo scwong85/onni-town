@@ -578,9 +578,13 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (throwable && throwReleased && !p.scene) {
       if (top) { top.bag = false; top.stack = false; top.petOf = -1; top.topOff = true; }
       if (juggled && aimed.stack) { aimed.bag = false; aimed.stack = false; aimed.petOf = -1; aimed.holder = p.id; }
-      const perfect = p.aimStart >= 0 && p.throwCharge >= AIM.perfect;
+      // In the Zone (rank III): after a Perfect Long shot, the next throw is a Perfect however it is let go.
+      const zone = p.perks.inTheZone > 0 && p.inZone;
+      const perfect = zone || (p.aimStart >= 0 && p.throwCharge >= AIM.perfect);
       if (perfect) p.throwCharge = 1;
+      if (zone) p.inZone = false;
       throwParcel(world, p, aimed, now, juggled?.at, perfect);
+      aimed.zonePerfect = zone;
     }
     // Dumbwaiter (M22 Bruno): walking past the top parcel's recipient hands it over.
     if (p.perks.dumbwaiter && !p.scene) {
@@ -917,8 +921,6 @@ export const aimPulse = (ticks: number): number => {
 export const JUGGLE = { range: 6, cone: Math.PI / 3, flight: 0.4, perMetre: 0.05 } as const;
 /** M23a Strongarm: Air Mail within this many seconds of the last keeps a streak; the tip it adds per throw, and the most. */
 export const STREAK = { secs: 2, tip: 0.1, max: 0.5, heal: 5 } as const;
-/** M23a Ricochet: how close the next recipient must be to the first. */
-export const RICOCHET = 8;
 
 /**
  * The juggled parcel Throw would send (M23a Strongarm): of those in his hands and on his juggle whose recipient stands
@@ -951,24 +953,6 @@ export function lobTo(from: Vec3, to: Vec3): Vec3 {
   const t = JUGGLE.flight + Math.hypot(dx, dz) * JUGGLE.perMetre;
   const dt = 1 / TICK_RATE;
   return { x: dx / t, y: (dy + 0.5 * THROW.gravity * t * (t + dt)) / t, z: dz / t };
-}
-
-/**
- * Ricochet (M23a): the next parcel he carries (in his hands, else his satchel) whose recipient is within 8 m of `at`
- * flies there from `at`, by itself.
- */
-function ricochet(world: World, p: PlayerState, at: Vec3, now: TownNow): void {
-  const s = world.state;
-  const near = (q: ParcelState) => !q.delivered && !q.flying && !q.cart && q.holder2 === null && throwRule(q.defId, p.perks) &&
-    Math.hypot(now.posOf(q.recipientId).x - at.x, now.posOf(q.recipientId).z - at.z) <= RICOCHET;
-  const next = s.parcels.find((q) => q.holder === p.id && !q.bag && near(q)) ?? s.parcels.find((q) => q.bag && !q.pet && q.petOf === p.id && near(q));
-  if (!next) return;
-  const start = { x: at.x, y: at.y + CAPSULE_CENTER_Y + 0.5, z: at.z };
-  next.bag = false; next.stack = false; next.pouch = false; next.petOf = -1;
-  next.holder = null; next.flying = true; next.banked = false; next.perfect = false;
-  next.vel = lobTo(start, chestOf(now.posOf(next.recipientId)));
-  next.thrownBy = p.id; next.thrownTick = s.tick; next.pos = start; next.from = { ...start }; next.airThrow = false;
-  s.events.push({ tick: s.tick, type: 'throw', playerId: p.id, parcelUid: next.uid });
 }
 
 /** Curveball and Homing Mail (M18 Kai): turn a flying parcel's course toward its recipient, `rate` radians a second. */
@@ -1716,8 +1700,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   };
   s.deliveries.push(record);
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });
-  // Ricochet (M23a Sharpshooter's rank III): a Perfect Long shot sends the parcel in his hands on to a recipient nearby.
-  if (k.ricochet && via === 'throw' && parcel.perfect && longShot && stars > 0) ricochet(world, p, npcAt, now);
+  // In the Zone (M23a Sharpshooter's rank III): a Perfect Long shot released on the gold makes his next throw a Perfect,
+  // with no time limit. A Perfect that In the Zone gave doesn't arm it again.
+  if (k.inTheZone && via === 'throw' && parcel.perfect && !parcel.zonePerfect && longShot && stars > 0) p.inZone = true;
   // Gold seal (M17b): 2+ stars opens an offer of three rare Stamps; buried treasure pays its coins.
   const planned = s.plan.parcels[parcel.uid];
   if (planned?.surprise === 'seal' && stars >= 2 && p.courier) offerTo(s, p, SEAL_ROUND + parcel.uid, true);

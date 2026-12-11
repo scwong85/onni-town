@@ -44,6 +44,8 @@ export interface ViewPlayer {
   /** M23a Kai: the tick Aim began (-1 or absent: not aiming; guests only learn whether), and his Air Mail streak. */
   aimStart?: number;
   streak?: number;
+  /** M23a Sharpshooter's In the Zone: his next throw is a Perfect. */
+  inZone?: boolean;
   /** M17b (host only): Snacks in the pockets, coffee's end tick, a bun eaten, the map eaten, the lucky postbox found. */
   snacks?: readonly string[];
   coffeeEnds?: number;

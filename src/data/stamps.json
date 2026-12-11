@@ -4583,10 +4583,10 @@
         ]
       },
       "mastery": {
-        "blurb": "Ricochet: after a Perfect Long shot, the parcel in your hands flies on to its recipient if they are within 8 m of the first.",
+        "blurb": "In the Zone: after a Perfect Long shot, your next throw is a Perfect, however you let it go.",
         "effects": [
           {
-            "stat": "ricochet",
+            "stat": "inTheZone",
             "op": "flag",
             "value": 1
           }
