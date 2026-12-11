@@ -14,7 +14,7 @@ const lerpVec = (a: Vec3, b: Vec3, t: number): Vec3 => ({ x: lerp(a.x, b.x, t), 
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
 
 export interface InterpPlayer {
-  id: number; pos: Vec3; vel: Vec3; facing: number; mode: MoveMode; scene: Scene | null; boosting: boolean; throwCharge: number; ride?: number; sway?: number; charge?: number; lead?: number; stride?: number; aiming?: boolean; streak?: number; zone?: boolean;
+  id: number; pos: Vec3; vel: Vec3; facing: number; mode: MoveMode; scene: Scene | null; boosting: boolean; throwCharge: number; ride?: number; sway?: number; charge?: number; lead?: number; stride?: number; aiming?: boolean; streak?: number; zone?: boolean; formation?: number;
 }
 export interface InterpParcel {
   uid: number; holder: number | null; holder2: number | null; delivered: boolean; flying: boolean; pet: boolean; bag?: boolean; pouch?: boolean; stack?: boolean; expressDue?: number; route?: number; routeOf?: number; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; condition: number; temperature: number; pos: Vec3;
@@ -83,10 +83,10 @@ export class SnapshotInterpolator {
       const pa = a.players.find((p) => p.id === id), pb = b.players.find((p) => p.id === id);
       const n = (nearest.players.find((p) => p.id === id) ?? pb ?? pa)!;
       if (pa && pb) {
-        players.push({ id, pos: lerpVec(pa.pos, pb.pos, t), vel: lerpVec(pa.vel, pb.vel, t), facing: lerpAngle(pa.facing, pb.facing, t), mode: n.mode, scene: n.scene, boosting: n.boosting, throwCharge: n.throwCharge, ride: n.ride ?? 0, sway: n.sway ?? 0, charge: n.charge ?? 0, lead: n.lead ?? 0, stride: n.stride ?? 0, aiming: n.aiming ?? false, streak: n.streak ?? 0, zone: n.zone ?? false });
+        players.push({ id, pos: lerpVec(pa.pos, pb.pos, t), vel: lerpVec(pa.vel, pb.vel, t), facing: lerpAngle(pa.facing, pb.facing, t), mode: n.mode, scene: n.scene, boosting: n.boosting, throwCharge: n.throwCharge, ride: n.ride ?? 0, sway: n.sway ?? 0, charge: n.charge ?? 0, lead: n.lead ?? 0, stride: n.stride ?? 0, aiming: n.aiming ?? false, streak: n.streak ?? 0, zone: n.zone ?? false, formation: n.formation ?? 0 });
       } else {
         const p = (pa ?? pb) as SnapPlayer;
-        players.push({ id, pos: p.pos, vel: p.vel, facing: p.facing, mode: p.mode, scene: p.scene, boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, sway: p.sway ?? 0, charge: p.charge ?? 0, lead: p.lead ?? 0, stride: p.stride ?? 0, aiming: p.aiming ?? false, streak: p.streak ?? 0, zone: p.zone ?? false });
+        players.push({ id, pos: p.pos, vel: p.vel, facing: p.facing, mode: p.mode, scene: p.scene, boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, sway: p.sway ?? 0, charge: p.charge ?? 0, lead: p.lead ?? 0, stride: p.stride ?? 0, aiming: p.aiming ?? false, streak: p.streak ?? 0, zone: p.zone ?? false, formation: p.formation ?? 0 });
       }
     }
     const parcels: InterpParcel[] = [];

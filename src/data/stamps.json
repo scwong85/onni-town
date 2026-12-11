@@ -2351,7 +2351,7 @@
     {
       "id": "toss_to_the_lead",
       "name": "Toss to the Lead",
-      "blurb": "Your lead pet hands over what it carries as it walks past the recipient.",
+      "blurb": "Your lead pet hands over what it carries as it walks past the recipient (a Shepherd: +1 Warmth when it does).",
       "rarity": "common",
       "tags": [
         "carry"
@@ -2435,6 +2435,74 @@
       "courier": "wilma",
       "art": {
         "glyph": "shepherds_crook"
+      }
+    },
+    {
+      "id": "wide_berth",
+      "name": "Wide Berth",
+      "blurb": "Fan formation spreads out to 4 m on each side.",
+      "rarity": "common",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "needs": "formation",
+      "effects": [
+        {
+          "stat": "wideBerth",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "wilma",
+      "art": {
+        "glyph": "wide_berth"
+      }
+    },
+    {
+      "id": "lost_lamb",
+      "name": "Lost Lamb",
+      "blurb": "Mail on a pet's back is never late: the herd brings it home.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "lostLamb",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "wilma",
+      "art": {
+        "glyph": "lost_lamb"
+      }
+    },
+    {
+      "id": "pied_piper",
+      "name": "Pied Piper",
+      "blurb": "A pet's hand-over gets +1 Warmth for each townsperson walking within 5 m of you (up to 3).",
+      "rarity": "rare",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "needs": "herdHandOver",
+      "effects": [
+        {
+          "stat": "piedPiper",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "wilma",
+      "art": {
+        "glyph": "pied_piper"
       }
     },
     {
@@ -4731,11 +4799,21 @@
       "id": "b",
       "name": "Shepherd",
       "color": "#7a9a62",
-      "blurb": "The whole herd walks with her.",
+      "blurb": "A parade through town: the herd is the delivery.",
       "starter": "toss_to_the_lead",
       "bonus": {
-        "blurb": "+1 Warmth on every parcel carried to its door on a pet's back.",
+        "blurb": "Formation: tap Send for Line, Fan or Ring, hold it to pick the lead. Every pet hands over what it carries as it passes its recipient, with +1 Warmth.",
         "effects": [
+          {
+            "stat": "formation",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "herdHandOver",
+            "op": "flag",
+            "value": 1
+          },
           {
             "stat": "petBackWarmth",
             "op": "add",
@@ -4744,10 +4822,15 @@
         ]
       },
       "cost": {
-        "blurb": "Send is off: the herd never leaves you. Send picks the lead pet instead.",
+        "blurb": "No Send and no Fetch!: the herd never leaves you.",
         "effects": [
           {
             "stat": "noSend",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "noFetch",
             "op": "flag",
             "value": 1
           }
@@ -4759,6 +4842,16 @@
           {
             "stat": "heelChain",
             "op": "add",
+            "value": 1
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "Pet jobs ×2 for every pet at heel. In co-op they work for teammates within 5 m too.",
+        "effects": [
+          {
+            "stat": "herdJobs",
+            "op": "flag",
             "value": 1
           }
         ]

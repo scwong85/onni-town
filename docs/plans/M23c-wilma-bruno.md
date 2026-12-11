@@ -184,3 +184,12 @@ Today's capstone, "your stack never sways", **goes**: it would switch the verb o
 6. **Bulldozer:** a **stack of 1**, not none. §5 updated.
 7. **Busy Kennel and Pet jobs ×2** as the rank IIIs: OK.
 8. **The Ram knocks walkers aside:** yes.
+
+## 11. As built
+### PR 1, Shepherd (2026-12-11)
+- As planned: Formation (tap cycles, hold 0.3 s picks the lead), Line, Fan and Ring, the ranks, no Send and no Fetch!, and Toss to the Lead's +1 Warmth.
+- **Line in numbers:** pets 25% quicker, step up 1.5 m, a pet more than 6 m off hops back.
+- **Lost Lamb changed:** "a pet picks up a parcel within 3 m" was Herding (uncommon, already Shepherd's). It is now "mail on a pet's back is never late".
+- **Pied Piper simplified:** no followers state. At a hand-over from a pet's back, each townsperson within 5 m of her gives +1 Warmth (up to 3). It needs the herd's hand-overs, and only counts on days with routines (the townsfolk are out).
+- **Feedback:** a toast and the HUD line instead of the ground shape; the shape can come with the graphics pass.
+- **Protocol 23:** a new player byte (formation in bits 0–1; the rest is kept for the Tower's and Bulldozer's flags).

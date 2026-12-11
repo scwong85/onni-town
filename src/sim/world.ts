@@ -120,6 +120,7 @@ export type WorldEvent =
   | { tick: number; type: 'smash'; playerId: number; id: string; pos: Vec3 }
   /** M22 Wilma (Shepherd): a new pet leads the herd. */
   | { tick: number; type: 'lead'; playerId: number; slot: number }
+  | { tick: number; type: 'formation'; playerId: number; formation: number }
   /** M23b Ronja's Rush: a parcel stamped Express. */
   | { tick: number; type: 'express'; playerId: number; parcelUid: number }
   /** M23b Ronja's Postbag: a Route marked (its parcels' uids in order), finished, or broken. */
@@ -493,9 +494,24 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     else if (playing && send && !p.scene && p.perks.route) markRoute(s, p, now);
     else if (playing && send && !p.scene && p.perks.petSend && !p.perks.noSend) sendPet(s, p);
     // Shepherd (M22 Wilma): with Send off, Send picks the next pet to lead the herd.
-    else if (playing && send && !p.scene && p.perks.petJobs && p.perks.noSend) {
+    else if (playing && send && !p.scene && p.perks.petJobs && p.perks.noSend && !p.perks.formation) {
       const slots = s.pets.filter((q) => q.owner === p.id).map((q) => q.slot).sort((a, b) => a - b);
-      if (slots.length) { p.lead = slots[(slots.indexOf(p.lead) + 1) % slots.length]!; s.events.push({ tick: s.tick, type: 'lead', playerId: p.id, slot: p.lead }); }
+      nextLead(s, p);
+    }
+    // Formation (M23c Shepherd): a tap of Send cycles Line, Fan, Ring; holding it picks the next lead.
+    if (p.perks.formation) {
+      const down = isDown(raw, Button.SEND) && playing && !p.scene;
+      if (down) {
+        const was = p.sendHeld;
+        p.sendHeld += dt;
+        if (was < HERD.hold && p.sendHeld >= HERD.hold) nextLead(s, p);
+      } else {
+        if (p.sendHeld > 0 && p.sendHeld < HERD.hold && playing && !p.scene) {
+          p.formation = (p.formation + 1) % 3;
+          s.events.push({ tick: s.tick, type: 'formation', playerId: p.id, formation: p.formation });
+        }
+        p.sendHeld = 0;
+      }
     }
     // M23: on a break (a pick or an offer open, co-op), her chain waits. In a solo pause the clock itself stops, so
     // nothing holds the chain then (it would gain a tick for every paused one).
@@ -534,6 +550,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (p.perks.rainOrShine && p.routeNext > 0) { mods.wind = { x: 0, z: 0 }; mods.grip = 1; }
     // Make Way (M23b Rush): walkers step aside while she carries an Express parcel.
     if (p.perks.makeWay && s.parcels.some((q) => !q.delivered && q.expressDue !== undefined && (q.holder === p.id || q.petOf === p.id))) { mods.push = { x: 0, z: 0 }; mods.solid = []; }
+    // Ring (M23c Shepherd): the herd round her is a moving fence; walkers and crowds keep off.
+    if (p.perks.formation && p.formation === 2 && heelPets(s.pets, p.id).length) { mods.push = { x: 0, z: 0 }; mods.solid = []; }
     if (charged && playing && !locked) smash(world, p);
     updatePlayer(p, locked ? emptyInput(s.tick) : raw, dt, world.bodies[i]!, mods);
     if (playing && !locked) bargeAndSway(world, p, raw, dt, charged);
@@ -733,8 +751,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const pouch = parcel.bag && parcel.pouch ? 0 : 1;
     // The goat at heel (M22 Wilma's pet jobs): her parcels, in hand, satchel or on a pet, drift less.
     const keeper = holder ?? (parcel.pet ? s.players[parcel.petOf ?? -1] : undefined);
-    const goat = keeper ? 1 - JOB.goatDrift * jobOf(s, keeper, 'goat') : 1;
-    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * (s.plan.round?.driftMul ?? 1));
+    const goat = keeper ? Math.max(0, 1 - JOB.goatDrift * jobOf(s, keeper, 'goat')) : 1;
+    // Ring (M23c Shepherd): what the herd carries inside its circle drifts less.
+    const ring = parcel.pet && keeper && keeper.perks.formation && keeper.formation === 2 ? HERD.ringDrift : 1;
+    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * ring * (s.plan.round?.driftMul ?? 1));
     if (parcel.flying) {
       const thrower = parcel.thrownBy >= 0 ? s.players[parcel.thrownBy] : undefined;
       if (thrower?.perks.homing) steer(parcel, now.posOf(parcel.recipientId), thrower.perks.homing, dt);
@@ -1286,23 +1306,51 @@ const PET = { follow: 1.6, grab: 0.8, catchReach: 1.7, catchHeight: 2.6, step: 0
  * M23b: the Shepherd's herd floated in the sky). Over open water, with nothing below, it keeps its height.
  */
 /** A pet's walk for this tick: across by its velocity, and down (or a step up) onto what is under it. */
-function stepPet(level: Level, pet: PetState, dt: number): Vec3 {
+function stepPet(level: Level, pet: PetState, dt: number, step: number = PET.step): Vec3 {
   const x = pet.pos.x + pet.vel.x * dt, z = pet.pos.z + pet.vel.z * dt;
-  const ground = petGroundY(level, x, z, pet.pos.y);
+  const ground = petGroundY(level, x, z, pet.pos.y, step);
   return { x, y: pet.pos.y + (ground - pet.pos.y) * Math.min(1, dt * 10), z };
 }
-export function petGroundY(level: Level, x: number, z: number, fromY: number): number {
+export function petGroundY(level: Level, x: number, z: number, fromY: number, step: number = PET.step): number {
   let y = -Infinity;
   for (const b of level.boxes) {
     if (b.visual) continue;
     if (Math.abs(x - b.pos[0]) >= b.size[0] / 2 || Math.abs(z - b.pos[2]) >= b.size[2] / 2) continue;
     const top = b.pos[1] + b.size[1] / 2;
-    if (top <= fromY + PET.step && top > y) y = top;
+    if (top <= fromY + step && top > y) y = top;
   }
   return y === -Infinity ? fromY : y;
 }
 /** Where each pet keeps to behind its courier: [metres behind, metres to the side]. */
 const PET_HEEL: readonly (readonly [number, number])[] = [[PET.follow, 0], [1.4, -1.1], [1.4, 1.1], [2.6, 0], [2.4, -1.6], [2.4, 1.6]];
+/**
+ * Shepherd's formations (M23c Wilma): hold Send this long to pick the lead; each pet hands over within `handOver`.
+ * Line: single file `lineGap` apart, quicker, climbs `lineStep`, never left behind past `lineLost`. Fan: out to `fan`
+ * (Wide Berth: `wideFan`) on each side. Ring: `ring` round her; parcels on the pets drift at `ringDrift`. Rank III's
+ * jobs reach teammates within `coop`; Pied Piper counts townsfolk within `piper` (up to `piperMax`).
+ */
+export const HERD = { hold: 0.3, handOver: 1.5, lineGap: 1.1, lineSpeed: 1.25, lineStep: 1.5, lineLost: 6, fan: 3, wideFan: 4, fanBack: 0.8, ring: 1.5, ringDrift: 0.6, coop: 5, piper: 5, piperMax: 3 } as const;
+export const FORMATIONS = ['Line', 'Fan', 'Ring'] as const;
+
+/** Where the `i`th of `n` pets at heel walks in a formation (the lead is 0): [metres behind, metres to the side]. */
+export function heelSpot(formation: number, i: number, n: number, wide = false): readonly [number, number] {
+  if (formation === 1) {
+    if (i === 0) return [PET.follow * 0.75, 0];
+    const pairs = Math.ceil((n - 1) / 2), k = Math.ceil(i / 2);
+    return [HERD.fanBack, (i % 2 ? -1 : 1) * (wide ? HERD.wideFan : HERD.fan) * (k / pairs)];
+  }
+  if (formation === 2) {
+    const a = (i / Math.max(1, n)) * Math.PI * 2;
+    return [-Math.cos(a) * HERD.ring, Math.sin(a) * HERD.ring];
+  }
+  return [PET.follow + HERD.lineGap * i, 0];
+}
+
+/** Her pets at heel in formation order: the lead first, then by slot. */
+export function herdOrder(pets: readonly PetState[], id: number, lead: number): PetState[] {
+  return heelPets(pets, id).sort((a, b) => (a.slot === lead ? -1 : b.slot === lead ? 1 : a.slot - b.slot));
+}
+
 /** A pet sent off (M18) hurries a little, and hands over this close to its recipient. */
 const ERRAND_PACE = 1.15;
 /** M22: a pet back from an errand (`errand` = RETURNING) is home within this many metres of its courier. */
@@ -1373,7 +1421,8 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     if (stray) pet.fetching = stray.uid;
   }
   // M22 Wilma, Fetch!: any of her pets catches what she throws to it, like the pelican, and sets off with it.
-  if ((def.catches || owner.perks.fetchThrow) && carrying < cap) {
+  // Shepherd's restriction (M23c): no Fetch!, only the pelican's own catch.
+  if ((def.catches || (owner.perks.fetchThrow && !owner.perks.noFetch)) && carrying < cap) {
     const ball = s.parcels.find((q) => q.flying && !q.delivered && q.thrownBy === owner.id && s.tick - q.thrownTick > TICK_RATE * 0.15 && (def.catches || petTakes(q.defId, Boolean(def.duo))) &&
       Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= PET.catchReach * (1 + owner.perks.longLeash) && q.pos.y - pet.pos.y < PET.catchHeight && q.pos.y >= pet.pos.y - 0.2);
     if (ball) {
@@ -1388,11 +1437,14 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     }
   }
   // Toss to the Lead (M22 Wilma, Shepherd): the lead pet at heel hands over what it carries when it passes the recipient.
-  if (owner.perks.tossLead && pet.slot === owner.lead && pet.fetching < 0) {
+  // Shepherd's rank I (M23c): every pet at heel does.
+  const leads = owner.perks.tossLead && pet.slot === owner.lead;
+  if ((leads || owner.perks.herdHandOver) && pet.fetching < 0) {
+    const reach = leads ? LEAD_HANDOVER : HERD.handOver;
     for (const q of s.parcels) {
       if (q.delivered || !q.pet || q.petOf !== owner.id || (q.petSlot ?? 0) !== pet.slot || !s.plan.parcels[q.uid]) continue;
       const at = now.posOf(q.recipientId);
-      if (Math.hypot(at.x - pet.pos.x, at.z - pet.pos.z) <= LEAD_HANDOVER) deliver(world, owner, q, q.recipientId, now, 'pass');
+      if (Math.hypot(at.x - pet.pos.x, at.z - pet.pos.z) <= reach) deliver(world, owner, q, q.recipientId, now, 'pass');
     }
   }
   const goal = s.parcels.find((q) => q.uid === pet.fetching);
@@ -1402,15 +1454,22 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   else {
     const f = feetOf(owner);
     // Several pets walk in a little fan behind their courier: straight behind, then left, right, further back.
-    const [back, side] = PET_HEEL[pet.slot % PET_HEEL.length]!;
+    // Shepherd (M23c): in her formation instead.
+    let back: number, side: number;
+    if (owner.perks.formation) {
+      const herd = herdOrder(s.pets, owner.id, owner.lead);
+      [back, side] = heelSpot(owner.formation, Math.max(0, herd.indexOf(pet)), herd.length, owner.perks.wideBerth >= 1);
+    } else [back, side] = PET_HEEL[pet.slot % PET_HEEL.length]!;
     const sx = Math.cos(owner.facing), sz = -Math.sin(owner.facing);
     tx = f.x - Math.sin(owner.facing) * back + sx * side; tz = f.z - Math.cos(owner.facing) * back + sz * side; ty = f.y; stop = 0.4;
   }
   const dx = tx - pet.pos.x, dz = tz - pet.pos.z, d = Math.hypot(dx, dz);
-  if (d > 18 && pet.fetching < 0) { pet.pos = { x: tx, y: petGroundY(world.level, tx, tz, ty), z: tz }; return; } // lost: hop back to heel
-  const speed = Math.min(def.speed * owner.perks.petSpeed, Math.max(0, d - stop) / dt);
+  // Line (M23c Shepherd): the herd keeps up anywhere, quicker, up steps, and never far behind.
+  const line = owner.perks.formation >= 1 && owner.formation === 0 && pet.fetching < 0;
+  if (d > (line ? HERD.lineLost : 18) && pet.fetching < 0) { pet.pos = { x: tx, y: petGroundY(world.level, tx, tz, ty, line ? HERD.lineStep : PET.step), z: tz }; return; } // lost: hop back to heel
+  const speed = Math.min(def.speed * owner.perks.petSpeed * (line ? HERD.lineSpeed : 1), Math.max(0, d - stop) / dt);
   pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
-  pet.pos = stepPet(world.level, pet, dt);
+  pet.pos = stepPet(world.level, pet, dt, line ? HERD.lineStep : PET.step);
   if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
   if (goal && pet.fetching >= 0 && d <= PET.grab) {
     goal.pet = true;
@@ -1500,17 +1559,37 @@ export function chainWindowOf(
   return CHAIN_SECONDS + p.perks.chainSecs + p.perks.expressBag * inBag + p.perks.heelChain * heel + pelican;
 }
 
+/** Shepherd (M22 Wilma): the next of her pets leads the herd. */
+function nextLead(s: WorldState, p: PlayerState): void {
+  const slots = s.pets.filter((q) => q.owner === p.id).map((q) => q.slot).sort((a, b) => a - b);
+  if (slots.length) { p.lead = slots[(slots.indexOf(p.lead) + 1) % slots.length]!; s.events.push({ tick: s.tick, type: 'lead', playerId: p.id, slot: p.lead }); }
+}
+
 /** M22 Wilma: her pets at heel (not on an errand, not off fetching). */
 export const heelPets = (pets: readonly PetState[], id: number): PetState[] => pets.filter((q) => q.owner === id && (q.errand ?? -1) === -1 && q.fetching < 0);
 /** Pet jobs (M22 Wilma, her signature): what each kind does at heel, per level (the lead pet, or Shepherd's Crook: 2). */
 export const JOB = { corgiReach: 0.25, goatDrift: 0.25, pelicanSecs: 1, catSecs: 5 } as const;
 /** How strongly a kind of pet at heel works for her: 2 for the lead (or with Shepherd's Crook), 1 for another, 0 for none (Flock adds half). */
-export function jobOf(s: { pets: readonly PetState[] }, p: { id: number; perks: Perks; lead: number }, kind: PetKind): number {
+export function jobOf(
+  s: { pets: readonly PetState[]; players?: readonly { id: number; active: boolean; perks: Perks; lead: number; pos: Vec3 }[] },
+  p: { id: number; perks: Perks; lead: number; pos?: Vec3 }, kind: PetKind,
+): number {
+  let job = herdJobOf(s.pets, p, kind);
+  // Shepherd's rank III (M23c): in co-op, her herd's jobs work for teammates close by too.
+  if (s.players && p.pos) {
+    for (const o of s.players) {
+      if (o.id === p.id || !o.active || !o.perks.herdJobs || Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) > HERD.coop) continue;
+      job = Math.max(job, herdJobOf(s.pets, o, kind));
+    }
+  }
+  return job;
+}
+function herdJobOf(pets: readonly PetState[], p: { id: number; perks: Perks; lead: number }, kind: PetKind): number {
   if (!p.perks.petJobs) return 0;
   let best = 0;
-  for (const q of heelPets(s.pets, p.id)) if (q.kind === kind) best = Math.max(best, p.perks.crook || q.slot === p.lead ? 2 : 1);
-  // Flock (M22 play-test): every job at heel works harder.
-  return best * (1 + p.perks.herdJob);
+  for (const q of heelPets(pets, p.id)) if (q.kind === kind) best = Math.max(best, p.perks.crook || q.slot === p.lead ? 2 : 1);
+  // Flock (M22 play-test): every job at heel works harder. Shepherd's rank III (M23c): twice as hard.
+  return best * (1 + p.perks.herdJob) * (p.perks.herdJobs ? 2 : 1);
 }
 
 /** Each flourish adds this share of the base tip (M16). */
@@ -1558,10 +1637,10 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const due = dueOf(s, parcel);
   // Express Lane (M18 Siri): a delivery made in the air is always on time.
   const inAir = via === 'drop' || (via === undefined && !p.grounded);
-  // Rush Slot (M22 Ronja): mail through a letterbox is never late.
+  // Rush Slot (M22 Ronja): mail through a letterbox is never late. Lost Lamb (M23c Shepherd): nor mail on a pet's back.
   // The cat at heel (M22 Wilma's pet jobs) gives her due mail a few seconds more.
   const catSecs = JOB.catSecs * jobOf(s, p, 'cat');
-  const onTime = due !== undefined && (dayFraction(s.tick, s.day.dayLength) <= due + catSecs / s.day.dayLength || (inAir && k.expressLane >= 1) || (via === 'slot' && k.rushSlot >= 1));
+  const onTime = due !== undefined && (dayFraction(s.tick, s.day.dayLength) <= due + catSecs / s.day.dayLength || (inAir && k.expressLane >= 1) || (via === 'slot' && k.rushSlot >= 1) || (parcel.pet && k.lostLamb >= 1));
   const late = due !== undefined && !onTime;
   if (late && stars > 1) stars -= 1;
   // M17b: a rainbow adds a star; so does a bun eaten earlier (even to a battered parcel).
@@ -1666,7 +1745,10 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Crow's Nest +1; Heave-Ho (M22 Kai): heavy and two-person Air Mail +2.
   const kaiWarmth = (high ? 1 : 0) + (via === 'throw' && k.heaveHo && big ? 2 : 0);
   // Shepherd's bonus (M22 Wilma): mail she hands over from a pet's back.
-  const herdWarmth = parcel.pet && via !== 'pet' ? k.petBackWarmth : 0;
+  // M23c: Toss to the Lead's lead hand-over, and Pied Piper's townsfolk walking with the herd.
+  const herdPass = parcel.pet && via === 'pass';
+  const piper = herdPass && k.piedPiper ? Math.min(HERD.piperMax, now.folk.filter((f) => f.id !== npcId && Math.hypot(f.x - p.pos.x, f.z - p.pos.z) <= HERD.piper).length) : 0;
+  const herdWarmth = (parcel.pet && via !== 'pet' ? k.petBackWarmth : 0) + (herdPass && k.tossLead && k.herdHandOver && (parcel.petSlot ?? 0) === p.lead ? 1 : 0) + piper;
   // Stopwatch (M23b Rush): due mail beaten by 30 s or more.
   const early = k.stopwatch && onTime && due !== undefined && due - dayNow >= EXPRESS.stopwatch / s.day.dayLength ? 1 : 0;
   const extraWarmth = stars > 0 ? (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;

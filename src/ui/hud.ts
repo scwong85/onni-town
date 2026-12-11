@@ -12,7 +12,7 @@ import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
 import { EVENT_INFO, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
 import { activeStyles, activeSynergies, combosIn, getStampDef, hybridSets, isDormant, perksFor, styleOf, subclassOf } from '../sim/stamps';
-import { atHome, awaitingReply, dueOf, EXPRESS, expressTarget, routeOrder, RUN_SECS, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
+import { atHome, awaitingReply, dueOf, EXPRESS, expressTarget, routeOrder, RUN_SECS, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, FORMATIONS, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -45,8 +45,8 @@ const div = (id: string, cls = 'ui'): HTMLDivElement => {
   return d;
 };
 
-const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route') =>
-  action === 'send' || action === 'express' || action === 'route' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : device === 'gamepad' ? 'LB' : 'X')
+const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route' | 'herd') =>
+  action === 'send' || action === 'express' || action === 'route' || action === 'herd' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : device === 'gamepad' ? 'LB' : 'X')
   : device === 'touch' ? (action === 'interact' ? icon('hand') : action === 'drop' ? icon('drop') : icon('throw')) : device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
@@ -192,6 +192,11 @@ export class Hud {
     if (e.type === 'lead' && e.playerId === localId) {
       const pet = state.pets?.find((q) => q.owner === localId && q.slot === e.slot);
       this.toast(`★ ${pet ? getPetDef(pet.kind).name : 'A new pet'} leads the herd`, 1600, 'normal', 'lead');
+    }
+    // Shepherd (M23c): a tap of Send changed the formation.
+    if (e.type === 'formation' && e.playerId === localId) {
+      const what = ['Line: the herd keeps up anywhere', 'Fan: the herd sweeps the street', 'Ring: a moving fence; what they carry keeps warm'][e.formation] ?? '';
+      this.toast(`Herd: ${what}`, 1600, 'normal', 'lead');
     }
     // Rush (M23b Ronja): a parcel stamped Express.
     if (e.type === 'express' && e.playerId === localId) {
@@ -554,7 +559,7 @@ export class Hud {
         const k = nextKept(state, localId);
         if (k) {
           const on = k.bag ? 'satchel' : getPetDef(state.pets?.find((x) => x.owner === localId && (x.slot ?? 0) === (k.petSlot ?? 0))?.kind ?? 'seal').name.toLowerCase().replace('harbour ', '');
-          const send = perks.petSend && k.pet && !k.stack ? ` · <b class="own">${glyph(device, 'send')}</b> send your ${on} to ${getNpcDef(k.recipientId).name}` : '';
+          const send = perks.petSend && !perks.noSend && k.pet && !k.stack ? ` · <b class="own">${glyph(device, 'send')}</b> send your ${on} to ${getNpcDef(k.recipientId).name}` : '';
           const line = `<span class="muted">${glyph(device, 'drop')} set down the ${getParcelDef(k.defId).name} (${on})${send}</span>`;
           html = html ? `${html}<br>${line}` : line;
         }
@@ -579,8 +584,15 @@ export class Hud {
       }
       // Wilma (play test after M19a): Send hands what she holds to a free pet, who takes it to the door.
       const anyLoaded = state.parcels.some((q) => !q.delivered && q.pet && (q.petOf ?? 0) === localId);
-      if (held && perks.petSend && !anyLoaded && held.holder2 === null && !held.cart && petFor(state, localId, held.defId, perks.petCarry)) {
+      if (held && perks.petSend && !perks.noSend && !anyLoaded && held.holder2 === null && !held.cart && petFor(state, localId, held.defId, perks.petCarry)) {
         const line = `<span class="muted"><b class="own">${glyph(device, 'send')}</b> send a pet with it to ${getNpcDef(held.recipientId).name}</span>`;
+        html = html ? `${html}<br>${line}` : line;
+      }
+      // Shepherd (M23c): the herd's formation, and what Send does with it.
+      const herd = perks.formation ? (state.pets ?? []).filter((x) => x.owner === localId).length : 0;
+      if (herd) {
+        const now = p.formation ?? 0, next = FORMATIONS[(now + 1) % 3]!;
+        const line = `<span class="muted"><b class="own">Herd: ${FORMATIONS[now]}</b> · ${glyph(device, 'herd')} ${next} · hold: next lead</span>`;
         html = html ? `${html}<br>${line}` : line;
       }
     }

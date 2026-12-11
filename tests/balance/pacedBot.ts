@@ -188,8 +188,10 @@ export class PacedBot {
     list.sort((a, b) => this.cost(a) - this.cost(b));
     const first = list[0]!;
     if (!this.pickUp(first)) { this.skipped.add(first.uid); return true; }
+    // M23c Shepherd: walk the town in Fan, so the herd hands over on both pavements.
+    for (let i = 0; i < 3 && this.me.perks.formation > 0 && this.me.formation !== 1; i++) this.press(Button.SEND);
     // Wilma: send a pet off with it (Send with a parcel in hand), and go for the next.
-    if (this.me.perks.petSend > 0) {
+    if (this.me.perks.petSend > 0 && !this.me.perks.noSend) {
       this.press(Button.SEND);
       if (first.pet) return true;
     }
