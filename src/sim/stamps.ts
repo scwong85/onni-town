@@ -26,6 +26,8 @@ export interface StampDef {
   plus?: boolean;
   /** M22: which of its courier's two styles this Stamp builds. */
   style?: 'a' | 'b';
+  /** M23: the badge a courier wears once converted to the subclass `style` (innate: no page, never offered). */
+  subclass?: boolean;
   /** Graphics PR 5: the picture on the stamp (UI only; the sim never reads it). */
   art?: { glyph: string; bg?: 'sky' | 'parcel' | 'field' | 'hearth' | 'town' | 'night'; tint?: string };
   effects: StampEffect[];
@@ -40,13 +42,22 @@ export interface SynergyDef { tag?: StampTag; courier?: string; count?: number; 
 export interface ComboDef { id: string; name: string; needs: [string, string]; blurb: string; /** M21: a riddle shown in the Album until it is found. */ hint?: string; effects: StampEffect[]; art?: { glyph: string } }
 
 /**
- * M22: a courier's play style. 3 of its Stamps give the bonus and the cost; 5 add the capstone.
- * A part's effects are left out until the mechanic it needs exists.
+ * M22: a courier's play style; M23: a subclass the courier may convert to. Converted, with 3 of its Stamps the
+ * courier gets rank I (`bonus`) and the restriction (`cost`), with 5 rank II (`capstone`), with 7 rank III
+ * (`mastery`). A generalist gets none of these, but the courier set and (on style `a`) the `hybrid` set.
  */
 export interface StylePart { blurb: string; effects: StampEffect[] }
-export interface StyleDef { courier: string; id: 'a' | 'b'; name: string; color: string; blurb: string; starter: string; bonus?: StylePart; capstone?: StylePart; cost?: StylePart }
+export interface StyleDef {
+  courier: string; id: 'a' | 'b'; name: string; color: string; blurb: string; starter: string;
+  bonus?: StylePart; capstone?: StylePart; cost?: StylePart; mastery?: StylePart;
+  /** M23: the courier's generalist set, for 2+ Stamps of each subclass (kept on style `a`). */
+  hybrid?: StylePart & { name: string };
+}
 export const STYLE_BONUS = 3;
 export const STYLE_CAPSTONE = 5;
+/** M23: subclass ranks I, II and III need this many of its Stamps; the generalist's hybrid set this many of each. */
+export const SUBCLASS_RANKS = [3, 5, 7] as const;
+export const HYBRID_EACH = 2;
 
 export const stampDefs = data.stamps as StampDef[];
 export const styleDefs = (data as unknown as { styles: StyleDef[] }).styles;
@@ -55,6 +66,36 @@ export const styleOf = (id: string): StyleDef | undefined => {
   const d = getStampDef(id);
   return d.style && d.courier ? styleDefs.find((x) => x.courier === d.courier && x.id === d.style) : undefined;
 };
+/** M23: the badge Stamp of a courier's subclass, and the subclass a book is converted to (if any). */
+export const subclassBadge = (courier: string, style: 'a' | 'b'): string => `${courier}_sub_${style}`;
+export const subclassOf = (stamps: readonly string[]): StyleDef | undefined => {
+  for (const id of stamps) { const d = getStampDef(id); if (d.subclass) return styleOf(id); }
+  return undefined;
+};
+/** M23: the Stamps that work: converted, the other subclass's Stamps are dormant. */
+export const isDormant = (id: string, sub: StyleDef | undefined): boolean => {
+  if (!sub) return false;
+  const d = getStampDef(id);
+  return !d.subclass && d.courier === sub.courier && Boolean(d.style) && d.style !== sub.id;
+};
+export const liveStamps = (stamps: readonly string[]): string[] => {
+  const sub = subclassOf(stamps);
+  return sub ? stamps.filter((id) => !isDormant(id, sub)) : [...stamps];
+};
+/** M23: how many of a style's Stamps a book holds (badges not counted). */
+export const styleCount = (stamps: readonly string[], def: StyleDef): number =>
+  stamps.filter((id) => { const d = getStampDef(id); return !d.subclass && styleOf(id) === def; }).length;
+/** M23: the converted subclass's rank (0 below 3 of its Stamps), or 0 for a generalist. */
+export const subclassRank = (stamps: readonly string[]): number => {
+  const sub = subclassOf(stamps);
+  return sub ? SUBCLASS_RANKS.filter((n) => styleCount(stamps, sub) >= n).length : 0;
+};
+/** M23: subclasses a generalist may convert to now (3+ of their Stamps). */
+export const convertible = (stamps: readonly string[]): StyleDef[] =>
+  subclassOf(stamps) ? [] : styleDefs.filter((d) => styleCount(stamps, d) >= SUBCLASS_RANKS[0]);
+/** M23: a converted book short of rank I goes back to generalist: the badge comes out. */
+export const tidySubclass = (stamps: readonly string[]): string[] =>
+  subclassOf(stamps) && !subclassRank(stamps) ? stamps.filter((id) => !getStampDef(id).subclass) : [...stamps];
 export const synergyDefs = data.synergies as SynergyDef[];
 export const comboDefs = data.combos as ComboDef[];
 /** M19a: rares locked on a new save, opened in this order (common ones by finishing rounds, a courier's by winning). */
@@ -220,10 +261,13 @@ export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: reado
     else if (e.op === 'add') p[e.stat] += e.value;
     else p[e.stat] = e.value;
   };
-  for (const id of stamps) getStampDef(id).effects.forEach(apply);
+  // M23: a converted courier's other-subclass Stamps are dormant; their badge brings the ranks and the restriction.
+  const live = liveStamps(stamps);
+  for (const id of live) getStampDef(id).effects.forEach(apply);
   for (const s of activeSynergies(stamps)) s.effects.forEach(apply);
   for (const c of combosIn(stamps)) c.effects.forEach(apply);
-  for (const a of activeStyles(stamps)) for (const part of [a.def.bonus, a.def.cost, a.capstone ? a.def.capstone : undefined]) part?.effects.forEach(apply);
+  for (const a of activeStyles(stamps)) for (const part of [a.def.bonus, a.def.cost, a.rank >= 2 ? a.def.capstone : undefined, a.rank >= 3 ? a.def.mastery : undefined]) part?.effects.forEach(apply);
+  for (const h of hybridSets(stamps)) h.effects.forEach(apply);
   for (const id of gear) for (const e of getGear(id)?.effects ?? []) if (e.stat in p) apply(e as StampEffect);
   // Siri (M18) carries one parcel at a time, whatever satchel she is given.
   if (p.noSatchel) p.satchel = 0;
@@ -231,13 +275,15 @@ export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: reado
 }
 
 /** Synergies a set of Stamps has unlocked (for the HUD). */
-export function activeSynergies(stamps: readonly string[]): SynergyDef[] {
+export function activeSynergies(all: readonly string[]): SynergyDef[] {
   const tags = new Map<string, number>(), own = new Map<string, number>();
+  // M23: dormant Stamps count for nothing, and a converted courier's set gives way to the subclass ranks.
+  const converted = Boolean(subclassOf(all)), stamps = liveStamps(all);
   for (const id of stamps) {
     const d = getStampDef(id);
     for (const t of d.tags) tags.set(t, (tags.get(t) ?? 0) + 1);
     // A mastery counts the courier's own Stamps (not the signature or skills).
-    if (d.courier && !d.innate && !d.skill) own.set(d.courier, (own.get(d.courier) ?? 0) + 1);
+    if (d.courier && !d.innate && !d.skill && !converted) own.set(d.courier, (own.get(d.courier) ?? 0) + 1);
   }
   return synergyDefs.filter((s) => (s.courier ? own.get(s.courier) ?? 0 : tags.get(s.tag ?? '') ?? 0) >= (s.count ?? 3));
 }
@@ -249,13 +295,24 @@ export function styleCounts(stamps: readonly string[]): { def: StyleDef; count: 
   return [...n].map(([def, count]) => ({ def, count }));
 }
 
-/** M22: styles with their bonus (and cost) on, and whether the capstone is too. */
-export const activeStyles = (stamps: readonly string[]): { def: StyleDef; count: number; capstone: boolean }[] =>
-  styleCounts(stamps).filter((x) => x.count >= STYLE_BONUS).map((x) => ({ ...x, capstone: x.count >= STYLE_CAPSTONE }));
+/**
+ * M23: the subclass in force (converted, with rank I or more): its rank, and whether rank II (the capstone) is on.
+ * A generalist has none: no style turns on by itself any more.
+ */
+export const activeStyles = (stamps: readonly string[]): { def: StyleDef; count: number; capstone: boolean; rank: number }[] => {
+  const def = subclassOf(stamps), rank = subclassRank(stamps);
+  return def && rank ? [{ def, count: styleCount(stamps, def), capstone: rank >= 2, rank }] : [];
+};
+/** M23: a generalist's hybrid set: 2+ Stamps of each of the courier's subclasses. */
+export const hybridSets = (stamps: readonly string[]): (StylePart & { name: string; courier: string })[] => {
+  if (subclassOf(stamps)) return [];
+  return styleDefs.filter((d) => d.hybrid && styleDefs.filter((x) => x.courier === d.courier).every((x) => styleCount(stamps, x) >= HYBRID_EACH))
+    .map((d) => ({ ...d.hybrid!, courier: d.courier }));
+};
 
-/** Hidden combos a set of Stamps completes (M19a). */
+/** Hidden combos a set of Stamps completes (M19a); dormant Stamps (M23) don't count. */
 export const combosIn = (stamps: readonly string[]): ComboDef[] => {
-  const base = stamps.map(baseId);
+  const base = liveStamps(stamps).map(baseId);
   return comboDefs.filter((c) => c.needs.every((n) => base.includes(n)));
 };
 
@@ -360,7 +417,7 @@ export function drawStamps(rng: () => number, pool: readonly StampDef[], n: numb
 
 /** Perks for a courier in a round: their signature, skills and book (rank 1 underneath: verbs come from skills). */
 export const roundPerks = (courier: string, book: readonly string[], skills: readonly string[], gear: readonly string[] = []): Perks =>
-  perksFor([...stampDefs.filter((s) => s.innate && s.courier === courier).map((s) => s.id), ...skills, ...book], 1, gear);
+  perksFor([...stampDefs.filter((s) => s.innate && !s.subclass && s.courier === courier).map((s) => s.id), ...skills, ...book], 1, gear);
 
 /** Stamps that count against the book's slots (skills and signatures don't). */
 export const bookCount = (book: readonly string[]): number => book.filter((id) => { const d = getStampDef(id); return !d.skill && !d.innate && !d.keepsake; }).length;

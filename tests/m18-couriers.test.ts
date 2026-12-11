@@ -55,7 +55,7 @@ describe('M18: the couriers', () => {
   it('five couriers, all open: each has a signature, about ten Stamps of their own, a look, an animation and a challenge parcel', () => {
     expect(courierDefs.map((c) => c.id)).toEqual([...COURIERS]);
     for (const c of courierDefs) {
-      const sig = stampDefs.filter((s) => s.innate && s.courier === c.id);
+      const sig = stampDefs.filter((s) => s.innate && !s.subclass && s.courier === c.id);
       expect(sig).toHaveLength(1);
       const own = stampDefs.filter((s) => s.courier === c.id && !s.innate);
       expect(own.length).toBeGreaterThanOrEqual(10);

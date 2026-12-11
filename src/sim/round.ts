@@ -11,7 +11,7 @@ import { asc, ascOn, ascScore, MAX_ASCENSION } from './ascension';
 import { mulberry32 } from './rng';
 import {
   bookCount, bookPages, drawStamps, getStampDef, hashSeed, isKeepsake, keepsakeDefs, LEGENDARY_CHANCE, legendaryPool, roundPerks, roundPool, stampDefs, upgradable, usable, type Perks,
-  stylesOf,
+  stylesOf, convertible, subclassBadge, subclassOf, tidySubclass,
 } from './stamps';
 import { FAVOUR } from './favours';
 import { BLACK_SEAL, eventFor, getEvent, POCKETS, SNACK_PRICE, snackDefs, type EventId } from './surprises';
@@ -510,8 +510,28 @@ export function removeStamp(run: RunState, id: string): boolean {
   if (!free && run.coins < price) return false;
   if (!free) { run.coins -= price; run.removeCount += 1; }
   run.stamps.splice(i, 1);
+  revertIfShort(run);
   return true;
 }
+
+/** M23: convert to a subclass the book holds 3+ Stamps of (in the shop, or from the dawn). */
+export function convert(run: RunState, style: 'a' | 'b'): boolean {
+  if (!convertible(run.stamps).some((d) => d.courier === run.courier && d.id === style)) return false;
+  run.stamps.push(subclassBadge(run.courier, style));
+  return true;
+}
+/** M23: back to generalist once fewer than 3 of the subclass's Stamps are left. Returns whether it happened. */
+export function revertIfShort(run: RunState): boolean {
+  const had = subclassOf(run.stamps);
+  run.stamps = tidySubclass(run.stamps);
+  return Boolean(had) && !subclassOf(run.stamps);
+}
+/** M23: would removing this Stamp turn the courier back into a generalist? */
+export const removalReverts = (run: RunState, id: string): boolean => {
+  const i = run.stamps.indexOf(id);
+  if (i < 0 || !subclassOf(run.stamps)) return false;
+  return !subclassOf(tidySubclass(run.stamps.filter((_, j) => j !== i)));
+};
 
 /** Post stamps (the meta currency) a finished round pays: a share of the score, more for a win. */
 export const postStampsFor = (run: RunState): number => Math.round(finalScore(run) / 10) + (run.ended === 'won' ? 10 : 0);
@@ -675,6 +695,8 @@ export function answerEvent(run: RunState, choice: EventChoice, stamp?: string, 
     run.favourDay = run.day;
     result = 'Tomorrow someone is sure to ask a favour, and it pays half as much again.';
   }
+  // M23: a trade or a sale may leave a subclass short: back to generalist.
+  if (revertIfShort(run)) result += ' You are a generalist again.';
   ev.done = true;
   ev.result = result;
   return true;

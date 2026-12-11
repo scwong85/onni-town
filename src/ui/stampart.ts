@@ -6,7 +6,7 @@
  */
 import spriteText from '../assets/stamps/glyphs.svg?raw';
 import { courierTheme } from '../sim/round';
-import { comboDefs, getStampDef, pageCost, STYLE_BONUS, STYLE_CAPSTONE, styleOf, synergyDefs, type ComboDef, type StampDef, type SynergyDef } from '../sim/stamps';
+import { comboDefs, getStampDef, pageCost, styleCount, styleOf, subclassOf, SUBCLASS_RANKS, synergyDefs, type StyleDef, type ComboDef, type StampDef, type SynergyDef } from '../sim/stamps';
 
 /** The glyph ids the sprite holds (`g-<id>` symbols). */
 export const GLYPHS: ReadonlySet<string> = new Set([...spriteText.matchAll(/<symbol id="g-([\w-]+)"/g)].map((m) => m[1]!));
@@ -170,15 +170,26 @@ export function styleTag(id: string): string {
 }
 
 /**
- * M22 play-test: what taking this Stamp does to its style, on the card: its count towards the bonus, or, for the
- * Stamp that turns the style on, the bonus and the cost spelled out (so Send going off is never a surprise).
+ * M23: what taking this Stamp means for its subclass, on the card: progress towards converting (generalist),
+ * dormant (converted to the other one), or the next rank (converted to this one).
  */
 export function styleNote(id: string, owned: readonly string[]): string {
   const st = styleOf(id);
-  if (!st) return '';
-  const n = owned.filter((x) => styleOf(x) === st).length + 1;
-  const text = n < STYLE_BONUS ? `${st.name} ${n}/${STYLE_BONUS}`
-    : n === STYLE_BONUS ? `Turns on <b>${st.name}</b>: ${st.bonus?.blurb ?? ''}${st.cost ? ` <span class="bad">Cost: ${st.cost.blurb}</span>` : ''}`
-    : n === STYLE_CAPSTONE && st.capstone ? `<b>${st.name}</b> capstone: ${st.capstone.blurb}` : '';
-  return text ? `<div class="style-note" style="--style:${st.color}">${text}</div>` : '';
+  if (!st || getStampDef(id).subclass) return '';
+  const sub = subclassOf(owned);
+  const n = styleCount(owned, st) + 1;
+  const [r1, r2, r3] = SUBCLASS_RANKS;
+  let text: string;
+  if (sub && sub !== st) text = `<span class="bad">Dormant while you are a ${sub.name}</span>`;
+  else if (sub) text = n === r2 && st.capstone ? `<b>${st.name} rank II:</b> ${st.capstone.blurb}` : n === r3 && st.mastery ? `<b>${st.name} rank III:</b> ${st.mastery.blurb}` : `${st.name} ${n}`;
+  else text = n < r1 ? `${st.name} ${n}/${r1}` : `${st.name} ${n}: you can convert`;
+  return `<div class="style-note" style="--style:${st.color}">${text}</div>`;
+}
+
+/** M23: what converting to a subclass gives and takes, and which of the courier's Stamps would sleep. */
+export function subclassTerms(def: StyleDef, owned: readonly string[]): string {
+  const asleep = [...new Set(owned)].filter((id) => { const d = getStampDef(id); return d.courier === def.courier && d.style && d.style !== def.id && !d.subclass; });
+  const ranks = [def.bonus, def.capstone, def.mastery].map((p, i) => p ? `<div><b>Rank ${'I'.repeat(i + 1)}</b> (${SUBCLASS_RANKS[i]}): ${p.blurb}</div>` : '').join('');
+  return `<div class="terms"><div class="gain">${ranks}</div>${def.cost ? `<div class="lose bad"><b>Lose:</b> ${def.cost.blurb}</div>` : ''}`
+    + `${asleep.length ? `<div class="asleep muted"><b>Goes dormant:</b> ${asleep.map((id) => getStampDef(id).name).join(', ')}</div>` : ''}</div>`;
 }

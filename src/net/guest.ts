@@ -142,6 +142,7 @@ export class GuestSession implements Session {
         else if (e.type === 'sunset') this.ended = true;
         else if (e.type === 'shared') this.shared.push(e.stampId);
         else if (e.type === 'draft' && e.playerId === this.localId) this.drafts.push({ round: e.round, offers: [...e.offers] });
+        else if (e.type === 'skip' && e.playerId === this.localId) this.drafts.shift();
         else if (e.type === 'stamp') {
           const list = this.stamps.get(e.playerId) ?? [];
           if (!list.includes(e.stampId)) list.push(e.stampId);
@@ -172,7 +173,7 @@ export class GuestSession implements Session {
     if (this.phase !== 'playing' || !this.predictor || this.hostId === null || !this.plan) return;
     const seq = ++this.seq;
     const frame = { ...sample(seq), tick: seq };
-    const locked = this.lastSelf?.scene != null || (this.lastSelf?.ride ?? 0) > 0;
+    const locked = this.lastSelf?.scene != null || (this.lastSelf?.ride ?? 0) > 0 || (Boolean(this.plan?.round) && this.drafts.length > 0); // M23: a pick or an offer open (rounds)
     // Same movement rules as the host, from the latest snapshot (partner positions are one trip old).
     const latest = this.interp.latest;
     const perks = perksFor([...(this.stamps.get(this.localId) ?? []), ...this.shared], this.rank, this.profile.gear ?? []);

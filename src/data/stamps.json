@@ -1025,6 +1025,38 @@
       }
     },
     {
+      "id": "ronja_sub_a",
+      "name": "Rush",
+      "blurb": "Converted to Rush: Urgent mail, on time. Ronja takes the parcels nobody else wants.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "a",
+      "courier": "ronja",
+      "art": {
+        "glyph": "sub-ronja-a"
+      }
+    },
+    {
+      "id": "ronja_sub_b",
+      "name": "Postbag",
+      "blurb": "Converted to Postbag: A full satchel and a planned round.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "b",
+      "courier": "ronja",
+      "art": {
+        "glyph": "sub-ronja-b"
+      }
+    },
+    {
       "id": "ronja_signature",
       "name": "First-class",
       "blurb": "Every 3rd link of a chain gets +1 star (up to 3). Satchel holds 2, with a priority pouch: a due parcel in it never drifts and gets 15 s more. Street runs: deliveries in one district within 10 s of each other give +1 Warmth each after the first. Post slot: a letter or small parcel thrown into its recipient's letterbox from up to 4 m is delivered, if they are home.",
@@ -1759,6 +1791,38 @@
       }
     },
     {
+      "id": "kai_sub_a",
+      "name": "Sharpshooter",
+      "blurb": "Converted to Sharpshooter: Far, precise and flashy.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "a",
+      "courier": "kai",
+      "art": {
+        "glyph": "sub-kai-a"
+      }
+    },
+    {
+      "id": "kai_sub_b",
+      "name": "Strongarm",
+      "blurb": "Converted to Strongarm: Short, heavy and fast.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "sub-kai-b"
+      }
+    },
+    {
       "id": "good_boy",
       "name": "Good Boy",
       "blurb": "Pets trot 30% faster.",
@@ -2162,6 +2226,38 @@
       "courier": "wilma",
       "art": {
         "glyph": "shepherds_crook"
+      }
+    },
+    {
+      "id": "wilma_sub_a",
+      "name": "Dispatcher",
+      "blurb": "Converted to Dispatcher: A fleet of pets sent all over town.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "a",
+      "courier": "wilma",
+      "art": {
+        "glyph": "sub-wilma-a"
+      }
+    },
+    {
+      "id": "wilma_sub_b",
+      "name": "Shepherd",
+      "blurb": "Converted to Shepherd: The whole herd walks with her.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "b",
+      "courier": "wilma",
+      "art": {
+        "glyph": "sub-wilma-b"
       }
     },
     {
@@ -2585,6 +2681,38 @@
       "courier": "bruno",
       "art": {
         "glyph": "clear_the_way"
+      }
+    },
+    {
+      "id": "bruno_sub_a",
+      "name": "Tower",
+      "blurb": "Converted to Tower: Many parcels, stacked high.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "a",
+      "courier": "bruno",
+      "art": {
+        "glyph": "sub-bruno-a"
+      }
+    },
+    {
+      "id": "bruno_sub_b",
+      "name": "Bulldozer",
+      "blurb": "Converted to Bulldozer: Straight lines through town.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "b",
+      "courier": "bruno",
+      "art": {
+        "glyph": "sub-bruno-b"
       }
     },
     {
@@ -3201,6 +3329,38 @@
       "courier": "siri",
       "art": {
         "glyph": "pacer"
+      }
+    },
+    {
+      "id": "siri_sub_a",
+      "name": "Sky Courier",
+      "blurb": "Converted to Sky Courier: Stay off the ground.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "a",
+      "courier": "siri",
+      "art": {
+        "glyph": "sub-siri-a"
+      }
+    },
+    {
+      "id": "siri_sub_b",
+      "name": "Sprinter",
+      "blurb": "Converted to Sprinter: On the ground, at speed, with a jump at the end.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "innate": true,
+      "subclass": true,
+      "effects": [],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "sub-siri-b"
       }
     },
     {

@@ -36,7 +36,7 @@ export function openStampDetail(key: string): void {
     const d = getStampDef(key);
     art = stampSvg(d, 180);
     title = d.name;
-    const kind = d.keepsake ? 'Keepsake' : d.skill ? 'Rank skill' : d.innate ? 'Signature' : `${d.rarity[0]!.toUpperCase()}${d.rarity.slice(1)}`;
+    const kind = d.keepsake ? 'Keepsake' : d.skill ? 'Rank skill' : d.subclass ? 'Subclass' : d.innate ? 'Signature' : `${d.rarity[0]!.toUpperCase()}${d.rarity.slice(1)}`;
     const pages = pageCost(d.id);
     lines = [
       `<span class="kind">${kind}</span>${d.courier ? ` · <b class="own-name">${esc(courierTheme(d.courier).name)}'s</b>` : ''}${pages ? ` · ${pages} page${pages === 1 ? '' : 's'}` : ''}${d.heart ? ' · heart Stamp' : ''}`,

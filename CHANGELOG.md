@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-11 — M23a Subclasses, PR 1: the subclass system
+- **Generalist or subclass:**
+  - Each courier's two M22 styles are now subclasses. Their parts no longer turn on by themselves at 3 Stamps.
+  - Every courier starts each round as a **generalist**:
+    - every Stamp works;
+    - the courier set applies (Postmistress, Golden Arm and the rest).
+- **Converting:**
+  - With 3 Stamps of a subclass, the game **offers to convert**. The card lists:
+    - the ranks (I at 3 Stamps, II at 5, III at 7, where a subclass has one);
+    - what you lose (the old style cost);
+    - which of your Stamps go dormant.
+  - *Not now* pays nothing. The offer comes back with the next Stamp of that subclass, and at the start of each day.
+  - The shop has the same choice, in a new panel above the Stamp book.
+- **Converted:**
+  - The other subclass's Stamps are **dormant**: greyed out and struck through, and they give nothing.
+  - The ranks replace the courier set.
+  - Conversion is stored as a subclass badge in the Stamp book. Saves and online play carry it, so no save migration is needed.
+- **Back to generalist:** removing, selling or trading Stamps until fewer than 3 of the subclass remain. The shop's Remove button warns first.
+- **Pausing (rounds):**
+  - In solo, the day waits while a Stamp pick or a subclass offer is open, and the courier stands still. This is the same pause as dialogues.
+  - In co-op the day runs on, but the chooser stands still and their chain and the drift of what they carry wait.
+- **Protocol 17.**
+- **Fixed:** a guest's skipped Stamp offer now leaves their screen.
+- **Tests:** new `m23-subclass.test.ts` (8 tests). M22's style tests now convert first. The e2e gallery has 160 Stamps (10 subclass badges).
+
 ## 2026-12-10 — M22 Courier play styles, PR 6: play-test changes for Siri and Wilma
 - **Sprinter (Siri) is faster and has more Stamps:**
   - Running Start's momentum now goes to +40%, not +20%.

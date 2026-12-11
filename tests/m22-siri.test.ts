@@ -163,7 +163,7 @@ describe('M22 PR 5: Siri in town', () => {
   beforeAll(async () => { await initPhysics(); });
 
   it('Running Start, Second Gear and Sprinter\'s style parts', () => {
-    const b = roundPerks('siri', ['running_start', 'hurdler', 'long_jump'], []);
+    const b = roundPerks('siri', ['siri_sub_b', 'running_start', 'hurdler', 'long_jump'], []); // M23: converted
     expect([b.stride, b.runningDrop]).toEqual([1, 1]);
     expect(b.strideWalk).toBeCloseTo(0.5); // +40%, and the bonus's +10%
     expect(b.strideFill).toBeCloseTo(2); // the bonus

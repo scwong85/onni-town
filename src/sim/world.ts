@@ -22,7 +22,7 @@ import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE
 import { createPlayer, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import { hashSeed } from './stamps';
-import { drawStamps, keepsakeDefs, LEGENDARY_CHANCE, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
+import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
 import { CHALLENGE_DISTANCE, CHALLENGE_HEIGHT, getHappening, getSnack, letterSpots, POCKETS, type HappeningId, type PlannedHappening } from './surprises';
@@ -398,8 +398,9 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       else pickStamp(s, p, picked);
     }
     if (playing && skip && !choosing && p.courier && p.drafts.length) {
-      p.drafts.shift();
-      s.events.push({ tick: s.tick, type: 'skip', playerId: p.id, coins: SKIP_COINS });
+      // M23: "Not now" on a subclass offer pays nothing.
+      const coins = isSubclassOffer(p.drafts.shift()!) ? 0 : SKIP_COINS;
+      s.events.push({ tick: s.tick, type: 'skip', playerId: p.id, coins });
     } else if (playing && skip && !choosing && p.courier) eatSnack(s, p, 0); // D-pad down with no offer: the first pocket
     if (playing && snack && !p.scene) eatSnack(s, p, raw.target ?? 0);
     if (playing && send && !p.scene && p.perks.petSend && !p.perks.noSend) sendPet(s, p);
@@ -408,8 +409,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       const slots = s.pets.filter((q) => q.owner === p.id).map((q) => q.slot).sort((a, b) => a - b);
       if (slots.length) { p.lead = slots[(slots.indexOf(p.lead) + 1) % slots.length]!; s.events.push({ tick: s.tick, type: 'lead', playerId: p.id, slot: p.lead }); }
     }
+    // M23: on a break (a pick or an offer open, co-op), her chain waits.
+    if (onBreak(s, p) && p.chainEnds >= 0 && s.tick <= p.chainEnds) p.chainEnds += 1;
     // Never Land (M22 Siri): the chain doesn't run down while she is in the air.
-    if (p.perks.neverLand && p.chainEnds >= 0 && s.tick <= p.chainEnds && !p.grounded && p.ride <= 0) p.chainEnds += 1;
+    else if (p.perks.neverLand && p.chainEnds >= 0 && s.tick <= p.chainEnds && !p.grounded && p.ride <= 0) p.chainEnds += 1;
     // Pacer (M22 play-test): nor while she runs at full momentum.
     else if (p.perks.pacer && p.chainEnds >= 0 && s.tick <= p.chainEnds && p.grounded && (p.stride ?? 0) >= 1) p.chainEnds += 1;
     // Courier Dogs (M22 Wilma): the chain doesn't run down while one of her pets is out on an errand.
@@ -426,7 +429,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       p.ride -= 1;
       if (p.ride === 0) arrive(world, p);
     }
-    const locked = !playing || p.scene !== null || p.ride > 0;
+    const locked = !playing || p.scene !== null || p.ride > 0 || onBreak(s, p);
     const active = s.players.filter((q) => q.active);
     const mods = movementMods(p, active, s.parcels, p.perks, world.env, level, s.plan?.drafts ? s.tick / TICK_RATE : undefined, now.folk);
     // M17b: coffee, and the downpour's wind under a glider.
@@ -596,7 +599,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const rain = raining && getParcelDef(parcel.defId).traits.includes('hot') ? 2 : 1;
     // Hot Potato (M18 Siri): nothing drifts while she is moving fast.
     // Hot Potato (M18 Siri): moving fast; Sprinter's capstone (M22): at full momentum.
-    const potato = (holder?.perks.hotPotato && Math.hypot(holder.vel.x, holder.vel.z) > 6.5) || (holder?.perks.strideKeep && holder.stride >= 1) ? 0 : 1;
+    const potato = (holder && onBreak(s, holder)) || (holder?.perks.hotPotato && Math.hypot(holder.vel.x, holder.vel.z) > 6.5) || (holder?.perks.strideKeep && holder.stride >= 1) ? 0 : 1;
     // Thermos Flask (M19b): nothing drifts in the hands.
     const flask = holder?.perks.flask && parcel.holder === holder.id && !parcel.bag && !parcel.pet ? 0 : 1;
     // The priority pouch (M22 Ronja): nothing drifts in it.
@@ -643,11 +646,19 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
   advanceClock(s);
 }
 
-/** Solo, and the courier is in a dialogue: the clock, the town and the mail all wait (co-op keeps running). */
-export const dialoguePause = (s: { players: readonly { active: boolean; scene: unknown }[] }): boolean => {
+/**
+ * Solo, and the courier is in a dialogue, or (M23) a Stamp pick or a subclass offer is open: the clock, the town and
+ * the mail all wait (co-op keeps running; the chooser is on a break instead).
+ */
+export const dialoguePause = (s: { plan?: { round?: unknown } | null; players: readonly { active: boolean; scene: unknown; drafts?: readonly unknown[] }[] }): boolean => {
   const active = s.players.filter((p) => p.active);
-  return active.length === 1 && active[0]!.scene !== null;
+  return active.length === 1 && (active[0]!.scene !== null || Boolean(s.plan?.round && (active[0]!.drafts?.length ?? 0) > 0));
 };
+/**
+ * M23: in a round, a courier with a pick or an offer open stands still; in co-op their chain and parcels wait for
+ * them. (The old free days keep their drafts open while you play.)
+ */
+export const onBreak = (s: { plan?: { round?: unknown } | null }, p: { drafts: readonly unknown[] }): boolean => Boolean(s.plan?.round) && p.drafts.length > 0;
 
 const CATCH_BUFFER = 0.25;
 /** Seagull raid: seconds a parcel may lie around before a gull takes it. */
@@ -1922,6 +1933,20 @@ function pickStamp(s: WorldState, p: PlayerState, index: number): void {
   if (p.courier || (!p.stamps.includes(id) && !s.shared.includes(id))) p.stamps.push(id);
   refreshPerks(s, p);
   s.events.push({ tick: s.tick, type: 'stamp', playerId: p.id, stampId: id });
+  // M23: a subclass Stamp that makes 3 (or more) brings the offer to convert (again, after a "Not now").
+  if (p.courier && styleOf(id) && !getStampDef(id).subclass) offerSubclass(s, p);
+}
+
+/** M23: a subclass offer is a draft of badges: pick one to convert, Skip for "Not now". */
+export const isSubclassOffer = (d: { offers: readonly string[] }): boolean => d.offers.length > 0 && d.offers.every((id) => getStampDef(id).subclass);
+
+/** M23: offer a generalist the subclasses they hold 3+ Stamps of (once at a time). */
+export function offerSubclass(s: WorldState, p: PlayerState): void {
+  if (!p.courier || !s.plan?.round || s.day.phase !== 'playing' || p.drafts.some(isSubclassOffer)) return;
+  const offers = convertible(p.stamps).filter((d) => d.courier === p.courier).map((d) => subclassBadge(d.courier, d.id));
+  if (!offers.length) return;
+  p.drafts.push({ round: -1, offers });
+  s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round: -1, offers });
 }
 
 function advanceClock(s: WorldState): void {
@@ -1996,6 +2021,7 @@ export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: num
   applyRound(p, info);
   refreshPerks(s, p);
   if (s.plan.drafts && s.draftRound > 0 && s.day.phase === 'playing') offerTo(s, p, s.draftRound - 1);
+  offerSubclass(s, p);
   return id;
 }
 
@@ -2038,6 +2064,8 @@ export function setCourier(world: World, id: number, info: CourierInfo): void {
   if (info.questsDone) p.questsDone = [...info.questsDone];
   applyRound(p, info);
   refreshPerks(world.state, p);
+  // M23: a generalist who could convert is asked at the start of the day.
+  if (info.stamps) offerSubclass(world.state, p);
 }
 
 /** Remove a player: any parcel they carried drops where they stood. */
