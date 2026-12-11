@@ -9,9 +9,11 @@ import { getParcelDef, parcelDefs } from '../src/sim/content';
 import { planDay } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
-import { daySeed, newRun, ROUND, roundPlanOptions } from '../src/sim/round';
+import { daySeed, newRun, ROUND, roundPlanOptions, settleDay } from '../src/sim/round';
 import { roundPerks, roundPool } from '../src/sim/stamps';
-import { chainWindowOf, createWorld, heelSpot, HERD, herdOrder, jobOf, setCourier, teleportPlayer, TICK_RATE, type World } from '../src/sim/world';
+import { npcDefs } from '../src/sim/content';
+import { dayFraction } from '../src/sim/day';
+import { chainWindowOf, createWorld, dialoguePause, heelSpot, HERD, herdOrder, isOut, jobOf, KENNEL, PICKUP, setCourier, teleportPlayer, TICK_RATE, type World } from '../src/sim/world';
 import { decodeSnapshot, encodeSnapshot, type Snapshot } from '../src/net/protocol';
 import { tickAs } from './bots';
 
@@ -230,5 +232,174 @@ describe('M23c Shepherd: protocol', () => {
     w.state.players[0]!.formation = 2;
     const snap = { tick: 1, players: [{ id: 0, ack: 0, pos: { x: 0, y: 0, z: 0 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'grounded', grounded: true, jumpHeldPrev: false, coyote: 0, jumpBuffer: 0, scene: null, boosting: false, throwCharge: 0, airJumpUsed: false, dashUsed: false, dashHeldPrev: false, dashTime: 0, wallTime: 0, wallNx: 0, wallNz: 0, formation: 2 }], parcels: [], pets: [], broken: [] } as unknown as Snapshot;
     expect(decodeSnapshot(encodeSnapshot(snap)).players[0]!.formation).toBe(2);
+  });
+});
+
+// ---- M23c PR 2: Dispatcher --------------------------------------------------------------------------------------
+const DISPATCH = ['wilma_sub_a', 'good_boy', 'adoption_day', 'long_leash'];
+const DISPATCH5 = [...DISPATCH, 'whistle_stop', 'recall_whistle'];
+const DISPATCH7 = [...DISPATCH5, 'relay', 'treat_pouch'];
+const openBoard = (w: World) => { for (let i = 0; i < 0.4 * TICK_RATE; i++) tickAs(w, 0, { buttons: Button.SEND }); tickAs(w, 0); };
+const pickSender = (w: World, id: string) => { tickAs(w, 0, { buttons: Button.SEND, target: npcDefs.findIndex((n) => n.id === id) }); tickAs(w, 0); };
+/** A light parcel waiting with its sender, the sender's spot moved `dx` m from her, its recipient `rx` m further. */
+const waitingAt = (w: World, dx: number, rx = 6) => {
+  const p = w.state.players[0]!;
+  const q = w.state.parcels.find((x) => !x.delivered && w.state.plan.parcels[x.uid]?.senderId && getParcelDef(x.defId).size !== 'duo')!;
+  const sender = w.state.plan.parcels[q.uid]!.senderId!;
+  for (const o of w.state.parcels) if (o !== q && w.state.plan.parcels[o.uid]?.senderId === sender) o.withSender = false;
+  q.defId = lightId(); q.withSender = true; q.holder = null; q.pet = false; q.condition = 1; q.temperature = 0.5;
+  delete w.state.plan.parcels[q.uid]!.due;
+  const sx = p.pos.x + dx, sz = p.pos.z;
+  w.level = { ...w.level, npcs: w.level.npcs.map((n) => (n.id === sender ? { ...n, pos: [sx, 0, sz] as [number, number, number], yaw: 0 } : n.id === q.recipientId ? { ...n, pos: [sx + rx, 0, sz] as [number, number, number], yaw: 0 } : n)) };
+  q.pos = { x: sx, y: p.pos.y - CAPSULE_CENTER_Y, z: sz - 0.6 };
+  return { q, sender };
+};
+
+describe('M23c Dispatcher: ranks and restriction', () => {
+  it('rank I: the board, 1 more pet, quicker errands; no pet jobs; rank II home fast; rank III Busy Kennel', () => {
+    const k = roundPerks('wilma', ['wilma_signature', ...DISPATCH], []);
+    expect([k.dispatch, k.noPetJobs, k.ownTip]).toEqual([1, 1, 1]);
+    expect(k.petSlots - roundPerks('wilma', ['wilma_signature', ...DISPATCH.slice(1)], []).petSlots).toBe(1);
+    expect(k.petSpeed).toBeGreaterThan(1.15); // the style's 15% and Good Boy's
+    expect(roundPerks('wilma', ['wilma_signature', ...DISPATCH5], []).errandFast).toBe(1);
+    expect(roundPerks('wilma', ['wilma_signature', ...DISPATCH7], []).busyKennel).toBe(1);
+  });
+
+  it('no pet jobs at heel', async () => {
+    const w = await wilma(DISPATCH, ['corgi', 'pelican']);
+    expect(jobOf(w.state, w.state.players[0]!, 'corgi')).toBe(0);
+    const gen = await wilma(['good_boy', 'adoption_day', 'long_leash'], ['corgi', 'pelican']);
+    expect(jobOf(gen.state, gen.state.players[0]!, 'corgi')).toBeGreaterThan(0);
+  });
+
+  it('the new Stamps are Dispatcher\'s', () => {
+    const all = ['kennel_club', 'night_shift', 'head_office'];
+    const pool = (stamps: string[]) => roundPool('wilma', all, roundPerks('wilma', ['wilma_signature', ...stamps], [])).map((d) => d.id);
+    expect(pool(DISPATCH)).toEqual(expect.arrayContaining(all));
+    expect(pool(['good_boy'])).not.toContain('head_office');
+  });
+});
+
+describe('M23c Dispatcher: the Dispatch board', () => {
+  it('a hold of Send opens it, and solo the day waits; Send alone closes it', async () => {
+    const w = await wilma(DISPATCH);
+    stand(w);
+    const p = w.state.players[0]!;
+    openBoard(w);
+    expect(p.board).toBe(true);
+    expect(dialoguePause(w.state)).toBe(true);
+    const tick = w.state.tick;
+    wait(w, 1);
+    expect(w.state.tick).toBe(tick);
+    tickAs(w, 0, { buttons: Button.SEND }); tickAs(w, 0);
+    expect(p.board).toBe(false);
+    wait(w, 1);
+    expect(w.state.tick).toBeGreaterThan(tick);
+  });
+
+  it('a tap still sends the pet with the parcel in her hands', async () => {
+    const w = await wilma(DISPATCH);
+    stand(w);
+    const q = onPet(w, 0);
+    q.pet = false; q.holder = 0;
+    tickAs(w, 0, { buttons: Button.SEND }); tickAs(w, 0);
+    expect(w.state.players[0]!.board).toBe(false);
+    expect(mine(w).some((x) => x.errand === q.uid)).toBe(true);
+  });
+
+  it('picking a sender sends the next idle pet: it takes their parcel and delivers it', async () => {
+    const w = await wilma(DISPATCH);
+    stand(w);
+    const { q, sender } = waitingAt(w, 8);
+    openBoard(w);
+    pickSender(w, sender);
+    const pet = mine(w).find((x) => x.errand === PICKUP)!;
+    expect(pet.job).toBe(sender);
+    expect(w.state.events.some((e) => e.type === 'dispatch' && e.senderId === sender)).toBe(true);
+    // Nothing left for a second pet at that sender.
+    pickSender(w, sender);
+    expect(mine(w).filter((x) => x.errand === PICKUP)).toHaveLength(1);
+    tickAs(w, 0, { buttons: Button.SEND }); tickAs(w, 0); // close the board
+    for (let i = 0; i < 40 * TICK_RATE && !q.delivered; i++) tickAs(w, 0);
+    expect(q.delivered).toBe(true);
+    expect(w.state.deliveries.find((d) => d.parcelUid === q.uid)!.via).toBe('pet');
+  });
+});
+
+describe('M23c Dispatcher: rank III and the Stamps', () => {
+  it('Busy Kennel: with 3 pets out, her own deliveries get +1 star', async () => {
+    const stars = async (out: boolean) => {
+      const w = await wilma(DISPATCH7);
+      stand(w);
+      while (mine(w).length < 3) w.state.pets.push({ ...mine(w)[0]!, slot: mine(w).length, pos: { ...mine(w)[0]!.pos } });
+      if (out) for (const pet of mine(w)) { pet.errand = PICKUP; pet.job = 'nobody'; }
+      const q = onPet(w, 0);
+      q.pet = false; q.holder = 0; q.condition = 0.55;
+      const p = w.state.players[0]!;
+      w.level = { ...w.level, npcs: w.level.npcs.map((n) => (n.id === q.recipientId ? { ...n, pos: [p.pos.x, 0, p.pos.z - 1.2] as [number, number, number], yaw: 0 } : n)) };
+      // Keep the pets out while she hands it over (no sender called "nobody": they'd come home).
+      tickAs(w, 0, { buttons: Button.INTERACT });
+      if (out) for (const pet of mine(w)) { pet.errand = PICKUP; pet.job = 'nobody'; }
+      tickAs(w, 0);
+      return w.state.deliveries.find((d) => d.parcelUid === q.uid)!.stars;
+    };
+    const home = await stars(false);
+    expect(home).toBeLessThan(3);
+    expect(await stars(true)).toBe(home + 1);
+  });
+
+  it('Kennel Club: errands 20% quicker while 2 or more pets are out', async () => {
+    const pace = async (stamps: string[]) => {
+      const w = await wilma(stamps);
+      stand(w);
+      const { sender } = waitingAt(w, 30);
+      const [a, b] = mine(w);
+      a!.errand = PICKUP; a!.job = sender;
+      b!.errand = PICKUP; b!.job = 'nobody';
+      tickAs(w, 0);
+      return Math.hypot(a!.vel.x, a!.vel.z);
+    };
+    expect((await pace([...DISPATCH, 'kennel_club'])) / (await pace(DISPATCH))).toBeCloseTo(KENNEL.clubPace, 2);
+  });
+
+  it('Night Shift: sunset waits up to 10 s while a pet is out', async () => {
+    const ends = async (stamps: string[]) => {
+      const w = await wilma(stamps);
+      stand(w);
+      w.state.tick = Math.ceil(w.state.day.dayLength * TICK_RATE) - 2;
+      const pet = mine(w)[0]!;
+      const { sender } = waitingAt(w, 200);
+      pet.errand = PICKUP; pet.job = sender;
+      let t = 0;
+      while (w.state.day.phase === 'playing' && t < 30 * TICK_RATE) { tickAs(w, 0); t++; }
+      expect(dayFraction(w.state.tick, w.state.day.dayLength)).toBe(1);
+      return t / TICK_RATE;
+    };
+    expect(await ends(DISPATCH)).toBeLessThan(1);
+    const night = await ends([...DISPATCH, 'night_shift']);
+    expect(night).toBeGreaterThan(KENNEL.nightSecs - 1);
+    expect(night).toBeLessThan(KENNEL.nightSecs + 1);
+  });
+
+  it('Head Office: every 5 errands today heal 1 Goodwill', () => {
+    const heal = (stamps: string[]) => {
+      const run = { ...newRun(11, { goodwill: true, slots: true }, 'wilma'), dawnPick: undefined };
+      run.stamps = ['wilma_signature', ...stamps];
+      run.goodwill = 5;
+      settleDay(run, { warmth: 1000, coins: 0, broken: 0, threeStars: 0, leftover: [], errands: 11 });
+      return run.goodwill;
+    };
+    expect(heal([...DISPATCH, 'head_office']) - heal(DISPATCH)).toBe(2);
+  });
+
+  it('the board and the pets\' jobs travel to guests', async () => {
+    const snap = {
+      tick: 1, players: [{ id: 0, ack: 0, pos: { x: 0, y: 0, z: 0 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'grounded', grounded: true, jumpHeldPrev: false, coyote: 0, jumpBuffer: 0, scene: null, boosting: false, throwCharge: 0, airJumpUsed: false, dashUsed: false, dashHeldPrev: false, dashTime: 0, wallTime: 0, wallNx: 0, wallNz: 0, board: true }],
+      parcels: [], pets: [{ owner: 0, slot: 1, pos: { x: 0, y: 0, z: 0 }, facing: 0, moving: true, out: true, to: npcDefs[3]!.id }], broken: [],
+    } as unknown as Snapshot;
+    const back = decodeSnapshot(encodeSnapshot(snap));
+    expect(back.players[0]!.board).toBe(true);
+    expect(back.pets[0]).toMatchObject({ out: true, to: npcDefs[3]!.id, moving: true });
+    expect(isOut({ errand: PICKUP })).toBe(true);
   });
 });

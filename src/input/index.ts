@@ -30,11 +30,14 @@ export class InputManager {
   private returnUid: number | null = null;
   /** A Snack pocket to eat from (keys 5 / 6, the pocket buttons; M17b), latched until the next sample. */
   private snackPocket: number | null = null;
+  /** M23c Dispatch board: a sender picked (townsperson index), or -1 to close it; latched until the next sample. */
+  private dispatch: number | null = null;
   private touch: TouchControls | null = null;
 
   constructor(target: Window = window) {
     target.addEventListener('onni:button', (e) => { this.uiTapped |= Number((e as CustomEvent).detail) || 0; });
     target.addEventListener('onni:return', (e) => { const uid = Number((e as CustomEvent).detail); if (Number.isInteger(uid) && uid >= 0) this.returnUid = uid; });
+    target.addEventListener('onni:dispatch', (e) => { const i = Number((e as CustomEvent).detail); if (Number.isInteger(i) && i >= -1) this.dispatch = i; });
     target.addEventListener('onni:snack', (e) => { const i = Number((e as CustomEvent).detail); if (Number.isInteger(i) && i >= 0) this.snackPocket = i; });
     target.addEventListener('keydown', (e) => {
       if (e.repeat) return;
@@ -125,6 +128,10 @@ export class InputManager {
     const snack = this.snackPocket;
     this.snackPocket = null;
     if (snack !== null) return { tick, moveX: w.x, moveZ: w.z, buttons: buttons | Button.SNACK, target: snack };
+    // The Dispatch board (M23c): Send with the sender picked, or Send alone to close it.
+    const job = this.dispatch;
+    this.dispatch = null;
+    if (job !== null) return { tick, moveX: w.x, moveZ: w.z, buttons: buttons | Button.SEND, ...(job >= 0 ? { target: job } : {}) };
     return { tick, moveX: w.x, moveZ: w.z, buttons };
   }
 }

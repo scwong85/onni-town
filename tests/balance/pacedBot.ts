@@ -14,7 +14,8 @@ import { npcAt } from '../../src/sim/routines';
 import { daySeed, ROUND, roundPlanOptions, type RunState } from '../../src/sim/round';
 import { mulberry32 } from '../../src/sim/rng';
 import { getQuestDef } from '../../src/sim/quests';
-import { atHome, awaitingReply, createWorld, setCourier, slotsIn, teleportPlayer, TICK_RATE, type World } from '../../src/sim/world';
+import { atHome, awaitingReply, createWorld, dispatchable, idlePets, setCourier, slotsIn, teleportPlayer, TICK_RATE, type World } from '../../src/sim/world';
+import { npcDefs } from '../../src/sim/content';
 import { tickAs } from '../bots';
 
 export type Skill = 'strong' | 'typical' | 'weak';
@@ -180,7 +181,24 @@ export class PacedBot {
   }
 
   /** One trip: pick up a parcel (and more if there is room), then hand them all over. */
+  /** M23c Dispatcher: every idle pet goes to the nearest sender it can serve, from the Dispatch board. */
+  private dispatchAll(): void {
+    const s = this.w.state;
+    const idle = idlePets(s, 0).length;
+    if (!idle) return;
+    const me = this.me.pos;
+    const senders = [...new Set(s.parcels.filter((q) => !q.delivered && q.withSender && q.holder === null).map((q) => s.plan.parcels[q.uid]?.senderId).filter((x): x is string => Boolean(x)))]
+      .filter((id) => dispatchable(s, id).length > 0)
+      .sort((a, b) => dist(me, this.recipientPos(a)) - dist(me, this.recipientPos(b)));
+    if (!senders.length) return;
+    for (let i = 0; i < 0.35 * TICK_RATE && !this.me.board; i++) tickAs(this.w, 0, { buttons: Button.SEND });
+    tickAs(this.w, 0);
+    for (const id of senders.slice(0, idle)) { tickAs(this.w, 0, { buttons: Button.SEND, target: npcDefs.findIndex((n) => n.id === id) }); tickAs(this.w, 0); }
+    if (this.me.board) this.press(Button.SEND);
+  }
+
   trip(): boolean {
+    if (this.me.perks.dispatch > 0) this.dispatchAll();
     const s = this.w.state;
     const list = this.waiting();
     this.stats.peakWaiting = Math.max(this.stats.peakWaiting, list.length);

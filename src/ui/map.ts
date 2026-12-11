@@ -1,8 +1,9 @@
-import { getNpcDef, shopDefs } from '../sim/content';
+import { getNpcDef, getPetDef, npcDefs, shopDefs } from '../sim/content';
 import { TICK_RATE } from '../sim/constants';
 import { level } from '../sim/level';
 import type { ViewState } from '../sim/view';
-import { perksOf, townNow } from '../sim/world';
+import { petTakes } from '../sim/parcels';
+import { dispatchable, idlePets, perksOf, townNow } from '../sim/world';
 import type { QuestMark, VisitSpot } from './quests';
 
 /** World areas the map can show (x0, z0, x1, z1): the town, or Fog Point and the coast road (M15). */
@@ -32,23 +33,63 @@ export class MapPanel {
   private base = document.createElement('canvas');
   private open = false;
   private baseKey = '';
+  /** M23c Dispatcher: the map as the Dispatch board (sender pins to pick, the pets' jobs). */
+  private boarding = false;
+  private head!: HTMLElement;
+  private list = document.createElement('div');
+  private listKey = '';
+  private pins: { id: string; x: number; z: number; ok: boolean; n: number }[] = [];
 
   constructor() {
     this.root.id = 'map';
     this.root.className = 'ui';
     this.resize();
     this.root.innerHTML = '<div class="head"><b>🗺 Map</b><span class="muted">M / Back to close</span></div>';
+    this.head = this.root.querySelector('.head')!;
     this.root.append(this.canvas);
+    this.list.className = 'board-list';
+    this.list.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sender]');
+      if (b) MapPanel.pick(b.dataset.sender!);
+      else if ((e.target as HTMLElement).closest('[data-close]')) MapPanel.closeBoard();
+    });
+    this.root.append(this.list);
+    this.head.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-close]')) { e.stopPropagation(); MapPanel.closeBoard(); } });
+    // A tap or click on a sender's pin picks it.
+    this.canvas.addEventListener('click', (e) => {
+      if (!this.boarding) return;
+      e.stopPropagation();
+      const r = this.canvas.getBoundingClientRect();
+      const cx = ((e.clientX - r.left) / r.width) * this.canvas.width, cz = ((e.clientY - r.top) / r.height) * this.canvas.height;
+      const hit = this.pins.filter((p) => p.ok).map((p) => ({ p, d: Math.hypot(px(p.x) - cx, pz(p.z) - cz) })).sort((a, b) => a.d - b.d)[0];
+      if (hit && hit.d < 40) MapPanel.pick(hit.p.id);
+    });
     const legend = document.createElement('div');
     legend.className = 'legend muted';
     legend.innerHTML = '<span><i class="dot you"></i>You</span><span><i class="dot friend"></i>Friends</span><span><b class="star">★</b> Your parcel goes here</span><span><b class="qmark">!</b> Has a quest</span><span>🔒 Not open yet</span>';
     this.root.append(legend);
     document.body.append(this.root);
     window.addEventListener('keydown', (e) => {
-      if (e.code !== 'KeyM' || e.repeat || (e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if (e.code !== 'KeyM' || e.repeat || (e.target as HTMLElement)?.tagName === 'INPUT' || this.boarding) return;
       this.toggle();
     });
-    this.root.addEventListener('click', () => this.toggle(false));
+    this.root.addEventListener('click', () => { if (!this.boarding) this.toggle(false); });
+  }
+
+  /** M23c: send the sim a pick from the board (the sender's townsperson index), or close it. */
+  static pick(senderId: string): void { window.dispatchEvent(new CustomEvent('onni:dispatch', { detail: npcDefs.findIndex((n) => n.id === senderId) })); }
+  static closeBoard(): void { window.dispatchEvent(new CustomEvent('onni:dispatch', { detail: -1 })); }
+  get isBoard(): boolean { return this.boarding; }
+
+  /** Show the map as the Dispatch board while the sim has it open for this courier. */
+  setBoard(on: boolean): void {
+    if (on === this.boarding) return;
+    this.boarding = on;
+    this.listKey = '';
+    this.root.classList.toggle('board', on);
+    this.head.innerHTML = on ? '<b>🐾 Dispatch board</b><span class="muted">pick a sender</span><button data-close="1">Close</button>' : '<b>🗺 Map</b><span class="muted">M / Back to close</span>';
+    this.toggle(on);
   }
 
   get isOpen(): boolean { return this.open; }
@@ -191,5 +232,47 @@ export class MapPanel {
       g.beginPath(); g.arc(px(pl.pos.x), pz(pl.pos.z), me ? 8 : 6, 0, Math.PI * 2); g.fill(); g.stroke();
       if (me) { g.font = 'bold 14px sans-serif'; g.fillStyle = '#33415c'; g.fillText('You', px(pl.pos.x), pz(pl.pos.z) - 12); }
     }
+    if (this.boarding) this.drawBoard(g, state, localId, now);
+  }
+
+  /** M23c Dispatch board: every waiting sender pinned (greyed if no idle pet can take their mail), the pets' routes. */
+  private drawBoard(g: CanvasRenderingContext2D, state: ViewState, localId: number, now: ReturnType<typeof townNow>): void {
+    if (!state.plan) return;
+    const idle = idlePets(state, localId);
+    const senders = [...new Set(state.parcels.filter((q) => !q.delivered && q.withSender && q.holder === null && !q.pet).map((q) => state.plan!.parcels[q.uid]?.senderId).filter((x): x is string => Boolean(x)))];
+    const me = state.players.find((p) => p.id === localId);
+    this.pins = senders.map((id) => {
+      const left = dispatchable(state as Parameters<typeof dispatchable>[0], id);
+      const at = now.posOf(id);
+      return { id, x: at.x, z: at.z, n: left.length, ok: left.length > 0 && idle.some((pet) => left.some((q) => petTakes(q.defId, Boolean(getPetDef(pet.kind).duo)))) };
+    }).filter((p) => p.n > 0 || (state.pets ?? []).some((pet) => pet.owner === localId && pet.to === p.id))
+      .sort((a, b) => (me ? Math.hypot(a.x - me.pos.x, a.z - me.pos.z) - Math.hypot(b.x - me.pos.x, b.z - me.pos.z) : 0));
+    // The pets' routes: thin lines to where each is going.
+    g.save();
+    g.strokeStyle = '#c9932e'; g.lineWidth = 2; g.setLineDash([4, 4]);
+    for (const pet of state.pets ?? []) {
+      if (pet.owner !== localId || !pet.out || !pet.to) continue;
+      const at = now.posOf(pet.to);
+      g.beginPath(); g.moveTo(px(pet.pos.x), pz(pet.pos.z)); g.lineTo(px(at.x), pz(at.z)); g.stroke();
+      g.font = '16px sans-serif'; g.fillText('🐾', px(pet.pos.x), pz(pet.pos.z) + 5);
+    }
+    g.restore();
+    for (const pin of this.pins as { id: string; x: number; z: number; ok: boolean; n: number }[]) {
+      g.fillStyle = pin.ok ? '#c9932e' : '#9aa1ad'; g.strokeStyle = '#ffffff'; g.lineWidth = 3;
+      g.beginPath(); g.arc(px(pin.x), pz(pin.z), 13, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.font = 'bold 14px sans-serif'; g.fillStyle = '#fffaf2';
+      g.fillText(String(pin.n), px(pin.x), pz(pin.z) + 5);
+      g.fillStyle = '#33415c'; g.font = 'bold 13px sans-serif';
+      g.fillText(getNpcDef(pin.id).name, px(pin.x), pz(pin.z) + 30);
+    }
+    // The list (for a pad and for touch): nearest first.
+    const coming = (id: string) => (state.pets ?? []).filter((pet) => pet.owner === localId && pet.to === id).map((pet) => getPetDef(pet.kind).name).join(', ');
+    const key = JSON.stringify([this.pins.map((p) => [p.id, p.ok, p.n, coming(p.id)]), idle.length]);
+    if (key === this.listKey) return;
+    this.listKey = key;
+    const dist = (p: { x: number; z: number }) => (me ? `${Math.round(Math.hypot(p.x - me.pos.x, p.z - me.pos.z))} m` : '');
+    this.list.innerHTML = `<div class="muted">${idle.length ? `${idle.length} pet${idle.length > 1 ? 's' : ''} free` : 'Every pet is out'}</div>` +
+      this.pins.map((p) => `<button data-sender="${p.id}"${p.ok ? '' : ' disabled'}><b>${getNpcDef(p.id).name}</b> <span class="muted">${p.n} waiting · ${dist(p)}${coming(p.id) ? ` · 🐾 ${coming(p.id)}` : ''}</span></button>`).join('') +
+      '';
   }
 }

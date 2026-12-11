@@ -2349,6 +2349,75 @@
       }
     },
     {
+      "id": "kennel_club",
+      "name": "Kennel Club",
+      "blurb": "While 2 or more of your pets are out, they trot 20% faster.",
+      "rarity": "common",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "needs": "dispatch",
+      "effects": [
+        {
+          "stat": "kennelClub",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "wilma",
+      "art": {
+        "glyph": "kennel_club"
+      }
+    },
+    {
+      "id": "night_shift",
+      "name": "Night Shift",
+      "blurb": "Sunset waits up to 10 s while one of your pets is still out.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "needs": "petSend",
+      "effects": [
+        {
+          "stat": "nightShift",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "wilma",
+      "art": {
+        "glyph": "night_shift"
+      }
+    },
+    {
+      "id": "head_office",
+      "name": "Head Office",
+      "blurb": "Every 5 errands your pets finish today heal 1 Goodwill.",
+      "rarity": "rare",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "needs": "dispatch",
+      "effects": [
+        {
+          "stat": "headOffice",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "wilma",
+      "art": {
+        "glyph": "head_office"
+      }
+    },
+    {
       "id": "toss_to_the_lead",
       "name": "Toss to the Lead",
       "blurb": "Your lead pet hands over what it carries as it walks past the recipient (a Shepherd: +1 Warmth when it does).",
@@ -4761,11 +4830,21 @@
       "id": "a",
       "name": "Dispatcher",
       "color": "#c9932e",
-      "blurb": "A fleet of pets sent all over town.",
+      "blurb": "A fleet of pets sent all over town from the Dispatch board.",
       "starter": "good_boy",
       "bonus": {
-        "blurb": "Pets on errands trot 15% faster.",
+        "blurb": "The Dispatch board: hold Send to send idle pets to waiting senders; they pick up and deliver. 1 more pet, and pets on errands trot 15% faster.",
         "effects": [
+          {
+            "stat": "dispatch",
+            "op": "flag",
+            "value": 1
+          },
+          {
+            "stat": "petSlots",
+            "op": "add",
+            "value": 1
+          },
           {
             "stat": "petSpeed",
             "op": "mul",
@@ -4774,12 +4853,12 @@
         ]
       },
       "cost": {
-        "blurb": "Parcels you hand over yourself tip 25% less: your pets are the business.",
+        "blurb": "No pet jobs at heel: your pets are workers, not companions.",
         "effects": [
           {
-            "stat": "ownTip",
-            "op": "mul",
-            "value": 0.75
+            "stat": "noPetJobs",
+            "op": "flag",
+            "value": 1
           }
         ]
       },
@@ -4788,6 +4867,16 @@
         "effects": [
           {
             "stat": "errandFast",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "Busy Kennel: while 3 or more of your pets are out, your own deliveries get +1 star.",
+        "effects": [
+          {
+            "stat": "busyKennel",
             "op": "flag",
             "value": 1
           }

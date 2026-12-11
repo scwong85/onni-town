@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 23; // M23c: Shepherd's formation
+export const PROTOCOL_VERSION = 24; // M23c: Dispatch board, pets' jobs
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -101,6 +101,8 @@ export interface SnapPlayer {
   zone?: boolean;
   /** M23c Shepherd: the herd's formation (0 Line, 1 Fan, 2 Ring; 2 bits of the verbs byte, the rest for Bruno's verbs). */
   formation?: number;
+  /** M23c Dispatcher: the Dispatch board is open (flags bit 128). */
+  board?: boolean;
   /** M23a Siri: seconds left of the pull-out burst and of a power slide, and until the next slide (to 1/100 s). */
   burst?: number;
   slide?: number;
@@ -135,7 +137,8 @@ export interface SnapParcel {
   pos: Vec3;
 }
 
-export interface SnapPet { owner: number; slot: number; pos: Vec3; facing: number; moving: boolean }
+/** M23c: `out` while on an errand or a pickup; `to`: the townsperson it is going to (a sender, then the recipient). */
+export interface SnapPet { owner: number; slot: number; pos: Vec3; facing: number; moving: boolean; out?: boolean; to?: string }
 
 export interface Snapshot {
   tick: number;
@@ -164,7 +167,7 @@ const DASH_OFFSET = 0.3, DASH_SCALE = 400;
 const WALL_SCALE = 1000;
 const PARCEL_BYTES = 16;
 const SNAP_HEADER = 10;
-const PET_BYTES = 10;
+const PET_BYTES = 11;
 
 export function encodeSnapshot(s: Snapshot): ArrayBuffer {
   const broken = (s.broken ?? []).filter((i) => i >= 0 && i < 255).slice(0, 255);
@@ -184,7 +187,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     for (const n of [p.pos.x, p.pos.y, p.pos.z, p.vel.x, p.vel.y, p.vel.z]) { v.setInt16(o, q16(n)); o += 2; }
     const f = ((p.facing + Math.PI) / (2 * Math.PI)) % 1;
     v.setUint16(o, Math.round((f < 0 ? f + 1 : f) * 65535)); o += 2;
-    v.setUint8(o++, Math.max(0, MODES.indexOf(p.mode)) | (p.grounded ? 4 : 0) | (p.jumpHeldPrev ? 8 : 0) | (p.scene ? 16 : 0) | (p.boosting ? 32 : 0) | (p.zone ? 64 : 0));
+    v.setUint8(o++, Math.max(0, MODES.indexOf(p.mode)) | (p.grounded ? 4 : 0) | (p.jumpHeldPrev ? 8 : 0) | (p.scene ? 16 : 0) | (p.boosting ? 32 : 0) | (p.zone ? 64 : 0) | (p.board ? 128 : 0));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, p.throwCharge)) * 255));
     v.setUint8(o++, qTime(p.coyote));
     v.setUint8(o++, qTime(p.jumpBuffer));
@@ -224,7 +227,8 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     for (const n of [pet.pos.x, pet.pos.y, pet.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
     const f = ((pet.facing + Math.PI) / (2 * Math.PI)) % 1;
     v.setUint16(o, Math.round((f < 0 ? f + 1 : f) * 65535)); o += 2;
-    v.setUint8(o++, pet.moving ? 1 : 0);
+    v.setUint8(o++, (pet.moving ? 1 : 0) | (pet.out ? 2 : 0));
+    v.setUint8(o++, pet.to ? npcIndex(pet.to) + 1 : 0);
   }
   v.setUint8(o++, broken.length);
   for (const i of broken) v.setUint8(o++, i);
@@ -267,7 +271,7 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
       airJumpUsed: (f2 & 1) !== 0, dashUsed: (f2 & 2) !== 0, dashHeldPrev: (f2 & 8) !== 0, dashTime, wallTime,
       wallNx: Math.sin(wa), wallNz: Math.cos(wa),
       mode: f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
-      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, zone: (flags & 64) !== 0, burst, slide, slideCd, formation,
+      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, zone: (flags & 64) !== 0, board: (flags & 128) !== 0, burst, slide, slideCd, formation,
       scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount, ...(convo !== NO_CONVO ? { talk: { convo, about, choice: choice === 255 ? -1 : choice } } : {}) } : null,
     });
   }
@@ -293,7 +297,8 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const n: number[] = [];
     for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
     const facing = (v.getUint16(o) / 65535) * 2 * Math.PI - Math.PI; o += 2;
-    pets.push({ owner, slot, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, facing, moving: v.getUint8(o++) === 1 });
+    const pf = v.getUint8(o++), to = v.getUint8(o++);
+    pets.push({ owner, slot, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, facing, moving: (pf & 1) !== 0, ...(pf & 2 ? { out: true } : {}), ...(to ? { to: npcDefs[to - 1]?.id } : {}) });
   }
   const broken: number[] = [];
   const nb = o < buf.byteLength ? v.getUint8(o++) : 0;

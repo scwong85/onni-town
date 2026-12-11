@@ -199,7 +199,7 @@ async function boot() {
   const padNav = new PadNav([
     { root: () => document.querySelector<HTMLElement>('.ui.screen') },
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
-    { root: () => (map.isOpen ? map.el : null), close: () => map.toggle(false) },
+    { root: () => (map.isOpen ? map.el : null), close: () => (map.isBoard ? MapPanel.closeBoard() : map.toggle(false)) },
     { root: () => (shop.isOpen ? document.getElementById('shop') : null), close: () => shop.close() },
     { root: () => (questLog.isOpen ? document.getElementById('questlog') : null), close: () => questLog.toggle(false) },
   ], {
@@ -557,7 +557,9 @@ async function boot() {
       hud.marks = qv.marks;
       questMarks = qv;
     }
-    if (questFrame % 3 === 0) map.update(state, session.localId, questMarks.marks, questMarks.spots);
+    // M23c Dispatcher: the map is the Dispatch board while the sim has it open for this courier.
+    map.setBoard(Boolean(state.players.find((p) => p.id === session.localId)?.board));
+    if (questFrame % 3 === 0 || map.isBoard) map.update(state, session.localId, questMarks.marks, questMarks.spots);
     questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts) && (!state.plan?.round || Boolean(state.plan.favour)));
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
@@ -572,7 +574,7 @@ async function boot() {
     if (touchUi) {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
-      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), send: Boolean(k?.express) || Boolean(k?.route) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.formation ? 'herd' : 'paw' });
+      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), send: Boolean(k?.express) || Boolean(k?.route) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
     }
     renderer.setChainGlow(hud.chainFull);
     music.setSwell(hud.chainFull && state.day.phase === 'playing');

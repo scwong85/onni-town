@@ -6,7 +6,7 @@ import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
 import { getGear, heartStampsOf, isPetKind } from '../sim/content';
 import { getQuestDef, type QuestBook } from '../sim/quests';
-import { addPlayer, beginDay, breakables, createWorld, removePlayer, setCourier, setParcels, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
+import { addPlayer, beginDay, breakables, createWorld, isOut, petTarget, removePlayer, setCourier, setParcels, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
 import { InputQueue } from './inputQueue';
 import {
   decodeInputs, encodeSnapshot, isReliableMsg, packetKind, PROTOCOL_VERSION, SNAPSHOT_EVERY,
@@ -202,7 +202,7 @@ export class HostSession implements Session {
         jumpHeldPrev: p.jumpHeldPrev, coyote: p.coyote, jumpBuffer: p.jumpBuffer, scene: p.scene,
         boosting: p.boosting, throwCharge: p.throwCharge, airJumpUsed: p.airJumpUsed, wallTime: p.wallTime, wallNx: p.wallNx,
         wallNz: p.wallNz, dashTime: p.dashTime, dashUsed: p.dashUsed, dashHeldPrev: p.dashHeldPrev, ride: p.ride,
-        sway: p.sway, charge: p.charge, lead: p.lead, stride: p.stride, leap: p.leap, diving: p.diving, dashCount: p.dashCount, aiming: p.aimStart >= 0, streak: p.streak, zone: p.inZone, formation: p.formation, burst: p.burst, slide: p.slide, slideCd: p.slideCd,
+        sway: p.sway, charge: p.charge, lead: p.lead, stride: p.stride, leap: p.leap, diving: p.diving, dashCount: p.dashCount, aiming: p.aimStart >= 0, streak: p.streak, zone: p.inZone, formation: p.formation, board: p.board, burst: p.burst, slide: p.slide, slideCd: p.slideCd,
       })),
       // Delivered parcels drop out of snapshots after a moment (guests know them from the delivery events), so
       // the endless mail of M12 keeps snapshots small.
@@ -210,7 +210,7 @@ export class HostSession implements Session {
         uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, ...(c.bag ? { bag: true } : {}), ...(c.pouch ? { pouch: true } : {}), ...(c.stack ? { stack: true } : {}), ...(c.pet || c.bag ? { petOf: c.petOf ?? 0 } : {}), ...(c.pet && c.petSlot ? { petSlot: c.petSlot } : {}), cart: c.cart, withSender: c.withSender, condition: c.condition,
         temperature: c.temperature, pos: c.pos,
       })),
-      pets: s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 })),
+      pets: s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3, ...(isOut(pet) ? { out: true } : {}), ...(petTarget(s, pet) ? { to: petTarget(s, pet) } : {}) })),
       broken: breakables(this.world.level).flatMap((b, i) => (s.broken[b.breakable!] !== undefined ? [i] : [])),
     };
   }
@@ -224,7 +224,7 @@ export class HostSession implements Session {
       const a = this.prevPos.get(p.id) ?? p.pos;
       return { x: a.x + (p.pos.x - a.x) * alpha, y: a.y + (p.pos.y - a.y) * alpha, z: a.z + (p.pos.z - a.z) * alpha };
     });
-    const pets = s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, kind: pet.kind, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3 }));
+    const pets = s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, kind: pet.kind, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3, errand: pet.errand, ...(isOut(pet) ? { out: true } : {}), ...(petTarget(s, pet) ? { to: petTarget(s, pet) } : {}) }));
     const state: ViewState = {
       tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries, bonds: s.bonds,
       plan: this.started ? s.plan : null, shared: s.shared, pets, quests: questBookOf(this.world),

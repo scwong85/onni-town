@@ -173,7 +173,7 @@ export class GuestSession implements Session {
     if (this.phase !== 'playing' || !this.predictor || this.hostId === null || !this.plan) return;
     const seq = ++this.seq;
     const frame = { ...sample(seq), tick: seq };
-    const locked = this.lastSelf?.scene != null || (this.lastSelf?.ride ?? 0) > 0 || (Boolean(this.plan?.round) && this.drafts.length > 0); // M23: a pick or an offer open (rounds)
+    const locked = this.lastSelf?.scene != null || (this.lastSelf?.ride ?? 0) > 0 || Boolean(this.lastSelf?.board) || (Boolean(this.plan?.round) && this.drafts.length > 0); // M23: a pick or an offer open (rounds)
     // Same movement rules as the host, from the latest snapshot (partner positions are one trip old).
     const latest = this.interp.latest;
     const perks = perksFor([...(this.stamps.get(this.localId) ?? []), ...this.shared], this.rank, this.profile.gear ?? []);
@@ -233,7 +233,7 @@ export class GuestSession implements Session {
           facing: local && pr ? pr.state.facing : p.facing,
           mode: local && pr ? pr.state.mode : p.mode,
           scene: local ? (this.lastSelf?.scene ?? null) : p.scene,
-          boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, sway: p.sway ?? 0, charge: p.charge ?? 0, lead: p.lead ?? 0, stride: p.stride ?? 0, aimStart: p.aiming ? 0 : -1, streak: p.streak ?? 0, inZone: p.zone ?? false, formation: p.formation ?? 0, ...extra(p.id),
+          boosting: p.boosting, throwCharge: p.throwCharge, ride: p.ride ?? 0, sway: p.sway ?? 0, charge: p.charge ?? 0, lead: p.lead ?? 0, stride: p.stride ?? 0, aimStart: p.aiming ? 0 : -1, streak: p.streak ?? 0, inZone: p.zone ?? false, formation: p.formation ?? 0, board: p.board ?? false, ...extra(p.id),
         });
         positions.push(local && pr ? pr.renderPos(alpha) : p.pos);
       }
