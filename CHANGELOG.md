@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11 — Custom music
+- Seven custom tracks from the project owner replace the M16 music: town day, afternoon (`busy`), golden hour, festival, shop, Fog Point and night. Each is about 2 minutes, converted from MP3 to Ogg Vorbis (q4, 44.1 kHz stereo) with its metadata stripped.
+- The title screen and snow days keep their M16 tracks.
+- Golden hour's track is now 2 minutes long (it was a 30 s loop).
+- `CREDITS.md` updated.
+
 ## 2026-12-11 — Kai: Sharpshooter's rank III is now In the Zone
 - **In the Zone** replaces Ricochet: after a Perfect Long shot, Kai's next throw is a Perfect however he lets it go (full power, +1 star as Air Mail), with no time limit. The charge meter glows gold until he uses it.
   - Only a Perfect he earned (released while the Aim meter is gold) arms it, so an In the Zone throw doesn't chain into the next one.

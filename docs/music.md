@@ -104,6 +104,9 @@ The instruments differ (medieval lute and flute, chiptune-flavoured cozy, orches
 
 **Size:** re-encode to OGG at 96–128 kbps (about 1 MB a minute). The full set comes to about 15–20 MB.
 
+## 2026-12-11: custom tracks
+The project owner supplied seven custom tracks (town day, afternoon, golden hour, festival, shop, Fog Point, night). They replace the CC0 picks above for those situations; title and snow keep theirs. See `CREDITS.md`.
+
 ## A prompt for generated background music
 These prompts are for a text-to-music tool. They are written to give seamless loops in one consistent style, as a set.
 
