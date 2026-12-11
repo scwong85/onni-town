@@ -39,6 +39,8 @@ export const STRIDE = { minSpeed: 0.8, hardTurn: 5, leap: 1.5, dive: 18, thermal
 /** M23a Siri: the dive's pull-out burst (glide speed times `mul`, for `time` s); the power slide (`time` s, then `cooldown` s; speed times `mul`). */
 export const PULL_OUT = { mul: 1.5, time: 1 } as const;
 export const SLIDE = { time: 1, cooldown: 1.5, mul: 1.1 } as const;
+/** M23d Flow State: the power slide lasts this much longer, and momentum holds at least `FLOW_FLOOR` while she holds a direction. */
+export const FLOW_SLIDE = 1.5, FLOW_FLOOR = 0.5;
 
 /** Per-tick modifiers from carrying and boosting (computed by `carry.ts`; the same function runs on guests). */
 export interface MoveMods {
@@ -79,6 +81,8 @@ export interface MoveMods {
   /** M22 play-test (Sprinter): a hard turn keeps 3/4 (Cornering), a stop keeps half (Steady Pace), a ground dash fills it (Flying Start). */
   strideTurn?: boolean;
   strideStop?: boolean;
+  /** M23d Flow State: momentum doesn't drop below half while she holds a direction, and a power slide lasts 50% longer. */
+  flow?: boolean;
   dashStride?: boolean;
   /** M22 Siri: gale dashes per jump (Second Dash), dive (Sled held in the air), lift over a building while gliding (Thermals). */
   dashes: number;
@@ -338,7 +342,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   if (mods.dive && !p.grounded && !dashing && isDown(input, Button.SLED)) p.diving = true;
   // Power slide (M23a Sprinter): Sled at full momentum; it ends in the air or after its time.
   p.slide = Math.max(0, (p.slide ?? 0) - dt); p.slideCd = Math.max(0, (p.slideCd ?? 0) - dt);
-  if (mods.slide && p.grounded && !dashing && (p.stride ?? 0) >= 1 && p.slideCd <= 0 && isDown(input, Button.SLED)) { p.slide = SLIDE.time; p.slideCd = SLIDE.time + SLIDE.cooldown; }
+  if (mods.slide && p.grounded && !dashing && (p.stride ?? 0) >= 1 && p.slideCd <= 0 && isDown(input, Button.SLED)) { const t = SLIDE.time * (mods.flow ? FLOW_SLIDE : 1); p.slide = t; p.slideCd = t + SLIDE.cooldown; }
   if (!p.grounded) p.slide = 0;
   const sliding = p.slide > 0;
   const thermal = mods.thermal ?? 0;
@@ -450,7 +454,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
       // Steady Pace keeps half through a stop; Cornering keeps three quarters through a hard turn.
       if (!hasInput) p.stride = mods.strideStop ? Math.min(p.stride ?? 0, 0.5) : 0;
       else if (turn > STRIDE.hardTurn * dt) p.stride = mods.strideTurn ? Math.min(p.stride ?? 0, 0.75) : 0;
-      else if (slow && !mods.hurdler) p.stride = 0;
+      else if (slow && !mods.hurdler) p.stride = mods.flow ? Math.min(p.stride ?? 0, FLOW_FLOOR) : 0;
       else if (slow) { /* held */ }
       else p.stride = Math.min(mods.strideMax ?? 1, (p.stride ?? 0) + dt / mods.strideFill);
     }

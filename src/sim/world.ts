@@ -1870,6 +1870,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Around the Corner (M23d Sharpshooter combo): a banked Air Mail.
   bump(via === 'throw' && Boolean(parcel.banked) && k.bankStar >= 1);
   bump(via === 'drop' && p.perks.highDive >= 1 && distance >= CHALLENGE_HEIGHT);
+  // Flying Hand-off (M23d Sprinter combo): a delivery made mid-leap. Kingfisher (Sky Courier): a high dive drop-off gives back an air jump.
+  bump(k.flyingHandOff >= 1 && p.leap && !p.grounded);
+  if (k.kingfisher >= 1 && via === 'drop' && p.diving && distance >= CHALLENGE_HEIGHT && p.airJumpCount > 0) { p.airJumpCount -= 1; p.airJumpUsed = false; }
   // M22 Siri: Dive Bomb (a drop throw from 6 m up); Second Gear (a running drop past full momentum).
   bump(via === 'drop' && k.diveBomb >= 1 && Boolean(parcel.airThrow && parcel.from) && parcel.from!.y - CAPSULE_CENTER_Y - 0.1 - npcAt.y >= DIVE_BOMB);
   bump(via === 'drop' && k.secondGear >= 1 && p.stride >= SECOND_GEAR);

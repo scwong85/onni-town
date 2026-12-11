@@ -119,3 +119,7 @@ Each PR: unit tests for every combo (completes, does what it says, dormant in th
 - Wilma's and Bruno's 8 combos, with their glyphs.
 - Three effects changed where the game already did what they promised (marked in §3): Round Trip, Fetch Champion and Stampede.
 - Moving Day also works without rank III, so that it does something for most Bulldozers.
+
+## 12. Done in PR 3
+- Siri's 4 combos, with their glyphs, as planned. Every subclass has its two.
+- The art planned for this PR was done along the way: each PR drew its own combo glyphs.
