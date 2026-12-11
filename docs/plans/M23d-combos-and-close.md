@@ -43,8 +43,8 @@ Where an effect needs a new perk, it says **(new)**. Everything else is an exist
 ### Wilma
 | Subclass | Combo | Needs | Effect |
 |---|---|---|---|
-| Dispatcher (a) | **Round Trip** | Recall Whistle + Relay | Relay picks up from 5 m (was 2.5), and a relaying pet comes home at Recall speed. |
-| Dispatcher (a) | **Fetch Champion** | Long Leash + Good Boy | A throw a pet catches counts as Air Mail when it is delivered **(new)**. |
+| Dispatcher (a) | **Round Trip** | Recall Whistle + Relay | Relay picks up from 5 m (was 2.5), and pets run home 25% faster still. *(PR 2: a relaying pet already ran home at Recall speed.)* |
+| Dispatcher (a) | **Fetch Champion** | Long Leash + Good Boy | Mail a pet caught from her throw gets +1 star **(new)**. *(PR 2: a pet's delivery has no Air Mail bonuses to count.)* |
 | Shepherd (b) | **Heavy Herd** | Flock + Bellwether | The seal carries two heavy parcels **(new)**. |
 | Shepherd (b) | **Big Family** | Kennel + Pack Leader | Formation's bonus is 25% bigger. |
 
@@ -53,8 +53,8 @@ Where an effect needs a new perk, it says **(new)**. Everything else is an exist
 |---|---|---|---|
 | Tower (a) | **Steady Hands** | Taller Tower + Balancing Act | Brace cools down in 2 s (was 4), and landings sway half as much. |
 | Tower (a) | **Penthouse** | Forklift + Skyscraper | Delivering off a stack of 8 or more gets +1 star **(new)**. |
-| Bulldozer (b) | **Stampede** | Shoulder Charge + Battering Ram | The Ram lasts 50% longer and passes through crowds without stopping. |
-| Bulldozer (b) | **Moving Day** | Big Mail Bonus + Removals Van | Ram delivery reaches 4 m (was 2.5) for large and two-person parcels **(new)**. |
+| Bulldozer (b) | **Stampede** | Shoulder Charge + Battering Ram | The Ram goes 50% further. *(PR 2: it already went through crowds.)* |
+| Bulldozer (b) | **Moving Day** | Big Mail Bonus + Removals Van | A Ram that stops within 4 m of the door delivers a large or two-person parcel, without rank III too (no star then) **(new)**. |
 
 ### Siri
 | Subclass | Combo | Needs | Effect |
@@ -114,3 +114,8 @@ Each PR: unit tests for every combo (completes, does what it says, dormant in th
 - The 3 hybrid sets, and Ronja's and Kai's 8 combos, with their glyphs.
 - Two combo changes, from what the code already did (marked in §3): Same-day and Big Bag.
 - **A fix found on the way:** Second Wind (M22) never worked. The chain broke on the tick its time ran out, so it was gone before Second Wind looked. Now it holds on while a save is left, and the meter says "second wind!".
+
+## 11. Done in PR 2
+- Wilma's and Bruno's 8 combos, with their glyphs.
+- Three effects changed where the game already did what they promised (marked in §3): Round Trip, Fetch Champion and Stampede.
+- Moving Day also works without rank III, so that it does something for most Bulldozers.

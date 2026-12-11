@@ -149,7 +149,10 @@ describe('M23c Shepherd: Formation', () => {
     };
     const line = await drift(false), ring = await drift(true);
     expect(line).toBeGreaterThan(0);
-    expect(ring / line).toBeCloseTo(HERD.ringDrift, 1);
+    // Kennel + Pack Leader in this book is Big Family (M23d): the Ring is 25% stronger.
+    const boost = roundPerks('wilma', ['wilma_signature', ...SHEPHERD], []).formationBoost;
+    expect(boost).toBeCloseTo(1.25);
+    expect(ring / line).toBeCloseTo(1 - (1 - HERD.ringDrift) * boost, 1);
   });
 });
 

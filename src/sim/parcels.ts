@@ -63,6 +63,8 @@ export interface ParcelState {
   topOff?: boolean;
   /** M22 Kai's Bank Shot: it has bounced off a wall once in this flight. */
   banked?: boolean;
+  /** M23d Fetch Champion: one of the courier's pets caught it from her throw. */
+  fetched?: boolean;
   /** M22: the tick a courier last took it (Hand-off). Sim only. */
   takenAt?: number;
   /** M18 Bruno: stacked on the parcel in his hands (it is also `bag`, so it follows him and is delivered like one). */
@@ -238,6 +240,8 @@ export const isSmall = (defId: string): boolean => getParcelDef(defId).size === 
 
 /** Heavy and two-person parcels are the goat's; light ones (that could be thrown) any pet's. */
 export const isGoatLoad = (defId: string): boolean => isHeavy(defId);
+/** Which pets take a heavy load: the goat, and (M23d Heavy Herd) the seal pup. */
+export const haulsHeavy = (kind: string, duo: boolean, heavyHerd = false): boolean => duo || (heavyHerd && kind === 'seal');
 export const petTakes = (defId: string, goatRoom: boolean): boolean => (isGoatLoad(defId) ? goatRoom : isThrowable(defId));
 
 /** How close (horizontally) a courier must be to chat with a townsperson. */

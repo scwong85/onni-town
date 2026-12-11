@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-11 — M23d, PR 2: combos for Wilma's and Bruno's subclasses
+- **The 8 new combos:**
+
+  | Subclass | Combo | Needs | Effect |
+  |---|---|---|---|
+  | Dispatcher | Round Trip | Recall Whistle + Relay | Relay picks up from 5 m (was 2.5), and pets run home 25% faster still. |
+  | Dispatcher | Fetch Champion | Long Leash + Good Boy | Mail one of her pets caught from her throw gets +1 star. |
+  | Shepherd | Heavy Herd | Flock + Bellwether | The seal pup carries heavy parcels too, and one more. |
+  | Shepherd | Big Family | Kennel + Pack Leader | Formations are 25% stronger: Line trots faster, Fan spreads wider, Ring holds its parcels steadier. |
+  | Tower | Steady Hands | Taller Tower + Balancing Act | The brace is ready again in 2 s (was 4), and landings sway half as much. |
+  | Tower | Penthouse | Forklift + Skyscraper | Mail delivered off a stack of 8 or more gets +1 star. |
+  | Bulldozer | Stampede | Shoulder Charge + Battering Ram | The Ram goes 50% further (9 m). |
+  | Bulldozer | Moving Day | Big Mail Bonus + Removals Van | A Ram that stops within 4 m of the door delivers the large or two-person parcel he holds, even without rank III (no star then). |
+
+- **Changed from the plan**, where the game already did what the plan's effect promised:
+  - **Round Trip:** a relaying pet already runs home at Recall speed. The second half is now "25% faster still".
+  - **Fetch Champion:** "counts as Air Mail" became +1 star, since a pet's delivery has no Air Mail bonuses to take.
+  - **Stampede:** the Ram already goes through crowds. It's now only the 50% further.
+- **Art:** 8 combo glyphs.
+- **Tests:** `tests/m23d-combos.test.ts`, now 12. Heavy Herd and Big Family are tested on their functions, Moving Day in the world. No save or protocol change.
+
 ## 2026-12-11 — M23d, PR 1: combos for Ronja's and Kai's subclasses, and three hybrid sets
 - **Combos for subclasses:** a combo now can belong to a subclass (`"subclass": "ronja.a"` in `stamps.json`). It pairs two of that subclass's own Stamps.
   - A generalist finds them too. The other subclass can't, because its Stamps are dormant.

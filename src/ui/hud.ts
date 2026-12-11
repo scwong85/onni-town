@@ -477,14 +477,14 @@ export class Hud {
         const d = state.plan?.parcels[uid]?.due;
         return d !== undefined ? ` <span class="due">due ${dueWords(d - f)}</span>` : '';
       };
-      const room = keeperRoom(state, localId, perks.satchel, perks.petCarry);
+      const room = keeperRoom(state, localId, perks.satchel, perks.petCarry, perks.heavyHerd > 0);
       const act = findInteraction(state.parcels, level, p, state.players, {
         reach: perks.catchReach, npcPos: now.posOf, talkable: now.talkable, petOwner: room.petOwner, petRoom: room.petRoom, petDuo: room.petDuo,
         bagRoom: room.bagRoom, shops: openShops(state.plan), stops: openStops(state.plan, level), bagMedium: perks.envelope > 0, deliverReach: perks.reach,
         ...courierOptsFor(perks, state, localId, p.mode === 'grounded' || p.mode === 'sledding'),
       });
       // The pet that would take it: the goat for heavy parcels, another pet first for light ones.
-      const petName = (defId: string) => { const k = petFor(state, localId, defId, perks.petCarry)?.kind; return k ? getPetDef(k).name.toLowerCase().replace('harbour ', '') : 'pet'; };
+      const petName = (defId: string) => { const k = petFor(state, localId, defId, perks.petCarry, perks.heavyHerd > 0)?.kind; return k ? getPetDef(k).name.toLowerCase().replace('harbour ', '') : 'pet'; };
       if (act?.kind === 'pickup') {
         const tags = getParcelDef(act.parcel.defId).traits.filter((t) => t !== 'heavy').join(', ');
         const cart = isDuo(act.parcel.defId) && state.players.length === 1;
@@ -595,7 +595,7 @@ export class Hud {
       }
       // Wilma (play test after M19a): Send hands what she holds to a free pet, who takes it to the door.
       const anyLoaded = state.parcels.some((q) => !q.delivered && q.pet && (q.petOf ?? 0) === localId);
-      if (held && perks.petSend && !perks.noSend && !anyLoaded && held.holder2 === null && !held.cart && petFor(state, localId, held.defId, perks.petCarry)) {
+      if (held && perks.petSend && !perks.noSend && !anyLoaded && held.holder2 === null && !held.cart && petFor(state, localId, held.defId, perks.petCarry, perks.heavyHerd > 0)) {
         const line = `<span class="muted"><b class="own">${glyph(device, 'send')}</b> send a pet with it to ${getNpcDef(held.recipientId).name}</span>`;
         html = html ? `${html}<br>${line}` : line;
       }

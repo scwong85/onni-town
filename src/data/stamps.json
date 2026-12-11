@@ -4825,6 +4825,184 @@
       "art": {
         "glyph": "combo-safe_hands"
       }
+    },
+    {
+      "id": "round_trip",
+      "name": "Round Trip",
+      "needs": [
+        "recall_whistle",
+        "relay"
+      ],
+      "subclass": "wilma.a",
+      "blurb": "Recall Whistle + Relay: Relay picks up from 5 m, and pets run home 25% faster still.",
+      "hint": "Two Stamps for a pet that never comes home empty-pawed.",
+      "effects": [
+        {
+          "stat": "relayReach",
+          "op": "add",
+          "value": 2.5
+        },
+        {
+          "stat": "recall",
+          "op": "add",
+          "value": 0.25
+        }
+      ],
+      "art": {
+        "glyph": "combo-round_trip"
+      }
+    },
+    {
+      "id": "fetch_champion",
+      "name": "Fetch Champion",
+      "needs": [
+        "long_leash",
+        "good_boy"
+      ],
+      "subclass": "wilma.a",
+      "blurb": "Long Leash + Good Boy: mail one of your pets caught from your throw gets +1 star.",
+      "hint": "Two Stamps for the best catch in town.",
+      "effects": [
+        {
+          "stat": "fetchChampion",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-fetch_champion"
+      }
+    },
+    {
+      "id": "heavy_herd",
+      "name": "Heavy Herd",
+      "needs": [
+        "flock",
+        "bellwether"
+      ],
+      "subclass": "wilma.b",
+      "blurb": "Flock + Bellwether: the seal pup carries heavy parcels too, and one more.",
+      "hint": "Two Stamps for a herd that pulls its weight.",
+      "effects": [
+        {
+          "stat": "heavyHerd",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-heavy_herd"
+      }
+    },
+    {
+      "id": "big_family",
+      "name": "Big Family",
+      "needs": [
+        "kennel",
+        "pack_leader"
+      ],
+      "subclass": "wilma.b",
+      "blurb": "Kennel + Pack Leader: formations are 25% stronger: Line trots faster, Fan spreads wider, Ring holds its parcels steadier.",
+      "hint": "Two Stamps for a bigger, busier pack.",
+      "effects": [
+        {
+          "stat": "formationBoost",
+          "op": "mul",
+          "value": 1.25
+        }
+      ],
+      "art": {
+        "glyph": "combo-big_family"
+      }
+    },
+    {
+      "id": "steady_hands",
+      "name": "Steady Hands",
+      "needs": [
+        "taller_tower",
+        "balancing_act"
+      ],
+      "subclass": "bruno.a",
+      "blurb": "Taller Tower + Balancing Act: the brace is ready again in 2 s, and landings sway half as much.",
+      "hint": "Two Stamps for a tower that won't topple.",
+      "effects": [
+        {
+          "stat": "braceCd",
+          "op": "add",
+          "value": -2
+        },
+        {
+          "stat": "lowCentre",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-steady_hands"
+      }
+    },
+    {
+      "id": "penthouse",
+      "name": "Penthouse",
+      "needs": [
+        "forklift",
+        "skyscraper"
+      ],
+      "subclass": "bruno.a",
+      "blurb": "Forklift + Skyscraper: mail delivered off a stack of 8 or more gets +1 star.",
+      "hint": "Two Stamps for the top floor.",
+      "effects": [
+        {
+          "stat": "penthouse",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-penthouse"
+      }
+    },
+    {
+      "id": "stampede",
+      "name": "Stampede",
+      "needs": [
+        "shoulder_charge",
+        "battering_ram"
+      ],
+      "subclass": "bruno.b",
+      "blurb": "Shoulder Charge + Battering Ram: the Ram goes 50% further.",
+      "hint": "Two Stamps for a charge nobody stops.",
+      "effects": [
+        {
+          "stat": "ramFar",
+          "op": "mul",
+          "value": 1.5
+        }
+      ],
+      "art": {
+        "glyph": "combo-stampede"
+      }
+    },
+    {
+      "id": "moving_day",
+      "name": "Moving Day",
+      "needs": [
+        "big_mail_bonus",
+        "removals_van"
+      ],
+      "subclass": "bruno.b",
+      "blurb": "Big Mail Bonus + Removals Van: a Ram that stops within 4 m of the door delivers the large or two-person parcel you hold.",
+      "hint": "Two Stamps for the biggest deliveries.",
+      "effects": [
+        {
+          "stat": "movingDay",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-moving_day"
+      }
     }
   ],
   "locks": {

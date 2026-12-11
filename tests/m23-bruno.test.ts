@@ -371,8 +371,9 @@ describe('M23c Bulldozer: the Ram', () => {
       q.defId = heavyId; q.holder = 0; q.withSender = false; q.condition = 0.6; q.temperature = 0.5;
       delete w.state.plan.parcels[q.uid]!.due;
       w.state.parcels.filter((x) => x !== q && x.recipientId === q.recipientId).forEach((x) => { x.recipientId = 'halla_post'; });
-      // The door 6 m ahead.
-      w.level = { ...w.level, npcs: w.level.npcs.map((n) => (n.id === q.recipientId ? { ...n, pos: [p.pos.x, p.pos.y - CAPSULE_CENTER_Y, p.pos.z + 6.5] as [number, number, number], yaw: 0 } : n)) };
+      // The door where the Ram ends: 6 m ahead (9 m with Stampede, M23d: Shoulder Charge + Battering Ram are in DOZER7).
+      const far = 6.5 + (p.perks.ramFar - 1) * 6;
+      w.level = { ...w.level, npcs: w.level.npcs.map((n) => (n.id === q.recipientId ? { ...n, pos: [p.pos.x, p.pos.y - CAPSULE_CENTER_Y, p.pos.z + far] as [number, number, number], yaw: 0 } : n)) };
       p.facing = 0; p.charge = 1;
       ram(w);
       return w.state.deliveries.find((x) => x.parcelUid === q.uid)?.stars;
