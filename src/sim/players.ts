@@ -88,6 +88,8 @@ export interface MoveMods {
   soar?: boolean;
   pullOut?: boolean;
   slide?: boolean;
+  /** M23c Bulldozer: the Ram's speed (m/s) while it lasts; he goes straight along his facing. */
+  ramSpeed?: number;
 }
 export const NO_MODS: MoveMods = {
   speedMul: 1, noGlide: false, jumpSpeed: MOVEMENT.jumpSpeed, tether: null,
@@ -244,6 +246,9 @@ export interface PlayerState {
   braceAt: number;
   swayRed: boolean;
   leanWarm: boolean;
+  /** M23c Bulldozer: seconds left of a Ram (0: none); a Ram just ended at a door (its delivery gets the star). */
+  ram: number;
+  rammed?: boolean;
   /** M17b Snacks: what is in the pockets, coffee's end tick (-1: none), a bun waiting for the next delivery, the map eaten. */
   snacks: string[];
   coffeeEnds: number;
@@ -262,7 +267,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
     airJumpUsed: false, airJumpCount: 0, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false, dashCount: 0, stride: 0, leap: false, diving: false, burst: 0, slide: 0, slideCd: 0,
     heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
-    quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: false, sway: 0, charge: 0, lastFacing: 0, smashedAt: -1, lastThrow: -1, lastAirMail: -1, rapid: 0, aimHold: 0, aimStart: -1, streak: 0, streakAt: -1, inZone: false, routeNext: 0, routeLen: 0, routeDistrict: '', routeMul: 1, routeDoubleNext: false, lead: 0, formation: 0, sendHeld: 0, board: false, braceAt: -1, swayRed: false, leanWarm: false,
+    quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: false, sway: 0, charge: 0, lastFacing: 0, smashedAt: -1, lastThrow: -1, lastAirMail: -1, rapid: 0, aimHold: 0, aimStart: -1, streak: 0, streakAt: -1, inZone: false, routeNext: 0, routeLen: 0, routeDistrict: '', routeMul: 1, routeDoubleNext: false, lead: 0, formation: 0, sendHeld: 0, board: false, braceAt: -1, swayRed: false, leanWarm: false, ram: 0,
     snacks: [], coffeeEnds: -1, bun: false, mapAll: false, lucky: false,
   };
 }
@@ -344,6 +349,10 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   if (dashing) {
     const ds = DASH.speed * (mods.dashMul ?? 1);
     tx = Math.sin(p.facing) * ds + mods.wind.x; tz = Math.cos(p.facing) * ds + mods.wind.z;
+    accel = 1e4;
+  } else if ((mods.ramSpeed ?? 0) > 0) {
+    // The Ram (M23c Bulldozer): straight ahead, at once.
+    tx = Math.sin(p.facing) * mods.ramSpeed!; tz = Math.cos(p.facing) * mods.ramSpeed!;
     accel = 1e4;
   } else if (sliding) {
     // The slide keeps on along her facing at a full run's speed, a little faster.

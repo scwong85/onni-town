@@ -96,7 +96,7 @@ export class TouchControls {
   }
 
   /** Show only the buttons that do something for this courier right now (a Trainee has no sled). */
-  setAbilities(a: { sled: boolean; dash: boolean; send?: boolean; sendIcon?: 'paw' | 'express' | 'route' | 'herd' | 'board' | 'brace' }): void {
+  setAbilities(a: { sled: boolean; dash: boolean; send?: boolean; sendIcon?: 'paw' | 'express' | 'route' | 'herd' | 'board' | 'brace' | 'ram' }): void {
     this.padEls.get('sled')!.style.display = a.sled ? '' : 'none';
     this.padEls.get('dash')!.style.display = a.dash ? '' : 'none';
     const send = this.padEls.get('send')!;

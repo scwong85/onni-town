@@ -222,3 +222,18 @@ Today's capstone, "your stack never sways", **goes**: it would switch the verb o
 - **Crate Stacker:** heavy parcels already went on the stack, so it is "heavy and large parcels count twice for the steady tip".
 - **The bot** teleports, so it never sways. Its Tower read-out gets the +2 stack and the steady tip for free; that is an upper bound.
 - **Protocol 25:** a signed sway byte, and the brace in bit 2 of the verbs byte.
+
+### PR 4, Bulldozer (2026-12-11)
+- **As planned:**
+  - The Ram: full charge, then Send.
+  - 6 m in 0.5 s, through walkers, breaking what the barge breaks.
+  - The ranks.
+  - The stack of 1 with the knock-off kept.
+  - Steamroller, Road Works and Juggernaut.
+- **"Ends at the door"** means the Ram stops within 2.5 m of the recipient of the parcel in his hands.
+- **Walkers** are passed through, not knocked over. There is no stumble animation yet.
+- **Juggernaut's fences and hedges** are the town's `fence` and `bush` props, which now get breakable colliders. Only a Juggernaut Ram breaks them.
+- **The bot** teleports, so it never charges or rams. Its Bulldozer read-out sees only the stack of 1 and the walking speed, so it is a lower bound.
+- **Protocol 26:**
+  - The Ram flag in bit 3 of the verbs byte.
+  - The live strips after the broken list.

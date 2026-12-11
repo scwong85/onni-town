@@ -3099,6 +3099,76 @@
       }
     },
     {
+      "id": "steamroller",
+      "name": "Steamroller",
+      "blurb": "Your Ram reaches 9 m.",
+      "rarity": "common",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "ram",
+      "effects": [
+        {
+          "stat": "ram",
+          "op": "add",
+          "value": 3
+        }
+      ],
+      "style": "b",
+      "courier": "bruno",
+      "art": {
+        "glyph": "steamroller"
+      }
+    },
+    {
+      "id": "road_works",
+      "name": "Road Works",
+      "blurb": "Whatever a Ram breaks leaves a speed strip: anyone on it walks 20% faster for 30 s.",
+      "rarity": "uncommon",
+      "tags": [
+        "movement",
+        "social"
+      ],
+      "scope": "personal",
+      "needs": "ram",
+      "effects": [
+        {
+          "stat": "roadWorks",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "bruno",
+      "art": {
+        "glyph": "road_works"
+      }
+    },
+    {
+      "id": "juggernaut",
+      "name": "Juggernaut",
+      "blurb": "Your Ram goes through garden fences and hedges too.",
+      "rarity": "rare",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "ram",
+      "effects": [
+        {
+          "stat": "juggernaut",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "bruno",
+      "art": {
+        "glyph": "juggernaut"
+      }
+    },
+    {
       "id": "bruno_sub_a",
       "name": "Tower",
       "blurb": "Converted to Tower: Many parcels, stacked high.",
@@ -5078,11 +5148,16 @@
       "id": "b",
       "name": "Bulldozer",
       "color": "#5f6b78",
-      "blurb": "Straight lines through town.",
+      "blurb": "A battering ram with a parcel: straight lines through anything.",
       "starter": "shoulder_charge",
       "bonus": {
-        "blurb": "Walk 5% faster.",
+        "blurb": "The Ram: at full barge charge, Send rams 6 m straight ahead, through walkers and breaking crates, stalls and barriers. Walk 5% faster.",
         "effects": [
+          {
+            "stat": "ram",
+            "op": "add",
+            "value": 6
+          },
           {
             "stat": "walk",
             "op": "mul",
@@ -5091,12 +5166,12 @@
         ]
       },
       "cost": {
-        "blurb": "One parcel fewer on your stack, and a hit at full charge knocks the top one off.",
+        "blurb": "A stack of 1: one parcel on the one in your hands. A hit at full charge knocks it off.",
         "effects": [
           {
             "stat": "stack",
-            "op": "add",
-            "value": -1
+            "op": "flag",
+            "value": 1
           },
           {
             "stat": "bargeKnock",
@@ -5110,6 +5185,16 @@
         "effects": [
           {
             "stat": "chargeGrip",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "A Ram that ends at a recipient's door delivers what you hold, heavy and two-person parcels too, with +1 star.",
+        "effects": [
+          {
+            "stat": "ramDeliver",
             "op": "flag",
             "value": 1
           }

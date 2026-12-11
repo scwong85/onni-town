@@ -11,7 +11,7 @@ import { Button } from '../src/sim/input';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
 import { daySeed, newRun, ROUND, roundPlanOptions } from '../src/sim/round';
 import { roundPerks } from '../src/sim/stamps';
-import { BALANCE, braced, createWorld, setCourier, steadyStack, teleportPlayer, throwRule, TICK_RATE, towerHeight, type World } from '../src/sim/world';
+import { BALANCE, braced, breakables, createWorld, liveStrips, setCourier, steadyStack, teleportPlayer, throwRule, TICK_RATE, towerHeight, type World } from '../src/sim/world';
 import { decodeSnapshot, encodeSnapshot, type Snapshot } from '../src/net/protocol';
 import { tickAs } from './bots';
 
@@ -282,5 +282,111 @@ describe('M23c Tower: protocol 25', () => {
     expect(back.players[0]!.formation).toBe(1);
     expect(back.players[0]!.sway).toBeCloseTo(-0.62, 1);
     expect(back.players[0]!.braced).toBe(true);
+  });
+});
+
+// ---- M23c PR 4: Bulldozer ---------------------------------------------------------------------------------------
+const DOZER = ['bruno_sub_b', 'shoulder_charge', 'iron_grip', 'sturdy_boots'];
+const DOZER5 = [...DOZER, 'warm_hands', 'big_mail_bonus'];
+const DOZER7 = [...DOZER5, 'battering_ram', 'clear_the_way'];
+/** Bruno at full charge, `back` m in front of a breakable box of `kind`, facing it; returns the box. */
+const before = (w: World, kind: string, back = 3) => {
+  const b = breakables(w.level).find((q) => q.breakable!.startsWith(`${kind}:`))!;
+  teleportPlayer(w, 0, { x: b.pos[0], y: b.pos[1] - b.size[1] / 2 + CAPSULE_CENTER_Y + 0.05, z: b.pos[2] - b.size[2] / 2 - back });
+  const p = w.state.players[0]!;
+  p.facing = 0;
+  for (let i = 0; i < 0.5 * TICK_RATE; i++) tickAs(w, 0);
+  p.facing = 0; p.charge = 1;
+  return b;
+};
+const ram = (w: World, seconds = 0.6) => {
+  tickAs(w, 0, { buttons: Button.SEND });
+  for (let i = 0; i < Math.round(seconds * TICK_RATE); i++) tickAs(w, 0);
+};
+
+describe('M23c Bulldozer: ranks and restriction', () => {
+  it('rank I: the Ram (6 m) and walk 5% faster; a stack of 1 and the knock-off; rank II no slips; rank III Ram deliveries', () => {
+    const k = roundPerks('bruno', ['bruno_signature', ...DOZER], []);
+    expect([k.ram, k.stack, k.bargeKnock, k.chargeGrip, k.ramDeliver]).toEqual([6, 1, 1, 0, 0]);
+    expect(roundPerks('bruno', ['bruno_signature', ...DOZER5], []).chargeGrip).toBe(1);
+    expect(roundPerks('bruno', ['bruno_signature', ...DOZER7], []).ramDeliver).toBe(1);
+    expect(roundPerks('bruno', ['bruno_signature', ...DOZER, 'steamroller'], []).ram).toBe(9);
+    expect(roundPerks('bruno', ['bruno_signature', ...TOWER], []).ram).toBe(0);
+  });
+});
+
+describe('M23c Bulldozer: the Ram', () => {
+  it('Send at full charge rams about 6 m straight ahead in half a second; the charge empties; without it, nothing', async () => {
+    const w = await bruno(DOZER);
+    stand(w);
+    const p = w.state.players[0]!;
+    const at = { ...p.pos };
+    tickAs(w, 0, { buttons: Button.SEND }); tickAs(w, 0);
+    expect(p.ram).toBe(0);
+    p.charge = 1; p.facing = 0;
+    ram(w);
+    expect(w.state.events.some((e) => e.type === 'ram')).toBe(true);
+    // Emptied (it builds again from nothing: he is still moving fast for a moment after).
+    expect(p.charge).toBeLessThan(0.1);
+    expect(p.pos.z - at.z).toBeGreaterThan(4.5);
+    expect(p.pos.z - at.z).toBeLessThan(7.5);
+    expect(Math.abs(p.pos.x - at.x)).toBeLessThan(0.3);
+  });
+
+  it('a Ram breaks crates in its way; fences only with Juggernaut', async () => {
+    const w = await bruno(DOZER);
+    const crate = before(w, 'crates');
+    ram(w);
+    expect(w.state.broken[crate.breakable!]).toBeDefined();
+    for (const [book, breaks] of [[DOZER, false], [[...DOZER, 'juggernaut'], true]] as const) {
+      const w2 = await bruno([...book]);
+      const fence = before(w2, 'fence', 2);
+      ram(w2);
+      expect(w2.state.broken[fence.breakable!] !== undefined).toBe(breaks);
+    }
+    // A barge at full charge never breaks a fence.
+    const w3 = await bruno([...DOZER, 'juggernaut']);
+    const fence = before(w3, 'fence', 1.5);
+    for (let i = 0; i < TICK_RATE; i++) { w3.state.players[0]!.charge = 1; tickAs(w3, 0, { moveX: 0, moveZ: 1 }); }
+    expect(w3.state.broken[fence.breakable!]).toBeUndefined();
+  });
+
+  it('Road Works: what a Ram breaks leaves a speed strip, 20% faster for 30 s', async () => {
+    const w = await bruno([...DOZER, 'road_works']);
+    const crate = before(w, 'crates');
+    ram(w);
+    expect(liveStrips(w.state)).toHaveLength(1);
+    expect(liveStrips(w.state)[0]!.x).toBeCloseTo(crate.pos[0], 1);
+    wait(w, 31);
+    expect(liveStrips(w.state)).toHaveLength(0);
+  });
+
+  it('rank III: a Ram that ends at the door delivers what he holds, a heavy parcel too, +1 star', async () => {
+    const heavyId = parcelDefs.find((d) => d.traits.includes('heavy') && d.size !== 'duo' && !d.traits.some((t) => ['fragile', 'secret', 'alive', 'hot', 'cold', 'urgent'].includes(t)))!.id;
+    const starsOf = async (stamps: string[]) => {
+      const w = await bruno(stamps);
+      stand(w);
+      const p = w.state.players[0]!;
+      const q = w.state.parcels.find((x) => !x.delivered && getParcelDef(x.defId).size !== 'duo')!;
+      q.defId = heavyId; q.holder = 0; q.withSender = false; q.condition = 0.6; q.temperature = 0.5;
+      delete w.state.plan.parcels[q.uid]!.due;
+      w.state.parcels.filter((x) => x !== q && x.recipientId === q.recipientId).forEach((x) => { x.recipientId = 'halla_post'; });
+      // The door 6 m ahead.
+      w.level = { ...w.level, npcs: w.level.npcs.map((n) => (n.id === q.recipientId ? { ...n, pos: [p.pos.x, p.pos.y - CAPSULE_CENTER_Y, p.pos.z + 6.5] as [number, number, number], yaw: 0 } : n)) };
+      p.facing = 0; p.charge = 1;
+      ram(w);
+      return w.state.deliveries.find((x) => x.parcelUid === q.uid)?.stars;
+    };
+    expect(await starsOf(DOZER5)).toBeUndefined();
+    const s7 = await starsOf(DOZER7);
+    expect(s7).toBe(3);
+  });
+
+  it('protocol 26: the Ram flag and the strips', () => {
+    const snap = { tick: 1, players: [{ id: 0, ack: 0, pos: { x: 0, y: 0, z: 0 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'grounded', grounded: true, jumpHeldPrev: false, coyote: 0, jumpBuffer: 0, scene: null, boosting: false, throwCharge: 0, airJumpUsed: false, dashUsed: false, dashHeldPrev: false, dashTime: 0, wallTime: 0, wallNx: 0, wallNz: 0, ramming: true, formation: 2 }], parcels: [], pets: [], broken: [1], strips: [{ x: 16, y: 0.5, z: -41.5 }] } as unknown as Snapshot;
+    const back = decodeSnapshot(encodeSnapshot(snap));
+    expect(back.players[0]).toMatchObject({ ramming: true, formation: 2, braced: false });
+    expect(back.broken).toEqual([1]);
+    expect(back.strips).toEqual([{ x: 16, y: 0.5, z: -41.5 }]);
   });
 });

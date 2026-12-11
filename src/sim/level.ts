@@ -77,9 +77,14 @@ export const inZone = (z: Zone, p: { x: number; y: number; z: number }): boolean
 const base = data as unknown as Level;
 /** M22: the town's crate stacks and plaza stalls can be barged through; their colliders carry the prop's id. */
 export const BREAKABLE_PROPS: Readonly<Record<string, string>> = { crate_stack: 'crates', stall: 'stall' };
+/** M23c Bulldozer: Juggernaut's Ram also goes through the garden fences and hedges that block paths. */
+export const RAM_PROPS: Readonly<Record<string, string>> = { fence: 'fence', bush: 'hedge' };
+/** Whether a breakable id is one only Juggernaut's Ram breaks. */
+export const ramOnly = (id: string): boolean => Object.values(RAM_PROPS).some((k) => id.startsWith(`${k}:`));
 const breakableAt = (c: { pos: number[] }): string | undefined => {
-  const p = (town.props as { type: string; pos: number[] }[]).find((q) => BREAKABLE_PROPS[q.type] && Math.abs(q.pos[0]! - c.pos[0]!) < 0.05 && Math.abs(q.pos[2]! - c.pos[2]!) < 0.05);
-  return p ? `${BREAKABLE_PROPS[p.type]}:${p.pos[0]},${p.pos[2]}` : undefined;
+  const kindOf = (t: string) => BREAKABLE_PROPS[t] ?? RAM_PROPS[t];
+  const p = (town.props as { type: string; pos: number[] }[]).find((q) => kindOf(q.type) && Math.abs(q.pos[0]! - c.pos[0]!) < 0.05 && Math.abs(q.pos[2]! - c.pos[2]!) < 0.05);
+  return p ? `${kindOf(p.type)}:${p.pos[0]},${p.pos[2]}` : undefined;
 };
 const colliders: Box[] = (town.colliders as { pos: number[]; size: number[] }[]).map((c) => {
   const id = breakableAt(c);

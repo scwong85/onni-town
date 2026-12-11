@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BRIDGE_WORKS, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
 import { shopDefs } from '../sim/content';
-import { BREAKABLE_PROPS, level } from '../sim/level';
+import { BREAKABLE_PROPS, level, RAM_PROPS } from '../sim/level';
 import town from '../data/town.json';
 import dressingData from '../data/dressing.json';
 import type { Assets } from './assets';
@@ -28,10 +28,11 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
   // M22: what Bruno can barge through, by breakable id: the town's crate stacks and stalls (drawn here, not baked
   // into the town, so a broken one can be hidden) and the day's market stalls and bridge barriers.
   const breakObjs = new Map<string, THREE.Object3D>();
-  for (const p of town.props as { type: string; pos: number[]; rot: number }[]) {
-    const kind = BREAKABLE_PROPS[p.type];
+  for (const p of town.props as { type: string; pos: number[]; rot: number; scale?: number }[]) {
+    const kind = BREAKABLE_PROPS[p.type] ?? RAM_PROPS[p.type]; // M23c: fences and hedges for Juggernaut
     if (!kind) continue;
     const o = place(p.type, p.pos[0]!, p.pos[1]!, p.pos[2]!, p.rot);
+    o?.scale.setScalar(p.scale ?? 1);
     if (o) breakObjs.set(`${kind}:${p.pos[0]},${p.pos[2]}`, o);
   }
 

@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-11 — M23c Bruno, PR 4: Bulldozer's Ram
+- **The Ram, Bulldozer's verb:**
+  - The barge charge builds as before: walk straight for 1.5 s, or 1 s with Battering Ram.
+  - **At full charge, Send rams:** a 6 m burst straight ahead in half a second.
+    - He goes through walkers and crowds.
+    - He breaks crates, stalls and barriers on the way, as a full-charge barge does.
+    - The charge empties.
+  - Without full charge, Send does nothing.
+  - The Ram gets a puff of dust and a camera punch. The HUD prompt says "Ram!" when it is ready, and the touch Send button gets a ram icon.
+- **Ranks and restriction:**
+  - **Rank I:** the Ram, and walk 5% faster.
+  - **Rank II:** at full charge, nothing slips (as before).
+  - **Rank III (new mastery):** a Ram that ends within 2.5 m of the recipient's door delivers the parcel in his hands, heavy and two-person parcels too, with +1 star.
+  - **Restriction: a stack of 1.** He carries one parcel on top of the one in his hands. A hit at full charge still knocks it off.
+- **New Bulldozer Stamps:**
+  - **Steamroller** (common): the Ram reaches 9 m.
+  - **Road Works** (uncommon): whatever a Ram breaks leaves a speed strip. For 30 s, anyone within 2 m of it walks 20% faster.
+  - **Juggernaut** (rare): the Ram goes through garden fences and hedges too. A barge never does.
+- Fences and hedges are now breakable props, so the renderer can hide them when broken.
+- **Protocol 26:**
+  - The Ram's flag, in bit 3 of the verbs byte.
+  - The speed strips, sent after the broken props.
+- **Tests:** 6 more in `tests/m23-bruno.test.ts`.
+
 ## 2026-12-11 — M23c Bruno, PR 3: Tower's Balance
 - **Balance, Tower's verb:**
   - A stack of 4 or more now sways **to a side**. A turn throws it to the outside, and a landing to a random side.

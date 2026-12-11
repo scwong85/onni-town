@@ -174,6 +174,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   }
   const labels = new Labels(scene);
   const meter = new BalanceMeter(scene);
+  const strips = new Map<string, THREE.Mesh>();
+  const stripGeo = new THREE.CircleGeometry(2, 24);
+  const stripMat = new THREE.MeshBasicMaterial({ color: '#f2c14e', transparent: true, opacity: 0.55, depthWrite: false });
   const dressing = createDressing(scene, kit, opts.assets);
 
   // Every courier's pet (M13), with legs, head and tail that move (render/pets.ts).
@@ -428,6 +431,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         fx.burst({ x: e.pos.x, y: e.pos.y + 0.4, z: e.pos.z }, 'fish_crate', 30);
         if (e.playerId === localId && !reduceMotion) { hitStop = 0.05; follow.punch(); }
       }
+      // M23c Bulldozer's Ram: a puff of dust behind him, and a camera punch if it was you.
+      if (e.type === 'ram') {
+        const c = characters.get(e.playerId)?.group.position;
+        if (c) fx.burst({ x: c.x, y: c.y + 0.2, z: c.z }, 'fish_crate', 18);
+        if (e.playerId === localId && !reduceMotion) follow.punch();
+      }
       if (e.type === 'gull') { const pr = state.parcels.find((q) => q.uid === e.parcelUid); if (pr) dressing.gull(pr.pos); }
     },
     setStyle(id: string) { applyStyle(styleById(id)); },
@@ -511,6 +520,22 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       sky.setFogScale(baseFog * regionFog);
       dressing.update(dt, time, focus);
       dressing.setBroken(state.broken ?? []);
+      // M23c Road Works: a striped speed strip where a Ram broke something.
+      {
+        const live = new Set<string>();
+        for (const q of state.strips ?? []) {
+          const key = `${q.x},${q.z}`;
+          live.add(key);
+          if (!strips.has(key)) {
+            const m = new THREE.Mesh(stripGeo, stripMat);
+            m.rotation.x = -Math.PI / 2;
+            m.position.set(q.x, q.y + 0.03, q.z);
+            scene.add(m);
+            strips.set(key, m);
+          }
+        }
+        for (const [key, m] of strips) if (!live.has(key)) { scene.remove(m); strips.delete(key); }
+      }
       decor.update(glow, streamer.built('fogpoint'));
       for (const v of petViews.values()) v.group.visible = false;
       sniff.visible = false;

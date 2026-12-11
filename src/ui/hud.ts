@@ -45,8 +45,8 @@ const div = (id: string, cls = 'ui'): HTMLDivElement => {
   return d;
 };
 
-const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route' | 'herd' | 'board' | 'brace') =>
-  action === 'send' || action === 'express' || action === 'route' || action === 'herd' || action === 'board' || action === 'brace' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : device === 'gamepad' ? 'LB' : 'X')
+const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route' | 'herd' | 'board' | 'brace' | 'ram') =>
+  action === 'send' || action === 'express' || action === 'route' || action === 'herd' || action === 'board' || action === 'brace' || action === 'ram' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : device === 'gamepad' ? 'LB' : 'X')
   : device === 'touch' ? (action === 'interact' ? icon('hand') : action === 'drop' ? icon('drop') : icon('throw')) : device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
@@ -601,6 +601,12 @@ export class Hud {
       this.tower = perks.balance > 0;
       if (perks.balance && stackedBy(state, localId) >= SWAY.from) {
         const line = `<span class="muted"><b class="own">${glyph(device, 'brace')}</b> brace · turn into the lean or ease off${Math.abs(p.sway ?? 0) < BALANCE.steady ? ' · <b class="own">steady</b>: +5% a parcel' : ''}</span>`;
+        html = html ? `${html}<br>${line}` : line;
+      }
+      // Bulldozer (M23c): Send rams at full charge.
+      if (perks.ram) {
+        const full = (p.charge ?? 0) >= 1;
+        const line = `<span class="muted"><b class="own">${glyph(device, 'ram')}</b> ${full ? '<b class="own">Ram!</b>' : 'Ram (walk straight to charge)'}${perks.ramDeliver ? ' · end it at the door to deliver' : ''}</span>`;
         html = html ? `${html}<br>${line}` : line;
       }
       // Dispatcher (M23c): hold Send for the board; each pet's job.
