@@ -256,11 +256,12 @@ const waitingAt = (w: World, dx: number, rx = 6) => {
 };
 
 describe('M23c Dispatcher: ranks and restriction', () => {
-  it('rank I: the board, 1 more pet, quicker errands; no pet jobs; rank II home fast; rank III Busy Kennel', () => {
+  it('rank I: the board and 1 more pet; no pet jobs, pet deliveries tip 25% less; rank II home fast; rank III Busy Kennel', () => {
     const k = roundPerks('wilma', ['wilma_signature', ...DISPATCH], []);
     expect([k.dispatch, k.noPetJobs, k.ownTip]).toEqual([1, 1, 1]);
     expect(k.petSlots - roundPerks('wilma', ['wilma_signature', ...DISPATCH.slice(1)], []).petSlots).toBe(1);
-    expect(k.petSpeed).toBeGreaterThan(1.15); // the style's 15% and Good Boy's
+    // M23c PR 5 tuning: no faster errands; the errand tip is the cost.
+    expect(k.errandTip - roundPerks('wilma', ['wilma_signature'], []).errandTip).toBeCloseTo(-0.25, 5);
     expect(roundPerks('wilma', ['wilma_signature', ...DISPATCH5], []).errandFast).toBe(1);
     expect(roundPerks('wilma', ['wilma_signature', ...DISPATCH7], []).busyKennel).toBe(1);
   });

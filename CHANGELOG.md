@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-11 — M23c, PR 5: bot read-out and Dispatcher tuning
+- **Bot read-out:** the paced bot, typical play, 36 rounds a cell, showing the share of rounds won. Each subclass is compared with the generalist (`BAL_SUBCLASS=none`).
+
+  | Courier | Subclass | A0 | A5 |
+  |---|---|---|---|
+  | Wilma | generalist | 42% | 19% |
+  | Wilma | Dispatcher, as built | 53% | 56% |
+  | Wilma | **Dispatcher, tuned** | **56%** | **42%** |
+  | Wilma | Shepherd | 25% | 25% |
+  | Bruno | generalist | 58% | 8% |
+  | Bruno | Tower | 47% | 14% |
+  | Bruno | Bulldozer | 56% | 8% |
+
+- **Dispatcher tuning:** this was the only clear outlier.
+  - Rank I no longer makes pets on errands 15% faster.
+  - Her cost adds: mail her pets deliver tips 25% less.
+  - Of the four variants tried, this one is closest to the generalist. Dropping the extra pet changed nothing (53% / 56%); dropping only the speed gave 56% / 44%; pets 15% slower gave 61% / 44%.
+  - She is still ahead at A5. The bot dispatches perfectly and never pays the board's pause, so a person will get less from it. Worth a play-test.
+- **Limits of the bot's numbers:**
+  - The bot teleports, so it never sways (Tower), never charges or rams (Bulldozer), and never changes formation mid-route (Shepherd).
+  - Those three numbers show the passive parts only. Each is within noise of its generalist (36 rounds is about ±8 points).
+
 ## 2026-12-11 — M23c Bruno, PR 4: Bulldozer's Ram
 - **The Ram, Bulldozer's verb:**
   - The barge charge builds as before: walk straight for 1.5 s, or 1 s with Battering Ram.
