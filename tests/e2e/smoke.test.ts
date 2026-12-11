@@ -2193,4 +2193,40 @@ describe('M22: every courier\'s throw', () => {
     expect(errors).toEqual([]);
     await page.close();
   });
+  it('M23c Dispatcher: holding Send opens the Dispatch board; a sender picked sends a pet; Close shuts it', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3`);
+    await page.click('#new-run');
+    await page.waitForSelector('#courier-wilma');
+    await page.click('#courier-wilma');
+    await page.fill('#run-seed', '4005');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-0');
+    await page.waitForSelector('#briefing');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world?.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round);
+    // Make her a Dispatcher (the sim reads the perk), with mail waiting with a sender.
+    const ok = await page.evaluate(() => {
+      const s = (window as any).__onni.world.state;
+      s.players[0].perks.dispatch = 1;
+      return s.pets.some((p: any) => p.owner === 0) && s.parcels.some((q: any) => !q.delivered && q.withSender);
+    });
+    expect(ok).toBe(true);
+    await page.keyboard.down('KeyX');
+    await page.waitForTimeout(600);
+    await page.keyboard.up('KeyX');
+    await page.waitForFunction(() => (window as any).__onni.world.state.players[0].board);
+    await page.waitForSelector('#map.board [data-sender]:not([disabled])', { timeout: 5000 });
+    const tick = await page.evaluate(() => (window as any).__onni.world.state.tick);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.tick)).toBe(tick); // solo: the day waits
+    await snap(page, '190-dispatch-board');
+    await page.click('#map.board [data-sender]:not([disabled])');
+    await page.waitForFunction(() => (window as any).__onni.world.state.pets.some((p: any) => p.owner === 0 && p.errand === -3));
+    await page.click('#map.board [data-close]');
+    await page.waitForFunction(() => !(window as any).__onni.world.state.players[0].board);
+    expect(await page.isVisible('#map')).toBe(false);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
 });
