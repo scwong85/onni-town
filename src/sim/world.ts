@@ -15,7 +15,7 @@ import type { Look } from './content';
 import { CARRY, isDuo, isThrowable, movementMods } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
-  carryPoint, driftTemperature, findInteraction, heldParcel, isGoatLoad, isSmall, landingDamage, PARCEL, parcelsFromPlan, petTakes, resetParcel, REWARDS, rewardsFor, scoreDelivery,
+  carryPoint, driftTemperature, findInteraction, haulsHeavy, heldParcel, isGoatLoad, isSmall, landingDamage, PARCEL, parcelsFromPlan, petTakes, resetParcel, REWARDS, rewardsFor, scoreDelivery,
   temperatureQuality, type ParcelState,
 } from './parcels';
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
@@ -351,17 +351,17 @@ function stow(s: WorldState, p: PlayerState, q: ParcelState): void {
 export const stackedBy = (s: { parcels: readonly { delivered: boolean; stack?: boolean; petOf?: number }[] }, id: number): number =>
   s.parcels.filter((q) => !q.delivered && q.stack && q.petOf === id).length;
 /** What one pet can carry (M18: Pack Leader adds to every pet). */
-const carryOf = (kind: PetKind, extra = 0): number => getPetDef(kind).carry + Math.max(0, Math.round(extra));
+const carryOf = (kind: PetKind, extra = 0, heavyHerd = false): number => getPetDef(kind).carry + Math.max(0, Math.round(extra)) + (heavyHerd && kind === 'seal' ? 1 : 0);
 /** What one pet carries. */
 const keptByPet = (s: { parcels: readonly { delivered: boolean; pet: boolean; petOf?: number; petSlot?: number }[] }, pet: { owner: number; slot: number }): number =>
   s.parcels.filter((q) => !q.delivered && q.pet && (q.petOf ?? 0) === pet.owner && (q.petSlot ?? 0) === pet.slot).length;
 /** The pet of `owner` with room for this parcel: the goat for a two-person parcel, else others before the goat. */
 /** Which of a courier's pets takes this parcel: the goat the heavy ones, the others the light ones first. */
 export function petFor<Q extends { owner: number; slot?: number; kind: PetKind; errand?: number }>(
-  state: { pets?: readonly Q[]; parcels: readonly { delivered: boolean; pet: boolean; petOf?: number; petSlot?: number }[] }, owner: number, defId: string, petCarry = 0,
+  state: { pets?: readonly Q[]; parcels: readonly { delivered: boolean; pet: boolean; petOf?: number; petSlot?: number }[] }, owner: number, defId: string, petCarry = 0, heavyHerd = false,
 ): Q | undefined {
-  const room = (state.pets ?? []).filter((q) => q.owner === owner && (q.errand ?? -1) === -1 && keptByPet(state, { owner, slot: q.slot ?? 0 }) < carryOf(q.kind, petCarry));
-  return isGoatLoad(defId) ? room.find((q) => getPetDef(q.kind).duo) : room.find((q) => !getPetDef(q.kind).duo) ?? room[0];
+  const room = (state.pets ?? []).filter((q) => q.owner === owner && (q.errand ?? -1) === -1 && keptByPet(state, { owner, slot: q.slot ?? 0 }) < carryOf(q.kind, petCarry, heavyHerd));
+  return isGoatLoad(defId) ? room.find((q) => haulsHeavy(q.kind, Boolean(getPetDef(q.kind).duo), heavyHerd)) : room.find((q) => !getPetDef(q.kind).duo) ?? room[0];
 }
 
 /** Mail pacing scales with the day (MAIL is written for 900 s days). */
@@ -584,7 +584,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (s.strips?.some((q) => s.tick < q.until && Math.hypot(q.x - p.pos.x, q.z - p.pos.z) <= RAM.stripR)) mods.speedMul *= RAM.stripWalk;
     // The Ram (M23c Bulldozer): straight ahead, through walkers, breaking what is in the way.
     const ramming = p.ram > 0 && !locked;
-    if (ramming) { mods.ramSpeed = p.perks.ram / RAM.time; mods.push = { x: 0, z: 0 }; mods.solid = []; }
+    if (ramming) { mods.ramSpeed = p.perks.ram * p.perks.ramFar / RAM.time; mods.push = { x: 0, z: 0 }; mods.solid = []; }
     if ((charged || ramming) && playing && !locked) smash(world, p, ramming);
     // A brace (M23c Tower): he stands stock still for half a second.
     const stock = !locked && braced(s, p) && p.grounded;
@@ -661,7 +661,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     }
     if (!throwHeld || !throwable) { p.throwCharge = 0; p.aimHold = 0; p.aimStart = -1; }
 
-    const room = keeperRoom(s, p.id, p.perks.satchel, p.perks.petCarry);
+    const room = keeperRoom(s, p.id, p.perks.satchel, p.perks.petCarry, p.perks.heavyHerd > 0);
     const act = p.scene || p.ride > 0 ? null : findInteraction(s.parcels, level, p, active, {
       reach: p.perks.catchReach, petOwner: room.petOwner, npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
       petRoom: room.petRoom, petDuo: room.petDuo,
@@ -712,7 +712,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (taking && p.perks.quickSort && p.chainEnds >= 0) p.chainEnds = Math.max(p.chainEnds, s.tick + Math.round(chainWindowOf(s, p) * TICK_RATE));
       if (act.kind === 'swap' && held) {
         // What was in hand goes into the satchel or onto a pet, then the new one is picked up.
-        if (act.stash === 'pet') { held.petSlot = petFor(s, p.id, held.defId, p.perks.petCarry)?.slot ?? 0; held.pet = true; } else { held.petOf = p.id; stow(s, p, held); }
+        if (act.stash === 'pet') { held.petSlot = petFor(s, p.id, held.defId, p.perks.petCarry, p.perks.heavyHerd > 0)?.slot ?? 0; held.pet = true; } else { held.petOf = p.id; stow(s, p, held); }
         held.holder = null;
         held.petOf = p.id;
         held.groundTime = 0;
@@ -729,7 +729,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       } else if (act.kind === 'petPickup' || act.kind === 'bagPickup' || act.kind === 'stackPickup') {
         if (act.kind === 'petPickup') {
           // Choose the pet before this parcel counts as riding one.
-          act.parcel.petSlot = petFor(s, p.id, act.parcel.defId, p.perks.petCarry)?.slot ?? 0;
+          act.parcel.petSlot = petFor(s, p.id, act.parcel.defId, p.perks.petCarry, p.perks.heavyHerd > 0)?.slot ?? 0;
           act.parcel.pet = true;
         } else if (act.kind === 'stackPickup') { act.parcel.bag = true; act.parcel.stack = true; } else { act.parcel.petOf = p.id; stow(s, p, act.parcel); }
         act.parcel.petOf = p.id;
@@ -798,7 +798,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const keeper = holder ?? (parcel.pet ? s.players[parcel.petOf ?? -1] : undefined);
     const goat = keeper ? Math.max(0, 1 - JOB.goatDrift * jobOf(s, keeper, 'goat')) : 1;
     // Ring (M23c Shepherd): what the herd carries inside its circle drifts less.
-    const ring = parcel.pet && keeper && keeper.perks.formation && keeper.formation === 2 ? HERD.ringDrift : 1;
+    const ring = parcel.pet && keeper && keeper.perks.formation && keeper.formation === 2 ? 1 - (1 - HERD.ringDrift) * keeper.perks.formationBoost : 1;
     driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * ring * (s.plan.round?.driftMul ?? 1));
     if (parcel.flying) {
       const thrower = parcel.thrownBy >= 0 ? s.players[parcel.thrownBy] : undefined;
@@ -1138,16 +1138,18 @@ const dropVia = (p: PlayerState, parcel: ParcelState): 'drop' | undefined =>
 /** Within Dumbwaiter's reach of a courier: close by and at about his level. */
 const inReach = (at: Vec3 | undefined, pos: Vec3, reach = DUMBWAITER_REACH): boolean => Boolean(at) && Math.hypot(at!.x - pos.x, at!.z - pos.z) <= reach && Math.abs(at!.y - (pos.y - CAPSULE_CENTER_Y)) < 1.5;
 /** M23c Bulldozer: a Ram ends "at the door" this close to the recipient. */
-const RAM_DOOR = 2.5;
+const RAM_DOOR = 2.5, MOVING_DAY_DOOR = 4;
 
 /** Bruno's tall stack (M22): from this many parcels on top of the one in hand, it sways. */
 export const SWAY = { from: 4, turn: 3, perTurn: 0.12, perLanding: 0.08, decay: 0.5 } as const;
+/** M23d Penthouse: the stack height that earns its star. */
+export const PENTHOUSE = 8;
 /**
  * M23c Tower's Balance: steady under a third of full sway, red past two thirds; easing off (the stick under `easy`)
- * steadies it `against`x faster; the brace (s) and its cooldown (s); the tip per parcel left on a steady stack; +1
- * star from a steady stack this tall.
+ * steadies it `against`x faster; the brace (s; its cooldown is the `braceCd` perk since M23d); the tip per parcel left
+ * on a steady stack; +1 star from a steady stack this tall.
  */
-export const BALANCE = { steady: 1 / 3, red: 2 / 3, easy: 0.6, against: 3, brace: 0.5, braceCd: 4, tip: 0.05, starFrom: 6 } as const;
+export const BALANCE = { steady: 1 / 3, red: 2 / 3, easy: 0.6, against: 3, brace: 0.5, tip: 0.05, starFrom: 6 } as const;
 /** Barge (M22 Bruno): walking this fast (m/s), turning this little (rad/s), builds the charge; slower than this after full is a hit. */
 export const BARGE = { speed: 4, turn: 1.2, hit: 1.2 } as const;
 
@@ -1224,9 +1226,13 @@ function startRam(s: WorldState, p: PlayerState): void {
 function endRam(world: World, p: PlayerState, now: TownNow): void {
   const s = world.state;
   p.charge = 0;
-  if (!p.perks.ramDeliver || p.scene) return;
+  if ((!p.perks.ramDeliver && !p.perks.movingDay) || p.scene) return;
   const held = s.parcels.find((q) => !q.delivered && q.holder === p.id && !q.stack && !q.cart && s.plan.parcels[q.uid]);
-  if (!held || !inReach(now.posOf(held.recipientId), p.pos, RAM_DOOR)) return;
+  if (!held) return;
+  // Moving Day (M23d Bulldozer combo): large and two-person parcels from further, even without rank III.
+  const big = getParcelDef(held.defId).size === 'large' || getParcelDef(held.defId).size === 'duo';
+  if (!p.perks.ramDeliver && !big) return;
+  if (!inReach(now.posOf(held.recipientId), p.pos, big && p.perks.movingDay ? MOVING_DAY_DOOR : RAM_DOOR)) return;
   p.rammed = true;
   deliver(world, p, held, held.recipientId, now, 'pass');
   p.rammed = false;
@@ -1302,7 +1308,7 @@ function balanceSway(world: World, p: PlayerState, raw: InputFrame, dt: number, 
 
 /** M23c Tower: Send braces him; he stops dead for half a second and the sway goes to nothing. */
 function brace(s: WorldState, p: PlayerState): void {
-  if (p.braceAt >= 0 && s.tick - p.braceAt < BALANCE.braceCd * TICK_RATE) return;
+  if (p.braceAt >= 0 && s.tick - p.braceAt < p.perks.braceCd * TICK_RATE) return;
   p.braceAt = s.tick;
   p.sway = 0;
   s.events.push({ tick: s.tick, type: 'brace', playerId: p.id });
@@ -1338,7 +1344,7 @@ function sendPet(s: WorldState, p: PlayerState): void {
   const held = loaded ? undefined : s.parcels.find((x) => !x.delivered && x.holder === p.id && x.holder2 === null && !x.cart && !x.stack);
   // Play test after M20: heavy and two-person parcels ride on the goat but can't be sent off alone; Wilma walks them over.
   if (held && !isGoatLoad(held.defId) && petTakes(held.defId, true)) {
-    const pet = petFor(s, p.id, held.defId, p.perks.petCarry);
+    const pet = petFor(s, p.id, held.defId, p.perks.petCarry, p.perks.heavyHerd > 0);
     if (pet) {
       held.holder = null; held.withSender = false;
       held.petSlot = pet.slot ?? 0; held.pet = true; held.petOf = p.id; held.groundTime = 0;
@@ -1514,11 +1520,11 @@ export const HERD = { hold: 0.3, handOver: 1.5, lineGap: 1.1, lineSpeed: 1.25, l
 export const FORMATIONS = ['Line', 'Fan', 'Ring'] as const;
 
 /** Where the `i`th of `n` pets at heel walks in a formation (the lead is 0): [metres behind, metres to the side]. */
-export function heelSpot(formation: number, i: number, n: number, wide = false): readonly [number, number] {
+export function heelSpot(formation: number, i: number, n: number, wide = false, boost = 1): readonly [number, number] {
   if (formation === 1) {
     if (i === 0) return [PET.follow * 0.75, 0];
     const pairs = Math.ceil((n - 1) / 2), k = Math.ceil(i / 2);
-    return [HERD.fanBack, (i % 2 ? -1 : 1) * (wide ? HERD.wideFan : HERD.fan) * (k / pairs)];
+    return [HERD.fanBack, (i % 2 ? -1 : 1) * (wide ? HERD.wideFan : HERD.fan) * boost * (k / pairs)];
   }
   if (formation === 2) {
     const a = (i / Math.max(1, n)) * Math.PI * 2;
@@ -1542,7 +1548,7 @@ export const PICKUP = -3;
 export const KENNEL = { clubPace: 1.2, clubOut: 2, nightSecs: 10, busyOut: 3 } as const;
 const PET_HOME = 3;
 /** Relay (M22 Wilma): how close to a waiting parcel a pet on its way home must pass. Toss to the Lead: how close to its recipient. */
-const RELAY_REACH = 2.5, LEAD_HANDOVER = 1.8;
+const LEAD_HANDOVER = 1.8;
 const PARCEL_HANDOVER = 1.4;
 
 /**
@@ -1555,7 +1561,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   if (!owner || !owner.active) return;
   const def = getPetDef(pet.kind);
   const carrying = keptByPet(s, pet);
-  const cap = carryOf(pet.kind, owner.perks.petCarry);
+  const cap = carryOf(pet.kind, owner.perks.petCarry, owner.perks.heavyHerd > 0);
   // Kennel Club (M23c Dispatcher): errands go quicker while 2 or more pets are out.
   const club = owner.perks.kennelClub && s.pets.filter((q) => q.owner === owner.id && isOut(q)).length >= KENNEL.clubOut ? KENNEL.clubPace : 1;
   // A pickup from the Dispatch board (M23c): to the sender, take one of their parcels, then on to its recipient.
@@ -1604,7 +1610,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     // Relay (M22 Wilma): on the way home it picks up a parcel waiting near its path and brings it to her.
     if (owner.perks.relay && carrying < cap) {
       const near = s.parcels.find((q) => !q.delivered && !q.flying && !q.pet && !q.bag && q.holder === null && q.holder2 === null && !q.cart &&
-        petTakes(q.defId, Boolean(def.duo)) && Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= RELAY_REACH);
+        petTakes(q.defId, Boolean(def.duo)) && Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= owner.perks.relayReach);
       if (near) {
         near.withSender = false; near.pet = true; near.petOf = owner.id; near.petSlot = pet.slot; near.groundTime = 0;
         s.events.push({ tick: s.tick, type: 'petCatch', parcelUid: near.uid, owner: owner.id });
@@ -1631,6 +1637,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
       Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= PET.catchReach * (1 + owner.perks.longLeash) && q.pos.y - pet.pos.y < PET.catchHeight && q.pos.y >= pet.pos.y - 0.2);
     if (ball) {
       ball.flying = false; ball.vel = { x: 0, y: 0, z: 0 }; ball.pet = true; ball.petOf = owner.id; ball.petSlot = pet.slot; ball.groundTime = 0;
+      if (owner.perks.fetchChampion && !def.catches) ball.fetched = true;
       s.events.push({ tick: s.tick, type: 'petCatch', parcelUid: ball.uid, owner: owner.id });
       // With Send off (Shepherd), a caught parcel stays on the pet's back.
       if (owner.perks.fetchThrow && owner.perks.petSend && !owner.perks.noSend && !isGoatLoad(ball.defId) && s.plan.parcels[ball.uid]) {
@@ -1662,7 +1669,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     let back: number, side: number;
     if (owner.perks.formation) {
       const herd = herdOrder(s.pets, owner.id, owner.lead);
-      [back, side] = heelSpot(owner.formation, Math.max(0, herd.indexOf(pet)), herd.length, owner.perks.wideBerth >= 1);
+      [back, side] = heelSpot(owner.formation, Math.max(0, herd.indexOf(pet)), herd.length, owner.perks.wideBerth >= 1, owner.perks.formationBoost);
     } else [back, side] = PET_HEEL[pet.slot % PET_HEEL.length]!;
     const sx = Math.cos(owner.facing), sz = -Math.sin(owner.facing);
     tx = f.x - Math.sin(owner.facing) * back + sx * side; tz = f.z - Math.cos(owner.facing) * back + sz * side; ty = f.y; stop = 0.4;
@@ -1671,7 +1678,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   // Line (M23c Shepherd): the herd keeps up anywhere, quicker, up steps, and never far behind.
   const line = owner.perks.formation >= 1 && owner.formation === 0 && pet.fetching < 0;
   if (d > (line ? HERD.lineLost : 18) && pet.fetching < 0) { pet.pos = { x: tx, y: petGroundY(world.level, tx, tz, ty, line ? HERD.lineStep : PET.step), z: tz }; return; } // lost: hop back to heel
-  const speed = Math.min(def.speed * owner.perks.petSpeed * (line ? HERD.lineSpeed : 1), Math.max(0, d - stop) / dt);
+  const speed = Math.min(def.speed * owner.perks.petSpeed * (line ? 1 + (HERD.lineSpeed - 1) * owner.perks.formationBoost : 1), Math.max(0, d - stop) / dt);
   pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
   pet.pos = stepPet(world.level, pet, dt, line ? HERD.lineStep : PET.step);
   if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
@@ -1688,17 +1695,17 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
 /** What a courier's pets and satchel can still take, from what the renderer and UI see (same rules as the sim). */
 export function keeperRoom(
   state: { pets?: readonly { owner: number; slot?: number; kind: PetKind; errand?: number }[]; parcels: readonly { delivered: boolean; pet: boolean; bag?: boolean; stack?: boolean; petOf?: number; petSlot?: number }[] },
-  id: number, satchel: number, petCarry = 0,
+  id: number, satchel: number, petCarry = 0, heavyHerd = false,
 ): { petOwner: boolean; petRoom: number; petDuo: boolean; bagRoom: number; kind: PetKind | null } {
   // A pet out on an errand (M18) takes nothing new until it is back.
   const mine = (state.pets ?? []).filter((q) => q.owner === id);
-  const free = mine.map((q) => ({ def: getPetDef(q.kind), room: (q.errand ?? -1) !== -1 ? 0 : Math.max(0, carryOf(q.kind, petCarry) - keptByPet(state, { owner: id, slot: q.slot ?? 0 })) }));
+  const free = mine.map((q) => ({ def: getPetDef(q.kind), hauls: haulsHeavy(q.kind, Boolean(getPetDef(q.kind).duo), heavyHerd), room: (q.errand ?? -1) !== -1 ? 0 : Math.max(0, carryOf(q.kind, petCarry, heavyHerd) - keptByPet(state, { owner: id, slot: q.slot ?? 0 })) }));
   const bag = state.parcels.filter((q) => !q.delivered && q.bag && !q.stack && (q.petOf ?? 0) === id).length;
   // Which pet the prompt names: the first one with room (for a small parcel), else the first.
   const named = free.find((f) => f.room > 0 && !f.def.duo) ?? free.find((f) => f.room > 0) ?? free[0];
   return {
     petOwner: mine.length > 0, petRoom: free.reduce((n, f) => n + f.room, 0),
-    petDuo: free.some((f) => f.def.duo && f.room > 0), bagRoom: Math.max(0, satchel - bag), kind: named?.def.id ?? null,
+    petDuo: free.some((f) => f.hauls && f.room > 0), bagRoom: Math.max(0, satchel - bag), kind: named?.def.id ?? null,
   };
 }
 
@@ -1874,6 +1881,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Tower's rank III (M23c): mail off a steady stack of 6 or more.
   const tower = (via === undefined || via === 'pass' || via === 'throw') && (parcel.stack || parcel.holder === p.id) ? towerHeight(s, p.id) : 0;
   bump(k.steadyStar >= 1 && steadyStack(p) && tower >= BALANCE.starFrom);
+  // Penthouse (M23d Tower combo): mail off a stack of 8 or more. Fetch Champion: mail a pet caught from her throw.
+  bump(k.penthouse >= 1 && tower >= PENTHOUSE);
+  bump(k.fetchChampion >= 1 && Boolean(parcel.fetched));
   // Bulldozer's rank III (M23c): a Ram that ends at the door.
   bump(k.ramDeliver >= 1 && Boolean(p.rammed));
   // Wrecking Ball (M22 Bruno): heavy and two-person mail at full charge.

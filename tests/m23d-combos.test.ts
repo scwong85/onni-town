@@ -1,6 +1,6 @@
 /**
- * M23d PR 1 (docs/plans/M23d-combos-and-close.md): combos for Ronja's and Kai's subclasses, and the hybrid sets for
- * Ronja, Wilma and Bruno. A subclass combo needs two of that subclass's own Stamps; a generalist finds it too, and the
+ * M23d PR 1 and 2 (docs/plans/M23d-combos-and-close.md): combos for Ronja's, Kai's, Wilma's and Bruno's subclasses, and
+ * the hybrid sets for Ronja, Wilma and Bruno. A subclass combo needs two of that subclass's own Stamps; a generalist finds it too, and the
  * other subclass can't (its Stamps are dormant).
  */
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -10,13 +10,14 @@ import { Button } from '../src/sim/input';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
 import { daySeed, newRun, ROUND, roundPlanOptions } from '../src/sim/round';
 import { comboDefs, combosIn, getStampDef, hybridSets, roundPerks, styleDefs } from '../src/sim/stamps';
-import { createWorld, setCourier, teleportPlayer, type World } from '../src/sim/world';
+import { createWorld, heelSpot, keeperRoom, petFor, setCourier, teleportPlayer, TICK_RATE, type World } from '../src/sim/world';
 import { tickAs } from './bots';
 
 beforeAll(async () => { await initPhysics(); });
 
 const ids = (stamps: string[]) => combosIn(stamps).map((c) => c.id);
-const NEW = ['same_day', 'curtain_call', 'big_bag', 'paper_round', 'around_the_corner', 'eagle_eye', 'flurry', 'safe_hands'];
+const NEW = ['same_day', 'curtain_call', 'big_bag', 'paper_round', 'around_the_corner', 'eagle_eye', 'flurry', 'safe_hands',
+  'round_trip', 'fetch_champion', 'heavy_herd', 'big_family', 'steady_hands', 'penthouse', 'stampede', 'moving_day'];
 
 describe('M23d: combos for subclasses, the data', () => {
   it('each new combo pairs two Stamps of the subclass it names, has a hint and a glyph', () => {
@@ -64,6 +65,39 @@ describe('M23d: what each combo does to the perks', () => {
     const [s0, s] = diff('kai', ['catchers_mitt', 'soft_hands']);
     expect(s.catchReach / s0.catchReach).toBeCloseTo(1.2);
     expect(s.mendCatch).toBe(1);
+  });
+});
+
+describe('M23d PR 2: Wilma\'s and Bruno\'s combos', () => {
+  const diff = (courier: string, pair: string[]) => [roundPerks(courier, [pair[0]!], []), roundPerks(courier, pair, [])] as const;
+
+  it('the perks', () => {
+    const [r0, r] = diff('wilma', ['recall_whistle', 'relay']);
+    expect([r0.relayReach, r.relayReach]).toEqual([2.5, 5]);
+    expect(r.recall - r0.recall).toBeCloseTo(0.25);
+    expect(diff('wilma', ['long_leash', 'good_boy'])[1].fetchChampion).toBe(1);
+    expect(diff('wilma', ['flock', 'bellwether'])[1].heavyHerd).toBe(1);
+    expect(diff('wilma', ['kennel', 'pack_leader'])[1].formationBoost).toBeCloseTo(1.25);
+    const [s0, s] = diff('bruno', ['taller_tower', 'balancing_act']);
+    expect([s0.braceCd, s.braceCd, s0.lowCentre, s.lowCentre]).toEqual([4, 2, 0, 1]);
+    expect(diff('bruno', ['forklift', 'skyscraper'])[1].penthouse).toBe(1);
+    const dozer = ['bruno_sub_b', 'shoulder_charge', 'iron_grip', 'sturdy_boots'];
+    expect([roundPerks('bruno', dozer, []).ramFar, roundPerks('bruno', [...dozer, 'battering_ram'], []).ramFar]).toEqual([1, 1.5]);
+    expect(diff('bruno', ['big_mail_bonus', 'removals_van'])[1].movingDay).toBe(1);
+  });
+
+  it('Heavy Herd: the seal pup takes a heavy parcel, and one more', () => {
+    const heavy = parcelDefs.find((d) => d.traits.includes('heavy') && d.size !== 'duo')!.id;
+    const state = { pets: [{ owner: 0, slot: 0, kind: 'seal' as const, errand: -1 }], parcels: [] };
+    expect(petFor(state, 0, heavy, 0)).toBeUndefined();
+    expect(petFor(state, 0, heavy, 0, true)?.kind).toBe('seal');
+    expect(keeperRoom(state, 0, 0, 0).petDuo).toBe(false);
+    expect(keeperRoom(state, 0, 0, 0, true)).toMatchObject({ petDuo: true, petRoom: keeperRoom(state, 0, 0, 0).petRoom + 1 });
+  });
+
+  it('Big Family: the Fan spreads 25% wider', () => {
+    expect(heelSpot(1, 1, 3, false, 1.25)[1] / heelSpot(1, 1, 3)[1]).toBeCloseTo(1.25);
+    expect(heelSpot(0, 1, 3, false, 1.25)).toEqual(heelSpot(0, 1, 3));
   });
 });
 
@@ -156,5 +190,45 @@ describe('M23d in the world', () => {
     };
     expect(await saves(['second_wind'])).toBe(1);
     expect(await saves(['second_wind', 'encore'])).toBe(2);
+  });
+});
+
+// ---- In the world: Moving Day ----
+const DOZER5 = ['bruno_sub_b', 'shoulder_charge', 'iron_grip', 'sturdy_boots', 'warm_hands', 'big_mail_bonus'];
+async function bruno(stamps: string[]): Promise<World> {
+  const run = { ...newRun(11, { goodwill: true, slots: true }, 'bruno'), day: 2, dawnPick: undefined };
+  const plan = planDay(roundPlanOptions(run));
+  delete plan.schedule;
+  plan.surprises = { happenings: [] };
+  const w = await createWorld(daySeed(run), 1, { plan, dayLength: ROUND.dayLength });
+  setCourier(w, 0, { courier: 'bruno', stamps: ['bruno_signature', ...stamps], skills: [], gear: [] });
+  w.state.players[0]!.drafts = [];
+  const [x, y, z] = w.level.spawn;
+  teleportPlayer(w, 0, { x: x + 20, y: y + CAPSULE_CENTER_Y + 0.05, z: z + 20 }); w.state.players[0]!.facing = 0;
+  for (let i = 0; i < 0.5 * TICK_RATE; i++) tickAs(w, 0);
+  return w;
+}
+
+describe('M23d in the world: Moving Day', () => {
+  it('a Ram that stops within 4 m of the door delivers a large parcel, without rank III', async () => {
+    const large = parcelDefs.find((d) => d.size === 'large' && !d.traits.some((t) => ['fragile', 'secret', 'alive', 'hot', 'cold', 'urgent'].includes(t)))!.id;
+    const delivered = async (stamps: string[], defId = large) => {
+      const w = await bruno(stamps);
+      const p = w.state.players[0]!;
+      const q = w.state.parcels.find((x) => !x.delivered && getParcelDef(x.defId).size !== 'duo')!;
+      q.defId = defId; q.holder = 0; q.withSender = false; q.condition = 1; q.temperature = 0.5;
+      delete w.state.plan.parcels[q.uid]!.due;
+      w.state.parcels.filter((x) => x !== q && x.recipientId === q.recipientId).forEach((x) => { x.recipientId = 'halla_post'; });
+      // The door 9.3 m ahead: a 6 m Ram stops about 3 m short, inside Moving Day's 4 m and outside the usual 2.5 m.
+      w.level = { ...w.level, npcs: w.level.npcs.map((n) => (n.id === q.recipientId ? { ...n, pos: [p.pos.x, p.pos.y - CAPSULE_CENTER_Y, p.pos.z + 9.3] as [number, number, number], yaw: 0 } : n)) };
+      p.facing = 0; p.charge = 1;
+      tickAs(w, 0, { buttons: Button.SEND });
+      for (let i = 0; i < Math.round(0.6 * TICK_RATE); i++) tickAs(w, 0);
+      return w.state.deliveries.some((x) => x.parcelUid === q.uid);
+    };
+    expect(await delivered(DOZER5)).toBe(false);
+    expect(await delivered([...DOZER5, 'removals_van'])).toBe(true);
+    // Only large and two-person mail.
+    expect(await delivered([...DOZER5, 'removals_van'], parcelDefs.find((d) => light(d.id))!.id)).toBe(false);
   });
 });
