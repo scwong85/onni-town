@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 19; // M23a: Siri's pull-out burst and power slide
+export const PROTOCOL_VERSION = 20; // M23b: Ronja's Express ticket
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -119,6 +119,8 @@ export interface SnapParcel {
   petSlot?: number;
   /** M18 Bruno's stack; M23a Kai's juggle (a `bag` parcel held up, not in the satchel). */
   stack?: boolean;
+  /** M23b Rush: stamped Express, due at this fraction of the day (to 1/65534). */
+  expressDue?: number;
   cart: boolean;
   withSender: boolean;
   condition: number;
@@ -153,7 +155,7 @@ const NO_CONVO = 0xffff;
 /** Dash time (-cooldown..+dash) is sent offset and scaled into a u8. */
 const DASH_OFFSET = 0.3, DASH_SCALE = 400;
 const WALL_SCALE = 1000;
-const PARCEL_BYTES = 13;
+const PARCEL_BYTES = 15;
 const SNAP_HEADER = 10;
 const PET_BYTES = 10;
 
@@ -205,6 +207,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.condition)) * 255));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.temperature)) * 255));
     v.setUint8(o++, ((c.petSlot ?? 0) & 63) | (c.stack ? 64 : 0) | (c.pouch ? 128 : 0));
+    v.setUint16(o, c.expressDue === undefined ? 0xffff : Math.round(Math.max(0, Math.min(1, c.expressDue)) * 65534)); o += 2;
     for (const n of [c.pos.x, c.pos.y, c.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
   }
   for (const pet of s.pets.slice(0, 255)) {
@@ -264,12 +267,13 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const condition = v.getUint8(o++) / 255;
     const temperature = v.getUint8(o++) / 255;
     const slotByte = v.getUint8(o++), petSlot = slotByte & 63;
+    const ex = v.getUint16(o); o += 2;
     const n: number[] = [];
     for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
     parcels.push({
       uid, holder: holder === 255 ? null : holder, holder2: holder2 === 255 ? null : holder2,
       delivered: (pf & 1) !== 0, flying: (pf & 2) !== 0, pet: (pf & 4) !== 0, cart: (pf & 8) !== 0, withSender: (pf & 16) !== 0,
-      ...((pf & 36) !== 0 ? { petOf: (pf >> 6) & 3 } : {}), ...((pf & 4) !== 0 && petSlot ? { petSlot } : {}), ...((pf & 32) !== 0 ? { bag: true } : {}), ...(slotByte & 128 ? { pouch: true } : {}), ...(slotByte & 64 ? { stack: true } : {}), condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
+      ...((pf & 36) !== 0 ? { petOf: (pf >> 6) & 3 } : {}), ...((pf & 4) !== 0 && petSlot ? { petSlot } : {}), ...((pf & 32) !== 0 ? { bag: true } : {}), ...(slotByte & 128 ? { pouch: true } : {}), ...(slotByte & 64 ? { stack: true } : {}), ...(ex !== 0xffff ? { expressDue: ex / 65534 } : {}), condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
     });
   }
   const pets: SnapPet[] = [];

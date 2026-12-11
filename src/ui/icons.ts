@@ -24,6 +24,8 @@ const PATHS = {
   cart: `<path d="M3 6h3l2.2 9h10L20 8H7" fill="none" stroke="${INK}"/><rect x="8.5" y="8.5" width="9" height="5" fill="#d9a066" stroke="${INK}" stroke-width="1.4"/><circle cx="9.5" cy="18.5" r="1.7" fill="${INK}"/><circle cx="16.5" cy="18.5" r="1.7" fill="${INK}"/>`,
   star: `<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#f5c04a" stroke="${INK}" stroke-linejoin="round"/>`,
   letter: `<rect x="3" y="6" width="18" height="12" rx="1.5" fill="#fffaf2" stroke="${INK}"/><path d="M3.5 7l8.5 6.5L20.5 7" fill="none" stroke="${INK}"/>`,
+  express: `<rect x="4" y="4" width="16" height="16" rx="1" fill="#fffaf2" stroke="${INK}" stroke-dasharray="2 1.4"/><path d="M13 6.5L8.5 13H12l-1 4.5 4.5-6.5H12z" fill="#d9603b" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`,
+  route: `<path d="M6 18c2-6 10-2 12-9" fill="none" stroke="${INK}" stroke-dasharray="2.2 2"/><circle cx="6" cy="18" r="3" fill="#6f8f4e" stroke="${INK}"/><circle cx="18" cy="8" r="3" fill="#6f8f4e" stroke="${INK}"/><path d="M5.3 16.9h1.2v2.4M17 7h1.6l-1.6 2.2h1.8" fill="none" stroke="#fffaf2" stroke-width="1.1"/>`,
   close: `<path d="M6 6l12 12M18 6L6 18" stroke="currentColor"/>`,
 } as const;
 

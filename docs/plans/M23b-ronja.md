@@ -148,3 +148,14 @@ Builds on `M23-subclasses.md` §5 (Ronja) and the system shipped in M23a (`M23a-
 2. **Postbag's no-chain restriction:** **as in the brainstorm (no chain at all).** Or a softer version: the chain exists but caps at ×1.5.
 3. **Express without a due time:** **due in 40 s.** Or: only parcels that already have a due time can be Express.
 4. **Rush's satchel cap of 1:** **keep.** Or 2 (her generalist size).
+
+## 9. As built
+
+### PR 1: Rush
+- **Rank II:** every delivery already refills the chain timer, so "refills the chain timer to full" would do nothing. It became "an on-time Express delivery keeps the chain open twice as long".
+- **A chain that isn't running:** an on-time Express delivery starts it at 1 link (a plain one starts at 0).
+- **The satchel cap:** Rush's satchel holds 1, and the pouch marks due mail inside it (it adds no room).
+- **Stamping a parcel that is already late** does nothing.
+- **Moving the ticket:** the first parcel goes back to its own due time.
+- **No separate hybrid set:** Ronja's courier set Postmistress already is her generalist set, and it switches off when she converts. A `hybrid` copy would have counted twice.
+- **Make Way and Photo Finish** need the ticket (`needs: express`), so they're only offered once she is Rush. Stopwatch works for anyone.

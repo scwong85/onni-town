@@ -43,6 +43,8 @@ export interface DeliveryRecord {
   run?: number;
   /** M23a Strongarm: Air Mail so far in his streak (2+). */
   juggle?: number;
+  /** M23b Rush: delivered Express (+1 star and a link). */
+  express?: boolean;
   /** How the tip was made up (M12): `tip` minus these is the base tip. */
   tipParts?: { golden: number; due: number; streak: number; far?: number; flourish?: number };
   /** Style lines earned (M16, ids from flourishes.json): each adds a share of the base tip. */
@@ -116,6 +118,8 @@ export type WorldEvent =
   | { tick: number; type: 'smash'; playerId: number; id: string; pos: Vec3 }
   /** M22 Wilma (Shepherd): a new pet leads the herd. */
   | { tick: number; type: 'lead'; playerId: number; slot: number }
+  /** M23b Ronja's Rush: a parcel stamped Express. */
+  | { tick: number; type: 'express'; playerId: number; parcelUid: number }
   | { tick: number; type: 'challenge'; playerId: number; parcelUid: number; done: boolean };
 
 /** Friendship earned outside deliveries (M11): chatting, a kind reply, a parcel handed over in person. */
@@ -245,9 +249,31 @@ export const POUCH_SECS = 15;
 /** M22 Ronja: seconds between deliveries in one district for a street run. */
 export const RUN_SECS = 10;
 /** When a parcel is due, as a fraction of the day (M12; M22: the pouch adds 15 s). */
-export function dueOf(s: { plan: { parcels: Record<number, { due?: number } | undefined> }; day: { dayLength: number } }, parcel: { uid: number; defId: string; pouch?: boolean }): number | undefined {
+export function dueOf(s: { plan: { parcels: Record<number, { due?: number } | undefined> }; day: { dayLength: number } }, parcel: { uid: number; defId: string; pouch?: boolean; expressDue?: number }): number | undefined {
+  if (parcel.expressDue !== undefined) return parcel.expressDue;
   const due = s.plan.parcels[parcel.uid]?.due ?? (getParcelDef(parcel.defId).traits.includes('urgent') ? 0.5 : undefined);
   return due === undefined ? undefined : due + (parcel.pouch ? POUCH_SECS / s.day.dayLength : 0);
+}
+/** M23b Ronja's Rush: seconds an Express parcel without a due time gets; Photo Finish's last seconds; Stopwatch's lead. */
+export const EXPRESS = { fresh: 40, finish: 5, stopwatch: 30 } as const;
+/** The parcel Send would stamp Express: the one in her hands, else the first in her satchel (not one already late). */
+export function expressTarget<Q extends { uid: number; defId: string; delivered: boolean; holder: number | null; bag?: boolean; stack?: boolean; petOf?: number; pouch?: boolean; expressDue?: number }>(
+  s: { parcels: readonly Q[]; plan: { parcels: Record<number, { due?: number } | undefined> }; day: { dayLength: number }; tick: number }, id: number,
+): Q | undefined {
+  const mine = s.parcels.filter((q) => !q.delivered && (q.holder === id && !q.bag ? true : Boolean(q.bag && !q.stack && q.petOf === id)));
+  const pick = mine.find((q) => q.holder === id && !q.bag) ?? mine.find((q) => q.bag);
+  if (!pick || pick.expressDue !== undefined) return undefined;
+  const due = dueOf(s, pick);
+  return due !== undefined && dayFraction(s.tick, s.day.dayLength) > due ? undefined : pick;
+}
+/** Send stamps a parcel Express (one at a time: the ticket moves): it keeps half the time it had left, or gets 40 s. */
+function stampExpress(s: WorldState, p: PlayerState): void {
+  const q = expressTarget(s, p.id);
+  if (!q) return;
+  for (const o of s.parcels) if (!o.delivered && (o.holder === p.id || o.petOf === p.id)) delete o.expressDue;
+  const now = dayFraction(s.tick, s.day.dayLength), due = dueOf(s, q);
+  q.expressDue = due === undefined ? now + EXPRESS.fresh / s.day.dayLength : now + (due - now) / 2;
+  s.events.push({ tick: s.tick, type: 'express', playerId: p.id, parcelUid: q.uid });
 }
 /** Into the satchel; a due parcel goes in the priority pouch while it has room (M22 Rush). */
 function stow(s: WorldState, p: PlayerState, q: ParcelState): void {
@@ -407,7 +433,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       s.events.push({ tick: s.tick, type: 'skip', playerId: p.id, coins });
     } else if (playing && skip && !choosing && p.courier) eatSnack(s, p, 0); // D-pad down with no offer: the first pocket
     if (playing && snack && !p.scene) eatSnack(s, p, raw.target ?? 0);
-    if (playing && send && !p.scene && p.perks.petSend && !p.perks.noSend) sendPet(s, p);
+    if (playing && send && !p.scene && p.perks.express) stampExpress(s, p);
+    else if (playing && send && !p.scene && p.perks.petSend && !p.perks.noSend) sendPet(s, p);
     // Shepherd (M22 Wilma): with Send off, Send picks the next pet to lead the herd.
     else if (playing && send && !p.scene && p.perks.petJobs && p.perks.noSend) {
       const slots = s.pets.filter((q) => q.owner === p.id).map((q) => q.slot).sort((a, b) => a - b);
@@ -446,6 +473,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (charged) { mods.push = { x: 0, z: 0 }; mods.solid = []; if (p.perks.chargeGrip) mods.grip = 1; }
     // Power slide (M23a Sprinter): she slides past walkers.
     if (p.slide > 0) { mods.push = { x: 0, z: 0 }; mods.solid = []; }
+    // Make Way (M23b Rush): walkers step aside while she carries an Express parcel.
+    if (p.perks.makeWay && s.parcels.some((q) => !q.delivered && q.expressDue !== undefined && (q.holder === p.id || q.petOf === p.id))) { mods.push = { x: 0, z: 0 }; mods.solid = []; }
     if (charged && playing && !locked) smash(world, p);
     updatePlayer(p, locked ? emptyInput(s.tick) : raw, dt, world.bodies[i]!, mods);
     if (playing && !locked) bargeAndSway(world, p, raw, dt, charged);
@@ -1492,13 +1521,21 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Second Wind (M22 Ronja): once a day, a chain just past its time still holds for 4 s.
   const wind = links && k.secondWind && !p.secondWind && p.chainEnds >= 0 && s.tick > p.chainEnds && s.tick <= p.chainEnds + 4 * TICK_RATE;
   if (wind) p.secondWind = true;
-  const open = links && p.chainEnds >= 0 && (s.tick <= p.chainEnds || wind);
+  const open = Boolean(links && p.chainEnds >= 0 && (s.tick <= p.chainEnds || wind));
   const longShot = via === 'throw' && distance >= LONG_SHOT + k.longShotMin && !def.traits.includes('heavy');
+  // Express (M23b Rush): a stamped parcel on time, or (rank III) any delivery that isn't late while the chain is at ×2.0.
+  const dayNow = dayFraction(s.tick, s.day.dayLength);
+  const expressed = parcel.expressDue !== undefined;
+  const express = stars > 0 && !late && (expressed ? onTime : k.expressAll >= 1 && open && chainMultiplier(p.chainLinks) >= 2);
+  bump(express);
+  // Photo Finish: an Express delivery in its last 5 s gets two stars more.
+  const photo = express && expressed && k.photoFinish >= 1 && due !== undefined && due - dayNow <= EXPRESS.finish / s.day.dayLength;
+  bump(photo); bump(photo);
   // Rapid Fire (M22 Kai): how many Air Mail in a row, each within 4 s of the last.
   const rapid = via === 'throw' && p.lastAirMail >= 0 && s.tick - p.lastAirMail <= RAPID.secs * TICK_RATE ? p.rapid + 1 : 0;
   if (via === 'throw') { p.lastAirMail = s.tick; p.rapid = rapid; }
   // Rush (M22 Ronja): late mail keeps the chain but adds no link. Sharpshooter's capstone: a Long shot adds two.
-  const streak = open ? p.chainLinks + (late && k.onTimeChain ? 0 : 1) + (longShot && k.longShotLink ? 1 : 0) : 0;
+  const streak = open ? p.chainLinks + (late && k.onTimeChain ? 0 : 1) + (longShot && k.longShotLink ? 1 : 0) + (express ? 1 : 0) : express ? 1 : 0;
   // Every third link (M17 Ronja): First Class (her signature) adds a star, Special Delivery doubles the tip.
   const third = streak > 0 && (streak + 1) % 3 === 0;
   if (third && k.firstClass && stars > 0) stars = Math.min(3, stars + 1);
@@ -1546,7 +1583,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const kaiWarmth = (high ? 1 : 0) + (via === 'throw' && k.heaveHo && big ? 2 : 0);
   // Shepherd's bonus (M22 Wilma): mail she hands over from a pet's back.
   const herdWarmth = parcel.pet && via !== 'pet' ? k.petBackWarmth : 0;
-  const extraWarmth = stars > 0 ? herdWarmth + kaiWarmth + smashWarmth + towerWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
+  // Stopwatch (M23b Rush): due mail beaten by 30 s or more.
+  const early = k.stopwatch && onTime && due !== undefined && due - dayNow >= EXPRESS.stopwatch / s.day.dayLength ? 1 : 0;
+  const extraWarmth = stars > 0 ? early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
   const warmthMul = R ? (R.warmthMul ?? 1) * (k.earlyBird && s.tick < 30 * TICK_RATE ? 2 : 1) : 1;
   const r = { warmth: Math.round((rewardsFor(stars, golden).warmth + extraWarmth) * warmthMul), tip };
   const byPet = parcel.pet, onCart = parcel.cart;
@@ -1565,6 +1604,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
     p.chainWindow = chainWindowOf(s, p);
     // Rush (M22 Ronja): on-time due mail stretches the chain.
     if (onTime && k.dueChain) p.chainWindow += k.dueChain;
+    // Rush's rank II (M23b): an Express delivery keeps the chain open twice as long.
+    if (express && k.expressRefill) p.chainWindow *= 2;
     p.chainEnds = s.tick + Math.round(p.chainWindow * TICK_RATE);
     // Sky Courier's rank III (M23a): a delivery in the air adds to the chain.
     if (k.airChainAdd && inAir) p.chainEnds += Math.round(k.airChainAdd * TICK_RATE);
@@ -1578,7 +1619,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   if (k.momentum) refreshPerks(s, p);
   const record: DeliveryRecord = {
     parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? 1 : 0), tip: r.tip, golden, tick: s.tick,
-    playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, ...(run >= 2 ? { run } : {}), ...(juggles >= 2 ? { juggle: juggles } : {}), ...(late ? { late: true } : {}),
+    playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, ...(run >= 2 ? { run } : {}), ...(juggles >= 2 ? { juggle: juggles } : {}), ...(express ? { express: true } : {}), ...(late ? { late: true } : {}),
     ...(flourishes.length ? { flourishes } : {}),
     ...(via ? { via } : {}), ...(distance ? { distance: Math.round(distance * 10) / 10 } : {}), ...(petKind ? { pet: petKind } : {}),
   };

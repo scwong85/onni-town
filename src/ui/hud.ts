@@ -12,7 +12,7 @@ import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
 import { EVENT_INFO, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
 import { activeStyles, activeSynergies, combosIn, getStampDef, hybridSets, isDormant, perksFor, styleOf, subclassOf } from '../sim/stamps';
-import { atHome, awaitingReply, dueOf, RUN_SECS, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
+import { atHome, awaitingReply, dueOf, EXPRESS, expressTarget, RUN_SECS, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
@@ -33,6 +33,8 @@ export const pressButton = (bit: number): void => { window.dispatchEvent(new Cus
 export const eatSnack = (pocket: number): void => { window.dispatchEvent(new CustomEvent('onni:snack', { detail: pocket })); };
 
 /** How soon a due time is, in words (the clock has no numbers): a fraction of the day left. */
+/** M23b: seconds as m:ss (an Express countdown). */
+const clock = (secs: number): string => { const s = Math.max(0, Math.ceil(secs)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const dueWords = (left: number): string => (left < 0 ? 'now (late)' : left < 0.05 ? 'very soon' : left < 0.15 ? 'soon' : 'later today');
 
 const div = (id: string, cls = 'ui'): HTMLDivElement => {
@@ -43,8 +45,8 @@ const div = (id: string, cls = 'ui'): HTMLDivElement => {
   return d;
 };
 
-const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send') =>
-  action === 'send' ? (device === 'touch' ? icon('paw') : device === 'gamepad' ? 'LB' : 'X')
+const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express') =>
+  action === 'send' || action === 'express' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : 'express') : device === 'gamepad' ? 'LB' : 'X')
   : device === 'touch' ? (action === 'interact' ? icon('hand') : action === 'drop' ? icon('drop') : icon('throw')) : device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
@@ -190,6 +192,11 @@ export class Hud {
     if (e.type === 'lead' && e.playerId === localId) {
       const pet = state.pets?.find((q) => q.owner === localId && q.slot === e.slot);
       this.toast(`★ ${pet ? getPetDef(pet.kind).name : 'A new pet'} leads the herd`, 1600, 'normal', 'lead');
+    }
+    // Rush (M23b Ronja): a parcel stamped Express.
+    if (e.type === 'express' && e.playerId === localId) {
+      const q = state.parcels.find((x) => x.uid === e.parcelUid);
+      if (q) this.toast(`Express! ${getParcelDef(q.defId).name} → ${getNpcDef(q.recipientId).name}`, 1600, 'normal', 'express');
     }
     if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
     else if (e.type === 'happening' && e.id === 'postbox' && e.playerId === localId) this.toast('📮 The lucky postbox! Your next Stamp offer is <b>all rares</b>.', 3200);
@@ -509,7 +516,8 @@ export class Hud {
         const where = !state.plan?.schedule ? '' : pose.stop?.haunt === 'home' && !pose.walking ? `at home, ${pose.stop.doing}` : describeStop(pose.stop, pose.walking).replace(/^on the way/, 'heading');
         const ask = act?.kind === 'talk' ? ` · ${glyph(device, 'interact')} ask ${getNpcDef(act.npcId).name}` : '';
         const dueF = state.plan ? dueOf({ plan: state.plan, day: state.day }, held) : undefined;
-        const dueTxt = dueF !== undefined ? ` <span class="due">${dueF < f ? 'late' : `due ${dueWords(dueF - f)}`}</span>` : '';
+        const dueTxt = held.expressDue !== undefined ? ` <span class="due express">Express ${clock((held.expressDue - f) * state.day.dayLength)}</span>`
+          : dueF !== undefined ? ` <span class="due">${dueF < f ? 'late' : `due ${dueWords(dueF - f)}`}</span>` : '';
         const riddle = riddleFor(state, held.uid);
         const forWhom = riddle ? `<i>${riddle}</i> <span class="muted">(who could that be? ask anyone)</span>` : `<b>${npc.name}</b>, ${npc.title} <span class="muted">(${where || DISTRICT_NAMES[npc.district] || npc.district})</span>`;
         const how = held.cart ? `On your cart: no jumping · ${glyph(device, 'drop')} to unload`
@@ -545,6 +553,14 @@ export class Hud {
           const line = `<span class="muted">${glyph(device, 'drop')} set down the ${getParcelDef(k.defId).name} (${on})${send}</span>`;
           html = html ? `${html}<br>${line}` : line;
         }
+      }
+      // Rush (M23b Ronja): Send stamps the parcel in her hands (else the satchel's first) Express.
+      const ticket = perks.express && state.plan ? expressTarget({ parcels: state.parcels, plan: state.plan, day: state.day, tick: state.tick }, localId) : undefined;
+      if (ticket) {
+        const due = dueOf({ plan: state.plan!, day: state.day }, ticket);
+        const left = due === undefined ? EXPRESS.fresh : ((due - f) * state.day.dayLength) / 2;
+        const line = `<span class="muted"><b class="own">${glyph(device, 'express')}</b> Express: the ${getParcelDef(ticket.defId).name} → ${getNpcDef(ticket.recipientId).name} (${clock(left)}): +1 star and 2 links on time</span>`;
+        html = html ? `${html}<br>${line}` : line;
       }
       // Wilma (play test after M19a): Send hands what she holds to a free pet, who takes it to the door.
       const anyLoaded = state.parcels.some((q) => !q.delivered && q.pet && (q.petOf ?? 0) === localId);

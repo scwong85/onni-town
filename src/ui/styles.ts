@@ -105,6 +105,7 @@ body.touch #deliveries .row { pointer-events:auto; cursor:pointer; }
 body.reduce-motion #handoff .stamp { animation:none; } body.reduce-motion #handoff .line { animation:lineFade .3s forwards; }
 @keyframes lineFade { to { opacity:1; } }
 #prompt .due { color:var(--hot); font-weight:600; font-size:14px; }
+#prompt .due.express { color:#fffaf2; background:#d9603b; border-radius:4px; padding:0 5px; font-variant-numeric:tabular-nums; }
 #day-info { right:12px; top:72px; font-size:13px; background:var(--card); border-radius:10px; padding:3px 10px; z-index:10; display:none; }
 .card.wide { max-width:560px; max-height:88vh; overflow:auto; text-align:left; } .card.wide h2 { text-align:center; }
 .card h3 { margin:14px 0 4px; font-size:17px; } .card hr { border:0; border-top:1px solid #d8dbe2; margin:12px 0; }

@@ -212,6 +212,11 @@ export interface Perks {
   aim: number; noRunThrow: number; ricochet: number; juggle: number; throwStreak: number; streakHeal: number; noLook: number; hotHands: number; quarterback: number;
   /** M23a Siri: Sky Courier's Soar, the dive pull-out burst, seconds an air delivery adds to the chain; Sprinter's power slide. */
   soar: number; pullOut: number; airChainAdd: number; slide: number;
+  /**
+   * M23b Ronja's Rush: the Express ticket (Send), an Express delivery keeps the chain open twice as long, every
+   * on-time delivery at ×2.0 is Express; the satchel's cap (0: none); Stopwatch, Make Way, Photo Finish.
+   */
+  express: number; expressRefill: number; expressAll: number; satchelMax: number; stopwatch: number; makeWay: number; photoFinish: number;
   ownTip: number; noSend: number; hardLanding: number; airRefreshAll: number;
   /**
    * M22 Ronja: due parcels the satchel keeps in the priority pouch; Warmth per street-run delivery after the first;
@@ -246,7 +251,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalGoodwill: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0,
   favourCoins: 0, favourWarmth: 0, favourChance: 0,
   heavyThrow: 0, postSlot: 0, fetchThrow: 0, heave: 0, dropThrow: 0,
-  onTimeChain: 0, dueChain: 0, bagWeight: 0, airMailMin: 0, longShotMin: 0, longShotLink: 0, aim: 0, noRunThrow: 0, ricochet: 0, juggle: 0, throwStreak: 0, streakHeal: 0, noLook: 0, hotHands: 0, quarterback: 0, soar: 0, pullOut: 0, airChainAdd: 0, slide: 0, ownTip: 1, noSend: 0, hardLanding: 0, airRefreshAll: 0, pouch: 0, streetRun: 0, handOff: 0, secondWind: 0, rushSlot: 0, theRound: 0, sealPouch: 0, runHeal: 0, sway: 1, bargeTime: 0, topOff: 0, dumbwaiter: 0, skyscraper: 0, bargeKnock: 0, wreckingBall: 0, chargeGrip: 0, clearTheWay: 0, steadyAim: 0, bankShot: 0, crowsNest: 0, shotPut: 0, juggler: 0, rapidFire: 0, heaveHo: 0, petJobs: 0, longLeash: 0, recall: 0, relay: 0, courierDogs: 0, errandFast: 0, tossLead: 0, crook: 0, petBackWarmth: 0, heelChain: 0,
+  onTimeChain: 0, dueChain: 0, bagWeight: 0, airMailMin: 0, longShotMin: 0, longShotLink: 0, aim: 0, noRunThrow: 0, ricochet: 0, juggle: 0, throwStreak: 0, streakHeal: 0, noLook: 0, hotHands: 0, quarterback: 0, soar: 0, pullOut: 0, airChainAdd: 0, slide: 0, express: 0, expressRefill: 0, expressAll: 0, satchelMax: 0, stopwatch: 0, makeWay: 0, photoFinish: 0, ownTip: 1, noSend: 0, hardLanding: 0, airRefreshAll: 0, pouch: 0, streetRun: 0, handOff: 0, secondWind: 0, rushSlot: 0, theRound: 0, sealPouch: 0, runHeal: 0, sway: 1, bargeTime: 0, topOff: 0, dumbwaiter: 0, skyscraper: 0, bargeKnock: 0, wreckingBall: 0, chargeGrip: 0, clearTheWay: 0, steadyAim: 0, bankShot: 0, crowsNest: 0, shotPut: 0, juggler: 0, rapidFire: 0, heaveHo: 0, petJobs: 0, longLeash: 0, recall: 0, relay: 0, courierDogs: 0, errandFast: 0, tossLead: 0, crook: 0, petBackWarmth: 0, heelChain: 0,
 };
 
 /**
@@ -275,6 +280,8 @@ export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: reado
   for (const id of gear) for (const e of getGear(id)?.effects ?? []) if (e.stat in p) apply(e as StampEffect);
   // Siri (M18) carries one parcel at a time, whatever satchel she is given.
   if (p.noSatchel) p.satchel = 0;
+  // Rush (M23b Ronja) carries few: the satchel holds this many at most (the pouch still marks due mail in it).
+  if (p.satchelMax > 0) p.satchel = Math.min(p.satchel, p.satchelMax);
   return p;
 }
 

@@ -1025,6 +1025,74 @@
       }
     },
     {
+      "id": "stopwatch",
+      "name": "Stopwatch",
+      "blurb": "Beating a due time by 30 s or more gives +1 Warmth.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "stopwatch",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "ronja",
+      "art": {
+        "glyph": "stopwatch"
+      }
+    },
+    {
+      "id": "make_way",
+      "name": "Make Way",
+      "blurb": "While you carry an Express parcel, walkers step aside for you.",
+      "rarity": "uncommon",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "needs": "express",
+      "effects": [
+        {
+          "stat": "makeWay",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "ronja",
+      "art": {
+        "glyph": "make_way"
+      }
+    },
+    {
+      "id": "photo_finish",
+      "name": "Photo Finish",
+      "blurb": "An Express delivery in its last 5 s gets +2 stars more.",
+      "rarity": "rare",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "needs": "express",
+      "effects": [
+        {
+          "stat": "photoFinish",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "ronja",
+      "art": {
+        "glyph": "photo_finish"
+      }
+    },
+    {
       "id": "ronja_sub_a",
       "name": "Rush",
       "blurb": "Converted to Rush: Urgent mail, on time. Ronja takes the parcels nobody else wants.",
@@ -4270,35 +4338,60 @@
       "id": "a",
       "name": "Rush",
       "color": "#d9603b",
-      "blurb": "Urgent mail, on time. Ronja takes the parcels nobody else wants.",
+      "blurb": "A few parcels, ever faster: a race against the clock.",
       "starter": "rounds",
       "bonus": {
-        "blurb": "One more parcel fits in the priority pouch.",
+        "blurb": "Express ticket: Send stamps the parcel in your hands Express. It keeps half the time it had left (or is due in 40 s); on time it gets +1 star and adds 2 links. One more pouch slot, and on-time due mail adds 2 s to your chain.",
         "effects": [
+          {
+            "stat": "express",
+            "op": "flag",
+            "value": 1
+          },
           {
             "stat": "pouch",
             "op": "add",
             "value": 1
+          },
+          {
+            "stat": "dueChain",
+            "op": "add",
+            "value": 2
           }
         ]
       },
       "cost": {
-        "blurb": "A late delivery keeps your chain but adds no link.",
+        "blurb": "No street runs, and the satchel holds 1 (the pouch still works).",
         "effects": [
           {
-            "stat": "onTimeChain",
+            "stat": "streetRun",
+            "op": "flag",
+            "value": 0
+          },
+          {
+            "stat": "satchelMax",
             "op": "flag",
             "value": 1
           }
         ]
       },
       "capstone": {
-        "blurb": "Each on-time due delivery adds 2 s to your chain timer.",
+        "blurb": "An on-time Express delivery keeps your chain open twice as long.",
         "effects": [
           {
-            "stat": "dueChain",
-            "op": "add",
-            "value": 2
+            "stat": "expressRefill",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "At chain ×2.0, every delivery that isn't late counts as Express: +1 star and 2 links.",
+        "effects": [
+          {
+            "stat": "expressAll",
+            "op": "flag",
+            "value": 1
           }
         ]
       }

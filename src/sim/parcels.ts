@@ -53,6 +53,8 @@ export interface ParcelState {
   surprise?: 'seal' | 'bottle' | 'treasure' | 'challenge' | 'black';
   /** M22 Ronja: stowed in her priority pouch (a due parcel in the satchel): no drift there, and 15 s more to its due time. */
   pouch?: boolean;
+  /** M23b Ronja's Rush: stamped Express, due at `expressDue` (a fraction of the day) instead of its own time. */
+  expressDue?: number;
   /** M22 Bruno: thrown off the top of his stack (Top Off): delivered if it lands at the letterbox. */
   topOff?: boolean;
   /** M22 Kai's Bank Shot: it has bounced off a wall once in this flight. */
