@@ -50,6 +50,9 @@ export interface ViewPlayer {
   formation?: number;
   /** M23c Dispatcher: the Dispatch board is open. */
   board?: boolean;
+  /** M23c Tower: braced now (guests), or the tick of his last brace (host and solo). */
+  braced?: boolean;
+  braceAt?: number;
   /** M17b (host only): Snacks in the pockets, coffee's end tick, a bun eaten, the map eaten, the lucky postbox found. */
   snacks?: readonly string[];
   coffeeEnds?: number;

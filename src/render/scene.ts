@@ -4,7 +4,7 @@ import { renderParcelStrips } from './parcelshots';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
-import { HANDOVER_RADIUS, letterboxOf, perksOf, throwAim, throwRule, throwVelocity, type WorldEvent } from '../sim/world';
+import { braced, HANDOVER_RADIUS, letterboxOf, stackedBy, SWAY, perksOf, throwAim, throwRule, throwVelocity, type WorldEvent } from '../sim/world';
 import { THROW } from '../sim/flight';
 import { createDressing } from './dressing';
 import { dayFraction } from '../sim/day';
@@ -26,6 +26,7 @@ import { buildTown } from './town';
 import { createDecor } from './decor';
 import { RegionStreamer } from './regions';
 import { Labels } from './labels';
+import { BalanceMeter } from './meter';
 import { parcelBuilder } from './parcels';
 import { createHandoffFx } from './reactions';
 import { reactionFor } from '../ui/reactions';
@@ -172,6 +173,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     for (const mesh of [post, box, slot]) { mesh.castShadow = true; scene.add(mesh); }
   }
   const labels = new Labels(scene);
+  const meter = new BalanceMeter(scene);
   const dressing = createDressing(scene, kit, opts.assets);
 
   // Every courier's pet (M13), with legs, head and tail that move (render/pets.ts).
@@ -664,6 +666,15 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const q = state.parcels.find((x) => x.uid === pet.errand);
         labels.show(`errand-${pet.owner}-${pet.slot ?? 0}`, { x: pet.pos.x, y: pet.pos.y + 1.1, z: pet.pos.z }, '📨', q ? getNpcDef(q.recipientId).name : '', 'to', tagBob);
       }
+      // M23c Tower: the balance meter over a stack tall enough to sway.
+      meter.begin();
+      for (const p of state.players) {
+        const tall = stackedBy(state, p.id);
+        if (tall < SWAY.from || p.courier !== 'bruno' || !perksOf(state.shared, p).balance) continue;
+        const c = characterFor(p.id).group.position;
+        meter.show(p.id, { x: c.x, y: c.y + 0.9 + tall * 0.36, z: c.z }, p.sway ?? 0, p.braced ?? braced(state, p));
+      }
+      meter.end();
       // The pet leading Wilma's herd (M22 Shepherd: Send picks it): a little star over it.
       const herd = aimer?.courier === 'wilma' ? perksOf(state.shared, aimer) : null;
       if (aimer && herd?.noSend && herd.petJobs) {
@@ -788,8 +799,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
               mesh.position.set(c.x + Math.sin(owner.facing) * 0.45 + Math.cos(owner.facing) * Math.cos(t) * 0.35, c.y + 0.35 + Math.abs(Math.sin(t)) * 0.45, c.z + Math.cos(owner.facing) * 0.45 - Math.sin(owner.facing) * Math.cos(t) * 0.35);
               mesh.rotation.set(t, owner.facing, 0);
             } else {
-              // M22: a tall stack leans with its sway (host and solo; guests see the gentle wobble only).
-              const sway = Math.sin(time * 3 + k) * (0.03 + 0.12 * (owner.sway ?? 0)) * (k + 1) * Math.min(1, Math.max(owner.sway ?? 0, Math.hypot(owner.vel.x, owner.vel.z) / 4));
+              // M22: a tall stack wobbles with its sway; M23c: Tower's leans to its side too (- is to his left).
+              const sv = owner.sway ?? 0, mag = Math.abs(sv);
+              const sway = Math.sin(time * 3 + k) * (0.03 + 0.12 * mag) * (k + 1) * Math.min(1, Math.max(mag, Math.hypot(owner.vel.x, owner.vel.z) / 4)) - sv * 0.06 * (k + 1);
               mesh.position.set(c.x + Math.sin(owner.facing) * 0.5 + Math.cos(owner.facing) * sway, c.y - 0.42 + k * 0.36, c.z + Math.cos(owner.facing) * 0.5 - Math.sin(owner.facing) * sway);
               mesh.rotation.y = owner.facing + k * 0.25;
               mesh.rotation.z = sway;

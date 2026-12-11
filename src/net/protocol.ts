@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 24; // M23c: Dispatch board, pets' jobs
+export const PROTOCOL_VERSION = 25; // M23c: Tower's signed sway and brace
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -84,7 +84,7 @@ export interface SnapPlayer {
   dashHeldPrev: boolean;
   /** On the post bus (M15): more than 0 while riding (guests only learn whether, not how long). */
   ride?: number;
-  /** M22 Bruno: the stack's sway and the barge charge (0..1, sent to 1/255). */
+  /** M22 Bruno: the stack's sway (M23c: -1..1, to 1/127) and the barge charge (0..1, sent to 1/255). */
   sway?: number;
   charge?: number;
   /** M22 Wilma (Shepherd): the slot of the pet leading her herd (3 bits). */
@@ -101,6 +101,8 @@ export interface SnapPlayer {
   zone?: boolean;
   /** M23c Shepherd: the herd's formation (0 Line, 1 Fan, 2 Ring; 2 bits of the verbs byte, the rest for Bruno's verbs). */
   formation?: number;
+  /** M23c Tower: the stack's sway is signed (-1..1, his left to his right); braced this moment (bit 2 of the verbs byte). */
+  braced?: boolean;
   /** M23c Dispatcher: the Dispatch board is open (flags bit 128). */
   board?: boolean;
   /** M23a Siri: seconds left of the pull-out burst and of a power slide, and until the next slide (to 1/100 s). */
@@ -203,12 +205,12 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, Math.max(0, Math.min(255, Math.round(p.wallTime * WALL_SCALE))));
     const wa = ((Math.atan2(p.wallNx, p.wallNz) + Math.PI) / (2 * Math.PI)) % 1;
     v.setUint8(o++, Math.round(wa * 255));
-    v.setUint8(o++, Math.round(Math.max(0, Math.min(1, p.sway ?? 0)) * 255));
+    v.setInt8(o++, Math.round(Math.max(-1, Math.min(1, p.sway ?? 0)) * 127));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, p.charge ?? 0)) * 255));
     v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, p.stride ?? 0)) * 100));
     v.setUint8(o++, (p.leap ? 1 : 0) | (p.diving ? 2 : 0) | ((Math.min(3, p.dashCount ?? 0) & 3) << 2) | (p.aiming ? 16 : 0) | ((Math.min(7, p.streak ?? 0) & 7) << 5));
     for (const t of [p.burst, p.slide, p.slideCd]) v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, t ?? 0)) * 100));
-    v.setUint8(o++, (p.formation ?? 0) & 3);
+    v.setUint8(o++, ((p.formation ?? 0) & 3) | (p.braced ? 4 : 0));
   }
   for (const c of s.parcels) {
     v.setUint8(o++, c.uid);
@@ -262,16 +264,16 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const dashTime = v.getUint8(o++) / DASH_SCALE - DASH_OFFSET;
     const wallTime = v.getUint8(o++) / WALL_SCALE;
     const wa = (v.getUint8(o++) / 255) * 2 * Math.PI - Math.PI;
-    const sway = v.getUint8(o++) / 255, charge = v.getUint8(o++) / 255;
+    const sway = v.getInt8(o++) / 127, charge = v.getUint8(o++) / 255;
     const stride = v.getUint8(o++) / 100, moves = v.getUint8(o++);
     const burst = v.getUint8(o++) / 100, slide = v.getUint8(o++) / 100, slideCd = v.getUint8(o++) / 100;
-    const formation = v.getUint8(o++) & 3;
+    const verbs = v.getUint8(o++), formation = verbs & 3, braced = (verbs & 4) !== 0;
     players.push({
       id, ack, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, vel: { x: n[3]!, y: n[4]!, z: n[5]! }, facing,
       airJumpUsed: (f2 & 1) !== 0, dashUsed: (f2 & 2) !== 0, dashHeldPrev: (f2 & 8) !== 0, dashTime, wallTime,
       wallNx: Math.sin(wa), wallNz: Math.cos(wa),
       mode: f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
-      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, zone: (flags & 64) !== 0, board: (flags & 128) !== 0, burst, slide, slideCd, formation,
+      coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, zone: (flags & 64) !== 0, board: (flags & 128) !== 0, burst, slide, slideCd, formation, braced,
       scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount, ...(convo !== NO_CONVO ? { talk: { convo, about, choice: choice === 255 ? -1 : choice } } : {}) } : null,
     });
   }

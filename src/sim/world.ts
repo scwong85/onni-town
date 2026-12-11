@@ -122,6 +122,7 @@ export type WorldEvent =
   | { tick: number; type: 'lead'; playerId: number; slot: number }
   | { tick: number; type: 'formation'; playerId: number; formation: number }
   | { tick: number; type: 'board'; playerId: number; open: boolean }
+  | { tick: number; type: 'brace'; playerId: number }
   | { tick: number; type: 'dispatch'; playerId: number; slot: number; senderId: string }
   /** M23b Ronja's Rush: a parcel stamped Express. */
   | { tick: number; type: 'express'; playerId: number; parcelUid: number }
@@ -496,6 +497,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (playing && snack && !p.scene) eatSnack(s, p, raw.target ?? 0);
     if (playing && send && !p.scene && p.perks.express) stampExpress(s, p);
     else if (playing && send && !p.scene && p.perks.route) markRoute(s, p, now);
+    else if (playing && send && !p.scene && p.perks.balance) brace(s, p);
     else if (playing && send && !p.scene && p.perks.petSend && !p.perks.noSend && !p.perks.dispatch) sendPet(s, p);
     // Shepherd (M22 Wilma): with Send off, Send picks the next pet to lead the herd.
     else if (playing && send && !p.scene && p.perks.petJobs && p.perks.noSend && !p.perks.formation) {
@@ -574,7 +576,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // Ring (M23c Shepherd): the herd round her is a moving fence; walkers and crowds keep off.
     if (p.perks.formation && p.formation === 2 && heelPets(s.pets, p.id).length) { mods.push = { x: 0, z: 0 }; mods.solid = []; }
     if (charged && playing && !locked) smash(world, p);
-    updatePlayer(p, locked ? emptyInput(s.tick) : raw, dt, world.bodies[i]!, mods);
+    // A brace (M23c Tower): he stands stock still for half a second.
+    const stock = !locked && braced(s, p) && p.grounded;
+    updatePlayer(p, locked ? emptyInput(s.tick) : stock ? { ...raw, moveX: 0, moveZ: 0, buttons: raw.buttons & ~Button.JUMP } : raw, dt, world.bodies[i]!, mods);
+    if (stock) { p.vel.x = 0; p.vel.z = 0; }
     if (playing && !locked) bargeAndSway(world, p, raw, dt, charged);
     if (p.pos.y < VOID_Y) respawn(world, p);
     if (!playing) return;
@@ -626,10 +631,12 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       aimed.zonePerfect = zone;
     }
     // Dumbwaiter (M22 Bruno): walking past the top parcel's recipient hands it over.
-    if (p.perks.dumbwaiter && !p.scene) {
-      const q = topOfStack(s, p.id);
-      const at = q ? now.posOf(q.recipientId) : undefined;
-      if (q && at && Math.hypot(at.x - p.pos.x, at.z - p.pos.z) <= DUMBWAITER_REACH && Math.abs(at.y - (p.pos.y - CAPSULE_CENTER_Y)) < 1.5) deliver(world, p, q, q.recipientId, now, 'pass');
+    if ((p.perks.dumbwaiter || p.perks.stackDumbwaiter) && !p.scene) {
+      // Tower's rank II (M23c): any parcel on the stack, not just the top.
+      const q = p.perks.stackDumbwaiter
+        ? s.parcels.find((x) => !x.delivered && x.stack && x.petOf === p.id && s.plan.parcels[x.uid] && inReach(now.posOf(x.recipientId), p.pos))
+        : topOfStack(s, p.id);
+      if (q && inReach(now.posOf(q.recipientId), p.pos)) deliver(world, p, q, q.recipientId, now, 'pass');
     }
     // Slide-by (M22 Siri): at full momentum she hands over what she carries as she runs past. A power slide (M23a) too.
     if ((p.perks.slideBy || p.slide > 0) && !p.scene && p.grounded && (p.stride >= 1 || p.slide > 0)) {
@@ -1100,10 +1107,27 @@ export function courierOptsFor(
 const dropVia = (p: PlayerState, parcel: ParcelState): 'drop' | undefined =>
   p.perks.airDrop && !p.grounded && parcel.holder === p.id ? 'drop' : undefined;
 
+/** Within Dumbwaiter's reach of a courier: close by and at about his level. */
+const inReach = (at: Vec3 | undefined, pos: Vec3): boolean => Boolean(at) && Math.hypot(at!.x - pos.x, at!.z - pos.z) <= DUMBWAITER_REACH && Math.abs(at!.y - (pos.y - CAPSULE_CENTER_Y)) < 1.5;
+
 /** Bruno's tall stack (M22): from this many parcels on top of the one in hand, it sways. */
 export const SWAY = { from: 4, turn: 3, perTurn: 0.12, perLanding: 0.08, decay: 0.5 } as const;
+/**
+ * M23c Tower's Balance: steady under a third of full sway, red past two thirds; easing off (the stick under `easy`)
+ * steadies it `against`x faster; the brace (s) and its cooldown (s); the tip per parcel left on a steady stack; +1
+ * star from a steady stack this tall.
+ */
+export const BALANCE = { steady: 1 / 3, red: 2 / 3, easy: 0.6, against: 3, brace: 0.5, braceCd: 4, tip: 0.05, starFrom: 6 } as const;
 /** Barge (M22 Bruno): walking this fast (m/s), turning this little (rad/s), builds the charge; slower than this after full is a hit. */
 export const BARGE = { speed: 4, turn: 1.2, hit: 1.2 } as const;
+
+/** Tower's height (M23c): the stack and what is in his hands. */
+export const towerHeight = (s: WorldState, id: number): number => stackedBy(s, id) + (s.parcels.some((q) => !q.delivered && q.holder === id && !q.stack) ? 1 : 0);
+/** Tower's tip (M23c): the parcels left on the stack, heavy and large ones twice with Crate Stacker. */
+function towerTip(s: WorldState, p: PlayerState, parcel: ParcelState): number {
+  return s.parcels.filter((q) => !q.delivered && q !== parcel && q.stack && q.petOf === p.id)
+    .reduce((n, q) => { const d = getParcelDef(q.defId); return n + (p.perks.crateStacker && (d.size === 'large' || d.traits.includes('heavy')) ? 2 : 1); }, 0);
+}
 
 /** The parcel on top of a courier's stack: the last one put there. */
 export const topOfStack = (s: WorldState, id: number): ParcelState | undefined =>
@@ -1162,7 +1186,7 @@ function standAgain(world: World): void {
 /** M22 Bruno: the barge charge and the tall stack's sway, from how he moved this tick. */
 function bargeAndSway(world: World, p: PlayerState, raw: InputFrame, dt: number, charged: boolean): void {
   const s = world.state, k = p.perks;
-  const turn = Math.abs(Math.atan2(Math.sin(p.facing - p.lastFacing), Math.cos(p.facing - p.lastFacing))) / dt;
+  const dTurn = Math.atan2(Math.sin(p.facing - p.lastFacing), Math.cos(p.facing - p.lastFacing)) / dt, turn = Math.abs(dTurn);
   p.lastFacing = p.facing;
   const speed = Math.hypot(p.vel.x, p.vel.z);
   if (k.bargeTime > 0) {
@@ -1176,13 +1200,54 @@ function bargeAndSway(world: World, p: PlayerState, raw: InputFrame, dt: number,
     else if (!charged || !pushing || turn > BARGE.turn) p.charge = 0;
   }
   const stacked = stackedBy(s, p.id);
-  if (k.sway > 0 && stacked >= SWAY.from) {
+  if (k.balance && k.sway > 0 && stacked >= SWAY.from) balanceSway(world, p, raw, dt, stacked, dTurn);
+  else if (k.balance) { p.sway = Math.sign(p.sway) * Math.max(0, Math.abs(p.sway) - SWAY.decay * dt); p.swayRed = false; }
+  else if (k.sway > 0 && stacked >= SWAY.from) {
     const tall = stacked - SWAY.from + 1;
     p.sway += (Math.max(0, turn - SWAY.turn) * SWAY.perTurn * dt + (p.landed > 0 ? p.landed * SWAY.perLanding : 0)) * tall * k.sway;
     p.sway = Math.max(0, p.sway - SWAY.decay * dt);
     if (p.sway >= 1) { const top = topOfStack(s, p.id); if (top) slideOff(s, p, top); p.sway = 0.4; }
   } else p.sway = Math.max(0, p.sway - SWAY.decay * dt);
 }
+
+/**
+ * M23c Tower's Balance: the sway has a side. A turn throws the stack to the outside and a landing to a random side,
+ * so a turn into the lean catches it and a turn away throws it further. Easing off (a gentle walk, or standing)
+ * steadies it 3x faster. A brace stops it dead.
+ */
+function balanceSway(world: World, p: PlayerState, raw: InputFrame, dt: number, stacked: number, dTurn: number): void {
+  const s = world.state, k = p.perks;
+  const tall = stacked - SWAY.from + 1;
+  // Turning left (facing up) throws the stack out to his right (+).
+  let push = Math.sign(dTurn) * Math.max(0, Math.abs(dTurn) - SWAY.turn) * SWAY.perTurn * dt;
+  if (p.landed > 0) {
+    const side = mulberry32(hashSeed(s.plan.seed, 0xba1a, s.tick * 8 + p.id))() < 0.5 ? -1 : 1;
+    push += side * p.landed * SWAY.perLanding * (k.lowCentre ? 0.5 : 1);
+  }
+  p.sway += push * tall * k.sway;
+  const lean = Math.sign(p.sway);
+  const easy = Math.hypot(raw.moveX, raw.moveZ) < BALANCE.easy;
+  const decay = SWAY.decay * (easy ? BALANCE.against : 1) * dt;
+  p.sway = Math.abs(p.sway) <= decay ? 0 : p.sway - lean * decay;
+  if (braced(s, p)) p.sway = 0;
+  const mag = Math.abs(p.sway);
+  if (mag >= BALANCE.red) p.swayRed = true;
+  // Leaning Tower (M23c): saved from red back to green, the next delivery warms.
+  else if (mag < BALANCE.steady && p.swayRed) { p.swayRed = false; if (k.leaningTower) p.leanWarm = true; }
+  if (mag >= 1) { const top = topOfStack(s, p.id); if (top) slideOff(s, p, top); p.sway = 0.4 * Math.sign(p.sway); p.swayRed = false; }
+}
+
+/** M23c Tower: Send braces him; he stops dead for half a second and the sway goes to nothing. */
+function brace(s: WorldState, p: PlayerState): void {
+  if (p.braceAt >= 0 && s.tick - p.braceAt < BALANCE.braceCd * TICK_RATE) return;
+  p.braceAt = s.tick;
+  p.sway = 0;
+  s.events.push({ tick: s.tick, type: 'brace', playerId: p.id });
+}
+/** Whether Tower is braced this tick (he doesn't move). */
+export const braced = (s: { tick: number }, p: { braceAt?: number }): boolean => (p.braceAt ?? -1) >= 0 && s.tick - p.braceAt! < BALANCE.brace * TICK_RATE;
+/** Tower's steady stack: the needle in the green. */
+export const steadyStack = (p: { sway: number; perks: { balance: number } }): boolean => p.perks.balance > 0 && Math.abs(p.sway) < BALANCE.steady;
 
 /** Bruno's stack falls (M18): everything on it lands around his feet, fragile mail hurt, unless Steady. */
 function scatter(world: World, p: PlayerState): void {
@@ -1741,6 +1806,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   bump(k.busyKennel >= 1 && via !== 'pet' && s.pets.filter((q) => q.owner === p.id && isOut(q)).length >= KENNEL.busyOut);
   // M22 Ronja: Hand-off (delivered within 3 s of taking it); First Class Rush (a seal from the pouch).
   bump(k.handOff >= 1 && parcel.takenAt !== undefined && s.tick - parcel.takenAt <= 3 * TICK_RATE);
+  // Tower's rank III (M23c): mail off a steady stack of 6 or more.
+  const tower = (via === undefined || via === 'pass' || via === 'throw') && (parcel.stack || parcel.holder === p.id) ? towerHeight(s, p.id) : 0;
+  bump(k.steadyStar >= 1 && steadyStack(p) && tower >= BALANCE.starFrom);
   // Wrecking Ball (M22 Bruno): heavy and two-person mail at full charge.
   bump(k.wreckingBall >= 1 && k.bargeTime > 0 && p.charge >= 1 && (def.traits.includes('heavy') || def.size === 'duo'));
   bump(k.sealPouch >= 1 && Boolean(parcel.pouch) && (parcel.surprise === 'seal' || parcel.surprise === 'black'));
@@ -1788,7 +1856,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // M18 courier tips: big mail, Bruno's stack, a pet's errand, a drop-off, a trick shot, a long shot.
   const big = def.size === 'large' || def.size === 'duo' || def.traits.includes('heavy');
   // Dispatcher (M22 Wilma): mail you hand over yourself tips less.
-  const courierMul = (via === 'pet' ? 1 : k.ownTip) * (big && k.bigMail ? 2 : 1) * (1 + k.forklift * stackedBy(s, p.id)) * (via === 'pet' ? 1 + k.errandTip : 1) *
+  const courierMul = (via === 'pet' ? 1 : k.ownTip) * (big && k.bigMail ? 2 : 1) * (1 + k.forklift * stackedBy(s, p.id)) * (tower && steadyStack(p) ? 1 + BALANCE.tip * towerTip(s, p, parcel) : 1) * (via === 'pet' ? 1 + k.errandTip : 1) *
     (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'drop' && p.diving ? 1 + k.diveTip : 1) * (via === 'drop' && k.runningDrop >= 1 && p.stride >= 1 ? 1.25 : 1) * (p.stride >= 1 ? 1 + k.strideTip : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1) *
     (via === 'throw' && parcel.banked && k.bankShot ? 1 + k.bankShot : 1) * (via === 'throw' ? 1 + Math.min(RAPID.max, k.rapidFire * rapid) : 1) *
     (juggles > 1 ? 1 + Math.min(STREAK.max, STREAK.tip * (juggles - 1)) : 1) * (stop > 0 ? p.routeMul : 1);
@@ -1821,6 +1889,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Wrecking Ball (M22 Bruno): the first delivery soon after breaking through something.
   const smashWarmth = k.wreckingBall && p.smashedAt >= 0 && s.tick - p.smashedAt <= SMASH.warmSecs * TICK_RATE ? SMASH.warmth : 0;
   if (smashWarmth) p.smashedAt = -1;
+  // Leaning Tower (M23c): a stack saved from red back to green.
+  const leanWarmth = p.leanWarm ? 1 : 0;
+  p.leanWarm = false;
   // Crow's Nest +1; Heave-Ho (M22 Kai): heavy and two-person Air Mail +2.
   const kaiWarmth = (high ? 1 : 0) + (via === 'throw' && k.heaveHo && big ? 2 : 0);
   // Shepherd's bonus (M22 Wilma): mail she hands over from a pet's back.
@@ -1830,7 +1901,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const herdWarmth = (parcel.pet && via !== 'pet' ? k.petBackWarmth : 0) + (herdPass && k.tossLead && k.herdHandOver && (parcel.petSlot ?? 0) === p.lead ? 1 : 0) + piper;
   // Stopwatch (M23b Rush): due mail beaten by 30 s or more.
   const early = k.stopwatch && onTime && due !== undefined && due - dayNow >= EXPRESS.stopwatch / s.day.dayLength ? 1 : 0;
-  const extraWarmth = stars > 0 ? (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
+  const extraWarmth = stars > 0 ? (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
   const warmthMul = R ? (R.warmthMul ?? 1) * (k.earlyBird && s.tick < 30 * TICK_RATE ? 2 : 1) : 1;
   const r = { warmth: Math.round((rewardsFor(stars, golden).warmth + extraWarmth) * warmthMul), tip };
   const byPet = parcel.pet, onCart = parcel.cart;

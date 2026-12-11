@@ -3030,6 +3030,75 @@
       }
     },
     {
+      "id": "low_centre",
+      "name": "Low Centre",
+      "blurb": "Landings and steps sway your stack half as much.",
+      "rarity": "common",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "needs": "balance",
+      "effects": [
+        {
+          "stat": "lowCentre",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "bruno",
+      "art": {
+        "glyph": "low_centre"
+      }
+    },
+    {
+      "id": "crate_stacker",
+      "name": "Crate Stacker",
+      "blurb": "Heavy and large parcels count twice for a steady stack's tip.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "needs": "balance",
+      "effects": [
+        {
+          "stat": "crateStacker",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "bruno",
+      "art": {
+        "glyph": "crate_stacker"
+      }
+    },
+    {
+      "id": "leaning_tower",
+      "name": "Leaning Tower",
+      "blurb": "Steady your stack from red back to green and your next delivery gives +1 Warmth.",
+      "rarity": "rare",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "needs": "balance",
+      "effects": [
+        {
+          "stat": "leaningTower",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "style": "a",
+      "courier": "bruno",
+      "art": {
+        "glyph": "leaning_tower"
+      }
+    },
+    {
       "id": "bruno_sub_a",
       "name": "Tower",
       "blurb": "Converted to Tower: Many parcels, stacked high.",
@@ -4951,25 +5020,55 @@
       "id": "a",
       "name": "Tower",
       "color": "#8a5a3c",
-      "blurb": "Many parcels, stacked high.",
+      "blurb": "A teetering tower of parcels, carried with balance and nerve.",
       "starter": "deadlift",
       "bonus": {
-        "blurb": "One more parcel on your stack.",
+        "blurb": "Balance: the stack leans to a side; turn into the lean or ease off to steady it, and tap Send to brace. A delivery off a steady stack tips +5% for each parcel left on it. 2 more parcels on your stack.",
         "effects": [
+          {
+            "stat": "balance",
+            "op": "flag",
+            "value": 1
+          },
           {
             "stat": "stack",
             "op": "add",
-            "value": 1
+            "value": 2
           }
         ]
       },
       "capstone": {
-        "blurb": "Your stack never sways.",
+        "blurb": "Walk past the recipient of any parcel on your stack and it is handed over.",
         "effects": [
           {
-            "stat": "sway",
+            "stat": "stackDumbwaiter",
+            "op": "flag",
+            "value": 1
+          }
+        ]
+      },
+      "cost": {
+        "blurb": "No barge and no heave: your hands are full.",
+        "effects": [
+          {
+            "stat": "bargeTime",
             "op": "flag",
             "value": 0
+          },
+          {
+            "stat": "heave",
+            "op": "flag",
+            "value": 0
+          }
+        ]
+      },
+      "mastery": {
+        "blurb": "A delivery off a steady stack of 6 or more gets +1 star.",
+        "effects": [
+          {
+            "stat": "steadyStar",
+            "op": "flag",
+            "value": 1
           }
         ]
       }

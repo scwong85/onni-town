@@ -207,3 +207,18 @@ Today's capstone, "your stack never sways", **goes**: it would switch the verb o
 - **Protocol 24:**
   - The board in the player flags (bit 128, the last free one).
   - A byte per pet: out, and who it is going to.
+
+### PR 3, Tower (2026-12-11)
+- **As planned:**
+  - The signed sway (a turn throws it to the outside, a landing to a random side).
+  - The meter over his head.
+  - +5% a parcel left on a steady stack.
+  - The brace on Send (0.5 s, 4 s cooldown).
+  - The ranks, and no barge or heave.
+- **Steadying changed:** the sim turns him to face the stick at once, so "the stick held a little against the lean" is never sideways for more than a tick. Instead:
+  - A turn into the lean catches it (the turn's push is signed).
+  - Easing off (the stick under 60%, or standing) steadies it 3× faster.
+- **Low Centre** halves the sway from landings; the sim has no sway from slopes.
+- **Crate Stacker:** heavy parcels already went on the stack, so it is "heavy and large parcels count twice for the steady tip".
+- **The bot** teleports, so it never sways. Its Tower read-out gets the +2 stack and the steady tip for free; that is an upper bound.
+- **Protocol 25:** a signed sway byte, and the brace in bit 2 of the verbs byte.
