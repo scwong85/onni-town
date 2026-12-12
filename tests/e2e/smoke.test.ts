@@ -1420,7 +1420,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 15, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 16, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -2435,7 +2435,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(15);
+    expect(saved.version).toBe(16);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2567,7 +2567,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(15);
+    expect(s.version).toBe(16);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -2804,7 +2804,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(15);
+    expect(s.version).toBe(16);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });
@@ -2849,6 +2849,43 @@ describe('A6 courier story letters', () => {
     expect(await page.isVisible('[data-letter="bruno_1"] .story')).toBe(true);
     expect(await page.textContent('[data-letter="bruno_1"] .story')).toContain('sausage');
     await snap(page, '210-courier-letters');
+    expect(errors).toEqual([]);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.close();
+  });
+});
+
+describe('A7 town trophies', () => {
+  it('an older save whose Kai opened A12 finds the bandstand and the lantern arch built, in town and in the Album', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    await page.evaluate(() => {
+      const save = { version: 15, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [],
+        pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 12 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: { kai: { ascension: 12, bestScore: 0, wins: 12, rounds: 12, festivalsWon: 12 } }, combos: [], roundLog: [], stampSeals: {}, commissions: [] },
+        album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {} } };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+      localStorage.setItem('onni.courier', 'kai');
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    expect(await page.evaluate(() => (window as any).__onni.save().meta.trophies.map((t: { id: string }) => t.id))).toEqual(['bandstand', 'lantern_arch']);
+    await page.click('#album-btn');
+    await page.click('#album [data-tab="couriers"]');
+    expect(await page.locator('#album-trophies .trophy.built').count()).toBe(2);
+    expect(await page.textContent('[data-trophy="bandstand"]')).toContain('in honour of Kai');
+    expect(await page.textContent('[data-trophy="statue"]')).toContain('A15');
+    await snap(page, '211-town-trophies');
+    await page.click('#album-close');
+    await page.click('#new-run');
+    await page.click('#start-run');
+    await page.waitForSelector('#briefing'); // no dawn pick at A12
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing');
+    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.trophies.map((t: { id: string }) => t.id))).toEqual(['bandstand', 'lantern_arch']);
+    await page.waitForFunction(() => Object.keys((window as any).__onni.trophyInfo()).length === 2);
+    await page.evaluate(() => (window as any).__onni.teleport(-4, 0.5, 21));
+    await page.waitForTimeout(600);
+    await snap(page, '212-bandstand');
     expect(errors).toEqual([]);
     await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
     await page.close();

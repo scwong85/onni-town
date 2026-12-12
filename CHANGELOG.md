@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-12 — Play-test fixes after A7
+- **Bigger Book is no longer offered.** It adds 1 page but, as an uncommon, takes 2, so with Book pages on it cost a page; with Unlimited it did nothing. Any Stamp that only adds book room stays out of offers (`roundPool`). Pigeonholes (satchel +1 and a page, common) stays.
+- **The shop marks Stamps you already own:** "✓ Owned" (×N for several). It adds "another copy stacks" for Stamps with numeric effects, and "another copy adds nothing" for on/off ones (`copiesStack`).
+- **The round-roof house** (`house_d`) has a proper barrel vault: wall gables with a round attic window, an arched roof with an overhang and dark end rims, and a taller chimney that clears the curve. The old squashed sphere hung below the eaves and swallowed the chimney. Rebuilding `town.glb` also draws each house's low front step, which the script and colliders already had but the committed model did not.
+- Tests: `tests/pt-shop-stamps.test.ts`.
+
+## 2026-12-12 — A7: town trophies (save v16)
+- **Town trophies** (`trophies.json`, `sim/trophies.ts`): three landmarks that the town builds for good, each the first time any courier wins a round at its level or higher.
+  - A5: the bandstand, south of the harbour square (a round stage, red roof, bunting).
+  - A10: the lantern arch, two stone pillars by the Old Town canal hung with lanterns.
+  - A15: the courier statue on the harbour square: a bronze figure of the courier whose win built it, with that courier's props.
+- Built trophies travel in the day plan like restored places (`plan.trophies`). They are solid where they stand (`planBoxes`), and `render/trophies.ts` draws them.
+- **Round end:** "🎺 The town builds the bandstand south of the harbour square, in honour of Wilma!"
+- **Album, Couriers tab:** a "Town trophies" row names who built each one and at what level; the rest say which level builds them.
+- **Save v16:** `meta.trophies` (`{ id, courier, level }`). The migration builds what past wins already earned: a courier who opened A6 or A11 built the bandstand or the arch, and a won A15 round in the Round log built the statue. Each is credited to that courier.
+- Tests: `tests/a7-trophies.test.ts`; e2e: a v15 save with an A12 Kai finds the bandstand and the arch in town and in the Album. Plan: `docs/plans/A7-town-trophies.md`.
+
 ## 2026-12-12 — A6: courier story letters
 - **Story letters** (`courierletters.json`, `sim/letters.ts`): each courier gets five letters from someone in their life before Onni town. They arrive as that courier opens A2, A5, A8, A11 and A14, and the last lands just before the A15 title.
   - Ronja: Grandpa Aatos, a country postman for forty years.

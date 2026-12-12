@@ -4,6 +4,7 @@ import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
 import { baseId, comboDefs, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
 import { getBadge } from '../sim/badges';
 import { getCommission } from '../sim/commissions';
+import { getTrophy, trophyDefs } from '../sim/trophies';
 import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
@@ -94,6 +95,9 @@ export function migrate(raw: unknown): PlayerSave {
   }
   // v14 -> v15 (A5): no commissions done yet.
   if (r.version === 14) r = { ...r, version: 15, meta: { ...((r.meta ?? {}) as Raw), commissions: [] } };
+  // v15 -> v16 (A7): town trophies, built for wins already behind the save: a courier who opened A6 (or A11) won at
+  // A5 (A10); a won A15 round shows only in the Round log. Credited to the courier with the highest level.
+  if (r.version === 15) r = { ...r, version: 16, meta: { ...((r.meta ?? {}) as Raw), trophies: seedTrophies((r.meta ?? {}) as Raw) } };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -134,7 +138,7 @@ export function migrate(raw: unknown): PlayerSave {
   const badges: Record<string, number> = {};
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   return {
-    version: 15,
+    version: 16,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -156,7 +160,7 @@ export function migrate(raw: unknown): PlayerSave {
     stats: { days: num(stats.days, 0), deliveries: num(stats.deliveries, 0), stars: num(stats.stars, 0), rounds: num(stats.rounds, 0) },
     meta: { postStamps: Math.max(0, num(meta.postStamps, 0)), stampsUnlocked: [...new Set(strs(meta.stampsUnlocked).filter(isStamp))], couriers,
       combos: [...new Set(strs(meta.combos).map((id) => RENAMED_COMBOS[id] ?? id).filter((id) => comboDefs.some((c) => c.id === id)))], roundLog: roundLogOf(meta.roundLog), stampSeals: seals,
-      commissions: [...new Set(strs(meta.commissions).filter((id) => getCommission(id)))] },
+      commissions: [...new Set(strs(meta.commissions).filter((id) => getCommission(id)))], trophies: trophiesOf(meta.trophies) },
     album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals), favours, events: [...new Set(strs(album.events).filter((id) => eventDefs.some((e) => e.id === id)))], badges },
     ...(run ? { run } : {}),
     ...(r.notice === 'fresh' ? { notice: 'fresh' as const } : {}),
@@ -280,6 +284,33 @@ function roundLogOf(x: unknown): RoundLogEntry[] {
       stamps: strs(o.stamps).filter(isStamp),
       ...(Array.isArray(o.badges) ? { badges: strs(o.badges).filter((id) => getBadge(id)) } : {}),
     });
+  }
+  return out;
+}
+
+/** v16: town trophies, one entry per known trophy. */
+function trophiesOf(v: unknown): PlayerSave['meta']['trophies'] {
+  if (!Array.isArray(v)) return [];
+  const out: PlayerSave['meta']['trophies'] = [];
+  for (const t of v as Raw[]) {
+    if (typeof t?.id !== 'string' || !getTrophy(t.id) || out.some((o) => o.id === t.id)) continue;
+    out.push({ id: t.id, courier: typeof t.courier === 'string' ? t.courier : 'ronja', level: Math.max(0, Math.round(num(t.level, 0))) });
+  }
+  return out;
+}
+
+/** The v15 -> v16 seeding: trophies a save's past wins already earned. */
+function seedTrophies(meta: Raw): PlayerSave['meta']['trophies'] {
+  const opened = Object.entries((meta.couriers ?? {}) as Raw).map(([k, v]) => ({ courier: k, ascension: num(((v ?? {}) as Raw).ascension, 0) }))
+    .sort((a, b) => b.ascension - a.ascension);
+  const log = Array.isArray(meta.roundLog) ? (meta.roundLog as Raw[]) : [];
+  const out: PlayerSave['meta']['trophies'] = [];
+  for (const t of trophyDefs) {
+    const won = log.filter((e) => e?.ended === 'won' && typeof e.courier === 'string' && num(e.ascension, 0) >= t.level)
+      .sort((a, b) => num(b.ascension, 0) - num(a.ascension, 0))[0];
+    if (won) { out.push({ id: t.id, courier: won.courier as string, level: num(won.ascension, 0) }); continue; }
+    const best = opened[0];
+    if (best && best.ascension > t.level) out.push({ id: t.id, courier: best.courier, level: best.ascension - 1 });
   }
   return out;
 }

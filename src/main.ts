@@ -124,6 +124,7 @@ async function boot() {
       // Everyone brings the pets they chose (M13), as many as their rank and harness allow.
       pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petLimit(p.profile.rank, perksFor([], p.profile.rank, p.profile.gear ?? []).petsAlong))
         .map((kind) => ({ owner: p.id, kind }))),
+      trophies: save.meta.trophies,
     });
   };
   const forecastFor = (n: number) => {
@@ -280,6 +281,7 @@ async function boot() {
       courierInfo: (id?: number) => renderer.courierInfo(id ?? session.localId),
       petInfo: () => renderer.petInfo(),
       decorInfo: () => renderer.decorInfo(),
+      trophyInfo: () => renderer.trophyInfo(),
       /** Streamed regions (M15): state per region and GPU memory. */
       regions: () => renderer.regions(),
       set onTick(f: (() => void) | null) { onTick = f; },
@@ -481,7 +483,7 @@ async function boot() {
     saveRun(); // the dawn: leaving mid-day replays this day from here
     unlockAudio();
     hud.setPurse(r.coins);
-    await host!.nextDay(planDay(roundPlanOptions(r, save.town.restored)), roundLength);
+    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies }), roundLength);
     resetDay();
   };
   /** Sunset on a round day: settle the run, record the day, then results → shop (or the round's end). */

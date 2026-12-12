@@ -412,6 +412,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     },
     /** Graphics PR 10 (E2E hook): decor counts, and the night sky. */
     decorInfo() { return { ...decor.info(), night: sky.night }; },
+    /** A7: the town trophies standing in the scene (id -> the statue's courier, or ''). */
+    trophyInfo() { return dressing.trophyInfo(); },
     /** Graphics PR 8 (E2E hook): each shown pet's kind, idle, mesh count and where it stands. */
     petInfo() {
       return [...petViews.values()].filter((v) => v.group.visible).map((v) => {

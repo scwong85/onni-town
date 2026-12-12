@@ -54,13 +54,24 @@ def house(name, w=7.0, d=6.0, floors=2, roof='roof', wall='wall', shop=False, to
     # roof
     top = 0.5 + h
     if round_roof:
-        a.sphere(w * 0.62, (0, top + 0.1, 0), m[roof], scale=(1, 0.75, d / w), seg=16, rings=8)
+        # A barrel vault (play test after A7: the old squashed sphere hung below the eaves and swallowed the chimney):
+        # the gables are wall, the roof an arched shell with an overhang, a ridge cap and dark rims at the ends.
+        rh = 2.0 + (w - 6) * 0.2
+        a.vault(w / 2, rh, d, (0, top, 0), m[wall])
+        a.vault(w / 2 + 0.4, rh + 0.35, d + 0.8, (0, top, 0), m[roof], thick=0.22)
+        for sz in (-1, 1):
+            a.vault(w / 2 + 0.45, rh + 0.4, 0.14, (0, top, sz * (d / 2 + 0.38)), m['dark'], thick=0.12)
+        # a round attic window in each gable
+        for sz in (-1, 1):
+            a.cyl(0.42, 0.1, (0, top + rh * 0.45, sz * (d / 2 + 0.02)), m['trim'], rot=(90, 0, 0), verts=16)
+            a.cyl(0.32, 0.12, (0, top + rh * 0.45, sz * (d / 2 + 0.03)), m['glass'], rot=(90, 0, 0), verts=16)
     else:
         a.prism(w, d, 2.2 + (w - 6) * 0.2, (0, top, 0), m[roof], overhang=0.4)
         a.box((0.2, 0.14, d + 0.9), (0, top + 2.2 + (w - 6) * 0.2, 0), m['dark'])
     if chimney:
-        a.box((0.7, 2.2, 0.7), (w * 0.27, top + 1.3, -d * 0.18), m['stone'])
-        a.box((0.86, 0.18, 0.86), (w * 0.27, top + 2.45, -d * 0.18), m['dark'])
+        ch = 3.0 if round_roof else 2.2  # clears the vault's curve
+        a.box((0.7, ch, 0.7), (w * 0.27, top + 0.2 + ch / 2, -d * 0.18), m['stone'])
+        a.box((0.86, 0.18, 0.86), (w * 0.27, top + 0.25 + ch, -d * 0.18), m['dark'])
     # door with arch, step, lantern
     dz = d / 2
     a.box((1.35, 2.15, 0.12), (0, 0.5 + 1.07, dz + 0.03), m['trim'])

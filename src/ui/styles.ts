@@ -335,6 +335,8 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 .terms { font-size:12px; line-height:1.35; margin-top:6px; } .terms > div { margin-top:4px; } .terms .gain > div { margin-top:2px; }
 .subclass-panel { border-left:4px solid var(--style, var(--accent)); padding:6px 10px; margin:8px 0; background:var(--card); border-radius:10px; }
 .style-note { font-size:11px; line-height:1.3; margin-top:4px; padding:2px 6px; border-left:3px solid var(--style); text-align:left; }
+.owned-note { font-size:11px; font-weight:700; margin-top:4px; padding:2px 6px; border-radius:6px; background:#e3f4e8; color:#2d6a4f; }
+.owned-note.no-stack { background:#fdecd2; color:#9a5b13; }
 .screen .shop .item .blurb { display:block; font-size:12px; opacity:.7; }
 .screen .stamp .n { font-weight:700; font-size:15px; } .screen .stamp .kind { font-size:11px; text-transform:uppercase; letter-spacing:1px; }
 .screen .stamp .btn { margin-top:auto; align-self:flex-start; } .screen .stamp.sold { opacity:.55; }
