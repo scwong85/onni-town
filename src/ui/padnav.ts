@@ -47,6 +47,8 @@ export const HOLD_TO_RETURN = 1;
 export class PadNav {
   private prev: boolean[] = [];
   private focus: HTMLElement | null = null;
+  /** The focused element's id: a screen that re-renders after a press gets its highlight back on the same button. */
+  private focusKey = '';
   private heldDir = '';
   private repeatAt = 0;
   /** True while a panel takes the controller: the input manager then hands the sim no pad input. */
@@ -94,6 +96,11 @@ export class PadNav {
     this.captured = panel !== null;
     if (!panel) { this.setFocus(null); this.prev = down; return; }
     const items = Array.from(panel.el!.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(visible);
+    if (this.focus && !this.focus.isConnected && this.focusKey) {
+      // Rebuilt under us (a courier picked, a Stamp bought): find the same button again by its id.
+      const again = items.find((x) => x.id === this.focusKey);
+      if (again) { this.focus = null; this.setFocus(again, false); }
+    }
     if (!this.focus || !items.includes(this.focus)) this.setFocus(items[0] ?? null);
 
     const stick = applyDeadzone(pad.axes[0] ?? 0, -(pad.axes[1] ?? 0), 0.45);
@@ -149,10 +156,11 @@ export class PadNav {
     this.setFocus(best ?? cur);
   }
 
-  private setFocus(el: HTMLElement | null): void {
+  private setFocus(el: HTMLElement | null, scroll = true): void {
     if (el === this.focus) return;
     this.focus?.classList.remove('pad-focus');
     this.focus = el;
-    if (el) { el.classList.add('pad-focus'); el.scrollIntoView?.({ block: 'nearest' }); }
+    this.focusKey = el?.id ?? '';
+    if (el) { el.classList.add('pad-focus'); if (scroll) el.scrollIntoView?.({ block: 'nearest' }); }
   }
 }

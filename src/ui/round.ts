@@ -3,7 +3,7 @@ import { sealSvg, stampSvg, styleNote, styleTag, subclassTerms } from './stampar
 import { flyToBook } from './stampdetail';
 import { coinSpend, coinTick, pageTurn } from './audio';
 import { COIN, icon } from './icons';
-import { leave } from './feel';
+import { keepFocus, leave } from './feel';
 /**
  * Round screens (M17): title, new run, dawn pick, the day's briefing, results, the shop between days, the
  * round's end and the wardrobe. Plain DOM over the game, like `screens.ts`; every change goes back through
@@ -31,7 +31,7 @@ const el = (html: string, id: string, cls = 'ui screen'): HTMLDivElement => {
   return d;
 };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const on = (root: HTMLElement, sel: string, f: () => void) => root.querySelector(sel)?.addEventListener('click', f);
+const on = (root: HTMLElement, sel: string, f: () => void) => root.querySelector(sel)?.addEventListener('click', keepFocus(f));
 const hearts = (n: number) => `<span class="gw">🫶 <b>${n}</b></span>`;
 
 export interface Closable { close: () => void }
@@ -157,7 +157,7 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
       <h3>Seed <span class="muted">(optional)</span></h3>
       <input id="run-seed" inputmode="numeric" placeholder="random" style="width:60%;padding:6px;border-radius:8px;border:1px solid #c9ccd3">
       <div class="sticky-foot"><button class="btn" id="start-run">Start the round</button></div>
-      <button class="btn small" id="back-title" style="background:#9fb4c7">Back</button>
+      <button class="btn small" id="back-title" data-back style="background:#9fb4c7">Back</button>
     </div>`;
     for (const d of courierDefs) on(root, `#courier-${d.id}`, () => { courier = d.id; render(); });
     for (let i = 0; i <= top; i++) on(root, `#asc-${i}`, () => { picked[courier] = i; render(); });
@@ -502,7 +502,7 @@ export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void
       <h2>Wardrobe</h2>
       <p style="text-align:center" class="muted"><b id="post-stamps">${s.meta.postStamps}</b> post stamps (✉), earned by finishing rounds.</p>
       <div class="shop">${slots}</div>
-      <p style="text-align:center"><button class="btn" id="wardrobe-close">Done</button></p>
+      <p style="text-align:center"><button class="btn" id="wardrobe-close" data-back>Done</button></p>
     </div>`;
     for (const c of cosmeticDefs) {
       on(root, `#wear-${c.id}`, () => { const n = equipCosmetic(s, c.id); if (n) { s = n; onChange(s); keep(); } });

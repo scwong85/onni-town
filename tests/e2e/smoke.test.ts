@@ -2232,3 +2232,37 @@ describe('M22: every courier\'s throw', () => {
     await page.close();
   });
 });
+
+describe('UX PR 1: focus survives a re-render', () => {
+  const padFocus = (page: Page) => page.evaluate(() => document.querySelector('.pad-focus')?.id ?? '');
+  it('picking a courier keeps the pad highlight and the keyboard focus on that courier; B goes back to the title', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=25`);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#new-run');
+    await page.waitForSelector('#courier-wilma');
+    // Keyboard: focus Bruno, press Enter; he is picked and still has focus.
+    await page.focus('#courier-bruno');
+    await page.keyboard.press('Enter');
+    expect(await page.getAttribute('#courier-bruno', 'class')).toContain('on');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('courier-bruno');
+    // Pad: the highlight starts on the first courier; ▶ ▶ walks to Wilma, A picks her, the highlight stays there.
+    await setPad(page, [0, 0, 0, 0]);
+    await page.waitForTimeout(300);
+    expect(await padFocus(page)).toBe('courier-ronja');
+    await tap(page, 15);
+    await tap(page, 15);
+    expect(await padFocus(page)).toBe('courier-wilma');
+    await tap(page, 0);
+    await page.waitForFunction(() => document.querySelector('#courier-wilma')?.classList.contains('on'));
+    await page.waitForTimeout(200);
+    expect(await padFocus(page)).toBe('courier-wilma');
+    // B: back to the title.
+    await tap(page, 1);
+    await page.waitForSelector('#courier-wilma', { state: 'detached', timeout: 2000 });
+    expect(await page.isVisible('#new-run')).toBe(true);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});

@@ -127,7 +127,7 @@ export function showAlbum(save: PlayerSave, onClose: () => void, o: AlbumOptions
       <h2>Album</h2>
       <div class="tabs" role="tablist">${ALBUM_TABS.map(([id, name]) => `<button class="tab${tab === id ? ' on' : ''}" data-tab="${id}" role="tab" aria-selected="${tab === id}" data-nav>${name}</button>`).join('')}</div>
       <div class="album-body" data-album-tab="${tab}">${body()}</div>
-      <div class="sticky-foot"><button class="btn" id="album-close" data-nav>Back</button></div>
+      <div class="sticky-foot"><button class="btn" id="album-close" data-nav data-back>Back</button></div>
     </div>`;
   };
   render();
