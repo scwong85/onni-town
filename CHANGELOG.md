@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-12 — Tips pay for distance and weight
+- **Why:** long trips and heavy parcels earned nothing extra, so they were just a nuisance. Plan: `docs/plans/tips-distance-weight.md`.
+- **Distance:** the trip from pickup to the recipient's home. ×1 up to 20 m, then +1% a metre, up to ×2 at 120 m. Fog Point mail keeps its ×1.5 on top.
+- **Weight:** small ×1, medium ×1.2, medium heavy ×1.6, large ×1.8, two-person ×2.2. A parcel can set its own with the new optional `heft` field in `parcels.json`.
+- **Base:** 4 coins a star (was 5), so a short trip with small mail pays a little less and a long heavy one up to about 3.5× more.
+- **Tiers:** heavy no longer counts toward a parcel's tier, since weight now pays for itself.
+- **On screen:** "Long haul +N" and "Heavy +N" lines at the hand-off, "long hauls" and "heavy mail" in the results, and a weight icon on heavy mail in the delivery list.
+- **Coins only:** Warmth is unchanged. No protocol or save change.
+- **Bot read-out:** the courier bot now reports coins a round too. The before/after read-out (and whether Bruno's Big Mail Bonus drops to ×1.5) follows in its own PR.
+- **Tests:** new `tests/tips.test.ts`; tests that assumed 5 coins a star now use 4; a Bruno stacking test now picks parcels that can't be delivered by accident; the smoke test checks the results show heavy mail.
+
 ## 2026-12-12 — M23d, PR 4: balance read-out; M23 closed
 - **Bot read-out:** the paced bot, typical play, 36 rounds a cell, with all 20 subclass combos and the hybrid sets live. Shown as A0 / A5.
 
