@@ -135,7 +135,9 @@ export function reactionSound(s: ReactionSound): void {
 /** Music for where you are and what time it is (M16; tracks in src/assets/music, credited in CREDITS.md). */
 export type Situation = 'title' | 'town' | 'busy' | 'golden' | 'festival' | 'shop' | 'fogpoint' | 'snow' | 'night';
 const TRACKS = import.meta.glob('../assets/music/*.ogg', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
-const trackUrl = (s: Situation): string | undefined => TRACKS[`../assets/music/${s}.ogg`];
+/** Situations that share another's track: the title plays the owner's Golden hour (2026-12-12). */
+const SHARED: Partial<Record<Situation, Situation>> = { title: 'golden' };
+const trackUrl = (s: Situation): string | undefined => TRACKS[`../assets/music/${SHARED[s] ?? s}.ogg`];
 
 /**
  * Background music: looped CC0 / public-domain tracks that cross-fade with the situation, over soft sea waves and

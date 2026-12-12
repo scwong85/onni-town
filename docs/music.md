@@ -147,3 +147,6 @@ Ask for separate stems: melody, harmony, bass, percussion. The game can then add
 - [IMSLP: Lyric Pieces, Op. 65](https://imslp.org/wiki/Lyric_Pieces,_Op.65_(Grieg,_Edvard))
 - [IMSLP: Lyric Pieces, Op. 71 (Grieg's 1903 recording, "Copyright" label)](https://imslp.org/wiki/Lyric_Pieces,_Op.71_(Grieg,_Edvard))
 - [IMSLP: Lyric Pieces, Op. 43 (Grieg's 1906 Welte roll)](https://cn.imslp.org/wiki/Lyric_Pieces,_Op.43_(Grieg,_Edvard))
+
+## 2026-12-12: the title
+The title screen now plays the owner's Golden hour track (`golden.ogg`), shared in `src/ui/audio.ts` (`SHARED`). The Grieg `title.ogg` was removed.
