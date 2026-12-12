@@ -33,7 +33,7 @@ import { Hud } from './ui/hud';
 import { showEvening, showMorning, showNotice, showResults, type MorningUi } from './ui/screens';
 import { injectStyles } from './ui/styles';
 import { showStampGallery } from './ui/stampart';
-import { installStampDetail } from './ui/stampdetail';
+import { closeStampDetail, installStampDetail } from './ui/stampdetail';
 import { buzz, installUiSounds, lastBuzz, setHaptics } from './ui/feel';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
@@ -209,6 +209,8 @@ async function boot() {
     deliveries.cycle();
   });
   const padNav = new PadNav([
+    // Play test after A7: the Stamp pop-up sits over everything (the Album, the shop, a pick) and takes the pad first.
+    { root: () => document.getElementById('stamp-detail'), close: () => { closeStampDetail(); } },
     // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
     { root: () => document.getElementById('tomorrow'), close: () => document.getElementById('tmr-back')?.click() },
     // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).

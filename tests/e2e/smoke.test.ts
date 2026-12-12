@@ -2931,3 +2931,20 @@ describe('Play test: menus pause the day', () => {
     await page.close();
   });
 });
+
+describe('Play test: the Stamp pop-up on a controller', () => {
+  it('in the Album, a Stamp pop-up takes the pad focus, and B closes just the pop-up', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    await page.click('#album-btn');
+    await page.click('#album [data-tab="stamps"]');
+    await page.locator('#album [data-stamp]').first().click();
+    await page.waitForSelector('#stamp-detail');
+    await tap(page, 13); // d-pad down: the pad wakes on the pop-up
+    expect(await page.evaluate(() => Boolean(document.querySelector('#stamp-detail .pad-focus')))).toBe(true);
+    await tap(page, 1); // B
+    await page.waitForSelector('#stamp-detail', { state: 'detached' });
+    expect(await page.isVisible('#album')).toBe(true);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
