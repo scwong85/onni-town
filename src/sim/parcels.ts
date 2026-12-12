@@ -91,7 +91,7 @@ export const PARCEL = {
   joinRadius: 2.5,
 } as const;
 
-export const REWARDS = { warmthPerStar: 1, tipPerStar: 5, goldenTipMultiplier: 2 } as const;
+export const REWARDS = { warmthPerStar: 1, tipPerStar: 4, goldenTipMultiplier: 2 } as const;
 
 export function parcelsFromPlan(plan: Pick<DayPlan, 'parcels'>): ParcelState[] {
   return plan.parcels.map((pp, uid) => {

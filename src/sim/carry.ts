@@ -6,6 +6,20 @@ import { DASH, MOVEMENT, NO_MODS, SLED, STRIDE, type MoveMods } from './players'
 import { BASE_PERKS, type Perks } from './stamps';
 import type { Vec3 } from './types';
 
+/** Tips by how heavy a parcel is (tips plan §2.2): keyed by size, `heavy` medium mail apart. A parcel's `heft` overrides it. */
+export const TIP_WEIGHT = { small: 1, medium: 1.2, mediumHeavy: 1.6, large: 1.8, duo: 2.2 } as const;
+export function tipWeightOf(def: { size: string; traits: readonly string[]; heft?: number }): number {
+  if (def.heft !== undefined) return def.heft;
+  if (def.size === 'duo') return TIP_WEIGHT.duo;
+  if (def.size === 'large') return TIP_WEIGHT.large;
+  if (def.size === 'medium') return def.traits.includes('heavy') ? TIP_WEIGHT.mediumHeavy : TIP_WEIGHT.medium;
+  return TIP_WEIGHT.small;
+}
+
+/** Tips by how far a parcel goes (tips plan §2.1): ×1 up to `free` metres, then +1% a metre, up to ×`max`. */
+export const TIP_DISTANCE = { free: 20, perMetre: 0.01, max: 2 } as const;
+export const tipDistanceOf = (metres: number): number => Math.min(TIP_DISTANCE.max, 1 + Math.max(0, metres - TIP_DISTANCE.free) * TIP_DISTANCE.perMetre);
+
 export const CARRY = {
   /** Walk speed multiplier while carrying a heavy / two-person parcel. */
   heavySpeed: 0.75,

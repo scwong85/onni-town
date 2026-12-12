@@ -21,13 +21,18 @@ it('couriers: win rates', async () => {
   for (const c of COURIERS) {
     const cells = [];
     for (const lv of LEVELS) {
-      let won = 0;
-      for (let i = 0; i < SEEDS; i++) if ((await playRound(c, lv, 'typical', 1000 + i * 7919, rank)).ended === 'won') won++;
-      cells.push(`A${lv} ${((100 * won) / SEEDS).toFixed(0).padStart(3)}%`);
+      let won = 0, coins = 0;
+      for (let i = 0; i < SEEDS; i++) {
+        const r = await playRound(c, lv, 'typical', 1000 + i * 7919, rank);
+        if (r.ended === 'won') won++;
+        coins += r.days.reduce((a, d) => a + d.coins, 0);
+      }
+      // Win rate, and the coins a round earns (tips plan: coins are the real check).
+      cells.push(`A${lv} ${((100 * won) / SEEDS).toFixed(0).padStart(3)}% ${Math.round(coins / SEEDS).toString().padStart(4)}c`);
     }
-    rows.push(`${c.padEnd(6)} ${cells.join('  ')}`);
+    rows.push(`${c.padEnd(6)} ${(process.env.BAL_SUBCLASS ?? 'none').padEnd(5)} ${cells.join('  ')}`);
   }
   const out = ['', `typical bot, ${SEEDS} rounds a cell`, ...rows].join('\n');
   console.log(out);
-  writeFileSync('docs/balance/couriers.txt', out + '\n');
+  writeFileSync(process.env.BAL_OUT ?? 'docs/balance/couriers.txt', out + '\n');
 });

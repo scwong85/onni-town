@@ -235,7 +235,11 @@ describe('M18 Bruno: tower carry', () => {
   it('stacks two parcels on the one in his hands, delivers them in turn, and a Drop scatters the stack', async () => {
     const w = await courierWorld('bruno');
     // Not mail for Halla: the parcels wait at her counter, where an Interact would hand them over.
-    const loose = w.state.parcels.filter((q) => !q.delivered && getParcelDef(q.defId).size !== 'duo' && q.recipientId !== 'halla_post').slice(0, 4);
+    const all = w.state.parcels.filter((q) => !q.delivered && getParcelDef(q.defId).size !== 'duo' && q.recipientId !== 'halla_post');
+    // None goes to a sender of the others: an Interact at that sender's counter would deliver it.
+    const from = (q: (typeof all)[number]) => w.state.plan.parcels[q.uid]?.senderId;
+    const loose: typeof all = [];
+    for (const q of all) if (loose.length < 4 && loose.every((o) => o.recipientId !== from(q) && q.recipientId !== from(o))) loose.push(q);
     expect(loose.length).toBeGreaterThanOrEqual(3);
     hand(w, loose[0]!.uid);
     for (const q of loose.slice(1, 3)) {

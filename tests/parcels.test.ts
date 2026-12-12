@@ -31,8 +31,8 @@ describe('scoring', () => {
   });
 
   it('doubles tips in golden hour', () => {
-    expect(rewardsFor(3, false)).toEqual({ warmth: 3, tip: 15 });
-    expect(rewardsFor(3, true)).toEqual({ warmth: 3, tip: 30 });
+    expect(rewardsFor(3, false)).toEqual({ warmth: 3, tip: 12 });
+    expect(rewardsFor(3, true)).toEqual({ warmth: 3, tip: 24 });
     expect(rewardsFor(0, true)).toEqual({ warmth: 0, tip: 0 });
   });
 
@@ -86,7 +86,7 @@ describe('pick up, carry, drop, deliver', () => {
     expect(player(w).scene).toBeNull();
     run(w, 30, frame({ moveZ: 1 }));
     expect(player(w).pos.z).toBeGreaterThan(z + 1); // free again
-    expect(dayResults(w.state)).toMatchObject({ deliveredCount: 1, stars: 3, warmth: 3, tips: 17, lateMail: 0 });
+    expect(dayResults(w.state)).toMatchObject({ deliveredCount: 1, stars: 3, warmth: 3, tips: 13, lateMail: 0 });
   });
 
   it('does not deliver away from the recipient', async () => {
@@ -128,8 +128,8 @@ describe('pick up, carry, drop, deliver', () => {
     run(w, 9 * 60 - 30, frame()); // fraction ~0.9
     standAt(w, npcPos().x, npcPos().z + 1.5);
     interact(w);
-    // 15 doubled, plus two M16 flourishes (still perfect, golden hour) at a tenth of the base 15 each.
-    expect(w.state.deliveries[0]).toMatchObject({ golden: true, stars: 3, tip: 33, tipParts: { golden: 15, flourish: 3 } });
+    // 12 doubled (a short trip with small mail: no distance or weight), plus two M16 flourishes at a tenth of the base 12 each.
+    expect(w.state.deliveries[0]).toMatchObject({ golden: true, stars: 3, tip: 26, tipParts: { golden: 12, flourish: 2 } });
   });
 
   it('undelivered parcels become late mail at sunset', async () => {

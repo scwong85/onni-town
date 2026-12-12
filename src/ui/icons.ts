@@ -30,6 +30,7 @@ const PATHS = {
   ram: `<path d="M3 14h7M2 10h6M4 18h5" stroke="${INK}" stroke-linecap="round"/><rect x="10" y="8" width="11" height="10" rx="2" fill="#5f6b78" stroke="${INK}"/><path d="M21 9.5l1.5-1.5M21 16.5l1.5 1.5" stroke="${INK}"/>`,
   brace: `<rect x="7" y="13" width="10" height="7" rx="1" fill="#c79a6a" stroke="${INK}"/><rect x="8" y="7" width="8" height="6" rx="1" fill="#d9b48a" stroke="${INK}"/><rect x="9" y="2.5" width="6" height="4.5" rx="1" fill="#e8c9a2" stroke="${INK}"/><path d="M3.5 6v12M20.5 6v12" stroke="#8a5a3c" stroke-width="2"/>`,
   board: `<rect x="3.5" y="4.5" width="17" height="15" rx="1.5" fill="#f6efe3" stroke="${INK}"/><circle cx="8" cy="10" r="2" fill="#c9932e" stroke="${INK}" stroke-width="1.2"/><circle cx="16" cy="14.5" r="2" fill="#c9932e" stroke="${INK}" stroke-width="1.2"/><path d="M9.6 11.2l4.8 2.2" stroke="${INK}" stroke-dasharray="1.6 1.4"/>`,
+  weight: `<path d="M9 8a3 3 0 0 1 6 0" fill="none" stroke="${INK}"/><path d="M7 9h10l2.5 10.5h-15z" fill="#5f6b78" stroke="${INK}" stroke-linejoin="round"/><path d="M10 14h4" stroke="#dfe6ee" stroke-width="1.6"/>`,
   close: `<path d="M6 6l12 12M18 6L6 18" stroke="currentColor"/>`,
 } as const;
 

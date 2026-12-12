@@ -12,6 +12,8 @@ export interface ParcelDef {
   /** What the sender says as they hand it over (the funny ones, play test after M15). */
   note?: string;
   id: string; name: string; size: ParcelSize; traits: ParcelTrait[]; model: string; weight: number;
+  /** Tip multiple for how heavy it is, in place of the one its size gives (tips plan §2.2). `weight` is how often it turns up. */
+  heft?: number;
   /** NPC who wants it; a random NPC if omitted. */
   recipient?: string;
   /** Who hands it over on planned days, in order of preference (Halla at the post office if none is in town). */
