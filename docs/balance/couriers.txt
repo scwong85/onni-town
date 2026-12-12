@@ -1,4 +1,19 @@
+typical bot, 36 rounds a cell (M23d PR 4: all 20 subclass combos and the hybrid sets live)
+courier  subclass      A0    A5
+ronja    generalist    58%   42%
+ronja    Rush          67%   36%
+ronja    Postbag       58%   39%
+kai      generalist     6%    0%
+kai      Sharpshooter   6%    0%
+kai      Strongarm     11%    0%
+wilma    generalist    36%   17%
+wilma    Dispatcher    56%   36%
+wilma    Shepherd      36%   14%
+bruno    generalist    58%    8%
+bruno    Tower         47%   14%
+bruno    Bulldozer     56%    8%
+siri     generalist     0%    0%
+siri     Sky Courier    0%    0%
+siri     Sprinter       0%    0%
 
-typical bot, 12 rounds a cell
-ronja  A0  83%  A5  67%
-bruno  A0  92%  A5  58%
+Dispatcher variants (errand tips lower): -25% (shipped) 56% / 36%; -40% 56% / 36%; -55% 58% / 31%
