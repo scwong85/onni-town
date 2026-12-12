@@ -983,7 +983,7 @@ describe('M13 shops and pets', () => {
     await snap(page, '63-pet-shop');
     const save = await page.evaluate(() => (window as any).__onni.save());
     expect(save.gear).toEqual(['shoes']);
-    expect(save.pets).toEqual({ owned: ['seal', 'corgi'], along: ['corgi'] });
+    expect(save.pets).toEqual({ owned: ['seal', 'corgi'], along: ['corgi'], coats: {} });
     expect(save.coins).toBe(3000 - 300 - 1600);
     expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['seal']); // tomorrow
     // Next morning: the corgi comes along.
