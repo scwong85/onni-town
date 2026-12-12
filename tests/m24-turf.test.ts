@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sanitizeRun } from '../src/save/migrate';
 import { movementMods } from '../src/sim/carry';
-import { allCrowdDefs, crowdAt, crowdCount, crowdDefs, crowdPush } from '../src/sim/crowd';
+import { allCrowdDefs, crowdAt, crowdCount, crowdDefs, crowdPush, marketCrowdDefs } from '../src/sim/crowd';
 import { CLEAR_ENV, envFor, isMarketDay, LANTERN_ZONES, planBoxes, planDay } from '../src/sim/dayplan';
 import {
   cardChoices, dayCards, getCard, localTip, newRun, roundDay, roundPlanOptions, settleDay, TURF, turfOf, type DayCard, type RunState,
@@ -91,11 +91,12 @@ describe('M24: the Lantern Market', () => {
 
   it('is a market day: more walkers, stalls Bruno can break, strings that stop gliding', () => {
     expect(isMarketDay(plan)).toBe(true);
-    expect(crowdCount(true)).toBe(allCrowdDefs.length);
-    expect(crowdCount(true)).toBeGreaterThanOrEqual(crowdDefs.length * 2);
-    expect(crowdCount(false)).toBe(crowdDefs.length);
+    expect(crowdCount('market')).toBe(crowdDefs.length + marketCrowdDefs.length);
+    expect(crowdCount('market')).toBeGreaterThanOrEqual(crowdDefs.length * 2);
+    expect(crowdCount()).toBe(crowdDefs.length);
+    expect(allCrowdDefs.length).toBeGreaterThan(crowdCount('market'));
     expect(planBoxes(plan).filter((b) => b.breakable?.startsWith('lmarket:')).length).toBeGreaterThan(0);
-    expect(envFor(plan).market).toBe(true);
+    expect(envFor(plan).crowd).toBe('market');
     expect(envFor(plan).noGlideZones).toHaveLength(LANTERN_ZONES.length);
     expect(isMarketDay(planDay(roundPlanOptions(run('bruno', 'market_rush'))))).toBe(false);
   });
@@ -105,7 +106,7 @@ describe('M24: the Lantern Market', () => {
     expect(crowdAt(i, 42)).toEqual(crowdAt(i, 42));
     const c = crowdAt(i, 42);
     const at = { x: c.x + 0.3, y: 0.92, z: c.z };
-    const on = crowdPush(at, 42, [], true), off = crowdPush(at, 42, [], false);
+    const on = crowdPush(at, 42, [], 'market'), off = crowdPush(at, 42, [], undefined);
     expect(Math.hypot(on.x, on.z)).toBeGreaterThan(Math.hypot(off.x, off.z));
   });
 

@@ -10,7 +10,7 @@ import { findInteraction, petTakes, recipientName } from '../sim/parcels';
 import type { ViewState } from '../sim/view';
 import { getParcelDef } from '../sim/content';
 import { isDuo, isHeavy, isThrowable } from '../sim/carry';
-import { EVENT_INFO, isMarketDay, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
+import { EVENT_INFO, crowdDayOf, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan';
 import { activeStyles, activeSynergies, combosIn, getStampDef, hybridSets, isDormant, perksFor, styleOf, subclassOf } from '../sim/stamps';
 import { atHome, awaitingReply, BALANCE, braced, dueOf, EXPRESS, expressTarget, routeOrder, RUN_SECS, SECOND_WIND, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, FORMATIONS, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, SWAY, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
@@ -535,7 +535,7 @@ export class Hud {
       }
       else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;
-      else if (act?.kind === 'deliver' && getParcelDef(act.parcel.defId).traits.includes('secret') && watched(level, act.npcId, secs, state.plan?.restored ?? [], now.posOf, isMarketDay(state.plan))) {
+      else if (act?.kind === 'deliver' && getParcelDef(act.parcel.defId).traits.includes('secret') && watched(level, act.npcId, secs, state.plan?.restored ?? [], now.posOf, crowdDayOf(state.plan))) {
         html = `Secret! Someone is near ${recipientName(act.parcel)} · <span class="muted">wait for a quiet moment</span>`;
       } else if (act?.kind === 'deliver') html = `<b>${glyph(device, 'interact')}</b> ${perks.airDrop && p.mode !== 'grounded' && act.parcel.holder === localId ? 'Drop it off' : 'Deliver'} to ${recipientName(act.parcel)}`;
       else if (act?.kind === 'talk' && !held) {

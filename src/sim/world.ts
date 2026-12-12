@@ -1,7 +1,7 @@
 import { TICK_DT, TICK_RATE } from './constants';
 import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines, shopDefs, type PetKind } from './content';
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
-import { CLEAR_ENV, envFor, isMarketDay, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIER_TIPS, tipTierOf, type DayPlan, type Env, type PlannedParcel } from './dayplan';
+import { CLEAR_ENV, envFor, crowdDayOf, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIER_TIPS, tipTierOf, type DayPlan, type Env, type PlannedParcel } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
 import { BOUNDS, districtAt, level as baseLevel, ramOnly, VOID_Y, type Box, type Level } from './level';
 import { watched } from './crowd';
@@ -1839,7 +1839,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const remote = via !== undefined;
   const golden = isGoldenHour(dayFraction(s.tick, s.day.dayLength), s.plan.goldenFraction);
   const def = getParcelDef(parcel.defId);
-  if (def.traits.includes('secret') && watched(world.level, npcId, s.tick / TICK_RATE, s.plan.restored, now.posOf, isMarketDay(s.plan))) {
+  if (def.traits.includes('secret') && watched(world.level, npcId, s.tick / TICK_RATE, s.plan.restored, now.posOf, crowdDayOf(s.plan))) {
     if (!s.events.some((e) => e.type === 'watched' && e.playerId === p.id && s.tick - e.tick < TICK_RATE * 2)) {
       s.events.push({ tick: s.tick, type: 'watched', playerId: p.id, npcId });
     }

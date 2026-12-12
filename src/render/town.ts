@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import town from '../data/town.json';
 import dressingData from '../data/dressing.json';
 import { level } from '../sim/level';
-import { allCrowdDefs, crowdAt, crowdCount } from '../sim/crowd';
+import { allCrowdDefs, crowdAt, crowdLive, type CrowdDay } from '../sim/crowd';
 import type { EyeStyle, HairStyle, MouthStyle } from './face';
 import type { Assets } from './assets';
 import { Character } from './character';
@@ -249,7 +249,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
       waterUniforms.uSun.value.copy(color);
       waterUniforms.uGlint.value = strength;
     },
-    update(dt: number, focus: THREE.Vector3, glow: number, style: import('./styles').StyleDef, simSeconds?: number, market = false) {
+    update(dt: number, focus: THREE.Vector3, glow: number, style: import('./styles').StyleDef, simSeconds?: number, crowdDay?: CrowdDay) {
       t += dt;
       waterUniforms.uTime.value = t;
       for (const b of boats) {
@@ -299,14 +299,14 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
       }
       // villagers: positions come from the sim's clock (Secret parcels care who is watching)
       // M24: the Lantern Market's extra walkers (and its dragon parade) only on a market day.
-      const live = crowdCount(market);
+      const live = new Set(crowdLive(crowdDay));
       villagers.forEach((v, i) => {
-        if (i >= live) { v.c.setDetail(0); return; }
+        if (!live.has(i)) { v.c.setDetail(0); return; }
         const c = crowdAt(i, simSeconds ?? t);
         let dy = c.yaw - v.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); v.yaw += dy * Math.min(1, dt * 8);
         const d = Math.hypot(c.x - focus.x, c.z - focus.z);
         v.c.setDetail(d > 75 ? 0 : d > 18 ? 1 : 2);
-        if (v.c.shown) v.c.placeWalking(tmpV.set(c.x, 0, c.z), v.yaw, v.d.speed * 2.6, dt);
+        if (v.c.shown) v.c.placeWalking(tmpV.set(c.x, v.d.y ?? 0, c.z), v.yaw, v.d.speed * 2.6, dt);
       });
     },
   };

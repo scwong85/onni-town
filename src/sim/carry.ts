@@ -1,5 +1,5 @@
 import { getParcelDef } from './content';
-import { CLEAR_ENV, KITES, type Env } from './dayplan';
+import { CLEAR_ENV, KITES, THIN_ICE, type Env } from './dayplan';
 
 /** M24 Kite Hill: upward speed (m/s) a glider reaches in rising air. */
 const UPDRAFT_LIFT = KITES.updraftLift;
@@ -115,6 +115,9 @@ export function movementMods(
   for (const b of feats.springboards) {
     if (Math.hypot(b[0]! - self.pos.x, b[2]! - self.pos.z) <= CARRY.springRadius && Math.abs(feetY - b[1]!) < 0.8) jumpSpeed = MOVEMENT.boostJumpSpeed;
   }
+  // M24 Ice Fair: thin ice groans under a heavy carrier: slower, and it slides.
+  const thin = heavy && (env.thinIce ?? []).some((z) => inZone(z, { x: self.pos.x, y: self.pos.y - 0.9, z: self.pos.z }));
+  if (thin) speedMul *= THIN_ICE.speed;
   const cart = Boolean(held?.cart);
   const snow = env.snow || (env.snowZones ?? []).some((z) => inZone(z, self.pos));
   const gust = perks.canGust >= 1 && !heavy && (feats.gusts ?? []).some((z) => inZone(z, self.pos));
@@ -126,7 +129,7 @@ export function movementMods(
   const mods: MoveMods = {
     ...NO_MODS, speedMul, noGlide, jumpSpeed: cart ? 0 : jumpSpeed * perks.jump, tether,
     glideSpeed: MOVEMENT.glideSpeed * perks.glideSpeed, glideFall: MOVEMENT.glideFall * perks.glideFall,
-    grip: snow && !env.snow ? 1 : env.grip, wind: env.wind,
+    grip: thin ? Math.min(env.grip, THIN_ICE.grip) : snow && !env.snow ? 1 : env.grip, wind: env.wind,
     sledSpeed: perks.canSled >= 1 && !heavy ? (snow || perks.sledAnywhere >= 1 ? SLED.snowSpeed : SLED.speed) : 0,
     airJump: perks.canAirJump >= 1 && !heavy, wallKick: perks.canWallKick >= 1 && !heavy, dash: perks.canDash >= 1 && !heavy,
     gustLift: gust ? DASH.gustLift : updraft ? UPDRAFT_LIFT : 0,
@@ -139,7 +142,7 @@ export function movementMods(
   };
   // Shoulder Charge (M18 Bruno): crowds part for him.
   if (seconds !== undefined && !perks.shoulder) {
-    const c = crowdPush(self.pos, seconds, people, env.market === true);
+    const c = crowdPush(self.pos, seconds, people, env.crowd);
     mods.push = { x: c.x, z: c.z };
     mods.solid = c.normals;
   }
