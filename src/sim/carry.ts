@@ -1,5 +1,8 @@
 import { getParcelDef } from './content';
-import { CLEAR_ENV, type Env } from './dayplan';
+import { CLEAR_ENV, KITES, type Env } from './dayplan';
+
+/** M24 Kite Hill: upward speed (m/s) a glider reaches in rising air. */
+const UPDRAFT_LIFT = KITES.updraftLift;
 import { crowdPush } from './crowd';
 import { inZone, type Zone } from './level';
 import { DASH, MOVEMENT, NO_MODS, SLED, STRIDE, type MoveMods } from './players';
@@ -115,6 +118,8 @@ export function movementMods(
   const cart = Boolean(held?.cart);
   const snow = env.snow || (env.snowZones ?? []).some((z) => inZone(z, self.pos));
   const gust = perks.canGust >= 1 && !heavy && (feats.gusts ?? []).some((z) => inZone(z, self.pos));
+  // M24 Kite Hill: warm air off the slopes lifts any glider (a Wind Rider's gust is stronger).
+  const updraft = !gust && perks.canGlide >= 1 && !heavy && (env.updrafts ?? []).some((z) => inZone(z, self.pos));
   // M24 Lantern Market: the strings over the square and the street catch a glider (Soar over the roofs still flies).
   const soaring = perks.soar >= 1 && perks.canGlide >= 1 && overRoof(self.pos, feats);
   if (!soaring && (env.noGlideZones ?? []).some((z) => inZone(z, self.pos))) noGlide = true;
@@ -124,7 +129,7 @@ export function movementMods(
     grip: snow && !env.snow ? 1 : env.grip, wind: env.wind,
     sledSpeed: perks.canSled >= 1 && !heavy ? (snow || perks.sledAnywhere >= 1 ? SLED.snowSpeed : SLED.speed) : 0,
     airJump: perks.canAirJump >= 1 && !heavy, wallKick: perks.canWallKick >= 1 && !heavy, dash: perks.canDash >= 1 && !heavy,
-    gustLift: gust ? DASH.gustLift : 0,
+    gustLift: gust ? DASH.gustLift : updraft ? UPDRAFT_LIFT : 0,
     airJumps: Math.max(1, Math.round(perks.airJumps)), dashMul: perks.dashMul, tailspin: perks.tailspin >= 1,
     strideFill: perks.stride >= 1 ? perks.strideFill : 0, strideMax: perks.strideMax, strideWalk: perks.strideWalk,
     longJump: perks.longJump >= 1, hurdler: perks.hurdler >= 1,

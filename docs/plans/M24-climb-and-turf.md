@@ -78,9 +78,19 @@
 - Balance bot: a Lantern Market cell per courier, recorded in the report only (Bruno should do best).
 - e2e: the briefing shows the turf badge; a Lantern Market day loads with lantern strings and more walkers; Siri's glide is capped under a string.
 
+## PR 3: Kite Hill (T3) and the turf report
+
+Built straight after PR 2 (the owner: "go next").
+- **The card:** `kite_hill`, a hard gale card on the Hill and the Cliffs, event `kites`. Turf for Kai and Siri; tough for Ronja and Wilma (coffee, and "throw with the wind at your back, glide up where the leaves spin").
+- **Stronger gale:** the kite festival's wind is ×1.5 (`kites.json` `windMul`). It already pushes walkers, gliders and parcels in flight, so throws downwind carry further and upwind walking is slow.
+- **Letters blow away:** small parcels in flight feel the wind ×1.6 (`lightWind`).
+- **Updrafts:** six columns of rising air on the Hill and the Cliffs lift **any** glider (5 m/s; a Wind Rider's gust stays stronger). Leaves spin up each column so they can be seen.
+- **Kites:** nine kites on strings sway over the two districts (render only).
+- **Turf report:** `tests/balance/turf.bal.ts` plays each marked card with each courier on day 2 and writes `docs/balance/turf.txt` (warmth as a % of target). The bot walks its deliveries, so it under-rates Kai and Siri: read a courier across cards.
+
 ## Later (not in M24)
 - Commissions board, Ascension festivals (the Lantern Festival at A3), courier story letters, town trophies.
-- Kite Hill and the Ice Fair.
+- The Ice Fair.
 - The region registry, then the Skerries and Fell Valley.
 - A balance-bot upgrade for Kai and Siri.
 - Postmarks.
