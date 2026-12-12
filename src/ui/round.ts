@@ -113,6 +113,10 @@ let portraits: Record<string, string> = {};
 export function setCourierPortraits(p: Record<string, string>): void { portraits = p; }
 type Dresser = (courier: string, look: Look) => string;
 let dresser: Dresser | null = null;
+/** UX: a live 3D courier on a canvas (render/turntable.ts); the baked figure below when there is none. */
+export interface Stage { setLook(courier: string, look: Look): void; dispose(): void }
+let stageFactory: ((canvas: HTMLCanvasElement) => Stage) | null = null;
+export function setStage(f: ((canvas: HTMLCanvasElement) => Stage) | null): void { stageFactory = f; }
 /** UX PR 5: the renderer's whole-figure picture of a courier in a look (the wardrobe's try-on); none: the portrait. */
 export function setDresser(d: Dresser | null): void { dresser = d; }
 const dressedUrl = (courier: string, look: Look): string => {
@@ -715,8 +719,20 @@ export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void
   const last = localStorage.getItem('onni.courier') ?? s.run?.courier ?? ids[0]!;
   let courier = ids.includes(last) ? last : ids[0]!;
   const step = (k: number) => { courier = ids[(ids.indexOf(courier) + k + ids.length) % ids.length]!; keep(); };
-  /** The courier as dressed now: a whole figure from the renderer, else the head portrait, else the emoji. */
+  // The live courier: one canvas (and one WebGL context) for the whole visit, put back in after each redraw.
+  const live = document.createElement('canvas');
+  live.id = 'wr-live';
+  live.className = 'wr-live';
+  live.setAttribute('aria-label', 'The courier, turning. Drag to turn them.');
+  let stage: Stage | null = null;
+  try { stage = stageFactory?.(live) ?? null; } catch (err) { console.warn('wardrobe stage', err); stage = null; }
+  const dress = (look: Look | null, label: string) => {
+    stage?.setLook(courier, look ?? lookOf(s, courier));
+    live.dataset.trying = look ? label : '';
+  };
+  /** The courier as dressed now: live, else a whole figure from the renderer, else the head portrait, else the emoji. */
   const figure = () => {
+    if (stage) return '<span id="wr-live-slot"></span>';
     const url = dresser ? dressedUrl(courier, lookOf(s, courier)) : '';
     if (url) return `<img class="wr-figure" id="wr-figure" src="${url}" alt="">`;
     return portraits[courier] ? `<img class="portrait" src="${portraits[courier]}" alt="">` : `<span class="icon">${courierTheme(courier).icon}</span>`;
@@ -731,9 +747,12 @@ export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void
       ${clothesHtml(s, { mode: 'title', courier })}
     </div>`;
     bindWardrobe(root, s, { mode: 'title', courier }, (n) => { if (n) { s = n; onChange(s); keep(); } });
+    const slot = root.querySelector('#wr-live-slot');
+    if (slot) { slot.replaceWith(live); dress(null, ''); }
     bindTryOn(root, s, courier, (look, label) => {
+      dress(look, label);
       const img = root.querySelector<HTMLImageElement>('#wr-figure'), note = root.querySelector('#wr-trying');
-      const url = dresser ? dressedUrl(courier, look ?? lookOf(s, courier)) : '';
+      const url = dresser && !stage ? dressedUrl(courier, look ?? lookOf(s, courier)) : '';
       if (img && url) img.src = url;
       root.querySelector('.wr-who')?.classList.toggle('trying', !!look);
       if (note) note.innerHTML = look ? `Trying on <b>${esc(label)}</b>` : `Dressing ${esc(c.name)}: the others keep their own outfits.`;
@@ -749,7 +768,7 @@ export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void
   document.addEventListener('keydown', keys);
   const keep = () => { const top = root.querySelector('.card')?.scrollTop ?? 0; render(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; };
   render();
-  return { close: () => { document.removeEventListener('keydown', keys); leave(root); } };
+  return { close: () => { document.removeEventListener('keydown', keys); stage?.dispose(); leave(root); } };
 }
 
 // ---- In-day bar ------------------------------------------------------------------------------------

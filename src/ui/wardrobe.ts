@@ -74,12 +74,28 @@ export function gearHtml(save: PlayerSave): string {
   }).join('')}</div>`;
 }
 
+const coarse = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+
 /** Wire the buttons the html above drew. `apply` stores a changed save and redraws. */
 export function bindWardrobe(root: HTMLElement, save: PlayerSave, o: WardrobeOpts, apply: (s: PlayerSave | null) => void): void {
   const on = (sel: string, f: () => void) => root.querySelector(sel)?.addEventListener('click', keepFocus(f));
   for (const c of cosmeticDefs) {
     on(`#wear-${c.id}`, () => apply(equipCosmetic(save, c.id, o.courier)));
-    on(`#buy-${c.id}`, () => apply(buyCosmeticWithPostStamps(save, c.id, o.courier)));
+    on(`#buy-${c.id}`, () => {
+      // On a touch screen there's no hover: the first tap tries it on, the second buys it.
+      const btn = root.querySelector<HTMLElement>(`#buy-${c.id}`);
+      if (coarse() && btn && root.dataset.armed !== c.id) {
+        root.querySelector(`#buy-${root.dataset.armed}`)?.classList.remove('armed');
+        root.dataset.armed = c.id;
+        btn.classList.add('armed');
+        const st = btn.querySelector('.wr-state');
+        if (st) st.textContent = `Tap again to buy · ${postStampCost(c.id)} ✉`;
+        btn.dispatchEvent(new Event('padfocus'));
+        return;
+      }
+      delete root.dataset.armed;
+      apply(buyCosmeticWithPostStamps(save, c.id, o.courier));
+    });
   }
   for (const slot of COSMETIC_SLOTS) on(`#own-${slot}`, () => apply(clearSlot(save, slot, o.courier)));
   for (const d of petDefs) {

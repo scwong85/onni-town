@@ -1,11 +1,12 @@
 # Changelog
 
-## 2026-12-12 — UX: try it on in the wardrobe
+## 2026-12-12 — UX: try it on, and a live courier, in the wardrobe
 - **Try-on:** in the title wardrobe, hover a clothes tile, Tab to it or move the pad highlight onto it, and the stage shows the courier wearing it, whole figure, whether you own it or not. The line under their name says what you're trying on. Moving away shows what they wear again.
 - The stage now shows the whole courier as dressed (coat, hat, satchel and umbrella), not just the head portrait.
 - **Render:** `renderer.dressed(courier, look)` bakes one figure for a look and keeps up to 64 in a cache. `renderPortraits` gains a whole-figure framing.
 - **Save:** `tryOnLook` in `save.ts` is the worn look with one slot swapped. It's preview only and changes nothing in the save. No schema change.
-- **Not yet:** a live turntable, and try-on on touch screens (a tap still buys, as before).
+- **Live courier:** the wardrobe stage is now a live 3D courier, turning slowly. It blinks and breathes with the game's idle animation, and you can drag it to turn it (it doesn't auto-turn with Reduce motion on). It runs on a small WebGL canvas of its own (`render/turntable.ts`), made once per visit and closed with the wardrobe. If that fails, the baked figure shows instead.
+- **Touch:** the first tap on a tile you don't own tries it on ("Tap again to buy"), and the second tap buys it.
 
 ## 2026-12-12 — UX: the wardrobe, outfits per courier, pet coats (UX PR 5, save v13)
 - **Title wardrobe** (clothes only):

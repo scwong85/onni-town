@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { isDuo, isHeavy } from '../sim/carry';
 import { renderParcelStrips } from './parcelshots';
+import { createTurntable } from './turntable';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
@@ -394,6 +395,14 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         dressedCache.set(key, url);
       }
       return url;
+    },
+    /** UX: a live courier on the canvas given (the wardrobe stage); dress it with setLook, dispose when the screen closes. */
+    turntable(canvas: HTMLCanvasElement) {
+      const t = createTurntable(canvas, kit, opts.assets);
+      return {
+        setLook: (courier: string, look: Look) => t.show(`${courier}|${lookKey(look)}`, lookOutfit(0, look, courier)),
+        dispose: () => t.dispose(),
+      };
     },
     /** M21: every parcel as a strip of eight turning views (data URLs by parcel id) for the Album, rendered on first use. */
     parcelShots(): Record<string, string> {

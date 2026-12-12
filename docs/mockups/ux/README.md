@@ -250,9 +250,7 @@ All five PRs are implemented:
 - **UX PR 1–2:** focus fix and the courier select (#73).
 - **UX PR 3–4:** the Tomorrow dialog and the shop revamp (#74).
 - **UX PR 5:** the wardrobe with outfits per courier and pet coats (save v13).
-- **Try-on:** hovering or focusing a clothes tile shows the whole courier wearing it (a baked figure).
+- **Try-on and live courier:** hovering, focusing or (on touch) tapping a clothes tile once shows the courier wearing it on a live 3D stage you can drag to turn.
 
 Left for later:
-- a live 3D turntable on the wardrobe stage (it shows a baked figure);
-- try-on on touch screens;
 - the subclass's two combo seals on the shop's subclass card.
