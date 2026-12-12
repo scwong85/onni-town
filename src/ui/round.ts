@@ -19,7 +19,7 @@ import {
   courierDefs, courierTheme, runPets, tradeable, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
-import { bookCount, bookPages, comboDefs, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
+import { bookCount, bookPages, comboDefs, combosIn, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
 import { ascRules, ASCENSION, MAX_ASCENSION } from '../sim/ascension';
 import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, lookOf, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
 
@@ -457,6 +457,16 @@ function eventCard(run: RunState, picking: EventChoice | null, first: string | n
  * UX PR 4: the subclass at the top of the book. Converted: its badge, the band, the I / II / III ladder with
  * progress and what converting gave up. A generalist: one compact card per subclass with n/3 and Become.
  */
+/** UX: the subclass's two combo seals: on this round, its seal and what it does; not yet, its riddle (as in the Album). */
+function subclassSeals(run: RunState, sub: NonNullable<ReturnType<typeof subclassOf>>): string {
+  const mine = comboDefs.filter((d) => d.subclass === `${run.courier}.${sub.id}`);
+  if (!mine.length) return '';
+  const active = new Set(combosIn(run.stamps).map((c) => c.id));
+  return `<div class="sc-seals" id="sc-seals"><small class="muted">Combo seals</small>${mine.map((d) => active.has(d.id)
+    ? `<div class="sc-seal on" id="sc-seal-${d.id}" data-seal="combo:${d.id}">${sealSvg(d, 34)}<div><b>${esc(d.name)}</b> <span class="good">✓ on</span><small>${esc(d.blurb)}</small></div></div>`
+    : `<div class="sc-seal" id="sc-seal-${d.id}"><span class="blank-seal"></span><div><b>???</b><small class="muted">${esc(d.hint ?? 'Two of this subclass\'s Stamps, together.')}</small></div></div>`).join('')}</div>`;
+}
+
 function subclassCard(run: RunState, sub: ReturnType<typeof subclassOf>): string {
   const styles = stylesOf(run.courier);
   if (!styles.length) return '';
@@ -470,6 +480,7 @@ function subclassCard(run: RunState, sub: ReturnType<typeof subclassOf>): string
         <div><div class="sc-band"><b>${who} is a ${esc(sub.name)}</b> · Rank ${'I'.repeat(rank)} <span class="muted">(${n} Stamps)</span></div><p class="muted">${esc(sub.blurb)}</p></div></div>
       <ul class="nr-ranks sc-ladder">${ladder}</ul>
       ${sub.cost ? `<p class="bad nr-small"><b>Gave up:</b> ${esc(sub.cost.blurb)}</p>` : ''}
+      ${subclassSeals(run, sub)}
       <p class="muted nr-small">Fewer than ${SUBCLASS_RANKS[0]} ${esc(sub.name)} Stamps and you are a generalist again.</p></div>`;
   }
   return `<div class="subclass-panel sc-gen" id="subclass-panel"><div class="sc-band"><b>Generalist</b> <span class="muted">every Stamp works · convert at ${SUBCLASS_RANKS[0]} Stamps of one subclass</span></div>

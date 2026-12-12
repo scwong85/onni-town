@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-12 — UX: the subclass's combo seals on the shop card
+- A converted courier's subclass card in the shop now shows that subclass's **two combo seals**. A combo that's on this round shows its seal, name and what it does, marked ✓ on. One that isn't on shows its riddle, as in the Album.
+
 ## 2026-12-12 — UX: try it on, and a live courier, in the wardrobe
 - **Try-on:** in the title wardrobe, hover a clothes tile, Tab to it or move the pad highlight onto it, and the stage shows the courier wearing it, whole figure, whether you own it or not. The line under their name says what you're trying on. Moving away shows what they wear again.
 - The stage now shows the whole courier as dressed (coat, hat, satchel and umbrella), not just the head portrait.

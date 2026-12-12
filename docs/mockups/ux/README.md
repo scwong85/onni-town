@@ -251,6 +251,6 @@ All five PRs are implemented:
 - **UX PR 3–4:** the Tomorrow dialog and the shop revamp (#74).
 - **UX PR 5:** the wardrobe with outfits per courier and pet coats (save v13).
 - **Try-on and live courier:** hovering, focusing or (on touch) tapping a clothes tile once shows the courier wearing it on a live 3D stage you can drag to turn.
+- **Combo seals:** the subclass card shows its two combo seals.
 
-Left for later:
-- the subclass's two combo seals on the shop's subclass card.
+Left for later: nothing from this round of mock-ups.
