@@ -3,7 +3,8 @@ import { leave } from './feel';
 import { badgeChip, stampAlbumHtml } from './round';
 import { badgeDefs } from '../sim/badges';
 import { masterTitle, milestones } from '../sim/milestones';
-import { getNpcDef, parcelDefs, type ParcelDef } from '../sim/content';
+import { getCosmetic, getNpcDef, parcelDefs, type ParcelDef } from '../sim/content';
+import { commissionDefs, commissionState, type CommissionDef } from '../sim/commissions';
 import { getLetter, questDefs, type QuestDef } from '../sim/quests';
 import { courierDefs, dayCards, festivalDefs } from '../sim/round';
 import { stylesOf } from '../sim/stamps';
@@ -12,11 +13,11 @@ import type { AlbumFirst, PlayerSave } from '../save/types';
 
 /**
  * M21: the Album, from the title. Everything this save has recorded since M17, in five tabs: Parcels, Favours,
- * Stamps (the Stamp album of graphics PR 9), Days and Couriers. Anything not found yet is a silhouette or "???".
+ * Stamps (the Stamp album of graphics PR 9), Days, Couriers and (A5) the Commissions board. Anything not found yet is a silhouette or "???".
  * Plain DOM over the game, like `round.ts`.
  */
-export type AlbumTab = 'parcels' | 'favours' | 'stamps' | 'days' | 'couriers';
-export const ALBUM_TABS: [AlbumTab, string][] = [['parcels', 'Parcels'], ['favours', 'Favours'], ['stamps', 'Stamps'], ['days', 'Days'], ['couriers', 'Couriers']];
+export type AlbumTab = 'parcels' | 'favours' | 'stamps' | 'days' | 'couriers' | 'commissions';
+export const ALBUM_TABS: [AlbumTab, string][] = [['parcels', 'Parcels'], ['favours', 'Favours'], ['stamps', 'Stamps'], ['days', 'Days'], ['couriers', 'Couriers'], ['commissions', 'Commissions']];
 
 export interface AlbumOptions {
   /** Parcel pictures: a strip of 8 turning views per parcel id (render/parcelshots.ts). Missing ones show an icon. */
@@ -111,6 +112,26 @@ function couriersTab(save: PlayerSave, portraits: Record<string, string>): strin
   <div class="end-badges" id="album-badges">${badgeDefs.map((b) => badgeChip(b.id, !(save.album.badges ?? {})[b.id], (save.album.badges ?? {})[b.id] ?? 0)).join('')}</div>`;
 }
 
+/** A5: the Commissions board: the general jobs, then each courier's, with their state and reward. */
+function commissionsTab(save: PlayerSave): string {
+  const done = save.meta.commissions ?? [];
+  const opened = Object.fromEntries(Object.entries(save.meta.couriers).map(([k, v]) => [k, v.ascension]));
+  const row = (c: CommissionDef) => {
+    const st = commissionState(c, done, opened);
+    const piece = c.reward.cosmetic ? getCosmetic(c.reward.cosmetic) : undefined;
+    const who = c.courier ? `as ${esc(courierName(c.courier))}` : 'any courier';
+    const status = st === 'done' ? '<span class="good">✓ Done</span>' : st === 'open' ? '<span>Open</span>'
+      : `<span class="muted">🔒 Reach A${c.minAscension}${c.courier ? ` with ${esc(courierName(c.courier))}` : ' with any courier'}</span>`;
+    return `<div class="commission ${st}" data-nav tabindex="0" data-commission="${c.id}"><span class="emoji">${c.icon}</span>
+      <div><b>${esc(c.name)}</b> <span class="muted">${who}${c.minAscension ? ` · A${c.minAscension}+` : ''}</span><br><small>${esc(c.blurb)}</small>
+      <br><small class="muted">Reward: +${c.reward.postStamps} post stamps${piece ? `, ${esc(piece.name)}` : ''}</small></div><div class="commission-state">${status}</div></div>`;
+  };
+  const groups: [string, CommissionDef[]][] = [['For any courier', commissionDefs.filter((c) => !c.courier)],
+    ...courierDefs.map((cd) => [cd.name, commissionDefs.filter((c) => c.courier === cd.id)] as [string, CommissionDef[]])];
+  return `<p class="muted">Jobs pinned at the post office. Each is checked when a round ends and pays once. ${commissionDefs.filter((c) => done.includes(c.id)).length} of ${commissionDefs.length} done.</p>
+    ${groups.filter(([, l]) => l.length).map(([name, l]) => `<h3>${esc(name)}</h3><div class="commission-list">${l.map(row).join('')}</div>`).join('')}`;
+}
+
 /** The Album screen. `onClose` goes back to the title. */
 export function showAlbum(save: PlayerSave, onClose: () => void, o: AlbumOptions = {}): { close: () => void } {
   let tab: AlbumTab = o.tab ?? 'parcels';
@@ -125,6 +146,7 @@ export function showAlbum(save: PlayerSave, onClose: () => void, o: AlbumOptions
       case 'stamps': return stampAlbumHtml(save);
       case 'days': return daysTab(save);
       case 'couriers': return couriersTab(save, o.portraits ?? {});
+      case 'commissions': return commissionsTab(save);
     }
   };
   const render = () => {

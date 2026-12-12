@@ -23,6 +23,8 @@ import { getEvent, getSnack, POCKETS } from '../sim/surprises';
 import { bookCount, bookPages, comboDefs, combosIn, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
 import { ascRules, ASCENSION, MAX_ASCENSION, winPostStamps } from '../sim/ascension';
 import { getBadge } from '../sim/badges';
+import { commissionDefs, getCommission } from '../sim/commissions';
+import type { AlbumTab } from './album';
 import { masterTitle, nextMilestone, nextSealTier, sealTier } from '../sim/milestones';
 import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, lookOf, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
 
@@ -73,7 +75,8 @@ export interface TitleOptions {
   onWardrobe: () => void;
   onSettings: () => void;
   /** Graphics PR 9: the Stamp album; M21: the whole Album. */
-  onAlbum?: () => void;
+  /** The Album; A5's Commissions button opens it on the board. */
+  onAlbum?: (tab?: AlbumTab) => void;
   /** The courier last played, to stand beside the logo (a portrait from render/portraits.ts). */
   courier?: string;
 }
@@ -104,7 +107,7 @@ export function showTitle(o: TitleOptions): Closable {
     ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button><br>` : ''}
     <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run</button><br>
     <button class="btn small" id="wardrobe-btn">Wardrobe <span class="muted">(${s.meta.postStamps} post stamps)</span></button>
-    ${o.onAlbum ? `<button class="btn small secondary" id="album-btn">Album</button>` : ''}
+    ${o.onAlbum ? `<button class="btn small secondary" id="album-btn">Album</button> <button class="btn small secondary" id="board-btn">Commissions <span class="muted">(${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length})</span></button>` : ''}
     <button class="btn small secondary" id="title-settings">Settings</button>
     ${best ? `<p class="muted" id="title-best">${courierDefs.filter((c) => s.meta.couriers[c.id]).map((c) => { const b = s.meta.couriers[c.id]!; const t = masterTitle(c.id, b.ascension); return `<span class="best-line">${c.icon} ${esc(c.name)}${t ? `, <i class="master-title">${esc(t)}</i>` : ''} · A${b.ascension} · best ${b.bestScore} · ${b.wins} of ${b.rounds} won</span>`; }).join('<br>')}</p>` : ''}
   </div>`, 'title');
@@ -112,7 +115,7 @@ export function showTitle(o: TitleOptions): Closable {
   on(root, '#new-run', o.onNew);
   on(root, '#wardrobe-btn', o.onWardrobe);
   on(root, '#title-settings', o.onSettings);
-  if (o.onAlbum) on(root, '#album-btn', o.onAlbum);
+  if (o.onAlbum) { const album = o.onAlbum; on(root, '#album-btn', () => album()); on(root, '#board-btn', () => album('commissions')); }
   root.classList.add('title-screen');
   return { close: () => leave(root) };
 }
@@ -732,6 +735,7 @@ export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => 
     <div class="row"><span>Post stamps${reward.postSplit?.win ? ` <span class="muted" id="end-post-split">(+${reward.postSplit.score} for the score, +${reward.postSplit.win} for the win${run.ascension ? ` at A${run.ascension}` : ''})</span>` : ''}</span><b id="end-post">+${reward.postStamps}</b></div>
     ${reward.badges?.length ? `<h3>Badges</h3><div class="end-badges" id="end-badges">${reward.badges.map((b) => badgeChip(b)).join('')}</div>` : ''}
     ${reward.milestones?.length ? reward.milestones.map((m) => `<p class="good" id="end-milestone-${m.level}">Milestone A${m.level}: ${m.title ? `${esc(courierTheme(run.courier).name)} earns the title <b class="master-title">${esc(m.title)}</b>` : `<b>${esc(m.label)}</b> is in the wardrobe`}!</p>`).join('') : ''}
+    ${(reward.commissions ?? []).map((id) => { const j = getCommission(id); if (!j) return ''; const piece = j.reward.cosmetic ? getCosmetic(j.reward.cosmetic) : undefined; return `<p class="good" id="end-commission-${id}">Commission done: ${j.icon} <b>${esc(j.name)}</b> · +${j.reward.postStamps} post stamps${piece ? `, and <b>${esc(piece.name)}</b> is in the wardrobe` : ''}!</p>`; }).join('')}
     ${reward.festivalCosmetic ? `<p class="good" id="end-festival-piece">First ${esc(getCard(run.festival).name)} won: <b>${esc(getCosmetic(reward.festivalCosmetic)?.name ?? reward.festivalCosmetic)}</b> is in the wardrobe!</p>` : ''}
     ${reward.seals?.length ? `<p class="good" id="end-seals">New wax seals: ${reward.seals.map((x) => `<span class="seal-note"><i class="wax wax-${sealTier(x.level).id}" style="position:static;display:inline-block;width:12px;height:12px;vertical-align:-1px"></i> ${esc(getStampDef(x.id)?.name ?? x.id)} (${sealTier(x.level).name.toLowerCase()})</span>`).join(', ')}</p>` : ''}
     ${place ? `<p class="good" id="end-restored">The town restored <b>${esc(place.name)}</b>!</p><p class="muted">${esc(place.blurb)}</p>` : ''}

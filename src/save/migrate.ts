@@ -3,6 +3,7 @@ import { courierDefs, dayCards, festivalDefs, ROUND, type DaySummary, type RunSt
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
 import { baseId, comboDefs, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
 import { getBadge } from '../sim/badges';
+import { getCommission } from '../sim/commissions';
 import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
@@ -91,6 +92,8 @@ export function migrate(raw: unknown): PlayerSave {
     for (const e of roundLogOf(meta.roundLog)) if (e.ended === 'won') for (const id of e.stamps) sealIn(seals, id, e.ascension);
     r = { ...r, version: 14, meta: { ...meta, stampSeals: seals } };
   }
+  // v14 -> v15 (A5): no commissions done yet.
+  if (r.version === 14) r = { ...r, version: 15, meta: { ...((r.meta ?? {}) as Raw), commissions: [] } };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -131,7 +134,7 @@ export function migrate(raw: unknown): PlayerSave {
   const badges: Record<string, number> = {};
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   return {
-    version: 14,
+    version: 15,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -152,7 +155,8 @@ export function migrate(raw: unknown): PlayerSave {
     },
     stats: { days: num(stats.days, 0), deliveries: num(stats.deliveries, 0), stars: num(stats.stars, 0), rounds: num(stats.rounds, 0) },
     meta: { postStamps: Math.max(0, num(meta.postStamps, 0)), stampsUnlocked: [...new Set(strs(meta.stampsUnlocked).filter(isStamp))], couriers,
-      combos: [...new Set(strs(meta.combos).map((id) => RENAMED_COMBOS[id] ?? id).filter((id) => comboDefs.some((c) => c.id === id)))], roundLog: roundLogOf(meta.roundLog), stampSeals: seals },
+      combos: [...new Set(strs(meta.combos).map((id) => RENAMED_COMBOS[id] ?? id).filter((id) => comboDefs.some((c) => c.id === id)))], roundLog: roundLogOf(meta.roundLog), stampSeals: seals,
+      commissions: [...new Set(strs(meta.commissions).filter((id) => getCommission(id)))] },
     album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals), favours, events: [...new Set(strs(album.events).filter((id) => eventDefs.some((e) => e.id === id)))], badges },
     ...(run ? { run } : {}),
     ...(r.notice === 'fresh' ? { notice: 'fresh' as const } : {}),

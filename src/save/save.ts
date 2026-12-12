@@ -7,6 +7,7 @@ import { nextChapter, storyChapters } from '../sim/favours';
 import type { BondRecord, DeliveryRecord } from '../sim/world';
 import { finalScore, postStampsFor, postStampsSplit, type RunState } from '../sim/round';
 import { badgesFor, topBadges } from '../sim/badges';
+import { commissionsEarned } from '../sim/commissions';
 import { milestonesBetween, sealTier, type Milestone } from '../sim/milestones';
 import { migrate } from './migrate';
 import { freshSave, ROUND_LOG_MAX, SAVE_KEY, type PlayerSave } from './types';
@@ -95,6 +96,8 @@ export function owns(save: PlayerSave, id: string): boolean {
   if (c.milestone) return (save.meta.couriers[c.milestone.courier]?.ascension ?? 0) >= c.milestone.level;
   // A4: a Festival's piece is the first win of that Festival (derived from the Album).
   if (c.festival) return save.album.festivals.includes(c.festival);
+  // A5: a commission's piece is the commission done.
+  if (c.commission) return (save.meta.commissions ?? []).includes(c.commission);
   return c.cost === 0 || save.cosmetics.owned.includes(id);
 }
 
@@ -292,6 +295,8 @@ export interface RoundReward {
   postSplit?: { score: number; win: number }; badges?: string[]; milestones?: Milestone[]; seals?: { id: string; level: number }[];
   /** A4: the wardrobe piece this round's first win of its Festival earned. */
   festivalCosmetic?: string;
+  /** A5: commissions this round completed (each pays its post stamps once, already counted in the save). */
+  commissions?: string[];
 }
 
 /** The next place on the board a round win restores (in board order; ranks and quest gates don't apply to rounds). */
@@ -348,11 +353,16 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
   const firstFestival = won && !s.album.festivals.includes(run.festival);
   if (firstFestival) s.album.festivals.push(run.festival);
   const festPiece = firstFestival ? festivalCosmetic(run.festival)?.id : undefined;
+  // A5: commissions done by this round (the courier's record above already counts this round's win).
+  s.meta.commissions ??= [];
+  const wins = Object.fromEntries(Object.entries(s.meta.couriers).map(([k, v]) => [k, v.wins]));
+  const jobs = commissionsEarned(run, s.meta.commissions, wins);
+  for (const j of jobs) { s.meta.commissions.push(j.id); s.meta.postStamps += j.reward.postStamps; }
   s.stats.rounds += 1;
   const place = won ? nextRestoration(s) : undefined;
   if (place) s.town.restored.push(place.id);
   delete s.run;
-  return { save: s, reward: { postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos, postSplit: postStampsSplit(run), badges, milestones: reached, seals, ...(festPiece ? { festivalCosmetic: festPiece } : {}) } };
+  return { save: s, reward: { postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos, postSplit: postStampsSplit(run), badges, milestones: reached, seals, ...(festPiece ? { festivalCosmetic: festPiece } : {}), ...(jobs.length ? { commissions: jobs.map((j) => j.id) } : {}) } };
 }
 
 /** A cosmetic's price in post stamps (M17's wardrobe): a tenth of its old coin price, at least 2. */
