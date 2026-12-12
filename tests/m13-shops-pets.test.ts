@@ -63,14 +63,14 @@ describe('M13 saves: pets leave the cosmetics, gear and pets are bought', () => 
     expect(a.cosmetics.equipped).toEqual({ outfit: 'coat_mint' });
     const b = upTo5({ ...v2, cosmetics: { owned: ['pet_cat', 'hat_beret'], equipped: { pet: 'pet_cat', hat: 'hat_beret' } } });
     expect(b.pets).toEqual({ owned: ['seal', 'cat'], along: ['cat'] });
-    expect(migrate(b).cosmetics).toEqual({ owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }); // v6 keeps the looks
+    expect(migrate(b).cosmetics).toEqual({ owned: ['hat_beret'], equipped: { hat: 'hat_beret' }, outfits: {} }); // v6 keeps the looks (v13: no outfit per courier yet)
     expect(b.cosmetics).toEqual({ owned: ['hat_beret'], equipped: { hat: 'hat_beret' } });
-    expect(freshSave().pets).toEqual({ owned: [], along: [] });
+    expect(freshSave().pets).toEqual({ owned: [], along: [], coats: {} });
     expect(petsOf(freshSave())).toEqual([]);
     // Junk in a save is dropped.
     const c = migrate({ ...freshSave(), gear: ['shoes', 'rocket'], pets: { owned: ['corgi', 'dragon'], along: ['dragon', 'corgi'] } });
     expect(c.gear).toEqual(['shoes']);
-    expect(c.pets).toEqual({ owned: ['corgi'], along: ['corgi'] });
+    expect(c.pets).toMatchObject({ owned: ['corgi'], along: ['corgi'] });
   });
 
   it('gear needs the Coins and the rank; a first pet is chosen to come along; pets can be swapped or left home', () => {
@@ -81,7 +81,7 @@ describe('M13 saves: pets leave the cosmetics, gear and pets are bought', () => 
     expect(g.coins).toBe(1700);
     expect(buyGear(g, 'shoes')).toBeNull();
     const p = adoptPet(g, 'seal')!;
-    expect(p.pets).toEqual({ owned: ['seal'], along: ['seal'] });
+    expect(p.pets).toMatchObject({ owned: ['seal'], along: ['seal'] });
     expect(adoptPet(p, 'cat')!.pets.along).toEqual(['seal']); // rank 1: one pet along
     expect(togglePet(p, 'corgi')).toBeNull();
     expect(togglePet(p, 'seal')!.pets.along).toEqual([]);

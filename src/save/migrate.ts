@@ -1,4 +1,4 @@
-import { getGear, getParcelDef, isPetKind } from '../sim/content';
+import { getGear, getParcelDef, getPetDef, isPetKind } from '../sim/content';
 import { courierDefs, dayCards, festivalDefs, ROUND, type DaySummary, type RunState } from '../sim/round';
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
 import { comboDefs, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
@@ -15,6 +15,18 @@ const num = (x: unknown, d: number) => (typeof x === 'number' && Number.isFinite
 const equipped = (x: unknown): Record<string, string> => {
   const out: Record<string, string> = {};
   if (typeof x === 'object' && x !== null) for (const [k, v] of Object.entries(x)) if (typeof v === 'string') out[k] = v;
+  return out;
+};
+/** v13: a round courier's own outfit, for couriers that exist. */
+const outfitsOf = (x: unknown): Record<string, Record<string, string>> => {
+  const out: Record<string, Record<string, string>> = {};
+  if (typeof x === 'object' && x !== null) for (const [k, v] of Object.entries(x)) if (courierDefs.some((d) => d.id === k)) out[k] = equipped(v);
+  return out;
+};
+/** v13: a pet's chosen coat, by kind, kept only when the kind has that variant. */
+const coatsOf = (x: unknown): Record<string, string> => {
+  const out: Record<string, string> = {};
+  if (typeof x === 'object' && x !== null) for (const [k, v] of Object.entries(x)) if (typeof v === 'string' && isPetKind(k) && (getPetDef(k).variants ?? []).some((c) => c.name === v)) out[k] = v;
   return out;
 };
 const strs = (x: unknown) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
@@ -67,6 +79,9 @@ export function migrate(raw: unknown): PlayerSave {
   // v11 -> v12 (M21): the album gains favours and events seen; Festivals won start at 0 (who won one wasn't
   // recorded); a parcel's first delivery keeps no day. All filled in below.
   if (r.version === 11) r = { ...r, version: 12 };
+  // v12 -> v13 (UX PR 5): every courier starts in the shared outfit (`equipped`); pets keep the coat they had
+  // (picked by a hash in the renderer) until one is chosen.
+  if (r.version === 12) r = { ...r, version: 13 };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -103,18 +118,18 @@ export function migrate(raw: unknown): PlayerSave {
   }
   const run = sanitizeRun(r.run);
   return {
-    version: 12,
+    version: 13,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
     warmth: Math.max(0, num(r.warmth, 0)),
     coins: Math.max(0, num(r.coins, 0)),
     friendship,
-    cosmetics: { owned: strs(cos.owned), equipped: equipped(cos.equipped) },
+    cosmetics: { owned: strs(cos.owned), equipped: equipped(cos.equipped), outfits: outfitsOf(cos.outfits) },
     gear: [...new Set(strs(r.gear).filter((id) => getGear(id)))],
     quests: { done: [...new Set(strs(quests.done).filter((id) => getQuestDef(id)))] },
     letters: [...new Set(strs(r.letters).filter((id) => getLetter(id)))],
-    pets: { owned: ownedPets, along: [...new Set(strs(petsRaw.along).filter((id) => (ownedPets as string[]).includes(id)))].slice(0, 4) },
+    pets: { owned: ownedPets, along: [...new Set(strs(petsRaw.along).filter((id) => (ownedPets as string[]).includes(id)))].slice(0, 4), coats: coatsOf(petsRaw.coats) },
     town: {
       restored: strs(town.restored),
       day: Math.max(0, Math.round(num(town.day, 0))),

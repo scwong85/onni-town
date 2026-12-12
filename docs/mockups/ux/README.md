@@ -244,3 +244,14 @@ Suggested PRs, each with its own tests:
 7. **Title wardrobe:** clothes only. The free-play evening wardrobe keeps Clothes, Pets and Gear.
 8. **Outfits are remembered per courier** (save v13, migration copies today's outfit to every courier).
 9. **Pet colour variants are choosable** in the Pets tab, saved per pet (same save v13).
+
+## Status (2026-12-12)
+All five PRs are implemented:
+- **UX PR 1–2:** focus fix and the courier select (#73).
+- **UX PR 3–4:** the Tomorrow dialog and the shop revamp (#74).
+- **UX PR 5:** the wardrobe with outfits per courier and pet coats (save v13).
+
+Left for later:
+- trying an item on before you buy it in the wardrobe;
+- a live 3D turntable on the wardrobe stage (it shows the portrait);
+- the subclass's two combo seals on the shop's subclass card.

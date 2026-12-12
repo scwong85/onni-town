@@ -85,7 +85,7 @@ async function boot() {
     ? {
       // In a round everything in town is open and talks freely; the courier's verbs come from the run.
       // M19a: unlocked rares join the pool as `stamp:` unlocks, like heart Stamps.
-      rank: MAX_RANK, rankTest: false, look: lookOf(s), unlocks: [...unlocksOf(s), ...s.meta.stampsUnlocked.map((id) => `stamp:${id}`)], hearts: heartsOf(s),
+      rank: MAX_RANK, rankTest: false, look: lookOf(s, s.run?.courier), unlocks: [...unlocksOf(s), ...s.meta.stampsUnlocked.map((id) => `stamp:${id}`)], hearts: heartsOf(s),
       gear: [...(s.run?.gear ?? [])], pets: [], questsDone: [],
       round: { courier: s.run?.courier ?? 'ronja', stamps: [...(s.run?.stamps ?? [])], skills: [...(s.run?.skills ?? [])], snacks: [...(s.run?.snacks ?? [])] },
     }
@@ -197,6 +197,8 @@ async function boot() {
     deliveries.cycle();
   });
   const padNav = new PadNav([
+    // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
+    { root: () => document.getElementById('tomorrow'), close: () => document.getElementById('tmr-back')?.click() },
     // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).
     { root: () => document.querySelector<HTMLElement>('.ui.screen'), close: () => document.querySelector<HTMLElement>('.ui.screen [data-back]')?.click() },
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },

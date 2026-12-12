@@ -478,6 +478,13 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await page.click('#rank-btn');
     expect(await page.$('#restored-cafe')).not.toBeNull();
     await snap(page, '22-evening');
+    // UX PR 5: the evening wardrobe's tabs.
+    await page.click('#wr-tab-pets');
+    expect(await page.textContent('.wr-evening')).toContain('Adopt at the pet shop');
+    await page.click('#wr-tab-gear');
+    expect(await page.textContent('.wr-evening')).toContain('courier supply');
+    await page.click('#wr-tab-clothes');
+    expect(await page.isVisible('#wr-wearing')).toBe(true);
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
@@ -976,7 +983,7 @@ describe('M13 shops and pets', () => {
     await snap(page, '63-pet-shop');
     const save = await page.evaluate(() => (window as any).__onni.save());
     expect(save.gear).toEqual(['shoes']);
-    expect(save.pets).toEqual({ owned: ['seal', 'corgi'], along: ['corgi'] });
+    expect(save.pets).toEqual({ owned: ['seal', 'corgi'], along: ['corgi'], coats: {} });
     expect(save.coins).toBe(3000 - 300 - 1600);
     expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['seal']); // tomorrow
     // Next morning: the corgi comes along.
@@ -1406,7 +1413,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 12, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 13, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -1448,10 +1455,22 @@ describe('M17 rounds', () => {
     expect(bought.stamps.length).toBe(after.stamps.length + 1); // the dawn pick, today's picks, and the one bought
     expect(after.stamps.length).toBeGreaterThanOrEqual(2);
     expect(bought.rerollCount).toBe(1);
-    await page.click('#card-1');
     await snap(page, '115-shop');
-    expect((await runOf(page)).card).toBe(bought.nextCards[1]);
+    // UX PR 3: "On to day 2" opens the Tomorrow dialog; Back keeps the choice, Set off leaves.
     await page.click('#shop-done');
+    await page.waitForSelector('#tomorrow');
+    await page.click('#card-1');
+    expect((await runOf(page)).card).toBe(bought.nextCards[1]);
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('card-1');
+    await snap(page, '116-tomorrow');
+    await page.click('#tmr-back');
+    await page.waitForSelector('#tomorrow', { state: 'detached' });
+    expect(await page.textContent('#tomorrow-chip')).toContain('Tomorrow:');
+    expect((await runOf(page)).card).toBe(bought.nextCards[1]);
+    await page.keyboard.press('KeyT');
+    await page.waitForSelector('#tomorrow');
+    expect(await page.getAttribute('#card-1', 'aria-checked')).toBe('true');
+    await page.click('#tmr-go');
     await page.waitForSelector('#briefing');
     // Reload at day 2's dawn: the same run, the same book.
     await page.reload();
@@ -1494,6 +1513,7 @@ describe('M17 rounds', () => {
     expect((await runOf(page)).snacks).toEqual(['coffee']);
     await snap(page, '121-shop-snack');
     await page.click('#shop-done');
+    await page.click('#tmr-go');
     await page.waitForSelector('#briefing');
     expect(await page.isVisible('#brief-snacks')).toBe(true);
     await page.click('#start-day');
@@ -1639,11 +1659,12 @@ describe('M19b keepsakes', () => {
     expect(await page.isVisible('#ev-stamp-lucky_horseshoe')).toBe(false);
     await snap(page, '150-workbench');
     await page.click('#ev-stamp-tailwind');
-    await page.waitForSelector('#round-shop .shop');
+    await page.waitForSelector('#shop-done'); // the book itself may sit behind the phone tab (UX PR 4)
     expect((await page.evaluate(() => (window as any).__onni.run().stamps))).toEqual(['tailwind+', 'lucky_horseshoe']);
     expect(await page.textContent('#round-shop')).toContain('✚');
     expect(await page.textContent('#keepsakes')).toContain('Lucky Horseshoe');
     await page.click('#shop-done');
+    await page.click('#tmr-go');
     await page.waitForSelector('#briefing');
     expect(await page.textContent('#keepsakes')).toContain('Lucky Horseshoe');
     await page.click('#start-day');
@@ -2237,7 +2258,7 @@ describe('M22: every courier\'s throw', () => {
   });
 });
 
-describe('UX PR 1–2: courier select', () => {
+describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () => {
   const padFocus = (page: Page) => page.evaluate(() => document.querySelector('.pad-focus')?.id ?? '');
   it('picking a courier (on move) keeps the pad highlight and the keyboard focus on that courier; B goes back to the title', async () => {
     const { page, errors } = await open(`${BASE}?seed=5&day=25`);
@@ -2267,6 +2288,127 @@ describe('UX PR 1–2: courier select', () => {
     await tap(page, 1);
     await page.waitForSelector('#courier-wilma', { state: 'detached', timeout: 2000 });
     expect(await page.isVisible('#new-run')).toBe(true);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('UX PR 3: the Tomorrow dialog on a pad: the highlight starts on the chosen card, the move picks, B keeps the choice; day 5 shows the Festival alone', async () => {
+    const shopSave = (day: number, nextCards: string[] | null) => ({
+      seed: 77, courier: 'ronja', ascension: 0, options: { goodwill: true, slots: true }, day, card: nextCards ? nextCards[0] : 'midsummer', festival: 'midsummer',
+      nextCards, goodwill: 10, stamps: ['tailwind'], skills: [], gear: [], coins: 100, score: 20,
+      removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [], shop: { stock: [{ kind: 'snack', id: 'coffee', price: 25 }], bought: [] },
+    });
+    const { page, errors } = await open(`${BASE}?seed=3&day=60`);
+    const load = async (run: object) => {
+      await page.evaluate((run) => {
+        const save = { version: 7, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
+          pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+          meta: { postStamps: 0, stampsUnlocked: [], couriers: {} }, album: { parcels: {}, cards: [], festivals: [] }, run };
+        localStorage.setItem('onni.save', JSON.stringify(save));
+      }, run);
+      await page.reload();
+      await page.waitForFunction(() => (window as any).__onni);
+      await page.click('#continue-run');
+      await page.waitForSelector('#shop-done');
+    };
+    await load(shopSave(3, ['sunny_rounds', 'harbour_morning']));
+    await setPad(page, [0, 0, 0, 0]);
+    await page.waitForTimeout(300);
+    await page.click('#shop-done');
+    await page.waitForSelector('#tomorrow');
+    await page.waitForTimeout(200);
+    expect(await padFocus(page)).toBe('card-0');
+    await tap(page, 15);
+    await page.waitForFunction(() => (window as any).__onni.run().card === 'harbour_morning');
+    expect(await padFocus(page)).toBe('card-1');
+    await tap(page, 1);
+    await page.waitForSelector('#tomorrow', { state: 'detached' });
+    expect(await page.evaluate(() => (window as any).__onni.run().card)).toBe('harbour_morning');
+    expect(await page.textContent('#tomorrow-chip')).toContain('Harbour');
+    // Day 5: the Festival alone, and Set off is where the highlight starts.
+    await load(shopSave(5, null));
+    await setPad(page, [0, 0, 0, 0]); // the reload dropped the stub pad
+    await page.waitForTimeout(300);
+    await page.click('#shop-done');
+    await page.waitForSelector('#tomorrow');
+    expect(await page.$('#card-0')).toBeNull();
+    expect(await page.textContent('#tomorrow')).toContain('Festival');
+    await page.waitForTimeout(200);
+    expect(await padFocus(page)).toBe('tmr-go');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#tomorrow', { state: 'detached' });
+    expect(await page.isVisible('#settings.show')).toBe(false);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('UX PR 4: the shop book shows full Stamp cards with the subclass edge, the subclass card with its ladder, a dormant Stamp; R rerolls', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=60`);
+    await page.evaluate(() => {
+      const run = { seed: 77, courier: 'wilma', ascension: 0, options: { goodwill: true, slots: false }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
+        nextCards: ['sunny_rounds', 'lantern_night'], goodwill: 10, stamps: ['tailwind', 'wilma_sub_a', 'good_boy', 'whistle_stop', 'treat_pouch', 'flock'], skills: [], gear: [], coins: 140, score: 20,
+        removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [], shop: { stock: [{ kind: 'snack', id: 'coffee', price: 25 }], bought: [] } };
+      localStorage.setItem('onni.save', JSON.stringify({ version: 7, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
+        pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: {} }, album: { parcels: {}, cards: [], festivals: [] }, run }));
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#continue-run');
+    // At this small size the counter and the book are tabs.
+    await page.waitForSelector('#tab-book');
+    expect(await page.isVisible('.book-pane')).toBe(false);
+    await page.click('#tab-book');
+    await page.waitForSelector('#round-shop .book-cards');
+    expect(await page.isVisible('.counter-pane')).toBe(false);
+    // Five book cards (the subclass Stamp is its own card), four of them Wilma's with a style edge, Flock asleep.
+    expect(await page.locator('.book-cards .bcard').count()).toBe(5);
+    expect(await page.locator('.book-cards .bcard.styled').count()).toBe(4);
+    expect(await page.locator('.book-cards .bcard.dormant').count()).toBe(1);
+    expect(await page.textContent('.bcard.dormant')).toContain('Dormant while you are a Dispatcher');
+    expect(await page.textContent('#subclass-panel')).toContain('Wilma is a Dispatcher');
+    expect(await page.locator('#subclass-panel .sc-ladder li').count()).toBe(3);
+    expect(await page.locator('#subclass-panel .sc-ladder li.got').count()).toBe(1);
+    await snap(page, '117-shop-book');
+    // R rerolls the counter (and no parcel is followed).
+    await page.keyboard.press('KeyR');
+    await page.waitForFunction(() => (window as any).__onni.run().rerollCount === 1);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('UX PR 5: the title wardrobe dresses one courier at a time; a v12 save moves to v13', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=60`);
+    await page.evaluate(() => {
+      localStorage.setItem('onni.save', JSON.stringify({ version: 12, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: [],
+        pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+        meta: { postStamps: 14, stampsUnlocked: [], couriers: {} }, album: { parcels: {}, cards: [], festivals: [] } }));
+      localStorage.setItem('onni.courier', 'kai');
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#wardrobe-btn');
+    await page.waitForSelector('#wr-next');
+    expect(await page.textContent('.wr-who')).toContain('Kai');
+    // Kai takes the beret off and buys a sailor cap; Siri still wears the shared beret.
+    await page.click('#own-hat');
+    await page.click('#buy-hat_sailor');
+    await page.waitForFunction(() => (window as any).__onni.save().cosmetics.outfits.kai?.hat === 'hat_sailor');
+    expect(await page.textContent('#post-stamps')).toBe('10');
+    expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('true');
+    await page.click('#wr-next'); // Wilma
+    await page.click('#wr-next'); // Bruno
+    await page.click('#wr-next'); // Siri
+    expect(await page.textContent('.wr-who')).toContain('Siri');
+    expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
+    expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
+    const saved = await page.evaluate(() => (window as any).__onni.save());
+    expect(saved.version).toBe(13);
+    expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
+    expect(saved.pets.coats).toEqual({});
+    await snap(page, '118-wardrobe');
+    await page.click('#wardrobe-close');
+    await page.waitForSelector('#new-run');
     expect(errors).toEqual([]);
     await page.close();
   });

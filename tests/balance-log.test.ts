@@ -35,7 +35,7 @@ describe('balancing pass: the Round log (save v11)', () => {
   it('a v10 save gets an empty log; junk in the log is dropped', () => {
     const v10 = { ...freshSave(), version: 10, meta: { postStamps: 1, stampsUnlocked: [], couriers: {}, combos: [] } };
     const m = migrate(v10);
-    expect(m.version).toBe(12);
+    expect(m.version).toBe(13);
     expect(m.meta.roundLog).toEqual([]);
     const junk = migrate({ ...freshSave(), meta: { ...freshSave().meta, roundLog: [null, 3, { courier: 'siri', days: [{ day: 'x' }], stamps: ['nope', 'tailwind'] }] } });
     expect(junk.meta.roundLog).toHaveLength(1);

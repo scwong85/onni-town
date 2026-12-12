@@ -100,7 +100,10 @@ export interface ShopDef { id: ShopId; name: string; icon: string; blurb: string
 export const shopDefs = shopData as ShopDef[];
 
 /** A courier's equipped cosmetics (slot -> cosmetic id). Plain data: render reads it, the sim only carries it. */
-export type Look = Partial<Record<CosmeticSlot, string>>;
+export type Look = Partial<Record<CosmeticSlot, string>> & {
+  /** UX PR 5 (save v13): a pet's chosen coat, a variant name from pets.json, keyed `coat_<kind>`. */
+  [coat: `coat_${string}`]: string | undefined;
+};
 
 /** Heart Stamp ids among a courier's unlocks. */
 export const heartStampsOf = (unlocks: readonly string[]): string[] => unlocks.filter((u) => u.startsWith('stamp:')).map((u) => u.slice(6));

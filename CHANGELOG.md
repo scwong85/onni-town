@@ -1,5 +1,43 @@
 # Changelog
 
+## 2026-12-12 — UX: the wardrobe, outfits per courier, pet coats (UX PR 5, save v13)
+- **Title wardrobe** (clothes only):
+  - ◀ ▶ (or [ ]) choose which courier you're dressing; each courier keeps their own outfit.
+  - A strip shows all five slots of what they wear.
+  - Every slot starts with a free "⟨courier⟩'s own" tile.
+  - Tiles show Wearing, Wear, "Buy and wear · N ✉" or "Too dear".
+- **Evening wardrobe** (free play) has tabs:
+  - **Clothes:** what you own.
+  - **Pets:** who comes along, within your limit, and each pet's **coat** (the colour variants), which you can now choose. Pets you haven't adopted are dimmed, with where to adopt them.
+  - **Gear:** what you own, and what the courier supply sells.
+- **Save v13:**
+  - `cosmetics.outfits` holds each courier's own outfit. A courier without one wears the shared outfit, so every courier keeps their old look until you change it.
+  - `pets.coats` holds the chosen coat per pet; a pet with none gets a coat picked for it, as before.
+  - The migration (`save/migrate.ts`) drops couriers, pets and coats that don't exist.
+- **Online:** a chosen coat travels inside the courier's look (`coat_<kind>`), so guests see it with no protocol change.
+- **Not yet:** trying an item on before you buy it, and a live turntable preview. The stage shows the courier's portrait.
+
+## 2026-12-12 — UX: the shop revamp (UX PR 4)
+- **Two panes:** the counter on the left, with New Stamps (R) on its header; your Stamp book on the right, always in view, with its page meter.
+- **Book cards:** each Stamp in your book is a full card, with its art, name, rarity and pages and what it does.
+  - A courier's Stamps carry their subclass edge and tag.
+  - A dormant Stamp is greyed out and says why.
+  - Remove sits on each card.
+- **Subclass card** at the top of the book:
+  - Once converted: the badge with a rank rosette, "Wilma is a Dispatcher · Rank I", the I / II / III ladder with your progress, and what converting gave up.
+  - As a generalist: one card per subclass, with a progress bar to 3, Become, and the terms.
+- **Header pills:** coins, Goodwill, pockets and the day sit in pills at the top, next to the Tomorrow chip.
+- **On phones** the counter and the book are tabs.
+
+## 2026-12-12 — UX: the Tomorrow dialog (UX PR 3)
+- **Choosing tomorrow's day card** moves out of the bottom of the shop into its own dialog:
+  - "On to day N" always opens it, and so do the "Tomorrow: …" chip in the shop header and the T key.
+  - Each card shows its weather, event, districts, tips and reward.
+  - ◀ ▶, the controller or a click picks a card, and the focus stays on it.
+  - "Set off: ⟨card⟩" leaves. Back, ✕, Esc, B or a click outside returns to the shop and keeps your choice.
+  - On day 5 it shows the Festival alone.
+- The focus stays inside the dialog while it is open and returns to the button that opened it.
+
 ## 2026-12-12 — UX: the courier select (UX PR 1–2)
 - **Focus stays put:** picking a courier, a rank, an outfit or a pet re-draws the screen, and the keyboard focus and the controller highlight used to jump back to the first button. Both now stay on what you picked.
 - **B goes back** from the new-run screen, the title wardrobe and the album.

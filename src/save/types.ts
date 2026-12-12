@@ -18,11 +18,11 @@ export interface Album {
 
 /**
  * A courier's progress, kept in this browser (DESIGN.md "Saves"). Town restoration matters when this player hosts.
- * Save v6 (M17): rounds are the game. v7 (M17b): Snacks, events, treasure. v8 (M18): the run's pet pack and challenge day. v9 (M19a): combos found, the run's book pages. v10 (M19b): Stamp+ ids and the chain letter's promise; legendaries and badges unlocked by level. v11 (balancing): the Round log. v12 (M21): the album's favours and events, a parcel's first day, Festivals won. `meta`, `album` and `run` are new; rank, Warmth, Coins, gear, pets, quests
+ * Save v6 (M17): rounds are the game. v7 (M17b): Snacks, events, treasure. v8 (M18): the run's pet pack and challenge day. v9 (M19a): combos found, the run's book pages. v10 (M19b): Stamp+ ids and the chain letter's promise; legendaries and badges unlocked by level. v11 (balancing): the Round log. v12 (M21): the album's favours and events, a parcel's first day, Festivals won. v13 (UX PR 5): outfits per courier and chosen pet coats. `meta`, `album` and `run` are new; rank, Warmth, Coins, gear, pets, quests
  * and the town's day stay for the endless day reached by URL (co-op links, fixed test days).
  */
 export interface PlayerSave {
-  version: 12;
+  version: 13;
   name: string;
   /** 1 Trainee, 2 Courier (glide), 3 Senior Courier (kick-sled), 4 Postmaster's Pick (double jump, wall kick), 5 Wind Rider (gale dash). */
   rank: number;
@@ -32,12 +32,15 @@ export interface PlayerSave {
   coins: number;
   /** Friendship points per NPC; hearts = floor(points / POINTS_PER_HEART), max 5. */
   friendship: Record<string, number>;
-  /** Bought cosmetics, and the one worn in each slot (outfit, hat, satchel, umbrella, sled). */
-  cosmetics: { owned: string[]; equipped: Record<string, string> };
+  /**
+   * Bought cosmetics, and the one worn in each slot (outfit, hat, satchel, umbrella, sled). v13: `outfits` holds a
+   * round courier's own outfit (courier id -> slot -> id); a courier without one wears `equipped`.
+   */
+  cosmetics: { owned: string[]; equipped: Record<string, string>; outfits: Record<string, Record<string, string>> };
   /** Gear from the courier supply (M13), owned for good. */
   gear: string[];
   /** Adopted pets (M13), and the ones who come along tomorrow (save v5: several, see petLimit). */
-  pets: { owned: string[]; along: string[] };
+  pets: { owned: string[]; along: string[]; coats: Record<string, string> }; // v13: pet kind -> chosen coat (variant name)
   /** Quests finished (M14; story chains carry on from here) and the letters they gave, to read again in the quest log. */
   quests: { done: string[] };
   letters: string[];
@@ -75,11 +78,11 @@ export interface RoundLogEntry {
 /** How many rounds the log keeps. */
 export const ROUND_LOG_MAX = 20;
 
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 export const SAVE_KEY = 'onni.save';
 
 export const freshSave = (name = 'Courier'): PlayerSave => ({
-  version: 12, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
-  cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+  version: 13, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+  cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [], pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
   meta: { postStamps: 0, stampsUnlocked: [], couriers: {}, combos: [], roundLog: [] }, album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [] },
 });

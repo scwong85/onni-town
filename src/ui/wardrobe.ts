@@ -1,0 +1,89 @@
+/**
+ * UX PR 5: one wardrobe view for the title (clothes only, per courier, bought with post stamps) and for the
+ * free-play evening (Clothes, Pets and Gear tabs; buying happens at the shops in town). UI only: it changes the
+ * save through save.ts and hands it back.
+ */
+import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, petDefs, type CosmeticSlot } from '../sim/content';
+import { courierTheme } from '../sim/round';
+import {
+  buyCosmeticWithPostStamps, clearSlot, equipCosmetic, outfitOf, petsAllowed, postStampCost, setPetCoat, togglePet, type PlayerSave,
+} from '../save/save';
+import { keepFocus } from './feel';
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+export const SLOT_NAMES: Record<CosmeticSlot, string> = { outfit: 'Coat', hat: 'Hat', satchel: 'Satchel', umbrella: 'Umbrella', sled: 'Kick-sled' };
+const swatches = (colors: readonly string[]) => `<span class="wr-sw">${colors.map((h) => `<i style="background:${h}"></i>`).join('')}</span>`;
+
+export type WardrobeTab = 'clothes' | 'pets' | 'gear';
+export interface WardrobeOpts {
+  /** 'title': every cosmetic, bought with post stamps; 'evening': only what is owned. */
+  mode: 'title' | 'evening';
+  /** Whose outfit (title: a round courier); none: the shared outfit. */
+  courier?: string;
+}
+
+/** The five slots the courier wears, as a strip. */
+function wearingStrip(save: PlayerSave, courier?: string): string {
+  const slots = outfitOf(save, courier);
+  return `<div class="wr-wearing" id="wr-wearing">${COSMETIC_SLOTS.map((slot) => {
+    const c = cosmeticDefs.find((d) => d.id === slots[slot]);
+    return `<span class="wr-slot${c ? ' on' : ''}"><small>${SLOT_NAMES[slot]}</small>${c ? `${swatches(c.colors)} ${esc(c.name)}` : '<span class="muted">own look</span>'}</span>`;
+  }).join('')}</div>`;
+}
+
+/** The clothes tiles, slot by slot; the courier's own look is a free first tile in each. */
+export function clothesHtml(save: PlayerSave, o: WardrobeOpts): string {
+  const worn = outfitOf(save, o.courier);
+  const own = o.courier ? `${esc(courierTheme(o.courier).name)}'s own` : 'Own look';
+  const rows = COSMETIC_SLOTS.map((slot) => {
+    const defs = cosmeticDefs.filter((c) => c.slot === slot && (o.mode === 'title' || c.cost === 0 || save.cosmetics.owned.includes(c.id)));
+    const tiles = defs.map((c) => {
+      const owned = c.cost === 0 || save.cosmetics.owned.includes(c.id);
+      const on = worn[slot] === c.id;
+      if (owned) return `<button class="wr-tile${on ? ' on' : ''}" id="wear-${c.id}" data-nav aria-pressed="${on}">${swatches(c.colors)}<b>${esc(c.name)}</b><span class="wr-state">${on ? '✓ Wearing' : 'Wear'}</span></button>`;
+      const price = postStampCost(c.id), dear = save.meta.postStamps < price;
+      return `<button class="wr-tile sale${dear ? ' dear' : ''}" id="buy-${c.id}" data-nav ${dear ? 'disabled' : ''}>${swatches(c.colors)}<b>${esc(c.name)}</b><span class="wr-state">${dear ? `Too dear · ${price} ✉` : `Buy and wear · ${price} ✉`}</span></button>`;
+    }).join('');
+    const bare = !worn[slot];
+    return `<div class="wr-row"><h4>${SLOT_NAMES[slot]}</h4><div class="wr-tiles">
+      <button class="wr-tile own${bare ? ' on' : ''}" id="own-${slot}" data-nav aria-pressed="${bare}"><span class="wr-sw"><i class="own-sw"></i></span><b>${own}</b><span class="wr-state">${bare ? '✓ Wearing' : 'Wear'}</span></button>${tiles}</div></div>`;
+  }).join('');
+  return `${wearingStrip(save, o.courier)}${rows}`;
+}
+
+/** Pets: who comes along (within the limit), each with its coats; the ones not adopted, dimmed. */
+export function petsHtml(save: PlayerSave): string {
+  const tiles = petDefs.map((d) => {
+    const owned = save.pets.owned.includes(d.id);
+    if (!owned) return `<div class="wr-pet dim"><b>${esc(d.name)}</b><span class="muted">Adopt at the pet shop in Old Town · ${d.cost} Coins</span></div>`;
+    const along = save.pets.along.includes(d.id);
+    const variants = d.variants ?? [];
+    const chosen = save.pets.coats[d.id];
+    const coats = variants.map((v, i) => `<button class="wr-coat${chosen === v.name ? ' on' : ''}" id="coat-${d.id}-${i}" data-nav title="${esc(v.name)}" aria-pressed="${chosen === v.name}">${swatches(Object.values(v.colors).slice(0, 3))}<small>${esc(v.name)}</small></button>`).join('');
+    return `<div class="wr-pet${along ? ' on' : ''}"><div class="wr-pet-head"><b>${esc(d.name)}</b><button class="btn tiny${along ? ' on' : ''}" id="pet-${d.id}" data-nav>${along ? '✓ Comes along' : 'Bring along'}</button></div>
+      ${variants.length ? `<div class="wr-coats">${coats}</div>${chosen ? '' : '<p class="muted nr-small">No coat chosen: one is picked for you.</p>'}` : ''}</div>`;
+  }).join('');
+  return `<p class="muted">Pets for tomorrow: <b id="wr-along">${save.pets.along.length} of ${petsAllowed(save)}</b></p><div class="wr-pets">${tiles}</div>`;
+}
+
+/** Gear: what you own works for good; the rest is at the courier supply. */
+export function gearHtml(save: PlayerSave): string {
+  return `<div class="wr-pets">${gearDefs.map((g) => {
+    const owned = save.gear.includes(g.id);
+    return `<div class="wr-pet${owned ? ' on' : ' dim'}"><b>${esc(g.name)}</b><span class="muted">${esc(g.blurb)}</span><span class="nr-small">${owned ? '✓ Yours, always on' : `At the courier supply · ${g.cost} Coins${g.rank > 1 ? ` · rank ${g.rank}` : ''}`}</span></div>`;
+  }).join('')}</div>`;
+}
+
+/** Wire the buttons the html above drew. `apply` stores a changed save and redraws. */
+export function bindWardrobe(root: HTMLElement, save: PlayerSave, o: WardrobeOpts, apply: (s: PlayerSave | null) => void): void {
+  const on = (sel: string, f: () => void) => root.querySelector(sel)?.addEventListener('click', keepFocus(f));
+  for (const c of cosmeticDefs) {
+    on(`#wear-${c.id}`, () => apply(equipCosmetic(save, c.id, o.courier)));
+    on(`#buy-${c.id}`, () => apply(buyCosmeticWithPostStamps(save, c.id, o.courier)));
+  }
+  for (const slot of COSMETIC_SLOTS) on(`#own-${slot}`, () => apply(clearSlot(save, slot, o.courier)));
+  for (const d of petDefs) {
+    on(`#pet-${d.id}`, () => apply(togglePet(save, d.id)));
+    (d.variants ?? []).forEach((v, i) => on(`#coat-${d.id}-${i}`, () => apply(setPetCoat(save, d.id, v.name))));
+  }
+}
