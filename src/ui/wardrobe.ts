@@ -108,6 +108,20 @@ export function bindWardrobe(root: HTMLElement, save: PlayerSave, o: WardrobeOpt
  * Try-on: hovering or focusing (mouse, Tab or the pad highlight) a clothes tile shows the courier wearing it,
  * owned or not; leaving the tile shows what they wear again. `show(null)` means "as worn".
  */
+/** UX: a live 3D courier on a canvas (render/turntable.ts), set by main.ts once the renderer is up. */
+export interface Stage { setLook(courier: string | undefined, look: Look): void; dispose(): void }
+let stageFactory: ((canvas: HTMLCanvasElement) => Stage) | null = null;
+export function setStage(f: ((canvas: HTMLCanvasElement) => Stage) | null): void { stageFactory = f; }
+/** A canvas with a live courier on it for one wardrobe visit (dispose the stage on close); null without a renderer or WebGL. */
+export function liveStage(): { canvas: HTMLCanvasElement; stage: Stage } | null {
+  if (!stageFactory) return null;
+  const canvas = document.createElement('canvas');
+  canvas.id = 'wr-live';
+  canvas.className = 'wr-live';
+  canvas.setAttribute('aria-label', 'The courier, turning. Drag to turn them.');
+  try { return { canvas, stage: stageFactory(canvas) }; } catch (err) { console.warn('wardrobe stage', err); return null; }
+}
+
 export function bindTryOn(root: HTMLElement, save: PlayerSave, courier: string | undefined, show: (look: Look | null, label: string) => void): void {
   const hook = (el: Element | null, look: () => Look, label: string) => {
     if (!el) return;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 — Polish: evening try-on, shop keys follow Controls, a tidier offline cache
+- **Evening wardrobe:** the Clothes tab shows your courier live, like the title wardrobe. Pointing at clothes (or moving the highlight onto them on a controller) tries them on; moving away shows what you wear again.
+- **Shop keys follow Settings → Controls:** the see-through key (T) opens Tomorrow and the follow key (R) gets new Stamps, as bound. Both buttons' tooltips name the key, and the Controls tab says what those keys do in the shop.
+- **Offline cache:** each build writes the list of its files into `sw.js` (a small plugin in `vite.config.ts`). When a new version arrives, the files the new build no longer has leave the cache, so a phone no longer keeps every old version (about 21 MB a build).
+- `docs/research/gameplay-enrichment.md`: research and brainstorm on courier turf maps and making Ascension more rewarding (not built).
+
 ## 2026-12-12 — Controls: eat a Snack from the controller
 - **Eat the first Snack** and **Eat the second Snack** can now go on a controller button in Settings → Controls. There's no default, because every button is already used in a day.
 - A Snack can be eaten during a Stamp offer, so its key or button never shares with a Stamp pick. Binding ▶ to a Snack takes it from "Pick the third Stamp", and the line says so.

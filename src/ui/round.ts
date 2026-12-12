@@ -1,10 +1,11 @@
 import { getQuestDef } from '../sim/quests';
+import { bindingLabel, keyIs, rebinding } from '../input/keymap';
 import { sealSvg, stampSvg, styleNote, styleTag, subclassTerms } from './stampart';
 import { flyToBook } from './stampdetail';
 import { coinSpend, coinTick, pageTurn } from './audio';
 import { COIN, icon } from './icons';
 import { keepFocus, leave } from './feel';
-import { bindTryOn, bindWardrobe, clothesHtml } from './wardrobe';
+import { bindTryOn, bindWardrobe, clothesHtml, liveStage, type Stage } from './wardrobe';
 /**
  * Round screens (M17): title, new run, dawn pick, the day's briefing, results, the shop between days, the
  * round's end and the wardrobe. Plain DOM over the game, like `screens.ts`; every change goes back through
@@ -113,10 +114,6 @@ let portraits: Record<string, string> = {};
 export function setCourierPortraits(p: Record<string, string>): void { portraits = p; }
 type Dresser = (courier: string, look: Look) => string;
 let dresser: Dresser | null = null;
-/** UX: a live 3D courier on a canvas (render/turntable.ts); the baked figure below when there is none. */
-export interface Stage { setLook(courier: string, look: Look): void; dispose(): void }
-let stageFactory: ((canvas: HTMLCanvasElement) => Stage) | null = null;
-export function setStage(f: ((canvas: HTMLCanvasElement) => Stage) | null): void { stageFactory = f; }
 /** UX PR 5: the renderer's whole-figure picture of a courier in a look (the wardrobe's try-on); none: the portrait. */
 export function setDresser(d: Dresser | null): void { dresser = d; }
 const dressedUrl = (courier: string, look: Look): string => {
@@ -564,12 +561,12 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     root.innerHTML = `<div class="card wide shop2" data-tab="${tab}">
       <div class="shop-head"><h2>The post office shop</h2>
         <div class="shop-pills"><span class="pill" id="shop-coins">${run.coins}&nbsp;${COIN}</span>${run.options.goodwill ? `<span class="pill">${hearts(run.goodwill)}</span>` : ''}<span class="pill" id="shop-pockets">${pocketsLine(run.snacks)}</span><span class="pill muted">before day ${run.day}</span>
-        <button class="btn tiny tmr-chip" id="tomorrow-chip" title="Tomorrow (T)">Tomorrow: ${tomorrowName}</button></div></div>
+        <button class="btn tiny tmr-chip" id="tomorrow-chip" title="Tomorrow (${esc(bindingLabel('seeThrough') || 'unbound')})">Tomorrow: ${tomorrowName}</button></div></div>
       ${run.event?.result ? `<p class="muted" id="event-result" style="text-align:center">${esc(getEvent(run.event.id).name)}: ${esc(run.event.result)}</p>` : ''}
       <div class="shop-tabs" role="tablist"><button class="btn small${tab === 'counter' ? ' on' : ''}" id="tab-counter" role="tab" aria-selected="${tab === 'counter'}">Counter</button><button class="btn small${tab === 'book' ? ' on' : ''}" id="tab-book" role="tab" aria-selected="${tab === 'book'}">Your book${over ? ' ⚠' : ''}</button></div>
       <div class="shop-panes">
         <section class="counter-pane">
-          <div class="pane-head"><h3>On the counter</h3><button class="btn small" id="reroll" title="New Stamps (R)" ${run.coins < rerollPrice(run) ? 'disabled' : ''}>↻ New Stamps · ${rerollPrice(run)}&nbsp;${COIN}</button></div>
+          <div class="pane-head"><h3>On the counter</h3><button class="btn small" id="reroll" title="New Stamps (${esc(bindingLabel('follow') || 'unbound')})" ${run.coins < rerollPrice(run) ? 'disabled' : ''}>↻ New Stamps · ${rerollPrice(run)}&nbsp;${COIN}</button></div>
           <div class="shelves">${items}</div>
         </section>
         <section class="book-pane">
@@ -610,13 +607,13 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       root.querySelector<HTMLElement>(`#${from}`)?.focus();
     }, root);
   };
-  // T opens it (it would toggle see-through otherwise, which means nothing here); R rerolls.
+  // The see-through key (T) opens it, which means nothing here; the follow key (R) rerolls. Both as bound in Controls.
   const tKey = (e: KeyboardEvent) => {
     if (!root.isConnected) { window.removeEventListener('keydown', tKey, true); return; }
-    if ((e.code !== 'KeyT' && e.code !== 'KeyR') || e.repeat || dialog || e.target instanceof HTMLInputElement || root.querySelector('#event-card')) return;
+    const tmr = keyIs(e.code, 'seeThrough'), again = keyIs(e.code, 'follow');
+    if ((!tmr && !again) || e.repeat || rebinding() || dialog || e.target instanceof HTMLInputElement || root.querySelector('#event-card')) return;
     e.stopImmediatePropagation(); e.preventDefault();
-    // UX PR 4: R rerolls the counter (in the world it follows a parcel, which means nothing here).
-    if (e.code === 'KeyR') root.querySelector<HTMLButtonElement>('#reroll:not([disabled])')?.click();
+    if (again) root.querySelector<HTMLButtonElement>('#reroll:not([disabled])')?.click();
     else openTomorrow('tomorrow-chip');
   };
   window.addEventListener('keydown', tKey, true);
@@ -731,15 +728,13 @@ export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void
   let courier = ids.includes(last) ? last : ids[0]!;
   const step = (k: number) => { courier = ids[(ids.indexOf(courier) + k + ids.length) % ids.length]!; keep(); };
   // The live courier: one canvas (and one WebGL context) for the whole visit, put back in after each redraw.
-  const live = document.createElement('canvas');
-  live.id = 'wr-live';
-  live.className = 'wr-live';
-  live.setAttribute('aria-label', 'The courier, turning. Drag to turn them.');
-  let stage: Stage | null = null;
-  try { stage = stageFactory?.(live) ?? null; } catch (err) { console.warn('wardrobe stage', err); stage = null; }
+  // The live courier, else the baked figure below.
+  const ls = liveStage();
+  const stage: Stage | null = ls?.stage ?? null;
   const dress = (look: Look | null, label: string) => {
-    stage?.setLook(courier, look ?? lookOf(s, courier));
-    live.dataset.trying = look ? label : '';
+    if (!ls) return;
+    ls.stage.setLook(courier, look ?? lookOf(s, courier));
+    ls.canvas.dataset.trying = look ? label : '';
   };
   /** The courier as dressed now: live, else a whole figure from the renderer, else the head portrait, else the emoji. */
   const figure = () => {
@@ -759,7 +754,7 @@ export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void
     </div>`;
     bindWardrobe(root, s, { mode: 'title', courier }, (n) => { if (n) { s = n; onChange(s); keep(); } });
     const slot = root.querySelector('#wr-live-slot');
-    if (slot) { slot.replaceWith(live); dress(null, ''); }
+    if (slot && ls) { slot.replaceWith(ls.canvas); dress(null, ''); }
     bindTryOn(root, s, courier, (look, label) => {
       dress(look, label);
       const img = root.querySelector<HTMLImageElement>('#wr-figure'), note = root.querySelector('#wr-trying');

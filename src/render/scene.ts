@@ -400,7 +400,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     turntable(canvas: HTMLCanvasElement) {
       const t = createTurntable(canvas, kit, opts.assets);
       return {
-        setLook: (courier: string, look: Look) => t.show(`${courier}|${lookKey(look)}`, lookOutfit(0, look, courier)),
+        setLook: (courier: string | undefined, look: Look) => t.show(`${courier ?? ''}|${lookKey(look)}`, lookOutfit(0, look, courier)),
         dispose: () => t.dispose(),
       };
     },
