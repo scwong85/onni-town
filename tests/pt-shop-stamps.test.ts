@@ -19,3 +19,15 @@ describe('play test after A7: the shop and Stamp copies', () => {
     expect(copiesStack('gossip')).toBe(false);
   });
 });
+
+describe('play test after A7: stacking and ownership cues', () => {
+  it('every offered Stamp says whether it stacks; an owned one says so, with what another copy does', async () => {
+    const { ownedNote, stackTag } = await import('../src/ui/stacking');
+    expect(stackTag('pigeonholes')).toContain('Stacks');
+    expect(stackTag('gossip')).toContain('1× only');
+    expect(ownedNote('gossip', [])).toBe('');
+    expect(ownedNote('gossip', ['gossip'])).toContain('another copy adds nothing');
+    expect(ownedNote('pigeonholes', ['pigeonholes', 'pigeonholes+'])).toContain('Owned ×2');
+    expect(ownedNote('pigeonholes', ['pigeonholes'])).toContain('another copy stacks');
+  });
+});

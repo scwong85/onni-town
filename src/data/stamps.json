@@ -680,7 +680,7 @@
     {
       "id": "pigeonholes",
       "name": "Pigeonholes",
-      "blurb": "Your satchel holds one more, and your Stamp book has one more slot.",
+      "blurb": "Your satchel holds one more, and your Stamp book has one more page.",
       "rarity": "common",
       "tags": [
         "carry"

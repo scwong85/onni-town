@@ -2901,6 +2901,9 @@ describe('Play test: menus pause the day', () => {
     await page.click('#new-run');
     await page.click('#start-run');
     await page.waitForSelector('#dawn');
+    // Every Stamp offered says whether another copy would stack.
+    expect(await page.locator('#dawn .stack-tag').count()).toBe(await page.locator('#dawn .pick').count());
+    await snap(page, '215-dawn-stack-tags');
     await page.click('#dawn-skip');
     await page.waitForSelector('#briefing');
     await page.click('#start-day');

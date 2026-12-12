@@ -2,6 +2,7 @@
  * Graphics PR 6: the Stamp detail pop-up (tap or click any Stamp chip or seal) and the pick-into-book flight.
  * UI only.
  */
+import { stackTag } from './stacking';
 import { courierTheme } from '../sim/round';
 import { comboDefs, getStampDef, pageCost, synergyDefs } from '../sim/stamps';
 import { pageTurn, stampPick } from './audio';
@@ -41,6 +42,7 @@ export function openStampDetail(key: string): void {
     lines = [
       `<span class="kind">${kind}</span>${d.courier ? ` · <b class="own-name">${esc(courierTheme(d.courier).name)}'s</b>` : ''}${pages ? ` · ${pages} page${pages === 1 ? '' : 's'}` : ''}${d.heart ? ' · heart Stamp' : ''}`,
       esc(d.blurb),
+      stackTag(d.id),
       d.tags.length ? `<span class="muted">${d.tags.join(' · ')}</span>` : '',
     ];
   }

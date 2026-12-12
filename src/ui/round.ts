@@ -20,11 +20,12 @@ import {
   courierDefs, courierTheme, runPets, tradeable, turfOf, TURF, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
-import { baseId, bookCount, bookPages, copiesStack, comboDefs, combosIn, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
+import { bookCount, bookPages, comboDefs, combosIn, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
 import { ascRules, ASCENSION, MAX_ASCENSION, winPostStamps } from '../sim/ascension';
 import { getBadge } from '../sim/badges';
 import { commissionDefs, getCommission } from '../sim/commissions';
 import { courierLetters } from '../sim/letters';
+import { ownedNote, stackTag } from './stacking';
 import { getTrophy } from '../sim/trophies';
 import type { AlbumTab } from './album';
 import { masterTitle, nextMilestone, nextSealTier, sealTier } from '../sim/milestones';
@@ -45,9 +46,9 @@ const hearts = (n: number) => `<span class="gw">🫶 <b>${n}</b></span>`;
 export interface Closable { close: () => void }
 
 /** One Stamp as a card (shop, dawn pick, book). */
-const stampCard = (id: string, extra = '') => {
+const stampCard = (id: string, extra = '', book?: readonly string[]) => {
   const d = getStampDef(id);
-  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="art">${stampSvg(d, 96)}</div>${d.courier ? `<div class="own-tag">${esc(courierTheme(d.courier).name)}'s ${styleTag(id)}</div>` : ''}<div class="n">${esc(d.name)}</div><div class="muted">${esc(d.blurb)}</div>${extra}</div>`;
+  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="art">${stampSvg(d, 96)}</div>${d.courier ? `<div class="own-tag">${esc(courierTheme(d.courier).name)}'s ${styleTag(id)}</div>` : ''}<div class="n">${esc(d.name)}</div><div class="muted">${esc(d.blurb)}</div>${stackTag(id)}${book ? ownedNote(id, book) : ''}${extra}</div>`;
 };
 
 /** A day card's ingredients, in a line. */
@@ -288,7 +289,7 @@ export function showDawnPick(run: RunState, onPick: (index: number) => void): Cl
   const root = el(`<div class="card wide">
     <h2>Dawn</h2>
     <p class="muted" style="text-align:center">${run.day > 1 ? 'The chain letter kept its word: pick a rare Stamp for your book.' : 'Before the first round, Halla lets you pick a Stamp for your book.'}</p>
-    <div class="stamps">${offers.map((id, i) => `<button class="pick" id="dawn-${i}" data-nav>${stampCard(id)}</button>`).join('')}</div>
+    <div class="stamps">${offers.map((id, i) => `<button class="pick" id="dawn-${i}" data-nav>${stampCard(id, '', run.stamps)}</button>`).join('')}</div>
     <p style="text-align:center"><button class="btn small" id="dawn-skip" style="background:#9fb4c7">No thanks</button></p>
   </div>`, 'dawn');
   offers.forEach((id, i) => on(root, `#dawn-${i}`, () => { flyToBook(id, (root.querySelector(`#dawn-${i} .art`) ?? root).getBoundingClientRect()); onPick(i); }));
@@ -426,12 +427,6 @@ const itemName = (i: ShopItem) => (i.kind === 'binding' ? '📖 Bookbinding' : i
   : i.kind === 'snack' ? `${getSnack(i.id)?.icon ?? ''} ${getSnack(i.id)?.name ?? i.id}` : getStampDef(i.id).name);
 const itemBlurb = (i: ShopItem) => (i.kind === 'binding' ? `+${BOOK.binding} pages in your Stamp book for the rest of the round.` : i.kind === 'pet' ? `${getPetDef(i.id as PetKind).blurb} Comes along for the rest of the round.` : i.kind === 'gear' ? getGear(i.id)?.blurb ?? ''
   : i.kind === 'snack' ? `${getSnack(i.id)?.blurb ?? ''} One use: 5 or 6 in the day.` : getStampDef(i.id).blurb);
-/** Play test after A7: a Stamp already in the book says so, and whether another copy adds anything. */
-const ownedNote = (id: string, book: readonly string[]): string => {
-  const n = book.filter((b) => baseId(b) === baseId(id)).length;
-  if (!n) return '';
-  return `<p class="owned-note ${copiesStack(id) ? 'stacks' : 'no-stack'}" id="owned-${esc(baseId(id))}">✓ Owned${n > 1 ? ` ×${n}` : ''}${copiesStack(id) ? ' · another copy stacks' : ' · another copy adds nothing'}</p>`;
-};
 const pageWord = (id: string) => { const n = pageCost(id); return n ? `${n} page${n === 1 ? '' : 's'}` : 'no page'; };
 const KIND_LABEL: Record<ShopItem['kind'], string> = { stamp: 'Stamp', skill: 'Skill', pet: 'Pet', gear: 'Gear', snack: 'Snack', binding: 'Skill' };
 
@@ -457,7 +452,7 @@ function eventCard(run: RunState, picking: EventChoice | null, first: string | n
   if (picking === 'ghost' || picking === 'upgrade' || picking === 'upgrade2') {
     const ids = pickable(run, picking).filter((id) => id !== first || run.stamps.filter((x) => x === id).length > 1);
     const rows = picking === 'ghost'
-      ? `<div class="stamps">${ids.map((id) => `<button class="pick" id="ev-stamp-${domId(id)}" data-nav>${stampCard(id)}</button>`).join('')}</div>`
+      ? `<div class="stamps">${ids.map((id) => `<button class="pick" id="ev-stamp-${domId(id)}" data-nav>${stampCard(id, '', run.stamps)}</button>`).join('')}</div>`
       : `<div class="choices">${ids.map((id) => `<button class="btn small" id="ev-stamp-${domId(id)}" data-nav>${esc(getStampDef(id).name)} <span class="muted">→ ${esc(getStampDef(`${id}+`).blurb)}</span></button>`).join(' ')}</div>`;
     const ask = picking === 'ghost' ? 'Which Keepsake?' : picking === 'upgrade2' ? (first ? `And the second? (first: ${esc(getStampDef(first).name)})` : 'Which two Stamps? Pick the first.') : 'Which Stamp?';
     return `<div class="event-card" id="event-card"><h2>${esc(def.name)}</h2><p>${ask}</p>${rows}<p><button class="btn small" id="ev-back">Back</button></p></div>`;
@@ -548,7 +543,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       const full = it.kind === 'snack' && run.snacks.length >= POCKETS;
       const own = it.kind === 'stamp' && getStampDef(it.id).courier;
       const pic = it.kind === 'stamp' || it.kind === 'skill' ? `<div class="art">${stampSvg(it.id, 96)}</div>` : `<div class="art icon-art">${it.kind === 'pet' ? icon('paw', 48) : it.kind === 'snack' ? `<span class="emoji">${getSnack(it.id)?.icon ?? ''}</span>` : it.kind === 'binding' ? icon('book', 48) : icon('satchel', 48)}</div>`;
-      return `<div class="stamp ${rarity}${own ? ' own' : ''}${sold ? ' sold' : ''}">${pic}${sold ? '<span class="sold-mark">SOLD</span>' : ''}<div class="kind muted">${own ? `<span class="own-tag">${esc(courierTheme(own).name)}'s</span> ${it.kind === 'stamp' ? styleTag(it.id) : ''} ` : ''}${KIND_LABEL[it.kind]}${it.kind === 'stamp' ? ` · ${rarity} · ${pageWord(it.id)}` : ''}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>${it.kind === 'stamp' && !sold ? styleNote(it.id, run.stamps) + ownedNote(it.id, run.stamps) : ''}
+      return `<div class="stamp ${rarity}${own ? ' own' : ''}${sold ? ' sold' : ''}">${pic}${sold ? '<span class="sold-mark">SOLD</span>' : ''}<div class="kind muted">${own ? `<span class="own-tag">${esc(courierTheme(own).name)}'s</span> ${it.kind === 'stamp' ? styleTag(it.id) : ''} ` : ''}${KIND_LABEL[it.kind]}${it.kind === 'stamp' ? ` · ${rarity} · ${pageWord(it.id)}` : ''}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>${it.kind === 'stamp' ? stackTag(it.id) : ''}${it.kind === 'stamp' && !sold ? styleNote(it.id, run.stamps) + ownedNote(it.id, run.stamps) : ''}
         <button class="btn tiny price-tag" id="buy-${i}" ${sold || full || run.coins < it.price ? 'disabled' : ''}>${sold ? 'Sold' : full ? 'Pockets full' : `${it.price}&nbsp;${COIN}`}</button></div>`;
     };
     // Graphics PR 9: shelves by kind, each with its own heading.
