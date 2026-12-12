@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 — M24 PR 3: Kite Hill and the turf report
+- **Kite Hill** (new hard card, `kites.json`): a gale kite festival on the Hill and the Cliffs. Turf for Kai and Siri; tough for Ronja and Wilma (a coffee, and a tip on riding the wind).
+  - The festival's gale is ×1.5, so throws carry further downwind and walking upwind is slow.
+  - Small parcels in flight catch the wind ×1.6: letters blow off course.
+  - Six updrafts on the Hill and the Cliffs lift any glider, not only a Wind Rider. Leaves spin up each one.
+  - Nine kites sway over the two districts.
+- **Turf report** (`tests/balance/turf.bal.ts`, `docs/balance/turf.txt`): each turf or tough card played by each courier on day 2. First read: Kite Hill's tough couriers score below their usual; Bruno's turf cards read low because the bot never barges; Fog on the cliffs is not really tough for Ronja (no cliff mail for her). Kai and Siri read low everywhere (the bot only walks).
+- Tests: `tests/m24-kites.test.ts`; e2e: a Kite Hill day for Kai shows the turf badge and loads a stronger gale.
+
 ## 2026-12-12 — M24 PR 2: Courier turf and the Lantern Market
 Plan: `docs/plans/M24-climb-and-turf.md`. Day cards now suit some couriers and test others.
 - **Turf and tough cards** (`daycards.json`: `turf`, `tough`, `tipSnack`, `tipText`; numbers under `turf`).
