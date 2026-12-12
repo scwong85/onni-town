@@ -8,6 +8,7 @@ import type { BondRecord, DeliveryRecord } from '../sim/world';
 import { finalScore, postStampsFor, postStampsSplit, type RunState } from '../sim/round';
 import { badgesFor, topBadges } from '../sim/badges';
 import { commissionsEarned } from '../sim/commissions';
+import { lettersBetween } from '../sim/letters';
 import { milestonesBetween, sealTier, type Milestone } from '../sim/milestones';
 import { migrate } from './migrate';
 import { freshSave, ROUND_LOG_MAX, SAVE_KEY, type PlayerSave } from './types';
@@ -297,6 +298,8 @@ export interface RoundReward {
   festivalCosmetic?: string;
   /** A5: commissions this round completed (each pays its post stamps once, already counted in the save). */
   commissions?: string[];
+  /** A6: the courier's story letters that arrived with the level this round opened. */
+  letters?: string[];
 }
 
 /** The next place on the board a round win restores (in board order; ranks and quest gates don't apply to rounds). */
@@ -350,6 +353,7 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
     }
   }
   const reached = opens ? milestonesBetween(run.courier, c.ascension, c.ascension + 1) : [];
+  const mail = opens ? lettersBetween(run.courier, c.ascension, c.ascension + 1).map((l) => l.id) : [];
   const firstFestival = won && !s.album.festivals.includes(run.festival);
   if (firstFestival) s.album.festivals.push(run.festival);
   const festPiece = firstFestival ? festivalCosmetic(run.festival)?.id : undefined;
@@ -362,7 +366,7 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
   const place = won ? nextRestoration(s) : undefined;
   if (place) s.town.restored.push(place.id);
   delete s.run;
-  return { save: s, reward: { postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos, postSplit: postStampsSplit(run), badges, milestones: reached, seals, ...(festPiece ? { festivalCosmetic: festPiece } : {}), ...(jobs.length ? { commissions: jobs.map((j) => j.id) } : {}) } };
+  return { save: s, reward: { postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos, postSplit: postStampsSplit(run), badges, milestones: reached, seals, ...(festPiece ? { festivalCosmetic: festPiece } : {}), ...(jobs.length ? { commissions: jobs.map((j) => j.id) } : {}), ...(mail.length ? { letters: mail } : {}) } };
 }
 
 /** A cosmetic's price in post stamps (M17's wardrobe): a tenth of its old coin price, at least 2. */

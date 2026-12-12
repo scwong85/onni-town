@@ -5,6 +5,7 @@ import { badgeDefs } from '../sim/badges';
 import { masterTitle, milestones } from '../sim/milestones';
 import { getCosmetic, getNpcDef, parcelDefs, type ParcelDef } from '../sim/content';
 import { commissionDefs, commissionState, type CommissionDef } from '../sim/commissions';
+import { lettersArrived, lettersOf } from '../sim/letters';
 import { getLetter, questDefs, type QuestDef } from '../sim/quests';
 import { courierDefs, dayCards, festivalDefs } from '../sim/round';
 import { stylesOf } from '../sim/stamps';
@@ -98,6 +99,15 @@ function daysTab(save: PlayerSave): string {
     <div class="album-grid days">${eventDefs.map((e) => seen(a.events.includes(e.id), e.name, e.line ?? '', 'event')).join('')}</div>`;
 }
 
+/** A6: a courier's story letters: those arrived open in place; the rest say when they come. */
+function lettersHtml(courier: string, opened: number): string {
+  const all = lettersOf(courier);
+  if (!all.length) return '';
+  return `<div class="album-letters" data-letters="${courier}"><p class="muted">Letters from ${esc(all[0]!.from)}: ${lettersArrived(courier, opened).length} of ${all.length}</p>${all.map((l) => l.level <= opened
+    ? `<details class="letter" data-letter="${l.id}"><summary data-nav>✉ ${esc(l.title)}</summary><p class="story">${esc(l.text)}</p></details>`
+    : `<p class="letter locked muted" data-letter="${l.id}">✉ arrives at A${l.level}</p>`).join('')}</div>`;
+}
+
 function couriersTab(save: PlayerSave, portraits: Record<string, string>): string {
   return `<div class="album-couriers">${courierDefs.map((c) => {
     const r = save.meta.couriers[c.id];
@@ -106,6 +116,7 @@ function couriersTab(save: PlayerSave, portraits: Record<string, string>): strin
       <div><b>${esc(c.name)}</b> <span class="muted">${esc(c.title)}</span>
       ${r ? `${masterTitle(c.id, r.ascension) ? `<p class="master-title">${esc(masterTitle(c.id, r.ascension)!)}</p>` : ''}<p class="milestone-line muted" data-milestones="${c.id}">Milestones: ${milestones(c.id).map((m) => `${r.ascension >= m.level ? '✓' : '·'} A${m.level} ${esc(m.label)}`).join(' &nbsp; ')}</p><dl><dt>Highest ascension</dt><dd>A${r.ascension}</dd><dt>Best round</dt><dd>${r.bestScore}</dd><dt>Rounds won</dt><dd>${r.wins} of ${r.rounds}</dd><dt>Festivals won</dt><dd>${r.festivalsWon ?? 0}</dd></dl>`
         : '<p class="muted">No rounds yet.</p>'}
+      ${lettersHtml(c.id, r?.ascension ?? 0)}
       <div class="album-styles">${stylesOf(c.id).map((st) => `<p><span class="style-tag" style="--style:${st.color}">${esc(st.name)}</span> <span class="muted">${esc(st.blurb)}${st.cost ? ` Cost: ${esc(st.cost.blurb)}` : ''}</span></p>`).join('')}</div></div></div>`;
   }).join('')}</div>
   <h3>Round badges <span class="muted">${Object.keys(save.album.badges ?? {}).length} of ${badgeDefs.length}</span></h3>

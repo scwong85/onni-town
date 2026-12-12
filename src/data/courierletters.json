@@ -1,0 +1,204 @@
+{
+ "letters": [
+  {
+   "id": "ronja_1",
+   "courier": "ronja",
+   "level": 2,
+   "title": "Know them by the squeak",
+   "from": "Grandpa Aatos",
+   "text": "My girl, a whole round in Onni town already! Your mother read me your postcard twice. Here is the only advice I have after forty years on one road: learn every letterbox by its squeak. The rusty ones belong to people who need a chat. The oiled ones belong to people in a hurry. Bring both the same smile. Your grandpa."
+  },
+  {
+   "id": "ronja_2",
+   "courier": "ronja",
+   "level": 5,
+   "title": "Forty years of one road",
+   "from": "Grandpa Aatos",
+   "text": "Eleven kilometres, there and back, every day but Sunday. The Lehto dog bit me in 1979 and apologised with a wagging tail every morning after. Widow Saari left coffee on her gatepost for twenty winters. Nobody gets rich carrying mail, Ronja. But by the end, the whole road knew my name, and I knew theirs. That is the pay."
+  },
+  {
+   "id": "ronja_3",
+   "courier": "ronja",
+   "level": 8,
+   "title": "A box in the attic",
+   "from": "Grandpa Aatos",
+   "text": "Clearing the attic, I found a letter I never delivered. Addressed to a Miss Pip, at a harbour town, in 1974: it came back marked 'moved away' and I kept it, meaning to try again. I think it is your Onni town. I can't read the sender's name. If there is still a Pip there, would you ask? I'll post it on. It has waited long enough."
+  },
+  {
+   "id": "ronja_4",
+   "courier": "ronja",
+   "level": 11,
+   "title": "Doctor's orders",
+   "from": "Grandpa Aatos",
+   "text": "The knees have won. The doctor says no more walking the road, and a young fellow does it now in a little red van. He is polite and quick and he doesn't know which letterbox squeaks. Don't feel sorry for me. I sit by the window at ten past nine and wave at him anyway. Habit. Tell me about your round instead."
+  },
+  {
+   "id": "ronja_5",
+   "courier": "ronja",
+   "level": 14,
+   "title": "My satchel buckle",
+   "from": "Grandpa Aatos",
+   "text": "In this envelope is the brass buckle off my old satchel. It held through forty winters, two straps and one very determined goat. It is yours now. Sew it on whatever you carry. They tell me you run the whole town's post these days, every chain and every street. I always knew you would. The round is yours, Ronja. Grandpa."
+  },
+  {
+   "id": "kai_1",
+   "courier": "kai",
+   "level": 2,
+   "title": "Still throwing?",
+   "from": "Coach Marjatta",
+   "text": "Kai. Heard from your cousin that you throw parcels for a living now, into people's arms. Ha! Of course you do. You never could keep the ball on the ground. The team asks after you. I tell them you're well. Are you? Keep the elbow loose and the eyes up. Coach M."
+  },
+  {
+   "id": "kai_2",
+   "courier": "kai",
+   "level": 5,
+   "title": "The final we lost",
+   "from": "Coach Marjatta",
+   "text": "You still think that final was your fault. One throw wide in the ninth, and you left the club before the summer was out. Listen to me: we lost that game in the first inning, all of us, long before your throw. I never got to say so. I'm saying it now. Write back, or don't, but stop carrying it. Coach M."
+  },
+  {
+   "id": "kai_3",
+   "courier": "kai",
+   "level": 8,
+   "title": "The team needs a pitcher",
+   "from": "Coach Marjatta",
+   "text": "Straight question. My pitcher has moved south and the season starts in May. The spot is yours if you want it, no trials, no fuss. I know what you'll say. Say it anyway, so I can stop wondering. Either way, I'm glad somebody is catching your throws again."
+  },
+  {
+   "id": "kai_4",
+   "courier": "kai",
+   "level": 11,
+   "title": "Come and watch",
+   "from": "Coach Marjatta",
+   "text": "We played the cup match on the field past the harbour road, and half of us walked into town after. I saw you. You threw a cake over a cart, ten metres, straight into the baker's arms, and she didn't drop a crumb. The whole team cheered. You didn't see us. You were already gone with the next one. Proud of you, lad."
+  },
+  {
+   "id": "kai_5",
+   "courier": "kai",
+   "level": 14,
+   "title": "Ace",
+   "from": "Coach Marjatta",
+   "text": "I'm retiring from the club at the end of this season. Clearing my bag, I found your old cap, the one with the torn peak you wouldn't let me mend. It's in the parcel. They call you the Ace of the Harbour now, I hear. Wear it on the quay. Every field needs its pitcher, Kai, and that town is yours. Marjatta."
+  },
+  {
+   "id": "wilma_1",
+   "courier": "wilma",
+   "level": 2,
+   "title": "Pippa's mother sends her love",
+   "from": "Aili, her sister",
+   "text": "Dear Wilma, the farm is quiet without you and noisy without your corgi. Her mother howled at the gate for two days and then took up herding the hens instead, very badly. Tell Pippa her mum is well and fat. The goats escaped twice. I blame you, from a distance. Your sister, Aili."
+  },
+  {
+   "id": "wilma_2",
+   "courier": "wilma",
+   "level": 5,
+   "title": "Lambing season",
+   "from": "Aili, her sister",
+   "text": "Lambing came early, in the sleet, and I wished for you every night. Forty-one lambs, three sets of twins, and one that only stood up when I sang your silly dog song. Father says you were always better with animals than with people. I said that's not true, she's good with both, she just likes animals better. He laughed."
+  },
+  {
+   "id": "wilma_3",
+   "courier": "wilma",
+   "level": 8,
+   "title": "The fell road",
+   "from": "Aili, her sister",
+   "text": "The fell road washed out in the autumn rain and the post van couldn't come for nine days. The whole village walked the flock down to the bridge and passed the mail hand to hand across the river. I thought of you, your pets carrying letters about. If we had had your pack, it would have taken one afternoon."
+  },
+  {
+   "id": "wilma_4",
+   "courier": "wilma",
+   "level": 11,
+   "title": "Grandmother's crook",
+   "from": "Aili, her sister",
+   "text": "We cleared Grandmother's room at last. Her shepherd's crook was behind the door, the one with the ram's horn handle she wouldn't let us touch. Father says it's yours. She always said you heard the flock before they made a sound. I'll send it down with the spring wool. Don't use it on the townsfolk."
+  },
+  {
+   "id": "wilma_5",
+   "courier": "wilma",
+   "level": 14,
+   "title": "A bell for the Keeper",
+   "from": "Aili, her sister",
+   "text": "Someone wrote to the village paper that the courier in Onni town is called the Keeper of the Fells. Father pretended not to care and then cut it out and pinned it over the stove. Here is Grandmother's old lead-sheep bell, for your bravest pet. Come home for midsummer. Bring all of them. Even the goat. Aili."
+  },
+  {
+   "id": "bruno_1",
+   "courier": "bruno",
+   "level": 2,
+   "title": "Eat properly",
+   "from": "Grandmother Hedvig",
+   "text": "Bruno, dear. You are carrying pianos for strangers and I know you are not eating. I have sent rye bread, two jars of lingonberry and a sausage wrapped in the newspaper. Share the sausage with nobody. A big man needs a big breakfast, and a tall stack needs a steady bottom. Love, Grandmother."
+  },
+  {
+   "id": "bruno_2",
+   "courier": "bruno",
+   "level": 5,
+   "title": "Grandfather's piano",
+   "from": "Grandmother Hedvig",
+   "text": "Do you remember Grandfather's piano? You were eleven when we moved house and you carried the stool, then a leg, then wouldn't let the removal men touch the rest. Three of them and one small boy. Your grandfather laughed till he cried. It's still in the parlour, out of tune, and it still has your thumbprint in the varnish."
+  },
+  {
+   "id": "bruno_3",
+   "courier": "bruno",
+   "level": 8,
+   "title": "The old firm",
+   "from": "Grandmother Hedvig",
+   "text": "Your old removal firm in the city has a new owner and a big lorry with his name on it. Mr Lindqvist came by and asked if you'd go back, at double the wage. I told him you carry for a whole town now, and that is better than carrying for one man with a lorry. Was I right? You may tell me I was."
+  },
+  {
+   "id": "bruno_4",
+   "courier": "bruno",
+   "level": 11,
+   "title": "A smaller flat",
+   "from": "Grandmother Hedvig",
+   "text": "I am moving to a smaller flat, nearer the shops, with a lift. Don't fuss. But I won't let strangers carry my things, so you will have to come. Bring your strong back and your good manners. There will be cake. There will be a great deal of cake, because you will deserve it. Grandmother."
+  },
+  {
+   "id": "bruno_5",
+   "courier": "bruno",
+   "level": 14,
+   "title": "Master Hauler",
+   "from": "Grandmother Hedvig",
+   "text": "The new flat is too small for the piano, and I won't sell it. So it is coming to you, in Onni town, and you are to carry it in yourself. They tell me you're the Master Hauler now. Your grandfather would have liked that very much. Play it badly, as he did, and think of us both. All my love, Hedvig."
+  },
+  {
+   "id": "siri_1",
+   "courier": "siri",
+   "level": 2,
+   "title": "You left without saying",
+   "from": "Noa",
+   "text": "You just went. No note, no goodbye, just your shoes gone from the roof hatch. I had to hear from the baker that you'd moved to a harbour town to run post across the rooftops. Of course you did. I'm not angry. Mostly not. Write when you've got your feet under you. N."
+  },
+  {
+   "id": "siri_2",
+   "courier": "siri",
+   "level": 5,
+   "title": "The water tower",
+   "from": "Noa",
+   "text": "Nobody's done the water tower line since you left. The kids from the next block tried and lost their nerve at the gap. They asked if the girl who jumped it was real. I said yes, and she did it in the rain, and she made it look like stepping off a kerb. They didn't believe me. I'm not sure I do either."
+  },
+  {
+   "id": "siri_3",
+   "courier": "siri",
+   "level": 8,
+   "title": "I fell",
+   "from": "Noa",
+   "text": "Don't panic. I misjudged the laundry roof and fell one floor onto the bins. Wrist in plaster, pride in pieces. Lying there I thought about all the times you told me to look before I leap, and how I said that was boring. You were right. Run your rooftops, Siri. But look first. Please."
+  },
+  {
+   "id": "siri_4",
+   "courier": "siri",
+   "level": 11,
+   "title": "Back on my feet",
+   "from": "Noa",
+   "text": "Plaster's off. First jump was a puddle and I still hesitated. Getting back up there is slower than learning was. I've started coaching the kids from the next block instead, mostly on how to land. I tell them about you. I'm thinking of visiting. Is there a roof in Onni town I can't fall off?"
+  },
+  {
+   "id": "siri_5",
+   "courier": "siri",
+   "level": 14,
+   "title": "Queen of the Skies",
+   "from": "Noa",
+   "text": "I came. You didn't see me. I sat on the lighthouse path all afternoon and watched you run the town: roof to roof, the drop-offs, the dive past the bell tower. The baker called you the Queen of the Skies, very seriously, like it was your real name. I think it is now. I'm going home to tell the kids it was all true. N."
+  }
+ ]
+}

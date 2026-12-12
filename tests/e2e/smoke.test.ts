@@ -2826,3 +2826,31 @@ describe('A5 the Commissions board', () => {
     await page.close();
   });
 });
+
+describe('A6 courier story letters', () => {
+  it("an A5 Bruno has two of his grandmother's letters to read in the Album, and three still to come", async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    await page.evaluate(() => {
+      const save = { version: 15, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [],
+        pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 5 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: { bruno: { ascension: 5, bestScore: 0, wins: 5, rounds: 5, festivalsWon: 5 } }, combos: [], roundLog: [], stampSeals: {}, commissions: [] },
+        album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {} } };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+      localStorage.setItem('onni.courier', 'bruno');
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#album-btn');
+    await page.click('#album [data-tab="couriers"]');
+    expect(await page.locator('[data-letters="bruno"] details.letter').count()).toBe(2);
+    expect(await page.locator('[data-letters="bruno"] .letter.locked').count()).toBe(3);
+    expect(await page.textContent('[data-letters="bruno"] .letter.locked')).toContain('arrives at A8');
+    await page.click('[data-letter="bruno_1"] summary');
+    expect(await page.isVisible('[data-letter="bruno_1"] .story')).toBe(true);
+    expect(await page.textContent('[data-letter="bruno_1"] .story')).toContain('sausage');
+    await snap(page, '210-courier-letters');
+    expect(errors).toEqual([]);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.close();
+  });
+});

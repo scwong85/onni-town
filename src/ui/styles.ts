@@ -519,6 +519,8 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span, body.r
 .day-strip .day.met { border-color:var(--good); } .day-strip .day .w { font:600 15px var(--display); font-variant-numeric:tabular-nums; } .day-strip .day .tick { font-weight:700; } .day-strip .day.met .tick { color:var(--good); } .day-strip .day:not(.met) .tick { color:var(--bad); }
 .album { max-width:760px; } .album-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:8px; }
 .album-cell { font:inherit; border:0; background:transparent; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11px; color:inherit; cursor:pointer; padding:4px; border-radius:8px; text-align:center; } .album-cell:hover, .album-cell:focus-visible { background:#33415c10; }
+/* A6: courier story letters in the Album. */
+.album-letters { margin:6px 0; } .album-letters .letter { margin:2px 0; } .album-letters summary { cursor:pointer; font-weight:600; } .album-letters .letter.locked { font-size:13px; }
 /* A5: the Commissions board. */
 .commission-list { display:flex; flex-direction:column; gap:6px; } .commission { display:flex; gap:10px; align-items:center; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.6); text-align:left; }
 .commission .emoji { font-size:24px; } .commission > div:nth-child(2) { flex:1; } .commission.done { background:rgba(220,245,220,.7); } .commission.locked { opacity:.6; } .commission-state { white-space:nowrap; font-size:13px; }
