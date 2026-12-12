@@ -1,7 +1,8 @@
 import { getGear, getParcelDef, getPetDef, isPetKind } from '../sim/content';
 import { courierDefs, dayCards, festivalDefs, ROUND, type DaySummary, type RunState } from '../sim/round';
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
-import { comboDefs, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
+import { baseId, comboDefs, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
+import { getBadge } from '../sim/badges';
 import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
@@ -82,6 +83,14 @@ export function migrate(raw: unknown): PlayerSave {
   // v12 -> v13 (UX PR 5): every courier starts in the shared outfit (`equipped`); pets keep the coat they had
   // (picked by a hash in the renderer) until one is chosen.
   if (r.version === 12) r = { ...r, version: 13 };
+  // v13 -> v14 (M24): Stamp seals start from the Round log's won rounds (the best level each Stamp won at); the
+  // album's badge tally starts empty (earlier rounds weren't badged).
+  if (r.version === 13) {
+    const meta = (r.meta ?? {}) as Raw;
+    const seals: Record<string, number> = {};
+    for (const e of roundLogOf(meta.roundLog)) if (e.ended === 'won') for (const id of e.stamps) sealIn(seals, id, e.ascension);
+    r = { ...r, version: 14, meta: { ...meta, stampSeals: seals } };
+  }
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -117,8 +126,12 @@ export function migrate(raw: unknown): PlayerSave {
     favours[k] = { done: Math.max(0, num(a.done, 0)), ...(first ? { first } : {}) };
   }
   const run = sanitizeRun(r.run);
+  const seals: Record<string, number> = {};
+  for (const [k, v] of Object.entries((meta.stampSeals ?? {}) as Raw)) if (isStamp(k) && typeof v === 'number') sealIn(seals, k, v);
+  const badges: Record<string, number> = {};
+  for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   return {
-    version: 13,
+    version: 14,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -139,11 +152,17 @@ export function migrate(raw: unknown): PlayerSave {
     },
     stats: { days: num(stats.days, 0), deliveries: num(stats.deliveries, 0), stars: num(stats.stars, 0), rounds: num(stats.rounds, 0) },
     meta: { postStamps: Math.max(0, num(meta.postStamps, 0)), stampsUnlocked: [...new Set(strs(meta.stampsUnlocked).filter(isStamp))], couriers,
-      combos: [...new Set(strs(meta.combos).map((id) => RENAMED_COMBOS[id] ?? id).filter((id) => comboDefs.some((c) => c.id === id)))], roundLog: roundLogOf(meta.roundLog) },
-    album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals), favours, events: [...new Set(strs(album.events).filter((id) => eventDefs.some((e) => e.id === id)))] },
+      combos: [...new Set(strs(meta.combos).map((id) => RENAMED_COMBOS[id] ?? id).filter((id) => comboDefs.some((c) => c.id === id)))], roundLog: roundLogOf(meta.roundLog), stampSeals: seals },
+    album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals), favours, events: [...new Set(strs(album.events).filter((id) => eventDefs.some((e) => e.id === id)))], badges },
     ...(run ? { run } : {}),
     ...(r.notice === 'fresh' ? { notice: 'fresh' as const } : {}),
   };
+}
+
+/** v14: raise a Stamp's seal (by its base id) to this level. */
+function sealIn(seals: Record<string, number>, id: string, level: number): void {
+  const k = baseId(id), l = Math.max(0, Math.min(MAX_ASCENSION, Math.round(level)));
+  if ((seals[k] ?? -1) < l) seals[k] = l;
 }
 
 /** An album "first" record: who, which round, and (from v12) which day. */
@@ -254,6 +273,7 @@ function roundLogOf(x: unknown): RoundLogEntry[] {
       at: typeof o.at === 'string' ? o.at : '', courier: typeof o.courier === 'string' ? o.courier : 'ronja', ascension: Math.max(0, num(o.ascension, 0)),
       relaxed: o.relaxed === true, seed: num(o.seed, 0), ended: typeof o.ended === 'string' ? o.ended : '', score: num(o.score, 0), days,
       stamps: strs(o.stamps).filter(isStamp),
+      ...(Array.isArray(o.badges) ? { badges: strs(o.badges).filter((id) => getBadge(id)) } : {}),
     });
   }
   return out;

@@ -1,6 +1,8 @@
 {
   "max": 15,
   "scorePerLevel": 0.05,
+  "winPostStamps": 10,
+  "winPostStampsPerLevel": 2,
   "levels": [
     { "level": 1, "rule": "targets", "value": 1.1, "name": "Busy town", "blurb": "Day targets +10%." },
     { "level": 2, "rule": "prices", "value": 1.1, "name": "Dear stamps", "blurb": "Shop prices +10%." },

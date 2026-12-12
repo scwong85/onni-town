@@ -7,7 +7,7 @@ import cardData from '../data/daycards.json';
 import courierData from '../data/couriers.json';
 import { gearDefs, petDefs, type PetKind } from './content';
 import type { DayEvent, PlanOptions, RoundDay, Weather } from './dayplan';
-import { asc, ascOn, ascScore, MAX_ASCENSION } from './ascension';
+import { asc, ascOn, ascScore, MAX_ASCENSION, winPostStamps } from './ascension';
 import { mulberry32 } from './rng';
 import {
   bookCount, bookPages, drawStamps, getStampDef, hashSeed, isKeepsake, keepsakeDefs, LEGENDARY_CHANCE, legendaryPool, roundPerks, roundPool, stampDefs, upgradable, usable, type Perks,
@@ -42,6 +42,8 @@ export interface FestivalDef extends Omit<DayCard, 'reward' | 'gentle' | 'needs'
  */
 export interface CourierDef {
   id: string; name: string; title: string; color: string; soft: string; icon: string;
+  /** M24: the title a courier earns at A15. */
+  masterTitle?: string;
   blurb: string; signature: string; drawback: string; kit: string[];
   /** Render only (render/character.ts). */
   look: {
@@ -542,7 +544,11 @@ export const removalReverts = (run: RunState, id: string): boolean => {
 };
 
 /** Post stamps (the meta currency) a finished round pays: a share of the score, more for a win. */
-export const postStampsFor = (run: RunState): number => Math.round(finalScore(run) / 10) + (run.ended === 'won' ? 10 : 0);
+/** Post stamps a finished round earns: a tenth of the score, and on a win a bonus that grows with the level (M24). */
+export const postStampsSplit = (run: RunState): { score: number; win: number } => ({
+  score: Math.round(finalScore(run) / 10), win: run.ended === 'won' ? winPostStamps(run.ascension ?? 0) : 0,
+});
+export const postStampsFor = (run: RunState): number => { const p = postStampsSplit(run); return p.score + p.win; };
 /** The round's final score, with the ascension bonus (M19a: +5% a level). */
 export const finalScore = (run: Pick<RunState, 'score' | 'ascension'>): number => ascScore(run.score, run.ascension ?? 0);
 

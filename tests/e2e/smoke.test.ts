@@ -2525,3 +2525,73 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     await page.close();
   });
 });
+
+describe('M24 climb rewards', () => {
+  it('a win at A5 pays post stamps by level, shows badges, a milestone and new wax seals; the Album, new run and wardrobe show them', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    await page.evaluate(() => {
+      const save = { version: 13, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [],
+        pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: { bruno: { ascension: 5, bestScore: 0, wins: 5, rounds: 5, festivalsWon: 5 } }, combos: [], roundLog: [] },
+        album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [] } };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+      localStorage.setItem('onni.courier', 'bruno');
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#new-run');
+    await page.waitForSelector('#nr-milestone');
+    expect(await page.textContent('#nr-milestone')).toContain('A6');
+    expect(await page.textContent('#nr-aside')).toContain('+20 post stamps');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-skip');
+    await page.waitForSelector('#briefing');
+    // Jump to the Festival day, and make it a sure win.
+    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 5; r.goodwill = 9; r.score = 150; r.stamps = ['tailwind']; });
+    await page.click('#quit-run');
+    await page.click('#continue-run');
+    await page.waitForSelector('#briefing');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing');
+    await page.evaluate(() => {
+      (window as any).__onni.world.state.deliveries.push({ parcelUid: 999, npcId: 'aino_baker', stars: 3, warmth: 999, tip: 0, golden: false, tick: 1, playerId: 0, defId: 'cake', urgentBonus: false, forPlayer: -1 });
+    });
+    await page.waitForSelector('#results', { timeout: 60_000 });
+    await page.click('#results-next');
+    await page.waitForSelector('#round-end');
+    expect(await page.textContent('#end-title')).toContain('well delivered');
+    expect(await page.textContent('#end-post-split')).toContain('+20 for the win at A5');
+    expect(await page.locator('#end-badges .badge-chip').count()).toBeGreaterThan(0);
+    expect(await page.textContent('#end-milestone-6')).toContain('Harbour sou');
+    expect(await page.textContent('#end-seals')).toContain('Tailwind');
+    await snap(page, '200-climb-round-end');
+    const s = await page.evaluate(() => (window as any).__onni.save());
+    expect(s.version).toBe(14);
+    expect(s.meta.stampSeals.tailwind).toBe(5);
+    expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
+    await page.click('#end-title-btn');
+    await page.waitForSelector('#album-btn');
+    // The Album: Tailwind wears a bronze seal; the badges tally; Bruno's milestones.
+    await page.click('#album-btn');
+    await page.click('#album [data-tab="stamps"]');
+    expect(await page.getAttribute('[data-stamp="tailwind"] .wax', 'data-wax')).toBe('bronze');
+    await page.click('#album [data-tab="couriers"]');
+    expect(await page.locator('#album-badges .badge-chip:not(.locked)').count()).toBeGreaterThan(0);
+    expect(await page.textContent('[data-milestones="bruno"]')).toContain('✓ A6');
+    await snap(page, '201-album-badges');
+    await page.click('#album-close');
+    // The wardrobe: Bruno's A6 hat is his, his A9 satchel is still locked.
+    await page.click('#wardrobe-btn');
+    await page.waitForSelector('#wr-next');
+    expect(await page.textContent('.wr-who')).toContain('Bruno');
+    expect(await page.locator('#wear-hat_bruno_m').count()).toBe(1);
+    expect(await page.textContent('#ms-satchel_bruno_m')).toContain('Reach A9 with Bruno');
+    await page.click('#wear-hat_bruno_m');
+    expect(await page.evaluate(() => (window as any).__onni.save().cosmetics.outfits.bruno.hat)).toBe('hat_bruno_m');
+    await snap(page, '202-milestone-wardrobe');
+    expect(errors).toEqual([]);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.close();
+  });
+});

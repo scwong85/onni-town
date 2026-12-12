@@ -9,7 +9,7 @@ export type AscRule =
   | 'damage' | 'escape' | 'missCost' | 'leftover' | 'festivalTarget';
 export interface AscLevel { level: number; rule: AscRule; value: number; name: string; blurb: string }
 
-export const ASCENSION = data as { max: number; scorePerLevel: number; levels: AscLevel[] };
+export const ASCENSION = data as { max: number; scorePerLevel: number; winPostStamps: number; winPostStampsPerLevel: number; levels: AscLevel[] };
 export const MAX_ASCENSION = ASCENSION.max;
 
 /** The rule's value at this level, or `fallback` when the level is below it. */
@@ -25,3 +25,6 @@ export const ascRules = (level: number): AscLevel[] => ASCENSION.levels.filter((
 
 /** A run's final score: a harder level shows as one (+5% per level). */
 export const ascScore = (score: number, level: number): number => Math.round(score * (1 + ASCENSION.scorePerLevel * level));
+
+/** M24: post stamps for winning a round at this level (+10 plus 2 a level). */
+export const winPostStamps = (level: number): number => ASCENSION.winPostStamps + ASCENSION.winPostStampsPerLevel * Math.max(0, level);

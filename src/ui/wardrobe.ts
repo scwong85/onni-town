@@ -3,10 +3,10 @@
  * free-play evening (Clothes, Pets and Gear tabs; buying happens at the shops in town). UI only: it changes the
  * save through save.ts and hands it back.
  */
-import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, petDefs, type CosmeticSlot, type Look } from '../sim/content';
+import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, petDefs, type CosmeticDef, type CosmeticSlot, type Look } from '../sim/content';
 import { courierTheme } from '../sim/round';
 import {
-  buyCosmeticWithPostStamps, clearSlot, equipCosmetic, outfitOf, petsAllowed, postStampCost, setPetCoat, togglePet, tryOnLook, type PlayerSave,
+  buyCosmeticWithPostStamps, clearSlot, equipCosmetic, outfitOf, owns, petsAllowed, postStampCost, setPetCoat, togglePet, tryOnLook, type PlayerSave,
 } from '../save/save';
 import { keepFocus } from './feel';
 
@@ -36,10 +36,13 @@ export function clothesHtml(save: PlayerSave, o: WardrobeOpts): string {
   const worn = outfitOf(save, o.courier);
   const own = o.courier ? `${esc(courierTheme(o.courier).name)}'s own` : 'Own look';
   const rows = COSMETIC_SLOTS.map((slot) => {
-    const defs = cosmeticDefs.filter((c) => c.slot === slot && (o.mode === 'title' || c.cost === 0 || save.cosmetics.owned.includes(c.id)));
+    // M24: milestone pieces show once earned; in the title wardrobe, this courier's own unearned ones show locked.
+    const shown = (c: CosmeticDef) => owns(save, c.id) || (o.mode === 'title' && (!c.milestone || c.milestone.courier === o.courier));
+    const defs = cosmeticDefs.filter((c) => c.slot === slot && shown(c));
     const tiles = defs.map((c) => {
-      const owned = c.cost === 0 || save.cosmetics.owned.includes(c.id);
+      const owned = owns(save, c.id);
       const on = worn[slot] === c.id;
+      if (!owned && c.milestone) return `<button class="wr-tile locked" id="ms-${c.id}" data-nav disabled title="Earned, not bought">${swatches(c.colors)}<b>${esc(c.name)}</b><span class="wr-state">🔒 Reach A${c.milestone.level} with ${esc(courierTheme(c.milestone.courier).name)}</span></button>`;
       if (owned) return `<button class="wr-tile${on ? ' on' : ''}" id="wear-${c.id}" data-nav aria-pressed="${on}">${swatches(c.colors)}<b>${esc(c.name)}</b><span class="wr-state">${on ? '✓ Wearing' : 'Wear'}</span></button>`;
       const price = postStampCost(c.id), dear = save.meta.postStamps < price;
       return `<button class="wr-tile sale${dear ? ' dear' : ''}" id="buy-${c.id}" data-nav ${dear ? 'disabled' : ''}>${swatches(c.colors)}<b>${esc(c.name)}</b><span class="wr-state">${dear ? `Too dear · ${price} ✉` : `Buy and wear · ${price} ✉`}</span></button>`;

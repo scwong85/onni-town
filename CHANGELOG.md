@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-12 — M24 PR 1: Climb rewards (save v14)
+Plan: `docs/plans/M24-climb-and-turf.md`. Climbing Ascension now pays off beyond harder rules.
+- **Post stamps grow with the level.** A win pays +10 plus 2 a level (+28 at A9) on top of a tenth of the score (`ascension.json`: `winPostStamps`, `winPostStampsPerLevel`). The round end shows the split, and the new-run screen says what a win pays at the picked level.
+- **Round badges** (`src/data/badges.json`, `sim/badges.ts`). There are 11 short badges, such as Steady Hands, Every Target Met, Clean Desk, Town Favourite, Close Call and High Climber. Each is earned from the finished round's numbers.
+  - The round end shows the rarest three.
+  - They go into the Round log.
+  - The Album's Couriers tab keeps a tally of every badge, with the ones not earned yet greyed.
+- **Courier milestones.** Opening A3, A6, A9 and A12 with a courier earns a coat, hat, satchel and umbrella in their colours. That is 20 new pieces in `cosmetics.json`, with a `milestone` field; the hats reuse existing hat models through a `model` field. A15 earns a title (`couriers.json` `masterTitle`), such as "Master Hauler".
+  - Ownership is worked out from the courier's level, so players already that high have their pieces at once.
+  - Earned pieces can be worn by any courier. They are never sold.
+  - The title wardrobe shows a courier's unearned pieces as locked ("Reach A9 with Bruno").
+  - The round end announces a new milestone. The new-run screen names the next one, and the title screen and Album show titles.
+- **Stamp wax seals (save v14).** Every Stamp in a winning book keeps a seal for the highest level it won at: plain, bronze at A3, silver at A6, gold at A10, aurora at A15.
+  - The Album's Stamps tab shows each seal, with the level for the next tier.
+  - The round end lists Stamps whose seal reached a new tier.
+  - The migration seeds the seals from the Round log's won rounds, and the album's badge tally starts empty.
+- Tests:
+  - `tests/m24-climb.test.ts`: the post-stamp formula, each badge, milestones and ownership, seals, and the v13→v14 migration.
+  - e2e: an A5 Bruno win shows the split, badges, the A6 milestone and a new seal; then the Album seal, the badge tally, and the wardrobe's earned and locked pieces.
+
 ## 2026-12-12 — Polish: evening try-on, shop keys follow Controls, a tidier offline cache
 - **Evening wardrobe:** the Clothes tab shows your courier live, like the title wardrobe. Pointing at clothes (or moving the highlight onto them on a controller) tries them on; moving away shows what you wear again.
 - **Shop keys follow Settings → Controls:** the see-through key (T) opens Tomorrow and the follow key (R) gets new Stamps, as bound. Both buttons' tooltips name the key, and the Controls tab says what those keys do in the shop.

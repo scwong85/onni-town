@@ -1,6 +1,8 @@
 import { pageTurn } from './audio';
 import { leave } from './feel';
-import { stampAlbumHtml } from './round';
+import { badgeChip, stampAlbumHtml } from './round';
+import { badgeDefs } from '../sim/badges';
+import { masterTitle, milestones } from '../sim/milestones';
 import { getNpcDef, parcelDefs, type ParcelDef } from '../sim/content';
 import { getLetter, questDefs, type QuestDef } from '../sim/quests';
 import { courierDefs, dayCards, festivalDefs } from '../sim/round';
@@ -100,10 +102,12 @@ function couriersTab(save: PlayerSave, portraits: Record<string, string>): strin
     const pic = portraits[c.id] ? `<img src="${portraits[c.id]}" alt="">` : `<span class="emoji">${c.icon}</span>`;
     return `<div class="album-courier${r ? '' : ' unplayed'}" data-nav tabindex="0" data-courier="${c.id}" style="--soft:${c.soft}">${pic}
       <div><b>${esc(c.name)}</b> <span class="muted">${esc(c.title)}</span>
-      ${r ? `<dl><dt>Highest ascension</dt><dd>A${r.ascension}</dd><dt>Best round</dt><dd>${r.bestScore}</dd><dt>Rounds won</dt><dd>${r.wins} of ${r.rounds}</dd><dt>Festivals won</dt><dd>${r.festivalsWon ?? 0}</dd></dl>`
+      ${r ? `${masterTitle(c.id, r.ascension) ? `<p class="master-title">${esc(masterTitle(c.id, r.ascension)!)}</p>` : ''}<p class="milestone-line muted" data-milestones="${c.id}">Milestones: ${milestones(c.id).map((m) => `${r.ascension >= m.level ? '✓' : '·'} A${m.level} ${esc(m.label)}`).join(' &nbsp; ')}</p><dl><dt>Highest ascension</dt><dd>A${r.ascension}</dd><dt>Best round</dt><dd>${r.bestScore}</dd><dt>Rounds won</dt><dd>${r.wins} of ${r.rounds}</dd><dt>Festivals won</dt><dd>${r.festivalsWon ?? 0}</dd></dl>`
         : '<p class="muted">No rounds yet.</p>'}
       <div class="album-styles">${stylesOf(c.id).map((st) => `<p><span class="style-tag" style="--style:${st.color}">${esc(st.name)}</span> <span class="muted">${esc(st.blurb)}${st.cost ? ` Cost: ${esc(st.cost.blurb)}` : ''}</span></p>`).join('')}</div></div></div>`;
-  }).join('')}</div>`;
+  }).join('')}</div>
+  <h3>Round badges <span class="muted">${Object.keys(save.album.badges ?? {}).length} of ${badgeDefs.length}</span></h3>
+  <div class="end-badges" id="album-badges">${badgeDefs.map((b) => badgeChip(b.id, !(save.album.badges ?? {})[b.id], (save.album.badges ?? {})[b.id] ?? 0)).join('')}</div>`;
 }
 
 /** The Album screen. `onClose` goes back to the title. */
