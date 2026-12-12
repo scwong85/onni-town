@@ -5,7 +5,9 @@ import type { ViewParcel } from '../sim/view';
 import type { QuestRecord } from '../sim/quests';
 import { nextChapter, storyChapters } from '../sim/favours';
 import type { BondRecord, DeliveryRecord } from '../sim/world';
-import { finalScore, postStampsFor, type RunState } from '../sim/round';
+import { finalScore, postStampsFor, postStampsSplit, type RunState } from '../sim/round';
+import { badgesFor, topBadges } from '../sim/badges';
+import { milestonesBetween, sealTier, type Milestone } from '../sim/milestones';
 import { migrate } from './migrate';
 import { freshSave, ROUND_LOG_MAX, SAVE_KEY, type PlayerSave } from './types';
 
@@ -83,12 +85,23 @@ export const heartsOf = (save: PlayerSave): Record<string, number> =>
 export const unlocksOf = (save: PlayerSave): string[] =>
   heartUnlocks(Object.fromEntries(Object.keys(save.friendship).map((id) => [id, heartsFor(save, id)])));
 
+/**
+ * Does the player have this cosmetic? Bought, free, or (M24) a milestone earned: its courier has reached the
+ * milestone's Ascension level (derived, so a player already that high has it at once).
+ */
+export function owns(save: PlayerSave, id: string): boolean {
+  const c = getCosmetic(id);
+  if (!c) return false;
+  if (c.milestone) return (save.meta.couriers[c.milestone.courier]?.ascension ?? 0) >= c.milestone.level;
+  return c.cost === 0 || save.cosmetics.owned.includes(id);
+}
+
 /** What a courier wears in one slot map: owned (or free) cosmetics in their own slot. */
 const wornIn = (save: PlayerSave, slots: Record<string, string>): Look => {
   const out: Look = {};
   for (const [slot, id] of Object.entries(slots)) {
     const c = getCosmetic(id);
-    if (c && c.slot === slot && (c.cost === 0 || save.cosmetics.owned.includes(id))) out[c.slot] = id;
+    if (c && c.slot === slot && owns(save, id)) out[c.slot] = id;
   }
   return out;
 };
@@ -131,7 +144,7 @@ const wearIn = (save: PlayerSave, slot: string, id: string | null, courier?: str
 /** Buy a cosmetic with Coins (and wear it). */
 export function buyCosmetic(save: PlayerSave, id: string): PlayerSave | null {
   const c = cosmeticDefs.find((d) => d.id === id);
-  if (!c || save.cosmetics.owned.includes(id) || save.coins < c.cost) return null;
+  if (!c || c.milestone || save.cosmetics.owned.includes(id) || save.coins < c.cost) return null;
   return {
     ...save, coins: save.coins - c.cost,
     cosmetics: { ...wearIn(save, c.slot, id), owned: [...save.cosmetics.owned, id] },
@@ -174,7 +187,7 @@ export const petsOf = (save: PlayerSave): PetKind[] =>
 /** Wear (or, with the same id again, take off) an owned cosmetic; v13: on one courier's own outfit if given. */
 export function equipCosmetic(save: PlayerSave, id: string, courier?: string): PlayerSave | null {
   const c = cosmeticDefs.find((d) => d.id === id);
-  if (!c || (c.cost > 0 && !save.cosmetics.owned.includes(id))) return null;
+  if (!c || !owns(save, id)) return null;
   const off = outfitOf(save, courier)[c.slot] === id;
   return { ...save, cosmetics: wearIn(save, c.slot, off ? null : id, courier) };
 }
@@ -270,7 +283,12 @@ export function recordFavour(save: PlayerSave, id: string, who: { courier: strin
 }
 
 /** What a finished round gave: post stamps, the place a win restored, and (M19a) Stamps unlocked and the level opened. */
-export interface RoundReward { postStamps: number; restored: string | null; unlocked: string[]; ascensionOpened: number | null; combos: string[] }
+export interface RoundReward {
+  postStamps: number; restored: string | null; unlocked: string[]; ascensionOpened: number | null; combos: string[];
+  /** M24: the post stamps' parts (the score's tenth, the win bonus by level), badges, milestones reached, and
+   * Stamps whose seal reached a new tier (base id and the new level). */
+  postSplit?: { score: number; win: number }; badges?: string[]; milestones?: Milestone[]; seals?: { id: string; level: number }[];
+}
 
 /** The next place on the board a round win restores (in board order; ranks and quest gates don't apply to rounds). */
 export const nextRestoration = (save: PlayerSave): Project | undefined =>
@@ -279,11 +297,16 @@ export const nextRestoration = (save: PlayerSave): Project | undefined =>
 /** Close a round in the save: the courier's record, post stamps, a restored place on a win; the run is cleared. */
 export function finishRound(save: PlayerSave, run: RunState, at = new Date().toISOString()): { save: PlayerSave; reward: RoundReward } {
   const s: PlayerSave = structuredClone(save);
+  s.album.badges ??= {};
+  s.meta.stampSeals ??= {};
   // v11 (balancing pass): the Round log, newest first.
   s.meta.roundLog = [{
     at, courier: run.courier, ascension: run.ascension ?? 0, relaxed: !run.options.goodwill, seed: run.seed, ended: run.ended ?? '',
-    score: finalScore(run), days: structuredClone(run.history), stamps: [...run.stamps],
+    score: finalScore(run), days: structuredClone(run.history), stamps: [...run.stamps], badges: topBadges(run),
   }, ...(s.meta.roundLog ?? [])].slice(0, ROUND_LOG_MAX);
+  // M24: badges into the album's tally.
+  const badges = topBadges(run);
+  for (const b of badgesFor(run)) s.album.badges[b] = (s.album.badges[b] ?? 0) + 1;
   const won = run.ended === 'won';
   const c = s.meta.couriers[run.courier] ?? { ascension: 0, bestScore: 0, wins: 0, rounds: 0, festivalsWon: 0 };
   // M19a: a win at the highest level this courier has opened opens the next (up to A15). `ascension` is that level.
@@ -307,12 +330,23 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
   s.meta.combos.push(...combos);
   const postStamps = postStampsFor(run);
   s.meta.postStamps += postStamps;
+  // M24: a winning book's Stamps keep a seal of the best level they won at; the round end names new tiers.
+  const seals: { id: string; level: number }[] = [];
+  if (won) {
+    for (const id of new Set(run.stamps.map(baseId))) {
+      const before = s.meta.stampSeals[id];
+      if (before !== undefined && before >= level) continue;
+      s.meta.stampSeals[id] = level;
+      if (before === undefined || sealTier(before).id !== sealTier(level).id) seals.push({ id, level });
+    }
+  }
+  const reached = opens ? milestonesBetween(run.courier, c.ascension, c.ascension + 1) : [];
   if (!s.album.festivals.includes(run.festival) && won) s.album.festivals.push(run.festival);
   s.stats.rounds += 1;
   const place = won ? nextRestoration(s) : undefined;
   if (place) s.town.restored.push(place.id);
   delete s.run;
-  return { save: s, reward: { postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos } };
+  return { save: s, reward: { postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos, postSplit: postStampsSplit(run), badges, milestones: reached, seals } };
 }
 
 /** A cosmetic's price in post stamps (M17's wardrobe): a tenth of its old coin price, at least 2. */
@@ -321,7 +355,7 @@ export const postStampCost = (id: string): number => Math.max(2, Math.ceil((cosm
 /** Buy a cosmetic with post stamps (and wear it). */
 export function buyCosmeticWithPostStamps(save: PlayerSave, id: string, courier?: string): PlayerSave | null {
   const c = cosmeticDefs.find((d) => d.id === id);
-  if (!c || c.cost === 0 || save.cosmetics.owned.includes(id) || save.meta.postStamps < postStampCost(id)) return null;
+  if (!c || c.cost === 0 || c.milestone || save.cosmetics.owned.includes(id) || save.meta.postStamps < postStampCost(id)) return null;
   return {
     ...save, meta: { ...save.meta, postStamps: save.meta.postStamps - postStampCost(id) },
     cosmetics: { ...wearIn(save, c.slot, id, courier), owned: [...save.cosmetics.owned, id] },

@@ -240,7 +240,7 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 /* A short landscape phone keeps two columns; the detail scrolls and the side column drops the extras. */
 @media (max-height: 520px) {
   .nr-main { grid-template-columns:minmax(0, 1fr) 200px; } .screen .nr-detail { max-height:calc(100vh - 170px); }
-  .nr-aside .nr-box:nth-child(2), .nr-aside .nr-box > p.muted { display:none; } .nr-aside { gap:4px; } .nr-start { font-size:15px; padding:6px; }
+  .nr-aside .nr-box:nth-child(2), .nr-aside .nr-box > p.muted, .nr-aside #nr-milestone { display:none; } .nr-aside { gap:4px; } .nr-start { font-size:15px; padding:6px; }
 }
 /* A narrow portrait phone stacks everything. */
 @media (max-width: 760px) and (min-height: 521px) {
@@ -310,6 +310,7 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 .wr-tile { font:inherit; color:inherit; cursor:pointer; border:0; background:var(--paper); border-radius:12px; padding:6px 10px; min-width:120px; display:flex; flex-direction:column; align-items:flex-start; gap:2px; box-shadow:0 2px 8px rgba(51,65,92,.14); font-size:13px; text-align:left; }
 .wr-tile.on { box-shadow:0 2px 8px rgba(51,65,92,.14), inset 0 0 0 3px var(--c, var(--accent)); background:var(--cs, var(--card)); }
 .wr-tile.sale { border-top:3px solid var(--accent); } .wr-tile.dear { opacity:.55; cursor:default; }
+.wr-tile.locked { opacity:.6; cursor:default; border-top:3px dashed var(--c, #c84); } .wr-tile.locked .wr-state { font-size:11px; }
 .wr-state { font-size:11px; font-weight:700; opacity:.8; }
 .wr-sw { display:inline-flex; gap:2px; } .wr-sw i { width:14px; height:14px; border-radius:50%; box-shadow:inset 0 0 0 1px #0002; display:inline-block; }
 .wr-sw i.own-sw { background:conic-gradient(var(--c, #d9506a) 0 50%, var(--cs, #fbe1e6) 0); }
@@ -518,6 +519,14 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span, body.r
 .day-strip .day.met { border-color:var(--good); } .day-strip .day .w { font:600 15px var(--display); font-variant-numeric:tabular-nums; } .day-strip .day .tick { font-weight:700; } .day-strip .day.met .tick { color:var(--good); } .day-strip .day:not(.met) .tick { color:var(--bad); }
 .album { max-width:760px; } .album-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:8px; }
 .album-cell { font:inherit; border:0; background:transparent; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11px; color:inherit; cursor:pointer; padding:4px; border-radius:8px; text-align:center; } .album-cell:hover, .album-cell:focus-visible { background:#33415c10; }
+/* M24: wax seals on Stamps that won a round, badges and milestones. */
+.album-cell { position:relative; } .wax { position:absolute; top:44px; right:10px; width:20px; height:20px; border-radius:50%; box-shadow:inset 0 -2px 0 #0003, 0 1px 2px #0004; }
+.wax::after { content:''; position:absolute; inset:5px; border-radius:50%; border:1.5px solid #fff8; }
+.wax-plain { background:#b55a4a; } .wax-bronze { background:radial-gradient(circle at 35% 30%, #e7a76a, #9b5a2a); } .wax-silver { background:radial-gradient(circle at 35% 30%, #f4f6f8, #8d97a3); }
+.wax-gold { background:radial-gradient(circle at 35% 30%, #ffe28a, #c8901a); } .wax-aurora { background:conic-gradient(#7fe3c4, #7b5cd6, #ff9fd0, #ffd166, #7fe3c4); }
+.end-badges { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:6px 0; } .badge-chip { display:flex; flex-direction:column; align-items:center; min-width:96px; padding:6px 8px; border-radius:12px; background:var(--card, #fff); box-shadow:0 1px 3px #0002; }
+.badge-chip .bi { font-size:24px; } .badge-chip b { font-size:12px; } .badge-chip small { font-size:10px; opacity:.75; text-align:center; } .badge-chip.r3 { outline:2px solid #e2b13c; } .badge-chip.r2 { outline:1px solid #9aa7b8; }
+.badge-chip.locked { opacity:.45; } .milestone-line { font-size:12px; } .master-title { font-style:italic; color:var(--c, #c84); }
 .album-cell.locked { cursor:default; } .album-cell.locked svg { filter:grayscale(1) brightness(1.6) contrast(.4); opacity:.45; }
 .album-cell .blank-seal { width:56px; height:56px; border-radius:50%; border:3px dashed var(--line); }
 .album .tabs { display:flex; flex-wrap:wrap; gap:4px; margin:4px 0 10px; border-bottom:2px solid var(--line); padding-bottom:6px; justify-content:center; }

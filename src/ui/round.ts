@@ -21,7 +21,9 @@ import {
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
 import { bookCount, bookPages, comboDefs, combosIn, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
-import { ascRules, ASCENSION, MAX_ASCENSION } from '../sim/ascension';
+import { ascRules, ASCENSION, MAX_ASCENSION, winPostStamps } from '../sim/ascension';
+import { getBadge } from '../sim/badges';
+import { masterTitle, nextMilestone, nextSealTier, sealTier } from '../sim/milestones';
 import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, lookOf, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
 
 const el = (html: string, id: string, cls = 'ui screen'): HTMLDivElement => {
@@ -96,7 +98,7 @@ export function showTitle(o: TitleOptions): Closable {
     <button class="btn small" id="wardrobe-btn">Wardrobe <span class="muted">(${s.meta.postStamps} post stamps)</span></button>
     ${o.onAlbum ? `<button class="btn small secondary" id="album-btn">Album</button>` : ''}
     <button class="btn small secondary" id="title-settings">Settings</button>
-    ${best ? `<p class="muted" id="title-best">${courierDefs.filter((c) => s.meta.couriers[c.id]).map((c) => { const b = s.meta.couriers[c.id]!; return `<span class="best-line">${c.icon} ${esc(c.name)} · A${b.ascension} · best ${b.bestScore} · ${b.wins} of ${b.rounds} won</span>`; }).join('<br>')}</p>` : ''}
+    ${best ? `<p class="muted" id="title-best">${courierDefs.filter((c) => s.meta.couriers[c.id]).map((c) => { const b = s.meta.couriers[c.id]!; const t = masterTitle(c.id, b.ascension); return `<span class="best-line">${c.icon} ${esc(c.name)}${t ? `, <i class="master-title">${esc(t)}</i>` : ''} · A${b.ascension} · best ${b.bestScore} · ${b.wins} of ${b.rounds} won</span>`; }).join('<br>')}</p>` : ''}
   </div>`, 'title');
   if (o.onContinue) on(root, '#continue-run', o.onContinue);
   on(root, '#new-run', o.onNew);
@@ -184,6 +186,8 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
       <div class="nr-step"><button class="btn tiny" id="asc-dn" aria-label="Lower"${level > 0 ? '' : ' disabled'}>◀</button><b class="nr-level">A${level}</b><button class="btn tiny" id="asc-up" aria-label="Higher"${level < top ? '' : ' disabled'}>▶</button></div>
       <div class="asc-levels">${Array.from({ length: top + 1 }, (_, i) => `<button class="btn tiny${i === level ? ' on' : ''}" id="asc-${i}">A${i}</button>`).join('')}</div>
       <p class="muted nr-small">${top < MAX_ASCENSION ? `Highest open: A${top} · win at A${top} to open A${top + 1}` : 'Every level is open.'}</p>
+      ${(() => { const m = nextMilestone(courier, top), t = masterTitle(courier, top); return `<p class="nr-small milestone-line" id="nr-milestone">${t ? `<b class="master-title">${esc(t)}</b> · ` : ''}${m ? `Next milestone: <b>A${m.level}</b>, ${esc(m.label)} · win at A${m.level - 1}` : 'Every milestone earned.'}</p>`; })()}
+      <p class="nr-small muted">A win pays +${winPostStamps(level)} post stamps at A${level}.</p>
       <div id="asc-rules" class="nr-small">${level
         ? `${rules.map((l) => `<div>A${l.level} <b>${esc(l.name)}</b> <span class="muted">${esc(l.blurb)}</span></div>`).join('')}<div class="good">Score +${Math.round(ASCENSION.scorePerLevel * level * 100)}%</div>`
         : '<span class="muted">A0: the round as it comes.</span>'}</div></div>
@@ -695,6 +699,13 @@ export function showTomorrow(run: RunState, onChoose: (i: 0 | 1) => void, onGo: 
 
 // ---- Round end -----------------------------------------------------------------------------------
 
+/** M24: a badge as a chip (the round end, the Album). */
+const badgeChip = (id: string, locked = false, count = 0) => {
+  const b = getBadge(id);
+  return b ? `<div class="badge-chip r${b.rarity}${locked ? ' locked' : ''}" data-badge="${b.id}" title="${esc(b.blurb)}"><span class="bi">${locked ? '?' : b.icon}</span><b>${esc(b.name)}${count > 1 ? ` ×${count}` : ''}</b><small>${esc(b.blurb)}</small></div>` : '';
+};
+export { badgeChip };
+
 export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => void): Closable {
   const title = run.ended === 'won' ? 'The round is done: well delivered!' : run.ended === 'holiday' ? 'The town gives you a holiday' : 'The round is over';
   // Graphics PR 9: a strip of the five days, each a little postcard with its warmth against the target.
@@ -705,7 +716,10 @@ export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => 
     ${run.ended === 'holiday' ? '<p class="muted">Goodwill ran out. Rest up, and try another round.</p>' : ''}</div>
     <div class="day-strip">${rows}</div>
     <div class="row"><span>Score${run.ascension ? ` <span class="muted">(A${run.ascension}: ${run.score} +${Math.round(ASCENSION.scorePerLevel * run.ascension * 100)}%)</span>` : ''}</span><b id="end-score">${finalScore(run)}</b></div>
-    <div class="row"><span>Post stamps</span><b id="end-post">+${reward.postStamps}</b></div>
+    <div class="row"><span>Post stamps${reward.postSplit?.win ? ` <span class="muted" id="end-post-split">(+${reward.postSplit.score} for the score, +${reward.postSplit.win} for the win${run.ascension ? ` at A${run.ascension}` : ''})</span>` : ''}</span><b id="end-post">+${reward.postStamps}</b></div>
+    ${reward.badges?.length ? `<h3>Badges</h3><div class="end-badges" id="end-badges">${reward.badges.map((b) => badgeChip(b)).join('')}</div>` : ''}
+    ${reward.milestones?.length ? reward.milestones.map((m) => `<p class="good" id="end-milestone-${m.level}">Milestone A${m.level}: ${m.title ? `${esc(courierTheme(run.courier).name)} earns the title <b class="master-title">${esc(m.title)}</b>` : `<b>${esc(m.label)}</b> is in the wardrobe`}!</p>`).join('') : ''}
+    ${reward.seals?.length ? `<p class="good" id="end-seals">New wax seals: ${reward.seals.map((x) => `<span class="seal-note"><i class="wax wax-${sealTier(x.level).id}" style="position:static;display:inline-block;width:12px;height:12px;vertical-align:-1px"></i> ${esc(getStampDef(x.id)?.name ?? x.id)} (${sealTier(x.level).name.toLowerCase()})</span>`).join(', ')}</p>` : ''}
     ${place ? `<p class="good" id="end-restored">The town restored <b>${esc(place.name)}</b>!</p><p class="muted">${esc(place.blurb)}</p>` : ''}
     ${reward.ascensionOpened !== null ? `<p class="good" id="end-asc">${esc(courierTheme(run.courier).name)}: <b>A${reward.ascensionOpened}</b> is open. ${esc(ascRules(reward.ascensionOpened)[0]?.blurb ?? '')}</p>` : ''}
     ${reward.unlocked.length ? `<h3>New in the Stamp pool</h3><div class="stamps" id="end-unlocks">${reward.unlocked.map((id) => stampCard(id)).join('')}</div>` : ''}
@@ -855,9 +869,17 @@ export function stampAlbumHtml(save: PlayerSave): string {
     ...courierDefs.map((c) => [`${c.name}'s`, base.filter((d) => d.courier === c.id)] as [string, StampDef[]]),
     ['Keepsakes', base.filter((d) => isKeepsake(d.id))],
   ];
+  // M24: a Stamp that won a round wears a wax seal for the best level it won at.
+  const sealsOf = save.meta.stampSeals ?? {};
+  const wax = (id: string) => {
+    const l = sealsOf[id];
+    if (l === undefined) return '';
+    const t = sealTier(l), next = nextSealTier(l);
+    return `<i class="wax wax-${t.id}" data-wax="${t.id}" title="${t.name} seal: won at A${l}${next ? ` · win at A${next.level} for ${next.name.toLowerCase()}` : ''}"></i>`;
+  };
   const cell = (d: StampDef) => {
     const locked = isLocked(d.id, open);
-    return `<button class="album-cell ${d.rarity}${locked ? ' locked' : ''}" ${locked ? '' : `data-stamp="${d.id}"`} data-nav title="${locked ? 'Locked' : esc(d.name)}">${stampSvg(d, 64)}<span>${locked ? '?' : esc(d.name)}</span></button>`;
+    return `<button class="album-cell ${d.rarity}${locked ? ' locked' : ''}" ${locked ? '' : `data-stamp="${d.id}"`} data-nav title="${locked ? 'Locked' : esc(d.name)}">${stampSvg(d, 64)}${locked ? '' : wax(d.id)}<span>${locked ? '?' : esc(d.name)}</span></button>`;
   };
   const total = base.length, have = base.filter((d) => !isLocked(d.id, open)).length;
   const sections = groups.filter(([, ds]) => ds.length).map(([name, ds]) => `<h3>${esc(name)} <span class="muted">${ds.filter((d) => !isLocked(d.id, open)).length} / ${ds.length}</span></h3>
@@ -869,6 +891,8 @@ export function stampAlbumHtml(save: PlayerSave): string {
     ${comboDefs.filter((d) => !d.subclass).map(comboCell).join('')}</div>
     ${styleDefs.filter((st) => comboDefs.some((d) => d.subclass === `${st.courier}.${st.id}`)).map((st) => `<h4 class="album-sub" style="--style:${st.color}">${esc(st.name)}</h4>
     <div class="album-grid seals">${comboDefs.filter((d) => d.subclass === `${st.courier}.${st.id}`).map(comboCell).join('')}</div>`).join('')}`;
+  const sealed = Object.keys(sealsOf).length, gold = Object.values(sealsOf).filter((l) => l >= 10).length;
   return `<p class="muted" id="album-count" style="text-align:center">${have} of ${total} Stamps open · finish rounds and win with each courier to open the rest</p>
+    <p class="muted" id="album-seals" style="text-align:center">${sealed ? `${sealed} Stamps carry a wax seal (${gold} gold or better): win at a higher level to raise them.` : 'Win a round and every Stamp in your book takes a wax seal for the level you won at.'}</p>
     ${sections}${seals}`;
 }

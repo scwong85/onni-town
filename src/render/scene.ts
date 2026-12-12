@@ -69,7 +69,7 @@ const lookOutfit = (id: number, look: Look | undefined, courier?: string): Outfi
   }
   const coat = getCosmetic(look?.outfit), hat = getCosmetic(look?.hat), bag = getCosmetic(look?.satchel), umb = getCosmetic(look?.umbrella);
   if (coat) { o.coat = coat.colors[0]; o.trim = coat.colors[1]; }
-  if (hat) o.hat = { id: hat.id, colors: hat.colors };
+  if (hat) o.hat = { id: hat.model ?? hat.id, colors: hat.colors };
   if (bag) o.satchel = bag.colors[0];
   if (umb) { o.umbrellaA = umb.colors[0]; o.umbrellaB = umb.colors[1]; }
   return o;

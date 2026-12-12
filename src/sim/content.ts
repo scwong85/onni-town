@@ -47,10 +47,17 @@ export interface NpcDef {
 }
 
 export type CosmeticSlot = 'outfit' | 'hat' | 'satchel' | 'sled' | 'umbrella';
-export interface CosmeticDef { id: string; slot: CosmeticSlot; name: string; cost: number; colors: string[]; /** Sold at this shop (default: the outfitter). */ shop?: ShopId }
+export interface CosmeticDef {
+  id: string; slot: CosmeticSlot; name: string; cost: number; colors: string[];
+  /** Sold at this shop (default: the outfitter). */ shop?: ShopId;
+  /** M24: earned (never sold) once this courier reaches this Ascension level. */ milestone?: { courier: string; level: number };
+  /** M24: the hat model drawn (default: the id). */ model?: string;
+}
 export const cosmeticDefs = cosmeticData as CosmeticDef[];
 export const COSMETIC_SLOTS: readonly CosmeticSlot[] = ['outfit', 'hat', 'satchel', 'umbrella', 'sled'];
 export const getCosmetic = (id: string | undefined): CosmeticDef | undefined => cosmeticDefs.find((c) => c.id === id);
+/** M24: a courier's milestone pieces, lowest level first. */
+export const milestonesOf = (courier: string): CosmeticDef[] => cosmeticDefs.filter((c) => c.milestone?.courier === courier).sort((a, b) => a.milestone!.level - b.milestone!.level);
 
 /** Gear from the courier supply (M13): permanent, adds to Perks like a Stamp. */
 export interface GearDef {

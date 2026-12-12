@@ -1,0 +1,13 @@
+[
+  { "id": "no_breakages", "name": "Steady Hands", "blurb": "Nothing broke all round.", "icon": "🫖", "rarity": 2, "test": "noBreakages" },
+  { "id": "every_target", "name": "Every Target Met", "blurb": "Met the town's target all five days.", "icon": "🎯", "rarity": 2, "test": "everyTarget" },
+  { "id": "clean_desk", "name": "Clean Desk", "blurb": "No mail left over at sunset, all round.", "icon": "🗂️", "rarity": 2, "test": "cleanDesk" },
+  { "id": "good_neighbour", "name": "Good Neighbour", "blurb": "Did three favours or more.", "icon": "🤝", "rarity": 1, "test": "goodNeighbour" },
+  { "id": "busy_bee", "name": "Busy Bee", "blurb": "Forty deliveries or more.", "icon": "🐝", "rarity": 1, "test": "busyBee" },
+  { "id": "full_purse", "name": "Full Purse", "blurb": "Finished with 100 coins or more.", "icon": "👛", "rarity": 1, "test": "fullPurse" },
+  { "id": "steady_goodwill", "name": "Town Favourite", "blurb": "Goodwill never went down.", "icon": "💛", "rarity": 3, "test": "steadyGoodwill" },
+  { "id": "packed_book", "name": "Packed Book", "blurb": "Ten Stamps or more in the book.", "icon": "📒", "rarity": 1, "test": "packedBook" },
+  { "id": "overachiever", "name": "Overachiever", "blurb": "Beat a day's target by half again.", "icon": "🚀", "rarity": 2, "test": "overachiever" },
+  { "id": "close_call", "name": "Close Call", "blurb": "Won the Festival by 5 Warmth or less.", "icon": "😅", "rarity": 3, "test": "closeCall" },
+  { "id": "high_climber", "name": "High Climber", "blurb": "Won at A10 or higher.", "icon": "🏔️", "rarity": 3, "test": "highClimber" }
+]

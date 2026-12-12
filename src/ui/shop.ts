@@ -1,4 +1,4 @@
-import { adoptPet, buyCosmetic, buyGear, equipCosmetic, petsAllowed, togglePet, RANK_NAMES, type PlayerSave } from '../save/save';
+import { adoptPet, buyCosmetic, buyGear, equipCosmetic, owns, petsAllowed, togglePet, RANK_NAMES, type PlayerSave } from '../save/save';
 import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, petDefs, shopDefs, type CosmeticSlot, type ShopId } from '../sim/content';
 
 const SLOT_NAMES: Record<CosmeticSlot, string> = { outfit: 'Coats', hat: 'Hats', satchel: 'Satchels', umbrella: 'Umbrellas', sled: 'Kick-sled paint' };
@@ -17,8 +17,8 @@ export function shopRows(shop: ShopId, save: PlayerSave): string {
   }).join('');
   if (shop === 'outfitter' || shop === 'chandlery') {
     const wear = COSMETIC_SLOTS.map((slot) => {
-      const items = cosmeticDefs.filter((c) => c.slot === slot && sells(c, 'outfitter')).map((c) => {
-        const owned = c.cost === 0 || save.cosmetics.owned.includes(c.id);
+      const items = cosmeticDefs.filter((c) => c.slot === slot && !c.milestone && sells(c, 'outfitter')).map((c) => {
+        const owned = owns(save, c.id);
         const worn = save.cosmetics.equipped[slot] === c.id;
         const sw = c.colors.map((h) => `<i class="sw" style="background:${h}"></i>`).join('');
         const btn = owned ? `<button class="btn tiny${worn ? ' on' : ''}" data-act="wear:${c.id}">${worn ? 'Wearing' : 'Wear'}</button>` : coin(c.cost, c.id);
