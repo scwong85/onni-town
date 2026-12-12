@@ -559,6 +559,10 @@ body.touch #settings-panel .tab { min-height:40px; padding:8px 12px; }
 #deliveries .row .num { font:700 11px var(--display); width:16px; height:16px; border-radius:50%; background:var(--tint); color:#fff; display:inline-flex; align-items:center; justify-content:center; flex:none; }
 #edge-arrows .edge b { position:absolute; left:0; right:0; top:2px; font:700 11px/24px var(--display); color:#fff; text-shadow:0 0 2px #000; }
 .screen > .card, #settings-panel, #deliveries, #purse, #prompt, #round-bar { zoom:var(--ui-scale, 1); }
+.turf-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.85em; }
+.turf-badge.turf { background: color-mix(in srgb, var(--courier, #e8a33d) 22%, transparent); }
+.turf-badge.tough { background: rgba(120, 90, 200, 0.18); }
+.tmr-turf { display: block; margin: 4px 0; }
 `;
 
 export function injectStyles(): void {

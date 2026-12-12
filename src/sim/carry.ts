@@ -115,6 +115,9 @@ export function movementMods(
   const cart = Boolean(held?.cart);
   const snow = env.snow || (env.snowZones ?? []).some((z) => inZone(z, self.pos));
   const gust = perks.canGust >= 1 && !heavy && (feats.gusts ?? []).some((z) => inZone(z, self.pos));
+  // M24 Lantern Market: the strings over the square and the street catch a glider (Soar over the roofs still flies).
+  const soaring = perks.soar >= 1 && perks.canGlide >= 1 && overRoof(self.pos, feats);
+  if (!soaring && (env.noGlideZones ?? []).some((z) => inZone(z, self.pos))) noGlide = true;
   const mods: MoveMods = {
     ...NO_MODS, speedMul, noGlide, jumpSpeed: cart ? 0 : jumpSpeed * perks.jump, tether,
     glideSpeed: MOVEMENT.glideSpeed * perks.glideSpeed, glideFall: MOVEMENT.glideFall * perks.glideFall,
@@ -131,7 +134,7 @@ export function movementMods(
   };
   // Shoulder Charge (M18 Bruno): crowds part for him.
   if (seconds !== undefined && !perks.shoulder) {
-    const c = crowdPush(self.pos, seconds, people);
+    const c = crowdPush(self.pos, seconds, people, env.market === true);
     mods.push = { x: c.x, z: c.z };
     mods.solid = c.normals;
   }

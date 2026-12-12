@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BRIDGE_WORKS, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
+import { BRIDGE_WORKS, LANTERN_STALLS, LANTERN_ZONES, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
 import { shopDefs } from '../sim/content';
 import { BREAKABLE_PROPS, level, RAM_PROPS } from '../sim/level';
 import town from '../data/town.json';
@@ -222,7 +222,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       root.remove(day);
       day = new THREE.Group();
       root.add(day);
-      for (const id of [...breakObjs.keys()]) if (id.startsWith('market:') || id.startsWith('bridge:')) breakObjs.delete(id);
+      for (const id of [...breakObjs.keys()]) if (id.startsWith('market:') || id.startsWith('lmarket:') || id.startsWith('bridge:')) breakObjs.delete(id);
       const restored = plan?.restored.includes('cafe') ?? false;
       boarded.visible = !restored;
       cafe.visible = restored;
@@ -288,6 +288,40 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       if (plan.event === 'market') {
         MARKET_STALLS.forEach(([x, z], i) => { const o = place('stall', x, 0, z, z > 30 ? 180 : 0, day); if (o) breakObjs.set(`market:${i}`, o); });
         for (const [x, z] of [[-9, 28], [9, 28], [0, 22], [0, 36]] as const) place('bunting', x, 3.4, z, x === 0 ? 0 : 90, day);
+      }
+      if (plan.event === 'lantern_market') {
+        // M24: the Lantern Market's stalls (Bruno breaks them like the market's), and strings of lanterns across each
+        // zone where gliding is capped (the sim's no-glide zones).
+        LANTERN_STALLS.forEach(([x, z, rot], i) => { const o = place('stall', x, 0, z, rot, day); if (o) breakObjs.set(`lmarket:${i}`, o); });
+        const ball = new THREE.SphereGeometry(0.22, 8, 6);
+        const reds = new THREE.MeshBasicMaterial({ color: '#ff5a3c' }), golds = new THREE.MeshBasicMaterial({ color: '#ffc547' });
+        const ropeMat = kit.variant('#5a3a2a');
+        for (const zn of LANTERN_ZONES) {
+          const [cx, , cz] = zn.pos, [sx, sy, sz] = zn.size;
+          // Strings run across the short side, every 3 m along the long one.
+          const alongX = sx >= sz, len = alongX ? sx : sz, span = alongX ? sz : sx;
+          const y = Math.min(4.6, sy - 0.6);
+          const rows = Math.max(1, Math.floor(len / 3));
+          const per = Math.max(2, Math.floor(span / 1.4));
+          const red = new THREE.InstancedMesh(ball, reds, rows * per), gold = new THREE.InstancedMesh(ball, golds, rows * per);
+          const m = new THREE.Matrix4();
+          let nr = 0, ng = 0;
+          for (let r = 0; r < rows; r++) {
+            const a = -len / 2 + (r + 0.5) * (len / rows);
+            const rope = new THREE.Mesh(new THREE.BoxGeometry(alongX ? 0.04 : span, 0.04, alongX ? span : 0.04), ropeMat);
+            rope.position.set(cx + (alongX ? a : 0), y + 0.25, cz + (alongX ? 0 : a));
+            day.add(rope);
+            for (let j = 0; j < per; j++) {
+              const b = -span / 2 + (j + 0.5) * (span / per);
+              const sag = -0.5 * (1 - (2 * b / span) ** 2);
+              m.makeTranslation(cx + (alongX ? a : b), y + sag, cz + (alongX ? b : a));
+              if ((r + j) % 2) gold.setMatrixAt(ng++, m); else red.setMatrixAt(nr++, m);
+            }
+          }
+          red.count = nr; gold.count = ng;
+          day.add(red, gold);
+        }
+        for (const [x, z] of [[-9, 28], [9, 28], [0, -76]] as const) place('bunting', x, 3.4, z, x === 0 ? 0 : 90, day);
       }
       if (plan.event === 'bridge') {
         BRIDGE_WORKS.forEach((z, i) => { const o = place('barrier', 42, 0, z, 0, day); if (o) breakObjs.set(`bridge:${i}`, o); });

@@ -17,7 +17,7 @@ import type { RoundLogEntry } from '../save/types';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import {
   answerEvent, buy, chooseCard, convert, removalReverts, eventChoices, getCard, openShop, overSlots, PRICES, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf, BOOK, finalScore, outOfReach, runPerks, ghostOffers, upgradableIn,
-  courierDefs, courierTheme, runPets, tradeable, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
+  courierDefs, courierTheme, runPets, tradeable, turfOf, TURF, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
 import { bookCount, bookPages, comboDefs, combosIn, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
@@ -52,6 +52,14 @@ function cardLine(c: DayCard | FestivalDef): string {
   if (c.tipMul) bits.push(`tips ×${c.tipMul}`);
   if ('reward' in c && c.reward) bits.push(`+${c.reward}&nbsp;${COIN} if you meet the target`);
   return bits.filter(Boolean).join(' · ');
+}
+/** M24: "Bruno's turf" or "Tough for Siri" on a card, for the run's courier (empty when neither). */
+export function turfBadge(c: DayCard | FestivalDef, courier: string, long = false): string {
+  const t = turfOf(c as DayCard, courier);
+  if (!t) return '';
+  const who = esc(courierTheme(courier).name);
+  if (t === 'turf') return `<span class="turf-badge turf">★ ${who}'s turf${long ? ` <span class="muted">· tips ×${TURF.tipMul}</span>` : ''}</span>`;
+  return `<span class="turf-badge tough">⚑ Tough for ${who}${long ? ` <span class="muted">· reward ×${TURF.toughReward}</span>` : ''}</span>`;
 }
 const DISTRICTS: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island', fogpoint: 'Fog Point' };
 const districtName = (id: string) => DISTRICTS[id] ?? id;
@@ -318,7 +326,10 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
     blocked.length ? `<p id="brief-reach">No mail today for ${blocked.map((d) => (d === 'cliffs' ? 'the lighthouse cliffs (needs a double jump)' : 'the Island (needs the gale dash or the ferry pier)')).join(' or ')}.</p>` : '',
     run.options.goodwill && run.goodwill <= 2 ? `<p id="brief-low-gw">Goodwill is low (${run.goodwill}). If it runs out, the town sends you on holiday and the round ends.</p>` : '',
   ].filter(Boolean).join('');
+  const turf = turfOf(c as DayCard, run.courier);
+  const tip = turf === 'tough' ? (c as DayCard) : undefined;
   const good = [
+    turf ? `<p class="good" id="brief-turf">${turfBadge(c, run.courier, true)}${tip?.tipText ? ` <span class="muted" id="brief-tip">A local's tip: ${esc(tip.tipText)}${tip.tipSnack && run.tipped === run.day && run.snacks.includes(tip.tipSnack) ? ` (and a ${esc(getSnack(tip.tipSnack)?.name ?? tip.tipSnack)} for your pocket)` : ''}</span>` : ''}</p>` : '',
     R.challenge ? `<p class="good" id="brief-challenge">⭐ <b>Challenge today:</b> ${esc(courierTheme(R.challenge).challenge.goal)} <span class="muted">It arrives during the day. Do it for a pick of ${esc(courierTheme(R.challenge).name)}'s own Stamps.</span></p>` : '',
     run.promise ? '<p class="good" id="brief-promise">✉ The chain letter: deliver three in a row today for a pick of rare Stamps.</p>' : '',
     // M21: a favour that is sure to come today.
@@ -561,7 +572,8 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
           <button class="btn tiny bc-remove" id="remove-${domId(b.id)}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)}&nbsp;${COIN}`}${back ? ' · back to generalist' : ''}</button></div></div>`;
     }).join('');
     // UX PR 3: tomorrow's card is chosen in its own dialog; the header shows the choice so far.
-    const tomorrowName = esc(getCard(run.nextCards ? run.card : run.festival).name);
+    const tomorrowCard = getCard(run.nextCards ? run.card : run.festival);
+    const tomorrowName = esc(tomorrowCard.name) + (turfOf(tomorrowCard as DayCard, run.courier) === 'turf' ? ' ★' : turfOf(tomorrowCard as DayCard, run.courier) === 'tough' ? ' ⚑' : '');
     root.innerHTML = `<div class="card wide shop2" data-tab="${tab}">
       <div class="shop-head"><h2>The post office shop</h2>
         <div class="shop-pills"><span class="pill" id="shop-coins">${run.coins}&nbsp;${COIN}</span>${run.options.goodwill ? `<span class="pill">${hearts(run.goodwill)}</span>` : ''}<span class="pill" id="shop-pockets">${pocketsLine(run.snacks)}</span><span class="pill muted">before day ${run.day}</span>
@@ -637,8 +649,9 @@ export function showTomorrow(run: RunState, onChoose: (i: 0 | 1) => void, onGo: 
   box.className = 'tmr';
   const next = run.nextCards;
   const cardHtml = (c: DayCard | FestivalDef, id: string, on: boolean) => {
+    const tb = turfBadge(c, run.courier, true);
     const bits = [WEATHER_INFO[c.weather].name, c.event !== 'none' ? EVENT_INFO[c.event].name : ''].filter(Boolean).join(' · ');
-    return `<b class="tmr-name">${esc(c.name)}</b><p>${esc(c.blurb)}</p>
+    return `<b class="tmr-name">${esc(c.name)}</b>${tb ? `<span class="tmr-turf">${tb}</span>` : ''}<p>${esc(c.blurb)}</p>
       <dl><dt>Weather</dt><dd>${bits || '—'}</dd><dt>Districts</dt><dd>${c.focus.map(districtName).join(' & ') || 'all of town'}</dd>
       ${c.tipMul ? `<dt>Tips</dt><dd>×${c.tipMul}</dd>` : ''}${'reward' in c && c.reward ? `<dt>Reward</dt><dd>+${c.reward}&nbsp;${COIN} if you meet the target</dd>` : ''}</dl>
       ${on ? '<span class="tmr-on">✓ Chosen</span>' : ''}<span hidden>${id}</span>`;

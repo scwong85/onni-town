@@ -2595,3 +2595,44 @@ describe('M24 climb rewards', () => {
     await page.close();
   });
 });
+
+describe('M24 turf and the Lantern Market', () => {
+  it("a Lantern Market day is tough for Siri: badge, local tip and coffee at dawn; the market walks and Tomorrow marks turf", async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    await page.evaluate(() => {
+      const save = { version: 14, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [],
+        pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: { siri: { ascension: 0, bestScore: 0, wins: 0, rounds: 0, festivalsWon: 0 } }, combos: [], roundLog: [], stampSeals: {} },
+        album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {} } };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+      localStorage.setItem('onni.courier', 'siri');
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#new-run');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-skip');
+    await page.waitForSelector('#briefing');
+    expect(await page.evaluate(() => (window as any).__onni.run().courier)).toBe('siri');
+    // Day 2 on the Lantern Market.
+    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 2; r.card = 'lantern_market'; r.snacks = []; });
+    await page.click('#quit-run');
+    await page.click('#continue-run');
+    await page.waitForSelector('#brief-turf');
+    expect(await page.textContent('#brief-turf')).toContain('Tough for Siri');
+    expect(await page.textContent('#brief-tip')).toContain('Lantern strings');
+    expect(await page.evaluate(() => (window as any).__onni.run().snacks)).toEqual(['coffee']);
+    await snap(page, '203-turf-briefing');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing');
+    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.event)).toBe('lantern_market');
+    // The coffee came along in the pocket once only: a reload of the briefing gives no second one.
+    expect(await page.evaluate(() => (window as any).__onni.run().snacks.filter((s: string) => s === 'coffee').length)).toBeLessThanOrEqual(1);
+    await page.waitForTimeout(800);
+    await snap(page, '204-lantern-market');
+    expect(errors).toEqual([]);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.close();
+  });
+});

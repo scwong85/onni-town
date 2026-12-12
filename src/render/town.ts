@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import town from '../data/town.json';
 import dressingData from '../data/dressing.json';
 import { level } from '../sim/level';
-import { crowdAt, crowdDefs } from '../sim/crowd';
+import { allCrowdDefs, crowdAt, crowdCount } from '../sim/crowd';
 import type { EyeStyle, HairStyle, MouthStyle } from './face';
 import type { Assets } from './assets';
 import { Character } from './character';
@@ -209,7 +209,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
   const hisHair: HairStyle[] = ['short', 'crop', 'swept', 'spiky', 'bald', 'curly'];
   const eyes: EyeStyle[] = ['round', 'smile', 'wide', 'narrow', 'dot', 'sleepy'];
   const mouths: MouthStyle[] = ['smile', 'grin', 'flat', 'smirk', 'cat', 'o'];
-  const villagers = crowdDefs.map((d, i) => {
+  const villagers = allCrowdDefs.map((d, i) => {
     // Every passer-by looks different: alternate women and men, then vary hair, face and build by index.
     const f = i % 2 === 0;
     const c = new Character(kit, assets, {
@@ -249,7 +249,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
       waterUniforms.uSun.value.copy(color);
       waterUniforms.uGlint.value = strength;
     },
-    update(dt: number, focus: THREE.Vector3, glow: number, style: import('./styles').StyleDef, simSeconds?: number) {
+    update(dt: number, focus: THREE.Vector3, glow: number, style: import('./styles').StyleDef, simSeconds?: number, market = false) {
       t += dt;
       waterUniforms.uTime.value = t;
       for (const b of boats) {
@@ -298,7 +298,10 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
         pMat.size = fire ? 0.22 : 0.2;
       }
       // villagers: positions come from the sim's clock (Secret parcels care who is watching)
+      // M24: the Lantern Market's extra walkers (and its dragon parade) only on a market day.
+      const live = crowdCount(market);
       villagers.forEach((v, i) => {
+        if (i >= live) { v.c.setDetail(0); return; }
         const c = crowdAt(i, simSeconds ?? t);
         let dy = c.yaw - v.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); v.yaw += dy * Math.min(1, dt * 8);
         const d = Math.hypot(c.x - focus.x, c.z - focus.z);
