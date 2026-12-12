@@ -30,14 +30,13 @@ Sound effects (jingles, the stamp, coin ticks, the chain's "aww", the recipients
 
 Background music (M16), in `src/assets/music/`, re-encoded to Ogg Vorbis (stereo, 44.1 kHz) with no other change. Sources and the reasoning are in `docs/music.md`.
 
-2026-12-11: seven of the nine tracks were replaced by custom tracks supplied by the project owner (converted from MP3 to Ogg Vorbis q4, 44.1 kHz stereo, metadata stripped, no other change). `title.ogg` and `snow.ogg` are still the M16 tracks.
+2026-12-11: seven of the nine tracks were replaced by custom tracks supplied by the project owner (converted from MP3 to Ogg Vorbis q4, 44.1 kHz stereo, metadata stripped, no other change). `snow.ogg` is still the M16 track. Since 2026-12-12 the title screen plays `golden.ogg` too, and the M16 `title.ogg` (Grieg) is gone.
 
 | File | Track | Author | Licence |
 |---|---|---|---|
-| `title.ogg` | [*Morning Mood*](https://commons.wikimedia.org/wiki/File:Musopen_-_Morning.ogg) (Grieg, *Peer Gynt*), Musopen Symphony Orchestra | Edvard Grieg; Musopen | Public domain (composition and recording, per Wikimedia Commons) |
 | `town.ogg` | Town day (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
 | `busy.ogg` | Afternoon (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
-| `golden.ogg` | Golden hour (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
+| `golden.ogg` | Golden hour (custom track for Onni town; also the title screen) | Project owner | Supplied by the project owner (2026-12-11) |
 | `festival.ogg` | Festival (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
 | `shop.ogg` | Shop (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
 | `fogpoint.ogg` | Fog (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |

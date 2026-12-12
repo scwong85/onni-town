@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-12 — The title plays the owner's Golden hour
+- The title screen now plays your custom Golden hour track instead of Grieg's *Morning Mood*. It's shared, not copied, and the old `title.ogg` (1.9 MB) is removed.
+
 ## 2026-12-12 — Tips: the tier fix and the bot read-out
 - **The bug:** taking `heavy` out of the tier (PR #70) also changed which parcels each day draws. Days pick mail by tier, so heavy mail fell to tier 1: it crowded the easy early days and nearly vanished from A3 up. Wilma (no heavy in hand) jumped to 72% at A5 (97% as a Dispatcher), and Bruno fell to 39% at A0.
 - **The fix:** `tierOf` is back as it was and still picks the day's mail. The tip pays at `tipTierOf`: the tier less the step heavy gave it, so weight isn't paid twice.
