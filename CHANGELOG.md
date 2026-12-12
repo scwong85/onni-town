@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-12 — A5: the Commissions board (save v15)
+- **Commissions** (`commissions.json`, `sim/commissions.ts`): 16 one-off jobs, two for each courier and six for any courier. Each has a minimum Ascension level.
+  - Examples: "Meet the target on the Lantern Market as Siri, A3+"; "Win the Lantern Festival as Bruno, A4+"; "Meet the target on two tough days in one round, A5+"; "Win a round with every courier".
+  - They are checked when a round ends, from the finished run alone: a day card met, a Festival won, tough days met, a round badge, or every courier won.
+  - Each pays once in post stamps (15–50). Three also give a wardrobe piece that is earned, never sold: the Lantern-gold satchel, the Storm umbrella and the Postmaster's cap.
+- **The board:**
+  - A **Commissions** button on the title, with a done count, opens a new Album tab. It lists the general jobs, then each courier's, as ✓ done, open, or 🔒 "Reach A4 with Bruno".
+  - The round end names each commission done and what it paid.
+  - The wardrobe shows commission pieces locked ("Commission: Dragon Bearer").
+- **Save v15:** `meta.commissions`; the migration starts it empty.
+- Tests: `tests/a5-commissions.test.ts`; e2e: the board's states and the locked piece, and a v14 save loading as v15. Plan: `docs/plans/A5-commissions.md`.
+
 ## 2026-12-12 — A4 PR 2: the Midwinter Ice Fair
 - **Midwinter Ice Fair** (new Festival, opens at **A10**): a snow day on the frozen canal. It brings the Ice Fair's skaters and thin ice, with only its own mail. Target 60, bonus +35.
   - Six new festival-only parcels with models:

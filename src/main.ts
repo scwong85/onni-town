@@ -430,11 +430,11 @@ async function boot() {
     show(showTitle({
       save, onNew: newRunScreen, onSettings: settings.toggle,
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
-      onAlbum: () => {
+      onAlbum: (tab) => {
         let shots: Record<string, string> = {}, portraits: Record<string, string> = {};
         try { shots = renderer.parcelShots(); } catch (err) { console.warn('parcel pictures', err); }
         try { portraits = renderer.portraits(); } catch (err) { console.warn('courier portraits', err); }
-        show(showAlbum(save, toTitle, { shots, portraits }), 'title');
+        show(showAlbum(save, toTitle, { shots, portraits, ...(tab ? { tab } : {}) }), 'title');
       },
       courier: run?.courier ?? localStorage.getItem('onni.courier') ?? 'ronja',
       ...(run ? { onContinue: resumeRun } : {}),

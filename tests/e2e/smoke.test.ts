@@ -2435,7 +2435,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(14);
+    expect(saved.version).toBe(15);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2567,7 +2567,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(14);
+    expect(s.version).toBe(15);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -2783,6 +2783,44 @@ describe('A4 the Midwinter Ice Fair', () => {
     expect(day.parcels.every((id: string) => own.includes(id))).toBe(true);
     await page.waitForTimeout(800);
     await snap(page, '208-midwinter');
+    expect(errors).toEqual([]);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.close();
+  });
+});
+
+describe('A5 the Commissions board', () => {
+  it('the title opens the board: done, open and locked jobs; a commission piece is locked in the wardrobe', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    await page.evaluate(() => {
+      // A v14 save: it migrates to v15 with these commissions kept as none, then one is marked done below.
+      const save = { version: 14, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [],
+        pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 3 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: { bruno: { ascension: 3, bestScore: 0, wins: 3, rounds: 3, festivalsWon: 3 } }, combos: [], roundLog: [], stampSeals: {} },
+        album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {} } };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+      localStorage.setItem('onni.courier', 'bruno');
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    const s = await page.evaluate(() => (window as any).__onni.save());
+    expect(s.version).toBe(15);
+    expect(s.meta.commissions).toEqual([]);
+    // Mark one done (v15 shape) and reload.
+    await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    expect(await page.textContent('#board-btn')).toContain('1 /');
+    await page.click('#board-btn');
+    await page.waitForSelector('[data-album-tab="commissions"]');
+    expect(await page.getAttribute('[data-commission="close_call"]', 'class')).toContain('done');
+    expect(await page.getAttribute('[data-commission="bruno_market"]', 'class')).toContain('open');
+    expect(await page.textContent('[data-commission="bruno_lantern"]')).toContain('Reach A4 with Bruno');
+    await snap(page, '209-commissions');
+    await page.click('#album-close');
+    await page.click('#wardrobe-btn');
+    await page.waitForSelector('#wr-next');
+    expect(await page.textContent('#ms-satchel_lantern')).toContain('Commission: Dragon Bearer');
     expect(errors).toEqual([]);
     await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
     await page.close();

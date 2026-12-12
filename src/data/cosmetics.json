@@ -553,5 +553,38 @@
   ],
   "festival": "midwinter",
   "model": "hat_beanie"
+ },
+ {
+  "id": "hat_postmaster",
+  "slot": "hat",
+  "name": "Postmaster's cap",
+  "cost": 0,
+  "colors": [
+   "#2f4f7f",
+   "#e0b040"
+  ],
+  "commission": "every_courier",
+  "model": "cap"
+ },
+ {
+  "id": "umbrella_storm",
+  "slot": "umbrella",
+  "name": "Storm umbrella",
+  "cost": 0,
+  "colors": [
+   "#3a4a5a",
+   "#ffd166"
+  ],
+  "commission": "tough_two"
+ },
+ {
+  "id": "satchel_lantern",
+  "slot": "satchel",
+  "name": "Lantern-gold satchel",
+  "cost": 0,
+  "colors": [
+   "#e0a030"
+  ],
+  "commission": "bruno_lantern"
  }
 ]
