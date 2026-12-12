@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 26; // M23c: Bulldozer's Ram and Road Works' strips
+export const PROTOCOL_VERSION = 27; // play test after A7: 32-bit input buttons (AWAY: a menu is open)
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -318,7 +318,7 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
   return { tick, day, ended, players, parcels, pets, broken, ...(strips.length ? { strips } : {}) };
 }
 
-const INPUT_BYTES = 12;
+const INPUT_BYTES = 14;
 
 /** Pack the most recent frames (oldest first). `tick` carries the frame's sequence number. */
 export function encodeInputs(frames: readonly InputFrame[]): ArrayBuffer {
@@ -331,8 +331,8 @@ export function encodeInputs(frames: readonly InputFrame[]): ArrayBuffer {
     v.setUint32(o, f.tick);
     v.setInt16(o + 4, Math.round(Math.max(-1, Math.min(1, f.moveX)) * 32767));
     v.setInt16(o + 6, Math.round(Math.max(-1, Math.min(1, f.moveZ)) * 32767));
-    v.setUint16(o + 8, f.buttons & 0xffff);
-    v.setUint16(o + 10, f.target === undefined ? 0 : Math.min(0xffff, f.target + 1));
+    v.setUint32(o + 8, f.buttons >>> 0);
+    v.setUint16(o + 12, f.target === undefined ? 0 : Math.min(0xffff, f.target + 1));
   });
   return buf;
 }
@@ -344,8 +344,8 @@ export function decodeInputs(buf: ArrayBuffer): InputFrame[] {
   const out: InputFrame[] = [];
   for (let i = 0; i < n; i++) {
     const o = 2 + i * INPUT_BYTES;
-    const target = v.getUint16(o + 10);
-    out.push({ tick: v.getUint32(o), moveX: v.getInt16(o + 4) / 32767, moveZ: v.getInt16(o + 6) / 32767, buttons: v.getUint16(o + 8), ...(target ? { target: target - 1 } : {}) });
+    const target = v.getUint16(o + 12);
+    out.push({ tick: v.getUint32(o), moveX: v.getInt16(o + 4) / 32767, moveZ: v.getInt16(o + 6) / 32767, buttons: v.getUint32(o + 8), ...(target ? { target: target - 1 } : {}) });
   }
   return out;
 }

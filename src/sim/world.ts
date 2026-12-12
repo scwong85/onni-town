@@ -161,6 +161,8 @@ export interface PetState {
   job?: string;
   /** Seconds it has been held up by a wall (play test after M24): out alone, past `PET_STUCK` it slips by. */
   stuck?: number;
+  /** Which way it last turned to get round something (1 or -1; play test after A7). */
+  detour?: number;
 }
 
 /** Plain data the renderer and UI read. No engine objects. Events are append-only. */
@@ -489,6 +491,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const throwReleased = p.throwPrev && !throwHeld;
     p.throwPrev = throwHeld;
     p.buttonsPrev = raw.buttons;
+    p.away = isDown(raw, Button.AWAY);
     p.interactBuf = interact ? CATCH_BUFFER : Math.max(0, p.interactBuf - dt);
 
     const choosing = awaitingReply(p);
@@ -850,10 +853,13 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
  * Solo, and the courier is in a dialogue, or (M23) a Stamp pick or a subclass offer is open: the clock, the town and
  * the mail all wait (co-op keeps running; the chooser is on a break instead).
  */
-export const dialoguePause = (s: { plan?: { round?: unknown } | null; players: readonly { active: boolean; scene: unknown; drafts?: readonly unknown[]; board?: boolean }[] }): boolean => {
+export const dialoguePause = (s: { plan?: { round?: unknown } | null; players: readonly { active: boolean; scene: unknown; drafts?: readonly unknown[]; board?: boolean; away?: boolean }[] }): boolean => {
   const active = s.players.filter((p) => p.active);
-  // M23c: the Dispatch board waits too.
-  return active.length === 1 && (active[0]!.scene !== null || Boolean(active[0]!.board) || Boolean(s.plan?.round && (active[0]!.drafts?.length ?? 0) > 0));
+  // M23c: the Dispatch board waits too. Play test after A7: so does a menu (settings, map, quest log, a shop), and in
+  // co-op the day waits once every courier is in a dialogue or a menu.
+  const held = (p: (typeof active)[number]) => p.scene !== null || Boolean(p.board) || Boolean(p.away);
+  if (active.length === 1) return held(active[0]!) || Boolean(s.plan?.round && (active[0]!.drafts?.length ?? 0) > 0);
+  return active.length > 1 && active.every(held);
 };
 /**
  * M23: in a round, a courier with a pick or an offer open stands still; in co-op their chain and parcels wait for
@@ -1500,27 +1506,54 @@ const PET = { follow: 1.6, grab: 0.8, catchReach: 1.7, catchHeight: 2.6, step: 0
  */
 /**
  * A pet's walk for this tick: across by its velocity, and down (or a step up) onto what is under it. Walls, props
- * and stalls stop it (play test after M24: pets ran through them) and it slides along them. A pet held up for
- * `PET_STUCK` seconds slips past instead (`alone`: on an errand, with no courier to hop back to), so errands never
- * stall behind a house; one at heel comes back to its courier when lost, as before.
+ * and stalls stop it (play test after M24: pets ran through them) and it slides along them or turns to feel its
+ * way round. Water, open sea and deep drops stop it too (play test after A7). One held up too long is dealt with by
+ * its caller: at heel it hops back to its courier; on an errand it bounds on (`boundPet`).
  */
-function stepPet(level: Level, pet: PetState, dt: number, step: number = PET.step, broken: Readonly<Record<string, number>> = {}, alone = false): Vec3 {
-  let x = pet.pos.x + pet.vel.x * dt, z = pet.pos.z + pet.vel.z * dt;
-  const want = Math.hypot(x - pet.pos.x, z - pet.pos.z);
-  if (want > 1e-4 && !(alone && (pet.stuck ?? 0) >= PET_STUCK) && petBlocked(level, x, z, pet.pos.y, step, broken)) {
-    if (!petBlocked(level, x, pet.pos.z, pet.pos.y, step, broken)) z = pet.pos.z;
-    else if (!petBlocked(level, pet.pos.x, z, pet.pos.y, step, broken)) x = pet.pos.x;
-    else { x = pet.pos.x; z = pet.pos.z; }
+function stepPet(level: Level, pet: PetState, dt: number, step: number = PET.step, broken: Readonly<Record<string, number>> = {}, _alone = false): Vec3 {
+  const vx = pet.vel.x * dt, vz = pet.vel.z * dt;
+  const want = Math.hypot(vx, vz);
+  let x = pet.pos.x + vx, z = pet.pos.z + vz;
+  if (want > 1e-4 && petBlocked(level, x, z, pet.pos.y, step, broken)) {
+    // Slide along the wall, or else (play test after A7) feel round it: try turning 45°, 90°, 135°, keeping to the
+    // side that worked last (the other only at a dead end), rather than slipping through walls, water or terrain.
+    // (A slide only counts along an axis it is really moving on: head-on, sliding sideways would just stand still.)
+    if (Math.abs(vx) > want * 0.3 && !petBlocked(level, x, pet.pos.z, pet.pos.y, step, broken)) z = pet.pos.z;
+    else if (Math.abs(vz) > want * 0.3 && !petBlocked(level, pet.pos.x, z, pet.pos.y, step, broken)) x = pet.pos.x;
+    else {
+      x = pet.pos.x; z = pet.pos.z;
+      const side = pet.detour ?? 1;
+      for (const turn of [45, 90, 135, -45, -90, -135]) { // its own side first: it follows the wall round
+        const a = (turn * side * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a);
+        const nx = pet.pos.x + vx * c - vz * sn, nz = pet.pos.z + vx * sn + vz * c;
+        if (!petBlocked(level, nx, nz, pet.pos.y, step, broken)) { x = nx; z = nz; pet.detour = Math.sign(turn) * side; break; }
+      }
+    }
   }
-  // Held up: it made less than a third of the way it wanted.
-  const held = want > 1e-4 && Math.hypot(x - pet.pos.x, z - pet.pos.z) < want / 3;
+  // Held up: it made less than a third of the way it wanted (or only got round by turning back).
+  const made = (x - pet.pos.x) * vx + (z - pet.pos.z) * vz;
+  const held = want > 1e-4 && made < (want * want) / 3;
   pet.stuck = held ? (pet.stuck ?? 0) + dt : Math.max(0, (pet.stuck ?? 0) - dt * 0.5);
-  if (!pet.stuck) delete pet.stuck;
+  if (!pet.stuck) { delete pet.stuck; delete pet.detour; }
   const ground = petGroundY(level, x, z, pet.pos.y, step);
   return { x, y: pet.pos.y + (ground - pet.pos.y) * Math.min(1, dt * 10), z };
 }
-/** Seconds a pet out alone may be held up by a wall before it slips past. */
+/**
+ * Seconds a pet may be held up before it gives up on the way it is going: one at heel hops back to its courier
+ * (after twice this), one out alone bounds to where it was going (after three times this, play test after A7).
+ */
 export const PET_STUCK = 1;
+/** A pet won't step off a drop deeper than this (into the canal, off a terrace); it finds another way. */
+export const PET_DROP = 1.3;
+/** An errand pet held up this long bounds to where it was going (there is always a way round, given time). */
+export const PET_BOUND = PET_STUCK * 3;
+/** Bound a pet out alone that has been held up too long to (x, z) near its goal, on the ground. */
+function boundPet(world: World, pet: PetState, at: { x: number; y: number; z: number }): void {
+  if ((pet.stuck ?? 0) < PET_BOUND) return;
+  if (petFloor(world.level, at.x, at.z, at.y + 0.5) === -Infinity) return; // never into the sea: it waits
+  pet.pos = { x: at.x, y: petGroundY(world.level, at.x, at.z, at.y + 0.5, PET.step), z: at.z };
+  delete pet.stuck; delete pet.detour;
+}
 /** A pet's half-width, and the height of its body above its feet. */
 const PET_BODY = { radius: 0.3, height: 0.6 } as const;
 /** Whether a pet at (x, z), feet at `y`, would stand inside something too tall to step onto (a wall, a stall, a tree). */
@@ -1534,7 +1567,24 @@ export function petBlocked(level: Level, x: number, z: number, y: number, step: 
     if (bottom >= y + PET_BODY.height) continue; // overhead: an arch, a roof it walks under
     return true;
   }
+  // Play test after A7: nothing to stand on (open water, the sea), a floor under the canal's surface, or a drop
+  // too deep to jump down: not that way.
+  const floor = petFloor(level, x, z, y + step);
+  if (floor === -Infinity || floor < y - PET_DROP) return true;
+  const w = level.water;
+  if (w && Math.abs(x - w.pos[0]) < w.size[0] / 2 && Math.abs(z - w.pos[2]) < w.size[2] / 2 && floor < w.pos[1] + w.size[1] / 2) return true;
   return false;
+}
+/** The highest solid top under (x, z) at or below `maxY`, or -Infinity if there is none. */
+function petFloor(level: Level, x: number, z: number, maxY: number): number {
+  let y = -Infinity;
+  for (const b of level.boxes) {
+    if (b.visual) continue;
+    if (Math.abs(x - b.pos[0]) >= b.size[0] / 2 || Math.abs(z - b.pos[2]) >= b.size[2] / 2) continue;
+    const top = b.pos[1] + b.size[1] / 2;
+    if (top <= maxY && top > y) y = top;
+  }
+  return y;
 }
 export function petGroundY(level: Level, x: number, z: number, fromY: number, step: number = PET.step): number {
   let y = -Infinity;
@@ -1593,6 +1643,8 @@ const PARCEL_HANDOVER = 1.4;
  * A pet trots after its courier. The cat fetches parcels they threw that nobody caught; the pelican catches
  * parcels they throw near it (M13). Pets with something to carry keep it until it is delivered.
  */
+/** A spot just in front of `at`, on the side `from` is on (where a bounding pet lands). */
+const near = (at: { x: number; y: number; z: number }, from: Vec3) => { const dx = from.x - at.x, dz = from.z - at.z, d = Math.hypot(dx, dz) || 1; return { x: at.x + (dx / d) * 0.6, y: at.y, z: at.z + (dz / d) * 0.6 }; };
 function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void {
   const s = world.state;
   const owner = s.players[pet.owner];
@@ -1611,6 +1663,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE * club, Math.max(0, d - 0.6) / dt);
     pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
     pet.pos = stepPet(world.level, pet, dt, PET.step, world.state.broken, true);
+    boundPet(world, pet, near(at, pet.pos));
     if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
     if (d <= PARCEL_HANDOVER) {
       q.withSender = false; q.pet = true; q.petOf = owner.id; q.petSlot = pet.slot; q.groundTime = 0; q.takenAt = s.tick;
@@ -1629,6 +1682,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
       const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE * club, Math.max(0, d - 0.6) / dt);
       pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
       pet.pos = stepPet(world.level, pet, dt, PET.step, world.state.broken, true);
+      boundPet(world, pet, near(at, pet.pos));
       if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
       if (d <= PARCEL_HANDOVER) {
         deliver(world, owner, q, q.recipientId, now, 'pet');
@@ -1656,6 +1710,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     }
     pet.vel = { x: (dx / d) * speed, y: 0, z: (dz / d) * speed };
     pet.pos = stepPet(world.level, pet, dt, PET.step, world.state.broken, true);
+    boundPet(world, pet, near(f, pet.pos));
     pet.facing = Math.atan2(dx, dz);
     return;
   }
@@ -1715,15 +1770,26 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   const dx = tx - pet.pos.x, dz = tz - pet.pos.z, d = Math.hypot(dx, dz);
   // Line (M23c Shepherd): the herd keeps up anywhere, quicker, up steps, and never far behind.
   const line = owner.perks.formation >= 1 && owner.formation === 0 && pet.fetching < 0;
-  if (d > (line ? HERD.lineLost : 18) && pet.fetching < 0) { pet.pos = { x: tx, y: petGroundY(world.level, tx, tz, ty, line ? HERD.lineStep : PET.step), z: tz }; return; } // lost: hop back to heel
+  // Lost: hop back to heel, or to the courier's feet, if there is ground there (not while they glide over water).
+  const landing = (): Vec3 | null => {
+    if (!petBlocked(world.level, tx, tz, ty, PET.step, s.broken)) return { x: tx, y: ty, z: tz };
+    const f = feetOf(owner);
+    return petBlocked(world.level, f.x, f.z, f.y, PET.step, s.broken) ? null : f;
+  };
+  if (d > (line ? HERD.lineLost : 18) && pet.fetching < 0) {
+    const into = landing();
+    if (into) { pet.pos = { x: into.x, y: petGroundY(world.level, into.x, into.z, into.y, line ? HERD.lineStep : PET.step), z: into.z }; return; }
+  }
   const speed = Math.min(def.speed * owner.perks.petSpeed * (line ? 1 + (HERD.lineSpeed - 1) * owner.perks.formationBoost : 1), Math.max(0, d - stop) / dt);
   pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
   pet.pos = stepPet(world.level, pet, dt, line ? HERD.lineStep : PET.step, world.state.broken, pet.fetching >= 0);
+  // Fetching (out alone): held up too long, it bounds to the parcel.
+  if (pet.fetching >= 0) boundPet(world, pet, { x: tx, y: ty, z: tz });
   // Held up behind a wall at heel (a house between it and its courier): it hops back to heel, as when lost.
   if (pet.fetching < 0 && (pet.stuck ?? 0) >= PET_STUCK * 2) {
-    const into = petBlocked(world.level, tx, tz, ty, PET.step, s.broken) ? feetOf(owner) : { x: tx, y: ty, z: tz };
-    pet.pos = { x: into.x, y: petGroundY(world.level, into.x, into.z, into.y, line ? HERD.lineStep : PET.step), z: into.z };
-    delete pet.stuck;
+    const into = landing();
+    if (into) pet.pos = { x: into.x, y: petGroundY(world.level, into.x, into.z, into.y, line ? HERD.lineStep : PET.step), z: into.z };
+    delete pet.stuck; delete pet.detour;
     return;
   }
   if (speed > 0.2) pet.facing = Math.atan2(dx, dz);

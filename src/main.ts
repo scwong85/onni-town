@@ -33,7 +33,7 @@ import { Hud } from './ui/hud';
 import { showEvening, showMorning, showNotice, showResults, type MorningUi } from './ui/screens';
 import { injectStyles } from './ui/styles';
 import { showStampGallery } from './ui/stampart';
-import { installStampDetail } from './ui/stampdetail';
+import { closeStampDetail, installStampDetail } from './ui/stampdetail';
 import { buzz, installUiSounds, lastBuzz, setHaptics } from './ui/feel';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
@@ -124,6 +124,7 @@ async function boot() {
       // Everyone brings the pets they chose (M13), as many as their rank and harness allow.
       pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petLimit(p.profile.rank, perksFor([], p.profile.rank, p.profile.gear ?? []).petsAlong))
         .map((kind) => ({ owner: p.id, kind }))),
+      trophies: save.meta.trophies,
     });
   };
   const forecastFor = (n: number) => {
@@ -208,6 +209,8 @@ async function boot() {
     deliveries.cycle();
   });
   const padNav = new PadNav([
+    // Play test after A7: the Stamp pop-up sits over everything (the Album, the shop, a pick) and takes the pad first.
+    { root: () => document.getElementById('stamp-detail'), close: () => { closeStampDetail(); } },
     // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
     { root: () => document.getElementById('tomorrow'), close: () => document.getElementById('tmr-back')?.click() },
     // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).
@@ -233,9 +236,15 @@ async function boot() {
 
   // The sim is cheap (well under 1 ms a tick), so slow frames catch up: the day clock keeps real time down to
   // about 2 fps instead of slowing whenever rendering drops below 12 fps.
+  const menuOpen = () => settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen);
   let onTick: (() => void) | null = null; // dev/e2e probe: runs after every sim tick
   const loop = createFixedLoop(() => {
-    session.tick((t) => input.sample(t, renderer.follow.yawTarget));
+    session.tick((t) => {
+      // Play test after A7: with a menu open the courier waits (and in solo, the day): no movement or buttons reach
+      // the sim, only AWAY.
+      if (menuOpen()) { input.sample(t, renderer.follow.yawTarget); return { tick: t, moveX: 0, moveZ: 0, buttons: Button.AWAY }; }
+      return input.sample(t, renderer.follow.yawTarget);
+    });
     onTick?.();
   }, TICK_DT, Math.ceil(MAX_CATCH_UP / TICK_DT));
 
@@ -280,6 +289,7 @@ async function boot() {
       courierInfo: (id?: number) => renderer.courierInfo(id ?? session.localId),
       petInfo: () => renderer.petInfo(),
       decorInfo: () => renderer.decorInfo(),
+      trophyInfo: () => renderer.trophyInfo(),
       /** Streamed regions (M15): state per region and GPU memory. */
       regions: () => renderer.regions(),
       set onTick(f: (() => void) | null) { onTick = f; },
@@ -481,7 +491,7 @@ async function boot() {
     saveRun(); // the dawn: leaving mid-day replays this day from here
     unlockAudio();
     hud.setPurse(r.coins);
-    await host!.nextDay(planDay(roundPlanOptions(r, save.town.restored)), roundLength);
+    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies }), roundLength);
     resetDay();
   };
   /** Sunset on a round day: settle the run, record the day, then results → shop (or the round's end). */

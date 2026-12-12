@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-12 — Play-test fixes after A7
+- **Bigger Book is no longer offered.** It adds 1 page but, as an uncommon, takes 2, so with Book pages on it cost a page; with Unlimited it did nothing. Any Stamp that only adds book room stays out of offers (`roundPool`). Pigeonholes (satchel +1 and a page, common) stays.
+- **The shop marks Stamps you already own:** "✓ Owned" (×N for several). It adds "another copy stacks" for Stamps with numeric effects, and "another copy adds nothing" for on/off ones (`copiesStack`).
+- **Every Stamp card says whether copies stack**, in the shop, the dawn pick, the in-day picks, the ghost's offers and the Stamp pop-up: "⧉ Stacks" or "1× only". The dawn and in-day picks also show the "✓ Owned" cue (`ui/stacking.ts`). Pigeonholes now says "page", not "slot".
+- **The Stamp pop-up works on a controller**: it takes the pad focus over the Album, the shop or a pick, and B closes just the pop-up.
+- **The round-roof house** (`house_d`) has a proper barrel vault: wall gables with a round attic window, an arched roof with an overhang and dark end rims, and a taller chimney that clears the curve. The old squashed sphere hung below the eaves and swallowed the chimney. Rebuilding `town.glb` also draws each house's low front step, which the script and colliders already had but the committed model did not.
+- **Menus pause the day.** With settings, the map or an in-town shop open, the courier waits, and in solo so does the day, as it already did for conversations, Stamp picks and the Dispatch board. A new input bit `Button.AWAY` carries this. The quest log (Tab) is a side panel you play with, so it does not pause; protocol v27 sends buttons as 32 bits. In co-op the day waits once every courier is in a dialogue or a menu.
+- **Pets keep out of water and off the terrain.** A pet no longer walks into the canal, off the island into the sea, or down a drop deeper than 1.3 m (`PET_DROP`); a snow day's ice and the bridges are fine. Blocked head-on, it now feels its way round, keeping to one side (the other only at a dead end), instead of slipping through walls after a second. A pet on an errand that is still held up after 3 s (`PET_BOUND`) bounds to just short of where it was going, never onto open water. A lost pet at heel hops to its courier only if the spot is solid ground.
+- Tests: `tests/pt-shop-stamps.test.ts`, `tests/pt-menu-pause.test.ts`, `tests/pt-pet-water.test.ts`; e2e: settings and the map stop the clock; the Stamp pop-up in the Album takes the pad and closes on B.
+
+## 2026-12-12 — A7: town trophies (save v16)
+- **Town trophies** (`trophies.json`, `sim/trophies.ts`): three landmarks that the town builds for good, each the first time any courier wins a round at its level or higher.
+  - A5: the bandstand, south of the harbour square (a round stage, red roof, bunting).
+  - A10: the lantern arch, two stone pillars by the Old Town canal hung with lanterns.
+  - A15: the courier statue on the harbour square: a bronze figure of the courier whose win built it, with that courier's props.
+- Built trophies travel in the day plan like restored places (`plan.trophies`). They are solid where they stand (`planBoxes`), and `render/trophies.ts` draws them.
+- **Round end:** "🎺 The town builds the bandstand south of the harbour square, in honour of Wilma!"
+- **Album, Couriers tab:** a "Town trophies" row names who built each one and at what level; the rest say which level builds them.
+- **Save v16:** `meta.trophies` (`{ id, courier, level }`). The migration builds what past wins already earned: a courier who opened A6 or A11 built the bandstand or the arch, and a won A15 round in the Round log built the statue. Each is credited to that courier.
+- Tests: `tests/a7-trophies.test.ts`; e2e: a v15 save with an A12 Kai finds the bandstand and the arch in town and in the Album. Plan: `docs/plans/A7-town-trophies.md`.
+
 ## 2026-12-12 — A6: courier story letters
 - **Story letters** (`courierletters.json`, `sim/letters.ts`): each courier gets five letters from someone in their life before Onni town. They arrive as that courier opens A2, A5, A8, A11 and A14, and the last lands just before the A15 title.
   - Ronja: Grandpa Aatos, a country postman for forty years.

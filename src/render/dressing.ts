@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { BRIDGE_WORKS, KITE_UPDRAFTS, KITES, THIN_ICE_ZONES, LANTERN_STALLS, LANTERN_ZONES, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
 import { shopDefs } from '../sim/content';
+import { getTrophy } from '../sim/trophies';
+import { buildTrophy } from './trophies';
 import { BREAKABLE_PROPS, level, RAM_PROPS } from '../sim/level';
 import town from '../data/town.json';
 import dressingData from '../data/dressing.json';
@@ -236,9 +238,14 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
   let wind = { x: 0, z: 0 };
 
   return {
+    trophyInfo(): Record<string, string> {
+      const out: Record<string, string> = {};
+      for (const o of day.children) if (o.name.startsWith('trophy:')) out[o.name.slice(7)] = (o.userData.courier as string | undefined) ?? '';
+      return out;
+    },
     /** Lay out the day's look. Cheap to call every frame: it only rebuilds when the plan changes. */
     setPlan(plan: DayPlan | null, sky: { setFogScale(k: number): void }) {
-      const k = plan ? `${plan.seed}:${plan.dayNumber}:${plan.weather}:${plan.event}:${plan.restored.join(',')}:${(plan.open ?? []).join(',')}:${(plan.shortcuts ?? []).join(',')}` : 'none';
+      const k = plan ? `${plan.seed}:${plan.dayNumber}:${plan.weather}:${plan.event}:${plan.restored.join(',')}:${(plan.open ?? []).join(',')}:${(plan.shortcuts ?? []).join(',')}:${(plan.trophies ?? []).map((t) => `${t.id}/${t.courier}`).join(',')}` : 'none';
       if (k === key) return;
       key = k;
       root.remove(day);
@@ -262,6 +269,8 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       for (const k of kiteObjs) k.g.visible = k.line.visible = kites;
       streaks.visible = plan?.weather === 'gale';
       if (!plan) return;
+      // A7: the town trophies built so far.
+      for (const t of plan.trophies ?? []) { const def = getTrophy(t.id); if (def) day.add(buildTrophy(kit, assets, def, t)); }
       for (const b of planBoxes(plan)) {
         if (b.hidden) continue;
         if (b.mat === 'ice') {

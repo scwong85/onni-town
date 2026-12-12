@@ -57,6 +57,42 @@ class Asset:
         self.parts.append(o)
         return o
 
+    def vault(self, rx, ry, length, loc, material, segs=14, thick=None, smooth=True, parent=None):
+        """A barrel vault along z: a half-ellipse (rx wide each side, ry high) swept over `length`. With `thick` it is
+        a shell open underneath (a roof); without, a solid half-cylinder (the gable fill under it)."""
+        bm = bmesh.new()
+        half = length / 2
+
+        def ring(ax, ay, z):
+            return [bm.verts.new(cv((math.cos(math.pi * i / segs) * ax, math.sin(math.pi * i / segs) * ay, z))) for i in range(segs + 1)]
+        of, ob = ring(rx, ry, half), ring(rx, ry, -half)
+        for i in range(segs):
+            bm.faces.new((of[i], of[i + 1], ob[i + 1], ob[i]))
+        if thick:
+            inf, inb = ring(rx - thick, ry - thick, half), ring(rx - thick, ry - thick, -half)
+            for i in range(segs):
+                bm.faces.new((inf[i], inb[i], inb[i + 1], inf[i + 1]))
+                bm.faces.new((of[i], inf[i], inf[i + 1], of[i + 1]))
+                bm.faces.new((ob[i], ob[i + 1], inb[i + 1], inb[i]))
+            for k in (0, segs):
+                bm.faces.new((of[k], ob[k], inb[k], inf[k]))
+        else:
+            bm.faces.new(of)
+            bm.faces.new(list(reversed(ob)))
+            bm.faces.new((of[0], ob[0], ob[segs], of[segs]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        me = bpy.data.meshes.new('vault')
+        bm.to_mesh(me)
+        bm.free()
+        o = bpy.data.objects.new('vault', me)
+        bpy.context.scene.collection.objects.link(o)
+        o = self._finish(o, material, loc, (0, 0, 0), (1, 1, 1), False, parent)
+        if smooth:
+            # Smooth the curve only: the flat ends and rims stay crisp.
+            for p in o.data.polygons:
+                p.use_smooth = abs(p.normal.y) < 0.5 and p.area > 0
+        return o
+
     def box(self, size, loc, material, rot=(0, 0, 0), smooth=False, parent=None):
         bpy.ops.mesh.primitive_cube_add(size=1)
         return self._finish(bpy.context.active_object, material, loc, rot, size, smooth, parent)

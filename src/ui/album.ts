@@ -6,6 +6,7 @@ import { masterTitle, milestones } from '../sim/milestones';
 import { getCosmetic, getNpcDef, parcelDefs, type ParcelDef } from '../sim/content';
 import { commissionDefs, commissionState, type CommissionDef } from '../sim/commissions';
 import { lettersArrived, lettersOf } from '../sim/letters';
+import { trophyDefs } from '../sim/trophies';
 import { getLetter, questDefs, type QuestDef } from '../sim/quests';
 import { courierDefs, dayCards, festivalDefs } from '../sim/round';
 import { stylesOf } from '../sim/stamps';
@@ -120,7 +121,19 @@ function couriersTab(save: PlayerSave, portraits: Record<string, string>): strin
       <div class="album-styles">${stylesOf(c.id).map((st) => `<p><span class="style-tag" style="--style:${st.color}">${esc(st.name)}</span> <span class="muted">${esc(st.blurb)}${st.cost ? ` Cost: ${esc(st.cost.blurb)}` : ''}</span></p>`).join('')}</div></div></div>`;
   }).join('')}</div>
   <h3>Round badges <span class="muted">${Object.keys(save.album.badges ?? {}).length} of ${badgeDefs.length}</span></h3>
-  <div class="end-badges" id="album-badges">${badgeDefs.map((b) => badgeChip(b.id, !(save.album.badges ?? {})[b.id], (save.album.badges ?? {})[b.id] ?? 0)).join('')}</div>`;
+  <div class="end-badges" id="album-badges">${badgeDefs.map((b) => badgeChip(b.id, !(save.album.badges ?? {})[b.id], (save.album.badges ?? {})[b.id] ?? 0)).join('')}</div>
+  ${trophiesHtml(save)}`;
+}
+
+/** A7: the town trophies: who built each, or the level that builds it. */
+function trophiesHtml(save: PlayerSave): string {
+  const built = save.meta.trophies ?? [];
+  return `<h3>Town trophies <span class="muted">${built.length} of ${trophyDefs.length}</span></h3>
+  <div class="album-trophies" id="album-trophies">${trophyDefs.map((t) => {
+    const b = built.find((x) => x.id === t.id);
+    return b ? `<p class="trophy built" data-trophy="${t.id}" data-nav tabindex="0">${t.icon} <b>${esc(t.name)}</b>, ${esc(t.where)}: built in honour of ${esc(courierName(b.courier))} (A${b.level}). <span class="muted">${esc(t.blurb)}</span></p>`
+      : `<p class="trophy locked muted" data-trophy="${t.id}" data-nav tabindex="0">🔒 ${esc(t.name)}: win a round at A${t.level} or higher with any courier.</p>`;
+  }).join('')}</div>`;
 }
 
 /** A5: the Commissions board: the general jobs, then each courier's, with their state and reward. */

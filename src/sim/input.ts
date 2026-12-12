@@ -22,6 +22,8 @@ export const Button = {
   SNACK: 1 << 14,
   /** Send a pet off with the parcel it carries (M18 Wilma). */
   SEND: 1 << 15,
+  /** Play test after A7: a menu is open (settings, map, quest log, a shop): the courier waits, and in solo so does the day. */
+  AWAY: 1 << 16,
 } as const;
 
 export interface InputFrame {

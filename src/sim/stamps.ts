@@ -424,9 +424,16 @@ export function roundPool(courier: string, unlocked: readonly string[] = [], per
   // M19a: locked rares stay out until finishing rounds opens them. In a round this replaces the old heart gate
   // (every heart Stamp is either on a lock list or open from the start). M19b: Keepsakes and legendaries come
   // another way; `borrow` adds other couriers' Stamps (the badges), only those that work without their signature.
-  return stampDefs.filter((s) => !s.skill && !s.innate && !s.keepsake && s.rarity !== 'legendary'
+  return stampDefs.filter((s) => !s.skill && !s.innate && !s.keepsake && s.rarity !== 'legendary' && !onlyRoom(s)
     && (!s.courier || s.courier === courier || borrow.includes(s.courier)) && !isLocked(s.id, unlocked) && usable(s, perks));
 }
+/**
+ * Play test after A7: a Stamp that only adds book room (Bigger Book) is never offered. With Book pages on it takes
+ * more pages (2, uncommon) than it adds (1); with Unlimited it does nothing.
+ */
+const onlyRoom = (s: StampDef): boolean => s.effects.length > 0 && s.effects.every((e) => e.stat === 'slots');
+/** Does a second copy of this Stamp add anything (an 'add' or 'mul' effect)? On/off ('flag') effects don't stack. */
+export const copiesStack = (id: string): boolean => getStampDef(id).effects.some((e) => e.op !== 'flag');
 /** Stamps a level opens with any courier (M19b): the legendaries at A5, the borrowed badges at A8. */
 export const levelUnlocks = (level: number): string[] => [...(level >= 5 ? STAMP_LOCKS.legendary ?? [] : []), ...(level >= 8 ? STAMP_LOCKS.badges ?? [] : [])];
 /** M19b: the chance a gold seal's (or the A8+ shop's) offer holds a legendary, once they are open. */

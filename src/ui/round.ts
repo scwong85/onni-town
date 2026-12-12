@@ -25,6 +25,8 @@ import { ascRules, ASCENSION, MAX_ASCENSION, winPostStamps } from '../sim/ascens
 import { getBadge } from '../sim/badges';
 import { commissionDefs, getCommission } from '../sim/commissions';
 import { courierLetters } from '../sim/letters';
+import { ownedNote, stackTag } from './stacking';
+import { getTrophy } from '../sim/trophies';
 import type { AlbumTab } from './album';
 import { masterTitle, nextMilestone, nextSealTier, sealTier } from '../sim/milestones';
 import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, lookOf, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
@@ -44,9 +46,9 @@ const hearts = (n: number) => `<span class="gw">🫶 <b>${n}</b></span>`;
 export interface Closable { close: () => void }
 
 /** One Stamp as a card (shop, dawn pick, book). */
-const stampCard = (id: string, extra = '') => {
+const stampCard = (id: string, extra = '', book?: readonly string[]) => {
   const d = getStampDef(id);
-  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="art">${stampSvg(d, 96)}</div>${d.courier ? `<div class="own-tag">${esc(courierTheme(d.courier).name)}'s ${styleTag(id)}</div>` : ''}<div class="n">${esc(d.name)}</div><div class="muted">${esc(d.blurb)}</div>${extra}</div>`;
+  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="art">${stampSvg(d, 96)}</div>${d.courier ? `<div class="own-tag">${esc(courierTheme(d.courier).name)}'s ${styleTag(id)}</div>` : ''}<div class="n">${esc(d.name)}</div><div class="muted">${esc(d.blurb)}</div>${stackTag(id)}${book ? ownedNote(id, book) : ''}${extra}</div>`;
 };
 
 /** A day card's ingredients, in a line. */
@@ -287,7 +289,7 @@ export function showDawnPick(run: RunState, onPick: (index: number) => void): Cl
   const root = el(`<div class="card wide">
     <h2>Dawn</h2>
     <p class="muted" style="text-align:center">${run.day > 1 ? 'The chain letter kept its word: pick a rare Stamp for your book.' : 'Before the first round, Halla lets you pick a Stamp for your book.'}</p>
-    <div class="stamps">${offers.map((id, i) => `<button class="pick" id="dawn-${i}" data-nav>${stampCard(id)}</button>`).join('')}</div>
+    <div class="stamps">${offers.map((id, i) => `<button class="pick" id="dawn-${i}" data-nav>${stampCard(id, '', run.stamps)}</button>`).join('')}</div>
     <p style="text-align:center"><button class="btn small" id="dawn-skip" style="background:#9fb4c7">No thanks</button></p>
   </div>`, 'dawn');
   offers.forEach((id, i) => on(root, `#dawn-${i}`, () => { flyToBook(id, (root.querySelector(`#dawn-${i} .art`) ?? root).getBoundingClientRect()); onPick(i); }));
@@ -450,7 +452,7 @@ function eventCard(run: RunState, picking: EventChoice | null, first: string | n
   if (picking === 'ghost' || picking === 'upgrade' || picking === 'upgrade2') {
     const ids = pickable(run, picking).filter((id) => id !== first || run.stamps.filter((x) => x === id).length > 1);
     const rows = picking === 'ghost'
-      ? `<div class="stamps">${ids.map((id) => `<button class="pick" id="ev-stamp-${domId(id)}" data-nav>${stampCard(id)}</button>`).join('')}</div>`
+      ? `<div class="stamps">${ids.map((id) => `<button class="pick" id="ev-stamp-${domId(id)}" data-nav>${stampCard(id, '', run.stamps)}</button>`).join('')}</div>`
       : `<div class="choices">${ids.map((id) => `<button class="btn small" id="ev-stamp-${domId(id)}" data-nav>${esc(getStampDef(id).name)} <span class="muted">→ ${esc(getStampDef(`${id}+`).blurb)}</span></button>`).join(' ')}</div>`;
     const ask = picking === 'ghost' ? 'Which Keepsake?' : picking === 'upgrade2' ? (first ? `And the second? (first: ${esc(getStampDef(first).name)})` : 'Which two Stamps? Pick the first.') : 'Which Stamp?';
     return `<div class="event-card" id="event-card"><h2>${esc(def.name)}</h2><p>${ask}</p>${rows}<p><button class="btn small" id="ev-back">Back</button></p></div>`;
@@ -541,7 +543,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       const full = it.kind === 'snack' && run.snacks.length >= POCKETS;
       const own = it.kind === 'stamp' && getStampDef(it.id).courier;
       const pic = it.kind === 'stamp' || it.kind === 'skill' ? `<div class="art">${stampSvg(it.id, 96)}</div>` : `<div class="art icon-art">${it.kind === 'pet' ? icon('paw', 48) : it.kind === 'snack' ? `<span class="emoji">${getSnack(it.id)?.icon ?? ''}</span>` : it.kind === 'binding' ? icon('book', 48) : icon('satchel', 48)}</div>`;
-      return `<div class="stamp ${rarity}${own ? ' own' : ''}${sold ? ' sold' : ''}">${pic}${sold ? '<span class="sold-mark">SOLD</span>' : ''}<div class="kind muted">${own ? `<span class="own-tag">${esc(courierTheme(own).name)}'s</span> ${it.kind === 'stamp' ? styleTag(it.id) : ''} ` : ''}${KIND_LABEL[it.kind]}${it.kind === 'stamp' ? ` · ${rarity} · ${pageWord(it.id)}` : ''}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>${it.kind === 'stamp' && !sold ? styleNote(it.id, run.stamps) : ''}
+      return `<div class="stamp ${rarity}${own ? ' own' : ''}${sold ? ' sold' : ''}">${pic}${sold ? '<span class="sold-mark">SOLD</span>' : ''}<div class="kind muted">${own ? `<span class="own-tag">${esc(courierTheme(own).name)}'s</span> ${it.kind === 'stamp' ? styleTag(it.id) : ''} ` : ''}${KIND_LABEL[it.kind]}${it.kind === 'stamp' ? ` · ${rarity} · ${pageWord(it.id)}` : ''}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>${it.kind === 'stamp' ? stackTag(it.id) : ''}${it.kind === 'stamp' && !sold ? styleNote(it.id, run.stamps) + ownedNote(it.id, run.stamps) : ''}
         <button class="btn tiny price-tag" id="buy-${i}" ${sold || full || run.coins < it.price ? 'disabled' : ''}>${sold ? 'Sold' : full ? 'Pockets full' : `${it.price}&nbsp;${COIN}`}</button></div>`;
     };
     // Graphics PR 9: shelves by kind, each with its own heading.
@@ -738,6 +740,7 @@ export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => 
     ${reward.milestones?.length ? reward.milestones.map((m) => `<p class="good" id="end-milestone-${m.level}">Milestone A${m.level}: ${m.title ? `${esc(courierTheme(run.courier).name)} earns the title <b class="master-title">${esc(m.title)}</b>` : `<b>${esc(m.label)}</b> is in the wardrobe`}!</p>`).join('') : ''}
     ${(reward.letters ?? []).map((id) => { const l = courierLetters.find((x) => x.id === id); return l ? `<p class="good" id="end-letter-${id}">✉ A letter for ${esc(courierTheme(l.courier).name)} from ${esc(l.from)}: <b>“${esc(l.title)}”</b>. Read it in the Album.</p>` : ''; }).join('')}
     ${(reward.commissions ?? []).map((id) => { const j = getCommission(id); if (!j) return ''; const piece = j.reward.cosmetic ? getCosmetic(j.reward.cosmetic) : undefined; return `<p class="good" id="end-commission-${id}">Commission done: ${j.icon} <b>${esc(j.name)}</b> · +${j.reward.postStamps} post stamps${piece ? `, and <b>${esc(piece.name)}</b> is in the wardrobe` : ''}!</p>`; }).join('')}
+    ${(reward.trophies ?? []).map((id) => { const t = getTrophy(id); return t ? `<p class="good" id="end-trophy-${id}">${t.icon} The town builds <b>${esc(t.name.replace(/^The /, 'the '))}</b> ${esc(t.where)}, in honour of ${esc(courierTheme(run.courier).name)}!</p>` : ''; }).join('')}
     ${reward.festivalCosmetic ? `<p class="good" id="end-festival-piece">First ${esc(getCard(run.festival).name)} won: <b>${esc(getCosmetic(reward.festivalCosmetic)?.name ?? reward.festivalCosmetic)}</b> is in the wardrobe!</p>` : ''}
     ${reward.seals?.length ? `<p class="good" id="end-seals">New wax seals: ${reward.seals.map((x) => `<span class="seal-note"><i class="wax wax-${sealTier(x.level).id}" style="position:static;display:inline-block;width:12px;height:12px;vertical-align:-1px"></i> ${esc(getStampDef(x.id)?.name ?? x.id)} (${sealTier(x.level).name.toLowerCase()})</span>`).join(', ')}</p>` : ''}
     ${place ? `<p class="good" id="end-restored">The town restored <b>${esc(place.name)}</b>!</p><p class="muted">${esc(place.blurb)}</p>` : ''}

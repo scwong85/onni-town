@@ -1,0 +1,11 @@
+{
+  "_doc": "A7 town trophies: built by the first round won at `level` or higher (any courier) and kept for good. pos is the centre on the ground; boxes are the solid parts, relative to pos (render draws the rest).",
+  "trophies": [
+    { "id": "bandstand", "name": "The bandstand", "blurb": "A round stage with a red roof and bunting, on the open ground south of the harbour square.", "icon": "🎺", "level": 5, "where": "south of the harbour square",
+      "pos": [-4, 0, 15], "boxes": [{ "pos": [0, 0.2, 0], "size": [4.4, 0.4, 4.4] }] },
+    { "id": "lantern_arch", "name": "The lantern arch", "blurb": "Two stone pillars by the Old Town canal, strung with lanterns that never go out.", "icon": "🏮", "level": 10, "where": "in Old Town by the canal",
+      "pos": [-9, 0, -23], "boxes": [{ "pos": [-1.6, 1.8, 0], "size": [0.5, 3.6, 0.5] }, { "pos": [1.6, 1.8, 0], "size": [0.5, 3.6, 0.5] }] },
+    { "id": "statue", "name": "The courier statue", "blurb": "A bronze courier on a granite plinth, on the east side of the harbour square.", "icon": "🗽", "level": 15, "where": "on the harbour square",
+      "pos": [11, 0, 31], "boxes": [{ "pos": [0, 0.6, 0], "size": [1.4, 1.2, 1.4] }] }
+  ]
+}

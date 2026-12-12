@@ -9,6 +9,7 @@ import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
 import { planSchedule, type Stop } from './routines';
+import { trophyBoxes, type Trophy } from './trophies';
 import { BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
@@ -183,6 +184,8 @@ export interface DayPlan {
   round?: RoundDay;
   /** M21: today's favour on a round day (a quest id), and its pay multiplier from Hilda's letter. */
   favour?: { id: string; bonus?: number };
+  /** A7: town trophies built so far (solid where they stand; the renderer draws them). */
+  trophies?: Trophy[];
   /** Round days (M17b): today's happenings and the gold seal, if any (it arrives at `at`, a fraction of the day). */
   surprises?: { happenings: PlannedHappening[]; seal?: { at: number; parcel: PlannedParcel }; challenge?: { at: number; parcel: PlannedParcel }; black?: { at: number; parcel: PlannedParcel } };
 }
@@ -210,6 +213,8 @@ export interface PlanOptions {
   noDuo?: boolean;
   /** A round day (M17): every district reachable, mail focused on the card's districts, tiers by day. */
   round?: RoundDay;
+  /** A7: town trophies built so far. */
+  trophies?: readonly Trophy[];
 }
 
 export interface DayPet { owner: number; kind: PetKind }
@@ -421,6 +426,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     ...(R ? { round: { ...R, focus: [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
     ...(surprises ? { surprises } : {}),
     ...(favour ? { favour } : {}),
+    ...(o.trophies?.length ? { trophies: o.trophies.map((t) => ({ ...t })) } : {}),
   };
 }
 
@@ -481,7 +487,7 @@ export function fixedPlan(seed: number, ids: readonly string[], rng: () => numbe
   };
 }
 
-type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule' | 'round'>>;
+type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule' | 'round' | 'trophies'>>;
 
 /**
  * Extra colliders for the day: ice on the canal, festival stalls, bridge barriers, the walls of closed
@@ -503,6 +509,7 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   }
   for (const id of plan.shortcuts ?? []) for (const b of level.shortcuts[id]?.boxes ?? []) out.push(b);
   for (const id of plan.restored ?? []) for (const b of level.projectBoxes[id] ?? []) out.push(b);
+  out.push(...trophyBoxes(plan.trophies ?? []));
   if (plan.weather === 'snow') out.push({ pos: [0, -0.55, -29], size: [100, 0.5, 14], color: '#e8f4fb', mat: 'ice' });
   if (plan.event === 'market') {
     MARKET_STALLS.forEach(([x, z], i) => out.push({ pos: [x, 0.55, z], size: [3.1, 1.1, 1.6], color: '#000000', hidden: true, breakable: `market:${i}` }));
