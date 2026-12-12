@@ -18,7 +18,7 @@ import {
   courierDefs, courierTheme, runPets, tradeable, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
-import { bookCount, bookPages, comboDefs, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassOf, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
+import { bookCount, bookPages, comboDefs, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
 import { ascRules, ASCENSION, MAX_ASCENSION } from '../sim/ascension';
 import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
 
@@ -117,63 +117,142 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
   let courier = courierTheme(localStorage.getItem('onni.courier') ?? 'ronja').id;
   // M19a: the level picked per courier (defaults to the highest open).
   const picked: Record<string, number> = {};
+  let drawer = false;
+  let seed = '';
   const root = el('', 'new-run');
-  const render = () => {
+  const topOf = (id: string) => Math.min(MAX_ASCENSION, save?.meta.couriers[id]?.ascension ?? 0);
+  const levelOf = (id: string) => Math.min(topOf(id), picked[id] ?? topOf(id));
+  // UX PR 2: the strip is built once; picking a courier redraws the panel and the aside, never the strip.
+  root.innerHTML = `<div class="card wide nr">
+    <div class="nr-head"><button class="btn small" id="back-title" data-back>◀ Back</button><h2>Who's on the round?</h2>
+      <button class="btn small nr-opt" id="opt-toggle" aria-expanded="false"></button></div>
+    <div class="nr-drawer" id="nr-drawer" hidden></div>
+    <div class="nr-main"><section class="nr-detail courier-info" id="nr-detail"></section><aside class="nr-aside" id="nr-aside"></aside></div>
+    <div class="nr-strip couriers" role="radiogroup" aria-label="Courier">${courierDefs.map((d) => `<button class="courier-card" id="courier-${d.id}" role="radio" data-nav style="--c:${d.color};--cs:${d.soft}">
+      ${portraits[d.id] ? `<img class="portrait" src="${portraits[d.id]}" alt="">` : `<span class="icon">${d.icon}</span>`}<b>${esc(d.name)}</b><span class="muted">${esc(d.title)}</span></button>`).join('')}</div>
+    <p class="nr-keys muted">◀ ▶ courier · [ ] Ascension · B back</p>
+  </div>`;
+  const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+  const strip = () => {
+    for (const d of courierDefs) {
+      const b = $(`#courier-${d.id}`), on = d.id === courier;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+      if (on) b.dataset.padStart = ''; else delete b.dataset.padStart;
+    }
+  };
+  const detail = () => {
+    const c = courierTheme(courier);
+    const styles = stylesOf(courier);
+    const hybrid = styles.find((st) => st.hybrid)?.hybrid;
+    const verb = (blurb: string) => { const i = blurb.indexOf(':'); return i > 0 && i < 32 ? `<b>${esc(blurb.slice(0, i))}</b>${esc(blurb.slice(i))}` : esc(blurb); };
+    const rank = (n: number, need: number, part: { blurb: string } | undefined, cap = false) => part
+      ? `<li class="${cap ? 'cap' : ''}"><span class="rk">${'I'.repeat(n)}</span><span>${verb(part.blurb)}</span><span class="need muted">${need}${cap ? ' · capstone' : ''}</span></li>` : '';
+    const box = $('#nr-detail');
+    box.style.setProperty('--c', c.color);
+    box.style.setProperty('--cs', c.soft);
+    box.innerHTML = `<div class="nr-who">${portraits[c.id] ? `<img class="portrait big" src="${portraits[c.id]}" alt="">` : `<span class="icon big">${c.icon}</span>`}
+      <div><h3 class="nr-name">${esc(c.name)} <span>${esc(c.title)}</span></h3><p>${esc(c.blurb)}</p>
+      <div class="nr-sig"><span class="art-btn" data-stamp="${c.id}_signature">${stampSvg(`${c.id}_signature`, 56)}</span><p><b>Signature</b> ${esc(c.signature)}</p></div></div></div>
+      <p class="nr-small"><b>Drawback</b> ${esc(c.drawback)}</p>
+      <p class="nr-small"><b>Brings</b> ${c.kit.map(esc).join(' · ')}</p>
+      ${styles.length ? `<h4>Two subclasses <span class="muted">· convert in the shop once you hold ${SUBCLASS_RANKS[0]} Stamps of one</span></h4>
+      <div class="nr-subs">${styles.map((st) => `<div class="nr-sub" style="--style:${st.color}">
+        <div class="nr-sub-head"><span class="art-btn" data-stamp="${subclassBadge(courier, st.id)}">${stampSvg(subclassBadge(courier, st.id), 48)}</span><div><b class="nr-sub-name">${esc(st.name)}</b><p class="muted">${esc(st.blurb)}</p></div></div>
+        <ul class="nr-ranks">${rank(1, SUBCLASS_RANKS[0], st.bonus)}${rank(2, SUBCLASS_RANKS[1], st.capstone)}${rank(3, SUBCLASS_RANKS[2], st.mastery, true)}</ul>
+        ${st.cost ? `<p class="bad nr-small"><b>Gives up:</b> ${esc(st.cost.blurb)}</p>` : ''}
+        <p class="muted nr-small">Dawn starter: <span class="art-btn" data-stamp="${st.starter}">${stampSvg(st.starter, 22)}</span> ${esc(getStampDef(st.starter).name)}</p></div>`).join('')}</div>` : ''}
+      ${hybrid ? `<p class="nr-hybrid"><span class="pill">Generalist</span> <b>Hybrid set · ${esc(hybrid.name)}</b> <span class="muted">(${HYBRID_EACH}+ Stamps of each subclass, no conversion)</span> ${esc(hybrid.blurb)}</p>` : ''}`;
+  };
+  const aside = () => {
     const c = courierTheme(courier);
     const rec = save?.meta.couriers[courier];
-    const top = Math.min(MAX_ASCENSION, rec?.ascension ?? 0);
-    const level = Math.min(top, picked[courier] ?? top);
+    const top = topOf(courier), level = levelOf(courier);
     const rules = ascRules(level);
-    root.innerHTML = `<div class="card wide">
-      <h2>New run</h2>
-      <h3>Who's on the round?</h3>
-      <div class="couriers">${courierDefs.map((d) => `<button class="courier-card${d.id === courier ? ' on' : ''}" id="courier-${d.id}" data-nav style="--c:${d.color};--cs:${d.soft}">
-        ${portraits[d.id] ? `<img class="portrait" src="${portraits[d.id]}" alt="">` : `<span class="icon">${d.icon}</span>`}<b>${esc(d.name)}</b><span class="muted">${esc(d.title)}</span></button>`).join('')}</div>
-      <div class="courier-info" style="--c:${c.color};--cs:${c.soft}">
-        <p><b>${esc(c.name)} ${esc(c.title)}</b> · <span class="muted">${esc(c.blurb)}</span></p>
-        <p><b>Signature</b> ${esc(c.signature)}</p>
-        <p><b>Drawback</b> ${esc(c.drawback)}</p>
-        <p><b>Brings</b> ${c.kit.map(esc).join(' · ')}</p>
-        <p class="muted">${rec ? `Best score ${rec.bestScore} · ${rec.wins} of ${rec.rounds} rounds won` : 'No rounds yet'}</p>
-      </div>
-      <h3>Ascension <span class="muted">(win at the highest level to open the next)</span></h3>
-      <div class="asc-levels">${Array.from({ length: top + 1 }, (_, i) => `<button class="btn tiny${i === level ? ' on' : ''}" id="asc-${i}">A${i}</button>`).join('')}
-        ${top < MAX_ASCENSION ? `<span class="muted">A${top + 1}–A${MAX_ASCENSION} locked</span>` : ''}</div>
-      <div id="asc-rules" class="muted">${level
-        ? `${rules.map((l) => `<div>A${l.level} <b>${esc(l.name)}</b> ${esc(l.blurb)}</div>`).join('')}<div class="good">Score +${Math.round(ASCENSION.scorePerLevel * level * 100)}%</div>`
-        : 'A0: the round as it comes.'}</div>
-      <h3>How forgiving?</h3>
+    const box = $('#nr-aside');
+    box.innerHTML = `<div class="nr-box"><h4>Ascension</h4>
+      <div class="nr-step"><button class="btn tiny" id="asc-dn" aria-label="Lower"${level > 0 ? '' : ' disabled'}>◀</button><b class="nr-level">A${level}</b><button class="btn tiny" id="asc-up" aria-label="Higher"${level < top ? '' : ' disabled'}>▶</button></div>
+      <div class="asc-levels">${Array.from({ length: top + 1 }, (_, i) => `<button class="btn tiny${i === level ? ' on' : ''}" id="asc-${i}">A${i}</button>`).join('')}</div>
+      <p class="muted nr-small">${top < MAX_ASCENSION ? `Highest open: A${top} · win at A${top} to open A${top + 1}` : 'Every level is open.'}</p>
+      <div id="asc-rules" class="nr-small">${level
+        ? `${rules.map((l) => `<div>A${l.level} <b>${esc(l.name)}</b> <span class="muted">${esc(l.blurb)}</span></div>`).join('')}<div class="good">Score +${Math.round(ASCENSION.scorePerLevel * level * 100)}%</div>`
+        : '<span class="muted">A0: the round as it comes.</span>'}</div></div>
+      <div class="nr-box"><h4>Your record</h4>${rec
+        ? `<div class="nr-rec"><div><b>${rec.bestScore}</b><span class="muted">best score</span></div><div><b>${rec.wins}/${rec.rounds}</b><span class="muted">rounds won</span></div><div><b>A${top}</b><span class="muted">highest</span></div></div>`
+        : '<p class="muted nr-small">No rounds yet.</p>'}
+        ${c.challenge ? `<p class="nr-chal nr-small">★ <b>Challenge parcel:</b> ${esc(c.challenge.goal)}</p>` : ''}</div>
+      <button class="btn nr-start" id="start-run">Start the round</button>`;
+    on(box, '#asc-dn', () => setLevel(levelOf(courier) - 1));
+    on(box, '#asc-up', () => setLevel(levelOf(courier) + 1));
+    for (let i = 0; i <= top; i++) on(box, `#asc-${i}`, () => setLevel(i));
+    on(box, '#start-run', start);
+  };
+  const options = () => {
+    const sum = `⚙ Run options: ${opts.goodwill ? 'Goodwill' : 'Relaxed'} · ${opts.slots ? 'Book pages' : 'Unlimited'} · ${seed ? `seed ${esc(seed)}` : 'random seed'}`;
+    $('#opt-toggle').innerHTML = sum;
+    $('#opt-toggle').setAttribute('aria-expanded', String(drawer));
+    const box = $('#nr-drawer');
+    box.hidden = !drawer;
+    box.innerHTML = `<h4>How forgiving?</h4>
       <button class="btn tiny${opts.goodwill ? ' on' : ''}" id="opt-goodwill">Goodwill</button>
       <button class="btn tiny${opts.goodwill ? '' : ' on'}" id="opt-relaxed">Relaxed</button>
-      <p class="muted">${opts.goodwill
+      <p class="muted nr-small">${opts.goodwill
         ? `The town's Goodwill (${hearts(ROUND.goodwill)}) drops when you miss a day's target, break a parcel or leave late mail (yesterday's) waiting a second day. At 0 the round ends early.`
         : `No Goodwill and no early end: all five days, scored.`}</p>
-      <h3>Stamp book</h3>
+      <h4>Stamp book</h4>
       <button class="btn tiny${opts.slots ? ' on' : ''}" id="opt-slots">Book pages</button>
       <button class="btn tiny${opts.slots ? '' : ' on'}" id="opt-unlimited">Unlimited</button>
-      <p class="muted">${opts.slots
+      <p class="muted nr-small">${opts.slots
         ? `The book starts with ${BOOK.start} pages. A common Stamp takes 1, uncommon 2, rare 3. Bookbinding in the shop adds ${BOOK.binding}; every ${BOOK.deliveriesPerPage} deliveries add 1.`
         : 'Keep every Stamp you pick.'}</p>
-      <h3>Seed <span class="muted">(optional)</span></h3>
-      <input id="run-seed" inputmode="numeric" placeholder="random" style="width:60%;padding:6px;border-radius:8px;border:1px solid #c9ccd3">
-      <div class="sticky-foot"><button class="btn" id="start-run">Start the round</button></div>
-      <button class="btn small" id="back-title" data-back style="background:#9fb4c7">Back</button>
-    </div>`;
-    for (const d of courierDefs) on(root, `#courier-${d.id}`, () => { courier = d.id; render(); });
-    for (let i = 0; i <= top; i++) on(root, `#asc-${i}`, () => { picked[courier] = i; render(); });
-    on(root, '#opt-goodwill', () => { opts.goodwill = true; render(); });
-    on(root, '#opt-relaxed', () => { opts.goodwill = false; render(); });
-    on(root, '#opt-slots', () => { opts.slots = true; render(); });
-    on(root, '#opt-unlimited', () => { opts.slots = false; render(); });
-    on(root, '#start-run', () => {
-      const v = (root.querySelector('#run-seed') as HTMLInputElement).value.trim();
-      localStorage.setItem('onni.courier', courier);
-      onStart({ ...opts }, v && Number.isFinite(Number(v)) ? Number(v) : null, courier, level);
+      <h4>Seed <span class="muted">(optional)</span></h4>
+      <input id="run-seed" inputmode="numeric" placeholder="random" value="${esc(seed)}">`;
+    const set = (f: () => void) => () => { f(); options(); };
+    on(box, '#opt-goodwill', set(() => { opts.goodwill = true; }));
+    on(box, '#opt-relaxed', set(() => { opts.goodwill = false; }));
+    on(box, '#opt-slots', set(() => { opts.slots = true; }));
+    on(box, '#opt-unlimited', set(() => { opts.slots = false; }));
+    box.querySelector<HTMLInputElement>('#run-seed')!.addEventListener('input', (e) => {
+      seed = (e.target as HTMLInputElement).value.trim();
+      $('#opt-toggle').innerHTML = `⚙ Run options: ${opts.goodwill ? 'Goodwill' : 'Relaxed'} · ${opts.slots ? 'Book pages' : 'Unlimited'} · ${seed ? `seed ${esc(seed)}` : 'random seed'}`;
     });
-    on(root, '#back-title', onBack);
   };
-  render();
-  return { close: () => leave(root) };
+  const pick = (id: string) => {
+    if (id === courier) return;
+    courier = id;
+    strip(); detail(); aside();
+  };
+  const setLevel = (i: number) => { picked[courier] = Math.max(0, Math.min(topOf(courier), i)); aside(); };
+  const start = () => {
+    localStorage.setItem('onni.courier', courier);
+    onStart({ ...opts }, seed && Number.isFinite(Number(seed)) ? Number(seed) : null, courier, levelOf(courier));
+  };
+  for (const d of courierDefs) {
+    const b = $(`#courier-${d.id}`);
+    b.addEventListener('click', () => pick(d.id));
+    // Pick on move: the keyboard's focus and the controller's highlight both choose the courier.
+    b.addEventListener('focus', () => pick(d.id));
+    b.addEventListener('padfocus', () => pick(d.id));
+  }
+  $('.nr-strip').addEventListener('keydown', (e) => {
+    const i = courierDefs.findIndex((d) => d.id === courier);
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    $(`#courier-${courierDefs[(i + step + courierDefs.length) % courierDefs.length]!.id}`).focus();
+  });
+  const keys = (e: KeyboardEvent) => {
+    if (!root.isConnected) { document.removeEventListener('keydown', keys); return; }
+    if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+    if (e.key === '[') setLevel(levelOf(courier) - 1);
+    else if (e.key === ']') setLevel(levelOf(courier) + 1);
+  };
+  document.addEventListener('keydown', keys);
+  on(root, '#opt-toggle', () => { drawer = !drawer; options(); });
+  on(root, '#back-title', onBack);
+  strip(); detail(); aside(); options();
+  return { close: () => { document.removeEventListener('keydown', keys); leave(root); } };
 }
 
 // ---- Dawn pick (day 1) --------------------------------------------------------------------------

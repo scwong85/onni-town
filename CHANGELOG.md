@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-12 — UX: the courier select (UX PR 1–2)
+- **Focus stays put:** picking a courier, a rank, an outfit or a pet re-draws the screen, and the keyboard focus and the controller highlight used to jump back to the first button. Both now stay on what you picked.
+- **B goes back** from the new-run screen, the title wardrobe and the album.
+- **The courier select** is laid out like a character select:
+  - one large panel for the chosen courier, with the portrait, the signature Stamp, the drawback and kit;
+  - both subclasses, each with its badge, the I / II / III ladder and what each rank needs, what it gives up and its dawn starter, plus the hybrid set;
+  - a side column with an Ascension stepper (◀ ▶, or [ and ]), your record, the challenge parcel and Start;
+  - the couriers in a strip along the bottom.
+- **Picking:** moving onto a courier (◀ ▶, the controller or a tap) picks them. The highlight starts on the courier you picked last.
+- **Run options** (Goodwill, book pages, seed) move into a drawer behind one summary button.
+- **On phones** the strip moves up under the header. Landscape keeps two columns; portrait stacks them.
+- **Shop rows:** the Stamp art in a book row no longer stretches.
+
 ## 2026-12-12 — The title plays the owner's Golden hour
 - The title screen now plays your custom Golden hour track instead of Grieg's *Morning Mood*. It's shared, not copied, and the old `title.ogg` (1.9 MB) is removed.
 

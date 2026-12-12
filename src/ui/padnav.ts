@@ -101,7 +101,8 @@ export class PadNav {
       const again = items.find((x) => x.id === this.focusKey);
       if (again) { this.focus = null; this.setFocus(again, false); }
     }
-    if (!this.focus || !items.includes(this.focus)) this.setFocus(items[0] ?? null);
+    // A screen can say where the highlight starts (UX PR 2: the courier already picked).
+    if (!this.focus || !items.includes(this.focus)) this.setFocus(items.find((x) => x.dataset.padStart !== undefined) ?? items[0] ?? null);
 
     const stick = applyDeadzone(pad.axes[0] ?? 0, -(pad.axes[1] ?? 0), 0.45);
     const dir = down[PAD.UP] || stick.y > 0.5 ? 'up' : down[PAD.DOWN] || stick.y < -0.5 ? 'down'
@@ -161,6 +162,11 @@ export class PadNav {
     this.focus?.classList.remove('pad-focus');
     this.focus = el;
     this.focusKey = el?.id ?? '';
-    if (el) { el.classList.add('pad-focus'); if (scroll) el.scrollIntoView?.({ block: 'nearest' }); }
+    if (el) {
+      el.classList.add('pad-focus');
+      if (scroll) el.scrollIntoView?.({ block: 'nearest' });
+      // Screens can follow the highlight (UX PR 2: the courier strip picks on move).
+      el.dispatchEvent(new Event('padfocus'));
+    }
   }
 }
