@@ -2390,6 +2390,16 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     await page.click('#wardrobe-btn');
     await page.waitForSelector('#wr-next');
     expect(await page.textContent('.wr-who')).toContain('Kai');
+    // Try-on: hovering a coat Kai doesn't own shows him in it; moving away shows what he wears again.
+    await page.mouse.move(2, 2);
+    const worn = await page.getAttribute('#wr-figure', 'src');
+    expect(worn).toMatch(/^data:image/);
+    await page.hover('#buy-coat_mint');
+    expect(await page.textContent('#wr-trying')).toContain('Mint coat');
+    expect(await page.getAttribute('#wr-figure', 'src')).not.toBe(worn);
+    await page.mouse.move(2, 2);
+    expect(await page.textContent('#wr-trying')).not.toContain('Trying on');
+    expect(await page.getAttribute('#wr-figure', 'src')).toBe(worn);
     // Kai takes the beret off and buys a sailor cap; Siri still wears the shared beret.
     await page.click('#own-hat');
     await page.click('#buy-hat_sailor');

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { migrate } from '../src/save/migrate';
 import { freshSave, type PlayerSave } from '../src/save/types';
-import { buyCosmeticWithPostStamps, clearSlot, equipCosmetic, lookOf, outfitOf, setPetCoat } from '../src/save/save';
+import { buyCosmeticWithPostStamps, clearSlot, equipCosmetic, lookOf, outfitOf, setPetCoat, tryOnLook } from '../src/save/save';
 
 describe('UX PR 5: outfits per courier and pet coats (save v13)', () => {
   it('a v12 save gains empty outfits and coats; everyone still wears the shared outfit', () => {
@@ -45,5 +45,16 @@ describe('UX PR 5: outfits per courier and pet coats (save v13)', () => {
     const m = migrate({ ...s, pets: { ...s.pets, coats: { cat: 'Calico', goat: 'Plaid', dragon: 'Red' } }, cosmetics: { ...s.cosmetics, outfits: { kai: { hat: 'hat_beret' }, nobody: { hat: 'x' } } } });
     expect(m.pets.coats).toEqual({ cat: 'Calico' });
     expect(Object.keys(m.cosmetics.outfits)).toEqual(['kai']);
+  });
+
+  it('try-on swaps one slot, owned or not, and changes nothing in the save', () => {
+    const s: PlayerSave = { ...freshSave(), cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' }, outfits: {} } };
+    expect(tryOnLook(s, 'kai', 'hat', 'hat_sailor')).toEqual({ hat: 'hat_sailor' });
+    expect(tryOnLook(s, 'kai', 'outfit', 'coat_mint')).toEqual({ hat: 'hat_beret', outfit: 'coat_mint' });
+    expect(tryOnLook(s, 'kai', 'hat', null)).toEqual({});
+    // A cosmetic from another slot is not tried on there.
+    expect(tryOnLook(s, 'kai', 'satchel', 'hat_sailor')).toEqual({ hat: 'hat_beret' });
+    expect(s.cosmetics.owned).toEqual(['hat_beret']);
+    expect(lookOf(s, 'kai')).toEqual({ hat: 'hat_beret' });
   });
 });

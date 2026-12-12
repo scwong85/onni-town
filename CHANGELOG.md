@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 — UX: try it on in the wardrobe
+- **Try-on:** in the title wardrobe, hover a clothes tile, Tab to it or move the pad highlight onto it, and the stage shows the courier wearing it, whole figure, whether you own it or not. The line under their name says what you're trying on. Moving away shows what they wear again.
+- The stage now shows the whole courier as dressed (coat, hat, satchel and umbrella), not just the head portrait.
+- **Render:** `renderer.dressed(courier, look)` bakes one figure for a look and keeps up to 64 in a cache. `renderPortraits` gains a whole-figure framing.
+- **Save:** `tryOnLook` in `save.ts` is the worn look with one slot swapped. It's preview only and changes nothing in the save. No schema change.
+- **Not yet:** a live turntable, and try-on on touch screens (a tap still buys, as before).
+
 ## 2026-12-12 — UX: the wardrobe, outfits per courier, pet coats (UX PR 5, save v13)
 - **Title wardrobe** (clothes only):
   - ◀ ▶ (or [ ]) choose which courier you're dressing; each courier keeps their own outfit.

@@ -4,13 +4,13 @@ import { flyToBook } from './stampdetail';
 import { coinSpend, coinTick, pageTurn } from './audio';
 import { COIN, icon } from './icons';
 import { keepFocus, leave } from './feel';
-import { bindWardrobe, clothesHtml } from './wardrobe';
+import { bindTryOn, bindWardrobe, clothesHtml } from './wardrobe';
 /**
  * Round screens (M17): title, new run, dawn pick, the day's briefing, results, the shop between days, the
  * round's end and the wardrobe. Plain DOM over the game, like `screens.ts`; every change goes back through
  * callbacks, which save the run.
  */
-import { COSMETIC_SLOTS, cosmeticDefs, getGear, getNpcDef, getPetDef, type CosmeticSlot, type PetKind } from '../sim/content';
+import { COSMETIC_SLOTS, cosmeticDefs, getGear, getNpcDef, getPetDef, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { roundLogText } from '../save/roundlog';
 import type { RoundLogEntry } from '../save/types';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
@@ -21,7 +21,7 @@ import {
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
 import { bookCount, bookPages, comboDefs, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
 import { ascRules, ASCENSION, MAX_ASCENSION } from '../sim/ascension';
-import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
+import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, lookOf, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
 
 const el = (html: string, id: string, cls = 'ui screen'): HTMLDivElement => {
   const d = document.createElement('div');
@@ -111,6 +111,13 @@ export function showTitle(o: TitleOptions): Closable {
 let portraits: Record<string, string> = {};
 /** Graphics PR 7: courier pictures for the new-run cards (render/portraits.ts); the emoji until they are set. */
 export function setCourierPortraits(p: Record<string, string>): void { portraits = p; }
+type Dresser = (courier: string, look: Look) => string;
+let dresser: Dresser | null = null;
+/** UX PR 5: the renderer's whole-figure picture of a courier in a look (the wardrobe's try-on); none: the portrait. */
+export function setDresser(d: Dresser | null): void { dresser = d; }
+const dressedUrl = (courier: string, look: Look): string => {
+  try { return dresser?.(courier, look) ?? ''; } catch (err) { console.warn('try-on', err); return ''; }
+};
 
 export function showNewRun(onStart: (options: RunOptions, seed: number | null, courier: string, ascension: number) => void, onBack: () => void, save?: PlayerSave): Closable {
   const opts: RunOptions = { goodwill: true, slots: true };
@@ -708,16 +715,29 @@ export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void
   const last = localStorage.getItem('onni.courier') ?? s.run?.courier ?? ids[0]!;
   let courier = ids.includes(last) ? last : ids[0]!;
   const step = (k: number) => { courier = ids[(ids.indexOf(courier) + k + ids.length) % ids.length]!; keep(); };
+  /** The courier as dressed now: a whole figure from the renderer, else the head portrait, else the emoji. */
+  const figure = () => {
+    const url = dresser ? dressedUrl(courier, lookOf(s, courier)) : '';
+    if (url) return `<img class="wr-figure" id="wr-figure" src="${url}" alt="">`;
+    return portraits[courier] ? `<img class="portrait" src="${portraits[courier]}" alt="">` : `<span class="icon">${courierTheme(courier).icon}</span>`;
+  };
   const render = () => {
     const c = courierTheme(courier);
     root.innerHTML = `<div class="card wide wr" style="--c:${c.color};--cs:${c.soft}">
       <div class="nr-head"><button class="btn small" id="wardrobe-close" data-back>◀ Done</button><h2>Wardrobe</h2><span class="pill" title="Post stamps, earned by finishing rounds"><b id="post-stamps">${s.meta.postStamps}</b> ✉</span></div>
       <div class="wr-stage"><button class="btn small" id="wr-prev" aria-label="Previous courier" data-nav>◀</button>
-        <div class="wr-who">${portraits[courier] ? `<img class="portrait" src="${portraits[courier]}" alt="">` : `<span class="icon">${c.icon}</span>`}<div><b>${esc(c.name)}</b><span class="muted">${esc(c.title)}</span><small class="muted">Dressing ${esc(c.name)}: the others keep their own outfits.</small></div></div>
+        <div class="wr-who">${figure()}<div><b>${esc(c.name)}</b><span class="muted">${esc(c.title)}</span><small class="muted" id="wr-trying">Dressing ${esc(c.name)}: the others keep their own outfits.</small></div></div>
         <button class="btn small" id="wr-next" aria-label="Next courier" data-nav>▶</button></div>
       ${clothesHtml(s, { mode: 'title', courier })}
     </div>`;
     bindWardrobe(root, s, { mode: 'title', courier }, (n) => { if (n) { s = n; onChange(s); keep(); } });
+    bindTryOn(root, s, courier, (look, label) => {
+      const img = root.querySelector<HTMLImageElement>('#wr-figure'), note = root.querySelector('#wr-trying');
+      const url = dresser ? dressedUrl(courier, look ?? lookOf(s, courier)) : '';
+      if (img && url) img.src = url;
+      root.querySelector('.wr-who')?.classList.toggle('trying', !!look);
+      if (note) note.innerHTML = look ? `Trying on <b>${esc(label)}</b>` : `Dressing ${esc(c.name)}: the others keep their own outfits.`;
+    });
     on(root, '#wr-prev', () => step(-1));
     on(root, '#wr-next', () => step(1));
     on(root, '#wardrobe-close', onClose);

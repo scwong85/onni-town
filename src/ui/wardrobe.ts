@@ -3,10 +3,10 @@
  * free-play evening (Clothes, Pets and Gear tabs; buying happens at the shops in town). UI only: it changes the
  * save through save.ts and hands it back.
  */
-import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, petDefs, type CosmeticSlot } from '../sim/content';
+import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, petDefs, type CosmeticSlot, type Look } from '../sim/content';
 import { courierTheme } from '../sim/round';
 import {
-  buyCosmeticWithPostStamps, clearSlot, equipCosmetic, outfitOf, petsAllowed, postStampCost, setPetCoat, togglePet, type PlayerSave,
+  buyCosmeticWithPostStamps, clearSlot, equipCosmetic, outfitOf, petsAllowed, postStampCost, setPetCoat, togglePet, tryOnLook, type PlayerSave,
 } from '../save/save';
 import { keepFocus } from './feel';
 
@@ -86,4 +86,27 @@ export function bindWardrobe(root: HTMLElement, save: PlayerSave, o: WardrobeOpt
     on(`#pet-${d.id}`, () => apply(togglePet(save, d.id)));
     (d.variants ?? []).forEach((v, i) => on(`#coat-${d.id}-${i}`, () => apply(setPetCoat(save, d.id, v.name))));
   }
+}
+
+/**
+ * Try-on: hovering or focusing (mouse, Tab or the pad highlight) a clothes tile shows the courier wearing it,
+ * owned or not; leaving the tile shows what they wear again. `show(null)` means "as worn".
+ */
+export function bindTryOn(root: HTMLElement, save: PlayerSave, courier: string | undefined, show: (look: Look | null, label: string) => void): void {
+  const hook = (el: Element | null, look: () => Look, label: string) => {
+    if (!el) return;
+    const enter = () => show(look(), label);
+    const leave = () => show(null, '');
+    el.addEventListener('mouseenter', enter);
+    el.addEventListener('focus', enter);
+    el.addEventListener('padfocus', enter);
+    el.addEventListener('mouseleave', leave);
+    el.addEventListener('blur', leave);
+  };
+  const own = courier ? `${courierTheme(courier).name}'s own` : 'Own look';
+  for (const c of cosmeticDefs) {
+    const el = root.querySelector(`#wear-${c.id}`) ?? root.querySelector(`#buy-${c.id}`);
+    hook(el, () => tryOnLook(save, courier, c.slot, c.id), `${SLOT_NAMES[c.slot]}: ${c.name}`);
+  }
+  for (const slot of COSMETIC_SLOTS) hook(root.querySelector(`#own-${slot}`), () => tryOnLook(save, courier, slot, null), `${SLOT_NAMES[slot]}: ${own}`);
 }

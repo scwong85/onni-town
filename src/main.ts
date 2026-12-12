@@ -12,7 +12,7 @@ import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { showAlbum } from './ui/album';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { courierTheme, dayOutcome, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnPick, type RunState } from './sim/round';
-import { RoundBar, setCourierPortraits, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
+import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
@@ -415,6 +415,7 @@ async function boot() {
     applyTheme();
     const notice = save.notice;
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
+    try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({
       save, onNew: newRunScreen, onSettings: settings.toggle,
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),

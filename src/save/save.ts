@@ -1,4 +1,4 @@
-import { cosmeticDefs, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isPetKind, petDefs, petLimit, type Look, type PetKind } from '../sim/content';
+import { cosmeticDefs, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
 import type { ViewParcel } from '../sim/view';
@@ -104,6 +104,14 @@ export const outfitOf = (save: PlayerSave, courier?: string): Record<string, str
 export function lookOf(save: PlayerSave, courier?: string): Look {
   const out = wornIn(save, outfitOf(save, courier));
   for (const [kind, name] of Object.entries(save.pets.coats)) out[`coat_${kind}`] = name;
+  return out;
+}
+
+/** UX PR 5 try-on: the courier's look with one slot swapped (`null`: their own), owned or not: only a preview. */
+export function tryOnLook(save: PlayerSave, courier: string | undefined, slot: CosmeticSlot, id: string | null): Look {
+  const out = wornIn(save, outfitOf(save, courier));
+  const c = id ? getCosmetic(id) : undefined;
+  if (c && c.slot === slot) out[slot] = c.id; else delete out[slot];
   return out;
 }
 
