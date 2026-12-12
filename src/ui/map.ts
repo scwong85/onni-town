@@ -5,6 +5,7 @@ import type { ViewState } from '../sim/view';
 import { petTakes } from '../sim/parcels';
 import { dispatchable, idlePets, perksOf, townNow } from '../sim/world';
 import type { QuestMark, VisitSpot } from './quests';
+import { keyIs } from '../input/keymap';
 
 /** World areas the map can show (x0, z0, x1, z1): the town, or Fog Point and the coast road (M15). */
 const VIEWS = { town: [-100, -112, 100, 102], fogpoint: [-100, -390, 22, -108] } as const;
@@ -71,7 +72,7 @@ export class MapPanel {
     this.root.append(legend);
     document.body.append(this.root);
     window.addEventListener('keydown', (e) => {
-      if (e.code !== 'KeyM' || e.repeat || (e.target as HTMLElement)?.tagName === 'INPUT' || this.boarding) return;
+      if (!keyIs(e.code, 'map') || e.repeat || (e.target as HTMLElement)?.tagName === 'INPUT' || this.boarding) return;
       this.toggle();
     });
     this.root.addEventListener('click', () => { if (!this.boarding) this.toggle(false); });

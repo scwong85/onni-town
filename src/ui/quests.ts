@@ -7,6 +7,7 @@ import {
 } from '../sim/quests';
 import type { ViewState } from '../sim/view';
 import { townNow } from '../sim/world';
+import { keyIs } from '../input/keymap';
 
 export type QuestMark = '!' | '?';
 export interface VisitSpot { key: string; item: VisitItem; pos: [number, number, number] }
@@ -97,7 +98,7 @@ export class QuestLog {
       if (t.closest('[data-close]')) this.toggle(false);
     });
     window.addEventListener('keydown', (e) => {
-      if (e.code !== 'Tab' || (e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if (!keyIs(e.code, 'quests') || (e.target as HTMLElement)?.tagName === 'INPUT') return;
       e.preventDefault();
       this.toggle();
     });

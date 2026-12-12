@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-12 — Mobile: install it as an app, landscape only
+- **Installable app (PWA):** a web manifest (`public/manifest.webmanifest`) and app icons (`public/icons/`). The game installs to a phone's home screen and opens full screen and sideways.
+  - **Android / Chrome:** Settings → Game shows an **Install Onni town** button when the browser offers it.
+  - **iPhone:** Settings → Game says how to install (Share → Add to Home Screen).
+- **Works offline** once it has been played. A service worker (`public/sw.js`) fetches the page fresh when online, so a new deploy shows up at once, and falls back to the cached copy offline. Built files are served from the cache. Online play still needs a connection.
+- **Landscape only** on touch screens:
+  - In the browser, the first tap goes full screen and locks landscape where the browser allows it (Android).
+  - Where it can't (iPhone Safari, or a phone held upright), a cover asks you to turn the phone sideways.
+  - Desktops never see the cover.
+
+## 2026-12-12 — Controls: rebind every key and button
+- **Settings → Controls** lists every action with two keyboard/mouse bindings and a controller button.
+  - Click (or press A on) one, then press the key, mouse button or controller button you want. Esc cancels; Backspace clears it.
+  - A key used by another action moves to the new one, and the line says which action needs a new key.
+  - The Stamp picks only work while an offer is up, so they can share keys with world actions (the D-pad does by default).
+  - Reset to defaults. Esc and Start always open settings and can't be rebound.
+- **New keyboard and mouse defaults**, closer to most PC games:
+  - **E** interacts and **Q** drops (F and G still work).
+  - The arrows also move, the middle mouse button or **Z** pings, and **Tab** (or **J**) opens the quest log.
+  - The mouse turns the camera, so **,** and **.** now turn it in 45° steps (they used to be Q / E).
+  - The controller defaults haven't changed.
+- The HUD's controls line, the prompt keys, the Stamp and reply keys, the Snack pockets and the settings help all show your bindings.
+- **Code:** everything reads `src/input/keymap.ts`: the InputManager (mouse buttons are bindings too), the R / M / Tab / T shortcuts and the controller shortcuts in `padnav.ts`. Bindings are stored in localStorage (`onni.keys`), not the save, so there's no save change.
+
 ## 2026-12-12 — UX: the subclass's combo seals on the shop card
 - A converted courier's subclass card in the shop now shows that subclass's **two combo seals**. A combo that's on this round shows its seal, name and what it does, marked ✓ on. One that isn't on shows its riddle, as in the Album.
 

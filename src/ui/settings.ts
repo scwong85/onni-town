@@ -1,5 +1,7 @@
 import type { StyleDef } from '../render/styles';
 import { icon } from './icons';
+import { bindingLabel, keyIs } from '../input/keymap';
+import { bindControls, controlsHtml } from './controls';
 
 export interface SettingsState {
   seeThrough: boolean; style: string; volume: number; reduceMotion: boolean;
@@ -22,6 +24,9 @@ export interface SettingsHandlers {
   onReduceMotion(on: boolean): void;
   /** Balancing pass: open the Round log. */
   onRoundLog?(): void;
+  /** PWA: an Install button (or how to install) for Settings → Game, and its click. */
+  installHtml?(): string;
+  onInstall?(): void;
 }
 
 const KEY = 'onni.settings';
@@ -45,15 +50,17 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
   document.body.append(btn, panel);
 
   /** Graphics PR 9: a full panel with tabs instead of the little corner box. */
-  const TABS = [['game', 'Game'], ['camera', 'Camera'], ['audio', 'Audio'], ['display', 'Display'], ['access', 'Accessibility']] as const;
+  const TABS = [['game', 'Game'], ['controls', 'Controls'], ['camera', 'Camera'], ['audio', 'Audio'], ['display', 'Display'], ['access', 'Accessibility']] as const;
   let tab: (typeof TABS)[number][0] = 'game';
+  let ctlNote = '';
   const render = () => {
     const sec = (id: string, html: string) => `<section data-sec="${id}"${tab === id ? '' : ' hidden'}>${html}</section>`;
     panel.innerHTML = `<div class="set-head"><b>Settings</b> <span class="muted">(Esc / Start)</span></div>
       <div class="tabs" role="tablist">${TABS.map(([id, name]) => `<button class="tab${tab === id ? ' on' : ''}" data-tab="${id}" role="tab" aria-selected="${tab === id}" data-nav>${name}</button>`).join('')}</div>
-      ${sec('game', `<label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(T, L3)</span></label>
-      <p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>`)}
-      ${sec('camera', `<p class="muted">Click the game, then move the mouse to look (Esc frees the mouse), or right-drag; right stick; drag on a touch screen. Wheel or LB + right stick to zoom; Q / E turn it 45°.</p>
+      ${sec('game', `<label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(${bindingLabel('seeThrough') || '—'}${bindingLabel('seeThrough', 'gamepad') ? `, ${bindingLabel('seeThrough', 'gamepad')}` : ''})</span></label>
+      <p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>${h.installHtml?.() ?? ''}`)}
+      ${sec('controls', controlsHtml(ctlNote))}
+      ${sec('camera', `<p class="muted">Click the game, then move the mouse to look (Esc frees the mouse), or right-drag; right stick; drag on a touch screen. Wheel or LB + right stick to zoom; ${bindingLabel('camLeft') || '(unbound)'} and ${bindingLabel('camRight') || '(unbound)'} turn it 45° (Settings → Controls).</p>
       <div class="muted cam-touch">Touch camera</div>
       <label class="cam-touch"><input type="checkbox" data-k="invx" ${st.camInvertX ? 'checked' : ''}> Invert left / right <span class="muted">(a drag to the right turns the view left)</span></label>
       <label class="cam-touch"><input type="checkbox" data-k="invy" ${st.camInvertY ? 'checked' : ''}> Invert up / down</label>
@@ -68,9 +75,17 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
       ${sec('access', `<label><input type="checkbox" data-k="motion" ${st.reduceMotion ? 'checked' : ''}> Reduce motion <span class="muted">(no hit-stop, camera punch-in, stamp slam or screen fades)</span></label>
       <label><input type="checkbox" data-k="cbsafe" ${st.colourSafe ? 'checked' : ''}> Colour-blind-safe delivery colours <span class="muted">(and numbers on the arrows)</span></label>`)}`;
   };
-  render();
-  const setSee = (on: boolean) => { st.seeThrough = on; h.onSeeThrough(on); save(); render(); };
-  const setStyle = (id: string) => { st.style = id; h.onStyle(id); save(); render(); };
+  const draw = () => {
+    render();
+    panel.classList.toggle('wide', tab === 'controls');
+    if (tab === 'controls') {
+      const sec = panel.querySelector<HTMLElement>('[data-sec="controls"]');
+      if (sec) bindControls(sec, (note) => { ctlNote = note ?? ''; const focus = document.activeElement?.id; draw(); if (focus) panel.querySelector<HTMLElement>(`#${focus}`)?.focus(); });
+    }
+  };
+  draw();
+  const setSee = (on: boolean) => { st.seeThrough = on; h.onSeeThrough(on); save(); draw(); };
+  const setStyle = (id: string) => { st.style = id; h.onStyle(id); save(); draw(); };
   panel.addEventListener('change', (e) => {
     const el = e.target as HTMLInputElement;
     if (el.dataset.k === 'see') setSee(el.checked);
@@ -90,13 +105,14 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
   panel.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t.id === 'round-log-btn') { panel.classList.remove('show'); h.onRoundLog?.(); }
+    if (t.id === 'install-app') h.onInstall?.();
     const tb = t.closest<HTMLElement>('[data-tab]');
-    if (tb) { tab = tb.dataset.tab as typeof tab; render(); panel.querySelector<HTMLElement>(`[data-tab="${tab}"]`)?.focus(); }
+    if (tb) { tab = tb.dataset.tab as typeof tab; ctlNote = ''; draw(); panel.querySelector<HTMLElement>(`[data-tab="${tab}"]`)?.focus(); }
   });
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     if (e.code === 'Escape') panel.classList.toggle('show');
-    else if (e.code === 'KeyT') setSee(!st.seeThrough);
+    else if (keyIs(e.code, 'seeThrough') && !(e.target instanceof HTMLInputElement && e.target.type === 'text')) setSee(!st.seeThrough);
   });
   h.onSeeThrough(st.seeThrough); h.onVolume(st.volume); h.onReduceMotion(st.reduceMotion); h.onSfx?.(st.sfx ?? 0.8); h.onHaptics?.(st.haptics !== false);
   h.onUiScale?.(st.uiScale ?? 1); h.onColourSafe?.(Boolean(st.colourSafe));
@@ -105,5 +121,6 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     toggle: () => panel.classList.toggle('show'),
     close: () => panel.classList.remove('show'),
     toggleSee: () => setSee(!st.seeThrough),
+    redraw: () => draw(),
   };
 }

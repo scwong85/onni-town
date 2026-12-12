@@ -1,6 +1,7 @@
 import type { InputFrame } from '../sim/input';
 import { Button } from '../sim/input';
-import { KEY_BUTTONS, readPad, StickStepper, toWorldMove } from './mapping';
+import { readPad, StickStepper, toWorldMove } from './mapping';
+import { keyBits, keyIs, keymap } from './keymap';
 import type { TouchControls } from './touch';
 
 export type Device = 'keyboard' | 'gamepad' | 'touch';
@@ -11,7 +12,8 @@ export class InputManager {
   private keys = new Set<string>();
   /** Keys pressed since the last sample, so a tap shorter than a frame still counts for one tick. */
   private tapped = new Set<string>();
-  private mouse = 0;
+  private mouseDown = new Set<string>();
+  private mouseTapped = new Set<string>();
   private yawSteps = 0;
   private stepper = new StickStepper();
   private padMove = { x: 0, y: 0 };
@@ -41,28 +43,32 @@ export class InputManager {
     target.addEventListener('onni:snack', (e) => { const i = Number((e as CustomEvent).detail); if (Number.isInteger(i) && i >= 0) this.snackPocket = i; });
     target.addEventListener('keydown', (e) => {
       if (e.repeat) return;
-      if (e.code === 'Digit5' || e.code === 'Digit6') this.snackPocket = e.code === 'Digit5' ? 0 : 1;
+      // A key typed into a text box (the room code, a name) is not a game key.
+      if (e.target instanceof HTMLInputElement && e.target.type === 'text') return;
+      if (keyIs(e.code, 'snack1')) this.snackPocket = 0;
+      else if (keyIs(e.code, 'snack2')) this.snackPocket = 1;
       this.keys.add(e.code);
       this.tapped.add(e.code);
       this.lastDevice = 'keyboard';
-      if (e.code === 'KeyQ') this.yawSteps -= 1;
-      if (e.code === 'KeyE') this.yawSteps += 1;
-      if (e.code === 'Space') e.preventDefault();
+      if (keyIs(e.code, 'camLeft')) this.yawSteps -= 1;
+      if (keyIs(e.code, 'camRight')) this.yawSteps += 1;
+      // Keys the browser would use (scroll the page) while they play the game.
+      if (e.code === 'Space' || (e.code.startsWith('Arrow') && !(e.target instanceof HTMLElement && e.target.closest('.ui')))) e.preventDefault();
     });
     target.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    target.addEventListener('blur', () => { this.keys.clear(); this.tapped.clear(); this.mouse = 0; });
+    target.addEventListener('blur', () => { this.keys.clear(); this.tapped.clear(); this.mouseDown.clear(); this.mouseTapped.clear(); });
     // Phones fire emulated mouse events after a tap: they are not a mouse (graphics PR 1: no keyboard keys on phones).
     target.addEventListener('touchstart', () => { this.lastTouchAt = performance.now(); }, { passive: true });
+    // Mouse buttons are bindings like keys (Mouse0 = left … Mouse4), so any action can sit on one.
     target.addEventListener('mousedown', (e) => {
       if (this.emulatedMouse()) return;
-      if (e.button === 0) this.mouse |= Button.THROW;
-      if (e.button === 1) { this.mouse |= Button.PING; e.preventDefault(); }
+      const code = `Mouse${e.button}`;
+      this.mouseDown.add(code);
+      this.mouseTapped.add(code);
+      if (e.button === 1) e.preventDefault();
       this.lastDevice = 'keyboard';
     });
-    target.addEventListener('mouseup', (e) => {
-      if (e.button === 0) this.mouse &= ~Button.THROW;
-      if (e.button === 1) this.mouse &= ~Button.PING;
-    });
+    target.addEventListener('mouseup', (e) => { this.mouseDown.delete(`Mouse${e.button}`); });
   }
 
   private lastTouchAt = -Infinity;
@@ -105,16 +111,18 @@ export class InputManager {
   /** Build the InputFrame for a sim tick. `cameraYaw` is the camera's snapped target yaw. */
   sample(tick: number, cameraYaw: number): InputFrame {
     const t = this.touch;
-    let kx = 0, ky = 0, buttons = this.padButtons | this.mouse | this.uiTapped | (t ? t.buttons | t.tapped : 0);
+    let kx = 0, ky = 0, buttons = this.padButtons | this.uiTapped | (t ? t.buttons | t.tapped : 0);
     this.uiTapped = 0;
     if (t) t.tapped = 0;
-    if (this.keys.has('KeyD')) kx += 1;
-    if (this.keys.has('KeyA')) kx -= 1;
-    if (this.keys.has('KeyW')) ky += 1;
-    if (this.keys.has('KeyS')) ky -= 1;
-    for (const code of this.keys) buttons |= KEY_BUTTONS[code] ?? 0;
-    for (const code of this.tapped) buttons |= KEY_BUTTONS[code] ?? 0;
+    const k = keymap().keys;
+    const held = (a: readonly string[]) => a.some((c) => c && (this.keys.has(c) || this.mouseDown.has(c)));
+    if (held(k.right)) kx += 1;
+    if (held(k.left)) kx -= 1;
+    if (held(k.up)) ky += 1;
+    if (held(k.down)) ky -= 1;
+    for (const set of [this.keys, this.tapped, this.mouseDown, this.mouseTapped]) for (const code of set) buttons |= keyBits(code);
     this.tapped.clear();
+    this.mouseTapped.clear();
     const useKeys = kx !== 0 || ky !== 0;
     const useTouch = !useKeys && t !== null && (t.move.x !== 0 || t.move.y !== 0);
     const x = useKeys ? kx : useTouch ? t!.move.x : this.padMove.x;

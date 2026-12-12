@@ -31,7 +31,18 @@ const CSS = `
 #style-toast.show { opacity:1; }
 #settings-btn { right:12px; bottom:12px; width:38px; height:38px; border-radius:50%; border:0; background:var(--card); font-size:20px; cursor:pointer; z-index:31; }
 #settings-panel { right:12px; bottom:58px; background:var(--card); padding:12px 16px; border-radius:14px; font-size:14px; z-index:31; display:none; max-width:min(380px,90vw); max-height:calc(100vh - 80px); overflow-y:auto; overscroll-behavior:contain; }
-#settings-panel.show { display:block; }
+#rotate-cover { display:none; position:fixed; inset:0; z-index:10000; background:#cfe6f5; color:#2b3a55; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; font-size:20px; padding:24px; pointer-events:auto; }
+#rotate-cover .muted { font-size:15px; }
+#rotate-cover .rot-phone { width:54px; height:92px; border:5px solid #2b3a55; border-radius:12px; position:relative; animation:rotPhone 2.2s ease-in-out infinite; }
+#rotate-cover .rot-phone::after { content:''; position:absolute; left:50%; bottom:5px; width:14px; height:4px; margin-left:-7px; border-radius:2px; background:#2b3a55; }
+@keyframes rotPhone { 0%, 25% { transform:rotate(0); } 55%, 100% { transform:rotate(-90deg); } }
+@media (orientation: portrait) and (pointer: coarse) { #rotate-cover { display:flex; } }
+#settings-panel.show { display:block; } #settings-panel.wide { max-width:min(560px,94vw); background:#fffaf2; }
+#settings-panel .ctl { width:100%; border-collapse:collapse; font-size:13px; } #settings-panel .ctl td, #settings-panel .ctl th { padding:2px 4px; text-align:left; }
+#settings-panel .ctl-group { padding-top:8px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted, #667); }
+.ctl-bind { min-width:64px; padding:3px 8px; border-radius:8px; border:1px solid var(--line, #ccd); background:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.ctl-bind.empty { color:var(--muted, #99a); font-weight:400; } .ctl-bind.listening { background:#fff3c4; border-color:#e0a800; } .ctl-bind.pad-focus, .ctl-bind:focus-visible { outline:2px solid var(--accent, #3b82f6); }
+.ctl-note { min-height:1.2em; margin:4px 0; font-size:13px; color:#2a7a3a; }
 #settings-panel label { display:block; margin:6px 0; cursor:pointer; }
 #settings-panel b { display:block; margin-bottom:4px; }
 #charge { left:50%; bottom:140px; transform:translateX(-50%); width:160px; height:10px; background:var(--card); border-radius:6px; overflow:hidden; z-index:10; display:none; }

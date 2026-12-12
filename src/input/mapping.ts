@@ -1,4 +1,4 @@
-import { Button } from '../sim/input';
+import { padButtons } from './keymap';
 
 export const DEADZONE = 0.15;
 
@@ -23,19 +23,7 @@ export function toWorldMove(x: number, y: number, yaw: number): { x: number; z: 
   return { x: (x * c - y * s) * k, z: (-x * s - y * c) * k };
 }
 
-/** Gamepad standard mapping -> sim button bits. */
-export const GAMEPAD_BUTTONS: readonly [index: number, bit: number][] = [
-  [0, Button.JUMP], [2, Button.INTERACT], [7, Button.THROW], [1, Button.DROP],
-  [6, Button.SLED], [8, Button.MAP], [3, Button.PING], [9, Button.MENU],
-  [14, Button.PICK1], [12, Button.PICK2], [15, Button.PICK3], [5, Button.DASH], [13, Button.SKIP], [4, Button.SEND],
-];
-
-/** Keyboard (KeyboardEvent.code) -> sim button bits. Mouse is handled separately. */
-export const KEY_BUTTONS: Readonly<Record<string, number>> = {
-  Space: Button.JUMP, KeyF: Button.INTERACT, KeyG: Button.DROP,
-  ShiftLeft: Button.SLED, ShiftRight: Button.SLED, KeyM: Button.MAP, Escape: Button.MENU,
-  Digit1: Button.PICK1, Digit2: Button.PICK2, Digit3: Button.PICK3, Digit4: Button.SKIP, KeyC: Button.DASH, KeyX: Button.SEND,
-};
+/** Controller and keyboard bindings live in keymap.ts (rebindable in Settings → Controls). */
 
 export interface PadSnapshot {
   moveX: number; moveY: number; // screen space, y up
@@ -53,7 +41,7 @@ export interface PadLike {
 export function readPad(pad: PadLike): PadSnapshot {
   const dz = applyDeadzone(pad.axes[0] ?? 0, -(pad.axes[1] ?? 0));
   let buttons = 0;
-  for (const [i, bit] of GAMEPAD_BUTTONS) {
+  for (const [i, bit] of padButtons()) {
     const b = pad.buttons[i];
     if (b && (b.pressed || (b.value ?? 0) > 0.5)) buttons |= bit;
   }

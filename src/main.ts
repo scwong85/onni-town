@@ -39,6 +39,8 @@ import { MapPanel } from './ui/map';
 import { DeliveryList, setColourSafe } from './ui/deliveries';
 import { HOLD_TO_RETURN, PadNav } from './ui/padnav';
 import type { QuestView as QuestViewT } from './ui/quests';
+import { keyIs } from './input/keymap';
+import { install, installHtml, registerServiceWorker, setupInstall, setupLandscape } from './ui/pwa';
 
 /** Longest frame (s) the fixed-step loop catches up on; longer stalls (a background tab) are dropped. */
 const MAX_CATCH_UP = 0.5;
@@ -153,9 +155,15 @@ async function boot() {
     onUiScale: (k) => document.documentElement.style.setProperty('--ui-scale', String(k)),
     onColourSafe: (on) => setColourSafe(on),
     onReduceMotion: (on) => { renderer.setReduceMotion(on); document.body.classList.toggle('reduce-motion', on); },
+    // PWA: the Install button in Settings → Game.
+    installHtml, onInstall: () => { void install(); },
     // Balancing pass: the last rounds, to copy into a play-test report (save v11).
     onRoundLog: () => { document.getElementById('round-log')?.remove(); showRoundLog(save.meta.roundLog, () => {}); },
   });
+  // PWA (mobile): offline and installable; landscape only on touch screens.
+  registerServiceWorker();
+  setupLandscape();
+  setupInstall(() => settings.redraw());
   const handoff = new Handoff();
   input.freeLook = true;
   // The camera (always free): clicking the game captures the mouse (pointer lock), then moving it looks around; Esc frees
@@ -187,12 +195,12 @@ async function boot() {
   let rDown: number | null = null, rTimer = 0;
   const giveBack = () => { const uid = deliveries.followed; if (uid !== null && deliveries.canReturn(uid)) window.dispatchEvent(new CustomEvent('onni:return', { detail: uid })); };
   window.addEventListener('keydown', (e) => {
-    if (e.code !== 'KeyR' || e.repeat || e.target instanceof HTMLInputElement) return;
+    if (!keyIs(e.code, 'follow') || e.repeat || e.target instanceof HTMLInputElement) return;
     rDown = performance.now();
     rTimer = window.setTimeout(() => { rDown = null; giveBack(); }, HOLD_TO_RETURN * 1000);
   });
   window.addEventListener('keyup', (e) => {
-    if (e.code !== 'KeyR' || rDown === null) return;
+    if (!keyIs(e.code, 'follow') || rDown === null) return;
     clearTimeout(rTimer); rDown = null;
     deliveries.cycle();
   });

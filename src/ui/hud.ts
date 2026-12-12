@@ -23,6 +23,7 @@ import { itemWord, riddleFor, type QuestMark } from './quests';
 import { chainAww, coinTick } from './audio';
 import { BOTTLE_STORIES, getHappening, getSnack, POCKETS } from '../sim/surprises';
 import { NotifyQueue, shortNote, touchMs, type Priority } from './notify';
+import { bindingLabel, keyLabel, keymap, onKeymap, type Action } from '../input/keymap';
 
 const isTouch = (): boolean => document.body.classList.contains('touch');
 
@@ -45,9 +46,23 @@ const div = (id: string, cls = 'ui'): HTMLDivElement => {
   return d;
 };
 
+/** The key or button for a prompt, from the player's bindings (keymap.ts); an icon on touch. */
+const first = (a: Action, device: Device) => (device === 'gamepad' ? bindingLabel(a, 'gamepad') : keyLabel(keymap().keys[a].find(Boolean) ?? '')) || '·';
 const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route' | 'herd' | 'board' | 'brace' | 'ram') =>
-  action === 'send' || action === 'express' || action === 'route' || action === 'herd' || action === 'board' || action === 'brace' || action === 'ram' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : device === 'gamepad' ? 'LB' : 'X')
-  : device === 'touch' ? (action === 'interact' ? icon('hand') : action === 'drop' ? icon('drop') : icon('throw')) : device === 'gamepad' ? (action === 'interact' ? 'X' : action === 'drop' ? 'B' : 'RT') : action === 'interact' ? 'F' : action === 'drop' ? 'G' : 'Mouse';
+  action === 'send' || action === 'express' || action === 'route' || action === 'herd' || action === 'board' || action === 'brace' || action === 'ram' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : first('send', device))
+  : device === 'touch' ? (action === 'interact' ? icon('hand') : action === 'drop' ? icon('drop') : icon('throw')) : first(action, device);
+/** Pick / reply keys (1 2 3 4, or the D-pad) from the bindings. */
+const pickKeys = (device: Device): string[] => (device === 'touch' ? ['', '', '', ''] : (['pick1', 'pick2', 'pick3', 'skip'] as const).map((a) => first(a, device)));
+
+/** The controls line under the HUD, from the bindings: keyboard / controller. */
+export function controlsHint(): string {
+  const both = (a: Action, what: string) => { const k = bindingLabel(a), p = bindingLabel(a, 'gamepad'); return k || p ? `${[k, p].filter(Boolean).join(' / ')}: ${what}` : ''; };
+  const move = (['up', 'left', 'down', 'right'] as const).map((a) => keyLabel(keymap().keys[a][0])).join('');
+  return [`${move} / stick: move`, both('jump', 'jump, hold to glide'), both('interact', 'interact'), both('drop', 'drop'), both('throw', 'hold to throw'),
+    both('sled', 'sled'), both('dash', 'dash'), `${pickKeys('keyboard').slice(0, 3).join(' ')} / ${pickKeys('gamepad').slice(0, 3).join('')}: pick a Stamp`,
+    `mouse / right stick${bindingLabel('camLeft') ? ` / ${bindingLabel('camLeft')} ${bindingLabel('camRight')}` : ''}: camera`, 'wheel / LB + right stick: zoom',
+    both('map', 'map'), both('quests', 'quests'), both('follow', 'follow a parcel'), 'Esc / Start: settings · rebind in Settings → Controls'].filter(Boolean).join(' · ');
+}
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
 export class Hud {
@@ -100,7 +115,8 @@ export class Hud {
       <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#33415c" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
       <g id="due-marks"></g>
       <circle id="sun-dot" r="7" fill="#ffd34d" stroke="#33415c" stroke-width="1.5"/></svg>`;
-    this.hint.textContent = 'WASD / stick: move · Space / A: jump, hold to glide · F / X: interact · G / B: drop · hold Mouse / RT: throw · Shift / LT: sled · C / RB: dash · 1 2 3 / d-pad ◀▲▶: pick a Stamp · mouse / right stick / Q E: camera · wheel / LB + right stick: zoom · M / Back: map · Tab / d-pad ▼: quests · R / d-pad ▲: follow a parcel · Esc / Start: settings';
+    this.hint.textContent = controlsHint();
+    onKeymap(() => { this.hint.textContent = controlsHint(); });
     // Tap or click a Stamp card to pick it (touch screens have no number keys).
     // Tap or click a reply in a chat.
     this.dialogue.addEventListener('pointerdown', (e) => {
@@ -376,7 +392,7 @@ export class Hud {
       const choosing = awaitingReply(p);
       const text = p.scene.line < t.lines.length ? t.lines[p.scene.line] : t.choices[choice]?.reply ?? '';
       const you = choice >= 0 && p.scene.line >= t.lines.length ? `<div class="you">“${t.choices[choice]!.text}”</div>` : '';
-      const keys = device === 'gamepad' ? ['◀', '▲'] : device === 'touch' ? ['', ''] : ['1', '2'];
+      const keys = pickKeys(device);
       const replies = choosing ? `<div class="replies">${t.choices.map((c, i) => `<div class="reply" data-reply="${i}">${keys[i] ? `<b class="key">${keys[i]}</b> ` : ''}${c.text}</div>`).join('')}</div>` : '';
       const last = p.scene.line >= p.scene.lineCount - 1;
       const next = choosing ? `pick a reply · ${glyph(device, 'drop')} walk away` : `${glyph(device, 'interact')} ${last ? 'bye' : 'next'} · ${glyph(device, 'drop')} walk away`;
@@ -407,7 +423,7 @@ export class Hud {
     this.set(this.live, 'live', liveBits.map((b) => `<span class="chip">${b}</span>`).join(''));
     this.live.style.display = liveBits.length ? 'block' : 'none';
     if (p?.courier && playing) {
-      const keys = device === 'gamepad' ? ['▼', ''] : device === 'touch' ? ['', ''] : ['5', '6'];
+      const keys = device === 'gamepad' || device === 'touch' ? ['', ''] : [first('snack1', device), first('snack2', device)];
       this.set(this.pockets, 'pockets', Array.from({ length: POCKETS }, (_, i) => {
         const d = p.snacks?.[i] ? getSnack(p.snacks[i]!) : undefined;
         return d ? `<button class="pocket" data-snack="${i}" title="${d.name}: ${d.blurb}">${keys[i] ? `<b class="key">${keys[i]}</b>` : ''}${d.icon}</button>` : '<span class="pocket empty">·</span>';
@@ -418,19 +434,19 @@ export class Hud {
     // Stamp draft (pick 1 of 3) and owned Stamps
     const draft = playing && p && !p.scene ? p.drafts[0] : undefined; // not over a dialogue (1 / 2 pick a reply there)
     if (draft) {
-      const keys = device === 'gamepad' ? ['◀', '▲', '▶'] : ['1', '2', '3'];
+      const keys = pickKeys(device);
       // M23: an offer to convert to a subclass: what it gives, what it takes, what goes dormant; Skip is "Not now".
       const sub = getStampDef(draft.offers[0]!).subclass;
       if (sub) {
         this.set(this.draft, 'draft', `<div class="title">Convert to a subclass?${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
           const st = styleOf(id)!;
           return `<div class="stamp subclass own" data-pick="${i}" data-id="${id}" style="--style:${st.color}"><b class="key">${keys[i]}</b><div class="n">Become a ${st.name}</div><div class="muted">${st.blurb}</div>${subclassTerms(st, p!.stamps)}</div>`;
-        }).join('') + `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Not now</div><div class="muted">Stay a generalist: every Stamp keeps working. You can convert later in the shop.</div></div>`);
+        }).join('') + `<div class="stamp skip" data-pick="3"><b class="key">${pickKeys(device)[3]}</b><div class="n">Not now</div><div class="muted">Stay a generalist: every Stamp keeps working. You can convert later in the shop.</div></div>`);
       } else {
         this.set(this.draft, 'draft', `<div class="title">Pick a ${getStampDef(draft.offers[0]!).keepsake ? 'Keepsake' : 'Stamp'}${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
         const d = getStampDef(id);
         return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}" data-id="${id}"><div class="art">${stampSvg(d, 64)}</div><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div>${styleNote(id, p!.stamps)}<div class="tags">${styleTag(id)} ${d.tags.join(' · ')}</div></div>`;
-      }).join('') + (p!.courier ? `<div class="stamp skip" data-pick="3"><b class="key">${device === 'gamepad' ? '▼' : '4'}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
+      }).join('') + (p!.courier ? `<div class="stamp skip" data-pick="3"><b class="key">${pickKeys(device)[3]}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
       }
       this.draft.style.display = 'flex';
       // Where each card is, for the flight into the book (measured a few times a second, not every frame).
