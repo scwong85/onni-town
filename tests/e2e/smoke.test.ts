@@ -485,6 +485,13 @@ describe('M5–M7 planned days, saves and the next day', () => {
     expect(await page.textContent('.wr-evening')).toContain('courier supply');
     await page.click('#wr-tab-clothes');
     expect(await page.isVisible('#wr-wearing')).toBe(true);
+    // Your courier, live: pointing at clothes tries them on.
+    expect(await page.locator('#evening #wr-live').count()).toBe(1);
+    await page.hover('#own-hat');
+    expect(await page.textContent('#wr-trying')).toContain('Hat');
+    expect(await page.getAttribute('#wr-live', 'data-trying')).toContain('Hat');
+    await page.mouse.move(2, 2);
+    expect(await page.getAttribute('#wr-live', 'data-trying')).toBe('');
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
@@ -2347,7 +2354,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     await page.close();
   });
 
-  it('UX PR 4: the shop book shows full Stamp cards with the subclass edge, the subclass card with its ladder, a dormant Stamp; R rerolls', async () => {
+  it('UX PR 4: the shop book shows full Stamp cards with the subclass edge, the subclass card with its ladder, a dormant Stamp; the Follow key rerolls', async () => {
     const { page, errors } = await open(`${BASE}?seed=3&day=60`);
     await page.evaluate(() => {
       const run = { seed: 77, courier: 'wilma', ascension: 0, options: { goodwill: true, slots: false }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
@@ -2356,6 +2363,8 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
       localStorage.setItem('onni.save', JSON.stringify({ version: 7, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
         pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
         meta: { postStamps: 0, stampsUnlocked: [], couriers: {} }, album: { parcels: {}, cards: [], festivals: [] }, run }));
+      // The shop's keys follow Controls: Follow moved to N.
+      localStorage.setItem('onni.keys', JSON.stringify({ keys: { follow: ['KeyN', ''] } }));
     });
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -2379,8 +2388,12 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.locator('#sc-seals .sc-seal.on').count()).toBe(0);
     expect(await page.textContent('#sc-seal-fetch_champion')).toContain('???');
     await snap(page, '117-shop-book');
-    // R rerolls the counter (and no parcel is followed).
+    // The Follow key rerolls the counter (and no parcel is followed). It is bound to N here, so R does nothing.
+    expect(await page.getAttribute('#reroll', 'title')).toContain('(N)');
     await page.keyboard.press('KeyR');
+    await page.waitForTimeout(150);
+    expect(await page.evaluate(() => (window as any).__onni.run().rerollCount)).toBe(0);
+    await page.keyboard.press('KeyN');
     await page.waitForFunction(() => (window as any).__onni.run().rerollCount === 1);
     expect(errors).toEqual([]);
     await page.close();
