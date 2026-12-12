@@ -39,8 +39,7 @@ export function bindControls(root: HTMLElement, redraw: (note?: string) => void)
 
 /** Who had `input` before (another action in the same context): it lost it. */
 function moved(before: ReturnType<typeof keymap>, action: Action, has: (k: ReturnType<typeof keymap>, a: Action) => boolean): string {
-  const ctx = ACTIONS.find((a) => a.id === action)!.context;
-  const lost = ACTIONS.filter((a) => a.id !== action && a.context === ctx && has(before, a.id) && !has(keymap(), a.id));
+  const lost = ACTIONS.filter((a) => a.id !== action && has(before, a.id) && !has(keymap(), a.id));
   return lost.length ? ` (taken from ${lost.map((a) => nameOf(a.id)).join(', ')}, which needs a new one)` : '';
 }
 

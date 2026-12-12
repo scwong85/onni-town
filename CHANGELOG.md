@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — Controls: eat a Snack from the controller
+- **Eat the first Snack** and **Eat the second Snack** can now go on a controller button in Settings → Controls. There's no default, because every button is already used in a day.
+- A Snack can be eaten during a Stamp offer, so its key or button never shares with a Stamp pick. Binding ▶ to a Snack takes it from "Pick the third Stamp", and the line says so.
+- The Snack pockets show the button you chose while you play on a controller.
+
 ## 2026-12-12 — Mobile: install it as an app, landscape only
 - **Installable app (PWA):** a web manifest (`public/manifest.webmanifest`) and app icons (`public/icons/`). The game installs to a phone's home screen and opens full screen and sideways.
   - **Android / Chrome:** Settings → Game shows an **Install Onni town** button when the browser offers it.

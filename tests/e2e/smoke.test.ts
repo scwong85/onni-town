@@ -1485,9 +1485,10 @@ describe('M17 rounds', () => {
     await page.close();
   });
 
-  it('M17b: the shop opens with an event card; a Snack bought there is eaten with 5; a happening shows its banner', async () => {
+  it.each([false, true])('M17b: the shop opens with an event card; a Snack bought there is eaten (with the controller: %s); a happening shows its banner', async (viaPad) => {
     const { page, errors } = await open(`${BASE}?seed=3&day=60`);
-    await page.evaluate(() => {
+    await page.evaluate((pad) => {
+      if (pad) localStorage.setItem('onni.keys', JSON.stringify({ pad: { snack1: 15, pick3: null } })); else localStorage.removeItem('onni.keys');
       const run = {
         seed: 77, courier: 'ronja', ascension: 0, options: { goodwill: true, slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
         nextCards: ['sunny_rounds', 'harbour_morning'], goodwill: 10, stamps: ['tailwind'], skills: [], gear: [], coins: 100, score: 20,
@@ -1498,7 +1499,7 @@ describe('M17 rounds', () => {
         pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
         meta: { postStamps: 0, stampsUnlocked: [], couriers: {} }, album: { parcels: {}, cards: [], festivals: [] }, run };
       localStorage.setItem('onni.save', JSON.stringify(save));
-    });
+    }, viaPad);
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     await page.click('#continue-run');
@@ -1520,7 +1521,10 @@ describe('M17 rounds', () => {
     await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round?.day === 3);
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].snacks)).toEqual(['coffee']);
     await page.waitForSelector('#pockets .pocket[data-snack="0"]');
-    await page.keyboard.press('Digit5');
+    if (viaPad) {
+      // Controls: the Snack on the controller's ▶ (bound before the reload).
+      await tap(page, 15);
+    } else await page.keyboard.press('Digit5');
     await page.waitForFunction(() => (window as any).__onni.world.state.players[0].coffeeEnds > 0);
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].snacks)).toEqual([]);
     // A rainbow, right now.
@@ -1533,6 +1537,7 @@ describe('M17 rounds', () => {
     expect(await page.textContent('#happening')).toContain('Rainbow');
     await page.waitForSelector('#live .chip');
     await snap(page, '122-rainbow');
+    await page.evaluate(() => localStorage.removeItem('onni.keys'));
     expect(errors).toEqual([]);
     await page.close();
   });
@@ -2451,6 +2456,8 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
 
   it('Controls: rebind a key in Settings → Controls; the game, the HUD line and the store follow; Reset puts back the defaults', async () => {
     const { page, errors } = await open(`${BASE}?seed=3&day=60`);
+    await page.evaluate(() => localStorage.removeItem('onni.keys'));
+    await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const bits = (code: string) => page.evaluate(async (c) => {
       const inp = (window as any).__onni.input;
@@ -2487,8 +2494,18 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.isVisible('#settings-panel')).toBe(true);
     // It is kept across a reload.
     expect(JSON.parse((await page.evaluate(() => localStorage.getItem('onni.keys')))!).keys.jump).toEqual(['Space', 'KeyE']);
+    // A Snack on the controller: no button by default; bind ▶ (it leaves the third Stamp pick, which is live at the same time).
+    expect(await page.textContent('#bind-snack1-pad')).toBe('—');
+    await page.click('#bind-snack1-pad');
+    expect(await page.textContent('#bind-snack1-pad')).toBe('Press a button…');
+    await tap(page, 15);
+    await page.waitForFunction(() => document.querySelector('#bind-snack1-pad')?.textContent === '▶');
+    expect(await page.textContent('#ctl-note')).toContain('taken from Pick the third Stamp');
+    expect(await page.textContent('#bind-pick3-pad')).toBe('—');
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('onni.keys')))!).pad).toMatchObject({ snack1: 15, pick3: null });
     await page.click('#ctl-reset');
     expect(await page.evaluate(() => localStorage.getItem('onni.keys'))).toBeNull();
+    expect(await page.textContent('#bind-pick3-pad')).toBe('▶');
     expect(await page.textContent('#bind-interact-0')).toBe('E');
     await snap(page, '119-controls');
     expect(errors).toEqual([]);
