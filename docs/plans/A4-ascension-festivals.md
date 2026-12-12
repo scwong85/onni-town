@@ -23,6 +23,7 @@ All of it keys on `event: "lantern_market"`, so a Festival with that event gets 
 
 - **Duo parcels:** a Festival limited to `onlyParcels` may now roll a duo if its list has one. Today such Festivals never do. Lighthouse Night has no duo, so it is unchanged.
 - **Target:** checked with a new festival balance report (`tests/balance/festivals.bal.ts`, day 5, typical bot). The aim is about where Midsummer sits for the same courier.
+  > **As built:** the target is 50, with a +25 bonus. On the bot's empty book it reads 44–85% of the target (Midsummer 42–90% at A0, Lighthouse Night 19–67% at A7).
 - **No turf marks.** It is an Ascension reward for every courier. A "tough" mark would raise only a day card's reward, and Festivals have none.
 
 ## Opening at A3

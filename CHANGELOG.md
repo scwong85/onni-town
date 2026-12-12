@@ -11,7 +11,7 @@
 - `festivalPool` opens each Festival at its own `minAscension`. Lighthouse Night still opens at A7.
 - The A3 rule line names the new Festival.
 - Lantern Market and Lantern Festival days now play the festival track, like Midsummer.
-- Balance: a new festival report (`tests/balance/festivals.bal.ts` → `docs/balance/festivals.txt`).
+- Target 50, bonus +25. Balance: a new festival report (`tests/balance/festivals.bal.ts` → `docs/balance/festivals.txt`).
 - Tests: `tests/a4-lantern-festival.test.ts`; e2e: the locked coat in the wardrobe, and an A3 Lantern Festival day of festival mail.
 - Plan: `docs/plans/A4-ascension-festivals.md`.
 
