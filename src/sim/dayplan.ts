@@ -1,4 +1,5 @@
 import market from '../data/market.json';
+import kites from '../data/kites.json';
 import { pickFavour, type FavourAsk } from './favours';
 import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
 import { districtAt, regionAt, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
@@ -9,7 +10,7 @@ import { planSchedule, type Stop } from './routines';
 import { BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
-export type DayEvent = 'none' | 'market' | 'gulls' | 'bridge' | 'lanterns' | 'lantern_market';
+export type DayEvent = 'none' | 'market' | 'gulls' | 'bridge' | 'lanterns' | 'lantern_market' | 'kites';
 export const WEATHERS: readonly Weather[] = ['clear', 'fog', 'snow', 'gale'];
 export const EVENTS: readonly DayEvent[] = ['market', 'gulls', 'bridge', 'lanterns'];
 
@@ -26,13 +27,18 @@ export const EVENT_INFO: Record<DayEvent, { name: string; blurb: string }> = {
   bridge: { name: 'Bridge repairs', blurb: 'The east bridge is closed. Throw, glide, or go round.' },
   lanterns: { name: 'Lantern night', blurb: 'Golden hour lasts twice as long.' },
   lantern_market: { name: 'Lantern Market', blurb: 'Crowds, stalls and a dragon parade; lantern strings catch gliders.' },
+  kites: { name: 'Kite festival', blurb: 'A stronger gale: letters blow off course, and warm air rises off the slopes for any glider.' },
 };
 /** M24: events only a day card brings (never rolled for a free-play day); `?event=` may still force one. */
-export const CARD_EVENTS: readonly DayEvent[] = ['lantern_market'];
+export const CARD_EVENTS: readonly DayEvent[] = ['lantern_market', 'kites'];
 /** M24: the Lantern Market's strings, where a glider can't open (from the ground up to the strings). */
 export const LANTERN_ZONES: readonly Zone[] = (market.lanterns as { pos: [number, number, number]; size: [number, number, number] }[]).map((z) => ({ pos: [...z.pos], size: [...z.size] }));
 /** Stalls on the Lantern Market (x, z, turn in degrees): solid, and Bruno can barge through them. */
 export const LANTERN_STALLS: readonly (readonly [number, number, number])[] = market.stalls as [number, number, number][];
+/** M24 Kite Hill: the numbers (data), and the columns of rising air where any glider is lifted. */
+export const KITES = kites as { windMul: number; lightWind: number; updraftLift: number; updrafts: unknown[]; kites: [number, number, number, string][] };
+export const KITE_UPDRAFTS: readonly Zone[] = (kites.updrafts as { pos: [number, number, number]; size: [number, number, number] }[]).map((z) => ({ pos: [...z.pos], size: [...z.size] }));
+export const isKiteDay = (plan: { event?: DayEvent } | null | undefined): boolean => plan?.event === 'kites';
 /** A crowd day (the Lantern Market): its extra passers-by walk (crowd.ts). */
 export const isMarketDay = (plan: { event?: DayEvent } | null | undefined): boolean => plan?.event === 'lantern_market';
 
@@ -231,7 +237,9 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const weather = o.weather ?? pickWeighted(rng, WEATHERS, (w) => (w === 'clear' ? 4 : 2));
   const event = o.event ?? EVENTS[Math.floor(rng() * EVENTS.length)]!;
   const angle = rng() * Math.PI * 2;
-  const wind = weather === 'gale' ? { x: Math.cos(angle) * 3.5, z: Math.sin(angle) * 3.5 } : { x: 0, z: 0 };
+  // M24 Kite Hill: the kite festival's gale blows harder.
+  const blow = 3.5 * (event === 'kites' ? KITES.windMul : 1);
+  const wind = weather === 'gale' ? { x: Math.cos(angle) * blow, z: Math.sin(angle) * blow } : { x: 0, z: 0 };
 
   const R = o.round;
   const open = openDistricts(R ? MAX_RANK : o.teamRank ?? MAX_RANK, level, restored);
@@ -518,11 +526,12 @@ export const levelFor = (plan: BoxPlan, base: Level = baseLevel): Level => withB
 export const SKI_ZONE: Zone = { pos: [82, 4, -48], size: [36, 10, 96] };
 
 /** Movement-relevant weather. The guest's prediction uses the same values. */
-export interface Env { grip: number; wind: { x: number; z: number }; snow: boolean; snowZones?: Zone[]; /** M24: lantern strings (no gliding under them) and the market crowd. */ noGlideZones?: Zone[]; market?: boolean }
+export interface Env { grip: number; wind: { x: number; z: number }; snow: boolean; snowZones?: Zone[]; /** M24: lantern strings (no gliding under them) and the market crowd. */ noGlideZones?: Zone[]; market?: boolean; /** M24 Kite Hill: rising air for any glider, and how much more the wind moves a small parcel in flight. */ updrafts?: Zone[]; lightWind?: number }
 export const CLEAR_ENV: Env = { grip: 1, wind: { x: 0, z: 0 }, snow: false };
 export const envFor = (plan: Pick<DayPlan, 'weather' | 'wind'> & Partial<Pick<DayPlan, 'restored' | 'event'>>): Env => ({
   grip: plan.weather === 'snow' ? 0.35 : 1, wind: { ...plan.wind }, snow: plan.weather === 'snow',
   snowZones: plan.restored?.includes('ski_hill') ? [SKI_ZONE] : [],
+  ...(isKiteDay(plan) ? { updrafts: KITE_UPDRAFTS.map((z) => ({ pos: [...z.pos], size: [...z.size] }) as Zone), lightWind: KITES.lightWind } : {}),
   ...(isMarketDay(plan) ? { noGlideZones: LANTERN_ZONES.map((z) => ({ pos: [...z.pos], size: [...z.size] }) as Zone), market: true } : {}),
 });
 

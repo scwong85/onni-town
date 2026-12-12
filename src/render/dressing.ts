@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BRIDGE_WORKS, LANTERN_STALLS, LANTERN_ZONES, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
+import { BRIDGE_WORKS, KITE_UPDRAFTS, KITES, LANTERN_STALLS, LANTERN_ZONES, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
 import { shopDefs } from '../sim/content';
 import { BREAKABLE_PROPS, level, RAM_PROPS } from '../sim/level';
 import town from '../data/town.json';
@@ -165,7 +165,8 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
 
   // Wind gusts: leaves spiralling up each column (always there; only a Wind Rider can ride them).
   const LEAVES = 40;
-  const gustPts = level.gusts.map((z) => {
+  const kiteDay = new Set<object>();
+  const gustPts = [...level.gusts, ...KITE_UPDRAFTS].map((z, i) => {
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(LEAVES * 3);
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -173,7 +174,28 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
     pts.position.set(z.pos[0], z.pos[1] - z.size[1] / 2, z.pos[2]);
     pts.frustumCulled = false;
     root.add(pts);
+    // M24 Kite Hill: the updrafts' leaves only spin on a kite day.
+    if (i >= level.gusts.length) { kiteDay.add(pts); pts.visible = false; }
     return { pts, pos, h: z.size[1], r: z.size[0] / 2 };
+  });
+  // M24 Kite Hill: diamond kites on strings, swaying in the gale (shown on a kite day).
+  const kiteGeo = new THREE.BufferGeometry();
+  kiteGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0.9, 0, -0.6, 0, 0, 0, -1.1, 0, 0, 0.9, 0, 0, -1.1, 0, 0.6, 0, 0]), 3));
+  kiteGeo.computeVertexNormals();
+  const kiteObjs = KITES.kites.map(([x, y, z, color], i) => {
+    const g = new THREE.Group();
+    const k = new THREE.Mesh(kiteGeo, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+    g.add(k);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.6, 0.06), new THREE.MeshBasicMaterial({ color: '#fff1dc' }));
+    tail.position.y = -1.9;
+    g.add(tail);
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, y, 4), new THREE.MeshBasicMaterial({ color: '#f4efe6' }));
+    root.add(line);
+    line.position.set(x, y / 2, z);
+    g.position.set(x, y, z);
+    g.visible = line.visible = false;
+    root.add(g);
+    return { g, line, x, y, z, ph: i * 1.7 };
   });
 
   // Day group: rebuilt whenever the plan changes.
@@ -235,6 +257,9 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
         g.before.visible = !done; g.after.visible = done;
       }
       flakes.visible = plan?.weather === 'snow';
+      const kites = plan?.event === 'kites';
+      for (const o of kiteDay) (o as THREE.Object3D).visible = kites;
+      for (const k of kiteObjs) k.g.visible = k.line.visible = kites;
       streaks.visible = plan?.weather === 'gale';
       if (!plan) return;
       for (const b of planBoxes(plan)) {
@@ -349,7 +374,18 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       const lh = places.get('lighthouse');
       const beam = lh?.after.getObjectByName('beam');
       if (beam && lh!.after.visible) beam.rotation.y = time * 0.6;
+      for (const k of kiteObjs) {
+        if (!k.g.visible) continue;
+        const sx = Math.sin(time * 0.9 + k.ph) * 1.6, sy = Math.sin(time * 1.3 + k.ph * 2) * 0.8;
+        k.g.position.set(k.x + sx, k.y + sy, k.z);
+        k.g.rotation.z = Math.sin(time * 1.1 + k.ph) * 0.35;
+        k.g.rotation.y = time * 0.2 + k.ph;
+        // The string runs from the ground below to the kite.
+        k.line.position.set(k.x + sx / 2, (k.y + sy) / 2, k.z);
+        k.line.rotation.z = -Math.atan2(sx, k.y + sy);
+      }
       for (const g of gustPts) {
+        if (!g.pts.visible) continue;
         for (let i = 0; i < LEAVES; i++) {
           const f = ((time * 0.35 + i / LEAVES) % 1);
           const a = time * 3 + i * 2.4;

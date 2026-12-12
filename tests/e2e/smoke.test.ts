@@ -2636,3 +2636,39 @@ describe('M24 turf and the Lantern Market', () => {
     await page.close();
   });
 });
+
+describe('M24 Kite Hill', () => {
+  it("a Kite Hill day is Kai's turf: the briefing badge, a gale kite day with stronger wind", async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    await page.evaluate(() => {
+      const save = { version: 14, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [],
+        pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: { kai: { ascension: 0, bestScore: 0, wins: 0, rounds: 0, festivalsWon: 0 } }, combos: [], roundLog: [], stampSeals: {} },
+        album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {} } };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+      localStorage.setItem('onni.courier', 'kai');
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#new-run');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-skip');
+    await page.waitForSelector('#briefing');
+    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 2; r.card = 'kite_hill'; });
+    await page.click('#quit-run');
+    await page.click('#continue-run');
+    await page.waitForSelector('#brief-turf');
+    expect(await page.textContent('#brief-turf')).toContain("Kai's turf");
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing');
+    const plan = await page.evaluate(() => { const p = (window as any).__onni.world.state.plan; return { event: p.event, weather: p.weather, wind: Math.hypot(p.wind.x, p.wind.z) }; });
+    expect(plan).toMatchObject({ event: 'kites', weather: 'gale' });
+    expect(plan.wind).toBeGreaterThan(5);
+    await page.waitForTimeout(800);
+    await snap(page, '205-kite-hill');
+    expect(errors).toEqual([]);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.close();
+  });
+});

@@ -805,7 +805,9 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (parcel.flying) {
       const thrower = parcel.thrownBy >= 0 ? s.players[parcel.thrownBy] : undefined;
       if (thrower?.perks.homing) steer(parcel, now.posOf(parcel.recipientId), thrower.perks.homing, dt);
-      const r = stepFlight(parcel, level, dt, world.env.wind, Boolean(thrower?.perks.bankShot));
+      // M24 Kite Hill: the gale carries a small parcel further off course.
+      const light = world.env.lightWind && getParcelDef(parcel.defId).size === 'small' ? world.env.lightWind : 1;
+      const r = stepFlight(parcel, level, dt, light === 1 ? world.env.wind : { x: world.env.wind.x * light, z: world.env.wind.z * light }, Boolean(thrower?.perks.bankShot));
       // Air Mail (M18 Kai): it reached its recipient's arms.
       if (r === 'flying' && playing && thrower?.perks.airMail && airMailFar(parcel, now.posOf(parcel.recipientId), thrower.perks.airMailMin) && airMailCaught(parcel, now.posOf(parcel.recipientId), thrower.perks.airMailReach)) {
         deliver(world, thrower, parcel, parcel.recipientId, now, 'throw');
