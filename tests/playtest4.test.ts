@@ -81,7 +81,8 @@ describe('play-test fixes after M14', () => {
     standAt(w, parcel(w, 'cinnamon_buns').pos.x, 4.5);
     expect(actOf(w)?.kind).not.toBe('petPickup'); // all three places taken
     expect(['bread', 'coffee', 'flowers'].map((id) => parcel(w, id).petSlot ?? 0)).toEqual([0, 0, 1]);
-    for (let i = 0; i < 90; i++) tickAs(w, 0, { moveX: 0, moveZ: -0.4 });
+    // 4 s: a pet held up by the hedge east of here hops back to heel after 2 s (pets stop at walls now).
+    for (let i = 0; i < 240; i++) tickAs(w, 0, { moveX: 0, moveZ: -0.4 });
     const [a, b] = w.state.pets;
     expect(Math.hypot(a!.pos.x - b!.pos.x, a!.pos.z - b!.pos.z), 'side by side, not on top of each other').toBeGreaterThan(0.8);
     expect(parcel(w, 'flowers').pos).toEqual(b!.pos); // rides the seal

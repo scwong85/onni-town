@@ -159,6 +159,8 @@ export interface PetState {
   fast?: boolean;
   /** M23c Dispatch board: on its way to this sender (`errand` = PICKUP) to take one of their parcels. */
   job?: string;
+  /** Seconds it has been held up by a wall (play test after M24): out alone, past `PET_STUCK` it slips by. */
+  stuck?: number;
 }
 
 /** Plain data the renderer and UI read. No engine objects. Events are append-only. */
@@ -1496,11 +1498,43 @@ const PET = { follow: 1.6, grab: 0.8, catchReach: 1.7, catchHeight: 2.6, step: 0
  * ground below. Pets walk; they never rise with a courier who jumps, glides or stands on a roof (play test after
  * M23b: the Shepherd's herd floated in the sky). Over open water, with nothing below, it keeps its height.
  */
-/** A pet's walk for this tick: across by its velocity, and down (or a step up) onto what is under it. */
-function stepPet(level: Level, pet: PetState, dt: number, step: number = PET.step): Vec3 {
-  const x = pet.pos.x + pet.vel.x * dt, z = pet.pos.z + pet.vel.z * dt;
+/**
+ * A pet's walk for this tick: across by its velocity, and down (or a step up) onto what is under it. Walls, props
+ * and stalls stop it (play test after M24: pets ran through them) and it slides along them. A pet held up for
+ * `PET_STUCK` seconds slips past instead (`alone`: on an errand, with no courier to hop back to), so errands never
+ * stall behind a house; one at heel comes back to its courier when lost, as before.
+ */
+function stepPet(level: Level, pet: PetState, dt: number, step: number = PET.step, broken: Readonly<Record<string, number>> = {}, alone = false): Vec3 {
+  let x = pet.pos.x + pet.vel.x * dt, z = pet.pos.z + pet.vel.z * dt;
+  const want = Math.hypot(x - pet.pos.x, z - pet.pos.z);
+  if (want > 1e-4 && !(alone && (pet.stuck ?? 0) >= PET_STUCK) && petBlocked(level, x, z, pet.pos.y, step, broken)) {
+    if (!petBlocked(level, x, pet.pos.z, pet.pos.y, step, broken)) z = pet.pos.z;
+    else if (!petBlocked(level, pet.pos.x, z, pet.pos.y, step, broken)) x = pet.pos.x;
+    else { x = pet.pos.x; z = pet.pos.z; }
+  }
+  // Held up: it made less than a third of the way it wanted.
+  const held = want > 1e-4 && Math.hypot(x - pet.pos.x, z - pet.pos.z) < want / 3;
+  pet.stuck = held ? (pet.stuck ?? 0) + dt : Math.max(0, (pet.stuck ?? 0) - dt * 0.5);
+  if (!pet.stuck) delete pet.stuck;
   const ground = petGroundY(level, x, z, pet.pos.y, step);
   return { x, y: pet.pos.y + (ground - pet.pos.y) * Math.min(1, dt * 10), z };
+}
+/** Seconds a pet out alone may be held up by a wall before it slips past. */
+export const PET_STUCK = 1;
+/** A pet's half-width, and the height of its body above its feet. */
+const PET_BODY = { radius: 0.3, height: 0.6 } as const;
+/** Whether a pet at (x, z), feet at `y`, would stand inside something too tall to step onto (a wall, a stall, a tree). */
+export function petBlocked(level: Level, x: number, z: number, y: number, step: number = PET.step, broken: Readonly<Record<string, number>> = {}): boolean {
+  for (const b of level.boxes) {
+    if (b.visual) continue;
+    if (b.breakable && broken[b.breakable] !== undefined) continue;
+    if (Math.abs(x - b.pos[0]) >= b.size[0] / 2 + PET_BODY.radius || Math.abs(z - b.pos[2]) >= b.size[2] / 2 + PET_BODY.radius) continue;
+    const top = b.pos[1] + b.size[1] / 2, bottom = b.pos[1] - b.size[1] / 2;
+    if (top <= y + step) continue; // a step it can climb (or the ground under it)
+    if (bottom >= y + PET_BODY.height) continue; // overhead: an arch, a roof it walks under
+    return true;
+  }
+  return false;
 }
 export function petGroundY(level: Level, x: number, z: number, fromY: number, step: number = PET.step): number {
   let y = -Infinity;
@@ -1576,7 +1610,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     const dx = at.x - pet.pos.x, dz = at.z - pet.pos.z, d = Math.hypot(dx, dz);
     const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE * club, Math.max(0, d - 0.6) / dt);
     pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
-    pet.pos = stepPet(world.level, pet, dt);
+    pet.pos = stepPet(world.level, pet, dt, PET.step, world.state.broken, true);
     if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
     if (d <= PARCEL_HANDOVER) {
       q.withSender = false; q.pet = true; q.petOf = owner.id; q.petSlot = pet.slot; q.groundTime = 0; q.takenAt = s.tick;
@@ -1594,7 +1628,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
       const dx = at.x - pet.pos.x, dz = at.z - pet.pos.z, d = Math.hypot(dx, dz);
       const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE * club, Math.max(0, d - 0.6) / dt);
       pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
-      pet.pos = stepPet(world.level, pet, dt);
+      pet.pos = stepPet(world.level, pet, dt, PET.step, world.state.broken, true);
       if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
       if (d <= PARCEL_HANDOVER) {
         deliver(world, owner, q, q.recipientId, now, 'pet');
@@ -1621,7 +1655,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
       }
     }
     pet.vel = { x: (dx / d) * speed, y: 0, z: (dz / d) * speed };
-    pet.pos = stepPet(world.level, pet, dt);
+    pet.pos = stepPet(world.level, pet, dt, PET.step, world.state.broken, true);
     pet.facing = Math.atan2(dx, dz);
     return;
   }
@@ -1684,7 +1718,14 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   if (d > (line ? HERD.lineLost : 18) && pet.fetching < 0) { pet.pos = { x: tx, y: petGroundY(world.level, tx, tz, ty, line ? HERD.lineStep : PET.step), z: tz }; return; } // lost: hop back to heel
   const speed = Math.min(def.speed * owner.perks.petSpeed * (line ? 1 + (HERD.lineSpeed - 1) * owner.perks.formationBoost : 1), Math.max(0, d - stop) / dt);
   pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
-  pet.pos = stepPet(world.level, pet, dt, line ? HERD.lineStep : PET.step);
+  pet.pos = stepPet(world.level, pet, dt, line ? HERD.lineStep : PET.step, world.state.broken, pet.fetching >= 0);
+  // Held up behind a wall at heel (a house between it and its courier): it hops back to heel, as when lost.
+  if (pet.fetching < 0 && (pet.stuck ?? 0) >= PET_STUCK * 2) {
+    const into = petBlocked(world.level, tx, tz, ty, PET.step, s.broken) ? feetOf(owner) : { x: tx, y: ty, z: tz };
+    pet.pos = { x: into.x, y: petGroundY(world.level, into.x, into.z, into.y, line ? HERD.lineStep : PET.step), z: into.z };
+    delete pet.stuck;
+    return;
+  }
   if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
   if (goal && pet.fetching >= 0 && d <= PET.grab) {
     goal.pet = true;
