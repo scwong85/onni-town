@@ -1659,7 +1659,7 @@ describe('M19b keepsakes', () => {
     expect(await page.isVisible('#ev-stamp-lucky_horseshoe')).toBe(false);
     await snap(page, '150-workbench');
     await page.click('#ev-stamp-tailwind');
-    await page.waitForSelector('#round-shop .shop');
+    await page.waitForSelector('#shop-done'); // the book itself may sit behind the phone tab (UX PR 4)
     expect((await page.evaluate(() => (window as any).__onni.run().stamps))).toEqual(['tailwind+', 'lucky_horseshoe']);
     expect(await page.textContent('#round-shop')).toContain('✚');
     expect(await page.textContent('#keepsakes')).toContain('Lucky Horseshoe');
