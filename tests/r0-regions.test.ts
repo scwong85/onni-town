@@ -42,7 +42,7 @@ describe('R0: the region registry', () => {
   });
 
   it('no town decor lies in the 2 m band the renderer used to split at (z -110), so splitting by region moves nothing', () => {
-    const items = (decor as { items: [string, number, number, number, ...unknown[]][] }).items;
+    const items = (decor as unknown as { items: [string, number, number, number, ...unknown[]][] }).items;
     expect(items.filter((i) => i[3] >= -112 && i[3] <= -110)).toEqual([]);
   });
 });
