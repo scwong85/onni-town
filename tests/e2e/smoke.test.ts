@@ -2540,7 +2540,7 @@ describe('M24 climb rewards', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     await page.click('#new-run');
-    await page.waitForSelector('#nr-milestone');
+    await page.waitForSelector('#nr-milestone', { state: 'attached' }); // hidden on short screens
     expect(await page.textContent('#nr-milestone')).toContain('A6');
     expect(await page.textContent('#nr-aside')).toContain('+20 post stamps');
     await page.click('#start-run');

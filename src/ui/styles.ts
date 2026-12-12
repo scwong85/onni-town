@@ -240,7 +240,7 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 /* A short landscape phone keeps two columns; the detail scrolls and the side column drops the extras. */
 @media (max-height: 520px) {
   .nr-main { grid-template-columns:minmax(0, 1fr) 200px; } .screen .nr-detail { max-height:calc(100vh - 170px); }
-  .nr-aside .nr-box:nth-child(2), .nr-aside .nr-box > p.muted { display:none; } .nr-aside { gap:4px; } .nr-start { font-size:15px; padding:6px; }
+  .nr-aside .nr-box:nth-child(2), .nr-aside .nr-box > p.muted, .nr-aside #nr-milestone { display:none; } .nr-aside { gap:4px; } .nr-start { font-size:15px; padding:6px; }
 }
 /* A narrow portrait phone stacks everything. */
 @media (max-width: 760px) and (min-height: 521px) {
