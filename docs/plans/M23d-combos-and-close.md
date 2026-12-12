@@ -123,3 +123,24 @@ Each PR: unit tests for every combo (completes, does what it says, dormant in th
 ## 12. Done in PR 3
 - Siri's 4 combos, with their glyphs, as planned. Every subclass has its two.
 - The art planned for this PR was done along the way: each PR drew its own combo glyphs.
+
+## 13. PR 4: the read-out, and M23 closed
+The paced bot, typical play, 36 rounds a cell, with all 20 subclass combos and the hybrid sets live. Output: `docs/balance/couriers.txt`. About ±8 points is noise at 36 rounds.
+
+| Courier | Generalist | Subclass a | Subclass b |
+|---|---|---|---|
+| Ronja | 58% / 42% | Rush 67% / 36% | Postbag 58% / 39% |
+| Kai | 6% / 0% | Sharpshooter 6% / 0% | Strongarm 11% / 0% |
+| Wilma | 36% / 17% | **Dispatcher 56% / 36%** | Shepherd 36% / 14% |
+| Bruno | 58% / 8% | Tower 47% / 14% | Bulldozer 56% / 8% |
+| Siri | 0% / 0% | Sky Courier 0% / 0% | Sprinter 0% / 0% |
+
+- **In the band** (±10 at A0, no worse than −15 at A5): Rush, Postbag, Shepherd, Bulldozer.
+- **Shepherd caught up:** 25% / 25% in M23c, now level with the generalist. Big Family (Kennel + Pack Leader) is in the standard Shepherd book.
+- **Tower:** 11 points under at A0, 1 past the band and well inside the noise. The bot never braces. No change.
+- **Kai and Siri:** the bot models Kai's throws only as a shorter last stretch, and none of Siri's air moves, so every one of their cells is near 0%. These rows can't judge their subclasses.
+- **Dispatcher, the one outlier:** about 20 points ahead at both A0 and A5.
+  - A stronger cost doesn't move her: errand tips −40% gave 56% / 36%, and −55% gave 58% / 31%, against 56% / 36% at today's −25%.
+  - So her lead is the Dispatch board itself. The bot dispatches perfectly and pays none of the board's pause.
+  - **Decision (user):** no change here. She is left for a hand play-test, as §7 asked.
+- **M23 is closed.** All ten subclasses have their verbs, ranks I–III, restrictions and two combos each. Every courier has a hybrid set.

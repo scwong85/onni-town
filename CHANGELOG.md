@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-12 — M23d, PR 4: balance read-out; M23 closed
+- **Bot read-out:** the paced bot, typical play, 36 rounds a cell, with all 20 subclass combos and the hybrid sets live. Shown as A0 / A5.
+
+  | Courier | Generalist | Subclass a | Subclass b |
+  |---|---|---|---|
+  | Ronja | 58% / 42% | Rush 67% / 36% | Postbag 58% / 39% |
+  | Kai | 6% / 0% | Sharpshooter 6% / 0% | Strongarm 11% / 0% |
+  | Wilma | 36% / 17% | Dispatcher 56% / 36% | Shepherd 36% / 14% |
+  | Bruno | 58% / 8% | Tower 47% / 14% | Bulldozer 56% / 8% |
+  | Siri | 0% / 0% | Sky Courier 0% / 0% | Sprinter 0% / 0% |
+
+- **In the band:** Rush, Postbag, Shepherd and Bulldozer.
+  - Shepherd caught up with the generalist (25% / 25% in M23c). Big Family is in the standard Shepherd book.
+  - Tower is 1 point past the band at A0, inside the noise; the bot never braces.
+- **Kai and Siri:** the bot can't play their throws and air moves, so these cells can't judge their subclasses.
+- **Dispatcher, the one outlier:** about 20 points ahead.
+  - Cutting errand tips by 40% or 55% (25% now) doesn't move her: 56% / 36% and 58% / 31%. Her lead is the Dispatch board, which the bot plays perfectly.
+  - No change: she waits for a hand play-test.
+- **M23 is closed.** All ten subclasses have their verbs, ranks I–III, restrictions and two combos each; every courier has a hybrid set.
+- No code change in this PR.
+
 ## 2026-12-11 — M23d, PR 3: combos for Siri's subclasses
 - **The 4 new combos.** Every subclass now has its two combos (20 in all, with the 10 general ones from M19a).
 

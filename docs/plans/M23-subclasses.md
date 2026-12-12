@@ -333,7 +333,7 @@ Signature (generalist): drop-off from the air, glide, double jump, wall kick, ga
   - The two biggest play-test pains go first: Shepherd and Sprinter.
 - **M23b:** Ronja and Kai's verbs (Express, Route, Aim, Juggle).
 - **M23c:** Wilma and Bruno's verbs (Dispatch board, Formation, Balance, Charge).
-- **M23d:** Siri's verbs (Soar, Flow), the combos, rank III masteries, art and balance.
+- **M23d:** Siri's verbs (Soar, Flow), the combos, rank III masteries, art and balance. *(Done 2026-12-12; Siri's verbs came in M23a. See `M23d-combos-and-close.md` §13 for the final read-out.)*
 
 ## 9. Questions for review
 1. **Co-op pause:** is the "on a break" freeze for the choosing player OK, or should co-op pause for everyone?
