@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 — Play-test fixes: pets stop at walls, music levels
+- **Pets no longer walk through obstacles.** `stepPet` checks each step against solid boxes (`petBlocked`: a 0.3 m radius, 0.6 m tall body, stepping up to the usual step height) and slides along walls one axis at a time. Broken breakables and visual-only boxes don't block.
+  - A pet heeling or fetching that stays stuck for 2 s hops to its heel spot, or to your feet if that spot is blocked, so it never gets lost behind a hedge.
+  - A pet out on its own (errand, pickup, return) that is stuck for 1 s squeezes through instead.
+- **Music levels:** the market-day track (`festival.ogg`) was clipping far too loud, and the snow track was about 20 dB too quiet. Both are re-levelled to match the other tracks (about −14.5 LUFS).
+- Tests: `tests/pet-walls.test.ts`; the corgi/seal play-test now gives held-up pets time to hop back.
+
 ## 2026-12-12 — M24 PR 4: The Ice Fair
 - **Ice Fair** (new hard card, `icefair.json`): a snow day on the Harbour and Old Town. Turf for Ronja and Bruno; tough for Wilma (a coffee and a tip).
   - 14 skaters circle four rings on the frozen canal. They are solid, like the other passers-by.

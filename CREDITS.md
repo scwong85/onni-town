@@ -31,7 +31,7 @@ Sound effects (jingles, the stamp, coin ticks, the chain's "aww", the recipients
 
 Background music (M16), in `src/assets/music/`, re-encoded to Ogg Vorbis (stereo, 44.1 kHz) with no other change. Sources and the reasoning are in `docs/music.md`.
 
-2026-12-11: seven of the nine tracks were replaced by custom tracks supplied by the project owner (converted from MP3 to Ogg Vorbis q4, 44.1 kHz stereo, metadata stripped, no other change). `snow.ogg` is still the M16 track. Since 2026-12-12 the title screen plays `golden.ogg` too, and the M16 `title.ogg` (Grieg) is gone.
+2026-12-11: seven of the nine tracks were replaced by custom tracks supplied by the project owner (converted from MP3 to Ogg Vorbis q4, 44.1 kHz stereo, metadata stripped, no other change). `snow.ogg` is still the M16 track. Since 2026-12-12 the title screen plays `golden.ogg` too, and the M16 `title.ogg` (Grieg) is gone. On 2026-12-12 `festival.ogg` (decoded far over full scale, so it clipped loud) and `snow.ogg` (about 20 dB quieter than the rest) were re-levelled to about −14.5 LUFS like the other tracks, with a −1 dB peak limiter, and re-encoded as Ogg Vorbis q4. Nothing else was changed.
 
 | File | Track | Author | Licence |
 |---|---|---|---|
