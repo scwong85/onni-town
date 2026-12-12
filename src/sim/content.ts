@@ -52,7 +52,12 @@ export interface CosmeticDef {
   /** Sold at this shop (default: the outfitter). */ shop?: ShopId;
   /** M24: earned (never sold) once this courier reaches this Ascension level. */ milestone?: { courier: string; level: number };
   /** M24: the hat model drawn (default: the id). */ model?: string;
+  /** A4: earned (never sold) by the first win of this Festival, with any courier. */ festival?: string;
 }
+/** A4: pieces that are earned, never bought (milestones and Festival wins). */
+export const isEarned = (c: CosmeticDef): boolean => !!(c.milestone || c.festival);
+/** A4: the wardrobe piece a Festival's first win earns, if any. */
+export const festivalCosmetic = (festival: string): CosmeticDef | undefined => cosmeticDefs.find((c) => c.festival === festival);
 export const cosmeticDefs = cosmeticData as CosmeticDef[];
 export const COSMETIC_SLOTS: readonly CosmeticSlot[] = ['outfit', 'hat', 'satchel', 'umbrella', 'sled'];
 export const getCosmetic = (id: string | undefined): CosmeticDef | undefined => cosmeticDefs.find((c) => c.id === id);

@@ -883,5 +883,102 @@
   "note": "Fish soup for the long night up there. Keep it hot.",
   "startTemp": 1,
   "driftSeconds": 50
+ },
+ {
+  "id": "paper_lanterns",
+  "name": "Paper lanterns",
+  "senders": [
+   "kaisu_knit",
+   "saga_florist"
+  ],
+  "size": "medium",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 3,
+  "special": "festival",
+  "note": "Folded all week. One crease and they won't open."
+ },
+ {
+  "id": "festival_candles",
+  "name": "Box of candles",
+  "senders": [
+   "ilmari_clock",
+   "marit_books"
+  ],
+  "size": "small",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 2,
+  "special": "festival",
+  "note": "A whole winter's worth of candles for the lantern walk."
+ },
+ {
+  "id": "cardamom_buns",
+  "name": "Cardamom buns",
+  "senders": [
+   "aino_baker"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "special": "festival",
+  "note": "Straight from the oven for the lantern walk.",
+  "startTemp": 1,
+  "driftSeconds": 55
+ },
+ {
+  "id": "lingonberry_sorbet",
+  "name": "Lingonberry sorbet",
+  "senders": [
+   "noora_barista",
+   "elsa_bees"
+  ],
+  "size": "small",
+  "traits": [
+   "cold"
+  ],
+  "model": "",
+  "weight": 2,
+  "special": "festival",
+  "startTemp": 0,
+  "driftSeconds": 50
+ },
+ {
+  "id": "wish_letter",
+  "name": "A lantern wish",
+  "senders": [
+   "saga_florist",
+   "vesa_teacher",
+   "juho_net"
+  ],
+  "size": "small",
+  "traits": [
+   "secret"
+  ],
+  "model": "",
+  "weight": 2,
+  "special": "festival",
+  "note": "Written to hang under a lantern. Nobody may see whose it is."
+ },
+ {
+  "id": "dragon_head",
+  "name": "The parade dragon's head",
+  "senders": [
+   "lumi_tinker"
+  ],
+  "size": "duo",
+  "traits": [],
+  "model": "",
+  "weight": 1,
+  "special": "festival",
+  "recipient": "halla_post",
+  "note": "Mended just in time. The dragon dances off from the post office."
  }
 ]

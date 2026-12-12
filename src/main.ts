@@ -324,7 +324,7 @@ async function boot() {
     if (me && regionAt(me.pos.x, me.pos.z) === 'fogpoint') return 'fogpoint';
     const f = dayFraction(state.tick, state.day.dayLength);
     if (isGoldenHour(f, state.plan?.goldenFraction)) return 'golden';
-    if (state.plan?.event === 'market') return 'festival';
+    if (state.plan?.event === 'market' || state.plan?.event === 'lantern_market') return 'festival';
     if (state.plan?.weather === 'snow') return 'snow';
     return f >= 0.55 ? 'busy' : 'town';
   };

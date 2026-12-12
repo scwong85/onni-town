@@ -1,4 +1,4 @@
-import { cosmeticDefs, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
+import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isEarned, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
 import type { ViewParcel } from '../sim/view';
@@ -93,6 +93,8 @@ export function owns(save: PlayerSave, id: string): boolean {
   const c = getCosmetic(id);
   if (!c) return false;
   if (c.milestone) return (save.meta.couriers[c.milestone.courier]?.ascension ?? 0) >= c.milestone.level;
+  // A4: a Festival's piece is the first win of that Festival (derived from the Album).
+  if (c.festival) return save.album.festivals.includes(c.festival);
   return c.cost === 0 || save.cosmetics.owned.includes(id);
 }
 
@@ -144,7 +146,7 @@ const wearIn = (save: PlayerSave, slot: string, id: string | null, courier?: str
 /** Buy a cosmetic with Coins (and wear it). */
 export function buyCosmetic(save: PlayerSave, id: string): PlayerSave | null {
   const c = cosmeticDefs.find((d) => d.id === id);
-  if (!c || c.milestone || save.cosmetics.owned.includes(id) || save.coins < c.cost) return null;
+  if (!c || isEarned(c) || save.cosmetics.owned.includes(id) || save.coins < c.cost) return null;
   return {
     ...save, coins: save.coins - c.cost,
     cosmetics: { ...wearIn(save, c.slot, id), owned: [...save.cosmetics.owned, id] },
@@ -288,6 +290,8 @@ export interface RoundReward {
   /** M24: the post stamps' parts (the score's tenth, the win bonus by level), badges, milestones reached, and
    * Stamps whose seal reached a new tier (base id and the new level). */
   postSplit?: { score: number; win: number }; badges?: string[]; milestones?: Milestone[]; seals?: { id: string; level: number }[];
+  /** A4: the wardrobe piece this round's first win of its Festival earned. */
+  festivalCosmetic?: string;
 }
 
 /** The next place on the board a round win restores (in board order; ranks and quest gates don't apply to rounds). */
@@ -341,12 +345,14 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
     }
   }
   const reached = opens ? milestonesBetween(run.courier, c.ascension, c.ascension + 1) : [];
-  if (!s.album.festivals.includes(run.festival) && won) s.album.festivals.push(run.festival);
+  const firstFestival = won && !s.album.festivals.includes(run.festival);
+  if (firstFestival) s.album.festivals.push(run.festival);
+  const festPiece = firstFestival ? festivalCosmetic(run.festival)?.id : undefined;
   s.stats.rounds += 1;
   const place = won ? nextRestoration(s) : undefined;
   if (place) s.town.restored.push(place.id);
   delete s.run;
-  return { save: s, reward: { postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos, postSplit: postStampsSplit(run), badges, milestones: reached, seals } };
+  return { save: s, reward: { postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos, postSplit: postStampsSplit(run), badges, milestones: reached, seals, ...(festPiece ? { festivalCosmetic: festPiece } : {}) } };
 }
 
 /** A cosmetic's price in post stamps (M17's wardrobe): a tenth of its old coin price, at least 2. */
@@ -355,7 +361,7 @@ export const postStampCost = (id: string): number => Math.max(2, Math.ceil((cosm
 /** Buy a cosmetic with post stamps (and wear it). */
 export function buyCosmeticWithPostStamps(save: PlayerSave, id: string, courier?: string): PlayerSave | null {
   const c = cosmeticDefs.find((d) => d.id === id);
-  if (!c || c.cost === 0 || c.milestone || save.cosmetics.owned.includes(id) || save.meta.postStamps < postStampCost(id)) return null;
+  if (!c || c.cost === 0 || isEarned(c) || save.cosmetics.owned.includes(id) || save.meta.postStamps < postStampCost(id)) return null;
   return {
     ...save, meta: { ...save.meta, postStamps: save.meta.postStamps - postStampCost(id) },
     cosmetics: { ...wearIn(save, c.slot, id, courier), owned: [...save.cosmetics.owned, id] },

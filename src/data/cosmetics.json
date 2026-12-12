@@ -530,5 +530,16 @@
    "courier": "siri",
    "level": 12
   }
+ },
+ {
+  "id": "coat_lantern",
+  "slot": "outfit",
+  "name": "Lantern coat",
+  "cost": 0,
+  "colors": [
+   "#c8384f",
+   "#ffd166"
+  ],
+  "festival": "lantern_festival"
  }
 ]

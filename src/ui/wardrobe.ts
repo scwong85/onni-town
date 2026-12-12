@@ -3,8 +3,8 @@
  * free-play evening (Clothes, Pets and Gear tabs; buying happens at the shops in town). UI only: it changes the
  * save through save.ts and hands it back.
  */
-import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, petDefs, type CosmeticDef, type CosmeticSlot, type Look } from '../sim/content';
-import { courierTheme } from '../sim/round';
+import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, isEarned, petDefs, type CosmeticDef, type CosmeticSlot, type Look } from '../sim/content';
+import { courierTheme, festivalDefs } from '../sim/round';
 import {
   buyCosmeticWithPostStamps, clearSlot, equipCosmetic, outfitOf, owns, petsAllowed, postStampCost, setPetCoat, togglePet, tryOnLook, type PlayerSave,
 } from '../save/save';
@@ -43,6 +43,7 @@ export function clothesHtml(save: PlayerSave, o: WardrobeOpts): string {
       const owned = owns(save, c.id);
       const on = worn[slot] === c.id;
       if (!owned && c.milestone) return `<button class="wr-tile locked" id="ms-${c.id}" data-nav disabled title="Earned, not bought">${swatches(c.colors)}<b>${esc(c.name)}</b><span class="wr-state">🔒 Reach A${c.milestone.level} with ${esc(courierTheme(c.milestone.courier).name)}</span></button>`;
+      if (!owned && c.festival) return `<button class="wr-tile locked" id="ms-${c.id}" data-nav disabled title="Earned, not bought">${swatches(c.colors)}<b>${esc(c.name)}</b><span class="wr-state">🔒 Win the ${esc(festivalDefs.find((f) => f.id === c.festival)?.name ?? 'Festival')}</span></button>`;
       if (owned) return `<button class="wr-tile${on ? ' on' : ''}" id="wear-${c.id}" data-nav aria-pressed="${on}">${swatches(c.colors)}<b>${esc(c.name)}</b><span class="wr-state">${on ? '✓ Wearing' : 'Wear'}</span></button>`;
       const price = postStampCost(c.id), dear = save.meta.postStamps < price;
       return `<button class="wr-tile sale${dear ? ' dear' : ''}" id="buy-${c.id}" data-nav ${dear ? 'disabled' : ''}>${swatches(c.colors)}<b>${esc(c.name)}</b><span class="wr-state">${dear ? `Too dear · ${price} ✉` : `Buy and wear · ${price} ✉`}</span></button>`;

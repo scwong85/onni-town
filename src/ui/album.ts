@@ -91,7 +91,8 @@ function daysTab(save: PlayerSave): string {
   return `<h3>Day cards <span class="muted">${dayCards.filter((c) => a.cards.includes(c.id)).length} / ${dayCards.length}</span></h3>
     <div class="album-grid days">${dayCards.map((c) => seen(a.cards.includes(c.id), c.name, c.blurb, 'card')).join('')}</div>
     <h3>Festivals won <span class="muted">${festivalDefs.filter((c) => a.festivals.includes(c.id)).length} / ${festivalDefs.length}</span></h3>
-    <div class="album-grid days">${festivalDefs.map((c) => seen(a.festivals.includes(c.id), c.name, c.blurb, 'festival')).join('')}</div>
+    <div class="album-grid days">${festivalDefs.map((c) => a.festivals.includes(c.id) || !c.minAscension ? seen(a.festivals.includes(c.id), c.name, c.blurb, 'festival')
+      : `<div class="album-cell day festival locked" data-nav tabindex="0"><b>???</b><small>Opens at A${c.minAscension}</small></div>`).join('')}</div>
     <h3>Between the days <span class="muted">${eventDefs.filter((e) => a.events.includes(e.id)).length} / ${eventDefs.length}</span></h3>
     <div class="album-grid days">${eventDefs.map((e) => seen(a.events.includes(e.id), e.name, e.line ?? '', 'event')).join('')}</div>`;
 }

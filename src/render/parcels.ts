@@ -227,6 +227,31 @@ export function parcelModels(p: Prims): Record<string, Build> {
     herring_crate: (g) => { g.add(box(1.2, 0.45, 0.6, '#8a6a4a', 0.23), box(1.22, 0.04, 0.62, '#6b4a3a', 0.46)); for (const x of [-0.35, 0, 0.35]) g.add(solid(new THREE.SphereGeometry(0.1, 8, 6).scale(2, 0.5, 0.8), '#c8d8e0', [x, 0.5, 0])); },
     cloudberry_jam: (g) => { g.add(cyl(0.14, 0.24, '#f2a040', 0.12, -0.09), cyl(0.14, 0.24, '#f2a040', 0.12, 0.11), cyl(0.15, 0.05, '#f2e6c8', 0.26, -0.09), cyl(0.15, 0.05, '#f2e6c8', 0.26, 0.11)); },
     tide_table: (g) => { g.add(box(0.5, 0.04, 0.36, '#e6eef2', 0.02), solid(new THREE.BoxGeometry(0.42, 0.01, 0.04), '#4a7a9a', [0, 0.045, -0.08]), solid(new THREE.BoxGeometry(0.3, 0.01, 0.04), '#4a7a9a', [0, 0.045, 0.04])); },
+    // A4: the Lantern Festival's own parcels.
+    paper_lanterns: (g) => {
+      // Three folded paper lanterns tied in a bundle: red, gold and white, with dark ribs.
+      for (const [x, z, c] of [[-0.14, 0, '#d9343f'], [0.14, 0.02, '#f2b33d'], [0, -0.14, '#fff1dc']] as const) {
+        g.add(solid(new THREE.SphereGeometry(0.15, 12, 8).scale(1, 1.25, 1), c, [x, 0.2, z]));
+        g.add(solid(new THREE.TorusGeometry(0.15, 0.01, 4, 14).rotateX(Math.PI / 2), '#3a2a2a', [x, 0.2, z]));
+        g.add(cyl(0.06, 0.03, '#3a2a2a', 0.39, x, z));
+      }
+    },
+    festival_candles: (g) => { g.add(box(0.5, 0.2, 0.34, '#9a6b48', 0.1)); for (const x of [-0.15, -0.05, 0.05, 0.15]) g.add(cyl(0.035, 0.26, '#fff6e0', 0.33, x), cyl(0.006, 0.04, '#3a2a2a', 0.48, x)); },
+    cardamom_buns: (g) => {
+      g.add(box(0.48, 0.05, 0.36, '#c9a06a', 0.03));
+      for (const [x, z] of [[-0.12, -0.07], [0.12, -0.07], [-0.12, 0.08], [0.12, 0.08]] as const) {
+        g.add(solid(new THREE.TorusGeometry(0.07, 0.04, 6, 12).rotateX(Math.PI / 2), '#c8803a', [x, 0.09, z]), ball(0.02, '#fff6e6', 0.13, x, z));
+      }
+    },
+    lingonberry_sorbet: (g) => { g.add(cyl(0.16, 0.2, '#e6f2f7', 0.1), cyl(0.165, 0.03, '#2f6a8a', 0.21), ball(0.13, '#c8243f', 0.27), ball(0.04, '#d9343f', 0.4, 0.04)); },
+    wish_letter: (g) => { g.add(box(0.42, 0.05, 0.3, '#fff1dc', 0.03), solid(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 12), '#d9343f', [0, 0.065, 0])); g.add(solid(new THREE.SphereGeometry(0.08, 10, 8).scale(1, 1.2, 1), '#f2b33d', [0.16, 0.14, 0.1])); },
+    dragon_head: (g) => {
+      // The parade dragon's papier-mâché head: red snout, gold horns, big eyes and a frill.
+      g.add(solid(new THREE.BoxGeometry(0.9, 0.55, 0.6), '#d9343f', [0, 0.3, 0]), solid(new THREE.BoxGeometry(0.4, 0.3, 0.5), '#d9343f', [0.6, 0.2, 0]));
+      g.add(ball(0.09, '#fffaf0', 0.55, 0.3, 0.2), ball(0.09, '#fffaf0', 0.55, 0.3, -0.2), ball(0.04, '#2a2a2a', 0.57, 0.37, 0.2), ball(0.04, '#2a2a2a', 0.57, 0.37, -0.2));
+      g.add(solid(new THREE.ConeGeometry(0.06, 0.35, 6).rotateZ(0.6), '#f2b33d', [-0.15, 0.7, 0.18]), solid(new THREE.ConeGeometry(0.06, 0.35, 6).rotateZ(0.6), '#f2b33d', [-0.15, 0.7, -0.18]));
+      g.add(box(0.1, 0.5, 0.8, '#f2b33d', 0.32, -0.48));
+    },
     // M19a: Lighthouse Night's own parcels.
     lens_case: (g) => { g.add(box(0.5, 0.32, 0.4, '#3a4a6a', 0.16), box(0.52, 0.03, 0.42, '#c9a040', 0.33)); g.add(solid(new THREE.SphereGeometry(0.12, 12, 8).scale(1, 0.5, 1), '#cfe8f2', [0, 0.36, 0])); },
     keeper_supper: (g) => { g.add(cyl(0.2, 0.22, '#7a8a9a', 0.11), cyl(0.21, 0.03, '#5a6a7a', 0.23), solid(new THREE.TorusGeometry(0.07, 0.015, 6, 12), '#3a3a4a', [0, 0.27, 0]), box(0.44, 0.02, 0.06, '#c8423a', 0.15)); },

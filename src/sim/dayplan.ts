@@ -345,7 +345,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
       ...(R ? { tier: tierOf(d.traits, far, due !== undefined) } : {}),
     });
   };
-  const duoCount = R ? (R.day >= 2 && duos.length && !R.onlyTrait && !R.onlyParcels ? 1 : 0) : scale.duo;
+  // A Festival's own set (`onlyParcels`) has a duo only if its list names one (the Lantern Festival's dragon head).
+  const duoCount = R ? (R.day >= 2 && duos.length && !R.onlyTrait ? 1 : 0) : scale.duo;
   const total = R ? R.dawn : scale.parcels;
   const heavies = singles.filter((d) => d.traits.includes('heavy'));
   for (let i = 0; i < duoCount; i++) {
