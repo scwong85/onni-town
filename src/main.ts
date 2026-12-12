@@ -24,7 +24,7 @@ import { CARD_EVENTS, EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type Da
 import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK, perksFor, stampDefs } from './sim/stamps';
 import type { ViewState } from './sim/view';
-import { level as baseLevel, regionAt } from './sim/level';
+import { level as baseLevel, regionMusic } from './sim/level';
 import { createWorld, letterboxOf, perksOf, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { Music, chime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
@@ -331,7 +331,8 @@ async function boot() {
     if (state.day.phase === 'ended') return 'night';
     if (shop.isOpen) return 'shop';
     const me = state.players.find((p) => p.id === session.localId);
-    if (me && regionAt(me.pos.x, me.pos.z) === 'fogpoint') return 'fogpoint';
+    const music = me ? regionMusic(me.pos.x, me.pos.z) : null; // R0: a region's own tune (regions.json)
+    if (music) return music as Situation;
     const f = dayFraction(state.tick, state.day.dayLength);
     if (isGoldenHour(f, state.plan?.goldenFraction)) return 'golden';
     if (state.plan?.event === 'market' || state.plan?.event === 'lantern_market') return 'festival';

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 — R0: data-driven region registry
+- **Where districts and streamed regions lie is now data** (`src/data/regions.json`): an ordered list of districts, each with an area (strict bounds, open sides allowed; the first match wins, the last is the catch-all), the streamed region it lies in, and the rectangle the map shades for it; and the regions, each with its music. Adding a region (R2, R3) is a registry entry and a `regions/<id>.json`, no code.
+- `districtAt` and `regionAt` read the registry, with the same results everywhere (a test compares them with the old rules on a 0.5 m grid and every boundary line). Region files load with `import.meta.glob`; `checkRegistry` fails at load if the registry, the region files and the town's districts (walls, gates, ranks) disagree. `DistrictId` is now a string; `FOG_Z` is gone.
+- The map's closed-district shading (`districtMapArea`, `districtRegion`), the coast decor split (by `regionAt`, where the renderer had its own line at z -110) and the region music (`regionMusic`) read the registry too, as do `tools/layout.py` and `tools/decor.py` (both regenerate byte-identical data).
+- No gameplay, save or protocol change. Tests: `tests/r0-regions.test.ts`.
+
 ## 2026-12-12 — Play-test fixes after A7
 - **Bigger Book is no longer offered.** It adds 1 page but, as an uncommon, takes 2, so with Book pages on it cost a page; with Unlimited it did nothing. Any Stamp that only adds book room stays out of offers (`roundPool`). Pigeonholes (satchel +1 and a page, common) stays.
 - **The shop marks Stamps you already own:** "✓ Owned" (×N for several). It adds "another copy stacks" for Stamps with numeric effects, and "another copy adds nothing" for on/off ones (`copiesStack`).

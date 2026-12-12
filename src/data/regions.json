@@ -1,0 +1,14 @@
+{
+  "_comment": "R0: where each district and streamed region lies. districtAt takes the FIRST district whose area holds the point (strict bounds; null = open on that side); the last is the catch-all. A district with a region lies in that streamed region (its geometry: regions/<id>.json, written by tools/layout.py). map: the rectangle the town map shades for it while it is closed. Read by sim/level.ts, ui/map.ts, tools/layout.py and tools/decor.py.",
+  "districts": [
+    { "id": "fogpoint", "region": "fogpoint", "area": [null, null, null, -112], "map": [-100, -390, 22, -112] },
+    { "id": "hill", "area": [50, null, null, null], "map": [50, -112, 100, 102] },
+    { "id": "cliffs", "area": [null, null, -50, null], "map": [-100, -112, -50, 102] },
+    { "id": "island", "area": [null, 50, null, null], "map": [-50, 50, 50, 102] },
+    { "id": "oldtown", "area": [null, null, null, -22.4], "map": [-50, -112, 50, -22.4] },
+    { "id": "harbour", "area": [null, null, null, null] }
+  ],
+  "regions": [
+    { "id": "fogpoint", "music": "fogpoint" }
+  ]
+}
