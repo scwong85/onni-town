@@ -15,7 +15,7 @@ Deploys to GitHub Pages from `main` via `.github/workflows/deploy.yml` (repo Set
 
 ## Controls
 
-WASD / left stick move · Space / A jump, hold in the air to glide (rank 2+), jump again in the air or against a wall to double-jump / wall-kick (rank 4+) · Shift / LT kick-sled (rank 3+) · C / RB gale dash (rank 5) · F / X interact (pick up, deliver, advance dialogue) · G / B drop · hold Mouse / RT throw · 1 2 3 / d-pad pick a Stamp · Q E / right stick rotate camera · V free camera (click the game, then move the mouse to look, Esc frees the mouse; right-drag and the right stick also look) · Esc settings (free camera, see-through, music volume, art style).
+WASD / left stick move · Space / A jump, hold in the air to glide (rank 2+), jump again in the air or against a wall to double-jump / wall-kick (rank 4+) · Shift / LT kick-sled (rank 3+) · C / RB gale dash (rank 5) · E (or F) / X interact (pick up, deliver, advance dialogue) · Q (or G) / B drop · hold Mouse / RT throw · 1 2 3 / d-pad pick a Stamp · mouse / right stick / , . camera · Tab quests · R follow a parcel · V free camera (click the game, then move the mouse to look, Esc frees the mouse; right-drag and the right stick also look) · Esc settings (controls, camera, see-through, music volume, art style). Every key and button can be rebound in Settings → Controls.
 
 URL options: `?seed=<n>` day seed, `?day=<seconds>` day length (default 900 = 15 minutes), `?weather=clear|fog|snow|gale` and `?event=market|gulls|bridge|lanterns` force today's forecast, `?style=diorama|storybook|cel` (default: Lantern Diorama).
 

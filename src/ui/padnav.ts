@@ -1,4 +1,5 @@
 import { applyDeadzone } from '../input/mapping';
+import { keymap, rebinding } from '../input/keymap';
 
 /**
  * Controller support for everything outside the sim: menus, panels and the camera shortcuts that are keys or
@@ -67,16 +68,19 @@ export class PadNav {
     const pad = Array.from(navigator.getGamepads?.() ?? []).find((p) => p && p.connected) ?? null;
     if (!pad) { this.captured = false; this.zooming = false; this.prev = []; this.setFocus(null); return; }
     const down = pad.buttons.map((b) => b.pressed || (b.value ?? 0) > 0.5);
+    // Settings → Controls is waiting for a button: it has the controller.
+    if (rebinding()) { this.prev = down; this.captured = true; return; }
     const hit = (i: number) => Boolean(down[i]) && !this.prev[i];
     const panel = this.panels.map((p) => ({ p, el: p.root() })).find((x) => x.el && visible(x.el)) ?? null;
 
     // Shortcuts that work everywhere.
     if (hit(PAD.START)) this.shortcuts.settings();
     if (!panel || panel.el?.id === 'map' || panel.el?.id === 'questlog') {
-      if (hit(PAD.BACK)) this.shortcuts.map();
-      if (!panel && hit(PAD.DOWN)) this.shortcuts.questLog();
+      const km = keymap().pad;
+      if (km.map !== undefined && hit(km.map)) this.shortcuts.map();
+      if (!panel && km.quests !== undefined && hit(km.quests)) this.shortcuts.questLog();
       // D-pad ▲: a tap follows the next parcel (on release); held for a second, the followed one goes back.
-      if (!panel && down[PAD.UP]) {
+      if (!panel && km.follow !== undefined && down[km.follow]) {
         this.upHeld += dt;
         if (this.upHeld >= HOLD_TO_RETURN && !this.upFired) { this.upFired = true; this.shortcuts.giveBack?.(); }
       } else if (this.upHeld > 0) {
@@ -85,7 +89,8 @@ export class PadNav {
       }
     }
     if (!panel) {
-      if (hit(PAD.L3)) this.shortcuts.seeThrough();
+      const see = keymap().pad.seeThrough;
+      if (see !== undefined && hit(see)) this.shortcuts.seeThrough();
     }
     this.zooming = Boolean(down[PAD.LB]);
     if (this.zooming) {

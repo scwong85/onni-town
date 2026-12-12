@@ -2426,4 +2426,50 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(errors).toEqual([]);
     await page.close();
   });
+
+  it('Controls: rebind a key in Settings → Controls; the game, the HUD line and the store follow; Reset puts back the defaults', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=60`);
+    await page.waitForFunction(() => (window as any).__onni);
+    const bits = (code: string) => page.evaluate(async (c) => {
+      const inp = (window as any).__onni.input;
+      inp.sample(0, 0);
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: c }));
+      const b = inp.sample(1, 0).buttons as number;
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: c }));
+      return b;
+    }, code);
+    // The new defaults: E interacts (bit 2), Q drops (bit 8).
+    expect(await bits('KeyE')).toBe(2);
+    expect(await bits('KeyQ')).toBe(8);
+    expect(await page.textContent('#hint')).toContain('E / F / X: interact');
+    await page.click('#settings-btn');
+    await page.locator('#settings-panel [data-tab="controls"]').click();
+    expect(await page.locator('#settings-panel .ctl-bind').count()).toBeGreaterThan(40);
+    // Jump's second key: K. Then E for it, which takes E from Interact.
+    await page.click('#bind-jump-1');
+    expect(await page.textContent('#bind-jump-1')).toBe('Press a key…');
+    await page.keyboard.press('KeyK');
+    expect(await page.textContent('#bind-jump-1')).toBe('K');
+    expect(await page.textContent('#ctl-note')).toContain('Jump (hold to glide): K');
+    expect(await bits('KeyK')).toBe(1);
+    await page.click('#bind-jump-1');
+    await page.keyboard.press('KeyE');
+    expect(await page.textContent('#ctl-note')).toContain('taken from Interact');
+    expect(await page.textContent('#bind-interact-0')).toBe('—');
+    expect(await bits('KeyE')).toBe(1);
+    expect(await page.textContent('#hint')).toContain('Space / E / A: jump');
+    // Esc while listening cancels (and leaves settings open).
+    await page.click('#bind-drop-0');
+    await page.keyboard.press('Escape');
+    expect(await page.textContent('#ctl-note')).toBe('Cancelled.');
+    expect(await page.isVisible('#settings-panel')).toBe(true);
+    // It is kept across a reload.
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('onni.keys')))!).keys.jump).toEqual(['Space', 'KeyE']);
+    await page.click('#ctl-reset');
+    expect(await page.evaluate(() => localStorage.getItem('onni.keys'))).toBeNull();
+    expect(await page.textContent('#bind-interact-0')).toBe('E');
+    await snap(page, '119-controls');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
 });

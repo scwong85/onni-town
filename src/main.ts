@@ -39,6 +39,7 @@ import { MapPanel } from './ui/map';
 import { DeliveryList, setColourSafe } from './ui/deliveries';
 import { HOLD_TO_RETURN, PadNav } from './ui/padnav';
 import type { QuestView as QuestViewT } from './ui/quests';
+import { keyIs } from './input/keymap';
 
 /** Longest frame (s) the fixed-step loop catches up on; longer stalls (a background tab) are dropped. */
 const MAX_CATCH_UP = 0.5;
@@ -187,12 +188,12 @@ async function boot() {
   let rDown: number | null = null, rTimer = 0;
   const giveBack = () => { const uid = deliveries.followed; if (uid !== null && deliveries.canReturn(uid)) window.dispatchEvent(new CustomEvent('onni:return', { detail: uid })); };
   window.addEventListener('keydown', (e) => {
-    if (e.code !== 'KeyR' || e.repeat || e.target instanceof HTMLInputElement) return;
+    if (!keyIs(e.code, 'follow') || e.repeat || e.target instanceof HTMLInputElement) return;
     rDown = performance.now();
     rTimer = window.setTimeout(() => { rDown = null; giveBack(); }, HOLD_TO_RETURN * 1000);
   });
   window.addEventListener('keyup', (e) => {
-    if (e.code !== 'KeyR' || rDown === null) return;
+    if (!keyIs(e.code, 'follow') || rDown === null) return;
     clearTimeout(rTimer); rDown = null;
     deliveries.cycle();
   });

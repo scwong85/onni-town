@@ -170,24 +170,30 @@ The camera is an angled follow camera at about 45° pitch that rotates in 45° s
 
 - Follows the local player with smoothing (critically damped spring, ~0.15 s).
 - Pitch ~45°, distance ~10 m; pulls back to ~14 m while gliding or carrying a two-person item.
-- Yaw snaps in 45° steps (right stick left/right, or Q/E). Snapping keeps throws and controls predictable.
+- Yaw snaps in 45° steps (right stick left/right, or , / .). Snapping keeps throws and controls predictable.
 - Occluding walls and roofs between camera and player fade to 30% opacity.
 - Each online player has their own camera; no shared screen.
 
 ### Controller mapping (standard gamepad layout)
 
+These are the defaults; every action can be rebound in Settings → Controls (`src/input/keymap.ts`, kept in localStorage).
+
 | Action | Gamepad | Keyboard + mouse |
 |---|---|---|
-| Move | Left stick | WASD |
-| Rotate camera | Right stick left/right | Q / E |
+| Move | Left stick | WASD / arrows |
+| Camera | Right stick | Mouse (pointer lock or right-drag); , / . turn 45° |
 | Jump / glide (hold in air) | A / Cross | Space |
-| Interact / pick up / catch / deliver | X / Square | F |
+| Interact / pick up / catch / deliver | X / Square | E (also F) |
 | Throw (hold to aim, release to throw) | Right trigger | Left mouse |
-| Drop | B / Circle | G |
-| Sled / dash | Left trigger | Shift |
+| Drop | B / Circle | Q (also G) |
+| Sled | Left trigger | Shift |
+| Gale dash | RB | C |
+| Send a pet | LB | X |
 | Map | Select / Share | M |
-| Ping a spot for teammates | Y / Triangle | Middle mouse |
-| Menu | Start / Options | Esc |
+| Quest log | D-pad ▼ | Tab (also J) |
+| Follow a parcel (hold: give it back) | D-pad ▲ | R |
+| Ping a spot for teammates | Y / Triangle | Middle mouse (also Z) |
+| Menu | Start / Options | Esc (neither can be rebound) |
 
 ### Input rules
 
