@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-12 — A6: courier story letters
+- **Story letters** (`courierletters.json`, `sim/letters.ts`): each courier gets five letters from someone in their life before Onni town. They arrive as that courier opens A2, A5, A8, A11 and A14, and the last lands just before the A15 title.
+  - Ronja: Grandpa Aatos, a country postman for forty years.
+  - Kai: Coach Marjatta, his old pesäpallo coach.
+  - Wilma: her sister Aili, on the family farm up on the fells.
+  - Bruno: Grandmother Hedvig.
+  - Siri: Noa, her old rooftop-running partner.
+- Letters are derived from the courier's opened level, so there is no save change. A player who is already high finds their letters waiting.
+- **Round end:** the win that opens a letter's level says "✉ A letter for Bruno from Grandmother Hedvig: “Eat properly”".
+- **Album, Couriers tab:** each courier shows their letters. Those that have arrived open in place; the rest say "✉ arrives at A8".
+- Tests: `tests/a6-letters.test.ts`; e2e: an A5 Bruno reads his letters in the Album. Plan: `docs/plans/A6-courier-letters.md`.
+
 ## 2026-12-12 — A5: the Commissions board (save v15)
 - **Commissions** (`commissions.json`, `sim/commissions.ts`): 16 one-off jobs, two for each courier and six for any courier. Each has a minimum Ascension level.
   - Examples: "Meet the target on the Lantern Market as Siri, A3+"; "Win the Lantern Festival as Bruno, A4+"; "Meet the target on two tough days in one round, A5+"; "Win a round with every courier".
