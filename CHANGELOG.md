@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-12 — M24 PR 4: The Ice Fair
+- **Ice Fair** (new hard card, `icefair.json`): a snow day on the Harbour and Old Town. Turf for Ronja and Bruno; tough for Wilma (a coffee and a tip).
+  - 14 skaters circle four rings on the frozen canal. They are solid, like the other passers-by.
+  - Four patches of thin ice on the canal: anyone carrying a heavy parcel slows to ×0.6 and slides more (grip 0.2). The patches are drawn dark, with cracks.
+- The crowd now comes per kind of day (`crowdLive('market' | 'ice')`) instead of a market flag.
+- Fog on the cliffs is no longer tough for Ronja: it played easy for her, since she gets no cliff mail there.
+- Tests: `tests/m24-icefair.test.ts`; e2e: an Ice Fair day for Bruno shows the turf badge and loads the skaters and thin ice.
+
 ## 2026-12-12 — M24 PR 3: Kite Hill and the turf report
 - **Kite Hill** (new hard card, `kites.json`): a gale kite festival on the Hill and the Cliffs. Turf for Kai and Siri; tough for Ronja and Wilma (a coffee, and a tip on riding the wind).
   - The festival's gale is ×1.5, so throws carry further downwind and walking upwind is slow.

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BRIDGE_WORKS, KITE_UPDRAFTS, KITES, LANTERN_STALLS, LANTERN_ZONES, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
+import { BRIDGE_WORKS, KITE_UPDRAFTS, KITES, THIN_ICE_ZONES, LANTERN_STALLS, LANTERN_ZONES, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
 import { shopDefs } from '../sim/content';
 import { BREAKABLE_PROPS, level, RAM_PROPS } from '../sim/level';
 import town from '../data/town.json';
@@ -347,6 +347,25 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
           day.add(red, gold);
         }
         for (const [x, z] of [[-9, 28], [9, 28], [0, -76]] as const) place('bunting', x, 3.4, z, x === 0 ? 0 : 90, day);
+      }
+      if (plan.event === 'ice_fair' && plan.weather === 'snow') {
+        // M24 Ice Fair: dark patches of thin ice on the canal, with white cracks across them (the sim's THIN_ICE_ZONES).
+        const thinMat = new THREE.MeshBasicMaterial({ color: '#4d7a96', transparent: true, opacity: 0.55, depthWrite: false });
+        const crackMat = new THREE.MeshBasicMaterial({ color: '#f4fbff' });
+        for (const zn of THIN_ICE_ZONES) {
+          const [x, y, z] = zn.pos, [sx, , sz] = zn.size;
+          const plate = new THREE.Mesh(new THREE.PlaneGeometry(sx, sz), thinMat);
+          plate.rotation.x = -Math.PI / 2;
+          plate.position.set(x, y + 0.02, z);
+          day.add(plate);
+          for (let k = 0; k < 5; k++) {
+            const c = new THREE.Mesh(new THREE.BoxGeometry(sx * (0.3 + 0.12 * k), 0.01, 0.05), crackMat);
+            c.position.set(x + Math.sin(k * 2.1) * sx * 0.15, y + 0.03, z + Math.cos(k * 1.7) * sz * 0.25);
+            c.rotation.y = k * 0.9;
+            day.add(c);
+          }
+        }
+        for (const [x, z] of [[-20, -22.6], [20, -22.6], [0, -35.4]] as const) place('bunting', x, 3.2, z, 0, day);
       }
       if (plan.event === 'bridge') {
         BRIDGE_WORKS.forEach((z, i) => { const o = place('barrier', 42, 0, z, 0, day); if (o) breakObjs.set(`bridge:${i}`, o); });

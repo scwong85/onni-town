@@ -1,0 +1,16 @@
+{
+  "_doc": "M24 Ice Fair (sim/dayplan.ts, sim/crowd.ts): skaters circling on the frozen canal (y: the ice's top), and thin-ice patches where a heavy carrier slows (speed) and slides (grip).",
+  "thinIce": { "speed": 0.6, "grip": 0.2 },
+  "patches": [
+    { "pos": [-38, -0.3, -27], "size": [8, 2, 6] },
+    { "pos": [-12, -0.3, -31], "size": [7, 2, 6] },
+    { "pos": [14, -0.3, -27], "size": [8, 2, 6] },
+    { "pos": [36, -0.3, -31], "size": [7, 2, 6] }
+  ],
+  "rings": [
+    { "c": [-28, -29], "r": [6, 3.5], "n": 4, "speed": 2.2 },
+    { "c": [-2, -29], "r": [7, 4], "n": 4, "speed": 2.6 },
+    { "c": [25, -29], "r": [6, 3.5], "n": 3, "speed": 2.2 },
+    { "c": [44, -29], "r": [4, 3], "n": 3, "speed": 1.8 }
+  ]
+}

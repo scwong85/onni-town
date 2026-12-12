@@ -2672,3 +2672,39 @@ describe('M24 Kite Hill', () => {
     await page.close();
   });
 });
+
+describe('M24 Ice Fair', () => {
+  it("an Ice Fair day is Bruno's turf: the badge, a snow day with skaters and thin ice", async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    await page.evaluate(() => {
+      const save = { version: 14, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [],
+        pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: { bruno: { ascension: 0, bestScore: 0, wins: 0, rounds: 0, festivalsWon: 0 } }, combos: [], roundLog: [], stampSeals: {} },
+        album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {} } };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+      localStorage.setItem('onni.courier', 'bruno');
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#new-run');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-skip');
+    await page.waitForSelector('#briefing');
+    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 2; r.card = 'ice_fair'; });
+    await page.click('#quit-run');
+    await page.click('#continue-run');
+    await page.waitForSelector('#brief-turf');
+    expect(await page.textContent('#brief-turf')).toContain("Bruno's turf");
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing');
+    const day = await page.evaluate(() => { const w = (window as any).__onni.world; return { event: w.state.plan.event, weather: w.state.plan.weather, crowd: w.env.crowd, thin: w.env.thinIce?.length ?? 0 }; });
+    expect(day).toMatchObject({ event: 'ice_fair', weather: 'snow', crowd: 'ice' });
+    expect(day.thin).toBeGreaterThan(0);
+    await page.waitForTimeout(800);
+    await snap(page, '206-ice-fair');
+    expect(errors).toEqual([]);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.close();
+  });
+});

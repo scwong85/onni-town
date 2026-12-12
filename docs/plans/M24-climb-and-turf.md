@@ -88,9 +88,17 @@ Built straight after PR 2 (the owner: "go next").
 - **Kites:** nine kites on strings sway over the two districts (render only).
 - **Turf report:** `tests/balance/turf.bal.ts` plays each marked card with each courier on day 2 and writes `docs/balance/turf.txt` (warmth as a % of target). The bot walks its deliveries, so it under-rates Kai and Siri: read a courier across cards.
 
+## PR 4: The Ice Fair (T4)
+
+Built next (the owner: "go next").
+- **The card:** `ice_fair`, a hard snow card on the Harbour and Old Town, event `ice_fair`. Turf for Ronja and Bruno; tough for Wilma (coffee, and "keep heavy parcels off the thin ice, let the pack take the bridges").
+- **Skaters:** 14 skaters circle four rings on the frozen canal (`icefair.json`). They are solid like any passer-by. The crowd code now takes a crowd day (`'market' | 'ice'`), not a market flag, so each day brings its own walkers (`crowdLive`).
+- **Thin ice:** four dark patches on the canal. Anyone carrying a heavy parcel there moves at ×0.6 and has grip 0.2 (the snow's ice is 0.35). Empty hands cross as usual.
+- **Fog on the cliffs** is no longer tough for Ronja: she gets no cliff mail there, so it played easy (the PR 3 turf report). Kite Hill stays her tough card.
+- Left for later: sauna steam that warms hot parcels, and the Midwinter Festival at A10.
+
 ## Later (not in M24)
 - Commissions board, Ascension festivals (the Lantern Festival at A3), courier story letters, town trophies.
-- The Ice Fair.
 - The region registry, then the Skerries and Fell Valley.
 - A balance-bot upgrade for Kai and Siri.
 - Postmarks.
