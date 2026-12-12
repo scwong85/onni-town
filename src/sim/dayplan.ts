@@ -65,10 +65,19 @@ export interface PlannedParcel {
 /** Tip multiple per parcel tier (M17). */
 export const TIER_TIPS = [1, 1, 1.25, 1.5, 2] as const;
 
-/** A parcel's tier (M17): 1 plain, 2 one trait, 3 two traits or far, 4 two traits, far and due. Heavy doesn't count: weight pays its own tip (tips plan §2.2). */
+/** A parcel's tier (M17): 1 plain, 2 one trait, 3 two traits or far, 4 two traits, far and due. It picks the day's mail. */
 export function tierOf(traits: readonly string[], far: boolean, due: boolean): number {
-  const t = traits.filter((x) => x !== 'urgent' && x !== 'heavy').length + (due || traits.includes('urgent') ? 1 : 0);
+  const t = traits.filter((x) => x !== 'urgent').length + (due || traits.includes('urgent') ? 1 : 0);
   return Math.max(1, Math.min(4, 1 + t + (far ? 1 : 0) - (t >= 3 ? 1 : 0)));
+}
+
+/**
+ * The tier a parcel's tip pays at: its tier less the step `heavy` gave it, since weight pays its own tip (tips plan §2.2).
+ * The day still picks mail by the full tier, so heavy parcels turn up as often as before.
+ */
+export function tipTierOf(tier: number, traits: readonly string[], far: boolean, due: boolean): number {
+  if (!traits.includes('heavy')) return tier;
+  return Math.max(1, tier - (tierOf(traits, far, due) - tierOf(traits.filter((x) => x !== 'heavy'), far, due)));
 }
 
 /** What a round day (M17) asks of the planner. Plain data: comes from sim/round.ts. */

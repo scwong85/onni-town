@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TIP_DISTANCE, TIP_WEIGHT, tipDistanceOf, tipWeightOf } from '../src/sim/carry';
 import { getParcelDef } from '../src/sim/content';
-import { tierOf } from '../src/sim/dayplan';
+import { tierOf, tipTierOf } from '../src/sim/dayplan';
 import { level } from '../src/sim/level';
 import { REWARDS } from '../src/sim/parcels';
 import { createWorld, type World } from '../src/sim/world';
@@ -26,10 +26,13 @@ describe('tips: distance and weight', () => {
     expect(tipWeightOf({ size: 'small', traits: [], heft: 1.5 })).toBe(1.5);
   });
 
-  it('heavy no longer counts toward a parcel tier; other traits still do', () => {
-    expect(tierOf(['heavy'], false, false)).toBe(1);
-    expect(tierOf(['heavy', 'fragile'], false, false)).toBe(2);
-    expect(tierOf(['fragile'], false, false)).toBe(2);
+  it('heavy still picks the day\'s mail by its tier, but no longer raises the tier its tip pays at', () => {
+    expect(tierOf(['heavy'], false, false)).toBe(2);
+    expect(tipTierOf(2, ['heavy'], false, false)).toBe(1);
+    expect(tipTierOf(3, ['heavy', 'fragile'], false, false)).toBe(2);
+    expect(tipTierOf(2, ['fragile'], false, false)).toBe(2);
+    // A tier raised by something else (a treasure map's tier 4) keeps the rest of its steps.
+    expect(tipTierOf(4, ['heavy'], false, false)).toBe(3);
   });
 
   it('the base is 4 coins a star', () => {

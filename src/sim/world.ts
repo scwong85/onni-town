@@ -1,7 +1,7 @@
 import { TICK_DT, TICK_RATE } from './constants';
 import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines, shopDefs, type PetKind } from './content';
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
-import { CLEAR_ENV, envFor, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIER_TIPS, type DayPlan, type Env, type PlannedParcel } from './dayplan';
+import { CLEAR_ENV, envFor, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIER_TIPS, tipTierOf, type DayPlan, type Env, type PlannedParcel } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
 import { BOUNDS, districtAt, level as baseLevel, ramOnly, VOID_Y, type Box, type Level } from './level';
 import { watched } from './crowd';
@@ -1936,7 +1936,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const mine = s.deliveries.filter((d) => d.playerId === p.id);
   // Round tips (M17): the parcel's tier and the day card; Bulk Rate per parcel on the courier; Gold Standard per 3-star today.
   const carried = s.parcels.filter((q) => !q.delivered && q !== parcel && (q.holder === p.id || q.holder2 === p.id || (q.bag && q.petOf === p.id))).length;
-  const roundMul = R ? TIER_TIPS[s.plan.parcels[parcel.uid]?.tier ?? 1]! * (R.tipMul ?? 1) * (1 + k.bulkRate * carried) * (1 + k.goldStandard * mine.filter((d) => d.stars === 3).length) : 1;
+  const pp = s.plan.parcels[parcel.uid];
+  const roundMul = R ? TIER_TIPS[tipTierOf(pp?.tier ?? 1, def.traits, Boolean(pp?.far), pp?.due !== undefined)]! * (R.tipMul ?? 1) * (1 + k.bulkRate * carried) * (1 + k.goldStandard * mine.filter((d) => d.stars === 3).length) : 1;
   // M18 courier tips: big mail, Bruno's stack, a pet's errand, a drop-off, a trick shot, a long shot.
   const big = def.size === 'large' || def.size === 'duo' || def.traits.includes('heavy');
   // Dispatcher (M22 Wilma): mail you hand over yourself tips less.
