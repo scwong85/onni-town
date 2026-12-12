@@ -236,6 +236,18 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
   .nr-main { grid-template-columns:1fr; } .screen .nr-detail { max-height:40vh; } .nr-head .nr-opt { max-width:34%; } .nr-subs { grid-template-columns:1fr; }
   .nr-aside { display:grid; grid-template-columns:1fr 1fr; } .nr-start { grid-column:span 2; }
 }
+/* UX PR 3: the Tomorrow dialog over the shop. */
+.tmr { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; background:rgba(51,65,92,.4); animation:scrIn .15s ease-out; pointer-events:auto; }
+.tmr-sheet { background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:12px 18px 14px; width:min(640px, 94vw); max-height:94vh; overflow:auto; box-shadow:0 10px 30px rgba(51,65,92,.35); animation:cardIn .2s cubic-bezier(.2,.9,.3,1.2); }
+.tmr-head { display:flex; align-items:center; gap:8px; } .tmr-head h2 { flex:1; margin:0; }
+.tmr-sheet > p { margin:4px 0 8px; }
+.tmr-cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .tmr-cards .festival { grid-column:span 2; }
+.screen .tmr-card { text-align:left; padding:10px 12px; display:flex; flex-direction:column; gap:2px; position:relative; min-height:150px; }
+.tmr-card .tmr-name { font-family:var(--display); font-size:18px; } .tmr-card p { margin:2px 0 4px; font-size:13px; }
+.tmr-card dl { display:grid; grid-template-columns:auto 1fr; gap:2px 8px; margin:0; font-size:12px; } .tmr-card dt { opacity:.65; } .tmr-card dd { margin:0; }
+.tmr-on { position:absolute; top:8px; right:10px; font-size:12px; font-weight:700; color:var(--good, #2f8f5b); }
+.tmr-foot { display:flex; justify-content:space-between; gap:8px; margin-top:12px; flex-wrap:wrap; } .tmr-foot #tmr-go { flex:1; max-width:60%; }
+@media (max-width: 560px) { .tmr-cards { grid-template-columns:1fr; } .screen .tmr-card { min-height:0; } .tmr-foot { flex-direction:column-reverse; } .tmr-foot #tmr-go { max-width:none; } }
 .screen .stamp .own-tag, .screen .item .own-tag { color:var(--courier,var(--hot)); font-weight:700; font-size:11px; }
 .style-tag { display:inline-block; padding:0 6px; border-radius:8px; background:var(--style); color:#fff; font-weight:700; font-size:10px; line-height:16px; vertical-align:middle; }
 .syn.style { border-left:4px solid var(--style); }

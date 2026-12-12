@@ -197,6 +197,8 @@ async function boot() {
     deliveries.cycle();
   });
   const padNav = new PadNav([
+    // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
+    { root: () => document.getElementById('tomorrow'), close: () => document.getElementById('tmr-back')?.click() },
     // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).
     { root: () => document.querySelector<HTMLElement>('.ui.screen'), close: () => document.querySelector<HTMLElement>('.ui.screen [data-back]')?.click() },
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },

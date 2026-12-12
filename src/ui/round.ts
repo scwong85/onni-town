@@ -500,14 +500,12 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       }).join('')}</div>` : '';
     const book = bookList(run.stamps).map((b) => { const d = getStampDef(b.id); if (d.subclass) return ''; const asleep = isDormant(b.id, sub); const back = removalReverts(run, b.id); return `<div class="item${d.courier ? ' own' : ''}${asleep ? ' dormant' : ''}"><span class="art-btn" data-stamp="${b.id}">${stampSvg(b.id, 28)}</span><span><b>${esc(d.name)}</b>${b.n > 1 ? ` ×${b.n}` : ''} <span class="muted">${d.rarity}${run.options.slots ? ` · ${pageWord(b.id)}` : ''}</span><span class="blurb">${asleep ? '<b class="bad">Dormant.</b> ' : ''}${esc(d.blurb)}</span></span>
       <button class="btn tiny" id="remove-${domId(b.id)}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)} 🪙`}${back ? ' · back to generalist' : ''}</button></div>`; }).join('');
-    const next = run.nextCards;
-    const cards = next ? next.map((id, i) => {
-      const c = getCard(id);
-      return `<button class="daycard${run.card === id ? ' on' : ''}" id="card-${i}" data-nav><b>${esc(c.name)}</b><div class="muted">${esc(c.blurb)}</div><div class="muted">${cardLine(c)}</div></button>`;
-    }).join('') : `<p class="muted">Tomorrow is the Festival: <b>${esc(getCard(run.festival).name)}</b>.</p>`;
+    // UX PR 3: tomorrow's card is chosen in its own dialog; the header shows the choice so far.
+    const tomorrowName = esc(getCard(run.nextCards ? run.card : run.festival).name);
     root.innerHTML = `<div class="card wide">
       <h2>The post office shop</h2>
-      <p style="text-align:center"><b id="shop-coins">${run.coins}&nbsp;${COIN}</b>${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ''} · before day ${run.day} · <span id="shop-pockets">${pocketsLine(run.snacks)}</span></p>
+      <p style="text-align:center"><b id="shop-coins">${run.coins}&nbsp;${COIN}</b>${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ''} · before day ${run.day} · <span id="shop-pockets">${pocketsLine(run.snacks)}</span>
+        · <button class="btn tiny tmr-chip" id="tomorrow-chip" title="Tomorrow (T)">Tomorrow: ${tomorrowName}</button></p>
       ${run.event?.result ? `<p class="muted" id="event-result" style="text-align:center">${esc(getEvent(run.event.id).name)}: ${esc(run.event.result)}</p>` : ''}
       <div class="shelves">${items}</div>
       <p style="text-align:center"><button class="btn small" id="reroll" ${run.coins < rerollPrice(run) ? 'disabled' : ''}>New Stamps · ${rerollPrice(run)}&nbsp;${COIN}</button></p>
@@ -517,21 +515,115 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       ${over ? `<p class="bad" id="over-slots">Your book is ${over} page${over === 1 ? '' : 's'} over: take Stamps out (free) before tomorrow.</p>` : ''}
       <div class="shop">${book || '<p class="muted">No Stamps yet.</p>'}</div>
       ${shelf(run)}
-      <h3>Tomorrow</h3>
-      <div class="daycards">${cards}</div>
-      <div class="sticky-foot"><button class="btn" id="shop-done" ${over ? 'disabled' : ''}>On to day ${run.day}</button></div>
+      <div class="sticky-foot"><button class="btn" id="shop-done" ${over ? 'disabled' : ''}>On to day ${run.day} ▸</button></div>
     </div>`;
     shop.stock.forEach((_, i) => on(root, `#buy-${i}`, () => { if (buy(run, i)) { coinSpend(); onChange(); keep(render); } }));
     on(root, '#reroll', () => { if (reroll(run, unlocked)) { coinSpend(); onChange(); keep(render); } });
     for (const b of bookList(run.stamps)) on(root, `#remove-${domId(b.id)}`, () => { if (removeStamp(run, b.id)) { onChange(); keep(render); } });
     for (const st of stylesOf(run.courier)) on(root, `#convert-${st.id}`, () => { if (convert(run, st.id)) { onChange(); keep(render); } });
-    next?.forEach((_, i) => on(root, `#card-${i}`, () => { chooseCard(run, i as 0 | 1); onChange(); keep(render); }));
-    on(root, '#shop-done', () => { if (!overSlots(run)) onDone(); });
+    on(root, '#shop-done', () => { if (!overSlots(run)) openTomorrow('shop-done'); });
+    on(root, '#tomorrow-chip', () => openTomorrow('tomorrow-chip'));
   };
+  // UX PR 3: the Tomorrow dialog. Choosing a card is kept even if you go back to the shop; Set off leaves.
+  let dialog: Closable | null = null;
+  const openTomorrow = (from: string) => {
+    if (dialog) return;
+    dialog = showTomorrow(run, (i) => {
+      chooseCard(run, i); onChange();
+      // Only the chip changes; a full render would take the dialog (a child of the shop) with it.
+      const chip = root.querySelector('#tomorrow-chip');
+      if (chip) chip.innerHTML = `Tomorrow: ${esc(getCard(run.card).name)}`;
+    }, () => {
+      dialog = null;
+      if (!overSlots(run)) onDone();
+    }, () => {
+      dialog = null;
+      keep(render);
+      root.querySelector<HTMLElement>(`#${from}`)?.focus();
+    }, root);
+  };
+  // T opens it (it would toggle see-through otherwise, which means nothing here).
+  const tKey = (e: KeyboardEvent) => {
+    if (!root.isConnected) { window.removeEventListener('keydown', tKey, true); return; }
+    if (e.code !== 'KeyT' || dialog || e.target instanceof HTMLInputElement || root.querySelector('#event-card')) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    openTomorrow('tomorrow-chip');
+  };
+  window.addEventListener('keydown', tKey, true);
   /** Re-render without losing the scroll position. */
   const keep = (f: () => void) => { const top = root.querySelector('.card')?.scrollTop ?? 0; f(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; };
   render();
-  return { close: () => leave(root) };
+  return { close: () => { window.removeEventListener('keydown', tKey, true); dialog?.close(); leave(root); } };
+}
+
+/**
+ * UX PR 3: tomorrow's day card in a dialog over the shop. ◀ ▶ (or a click) choose, Set off confirms,
+ * Back / Esc / B / the scrim go back to the shop with the choice kept. Day 5 shows the Festival alone.
+ */
+export function showTomorrow(run: RunState, onChoose: (i: 0 | 1) => void, onGo: () => void, onBack: () => void, host: HTMLElement): Closable {
+  const box = document.createElement('div');
+  box.id = 'tomorrow';
+  box.className = 'tmr';
+  const next = run.nextCards;
+  const cardHtml = (c: DayCard | FestivalDef, id: string, on: boolean) => {
+    const bits = [WEATHER_INFO[c.weather].name, c.event !== 'none' ? EVENT_INFO[c.event].name : ''].filter(Boolean).join(' · ');
+    return `<b class="tmr-name">${esc(c.name)}</b><p>${esc(c.blurb)}</p>
+      <dl><dt>Weather</dt><dd>${bits || '—'}</dd><dt>Districts</dt><dd>${c.focus.map(districtName).join(' & ') || 'all of town'}</dd>
+      ${c.tipMul ? `<dt>Tips</dt><dd>×${c.tipMul}</dd>` : ''}${'reward' in c && c.reward ? `<dt>Reward</dt><dd>+${c.reward}&nbsp;${COIN} if you meet the target</dd>` : ''}</dl>
+      ${on ? '<span class="tmr-on">✓ Chosen</span>' : ''}<span hidden>${id}</span>`;
+  };
+  const draw = () => {
+    const chosen = next ? getCard(run.card) : getCard(run.festival);
+    box.innerHTML = `<div class="tmr-sheet" role="dialog" aria-modal="true" aria-labelledby="tmr-title">
+      <div class="tmr-head"><h2 id="tmr-title">Tomorrow · day ${run.day}</h2><button class="btn tiny secondary" id="tmr-x" aria-label="Back to the shop" data-sound="back">✕</button></div>
+      ${next ? `<p class="muted">Pick the day you deliver. You can change it until you set off.</p>
+        <div class="tmr-cards" role="radiogroup" aria-label="Day card">${next.map((id, i) => {
+          const c = getCard(id), on = run.card === id;
+          return `<button class="tmr-card daycard${on ? ' on' : ''}" id="card-${i}" role="radio" aria-checked="${on}" data-nav${on ? ' data-pad-start' : ''}>${cardHtml(c, id, on)}</button>`;
+        }).join('')}</div>`
+        : `<p class="muted">The last day is the Festival.</p><div class="tmr-cards"><div class="tmr-card daycard on festival">${cardHtml(chosen, run.festival, false)}</div></div>`}
+      <div class="tmr-foot"><button class="btn secondary" id="tmr-back" data-back data-nav data-sound="back">◀ Back to the shop</button>
+        <button class="btn" id="tmr-go" data-nav${next ? '' : ' data-pad-start'}>Set off: ${esc(chosen.name)} ▸</button></div>
+    </div>`;
+    box.querySelector('#tmr-x')!.addEventListener('click', back);
+    box.querySelector('#tmr-back')!.addEventListener('click', back);
+    box.querySelector('#tmr-go')!.addEventListener('click', go);
+    next?.forEach((_, i) => {
+      const b = box.querySelector<HTMLElement>(`#card-${i}`)!;
+      b.addEventListener('click', keepFocus(() => choose(i as 0 | 1)));
+      b.addEventListener('padfocus', () => choose(i as 0 | 1));
+    });
+  };
+  const choose = (i: 0 | 1) => { if (next && run.card !== next[i]) { onChoose(i); draw(); } };
+  let done = false;
+  const finish = () => { done = true; window.removeEventListener('keydown', keys, true); box.remove(); };
+  const back = () => { if (done) return; finish(); onBack(); };
+  const go = () => { if (done) return; finish(); onGo(); };
+  const keys = (e: KeyboardEvent) => {
+    if (!box.isConnected) { window.removeEventListener('keydown', keys, true); return; }
+    if (e.code === 'Escape' || e.code === 'Backspace') { e.stopImmediatePropagation(); e.preventDefault(); back(); return; }
+    if (next && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
+      e.preventDefault();
+      const i = (e.code === 'ArrowLeft' ? 0 : 1) as 0 | 1;
+      choose(i);
+      box.querySelector<HTMLElement>(`#card-${i}`)?.focus();
+      return;
+    }
+    if (e.code === 'Tab') {
+      // Keep the focus inside the dialog.
+      const f = [...box.querySelectorAll<HTMLElement>('button:not([disabled])')];
+      const i = f.indexOf(document.activeElement as HTMLElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus();
+    }
+  };
+  box.addEventListener('click', (e) => { if (e.target === box) back(); });
+  window.addEventListener('keydown', keys, true);
+  draw();
+  host.appendChild(box);
+  (box.querySelector<HTMLElement>('[data-pad-start]') ?? box.querySelector<HTMLElement>('#tmr-go'))?.focus();
+  pageTurn();
+  return { close: () => { if (!done) finish(); } };
 }
 
 // ---- Round end -----------------------------------------------------------------------------------

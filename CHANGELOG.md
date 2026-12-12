@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 — UX: the Tomorrow dialog (UX PR 3)
+- **Choosing tomorrow's day card** moves out of the bottom of the shop into its own dialog:
+  - "On to day N" always opens it, and so do the "Tomorrow: …" chip in the shop header and the T key.
+  - Each card shows its weather, event, districts, tips and reward.
+  - ◀ ▶, the controller or a click picks a card, and the focus stays on it.
+  - "Set off: ⟨card⟩" leaves. Back, ✕, Esc, B or a click outside returns to the shop and keeps your choice.
+  - On day 5 it shows the Festival alone.
+- The focus stays inside the dialog while it is open and returns to the button that opened it.
+
 ## 2026-12-12 — UX: the courier select (UX PR 1–2)
 - **Focus stays put:** picking a courier, a rank, an outfit or a pet re-draws the screen, and the keyboard focus and the controller highlight used to jump back to the first button. Both now stay on what you picked.
 - **B goes back** from the new-run screen, the title wardrobe and the album.

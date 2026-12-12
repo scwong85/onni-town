@@ -1448,10 +1448,22 @@ describe('M17 rounds', () => {
     expect(bought.stamps.length).toBe(after.stamps.length + 1); // the dawn pick, today's picks, and the one bought
     expect(after.stamps.length).toBeGreaterThanOrEqual(2);
     expect(bought.rerollCount).toBe(1);
-    await page.click('#card-1');
     await snap(page, '115-shop');
-    expect((await runOf(page)).card).toBe(bought.nextCards[1]);
+    // UX PR 3: "On to day 2" opens the Tomorrow dialog; Back keeps the choice, Set off leaves.
     await page.click('#shop-done');
+    await page.waitForSelector('#tomorrow');
+    await page.click('#card-1');
+    expect((await runOf(page)).card).toBe(bought.nextCards[1]);
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('card-1');
+    await snap(page, '116-tomorrow');
+    await page.click('#tmr-back');
+    await page.waitForSelector('#tomorrow', { state: 'detached' });
+    expect(await page.textContent('#tomorrow-chip')).toContain('Tomorrow:');
+    expect((await runOf(page)).card).toBe(bought.nextCards[1]);
+    await page.keyboard.press('KeyT');
+    await page.waitForSelector('#tomorrow');
+    expect(await page.getAttribute('#card-1', 'aria-checked')).toBe('true');
+    await page.click('#tmr-go');
     await page.waitForSelector('#briefing');
     // Reload at day 2's dawn: the same run, the same book.
     await page.reload();
@@ -1494,6 +1506,7 @@ describe('M17 rounds', () => {
     expect((await runOf(page)).snacks).toEqual(['coffee']);
     await snap(page, '121-shop-snack');
     await page.click('#shop-done');
+    await page.click('#tmr-go');
     await page.waitForSelector('#briefing');
     expect(await page.isVisible('#brief-snacks')).toBe(true);
     await page.click('#start-day');
@@ -1644,6 +1657,7 @@ describe('M19b keepsakes', () => {
     expect(await page.textContent('#round-shop')).toContain('✚');
     expect(await page.textContent('#keepsakes')).toContain('Lucky Horseshoe');
     await page.click('#shop-done');
+    await page.click('#tmr-go');
     await page.waitForSelector('#briefing');
     expect(await page.textContent('#keepsakes')).toContain('Lucky Horseshoe');
     await page.click('#start-day');
@@ -2237,7 +2251,7 @@ describe('M22: every courier\'s throw', () => {
   });
 });
 
-describe('UX PR 1–2: courier select', () => {
+describe('UX: courier select and the Tomorrow dialog', () => {
   const padFocus = (page: Page) => page.evaluate(() => document.querySelector('.pad-focus')?.id ?? '');
   it('picking a courier (on move) keeps the pad highlight and the keyboard focus on that courier; B goes back to the title', async () => {
     const { page, errors } = await open(`${BASE}?seed=5&day=25`);
@@ -2267,6 +2281,56 @@ describe('UX PR 1–2: courier select', () => {
     await tap(page, 1);
     await page.waitForSelector('#courier-wilma', { state: 'detached', timeout: 2000 });
     expect(await page.isVisible('#new-run')).toBe(true);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('UX PR 3: the Tomorrow dialog on a pad: the highlight starts on the chosen card, the move picks, B keeps the choice; day 5 shows the Festival alone', async () => {
+    const shopSave = (day: number, nextCards: string[] | null) => ({
+      seed: 77, courier: 'ronja', ascension: 0, options: { goodwill: true, slots: true }, day, card: nextCards ? nextCards[0] : 'midsummer', festival: 'midsummer',
+      nextCards, goodwill: 10, stamps: ['tailwind'], skills: [], gear: [], coins: 100, score: 20,
+      removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [], shop: { stock: [{ kind: 'snack', id: 'coffee', price: 25 }], bought: [] },
+    });
+    const { page, errors } = await open(`${BASE}?seed=3&day=60`);
+    const load = async (run: object) => {
+      await page.evaluate((run) => {
+        const save = { version: 7, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
+          pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+          meta: { postStamps: 0, stampsUnlocked: [], couriers: {} }, album: { parcels: {}, cards: [], festivals: [] }, run };
+        localStorage.setItem('onni.save', JSON.stringify(save));
+      }, run);
+      await page.reload();
+      await page.waitForFunction(() => (window as any).__onni);
+      await page.click('#continue-run');
+      await page.waitForSelector('#shop-done');
+    };
+    await load(shopSave(3, ['sunny_rounds', 'harbour_morning']));
+    await setPad(page, [0, 0, 0, 0]);
+    await page.waitForTimeout(300);
+    await page.click('#shop-done');
+    await page.waitForSelector('#tomorrow');
+    await page.waitForTimeout(200);
+    expect(await padFocus(page)).toBe('card-0');
+    await tap(page, 15);
+    await page.waitForFunction(() => (window as any).__onni.run().card === 'harbour_morning');
+    expect(await padFocus(page)).toBe('card-1');
+    await tap(page, 1);
+    await page.waitForSelector('#tomorrow', { state: 'detached' });
+    expect(await page.evaluate(() => (window as any).__onni.run().card)).toBe('harbour_morning');
+    expect(await page.textContent('#tomorrow-chip')).toContain('Harbour');
+    // Day 5: the Festival alone, and Set off is where the highlight starts.
+    await load(shopSave(5, null));
+    await setPad(page, [0, 0, 0, 0]); // the reload dropped the stub pad
+    await page.waitForTimeout(300);
+    await page.click('#shop-done');
+    await page.waitForSelector('#tomorrow');
+    expect(await page.$('#card-0')).toBeNull();
+    expect(await page.textContent('#tomorrow')).toContain('Festival');
+    await page.waitForTimeout(200);
+    expect(await padFocus(page)).toBe('tmr-go');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#tomorrow', { state: 'detached' });
+    expect(await page.isVisible('#settings.show')).toBe(false);
     expect(errors).toEqual([]);
     await page.close();
   });
