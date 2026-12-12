@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-12 — A4: the Lantern Festival (Ascension festivals I)
+- **Lantern Festival** (new Festival, opens at **A3**): the lantern walk on the harbour square and in Old Town. It brings the Lantern Market's crowd, stalls, dragon parade and lantern strings (no gliding beneath them), with only its own mail.
+  - Six new festival-only parcels, each with its own model: paper lanterns (fragile), a box of candles (heavy), cardamom buns (hot), lingonberry sorbet (cold), a lantern wish (secret), and the parade dragon's head (two-person, one a day).
+  - A Festival with its own parcel list may now roll a duo when the list has one. Lighthouse Night is unchanged.
+  - The first win earns the **Lantern coat**, with any courier. It is earned, never sold, and derived from the Album, so there is no save change.
+    - The wardrobe shows it locked ("Win the Lantern Festival").
+    - The round end names it.
+    - The Album shows an unopened Festival as "Opens at A3".
+- `festivalPool` opens each Festival at its own `minAscension`. Lighthouse Night still opens at A7.
+- The A3 rule line names the new Festival.
+- Lantern Market and Lantern Festival days now play the festival track, like Midsummer.
+- Target 50, bonus +25. Balance: a new festival report (`tests/balance/festivals.bal.ts` → `docs/balance/festivals.txt`).
+- Tests: `tests/a4-lantern-festival.test.ts`; e2e: the locked coat in the wardrobe, and an A3 Lantern Festival day of festival mail.
+- Plan: `docs/plans/A4-ascension-festivals.md`.
+
 ## 2026-12-12 — Play-test fixes: pets stop at walls, music levels
 - **Pets no longer walk through obstacles.** `stepPet` checks each step against solid boxes (`petBlocked`: a 0.3 m radius, 0.6 m tall body, stepping up to the usual step height) and slides along walls one axis at a time. Broken breakables and visual-only boxes don't block.
   - A pet heeling or fetching that stays stuck for 2 s hops to its heel spot, or to your feet if that spot is blocked, so it never gets lost behind a hedge.

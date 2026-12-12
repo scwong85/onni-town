@@ -11,7 +11,7 @@ import { bindTryOn, bindWardrobe, clothesHtml, liveStage, type Stage } from './w
  * round's end and the wardrobe. Plain DOM over the game, like `screens.ts`; every change goes back through
  * callbacks, which save the run.
  */
-import { COSMETIC_SLOTS, cosmeticDefs, getGear, getNpcDef, getPetDef, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
+import { COSMETIC_SLOTS, cosmeticDefs, getCosmetic, getGear, getNpcDef, getPetDef, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { roundLogText } from '../save/roundlog';
 import type { RoundLogEntry } from '../save/types';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
@@ -732,6 +732,7 @@ export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => 
     <div class="row"><span>Post stamps${reward.postSplit?.win ? ` <span class="muted" id="end-post-split">(+${reward.postSplit.score} for the score, +${reward.postSplit.win} for the win${run.ascension ? ` at A${run.ascension}` : ''})</span>` : ''}</span><b id="end-post">+${reward.postStamps}</b></div>
     ${reward.badges?.length ? `<h3>Badges</h3><div class="end-badges" id="end-badges">${reward.badges.map((b) => badgeChip(b)).join('')}</div>` : ''}
     ${reward.milestones?.length ? reward.milestones.map((m) => `<p class="good" id="end-milestone-${m.level}">Milestone A${m.level}: ${m.title ? `${esc(courierTheme(run.courier).name)} earns the title <b class="master-title">${esc(m.title)}</b>` : `<b>${esc(m.label)}</b> is in the wardrobe`}!</p>`).join('') : ''}
+    ${reward.festivalCosmetic ? `<p class="good" id="end-festival-piece">First ${esc(getCard(run.festival).name)} won: <b>${esc(getCosmetic(reward.festivalCosmetic)?.name ?? reward.festivalCosmetic)}</b> is in the wardrobe!</p>` : ''}
     ${reward.seals?.length ? `<p class="good" id="end-seals">New wax seals: ${reward.seals.map((x) => `<span class="seal-note"><i class="wax wax-${sealTier(x.level).id}" style="position:static;display:inline-block;width:12px;height:12px;vertical-align:-1px"></i> ${esc(getStampDef(x.id)?.name ?? x.id)} (${sealTier(x.level).name.toLowerCase()})</span>`).join(', ')}</p>` : ''}
     ${place ? `<p class="good" id="end-restored">The town restored <b>${esc(place.name)}</b>!</p><p class="muted">${esc(place.blurb)}</p>` : ''}
     ${reward.ascensionOpened !== null ? `<p class="good" id="end-asc">${esc(courierTheme(run.courier).name)}: <b>A${reward.ascensionOpened}</b> is open. ${esc(ascRules(reward.ascensionOpened)[0]?.blurb ?? '')}</p>` : ''}

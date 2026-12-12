@@ -38,7 +38,7 @@ export interface DayCard {
 }
 export interface FestivalDef extends Omit<DayCard, 'reward' | 'gentle' | 'needs'> {
   target: number; bonus: number;
-  /** M19a: only in the pool from this ascension (Lighthouse Night: A7). */
+  /** M19a: only in the pool from this ascension (Lighthouse Night: A7, the Lantern Festival: A3). */
   minAscension?: number;
 }
 
@@ -197,9 +197,8 @@ export function newRun(
   };
 }
 
-/** Festivals a round at this level may roll (M19a: Lighthouse Night from A7). */
-export const festivalPool = (level: number): FestivalDef[] =>
-  festivalDefs.filter((f) => !f.minAscension || (ascOn(level, 'festivals') && level >= f.minAscension));
+/** Festivals a round at this level may roll (M19a: Lighthouse Night from A7; A4: the Lantern Festival from A3). */
+export const festivalPool = (level: number): FestivalDef[] => festivalDefs.filter((f) => level >= (f.minAscension ?? 0));
 /** The harder day cards (A9), or every card if too few are open. */
 const hardCards = (restored: readonly string[]): DayCard[] => {
   const h = cardPool(restored).filter((c) => c.hard);

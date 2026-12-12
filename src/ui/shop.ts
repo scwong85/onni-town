@@ -1,5 +1,5 @@
 import { adoptPet, buyCosmetic, buyGear, equipCosmetic, owns, petsAllowed, togglePet, RANK_NAMES, type PlayerSave } from '../save/save';
-import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, petDefs, shopDefs, type CosmeticSlot, type ShopId } from '../sim/content';
+import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, isEarned, petDefs, shopDefs, type CosmeticSlot, type ShopId } from '../sim/content';
 
 const SLOT_NAMES: Record<CosmeticSlot, string> = { outfit: 'Coats', hat: 'Hats', satchel: 'Satchels', umbrella: 'Umbrellas', sled: 'Kick-sled paint' };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -17,7 +17,7 @@ export function shopRows(shop: ShopId, save: PlayerSave): string {
   }).join('');
   if (shop === 'outfitter' || shop === 'chandlery') {
     const wear = COSMETIC_SLOTS.map((slot) => {
-      const items = cosmeticDefs.filter((c) => c.slot === slot && !c.milestone && sells(c, 'outfitter')).map((c) => {
+      const items = cosmeticDefs.filter((c) => c.slot === slot && !isEarned(c) && sells(c, 'outfitter')).map((c) => {
         const owned = owns(save, c.id);
         const worn = save.cosmetics.equipped[slot] === c.id;
         const sw = c.colors.map((h) => `<i class="sw" style="background:${h}"></i>`).join('');

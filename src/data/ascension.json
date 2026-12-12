@@ -6,7 +6,7 @@
   "levels": [
     { "level": 1, "rule": "targets", "value": 1.1, "name": "Busy town", "blurb": "Day targets +10%." },
     { "level": 2, "rule": "prices", "value": 1.1, "name": "Dear stamps", "blurb": "Shop prices +10%." },
-    { "level": 3, "rule": "tiers", "value": 1, "name": "Tricky mail", "blurb": "Parcels are a tier harder." },
+    { "level": 3, "rule": "tiers", "value": 1, "name": "Tricky mail", "blurb": "Parcels are a tier harder. The Lantern Festival joins the Festivals." },
     { "level": 4, "rule": "goodwill", "value": 8, "name": "Wary town", "blurb": "Goodwill starts at 8." },
     { "level": 5, "rule": "due", "value": 0.8, "name": "In a hurry", "blurb": "Due times 20% shorter, and more parcels are due." },
     { "level": 6, "rule": "drift", "value": 1.25, "name": "Fickle weather", "blurb": "Hot and cold parcels drift 25% faster." },
