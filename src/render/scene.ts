@@ -188,13 +188,15 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
    * Graphics PR 8: the coat comes from a hash of the owner's courier, the owner and the slot (deterministic, no sim
    * change), and the collar is in the owner's courier colour.
    */
-  const petFor = (owner: number, slot: number, kind: PetKind, courier = '') => {
-    const key = petKey(owner, slot), look = `${kind}|${courier}`;
+  const petFor = (owner: number, slot: number, kind: PetKind, courier = '', chosen?: string) => {
+    const key = petKey(owner, slot), look = `${kind}|${courier}|${chosen ?? ''}`;
     let v = petViews.get(key);
     if (v && petLooks.get(key) !== look) { scene.remove(v.group); v = undefined; }
     if (!v) {
+      // UX PR 5: the coat the owner chose in the wardrobe (look `coat_<kind>`), else the hash as before.
       const variants = getPetDef(kind).variants ?? [];
-      const coat = variants.length ? variants[hashStr(`${courier}|${owner}|${slot}|${kind}`) % variants.length]!.colors : {};
+      const coat = variants.find((x) => x.name === chosen)?.colors
+        ?? (variants.length ? variants[hashStr(`${courier}|${owner}|${slot}|${kind}`) % variants.length]!.colors : {});
       const collar = courierDefs.find((d) => d.id === courier)?.color ?? PLAYER_COLORS[owner % PLAYER_COLORS.length];
       v = new PetView(kit, kind, owner * 3.1 + slot * 1.7, coat, collar);
       scene.add(v.group);
@@ -541,7 +543,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       sniff.visible = false;
       for (const pet of state.pets ?? []) {
         const slot = pet.slot ?? 0;
-        const v = petFor(pet.owner, slot, pet.kind, state.players.find((p) => p.id === pet.owner)?.courier ?? '');
+        const owner = state.players.find((p) => p.id === pet.owner);
+        const v = petFor(pet.owner, slot, pet.kind, owner?.courier ?? '', owner?.look?.[`coat_${pet.kind}`]);
         v.group.visible = true;
         const loaded = state.parcels.some((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
         v.update(pet.pos, pet.facing, pet.moving, loaded, dt, time);

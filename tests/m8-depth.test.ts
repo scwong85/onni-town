@@ -154,7 +154,7 @@ describe('M8 cosmetics', () => {
     expect(lookOf(equipCosmetic(s, 'hat_beret')!)).toEqual({}); // taking it off
     expect(equipCosmetic(s, 'coat_mint')).toBeNull(); // not owned
     // An equipped item that is not owned (a hand-edited save) is not worn.
-    expect(lookOf({ ...s, cosmetics: { owned: [], equipped: { hat: 'hat_flower' } } })).toEqual({});
+    expect(lookOf({ ...s, cosmetics: { owned: [], equipped: { hat: 'hat_flower' }, outfits: {} } })).toEqual({});
   });
 
   it('the host shares each courier\'s look in the roster, and the cat comes along on solo days', async () => {

@@ -45,7 +45,7 @@ describe('M21: album records (save v12)', () => {
       album: { parcels: { cake: { delivered: 4, bestStars: 3, first: { courier: 'siri', round: 1 } } }, cards: ['market_day'], festivals: ['midsummer'] },
     } as unknown;
     const m = migrate(v11);
-    expect(m.version).toBe(12);
+    expect(m.version).toBe(13);
     expect(m.album).toEqual({ parcels: { cake: { delivered: 4, bestStars: 3, first: { courier: 'siri', round: 1 } } }, cards: ['market_day'], festivals: ['midsummer'], favours: {}, events: [] });
     expect(m.meta.couriers.siri).toEqual({ ascension: 3, bestScore: 200, wins: 3, rounds: 5, festivalsWon: 0 });
     const junk = migrate({ ...freshSave(), album: { ...freshSave().album, favours: { nope: { done: 1 }, aino_glasses: { done: 2, first: { courier: 'kai', round: 1, day: 2 } } }, events: ['sauna', 'bogus'] } });

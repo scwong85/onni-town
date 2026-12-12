@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-12 — UX: the wardrobe, outfits per courier, pet coats (UX PR 5, save v13)
+- **Title wardrobe** (clothes only):
+  - ◀ ▶ (or [ ]) choose which courier you're dressing; each courier keeps their own outfit.
+  - A strip shows all five slots of what they wear.
+  - Every slot starts with a free "⟨courier⟩'s own" tile.
+  - Tiles show Wearing, Wear, "Buy and wear · N ✉" or "Too dear".
+- **Evening wardrobe** (free play) has tabs:
+  - **Clothes:** what you own.
+  - **Pets:** who comes along, within your limit, and each pet's **coat** (the colour variants), which you can now choose. Pets you haven't adopted are dimmed, with where to adopt them.
+  - **Gear:** what you own, and what the courier supply sells.
+- **Save v13:**
+  - `cosmetics.outfits` holds each courier's own outfit. A courier without one wears the shared outfit, so every courier keeps their old look until you change it.
+  - `pets.coats` holds the chosen coat per pet; a pet with none gets a coat picked for it, as before.
+  - The migration (`save/migrate.ts`) drops couriers, pets and coats that don't exist.
+- **Online:** a chosen coat travels inside the courier's look (`coat_<kind>`), so guests see it with no protocol change.
+- **Not yet:** trying an item on before you buy it, and a live turntable preview. The stage shows the courier's portrait.
+
 ## 2026-12-12 — UX: the shop revamp (UX PR 4)
 - **Two panes:** the counter on the left, with New Stamps (R) on its header; your Stamp book on the right, always in view, with its page meter.
 - **Book cards:** each Stamp in your book is a full card, with its art, name, rarity and pages and what it does.

@@ -4,6 +4,7 @@ import { flyToBook } from './stampdetail';
 import { coinSpend, coinTick, pageTurn } from './audio';
 import { COIN, icon } from './icons';
 import { keepFocus, leave } from './feel';
+import { bindWardrobe, clothesHtml } from './wardrobe';
 /**
  * Round screens (M17): title, new run, dawn pick, the day's briefing, results, the shop between days, the
  * round's end and the wardrobe. Plain DOM over the game, like `screens.ts`; every change goes back through
@@ -698,39 +699,37 @@ export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => 
 
 // ---- Wardrobe (post stamps) ------------------------------------------------------------------------
 
-const SLOT_NAMES: Record<CosmeticSlot, string> = { outfit: 'Coat', hat: 'Hat', satchel: 'Satchel', umbrella: 'Umbrella', sled: 'Kick-sled' };
 
 export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void, onClose: () => void): Closable {
   let s = save;
   const root = el('', 'wardrobe');
+  // UX PR 5: clothes only, one outfit per courier; ◀ ▶ (or [ ]) choose whose.
+  const ids = courierDefs.map((d) => d.id);
+  const last = localStorage.getItem('onni.courier') ?? s.run?.courier ?? ids[0]!;
+  let courier = ids.includes(last) ? last : ids[0]!;
+  const step = (k: number) => { courier = ids[(ids.indexOf(courier) + k + ids.length) % ids.length]!; keep(); };
   const render = () => {
-    const slots = COSMETIC_SLOTS.map((slot) => {
-      const items = cosmeticDefs.filter((c) => c.slot === slot).map((c) => {
-        const owned = c.cost === 0 || s.cosmetics.owned.includes(c.id);
-        const worn = s.cosmetics.equipped[slot] === c.id;
-        const sw = c.colors.map((h) => `<i class="sw" style="background:${h}"></i>`).join('');
-        const btn = owned
-          ? `<button class="btn tiny${worn ? ' on' : ''}" id="wear-${c.id}">${worn ? 'Wearing' : 'Wear'}</button>`
-          : `<button class="btn tiny" id="buy-${c.id}" ${s.meta.postStamps < postStampCost(c.id) ? 'disabled' : ''}>${postStampCost(c.id)} ✉</button>`;
-        return `<div class="item">${sw}<span>${esc(c.name)}</span>${btn}</div>`;
-      }).join('');
-      return `<div class="slot"><b>${SLOT_NAMES[slot]}</b>${items}</div>`;
-    }).join('');
-    root.innerHTML = `<div class="card wide">
-      <h2>Wardrobe</h2>
-      <p style="text-align:center" class="muted"><b id="post-stamps">${s.meta.postStamps}</b> post stamps (✉), earned by finishing rounds.</p>
-      <div class="shop">${slots}</div>
-      <p style="text-align:center"><button class="btn" id="wardrobe-close" data-back>Done</button></p>
+    const c = courierTheme(courier);
+    root.innerHTML = `<div class="card wide wr" style="--c:${c.color};--cs:${c.soft}">
+      <div class="nr-head"><button class="btn small" id="wardrobe-close" data-back>◀ Done</button><h2>Wardrobe</h2><span class="pill" title="Post stamps, earned by finishing rounds"><b id="post-stamps">${s.meta.postStamps}</b> ✉</span></div>
+      <div class="wr-stage"><button class="btn small" id="wr-prev" aria-label="Previous courier" data-nav>◀</button>
+        <div class="wr-who">${portraits[courier] ? `<img class="portrait" src="${portraits[courier]}" alt="">` : `<span class="icon">${c.icon}</span>`}<div><b>${esc(c.name)}</b><span class="muted">${esc(c.title)}</span><small class="muted">Dressing ${esc(c.name)}: the others keep their own outfits.</small></div></div>
+        <button class="btn small" id="wr-next" aria-label="Next courier" data-nav>▶</button></div>
+      ${clothesHtml(s, { mode: 'title', courier })}
     </div>`;
-    for (const c of cosmeticDefs) {
-      on(root, `#wear-${c.id}`, () => { const n = equipCosmetic(s, c.id); if (n) { s = n; onChange(s); keep(); } });
-      on(root, `#buy-${c.id}`, () => { const n = buyCosmeticWithPostStamps(s, c.id); if (n) { s = n; onChange(s); keep(); } });
-    }
+    bindWardrobe(root, s, { mode: 'title', courier }, (n) => { if (n) { s = n; onChange(s); keep(); } });
+    on(root, '#wr-prev', () => step(-1));
+    on(root, '#wr-next', () => step(1));
     on(root, '#wardrobe-close', onClose);
   };
+  const keys = (e: KeyboardEvent) => {
+    if (!root.isConnected) { document.removeEventListener('keydown', keys); return; }
+    if (e.key === '[') step(-1); else if (e.key === ']') step(1);
+  };
+  document.addEventListener('keydown', keys);
   const keep = () => { const top = root.querySelector('.card')?.scrollTop ?? 0; render(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; };
   render();
-  return { close: () => leave(root) };
+  return { close: () => { document.removeEventListener('keydown', keys); leave(root); } };
 }
 
 // ---- In-day bar ------------------------------------------------------------------------------------

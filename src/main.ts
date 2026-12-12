@@ -85,7 +85,7 @@ async function boot() {
     ? {
       // In a round everything in town is open and talks freely; the courier's verbs come from the run.
       // M19a: unlocked rares join the pool as `stamp:` unlocks, like heart Stamps.
-      rank: MAX_RANK, rankTest: false, look: lookOf(s), unlocks: [...unlocksOf(s), ...s.meta.stampsUnlocked.map((id) => `stamp:${id}`)], hearts: heartsOf(s),
+      rank: MAX_RANK, rankTest: false, look: lookOf(s, s.run?.courier), unlocks: [...unlocksOf(s), ...s.meta.stampsUnlocked.map((id) => `stamp:${id}`)], hearts: heartsOf(s),
       gear: [...(s.run?.gear ?? [])], pets: [], questsDone: [],
       round: { courier: s.run?.courier ?? 'ronja', stamps: [...(s.run?.stamps ?? [])], skills: [...(s.run?.skills ?? [])], snacks: [...(s.run?.snacks ?? [])] },
     }

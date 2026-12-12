@@ -1,4 +1,4 @@
-import { cosmeticDefs, getCosmetic, getGear, getNpcDef, heartUnlocks, isPetKind, petDefs, petLimit, type Look, type PetKind } from '../sim/content';
+import { cosmeticDefs, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isPetKind, petDefs, petLimit, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
 import type { ViewParcel } from '../sim/view';
@@ -83,15 +83,42 @@ export const heartsOf = (save: PlayerSave): Record<string, number> =>
 export const unlocksOf = (save: PlayerSave): string[] =>
   heartUnlocks(Object.fromEntries(Object.keys(save.friendship).map((id) => [id, heartsFor(save, id)])));
 
-/** What a courier wears today: equipped cosmetics they own. */
-export function lookOf(save: PlayerSave): Look {
+/** What a courier wears in one slot map: owned (or free) cosmetics in their own slot. */
+const wornIn = (save: PlayerSave, slots: Record<string, string>): Look => {
   const out: Look = {};
-  for (const [slot, id] of Object.entries(save.cosmetics.equipped)) {
+  for (const [slot, id] of Object.entries(slots)) {
     const c = getCosmetic(id);
     if (c && c.slot === slot && (c.cost === 0 || save.cosmetics.owned.includes(id))) out[c.slot] = id;
   }
   return out;
+};
+
+/** v13: the slot map a courier wears: their own outfit if they have one, else the shared one. */
+export const outfitOf = (save: PlayerSave, courier?: string): Record<string, string> =>
+  (courier && save.cosmetics.outfits[courier]) || save.cosmetics.equipped;
+
+/**
+ * What a courier wears today: equipped cosmetics they own (v13: the round courier's own outfit), plus the coat
+ * chosen for each pet (`coat_<kind>`), which the renderer reads.
+ */
+export function lookOf(save: PlayerSave, courier?: string): Look {
+  const out = wornIn(save, outfitOf(save, courier));
+  for (const [kind, name] of Object.entries(save.pets.coats)) out[`coat_${kind}`] = name;
+  return out;
 }
+
+/** v13: choose a pet's coat (one of its variants by name). */
+export function setPetCoat(save: PlayerSave, kind: string, name: string): PlayerSave | null {
+  if (!isPetKind(kind) || !(getPetDef(kind).variants ?? []).some((v) => v.name === name)) return null;
+  return { ...save, pets: { ...save.pets, coats: { ...save.pets.coats, [kind]: name } } };
+}
+
+/** Put on (in `slot`) a cosmetic for one courier, or for the shared outfit with no courier. */
+const wearIn = (save: PlayerSave, slot: string, id: string | null, courier?: string): PlayerSave['cosmetics'] => {
+  const slots = { ...outfitOf(save, courier) };
+  if (id === null) delete slots[slot]; else slots[slot] = id;
+  return courier ? { ...save.cosmetics, outfits: { ...save.cosmetics.outfits, [courier]: slots } } : { ...save.cosmetics, equipped: slots };
+};
 
 /** Buy a cosmetic with Coins (and wear it). */
 export function buyCosmetic(save: PlayerSave, id: string): PlayerSave | null {
@@ -99,7 +126,7 @@ export function buyCosmetic(save: PlayerSave, id: string): PlayerSave | null {
   if (!c || save.cosmetics.owned.includes(id) || save.coins < c.cost) return null;
   return {
     ...save, coins: save.coins - c.cost,
-    cosmetics: { owned: [...save.cosmetics.owned, id], equipped: { ...save.cosmetics.equipped, [c.slot]: id } },
+    cosmetics: { ...wearIn(save, c.slot, id), owned: [...save.cosmetics.owned, id] },
   };
 }
 
@@ -115,7 +142,7 @@ export function adoptPet(save: PlayerSave, id: string): PlayerSave | null {
   const d = petDefs.find((p) => p.id === id);
   if (!d || save.pets.owned.includes(id) || save.coins < d.cost) return null;
   const along = save.pets.along.length < petsAllowed(save) ? [...save.pets.along, id] : save.pets.along;
-  return { ...save, coins: save.coins - d.cost, pets: { owned: [...save.pets.owned, id], along } };
+  return { ...save, coins: save.coins - d.cost, pets: { ...save.pets, owned: [...save.pets.owned, id], along } };
 }
 
 /** How many pets this courier may bring (rank, and the pet harness). */
@@ -136,14 +163,17 @@ export const noPets = (save: PlayerSave): PlayerSave => ({ ...save, pets: { ...s
 export const petsOf = (save: PlayerSave): PetKind[] =>
   save.pets.along.filter((id): id is PetKind => isPetKind(id) && save.pets.owned.includes(id)).slice(0, petsAllowed(save));
 
-/** Wear (or, with the same id again, take off) an owned cosmetic. */
-export function equipCosmetic(save: PlayerSave, id: string): PlayerSave | null {
+/** Wear (or, with the same id again, take off) an owned cosmetic; v13: on one courier's own outfit if given. */
+export function equipCosmetic(save: PlayerSave, id: string, courier?: string): PlayerSave | null {
   const c = cosmeticDefs.find((d) => d.id === id);
   if (!c || (c.cost > 0 && !save.cosmetics.owned.includes(id))) return null;
-  const equipped = { ...save.cosmetics.equipped };
-  if (equipped[c.slot] === id) delete equipped[c.slot];
-  else equipped[c.slot] = id;
-  return { ...save, cosmetics: { ...save.cosmetics, equipped } };
+  const off = outfitOf(save, courier)[c.slot] === id;
+  return { ...save, cosmetics: wearIn(save, c.slot, off ? null : id, courier) };
+}
+
+/** v13: take a slot off one courier (their own look shows), or off the shared outfit. */
+export function clearSlot(save: PlayerSave, slot: string, courier?: string): PlayerSave {
+  return { ...save, cosmetics: wearIn(save, slot, null, courier) };
 }
 
 export interface DaySummary {
@@ -281,12 +311,12 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
 export const postStampCost = (id: string): number => Math.max(2, Math.ceil((cosmeticDefs.find((d) => d.id === id)?.cost ?? 0) / 10));
 
 /** Buy a cosmetic with post stamps (and wear it). */
-export function buyCosmeticWithPostStamps(save: PlayerSave, id: string): PlayerSave | null {
+export function buyCosmeticWithPostStamps(save: PlayerSave, id: string, courier?: string): PlayerSave | null {
   const c = cosmeticDefs.find((d) => d.id === id);
   if (!c || c.cost === 0 || save.cosmetics.owned.includes(id) || save.meta.postStamps < postStampCost(id)) return null;
   return {
     ...save, meta: { ...save.meta, postStamps: save.meta.postStamps - postStampCost(id) },
-    cosmetics: { owned: [...save.cosmetics.owned, id], equipped: { ...save.cosmetics.equipped, [c.slot]: id } },
+    cosmetics: { ...wearIn(save, c.slot, id, courier), owned: [...save.cosmetics.owned, id] },
   };
 }
 
