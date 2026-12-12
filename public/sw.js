@@ -4,16 +4,29 @@
  * - Built files under assets/ (hashed names, never change): cache first.
  * - Everything else of ours (icons, manifest): the cache, refreshed in the background.
  * Other origins (the signalling server, WebRTC) and range requests (audio seeking) go straight to the network.
+ * A new version drops the built files the new build no longer has (BUILD is filled in by vite.config.ts).
  */
 const CACHE = 'onni-v1';
+const BUILD = [];
 const SHELL = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
+/** Built files in the cache that this build no longer has (none known in a dev build: keep all). */
+const stale = (urls) => (BUILD.length ? urls.filter((u) => {
+  const p = new URL(u).pathname, i = p.indexOf('/assets/');
+  return i >= 0 && !BUILD.includes(p.slice(i + 1));
+}) : []);
+
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => caches.open(CACHE))
+    .then((c) => c.keys().then((reqs) => Promise.all(stale(reqs.map((r) => r.url)).map((u) => c.delete(u)))))
+    .catch(() => {})
+    .then(() => self.clients.claim()));
 });
 
 const put = (req, res) => {

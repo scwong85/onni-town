@@ -1,12 +1,12 @@
-import { bindWardrobe, clothesHtml, gearHtml, petsHtml, type WardrobeTab } from './wardrobe';
+import { bindTryOn, bindWardrobe, clothesHtml, gearHtml, liveStage, petsHtml, type WardrobeTab } from './wardrobe';
 import { keepFocus, leave } from './feel';
-import { COSMETIC_SLOTS, cosmeticDefs, getNpcDef, petDefs, type CosmeticSlot } from '../sim/content';
+import { COSMETIC_SLOTS, cosmeticDefs, getNpcDef, petDefs, type CosmeticSlot, type Look } from '../sim/content';
 import { dayRating, EVENT_INFO, WEATHER_INFO, type DayEvent, type Weather } from '../sim/dayplan';
 import { getLetter, getQuestDef } from '../sim/quests';
 import type { ViewState } from '../sim/view';
 import { dayResults } from '../sim/world';
 import {
-  buyRankTest, equipCosmetic, petsAllowed, togglePet, heartsFor, MAX_HEARTS, PROJECTS, projectLock, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
+  buyRankTest, equipCosmetic, lookOf, petsAllowed, togglePet, heartsFor, MAX_HEARTS, PROJECTS, projectLock, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
 } from '../save/save';
 
 const el = (html: string, cls = 'ui screen', id?: string): HTMLDivElement => {
@@ -182,6 +182,17 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
   document.body.appendChild(root);
   let status = '';
   let wrTab: WardrobeTab = 'clothes';
+  // Your courier, live, trying clothes on as you point at them (one WebGL canvas for the evening).
+  const ls = liveStage();
+  const idle = 'Point at clothes to try them on.';
+  const dress = (look: Look | null, label: string) => {
+    if (!ls) return;
+    ls.stage.setLook(undefined, look ?? lookOf(save));
+    ls.canvas.dataset.trying = look ? label : '';
+    root.querySelector('.wr-who')?.classList.toggle('trying', !!look);
+    const note = root.querySelector('#wr-trying');
+    if (note) note.innerHTML = look ? `Trying on <b>${esc(label)}</b>` : idle;
+  };
   const render = () => {
     const sm = o.summary;
     const heartRows = sm.hearts.map((h) => `<div class="row"><span>${getNpcDef(h.npcId).name}</span><span>${heartString(h.after)}${h.after > h.before ? ' <b>+' + (h.after - h.before) + '</b>' : ''}</span></div>${h.stories.map((t) => `<p class="story">${esc(t)}</p>`).join('')}`).join('');
@@ -216,6 +227,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       ${board}
       <h3>Wardrobe <span class="muted">(shops are in town)</span></h3>
       <div class="wr-tabs" role="tablist">${tabs}</div>
+      ${wrTab === 'clothes' && ls ? `<div class="wr-stage"><div class="wr-who"><span id="wr-live-slot"></span><div><b>Your look</b><small class="muted" id="wr-trying">${idle}</small></div></div></div>` : ''}
       <div class="wr wr-evening">${wardrobe}</div>
       <p class="muted" id="eve-status">${status}</p>
       ${o.nextLabel ? `<button class="btn" id="next-day">${o.nextLabel}</button>` : ''}
@@ -224,12 +236,14 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
     for (const p of PROJECTS) root.querySelector(`#restore-${p.id}`)?.addEventListener('click', keepFocus(() => { const s = restore(save, p.id); if (s) { save = s; o.onChange(s); render(); } }));
     const apply = (s: PlayerSave | null) => { if (s) { save = s; o.onChange(s); const top = root.querySelector('.card')?.scrollTop ?? 0; render(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; } };
     bindWardrobe(root, save, { mode: 'evening' }, apply);
+    const slot = root.querySelector('#wr-live-slot');
+    if (slot && ls) { slot.replaceWith(ls.canvas); dress(null, ''); bindTryOn(root, save, undefined, dress); }
     for (const t of ['clothes', 'pets', 'gear'] as const) root.querySelector(`#wr-tab-${t}`)?.addEventListener('click', keepFocus(() => { wrTab = t; apply(save); }));
     root.querySelector('#next-day')?.addEventListener('click', () => o.onNext());
   };
   render();
   return {
-    close: () => leave(root),
+    close: () => { ls?.stage.dispose(); leave(root); },
     setStatus: (t) => { status = t; const n = root.querySelector('#eve-status'); if (n) n.textContent = t; },
   };
 }
