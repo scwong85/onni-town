@@ -37,16 +37,22 @@ export class Handoff {
     this.timers = [];
     const flourishes = r.flourishes ?? [];
     const each = flourishes.length ? Math.round((r.tipParts?.flourish ?? 0) / flourishes.length) : 0;
+    // Tips plan: a long trip and a heavy parcel get their own lines before the style ones.
+    const lines: [string, string, number][] = [
+      ...(r.tipParts?.distance ? [['haul', 'Long haul', r.tipParts.distance] as [string, string, number]] : []),
+      ...(r.tipParts?.weight ? [['heavy', 'Heavy', r.tipParts.weight] as [string, string, number]] : []),
+      ...flourishes.map((id) => [id, flourishText(id, r), each] as [string, string, number]),
+    ];
     const stars = r.stars > 0 ? `<div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(Math.max(0, 3 - r.stars))}</div>` : '';
     const ink = r.stars > 0 ? 'DELIVERED' : 'Delivered… ish';
     this.el.className = '';
     this.el.innerHTML = `<div class="stamp${r.stars > 0 ? '' : ' soft'}"><div class="ink">${ink}</div>${stars}</div>
-      <div class="lines">${flourishes.map((id, i) => `<div class="line" data-f="${id}" style="animation-delay:${0.32 + i * 0.22}s">${flourishText(id, r)} <b>+${each} 🪙</b></div>`).join('')}</div>`;
+      <div class="lines">${lines.map(([id, text, n], i) => `<div class="line" data-f="${id}" style="animation-delay:${0.32 + i * 0.22}s">${text} <b>+${n} 🪙</b></div>`).join('')}</div>`;
     void this.el.offsetWidth; // restart the animations
     this.el.className = 'show';
     stampThunk(r.stars);
-    flourishes.forEach((_, i) => this.timers.push(window.setTimeout(() => flourishPip(i), 320 + i * 220)));
-    this.timers.push(window.setTimeout(() => { this.el.className = 'fade'; }, 1400 + flourishes.length * 220));
-    this.timers.push(window.setTimeout(() => { this.el.className = ''; }, 2100 + flourishes.length * 220));
+    lines.forEach((_, i) => this.timers.push(window.setTimeout(() => flourishPip(i), 320 + i * 220)));
+    this.timers.push(window.setTimeout(() => { this.el.className = 'fade'; }, 1400 + lines.length * 220));
+    this.timers.push(window.setTimeout(() => { this.el.className = ''; }, 2100 + lines.length * 220));
   }
 }

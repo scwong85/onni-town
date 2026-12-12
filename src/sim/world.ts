@@ -12,7 +12,7 @@ import {
 } from './quests';
 import { routineDefs, townsfolkAt, type NpcPose } from './routines';
 import type { Look } from './content';
-import { CARRY, isDuo, isThrowable, movementMods } from './carry';
+import { CARRY, isDuo, isThrowable, movementMods, tipDistanceOf, tipWeightOf } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
   carryPoint, driftTemperature, findInteraction, haulsHeavy, heldParcel, isGoatLoad, isSmall, landingDamage, PARCEL, parcelsFromPlan, petTakes, resetParcel, REWARDS, rewardsFor, scoreDelivery,
@@ -48,7 +48,9 @@ export interface DeliveryRecord {
   /** M23b Postbag: this delivery's stop on her Route, in order. */
   route?: number;
   /** How the tip was made up (M12): `tip` minus these is the base tip. */
-  tipParts?: { golden: number; due: number; streak: number; far?: number; flourish?: number };
+  tipParts?: { golden: number; due: number; streak: number; far?: number; distance?: number; weight?: number; flourish?: number };
+  /** How far the parcel went, pickup to the recipient's home (metres, rounded). */
+  trip?: number;
   /** Style lines earned (M16, ids from flourishes.json): each adds a share of the base tip. */
   flourishes?: string[];
   /** Had a due time and missed it (cost a star). */
@@ -1949,7 +1951,12 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
     (run >= 2 && full && k.paperRound ? 1 + PAPER_ROUND.tip : 1);
   const plain = stars * REWARDS.tipPerStar * k.tips * (s.plan.event === 'market' ? 1.5 : 1) * roundMul * courierMul;
   // Mail between the town and Fog Point (M15) pays half as much again.
-  const base = plain * (s.plan.parcels[parcel.uid]?.far ? FAR_TIP : 1);
+  const farred = plain * (s.plan.parcels[parcel.uid]?.far ? FAR_TIP : 1);
+  // Tips plan: a long trip (pickup to the recipient's home) and a heavy parcel pay more.
+  const home = world.level.npcs.find((q) => q.id === npcId)?.pos;
+  const trip = home ? Math.hypot(home[0] - parcel.spawn.x, home[2] - parcel.spawn.z) : 0;
+  const distanced = farred * tipDistanceOf(trip);
+  const base = distanced * tipWeightOf(def);
   const withGolden = base * (golden ? REWARDS.goldenTipMultiplier + k.goldenBonus : 1);
   const withDue = withGolden * (urgentBonus ? 2 : 1);
   const withStreak = withDue * chainMultiplier(streak) * (third && k.specialDelivery ? 2 : 1);
@@ -1961,7 +1968,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const tip = Math.round(withStreak) + flourishTip + (stars > 0 ? Math.round(k.flatTip) : 0);
   const tipParts = {
     golden: Math.round(withGolden) - Math.round(base), due: Math.round(withDue) - Math.round(withGolden), streak: Math.round(withStreak) - Math.round(withDue),
-    ...(base !== plain ? { far: Math.round(base) - Math.round(plain) } : {}),
+    ...(farred !== plain ? { far: Math.round(farred) - Math.round(plain) } : {}),
+    ...(distanced !== farred ? { distance: Math.round(distanced) - Math.round(farred) } : {}),
+    ...(base !== distanced ? { weight: Math.round(base) - Math.round(distanced) } : {}),
     ...(flourishTip ? { flourish: flourishTip } : {}),
   };
   // Round Warmth (M17): the day card, Early Bird's first half-minute, on-time mail, the satchel.
@@ -2030,7 +2039,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   if (k.momentum) refreshPerks(s, p);
   const record: DeliveryRecord = {
     parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? 1 : 0), tip: r.tip, golden, tick: s.tick,
-    playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, ...(run >= 2 ? { run } : {}), ...(juggles >= 2 ? { juggle: juggles } : {}), ...(express ? { express: true } : {}), ...(stop ? { route: stop } : {}), ...(late ? { late: true } : {}),
+    playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, trip: Math.round(trip), ...(run >= 2 ? { run } : {}), ...(juggles >= 2 ? { juggle: juggles } : {}), ...(express ? { express: true } : {}), ...(stop ? { route: stop } : {}), ...(late ? { late: true } : {}),
     ...(flourishes.length ? { flourishes } : {}),
     ...(via ? { via } : {}), ...(distance ? { distance: Math.round(distance * 10) / 10 } : {}), ...(petKind ? { pet: petKind } : {}),
   };

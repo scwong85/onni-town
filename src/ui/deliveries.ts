@@ -127,6 +127,9 @@ export class DeliveryList {
       // M23b Rush: an Express parcel shows its own (shorter) time.
       const due = q.expressDue ?? state.plan?.parcels[q.uid]?.due;
       const dist = Math.hypot(pos.x - me.pos.x, pos.z - me.pos.z);
+      // Tips plan: heavy mail tips more, so the list marks it.
+      const pd = getParcelDef(q.defId);
+      const heavy = (pd.heft ?? 1) > 1 || pd.size === 'large' || pd.size === 'duo' || pd.traits.includes('heavy');
       // Direction on screen from the courier to the recipient (flipped when they are behind the camera).
       const s = project(pos.x, pos.y + 1.5, pos.z);
       let dx = s.x - centre.x, dy = s.y - centre.y;
@@ -140,7 +143,7 @@ export class DeliveryList {
       rows.push({
         uid: q.uid,
         open: `<div class="row${strong ? ' follow' : ''}" data-uid="${q.uid}" style="--tint:${tint}">${numbered ? `<span class="num">${i + 1}</span>` : ''}<span class="ico">${ICON[where]}</span>`,
-        what: `${q.route && q.routeOf === localId ? `<b class="route-no">${q.route}</b> ` : ''}<b>${getParcelDef(q.defId).name}</b> → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${q.expressDue !== undefined ? ` · <span class="due">Express ${Math.max(0, Math.ceil((q.expressDue - f) * state.day.dayLength))} s</span>` : due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span>`,
+        what: `${q.route && q.routeOf === localId ? `<b class="route-no">${q.route}</b> ` : ''}<b>${getParcelDef(q.defId).name}</b>${heavy ? ` <span class="heavy" title="Heavy: tips more">${icon('weight')}</span>` : ''} → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${q.expressDue !== undefined ? ` · <span class="due">Express ${Math.max(0, Math.ceil((q.expressDue - f) * state.day.dayLength))} s</span>` : due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span>`,
         dir: riddle ? '' : `<i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m`,
         ret: canGiveBack(state, localId, q.uid) ? `<button class="ret" data-uid="${q.uid}" title="Return to sender">✕</button>` : '',
       });

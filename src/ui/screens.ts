@@ -130,10 +130,11 @@ function tipBreakdown(state: ViewState): string {
   const sum = (f: (d: ViewState['deliveries'][number]) => number) => state.deliveries.reduce((a, d) => a + f(d), 0);
   const golden = sum((d) => d.tipParts?.golden ?? 0), due = sum((d) => d.tipParts?.due ?? 0), chain = sum((d) => d.tipParts?.streak ?? 0);
   const far = sum((d) => d.tipParts?.far ?? 0), style = sum((d) => d.tipParts?.flourish ?? 0);
-  const base = sum((d) => d.tip) - golden - due - chain - far - style;
-  if (!golden && !due && !chain && !far && !style) return '';
+  const haul = sum((d) => d.tipParts?.distance ?? 0), heavy = sum((d) => d.tipParts?.weight ?? 0);
+  const base = sum((d) => d.tip) - golden - due - chain - far - style - haul - heavy;
+  if (!golden && !due && !chain && !far && !style && !haul && !heavy) return '';
   const part = (label: string, n: number) => (n ? `<span>${label} <b>${n}</b></span>` : '');
-  return `<p class="muted" id="res-tip-parts">${[part('deliveries', base), part('golden hour', golden), part('on time', due), part('chains', chain), part('far mail', far), part('style', style)].filter(Boolean).join(' · ')}</p>`;
+  return `<p class="muted" id="res-tip-parts">${[part('deliveries', base), part('golden hour', golden), part('on time', due), part('chains', chain), part('far mail', far), part('long hauls', haul), part('heavy mail', heavy), part('style', style)].filter(Boolean).join(' · ')}</p>`;
 }
 
 /** Sunset: the day's deliveries and totals. */
