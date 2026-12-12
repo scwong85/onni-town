@@ -24,6 +24,9 @@ export interface SettingsHandlers {
   onReduceMotion(on: boolean): void;
   /** Balancing pass: open the Round log. */
   onRoundLog?(): void;
+  /** PWA: an Install button (or how to install) for Settings → Game, and its click. */
+  installHtml?(): string;
+  onInstall?(): void;
 }
 
 const KEY = 'onni.settings';
@@ -55,7 +58,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     panel.innerHTML = `<div class="set-head"><b>Settings</b> <span class="muted">(Esc / Start)</span></div>
       <div class="tabs" role="tablist">${TABS.map(([id, name]) => `<button class="tab${tab === id ? ' on' : ''}" data-tab="${id}" role="tab" aria-selected="${tab === id}" data-nav>${name}</button>`).join('')}</div>
       ${sec('game', `<label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(${bindingLabel('seeThrough') || '—'}${bindingLabel('seeThrough', 'gamepad') ? `, ${bindingLabel('seeThrough', 'gamepad')}` : ''})</span></label>
-      <p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>`)}
+      <p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>${h.installHtml?.() ?? ''}`)}
       ${sec('controls', controlsHtml(ctlNote))}
       ${sec('camera', `<p class="muted">Click the game, then move the mouse to look (Esc frees the mouse), or right-drag; right stick; drag on a touch screen. Wheel or LB + right stick to zoom; ${bindingLabel('camLeft') || '(unbound)'} and ${bindingLabel('camRight') || '(unbound)'} turn it 45° (Settings → Controls).</p>
       <div class="muted cam-touch">Touch camera</div>
@@ -102,6 +105,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
   panel.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t.id === 'round-log-btn') { panel.classList.remove('show'); h.onRoundLog?.(); }
+    if (t.id === 'install-app') h.onInstall?.();
     const tb = t.closest<HTMLElement>('[data-tab]');
     if (tb) { tab = tb.dataset.tab as typeof tab; ctlNote = ''; draw(); panel.querySelector<HTMLElement>(`[data-tab="${tab}"]`)?.focus(); }
   });
@@ -117,5 +121,6 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     toggle: () => panel.classList.toggle('show'),
     close: () => panel.classList.remove('show'),
     toggleSee: () => setSee(!st.seeThrough),
+    redraw: () => draw(),
   };
 }

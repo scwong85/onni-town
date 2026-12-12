@@ -2427,6 +2427,28 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     await page.close();
   });
 
+  it('PWA: the page links a landscape, full-screen manifest and icons; a phone held upright is asked to turn sideways', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=60`);
+    const href = await page.getAttribute('link[rel=manifest]', 'href');
+    const man = await page.evaluate(async (h) => (await fetch(h!)).json(), href);
+    expect(man).toMatchObject({ name: 'Onni town', display: 'fullscreen', orientation: 'landscape', start_url: './' });
+    expect(man.icons.some((i: any) => i.purpose === 'maskable')).toBe(true);
+    expect((await page.request.get(`${BASE}icons/icon-512.png`)).status()).toBe(200);
+    expect((await page.request.get(`${BASE}sw.js`)).status()).toBe(200);
+    expect(await page.isVisible('#rotate-cover')).toBe(false); // a desktop never gets it
+    await page.close();
+    const phone = await phoneContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const p = await phone.newPage();
+    await p.goto(`${BASE}?seed=3&day=60`);
+    await p.waitForFunction(() => (window as any).__onni);
+    expect(await p.isVisible('#rotate-cover')).toBe(true);
+    expect(await p.textContent('#rotate-cover')).toContain('Turn your phone sideways');
+    await p.setViewportSize({ width: 844, height: 390 });
+    await p.waitForFunction(() => getComputedStyle(document.getElementById('rotate-cover')!).display === 'none');
+    await phone.close();
+    expect(errors).toEqual([]);
+  });
+
   it('Controls: rebind a key in Settings → Controls; the game, the HUD line and the store follow; Reset puts back the defaults', async () => {
     const { page, errors } = await open(`${BASE}?seed=3&day=60`);
     await page.waitForFunction(() => (window as any).__onni);

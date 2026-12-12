@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-12 — Mobile: install it as an app, landscape only
+- **Installable app (PWA):** a web manifest (`public/manifest.webmanifest`) and app icons (`public/icons/`). The game installs to a phone's home screen and opens full screen and sideways.
+  - **Android / Chrome:** Settings → Game shows an **Install Onni town** button when the browser offers it.
+  - **iPhone:** Settings → Game says how to install (Share → Add to Home Screen).
+- **Works offline** once it has been played. A service worker (`public/sw.js`) fetches the page fresh when online, so a new deploy shows up at once, and falls back to the cached copy offline. Built files are served from the cache. Online play still needs a connection.
+- **Landscape only** on touch screens:
+  - In the browser, the first tap goes full screen and locks landscape where the browser allows it (Android).
+  - Where it can't (iPhone Safari, or a phone held upright), a cover asks you to turn the phone sideways.
+  - Desktops never see the cover.
+
 ## 2026-12-12 — Controls: rebind every key and button
 - **Settings → Controls** lists every action with two keyboard/mouse bindings and a controller button.
   - Click (or press A on) one, then press the key, mouse button or controller button you want. Esc cancels; Backspace clears it.

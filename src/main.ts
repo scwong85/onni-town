@@ -40,6 +40,7 @@ import { DeliveryList, setColourSafe } from './ui/deliveries';
 import { HOLD_TO_RETURN, PadNav } from './ui/padnav';
 import type { QuestView as QuestViewT } from './ui/quests';
 import { keyIs } from './input/keymap';
+import { install, installHtml, registerServiceWorker, setupInstall, setupLandscape } from './ui/pwa';
 
 /** Longest frame (s) the fixed-step loop catches up on; longer stalls (a background tab) are dropped. */
 const MAX_CATCH_UP = 0.5;
@@ -154,9 +155,15 @@ async function boot() {
     onUiScale: (k) => document.documentElement.style.setProperty('--ui-scale', String(k)),
     onColourSafe: (on) => setColourSafe(on),
     onReduceMotion: (on) => { renderer.setReduceMotion(on); document.body.classList.toggle('reduce-motion', on); },
+    // PWA: the Install button in Settings → Game.
+    installHtml, onInstall: () => { void install(); },
     // Balancing pass: the last rounds, to copy into a play-test report (save v11).
     onRoundLog: () => { document.getElementById('round-log')?.remove(); showRoundLog(save.meta.roundLog, () => {}); },
   });
+  // PWA (mobile): offline and installable; landscape only on touch screens.
+  registerServiceWorker();
+  setupLandscape();
+  setupInstall(() => settings.redraw());
   const handoff = new Handoff();
   input.freeLook = true;
   // The camera (always free): clicking the game captures the mouse (pointer lock), then moving it looks around; Esc frees

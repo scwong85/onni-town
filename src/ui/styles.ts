@@ -31,6 +31,12 @@ const CSS = `
 #style-toast.show { opacity:1; }
 #settings-btn { right:12px; bottom:12px; width:38px; height:38px; border-radius:50%; border:0; background:var(--card); font-size:20px; cursor:pointer; z-index:31; }
 #settings-panel { right:12px; bottom:58px; background:var(--card); padding:12px 16px; border-radius:14px; font-size:14px; z-index:31; display:none; max-width:min(380px,90vw); max-height:calc(100vh - 80px); overflow-y:auto; overscroll-behavior:contain; }
+#rotate-cover { display:none; position:fixed; inset:0; z-index:10000; background:#cfe6f5; color:#2b3a55; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; font-size:20px; padding:24px; pointer-events:auto; }
+#rotate-cover .muted { font-size:15px; }
+#rotate-cover .rot-phone { width:54px; height:92px; border:5px solid #2b3a55; border-radius:12px; position:relative; animation:rotPhone 2.2s ease-in-out infinite; }
+#rotate-cover .rot-phone::after { content:''; position:absolute; left:50%; bottom:5px; width:14px; height:4px; margin-left:-7px; border-radius:2px; background:#2b3a55; }
+@keyframes rotPhone { 0%, 25% { transform:rotate(0); } 55%, 100% { transform:rotate(-90deg); } }
+@media (orientation: portrait) and (pointer: coarse) { #rotate-cover { display:flex; } }
 #settings-panel.show { display:block; } #settings-panel.wide { max-width:min(560px,94vw); background:#fffaf2; }
 #settings-panel .ctl { width:100%; border-collapse:collapse; font-size:13px; } #settings-panel .ctl td, #settings-panel .ctl th { padding:2px 4px; text-align:left; }
 #settings-panel .ctl-group { padding-top:8px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted, #667); }
