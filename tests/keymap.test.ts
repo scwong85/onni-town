@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Button } from '../src/sim/input';
 import {
-  ACTIONS, actionOfKey, bindingLabel, bindKey, bindPad, clashes, DEFAULT_KEYMAP, keyBits, keyLabel, padButtons, parseKeymap,
+  ACTIONS, actionOfKey, keymap, setKeymap, bindingLabel, bindKey, bindPad, clashes, DEFAULT_KEYMAP, keyBits, keyLabel, padButtons, parseKeymap,
 } from '../src/input/keymap';
 
 describe('Key mapping', () => {
@@ -71,5 +71,14 @@ describe('Key mapping', () => {
     expect(keyLabel('Mouse0')).toBe('Left click');
     expect(keyLabel('ShiftLeft')).toBe('Shift');
     expect(keyLabel('Comma')).toBe(',');
+  });
+
+  it('a controller button taken from one action stays taken once the keymap is stored (no button comes back as the default)', () => {
+    setKeymap(bindPad(DEFAULT_KEYMAP, 'dash', 2));
+    expect(keymap().pad.dash).toBe(2);
+    expect(keymap().pad.interact).toBeUndefined();
+    expect(clashes(keymap())).toEqual([]);
+    setKeymap(DEFAULT_KEYMAP);
+    expect(keymap()).toEqual(DEFAULT_KEYMAP);
   });
 });

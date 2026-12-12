@@ -114,10 +114,12 @@ function load(): Keymap {
   try { return parseKeymap(JSON.parse(globalThis.localStorage?.getItem(STORE) ?? 'null')); } catch { return clone(DEFAULT_KEYMAP); }
 }
 export const keymap = (): Keymap => current;
+/** The stored form: an action with no controller button is `null` (missing means "the default"). */
+const toStored = (k: Keymap) => ({ keys: k.keys, pad: Object.fromEntries(ACTIONS.filter((a) => !a.noPad).map((a) => [a.id, k.pad[a.id] ?? null])) });
 export function setKeymap(k: Keymap): void {
-  current = parseKeymap(k);
-  const isDefault = JSON.stringify(current) === JSON.stringify(DEFAULT_KEYMAP);
-  try { if (isDefault) globalThis.localStorage?.removeItem(STORE); else globalThis.localStorage?.setItem(STORE, JSON.stringify({ keys: current.keys, pad: Object.fromEntries(ACTIONS.filter((a) => !a.noPad).map((a) => [a.id, current.pad[a.id] ?? null])) })); } catch { /* private mode */ }
+  current = parseKeymap(toStored(k));
+  const isDefault = JSON.stringify(toStored(current)) === JSON.stringify(toStored(DEFAULT_KEYMAP));
+  try { if (isDefault) globalThis.localStorage?.removeItem(STORE); else globalThis.localStorage?.setItem(STORE, JSON.stringify(toStored(current))); } catch { /* private mode */ }
   for (const f of listeners) f();
 }
 export function onKeymap(f: () => void): () => void { listeners.add(f); return () => listeners.delete(f); }
