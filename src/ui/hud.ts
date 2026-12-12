@@ -423,7 +423,7 @@ export class Hud {
     this.set(this.live, 'live', liveBits.map((b) => `<span class="chip">${b}</span>`).join(''));
     this.live.style.display = liveBits.length ? 'block' : 'none';
     if (p?.courier && playing) {
-      const keys = device === 'gamepad' || device === 'touch' ? ['', ''] : [first('snack1', device), first('snack2', device)];
+      const keys = device === 'touch' ? ['', ''] : (['snack1', 'snack2'] as const).map((a) => (device === 'gamepad' ? bindingLabel(a, 'gamepad') : first(a, device)));
       this.set(this.pockets, 'pockets', Array.from({ length: POCKETS }, (_, i) => {
         const d = p.snacks?.[i] ? getSnack(p.snacks[i]!) : undefined;
         return d ? `<button class="pocket" data-snack="${i}" title="${d.name}: ${d.blurb}">${keys[i] ? `<b class="key">${keys[i]}</b>` : ''}${d.icon}</button>` : '<span class="pocket empty">·</span>';

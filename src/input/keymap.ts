@@ -26,6 +26,8 @@ export interface ActionDef {
   bit?: number;
   /** No controller binding (the stick moves, the right stick turns the camera). */
   noPad?: boolean;
+  /** Live during a Stamp offer as well (a Snack can be eaten then): it never shares a key with the picks either. */
+  always?: boolean;
 }
 
 export const ACTIONS: readonly ActionDef[] = [
@@ -51,8 +53,8 @@ export const ACTIONS: readonly ActionDef[] = [
   { id: 'pick2', name: 'Pick the second Stamp / reply', group: 'Stamps', context: 'draft', bit: Button.PICK2 },
   { id: 'pick3', name: 'Pick the third Stamp / reply', group: 'Stamps', context: 'draft', bit: Button.PICK3 },
   { id: 'skip', name: 'Skip the Stamps', group: 'Stamps', context: 'draft', bit: Button.SKIP },
-  { id: 'snack1', name: 'Eat the first Snack', group: 'Actions', context: 'world', noPad: true },
-  { id: 'snack2', name: 'Eat the second Snack', group: 'Actions', context: 'world', noPad: true },
+  { id: 'snack1', name: 'Eat the first Snack', group: 'Actions', context: 'world', always: true },
+  { id: 'snack2', name: 'Eat the second Snack', group: 'Actions', context: 'world', always: true },
 ];
 
 /** Controller buttons (standard mapping). A, B, Start and the D-pad also drive the menus; Start is settings. */
@@ -90,6 +92,9 @@ export const DEFAULT_KEYMAP: Keymap = {
 };
 
 const STORE = 'onni.keys';
+/** Can `a` and `b` be live at the same time (so they mustn't share a key)? */
+const overlap = (a: ActionDef, b: ActionDef): boolean => a.context === b.context || Boolean(a.always) || Boolean(b.always);
+const defOf = (id: Action): ActionDef => ACTIONS.find((a) => a.id === id)!;
 const clone = (k: Keymap): Keymap => ({ keys: Object.fromEntries(Object.entries(k.keys).map(([a, v]) => [a, [...v]])) as Keymap['keys'], pad: { ...k.pad } });
 
 /** A keymap from storage, with anything missing or unknown taken from the defaults. */
@@ -127,9 +132,9 @@ export function onKeymap(f: () => void): () => void { listeners.add(f); return (
 /** Bind `code` to `action` in `slot` (0 or 1). The same code anywhere else in the same context is cleared. */
 export function bindKey(k: Keymap, action: Action, slot: 0 | 1, code: string): Keymap {
   const out = clone(k);
-  const ctx = ACTIONS.find((a) => a.id === action)!.context;
+  const me = defOf(action);
   if (code) for (const a of ACTIONS) {
-    if (a.context !== ctx) continue;
+    if (!overlap(a, me)) continue;
     out.keys[a.id] = out.keys[a.id].map((c, i) => (c === code && !(a.id === action && i === slot) ? '' : c)) as [string, string];
   }
   out.keys[action][slot] = code;
@@ -138,8 +143,8 @@ export function bindKey(k: Keymap, action: Action, slot: 0 | 1, code: string): K
 /** Bind controller button `index` to `action`; another action in the same context on that button loses it. */
 export function bindPad(k: Keymap, action: Action, index: number | null): Keymap {
   const out = clone(k);
-  const ctx = ACTIONS.find((a) => a.id === action)!.context;
-  if (index !== null) for (const a of ACTIONS) if (a.context === ctx && a.id !== action && out.pad[a.id] === index) delete out.pad[a.id];
+  const me = defOf(action);
+  if (index !== null) for (const a of ACTIONS) if (overlap(a, me) && a.id !== action && out.pad[a.id] === index) delete out.pad[a.id];
   if (index === null) delete out.pad[action]; else out.pad[action] = index;
   return out;
 }
@@ -148,7 +153,7 @@ export function bindPad(k: Keymap, action: Action, index: number | null): Keymap
 export function clashes(k: Keymap): { action: Action; with: Action; input: string }[] {
   const out: { action: Action; with: Action; input: string }[] = [];
   for (const a of ACTIONS) for (const b of ACTIONS) {
-    if (a.id >= b.id || a.context !== b.context) continue;
+    if (a.id >= b.id || !overlap(a, b)) continue;
     for (const c of k.keys[a.id]) if (c && k.keys[b.id].includes(c)) out.push({ action: a.id, with: b.id, input: c });
     const pa = k.pad[a.id];
     if (pa !== undefined && pa === k.pad[b.id]) out.push({ action: a.id, with: b.id, input: `pad${pa}` });

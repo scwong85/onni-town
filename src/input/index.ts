@@ -35,6 +35,7 @@ export class InputManager {
   /** M23c Dispatch board: a sender picked (townsperson index), or -1 to close it; latched until the next sample. */
   private dispatch: number | null = null;
   private touch: TouchControls | null = null;
+  private padSnackPrev = [false, false];
 
   constructor(target: Window = window) {
     target.addEventListener('onni:button', (e) => { this.uiTapped |= Number((e as CustomEvent).detail) || 0; });
@@ -91,6 +92,11 @@ export class InputManager {
     const pad = Array.from(pads).find((p) => p && p.connected);
     if (!pad) { this.padMove = { x: 0, y: 0 }; this.padLook = { x: 0, y: 0 }; this.padButtons = 0; return; }
     const s = readPad(pad);
+    // Snacks on the controller (no default button: bind one in Settings → Controls). A press, not a hold.
+    const km = keymap().pad;
+    const snackDown = [km.snack1, km.snack2].map((i) => i !== undefined && Boolean(pad.buttons[i]?.pressed || (pad.buttons[i]?.value ?? 0) > 0.5));
+    if (!this.padCaptured) snackDown.forEach((d, i) => { if (d && !this.padSnackPrev[i]) { this.snackPocket = i; this.lastDevice = 'gamepad'; } });
+    this.padSnackPrev = snackDown;
     // A menu has the controller (ui/padnav.ts): the game gets none of it.
     const blocked = this.padCaptured;
     this.padMove = blocked ? { x: 0, y: 0 } : { x: s.moveX, y: s.moveY };
