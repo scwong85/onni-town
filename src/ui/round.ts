@@ -4,13 +4,13 @@ import { flyToBook } from './stampdetail';
 import { coinSpend, coinTick, pageTurn } from './audio';
 import { COIN, icon } from './icons';
 import { keepFocus, leave } from './feel';
-import { bindWardrobe, clothesHtml } from './wardrobe';
+import { bindTryOn, bindWardrobe, clothesHtml } from './wardrobe';
 /**
  * Round screens (M17): title, new run, dawn pick, the day's briefing, results, the shop between days, the
  * round's end and the wardrobe. Plain DOM over the game, like `screens.ts`; every change goes back through
  * callbacks, which save the run.
  */
-import { COSMETIC_SLOTS, cosmeticDefs, getGear, getNpcDef, getPetDef, type CosmeticSlot, type PetKind } from '../sim/content';
+import { COSMETIC_SLOTS, cosmeticDefs, getGear, getNpcDef, getPetDef, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { roundLogText } from '../save/roundlog';
 import type { RoundLogEntry } from '../save/types';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
@@ -19,9 +19,9 @@ import {
   courierDefs, courierTheme, runPets, tradeable, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
-import { bookCount, bookPages, comboDefs, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
+import { bookCount, bookPages, comboDefs, combosIn, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
 import { ascRules, ASCENSION, MAX_ASCENSION } from '../sim/ascension';
-import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
+import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, lookOf, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
 
 const el = (html: string, id: string, cls = 'ui screen'): HTMLDivElement => {
   const d = document.createElement('div');
@@ -111,6 +111,17 @@ export function showTitle(o: TitleOptions): Closable {
 let portraits: Record<string, string> = {};
 /** Graphics PR 7: courier pictures for the new-run cards (render/portraits.ts); the emoji until they are set. */
 export function setCourierPortraits(p: Record<string, string>): void { portraits = p; }
+type Dresser = (courier: string, look: Look) => string;
+let dresser: Dresser | null = null;
+/** UX: a live 3D courier on a canvas (render/turntable.ts); the baked figure below when there is none. */
+export interface Stage { setLook(courier: string, look: Look): void; dispose(): void }
+let stageFactory: ((canvas: HTMLCanvasElement) => Stage) | null = null;
+export function setStage(f: ((canvas: HTMLCanvasElement) => Stage) | null): void { stageFactory = f; }
+/** UX PR 5: the renderer's whole-figure picture of a courier in a look (the wardrobe's try-on); none: the portrait. */
+export function setDresser(d: Dresser | null): void { dresser = d; }
+const dressedUrl = (courier: string, look: Look): string => {
+  try { return dresser?.(courier, look) ?? ''; } catch (err) { console.warn('try-on', err); return ''; }
+};
 
 export function showNewRun(onStart: (options: RunOptions, seed: number | null, courier: string, ascension: number) => void, onBack: () => void, save?: PlayerSave): Closable {
   const opts: RunOptions = { goodwill: true, slots: true };
@@ -446,6 +457,16 @@ function eventCard(run: RunState, picking: EventChoice | null, first: string | n
  * UX PR 4: the subclass at the top of the book. Converted: its badge, the band, the I / II / III ladder with
  * progress and what converting gave up. A generalist: one compact card per subclass with n/3 and Become.
  */
+/** UX: the subclass's two combo seals: on this round, its seal and what it does; not yet, its riddle (as in the Album). */
+function subclassSeals(run: RunState, sub: NonNullable<ReturnType<typeof subclassOf>>): string {
+  const mine = comboDefs.filter((d) => d.subclass === `${run.courier}.${sub.id}`);
+  if (!mine.length) return '';
+  const active = new Set(combosIn(run.stamps).map((c) => c.id));
+  return `<div class="sc-seals" id="sc-seals"><small class="muted">Combo seals</small>${mine.map((d) => active.has(d.id)
+    ? `<div class="sc-seal on" id="sc-seal-${d.id}" data-seal="combo:${d.id}">${sealSvg(d, 34)}<div><b>${esc(d.name)}</b> <span class="good">✓ on</span><small>${esc(d.blurb)}</small></div></div>`
+    : `<div class="sc-seal" id="sc-seal-${d.id}"><span class="blank-seal"></span><div><b>???</b><small class="muted">${esc(d.hint ?? 'Two of this subclass\'s Stamps, together.')}</small></div></div>`).join('')}</div>`;
+}
+
 function subclassCard(run: RunState, sub: ReturnType<typeof subclassOf>): string {
   const styles = stylesOf(run.courier);
   if (!styles.length) return '';
@@ -459,6 +480,7 @@ function subclassCard(run: RunState, sub: ReturnType<typeof subclassOf>): string
         <div><div class="sc-band"><b>${who} is a ${esc(sub.name)}</b> · Rank ${'I'.repeat(rank)} <span class="muted">(${n} Stamps)</span></div><p class="muted">${esc(sub.blurb)}</p></div></div>
       <ul class="nr-ranks sc-ladder">${ladder}</ul>
       ${sub.cost ? `<p class="bad nr-small"><b>Gave up:</b> ${esc(sub.cost.blurb)}</p>` : ''}
+      ${subclassSeals(run, sub)}
       <p class="muted nr-small">Fewer than ${SUBCLASS_RANKS[0]} ${esc(sub.name)} Stamps and you are a generalist again.</p></div>`;
   }
   return `<div class="subclass-panel sc-gen" id="subclass-panel"><div class="sc-band"><b>Generalist</b> <span class="muted">every Stamp works · convert at ${SUBCLASS_RANKS[0]} Stamps of one subclass</span></div>
@@ -708,16 +730,44 @@ export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void
   const last = localStorage.getItem('onni.courier') ?? s.run?.courier ?? ids[0]!;
   let courier = ids.includes(last) ? last : ids[0]!;
   const step = (k: number) => { courier = ids[(ids.indexOf(courier) + k + ids.length) % ids.length]!; keep(); };
+  // The live courier: one canvas (and one WebGL context) for the whole visit, put back in after each redraw.
+  const live = document.createElement('canvas');
+  live.id = 'wr-live';
+  live.className = 'wr-live';
+  live.setAttribute('aria-label', 'The courier, turning. Drag to turn them.');
+  let stage: Stage | null = null;
+  try { stage = stageFactory?.(live) ?? null; } catch (err) { console.warn('wardrobe stage', err); stage = null; }
+  const dress = (look: Look | null, label: string) => {
+    stage?.setLook(courier, look ?? lookOf(s, courier));
+    live.dataset.trying = look ? label : '';
+  };
+  /** The courier as dressed now: live, else a whole figure from the renderer, else the head portrait, else the emoji. */
+  const figure = () => {
+    if (stage) return '<span id="wr-live-slot"></span>';
+    const url = dresser ? dressedUrl(courier, lookOf(s, courier)) : '';
+    if (url) return `<img class="wr-figure" id="wr-figure" src="${url}" alt="">`;
+    return portraits[courier] ? `<img class="portrait" src="${portraits[courier]}" alt="">` : `<span class="icon">${courierTheme(courier).icon}</span>`;
+  };
   const render = () => {
     const c = courierTheme(courier);
     root.innerHTML = `<div class="card wide wr" style="--c:${c.color};--cs:${c.soft}">
       <div class="nr-head"><button class="btn small" id="wardrobe-close" data-back>◀ Done</button><h2>Wardrobe</h2><span class="pill" title="Post stamps, earned by finishing rounds"><b id="post-stamps">${s.meta.postStamps}</b> ✉</span></div>
       <div class="wr-stage"><button class="btn small" id="wr-prev" aria-label="Previous courier" data-nav>◀</button>
-        <div class="wr-who">${portraits[courier] ? `<img class="portrait" src="${portraits[courier]}" alt="">` : `<span class="icon">${c.icon}</span>`}<div><b>${esc(c.name)}</b><span class="muted">${esc(c.title)}</span><small class="muted">Dressing ${esc(c.name)}: the others keep their own outfits.</small></div></div>
+        <div class="wr-who">${figure()}<div><b>${esc(c.name)}</b><span class="muted">${esc(c.title)}</span><small class="muted" id="wr-trying">Dressing ${esc(c.name)}: the others keep their own outfits.</small></div></div>
         <button class="btn small" id="wr-next" aria-label="Next courier" data-nav>▶</button></div>
       ${clothesHtml(s, { mode: 'title', courier })}
     </div>`;
     bindWardrobe(root, s, { mode: 'title', courier }, (n) => { if (n) { s = n; onChange(s); keep(); } });
+    const slot = root.querySelector('#wr-live-slot');
+    if (slot) { slot.replaceWith(live); dress(null, ''); }
+    bindTryOn(root, s, courier, (look, label) => {
+      dress(look, label);
+      const img = root.querySelector<HTMLImageElement>('#wr-figure'), note = root.querySelector('#wr-trying');
+      const url = dresser && !stage ? dressedUrl(courier, look ?? lookOf(s, courier)) : '';
+      if (img && url) img.src = url;
+      root.querySelector('.wr-who')?.classList.toggle('trying', !!look);
+      if (note) note.innerHTML = look ? `Trying on <b>${esc(label)}</b>` : `Dressing ${esc(c.name)}: the others keep their own outfits.`;
+    });
     on(root, '#wr-prev', () => step(-1));
     on(root, '#wr-next', () => step(1));
     on(root, '#wardrobe-close', onClose);
@@ -729,7 +779,7 @@ export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void
   document.addEventListener('keydown', keys);
   const keep = () => { const top = root.querySelector('.card')?.scrollTop ?? 0; render(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; };
   render();
-  return { close: () => { document.removeEventListener('keydown', keys); leave(root); } };
+  return { close: () => { document.removeEventListener('keydown', keys); stage?.dispose(); leave(root); } };
 }
 
 // ---- In-day bar ------------------------------------------------------------------------------------

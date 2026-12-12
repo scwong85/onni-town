@@ -2369,6 +2369,10 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.textContent('#subclass-panel')).toContain('Wilma is a Dispatcher');
     expect(await page.locator('#subclass-panel .sc-ladder li').count()).toBe(3);
     expect(await page.locator('#subclass-panel .sc-ladder li.got').count()).toBe(1);
+    // The Dispatcher's two combo seals, neither on yet: their riddles show.
+    expect(await page.locator('#sc-seals .sc-seal').count()).toBe(2);
+    expect(await page.locator('#sc-seals .sc-seal.on').count()).toBe(0);
+    expect(await page.textContent('#sc-seal-fetch_champion')).toContain('???');
     await snap(page, '117-shop-book');
     // R rerolls the counter (and no parcel is followed).
     await page.keyboard.press('KeyR');
@@ -2390,6 +2394,16 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     await page.click('#wardrobe-btn');
     await page.waitForSelector('#wr-next');
     expect(await page.textContent('.wr-who')).toContain('Kai');
+    // Try-on: hovering a coat Kai doesn't own shows him in it; moving away shows what he wears again.
+    // The stage is a live 3D courier (its own canvas).
+    await page.mouse.move(2, 2);
+    expect(await page.locator('#wr-live').count()).toBe(1);
+    await page.hover('#buy-coat_mint');
+    expect(await page.textContent('#wr-trying')).toContain('Mint coat');
+    expect(await page.getAttribute('#wr-live', 'data-trying')).toContain('Mint coat');
+    await page.mouse.move(2, 2);
+    expect(await page.textContent('#wr-trying')).not.toContain('Trying on');
+    expect(await page.getAttribute('#wr-live', 'data-trying')).toBe('');
     // Kai takes the beret off and buys a sailor cap; Siri still wears the shared beret.
     await page.click('#own-hat');
     await page.click('#buy-hat_sailor');

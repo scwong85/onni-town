@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { isDuo, isHeavy } from '../sim/carry';
 import { renderParcelStrips } from './parcelshots';
+import { createTurntable } from './turntable';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
@@ -351,6 +352,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
 
   let time = 0;
   let portraitCache: Record<string, string> | undefined;
+  const dressedCache = new Map<string, string>();
   let parcelShotCache: Record<string, string> | undefined;
   // The post bus ride (M15): the view veils over while your courier is on board, and clears at the other stop.
   const veil = document.createElement('div');
@@ -382,6 +384,25 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     portraits(): Record<string, string> {
       portraitCache ??= renderPortraits(renderer, kit, opts.assets, courierDefs.map((d) => ({ id: d.id, outfit: lookOutfit(0, undefined, d.id) })));
       return portraitCache;
+    },
+    /** UX PR 5: a courier wearing a look, whole figure, for the wardrobe's try-on (a data URL, cached by look). */
+    dressed(courier: string, look: Look): string {
+      const key = `${courier}|${lookKey(look)}`;
+      let url = dressedCache.get(key);
+      if (!url) {
+        url = renderPortraits(renderer, kit, opts.assets, [{ id: 'x', outfit: lookOutfit(0, look, courier) }], 240, true).x ?? '';
+        if (dressedCache.size > 64) dressedCache.clear();
+        dressedCache.set(key, url);
+      }
+      return url;
+    },
+    /** UX: a live courier on the canvas given (the wardrobe stage); dress it with setLook, dispose when the screen closes. */
+    turntable(canvas: HTMLCanvasElement) {
+      const t = createTurntable(canvas, kit, opts.assets);
+      return {
+        setLook: (courier: string, look: Look) => t.show(`${courier}|${lookKey(look)}`, lookOutfit(0, look, courier)),
+        dispose: () => t.dispose(),
+      };
     },
     /** M21: every parcel as a strip of eight turning views (data URLs by parcel id) for the Album, rendered on first use. */
     parcelShots(): Record<string, string> {
