@@ -248,6 +248,36 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 .tmr-on { position:absolute; top:8px; right:10px; font-size:12px; font-weight:700; color:var(--good, #2f8f5b); }
 .tmr-foot { display:flex; justify-content:space-between; gap:8px; margin-top:12px; flex-wrap:wrap; } .tmr-foot #tmr-go { flex:1; max-width:60%; }
 @media (max-width: 560px) { .tmr-cards { grid-template-columns:1fr; } .screen .tmr-card { min-height:0; } .tmr-foot { flex-direction:column-reverse; } .tmr-foot #tmr-go { max-width:none; } }
+/* UX PR 4: the shop in two panes, the book as Stamp cards, the subclass card. */
+.screen .shop2 { max-width:min(1180px, 97vw); width:min(1180px, 97vw); }
+.shop-head { display:flex; flex-direction:column; align-items:center; gap:4px; } .shop-head h2 { margin:0; }
+.shop-pills { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; } .shop-pills .pill { font-size:13px; padding:2px 10px; }
+.shop-tabs { display:none; gap:6px; justify-content:center; margin:6px 0 0; } .shop-tabs .btn.on { box-shadow:inset 0 0 0 3px var(--accent-ink, #33415c); }
+.shop-panes { display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:14px; align-items:start; margin-top:6px; }
+.pane-head { display:flex; align-items:center; gap:8px; justify-content:space-between; border-bottom:2px dotted var(--line); padding-bottom:3px; margin-bottom:6px; } .pane-head h3 { margin:0; }
+.counter-pane .shelves .shop-items { justify-content:flex-start; }
+.book-pane { background:rgba(255,255,255,.45); border-radius:12px; padding:6px 10px 8px; }
+.book-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px; }
+.bcard { display:flex; gap:8px; align-items:flex-start; background:var(--paper); border-radius:10px; padding:6px 8px; border-top:4px solid var(--rar-common, #9aa); box-shadow:0 2px 8px rgba(51,65,92,.14); }
+.bcard.uncommon { border-top-color:var(--rar-uncommon); } .bcard.rare { border-top-color:var(--rar-rare); } .bcard.legendary { border-top-color:var(--rar-legendary, #d9a400); }
+.bcard.own { background:var(--courier-soft,#fbe1e6); } .bcard.styled { border-left:5px solid var(--style); }
+.bcard.dormant { opacity:.6; filter:grayscale(.6); } .bcard .art-btn { flex:none; }
+.bc-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; font-size:12px; } .bc-name { font-size:14px; } .bc-n { font-weight:700; color:var(--accent-ink); }
+.bc-meta { font-size:11px; } .bc-blurb { font-size:12px; } .bc-asleep { font-size:11px; font-weight:700; }
+.bcard .bc-remove { align-self:flex-start; margin-top:3px; opacity:.75; } .bcard:hover .bc-remove, .bcard:focus-within .bc-remove, .bcard .bc-remove.pad-focus { opacity:1; }
+.sc-card, .sc-gen { margin:4px 0 8px; } .sc-top { display:flex; gap:10px; align-items:center; } .sc-top p { margin:2px 0; font-size:12px; }
+.sc-badge { position:relative; } .sc-rank { position:absolute; right:-4px; bottom:-2px; background:var(--style); color:#fff; font-weight:800; font-size:11px; border-radius:10px; padding:0 6px; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+.sc-band { font-size:14px; } .sc-ladder .rk { align-self:start; line-height:18px; } .sc-ladder li.got .rk { background:var(--style); color:#fff; border-radius:6px; }
+.shop2 .sticky-foot { z-index:5; } .sc-ladder li:not(.got) { opacity:.7; } .sc-ladder li.next { opacity:1; }
+.sc-opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px; }
+.sc-opt { border-top:4px solid var(--style); background:var(--paper); border-radius:10px; padding:4px 8px; font-size:12px; } .sc-opt.ready { box-shadow:inset 0 0 0 2px var(--style); }
+.sc-opt-head { display:flex; align-items:center; gap:6px; } .sc-opt-head b { flex:1; color:var(--style); font-size:14px; }
+.sc-bar { height:6px; border-radius:3px; background:rgba(51,65,92,.12); margin:4px 0; overflow:hidden; } .sc-bar span { display:block; height:100%; background:var(--style); }
+@media (max-width: 760px), (max-height: 520px) {
+  .shop-tabs { display:flex; } .shop-panes { grid-template-columns:1fr; }
+  .shop2[data-tab="counter"] .book-pane, .shop2[data-tab="book"] .counter-pane { display:none; }
+  .sc-opts { grid-template-columns:1fr; } .book-cards { grid-template-columns:1fr; }
+}
 .screen .stamp .own-tag, .screen .item .own-tag { color:var(--courier,var(--hot)); font-weight:700; font-size:11px; }
 .style-tag { display:inline-block; padding:0 6px; border-radius:8px; background:var(--style); color:#fff; font-weight:700; font-size:10px; line-height:16px; vertical-align:middle; }
 .syn.style { border-left:4px solid var(--style); }

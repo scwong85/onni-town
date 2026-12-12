@@ -441,10 +441,40 @@ function eventCard(run: RunState, picking: EventChoice | null, first: string | n
   return `<div class="event-card" id="event-card"><h2>${esc(def.name)}</h2><p>${esc(def.line)}</p><div class="choices">${choices}</div></div>`;
 }
 
+/**
+ * UX PR 4: the subclass at the top of the book. Converted: its badge, the band, the I / II / III ladder with
+ * progress and what converting gave up. A generalist: one compact card per subclass with n/3 and Become.
+ */
+function subclassCard(run: RunState, sub: ReturnType<typeof subclassOf>): string {
+  const styles = stylesOf(run.courier);
+  if (!styles.length) return '';
+  const who = esc(courierTheme(run.courier).name);
+  if (sub) {
+    const n = styleCount(run.stamps, sub), rank = Math.max(1, subclassRank(run.stamps));
+    const parts = [sub.bonus, sub.capstone, sub.mastery];
+    const ladder = parts.map((part, i) => part ? `<li class="${n >= SUBCLASS_RANKS[i]! ? 'got' : ''}${i === rank ? ' next' : ''}"><span class="rk">${'I'.repeat(i + 1)}</span><span>${esc(part.blurb)}</span><span class="need muted">${Math.min(n, SUBCLASS_RANKS[i]!)}/${SUBCLASS_RANKS[i]}</span></li>` : '').join('');
+    return `<div class="subclass-panel sc-card" id="subclass-panel" style="--style:${sub.color}">
+      <div class="sc-top"><span class="art-btn sc-badge" data-stamp="${subclassBadge(run.courier, sub.id)}">${stampSvg(subclassBadge(run.courier, sub.id), 64)}<span class="sc-rank">${'I'.repeat(rank)}</span></span>
+        <div><div class="sc-band"><b>${who} is a ${esc(sub.name)}</b> · Rank ${'I'.repeat(rank)} <span class="muted">(${n} Stamps)</span></div><p class="muted">${esc(sub.blurb)}</p></div></div>
+      <ul class="nr-ranks sc-ladder">${ladder}</ul>
+      ${sub.cost ? `<p class="bad nr-small"><b>Gave up:</b> ${esc(sub.cost.blurb)}</p>` : ''}
+      <p class="muted nr-small">Fewer than ${SUBCLASS_RANKS[0]} ${esc(sub.name)} Stamps and you are a generalist again.</p></div>`;
+  }
+  return `<div class="subclass-panel sc-gen" id="subclass-panel"><div class="sc-band"><b>Generalist</b> <span class="muted">every Stamp works · convert at ${SUBCLASS_RANKS[0]} Stamps of one subclass</span></div>
+    <div class="sc-opts">${styles.map((st) => {
+      const n = styleCount(run.stamps, st), ok = convertible(run.stamps).includes(st);
+      return `<div class="sc-opt${ok ? ' ready' : ''}" style="--style:${st.color}"><div class="sc-opt-head"><span class="art-btn" data-stamp="${subclassBadge(run.courier, st.id)}">${stampSvg(subclassBadge(run.courier, st.id), 36)}</span><b>${esc(st.name)}</b><span class="muted">${n}/${SUBCLASS_RANKS[0]}</span></div>
+        <div class="sc-bar"><span style="width:${Math.min(100, (n / SUBCLASS_RANKS[0]!) * 100)}%"></span></div>
+        ${ok ? `<button class="btn tiny" id="convert-${st.id}">Become a ${esc(st.name)}</button>${subclassTerms(st, run.stamps)}` : `<p class="muted nr-small">${esc(st.blurb)}</p>`}</div>`;
+    }).join('')}</div></div>`;
+}
+
 export function showRoundShop(run: RunState, unlocked: readonly string[], onChange: () => void, onDone: () => void): Closable {
   const root = el('', 'round-shop');
   let picking: EventChoice | null = null;
   let first: string | null = null;
+  // UX PR 4: on a phone the counter and the book are tabs (on wider screens both panes show).
+  let tab: 'counter' | 'book' = 'counter';
   const render = () => {
     const shop = openShop(run, unlocked);
     // An encounter first (M17b): the shop opens once it is answered.
@@ -489,34 +519,49 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       const total = Math.max(filled.length, slotsOf(run));
       return `<div class="page-slots" id="page-slots">${filled.join('')}${Array.from({ length: Math.max(0, total - filled.length) }, () => '<span class="slot"></span>').join('')}</div>`;
     })() : '';
-    // The book (play test after M17a): each Stamp with what it does, the courier's own in their colours.
-    // M23: the subclass: converted (its ranks), or a generalist's progress and the Convert buttons.
+    // UX PR 4: the book as full Stamp cards, and the subclass as a card of its own at the top.
     const sub = subclassOf(run.stamps);
-    const subPanel = sub
-      ? `<div class="subclass-panel" id="subclass-panel" style="--style:${sub.color}"><b>${esc(courierTheme(run.courier).name)} is a ${esc(sub.name)}</b> · rank ${'I'.repeat(Math.max(1, subclassRank(run.stamps)))} <span class="muted">(${styleCount(run.stamps, sub)} Stamps)</span>${subclassTerms(sub, run.stamps)}<div class="muted">Fewer than 3 ${esc(sub.name)} Stamps and you are a generalist again.</div></div>`
-      : stylesOf(run.courier).length ? `<div class="subclass-panel" id="subclass-panel"><b>Generalist</b> <span class="muted">every Stamp works</span>${stylesOf(run.courier).map((st) => {
-        const n = styleCount(run.stamps, st), ok = convertible(run.stamps).includes(st);
-        return `<div style="--style:${st.color}" class="style-note">${esc(st.name)} ${n}/3${ok ? ` <button class="btn tiny" id="convert-${st.id}">Become a ${esc(st.name)}</button>${subclassTerms(st, run.stamps)}` : ''}</div>`;
-      }).join('')}</div>` : '';
-    const book = bookList(run.stamps).map((b) => { const d = getStampDef(b.id); if (d.subclass) return ''; const asleep = isDormant(b.id, sub); const back = removalReverts(run, b.id); return `<div class="item${d.courier ? ' own' : ''}${asleep ? ' dormant' : ''}"><span class="art-btn" data-stamp="${b.id}">${stampSvg(b.id, 28)}</span><span><b>${esc(d.name)}</b>${b.n > 1 ? ` ×${b.n}` : ''} <span class="muted">${d.rarity}${run.options.slots ? ` · ${pageWord(b.id)}` : ''}</span><span class="blurb">${asleep ? '<b class="bad">Dormant.</b> ' : ''}${esc(d.blurb)}</span></span>
-      <button class="btn tiny" id="remove-${domId(b.id)}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)} 🪙`}${back ? ' · back to generalist' : ''}</button></div>`; }).join('');
+    const subPanel = subclassCard(run, sub);
+    const book = bookList(run.stamps).map((b) => {
+      const d = getStampDef(b.id);
+      if (d.subclass) return ''; // shown as the subclass card
+      const asleep = isDormant(b.id, sub);
+      const back = removalReverts(run, b.id);
+      const st = d.style ? styleDefs.find((x) => x.courier === d.courier && x.id === d.style) : undefined;
+      return `<div class="bcard ${d.rarity}${d.courier ? ' own' : ''}${st ? ' styled' : ''}${asleep ? ' dormant' : ''}"${st ? ` style="--style:${st.color}"` : ''}>
+        <span class="art-btn" data-stamp="${b.id}">${stampSvg(b.id, 64)}</span>
+        <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b>${b.n > 1 ? ` <span class="bc-n">×${b.n}</span>` : ''}</div>
+          <div class="bc-meta muted">${d.courier ? `<span class="own-tag">${esc(courierTheme(d.courier).name)}'s</span> ${styleTag(b.id)} ` : ''}${d.rarity}${run.options.slots ? ` · ${pageWord(b.id)}` : ''}</div>
+          <div class="bc-blurb">${esc(d.blurb)}</div>
+          ${asleep && sub ? `<div class="bc-asleep bad">Dormant while you are a ${esc(sub.name)}</div>` : ''}
+          <button class="btn tiny bc-remove" id="remove-${domId(b.id)}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)}&nbsp;${COIN}`}${back ? ' · back to generalist' : ''}</button></div></div>`;
+    }).join('');
     // UX PR 3: tomorrow's card is chosen in its own dialog; the header shows the choice so far.
     const tomorrowName = esc(getCard(run.nextCards ? run.card : run.festival).name);
-    root.innerHTML = `<div class="card wide">
-      <h2>The post office shop</h2>
-      <p style="text-align:center"><b id="shop-coins">${run.coins}&nbsp;${COIN}</b>${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ''} · before day ${run.day} · <span id="shop-pockets">${pocketsLine(run.snacks)}</span>
-        · <button class="btn tiny tmr-chip" id="tomorrow-chip" title="Tomorrow (T)">Tomorrow: ${tomorrowName}</button></p>
+    root.innerHTML = `<div class="card wide shop2" data-tab="${tab}">
+      <div class="shop-head"><h2>The post office shop</h2>
+        <div class="shop-pills"><span class="pill" id="shop-coins">${run.coins}&nbsp;${COIN}</span>${run.options.goodwill ? `<span class="pill">${hearts(run.goodwill)}</span>` : ''}<span class="pill" id="shop-pockets">${pocketsLine(run.snacks)}</span><span class="pill muted">before day ${run.day}</span>
+        <button class="btn tiny tmr-chip" id="tomorrow-chip" title="Tomorrow (T)">Tomorrow: ${tomorrowName}</button></div></div>
       ${run.event?.result ? `<p class="muted" id="event-result" style="text-align:center">${esc(getEvent(run.event.id).name)}: ${esc(run.event.result)}</p>` : ''}
-      <div class="shelves">${items}</div>
-      <p style="text-align:center"><button class="btn small" id="reroll" ${run.coins < rerollPrice(run) ? 'disabled' : ''}>New Stamps · ${rerollPrice(run)}&nbsp;${COIN}</button></p>
-      <h3>Stamp book <span class="muted" id="shop-pages">${pagesLine(run)}</span></h3>
-      ${subPanel}
-      ${pagesRow}
-      ${over ? `<p class="bad" id="over-slots">Your book is ${over} page${over === 1 ? '' : 's'} over: take Stamps out (free) before tomorrow.</p>` : ''}
-      <div class="shop">${book || '<p class="muted">No Stamps yet.</p>'}</div>
-      ${shelf(run)}
+      <div class="shop-tabs" role="tablist"><button class="btn small${tab === 'counter' ? ' on' : ''}" id="tab-counter" role="tab" aria-selected="${tab === 'counter'}">Counter</button><button class="btn small${tab === 'book' ? ' on' : ''}" id="tab-book" role="tab" aria-selected="${tab === 'book'}">Your book${over ? ' ⚠' : ''}</button></div>
+      <div class="shop-panes">
+        <section class="counter-pane">
+          <div class="pane-head"><h3>On the counter</h3><button class="btn small" id="reroll" title="New Stamps (R)" ${run.coins < rerollPrice(run) ? 'disabled' : ''}>↻ New Stamps · ${rerollPrice(run)}&nbsp;${COIN}</button></div>
+          <div class="shelves">${items}</div>
+        </section>
+        <section class="book-pane">
+          <div class="pane-head"><h3>Your Stamp book</h3><span class="muted" id="shop-pages">${pagesLine(run)}</span></div>
+          ${pagesRow}
+          ${over ? `<p class="bad" id="over-slots">Your book is ${over} page${over === 1 ? '' : 's'} over: take Stamps out (free) before tomorrow.</p>` : ''}
+          ${subPanel}
+          <div class="shop book-cards">${book || '<p class="muted">No Stamps yet.</p>'}</div>
+          ${shelf(run)}
+        </section>
+      </div>
       <div class="sticky-foot"><button class="btn" id="shop-done" ${over ? 'disabled' : ''}>On to day ${run.day} ▸</button></div>
     </div>`;
+    on(root, '#tab-counter', () => { tab = 'counter'; keep(render); });
+    on(root, '#tab-book', () => { tab = 'book'; keep(render); });
     shop.stock.forEach((_, i) => on(root, `#buy-${i}`, () => { if (buy(run, i)) { coinSpend(); onChange(); keep(render); } }));
     on(root, '#reroll', () => { if (reroll(run, unlocked)) { coinSpend(); onChange(); keep(render); } });
     for (const b of bookList(run.stamps)) on(root, `#remove-${domId(b.id)}`, () => { if (removeStamp(run, b.id)) { onChange(); keep(render); } });
@@ -542,12 +587,14 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       root.querySelector<HTMLElement>(`#${from}`)?.focus();
     }, root);
   };
-  // T opens it (it would toggle see-through otherwise, which means nothing here).
+  // T opens it (it would toggle see-through otherwise, which means nothing here); R rerolls.
   const tKey = (e: KeyboardEvent) => {
     if (!root.isConnected) { window.removeEventListener('keydown', tKey, true); return; }
-    if (e.code !== 'KeyT' || dialog || e.target instanceof HTMLInputElement || root.querySelector('#event-card')) return;
+    if ((e.code !== 'KeyT' && e.code !== 'KeyR') || e.repeat || dialog || e.target instanceof HTMLInputElement || root.querySelector('#event-card')) return;
     e.stopImmediatePropagation(); e.preventDefault();
-    openTomorrow('tomorrow-chip');
+    // UX PR 4: R rerolls the counter (in the world it follows a parcel, which means nothing here).
+    if (e.code === 'KeyR') root.querySelector<HTMLButtonElement>('#reroll:not([disabled])')?.click();
+    else openTomorrow('tomorrow-chip');
   };
   window.addEventListener('keydown', tKey, true);
   /** Re-render without losing the scroll position. */

@@ -2251,7 +2251,7 @@ describe('M22: every courier\'s throw', () => {
   });
 });
 
-describe('UX: courier select and the Tomorrow dialog', () => {
+describe('UX: courier select, the Tomorrow dialog, the shop', () => {
   const padFocus = (page: Page) => page.evaluate(() => document.querySelector('.pad-focus')?.id ?? '');
   it('picking a courier (on move) keeps the pad highlight and the keyboard focus on that courier; B goes back to the title', async () => {
     const { page, errors } = await open(`${BASE}?seed=5&day=25`);
@@ -2331,6 +2331,41 @@ describe('UX: courier select and the Tomorrow dialog', () => {
     await page.keyboard.press('Escape');
     await page.waitForSelector('#tomorrow', { state: 'detached' });
     expect(await page.isVisible('#settings.show')).toBe(false);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('UX PR 4: the shop book shows full Stamp cards with the subclass edge, the subclass card with its ladder, a dormant Stamp; R rerolls', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=60`);
+    await page.evaluate(() => {
+      const run = { seed: 77, courier: 'wilma', ascension: 0, options: { goodwill: true, slots: false }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
+        nextCards: ['sunny_rounds', 'lantern_night'], goodwill: 10, stamps: ['tailwind', 'wilma_sub_a', 'good_boy', 'whistle_stop', 'treat_pouch', 'flock'], skills: [], gear: [], coins: 140, score: 20,
+        removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [], shop: { stock: [{ kind: 'snack', id: 'coffee', price: 25 }], bought: [] } };
+      localStorage.setItem('onni.save', JSON.stringify({ version: 7, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
+        pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: {} }, album: { parcels: {}, cards: [], festivals: [] }, run }));
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#continue-run');
+    // At this small size the counter and the book are tabs.
+    await page.waitForSelector('#tab-book');
+    expect(await page.isVisible('.book-pane')).toBe(false);
+    await page.click('#tab-book');
+    await page.waitForSelector('#round-shop .book-cards');
+    expect(await page.isVisible('.counter-pane')).toBe(false);
+    // Five book cards (the subclass Stamp is its own card), four of them Wilma's with a style edge, Flock asleep.
+    expect(await page.locator('.book-cards .bcard').count()).toBe(5);
+    expect(await page.locator('.book-cards .bcard.styled').count()).toBe(4);
+    expect(await page.locator('.book-cards .bcard.dormant').count()).toBe(1);
+    expect(await page.textContent('.bcard.dormant')).toContain('Dormant while you are a Dispatcher');
+    expect(await page.textContent('#subclass-panel')).toContain('Wilma is a Dispatcher');
+    expect(await page.locator('#subclass-panel .sc-ladder li').count()).toBe(3);
+    expect(await page.locator('#subclass-panel .sc-ladder li.got').count()).toBe(1);
+    await snap(page, '117-shop-book');
+    // R rerolls the counter (and no parcel is followed).
+    await page.keyboard.press('KeyR');
+    await page.waitForFunction(() => (window as any).__onni.run().rerollCount === 1);
     expect(errors).toEqual([]);
     await page.close();
   });

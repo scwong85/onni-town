@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-12 — UX: the shop revamp (UX PR 4)
+- **Two panes:** the counter on the left, with New Stamps (R) on its header; your Stamp book on the right, always in view, with its page meter.
+- **Book cards:** each Stamp in your book is a full card, with its art, name, rarity and pages and what it does.
+  - A courier's Stamps carry their subclass edge and tag.
+  - A dormant Stamp is greyed out and says why.
+  - Remove sits on each card.
+- **Subclass card** at the top of the book:
+  - Once converted: the badge with a rank rosette, "Wilma is a Dispatcher · Rank I", the I / II / III ladder with your progress, and what converting gave up.
+  - As a generalist: one card per subclass, with a progress bar to 3, Become, and the terms.
+- **Header pills:** coins, Goodwill, pockets and the day sit in pills at the top, next to the Tomorrow chip.
+- **On phones** the counter and the book are tabs.
+
 ## 2026-12-12 — UX: the Tomorrow dialog (UX PR 3)
 - **Choosing tomorrow's day card** moves out of the bottom of the shop into its own dialog:
   - "On to day N" always opens it, and so do the "Tomorrow: …" chip in the shop header and the T key.
