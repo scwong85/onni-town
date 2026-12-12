@@ -233,3 +233,14 @@ Suggested PRs, each with its own tests:
 7. **Wardrobe scope.** Do saved pets and gear matter in round mode (runs use `run.gear` and shop pets), or should the title wardrobe show only clothes, with Pets and Gear just for free play?
 8. **Outfit per courier.** Should the outfit be one for all couriers (as now) or remembered per courier? A per-courier outfit is a save change.
 9. **Pet colour variants.** Does the save keep the pet colour variant? If you want to choose it in the wardrobe, that is a save change too.
+
+## Decisions (owner, 2026-12-12)
+1. **Courier select:** moving along the row picks the courier straight away; one "Start the round" confirms.
+2. **Run options** (Goodwill, book pages, seed) go into a drawer behind a one-line summary (Y).
+3. **Day selection** means the shop's Tomorrow card: it moves into its own dialog.
+4. **"On to day N"** always opens the Tomorrow dialog; "Set off" in it leaves the shop.
+5. **Remove** stays as it is (costs coins); no Sell.
+6. **Ranks:** show all three on the courier screen, and rank II is **not** greyed out.
+7. **Title wardrobe:** clothes only. The free-play evening wardrobe keeps Clothes, Pets and Gear.
+8. **Outfits are remembered per courier** (save v13, migration copies today's outfit to every courier).
+9. **Pet colour variants are choosable** in the Pets tab, saved per pet (same save v13).

@@ -197,7 +197,8 @@ async function boot() {
     deliveries.cycle();
   });
   const padNav = new PadNav([
-    { root: () => document.querySelector<HTMLElement>('.ui.screen') },
+    // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).
+    { root: () => document.querySelector<HTMLElement>('.ui.screen'), close: () => document.querySelector<HTMLElement>('.ui.screen [data-back]')?.click() },
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
     { root: () => (map.isOpen ? map.el : null), close: () => (map.isBoard ? MapPanel.closeBoard() : map.toggle(false)) },
     { root: () => (shop.isOpen ? document.getElementById('shop') : null), close: () => shop.close() },

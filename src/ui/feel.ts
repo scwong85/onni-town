@@ -63,3 +63,16 @@ export function leave(root: HTMLElement): void {
   }
   root.remove();
 }
+
+/**
+ * Wrap a click handler on a screen that re-renders itself (UX PR 1): if the click rebuilt the screen and the button
+ * that had keyboard focus is gone, focus the new button with the same id, so Tab and Enter carry on from there.
+ */
+export function keepFocus(f: () => void): () => void {
+  return () => {
+    const id = (document.activeElement as HTMLElement | null)?.id ?? '';
+    f();
+    const now = document.activeElement;
+    if (id && (!now || now === document.body || !now.isConnected)) document.getElementById(id)?.focus({ preventScroll: true });
+  };
+}

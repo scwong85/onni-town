@@ -1410,6 +1410,7 @@ describe('M17 rounds', () => {
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
+    await page.click('#opt-toggle'); // the run options sit in a drawer (UX PR 2)
     await page.fill('#run-seed', '4242');
     await page.click('#start-run');
     await page.waitForSelector('#dawn');
@@ -2096,6 +2097,7 @@ describe('M21: favours', () => {
   it('Hilda\'s promise on the briefing; a ! over the giver; take the favour, fetch and bring it, and it is done', async () => {
     const { page, errors } = await open(`${BASE}?seed=3`);
     await page.click('#new-run');
+    await page.click('#opt-toggle'); // the run options sit in a drawer (UX PR 2)
     await page.fill('#run-seed', '4004');
     await page.click('#start-run');
     await page.waitForSelector('#dawn');
@@ -2155,6 +2157,7 @@ describe('M22: every courier\'s throw', () => {
     // Earlier tests may leave another courier picked: this one is Ronja's.
     await page.waitForSelector('#courier-ronja');
     await page.click('#courier-ronja');
+    await page.click('#opt-toggle'); // the run options sit in a drawer (UX PR 2)
     await page.fill('#run-seed', '4004');
     await page.click('#start-run');
     await page.waitForSelector('#dawn');
@@ -2200,6 +2203,7 @@ describe('M22: every courier\'s throw', () => {
     await page.click('#new-run');
     await page.waitForSelector('#courier-wilma');
     await page.click('#courier-wilma');
+    await page.click('#opt-toggle'); // the run options sit in a drawer (UX PR 2)
     await page.fill('#run-seed', '4005');
     await page.click('#start-run');
     await page.waitForSelector('#dawn');
@@ -2228,6 +2232,41 @@ describe('M22: every courier\'s throw', () => {
     await page.click('#map.board [data-close]');
     await page.waitForFunction(() => !(window as any).__onni.world.state.players[0].board);
     expect(await page.isVisible('#map')).toBe(false);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
+describe('UX PR 1–2: courier select', () => {
+  const padFocus = (page: Page) => page.evaluate(() => document.querySelector('.pad-focus')?.id ?? '');
+  it('picking a courier (on move) keeps the pad highlight and the keyboard focus on that courier; B goes back to the title', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=25`);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#new-run');
+    await page.waitForSelector('#courier-wilma');
+    // Keyboard: focus Bruno, press Enter; he is picked and still has focus.
+    await page.focus('#courier-bruno');
+    await page.keyboard.press('Enter');
+    expect(await page.getAttribute('#courier-bruno', 'class')).toContain('on');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('courier-bruno');
+    // Pad: the highlight starts on the courier already picked; ◀ moves to Wilma and picks her, no A needed.
+    await setPad(page, [0, 0, 0, 0]);
+    await page.waitForTimeout(300);
+    expect(await padFocus(page)).toBe('courier-bruno');
+    await tap(page, 14);
+    expect(await padFocus(page)).toBe('courier-wilma');
+    await page.waitForFunction(() => document.querySelector('#courier-wilma')?.classList.contains('on'));
+    expect(await page.textContent('#nr-detail')).toContain('Wilma');
+    // A does not move the highlight off her.
+    await tap(page, 0);
+    await page.waitForTimeout(200);
+    expect(await padFocus(page)).toBe('courier-wilma');
+    // B: back to the title.
+    await tap(page, 1);
+    await page.waitForSelector('#courier-wilma', { state: 'detached', timeout: 2000 });
+    expect(await page.isVisible('#new-run')).toBe(true);
     expect(errors).toEqual([]);
     await page.close();
   });

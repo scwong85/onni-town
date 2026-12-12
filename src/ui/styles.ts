@@ -115,7 +115,7 @@ body.reduce-motion #handoff .stamp { animation:none; } body.reduce-motion #hando
 .story { font-style:italic; font-size:14px; margin:2px 0 8px 12px; opacity:.85; }
 .good { color:var(--good); } .btn.small { font-size:14px; padding:6px 14px; margin-top:6px; } .btn:disabled { opacity:.45; cursor:default; }
 .shop .slot { margin:6px 0 10px; } .shop .slot > b { display:block; font-size:14px; margin-bottom:2px; }
-.shop .item { display:flex; align-items:center; gap:8px; padding:2px 0; font-size:14px; } .shop .item span { flex:1; }
+.shop .item { display:flex; align-items:center; gap:8px; padding:2px 0; font-size:14px; } .shop .item > span:not(.art-btn) { flex:1; }
 .shop .sw { display:inline-block; width:12px; height:12px; border-radius:50%; box-shadow:inset 0 0 0 1px #0002; }
 #shop { right:16px; top:150px; width:min(360px,40vw); max-height:calc(100vh - 230px); overflow:auto; background:var(--card); border-radius:16px; padding:14px 18px; box-shadow:0 6px 24px rgba(51,65,92,.25); z-index:17; display:none; pointer-events:auto; }
 #shop .head { display:flex; justify-content:space-between; font-size:18px; } #shop .item { padding:4px 0; } #shop .good { color:#2e7a3c; font-size:14px; }
@@ -191,6 +191,51 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 .screen .courier-card .icon { font-size:26px; } .screen .courier-card .portrait { width:64px; height:64px; margin:-4px 0 -2px; border-radius:50%; background:radial-gradient(circle at 50% 40%, var(--cs) 0 60%, transparent 61%); } .screen .courier-card b { font-size:15px; }
 .screen .courier-card.on { background:var(--cs); box-shadow:0 3px 10px rgba(51,65,92,.16), inset 0 0 0 3px var(--c); transform:translateY(-2px); }
 .screen .courier-info { background:var(--cs); border-left:5px solid var(--c); border-radius:10px; padding:4px 12px; font-size:13px; } .screen .courier-info p { margin:6px 0; }
+/* UX PR 2: courier select. One detail panel, a side column, the strip of couriers along the bottom. */
+.screen .nr { display:flex; flex-direction:column; gap:8px; max-width:min(1040px, 96vw); }
+.nr-head { display:flex; align-items:center; gap:10px; } .nr-head h2 { flex:1; margin:0; text-align:center; } .nr-head .nr-opt { max-width:40%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nr-drawer { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; background:var(--paper); border-radius:10px; padding:6px 12px; box-shadow:inset 0 0 0 1px rgba(51,65,92,.15); }
+.nr-drawer h4 { width:100%; margin:4px 0 0; } .nr-drawer p { width:100%; margin:0 0 4px; } .nr-drawer[hidden] { display:none; }
+.nr-main { display:grid; grid-template-columns:minmax(0, 1fr) 250px; gap:10px; align-items:start; }
+.screen .nr-detail { max-height:min(56vh, 520px); overflow:auto; padding:8px 14px; }
+.nr-who { display:flex; gap:12px; align-items:flex-start; } .nr-who p { margin:4px 0; }
+.nr-who .portrait.big { width:96px; height:96px; border-radius:50%; background:radial-gradient(circle at 50% 40%, #fff8 0 60%, transparent 61%); flex:none; } .nr-who .icon.big { font-size:56px; }
+.nr-name { margin:0; font-size:22px; } .nr-name span { font-size:14px; font-weight:400; opacity:.75; }
+.nr-sig { display:flex; gap:8px; align-items:center; } .nr-small { font-size:12px; margin:4px 0; }
+.nr-detail h4 { margin:8px 0 4px; }
+.nr-subs { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.nr-sub { background:var(--paper); border-top:4px solid var(--style); border-radius:10px; padding:6px 10px; }
+.nr-sub-head { display:flex; gap:8px; align-items:center; } .nr-sub-head p { margin:2px 0; font-size:12px; } .nr-sub-name { color:var(--style); font-size:15px; }
+.nr-ranks { list-style:none; padding:0; margin:6px 0; font-size:12px; } .nr-ranks li { display:grid; grid-template-columns:24px 1fr; gap:0 6px; margin:3px 0; }
+.nr-ranks .rk { grid-row:span 2; font-weight:800; color:var(--style); text-align:center; } .nr-ranks .need { font-size:11px; }
+.nr-ranks li.cap { border-left:3px solid var(--style); padding-left:4px; margin-left:-7px; }
+.nr-hybrid { font-size:12px; margin:8px 0 2px; }
+.nr-aside { display:flex; flex-direction:column; gap:8px; } .nr-box { background:var(--paper); border-radius:10px; padding:6px 10px; box-shadow:0 2px 8px rgba(51,65,92,.12); } .nr-box h4 { margin:2px 0 4px; }
+.nr-step { display:flex; align-items:center; justify-content:center; gap:10px; } .nr-level { font-size:24px; min-width:2.5em; text-align:center; }
+.nr-aside .asc-levels { justify-content:center; margin:4px 0; }
+.nr-rec { display:flex; justify-content:space-around; text-align:center; } .nr-rec > div { display:flex; flex-direction:column; } .nr-rec b { font-size:18px; } .nr-rec span { font-size:11px; }
+.nr-start { width:100%; font-size:18px; padding:10px; }
+.screen .nr-strip { flex-wrap:nowrap; overflow-x:auto; justify-content:safe center; padding:4px 2px 6px; margin:0; }
+.screen .nr-strip .courier-card { flex:none; }
+.nr-keys { text-align:center; font-size:11px; margin:0; }
+@media (max-width: 760px), (max-height: 520px) {
+  .screen .nr { gap:4px; } .screen .nr-head h2 { font-size:18px; line-height:1.1; } .nr-keys { display:none; }
+  /* The strip moves up under the header so every courier stays in view. */
+  .nr-head { order:-2; } .screen .nr-strip { order:-1; justify-content:flex-start; flex:none; } .nr-main { min-height:0; }
+  .nr-who .portrait.big { width:56px; height:56px; } .nr-name { font-size:18px; }
+  .screen .nr-strip .courier-card { width:72px; padding:4px 6px; font-size:11px; } .screen .nr-strip .courier-card .portrait { width:40px; height:40px; margin:0; }
+  .screen .nr-strip .courier-card .muted { display:none; }
+}
+/* A short landscape phone keeps two columns; the detail scrolls and the side column drops the extras. */
+@media (max-height: 520px) {
+  .nr-main { grid-template-columns:minmax(0, 1fr) 200px; } .screen .nr-detail { max-height:calc(100vh - 170px); }
+  .nr-aside .nr-box:nth-child(2), .nr-aside .nr-box > p.muted { display:none; } .nr-aside { gap:4px; } .nr-start { font-size:15px; padding:6px; }
+}
+/* A narrow portrait phone stacks everything. */
+@media (max-width: 760px) and (min-height: 521px) {
+  .nr-main { grid-template-columns:1fr; } .screen .nr-detail { max-height:40vh; } .nr-head .nr-opt { max-width:34%; } .nr-subs { grid-template-columns:1fr; }
+  .nr-aside { display:grid; grid-template-columns:1fr 1fr; } .nr-start { grid-column:span 2; }
+}
 .screen .stamp .own-tag, .screen .item .own-tag { color:var(--courier,var(--hot)); font-weight:700; font-size:11px; }
 .style-tag { display:inline-block; padding:0 6px; border-radius:8px; background:var(--style); color:#fff; font-weight:700; font-size:10px; line-height:16px; vertical-align:middle; }
 .syn.style { border-left:4px solid var(--style); }

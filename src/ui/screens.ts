@@ -1,4 +1,4 @@
-import { leave } from './feel';
+import { keepFocus, leave } from './feel';
 import { COSMETIC_SLOTS, cosmeticDefs, getNpcDef, petDefs, type CosmeticSlot } from '../sim/content';
 import { dayRating, EVENT_INFO, WEATHER_INFO, type DayEvent, type Weather } from '../sim/dayplan';
 import { getLetter, getQuestDef } from '../sim/quests';
@@ -229,11 +229,11 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       <p class="muted" id="eve-status">${status}</p>
       ${o.nextLabel ? `<button class="btn" id="next-day">${o.nextLabel}</button>` : ''}
     </div>`;
-    root.querySelector('#rank-btn')?.addEventListener('click', () => { const s = buyRankTest(save); if (s) { save = s; o.onChange(s); render(); } });
-    for (const p of PROJECTS) root.querySelector(`#restore-${p.id}`)?.addEventListener('click', () => { const s = restore(save, p.id); if (s) { save = s; o.onChange(s); render(); } });
+    root.querySelector('#rank-btn')?.addEventListener('click', keepFocus(() => { const s = buyRankTest(save); if (s) { save = s; o.onChange(s); render(); } }));
+    for (const p of PROJECTS) root.querySelector(`#restore-${p.id}`)?.addEventListener('click', keepFocus(() => { const s = restore(save, p.id); if (s) { save = s; o.onChange(s); render(); } }));
     const apply = (s: PlayerSave | null) => { if (s) { save = s; o.onChange(s); const top = root.querySelector('.card')?.scrollTop ?? 0; render(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; } };
-    for (const c of cosmeticDefs) root.querySelector(`#wear-${c.id}`)?.addEventListener('click', () => apply(equipCosmetic(save, c.id)));
-    for (const id of save.pets.owned) root.querySelector(`#pet-${id}`)?.addEventListener('click', () => apply(togglePet(save, id)));
+    for (const c of cosmeticDefs) root.querySelector(`#wear-${c.id}`)?.addEventListener('click', keepFocus(() => apply(equipCosmetic(save, c.id))));
+    for (const id of save.pets.owned) root.querySelector(`#pet-${id}`)?.addEventListener('click', keepFocus(() => apply(togglePet(save, id))));
     root.querySelector('#next-day')?.addEventListener('click', () => o.onNext());
   };
   render();
