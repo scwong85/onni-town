@@ -247,6 +247,8 @@ export interface PlayerState {
   sendHeld: number;
   /** M23c Dispatcher: the Dispatch board is open (solo: the day waits; co-op: she is on a break). */
   board: boolean;
+  /** Play test after A7: a menu is open on this courier's screen (Button.AWAY). */
+  away?: boolean;
   /** M23c Tower: the tick of his last brace (-1: none yet); the stack went red (Leaning Tower), and its save warms the next delivery. */
   braceAt: number;
   swayRed: boolean;

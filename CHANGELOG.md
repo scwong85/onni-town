@@ -4,7 +4,8 @@
 - **Bigger Book is no longer offered.** It adds 1 page but, as an uncommon, takes 2, so with Book pages on it cost a page; with Unlimited it did nothing. Any Stamp that only adds book room stays out of offers (`roundPool`). Pigeonholes (satchel +1 and a page, common) stays.
 - **The shop marks Stamps you already own:** "✓ Owned" (×N for several). It adds "another copy stacks" for Stamps with numeric effects, and "another copy adds nothing" for on/off ones (`copiesStack`).
 - **The round-roof house** (`house_d`) has a proper barrel vault: wall gables with a round attic window, an arched roof with an overhang and dark end rims, and a taller chimney that clears the curve. The old squashed sphere hung below the eaves and swallowed the chimney. Rebuilding `town.glb` also draws each house's low front step, which the script and colliders already had but the committed model did not.
-- Tests: `tests/pt-shop-stamps.test.ts`.
+- **Menus pause the day.** With settings, the map, the quest log or an in-town shop open, the courier waits, and in solo so does the day, as it already did for conversations, Stamp picks and the Dispatch board. A new input bit `Button.AWAY` carries this; protocol v27 sends buttons as 32 bits. In co-op the day waits once every courier is in a dialogue or a menu.
+- Tests: `tests/pt-shop-stamps.test.ts`, `tests/pt-menu-pause.test.ts`; e2e: settings and the map stop the clock.
 
 ## 2026-12-12 — A7: town trophies (save v16)
 - **Town trophies** (`trophies.json`, `sim/trophies.ts`): three landmarks that the town builds for good, each the first time any courier wins a round at its level or higher.

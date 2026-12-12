@@ -2891,3 +2891,40 @@ describe('A7 town trophies', () => {
     await page.close();
   });
 });
+
+describe('Play test: menus pause the day', () => {
+  it('solo: the clock stops while settings or the map are open, and runs again when they close', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#new-run');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-skip');
+    await page.waitForSelector('#briefing');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing');
+    const tick = () => page.evaluate(() => (window as any).__onni.world.state.tick as number);
+    await page.click('#settings-btn');
+    await page.waitForSelector('#settings-panel.show');
+    const a = await tick();
+    await page.waitForTimeout(800);
+    expect(await tick()).toBe(a);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#settings-panel.show', { state: 'detached' });
+    await page.waitForTimeout(500);
+    expect(await tick()).toBeGreaterThan(a);
+    await page.keyboard.press('KeyM');
+    await page.waitForSelector('#map', { state: 'visible' });
+    const b = await tick();
+    await page.waitForTimeout(800);
+    expect(await tick()).toBe(b);
+    await page.keyboard.press('KeyM');
+    await page.waitForSelector('#map', { state: 'hidden' });
+    await page.waitForTimeout(500);
+    expect(await tick()).toBeGreaterThan(b);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});

@@ -489,6 +489,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const throwReleased = p.throwPrev && !throwHeld;
     p.throwPrev = throwHeld;
     p.buttonsPrev = raw.buttons;
+    p.away = isDown(raw, Button.AWAY);
     p.interactBuf = interact ? CATCH_BUFFER : Math.max(0, p.interactBuf - dt);
 
     const choosing = awaitingReply(p);
@@ -850,10 +851,13 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
  * Solo, and the courier is in a dialogue, or (M23) a Stamp pick or a subclass offer is open: the clock, the town and
  * the mail all wait (co-op keeps running; the chooser is on a break instead).
  */
-export const dialoguePause = (s: { plan?: { round?: unknown } | null; players: readonly { active: boolean; scene: unknown; drafts?: readonly unknown[]; board?: boolean }[] }): boolean => {
+export const dialoguePause = (s: { plan?: { round?: unknown } | null; players: readonly { active: boolean; scene: unknown; drafts?: readonly unknown[]; board?: boolean; away?: boolean }[] }): boolean => {
   const active = s.players.filter((p) => p.active);
-  // M23c: the Dispatch board waits too.
-  return active.length === 1 && (active[0]!.scene !== null || Boolean(active[0]!.board) || Boolean(s.plan?.round && (active[0]!.drafts?.length ?? 0) > 0));
+  // M23c: the Dispatch board waits too. Play test after A7: so does a menu (settings, map, quest log, a shop), and in
+  // co-op the day waits once every courier is in a dialogue or a menu.
+  const held = (p: (typeof active)[number]) => p.scene !== null || Boolean(p.board) || Boolean(p.away);
+  if (active.length === 1) return held(active[0]!) || Boolean(s.plan?.round && (active[0]!.drafts?.length ?? 0) > 0);
+  return active.length > 1 && active.every(held);
 };
 /**
  * M23: in a round, a courier with a pick or an offer open stands still; in co-op their chain and parcels wait for

@@ -234,9 +234,15 @@ async function boot() {
 
   // The sim is cheap (well under 1 ms a tick), so slow frames catch up: the day clock keeps real time down to
   // about 2 fps instead of slowing whenever rendering drops below 12 fps.
+  const menuOpen = () => settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || questLog.isOpen || Boolean(shop.isOpen);
   let onTick: (() => void) | null = null; // dev/e2e probe: runs after every sim tick
   const loop = createFixedLoop(() => {
-    session.tick((t) => input.sample(t, renderer.follow.yawTarget));
+    session.tick((t) => {
+      // Play test after A7: with a menu open the courier waits (and in solo, the day): no movement or buttons reach
+      // the sim, only AWAY.
+      if (menuOpen()) { input.sample(t, renderer.follow.yawTarget); return { tick: t, moveX: 0, moveZ: 0, buttons: Button.AWAY }; }
+      return input.sample(t, renderer.follow.yawTarget);
+    });
     onTick?.();
   }, TICK_DT, Math.ceil(MAX_CATCH_UP / TICK_DT));
 
