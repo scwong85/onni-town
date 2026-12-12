@@ -2751,3 +2751,40 @@ describe('A4 the Lantern Festival', () => {
     await page.close();
   });
 });
+
+describe('A4 the Midwinter Ice Fair', () => {
+  it('an A10 Midwinter day is a snowy Ice Fair of festival mail on the thin ice', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    await page.evaluate(() => {
+      const save = { version: 14, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [],
+        pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 10 },
+        meta: { postStamps: 0, stampsUnlocked: [], couriers: { ronja: { ascension: 10, bestScore: 0, wins: 10, rounds: 10, festivalsWon: 10 } }, combos: [], roundLog: [], stampSeals: {} },
+        album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {} } };
+      localStorage.setItem('onni.save', JSON.stringify(save));
+      localStorage.setItem('onni.courier', 'ronja');
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#new-run');
+    await page.click('#start-run');
+    await page.waitForSelector('#briefing');
+    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 5; r.festival = 'midwinter'; });
+    await page.click('#quit-run');
+    await page.click('#continue-run');
+    await page.waitForSelector('#briefing');
+    expect(await page.textContent('#briefing')).toContain('Midwinter Ice Fair');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing');
+    const day = await page.evaluate(() => { const p = (window as any).__onni.world.state.plan; return { event: p.event, weather: p.weather, parcels: p.parcels.map((q: any) => q.defId) }; });
+    expect(day.event).toBe('ice_fair');
+    expect(day.weather).toBe('snow');
+    const own = ['glogi_flask', 'race_skates', 'star_lantern', 'midwinter_ham', 'ice_lantern', 'ice_swan'];
+    expect(day.parcels.length).toBeGreaterThan(0);
+    expect(day.parcels.every((id: string) => own.includes(id))).toBe(true);
+    await page.waitForTimeout(800);
+    await snap(page, '208-midwinter');
+    expect(errors).toEqual([]);
+    await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
+    await page.close();
+  });
+});
