@@ -1,19 +1,22 @@
-typical bot, 36 rounds a cell (M23d PR 4: all 20 subclass combos and the hybrid sets live)
-courier  subclass      A0    A5
-ronja    generalist    58%   42%
-ronja    Rush          67%   36%
-ronja    Postbag       58%   39%
-kai      generalist     6%    0%
-kai      Sharpshooter   6%    0%
-kai      Strongarm     11%    0%
-wilma    generalist    36%   17%
-wilma    Dispatcher    56%   36%
-wilma    Shepherd      36%   14%
-bruno    generalist    58%    8%
-bruno    Tower         47%   14%
-bruno    Bulldozer     56%    8%
-siri     generalist     0%    0%
-siri     Sky Courier    0%    0%
-siri     Sprinter       0%    0%
+typical bot, 36 rounds a cell: win rate and coins a round, A0 / A5
+Tips for distance and weight (PR #70 + the tier fix), before -> after
 
-Dispatcher variants (errand tips lower): -25% (shipped) 56% / 36%; -40% 56% / 36%; -55% 58% / 31%
+courier  subclass      before A0       before A5       after A0        after A5
+ronja    generalist    58%  722c       42%  566c       61%  876c       44%  715c
+ronja    Rush          67%  737c       36%  552c       61%  872c       44%  650c
+ronja    Postbag       58%  715c       39%  549c       61%  865c       39%  691c
+kai      generalist     6%  198c        0%  159c        6%  216c        0%  170c
+kai      Sharpshooter   6%  198c        0%  159c        6%  216c        0%  170c
+kai      Strongarm     11%  252c        0%  185c       11%  287c        0%  201c
+wilma    generalist    36%  578c       17%  431c       47%  654c       14%  514c
+wilma    Dispatcher    56%  629c       36%  694c       64%  715c       44%  861c
+wilma    Shepherd      36%  563c       14%  379c       42%  634c        8%  447c
+bruno    generalist    58%  464c        8%  366c       53%  530c        6%  425c
+bruno    Tower         47%  443c       14%  348c       47%  514c       11%  409c
+bruno    Bulldozer     56%  447c        8%  349c       50%  508c        6%  408c
+siri     generalist     0%  181c        0%  125c        0%  208c        0%  143c
+siri     Sky Courier    0%  155c        0%  109c        0%  177c        0%  123c
+siri     Sprinter       0%  177c        0%  127c        0%  203c        0%  144c
+
+Without the tier fix (PR #70 alone), heavy mail moved to tier 1: Wilma A5 72% / 97% / 64%, Bruno A0 39%.
+Variant tested, not shipped: no distance bonus on pet errands -> Dispatcher 64% 611c / 39% 617c.

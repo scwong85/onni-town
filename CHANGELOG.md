@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-12 — Tips: the tier fix and the bot read-out
+- **The bug:** taking `heavy` out of the tier (PR #70) also changed which parcels each day draws. Days pick mail by tier, so heavy mail fell to tier 1: it crowded the easy early days and nearly vanished from A3 up. Wilma (no heavy in hand) jumped to 72% at A5 (97% as a Dispatcher), and Bruno fell to 39% at A0.
+- **The fix:** `tierOf` is back as it was and still picks the day's mail. The tip pays at `tipTierOf`: the tier less the step heavy gave it, so weight isn't paid twice.
+- **Read-out** (typical bot, 36 rounds a cell, A0 / A5; full table in `docs/balance/couriers.txt`):
+  - Win rates are back within noise of before the tips change. Coins a round are up 10–20% (Ronja 722 → 876 at A0, Bruno 464 → 530, Wilma 578 → 654).
+  - Bruno is in band, so Big Mail Bonus stays ×2.
+  - Dispatcher stays the outlier (64% / 44%), as before. Taking the distance bonus off pet errands would trim her coins (715 → 611) but not her lead, so it's not shipped.
+
 ## 2026-12-12 — Tips pay for distance and weight
 - **Why:** long trips and heavy parcels earned nothing extra, so they were just a nuisance. Plan: `docs/plans/tips-distance-weight.md`.
 - **Distance:** the trip from pickup to the recipient's home. ×1 up to 20 m, then +1% a metre, up to ×2 at 120 m. Fog Point mail keeps its ×1.5 on top.

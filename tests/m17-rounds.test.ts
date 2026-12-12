@@ -2,8 +2,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { migrate } from '../src/save/migrate';
 import { applyRoundDay, buyCosmeticWithPostStamps, finishRound, freshSave, nextRestoration, postStampCost } from '../src/save/save';
 import { getParcelDef } from '../src/sim/content';
-import { scoreDelivery, temperatureQuality } from '../src/sim/parcels';
-import { planDay, TIER_TIPS } from '../src/sim/dayplan';
+import { REWARDS, scoreDelivery, temperatureQuality } from '../src/sim/parcels';
+import { planDay, TIER_TIPS, tipTierOf } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
 import { districtAt, level } from '../src/sim/level';
 import { initPhysics } from '../src/sim/physics';
@@ -226,9 +226,10 @@ describe('M17 rounds: Stamps and Ronja', () => {
     const base = scoreDelivery({ condition: third.condition, temperatureQuality: temperatureQuality(third.defId, third.temperature), onTime: true });
     expect(base).toBeLessThan(3);
     expect(ds[2]!.stars).toBe(base + 1);
-    // The tip carries the parcel's tier.
-    const d0 = ds[0]!, tier = w.state.plan.parcels[d0.parcelUid]!.tier!;
-    expect(d0.tip).toBeGreaterThanOrEqual(Math.round(d0.stars * 5 * (TIER_TIPS[tier] ?? 1) * ROUND.tipScale));
+    // The tip carries the parcel's tier (less the step heavy gives it: weight pays its own tip).
+    const d0 = ds[0]!, pp0 = w.state.plan.parcels[d0.parcelUid]!;
+    const tier = tipTierOf(pp0.tier!, getParcelDef(d0.defId).traits, Boolean(pp0.far), pp0.due !== undefined);
+    expect(d0.tip).toBeGreaterThanOrEqual(Math.round(d0.stars * REWARDS.tipPerStar * (TIER_TIPS[tier] ?? 1) * ROUND.tipScale));
     // The chain lapses after its time.
     wait(w, CHAIN_SECONDS + 11);
     expect(p.chainLinks).toBe(0);
