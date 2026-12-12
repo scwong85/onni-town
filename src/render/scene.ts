@@ -11,7 +11,8 @@ import { createDressing } from './dressing';
 import { dayFraction } from '../sim/day';
 import { TICK_RATE } from '../sim/constants';
 import { level } from '../sim/level';
-import { crowdAt, crowdDefs } from '../sim/crowd';
+import { crowdAt, crowdCount } from '../sim/crowd';
+import { isMarketDay } from '../sim/dayplan';
 import { greetings, pairChats } from '../sim/dialogue';
 import { describeStop, npcAt, NPC_WALK_SPEED } from '../sim/routines';
 import type { Vec3 } from '../sim/types';
@@ -533,7 +534,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       kit.setGlow(glow);
       kit.occ.uCam.value.copy(follow.camera.position);
       kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
-      town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined);
+      town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined, isMarketDay(state.plan));
       town.setSun(sky.sunDir, sun.color, (0.25 + 0.55 * glow) * (1 - sky.night));
       dressing.setPlan(state.plan, fogSky);
       streamer.setFogLight(restored.includes('fog_light'));
@@ -767,7 +768,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       }
       // Passers-by greet a courier who walks close.
       if (state.plan && state.day.phase === 'playing') {
-        for (let i = 0; i < crowdDefs.length; i++) {
+        for (let i = 0, n = crowdCount(isMarketDay(state.plan)); i < n; i++) {
           const c = crowdAt(i, secs);
           if (Math.hypot(c.x - focus.x, c.z - focus.z) > 2.6 || Math.abs(focus.y) > 2.5) continue;
           const g = greetings[(i * 7 + Math.floor(secs / 40)) % greetings.length] ?? '';

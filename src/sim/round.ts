@@ -29,6 +29,12 @@ export interface DayCard {
   hard?: boolean;
   /** M19a: only these parcels today (a Festival's set pieces; their own place need not be restored). */
   onlyParcels?: string[];
+  /** M24: couriers this card suits (tips ×TURF.tipMul), and couriers it is hard for (reward ×TURF.toughReward). */
+  turf?: string[];
+  tough?: string[];
+  /** M24: the local tip for a courier the card is tough for: a free Snack at dawn and a hint line. */
+  tipSnack?: string;
+  tipText?: string;
 }
 export interface FestivalDef extends Omit<DayCard, 'reward' | 'gentle' | 'needs'> {
   target: number; bonus: number;
@@ -63,6 +69,11 @@ export const courierTheme = (id: string | undefined): CourierDef => courierDefs.
 
 export const dayCards = cardData.cards as DayCard[];
 export const festivalDefs = cardData.festivals as FestivalDef[];
+/** M24: the turf numbers (data). */
+export const TURF = cardData.turf as { tipMul: number; toughReward: number };
+/** M24: whether a card is this courier's turf, tough for them, or neither. */
+export const turfOf = (card: Partial<Pick<DayCard, 'turf' | 'tough'>> | undefined, courier: string): 'turf' | 'tough' | null =>
+  card?.turf?.includes(courier) ? 'turf' : card?.tough?.includes(courier) ? 'tough' : null;
 export const getCard = (id: string): DayCard | FestivalDef => {
   const c = dayCards.find((q) => q.id === id) ?? festivalDefs.find((q) => q.id === id);
   if (!c) throw new Error(`unknown day card ${id}`);
@@ -146,6 +157,8 @@ export interface RunState {
   storyDay?: number;
   /** M21: Hilda's letter promised a favour on this day (sure to come, and it pays more). */
   favourDay?: number;
+  /** M24: the day the local tip's Snack was given (once a day). */
+  tipped?: number;
 }
 
 export interface DaySummary { day: number; card: string; warmth: number; target: number; met: boolean; goodwill: number; coins: number; broken: number; leftover: number; /** M21 */ favours?: number }
@@ -237,7 +250,7 @@ export function roundDay(run: RunState): RoundDay {
     mailPace: curve.pace / (c.mailPace ?? 1),
     ...(c.onlyTrait ? { onlyTrait: c.onlyTrait } : {}),
     ...(c.onlyParcels ? { onlyParcels: [...c.onlyParcels] } : {}),
-    tipMul: (c.tipMul ?? 1) * ROUND.tipScale,
+    tipMul: (c.tipMul ?? 1) * ROUND.tipScale * (turfOf(c as DayCard, run.courier) === 'turf' ? TURF.tipMul : 1),
     ...(c.warmthMul ? { warmthMul: c.warmthMul } : {}),
     ...(run.treasure ? { treasure: true } : {}),
     ...(run.challengeDay === run.day && run.day < ROUND.days ? { challenge: run.courier } : {}),
@@ -305,7 +318,10 @@ export function cardChoices(run: RunState, restored: readonly string[] = [], sal
   // A9 (M19a): tomorrow's cards come from the harder ones.
   const pool = (ascOn(run.ascension ?? 0, 'hardCards') ? hardCards(restored) : cardPool(restored)).filter((c) => c.id !== run.card);
   const a = pool.splice(Math.floor(r() * pool.length), 1)[0]!;
-  const b = pool[Math.floor(r() * pool.length)]!;
+  // M24: where one is open, one of the two is the courier's turf or tough for them.
+  const marked = pool.filter((c) => turfOf(c, run.courier));
+  const from = turfOf(a, run.courier) || !marked.length ? pool : marked;
+  const b = from[Math.floor(r() * from.length)]!;
   return [a.id, b.id];
 }
 
@@ -356,7 +372,10 @@ export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'sig
     : 0;
   run.goodwill = Math.max(0, Math.min(ROUND.goodwill + 10, run.goodwill + delta));
   const fest = run.day >= ROUND.days;
-  const reward = met ? (fest ? (getCard(run.festival) as FestivalDef).bonus : (getCard(run.card) as DayCard).reward ?? 0) : 0;
+  const dayCard = getCard(run.card) as DayCard;
+  // M24: a card tough for the courier pays its reward ×1.5.
+  const reward = met ? (fest ? (getCard(run.festival) as FestivalDef).bonus
+    : Math.round((dayCard.reward ?? 0) * (turfOf(dayCard, run.courier) === 'tough' ? TURF.toughReward : 1))) : 0;
   run.coins += o.coins + reward;
   run.score += o.warmth + (fest && met ? (getCard(run.festival) as FestivalDef).bonus : 0);
   run.lateMail = o.leftover.slice(0, 3);
@@ -394,6 +413,20 @@ export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'sig
     run.card = run.day >= ROUND.days ? run.festival : run.nextCards?.[0] ?? run.card;
   }
   return summary;
+}
+
+/**
+ * M24: the local tip at dawn. On a card tough for the run's courier, its Snack goes in a pocket once a day (if one
+ * is free). Returns the Snack given, or undefined.
+ */
+export function localTip(run: RunState): string | undefined {
+  if (run.day >= ROUND.days || run.tipped === run.day || run.ended) return undefined;
+  const c = getCard(run.card) as DayCard;
+  if (turfOf(c, run.courier) !== 'tough' || !c.tipSnack || !snackDefs.some((d) => d.id === c.tipSnack)) return undefined;
+  run.tipped = run.day;
+  if (run.snacks.length >= POCKETS) return undefined;
+  run.snacks.push(c.tipSnack);
+  return c.tipSnack;
 }
 
 /** Choose tomorrow's card in the shop. */

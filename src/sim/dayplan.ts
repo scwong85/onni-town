@@ -1,3 +1,4 @@
+import market from '../data/market.json';
 import { pickFavour, type FavourAsk } from './favours';
 import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
 import { districtAt, regionAt, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
@@ -8,7 +9,7 @@ import { planSchedule, type Stop } from './routines';
 import { BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
-export type DayEvent = 'none' | 'market' | 'gulls' | 'bridge' | 'lanterns';
+export type DayEvent = 'none' | 'market' | 'gulls' | 'bridge' | 'lanterns' | 'lantern_market';
 export const WEATHERS: readonly Weather[] = ['clear', 'fog', 'snow', 'gale'];
 export const EVENTS: readonly DayEvent[] = ['market', 'gulls', 'bridge', 'lanterns'];
 
@@ -24,7 +25,16 @@ export const EVENT_INFO: Record<DayEvent, { name: string; blurb: string }> = {
   gulls: { name: 'Seagull raid', blurb: 'Parcels left lying around get carried off by gulls.' },
   bridge: { name: 'Bridge repairs', blurb: 'The east bridge is closed. Throw, glide, or go round.' },
   lanterns: { name: 'Lantern night', blurb: 'Golden hour lasts twice as long.' },
+  lantern_market: { name: 'Lantern Market', blurb: 'Crowds, stalls and a dragon parade; lantern strings catch gliders.' },
 };
+/** M24: events only a day card brings (never rolled for a free-play day); `?event=` may still force one. */
+export const CARD_EVENTS: readonly DayEvent[] = ['lantern_market'];
+/** M24: the Lantern Market's strings, where a glider can't open (from the ground up to the strings). */
+export const LANTERN_ZONES: readonly Zone[] = (market.lanterns as { pos: [number, number, number]; size: [number, number, number] }[]).map((z) => ({ pos: [...z.pos], size: [...z.size] }));
+/** Stalls on the Lantern Market (x, z, turn in degrees): solid, and Bruno can barge through them. */
+export const LANTERN_STALLS: readonly (readonly [number, number, number])[] = market.stalls as [number, number, number][];
+/** A crowd day (the Lantern Market): its extra passers-by walk (crowd.ts). */
+export const isMarketDay = (plan: { event?: DayEvent } | null | undefined): boolean => plan?.event === 'lantern_market';
 
 /** DESIGN.md scaling table: parcels per day, two-person items, stars needed for a 3-star day. */
 export const SCALING: Record<number, { parcels: number; duo: number; starsForThree: number }> = {
@@ -479,6 +489,9 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   if (plan.event === 'market') {
     MARKET_STALLS.forEach(([x, z], i) => out.push({ pos: [x, 0.55, z], size: [3.1, 1.1, 1.6], color: '#000000', hidden: true, breakable: `market:${i}` }));
   }
+  if (plan.event === 'lantern_market') {
+    LANTERN_STALLS.forEach(([x, z, rot], i) => out.push({ pos: [x, 0.55, z], size: Math.abs(rot) % 180 === 90 ? [1.6, 1.1, 3.1] : [3.1, 1.1, 1.6], color: '#000000', hidden: true, breakable: `lmarket:${i}` }));
+  }
   if (plan.event === 'bridge') {
     BRIDGE_WORKS.forEach((z, i) => out.push({ pos: [42, 0.6, z], size: [6, 1.2, 0.3], color: '#000000', hidden: true, breakable: `bridge:${i}` }));
   }
@@ -505,11 +518,12 @@ export const levelFor = (plan: BoxPlan, base: Level = baseLevel): Level => withB
 export const SKI_ZONE: Zone = { pos: [82, 4, -48], size: [36, 10, 96] };
 
 /** Movement-relevant weather. The guest's prediction uses the same values. */
-export interface Env { grip: number; wind: { x: number; z: number }; snow: boolean; snowZones?: Zone[] }
+export interface Env { grip: number; wind: { x: number; z: number }; snow: boolean; snowZones?: Zone[]; /** M24: lantern strings (no gliding under them) and the market crowd. */ noGlideZones?: Zone[]; market?: boolean }
 export const CLEAR_ENV: Env = { grip: 1, wind: { x: 0, z: 0 }, snow: false };
-export const envFor = (plan: Pick<DayPlan, 'weather' | 'wind'> & Partial<Pick<DayPlan, 'restored'>>): Env => ({
+export const envFor = (plan: Pick<DayPlan, 'weather' | 'wind'> & Partial<Pick<DayPlan, 'restored' | 'event'>>): Env => ({
   grip: plan.weather === 'snow' ? 0.35 : 1, wind: { ...plan.wind }, snow: plan.weather === 'snow',
   snowZones: plan.restored?.includes('ski_hill') ? [SKI_ZONE] : [],
+  ...(isMarketDay(plan) ? { noGlideZones: LANTERN_ZONES.map((z) => ({ pos: [...z.pos], size: [...z.size] }) as Zone), market: true } : {}),
 });
 
 /** Day rating from team stars, against the "3-star day" bar. */

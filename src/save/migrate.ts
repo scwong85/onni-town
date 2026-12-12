@@ -221,6 +221,7 @@ export function sanitizeRun(x: unknown): RunState | undefined {
     ...(r.promise === 'chain3' ? { promise: 'chain3' as const } : {}),
     // v12 (M21): a story chapter due this round, and Hilda's promised favour.
     ...(typeof r.story === 'string' && getQuestDef(r.story)?.kind === 'story' ? { story: r.story, storyDay: Math.max(2, Math.min(4, Math.round(num(r.storyDay, 2)))) } : {}),
+    ...(typeof r.tipped === 'number' && r.tipped >= 1 && r.tipped <= ROUND.days ? { tipped: Math.round(r.tipped) } : {}),
     ...(typeof r.favourDay === 'number' && r.favourDay >= 1 && r.favourDay <= ROUND.days ? { favourDay: Math.round(r.favourDay) } : {}),
   };
 }

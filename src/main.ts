@@ -11,7 +11,7 @@ import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { showAlbum } from './ui/album';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
-import { courierTheme, dayOutcome, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnPick, type RunState } from './sim/round';
+import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnPick, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
 import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
@@ -20,7 +20,7 @@ import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
 import { getParcelDef, parcelDefs } from './sim/content';
 import { DAY_SECONDS, dayFraction, isGoldenHour } from './sim/day';
-import { EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
+import { CARD_EVENTS, EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK, perksFor, stampDefs } from './sim/stamps';
 import type { ViewState } from './sim/view';
@@ -53,7 +53,7 @@ const parcelIds = (params.get('parcels') ?? '').split(',').filter((id) => parcel
 /** `?parcels=` gives the fixed M2–M4 test days (clear, no event, no drafts, nothing saved). */
 const fixed = parcelIds.length > 0;
 const forceWeather = WEATHERS.find((w) => w === params.get('weather')) as Weather | undefined;
-const forceEvent = (EVENTS as readonly string[]).includes(params.get('event') ?? '') ? (params.get('event') as DayEvent) : undefined;
+const forceEvent = ([...EVENTS, ...CARD_EVENTS] as readonly string[]).includes(params.get('event') ?? '') ? (params.get('event') as DayEvent) : undefined;
 const e2e = Boolean(import.meta.env.VITE_E2E);
 const netKind = e2e ? params.get('net') : null;
 const latencyMs = e2e ? Number(params.get('lat')) || 0 : 0;
@@ -463,7 +463,11 @@ async function boot() {
     applyTheme();
     const r = run!;
     if (r.dawnPick) show(showDawnPick(r, (i) => { takeDawnPick(r, i); saveRun(); dawn(); }));
-    else show(showBriefing(r, () => void startRoundDay(), toTitle, save.town.restored));
+    else {
+      // M24: a card tough for this courier puts the local tip's Snack in a pocket (once a day).
+      if (localTip(r)) saveRun();
+      show(showBriefing(r, () => void startRoundDay(), toTitle, save.town.restored));
+    }
   };
   const resumeRun = () => { applyTheme(); if (run?.shop) shopScreen(); else dawn(); };
   const shopScreen = () => show(showRoundShop(run!, save.meta.stampsUnlocked, saveRun, () => {

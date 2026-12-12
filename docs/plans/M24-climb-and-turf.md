@@ -65,6 +65,8 @@
 - **A dragon parade:** an event every 60 s. A line of walkers crosses the square, and the existing crowd push applies.
 - **In the pool:** a hard card from day 2 on. Later it becomes a Festival at A3 (not in this PR).
 
+> **As built (PR 2):** no gliding at all under a lantern string (the zones stand 6 m high), and Soar over the roofs still flies: running the roofs is how a tough Siri gets through. The dragon parade is a line of walkers on a back-and-forth path, not a timed event. The balance-bot cell per courier is left for later. Fog on the cliffs is also tough for Ronja, so every courier has a tough card.
+
 ### Tests
 - Unit:
   - `turf`/`tough` resolution;

@@ -1,13 +1,20 @@
 import town from '../data/town.json';
+import market from '../data/market.json';
 import { isAvailable, npcDefs } from './content';
 import type { Level } from './level';
 
 /** Ambient villagers walk fixed loops (tools/layout.py). Their position is a pure function of time. */
-export interface CrowdDef { path: number[][]; speed: number; phase: number; pingpong?: boolean }
+export interface CrowdDef { path: number[][]; speed: number; phase: number; pingpong?: boolean; /** M24: one of the dragon parade. */ parade?: boolean }
 export const crowdDefs = town.crowd as CrowdDef[];
+/** M24: the Lantern Market's extra passers-by and its dragon parade (`market.json`), out on that day only. */
+export const marketCrowdDefs = market.crowd as CrowdDef[];
+/** Every walker the renderer may show: the town's, then the market's (index past `crowdDefs.length`). */
+export const allCrowdDefs: readonly CrowdDef[] = [...crowdDefs, ...marketCrowdDefs];
+/** How many walk today: the market adds its own. */
+export const crowdCount = (marketDay = false): number => (marketDay ? allCrowdDefs.length : crowdDefs.length);
 
 interface Walker { d: CrowdDef; lens: number[]; total: number; n: number }
-const walkers: Walker[] = crowdDefs.map((d) => {
+const walkers: Walker[] = allCrowdDefs.map((d) => {
   const n = d.pingpong ? d.path.length - 1 : d.path.length;
   const lens: number[] = [];
   let total = 0;
@@ -42,11 +49,13 @@ export function crowdPush(
   pos: { x: number; y: number; z: number }, seconds: number,
   /** Townsfolk on days with routines (feet positions): they nudge couriers aside too. */
   people: readonly { x: number; y: number; z: number; yaw: number }[] = [],
+  /** M24: the Lantern Market's crowd is out too. */
+  marketDay = false,
 ): { x: number; z: number; normals: [number, number][] } {
   let x = 0, z = 0;
   const normals: [number, number][] = [];
   const near = pos.y <= 2.6 && pos.y >= -1; // walkers stroll at ground level
-  const others = near ? [...walkers.map((_, i) => ({ ...crowdAt(i, seconds), y: 0 })), ...people] : people;
+  const others = near ? [...walkers.slice(0, crowdCount(marketDay)).map((_, i) => ({ ...crowdAt(i, seconds), y: 0 })), ...people] : people;
   for (const c of others) {
     if (Math.abs(pos.y - 0.92 - c.y) > 1.2) continue; // capsule centre vs feet: not on the same level
     const dx = pos.x - c.x, dz = pos.z - c.z;
@@ -69,6 +78,8 @@ export function watched(
   level: Level, npcId: string, seconds: number, restored: readonly string[],
   /** Where a townsperson is now (days with routines); default: at their door. */
   posOf: (id: string) => { x: number; z: number } = (id) => { const n = level.npcs.find((q) => q.id === id)!; return { x: n.pos[0], z: n.pos[2] }; },
+  /** M24: the Lantern Market's crowd watches too. */
+  marketDay = false,
 ): boolean {
   if (!level.npcs.some((n) => n.id === npcId)) return false;
   const { x: hx, z: hz } = posOf(npcId);
@@ -79,7 +90,7 @@ export function watched(
     const q = posOf(n.id);
     if (Math.hypot(q.x - hx, q.z - hz) < SECRET_RADIUS) return true;
   }
-  for (let i = 0; i < walkers.length; i++) {
+  for (let i = 0; i < crowdCount(marketDay); i++) {
     const c = crowdAt(i, seconds);
     if (Math.hypot(c.x - hx, c.z - hz) < SECRET_RADIUS) return true;
   }

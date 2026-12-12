@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-12 — M24 PR 2: Courier turf and the Lantern Market
+Plan: `docs/plans/M24-climb-and-turf.md`. Day cards now suit some couriers and test others.
+- **Turf and tough cards** (`daycards.json`: `turf`, `tough`, `tipSnack`, `tipText`; numbers under `turf`).
+  - On a courier's turf, tips are ×1.15 that day.
+  - A card tough for the courier pays its reward ×1.5. At dawn, a local's tip puts the card's Snack in a pocket (once a day, if a pocket is free) and adds a hint line to the briefing.
+  - Of tomorrow's two cards, one is always turf or tough for the courier, where one is open.
+  - The briefing, the Tomorrow dialog and the shop's Tomorrow button show "★ Bruno's turf" or "⚑ Tough for Siri".
+  - Tagged cards: Errands on the Hill (Ronja's turf, tough for Wilma), Gull season (Kai / Bruno), Quiet Sunday (Wilma / Kai), Bridge works (Siri / Bruno), Market rush (Bruno / Siri), Fog on the cliffs (tough for Ronja) and the Lantern Market.
+- **The Lantern Market** (new hard card, `market.json`): Bruno's turf, tough for Siri. Harbour square and Old Town fill up.
+  - 22 extra walkers, including a dragon parade across the square. They are solid like the rest of the crowd, so pushing through is slow for most couriers but easy for Bruno.
+  - Eight more stalls, which Bruno can break (`lmarket:` ids).
+  - Strings of lanterns over the square, the high street and Old Town: no gliding under them. Siri's Soar over the roofs still flies, so a tough Siri runs the roofs.
+  - Secret parcels count the market crowd as watchers.
+- Tests: `tests/m24-turf.test.ts` (turf resolution, the tip multiplier, the tough reward, the local tip, tomorrow's offer, the market crowd, push and the glide block); e2e: a Lantern Market day for Siri shows the badge, the tip and the coffee, and loads the market.
+
 ## 2026-12-12 — M24 PR 1: Climb rewards (save v14)
 Plan: `docs/plans/M24-climb-and-turf.md`. Climbing Ascension now pays off beyond harder rules.
 - **Post stamps grow with the level.** A win pays +10 plus 2 a level (+28 at A9) on top of a tenth of the score (`ascension.json`: `winPostStamps`, `winPostStampsPerLevel`). The round end shows the split, and the new-run screen says what a win pays at the picked level.
