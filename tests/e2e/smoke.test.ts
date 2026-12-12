@@ -1420,7 +1420,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 13, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 14, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -2435,7 +2435,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(13);
+    expect(saved.version).toBe(14);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
