@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-12 — A4 PR 2: the Midwinter Ice Fair
+- **Midwinter Ice Fair** (new Festival, opens at **A10**): a snow day on the frozen canal. It brings the Ice Fair's skaters and thin ice, with only its own mail. Target 60, bonus +35.
+  - Six new festival-only parcels with models:
+    - a flask of glögi (hot);
+    - sharpened skates (urgent);
+    - a paper star lantern (fragile);
+    - a Midwinter ham (heavy and hot);
+    - an ice lantern (fragile and cold);
+    - the ice swan, a two-person parcel for Noora's café.
+  - The first win earns the **Midwinter bobble hat**. It is earned, never sold, and shown locked in the wardrobe until then.
+- The A10 rule line names the new Festival. The festival report (`docs/balance/festivals.txt`) now includes it.
+- Tests: `tests/a4-festivals.test.ts` (renamed from `a4-lantern-festival`); e2e: an A10 Midwinter day.
+
 ## 2026-12-12 — A4: the Lantern Festival (Ascension festivals I)
 - **Lantern Festival** (new Festival, opens at **A3**): the lantern walk on the harbour square and in Old Town. It brings the Lantern Market's crowd, stalls, dragon parade and lantern strings (no gliding beneath them), with only its own mail.
   - Six new festival-only parcels, each with its own model: paper lanterns (fragile), a box of candles (heavy), cardamom buns (hot), lingonberry sorbet (cold), a lantern wish (secret), and the parade dragon's head (two-person, one a day).

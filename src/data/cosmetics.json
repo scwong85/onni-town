@@ -541,5 +541,17 @@
    "#ffd166"
   ],
   "festival": "lantern_festival"
+ },
+ {
+  "id": "hat_midwinter",
+  "slot": "hat",
+  "name": "Midwinter bobble hat",
+  "cost": 0,
+  "colors": [
+   "#2f6a8a",
+   "#ffffff"
+  ],
+  "festival": "midwinter",
+  "model": "hat_beanie"
  }
 ]

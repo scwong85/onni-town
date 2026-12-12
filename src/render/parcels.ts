@@ -252,6 +252,32 @@ export function parcelModels(p: Prims): Record<string, Build> {
       g.add(solid(new THREE.ConeGeometry(0.06, 0.35, 6).rotateZ(0.6), '#f2b33d', [-0.15, 0.7, 0.18]), solid(new THREE.ConeGeometry(0.06, 0.35, 6).rotateZ(0.6), '#f2b33d', [-0.15, 0.7, -0.18]));
       g.add(box(0.1, 0.5, 0.8, '#f2b33d', 0.32, -0.48));
     },
+    // A4: the Midwinter Ice Fair's own parcels.
+    glogi_flask: (g) => { g.add(cyl(0.12, 0.4, '#8a2a3a', 0.2), cyl(0.06, 0.08, '#c9a040', 0.44), solid(new THREE.TorusGeometry(0.12, 0.015, 6, 14).rotateX(Math.PI / 2), '#c9a040', [0, 0.28, 0])); },
+    race_skates: (g) => {
+      for (const z of [-0.09, 0.09]) {
+        g.add(solid(new THREE.BoxGeometry(0.42, 0.18, 0.12), '#f6f2ea', [0, 0.16, z]), box(0.18, 0.12, 0.12, '#f6f2ea', 0.3, -0.12));
+        g.add(solid(new THREE.BoxGeometry(0.5, 0.03, 0.02), '#cfd6dc', [0.02, 0.04, z]));
+      }
+    },
+    star_lantern: (g) => {
+      // A seven-pointed paper star: a red heart with points all round.
+      g.add(solid(new THREE.SphereGeometry(0.14, 10, 8).scale(1, 1, 0.5), '#d9343f', [0, 0.32, 0]));
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2;
+        g.add(solid(new THREE.ConeGeometry(0.06, 0.18, 4).rotateZ(-a), '#f2b33d', [Math.sin(a) * 0.18, 0.32 + Math.cos(a) * 0.18, 0]));
+      }
+      g.add(cyl(0.01, 0.12, '#3a2a2a', 0.06));
+    },
+    midwinter_ham: (g) => { g.add(box(0.56, 0.05, 0.4, '#e6eef2', 0.03), solid(new THREE.SphereGeometry(0.2, 12, 8).scale(1.4, 0.8, 1), '#c86a4a', [0, 0.18, 0]), cyl(0.04, 0.16, '#fff6e6', 0.2, 0.32)); },
+    ice_lantern: (g) => { g.add(solid(new THREE.CylinderGeometry(0.18, 0.14, 0.28, 12), '#cfe8f2', [0, 0.14, 0]), cyl(0.05, 0.08, '#fff6e0', 0.24), ball(0.03, '#ffd166', 0.31)); },
+    ice_swan: (g) => {
+      // A swan carved from ice on a wooden plinth: body, long neck and head.
+      g.add(box(1.1, 0.12, 0.6, '#8a6a4a', 0.06));
+      g.add(solid(new THREE.SphereGeometry(0.3, 12, 8).scale(1.5, 0.8, 0.9), '#dff1f8', [0, 0.36, 0]));
+      g.add(solid(new THREE.CylinderGeometry(0.06, 0.08, 0.5, 8).rotateZ(-0.3), '#dff1f8', [0.32, 0.7, 0]), ball(0.09, '#dff1f8', 0.95, 0.4));
+      g.add(solid(new THREE.ConeGeometry(0.03, 0.12, 6).rotateZ(-Math.PI / 2), '#bfe3f2', [0.52, 0.94, 0]));
+    },
     // M19a: Lighthouse Night's own parcels.
     lens_case: (g) => { g.add(box(0.5, 0.32, 0.4, '#3a4a6a', 0.16), box(0.52, 0.03, 0.42, '#c9a040', 0.33)); g.add(solid(new THREE.SphereGeometry(0.12, 12, 8).scale(1, 0.5, 1), '#cfe8f2', [0, 0.36, 0])); },
     keeper_supper: (g) => { g.add(cyl(0.2, 0.22, '#7a8a9a', 0.11), cyl(0.21, 0.03, '#5a6a7a', 0.23), solid(new THREE.TorusGeometry(0.07, 0.015, 6, 12), '#3a3a4a', [0, 0.27, 0]), box(0.44, 0.02, 0.06, '#c8423a', 0.15)); },

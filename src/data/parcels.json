@@ -980,5 +980,112 @@
   "special": "festival",
   "recipient": "halla_post",
   "note": "Mended just in time. The dragon dances off from the post office."
+ },
+ {
+  "id": "glogi_flask",
+  "name": "Flask of glögi",
+  "senders": [
+   "aino_baker",
+   "noora_barista"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "special": "festival",
+  "note": "Spiced and steaming, for the skaters' break.",
+  "startTemp": 1,
+  "driftSeconds": 50
+ },
+ {
+  "id": "race_skates",
+  "name": "Sharpened skates",
+  "senders": [
+   "ilmari_clock",
+   "juho_net"
+  ],
+  "size": "small",
+  "traits": [
+   "urgent"
+  ],
+  "model": "",
+  "weight": 2,
+  "special": "festival",
+  "note": "Needed on the ice before the noon race."
+ },
+ {
+  "id": "star_lantern",
+  "name": "Paper star lantern",
+  "senders": [
+   "kaisu_knit",
+   "marit_books"
+  ],
+  "size": "medium",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 3,
+  "special": "festival",
+  "note": "Seven points, every one of them crushable."
+ },
+ {
+  "id": "midwinter_ham",
+  "name": "Midwinter ham",
+  "senders": [
+   "aino_baker",
+   "old_bram"
+  ],
+  "size": "medium",
+  "traits": [
+   "heavy",
+   "hot"
+  ],
+  "model": "",
+  "weight": 2,
+  "special": "festival",
+  "note": "Baked all night. Mind the thin ice with this one.",
+  "startTemp": 1,
+  "driftSeconds": 70
+ },
+ {
+  "id": "ice_lantern",
+  "name": "Ice lantern",
+  "senders": [
+   "eino_fisher",
+   "old_bram"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile",
+   "cold"
+  ],
+  "model": "",
+  "weight": 2,
+  "special": "festival",
+  "note": "A candle in a bowl of ice. Keep it cold or it's just a puddle.",
+  "startTemp": 0,
+  "driftSeconds": 60
+ },
+ {
+  "id": "ice_swan",
+  "name": "Ice swan",
+  "senders": [
+   "veikko_carver"
+  ],
+  "size": "duo",
+  "traits": [
+   "fragile",
+   "cold"
+  ],
+  "model": "",
+  "weight": 1,
+  "special": "festival",
+  "recipient": "noora_barista",
+  "note": "Carved for the café window. Two pairs of careful hands.",
+  "startTemp": 0,
+  "driftSeconds": 90
  }
 ]

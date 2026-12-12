@@ -13,7 +13,7 @@
     { "level": 7, "rule": "festivals", "value": 1, "name": "Grand Festivals", "blurb": "Lighthouse Night joins the Festivals." },
     { "level": 8, "rule": "shopStamps", "value": 2, "name": "Thin stock", "blurb": "The shop shows 2 Stamps, not 3." },
     { "level": 9, "rule": "hardCards", "value": 1, "name": "Rough days", "blurb": "No gentle first day; tomorrow's cards are the hard ones." },
-    { "level": 10, "rule": "noDawn", "value": 1, "name": "Cold start", "blurb": "No Stamp pick at dawn." },
+    { "level": 10, "rule": "noDawn", "value": 1, "name": "Cold start", "blurb": "No Stamp pick at dawn. The Midwinter Ice Fair joins the Festivals." },
     { "level": 11, "rule": "damage", "value": 1.5, "name": "Butterfingers", "blurb": "Parcels take 50% more damage." },
     { "level": 12, "rule": "escape", "value": 2, "name": "Restless", "blurb": "Alive parcels wriggle free twice as often." },
     { "level": 13, "rule": "missCost", "value": 4, "name": "Hard to please", "blurb": "A missed target costs 4 Goodwill." },

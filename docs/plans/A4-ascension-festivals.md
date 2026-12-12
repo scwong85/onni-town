@@ -1,6 +1,6 @@
 # A4 plan: Ascension festivals I, the Lantern Festival
 
-12 Dec 2026. This is step 8 of the build order in `docs/research/gameplay-enrichment.md` ("A3 opens the Lantern Festival"). The owner asked me to go ahead, so these choices are my recommendations, built as written. The Ice Fair Festival (A10) is left for the next PR.
+12 Dec 2026. This is step 8 of the build order in `docs/research/gameplay-enrichment.md` ("A3 opens the Lantern Festival"). The owner asked me to go ahead, so these choices are my recommendations, built as written. The Midwinter Ice Fair (A10) followed in a second PR (see the end).
 
 ## What it is
 
@@ -47,3 +47,20 @@ Market days of both kinds (Midsummer and the Lantern Market or Festival) play th
 
 - **Vitest:** the pool at A2 and A3; the day's parcels are only the festival set, including the duo; the coat is owned only after a won Lantern Festival; the round-end reward names it; the shop never sells it.
 - **e2e:** a round forced to an A3 Lantern Festival day loads the crowd, the stalls and the festival mail.
+
+## PR 2: the Midwinter Ice Fair (A10)
+
+The same pattern on the Ice Fair set. All of it keys on `event: "ice_fair"` with snow:
+- the skating crowd;
+- the thin ice, which slows anyone carrying a heavy parcel.
+
+- **Parcels:** six festival-only parcels:
+  - a flask of glögi (hot);
+  - sharpened skates (urgent, due by the noon race);
+  - a paper star lantern (fragile);
+  - a Midwinter ham (heavy and hot, so the thin ice matters);
+  - an ice lantern (fragile and cold);
+  - the ice swan, a two-person parcel (fragile and cold) from Veikko to Noora's café.
+- **Target and bonus:** target 60, bonus +35. At A10 the bot reads 40–49% of the target, about where Lighthouse Night reads at A7.
+- **First win:** the **Midwinter bobble hat**, drawn on the beanie model.
+- **Rules line:** the A10 rule line names the new Festival.

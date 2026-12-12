@@ -62,6 +62,41 @@ describe('A4: the Lantern Festival', () => {
     // A second win names nothing new.
     expect(finishRound(won.save, finished()).reward.festivalCosmetic).toBeUndefined();
     // Other Festivals have no piece.
-    expect(cosmeticDefs.filter((c) => c.festival).map((c) => c.festival)).toEqual([FEST]);
+    expect(cosmeticDefs.filter((c) => c.festival).map((c) => c.festival).sort()).toEqual([FEST, 'midwinter'].sort());
+  });
+});
+
+describe('A4: the Midwinter Ice Fair', () => {
+  const mid = (seed = 11, o: Partial<RunState> = {}): RunState =>
+    ({ ...newRun(seed, { goodwill: true, slots: true }, 'wilma', [], [], 10), day: ROUND.days, festival: 'midwinter', ...o });
+
+  it('opens at A10', () => {
+    expect(festivalPool(9).map((f) => f.id)).not.toContain('midwinter');
+    expect(festivalPool(10).map((f) => f.id)).toContain('midwinter');
+  });
+
+  it('is an Ice Fair day: snow, skaters and thin ice, with only its own parcels and the ice swan', () => {
+    const own = new Set((getCard('midwinter') as FestivalDef).onlyParcels);
+    let swans = 0;
+    for (const seed of [1, 2, 3, 4]) {
+      const plan = planDay(roundPlanOptions(mid(seed)));
+      expect(plan.weather).toBe('snow');
+      expect(crowdDayOf(plan)).toBe('ice');
+      expect(envFor(plan).thinIce?.length).toBeGreaterThan(0);
+      expect(plan.parcels.every((p) => own.has(p.defId))).toBe(true);
+      swans += plan.parcels.filter((p) => p.defId === 'ice_swan').length;
+    }
+    expect(swans).toBeGreaterThanOrEqual(4);
+    for (const id of own) expect(getParcelDef(id).special).toBe('festival');
+  });
+
+  it('a first win earns the Midwinter bobble hat (drawn as the beanie)', () => {
+    const hat = festivalCosmetic('midwinter')!;
+    expect(hat.slot).toBe('hat');
+    expect(hat.model).toBe('hat_beanie');
+    const won = finishRound(freshSave(), finished({ festival: 'midwinter', ascension: 10 }));
+    expect(won.reward.festivalCosmetic).toBe(hat.id);
+    expect(owns(won.save, hat.id)).toBe(true);
+    expect(owns(won.save, 'coat_lantern')).toBe(false);
   });
 });
