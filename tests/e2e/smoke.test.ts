@@ -416,6 +416,8 @@ describe.skipIf(Boolean(process.env.CI))('M4 co-op: relay a hot soup across the 
     for (const page of [host, guest]) {
       expect(await page.textContent('#res-late')).toBe('0');
       expect(Number(await page.textContent('#res-stars'))).toBeGreaterThanOrEqual(4);
+      // Tips plan: the two-person sofa pays for its weight, and the results say so.
+      expect(await page.textContent('#res-tip-parts')).toContain('heavy mail');
     }
     await snap(guest, '17-results');
   }, 260_000);
