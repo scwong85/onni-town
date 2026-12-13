@@ -1,0 +1,83 @@
+# M25: The climb helps (plan for review)
+
+> **Status: plan only. Nothing is built until this is agreed.** Pacts (the opt-in difficulty board) are deliberately left out; see "Not in this milestone".
+
+Source: `docs/research/` design proposal on making the climb more fun and still achievable, checked against the data and `docs/balance/report.md`.
+
+## Why
+
+- Ascension A1–A15 is mostly numeric tax. Only A3, A7 and A10 add new content, and between A8 and A15 almost nothing *playable* is unlocked.
+- Bot read-out (typical player): Ronja 95% at A0 falls to 15% at A15, Bruno 80% to 25%. Kai, Wilma and Siri are at 0–25% even at A0, because the bots can't use Air Mail, drop-offs or pet errands. So we cannot yet tell whether high levels are fair.
+- Temperature is a tag with 6 Stamps, so its 5-Stamp synergy (Thermos) is out of reach.
+- All 30 combos are pairs; there is no "engine" payoff for a three-Stamp build.
+
+Goal: the climb keeps its challenge, but every stretch gives the player something new to play with, and a near-miss still pays.
+
+## Order of work (each step is its own PR, reviewed and merged before the next)
+
+### Step 1: R1, a bot that plays every courier
+
+The gating item. Without it no win-rate target means anything.
+
+- Teach `tests/balance/roundBot.ts` and `pacedBot.ts` the missing verbs: Kai's Air Mail and Long shots, Siri's drop-offs, Wilma's pet errands and formations, Bruno's Tower carry, Ronja's post slot.
+- Re-run `npm run balance`; commit the new `docs/balance/report.md`.
+- **Done when:** every courier's *typical* bot wins A0 within 10 points of the others, and the strong bot at A0 is above 90% for all five. If a courier cannot get there, that is a finding for the tuning list, not a reason to hide it.
+
+### Step 2: Temperature Stamps, role icons, trios (mostly data)
+
+- **8 temperature Stamps** so the tag reaches 5 comfortably: Hot Pocket, Ice Pack (common); Kettle Whistle, Frost Stamp (uncommon); Heat Exchange, Sunny Side, Fogbound Flask (rare); Perfect Brew (legendary, locked behind A5 with the others). Names and numbers are first drafts; each gets a test and a bot value-table check (`tests/balance/stamps-*.bal.ts`).
+- **Role icon on every Stamp** (Engine, Scaler, Multiplier, Safety, Utility): a `role` field in `stamps.json`, a small icon on the card and in the album. Display only; no rule change. The shop highlights roles your book lacks.
+- **6 trio combos**, one per courier plus Cold Chain (any courier). `combos` entries gain `needs` of length 3 (the loader already takes any length; add a test). Hints show in the album like pairs do.
+- No save change (combos are recorded by id).
+- **Done when:** the Stamp count, tag counts and combo list in `docs/HELP.md` regenerate cleanly; every new Stamp has a test; bots show no new Stamp above the outlier threshold in the value table.
+
+### Step 3: Courier legendaries and a catch-up ramp
+
+- **Five courier legendaries**, one per courier, locked behind A6 for that courier (shared legendaries stay at A5). Drafts: Postmaster General (Ronja), Hall of Fame Arm (Kai), Master of the Flock (Wilma), Immovable Object (Bruno), Eye of the Storm (Siri). Each needs a stat or two the sim already has, or one small new stat.
+- **A Keepsake at dawn from A8:** pick one of two at the start of each round. This is the catch-up: small, permanent for the round, costs no pages.
+- **Near-miss pays:** a Festival lost with at least 80% of the target gives half the post stamps and a one-line "what went wrong" (mail left at sunset, breakages, missed days).
+- **Pity:** after 3 lost rounds in a row at a level for a courier, the next round starts with a free Safety Stamp pick (Butterfingers Insurance and its kind).
+- **Difficulty preview** on the courier-select screen: the level's rules in one sentence each, expected Festival target, starting Goodwill.
+- **Save v17:** `lossStreak` per courier and level; migration adds zeros. No protocol change.
+- **Done when:** bots at A8–A15 show win rates moving toward the targets below *and* the legendaries are not the top outliers; the migration test passes.
+
+### Step 4: Rule conversions, one at a time
+
+Replace some pure-number levels with a rule that changes how you play. Each conversion is its own small PR with a bot check, so a bad one can be reverted alone.
+
+| Level | Today | Proposed |
+|---|---|---|
+| A6 | Hot/cold drift 25% faster | One weather shift per day, announced 30 s ahead |
+| A11 | Parcels take 50% more damage | Bumpy streets: sprinting there damages fragile parcels |
+| A12 | Alive parcels wriggle twice as often | A wriggled-free parcel runs for a rooftop or the canal edge (a short chase) |
+| A14 | Waiting mail costs double Goodwill | Mail turns "grumpy" after 120 s: tips less, pays a bonus if rescued |
+
+Smooth the A10 cliff in the same pass: A10 stays "no dawn pick" but the Keepsake pick from Step 3 softens it.
+
+## Targets (competent bot, after Step 1)
+
+| Level | Win rate |
+|---|---|
+| A1–A4 | 80–90% |
+| A5–A9 | 60–75% |
+| A10–A12 | 40–55% |
+| A13–A15 | 25–40% |
+
+These are goals to tune toward, not promises; Step 1 may move them.
+
+## Rules for every step (from CLAUDE.md)
+
+- Content in JSON; `src/sim` stays pure and deterministic; a save change gets a version bump and a migration; update `CHANGELOG.md`, `CREDITS.md` if assets are added, and regenerate `docs/HELP.md` (`python3 tools/gen_help.py`).
+- Each step ends with unit tests, the Playwright smoke and a deploy.
+
+## Not in this milestone (kept for later)
+
+- **Pacts** (opt-in difficulty board): excluded by decision. Revisit after Step 4 with real bot numbers.
+- Cross-courier **Duets**, **Town Council** meta perks, boss-style festival twists, Town Moments, daily seeds and co-op roles.
+- **R2 (The Skerries)** and **R3 (Fell Valley)** regions move after this milestone.
+
+## Open questions
+
+1. Should the dawn Keepsake pick start at A8 as drafted, or earlier (A5), to smooth the A5–A9 band?
+2. Courier legendaries at A6: one each now, with a second at A15 later?
+3. Is "3 losses in a row" the right pity threshold, or should it count per round regardless of streak?
