@@ -1,6 +1,6 @@
 # Onni town
 
-Browser-based 3D cozy delivery roguelite for 1–4 players. See `docs/DESIGN.md`.
+Browser-based 3D cozy delivery roguelite for 1–4 players. **New here? Read the guide: `docs/HELP.md`** (how to play, every rule, Stamp, combo and unlock, and how to develop the game). Original design: `docs/DESIGN.md`.
 
 ```
 npm install
@@ -8,6 +8,7 @@ npm run dev        # dev server
 npm run typecheck  # app + sim (sim has no DOM types)
 npm test           # Vitest unit tests
 npm run test:e2e   # Playwright smoke (needs `npx playwright install chromium`; set PW_CHROMIUM to use an existing binary)
+python3 tools/gen_help.py  # refresh the generated tables in docs/HELP.md after editing src/data/
 npm run build      # production build into dist/ (set VITE_BASE=/onni-town/ for Pages)
 ```
 

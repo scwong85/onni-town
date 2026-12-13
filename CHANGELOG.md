@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Docs: the guide (`docs/HELP.md`)
+- **One guide for players and developers:** what the game is, how to play, a round day by day, parcels and traits, the five couriers and ten subclasses, all 181 Stamps, synergies and 30 combos, the economy, Ascension A1–A15, every unlock condition, day cards, turf and festivals, pets, gear, cosmetics, townsfolk and quests, the album, badges, commissions and trophies, controls, co-op, saves, and a developer guide with a cookbook for adding content, the test and balance flow, the art pipeline and the roadmap.
+- **Generated tables:** `tools/gen_help.py` fills the catalogue sections (Stamps, combos, Ascension, day cards and so on) from `src/data/*.json` between marker comments, so they cannot drift from the game. `--check` fails when they are stale. README links to the guide.
+
 ## 2026-12-13 — UX: playful game fonts
 - **New fonts:** Lilita One, chunky and bold, for headings, buttons and numbers, and Nunito, rounded, for body text, the 3D name labels and the map. Most text used the system font before, which read as formal. Fredoka is removed. Both fonts are OFL-licensed Latin subsets from Fontsource (about 44 KB in all) and load up front, so canvas text uses them too. CREDITS updated.
 
