@@ -144,6 +144,10 @@ async function main() {
         const look = n.look as Outfit & { face?: Outfit['face'] };
         outfits.push({ o: { coat: look.coat, hair: look.hair, skin: look.skin, scarf: look.scarf ?? '#fff1dc', trim: '#fff6e6', hat: look.hat, extras: look.extras, height: look.height, build: look.build, face: look.face, hairStyle: look.hairStyle, figure: look.figure, skirt: look.skirt } });
       }
+    } else if (set === 'hats') {
+      const hats = ['cap', 'hat_cap', 'cap_back', 'hat_beanie', 'hat_beret', 'hat_sailor', 'hat_souwester', 'straw', 'hat_flower', 'goggles', 'chef', 'tophat', 'rainhat', 'headscarf', 'captain', 'bun', 'pigtails'];
+      const from = Number(q.get('from') ?? 0);
+      for (const h of hats.slice(from, from + 15)) outfits.push({ o: { ...outfitFor(id), hat: { id: h, colors: ['#5b8fc9', '#ffd166'] } } });
     } else {
       for (const c of courierDefs) for (const e of ['neutral', 'happy', 'oops', 'effort', 'sleepy'] as Expression[]) outfits.push({ o: outfitFor(c.id), e });
     }

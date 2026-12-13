@@ -70,6 +70,8 @@ export class Character {
       if (o.name.startsWith('Hair_') && o.name !== `Hair_${style}`) o.removeFromParent();
       if (o.name.startsWith('Extra_') && !extras.has(o.name.slice(6))) o.removeFromParent();
     }
+    // The doll's upright strand would poke through a hat; small headwear leaves it.
+    if (outfit.hat && !['goggles', 'hat_flower', 'pigtails', 'bun'].includes(outfit.hat.id)) model.getObjectByName('Ahoge')?.removeFromParent();
     const skin = outfit.skin ?? '#ffd9c0', hair = outfit.hair ?? '#4a3b5c';
     const overrides: Record<string, string> = {};
     if (outfit.coat) overrides.coat = outfit.coat;
@@ -87,7 +89,7 @@ export class Character {
     this.group.add(body);
     model.traverse((o) => {
       if (!(o as THREE.Mesh).isMesh || o.userData.hull) return;
-      if (/^Hair_[a-z]+__hair/.test(o.name)) o.userData.sheen = 1;
+      if (/^(Hair_[a-z]+|Ahoge)__hair/.test(o.name)) o.userData.sheen = 1;
       // Too small for a line (laces, clasps, buttons, the letter): no hull triangles.
       if (/__(lace|bag_metal|metal|paper)$/.test(o.name)) for (const h of o.children.filter((c) => c.userData.hull)) h.removeFromParent();
     });

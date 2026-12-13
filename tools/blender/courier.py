@@ -7,7 +7,7 @@ knitted scarf.
 
 Node contract with character.ts and animator.ts (do not rename): root (body, bag), Head, ArmL, ArmR, FootL, FootR (the
 feet hang off the model root, not off `root`), ScarfTail, Umbrella. Under Head there is one node per hair style
-(Hair_<style>: character.ts keeps the one asked for and drops the rest) and the face extras (Extra_beard,
+(Hair_<style>: character.ts keeps the one asked for and drops the rest; Hair_default's Ahoge goes under a hat) and the face extras (Extra_beard,
 Extra_moustache). Meshes are joined per (node, material) and named `<node>__<material>`; the game recolours by
 material name, so names are the contract too:
 
@@ -396,7 +396,8 @@ def style_default(b, node, hm, hl, tie):
     """The doll's own hair (Ronja, and any courier without a style): the bob, an ahoge and a hair clip."""
     style_bob(b, node, hm, hl, tie)
     pts = [hair_pt(10, 80, 1.04), Vector((0.06, 0.62, 0.05)), Vector((0.15, 0.68, 0.12)), Vector((0.2, 0.64, 0.17))]
-    b.sweep(pts, lambda t: 0.035 * (1 - t) + 0.002, hl, node, flat=0.4, normal=lambda p: (0, 0, 1), name='ahoge')
+    ahoge = b.empty('Ahoge', (0, 0, 0), node)  # its own node: character.ts drops it under a hat
+    b.sweep(pts, lambda t: 0.035 * (1 - t) + 0.002, hl, ahoge, flat=0.4, normal=lambda p: (0, 0, 1), name='ahoge')
     clip = hair_pt(38, 40, 1.13)
     b.rbox((0.12, 0.035, 0.03), tuple(clip), mat('metal', '#c9b27a'), node, n=3, rot=(-30, 20, 28), name='clip')
 
@@ -775,6 +776,8 @@ def tri_report():
     hair = {}
     base = 0
     for parent, name, n in rows:
+        if parent == 'Ahoge':
+            parent = 'Hair_default'
         if parent.startswith('Hair_') or parent.startswith('Extra_'):
             hair[parent] = hair.get(parent, 0) + n
         else:
