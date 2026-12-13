@@ -1,0 +1,7 @@
+
+typical bot, 12 rounds a cell
+ronja  none  A5  42%  626c  A6  42%  625c
+bruno  none  A5   8%  418c  A6   8%  417c
+siri   none  A5  17%  302c  A6  17%  302c
+wilma  none  A5  50%  738c  A6  42%  738c
+kai    none  A5   8%  362c  A6   8%  361c
