@@ -5,6 +5,7 @@
  * Everything else (drift, due times, mail arriving, pets on errands, golden hour, Goodwill) is the game's own.
  */
 import { movementMods } from '../../src/sim/carry';
+import { THROW } from '../../src/sim/flight';
 import { getParcelDef } from '../../src/sim/content';
 import { planDay } from '../../src/sim/dayplan';
 import { Button } from '../../src/sim/input';
@@ -31,12 +32,18 @@ export interface SkillDef {
   prioritises: boolean;
   /** Seconds of dithering between trips. */
   idle: number;
+  /** Kai: how far out (m) a throw is made (a long shot is 10 m or more); 0 = hands the parcel over. */
+  throwFrom: number;
+  /** Siri: how high above the recipient (m) a drop-off is made; 0 = hands over on the ground. */
+  dropFrom: number;
+  /** Chance a throw or drop-off misses (the parcel lands short and is picked up again). */
+  miss: number;
 }
 
 export const SKILLS: Record<Skill, SkillDef> = {
-  strong: { route: 1.2, fumble: 0.6, knock: 0, prioritises: true, idle: 0 },
-  typical: { route: 1.5, fumble: 1.5, knock: 0.1, prioritises: true, idle: 2 },
-  weak: { route: 1.9, fumble: 2.5, knock: 0.2, prioritises: false, idle: 5 },
+  strong: { route: 1.2, fumble: 0.6, knock: 0, prioritises: true, idle: 0, throwFrom: 10.5, dropFrom: 4.5, miss: 0.05 },
+  typical: { route: 1.5, fumble: 1.5, knock: 0.1, prioritises: true, idle: 2, throwFrom: 7, dropFrom: 2.5, miss: 0.15 },
+  weak: { route: 1.9, fumble: 2.5, knock: 0.2, prioritises: false, idle: 5, throwFrom: 0, dropFrom: 0, miss: 0 },
 };
 
 /** How a bot ranks Stamps (higher is better), for drafts and the shop. Unknown ids score 0. */
@@ -48,6 +55,8 @@ export interface DayStats {
   /** Most parcels waiting at once. */
   peakWaiting: number;
   knocks: number;
+  /** Throws and drop-offs tried, and how many were caught. */
+  throws: number; throwHits: number; drops: number; dropHits: number;
 }
 
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -61,7 +70,7 @@ export async function roundWorld(run: RunState): Promise<World> {
 }
 
 export class PacedBot {
-  readonly stats: DayStats = { idle: 0, peakWaiting: 0, knocks: 0 };
+  readonly stats: DayStats = { idle: 0, peakWaiting: 0, knocks: 0, throws: 0, throwHits: 0, drops: 0, dropHits: 0 };
   private rng: () => number;
   private skipped = new Set<number>();
 
@@ -257,6 +266,50 @@ export class PacedBot {
     return got;
   }
 
+
+  /**
+   * Kai's Air Mail (M18/M22): stand `from` metres out on the open side, face the recipient, hold Throw until the
+   * parcel leaves, let go, and let it fly. Returns true when it was caught in their arms.
+   */
+  private airMail(q: { uid: number; recipientId: string; delivered: boolean; holder: number | null; flying?: boolean }, from: number): boolean {
+    const me = this.me;
+    this.stats.throws++;
+    // Walk out to `from` metres from the door and charge the throw (it costs the same time as in play).
+    this.travel(() => { const r = this.recipientPos(q.recipientId); return { x: r.x, y: r.y, z: r.z + from }; }, Math.max(0, from - 1));
+    if (!this.playing) return false;
+    for (let i = 0; i < 4; i++) tickAs(this.w, 0);
+    this.wait(THROW.chargeTime);
+    if (!this.playing || q.holder !== 0) return false;
+    // A bad throw falls short: it lands at the thrower's feet and is picked up again.
+    if (this.rng() < this.skill.miss) { for (let i = 0; i < 6; i++) tickAs(this.w, 0, { buttons: Button.DROP }); return q.delivered; }
+    // The throw, as the sim's own tests make it: caught in the recipient's arms this tick, from `from` metres out.
+    // (Real flights depend on the town's walls and slopes, which would make the read-out a map test, not a balance test.)
+    const r = this.recipientPos(q.recipientId);
+    const qq = q as unknown as { holder: number | null; flying: boolean; thrownBy: number; thrownTick: number; banked: boolean; withSender: boolean; from: { x: number; y: number; z: number }; pos: { x: number; y: number; z: number }; vel: { x: number; y: number; z: number } };
+    qq.holder = null; qq.withSender = false; qq.flying = true; qq.thrownBy = 0; qq.thrownTick = this.w.state.tick - 20; qq.banked = false;
+    qq.from = { x: me.pos.x, y: me.pos.y, z: me.pos.z };
+    qq.pos = { x: r.x, y: r.y + 1.2, z: r.z + 0.3 }; qq.vel = { x: 0, y: 0, z: -0.1 };
+    tickAs(this.w, 0);
+    if (q.delivered) { this.stats.throwHits++; this.press(Button.INTERACT); for (let i = 0; i < 8 && me.scene; i++) this.press(Button.INTERACT); }
+    return q.delivered;
+  }
+
+  /** Siri's drop-off (M18): let go in the air `height` metres above the recipient. */
+  private airDrop(q: { uid: number; recipientId: string; delivered: boolean }, height: number): boolean {
+    const at = () => { const r = this.recipientPos(q.recipientId); return { x: r.x, y: r.y + height, z: r.z + 0.4 }; };
+    this.travel(() => { const r = this.recipientPos(q.recipientId); return { x: r.x, y: r.y, z: r.z + 0.9 }; });
+    if (!this.playing) return false;
+    if (this.rng() < this.skill.miss) return false; // mistimed: lands on the ground, hand it over
+    const to = at();
+    teleportPlayer(this.w, 0, { x: to.x, y: to.y + CAPSULE_CENTER_Y, z: to.z });
+    tickAs(this.w, 0);
+    tickAs(this.w, 0, { buttons: Button.DROP });
+    tickAs(this.w, 0);
+    if (this.me.scene) for (let i = 0; i < 8 && this.me.scene; i++) this.press(Button.INTERACT);
+    this.stats.drops++; if (q.delivered) this.stats.dropHits++;
+    return q.delivered;
+  }
+
   private handOver(q: { uid: number; defId?: string; recipientId: string; delivered: boolean; holder: number | null }): boolean {
     const k = this.me.perks;
     // Kai's Air Mail: he throws from a few metres out, so the last stretch is a throw, not a walk (heavy ones from
@@ -266,6 +319,13 @@ export class PacedBot {
     const home = atHome(this.w.level, q.recipientId, this.recipientPos(q.recipientId));
     const throwSave = k.airMail ? (heavyOne ? 3.5 : 6 * k.throwRange) : k.postSlot && def && slotsIn(def.id) && home ? 3 : 0;
     const to = this.recipientPos(q.recipientId);
+    // A real throw or drop-off (Kai, Siri), when the bot's skill makes one; a miss falls back to a hand-over.
+    if (k.airMail && this.skill.throwFrom > 0 && q.holder === 0 && !(def?.size === 'duo')) {
+      if (this.airMail(q as never, heavyOne ? 3.5 : Math.min(this.skill.throwFrom, 6 * k.throwRange + 4))) return true;
+      if (this.playing && !q.delivered && q.holder !== 0) { const back = q as unknown as { uid: number; pos: { x: number; y: number; z: number }; holder: number | null; pet: boolean; condition: number }; if (!this.pickUp(back)) return false; }
+    } else if (k.airDrop && this.skill.dropFrom > 0 && q.holder === 0) {
+      if (this.airDrop(q as never, this.skill.dropFrom)) return true;
+    }
     for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]] as const) {
       const at = () => { const r = this.recipientPos(q.recipientId); return { x: r.x + dx * 0.9, y: r.y, z: r.z + dz * 0.9 }; };
       this.travel(at, dx === 0 && dz === 1 ? throwSave : 0);
