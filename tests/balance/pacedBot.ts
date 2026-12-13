@@ -102,7 +102,8 @@ export class PacedBot {
   private press(bit: number): void { tickAs(this.w, 0, { buttons: bit }); tickAs(this.w, 0); }
 
   private pickDrafts(): void {
-    if (!this.picks) return;
+    // Picks off (the Stamp table): an open draft stops a round day's clock, so leave each one with Skip.
+    if (!this.picks) { for (let guard = 0; guard < 4 && this.me.drafts.length; guard++) this.press(Button.SKIP); return; }
     for (let guard = 0; guard < 4 && this.me.drafts.length; guard++) {
       const offers = this.me.drafts[0]!.offers;
       // M23b read-out: BAL_SUBCLASS=a|b converts to that subclass when offered; none stays a generalist.
