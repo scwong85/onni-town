@@ -262,7 +262,7 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 .bcard.uncommon { border-top-color:var(--rar-uncommon); } .bcard.rare { border-top-color:var(--rar-rare); } .bcard.legendary { border-top-color:var(--rar-legendary, #d9a400); }
 .bcard.own { background:var(--courier-soft,#fbe1e6); } .bcard.styled { border-left:5px solid var(--style); }
 .bcard.dormant { opacity:.6; filter:grayscale(.6); } .bcard .art-btn { flex:none; }
-.bc-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; font-size:12px; } .bc-name { font-size:14px; } .bc-n { font-weight:700; color:var(--accent-ink); } .bc-dupe { font-size:12px; }
+.bc-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; font-size:12px; } .bc-name { font-size:14px; } .bc-n { font-weight:700; color:var(--accent-ink); } .bc-dupe { font-size:12px; } .gap-note { margin:3px 0 0; font-size:12px; font-weight:700; color:#2e7d57; } .stamp:has(.gap-note) { box-shadow:0 0 0 2px #7fcf9f; }
 .bc-meta { font-size:11px; } .bc-blurb { font-size:12px; } .bc-asleep { font-size:11px; font-weight:700; }
 .bcard .bc-remove { align-self:flex-start; margin-top:3px; opacity:.75; } .bcard:hover .bc-remove, .bcard:focus-within .bc-remove, .bcard .bc-remove.pad-focus { opacity:1; }
 .sc-card, .sc-gen { margin:4px 0 8px; } .sc-top { display:flex; gap:10px; align-items:center; } .sc-top p { margin:2px 0; font-size:12px; }

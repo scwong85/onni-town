@@ -116,4 +116,5 @@ These are goals to tune toward, not promises; Step 1 may move them.
 - Step 2: done (8 temperature Stamps, role badges, 6 trios); value check shows no outliers.
 - Step 3: done except the A15 second legendary and the bot read-out reaching the targets: Kai and Siri still 0% at A0 with the typical bot (`docs/balance/couriers-m25-step3.txt`).
 - Step 4: A6 converted (weather shifts; typical bot A5 vs A6 unchanged within noise, `docs/balance/couriers-m25-a6.txt`). A11 (bumpy streets), A12 (runaways) and A14 (grumpy mail) converted too; see CHANGELOG.
+- Done after step 4: the A15 second courier legendaries (save v18) and the shop's role-gap highlight.
 - Open: what to do about Kai and Siri's income (a tip multiplier for throws and drops, more parcels per day, a courier-specific coin Stamp), the A15 legendaries, the shop highlight for missing roles.

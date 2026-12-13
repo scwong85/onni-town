@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 — Second courier legendaries at A15 and the shop's gap highlight (M25 finish, save v18)
+- **Five more courier legendaries** (Stamp count 203, 15 legendaries): Platinum Post (Ronja: +2 coins a delivery, due mail +1 Warmth), Quickdraw Legend (Kai: throws charge 50% faster, long shots +50%), Shepherd's Crown (Wilma: pet errands +50%, tips +10%), Mountain Mover (Bruno: stack tips, one more breakage ignored, tips +10%), Cloud Strider (Siri: drop-offs and dives +50%). They open at A15 (`locks.courier_legendary2`, only in their courier's pool), each with its own glyph. First-draft numbers: the bots do not pick unknown legendaries, so they are not measured yet.
+- **Save v18:** a courier already at A15 opens them (`levelUnlocks`, same as the v17 migration).
+- **Shop highlight:** an offer that plays a role your book lacks (Engine, Scaler, Multiplier or Safety; Utility never counts; judged once the book has 3 Stamps) shows "Fills a gap: no Safety Stamp in your book yet" and a green edge, in the shop, the dawn picks and the in-day draft (`gapNote`, `missingRoles`).
+
 ## 2026-12-13 — A6 weather shifts (M25 step 4, first rule conversion) and two fixes
 - **A6 "Fickle weather" is now a rule, not a number.** Instead of "hot and cold parcels drift 25% faster" all day, each round day has one weather shift at a seeded time (25-70% of the day): a **Heat wave** (cold parcels warm 2x as fast) or a **Cold snap** (hot parcels cool 2x as fast) for 40 s. A banner warns 30 s ahead, so you can plan. `RoundDay.weatherShift` replaces `driftMul`; the shifts are happenings in `surprises.json` (`shift: true`), planned by `planShift`, kept out of the ordinary happening draw so older seeds still plan the same. No save change.
 - **A11 Bumpy streets** (was "parcels take 50% more damage"): running fast (over 1.15x your walking pace, so Siri's and Ronja's momentum, Coffee) on Old Town or Fog Point cobbles shakes a fragile parcel in your hands, 0.03 condition a second; a toast warns you. Walking and sturdy boots are safe. Districts carry a `bumpy` flag in `regions.json` (`isBumpy`). `RoundDay.bumpy` replaces `damageMul`.
