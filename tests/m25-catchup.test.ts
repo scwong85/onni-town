@@ -54,7 +54,7 @@ describe('M25 save v17', () => {
   it('v16 saves migrate: couriers at A6 open their legendaries', () => {
     const v16 = { ...freshSave(), version: 16, meta: { ...freshSave().meta, couriers: { kai: { ascension: 6, bestScore: 1, wins: 6, rounds: 6, festivalsWon: 6 } } } };
     const m = migrate(JSON.parse(JSON.stringify(v16)));
-    expect(m.version).toBe(17);
+    expect(m.version).toBe(18);
     expect(m.meta.stampsUnlocked).toContain('hall_of_fame_arm');
     expect(m.meta.couriers.kai!.lossStreak).toBeUndefined();
   });

@@ -239,6 +239,6 @@ describe('M19b: Veikko\'s workbench and the chain letter', () => {
       expect(d.keepsake).toBeFalsy();
       expect(d.rarity).not.toBe('legendary');
     }
-    expect(stampDefs.filter((d) => d.rarity === 'legendary')).toHaveLength(10);
+    expect(stampDefs.filter((d) => d.rarity === 'legendary')).toHaveLength(15);
   });
 });

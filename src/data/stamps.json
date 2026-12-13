@@ -4744,6 +4744,141 @@
       "art": {
         "glyph": "eye_of_the_storm"
       }
+    },
+    {
+      "id": "platinum_post",
+      "name": "Platinum Post",
+      "blurb": "Every delivery tips 2 coins more, and due mail +1 Warmth.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "flatTip",
+          "op": "add",
+          "value": 2
+        },
+        {
+          "stat": "dueWarmth",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "style": "b",
+      "courier": "ronja",
+      "art": {
+        "glyph": "platinum_post"
+      },
+      "role": "scaler"
+    },
+    {
+      "id": "quickdraw_legend",
+      "name": "Quickdraw Legend",
+      "blurb": "Throws charge 50% faster, and long shots tip 50% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chargeRate",
+          "op": "mul",
+          "value": 1.5
+        },
+        {
+          "stat": "longShot",
+          "op": "add",
+          "value": 0.5
+        }
+      ],
+      "style": "b",
+      "courier": "kai",
+      "art": {
+        "glyph": "quickdraw_legend"
+      },
+      "role": "scaler"
+    },
+    {
+      "id": "shepherds_crown",
+      "name": "Shepherd's Crown",
+      "blurb": "Pet errands tip 50% more, and all tips 10% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "errandTip",
+          "op": "add",
+          "value": 0.5
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.1
+        }
+      ],
+      "style": "b",
+      "courier": "wilma",
+      "art": {
+        "glyph": "shepherds_crown"
+      },
+      "role": "scaler"
+    },
+    {
+      "id": "mountain_mover",
+      "name": "Mountain Mover",
+      "blurb": "A stack tips more, one more breakage ignored, tips 10% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "forklift",
+          "op": "add",
+          "value": 0.15
+        },
+        {
+          "stat": "shield",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.1
+        }
+      ],
+      "style": "a",
+      "courier": "bruno",
+      "art": {
+        "glyph": "mountain_mover"
+      },
+      "role": "scaler"
+    },
+    {
+      "id": "cloud_strider",
+      "name": "Cloud Strider",
+      "blurb": "Drop-offs and dives tip 50% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "skyMail",
+          "op": "add",
+          "value": 0.5
+        },
+        {
+          "stat": "diveTip",
+          "op": "add",
+          "value": 0.5
+        }
+      ],
+      "style": "b",
+      "courier": "siri",
+      "art": {
+        "glyph": "cloud_strider"
+      },
+      "role": "scaler"
     }
   ],
   "synergies": [
@@ -5863,6 +5998,13 @@
       "master_of_the_flock",
       "immovable_object",
       "eye_of_the_storm"
+    ],
+    "courier_legendary2": [
+      "platinum_post",
+      "quickdraw_legend",
+      "shepherds_crown",
+      "mountain_mover",
+      "cloud_strider"
     ]
   },
   "styles": [
