@@ -204,7 +204,7 @@ describe('M19b: Veikko\'s workbench and the chain letter', () => {
     expect(upgradable('tailwind')).toBe(true);
     expect(upgradable('tailwind+')).toBe(false);
     const c = comboDefs[0]!;
-    expect(combosIn([`${c.needs[0]}+`, c.needs[1]])).toContainEqual(c);
+    expect(combosIn([`${c.needs[0]!}+`, c.needs[1]!])).toContainEqual(c);
     const run = runAs('ronja', { day: 3, stamps: ['tailwind', 'quick_step'], coins: 100, event: { id: 'workbench', done: false } });
     expect(answerEvent(run, 'upgrade', 'tailwind')).toBe(true);
     expect(run.stamps).toEqual(['tailwind+', 'quick_step']);
@@ -239,6 +239,6 @@ describe('M19b: Veikko\'s workbench and the chain letter', () => {
       expect(d.keepsake).toBeFalsy();
       expect(d.rarity).not.toBe('legendary');
     }
-    expect(stampDefs.filter((d) => d.rarity === 'legendary')).toHaveLength(4);
+    expect(stampDefs.filter((d) => d.rarity === 'legendary')).toHaveLength(5);
   });
 });

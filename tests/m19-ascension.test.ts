@@ -230,9 +230,9 @@ describe('M19a: masteries, tier-2 sets and combos', () => {
     expect(comboDefs.length).toBeGreaterThanOrEqual(10);
     for (const c of comboDefs) for (const id of c.needs) expect(getStampDef(id)).toBeTruthy();
     const c = comboDefs.find((x) => x.id === 'pigeon_post')!;
-    expect(combosIn([c.needs[0]])).toEqual([]);
+    expect(combosIn([c.needs[0]!])).toEqual([]);
     expect(combosIn([...c.needs])).toContainEqual(c);
-    expect(perksFor([...c.needs]).homing).toBeGreaterThan(perksFor([c.needs[0], c.needs[0]]).homing);
+    expect(perksFor([...c.needs]).homing).toBeGreaterThan(perksFor([c.needs[0]!, c.needs[0]!]).homing);
     const end = finishRound(freshSave(), { ...at(0), ended: 'holiday', stamps: [...c.needs] });
     expect(end.reward.combos).toContain('pigeon_post');
     expect(end.save.meta.combos).toContain('pigeon_post');

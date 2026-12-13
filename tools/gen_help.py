@@ -57,6 +57,8 @@ def stamp_rows(items):
             notes.append(f"needs the {s['requires']} skill")
         if s.get("needs"):
             notes.append(f"works with {s['needs']}")
+        if s.get("role"):
+            notes.insert(0, f"role: {s['role']}")
         u = unlock_note(s)
         if u:
             notes.append(u)

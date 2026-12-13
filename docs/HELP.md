@@ -44,7 +44,7 @@ The pillars:
 
 - **Cozy, not stressful.** No game-over screen that punishes you: a lost round simply ends, and a *Relaxed* mode removes the Goodwill pressure.
 - **Delivery is physical.** You really carry, throw, glide, sled and drop parcels. Fragile, heavy, hot, cold, urgent, secret and alive parcels each change how you move.
-- **Builds matter.** Five couriers, ten subclasses, 185 Stamps and 30 combos make every round different.
+- **Builds matter.** Five couriers, ten subclasses, 193 Stamps and 36 combos make every round different.
 - **Co-op is the same game.** Solo is the host code with zero guests; there is one code path.
 
 ## 2. How to play
@@ -209,7 +209,7 @@ Hybrid set (2 Stamps of each style): **Freerunner** — Momentum tops out 20% fa
 ## 6. Stamps, synergies and combos
 
 <!-- BEGIN:counts -->
-185 Stamps (78 common, 53 uncommon, 50 rare, 4 legendary), 13 synergies (tag sets and courier sets), 30 combos, 10 subclasses.
+193 Stamps (80 common, 55 uncommon, 53 rare, 5 legendary), 13 synergies (tag sets and courier sets), 36 combos, 10 subclasses.
 <!-- END:counts -->
 
 **Rarity**: common, uncommon, rare and legendary. Legendaries are locked until Ascension 5 and show up with a chance of 1 in 15.
@@ -281,191 +281,205 @@ A combo triggers when you own *all* its Stamps. Hints show in the album before y
 | Jet | Second Dash + Slipstream | Second Dash + Slipstream: the gale dash is 25% faster again, and goes further with it. | Two Stamps for dashing through the sky. |
 | Flying Hand-off | Long Jump + Slide-by | Long Jump + Slide-by: a delivery made in the middle of a long jump gets +1 star. | Two Stamps for handing over without touching the ground. |
 | Flow State | Cornering + Steady Pace | Cornering + Steady Pace: the power slide lasts 50% longer, and momentum never drops below half while you hold a direction. | Two Stamps for a run that never stops. |
+| Rush Hour | Rounds + Quick Sort + Encore | Rounds + Quick Sort + Encore: the chain timer is 5 s longer and tips 5% more. | Three Stamps for a chain that never rests. |
+| Perfect Arc | Fastball + Steady Aim + Long Ball | Fastball + Steady Aim + Long Ball: throw 10% further and tip 5% more. | A strong arm, a steady one, and a long one. |
+| Well Trained | Good Boy + Long Leash + Recall Whistle | Good Boy + Long Leash + Recall Whistle: pets trot 15% faster. | Three lessons for a good dog. |
+| Spirit Level | Low Centre + Balancing Act + Steady | Low Centre + Balancing Act + Steady: a stack sways 20% less. | Three ways to keep the pile straight. |
+| Jet Stream | Kite String + Slipstream + Featherfall | Kite String + Slipstream + Featherfall: glide 10% faster and fall 10% slower. | Three Stamps for staying aloft. |
+| Cold Chain | Thermos Lining + Hot Pocket + Ice Pack | Thermos Lining + Hot Pocket + Ice Pack: hot and cold parcels drift 20% slower, and handed over still warm they give +1 Warmth. | Keep it hot. Keep it cold. Keep it moving. |
 <!-- END:combos -->
 
 ### Every Stamp
 
 <!-- BEGIN:stamps -->
-### Shared Stamps (26)
+### Shared Stamps (34)
 
 Any courier can take these.
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Doorstep Manner | common | social | Hand over from a little further away (+40%). |  |
-| Early Bird | common | social | Deliveries in the first 30 s of the day give double Warmth. |  |
-| Errand Runner | common | social | +4 Warmth for each favour you finish, and favours come more often. |  |
-| Fine Print | common | temperature | Parcels with a due time give +1 Warmth when on time. |  |
-| Good Neighbour | common | social | +15 coins for each favour you finish on a round day. |  |
-| Gossip | common | social | Everyone waiting for mail today shows a tag, near or far. |  |
-| Lucky Penny | common | social | +1 coin on every delivery. |  |
-| Overarm | common | throw | Throw 20% further. |  |
-| Quick Step | common | movement | Walk 12% faster. |  |
-| Strong Arms | common | carry | Heavy and two-person parcels slow you 25% less. |  |
-| Tailwind | common | movement | Glide about 30% further. | needs the glide skill |
-| Thermos Lining | common | temperature, carry | Hot and cold parcels drift 50% slower. |  |
-| Thick Soles | common | movement, carry | Walk 6% faster; heavy parcels slow you 10% less. |  |
-| Bigger Book | uncommon | social | One more slot in your Stamp book. |  |
-| Butterfingers Insurance | uncommon | carry | Your first breakage of the day is ignored. |  |
-| Night Owl | uncommon | social | Golden hour pays ×2.5 instead of ×2. |  |
-| Postal Pigeon | uncommon | throw, social | Throw 40% further and catch from further away. |  |
-| Spring Heels | uncommon | movement | Jump 15% higher. |  |
-| Pen Pal | rare | social | The shop also offers Stamps of one other courier (chosen by the round's seed). | locked: reach Ascension 8 |
-| Sled Season | rare | movement | The kick-sled is fast on any surface, not only snow. | needs the sled skill |
-| Sweet Talk | rare | social | 0-star deliveries count as 1 star. |  |
-| Union Card | rare | social | The shop offers every courier's Stamps. | locked: reach Ascension 8 |
-| Air Mail (for all) | legendary | throw | Kai's signature for anyone: a parcel thrown into its recipient's arms is delivered. | locked: reach Ascension 5 |
-| Chain Letter | legendary | carry | Each link of a chain makes parcels 10% lighter (up to 50%). | locked: reach Ascension 5 |
-| Midas Post | legendary | social | Every 40 coins of tips in a day also pays 1 Goodwill. | locked: reach Ascension 5 |
-| Overtime | legendary | movement | Sunset waits while your chain lasts (up to 30 s). | locked: reach Ascension 5 |
+| Doorstep Manner | common | social | Hand over from a little further away (+40%). | role: utility |
+| Early Bird | common | social | Deliveries in the first 30 s of the day give double Warmth. | role: scaler |
+| Errand Runner | common | social | +4 Warmth for each favour you finish, and favours come more often. | role: multiplier |
+| Fine Print | common | temperature | Parcels with a due time give +1 Warmth when on time. | role: multiplier |
+| Good Neighbour | common | social | +15 coins for each favour you finish on a round day. | role: scaler |
+| Gossip | common | social | Everyone waiting for mail today shows a tag, near or far. | role: utility |
+| Hot Pocket | common | temperature | A hot or cold parcel handed over still warm tips 25% more. | role: scaler |
+| Ice Pack | common | temperature | Hot and cold parcels drift 25% slower. | role: safety |
+| Lucky Penny | common | social | +1 coin on every delivery. | role: scaler |
+| Overarm | common | throw | Throw 20% further. | role: utility |
+| Quick Step | common | movement | Walk 12% faster. | role: utility |
+| Strong Arms | common | carry | Heavy and two-person parcels slow you 25% less. | role: safety |
+| Tailwind | common | movement | Glide about 30% further. | role: utility; needs the glide skill |
+| Thermos Lining | common | temperature, carry | Hot and cold parcels drift 50% slower. | role: safety |
+| Thick Soles | common | movement, carry | Walk 6% faster; heavy parcels slow you 10% less. | role: safety |
+| Bigger Book | uncommon | social | One more slot in your Stamp book. | role: utility |
+| Butterfingers Insurance | uncommon | carry | Your first breakage of the day is ignored. | role: safety |
+| Frost Stamp | uncommon | temperature | A hot or cold parcel handed over still warm tips 50% more. | role: scaler |
+| Kettle Whistle | uncommon | temperature | A hot or cold parcel handed over still warm gives +1 Warmth. | role: multiplier |
+| Night Owl | uncommon | social | Golden hour pays ×2.5 instead of ×2. | role: scaler |
+| Postal Pigeon | uncommon | throw, social | Throw 40% further and catch from further away. | role: utility |
+| Spring Heels | uncommon | movement | Jump 15% higher. | role: utility |
+| Fogbound Flask | rare | temperature | Hot and cold parcels drift 40% slower. | role: safety |
+| Heat Exchange | rare | temperature | Hot and cold parcels drift 25% slower, and handed over still warm they tip 30% more. | role: scaler |
+| Pen Pal | rare | social | The shop also offers Stamps of one other courier (chosen by the round's seed). | role: multiplier; locked: reach Ascension 8 |
+| Sled Season | rare | movement | The kick-sled is fast on any surface, not only snow. | role: utility; needs the sled skill |
+| Sunny Side | rare | temperature | Hot and cold parcels drift 15% slower, and handed over still warm they give +1 Warmth. | role: multiplier |
+| Sweet Talk | rare | social | 0-star deliveries count as 1 star. | role: scaler |
+| Union Card | rare | social | The shop offers every courier's Stamps. | role: multiplier; locked: reach Ascension 8 |
+| Air Mail (for all) | legendary | throw | Kai's signature for anyone: a parcel thrown into its recipient's arms is delivered. | role: utility; locked: reach Ascension 5 |
+| Chain Letter | legendary | carry | Each link of a chain makes parcels 10% lighter (up to 50%). | role: engine; locked: reach Ascension 5 |
+| Midas Post | legendary | social | Every 40 coins of tips in a day also pays 1 Goodwill. | role: scaler; locked: reach Ascension 5 |
+| Overtime | legendary | movement | Sunset waits while your chain lasts (up to 30 s). | role: engine; locked: reach Ascension 5 |
+| Perfect Brew | legendary | temperature | A hot or cold parcel handed over still warm gives +2 Warmth and tips 75% more. | role: scaler; locked: reach Ascension 5 |
 
 ### Ronja the Postie (25)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Hand-off | common | social | A delivery within 3 s of picking it up gets +1 star. | Rush style |
-| Pigeonholes | common | carry | Your satchel holds one more, and your Stamp book has one more page. | Postbag style; needs the satchel skill |
-| Postcode | common | social | A Route all in one district: its last parcel gets +1 star more. | Postbag style; works with route |
-| Rounds | common | social | The chain timer is 10 s longer. | Rush style |
-| Stopwatch | common | social | Beating a due time by 30 s or more gives +1 Warmth. | Rush style |
-| Bulk Rate | uncommon | carry, social | Tips +8% for every parcel you are carrying when you deliver. | Postbag style |
-| Envelope Folding | uncommon | carry | Medium parcels fit in the satchel too. | Postbag style; needs the satchel skill |
-| Express Bag | uncommon | carry, movement | Your chain timer is 5 s longer for each parcel in your satchel. | Rush style; needs the satchel skill |
-| Letterbox Spree | uncommon | throw | Post slots reach 6 m. | Postbag style; works with postSlot |
-| Make Way | uncommon | movement | While you carry an Express parcel, walkers step aside for you. | Rush style; works with express |
-| Momentum | uncommon | movement | Walk 3% faster for each link of your chain. No cap. | Rush style |
-| Quick Sort | uncommon | carry | Picking up a parcel refreshes your chain timer. | Rush style |
-| Registered Post | uncommon | carry | Your first two breakages of the day are ignored, and fragile parcels take 30% less damage. | Postbag style |
-| Round Robin | uncommon | carry | Delivering from the satchel gives +1 Warmth. | Postbag style; needs the satchel skill |
-| Rush Slot | uncommon | throw | Mail through a letterbox is always on time. | Rush style |
-| Second Wind | uncommon | social | Once a day, a chain that has just run out still holds for 4 s more. | Rush style |
-| Signature Required | uncommon | social | Every three 3-star deliveries heal 1 Goodwill. | Postbag style |
-| Sorting Office | uncommon | carry | Taking a parcel from a sender takes all their waiting parcels too, as far as your hands and satchel allow. | Postbag style; works with route |
-| Encore | rare | social | At chain ×2.0, every delivery adds 5 s of daylight. | Rush style |
-| First Class Rush | rare | carry | Gold and black seals ride in the priority pouch too, and a seal delivered from it gets +1 star. | Rush style |
-| Gold Standard | rare | social | Each 3-star delivery raises today's tips by 2%. No cap. | Rush style; locked: win a round as Ronja |
-| Photo Finish | rare | social | An Express delivery in its last 5 s gets +2 stars more. | Rush style; works with express |
-| Rain or Shine | rare | movement | While a Route is open, wind never pushes you and ice never slips. | Postbag style; works with route |
-| Special Delivery | rare | social | Your 3rd, 6th and 9th links pay double tips. | Rush style; locked: win a round as Ronja |
-| The Round | rare | carry | While your satchel is full, each street-run delivery gives +2 Warmth more. | Postbag style; locked: win a round as Ronja |
+| Hand-off | common | social | A delivery within 3 s of picking it up gets +1 star. | role: engine; Rush style |
+| Pigeonholes | common | carry | Your satchel holds one more, and your Stamp book has one more page. | role: utility; Postbag style; needs the satchel skill |
+| Postcode | common | social | A Route all in one district: its last parcel gets +1 star more. | role: utility; Postbag style; works with route |
+| Rounds | common | social | The chain timer is 10 s longer. | role: engine; Rush style |
+| Stopwatch | common | social | Beating a due time by 30 s or more gives +1 Warmth. | role: multiplier; Rush style |
+| Bulk Rate | uncommon | carry, social | Tips +8% for every parcel you are carrying when you deliver. | role: scaler; Postbag style |
+| Envelope Folding | uncommon | carry | Medium parcels fit in the satchel too. | role: scaler; Postbag style; needs the satchel skill |
+| Express Bag | uncommon | carry, movement | Your chain timer is 5 s longer for each parcel in your satchel. | role: engine; Rush style; needs the satchel skill |
+| Letterbox Spree | uncommon | throw | Post slots reach 6 m. | role: utility; Postbag style; works with postSlot |
+| Make Way | uncommon | movement | While you carry an Express parcel, walkers step aside for you. | role: utility; Rush style; works with express |
+| Momentum | uncommon | movement | Walk 3% faster for each link of your chain. No cap. | role: engine; Rush style |
+| Quick Sort | uncommon | carry | Picking up a parcel refreshes your chain timer. | role: engine; Rush style |
+| Registered Post | uncommon | carry | Your first two breakages of the day are ignored, and fragile parcels take 30% less damage. | role: safety; Postbag style |
+| Round Robin | uncommon | carry | Delivering from the satchel gives +1 Warmth. | role: multiplier; Postbag style; needs the satchel skill |
+| Rush Slot | uncommon | throw | Mail through a letterbox is always on time. | role: utility; Rush style |
+| Second Wind | uncommon | social | Once a day, a chain that has just run out still holds for 4 s more. | role: engine; Rush style |
+| Signature Required | uncommon | social | Every three 3-star deliveries heal 1 Goodwill. | role: utility; Postbag style |
+| Sorting Office | uncommon | carry | Taking a parcel from a sender takes all their waiting parcels too, as far as your hands and satchel allow. | role: utility; Postbag style; works with route |
+| Encore | rare | social | At chain ×2.0, every delivery adds 5 s of daylight. | role: engine; Rush style |
+| First Class Rush | rare | carry | Gold and black seals ride in the priority pouch too, and a seal delivered from it gets +1 star. | role: safety; Rush style |
+| Gold Standard | rare | social | Each 3-star delivery raises today's tips by 2%. No cap. | role: scaler; Rush style; locked: win a round as Ronja |
+| Photo Finish | rare | social | An Express delivery in its last 5 s gets +2 stars more. | role: scaler; Rush style; works with express |
+| Rain or Shine | rare | movement | While a Route is open, wind never pushes you and ice never slips. | role: safety; Postbag style; works with route |
+| Special Delivery | rare | social | Your 3rd, 6th and 9th links pay double tips. | role: scaler; Rush style; locked: win a round as Ronja |
+| The Round | rare | carry | While your satchel is full, each street-run delivery gives +2 Warmth more. | role: engine; Postbag style; locked: win a round as Ronja |
 
 ### Kai the Pitcher (21)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Catcher's Mitt | common | throw | Catch from 40% further; a catch keeps your chain going. | Strongarm style |
-| Fastball | common | throw | Throw 25% further. | Sharpshooter style |
-| No-look Pass | common | throw | Juggle: the automatic throw also finds recipients behind you. | Strongarm style; works with airMail |
-| Pitching Rhythm | common | social | The chain timer is 10 s longer. | Strongarm style |
-| Quick Release | common | throw | Throws charge 40% faster. | Strongarm style |
-| Shot Put | common | throw | Heavy parcels go 60% further and charge at the normal speed. | Strongarm style; works with airMail |
-| Soft Hands | common | throw, carry | Fragile parcels you throw take no damage when they land. | Strongarm style |
-| Steady Aim | common | throw | A full charge thrown while standing still goes 10% further. | Sharpshooter style; works with airMail |
-| Bank Shot | uncommon | throw | Your throws bounce once off a wall and can still be Air Mail. A banked Air Mail tips +50%. | Sharpshooter style; works with airMail |
-| Bullseye | uncommon | throw | Air Mail from 8 m or more gets +1 star. | Sharpshooter style; works with airMail |
-| Curveball | uncommon | throw | Your throws bend gently toward their recipient. | Sharpshooter style |
-| Hot Hands | uncommon | throw | A catch keeps your throw streak going. | Strongarm style; works with airMail |
-| Juggler | uncommon | throw | A throw within 1.5 s of your last one needs no charging. | Strongarm style; works with airMail |
-| Long Ball | uncommon | throw | Long shots pay +50% tips. | Sharpshooter style; works with airMail |
-| Rapid Fire | uncommon | throw | Each Air Mail within 4 s of the last tips 10% more, up to +50%. | Strongarm style; works with airMail |
-| Trick Shot | uncommon | throw, movement | A parcel thrown while you are in the air pays double tips. | Sharpshooter style; works with airMail |
-| Crow's Nest | rare | throw | Air Mail thrown from 3 m or more above its recipient gets +1 star and +1 Warmth. | Sharpshooter style; works with airMail |
-| Heave-Ho | rare | throw | Carry two-person parcels alone and throw them a short way. Heavy and two-person Air Mail gives +2 Warmth. | Strongarm style; works with airMail; locked: win a round as Kai |
-| Homing Mail | rare | throw | Your throws steer hard toward their recipient. | Sharpshooter style |
-| Pitch Perfect | rare | throw, social | Recipients catch your Air Mail from 60% further away. | Sharpshooter style; works with airMail; locked: win a round as Kai |
-| Quarterback | rare | throw | A teammate who catches your throw gets +1 star when they hand it over. | Strongarm style; works with airMail |
+| Catcher's Mitt | common | throw | Catch from 40% further; a catch keeps your chain going. | role: engine; Strongarm style |
+| Fastball | common | throw | Throw 25% further. | role: utility; Sharpshooter style |
+| No-look Pass | common | throw | Juggle: the automatic throw also finds recipients behind you. | role: utility; Strongarm style; works with airMail |
+| Pitching Rhythm | common | social | The chain timer is 10 s longer. | role: engine; Strongarm style |
+| Quick Release | common | throw | Throws charge 40% faster. | role: utility; Strongarm style |
+| Shot Put | common | throw | Heavy parcels go 60% further and charge at the normal speed. | role: utility; Strongarm style; works with airMail |
+| Soft Hands | common | throw, carry | Fragile parcels you throw take no damage when they land. | role: safety; Strongarm style |
+| Steady Aim | common | throw | A full charge thrown while standing still goes 10% further. | role: utility; Sharpshooter style; works with airMail |
+| Bank Shot | uncommon | throw | Your throws bounce once off a wall and can still be Air Mail. A banked Air Mail tips +50%. | role: utility; Sharpshooter style; works with airMail |
+| Bullseye | uncommon | throw | Air Mail from 8 m or more gets +1 star. | role: multiplier; Sharpshooter style; works with airMail |
+| Curveball | uncommon | throw | Your throws bend gently toward their recipient. | role: utility; Sharpshooter style |
+| Hot Hands | uncommon | throw | A catch keeps your throw streak going. | role: engine; Strongarm style; works with airMail |
+| Juggler | uncommon | throw | A throw within 1.5 s of your last one needs no charging. | role: engine; Strongarm style; works with airMail |
+| Long Ball | uncommon | throw | Long shots pay +50% tips. | role: utility; Sharpshooter style; works with airMail |
+| Rapid Fire | uncommon | throw | Each Air Mail within 4 s of the last tips 10% more, up to +50%. | role: engine; Strongarm style; works with airMail |
+| Trick Shot | uncommon | throw, movement | A parcel thrown while you are in the air pays double tips. | role: utility; Sharpshooter style; works with airMail |
+| Crow's Nest | rare | throw | Air Mail thrown from 3 m or more above its recipient gets +1 star and +1 Warmth. | role: multiplier; Sharpshooter style; works with airMail |
+| Heave-Ho | rare | throw | Carry two-person parcels alone and throw them a short way. Heavy and two-person Air Mail gives +2 Warmth. | role: utility; Strongarm style; works with airMail; locked: win a round as Kai |
+| Homing Mail | rare | throw | Your throws steer hard toward their recipient. | role: utility; Sharpshooter style |
+| Pitch Perfect | rare | throw, social | Recipients catch your Air Mail from 60% further away. | role: utility; Sharpshooter style; works with airMail; locked: win a round as Kai |
+| Quarterback | rare | throw | A teammate who catches your throw gets +1 star when they hand it over. | role: utility; Strongarm style; works with airMail |
 
 ### Wilma the Shepherd (25)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Adoption Day | common | social | Pets in the shop cost 40% less. | Dispatcher style |
-| Flock | common | social | Pets at heel do their jobs 50% better. | Shepherd style; works with petJobs |
-| Good Boy | common | social | Pets trot 30% faster. | Dispatcher style |
-| Kennel Club | common | carry | While 2 or more of your pets are out, they trot 20% faster. | Dispatcher style; works with dispatch |
-| Long Leash | common | throw | Your pets catch thrown parcels from 50% further away. | Dispatcher style |
-| Pack Walk | common | social | The chain timer is 10 s longer. | Shepherd style |
-| Recall Whistle | common | movement | Pets run home from an errand 50% faster. | Dispatcher style; works with petSend |
-| Toss to the Lead | common | carry | Your lead pet hands over what it carries as it walks past the recipient (a Shepherd: +1 Warmth when it does). | Shepherd style |
-| Whistle Stop | common | social | Parcels your pets deliver on their own tip +25%. | Dispatcher style; works with petSend |
-| Wide Berth | common | carry | Fan formation spreads out to 4 m on each side. | Shepherd style; works with formation |
-| Woolly Socks | common | movement | Walk 8% faster. | Shepherd style |
-| Bellwether | uncommon | carry | Heavy parcels no longer slow you down (with the seal at heel). | Shepherd style |
-| Herding | uncommon | carry | Your pets fetch loose parcels lying near you. | Shepherd style |
-| Kennel | uncommon | social | One more pet comes along. | Shepherd style |
-| Lost Lamb | uncommon | carry | Mail on a pet's back is never late: the herd brings it home. | Shepherd style |
-| Night Shift | uncommon | carry | Sunset waits up to 10 s while one of your pets is still out. | Dispatcher style; works with petSend |
-| Pack Leader | uncommon | carry | Every pet carries one more. | Shepherd style |
-| Relay | uncommon | carry | A pet on its way home picks up a parcel waiting within 2.5 m of its path and brings it to you. | Dispatcher style; works with petSend |
-| Treat Pouch | uncommon | social | Deliveries by your pets get +1 star. | Dispatcher style; works with petSend |
-| Courier Dogs | rare | social, movement | Your chain does not run down while a pet is out on an errand. | Dispatcher style; works with petSend |
-| Head Office | rare | carry | Every 5 errands your pets finish today heal 1 Goodwill. | Dispatcher style; works with dispatch |
-| Kind Words | rare | social | +1 Warmth on every delivery while 3 or more pets are with you. | Shepherd style; works with petSend |
-| Pied Piper | rare | social | A pet's hand-over gets +1 Warmth for each townsperson walking within 5 m of you (up to 3). | Shepherd style; works with herdHandOver |
-| Sheepdog Trials | rare | social, movement | Your pets' own deliveries count as links of your chain. | Dispatcher style; works with petSend; locked: win a round as Wilma |
-| Shepherd’s Crook | rare | social | Every pet at heel does its job as well as the lead. | Shepherd style; locked: win a round as Wilma |
+| Adoption Day | common | social | Pets in the shop cost 40% less. | role: utility; Dispatcher style |
+| Flock | common | social | Pets at heel do their jobs 50% better. | role: utility; Shepherd style; works with petJobs |
+| Good Boy | common | social | Pets trot 30% faster. | role: utility; Dispatcher style |
+| Kennel Club | common | carry | While 2 or more of your pets are out, they trot 20% faster. | role: utility; Dispatcher style; works with dispatch |
+| Long Leash | common | throw | Your pets catch thrown parcels from 50% further away. | role: utility; Dispatcher style |
+| Pack Walk | common | social | The chain timer is 10 s longer. | role: engine; Shepherd style |
+| Recall Whistle | common | movement | Pets run home from an errand 50% faster. | role: utility; Dispatcher style; works with petSend |
+| Toss to the Lead | common | carry | Your lead pet hands over what it carries as it walks past the recipient (a Shepherd: +1 Warmth when it does). | role: utility; Shepherd style |
+| Whistle Stop | common | social | Parcels your pets deliver on their own tip +25%. | role: scaler; Dispatcher style; works with petSend |
+| Wide Berth | common | carry | Fan formation spreads out to 4 m on each side. | role: utility; Shepherd style; works with formation |
+| Woolly Socks | common | movement | Walk 8% faster. | role: utility; Shepherd style |
+| Bellwether | uncommon | carry | Heavy parcels no longer slow you down (with the seal at heel). | role: utility; Shepherd style |
+| Herding | uncommon | carry | Your pets fetch loose parcels lying near you. | role: utility; Shepherd style |
+| Kennel | uncommon | social | One more pet comes along. | role: utility; Shepherd style |
+| Lost Lamb | uncommon | carry | Mail on a pet's back is never late: the herd brings it home. | role: utility; Shepherd style |
+| Night Shift | uncommon | carry | Sunset waits up to 10 s while one of your pets is still out. | role: utility; Dispatcher style; works with petSend |
+| Pack Leader | uncommon | carry | Every pet carries one more. | role: utility; Shepherd style |
+| Relay | uncommon | carry | A pet on its way home picks up a parcel waiting within 2.5 m of its path and brings it to you. | role: engine; Dispatcher style; works with petSend |
+| Treat Pouch | uncommon | social | Deliveries by your pets get +1 star. | role: utility; Dispatcher style; works with petSend |
+| Courier Dogs | rare | social, movement | Your chain does not run down while a pet is out on an errand. | role: engine; Dispatcher style; works with petSend |
+| Head Office | rare | carry | Every 5 errands your pets finish today heal 1 Goodwill. | role: utility; Dispatcher style; works with dispatch |
+| Kind Words | rare | social | +1 Warmth on every delivery while 3 or more pets are with you. | role: multiplier; Shepherd style; works with petSend |
+| Pied Piper | rare | social | A pet's hand-over gets +1 Warmth for each townsperson walking within 5 m of you (up to 3). | role: utility; Shepherd style; works with herdHandOver |
+| Sheepdog Trials | rare | social, movement | Your pets' own deliveries count as links of your chain. | role: engine; Dispatcher style; works with petSend; locked: win a round as Wilma |
+| Shepherd’s Crook | rare | social | Every pet at heel does its job as well as the lead. | role: utility; Shepherd style; locked: win a round as Wilma |
 
 ### Bruno the Hauler (25)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Balancing Act | common | carry | A tall stack sways half as much. | Tower style; works with stack |
-| Battering Ram | common | movement | Your barge charge builds in 1 s. | Bulldozer style; works with bargeTime |
-| Deadlift | common | carry, movement | Walk 12% faster while carrying something. | Tower style |
-| Iron Grip | common | carry | Fragile parcels take 40% less damage. | Bulldozer style |
-| Long Haul | common | social | The chain timer is 10 s longer. | Bulldozer style |
-| Low Centre | common | carry | Landings and steps sway your stack half as much. | Tower style; works with balance |
-| Shoulder Charge | common | movement | Walk straight through crowds. | Bulldozer style |
-| Steamroller | common | movement | Your Ram reaches 9 m. | Bulldozer style; works with ram |
-| Sturdy Boots | common | carry, movement | Hard landings never damage what you carry. | Bulldozer style |
-| Top Off | common | throw | With a stack, Throw sends its top parcel (up to 3 m). Landed by the recipient's letterbox while they're home, it is delivered. | Tower style; works with stack |
-| Warm Hands | common | temperature, carry | Hot and cold parcels drift 40% slower. | Bulldozer style |
-| Big Mail Bonus | uncommon | carry, social | Large, heavy and two-person parcels tip ×2. | Bulldozer style |
-| Clear the Way | uncommon | movement | Crates, stalls and barriers you barge through stay down for the rest of the day. | Bulldozer style; works with bargeTime |
-| Crate Stacker | uncommon | carry | Heavy and large parcels count twice for a steady stack's tip. | Tower style; works with balance |
-| Dumbwaiter | uncommon | carry | Walk past the recipient of your stack's top parcel and it is handed over, without stopping. | Tower style; works with stack |
-| Over the Top | uncommon | throw | Heaves reach 6 m. | Bulldozer style; works with heave |
-| Road Works | uncommon | movement, social | Whatever a Ram breaks leaves a speed strip: anyone on it walks 20% faster for 30 s. | Bulldozer style; works with ram |
-| Steady | uncommon | carry | Dropping the stack sets it down neatly, with no damage. | Tower style; works with stack |
-| Taller Tower | uncommon | carry | +1 parcel on your stack. No cap. | Tower style; works with stack |
-| Forklift | rare | carry | Tips +10% for each parcel on your stack when you deliver. | Tower style; works with stack |
-| Juggernaut | rare | movement | Your Ram goes through garden fences and hedges too. | Bulldozer style; works with ram |
-| Leaning Tower | rare | carry | Steady your stack from red back to green and your next delivery gives +1 Warmth. | Tower style; works with balance |
-| Removals Van | rare | carry, social | Two-person parcels give +2 Warmth. | Bulldozer style; works with duoSolo; locked: win a round as Bruno |
-| Skyscraper | rare | carry | Your stack has no limit, and mail delivered off a stack taller than 4 gives +1 Warmth. | Tower style; works with stack |
-| Wrecking Ball | rare | movement | At full barge charge, heavy and two-person parcels get +1 star. A delivery within 10 s of breaking through something gives +2 Warmth. | Bulldozer style; works with bargeTime; locked: win a round as Bruno |
+| Balancing Act | common | carry | A tall stack sways half as much. | role: safety; Tower style; works with stack |
+| Battering Ram | common | movement | Your barge charge builds in 1 s. | role: utility; Bulldozer style; works with bargeTime |
+| Deadlift | common | carry, movement | Walk 12% faster while carrying something. | role: utility; Tower style |
+| Iron Grip | common | carry | Fragile parcels take 40% less damage. | role: safety; Bulldozer style |
+| Long Haul | common | social | The chain timer is 10 s longer. | role: engine; Bulldozer style |
+| Low Centre | common | carry | Landings and steps sway your stack half as much. | role: safety; Tower style; works with balance |
+| Shoulder Charge | common | movement | Walk straight through crowds. | role: utility; Bulldozer style |
+| Steamroller | common | movement | Your Ram reaches 9 m. | role: utility; Bulldozer style; works with ram |
+| Sturdy Boots | common | carry, movement | Hard landings never damage what you carry. | role: safety; Bulldozer style |
+| Top Off | common | throw | With a stack, Throw sends its top parcel (up to 3 m). Landed by the recipient's letterbox while they're home, it is delivered. | role: multiplier; Tower style; works with stack |
+| Warm Hands | common | temperature, carry | Hot and cold parcels drift 40% slower. | role: safety; Bulldozer style |
+| Big Mail Bonus | uncommon | carry, social | Large, heavy and two-person parcels tip ×2. | role: utility; Bulldozer style |
+| Clear the Way | uncommon | movement | Crates, stalls and barriers you barge through stay down for the rest of the day. | role: utility; Bulldozer style; works with bargeTime |
+| Crate Stacker | uncommon | carry | Heavy and large parcels count twice for a steady stack's tip. | role: utility; Tower style; works with balance |
+| Dumbwaiter | uncommon | carry | Walk past the recipient of your stack's top parcel and it is handed over, without stopping. | role: utility; Tower style; works with stack |
+| Over the Top | uncommon | throw | Heaves reach 6 m. | role: utility; Bulldozer style; works with heave |
+| Road Works | uncommon | movement, social | Whatever a Ram breaks leaves a speed strip: anyone on it walks 20% faster for 30 s. | role: utility; Bulldozer style; works with ram |
+| Steady | uncommon | carry | Dropping the stack sets it down neatly, with no damage. | role: safety; Tower style; works with stack |
+| Taller Tower | uncommon | carry | +1 parcel on your stack. No cap. | role: utility; Tower style; works with stack |
+| Forklift | rare | carry | Tips +10% for each parcel on your stack when you deliver. | role: utility; Tower style; works with stack |
+| Juggernaut | rare | movement | Your Ram goes through garden fences and hedges too. | role: utility; Bulldozer style; works with ram |
+| Leaning Tower | rare | carry | Steady your stack from red back to green and your next delivery gives +1 Warmth. | role: multiplier; Tower style; works with balance |
+| Removals Van | rare | carry, social | Two-person parcels give +2 Warmth. | role: safety; Bulldozer style; works with duoSolo; locked: win a round as Bruno |
+| Skyscraper | rare | carry | Your stack has no limit, and mail delivered off a stack taller than 4 gives +1 Warmth. | role: multiplier; Tower style; works with stack |
+| Wrecking Ball | rare | movement | At full barge charge, heavy and two-person parcels get +1 star. A delivery within 10 s of breaking through something gives +2 Warmth. | role: multiplier; Bulldozer style; works with bargeTime; locked: win a round as Bruno |
 
 ### Siri the Skyrunner (27)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Cornering | common | movement | A hard turn only drops your momentum to three quarters. | Sprinter style; works with stride |
-| Featherfall | common | movement, carry | Hard landings never damage what you carry. | Sky Courier style |
-| Flight Plan | common | social | The chain timer is 10 s longer. | Sky Courier style |
-| High Dive | common | movement, social | A drop-off from 4 m or more above gets +1 star. | Sky Courier style; works with airDrop |
-| Hurdler | common | movement | Bumping into things or slowing down doesn't empty your momentum: only a stop or a hard turn does. | Sprinter style; works with stride |
-| Kite String | common | movement | Glide 20% faster. | Sky Courier style; needs the glide skill |
-| Running Start | common | movement | Momentum: run on without a stop or a hard turn and you speed up, to +40% after 3 s. At full momentum, a drop-off reaches 4 m and tips +25%. | Sprinter style |
-| Slipstream | common | movement | The gale dash goes 25% further. | Sky Courier style; works with canDash |
-| Spikes | common | movement | Run 10% faster. | Sprinter style |
-| Steady Pace | common | movement | Stopping keeps half your momentum, ready for the next run. | Sprinter style; works with stride |
-| Thermals | common | movement | Gliding over a rooftop lifts you gently. | Sky Courier style; works with canGlide |
-| Cloud Nine | uncommon | movement | One more jump in the air. | Sky Courier style; works with canAirJump |
-| Dive | uncommon | movement | Hold Sled in the air to dive. A drop-off made in a dive tips +50%. | Sky Courier style |
-| Dive Bomb | uncommon | throw | A drop throw from 6 m or more above its recipient gets +1 star. | Sky Courier style; works with dropThrow |
-| Flying Start | uncommon | movement | A gale dash on the ground fills your momentum. | Sprinter style; works with stride |
-| Hot Potato | uncommon | temperature, movement | Hot and cold parcels don't drift while you move fast. | Sprinter style |
-| Hot Streak | uncommon | social | Deliveries made at full momentum tip +40%. | Sprinter style; works with stride |
-| Long Jump | uncommon | movement | A jump at full momentum goes 50% further and keeps its speed. | Sprinter style; works with stride |
-| Second Dash | uncommon | movement | Two gale dashes per jump. | Sky Courier style; works with canDash |
-| Sky Mail | uncommon | social | Drop-offs tip +50%. | Sky Courier style; works with airDrop |
-| Slide-by | uncommon | social | At full momentum, hand over what you carry just by running past its recipient. | Sprinter style; works with stride |
-| Updraft | uncommon | movement | Every delivery launches you into the air. | Sky Courier style; works with canAirJump |
-| Express Lane | rare | movement, temperature | A delivery made in the air is always on time. | Sky Courier style; works with airDrop |
-| Never Land | rare | movement | Your chain doesn't run down while you are in the air. | Sky Courier style |
-| Pacer | rare | movement | Your chain doesn't run down while you run at full momentum. | Sprinter style; works with stride |
-| Second Gear | rare | movement | Momentum goes past full, to +80% speed; a running drop at that speed gets +1 star. | Sprinter style; works with stride; locked: win a round as Siri |
-| Tailspin | rare | movement | A wall kick gives you the gale dash back. | Sky Courier style; works with canAirJump; locked: win a round as Siri |
+| Cornering | common | movement | A hard turn only drops your momentum to three quarters. | role: utility; Sprinter style; works with stride |
+| Featherfall | common | movement, carry | Hard landings never damage what you carry. | role: safety; Sky Courier style |
+| Flight Plan | common | social | The chain timer is 10 s longer. | role: engine; Sky Courier style |
+| High Dive | common | movement, social | A drop-off from 4 m or more above gets +1 star. | role: multiplier; Sky Courier style; works with airDrop |
+| Hurdler | common | movement | Bumping into things or slowing down doesn't empty your momentum: only a stop or a hard turn does. | role: utility; Sprinter style; works with stride |
+| Kite String | common | movement | Glide 20% faster. | role: utility; Sky Courier style; needs the glide skill |
+| Running Start | common | movement | Momentum: run on without a stop or a hard turn and you speed up, to +40% after 3 s. At full momentum, a drop-off reaches 4 m and tips +25%. | role: engine; Sprinter style |
+| Slipstream | common | movement | The gale dash goes 25% further. | role: utility; Sky Courier style; works with canDash |
+| Spikes | common | movement | Run 10% faster. | role: utility; Sprinter style |
+| Steady Pace | common | movement | Stopping keeps half your momentum, ready for the next run. | role: utility; Sprinter style; works with stride |
+| Thermals | common | movement | Gliding over a rooftop lifts you gently. | role: utility; Sky Courier style; works with canGlide |
+| Cloud Nine | uncommon | movement | One more jump in the air. | role: utility; Sky Courier style; works with canAirJump |
+| Dive | uncommon | movement | Hold Sled in the air to dive. A drop-off made in a dive tips +50%. | role: scaler; Sky Courier style |
+| Dive Bomb | uncommon | throw | A drop throw from 6 m or more above its recipient gets +1 star. | role: utility; Sky Courier style; works with dropThrow |
+| Flying Start | uncommon | movement | A gale dash on the ground fills your momentum. | role: utility; Sprinter style; works with stride |
+| Hot Potato | uncommon | temperature, movement | Hot and cold parcels don't drift while you move fast. | role: safety; Sprinter style |
+| Hot Streak | uncommon | social | Deliveries made at full momentum tip +40%. | role: scaler; Sprinter style; works with stride |
+| Long Jump | uncommon | movement | A jump at full momentum goes 50% further and keeps its speed. | role: utility; Sprinter style; works with stride |
+| Second Dash | uncommon | movement | Two gale dashes per jump. | role: utility; Sky Courier style; works with canDash |
+| Sky Mail | uncommon | social | Drop-offs tip +50%. | role: utility; Sky Courier style; works with airDrop |
+| Slide-by | uncommon | social | At full momentum, hand over what you carry just by running past its recipient. | role: utility; Sprinter style; works with stride |
+| Updraft | uncommon | movement | Every delivery launches you into the air. | role: utility; Sky Courier style; works with canAirJump |
+| Express Lane | rare | movement, temperature | A delivery made in the air is always on time. | role: safety; Sky Courier style; works with airDrop |
+| Never Land | rare | movement | Your chain doesn't run down while you are in the air. | role: engine; Sky Courier style |
+| Pacer | rare | movement | Your chain doesn't run down while you run at full momentum. | role: engine; Sprinter style; works with stride |
+| Second Gear | rare | movement | Momentum goes past full, to +80% speed; a running drop at that speed gets +1 star. | role: engine; Sprinter style; works with stride; locked: win a round as Siri |
+| Tailspin | rare | movement | A wall kick gives you the gale dash back. | role: utility; Sky Courier style; works with canAirJump; locked: win a round as Siri |
 
 ### Keepsakes (10)
 
@@ -473,16 +487,16 @@ Found, not bought. They cost no book pages.
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Brass Bell | rare |  | The chain waits 2 s longer. |  |
-| Grandfather's Watch | rare |  | Golden hour is 30 s longer. |  |
-| Lucky Horseshoe | rare |  | The first breakage each day does no harm. |  |
-| Old Satchel Strap | rare |  | The satchel holds one more. | needs the satchel skill |
-| Piggy Bank | rare |  | +10 coins at each dawn. |  |
-| Pocket Compass | rare |  | Every waiting parcel shows on the map. |  |
-| Postmaster's Cap | rare |  | +2 Goodwill at the start of the Festival. |  |
-| Seal Ring | rare |  | Gold and black seals are due 30 s later. |  |
-| Thermos Flask | rare |  | The parcel in your hands doesn't cool or warm. |  |
-| Wishbone | rare |  | The first reroll in each shop is free. |  |
+| Brass Bell | rare |  | The chain waits 2 s longer. | role: engine |
+| Grandfather's Watch | rare |  | Golden hour is 30 s longer. | role: scaler |
+| Lucky Horseshoe | rare |  | The first breakage each day does no harm. | role: safety |
+| Old Satchel Strap | rare |  | The satchel holds one more. | role: utility; needs the satchel skill |
+| Piggy Bank | rare |  | +10 coins at each dawn. | role: scaler |
+| Pocket Compass | rare |  | Every waiting parcel shows on the map. | role: utility |
+| Postmaster's Cap | rare |  | +2 Goodwill at the start of the Festival. | role: multiplier |
+| Seal Ring | rare |  | Gold and black seals are due 30 s later. | role: safety |
+| Thermos Flask | rare |  | The parcel in your hands doesn't cool or warm. | role: safety |
+| Wishbone | rare |  | The first reroll in each shop is free. | role: utility |
 
 ### Heart Stamps (7)
 
@@ -490,13 +504,13 @@ Friendship rewards from the townsfolk.
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Aino's Buns | rare | movement | Walk 8% faster and jump 5% higher. | locked: any round finished |
-| Beacon | rare | social, throw | Everyone waiting for mail shows a tag, and you catch from further away. | locked: any round finished |
-| Clockwork | rare | temperature | Hot and cold parcels drift 30% slower. | locked: any round finished |
-| Express Franking | rare | throw | Throw 25% further and catch from a little further away. | locked: any round finished |
-| Green Thumb | rare | social | Tips +15%. | locked: any round finished |
-| Sea Legs | rare | carry | Two breakages of the day are ignored. | locked: any round finished |
-| Wax On | rare | movement | Glide 15% faster. | needs the glide skill |
+| Aino's Buns | rare | movement | Walk 8% faster and jump 5% higher. | role: utility; locked: any round finished |
+| Beacon | rare | social, throw | Everyone waiting for mail shows a tag, and you catch from further away. | role: utility; locked: any round finished |
+| Clockwork | rare | temperature | Hot and cold parcels drift 30% slower. | role: safety; locked: any round finished |
+| Express Franking | rare | throw | Throw 25% further and catch from a little further away. | role: utility; locked: any round finished |
+| Green Thumb | rare | social | Tips +15%. | role: scaler; locked: any round finished |
+| Sea Legs | rare | carry | Two breakages of the day are ignored. | role: safety; locked: any round finished |
+| Wax On | rare | movement | Glide 15% faster. | role: utility; needs the glide skill |
 
 ### Skill Stamps (4)
 
@@ -504,10 +518,10 @@ Teach a movement skill. Other Stamps may need one.
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Double Jump | common |  | Jump again in the air, and kick off walls. |  |
-| Gale Dash | common |  | C / RB: a burst of speed, and ride wind gusts. |  |
-| Kick-sled | common |  | Hold Shift / LT to sled downhill and on snow. |  |
-| Umbrella Glide | common |  | Hold Jump in the air to glide. |  |
+| Double Jump | common |  | Jump again in the air, and kick off walls. | role: utility |
+| Gale Dash | common |  | C / RB: a burst of speed, and ride wind gusts. | role: utility |
+| Kick-sled | common |  | Hold Shift / LT to sled downhill and on snow. | role: utility |
+| Umbrella Glide | common |  | Hold Jump in the air to glide. | role: utility |
 
 ### Innate and subclass Stamps (15)
 
