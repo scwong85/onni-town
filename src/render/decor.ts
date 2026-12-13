@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import decor from '../data/decor.json';
 import town from '../data/town.json';
 import fogpoint from '../data/regions/fogpoint.json';
+import { regionAt } from '../sim/level';
 import dressingData from '../data/dressing.json';
 import { bakeParts, recolorTints, type Tint } from './bake';
 import type { Assets } from './assets';
@@ -20,8 +21,6 @@ type Part = (g: THREE.Group) => void;
 
 const items = decor.items as Item[];
 const kerbs = decor.kerbs as [number, number, number][];
-/** The coast road belongs to Fog Point's streamed region: its decor shows only while the region is built. */
-const FOG_Z = -110;
 
 // ---- tiny builders (y is up from the ground)
 let target: THREE.Group;
@@ -218,7 +217,7 @@ export interface Decor {
   info(): { kinds: Record<string, number>; kerbs: number; lamps: number; drawn: number };
 }
 
-export function createDecor(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { shadows: boolean }): Decor {
+export function createDecor(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { shadows: boolean }): Decor { // the coast: decor inside a streamed region (R0: regionAt), shown while it is built
   const root = new THREE.Group(), coast = new THREE.Group();
   root.name = 'decor';
   scene.add(root);
@@ -233,7 +232,7 @@ export function createDecor(scene: THREE.Scene, kit: Kit, assets: Assets, opts: 
   for (const [kind, list] of byKind) {
     const build = KINDS[kind];
     if (!build) { console.warn(`decor: no model for ${kind}`); continue; }
-    for (const [group, part] of [[root, list.filter((i) => i[3] > FOG_Z)], [coast, list.filter((i) => i[3] <= FOG_Z)]] as const) {
+    for (const [group, part] of [[root, list.filter((i) => regionAt(i[1], i[3]) === null)], [coast, list.filter((i) => regionAt(i[1], i[3]) !== null)]] as const) {
       if (!part.length) continue;
       const proto = new THREE.Group();
       target = proto;

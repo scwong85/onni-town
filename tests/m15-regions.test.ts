@@ -4,7 +4,7 @@ import { isDuo } from '../src/sim/carry';
 import { getNpcDef, isAvailable, npcDefs, parcelDefs } from '../src/sim/content';
 import { FAR_DUE_SECONDS, levelFor, planBoxes, planDay } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
-import { districtAt, FOG_Z, level, regionAt, regions } from '../src/sim/level';
+import { districtAt, level, regionAt, regions } from '../src/sim/level';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
 import { getQuestDef, questDefs } from '../src/sim/quests';
 import { npcAt } from '../src/sim/routines';
@@ -34,7 +34,7 @@ describe('M15 region data', () => {
     const fp = regions.find((r) => r.id === 'fogpoint')!;
     const [x0, z0, x1, z1] = fp.bounds;
     for (const b of [...fp.boxes, ...fp.colliders]) {
-      expect(b.pos[2]!, JSON.stringify(b)).toBeLessThan(FOG_Z);
+      expect(regionAt(b.pos[0]!, b.pos[2]!), JSON.stringify(b)).toBe('fogpoint');
       expect(b.pos[0]!).toBeGreaterThanOrEqual(x0); expect(b.pos[0]!).toBeLessThanOrEqual(x1);
       expect(b.pos[2]!).toBeGreaterThanOrEqual(z0); expect(b.pos[2]!).toBeLessThanOrEqual(z1);
     }

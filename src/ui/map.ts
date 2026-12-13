@@ -1,6 +1,6 @@
 import { getNpcDef, getPetDef, npcDefs, shopDefs } from '../sim/content';
 import { TICK_RATE } from '../sim/constants';
-import { level } from '../sim/level';
+import { districtMapArea, districtRegion, level } from '../sim/level';
 import type { ViewState } from '../sim/view';
 import { petTakes } from '../sim/parcels';
 import { dispatchable, idlePets, perksOf, townNow } from '../sim/world';
@@ -18,10 +18,6 @@ const sizeOf = (v: ViewId) => ({ w: (VIEWS[v][2] - VIEWS[v][0]) * S, h: (VIEWS[v
 
 const GROUND: Record<string, string> = {
   grass: '#a8cf92', path: '#ecdcb9', plaza: '#efdfbd', stone: '#cbc4b6', wood: '#c9a072', wood2: '#c9a072', leaf: '#8dbb7a',
-};
-/** Where each district lies (matches sim/level.ts districtAt). */
-const AREAS: Record<string, [number, number, number, number]> = {
-  oldtown: [-50, -112, 50, -22.4], hill: [50, -112, 100, 102], cliffs: [-100, -112, -50, 102], island: [-50, 50, 50, 102], fogpoint: [-100, -390, 22, -112],
 };
 
 /**
@@ -138,8 +134,8 @@ export class MapPanel {
     g.textAlign = 'center';
     for (const d of level.districts) {
       if (open.includes(d.id)) continue;
-      const a = AREAS[d.id];
-      if (!a || (d.id === 'fogpoint') !== (view === 'fogpoint')) continue;
+      const a = districtMapArea(d.id); // R0: from regions.json
+      if (!a || (districtRegion(d.id) ?? 'town') !== view) continue;
       g.fillStyle = 'rgba(60, 60, 80, 0.45)';
       g.fillRect(px(a[0]), pz(a[1]), (a[2] - a[0]) * S, (a[3] - a[1]) * S);
       g.fillStyle = '#ffffff';

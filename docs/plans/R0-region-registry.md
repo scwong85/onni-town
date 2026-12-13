@@ -1,4 +1,6 @@
-# R0 · Data-driven region registry (plan, for review)
+# R0 · Data-driven region registry
+
+Status: built (approved with both recommendations: walls and gates stay put; district ids are strings).
 
 Build order item 11 (`docs/research/gameplay-enrichment.md` §7, Part 4). A refactor: **no gameplay change**. After it,
 adding a region (R2 The Skerries, R3 Fell Valley) means adding JSON, not editing `if` chains in five files.
@@ -41,8 +43,9 @@ Where things are decided by hard-coded lines:
   order, exactly as today's chain; the last entry is the catch-all. Points on a boundary line fall where they do now.
 - A district with `region` lies in that streamed region; `regionAt(x, z)` is the region of `districtAt(x, z)`, or `null`.
 - A region's geometry stays in `src/data/regions/<id>.json` (written by `tools/layout.py`). `level.ts` loads them with
-  `import.meta.glob('../data/regions/*.json', { eager: true })` (works in Vite and Vitest, no DOM), and a load-time
-  check throws if a registry region has no file or a file has no registry entry.
+  `import.meta.glob('../data/regions/*.json', { eager: true })` (works in Vite and Vitest, no DOM; `sim/env.d.ts`
+  types it for the sim's own tsconfig), and `checkRegistry` throws at load if a registry region has no file or a file
+  has no registry entry.
 - `music` names the music situation for being inside the region (today only Fog Point has one).
 
 ### 2. `sim/level.ts`
@@ -50,15 +53,16 @@ Where things are decided by hard-coded lines:
 - `districtAt`, `regionAt`, `regions` read the registry. Same signatures and results.
 - `DistrictId` becomes `string`. A load-time check makes sure every district in `testIsland.json`'s `districts` (walls,
   gates, ranks) has a registry entry and vice versa, so a typo fails at start, not in play.
-- New `districtArea(id)`: the district's rectangle clipped to `BOUNDS` (for the map).
+- New `districtMapArea(id)` and `districtRegion(id)` (for the map). *As built:* the map's rectangles cannot be derived
+  from first-match rules (they use the map's own extents, x to 100 and z to 102, and stop at z -112), so each district
+  carries its `map` rectangle in `regions.json` instead.
 - New `regionMusic(x, z)`: the music situation of the region there, or `null`.
 - `FOG_Z` goes away (its uses move to the registry).
 
 ### 3. Callers
 
-- `ui/map.ts`: `AREAS` comes from `districtArea`. With first-match-wins the map rectangles must not overlap wrongly;
-  today's hand-written `AREAS` already encode the clipped shapes (hill/cliffs stop at z -112), and a test checks that
-  `districtArea` gives the same rectangles.
+- `ui/map.ts`: `AREAS` comes from `districtMapArea`, and which view (town or Fog Point) shades a district comes from
+  `districtRegion`. A test checks the rectangles match the old `AREAS`. The map's two views (`VIEWS`) stay in the UI.
 - `render/decor.ts`: splits by `regionAt` instead of its own `FOG_Z = -110`. The 2 m band between -110 and -112
   holds no scatter today (checked by a test on `decor.json`), so nothing moves.
 - `main.ts`: `regionMusic(me.pos.x, me.pos.z) ?? (the other rules)` instead of the `'fogpoint'` literal.
@@ -70,7 +74,7 @@ Where things are decided by hard-coded lines:
 - `tests/r0-regions.test.ts`:
   - **Equivalence:** a 0.5 m grid over `BOUNDS`, plus every boundary line ±0.01 m, gives the same `districtAt` and
     `regionAt` as the old formulas (copied into the test as the reference).
-  - `districtArea` equals the old map `AREAS` for every district.
+  - `districtMapArea` equals the old map `AREAS` for every district.
   - Load checks: a registry region with no file, or a district with no registry entry, throws.
   - No `decor.json` scatter lies between z -110 and -112.
 - Existing suites unchanged: `m15-regions`, `m8-depth`, `m11-living`, `playtest3/6`, `m17-rounds`, `m19b-keepsakes`.

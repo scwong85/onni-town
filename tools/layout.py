@@ -306,7 +306,16 @@ while len(scatter) < 2300 and tries < 40000:
 # ---- M15: the coast road and Fog Point, the fishing village up the coast (a streamed region: everything north of
 # z -112 is written to src/data/regions/fogpoint.json instead of town.json, see the end). Laid out after the town's
 # scatter, so the town's own random layout is unchanged.
-FOG_Z = -112  # mirrors sim/level.ts: north of this is the Fog Point region
+# R0: where districts and streamed regions lie is data (src/data/regions.json), shared with sim/level.ts.
+REGISTRY = json.load(open('src/data/regions.json'))
+def district_rule(x, z):  # the first district whose area holds (x, z); strict bounds, None = open
+    for d in REGISTRY['districts']:
+        a = d['area']
+        if (a[0] is None or x > a[0]) and (a[1] is None or z > a[1]) and (a[2] is None or x < a[2]) and (a[3] is None or z < a[3]):
+            return d
+    return REGISTRY['districts'][-1]
+def region_at(x, z):
+    return district_rule(x, z).get('region')
 FOOT.update({'smokehouse': (8.3, 6.3, 7), 'net_loft': (7.2, 6.2, 7), 'chapel': (6.3, 10.3, 9)})
 fp_first = (len(props), len(colliders), len(emitters))
 # Bus stops (M15 fast travel; drawn by the renderer): by the post office and at the village gate
@@ -481,8 +490,8 @@ NPC_YAW = {'maja_market': math.pi / 2, 'edvin_nets': math.pi, 'eino_fisher': mat
            'elsa_bees': math.pi / 2, 'marit_books': math.pi, 'albin_birds': math.pi}
 # Facing the water: the hand-off spot is behind or beside them instead (angle relative to their facing).
 HANDOFF_TURN = {'eino_fisher': math.pi, 'olli_ferry': math.pi / 2}
-def district_at(x, z):  # mirrors sim/level.ts districtAt
-    return 'fogpoint' if z < FOG_Z else 'hill' if x > 50 else 'cliffs' if x < -50 else 'island' if z > 50 else 'oldtown' if z < -22.4 else 'harbour'
+def district_at(x, z):  # as sim/level.ts districtAt
+    return district_rule(x, z)['id']
 def clear(x, z, r=0.9):
     return all(not (abs(x - c['pos'][0]) < c['size'][0] / 2 + r and abs(z - c['pos'][2]) < c['size'][2] / 2 + r) for c in colliders)
 SLOTS = {'halla_post': 8}
@@ -709,9 +718,9 @@ for x, z in [(-21, -28), (5, -33), (30, -24), (12, -26)]:
     reach = round(min(4.0, min(gaps) - 1.0), 2)
     assert reach >= 1, ('duck too close to a crossing', x, z, reach)
     ducks.append([x, z, reach])
-# ---- M15: split off the Fog Point region (everything north of FOG_Z): its boxes, colliders, props and chimneys go
+# ---- M15: split off the Fog Point region (everything regions.json puts in it): its boxes, colliders, props and chimneys go
 # to src/data/regions/fogpoint.json (the renderer streams its meshes in and out; the sim always has its colliders).
-north = lambda p: p[2] < FOG_Z
+north = lambda p: region_at(p[0], p[2]) == 'fogpoint'
 fp_boxes = [b for b in lv['boxes'] if b.get('region') == FP]
 lv['boxes'] = [b for b in lv['boxes'] if b.get('region') != FP]
 fp_paved = [(b['pos'][0], b['pos'][2], b['size'][0] / 2 + 0.3, b['size'][2] / 2 + 0.3) for b in fp_boxes if b.get('visual')]

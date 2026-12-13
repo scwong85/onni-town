@@ -1,6 +1,6 @@
 import data from '../data/testIsland.json';
 import town from '../data/town.json';
-import fogpoint from '../data/regions/fogpoint.json';
+import registry from '../data/regions.json';
 
 export interface Box {
   pos: [number, number, number]; size: [number, number, number]; color: string;
@@ -64,12 +64,28 @@ export interface District {
   requires?: string;
 }
 
-export type DistrictId = 'harbour' | 'oldtown' | 'hill' | 'cliffs' | 'island' | 'fogpoint';
-/** North of this line is the Fog Point region (M15): the coast road and the fishing village. */
-export const FOG_Z = -112;
-/** Which district a position is in (by area). */
-export const districtAt = (x: number, z: number): DistrictId =>
-  z < FOG_Z ? 'fogpoint' : x > 50 ? 'hill' : x < -50 ? 'cliffs' : z > 50 ? 'island' : z < -22.4 ? 'oldtown' : 'harbour';
+/** A district id, as `regions.json` names it (harbour, oldtown, hill, cliffs, island, fogpoint, ...). */
+export type DistrictId = string;
+/** `[minX, minZ, maxX, maxZ]`, strict bounds; `null` leaves that side open. */
+type Area = [number | null, number | null, number | null, number | null];
+interface DistrictRule { id: string; region?: string; area: Area; map?: [number, number, number, number] }
+interface RegionRule { id: string; music?: string }
+const DISTRICTS = registry.districts as DistrictRule[];
+const REGION_RULES = registry.regions as RegionRule[];
+const inArea = (a: Area, x: number, z: number): boolean =>
+  (a[0] === null || x > a[0]) && (a[1] === null || z > a[1]) && (a[2] === null || x < a[2]) && (a[3] === null || z < a[3]);
+const ruleAt = (x: number, z: number): DistrictRule => DISTRICTS.find((d) => inArea(d.area, x, z)) ?? DISTRICTS[DISTRICTS.length - 1]!;
+/** Which district a position is in (by area): the first in `regions.json` whose area holds it (R0). */
+export const districtAt = (x: number, z: number): DistrictId => ruleAt(x, z).id;
+/** The rectangle the town map shades for a district while it is closed, if it has one. */
+export const districtMapArea = (id: string): readonly [number, number, number, number] | undefined => DISTRICTS.find((d) => d.id === id)?.map;
+/** The streamed region a district lies in, if any. */
+export const districtRegion = (id: string): string | null => DISTRICTS.find((d) => d.id === id)?.region ?? null;
+/** The music situation for being at (x, z), if its region has one (M16: Fog Point's own tune). */
+export const regionMusic = (x: number, z: number): string | null => {
+  const r = ruleAt(x, z).region;
+  return (r && REGION_RULES.find((q) => q.id === r)?.music) || null;
+};
 
 export const inZone = (z: Zone, p: { x: number; y: number; z: number }): boolean =>
   Math.abs(p.x - z.pos[0]) <= z.size[0] / 2 && Math.abs(p.y - z.pos[1]) <= z.size[1] / 2 && Math.abs(p.z - z.pos[2]) <= z.size[2] / 2;
@@ -106,9 +122,27 @@ export interface RegionData {
   /** Grass tufts and flowers: x, z, kind (0 tuft, 1 flower), colour. */
   scatter: number[][];
 }
-export const regions: RegionData[] = [fogpoint as unknown as RegionData];
+const REGION_FILES = import.meta.glob<RegionData>('../data/regions/*.json', { eager: true, import: 'default' });
+/** Every streamed region, in `regions.json` order, with its geometry. */
+export const regions: RegionData[] = REGION_RULES.map((r) => {
+  const data = REGION_FILES[`../data/regions/${r.id}.json`];
+  if (!data) throw new Error(`regions.json: region ${r.id} has no regions/${r.id}.json`);
+  return data;
+});
 /** Which streamed region a position is in, if any. */
-export const regionAt = (x: number, z: number): string | null => (z < FOG_Z ? 'fogpoint' : null);
+export const regionAt = (x: number, z: number): string | null => ruleAt(x, z).region ?? null;
+/** R0: the registry, the region files and the town's districts (walls, gates, ranks) must agree; a typo fails here. */
+export function checkRegistry(districts: readonly { id: string }[], files: Readonly<Record<string, unknown>> = REGION_FILES): void {
+  const ids = new Set(DISTRICTS.map((d) => d.id)), regionIds = new Set(REGION_RULES.map((r) => r.id));
+  if (ids.size !== DISTRICTS.length) throw new Error('regions.json: a district is listed twice');
+  const last = DISTRICTS[DISTRICTS.length - 1];
+  if (!last || last.area.some((v) => v !== null)) throw new Error('regions.json: the last district must be the catch-all');
+  for (const d of DISTRICTS) if (d.region && !regionIds.has(d.region)) throw new Error(`regions.json: district ${d.id} is in unknown region ${d.region}`);
+  for (const r of REGION_RULES) if (!files[`../data/regions/${r.id}.json`]) throw new Error(`regions.json: region ${r.id} has no regions/${r.id}.json`);
+  for (const f of Object.keys(files)) { const id = f.replace(/^.*\/|\.json$/g, ''); if (!regionIds.has(id)) throw new Error(`regions/${id}.json is not in regions.json`); }
+  for (const d of districts) if (!ids.has(d.id)) throw new Error(`district ${d.id} (walls and gates) is not in regions.json`);
+}
+checkRegistry(base.districts);
 
 const regionBoxes: Box[] = regions.flatMap((r) => [
   ...r.boxes.map((b) => ({ ...b, region: r.id })),

@@ -19,7 +19,9 @@ import random
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'src', 'data')
 level = json.load(open(os.path.join(ROOT, 'testIsland.json')))
 town = json.load(open(os.path.join(ROOT, 'town.json')))
-fog = json.load(open(os.path.join(ROOT, 'regions', 'fogpoint.json')))
+# Every streamed region in src/data/regions.json (R0), merged: decor keeps clear of their boxes and colliders too.
+_regions = [json.load(open(os.path.join(ROOT, 'regions', f"{r['id']}.json"))) for r in json.load(open(os.path.join(ROOT, 'regions.json')))['regions']]
+fog = {'boxes': [b for r in _regions for b in r['boxes']], 'colliders': [c for r in _regions for c in r['colliders']]}
 
 # Footprint radius of each kind (m), for the clearance checks and for the test.
 RADIUS = {
