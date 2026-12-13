@@ -1084,7 +1084,7 @@ export function throwRule(defId: string, k: Pick<Perks, 'heavyThrow' | 'heave'> 
 /** M22 Kai: Rapid Fire's gap between Air Mail. Juggler's time and Crow's Nest's height are perks (`juggleSecs`, `crowsNestMin`) since M23d. */
 /** M25: what Kai's Air Mail and Siri's drop-off tip over an ordinary hand-over (their trips cost more than a walk). */
 /** M25: and the Warmth an Air Mail delivery or a drop-off adds (the delivery rate, not the pay, is what holds Kai and Siri back). */
-export const SIGNATURE_WARMTH = { airMail: 1, airDrop: 1 } as const;
+export const SIGNATURE_WARMTH = { airMail: 2, airDrop: 2 } as const;
 export const SIGNATURE_TIP = { airMail: 1.5, airDrop: 1.5 } as const;
 export const RAPID = { secs: 4, max: 0.5 };
 /** M22 Ronja: Second Wind holds a chain this many seconds past its time. */
