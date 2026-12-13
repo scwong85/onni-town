@@ -41,8 +41,8 @@ export interface SkillDef {
 }
 
 export const SKILLS: Record<Skill, SkillDef> = {
-  strong: { route: 1.2, fumble: 0.6, knock: 0, prioritises: true, idle: 0, throwFrom: 10.5, dropFrom: 4.5, miss: 0.05 },
-  typical: { route: 1.5, fumble: 1.5, knock: 0.1, prioritises: true, idle: 2, throwFrom: 7, dropFrom: 2.5, miss: 0.15 },
+  strong: { route: 1.2, fumble: 0.6, knock: 0, prioritises: true, idle: 0, throwFrom: 10.5, dropFrom: 6.5, miss: 0.05 },
+  typical: { route: 1.5, fumble: 1.5, knock: 0.1, prioritises: true, idle: 2, throwFrom: 7, dropFrom: 4.2, miss: 0.15 },
   weak: { route: 1.9, fumble: 2.5, knock: 0.2, prioritises: false, idle: 5, throwFrom: 0, dropFrom: 0, miss: 0 },
 };
 
@@ -272,21 +272,33 @@ export class PacedBot {
    * parcel leaves, let go, and let it fly. Returns true when it was caught in their arms.
    */
   private airMail(q: { uid: number; recipientId: string; delivered: boolean; holder: number | null; flying?: boolean }, from: number): boolean {
-    const me = this.me;
+    const me = this.me, k = me.perks;
     this.stats.throws++;
-    // Walk out to `from` metres from the door and charge the throw (it costs the same time as in play).
-    this.travel(() => { const r = this.recipientPos(q.recipientId); return { x: r.x, y: r.y, z: r.z + from }; }, Math.max(0, from - 1));
+    // Already within reach of this recipient (the last throw left Kai in a street of them)? Then he just throws.
+    const reach = Math.min(from + 1, k.throwCap > 0 ? k.throwCap : Infinity);
+    const near = dist(me.pos, this.recipientPos(q.recipientId));
+    if (near > reach || near < 1.5) {
+      this.travel(() => { const r = this.recipientPos(q.recipientId); return { x: r.x, y: r.y, z: r.z + from }; }, Math.max(0, from - 1));
+      if (!this.playing) return false;
+      for (let i = 0; i < 4; i++) tickAs(this.w, 0);
+    }
+    if (!this.playing || q.holder !== 0 && !((q as { stack?: boolean }).stack)) return false;
+    // Charging: none with Juggle (the lob needs none) or within Juggler's window of the last throw; Aim holds for the pulse.
+    const sinceLast = me.lastThrow >= 0 ? (this.w.state.tick - me.lastThrow) / TICK_RATE : Infinity;
+    const quick = k.juggle > 0 || (k.juggler > 0 && sinceLast <= k.juggleSecs);
+    const hold = quick ? 0 : (k.aim > 0 ? THROW.chargeTime + 0.3 : THROW.chargeTime) / (k.chargeRate || 1);
+    if (hold > 0) this.wait(hold);
     if (!this.playing) return false;
-    for (let i = 0; i < 4; i++) tickAs(this.w, 0);
-    this.wait(THROW.chargeTime);
-    if (!this.playing || q.holder !== 0) return false;
     // A bad throw falls short: it lands at the thrower's feet and is picked up again.
     if (this.rng() < this.skill.miss) { for (let i = 0; i < 6; i++) tickAs(this.w, 0, { buttons: Button.DROP }); return q.delivered; }
-    // The throw, as the sim's own tests make it: caught in the recipient's arms this tick, from `from` metres out.
+    // The throw, as the sim's own tests make it: caught in the recipient's arms this tick, from where Kai stands.
     // (Real flights depend on the town's walls and slopes, which would make the read-out a map test, not a balance test.)
     const r = this.recipientPos(q.recipientId);
-    const qq = q as unknown as { holder: number | null; flying: boolean; thrownBy: number; thrownTick: number; banked: boolean; withSender: boolean; from: { x: number; y: number; z: number }; pos: { x: number; y: number; z: number }; vel: { x: number; y: number; z: number } };
-    qq.holder = null; qq.withSender = false; qq.flying = true; qq.thrownBy = 0; qq.thrownTick = this.w.state.tick - 20; qq.banked = false;
+    const qq = q as unknown as { holder: number | null; flying: boolean; thrownBy: number; thrownTick: number; banked: boolean; withSender: boolean; perfect: boolean; bag: boolean; stack: boolean; petOf: number; from: { x: number; y: number; z: number }; pos: { x: number; y: number; z: number }; vel: { x: number; y: number; z: number } };
+    qq.holder = null; qq.bag = false; qq.stack = false; qq.petOf = -1; qq.withSender = false; qq.flying = true; qq.thrownBy = 0; qq.thrownTick = this.w.state.tick - 20; qq.banked = false;
+    // Aim (Sharpshooter): the throw lands at the top of the pulse as often as the bot's skill allows.
+    qq.perfect = k.aim > 0 && this.rng() < (this.skill.throwFrom >= 10 ? 0.8 : 0.5);
+    me.lastThrow = this.w.state.tick;
     qq.from = { x: me.pos.x, y: me.pos.y, z: me.pos.z };
     qq.pos = { x: r.x, y: r.y + 1.2, z: r.z + 0.3 }; qq.vel = { x: 0, y: 0, z: -0.1 };
     tickAs(this.w, 0);
@@ -321,7 +333,12 @@ export class PacedBot {
     const to = this.recipientPos(q.recipientId);
     // A real throw or drop-off (Kai, Siri), when the bot's skill makes one; a miss falls back to a hand-over.
     if (k.airMail && this.skill.throwFrom > 0 && q.holder === 0 && !(def?.size === 'duo')) {
-      if (this.airMail(q as never, heavyOne ? 3.5 : Math.min(this.skill.throwFrom, 6 * k.throwRange + 4))) return true;
+      // Standing off: far enough for a Long shot when the bot is good enough (and the build allows one), else 7 m;
+      // never past the build's throw cap (Strongarm: 6 m).
+      const longMin = 10 + k.longShotMin;
+      const want = this.skill.throwFrom >= 10 ? longMin + 0.5 : Math.max(7, k.aim > 0 ? longMin + 0.2 : 0);
+      const stand = heavyOne ? 3.5 : k.throwCap > 0 ? Math.min(want, k.throwCap - 0.5) : want;
+      if (this.airMail(q as never, stand)) return true;
       if (this.playing && !q.delivered && q.holder !== 0) { const back = q as unknown as { uid: number; pos: { x: number; y: number; z: number }; holder: number | null; pet: boolean; condition: number }; if (!this.pickUp(back)) return false; }
     } else if (k.airDrop && this.skill.dropFrom > 0 && q.holder === 0) {
       if (this.airDrop(q as never, this.skill.dropFrom)) return true;
