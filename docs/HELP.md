@@ -534,10 +534,10 @@ Granted by a courier or a subclass; never sold.
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Air Mail | common |  | Throw a parcel into its recipient's arms and it counts as delivered. 10 m or more: Long shot! Heavy parcels can be thrown too, but only a short way. No hand cart. |  |
+| Air Mail | common |  | Throw a parcel into its recipient's arms and it counts as delivered, and an Air Mail delivery tips 50% more and warms +2. 10 m or more: Long shot! Heavy parcels can be thrown too, but only a short way. No hand cart. |  |
 | Bulldozer | common |  | Converted to Bulldozer: Straight lines through town. | Bulldozer style |
 | Dispatcher | common |  | Converted to Dispatcher: A fleet of pets sent all over town. | Dispatcher style |
-| Drop-off | common |  | Let go of a parcel in the air above its recipient and it is delivered; so is one thrown down from the air to land at their feet. A drop-off in the air gives back the dash and the double jump. Glide, double jump, wall kick and gale dash from the start. One parcel at a time. |  |
+| Drop-off | common |  | Let go of a parcel in the air above its recipient and it is delivered (tips 50% more, +3 Warmth); so is one thrown down from the air to land at their feet. A drop-off in the air gives back the dash and the double jump. Glide, double jump, wall kick and gale dash from the start. One parcel at a time. |  |
 | First-class | common |  | Every 3rd link of a chain gets +1 star (up to 3). Satchel holds 2, with a priority pouch: a due parcel in it never drifts and gets 15 s more. Street runs: deliveries in one district within 10 s of each other give +1 Warmth each after the first. Post slot: a letter or small parcel thrown into its recipient's letterbox from up to 4 m is delivered, if they are home. |  |
 | Postbag | common |  | Converted to Postbag: A full satchel and a planned round. | Postbag style |
 | Rush | common |  | Converted to Rush: Urgent mail, on time. Ronja takes the parcels nobody else wants. | Rush style |
