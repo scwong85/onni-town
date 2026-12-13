@@ -53,3 +53,26 @@ describe('M25 courier legendaries', () => {
     expect(perksFor(['immovable_object']).shield).toBe(perksFor([]).shield + 2);
   });
 });
+
+describe('M25 dawn Keepsake', () => {
+  it('from A8 a round opens with two Keepsakes to pick from, free of pages', async () => {
+    const { newRun, takeDawnKeepsake } = await import('../src/sim/round');
+    const { isKeepsake, bookPages } = await import('../src/sim/stamps');
+    expect(newRun(5, { goodwill: true, slots: true }, 'kai', [], [], 7).dawnKeepsake).toBeUndefined();
+    const run = newRun(5, { goodwill: true, slots: true }, 'kai', [], [], 8);
+    expect(run.dawnKeepsake).toHaveLength(2);
+    const pages = bookPages(run.stamps);
+    const id = run.dawnKeepsake![1]!;
+    takeDawnKeepsake(run, 1);
+    expect(run.stamps).toContain(id);
+    expect(isKeepsake(id)).toBe(true);
+    expect(bookPages(run.stamps)).toBe(pages);
+    expect(run.dawnKeepsake).toBeUndefined();
+  });
+  it('A10 has no dawn Stamp pick but still the Keepsake', async () => {
+    const { newRun } = await import('../src/sim/round');
+    const run = newRun(5, { goodwill: true, slots: true }, 'ronja', [], [], 10);
+    expect(run.dawnPick).toBeUndefined();
+    expect(run.dawnKeepsake).toHaveLength(2);
+  });
+});

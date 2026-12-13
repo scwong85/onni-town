@@ -340,6 +340,20 @@ export function showDawnPick(run: RunState, onPick: (index: number) => void): Cl
   return { close: () => leave(root) };
 }
 
+/** M25: the Keepsake to pick at dawn from A8 (one of two). */
+export function showDawnKeepsake(run: RunState, onPick: (index: number) => void): Closable {
+  const offers = run.dawnKeepsake ?? [];
+  const root = el(`<div class="card wide">
+    <h2>A keepsake for the road</h2>
+    <p class="muted" style="text-align:center">Pick one to carry this round. It takes no pages in your book.</p>
+    <div class="stamps">${offers.map((id, i) => `<button class="pick" id="keep-${i}" data-nav>${stampCard(id, '', run.stamps)}</button>`).join('')}</div>
+    <p style="text-align:center"><button class="btn small" id="keep-skip" style="background:#9fb4c7">No thanks</button></p>
+  </div>`, 'dawn');
+  offers.forEach((id, i) => on(root, `#keep-${i}`, () => { flyToBook(id, (root.querySelector(`#keep-${i} .art`) ?? root).getBoundingClientRect()); onPick(i); }));
+  on(root, '#keep-skip', () => onPick(-1));
+  return { close: () => leave(root) };
+}
+
 // ---- The day's briefing ---------------------------------------------------------------------------
 
 /** What a Stamp book holds, with copies counted. */

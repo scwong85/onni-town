@@ -136,6 +136,8 @@ export interface RunState {
   history: DaySummary[];
   /** The dawn pick is still to make (day 1), with its offer. */
   dawnPick?: string[];
+  /** M25: from A8, a Keepsake to pick (one of two) at the start of the round. */
+  dawnKeepsake?: string[];
   /** Set once the round is over. */
   ended?: 'won' | 'lost' | 'holiday';
   /** M17b: Snacks in the pockets (up to 2). */
@@ -188,11 +190,13 @@ export function newRun(
   const drawn = drawStamps(r, commons, 3);
   const starters = stylesOf(courier).map((st) => st.starter);
   const dawn = starters.length ? [...starters, ...drawn.filter((id) => !starters.includes(id))].slice(0, starters.length + 1) : drawn;
+  // M25: from A8 the round opens with a Keepsake to pick, one of two (the catch-up: small, free of pages). Drawn last so older seeds keep their days.
+  const dawnKeepsake = level >= DAWN_KEEPSAKE_FROM ? drawStamps(r, keepsakeDefs.filter((d) => usable(d, roundPerks(courier, [], []))), 2) : [];
   return {
     seed: seed >>> 0, courier, ascension: level, options, day: 1, card, festival, goodwill: asc(level, 'goodwill', ROUND.goodwill),
     stamps: [], skills: [], gear: [], coins: 0, score: 0, removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],
     // A10: no dawn pick.
-    ...(ascOn(level, 'noDawn') ? {} : { dawnPick: dawn }), pack: [...(kitDef?.pack ?? [])], challengeDay: challengeDayFor(seed), bindings: 0, delivered: 0,
+    ...(ascOn(level, 'noDawn') ? {} : { dawnPick: dawn }), ...(dawnKeepsake.length ? { dawnKeepsake } : {}), pack: [...(kitDef?.pack ?? [])], challengeDay: challengeDayFor(seed), bindings: 0, delivered: 0,
     ...(kitPet ? { pet: kitPet } : {}),
   };
 }
@@ -210,6 +214,15 @@ export const challengeDayFor = (seed: number): number => 2 + Math.floor(mulberry
 
 /** Every pet a run brings (the first, then the pack). */
 export const runPets = (run: Pick<RunState, 'pet' | 'pack'>): PetKind[] => [...(run.pet ? [run.pet] : []), ...(run.pack ?? [])];
+
+/** M25: the first Ascension with the dawn Keepsake pick. */
+export const DAWN_KEEPSAKE_FROM = 8;
+/** Take the dawn Keepsake (index into `dawnKeepsake`; -1 leaves it). It takes no pages. */
+export function takeDawnKeepsake(run: RunState, index: number): void {
+  const id = run.dawnKeepsake?.[index];
+  if (id) run.stamps.push(id);
+  delete run.dawnKeepsake;
+}
 
 /** Take the dawn pick (index into `dawnPick`; -1 skips it). */
 export function takeDawnPick(run: RunState, index: number): void {

@@ -5,7 +5,7 @@
 import { getEvent } from '../../src/sim/surprises';
 import {
   answerEvent, buy, chooseCard, dayOutcome, eventChoices, ghostOffers, newRun, openShop, overSlots, removeStamp, reroll, rerollPrice, settleDay,
-  slotsOf, takeDawnPick, upgradableIn, type RunOptions, type RunState,
+  slotsOf, takeDawnKeepsake, takeDawnPick, upgradableIn, type RunOptions, type RunState,
 } from '../../src/sim/round';
 import { bookPages, getStampDef, isKeepsake, levelUnlocks, pageCost, rareLocks, stampDefs, styleCounts, styleDefs, styleOf } from '../../src/sim/stamps';
 import { PacedBot, roundWorld, SKILLS, type DayStats, type Ranking, type Skill } from './pacedBot';
@@ -114,6 +114,7 @@ export async function playRound(courier: string, level: number, skill: Skill, se
       const best = run.dawnPick.map((id, i) => ({ id, i })).sort((a, b) => rank(b.id) - rank(a.id))[0]!;
       takeDawnPick(run, best.i);
     }
+    if (run.dawnKeepsake) takeDawnKeepsake(run, run.dawnKeepsake.map((id, i) => ({ id, i })).sort((a, b) => rank(b.id) - rank(a.id))[0]!.i);
     const w = await roundWorld(run);
     live = () => w.state.players[0]!.stamps;
     const bot = new PacedBot(w, SKILLS[skill], rank, seed * 31 + run.day);

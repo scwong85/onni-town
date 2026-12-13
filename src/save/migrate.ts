@@ -220,6 +220,7 @@ export function sanitizeRun(x: unknown): RunState | undefined {
       ...(num(h.favours, 0) > 0 ? { favours: Math.round(num(h.favours, 0)) } : {}),
     })),
     ...(Array.isArray(r.dawnPick) ? { dawnPick: strs(r.dawnPick).filter(isStamp) } : {}),
+    ...(Array.isArray(r.dawnKeepsake) && strs(r.dawnKeepsake).filter(isStamp).length ? { dawnKeepsake: strs(r.dawnKeepsake).filter(isStamp).slice(0, 3) } : {}),
     snacks: strs(r.snacks).filter(isSnack).slice(0, POCKETS),
     ...(ev && eventDefs.some((d) => d.id === ev.id) ? { event: { id: ev.id as NonNullable<RunState['event']>['id'], done: ev.done === true, ...(typeof ev.result === 'string' ? { result: ev.result.slice(0, 120) } : {}) } } : {}),
     ...(r.treasure === true ? { treasure: true } : {}),
