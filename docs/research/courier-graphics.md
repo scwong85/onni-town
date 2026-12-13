@@ -327,6 +327,40 @@ playtest.
 
 ---
 
+## 11. What was implemented (2026-12-13)
+
+The game now uses this direction, with one change from section 10: one shared doll for every courier and every
+townsperson, not per-courier models, so the town stays cohesive and the cost stays flat.
+
+- **The doll** (`tools/blender/courier.py`, about lod2) uses the mock-up shapes: `head_fn`, the lathed coat with hem
+  folds, mitten hands, soled shoes, the curved satchel and the knitted scarf. The node contract is unchanged.
+- **Hair:** every `face.ts` style (plus `default` and `bun`) is a hidden `Hair_<style>` node of tapered locks.
+  `character.ts` keeps one of them. Beards are `Extra_beard` and `Extra_moustache`.
+- **Faces** are painted at runtime (`src/render/facepaint.ts`, a canvas port of `faces.py`) on a head mesh with planar
+  UVs (`FACE_SPAN` 0.72 m). The back of the head samples the plain-skin edge of the cell. Couriers get a 4 x 2 atlas
+  (5 expressions plus 3 blinks, 256 px cells); townsfolk get one 160 px cell, cached by face, skin and hair. The head
+  is the one mesh left out of the bake: +1 draw call, and its outline bakes with the head's.
+- **Shading:** a banded rim light and a hair sheen band (`Kit.patchCharacter`) on characters only, tuned per style.
+  Baked AO and the lod0/lod1 switch were not done.
+- **Hats:** the four signature hats were rebuilt in `character.ts` (lathe, crescent peak, headscarf shell).
+
+**Measured in game** (`__onni.renderInfo()`, VITE_E2E build, low quality). Triangles include outlines.
+Draw calls before → after:
+
+| Scene | Calls | Triangles |
+|---|---|---|
+| Town, densest townsfolk, 1280×720 | 282 → 290 | 252.7k → 274.9k |
+| Same, phone 844×390 | 353 → 337 | 276.6k → 285.3k |
+| Fog Point villagers, 1280×720 | 184 → 130 | 79.7k → 86.9k |
+| Fog Point, phone | 214 → 157 | 86.8k → 95.5k |
+| Ronja in play, 1280×720 | 436 → 393 | 307.9k → 308.0k |
+| Ronja in play, phone | 431 → 395 | 303.6k → 308.1k |
+
+Per courier in the viewer (body + outline triangles): Ronja 10.4k → 12.3k, Kai 9.4k → 12.4k, Wilma 12.7k → 15.2k,
+Bruno 10.9k → 12.1k, Siri 8.8k → 9.8k. In-game comparisons: `img/courier-hd/ingame_*.png`.
+
+---
+
 ## How to reproduce
 
 ```
