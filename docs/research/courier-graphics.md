@@ -349,14 +349,14 @@ Draw calls before → after:
 
 | Scene | Calls | Triangles |
 |---|---|---|
-| Town, densest townsfolk, 1280×720 | 282 → 290 | 252.7k → 274.9k |
+| Town, densest townsfolk, 1280×720 | 282 → 289 | 252.7k → 272.9k |
 | Same, phone 844×390 | 353 → 337 | 276.6k → 285.3k |
 | Fog Point villagers, 1280×720 | 184 → 130 | 79.7k → 86.9k |
 | Fog Point, phone | 214 → 157 | 86.8k → 95.5k |
-| Ronja in play, 1280×720 | 436 → 393 | 307.9k → 308.0k |
-| Ronja in play, phone | 431 → 395 | 303.6k → 308.1k |
+| Ronja in play, 1280×720 | 436 → 397 | 307.9k → 308.6k |
+| Ronja in play, phone | 431 → 415 | 303.6k → 309.0k |
 
-Per courier in the viewer (body + outline triangles): Ronja 10.4k → 12.3k, Kai 9.4k → 12.4k, Wilma 12.7k → 15.2k,
+Per courier in the viewer (body + outline triangles): Ronja 10.4k → 12.2k, Kai 9.4k → 12.4k, Wilma 12.7k → 15.2k,
 Bruno 10.9k → 12.1k, Siri 8.8k → 9.8k. In-game comparisons: `img/courier-hd/ingame_*.png`.
 
 ---

@@ -1721,8 +1721,8 @@ describe('Graphics PR 4: the UI foundation', () => {
     const { page, errors } = await open(`${BASE}?seed=3&day=25`);
     await page.waitForSelector('#title');
     await page.evaluate(() => document.fonts.ready);
-    expect(await page.evaluate(() => document.fonts.check('600 20px Fredoka'))).toBe(true);
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('#title h1, #title h2')!).fontFamily)).toContain('Fredoka');
+    expect(await page.evaluate(() => document.fonts.check('400 20px "Lilita One"'))).toBe(true);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('#title h1, #title h2')!).fontFamily)).toContain('Lilita One');
     // The title leaves as a ghost: no ids, no data attributes, nothing to click; gone within a fifth of a second.
     await page.evaluate(() => {
       new MutationObserver((muts, obs) => {
