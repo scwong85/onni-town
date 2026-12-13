@@ -1,7 +1,7 @@
 import type { DaySummary, RunState } from '../sim/round';
 
 /** Per courier (M17): ascension, best score, wins and rounds played. */
-export interface CourierRecord { ascension: number; bestScore: number; wins: number; rounds: number; /** v12 (M21): Festival days won. */ festivalsWon: number }
+export interface CourierRecord { ascension: number; bestScore: number; wins: number; rounds: number; /** v12 (M21): Festival days won. */ festivalsWon: number; /** v17 (M25): rounds lost in a row at each level (by level), for the pity pick. */ lossStreak?: Record<string, number> }
 
 /** Who did something first in the album (M21 adds the day; older records have none). */
 export interface AlbumFirst { courier: string; round: number; day?: number }
@@ -24,7 +24,7 @@ export interface Album {
  * and the town's day stay for the endless day reached by URL (co-op links, fixed test days).
  */
 export interface PlayerSave {
-  version: 16;
+  version: 17;
   name: string;
   /** 1 Trainee, 2 Courier (glide), 3 Senior Courier (kick-sled), 4 Postmaster's Pick (double jump, wall kick), 5 Wind Rider (gale dash). */
   rank: number;
@@ -88,11 +88,11 @@ export interface RoundLogEntry {
 /** How many rounds the log keeps. */
 export const ROUND_LOG_MAX = 20;
 
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 export const SAVE_KEY = 'onni.save';
 
 export const freshSave = (name = 'Courier'): PlayerSave => ({
-  version: 16, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+  version: 17, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
   cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [], pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
   meta: { postStamps: 0, stampsUnlocked: [], couriers: {}, combos: [], roundLog: [], stampSeals: {}, commissions: [], trophies: [] }, album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {} },
 });

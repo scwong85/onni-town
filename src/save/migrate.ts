@@ -98,6 +98,12 @@ export function migrate(raw: unknown): PlayerSave {
   // v15 -> v16 (A7): town trophies, built for wins already behind the save: a courier who opened A6 (or A11) won at
   // A5 (A10); a won A15 round shows only in the Round log. Credited to the courier with the highest level.
   if (r.version === 15) r = { ...r, version: 16, meta: { ...((r.meta ?? {}) as Raw), trophies: seedTrophies((r.meta ?? {}) as Raw) } };
+  // v16 -> v17 (M25): the courier legendaries open at A6, so a courier already there opens them; loss streaks start empty.
+  if (r.version === 16) {
+    const meta = (r.meta ?? {}) as Raw;
+    const top = Math.max(0, ...Object.values((meta.couriers ?? {}) as Raw).map((c) => num(((c ?? {}) as Raw).ascension, 0)));
+    r = { ...r, version: 17, meta: { ...meta, stampsUnlocked: [...new Set([...strs(meta.stampsUnlocked), ...levelUnlocks(top)])] } };
+  }
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -116,6 +122,7 @@ export function migrate(raw: unknown): PlayerSave {
     couriers[k] = {
       ascension: Math.max(0, num(c.ascension, 0)), bestScore: Math.max(0, num(c.bestScore, 0)), wins: Math.max(0, num(c.wins, 0)), rounds: Math.max(0, num(c.rounds, 0)),
       festivalsWon: Math.max(0, num(c.festivalsWon, 0)),
+      ...(Object.keys(streaks(c.lossStreak)).length ? { lossStreak: streaks(c.lossStreak) } : {}),
     };
   }
   const parcels: PlayerSave['album']['parcels'] = {};
@@ -138,7 +145,7 @@ export function migrate(raw: unknown): PlayerSave {
   const badges: Record<string, number> = {};
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   return {
-    version: 16,
+    version: 17,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -182,6 +189,12 @@ function firstOf(x: unknown): AlbumFirst | undefined {
 }
 
 // A Stamp+ (M19b) is its Stamp's id and a `+`.
+/** Loss streaks by level: whole numbers 1-99 on levels 0-15. */
+const streaks = (v: unknown): Record<string, number> => {
+  const out: Record<string, number> = {};
+  for (const [k, n] of Object.entries((v ?? {}) as Raw)) if (/^\d+$/.test(k) && Number(k) <= 15 && typeof n === 'number' && n >= 1) out[k] = Math.min(99, Math.round(n));
+  return out;
+};
 const isStamp = (id: string) => stampDefs.some((s) => s.id === id || `${s.id}+` === id);
 const isParcel = (id: string) => { try { getParcelDef(id); return true; } catch { return false; } };
 const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => c.id === id) || festivalDefs.some((c) => c.id === id));
@@ -220,6 +233,8 @@ export function sanitizeRun(x: unknown): RunState | undefined {
       ...(num(h.favours, 0) > 0 ? { favours: Math.round(num(h.favours, 0)) } : {}),
     })),
     ...(Array.isArray(r.dawnPick) ? { dawnPick: strs(r.dawnPick).filter(isStamp) } : {}),
+    ...(Array.isArray(r.dawnSafety) && strs(r.dawnSafety).filter(isStamp).length ? { dawnSafety: strs(r.dawnSafety).filter(isStamp).slice(0, 3) } : {}),
+    ...(Array.isArray(r.dawnKeepsake) && strs(r.dawnKeepsake).filter(isStamp).length ? { dawnKeepsake: strs(r.dawnKeepsake).filter(isStamp).slice(0, 3) } : {}),
     snacks: strs(r.snacks).filter(isSnack).slice(0, POCKETS),
     ...(ev && eventDefs.some((d) => d.id === ev.id) ? { event: { id: ev.id as NonNullable<RunState['event']>['id'], done: ev.done === true, ...(typeof ev.result === 'string' ? { result: ev.result.slice(0, 120) } : {}) } } : {}),
     ...(r.treasure === true ? { treasure: true } : {}),

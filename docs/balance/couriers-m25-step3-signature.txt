@@ -1,0 +1,4 @@
+
+typical bot, 12 rounds a cell
+kai    none  A0  33%  429c
+siri   none  A0  42%  443c

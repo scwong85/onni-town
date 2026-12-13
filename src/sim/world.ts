@@ -1082,6 +1082,10 @@ export function throwRule(defId: string, k: Pick<Perks, 'heavyThrow' | 'heave'> 
   return null;
 }
 /** M22 Kai: Rapid Fire's gap between Air Mail. Juggler's time and Crow's Nest's height are perks (`juggleSecs`, `crowsNestMin`) since M23d. */
+/** M25: what Kai's Air Mail and Siri's drop-off tip over an ordinary hand-over (their trips cost more than a walk). */
+/** M25: and the Warmth an Air Mail delivery or a drop-off adds (the delivery rate, not the pay, is what holds Kai and Siri back). */
+export const SIGNATURE_WARMTH = { airMail: 2, airDrop: 3 } as const;
+export const SIGNATURE_TIP = { airMail: 1.5, airDrop: 1.5 } as const;
 export const RAPID = { secs: 4, max: 0.5 };
 /** M22 Ronja: Second Wind holds a chain this many seconds past its time. */
 export const SECOND_WIND = 4;
@@ -2057,6 +2061,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const courierMul = (via === 'pet' ? 1 : k.ownTip) * (big && k.bigMail ? 2 : 1) * (1 + k.forklift * stackedBy(s, p.id)) * (tower && steadyStack(p) ? 1 + BALANCE.tip * towerTip(s, p, parcel) : 1) * (via === 'pet' ? 1 + k.errandTip : 1) *
     (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'drop' && p.diving ? 1 + k.diveTip : 1) * (via === 'drop' && k.runningDrop >= 1 && p.stride >= 1 ? 1.25 : 1) * (p.stride >= 1 ? 1 + k.strideTip : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1) *
     (via === 'throw' && parcel.banked && k.bankShot ? 1 + k.bankShot : 1) * (via === 'throw' ? 1 + Math.min(RAPID.max, k.rapidFire * rapid) : 1) *
+    (via === 'throw' && k.airMail ? SIGNATURE_TIP.airMail : 1) * (via === 'drop' && k.airDrop ? SIGNATURE_TIP.airDrop : 1) *
     (juggles > 1 ? 1 + Math.min(STREAK.max, STREAK.tip * (juggles - 1)) : 1) * (stop > 0 ? p.routeMul : 1) *
     (run >= 2 && full && k.paperRound ? 1 + PAPER_ROUND.tip : 1);
   const plain = stars * REWARDS.tipPerStar * k.tips * (s.plan.event === 'market' ? 1.5 : 1) * roundMul * courierMul;
@@ -2074,7 +2079,9 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
     traits: def.traits, temperatureQuality: temperatureQuality(parcel.defId, parcel.temperature), condition: parcel.condition,
     onTime: urgentBonus, streak, far: Boolean(s.plan.parcels[parcel.uid]?.far), golden, longShot, via,
   }) : [];
-  const flourishTip = Math.round(base * FLOURISH_BONUS * flourishes.length);
+  // M25 temperature Stamps: a hot or cold parcel handed over still warm (a 'warm' flourish) pays and warms more.
+  const warm = flourishes.includes('warm');
+  const flourishTip = Math.round(base * (FLOURISH_BONUS * flourishes.length + (warm ? k.warmTip : 0)));
   const tip = Math.round(withStreak) + flourishTip + (stars > 0 ? Math.round(k.flatTip) : 0);
   const tipParts = {
     golden: Math.round(withGolden) - Math.round(base), due: Math.round(withDue) - Math.round(withGolden), streak: Math.round(withStreak) - Math.round(withDue),
@@ -2103,7 +2110,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const herdWarmth = (parcel.pet && via !== 'pet' ? k.petBackWarmth : 0) + (herdPass && k.tossLead && k.herdHandOver && (parcel.petSlot ?? 0) === p.lead ? 1 : 0) + piper;
   // Stopwatch (M23b Rush): due mail beaten by 30 s or more.
   const early = k.stopwatch && onTime && due !== undefined && due - dayNow >= EXPRESS.stopwatch / s.day.dayLength ? 1 : 0;
-  const extraWarmth = stars > 0 ? (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
+  const extraWarmth = stars > 0 ? (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (warm ? k.warmWarmth : 0) + (via === 'throw' && k.airMail ? SIGNATURE_WARMTH.airMail : 0) + (via === 'drop' && k.airDrop ? SIGNATURE_WARMTH.airDrop : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
   const warmthMul = R ? (R.warmthMul ?? 1) * (k.earlyBird && s.tick < 30 * TICK_RATE ? 2 : 1) : 1;
   const r = { warmth: Math.round((rewardsFor(stars, golden).warmth + extraWarmth) * warmthMul), tip };
   const byPet = parcel.pet, onCart = parcel.cart;
@@ -2588,7 +2595,7 @@ function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | '
   // A gold seal's offer (M19b) holds a legendary now and then, once they are open.
   if (rare === true && p.courier) {
     const r = mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x1e6));
-    const legends = legendaryPool(p.heartStamps, p.perks).filter((d) => !p.stamps.includes(d.id));
+    const legends = legendaryPool(p.heartStamps, p.perks, p.courier).filter((d) => !p.stamps.includes(d.id));
     if (legends.length && r() < LEGENDARY_CHANCE) offers[0] = legends[Math.floor(r() * legends.length)]!.id;
   }
   p.drafts.push({ round, offers });

@@ -6,7 +6,7 @@ import { stackTag } from './stacking';
 import { courierTheme } from '../sim/round';
 import { comboDefs, getStampDef, pageCost, synergyDefs } from '../sim/stamps';
 import { pageTurn, stampPick } from './audio';
-import { sealSvg, stampSvg } from './stampart';
+import { ROLE, sealSvg, stampSvg } from './stampart';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -43,6 +43,7 @@ export function openStampDetail(key: string): void {
       `<span class="kind">${kind}</span>${d.courier ? ` · <b class="own-name">${esc(courierTheme(d.courier).name)}'s</b>` : ''}${pages ? ` · ${pages} page${pages === 1 ? '' : 's'}` : ''}${d.heart ? ' · heart Stamp' : ''}`,
       esc(d.blurb),
       stackTag(d.id),
+      d.role ? `<span class="muted">${esc(ROLE[d.role].label)}</span>` : '',
       d.tags.length ? `<span class="muted">${d.tags.join(' · ')}</span>` : '',
     ];
   }

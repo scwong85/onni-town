@@ -24,7 +24,8 @@
       "requires": "glide",
       "art": {
         "glyph": "tailwind"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "thermos",
@@ -45,7 +46,8 @@
       ],
       "art": {
         "glyph": "thermos"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "gossip",
@@ -65,7 +67,8 @@
       ],
       "art": {
         "glyph": "gossip"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "good_neighbour",
@@ -85,7 +88,8 @@
       ],
       "art": {
         "glyph": "good_neighbour"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "errand_runner",
@@ -110,7 +114,8 @@
       ],
       "art": {
         "glyph": "errand_runner"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "quick_step",
@@ -130,7 +135,8 @@
       ],
       "art": {
         "glyph": "quick_step"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "strong_arms",
@@ -150,7 +156,8 @@
       ],
       "art": {
         "glyph": "strong_arms"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "butterfingers",
@@ -170,7 +177,8 @@
       ],
       "art": {
         "glyph": "butterfingers"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "pigeon",
@@ -196,7 +204,8 @@
       ],
       "art": {
         "glyph": "pigeon"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "spring_heels",
@@ -216,7 +225,8 @@
       ],
       "art": {
         "glyph": "spring_heels"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "sled_season",
@@ -237,7 +247,8 @@
       ],
       "art": {
         "glyph": "sled_season"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "sweet_talk",
@@ -257,7 +268,8 @@
       ],
       "art": {
         "glyph": "sweet_talk"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "aino_buns",
@@ -283,7 +295,8 @@
       ],
       "art": {
         "glyph": "aino_buns"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "sea_legs",
@@ -304,7 +317,8 @@
       ],
       "art": {
         "glyph": "sea_legs"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "franking",
@@ -330,7 +344,8 @@
       ],
       "art": {
         "glyph": "franking"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "green_thumb",
@@ -351,7 +366,8 @@
       ],
       "art": {
         "glyph": "green_thumb"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "clockwork",
@@ -372,7 +388,8 @@
       ],
       "art": {
         "glyph": "clockwork"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "wax_on",
@@ -394,7 +411,8 @@
       "requires": "glide",
       "art": {
         "glyph": "wax_on"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "beacon",
@@ -421,7 +439,8 @@
       ],
       "art": {
         "glyph": "beacon"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "bigger_book",
@@ -441,7 +460,8 @@
       ],
       "art": {
         "glyph": "bigger_book"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "doorstep_manner",
@@ -461,7 +481,8 @@
       ],
       "art": {
         "glyph": "doorstep_manner"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "early_bird",
@@ -481,7 +502,8 @@
       ],
       "art": {
         "glyph": "early_bird"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "thick_soles",
@@ -507,7 +529,8 @@
       ],
       "art": {
         "glyph": "thick_soles"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "lucky_penny",
@@ -527,7 +550,8 @@
       ],
       "art": {
         "glyph": "lucky_penny"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "night_owl",
@@ -547,7 +571,8 @@
       ],
       "art": {
         "glyph": "night_owl"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "overarm",
@@ -567,7 +592,8 @@
       ],
       "art": {
         "glyph": "overarm"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "fine_print",
@@ -587,7 +613,8 @@
       ],
       "art": {
         "glyph": "fine_print"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "rounds",
@@ -609,7 +636,100 @@
       "courier": "ronja",
       "art": {
         "glyph": "rounds"
-      }
+      },
+      "role": "engine"
+    },
+    {
+      "id": "pitching_rhythm",
+      "name": "Pitching Rhythm",
+      "blurb": "The chain timer is 10 s longer.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 10
+        }
+      ],
+      "courier": "kai",
+      "art": {
+        "glyph": "pitching_rhythm"
+      },
+      "style": "b",
+      "role": "engine"
+    },
+    {
+      "id": "flight_plan",
+      "name": "Flight Plan",
+      "blurb": "The chain timer is 10 s longer.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 10
+        }
+      ],
+      "courier": "siri",
+      "art": {
+        "glyph": "flight_plan"
+      },
+      "style": "a",
+      "role": "engine"
+    },
+    {
+      "id": "pack_walk",
+      "name": "Pack Walk",
+      "blurb": "The chain timer is 10 s longer.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 10
+        }
+      ],
+      "courier": "wilma",
+      "art": {
+        "glyph": "pack_walk"
+      },
+      "style": "b",
+      "role": "engine"
+    },
+    {
+      "id": "long_haul",
+      "name": "Long Haul",
+      "blurb": "The chain timer is 10 s longer.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 10
+        }
+      ],
+      "courier": "bruno",
+      "art": {
+        "glyph": "long_haul"
+      },
+      "style": "b",
+      "role": "engine"
     },
     {
       "id": "quick_sort",
@@ -631,7 +751,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "quick_sort"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "momentum",
@@ -653,7 +774,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "momentum"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "encore",
@@ -675,7 +797,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "encore"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "pigeonholes",
@@ -703,7 +826,8 @@
       "requires": "satchel",
       "art": {
         "glyph": "pigeonholes"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "envelope_folding",
@@ -726,7 +850,8 @@
       "requires": "satchel",
       "art": {
         "glyph": "envelope_folding"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "bulk_rate",
@@ -749,7 +874,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "bulk_rate"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "round_robin",
@@ -772,7 +898,8 @@
       "requires": "satchel",
       "art": {
         "glyph": "round_robin"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "registered_post",
@@ -799,7 +926,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "registered_post"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "gold_standard",
@@ -821,7 +949,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "gold_standard"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "signature_required",
@@ -843,7 +972,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "signature_required"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "express_bag",
@@ -868,7 +998,8 @@
       "requires": "satchel",
       "art": {
         "glyph": "express_bag"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "special_delivery",
@@ -890,7 +1021,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "special_delivery"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "hand_off",
@@ -912,7 +1044,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "hand_off"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "second_wind",
@@ -934,7 +1067,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "second_wind"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "rush_slot",
@@ -956,7 +1090,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "rush_slot"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "first_class_rush",
@@ -978,7 +1113,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "first_class_rush"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "letterbox_spree",
@@ -1001,7 +1137,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "letterbox_spree"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "the_round",
@@ -1023,7 +1160,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "the_round"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "stopwatch",
@@ -1045,7 +1183,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "stopwatch"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "make_way",
@@ -1068,7 +1207,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "make_way"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "photo_finish",
@@ -1091,7 +1231,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "photo_finish"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "postcode",
@@ -1114,7 +1255,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "postcode"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "sorting_office",
@@ -1137,7 +1279,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "sorting_office"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "rain_or_shine",
@@ -1160,7 +1303,8 @@
       "courier": "ronja",
       "art": {
         "glyph": "rain_or_shine"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "ronja_sub_a",
@@ -1256,7 +1400,8 @@
       "skill": true,
       "art": {
         "glyph": "skill_glide"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "skill_sled",
@@ -1275,7 +1420,8 @@
       "skill": true,
       "art": {
         "glyph": "skill_sled"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "skill_double",
@@ -1299,7 +1445,8 @@
       "skill": true,
       "art": {
         "glyph": "skill_double"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "skill_dash",
@@ -1323,12 +1470,13 @@
       "skill": true,
       "art": {
         "glyph": "skill_dash"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "kai_signature",
       "name": "Air Mail",
-      "blurb": "Throw a parcel into its recipient's arms and it counts as delivered. 10 m or more: Long shot! Heavy parcels can be thrown too, but only a short way. No hand cart.",
+      "blurb": "Throw a parcel into its recipient's arms and it counts as delivered, and an Air Mail delivery tips 50% more and warms +2. 10 m or more: Long shot! Heavy parcels can be thrown too, but only a short way. No hand cart.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
@@ -1468,7 +1616,7 @@
     {
       "id": "siri_signature",
       "name": "Drop-off",
-      "blurb": "Let go of a parcel in the air above its recipient and it is delivered; so is one thrown down from the air to land at their feet. A drop-off in the air gives back the dash and the double jump. Glide, double jump, wall kick and gale dash from the start. One parcel at a time.",
+      "blurb": "Let go of a parcel in the air above its recipient and it is delivered (tips 50% more, +3 Warmth); so is one thrown down from the air to land at their feet. A drop-off in the air gives back the dash and the double jump. Glide, double jump, wall kick and gale dash from the start. One parcel at a time.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
@@ -1545,7 +1693,8 @@
       "courier": "kai",
       "art": {
         "glyph": "fastball"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "quick_release",
@@ -1567,7 +1716,8 @@
       "courier": "kai",
       "art": {
         "glyph": "quick_release"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "catchers_mitt",
@@ -1594,7 +1744,8 @@
       "courier": "kai",
       "art": {
         "glyph": "catchers_mitt"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "soft_hands",
@@ -1617,7 +1768,8 @@
       "courier": "kai",
       "art": {
         "glyph": "soft_hands"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "curveball",
@@ -1639,7 +1791,8 @@
       "courier": "kai",
       "art": {
         "glyph": "curveball"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "bullseye",
@@ -1662,7 +1815,8 @@
       "needs": "airMail",
       "art": {
         "glyph": "bullseye"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "trick_shot",
@@ -1686,7 +1840,8 @@
       "needs": "airMail",
       "art": {
         "glyph": "trick_shot"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "long_ball",
@@ -1709,7 +1864,8 @@
       "needs": "airMail",
       "art": {
         "glyph": "long_ball"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "homing_mail",
@@ -1731,7 +1887,8 @@
       "courier": "kai",
       "art": {
         "glyph": "homing_mail"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "pitch_perfect",
@@ -1755,7 +1912,8 @@
       "needs": "airMail",
       "art": {
         "glyph": "pitch_perfect"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "steady_aim",
@@ -1778,7 +1936,8 @@
       "courier": "kai",
       "art": {
         "glyph": "steady_aim"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "bank_shot",
@@ -1801,7 +1960,8 @@
       "courier": "kai",
       "art": {
         "glyph": "bank_shot"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "crows_nest",
@@ -1824,7 +1984,8 @@
       "courier": "kai",
       "art": {
         "glyph": "crows_nest"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "shot_put",
@@ -1847,7 +2008,8 @@
       "courier": "kai",
       "art": {
         "glyph": "shot_put"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "juggler",
@@ -1870,7 +2032,8 @@
       "courier": "kai",
       "art": {
         "glyph": "juggler"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "rapid_fire",
@@ -1893,7 +2056,8 @@
       "courier": "kai",
       "art": {
         "glyph": "rapid_fire"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "heave_ho",
@@ -1926,7 +2090,8 @@
       "courier": "kai",
       "art": {
         "glyph": "heave_ho"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "no_look_pass",
@@ -1949,7 +2114,8 @@
       "courier": "kai",
       "art": {
         "glyph": "no_look_pass"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "hot_hands",
@@ -1972,7 +2138,8 @@
       "courier": "kai",
       "art": {
         "glyph": "hot_hands"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "quarterback",
@@ -1995,7 +2162,8 @@
       "courier": "kai",
       "art": {
         "glyph": "quarterback"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "kai_sub_a",
@@ -2049,7 +2217,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "good_boy"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "woolly_socks",
@@ -2071,7 +2240,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "woolly_socks"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "whistle_stop",
@@ -2094,7 +2264,8 @@
       "needs": "petSend",
       "art": {
         "glyph": "whistle_stop"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "adoption_day",
@@ -2116,7 +2287,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "adoption_day"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "pack_leader",
@@ -2138,7 +2310,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "pack_leader"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "treat_pouch",
@@ -2161,7 +2334,8 @@
       "needs": "petSend",
       "art": {
         "glyph": "treat_pouch"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "kennel",
@@ -2183,7 +2357,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "kennel"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "herding",
@@ -2205,7 +2380,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "herding"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "kind_words",
@@ -2228,7 +2404,8 @@
       "needs": "petSend",
       "art": {
         "glyph": "kind_words"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "sheepdog_trials",
@@ -2253,7 +2430,8 @@
       "needs": "petSend",
       "art": {
         "glyph": "sheepdog_trials"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "long_leash",
@@ -2275,7 +2453,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "long_leash"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "recall_whistle",
@@ -2298,7 +2477,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "recall_whistle"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "relay",
@@ -2321,7 +2501,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "relay"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "courier_dogs",
@@ -2346,7 +2527,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "courier_dogs"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "kennel_club",
@@ -2369,7 +2551,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "kennel_club"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "night_shift",
@@ -2392,7 +2575,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "night_shift"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "head_office",
@@ -2415,7 +2599,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "head_office"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "toss_to_the_lead",
@@ -2437,7 +2622,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "toss_to_the_lead"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "flock",
@@ -2460,7 +2646,8 @@
       "art": {
         "glyph": "flock"
       },
-      "needs": "petJobs"
+      "needs": "petJobs",
+      "role": "utility"
     },
     {
       "id": "bellwether",
@@ -2482,7 +2669,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "bellwether"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "shepherds_crook",
@@ -2504,7 +2692,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "shepherds_crook"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "wide_berth",
@@ -2527,7 +2716,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "wide_berth"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "lost_lamb",
@@ -2549,7 +2739,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "lost_lamb"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "pied_piper",
@@ -2572,7 +2763,8 @@
       "courier": "wilma",
       "art": {
         "glyph": "pied_piper"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "wilma_sub_a",
@@ -2626,7 +2818,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "iron_grip"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "sturdy_boots",
@@ -2649,7 +2842,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "sturdy_boots"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "shoulder_charge",
@@ -2671,7 +2865,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "shoulder_charge"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "deadlift",
@@ -2694,7 +2889,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "deadlift"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "warm_hands",
@@ -2717,7 +2913,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "warm_hands"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "taller_tower",
@@ -2740,7 +2937,8 @@
       "needs": "stack",
       "art": {
         "glyph": "taller_tower"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "steady",
@@ -2763,7 +2961,8 @@
       "needs": "stack",
       "art": {
         "glyph": "steady"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "big_mail_bonus",
@@ -2786,7 +2985,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "big_mail_bonus"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "forklift",
@@ -2809,7 +3009,8 @@
       "needs": "stack",
       "art": {
         "glyph": "forklift"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "removals_van",
@@ -2833,7 +3034,8 @@
       "needs": "duoSolo",
       "art": {
         "glyph": "removals_van"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "top_off",
@@ -2856,7 +3058,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "top_off"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "balancing_act",
@@ -2879,7 +3082,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "balancing_act"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "dumbwaiter",
@@ -2902,7 +3106,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "dumbwaiter"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "skyscraper",
@@ -2930,7 +3135,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "skyscraper"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "battering_ram",
@@ -2953,7 +3159,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "battering_ram"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "over_the_top",
@@ -2981,7 +3188,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "over_the_top"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "wrecking_ball",
@@ -3004,7 +3212,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "wrecking_ball"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "clear_the_way",
@@ -3027,7 +3236,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "clear_the_way"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "low_centre",
@@ -3050,7 +3260,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "low_centre"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "crate_stacker",
@@ -3073,7 +3284,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "crate_stacker"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "leaning_tower",
@@ -3096,7 +3308,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "leaning_tower"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "steamroller",
@@ -3119,7 +3332,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "steamroller"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "road_works",
@@ -3143,7 +3357,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "road_works"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "juggernaut",
@@ -3166,7 +3381,8 @@
       "courier": "bruno",
       "art": {
         "glyph": "juggernaut"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "bruno_sub_a",
@@ -3221,7 +3437,8 @@
       "requires": "glide",
       "art": {
         "glyph": "kite_string"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "featherfall",
@@ -3244,7 +3461,8 @@
       "courier": "siri",
       "art": {
         "glyph": "featherfall"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "slipstream",
@@ -3267,7 +3485,8 @@
       "needs": "canDash",
       "art": {
         "glyph": "slipstream"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "high_dive",
@@ -3291,7 +3510,8 @@
       "needs": "airDrop",
       "art": {
         "glyph": "high_dive"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "updraft",
@@ -3314,7 +3534,8 @@
       "needs": "canAirJump",
       "art": {
         "glyph": "updraft"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "cloud_nine",
@@ -3337,7 +3558,8 @@
       "needs": "canAirJump",
       "art": {
         "glyph": "cloud_nine"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "sky_mail",
@@ -3360,7 +3582,8 @@
       "needs": "airDrop",
       "art": {
         "glyph": "sky_mail"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "hot_potato",
@@ -3383,7 +3606,8 @@
       "courier": "siri",
       "art": {
         "glyph": "hot_potato"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "express_lane",
@@ -3407,7 +3631,8 @@
       "needs": "airDrop",
       "art": {
         "glyph": "express_lane"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "tailspin",
@@ -3430,7 +3655,8 @@
       "needs": "canAirJump",
       "art": {
         "glyph": "tailspin"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "thermals",
@@ -3453,7 +3679,8 @@
       "courier": "siri",
       "art": {
         "glyph": "thermals"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "second_dash",
@@ -3476,7 +3703,8 @@
       "courier": "siri",
       "art": {
         "glyph": "second_dash"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "dive",
@@ -3503,7 +3731,8 @@
       "courier": "siri",
       "art": {
         "glyph": "dive"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "dive_bomb",
@@ -3526,7 +3755,8 @@
       "courier": "siri",
       "art": {
         "glyph": "dive_bomb"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "never_land",
@@ -3549,7 +3779,8 @@
       "courier": "siri",
       "art": {
         "glyph": "never_land"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "running_start",
@@ -3581,7 +3812,8 @@
       "courier": "siri",
       "art": {
         "glyph": "running_start"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "hurdler",
@@ -3604,7 +3836,8 @@
       "courier": "siri",
       "art": {
         "glyph": "hurdler"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "long_jump",
@@ -3627,7 +3860,8 @@
       "courier": "siri",
       "art": {
         "glyph": "long_jump"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "slide_by",
@@ -3650,7 +3884,8 @@
       "courier": "siri",
       "art": {
         "glyph": "slide_by"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "second_gear",
@@ -3678,7 +3913,8 @@
       "courier": "siri",
       "art": {
         "glyph": "second_gear"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "spikes",
@@ -3700,7 +3936,8 @@
       "courier": "siri",
       "art": {
         "glyph": "spikes"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "cornering",
@@ -3723,7 +3960,8 @@
       "courier": "siri",
       "art": {
         "glyph": "cornering"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "steady_pace",
@@ -3746,7 +3984,8 @@
       "courier": "siri",
       "art": {
         "glyph": "steady_pace"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "flying_start",
@@ -3769,7 +4008,8 @@
       "courier": "siri",
       "art": {
         "glyph": "flying_start"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "hot_streak",
@@ -3792,7 +4032,8 @@
       "courier": "siri",
       "art": {
         "glyph": "hot_streak"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "pacer",
@@ -3816,7 +4057,8 @@
       "courier": "siri",
       "art": {
         "glyph": "pacer"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "siri_sub_a",
@@ -3867,7 +4109,8 @@
       ],
       "art": {
         "glyph": "lucky_horseshoe"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "grandfathers_watch",
@@ -3886,7 +4129,8 @@
       ],
       "art": {
         "glyph": "grandfathers_watch"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "pocket_compass",
@@ -3905,7 +4149,8 @@
       ],
       "art": {
         "glyph": "pocket_compass"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "brass_bell",
@@ -3925,7 +4170,8 @@
       ],
       "art": {
         "glyph": "brass_bell"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "piggy_bank",
@@ -3944,7 +4190,8 @@
       ],
       "art": {
         "glyph": "piggy_bank"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "wishbone",
@@ -3963,7 +4210,8 @@
       ],
       "art": {
         "glyph": "wishbone"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "seal_ring",
@@ -3982,7 +4230,8 @@
       ],
       "art": {
         "glyph": "seal_ring"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "satchel_strap",
@@ -4002,7 +4251,8 @@
       ],
       "art": {
         "glyph": "satchel_strap"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "thermos_flask",
@@ -4021,7 +4271,8 @@
       ],
       "art": {
         "glyph": "thermos_flask"
-      }
+      },
+      "role": "safety"
     },
     {
       "id": "postmasters_cap",
@@ -4040,7 +4291,8 @@
       ],
       "art": {
         "glyph": "postmasters_cap"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "air_mail_all",
@@ -4060,7 +4312,8 @@
       ],
       "art": {
         "glyph": "air_mail_all"
-      }
+      },
+      "role": "utility"
     },
     {
       "id": "chain_letter",
@@ -4081,7 +4334,8 @@
       ],
       "art": {
         "glyph": "chain_letter"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "midas_post",
@@ -4101,7 +4355,8 @@
       ],
       "art": {
         "glyph": "midas_post"
-      }
+      },
+      "role": "scaler"
     },
     {
       "id": "overtime",
@@ -4122,7 +4377,8 @@
       ],
       "art": {
         "glyph": "overtime"
-      }
+      },
+      "role": "engine"
     },
     {
       "id": "pen_pal",
@@ -4142,7 +4398,8 @@
       ],
       "art": {
         "glyph": "pen_pal"
-      }
+      },
+      "role": "multiplier"
     },
     {
       "id": "union_card",
@@ -4162,6 +4419,330 @@
       ],
       "art": {
         "glyph": "union_card"
+      },
+      "role": "multiplier"
+    },
+    {
+      "id": "hot_pocket",
+      "name": "Hot Pocket",
+      "blurb": "Warm hot or cold mail tips 25% more.",
+      "rarity": "common",
+      "tags": [
+        "temperature"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "warmTip",
+          "op": "add",
+          "value": 0.25
+        }
+      ],
+      "art": {
+        "glyph": "hot_pocket"
+      },
+      "role": "scaler"
+    },
+    {
+      "id": "ice_pack",
+      "name": "Ice Pack",
+      "blurb": "Hot and cold parcels drift 25% slower.",
+      "rarity": "common",
+      "tags": [
+        "temperature"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "drift",
+          "op": "mul",
+          "value": 0.75
+        }
+      ],
+      "art": {
+        "glyph": "ice_pack"
+      },
+      "role": "safety"
+    },
+    {
+      "id": "kettle_whistle",
+      "name": "Kettle Whistle",
+      "blurb": "Warm hot or cold mail gives +1 Warmth.",
+      "rarity": "uncommon",
+      "tags": [
+        "temperature"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "warmWarmth",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "kettle_whistle"
+      },
+      "role": "multiplier"
+    },
+    {
+      "id": "frost_stamp",
+      "name": "Frost Stamp",
+      "blurb": "Warm hot or cold mail tips 50% more.",
+      "rarity": "uncommon",
+      "tags": [
+        "temperature"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "warmTip",
+          "op": "add",
+          "value": 0.5
+        }
+      ],
+      "art": {
+        "glyph": "frost_stamp"
+      },
+      "role": "scaler"
+    },
+    {
+      "id": "heat_exchange",
+      "name": "Heat Exchange",
+      "blurb": "Drift 25% slower; warm mail tips 30% more.",
+      "rarity": "rare",
+      "tags": [
+        "temperature"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "drift",
+          "op": "mul",
+          "value": 0.75
+        },
+        {
+          "stat": "warmTip",
+          "op": "add",
+          "value": 0.3
+        }
+      ],
+      "art": {
+        "glyph": "heat_exchange"
+      },
+      "role": "scaler"
+    },
+    {
+      "id": "sunny_side",
+      "name": "Sunny Side",
+      "blurb": "Drift 15% slower; warm mail gives +1 Warmth.",
+      "rarity": "rare",
+      "tags": [
+        "temperature"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "drift",
+          "op": "mul",
+          "value": 0.85
+        },
+        {
+          "stat": "warmWarmth",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "sunny_side"
+      },
+      "role": "multiplier"
+    },
+    {
+      "id": "fogbound_flask",
+      "name": "Fogbound Flask",
+      "blurb": "Hot and cold parcels drift 40% slower.",
+      "rarity": "rare",
+      "tags": [
+        "temperature"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "drift",
+          "op": "mul",
+          "value": 0.6
+        }
+      ],
+      "art": {
+        "glyph": "fogbound_flask"
+      },
+      "role": "safety"
+    },
+    {
+      "id": "perfect_brew",
+      "name": "Perfect Brew",
+      "blurb": "Warm hot or cold mail: +2 Warmth, tips 75% more.",
+      "rarity": "legendary",
+      "tags": [
+        "temperature"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "warmWarmth",
+          "op": "add",
+          "value": 2
+        },
+        {
+          "stat": "warmTip",
+          "op": "add",
+          "value": 0.75
+        }
+      ],
+      "art": {
+        "glyph": "perfect_brew"
+      },
+      "role": "scaler"
+    },
+    {
+      "id": "postmaster_general",
+      "name": "Postmaster General",
+      "blurb": "Chain timer 10 s longer, due mail +1 Warmth, tips 10% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 10
+        },
+        {
+          "stat": "dueWarmth",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.1
+        }
+      ],
+      "style": "a",
+      "courier": "ronja",
+      "art": {
+        "glyph": "postmaster_general"
+      }
+    },
+    {
+      "id": "hall_of_fame_arm",
+      "name": "Hall of Fame Arm",
+      "blurb": "Throw 30% further, and all tips 25% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "throwRange",
+          "op": "mul",
+          "value": 1.3
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.25
+        }
+      ],
+      "style": "a",
+      "courier": "kai",
+      "art": {
+        "glyph": "hall_of_fame_arm"
+      }
+    },
+    {
+      "id": "master_of_the_flock",
+      "name": "Master of the Flock",
+      "blurb": "Pets trot 30% faster, and all tips 15% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "petSpeed",
+          "op": "mul",
+          "value": 1.3
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.15
+        }
+      ],
+      "style": "a",
+      "courier": "wilma",
+      "art": {
+        "glyph": "master_of_the_flock"
+      }
+    },
+    {
+      "id": "immovable_object",
+      "name": "Immovable Object",
+      "blurb": "Two more breakages ignored, heavy loads 30% lighter, tips 10% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "shield",
+          "op": "add",
+          "value": 2
+        },
+        {
+          "stat": "heavy",
+          "op": "mul",
+          "value": 1.3
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.1
+        }
+      ],
+      "style": "b",
+      "courier": "bruno",
+      "art": {
+        "glyph": "immovable_object"
+      }
+    },
+    {
+      "id": "eye_of_the_storm",
+      "name": "Eye of the Storm",
+      "blurb": "Glide 25% faster and fall 20% slower; tips 25% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "glideSpeed",
+          "op": "mul",
+          "value": 1.25
+        },
+        {
+          "stat": "glideFall",
+          "op": "mul",
+          "value": 0.8
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.25
+        }
+      ],
+      "style": "a",
+      "courier": "siri",
+      "art": {
+        "glyph": "eye_of_the_storm"
       }
     }
   ],
@@ -5087,6 +5668,152 @@
       "art": {
         "glyph": "combo-flow_state"
       }
+    },
+    {
+      "id": "rush_hour",
+      "name": "Rush Hour",
+      "needs": [
+        "rounds",
+        "quick_sort",
+        "encore"
+      ],
+      "blurb": "Rounds + Quick Sort + Encore: the chain timer is 5 s longer and tips 5% more.",
+      "hint": "Three Stamps for a chain that never rests.",
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 5
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.05
+        }
+      ],
+      "art": {
+        "glyph": "combo-rush_hour"
+      }
+    },
+    {
+      "id": "perfect_arc",
+      "name": "Perfect Arc",
+      "needs": [
+        "fastball",
+        "steady_aim",
+        "long_ball"
+      ],
+      "blurb": "Fastball + Steady Aim + Long Ball: throw 10% further and tip 5% more.",
+      "hint": "A strong arm, a steady one, and a long one.",
+      "effects": [
+        {
+          "stat": "throwRange",
+          "op": "mul",
+          "value": 1.1
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.05
+        }
+      ],
+      "art": {
+        "glyph": "combo-perfect_arc"
+      }
+    },
+    {
+      "id": "well_trained",
+      "name": "Well Trained",
+      "needs": [
+        "good_boy",
+        "long_leash",
+        "recall_whistle"
+      ],
+      "blurb": "Good Boy + Long Leash + Recall Whistle: pets trot 15% faster.",
+      "hint": "Three lessons for a good dog.",
+      "effects": [
+        {
+          "stat": "petSpeed",
+          "op": "mul",
+          "value": 1.15
+        }
+      ],
+      "art": {
+        "glyph": "combo-well_trained"
+      }
+    },
+    {
+      "id": "spirit_level",
+      "name": "Spirit Level",
+      "needs": [
+        "low_centre",
+        "balancing_act",
+        "steady"
+      ],
+      "blurb": "Low Centre + Balancing Act + Steady: a stack sways 20% less.",
+      "hint": "Three ways to keep the pile straight.",
+      "effects": [
+        {
+          "stat": "sway",
+          "op": "mul",
+          "value": 0.8
+        }
+      ],
+      "art": {
+        "glyph": "combo-spirit_level"
+      }
+    },
+    {
+      "id": "jet_stream",
+      "name": "Jet Stream",
+      "needs": [
+        "kite_string",
+        "slipstream",
+        "featherfall"
+      ],
+      "blurb": "Kite String + Slipstream + Featherfall: glide 10% faster and fall 10% slower.",
+      "hint": "Three Stamps for staying aloft.",
+      "effects": [
+        {
+          "stat": "glideSpeed",
+          "op": "mul",
+          "value": 1.1
+        },
+        {
+          "stat": "glideFall",
+          "op": "mul",
+          "value": 0.9
+        }
+      ],
+      "art": {
+        "glyph": "combo-jet_stream"
+      }
+    },
+    {
+      "id": "cold_chain",
+      "name": "Cold Chain",
+      "needs": [
+        "thermos",
+        "hot_pocket",
+        "ice_pack"
+      ],
+      "blurb": "Thermos Lining + Hot Pocket + Ice Pack: hot and cold parcels drift 20% slower, and handed over still warm they give +1 Warmth.",
+      "hint": "Keep it hot. Keep it cold. Keep it moving.",
+      "effects": [
+        {
+          "stat": "drift",
+          "op": "mul",
+          "value": 0.8
+        },
+        {
+          "stat": "warmWarmth",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "combo-cold_chain"
+      }
     }
   ],
   "locks": {
@@ -5123,11 +5850,19 @@
       "air_mail_all",
       "chain_letter",
       "midas_post",
-      "overtime"
+      "overtime",
+      "perfect_brew"
     ],
     "badges": [
       "pen_pal",
       "union_card"
+    ],
+    "courier_legendary": [
+      "postmaster_general",
+      "hall_of_fame_arm",
+      "master_of_the_flock",
+      "immovable_object",
+      "eye_of_the_storm"
     ]
   },
   "styles": [

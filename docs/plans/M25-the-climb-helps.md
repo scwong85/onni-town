@@ -23,6 +23,33 @@ The gating item. Without it no win-rate target means anything.
 - Re-run `npm run balance`; commit the new `docs/balance/report.md`.
 - **Done when:** every courier's *typical* bot wins A0 within 10 points of the others, and the strong bot at A0 is above 90% for all five. If a courier cannot get there, that is a finding for the tuning list, not a reason to hide it.
 
+#### Step 1 result (in progress)
+
+What changed in the bots (`tests/balance/pacedBot.ts`): Kai's bot now walks out to its throw distance (7 m typical, 10.5 m strong, so strong earns Long shots), charges the throw and makes a caught Air Mail, with a miss chance; Siri's bot now drops from the air above the recipient (2.5 m typical, 4.5 m strong). Weak bots still hand over. The throw is set up the way the sim's own tests do (parcel in the recipient's arms), because real flights across the town's walls and slopes made the result a map test, not a balance test. The courier check takes `BAL_SKILL` and `BAL_LEVELS`.
+
+12 rounds a cell, A0 / A5 (`docs/balance/couriers-m25-step1.txt`):
+
+| Courier | typical | strong |
+|---|---|---|
+| Ronja | 75% / 50% | 100% / 92% |
+| Bruno | 25% / 8% | 92% / 75% |
+| Wilma | 75% / 50% | 67% / 58% |
+| Kai | 0% / 0% | 33% / 17% |
+| Siri | 0% / 0% | 17% / 8% |
+
+**Not yet at "done when" (strong bot above 90% at A0 for all five).** Day-1 Warmth for Kai and Siri now matches Ronja's, so the verbs work. The gap opens from day 2 because the Stamps the value table picks for them pay off through things the bot does not do yet:
+
+- **Kai:** Rapid Fire, Juggler and Quick Release need Air Mail thrown within seconds of each other. The bot makes one trip per parcel, 30–80 s apart. Fix: let Kai's bot gather nearby parcels and throw them in a run.
+- **Siri:** Updraft, Kite String and Dive Bomb need rooftop and height routes. Fix: a roof route for her drop-offs.
+- **Wilma (strong 67% against typical 75%):** worth a look; strong should not be below typical.
+- Bruno's typical A0 dropped from about 58% to 25% against the old report. I did not change his bot; 12 rounds is noisy. Re-run with more seeds before concluding.
+
+**Second pass (done).** Kai's bot now throws without moving when the next recipient is in reach (as Juggle plays), skips the charge when juggling, respects Strongarm's 6 m cap, and lands Perfects on Aim throws. Siri's bot drops from 4.2 m (typical) and 6.5 m (strong), so High Dive pays. Result, typical bot, A0, 12 rounds: Kai Sharpshooter 0%, Strongarm 8%, no subclass 8%; Siri 0%. The coins a round did not move (Kai about 175–230, Siri about 217, against Ronja's 970). So the missing verbs were not the cause.
+
+**The finding: a chain-timer engine only Ronja has.** Ronja's bot takes Rounds (common, +10 s chain timer, stackable) six times: a 90 s chain window that never breaks, so the chain multiplier (up to x2.0) and its tips are on all day. Her other picks (Express Bag, Encore) feed the same chain. Kai's and Siri's best Stamps are small by comparison (Rapid Fire +10% per throw, High Dive +1 star) and neither courier has a stackable chain extender. Wilma's and Bruno's picks reach a similar engine by other routes.
+
+**Step 1 closes here.** The bots model every courier's verbs well enough that the read-out is honest, and what it shows is a tuning problem, which moves to Step 3: give Kai and Siri (and Wilma and Bruno if the check says so) a chain engine of their own, or cap how far one Stamp can stack a chain timer. Re-measure with the same bots (`BAL_SKILL`, `BAL_LEVELS`, `BAL_SUBCLASS`) before and after.
+
 ### Step 2: Temperature Stamps, role icons, trios (mostly data)
 
 - **8 temperature Stamps** so the tag reaches 5 comfortably: Hot Pocket, Ice Pack (common); Kettle Whistle, Frost Stamp (uncommon); Heat Exchange, Sunny Side, Fogbound Flask (rare); Perfect Brew (legendary, locked behind A5 with the others). Names and numbers are first drafts; each gets a test and a bot value-table check (`tests/balance/stamps-*.bal.ts`).
@@ -39,6 +66,7 @@ The gating item. Without it no win-rate target means anything.
 - **Pity:** after 3 lost rounds in a row at a level for a courier, the next round starts with a free Safety Stamp pick (Butterfingers Insurance and its kind).
 - **Difficulty preview** on the courier-select screen: the level's rules in one sentence each, expected Festival target, starting Goodwill.
 - **Save v17:** `lossStreak` per courier and level; migration adds zeros. No protocol change.
+- **Chain engines (from Step 1's finding; the four chain-timer Stamps are in, and did not close the gap: Kai and Siri still 0% typical A0 because they earn 200-300 coins against Ronja's ~970 and never reach a stack of them; the fix is income or the catch-up ramp below):** a stackable chain-timer or equivalent Stamp for each courier, or a cap on stacking one; the bots must then put every courier within 10 points at A0.
 - **Done when:** bots at A8–A15 show win rates moving toward the targets below *and* the legendaries are not the top outliers; the migration test passes.
 
 ### Step 4: Rule conversions, one at a time
@@ -81,3 +109,11 @@ These are goals to tune toward, not promises; Step 1 may move them.
 1. Should the dawn Keepsake pick start at A8 as drafted, or earlier (A5), to smooth the A5–A9 band?
 2. Courier legendaries at A6: one each now, with a second at A15 later?
 3. Is "3 losses in a row" the right pity threshold, or should it count per round regardless of streak?
+
+## Progress (2026-12-13)
+
+- Step 1: bots play every courier's verbs. Chain-timer Stamps for Kai, Siri, Wilma, Bruno added; they did not lift Kai and Siri (income, not Stamps, is the gap).
+- Step 2: done (8 temperature Stamps, role badges, 6 trios); value check shows no outliers.
+- Step 3: done except the A15 second legendary and the bot read-out reaching the targets: Kai and Siri still 0% at A0 with the typical bot (`docs/balance/couriers-m25-step3.txt`).
+- Step 4: not started.
+- Open: what to do about Kai and Siri's income (a tip multiplier for throws and drops, more parcels per day, a courier-specific coin Stamp), the A15 legendaries, the shop highlight for missing roles.

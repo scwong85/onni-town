@@ -5,7 +5,7 @@
 import { getEvent } from '../../src/sim/surprises';
 import {
   answerEvent, buy, chooseCard, dayOutcome, eventChoices, ghostOffers, newRun, openShop, overSlots, removeStamp, reroll, rerollPrice, settleDay,
-  slotsOf, takeDawnPick, upgradableIn, type RunOptions, type RunState,
+  slotsOf, takeDawnKeepsake, takeDawnPick, upgradableIn, type RunOptions, type RunState,
 } from '../../src/sim/round';
 import { bookPages, getStampDef, isKeepsake, levelUnlocks, pageCost, rareLocks, stampDefs, styleCounts, styleDefs, styleOf } from '../../src/sim/stamps';
 import { PacedBot, roundWorld, SKILLS, type DayStats, type Ranking, type Skill } from './pacedBot';
@@ -13,7 +13,7 @@ import { PacedBot, roundWorld, SKILLS, type DayStats, type Ranking, type Skill }
 export interface DayRecord {
   day: number; card: string; warmth: number; target: number; met: boolean; deliveries: number; coins: number; goodwill: number;
   goodwillAfter: number; broken: number; leftover: number; idle: number; peakWaiting: number; spent: number; book: number; pages: number; slots: number;
-  black: boolean; seal: boolean; favours?: number;
+  black: boolean; seal: boolean; favours?: number; throws?: string;
 }
 
 export interface RoundRecord {
@@ -114,6 +114,7 @@ export async function playRound(courier: string, level: number, skill: Skill, se
       const best = run.dawnPick.map((id, i) => ({ id, i })).sort((a, b) => rank(b.id) - rank(a.id))[0]!;
       takeDawnPick(run, best.i);
     }
+    if (run.dawnKeepsake) takeDawnKeepsake(run, run.dawnKeepsake.map((id, i) => ({ id, i })).sort((a, b) => rank(b.id) - rank(a.id))[0]!.i);
     const w = await roundWorld(run);
     live = () => w.state.players[0]!.stamps;
     const bot = new PacedBot(w, SKILLS[skill], rank, seed * 31 + run.day);
@@ -130,7 +131,7 @@ export async function playRound(courier: string, level: number, skill: Skill, se
     const d: DayRecord = {
       day, card, warmth: o.warmth, target, met: sm.met, deliveries: o.deliveries ?? 0, coins: sm.coins, goodwill: sm.goodwill, goodwillAfter: run.goodwill,
       broken: o.broken, leftover: o.overdue ?? 0, idle: st.idle, peakWaiting: st.peakWaiting, spent: 0, book: run.stamps.length, pages: bookPages(run.stamps), slots: slotsOf(run),
-      black: Boolean(plan.surprises?.black), seal: Boolean(plan.surprises?.seal), favours: o.favours ?? 0,
+      black: Boolean(plan.surprises?.black), seal: Boolean(plan.surprises?.seal), favours: o.favours ?? 0, throws: `${st.throwHits}/${st.throws} drops ${st.dropHits}/${st.drops}`,
     };
     rec.days.push(d);
     if (!run.ended) {

@@ -13,15 +13,16 @@ import { bindTryOn, bindWardrobe, clothesHtml, liveStage, type Stage } from './w
  */
 import { COSMETIC_SLOTS, cosmeticDefs, getCosmetic, getGear, getNpcDef, getPetDef, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { roundLogText } from '../save/roundlog';
+import { pityDue } from '../save/save';
 import type { RoundLogEntry } from '../save/types';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import {
   answerEvent, buy, chooseCard, convert, removalReverts, eventChoices, getCard, openShop, overSlots, PRICES, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf, BOOK, finalScore, outOfReach, runPerks, ghostOffers, upgradableIn,
-  courierDefs, courierTheme, runPets, tradeable, turfOf, TURF, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
+  courierDefs, courierTheme, DAWN_KEEPSAKE_FROM, runPets, tradeable, turfOf, TURF, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
 import { bookCount, bookPages, comboDefs, combosIn, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
-import { ascRules, ASCENSION, MAX_ASCENSION, winPostStamps } from '../sim/ascension';
+import { asc, ascRules, ASCENSION, MAX_ASCENSION, winPostStamps } from '../sim/ascension';
 import { getBadge } from '../sim/badges';
 import { commissionDefs, getCommission } from '../sim/commissions';
 import { courierLetters } from '../sim/letters';
@@ -228,6 +229,7 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
       <p class="muted nr-small">${top < MAX_ASCENSION ? `Highest open: A${top} · win at A${top} to open A${top + 1}` : 'Every level is open.'}</p>
       ${(() => { const m = nextMilestone(courier, top), t = masterTitle(courier, top); return `<p class="nr-small milestone-line" id="nr-milestone">${t ? `<b class="master-title">${esc(t)}</b> · ` : ''}${m ? `Next milestone: <b>A${m.level}</b>, ${esc(m.label)} · win at A${m.level - 1}` : 'Every milestone earned.'}</p>`; })()}
       <p class="nr-small muted">A win pays +${winPostStamps(level)} post stamps at A${level}.</p>
+      <p class="nr-small" id="nr-preview">At A${level}: ${hearts(asc(level, 'goodwill', ROUND.goodwill))} Goodwill to start, Festival target ×${asc(level, 'festivalTarget', 1).toFixed(2).replace(/\.?0+$/, '')}${level >= DAWN_KEEPSAKE_FROM ? ', a Keepsake to pick at dawn' : ''}${save && pityDue(save, courier, level) ? '. <b class="good">Halla has a spare Stamp for you.</b>' : ''}.</p>
       <div id="asc-rules" class="nr-small">${level
         ? `${rules.map((l) => `<div>A${l.level} <b>${esc(l.name)}</b> <span class="muted">${esc(l.blurb)}</span></div>`).join('')}<div class="good">Score +${Math.round(ASCENSION.scorePerLevel * level * 100)}%</div>`
         : '<span class="muted">A0: the round as it comes.</span>'}</div></div>
@@ -337,6 +339,20 @@ export function showDawnPick(run: RunState, onPick: (index: number) => void): Cl
   </div>`, 'dawn');
   offers.forEach((id, i) => on(root, `#dawn-${i}`, () => { flyToBook(id, (root.querySelector(`#dawn-${i} .art`) ?? root).getBoundingClientRect()); onPick(i); }));
   on(root, '#dawn-skip', () => onPick(-1));
+  return { close: () => leave(root) };
+}
+
+/** M25: a second dawn pick: the A8 Keepsake (one of two), or the pity Safety Stamp. */
+export function showDawnKeepsake(run: RunState, onPick: (index: number) => void, safety = false): Closable {
+  const offers = (safety ? run.dawnSafety : run.dawnKeepsake) ?? [];
+  const root = el(`<div class="card wide">
+    <h2>${safety ? 'Halla has a spare' : 'A keepsake for the road'}</h2>
+    <p class="muted" style="text-align:center">${safety ? 'Three rough rounds in a row. Pick a Stamp that keeps the mail safe, on the house.' : 'Pick one to carry this round. It takes no pages in your book.'}</p>
+    <div class="stamps">${offers.map((id, i) => `<button class="pick" id="keep-${i}" data-nav>${stampCard(id, '', run.stamps)}</button>`).join('')}</div>
+    <p style="text-align:center"><button class="btn small" id="keep-skip" style="background:#9fb4c7">No thanks</button></p>
+  </div>`, 'dawn');
+  offers.forEach((id, i) => on(root, `#keep-${i}`, () => { flyToBook(id, (root.querySelector(`#keep-${i} .art`) ?? root).getBoundingClientRect()); onPick(i); }));
+  on(root, '#keep-skip', () => onPick(-1));
   return { close: () => leave(root) };
 }
 
@@ -791,6 +807,7 @@ export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => 
     ${reward.badges?.length ? `<h3>Badges</h3><div class="end-badges" id="end-badges">${reward.badges.map((b) => badgeChip(b)).join('')}</div>` : ''}
     ${reward.milestones?.length ? reward.milestones.map((m) => `<p class="good" id="end-milestone-${m.level}">Milestone A${m.level}: ${m.title ? `${esc(courierTheme(run.courier).name)} earns the title <b class="master-title">${esc(m.title)}</b>` : `<b>${esc(m.label)}</b> is in the wardrobe`}!</p>`).join('') : ''}
     ${(reward.letters ?? []).map((id) => { const l = courierLetters.find((x) => x.id === id); return l ? `<p class="good" id="end-letter-${id}">✉ A letter for ${esc(courierTheme(l.courier).name)} from ${esc(l.from)}: <b>“${esc(l.title)}”</b>. Read it in the Album.</p>` : ''; }).join('')}
+    ${reward.nearMiss ? `<p class="good" id="end-near-miss">So close! ${esc(reward.nearMiss.why)} Halla slips you +${reward.nearMiss.postStamps} post stamps for the effort.</p>` : ''}
     ${(reward.commissions ?? []).map((id) => { const j = getCommission(id); if (!j) return ''; const piece = j.reward.cosmetic ? getCosmetic(j.reward.cosmetic) : undefined; return `<p class="good" id="end-commission-${id}">Commission done: ${j.icon} <b>${esc(j.name)}</b> · +${j.reward.postStamps} post stamps${piece ? `, and <b>${esc(piece.name)}</b> is in the wardrobe` : ''}!</p>`; }).join('')}
     ${(reward.trophies ?? []).map((id) => { const t = getTrophy(id); return t ? `<p class="good" id="end-trophy-${id}">${t.icon} The town builds <b>${esc(t.name.replace(/^The /, 'the '))}</b> ${esc(t.where)}, in honour of ${esc(courierTheme(run.courier).name)}!</p>` : ''; }).join('')}
     ${reward.festivalCosmetic ? `<p class="good" id="end-festival-piece">First ${esc(getCard(run.festival).name)} won: <b>${esc(getCosmetic(reward.festivalCosmetic)?.name ?? reward.festivalCosmetic)}</b> is in the wardrobe!</p>` : ''}

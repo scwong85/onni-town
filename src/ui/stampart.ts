@@ -66,6 +66,14 @@ function holes(w: number, h: number, r: number, step: number): string {
   return out.join('');
 }
 
+/** M25 role badges: one mark and colour each (the Album and the shop show the same). */
+export const ROLE: Record<NonNullable<StampDef['role']>, { mark: string; color: string; label: string }> = {
+  engine: { mark: '⟳', color: '#d9803a', label: 'Engine: feeds the chain' },
+  scaler: { mark: '$', color: '#3f8f5a', label: 'Scaler: raises the pay' },
+  multiplier: { mark: '×', color: '#a94fb0', label: 'Multiplier: more Warmth' },
+  safety: { mark: '+', color: '#3a7fc0', label: 'Safety: protects the mail' },
+  utility: { mark: '•', color: '#7a8594', label: 'Utility: gets you about' },
+};
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 /**
@@ -109,6 +117,8 @@ export function stampSvg(idOrDef: string | StampDef, size = 96): string {
   else if (def.plus) parts.push(`<text x="88" y="108" text-anchor="end" font-family="Lilita One, Nunito, system-ui, sans-serif" font-weight="700" font-size="15" fill="${INK}">+</text>`);
   // Marks: the courier's initial, the skill ribbon, the heart corner, the Keepsake's wax seal, the rarity gem.
   if (courier) parts.push(`<circle cx="20" cy="20" r="8" fill="${courier.color}" stroke="#fff" stroke-width="1.6"/><text x="20" y="24" text-anchor="middle" font-family="Lilita One, Nunito, system-ui, sans-serif" font-weight="700" font-size="11" fill="#fff">${esc(courier.name[0]!)}</text>`);
+  const role = def.role ? ROLE[def.role] : null;
+  if (role && !def.skill) parts.push(`<g class="role" data-role="${def.role}"><circle cx="20" cy="80" r="8" fill="${role.color}" stroke="#fff" stroke-width="1.6"/><text x="20" y="84" text-anchor="middle" font-family="Lilita One, Nunito, system-ui, sans-serif" font-weight="700" font-size="11" fill="#fff">${role.mark}</text><title>${role.label}</title></g>`);
   if (def.skill) parts.push(`<path d="M9 13h82v12H9l5-6z" fill="#3f8f5a"/><text x="50" y="22.5" text-anchor="middle" font-family="Lilita One, Nunito, system-ui, sans-serif" font-weight="700" font-size="8.5" letter-spacing="1.5" fill="#fff">RANK SKILL</text>`);
   if (def.heart) parts.push(`<path d="M82 25s-7-4.4-7-9a3.6 3.6 0 0 1 7-1.2A3.6 3.6 0 0 1 89 16c0 4.6-7 9-7 9z" fill="#e0607e" stroke="#fff" stroke-width="1.4"/>`);
   if (def.keepsake) parts.push(`<circle cx="80" cy="82" r="10" fill="#b8323c" stroke="#7d1f27" stroke-width="1.5"/><path d="M80 75.5l1.9 4 4.3.5-3.2 2.9.9 4.3-3.9-2.2-3.9 2.2.9-4.3-3.2-2.9 4.3-.5z" fill="#e8848b"/>`);

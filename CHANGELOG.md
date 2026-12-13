@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-13 — Kai and Siri's signatures pay (M25 step 3, income)
+- **Kai's Air Mail** tips 50% more and warms +2; **Siri's drop-off** tips 50% more and warms +3 (`SIGNATURE_TIP`, `SIGNATURE_WARMTH` in `world.ts`; their signature blurbs and HELP say so). Chain-timer Stamps and the catch-up ramp had not moved them: the bots showed their days fall short on Warmth per delivery, not on coins.
+- **Read-out, A0, 12 rounds a cell:** typical bot Kai 0% -> 33%, Siri 0% -> 42% (Wilma 42-60%, Bruno 33-40%, Ronja 50-75% in the same runs; the noise at 12 rounds is about +-14 points). Strong bot: Ronja 100%, Bruno, Siri and Wilma 83%, Kai 75% (A5: 83/67/58/58/50%). Files: `docs/balance/couriers-m25-step3-signature.txt`, `-strong.txt`.
+- **Still open:** the Step 1 target of the strong bot above 90% for every courier is not met (Kai 75%); the second courier legendary at A15; the shop highlight for roles the book lacks. Full unit suite passes (644).
+
+## 2026-12-13 — Courier legendaries and the catch-up ramp (M25 step 3, save v17)
+- **Five courier legendaries** (Stamp count 198): Postmaster General, Hall of Fame Arm, Master of the Flock, Immovable Object, Eye of the Storm. Open at A6, only in their courier's pool; from A6 the shop may show the courier's own, from A8 any open legendary. First-draft numbers, each with a glyph and a test. The second one at A15 is not built yet.
+- **Dawn Keepsake pick from A8:** the round opens with one of two Keepsakes, free of pages (also at A10, where the dawn Stamp pick is skipped). `RunState.dawnKeepsake`, `takeDawnKeepsake`.
+- **Near-miss pay:** a Festival lost within 20% of its target pays half a win's post stamps and the round end says what went wrong (`nearMiss`).
+- **Pity pick:** three lost rounds in a row at a level for a courier open the next with a free choice of three Safety Stamps (`RunState.dawnSafety`).
+- **Difficulty preview** on the courier-select screen: starting Goodwill, Festival target, the dawn Keepsake, the pity pick.
+- **Save v17:** `lossStreak` per courier and level; the migration opens the courier legendaries for couriers already at A6+.
+- **Read-out (typical bot, 10 rounds a cell, `docs/balance/couriers-m25-step3.txt`):** A0/A8/A15 win rates: Ronja 50/30/10%, Wilma 60/30/10%, Bruno 40/10/0%, Kai 0/0/0%, Siri 0/0/0%. The curve falls smoothly with level for the four couriers that can win, but the catch-up levers do not reach Kai and Siri: the typical bot earns them 200-300 coins a round and they never assemble a build. The Step 1 target (all five within 10 points at A0) is still open.
+- Balance tooling: the Stamp-table bot no longer stalls (it skips drafts; a trip that changes nothing lets the clock run); `tests/m25-catchup.test.ts`.
+
+## 2026-12-13 — Temperature Stamps, role badges, trio combos (M25 step 2)
+- **Eight temperature Stamps** (Stamp count 185 -> 193): Hot Pocket, Ice Pack (common), Kettle Whistle, Frost Stamp (uncommon), Heat Exchange, Sunny Side, Fogbound Flask (rare), Perfect Brew (legendary, locked with the others at A5). Two new stats, `warmTip` and `warmWarmth`, apply to a hot or cold parcel handed over still warm (the existing "warm" flourish), in `deliver()`.
+- **Role badge on every Stamp** (`role`: engine, scaler, multiplier, safety, utility): a coloured mark on the card and a line in the detail pop-up; display only, derived once from each Stamp's stats (first draft, 89 are utility). The shop's "roles your book lacks" highlight is not built yet.
+- **Six trio combos** (36 combos): Rush Hour (Ronja), Perfect Arc (Kai), Well Trained (Wilma), Spirit Level (Bruno), Jet Stream (Siri), Cold Chain (any). `ComboDef.needs` is now any length.
+- Tests: `tests/m25-temperature.test.ts`; counts updated (legendaries 5, seals 49, gallery 193). No save change. Bot value check (Ronja day pairs, 16 days each, `BAL_STAMPS`): every temperature Stamp lands within 0.7 Warmth and 1 coin of Thermos Lining (+3.3 to +3.9 Warmth over the no-Stamp day, against a stale baseline), so none is an outlier; they are also not stronger than the old commons, because the bot's days hold few hot or cold parcels.
+- **Balance tooling fixes:** the Stamp-table bot stalled on every run (a round day's clock stops while a Stamp draft is open and picks were off): it now skips drafts; a trip that changes nothing now lets the clock run.
+
+## 2026-12-13 — Chain engines for every courier (M25 step 1, tuning)
+- **Four new common Stamps**, one per non-Ronja courier, each "the chain timer is 10 s longer" and stackable like Rounds: Pitching Rhythm (Kai, b), Flight Plan (Siri, a), Pack Walk (Wilma, b), Long Haul (Bruno, b). Own glyphs in `glyphs.svg`; Stamp count 181 -> 185; HELP regenerated. The bot ranking gives them Rounds' measured value.
+- **Result: not enough on its own.** Typical bot at A0 (12 rounds): Kai 0% (242c -> 299c), Siri 0%, Bruno 33%, Wilma 42%, Ronja 75%. Kai takes Pitching Rhythm twice and Siri Flight Plan once. Ronja reaches six Rounds because she can afford rerolls (971c); Kai and Siri earn about 200-300c, so they rarely see the Stamp. The lever is their income, not the Stamps on offer: carried to Step 3's catch-up work.
+- Table in `docs/balance/couriers-m25-step1.txt` unchanged; run files were `/tmp/chain-*.txt`.
+
+## 2026-12-13 — Balance bots: Kai throws, Siri drops from height (M25 step 1)
+- **Bots:** Kai's bot walks out to throw distance, chains throws when the next recipient is in reach, honours Strongarm's 6 m cap and lands Perfects on Aim throws; Siri's bot drops from 4.2 m (typical) or 6.5 m (strong). The courier check takes `BAL_SKILL`, `BAL_LEVELS` and `BAL_SUBCLASS`. A diagnostic, `tests/balance/diag.bal.ts`, prints one round's days and book.
+- **Finding:** Kai and Siri stay near 0–8% (typical) because only Ronja has a stackable chain-timer engine (Rounds x6 is a 90 s chain). Recorded in `docs/plans/M25-the-climb-helps.md` for Step 3; numbers in `docs/balance/couriers-m25-step1.txt`.
+- No game code changed: tests only.
+
 ## 2026-12-13 — Graphics: the courier revamp, for townsfolk too
 - **One new doll for everyone** (`tools/blender/courier.py`, `courier.glb`), after the research mock-ups at their town level of detail: a sculpted head (soft jaw, cheeks, a nose bump, a flat face plane), a lathed coat with folds at the hem, a placket, pocket flaps and its own belt, mitten hands with thumbs, soled and laced shoes, a curved satchel with a strap that lies on the coat, and a knitted scarf. The node names are unchanged; new material names `face`, `hand`, `sole`, `lace`, `belt`, `bag_metal`, `hair_tie`, `beard`, `beard_light`.
 - **Hair made of tapered locks**, every style modelled in the doll as its own node (`Hair_default`, `short`, `crop`, `bald`, `swept`, `spiky`, `bob`, `long`, `ponytail`, `braids`, `curly`, and `bun`, which one townsperson already asked for). `character.ts` keeps the one asked for and recolours it; the doll's upright strand goes under a hat. Beards and moustaches are modelled too (`Extra_beard`, `Extra_moustache`).
