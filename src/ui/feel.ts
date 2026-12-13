@@ -49,7 +49,7 @@ export function leave(root: HTMLElement): void {
   const reduce = document.body.classList.contains('reduce-motion');
   if (!reduce && root.isConnected && root.classList.contains('screen')) {
     const ghost = root.cloneNode(true) as HTMLElement;
-    ghost.className = 'ui screen-ghost';
+    ghost.className = `ui screen-ghost${root.classList.contains('full') ? ' full' : ''}`;
     ghost.removeAttribute('id');
     ghost.setAttribute('aria-hidden', 'true');
     // Nothing in the ghost can be found or picked: no ids, no data attributes, no focus.

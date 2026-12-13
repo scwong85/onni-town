@@ -160,7 +160,7 @@ function commissionsTab(save: PlayerSave): string {
 export function showAlbum(save: PlayerSave, onClose: () => void, o: AlbumOptions = {}): { close: () => void } {
   let tab: AlbumTab = o.tab ?? 'parcels';
   const root = document.createElement('div');
-  root.className = 'ui screen';
+  root.className = 'ui screen full';
   root.id = 'album';
   document.body.appendChild(root);
   const body = (): string => {

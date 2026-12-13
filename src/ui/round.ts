@@ -102,16 +102,19 @@ export function showTitle(o: TitleOptions): Closable {
   // The best line of each courier played (M18).
   const best = courierDefs.some((c) => s.meta.couriers[c.id]);
   const pic = o.courier ? portraits[o.courier] : undefined;
-  const root = el(`<div class="card title-card">
+  const root = el(`<div class="card title-card"><div class="title-side">
     <div class="title-head">${LOGO}${pic ? `<img class="title-courier" src="${pic}" alt="">` : ''}</div>
     <h1 class="sr">Onni town</h1>
     <p class="muted">A delivery round in five short days</p>
     ${s.notice === 'fresh' ? `<p class="story" id="fresh-notice">The post office has changed how it works: deliveries now come in rounds of five days. Your name, your clothes and your friends in town came with you; everything else starts fresh.</p>` : ''}
-    ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button><br>` : ''}
-    <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run</button><br>
+    </div>
+    <nav class="title-menu" aria-label="Menu">
+    ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button>` : ''}
+    <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run</button>
     <button class="btn small" id="wardrobe-btn">Wardrobe <span class="muted">(${s.meta.postStamps} post stamps)</span></button>
-    ${o.onAlbum ? `<button class="btn small secondary" id="album-btn">Album</button> <button class="btn small secondary" id="board-btn">Commissions <span class="muted">(${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length})</span></button>` : ''}
+    ${o.onAlbum ? `<button class="btn small secondary" id="album-btn">Album</button><button class="btn small secondary" id="board-btn">Commissions <span class="muted">(${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length})</span></button>` : ''}
     <button class="btn small secondary" id="title-settings">Settings</button>
+    </nav>
     ${best ? `<p class="muted" id="title-best">${courierDefs.filter((c) => s.meta.couriers[c.id]).map((c) => { const b = s.meta.couriers[c.id]!; const t = masterTitle(c.id, b.ascension); return `<span class="best-line">${c.icon} ${esc(c.name)}${t ? `, <i class="master-title">${esc(t)}</i>` : ''} · A${b.ascension} · best ${b.bestScore} · ${b.wins} of ${b.rounds} won</span>`; }).join('<br>')}</p>` : ''}
   </div>`, 'title');
   if (o.onContinue) on(root, '#continue-run', o.onContinue);
@@ -144,19 +147,29 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
   const picked: Record<string, number> = {};
   let drawer = false;
   let seed = '';
-  const root = el('', 'new-run');
+  const root = el('', 'new-run', 'ui screen full');
   const topOf = (id: string) => Math.min(MAX_ASCENSION, save?.meta.couriers[id]?.ascension ?? 0);
   const levelOf = (id: string) => Math.min(topOf(id), picked[id] ?? topOf(id));
+  // UX: the whole screen. The courier stands on the left, live (render/showcase.ts), with the strip and Start
+  // beneath; who they are, their subclasses, Ascension and record on the right. Only the right side scrolls, and
+  // only when the screen is too small for it.
+  const ls = liveStage({ lively: true });
   // UX PR 2: the strip is built once; picking a courier redraws the panel and the aside, never the strip.
   root.innerHTML = `<div class="card wide nr">
     <div class="nr-head"><button class="btn small" id="back-title" data-back>◀ Back</button><h2>Who's on the round?</h2>
       <button class="btn small nr-opt" id="opt-toggle" aria-expanded="false"></button></div>
     <div class="nr-drawer" id="nr-drawer" hidden></div>
-    <div class="nr-main"><section class="nr-detail courier-info" id="nr-detail"></section><aside class="nr-aside" id="nr-aside"></aside></div>
-    <div class="nr-strip couriers" role="radiogroup" aria-label="Courier">${courierDefs.map((d) => `<button class="courier-card" id="courier-${d.id}" role="radio" data-nav style="--c:${d.color};--cs:${d.soft}">
+    <div class="nr-main">
+      <div class="nr-stage" id="nr-stage">${ls ? '<span id="nr-live-slot"></span>' : '<span id="nr-figure"></span>'}<div class="nr-caption" id="nr-caption"></div></div>
+      <div class="nr-strip couriers" role="radiogroup" aria-label="Courier">${courierDefs.map((d) => `<button class="courier-card" id="courier-${d.id}" role="radio" data-nav style="--c:${d.color};--cs:${d.soft}">
       ${portraits[d.id] ? `<img class="portrait" src="${portraits[d.id]}" alt="">` : `<span class="icon">${d.icon}</span>`}<b>${esc(d.name)}</b><span class="muted">${esc(d.title)}</span></button>`).join('')}</div>
+      <div class="nr-go"><button class="btn nr-start" id="start-run">Start the round</button></div>
+      <div class="nr-right"><div class="nr-col"><section class="nr-detail courier-info" id="nr-detail"></section><aside class="nr-aside" id="nr-aside"></aside></div>
+        <section class="nr-subclasses" id="nr-subclasses"></section></div>
+    </div>
     <p class="nr-keys muted">◀ ▶ courier · [ ] Ascension · B back</p>
   </div>`;
+  if (ls) root.querySelector('#nr-live-slot')!.replaceWith(ls.canvas);
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
   const strip = () => {
     for (const d of courierDefs) {
@@ -177,12 +190,25 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
     const box = $('#nr-detail');
     box.style.setProperty('--c', c.color);
     box.style.setProperty('--cs', c.soft);
-    box.innerHTML = `<div class="nr-who">${portraits[c.id] ? `<img class="portrait big" src="${portraits[c.id]}" alt="">` : `<span class="icon big">${c.icon}</span>`}
+    const stage = $('#nr-stage');
+    stage.style.setProperty('--c', c.color);
+    stage.style.setProperty('--cs', c.soft);
+    $('#nr-caption').innerHTML = `<b>${esc(c.name)}</b> <span class="muted">${esc(c.title)}</span>`;
+    if (ls) ls.stage.setLook(c.id, save ? lookOf(save, c.id) : {});
+    else {
+      const url = save && dresser ? dressedUrl(c.id, lookOf(save, c.id)) : '';
+      const fig = root.querySelector('#nr-figure, .nr-figure');
+      if (fig) fig.outerHTML = url ? `<img class="nr-figure" src="${url}" alt="">` : portraits[c.id] ? `<img class="nr-figure portrait" src="${portraits[c.id]}" alt="">` : `<span class="nr-figure icon">${c.icon}</span>`;
+    }
+    box.innerHTML = `<div class="nr-who">
       <div><h3 class="nr-name">${esc(c.name)} <span>${esc(c.title)}</span></h3><p>${esc(c.blurb)}</p>
       <div class="nr-sig"><span class="art-btn" data-stamp="${c.id}_signature">${stampSvg(`${c.id}_signature`, 56)}</span><p><b>Signature</b> ${esc(c.signature)}</p></div></div></div>
       <p class="nr-small"><b>Drawback</b> ${esc(c.drawback)}</p>
-      <p class="nr-small"><b>Brings</b> ${c.kit.map(esc).join(' · ')}</p>
-      ${styles.length ? `<h4>Two subclasses <span class="muted">· convert in the shop once you hold ${SUBCLASS_RANKS[0]} Stamps of one</span></h4>
+      <p class="nr-small"><b>Brings</b> ${c.kit.map(esc).join(' · ')}</p>`;
+    const subs = $('#nr-subclasses');
+    subs.style.setProperty('--c', c.color);
+    subs.hidden = !styles.length && !hybrid;
+    subs.innerHTML = `${styles.length ? `<h4>Two subclasses <span class="muted">· convert in the shop once you hold ${SUBCLASS_RANKS[0]} Stamps of one</span></h4>
       <div class="nr-subs">${styles.map((st) => `<div class="nr-sub" style="--style:${st.color}">
         <div class="nr-sub-head"><span class="art-btn" data-stamp="${subclassBadge(courier, st.id)}">${stampSvg(subclassBadge(courier, st.id), 48)}</span><div><b class="nr-sub-name">${esc(st.name)}</b><p class="muted">${esc(st.blurb)}</p></div></div>
         <ul class="nr-ranks">${rank(1, SUBCLASS_RANKS[0], st.bonus)}${rank(2, SUBCLASS_RANKS[1], st.capstone)}${rank(3, SUBCLASS_RANKS[2], st.mastery, true)}</ul>
@@ -208,12 +234,10 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
       <div class="nr-box"><h4>Your record</h4>${rec
         ? `<div class="nr-rec"><div><b>${rec.bestScore}</b><span class="muted">best score</span></div><div><b>${rec.wins}/${rec.rounds}</b><span class="muted">rounds won</span></div><div><b>A${top}</b><span class="muted">highest</span></div></div>`
         : '<p class="muted nr-small">No rounds yet.</p>'}
-        ${c.challenge ? `<p class="nr-chal nr-small">★ <b>Challenge parcel:</b> ${esc(c.challenge.goal)}</p>` : ''}</div>
-      <button class="btn nr-start" id="start-run">Start the round</button>`;
+        ${c.challenge ? `<p class="nr-chal nr-small">★ <b>Challenge parcel:</b> ${esc(c.challenge.goal)}</p>` : ''}</div>`;
     on(box, '#asc-dn', () => setLevel(levelOf(courier) - 1));
     on(box, '#asc-up', () => setLevel(levelOf(courier) + 1));
     for (let i = 0; i <= top; i++) on(box, `#asc-${i}`, () => setLevel(i));
-    on(box, '#start-run', start);
   };
   const options = () => {
     const sum = `⚙ Run options: ${opts.goodwill ? 'Goodwill' : 'Relaxed'} · ${opts.slots ? 'Book pages' : 'Unlimited'} · ${seed ? `seed ${esc(seed)}` : 'random seed'}`;
@@ -245,12 +269,30 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
       $('#opt-toggle').innerHTML = `⚙ Run options: ${opts.goodwill ? 'Goodwill' : 'Relaxed'} · ${opts.slots ? 'Book pages' : 'Unlimited'} · ${seed ? `seed ${esc(seed)}` : 'random seed'}`;
     });
   };
+  /**
+   * UX: the right-hand side should read without scrolling. When it runs a little long (a wordy courier on a
+   * 720-line screen), its text steps down in size, to 80% at most; past that, and on a phone, it scrolls.
+   */
+  const fit = () => {
+    const box = root.querySelector<HTMLElement>('.nr-right');
+    if (!box || !root.isConnected) return;
+    const parts = [...box.children] as HTMLElement[];
+    let z = 1;
+    const set = () => { for (const el of parts) el.style.zoom = z === 1 ? '' : String(z); };
+    set();
+    // A phone's screen is too short for this to help (it scrolls instead, at full size).
+    const short = window.innerHeight <= 520 || window.innerWidth <= 760;
+    while (!short && z > 0.8 && box.scrollHeight > box.clientHeight + 1) { z = Math.round((z - 0.04) * 100) / 100; set(); }
+  };
+  const onResize = () => fit();
+  window.addEventListener('resize', onResize);
+  void document.fonts?.ready.then(fit);
   const pick = (id: string) => {
     if (id === courier) return;
     courier = id;
-    strip(); detail(); aside();
+    strip(); detail(); aside(); fit();
   };
-  const setLevel = (i: number) => { picked[courier] = Math.max(0, Math.min(topOf(courier), i)); aside(); };
+  const setLevel = (i: number) => { picked[courier] = Math.max(0, Math.min(topOf(courier), i)); aside(); fit(); };
   const start = () => {
     localStorage.setItem('onni.courier', courier);
     onStart({ ...opts }, seed && Number.isFinite(Number(seed)) ? Number(seed) : null, courier, levelOf(courier));
@@ -276,10 +318,11 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
     else if (e.key === ']') setLevel(levelOf(courier) + 1);
   };
   document.addEventListener('keydown', keys);
-  on(root, '#opt-toggle', () => { drawer = !drawer; options(); });
+  on(root, '#opt-toggle', () => { drawer = !drawer; options(); fit(); });
   on(root, '#back-title', onBack);
-  strip(); detail(); aside(); options();
-  return { close: () => { document.removeEventListener('keydown', keys); leave(root); } };
+  on(root, '#start-run', start);
+  strip(); detail(); aside(); options(); fit();
+  return { close: () => { document.removeEventListener('keydown', keys); window.removeEventListener('resize', onResize); ls?.stage.dispose(); leave(root); } };
 }
 
 // ---- Dawn pick (day 1) --------------------------------------------------------------------------
@@ -346,6 +389,7 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
   // Graphics PR 9: three blocks (today, watch out, your book) instead of a wall of centred text; Start pinned below.
   const root = el(`<div class="card brief">
     <p class="muted brief-top"><b class="own-name">${esc(courierTheme(run.courier).icon)} ${esc(courierTheme(run.courier).name)}</b> · Day ${run.day} of ${ROUND.days}${run.ascension ? ` · <b id="brief-asc">A${run.ascension}</b>` : ''}${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ' · Relaxed'} · ${run.coins}&nbsp;${COIN}</p>
+    <div class="brief-cols"><div class="brief-col">
     <section class="block today">
       <div class="block-head">${icon('letter')} Today</div>
       <div class="today-row"><div><h2 id="brief-card">${fest ? '🎉 ' : ''}${esc(c.name)}</h2><p>${esc(c.blurb)}</p><p class="muted">${cardLine(c)}</p></div>
@@ -354,6 +398,7 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
       ${fest ? '' : `<p class="muted">Day ${ROUND.days}: <b>${esc(festival.name)}</b>. ${esc(festival.blurb)}</p>`}
     </section>
     ${warnings ? `<section class="block watch"><div class="block-head">⚠ Watch out</div>${warnings}</section>` : ''}
+    </div><div class="brief-col">
     <section class="block book">
       <div class="block-head">${icon('book')} Your book <span class="muted">${pagesLine(run)}</span></div>
       <div class="chips" id="brief-book">${bookChips(run)}</div>
@@ -363,9 +408,10 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
       <p class="muted" id="brief-signature"><b>Signature</b> ${esc(courierTheme(run.courier).signature)}</p>
     </section>
     <details class="rules"><summary>ⓘ How a day works</summary><p class="muted">Five minutes. After every third delivery, pick a Stamp (1 / 2 / 3) or skip it for 10&nbsp;${COIN} (4).</p></details>
+    </div></div>
     <div class="sticky-foot"><button class="btn" id="start-day">Start day ${run.day}</button>
     <button class="btn tiny secondary" id="quit-run">Back to title</button></div>
-  </div>`, 'briefing');
+  </div>`, 'briefing', 'ui screen full');
   on(root, '#start-day', onStart);
   on(root, '#quit-run', onQuit);
   const onKey = (e: KeyboardEvent) => { if (e.code === 'Enter') onStart(); };
@@ -511,7 +557,7 @@ function subclassCard(run: RunState, sub: ReturnType<typeof subclassOf>): string
 }
 
 export function showRoundShop(run: RunState, unlocked: readonly string[], onChange: () => void, onDone: () => void): Closable {
-  const root = el('', 'round-shop');
+  const root = el('', 'round-shop', 'ui screen full');
   let picking: EventChoice | null = null;
   let first: string | null = null;
   // UX PR 4: on a phone the counter and the book are tabs (on wider screens both panes show).
@@ -520,7 +566,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     const shop = openShop(run, unlocked);
     // An encounter first (M17b): the shop opens once it is answered.
     if (run.event && !run.event.done) {
-      root.innerHTML = `<div class="card">${eventCard(run, picking, first)}</div>`;
+      root.innerHTML = `<div class="card wide shop-event">${eventCard(run, picking, first)}</div>`;
       const answer = (c: EventChoice, stamp?: string) => { if (answerEvent(run, c, stamp, unlocked)) { picking = null; first = null; onChange(); render(); } };
       for (const c of eventChoices(run)) {
         on(root, `#ev-${c.choice}`, () => { if (PICKS.includes(c.choice)) { picking = c.choice; render(); } else answer(c.choice); });
@@ -640,7 +686,13 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
   };
   window.addEventListener('keydown', tKey, true);
   /** Re-render without losing the scroll position. */
-  const keep = (f: () => void) => { const top = root.querySelector('.card')?.scrollTop ?? 0; f(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; };
+  const keep = (f: () => void) => {
+    // UX: the shop fills the screen and each pane scrolls on its own (the card itself on a phone).
+    const qs = ['.card', '.counter-pane', '.book-pane'];
+    const at = qs.map((q) => root.querySelector(q)?.scrollTop ?? 0);
+    f();
+    qs.forEach((q, i) => { const e = root.querySelector(q); if (e) e.scrollTop = at[i]!; });
+  };
   render();
   return { close: () => { window.removeEventListener('keydown', tKey, true); dialog?.close(); leave(root); } };
 }
@@ -758,7 +810,7 @@ export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => 
 
 export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void, onClose: () => void): Closable {
   let s = save;
-  const root = el('', 'wardrobe');
+  const root = el('', 'wardrobe', 'ui screen full');
   // UX PR 5: clothes only, one outfit per courier; ◀ ▶ (or [ ]) choose whose.
   const ids = courierDefs.map((d) => d.id);
   const last = localStorage.getItem('onni.courier') ?? s.run?.courier ?? ids[0]!;
@@ -782,12 +834,16 @@ export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void
   };
   const render = () => {
     const c = courierTheme(courier);
+    // UX: the whole screen, the courier on the left at all times; the clothes scroll on the right.
     root.innerHTML = `<div class="card wide wr" style="--c:${c.color};--cs:${c.soft}">
       <div class="nr-head"><button class="btn small" id="wardrobe-close" data-back>◀ Done</button><h2>Wardrobe</h2><span class="pill" title="Post stamps, earned by finishing rounds"><b id="post-stamps">${s.meta.postStamps}</b> ✉</span></div>
-      <div class="wr-stage"><button class="btn small" id="wr-prev" aria-label="Previous courier" data-nav>◀</button>
-        <div class="wr-who">${figure()}<div><b>${esc(c.name)}</b><span class="muted">${esc(c.title)}</span><small class="muted" id="wr-trying">Dressing ${esc(c.name)}: the others keep their own outfits.</small></div></div>
-        <button class="btn small" id="wr-next" aria-label="Next courier" data-nav>▶</button></div>
-      ${clothesHtml(s, { mode: 'title', courier })}
+      <div class="wr-main">
+        <div class="wr-stage">
+          <div class="wr-who">${figure()}<div class="wr-name"><b>${esc(c.name)}</b><span class="muted">${esc(c.title)}</span><small class="muted" id="wr-trying">Dressing ${esc(c.name)}: the others keep their own outfits.</small></div></div>
+          <div class="wr-nav"><button class="btn small" id="wr-prev" aria-label="Previous courier" data-nav>◀</button><span class="muted">${ids.indexOf(courier) + 1} / ${ids.length}</span><button class="btn small" id="wr-next" aria-label="Next courier" data-nav>▶</button></div>
+        </div>
+        <div class="wr-right" id="wr-right">${clothesHtml(s, { mode: 'title', courier })}</div>
+      </div>
     </div>`;
     bindWardrobe(root, s, { mode: 'title', courier }, (n) => { if (n) { s = n; onChange(s); keep(); } });
     const slot = root.querySelector('#wr-live-slot');
@@ -809,7 +865,12 @@ export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void
     if (e.key === '[') step(-1); else if (e.key === ']') step(1);
   };
   document.addEventListener('keydown', keys);
-  const keep = () => { const top = root.querySelector('.card')?.scrollTop ?? 0; render(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; };
+  /** Re-render without losing the clothes' scroll position (the right-hand side, or the card on a narrow screen). */
+  const keep = () => {
+    const at = ['.card', '#wr-right'].map((q) => root.querySelector(q)?.scrollTop ?? 0);
+    render();
+    ['.card', '#wr-right'].forEach((q, i) => { const e = root.querySelector(q); if (e) e.scrollTop = at[i]!; });
+  };
   render();
   return { close: () => { document.removeEventListener('keydown', keys); stage?.dispose(); leave(root); } };
 }

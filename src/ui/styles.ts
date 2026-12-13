@@ -30,14 +30,15 @@ const CSS = `
 #style-toast { left:50%; top:14px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; font-size:14px; z-index:30; max-width:min(560px,90vw); text-align:center; opacity:0; transition:opacity .4s; pointer-events:none; }
 #style-toast.show { opacity:1; }
 #settings-btn { right:12px; bottom:12px; width:38px; height:38px; border-radius:50%; border:0; background:var(--card); font-size:20px; cursor:pointer; z-index:31; }
-#settings-panel { right:12px; bottom:58px; background:var(--card); padding:12px 16px; border-radius:14px; font-size:14px; z-index:31; display:none; max-width:min(380px,90vw); max-height:calc(100vh - 80px); overflow-y:auto; overscroll-behavior:contain; }
+/* UX: settings open front and centre over a dimmed game, not in a corner. */
+#settings-panel { left:50%; top:50%; transform:translate(-50%,-50%); background:var(--paper); border:2px solid var(--line); padding:18px 24px 20px; border-radius:18px; font-size:15px; z-index:32; display:none; box-sizing:border-box; width:min(600px,94vw); max-height:min(88vh, 680px); overflow-y:auto; overscroll-behavior:contain; box-shadow:0 0 0 100vmax rgba(28,38,58,.45), 0 12px 40px rgba(20,28,48,.35); }
 #rotate-cover { display:none; position:fixed; inset:0; z-index:10000; background:#cfe6f5; color:#2b3a55; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; font-size:20px; padding:24px; pointer-events:auto; }
 #rotate-cover .muted { font-size:15px; }
 #rotate-cover .rot-phone { width:54px; height:92px; border:5px solid #2b3a55; border-radius:12px; position:relative; animation:rotPhone 2.2s ease-in-out infinite; }
 #rotate-cover .rot-phone::after { content:''; position:absolute; left:50%; bottom:5px; width:14px; height:4px; margin-left:-7px; border-radius:2px; background:#2b3a55; }
 @keyframes rotPhone { 0%, 25% { transform:rotate(0); } 55%, 100% { transform:rotate(-90deg); } }
 @media (orientation: portrait) and (pointer: coarse) { #rotate-cover { display:flex; } }
-#settings-panel.show { display:block; } #settings-panel.wide { max-width:min(560px,94vw); background:#fffaf2; }
+#settings-panel.show { display:block; } #settings-panel.wide { width:min(720px,96vw); }
 #settings-panel .ctl { width:100%; border-collapse:collapse; font-size:13px; } #settings-panel .ctl td, #settings-panel .ctl th { padding:2px 4px; text-align:left; }
 #settings-panel .ctl-group { padding-top:8px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted, #667); }
 .ctl-bind { min-width:64px; padding:3px 8px; border-radius:8px; border:1px solid var(--line, #ccd); background:#fff; font:inherit; font-weight:700; cursor:pointer; }
@@ -128,9 +129,13 @@ body.reduce-motion #handoff .stamp { animation:none; } body.reduce-motion #hando
 .shop .slot { margin:6px 0 10px; } .shop .slot > b { display:block; font-size:14px; margin-bottom:2px; }
 .shop .item { display:flex; align-items:center; gap:8px; padding:2px 0; font-size:14px; } .shop .item > span:not(.art-btn) { flex:1; }
 .shop .sw { display:inline-block; width:12px; height:12px; border-radius:50%; box-shadow:inset 0 0 0 1px #0002; }
-#shop { right:16px; top:150px; width:min(360px,40vw); max-height:calc(100vh - 230px); overflow:auto; background:var(--card); border-radius:16px; padding:14px 18px; box-shadow:0 6px 24px rgba(51,65,92,.25); z-index:17; display:none; pointer-events:auto; }
-#shop .head { display:flex; justify-content:space-between; font-size:18px; } #shop .item { padding:4px 0; } #shop .good { color:#2e7a3c; font-size:14px; }
-body.touch #shop { width:min(420px,58vw); top:56px; transform:none; max-height:calc(100vh - 140px); }
+/* UX: a walk-in shop fills the screen (the day waits); the header and Close stay put, the shelves scroll in columns. */
+#shop { inset:0; padding:12px; box-sizing:border-box; background:rgba(207,230,245,.82); z-index:17; display:none; align-items:stretch; justify-content:stretch; pointer-events:auto; animation:scrIn .15s ease-out; }
+#shop .shop-sheet { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:16px 24px; box-shadow:0 12px 40px rgba(20,28,48,.3); zoom:var(--ui-scale, 1); }
+#shop .shop { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap:4px 28px; align-content:start; align-items:start; padding-right:4px; }
+#shop .shop > p { grid-column:1 / -1; margin:2px 0; } #shop .shop > .item { align-self:stretch; }
+#shop .shop-foot { display:flex; align-items:center; justify-content:flex-end; gap:12px; border-top:2px dotted var(--line); padding:8px 44px 0 0; margin-top:6px; } body.touch #shop .shop-foot { padding:6px 0 0 100px; } #shop .shop-foot p { flex:1; margin:0; } #shop .shop-foot .btn { margin:0; }
+#shop .head { display:flex; justify-content:space-between; font-size:22px; } #shop .item { padding:4px 0; } #shop .good { color:#2e7a3c; font-size:14px; }
 .btn.tiny { font-size:12px; padding:3px 10px; margin:0; border-radius:8px; } .btn.tiny.on { background:var(--good); }
 /* ---- quests (M14): the log, and the button that opens it */
 #quest-btn { right:58px; bottom:12px; width:38px; height:38px; border-radius:50%; padding:0; font-size:19px; z-index:31; display:none; pointer-events:auto; }
@@ -174,7 +179,6 @@ body.touch, body.touch canvas { touch-action:none; }
 body.touch #prompt { left:50%; transform:translateX(-50%); bottom:auto; top:64px; font-size:15px; max-width:70vw; text-align:center; }
 body.touch #charge { bottom:auto; top:110px; }
 body.touch #settings-btn { right:auto; left:calc(12px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); }
-body.touch #settings-panel { right:auto; left:12px; }
 body.touch #draft { bottom:auto; top:108px; } body.touch #draft .title { width:auto; flex-basis:100%; max-width:60vw; margin:0 auto; }
 body.touch #draft .stamp { cursor:pointer; }
 body.touch #dialogue { bottom:auto; top:64px; }
@@ -202,15 +206,11 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 .screen .courier-card .icon { font-size:26px; } .screen .courier-card .portrait { width:64px; height:64px; margin:-4px 0 -2px; border-radius:50%; background:radial-gradient(circle at 50% 40%, var(--cs) 0 60%, transparent 61%); } .screen .courier-card b { font-size:15px; }
 .screen .courier-card.on { background:var(--cs); box-shadow:0 3px 10px rgba(51,65,92,.16), inset 0 0 0 3px var(--c); transform:translateY(-2px); }
 .screen .courier-info { background:var(--cs); border-left:5px solid var(--c); border-radius:10px; padding:4px 12px; font-size:13px; } .screen .courier-info p { margin:6px 0; }
-/* UX PR 2: courier select. One detail panel, a side column, the strip of couriers along the bottom. */
-.screen .nr { display:flex; flex-direction:column; gap:8px; max-width:min(1040px, 96vw); }
+/* UX PR 2: courier select. UX: full screen, see the courier-select block at the end. */
 .nr-head { display:flex; align-items:center; gap:10px; } .nr-head h2 { flex:1; margin:0; text-align:center; } .nr-head .nr-opt { max-width:40%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .nr-drawer { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; background:var(--paper); border-radius:10px; padding:6px 12px; box-shadow:inset 0 0 0 1px rgba(51,65,92,.15); }
 .nr-drawer h4 { width:100%; margin:4px 0 0; } .nr-drawer p { width:100%; margin:0 0 4px; } .nr-drawer[hidden] { display:none; }
-.nr-main { display:grid; grid-template-columns:minmax(0, 1fr) 250px; gap:10px; align-items:start; }
-.screen .nr-detail { max-height:min(56vh, 520px); overflow:auto; padding:8px 14px; }
 .nr-who { display:flex; gap:12px; align-items:flex-start; } .nr-who p { margin:4px 0; }
-.nr-who .portrait.big { width:96px; height:96px; border-radius:50%; background:radial-gradient(circle at 50% 40%, #fff8 0 60%, transparent 61%); flex:none; } .nr-who .icon.big { font-size:56px; }
 .nr-name { margin:0; font-size:22px; } .nr-name span { font-size:14px; font-weight:400; opacity:.75; }
 .nr-sig { display:flex; gap:8px; align-items:center; } .nr-small { font-size:12px; margin:4px 0; }
 .nr-detail h4 { margin:8px 0 4px; }
@@ -225,27 +225,9 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 .nr-step { display:flex; align-items:center; justify-content:center; gap:10px; } .nr-level { font-size:24px; min-width:2.5em; text-align:center; }
 .nr-aside .asc-levels { justify-content:center; margin:4px 0; }
 .nr-rec { display:flex; justify-content:space-around; text-align:center; } .nr-rec > div { display:flex; flex-direction:column; } .nr-rec b { font-size:18px; } .nr-rec span { font-size:11px; }
-.nr-start { width:100%; font-size:18px; padding:10px; }
-.screen .nr-strip { flex-wrap:nowrap; overflow-x:auto; justify-content:safe center; padding:4px 2px 6px; margin:0; }
-.screen .nr-strip .courier-card { flex:none; }
 .nr-keys { text-align:center; font-size:11px; margin:0; }
 @media (max-width: 760px), (max-height: 520px) {
-  .screen .nr { gap:4px; } .screen .nr-head h2 { font-size:18px; line-height:1.1; } .nr-keys { display:none; }
-  /* The strip moves up under the header so every courier stays in view. */
-  .nr-head { order:-2; } .screen .nr-strip { order:-1; justify-content:flex-start; flex:none; } .nr-main { min-height:0; }
-  .nr-who .portrait.big { width:56px; height:56px; } .nr-name { font-size:18px; }
-  .screen .nr-strip .courier-card { width:72px; padding:4px 6px; font-size:11px; } .screen .nr-strip .courier-card .portrait { width:40px; height:40px; margin:0; }
-  .screen .nr-strip .courier-card .muted { display:none; }
-}
-/* A short landscape phone keeps two columns; the detail scrolls and the side column drops the extras. */
-@media (max-height: 520px) {
-  .nr-main { grid-template-columns:minmax(0, 1fr) 200px; } .screen .nr-detail { max-height:calc(100vh - 170px); }
-  .nr-aside .nr-box:nth-child(2), .nr-aside .nr-box > p.muted, .nr-aside #nr-milestone { display:none; } .nr-aside { gap:4px; } .nr-start { font-size:15px; padding:6px; }
-}
-/* A narrow portrait phone stacks everything. */
-@media (max-width: 760px) and (min-height: 521px) {
-  .nr-main { grid-template-columns:1fr; } .screen .nr-detail { max-height:40vh; } .nr-head .nr-opt { max-width:34%; } .nr-subs { grid-template-columns:1fr; }
-  .nr-aside { display:grid; grid-template-columns:1fr 1fr; } .nr-start { grid-column:span 2; }
+  .screen .nr-head h2 { font-size:18px; line-height:1.1; } .nr-keys { display:none; } .nr-name { font-size:18px; }
 }
 /* UX PR 3: the Tomorrow dialog over the shop. */
 .tmr { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; background:rgba(51,65,92,.4); animation:scrIn .15s ease-out; pointer-events:auto; }
@@ -558,8 +540,9 @@ body.reduce-motion .parcel-shot { animation:none !important; }
 .album-couriers { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
 .album-courier { display:flex; gap:10px; align-items:flex-start; background:var(--soft); border-radius:12px; padding:8px; } .album-courier.unplayed { opacity:.6; }
 .album-courier img, .album-courier .emoji { width:72px; height:72px; flex:none; font-size:44px; text-align:center; } .album-courier dl { display:grid; grid-template-columns:auto auto; gap:0 8px; margin:4px 0 0; font-size:12px; } .album-courier dd { margin:0; font-weight:700; }
-#settings-panel { max-width:min(440px,94vw); padding:12px 16px 16px; }
-#settings-panel .set-head b { display:inline; }
+#settings-panel .set-head { text-align:center; padding:0 36px; } #settings-panel .set-head b { display:inline; font-size:24px; }
+#settings-panel #settings-close { position:absolute; top:12px; right:12px; margin:0; width:36px; height:36px; min-height:36px; padding:0; border-radius:50%; font-size:16px; box-shadow:inset 0 0 0 2px var(--line); }
+#settings-panel .tabs { justify-content:center; }
 #settings-panel .tabs { display:flex; flex-wrap:wrap; gap:4px; margin:8px 0 10px; border-bottom:2px solid var(--line); padding-bottom:6px; }
 #settings-panel .tab { font:600 13px var(--display); border:0; border-radius:8px; padding:6px 10px; background:#33415c12; color:var(--ink); cursor:pointer; min-height:32px; }
 #settings-panel .tab.on { background:var(--accent); color:#fff; }
@@ -572,6 +555,106 @@ body.touch #settings-panel .tab { min-height:40px; padding:8px 12px; }
 .turf-badge.turf { background: color-mix(in srgb, var(--courier, #e8a33d) 22%, transparent); }
 .turf-badge.tough { background: rgba(120, 90, 200, 0.18); }
 .tmr-turf { display: block; margin: 4px 0; }
+/* ---- UX: full-screen menus (courier select, wardrobe, Album, the round's shop, the briefing). The screen holds one
+   card that fills it: a fixed head and foot, and panes inside that scroll on their own when they must. */
+.screen.full, .screen-ghost.full { align-items:stretch; justify-content:stretch; padding:12px; box-sizing:border-box; overflow:hidden; }
+.screen.full > .card, .screen-ghost.full > .card { flex:1; width:100%; max-width:none; max-height:none; min-width:0; min-height:0; box-sizing:border-box; display:flex; flex-direction:column; overflow:auto; overscroll-behavior:contain; padding:14px 22px 12px; text-align:left; }
+.screen.full > .card > *, .screen-ghost.full > .card > * { flex-shrink:0; }
+.screen.full .sticky-foot { margin-top:auto; padding-top:10px; }
+.screen.full .card.wide h2::after { margin:4px auto 0; } .screen.full .nr-head h2::after { display:none; } .screen.full .nr-head h2 { font-size:28px; }
+/* The live stage both screens share: the courier's colour as a soft spotlight on paper. */
+.nr-stage, .screen.full .wr-stage { position:relative; min-width:0; min-height:0; border-radius:16px; overflow:hidden;
+  background:radial-gradient(ellipse 60% 26% at 50% 84%, var(--cs, #fff1dc) 0 60%, transparent 100%), radial-gradient(ellipse at 50% 40%, #fff 0, var(--paper-2) 75%);
+  box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--c, #c84) 30%, transparent); }
+/* Courier select: the courier on the left, live, with the strip and Start beneath; everything about them on the right. */
+.screen.full .nr { gap:8px; }
+.nr-main { flex:1 1 0; min-height:0; display:grid; grid-template-columns:minmax(260px, 30%) minmax(0, 1fr); grid-template-rows:minmax(0, 1fr) auto auto;
+  grid-template-areas:"stage right" "strip right" "go right"; gap:10px 18px; }
+.nr-stage { grid-area:stage; display:flex; flex-direction:column; }
+.nr-stage .nr-live { flex:1; min-height:0; width:100%; display:block; }
+.nr-stage .nr-figure { flex:1; min-height:0; width:100%; object-fit:contain; display:flex; align-items:center; justify-content:center; font-size:96px; }
+.nr-stage .nr-figure.portrait { object-fit:contain; padding:20%; box-sizing:border-box; }
+.nr-caption { position:absolute; left:0; right:0; top:10px; text-align:center; pointer-events:none; } .nr-caption b { font:700 26px var(--display); color:var(--c, var(--ink)); } .nr-caption .muted { display:block; font-size:13px; }
+.screen .nr-strip { grid-area:strip; display:flex; flex-wrap:nowrap; gap:6px; justify-content:center; margin:0; padding:2px; overflow:visible; }
+.screen .nr-strip .courier-card { flex:1 1 0; min-width:0; width:auto; padding:6px 2px 5px; }
+.screen .nr-strip .courier-card .portrait { width:46px; height:46px; margin:-2px 0 0; } .screen .nr-strip .courier-card b { font-size:14px; } .screen .nr-strip .courier-card .muted { display:none; }
+.nr-go { grid-area:go; } .nr-go .nr-start { width:100%; margin:0; font-size:19px; padding:10px; }
+.nr-right { grid-area:right; min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.08fr); gap:12px; align-items:start; align-content:start; }
+.nr-col { display:flex; flex-direction:column; gap:8px; min-width:0; } .nr-subclasses { min-width:0; } .nr-subclasses[hidden] { display:none; }
+.nr-subclasses h4 { margin:2px 0 6px; } .nr-subclasses .nr-subs { grid-template-columns:minmax(0, 1fr); } .nr-subclasses .nr-ranks { margin:4px 0 2px; } .nr-subclasses .nr-ranks li { grid-template-columns:22px minmax(0, 1fr) auto; align-items:baseline; } .nr-subclasses .nr-ranks .rk { grid-row:auto; }
+.nr-subclasses .nr-ranks .need { white-space:nowrap; padding-left:8px; } .nr-detail .nr-name { margin:0 0 2px; } .nr-detail .nr-who p:first-of-type { margin-top:0; }
+.screen .nr-detail { max-height:none; overflow:visible; padding:10px 16px; }
+.nr-detail .nr-name { font-size:26px; } .nr-detail .nr-who p { font-size:15px; } .nr-detail .nr-small { font-size:13px; }
+/* Wardrobe: the courier on the left at all times; the clothes scroll on the right. */
+.wr-main { flex:1 1 0; min-height:0; display:grid; grid-template-columns:minmax(260px, 34%) minmax(0, 1fr); gap:16px; margin-top:8px; }
+.screen.full .wr-stage { margin:0; padding:10px; display:flex; flex-direction:column; align-items:stretch; justify-content:stretch; gap:6px; }
+.screen.full .wr-who { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; align-items:stretch; gap:4px; }
+.screen.full .wr-who .wr-live { flex:1; min-height:0; width:100%; height:auto; background:none; border-radius:12px; }
+.screen.full .wr-who .wr-figure, .screen.full .wr-who .portrait, .screen.full .wr-who .icon { flex:1; min-height:0; width:100%; height:auto; object-fit:contain; border-radius:12px; background:none; text-align:center; font-size:96px; }
+.screen.full .wr-who.trying .wr-figure { transform:none; }
+.wr-name { display:flex; flex-direction:column; align-items:center; text-align:center; } .wr-name b { font-size:24px; color:var(--c, var(--ink)); }
+.screen.full .wr-who small, .screen.full .wr-who.trying small#wr-trying { display:block; min-height:1.3em; }
+.wr-nav { display:flex; align-items:center; justify-content:space-between; gap:8px; } .wr-nav .btn { margin:0; min-width:64px; }
+.wr-right { min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 6px 6px 2px; }
+.wr-right .wr-wearing { margin-top:0; }
+/* The Album: the tabs and Back stay put; the page scrolls. */
+.screen.full .album { max-width:none; } .screen.full .album > h2 { text-align:center; }
+.screen.full .album-body { flex:1 1 0; min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 4px; }
+.screen.full .album .sticky-foot { margin-top:0; padding-top:8px; background:none; }
+.screen.full .album-grid { grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); }
+/* The round's shop: the counter and the book each scroll on their own. */
+.screen.full .shop2 { width:auto; max-width:none; }
+.screen.full .shop2 .shop-panes { flex:1 1 0; min-height:0; grid-template-rows:minmax(0, 1fr); align-items:stretch; }
+.screen.full .shop2 .counter-pane, .screen.full .shop2 .book-pane { min-height:0; overflow:auto; overscroll-behavior:contain; padding-right:6px; }
+.screen.full .shop2 .sticky-foot { margin-top:0; background:none; padding-top:8px; }
+.screen.full .shop-event { justify-content:center; text-align:center; } .screen.full .shop-event .event-card { width:min(760px, 100%); margin:0 auto; }
+/* The briefing: today (and what to watch out for) beside your book; Start always in view. */
+.screen.full .brief { max-width:none; }
+.brief-cols { flex:1 1 0; min-height:0; overflow:auto; overscroll-behavior:contain; display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:6px 18px; align-items:start; align-content:center; width:min(1120px, 100%); margin:0 auto; }
+.brief-cols .block { margin:6px 0; } .screen.full .brief .block { font-size:16px; }
+.screen.full .brief .brief-top { margin:0 0 4px; font-size:15px; }
+.screen.full .brief .sticky-foot { margin-top:0; background:none; }
+.screen.full .brief .sticky-foot #start-day { min-width:min(320px, 60vw); font-size:20px; }
+/* The title: every menu item in one column. */
+.title-card { display:flex; flex-direction:column; align-items:center; }
+.title-menu { display:flex; flex-direction:column; align-items:stretch; gap:8px; width:min(300px, 80vw); margin:14px auto 4px; }
+.title-menu .btn { margin:0; width:100%; }
+#title-best { margin-top:10px; }
+@media (max-width: 760px), (max-height: 520px) {
+  .screen.full, .screen-ghost.full { padding:0; }
+  .screen.full > .card, .screen-ghost.full > .card { border-radius:0; border-width:0; padding:8px calc(12px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+  .screen.full .card.wide h2::after, .screen.full .nr-head h2::after { display:none; } .screen.full .nr-head h2 { font-size:19px; }
+  .nr-caption b { font-size:18px; } .nr-caption .muted { font-size:11px; } .nr-caption { top:4px; }
+  .nr-right { gap:8px; }
+  .nr-detail .nr-name { font-size:19px; } .nr-detail .nr-who p { font-size:13px; } .screen .nr-detail { padding:6px 10px; }
+  .nr-go .nr-start { font-size:16px; padding:6px; }
+  .wr-main { grid-template-columns:minmax(170px, 30%) minmax(0, 1fr); gap:10px; margin-top:4px; }
+  .screen.full .wr-stage { padding:6px; } .wr-name b { font-size:17px; } .screen.full .wr-who small { font-size:11px; }
+  .brief-cols { gap:0 12px; align-content:start; } .screen.full .brief .sticky-foot { padding-top:4px; } .screen.full .brief .sticky-foot #start-day { font-size:17px; }
+  .screen.full .album-grid { grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); }
+  #shop { padding:0; } #shop .shop-sheet { border-radius:0; border-width:0; padding:8px calc(14px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left)); }
+  #settings-panel { padding:12px 16px 14px; max-height:94vh; } #settings-panel .set-head b { font-size:20px; }
+}
+/* On a touch screen the gear sits bottom left, over the menus' own buttons; a full-screen menu has its own way back. */
+body.touch:has(> .screen.full:not(#briefing)) #settings-btn, body.touch:has(> .screen.full:not(#briefing)) #quest-btn { display:none; }
+/* A short landscape phone: the strip runs along the top, the courier and Start on the left, the rest scrolls. */
+@media (max-height: 520px) {
+  .nr-main { grid-template-columns:minmax(150px, 25%) minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr) auto; grid-template-areas:"strip strip" "stage right" "go right"; gap:6px 10px; }
+  .screen .nr-strip .courier-card { flex-direction:row; justify-content:center; gap:6px; padding:2px 6px; }
+  .screen .nr-strip .courier-card .portrait { width:30px; height:30px; margin:0; } .screen .nr-strip .courier-card b { font-size:13px; }
+  .screen.full .nr { gap:4px; }
+  .title-card { display:grid; grid-template-columns:auto auto; grid-template-areas:"side menu" "best menu"; gap:0 24px; align-items:center; text-align:center; padding:12px 20px; }
+  .title-side { grid-area:side; } .title-menu { grid-area:menu; width:250px; gap:6px; margin:0; } #title-best { grid-area:best; margin:4px 0 0; font-size:12px; }
+  .title-card .logo { width:min(250px, 36vw); }
+  .brief-cols { grid-template-columns:minmax(0, 1.1fr) minmax(0, 1fr); }
+}
+/* A narrow window (taller than a phone held sideways): stack, the courier on top. */
+@media (max-width: 760px) and (min-height: 521px) {
+  .nr-main { grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(160px, 30vh) auto auto minmax(0, 1fr); grid-template-areas:"stage" "strip" "go" "right"; }
+  .nr-right { grid-template-columns:minmax(0, 1fr); }
+  .wr-main { grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(180px, 34vh) minmax(0, 1fr); }
+  .brief-cols { grid-template-columns:minmax(0, 1fr); align-content:start; }
+}
 `;
 
 export function injectStyles(): void {

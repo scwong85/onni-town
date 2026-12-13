@@ -2279,6 +2279,9 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     await page.waitForFunction(() => (window as any).__onni);
     await page.click('#new-run');
     await page.waitForSelector('#courier-wilma');
+    // UX: the courier stands live on the left of the full-screen select, and soon does more than stand (a walk, a hop, a look round).
+    expect(await page.locator('#new-run.full #nr-stage #nr-live').count()).toBe(1);
+    await page.waitForFunction(() => { const a = document.querySelector('#nr-live')?.getAttribute('data-act'); return !!a && a !== 'stand'; }, undefined, { timeout: 15_000 });
     // Keyboard: focus Bruno, press Enter; he is picked and still has focus.
     await page.focus('#courier-bruno');
     await page.keyboard.press('Enter');

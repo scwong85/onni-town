@@ -49,7 +49,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
   panel.className = 'ui';
   document.body.append(btn, panel);
 
-  /** Graphics PR 9: a full panel with tabs instead of the little corner box. */
+  /** Graphics PR 9: a full panel with tabs instead of the little corner box; UX: front and centre, with a ✕. */
   const TABS = [['game', 'Game'], ['controls', 'Controls'], ['camera', 'Camera'], ['audio', 'Audio'], ['display', 'Display'], ['access', 'Accessibility']] as const;
   let tab: (typeof TABS)[number][0] = 'game';
   let ctlNote = '';
@@ -73,7 +73,8 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
       <div class="muted">Art style</div>
       ${styles.map((s) => `<label><input type="radio" name="style" value="${s.id}" ${st.style === s.id ? 'checked' : ''}> ${s.name} <span class="muted">${s.blurb}</span></label>`).join('')}`)}
       ${sec('access', `<label><input type="checkbox" data-k="motion" ${st.reduceMotion ? 'checked' : ''}> Reduce motion <span class="muted">(no hit-stop, camera punch-in, stamp slam or screen fades)</span></label>
-      <label><input type="checkbox" data-k="cbsafe" ${st.colourSafe ? 'checked' : ''}> Colour-blind-safe delivery colours <span class="muted">(and numbers on the arrows)</span></label>`)}`;
+      <label><input type="checkbox" data-k="cbsafe" ${st.colourSafe ? 'checked' : ''}> Colour-blind-safe delivery colours <span class="muted">(and numbers on the arrows)</span></label>`)}
+      <button class="btn tiny secondary" id="settings-close" aria-label="Close settings" title="Close (Esc)" data-sound="back">✕</button>`;
   };
   const draw = () => {
     render();
@@ -106,6 +107,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     const t = e.target as HTMLElement;
     if (t.id === 'round-log-btn') { panel.classList.remove('show'); h.onRoundLog?.(); }
     if (t.id === 'install-app') h.onInstall?.();
+    if (t.closest('#settings-close')) { panel.classList.remove('show'); return; }
     const tb = t.closest<HTMLElement>('[data-tab]');
     if (tb) { tab = tb.dataset.tab as typeof tab; ctlNote = ''; draw(); panel.querySelector<HTMLElement>(`[data-tab="${tab}"]`)?.focus(); }
   });

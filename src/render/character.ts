@@ -291,6 +291,9 @@ export class Character {
     if (back) { this.group.position.x -= Math.sin(this.group.rotation.y) * back * w; this.group.position.z -= Math.cos(this.group.rotation.y) * back * w; }
   }
 
+  /** Turn the head left or right (radians), after the frame's placing: the courier select's showcase looks round. */
+  lookAround(yaw: number): void { this.rig.head.rotation.y = yaw; }
+
   /** Idle pose for NPCs at a feet-level position. */
   placeIdle(feet: { x: number; y: number; z: number }, yaw: number, dt: number): void {
     if (this.actWeight > 0) { this.dropActivity(); this.rig.head.rotation.y = 0; }

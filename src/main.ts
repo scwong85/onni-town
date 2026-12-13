@@ -148,7 +148,7 @@ async function boot() {
   const input = new InputManager();
   const stored = loadSettings({ seeThrough: true, style: savedStyle, volume: 0.6, reduceMotion: false, sfx: 0.8, haptics: true });
   // The wardrobes' live courier (title and evening).
-  try { setStage((cv) => renderer.turntable(cv)); } catch (err) { console.warn('turntable', err); }
+  try { setStage((cv, o) => renderer.turntable(cv, o)); } catch (err) { console.warn('turntable', err); }
   const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
     onSeeThrough: (on) => renderer.setSeeThrough(on),
     onStyle: (id) => { renderer.setStyle(id); localStorage.setItem('onni.style', id); },

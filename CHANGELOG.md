@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-13 — UX: full-screen menus and a lively courier select
+- **Courier select is full screen.** The courier stands on the left, whole and live (`render/showcase.ts`): they stand about (their own idle plays: Kai's ball, Bruno's stretch), shift their weight, look over each shoulder, walk or run a few steps and come back, hop (a double hop flips Siri), cheer and twirl, on a loop that varies. Reduce motion keeps them standing. The strip of couriers and Start sit under them; who they are, Ascension and the record on the right, the two subclasses beside. On a 720-line screen nothing scrolls: a wordy courier's text steps down in size (to 80% at most) instead. On a phone the strip runs along the top and only the right side scrolls.
+- **The wardrobe is full screen**, the live courier on the left at all times; the clothes scroll on the right, so a coat at the bottom of the list is tried on in plain view.
+- **Settings open front and centre** over a dimmed game, with a ✕ to close.
+- **The Album, the round's shop, a walk-in shop in town and the day's briefing are full screen.** Their head and Start / Back / Close stay put while the inside scrolls: the shop's counter and book each scroll on their own; the briefing puts today beside your book.
+- **The title's menu is one column**; on a phone held sideways the logo sits to its left.
+- No gameplay, save or protocol change. e2e: the courier select's courier is live and does more than stand.
+
 ## 2026-12-12 — R0: data-driven region registry
 - **Where districts and streamed regions lie is now data** (`src/data/regions.json`): an ordered list of districts, each with an area (strict bounds, open sides allowed; the first match wins, the last is the catch-all), the streamed region it lies in, and the rectangle the map shades for it; and the regions, each with its music. Adding a region (R2, R3) is a registry entry and a `regions/<id>.json`, no code.
 - `districtAt` and `regionAt` read the registry, with the same results everywhere (a test compares them with the old rules on a 0.5 m grid and every boundary line). Region files load with `import.meta.glob`; `checkRegistry` fails at load if the registry, the region files and the town's districts (walls, gates, ranks) disagree. `DistrictId` is now a string; `FOG_Z` is gone.
