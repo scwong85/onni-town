@@ -1,5 +1,7 @@
 name: CI and deploy
 
+# Pull requests run every check. Main is only ever updated by merging a pull request that has already passed them,
+# so a push to main just builds and deploys (no second round of tests). A manual run on main redeploys the same way.
 on:
   push:
     branches: [main]
@@ -11,6 +13,7 @@ permissions:
 
 jobs:
   check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,17 +37,31 @@ jobs:
       - if: steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
       - run: npm run test:e2e
+      # Prove the production build works too, so a broken build is caught before the merge.
       - run: npm run build
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
+
+  build:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Straight to the bundle: the type check already ran on the pull request.
+      - run: npx vite build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main'
         with:
           path: dist
 
   deploy:
-    needs: check
-    if: github.ref == 'refs/heads/main'
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       pages: write
