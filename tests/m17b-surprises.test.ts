@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { SAVE_VERSION } from '../src/save/types';
 import { migrate } from '../src/save/migrate';
 import { freshSave } from '../src/save/save';
-import { getParcelDef } from '../src/sim/content';
+import { getParcelDef, parcelDefs } from '../src/sim/content';
 import { planBoxes, planDay } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
 import { initPhysics, CAPSULE_CENTER_Y } from '../src/sim/physics';
@@ -451,5 +451,68 @@ describe('M25 A6: the weather shift', () => {
     const calm = await drop(false), snap = await drop(true);
     expect(calm.some((d) => d > 0)).toBe(true);
     calm.forEach((d, i) => { if (d > 0) expect(snap[i]!).toBeGreaterThan(d * 1.5); });
+  });
+});
+
+describe('M25 A11: bumpy streets', () => {
+  const lvl = (ascension: number): RunState => ({ ...runAt(2), ascension });
+  /** Run (or walk) for 8 s with a fragile parcel in hand, around z; the parcel's condition afterwards. */
+  const runFor = async (ascension: number, z: number, strideWalk: number, sturdy = 0): Promise<number> => {
+    const w = await dayWorld(lvl(ascension));
+    const p = w.state.players[0]!;
+    p.perks.stride = 1; p.perks.strideFill = 3; p.perks.strideMax = 1; p.perks.strideWalk = strideWalk; p.perks.sturdy = sturdy;
+    const q = w.state.parcels.find((x) => !x.delivered && getParcelDef(x.defId).size !== 'duo')!;
+    q.defId = parcelDefs.find((d) => d.traits.includes('fragile') && d.size === 'small' && !d.traits.some((t) => ['secret', 'alive', 'heavy'].includes(t)))!.id;
+    q.holder = 0; q.withSender = false; q.condition = 1;
+    teleportPlayer(w, 0, { x: 0, y: 1.2, z });
+    for (let i = 0; i < 8 * TICK_RATE; i++) { w.state.plan.round!.dueMul = 0; tickAs(w, 0, { moveX: 1 }); q.holder = 0; }
+    return q.condition;
+  };
+  it('running fast on Old Town cobbles shakes a fragile parcel; walking, the harbour, A10 and sturdy boots do not', async () => {
+    expect(await runFor(11, -60, 0.5)).toBeLessThan(0.995);
+    expect(await runFor(11, -60, 0)).toBe(1);
+    expect(await runFor(11, 0, 0.5)).toBe(1);
+    expect(await runFor(10, -60, 0.5)).toBe(1);
+    expect(await runFor(11, -60, 0.5, 1)).toBe(1);
+  });
+});
+
+describe('M25 A12: runaway parcels', () => {
+  it('from A12 a parcel that wriggles free scampers for a roof; before A12 it just hops', async () => {
+    const trial = async (ascension: number) => {
+      const w = await dayWorld({ ...runAt(2), ascension });
+      const q = w.state.parcels.find((x) => !x.delivered && getParcelDef(x.defId).size !== 'duo')!;
+      q.defId = parcelDefs.find((d) => d.traits.includes('alive') && d.size !== 'duo')!.id;
+      q.holder = 0; q.withSender = false; q.wiggle = 0.01;
+      teleportPlayer(w, 0, { x: 0, y: 1.2, z: 0 });
+      tickAs(w, 0); tickAs(w, 0);
+      const escaped = w.state.events.some((e) => e.type === 'escape');
+      let moved = 0, last = { ...q.pos };
+      for (let i = 0; i < 6 * TICK_RATE; i++) { tickAs(w, 0, { moveX: 0 }); if (q.holder === null && !q.flying) { moved += Math.hypot(q.pos.x - last.x, q.pos.z - last.z); } last = { ...q.pos }; }
+      return { escaped, moved, running: Boolean(q.runTo) };
+    };
+    const a11 = await trial(11), a12 = await trial(12);
+    expect(a11.escaped).toBe(true);
+    expect(a12.escaped).toBe(true);
+    expect(a12.moved).toBeGreaterThan(a11.moved + 2);
+  });
+});
+
+describe('M25 A14: grumpy mail', () => {
+  const deliverAfter = async (ascension: number, secs: number) => {
+    const w = await dayWorld({ ...runAt(2), ascension });
+    w.state.plan.surprises = { happenings: [] };
+    for (let i = 0; i < Math.round(secs * TICK_RATE); i++) tickAs(w, 0);
+    const q = w.state.parcels.find((x) => !x.delivered && getParcelDef(x.defId).size !== 'duo' && !getParcelDef(x.defId).traits.some((t) => ['secret', 'alive'].includes(t)))!;
+    expect(botDeliver(w, 0, q.uid)).toBe(true);
+    const d = w.state.deliveries[w.state.deliveries.length - 1]!;
+    return { tip: d.tip, rescue: w.state.events.filter((e) => e.type === 'coins' && e.why === 'rescue').length };
+  };
+  it('after 2 minutes waiting mail tips 40% less but pays a rescue bonus; only from A14', async () => {
+    const fresh = await deliverAfter(14, 1), old = await deliverAfter(14, 125), calm = await deliverAfter(13, 125);
+    expect(fresh.rescue).toBe(0);
+    expect(old.rescue).toBe(1);
+    expect(calm.rescue).toBe(0);
+    expect(old.tip).toBeLessThan(calm.tip);
   });
 });

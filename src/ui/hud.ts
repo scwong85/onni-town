@@ -232,12 +232,14 @@ export class Hud {
       const first = e.uids?.length ? state.parcels.find((x) => x.uid === e.uids![0]) : undefined;
       this.toast(e.phase === 'marked' ? `Route of ${e.uids?.length ?? 0} marked${first ? `: first ${getNpcDef(first.recipientId).name}` : ''}` : e.phase === 'done' ? 'Route finished! +2 stars' : 'Route broken: out of order', 1800, 'normal', 'route');
     }
-    if (e.type === 'happening' && e.phase === 'warn') this.toast(`⛅ ${getHappening(e.id).warn ?? ''}`, 3600, 'critical');
+    if (e.type === 'jolt' && e.playerId === localId) this.toast('🪨 Bumpy cobbles! Running shakes a fragile parcel: walk.', 2200);
+    else if (e.type === 'happening' && e.phase === 'warn') this.toast(`⛅ ${getHappening(e.id).warn ?? ''}`, 3600, 'critical');
     else if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
     else if (e.type === 'happening' && e.id === 'postbox' && e.playerId === localId) this.toast('📮 The lucky postbox! Your next Stamp offer is <b>all rares</b>.', 3200);
     else if (e.type === 'happening' && e.id === 'gulls' && e.missed) this.toast('🐦 Too slow: the gull\'s parcel went back to its sender.', 2600);
     else if (e.type === 'happening' && e.id === 'mailbag' && e.playerId === localId) this.toast('✉ All six letters! <span class="muted">+10 🪙</span>', 2400);
     else if (e.type === 'coins' && e.playerId === localId && e.why === 'heist') this.toast(`🐦 Got it back from the gull! <span class="muted">+${e.coins} 🪙</span>`, 2400);
+    else if (e.type === 'coins' && e.playerId === localId && e.why === 'rescue') this.toast(`😤 A grumpy parcel, rescued! <span class="muted">+${e.coins} 🪙</span>`, 2400);
     else if (e.type === 'coins' && e.playerId === localId && e.why === 'treasure') this.toast(`💰 Buried treasure! <span class="muted">+${e.coins} 🪙</span>`, 2600);
     else if (e.type === 'snack' && e.playerId === localId) { const d = getSnack(e.snack); if (d) this.toast(`${d.icon} <b>${d.name}</b> <span class="muted">${d.blurb}</span>`, 2400); }
     else if (e.type === 'draft' && e.playerId === localId && e.offers.every((id) => getStampDef(id).rarity === 'rare')) this.toast('✨ A rare Stamp offer!', 2200);

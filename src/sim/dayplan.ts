@@ -135,8 +135,10 @@ export interface RoundDay {
   favour?: FavourAsk;
   /** M19a: only these parcels (Lighthouse Night). */
   onlyParcels?: string[];
-  /** M19a ascension: due times ×, a daily weather shift (temperature drift × while it lasts), escapes ×, damage ×. */
-  dueMul?: number; weatherShift?: number; escapeMul?: number; damageMul?: number;
+  /** M19a ascension: due times ×, a daily weather shift (temperature drift × while it lasts), a wriggled-free parcel scampers (m/s) for a roof, bumpy streets (condition lost a second when running on cobbles with a fragile parcel). */
+  dueMul?: number; weatherShift?: number; runaway?: number; bumpy?: number;
+  /** M25 A14: seconds before waiting mail turns grumpy (tips less, pays a rescue bonus). */
+  grumpy?: number;
   /** Share of stream mail that gets a due time. */
   dueShare?: number;
   /** Tips ×, and Warmth × (the Wedding counts double). */

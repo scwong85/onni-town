@@ -6,7 +6,7 @@ import data from '../data/ascension.json';
  */
 export type AscRule =
   | 'targets' | 'prices' | 'tiers' | 'goodwill' | 'due' | 'weather' | 'festivals' | 'shopStamps' | 'hardCards' | 'noDawn'
-  | 'damage' | 'escape' | 'missCost' | 'leftover' | 'festivalTarget';
+  | 'bumpy' | 'runaway' | 'missCost' | 'grumpy' | 'festivalTarget';
 export interface AscLevel { level: number; rule: AscRule; value: number; name: string; blurb: string }
 
 export const ASCENSION = data as { max: number; scorePerLevel: number; winPostStamps: number; winPostStampsPerLevel: number; levels: AscLevel[] };

@@ -14,10 +14,10 @@
     { "level": 8, "rule": "shopStamps", "value": 2, "name": "Thin stock", "blurb": "The shop shows 2 Stamps, not 3." },
     { "level": 9, "rule": "hardCards", "value": 1, "name": "Rough days", "blurb": "No gentle first day; tomorrow's cards are the hard ones." },
     { "level": 10, "rule": "noDawn", "value": 1, "name": "Cold start", "blurb": "No Stamp pick at dawn. The Midwinter Ice Fair joins the Festivals." },
-    { "level": 11, "rule": "damage", "value": 1.5, "name": "Butterfingers", "blurb": "Parcels take 50% more damage." },
-    { "level": 12, "rule": "escape", "value": 2, "name": "Restless", "blurb": "Alive parcels wriggle free twice as often." },
+    { "level": 11, "rule": "bumpy", "value": 0.03, "name": "Bumpy streets", "blurb": "Running fast over the cobbles of Old Town and Fog Point shakes the fragile parcel in your hands. Walk, or wear sturdy boots." },
+    { "level": 12, "rule": "runaway", "value": 3.5, "name": "Restless", "blurb": "An alive parcel that wriggles free does not just hop: it scampers for a nearby roof, and you have to catch it." },
     { "level": 13, "rule": "missCost", "value": 4, "name": "Hard to please", "blurb": "A missed target costs 4 Goodwill." },
-    { "level": 14, "rule": "leftover", "value": 2, "name": "Long memories", "blurb": "Mail left waiting at sunset costs double Goodwill." },
+    { "level": 14, "rule": "grumpy", "value": 120, "name": "Long memories", "blurb": "Mail left waiting for 2 minutes turns grumpy: it tips 40% less, but pays 8 coins to whoever rescues it." },
     { "level": 15, "rule": "festivalTarget", "value": 1.2, "name": "The big day", "blurb": "Festival targets +20%." }
   ]
 }
