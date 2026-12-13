@@ -213,6 +213,7 @@ export class PacedBot {
     this.stats.peakWaiting = Math.max(this.stats.peakWaiting, list.length);
     if (!list.length) return false;
     list.sort((a, b) => this.cost(a) - this.cost(b));
+    const t0 = s.tick;
     const first = list[0]!;
     if (!this.pickUp(first)) { this.skipped.add(first.uid); return true; }
     // M23c Shepherd: walk the town in Fan, so the herd hands over on both pavements.
@@ -250,7 +251,8 @@ export class PacedBot {
       }
     }
     if (this.skill.idle) this.wait(this.skill.idle * (0.5 + this.rng()));
-    void s;
+    // A trip that changed nothing (a satchel parcel it can't hand over) must still let the clock run, or the day never ends.
+    if (s.tick === t0) this.wait(1);
     return true;
   }
 
