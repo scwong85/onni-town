@@ -111,7 +111,7 @@ export const comboDefs = data.combos as ComboDef[];
 /** M19a: rares locked on a new save, opened in this order (common ones by finishing rounds, a courier's by winning). */
 export const STAMP_LOCKS = data.locks as Record<string, string[]>;
 /** The rares that rounds unlock one by one (not the legendaries or the badges, which ascension opens). */
-export const rareLocks = (): string[] => Object.entries(STAMP_LOCKS).filter(([k]) => k !== 'legendary' && k !== 'badges').flatMap(([, l]) => l);
+export const rareLocks = (): string[] => Object.entries(STAMP_LOCKS).filter(([k]) => k !== 'legendary' && k !== 'badges' && k !== 'courier_legendary').flatMap(([, l]) => l);
 const plusDefs = new Map<string, StampDef>();
 export const getStampDef = (id: string): StampDef => {
   if (id.endsWith('+')) return plusOf(id.slice(0, -1));
@@ -441,12 +441,12 @@ const onlyRoom = (s: StampDef): boolean => s.effects.length > 0 && s.effects.eve
 /** Does a second copy of this Stamp add anything (an 'add' or 'mul' effect)? On/off ('flag') effects don't stack. */
 export const copiesStack = (id: string): boolean => getStampDef(id).effects.some((e) => e.op !== 'flag');
 /** Stamps a level opens with any courier (M19b): the legendaries at A5, the borrowed badges at A8. */
-export const levelUnlocks = (level: number): string[] => [...(level >= 5 ? STAMP_LOCKS.legendary ?? [] : []), ...(level >= 8 ? STAMP_LOCKS.badges ?? [] : [])];
+export const levelUnlocks = (level: number): string[] => [...(level >= 5 ? STAMP_LOCKS.legendary ?? [] : []), ...(level >= 6 ? STAMP_LOCKS.courier_legendary ?? [] : []), ...(level >= 8 ? STAMP_LOCKS.badges ?? [] : [])];
 /** M19b: the chance a gold seal's (or the A8+ shop's) offer holds a legendary, once they are open. */
 export const LEGENDARY_CHANCE = 1 / 15;
 /** Legendaries open to this save (M19b). */
-export const legendaryPool = (unlocked: readonly string[], perks: Perks): StampDef[] =>
-  stampDefs.filter((s) => s.rarity === 'legendary' && !isLocked(s.id, unlocked) && usable(s, perks));
+export const legendaryPool = (unlocked: readonly string[], perks: Perks, courier?: string): StampDef[] =>
+  stampDefs.filter((s) => s.rarity === 'legendary' && (!s.courier || s.courier === courier) && !isLocked(s.id, unlocked) && usable(s, perks));
 
 /** Can a courier with these perks use this Stamp (M18)? */
 export const usable = (s: StampDef, k: Perks): boolean =>

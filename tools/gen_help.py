@@ -40,6 +40,7 @@ def unlock_note(s):
         if s["id"] in ids:
             who = {"common": "any round finished",
                    "legendary": "reach Ascension 5",
+                   "courier_legendary": "reach Ascension 6 (that courier only)",
                    "badges": "reach Ascension 8"}.get(k, f"win a round as {COURIERS[k]['name']}" if k in COURIERS else k)
             return f"locked: {who}"
     return ""

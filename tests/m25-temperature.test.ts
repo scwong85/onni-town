@@ -33,3 +33,23 @@ describe('M25 trio combos', () => {
     expect(perksFor(['thermos', 'hot_pocket', 'ice_pack']).warmWarmth).toBe(1);
   });
 });
+
+describe('M25 courier legendaries', () => {
+  const OWN = { ronja: 'postmaster_general', kai: 'hall_of_fame_arm', wilma: 'master_of_the_flock', bruno: 'immovable_object', siri: 'eye_of_the_storm' };
+  it('one per courier, opening at A6 and only in that courier\'s pool', async () => {
+    const { levelUnlocks, legendaryPool, usable, roundPerks } = await import('../src/sim/stamps');
+    expect(levelUnlocks(5)).not.toContain('hall_of_fame_arm');
+    expect(levelUnlocks(6)).toEqual(expect.arrayContaining(Object.values(OWN)));
+    const open = levelUnlocks(8);
+    for (const [c, id] of Object.entries(OWN)) {
+      const pool = legendaryPool(open, roundPerks(c, [], []), c).map((d) => d.id);
+      expect(pool).toContain(id);
+      for (const other of Object.values(OWN)) if (other !== id) expect(pool).not.toContain(other);
+      expect(usable(getStampDef(id), roundPerks(c, [], []))).toBe(true);
+    }
+  });
+  it('their effects reach the perks', () => {
+    expect(perksFor(['hall_of_fame_arm']).throwRange).toBeGreaterThan(perksFor([]).throwRange);
+    expect(perksFor(['immovable_object']).shield).toBe(perksFor([]).shield + 2);
+  });
+});

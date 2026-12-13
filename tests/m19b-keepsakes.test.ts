@@ -141,8 +141,8 @@ describe('M19b: legendaries and borrowed badges', () => {
   it('legendaries open with any courier at A5, badges at A8; never in the ordinary pool', () => {
     expect(levelUnlocks(4)).toEqual([]);
     expect(levelUnlocks(5)).toEqual(STAMP_LOCKS.legendary);
-    expect(levelUnlocks(8)).toEqual([...STAMP_LOCKS.legendary!, ...STAMP_LOCKS.badges!]);
-    const all = [...STAMP_LOCKS.legendary!, ...STAMP_LOCKS.badges!];
+    expect(levelUnlocks(8)).toEqual([...STAMP_LOCKS.legendary!, ...STAMP_LOCKS.courier_legendary!, ...STAMP_LOCKS.badges!]);
+    const all = [...STAMP_LOCKS.legendary!, ...STAMP_LOCKS.courier_legendary!, ...STAMP_LOCKS.badges!];
     expect(roundPool('ronja', all).some((d) => d.rarity === 'legendary')).toBe(false);
     expect(roundPool('ronja', all).map((d) => d.id)).toContain('pen_pal');
     // Reaching A5 in a round end opens them.
@@ -239,6 +239,6 @@ describe('M19b: Veikko\'s workbench and the chain letter', () => {
       expect(d.keepsake).toBeFalsy();
       expect(d.rarity).not.toBe('legendary');
     }
-    expect(stampDefs.filter((d) => d.rarity === 'legendary')).toHaveLength(5);
+    expect(stampDefs.filter((d) => d.rarity === 'legendary')).toHaveLength(10);
   });
 });

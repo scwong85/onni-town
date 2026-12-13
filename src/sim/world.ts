@@ -2590,7 +2590,7 @@ function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | '
   // A gold seal's offer (M19b) holds a legendary now and then, once they are open.
   if (rare === true && p.courier) {
     const r = mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x1e6));
-    const legends = legendaryPool(p.heartStamps, p.perks).filter((d) => !p.stamps.includes(d.id));
+    const legends = legendaryPool(p.heartStamps, p.perks, p.courier).filter((d) => !p.stamps.includes(d.id));
     if (legends.length && r() < LEGENDARY_CHANCE) offers[0] = legends[Math.floor(r() * legends.length)]!.id;
   }
   p.drafts.push({ round, offers });

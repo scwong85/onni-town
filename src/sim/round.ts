@@ -467,9 +467,9 @@ export function shopStock(run: RunState, unlocked: readonly string[] = []): Shop
   // A8 (M19a): two Stamps on the table, not three.
   const n = asc(run.ascension ?? 0, 'shopStamps', 3);
   const items: ShopItem[] = drawStamps(r, roundPool(run.courier, unlocked, k, borrowedCouriers(run, k)), n, 1 + 0.35 * (run.day - 1)).map((id) => ({ kind: 'stamp', id, price: stampPrice(run, id) }));
-  // M19b: from A8 a legendary sometimes sits on the table (once they are open).
-  if ((run.ascension ?? 0) >= 8) {
-    const legends = legendaryPool(unlocked, k).filter((d) => !run.stamps.includes(d.id));
+  // M19b: from A8 a legendary sometimes sits on the table (once they are open). M25: from A6 a courier's own.
+  if ((run.ascension ?? 0) >= 6) {
+    const legends = legendaryPool(unlocked, k, run.courier).filter((d) => !run.stamps.includes(d.id) && ((run.ascension ?? 0) >= 8 || d.courier));
     if (legends.length && r() < LEGENDARY_CHANCE) items.push({ kind: 'stamp', id: legends[Math.floor(r() * legends.length)]!.id, price: priced(run, PRICES.legendary) });
   }
   const skills = skillsFor(run);

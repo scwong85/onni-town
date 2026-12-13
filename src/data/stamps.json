@@ -4604,6 +4604,146 @@
         "glyph": "perfect_brew"
       },
       "role": "scaler"
+    },
+    {
+      "id": "postmaster_general",
+      "name": "Postmaster General",
+      "blurb": "Chain timer 10 s longer, due mail +1 Warmth, tips 10% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 10
+        },
+        {
+          "stat": "dueWarmth",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.1
+        }
+      ],
+      "style": "a",
+      "courier": "ronja",
+      "art": {
+        "glyph": "postmaster_general"
+      }
+    },
+    {
+      "id": "hall_of_fame_arm",
+      "name": "Hall of Fame Arm",
+      "blurb": "Throw 30% further, and all tips 25% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "throwRange",
+          "op": "mul",
+          "value": 1.3
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.25
+        }
+      ],
+      "style": "a",
+      "courier": "kai",
+      "art": {
+        "glyph": "hall_of_fame_arm"
+      }
+    },
+    {
+      "id": "master_of_the_flock",
+      "name": "Master of the Flock",
+      "blurb": "Pets trot 30% faster, and all tips 15% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "petSpeed",
+          "op": "mul",
+          "value": 1.3
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.15
+        }
+      ],
+      "style": "a",
+      "courier": "wilma",
+      "art": {
+        "glyph": "master_of_the_flock"
+      }
+    },
+    {
+      "id": "immovable_object",
+      "name": "Immovable Object",
+      "blurb": "Two more breakages ignored, heavy loads 30% lighter, tips 10% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "shield",
+          "op": "add",
+          "value": 2
+        },
+        {
+          "stat": "heavy",
+          "op": "mul",
+          "value": 1.3
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.1
+        }
+      ],
+      "style": "b",
+      "courier": "bruno",
+      "art": {
+        "glyph": "immovable_object"
+      }
+    },
+    {
+      "id": "eye_of_the_storm",
+      "name": "Eye of the Storm",
+      "blurb": "Glide 25% faster and fall 20% slower; tips 25% more.",
+      "rarity": "legendary",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "glideSpeed",
+          "op": "mul",
+          "value": 1.25
+        },
+        {
+          "stat": "glideFall",
+          "op": "mul",
+          "value": 0.8
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.25
+        }
+      ],
+      "style": "a",
+      "courier": "siri",
+      "art": {
+        "glyph": "eye_of_the_storm"
+      }
     }
   ],
   "synergies": [
@@ -5716,6 +5856,13 @@
     "badges": [
       "pen_pal",
       "union_card"
+    ],
+    "courier_legendary": [
+      "postmaster_general",
+      "hall_of_fame_arm",
+      "master_of_the_flock",
+      "immovable_object",
+      "eye_of_the_storm"
     ]
   },
   "styles": [

@@ -44,7 +44,7 @@ The pillars:
 
 - **Cozy, not stressful.** No game-over screen that punishes you: a lost round simply ends, and a *Relaxed* mode removes the Goodwill pressure.
 - **Delivery is physical.** You really carry, throw, glide, sled and drop parcels. Fragile, heavy, hot, cold, urgent, secret and alive parcels each change how you move.
-- **Builds matter.** Five couriers, ten subclasses, 193 Stamps and 36 combos make every round different.
+- **Builds matter.** Five couriers, ten subclasses, 198 Stamps and 36 combos make every round different.
 - **Co-op is the same game.** Solo is the host code with zero guests; there is one code path.
 
 ## 2. How to play
@@ -209,7 +209,7 @@ Hybrid set (2 Stamps of each style): **Freerunner** — Momentum tops out 20% fa
 ## 6. Stamps, synergies and combos
 
 <!-- BEGIN:counts -->
-193 Stamps (80 common, 55 uncommon, 53 rare, 5 legendary), 13 synergies (tag sets and courier sets), 36 combos, 10 subclasses.
+198 Stamps (80 common, 55 uncommon, 53 rare, 10 legendary), 13 synergies (tag sets and courier sets), 36 combos, 10 subclasses.
 <!-- END:counts -->
 
 **Rarity**: common, uncommon, rare and legendary. Legendaries are locked until Ascension 5 and show up with a chance of 1 in 15.
@@ -333,7 +333,7 @@ Any courier can take these.
 | Overtime | legendary | movement | Sunset waits while your chain lasts (up to 30 s). | role: engine; locked: reach Ascension 5 |
 | Perfect Brew | legendary | temperature | Warm hot or cold mail: +2 Warmth, tips 75% more. | role: scaler; locked: reach Ascension 5 |
 
-### Ronja the Postie (25)
+### Ronja the Postie (26)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
@@ -362,8 +362,9 @@ Any courier can take these.
 | Rain or Shine | rare | movement | While a Route is open, wind never pushes you and ice never slips. | role: safety; Postbag style; works with route |
 | Special Delivery | rare | social | Your 3rd, 6th and 9th links pay double tips. | role: scaler; Rush style; locked: win a round as Ronja |
 | The Round | rare | carry | While your satchel is full, each street-run delivery gives +2 Warmth more. | role: engine; Postbag style; locked: win a round as Ronja |
+| Postmaster General | legendary |  | Chain timer 10 s longer, due mail +1 Warmth, tips 10% more. | Rush style; locked: reach Ascension 6 (that courier only) |
 
-### Kai the Pitcher (21)
+### Kai the Pitcher (22)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
@@ -388,8 +389,9 @@ Any courier can take these.
 | Homing Mail | rare | throw | Your throws steer hard toward their recipient. | role: utility; Sharpshooter style |
 | Pitch Perfect | rare | throw, social | Recipients catch your Air Mail from 60% further away. | role: utility; Sharpshooter style; works with airMail; locked: win a round as Kai |
 | Quarterback | rare | throw | A teammate who catches your throw gets +1 star when they hand it over. | role: utility; Strongarm style; works with airMail |
+| Hall of Fame Arm | legendary |  | Throw 30% further, and all tips 25% more. | Sharpshooter style; locked: reach Ascension 6 (that courier only) |
 
-### Wilma the Shepherd (25)
+### Wilma the Shepherd (26)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
@@ -418,8 +420,9 @@ Any courier can take these.
 | Pied Piper | rare | social | A pet's hand-over gets +1 Warmth for each townsperson walking within 5 m of you (up to 3). | role: utility; Shepherd style; works with herdHandOver |
 | Sheepdog Trials | rare | social, movement | Your pets' own deliveries count as links of your chain. | role: engine; Dispatcher style; works with petSend; locked: win a round as Wilma |
 | Shepherd’s Crook | rare | social | Every pet at heel does its job as well as the lead. | role: utility; Shepherd style; locked: win a round as Wilma |
+| Master of the Flock | legendary |  | Pets trot 30% faster, and all tips 15% more. | Dispatcher style; locked: reach Ascension 6 (that courier only) |
 
-### Bruno the Hauler (25)
+### Bruno the Hauler (26)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
@@ -448,8 +451,9 @@ Any courier can take these.
 | Removals Van | rare | carry, social | Two-person parcels give +2 Warmth. | role: safety; Bulldozer style; works with duoSolo; locked: win a round as Bruno |
 | Skyscraper | rare | carry | Your stack has no limit, and mail delivered off a stack taller than 4 gives +1 Warmth. | role: multiplier; Tower style; works with stack |
 | Wrecking Ball | rare | movement | At full barge charge, heavy and two-person parcels get +1 star. A delivery within 10 s of breaking through something gives +2 Warmth. | role: multiplier; Bulldozer style; works with bargeTime; locked: win a round as Bruno |
+| Immovable Object | legendary |  | Two more breakages ignored, heavy loads 30% lighter, tips 10% more. | Bulldozer style; locked: reach Ascension 6 (that courier only) |
 
-### Siri the Skyrunner (27)
+### Siri the Skyrunner (28)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
@@ -480,6 +484,7 @@ Any courier can take these.
 | Pacer | rare | movement | Your chain doesn't run down while you run at full momentum. | role: engine; Sprinter style; works with stride |
 | Second Gear | rare | movement | Momentum goes past full, to +80% speed; a running drop at that speed gets +1 star. | role: engine; Sprinter style; works with stride; locked: win a round as Siri |
 | Tailspin | rare | movement | A wall kick gives you the gale dash back. | role: utility; Sky Courier style; works with canAirJump; locked: win a round as Siri |
+| Eye of the Storm | legendary |  | Glide 25% faster and fall 20% slower; tips 25% more. | Sky Courier style; locked: reach Ascension 6 (that courier only) |
 
 ### Keepsakes (10)
 
