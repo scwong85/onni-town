@@ -1,6 +1,6 @@
 # M23 (proposal): Subclasses — brainstorm and report
 
-Status: **brainstorm for review. Nothing here is built.**
+Status: **built (M23a–d, see the sub-plans and CHANGELOG).** Original note: brainstorm for review.
 
 ## 1. The idea (from the user)
 - Each courier has two subclasses (today's M22 "styles").

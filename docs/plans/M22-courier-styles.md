@@ -1,6 +1,6 @@
 # M22 — Courier play styles
 
-**Status: agreed 2026-12-10 (revision 2) with the recommended answers to every question in section 10.** Being built in the slices of section 11. Revision 2:
+**Status: agreed 2026-12-10 (revision 2) with the recommended answers to every question in section 10.** Built (M22 PR 1–6). Was being built in the slices of section 11. Revision 2:
 - Every style now has a **cost** as well as its bonuses.
 - Every courier gets a **reason to throw**.
 - Express becomes **Rush**, Removals becomes **Bulldozer**, and Shepherd gets **pet jobs**.

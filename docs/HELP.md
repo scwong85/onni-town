@@ -212,13 +212,17 @@ Hybrid set (2 Stamps of each style): **Freerunner** — Momentum tops out 20% fa
 203 Stamps (80 common, 55 uncommon, 53 rare, 15 legendary), 13 synergies (tag sets and courier sets), 36 combos, 10 subclasses.
 <!-- END:counts -->
 
-**Rarity**: common, uncommon, rare and legendary. Legendaries are locked until Ascension 5 and show up with a chance of 1 in 15.
+**Rarity**: common, uncommon, rare and legendary. Legendaries show up with a chance of 1 in 15. The five general legendaries open at A5; each courier also has two personal legendaries, the first at A6 and a second at A15 (see section 9).
 
 **Tags**: movement, social, carry, throw and temperature. Three Stamps sharing a tag trigger that tag's first **synergy**; five trigger a stronger second one. Three Stamps of one courier trigger that courier's **set**.
 
 **Slots and pages.** The book has a number of **slots**, or in *Book pages* mode each Stamp costs pages: common 1, uncommon 2, rare 3, legendary 3 (+1 for an upgraded "+" Stamp). Skills, innate Stamps and keepsakes cost nothing.
 
-**Stacking.** Taking the same Stamp again stacks any numeric effect (add or multiply). A pure on/off effect (a "flag") adds nothing the second time but still takes a slot, so the shop shows an *owned* cue and a *stacks* cue on each card.
+**Stacking.** Taking the same Stamp again stacks any numeric effect (add or multiply). A pure on/off effect (a "flag") adds nothing the second time but still takes a slot, so the shop shows an *owned* cue and a *stacks* cue on each card, and your book in the shop shows the stack cue too, with "Extra copies add nothing: you can remove N" when you hold a duplicate that does not stack.
+
+**Roles.** Every Stamp has a role: Engine, Scaler, Multiplier, Safety or Utility. Once your book holds three ordinary Stamps, an offer that fills a missing key role (Utility never counts) shows a green *Fills a gap* note in the shop, the dawn picks and the in-day draft.
+
+**Event screens.** Trade, sell, upgrade, workbench and Keepsake events show the full Stamp card for each choice (an upgrade adds a green "→ result" line, a sell shows its price).
 
 **Needs and requires.** Some Stamps need a skill (`requires`, for example Tailwind needs *glide*), or only work with a verb (`needs`, for example Letterbox Spree needs the post slot). They are not offered if they would do nothing for you.
 
@@ -604,7 +608,8 @@ Ascension levels A1–A15 are *per courier*. Each is a harder rule on top of the
 | The next locked Stamp for that courier | Winning a round with that courier |
 | A locked Stamp early | Completing that courier's challenge once |
 | The next Ascension level | Winning at the highest level you have open |
-| The four legendary Stamps | Reaching **A5** |
+| The five general legendary Stamps | Reaching **A5** |
+| A courier's first and second personal legendary | Reaching **A6** and **A15** with that courier |
 | Pen Pal and Union Card (badge Stamps) | Reaching **A8** |
 | Post stamps | Winning (`10 + 2 × level`), commissions |
 | A cosmetic | Your first Festival win, commissions |
@@ -839,7 +844,7 @@ Up to four couriers share a town over WebRTC peer-to-peer (Trystero). The host r
 
 ## 16. Saves, options and URL switches
 
-- Progress is saved in the browser (`localStorage`) with a **version number**; older saves are migrated automatically (`src/save/migrate.ts`).
+- Progress is saved in the browser (`localStorage`) with a **version number** (18 now); older saves are migrated automatically (`src/save/migrate.ts`).
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.
 - **URL switches**: `?seed=…` fixes the day seed, `?day=…`, `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
 
@@ -936,9 +941,9 @@ npm run balance        # bot-driven balance reports into docs/balance/
 
 The build order after this point (each starts with a plan for review):
 
-1. **R1**: a smarter balance bot (Air Mail and drop-offs).
-2. **R2**: *The Skerries*, a new island region.
-3. **R3**: *Fell Valley*, a new inland region.
+1. **R1** (done, M25): balance bots that play every courier's verbs. Still open: Kai's strong-bot win rate.
+2. **R2**: *The Skerries*, a new island region. Plan: `docs/plans/R2-the-skerries.md` (an exposed island chain: ferry, spray, a frost ice path).
+3. **R3**: *Fell Valley*, a new inland region. Plan: `docs/plans/R3-fell-valley.md` (a cold, steep valley: slopes, deep cold, a cable lift).
 
 Longer ideas live in `docs/plans/roadmap-enrichment.md`, `docs/plans/brainstorm-power-and-satisfaction.md` and `docs/research/gameplay-enrichment.md`. Good candidates for contributors: more Stamps for under-served tags (temperature has only a few), new day cards, more subclass combos, more townsfolk dialogue, and high-detail character LODs.
 
