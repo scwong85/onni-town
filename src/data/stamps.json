@@ -612,6 +612,94 @@
       }
     },
     {
+      "id": "pitching_rhythm",
+      "name": "Pitching Rhythm",
+      "blurb": "The chain timer is 10 s longer.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 10
+        }
+      ],
+      "style": "a",
+      "courier": "kai",
+      "art": {
+        "glyph": "pitching_rhythm"
+      }
+    },
+    {
+      "id": "flight_plan",
+      "name": "Flight Plan",
+      "blurb": "The chain timer is 10 s longer.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 10
+        }
+      ],
+      "style": "a",
+      "courier": "siri",
+      "art": {
+        "glyph": "flight_plan"
+      }
+    },
+    {
+      "id": "pack_walk",
+      "name": "Pack Walk",
+      "blurb": "The chain timer is 10 s longer.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 10
+        }
+      ],
+      "style": "a",
+      "courier": "wilma",
+      "art": {
+        "glyph": "pack_walk"
+      }
+    },
+    {
+      "id": "long_haul",
+      "name": "Long Haul",
+      "blurb": "The chain timer is 10 s longer.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "chainSecs",
+          "op": "add",
+          "value": 10
+        }
+      ],
+      "style": "a",
+      "courier": "bruno",
+      "art": {
+        "glyph": "long_haul"
+      }
+    },
+    {
       "id": "quick_sort",
       "name": "Quick Sort",
       "blurb": "Picking up a parcel refreshes your chain timer.",

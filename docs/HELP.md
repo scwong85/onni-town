@@ -209,7 +209,7 @@ Hybrid set (2 Stamps of each style): **Freerunner** — Momentum tops out 20% fa
 ## 6. Stamps, synergies and combos
 
 <!-- BEGIN:counts -->
-181 Stamps (74 common, 53 uncommon, 50 rare, 4 legendary), 13 synergies (tag sets and courier sets), 30 combos, 10 subclasses.
+185 Stamps (78 common, 53 uncommon, 50 rare, 4 legendary), 13 synergies (tag sets and courier sets), 30 combos, 10 subclasses.
 <!-- END:counts -->
 
 **Rarity**: common, uncommon, rare and legendary. Legendaries are locked until Ascension 5 and show up with a chance of 1 in 15.
@@ -349,13 +349,14 @@ Any courier can take these.
 | Special Delivery | rare | social | Your 3rd, 6th and 9th links pay double tips. | Rush style; locked: win a round as Ronja |
 | The Round | rare | carry | While your satchel is full, each street-run delivery gives +2 Warmth more. | Postbag style; locked: win a round as Ronja |
 
-### Kai the Pitcher (20)
+### Kai the Pitcher (21)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
 | Catcher's Mitt | common | throw | Catch from 40% further; a catch keeps your chain going. | Strongarm style |
 | Fastball | common | throw | Throw 25% further. | Sharpshooter style |
 | No-look Pass | common | throw | Juggle: the automatic throw also finds recipients behind you. | Strongarm style; works with airMail |
+| Pitching Rhythm | common | social | The chain timer is 10 s longer. | Sharpshooter style |
 | Quick Release | common | throw | Throws charge 40% faster. | Strongarm style |
 | Shot Put | common | throw | Heavy parcels go 60% further and charge at the normal speed. | Strongarm style; works with airMail |
 | Soft Hands | common | throw, carry | Fragile parcels you throw take no damage when they land. | Strongarm style |
@@ -374,7 +375,7 @@ Any courier can take these.
 | Pitch Perfect | rare | throw, social | Recipients catch your Air Mail from 60% further away. | Sharpshooter style; works with airMail; locked: win a round as Kai |
 | Quarterback | rare | throw | A teammate who catches your throw gets +1 star when they hand it over. | Strongarm style; works with airMail |
 
-### Wilma the Shepherd (24)
+### Wilma the Shepherd (25)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
@@ -383,6 +384,7 @@ Any courier can take these.
 | Good Boy | common | social | Pets trot 30% faster. | Dispatcher style |
 | Kennel Club | common | carry | While 2 or more of your pets are out, they trot 20% faster. | Dispatcher style; works with dispatch |
 | Long Leash | common | throw | Your pets catch thrown parcels from 50% further away. | Dispatcher style |
+| Pack Walk | common | social | The chain timer is 10 s longer. | Dispatcher style |
 | Recall Whistle | common | movement | Pets run home from an errand 50% faster. | Dispatcher style; works with petSend |
 | Toss to the Lead | common | carry | Your lead pet hands over what it carries as it walks past the recipient (a Shepherd: +1 Warmth when it does). | Shepherd style |
 | Whistle Stop | common | social | Parcels your pets deliver on their own tip +25%. | Dispatcher style; works with petSend |
@@ -403,7 +405,7 @@ Any courier can take these.
 | Sheepdog Trials | rare | social, movement | Your pets' own deliveries count as links of your chain. | Dispatcher style; works with petSend; locked: win a round as Wilma |
 | Shepherd’s Crook | rare | social | Every pet at heel does its job as well as the lead. | Shepherd style; locked: win a round as Wilma |
 
-### Bruno the Hauler (24)
+### Bruno the Hauler (25)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
@@ -411,6 +413,7 @@ Any courier can take these.
 | Battering Ram | common | movement | Your barge charge builds in 1 s. | Bulldozer style; works with bargeTime |
 | Deadlift | common | carry, movement | Walk 12% faster while carrying something. | Tower style |
 | Iron Grip | common | carry | Fragile parcels take 40% less damage. | Bulldozer style |
+| Long Haul | common | social | The chain timer is 10 s longer. | Tower style |
 | Low Centre | common | carry | Landings and steps sway your stack half as much. | Tower style; works with balance |
 | Shoulder Charge | common | movement | Walk straight through crowds. | Bulldozer style |
 | Steamroller | common | movement | Your Ram reaches 9 m. | Bulldozer style; works with ram |
@@ -432,12 +435,13 @@ Any courier can take these.
 | Skyscraper | rare | carry | Your stack has no limit, and mail delivered off a stack taller than 4 gives +1 Warmth. | Tower style; works with stack |
 | Wrecking Ball | rare | movement | At full barge charge, heavy and two-person parcels get +1 star. A delivery within 10 s of breaking through something gives +2 Warmth. | Bulldozer style; works with bargeTime; locked: win a round as Bruno |
 
-### Siri the Skyrunner (26)
+### Siri the Skyrunner (27)
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
 | Cornering | common | movement | A hard turn only drops your momentum to three quarters. | Sprinter style; works with stride |
 | Featherfall | common | movement, carry | Hard landings never damage what you carry. | Sky Courier style |
+| Flight Plan | common | social | The chain timer is 10 s longer. | Sky Courier style |
 | High Dive | common | movement, social | A drop-off from 4 m or more above gets +1 star. | Sky Courier style; works with airDrop |
 | Hurdler | common | movement | Bumping into things or slowing down doesn't empty your momentum: only a stop or a hard turn does. | Sprinter style; works with stride |
 | Kite String | common | movement | Glide 20% faster. | Sky Courier style; needs the glide skill |
