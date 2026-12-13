@@ -2382,6 +2382,8 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.locator('.book-cards .bcard').count()).toBe(5);
     expect(await page.locator('.book-cards .bcard.styled').count()).toBe(4);
     expect(await page.locator('.book-cards .bcard.dormant').count()).toBe(1);
+    // After M25: each card says whether another copy stacks, so duplicates that do nothing can be spotted.
+    expect(await page.locator('.book-cards .bcard .stack-tag').count()).toBeGreaterThanOrEqual(4);
     expect(await page.textContent('.bcard.dormant')).toContain('Dormant while you are a Dispatcher');
     expect(await page.textContent('#subclass-panel')).toContain('Wilma is a Dispatcher');
     expect(await page.locator('#subclass-panel .sc-ladder li').count()).toBe(3);

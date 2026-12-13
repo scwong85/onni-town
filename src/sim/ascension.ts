@@ -5,7 +5,7 @@ import data from '../data/ascension.json';
  * their numbers are data (`ascension.json`); the round's code asks for a rule's value at the run's level.
  */
 export type AscRule =
-  | 'targets' | 'prices' | 'tiers' | 'goodwill' | 'due' | 'drift' | 'festivals' | 'shopStamps' | 'hardCards' | 'noDawn'
+  | 'targets' | 'prices' | 'tiers' | 'goodwill' | 'due' | 'weather' | 'festivals' | 'shopStamps' | 'hardCards' | 'noDawn'
   | 'damage' | 'escape' | 'missCost' | 'leftover' | 'festivalTarget';
 export interface AscLevel { level: number; rule: AscRule; value: number; name: string; blurb: string }
 

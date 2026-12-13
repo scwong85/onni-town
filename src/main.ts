@@ -436,6 +436,7 @@ async function boot() {
     run = save.run ?? null;
     applyTheme();
     const notice = save.notice;
+    renderer.warmParcelShots();
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
     try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({

@@ -267,7 +267,7 @@ export function roundDay(run: RunState): RoundDay {
     mailTarget: Math.max(2, curve.mailTarget + ((c as DayCard).mailTargetAdd ?? 0)),
     dueShare: Math.min(0.9, (c.dueShare ?? curve.dueShare) + (dueMul < 1 ? 0.1 : 0)),
     ...(dueMul !== 1 ? { dueMul } : {}),
-    ...(asc(L, 'drift', 1) !== 1 ? { driftMul: asc(L, 'drift', 1) } : {}),
+    ...(asc(L, 'weather', 1) !== 1 ? { weatherShift: asc(L, 'weather', 1) } : {}),
     ...(asc(L, 'escape', 1) !== 1 ? { escapeMul: asc(L, 'escape', 1) } : {}),
     ...(asc(L, 'damage', 1) !== 1 ? { damageMul: asc(L, 'damage', 1) } : {}),
     mailPace: curve.pace / (c.mailPace ?? 1),

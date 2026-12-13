@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 — A6 weather shifts (M25 step 4, first rule conversion) and two fixes
+- **A6 "Fickle weather" is now a rule, not a number.** Instead of "hot and cold parcels drift 25% faster" all day, each round day has one weather shift at a seeded time (25-70% of the day): a **Heat wave** (cold parcels warm 2x as fast) or a **Cold snap** (hot parcels cool 2x as fast) for 40 s. A banner warns 30 s ahead, so you can plan. `RoundDay.weatherShift` replaces `driftMul`; the shifts are happenings in `surprises.json` (`shift: true`), planned by `planShift`, kept out of the ordinary happening draw so older seeds still plan the same. No save change.
+- **Shop book:** every card shows whether another copy stacks ("Stacks" or "1× only"), and a duplicate that adds nothing says so ("you can remove N").
+- **Title -> Album no longer freezes:** the parcel pictures are drawn a few at a time while the title is idle (`warmParcelShots`) instead of all at once on the first click.
+- **Album:** the new Stamps, the five courier legendaries and the six trio combos appear in the Stamps tab on their own (locked until open; trios show their riddle). Nothing in the Album shows roles or the weather shift; that is not planned.
+
 ## 2026-12-13 — Kai and Siri's signatures pay (M25 step 3, income)
 - **Kai's Air Mail** tips 50% more and warms +2; **Siri's drop-off** tips 50% more and warms +3 (`SIGNATURE_TIP`, `SIGNATURE_WARMTH` in `world.ts`; their signature blurbs and HELP say so). Chain-timer Stamps and the catch-up ramp had not moved them: the bots showed their days fall short on Warmth per delivery, not on coins.
 - **Read-out, A0, 12 rounds a cell:** typical bot Kai 0% -> 33%, Siri 0% -> 42% (Wilma 42-60%, Bruno 33-40%, Ronja 50-75% in the same runs; the noise at 12 rounds is about +-14 points). Strong bot: Ronja 100%, Bruno, Siri and Wilma 83%, Kai 75% (A5: 83/67/58/58/50%). Files: `docs/balance/couriers-m25-step3-signature.txt`, `-strong.txt`.

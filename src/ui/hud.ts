@@ -232,7 +232,8 @@ export class Hud {
       const first = e.uids?.length ? state.parcels.find((x) => x.uid === e.uids![0]) : undefined;
       this.toast(e.phase === 'marked' ? `Route of ${e.uids?.length ?? 0} marked${first ? `: first ${getNpcDef(first.recipientId).name}` : ''}` : e.phase === 'done' ? 'Route finished! +2 stars' : 'Route broken: out of order', 1800, 'normal', 'route');
     }
-    if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
+    if (e.type === 'happening' && e.phase === 'warn') this.toast(`⛅ ${getHappening(e.id).warn ?? ''}`, 3600, 'critical');
+    else if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
     else if (e.type === 'happening' && e.id === 'postbox' && e.playerId === localId) this.toast('📮 The lucky postbox! Your next Stamp offer is <b>all rares</b>.', 3200);
     else if (e.type === 'happening' && e.id === 'gulls' && e.missed) this.toast('🐦 Too slow: the gull\'s parcel went back to its sender.', 2600);
     else if (e.type === 'happening' && e.id === 'mailbag' && e.playerId === localId) this.toast('✉ All six letters! <span class="muted">+10 🪙</span>', 2400);

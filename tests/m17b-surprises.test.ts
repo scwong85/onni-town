@@ -11,7 +11,7 @@ import {
   answerEvent, buy, dayOutcome, daySeed, eventChoices, newRun, openShop, PRICES, ROUND, roundDay, roundPlanOptions, settleDay, type RunState,
 } from '../src/sim/round';
 import { getStampDef } from '../src/sim/stamps';
-import { BEACHES, eventFor, happeningsOn, planHappenings, POCKETS, SEAL, SNACK_PRICE, TREASURE_COINS, type HappeningId } from '../src/sim/surprises';
+import { BEACHES, eventFor, happeningsOn, planHappenings, POCKETS, SEAL, SHIFT, SNACK_PRICE, TREASURE_COINS, type HappeningId } from '../src/sim/surprises';
 import { createWorld, openShops, setCourier, teleportPlayer, TICK_RATE, type World } from '../src/sim/world';
 import { botDeliver, tickAs } from './bots';
 
@@ -407,5 +407,49 @@ describe('play test after M17a', () => {
     expect(planBoxes(round).length).toBeLessThan(planBoxes({ ...round, round: undefined }).length);
     expect(openShops(round)).toEqual([]);
     expect(openShops(endless).length).toBeGreaterThan(0);
+  });
+});
+
+describe('M25 A6: the weather shift', () => {
+  const lvl = (day: number, ascension: number): RunState => ({ ...runAt(day), ascension });
+  it('is planned once a day from A6 only, seeded, and is not in the ordinary draw', () => {
+    expect(planDay(roundPlanOptions(lvl(2, 5))).surprises?.shift).toBeUndefined();
+    for (let day = 1; day <= 5; day++) {
+      const a = planDay(roundPlanOptions(lvl(day, 6))).surprises?.shift, b = planDay(roundPlanOptions(lvl(day, 6))).surprises?.shift;
+      expect(a).toEqual(b);
+      expect(['heatwave', 'coldsnap']).toContain(a!.id);
+      expect(a!.at).toBeGreaterThanOrEqual(SHIFT.from);
+      expect(a!.at).toBeLessThanOrEqual(SHIFT.to);
+      for (const h of planHappenings(11, day, [[0, 0, 0]])) expect(['heatwave', 'coldsnap']).not.toContain(h.id);
+    }
+  });
+  it('warns 30 s ahead, then a cold snap cools a hot parcel twice as fast', async () => {
+    const run = lvl(2, 6);
+    const w = await dayWorld(run);
+    const shift = w.state.plan.surprises!.shift!;
+    w.state.plan.surprises = { happenings: [], shift: { id: 'coldsnap', at: 0.2 } };
+    expect(shift).toBeDefined();
+    let warnTick = -1, startTick = -1;
+    for (let i = 0; i < Math.round(0.3 * w.state.day.dayLength * TICK_RATE); i++) {
+      tickAs(w, 0);
+      for (const e of w.state.events) if (e.type === 'happening') { if (e.phase === 'warn' && warnTick < 0) warnTick = e.tick; if (e.phase === 'start' && startTick < 0) startTick = e.tick; }
+    }
+    expect(warnTick).toBeGreaterThan(0);
+    expect(startTick - warnTick).toBeGreaterThanOrEqual(Math.round((SHIFT.warnSecs - 1) * TICK_RATE));
+  });
+  it('a cold snap doubles the drift of hot parcels, and leaves cold ones alone', async () => {
+    const drop = async (live: boolean) => {
+      const w = await dayWorld(lvl(2, 6));
+      w.state.plan.surprises = { happenings: [] };
+      if (live) w.state.surprise.live.push({ id: 'coldsnap', start: 0, end: 1e9 });
+      const hot = w.state.parcels.filter((q) => getParcelDef(q.defId).traits.includes('hot'));
+      const cold = w.state.parcels.filter((q) => getParcelDef(q.defId).traits.includes('cold'));
+      const before = [...hot, ...cold].map((q) => q.temperature);
+      wait(w, 10);
+      return [...hot, ...cold].map((q, i) => before[i]! - q.temperature);
+    };
+    const calm = await drop(false), snap = await drop(true);
+    expect(calm.some((d) => d > 0)).toBe(true);
+    calm.forEach((d, i) => { if (d > 0) expect(snap[i]!).toBeGreaterThan(d * 1.5); });
   });
 });

@@ -21,7 +21,7 @@ import {
   courierDefs, courierTheme, DAWN_KEEPSAKE_FROM, runPets, tradeable, turfOf, TURF, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
-import { bookCount, bookPages, comboDefs, combosIn, convertible, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
+import { bookCount, bookPages, comboDefs, combosIn, convertible, copiesStack, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
 import { asc, ascRules, ASCENSION, MAX_ASCENSION, winPostStamps } from '../sim/ascension';
 import { getBadge } from '../sim/badges';
 import { commissionDefs, getCommission } from '../sim/commissions';
@@ -634,8 +634,9 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       return `<div class="bcard ${d.rarity}${d.courier ? ' own' : ''}${st ? ' styled' : ''}${asleep ? ' dormant' : ''}"${st ? ` style="--style:${st.color}"` : ''}>
         <span class="art-btn" data-stamp="${b.id}">${stampSvg(b.id, 64)}</span>
         <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b>${b.n > 1 ? ` <span class="bc-n">×${b.n}</span>` : ''}</div>
-          <div class="bc-meta muted">${d.courier ? `<span class="own-tag">${esc(courierTheme(d.courier).name)}'s</span> ${styleTag(b.id)} ` : ''}${d.rarity}${run.options.slots ? ` · ${pageWord(b.id)}` : ''}</div>
+          <div class="bc-meta muted">${d.courier ? `<span class="own-tag">${esc(courierTheme(d.courier).name)}'s</span> ${styleTag(b.id)} ` : ''}${d.rarity}${run.options.slots ? ` · ${pageWord(b.id)}` : ''} ${stackTag(b.id)}</div>
           <div class="bc-blurb">${esc(d.blurb)}</div>
+          ${b.n > 1 && stackTag(b.id) && !copiesStack(b.id) ? `<div class="bc-dupe bad" data-dupe="${b.id}">Extra copies add nothing: you can remove ${b.n - 1}.</div>` : ''}
           ${asleep && sub ? `<div class="bc-asleep bad">Dormant while you are a ${esc(sub.name)}</div>` : ''}
           <button class="btn tiny bc-remove" id="remove-${domId(b.id)}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)}&nbsp;${COIN}`}${back ? ' · back to generalist' : ''}</button></div></div>`;
     }).join('');

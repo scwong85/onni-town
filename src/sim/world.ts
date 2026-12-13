@@ -25,7 +25,7 @@ import { hashSeed } from './stamps';
 import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
-import { CHALLENGE_DISTANCE, CHALLENGE_HEIGHT, getHappening, getSnack, letterSpots, POCKETS, type HappeningId, type PlannedHappening } from './surprises';
+import { CHALLENGE_DISTANCE, CHALLENGE_HEIGHT, getHappening, getSnack, letterSpots, POCKETS, SHIFT, type HappeningId, type PlannedHappening } from './surprises';
 import { DROP } from './parcels';
 import type { PlannedParcel as Planned } from './dayplan';
 import flourishData from '../data/flourishes.json';
@@ -110,7 +110,7 @@ export type WorldEvent =
   /** Quest progress (M14): accepted, turned down, a step or spot done, a riddle solved, finished (with its reward). */
   | ({ tick: number; type: 'quest' } & QuestEvent)
   /** A round happening (M17b) began or ended (`playerId`: who found the postbox; `missed`: the gull's parcel went home). */
-  | { tick: number; type: 'happening'; id: HappeningId; phase: 'start' | 'end'; playerId?: number; missed?: boolean }
+  | { tick: number; type: 'happening'; id: HappeningId; phase: 'warn' | 'start' | 'end'; playerId?: number; missed?: boolean }
   /** Coins outside deliveries (M17b): the gull's parcel, the mailbag letters, buried treasure. */
   | { tick: number; type: 'coins'; playerId: number; coins: number; why: 'heist' | 'letter' | 'letters' | 'treasure' }
   /** A Snack eaten (M17b). */
@@ -147,7 +147,7 @@ export interface LiveHappening {
   uid?: number; hadSender?: boolean;
 }
 /** Round surprises (M17b): the next planned happening, whether the gold seal has arrived, what is going on now. M18: the challenge. */
-export interface SurpriseState { next: number; seal: boolean; live: LiveHappening[]; challenge?: boolean; black?: boolean }
+export interface SurpriseState { next: number; seal: boolean; live: LiveHappening[]; challenge?: boolean; black?: boolean; shiftWarned?: boolean; shiftDone?: boolean }
 
 /** A courier's pet (render-visible, sim-owned so it is deterministic). One per courier at most (M13). */
 /** A courier's pet; `slot` tells a courier's pets apart (0 first; play test after M14: up to four each). */
@@ -794,6 +794,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const holder = parcel.holder !== null ? s.players[parcel.holder] : parcel.holder2 !== null ? s.players[parcel.holder2] : parcel.bag ? s.players[parcel.petOf ?? -1] : undefined;
     // A sudden downpour (M17b) cools hot parcels twice as fast.
     const rain = raining && getParcelDef(parcel.defId).traits.includes('hot') ? 2 : 1;
+    // M25 A6: a heat wave warms cold parcels, a cold snap cools hot ones, faster.
+    const wMul = s.plan.round?.weatherShift ?? 1;
+    const traits = wMul !== 1 ? getParcelDef(parcel.defId).traits : [];
+    const shift = (traits.includes('cold') && happening(s, 'heatwave')) || (traits.includes('hot') && happening(s, 'coldsnap')) ? wMul : 1;
     // Hot Potato (M18 Siri): nothing drifts while she is moving fast.
     // Hot Potato (M18 Siri): moving fast; Sprinter's capstone (M22): at full momentum.
     const potato = (holder && onBreak(s, holder)) || (holder?.perks.hotPotato && Math.hypot(holder.vel.x, holder.vel.z) > 6.5) || (holder?.perks.strideKeep && holder.stride >= 1) ? 0 : 1;
@@ -806,7 +810,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const goat = keeper ? Math.max(0, 1 - JOB.goatDrift * jobOf(s, keeper, 'goat')) : 1;
     // Ring (M23c Shepherd): what the herd carries inside its circle drifts less.
     const ring = parcel.pet && keeper && keeper.perks.formation && keeper.formation === 2 ? 1 - (1 - HERD.ringDrift) * keeper.perks.formationBoost : 1;
-    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * ring * (s.plan.round?.driftMul ?? 1));
+    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * ring * shift);
     if (parcel.flying) {
       const thrower = parcel.thrownBy >= 0 ? s.players[parcel.thrownBy] : undefined;
       if (thrower?.perks.homing) steer(parcel, now.posOf(parcel.recipientId), thrower.perks.homing, dt);
@@ -2429,6 +2433,15 @@ function runSurprises(world: World): void {
   while (s.surprise.next < plan.happenings.length && f >= plan.happenings[s.surprise.next]!.at) {
     startHappening(world, plan.happenings[s.surprise.next]!);
     s.surprise.next += 1;
+  }
+  // M25 A6: the weather shift, announced ahead.
+  const shift = plan.shift;
+  if (shift && !s.surprise.shiftDone) {
+    if (!s.surprise.shiftWarned && f >= shift.at - SHIFT.warnSecs / s.day.dayLength) {
+      s.surprise.shiftWarned = true;
+      s.events.push({ tick: s.tick, type: 'happening', id: shift.id, phase: 'warn' });
+    }
+    if (f >= shift.at) { s.surprise.shiftDone = true; startHappening(world, shift); }
   }
   for (const h of [...s.surprise.live]) if (s.tick >= h.end) endHappening(world, h);
 }

@@ -45,7 +45,7 @@ describe('M19a: ascension', () => {
     expect(a0.dueMul).toBeUndefined();
     expect(a5.dueMul).toBe(0.8);
     expect(a5.dueShare).toBeCloseTo(Math.min(0.9, (a0.dueShare ?? 0) + 0.1));
-    expect(a12.driftMul).toBe(1.25);
+    expect(a12.weatherShift).toBe(2);
     expect(a12.damageMul).toBe(1.5);
     expect(a12.escapeMul).toBe(2);
     // The day plan carries them, and due times are shorter.
