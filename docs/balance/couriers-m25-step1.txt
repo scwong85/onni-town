@@ -13,3 +13,15 @@ bruno  none  A0  92% 1015c  A5  75%  899c
 siri   none  A0  17%  435c  A5   8%  321c
 wilma  none  A0  67%  782c  A5  58%  965c
 kai    none  A0  33%  498c  A5  17%  455c
+
+typical bot, 12 rounds a cell
+kai    a     A0   0%  174c
+
+typical bot, 12 rounds a cell
+kai    b     A0   8%  227c
+
+typical bot, 12 rounds a cell
+kai    none  A0   8%  230c
+
+typical bot, 12 rounds a cell
+siri   none  A0   0%  217c

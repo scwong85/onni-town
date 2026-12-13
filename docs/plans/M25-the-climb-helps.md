@@ -44,7 +44,11 @@ What changed in the bots (`tests/balance/pacedBot.ts`): Kai's bot now walks out 
 - **Wilma (strong 67% against typical 75%):** worth a look; strong should not be below typical.
 - Bruno's typical A0 dropped from about 58% to 25% against the old report. I did not change his bot; 12 rounds is noisy. Re-run with more seeds before concluding.
 
-Decision needed: finish the batching and rooftop behaviours (more bot work, then Kai and Siri numbers can be trusted), or take this baseline as is and treat Kai and Siri as tuning findings.
+**Second pass (done).** Kai's bot now throws without moving when the next recipient is in reach (as Juggle plays), skips the charge when juggling, respects Strongarm's 6 m cap, and lands Perfects on Aim throws. Siri's bot drops from 4.2 m (typical) and 6.5 m (strong), so High Dive pays. Result, typical bot, A0, 12 rounds: Kai Sharpshooter 0%, Strongarm 8%, no subclass 8%; Siri 0%. The coins a round did not move (Kai about 175–230, Siri about 217, against Ronja's 970). So the missing verbs were not the cause.
+
+**The finding: a chain-timer engine only Ronja has.** Ronja's bot takes Rounds (common, +10 s chain timer, stackable) six times: a 90 s chain window that never breaks, so the chain multiplier (up to x2.0) and its tips are on all day. Her other picks (Express Bag, Encore) feed the same chain. Kai's and Siri's best Stamps are small by comparison (Rapid Fire +10% per throw, High Dive +1 star) and neither courier has a stackable chain extender. Wilma's and Bruno's picks reach a similar engine by other routes.
+
+**Step 1 closes here.** The bots model every courier's verbs well enough that the read-out is honest, and what it shows is a tuning problem, which moves to Step 3: give Kai and Siri (and Wilma and Bruno if the check says so) a chain engine of their own, or cap how far one Stamp can stack a chain timer. Re-measure with the same bots (`BAL_SKILL`, `BAL_LEVELS`, `BAL_SUBCLASS`) before and after.
 
 ### Step 2: Temperature Stamps, role icons, trios (mostly data)
 
@@ -62,6 +66,7 @@ Decision needed: finish the batching and rooftop behaviours (more bot work, then
 - **Pity:** after 3 lost rounds in a row at a level for a courier, the next round starts with a free Safety Stamp pick (Butterfingers Insurance and its kind).
 - **Difficulty preview** on the courier-select screen: the level's rules in one sentence each, expected Festival target, starting Goodwill.
 - **Save v17:** `lossStreak` per courier and level; migration adds zeros. No protocol change.
+- **Chain engines (from Step 1's finding):** a stackable chain-timer or equivalent Stamp for each courier, or a cap on stacking one; the bots must then put every courier within 10 points at A0.
 - **Done when:** bots at A8–A15 show win rates moving toward the targets below *and* the legendaries are not the top outliers; the migration test passes.
 
 ### Step 4: Rule conversions, one at a time

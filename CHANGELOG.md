@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 — Balance bots: Kai throws, Siri drops from height (M25 step 1)
+- **Bots:** Kai's bot walks out to throw distance, chains throws when the next recipient is in reach, honours Strongarm's 6 m cap and lands Perfects on Aim throws; Siri's bot drops from 4.2 m (typical) or 6.5 m (strong). The courier check takes `BAL_SKILL`, `BAL_LEVELS` and `BAL_SUBCLASS`. A diagnostic, `tests/balance/diag.bal.ts`, prints one round's days and book.
+- **Finding:** Kai and Siri stay near 0–8% (typical) because only Ronja has a stackable chain-timer engine (Rounds x6 is a 90 s chain). Recorded in `docs/plans/M25-the-climb-helps.md` for Step 3; numbers in `docs/balance/couriers-m25-step1.txt`.
+- No game code changed: tests only.
+
 ## 2026-12-13 — Graphics: the courier revamp, for townsfolk too
 - **One new doll for everyone** (`tools/blender/courier.py`, `courier.glb`), after the research mock-ups at their town level of detail: a sculpted head (soft jaw, cheeks, a nose bump, a flat face plane), a lathed coat with folds at the hem, a placket, pocket flaps and its own belt, mitten hands with thumbs, soled and laced shoes, a curved satchel with a strap that lies on the coat, and a knitted scarf. The node names are unchanged; new material names `face`, `hand`, `sole`, `lace`, `belt`, `bag_metal`, `hair_tie`, `beard`, `beard_light`.
 - **Hair made of tapered locks**, every style modelled in the doll as its own node (`Hair_default`, `short`, `crop`, `bald`, `swept`, `spiky`, `bob`, `long`, `ponytail`, `braids`, `curly`, and `bun`, which one townsperson already asked for). `character.ts` keeps the one asked for and recolours it; the doll's upright strand goes under a hat. Beards and moustaches are modelled too (`Extra_beard`, `Extra_moustache`).
