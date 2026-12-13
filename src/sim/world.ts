@@ -1083,6 +1083,8 @@ export function throwRule(defId: string, k: Pick<Perks, 'heavyThrow' | 'heave'> 
 }
 /** M22 Kai: Rapid Fire's gap between Air Mail. Juggler's time and Crow's Nest's height are perks (`juggleSecs`, `crowsNestMin`) since M23d. */
 /** M25: what Kai's Air Mail and Siri's drop-off tip over an ordinary hand-over (their trips cost more than a walk). */
+/** M25: and the Warmth an Air Mail delivery or a drop-off adds (the delivery rate, not the pay, is what holds Kai and Siri back). */
+export const SIGNATURE_WARMTH = { airMail: 1, airDrop: 1 } as const;
 export const SIGNATURE_TIP = { airMail: 1.5, airDrop: 1.5 } as const;
 export const RAPID = { secs: 4, max: 0.5 };
 /** M22 Ronja: Second Wind holds a chain this many seconds past its time. */
@@ -2108,7 +2110,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const herdWarmth = (parcel.pet && via !== 'pet' ? k.petBackWarmth : 0) + (herdPass && k.tossLead && k.herdHandOver && (parcel.petSlot ?? 0) === p.lead ? 1 : 0) + piper;
   // Stopwatch (M23b Rush): due mail beaten by 30 s or more.
   const early = k.stopwatch && onTime && due !== undefined && due - dayNow >= EXPRESS.stopwatch / s.day.dayLength ? 1 : 0;
-  const extraWarmth = stars > 0 ? (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (warm ? k.warmWarmth : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
+  const extraWarmth = stars > 0 ? (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (warm ? k.warmWarmth : 0) + (via === 'throw' && k.airMail ? SIGNATURE_WARMTH.airMail : 0) + (via === 'drop' && k.airDrop ? SIGNATURE_WARMTH.airDrop : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
   const warmthMul = R ? (R.warmthMul ?? 1) * (k.earlyBird && s.tick < 30 * TICK_RATE ? 2 : 1) : 1;
   const r = { warmth: Math.round((rewardsFor(stars, golden).warmth + extraWarmth) * warmthMul), tip };
   const byPet = parcel.pet, onCart = parcel.cart;
