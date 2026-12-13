@@ -109,3 +109,11 @@ These are goals to tune toward, not promises; Step 1 may move them.
 1. Should the dawn Keepsake pick start at A8 as drafted, or earlier (A5), to smooth the A5–A9 band?
 2. Courier legendaries at A6: one each now, with a second at A15 later?
 3. Is "3 losses in a row" the right pity threshold, or should it count per round regardless of streak?
+
+## Progress (2026-12-13)
+
+- Step 1: bots play every courier's verbs. Chain-timer Stamps for Kai, Siri, Wilma, Bruno added; they did not lift Kai and Siri (income, not Stamps, is the gap).
+- Step 2: done (8 temperature Stamps, role badges, 6 trios); value check shows no outliers.
+- Step 3: done except the A15 second legendary and the bot read-out reaching the targets: Kai and Siri still 0% at A0 with the typical bot (`docs/balance/couriers-m25-step3.txt`).
+- Step 4: not started.
+- Open: what to do about Kai and Siri's income (a tip multiplier for throws and drops, more parcels per day, a courier-specific coin Stamp), the A15 legendaries, the shop highlight for missing roles.

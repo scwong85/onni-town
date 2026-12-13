@@ -1,0 +1,7 @@
+
+typical bot, 10 rounds a cell
+ronja  none  A0  50%  888c  A8  30%  800c  A15  10%  417c
+bruno  none  A0  40%  549c  A8  10%  402c  A15   0%  237c
+siri   none  A0   0%  238c  A8   0%  175c  A15   0%  110c
+wilma  none  A0  60%  681c  A8  30%  647c  A15  10%  328c
+kai    none  A0   0%  282c  A8   0%  205c  A15   0%  146c

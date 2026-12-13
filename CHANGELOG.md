@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-13 — Courier legendaries and the catch-up ramp (M25 step 3, save v17)
+- **Five courier legendaries** (Stamp count 198): Postmaster General, Hall of Fame Arm, Master of the Flock, Immovable Object, Eye of the Storm. Open at A6, only in their courier's pool; from A6 the shop may show the courier's own, from A8 any open legendary. First-draft numbers, each with a glyph and a test. The second one at A15 is not built yet.
+- **Dawn Keepsake pick from A8:** the round opens with one of two Keepsakes, free of pages (also at A10, where the dawn Stamp pick is skipped). `RunState.dawnKeepsake`, `takeDawnKeepsake`.
+- **Near-miss pay:** a Festival lost within 20% of its target pays half a win's post stamps and the round end says what went wrong (`nearMiss`).
+- **Pity pick:** three lost rounds in a row at a level for a courier open the next with a free choice of three Safety Stamps (`RunState.dawnSafety`).
+- **Difficulty preview** on the courier-select screen: starting Goodwill, Festival target, the dawn Keepsake, the pity pick.
+- **Save v17:** `lossStreak` per courier and level; the migration opens the courier legendaries for couriers already at A6+.
+- **Read-out (typical bot, 10 rounds a cell, `docs/balance/couriers-m25-step3.txt`):** A0/A8/A15 win rates: Ronja 50/30/10%, Wilma 60/30/10%, Bruno 40/10/0%, Kai 0/0/0%, Siri 0/0/0%. The curve falls smoothly with level for the four couriers that can win, but the catch-up levers do not reach Kai and Siri: the typical bot earns them 200-300 coins a round and they never assemble a build. The Step 1 target (all five within 10 points at A0) is still open.
+- Balance tooling: the Stamp-table bot no longer stalls (it skips drafts; a trip that changes nothing lets the clock run); `tests/m25-catchup.test.ts`.
+
 ## 2026-12-13 — Temperature Stamps, role badges, trio combos (M25 step 2)
 - **Eight temperature Stamps** (Stamp count 185 -> 193): Hot Pocket, Ice Pack (common), Kettle Whistle, Frost Stamp (uncommon), Heat Exchange, Sunny Side, Fogbound Flask (rare), Perfect Brew (legendary, locked with the others at A5). Two new stats, `warmTip` and `warmWarmth`, apply to a hot or cold parcel handed over still warm (the existing "warm" flourish), in `deliver()`.
 - **Role badge on every Stamp** (`role`: engine, scaler, multiplier, safety, utility): a coloured mark on the card and a line in the detail pop-up; display only, derived once from each Stamp's stats (first draft, 89 are utility). The shop's "roles your book lacks" highlight is not built yet.
