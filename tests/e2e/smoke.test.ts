@@ -1669,6 +1669,9 @@ describe('M19b keepsakes', () => {
     await page.click('#ev-upgrade');
     await page.waitForSelector('#ev-stamp-tailwind');
     expect(await page.isVisible('#ev-stamp-lucky_horseshoe')).toBe(false);
+    // After M25: full Stamp cards (art, name, blurb), with what the upgrade gives.
+    expect(await page.locator('#ev-stamp-tailwind .stamp .art').count()).toBe(1);
+    expect(await page.textContent('#ev-stamp-tailwind .upgrade-note')).toContain('→');
     await snap(page, '150-workbench');
     await page.click('#ev-stamp-tailwind');
     await page.waitForSelector('#shop-done'); // the book itself may sit behind the phone tab (UX PR 4)

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-13 — Full Stamp cards on event pick screens
+- The event page's pickers (trade, sell, upgrade, workbench, ghost Keepsake) now show the full Stamp card (art, name, blurb, stack and owned notes) instead of a text button. Upgrades add a green "→ result" line, sells show the price. Button ids are unchanged; the Veikko e2e test checks the cards.
+
 ## 2026-12-13 — Second courier legendaries at A15 and the shop's gap highlight (M25 finish, save v18)
 - **Five more courier legendaries** (Stamp count 203, 15 legendaries): Platinum Post (Ronja: +2 coins a delivery, due mail +1 Warmth), Quickdraw Legend (Kai: throws charge 50% faster, long shots +50%), Shepherd's Crown (Wilma: pet errands +50%, tips +10%), Mountain Mover (Bruno: stack tips, one more breakage ignored, tips +10%), Cloud Strider (Siri: drop-offs and dives +50%). They open at A15 (`locks.courier_legendary2`, only in their courier's pool), each with its own glyph. First-draft numbers: the bots do not pick unknown legendaries, so they are not measured yet.
 - **Save v18:** a courier already at A15 opens them (`levelUnlocks`, same as the v17 migration).
