@@ -104,6 +104,12 @@ export function migrate(raw: unknown): PlayerSave {
     const top = Math.max(0, ...Object.values((meta.couriers ?? {}) as Raw).map((c) => num(((c ?? {}) as Raw).ascension, 0)));
     r = { ...r, version: 17, meta: { ...meta, stampsUnlocked: [...new Set([...strs(meta.stampsUnlocked), ...levelUnlocks(top)])] } };
   }
+  // v17 -> v18 (M25): the second courier legendaries open at A15; a courier already there opens them.
+  if (r.version === 17) {
+    const meta = (r.meta ?? {}) as Raw;
+    const top = Math.max(0, ...Object.values((meta.couriers ?? {}) as Raw).map((c) => num(((c ?? {}) as Raw).ascension, 0)));
+    r = { ...r, version: 18, meta: { ...meta, stampsUnlocked: [...new Set([...strs(meta.stampsUnlocked), ...levelUnlocks(top)])] } };
+  }
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -145,7 +151,7 @@ export function migrate(raw: unknown): PlayerSave {
   const badges: Record<string, number> = {};
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   return {
-    version: 17,
+    version: 18,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
