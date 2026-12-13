@@ -345,8 +345,9 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
     // M21: a win is the Festival day won (the round's last day).
     festivalsWon: (c.festivalsWon ?? 0) + (won ? 1 : 0),
     // v17 (M25): rounds lost in a row at this level (a win clears it); three open the pity pick.
-    lossStreak: nextStreaks(c.lossStreak, level, run.ended === 'lost' ? 'lost' : won ? 'won' : 'other'),
   };
+  const streak = nextStreaks(c.lossStreak, level, run.ended === 'lost' ? 'lost' : won ? 'won' : 'other');
+  if (Object.keys(streak).length) s.meta.couriers[run.courier]!.lossStreak = streak;
   // M19a unlocks: one common rare per round finished; the courier's next rare on a win; and any locked Stamp the
   // book got early (a courier challenge) stays open.
   const unlocked: string[] = [];
