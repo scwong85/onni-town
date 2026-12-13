@@ -85,7 +85,12 @@ export class Character {
     Object.assign(overrides, propColours(outfit));
     kit.skin(model, overrides, 1);
     this.group.add(body);
-    model.traverse((o) => { if ((o as THREE.Mesh).isMesh && /^Hair_[a-z]+__hair/.test(o.name)) o.userData.sheen = 1; });
+    model.traverse((o) => {
+      if (!(o as THREE.Mesh).isMesh || o.userData.hull) return;
+      if (/^Hair_[a-z]+__hair/.test(o.name)) o.userData.sheen = 1;
+      // Too small for a line (laces, clasps, buttons, the letter): no hull triangles.
+      if (/__(lace|bag_metal|metal|paper)$/.test(o.name)) for (const h of o.children.filter((c) => c.userData.hull)) h.removeFromParent();
+    });
     const hide = (names: string[]) => { for (const name of names) { const o = model.getObjectByName(name); if (o) o.visible = false; } };
     if (outfit.noBag) hide(['root__leather', 'root__paper', 'root__bag_metal']);
     // The painted face (render/facepaint.ts) on the head mesh. It keeps its UVs, so it stays out of the bake (one draw
@@ -117,7 +122,8 @@ export class Character {
     umbrella.scale.setScalar(0.001);
     for (const id of outfit.props ?? []) addProp(kit, id, outfit, n);
     // Siri glides on wings, not an umbrella: they open as the umbrella would.
-    let opener: { scale: { setScalar(s: number): unknown } } = umbrella;
+    // The closed umbrella is hidden, not just shrunk (two draw calls per character saved); it shows while it opens.
+    let opener: { scale: { setScalar(s: number): unknown } } = { scale: { setScalar: (s: number) => { umbrella.scale.setScalar(s); umbrella.visible = s > 0.01; } } };
     if (outfit.courier === 'siri') {
       const wings = [n('ArmL'), n('ArmR')].map((arm, i) => { const w = makeWing(kit, outfit.scarf ?? '#59d0e6', outfit.trim ?? '#ffd166', i ? 1 : -1); w.userData.noBake = true; arm.add(w); return w; });
       opener = { scale: { setScalar: (s: number) => { for (const w of wings) { w.scale.setScalar(s); w.visible = s > 0.01; } } } };
@@ -136,6 +142,7 @@ export class Character {
     // Bake the rigid pieces of each moving part into one vertex-coloured mesh plus one outline (Graphics PR 7: about
     // 70 draw calls became about 18). The painted head is the one mesh left as it is.
     this.bake(['root', 'Head', 'ArmL', 'ArmR', 'FootL', 'FootR', 'Umbrella', 'ScarfTail'].map(n));
+    umbrella.visible = false;
     this.show('neutral');
   }
 
@@ -574,6 +581,90 @@ function makeBall(kit: Kit): THREE.Object3D {
   return b;
 }
 
+/**
+ * A surface of revolution round y from a [y, r] profile, bottom to top (the courier revamp's hats). `wave(theta)`
+ * scales the radius round the axis (knit ribs); `closed` caps the top.
+ */
+function lathe(profile: [number, number][], segments: number, wave?: (theta: number) => number, closed = true): THREE.BufferGeometry {
+  const pts = profile.map(([y, r]) => new THREE.Vector2(Math.max(r, closed ? 0 : 1e-3), y));
+  const geo = new THREE.LatheGeometry(pts, segments);
+  if (wave) {
+    const p = geo.attributes.position!;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), k = wave(Math.atan2(x, z));
+      p.setXYZ(i, x * k, p.getY(i), z * k);
+    }
+    geo.computeVertexNormals();
+  }
+  return geo;
+}
+
+/** A cap's peak: a crescent `depth` deep in front of a crown of radius `r`, `span` radians wide, curving down. */
+function brim(r: number, depth: number, span: number): THREE.BufferGeometry {
+  const shape = new THREE.Shape();
+  const a0 = Math.PI / 2 - span / 2, a1 = Math.PI / 2 + span / 2;
+  shape.absarc(0, 0, r, a0, a1, false);
+  for (let i = 0; i <= 12; i++) {
+    const t = a1 + ((a0 - a1) * i) / 12, k = Math.sin(((t - a0) / span) * Math.PI);
+    const rr = r + depth * (0.35 + 0.65 * k);
+    shape.lineTo(Math.cos(t) * rr, Math.sin(t) * rr);
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 1, curveSegments: 8 });
+  geo.rotateX(Math.PI / 2); // flat, the crescent toward +z
+  const p = geo.attributes.position!;
+  for (let i = 0; i < p.count; i++) { const d = Math.hypot(p.getX(i), p.getZ(i)) - r; p.setY(i, p.getY(i) - Math.max(0, d) ** 2 * 0.9); }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** A lumpy knit ball (pompoms). */
+function lumpy(r: number, detail: number): THREE.BufferGeometry {
+  const geo = new THREE.IcosahedronGeometry(r, detail);
+  const p = geo.attributes.position!;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const k = 1 + 0.1 * Math.sin(x * 60 + y * 40) * Math.cos(z * 50);
+    p.setXYZ(i, x * k, y * k * 0.92, z * k);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const smooth = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+
+/**
+ * Wilma's headscarf (after the mock-up): a cloth shell over the skull whose edge runs high over the forehead and low
+ * at the nape; below the edge it tucks inside the head. Returns the shell and points along its edge (for the border).
+ */
+function headscarf(): { cap: THREE.BufferGeometry; edge: THREE.Vector3[] } {
+  const R = [0.49, 0.47, 0.485] as const, C0 = new THREE.Vector3(0, 0.08, -0.05);
+  const edgeY = (z: number) => 0.1 + z * 0.5;
+  const geo = new THREE.SphereGeometry(1, 22, 14);
+  const p = geo.attributes.position!, v = new THREE.Vector3(), d = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.set(p.getX(i) * R[0], p.getY(i) * R[1], p.getZ(i) * R[2]).add(C0);
+    const s = smooth(edgeY(v.z) + 0.03, edgeY(v.z) - 0.03, v.y);
+    d.subVectors(v, C0).multiplyScalar(1 - 0.2 * s);
+    const az = Math.atan2(d.x, d.z);
+    d.multiplyScalar(1 + (0.006 * Math.sin(az * 9 + v.y * 14)) / d.length()); // cloth wrinkles
+    v.copy(C0).add(d);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  const edge: THREE.Vector3[] = [];
+  for (let k = 0; k < 24; k++) {
+    const az = (2 * Math.PI * k) / 24;
+    let lo = -1.2, hi = 1.4;
+    for (let n = 0; n < 30; n++) { // the elevation where the shell meets its edge line
+      const el = (lo + hi) / 2;
+      v.set(Math.sin(az) * Math.cos(el) * R[0], Math.sin(el) * R[1], Math.cos(az) * Math.cos(el) * R[2]).add(C0);
+      if (v.y > edgeY(v.z) + 0.035) hi = el; else lo = el;
+    }
+    edge.push(v.clone().sub(C0).multiplyScalar(1.012).add(C0));
+  }
+  return { cap: geo, edge };
+}
+
 /** A small hat on top of the head (Head-local: y up, the hair top is about 0.5 above the head centre). */
 function makeHat(kit: Kit, id: string, colors: string[]): THREE.Object3D {
   const g = new THREE.Group();
@@ -585,10 +676,13 @@ function makeHat(kit: Kit, id: string, colors: string[]): THREE.Object3D {
     g.add(m);
     return m;
   };
-  if (id === 'hat_beanie') {
-    add(new THREE.SphereGeometry(0.47, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.02, 0.85, 1.02), a, 0, 0.18, -0.04);
-    add(new THREE.CylinderGeometry(0.49, 0.49, 0.12, 18), b, 0, 0.2, -0.04);
-    add(new THREE.SphereGeometry(0.12, 10, 8), b, 0, 0.64, -0.04);
+  // The courier revamp: the couriers' own hats (cap, cap_back, hat_beanie, headscarf) are lathed and shaped like the
+  // research mock-ups (tools/blender/mockups/courier_hd.py), to sit on the modelled hair.
+  if (id === 'hat_beanie') { // Bruno: a ribbed knit beanie with a turned-up cuff and a pompom
+    const rib = (th: number) => 1 + 0.018 * Math.cos(th * 28);
+    add(lathe([[0.2, 0.47], [0.34, 0.475], [0.48, 0.455], [0.6, 0.4], [0.68, 0.3], [0.725, 0.17], [0.74, 0]], 20, rib), a, 0, 0, -0.04);
+    add(lathe([[0.15, 0.493], [0.17, 0.5], [0.31, 0.5], [0.33, 0.49], [0.33, 0]], 20, rib, false), b, 0, 0, -0.04);
+    add(lumpy(0.12, 2), b, 0, 0.81, -0.04);
   } else if (id === 'hat_beret') {
     const m = add(new THREE.CylinderGeometry(0.42, 0.4, 0.1, 18), a, 0.05, 0.5, -0.02);
     m.rotation.z = -0.25;
@@ -599,15 +693,16 @@ function makeHat(kit: Kit, id: string, colors: string[]): THREE.Object3D {
   } else if (id === 'chef') {
     add(new THREE.CylinderGeometry(0.34, 0.3, 0.42, 16), a, 0, 0.62, -0.04);
     add(new THREE.SphereGeometry(0.4, 16, 10).scale(1, 0.55, 1), a, 0, 0.88, -0.04);
-  } else if (id === 'cap_back') { // Kai: a ball cap worn backwards
-    add(new THREE.CylinderGeometry(0.4, 0.44, 0.2, 18), a, 0, 0.48, -0.02);
-    const peak = add(new THREE.BoxGeometry(0.46, 0.04, 0.26), b, 0, 0.44, -0.44);
-    peak.rotation.x = -0.2;
-    add(new THREE.SphereGeometry(0.05, 8, 6), b, 0, 0.59, -0.02);
-  } else if (id === 'cap') {
-    add(new THREE.CylinderGeometry(0.4, 0.44, 0.2, 18), a, 0, 0.48, -0.06);
-    const peak = add(new THREE.BoxGeometry(0.5, 0.04, 0.3), b, 0, 0.42, 0.32);
-    peak.rotation.x = 0.15;
+  } else if (id === 'cap_back') { // Kai: a ball cap worn backwards: a six-panel dome, the peak at the back
+    const prof: [number, number][] = [[0.24, 0.452], [0.33, 0.462], [0.43, 0.45], [0.52, 0.405], [0.59, 0.33], [0.645, 0.22], [0.68, 0.1], [0.69, 0]];
+    add(lathe(prof, 18), a, 0, 0, -0.02);
+    add(brim(0.42, 0.2, 1.45), b, 0, 0.255, -0.02).rotation.set(0.06, Math.PI, 0);
+    add(new THREE.SphereGeometry(0.045, 8, 6).scale(1, 0.5, 1), b, 0, 0.69, -0.02);
+    add(new THREE.BoxGeometry(0.16, 0.05, 0.03), b, 0, 0.3, -0.475);
+  } else if (id === 'cap' || id === 'hat_cap') { // Ronja's post cap (and the shop's courier cap): a kepi with a band and a peak
+    add(lathe([[0.36, 0.445], [0.4, 0.452], [0.5, 0.462], [0.56, 0.457], [0.6, 0.43], [0.615, 0.3], [0.62, 0]], 18), a, 0, 0, -0.06);
+    add(lathe([[0.37, 0.457], [0.38, 0.464], [0.43, 0.464], [0.44, 0.457], [0.44, 0]], 18, undefined, false), b, 0, 0, -0.06);
+    add(brim(0.43, 0.2, 1.7), b, 0, 0.37, -0.06).rotation.x = 0.16;
   } else if (id === 'captain') {
     add(new THREE.CylinderGeometry(0.48, 0.42, 0.18, 18), b, 0, 0.55, -0.04);
     add(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 18), a, 0, 0.44, -0.04);
@@ -630,15 +725,23 @@ function makeHat(kit: Kit, id: string, colors: string[]): THREE.Object3D {
   } else if (id === 'rainhat') {
     add(new THREE.SphereGeometry(0.47, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), a, 0, 0.22, -0.04);
     add(new THREE.CylinderGeometry(0.62, 0.7, 0.06, 20), a, 0, 0.24, -0.1);
-  } else if (id === 'headscarf') {
-    // tied back off the face: tilt the cap backwards so its front edge sits on the hairline
-    add(new THREE.SphereGeometry(0.5, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1, 0.95, 1.02), a, 0, 0.1, -0.08).rotation.x = -0.55;
-    add(new THREE.SphereGeometry(0.12, 8, 6), b, 0, -0.02, -0.52);
+  } else if (id === 'headscarf') { // Wilma: tied back off the face, the edge high on the forehead, a knot at the nape
+    const { cap, edge } = headscarf();
+    add(cap, a, 0, 0, 0);
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge, true), 48, 0.026, 6, true), b, 0, 0, 0);
+    const knot = new THREE.Vector3(0, -0.13, -0.5);
+    add(new THREE.SphereGeometry(0.075, 10, 8).scale(1.2, 0.85, 0.8), a, knot.x, knot.y, knot.z);
+    for (const sx of [-1, 1]) {
+      const tail = add(new THREE.ConeGeometry(0.06, 0.2, 8).scale(1, 1, 0.35), a, knot.x + sx * 0.08, knot.y - 0.11, knot.z - 0.03);
+      tail.rotation.set(0.25, 0, Math.PI + sx * 0.45);
+    }
   } else if (id === 'bun') {
     add(new THREE.SphereGeometry(0.2, 12, 8), a, 0, 0.5, -0.24);
     add(new THREE.TorusGeometry(0.15, 0.035, 6, 14), b, 0, 0.42, -0.2).rotation.x = Math.PI / 2;
   } else if (id === 'pigtails') {
     for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.16, 10, 8).scale(0.8, 1.3, 0.8), a, sx * 0.48, -0.05, -0.12);
+  } else if (id === 'goggles') { // Siri's milestone flight goggles, pushed up onto the hair
+    g.add(makeExtra(kit, 'goggles_up', b));
   } else {
     const ring = add(new THREE.TorusGeometry(0.4, 0.05, 6, 20), a, 0, 0.42, -0.04);
     ring.rotation.x = Math.PI / 2;

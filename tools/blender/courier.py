@@ -30,7 +30,7 @@ from mathutils import Matrix, Vector
 from lib import hexrgb, mat as lib_mat
 
 # Detail: about the mock-ups' town level (lod2), with a finer head for the painted face and the silhouette.
-Q = dict(head=7, ring=6, smul=0.45, lathe=16, box=3, small=1)
+Q = dict(head=6, ring=6, smul=0.4, lathe=16, box=3, small=1)
 
 HEAD_R = 0.44
 FACE_SPAN = 0.72
@@ -325,7 +325,7 @@ def lock(b, m, parent, path, width, flat=0.45, tip=0.0, start=0.55, name='lock')
     def r(t):
         root = smooth(0.0, 0.12, t) * (1 - start) + start
         return max(tip, width * root * (1 - t) ** 0.9)
-    return b.sweep(path, r, m, parent, flat=flat, normal=head_out, name=name)
+    return b.sweep(path, r, m, parent, flat=flat, normal=head_out, ring=5, name=name)
 
 
 def hair_cap(b, m, parent, front_y=0.2, back_y=-0.3, k=1.07, side_y=-0.02, level=None):
@@ -338,7 +338,7 @@ def hair_cap(b, m, parent, front_y=0.2, back_y=-0.3, k=1.07, side_y=-0.02, level
         s = max(front, side, nape)
         p = p * (1 - 0.2 * s)
         return (p.x, p.y, p.z)
-    return b.quadsphere(level or Q['head'] - 1, f, m, parent, name='haircap')
+    return b.quadsphere(level or Q['head'] - 1, f, m, parent, name='haircap')  # under hats and locks: coarse is fine
 
 
 def build_head(b, head):
@@ -513,7 +513,7 @@ def style_braids(b, node, hm, hl, tie):
             p = S[j]
             r = 0.075 - j * 0.006
             off = Vector((sx * (0.012 if j % 2 else -0.012), 0, 0))
-            b.ell(r, tuple(p + off), hm if j % 2 else hl, node, scale=(1.0, 1.25, 0.9), level=3, rot=((-1) ** j * 20, 0, sx * (25 if j % 2 else -25)), name='plait')
+            b.ell(r, tuple(p + off), hm if j % 2 else hl, node, scale=(1.0, 1.25, 0.9), level=2, rot=((-1) ** j * 20, 0, sx * (25 if j % 2 else -25)), name='plait')
         end = S[6]
         b.sweep([end + Vector((0, 0.03, 0)), end + Vector((0, -0.02, 0))], 0.04, tie, node, name='tie')
         b.sweep([end + Vector((0, -0.02, 0)), end + Vector((sx * 0.01, -0.1, 0.01)), end + Vector((sx * 0.03, -0.16, 0.02))], lambda t: 0.05 * (1 - t) + 0.005, hm, node, name='tuft')
@@ -697,7 +697,7 @@ def build_leg(b, foot):
     b.rbox((0.185, 0.035, 0.31), (0, -0.083, 0.05), so, foot, n=4, level=3, name='sole')
     lace = mat('lace', '#fffaf2')
     for k in range(3):
-        b.rbox((0.08, 0.014, 0.018), (0, 0.035 - k * 0.018, 0.04 + k * 0.035), lace, foot, n=3, level=2, rot=(-35, 0, 0), name='lace')
+        b.rbox((0.08, 0.014, 0.018), (0, 0.035 - k * 0.018, 0.04 + k * 0.035), lace, foot, n=3, level=1, rot=(-35, 0, 0), name='lace')
 
 
 def build_bag(b, root):
