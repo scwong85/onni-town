@@ -4425,7 +4425,7 @@
     {
       "id": "hot_pocket",
       "name": "Hot Pocket",
-      "blurb": "A hot or cold parcel handed over still warm tips 25% more.",
+      "blurb": "Warm hot or cold mail tips 25% more.",
       "rarity": "common",
       "tags": [
         "temperature"
@@ -4467,7 +4467,7 @@
     {
       "id": "kettle_whistle",
       "name": "Kettle Whistle",
-      "blurb": "A hot or cold parcel handed over still warm gives +1 Warmth.",
+      "blurb": "Warm hot or cold mail gives +1 Warmth.",
       "rarity": "uncommon",
       "tags": [
         "temperature"
@@ -4488,7 +4488,7 @@
     {
       "id": "frost_stamp",
       "name": "Frost Stamp",
-      "blurb": "A hot or cold parcel handed over still warm tips 50% more.",
+      "blurb": "Warm hot or cold mail tips 50% more.",
       "rarity": "uncommon",
       "tags": [
         "temperature"
@@ -4509,7 +4509,7 @@
     {
       "id": "heat_exchange",
       "name": "Heat Exchange",
-      "blurb": "Hot and cold parcels drift 25% slower, and handed over still warm they tip 30% more.",
+      "blurb": "Drift 25% slower; warm mail tips 30% more.",
       "rarity": "rare",
       "tags": [
         "temperature"
@@ -4535,7 +4535,7 @@
     {
       "id": "sunny_side",
       "name": "Sunny Side",
-      "blurb": "Hot and cold parcels drift 15% slower, and handed over still warm they give +1 Warmth.",
+      "blurb": "Drift 15% slower; warm mail gives +1 Warmth.",
       "rarity": "rare",
       "tags": [
         "temperature"
@@ -4582,7 +4582,7 @@
     {
       "id": "perfect_brew",
       "name": "Perfect Brew",
-      "blurb": "A hot or cold parcel handed over still warm gives +2 Warmth and tips 75% more.",
+      "blurb": "Warm hot or cold mail: +2 Warmth, tips 75% more.",
       "rarity": "legendary",
       "tags": [
         "temperature"

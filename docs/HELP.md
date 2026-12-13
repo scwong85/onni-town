@@ -54,7 +54,7 @@ The pillars:
 1. Pick up a parcel at the post office or at a sender's counter (walk up, press Interact).
 2. The HUD shows who it is for. Press the follow key (R) for an arrow to the recipient, or open the map (M).
 3. Carry it there and press Interact next to them, or throw it into their arms.
-4. You get a **tip** in Coins and **Warmth** (the score the town cares about), a star rating and a few *flourish* lines ("Still warm!", "Right on time!").
+4. You get a **tip** in Coins and **Warmth** (the score the town cares about), a star rating and a few *flourish* lines ("Still warm!", "Right on time!"). "Warm mail" in Stamp text means a hot or cold parcel handed over while still at its temperature (the "Still warm!" line).
 
 **Moving**: walk, jump, glide with an umbrella (hold jump in the air), sled downhill (Shift/LT), gale-dash (C/RB). Which skills you start with depends on your courier and your Skill Stamps.
 
@@ -304,7 +304,7 @@ Any courier can take these.
 | Fine Print | common | temperature | Parcels with a due time give +1 Warmth when on time. | role: multiplier |
 | Good Neighbour | common | social | +15 coins for each favour you finish on a round day. | role: scaler |
 | Gossip | common | social | Everyone waiting for mail today shows a tag, near or far. | role: utility |
-| Hot Pocket | common | temperature | A hot or cold parcel handed over still warm tips 25% more. | role: scaler |
+| Hot Pocket | common | temperature | Warm hot or cold mail tips 25% more. | role: scaler |
 | Ice Pack | common | temperature | Hot and cold parcels drift 25% slower. | role: safety |
 | Lucky Penny | common | social | +1 coin on every delivery. | role: scaler |
 | Overarm | common | throw | Throw 20% further. | role: utility |
@@ -315,23 +315,23 @@ Any courier can take these.
 | Thick Soles | common | movement, carry | Walk 6% faster; heavy parcels slow you 10% less. | role: safety |
 | Bigger Book | uncommon | social | One more slot in your Stamp book. | role: utility |
 | Butterfingers Insurance | uncommon | carry | Your first breakage of the day is ignored. | role: safety |
-| Frost Stamp | uncommon | temperature | A hot or cold parcel handed over still warm tips 50% more. | role: scaler |
-| Kettle Whistle | uncommon | temperature | A hot or cold parcel handed over still warm gives +1 Warmth. | role: multiplier |
+| Frost Stamp | uncommon | temperature | Warm hot or cold mail tips 50% more. | role: scaler |
+| Kettle Whistle | uncommon | temperature | Warm hot or cold mail gives +1 Warmth. | role: multiplier |
 | Night Owl | uncommon | social | Golden hour pays ×2.5 instead of ×2. | role: scaler |
 | Postal Pigeon | uncommon | throw, social | Throw 40% further and catch from further away. | role: utility |
 | Spring Heels | uncommon | movement | Jump 15% higher. | role: utility |
 | Fogbound Flask | rare | temperature | Hot and cold parcels drift 40% slower. | role: safety |
-| Heat Exchange | rare | temperature | Hot and cold parcels drift 25% slower, and handed over still warm they tip 30% more. | role: scaler |
+| Heat Exchange | rare | temperature | Drift 25% slower; warm mail tips 30% more. | role: scaler |
 | Pen Pal | rare | social | The shop also offers Stamps of one other courier (chosen by the round's seed). | role: multiplier; locked: reach Ascension 8 |
 | Sled Season | rare | movement | The kick-sled is fast on any surface, not only snow. | role: utility; needs the sled skill |
-| Sunny Side | rare | temperature | Hot and cold parcels drift 15% slower, and handed over still warm they give +1 Warmth. | role: multiplier |
+| Sunny Side | rare | temperature | Drift 15% slower; warm mail gives +1 Warmth. | role: multiplier |
 | Sweet Talk | rare | social | 0-star deliveries count as 1 star. | role: scaler |
 | Union Card | rare | social | The shop offers every courier's Stamps. | role: multiplier; locked: reach Ascension 8 |
 | Air Mail (for all) | legendary | throw | Kai's signature for anyone: a parcel thrown into its recipient's arms is delivered. | role: utility; locked: reach Ascension 5 |
 | Chain Letter | legendary | carry | Each link of a chain makes parcels 10% lighter (up to 50%). | role: engine; locked: reach Ascension 5 |
 | Midas Post | legendary | social | Every 40 coins of tips in a day also pays 1 Goodwill. | role: scaler; locked: reach Ascension 5 |
 | Overtime | legendary | movement | Sunset waits while your chain lasts (up to 30 s). | role: engine; locked: reach Ascension 5 |
-| Perfect Brew | legendary | temperature | A hot or cold parcel handed over still warm gives +2 Warmth and tips 75% more. | role: scaler; locked: reach Ascension 5 |
+| Perfect Brew | legendary | temperature | Warm hot or cold mail: +2 Warmth, tips 75% more. | role: scaler; locked: reach Ascension 5 |
 
 ### Ronja the Postie (25)
 
