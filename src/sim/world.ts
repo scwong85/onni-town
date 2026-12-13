@@ -1082,6 +1082,8 @@ export function throwRule(defId: string, k: Pick<Perks, 'heavyThrow' | 'heave'> 
   return null;
 }
 /** M22 Kai: Rapid Fire's gap between Air Mail. Juggler's time and Crow's Nest's height are perks (`juggleSecs`, `crowsNestMin`) since M23d. */
+/** M25: what Kai's Air Mail and Siri's drop-off tip over an ordinary hand-over (their trips cost more than a walk). */
+export const SIGNATURE_TIP = { airMail: 1.5, airDrop: 1.5 } as const;
 export const RAPID = { secs: 4, max: 0.5 };
 /** M22 Ronja: Second Wind holds a chain this many seconds past its time. */
 export const SECOND_WIND = 4;
@@ -2057,6 +2059,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const courierMul = (via === 'pet' ? 1 : k.ownTip) * (big && k.bigMail ? 2 : 1) * (1 + k.forklift * stackedBy(s, p.id)) * (tower && steadyStack(p) ? 1 + BALANCE.tip * towerTip(s, p, parcel) : 1) * (via === 'pet' ? 1 + k.errandTip : 1) *
     (via === 'drop' ? 1 + k.skyMail : 1) * (via === 'drop' && p.diving ? 1 + k.diveTip : 1) * (via === 'drop' && k.runningDrop >= 1 && p.stride >= 1 ? 1.25 : 1) * (p.stride >= 1 ? 1 + k.strideTip : 1) * (via === 'throw' && parcel.airThrow && k.trickShot ? 2 : 1) * (longShot ? 1 + k.longShot : 1) *
     (via === 'throw' && parcel.banked && k.bankShot ? 1 + k.bankShot : 1) * (via === 'throw' ? 1 + Math.min(RAPID.max, k.rapidFire * rapid) : 1) *
+    (via === 'throw' && k.airMail ? SIGNATURE_TIP.airMail : 1) * (via === 'drop' && k.airDrop ? SIGNATURE_TIP.airDrop : 1) *
     (juggles > 1 ? 1 + Math.min(STREAK.max, STREAK.tip * (juggles - 1)) : 1) * (stop > 0 ? p.routeMul : 1) *
     (run >= 2 && full && k.paperRound ? 1 + PAPER_ROUND.tip : 1);
   const plain = stars * REWARDS.tipPerStar * k.tips * (s.plan.event === 'market' ? 1.5 : 1) * roundMul * courierMul;
