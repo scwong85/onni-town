@@ -66,7 +66,7 @@ What changed in the bots (`tests/balance/pacedBot.ts`): Kai's bot now walks out 
 - **Pity:** after 3 lost rounds in a row at a level for a courier, the next round starts with a free Safety Stamp pick (Butterfingers Insurance and its kind).
 - **Difficulty preview** on the courier-select screen: the level's rules in one sentence each, expected Festival target, starting Goodwill.
 - **Save v17:** `lossStreak` per courier and level; migration adds zeros. No protocol change.
-- **Chain engines (from Step 1's finding):** a stackable chain-timer or equivalent Stamp for each courier, or a cap on stacking one; the bots must then put every courier within 10 points at A0.
+- **Chain engines (from Step 1's finding; the four chain-timer Stamps are in, and did not close the gap: Kai and Siri still 0% typical A0 because they earn 200-300 coins against Ronja's ~970 and never reach a stack of them; the fix is income or the catch-up ramp below):** a stackable chain-timer or equivalent Stamp for each courier, or a cap on stacking one; the bots must then put every courier within 10 points at A0.
 - **Done when:** bots at A8–A15 show win rates moving toward the targets below *and* the legendaries are not the top outliers; the migration test passes.
 
 ### Step 4: Rule conversions, one at a time

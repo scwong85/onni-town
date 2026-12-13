@@ -44,7 +44,7 @@ The pillars:
 
 - **Cozy, not stressful.** No game-over screen that punishes you: a lost round simply ends, and a *Relaxed* mode removes the Goodwill pressure.
 - **Delivery is physical.** You really carry, throw, glide, sled and drop parcels. Fragile, heavy, hot, cold, urgent, secret and alive parcels each change how you move.
-- **Builds matter.** Five couriers, ten subclasses, 181 Stamps and 30 combos make every round different.
+- **Builds matter.** Five couriers, ten subclasses, 185 Stamps and 30 combos make every round different.
 - **Co-op is the same game.** Solo is the host code with zero guests; there is one code path.
 
 ## 2. How to play

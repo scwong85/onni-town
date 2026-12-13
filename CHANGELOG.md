@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 — Chain engines for every courier (M25 step 1, tuning)
+- **Four new common Stamps**, one per non-Ronja courier, each "the chain timer is 10 s longer" and stackable like Rounds: Pitching Rhythm (Kai, b), Flight Plan (Siri, a), Pack Walk (Wilma, b), Long Haul (Bruno, b). Own glyphs in `glyphs.svg`; Stamp count 181 -> 185; HELP regenerated. The bot ranking gives them Rounds' measured value.
+- **Result: not enough on its own.** Typical bot at A0 (12 rounds): Kai 0% (242c -> 299c), Siri 0%, Bruno 33%, Wilma 42%, Ronja 75%. Kai takes Pitching Rhythm twice and Siri Flight Plan once. Ronja reaches six Rounds because she can afford rerolls (971c); Kai and Siri earn about 200-300c, so they rarely see the Stamp. The lever is their income, not the Stamps on offer: carried to Step 3's catch-up work.
+- Table in `docs/balance/couriers-m25-step1.txt` unchanged; run files were `/tmp/chain-*.txt`.
+
 ## 2026-12-13 — Balance bots: Kai throws, Siri drops from height (M25 step 1)
 - **Bots:** Kai's bot walks out to throw distance, chains throws when the next recipient is in reach, honours Strongarm's 6 m cap and lands Perfects on Aim throws; Siri's bot drops from 4.2 m (typical) or 6.5 m (strong). The courier check takes `BAL_SKILL`, `BAL_LEVELS` and `BAL_SUBCLASS`. A diagnostic, `tests/balance/diag.bal.ts`, prints one round's days and book.
 - **Finding:** Kai and Siri stay near 0–8% (typical) because only Ronja has a stackable chain-timer engine (Rounds x6 is a 90 s chain). Recorded in `docs/plans/M25-the-climb-helps.md` for Step 3; numbers in `docs/balance/couriers-m25-step1.txt`.
