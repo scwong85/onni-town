@@ -513,21 +513,20 @@ function eventCard(run: RunState, picking: EventChoice | null, first: string | n
   // M19b: the ghost's Keepsakes, and Veikko's workbench (one Stamp, or two in turn).
   if (picking === 'ghost' || picking === 'upgrade' || picking === 'upgrade2') {
     const ids = pickable(run, picking).filter((id) => id !== first || run.stamps.filter((x) => x === id).length > 1);
-    const rows = picking === 'ghost'
-      ? `<div class="stamps">${ids.map((id) => `<button class="pick" id="ev-stamp-${domId(id)}" data-nav>${stampCard(id, '', run.stamps)}</button>`).join('')}</div>`
-      : `<div class="choices">${ids.map((id) => `<button class="btn small" id="ev-stamp-${domId(id)}" data-nav>${esc(getStampDef(id).name)} <span class="muted">→ ${esc(getStampDef(`${id}+`).blurb)}</span></button>`).join(' ')}</div>`;
+    // After M25: full Stamp cards, not just names; an upgrade shows what the Stamp becomes.
+    const rows = `<div class="stamps">${ids.map((id) => `<button class="pick" id="ev-stamp-${domId(id)}" data-nav>${stampCard(id, picking === 'ghost' ? '' : `<p class="upgrade-note good">→ ${esc(getStampDef(`${id}+`).blurb)}</p>`, run.stamps)}</button>`).join('')}</div>`;
     const ask = picking === 'ghost' ? 'Which Keepsake?' : picking === 'upgrade2' ? (first ? `And the second? (first: ${esc(getStampDef(first).name)})` : 'Which two Stamps? Pick the first.') : 'Which Stamp?';
     return `<div class="event-card" id="event-card"><h2>${esc(def.name)}</h2><p>${ask}</p>${rows}<p><button class="btn small" id="ev-back">Back</button></p></div>`;
   }
   if (picking === 'trade' || picking === 'sell') {
     const ids = tradeable(run, picking === 'trade');
-    const rows = ids.map((id) => {
+    const rows = `<div class="stamps">${ids.map((id) => {
       const d = getStampDef(id);
-      const extra = picking === 'sell' ? ` · ${PRICES[d.rarity]}&nbsp;${COIN}` : '';
-      return `<button class="btn small" id="ev-stamp-${domId(id)}" data-nav>${esc(d.name)} <span class="muted">(${d.rarity}${extra})</span></button>`;
-    }).join(' ');
+      const extra = picking === 'sell' ? `<p class="upgrade-note good">Sells for ${PRICES[d.rarity]}&nbsp;${COIN}</p>` : '';
+      return `<button class="pick" id="ev-stamp-${domId(id)}" data-nav>${stampCard(id, extra, run.stamps)}</button>`;
+    }).join('')}</div>`;
     return `<div class="event-card" id="event-card"><h2>${esc(def.name)}</h2><p>${picking === 'trade' ? 'Which Stamp do you trade?' : 'Which Stamp do you sell?'}</p>
-      <div class="choices">${rows}</div><p><button class="btn small" id="ev-back">Back</button></p></div>`;
+      ${rows}<p><button class="btn small" id="ev-back">Back</button></p></div>`;
   }
   const choices = eventChoices(run).map((c) => `<button class="btn${c.choice === 'leave' ? ' small' : ''}" id="ev-${c.choice}" ${c.ok ? '' : 'disabled'} data-nav>${CHOICE_LABEL[c.choice]}</button>`).join(' ');
   return `<div class="event-card" id="event-card"><h2>${esc(def.name)}</h2><p>${esc(def.line)}</p><div class="choices">${choices}</div></div>`;
