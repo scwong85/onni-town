@@ -116,16 +116,21 @@ export function bindWardrobe(root: HTMLElement, save: PlayerSave, o: WardrobeOpt
  */
 /** UX: a live 3D courier on a canvas (render/turntable.ts), set by main.ts once the renderer is up. */
 export interface Stage { setLook(courier: string | undefined, look: Look): void; dispose(): void }
-let stageFactory: ((canvas: HTMLCanvasElement) => Stage) | null = null;
-export function setStage(f: ((canvas: HTMLCanvasElement) => Stage) | null): void { stageFactory = f; }
-/** A canvas with a live courier on it for one wardrobe visit (dispose the stage on close); null without a renderer or WebGL. */
-export function liveStage(): { canvas: HTMLCanvasElement; stage: Stage } | null {
+/** `lively`: the courier select's stage, where the courier potters about on a loop instead of turning. */
+export interface StageOptions { lively?: boolean }
+let stageFactory: ((canvas: HTMLCanvasElement, o: StageOptions) => Stage) | null = null;
+export function setStage(f: ((canvas: HTMLCanvasElement, o: StageOptions) => Stage) | null): void { stageFactory = f; }
+/**
+ * A canvas with a live courier on it for one visit (dispose the stage on close); null without a renderer or WebGL.
+ * The wardrobe's turns (drag to turn it); the courier select's (`lively`, id `nr-live`) walks, hops and looks round.
+ */
+export function liveStage(o: StageOptions = {}): { canvas: HTMLCanvasElement; stage: Stage } | null {
   if (!stageFactory) return null;
   const canvas = document.createElement('canvas');
-  canvas.id = 'wr-live';
-  canvas.className = 'wr-live';
-  canvas.setAttribute('aria-label', 'The courier, turning. Drag to turn them.');
-  try { return { canvas, stage: stageFactory(canvas) }; } catch (err) { console.warn('wardrobe stage', err); return null; }
+  canvas.id = o.lively ? 'nr-live' : 'wr-live';
+  canvas.className = o.lively ? 'nr-live' : 'wr-live';
+  canvas.setAttribute('aria-label', o.lively ? 'The courier, standing about.' : 'The courier, turning. Drag to turn them.');
+  try { return { canvas, stage: stageFactory(canvas, o) }; } catch (err) { console.warn('wardrobe stage', err); return null; }
 }
 
 export function bindTryOn(root: HTMLElement, save: PlayerSave, courier: string | undefined, show: (look: Look | null, label: string) => void): void {

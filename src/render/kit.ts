@@ -162,6 +162,78 @@ bool occluded(vec3 p) {
     return m;
   }
 
+  private charMats = new Map<THREE.Side, THREE.MeshToonMaterial>();
+  /** The vertex-colour material for baked characters (couriers, townsfolk, pets): with the rim light and hair sheen. */
+  characterMaterial(side: THREE.Side = THREE.FrontSide): THREE.MeshToonMaterial {
+    let m = this.charMats.get(side);
+    if (!m) {
+      m = new THREE.MeshToonMaterial({ gradientMap: this.gradient, side, vertexColors: true });
+      this.patchCharacter(m, true);
+      this.charMats.set(side, m);
+    }
+    return m;
+  }
+
+  /** Rim light and hair sheen strengths for the current art style (shared by every character material). */
+  private readonly charUniforms = { uRim: { value: 0 }, uRimEdge: { value: 0.6 }, uSheen: { value: 0 } };
+
+  /**
+   * Characters (the courier revamp): a banded rim light on the sun side of the silhouette, and with `sheen` an anime
+   * highlight band on hair (baked meshes carry a per-vertex `sheen`, bake.ts). A few instructions per pixel; the
+   * strengths come from the style (StyleDef.character).
+   */
+  private patchCharacter(m: THREE.Material, sheen: boolean): void {
+    m.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, this.charUniforms);
+      if (sheen) {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nattribute float sheen;\nvarying float vSheen;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSheen = sheen;');
+      }
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>\nuniform float uRim; uniform float uRimEdge; uniform float uSheen;${sheen ? '\nvarying float vSheen;' : ''}`)
+        .replace('#include <opaque_fragment>', `#if NUM_DIR_LIGHTS > 0
+{
+  vec3 vdir = normalize(vViewPosition);
+  float ndv = 1.0 - saturate(dot(normal, vdir));
+  float sunSide = smoothstep(-0.1, 0.35, dot(normal, directionalLights[0].direction));
+  float rim = step(uRimEdge, ndv) * sunSide;
+  outgoingLight += diffuseColor.rgb * directionalLights[0].color * rim * uRim;${sheen ? `
+  // a broken band where the hair turns up toward the camera
+  float band = smoothstep(0.38, 0.46, normal.y) * (1.0 - smoothstep(0.6, 0.68, normal.y));
+  band *= step(0.38, fract(normal.x * 7.0 + normal.y * 2.0 + 0.3));
+  outgoingLight += mix(diffuseColor.rgb, vec3(1.0), 0.55) * directionalLights[0].color * band * vSheen * uSheen * 0.6;` : ''}
+}
+#endif
+#include <opaque_fragment>`);
+    };
+    m.customProgramCacheKey = () => (sheen ? 'char-sheen' : 'char');
+  }
+
+  /** Weak: a courier's own face material goes when its character is rebuilt (new cosmetics, the wardrobe). */
+  private faceMats: { mat: WeakRef<THREE.MeshToonMaterial>; skin: string }[] = [];
+  private faceCache = new Map<string, THREE.MeshToonMaterial>();
+  /**
+   * A painted face (render/facepaint.ts) on the head mesh. The texture is painted in plain colours on the skin; the
+   * material's colour is the style's grade of the skin divided by the skin, so the face follows the art style like
+   * everything else. With `key`, characters with the same face share one material.
+   */
+  faceMaterial(texture: THREE.Texture, skin: string, key?: string): THREE.MeshToonMaterial {
+    const cached = key ? this.faceCache.get(key) : undefined;
+    if (cached) return cached;
+    const m = new THREE.MeshToonMaterial({ gradientMap: this.gradient, map: texture });
+    this.patchCharacter(m, false);
+    this.toneFace(m, skin);
+    this.faceMats.push({ mat: new WeakRef(m), skin });
+    if (key) this.faceCache.set(key, m);
+    return m;
+  }
+
+  private toneFace(m: THREE.MeshToonMaterial, skin: string): void {
+    const raw = new THREE.Color(skin), toned = this.tone(skin);
+    m.color.setRGB(toned.r / Math.max(0.02, raw.r), toned.g / Math.max(0.02, raw.g), toned.b / Math.max(0.02, raw.b));
+  }
+
   setStyle(style: StyleDef): void {
     this.style = style;
     this.styleVersion++;
@@ -169,7 +241,12 @@ bool occluded(vec3 p) {
     this.gradient = this.makeGradient();
     for (const [name, m] of this.mats) this.apply(m, name);
     for (const v of this.variants) { v.mat.color.copy(this.tone(v.hex)); v.mat.gradientMap = this.gradient; v.mat.needsUpdate = true; }
-    for (const m of this.vertexMats.values()) { m.gradientMap = this.gradient; m.needsUpdate = true; }
+    for (const m of [...this.vertexMats.values(), ...this.charMats.values()]) { m.gradientMap = this.gradient; m.needsUpdate = true; }
+    this.faceMats = this.faceMats.filter((f) => f.mat.deref());
+    for (const f of this.faceMats) { const m = f.mat.deref()!; this.toneFace(m, f.skin); m.gradientMap = this.gradient; m.needsUpdate = true; }
+    this.charUniforms.uRim.value = style.character.rim;
+    this.charUniforms.uRimEdge.value = style.character.rimEdge;
+    this.charUniforms.uSheen.value = style.character.sheen;
     for (const o of this.outlines) {
       o.uniform.value = (style.outline?.thickness ?? 0) * o.scale;
       o.mat.color.set(style.outline?.color ?? '#000000');

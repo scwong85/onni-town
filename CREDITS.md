@@ -21,7 +21,8 @@ M11: routines, conversations and speech bubbles are our own writing and data (`s
 Play-test 2: townsfolk faces, hair styles and figures (`src/render/face.ts`) are built in code at runtime; the doorsteps are part of the generated `town.glb`. No new third-party assets.
 
 ## Fonts and UI art (graphics PR 4)
-- **Fredoka** (`src/assets/fonts/fredoka-500.woff2`, `fredoka-700.woff2`; Latin subset from [Fontsource](https://fontsource.org/fonts/fredoka)), © 2016 The Fredoka Project Authors, [SIL Open Font License 1.1](src/assets/fonts/OFL.txt). Used for headings, buttons and numbers.
+- **Lilita One** (`src/assets/fonts/lilita-one-400.woff2`; Latin subset from [Fontsource](https://fontsource.org/fonts/lilita-one)), © 2011 Juan Montoreano, [SIL Open Font License 1.1](src/assets/fonts/OFL-LilitaOne.txt). Used for headings, buttons and numbers.
+- **Nunito** (`src/assets/fonts/nunito-600.woff2`, `nunito-800.woff2`; Latin subset from [Fontsource](https://fontsource.org/fonts/nunito)), © 2014 The Nunito Project Authors, [SIL Open Font License 1.1](src/assets/fonts/OFL-Nunito.txt). Used for body text, name labels and the map.
 - UI icons (`src/ui/icons.ts`): our own SVG drawings.
 - Stamp art: our own SVG (`src/assets/stamps/glyphs.svg`); frames generated in `src/ui/stampart.ts`.
 - App icon (`public/icons/icon.svg`, and the PNGs rendered from it): our own SVG drawing.

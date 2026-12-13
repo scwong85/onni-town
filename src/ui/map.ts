@@ -139,22 +139,22 @@ export class MapPanel {
       g.fillStyle = 'rgba(60, 60, 80, 0.45)';
       g.fillRect(px(a[0]), pz(a[1]), (a[2] - a[0]) * S, (a[3] - a[1]) * S);
       g.fillStyle = '#ffffff';
-      g.font = 'bold 18px sans-serif';
+      g.font = "18px 'Lilita One', sans-serif";
       const cx = px((a[0] + a[2]) / 2), cz = pz((a[1] + a[3]) / 2);
       const words = d.name.replace(/^the /, '').split(' ');
       const lines = words.length > 1 && (a[2] - a[0]) < 60 ? words : [words.join(' ')];
       lines.forEach((w, i) => g.fillText(`${i === 0 ? '🔒 ' : ''}${w[0]!.toUpperCase()}${w.slice(1)}`, cx, cz + i * 20));
-      g.font = '14px sans-serif';
+      g.font = '700 14px Nunito, sans-serif';
       g.fillText(`opens at rank ${d.rank}`, cx, cz + lines.length * 20 + 2);
     }
     // Shops.
-    g.font = '24px sans-serif';
+    g.font = '700 24px Nunito, sans-serif';
     for (const sh of state.plan?.round ? [] : shopDefs) {
       g.fillText(sh.icon, px(sh.counter[0]), pz(sh.counter[2]) + 8);
-      g.font = 'bold 13px sans-serif';
+      g.font = "13px 'Lilita One', sans-serif";
       g.fillStyle = '#33415c';
       g.fillText(sh.name, px(sh.counter[0]), pz(sh.counter[2]) + 24);
-      g.font = '24px sans-serif';
+      g.font = '700 24px Nunito, sans-serif';
       g.fillStyle = '#ffffff';
     }
   }
@@ -177,17 +177,17 @@ export class MapPanel {
     }
     for (const [id, m] of marks) {
       const p = now.posOf(id);
-      g.font = 'bold 22px sans-serif';
+      g.font = "22px 'Lilita One', sans-serif";
       g.fillStyle = '#d9506a';
       g.fillText(m, px(p.x), pz(p.z) - 4);
     }
     const mine = state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.bag || q.pet) && q.petOf === localId)));
     for (const q of mine) {
       const p = now.posOf(q.recipientId);
-      g.font = 'bold 26px sans-serif';
+      g.font = "26px 'Lilita One', sans-serif";
       g.fillStyle = '#f2b705'; g.strokeStyle = '#5a4300'; g.lineWidth = 2;
       g.strokeText('★', px(p.x), pz(p.z) + 9); g.fillText('★', px(p.x), pz(p.z) + 9);
-      g.font = 'bold 14px sans-serif'; g.fillStyle = '#33415c';
+      g.font = "14px 'Lilita One', sans-serif"; g.fillStyle = '#33415c';
       g.fillText(getNpcDef(q.recipientId).name, px(p.x), pz(p.z) + 26);
     }
     // M23b Postbag: her Route, numbered pins joined by a dotted line in order.
@@ -202,7 +202,7 @@ export class MapPanel {
       for (const q of route) {
         const p = now.posOf(q.recipientId);
         g.fillStyle = '#6f8f4e'; g.beginPath(); g.arc(px(p.x) + 14, pz(p.z) - 12, 10, 0, Math.PI * 2); g.fill();
-        g.font = 'bold 13px sans-serif'; g.fillStyle = '#fffaf2';
+        g.font = "13px 'Lilita One', sans-serif"; g.fillStyle = '#fffaf2';
         g.fillText(String(q.route), px(p.x) + 14, pz(p.z) - 7);
       }
     }
@@ -214,12 +214,12 @@ export class MapPanel {
       const kind = state.plan?.parcels[q.uid]?.surprise;
       const heist = state.surprise?.live.some((h) => h.id === 'gulls' && h.uid === q.uid);
       if (!kind && !heist && !mapAll) continue;
-      g.font = 'bold 18px sans-serif';
+      g.font = "18px 'Lilita One', sans-serif";
       g.fillText(kind === 'black' ? '⚫' : kind === 'seal' ? '🏅' : kind === 'bottle' ? '🍾' : kind === 'treasure' ? '✖' : heist ? '🐦' : '✉', px(q.pos.x), pz(q.pos.z) + 6);
     }
     for (const h of state.surprise?.live ?? []) {
       if (!h.spot) continue;
-      g.font = 'bold 20px sans-serif';
+      g.font = "20px 'Lilita One', sans-serif";
       g.fillText(h.id === 'postbox' ? '📮' : '✉✉', px(h.spot.x), pz(h.spot.z) + 6);
     }
     for (const pl of state.players) {
@@ -227,7 +227,7 @@ export class MapPanel {
       g.fillStyle = me ? '#ff7a3d' : '#5b8def';
       g.strokeStyle = '#ffffff'; g.lineWidth = 3;
       g.beginPath(); g.arc(px(pl.pos.x), pz(pl.pos.z), me ? 8 : 6, 0, Math.PI * 2); g.fill(); g.stroke();
-      if (me) { g.font = 'bold 14px sans-serif'; g.fillStyle = '#33415c'; g.fillText('You', px(pl.pos.x), pz(pl.pos.z) - 12); }
+      if (me) { g.font = "14px 'Lilita One', sans-serif"; g.fillStyle = '#33415c'; g.fillText('You', px(pl.pos.x), pz(pl.pos.z) - 12); }
     }
     if (this.boarding) this.drawBoard(g, state, localId, now);
   }
@@ -251,15 +251,15 @@ export class MapPanel {
       if (pet.owner !== localId || !pet.out || !pet.to) continue;
       const at = now.posOf(pet.to);
       g.beginPath(); g.moveTo(px(pet.pos.x), pz(pet.pos.z)); g.lineTo(px(at.x), pz(at.z)); g.stroke();
-      g.font = '16px sans-serif'; g.fillText('🐾', px(pet.pos.x), pz(pet.pos.z) + 5);
+      g.font = '700 16px Nunito, sans-serif'; g.fillText('🐾', px(pet.pos.x), pz(pet.pos.z) + 5);
     }
     g.restore();
     for (const pin of this.pins as { id: string; x: number; z: number; ok: boolean; n: number }[]) {
       g.fillStyle = pin.ok ? '#c9932e' : '#9aa1ad'; g.strokeStyle = '#ffffff'; g.lineWidth = 3;
       g.beginPath(); g.arc(px(pin.x), pz(pin.z), 13, 0, Math.PI * 2); g.fill(); g.stroke();
-      g.font = 'bold 14px sans-serif'; g.fillStyle = '#fffaf2';
+      g.font = "14px 'Lilita One', sans-serif"; g.fillStyle = '#fffaf2';
       g.fillText(String(pin.n), px(pin.x), pz(pin.z) + 5);
-      g.fillStyle = '#33415c'; g.font = 'bold 13px sans-serif';
+      g.fillStyle = '#33415c'; g.font = "13px 'Lilita One', sans-serif";
       g.fillText(getNpcDef(pin.id).name, px(pin.x), pz(pin.z) + 30);
     }
     // The list (for a pad and for touch): nearest first.

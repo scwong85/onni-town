@@ -56,7 +56,7 @@ export class PetView {
     // Graphics PR 8: one mesh and one outline per moving part (about 30 draw calls became about 8–12).
     const r = this.rig;
     const owners = new Set<THREE.Object3D>([r.body, r.head, ...(r.tail ? [r.tail] : []), ...r.legs.map((l) => l.pivot), ...r.wings, ...r.flippers]);
-    this.tints = bakeParts(this.group, owners, kit);
+    this.tints = bakeParts(this.group, owners, kit, true);
     this.tintVersion = kit.styleVersion;
   }
 

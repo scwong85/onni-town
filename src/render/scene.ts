@@ -398,8 +398,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       return url;
     },
     /** UX: a live courier on the canvas given (the wardrobe stage); dress it with setLook, dispose when the screen closes. */
-    turntable(canvas: HTMLCanvasElement) {
-      const t = createTurntable(canvas, kit, opts.assets);
+    turntable(canvas: HTMLCanvasElement, o: { lively?: boolean } = {}) {
+      const t = createTurntable(canvas, kit, opts.assets, { mode: o.lively ? 'lively' : 'turn' });
       return {
         setLook: (courier: string | undefined, look: Look) => t.show(`${courier ?? ''}|${lookKey(look)}`, lookOutfit(0, look, courier)),
         dispose: () => t.dispose(),

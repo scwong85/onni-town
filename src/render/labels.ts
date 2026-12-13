@@ -35,8 +35,8 @@ export class Labels {
     const hit = this.cache.get(key);
     if (hit) return hit;
     const scale = 2;
-    const font = `600 ${30 * scale}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-    const subFont = `500 ${22 * scale}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    const font = `800 ${30 * scale}px Nunito, system-ui, sans-serif`;
+    const subFont = `700 ${22 * scale}px Nunito, system-ui, sans-serif`;
     const measure = document.createElement('canvas').getContext('2d')!;
     measure.font = font;
     let w = measure.measureText(title).width;

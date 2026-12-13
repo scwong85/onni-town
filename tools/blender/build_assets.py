@@ -16,8 +16,9 @@ which = sys.argv[1:] or ['courier', 'town']
 
 if 'courier' in which:
     lib.reset()
-    from courier import build_courier
-    c = build_courier()
+    from courier import build_courier, tri_report
+    build_courier()
+    tri_report()
     lib.export(os.path.join(OUT, 'courier.glb'))
     print('courier ok')
 

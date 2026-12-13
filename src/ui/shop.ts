@@ -51,7 +51,7 @@ export function shopAction(shop: ShopId, save: PlayerSave, act: string): PlayerS
 }
 
 /**
- * A walk-in shop (M13): a panel beside the game while the courier stands at the counter. The day keeps going;
+ * A walk-in shop (M13): a full-screen panel while the courier stands at the counter (the day waits);
  * walking away, G / B or Esc closes it. Buying changes the save through `onChange`.
  */
 export class ShopPanel {
@@ -83,7 +83,7 @@ export class ShopPanel {
   show(shop: ShopId, save: PlayerSave): void {
     this.open = shop; this.save = save; this.note = '';
     this.render();
-    this.root.style.display = 'block';
+    this.root.style.display = 'flex';
   }
 
   /** The save changed elsewhere (a delivery, the evening). */
@@ -100,10 +100,14 @@ export class ShopPanel {
   private render(): void {
     if (!this.open || !this.save) return;
     const sh = shopDefs.find((s) => s.id === this.open)!;
-    this.root.innerHTML = `<div class="head"><b>${sh.icon} ${esc(sh.name)}</b><span class="purse">🪙 <b id="shop-coins">${this.save.coins}</b></span></div>
+    // UX: the whole screen (the day waits while you shop): the header and Close stay put, the shelves scroll.
+    const top = this.root.querySelector('.shop')?.scrollTop ?? 0;
+    this.root.innerHTML = `<div class="shop-sheet"><div class="head"><b>${sh.icon} ${esc(sh.name)}</b><span class="purse">🪙 <b id="shop-coins">${this.save.coins}</b></span></div>
       <p class="muted">${esc(sh.blurb)} Today's tips are banked at sunset.</p>
       <div class="shop">${shopRows(this.open, this.save)}</div>
-      ${this.note ? `<p class="good" id="shop-note">${esc(this.note)}</p>` : ''}
-      <button class="btn tiny" data-close="1">Close (G / Esc)</button>`;
+      <div class="shop-foot">${this.note ? `<p class="good" id="shop-note">${esc(this.note)}</p>` : ''}
+      <button class="btn small" data-close="1">Close (G / Esc)</button></div></div>`;
+    const list = this.root.querySelector('.shop');
+    if (list) list.scrollTop = top;
   }
 }
