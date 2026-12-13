@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-13 — UX: playful game fonts
+- **New fonts:** Lilita One, chunky and bold, for headings, buttons and numbers, and Nunito, rounded, for body text, the 3D name labels and the map. Most text used the system font before, which read as formal. Fredoka is removed. Both fonts are OFL-licensed Latin subsets from Fontsource (about 44 KB in all) and load up front, so canvas text uses them too. CREDITS updated.
+
 ## 2026-12-13 — UX: full-screen menus and a lively courier select
 - **Courier select is full screen.** The courier stands on the left, whole and live (`render/showcase.ts`): they stand about (their own idle plays: Kai's ball, Bruno's stretch), shift their weight, look over each shoulder, walk or run a few steps and come back, hop (a double hop flips Siri), cheer and twirl, on a loop that varies. Reduce motion keeps them standing. The strip of couriers and Start sit under them; who they are, Ascension and the record on the right, the two subclasses beside. On a 720-line screen nothing scrolls: a wordy courier's text steps down in size (to 80% at most) instead. On a phone the strip runs along the top and only the right side scrolls.
 - **The wardrobe is full screen**, the live courier on the left at all times; the clothes scroll on the right, so a coat at the bottom of the list is tried on in plain view.
