@@ -33,7 +33,7 @@ describe('M23d: combos for subclasses, the data', () => {
       expect(c.art?.glyph).toBe(`combo-${id}`);
     }
     // The M19a combos stay general; every subclass has two of its own.
-    expect(comboDefs.filter((c) => !c.subclass)).toHaveLength(10);
+    expect(comboDefs.filter((c) => !c.subclass && c.needs.length === 2)).toHaveLength(10);
     for (const st of styleDefs) expect(comboDefs.filter((c) => c.subclass === `${st.courier}.${st.id}`), `${st.courier}.${st.id}`).toHaveLength(2);
   });
 

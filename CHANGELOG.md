@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 — Temperature Stamps, role badges, trio combos (M25 step 2)
+- **Eight temperature Stamps** (Stamp count 185 -> 193): Hot Pocket, Ice Pack (common), Kettle Whistle, Frost Stamp (uncommon), Heat Exchange, Sunny Side, Fogbound Flask (rare), Perfect Brew (legendary, locked with the others at A5). Two new stats, `warmTip` and `warmWarmth`, apply to a hot or cold parcel handed over still warm (the existing "warm" flourish), in `deliver()`.
+- **Role badge on every Stamp** (`role`: engine, scaler, multiplier, safety, utility): a coloured mark on the card and a line in the detail pop-up; display only, derived once from each Stamp's stats (first draft, 89 are utility). The shop's "roles your book lacks" highlight is not built yet.
+- **Six trio combos** (36 combos): Rush Hour (Ronja), Perfect Arc (Kai), Well Trained (Wilma), Spirit Level (Bruno), Jet Stream (Siri), Cold Chain (any). `ComboDef.needs` is now any length.
+- Tests: `tests/m25-temperature.test.ts`; counts updated (legendaries 5, seals 49, gallery 193). No save change. Bot value-table check for the new Stamps is still to do.
+
 ## 2026-12-13 — Chain engines for every courier (M25 step 1, tuning)
 - **Four new common Stamps**, one per non-Ronja courier, each "the chain timer is 10 s longer" and stackable like Rounds: Pitching Rhythm (Kai, b), Flight Plan (Siri, a), Pack Walk (Wilma, b), Long Haul (Bruno, b). Own glyphs in `glyphs.svg`; Stamp count 181 -> 185; HELP regenerated. The bot ranking gives them Rounds' measured value.
 - **Result: not enough on its own.** Typical bot at A0 (12 rounds): Kai 0% (242c -> 299c), Siri 0%, Bruno 33%, Wilma 42%, Ronja 75%. Kai takes Pitching Rhythm twice and Siri Flight Plan once. Ronja reaches six Rounds because she can afford rerolls (971c); Kai and Siri earn about 200-300c, so they rarely see the Stamp. The lever is their income, not the Stamps on offer: carried to Step 3's catch-up work.
