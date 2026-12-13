@@ -627,11 +627,11 @@
           "value": 10
         }
       ],
-      "style": "a",
       "courier": "kai",
       "art": {
         "glyph": "pitching_rhythm"
-      }
+      },
+      "style": "b"
     },
     {
       "id": "flight_plan",
@@ -649,11 +649,11 @@
           "value": 10
         }
       ],
-      "style": "a",
       "courier": "siri",
       "art": {
         "glyph": "flight_plan"
-      }
+      },
+      "style": "a"
     },
     {
       "id": "pack_walk",
@@ -671,11 +671,11 @@
           "value": 10
         }
       ],
-      "style": "a",
       "courier": "wilma",
       "art": {
         "glyph": "pack_walk"
-      }
+      },
+      "style": "b"
     },
     {
       "id": "long_haul",
@@ -693,11 +693,11 @@
           "value": 10
         }
       ],
-      "style": "a",
       "courier": "bruno",
       "art": {
         "glyph": "long_haul"
-      }
+      },
+      "style": "b"
     },
     {
       "id": "quick_sort",

@@ -26,6 +26,8 @@ export function ranking(): Ranking {
   if (!existsSync(f)) return rarityRanking;
   const rows = JSON.parse(readFileSync(f, 'utf8')) as { id: string; perPage: number }[];
   const v = new Map(rows.map((r) => [r.id, r.perPage]));
+  // The other couriers' chain-timer Stamps (M25) do what Rounds does: they share its measured value.
+  for (const id of ['pitching_rhythm', 'flight_plan', 'pack_walk', 'long_haul']) if (!v.has(id) && v.has('rounds')) v.set(id, v.get('rounds')!);
   // A Stamp not measured yet (new since the table was made) counts as an average one, not as a sure pick (M22).
   const sorted = rows.map((r) => r.perPage).sort((x, y) => x - y);
   const median = sorted[Math.floor(sorted.length / 2)] ?? 0;
