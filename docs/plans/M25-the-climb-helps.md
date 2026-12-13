@@ -23,6 +23,29 @@ The gating item. Without it no win-rate target means anything.
 - Re-run `npm run balance`; commit the new `docs/balance/report.md`.
 - **Done when:** every courier's *typical* bot wins A0 within 10 points of the others, and the strong bot at A0 is above 90% for all five. If a courier cannot get there, that is a finding for the tuning list, not a reason to hide it.
 
+#### Step 1 result (in progress)
+
+What changed in the bots (`tests/balance/pacedBot.ts`): Kai's bot now walks out to its throw distance (7 m typical, 10.5 m strong, so strong earns Long shots), charges the throw and makes a caught Air Mail, with a miss chance; Siri's bot now drops from the air above the recipient (2.5 m typical, 4.5 m strong). Weak bots still hand over. The throw is set up the way the sim's own tests do (parcel in the recipient's arms), because real flights across the town's walls and slopes made the result a map test, not a balance test. The courier check takes `BAL_SKILL` and `BAL_LEVELS`.
+
+12 rounds a cell, A0 / A5 (`docs/balance/couriers-m25-step1.txt`):
+
+| Courier | typical | strong |
+|---|---|---|
+| Ronja | 75% / 50% | 100% / 92% |
+| Bruno | 25% / 8% | 92% / 75% |
+| Wilma | 75% / 50% | 67% / 58% |
+| Kai | 0% / 0% | 33% / 17% |
+| Siri | 0% / 0% | 17% / 8% |
+
+**Not yet at "done when" (strong bot above 90% at A0 for all five).** Day-1 Warmth for Kai and Siri now matches Ronja's, so the verbs work. The gap opens from day 2 because the Stamps the value table picks for them pay off through things the bot does not do yet:
+
+- **Kai:** Rapid Fire, Juggler and Quick Release need Air Mail thrown within seconds of each other. The bot makes one trip per parcel, 30–80 s apart. Fix: let Kai's bot gather nearby parcels and throw them in a run.
+- **Siri:** Updraft, Kite String and Dive Bomb need rooftop and height routes. Fix: a roof route for her drop-offs.
+- **Wilma (strong 67% against typical 75%):** worth a look; strong should not be below typical.
+- Bruno's typical A0 dropped from about 58% to 25% against the old report. I did not change his bot; 12 rounds is noisy. Re-run with more seeds before concluding.
+
+Decision needed: finish the batching and rooftop behaviours (more bot work, then Kai and Siri numbers can be trusted), or take this baseline as is and treat Kai and Siri as tuning findings.
+
 ### Step 2: Temperature Stamps, role icons, trios (mostly data)
 
 - **8 temperature Stamps** so the tag reaches 5 comfortably: Hot Pocket, Ice Pack (common); Kettle Whistle, Frost Stamp (uncommon); Heat Exchange, Sunny Side, Fogbound Flask (rare); Perfect Brew (legendary, locked behind A5 with the others). Names and numbers are first drafts; each gets a test and a bot value-table check (`tests/balance/stamps-*.bal.ts`).
