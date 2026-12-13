@@ -10,8 +10,9 @@ import { ranking } from './grid';
 import { playRound } from './roundBot';
 
 const COURIERS = (process.env.BAL_COURIERS ?? 'ronja,bruno,siri,wilma,kai').split(',');
-const LEVELS = [0, 5];
+const LEVELS = (process.env.BAL_LEVELS ?? '0,5').split(',').map(Number);
 const SEEDS = Number(process.env.BAL_SEEDS ?? 12);
+const SKILL = (process.env.BAL_SKILL ?? 'typical') as 'strong' | 'typical' | 'weak';
 
 beforeAll(async () => { await initPhysics(); });
 
@@ -23,7 +24,7 @@ it('couriers: win rates', async () => {
     for (const lv of LEVELS) {
       let won = 0, coins = 0;
       for (let i = 0; i < SEEDS; i++) {
-        const r = await playRound(c, lv, 'typical', 1000 + i * 7919, rank);
+        const r = await playRound(c, lv, SKILL, 1000 + i * 7919, rank);
         if (r.ended === 'won') won++;
         coins += r.days.reduce((a, d) => a + d.coins, 0);
       }
@@ -32,7 +33,7 @@ it('couriers: win rates', async () => {
     }
     rows.push(`${c.padEnd(6)} ${(process.env.BAL_SUBCLASS ?? 'none').padEnd(5)} ${cells.join('  ')}`);
   }
-  const out = ['', `typical bot, ${SEEDS} rounds a cell`, ...rows].join('\n');
+  const out = ['', `${SKILL} bot, ${SEEDS} rounds a cell`, ...rows].join('\n');
   console.log(out);
   writeFileSync(process.env.BAL_OUT ?? 'docs/balance/couriers.txt', out + '\n');
 });
