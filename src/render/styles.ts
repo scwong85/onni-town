@@ -23,6 +23,11 @@ export interface StyleDef {
   /** Shadow darkness 0..1 and the sun's bias toward warm. */
   shadow: number;
   sunDisc: boolean;
+  /**
+   * Characters (the courier revamp): a banded rim light on the sun side (strength 0..1, and where it starts on the
+   * silhouette: 1 - N.V), and the anime sheen band on hair (0..1).
+   */
+  character: { rim: number; rimEdge: number; sheen: number };
 }
 
 const stops = (rows: [number, string, string, string, string, string, number, number, number][]): Stop[] =>
@@ -50,6 +55,7 @@ export const STYLES: StyleDef[] = [
     ]),
     clouds: { count: 9, tint: '#ffffff', opacity: 0.92, crisp: false },
     particles: 'petals', shadow: 0.55, sunDisc: false,
+    character: { rim: 0.22, rimEdge: 0.62, sheen: 0.22 },
   },
   {
     id: 'cel', name: 'Cel Anime',
@@ -72,6 +78,7 @@ export const STYLES: StyleDef[] = [
     ]),
     clouds: { count: 10, tint: '#ffffff', opacity: 1, crisp: true },
     particles: 'none', shadow: 0.62, sunDisc: true,
+    character: { rim: 0.4, rimEdge: 0.58, sheen: 0.4 },
   },
   {
     id: 'diorama', name: 'Lantern Diorama',
@@ -94,6 +101,7 @@ export const STYLES: StyleDef[] = [
     ]),
     clouds: { count: 6, tint: '#ffe8d0', opacity: 0.7, crisp: false },
     particles: 'fireflies', shadow: 0.6, sunDisc: false,
+    character: { rim: 0.3, rimEdge: 0.6, sheen: 0.3 },
   },
 ];
 

@@ -5,7 +5,8 @@ import type { ViewPlayer } from '../sim/view';
 import { bakeParts, recolorTints, type Tint } from './bake';
 import { Animator, type AnimStyle } from './animator';
 import type { Assets } from './assets';
-import { EYE_Y, FACE_MESHES, HAIR_MESHES, makeFace, makeFigure, makeHair, type Face, type HairStyle } from './face';
+import { HAIR_STYLES, makeFigure, type Face, type HairStyle } from './face';
+import { atlasTexture, DEFAULT_FACE, faceTexture, showCell, type AtlasCell } from './facepaint';
 import type { Kit } from './kit';
 
 export interface Outfit {
@@ -61,47 +62,51 @@ export class Character {
     body.position.set(0, -CAPSULE_CENTER_Y, 0); // capsule centre -> feet
     body.scale.set(outfit.build ?? 1, outfit.height ?? 1, outfit.build ?? 1);
     body.add(model);
+    const n = (name: string) => model.getObjectByName(name)!;
+    // The doll carries every hair style and the face extras (tools/blender/courier.py): keep the ones asked for.
+    const style = outfit.hairStyle && HAIR_STYLES.includes(outfit.hairStyle) ? outfit.hairStyle : 'default';
+    const extras = new Map((outfit.extras ?? []).map((e) => [e.id, e.color] as const));
+    for (const o of [...n('Head').children]) {
+      if (o.name.startsWith('Hair_') && o.name !== `Hair_${style}`) o.removeFromParent();
+      if (o.name.startsWith('Extra_') && !extras.has(o.name.slice(6))) o.removeFromParent();
+    }
+    const skin = outfit.skin ?? '#ffd9c0', hair = outfit.hair ?? '#4a3b5c';
     const overrides: Record<string, string> = {};
     if (outfit.coat) overrides.coat = outfit.coat;
     if (outfit.scarf) overrides.scarf = outfit.scarf;
-    if (outfit.hair) { overrides.hair = outfit.hair; overrides.hair_light = outfit.hair; }
+    if (outfit.hair) { overrides.hair = outfit.hair; overrides.hair_light = shadeHex(outfit.hair, 1.22); }
     if (outfit.trim) overrides.coat_trim = outfit.trim;
-    if (outfit.skin) overrides.skin = outfit.skin;
+    if (outfit.skin) { overrides.skin = outfit.skin; overrides.hand = outfit.skin; }
     if (outfit.satchel) overrides.leather = outfit.satchel;
     if (outfit.umbrellaA) overrides.umbrella_a = outfit.umbrellaA;
     if (outfit.umbrellaB) overrides.umbrella_b = outfit.umbrellaB;
+    const beard = extras.get('beard') ?? extras.get('moustache');
+    if (beard) { overrides.beard = beard; overrides.beard_light = shadeHex(beard, 1.3); }
+    Object.assign(overrides, propColours(outfit));
     kit.skin(model, overrides, 1);
     this.group.add(body);
-    const n = (name: string) => model.getObjectByName(name)!;
+    model.traverse((o) => { if ((o as THREE.Mesh).isMesh && /^Hair_[a-z]+__hair/.test(o.name)) o.userData.sheen = 1; });
     const hide = (names: string[]) => { for (const name of names) { const o = model.getObjectByName(name); if (o) o.visible = false; } };
-    // The modelled blush read as artificial on the courier (play test 3): townsfolk opt into their own.
-    hide(['Head__blush']);
-    if (outfit.noBag) hide(['root__leather', 'root__paper', 'root__metal']);
-    if (outfit.face && outfit.courier) {
-      // Graphics PR 7: a courier's face is built once per expression, eyes apart from the rest so they can blink.
-      hide(FACE_MESHES);
-      for (const e of EXPRESSIONS) {
-        const f = faceFor(outfit.face, e);
-        const pivot = new THREE.Group();
-        pivot.position.y = EYE_Y;
-        const eyes = makeFace(kit, f, outfit.hair ?? '#4a3b5c', outfit.skin ?? '#ffd9c0', 'eyes');
-        eyes.position.y = -EYE_Y;
-        pivot.add(eyes);
-        const rest = makeFace(kit, f, outfit.hair ?? '#4a3b5c', outfit.skin ?? '#ffd9c0', 'rest');
-        n('Head').add(pivot, rest);
-        this.expressions.set(e, { eyes: pivot, rest });
+    if (outfit.noBag) hide(['root__leather', 'root__paper', 'root__bag_metal']);
+    // The painted face (render/facepaint.ts) on the head mesh. It keeps its UVs, so it stays out of the bake (one draw
+    // call); its outline moves to the Head node and bakes with the rest of the head's.
+    const face = outfit.face ?? DEFAULT_FACE;
+    const head = model.getObjectByName('Head__face') as THREE.Mesh | undefined;
+    if (head) {
+      if (outfit.face && outfit.courier) {
+        // A courier: an atlas of their expressions and blinks; a texture offset switches between them.
+        this.faceMap = atlasTexture(face, skin, hair, (f, e) => faceFor(f, e as Expression)).clone();
+        showCell(this.faceMap, 'neutral');
+        head.material = kit.faceMaterial(this.faceMap, skin);
+        this.blinkSeed = ((outfit.seed ?? 0) * 2654435761 + hashStr(outfit.courier)) >>> 0;
+        this.nextBlink = 1 + this.rand() * 3;
+      } else {
+        const t = faceTexture(face, skin, hair);
+        head.material = kit.faceMaterial(t.texture, skin, t.key);
       }
-      this.blinkSeed = ((outfit.seed ?? 0) * 2654435761 + hashStr(outfit.courier)) >>> 0;
-      this.nextBlink = 1 + this.rand() * 3;
-    } else if (outfit.face) {
-      hide(FACE_MESHES);
-      const face = makeFace(kit, outfit.face, outfit.hair ?? '#4a3b5c', outfit.skin ?? '#ffd9c0');
-      this.faces.push(face);
-      n('Head').add(face);
-    }
-    if (outfit.hairStyle) {
-      hide(HAIR_MESHES);
-      n('Head').add(makeHair(kit, outfit.hairStyle, outfit.hair ?? '#4a3b5c'));
+      head.userData.noBake = true;
+      const hull = head.children.find((c) => c.userData.hull);
+      if (hull) { hull.applyMatrix4(head.matrix); n('Head').add(hull); }
     }
     if (outfit.figure) n('root').add(makeFigure(kit, outfit.figure, outfit.coat ?? '#f2a65a', outfit.skirt));
     if (outfit.hat) n('Head').add(makeHat(kit, outfit.hat.id, outfit.hat.colors));
@@ -128,19 +133,20 @@ export class Character {
       root: n('root'), footL: n('FootL'), footR: n('FootR'), umbrella: opener,
       armL: n('ArmL'), armR: n('ArmR'), head: n('Head'), scarf: n('ScarfTail'),
     }, outfit.courier ?? 'ronja');
-    // Townsfolk and passers-by (they have a face of their own) are many on screen at once: bake their rigid pieces.
-    // Graphics PR 7: couriers too (about 70 draw calls became about 18); each expression's eyes and rest are parts.
-    const faceParts = [...this.expressions.values()].flatMap((x) => [x.eyes, x.rest]);
-    if (outfit.face || outfit.courier) this.bake(['root', 'Head', 'ArmL', 'ArmR', 'FootL', 'FootR', 'Umbrella', 'ScarfTail'].map(n), faceParts);
+    // Bake the rigid pieces of each moving part into one vertex-coloured mesh plus one outline (Graphics PR 7: about
+    // 70 draw calls became about 18). The painted head is the one mesh left as it is.
+    this.bake(['root', 'Head', 'ArmL', 'ArmR', 'FootL', 'FootR', 'Umbrella', 'ScarfTail'].map(n));
     this.show('neutral');
   }
 
-  private expressions = new Map<Expression, { eyes: THREE.Object3D; rest: THREE.Object3D }>();
+  /** A courier's own copy of their face atlas (its offset picks the cell); null for one painted face. */
+  private faceMap: THREE.Texture | null = null;
   private expression: Expression = 'neutral';
   private exprTime = 0;
   private blinkSeed = 1;
   private nextBlink = 3;
   private blinkLeft = 0;
+  private blinking = false;
   private idleTime = 0;
   /** Set each frame by the scene: the courier is straining (a heavy or shared parcel, a throw wind-up). */
   effort = false;
@@ -152,42 +158,42 @@ export class Character {
   }
   /** The expression on show (for tests). */
   get face(): Expression { return this.expression; }
+  /** Whether the eyes are shut for a blink this frame (for tests). */
+  get blinked(): boolean { return this.blinking; }
   /** Show an expression for `seconds` (happy on a delivery, oops on a scatter); then back to the resting face. */
   express(e: Expression, seconds = 1.6): void {
-    if (!this.expressions.size) return;
+    if (!this.faceMap) return;
     this.exprTime = seconds;
     this.show(e);
   }
-  private show(e: Expression): void {
+  private show(e: Expression, closed = false): void {
     this.expression = e;
-    for (const [k, x] of this.expressions) { x.eyes.visible = k === e; x.rest.visible = k === e; }
+    this.blinking = closed;
+    if (this.faceMap) showCell(this.faceMap, closed ? (`${e}_blink` as AtlasCell) : e);
   }
   /** Blinks, expression timeouts and the sleepy face after a long idle. */
   private tickFace(dt: number): void {
-    if (!this.expressions.size) return;
+    if (!this.faceMap) return;
     this.idleTime = this.animator.idleWeight > 0.9 ? this.idleTime + dt : 0;
+    let want = this.expression;
     if (this.exprTime > 0) {
       this.exprTime -= dt;
-      if (this.exprTime <= 0) this.show('neutral');
-    } else {
-      const want: Expression = this.effort ? 'effort' : this.idleTime > 8 ? 'sleepy' : 'neutral';
-      if (want !== this.expression) this.show(want);
-    }
+      if (this.exprTime <= 0) want = 'neutral';
+    } else want = this.effort ? 'effort' : this.idleTime > 8 ? 'sleepy' : 'neutral';
     this.nextBlink -= dt;
     if (this.nextBlink <= 0) { this.blinkLeft = 0.09; this.nextBlink = 2.5 + this.rand() * 2.5; }
-    const eyes = this.expressions.get(this.expression)!.eyes;
-    const closed = this.blinkLeft > 0 && this.expression !== 'happy' && this.expression !== 'sleepy';
-    eyes.scale.y = closed ? 0.1 : 1;
+    const closed = this.blinkLeft > 0 && want !== 'happy' && want !== 'sleepy';
+    if (want !== this.expression || closed !== this.blinking) this.show(want, closed);
     this.blinkLeft = Math.max(0, this.blinkLeft - dt);
   }
 
   /**
-   * Merge the rigid pieces of each moving part (body, head, arms, feet, umbrella, scarf, face) into one
-   * vertex-coloured mesh plus one outline: about 85 meshes per townsperson become about 16 draw calls. The face
-   * stays a part of its own, so the level of detail can still hide it. Colours follow art-style changes (recolor).
+   * Merge the rigid pieces of each moving part (body, head, arms, feet, umbrella, scarf) into one vertex-coloured
+   * mesh plus one outline: about 85 meshes per townsperson become about 17 draw calls. Colours follow art-style
+   * changes (recolor).
    */
-  private bake(parts: THREE.Object3D[], extra: THREE.Object3D[] = []): void {
-    this.tints = bakeParts(this.group, new Set<THREE.Object3D>([...extra, ...parts, ...this.faces]), this.kit);
+  private bake(parts: THREE.Object3D[]): void {
+    this.tints = bakeParts(this.group, new Set<THREE.Object3D>(parts), this.kit, true);
     this.tintVersion = this.kit.styleVersion;
   }
 
@@ -209,9 +215,8 @@ export class Character {
   private actClock = 0;
   private detail = 2;
   private hulls: THREE.Object3D[] | null = null;
-  private faces: THREE.Object3D[] = [];
   /**
-   * Level of detail for townsfolk and passers-by: 2 full, 1 far (no outlines, face or shadow), 0 hidden.
+   * Level of detail for townsfolk and passers-by: 2 full, 1 far (no outlines or shadow), 0 hidden.
    * Animation is skipped while hidden.
    */
   setDetail(level: 0 | 1 | 2): void {
@@ -224,7 +229,6 @@ export class Character {
       this.group.traverse((o) => { if (o.userData.hull) this.hulls!.push(o); });
     }
     for (const h of this.hulls) h.visible = level === 2;
-    for (const f of this.faces) f.visible = level === 2;
     this.group.traverse((o) => { if ((o as THREE.Mesh).isMesh && !o.userData.hull) o.castShadow = level === 2; });
   }
   get shown(): boolean { return this.detail > 0; }
@@ -397,10 +401,10 @@ function addProp(kit: Kit, id: string, o: Outfit, n: (name: string) => THREE.Obj
       n('root').add(part(kit, new THREE.SphereGeometry(0.07, 8, 6), shadeHex(wool, 0.8), 0, 0.76, 0.42, false));
       break;
     }
-    case 'gloves': // Bruno's work gloves
-      for (const arm of ['ArmL', 'ArmR']) {
-        n(arm).add(part(kit, new THREE.SphereGeometry(0.13, 10, 8).scale(1, 1.1, 0.9), '#6b4a2e', 0, -0.4, 0.03));
-        const cuff = part(kit, new THREE.CylinderGeometry(0.1, 0.11, 0.08, 10), '#e8b84a', 0, -0.29, 0.02, false);
+    case 'gloves': // Bruno's work gloves: the mitten hands take the glove colour (propColours); a cuff at the wrist
+      for (const [arm, sx] of [['ArmL', -1], ['ArmR', 1]] as const) {
+        const cuff = part(kit, new THREE.CylinderGeometry(0.095, 0.1, 0.06, 10), '#e8b84a', sx * 0.06, -0.335, 0.08, false);
+        cuff.rotation.x = 0.35;
         n(arm).add(cuff);
       }
       break;
@@ -492,30 +496,51 @@ function addProp(kit: Kit, id: string, o: Outfit, n: (name: string) => THREE.Obj
         n('Head').add(g);
       }
       break;
-    case 'shoes': shoes(kit, n, '#3a2f45', '#c23b57', 'sock'); break;
-    case 'sneakers': shoes(kit, n, coat, '#fffaf2', 'toe'); break;
-    case 'wellies': shoes(kit, n, '#e0b030', '#8a6a20', 'tall'); break;
-    case 'boots': shoes(kit, n, '#5a3a24', '#2a2020', 'chunky'); break;
-    case 'runners': shoes(kit, n, o.scarf ?? '#59d0e6', '#fffaf2', 'stripes'); break;
+    case 'shoes': shoes(kit, n, SHOES.shoes, 'sock'); break;
+    case 'sneakers': shoes(kit, n, { upper: coat, sole: '#fffaf2' }, 'toe'); break;
+    case 'wellies': shoes(kit, n, SHOES.wellies, 'tall'); break;
+    case 'boots': shoes(kit, n, SHOES.boots, 'chunky'); break;
+    case 'runners': shoes(kit, n, { upper: o.scarf ?? '#59d0e6', sole: '#fffaf2' }, 'stripes'); break;
     default: break;
   }
 }
 
+/** Each courier's shoes (Graphics PR 7): the doll's own shoe upper and sole take these colours (propColours). */
+const SHOES = {
+  shoes: { upper: '#3a2f45', sole: '#c23b57' },
+  wellies: { upper: '#e0b030', sole: '#8a6a20' },
+  boots: { upper: '#5a3a24', sole: '#2a2020' },
+} as const;
+
+/** Colours that props give the doll's own parts, as material overrides: shoes recolour the shoe, gloves the hands. */
+function propColours(o: Outfit): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const id of o.props ?? []) {
+    const s = id === 'sneakers' ? { upper: o.coat ?? '#2f8fd6', sole: '#fffaf2' } : id === 'runners' ? { upper: o.scarf ?? '#59d0e6', sole: '#fffaf2' } : SHOES[id as keyof typeof SHOES];
+    if (s) { out.boot = s.upper; out.sole = s.sole; }
+    if (id === 'gloves') out.hand = '#6b4a2e';
+  }
+  return out;
+}
+
 /**
- * Graphics PR 7: shoes over the modelled boots (foot-local: the foot node is 0.1 above the ground, the boot a
- * squashed sphere at z 0.04).
+ * The bits each kind of shoe adds to the doll's soled shoes (foot-local: the foot node is 0.1 above the ground, the
+ * shoe centred at y -0.02, z 0.05).
  */
-function shoes(kit: Kit, n: (name: string) => THREE.Object3D, upper: string, sole: string, kind: 'sock' | 'toe' | 'tall' | 'chunky' | 'stripes'): void {
-  const big = kind === 'chunky' ? 1.18 : 1.06;
+function shoes(kit: Kit, n: (name: string) => THREE.Object3D, c: { upper: string; sole: string }, kind: 'sock' | 'toe' | 'tall' | 'chunky' | 'stripes'): void {
   for (const foot of ['FootL', 'FootR']) {
     const f = n(foot);
-    f.add(part(kit, new THREE.SphereGeometry(0.118 * big, 12, 8).scale(1, 0.78, 1.45), upper, 0, 0.005, 0.045));
-    f.add(part(kit, new THREE.BoxGeometry(0.2 * big, kind === 'chunky' ? 0.07 : 0.045, 0.34 * big), sole, 0, -0.08, 0.05, false));
-    if (kind === 'sock') f.add(part(kit, new THREE.CylinderGeometry(0.08, 0.08, 0.05, 10), '#fffaf2', 0, 0.1, 0, false));
-    if (kind === 'toe') f.add(part(kit, new THREE.SphereGeometry(0.07, 8, 6).scale(1.2, 0.7, 1), sole, 0, -0.02, 0.17, false));
-    if (kind === 'tall') f.add(part(kit, new THREE.CylinderGeometry(0.1, 0.095, 0.24, 12), upper, 0, 0.13, 0));
-    if (kind === 'chunky') f.add(part(kit, new THREE.TorusGeometry(0.085, 0.025, 5, 12).rotateX(Math.PI / 2), shadeHex(upper, 0.7), 0, 0.08, 0, false));
-    if (kind === 'stripes') for (const sx of [-1, 1]) f.add(part(kit, new THREE.BoxGeometry(0.01, 0.03, 0.16), sole, sx * 0.126, 0.0, 0.05, false));
+    if (kind === 'sock') f.add(part(kit, new THREE.CylinderGeometry(0.084, 0.084, 0.06, 10), '#fffaf2', 0, 0.1, 0, false));
+    if (kind === 'toe') f.add(part(kit, new THREE.SphereGeometry(0.075, 10, 6).scale(1.15, 0.6, 0.8), c.sole, 0, -0.045, 0.165, false));
+    if (kind === 'tall') {
+      f.add(part(kit, new THREE.CylinderGeometry(0.108, 0.098, 0.26, 12, 1, true), c.upper, 0, 0.11, 0, true, THREE.DoubleSide));
+      f.add(part(kit, new THREE.TorusGeometry(0.11, 0.014, 4, 14).rotateX(Math.PI / 2), c.sole, 0, 0.235, 0, false));
+    }
+    if (kind === 'chunky') {
+      f.add(part(kit, new THREE.CylinderGeometry(0.1, 0.1, 0.14, 12, 1, true), c.upper, 0, 0.06, 0, true, THREE.DoubleSide));
+      f.add(part(kit, new THREE.TorusGeometry(0.105, 0.024, 5, 12).rotateX(Math.PI / 2), shadeHex(c.upper, 0.7), 0, 0.12, 0, false));
+    }
+    if (kind === 'stripes') for (const sx of [-1, 1]) f.add(part(kit, new THREE.BoxGeometry(0.012, 0.035, 0.16), c.sole, sx * 0.092, -0.02, 0.05, false));
   }
 }
 
@@ -625,7 +650,7 @@ function makeHat(kit: Kit, id: string, colors: string[]): THREE.Object3D {
   return g;
 }
 
-/** Face extras for townsfolk (Head-local; the face is on +z, eyes at about y -0.085, z 0.41). */
+/** Face extras (Head-local; the face is on +z, the eyes at about y -0.07, z 0.40). */
 function makeExtra(kit: Kit, id: string, color = '#3a2a2a'): THREE.Object3D {
   const g = new THREE.Group();
   const add = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, outline = true) => {
@@ -650,12 +675,8 @@ function makeExtra(kit: Kit, id: string, color = '#3a2a2a'): THREE.Object3D {
       add(new THREE.CircleGeometry(0.085, 14), '#9fd3f0', sx * 0.17, 0.255, 0.375, false).rotation.set(-0.6, sx * 0.3, 0);
     }
     add(new THREE.TorusGeometry(0.47, 0.028, 6, 28), color, 0, 0.2, 0, false).rotation.x = Math.PI / 2 - 0.25;
-  } else if (id === 'beard') {
-    add(new THREE.SphereGeometry(0.3, 14, 10).scale(1.1, 0.85, 0.6), color, 0, -0.33, 0.26);
-    add(new THREE.BoxGeometry(0.26, 0.06, 0.06), color, 0, -0.2, 0.42, false);
-  } else if (id === 'moustache') {
-    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.075, 8, 6).scale(1.5, 0.6, 0.7), color, sx * 0.07, -0.17, 0.42, false);
   }
+  // A beard and a moustache are modelled in the doll (Extra_beard, Extra_moustache: the constructor keeps them).
   return g;
 }
 

@@ -6,6 +6,8 @@
  * side by side. Driven by URL parameters; tools/blender/mockups/render_three.mjs screenshots it with Playwright.
  *
  *   ?model=current|hd  &id=kai  &yaw=-0.35  &cam=full|face|town  &shader=game|hd  &file=kai_lod1  &w=600&h=800
+ *   ?model=lineup&set=folk|npcs|expr  (since the courier revamp: rows of the game's townsfolk, the named NPCs, or
+ *   each courier's expressions, all with the real Character class)
  *
  * shader=hd adds what docs/research/courier-graphics.md proposes: baked AO from vertex colours, a banded rim light,
  * a softer 5-step ramp and a thinner, tinted outline.
@@ -17,6 +19,8 @@ import { Kit } from '../../../../src/render/kit';
 import { styleById } from '../../../../src/render/styles';
 import { Character, type Outfit } from '../../../../src/render/character';
 import { courierDefs } from '../../../../src/sim/round';
+import npcData from '../../../../src/data/npcs.json';
+import type { Expression } from '../../../../src/render/character';
 import { CAPSULE_CENTER_Y } from '../../../../src/sim/physics';
 
 const q = new URLSearchParams(location.search);
@@ -104,7 +108,55 @@ async function main() {
   const holder = new THREE.Group();
   scene.add(holder);
 
-  if (model === 'current') {
+  if (model === 'lineup') {
+    // Rows of characters facing the camera, five to a row.
+    const set = q.get('set') ?? 'folk';
+    const outfits: { o: Outfit; e?: Expression }[] = [];
+    if (set === 'folk') {
+      // The passers-by, as render/town.ts dresses them.
+      const coats = ['#e9788f', '#6fa8dc', '#93c47d', '#f6b26b', '#b4a7d6', '#ffd966', '#76a5af', '#e06666'];
+      const hairs = ['#3b2f2f', '#6b4423', '#c27c3c', '#2c2c3c', '#8b5e83', '#d9a066'];
+      const scarves = ['#fff1dc', '#d9506a', '#5b8fc9', '#ffd166', '#7fb069'];
+      const skins = ['#ffe0c8', '#f0c8a8', '#e8b898', '#d8a888', '#c08a68', '#f6d2b8'];
+      const irises = ['#5a4a3a', '#3d85c6', '#4f9a5a', '#6b4423', '#8b5e83'];
+      const herHair = ['long', 'bob', 'ponytail', 'braids', 'curly'] as const;
+      const hisHair = ['short', 'crop', 'swept', 'spiky', 'bald', 'curly'] as const;
+      const eyes = ['round', 'smile', 'wide', 'narrow', 'dot', 'sleepy'] as const;
+      const mouths = ['smile', 'grin', 'flat', 'smirk', 'cat', 'o'] as const;
+      const from = Number(q.get('from') ?? 0);
+      for (let i = from; i < from + 15; i++) {
+        const f = i % 2 === 0;
+        outfits.push({ o: {
+          coat: coats[i % coats.length], hair: hairs[(i * 5) % hairs.length], scarf: scarves[(i * 3) % scarves.length], skin: skins[(i * 7) % skins.length],
+          figure: f ? 'f' : 'm', skirt: f ? scarves[(i * 2 + 1) % scarves.length] : undefined,
+          hairStyle: f ? herHair[(i >> 1) % herHair.length] : hisHair[(i >> 1) % hisHair.length],
+          face: {
+            eyes: eyes[(i * 5) % eyes.length]!, iris: irises[i % irises.length], mouth: mouths[(i * 3) % mouths.length],
+            brows: f ? (i % 3 ? 'thin' : 'arched') : i % 3 ? 'thick' : 'bushy', lashes: f, lips: f && i % 4 === 0 ? '#c0405a' : undefined,
+            freckles: i % 5 === 1, blush: f && i % 3 !== 1, nose: !f, stubble: !f && i % 4 === 1, wrinkles: i % 6 === 3,
+          },
+          height: (f ? 0.95 : 1.05) + ((i * 37) % 11) / 100 - 0.05, build: (f ? 0.95 : 1.08) + ((i * 53) % 9) / 100 - 0.04,
+        } });
+      }
+    } else if (set === 'npcs') {
+      const from = Number(q.get('from') ?? 0);
+      for (const n of (npcData as { look: Record<string, unknown> }[]).slice(from, from + 15)) {
+        const look = n.look as Outfit & { face?: Outfit['face'] };
+        outfits.push({ o: { coat: look.coat, hair: look.hair, skin: look.skin, scarf: look.scarf ?? '#fff1dc', trim: '#fff6e6', hat: look.hat, extras: look.extras, height: look.height, build: look.build, face: look.face, hairStyle: look.hairStyle, figure: look.figure, skirt: look.skirt } });
+      }
+    } else {
+      for (const c of courierDefs) for (const e of ['neutral', 'happy', 'oops', 'effort', 'sleepy'] as Expression[]) outfits.push({ o: outfitFor(c.id), e });
+    }
+    outfits.forEach(({ o, e }, i) => {
+      const c = new Character(kit, assets, o);
+      const x = ((i % 5) - 2) * 1.3 + (Math.floor(i / 5) % 2) * 0.3, z = -Math.floor(i / 5) * 3.2;
+      c.placeIdle({ x, y: 0, z }, 0, 0.016);
+      if (e) { c.express(e, 99); c.update({ facing: 0, mode: 'grounded', vel: { x: 0, y: 0, z: 0 } }, { x, y: CAPSULE_CENTER_Y, z }, 0.016); }
+      holder.add(c.group);
+    });
+    sc.left = -4; sc.right = 4; sc.top = 4; sc.bottom = -8; sc.far = 30;
+    ground.visible = false;
+  } else if (model === 'current') {
     const o = outfitFor(id);
     height = o.height ?? 1; build = o.build ?? 1;
     const c = new Character(kit, assets, o);
@@ -156,11 +208,17 @@ async function main() {
     height = cr ? cr.scale.y : 1; build = cr ? cr.scale.x : 1;
     holder.add(root);
   }
-  holder.rotation.y = yaw;
+  if (model !== 'lineup') holder.rotation.y = yaw;
 
   const cam = new THREE.PerspectiveCamera(26, W / H, 0.1, 60);
   const head = 1.32 * height;
-  if (camMode === 'face') {
+  if (model === 'lineup') {
+    const rows = Math.ceil(holder.children.length / 5);
+    cam.fov = 30;
+    cam.aspect = W / H;
+    cam.position.set(0, 2.2 + rows * 1.1, 5.5 + rows * 1.6);
+    cam.lookAt(0, 0.6, -(rows - 1) * 1.6);
+  } else if (camMode === 'face') {
     cam.position.set(0, head + 0.02, 3.4 + build * 0.3);
     cam.lookAt(0, head - 0.04, 0);
   } else if (camMode === 'town') {
