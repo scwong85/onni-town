@@ -1420,7 +1420,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 16, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 17, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -2438,7 +2438,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(16);
+    expect(saved.version).toBe(17);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2570,7 +2570,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(16);
+    expect(s.version).toBe(17);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -2770,6 +2770,7 @@ describe('A4 the Midwinter Ice Fair', () => {
     await page.waitForFunction(() => (window as any).__onni);
     await page.click('#new-run');
     await page.click('#start-run');
+    await page.click('#keep-skip'); // M25: from A8 the round opens with a Keepsake to pick (A10 has no Stamp pick)
     await page.waitForSelector('#briefing');
     await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 5; r.festival = 'midwinter'; });
     await page.click('#quit-run');
@@ -2807,7 +2808,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(16);
+    expect(s.version).toBe(17);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });
@@ -2881,7 +2882,8 @@ describe('A7 town trophies', () => {
     await page.click('#album-close');
     await page.click('#new-run');
     await page.click('#start-run');
-    await page.waitForSelector('#briefing'); // no dawn pick at A12
+    await page.click('#keep-skip'); // M25: the A8+ dawn Keepsake (there is no Stamp pick at A12)
+    await page.waitForSelector('#briefing');
     await page.click('#start-day');
     await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing');
     expect(await page.evaluate(() => (window as any).__onni.world.state.plan.trophies.map((t: { id: string }) => t.id))).toEqual(['bandstand', 'lantern_arch']);
