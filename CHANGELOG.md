@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 — Kai and Siri's signatures pay (M25 step 3, income)
+- **Kai's Air Mail** tips 50% more and warms +2; **Siri's drop-off** tips 50% more and warms +3 (`SIGNATURE_TIP`, `SIGNATURE_WARMTH` in `world.ts`; their signature blurbs and HELP say so). Chain-timer Stamps and the catch-up ramp had not moved them: the bots showed their days fall short on Warmth per delivery, not on coins.
+- **Read-out, A0, 12 rounds a cell:** typical bot Kai 0% -> 33%, Siri 0% -> 42% (Wilma 42-60%, Bruno 33-40%, Ronja 50-75% in the same runs; the noise at 12 rounds is about +-14 points). Strong bot: Ronja 100%, Bruno, Siri and Wilma 83%, Kai 75% (A5: 83/67/58/58/50%). Files: `docs/balance/couriers-m25-step3-signature.txt`, `-strong.txt`.
+- **Still open:** the Step 1 target of the strong bot above 90% for every courier is not met (Kai 75%); the second courier legendary at A15; the shop highlight for roles the book lacks. Full unit suite passes (644).
+
 ## 2026-12-13 — Courier legendaries and the catch-up ramp (M25 step 3, save v17)
 - **Five courier legendaries** (Stamp count 198): Postmaster General, Hall of Fame Arm, Master of the Flock, Immovable Object, Eye of the Storm. Open at A6, only in their courier's pool; from A6 the shop may show the courier's own, from A8 any open legendary. First-draft numbers, each with a glyph and a test. The second one at A15 is not built yet.
 - **Dawn Keepsake pick from A8:** the round opens with one of two Keepsakes, free of pages (also at A10, where the dawn Stamp pick is skipped). `RunState.dawnKeepsake`, `takeDawnKeepsake`.

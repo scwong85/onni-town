@@ -1,0 +1,7 @@
+
+strong bot, 12 rounds a cell
+ronja  none  A0 100% 1883c  A5  83% 2042c
+bruno  none  A0  83%  994c  A5  67%  923c
+siri   none  A0  83%  929c  A5  58%  740c
+wilma  none  A0  83%  930c  A5  58%  948c
+kai    none  A0  75%  919c  A5  50%  839c
