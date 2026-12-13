@@ -10,7 +10,7 @@ import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
 import { planSchedule, type Stop } from './routines';
 import { trophyBoxes, type Trophy } from './trophies';
-import { BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
+import { BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, planShift, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
 export type DayEvent = 'none' | 'market' | 'gulls' | 'bridge' | 'lanterns' | 'lantern_market' | 'kites' | 'ice_fair';
@@ -135,8 +135,10 @@ export interface RoundDay {
   favour?: FavourAsk;
   /** M19a: only these parcels (Lighthouse Night). */
   onlyParcels?: string[];
-  /** M19a ascension: due times ×, temperature drift ×, escapes ×, damage ×. */
-  dueMul?: number; driftMul?: number; escapeMul?: number; damageMul?: number;
+  /** M19a ascension: due times ×, a daily weather shift (temperature drift × while it lasts), a wriggled-free parcel scampers (m/s) for a roof, bumpy streets (condition lost a second when running on cobbles with a fragile parcel). */
+  dueMul?: number; weatherShift?: number; runaway?: number; bumpy?: number;
+  /** M25 A14: seconds before waiting mail turns grumpy (tips less, pays a rescue bonus). */
+  grumpy?: number;
   /** Share of stream mail that gets a due time. */
   dueShare?: number;
   /** Tips ×, and Warmth × (the Wedding counts double). */
@@ -187,7 +189,7 @@ export interface DayPlan {
   /** A7: town trophies built so far (solid where they stand; the renderer draws them). */
   trophies?: Trophy[];
   /** Round days (M17b): today's happenings and the gold seal, if any (it arrives at `at`, a fraction of the day). */
-  surprises?: { happenings: PlannedHappening[]; seal?: { at: number; parcel: PlannedParcel }; challenge?: { at: number; parcel: PlannedParcel }; black?: { at: number; parcel: PlannedParcel } };
+  surprises?: { happenings: PlannedHappening[]; shift?: PlannedHappening; seal?: { at: number; parcel: PlannedParcel }; challenge?: { at: number; parcel: PlannedParcel }; black?: { at: number; parcel: PlannedParcel } };
 }
 
 /** Share of days each ferry visitor is in town (M14). */
@@ -409,7 +411,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
         parcel: { defId: d.id, recipientId: to, spawn: [0, 0, 0], streamed: true, tier: BLACK_SEAL.tier, surprise: 'black', dueIn: BLACK_SEAL.dueSeconds + (R.sealDue ?? 0), ...(from ? { senderId: from } : {}) },
       };
     }
-    surprises = { happenings, ...(seal ? { seal } : {}), ...(challenge ? { challenge } : {}), ...(black ? { black } : {}) };
+    surprises = { happenings, ...(R.weatherShift ? { shift: planShift(o.seed, R.day) } : {}), ...(seal ? { seal } : {}), ...(challenge ? { challenge } : {}), ...(black ? { black } : {}) };
   }
   // M21: a favour from someone in town today whose errand fits the day.
   const inTown = new Set(npcs.map((n) => n.id));

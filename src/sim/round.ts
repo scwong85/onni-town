@@ -267,9 +267,10 @@ export function roundDay(run: RunState): RoundDay {
     mailTarget: Math.max(2, curve.mailTarget + ((c as DayCard).mailTargetAdd ?? 0)),
     dueShare: Math.min(0.9, (c.dueShare ?? curve.dueShare) + (dueMul < 1 ? 0.1 : 0)),
     ...(dueMul !== 1 ? { dueMul } : {}),
-    ...(asc(L, 'drift', 1) !== 1 ? { driftMul: asc(L, 'drift', 1) } : {}),
-    ...(asc(L, 'escape', 1) !== 1 ? { escapeMul: asc(L, 'escape', 1) } : {}),
-    ...(asc(L, 'damage', 1) !== 1 ? { damageMul: asc(L, 'damage', 1) } : {}),
+    ...(asc(L, 'weather', 1) !== 1 ? { weatherShift: asc(L, 'weather', 1) } : {}),
+    ...(asc(L, 'grumpy', 0) ? { grumpy: asc(L, 'grumpy', 0) } : {}),
+    ...(asc(L, 'runaway', 0) ? { runaway: asc(L, 'runaway', 0) } : {}),
+    ...(asc(L, 'bumpy', 0) ? { bumpy: asc(L, 'bumpy', 0) } : {}),
     mailPace: curve.pace / (c.mailPace ?? 1),
     ...(c.onlyTrait ? { onlyTrait: c.onlyTrait } : {}),
     ...(c.onlyParcels ? { onlyParcels: [...c.onlyParcels] } : {}),
@@ -354,10 +355,10 @@ export function goodwillChange(o: {
 }): number {
   const met = o.warmth >= o.target;
   const L = o.ascension ?? 0;
-  // Ascension (M19a): A13 a miss costs more; A14 mail left waiting costs double.
+  // Ascension (M19a): A13 a miss costs more.
   let d = met ? Math.min(ROUND.healMax, Math.floor((o.warmth - o.target) / ROUND.healPer)) : -asc(L, 'missCost', ROUND.missCost);
   d -= o.broken * ROUND.breakCost;
-  d -= Math.min(ROUND.leftoverMax, o.leftover) * ROUND.leftoverCost * asc(L, 'leftover', 1);
+  d -= Math.min(ROUND.leftoverMax, o.leftover) * ROUND.leftoverCost;
   // Signature Required (M17 Ronja): every three 3-star deliveries heal 1.
   if (o.signature) d += o.signature * Math.floor((o.threeStars ?? 0) / 3);
   return d;

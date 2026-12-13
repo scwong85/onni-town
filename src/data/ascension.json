@@ -9,15 +9,15 @@
     { "level": 3, "rule": "tiers", "value": 1, "name": "Tricky mail", "blurb": "Parcels are a tier harder. The Lantern Festival joins the Festivals." },
     { "level": 4, "rule": "goodwill", "value": 8, "name": "Wary town", "blurb": "Goodwill starts at 8." },
     { "level": 5, "rule": "due", "value": 0.8, "name": "In a hurry", "blurb": "Due times 20% shorter, and more parcels are due." },
-    { "level": 6, "rule": "drift", "value": 1.25, "name": "Fickle weather", "blurb": "Hot and cold parcels drift 25% faster." },
+    { "level": 6, "rule": "weather", "value": 2, "name": "Fickle weather", "blurb": "Once a day the weather turns for 40 s (a warning comes 30 s ahead): hot or cold parcels drift twice as fast." },
     { "level": 7, "rule": "festivals", "value": 1, "name": "Grand Festivals", "blurb": "Lighthouse Night joins the Festivals." },
     { "level": 8, "rule": "shopStamps", "value": 2, "name": "Thin stock", "blurb": "The shop shows 2 Stamps, not 3." },
     { "level": 9, "rule": "hardCards", "value": 1, "name": "Rough days", "blurb": "No gentle first day; tomorrow's cards are the hard ones." },
     { "level": 10, "rule": "noDawn", "value": 1, "name": "Cold start", "blurb": "No Stamp pick at dawn. The Midwinter Ice Fair joins the Festivals." },
-    { "level": 11, "rule": "damage", "value": 1.5, "name": "Butterfingers", "blurb": "Parcels take 50% more damage." },
-    { "level": 12, "rule": "escape", "value": 2, "name": "Restless", "blurb": "Alive parcels wriggle free twice as often." },
+    { "level": 11, "rule": "bumpy", "value": 0.03, "name": "Bumpy streets", "blurb": "Running fast over the cobbles of Old Town and Fog Point shakes the fragile parcel in your hands. Walk, or wear sturdy boots." },
+    { "level": 12, "rule": "runaway", "value": 3.5, "name": "Restless", "blurb": "An alive parcel that wriggles free does not just hop: it scampers for a nearby roof, and you have to catch it." },
     { "level": 13, "rule": "missCost", "value": 4, "name": "Hard to please", "blurb": "A missed target costs 4 Goodwill." },
-    { "level": 14, "rule": "leftover", "value": 2, "name": "Long memories", "blurb": "Mail left waiting at sunset costs double Goodwill." },
+    { "level": 14, "rule": "grumpy", "value": 120, "name": "Long memories", "blurb": "Mail left waiting for 2 minutes turns grumpy: it tips 40% less, but pays 8 coins to whoever rescues it." },
     { "level": 15, "rule": "festivalTarget", "value": 1.2, "name": "The big day", "blurb": "Festival targets +20%." }
   ]
 }

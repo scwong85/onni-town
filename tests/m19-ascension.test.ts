@@ -45,9 +45,9 @@ describe('M19a: ascension', () => {
     expect(a0.dueMul).toBeUndefined();
     expect(a5.dueMul).toBe(0.8);
     expect(a5.dueShare).toBeCloseTo(Math.min(0.9, (a0.dueShare ?? 0) + 0.1));
-    expect(a12.driftMul).toBe(1.25);
-    expect(a12.damageMul).toBe(1.5);
-    expect(a12.escapeMul).toBe(2);
+    expect(a12.weatherShift).toBe(2);
+    expect(a12.bumpy).toBe(0.03);
+    expect(a12.runaway).toBe(3.5);
     // The day plan carries them, and due times are shorter.
     const p0 = planDay(roundPlanOptions(at(0))), p5 = planDay(roundPlanOptions(at(5)));
     const due = (p: typeof p0) => Object.values(p.parcels).map((q) => q.due).filter((d): d is number => d !== undefined);
@@ -55,14 +55,16 @@ describe('M19a: ascension', () => {
     if (due(p0).length && due(p5).length) expect(Math.min(...due(p5))).toBeLessThanOrEqual(Math.max(...due(p0)));
   });
 
-  it('A4 starts Goodwill lower; A13 a miss costs more; A14 mail left waiting costs double', () => {
+  it('A4 starts Goodwill lower; A13 a miss costs more; A14 no longer doubles waiting mail (it turns grumpy instead)', () => {
     expect(at(0).goodwill).toBe(ROUND.goodwill);
     expect(at(4).goodwill).toBe(8);
     const miss = { warmth: 0, target: 10, broken: 0, leftover: 0 };
     expect(goodwillChange({ ...miss, ascension: 13 })).toBe(-4);
     expect(goodwillChange({ ...miss, ascension: 12 })).toBe(-ROUND.missCost);
     const left = { warmth: 50, target: 10, broken: 0, leftover: 1 };
-    expect(goodwillChange({ ...left, ascension: 13 }) - goodwillChange({ ...left, ascension: 14 })).toBe(ROUND.leftoverCost);
+    expect(goodwillChange({ ...left, ascension: 14 })).toBe(goodwillChange({ ...left, ascension: 13 }));
+    expect(at(14).options && roundDay(at(14)).grumpy).toBe(120);
+    expect(roundDay(at(13)).grumpy).toBeUndefined();
   });
 
   it('A2 prices +10%; A8 two Stamps in the shop; A10 no dawn pick; A9 a hard first day and hard cards', () => {

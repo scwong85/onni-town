@@ -7,8 +7,11 @@
     { "id": "postbox", "name": "Lucky postbox", "line": "A golden postbox has appeared. Find it for a rare Stamp offer!", "seconds": 40 },
     { "id": "gulls", "name": "Gull heist!", "line": "A gull snatched a parcel onto a roof. Fetch it back for 15 coins!", "seconds": 30, "coins": 15 },
     { "id": "mailbag", "name": "Mailbag burst", "line": "A mailbag burst! Grab the letters: 3 coins each, 10 more for all six.", "seconds": 30, "coins": 3, "allCoins": 10, "letters": 6 },
-    { "id": "bottle", "name": "Message in a bottle", "line": "A bottle washed up on the beach, with a note for someone in town.", "seconds": 0 }
+    { "id": "bottle", "name": "Message in a bottle", "line": "A bottle washed up on the beach, with a note for someone in town.", "seconds": 0 },
+    { "id": "heatwave", "name": "Heat wave", "line": "Cold parcels warm up fast. Hurry them home!", "warn": "A heat wave is coming in 30 s: cold parcels will warm up fast.", "seconds": 40, "shift": true },
+    { "id": "coldsnap", "name": "Cold snap", "line": "Hot parcels cool fast. Hurry them home!", "warn": "A cold snap is coming in 30 s: hot parcels will cool fast.", "seconds": 40, "shift": true }
   ],
+  "shift": { "from": 0.25, "to": 0.7, "warnSecs": 30 },
   "pace": { "from": 0.15, "to": 0.75, "perDay": [1, 1, 2, 2, 2] },
   "beaches": [[-20, 0, 96], [-24, 0, 92], [8, 0, 98], [24, 0, 88]],
   "bottleStories": [

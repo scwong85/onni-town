@@ -354,7 +354,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   let time = 0;
   let portraitCache: Record<string, string> | undefined;
   const dressedCache = new Map<string, string>();
-  let parcelShotCache: Record<string, string> | undefined;
+  const parcelShotCache: Record<string, string> = {};
+  let parcelWarm = 0;
   // The post bus ride (M15): the view veils over while your courier is on board, and clears at the other stop.
   const veil = document.createElement('div');
   veil.id = 'bus-veil';
@@ -407,8 +408,20 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     },
     /** M21: every parcel as a strip of eight turning views (data URLs by parcel id) for the Album, rendered on first use. */
     parcelShots(): Record<string, string> {
-      parcelShotCache ??= renderParcelStrips(renderer, makeParcel, parcelDefs.map((d) => d.id));
+      const missing = parcelDefs.map((d) => d.id).filter((id) => !parcelShotCache[id]);
+      if (missing.length) Object.assign(parcelShotCache, renderParcelStrips(renderer, makeParcel, missing));
       return parcelShotCache;
+    },
+    /** Fix after M25: draw the pictures a few at a time while the title is idle, so opening the Album does not freeze the screen. */
+    warmParcelShots() {
+      if (parcelWarm) return;
+      const step = () => {
+        const missing = parcelDefs.map((d) => d.id).filter((id) => !parcelShotCache[id]).slice(0, 3);
+        if (!missing.length) { parcelWarm = 0; return; }
+        try { Object.assign(parcelShotCache, renderParcelStrips(renderer, makeParcel, missing)); } catch (err) { console.warn('parcel pictures', err); parcelWarm = 0; return; }
+        parcelWarm = window.setTimeout(step, 40);
+      };
+      parcelWarm = window.setTimeout(step, 1200);
     },
     /** Graphics PR 10 (E2E hook): decor counts, and the night sky. */
     decorInfo() { return { ...decor.info(), night: sky.night }; },

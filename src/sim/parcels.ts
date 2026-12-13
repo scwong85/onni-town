@@ -35,6 +35,10 @@ export interface ParcelState {
   forPlayer: number;
   /** Seconds until an alive parcel next wriggles free. */
   wiggle: number;
+  /** M25 A12: a parcel that wriggled free scampers to this spot (a low roof or step) for a few seconds. */
+  runTo?: Vec3;
+  /** M25 A14: the tick this parcel appeared (0: at dawn); mail left waiting turns grumpy. */
+  since?: number;
   /** A pet carries it (whose: `petOf`). */
   pet: boolean;
   /** In a courier's big satchel (whose: `petOf`) (M13). */

@@ -8,8 +8,10 @@ import type { PlannedParcel } from './dayplan';
 import { mulberry32 } from './rng';
 import { hashSeed } from './stamps';
 
-export type HappeningId = 'rainbow' | 'downpour' | 'postbox' | 'gulls' | 'mailbag' | 'bottle';
-export interface HappeningDef { id: HappeningId; name: string; line: string; seconds: number; coins?: number; allCoins?: number; letters?: number }
+export type HappeningId = 'rainbow' | 'downpour' | 'postbox' | 'gulls' | 'mailbag' | 'bottle' | 'heatwave' | 'coldsnap';
+export interface HappeningDef { id: HappeningId; name: string; line: string; seconds: number; coins?: number; allCoins?: number; letters?: number;
+  /** A1 A6 weather shifts: not in the ordinary draw; `warn` is the line shown ahead of it. */
+  shift?: boolean; warn?: string }
 export type EventId = 'fortune' | 'market' | 'collector' | 'stray' | 'sauna' | 'treasure' | 'ghost' | 'workbench' | 'chainletter' | 'hilda';
 export interface EventDef { id: EventId; name: string; line: string; cost?: number; bet?: number; coins?: number }
 export type SnackId = 'coffee' | 'icepack' | 'map' | 'bun';
@@ -63,7 +65,7 @@ export const happeningsOn = (day: number): number => data.pace.perDay[Math.max(0
  */
 export function planHappenings(seed: number, day: number, spots: readonly (readonly number[])[]): PlannedHappening[] {
   const r = mulberry32(hashSeed(seed, 0x4a99));
-  const ids = happeningDefs.map((h) => h.id);
+  const ids = happeningDefs.filter((h) => !h.shift).map((h) => h.id);
   const n = Math.min(ids.length, happeningsOn(day));
   const out: PlannedHappening[] = [];
   const { from, to } = data.pace;
@@ -75,6 +77,14 @@ export function planHappenings(seed: number, day: number, spots: readonly (reado
     out.push({ id, at, ...(spot ? { spot } : {}) });
   }
   return out;
+}
+
+/** M25 A6: the day's one weather shift (a heat wave or a cold snap) at a seeded time, announced `SHIFT.warnSecs` ahead. */
+export const SHIFT = data.shift;
+export function planShift(seed: number, day: number): PlannedHappening {
+  const r = mulberry32(hashSeed(seed, 0x5f17, day));
+  const ids = happeningDefs.filter((h) => h.shift).map((h) => h.id);
+  return { id: ids[Math.floor(r() * ids.length)]!, at: SHIFT.from + (SHIFT.to - SHIFT.from) * r() };
 }
 
 /** Where the mailbag's letters lie: a ring around its spot. */

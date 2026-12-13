@@ -579,15 +579,15 @@ Ascension levels A1–A15 are *per courier*. Each is a harder rule on top of the
 | A3 | Tricky mail | Parcels are a tier harder. The Lantern Festival joins the Festivals. |
 | A4 | Wary town | Goodwill starts at 8. |
 | A5 | In a hurry | Due times 20% shorter, and more parcels are due. |
-| A6 | Fickle weather | Hot and cold parcels drift 25% faster. |
+| A6 | Fickle weather | Once a day the weather turns for 40 s (a warning comes 30 s ahead): hot or cold parcels drift twice as fast. |
 | A7 | Grand Festivals | Lighthouse Night joins the Festivals. |
 | A8 | Thin stock | The shop shows 2 Stamps, not 3. |
 | A9 | Rough days | No gentle first day; tomorrow's cards are the hard ones. |
 | A10 | Cold start | No Stamp pick at dawn. The Midwinter Ice Fair joins the Festivals. |
-| A11 | Butterfingers | Parcels take 50% more damage. |
-| A12 | Restless | Alive parcels wriggle free twice as often. |
+| A11 | Bumpy streets | Running fast over the cobbles of Old Town and Fog Point shakes the fragile parcel in your hands. Walk, or wear sturdy boots. |
+| A12 | Restless | An alive parcel that wriggles free does not just hop: it scampers for a nearby roof, and you have to catch it. |
 | A13 | Hard to please | A missed target costs 4 Goodwill. |
-| A14 | Long memories | Mail left waiting at sunset costs double Goodwill. |
+| A14 | Long memories | Mail left waiting for 2 minutes turns grumpy: it tips 40% less, but pays 8 coins to whoever rescues it. |
 | A15 | The big day | Festival targets +20%. |
 <!-- END:ascension -->
 
