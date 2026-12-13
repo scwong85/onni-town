@@ -10,8 +10,8 @@ import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { showAlbum } from './ui/album';
-import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
-import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnKeepsake, takeDawnPick, type RunState } from './sim/round';
+import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
 import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
@@ -457,7 +457,7 @@ async function boot() {
     newRunScreenShow();
   };
   const newRunScreenShow = () => show(showNewRun((options, seed, courier, ascension) => {
-    run = newRun(seed ?? Math.floor(Math.random() * 2 ** 31), options, courier, save.town.restored, save.meta.stampsUnlocked, ascension);
+    run = newRun(seed ?? Math.floor(Math.random() * 2 ** 31), options, courier, save.town.restored, save.meta.stampsUnlocked, ascension, pityDue(save, courier, ascension));
     // M21: after a round won, the next story chapter is told as a favour this round.
     const chapter = storyDue(save);
     if (chapter) setStory(run, chapter);
@@ -474,6 +474,7 @@ async function boot() {
     applyTheme();
     const r = run!;
     if (r.dawnPick) show(showDawnPick(r, (i) => { takeDawnPick(r, i); saveRun(); dawn(); }));
+    else if (r.dawnSafety) show(showDawnKeepsake(r, (i) => { takeDawnSafety(r, i); saveRun(); dawn(); }, true));
     else if (r.dawnKeepsake) show(showDawnKeepsake(r, (i) => { takeDawnKeepsake(r, i); saveRun(); dawn(); }));
     else {
       // M24: a card tough for this courier puts the local tip's Snack in a pocket (once a day).

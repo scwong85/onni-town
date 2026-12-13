@@ -138,6 +138,8 @@ export interface RunState {
   dawnPick?: string[];
   /** M25: from A8, a Keepsake to pick (one of two) at the start of the round. */
   dawnKeepsake?: string[];
+  /** M25 pity: after 3 lost rounds in a row at a level, a free Safety Stamp to pick at the start of the next. */
+  dawnSafety?: string[];
   /** Set once the round is over. */
   ended?: 'won' | 'lost' | 'holiday';
   /** M17b: Snacks in the pockets (up to 2). */
@@ -172,7 +174,7 @@ const cardPool = (restored: readonly string[]) => dayCards.filter((c) => !c.need
 
 /** A new round: day 1's gentle card, the Festival, and the dawn pick (M22: both style starters and a common). */
 export function newRun(
-  seed: number, options: RunOptions, courier = 'ronja', restored: readonly string[] = [], unlocked: readonly string[] = [], ascension = 0,
+  seed: number, options: RunOptions, courier = 'ronja', restored: readonly string[] = [], unlocked: readonly string[] = [], ascension = 0, pity = false,
 ): RunState {
   const r = mulberry32(hashSeed(seed, 0x40d));
   const level = Math.max(0, Math.min(MAX_ASCENSION, Math.floor(ascension)));
@@ -192,11 +194,13 @@ export function newRun(
   const dawn = starters.length ? [...starters, ...drawn.filter((id) => !starters.includes(id))].slice(0, starters.length + 1) : drawn;
   // M25: from A8 the round opens with a Keepsake to pick, one of two (the catch-up: small, free of pages). Drawn last so older seeds keep their days.
   const dawnKeepsake = level >= DAWN_KEEPSAKE_FROM ? drawStamps(r, keepsakeDefs.filter((d) => usable(d, roundPerks(courier, [], []))), 2) : [];
+  // M25 pity: three lost rounds in a row at this level open the next with a free Safety Stamp to pick (drawn last, like the Keepsake).
+  const dawnSafety = pity ? drawStamps(r, roundPool(courier, unlocked).filter((d) => d.role === 'safety' && d.rarity !== 'legendary' && !d.heart), 3) : [];
   return {
     seed: seed >>> 0, courier, ascension: level, options, day: 1, card, festival, goodwill: asc(level, 'goodwill', ROUND.goodwill),
     stamps: [], skills: [], gear: [], coins: 0, score: 0, removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],
     // A10: no dawn pick.
-    ...(ascOn(level, 'noDawn') ? {} : { dawnPick: dawn }), ...(dawnKeepsake.length ? { dawnKeepsake } : {}), pack: [...(kitDef?.pack ?? [])], challengeDay: challengeDayFor(seed), bindings: 0, delivered: 0,
+    ...(ascOn(level, 'noDawn') ? {} : { dawnPick: dawn }), ...(dawnKeepsake.length ? { dawnKeepsake } : {}), ...(dawnSafety.length ? { dawnSafety } : {}), pack: [...(kitDef?.pack ?? [])], challengeDay: challengeDayFor(seed), bindings: 0, delivered: 0,
     ...(kitPet ? { pet: kitPet } : {}),
   };
 }
@@ -222,6 +226,13 @@ export function takeDawnKeepsake(run: RunState, index: number): void {
   const id = run.dawnKeepsake?.[index];
   if (id) run.stamps.push(id);
   delete run.dawnKeepsake;
+}
+
+/** Take the pity Safety Stamp (index into `dawnSafety`; -1 leaves it). */
+export function takeDawnSafety(run: RunState, index: number): void {
+  const id = run.dawnSafety?.[index];
+  if (id) run.stamps.push(id);
+  delete run.dawnSafety;
 }
 
 /** Take the dawn pick (index into `dawnPick`; -1 skips it). */
@@ -593,6 +604,18 @@ export const removalReverts = (run: RunState, id: string): boolean => {
 export const postStampsSplit = (run: RunState): { score: number; win: number } => ({
   score: Math.round(finalScore(run) / 10), win: run.ended === 'won' ? winPostStamps(run.ascension ?? 0) : 0,
 });
+/** M25: a lost round that fell short of the Festival target by under a fifth pays half a win's bonus, and says why. */
+export const NEAR_MISS = 0.8;
+export function nearMiss(run: Pick<RunState, 'ended' | 'history' | 'ascension'>): { postStamps: number; why: string } | null {
+  if (run.ended !== 'lost') return null;
+  const last = run.history[run.history.length - 1];
+  if (!last || last.day < ROUND.days || last.met || last.target <= 0 || last.warmth < NEAR_MISS * last.target) return null;
+  const left = run.history.reduce((n, d) => n + d.leftover, 0), broke = run.history.reduce((n, d) => n + d.broken, 0), missed = run.history.filter((d) => !d.met).length;
+  const why = left >= broke && left > 0 ? `${left} parcel${left === 1 ? ' was' : 's were'} still waiting at sunset.`
+    : broke > 0 ? `${broke} parcel${broke === 1 ? '' : 's'} broke on the way.`
+    : missed > 1 ? `${missed} days fell short of their targets.` : 'The Festival missed its target by a few Warmth.';
+  return { postStamps: Math.floor(winPostStamps(run.ascension ?? 0) / 2), why };
+}
 export const postStampsFor = (run: RunState): number => { const p = postStampsSplit(run); return p.score + p.win; };
 /** The round's final score, with the ascension bonus (M19a: +5% a level). */
 export const finalScore = (run: Pick<RunState, 'score' | 'ascension'>): number => ascScore(run.score, run.ascension ?? 0);

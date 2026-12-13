@@ -5,7 +5,7 @@ import type { ViewParcel } from '../sim/view';
 import type { QuestRecord } from '../sim/quests';
 import { nextChapter, storyChapters } from '../sim/favours';
 import type { BondRecord, DeliveryRecord } from '../sim/world';
-import { finalScore, postStampsFor, postStampsSplit, type RunState } from '../sim/round';
+import { finalScore, nearMiss, postStampsFor, postStampsSplit, type RunState } from '../sim/round';
 import { badgesFor, topBadges } from '../sim/badges';
 import { commissionsEarned } from '../sim/commissions';
 import { trophiesEarned } from '../sim/trophies';
@@ -289,11 +289,24 @@ export function recordFavour(save: PlayerSave, id: string, who: { courier: strin
   return { ...save, album: { ...save.album, favours: { ...save.album.favours, [id]: { ...a, done: a.done + 1 } } } };
 }
 
+/** M25: after this many lost rounds in a row at a level, the next round opens with a free Safety Stamp pick. */
+export const PITY_AFTER = 3;
+const nextStreaks = (old: Record<string, number> | undefined, level: number, result: 'lost' | 'won' | 'other'): Record<string, number> => {
+  const out = { ...(old ?? {}) };
+  if (result === 'lost') out[String(level)] = (out[String(level)] ?? 0) + 1;
+  else if (result === 'won') delete out[String(level)];
+  return out;
+};
+/** Does this courier's next round at `level` get the pity pick? */
+export const pityDue = (save: PlayerSave, courier: string, level: number): boolean => (save.meta.couriers[courier]?.lossStreak?.[String(level)] ?? 0) >= PITY_AFTER;
+
 /** What a finished round gave: post stamps, the place a win restored, and (M19a) Stamps unlocked and the level opened. */
 export interface RoundReward {
   postStamps: number; restored: string | null; unlocked: string[]; ascensionOpened: number | null; combos: string[];
   /** M24: the post stamps' parts (the score's tenth, the win bonus by level), badges, milestones reached, and
    * Stamps whose seal reached a new tier (base id and the new level). */
+  /** M25: a lost Festival within a fifth of its target pays half a win's bonus (already counted in `postStamps`). */
+  nearMiss?: { postStamps: number; why: string };
   postSplit?: { score: number; win: number }; badges?: string[]; milestones?: Milestone[]; seals?: { id: string; level: number }[];
   /** A4: the wardrobe piece this round's first win of its Festival earned. */
   festivalCosmetic?: string;
@@ -331,6 +344,8 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
     ascension: opens ? c.ascension + 1 : c.ascension, bestScore: Math.max(c.bestScore, finalScore(run)), wins: c.wins + (won ? 1 : 0), rounds: c.rounds + 1,
     // M21: a win is the Festival day won (the round's last day).
     festivalsWon: (c.festivalsWon ?? 0) + (won ? 1 : 0),
+    // v17 (M25): rounds lost in a row at this level (a win clears it); three open the pity pick.
+    lossStreak: nextStreaks(c.lossStreak, level, run.ended === 'lost' ? 'lost' : won ? 'won' : 'other'),
   };
   // M19a unlocks: one common rare per round finished; the courier's next rare on a win; and any locked Stamp the
   // book got early (a courier challenge) stays open.
@@ -343,7 +358,8 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
   if (won) open(nextLocked(run.courier, s.meta.stampsUnlocked));
   const combos = combosIn(run.stamps).map((k) => k.id).filter((id) => !s.meta.combos.includes(id));
   s.meta.combos.push(...combos);
-  const postStamps = postStampsFor(run);
+  const miss = nearMiss(run);
+  const postStamps = postStampsFor(run) + (miss?.postStamps ?? 0);
   s.meta.postStamps += postStamps;
   // M24: a winning book's Stamps keep a seal of the best level they won at; the round end names new tiers.
   const seals: { id: string; level: number }[] = [];
@@ -373,7 +389,7 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
   const place = won ? nextRestoration(s) : undefined;
   if (place) s.town.restored.push(place.id);
   delete s.run;
-  return { save: s, reward: { postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos, postSplit: postStampsSplit(run), badges, milestones: reached, seals, ...(festPiece ? { festivalCosmetic: festPiece } : {}), ...(jobs.length ? { commissions: jobs.map((j) => j.id) } : {}), ...(mail.length ? { letters: mail } : {}), ...(built.length ? { trophies: built.map((t) => t.id) } : {}) } };
+  return { save: s, reward: { postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos, postSplit: postStampsSplit(run), ...(miss ? { nearMiss: miss } : {}), badges, milestones: reached, seals, ...(festPiece ? { festivalCosmetic: festPiece } : {}), ...(jobs.length ? { commissions: jobs.map((j) => j.id) } : {}), ...(mail.length ? { letters: mail } : {}), ...(built.length ? { trophies: built.map((t) => t.id) } : {}) } };
 }
 
 /** A cosmetic's price in post stamps (M17's wardrobe): a tenth of its old coin price, at least 2. */
