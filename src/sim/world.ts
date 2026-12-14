@@ -3,7 +3,7 @@ import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
 import { CLEAR_ENV, envFor, crowdDayOf, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIER_TIPS, tipTierOf, type DayPlan, type Env, type PlannedParcel } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
-import { BOUNDS, districtAt, isBumpy, level as baseLevel, ramOnly, VOID_Y, type Box, type Level } from './level';
+import { BOUNDS, coldAt, districtAt, isBumpy, isSpray, level as baseLevel, ramOnly, VOID_Y, type Box, type Level } from './level';
 import { watched } from './crowd';
 import { favourPay } from './favours';
 import { NO_ABOUT, offeredQuest, pickTalk, questOfferConvo, questThanksConvo, riddleTalk, talkAt } from './dialogue';
@@ -90,6 +90,7 @@ export type WorldEvent =
   | { tick: number; type: 'gull'; parcelUid: number }
   | { tick: number; type: 'escape'; parcelUid: number }
   | { tick: number; type: 'jolt'; playerId: number; parcelUid: number }
+  | { tick: number; type: 'spray'; playerId: number; parcelUid: number }
   | { tick: number; type: 'shielded'; playerId: number; parcelUid: number }
   | { tick: number; type: 'petFetch'; parcelUid: number; owner?: number }
   /** A pelican caught a parcel its courier threw (M13). */
@@ -629,6 +630,13 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (s.tick % (TICK_RATE * 3) === 0) s.events.push({ tick: s.tick, type: 'jolt', playerId: p.id, parcelUid: held.uid });
     }
 
+    // R2, the Skerries' spray: in a gale or fog the open sea air wets a fragile parcel held in the hands. The satchel and a
+    // pet's pack keep it dry, and so do sturdy boots (the same answer as bumpy streets); padding softens it.
+    if (held && !p.perks.sturdy && SPRAY.weather.includes(s.plan.weather) && isSpray(p.pos.x, p.pos.z) && getParcelDef(held.defId).traits.includes('fragile')) {
+      held.condition = Math.max(0, held.condition - SPRAY.rate * p.perks.padding * dt);
+      if (s.tick % (TICK_RATE * 4) === 0) s.events.push({ tick: s.tick, type: 'spray', playerId: p.id, parcelUid: held.uid });
+    }
+
     // Throw: charge while THROW is held, throw on release.
     // Top Off (M22 Bruno): with a stack, Throw sends its top parcel and keeps the rest.
     // Juggle (M23a Strongarm): Throw picks the juggled parcel whose recipient is ahead, close by.
@@ -821,7 +829,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const goat = keeper ? Math.max(0, 1 - JOB.goatDrift * jobOf(s, keeper, 'goat')) : 1;
     // Ring (M23c Shepherd): what the herd carries inside its circle drifts less.
     const ring = parcel.pet && keeper && keeper.perks.formation && keeper.formation === 2 ? 1 - (1 - HERD.ringDrift) * keeper.perks.formationBoost : 1;
-    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * ring * shift);
+    // R3 Fell Valley: the deep cold speeds the drift of hot and cold parcels (Stove Warm and its kin cut how much of it they feel).
+    const air = coldAt(parcel.pos.x, parcel.pos.z);
+    const chill = air === 1 ? 1 : 1 + (air - 1) * (holder ? holder.perks.cold : 1);
+    driftTemperature(parcel, dt, chill * (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * ring * shift);
     if (parcel.flying) {
       const thrower = parcel.thrownBy >= 0 ? s.players[parcel.thrownBy] : undefined;
       if (thrower?.perks.homing) steer(parcel, now.posOf(parcel.recipientId), thrower.perks.homing, dt);
@@ -1020,6 +1031,8 @@ export const isGrumpy = (s: { tick: number; plan: { round?: { grumpy?: number } 
 };
 /** M25 A11: running faster than this many times the walking pace shakes a fragile parcel on bumpy ground. */
 export const BUMPY_SPEED = 1.15;
+/** R2 spray: condition lost a second by a fragile parcel held in the Skerries' open air, on gale and fog days. */
+export const SPRAY = { rate: 0.02, weather: ['gale', 'fog'] as readonly string[] };
 export const AIM = { run: 1, still: 0.5, hold: 0.3, period: 0.8, perfect: 0.9 } as const;
 /** The Aim pulse, `ticks` after Aim began: it rises to full and falls back once every `AIM.period` seconds. */
 export const aimPulse = (ticks: number): number => {
@@ -1872,9 +1885,16 @@ export const stopFront = (stop: readonly number[], out: number): Vec3 => {
 
 /** Post bus stops running today (M15): both ends of the line once Fog Point is open. */
 export const openStops = (plan: DayPlan | null | undefined, level: Level = baseLevel): { id: string; to: string; x: number; y: number; z: number }[] => {
-  const ids = Object.keys(level.busStops ?? {});
-  if (!plan?.drafts || !(plan.open ?? []).includes('fogpoint') || ids.length < 2) return [];
-  return ids.map((id) => ({ id, to: ids.find((k) => k !== id)!, ...stopFront(level.busStops[id]!, 2.0) }));
+  if (!plan?.drafts) return [];
+  const open = plan.open ?? [];
+  const out: { id: string; to: string; x: number; y: number; z: number }[] = [];
+  // R2: a line (town and Fog Point by bus, the Island and the Skerries by ferry) runs once the region at one end is open.
+  for (const [a, b] of level.busLines ?? [['town', 'fogpoint']]) {
+    const sa = level.busStops?.[a!], sb = level.busStops?.[b!];
+    if (!sa || !sb || !open.includes(b!)) continue;
+    out.push({ id: a!, to: b!, ...stopFront(sa, 2.0) }, { id: b!, to: a!, ...stopFront(sb, 2.0) });
+  }
+  return out;
 };
 
 /** Off the bus at the other stop, with whatever they carry; their pets hop off too. */

@@ -1087,5 +1087,374 @@
   "note": "Carved for the café window. Two pairs of careful hands.",
   "startTemp": 0,
   "driftSeconds": 90
+ },
+ {
+  "id": "barrel_herring",
+  "name": "A herring barrel",
+  "senders": [
+   "odd_smoke"
+  ],
+  "size": "large",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 6,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "smoked_herring_sk",
+  "name": "Smoked herring",
+  "senders": [
+   "odd_smoke"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "startTemp": 0.9,
+  "driftSeconds": 70,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "net_float",
+  "name": "A net float",
+  "senders": [
+   "sune_nets"
+  ],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 3,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "mended_net",
+  "name": "A mended net",
+  "senders": [
+   "sune_nets"
+  ],
+  "size": "medium",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 5,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "lamp_lens",
+  "name": "A lamp lens",
+  "senders": [
+   "ilse_keeper"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "lamp_oil_sk",
+  "name": "A can of lamp oil",
+  "senders": [
+   "ilse_keeper"
+  ],
+  "size": "small",
+  "traits": [
+   "cold"
+  ],
+  "model": "",
+  "weight": 3,
+  "startTemp": 0.1,
+  "driftSeconds": 90,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "chapel_candles",
+  "name": "A box of candles",
+  "senders": [
+   "aava_chapel"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "seal_letter",
+  "name": "A letter from the seal pup club",
+  "senders": [
+   "pia_school"
+  ],
+  "size": "small",
+  "traits": [
+   "alive"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "school_slates",
+  "name": "Slates for the school",
+  "senders": [
+   "pia_school"
+  ],
+  "size": "medium",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 5,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "ferry_bell",
+  "name": "The little ferry bell",
+  "senders": [
+   "brynja_ferry"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "ferry_rope",
+  "name": "A coil of ferry rope",
+  "senders": [
+   "brynja_ferry"
+  ],
+  "size": "medium",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 6,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "skerry_stew",
+  "name": "A pot of skerry stew",
+  "senders": [
+   "odd_smoke",
+   "brynja_ferry"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 4,
+  "startTemp": 0.9,
+  "driftSeconds": 60,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "ragnar_pouch",
+  "name": "Ragnar's leather pouch",
+  "senders": [],
+  "size": "small",
+  "traits": [
+   "secret"
+  ],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
+ },
+ {
+  "id": "sawn_planks",
+  "name": "Sawn planks",
+  "senders": [
+   "aslak_saw"
+  ],
+  "size": "medium",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 4,
+  "requires": "pass_road"
+ },
+ {
+  "id": "timber_beam",
+  "name": "A timber beam",
+  "senders": [
+   "aslak_saw"
+  ],
+  "size": "large",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "pass_road"
+ },
+ {
+  "id": "cheese_wheel",
+  "name": "A seven-year cheese wheel",
+  "senders": [
+   "birgit_cheese"
+  ],
+  "size": "medium",
+  "traits": [
+   "heavy",
+   "cold"
+  ],
+  "model": "",
+  "weight": 3,
+  "startTemp": 0.1,
+  "driftSeconds": 80,
+  "requires": "pass_road"
+ },
+ {
+  "id": "fresh_curds",
+  "name": "Fresh curds",
+  "senders": [
+   "birgit_cheese"
+  ],
+  "size": "small",
+  "traits": [
+   "cold"
+  ],
+  "model": "",
+  "weight": 3,
+  "startTemp": 0.1,
+  "driftSeconds": 60,
+  "requires": "pass_road"
+ },
+ {
+  "id": "stove_part",
+  "name": "A stove part",
+  "senders": [
+   "tuure_lift",
+   "senja_farm"
+  ],
+  "size": "medium",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "pass_road"
+ },
+ {
+  "id": "lift_grease",
+  "name": "A tin of lift grease",
+  "senders": [
+   "tuure_lift"
+  ],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 3,
+  "requires": "pass_road"
+ },
+ {
+  "id": "wool_bundle",
+  "name": "A bundle of wool",
+  "senders": [
+   "kalle_sheep"
+  ],
+  "size": "medium",
+  "traits": [],
+  "model": "",
+  "weight": 3,
+  "requires": "pass_road"
+ },
+ {
+  "id": "lamb_bell",
+  "name": "A lamb bell",
+  "senders": [
+   "kalle_sheep"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "pass_road"
+ },
+ {
+  "id": "hot_milk",
+  "name": "Hot milk",
+  "senders": [
+   "senja_farm"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "startTemp": 1,
+  "driftSeconds": 45,
+  "requires": "pass_road"
+ },
+ {
+  "id": "farm_eggs",
+  "name": "A basket of eggs",
+  "senders": [
+   "senja_farm"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "pass_road"
+ },
+ {
+  "id": "route_book",
+  "name": "An old route book",
+  "senders": [
+   "marta_post"
+  ],
+  "size": "small",
+  "traits": [
+   "urgent"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "pass_road"
+ },
+ {
+  "id": "pass_letters",
+  "name": "Letters for the pass",
+  "senders": [
+   "marta_post"
+  ],
+  "size": "small",
+  "traits": [
+   "urgent"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "pass_road"
+ },
+ {
+  "id": "bridge_plan",
+  "name": "Ragnar's bridge plan",
+  "senders": [],
+  "size": "small",
+  "traits": [
+   "secret"
+  ],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
  }
 ]

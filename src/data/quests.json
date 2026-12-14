@@ -940,7 +940,410 @@
     "after": "torsti_3",
     "hearts": 3
    }
+  },
+  {
+   "id": "ilse_1",
+   "giver": "ilse_keeper",
+   "kind": "story",
+   "chain": "ilse",
+   "once": true,
+   "title": "Four hundred prisms",
+   "offer": [
+    "The great lens is missing three prisms. The storm shook them loose, and the gulls, I'm told, have opinions.",
+    "They'll be on the rocks. Glassy things catch the light. Would you find them for me?"
+   ],
+   "accept": "I'll find your prisms.",
+   "decline": "The lamp can wait a day. The ships, perhaps, cannot.",
+   "steps": [
+    {
+     "say": "Find the three lost prisms on the rocks of the Skerries.",
+     "visit": {
+      "item": "mark",
+      "spots": [
+       [
+        35,
+        0,
+        170
+       ],
+       [
+        -27,
+        0,
+        176
+       ],
+       [
+        -8,
+        0,
+        217
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring the prisms to Ilse.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "Three. And not a chip. You have a sailor's eyes.",
+    "The beam is whole again. Ragnar would have wept. Quietly, with a spanner in his hand."
+   ],
+   "reward": {
+    "coins": 90,
+    "friendship": 3, "stamps": ["dry_bag", "ferry_fare"] }
+  },
+  {
+   "id": "ilse_2",
+   "giver": "ilse_keeper",
+   "kind": "story",
+   "chain": "ilse",
+   "once": true,
+   "title": "The pouch in the wall",
+   "offer": [
+    "Aava found something behind a loose stone in the chapel wall. A leather pouch, with Ragnar's seal.",
+    "It's addressed to the keeper of the light. That's me, so far as I know. Would you fetch it?"
+   ],
+   "accept": "I'll fetch it from Aava.",
+   "decline": "Let it keep a little longer. It has kept this long.",
+   "steps": [
+    {
+     "say": "Carry Ragnar's pouch from Aava at the chapel to Ilse at the lamp.",
+     "carry": {
+      "parcel": "ragnar_pouch",
+      "from": "aava_chapel",
+      "to": "ilse_keeper"
+     }
+    }
+   ],
+   "thanks": [
+    "His seal. And a chart, hand-drawn, with one cross on the far skerry.",
+    "'The last mark,' it says. 'For whoever comes after.' Well. That's you."
+   ],
+   "reward": {
+    "coins": 110,
+    "friendship": 3, "stamps": ["gulls_errand", "spyglass"] },
+   "when": {
+    "after": "ilse_1",
+    "hearts": 1
+   }
+  },
+  {
+   "id": "ilse_3",
+   "giver": "ilse_keeper",
+   "kind": "story",
+   "chain": "ilse",
+   "once": true,
+   "title": "Ragnar's last mark",
+   "offer": [
+    "The chart's cross is on the far skerry, past the smokehouse and the school. Take the boardwalk south. There's a cairn.",
+    "I'd go myself, but the lamp doesn't light itself. Tell me what you find."
+   ],
+   "accept": "I'll go to the cairn.",
+   "decline": "When you're ready. The cairn isn't going anywhere.",
+   "steps": [
+    {
+     "say": "Walk to the cairn on the far skerry and look under the top stone.",
+     "visit": {
+      "item": "mark",
+      "spots": [
+       [
+        0,
+        0,
+        303
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring what you found to Ilse.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "A letter. Folded very small, and very dry. He used the cairn as a postbox.",
+    "Read it to me. Slowly. The lamp is in my eyes, that's all."
+   ],
+   "reward": {
+    "coins": 160,
+    "friendship": 4,
+    "letter": "ragnar_5", "stamps": ["lamp_keeper", "harbour_pilot"] },
+   "when": {
+    "after": "ilse_2",
+    "hearts": 3
+   }
+  },
+  {
+   "id": "pia_shells",
+   "giver": "pia_school",
+   "kind": "gather",
+   "title": "Shells for the class",
+   "offer": [
+    "Today's lesson is shells. Real ones, not the picture kind. The tide's out and I've got eight children and no shells.",
+    "Could you collect five from around the islets? I'll pay in gold stars. Crayon gold, but still."
+   ],
+   "accept": "Five shells coming up.",
+   "decline": "Another day. We'll do clouds instead.",
+   "steps": [
+    {
+     "say": "Collect five shells around the Skerries.",
+     "visit": {
+      "item": "shell",
+      "spots": [
+       [
+        -4,
+        0,
+        135
+       ],
+       [
+        -12,
+        0,
+        170
+       ],
+       [
+        24,
+        0,
+        172
+       ],
+       [
+        -8,
+        0,
+        226
+       ],
+       [
+        22,
+        0,
+        250
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring the shells to Pia.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "Look at the whorls! Children, LOOK at the whorls!",
+    "Gold stars all round. Yes, you too."
+   ],
+   "reward": {
+    "coins": 45,
+    "friendship": 2
+   },
+   "when": {
+    "notWeather": [
+     "gale"
+    ]
+   }
+  },
+ {
+  "id": "marta_1",
+  "giver": "marta_post",
+  "kind": "story",
+  "chain": "marta",
+  "once": true,
+  "title": "Mile markers",
+  "offer": [
+   "Ragnar set a marker at every mile of this road. Stone, with a brass ring. The snow buries them every winter.",
+   "Three still stand, I think: one on the valley floor, one on the sheep terrace, one up by the farm. Would you find them?"
+  ],
+  "accept": "I'll find the markers.",
+  "decline": "They've waited this long. They'll wait.",
+  "steps": [
+   {
+    "say": "Find the three mile markers: the village floor, the sheep terrace and the high farm.",
+    "visit": {
+     "item": "mark",
+     "spots": [
+      [
+       186,
+       0,
+       -22
+      ],
+      [
+       246,
+       3.6,
+       -28
+      ],
+      [
+       322,
+       7.2,
+       22
+      ]
+     ]
+    }
+   },
+   {
+    "say": "Tell Marta what you found.",
+    "back": true
+   }
+  ],
+  "thanks": [
+   "All three. Brass rings and all. You've the eyes of a postmaster.",
+   "He would have liked you. He liked anyone who read signposts."
+  ],
+  "reward": {
+   "coins": 120,
+   "friendship": 3,
+   "stamps": [
+    "crampons",
+    "stove_warm"
+   ]
   }
+ },
+ {
+  "id": "marta_2",
+  "giver": "marta_post",
+  "kind": "story",
+  "chain": "marta",
+  "once": true,
+  "title": "The bridge plan",
+  "offer": [
+   "Kalle found a roll of paper in the fold's gatepost. It's Ragnar's hand: a drawing of a bridge.",
+   "Aslak's the one who can read a plan like that. Would you carry it down the valley? Gently. It's older than the lift."
+  ],
+  "accept": "I'll take it to Aslak.",
+  "decline": "Let the plan sleep a little longer.",
+  "steps": [
+   {
+    "say": "Carry Ragnar's bridge plan from Kalle on the terrace down to Aslak at the sawmill.",
+    "carry": {
+     "parcel": "bridge_plan",
+     "from": "kalle_sheep",
+     "to": "aslak_saw"
+    }
+   }
+  ],
+  "thanks": [
+   "Hm. A suspension bridge. Cables, planks, the whole business. And a cross where it should stand.",
+   "The pass. The old gap above the farm. He meant to cross it and never did."
+  ],
+  "reward": {
+   "coins": 140,
+   "friendship": 3,
+   "stamps": [
+    "downhill_run",
+    "sheepdog_slope"
+   ]
+  },
+  "when": {
+   "after": "marta_1",
+   "hearts": 1
+  }
+ },
+ {
+  "id": "marta_3",
+  "giver": "marta_post",
+  "kind": "story",
+  "chain": "marta",
+  "once": true,
+  "title": "The last bridge",
+  "offer": [
+   "Aslak says the planks can be cut. Birgit will send ropes, Tuure the cable grease, Kalle the wool for the padding.",
+   "Go up to the pass hut and see where the bridge ought to stand. Ragnar marked it with a cairn. Then come and tell me."
+  ],
+  "accept": "I'll go and see the cairn.",
+  "decline": "Soon. I want to go up properly rested.",
+  "steps": [
+   {
+    "say": "Climb to the cairn at the pass above the high farm.",
+    "visit": {
+     "item": "mark",
+     "spots": [
+      [
+       348,
+       7.2,
+       -4
+      ]
+     ]
+    }
+   },
+   {
+    "say": "Tell Marta the pass is ready.",
+    "back": true
+   }
+  ],
+  "thanks": [
+   "Then it'll be built by spring. By us. All of us. That's how a road is made.",
+   "One more thing, courier. Ragnar left you a letter. He did not know your name. He wrote it anyway."
+  ],
+  "reward": {
+   "coins": 180,
+   "friendship": 4,
+   "letter": "ragnar_6",
+   "stamps": [
+    "cheese_wheel_express",
+    "pass_keeper"
+   ]
+  },
+  "when": {
+   "after": "marta_2",
+   "hearts": 3
+  }
+ },
+ {
+  "id": "birgit_herbs",
+  "giver": "birgit_cheese",
+  "kind": "gather",
+  "title": "Mountain herbs",
+  "offer": [
+   "The wheel of the week wants wild thyme and meadow herbs. They grow on the terraces, beside the stairs.",
+   "Five bunches would do. I'll pay in cheese. And coins, because you can't spend cheese."
+  ],
+  "accept": "Five bunches, coming up.",
+  "decline": "Another day. The cheese will keep.",
+  "steps": [
+   {
+    "say": "Pick five bunches of herbs on the terraces.",
+    "visit": {
+     "item": "herb",
+     "spots": [
+      [
+       194,
+       0,
+       -6
+      ],
+      [
+       216,
+       3.6,
+       12
+      ],
+      [
+       252,
+       3.6,
+       24
+      ],
+      [
+       274,
+       7.2,
+       14
+      ],
+      [
+       306,
+       7.2,
+       20
+      ]
+     ]
+    }
+   },
+   {
+    "say": "Bring the herbs to Birgit.",
+    "back": true
+   }
+  ],
+  "thanks": [
+   "Thyme, clover, and a snail. I'll keep the snail.",
+   "It will make a wheel worth waiting for. Seven years' worth."
+  ],
+  "reward": {
+   "coins": 50,
+   "friendship": 2
+  },
+  "when": {
+   "notWeather": [
+    "snow"
+   ]
+  }
+ }
  ],
  "letters": [
   {
@@ -966,6 +1369,18 @@
    "title": "Under the lens",
    "from": "Ragnar",
    "text": "Torsti, if you're reading this, someone lit the old lamp, and the town remembered. Good. The ice is thick this winter and the Skerries crossing is open for a week, maybe two. The mail for the outer islands has sat in their boathouse since the boat stopped. I'm going to fetch it. If I don't come back by midsummer, don't come after me. Send a courier. A good one. Ragnar."
-  }
+  },
+  {
+   "id": "ragnar_5",
+   "title": "The far skerry",
+   "from": "Ragnar",
+   "text": "If you've found this, you've crossed the ice or the sea, and the lamp is lit. Good. I left the mail for the outer islands in the school's boathouse and went north to the fell: the road needs a bridge, and a postmaster who can't mend a bridge shouldn't be a postmaster. Whoever you are: the Skerries are open, the lamp is lit, and the pass is next. Ragnar."
+  },
+ {
+  "id": "ragnar_6",
+  "title": "The pass",
+  "from": "Ragnar",
+  "text": "If you are reading this, the bridge is built, or at least begun, and the mail goes through. I never did learn your name, courier, only that you kept going when the road did not. The post is not letters. It is the promise that somebody will carry them. Thank you for carrying mine. Ragnar."
+ }
  ]
 }

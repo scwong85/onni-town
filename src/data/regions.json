@@ -2,13 +2,17 @@
   "_comment": "R0: where each district and streamed region lies. districtAt takes the FIRST district whose area holds the point (strict bounds; null = open on that side); the last is the catch-all. A district with a region lies in that streamed region (its geometry: regions/<id>.json, written by tools/layout.py). map: the rectangle the town map shades for it while it is closed. Read by sim/level.ts, ui/map.ts, tools/layout.py and tools/decor.py.",
   "districts": [
     { "id": "fogpoint", "bumpy": true, "region": "fogpoint", "area": [null, null, null, -112], "map": [-100, -390, 22, -112] },
+    { "id": "fell", "cold": 2, "region": "fell", "area": [100, -112, null, 112], "map": [100, -52, 360, 52] },
     { "id": "hill", "area": [50, null, null, null], "map": [50, -112, 100, 102] },
     { "id": "cliffs", "area": [null, null, -50, null], "map": [-100, -112, -50, 102] },
+    { "id": "skerries", "spray": true, "region": "skerries", "area": [null, 120, null, null], "map": [-50, 112, 50, 318] },
     { "id": "island", "area": [null, 50, null, null], "map": [-50, 50, 50, 102] },
     { "id": "oldtown", "bumpy": true, "area": [null, null, null, -22.4], "map": [-50, -112, 50, -22.4] },
     { "id": "harbour", "area": [null, null, null, null] }
   ],
   "regions": [
-    { "id": "fogpoint", "music": "fogpoint" }
+    { "id": "fogpoint", "music": "fogpoint" },
+    { "id": "fell" },
+    { "id": "skerries", "ice": [{ "pos": [0, -0.55, 115], "size": [30, 0.5, 26] }, { "pos": [2.5, -0.55, 217.5], "size": [73, 0.5, 187] }] }
   ]
 }

@@ -38,15 +38,15 @@ Click **Invite friends** on the morning screen to copy a share link (`?room=CODE
 
 ## The game today (after M25)
 
-A *round* is five days ending in a Festival. You pick a courier (Ronja, Kai, Wilma, Bruno or Siri; each has two subclasses), build a **book of Stamps** (203 of them, 36 combos, role badges Engine / Scaler / Multiplier / Safety / Utility), and keep the town's **Goodwill** above zero. Details for everything below are in `docs/HELP.md`.
+A *round* is five days ending in a Festival. You pick a courier (Ronja, Kai, Wilma, Bruno or Siri; each has two subclasses), build a **book of Stamps** (215 of them, 36 combos, role badges Engine / Scaler / Multiplier / Safety / Utility), and keep the town's **Goodwill** above zero. Details for everything below are in `docs/HELP.md`.
 
 - **Days**: weather (clear, fog, snow, gale), a town event, day cards with courier **turf** (favoured and tough days), happenings (gulls, heat wave, cold snap and others), 8–18 parcels and a mail stream until sunset. Tips pay for distance and weight.
 - **Parcels**: fragile, heavy, hot, cold, urgent, secret, alive and two-person traits; you carry, throw, catch, sled and glide them.
 - **Progress**: ranks 1–5 open movement and districts; **Ascension A1–A15 per courier** (A6 weather shifts, A11 bumpy cobbles, A12 runaway parcels and A14 grumpy mail are behaviour rules); courier legendaries at A6 and A15; masteries, seals, badges, commissions, town trophies and courier story letters; the Album records it all.
-- **World**: harbour town, Old Town, Hill, Lighthouse Cliffs, Island, and the village of **Fog Point** (streamed region). Festivals: Market, Lantern, Lighthouse Night, Midwinter Ice Fair.
+- **World**: harbour town, Old Town, Hill, Lighthouse Cliffs, Island, the village of **Fog Point** the islets of **the Skerries** (by ferry) and **Fell Valley** behind the Hill (over the pass road, with a lift), all streamed regions. Festivals: Market, Lantern, Lighthouse Night, Midwinter Ice Fair.
 - **Shop and book**: evening shop with a "fills a gap" highlight for missing roles, a stack cue on every card, event pick screens (trade, sell, upgrade, workbench) with full Stamp cards.
 - **Tech**: save version 18 (`save/migrate.ts` upgrades older saves), co-op over WebRTC (host runs the sim, guests send inputs), mobile landscape PWA, rebindable controls.
-- **Next**: new regions, The Skerries and Fell Valley (`docs/plans/R2-the-skerries.md`, `docs/plans/R3-fell-valley.md`).
+- **Next**: Fell Valley (`docs/plans/R3-fell-valley.md`); R2 follow-ups are listed in `docs/plans/R2-the-skerries.md`.
 
 ## Balance and tests
 

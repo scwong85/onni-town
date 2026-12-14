@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-14 — R3: Fell Valley (first version)
+- **A third streamed region**, a high valley east of the Hill on three tiers (village, sheep terrace with a frozen tarn, high farm), joined by stairs. Six folk (Marta, Aslak, Birgit, Tuure, Kalle and Senja) with routines, talks, gossip and pair chatter; 12 parcels.
+- **Opening it:** the **pass road** (rank 4, the ferry line restored, Ilse's story told, 200 Warmth). A **free lift** runs between the village and the high farm.
+- **Deep cold:** hot and cold parcels drift twice as fast in the valley. A new perk `cold` (the Stove Warm Stamp halves it).
+- **Story:** Marta's three quests end with Ragnar's last letter and unlock six Stamps (Crampons, Stove Warm, Downhill Run, Sheepdog Slope, Cheese Wheel Express, Pass Keeper): 215 in all. Two snow day cards (Fell Valley run, Powder day).
+- **Not yet:** a slope modifier, an avalanche warning, a shop, its own 3D kit, music. Listed in `docs/plans/R3-fell-valley.md`.
+- Tests: `tests/r3-fell.test.ts` (14) and a Playwright smoke; the R0 registry tests include the valley; the NPC count is 43. The Wilma Night Shift test puts its far sender at 400 m since the world is now wider.
+
+## 2026-12-14 — R2: The Skerries (first version)
+- **A second streamed region** south of the Island: seven islets joined by boardwalks, six islanders (Brynja, Sune, Ilse, Aava, Odd and Pia) with homes, routines, talks, gossip and pair chatter, 13 parcel types (one quest parcel) with their own models, and cross-region mail with the existing far-mail rules. Layout from `tools/layout.py`; Fog Point's layout is byte-identical.
+- **Opening it:** the post office board gets **The Skerries ferry line** (rank 5, 150 Warmth, Fog Point light restored and Torsti's story told). The post bus code now runs lines: a free ferry between the Island's south shore and the landing (20 s, same rules as the bus).
+- **Spray:** in a gale or fog a fragile parcel held in the hands on the islets slowly gets wet; the satchel, a pet's pack, padding and sturdy boots keep it dry. **Ice:** on a snow day the strait and the sea between the islets freeze, so they can be walked.
+- **Story:** Ilse's three quests (the lost prisms, the pouch in the wall, Ragnar's last mark) end with Ragnar's last letter and unlock six Stamps: Dry Bag, Ferry Fare, Gull's Errand, Spyglass, Lamp Keeper and Harbour Pilot (209 Stamps now). Two new hard day cards: Skerries run (gale) and Frozen Skerries (snow).
+- **Not yet:** its own 3D kit (it reuses Fog Point's), a shop, the lamp restoration, region music, a ferry model. Listed in `docs/plans/R2-the-skerries.md`.
+- Tests: `tests/r2-skerries.test.ts` (14), the R0 registry tests now include the Skerries, the NPC count is 37.
+
 ## 2026-12-13 — Docs brought up to date, and plans for R2 and R3
 - `README.md` now describes the game after M25 (it still described M3–M9). `docs/DESIGN.md` lists milestones M16–M25 and the current save (v18) and protocol (27). `docs/HELP.md` gains the roles and gap highlight, the book's duplicate cue, event-screen cards, and the A6/A15 courier legendaries; its roadmap points at the new plans. Old plan statuses (M22, M23, M25) say built.
 - **Plans for review:** `docs/plans/R2-the-skerries.md` (exposed island chain: ferry, spray, a frost ice path) and `docs/plans/R3-fell-valley.md` (cold steep valley: slope, deep cold, a cable lift). Nothing is built.

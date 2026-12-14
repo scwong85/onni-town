@@ -975,9 +975,10 @@ describe('M13 shops and pets', () => {
     await page.keyboard.press('KeyF');
     await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
     expect(await page.isDisabled('#shop [data-act="buy:big_satchel"]')).toBe(true); // from rank 3
+    const walk0 = await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.walk); // a Stamp drawn for the day may add its own
     await page.click('#shop [data-act="buy:shoes"]');
     await page.waitForTimeout(200);
-    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.walk)).toBeCloseTo(1.06);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.walk)).toBeCloseTo(walk0 * 1.06);
     await snap(page, '62-supply');
     // The pet shop in Old Town.
     await teleport(page, -14, 0.92, -44);
@@ -1196,6 +1197,82 @@ describe('Play test after M14: two pets, the delivery list, a pad on the results
     expect(errors).toEqual([]);
     await page.close();
   });
+});
+
+describe('R2 the Skerries: the ferry from the Island', () => {
+  const save = {
+    version: 6, name: 'Onni', rank: 5, rankTest: false, warmth: 0, coins: 0, friendship: {},
+    cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] },
+    quests: { done: ['hilda_1', 'hilda_2', 'hilda_3', 'hilda_4', 'torsti_1', 'torsti_2', 'torsti_3', 'torsti_4'] }, letters: [],
+    town: { restored: ['coast_road', 'fog_light', 'ferry_line'], day: 6, lateMail: [] }, stats: { days: 6, deliveries: 0, stars: 0 },
+  };
+
+  it('the ferry prompt at the Island stop, a ride across, and the islets streaming in', async () => {
+    const { page, errors } = await open(`${BASE}?seed=33&day=900&weather=clear&mode=endless`);
+    await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), save);
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => (window as any).__onni.view().plan.open)).toContain('skerries');
+    const sk = async () => (await page.evaluate(() => (window as any).__onni.regions())).regions.find((r: { id: string }) => r.id === 'skerries');
+    expect(await sk()).toMatchObject({ state: 'silhouette' });
+    const front = await page.evaluate(() => { const s = (window as any).__onni.level.busStops.island; const a = (s[3] * Math.PI) / 180; return [s[0] + Math.sin(a) * 2.4, s[2] + Math.cos(a) * 2.4]; });
+    await teleport(page, front[0]!, 1, front[1]!);
+    await page.waitForTimeout(500);
+    expect(await page.textContent('#prompt')).toMatch(/ferry to the Skerries/);
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction(() => /The Skerries/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
+    const here = await state(page);
+    expect(here.pos.z).toBeGreaterThan(120);
+    await page.waitForFunction(() => (window as any).__onni.regions().regions.find((r: { id: string }) => r.id === 'skerries').state === 'loaded', undefined, { timeout: 20_000 });
+    await page.waitForTimeout(800);
+    await snap(page, '210-skerries-landing');
+    await teleport(page, 0, 1, 215);
+    await page.waitForTimeout(800);
+    await snap(page, '211-skerries-chapel');
+    expect(errors).toEqual([]);
+  }, 120_000);
+});
+
+describe('R3 Fell Valley: the lift and the high farm', () => {
+  const save = {
+    version: 6, name: 'Onni', rank: 5, rankTest: false, warmth: 0, coins: 0, friendship: {},
+    cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] },
+    quests: { done: ['hilda_1', 'hilda_2', 'hilda_3', 'hilda_4', 'torsti_1', 'torsti_2', 'torsti_3', 'torsti_4', 'ilse_3'] }, letters: [],
+    town: { restored: ['coast_road', 'fog_light', 'ferry_line', 'pass_road'], day: 6, lateMail: [] }, stats: { days: 6, deliveries: 0, stars: 0 },
+  };
+
+  it('the lift prompt at the village station, a ride up, and the valley streaming in', async () => {
+    const { page, errors } = await open(`${BASE}?seed=33&day=900&weather=clear&mode=endless`);
+    await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), save);
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => (window as any).__onni.view().plan.open)).toContain('fell');
+    const sk = async () => (await page.evaluate(() => (window as any).__onni.regions())).regions.find((r: { id: string }) => r.id === 'fell');
+    expect(await sk()).toBeDefined();
+    const front = await page.evaluate(() => { const s = (window as any).__onni.level.busStops.fell; const a = (s[3] * Math.PI) / 180; return [s[0] + Math.sin(a) * 2.4, s[2] + Math.cos(a) * 2.4]; });
+    await teleport(page, front[0]!, 1, front[1]!);
+    await page.waitForTimeout(500);
+    expect(await page.textContent('#prompt')).toMatch(/Ride the lift up to the high farm/);
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction(() => /high farm/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
+    const here = await state(page);
+    expect(here.pos.x).toBeGreaterThan(270);
+    await page.waitForFunction(() => (window as any).__onni.regions().regions.find((r: { id: string }) => r.id === 'fell').state === 'loaded', undefined, { timeout: 20_000 });
+    await page.waitForTimeout(800);
+    await snap(page, '212-fell-farm');
+    await teleport(page, 150, 1, 8);
+    await page.waitForTimeout(800);
+    await snap(page, '213-fell-village');
+    expect(errors).toEqual([]);
+  }, 120_000);
 });
 
 describe('M15 streamed regions: the coast road to Fog Point', () => {
@@ -1794,7 +1871,7 @@ describe('Graphics PR 5: Stamp art', () => {
       sprite: Boolean(document.getElementById('g-tailwind')),
       size: (() => { const s = document.querySelector('[data-stamp="tailwind"] svg')!.getBoundingClientRect(); return [Math.round(s.width), Math.round(s.height)]; })(),
     }));
-    expect(g.figs).toBe(203);
+    expect(g.figs).toBe(215);
     expect(g.sprite).toBe(true);
     expect(g.size).toEqual([96, 115]);
     await snap(page, '43-stamp-gallery');

@@ -2,7 +2,7 @@ import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPet
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
 import type { ViewParcel } from '../sim/view';
-import type { QuestRecord } from '../sim/quests';
+import { getQuestDef, type QuestRecord } from '../sim/quests';
 import { nextChapter, storyChapters } from '../sim/favours';
 import type { BondRecord, DeliveryRecord } from '../sim/world';
 import { finalScore, nearMiss, postStampsFor, postStampsSplit, type RunState } from '../sim/round';
@@ -69,6 +69,18 @@ export const PROJECTS: readonly Project[] = [
   {
     id: 'fog_light', name: 'Fog Point light', cost: 60, district: 'Fog Point', rank: 4, needs: 'coast_road',
     blurb: 'Relight the old light on its rock: Torsti moves back in, sea fog lifts sooner everywhere, and he needs lamp oil from town.',
+  },
+  // R2: the Skerries, reached by ferry from the Island.
+  {
+    id: 'ferry_line', name: 'The Skerries ferry line', cost: 150, district: 'the Island', rank: 5, route: true, needs: 'fog_light',
+    after: { quest: 'torsti_4', hint: "Torsti's story ends with a letter from the Skerries: finish it first." },
+    blurb: "Put a ferry back on the strait to the Skerries, where Ragnar crossed on the ice. Six islanders, their mail, the lamp keeper and Ragnar's last mark, and a ferry from the Island's south shore.",
+  },
+  // R3: Fell Valley, the high valley behind the Hill.
+  {
+    id: 'pass_road', name: 'The pass road', cost: 200, district: 'the Hill', rank: 4, route: true, needs: 'ferry_line',
+    after: { quest: 'ilse_3', hint: "Ragnar's last mark on the Skerries points up the fell: finish Ilse's story first." },
+    blurb: "Clear the old mail road over the pass behind the Hill. A high valley opens: six folk, a sawmill, a dairy and a frozen tarn, a lift that runs between the village and the high farm, and the end of Ragnar's trail. Deep cold up there: hot and cold mail drift twice as fast.",
   },
 ];
 
@@ -430,6 +442,7 @@ export function applyDay(
     s.coins += q.coins;
     if (!s.quests.done.includes(q.questId)) s.quests.done.push(q.questId);
     if (q.letter && !s.letters.includes(q.letter)) s.letters.push(q.letter);
+    for (const id of getQuestDef(q.questId)?.reward.stamps ?? []) if (!s.meta.stampsUnlocked.includes(id)) s.meta.stampsUnlocked.push(id); // R2: a story's Stamps
   }
   const hearts = heartsGained(s, before);
   let rankedUp: number | null = null;

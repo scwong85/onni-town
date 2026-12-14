@@ -16,6 +16,10 @@ export type RegionState = 'silhouette' | 'loading' | 'loaded';
 /** Each region's extra kit of models, fetched on demand (code-split by Vite). */
 const KITS: Record<string, () => Promise<{ default: string }>> = {
   fogpoint: () => import('../assets/models/fogpoint.glb?url'),
+  // R2: the Skerries reuse Fog Point's fishing kit (smokehouse, net loft, chapel, boats, racks); no model of its own yet.
+  skerries: () => import('../assets/models/fogpoint.glb?url'),
+  // R3: Fell Valley too (houses and the net loft as the sawmill); its own timber kit is a Blender job for later.
+  fell: () => import('../assets/models/fogpoint.glb?url'),
 };
 
 const TILE = 32;
