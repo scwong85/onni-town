@@ -1,7 +1,9 @@
 import { TICK_DT } from '../sim/constants';
 import type { DayPlan } from '../sim/dayplan';
 import type { InputFrame } from '../sim/input';
-import { MAX_RANK } from '../sim/stamps';
+import { getStampDef, MAX_RANK } from '../sim/stamps';
+import { simStamps } from '../sim/free';
+import { courierDefs } from '../sim/round';
 import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
 import { getGear, heartStampsOf, isPetKind } from '../sim/content';
@@ -123,7 +125,11 @@ export class HostSession implements Session {
       this.profilesById.set(id, prof);
       // Cosmetics and gear work at once; rank and Stamps apply from the next day (setCourier runs again then).
       const pl = this.world.state.players[id];
-      if (pl) { pl.look = { ...(prof.look ?? {}) }; setCourier(this.world, id, { gear: prof.gear ?? [] }); if (this.started) syncPets(this.world, id, (prof.pets ?? []).filter(isPetKind)); }
+      if (pl) { pl.look = { ...(prof.look ?? {}) }; {
+        const info = courierInfo(prof);
+        // Mid-day only gear and pets change (the book in play keeps its in-day picks); between days the whole profile applies.
+        setCourier(this.world, id, this.started ? { gear: prof.gear ?? [], ...(info.free !== undefined ? { free: info.free } : {}) } : info);
+      } if (this.started) syncPets(this.world, id, (prof.pets ?? []).filter(isPetKind)); }
       this.sendAll({ t: 'roster', roster: [...this.roster] });
       return;
     }
@@ -254,6 +260,12 @@ const heartsMap = (x: unknown): Record<string, number> => {
   }
   return out;
 };
+/** A guest's free-play book: only real couriers and Stamps free play may offer, within a sane size. */
+const sanitizeFree = (f: NonNullable<Profile['free']>): NonNullable<Profile['free']> => ({
+  couriers: [...new Set(strList(f.couriers, 8).filter((c) => courierDefs.some((d) => d.id === c)))],
+  stamps: strList(f.stamps, 80).filter((id) => { try { const d = getStampDef(id); return !d.innate && !d.skill && !d.keepsake && d.rarity !== 'legendary'; } catch { return false; } }),
+  pages: Math.max(0, Math.min(400, Math.round(Number(f.pages) || 0))),
+});
 const sanitize = (p: Partial<Profile> | undefined): Profile => {
   const look: Record<string, string> = {};
   if (p?.look && typeof p.look === 'object') {
@@ -264,6 +276,7 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
     rankTest: Boolean(p?.rankTest), look, unlocks: strList(p?.unlocks, 64), hearts: heartsMap(p?.hearts),
     gear: strList(p?.gear, 16).filter((g) => getGear(g)), pets: [...new Set(strList(p?.pets, 8).filter(isPetKind))],
     questsDone: strList(p?.questsDone, 128).filter((q) => getQuestDef(q)),
+    ...(p?.free && typeof p.free === 'object' ? { free: sanitizeFree(p.free) } : {}),
   };
 };
 
@@ -271,5 +284,6 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
 const courierInfo = (p: Profile | undefined): CourierInfo =>
   p ? {
     rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []), hearts: p.hearts ?? {}, gear: p.gear ?? [], questsDone: p.questsDone ?? [],
-    ...(p.round ? { courier: p.round.courier, stamps: p.round.stamps, skills: p.round.skills, snacks: p.round.snacks ?? [] } : { courier: '' }),
+    ...(p.round ? { courier: p.round.courier, stamps: p.round.stamps, skills: p.round.skills, snacks: p.round.snacks ?? [] }
+      : p.free ? { courier: '', stamps: simStamps(p.free), free: { couriers: p.free.couriers, pages: p.free.pages } } : { courier: '' }),
   } : {};

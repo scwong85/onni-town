@@ -503,6 +503,24 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span, body.r
 .sold-mark { position:absolute; left:50%; top:38%; transform:translate(-50%,-50%) rotate(-16deg); font:700 22px var(--display); letter-spacing:.12em; color:#c23b57; border:3px double #c23b57; border-radius:8px; padding:2px 10px; background:#fffaf2cc; pointer-events:none; }
 .stamp.sold > :not(.sold-mark) { opacity:.45; }
 .price-tag:not(:disabled) { position:relative; padding-left:16px; border-radius:6px 10px 10px 6px; } .price-tag:not(:disabled)::before { content:''; position:absolute; left:6px; top:50%; width:5px; height:5px; margin-top:-2.5px; border-radius:50%; background:var(--paper); }
+
+/* F2: the evening is a full page: a sticky header and a grid of panels. */
+.evening-page { display:block !important; padding:0 0 24px; background:linear-gradient(#cfe6f5,#e9f3df); }
+.evening-page .eve-top { position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; padding:10px calc(16px + var(--sl)) 10px; background:rgba(255,250,242,.96); box-shadow:0 2px 10px rgba(51,65,92,.18); }
+.evening-page .eve-top h2 { margin:0; font-size:22px; flex:1 1 220px; }
+.evening-page .eve-pills { display:flex; flex-wrap:wrap; gap:6px; }
+.evening-page .eve-status { margin:6px 16px 0; }
+.evening-page .eve-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:14px; padding:12px calc(14px + var(--sl)) 0; align-items:start; }
+.evening-page .eve-panel { max-width:none; width:auto; margin:0; text-align:left; }
+.evening-page .eve-panel h3 { margin-top:0; } .evening-page .eve-panel h4 { margin:10px 0 4px; }
+.evening-page .book-list, .evening-page .hire-list { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+.evening-page .hire { background:var(--paper); border-radius:12px; padding:8px 10px; box-shadow:0 2px 8px rgba(51,65,92,.14); }
+.evening-page .hire p { margin:4px 0; }
+.evening-page .pip { display:inline-block; width:14px; height:18px; margin:0 2px 3px 0; border:2px dashed var(--line); border-radius:3px; }
+.evening-page .pip.full { border-style:solid; border-color:var(--accent); background:#fff; } .evening-page .pip.over { border-color:var(--bad,#d9506a); }
+.evening-page .bcard { display:flex; gap:8px; background:var(--paper); border-radius:12px; padding:8px; box-shadow:0 2px 8px rgba(51,65,92,.14); }
+.evening-page .bcard .art-btn { cursor:pointer; flex:none; }
+
 .page-slots { display:flex; flex-wrap:wrap; gap:3px; margin:2px 0 8px; } .page-slots .slot { width:24px; height:28px; border:2px dashed var(--line); border-radius:4px; display:inline-flex; align-items:center; justify-content:center; }
 .page-slots .slot.full { border-style:solid; border-color:var(--accent); background:#fff; cursor:pointer; }
 .round-end { max-width:560px; } .end-banner { margin:0 0 10px; padding:14px 16px 8px; border-radius:12px; background:linear-gradient(135deg, #ffe6b0, #ffd18a); }

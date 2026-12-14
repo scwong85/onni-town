@@ -1,5 +1,10 @@
 import { bindTryOn, bindWardrobe, clothesHtml, gearHtml, liveStage, petsHtml, type WardrobeTab } from './wardrobe';
 import { keepFocus, leave } from './feel';
+import { stampSvg } from './stampart';
+import { bindingPriceFree, courierPriceFree, FREE, freePages, hireable, pagesUsed } from '../sim/free';
+import { courierTheme } from '../sim/round';
+import { getStampDef, pageCost, stampDefs } from '../sim/stamps';
+import { buyBindingFree, dropFreeStamp, hireCourier } from '../save/save';
 import { COSMETIC_SLOTS, cosmeticDefs, getNpcDef, petDefs, type CosmeticSlot, type Look } from '../sim/content';
 import { dayRating, EVENT_INFO, WEATHER_INFO, type DayEvent, type Weather } from '../sim/dayplan';
 import { getLetter, getQuestDef } from '../sim/quests';
@@ -214,27 +219,60 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
     // UX PR 5: the wardrobe in tabs: clothes you own, pets (who comes along, and their coats), gear.
     const wardrobe = wrTab === 'clothes' ? clothesHtml(save, { mode: 'evening' }) : wrTab === 'pets' ? petsHtml(save) : gearHtml(save);
     const tabs = (['clothes', 'pets', 'gear'] as const).map((t) => `<button class="btn small${wrTab === t ? ' on' : ''}" id="wr-tab-${t}" role="tab" aria-selected="${wrTab === t}">${t === 'clothes' ? 'Clothes' : t === 'pets' ? 'Pets' : 'Gear'}</button>`).join('');
-    root.innerHTML = `<div class="card wide">
-      <h2>Evening at the post office</h2>
-      <div class="row"><span>Earned today</span><b>${sm.warmth} Warmth · ${sm.coins} Coins</b></div>
-      <div class="row"><span>Your purse</span><b id="eve-purse">${save.warmth} Warmth · ${save.coins} Coins</b></div>
-      ${questRows ? `<h3>Quests</h3>${questRows}` : ''}
-      ${heartRows ? `<h3>Friendships</h3>${heartRows}` : ''}
-      <h3>Courier rank: <span id="eve-rank">${RANK_NAMES[save.rank]}</span></h3>
-      ${rankBlock}
-      <h3>Town restoration</h3>
-      ${o.host ? '' : '<p class="muted">The town belongs to the host\'s save; restore places in your own games.</p>'}
-      ${board}
-      <h3>Wardrobe <span class="muted">(shops are in town)</span></h3>
-      <div class="wr-tabs" role="tablist">${tabs}</div>
-      ${wrTab === 'clothes' && ls ? `<div class="wr-stage"><div class="wr-who"><span id="wr-live-slot"></span><div><b>Your look</b><small class="muted" id="wr-trying">${idle}</small></div></div></div>` : ''}
-      <div class="wr wr-evening">${wardrobe}</div>
-      <p class="muted" id="eve-status">${status}</p>
-      ${o.nextLabel ? `<button class="btn" id="next-day">${o.nextLabel}</button>` : ''}
-    </div>`;
+    // F2: free play's persistent Stamp book and the couriers to hire.
+    const fr = save.free;
+    const used = pagesUsed(fr), pages = freePages(fr);
+    const pips = Array.from({ length: Math.max(pages, used) }, (_, i) => `<i class="pip${i < used ? ' full' : ''}${i >= pages ? ' over' : ''}"></i>`).join('');
+    const bookCards = [...new Set(fr.stamps)].map((id) => {
+      const n = fr.stamps.filter((x) => x === id).length, d = getStampDef(id);
+      return `<div class="bcard ${d.rarity}${d.courier ? ' own' : ''}"><span class="art-btn" data-stamp="${id}">${stampSvg(id, 56)}</span>
+        <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b>${n > 1 ? ` <span class="bc-n">×${n}</span>` : ''}</div>
+        <div class="bc-meta muted">${d.courier ? `${esc(courierTheme(d.courier).name)}'s · ` : ''}${d.rarity} · ${pageCost(id)} page${pageCost(id) === 1 ? '' : 's'}</div>
+        <div class="bc-blurb">${esc(d.blurb)}</div>
+        <button class="btn tiny" data-drop="${id}">Take out (free)</button></div></div>`;
+    }).join('');
+    const kits = fr.couriers.map((c) => `<span class="pill">${esc(courierTheme(c).icon)} ${esc(courierTheme(c).name)}</span>`).join(' ');
+    const hire = hireable(fr).map((id) => {
+      const c = courierTheme(id);
+      const price = courierPriceFree(fr);
+      const own = stampDefs.filter((d) => d.courier === id && !d.innate && !d.skill && !d.keepsake && d.rarity !== 'legendary' && d.freePlay !== false).length;
+      return `<div class="hire" id="hire-card-${id}"><b>${esc(c.icon)} ${esc(c.name)}</b> <span class="muted">${esc(c.title)}</span>
+        <p class="muted">${esc(c.signature)}</p><p class="muted">Opens ${own} Stamps for your book.</p>
+        <button class="btn small" id="hire-${id}" ${save.coins < price ? 'disabled' : ''}>Hire · ${price} 🪙</button></div>`;
+    }).join('');
+    root.className = 'ui screen evening-page';
+    root.innerHTML = `<div class="eve-top"><h2>Evening at the post office</h2>
+        <div class="eve-pills"><span class="pill" id="eve-purse">${save.warmth} Warmth · ${save.coins} Coins</span><span class="pill">Earned today: ${sm.warmth} Warmth · ${sm.coins} Coins</span></div>
+        ${o.nextLabel ? `<button class="btn" id="next-day">${o.nextLabel}</button>` : ''}</div>
+      <p class="muted eve-status" id="eve-status">${status}</p>
+      <div class="eve-grid">
+      <section class="card eve-panel"><h3>Your day</h3>
+        ${questRows ? `<h4>Quests</h4>${questRows}` : ''}
+        ${heartRows ? `<h4>Friendships</h4>${heartRows}` : '<p class="muted">No new friendships today.</p>'}
+        <h4>Courier rank: <span id="eve-rank">${RANK_NAMES[save.rank]}</span></h4>${rankBlock}</section>
+      <section class="card eve-panel" id="eve-book"><h3>Stamp book <span class="muted">(${used} of ${pages} pages)</span></h3>
+        <div class="page-slots" id="free-pips">${pips}</div>
+        <p class="muted">A new page every ${FREE.deliveriesPerPage} deliveries (${fr.delivered} so far), plus Bookbindings. Stamps from different couriers stack with no limit; the pages are the limit.</p>
+        <button class="btn small" id="bind-free" ${save.coins < bindingPriceFree(fr) ? 'disabled' : ''}>Bookbinding +${FREE.binding} pages · ${bindingPriceFree(fr)} 🪙</button>
+        <div class="book-list">${bookCards || '<p class="muted">Empty. A Stamp choice comes every 3rd delivery.</p>'}</div></section>
+      <section class="card eve-panel" id="eve-couriers"><h3>Couriers</h3>
+        <p class="muted">Hire a courier to bring their kit verb and open their Stamps. Each costs more than the last. You are yourself: no subclasses, but every Stamp you hold works.</p>
+        <p>${kits || '<span class="muted">None hired yet.</span>'}</p>
+        <div class="hire-list">${hire || '<p class="muted">Everyone is hired.</p>'}</div></section>
+      <section class="card eve-panel"><h3>Town restoration</h3>
+        ${o.host ? '' : '<p class="muted">The town belongs to the host\'s save; restore places in your own games.</p>'}
+        ${board}</section>
+      <section class="card eve-panel"><h3>Wardrobe <span class="muted">(shops are in town)</span></h3>
+        <div class="wr-tabs" role="tablist">${tabs}</div>
+        ${wrTab === 'clothes' && ls ? `<div class="wr-stage"><div class="wr-who"><span id="wr-live-slot"></span><div><b>Your look</b><small class="muted" id="wr-trying">${idle}</small></div></div></div>` : ''}
+        <div class="wr wr-evening">${wardrobe}</div></section>
+      </div>`;
+    root.querySelector('#bind-free')?.addEventListener('click', keepFocus(() => { const n = buyBindingFree(save); if (n) { save = n; o.onChange(n); render(); } }));
+    for (const id of hireable(save.free)) root.querySelector(`#hire-${id}`)?.addEventListener('click', keepFocus(() => { const n = hireCourier(save, id); if (n) { save = n; o.onChange(n); render(); } }));
+    root.querySelectorAll<HTMLElement>('[data-drop]').forEach((b) => b.addEventListener('click', keepFocus(() => { const n = dropFreeStamp(save, b.dataset.drop!); if (n) { save = n; o.onChange(n); render(); } })));
     root.querySelector('#rank-btn')?.addEventListener('click', keepFocus(() => { const s = buyRankTest(save); if (s) { save = s; o.onChange(s); render(); } }));
     for (const p of PROJECTS) root.querySelector(`#restore-${p.id}`)?.addEventListener('click', keepFocus(() => { const s = restore(save, p.id); if (s) { save = s; o.onChange(s); render(); } }));
-    const apply = (s: PlayerSave | null) => { if (s) { save = s; o.onChange(s); const top = root.querySelector('.card')?.scrollTop ?? 0; render(); const c = root.querySelector('.card'); if (c) c.scrollTop = top; } };
+    const apply = (s: PlayerSave | null) => { if (s) { save = s; o.onChange(s); const top = root.scrollTop; render(); root.scrollTop = top; } };
     bindWardrobe(root, save, { mode: 'evening' }, apply);
     const slot = root.querySelector('#wr-live-slot');
     if (slot && ls) { slot.replaceWith(ls.canvas); dress(null, ''); bindTryOn(root, save, undefined, dress); }

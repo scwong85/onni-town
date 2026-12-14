@@ -21,7 +21,8 @@ import {
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
 import { createPlayer, MOVEMENT, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
-import { hashSeed } from './stamps';
+import { hashSeed, stampDefs } from './stamps';
+import { applyPick, fitsBook, inFreePool, resolvePick } from './free';
 import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
@@ -84,7 +85,7 @@ export type WorldEvent =
   | { tick: number; type: 'sunset' }
   | { tick: number; type: 'shared'; stampId: string }
   | { tick: number; type: 'draft'; playerId: number; round: number; offers: string[] }
-  | { tick: number; type: 'stamp'; playerId: number; stampId: string }
+  | { tick: number; type: 'stamp'; playerId: number; stampId: string; /** F2: the copy this Stamp+ replaces (an upgrade). */ replaces?: string }
   /** A Stamp offer passed up for a few coins (M17 rounds). */
   | { tick: number; type: 'skip'; playerId: number; coins: number }
   | { tick: number; type: 'gull'; parcelUid: number }
@@ -525,7 +526,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (choosing) chooseReply(world, p, picked);
       else pickStamp(s, p, picked);
     }
-    if (playing && skip && !choosing && p.courier && p.drafts.length) {
+    if (playing && skip && !choosing && (p.courier || p.free) && p.drafts.length) {
       // M23: "Not now" on a subclass offer pays nothing.
       const coins = isSubclassOffer(p.drafts.shift()!) ? 0 : SKIP_COINS;
       s.events.push({ tick: s.tick, type: 'skip', playerId: p.id, coins });
@@ -2668,6 +2669,17 @@ function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | '
     s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round, offers });
     return;
   }
+  // F2 free play: the hired couriers' Stamps and the general ones that fit the book's pages.
+  if (p.free) {
+    const pool = stampDefs.filter((d) => inFreePool(d, p.free!.couriers, p.heartStamps, p.perks) && fitsBook(p.stamps, p.free!.pages, d.id));
+    const rareBoost = rare === true || p.lucky ? 3 : 1;
+    p.lucky = false;
+    const offers = drawStamps(mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0xf2ee)), pool, 3, rareBoost);
+    if (!offers.length) return;
+    p.drafts.push({ round, offers });
+    s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round, offers });
+    return;
+  }
   // The lucky postbox (M17b) makes the next ordinary offer all rares (a gold seal's offer is already).
   let allRare = rare === true;
   if (!rare && p.lucky && p.courier) { allRare = true; p.lucky = false; }
@@ -2697,7 +2709,7 @@ function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | '
 export function openDraftRound(world: World): void {
   const s = world.state;
   const round = s.draftRound++;
-  const shared = s.plan.round ? null : sharedOffer(s.plan.seed, round, [...s.shared, ...s.players.flatMap((p) => p.stamps)]);
+  const shared = s.plan.round || s.players.some((q) => q.active && q.free) ? null : sharedOffer(s.plan.seed, round, [...s.shared, ...s.players.flatMap((p) => p.stamps)]);
   if (shared) {
     s.shared.push(shared);
     s.events.push({ tick: s.tick, type: 'shared', stampId: shared });
@@ -2714,6 +2726,15 @@ function pickStamp(s: WorldState, p: PlayerState, index: number): void {
   if (!d || index >= d.offers.length) return;
   const id = d.offers[index]!;
   p.drafts.shift();
+  if (p.free) {
+    // F2: a new Stamp joins the book; a copy upgrades to its Stamp+; what cannot upgrade pays coins.
+    const r = resolvePick(p.stamps, id);
+    if (r.kind === 'payout') { s.events.push({ tick: s.tick, type: 'skip', playerId: p.id, coins: r.coins }); return; }
+    p.stamps = applyPick(p.stamps, r);
+    refreshPerks(s, p);
+    s.events.push({ tick: s.tick, type: 'stamp', playerId: p.id, stampId: r.kind === 'upgrade' ? r.to : id, ...(r.kind === 'upgrade' ? { replaces: r.from } : {}) });
+    return;
+  }
   if (p.courier || (!p.stamps.includes(id) && !s.shared.includes(id))) p.stamps.push(id);
   refreshPerks(s, p);
   s.events.push({ tick: s.tick, type: 'stamp', playerId: p.id, stampId: id });
@@ -2826,6 +2847,8 @@ export interface CourierInfo {
   courier?: string; stamps?: readonly string[]; skills?: readonly string[];
   /** M17b: Snacks in the pockets at dawn. */
   snacks?: readonly string[];
+  /** F2 free play: the persistent book's hired couriers and pages (`stamps` then holds their kit and the book). */
+  free?: { couriers: readonly string[]; pages: number } | null;
 }
 
 function applyRound(p: PlayerState, info: CourierInfo): void {
@@ -2833,6 +2856,7 @@ function applyRound(p: PlayerState, info: CourierInfo): void {
   if (info.stamps) p.stamps = [...info.stamps];
   if (info.skills) p.skills = [...info.skills];
   if (info.snacks) p.snacks = info.snacks.filter((x) => getSnack(x)).slice(0, POCKETS);
+  if (info.free !== undefined) p.free = info.free ? { couriers: [...info.free.couriers], pages: info.free.pages } : undefined;
 }
 
 /** Change a courier's rank (from their save) before the day starts. */

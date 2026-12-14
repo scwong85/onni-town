@@ -10,6 +10,7 @@ import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { showAlbum } from './ui/album';
+import { freePages } from './sim/free';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
@@ -96,8 +97,10 @@ async function boot() {
       round: { courier: s.run?.courier ?? 'ronja', stamps: [...(s.run?.stamps ?? [])], skills: [...(s.run?.skills ?? [])], snacks: [...(s.run?.snacks ?? [])] },
     }
     : {
-      rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), hearts: heartsOf(s), gear: [...s.gear], pets: petsOf(s),
+      // F2: free play keeps a persistent book; Stamps that stories unlocked join the pool like a round's.
+      rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: [...unlocksOf(s), ...s.meta.stampsUnlocked.map((id) => `stamp:${id}`)], hearts: heartsOf(s), gear: [...s.gear], pets: petsOf(s),
       questsDone: [...s.quests.done],
+      free: { couriers: [...s.free.couriers], stamps: [...s.free.stamps], pages: freePages(s.free) },
     });
   const seedFor = (dayNumber: number) => (dayNumber === save.town.day + 1 && params.get('seed') ? baseSeed : hashSeed(baseSeed, dayNumber));
 
@@ -360,7 +363,17 @@ async function boot() {
   };
   const onEvent = (e: WorldEvent, state: ViewState) => {
     if (e.type === 'goldenHour') { chime(); hud.showGoldenBanner(); music.setGolden(true); window.setTimeout(() => tips.show('golden'), 4800); }
-    else if (e.type === 'stamp' && e.playerId === session.localId) hud.flyPick(e.stampId);
+    else if (e.type === 'stamp' && e.playerId === session.localId) {
+      hud.flyPick(e.stampId);
+      // F2: a free-play pick goes into the saved book (an upgrade swaps the copy it replaces).
+      if (!roundMode && !fixed && save.free) {
+        const stamps = [...save.free.stamps];
+        const at = e.replaces ? stamps.indexOf(e.replaces) : -1;
+        if (at >= 0) stamps.splice(at, 1, e.stampId); else stamps.push(e.stampId);
+        persist({ ...save, free: { ...save.free, stamps } });
+      }
+    }
+    else if (e.type === 'skip' && e.playerId === session.localId && !roundMode && !fixed) extraToday += e.coins; // F2: a skipped or duplicate Stamp pays at once
     else if (e.type === 'pickup') { pickupBlip(); if (e.playerId === session.localId) buzz('pickup'); }
     else if (e.type === 'drop' || e.type === 'throw') dropBlip();
     else if ((e.type === 'scatter' || e.type === 'smash') && e.playerId === session.localId) buzz('drop');
@@ -384,8 +397,8 @@ async function boot() {
   let summary: DaySummary | null = null;
   // F2: free-play tips are spendable the moment they are earned. Opening a shop banks today's tips into the save
   // (`banked` is how much of today's earnings is already in `save.coins`); the evening adds only the rest.
-  let banked = 0;
-  const earnedToday = (state: ViewState) => state.deliveries.reduce((a, d) => a + d.tip, 0)
+  let banked = 0, extraToday = 0;
+  const earnedToday = (state: ViewState) => extraToday + state.deliveries.reduce((a, d) => a + d.tip, 0)
     + state.quests.records.filter((r) => r.playerId === session.localId).reduce((a, r) => a + r.coins, 0);
   const bankTips = (state: ViewState) => {
     const more = earnedToday(state) - banked;
@@ -407,8 +420,9 @@ async function boot() {
     saved = true;
     const r = applyDay(save, state, session.localId, Boolean(host));
     summary = r.summary;
-    r.save.coins -= banked; // already in the save from the shop visits
-    banked = 0;
+    r.save.coins += extraToday - banked; // skips and payouts count; tips banked at a shop are already in
+    r.save.free.delivered += state.deliveries.filter((d) => d.playerId === session.localId).length;
+    banked = 0; extraToday = 0;
     persist(r.save);
   };
   const resetDay = () => {
