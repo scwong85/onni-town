@@ -447,6 +447,7 @@ async function boot() {
     try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({
       save, onNew: newRunScreen, onSettings: settings.toggle,
+      onFree: () => { location.href = `${menuUrl()}?mode=endless`; },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
       onAlbum: (tab) => {
         let shots: Record<string, string> = {}, portraits: Record<string, string> = {};

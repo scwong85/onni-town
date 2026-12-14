@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-14 — Free play on the title page
+- A **Free play** button on the title page opens the endless day in the open town (no rounds), with the **Invite friends** button for co-op. Same save, so rank and restoration projects carry over.
+
 ## 2026-12-14 — Fix: settings with a controller on the title page
 - Settings opened over the title page (or any full screen) could not be focused with a controller, because the screen behind took the pad first. Settings now takes the pad ahead of the screens it draws over. Covered by an e2e test.
 
