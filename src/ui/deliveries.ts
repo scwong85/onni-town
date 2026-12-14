@@ -40,6 +40,9 @@ export function myParcels(state: ViewState, localId: number): ViewParcel[] {
 export class DeliveryList {
   private root = document.createElement('div');
   private edges = document.createElement('div');
+  /** The big "Deliver to" banner (top centre): who the followed parcel is for, which way, how far. */
+  private objective = document.createElement('div');
+  private objLast = '';
   private arrows: HTMLElement[] = [];
   private last = '';
   /** The drawer's shape (rows, order, buttons): while it holds, rows are patched in place so a tap never lands on a replaced row. */
@@ -57,7 +60,10 @@ export class DeliveryList {
   constructor() {
     this.root.id = 'deliveries';
     this.edges.id = 'edge-arrows';
-    document.body.append(this.root, this.edges);
+    this.objective.id = 'objective';
+    this.objective.className = 'ui';
+    document.body.append(this.root, this.edges, this.objective);
+    this.objective.addEventListener('pointerdown', (e) => { e.preventDefault(); this.cycle(); });
     // A finger on the open drawer keeps it open (it closes itself after OPEN_MS untouched).
     this.root.addEventListener('pointerdown', () => { if (this.open) this.openUntil = performance.now() + DeliveryList.OPEN_MS; });
     // ✕ on a row: give that parcel back to its sender (play test after M15).
@@ -95,6 +101,20 @@ export class DeliveryList {
     this.last = '';
   }
 
+  private setObjective(html: string, near: boolean, urgent: boolean): void {
+    // Patch only the arrow's rotation each frame when the words are unchanged, so a tap is never swallowed by a rebuild.
+    const words = html.replace(/rotate\([^)]*\)/, '').replace(/>(\d+ m|here!)</, '><');
+    if (words !== this.objLast) { this.objective.innerHTML = html; this.objLast = words; }
+    else {
+      const a = this.objective.querySelector<HTMLElement>('.ob-arrow'), d = this.objective.querySelector<HTMLElement>('.ob-dir b');
+      const m = /rotate\([^)]*\)/.exec(html)?.[0], t = />(\d+ m|here!)</.exec(html)?.[1];
+      if (a && m) a.style.transform = m; if (d && t) d.textContent = t;
+    }
+    this.objective.classList.toggle('near', near);
+    this.objective.classList.toggle('urgent', urgent);
+    this.objective.style.display = 'flex';
+  }
+
   get followed(): number | null { return this.followUid; }
 
   update(state: ViewState, localId: number, project: Project, w: number, h: number, device: Device = 'keyboard'): void {
@@ -106,6 +126,7 @@ export class DeliveryList {
     const me = state.players.find((p) => p.id === localId);
     if (!mine.length || !me) {
       if (this.open) this.setOpen(false);
+      this.objective.style.display = 'none'; this.objLast = '';
       if (this.last !== '') { this.root.style.display = 'none'; this.edges.innerHTML = ''; this.arrows = []; this.last = ''; }
       return;
     }
@@ -136,6 +157,13 @@ export class DeliveryList {
       if (s.behind) { dx = -dx; dy = -dy; }
       const angle = Math.atan2(dx, -dy);
       const strong = q.uid === this.followUid;
+      if (strong) {
+        const near = dist < 4;
+        const sub = riddle ? 'Chat with townsfolk to find out' : near ? `${device === 'touch' ? 'tap the hand button' : 'press interact'} to hand it over` : `${doing}${due !== undefined ? ' · ' + dueWords(due - f) : ''}`;
+        const more = mine.length > 1 ? ` <span class="ob-more">+${mine.length - 1} more</span>` : '';
+        const html = `<span class="ob-ico">${ICON[where]}</span><span class="ob-main"><span class="ob-top">${riddle ? 'Find out who this is for' : 'Deliver to'}${more}</span><b class="ob-name">${riddle ? `<i>${riddle}</i>` : to.name}</b><span class="ob-sub">${sub}</span></span>${riddle ? '' : `<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(dist) + ' m'}</b></span>`}`;
+        this.setObjective(html, near, due !== undefined && due - f < 0.05);
+      }
       if (strong) {
         const late = due !== undefined && due - f < 0.05;
         chip = `<span class="${late ? 'due' : ''}">${riddle ? '? ask around' : `<b>${to.name}</b> <i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i> ${Math.round(dist)} m`}</span>`;

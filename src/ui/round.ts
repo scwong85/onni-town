@@ -78,6 +78,8 @@ export interface TitleOptions {
   onNew: () => void;
   onWardrobe: () => void;
   onSettings: () => void;
+  /** Onboarding: the How to play guide. */
+  onHelp?: () => void;
   /** Graphics PR 9: the Stamp album; M21: the whole Album. */
   /** The Album; A5's Commissions button opens it on the board. */
   onAlbum?: (tab?: AlbumTab) => void;
@@ -114,6 +116,7 @@ export function showTitle(o: TitleOptions): Closable {
     <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run</button>
     <button class="btn small" id="wardrobe-btn">Wardrobe <span class="muted">(${s.meta.postStamps} post stamps)</span></button>
     ${o.onAlbum ? `<button class="btn small secondary" id="album-btn">Album</button><button class="btn small secondary" id="board-btn">Commissions <span class="muted">(${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length})</span></button>` : ''}
+    ${o.onHelp ? '<button class="btn small secondary" id="title-help">How to play</button>' : ''}
     <button class="btn small secondary" id="title-settings">Settings</button>
     </nav>
     ${best ? `<p class="muted" id="title-best">${courierDefs.filter((c) => s.meta.couriers[c.id]).map((c) => { const b = s.meta.couriers[c.id]!; const t = masterTitle(c.id, b.ascension); return `<span class="best-line">${c.icon} ${esc(c.name)}${t ? `, <i class="master-title">${esc(t)}</i>` : ''} · A${b.ascension} · best ${b.bestScore} · ${b.wins} of ${b.rounds} won</span>`; }).join('<br>')}</p>` : ''}
@@ -122,6 +125,7 @@ export function showTitle(o: TitleOptions): Closable {
   on(root, '#new-run', o.onNew);
   on(root, '#wardrobe-btn', o.onWardrobe);
   on(root, '#title-settings', o.onSettings);
+  if (o.onHelp) on(root, '#title-help', o.onHelp);
   if (o.onAlbum) { const album = o.onAlbum; on(root, '#album-btn', () => album()); on(root, '#board-btn', () => album('commissions')); }
   root.classList.add('title-screen');
   return { close: () => leave(root) };
@@ -914,6 +918,7 @@ export class RoundBar {
     document.body.appendChild(this.el);
   }
   update(run: RunState | null, warmth: number, playing: boolean): void {
+    document.body.classList.toggle('has-bar', Boolean(run) && playing);
     if (!run || !playing) { this.el.style.display = 'none'; return; }
     const R = roundDay(run);
     const key = `${run.day}|${warmth}|${run.goodwill}`;

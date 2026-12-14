@@ -31,6 +31,9 @@ const PATHS = {
   brace: `<rect x="7" y="13" width="10" height="7" rx="1" fill="#c79a6a" stroke="${INK}"/><rect x="8" y="7" width="8" height="6" rx="1" fill="#d9b48a" stroke="${INK}"/><rect x="9" y="2.5" width="6" height="4.5" rx="1" fill="#e8c9a2" stroke="${INK}"/><path d="M3.5 6v12M20.5 6v12" stroke="#8a5a3c" stroke-width="2"/>`,
   board: `<rect x="3.5" y="4.5" width="17" height="15" rx="1.5" fill="#f6efe3" stroke="${INK}"/><circle cx="8" cy="10" r="2" fill="#c9932e" stroke="${INK}" stroke-width="1.2"/><circle cx="16" cy="14.5" r="2" fill="#c9932e" stroke="${INK}" stroke-width="1.2"/><path d="M9.6 11.2l4.8 2.2" stroke="${INK}" stroke-dasharray="1.6 1.4"/>`,
   weight: `<path d="M9 8a3 3 0 0 1 6 0" fill="none" stroke="${INK}"/><path d="M7 9h10l2.5 10.5h-15z" fill="#5f6b78" stroke="${INK}" stroke-linejoin="round"/><path d="M10 14h4" stroke="#dfe6ee" stroke-width="1.6"/>`,
+  sun: `<circle cx="12" cy="12" r="4.6" fill="#ffd34d" stroke="${INK}"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7" stroke="${INK}"/>`,
+  moon: `<path d="M17.5 14.5A7 7 0 0 1 9.5 6.5a7 7 0 1 0 8 8z" fill="#f3e6a8" stroke="${INK}" stroke-linejoin="round"/>`,
+  pin: `<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" fill="#e0607e" stroke="${INK}"/><circle cx="12" cy="10" r="2.4" fill="#fff" stroke="${INK}"/>`,
   close: `<path d="M6 6l12 12M18 6L6 18" stroke="currentColor"/>`,
 } as const;
 

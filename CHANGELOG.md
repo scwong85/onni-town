@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14 — Onboarding, a clearer "Deliver to" card and day clock
+- **Where to deliver is obvious now.** A big **Deliver to** card sits top centre (clear on phones too): the recipient's name, an arrow that turns with the camera, the distance (turns green and says *here!* when you are next to them) and what they are doing or when it is due. Tap or click it to switch parcel. The old list in the top right stays for the full picture.
+- **The day clock moved to the top centre and says what it is.** A wide track with the sun walking to sunset, the part of the day (*Morning, Midday, Afternoon, Golden hour*), minutes left, red marks for due times, and a pulse in the last stretch. On phones it is a slimmer version in the same place; toasts moved to the left so nothing overlaps.
+- **Onboarding, kept short.** First launch shows one small *Quick start* card (the five controls that matter, for keyboard, phone or controller, from your own bindings). Everything else is taught on the live screen: the first time it matters, a pulsing outline and a one-line tip point at the *Deliver to* card, the day clock, the coin counter (after a delivery), the Stamp book (subclass bonus: 3 / 5 / 7 Stamps, hybrids, converting), plus tips for the Stamp pick, the shop and golden hour. The 8-page guide (annotated screen, delivering, days, Stamps, subclasses) is still there under *More help*, the title's *How to play* and Settings → Game, but never opens by itself.
+- Words in `src/data/tutorial.json`; viewer in `src/ui/tutorial.ts`; remembered in the browser, not the save (no save change). Tests: `tests/onb-tutorial.test.ts` and an e2e block for desktop and phone.
+
 ## 2026-12-14 — Docs refresh, and CI skips Markdown-only changes
 - **CI:** a change that touches only `*.md` files no longer runs the checks, build or deploy (`paths-ignore` in `deploy.yml`). Any other file in the change runs everything.
 - **Docs:** README, DESIGN, HELP and CLAUDE.md now describe the game as it is (one bridge, instant travel, Chinatown, shops, music, Quit to title, `?mode=endless`) and point to the F1 plan for free play and co-op.
