@@ -1,6 +1,6 @@
 # R3: Fell Valley (plan for review)
 
-> **Status: plan only. Nothing is built until this is agreed.** Written 13 Dec 2026 against the state after M25 (save v18, protocol 27). It comes after R2 (The Skerries) and reuses what R2 generalises (cross-region mail for more than one region). Everything marked *proposal* is a recommendation.
+> **Status: built, first version (14 Dec 2026).** What shipped, and what changed from this plan, is in the "As built" section at the end. Written 13 Dec 2026 against the state after M25 (save v18, protocol 27). It comes after R2 (The Skerries) and reuses what R2 generalises (cross-region mail for more than one region). Everything marked *proposal* is a recommendation.
 
 ## Concept
 
@@ -64,3 +64,18 @@ An inland valley behind the hill, reached by a mountain pass and an old mail roa
 2. **Gate:** rank 4 plus the Skerries story (recommended), or rank 4 only?
 3. **Cold:** district-wide drift flag (recommended) or only on snow days?
 4. **Avalanche:** include the avalanche warning in this milestone, or leave it as a stretch?
+
+## As built (14 Dec 2026)
+
+**Shipped**
+- **Layout:** `fell` district and region east of the Hill (x > 100), three tiers (floor, terrace y 3.6, high farm y 7.2) joined by 12-step stairs from the pass road, rock walls round it, a frozen-tarn visual. Six folk (Marta, Aslak, Birgit, Tuure, Kalle, Senja), each with routines on their own tier. Layout is `tools/layout.py` (no `rng` in the block, so the town, Fog Point and the Skerries did not move); the region data is `src/data/regions/fell.json`.
+- **Opening it:** the **pass road** route project (rank 4, the ferry line restored, Ilse's story told: `after: ilse_3`, 200 Warmth). A wall at x 100.2 with a gate at the end of the pass road stands until then. No save migration (`restored` holds ids).
+- **Lift:** a free line between the village station and the high farm (`busLines` `['fell_high', 'fell']`), using the same code as the bus and the ferry. HUD prompt "Ride the lift", arrival toasts.
+- **Deep cold:** a per-district `cold` multiplier in `regions.json` (2 for the valley), read by `coldAt` and applied to hot and cold parcels' drift in `world.ts`. New perk `cold` (Stove Warm halves it).
+- **Content:** 12 parcels and 1 quest parcel, Marta's three quests (mile markers, Ragnar's bridge plan, the last bridge) with Ragnar's last letter `ragnar_6`, a herb-gathering favour, 24 talks, 6 gossip lines, 4 pair chats, six Stamps (Crampons, Stove Warm, Downhill Run, Sheepdog Slope, Cheese Wheel Express, Pass Keeper; 215 in all), and two snow day cards (Fell Valley run, Powder day).
+- **Tests:** `tests/r3-fell.test.ts` (14), a Playwright smoke (ride the lift up, see the valley stream in), R0 registry tests updated. `m23-wilma`'s Night Shift test now puts the far sender at 400 m (the world is wider: it relied on the old edge at x 98).
+
+**Not built yet (deferred)**
+- **Slope modifier** (heavy parcels slower uphill, faster sleds downhill): the stairs already slow a climber, so it is left until play-testing says it is needed.
+- **Avalanche warning** and a "Pass Closed" card (the lift out of order).
+- A shop (crampons gear, a thermos upgrade), its own 3D kit (it reuses Fog Point's `fogpoint.glb`), music for the valley, a lift model, a balance-bot read-out for valley days.

@@ -3,7 +3,7 @@ import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
 import { CLEAR_ENV, envFor, crowdDayOf, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIER_TIPS, tipTierOf, type DayPlan, type Env, type PlannedParcel } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
-import { BOUNDS, districtAt, isBumpy, isSpray, level as baseLevel, ramOnly, VOID_Y, type Box, type Level } from './level';
+import { BOUNDS, coldAt, districtAt, isBumpy, isSpray, level as baseLevel, ramOnly, VOID_Y, type Box, type Level } from './level';
 import { watched } from './crowd';
 import { favourPay } from './favours';
 import { NO_ABOUT, offeredQuest, pickTalk, questOfferConvo, questThanksConvo, riddleTalk, talkAt } from './dialogue';
@@ -829,7 +829,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const goat = keeper ? Math.max(0, 1 - JOB.goatDrift * jobOf(s, keeper, 'goat')) : 1;
     // Ring (M23c Shepherd): what the herd carries inside its circle drifts less.
     const ring = parcel.pet && keeper && keeper.perks.formation && keeper.formation === 2 ? 1 - (1 - HERD.ringDrift) * keeper.perks.formationBoost : 1;
-    driftTemperature(parcel, dt, (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * ring * shift);
+    // R3 Fell Valley: the deep cold speeds the drift of hot and cold parcels (Stove Warm and its kin cut how much of it they feel).
+    const air = coldAt(parcel.pos.x, parcel.pos.z);
+    const chill = air === 1 ? 1 : 1 + (air - 1) * (holder ? holder.perks.cold : 1);
+    driftTemperature(parcel, dt, chill * (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * ring * shift);
     if (parcel.flying) {
       const thrower = parcel.thrownBy >= 0 ? s.players[parcel.thrownBy] : undefined;
       if (thrower?.perks.homing) steer(parcel, now.posOf(parcel.recipientId), thrower.perks.homing, dt);

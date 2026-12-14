@@ -70,7 +70,7 @@ export interface District {
 export type DistrictId = string;
 /** `[minX, minZ, maxX, maxZ]`, strict bounds; `null` leaves that side open. */
 type Area = [number | null, number | null, number | null, number | null];
-interface DistrictRule { id: string; bumpy?: boolean; spray?: boolean; region?: string; area: Area; map?: [number, number, number, number] }
+interface DistrictRule { id: string; bumpy?: boolean; spray?: boolean; cold?: number; region?: string; area: Area; map?: [number, number, number, number] }
 interface RegionRule { id: string; music?: string; ice?: Zone[] }
 const DISTRICTS = registry.districts as DistrictRule[];
 const REGION_RULES = registry.regions as RegionRule[];
@@ -85,6 +85,8 @@ export const isBumpy = (x: number, z: number): boolean => Boolean(ruleAt(x, z).b
 export const regionIce = (open: readonly string[]): Zone[] => REGION_RULES.filter((r) => open.includes(r.id)).flatMap((r) => r.ice ?? []);
 /** R2: is this open sea air (the Skerries), where gale and fog spray a fragile parcel held in the hands? */
 export const isSpray = (x: number, z: number): boolean => Boolean(ruleAt(x, z).spray);
+/** R3: how many times faster hot and cold parcels drift to room temperature out in this air (Fell Valley's deep cold); 1 elsewhere. */
+export const coldAt = (x: number, z: number): number => ruleAt(x, z).cold ?? 1;
 /** The rectangle the town map shades for a district while it is closed, if it has one. */
 export const districtMapArea = (id: string): readonly [number, number, number, number] | undefined => DISTRICTS.find((d) => d.id === id)?.map;
 /** The streamed region a district lies in, if any. */
@@ -161,7 +163,7 @@ const regionBoxes: Box[] = regions.flatMap((r) => [
 export const level: Level = { ...base, boxes: [...base.boxes, ...colliders, ...regionBoxes] };
 
 /** The playable area, for clamping things like seagull hops. */
-export const BOUNDS = { minX: -100, maxX: 98, minZ: -390, maxZ: 330 } as const;
+export const BOUNDS = { minX: -100, maxX: 362, minZ: -390, maxZ: 330 } as const;
 
 /** Falling below this height means the canal/void: players respawn, parcels return to their spawn. */
 export const VOID_Y = -3;

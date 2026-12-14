@@ -76,6 +76,12 @@ export const PROJECTS: readonly Project[] = [
     after: { quest: 'torsti_4', hint: "Torsti's story ends with a letter from the Skerries: finish it first." },
     blurb: "Put a ferry back on the strait to the Skerries, where Ragnar crossed on the ice. Six islanders, their mail, the lamp keeper and Ragnar's last mark, and a ferry from the Island's south shore.",
   },
+  // R3: Fell Valley, the high valley behind the Hill.
+  {
+    id: 'pass_road', name: 'The pass road', cost: 200, district: 'the Hill', rank: 4, route: true, needs: 'ferry_line',
+    after: { quest: 'ilse_3', hint: "Ragnar's last mark on the Skerries points up the fell: finish Ilse's story first." },
+    blurb: "Clear the old mail road over the pass behind the Hill. A high valley opens: six folk, a sawmill, a dairy and a frozen tarn, a lift that runs between the village and the high farm, and the end of Ragnar's trail. Deep cold up there: hot and cold mail drift twice as fast.",
+  },
 ];
 
 /** Why a project can't be restored yet (null: it can, Warmth permitting). */

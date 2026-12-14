@@ -116,7 +116,7 @@
         -50.6
       ],
       "yaw": 0,
-      "name": "the café terrace"
+      "name": "the caf\u00e9 terrace"
     },
     "cafe_terrace_2": {
       "pos": [
@@ -125,7 +125,7 @@
         -50.6
       ],
       "yaw": 0,
-      "name": "the café terrace"
+      "name": "the caf\u00e9 terrace"
     },
     "clock_chat_a": {
       "pos": [
@@ -450,6 +450,87 @@
       ],
       "yaw": 1.5708,
       "name": "the tide rocks"
+    },
+    "fv_road": {
+      "pos": [
+        108,
+        0,
+        7.8
+      ],
+      "yaw": 1.5708,
+      "name": "the pass gate"
+    },
+    "fv_saw": {
+      "pos": [
+        150,
+        0,
+        10.5
+      ],
+      "yaw": 3.1416,
+      "name": "the timber stacks"
+    },
+    "fv_dairy": {
+      "pos": [
+        176,
+        0,
+        9.5
+      ],
+      "yaw": 0,
+      "name": "the dairy step"
+    },
+    "fv_lift": {
+      "pos": [
+        141,
+        0,
+        10.5
+      ],
+      "yaw": 3.1416,
+      "name": "the lift platform"
+    },
+    "fv_well": {
+      "pos": [
+        160,
+        0,
+        22
+      ],
+      "yaw": 0,
+      "name": "the village well"
+    },
+    "fv_tarn": {
+      "pos": [
+        238,
+        3.6,
+        12
+      ],
+      "yaw": 3.1416,
+      "name": "the frozen tarn"
+    },
+    "fv_fold": {
+      "pos": [
+        214,
+        3.6,
+        20
+      ],
+      "yaw": 1.5708,
+      "name": "the sheep fold"
+    },
+    "fv_hut": {
+      "pos": [
+        330,
+        7.2,
+        6
+      ],
+      "yaw": 1.5708,
+      "name": "the pass hut"
+    },
+    "fv_barn": {
+      "pos": [
+        292,
+        7.2,
+        14
+      ],
+      "yaw": 0,
+      "name": "the high barn"
     }
   },
   "routines": {
@@ -1618,6 +1699,188 @@
         "at": 0.8,
         "haunt": "home",
         "doing": "marking homework"
+      }
+    ],
+    "marta_post": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "sorting old letters"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fv_road",
+        "doing": "watching the pass road"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "polishing her post horn"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fv_well",
+        "doing": "telling a story about Ragnar",
+        "when": {
+          "notWeather": [
+            "snow"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "sorting old letters"
+      }
+    ],
+    "aslak_saw": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "sharpening the saw"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fv_saw",
+        "doing": "stacking timber"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "sharpening the saw"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fv_well",
+        "doing": "resting his back",
+        "when": {
+          "notWeather": [
+            "fog"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "sharpening the saw"
+      }
+    ],
+    "birgit_cheese": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "turning the wheels"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fv_dairy",
+        "doing": "salting cheese on the step"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "turning the wheels"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fv_well",
+        "doing": "fetching spring water"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "turning the wheels"
+      }
+    ],
+    "tuure_lift": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "oiling the cable"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fv_lift",
+        "doing": "greasing the lift gears"
+      },
+      {
+        "at": 0.55,
+        "haunt": "home",
+        "doing": "drinking cocoa"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fv_saw",
+        "doing": "chatting with Aslak",
+        "when": {
+          "notWeather": [
+            "snow"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "oiling the cable"
+      }
+    ],
+    "kalle_sheep": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "counting sheep"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fv_fold",
+        "doing": "mending the fold"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "counting sheep"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fv_tarn",
+        "doing": "watching the ice"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "counting sheep"
+      }
+    ],
+    "senja_farm": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "feeding the stove"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fv_barn",
+        "doing": "milking the cow"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "feeding the stove"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fv_hut",
+        "doing": "checking the pass hut",
+        "when": {
+          "notWeather": [
+            "fog"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "feeding the stove"
       }
     ]
   }

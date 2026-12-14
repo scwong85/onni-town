@@ -8,7 +8,7 @@ import type { QuestMark, VisitSpot } from './quests';
 import { keyIs } from '../input/keymap';
 
 /** World areas the map can show (x0, z0, x1, z1): the town, or Fog Point and the coast road (M15). */
-const VIEWS = { town: [-100, -112, 100, 102], fogpoint: [-100, -390, 22, -108], skerries: [-50, 112, 50, 318] } as const;
+const VIEWS = { town: [-100, -112, 100, 102], fogpoint: [-100, -390, 22, -108], skerries: [-50, 112, 50, 318], fell: [96, -52, 362, 52] } as const;
 type ViewId = keyof typeof VIEWS;
 const S = 2.6; // pixels per metre on the canvas
 let view: ViewId = 'town';
@@ -164,7 +164,7 @@ export class MapPanel {
     if (!this.open) return;
     // The map follows you: in Fog Point (or on the coast road) it shows the village.
     const me = state.players.find((p) => p.id === localId);
-    const want: ViewId = me && me.pos.z < VIEWS.town[1] + 4 ? 'fogpoint' : me && me.pos.z > VIEWS.skerries[1] + 4 ? 'skerries' : 'town';
+    const want: ViewId = me && me.pos.x > VIEWS.town[2] + 2 ? 'fell' : me && me.pos.z < VIEWS.town[1] + 4 ? 'fogpoint' : me && me.pos.z > VIEWS.skerries[1] + 4 ? 'skerries' : 'town';
     if (want !== view) { view = want; this.baseKey = ''; this.resize(); }
     this.drawBase(state);
     const g = this.canvas.getContext('2d')!;

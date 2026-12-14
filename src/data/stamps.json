@@ -5020,6 +5020,158 @@
         "glyph": "harbour_pilot"
       },
       "role": "multiplier"
+    },
+    {
+      "id": "crampons",
+      "name": "Crampons",
+      "blurb": "Heavy and two-person parcels slow you 20% less, and you walk 4% faster.",
+      "rarity": "common",
+      "tags": [
+        "carry",
+        "movement"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "heavy",
+          "op": "mul",
+          "value": 1.2
+        },
+        {
+          "stat": "walk",
+          "op": "mul",
+          "value": 1.04
+        }
+      ],
+      "art": {
+        "glyph": "crampons"
+      },
+      "role": "utility"
+    },
+    {
+      "id": "stove_warm",
+      "name": "Stove Warm",
+      "blurb": "The deep cold of Fell Valley only half-chills your parcels.",
+      "rarity": "common",
+      "tags": [
+        "temperature"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "cold",
+          "op": "mul",
+          "value": 0.5
+        }
+      ],
+      "art": {
+        "glyph": "stove_warm"
+      },
+      "role": "safety"
+    },
+    {
+      "id": "downhill_run",
+      "name": "Downhill Run",
+      "blurb": "A drop-off from 4 m or more above gets +1 star, and tips are 4% higher.",
+      "rarity": "uncommon",
+      "tags": [
+        "movement"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "highDive",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.04
+        }
+      ],
+      "art": {
+        "glyph": "downhill_run"
+      },
+      "role": "multiplier"
+    },
+    {
+      "id": "sheepdog_slope",
+      "name": "Sheepdog Slope",
+      "blurb": "Pets trot 25% faster and their errands tip 20% more.",
+      "rarity": "uncommon",
+      "tags": [
+        "social"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "petSpeed",
+          "op": "mul",
+          "value": 1.25
+        },
+        {
+          "stat": "errandTip",
+          "op": "add",
+          "value": 0.2
+        }
+      ],
+      "art": {
+        "glyph": "sheepdog_slope"
+      },
+      "role": "utility"
+    },
+    {
+      "id": "cheese_wheel_express",
+      "name": "Cheese Wheel Express",
+      "blurb": "Heavy loads slow you 30% less, and tips are 6% higher.",
+      "rarity": "rare",
+      "tags": [
+        "carry"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "heavy",
+          "op": "mul",
+          "value": 1.3
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.06
+        }
+      ],
+      "art": {
+        "glyph": "cheese_wheel_express"
+      },
+      "role": "multiplier"
+    },
+    {
+      "id": "pass_keeper",
+      "name": "Pass Keeper",
+      "blurb": "Every delivery tips 1 coin more, and due mail gives +1 Warmth.",
+      "rarity": "rare",
+      "tags": [
+        "social"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "flatTip",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "dueWarmth",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "pass_keeper"
+      },
+      "role": "scaler"
     }
   ],
   "synergies": [
@@ -6154,6 +6306,14 @@
       "spyglass",
       "lamp_keeper",
       "harbour_pilot"
+    ],
+    "fell": [
+      "crampons",
+      "stove_warm",
+      "downhill_run",
+      "sheepdog_slope",
+      "cheese_wheel_express",
+      "pass_keeper"
     ]
   },
   "styles": [

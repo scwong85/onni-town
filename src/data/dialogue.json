@@ -2564,6 +2564,348 @@
    "lines": [
     "Every spring the children write a letter to Ragnar. Every spring I post it. No reply, ever. They keep writing anyway."
    ]
+  },
+  {
+   "id": "marta_sort",
+   "npc": "marta_post",
+   "lines": [
+    "Thirty-one years, and I still sort by feel. Weight, smell of the envelope, how it landed on the mat."
+   ],
+   "when": {
+    "doing": [
+     "sorting old letters"
+    ]
+   },
+   "choices": [
+    {
+     "text": "How did you know where they went?",
+     "reply": "You don't. You ask. You always ask. That is the whole trade.",
+     "good": true
+    },
+    {
+     "text": "Do you miss it?",
+     "reply": "Every morning. Then I remember the stairs."
+    }
+   ]
+  },
+  {
+   "id": "marta_road",
+   "npc": "marta_post",
+   "lines": [
+    "There used to be a post cart on this road. The snow took it, then the wheel, then the horse. The horse came home. The cart did not."
+   ],
+   "when": {
+    "doing": [
+     "watching the pass road",
+     "polishing her post horn"
+    ]
+   }
+  },
+  {
+   "id": "marta_snow",
+   "npc": "marta_post",
+   "lines": [
+    "Snow on the pass. The mail will be late, and the valley will be fine. The valley has always been fine."
+   ],
+   "when": {
+    "weather": [
+     "snow"
+    ]
+   }
+  },
+  {
+   "id": "marta_any",
+   "npc": "marta_post",
+   "lines": [
+    "Ragnar stood where you stand and said the same thing everyone says: 'I'll be back by midsummer.' Nobody ever is. That's what makes it midsummer."
+   ]
+  },
+  {
+   "id": "aslak_saw",
+   "npc": "aslak_saw",
+   "lines": [
+    "The first rule of timber: cut it once, measure it twice, curse it three times. I never learned the order."
+   ],
+   "when": {
+    "doing": [
+     "sharpening the saw",
+     "stacking timber"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Is the saw very old?",
+     "reply": "Older than I am. Older than my father. The teeth are new. The saw is the same.",
+     "good": true
+    },
+    {
+     "text": "Can I help?",
+     "reply": "You'd lose a finger. Or a day. Possibly both."
+    }
+   ]
+  },
+  {
+   "id": "aslak_rest",
+   "npc": "aslak_saw",
+   "lines": [
+    "Back's gone again. Don't tell the planks. They think I'm indestructible."
+   ],
+   "when": {
+    "doing": [
+     "resting his back"
+    ]
+   }
+  },
+  {
+   "id": "aslak_fog",
+   "npc": "aslak_saw",
+   "lines": [
+    "Fog in the valley. Can't see the saw, can't see my hand. Everything is a bit more dangerous and a bit quieter."
+   ],
+   "when": {
+    "weather": [
+     "fog"
+    ]
+   }
+  },
+  {
+   "id": "aslak_any",
+   "npc": "aslak_saw",
+   "lines": [
+    "Ragnar bought forty planks from me once and never said what for. Forty. I assumed a very big bench."
+   ]
+  },
+  {
+   "id": "birgit_wheels",
+   "npc": "birgit_cheese",
+   "lines": [
+    "Seven years in the cellar. Turn it once a week. Talk to it, if you like. Cheese enjoys being talked to. Don't tell the dairy board."
+   ],
+   "when": {
+    "doing": [
+     "turning the wheels",
+     "salting cheese on the step"
+    ]
+   },
+   "choices": [
+    {
+     "text": "What does it say back?",
+     "reply": "It says nothing. That's the beauty of it. A good listener.",
+     "good": true
+    },
+    {
+     "text": "Can I try some?",
+     "reply": "Not that one. That one is for the wedding in four years."
+    }
+   ]
+  },
+  {
+   "id": "birgit_spring",
+   "npc": "birgit_cheese",
+   "lines": [
+    "The spring water is cold enough to hurt. That's the secret. Cold water, cold cellar, warm temper."
+   ],
+   "when": {
+    "doing": [
+     "fetching spring water"
+    ]
+   }
+  },
+  {
+   "id": "birgit_snow",
+   "npc": "birgit_cheese",
+   "lines": [
+    "Snow on the cellar roof is good: it keeps the cold in. Cheese is a creature of patience and insulation."
+   ],
+   "when": {
+    "weather": [
+     "snow"
+    ]
+   }
+  },
+  {
+   "id": "birgit_any",
+   "npc": "birgit_cheese",
+   "lines": [
+    "Ragnar loved my curds. He said they travel better than anything. Then he ate the sample and forgot to pay."
+   ]
+  },
+  {
+   "id": "tuure_cable",
+   "npc": "tuure_lift",
+   "lines": [
+    "The lift cable is eleven hundred metres of braided steel and one stubborn knot. I've never found the knot. I know it's there."
+   ],
+   "when": {
+    "doing": [
+     "oiling the cable",
+     "greasing the lift gears"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Is it safe?",
+     "reply": "Safer than the stairs. The stairs have never once been inspected.",
+     "good": true
+    },
+    {
+     "text": "What's the knot?",
+     "reply": "The knot is what keeps it honest."
+    }
+   ]
+  },
+  {
+   "id": "tuure_cocoa",
+   "npc": "tuure_lift",
+   "lines": [
+    "Cocoa break. The lift stops for cocoa. Company policy. There is no company. I am the policy."
+   ],
+   "when": {
+    "doing": [
+     "drinking cocoa",
+     "chatting with Aslak"
+    ]
+   }
+  },
+  {
+   "id": "tuure_snow",
+   "npc": "tuure_lift",
+   "lines": [
+    "Powder day! The lift's never busier. Which is to say, there's you, and a goat."
+   ],
+   "when": {
+    "weather": [
+     "snow"
+    ]
+   }
+  },
+  {
+   "id": "tuure_any",
+   "npc": "tuure_lift",
+   "lines": [
+    "Free ride down, always. Up costs you twenty seconds. Not coins. Seconds. Time is the only fare I take."
+   ]
+  },
+  {
+   "id": "kalle_fold",
+   "npc": "kalle_sheep",
+   "lines": [
+    "Forty-one sheep, one gate, a hundred excuses. They know where the hole is. They just prefer the long way round."
+   ],
+   "when": {
+    "doing": [
+     "counting sheep",
+     "mending the fold"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Do they have names?",
+     "reply": "All of them. Most of them respond to 'Hey'. Some respond to 'Dinner'.",
+     "good": true
+    },
+    {
+     "text": "Is that one looking at me?",
+     "reply": "That one's always looking at you. You're new. She's thorough."
+    }
+   ]
+  },
+  {
+   "id": "kalle_ice",
+   "npc": "kalle_sheep",
+   "lines": [
+    "The tarn freezes by December. The sheep walk across it and look very pleased with themselves."
+   ],
+   "when": {
+    "doing": [
+     "watching the ice"
+    ]
+   }
+  },
+  {
+   "id": "kalle_snow",
+   "npc": "kalle_sheep",
+   "lines": [
+    "Snow means they bunch up and get warm. Fewer jokes, more wool. A fair trade."
+   ],
+   "when": {
+    "weather": [
+     "snow"
+    ]
+   }
+  },
+  {
+   "id": "kalle_any",
+   "npc": "kalle_sheep",
+   "lines": [
+    "Ragnar's note's nailed to the gatepost. 'Back in a week.' That was forty years ago. I keep the nail oiled, in case."
+   ]
+  },
+  {
+   "id": "senja_stove",
+   "npc": "senja_farm",
+   "lines": [
+    "The stove has been burning since my grandmother's day. Never let it go out. Not once. It would feel it."
+   ],
+   "when": {
+    "doing": [
+     "feeding the stove"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Does it ever get cold up here?",
+     "reply": "Constantly. That's why the stove. It is the whole point of the stove.",
+     "good": true
+    },
+    {
+     "text": "Could I warm my hands?",
+     "reply": "Of course. Everyone does. Nobody asks."
+    }
+   ]
+  },
+  {
+   "id": "senja_cow",
+   "npc": "senja_farm",
+   "lines": [
+    "Greta's in a mood. She is a cow, and she is in a mood. I don't know which is worse."
+   ],
+   "when": {
+    "doing": [
+     "milking the cow"
+    ]
+   }
+  },
+  {
+   "id": "senja_hut",
+   "npc": "senja_farm",
+   "lines": [
+    "The pass hut stays unlocked. Always has. Anyone may sleep there. Ragnar did, once, and left the best coat I ever saw on the hook."
+   ],
+   "when": {
+    "doing": [
+     "checking the pass hut"
+    ]
+   }
+  },
+  {
+   "id": "senja_snow",
+   "npc": "senja_farm",
+   "lines": [
+    "Snow up here is not weather. It is a mood the mountain has. You get used to it, or you move."
+   ],
+   "when": {
+    "weather": [
+     "snow"
+    ]
+   }
+  },
+  {
+   "id": "senja_any",
+   "npc": "senja_farm",
+   "lines": [
+    "Everything comes up here last: mail, news, the good bread. We take it as a compliment. Mostly."
+   ]
   }
  ],
  "gossip": [
@@ -2900,6 +3242,54 @@
    "lines": [
     "Pia's school has one rule: bring a weather report and a joke.",
     "Nobody has failed yet."
+   ]
+  },
+  {
+   "id": "rumour_marta_post",
+   "about": "marta_post",
+   "lines": [
+    "Marta still sorts the mail by touch.",
+    "She hasn't missed a letter in thirty-one years. She says."
+   ]
+  },
+  {
+   "id": "rumour_aslak_saw",
+   "about": "aslak_saw",
+   "lines": [
+    "Aslak talks to the saw when he thinks nobody is listening.",
+    "The saw does not answer. He says that is the best part."
+   ]
+  },
+  {
+   "id": "rumour_birgit_cheese",
+   "about": "birgit_cheese",
+   "lines": [
+    "Birgit's cheese has a waiting list. The waiting list has a waiting list.",
+    "Nobody has seen her sell one."
+   ]
+  },
+  {
+   "id": "rumour_tuure_lift",
+   "about": "tuure_lift",
+   "lines": [
+    "Tuure has ridden the lift every day for nineteen years.",
+    "He says he has never once looked down. He always looks down."
+   ]
+  },
+  {
+   "id": "rumour_kalle_sheep",
+   "about": "kalle_sheep",
+   "lines": [
+    "Kalle has named every sheep after a town councillor.",
+    "Some of the councillors have noticed."
+   ]
+  },
+  {
+   "id": "rumour_senja_farm",
+   "about": "senja_farm",
+   "lines": [
+    "Senja's stove has not gone out in four generations.",
+    "She sleeps next to it. It snores."
    ]
   }
  ],
@@ -3307,6 +3697,78 @@
     [
      "a",
      "The herring knows, Odd. The herring always knows."
+    ]
+   ]
+  },
+  {
+   "a": "aslak_saw",
+   "b": "tuure_lift",
+   "lines": [
+    [
+     "a",
+     "The cable's humming again."
+    ],
+    [
+     "b",
+     "It's not the cable. It's your saw."
+    ],
+    [
+     "a",
+     "...It's a good hum."
+    ]
+   ]
+  },
+  {
+   "a": "birgit_cheese",
+   "b": "marta_post",
+   "lines": [
+    [
+     "a",
+     "Another wheel for the postmistress?"
+    ],
+    [
+     "b",
+     "Retired postmistress."
+    ],
+    [
+     "a",
+     "You'll never retire, Marta. You'll just deliver slower."
+    ]
+   ]
+  },
+  {
+   "a": "kalle_sheep",
+   "b": "senja_farm",
+   "lines": [
+    [
+     "a",
+     "Your cow's in my fold again."
+    ],
+    [
+     "b",
+     "She prefers your grass."
+    ],
+    [
+     "a",
+     "She prefers anyone's grass but hers."
+    ]
+   ]
+  },
+  {
+   "a": "tuure_lift",
+   "b": "marta_post",
+   "lines": [
+    [
+     "a",
+     "The lift's free for you. Always has been."
+    ],
+    [
+     "b",
+     "I walk."
+    ],
+    [
+     "a",
+     "I know. I just like offering."
     ]
    ]
   }

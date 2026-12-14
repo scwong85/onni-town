@@ -498,6 +498,7 @@ lv['boxes'] += [SR([x, -0.3, z], [w, 0.6, d], 'wood') for x, z, w, d in BOARDWAL
 lv['boxes'] += [SR([0, -0.3, 126.5], [10, 0.6, 5], 'wood'), SRV([0, 0.017, 140], [4, 0.05, 20], 'plaza')]
 BUS_STOPS['skerries'] = (0, 133, 180)  # the ferry landing, and the Island's stop (both drawn as the little shelter)
 BUS_STOPS['island'] = (24, 97, 0)
+BUS_Y = {}
 prop('bus_stop', 0, 133, 180, collide=(2.6, 1.0, 2.6))
 prop('bus_stop', 24, 97, 0, collide=(2.6, 1.0, 2.6))
 building('house_a', 9, 146, 180)       # the ferry-woman's hut
@@ -531,14 +532,77 @@ lv['duoSpots'] += [[2, 0, 142], [0, 0, 214]]
 lv['places']['skerries_lamp'] = [28, 0, 186]
 lv['districts'].append({'id': SK, 'name': 'The Skerries', 'rank': 5, 'requires': 'ferry_line', 'walls': [{'pos': [0, 6, 116], 'size': [240, 12, 0.4]}],
                         'gates': [], 'signs': [], 'inside': "a chain of islets, the lamp keeper and Ragnar's last mark"})
-lv['busStops'] = {k: [x, 0, z, r] for k, (x, z, r) in BUS_STOPS.items()}
-lv['busLines'] = [['town', 'fogpoint'], ['island', 'skerries']]  # which stops run to each other (the ferry runs once the Skerries are open)
+# ---- R3: Fell Valley, a high valley behind the Hill (a streamed region, x > 100). One floor (y 0, the lower village), then two
+# terraces (y 3.6: the tarn and the sheep fold; y 7.2: the high farm), each reached by a flight of stairs from the pass road.
+# Fixed numbers (no rng) and laid out after the Skerries, so the town's, Fog Point's and the Skerries' layouts do not move.
+FV = 'fell'
+FVT1, FVT2 = 3.6, 7.2
+FR = lambda pos, size, mat: {**G(pos, size, mat), 'region': FV}
+FRV = lambda pos, size, mat: {**V(pos, size, mat), 'region': FV}
+def fv_stairs(face, z, base, n=12, w=6):  # n steps of 0.3 m going up eastward to the terrace whose west face is x = face
+    for k in range(1, n + 1):
+        lv['boxes'].append(FR([round(face - 0.6 * (n - k) - 0.3, 2), (base + 0.3 * k) / 2, z], [0.6, base + 0.3 * k, w], 'stone'))
+lv['boxes'] += [
+    FR([230, -0.5, 0], [262, 1, 100], 'grass'),                      # the valley floor (lower village)
+    FR([233, FVT1 / 2, 0], [74, FVT1, 80], 'grass'),                 # terrace 1: the tarn and the sheep fold
+    FR([312, FVT2 / 2, 0], [88, FVT2, 68], 'grass'),                 # terrace 2: the high farm
+    FR([230, 7, -50.5], [262, 14, 1], 'stone'), FR([230, 7, 50.5], [262, 14, 1], 'stone'), FR([360.5, 7, 0], [1, 14, 102], 'stone'),  # the rock walls round it
+]
+fv_stairs(196, 6, 0)
+fv_stairs(268, 6, FVT1)
+lv['boxes'] += [
+    FRV([145, 0.015, 6], [90, 0.05, 3], 'path'), FRV([233, FVT1 + 0.015, 6], [74, 0.05, 3], 'path'), FRV([312, FVT2 + 0.015, 6], [88, 0.05, 3], 'path'),
+    FRV([145, 0.017, 6], [14, 0.05, 6], 'plaza'), FRV([240, FVT1 + 0.02, 20], [30, 0.05, 16], 'ice'),   # the frozen tarn
+]
+BUS_STOPS['fell'] = (135, 9.6, 180)          # the lift's lower station, on the village street
+BUS_STOPS['fell_high'] = (282, 9.6, 180)     # and its top station by the high farm
+BUS_Y = {'fell_high': FVT2}
+prop('bus_stop', 135, 9.6, 180, collide=(2.6, 1.0, 2.6))
+prop('bus_stop', 282, 9.6, 180, y=FVT2, collide=(2.6, 1.0, 2.6))
+colliders[-1]['pos'][1] += FVT2
+building('house_b', 118, -1, 0)            # Marta's house, the old post cottage
+building('net_loft', 144, -1, 0)           # the sawmill
+building('smokehouse', 170, -1, 0)         # the dairy and cheese cellar
+building('house_c', 128, 13, 180)          # the lift station
+building('house_a', 160, 14, 180)          # a cottage (nobody home)
+building('house_d', 224, -14, 0, y=FVT1)   # the shepherd's hut on the terrace
+building('house_a', 300, -10, 0, y=FVT2)   # the high farm
+building('house_c', 338, 12, 0, y=FVT2)    # the pass hut with its stove
+for x, z in [(150, 8.5), (154, 8.5), (140, 18), (146, 18)]:
+    prop('crate_stack', x, z, 0, collide=(2.8, 1.6, 1.4))   # sawn timber stacks
+for x in (106, 112, 124, 140, 152, 164, 176, 184):
+    prop('lamp', x, 4.2)
+prop('signpost', 103, 8.2, 0)
+prop('mailbox', 122, 3.5, 0)
+for x, z in [(212, 28), (222, 28), (232, 28), (212, 20), (212, 12)]:
+    prop('fence', x, z, 0 if z == 28 else 90, y=FVT1)         # the sheep fold
+for x, z in [(236, 5), (244, 5)]:
+    prop('bench', x, z, 180, y=FVT1)
+for x, z in [(292, -22), (310, -22), (326, 22), (300, 24), (330, -20)]:
+    prop('crate_stack', x, z, 0, y=FVT2, collide=(2.8, 1.6, 1.4))
+for i, (x, z) in enumerate([(108, -20), (116, -28), (130, -26), (122, 34), (140, 36), (176, 28), (184, -26), (190, 30), (204, -30), (250, 30), (262, -28),
+                            (232, -30), (286, -26), (350, -28), (348, 28), (276, 28), (256, 8)]):
+    h = FVT2 if x > 270 else FVT1 if x > 198 else 0
+    prop('tree_pine', x, z, 45 * i, y=h, scale=1.0 + 0.05 * (i % 3), collide=(0.8, 0.8, 4))
+    if h:
+        colliders[-1]['pos'][1] += h
+lv['npcs'] += [
+    {'id': 'marta_post', 'pos': [118, 0, 5.0]}, {'id': 'aslak_saw', 'pos': [144, 0, 5.0]}, {'id': 'birgit_cheese', 'pos': [170, 0, 5.0]},
+    {'id': 'tuure_lift', 'pos': [128, 0, 7.0]}, {'id': 'kalle_sheep', 'pos': [224, FVT1, -8.0]}, {'id': 'senja_farm', 'pos': [300, FVT2, -4.0]},
+]
+lv['spots'] += [[112, 0, 9], [152, 0, 12], [176, 0, 10], [190, 0, 14], [208, FVT1, 14], [250, FVT1, 26], [258, FVT1, -20], [288, FVT2, 14], [322, FVT2, -4], [340, FVT2, 0]]
+lv['duoSpots'] += [[150, 0, 22], [228, FVT1, 8], [304, FVT2, 14]]
+lv['places']['fell_hut'] = [338, FVT2, 12]
+lv['districts'].append({'id': FV, 'name': 'Fell Valley', 'rank': 4, 'requires': 'pass_road', 'walls': [{'pos': [100.2, 6, 0], 'size': [0.4, 12, 100]}],
+                        'gates': [[100.2, 0, 6, 90, 6]], 'signs': [[98.6, 0, 3.8, 90]], 'inside': "a high valley: the sawmill, the dairy, the frozen tarn and the farm above the pass"})
+lv['busStops'] = {k: [x, BUS_Y.get(k, 0), z, r] for k, (x, z, r) in BUS_STOPS.items()}
+lv['busLines'] = [['town', 'fogpoint'], ['island', 'skerries'], ['fell_high', 'fell']]  # which stops run to each other (the ferry runs once the Skerries are open)
 # Which way each townsperson faces (radians; 0 = +z, toward most doors' street), and the hand-off slots in front
 # of them where the parcels they send wait: a row 1.4 m out (then a second row), one parcel per slot, so a
 # courier walks up to the one they want.
 NPC_YAW = {'maja_market': math.pi / 2, 'edvin_nets': math.pi, 'eino_fisher': math.pi, 'vesa_teacher': -math.pi / 2, 'olli_ferry': math.pi, 'meri_painter': math.pi / 2,
            'elsa_bees': math.pi / 2, 'marit_books': math.pi, 'albin_birds': math.pi,
-           'brynja_ferry': math.pi, 'sune_nets': math.pi, 'ilse_keeper': math.pi, 'aava_chapel': math.pi, 'odd_smoke': math.pi, 'pia_school': math.pi}
+           'tuure_lift': math.pi, 'brynja_ferry': math.pi, 'sune_nets': math.pi, 'ilse_keeper': math.pi, 'aava_chapel': math.pi, 'odd_smoke': math.pi, 'pia_school': math.pi}
 # Facing the water: the hand-off spot is behind or beside them instead (angle relative to their facing).
 HANDOFF_TURN = {'eino_fisher': math.pi, 'olli_ferry': math.pi / 2}
 def district_at(x, z):  # as sim/level.ts districtAt
@@ -832,6 +896,42 @@ sk_region = {
 }
 json.dump(sk_region, open('src/data/regions/skerries.json', 'w'), indent=0, separators=(',', ':'))
 print('skerries:', len(sk_region['boxes']), 'boxes', len(sk_region['props']), 'props', len(sk_region['colliders']), 'colliders', 'bounds', sk_region['bounds'])
+# ---- R3: and Fell Valley, the same way (its own scatter, drawn after the others' so theirs are unchanged).
+east = lambda p: region_at(p[0], p[2]) == FV
+fv_boxes = [b for b in lv['boxes'] if b.get('region') == FV]
+lv['boxes'] = [b for b in lv['boxes'] if b.get('region') != FV]
+fv_floor = [b for b in fv_boxes if not b.get('visual') and b['mat'] == 'grass' and b['pos'][1] < 0]
+fv_up = [(b['pos'][0], b['pos'][2], b['size'][0] / 2 + 0.8, b['size'][2] / 2 + 0.8) for b in fv_boxes if (b.get('visual') and b['mat'] != 'grass') or (not b.get('visual') and b['pos'][1] > 0 and b['mat'] != 'stone')]
+def fv_free(x, z):
+    if not any(abs(x - b['pos'][0]) < b['size'][0] / 2 - 1.5 and abs(z - b['pos'][2]) < b['size'][2] / 2 - 1.5 for b in fv_floor):
+        return False
+    if any(abs(x - cx) < hx and abs(z - cz) < hz for cx, cz, hx, hz in fv_up):
+        return False
+    if 194 < x < 202 and -4 < z < 16 or 258 < x < 272:
+        return False  # the stairs
+    return all(not (abs(x - c['pos'][0]) < c['size'][0] / 2 + 0.7 and abs(z - c['pos'][2]) < c['size'][2] / 2 + 0.7) for c in colliders) and \
+        all(math.hypot(x - h['pos'][0], z - h['pos'][2]) > 1.2 for h in ROUTINES['haunts'].values()) and \
+        all(math.hypot(x - n['pos'][0], z - n['pos'][2]) > 4 for n in lv['npcs'])
+fv_rng = random.Random(2025)
+fv_scatter, tries = [], 0
+while len(fv_scatter) < 260 and tries < 20000:
+    tries += 1
+    x, z = fv_rng.uniform(102, 358), fv_rng.uniform(-48, 48)
+    if fv_free(x, z):
+        fv_scatter.append([round(x, 1), round(z, 1), 1 if fv_rng.random() < 0.2 else 0, fv_rng.randrange(4)])
+fxs = [b['pos'][0] - b['size'][0] / 2 for b in fv_boxes] + [b['pos'][0] + b['size'][0] / 2 for b in fv_boxes]
+fzs = [b['pos'][2] - b['size'][2] / 2 for b in fv_boxes] + [b['pos'][2] + b['size'][2] / 2 for b in fv_boxes]
+fv_region = {
+    'id': FV, 'bounds': [round(min(fxs)), round(min(fzs)), round(max(fxs)), round(max(fzs))],
+    'boxes': [{k: v for k, v in b.items() if k not in ('gen', 'region')} for b in fv_boxes],
+    'props': [q for q in props if east(q['pos'])], 'colliders': [c for c in colliders if east(c['pos'])],
+    'emitters': [e for e in emitters if east(e)], 'scatter': fv_scatter,
+}
+json.dump(fv_region, open('src/data/regions/fell.json', 'w'), indent=0, separators=(',', ':'))
+print('fell:', len(fv_region['boxes']), 'boxes', len(fv_region['props']), 'props', len(fv_region['colliders']), 'colliders', 'bounds', fv_region['bounds'])
+props = [q for q in props if not east(q['pos'])]
+colliders = [c for c in colliders if not east(c['pos'])]
+emitters = [e for e in emitters if not east(e)]
 props = [q for q in props if not south(q['pos'])]
 colliders = [c for c in colliders if not south(c['pos'])]
 emitters = [e for e in emitters if not south(e)]

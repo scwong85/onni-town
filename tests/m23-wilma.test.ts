@@ -372,7 +372,7 @@ describe('M23c Dispatcher: rank III and the Stamps', () => {
       stand(w);
       w.state.tick = Math.ceil(w.state.day.dayLength * TICK_RATE) - 2;
       const pet = mine(w)[0]!;
-      const { sender } = waitingAt(w, 200);
+      const { sender } = waitingAt(w, 400);
       pet.errand = PICKUP; pet.job = sender;
       let t = 0;
       while (w.state.day.phase === 'playing' && t < 30 * TICK_RATE) { tickAs(w, 0); t++; }

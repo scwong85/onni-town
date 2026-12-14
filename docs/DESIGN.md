@@ -20,7 +20,7 @@ Onni town is a browser-based 3D cozy delivery roguelite for 1–4 players: chibi
 - Platform: desktop browsers (Chrome, Firefox, Edge, Safari) on WebGL2, plus mobile browsers in landscape with touch controls (added in M10).
 - Players: 1–4, online only (no split-screen).
 - Input: keyboard + mouse, and standard gamepads via the Gamepad API.
-- Content target for v1: one town with 4 districts, ~20 townsfolk, ~25 Stamps, ~15 parcel traits. *Reached and passed: by M25 the game has 5 districts plus a streamed village, ~26 townsfolk, 209 Stamps and 36 combos.*
+- Content target for v1: one town with 4 districts, ~20 townsfolk, ~25 Stamps, ~15 parcel traits. *Reached and passed: by M25 the game has 5 districts plus a streamed village, ~26 townsfolk, 215 Stamps and 36 combos.*
 - Out of scope for v1: matchmaking with strangers, accounts, server-side saves, voice chat.
 
 ## Core gameplay
@@ -449,6 +449,7 @@ Milestones M0–M7 were the original plan; M8 onward were added as the game grew
 27. **M25 — The climb helps.** Balance bots that play every courier's verbs, temperature Stamps, role badges and trio combos, courier legendaries at A6 and A15, a catch-up ramp, A6/A11/A12/A14 turned into behaviour rules, shop gap highlight, full Stamp cards on event screens. Save v17–v18. Plan: `docs/plans/M25-the-climb-helps.md`.
 
 28. **R2 — The Skerries.** A second streamed region of seven islets south of the Island: six islanders, their mail, a ferry line, spray in gale and fog, an ice path on snow days, Ilse's story and six Stamps, two day cards. Plan: `docs/plans/R2-the-skerries.md`.
+29. **R3 — Fell Valley.** A third streamed region, a high valley east of the Hill on three tiers: six folk, 12 parcels, the pass road (route project) and a free lift between the village and the high farm, deep cold (hot and cold mail drift twice as fast), Marta's story closing Ragnar's trail, six Stamps and two day cards. Plan: `docs/plans/R3-fell-valley.md`.
 
 *Next:* R3 Fell Valley (`docs/plans/R2-the-skerries.md`, `R3-fell-valley.md`), then Kai's balance gap and the deferred ideas (Pacts, Duets).
 
