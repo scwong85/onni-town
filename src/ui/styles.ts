@@ -331,7 +331,8 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 .screen .shop .item .blurb { display:block; font-size:12px; opacity:.7; }
 .screen .stamp .n { font-weight:700; font-size:15px; } .screen .stamp .kind { font-size:11px; text-transform:uppercase; letter-spacing:1px; }
 .screen .stamp .btn { margin-top:auto; align-self:flex-start; } .screen .stamp.sold { opacity:.55; }
-.screen .pick { all:unset; cursor:pointer; border-radius:14px; } .screen .pick:hover .stamp, .screen .pick:focus .stamp, .screen .pick.pad-focus .stamp { outline:3px solid var(--accent); }
+.screen .pick { all:unset; display:block; cursor:pointer; border-radius:14px; } .screen .pick:hover .stamp, .screen .pick:focus .stamp, .screen .pick.pad-focus .stamp { outline:3px solid var(--accent); }
+.screen .stamp.buyable:not(.sold) { cursor:pointer; } .screen .stamp.buyable:not(.sold):hover { outline:3px solid var(--accent); }
 .screen .chips .chip { display:inline-block; background:#eef2f6; border-radius:10px; padding:2px 9px; margin:0 4px 4px 0; font-size:13px; }
 .screen .daycards { display:flex; gap:10px; flex-wrap:wrap; } .screen .daycard { flex:1 1 200px; text-align:left; background:var(--paper); border:2px solid #d8dbe2; border-radius:12px; padding:8px 10px; cursor:pointer; font:inherit; color:inherit; }
 .screen .daycard.on { border-color:var(--good); box-shadow:0 0 0 2px #3f8f5a55; }
@@ -614,7 +615,7 @@ body.touch #settings-panel .tab { min-height:40px; padding:8px 12px; }
 .screen.full .shop2 .shop-panes { flex:1 1 0; min-height:0; grid-template-rows:minmax(0, 1fr); align-items:stretch; }
 .screen.full .shop2 .counter-pane, .screen.full .shop2 .book-pane { min-height:0; overflow:auto; overscroll-behavior:contain; padding-right:6px; }
 .screen.full .shop2 .sticky-foot { margin-top:0; background:none; padding-top:8px; }
-.screen.full .shop-event { justify-content:center; text-align:center; } .screen.full .shop-event .event-card { width:min(760px, 100%); margin:0 auto; }
+.screen.full .shop-event { justify-content:safe center; text-align:center; } .screen.full .shop-event .event-card { width:min(760px, 100%); margin:0 auto; }
 /* The briefing: today (and what to watch out for) beside your book; Start always in view. */
 .screen.full .brief { max-width:none; }
 .brief-cols { flex:1 1 0; min-height:0; overflow:auto; overscroll-behavior:contain; display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:6px 18px; align-items:start; align-content:center; width:min(1120px, 100%); margin:0 auto; }
