@@ -2,10 +2,14 @@ name: CI and deploy
 
 # Pull requests run every check. Main is only ever updated by merging a pull request that has already passed them,
 # so a push to main just builds and deploys (no second round of tests). A manual run on main redeploys the same way.
+# A change that touches only Markdown files (docs, plans, the changelog, the README) runs nothing: no checks on the
+# pull request, and no build or deploy when it lands on main. Any other file in the change runs everything as before.
 on:
   push:
     branches: [main]
+    paths-ignore: ['**/*.md']
   pull_request:
+    paths-ignore: ['**/*.md']
   workflow_dispatch:
 
 permissions:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14 — Docs refresh, and CI skips Markdown-only changes
+- **CI:** a change that touches only `*.md` files no longer runs the checks, build or deploy (`paths-ignore` in `deploy.yml`). Any other file in the change runs everything.
+- **Docs:** README, DESIGN, HELP and CLAUDE.md now describe the game as it is (one bridge, instant travel, Chinatown, shops, music, Quit to title, `?mode=endless`) and point to the F1 plan for free play and co-op.
+
 ## 2026-12-14 — One bridge into Old Town, and no rock slabs round Chinatown
 - **The two side footbridges (x ±42) are gone**; the Grand Bridge is the only way over the canal into Old Town. The houses blocked both side bridges anyway. Their rails, lamps, gate barriers and signs went with them (the closed Old Town now has a single barrier, on the Grand Bridge).
 - **Chinatown's valley edges are invisible walls** instead of 14 m stone slabs. They are still solid, the district's own closed wall was already invisible, and the rope fence, barrier and paifang gate still show it is closed. The far-away silhouette no longer draws long walls either.
