@@ -28,7 +28,7 @@ import { bindingLabel, keyLabel, keymap, onKeymap, type Action } from '../input/
 
 const isTouch = (): boolean => document.body.classList.contains('touch');
 
-const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island', fogpoint: 'Fog Point' };
+const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island', fogpoint: 'Fog Point', skerries: 'the Skerries' };
 /** Fire a sim button from the UI (Stamp cards, touch buttons): the input manager latches it for one tick. */
 export const pressButton = (bit: number): void => { window.dispatchEvent(new CustomEvent('onni:button', { detail: bit })); };
 /** Eat the Snack in a pocket (M17b): the input manager sends SNACK with the pocket for one tick. */
@@ -265,7 +265,7 @@ export class Hud {
     } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.toast(`<b>${getNpcDef(e.bond.npcId).name}</b> liked that. <span class="muted">♥ friendship</span>`, 2600, 'low', 'friend');
     else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.toast(`You chatted with <b>${getNpcDef(e.bond.npcId).name}</b>. <span class="muted">♥ friendship</span>`, 1800, 'low', 'friend'); else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`, 2600, 'critical');
     else if (e.type === 'returned' && e.playerId === localId) this.toast(`The <b>${name(e.parcelUid)}</b> goes back to ${getNpcDef(e.to).name}. <span class="muted">Someone else can take it.</span>`, 2600);
-    else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
+    else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : e.at === 'island' ? '⛴️ Back on the Island, by the ferry stop.' : e.at === 'skerries' ? '⛴️ The Skerries. <span class="muted">Mind the spray.</span>' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
     else if (e.type === 'shielded' && e.playerId === localId) this.toast('Butterfingers Insurance: no harm done!');
     else if (e.type === 'petSend' && e.playerId === localId) {
@@ -533,9 +533,10 @@ export class Hud {
         html = `<b>${glyph(device, 'interact')}</b> Shop at ${sh.icon} ${sh.name} <span class="muted">${sh.blurb}</span>`;
       }
       else if (act?.kind === 'travel') {
-        const where = act.to === 'town' ? 'back to town' : `to ${DISTRICT_NAMES[act.to] ?? act.to}`;
+        const ferry = act.to === 'skerries' || act.to === 'island';
+        const where = act.to === 'town' ? 'back to town' : act.to === 'island' ? 'back to the Island' : `to ${DISTRICT_NAMES[act.to] ?? act.to}`;
         const load = held ? ` <span class="muted">(your ${getParcelDef(held.defId).name} comes too)</span>` : '';
-        html = `<b>${glyph(device, 'interact')}</b> 🚌 Take the post bus ${where}${load} <span class="muted">· free, about 20 s of the day</span>`;
+        html = `<b>${glyph(device, 'interact')}</b> ${ferry ? '⛴️ Take the ferry' : '🚌 Take the post bus'} ${where}${load} <span class="muted">· free, about 20 s of the day</span>`;
       }
       else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;

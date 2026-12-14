@@ -2610,5 +2610,509 @@
     "text": "Tilda draws you, with a parcel and a scarf, flying over Fog Point light. It goes on Torsti's mantelpiece."
    }
   ]
- }
+ },
+  {
+    "district": "skerries",
+    "requires": "ferry_line",
+    "id": "brynja_ferry",
+    "name": "Brynja",
+    "title": "the ferry-woman",
+    "homeSpawn": "brynja_home",
+    "likes": [
+      "heavy",
+      "fragile"
+    ],
+    "look": {
+      "hair": "#8a4a2a",
+      "coat": "#2f4f6f",
+      "skin": "#d8a888",
+      "hat": {
+        "id": "captain",
+        "colors": [
+          "#2f3f5f",
+          "#c8a050"
+        ]
+      },
+      "height": 1.0,
+      "build": 1.1,
+      "figure": "f",
+      "hairStyle": "ponytail",
+      "skirt": "#2f3f6f",
+      "face": {
+        "eyes": "narrow",
+        "brows": "thick",
+        "mouth": "smirk",
+        "nose": true,
+        "iris": "#3d85c6",
+        "lashes": true,
+        "lips": "#b0506a",
+        "freckles": true
+      }
+    },
+    "lines": [
+      {
+        "stars": 3,
+        "text": "Both feet dry and the parcel too? You're a better crossing than most."
+      },
+      {
+        "stars": 3,
+        "text": "Ha! Straight off my boat and into someone's arms. I like that."
+      },
+      {
+        "stars": 2,
+        "text": "A bit of spray never hurt anyone. Parcels, mostly. Sorry."
+      },
+      {
+        "stars": 2,
+        "text": "It'll do. The sea's had worse."
+      },
+      {
+        "stars": 1,
+        "text": "Oh. Oh dear. The gulls will be talking."
+      },
+      {
+        "stars": 0,
+        "text": "Did you swim? Never mind. Don't tell me."
+      }
+    ],
+    "heartRewards": [
+      {
+        "hearts": 1,
+        "unlock": "story",
+        "text": "Brynja lets you ring the ferry bell. \"Once. Not twice. Twice means fire.\""
+      },
+      {
+        "hearts": 3,
+        "unlock": "story",
+        "text": "Brynja tells you Ragnar paid for his crossing in stamps, one a trip, and never once looked back."
+      },
+      {
+        "hearts": 5,
+        "unlock": "story",
+        "text": "Brynja paints your name on the ferry's hull, small, by the rudder. \"Crew.\""
+      }
+    ]
+  },
+  {
+    "district": "skerries",
+    "requires": "ferry_line",
+    "id": "sune_nets",
+    "name": "Sune",
+    "title": "the net mender",
+    "homeSpawn": "sune_home",
+    "likes": [
+      "hot",
+      "alive"
+    ],
+    "look": {
+      "hair": "#e8e8e8",
+      "coat": "#5a3f32",
+      "skin": "#e0b090",
+      "hat": {
+        "id": "hat_beanie",
+        "colors": [
+          "#7a5a45",
+          "#7a5a45"
+        ]
+      },
+      "height": 0.92,
+      "build": 0.95,
+      "figure": "m",
+      "hairStyle": "short",
+      "extras": [
+        {
+          "id": "beard",
+          "color": "#eeeeee"
+        }
+      ],
+      "face": {
+        "eyes": "sleepy",
+        "brows": "bushy",
+        "mouth": "flat",
+        "nose": true,
+        "iris": "#5a4a3a",
+        "wrinkles": true
+      }
+    },
+    "lines": [
+      {
+        "stars": 3,
+        "text": "Mind the net! ...Ah, you mean the parcel. Thank you, thank you."
+      },
+      {
+        "stars": 3,
+        "text": "Quick as a herring. Come back any day."
+      },
+      {
+        "stars": 2,
+        "text": "Chipped, but I've mended worse."
+      },
+      {
+        "stars": 2,
+        "text": "Well. It arrived. Most of it did."
+      },
+      {
+        "stars": 1,
+        "text": "Tangled! The whole thing, tangled."
+      },
+      {
+        "stars": 0,
+        "text": "I've been mending this knot since the summer. Don't tell me about knots."
+      }
+    ],
+    "heartRewards": [
+      {
+        "hearts": 1,
+        "unlock": "story",
+        "text": "Sune teaches you a net knot. You'll never use it, but you'll never forget it."
+      },
+      {
+        "hearts": 3,
+        "unlock": "story",
+        "text": "Sune says the Skerries once sent more mail than the whole harbour, every spring, by rowing boat."
+      },
+      {
+        "hearts": 5,
+        "unlock": "story",
+        "text": "Sune weaves a tiny net into your coat pocket. \"For luck. And fish.\""
+      }
+    ]
+  },
+  {
+    "district": "skerries",
+    "requires": "ferry_line",
+    "id": "ilse_keeper",
+    "name": "Ilse",
+    "title": "the lamp keeper",
+    "homeSpawn": "ilse_home",
+    "likes": [
+      "fragile",
+      "cold"
+    ],
+    "look": {
+      "hair": "#2f2f3f",
+      "coat": "#6a5a8a",
+      "skin": "#f0c8a8",
+      "hat": {
+        "id": "headscarf",
+        "colors": [
+          "#c8a050",
+          "#c8a050"
+        ]
+      },
+      "height": 1.04,
+      "build": 0.88,
+      "figure": "f",
+      "hairStyle": "bun",
+      "skirt": "#4f3f7a",
+      "extras": [
+        {
+          "id": "glasses",
+          "color": "#c8a050"
+        }
+      ],
+      "face": {
+        "eyes": "round",
+        "brows": "arched",
+        "mouth": "smile",
+        "nose": true,
+        "iris": "#6b4423",
+        "lashes": true,
+        "lips": "#c0405a",
+        "freckles": true
+      }
+    },
+    "lines": [
+      {
+        "stars": 3,
+        "text": "Wonderful. Whoever packed it understood glass."
+      },
+      {
+        "stars": 3,
+        "text": "On time and unbroken. The lamp would approve."
+      },
+      {
+        "stars": 2,
+        "text": "A little shaken, but then so is the whole rock in a gale."
+      },
+      {
+        "stars": 2,
+        "text": "It's fine. The light keeps its own accounts."
+      },
+      {
+        "stars": 1,
+        "text": "Oh... the lens case. Well. Be careful next time."
+      },
+      {
+        "stars": 0,
+        "text": "I keep lamps lit for ships. You are not a ship."
+      }
+    ],
+    "heartRewards": [
+      {
+        "hearts": 1,
+        "unlock": "story",
+        "text": "Ilse shows you the lamp's lens up close. \"Four hundred prisms. Count them if you dare.\""
+      },
+      {
+        "hearts": 3,
+        "unlock": "story",
+        "text": "Ilse tells you the keeper before her wrote to Ragnar every month, and every month Ragnar wrote back."
+      },
+      {
+        "hearts": 5,
+        "unlock": "story",
+        "text": "Ilse polishes a tiny prism and gives it to you. \"A piece of the light. It's yours.\""
+      }
+    ]
+  },
+  {
+    "district": "skerries",
+    "requires": "ferry_line",
+    "id": "aava_chapel",
+    "name": "Aava",
+    "title": "the chapel warden",
+    "homeSpawn": "aava_home",
+    "likes": [
+      "secret",
+      "fragile"
+    ],
+    "look": {
+      "hair": "#5a4a3a",
+      "coat": "#3f3a36",
+      "skin": "#f2d2bc",
+      "hat": {
+        "id": "headscarf",
+        "colors": [
+          "#e8e8e8",
+          "#e8e8e8"
+        ]
+      },
+      "height": 0.96,
+      "build": 1.0,
+      "figure": "f",
+      "hairStyle": "braids",
+      "skirt": "#3f3550",
+      "face": {
+        "eyes": "smile",
+        "brows": "thin",
+        "mouth": "smile",
+        "nose": true,
+        "iris": "#4a7a5a",
+        "lashes": true,
+        "lips": "#b06070",
+        "blush": true
+      }
+    },
+    "lines": [
+      {
+        "stars": 3,
+        "text": "The bell would ring for this, if it weren't cracked."
+      },
+      {
+        "stars": 3,
+        "text": "A gift from the sea. And from you. Thank you."
+      },
+      {
+        "stars": 2,
+        "text": "Dented, but the dent has a story now."
+      },
+      {
+        "stars": 2,
+        "text": "It will do. Everything does, here, in time."
+      },
+      {
+        "stars": 1,
+        "text": "Oh, goodness. The sea air has been at it."
+      },
+      {
+        "stars": 0,
+        "text": "I'll light a candle. For you, mostly."
+      }
+    ],
+    "heartRewards": [
+      {
+        "hearts": 1,
+        "unlock": "story",
+        "text": "Aava lets you ring the cracked chapel bell. It sounds like a sigh."
+      },
+      {
+        "hearts": 3,
+        "unlock": "story",
+        "text": "Aava shows you the wall of names: every courier who ever landed here, scratched into the stone."
+      },
+      {
+        "hearts": 5,
+        "unlock": "story",
+        "text": "Aava scratches your name on the wall, small, in the corner. \"Now the sea knows you, too.\""
+      }
+    ]
+  },
+  {
+    "district": "skerries",
+    "requires": "ferry_line",
+    "id": "odd_smoke",
+    "name": "Odd",
+    "title": "the smoker",
+    "homeSpawn": "odd_home",
+    "likes": [
+      "hot",
+      "heavy"
+    ],
+    "look": {
+      "hair": "#8a3a26",
+      "coat": "#5aa0a0",
+      "skin": "#e8b898",
+      "hat": {
+        "id": "cap",
+        "colors": [
+          "#3a5a8a",
+          "#2f3f5f"
+        ]
+      },
+      "height": 1.02,
+      "build": 1.2,
+      "figure": "m",
+      "hairStyle": "crop",
+      "extras": [
+        {
+          "id": "beard",
+          "color": "#8a3a26"
+        }
+      ],
+      "face": {
+        "eyes": "wide",
+        "brows": "bushy",
+        "mouth": "grin",
+        "nose": true,
+        "iris": "#3a6a5a",
+        "freckles": true
+      }
+    },
+    "lines": [
+      {
+        "stars": 3,
+        "text": "Still warm! Come in, come in, the herring doesn't wait!"
+      },
+      {
+        "stars": 3,
+        "text": "Faster than the tide. That's a high compliment out here."
+      },
+      {
+        "stars": 2,
+        "text": "Bit knocked about, but so's my smokehouse."
+      },
+      {
+        "stars": 2,
+        "text": "Cold herring is a sad herring. But thank you."
+      },
+      {
+        "stars": 1,
+        "text": "Cold! COLD! Do you know what you've done to the herring?"
+      },
+      {
+        "stars": 0,
+        "text": "I've waited all week. All week! Never mind."
+      }
+    ],
+    "heartRewards": [
+      {
+        "hearts": 1,
+        "unlock": "story",
+        "text": "Odd gives you a twist of smoked herring for the road. \"Fuel. Proper fuel.\""
+      },
+      {
+        "hearts": 3,
+        "unlock": "story",
+        "text": "Odd says Ragnar once smoked a letter in the smokehouse by mistake. It was never the same, and neither was the herring."
+      },
+      {
+        "hearts": 5,
+        "unlock": "story",
+        "text": "Odd carves your name into the smokehouse beam, beside the fishermen's. \"Now you're Skerries.\""
+      }
+    ]
+  },
+  {
+    "district": "skerries",
+    "requires": "ferry_line",
+    "id": "pia_school",
+    "name": "Pia",
+    "title": "the schoolteacher",
+    "homeSpawn": "pia_home",
+    "likes": [
+      "fragile",
+      "alive"
+    ],
+    "look": {
+      "hair": "#3a2a5a",
+      "coat": "#2a6a5a",
+      "skin": "#c89878",
+      "hat": {
+        "id": "hat_beret",
+        "colors": [
+          "#d9a441",
+          "#d9a441"
+        ]
+      },
+      "height": 0.98,
+      "build": 0.92,
+      "figure": "f",
+      "hairStyle": "curly",
+      "skirt": "#2f4f6f",
+      "face": {
+        "eyes": "wide",
+        "brows": "arched",
+        "mouth": "grin",
+        "nose": true,
+        "iris": "#5a3a2a",
+        "lashes": true,
+        "lips": "#d9506a",
+        "blush": true
+      }
+    },
+    "lines": [
+      {
+        "stars": 3,
+        "text": "Look, everyone! A real delivery! Maths homework: how far did it travel?"
+      },
+      {
+        "stars": 3,
+        "text": "Perfect marks! Gold stars all round."
+      },
+      {
+        "stars": 2,
+        "text": "A little crumpled, but so are my notes."
+      },
+      {
+        "stars": 2,
+        "text": "Passing grade. Just. We'll try again."
+      },
+      {
+        "stars": 1,
+        "text": "Oh no. Oh no, the class will be so disappointed."
+      },
+      {
+        "stars": 0,
+        "text": "I'm afraid that's a fail. But I believe in second chances."
+      }
+    ],
+    "heartRewards": [
+      {
+        "hearts": 1,
+        "unlock": "story",
+        "text": "Pia lets the class draw you. You have three arms in every picture."
+      },
+      {
+        "hearts": 3,
+        "unlock": "story",
+        "text": "Pia shows you a school logbook: eight children, one boat, and a roll call that begins with a letter from Ragnar."
+      },
+      {
+        "hearts": 5,
+        "unlock": "story",
+        "text": "Pia gives you a certificate: \"Best Courier, Skerries School.\" It is crayon, and it is perfect."
+      }
+    ]
+  }
 ]

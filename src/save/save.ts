@@ -70,6 +70,12 @@ export const PROJECTS: readonly Project[] = [
     id: 'fog_light', name: 'Fog Point light', cost: 60, district: 'Fog Point', rank: 4, needs: 'coast_road',
     blurb: 'Relight the old light on its rock: Torsti moves back in, sea fog lifts sooner everywhere, and he needs lamp oil from town.',
   },
+  // R2: the Skerries, reached by ferry from the Island.
+  {
+    id: 'ferry_line', name: 'The Skerries ferry line', cost: 150, district: 'the Island', rank: 5, route: true, needs: 'fog_light',
+    after: { quest: 'torsti_4', hint: "Torsti's story ends with a letter from the Skerries: finish it first." },
+    blurb: "Put a ferry back on the strait to the Skerries, where Ragnar crossed on the ice. Six islanders, their mail, the lamp keeper and Ragnar's last mark, and a ferry from the Island's south shore.",
+  },
 ];
 
 /** Why a project can't be restored yet (null: it can, Warmth permitting). */

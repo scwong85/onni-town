@@ -482,12 +482,63 @@ lv['duoSpots'] += [[-45, 0, -292], [-70, 0, -328]]
 lv['places']['fog_light'] = [-90, 0, -382]
 lv['districts'].append({'id': FP, 'name': 'Fog Point', 'rank': 3, 'requires': 'coast_road', 'walls': [{'pos': [-30, 6, -116], 'size': [60, 12, 0.4]}],
                         'gates': [[-30, 0, -116, 0, 10]], 'signs': [[-25.8, 0, -114.4, 0]], 'inside': 'the fishing village, the smokehouse and Fog Point light'})
+# ---- R2: The Skerries, a chain of islets south of the Island (a streamed region, z > 120). Islets are grass slabs joined by
+# wooden boardwalks over the sea; the ferry lands on the northernmost. Fixed numbers (no rng), laid out after Fog Point so
+# the town's and Fog Point's own random layouts are unchanged. Every door faces north (-z); a townsperson stands in front of it.
+SK = 'skerries'
+SR = lambda pos, size, mat: {**G(pos, size, mat), 'region': SK}
+SRV = lambda pos, size, mat: {**V(pos, size, mat), 'region': SK}
+ISLETS = {  # id: (cx, cz, w, d)
+    'landing': (0, 140, 30, 24), 'net_rock': (-18, 176, 24, 22), 'keeper_rock': (26, 178, 26, 24), 'chapel_rock': (0, 222, 36, 30),
+    'smoke_skerry': (-22, 256, 24, 20), 'school_skerry': (22, 257, 22, 20), 'far_skerry': (0, 300, 24, 22),
+}
+BOARDWALKS = [(-10, 158.5, 3, 15), (14, 159, 3, 16), (-10, 197, 3, 22), (16, 198.5, 3, 19), (-14, 241.5, 3, 11), (15, 242, 3, 12), (-11, 277.5, 3, 25), (11.5, 278, 3, 24)]
+lv['boxes'] += [SR([cx, -0.5, cz], [w, 1, d], 'grass') for cx, cz, w, d in ISLETS.values()]
+lv['boxes'] += [SR([x, -0.3, z], [w, 0.6, d], 'wood') for x, z, w, d in BOARDWALKS]
+lv['boxes'] += [SR([0, -0.3, 126.5], [10, 0.6, 5], 'wood'), SRV([0, 0.017, 140], [4, 0.05, 20], 'plaza')]
+BUS_STOPS['skerries'] = (0, 133, 180)  # the ferry landing, and the Island's stop (both drawn as the little shelter)
+BUS_STOPS['island'] = (24, 97, 0)
+prop('bus_stop', 0, 133, 180, collide=(2.6, 1.0, 2.6))
+prop('bus_stop', 24, 97, 0, collide=(2.6, 1.0, 2.6))
+building('house_a', 9, 146, 180)       # the ferry-woman's hut
+building('net_loft', -20, 181, 180)
+building('house_c', 28, 186, 180)      # the keeper's tower
+building('chapel', 0, 226, 180)
+building('smokehouse', -22, 259, 180)
+building('house_b', 22, 260, 180)      # the school
+prop('boat', -20, 152, 80, y=-0.35)
+prop('boat', 24, 150, 100, y=-0.35)
+for x, z in [(-25, 170), (-25, 185)]:
+    prop('drying_rack', x, z, 0, collide=(3.6, 2.0, 0.4))
+for x, z in [(20, 172), (34, 172), (6, 214), (-8, 214), (-30, 252), (30, 252), (-5, 298), (5, 298)]:
+    prop('lobster_pots', x, z, 0, collide=(1.8, 1.1, 1.4))
+for x, z in [(-4, 131), (4, 131), (-13, 150), (-7.2, 167), (17, 168), (-6, 205), (6, 205)]:
+    prop('lamp', x, z)
+prop('signpost', 4, 131.5, 0)
+prop('bench', -7, 232, 0)
+prop('bench', 7, 232, 0)
+prop('mailbox', 3, 146, 0)
+for i, (x, z) in enumerate([(-31, 262), (30, 265), (-9, 308), (9, 308), (-28, 168), (36, 186)]):
+    prop('tree_pine', x, z, 60 * i, scale=1.0 + 0.05 * (i % 3), collide=(0.8, 0.8, 4))  # no rng here: Fog Point's scatter must not move
+for x, z in [(-2, 301), (2, 299)]:
+    prop('crate_stack', x, z, 0, collide=(2.8, 1.6, 1.4))
+lv['npcs'] += [
+    {'id': 'brynja_ferry', 'pos': [9, 0, 140.0]}, {'id': 'sune_nets', 'pos': [-20, 0, 175.0]}, {'id': 'ilse_keeper', 'pos': [28, 0, 180.5]},
+    {'id': 'aava_chapel', 'pos': [0, 0, 218.0]}, {'id': 'odd_smoke', 'pos': [-22, 0, 253.0]}, {'id': 'pia_school', 'pos': [22, 0, 254.0]},
+]
+lv['spots'] += [[0, 0, 145], [-12, 0, 172], [22, 0, 176], [-7, 0, 218], [4, 0, 213], [-14, 0, 252], [28, 0, 252], [0, 0, 295], [-10, 0, 160]]
+lv['duoSpots'] += [[2, 0, 142], [0, 0, 214]]
+lv['places']['skerries_lamp'] = [28, 0, 186]
+lv['districts'].append({'id': SK, 'name': 'The Skerries', 'rank': 5, 'requires': 'ferry_line', 'walls': [{'pos': [0, 6, 116], 'size': [240, 12, 0.4]}],
+                        'gates': [], 'signs': [], 'inside': "a chain of islets, the lamp keeper and Ragnar's last mark"})
 lv['busStops'] = {k: [x, 0, z, r] for k, (x, z, r) in BUS_STOPS.items()}
+lv['busLines'] = [['town', 'fogpoint'], ['island', 'skerries']]  # which stops run to each other (the ferry runs once the Skerries are open)
 # Which way each townsperson faces (radians; 0 = +z, toward most doors' street), and the hand-off slots in front
 # of them where the parcels they send wait: a row 1.4 m out (then a second row), one parcel per slot, so a
 # courier walks up to the one they want.
 NPC_YAW = {'maja_market': math.pi / 2, 'edvin_nets': math.pi, 'eino_fisher': math.pi, 'vesa_teacher': -math.pi / 2, 'olli_ferry': math.pi, 'meri_painter': math.pi / 2,
-           'elsa_bees': math.pi / 2, 'marit_books': math.pi, 'albin_birds': math.pi}
+           'elsa_bees': math.pi / 2, 'marit_books': math.pi, 'albin_birds': math.pi,
+           'brynja_ferry': math.pi, 'sune_nets': math.pi, 'ilse_keeper': math.pi, 'aava_chapel': math.pi, 'odd_smoke': math.pi, 'pia_school': math.pi}
 # Facing the water: the hand-off spot is behind or beside them instead (angle relative to their facing).
 HANDOFF_TURN = {'eino_fisher': math.pi, 'olli_ferry': math.pi / 2}
 def district_at(x, z):  # as sim/level.ts districtAt
@@ -750,6 +801,40 @@ import os
 os.makedirs('src/data/regions', exist_ok=True)
 json.dump(region, open('src/data/regions/fogpoint.json', 'w'), indent=0, separators=(',', ':'))
 print('fogpoint:', len(region['boxes']), 'boxes', len(region['props']), 'props', len(region['colliders']), 'colliders', 'bounds', region['bounds'])
+# ---- R2: split off The Skerries the same way (its own scatter, drawn after Fog Point's so Fog Point's layout is unchanged).
+south = lambda p: region_at(p[0], p[2]) == SK
+sk_boxes = [b for b in lv['boxes'] if b.get('region') == SK]
+lv['boxes'] = [b for b in lv['boxes'] if b.get('region') != SK]
+sk_land = [b for b in sk_boxes if not b.get('visual') and b['mat'] == 'grass' and b['pos'][1] < 0]
+sk_walk = [(b['pos'][0], b['pos'][2], b['size'][0] / 2 + 0.6, b['size'][2] / 2 + 0.6) for b in sk_boxes if b['mat'] == 'wood' or b.get('visual')]
+def sk_free(x, z):
+    if not any(abs(x - b['pos'][0]) < b['size'][0] / 2 - 0.8 and abs(z - b['pos'][2]) < b['size'][2] / 2 - 0.8 for b in sk_land):
+        return False
+    if any(abs(x - cx) < hx and abs(z - cz) < hz for cx, cz, hx, hz in sk_walk):
+        return False
+    return all(not (abs(x - c['pos'][0]) < c['size'][0] / 2 + 0.7 and abs(z - c['pos'][2]) < c['size'][2] / 2 + 0.7) for c in colliders) and \
+        all(math.hypot(x - h['pos'][0], z - h['pos'][2]) > 1.2 for h in ROUTINES['haunts'].values()) and \
+        all(math.hypot(x - n['pos'][0], z - n['pos'][2]) > 4 for n in lv['npcs'])
+sk_rng = random.Random(2024)
+sk_scatter, tries = [], 0
+while len(sk_scatter) < 260 and tries < 20000:
+    tries += 1
+    x, z = sk_rng.uniform(-45, 45), sk_rng.uniform(122, 312)
+    if sk_free(x, z):
+        sk_scatter.append([round(x, 1), round(z, 1), 1 if sk_rng.random() < 0.2 else 0, sk_rng.randrange(4)])
+sxs = [b['pos'][0] - b['size'][0] / 2 for b in sk_boxes] + [b['pos'][0] + b['size'][0] / 2 for b in sk_boxes]
+szs = [b['pos'][2] - b['size'][2] / 2 for b in sk_boxes] + [b['pos'][2] + b['size'][2] / 2 for b in sk_boxes]
+sk_region = {
+    'id': SK, 'bounds': [round(min(sxs)), round(min(szs)), round(max(sxs)), round(max(szs))],
+    'boxes': [{k: v for k, v in b.items() if k not in ('gen', 'region')} for b in sk_boxes],
+    'props': [q for q in props if south(q['pos'])], 'colliders': [c for c in colliders if south(c['pos'])],
+    'emitters': [e for e in emitters if south(e)], 'scatter': sk_scatter,
+}
+json.dump(sk_region, open('src/data/regions/skerries.json', 'w'), indent=0, separators=(',', ':'))
+print('skerries:', len(sk_region['boxes']), 'boxes', len(sk_region['props']), 'props', len(sk_region['colliders']), 'colliders', 'bounds', sk_region['bounds'])
+props = [q for q in props if not south(q['pos'])]
+colliders = [c for c in colliders if not south(c['pos'])]
+emitters = [e for e in emitters if not south(e)]
 props = [q for q in props if not north(q['pos'])]
 colliders = [c for c in colliders if not north(c['pos'])]
 emitters = [e for e in emitters if not north(e)]

@@ -49,6 +49,8 @@ export interface Level {
   projectBoxes: Record<string, Box[]>;
   /** Post bus stops (M15 fast travel): x, y, z and rotation in degrees, by the region they are in. */
   busStops: Record<string, [number, number, number, number]>;
+  /** R2: which stops run between each other (the post bus, the ferry); a line runs once the region at its end is open. */
+  busLines?: string[][];
 }
 export interface Zone { pos: [number, number, number]; size: [number, number, number] }
 export interface District {
@@ -155,7 +157,7 @@ const regionBoxes: Box[] = regions.flatMap((r) => [
 export const level: Level = { ...base, boxes: [...base.boxes, ...colliders, ...regionBoxes] };
 
 /** The playable area, for clamping things like seagull hops. */
-export const BOUNDS = { minX: -100, maxX: 98, minZ: -390, maxZ: 100 } as const;
+export const BOUNDS = { minX: -100, maxX: 98, minZ: -390, maxZ: 330 } as const;
 
 /** Falling below this height means the canal/void: players respawn, parcels return to their spawn. */
 export const VOID_Y = -3;

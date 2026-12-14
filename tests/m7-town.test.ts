@@ -80,6 +80,6 @@ describe('M7 first playable town', () => {
     expect(r.lateMail).toBe(0); // what arrived and was left at sunset isn't late mail
     expect(dayRating(r.stars, plan.starsForThree)).toBeGreaterThanOrEqual(2);
     expect(w.state.players[0]!.stamps.length).toBeGreaterThanOrEqual(2);
-    expect(level.npcs).toHaveLength(31); // 17, six more and two ferry visitors (M14), six in Fog Point (M15)
+    expect(level.npcs).toHaveLength(37); // 17, six more and two ferry visitors (M14), six in Fog Point (M15), six on the Skerries (R2)
   }, 120_000);
 });

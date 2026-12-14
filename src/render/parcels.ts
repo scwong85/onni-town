@@ -227,6 +227,19 @@ export function parcelModels(p: Prims): Record<string, Build> {
     herring_crate: (g) => { g.add(box(1.2, 0.45, 0.6, '#8a6a4a', 0.23), box(1.22, 0.04, 0.62, '#6b4a3a', 0.46)); for (const x of [-0.35, 0, 0.35]) g.add(solid(new THREE.SphereGeometry(0.1, 8, 6).scale(2, 0.5, 0.8), '#c8d8e0', [x, 0.5, 0])); },
     cloudberry_jam: (g) => { g.add(cyl(0.14, 0.24, '#f2a040', 0.12, -0.09), cyl(0.14, 0.24, '#f2a040', 0.12, 0.11), cyl(0.15, 0.05, '#f2e6c8', 0.26, -0.09), cyl(0.15, 0.05, '#f2e6c8', 0.26, 0.11)); },
     tide_table: (g) => { g.add(box(0.5, 0.04, 0.36, '#e6eef2', 0.02), solid(new THREE.BoxGeometry(0.42, 0.01, 0.04), '#4a7a9a', [0, 0.045, -0.08]), solid(new THREE.BoxGeometry(0.3, 0.01, 0.04), '#4a7a9a', [0, 0.045, 0.04])); },
+    // R2: the Skerries' own mail.
+    barrel_herring: (g) => { g.add(cyl(0.3, 0.55, '#9a6a44', 0.28), cyl(0.31, 0.05, '#4a4a54', 0.12), cyl(0.31, 0.05, '#4a4a54', 0.44), cyl(0.27, 0.03, '#c8d8e0', 0.56)); },
+    smoked_herring_sk: (g) => { g.add(box(0.6, 0.05, 0.36, '#c9a06a', 0.03)); for (const z of [-0.1, 0, 0.1]) g.add(solid(new THREE.SphereGeometry(0.1, 8, 6).scale(2.4, 0.6, 0.7), '#b07a3a', [0, 0.1, z])); },
+    net_float: (g) => { g.add(ball(0.2, '#e8803a', 0.2), solid(new THREE.TorusGeometry(0.2, 0.02, 6, 16), '#e8e0c8', [0, 0.2, 0])); },
+    mended_net: (g) => { g.add(solid(new THREE.SphereGeometry(0.3, 10, 8).scale(1.4, 0.7, 1.1), '#7a9a8a', [0, 0.2, 0]), ball(0.06, '#e8803a', 0.36, 0.14), ball(0.06, '#e8803a', 0.34, -0.16, 0.1)); },
+    lamp_lens: (g) => { g.add(cyl(0.22, 0.05, '#bfe3f2', 0.05), solid(new THREE.TorusGeometry(0.22, 0.02, 6, 18).rotateX(Math.PI / 2), '#c9a040', [0, 0.08, 0]), ball(0.08, '#fff2b0', 0.16)); },
+    lamp_oil_sk: (g) => { g.add(cyl(0.14, 0.3, '#5a6a7a', 0.15), cyl(0.05, 0.08, '#c9a040', 0.34), box(0.04, 0.2, 0.05, '#3a3a44', 0.22).translateX(0.17)); },
+    chapel_candles: (g) => { g.add(box(0.5, 0.2, 0.34, '#e8e0c8', 0.1)); for (const x of [-0.15, -0.05, 0.05, 0.15]) g.add(cyl(0.035, 0.26, '#fff6e0', 0.33, x), cyl(0.006, 0.04, '#3a2a2a', 0.48, x)); },
+    seal_letter: (g) => { g.add(box(0.44, 0.05, 0.3, '#efe3c8', 0.03), solid(new THREE.ConeGeometry(0.16, 0.01, 3).rotateY(Math.PI / 6), '#e2d3b0', [0, 0.06, -0.04]), ball(0.045, '#4a7a9a', 0.08)); },
+    school_slates: (g) => { for (const y of [0.04, 0.1]) g.add(box(0.46, 0.04, 0.34, '#3a4a4a', y), box(0.5, 0.02, 0.38, '#9a6b48', y - 0.025)); },
+    ferry_bell: (g) => { g.add(solid(new THREE.SphereGeometry(0.16, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.2, 1), '#c9a040', [0, 0.1, 0]), ball(0.04, '#3a3a44', 0.1), cyl(0.02, 0.1, '#3a3a44', 0.3)); },
+    ferry_rope: (g) => { for (const y of [0.06, 0.14, 0.22]) g.add(solid(new THREE.TorusGeometry(0.26, 0.05, 6, 18).rotateX(Math.PI / 2), '#c9b48a', [0, y, 0])); },
+    skerry_stew: (g) => { g.add(cyl(0.22, 0.26, '#4a4a54', 0.13), cyl(0.23, 0.04, '#3a3a44', 0.28), ball(0.04, '#c9a040', 0.33), solid(new THREE.TorusGeometry(0.2, 0.015, 6, 14).rotateX(Math.PI / 2), '#3a3a44', [0, 0.24, 0])); },
     // A4: the Lantern Festival's own parcels.
     paper_lanterns: (g) => {
       // Three folded paper lanterns tied in a bundle: red, gold and white, with dark ribs.

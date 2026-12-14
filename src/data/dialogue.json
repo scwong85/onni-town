@@ -2233,6 +2233,337 @@
    "lines": [
     "Hi {name}! Did you come on the bus? What's it like inside? Are the seats soft?"
    ]
+  },
+  {
+   "id": "brynja_rope",
+   "npc": "brynja_ferry",
+   "when": {
+    "doing": [
+     "mending the ferry rope",
+     "polishing the brass bell"
+    ]
+   },
+   "lines": [
+    "Rope first, bell second, tea third. That's the whole job, and I've never once got it in the right order."
+   ],
+   "choices": [
+    {
+     "text": "Can I ring the bell?",
+     "reply": "Once. Not twice. Twice means fire.",
+     "good": true
+    },
+    {
+     "text": "Busy day?",
+     "reply": "Three crossings and one very confused goat."
+    }
+   ]
+  },
+  {
+   "id": "brynja_strait",
+   "npc": "brynja_ferry",
+   "when": {
+    "doing": [
+     "watching the strait"
+    ]
+   },
+   "lines": [
+    "The strait is flat as a plate this morning. Flat as a plate, and twice as cold."
+   ]
+  },
+  {
+   "id": "sune_knot",
+   "npc": "sune_nets",
+   "when": {
+    "doing": [
+     "mending a net",
+     "untangling a knot"
+    ]
+   },
+   "lines": [
+    "Forty years I've mended nets, and the herring still find the one hole I missed."
+   ],
+   "choices": [
+    {
+     "text": "Can I help?",
+     "reply": "Hold this end. No, THIS end. Ah, you've done it. You're hired.",
+     "good": true
+    },
+    {
+     "text": "They look fine to me.",
+     "reply": "That's what the herring think too."
+    }
+   ]
+  },
+  {
+   "id": "sune_tide",
+   "npc": "sune_nets",
+   "when": {
+    "doing": [
+     "checking the tide"
+    ]
+   },
+   "lines": [
+    "Tide's turning. The rocks come up, and the old lines come up with them."
+   ]
+  },
+  {
+   "id": "ilse_lamp",
+   "npc": "ilse_keeper",
+   "when": {
+    "doing": [
+     "trimming the lamp",
+     "polishing the lens"
+    ]
+   },
+   "lines": [
+    "Four hundred prisms, and every one of them has to shine, or the whole light is only a bright idea."
+   ],
+   "choices": [
+    {
+     "text": "Does it still work?",
+     "reply": "Every night. Ships don't know it, but they steer by a quiet woman and a lot of glass.",
+     "good": true
+    },
+    {
+     "text": "Lonely up here?",
+     "reply": "Never. The lamp talks, if you listen."
+    }
+   ]
+  },
+  {
+   "id": "ilse_ragnar",
+   "npc": "ilse_keeper",
+   "when": {
+    "doing": [
+     "visiting the chapel"
+    ]
+   },
+   "lines": [
+    "The keeper before me wrote to Ragnar every month. Ragnar wrote back, always, even from the ice."
+   ]
+  },
+  {
+   "id": "aava_bell",
+   "npc": "aava_chapel",
+   "when": {
+    "doing": [
+     "sweeping the chapel",
+     "lighting candles"
+    ]
+   },
+   "lines": [
+    "The bell cracked in the great storm. Now it rings like a sigh. I think it suits us better."
+   ],
+   "choices": [
+    {
+     "text": "May I light a candle?",
+     "reply": "Please. One for the boats, one for the post, one for whoever is out there tonight.",
+     "good": true
+    },
+    {
+     "text": "Quiet in here.",
+     "reply": "That's why I stay."
+    }
+   ]
+  },
+  {
+   "id": "aava_gulls",
+   "npc": "aava_chapel",
+   "when": {
+    "doing": [
+     "feeding the gulls"
+    ]
+   },
+   "lines": [
+    "They know my pockets. All of them. I have given up pretending I have nothing."
+   ]
+  },
+  {
+   "id": "odd_smoking",
+   "npc": "odd_smoke",
+   "when": {
+    "doing": [
+     "smoking herring",
+     "hanging fish to smoke"
+    ]
+   },
+   "lines": [
+    "Alder and patience, that's the secret. And never, ever, ask the herring what it thinks."
+   ],
+   "choices": [
+    {
+     "text": "Smells amazing.",
+     "reply": "That's the smell of the whole Skerries. Take some.",
+     "good": true
+    },
+    {
+     "text": "Smells strong.",
+     "reply": "Strong is the word. Strong is why it sells."
+    }
+   ]
+  },
+  {
+   "id": "odd_bench",
+   "npc": "odd_smoke",
+   "when": {
+    "doing": [
+     "resting on the bench"
+    ]
+   },
+   "lines": [
+    "Ten minutes. Just ten minutes. The herring can wait. The herring always waits."
+   ]
+  },
+  {
+   "id": "pia_class",
+   "npc": "pia_school",
+   "when": {
+    "doing": [
+     "marking homework",
+     "chalking the board",
+     "running the class outside"
+    ]
+   },
+   "lines": [
+    "Eight children, eight different spellings of the same word. I'm very proud of all of them."
+   ],
+   "choices": [
+    {
+     "text": "What are they learning?",
+     "reply": "Today: weather, tides, and why you shouldn't throw parcels at the teacher.",
+     "good": true
+    },
+    {
+     "text": "Eight students?",
+     "reply": "Eight. And a seal that comes to the window."
+    }
+   ]
+  },
+  {
+   "id": "pia_story",
+   "npc": "pia_school",
+   "when": {
+    "doing": [
+     "telling the story of Ragnar"
+    ]
+   },
+   "lines": [
+    "Once there was a postmaster who crossed the ice with one bag and a lot of nerve. Pay attention, class: this is history."
+   ]
+  },
+  {
+   "id": "brynja_gale",
+   "npc": "brynja_ferry",
+   "lines": [
+    "Gale today. The ferry runs, the ferry-woman complains, and the sea doesn't care either way."
+   ],
+   "when": {
+    "weather": [
+     "gale"
+    ]
+   }
+  },
+  {
+   "id": "brynja_any",
+   "npc": "brynja_ferry",
+   "lines": [
+    "Back and forth, back and forth. People think it's the same strait every time. They're wrong."
+   ]
+  },
+  {
+   "id": "sune_fog",
+   "npc": "sune_nets",
+   "lines": [
+    "Fog's in. Good. The herring can't see the nets, and neither can I."
+   ],
+   "when": {
+    "weather": [
+     "fog"
+    ]
+   }
+  },
+  {
+   "id": "sune_any",
+   "npc": "sune_nets",
+   "lines": [
+    "My father mended nets, and his father. We never caught a thing. We always had the best nets, though."
+   ]
+  },
+  {
+   "id": "ilse_fog",
+   "npc": "ilse_keeper",
+   "lines": [
+    "Fog. This is what the lamp is for. Come back at dusk and I'll show you the beam."
+   ],
+   "when": {
+    "weather": [
+     "fog"
+    ]
+   }
+  },
+  {
+   "id": "ilse_any",
+   "npc": "ilse_keeper",
+   "lines": [
+    "Do you know why the lens is made of prisms? One big piece of glass would be too heavy to turn. Everything good is small pieces, turning."
+   ]
+  },
+  {
+   "id": "aava_snow",
+   "npc": "aava_chapel",
+   "lines": [
+    "Snow on the chapel roof. The whole building goes quiet, as if it was listening."
+   ],
+   "when": {
+    "weather": [
+     "snow"
+    ]
+   }
+  },
+  {
+   "id": "aava_any",
+   "npc": "aava_chapel",
+   "lines": [
+    "Every courier who lands here leaves a mark. I keep them all. It's the only mail I'm allowed to keep."
+   ]
+  },
+  {
+   "id": "odd_snow",
+   "npc": "odd_smoke",
+   "lines": [
+    "Cold weather's the best for smoking. The herring has something to prove."
+   ],
+   "when": {
+    "weather": [
+     "snow"
+    ]
+   }
+  },
+  {
+   "id": "odd_any",
+   "npc": "odd_smoke",
+   "lines": [
+    "People ask for the secret. The secret is: it isn't a secret. It's alder, salt and time."
+   ]
+  },
+  {
+   "id": "pia_fog",
+   "npc": "pia_school",
+   "lines": [
+    "Fog day: lessons in the dark. We learn to count by sound. Eight children, eight coughs. Correct."
+   ],
+   "when": {
+    "weather": [
+     "fog"
+    ]
+   }
+  },
+  {
+   "id": "pia_any",
+   "npc": "pia_school",
+   "lines": [
+    "Every spring the children write a letter to Ragnar. Every spring I post it. No reply, ever. They keep writing anyway."
+   ]
   }
  ],
  "gossip": [
@@ -2521,6 +2852,54 @@
    "lines": [
     "Torsti still salutes the dark light every evening.",
     "The light hasn't saluted back yet. He says it's thinking about it."
+   ]
+  },
+  {
+   "id": "rumour_brynja_ferry",
+   "about": "brynja_ferry",
+   "lines": [
+    "Brynja once ferried a piano. It sank, but she says it hit the right notes.",
+    "She still hums it sometimes."
+   ]
+  },
+  {
+   "id": "rumour_sune_nets",
+   "about": "sune_nets",
+   "lines": [
+    "Sune mended a net so well the fish asked to be caught.",
+    "Fair's fair, he says."
+   ]
+  },
+  {
+   "id": "rumour_ilse_keeper",
+   "about": "ilse_keeper",
+   "lines": [
+    "Ilse counts the prisms every night. She has never got the same number twice.",
+    "The lamp is, apparently, very good at maths."
+   ]
+  },
+  {
+   "id": "rumour_aava_chapel",
+   "about": "aava_chapel",
+   "lines": [
+    "Aava says the chapel bell only cracked because it was tired.",
+    "It has asked for a holiday."
+   ]
+  },
+  {
+   "id": "rumour_odd_smoke",
+   "about": "odd_smoke",
+   "lines": [
+    "Odd smoked a herring so long it asked for a pension.",
+    "He gave it a medal instead."
+   ]
+  },
+  {
+   "id": "rumour_pia_school",
+   "about": "pia_school",
+   "lines": [
+    "Pia's school has one rule: bring a weather report and a joke.",
+    "Nobody has failed yet."
    ]
   }
  ],
@@ -2856,6 +3235,78 @@
     [
      "a",
      "...Nineteen, then."
+    ]
+   ]
+  },
+  {
+   "a": "brynja_ferry",
+   "b": "sune_nets",
+   "lines": [
+    [
+     "a",
+     "You were late with the net."
+    ],
+    [
+     "b",
+     "The tide was late with the net."
+    ],
+    [
+     "a",
+     "...Tea?"
+    ]
+   ]
+  },
+  {
+   "a": "ilse_keeper",
+   "b": "aava_chapel",
+   "lines": [
+    [
+     "a",
+     "Is the bell still sighing?"
+    ],
+    [
+     "b",
+     "Is the lamp still counting?"
+    ],
+    [
+     "a",
+     "Four hundred and one. Tonight."
+    ]
+   ]
+  },
+  {
+   "a": "odd_smoke",
+   "b": "pia_school",
+   "lines": [
+    [
+     "b",
+     "Eight herring for eight children, Odd."
+    ],
+    [
+     "a",
+     "They had herring yesterday."
+    ],
+    [
+     "b",
+     "And today. Education is repetition."
+    ]
+   ]
+  },
+  {
+   "a": "sune_nets",
+   "b": "odd_smoke",
+   "lines": [
+    [
+     "a",
+     "You opened the door again."
+    ],
+    [
+     "b",
+     "...Mm."
+    ],
+    [
+     "a",
+     "The herring knows, Odd. The herring always knows."
     ]
    ]
   }

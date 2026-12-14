@@ -378,6 +378,78 @@
       ],
       "yaw": -1.5708,
       "name": "the lookout over the bay"
+    },
+    "sk_quay": {
+      "pos": [
+        -6,
+        0,
+        137
+      ],
+      "yaw": 1.5708,
+      "name": "the ferry quay"
+    },
+    "sk_nets": {
+      "pos": [
+        -12,
+        0,
+        172
+      ],
+      "yaw": 1.5708,
+      "name": "the net rock"
+    },
+    "sk_lamp": {
+      "pos": [
+        34,
+        0,
+        181
+      ],
+      "yaw": -1.5708,
+      "name": "the keeper's rock"
+    },
+    "sk_steps": {
+      "pos": [
+        6,
+        0,
+        215
+      ],
+      "yaw": 0.0,
+      "name": "the chapel steps"
+    },
+    "sk_bench": {
+      "pos": [
+        -14,
+        0,
+        258
+      ],
+      "yaw": 1.5708,
+      "name": "the smokehouse bench"
+    },
+    "sk_yard": {
+      "pos": [
+        28,
+        0,
+        258
+      ],
+      "yaw": -1.5708,
+      "name": "the school yard"
+    },
+    "sk_cairn": {
+      "pos": [
+        0,
+        0,
+        296
+      ],
+      "yaw": 0.0,
+      "name": "Ragnar's cairn"
+    },
+    "sk_rocks": {
+      "pos": [
+        -12,
+        0,
+        214
+      ],
+      "yaw": 1.5708,
+      "name": "the tide rocks"
     }
   },
   "routines": {
@@ -1352,6 +1424,200 @@
         "at": 0.75,
         "haunt": "home",
         "doing": "reading"
+      }
+    ],
+    "brynja_ferry": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "mending the ferry rope"
+      },
+      {
+        "at": 0.3,
+        "haunt": "sk_quay",
+        "doing": "watching the strait"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "polishing the brass bell"
+      },
+      {
+        "at": 0.7,
+        "haunt": "sk_nets",
+        "doing": "chatting with Sune",
+        "when": {
+          "notWeather": [
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "mending the ferry rope"
+      }
+    ],
+    "sune_nets": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "mending a net"
+      },
+      {
+        "at": 0.3,
+        "haunt": "sk_quay",
+        "doing": "chatting with Brynja"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "untangling a knot"
+      },
+      {
+        "at": 0.7,
+        "haunt": "sk_rocks",
+        "doing": "checking the tide",
+        "when": {
+          "notWeather": [
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "mending a net"
+      }
+    ],
+    "ilse_keeper": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "trimming the lamp"
+      },
+      {
+        "at": 0.35,
+        "haunt": "sk_lamp",
+        "doing": "polishing the lens"
+      },
+      {
+        "at": 0.55,
+        "haunt": "sk_steps",
+        "doing": "visiting the chapel",
+        "when": {
+          "notWeather": [
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.75,
+        "haunt": "home",
+        "doing": "trimming the lamp"
+      }
+    ],
+    "aava_chapel": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "sweeping the chapel"
+      },
+      {
+        "at": 0.3,
+        "haunt": "sk_steps",
+        "doing": "feeding the gulls"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "lighting candles"
+      },
+      {
+        "at": 0.7,
+        "haunt": "sk_rocks",
+        "doing": "looking out to sea",
+        "when": {
+          "notWeather": [
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "sweeping the chapel"
+      }
+    ],
+    "odd_smoke": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "smoking herring"
+      },
+      {
+        "at": 0.3,
+        "haunt": "sk_bench",
+        "doing": "resting on the bench"
+      },
+      {
+        "at": 0.45,
+        "haunt": "home",
+        "doing": "hanging fish to smoke"
+      },
+      {
+        "at": 0.65,
+        "haunt": "sk_yard",
+        "doing": "delivering fish to the school",
+        "when": {
+          "notWeather": [
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "smoking herring"
+      }
+    ],
+    "pia_school": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "marking homework"
+      },
+      {
+        "at": 0.3,
+        "haunt": "sk_yard",
+        "doing": "running the class outside",
+        "when": {
+          "notWeather": [
+            "snow",
+            "gale"
+          ]
+        }
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "chalking the board"
+      },
+      {
+        "at": 0.7,
+        "haunt": "sk_cairn",
+        "doing": "telling the story of Ragnar",
+        "when": {
+          "notWeather": [
+            "gale",
+            "fog"
+          ]
+        }
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "marking homework"
       }
     ]
   }

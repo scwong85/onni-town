@@ -1872,9 +1872,16 @@ export const stopFront = (stop: readonly number[], out: number): Vec3 => {
 
 /** Post bus stops running today (M15): both ends of the line once Fog Point is open. */
 export const openStops = (plan: DayPlan | null | undefined, level: Level = baseLevel): { id: string; to: string; x: number; y: number; z: number }[] => {
-  const ids = Object.keys(level.busStops ?? {});
-  if (!plan?.drafts || !(plan.open ?? []).includes('fogpoint') || ids.length < 2) return [];
-  return ids.map((id) => ({ id, to: ids.find((k) => k !== id)!, ...stopFront(level.busStops[id]!, 2.0) }));
+  if (!plan?.drafts) return [];
+  const open = plan.open ?? [];
+  const out: { id: string; to: string; x: number; y: number; z: number }[] = [];
+  // R2: a line (town and Fog Point by bus, the Island and the Skerries by ferry) runs once the region at one end is open.
+  for (const [a, b] of level.busLines ?? [['town', 'fogpoint']]) {
+    const sa = level.busStops?.[a!], sb = level.busStops?.[b!];
+    if (!sa || !sb || !open.includes(b!)) continue;
+    out.push({ id: a!, to: b!, ...stopFront(sa, 2.0) }, { id: b!, to: a!, ...stopFront(sb, 2.0) });
+  }
+  return out;
 };
 
 /** Off the bus at the other stop, with whatever they carry; their pets hop off too. */

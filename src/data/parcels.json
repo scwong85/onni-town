@@ -1087,5 +1087,178 @@
   "note": "Carved for the café window. Two pairs of careful hands.",
   "startTemp": 0,
   "driftSeconds": 90
+ },
+ {
+  "id": "barrel_herring",
+  "name": "A herring barrel",
+  "senders": [
+   "odd_smoke"
+  ],
+  "size": "large",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 6,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "smoked_herring_sk",
+  "name": "Smoked herring",
+  "senders": [
+   "odd_smoke"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "startTemp": 0.9,
+  "driftSeconds": 70,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "net_float",
+  "name": "A net float",
+  "senders": [
+   "sune_nets"
+  ],
+  "size": "small",
+  "traits": [],
+  "model": "",
+  "weight": 3,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "mended_net",
+  "name": "A mended net",
+  "senders": [
+   "sune_nets"
+  ],
+  "size": "medium",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 5,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "lamp_lens",
+  "name": "A lamp lens",
+  "senders": [
+   "ilse_keeper"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "lamp_oil_sk",
+  "name": "A can of lamp oil",
+  "senders": [
+   "ilse_keeper"
+  ],
+  "size": "small",
+  "traits": [
+   "cold"
+  ],
+  "model": "",
+  "weight": 3,
+  "startTemp": 0.1,
+  "driftSeconds": 90,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "chapel_candles",
+  "name": "A box of candles",
+  "senders": [
+   "aava_chapel"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "seal_letter",
+  "name": "A letter from the seal pup club",
+  "senders": [
+   "pia_school"
+  ],
+  "size": "small",
+  "traits": [
+   "alive"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "school_slates",
+  "name": "Slates for the school",
+  "senders": [
+   "pia_school"
+  ],
+  "size": "medium",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 5,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "ferry_bell",
+  "name": "The little ferry bell",
+  "senders": [
+   "brynja_ferry"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "ferry_rope",
+  "name": "A coil of ferry rope",
+  "senders": [
+   "brynja_ferry"
+  ],
+  "size": "medium",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 6,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "skerry_stew",
+  "name": "A pot of skerry stew",
+  "senders": [
+   "odd_smoke",
+   "brynja_ferry"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 4,
+  "startTemp": 0.9,
+  "driftSeconds": 60,
+  "requires": "ferry_line"
  }
 ]

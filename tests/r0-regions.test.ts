@@ -5,10 +5,11 @@ import { BOUNDS, checkRegistry, districtAt, districtMapArea, districtRegion, lev
 // The rules as they were hard-coded before R0: the registry must give the same answer everywhere.
 const OLD_FOG_Z = -112;
 const oldDistrictAt = (x: number, z: number) =>
-  z < OLD_FOG_Z ? 'fogpoint' : x > 50 ? 'hill' : x < -50 ? 'cliffs' : z > 50 ? 'island' : z < -22.4 ? 'oldtown' : 'harbour';
-const oldRegionAt = (_x: number, z: number) => (z < OLD_FOG_Z ? 'fogpoint' : null);
+  z < OLD_FOG_Z ? 'fogpoint' : x > 50 ? 'hill' : x < -50 ? 'cliffs' : z > OLD_SKERRIES_Z ? 'skerries' : z > 50 ? 'island' : z < -22.4 ? 'oldtown' : 'harbour';
+const OLD_SKERRIES_Z = 120; // R2: the Skerries lie south of z 120, between the cliffs and the hill
+const oldRegionAt = (x: number, z: number) => (z < OLD_FOG_Z ? 'fogpoint' : z > OLD_SKERRIES_Z && Math.abs(x) <= 50 ? 'skerries' : null);
 const OLD_AREAS: Record<string, [number, number, number, number]> = {
-  oldtown: [-50, -112, 50, -22.4], hill: [50, -112, 100, 102], cliffs: [-100, -112, -50, 102], island: [-50, 50, 50, 102], fogpoint: [-100, -390, 22, -112],
+  oldtown: [-50, -112, 50, -22.4], hill: [50, -112, 100, 102], cliffs: [-100, -112, -50, 102], island: [-50, 50, 50, 102], skerries: [-50, 112, 50, 318], fogpoint: [-100, -390, 22, -112],
 };
 
 describe('R0: the region registry', () => {
@@ -17,7 +18,7 @@ describe('R0: the region registry', () => {
     for (let x = BOUNDS.minX - 2; x <= BOUNDS.maxX + 2; x += 0.5) xs.push(x);
     for (let z = BOUNDS.minZ - 2; z <= BOUNDS.maxZ + 2; z += 0.5) zs.push(z);
     for (const v of [50, -50]) xs.push(v, v - 0.01, v + 0.01);
-    for (const v of [-112, 50, -22.4]) zs.push(v, v - 0.01, v + 0.01);
+    for (const v of [-112, 50, -22.4, 120]) zs.push(v, v - 0.01, v + 0.01);
     let n = 0;
     for (const x of xs) for (const z of zs) {
       if (districtAt(x, z) !== oldDistrictAt(x, z) || regionAt(x, z) !== oldRegionAt(x, z)) throw new Error(`differs at ${x}, ${z}`);
@@ -36,9 +37,9 @@ describe('R0: the region registry', () => {
 
   it('a district or region file missing from the registry, or the other way round, fails at load', () => {
     expect(() => checkRegistry(level.districts)).not.toThrow();
-    expect(() => checkRegistry([...level.districts, { id: 'skerries' }])).toThrow(/skerries.*not in regions.json/);
+    expect(() => checkRegistry([...level.districts, { id: 'nowhere' }])).toThrow(/nowhere.*not in regions.json/);
     expect(() => checkRegistry(level.districts, {})).toThrow(/fogpoint has no regions\/fogpoint.json/);
-    expect(() => checkRegistry(level.districts, { '../data/regions/fogpoint.json': {}, '../data/regions/skerries.json': {} })).toThrow(/skerries.json is not in regions.json/);
+    expect(() => checkRegistry(level.districts, { '../data/regions/fogpoint.json': {}, '../data/regions/skerries.json': {}, '../data/regions/nowhere.json': {} })).toThrow(/nowhere.json is not in regions.json/);
   });
 
   it('no town decor lies in the 2 m band the renderer used to split at (z -110), so splitting by region moves nothing', () => {
