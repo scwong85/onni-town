@@ -6,7 +6,7 @@ import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
 import { getGear, heartStampsOf, isPetKind } from '../sim/content';
 import { getQuestDef, type QuestBook } from '../sim/quests';
-import { addPlayer, beginDay, braced, breakables, liveStrips, createWorld, isOut, petTarget, removePlayer, setCourier, setParcels, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
+import { addPlayer, beginDay, braced, breakables, liveStrips, createWorld, isOut, petTarget, removePlayer, setCourier, setParcels, syncPets, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
 import { InputQueue } from './inputQueue';
 import {
   decodeInputs, encodeSnapshot, isReliableMsg, packetKind, PROTOCOL_VERSION, SNAPSHOT_EVERY,
@@ -61,6 +61,7 @@ export class HostSession implements Session {
     const info = courierInfo(p);
     if (this.started) { delete info.stamps; delete info.snacks; }
     setCourier(this.world, 0, info);
+    if (this.started) syncPets(this.world, 0, (p.pets ?? []).filter(isPetKind));
     if (this.transport) this.sendAll({ t: 'roster', roster: [...this.roster] });
   }
 
@@ -122,7 +123,7 @@ export class HostSession implements Session {
       this.profilesById.set(id, prof);
       // Cosmetics and gear work at once; rank and Stamps apply from the next day (setCourier runs again then).
       const pl = this.world.state.players[id];
-      if (pl) { pl.look = { ...(prof.look ?? {}) }; setCourier(this.world, id, { gear: prof.gear ?? [] }); }
+      if (pl) { pl.look = { ...(prof.look ?? {}) }; setCourier(this.world, id, { gear: prof.gear ?? [] }); if (this.started) syncPets(this.world, id, (prof.pets ?? []).filter(isPetKind)); }
       this.sendAll({ t: 'roster', roster: [...this.roster] });
       return;
     }

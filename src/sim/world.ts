@@ -258,6 +258,28 @@ export function beginDay(world: World, plan: DayPlan): void {
   s.surprise = { next: 0, seal: false, live: [] };
 }
 
+/**
+ * F2: in free play a pet bought or switched on in a shop comes along at once (and one switched off goes home);
+ * pets that stay keep their place. Rounds change pets only between days.
+ */
+export function syncPets(world: World, id: number, kinds: readonly PetKind[]): void {
+  const s = world.state;
+  const owner = s.players[id];
+  if (!owner?.active || s.plan?.round) return;
+  const want = [...kinds].slice(0, MAX_PETS);
+  const mine = s.pets.filter((q) => q.owner === id && !isOut(q));
+  if (mine.length !== s.pets.filter((q) => q.owner === id).length) return; // one is on an errand: wait for it
+  const keep = new Set<number>();
+  const left = [...want];
+  for (const q of mine) { const i = left.indexOf(q.kind); if (i >= 0) { left.splice(i, 1); keep.add(q.slot); } }
+  s.pets = s.pets.filter((q) => q.owner !== id || keep.has(q.slot));
+  for (const kind of left) {
+    let slot = 0;
+    while (s.pets.some((q) => q.owner === id && q.slot === slot)) slot++;
+    s.pets.push(newPet(owner, kind, slot));
+  }
+}
+
 const newPet = (owner: PlayerState, kind: PetKind, slot = 0): PetState =>
   ({ owner: owner.id, slot, kind, pos: { x: owner.pos.x - 1 - slot * 0.6, y: owner.pos.y - CAPSULE_CENTER_Y, z: owner.pos.z + 1 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, fetching: -1, errand: -1 });
 
@@ -889,14 +911,14 @@ export const dialoguePause = (s: { plan?: { round?: unknown } | null; players: r
   // M23c: the Dispatch board waits too. Play test after A7: so does a menu (settings, map, quest log, a shop), and in
   // co-op the day waits once every courier is in a dialogue or a menu.
   const held = (p: (typeof active)[number]) => p.scene !== null || Boolean(p.board) || Boolean(p.away);
-  if (active.length === 1) return held(active[0]!) || Boolean(s.plan?.round && (active[0]!.drafts?.length ?? 0) > 0);
+  if (active.length === 1) return held(active[0]!) || (active[0]!.drafts?.length ?? 0) > 0;
   return active.length > 1 && active.every(held);
 };
 /**
  * M23: in a round, a courier with a pick or an offer open stands still; in co-op their chain and parcels wait for
- * them. (The old free days keep their drafts open while you play.)
+ * them. (Free play too, since F2: a Stamp choice stops the clock.)
  */
-export const onBreak = (s: { plan?: { round?: unknown } | null }, p: { drafts: readonly unknown[]; board?: boolean }): boolean => (Boolean(s.plan?.round) && p.drafts.length > 0) || Boolean(p.board);
+export const onBreak = (s: { plan?: { round?: unknown } | null }, p: { drafts: readonly unknown[]; board?: boolean }): boolean => p.drafts.length > 0 || Boolean(p.board);
 
 const CATCH_BUFFER = 0.25;
 /** Seagull raid: seconds a parcel may lie around before a gull takes it. */

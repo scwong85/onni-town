@@ -88,17 +88,18 @@ Phone layout stacks panels with a sticky footer for the button (as the tutorial 
 
 Each step ends with Vitest and Playwright and a deploy, as the workflow requires.
 
-## 8. Decisions (from review, 2026-12-14)
+## 8. Decisions (from review, 2026-12-14; the later answers replace the earlier ones)
 
-1. **No signature verb.** A hired courier opens only their Stamps; the free-play courier never gets a courier's kit verb or subclass innate. Players build however they like from Stamps, gear and pets.
-2. **No stacking ceiling for now.** Revisit after balance bots and play tests.
-3. **No fixed hand size.** What you can carry depends on the Stamps, gear and pets you own (the same slot rules as rounds: page slots, satchel perks, pet room).
-4. **Legendary and seal Stamps are purchasable** in free play at a higher price; **keepsakes can also be earned**; **combos apply** (so the free-play book uses the round combo rules, not a filtered pool).
-5. **Festivals come to free play** (happenings too, as they are data-driven).
-6. Save version and net protocol may be bumped.
-7. No PR yet: the branch stays open until the play test and fixes are done.
+1. **A hired courier brings their kit verb and their Stamps** (no subclass innates). **Price rises with each courier owned.**
+2. **No stacking cap; the page cap is the control.** The free-play book has pages (slots) like a round's. Grinding raises the page count, so more Stamps can be equipped: grinding pays off.
+3. **Legendary and seal Stamps stay round-only for now.** Keepsakes can be earned; combos apply.
+4. **Duplicate pick:** the Stamp upgrades if it can, otherwise it pays coins.
+5. **Stamps that need a subclass or round state are filtered out** (data tag, no code by id).
+6. **Festivals and happenings come to free play.**
+7. Save version and net protocol may be bumped.
+8. Section 6 gap proposals are accepted as written.
+9. No PR yet: the branch stays open until the play test and fixes are done.
 
-## 9. Extra items taken in with this plan
+## 9. Progress
 
-- **Done:** D-pad down on the controller no longer opens the quest log while the Stamp choice is open (it only skips).
-- **Done:** the map gets region tabs for every area open in the current mode (free play by rank and story, rounds by the day), and markers for the post bus, ferry and Chinatown lift, and a gate marker for each closed district.
+- **F2a done:** a Stamp choice stops the free-play clock (solo; co-op unchanged); pets bought or switched in a shop come along at once (gear already applied at once); tips are banked into the purse when a shop opens, so they are spendable the moment they are earned; D-pad down no longer opens the quest log on a Stamp choice; the map has region tabs and ride / gate markers.

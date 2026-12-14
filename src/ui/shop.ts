@@ -35,11 +35,11 @@ export function shopRows(shop: ShopId, save: PlayerSave): string {
   if (REGION_GEAR.includes(shop)) return gearRows(gearDefs.filter((g) => g.shop === shop));
   if (shop === 'supply') return gearRows(gearDefs.filter((g) => sells(g, 'supply')));
   const room = petsAllowed(save);
-  const head = save.pets.owned.length ? `<p class="muted">Pets along tomorrow: ${save.pets.along.length} of ${room}${room < 4 ? ' (more from Senior Courier, Wind Rider, or with a pet harness)' : ''}</p>` : '';
+  const head = save.pets.owned.length ? `<p class="muted">Pets along: ${save.pets.along.length} of ${room}${room < 4 ? ' (more from Senior Courier, Wind Rider, or with a pet harness)' : ''}</p>` : '';
   return head + petDefs.map((d) => {
     const owned = save.pets.owned.includes(d.id);
     const along = save.pets.along.includes(d.id);
-    const btn = owned ? `<button class="btn tiny${along ? ' on' : ''}" data-act="pet:${d.id}">${along ? '✓ Comes along' : 'Bring tomorrow'}</button>` : coin(d.cost, d.id);
+    const btn = owned ? `<button class="btn tiny${along ? ' on' : ''}" data-act="pet:${d.id}">${along ? '✓ Comes along' : 'Bring along'}</button>` : coin(d.cost, d.id);
     return `<div class="item"><span><b>${esc(d.name)}</b><br><span class="muted">${esc(d.blurb)}</span></span>${btn}</div>`;
   }).join('');
 }
@@ -96,7 +96,7 @@ export class ShopPanel {
   close(): void { this.open = null; this.root.style.display = 'none'; }
 
   private boughtNote(id: string): string {
-    if (this.open === 'pets') return `Welcome home, ${petDefs.find((p) => p.id === id)?.name ?? id}! They come along from tomorrow morning.`;
+    if (this.open === 'pets') return `Welcome home, ${petDefs.find((p) => p.id === id)?.name ?? id}! They come along at once.`;
     if (this.open === 'supply' || REGION_GEAR.includes(this.open!) || (this.open === 'chandlery' && gearDefs.some((g) => g.id === id))) return `${gearDefs.find((g) => g.id === id)?.name ?? id}: yours for good, and it works right away.`;
     return 'Wearing it now.';
   }

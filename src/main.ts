@@ -373,7 +373,7 @@ async function boot() {
       window.setTimeout(() => reactionSound(sound), 260);
     }
     else if (e.type === 'sunset') { sunsetTone(); music.setGolden(false); shop.close(); }
-    else if (e.type === 'shop' && e.playerId === session.localId && !fixed) { pickupBlip(); shop.show(e.shopId as ShopId, save); }
+    else if (e.type === 'shop' && e.playerId === session.localId && !fixed) { pickupBlip(); bankTips(state); shop.show(e.shopId as ShopId, save); }
     hud.onEvent(e, session.localId, state);
     renderer.onEvent(e, state, session.localId);
   };
@@ -382,10 +382,21 @@ async function boot() {
   let seen = 0, endedAt = 0, resultsShown = false, noticeShown = false, rosterKey = '', dayKey = session.day, saved = false;
   let overlays: { close: () => void }[] = [];
   let summary: DaySummary | null = null;
+  // F2: free-play tips are spendable the moment they are earned. Opening a shop banks today's tips into the save
+  // (`banked` is how much of today's earnings is already in `save.coins`); the evening adds only the rest.
+  let banked = 0;
+  const earnedToday = (state: ViewState) => state.deliveries.reduce((a, d) => a + d.tip, 0)
+    + state.quests.records.filter((r) => r.playerId === session.localId).reduce((a, r) => a + r.coins, 0);
+  const bankTips = (state: ViewState) => {
+    const more = earnedToday(state) - banked;
+    if (roundMode || fixed || more <= 0) return;
+    banked += more;
+    persist({ ...save, coins: save.coins + more });
+  };
   const persist = (s: PlayerSave) => {
     save = s;
     writeSave(s);
-    if (!roundMode) hud.setPurse(s.coins); // a round's coins are the run's (set at each dawn)
+    if (!roundMode) hud.setPurse(s.coins - banked); // a round's coins are the run's (set at each dawn)
     shop.setSave(s);
     const prof = profileOf(s);
     host?.setLocalProfile(prof);
@@ -396,6 +407,8 @@ async function boot() {
     saved = true;
     const r = applyDay(save, state, session.localId, Boolean(host));
     summary = r.summary;
+    r.save.coins -= banked; // already in the save from the shop visits
+    banked = 0;
     persist(r.save);
   };
   const resetDay = () => {

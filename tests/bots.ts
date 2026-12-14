@@ -6,6 +6,11 @@ import { teleportPlayer, TICK_RATE, update, type World } from '../src/sim/world'
 
 /** One tick with `frame` for player `id` and nothing for everyone else. */
 export function tickAs(w: World, id: number, f: Partial<InputFrame> = {}): void {
+  // F2: an open Stamp choice stops the clock in free play too. Walking ticks wave the dawn choice away; a tick that
+  // picks or skips keeps it, and the choices that deliveries open are left for the test to answer.
+  const me = w.state.players[id];
+  const choosing = ((f.buttons ?? 0) & (Button.PICK1 | Button.PICK2 | Button.PICK3 | Button.SKIP)) !== 0;
+  if (me?.drafts.length && !choosing && !w.state.plan?.round && w.state.deliveries.length === 0) me.drafts = [];
   const inputs: (InputFrame | undefined)[] = [];
   inputs[id] = { ...emptyInput(w.state.tick), ...f };
   update(w, inputs);
