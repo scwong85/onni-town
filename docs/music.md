@@ -99,8 +99,8 @@ These three are **not downloaded yet**. Commons serves its audio from `upload.wi
 | Festival day | Medieval: King's Feast (loop); Festival win: the Apple Cider Juiced victory fanfare |
 | Shop screen | Hot Springs Town, or Cozy Puzzle Stage Select |
 | Fog Point | A sailor's chant |
-| The Skerries | own track `skerries.ogg` (until then: the Fog Point track plays) |
-| Chinatown | own track `chinatown.ogg` (until then: the town track plays) |
+| The Skerries | own track `skerries.ogg` (supplied 2026-12-14) |
+| Chinatown | own track `chinatown.ogg` (supplied 2026-12-14) |
 | Snow days | Snow Theme (slowed loop) |
 | Night / results | Hush Hamlet (loop) |
 
@@ -133,7 +133,7 @@ Add one line to the main prompt, and change the BPM and key where given:
 | **Chinatown (lantern lanes behind the Hill)** | "Warm and festive but unhurried, like lantern-lit lanes at dusk: a plucked guzheng and pipa carry a simple pentatonic melody, an erhu and a bamboo flute answer it, soft hand drum and wood block, a little temple-bell sparkle. Gentle and cosy, not epic, no gongs crashing." | 96 | D major pentatonic |
 | **Night / results** | "Quiet and content after a long day: soft piano and kantele, slow, lullaby-like, a little nostalgic." | 70 | F major |
 
-**Where the files go:** save them as `src/assets/music/skerries.ogg` and `src/assets/music/chinatown.ogg` (OGG, 96–128 kbps, seamless loops). The game already asks for them by those names; with no file the Skerries play the Fog Point track and Chinatown plays the town track. Add the tool and terms to `CREDITS.md`.
+**Where the files go:** save them as `src/assets/music/skerries.ogg` and `src/assets/music/chinatown.ogg` (OGG, 96–128 kbps, seamless loops). Both were supplied on 2026-12-14 and are wired in; if a file is ever missing, the Skerries fall back to the Fog Point track and Chinatown to the town track. Add the tool and terms to `CREDITS.md`.
 
 ### Stems (if the tool supports them)
 Ask for separate stems: melody, harmony, bass, percussion. The game can then add layers as the chain meter climbs. At ×2.0 everything plays; when the chain breaks, it falls back to the base layer.

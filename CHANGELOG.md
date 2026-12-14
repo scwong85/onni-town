@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-14 — Skerries and Chinatown music
+- The owner's two new tracks, `skerries.ogg` and `chinatown.ogg`, are in `src/assets/music/` and play in their districts (replacing the Fog Point and town fallbacks). Credited in `CREDITS.md`.
+
 ## 2026-12-14 — Instant travel and a visible ferry stop
 - **Bus, ferry and lift are instant.** Pressing Interact at a stop takes you straight to the other end with your parcel and pets; the day clock moves on **10 s** (it was a 20 s ride you waited out). In co-op the clock is shared, so it moves for everyone.
 - **The Island's ferry stop is drawn** (the shelter and the yellow horn sign). It was only a ring on the ground before, so players couldn't tell it was the ferry.

@@ -42,6 +42,8 @@ Background music (M16), in `src/assets/music/`, re-encoded to Ogg Vorbis (stereo
 | `festival.ogg` | Festival (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
 | `shop.ogg` | Shop (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
 | `fogpoint.ogg` | Fog (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
+| `skerries.ogg` | The Skerries (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-14); used as supplied, about −15.4 LUFS |
+| `chinatown.ogg` | Chinatown (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-14); used as supplied, about −15.8 LUFS |
 | `snow.ogg` | [Snow Theme](https://opengameart.org/content/snow-theme) (slowed loop) | CleytonKauffman | CC0 |
 | `night.ogg` | Night (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
 
