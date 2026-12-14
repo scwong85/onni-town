@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14 — Instant travel and a visible ferry stop
+- **Bus, ferry and lift are instant.** Pressing Interact at a stop takes you straight to the other end with your parcel and pets; the day clock moves on **10 s** (it was a 20 s ride you waited out). In co-op the clock is shared, so it moves for everyone.
+- **The Island's ferry stop is drawn** (the shelter and the yellow horn sign). It was only a ring on the ground before, so players couldn't tell it was the ferry.
+
 ## 2026-12-14 — Quit to title, and music for the Skerries and Chinatown
 - **Quit to title:** during a round, Settings → Game has **Quit to title** (a second tap confirms). The run is kept from its last dawn or shop visit, so Continue resumes it; today restarts. It is not shown on the title page or in free play.
 - **Music:** the Skerries and Chinatown now ask for their own tracks (`skerries.ogg`, `chinatown.ogg` in `src/assets/music/`). Until the files exist, the Skerries play the Fog Point track and Chinatown plays the town track. `docs/music.md` has a generation prompt (BPM and key) for each.

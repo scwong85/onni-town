@@ -79,11 +79,14 @@ export class RegionStreamer {
       return { data, core, state: 'silhouette' as RegionState, silhouette, dist: Infinity, built: null, jobs: [], kit: null, gen: 0 };
     });
     // The town's own stop is always there (the bus stop is drawn in code: it is in no model kit).
-    const [x, y, z, rot] = level.busStops.town!;
-    const stop = makeBusStop(kit);
-    stop.position.set(x, y, z);
-    stop.rotation.y = THREE.MathUtils.degToRad(rot);
-    scene.add(stop);
+    // So is the Island's ferry stop (it sits in the base level, not in a region's kit): a shelter, not just a ring.
+    for (const id of ['town', 'island']) {
+      const [x, y, z, rot] = level.busStops[id]!;
+      const stop = makeBusStop(kit);
+      stop.position.set(x, y, z);
+      stop.rotation.y = THREE.MathUtils.degToRad(rot);
+      scene.add(stop);
+    }
   }
 
   /** Fog Point light restored: its lamp burns and a beam sweeps the sea. */
