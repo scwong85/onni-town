@@ -211,11 +211,12 @@ async function boot() {
   const uiLayers = [
     // Play test after A7: the Stamp pop-up sits over everything (the Album, the shop, a pick) and takes the pad first.
     { root: () => document.getElementById('stamp-detail'), close: () => { closeStampDetail(); } },
+    // Settings draws over every screen (the title page, the shop), so it takes the pad before them.
+    { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
     // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
     { root: () => document.getElementById('tomorrow'), close: () => document.getElementById('tmr-back')?.click() },
     // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).
     { root: () => document.querySelector<HTMLElement>('.ui.screen'), close: () => document.querySelector<HTMLElement>('.ui.screen [data-back]')?.click() },
-    { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
     { root: () => (map.isOpen ? map.el : null), close: () => (map.isBoard ? MapPanel.closeBoard() : map.toggle(false)) },
     { root: () => (shop.isOpen ? document.getElementById('shop') : null), close: () => shop.close() },
     { root: () => (questLog.isOpen ? document.getElementById('questlog') : null), close: () => questLog.toggle(false) },
