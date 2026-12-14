@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14 — Onboarding, a clearer "Deliver to" card and day clock
+- **Where to deliver is obvious now.** A big **Deliver to** card sits top centre (clear on phones too): the recipient's name, an arrow that turns with the camera, the distance (turns green and says *here!* when you are next to them) and what they are doing or when it is due. Tap or click it to switch parcel. The old list in the top right stays for the full picture.
+- **The day clock moved to the top centre and says what it is.** A wide track with the sun walking to sunset, the part of the day (*Morning, Midday, Afternoon, Golden hour*), minutes left, red marks for due times, and a pulse in the last stretch. On phones it is a slimmer version in the same place; toasts moved to the left so nothing overlaps.
+- **How to play.** A replayable guide opens the first time the game starts: controls (keyboard, phone, controller, from your own bindings), an annotated screen, delivering, days and Goodwill, Stamps and combos, and subclass branching (3 / 5 / 7 Stamps, hybrids, converting). Reopen it from the title screen or Settings → Game. Small one-time tips appear on the first parcel, delivery, Stamp pick, shop, subclass bonus and golden hour.
+- Words in `src/data/tutorial.json`; viewer in `src/ui/tutorial.ts`; remembered in the browser, not the save (no save change). Tests: `tests/onb-tutorial.test.ts` and an e2e block for desktop and phone.
+
 ## 2026-12-14 — Docs refresh, and CI skips Markdown-only changes
 - **CI:** a change that touches only `*.md` files no longer runs the checks, build or deploy (`paths-ignore` in `deploy.yml`). Any other file in the change runs everything.
 - **Docs:** README, DESIGN, HELP and CLAUDE.md now describe the game as it is (one bridge, instant travel, Chinatown, shops, music, Quit to title, `?mode=endless`) and point to the F1 plan for free play and co-op.

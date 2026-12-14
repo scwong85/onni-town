@@ -49,6 +49,10 @@ The pillars:
 
 ## 2. How to play
 
+**First time?** The game opens a short guide the first time you start it (controls, the screen, delivering, days, Stamps, subclasses), on a phone as well as on a computer, and small tips appear the first time something new happens. Reopen the guide any time from the title screen (*How to play*) or Settings → Game.
+
+**On screen:** the *day clock* and the *Deliver to* card are at the top centre. The clock shows the part of the day (Morning, Midday, Afternoon, Golden hour), how many minutes are left and red marks for parcels with a due time. The card names who the parcel you follow is for, with an arrow and the distance; tap or click it (or press the follow key) to switch parcel.
+
 **A single delivery**
 
 1. Pick up a parcel at the post office or at a sender's counter (walk up, press Interact).
@@ -870,6 +874,7 @@ Up to four couriers share a town over WebRTC peer-to-peer (Trystero). The host r
 
 - Progress is saved in the browser (`localStorage`) with a **version number** (18 now); older saves are migrated automatically (`src/save/migrate.ts`).
 - **Quit to title**: during a round, Settings → Game has *Quit to title* (tap twice). The run is kept from its last dawn or shop visit.
+- **How to play**: the guide, from the title screen or Settings → Game. It shows your own key bindings. The words are in `src/data/tutorial.json`; its viewer and the one-time tips are in `src/ui/tutorial.ts`. It is remembered in the browser (`onni.tutorial`, `onni.tips`), not in the save, and is off in the e2e build unless the URL has `?tutorial=1`.
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.
 - **URL switches**: `?seed=…` fixes the day seed, `?day=…` (seconds per day; default 300), `?mode=endless` (the old free-play day, no rounds), `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
 

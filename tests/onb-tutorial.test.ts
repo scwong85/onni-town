@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import stamps from '../src/data/stamps.json';
+import { DEFAULT_KEYMAP, setKeymap } from '../src/input/keymap';
+import { controlRows, screenHtml, tutorialPages, tutorialTips } from '../src/ui/tutorial';
+
+/** Onboarding: the guide's content is data, its controls follow the bindings, and every claim names something real. */
+describe('tutorial content', () => {
+  it('has the pages the player needs, in order', () => {
+    expect(tutorialPages.map((p) => p.id)).toEqual(['welcome', 'controls', 'screen', 'deliver', 'day', 'stamps', 'subclass', 'ready']);
+    for (const p of tutorialPages) { expect(p.title.length).toBeGreaterThan(3); if (!p.kind) expect(p.body.length).toBeGreaterThan(40); }
+  });
+
+  it('names every subclass of every courier (and only real ones)', () => {
+    const names = (stamps as unknown as { styles: { courier: string; name: string }[] }).styles;
+    const page = tutorialPages.find((p) => p.id === 'subclass')!.body;
+    expect(names.length).toBe(10);
+    for (const s of names) expect(page, `${s.courier}: ${s.name}`).toContain(s.name);
+  });
+
+  it('teaches the subclass thresholds the sim uses (3, 5 and 7 Stamps)', () => {
+    const page = tutorialPages.find((p) => p.id === 'subclass')!.body;
+    for (const n of [3, 5, 7]) expect(page).toContain(`${n} Stamps`);
+  });
+
+  it('describes the screen with every HUD part on both layouts', () => {
+    const legend = tutorialPages.find((p) => p.kind === 'screen')!.legend!;
+    for (const device of ['keyboard', 'touch'] as const) {
+      const html = screenHtml(device, legend);
+      expect((html.match(/class="tut-dot/g) ?? []).length).toBe(7);
+      for (const [title] of Object.values(legend)) expect(html).toContain(title);
+    }
+    expect(Object.keys(legend)).toEqual(expect.arrayContaining(['clock', 'deliver', 'list']));
+  });
+
+  it('has the one-time tips the game asks for', () => {
+    for (const id of ['parcel', 'delivered', 'draft', 'shop', 'subclass', 'golden']) expect(tutorialTips[id], id).toBeTruthy();
+  });
+});
+
+describe('tutorial controls', () => {
+  it('lists the same verbs for every device', () => {
+    const names = (d: 'keyboard' | 'touch' | 'gamepad') => controlRows(d).map(([n]) => n);
+    for (const must of ['Move', 'Look around', 'Jump', 'Interact', 'Throw', 'Drop']) for (const d of ['keyboard', 'touch', 'gamepad'] as const) expect(names(d)).toContain(must);
+  });
+
+  it('teaches a rebound key as bound', () => {
+    const rebound = { ...DEFAULT_KEYMAP, keys: { ...DEFAULT_KEYMAP.keys, interact: ['KeyV', ''] as [string, string] } };
+    setKeymap(rebound);
+    try {
+      const row = controlRows('keyboard').find(([n]) => n === 'Interact')![1];
+      expect(row).toContain('V');
+      expect(row).not.toContain('>E<');
+    } finally { setKeymap(DEFAULT_KEYMAP); }
+  });
+
+  it('shows touch buttons rather than keys on a phone', () => {
+    const rows = controlRows('touch').map(([, t]) => t).join(' ');
+    expect(rows).toContain('left half');
+    expect(rows).not.toContain('Esc');
+  });
+});

@@ -30,7 +30,6 @@ button, input, select, textarea { font-family:inherit; }
 .btn:hover { filter:brightness(1.07); }
 .stars { color:var(--accent); letter-spacing:2px; } .stars .off { color:#c9ccd3; }
 .row { display:flex; justify-content:space-between; gap:24px; margin:4px 0; }
-#hud-clock { right:16px; top:14px; width:96px; height:56px; z-index:10; }
 #bus-veil { position:fixed; inset:0; z-index:8; pointer-events:none; opacity:0; transition:opacity .6s; background:radial-gradient(circle, rgba(232,238,242,.75), rgba(200,214,224,.96)); display:flex; align-items:center; justify-content:center; font:400 24px/1.2 var(--display); color:#3a4a5a; }
 #bus-veil.on { opacity:1; }
 #prompt { left:16px; bottom:56px; background:var(--card); padding:8px 16px; border-radius:12px; font-size:17px; z-index:16; display:none; max-width:min(340px, 28vw); box-shadow:0 4px 16px rgba(51,65,92,.2); }
@@ -194,7 +193,6 @@ body.touch #stamps { top:126px; }
 @media (max-width: 760px), (max-height: 520px) {
   .card { padding:16px 18px; min-width:0; max-width:92vw; } .card h1 { font-size:26px; } .card h2 { font-size:21px; }
   .card.wide { max-height:92vh; } .btn { font-size:15px; padding:8px 20px; margin-top:10px; }
-  #hud-clock { transform:scale(.8); transform-origin:top right; top:8px; right:8px; }
   #day-info { top:56px; } #purse { top:82px; font-size:13px; } #deliveries { top:124px; font-size:11px; width:46vw; } #thermo { top:132px; }
   #draft .stamp { width:min(150px, 30vw); padding:6px 8px; font-size:12px; }
   #dialogue .text { font-size:16px; } #toast { max-width:70vw; font-size:13px; }
@@ -365,7 +363,6 @@ body.touch #pockets { top:128px; } body.touch #live { top:174px; } body.touch #h
 body.touch { --st:env(safe-area-inset-top); --sl:env(safe-area-inset-left); --sr:env(safe-area-inset-right); --sb:env(safe-area-inset-bottom); }
 body.touch #round-bar, body.touch.round #round-bar { left:calc(8px + var(--sl)); top:calc(4px + var(--st)); transform:none; font-size:12px; padding:3px 10px; }
 body.touch #round-bar .bar { width:56px; }
-body.touch #hud-clock { transform:scale(.56); transform-origin:top right; top:calc(2px + var(--st)); right:calc(6px + var(--sr)); }
 body.touch #purse { top:calc(4px + var(--st)); right:calc(64px + var(--sr)); font-size:12px; padding:2px 8px; min-width:0; }
 body.touch #purse .chain { font-size:11px; margin-top:0; }
 body.touch #day-info, body.touch #happening { display:none !important; }
@@ -663,6 +660,74 @@ body.touch:has(> .screen.full:not(#briefing)) #settings-btn, body.touch:has(> .s
   .wr-main { grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(180px, 34vh) minmax(0, 1fr); }
   .brief-cols { grid-template-columns:minmax(0, 1fr); align-content:start; }
 }
+
+/* ---- Onboarding pass: the day clock and the "Deliver to" banner sit top centre, where the eye is. */
+#hud-clock { left:50%; top:10px; transform:translateX(-50%); width:min(300px,44vw); background:var(--card); border-radius:14px; padding:5px 12px 8px; z-index:10; box-shadow:0 3px 12px rgba(51,65,92,.2); pointer-events:none; }
+body.has-bar #hud-clock { top:48px; }
+#hud-clock .ck-top { display:flex; align-items:center; gap:6px; font-size:14px; line-height:1.2; }
+#hud-clock .ck-top b { font-family:var(--display); font-weight:600; font-size:16px; } #hud-clock #ck-left { margin-left:auto; font-size:12px; }
+#hud-clock .ck-track { position:relative; height:12px; margin-top:4px; border-radius:8px; background:linear-gradient(90deg,#bfe3f7,#ffe9a8 55%,#f6a56a 85%,#5b5f9a); box-shadow:inset 0 0 0 1.5px #33415c55; }
+#hud-clock .ck-fill { position:absolute; left:0; top:0; bottom:0; border-radius:8px; background:rgba(255,255,255,.28); }
+#hud-clock #sun-dot { position:absolute; top:50%; width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:50%; background:#ffd34d; box-shadow:0 0 0 2px #33415c, 0 0 10px 3px #ffe58a; }
+#hud-clock .ck-end { position:absolute; right:-4px; top:-17px; display:none; }
+#hud-clock .due-mark { position:absolute; top:-5px; width:4px; height:22px; margin-left:-2px; border-radius:2px; background:#d9506a; box-shadow:0 0 0 1.5px #fff; }
+#hud-clock.late #sun-dot { background:#ff9a5c; box-shadow:0 0 0 2px #33415c, 0 0 12px 4px #ffb27a; }
+#hud-clock.late #ck-name { color:#c4531f; }
+#hud-clock.last { animation:clockpulse 1s ease-in-out infinite; }
+@keyframes clockpulse { 50% { box-shadow:0 0 0 3px #d9506a88, 0 3px 12px rgba(51,65,92,.2); } }
+#objective { position:fixed; left:50%; top:62px; transform:translateX(-50%); display:none; align-items:center; gap:12px; background:#fff8dc; border:3px solid var(--accent); border-radius:18px; padding:6px 16px 6px 12px; z-index:11; box-shadow:0 5px 18px rgba(51,65,92,.28); max-width:min(440px,70vw); cursor:default; font-family:var(--body); color:var(--ink); }
+body.has-bar #objective { top:100px; }
+#objective .ob-ico { font-size:34px; display:inline-flex; }
+#objective .ob-main { display:flex; flex-direction:column; line-height:1.15; min-width:0; }
+#objective .ob-top { font-size:12px; text-transform:uppercase; letter-spacing:.8px; opacity:.7; font-weight:700; } #objective .ob-more { text-transform:none; letter-spacing:0; margin-left:6px; background:#33415c18; border-radius:8px; padding:0 6px; }
+#objective .ob-name { font:600 24px var(--display); letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #objective .ob-name i { font:600 16px var(--body); }
+#objective .ob-sub { font-size:12px; opacity:.75; }
+#objective .ob-dir { display:flex; flex-direction:column; align-items:center; min-width:54px; font-size:15px; }
+#objective .ob-arrow { font-style:normal; font-size:32px; line-height:1; color:var(--accent); text-shadow:0 1px 2px #0003; }
+#objective.near { background:#e6f7d9; border-color:var(--good); } #objective.near .ob-arrow { color:var(--good); }
+#objective.urgent { border-color:var(--hot); animation:clockpulse 1s ease-in-out infinite; }
+body.touch #hud-clock { top:calc(4px + var(--st)); width:min(190px,32vw); padding:3px 8px 5px; border-radius:11px; }
+body.touch.has-bar #hud-clock { top:calc(4px + var(--st)); }
+body.touch #hud-clock .ck-top { font-size:11px; } body.touch #hud-clock .ck-top b { font-size:12px; } body.touch #hud-clock #ck-left { font-size:10px; }
+body.touch #hud-clock .ck-track { height:9px; margin-top:2px; } body.touch #hud-clock #sun-dot { width:15px; height:15px; margin:-7.5px 0 0 -7.5px; }
+body.touch #hud-clock .due-mark { top:-3px; height:15px; }
+body.touch #objective, body.touch.has-bar #objective { top:calc(46px + var(--st)); gap:8px; padding:4px 10px 4px 8px; border-width:2px; border-radius:14px; max-width:min(260px,40vw); }
+body.touch #objective .ob-ico { font-size:24px; } body.touch #objective .ob-name { font-size:17px; } body.touch #objective .ob-top { font-size:10px; } body.touch #objective .ob-sub { font-size:10px; }
+body.touch #objective .ob-dir { min-width:40px; font-size:12px; } body.touch #objective .ob-arrow { font-size:24px; }
+#toast, body.round #toast { top:132px; } body.has-bar #toast { top:176px; }
+body.touch #toast, body.touch.round #toast, body.touch.has-bar #toast { left:calc(8px + var(--sl)); top:calc(70px + var(--st)); max-width:min(28vw,230px); box-sizing:border-box; text-align:left; transform:translate(0, -6px); }
+body.touch #toast.show { transform:none; } body.touch.reduce-motion #toast { transform:none; }
+body.touch.drawer-open #objective { display:none !important; }
+
+/* ---- Onboarding: the How to play guide and one-time tips. */
+.tutorial .tut-card { max-width:min(640px,94vw); width:min(640px,94vw); text-align:left; padding:22px 28px 18px; max-height:calc(100vh - 24px); overflow-y:auto; box-sizing:border-box; }
+.tutorial .tut-card h2 { text-align:left; margin:0 0 8px; font-size:28px; } .tutorial .tut-step { float:right; font-size:13px; }
+.tutorial .tut-body { font-size:15px; line-height:1.45; min-height:220px; } .tutorial .tut-body p { margin:8px 0; }
+.tutorial .tut-list { margin:8px 0; padding-left:22px; } .tutorial .tut-list li { margin:5px 0; }
+.tutorial .tut-table { border-collapse:collapse; width:100%; margin:8px 0; } .tutorial .tut-table td { padding:4px 8px; border-bottom:1px solid #33415c22; vertical-align:top; } .tutorial .tut-table td:first-child { white-space:nowrap; width:1%; }
+.tutorial .tut-controls { border-collapse:collapse; width:100%; margin-top:6px; } .tutorial .tut-controls th { text-align:left; white-space:nowrap; padding:4px 12px 4px 0; font-weight:700; vertical-align:top; width:1%; } .tutorial .tut-controls td { padding:4px 0; }
+.tutorial kbd { display:inline-block; min-width:22px; text-align:center; padding:1px 7px; margin:0 1px; border-radius:7px; background:#fff; border:2px solid #33415c55; border-bottom-width:3px; font:700 13px var(--body); }
+.tutorial kbd svg { vertical-align:-3px; }
+.tutorial .tut-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 4px; }
+.tutorial .tut-dots { display:flex; justify-content:center; gap:7px; margin:10px 0 2px; } .tutorial .tut-dots i { width:9px; height:9px; border-radius:50%; background:#33415c33; cursor:pointer; } .tutorial .tut-dots i.on { background:var(--accent); transform:scale(1.25); }
+.tutorial .tut-foot { position:sticky; bottom:-18px; background:var(--card); padding-bottom:2px; margin:0 -4px; } body.touch .tutorial .tut-foot { bottom:-10px; }
+.tutorial .tut-nav { display:flex; align-items:center; gap:10px; margin-top:8px; } .tutorial .tut-nav .grow { flex:1; } .tutorial .tut-nav .btn { margin-top:0; }
+.tut-screen { position:relative; aspect-ratio:16/9; width:100%; border-radius:12px; overflow:hidden; border:3px solid #33415c55; background:linear-gradient(#cfe6f5,#e8f1f6 60%,#dfe9ee); }
+.tut-screen::after { content:''; position:absolute; left:0; right:0; bottom:0; height:34%; background:#f3f6f8; }
+.tut-wrap { display:flex; gap:14px; align-items:flex-start; } .tut-wrap .tut-screen { flex:0 0 52%; width:52%; }
+.tut-hero { position:absolute; left:50%; top:62%; width:7%; aspect-ratio:1/1.5; transform:translate(-50%,-50%); border-radius:40% 40% 20% 20%; background:#e8a05a; box-shadow:0 0 0 2px #33415c88; }
+.tut-dot { position:absolute; z-index:2; transform:translate(-50%,-50%); display:inline-flex; align-items:center; gap:3px; background:var(--card); border-radius:9px; padding:1px 6px 1px 1px; font:600 10px/1.3 var(--body); white-space:nowrap; box-shadow:0 1px 4px #0004; color:var(--ink); }
+.tut-dot b { width:15px; height:15px; border-radius:50%; background:var(--accent); color:#fff; display:inline-flex; align-items:center; justify-content:center; font:700 10px var(--display); }
+.tut-dot.hot { box-shadow:0 0 0 2px #d9506a, 0 1px 4px #0004; } .tut-dot.hot b { background:#d9506a; }
+.tut-legend { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr; gap:5px; font-size:13px; line-height:1.3; } .tut-legend li { display:flex; gap:7px; }
+.tut-n { flex:none; width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff; display:inline-flex; align-items:center; justify-content:center; font:700 12px var(--display); }
+#tip { position:fixed; left:50%; bottom:78px; transform:translateX(-50%); display:none; align-items:flex-start; gap:10px; background:#fff8dc; border:2px solid var(--accent); border-radius:14px; padding:8px 10px 8px 12px; max-width:min(460px,86vw); z-index:25; font-size:14px; line-height:1.35; color:var(--ink); box-shadow:0 5px 18px rgba(51,65,92,.3); animation:tipin .35s ease-out; }
+#tip .tip-ico { font-size:22px; flex:none; display:inline-flex; } #tip .tip-ok { flex:none; border:0; background:#33415c18; border-radius:50%; width:26px; height:26px; padding:4px; cursor:pointer; color:var(--ink); }
+@keyframes tipin { from { opacity:0; transform:translate(-50%,10px); } }
+body.touch #tip { bottom:calc(14px + var(--sb)); max-width:min(380px,50vw); font-size:12px; padding:6px 8px; }
+body.touch .tutorial .tut-card { padding:12px 18px 10px; } body.touch .tutorial .tut-card h2 { font-size:21px; margin-bottom:4px; } body.touch .tutorial .tut-body { font-size:13px; min-height:0; }
+body.touch .tut-legend { font-size:10.5px; gap:2px; } body.touch .tut-dot { font-size:8px; } body.touch .tut-dot b { width:12px; height:12px; font-size:8px; } body.touch .tutorial .tut-controls { font-size:12px; }
+@media (max-width:560px) and (orientation:portrait) { .tut-wrap { flex-direction:column; } .tut-wrap .tut-screen { flex:none; width:100%; } }
 `;
 
 export function injectStyles(): void {

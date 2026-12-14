@@ -38,6 +38,7 @@ import { buzz, installUiSounds, lastBuzz, setHaptics } from './ui/feel';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
 import { DeliveryList, setColourSafe } from './ui/deliveries';
+import { showTutorial, tutorialSeen, Tips } from './ui/tutorial';
 import { HOLD_TO_RETURN, PadNav } from './ui/padnav';
 import type { QuestView as QuestViewT } from './ui/quests';
 import { keyIs } from './input/keymap';
@@ -167,6 +168,7 @@ async function boot() {
     // Quit to title mid-round: the run is already saved (each dawn, shop visit and purchase), so today restarts; a fresh load shows the title with Continue.
     canQuit: () => roundMode && roundScreen !== 'title',
     onQuitToTitle: () => location.reload(),
+    onTutorial: () => { showTutorial(input.lastDevice); },
     // Balancing pass: the last rounds, to copy into a play-test report (save v11).
     onRoundLog: () => { document.getElementById('round-log')?.remove(); showRoundLog(save.meta.roundLog, () => {}); },
   });
@@ -190,6 +192,10 @@ async function boot() {
   const touchUi = touch ? new TouchControls() : null;
   if (touchUi) input.attachTouch(touchUi);
   const hud = new Hud();
+  // Onboarding: one-time tips (not in the e2e build, which drives the game with its own scripts).
+  const tips = new Tips();
+  tips.enabled = !e2e || params.get('tutorial') === '1';
+  hud.onTip = (id) => tips.show(id);
   // Walk-in shops (M13): buying changes the save (and, through the profile, what the host knows).
   const shop = new ShopPanel((s) => persist(s));
   // Quests (M14): the log (Tab / 📜), and the ! and ? over townsfolk.
@@ -352,7 +358,7 @@ async function boot() {
     return f >= 0.55 ? 'busy' : 'town';
   };
   const onEvent = (e: WorldEvent, state: ViewState) => {
-    if (e.type === 'goldenHour') { chime(); hud.showGoldenBanner(); music.setGolden(true); }
+    if (e.type === 'goldenHour') { chime(); hud.showGoldenBanner(); music.setGolden(true); window.setTimeout(() => tips.show('golden'), 4800); }
     else if (e.type === 'stamp' && e.playerId === session.localId) hud.flyPick(e.stampId);
     else if (e.type === 'pickup') { pickupBlip(); if (e.playerId === session.localId) buzz('pickup'); }
     else if (e.type === 'drop' || e.type === 'throw') dropBlip();
@@ -361,7 +367,7 @@ async function boot() {
     else if (e.type === 'delivered') {
       deliverJingle(e.record.stars, e.record.streak ?? 0);
       // The hand-off (M16): your own deliveries get the stamp; everyone's recipient reacts.
-      if (e.record.playerId === session.localId) { handoff.show(e.record); buzz('deliver'); }
+      if (e.record.playerId === session.localId) { handoff.show(e.record); buzz('deliver'); window.setTimeout(() => tips.show('delivered'), 3200); }
       const sound = reactionFor(getParcelDef(e.record.defId)).sound as ReactionSound;
       window.setTimeout(() => reactionSound(sound), 260);
     }
@@ -451,7 +457,7 @@ async function boot() {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
     try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({
-      save, onNew: newRunScreen, onSettings: settings.toggle,
+      save, onNew: newRunScreen, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
       onAlbum: (tab) => {
         let shots: Record<string, string> = {}, portraits: Record<string, string> = {};
@@ -463,6 +469,8 @@ async function boot() {
       ...(run ? { onContinue: resumeRun } : {}),
     }), 'title');
     if (notice) { const { notice: _n, ...rest } = save; persist(rest); }
+    // First visit: the guide opens over the title (once; Settings and the title menu reopen it).
+    if (tips.enabled && !tutorialSeen()) showTutorial(input.lastDevice);
   };
   const newRunScreen = () => {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
@@ -608,6 +616,10 @@ async function boot() {
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);
+    // Onboarding: the first time each thing comes up, a one-line tip (never twice, never blocking).
+    if (state.day.phase === 'playing' && roundScreen === null && deliveries.followed !== null) tips.show('parcel');
+    if (draftWaiting) tips.show('draft');
+    if (roundScreen === 'shop') tips.show('shop');
     deliveries.update(state, session.localId, renderer.project, window.innerWidth, window.innerHeight, input.lastDevice);
     // The shop closes when its courier walks away from the counter.
     if (shop.isOpen) {

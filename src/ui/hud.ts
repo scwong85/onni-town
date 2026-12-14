@@ -37,6 +37,8 @@ export const eatSnack = (pocket: number): void => { window.dispatchEvent(new Cus
 /** How soon a due time is, in words (the clock has no numbers): a fraction of the day left. */
 /** M23b: seconds as m:ss (an Express countdown). */
 const clock = (secs: number): string => { const s = Math.max(0, Math.ceil(secs)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+/** The part of the day, in words, for the clock's label. */
+export const dayPart = (f: number): string => (f >= 1 ? 'Night' : isGoldenHour(f) ? 'Golden hour' : f < 0.25 ? 'Morning' : f < 0.5 ? 'Midday' : 'Afternoon');
 const dueWords = (left: number): string => (left < 0 ? 'now (late)' : left < 0.05 ? 'very soon' : left < 0.15 ? 'soon' : 'later today');
 
 const div = (id: string, cls = 'ui'): HTMLDivElement => {
@@ -67,6 +69,8 @@ export function controlsHint(): string {
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
 export class Hud {
+  /** Onboarding: ask for a one-time tip (main shows it the first time only). */
+  onTip: ((id: string) => void) | null = null;
   /** M23c: the local courier is a Tower (the sway line says which way to steer). */
   private tower = false;
   private clock = div('hud-clock');
@@ -112,10 +116,8 @@ export class Hud {
   private bannerTimer = 0;
 
   constructor() {
-    this.clock.innerHTML = `<svg viewBox="0 0 96 56" width="96" height="56">
-      <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#33415c" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
-      <g id="due-marks"></g>
-      <circle id="sun-dot" r="7" fill="#ffd34d" stroke="#33415c" stroke-width="1.5"/></svg>`;
+    this.clock.innerHTML = `<div class="ck-top"><span class="ck-ico">${icon('sun')}</span><b id="ck-name">Morning</b><span id="ck-left" class="muted"></span></div>
+      <div class="ck-track"><i class="ck-fill"></i><span id="due-marks"></span><i id="sun-dot"></i><span class="ck-end">${icon('moon')}</span></div>`;
     this.hint.textContent = controlsHint();
     onKeymap(() => { this.hint.textContent = controlsHint(); });
     // Tap or click a Stamp card to pick it (touch screens have no number keys).
@@ -325,11 +327,15 @@ export class Hud {
   update(state: ViewState, device: Device, localId = 0): void {
     this.roundDay = Boolean(state.plan?.round);
     const f = dayFraction(state.tick, state.day.dayLength);
-    const dot = this.clock.querySelector('#sun-dot') as SVGCircleElement;
-    const x = 48 - 40 * Math.cos(Math.PI * f), y = 50 - 40 * Math.sin(Math.PI * f);
-    dot.setAttribute('cx', x.toFixed(1));
-    dot.setAttribute('cy', y.toFixed(1));
-    dot.setAttribute('fill', isGoldenHour(f) || f >= 1 ? '#ff9a5c' : '#ffd34d');
+    // The day clock (top centre): a labelled track, the sun walking to the sunset, marks where parcels are due.
+    const dot = this.clock.querySelector('#sun-dot') as HTMLElement;
+    dot.style.left = `${(Math.min(1, f) * 100).toFixed(1)}%`;
+    (this.clock.querySelector('.ck-fill') as HTMLElement).style.width = `${(Math.min(1, f) * 100).toFixed(1)}%`;
+    const late = isGoldenHour(f) || f >= 1;
+    this.set(this.clock.querySelector('#ck-name') as HTMLElement, 'ckn', dayPart(f));
+    this.set(this.clock.querySelector('#ck-left') as HTMLElement, 'ckl', f >= 1 ? 'day over' : `${Math.max(1, Math.ceil((1 - f) * state.day.dayLength / 60))} min left`);
+    this.clock.classList.toggle('late', late);
+    this.clock.classList.toggle('last', f > 0.9 && f < 1);
 
     const p = state.players.find((q) => q.id === localId);
     const playing = state.day.phase === 'playing';
@@ -380,11 +386,7 @@ export class Hud {
     const dueMarks = state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || (q.pet && localId === 0)))
       .map((q) => state.plan?.parcels[q.uid]?.due ?? (getParcelDef(q.defId).traits.includes('urgent') ? 0.5 : undefined))
       .filter((d): d is number => d !== undefined);
-    this.set(this.clock.querySelector('#due-marks') as unknown as HTMLElement, 'due', dueMarks.map((d) => {
-      const a = Math.PI * d, x = 48 - 40 * Math.cos(a), y = 50 - 40 * Math.sin(a);
-      const ix = 48 - 32 * Math.cos(a), iy = 50 - 32 * Math.sin(a);
-      return `<line x1="${ix.toFixed(1)}" y1="${iy.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d9506a" stroke-width="3" stroke-linecap="round"/>`;
-    }).join(''));
+    this.set(this.clock.querySelector('#due-marks') as unknown as HTMLElement, 'due', dueMarks.map((d) => `<i class="due-mark" style="left:${(Math.min(1, d) * 100).toFixed(1)}%"></i>`).join(''));
 
     const secs = state.tick / TICK_RATE;
     const now = townNow(level, state.plan, secs, state.day.dayLength);
@@ -473,6 +475,7 @@ export class Hud {
       this.combosSeen = new Set([...(this.combosSeen ?? []), ...combos.map((c) => c.id)]);
     }
     const styles = p ? activeStyles(p.stamps) : [];
+    if (styles.length) this.onTip?.('subclass');
     // M22 play-test: a style turning on (or its capstone) says so once, with its cost.
     if (playing && p) {
       const keys = styles.map((a) => `${a.def.courier}:${a.def.id}:${a.rank}`);

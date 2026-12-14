@@ -700,10 +700,14 @@ describe('M8–M10: depth, growth and mobile', () => {
       await page.evaluate(() => (window as any).__onni.notify('A note long enough to need the room, <b>with a name</b> <span class="muted">and an aside</span>', 4000));
       await page.waitForSelector('#toast.show');
       expect(await page.textContent('#toast')).not.toContain('an aside'); // the phone form drops the asides
+      // Onboarding pass: the "Deliver to" card and the day clock are on screen, top centre, in words.
+      await page.waitForSelector('#objective', { state: 'visible' });
+      expect(await page.textContent('#objective')).toContain('Deliver to');
+      expect(await page.textContent('#hud-clock')).toMatch(/Morning|Midday|Afternoon|Golden/);
       await snap(page, `40-phone-hud-${w}`);
       const box = async (sel: string) => (await page.$(sel))?.boundingBox() ?? null;
       const boxes: Record<string, { x: number; y: number; width: number; height: number }> = {};
-      for (const sel of ['#toast', '#prompt', '#deliveries', '#touch .pads', '#purse', '#book-chip']) { const b = await box(sel); if (b && b.width > 0) boxes[sel] = b; }
+      for (const sel of ['#toast', '#prompt', '#deliveries', '#touch .pads', '#purse', '#book-chip', '#hud-clock', '#objective']) { const b = await box(sel); if (b && b.width > 0) boxes[sel] = b; }
       const overlap = (a: typeof boxes[string], b: typeof boxes[string]) => a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
       const keys = Object.keys(boxes);
       for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
@@ -3114,4 +3118,71 @@ describe('Play test: the Stamp pop-up on a controller', () => {
     expect(errors).toEqual([]);
     await page.close();
   });
+});
+
+describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
+  it('shows the guide on a first visit, walks its pages, remembers it, and the title reopens it', async () => {
+    const { page, errors } = await open(`${BASE}?seed=36&tutorial=1`);
+    await page.evaluate(() => localStorage.removeItem('onni.tutorial'));
+    await page.reload();
+    await page.waitForSelector('#tutorial', { state: 'visible' });
+    expect(await page.textContent('#tutorial h2')).toContain('Welcome');
+    await page.click('#tut-next');
+    expect(await page.textContent('#tutorial h2')).toContain('Controls');
+    expect(await page.textContent('#tutorial .tut-controls')).toContain('Interact');
+    for (let i = 0; i < 6; i++) await page.click('#tut-next');
+    expect(await page.textContent('#tutorial h2')).toContain('ready');
+    await page.click('#tut-next');
+    await page.waitForSelector('#tutorial', { state: 'detached' });
+    await page.reload();
+    await page.waitForSelector('#title');
+    expect(await page.$('#tutorial')).toBeNull(); // seen once: not again
+    await page.click('#title-help');
+    await page.waitForSelector('#tutorial', { state: 'visible' });
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#tutorial', { state: 'detached' });
+    expect(errors).toEqual([]);
+  }, 60_000);
+
+  it('on a phone the guide fits the screen and teaches touch controls', async () => {
+    const phone = await phoneContext({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const page = await phone.newPage();
+    await page.goto(`${BASE}?seed=36&touch=1&tutorial=1`);
+    await page.evaluate(() => localStorage.removeItem('onni.tutorial'));
+    await page.reload();
+    await page.waitForSelector('#tutorial', { state: 'visible' });
+    await page.tap('#tut-next');
+    expect(await page.textContent('#tutorial .tut-controls')).toContain('left half');
+    await page.tap('#tut-next');
+    await page.waitForSelector('#tutorial .tut-screen', { state: 'visible' });
+    const b = await (await page.$('#tutorial .tut-card'))!.boundingBox();
+    expect(b!.width).toBeLessThanOrEqual(667);
+    await snap(page, '42-phone-guide');
+    await page.tap('#tut-skip');
+    await page.waitForSelector('#tutorial', { state: 'detached' });
+    await phone.close();
+  }, 60_000);
+
+  it('the Deliver-to card names the recipient and the day clock sits top centre on a desktop', async () => {
+    const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.click('#draft [data-pick="0"]');
+    await page.evaluate(() => {
+      const s = (window as any).__onni.world.state;
+      s.parcels.find((p: any) => !p.delivered && p.holder === null && !p.pet && !p.bag).holder = 0;
+    });
+    await page.waitForSelector('#objective', { state: 'visible' });
+    const text = await page.textContent('#objective');
+    expect(text).toContain('Deliver to');
+    expect(text).toMatch(/\d+ m|here!/);
+    const [o, c, w] = await Promise.all([page.locator('#objective').boundingBox(), page.locator('#hud-clock').boundingBox(), page.viewportSize()]);
+    expect(Math.abs(o!.x + o!.width / 2 - w!.width / 2)).toBeLessThan(4);
+    expect(Math.abs(c!.x + c!.width / 2 - w!.width / 2)).toBeLessThan(4);
+    expect(o!.y).toBeLessThan(160);
+    expect(c!.y + c!.height).toBeLessThanOrEqual(o!.y + 1); // the clock sits above the card, not under it
+    await snap(page, '43-desktop-objective');
+    expect(errors).toEqual([]);
+  }, 60_000);
 });
