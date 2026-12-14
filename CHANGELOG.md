@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — Fix: event and shop Stamp cards
+- **Event pick screens** (Veikko's workbench, the ghost, trade, sell) no longer crop the top Stamps when the list is taller than the screen; the whole card is the button.
+- **Shop:** clicking anywhere on a Stamp card buys it, not just the price tag (the Stamp art still opens its details).
+
+## 2026-12-14 — Fix: menus dead to the mouse
+- **The mouse works in menus again.** The camera captures the mouse (pointer lock), and while it was held clicks never reached buttons, so the Tomorrow day cards (and any menu opened over the game) ignored the mouse until Esc. The cursor is now given back whenever a menu or dialog is open, and clicking the game won't recapture it while one is. Covered by an e2e test.
+
 ## 2026-12-14 — R3: Fell Valley (first version)
 - **A third streamed region**, a high valley east of the Hill on three tiers (village, sheep terrace with a frozen tarn, high farm), joined by stairs. Six folk (Marta, Aslak, Birgit, Tuure, Kalle and Senja) with routines, talks, gossip and pair chatter; 12 parcels.
 - **Opening it:** the **pass road** (rank 4, the ferry line restored, Ilse's story told, 200 Warmth). A **free lift** runs between the village and the high farm.

@@ -175,7 +175,7 @@ async function boot() {
   const canvas = document.querySelector('canvas')!;
   window.addEventListener('contextmenu', (e) => { if (e.target === canvas) e.preventDefault(); });
   canvas.addEventListener('mousedown', () => {
-    if (!touch && document.pointerLockElement !== canvas) void canvas.requestPointerLock?.()?.catch?.(() => {});
+    if (!touch && !uiOpen() && document.pointerLockElement !== canvas) void canvas.requestPointerLock?.()?.catch?.(() => {});
   });
   window.addEventListener('mousemove', (e) => {
     if ((document.pointerLockElement === canvas || (e.buttons & 2))) renderer.follow.orbit(-e.movementX * 0.005, e.movementY * 0.004);
@@ -208,7 +208,7 @@ async function boot() {
     clearTimeout(rTimer); rDown = null;
     deliveries.cycle();
   });
-  const padNav = new PadNav([
+  const uiLayers = [
     // Play test after A7: the Stamp pop-up sits over everything (the Album, the shop, a pick) and takes the pad first.
     { root: () => document.getElementById('stamp-detail'), close: () => { closeStampDetail(); } },
     // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
@@ -219,7 +219,8 @@ async function boot() {
     { root: () => (map.isOpen ? map.el : null), close: () => (map.isBoard ? MapPanel.closeBoard() : map.toggle(false)) },
     { root: () => (shop.isOpen ? document.getElementById('shop') : null), close: () => shop.close() },
     { root: () => (questLog.isOpen ? document.getElementById('questlog') : null), close: () => questLog.toggle(false) },
-  ], {
+  ];
+  const padNav = new PadNav(uiLayers, {
     settings: settings.toggle,
     map: () => map.toggle(),
     questLog: () => { if (document.getElementById('quest-btn')?.style.display !== 'none') questLog.toggle(); },
@@ -228,6 +229,10 @@ async function boot() {
     follow: () => { if (!draftWaiting) deliveries.cycle(); },
     giveBack: () => { if (!draftWaiting) giveBack(); },
   });
+  // While the mouse is captured for the camera, clicks never reach the page: a menu, the Tomorrow dialog or any screen
+  // that opens over the game would be dead to the mouse until Esc. Give the cursor back whenever one is open.
+  const uiOpen = () => uiLayers.some((l) => l.root());
+  window.setInterval(() => { if (document.pointerLockElement && uiOpen()) document.exitPointerLock(); }, 100);
   hud.setPurse(save.coins);
   const fade = document.createElement('div');
   fade.id = 'fade';

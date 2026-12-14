@@ -1199,6 +1199,21 @@ describe('Play test after M14: two pets, the delivery list, a pad on the results
   });
 });
 
+describe('Mouse capture and menus', () => {
+  it('a menu that opens while the mouse is captured gives the cursor back, so its buttons can be clicked', async () => {
+    const { page, errors } = await open(`${BASE}?seed=33&day=900&weather=clear&mode=endless`);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    await page.waitForTimeout(500);
+    await page.mouse.click(400, 300);   // the click on the game captures the mouse for the camera
+    await page.waitForFunction(() => (window as any).__onni.camera().locked, undefined, { timeout: 3000 });
+    await page.keyboard.press('KeyM');  // the map opens over the game
+    await page.waitForFunction(() => !(window as any).__onni.camera().locked, undefined, { timeout: 3000 });
+    expect(errors).toEqual([]);
+  }, 60_000);
+});
+
 describe('R2 the Skerries: the ferry from the Island', () => {
   const save = {
     version: 6, name: 'Onni', rank: 5, rankTest: false, warmth: 0, coins: 0, friendship: {},
