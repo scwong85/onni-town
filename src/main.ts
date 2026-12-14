@@ -10,7 +10,8 @@ import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { showAlbum } from './ui/album';
-import { festivalFor, freePages } from './sim/free';
+import { getStampDef } from './sim/stamps';
+import { collect, festivalFor, freePages } from './sim/free';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
@@ -376,7 +377,9 @@ async function boot() {
         const stamps = [...save.free.stamps];
         const at = e.replaces ? stamps.indexOf(e.replaces) : -1;
         if (at >= 0) stamps.splice(at, 1, e.stampId); else stamps.push(e.stampId);
-        persist({ ...save, free: { ...save.free, stamps } });
+        const got = collect({ ...save.free, stamps }, e.stampId);
+        persist({ ...save, coins: save.coins + got.coins, free: got.free });
+        if (got.coins) hud.toast(`📚 Collection milestone: ${got.free.collected.length} Stamps! <span class="muted">+${got.coins} 🪙${got.keepsake ? ` · Keepsake: ${getStampDef(got.keepsake).name}` : ''}</span>`, 3600);
       }
     }
     else if (e.type === 'skip' && e.playerId === session.localId && !roundMode && !fixed) extraToday += e.coins; // F2: a skipped or duplicate Stamp pays at once

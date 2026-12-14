@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-14 — Free play enrichment (F2): your own Stamp book, hired couriers, instant shops
+- **Time stops while you choose.** A Stamp choice now stops the clock in free play too (solo; in co-op the day waits only when every courier is held). Shops, menus and dialogues already did.
+- **Tips are yours at once.** Opening a shop banks what you have earned today, so you can spend it straight away; the evening adds only the rest. Pets and gear take effect the moment you buy them (a pet comes along at once and one you switch off goes home).
+- **A persistent Stamp book in free play.** Every 3rd delivery (and at dawn) you pick a Stamp from three; picks stay in your book from day to day. The book has **pages**: 6 to start, a new page every 8 deliveries you make (no ceiling: grinding pays), and Bookbindings you buy (+2 pages, dearer each time). Offers only show Stamps that fit your pages. Pick a Stamp you already hold and it **upgrades to its Stamp+** (or pays coins if it cannot); skipping pays coins. Stamps from different couriers stack with no limit.
+- **Hire couriers at the end of the day.** Each hired courier brings their **kit verb** (their signature, never a subclass) and opens their Stamps; each costs more than the last. Legendary and seal Stamps and Stamps that need round state (favours, Goodwill, the round shop) stay in rounds.
+- **A full-page evening** replaces the dialog: a sticky header with your purse and *Next day*, then panels for your day, the Stamp book (pages, take out for free, Bookbinding), couriers to hire, town restoration and the wardrobe.
+- **Shops look like the wardrobe and the run shop.** Clothes shops show the wardrobe's tiles and your courier on a stage (point at clothes to try them on); gear and pets are shelf cards with icons.
+- **Festival days in free play.** Every 5th day is a Festival (Wedding, Midsummer Market, Lantern Festival, Midwinter Ice Fair, and Lighthouse Night from rank 4) with its own weather, event and themed mail; the morning screen names it.
+- **Fixes:** D-pad down on a controller only skips a Stamp choice; it no longer also opens the quest log. The map has tabs for every region open in the current mode and markers for the post bus, ferry, Chinatown lift and the gate of each closed district.
+- Save v19 (`free`: couriers, Stamps, bindings, deliveries) with a migration; network protocol 28 (the free-play book rides in the profile; the host checks the ids). Data: `freePlay: false` on the Stamps that need round state. Plan: `docs/plans/F2-free-play-enrichment.md`. Tests: `tests/f2a-free-play-pause.test.ts`, `tests/f2c-free-book.test.ts`.
+
 ## 2026-12-14 — Snow glare, Postbag explained, a nearer start, a closer card
 - **Snow no longer blinds in Storybook.** Snow is a soft blue-grey instead of paper white, the snow caps on the Hill are dimmer, and on a snow day the sun and sky come down a notch and the bloom is much weaker.
 - **Postbag explained.** Ronja's Route text now says what it does (press Send: your parcels get numbers, nearest first; deliver them in order for +1 Warmth each and +2 stars on the last; out of order cancels it). The prompt line says the same in plain words, a one-time tip shows it the first time you carry two or more, and the guide's subclass page gives it as the example.

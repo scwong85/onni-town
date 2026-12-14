@@ -214,11 +214,12 @@ const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => 
 /** F2: the free-play book; unknown couriers and Stamps drop out, legendaries and signatures never sit in it. */
 export function sanitizeFree(x: unknown): FreeBook {
   const f = (x ?? {}) as Raw;
-  const stampOk = (id: string) => { const d = stampDefs.find((s) => s.id === baseId(id)); return Boolean(d) && !d!.innate && !d!.skill && !d!.keepsake && d!.rarity !== 'legendary'; };
+  const stampOk = (id: string) => { const d = stampDefs.find((s) => s.id === baseId(id)); return Boolean(d) && !d!.innate && !d!.skill && d!.rarity !== 'legendary'; };
   return {
     couriers: [...new Set(strs(f.couriers).filter((c) => courierDefs.some((d) => d.id === c)))],
     stamps: strs(f.stamps).filter(stampOk).slice(0, 200),
     bindings: Math.max(0, Math.round(num(f.bindings, 0))), delivered: Math.max(0, Math.round(num(f.delivered, 0))),
+    collected: [...new Set(strs(f.collected).filter(stampOk).map(baseId))],
   };
 }
 

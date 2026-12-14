@@ -24,7 +24,7 @@ On phones and tablets (or with `?touch=1`): left thumb stick to move, buttons on
 
 ## Online play (M3) and Free play
 
-Rounds are solo today: the title has no Host or Join button. Online play and Free play are still in the game and reachable by URL, but they are the older endless day (no courier, no Stamp book, rank-based moves). Open the game with `?mode=endless`, click **Invite friends** on the morning screen to copy a share link (`?room=CODE`); friends who open it join the lobby and the host starts the day. Up to 4 players; solo is the same host code with no guests. How to bring both modes up to the round game is in `docs/plans/F1-free-play-and-co-op.md` (waiting for review).
+Rounds are solo today: the title has no Host or Join button. Online play and Free play are still in the game and reachable by URL, but they are the free-play day: rank-based moves, plus a persistent Stamp book you grow by picking Stamps, couriers you hire at the evening, and Festival days (see `docs/HELP.md`, *Free play*). Open the game with `?mode=endless`, click **Invite friends** on the morning screen to copy a share link (`?room=CODE`); friends who open it join the lobby and the host starts the day. Up to 4 players; solo is the same host code with no guests. How to bring both modes up to the round game is in `docs/plans/F1-free-play-and-co-op.md` (waiting for review).
 
 - `VITE_TURN_ENDPOINT` (optional): URL of the TURN-credentials Worker (`worker/turn-credentials.js`). Without it, only STUN is used and some networks will not connect.
 - E2E/dev only (`VITE_E2E=1`): `?net=bc` (BroadcastChannel transport), `lat=` / `jit=` simulated one-way latency and jitter in ms, `host=1`, `name=`.

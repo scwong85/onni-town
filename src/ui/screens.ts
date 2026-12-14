@@ -1,7 +1,7 @@
 import { bindTryOn, bindWardrobe, clothesHtml, gearHtml, liveStage, petsHtml, type WardrobeTab } from './wardrobe';
 import { keepFocus, leave } from './feel';
 import { stampSvg } from './stampart';
-import { bindingPriceFree, courierPriceFree, FREE, freePages, hireable, pagesUsed } from '../sim/free';
+import { bindingPriceFree, collectable, COLLECT_REWARDS, courierPriceFree, FREE, freePages, hireable, pagesUsed } from '../sim/free';
 import { courierTheme } from '../sim/round';
 import { getStampDef, pageCost, stampDefs } from '../sim/stamps';
 import { buyBindingFree, dropFreeStamp, hireCourier } from '../save/save';
@@ -230,7 +230,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
         <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b>${n > 1 ? ` <span class="bc-n">×${n}</span>` : ''}</div>
         <div class="bc-meta muted">${d.courier ? `${esc(courierTheme(d.courier).name)}'s · ` : ''}${d.rarity} · ${pageCost(id)} page${pageCost(id) === 1 ? '' : 's'}</div>
         <div class="bc-blurb">${esc(d.blurb)}</div>
-        <button class="btn tiny" data-drop="${id}">Take out (free)</button></div></div>`;
+        ${d.keepsake ? '<div class="bc-meta muted">Keepsake: earned, takes no page, stays.</div>' : `<button class="btn tiny" data-drop="${id}">Take out (free)</button>`}</div></div>`;
     }).join('');
     const kits = fr.couriers.map((c) => `<span class="pill">${esc(courierTheme(c).icon)} ${esc(courierTheme(c).name)}</span>`).join(' ');
     const hire = hireable(fr).map((id) => {
@@ -254,6 +254,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       <section class="card eve-panel" id="eve-book"><h3>Stamp book <span class="muted">(${used} of ${pages} pages)</span></h3>
         <div class="page-slots" id="free-pips">${pips}</div>
         <p class="muted">A new page every ${FREE.deliveriesPerPage} deliveries (${fr.delivered} so far), plus Bookbindings. Stamps from different couriers stack with no limit; the pages are the limit.</p>
+        <p id="collection"><b>Collection:</b> ${fr.collected.length} of ${collectable().length} Stamps${(() => { const nx = COLLECT_REWARDS.find((r) => r.n > fr.collected.length); return nx ? ` <span class="muted">· next reward at ${nx.n}: ${nx.coins} 🪙</span>` : ''; })()}</p>
         <button class="btn small" id="bind-free" ${save.coins < bindingPriceFree(fr) ? 'disabled' : ''}>Bookbinding +${FREE.binding} pages · ${bindingPriceFree(fr)} 🪙</button>
         <div class="book-list">${bookCards || '<p class="muted">Empty. A Stamp choice comes every 3rd delivery.</p>'}</div></section>
       <section class="card eve-panel" id="eve-couriers"><h3>Couriers</h3>

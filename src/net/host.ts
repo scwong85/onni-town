@@ -263,7 +263,7 @@ const heartsMap = (x: unknown): Record<string, number> => {
 /** A guest's free-play book: only real couriers and Stamps free play may offer, within a sane size. */
 const sanitizeFree = (f: NonNullable<Profile['free']>): NonNullable<Profile['free']> => ({
   couriers: [...new Set(strList(f.couriers, 8).filter((c) => courierDefs.some((d) => d.id === c)))],
-  stamps: strList(f.stamps, 80).filter((id) => { try { const d = getStampDef(id); return !d.innate && !d.skill && !d.keepsake && d.rarity !== 'legendary'; } catch { return false; } }),
+  stamps: strList(f.stamps, 80).filter((id) => { try { const d = getStampDef(id); return !d.innate && !d.skill && d.rarity !== 'legendary'; } catch { return false; } }),
   pages: Math.max(0, Math.min(400, Math.round(Number(f.pages) || 0))),
 });
 const sanitize = (p: Partial<Profile> | undefined): Profile => {

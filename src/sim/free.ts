@@ -8,7 +8,7 @@
  */
 import { courierDefs, festivalDefs } from './round';
 import {
-  baseId, bookPages, getStampDef, isLocked, pageCost, stampDefs, upgradable, usable, type Perks, type StampDef,
+  baseId, bookPages, getStampDef, isLocked, keepsakeDefs, pageCost, stampDefs, upgradable, usable, type Perks, type StampDef,
 } from './stamps';
 
 export interface FreeBook {
@@ -20,9 +20,11 @@ export interface FreeBook {
   bindings: number;
   /** Deliveries made in free play: every `deliveriesPerPage` adds a page. */
   delivered: number;
+  /** Every Stamp (base id) ever held in the book: the collection to complete. */
+  collected: string[];
 }
 
-export const emptyFree = (): FreeBook => ({ couriers: [], stamps: [], bindings: 0, delivered: 0 });
+export const emptyFree = (): FreeBook => ({ couriers: [], stamps: [], bindings: 0, delivered: 0, collected: [] });
 
 export const FREE = {
   startPages: 6,
@@ -99,4 +101,22 @@ export function festivalFor(n: number, rank: number): (typeof festivalDefs)[numb
   if (n < FESTIVAL_EVERY || n % FESTIVAL_EVERY !== 0) return undefined;
   const pool = festivalDefs.filter((f) => f.id !== 'lighthouse' || rank >= 4);
   return pool[(n / FESTIVAL_EVERY - 1) % pool.length];
+}
+
+/** Stamps free play can ever offer (the collection's size): everything a hired courier could bring, bar legendaries and round-only ones. */
+export const collectable = (): string[] =>
+  stampDefs.filter((s) => !s.skill && !s.innate && !s.keepsake && s.rarity !== 'legendary' && s.freePlay !== false && !(s.effects.length > 0 && s.effects.every((e) => e.stat === 'slots'))).map((s) => s.id);
+/** Coins for reaching this many different Stamps in the collection. */
+export const COLLECT_REWARDS: readonly { n: number; coins: number; keepsake?: boolean }[] = [
+  { n: 10, coins: 100 }, { n: 25, coins: 250, keepsake: true }, { n: 50, coins: 500, keepsake: true }, { n: 100, coins: 1000, keepsake: true }, { n: 150, coins: 2000, keepsake: true },
+];
+/** Note a Stamp in the collection; the coins of a milestone it reaches (0 if none). */
+export function collect(free: FreeBook, id: string): { free: FreeBook; coins: number; keepsake?: string } {
+  const b = baseId(id);
+  if (free.collected.includes(b)) return { free, coins: 0 };
+  const collected = [...free.collected, b];
+  const hit = COLLECT_REWARDS.find((r) => r.n === collected.length);
+  // A Keepsake is earned at the bigger milestones: the next one you do not hold (they take no pages and cannot be taken out).
+  const keep = hit?.keepsake ? keepsakeDefs.find((k) => !free.stamps.includes(k.id))?.id : undefined;
+  return { free: { ...free, collected, ...(keep ? { stamps: [...free.stamps, keep] } : {}) }, coins: hit?.coins ?? 0, ...(keep ? { keepsake: keep } : {}) };
 }

@@ -103,3 +103,8 @@ Each step ends with Vitest and Playwright and a deploy, as the workflow requires
 ## 9. Progress
 
 - **F2a done:** a Stamp choice stops the free-play clock (solo; co-op unchanged); pets bought or switched in a shop come along at once (gear already applied at once); tips are banked into the purse when a shop opens, so they are spendable the moment they are earned; D-pad down no longer opens the quest log on a Stamp choice; the map has region tabs and ride / gate markers.
+- **F2b done:** shops use the wardrobe's tiles and stage for clothes and shelf cards with icons for gear and pets.
+- **F2c done:** save v19 `free` book, hired couriers (kit verb, no subclass), pages that grow with deliveries and Bookbindings, upgrade-or-coins for copies, `freePlay: false` filter, protocol 28.
+- **F2d done:** the full-page evening (day, Stamp book, couriers, restoration, wardrobe).
+- **Festival days (decision 6) done:** every 5th day, themed weather / event / mail. Not built: a Festival's tip bonus and target (free play has no target).
+- **Still open:** keepsakes earned in free play; the free-play Album page and collection rewards; balance bots on a free-play book; Stamp rerolls as a coin sink; co-op check with a hired courier on both sides; HELP text for free play.

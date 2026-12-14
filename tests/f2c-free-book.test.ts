@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { migrate } from '../src/save/migrate';
 import { freshSave } from '../src/save/types';
 import {
-  applyPick, bindingPriceFree, courierPriceFree, emptyFree, fitsBook, FREE, freePages, hireable, inFreePool, pagesLeft, resolvePick, signatureIds, simStamps,
+  applyPick, bindingPriceFree, collect, collectable, courierPriceFree, emptyFree, fitsBook, FREE, freePages, hireable, inFreePool, pagesLeft, resolvePick, signatureIds, simStamps,
 } from '../src/sim/free';
 import { planDay } from '../src/sim/dayplan';
 import { festivalFor as festFor } from '../src/sim/free';
@@ -111,8 +111,8 @@ describe('F2c: the free-play book', () => {
     const old: Record<string, unknown> = { ...f, version: 18 };
     delete old.free;
     expect(migrate(old).free).toEqual(emptyFree());
-    const bad = migrate({ ...f, free: { couriers: ['ronja', 'nobody'], stamps: ['tailwind', 'nope'], bindings: -3, delivered: 40 } });
-    expect(bad.free).toEqual({ couriers: ['ronja'], stamps: ['tailwind'], bindings: 0, delivered: 40 });
+    const bad = migrate({ ...f, free: { couriers: ['ronja', 'nobody'], stamps: ['tailwind', 'nope'], bindings: -3, delivered: 40, collected: ['tailwind+', 'nope'] } });
+    expect(bad.free).toEqual({ couriers: ['ronja'], stamps: ['tailwind'], bindings: 0, delivered: 40, collected: ['tailwind'] });
   });
 
   it('every 5th free-play day is a Festival with its own weather, event and mail', () => {
@@ -124,5 +124,29 @@ describe('F2c: the free-play book', () => {
     const plan = planDay({ seed: 77, players: 1, dayNumber: 15, weather: f.weather, event: f.event, festival: { id: f.id, name: f.name, ...(f.onlyParcels ? { onlyParcels: f.onlyParcels } : {}) } });
     expect(plan.festival).toEqual({ id: f.id, name: f.name });
     if (f.onlyParcels) for (const q of plan.parcels.filter((x) => x.defId !== 'rank_letter')) expect(f.onlyParcels).toContain(q.defId);
+  });
+
+  it('the collection counts different Stamps and pays at milestones', () => {
+    let f = emptyFree();
+    const ids = collectable();
+    expect(ids.length).toBeGreaterThan(100);
+    expect(ids.some((id) => getStampDef(id).rarity === 'legendary')).toBe(false);
+    let paid = 0;
+    for (let i = 0; i < 10; i++) { const r = collect(f, ids[i]!); f = r.free; paid += r.coins; }
+    expect(f.collected).toHaveLength(10);
+    expect(paid).toBe(100);
+    expect(collect(f, `${ids[0]!}+`).coins).toBe(0); // the Stamp+ is the same Stamp
+    expect(collect(f, ids[0]!).free.collected).toHaveLength(10);
+  });
+
+  it('the bigger milestones also earn a Keepsake', () => {
+    let f = emptyFree();
+    const ids = collectable();
+    let kept: string | undefined;
+    for (let i = 0; i < 25; i++) { const r = collect(f, ids[i]!); f = r.free; if (r.keepsake) kept = r.keepsake; }
+    expect(kept).toBeDefined();
+    expect(getStampDef(kept!).keepsake).toBe(true);
+    expect(f.stamps).toContain(kept);
+    expect(pagesLeft(f)).toBe(FREE.startPages); // takes no pages
   });
 });

@@ -868,9 +868,23 @@ Every key and button can be rebound in **Settings → Controls**. Touch controls
 
 ## 15. Co-op and online play
 
-> **Status:** online co-op is only reachable by a `?room=` link and only runs the *endless day* (free play, `?mode=endless`); the title has no Host/Join button, and guests do not get a courier or Stamps. Rounds are solo today. How to bring co-op and free play up to date is planned in `docs/plans/F1-free-play-and-co-op.md`.
+> **Status:** online co-op is only reachable by a `?room=` link and runs the *free-play day* (`?mode=endless`); the title has no Host/Join button. Free play now has its own persistent Stamp book and couriers you hire (see *Free play* below); guests send their book in their profile and the host checks it. Rounds are solo today. Plan: `docs/plans/F2-free-play-enrichment.md`.
 
 Up to four couriers share a town over WebRTC peer-to-peer (Trystero). The host runs the sim; guests send *InputFrames* and receive snapshots. Open the game, share the room link, and friends join. Co-op verbs: hand a parcel to a friend, pass a two-person parcel, stack carry, point out a recipient (ping). Mail volume scales with player count (12, 15, 18 parcels per day for 2, 3, 4 players).
+
+
+## Free play (`?mode=endless`)
+
+Free play keeps its own persistent **Stamp book**, separate from a round's. You always play as yourself (rank, gear, pets, looks); hired couriers add Stamps and kit verbs.
+
+- **Time stops** while a Stamp choice, a dialogue, a shop or a menu is open (solo). In co-op the day waits only when every courier is held.
+- **Tips are spendable at once**; opening a shop banks today's tips. Gear, pets and clothes take effect the moment you buy them.
+- **Stamp choices** come at dawn and every 3rd delivery: pick one of three, or skip for 10 coins. A Stamp you already hold upgrades to its Stamp+, or pays coins if it cannot. Offers only show Stamps that fit your free pages.
+- **Pages:** 6 to start, +1 for every 8 deliveries you make (no ceiling), +2 for each Bookbinding (60 coins, 30 more each time). A common Stamp takes 1 page, uncommon 2, rare 3; Keepsakes take none. Stamps from different couriers stack with no limit; the pages are the limit.
+- **Couriers:** hire at the evening screen (120 coins, +90 for each already hired). A hired courier brings their kit verb (never a subclass) and opens their Stamps. Legendary and seal Stamps and Stamps that need round state (favours, Goodwill, the round shop) stay in rounds.
+- **Collection:** every different Stamp you hold counts; milestones at 10, 25, 50, 100 and 150 pay coins, and the bigger ones also give a Keepsake.
+- **Festival days:** every 5th day is a Festival with its own weather, event and mail.
+- **Evening:** a full-page screen with your day, the Stamp book, couriers to hire, town restoration and the wardrobe.
 
 ## 16. Saves, options and URL switches
 
