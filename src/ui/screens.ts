@@ -33,7 +33,7 @@ export interface MorningOptions {
   role: 'host' | 'guest';
   dayNumber?: number;
   /** Known from the seed before the day starts (null for fixed test days). */
-  forecast?: { weather: Weather; event: DayEvent } | null;
+  forecast?: { weather: Weather; event: DayEvent; festival?: string } | null;
   /** The courier's own save, for the header line. */
   save?: PlayerSave | null;
   /** Host only: create a room and resolve with the invite link. Omit on later days (the room is open). */
@@ -59,6 +59,7 @@ export function showMorning(o: MorningOptions): MorningUi {
     <p class="muted">${o.dayNumber ? `Day ${o.dayNumber} · ` : ''}Morning at the post office</p>
     ${sv ? `<p class="muted" id="morning-save">${RANK_NAMES[sv.rank]} · ${sv.warmth} Warmth · ${sv.coins} Coins</p>` : ''}
     <p>Forecast: <b id="forecast">${f ? WEATHER_INFO[f.weather].name.toLowerCase() : 'clear'}</b>${f ? ` <span class="muted">${WEATHER_INFO[f.weather].blurb}</span>` : ''}</p>
+    ${f?.festival ? `<p>🎉 <b id="festival">${esc(f.festival)}</b> <span class="muted">A Festival day: themed mail, and the whole town turns out.</span></p>` : ''}
     ${f && f.event !== 'none' ? `<p>Today: <b id="event">${EVENT_INFO[f.event].name}</b> <span class="muted">${EVENT_INFO[f.event].blurb}</span></p>` : ''}
     <p>Parcels: <b>${o.parcelName}</b></p>
     <p class="muted">The day lasts about ${o.dayMinutes} minute${o.dayMinutes === 1 ? '' : 's'}. Read the time from the sky.${f ? ' A Stamp draft opens as you set off (keys 1 / 2 / 3).' : ''}</p>

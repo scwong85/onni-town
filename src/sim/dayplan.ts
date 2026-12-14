@@ -170,6 +170,8 @@ export interface DayPlan {
   restored: string[];
   /** Stamp drafts happen (off for the fixed test days). */
   drafts: boolean;
+  /** F2: today is a Festival (free play). */
+  festival?: { id: string; name: string };
   /** Pets that came along today, one per courier at most (M13). */
   pets: DayPet[];
   /** Districts open today (the room's best rank opens them); the Harbour is always open. */
@@ -219,6 +221,8 @@ export interface PlanOptions {
   round?: RoundDay;
   /** A7: town trophies built so far. */
   trophies?: readonly Trophy[];
+  /** F2: a free-play Festival day: its name, and the set of parcels it brings (weather and event come in the options above). */
+  festival?: { id: string; name: string; onlyParcels?: readonly string[] };
 }
 
 /** The first days of a round keep to two neighbouring districts, so a courier with few Stamps and skills is not sent across the whole map. */
@@ -336,12 +340,14 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     parcels.push({ defId: 'rank_letter', recipientId: recipientFor(spawn, def, s?.id), spawn, forPlayer: id, ...(s ? { senderId: s.id } : {}) });
   }
   const allMail = parcelDefs.filter((d) => d.weight > 0 && !d.special && isAvailable(d, restored));
+  const festSet = o.festival?.onlyParcels;
   const themed = R?.onlyParcels ? parcelDefs.filter((d) => R.onlyParcels!.includes(d.id))
+    : festSet ? parcelDefs.filter((d) => festSet.includes(d.id))
     : R?.onlyTrait ? allMail.filter((d) => (d.traits as readonly string[]).includes(R.onlyTrait!)) : allMail;
   // Day 1 of a round (play test after M17a): no secret letters or wriggling kittens while learning the town.
   const learning = R?.day === 1 ? themed.filter((d) => !d.traits.some((t) => t === 'secret' || t === 'alive')) : themed;
   const pool = learning.length ? learning : themed.length ? themed : allMail;
-  const weightOf = (x: ParcelDef) => x.weight * (R ? R.tierWeights[tierOf(x.traits, false, false)] ?? 0.05 : 1) + (R ? 0.01 : 0);
+  const weightOf = (x: ParcelDef) => x.weight * (R ? R.tierWeights[tierOf(x.traits, false, false)] ?? 0.05 : 1) + (R || festSet ? 0.01 : 0);
   const count = new Map<string, number>();
   const draw = (defs: ParcelDef[]) => {
     const ok = defs.filter((d) => (count.get(d.id) ?? 0) < 2);
@@ -368,7 +374,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     });
   };
   // A Festival's own set (`onlyParcels`) has a duo only if its list names one (the Lantern Festival's dragon head).
-  const duoCount = R ? (R.day >= 2 && duos.length && !R.onlyTrait ? 1 : 0) : scale.duo;
+  const duoCount = R ? (R.day >= 2 && duos.length && !R.onlyTrait ? 1 : 0) : festSet && !duos.length ? 0 : scale.duo;
   const total = R ? R.dawn : scale.parcels;
   const heavies = singles.filter((d) => d.traits.includes('heavy'));
   for (let i = 0; i < duoCount; i++) {
@@ -441,6 +447,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined, Boolean(o.noDuo)),
     mailTarget: R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
     ...(R ? { round: { ...R, focus: [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
+    ...(o.festival ? { festival: { id: o.festival.id, name: o.festival.name } } : {}),
     ...(surprises ? { surprises } : {}),
     ...(favour ? { favour } : {}),
     ...(o.trophies?.length ? { trophies: o.trophies.map((t) => ({ ...t })) } : {}),

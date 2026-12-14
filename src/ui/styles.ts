@@ -504,6 +504,8 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span, body.r
 .stamp.sold > :not(.sold-mark) { opacity:.45; }
 .price-tag:not(:disabled) { position:relative; padding-left:16px; border-radius:6px 10px 10px 6px; } .price-tag:not(:disabled)::before { content:''; position:absolute; left:6px; top:50%; width:5px; height:5px; margin-top:-2.5px; border-radius:50%; background:var(--paper); }
 
+#shop .shop > .wr-row, #shop .shop > .shop-stage, #shop .shop > .shelf-row { grid-column:1 / -1; } #shop .item-card { width:min(180px,44vw); }
+#shop .shop-stage { display:flex; justify-content:center; }
 /* F2: the evening is a full page: a sticky header and a grid of panels. */
 .evening-page { display:block !important; padding:0 0 24px; background:linear-gradient(#cfe6f5,#e9f3df); }
 .evening-page .eve-top { position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; padding:10px calc(16px + var(--sl)) 10px; background:rgba(255,250,242,.96); box-shadow:0 2px 10px rgba(51,65,92,.18); }

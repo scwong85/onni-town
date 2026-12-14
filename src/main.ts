@@ -10,7 +10,7 @@ import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { showAlbum } from './ui/album';
-import { freePages } from './sim/free';
+import { festivalFor, freePages } from './sim/free';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
@@ -119,11 +119,17 @@ async function boot() {
     session = host;
   }
 
+  /** F2: every 5th free-play day is a Festival (its weather, event and parcels), unless the URL forces the weather or event. */
+  const festivalOpts = (n: number, rank: number) => {
+    const f = fixed || forceWeather || forceEvent ? undefined : festivalFor(n, rank);
+    return f ? { weather: f.weather, event: f.event, festival: { id: f.id, name: f.name, ...(f.onlyParcels ? { onlyParcels: f.onlyParcels } : {}) } } : { weather: forceWeather, event: forceEvent };
+  };
   const makePlan = (n: number): DayPlan => {
     const profiles = host!.profiles;
     return planDay({
       seed: seedFor(n), players: host!.roster.length, dayNumber: n, restored: save.town.restored, lateMail: save.town.lateMail,
-      rankTests: profiles.filter((p) => p.profile.rankTest).map((p) => p.id), weather: forceWeather, event: forceEvent,
+      rankTests: profiles.filter((p) => p.profile.rankTest).map((p) => p.id),
+      ...festivalOpts(n, Math.max(1, ...profiles.map((p) => p.profile.rank))),
       // The best courier in the room opens the districts; anyone's heart shortcuts are open for everyone.
       teamRank: Math.max(1, ...profiles.map((p) => p.profile.rank)),
       shortcuts: profiles.flatMap((p) => shortcutsOf(p.profile.unlocks ?? [])),
@@ -134,8 +140,8 @@ async function boot() {
     });
   };
   const forecastFor = (n: number) => {
-    const p = planDay({ seed: seedFor(n), players: 1, weather: forceWeather, event: forceEvent });
-    return { weather: p.weather, event: p.event };
+    const p = planDay({ seed: seedFor(n), players: 1, ...festivalOpts(n, save.rank) });
+    return { weather: p.weather, event: p.event, ...(p.festival ? { festival: p.festival.name } : {}) };
   };
   /** Solo gets the cake and soup; a sofa needs two couriers, so it only appears with a friend. */
   const fixedParcels = (couriers: number) => (parcelIds.length ? parcelIds : couriers > 1 ? ['cake', 'soup', 'sofa'] : ['cake', 'soup']);

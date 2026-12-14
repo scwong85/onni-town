@@ -471,6 +471,7 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await page.waitForFunction(() => (window as any).__onni);
     expect(await page.textContent('#morning-save')).toContain('60 Warmth');
     await page.click('#start-day');
+    await page.keyboard.press('Digit4'); // F2: the dawn Stamp choice stops the clock; skip it
     await page.waitForSelector('#results', { timeout: 30_000 });
     await page.click('#play-again');
     await page.waitForSelector('#evening');
@@ -997,7 +998,7 @@ describe('M13 shops and pets', () => {
     expect(save.gear).toEqual(['shoes']);
     expect(save.pets).toEqual({ owned: ['seal', 'corgi'], along: ['corgi'], coats: {} });
     expect(save.coins).toBe(3000 - 300 - 1600);
-    expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['seal']); // tomorrow
+    expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['corgi']); // F2: a pet bought in a shop comes along at once (the seal goes home)
     // Next morning: the corgi comes along.
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -1187,6 +1188,7 @@ describe('Play test after M14: two pets, the delivery list, a pad on the results
     const { page, errors } = await open(`${BASE}?seed=6&day=6&mode=endless`);
     await page.setViewportSize({ width: 800, height: 220 });
     await page.click('#start-day');
+    await page.keyboard.press('Digit4'); // F2: the dawn Stamp choice stops the clock; skip it
     await page.waitForSelector('#results', { timeout: 30_000 });
     await page.waitForTimeout(400);
     const top = () => page.evaluate(() => {

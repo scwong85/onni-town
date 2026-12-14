@@ -5,6 +5,7 @@ import {
   applyPick, bindingPriceFree, courierPriceFree, emptyFree, fitsBook, FREE, freePages, hireable, inFreePool, pagesLeft, resolvePick, signatureIds, simStamps,
 } from '../src/sim/free';
 import { planDay } from '../src/sim/dayplan';
+import { festivalFor as festFor } from '../src/sim/free';
 import { Button } from '../src/sim/input';
 import { initPhysics } from '../src/sim/physics';
 import { bookPages, getStampDef, roundPerks, stampDefs } from '../src/sim/stamps';
@@ -112,5 +113,16 @@ describe('F2c: the free-play book', () => {
     expect(migrate(old).free).toEqual(emptyFree());
     const bad = migrate({ ...f, free: { couriers: ['ronja', 'nobody'], stamps: ['tailwind', 'nope'], bindings: -3, delivered: 40 } });
     expect(bad.free).toEqual({ couriers: ['ronja'], stamps: ['tailwind'], bindings: 0, delivered: 40 });
+  });
+
+  it('every 5th free-play day is a Festival with its own weather, event and mail', () => {
+    expect(festFor(4, 5)).toBeUndefined();
+    const f = festFor(15, 5)!;
+    expect(f).toBeDefined();
+    expect(festFor(5, 1)).toBeDefined();
+    expect(festFor(5, 1)!.id).not.toBe('lighthouse');
+    const plan = planDay({ seed: 77, players: 1, dayNumber: 15, weather: f.weather, event: f.event, festival: { id: f.id, name: f.name, ...(f.onlyParcels ? { onlyParcels: f.onlyParcels } : {}) } });
+    expect(plan.festival).toEqual({ id: f.id, name: f.name });
+    if (f.onlyParcels) for (const q of plan.parcels.filter((x) => x.defId !== 'rank_letter')) expect(f.onlyParcels).toContain(q.defId);
   });
 });

@@ -6,7 +6,7 @@
  * and the pages grow the longer you play (every few deliveries, and Bookbindings you buy). Pure data and rules: no
  * Three.js, no DOM, no Math.random.
  */
-import { courierDefs } from './round';
+import { courierDefs, festivalDefs } from './round';
 import {
   baseId, bookPages, getStampDef, isLocked, pageCost, stampDefs, upgradable, usable, type Perks, type StampDef,
 } from './stamps';
@@ -90,4 +90,13 @@ export function fitsBook(book: readonly string[], pages: number, id: string): bo
   if (r.kind === 'payout') return true;
   const used = bookPages(book);
   return r.kind === 'add' ? used + pageCost(id) <= pages : used - pageCost(r.from) + pageCost(r.to) <= pages;
+}
+
+/** Free play keeps a Festival every this many days. */
+export const FESTIVAL_EVERY = 5;
+/** The Festival of free-play day `n` (every 5th day, one after the other), or none. The cliff-top night waits for the double jump. */
+export function festivalFor(n: number, rank: number): (typeof festivalDefs)[number] | undefined {
+  if (n < FESTIVAL_EVERY || n % FESTIVAL_EVERY !== 0) return undefined;
+  const pool = festivalDefs.filter((f) => f.id !== 'lighthouse' || rank >= 4);
+  return pool[(n / FESTIVAL_EVERY - 1) % pool.length];
 }
