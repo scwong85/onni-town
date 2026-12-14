@@ -105,8 +105,8 @@ describe('M8 districts open by rank', () => {
   it('a closed district is walled off; an open one is not', async () => {
     for (const [rank, crossed] of [[1, false], [2, true]] as const) {
       const w = await createWorld(1, 1, { plan: planDay({ seed: 1, players: 1, teamRank: rank, event: 'market' }) });
-      // walk north across the east bridge into Old Town
-      teleportPlayer(w, 0, { x: 42, y: CAPSULE_CENTER_Y + 0.05, z: -21.7 });
+      // walk north across the Grand Bridge into Old Town
+      teleportPlayer(w, 0, { x: -9.25, y: CAPSULE_CENTER_Y + 0.05, z: -21.7 });
       walk(w, 0, 0, -1, 240);
       expect(w.state.players[0]!.pos.z < -24, `rank ${rank}`).toBe(crossed);
     }

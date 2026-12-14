@@ -110,17 +110,10 @@ for z in range(-6, 36, 10):
     prop('lamp', 9, z, 0)
 prop('lamp', -14.75, 43.5)  # z 44 stood inside the bakery and against house_d (graphics PR 2)
 prop('lamp', 11.6, 43.5)
-for x, z in [(39.4, -23), (44.6, -23), (39.4, -35), (44.6, -35)]:
-    prop('lamp', x, z)
 prop('mailbox', 2.8, -11, 0)
 prop('signpost', -6.8, -6.8, 20)  # beside the terrace, not buried in it (graphics PR 2)
 prop('signpost', -13.6, -21.4, 0)  # at the Grand Bridge mouth
 # bridge rails (each 2 m segment) + colliders so nobody walks off the sides
-for zc in range(-35, -22, 2):
-    prop('railing', 39.1, zc, 90)
-    prop('railing', 44.9, zc, 90)
-colliders.append({'pos': [39.05, 0.6, -29], 'size': [0.2, 1.2, 14]})
-colliders.append({'pos': [44.95, 0.6, -29], 'size': [0.2, 1.2, 14]})
 # bunting across the canal promenade and plaza
 for x, z, r in [(-20, -21, 0), (-8, -21, 0), (22, -21, 0), (-22, 30, 0), (22, 30, 0)]:
     prop('bunting', x, z, r, y=3.4)
@@ -165,14 +158,7 @@ prop('flowerbed', -14, -80, 0)
 prop('flowerbed', 14, -80, 0)
 prop('bunting', 0, -75, 0, y=3.4)
 # the hill: two terraces with stairs (level boxes, see below)
-# west bridge into Old Town's side of the harbour
-for zc in range(-35, -22, 2):
-    prop('railing', -44.9, zc, 90)
-    prop('railing', -39.1, zc, 90)
-colliders.append({'pos': [-44.95, 0.6, -29], 'size': [0.2, 1.2, 14]})
-colliders.append({'pos': [-39.05, 0.6, -29], 'size': [0.2, 1.2, 14]})
-for x, z in [(-44.6, -23), (-39.4, -23), (-44.6, -35), (-39.4, -35)]:
-    prop('lamp', x, z)
+# (the west and east footbridges are gone: the Grand Bridge is the only way over the canal)
 # the Grand Bridge on the west avenue (x -9.25, 8 m wide) into Old Town Way, straight up to the clock square
 GRAND_X, GRAND_W = -9.25, 8
 for zc in range(-35, -22, 2):
@@ -274,7 +260,7 @@ crowd += [
 
 # grass tufts and wildflowers on the lawns (render-only), skipping paved areas and building footprints
 paved = [(0, 8, 3.4, 18.4), (0, 30, 24.4, 11.4), (-26.5, 20, 1.6, 22.4), (29, 20, 1.6, 22.4), (0, -13.2, 50, 1.6), (0, -20.4, 50, 1.9), (0, 41, 50, 1.4),
-         (-9.25, -56, 4.6, 20.6), (-9.25, -29, 4.6, 7.4), (0, -37.6, 50, 1.9), (0, -54.2, 50, 1.6), (42, -29, 3.6, 7.4), (-42, -29, 3.6, 7.4),
+         (-9.25, -56, 4.6, 20.6), (-9.25, -29, 4.6, 7.4), (0, -37.6, 50, 1.9), (0, -54.2, 50, 1.6), 
          (0, -64.5, 50, 1.6), (0, -82, 15.4, 8.4), (35, -93, 13.5, 15.5), (-6.5, -19.6, 1, 1)]
 def free(x, z):
     for cx, cz, hx, hz in paved:
@@ -373,10 +359,11 @@ lv['boxes'] = [b for b in lv['boxes'] if not b.get('visual') and not b.get('gen'
 mats = ['grass', 'grass', 'wood', 'plaza', 'plaza', 'grass', 'roof', 'leaf']
 for b, m in zip(lv['boxes'], mats):
     b['mat'] = m
+lv['boxes'] = [b for b in lv['boxes'] if b['pos'] != [42, -0.5, -29]]  # the east footbridge
 lv['boxes'][1]['pos'] = [0, -0.5, -73]
 lv['boxes'][1]['size'] = [100, 1, 74]
 G = lambda pos, size, mat: {'pos': pos, 'size': size, 'color': '#ffffff', 'mat': mat, 'gen': True}
-lv['boxes'] += [G([GRAND_X, -0.5, -29], [GRAND_W, 1, 14], 'stone'), G([-42, -0.5, -29], [6, 1, 14], 'wood'), G([35, 0.6, -93], [26, 1.2, 30], 'grass'), G([38, 1.8, -98], [18, 1.2, 18], 'grass')]
+lv['boxes'] += [G([GRAND_X, -0.5, -29], [GRAND_W, 1, 14], 'stone'), G([35, 0.6, -93], [26, 1.2, 30], 'grass'), G([38, 1.8, -98], [18, 1.2, 18], 'grass')]
 for k in range(1, 5):  # stairs up the first terrace (west face x 22) and the second (south face z -89)
     lv['boxes'].append(G([22 - 0.7 * (5 - k) + 0.35, 0.12 * k, -84], [0.7, 0.24 * k, 4], 'stone'))
     lv['boxes'].append(G([33, (1.2 + 0.24 * k) / 2, -89 + 0.7 * (5 - k) - 0.35], [4, 1.2 + 0.24 * k, 0.7], 'stone'))
@@ -404,7 +391,6 @@ lv['boxes'] += [
     V([0, 0.015, 41], [100, 0.05, 2.2], 'path'),
     V([GRAND_X, 0.02, -29], [GRAND_W, 0.05, 14], 'plaza'), V([GRAND_X, 0.016, -55.5], [GRAND_W, 0.05, 37], 'plaza'),
     V([0, 0.017, -37.6], [100, 0.05, 3], 'path'), V([0, 0.015, -54.2], [100, 0.05, 2.6], 'path'),
-    V([42, 0.02, -29], [6, 0.05, 14], 'wood2'), V([-42, 0.02, -29], [6, 0.05, 14], 'wood2'),
     V([0, 0.015, -64.5], [100, 0.05, 2.6], 'path'), V([0, 0.017, -82], [30, 0.05, 16], 'plaza'),
     V([0, 0.12, -22.15], [100, 0.3, 0.3], 'stone'), V([0, 0.12, -35.85], [100, 0.3, 0.3], 'stone'),
     V([-88, CLIFF + 0.02, -63], [24, 0.05, 66], 'grass'),
@@ -440,8 +426,8 @@ lv['places'] = {'cafe': [14, 0, -57.5], 'bakery': [-8, 0, 45], 'sauna': [84, HIL
 lv['gusts'] = [{'pos': [-66, 7, -66], 'size': [5, 14, 5]}, {'pos': [-22, 6, 74], 'size': [5, 12, 5]}, {'pos': [-20, 5, -2], 'size': [5, 10, 5]}]
 # Districts: a closed district is walled off (tall invisible walls; the renderer draws a gate on each path).
 lv['districts'] = [
-    {'id': 'oldtown', 'name': 'Old Town', 'rank': 2, 'walls': [{'pos': [0, 5, -22.4], 'size': [100, 10, 0.3]}], 'gates': [[GRAND_X, 0, -22.4, 0, GRAND_W], [42, 0, -22.4, 0], [-42, 0, -22.4, 0]],
-     'signs': [[-4.9, 0, -21.4, 0], [38.6, 0, -21.6, 0], [-38.6, 0, -21.6, 0]],
+    {'id': 'oldtown', 'name': 'Old Town', 'rank': 2, 'walls': [{'pos': [0, 5, -22.4], 'size': [100, 10, 0.3]}], 'gates': [[GRAND_X, 0, -22.4, 0, GRAND_W]],
+     'signs': [[-4.9, 0, -21.4, 0]],
      'inside': 'the pet shop, the café, Hilda and the clock square'},
     {'id': 'hill', 'name': 'the Hill', 'rank': 3, 'walls': [{'pos': [50.2, 6, -30], 'size': [0.4, 12, 160]}], 'gates': [[50.2, 0, -5, 90], [50.2, 0, -64.5, 90]], 'signs': [[48.6, 0, -7.1, 90], [48.6, 0, -66.6, 90]],
      'inside': "Liisa's goats, the sauna and the ski hill"},
@@ -546,8 +532,10 @@ lv['boxes'] += [
     FR([230, -0.5, 0], [262, 1, 100], 'grass'),                      # the valley floor (lower village)
     FR([233, FVT1 / 2, 0], [74, FVT1, 80], 'grass'),                 # terrace 1: the tarn and the sheep fold
     FR([312, FVT2 / 2, 0], [88, FVT2, 68], 'grass'),                 # terrace 2: the high farm
-    FR([230, 7, -50.5], [262, 14, 1], 'stone'), FR([230, 7, 50.5], [262, 14, 1], 'stone'), FR([360.5, 7, 0], [1, 14, 102], 'stone'),  # the rock walls round it
 ]
+# the valley's edges are invisible walls (no brown slabs along the lanes); the gate fence and the paifang say "not yet"
+for wpos, wsize in [([230, 7, -49.5], [262, 14, 1]), ([230, 7, 49.5], [262, 14, 1]), ([360.5, 7, 0], [1, 14, 102])]:
+    colliders.append({'pos': wpos, 'size': wsize})
 fv_stairs(196, 6, 0)
 fv_stairs(268, 6, FVT1)
 lv['boxes'] += [
@@ -665,8 +653,6 @@ def crowd_obstacles():
     for x, z in MARKET_STALLS:
         obs.append((x, z, 1.55, 0.8))
     obs += SHOP_STALLS
-    for z in (-22.6, -35.4):
-        obs.append((42, z, 3, 0.15))
     for x, _, z in springboards:
         obs.append((x, z, 0.9, 0.9))
     for h in ROUTINES['haunts'].values():  # where townsfolk stand during the day (M11)
@@ -689,8 +675,6 @@ def level_obstacles(y, skip_slots_of=None):
         for x, z in MARKET_STALLS:
             obs.append((x, z, 1.55, 0.8))
         obs += SHOP_STALLS
-        for z in (-22.6, -35.4):
-            obs.append((42, z, 3, 0.15))
         for x, _, z in springboards:
             obs.append((x, z, 0.9, 0.9))
     return obs
