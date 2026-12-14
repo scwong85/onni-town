@@ -1234,7 +1234,6 @@ describe('R2 the Skerries: the ferry from the Island', () => {
     await page.waitForTimeout(800);
     await snap(page, '211-skerries-chapel');
     expect(errors).toEqual([]);
-    await page.context().close();
   }, 120_000);
 });
 
@@ -1273,7 +1272,6 @@ describe('R3 Fell Valley: the lift and the high farm', () => {
     await page.waitForTimeout(800);
     await snap(page, '213-fell-village');
     expect(errors).toEqual([]);
-    await page.context().close();
   }, 120_000);
 });
 
