@@ -5,20 +5,46 @@
       "title": "Welcome to Onni town",
       "body": "<p>You are a courier in a snowy harbour town. <b>Carry mail to the people it is for</b> and warm the town up.</p><ul class=\"tut-list\"><li><b>A round is 5 days.</b> Each day you have 5 minutes of daylight.</li><li>Every delivery earns <b>Warmth</b>. Reach the day's Warmth target and the town is happy.</li><li>Between days you pick <b>Stamps</b>: small perks that make your courier stronger.</li><li>Win the round, restore a piece of the town, and climb to a harder one.</li></ul><p class=\"muted\">This guide takes about two minutes. You can open it again any time from Settings → Game.</p>"
     },
-    { "id": "controls", "title": "Controls", "kind": "controls", "body": "" },
+    {
+      "id": "controls",
+      "title": "Controls",
+      "kind": "controls",
+      "body": ""
+    },
     {
       "id": "screen",
       "title": "The screen",
       "kind": "screen",
       "body": "",
       "legend": {
-        "round": ["Day and target", "Which day of the round it is, and your Warmth against today's target. Hearts are Goodwill, the town's patience."],
-        "clock": ["Day clock", "The sun walks from morning to sunset. Red marks are parcels that are due by a certain time. The last stretch is golden hour: deliveries pay extra."],
-        "deliver": ["Deliver to", "Who the parcel you follow is for, which way to walk and how far. Tap or click it to switch parcel."],
-        "list": ["Your deliveries", "Everything you carry, with where its recipient is and when it is due. Arrows on the screen's edge point to anyone off screen."],
-        "coins": ["Coins", "Tips for the shop. The chain bar grows when you deliver quickly one after another."],
-        "book": ["Stamp book", "Your Stamps. When a card lights up, press its number (or tap it) to use or pick it."],
-        "prompt": ["Prompt", "What the main button does right now: pick up, hand over, talk, ride."]
+        "round": [
+          "Day and target",
+          "Which day of the round it is, and your Warmth against today's target. Hearts are Goodwill, the town's patience."
+        ],
+        "clock": [
+          "Day clock",
+          "The sun walks from morning to sunset. Red marks are parcels that are due by a certain time. The last stretch is golden hour: deliveries pay extra."
+        ],
+        "deliver": [
+          "Deliver to",
+          "Who the parcel you follow is for, which way to walk and how far. Tap or click it to switch parcel."
+        ],
+        "list": [
+          "Your deliveries",
+          "Everything you carry, with where its recipient is and when it is due. Arrows on the screen's edge point to anyone off screen."
+        ],
+        "coins": [
+          "Coins",
+          "Tips for the shop. The chain bar grows when you deliver quickly one after another."
+        ],
+        "book": [
+          "Stamp book",
+          "Your Stamps. When a card lights up, press its number (or tap it) to use or pick it."
+        ],
+        "prompt": [
+          "Prompt",
+          "What the main button does right now: pick up, hand over, talk, ride."
+        ]
       }
     },
     {
@@ -48,11 +74,18 @@
     }
   ],
   "tips": {
-    "parcel": "<b>You have mail!</b> The <b>Deliver to</b> card at the top shows who it is for, which way and how far. Walk to them and hand it over.",
-    "delivered": "<b>Delivered!</b> Tips are Coins, Warmth moves you toward today's target. Deliver quickly one after another to build a <b>chain</b>.",
+    "parcel": "<b>You have mail!</b> This card shows who it is for, which way to walk and how far. Walk to them and hand it over.",
+    "clock": "<b>The day clock.</b> The sun walks to sunset; red marks are parcels with a deadline. The last stretch is golden hour: it pays extra.",
+    "delivered": "<b>Delivered!</b> Tips become Coins here, and Warmth moves you toward today's target. Deliver quickly one after another to build a chain.",
     "draft": "<b>Pick a Stamp.</b> Stamps are your perks for the whole round. Read each card, then choose one.",
     "shop": "<b>Evening shop.</b> Spend Coins on Stamps, skills and pets. You can also remove or reroll a Stamp you do not want.",
-    "subclass": "<b>Subclass bonus!</b> Three Stamps of one playstyle unlocked a new verb, with a trade-off. Five give a capstone, seven a mastery.",
+    "subclass": "<b>Subclass bonus!</b> Three Stamps of one playstyle unlocked a new verb, with a trade-off. Five give a capstone, seven a mastery; two of each style make a hybrid. The shop can convert a Stamp to the other style.",
     "golden": "<b>Golden hour.</b> The sun is low: every delivery pays extra until sunset."
+  },
+  "tipTargets": {
+    "parcel": "#objective",
+    "clock": "#hud-clock",
+    "delivered": "#purse",
+    "subclass": "#stamps"
   }
 }

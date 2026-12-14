@@ -727,6 +727,9 @@ body.touch.drawer-open #objective { display:none !important; }
 body.touch #tip { bottom:calc(14px + var(--sb)); max-width:min(380px,50vw); font-size:12px; padding:6px 8px; }
 body.touch .tutorial .tut-card { padding:12px 18px 10px; } body.touch .tutorial .tut-card h2 { font-size:21px; margin-bottom:4px; } body.touch .tutorial .tut-body { font-size:13px; min-height:0; }
 body.touch .tut-legend { font-size:10.5px; gap:2px; } body.touch .tut-dot { font-size:8px; } body.touch .tut-dot b { width:12px; height:12px; font-size:8px; } body.touch .tutorial .tut-controls { font-size:12px; }
+.tutorial.quick .tut-card { max-width:min(460px,92vw); width:min(460px,92vw); } .tutorial .tut-goal { margin:12px 0 4px; font-size:14px; }
+.coach-target { outline:3px solid #d9506a !important; outline-offset:4px; border-radius:14px; animation:coachpulse 1.2s ease-in-out infinite; }
+@keyframes coachpulse { 50% { outline-color:#ffb3c0; outline-offset:7px; } }
 @media (max-width:560px) and (orientation:portrait) { .tut-wrap { flex-direction:column; } .tut-wrap .tut-screen { flex:none; width:100%; } }
 `;
 

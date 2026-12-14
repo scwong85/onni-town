@@ -38,7 +38,7 @@ import { buzz, installUiSounds, lastBuzz, setHaptics } from './ui/feel';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
 import { DeliveryList, setColourSafe } from './ui/deliveries';
-import { showTutorial, tutorialSeen, Tips } from './ui/tutorial';
+import { showQuickStart, showTutorial, tutorialSeen, Tips } from './ui/tutorial';
 import { HOLD_TO_RETURN, PadNav } from './ui/padnav';
 import type { QuestView as QuestViewT } from './ui/quests';
 import { keyIs } from './input/keymap';
@@ -470,7 +470,7 @@ async function boot() {
     }), 'title');
     if (notice) { const { notice: _n, ...rest } = save; persist(rest); }
     // First visit: the guide opens over the title (once; Settings and the title menu reopen it).
-    if (tips.enabled && !tutorialSeen()) showTutorial(input.lastDevice);
+    if (tips.enabled && !tutorialSeen()) showQuickStart(input.lastDevice, () => { showTutorial(input.lastDevice); });
   };
   const newRunScreen = () => {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
@@ -617,7 +617,7 @@ async function boot() {
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);
     // Onboarding: the first time each thing comes up, a one-line tip (never twice, never blocking).
-    if (state.day.phase === 'playing' && roundScreen === null && deliveries.followed !== null) tips.show('parcel');
+    if (state.day.phase === 'playing' && roundScreen === null && deliveries.followed !== null) { tips.show('parcel'); tips.show('clock'); }
     if (draftWaiting) tips.show('draft');
     if (roundScreen === 'shop') tips.show('shop');
     deliveries.update(state, session.localId, renderer.project, window.innerWidth, window.innerHeight, input.lastDevice);

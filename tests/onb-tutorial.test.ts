@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import stamps from '../src/data/stamps.json';
 import { DEFAULT_KEYMAP, setKeymap } from '../src/input/keymap';
-import { controlRows, screenHtml, tutorialPages, tutorialTips } from '../src/ui/tutorial';
+import { controlRows, QUICK_ROWS, screenHtml, tipTargets, tutorialPages, tutorialTips } from '../src/ui/tutorial';
 
 /** Onboarding: the guide's content is data, its controls follow the bindings, and every claim names something real. */
 describe('tutorial content', () => {
@@ -33,7 +33,23 @@ describe('tutorial content', () => {
   });
 
   it('has the one-time tips the game asks for', () => {
-    for (const id of ['parcel', 'delivered', 'draft', 'shop', 'subclass', 'golden']) expect(tutorialTips[id], id).toBeTruthy();
+    for (const id of ['parcel', 'clock', 'delivered', 'draft', 'shop', 'subclass', 'golden']) expect(tutorialTips[id], id).toBeTruthy();
+  });
+});
+
+describe('quick start and tips', () => {
+  it('the quick card needs only controls every device has', () => {
+    for (const d of ['keyboard', 'touch', 'gamepad'] as const) {
+      const names = controlRows(d).map(([n]) => n);
+      for (const q of QUICK_ROWS) expect(names, `${d}: ${q}`).toContain(q);
+    }
+    expect(QUICK_ROWS.length).toBeLessThanOrEqual(5);
+  });
+  it('every pointed-at HUD part has a tip, and the subclass tip carries the thresholds', () => {
+    for (const id of Object.keys(tipTargets)) expect(tutorialTips[id], id).toBeTruthy();
+    expect(tipTargets.parcel).toBe('#objective');
+    expect(tipTargets.clock).toBe('#hud-clock');
+    expect(tutorialTips.subclass).toMatch(/Three.*Five.*seven/i);
   });
 });
 

@@ -3121,27 +3121,35 @@ describe('Play test: the Stamp pop-up on a controller', () => {
 });
 
 describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
-  it('shows the guide on a first visit, walks its pages, remembers it, and the title reopens it', async () => {
+  it('opens one small quick-start card on a first visit, remembers it, and More help opens the full guide', async () => {
     const { page, errors } = await open(`${BASE}?seed=36&tutorial=1`);
     await page.evaluate(() => localStorage.removeItem('onni.tutorial'));
     await page.reload();
-    await page.waitForSelector('#tutorial', { state: 'visible' });
-    expect(await page.textContent('#tutorial h2')).toContain('Welcome');
-    await page.click('#tut-next');
-    expect(await page.textContent('#tutorial h2')).toContain('Controls');
+    await page.waitForSelector('#tutorial.quick', { state: 'visible' });
+    expect(await page.textContent('#tutorial h2')).toContain('Quick start');
     expect(await page.textContent('#tutorial .tut-controls')).toContain('Interact');
-    for (let i = 0; i < 6; i++) await page.click('#tut-next');
-    expect(await page.textContent('#tutorial h2')).toContain('ready');
-    await page.click('#tut-next');
+    expect(await page.locator('#tutorial .tut-controls tr').count()).toBeLessThanOrEqual(5);
+    await page.click('#tut-next'); // Got it
     await page.waitForSelector('#tutorial', { state: 'detached' });
     await page.reload();
     await page.waitForSelector('#title');
     expect(await page.$('#tutorial')).toBeNull(); // seen once: not again
     await page.click('#title-help');
     await page.waitForSelector('#tutorial', { state: 'visible' });
-    await page.keyboard.press('Escape');
+    expect(await page.textContent('#tutorial h2')).toContain('Welcome');
+    for (let i = 0; i < 8; i++) await page.click('#tut-next');
     await page.waitForSelector('#tutorial', { state: 'detached' });
     expect(errors).toEqual([]);
+  }, 60_000);
+
+  it('More help on the quick card opens the full guide, which Escape closes', async () => {
+    const { page } = await open(`${BASE}?seed=36&tutorial=1`);
+    await page.evaluate(() => localStorage.removeItem('onni.tutorial'));
+    await page.reload();
+    await page.click('#tut-more');
+    await page.waitForFunction(() => document.querySelector('#tutorial h2')?.textContent?.includes('Welcome'));
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#tutorial', { state: 'detached' });
   }, 60_000);
 
   it('on a phone the guide fits the screen and teaches touch controls', async () => {
@@ -3150,9 +3158,11 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.goto(`${BASE}?seed=36&touch=1&tutorial=1`);
     await page.evaluate(() => localStorage.removeItem('onni.tutorial'));
     await page.reload();
-    await page.waitForSelector('#tutorial', { state: 'visible' });
-    await page.tap('#tut-next');
+    await page.waitForSelector('#tutorial.quick', { state: 'visible' });
     expect(await page.textContent('#tutorial .tut-controls')).toContain('left half');
+    await page.tap('#tut-more');
+    await page.waitForSelector('#tutorial h2:has-text("Welcome")');
+    await page.tap('#tut-next');
     await page.tap('#tut-next');
     await page.waitForSelector('#tutorial .tut-screen', { state: 'visible' });
     const b = await (await page.$('#tutorial .tut-card'))!.boundingBox();
@@ -3164,7 +3174,9 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
   }, 60_000);
 
   it('the Deliver-to card names the recipient and the day clock sits top centre on a desktop', async () => {
-    const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless`);
+    const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless&tutorial=1`);
+    await page.evaluate(() => localStorage.removeItem('onni.tips')); // the browser context is shared: tips are shown once per profile
+    await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     await page.click('#start-day');
     await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
@@ -3174,6 +3186,10 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
       s.parcels.find((p: any) => !p.delivered && p.holder === null && !p.pet && !p.bag).holder = 0;
     });
     await page.waitForSelector('#objective', { state: 'visible' });
+    // A tip points at the card with a pulsing outline (tips are on here with ?tutorial=1).
+    // (the Stamp-pick tip may be up first: tips queue, one at a time; tapping one dismisses it)
+    for (let i = 0; i < 4 && !(await page.$('#objective.coach-target')); i++) { await page.locator('#tip:visible').click({ timeout: 1500 }).catch(() => undefined); await page.waitForTimeout(900); }
+    await page.waitForSelector('#objective.coach-target', { timeout: 5000 });
     const text = await page.textContent('#objective');
     expect(text).toContain('Deliver to');
     expect(text).toMatch(/\d+ m|here!/);

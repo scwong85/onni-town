@@ -16,6 +16,8 @@ const TIPS = 'onni.tips';
 export interface TutorialPage { id: string; title: string; body: string; kind?: 'controls' | 'screen'; legend?: Record<string, [string, string]> }
 export const tutorialPages = data.pages as TutorialPage[];
 export const tutorialTips = data.tips as Record<string, string>;
+/** The live HUD part a tip points at (it gets a pulsing outline while the tip is up). */
+export const tipTargets = data.tipTargets as Record<string, string>;
 
 const store = (): Storage | null => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 export const tutorialSeen = (): boolean => store()?.getItem(SEEN) === '1';
@@ -138,6 +140,50 @@ export function showTutorial(device: Device, onClose: () => void = () => undefin
   return { close };
 }
 
+// ---- The quick start (first launch) ---------------------------------------------------------------------
+
+/** The few controls a new courier needs before the first step. */
+export const QUICK_ROWS = ['Move', 'Look around', 'Jump', 'Interact', 'Throw'] as const;
+
+/**
+ * First launch: one small card with the controls for this device. "More help" opens the full guide; everything else is
+ * taught on the live screen by the tips, the first time it matters.
+ */
+export function showQuickStart(device: Device, onMore: () => void, onClose: () => void = () => undefined): Closable {
+  const root = document.createElement('div');
+  root.className = 'ui screen tutorial quick';
+  root.id = 'tutorial';
+  root.style.zIndex = '40';
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-label', 'Quick start');
+  const rows = controlRows(device).filter(([n]) => (QUICK_ROWS as readonly string[]).includes(n));
+  root.innerHTML = `<div class="card tut-card"><h2>Quick start</h2><table class="tut-controls">${rows.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>
+    <p class="tut-goal">Pick up mail, then follow the <b>Deliver to</b> card at the top of the screen. We will point out the rest as you play.</p>
+    <div class="tut-nav"><button class="btn small secondary" id="tut-more" data-nav>More help</button><span class="grow"></span><button class="btn" id="tut-next" data-nav>Got it</button></div></div>`;
+  let closed = false;
+  const finish = (more: boolean): void => {
+    if (closed) return;
+    closed = true;
+    window.removeEventListener('keydown', onKey, true);
+    markTutorialSeen();
+    leave(root);
+    onClose();
+    if (more) onMore();
+  };
+  function onKey(e: KeyboardEvent): void {
+    if (e.key === 'Escape' || e.key === 'Enter') { if (e.key === 'Enter' && document.activeElement?.id === 'tut-more') return; finish(false); e.preventDefault(); e.stopPropagation(); }
+  }
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('#tut-next')) finish(false);
+    else if (t.closest('#tut-more')) finish(true);
+  });
+  window.addEventListener('keydown', onKey, true);
+  document.body.appendChild(root);
+  root.querySelector<HTMLElement>('#tut-next')?.focus({ preventScroll: true });
+  return { close: () => finish(false) };
+}
+
 // ---- One-time tips -------------------------------------------------------------------------------------------
 
 const seenTips = (): string[] => { try { return JSON.parse(store()?.getItem(TIPS) ?? '[]') as string[]; } catch { return []; } };
@@ -169,11 +215,19 @@ export class Tips {
     try { store()?.setItem(TIPS, JSON.stringify([...this.done])); } catch { /* private mode */ }
     this.el.innerHTML = `<span class="tip-ico">${icon('star')}</span><span class="tip-text">${tutorialTips[id]}</span><button class="tip-ok" aria-label="Got it">${icon('close')}</button>`;
     this.el.style.display = 'flex';
+    this.point(tipTargets[id]);
     window.clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => this.hide(), 11000);
+    this.timer = window.setTimeout(() => this.hide(), 12000);
+  }
+
+  /** Outline the HUD part a tip is about, until the tip goes. */
+  private point(selector: string | undefined): void {
+    document.querySelectorAll('.coach-target').forEach((n) => n.classList.remove('coach-target'));
+    if (selector) document.querySelector(selector)?.classList.add('coach-target');
   }
 
   hide(): void {
+    this.point(undefined);
     window.clearTimeout(this.timer);
     this.el.style.display = 'none';
     this.current = '';
