@@ -975,9 +975,10 @@ describe('M13 shops and pets', () => {
     await page.keyboard.press('KeyF');
     await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
     expect(await page.isDisabled('#shop [data-act="buy:big_satchel"]')).toBe(true); // from rank 3
+    const walk0 = await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.walk); // a Stamp drawn for the day may add its own
     await page.click('#shop [data-act="buy:shoes"]');
     await page.waitForTimeout(200);
-    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.walk)).toBeCloseTo(1.06);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.walk)).toBeCloseTo(walk0 * 1.06);
     await snap(page, '62-supply');
     // The pet shop in Old Town.
     await teleport(page, -14, 0.92, -44);
