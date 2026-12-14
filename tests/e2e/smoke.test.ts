@@ -1214,6 +1214,29 @@ describe('Settings on the title page with a controller', () => {
   }, 60_000);
 });
 
+describe('Quit to title from settings', () => {
+  it('offers Quit to title during a run and returns to the title with Continue', async () => {
+    const { page, errors } = await open(`${BASE}?seed=35`);
+    await page.waitForSelector('#title');
+    await page.click('#settings-btn');
+    expect(await page.$('#quit-title-btn')).toBeNull(); // not while on the title page
+    await page.click('#settings-close');
+    await page.click('#new-run');
+    await page.click('#courier-ronja');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-0');
+    await page.waitForSelector('#briefing, .briefing', { timeout: 5000 }).catch(() => {});
+    await page.click('#settings-btn');
+    await page.click('#quit-title-btn');
+    expect(await page.textContent('#quit-title-btn')).toContain('again');
+    await Promise.all([page.waitForNavigation(), page.click('#quit-title-btn')]);
+    await page.waitForSelector('#title');
+    expect(await page.isVisible('#continue-run')).toBe(true);
+    expect(errors).toEqual([]);
+  }, 60_000);
+});
+
 describe('Chinatown look', () => {
   it('the district streams in with its own buildings and no errors', async () => {
     const { page, errors } = await open(`${BASE}?seed=33&day=900&weather=clear&mode=endless`);
@@ -1379,13 +1402,12 @@ describe('M15 streamed regions: the coast road to Fog Point', () => {
     expect(worst).toBeLessThan(Math.max(100, median * 2) + 100);
     await snap(page, '80-fog-point');
 
-    // The post bus home: the prompt, a veil while on board, the town stop at the other end.
+    // The post bus home: the prompt, then the town stop at the other end at once.
     const stopFront = await page.evaluate(() => { const s = (window as any).__onni.level.busStops.fogpoint; const a = (s[3] * Math.PI) / 180; return [s[0] + Math.sin(a) * 2.4, s[2] + Math.cos(a) * 2.4]; });
     await teleport(page, stopFront[0]!, 1, stopFront[1]!);
     await page.waitForTimeout(500);
     expect(await page.textContent('#prompt')).toMatch(/post bus back to town/);
     await page.keyboard.press('KeyF');
-    await page.waitForFunction(() => document.querySelector('#bus-veil')?.classList.contains('on'), undefined, { timeout: 3000 });
     await page.waitForFunction(() => /Back in town/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
     const home = await state(page);
     expect(Math.hypot(home.pos.x - 18.5, home.pos.z + 9)).toBeLessThan(5);

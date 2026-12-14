@@ -151,6 +151,7 @@ async function boot() {
   const stored = loadSettings({ seeThrough: true, style: savedStyle, volume: 0.6, reduceMotion: false, sfx: 0.8, haptics: true });
   // The wardrobes' live courier (title and evening).
   try { setStage((cv, o) => renderer.turntable(cv, o)); } catch (err) { console.warn('turntable', err); }
+  let roundScreen: 'title' | 'run' | 'shop' | null = roundMode ? 'title' : null;
   const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
     onSeeThrough: (on) => renderer.setSeeThrough(on),
     onStyle: (id) => { renderer.setStyle(id); localStorage.setItem('onni.style', id); },
@@ -163,6 +164,9 @@ async function boot() {
     onReduceMotion: (on) => { renderer.setReduceMotion(on); document.body.classList.toggle('reduce-motion', on); },
     // PWA: the Install button in Settings → Game.
     installHtml, onInstall: () => { void install(); },
+    // Quit to title mid-round: the run is already saved (each dawn, shop visit and purchase), so today restarts; a fresh load shows the title with Continue.
+    canQuit: () => roundMode && roundScreen !== 'title',
+    onQuitToTitle: () => location.reload(),
     // Balancing pass: the last rounds, to copy into a play-test report (save v11).
     onRoundLog: () => { document.getElementById('round-log')?.remove(); showRoundLog(save.meta.roundLog, () => {}); },
   });
@@ -435,7 +439,6 @@ async function boot() {
   let run: RunState | null = roundMode ? save.run ?? null : null;
   let screen: Closable | null = null;
   /** Which round screen is up (null: a day is being played). */
-  let roundScreen: 'title' | 'run' | 'shop' | null = roundMode ? 'title' : null;
   const roundBar = new RoundBar();
   const show = (c: Closable, which: 'title' | 'run' | 'shop' = 'run') => { screen?.close(); screen = c; roundScreen = which; };
   /** Keep the run in the save (each dawn and each shop visit, and every purchase). */

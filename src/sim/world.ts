@@ -205,6 +205,8 @@ export interface World {
   env: Env;
   /** beginDay has run. */
   begun: boolean;
+  /** Ticks of the day a ride skips (travel is instant; the clock moves on at the end of the tick). */
+  skip: number;
 }
 
 export interface WorldOptions { dayLength?: number; parcels?: readonly string[]; plan?: DayPlan }
@@ -224,7 +226,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
     state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {} },
-    physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false,
+    physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false, skip: 0,
   };
   if (opts.plan) beginDay(world, opts.plan);
   return world;
@@ -763,10 +765,12 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       else if (act.kind === 'talk') startTalk(world, p, act.npcId, now);
       else if (act.kind === 'shop') s.events.push({ tick: s.tick, type: 'shop', playerId: p.id, shopId: act.shopId });
       else if (act.kind === 'travel') {
-        p.ride = BUS_SECONDS * TICK_RATE;
+        // Travel is instant: you arrive at once and the day moves on BUS_SECONDS (no waiting out the ride).
         p.rideTo = act.to;
         p.vel = { x: 0, y: 0, z: 0 };
         s.events.push({ tick: s.tick, type: 'bus', playerId: p.id, to: act.to });
+        arrive(world, p);
+        world.skip = Math.max(world.skip, BUS_SECONDS * TICK_RATE);
       }
     } else if (drop && held && act?.kind === 'deliver' && act.parcel === held && p.perks.airDrop && !p.grounded) {
       // A drop-off (M18 Siri): let go in the air above the recipient.
@@ -871,7 +875,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
 
   standAgain(world);
   world.physics.step(dt);
-  s.tick += 1;
+  s.tick += 1 + world.skip;
+  world.skip = 0;
   advanceClock(s);
 }
 
@@ -1874,8 +1879,8 @@ export function keeperRoom(
 export const openShops = (plan: DayPlan | null | undefined): { id: string; x: number; y: number; z: number }[] =>
   plan?.drafts && !plan.round ? shopDefs.filter((sh) => (plan.open ?? []).includes(districtAt(sh.counter[0], sh.counter[2]))).map((sh) => ({ id: sh.id, ...shopFront(sh) })) : [];
 
-/** How long the post bus takes between the town and Fog Point (M15): day time the courier spends riding. */
-export const BUS_SECONDS = 20;
+/** Day time a ride costs (bus, ferry, lift): the trip itself is skipped and the clock moves on this many seconds. */
+export const BUS_SECONDS = 10;
 
 /** Where a courier stands to board at a bus stop, and where they get off (in front of the shelter). */
 export const stopFront = (stop: readonly number[], out: number): Vec3 => {

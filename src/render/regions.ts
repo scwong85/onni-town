@@ -79,11 +79,14 @@ export class RegionStreamer {
       return { data, core, state: 'silhouette' as RegionState, silhouette, dist: Infinity, built: null, jobs: [], kit: null, gen: 0 };
     });
     // The town's own stop is always there (the bus stop is drawn in code: it is in no model kit).
-    const [x, y, z, rot] = level.busStops.town!;
-    const stop = makeBusStop(kit);
-    stop.position.set(x, y, z);
-    stop.rotation.y = THREE.MathUtils.degToRad(rot);
-    scene.add(stop);
+    // So is the Island's ferry stop (it sits in the base level, not in a region's kit): a shelter, not just a ring.
+    for (const id of ['town', 'island']) {
+      const [x, y, z, rot] = level.busStops[id]!;
+      const stop = makeBusStop(kit);
+      stop.position.set(x, y, z);
+      stop.rotation.y = THREE.MathUtils.degToRad(rot);
+      scene.add(stop);
+    }
   }
 
   /** Fog Point light restored: its lamp burns and a beam sweeps the sea. */
@@ -329,8 +332,8 @@ function makeSilhouette(kit: Kit, data: RegionData): THREE.Mesh {
   };
   const ground: Record<string, string> = { grass: '#8fc07a', path: '#d8c8a8', stone: '#a8a8a0', wood: '#a07850', plaza: '#d8ccb8', sand: '#e8d8a8' };
   for (const b of data.boxes) add(b.pos, b.size, ground[b.mat ?? ''] ?? b.color ?? '#a8a8a0');
-  // Building-sized colliders read as houses; small ones (posts, pots) are not worth the triangles.
-  for (const c of data.colliders) if (c.size[0]! * c.size[2]! > 6 && c.size[1]! > 2) add(c.pos, c.size, data.id === 'fell' ? '#c4503a' : '#b8aca0');
+  // Building-sized colliders read as houses; small ones (posts, pots) are not worth the triangles, and long ones are invisible edge walls.
+  for (const c of data.colliders) if (c.size[0]! * c.size[2]! > 6 && c.size[1]! > 2 && Math.max(c.size[0]!, c.size[2]!) < 40) add(c.pos, c.size, data.id === 'fell' ? '#c4503a' : '#b8aca0');
   const mesh = new THREE.Mesh(mergeGeometries(geos, false)!, kit.vertexMaterial());
   for (const g of geos) g.dispose();
   mesh.name = `silhouette:${data.id}`;

@@ -538,7 +538,7 @@ export class Hud {
         const lift = act.to === 'fell' || act.to === 'fell_high';
         const where = act.to === 'town' ? 'back to town' : act.to === 'island' ? 'back to the Island' : act.to === 'fell' ? 'down to the lower street' : act.to === 'fell_high' ? 'up to the high tea garden' : `to ${DISTRICT_NAMES[act.to] ?? act.to}`;
         const load = held ? ` <span class="muted">(your ${getParcelDef(held.defId).name} comes too)</span>` : '';
-        html = `<b>${glyph(device, 'interact')}</b> ${lift ? '🚡 Ride the lift' : ferry ? '⛴️ Take the ferry' : '🚌 Take the post bus'} ${where}${load} <span class="muted">· free, about 20 s of the day</span>`;
+        html = `<b>${glyph(device, 'interact')}</b> ${lift ? '🚡 Ride the lift' : ferry ? '⛴️ Take the ferry' : '🚌 Take the post bus'} ${where}${load} <span class="muted">· free, skips 10 s of the day</span>`;
       }
       else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${getParcelDef(act.parcel.defId).name}`;
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;

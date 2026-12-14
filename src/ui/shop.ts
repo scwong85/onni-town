@@ -4,6 +4,9 @@ import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, isEarned, petDefs, shopDefs, ty
 const SLOT_NAMES: Record<CosmeticSlot, string> = { outfit: 'Coats', hat: 'Hats', satchel: 'Satchels', umbrella: 'Umbrellas', sled: 'Kick-sled paint' };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
+/** Region shops that sell gear of their own (R2 and R3), by the `shop` each gear item names. */
+const REGION_GEAR: readonly ShopId[] = ['boathouse', 'lantern_shop'];
+
 /** The items of one shop as HTML rows, with buy / wear / choose buttons (`data-act="buy:<id>"` and so on). */
 export function shopRows(shop: ShopId, save: PlayerSave): string {
   const coin = (cost: number, id: string, extra = '') =>
@@ -29,6 +32,7 @@ export function shopRows(shop: ShopId, save: PlayerSave): string {
     // The chandlery (M15) also has sea gear.
     return shop === 'chandlery' ? `<div class="slot"><b>Sea gear</b>${gearRows(gearDefs.filter((g) => sells(g, 'supply')))}</div>${wear}` : wear;
   }
+  if (REGION_GEAR.includes(shop)) return gearRows(gearDefs.filter((g) => g.shop === shop));
   if (shop === 'supply') return gearRows(gearDefs.filter((g) => sells(g, 'supply')));
   const room = petsAllowed(save);
   const head = save.pets.owned.length ? `<p class="muted">Pets along tomorrow: ${save.pets.along.length} of ${room}${room < 4 ? ' (more from Senior Courier, Wind Rider, or with a pet harness)' : ''}</p>` : '';
@@ -47,7 +51,7 @@ export function shopAction(shop: ShopId, save: PlayerSave, act: string): PlayerS
   if (verb === 'pet') return togglePet(save, id);
   if (verb !== 'buy') return null;
   if (shop === 'chandlery') return gearDefs.some((g) => g.id === id) ? buyGear(save, id) : buyCosmetic(save, id);
-  return shop === 'outfitter' ? buyCosmetic(save, id) : shop === 'supply' ? buyGear(save, id) : adoptPet(save, id);
+  return shop === 'outfitter' ? buyCosmetic(save, id) : shop === 'supply' || REGION_GEAR.includes(shop) ? buyGear(save, id) : adoptPet(save, id);
 }
 
 /**
@@ -93,7 +97,7 @@ export class ShopPanel {
 
   private boughtNote(id: string): string {
     if (this.open === 'pets') return `Welcome home, ${petDefs.find((p) => p.id === id)?.name ?? id}! They come along from tomorrow morning.`;
-    if (this.open === 'supply' || (this.open === 'chandlery' && gearDefs.some((g) => g.id === id))) return `${gearDefs.find((g) => g.id === id)?.name ?? id}: yours for good, and it works right away.`;
+    if (this.open === 'supply' || REGION_GEAR.includes(this.open!) || (this.open === 'chandlery' && gearDefs.some((g) => g.id === id))) return `${gearDefs.find((g) => g.id === id)?.name ?? id}: yours for good, and it works right away.`;
     return 'Wearing it now.';
   }
 

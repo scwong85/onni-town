@@ -148,7 +148,7 @@ describe('M15 mail across regions', () => {
 });
 
 describe('M15 the post bus', () => {
-  it('locks you for the ride; you, your parcel and your pet get off at the other stop', async () => {
+  it('is instant: you, your parcel and your pet are at the other stop at once, and the day moves on 10 s', async () => {
     const plan = open(9);
     const w = await dayOn(plan);
     const p = w.state.players[0]!;
@@ -161,14 +161,13 @@ describe('M15 the post bus', () => {
     const from = stopFront(level.busStops.town!, 2.0);
     teleportPlayer(w, 0, { x: from.x, y: from.y + CAPSULE_CENTER_Y + 0.05, z: from.z });
     wait(w, 0.2);
+    const tick0 = w.state.tick;
     press(w);
     expect(w.state.events.some((e) => e.type === 'bus' && e.to === 'fogpoint')).toBe(true);
-    expect(p.ride).toBeGreaterThan(0);
-    const at = { ...p.pos };
-    wait(w, BUS_SECONDS / 2, { moveX: 1 });
-    expect(Math.hypot(p.pos.x - at.x, p.pos.z - at.z)).toBeLessThan(0.5); // can't walk off the bus
-    wait(w, BUS_SECONDS / 2 + 1);
-    expect(p.ride).toBe(0);
+    expect(p.ride).toBe(0); // nothing to wait out
+    wait(w, 0.1);
+    expect(w.state.tick - tick0).toBeGreaterThanOrEqual(BUS_SECONDS * TICK_RATE); // the clock moved on
+    expect(w.state.tick - tick0).toBeLessThan((BUS_SECONDS + 1) * TICK_RATE);
     expect(regionAt(p.pos.x, p.pos.z)).toBe('fogpoint');
     expect(Math.hypot(p.pos.x - level.busStops.fogpoint![0], p.pos.z - level.busStops.fogpoint![2])).toBeLessThan(4);
     expect(q.holder).toBe(0);

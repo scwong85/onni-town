@@ -10,7 +10,7 @@ beforeAll(async () => { await initPhysics(); });
 
 const box = (pos: [number, number, number], size: [number, number, number]): Box => ({ pos, size, color: '#000' });
 // The test island's canal runs along z -36..-22 (its surface is at y -0.4); the Grand Bridge crosses at x -9.25,
-// a wooden one at x 42. The island's ground ends at x ±50.
+// the side footbridges (x +-42) were removed. The island's ground ends at x ±50.
 const inCanal = (x: number, z: number) => Math.abs(x) < 50 && z > -36 && z < -22;
 
 describe('play test after A7: pets keep out of water and off the terrain', () => {
@@ -18,7 +18,7 @@ describe('play test after A7: pets keep out of water and off the terrain', () =>
     expect(petBlocked(level, 20, -18, 0)).toBe(false); // the bank
     expect(petBlocked(level, 20, -29, 0)).toBe(true); // the canal
     expect(petBlocked(level, -9.25, -29, 0)).toBe(false); // the Grand Bridge
-    expect(petBlocked(level, 42, -29, 0)).toBe(false); // the wooden bridge
+    expect(petBlocked(level, 42, -29, 0)).toBe(true); // the side footbridges are gone: that is canal now
     expect(petBlocked(level, 60, 10, 0)).toBe(true); // past the island's edge: the sea
     const ice = box([0, -0.55, -29], [100, 0.5, 14]);
     expect(petBlocked({ ...level, boxes: [...level.boxes, ice] }, 20, -29, -0.3)).toBe(false); // frozen over

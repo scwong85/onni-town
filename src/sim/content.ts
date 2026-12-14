@@ -108,7 +108,7 @@ export const petLimit = (rank: number, extra = 0): number => Math.min(4, (rank >
 export const isPetKind = (x: unknown): x is PetKind => typeof x === 'string' && (PET_KINDS as string[]).includes(x);
 
 /** Walk-in shops in town (M13). */
-export type ShopId = 'outfitter' | 'supply' | 'pets' | 'chandlery';
+export type ShopId = 'outfitter' | 'supply' | 'pets' | 'chandlery' | 'boathouse' | 'lantern_shop';
 export interface ShopDef { id: ShopId; name: string; icon: string; blurb: string; counter: [number, number, number]; rot: number }
 export const shopDefs = shopData as ShopDef[];
 

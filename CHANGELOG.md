@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-14 — One bridge into Old Town, and no rock slabs round Chinatown
+- **The two side footbridges (x ±42) are gone**; the Grand Bridge is the only way over the canal into Old Town. The houses blocked both side bridges anyway. Their rails, lamps, gate barriers and signs went with them (the closed Old Town now has a single barrier, on the Grand Bridge).
+- **Chinatown's valley edges are invisible walls** instead of 14 m stone slabs. They are still solid, the district's own closed wall was already invisible, and the rope fence, barrier and paifang gate still show it is closed. The far-away silhouette no longer draws long walls either.
+
+## 2026-12-14 — Skerries and Chinatown music
+- The owner's two new tracks, `skerries.ogg` and `chinatown.ogg`, are in `src/assets/music/` and play in their districts (replacing the Fog Point and town fallbacks). Credited in `CREDITS.md`.
+
+## 2026-12-14 — Instant travel and a visible ferry stop
+- **Bus, ferry and lift are instant.** Pressing Interact at a stop takes you straight to the other end with your parcel and pets; the day clock moves on **10 s** (it was a 20 s ride you waited out). In co-op the clock is shared, so it moves for everyone.
+- **The Island's ferry stop is drawn** (the shelter and the yellow horn sign). It was only a ring on the ground before, so players couldn't tell it was the ferry.
+
+## 2026-12-14 — Quit to title, and music for the Skerries and Chinatown
+- **Quit to title:** during a round, Settings → Game has **Quit to title** (a second tap confirms). The run is kept from its last dawn or shop visit, so Continue resumes it; today restarts. It is not shown on the title page or in free play.
+- **Music:** the Skerries and Chinatown now ask for their own tracks (`skerries.ogg`, `chinatown.ogg` in `src/assets/music/`). Until the files exist, the Skerries play the Fog Point track and Chinatown plays the town track. `docs/music.md` has a generation prompt (BPM and key) for each.
+
+## 2026-12-14 — Chinatown art pass and region shops
+- **Art:** the six Chinatown Stamps have new glyphs (Cloud Steps: a cloud under stairs; Brazier Warm: a brazier with a flame; Dragon Descent: a dragon swooping down; Lion Dog: a guardian lion; Dumpling Express: a stacked bamboo steamer; Gatekeeper: a paifang gate), and the valley's parcels are drawn to match their new names (bamboo lantern ribs, a carved red beam, a tea cake, almond jelly, a brazier part, silk floss, a temple bell, soy milk, tea eggs).
+- **Shops:** **The boathouse store** on the Skerries sells the *Net bag* (fragile parcels take 20 % less damage) and the *Waxed coat* (drift 10 % slower, 40 % less damage); **The lantern shop** in Chinatown sells *Cloud-step shoes* (heavy loads slow you 15 % less, walk 3 % faster) and the *Brazier flask* (deep cold 30 % weaker). Each opens with its district and sells its own gear only. They are free-play stalls like the others (rounds have no walk-in shops).
+
 ## 2026-12-14 — Chinatown: Fell Valley's new look
 - **Fell Valley is now Chinatown** to look at: traditional Chinese buildings in red and orange (tiered hip roofs with gold up-curled corners, timber posts, gold-framed doors, lattice windows that glow at night, hanging lanterns), a **paifang gate** over the road in, red lamp posts with lanterns, a paved street, and a red-roofed silhouette from afar. The buildings are built in code (`src/render/chinatown.ts`; there is no Blender in the cloud build) and swap in for the old kit pieces, so footprints, colliders, quests and saves are unchanged.
 - **Re-themed folk and mail:** Marta, Aslak, Birgit, Tuure, Kalle and Senja are now **Mei** (retired postwoman), **Wei** (lantern maker), **Lan** (tea merchant), **Jun** (lift attendant), **Hao** (koi keeper) and **Xiu** (high cook), with new lines, talks, gossip, pair chatter, routines and quests (Mei's *Lane markers*, *The bridge plan*, *The last bridge*; Lan's herbs). Parcels are now bamboo lantern ribs, a seven-year tea cake, chilled almond jelly, silk floss, a temple bell, hot soy milk, tea eggs and so on. The six Stamps are renamed (Cloud Steps, Brazier Warm, Dragon Descent, Lion Dog, Dumpling Express, Gatekeeper) with the same effects; the two day cards are Chinatown run and Snow lantern day. Plum-blossom trees replace the pines. Ids, positions and saves are unchanged.

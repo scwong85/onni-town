@@ -133,11 +133,17 @@ export function reactionSound(s: ReactionSound): void {
 }
 
 /** Music for where you are and what time it is (M16; tracks in src/assets/music, credited in CREDITS.md). */
-export type Situation = 'title' | 'town' | 'busy' | 'golden' | 'festival' | 'shop' | 'fogpoint' | 'snow' | 'night';
+export type Situation = 'title' | 'town' | 'busy' | 'golden' | 'festival' | 'shop' | 'fogpoint' | 'snow' | 'night' | 'skerries' | 'chinatown';
 const TRACKS = import.meta.glob('../assets/music/*.ogg', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 /** Situations that share another's track: the title plays the owner's Golden hour (2026-12-12). */
 const SHARED: Partial<Record<Situation, Situation>> = { title: 'golden' };
-const trackUrl = (s: Situation): string | undefined => TRACKS[`../assets/music/${SHARED[s] ?? s}.ogg`];
+/** Until a district's own track is dropped into src/assets/music, it borrows a near neighbour's (docs/music.md). */
+const FALLBACK: Partial<Record<Situation, Situation>> = { skerries: 'fogpoint', chinatown: 'town' };
+const trackUrl = (s: Situation): string | undefined => {
+  const own = TRACKS[`../assets/music/${SHARED[s] ?? s}.ogg`];
+  const alt = FALLBACK[s];
+  return own ?? (alt ? trackUrl(alt) : undefined);
+};
 
 /**
  * Background music: looped CC0 / public-domain tracks that cross-fade with the situation, over soft sea waves and

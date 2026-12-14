@@ -78,4 +78,4 @@ An inland valley behind the hill, reached by a mountain pass and an old mail roa
 **Not built yet (deferred)**
 - **Slope modifier** (heavy parcels slower uphill, faster sleds downhill): the stairs already slow a climber, so it is left until play-testing says it is needed.
 - **Avalanche warning** and a "Pass Closed" card (the lift out of order).
-- A shop (crampons gear, a thermos upgrade), its own 3D kit (it reuses Fog Point's `fogpoint.glb`), music for the valley, a lift model, a balance-bot read-out for valley days.
+- (A shop is built: the lantern shop sells cloud-step shoes and a brazier flask; crampons await the slope modifier.) Its own 3D kit (it reuses Fog Point's `fogpoint.glb`), music for the valley, a lift model, a balance-bot read-out for valley days.
