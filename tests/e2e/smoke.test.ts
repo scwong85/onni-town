@@ -1199,6 +1199,21 @@ describe('Play test after M14: two pets, the delivery list, a pad on the results
   });
 });
 
+describe('Settings on the title page with a controller', () => {
+  it('Start opens settings over the title and the pad focuses inside the panel', async () => {
+    const { page, errors } = await open(`${BASE}?seed=34`);
+    await page.waitForSelector('#title');
+    await tap(page, 9);
+    await page.waitForSelector('#settings-panel.show', { timeout: 2000 });
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => Boolean(document.querySelector('#settings-panel .pad-focus')))).toBe(true);
+    expect(await page.evaluate(() => Boolean(document.querySelector('#title .pad-focus')))).toBe(false);
+    await tap(page, 1); // B closes the panel, not the title
+    await page.waitForSelector('#settings-panel.show', { state: 'detached', timeout: 2000 });
+    expect(errors).toEqual([]);
+  }, 60_000);
+});
+
 describe('Mouse capture and menus', () => {
   it('a menu that opens while the mouse is captured gives the cursor back, so its buttons can be clicked', async () => {
     const { page, errors } = await open(`${BASE}?seed=33&day=900&weather=clear&mode=endless`);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14 — Free play day is five minutes
+- The endless free-play day (reached by `?mode=endless`, no title button) is now 5 minutes instead of 15.
+
+## 2026-12-14 — Fix: settings with a controller on the title page
+- Settings opened over the title page (or any full screen) could not be focused with a controller, because the screen behind took the pad first. Settings now takes the pad ahead of the screens it draws over. Covered by an e2e test.
+
 ## 2026-12-14 — Fix: event and shop Stamp cards
 - **Event pick screens** (Veikko's workbench, the ghost, trade, sell) no longer crop the top Stamps when the list is taller than the screen; the whole card is the button.
 - **Shop:** clicking anywhere on a Stamp card buys it, not just the price tag (the Stamp art still opens its details).
