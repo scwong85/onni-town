@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Docs brought up to date, and plans for R2 and R3
+- `README.md` now describes the game after M25 (it still described M3–M9). `docs/DESIGN.md` lists milestones M16–M25 and the current save (v18) and protocol (27). `docs/HELP.md` gains the roles and gap highlight, the book's duplicate cue, event-screen cards, and the A6/A15 courier legendaries; its roadmap points at the new plans. Old plan statuses (M22, M23, M25) say built.
+- **Plans for review:** `docs/plans/R2-the-skerries.md` (exposed island chain: ferry, spray, a frost ice path) and `docs/plans/R3-fell-valley.md` (cold steep valley: slope, deep cold, a cable lift). Nothing is built.
+
 ## 2026-12-13 — Full Stamp cards on event pick screens
 - The event page's pickers (trade, sell, upgrade, workbench, ghost Keepsake) now show the full Stamp card (art, name, blurb, stack and owned notes) instead of a text button. Upgrades add a green "→ result" line, sells show the price. Button ids are unchanged; the Veikko e2e test checks the cards.
 

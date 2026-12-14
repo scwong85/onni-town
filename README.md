@@ -1,6 +1,6 @@
 # Onni town
 
-Browser-based 3D cozy delivery roguelite for 1–4 players. **New here? Read the guide: `docs/HELP.md`** (how to play, every rule, Stamp, combo and unlock, and how to develop the game). Original design: `docs/DESIGN.md`.
+Browser-based 3D cozy delivery roguelite for 1–4 players. **New here? Read the guide: `docs/HELP.md`** (how to play, every rule, Stamp, combo and unlock, and how to develop the game). Original design: `docs/DESIGN.md`. Per-change history: `CHANGELOG.md`; plans: `docs/plans/`.
 
 ```
 npm install
@@ -36,24 +36,18 @@ Click **Invite friends** on the morning screen to copy a share link (`?room=CODE
 - **Boost:** stand still holding Interact; a friend who jumps next to you goes much higher.
 - Debug: `?parcels=cake,soup,sofa` chooses the day's parcels.
 
-## Days, Stamps and saves (M5–M7)
+## The game today (after M25)
 
-- Every day is planned from its seed: weather (clear, fog, snow, gale), one town event (market festival, seagull raid, bridge works, lantern night), and 8–18 parcels scaled to the number of couriers. The morning screen shows the forecast.
-- Stamp drafts: a shared Stamp for the team plus a pick-1-of-3 for each courier when the day starts and after every third delivery. Three Stamps of a kind unlock a synergy.
-- Evening at the post office: Warmth, Coins and friendship hearts are saved in this browser (`localStorage` key `onni.save`). Spend Warmth on a rank test (the letter arrives the next morning) or on restoring the canal café. Unfinished parcels come back as late mail. The host's save decides the town; everyone keeps their own rank and hearts.
-- Solo couriers get a seal pup that follows them and fetches parcels they threw and nobody caught.
-- `?parcels=cake,soup,sofa` still gives the fixed M2–M4 test days (nothing is saved on those).
+A *round* is five days ending in a Festival. You pick a courier (Ronja, Kai, Wilma, Bruno or Siri; each has two subclasses), build a **book of Stamps** (203 of them, 36 combos, role badges Engine / Scaler / Multiplier / Safety / Utility), and keep the town's **Goodwill** above zero. Details for everything below are in `docs/HELP.md`.
 
-## Depth and growth (M8–M9)
+- **Days**: weather (clear, fog, snow, gale), a town event, day cards with courier **turf** (favoured and tough days), happenings (gulls, heat wave, cold snap and others), 8–18 parcels and a mail stream until sunset. Tips pay for distance and weight.
+- **Parcels**: fragile, heavy, hot, cold, urgent, secret, alive and two-person traits; you carry, throw, catch, sled and glide them.
+- **Progress**: ranks 1–5 open movement and districts; **Ascension A1–A15 per courier** (A6 weather shifts, A11 bumpy cobbles, A12 runaway parcels and A14 grumpy mail are behaviour rules); courier legendaries at A6 and A15; masteries, seals, badges, commissions, town trophies and courier story letters; the Album records it all.
+- **World**: harbour town, Old Town, Hill, Lighthouse Cliffs, Island, and the village of **Fog Point** (streamed region). Festivals: Market, Lantern, Lighthouse Night, Midwinter Ice Fair.
+- **Shop and book**: evening shop with a "fills a gap" highlight for missing roles, a stack cue on every card, event pick screens (trade, sell, upgrade, workbench) with full Stamp cards.
+- **Tech**: save version 18 (`save/migrate.ts` upgrades older saves), co-op over WebRTC (host runs the sim, guests send inputs), mobile landscape PWA, rebindable controls.
+- **Next**: new regions, The Skerries and Fell Valley (`docs/plans/R2-the-skerries.md`, `docs/plans/R3-fell-valley.md`).
 
-- Five ranks: Trainee, then glide (2), kick-sled (3), double jump and wall kick (4), gale dash and gust riding (5). Districts open with the team's best rank: Harbour (1), Old Town (2), Hill (3), Lighthouse Cliffs (4), Island (5).
-- Secret parcels: deliver only when nobody else is standing near the recipient. Solo couriers carry two-person parcels on a cart.
-- Friendship: 3 hearts with some townsfolk opens a shortcut; 5 hearts unlocks their personal Stamp.
-- Restore the café, bakery, sauna, ski hill, lighthouse and ferry pier in the evening (each needs a rank). The outfitter sells outfits, hats, satchels, sled paint, umbrellas and a cat for Coins.
+## Balance and tests
 
-## Who's who and where parcels come from
-
-- Every parcel waits with the townsperson who sends it, in front of them (green tag: "has 2 parcels to send"). Walk up and press Interact to receive it; they tell you who it is for. Unfinished mail and rank letters wait at the post office with Halla.
-- Townsfolk wear their own hats and glasses and come in different heights; their name and job show when you are close. The person you are carrying a parcel for has a gold tag and a marker, wherever they are. The Gossip Stamp tags everyone who is waiting for mail.
-- Townsfolk, passers-by, lamp posts, trees, benches, fences and signposts are solid.
-
+`npm test` (Vitest, headless sim with bots), `npm run test:e2e` (Playwright), `npm run balance` (bot-played rounds per courier and level, output in `docs/balance/`). CI runs typecheck, unit tests and e2e on every pull request and deploys `main` to GitHub Pages.

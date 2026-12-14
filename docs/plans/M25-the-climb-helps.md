@@ -1,6 +1,6 @@
 # M25: The climb helps (plan for review)
 
-> **Status: plan only. Nothing is built until this is agreed.** Pacts (the opt-in difficulty board) are deliberately left out; see "Not in this milestone".
+> **Status: built (steps 1–4, second courier legendaries, shop gap highlight; save v18).** Still open: Kai's strong-bot target above 90%, and measuring the A15 legendaries. Original status note: plan only. Pacts (the opt-in difficulty board) are deliberately left out; see "Not in this milestone".
 
 Source: `docs/research/` design proposal on making the climb more fun and still achievable, checked against the data and `docs/balance/report.md`.
 

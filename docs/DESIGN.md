@@ -20,7 +20,7 @@ Onni town is a browser-based 3D cozy delivery roguelite for 1–4 players: chibi
 - Platform: desktop browsers (Chrome, Firefox, Edge, Safari) on WebGL2, plus mobile browsers in landscape with touch controls (added in M10).
 - Players: 1–4, online only (no split-screen).
 - Input: keyboard + mouse, and standard gamepads via the Gamepad API.
-- Content target for v1: one town with 4 districts, ~20 townsfolk, ~25 Stamps, ~15 parcel traits.
+- Content target for v1: one town with 4 districts, ~20 townsfolk, ~25 Stamps, ~15 parcel traits. *Reached and passed: by M25 the game has 5 districts plus a streamed village, ~26 townsfolk, 203 Stamps and 36 combos.*
 - Out of scope for v1: matchmaking with strangers, accounts, server-side saves, voice chat.
 
 ## Core gameplay
@@ -397,11 +397,11 @@ interface PlayerSave {
 }
 ```
 
-Every save carries a version; `save/migrate.ts` upgrades old saves step by step.
+Every save carries a version (18 as of M25; the net protocol is at 27); `save/migrate.ts` upgrades old saves step by step. The block above shows the original v1 shape; later versions add rounds, ascension, album, trophies and more (see `src/save/types.ts`).
 
 ## Milestones
 
-Eight milestones, each small enough to test in a browser, with networking at M3 so online play shapes the code from the start.
+Milestones M0–M7 were the original plan; M8 onward were added as the game grew (the list continues to M25). Each is small enough to test in a browser, with networking at M3 so online play shapes the code from the start.
 
 1. **M0 — Skeleton.** Vite + TS + Three.js + Rapier; fixed-step loop; sim/ and render/ split; Vitest runs.
    - *Done when:* a capsule stands on a ground plane, the build deploys to GitHub Pages, one sim unit test passes.
@@ -435,6 +435,20 @@ Eight milestones, each small enough to test in a browser, with networking at M3 
    - *Done when:* each quest kind works solo and online, finished quests and letters survive a reload, and a bot finishes a favour, a lost-address parcel and a round.
 16. **M15 — Streamed regions: Fog Point.** The world grows past the town in regions: their colliders always in the sim, their meshes streamed in by the renderer as you come near (a silhouette from afar). First region: Fog Point, a fishing village up the coast road (rank 3, 80 Warmth, after Hilda's story). Six villagers, Fog Point mail and far mail between town and village, the chandlery, Fog Point light to restore, Torsti's story chapter, and a free post bus (20 s of day time). Protocol v11. Plan: `docs/plans/M15-regions.md`.
    - *Done when:* a courier walks from town into the village and back with no hitch over 100 ms, memory drops when the village unloads, host and guest agree on its colliders, and a parcel crosses regions.
+
+17. **M16 — Handoff juice.** Flourish lines, stamp animation, coin roll, chain meter, hit-stop and confetti, and situational music. Plan: `docs/plans/M16-handoff.md`.
+18. **M17 — Rounds (a, b).** A round is five days ending in a Festival, with Goodwill, day cards, a round-long **book of Stamps** with slots, the dawn pick, the evening shop, courier Ronja, Skills, gold seals, happenings, snacks and events. Save v6–v7. Plans: `docs/plans/M17-rounds.md`, `M17b-surprises.md`.
+19. **M18 — Couriers.** Five couriers (Ronja, Kai, Wilma, Bruno, Siri) with signatures, courier looks and animation styles, pets pack, courier challenge. Save v8.
+20. **M19 — Ascension (a, b).** Ascension A1–A15 per courier, rare locks and unlocks, masteries, tier-2 sets, combos, book pages, black seals, Keepsakes, legendaries, badges, Stamp+ upgrades. Save v9–v10.
+21. **Balancing and graphics passes.** Paced and round bots, Stamp value table, day curve; ten graphics PRs (UI foundation, Stamp art, couriers, pets, screens, districts). Save v11.
+22. **M21 — Album and favours.** Album screen, favours on round days, story chapters. Save v12.
+23. **M22 — Courier styles.** Play styles (a/b) per courier with their own Stamps and moves.
+24. **M23 — Subclasses.** Ten subclasses (Kai Sharpshooter/Strongarm, Siri Sky Courier/Sprinter, Ronja Rush/Postbag, Wilma Shepherd/Dispatcher, Bruno Tower/Bulldozer) and their combos. Plans: `docs/plans/M23*.md`.
+25. **UX.** Courier select, Tomorrow dialog, shop and wardrobe revamps, key mapping, PWA, custom music. Save v13.
+26. **M24 — Climb and turf.** Level-scaled post stamps, courier milestones, seals in the Album, turf on day cards, the Lantern Market, Kite Hill and the Ice Fair, ascension festivals, commissions, town trophies, courier letters (save v14–v16), and the data-driven region registry (R0).
+27. **M25 — The climb helps.** Balance bots that play every courier's verbs, temperature Stamps, role badges and trio combos, courier legendaries at A6 and A15, a catch-up ramp, A6/A11/A12/A14 turned into behaviour rules, shop gap highlight, full Stamp cards on event screens. Save v17–v18. Plan: `docs/plans/M25-the-climb-helps.md`.
+
+*Next:* R2 The Skerries and R3 Fell Valley (`docs/plans/R2-the-skerries.md`, `R3-fell-valley.md`), then Kai's balance gap and the deferred ideas (Pacts, Duets).
 
 ## Risks, open questions and Claude Code notes
 
