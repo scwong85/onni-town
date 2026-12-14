@@ -88,12 +88,17 @@ Phone layout stacks panels with a sticky footer for the button (as the tutorial 
 
 Each step ends with Vitest and Playwright and a deploy, as the workflow requires.
 
-## 8. Questions for review
+## 8. Decisions (from review, 2026-12-14)
 
-1. Is the courier's **signature kit verb** included in the purchase, or only the Stamps?
-2. **Stacking ceiling** per category: 2x the best single Stamp, or a flat cap?
-3. **Active hand** of 8 Stamps, or an unlimited book?
-4. Are **legendary / seal Stamps** round-only?
-5. Should **festivals and happenings** come to free play?
-6. Does free-play progress feed **ascension** (proposal: no)?
-7. OK to bump the **save version** and the **net protocol** (older saves migrate; older co-op builds will not join)?
+1. **No signature verb.** A hired courier opens only their Stamps; the free-play courier never gets a courier's kit verb or subclass innate. Players build however they like from Stamps, gear and pets.
+2. **No stacking ceiling for now.** Revisit after balance bots and play tests.
+3. **No fixed hand size.** What you can carry depends on the Stamps, gear and pets you own (the same slot rules as rounds: page slots, satchel perks, pet room).
+4. **Legendary and seal Stamps are purchasable** in free play at a higher price; **keepsakes can also be earned**; **combos apply** (so the free-play book uses the round combo rules, not a filtered pool).
+5. **Festivals come to free play** (happenings too, as they are data-driven).
+6. Save version and net protocol may be bumped.
+7. No PR yet: the branch stays open until the play test and fixes are done.
+
+## 9. Extra items taken in with this plan
+
+- **Done:** D-pad down on the controller no longer opens the quest log while the Stamp choice is open (it only skips).
+- **Done:** the map gets region tabs for every area open in the current mode (free play by rank and story, rounds by the day), and markers for the post bus, ferry and Chinatown lift, and a gate marker for each closed district.

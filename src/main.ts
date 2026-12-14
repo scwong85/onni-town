@@ -236,7 +236,8 @@ async function boot() {
   const padNav = new PadNav(uiLayers, {
     settings: settings.toggle,
     map: () => map.toggle(),
-    questLog: () => { if (document.getElementById('quest-btn')?.style.display !== 'none') questLog.toggle(); },
+    // D-pad ▼ is also Skip on the Stamp choice: it must not open the quest log then.
+    questLog: () => { if (!draftWaiting && document.getElementById('quest-btn')?.style.display !== 'none') questLog.toggle(); },
     seeThrough: settings.toggleSee,
     zoom: (f) => renderer.follow.dolly(f),
     follow: () => { if (!draftWaiting) deliveries.cycle(); },

@@ -10,6 +10,8 @@ import { keyIs } from '../input/keymap';
 /** World areas the map can show (x0, z0, x1, z1): the town, or Fog Point and the coast road (M15). */
 const VIEWS = { town: [-100, -112, 100, 102], fogpoint: [-100, -390, 22, -108], skerries: [-50, 112, 50, 318], fell: [96, -52, 362, 52] } as const;
 type ViewId = keyof typeof VIEWS;
+const VIEW_IDS = Object.keys(VIEWS) as ViewId[];
+const VIEW_NAMES: Record<ViewId, string> = { town: 'Town', fogpoint: 'Fog Point', skerries: 'The Skerries', fell: 'Chinatown' };
 const S = 2.6; // pixels per metre on the canvas
 let view: ViewId = 'town';
 const px = (x: number) => (x - VIEWS[view][0]) * S;
@@ -35,6 +37,10 @@ export class MapPanel {
   private head!: HTMLElement;
   private list = document.createElement('div');
   private listKey = '';
+  /** Region the player picked with a tab (null: the map follows where they stand). */
+  private pick: ViewId | null = null;
+  private tabs = document.createElement('div');
+  private tabsKey = '';
   private pins: { id: string; x: number; z: number; ok: boolean; n: number }[] = [];
 
   constructor() {
@@ -43,7 +49,13 @@ export class MapPanel {
     this.resize();
     this.root.innerHTML = '<div class="head"><b>🗺 Map</b><span class="muted">M / Back to close</span></div>';
     this.head = this.root.querySelector('.head')!;
-    this.root.append(this.canvas);
+    this.tabs.className = 'map-tabs';
+    this.tabs.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-view]');
+      if (b) { this.pick = b.dataset.view as ViewId; this.tabsKey = ''; }
+    });
+    this.root.append(this.tabs, this.canvas);
     this.list.className = 'board-list';
     this.list.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -93,6 +105,7 @@ export class MapPanel {
   get el(): HTMLElement { return this.root; }
 
   toggle(on = !this.open): void {
+    if (on && !this.open) this.pick = null; // opening the map starts on where you stand
     this.open = on;
     this.root.style.display = on ? 'block' : 'none';
   }
@@ -157,6 +170,41 @@ export class MapPanel {
       g.font = '700 24px Nunito, sans-serif';
       g.fillStyle = '#ffffff';
     }
+    this.drawLandmarks(g, open);
+  }
+
+  /** Region tabs: the town and every region that is open in this mode (free play by rank and story, rounds by the day). */
+  private drawTabs(avail: readonly ViewId[], current: ViewId): void {
+    const key = avail.join() + current;
+    if (key === this.tabsKey) return;
+    this.tabsKey = key;
+    this.tabs.style.display = avail.length > 1 ? 'flex' : 'none';
+    this.tabs.innerHTML = avail.map((v) => `<button class="btn tiny${v === current ? ' on' : ''}" data-view="${v}">${VIEW_NAMES[v]}</button>`).join('');
+  }
+
+  /** Where the way in and the rides are: the post bus, the ferry and the lift, and the gate of each closed district. */
+  private drawLandmarks(g: CanvasRenderingContext2D, open: readonly string[]): void {
+    const inView = (x: number, z: number) => x >= VIEWS[view][0] && x <= VIEWS[view][2] && z >= VIEWS[view][1] && z <= VIEWS[view][3];
+    const icon = (x: number, z: number, glyph: string, label: string) => {
+      if (!inView(x, z)) return;
+      g.font = '700 22px Nunito, sans-serif'; g.fillStyle = '#ffffff'; g.strokeStyle = '#33415c'; g.lineWidth = 3;
+      g.strokeText(glyph, px(x), pz(z) + 8); g.fillText(glyph, px(x), pz(z) + 8);
+      g.font = "13px 'Lilita One', sans-serif"; g.fillStyle = '#33415c';
+      g.fillText(label, px(x), pz(z) + 24);
+    };
+    const stops = level.busStops ?? {};
+    const lines = level.busLines ?? [];
+    for (const [a, b] of lines) {
+      const kind = a === 'island' || b === 'island' ? ['⛴', 'Ferry'] : a === 'fell_high' || b === 'fell_high' ? ['🚡', 'Lift'] : ['🚌', 'Post bus'];
+      // A ride is drawn once a region at one end is open (as in the game).
+      const far = open.includes(b!) || open.includes(a!);
+      if (!far) continue;
+      for (const id of [a!, b!]) { const st = stops[id]; if (st) icon(st[0], st[2], kind[0]!, kind[1]!); }
+    }
+    for (const d of level.districts) {
+      if (open.includes(d.id)) continue;
+      for (const gate of d.gates) icon(gate[0], gate[2], '🚪', `${d.name.replace(/^the /i, '')} gate`);
+    }
   }
 
   /** Redraw while open. */
@@ -164,7 +212,10 @@ export class MapPanel {
     if (!this.open) return;
     // The map follows you: in Fog Point (or on the coast road) it shows the village.
     const me = state.players.find((p) => p.id === localId);
-    const want: ViewId = me && me.pos.x > VIEWS.town[2] + 2 ? 'fell' : me && me.pos.z < VIEWS.town[1] + 4 ? 'fogpoint' : me && me.pos.z > VIEWS.skerries[1] + 4 ? 'skerries' : 'town';
+    const here: ViewId = me && me.pos.x > VIEWS.town[2] + 2 ? 'fell' : me && me.pos.z < VIEWS.town[1] + 4 ? 'fogpoint' : me && me.pos.z > VIEWS.skerries[1] + 4 ? 'skerries' : 'town';
+    const avail = VIEW_IDS.filter((v) => v === 'town' || (state.plan?.open ?? []).includes(v));
+    const want: ViewId = this.pick && avail.includes(this.pick) ? this.pick : here;
+    this.drawTabs(avail, want);
     if (want !== view) { view = want; this.baseKey = ''; this.resize(); }
     this.drawBase(state);
     const g = this.canvas.getContext('2d')!;
