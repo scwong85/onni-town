@@ -1402,13 +1402,12 @@ describe('M15 streamed regions: the coast road to Fog Point', () => {
     expect(worst).toBeLessThan(Math.max(100, median * 2) + 100);
     await snap(page, '80-fog-point');
 
-    // The post bus home: the prompt, a veil while on board, the town stop at the other end.
+    // The post bus home: the prompt, then the town stop at the other end at once.
     const stopFront = await page.evaluate(() => { const s = (window as any).__onni.level.busStops.fogpoint; const a = (s[3] * Math.PI) / 180; return [s[0] + Math.sin(a) * 2.4, s[2] + Math.cos(a) * 2.4]; });
     await teleport(page, stopFront[0]!, 1, stopFront[1]!);
     await page.waitForTimeout(500);
     expect(await page.textContent('#prompt')).toMatch(/post bus back to town/);
     await page.keyboard.press('KeyF');
-    await page.waitForFunction(() => document.querySelector('#bus-veil')?.classList.contains('on'), undefined, { timeout: 3000 });
     await page.waitForFunction(() => /Back in town/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
     const home = await state(page);
     expect(Math.hypot(home.pos.x - 18.5, home.pos.z + 9)).toBeLessThan(5);
