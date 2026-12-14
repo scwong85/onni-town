@@ -1214,6 +1214,34 @@ describe('Settings on the title page with a controller', () => {
   }, 60_000);
 });
 
+describe('Chinatown look', () => {
+  it('the district streams in with its own buildings and no errors', async () => {
+    const { page, errors } = await open(`${BASE}?seed=33&day=900&weather=clear&mode=endless`);
+    await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), {
+      version: 6, name: 'Onni', rank: 5, rankTest: false, warmth: 0, coins: 0, friendship: {},
+      cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: [], along: [] },
+      quests: { done: ['hilda_1', 'hilda_2', 'hilda_3', 'hilda_4', 'torsti_1', 'torsti_2', 'torsti_3', 'torsti_4', 'ilse_3'] }, letters: [],
+      town: { restored: ['coast_road', 'fog_light', 'ferry_line', 'pass_road'], day: 6, lateMail: [] }, stats: { days: 6, deliveries: 0, stars: 0 },
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Digit1');
+    await page.waitForTimeout(500);
+    for (const [name, x, z] of [['gate', 112, 12], ['street', 150, 22], ['upper', 300, 24]] as const) {
+      await teleport(page, x, name === 'upper' ? 8.5 : 1, z);
+      await page.waitForFunction(() => (window as any).__onni.regions().regions.find((r: { id: string }) => r.id === 'fell').state === 'loaded', undefined, { timeout: 20_000 });
+      await page.waitForTimeout(1200);
+      await page.mouse.move(400, 300);
+      for (let k = 0; k < 8; k++) await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(900);
+      await snap(page, `220-chinatown-${name}`);
+    }
+    expect(errors).toEqual([]);
+  }, 90_000);
+});
+
 describe('Mouse capture and menus', () => {
   it('a menu that opens while the mouse is captured gives the cursor back, so its buttons can be clicked', async () => {
     const { page, errors } = await open(`${BASE}?seed=33&day=900&weather=clear&mode=endless`);
@@ -1290,9 +1318,9 @@ describe('R3 Fell Valley: the lift and the high farm', () => {
     const front = await page.evaluate(() => { const s = (window as any).__onni.level.busStops.fell; const a = (s[3] * Math.PI) / 180; return [s[0] + Math.sin(a) * 2.4, s[2] + Math.cos(a) * 2.4]; });
     await teleport(page, front[0]!, 1, front[1]!);
     await page.waitForTimeout(500);
-    expect(await page.textContent('#prompt')).toMatch(/Ride the lift up to the high farm/);
+    expect(await page.textContent('#prompt')).toMatch(/Ride the lift up to the high tea garden/);
     await page.keyboard.press('KeyF');
-    await page.waitForFunction(() => /high farm/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
+    await page.waitForFunction(() => /high tea garden/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
     const here = await state(page);
     expect(here.pos.x).toBeGreaterThan(270);
     await page.waitForFunction(() => (window as any).__onni.regions().regions.find((r: { id: string }) => r.id === 'fell').state === 'loaded', undefined, { timeout: 20_000 });

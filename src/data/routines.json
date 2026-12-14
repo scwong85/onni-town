@@ -116,7 +116,7 @@
         -50.6
       ],
       "yaw": 0,
-      "name": "the caf\u00e9 terrace"
+      "name": "the café terrace"
     },
     "cafe_terrace_2": {
       "pos": [
@@ -125,7 +125,7 @@
         -50.6
       ],
       "yaw": 0,
-      "name": "the caf\u00e9 terrace"
+      "name": "the café terrace"
     },
     "clock_chat_a": {
       "pos": [
@@ -458,7 +458,7 @@
         7.8
       ],
       "yaw": 1.5708,
-      "name": "the pass gate"
+      "name": "the paifang gate"
     },
     "fv_saw": {
       "pos": [
@@ -467,7 +467,7 @@
         10.5
       ],
       "yaw": 3.1416,
-      "name": "the timber stacks"
+      "name": "the lantern frames"
     },
     "fv_dairy": {
       "pos": [
@@ -476,7 +476,7 @@
         9.5
       ],
       "yaw": 0,
-      "name": "the dairy step"
+      "name": "the tea-shop step"
     },
     "fv_lift": {
       "pos": [
@@ -503,7 +503,7 @@
         12
       ],
       "yaw": 3.1416,
-      "name": "the frozen tarn"
+      "name": "the koi pond"
     },
     "fv_fold": {
       "pos": [
@@ -512,7 +512,7 @@
         20
       ],
       "yaw": 1.5708,
-      "name": "the sheep fold"
+      "name": "the pond wall"
     },
     "fv_hut": {
       "pos": [
@@ -521,7 +521,7 @@
         6
       ],
       "yaw": 1.5708,
-      "name": "the pass hut"
+      "name": "the pavilion"
     },
     "fv_barn": {
       "pos": [
@@ -530,7 +530,7 @@
         14
       ],
       "yaw": 0,
-      "name": "the high barn"
+      "name": "the dumpling kitchen"
     }
   },
   "routines": {
@@ -1710,12 +1710,12 @@
       {
         "at": 0.3,
         "haunt": "fv_road",
-        "doing": "watching the pass road"
+        "doing": "watching the gate road"
       },
       {
         "at": 0.5,
         "haunt": "home",
-        "doing": "polishing her post horn"
+        "doing": "polishing her post bell"
       },
       {
         "at": 0.7,
@@ -1737,17 +1737,17 @@
       {
         "at": 0,
         "haunt": "home",
-        "doing": "sharpening the saw"
+        "doing": "trimming bamboo ribs"
       },
       {
         "at": 0.3,
         "haunt": "fv_saw",
-        "doing": "stacking timber"
+        "doing": "stacking lantern frames"
       },
       {
         "at": 0.5,
         "haunt": "home",
-        "doing": "sharpening the saw"
+        "doing": "trimming bamboo ribs"
       },
       {
         "at": 0.7,
@@ -1762,24 +1762,24 @@
       {
         "at": 0.8,
         "haunt": "home",
-        "doing": "sharpening the saw"
+        "doing": "trimming bamboo ribs"
       }
     ],
     "birgit_cheese": [
       {
         "at": 0,
         "haunt": "home",
-        "doing": "turning the wheels"
+        "doing": "turning the tea cakes"
       },
       {
         "at": 0.3,
         "haunt": "fv_dairy",
-        "doing": "salting cheese on the step"
+        "doing": "airing tea leaves on the step"
       },
       {
         "at": 0.5,
         "haunt": "home",
-        "doing": "turning the wheels"
+        "doing": "turning the tea cakes"
       },
       {
         "at": 0.7,
@@ -1789,7 +1789,7 @@
       {
         "at": 0.8,
         "haunt": "home",
-        "doing": "turning the wheels"
+        "doing": "turning the tea cakes"
       }
     ],
     "tuure_lift": [
@@ -1806,12 +1806,12 @@
       {
         "at": 0.55,
         "haunt": "home",
-        "doing": "drinking cocoa"
+        "doing": "drinking jasmine tea"
       },
       {
         "at": 0.7,
         "haunt": "fv_saw",
-        "doing": "chatting with Aslak",
+        "doing": "chatting with Wei",
         "when": {
           "notWeather": [
             "snow"
@@ -1828,27 +1828,27 @@
       {
         "at": 0,
         "haunt": "home",
-        "doing": "counting sheep"
+        "doing": "counting koi"
       },
       {
         "at": 0.3,
         "haunt": "fv_fold",
-        "doing": "mending the fold"
+        "doing": "mending the pond wall"
       },
       {
         "at": 0.5,
         "haunt": "home",
-        "doing": "counting sheep"
+        "doing": "counting koi"
       },
       {
         "at": 0.7,
         "haunt": "fv_tarn",
-        "doing": "watching the ice"
+        "doing": "watching the koi pond"
       },
       {
         "at": 0.8,
         "haunt": "home",
-        "doing": "counting sheep"
+        "doing": "counting koi"
       }
     ],
     "senja_farm": [
@@ -1860,7 +1860,7 @@
       {
         "at": 0.3,
         "haunt": "fv_barn",
-        "doing": "milking the cow"
+        "doing": "folding dumplings"
       },
       {
         "at": 0.5,
@@ -1870,7 +1870,7 @@
       {
         "at": 0.7,
         "haunt": "fv_hut",
-        "doing": "checking the pass hut",
+        "doing": "checking the pavilion",
         "when": {
           "notWeather": [
             "fog"

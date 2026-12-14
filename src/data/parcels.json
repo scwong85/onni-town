@@ -1275,7 +1275,7 @@
  },
  {
   "id": "sawn_planks",
-  "name": "Sawn planks",
+  "name": "Bamboo lantern ribs",
   "senders": [
    "aslak_saw"
   ],
@@ -1289,7 +1289,7 @@
  },
  {
   "id": "timber_beam",
-  "name": "A timber beam",
+  "name": "A carved red beam",
   "senders": [
    "aslak_saw"
   ],
@@ -1303,7 +1303,7 @@
  },
  {
   "id": "cheese_wheel",
-  "name": "A seven-year cheese wheel",
+  "name": "A seven-year tea cake",
   "senders": [
    "birgit_cheese"
   ],
@@ -1320,7 +1320,7 @@
  },
  {
   "id": "fresh_curds",
-  "name": "Fresh curds",
+  "name": "A pot of chilled almond jelly",
   "senders": [
    "birgit_cheese"
   ],
@@ -1336,7 +1336,7 @@
  },
  {
   "id": "stove_part",
-  "name": "A stove part",
+  "name": "A brazier part",
   "senders": [
    "tuure_lift",
    "senja_farm"
@@ -1363,7 +1363,7 @@
  },
  {
   "id": "wool_bundle",
-  "name": "A bundle of wool",
+  "name": "A bundle of silk floss",
   "senders": [
    "kalle_sheep"
   ],
@@ -1375,7 +1375,7 @@
  },
  {
   "id": "lamb_bell",
-  "name": "A lamb bell",
+  "name": "A little temple bell",
   "senders": [
    "kalle_sheep"
   ],
@@ -1389,7 +1389,7 @@
  },
  {
   "id": "hot_milk",
-  "name": "Hot milk",
+  "name": "Hot soy milk",
   "senders": [
    "senja_farm"
   ],
@@ -1405,7 +1405,7 @@
  },
  {
   "id": "farm_eggs",
-  "name": "A basket of eggs",
+  "name": "A basket of tea eggs",
   "senders": [
    "senja_farm"
   ],
@@ -1433,7 +1433,7 @@
  },
  {
   "id": "pass_letters",
-  "name": "Letters for the pass",
+  "name": "Letters for the lanes",
   "senders": [
    "marta_post"
   ],

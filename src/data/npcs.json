@@ -3119,7 +3119,7 @@
     "district": "fell",
     "requires": "pass_road",
     "id": "marta_post",
-    "name": "Marta",
+    "name": "Mei",
     "title": "the retired postwoman",
     "homeSpawn": "marta_home",
     "likes": [
@@ -3128,7 +3128,7 @@
     ],
     "look": {
       "hair": "#c8c8d0",
-      "coat": "#5a6a8a",
+      "coat": "#a82a2a",
       "skin": "#e8c0a0",
       "hat": {
         "id": "headscarf",
@@ -3161,15 +3161,15 @@
     "lines": [
       {
         "stars": 3,
-        "text": "Thirty-one years on the pass route and I never saw a neater hand-off. Ragnar would have wept."
+        "text": "Thirty-one years on the lane route and I never saw a neater hand-off. Ragnar would have wept."
       },
       {
         "stars": 3,
-        "text": "On time! The letters on this road have always been late, the snow sees to that."
+        "text": "On time! The letters in these lanes have always been late, the stairs see to that."
       },
       {
         "stars": 2,
-        "text": "Not bad. A bit of frost on the corner, but it's a mountain."
+        "text": "Not bad. A scuff on the corner, but it's a hill town."
       },
       {
         "stars": 2,
@@ -3181,24 +3181,24 @@
       },
       {
         "stars": 0,
-        "text": "Nobody's perfect. Ragnar once delivered a letter to the wrong century."
+        "text": "Nobody's perfect. Ragnar once delivered a letter to the wrong dynasty."
       }
     ],
     "heartRewards": [
       {
         "hearts": 1,
         "unlock": "story",
-        "text": "Marta shows you her old route book: every house on the pass, every dog by name."
+        "text": "Mei shows you her old route book: every shop on the lanes, every cat by name."
       },
       {
         "hearts": 3,
         "unlock": "story",
-        "text": "Marta tells you how Ragnar left the mail for the outer isles, then went up the fell to fix a bridge. He never said which one."
+        "text": "Mei tells you how Ragnar left the mail for the outer isles, then went up the hill to fix a bridge. He never said which one."
       },
       {
         "hearts": 5,
         "unlock": "story",
-        "text": "Marta gives you her brass post horn. It has not been blown since 1987. You may not blow it either. It is for luck."
+        "text": "Mei gives you her brass post bell. It has not been rung since 1987. You may not ring it either. It is for luck."
       }
     ]
   },
@@ -3206,8 +3206,8 @@
     "district": "fell",
     "requires": "pass_road",
     "id": "aslak_saw",
-    "name": "Aslak",
-    "title": "the sawmiller",
+    "name": "Wei",
+    "title": "the lantern maker",
     "homeSpawn": "aslak_home",
     "likes": [
       "heavy",
@@ -3245,23 +3245,23 @@
     "lines": [
       {
         "stars": 3,
-        "text": "Straight as a plank and twice as welcome. Good work."
+        "text": "Straight as a bamboo rib and twice as welcome. Good work."
       },
       {
         "stars": 3,
-        "text": "Right on time. The saw waits for nobody, and neither do I."
+        "text": "Right on time. The paper dries for nobody, and neither do I."
       },
       {
         "stars": 2,
-        "text": "That'll do. A splinter or two never hurt anyone."
+        "text": "That'll do. A smudge of paste never hurt anyone."
       },
       {
         "stars": 2,
-        "text": "Late, but not by a whole log."
+        "text": "Late, but the lanterns are still lit."
       },
       {
         "stars": 1,
-        "text": "Hm. That's going to need sanding."
+        "text": "Hm. That's going to need re-gluing."
       },
       {
         "stars": 0,
@@ -3272,17 +3272,17 @@
       {
         "hearts": 1,
         "unlock": "story",
-        "text": "Aslak lets you ride the log flume. It is faster than you want it to be."
+        "text": "Wei lets you light a lantern from the workshop's first flame. It is brighter than you expect."
       },
       {
         "hearts": 3,
         "unlock": "story",
-        "text": "Aslak shows you the oldest plank in the mill: signed 'R.', with a bridge drawn on it."
+        "text": "Wei shows you the oldest frame in the workshop: signed 'R.', with a bridge drawn on it."
       },
       {
         "hearts": 5,
         "unlock": "story",
-        "text": "Aslak carves you a tiny postbox from a pine knot. It has a working door."
+        "text": "Wei folds you a tiny paper lantern from a scrap. It really glows."
       }
     ]
   },
@@ -3290,8 +3290,8 @@
     "district": "fell",
     "requires": "pass_road",
     "id": "birgit_cheese",
-    "name": "Birgit",
-    "title": "the cheese-maker",
+    "name": "Lan",
+    "title": "the tea merchant",
     "homeSpawn": "birgit_home",
     "likes": [
       "cold",
@@ -3299,7 +3299,7 @@
     ],
     "look": {
       "hair": "#e8d8a0",
-      "coat": "#e8e0c8",
+      "coat": "#f0d070",
       "skin": "#f2cfb0",
       "hat": {
         "id": "hat_flower",
@@ -3326,44 +3326,44 @@
     "lines": [
       {
         "stars": 3,
-        "text": "Perfectly cool, perfectly whole. You have the touch of a cheese-wheel."
+        "text": "Perfectly cool, perfectly whole. You have the touch of a tea master."
       },
       {
         "stars": 3,
-        "text": "On time AND cold. I could kiss the cellar door."
+        "text": "On time AND cold. I could kiss the tea-cellar door."
       },
       {
         "stars": 2,
-        "text": "Mostly cold. Cheese is forgiving, people are less so."
+        "text": "Mostly cold. Tea is forgiving, people are less so."
       },
       {
         "stars": 2,
-        "text": "A bit warm. The cheese will remember this."
+        "text": "A bit warm. The leaves will remember this."
       },
       {
         "stars": 1,
-        "text": "Oh no, it sweated. A sweating cheese is a sad cheese."
+        "text": "Oh no, it sweated. A sweating tea cake is a sad tea cake."
       },
       {
         "stars": 0,
-        "text": "That wheel was seven years old. Seven. Years."
+        "text": "That cake was seven years old. Seven. Years."
       }
     ],
     "heartRewards": [
       {
         "hearts": 1,
         "unlock": "story",
-        "text": "Birgit lets you taste the seven-year wheel. Your eyes water. In a good way."
+        "text": "Lan lets you taste the seven-year tea cake. Your eyes water. In a good way."
       },
       {
         "hearts": 3,
         "unlock": "story",
-        "text": "Birgit tells you the cellar has a draught that smells of Ragnar's pipe tobacco, some nights."
+        "text": "Lan tells you the cellar has a draught that smells of Ragnar's pipe tobacco, some nights."
       },
       {
         "hearts": 5,
         "unlock": "story",
-        "text": "Birgit gives you a small wheel with a wax seal. 'Not for eating. For admiring. Eat it later.'"
+        "text": "Lan gives you a small tea cake with a red wax seal. 'Not for drinking. For admiring. Drink it later.'"
       }
     ]
   },
@@ -3371,7 +3371,7 @@
     "district": "fell",
     "requires": "pass_road",
     "id": "tuure_lift",
-    "name": "Tuure",
+    "name": "Jun",
     "title": "the lift attendant",
     "homeSpawn": "tuure_home",
     "likes": [
@@ -3415,7 +3415,7 @@
       },
       {
         "stars": 3,
-        "text": "On time! The lift runs on punctuality and cocoa."
+        "text": "On time! The lift runs on punctuality and jasmine tea."
       },
       {
         "stars": 2,
@@ -3438,17 +3438,17 @@
       {
         "hearts": 1,
         "unlock": "story",
-        "text": "Tuure lets you pull the brake lever. The lift stops. So does your heart."
+        "text": "Jun lets you pull the brake lever. The lift stops. So does your heart."
       },
       {
         "hearts": 3,
         "unlock": "story",
-        "text": "Tuure shows you the cable log: every ride, every passenger, one entry in a hand you know. 'R.'."
+        "text": "Jun shows you the cable log: every ride, every passenger, one entry in a hand you know. 'R.'."
       },
       {
         "hearts": 5,
         "unlock": "story",
-        "text": "Tuure gives you a lift pass signed by the whole valley. It says 'Free rides. Forever. Mostly.'"
+        "text": "Jun gives you a lift pass signed by the whole quarter. It says 'Free rides. Forever. Mostly.'"
       }
     ]
   },
@@ -3456,8 +3456,8 @@
     "district": "fell",
     "requires": "pass_road",
     "id": "kalle_sheep",
-    "name": "Kalle",
-    "title": "the shepherd",
+    "name": "Hao",
+    "title": "the koi keeper",
     "homeSpawn": "kalle_home",
     "likes": [
       "alive",
@@ -3465,7 +3465,7 @@
     ],
     "look": {
       "hair": "#5a4a3a",
-      "coat": "#6a8a4a",
+      "coat": "#2a7a6a",
       "skin": "#e0b090",
       "hat": {
         "id": "straw",
@@ -3495,44 +3495,44 @@
     "lines": [
       {
         "stars": 3,
-        "text": "Not a scratch. Well. The sheep are impressed, and they're hard to impress."
+        "text": "Not a scratch. Well. The koi are impressed, and they're hard to impress."
       },
       {
         "stars": 3,
-        "text": "On time. The sheep checked their watches. They have none, but the look was there."
+        "text": "On time. The koi checked their watches. They have none, but the look was there."
       },
       {
         "stars": 2,
-        "text": "It'll do. The sheep will complain, but they complain about everything."
+        "text": "It'll do. The koi will complain, but they complain about everything."
       },
       {
         "stars": 2,
-        "text": "Late. The sheep are used to waiting; I am not."
+        "text": "Late. The koi are used to waiting; I am not."
       },
       {
         "stars": 1,
-        "text": "Hmm. That's going to cause bleating."
+        "text": "Hmm. That's going to cause splashing."
       },
       {
         "stars": 0,
-        "text": "The sheep have gone very quiet. That is not a good sign."
+        "text": "The koi have gone very quiet. That is not a good sign."
       }
     ],
     "heartRewards": [
       {
         "hearts": 1,
         "unlock": "story",
-        "text": "Kalle lets you name a lamb. It is now called 'Parcel'. It answers to nothing."
+        "text": "Hao lets you name a koi. It is now called 'Parcel'. It answers to nothing."
       },
       {
         "hearts": 3,
         "unlock": "story",
-        "text": "Kalle shows you the fold's oldest gatepost, with a note nailed to it: 'Back in a week. R.' Forty years old."
+        "text": "Hao shows you the pond's oldest stepping stone, with a note under it: 'Back in a week. R.' Forty years old."
       },
       {
         "hearts": 5,
         "unlock": "story",
-        "text": "Kalle gives you a lump of raw wool. 'Keeps you warm. Also smells. A bit. Sorry.'"
+        "text": "Hao gives you a lucky koi charm of jade-green glass. 'Keeps you lucky. Also keeps the cat away. A bit. Sorry.'"
       }
     ]
   },
@@ -3540,8 +3540,8 @@
     "district": "fell",
     "requires": "pass_road",
     "id": "senja_farm",
-    "name": "Senja",
-    "title": "the high farmer",
+    "name": "Xiu",
+    "title": "the high cook",
     "homeSpawn": "senja_home",
     "likes": [
       "hot",
@@ -3549,7 +3549,7 @@
     ],
     "look": {
       "hair": "#a05a3a",
-      "coat": "#4a6a8a",
+      "coat": "#b8321e",
       "skin": "#f0c8a8",
       "hat": {
         "id": "hat_beret",
@@ -3576,7 +3576,7 @@
     "lines": [
       {
         "stars": 3,
-        "text": "Warm as the stove, whole as the day. Well done, down-valley."
+        "text": "Hot as the wok, whole as the day. Well done, down-lane."
       },
       {
         "stars": 3,
@@ -3584,7 +3584,7 @@
       },
       {
         "stars": 2,
-        "text": "Good enough for the top of the world."
+        "text": "Good enough for the top of the quarter."
       },
       {
         "stars": 2,
@@ -3592,7 +3592,7 @@
       },
       {
         "stars": 1,
-        "text": "Cold. The stove would like a word."
+        "text": "Cold. The steamer would like a word."
       },
       {
         "stars": 0,
@@ -3603,17 +3603,17 @@
       {
         "hearts": 1,
         "unlock": "story",
-        "text": "Senja makes you hot chocolate on the old stove. You do not want to leave."
+        "text": "Xiu makes you hot soy milk on the old stove. You do not want to leave."
       },
       {
         "hearts": 3,
         "unlock": "story",
-        "text": "Senja shows you the chart pinned in the hut: a bridge, a cross, and 'last mark, R.'"
+        "text": "Xiu shows you the chart pinned in the pavilion: a bridge, a cross, and 'last mark, R.'"
       },
       {
         "hearts": 5,
         "unlock": "story",
-        "text": "Senja gives you the key to the pass hut. 'Anyone's welcome. You more than most.'"
+        "text": "Xiu gives you the key to the pavilion. 'Anyone's welcome. You more than most.'"
       }
     ]
   }

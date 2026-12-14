@@ -2592,12 +2592,12 @@
    "id": "marta_road",
    "npc": "marta_post",
    "lines": [
-    "There used to be a post cart on this road. The snow took it, then the wheel, then the horse. The horse came home. The cart did not."
+    "There used to be a post cart on these lanes. The rain took it, then the wheel, then the horse. The horse came home. The cart did not."
    ],
    "when": {
     "doing": [
-     "watching the pass road",
-     "polishing her post horn"
+     "watching the gate road",
+     "polishing her post bell"
     ]
    }
   },
@@ -2605,7 +2605,7 @@
    "id": "marta_snow",
    "npc": "marta_post",
    "lines": [
-    "Snow on the pass. The mail will be late, and the valley will be fine. The valley has always been fine."
+    "Snow on the lanes. The mail will be late, and the quarter will be fine. The quarter has always been fine."
    ],
    "when": {
     "weather": [
@@ -2624,23 +2624,23 @@
    "id": "aslak_saw",
    "npc": "aslak_saw",
    "lines": [
-    "The first rule of timber: cut it once, measure it twice, curse it three times. I never learned the order."
+    "The first rule of lantern-making: fold it once, measure it twice, curse it three times. I never learned the order."
    ],
    "when": {
     "doing": [
-     "sharpening the saw",
-     "stacking timber"
+     "trimming bamboo ribs",
+     "stacking lantern frames"
     ]
    },
    "choices": [
     {
-     "text": "Is the saw very old?",
-     "reply": "Older than I am. Older than my father. The teeth are new. The saw is the same.",
+     "text": "Is the knife very old?",
+     "reply": "Older than I am. Older than my father. The blade is new. The knife is the same.",
      "good": true
     },
     {
      "text": "Can I help?",
-     "reply": "You'd lose a finger. Or a day. Possibly both."
+     "reply": "You'd glue a finger. Or a day. Possibly both."
     }
    ]
   },
@@ -2660,7 +2660,7 @@
    "id": "aslak_fog",
    "npc": "aslak_saw",
    "lines": [
-    "Fog in the valley. Can't see the saw, can't see my hand. Everything is a bit more dangerous and a bit quieter."
+    "Mist in the quarter. Can't see the lanterns, can't see my hand. Everything glows a bit more and is a bit quieter."
    ],
    "when": {
     "weather": [
@@ -2672,19 +2672,19 @@
    "id": "aslak_any",
    "npc": "aslak_saw",
    "lines": [
-    "Ragnar bought forty planks from me once and never said what for. Forty. I assumed a very big bench."
+    "Ragnar bought forty lanterns from me once and never said what for. Forty. I assumed a very big party."
    ]
   },
   {
    "id": "birgit_wheels",
    "npc": "birgit_cheese",
    "lines": [
-    "Seven years in the cellar. Turn it once a week. Talk to it, if you like. Cheese enjoys being talked to. Don't tell the dairy board."
+    "Seven years in the cellar. Turn it once a week. Talk to it, if you like. Tea enjoys being talked to. Don't tell the tea board."
    ],
    "when": {
     "doing": [
-     "turning the wheels",
-     "salting cheese on the step"
+     "turning the tea cakes",
+     "airing tea leaves on the step"
     ]
    },
    "choices": [
@@ -2715,7 +2715,7 @@
    "id": "birgit_snow",
    "npc": "birgit_cheese",
    "lines": [
-    "Snow on the cellar roof is good: it keeps the cold in. Cheese is a creature of patience and insulation."
+    "Snow on the cellar roof is good: it keeps the cold in. Tea is a creature of patience and insulation."
    ],
    "when": {
     "weather": [
@@ -2727,7 +2727,7 @@
    "id": "birgit_any",
    "npc": "birgit_cheese",
    "lines": [
-    "Ragnar loved my curds. He said they travel better than anything. Then he ate the sample and forgot to pay."
+    "Ragnar loved my almond jelly. He said it travels better than anything. Then he ate the sample and forgot to pay."
    ]
   },
   {
@@ -2758,12 +2758,12 @@
    "id": "tuure_cocoa",
    "npc": "tuure_lift",
    "lines": [
-    "Cocoa break. The lift stops for cocoa. Company policy. There is no company. I am the policy."
+    "Tea break. The lift stops for tea. Company policy. There is no company. I am the policy."
    ],
    "when": {
     "doing": [
-     "drinking cocoa",
-     "chatting with Aslak"
+     "drinking jasmine tea",
+     "chatting with Wei"
     ]
    }
   },
@@ -2771,7 +2771,7 @@
    "id": "tuure_snow",
    "npc": "tuure_lift",
    "lines": [
-    "Powder day! The lift's never busier. Which is to say, there's you, and a goat."
+    "Snow day! The lift's never busier. Which is to say, there's you, and a cat."
    ],
    "when": {
     "weather": [
@@ -2790,12 +2790,12 @@
    "id": "kalle_fold",
    "npc": "kalle_sheep",
    "lines": [
-    "Forty-one sheep, one gate, a hundred excuses. They know where the hole is. They just prefer the long way round."
+    "Forty-one koi, one pond, a hundred excuses. They know where the shallow end is. They just prefer the long way round."
    ],
    "when": {
     "doing": [
-     "counting sheep",
-     "mending the fold"
+     "counting koi",
+     "mending the pond wall"
     ]
    },
    "choices": [
@@ -2814,11 +2814,11 @@
    "id": "kalle_ice",
    "npc": "kalle_sheep",
    "lines": [
-    "The tarn freezes by December. The sheep walk across it and look very pleased with themselves."
+    "The pond freezes by December. The koi sleep below it and look very pleased with themselves."
    ],
    "when": {
     "doing": [
-     "watching the ice"
+     "watching the koi pond"
     ]
    }
   },
@@ -2826,7 +2826,7 @@
    "id": "kalle_snow",
    "npc": "kalle_sheep",
    "lines": [
-    "Snow means they bunch up and get warm. Fewer jokes, more wool. A fair trade."
+    "Snow means they sink deep and get warm. Fewer jokes, more bubbles. A fair trade."
    ],
    "when": {
     "weather": [
@@ -2838,7 +2838,7 @@
    "id": "kalle_any",
    "npc": "kalle_sheep",
    "lines": [
-    "Ragnar's note's nailed to the gatepost. 'Back in a week.' That was forty years ago. I keep the nail oiled, in case."
+    "Ragnar's note is under the stepping stone. 'Back in a week.' That was forty years ago. I keep the stone dry, in case."
    ]
   },
   {
@@ -2868,11 +2868,11 @@
    "id": "senja_cow",
    "npc": "senja_farm",
    "lines": [
-    "Greta's in a mood. She is a cow, and she is in a mood. I don't know which is worse."
+    "The dumplings are in a mood. They are dumplings, and they are in a mood. I don't know which is worse."
    ],
    "when": {
     "doing": [
-     "milking the cow"
+     "folding dumplings"
     ]
    }
   },
@@ -2880,11 +2880,11 @@
    "id": "senja_hut",
    "npc": "senja_farm",
    "lines": [
-    "The pass hut stays unlocked. Always has. Anyone may sleep there. Ragnar did, once, and left the best coat I ever saw on the hook."
+    "The pavilion stays unlocked. Always has. Anyone may sleep there. Ragnar did, once, and left the best coat I ever saw on the hook."
    ],
    "when": {
     "doing": [
-     "checking the pass hut"
+     "checking the pavilion"
     ]
    }
   },
@@ -2904,7 +2904,7 @@
    "id": "senja_any",
    "npc": "senja_farm",
    "lines": [
-    "Everything comes up here last: mail, news, the good bread. We take it as a compliment. Mostly."
+    "Everything comes up here last: mail, news, the good tea. We take it as a compliment. Mostly."
    ]
   }
  ],
@@ -3248,7 +3248,7 @@
    "id": "rumour_marta_post",
    "about": "marta_post",
    "lines": [
-    "Marta still sorts the mail by touch.",
+    "Mei still sorts the mail by touch.",
     "She hasn't missed a letter in thirty-one years. She says."
    ]
   },
@@ -3256,15 +3256,15 @@
    "id": "rumour_aslak_saw",
    "about": "aslak_saw",
    "lines": [
-    "Aslak talks to the saw when he thinks nobody is listening.",
-    "The saw does not answer. He says that is the best part."
+    "Wei talks to his lanterns when he thinks nobody is listening.",
+    "They do not answer. He says that is the best part."
    ]
   },
   {
    "id": "rumour_birgit_cheese",
    "about": "birgit_cheese",
    "lines": [
-    "Birgit's cheese has a waiting list. The waiting list has a waiting list.",
+    "Lan's tea cakes have a waiting list. The waiting list has a waiting list.",
     "Nobody has seen her sell one."
    ]
   },
@@ -3272,7 +3272,7 @@
    "id": "rumour_tuure_lift",
    "about": "tuure_lift",
    "lines": [
-    "Tuure has ridden the lift every day for nineteen years.",
+    "Jun has ridden the lift every day for nineteen years.",
     "He says he has never once looked down. He always looks down."
    ]
   },
@@ -3280,7 +3280,7 @@
    "id": "rumour_kalle_sheep",
    "about": "kalle_sheep",
    "lines": [
-    "Kalle has named every sheep after a town councillor.",
+    "Hao has named every koi after a town councillor.",
     "Some of the councillors have noticed."
    ]
   },
@@ -3288,7 +3288,7 @@
    "id": "rumour_senja_farm",
    "about": "senja_farm",
    "lines": [
-    "Senja's stove has not gone out in four generations.",
+    "Xiu's stove has not gone out in four generations.",
     "She sleeps next to it. It snores."
    ]
   }
@@ -3710,7 +3710,7 @@
     ],
     [
      "b",
-     "It's not the cable. It's your saw."
+     "It's not the cable. It's your wind chimes."
     ],
     [
      "a",
@@ -3724,7 +3724,7 @@
    "lines": [
     [
      "a",
-     "Another wheel for the postmistress?"
+     "Another tea cake for the postmistress?"
     ],
     [
      "b",
@@ -3742,15 +3742,15 @@
    "lines": [
     [
      "a",
-     "Your cow's in my fold again."
+     "Your cat's in my pond again."
     ],
     [
      "b",
-     "She prefers your grass."
+     "He prefers your fish."
     ],
     [
      "a",
-     "She prefers anyone's grass but hers."
+     "He prefers anyone's fish but his own."
     ]
    ]
   },
