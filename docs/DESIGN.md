@@ -6,6 +6,8 @@
 
 Onni town is a browser-based 3D cozy delivery roguelite for 1–4 players: chibi anime couriers deliver parcels around a windy Nordic harbour town before sunset, online over WebRTC, with keyboard or controller.
 
+> **This is the original design (6 Dec 2026) and it is partly superseded.** What the game is today (a *round* of five 5-minute days with a book of Stamps, five couriers, ascension, three streamed outer regions) is in `docs/HELP.md`; what shipped and when is in `CHANGELOG.md`; the open question of Free play and Co-op is in `docs/plans/F1-free-play-and-co-op.md`. Passages below that describe a single 15-minute day, one-day Stamps and 3-minute test days are the original plan, kept for history.
+
 **Pitch:** PlateUp's run structure meets A Short Hike's movement, in a cozy anime harbour town.
 
 ### Pillars
@@ -13,7 +15,7 @@ Onni town is a browser-based 3D cozy delivery roguelite for 1–4 players: chibi
 - **Movement is the joy.** Gliding, sledding and rooftop hopping feel good before any goal is added.
 - **Nothing fails hard.** Bad deliveries are funny, never punishing. The day always ends at sunset.
 - **Better together, fine alone.** Co-op adds verbs (carry, throw, relay); solo gets a companion and tuned parcel counts.
-- **Small runs, lasting town.** One run is one 15-minute day; the town and your courier grow across runs.
+- **Small runs, lasting town.** *(Original: one run is one 15-minute day. Today a run is a round of five 5-minute days.)* The town and your courier grow across runs.
 
 ### Scope
 
@@ -451,7 +453,9 @@ Milestones M0–M7 were the original plan; M8 onward were added as the game grew
 28. **R2 — The Skerries.** A second streamed region of seven islets south of the Island: six islanders, their mail, a ferry line, spray in gale and fog, an ice path on snow days, Ilse's story and six Stamps, two day cards. Plan: `docs/plans/R2-the-skerries.md`.
 29. **R3 — Fell Valley.** A third streamed region, a high valley east of the Hill on three tiers: six folk, 12 parcels, the pass road (route project) and a free lift between the village and the high farm, deep cold (hot and cold mail drift twice as fast), Marta's story closing Ragnar's trail, six Stamps and two day cards. Plan: `docs/plans/R3-fell-valley.md`.
 
-*Next:* R3 Fell Valley (`docs/plans/R2-the-skerries.md`, `R3-fell-valley.md`), then Kai's balance gap and the deferred ideas (Pacts, Duets).
+30. **Chinatown pass and polish (2026-12).** Fell Valley re-themed as **Chinatown** (traditional red and orange halls, paifang gate, lantern shop, re-written folk, mail, quests and Stamps, new Stamp glyphs and parcel models); a boathouse store on the Skerries; the Skerries and Chinatown music; bus, ferry and lift trips made instant (10 s of the day); the Island ferry stop drawn; one bridge into Old Town; Quit to title from Settings during a round; pointer-lock release in menus; free-play days of 5 minutes. See `CHANGELOG.md`.
+
+*Next:* **F1, Free play and Co-op catch-up** (`docs/plans/F1-free-play-and-co-op.md`, research done, waiting for the owner's answers to five questions), then Kai's balance gap and the deferred ideas (Pacts, Duets, and R2 / R3 follow-ups such as the slope penalty and avalanche).
 
 ## Risks, open questions and Claude Code notes
 

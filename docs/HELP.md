@@ -36,7 +36,7 @@ This guide has three parts. **Part 1** is for players: what the game is and how 
 
 ## 1. What the game is
 
-Onni town is a cozy 3D delivery roguelite that runs in the browser, for 1 to 4 players (online over WebRTC, no server needed). You are a courier in a small harbour town with a village up the coast and, across the strait, a chain of islets, the Skerries, and behind the Hill a high valley, Fell Valley. Parcels and letters appear all day; you carry, throw and hand them over to the right townsperson before they spoil, break or run late.
+Onni town is a cozy 3D delivery roguelite that runs in the browser, for 1 to 4 players (online over WebRTC, no server needed). You are a courier in a small harbour town with a village up the coast and, across the strait, a chain of islets, the Skerries, and behind the Hill a lantern-lit hill town, Chinatown (the old Fell Valley). Parcels and letters appear all day; you carry, throw and hand them over to the right townsperson before they spoil, break or run late.
 
 It is a **roguelite**: you play *rounds* of five days. During a round you build a **book of Stamps** (passive perks, like cards in a deckbuilder). You choose a courier, pick Stamps, adapt to the day's weather and event, and try to keep the town's **Goodwill** above zero until the Festival on day 5. Winning a round unlocks more Stamps, higher **Ascension** levels (harder rules), cosmetics and town trophies.
 
@@ -44,7 +44,7 @@ The pillars:
 
 - **Cozy, not stressful.** No game-over screen that punishes you: a lost round simply ends, and a *Relaxed* mode removes the Goodwill pressure.
 - **Delivery is physical.** You really carry, throw, glide, sled and drop parcels. Fragile, heavy, hot, cold, urgent, secret and alive parcels each change how you move.
-- **Builds matter.** Five couriers, ten subclasses, 209 Stamps and 36 combos make every round different.
+- **Builds matter.** Five couriers, ten subclasses, 215 Stamps and 36 combos make every round different.
 - **Co-op is the same game.** Solo is the host code with zero guests; there is one code path.
 
 ## 2. How to play
@@ -775,13 +775,13 @@ You own pets and choose who comes along each morning. Wilma brings a pack of fou
 
 ## 12. The town, townsfolk and quests
 
-The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a **village, Fog Point,** up the coast, **the Skerries** across the strait once the ferry line is restored, and **Fell Valley** behind the Hill once the pass road is cleared. The map (M) shows districts and shops. Fog Point, the Skerries and Fell Valley stream in as you near them.
+The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a **village, Fog Point,** up the coast, **the Skerries** across the strait once the ferry line is restored, and **Chinatown** (the old Fell Valley) behind the Hill once the pass road is cleared. The map (M) shows districts and shops. Fog Point, the Skerries and Chinatown stream in as you near them, each with its own music. **Which places are open** in a round depends on your save, not on a courier's ascension: each *won* round restores the next project on the board (cafe, bakery, sauna, ferry pier, ski hill, lighthouse, coast road, fog light, then the ferry line (the Skerries) on the 9th and the pass road (Chinatown) on the 10th). **Travel** (post bus, ferry, lift) is instant: press Interact at a stop and you arrive at the other end; the day moves on 10 s. **Old Town** is crossed by one bridge, the Grand Bridge.
 
 - About 20 townsfolk each have a home, a daily routine, likes (a parcel trait they prefer), lines of dialogue for a 1–3 star delivery, and a **friendship** meter. Talking, delivering and favours raise it; hearts unlock Heart Stamps.
 - **Quests** (`quests.json`): a townsperson with a `!` offers a task, from simple favours ("fetch Aino's glasses") to story chains. Open the quest log with Tab. The log does not pause the day; conversations and menus do.
 - **Favours** on round days are small extra requests worth Coins and friendship.
-- **The Skerries** (R2): seven islets joined by boardwalks, with six islanders (Brynja the ferry-woman, Sune the net mender, Ilse the lamp keeper, Aava the chapel warden, Odd the smoker and Pia the schoolteacher). Open it at the post office board with **The Skerries ferry line** (rank 5, Fog Point light restored, Torsti's story told). Ride the **ferry** from the Island's south shore (a stop beside the pier, free; the trip is skipped and the day moves on 10 s). *Spray:* in a gale or fog a fragile parcel held in your hands slowly gets wet; the satchel, a pet's pack, padding and sturdy boots keep it safe. *Ice:* on a snow day the strait and the sea between the islets freeze, so you can walk. Ilse's three-part story ends with Ragnar's last letter and unlocks six Stamps (Dry Bag, Ferry Fare, Gull's Errand, Spyglass, Lamp Keeper, Harbour Pilot). Two day cards use it: Skerries run (gale) and Frozen Skerries (snow).
-- **Chinatown** (R3, once the *Fell Valley*): a district behind the Hill on three tiers, built in a traditional Chinese style: red and orange timber halls with tiered tile roofs, gold trim and lanterns, a paifang gate over the road in, and a paved street. Its six folk are Mei the retired postwoman, Wei the lantern maker, Lan the tea merchant, Jun the lift attendant, Hao the koi keeper and Xiu the high cook; plum-blossom trees line the lanes and the old frozen tarn is the koi pond. It sits on three tiers (the village floor, the sheep terrace with the frozen tarn, the high farm), reached by stairs from the pass road, with six folk (Marta the retired postwoman, Aslak the sawmiller, Birgit the cheese-maker, Tuure the lift attendant, Kalle the shepherd and Senja the high farmer). Open it at the post office board with **The pass road** (rank 4, the ferry line restored, Ilse's story told). The **lift** between the village station and the high farm is free; the ride is skipped and the day moves on 10 s. The valley has **deep cold**: hot and cold parcels drift to room temperature twice as fast there (Stove Warm and its kin cut that). Marta's three quests end with Ragnar's last letter and unlock six Stamps; there are two snow day cards (Fell Valley run, Powder day).
+- **The Skerries** (R2): seven islets joined by boardwalks, with six islanders (Brynja the ferry-woman, Sune the net mender, Ilse the lamp keeper, Aava the chapel warden, Odd the smoker and Pia the schoolteacher). Open it at the post office board with **The Skerries ferry line** (rank 5, Fog Point light restored, Torsti's story told). Ride the **ferry** from the little shelter on the Island's far south shore (about x 24, z 97, past Olli and Sanni; free; the trip is skipped and the day moves on 10 s). **The boathouse store** on the boardwalk sells the Net bag and the Waxed coat in free play; its music is `skerries.ogg`. *Spray:* in a gale or fog a fragile parcel held in your hands slowly gets wet; the satchel, a pet's pack, padding and sturdy boots keep it safe. *Ice:* on a snow day the strait and the sea between the islets freeze, so you can walk. Ilse's three-part story ends with Ragnar's last letter and unlocks six Stamps (Dry Bag, Ferry Fare, Gull's Errand, Spyglass, Lamp Keeper, Harbour Pilot). Two day cards use it: Skerries run (gale) and Frozen Skerries (snow).
+- **Chinatown** (R3, the old *Fell Valley*): a district behind the Hill on three tiers (the village street, the sheep terrace with the frozen tarn that is now the koi pond, and the high tea garden), built in a traditional Chinese style: red and orange timber halls with tiered tile roofs, gold trim and lanterns, a paifang gate over the road in, a paved street and plum-blossom trees. Its six folk are Mei the retired postwoman, Wei the lantern maker, Lan the tea merchant, Jun the lift attendant, Hao the koi keeper and Xiu the high cook. Walk east behind the Hill to the gate (it stays shut, with a rope fence, until the pass road is restored; in a round that is the 10th win). Open it at the post office board with **The pass road** (rank 4, the ferry line restored, Ilse's story told). The **lift** between the village street and the high tea garden is free; the ride is skipped and the day moves on 10 s. The valley has **deep cold**: hot and cold parcels drift to room temperature twice as fast there (Brazier Warm and its kin cut that). Mei's three quests end with Ragnar's last letter and unlock six Stamps (Cloud Steps, Brazier Warm, Dragon Descent, Lion Dog, Dumpling Express, Gatekeeper); there are two snow day cards (Chinatown run, Snow lantern day). **The lantern shop** (gear: Cloud shoes, Brazier flask) is in the village street and opens in free play with the district. Its own music is `chinatown.ogg`.
 - **Regions**: districts are ordered in `src/data/regions.json`; the first match wins and the last is the catch-all. Each has music, a map area and a region, and the registry is checked at load.
 
 ## 13. Records: album, badges, commissions, trophies
@@ -862,13 +862,16 @@ Every key and button can be rebound in **Settings → Controls**. Touch controls
 
 ## 15. Co-op and online play
 
+> **Status:** online co-op is only reachable by a `?room=` link and only runs the *endless day* (free play, `?mode=endless`); the title has no Host/Join button, and guests do not get a courier or Stamps. Rounds are solo today. How to bring co-op and free play up to date is planned in `docs/plans/F1-free-play-and-co-op.md`.
+
 Up to four couriers share a town over WebRTC peer-to-peer (Trystero). The host runs the sim; guests send *InputFrames* and receive snapshots. Open the game, share the room link, and friends join. Co-op verbs: hand a parcel to a friend, pass a two-person parcel, stack carry, point out a recipient (ping). Mail volume scales with player count (12, 15, 18 parcels per day for 2, 3, 4 players).
 
 ## 16. Saves, options and URL switches
 
 - Progress is saved in the browser (`localStorage`) with a **version number** (18 now); older saves are migrated automatically (`src/save/migrate.ts`).
+- **Quit to title**: during a round, Settings → Game has *Quit to title* (tap twice). The run is kept from its last dawn or shop visit.
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.
-- **URL switches**: `?seed=…` fixes the day seed, `?day=…`, `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
+- **URL switches**: `?seed=…` fixes the day seed, `?day=…` (seconds per day; default 300), `?mode=endless` (the old free-play day, no rounds), `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
 
 ---
 
@@ -948,7 +951,7 @@ npm run balance        # bot-driven balance reports into docs/balance/
 - **Unit tests** (`npm test`): per-milestone files (`tests/m*-*.test.ts`) plus architecture, save, net and parcel tests. They run the real sim headless with *bots* (`tests/bots.ts`).
 - **E2E smoke** (`npm run test:e2e`): Playwright drives a real browser against a build with `VITE_E2E=1`, which exposes the `__onni` test hook.
 - **Balance** (`npm run balance`, not in CI): bot-driven *paced* and *round* bots play whole rounds per courier and ascension level and write `docs/balance/report.md`. Use it after any number change. See `docs/plans/balancing.md` for what "balanced" means.
-- **CI and deploy** (`.github/workflows/deploy.yml`): typecheck, unit tests and e2e on every pull request; on `main` it builds and deploys to GitHub Pages.
+- **CI and deploy** (`.github/workflows/deploy.yml`): typecheck, unit tests and e2e on every pull request; on `main` it builds and deploys to GitHub Pages. A change that touches only Markdown files skips all of it (checks, build and deploy).
 - **A milestone is done when**: its *Done when* passes, tests are added, the CHANGELOG is updated and it is deployed.
 
 ## 20. Art pipeline
@@ -964,8 +967,9 @@ npm run balance        # bot-driven balance reports into docs/balance/
 The build order after this point (each starts with a plan for review):
 
 1. **R1** (done, M25): balance bots that play every courier's verbs. Still open: Kai's strong-bot win rate.
-2. **R2** (built, first version): *The Skerries*, a new island region. Plan and what is left (own 3D kit, a shop, the lamp restoration, music): `docs/plans/R2-the-skerries.md`.
-3. **R3** (built, first version): *Fell Valley*, a cold, high inland valley with deep cold and a cable lift. Plan and what is left (slope penalty, avalanche, shop, own 3D kit, music): `docs/plans/R3-fell-valley.md`.
+2. **R2** (built): *The Skerries*, a new island region with its own look, the boathouse shop and music. Plan: `docs/plans/R2-the-skerries.md`.
+3. **R3** (built): *Chinatown* (the old Fell Valley), a cold hill town with deep cold, a free lift, the lantern shop, its own look and music. Still open: the slope penalty and the avalanche. Plan: `docs/plans/R3-fell-valley.md`.
+4. **F1** (planned, waiting for review): bring free play and co-op up to date with rounds: `docs/plans/F1-free-play-and-co-op.md`.
 
 Longer ideas live in `docs/plans/roadmap-enrichment.md`, `docs/plans/brainstorm-power-and-satisfaction.md` and `docs/research/gameplay-enrichment.md`. Good candidates for contributors: more Stamps for under-served tags (temperature has only a few), new day cards, more subclass combos, more townsfolk dialogue, and high-detail character LODs.
 

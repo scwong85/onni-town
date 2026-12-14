@@ -18,3 +18,4 @@ Browser-based 3D cozy delivery roguelite, 1–4 players, online over WebRTC. Ful
 - No new feature until the current milestone's "Done when" passes.
 - Every milestone ends with tests (Vitest for sim, Playwright smoke) and a deploy.
 - Read `CHANGELOG.md` at the start of a session; update it at the end.
+- A change that touches only Markdown files needs no CI: open the pull request and merge it (the workflow skips checks, build and deploy for it). Any other file in the change runs everything.
