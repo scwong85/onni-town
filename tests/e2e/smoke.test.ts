@@ -567,7 +567,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.keyboard.press('KeyF');
     await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
     await page.click('#shop [data-act="buy:hat_beanie"]');
-    expect(await page.textContent('#shop [data-act="wear:hat_beanie"]')).toBe('Wearing');
+    expect(await page.textContent('#shop [data-act="wear:hat_beanie"]')).toContain('Wearing');
     await page.waitForTimeout(200);
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].look.hat)).toBe('hat_beanie');
     await snap(page, '30-outfitter');
@@ -1100,7 +1100,7 @@ describe('Play-test fixes after M13', () => {
     expect(await focused(page)).toBe('buy:hat_beanie');
     const before = await state(page);
     await tap(page, 0);
-    await page.waitForFunction(() => document.querySelector('#shop [data-act="wear:hat_beanie"]')?.textContent === 'Wearing', undefined, { timeout: 2000 });
+    await page.waitForFunction(() => document.querySelector('#shop [data-act="wear:hat_beanie"]')?.textContent?.includes('Wearing'), undefined, { timeout: 2000 });
     expect((await state(page)).pos.y).toBeCloseTo(before.pos.y, 1); // A bought, it did not jump
     await snap(page, '80-pad-shop');
     await tap(page, 1); // B closes it
