@@ -551,7 +551,7 @@ lv['boxes'] += [
 fv_stairs(196, 6, 0)
 fv_stairs(268, 6, FVT1)
 lv['boxes'] += [
-    FRV([145, 0.015, 6], [90, 0.05, 3], 'path'), FRV([233, FVT1 + 0.015, 6], [74, 0.05, 3], 'path'), FRV([312, FVT2 + 0.015, 6], [88, 0.05, 3], 'path'),
+    FRV([145, 0.015, 6], [90, 0.05, 4.5], 'plaza'), FRV([233, FVT1 + 0.015, 6], [74, 0.05, 4.5], 'plaza'), FRV([312, FVT2 + 0.015, 6], [88, 0.05, 4.5], 'plaza'),   # the paved street
     FRV([145, 0.017, 6], [14, 0.05, 6], 'plaza'), FRV([240, FVT1 + 0.02, 20], [30, 0.05, 16], 'ice'),   # the frozen tarn
 ]
 BUS_STOPS['fell'] = (135, 9.6, 180)          # the lift's lower station, on the village street
@@ -572,6 +572,9 @@ for x, z in [(150, 8.5), (154, 8.5), (140, 18), (146, 18)]:
     prop('crate_stack', x, z, 0, collide=(2.8, 1.6, 1.4))   # sawn timber stacks
 for x in (106, 112, 124, 140, 152, 164, 176, 184):
     prop('lamp', x, 4.2)
+prop('cn_gate', 109, 6, 90)                # the paifang over the road in; its two pillars are solid, the arch is open
+for gz in (1.5, 10.5):
+    colliders.append({'pos': [109, 2.6, gz], 'size': [1.3, 5.2, 1.3]})
 prop('signpost', 103, 8.2, 0)
 prop('mailbox', 122, 3.5, 0)
 for x, z in [(212, 28), (222, 28), (232, 28), (212, 20), (212, 12)]:
@@ -593,7 +596,7 @@ lv['npcs'] += [
 lv['spots'] += [[112, 0, 9], [152, 0, 12], [176, 0, 10], [190, 0, 14], [208, FVT1, 14], [250, FVT1, 26], [258, FVT1, -20], [288, FVT2, 14], [322, FVT2, -4], [340, FVT2, 0]]
 lv['duoSpots'] += [[150, 0, 22], [228, FVT1, 8], [304, FVT2, 14]]
 lv['places']['fell_hut'] = [338, FVT2, 12]
-lv['districts'].append({'id': FV, 'name': 'Fell Valley', 'rank': 4, 'requires': 'pass_road', 'walls': [{'pos': [100.2, 6, 0], 'size': [0.4, 12, 100]}],
+lv['districts'].append({'id': FV, 'name': 'Chinatown', 'rank': 4, 'requires': 'pass_road', 'walls': [{'pos': [100.2, 6, 0], 'size': [0.4, 12, 100]}],
                         'gates': [[100.2, 0, 6, 90, 6]], 'signs': [[98.6, 0, 3.8, 90]], 'inside': "a high valley: the sawmill, the dairy, the frozen tarn and the farm above the pass"})
 lv['busStops'] = {k: [x, BUS_Y.get(k, 0), z, r] for k, (x, z, r) in BUS_STOPS.items()}
 lv['busLines'] = [['town', 'fogpoint'], ['island', 'skerries'], ['fell_high', 'fell']]  # which stops run to each other (the ferry runs once the Skerries are open)

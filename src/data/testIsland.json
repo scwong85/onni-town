@@ -3396,7 +3396,7 @@
   },
   {
    "id": "fell",
-   "name": "Fell Valley",
+   "name": "Chinatown",
    "rank": 4,
    "requires": "pass_road",
    "walls": [

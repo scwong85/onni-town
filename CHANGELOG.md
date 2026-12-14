@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14 — Chinatown: Fell Valley's new look
+- **Fell Valley is now Chinatown** to look at: traditional Chinese buildings in red and orange (tiered hip roofs with gold up-curled corners, timber posts, gold-framed doors, lattice windows that glow at night, hanging lanterns), a **paifang gate** over the road in, red lamp posts with lanterns, a paved street, and a red-roofed silhouette from afar. The buildings are built in code (`src/render/chinatown.ts`; there is no Blender in the cloud build) and swap in for the old kit pieces, so footprints, colliders, quests and saves are unchanged.
+- Still the old valley underneath: its folk, dialogue, parcels and deep cold have not been re-themed yet.
+
 ## 2026-12-14 — Free play day is five minutes
 - The endless free-play day (reached by `?mode=endless`, no title button) is now 5 minutes instead of 15.
 

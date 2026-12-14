@@ -28,7 +28,7 @@ import { bindingLabel, keyLabel, keymap, onKeymap, type Action } from '../input/
 
 const isTouch = (): boolean => document.body.classList.contains('touch');
 
-const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island', fogpoint: 'Fog Point', skerries: 'the Skerries', fell: 'Fell Valley' };
+const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island', fogpoint: 'Fog Point', skerries: 'the Skerries', fell: 'Chinatown' };
 /** Fire a sim button from the UI (Stamp cards, touch buttons): the input manager latches it for one tick. */
 export const pressButton = (bit: number): void => { window.dispatchEvent(new CustomEvent('onni:button', { detail: bit })); };
 /** Eat the Snack in a pocket (M17b): the input manager sends SNACK with the pocket for one tick. */

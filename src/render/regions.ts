@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { level, regions, type RegionData } from '../sim/level';
 import type { Assets } from './assets';
 import type { Kit } from './kit';
+import { chinaKit } from './chinatown';
 
 /**
  * Streamed regions (M15). The sim always has a region's colliders (its JSON is bundled); only the meshes stream.
@@ -148,7 +149,9 @@ export class RegionStreamer {
     b.group.name = `region:${s.data.id}`;
     this.scene.add(b.group);
     s.built = b;
-    const find = (type: string) => s.kit!.get(type) ?? this.assets.town.get(type);
+    // Chinatown (the old Fell Valley) is drawn with its own code-built models; anything it has none of falls back to the kit.
+    const china = s.data.id === 'fell' ? chinaKit(this.assets) : null;
+    const find = (type: string) => china?.get(type) ?? s.kit!.get(type) ?? this.assets.town.get(type);
     const tiles = new Map<string, { placements: { asset: THREE.Object3D; matrix: THREE.Matrix4 }[]; boxes: { pos: number[]; size: number[]; mat: string; color: string }[] }>();
     const tile = (x: number, z: number) => {
       const k = `${Math.floor(x / TILE)}|${Math.floor(z / TILE)}`;
@@ -327,7 +330,7 @@ function makeSilhouette(kit: Kit, data: RegionData): THREE.Mesh {
   const ground: Record<string, string> = { grass: '#8fc07a', path: '#d8c8a8', stone: '#a8a8a0', wood: '#a07850', plaza: '#d8ccb8', sand: '#e8d8a8' };
   for (const b of data.boxes) add(b.pos, b.size, ground[b.mat ?? ''] ?? b.color ?? '#a8a8a0');
   // Building-sized colliders read as houses; small ones (posts, pots) are not worth the triangles.
-  for (const c of data.colliders) if (c.size[0]! * c.size[2]! > 6 && c.size[1]! > 2) add(c.pos, c.size, '#b8aca0');
+  for (const c of data.colliders) if (c.size[0]! * c.size[2]! > 6 && c.size[1]! > 2) add(c.pos, c.size, data.id === 'fell' ? '#c4503a' : '#b8aca0');
   const mesh = new THREE.Mesh(mergeGeometries(geos, false)!, kit.vertexMaterial());
   for (const g of geos) g.dispose();
   mesh.name = `silhouette:${data.id}`;
