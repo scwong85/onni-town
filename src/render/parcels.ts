@@ -228,6 +228,7 @@ export function parcelModels(p: Prims): Record<string, Build> {
     cloudberry_jam: (g) => { g.add(cyl(0.14, 0.24, '#f2a040', 0.12, -0.09), cyl(0.14, 0.24, '#f2a040', 0.12, 0.11), cyl(0.15, 0.05, '#f2e6c8', 0.26, -0.09), cyl(0.15, 0.05, '#f2e6c8', 0.26, 0.11)); },
     tide_table: (g) => { g.add(box(0.5, 0.04, 0.36, '#e6eef2', 0.02), solid(new THREE.BoxGeometry(0.42, 0.01, 0.04), '#4a7a9a', [0, 0.045, -0.08]), solid(new THREE.BoxGeometry(0.3, 0.01, 0.04), '#4a7a9a', [0, 0.045, 0.04])); },
     // R2: the Skerries' own mail.
+    ragnar_pouch: (g) => { g.add(solid(new THREE.SphereGeometry(0.2, 10, 8).scale(1.2, 0.9, 0.9), '#7a4a2a', [0, 0.17, 0]), solid(new THREE.TorusGeometry(0.1, 0.015, 6, 12).rotateX(Math.PI / 2), '#c9a040', [0, 0.3, 0]), ball(0.04, '#a02a2a', 0.18, 0.22)); },
     barrel_herring: (g) => { g.add(cyl(0.3, 0.55, '#9a6a44', 0.28), cyl(0.31, 0.05, '#4a4a54', 0.12), cyl(0.31, 0.05, '#4a4a54', 0.44), cyl(0.27, 0.03, '#c8d8e0', 0.56)); },
     smoked_herring_sk: (g) => { g.add(box(0.6, 0.05, 0.36, '#c9a06a', 0.03)); for (const z of [-0.1, 0, 0.1]) g.add(solid(new THREE.SphereGeometry(0.1, 8, 6).scale(2.4, 0.6, 0.7), '#b07a3a', [0, 0.1, z])); },
     net_float: (g) => { g.add(ball(0.2, '#e8803a', 0.2), solid(new THREE.TorusGeometry(0.2, 0.02, 6, 16), '#e8e0c8', [0, 0.2, 0])); },

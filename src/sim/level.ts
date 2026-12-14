@@ -70,8 +70,8 @@ export interface District {
 export type DistrictId = string;
 /** `[minX, minZ, maxX, maxZ]`, strict bounds; `null` leaves that side open. */
 type Area = [number | null, number | null, number | null, number | null];
-interface DistrictRule { id: string; bumpy?: boolean; region?: string; area: Area; map?: [number, number, number, number] }
-interface RegionRule { id: string; music?: string }
+interface DistrictRule { id: string; bumpy?: boolean; spray?: boolean; region?: string; area: Area; map?: [number, number, number, number] }
+interface RegionRule { id: string; music?: string; ice?: Zone[] }
 const DISTRICTS = registry.districts as DistrictRule[];
 const REGION_RULES = registry.regions as RegionRule[];
 const inArea = (a: Area, x: number, z: number): boolean =>
@@ -81,6 +81,10 @@ const ruleAt = (x: number, z: number): DistrictRule => DISTRICTS.find((d) => inA
 export const districtAt = (x: number, z: number): DistrictId => ruleAt(x, z).id;
 /** M25 A11: is this ground cobbled and bumpy (Old Town, Fog Point)? */
 export const isBumpy = (x: number, z: number): boolean => Boolean(ruleAt(x, z).bumpy);
+/** R2: the sea ice a snow day lays across a region's water (the Skerries' frozen strait), if it is open. */
+export const regionIce = (open: readonly string[]): Zone[] => REGION_RULES.filter((r) => open.includes(r.id)).flatMap((r) => r.ice ?? []);
+/** R2: is this open sea air (the Skerries), where gale and fog spray a fragile parcel held in the hands? */
+export const isSpray = (x: number, z: number): boolean => Boolean(ruleAt(x, z).spray);
 /** The rectangle the town map shades for a district while it is closed, if it has one. */
 export const districtMapArea = (id: string): readonly [number, number, number, number] | undefined => DISTRICTS.find((d) => d.id === id)?.map;
 /** The streamed region a district lies in, if any. */

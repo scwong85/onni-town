@@ -4,7 +4,7 @@ import icefair from '../data/icefair.json';
 import type { CrowdDay } from './crowd';
 import { pickFavour, type FavourAsk } from './favours';
 import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
-import { districtAt, regionAt, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
+import { districtAt, regionAt, regionIce, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
 import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
@@ -513,6 +513,8 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   for (const id of plan.restored ?? []) for (const b of level.projectBoxes[id] ?? []) out.push(b);
   out.push(...trophyBoxes(plan.trophies ?? []));
   if (plan.weather === 'snow') out.push({ pos: [0, -0.55, -29], size: [100, 0.5, 14], color: '#e8f4fb', mat: 'ice' });
+  // R2: "the winter the ice was good": on a snow day the sea freezes between the Skerries and across the strait, so they can be walked to.
+  if (plan.weather === 'snow') for (const z of regionIce(plan.open ?? [])) out.push({ pos: z.pos, size: z.size, color: '#e8f4fb', mat: 'ice' });
   if (plan.event === 'market') {
     MARKET_STALLS.forEach(([x, z], i) => out.push({ pos: [x, 0.55, z], size: [3.1, 1.1, 1.6], color: '#000000', hidden: true, breakable: `market:${i}` }));
   }

@@ -111,7 +111,7 @@ export const comboDefs = data.combos as ComboDef[];
 /** M19a: rares locked on a new save, opened in this order (common ones by finishing rounds, a courier's by winning). */
 export const STAMP_LOCKS = data.locks as Record<string, string[]>;
 /** The rares that rounds unlock one by one (not the legendaries or the badges, which ascension opens). */
-export const rareLocks = (): string[] => Object.entries(STAMP_LOCKS).filter(([k]) => k !== 'legendary' && k !== 'badges' && k !== 'courier_legendary' && k !== 'courier_legendary2').flatMap(([, l]) => l);
+export const rareLocks = (): string[] => Object.entries(STAMP_LOCKS).filter(([k]) => k !== 'legendary' && k !== 'badges' && k !== 'courier_legendary' && k !== 'courier_legendary2' && k !== 'skerries').flatMap(([, l]) => l);
 const plusDefs = new Map<string, StampDef>();
 export const getStampDef = (id: string): StampDef => {
   if (id.endsWith('+')) return plusOf(id.slice(0, -1));

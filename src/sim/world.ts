@@ -3,7 +3,7 @@ import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
 import { CLEAR_ENV, envFor, crowdDayOf, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIER_TIPS, tipTierOf, type DayPlan, type Env, type PlannedParcel } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
-import { BOUNDS, districtAt, isBumpy, level as baseLevel, ramOnly, VOID_Y, type Box, type Level } from './level';
+import { BOUNDS, districtAt, isBumpy, isSpray, level as baseLevel, ramOnly, VOID_Y, type Box, type Level } from './level';
 import { watched } from './crowd';
 import { favourPay } from './favours';
 import { NO_ABOUT, offeredQuest, pickTalk, questOfferConvo, questThanksConvo, riddleTalk, talkAt } from './dialogue';
@@ -90,6 +90,7 @@ export type WorldEvent =
   | { tick: number; type: 'gull'; parcelUid: number }
   | { tick: number; type: 'escape'; parcelUid: number }
   | { tick: number; type: 'jolt'; playerId: number; parcelUid: number }
+  | { tick: number; type: 'spray'; playerId: number; parcelUid: number }
   | { tick: number; type: 'shielded'; playerId: number; parcelUid: number }
   | { tick: number; type: 'petFetch'; parcelUid: number; owner?: number }
   /** A pelican caught a parcel its courier threw (M13). */
@@ -629,6 +630,13 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (s.tick % (TICK_RATE * 3) === 0) s.events.push({ tick: s.tick, type: 'jolt', playerId: p.id, parcelUid: held.uid });
     }
 
+    // R2, the Skerries' spray: in a gale or fog the open sea air wets a fragile parcel held in the hands. The satchel and a
+    // pet's pack keep it dry, and so do sturdy boots (the same answer as bumpy streets); padding softens it.
+    if (held && !p.perks.sturdy && SPRAY.weather.includes(s.plan.weather) && isSpray(p.pos.x, p.pos.z) && getParcelDef(held.defId).traits.includes('fragile')) {
+      held.condition = Math.max(0, held.condition - SPRAY.rate * p.perks.padding * dt);
+      if (s.tick % (TICK_RATE * 4) === 0) s.events.push({ tick: s.tick, type: 'spray', playerId: p.id, parcelUid: held.uid });
+    }
+
     // Throw: charge while THROW is held, throw on release.
     // Top Off (M22 Bruno): with a stack, Throw sends its top parcel and keeps the rest.
     // Juggle (M23a Strongarm): Throw picks the juggled parcel whose recipient is ahead, close by.
@@ -1020,6 +1028,8 @@ export const isGrumpy = (s: { tick: number; plan: { round?: { grumpy?: number } 
 };
 /** M25 A11: running faster than this many times the walking pace shakes a fragile parcel on bumpy ground. */
 export const BUMPY_SPEED = 1.15;
+/** R2 spray: condition lost a second by a fragile parcel held in the Skerries' open air, on gale and fog days. */
+export const SPRAY = { rate: 0.02, weather: ['gale', 'fog'] as readonly string[] };
 export const AIM = { run: 1, still: 0.5, hold: 0.3, period: 0.8, perfect: 0.9 } as const;
 /** The Aim pulse, `ticks` after Aim began: it rises to full and falls back once every `AIM.period` seconds. */
 export const aimPulse = (ticks: number): number => {

@@ -2,7 +2,7 @@ import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPet
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
 import type { ViewParcel } from '../sim/view';
-import type { QuestRecord } from '../sim/quests';
+import { getQuestDef, type QuestRecord } from '../sim/quests';
 import { nextChapter, storyChapters } from '../sim/favours';
 import type { BondRecord, DeliveryRecord } from '../sim/world';
 import { finalScore, nearMiss, postStampsFor, postStampsSplit, type RunState } from '../sim/round';
@@ -436,6 +436,7 @@ export function applyDay(
     s.coins += q.coins;
     if (!s.quests.done.includes(q.questId)) s.quests.done.push(q.questId);
     if (q.letter && !s.letters.includes(q.letter)) s.letters.push(q.letter);
+    for (const id of getQuestDef(q.questId)?.reward.stamps ?? []) if (!s.meta.stampsUnlocked.includes(id)) s.meta.stampsUnlocked.push(id); // R2: a story's Stamps
   }
   const hearts = heartsGained(s, before);
   let rankedUp: number | null = null;

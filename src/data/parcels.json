@@ -1260,5 +1260,17 @@
   "startTemp": 0.9,
   "driftSeconds": 60,
   "requires": "ferry_line"
+ },
+ {
+  "id": "ragnar_pouch",
+  "name": "Ragnar's leather pouch",
+  "senders": [],
+  "size": "small",
+  "traits": [
+   "secret"
+  ],
+  "model": "",
+  "weight": 0,
+  "special": "quest"
  }
 ]

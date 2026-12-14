@@ -940,6 +940,200 @@
     "after": "torsti_3",
     "hearts": 3
    }
+  },
+  {
+   "id": "ilse_1",
+   "giver": "ilse_keeper",
+   "kind": "story",
+   "chain": "ilse",
+   "once": true,
+   "title": "Four hundred prisms",
+   "offer": [
+    "The great lens is missing three prisms. The storm shook them loose, and the gulls, I'm told, have opinions.",
+    "They'll be on the rocks. Glassy things catch the light. Would you find them for me?"
+   ],
+   "accept": "I'll find your prisms.",
+   "decline": "The lamp can wait a day. The ships, perhaps, cannot.",
+   "steps": [
+    {
+     "say": "Find the three lost prisms on the rocks of the Skerries.",
+     "visit": {
+      "item": "mark",
+      "spots": [
+       [
+        35,
+        0,
+        170
+       ],
+       [
+        -27,
+        0,
+        176
+       ],
+       [
+        -8,
+        0,
+        217
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring the prisms to Ilse.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "Three. And not a chip. You have a sailor's eyes.",
+    "The beam is whole again. Ragnar would have wept. Quietly, with a spanner in his hand."
+   ],
+   "reward": {
+    "coins": 90,
+    "friendship": 3, "stamps": ["dry_bag", "ferry_fare"] }
+  },
+  {
+   "id": "ilse_2",
+   "giver": "ilse_keeper",
+   "kind": "story",
+   "chain": "ilse",
+   "once": true,
+   "title": "The pouch in the wall",
+   "offer": [
+    "Aava found something behind a loose stone in the chapel wall. A leather pouch, with Ragnar's seal.",
+    "It's addressed to the keeper of the light. That's me, so far as I know. Would you fetch it?"
+   ],
+   "accept": "I'll fetch it from Aava.",
+   "decline": "Let it keep a little longer. It has kept this long.",
+   "steps": [
+    {
+     "say": "Carry Ragnar's pouch from Aava at the chapel to Ilse at the lamp.",
+     "carry": {
+      "parcel": "ragnar_pouch",
+      "from": "aava_chapel",
+      "to": "ilse_keeper"
+     }
+    }
+   ],
+   "thanks": [
+    "His seal. And a chart, hand-drawn, with one cross on the far skerry.",
+    "'The last mark,' it says. 'For whoever comes after.' Well. That's you."
+   ],
+   "reward": {
+    "coins": 110,
+    "friendship": 3, "stamps": ["gulls_errand", "spyglass"] },
+   "when": {
+    "after": "ilse_1",
+    "hearts": 1
+   }
+  },
+  {
+   "id": "ilse_3",
+   "giver": "ilse_keeper",
+   "kind": "story",
+   "chain": "ilse",
+   "once": true,
+   "title": "Ragnar's last mark",
+   "offer": [
+    "The chart's cross is on the far skerry, past the smokehouse and the school. Take the boardwalk south. There's a cairn.",
+    "I'd go myself, but the lamp doesn't light itself. Tell me what you find."
+   ],
+   "accept": "I'll go to the cairn.",
+   "decline": "When you're ready. The cairn isn't going anywhere.",
+   "steps": [
+    {
+     "say": "Walk to the cairn on the far skerry and look under the top stone.",
+     "visit": {
+      "item": "mark",
+      "spots": [
+       [
+        0,
+        0,
+        303
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring what you found to Ilse.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "A letter. Folded very small, and very dry. He used the cairn as a postbox.",
+    "Read it to me. Slowly. The lamp is in my eyes, that's all."
+   ],
+   "reward": {
+    "coins": 160,
+    "friendship": 4,
+    "letter": "ragnar_5", "stamps": ["lamp_keeper", "harbour_pilot"] },
+   "when": {
+    "after": "ilse_2",
+    "hearts": 3
+   }
+  },
+  {
+   "id": "pia_shells",
+   "giver": "pia_school",
+   "kind": "gather",
+   "title": "Shells for the class",
+   "offer": [
+    "Today's lesson is shells. Real ones, not the picture kind. The tide's out and I've got eight children and no shells.",
+    "Could you collect five from around the islets? I'll pay in gold stars. Crayon gold, but still."
+   ],
+   "accept": "Five shells coming up.",
+   "decline": "Another day. We'll do clouds instead.",
+   "steps": [
+    {
+     "say": "Collect five shells around the Skerries.",
+     "visit": {
+      "item": "shell",
+      "spots": [
+       [
+        -4,
+        0,
+        135
+       ],
+       [
+        -12,
+        0,
+        170
+       ],
+       [
+        24,
+        0,
+        172
+       ],
+       [
+        -8,
+        0,
+        226
+       ],
+       [
+        22,
+        0,
+        250
+       ]
+      ]
+     }
+    },
+    {
+     "say": "Bring the shells to Pia.",
+     "back": true
+    }
+   ],
+   "thanks": [
+    "Look at the whorls! Children, LOOK at the whorls!",
+    "Gold stars all round. Yes, you too."
+   ],
+   "reward": {
+    "coins": 45,
+    "friendship": 2
+   },
+   "when": {
+    "notWeather": [
+     "gale"
+    ]
+   }
   }
  ],
  "letters": [
@@ -966,6 +1160,12 @@
    "title": "Under the lens",
    "from": "Ragnar",
    "text": "Torsti, if you're reading this, someone lit the old lamp, and the town remembered. Good. The ice is thick this winter and the Skerries crossing is open for a week, maybe two. The mail for the outer islands has sat in their boathouse since the boat stopped. I'm going to fetch it. If I don't come back by midsummer, don't come after me. Send a courier. A good one. Ragnar."
+  },
+  {
+   "id": "ragnar_5",
+   "title": "The far skerry",
+   "from": "Ragnar",
+   "text": "If you've found this, you've crossed the ice or the sea, and the lamp is lit. Good. I left the mail for the outer islands in the school's boathouse and went north to the fell: the road needs a bridge, and a postmaster who can't mend a bridge shouldn't be a postmaster. Whoever you are: the Skerries are open, the lamp is lit, and the pass is next. Ragnar."
   }
  ]
 }

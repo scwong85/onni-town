@@ -36,7 +36,7 @@ This guide has three parts. **Part 1** is for players: what the game is and how 
 
 ## 1. What the game is
 
-Onni town is a cozy 3D delivery roguelite that runs in the browser, for 1 to 4 players (online over WebRTC, no server needed). You are a courier in a small harbour town with a village up the coast. Parcels and letters appear all day; you carry, throw and hand them over to the right townsperson before they spoil, break or run late.
+Onni town is a cozy 3D delivery roguelite that runs in the browser, for 1 to 4 players (online over WebRTC, no server needed). You are a courier in a small harbour town with a village up the coast and, across the strait, a chain of islets, the Skerries. Parcels and letters appear all day; you carry, throw and hand them over to the right townsperson before they spoil, break or run late.
 
 It is a **roguelite**: you play *rounds* of five days. During a round you build a **book of Stamps** (passive perks, like cards in a deckbuilder). You choose a courier, pick Stamps, adapt to the day's weather and event, and try to keep the town's **Goodwill** above zero until the Festival on day 5. Winning a round unlocks more Stamps, higher **Ascension** levels (harder rules), cosmetics and town trophies.
 
@@ -44,7 +44,7 @@ The pillars:
 
 - **Cozy, not stressful.** No game-over screen that punishes you: a lost round simply ends, and a *Relaxed* mode removes the Goodwill pressure.
 - **Delivery is physical.** You really carry, throw, glide, sled and drop parcels. Fragile, heavy, hot, cold, urgent, secret and alive parcels each change how you move.
-- **Builds matter.** Five couriers, ten subclasses, 203 Stamps and 36 combos make every round different.
+- **Builds matter.** Five couriers, ten subclasses, 209 Stamps and 36 combos make every round different.
 - **Co-op is the same game.** Solo is the host code with zero guests; there is one code path.
 
 ## 2. How to play
@@ -90,7 +90,7 @@ A round is **5 days of 300 seconds** each.
 **Parcel traits** (75 parcel definitions):
 
 <!-- BEGIN:parcels -->
-75 parcel definitions. Sizes: small 50, medium 15, duo 8, large 2. Traits: fragile 25, heavy 13, hot 10, cold 9, urgent 6, secret 6, alive 5.
+88 parcel definitions. Sizes: small 59, medium 18, duo 8, large 3. Traits: fragile 29, heavy 16, hot 12, cold 10, secret 7, urgent 6, alive 6.
 <!-- END:parcels -->
 
 | Trait | What it means |
@@ -209,7 +209,7 @@ Hybrid set (2 Stamps of each style): **Freerunner** — Momentum tops out 20% fa
 ## 6. Stamps, synergies and combos
 
 <!-- BEGIN:counts -->
-203 Stamps (80 common, 55 uncommon, 53 rare, 15 legendary), 13 synergies (tag sets and courier sets), 36 combos, 10 subclasses.
+209 Stamps (82 common, 57 uncommon, 55 rare, 15 legendary), 13 synergies (tag sets and courier sets), 36 combos, 10 subclasses.
 <!-- END:counts -->
 
 **Rarity**: common, uncommon, rare and legendary. Legendaries show up with a chance of 1 in 15. The five general legendaries open at A5; each courier also has two personal legendaries, the first at A6 and a second at A15 (see section 9).
@@ -296,15 +296,17 @@ A combo triggers when you own *all* its Stamps. Hints show in the album before y
 ### Every Stamp
 
 <!-- BEGIN:stamps -->
-### Shared Stamps (34)
+### Shared Stamps (40)
 
 Any courier can take these.
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
 | Doorstep Manner | common | social | Hand over from a little further away (+40%). | role: utility |
+| Dry Bag | common | carry | Fragile mail in your hands takes 40% less damage, spray included. | role: safety; locked: finish Ilse's story on the Skerries |
 | Early Bird | common | social | Deliveries in the first 30 s of the day give double Warmth. | role: scaler |
 | Errand Runner | common | social | +4 Warmth for each favour you finish, and favours come more often. | role: multiplier |
+| Ferry Fare | common | social | Every delivery tips 1 coin more. | role: scaler; locked: finish Ilse's story on the Skerries |
 | Fine Print | common | temperature | Parcels with a due time give +1 Warmth when on time. | role: multiplier |
 | Good Neighbour | common | social | +15 coins for each favour you finish on a round day. | role: scaler |
 | Gossip | common | social | Everyone waiting for mail today shows a tag, near or far. | role: utility |
@@ -320,12 +322,16 @@ Any courier can take these.
 | Bigger Book | uncommon | social | One more slot in your Stamp book. | role: utility |
 | Butterfingers Insurance | uncommon | carry | Your first breakage of the day is ignored. | role: safety |
 | Frost Stamp | uncommon | temperature | Warm hot or cold mail tips 50% more. | role: scaler |
+| Gull's Errand | uncommon | social | Pet errands tip 30% more. | role: utility; locked: finish Ilse's story on the Skerries |
 | Kettle Whistle | uncommon | temperature | Warm hot or cold mail gives +1 Warmth. | role: multiplier |
 | Night Owl | uncommon | social | Golden hour pays ×2.5 instead of ×2. | role: scaler |
 | Postal Pigeon | uncommon | throw, social | Throw 40% further and catch from further away. | role: utility |
 | Spring Heels | uncommon | movement | Jump 15% higher. | role: utility |
+| Spyglass | uncommon | throw | Long throws pay 25% more and fly a little further. | role: utility; locked: finish Ilse's story on the Skerries |
 | Fogbound Flask | rare | temperature | Hot and cold parcels drift 40% slower. | role: safety |
+| Harbour Pilot | rare | carry | Tips 8% higher, and one breakage a day is ignored. | role: multiplier; locked: finish Ilse's story on the Skerries |
 | Heat Exchange | rare | temperature | Drift 25% slower; warm mail tips 30% more. | role: scaler |
+| Lamp Keeper | rare | social | Due mail gives +1 Warmth, and tips are 5% higher. | role: scaler; locked: finish Ilse's story on the Skerries |
 | Pen Pal | rare | social | The shop also offers Stamps of one other courier (chosen by the round's seed). | role: multiplier; locked: reach Ascension 8 |
 | Sled Season | rare | movement | The kick-sled is fast on any surface, not only snow. | role: utility; needs the sled skill |
 | Sunny Side | rare | temperature | Drift 15% slower; warm mail gives +1 Warmth. | role: multiplier |
@@ -658,6 +664,8 @@ Each evening you choose tomorrow from **two day cards**. A card sets weather, an
 | Ice Fair | hard | snow | ice_fair | harbour, oldtown | Midwinter on the frozen canal: skaters circle the ice, and dark patches of thin ice groan under anything heavy. |
 | Errands on the Hill | hard | clear | none | hill, cliffs | Half the mail is due soon after it arrives. |
 | Fog Point run | hard | fog | none | fogpoint | Mail to and from the village across the coast road. |
+| Skerries run | hard | gale | none | skerries | Mail across the strait to the islets. The gale is up and the spray flies: keep fragile things in the satchel. |
+| Frozen Skerries | hard | snow | none | skerries | A hard frost: the sea has frozen between the islets and across the strait. You can walk there, if your feet hold. |
 
 | Festival (day 5) | Joins | Target | Blurb |
 |---|---|---|---|
@@ -755,11 +763,12 @@ You own pets and choose who comes along each morning. Wilma brings a pack of fou
 
 ## 12. The town, townsfolk and quests
 
-The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a **village, Fog Point,** up the coast. The map (M) shows districts and shops. Fog Point streams in when you travel there.
+The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a **village, Fog Point,** up the coast and, once the ferry line is restored, **the Skerries** across the strait. The map (M) shows districts and shops. Fog Point and the Skerries stream in when you travel there.
 
 - About 20 townsfolk each have a home, a daily routine, likes (a parcel trait they prefer), lines of dialogue for a 1–3 star delivery, and a **friendship** meter. Talking, delivering and favours raise it; hearts unlock Heart Stamps.
 - **Quests** (`quests.json`): a townsperson with a `!` offers a task, from simple favours ("fetch Aino's glasses") to story chains. Open the quest log with Tab. The log does not pause the day; conversations and menus do.
 - **Favours** on round days are small extra requests worth Coins and friendship.
+- **The Skerries** (R2): seven islets joined by boardwalks, with six islanders (Brynja the ferry-woman, Sune the net mender, Ilse the lamp keeper, Aava the chapel warden, Odd the smoker and Pia the schoolteacher). Open it at the post office board with **The Skerries ferry line** (rank 5, Fog Point light restored, Torsti's story told). Ride the **ferry** from the Island's south shore (a stop beside the pier, free, about 20 s). *Spray:* in a gale or fog a fragile parcel held in your hands slowly gets wet; the satchel, a pet's pack, padding and sturdy boots keep it safe. *Ice:* on a snow day the strait and the sea between the islets freeze, so you can walk. Ilse's three-part story ends with Ragnar's last letter and unlocks six Stamps (Dry Bag, Ferry Fare, Gull's Errand, Spyglass, Lamp Keeper, Harbour Pilot). Two day cards use it: Skerries run (gale) and Frozen Skerries (snow).
 - **Regions**: districts are ordered in `src/data/regions.json`; the first match wins and the last is the catch-all. Each has music, a map area and a region, and the registry is checked at load.
 
 ## 13. Records: album, badges, commissions, trophies
@@ -942,7 +951,7 @@ npm run balance        # bot-driven balance reports into docs/balance/
 The build order after this point (each starts with a plan for review):
 
 1. **R1** (done, M25): balance bots that play every courier's verbs. Still open: Kai's strong-bot win rate.
-2. **R2**: *The Skerries*, a new island region. Plan: `docs/plans/R2-the-skerries.md` (an exposed island chain: ferry, spray, a frost ice path).
+2. **R2** (built, first version): *The Skerries*, a new island region. Plan and what is left (own 3D kit, a shop, the lamp restoration, music): `docs/plans/R2-the-skerries.md`.
 3. **R3**: *Fell Valley*, a new inland region. Plan: `docs/plans/R3-fell-valley.md` (a cold, steep valley: slopes, deep cold, a cable lift).
 
 Longer ideas live in `docs/plans/roadmap-enrichment.md`, `docs/plans/brainstorm-power-and-satisfaction.md` and `docs/research/gameplay-enrichment.md`. Good candidates for contributors: more Stamps for under-served tags (temperature has only a few), new day cards, more subclass combos, more townsfolk dialogue, and high-detail character LODs.

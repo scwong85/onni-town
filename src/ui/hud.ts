@@ -232,6 +232,7 @@ export class Hud {
       const first = e.uids?.length ? state.parcels.find((x) => x.uid === e.uids![0]) : undefined;
       this.toast(e.phase === 'marked' ? `Route of ${e.uids?.length ?? 0} marked${first ? `: first ${getNpcDef(first.recipientId).name}` : ''}` : e.phase === 'done' ? 'Route finished! +2 stars' : 'Route broken: out of order', 1800, 'normal', 'route');
     }
+    if (e.type === 'spray' && e.playerId === localId) this.toast('🌊 Spray! The sea air wets a fragile parcel in your hands: keep it in the satchel.', 2400);
     if (e.type === 'jolt' && e.playerId === localId) this.toast('🪨 Bumpy cobbles! Running shakes a fragile parcel: walk.', 2200);
     else if (e.type === 'happening' && e.phase === 'warn') this.toast(`⛅ ${getHappening(e.id).warn ?? ''}`, 3600, 'critical');
     else if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);

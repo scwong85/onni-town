@@ -4,13 +4,13 @@
     { "id": "fogpoint", "bumpy": true, "region": "fogpoint", "area": [null, null, null, -112], "map": [-100, -390, 22, -112] },
     { "id": "hill", "area": [50, null, null, null], "map": [50, -112, 100, 102] },
     { "id": "cliffs", "area": [null, null, -50, null], "map": [-100, -112, -50, 102] },
-    { "id": "skerries", "region": "skerries", "area": [null, 120, null, null], "map": [-50, 112, 50, 318] },
+    { "id": "skerries", "spray": true, "region": "skerries", "area": [null, 120, null, null], "map": [-50, 112, 50, 318] },
     { "id": "island", "area": [null, 50, null, null], "map": [-50, 50, 50, 102] },
     { "id": "oldtown", "bumpy": true, "area": [null, null, null, -22.4], "map": [-50, -112, 50, -22.4] },
     { "id": "harbour", "area": [null, null, null, null] }
   ],
   "regions": [
     { "id": "fogpoint", "music": "fogpoint" },
-    { "id": "skerries" }
+    { "id": "skerries", "ice": [{ "pos": [0, -0.55, 115], "size": [30, 0.5, 26] }, { "pos": [2.5, -0.55, 217.5], "size": [73, 0.5, 187] }] }
   ]
 }

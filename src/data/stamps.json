@@ -4879,6 +4879,147 @@
         "glyph": "cloud_strider"
       },
       "role": "scaler"
+    },
+    {
+      "id": "dry_bag",
+      "name": "Dry Bag",
+      "blurb": "Fragile mail in your hands takes 40% less damage, spray included.",
+      "rarity": "common",
+      "tags": [
+        "carry"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "padding",
+          "op": "mul",
+          "value": 0.6
+        }
+      ],
+      "art": {
+        "glyph": "dry_bag"
+      },
+      "role": "safety"
+    },
+    {
+      "id": "ferry_fare",
+      "name": "Ferry Fare",
+      "blurb": "Every delivery tips 1 coin more.",
+      "rarity": "common",
+      "tags": [
+        "social"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "flatTip",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "ferry_fare"
+      },
+      "role": "scaler"
+    },
+    {
+      "id": "gulls_errand",
+      "name": "Gull's Errand",
+      "blurb": "Pet errands tip 30% more.",
+      "rarity": "uncommon",
+      "tags": [
+        "social"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "errandTip",
+          "op": "add",
+          "value": 0.3
+        }
+      ],
+      "art": {
+        "glyph": "gulls_errand"
+      },
+      "role": "utility"
+    },
+    {
+      "id": "spyglass",
+      "name": "Spyglass",
+      "blurb": "Long throws pay 25% more and fly a little further.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "longShot",
+          "op": "add",
+          "value": 0.25
+        },
+        {
+          "stat": "throwRange",
+          "op": "mul",
+          "value": 1.1
+        }
+      ],
+      "art": {
+        "glyph": "spyglass"
+      },
+      "role": "utility"
+    },
+    {
+      "id": "lamp_keeper",
+      "name": "Lamp Keeper",
+      "blurb": "Due mail gives +1 Warmth, and tips are 5% higher.",
+      "rarity": "rare",
+      "tags": [
+        "social"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "dueWarmth",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.05
+        }
+      ],
+      "art": {
+        "glyph": "lamp_keeper"
+      },
+      "role": "scaler"
+    },
+    {
+      "id": "harbour_pilot",
+      "name": "Harbour Pilot",
+      "blurb": "Tips 8% higher, and one breakage a day is ignored.",
+      "rarity": "rare",
+      "tags": [
+        "carry"
+      ],
+      "scope": "either",
+      "effects": [
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 1.08
+        },
+        {
+          "stat": "shield",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "harbour_pilot"
+      },
+      "role": "multiplier"
     }
   ],
   "synergies": [
@@ -6005,6 +6146,14 @@
       "shepherds_crown",
       "mountain_mover",
       "cloud_strider"
+    ],
+    "skerries": [
+      "dry_bag",
+      "ferry_fare",
+      "gulls_errand",
+      "spyglass",
+      "lamp_keeper",
+      "harbour_pilot"
     ]
   },
   "styles": [
