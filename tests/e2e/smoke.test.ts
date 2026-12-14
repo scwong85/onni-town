@@ -1214,18 +1214,6 @@ describe('Settings on the title page with a controller', () => {
   }, 60_000);
 });
 
-describe('Free play from the title', () => {
-  it('the Free play button opens the endless day with the invite button', async () => {
-    const { page, errors } = await open(`${BASE}?seed=35`);
-    await page.waitForSelector('#title');
-    await page.click('#free-play');
-    await page.waitForSelector('#start-day', { timeout: 10_000 });
-    expect(page.url()).toContain('mode=endless');
-    expect(await page.isVisible('#invite-btn')).toBe(true);
-    expect(errors).toEqual([]);
-  }, 60_000);
-});
-
 describe('Mouse capture and menus', () => {
   it('a menu that opens while the mouse is captured gives the cursor back, so its buttons can be clicked', async () => {
     const { page, errors } = await open(`${BASE}?seed=33&day=900&weather=clear&mode=endless`);

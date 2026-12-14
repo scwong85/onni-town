@@ -19,7 +19,7 @@ import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
 import { getParcelDef, parcelDefs } from './sim/content';
-import { DAY_SECONDS, dayFraction, isGoldenHour } from './sim/day';
+import { dayFraction, isGoldenHour } from './sim/day';
 import { CARD_EVENTS, EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK, perksFor, stampDefs } from './sim/stamps';
@@ -47,7 +47,9 @@ import { install, installHtml, registerServiceWorker, setupInstall, setupLandsca
 const MAX_CATCH_UP = 0.5;
 const params = new URLSearchParams(location.search);
 const baseSeed = Number(params.get('seed')) || Math.floor(Math.random() * 2 ** 31);
-const dayLength = Math.min(3600, Math.max(3, Number(params.get('day')) || DAY_SECONDS));
+/** Free play's day: five minutes, like a round's days (the old 15-minute day was too long). */
+const FREE_PLAY_SECONDS = 300;
+const dayLength = Math.min(3600, Math.max(3, Number(params.get('day')) || FREE_PLAY_SECONDS));
 const roomParam = params.get('room');
 const parcelIds = (params.get('parcels') ?? '').split(',').filter((id) => parcelDefs.some((d) => d.id === id));
 /** `?parcels=` gives the fixed M2–M4 test days (clear, no event, no drafts, nothing saved). */
@@ -447,7 +449,6 @@ async function boot() {
     try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({
       save, onNew: newRunScreen, onSettings: settings.toggle,
-      onFree: () => { location.href = `${menuUrl()}?mode=endless`; },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
       onAlbum: (tab) => {
         let shots: Record<string, string> = {}, portraits: Record<string, string> = {};

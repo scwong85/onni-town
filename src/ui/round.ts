@@ -76,8 +76,6 @@ export interface TitleOptions {
   save: PlayerSave;
   onContinue?: () => void;
   onNew: () => void;
-  /** Free play: the endless day in the open town, no rounds. */
-  onFree?: () => void;
   onWardrobe: () => void;
   onSettings: () => void;
   /** Graphics PR 9: the Stamp album; M21: the whole Album. */
@@ -114,7 +112,6 @@ export function showTitle(o: TitleOptions): Closable {
     <nav class="title-menu" aria-label="Menu">
     ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button>` : ''}
     <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run</button>
-    ${o.onFree ? '<button class="btn small" id="free-play">Free play <span class="muted">(no rounds)</span></button>' : ''}
     <button class="btn small" id="wardrobe-btn">Wardrobe <span class="muted">(${s.meta.postStamps} post stamps)</span></button>
     ${o.onAlbum ? `<button class="btn small secondary" id="album-btn">Album</button><button class="btn small secondary" id="board-btn">Commissions <span class="muted">(${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length})</span></button>` : ''}
     <button class="btn small secondary" id="title-settings">Settings</button>
@@ -123,7 +120,6 @@ export function showTitle(o: TitleOptions): Closable {
   </div>`, 'title');
   if (o.onContinue) on(root, '#continue-run', o.onContinue);
   on(root, '#new-run', o.onNew);
-  if (o.onFree) on(root, '#free-play', o.onFree);
   on(root, '#wardrobe-btn', o.onWardrobe);
   on(root, '#title-settings', o.onSettings);
   if (o.onAlbum) { const album = o.onAlbum; on(root, '#album-btn', () => album()); on(root, '#board-btn', () => album('commissions')); }
