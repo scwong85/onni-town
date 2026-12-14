@@ -145,6 +145,8 @@ export function chinaKit(assets: Assets): Map<string, THREE.Object3D> {
   out.set('smokehouse', building({ w: 8.3, d: 6.3, tiers: 2, h: 7 }));
   out.set('cn_gate', paifang());
   out.set('lamp', lampPost());
+  const blossom = assets.town.get('tree_blossom'); // plum blossom instead of the valley's pines
+  if (blossom) out.set('tree_pine', blossom);
   built.set(assets, out);
   return out;
 }

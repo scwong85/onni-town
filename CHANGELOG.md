@@ -2,7 +2,8 @@
 
 ## 2026-12-14 — Chinatown: Fell Valley's new look
 - **Fell Valley is now Chinatown** to look at: traditional Chinese buildings in red and orange (tiered hip roofs with gold up-curled corners, timber posts, gold-framed doors, lattice windows that glow at night, hanging lanterns), a **paifang gate** over the road in, red lamp posts with lanterns, a paved street, and a red-roofed silhouette from afar. The buildings are built in code (`src/render/chinatown.ts`; there is no Blender in the cloud build) and swap in for the old kit pieces, so footprints, colliders, quests and saves are unchanged.
-- Still the old valley underneath: its folk, dialogue, parcels and deep cold have not been re-themed yet.
+- **Re-themed folk and mail:** Marta, Aslak, Birgit, Tuure, Kalle and Senja are now **Mei** (retired postwoman), **Wei** (lantern maker), **Lan** (tea merchant), **Jun** (lift attendant), **Hao** (koi keeper) and **Xiu** (high cook), with new lines, talks, gossip, pair chatter, routines and quests (Mei's *Lane markers*, *The bridge plan*, *The last bridge*; Lan's herbs). Parcels are now bamboo lantern ribs, a seven-year tea cake, chilled almond jelly, silk floss, a temple bell, hot soy milk, tea eggs and so on. The six Stamps are renamed (Cloud Steps, Brazier Warm, Dragon Descent, Lion Dog, Dumpling Express, Gatekeeper) with the same effects; the two day cards are Chinatown run and Snow lantern day. Plum-blossom trees replace the pines. Ids, positions and saves are unchanged.
+- **Kept on purpose:** the deep cold. It is a gameplay rule (hot and cold parcels drift twice as fast, and Brazier Warm answers it), so Chinatown is a cold hill-town with braziers and steamers rather than a warm one. The Stamp glyphs and parcel models are still the old pictures (crampons, a cheese wheel, wool).
 
 ## 2026-12-14 — Free play day is five minutes
 - The endless free-play day (reached by `?mode=endless`, no title button) is now 5 minutes instead of 15.

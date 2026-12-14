@@ -302,7 +302,8 @@ Any courier can take these.
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Crampons | common | carry, movement | Heavy and two-person parcels slow you 20% less, and you walk 4% faster. | role: utility; locked: finish Marta's story in Fell Valley |
+| Brazier Warm | common | temperature | The deep cold of Chinatown only half-chills your parcels. | role: safety; locked: finish Marta's story in Fell Valley |
+| Cloud Steps | common | carry, movement | Heavy and two-person parcels slow you 20% less, and you walk 4% faster. | role: utility; locked: finish Marta's story in Fell Valley |
 | Doorstep Manner | common | social | Hand over from a little further away (+40%). | role: utility |
 | Dry Bag | common | carry | Fragile mail in your hands takes 40% less damage, spray included. | role: safety; locked: finish Ilse's story on the Skerries |
 | Early Bird | common | social | Deliveries in the first 30 s of the day give double Warmth. | role: scaler |
@@ -316,28 +317,27 @@ Any courier can take these.
 | Lucky Penny | common | social | +1 coin on every delivery. | role: scaler |
 | Overarm | common | throw | Throw 20% further. | role: utility |
 | Quick Step | common | movement | Walk 12% faster. | role: utility |
-| Stove Warm | common | temperature | The deep cold of Fell Valley only half-chills your parcels. | role: safety; locked: finish Marta's story in Fell Valley |
 | Strong Arms | common | carry | Heavy and two-person parcels slow you 25% less. | role: safety |
 | Tailwind | common | movement | Glide about 30% further. | role: utility; needs the glide skill |
 | Thermos Lining | common | temperature, carry | Hot and cold parcels drift 50% slower. | role: safety |
 | Thick Soles | common | movement, carry | Walk 6% faster; heavy parcels slow you 10% less. | role: safety |
 | Bigger Book | uncommon | social | One more slot in your Stamp book. | role: utility |
 | Butterfingers Insurance | uncommon | carry | Your first breakage of the day is ignored. | role: safety |
-| Downhill Run | uncommon | movement | A drop-off from 4 m or more above gets +1 star, and tips are 4% higher. | role: multiplier; locked: finish Marta's story in Fell Valley |
+| Dragon Descent | uncommon | movement | A drop-off from 4 m or more above gets +1 star, and tips are 4% higher. | role: multiplier; locked: finish Marta's story in Fell Valley |
 | Frost Stamp | uncommon | temperature | Warm hot or cold mail tips 50% more. | role: scaler |
 | Gull's Errand | uncommon | social | Pet errands tip 30% more. | role: utility; locked: finish Ilse's story on the Skerries |
 | Kettle Whistle | uncommon | temperature | Warm hot or cold mail gives +1 Warmth. | role: multiplier |
+| Lion Dog | uncommon | social | Pets trot 25% faster and their errands tip 20% more. | role: utility; locked: finish Marta's story in Fell Valley |
 | Night Owl | uncommon | social | Golden hour pays ×2.5 instead of ×2. | role: scaler |
 | Postal Pigeon | uncommon | throw, social | Throw 40% further and catch from further away. | role: utility |
-| Sheepdog Slope | uncommon | social | Pets trot 25% faster and their errands tip 20% more. | role: utility; locked: finish Marta's story in Fell Valley |
 | Spring Heels | uncommon | movement | Jump 15% higher. | role: utility |
 | Spyglass | uncommon | throw | Long throws pay 25% more and fly a little further. | role: utility; locked: finish Ilse's story on the Skerries |
-| Cheese Wheel Express | rare | carry | Heavy loads slow you 30% less, and tips are 6% higher. | role: multiplier; locked: finish Marta's story in Fell Valley |
+| Dumpling Express | rare | carry | Heavy loads slow you 30% less, and tips are 6% higher. | role: multiplier; locked: finish Marta's story in Fell Valley |
 | Fogbound Flask | rare | temperature | Hot and cold parcels drift 40% slower. | role: safety |
+| Gatekeeper | rare | social | Every delivery tips 1 coin more, and due mail gives +1 Warmth. | role: scaler; locked: finish Marta's story in Fell Valley |
 | Harbour Pilot | rare | carry | Tips 8% higher, and one breakage a day is ignored. | role: multiplier; locked: finish Ilse's story on the Skerries |
 | Heat Exchange | rare | temperature | Drift 25% slower; warm mail tips 30% more. | role: scaler |
 | Lamp Keeper | rare | social | Due mail gives +1 Warmth, and tips are 5% higher. | role: scaler; locked: finish Ilse's story on the Skerries |
-| Pass Keeper | rare | social | Every delivery tips 1 coin more, and due mail gives +1 Warmth. | role: scaler; locked: finish Marta's story in Fell Valley |
 | Pen Pal | rare | social | The shop also offers Stamps of one other courier (chosen by the round's seed). | role: multiplier; locked: reach Ascension 8 |
 | Sled Season | rare | movement | The kick-sled is fast on any surface, not only snow. | role: utility; needs the sled skill |
 | Sunny Side | rare | temperature | Drift 15% slower; warm mail gives +1 Warmth. | role: multiplier |
@@ -672,8 +672,8 @@ Each evening you choose tomorrow from **two day cards**. A card sets weather, an
 | Fog Point run | hard | fog | none | fogpoint | Mail to and from the village across the coast road. |
 | Skerries run | hard | gale | none | skerries | Mail across the strait to the islets. The gale is up and the spray flies: keep fragile things in the satchel. |
 | Frozen Skerries | hard | snow | none | skerries | A hard frost: the sea has frozen between the islets and across the strait. You can walk there, if your feet hold. |
-| Fell Valley run | hard | snow | none | fell | Mail up and down the pass road in the deep cold: hot and cold parcels drift twice as fast, so keep them moving and out of the wind. |
-| Powder day | hard | snow | none | fell, hill | Fresh snow over the valley and the pass road. Nothing is cold enough to stay cold and nothing hot stays hot: everything drifts fast. |
+| Chinatown run | hard | snow | none | fell | Mail up and down the gate road in the deep cold: hot and cold parcels drift twice as fast, so keep them moving and out of the wind. |
+| Snow lantern day | hard | snow | none | fell, hill | Fresh snow over the lanes and the gate road. Nothing is cold enough to stay cold and nothing hot stays hot: everything drifts fast. |
 
 | Festival (day 5) | Joins | Target | Blurb |
 |---|---|---|---|
@@ -777,7 +777,7 @@ The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a
 - **Quests** (`quests.json`): a townsperson with a `!` offers a task, from simple favours ("fetch Aino's glasses") to story chains. Open the quest log with Tab. The log does not pause the day; conversations and menus do.
 - **Favours** on round days are small extra requests worth Coins and friendship.
 - **The Skerries** (R2): seven islets joined by boardwalks, with six islanders (Brynja the ferry-woman, Sune the net mender, Ilse the lamp keeper, Aava the chapel warden, Odd the smoker and Pia the schoolteacher). Open it at the post office board with **The Skerries ferry line** (rank 5, Fog Point light restored, Torsti's story told). Ride the **ferry** from the Island's south shore (a stop beside the pier, free, about 20 s). *Spray:* in a gale or fog a fragile parcel held in your hands slowly gets wet; the satchel, a pet's pack, padding and sturdy boots keep it safe. *Ice:* on a snow day the strait and the sea between the islets freeze, so you can walk. Ilse's three-part story ends with Ragnar's last letter and unlocks six Stamps (Dry Bag, Ferry Fare, Gull's Errand, Spyglass, Lamp Keeper, Harbour Pilot). Two day cards use it: Skerries run (gale) and Frozen Skerries (snow).
-- **Chinatown** (R3, once the *Fell Valley*): a district behind the Hill on three tiers, built in a traditional Chinese style: red and orange timber halls with tiered tile roofs, gold trim and lanterns, a paifang gate over the road in, and a paved street. (Its folk and stories are still the old valley's.) It sits on three tiers (the village floor, the sheep terrace with the frozen tarn, the high farm), reached by stairs from the pass road, with six folk (Marta the retired postwoman, Aslak the sawmiller, Birgit the cheese-maker, Tuure the lift attendant, Kalle the shepherd and Senja the high farmer). Open it at the post office board with **The pass road** (rank 4, the ferry line restored, Ilse's story told). The **lift** between the village station and the high farm is free and takes about 20 s of the day. The valley has **deep cold**: hot and cold parcels drift to room temperature twice as fast there (Stove Warm and its kin cut that). Marta's three quests end with Ragnar's last letter and unlock six Stamps; there are two snow day cards (Fell Valley run, Powder day).
+- **Chinatown** (R3, once the *Fell Valley*): a district behind the Hill on three tiers, built in a traditional Chinese style: red and orange timber halls with tiered tile roofs, gold trim and lanterns, a paifang gate over the road in, and a paved street. Its six folk are Mei the retired postwoman, Wei the lantern maker, Lan the tea merchant, Jun the lift attendant, Hao the koi keeper and Xiu the high cook; plum-blossom trees line the lanes and the old frozen tarn is the koi pond. It sits on three tiers (the village floor, the sheep terrace with the frozen tarn, the high farm), reached by stairs from the pass road, with six folk (Marta the retired postwoman, Aslak the sawmiller, Birgit the cheese-maker, Tuure the lift attendant, Kalle the shepherd and Senja the high farmer). Open it at the post office board with **The pass road** (rank 4, the ferry line restored, Ilse's story told). The **lift** between the village station and the high farm is free and takes about 20 s of the day. The valley has **deep cold**: hot and cold parcels drift to room temperature twice as fast there (Stove Warm and its kin cut that). Marta's three quests end with Ragnar's last letter and unlock six Stamps; there are two snow day cards (Fell Valley run, Powder day).
 - **Regions**: districts are ordered in `src/data/regions.json`; the first match wins and the last is the catch-all. Each has music, a map area and a region, and the registry is checked at load.
 
 ## 13. Records: album, badges, commissions, trophies

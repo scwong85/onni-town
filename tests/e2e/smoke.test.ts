@@ -1318,9 +1318,9 @@ describe('R3 Fell Valley: the lift and the high farm', () => {
     const front = await page.evaluate(() => { const s = (window as any).__onni.level.busStops.fell; const a = (s[3] * Math.PI) / 180; return [s[0] + Math.sin(a) * 2.4, s[2] + Math.cos(a) * 2.4]; });
     await teleport(page, front[0]!, 1, front[1]!);
     await page.waitForTimeout(500);
-    expect(await page.textContent('#prompt')).toMatch(/Ride the lift up to the high farm/);
+    expect(await page.textContent('#prompt')).toMatch(/Ride the lift up to the high tea garden/);
     await page.keyboard.press('KeyF');
-    await page.waitForFunction(() => /high farm/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
+    await page.waitForFunction(() => /high tea garden/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
     const here = await state(page);
     expect(here.pos.x).toBeGreaterThan(270);
     await page.waitForFunction(() => (window as any).__onni.regions().regions.find((r: { id: string }) => r.id === 'fell').state === 'loaded', undefined, { timeout: 20_000 });

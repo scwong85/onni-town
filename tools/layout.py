@@ -597,7 +597,7 @@ lv['spots'] += [[112, 0, 9], [152, 0, 12], [176, 0, 10], [190, 0, 14], [208, FVT
 lv['duoSpots'] += [[150, 0, 22], [228, FVT1, 8], [304, FVT2, 14]]
 lv['places']['fell_hut'] = [338, FVT2, 12]
 lv['districts'].append({'id': FV, 'name': 'Chinatown', 'rank': 4, 'requires': 'pass_road', 'walls': [{'pos': [100.2, 6, 0], 'size': [0.4, 12, 100]}],
-                        'gates': [[100.2, 0, 6, 90, 6]], 'signs': [[98.6, 0, 3.8, 90]], 'inside': "a high valley: the sawmill, the dairy, the frozen tarn and the farm above the pass"})
+                        'gates': [[100.2, 0, 6, 90, 6]], 'signs': [[98.6, 0, 3.8, 90]], 'inside': "Chinatown: red-and-orange lanes, the lantern workshop, the tea shop, the koi pond and the tea garden above the gate"})
 lv['busStops'] = {k: [x, BUS_Y.get(k, 0), z, r] for k, (x, z, r) in BUS_STOPS.items()}
 lv['busLines'] = [['town', 'fogpoint'], ['island', 'skerries'], ['fell_high', 'fell']]  # which stops run to each other (the ferry runs once the Skerries are open)
 # Which way each townsperson faces (radians; 0 = +z, toward most doors' street), and the hand-off slots in front

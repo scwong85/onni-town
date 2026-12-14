@@ -266,7 +266,7 @@ export class Hud {
     } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.toast(`<b>${getNpcDef(e.bond.npcId).name}</b> liked that. <span class="muted">♥ friendship</span>`, 2600, 'low', 'friend');
     else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.toast(`You chatted with <b>${getNpcDef(e.bond.npcId).name}</b>. <span class="muted">♥ friendship</span>`, 1800, 'low', 'friend'); else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`, 2600, 'critical');
     else if (e.type === 'returned' && e.playerId === localId) this.toast(`The <b>${name(e.parcelUid)}</b> goes back to ${getNpcDef(e.to).name}. <span class="muted">Someone else can take it.</span>`, 2600);
-    else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : e.at === 'island' ? '⛴️ Back on the Island, by the ferry stop.' : e.at === 'skerries' ? '⛴️ The Skerries. <span class="muted">Mind the spray.</span>' : e.at === 'fell' ? '🚡 Down at the village, by the lift.' : e.at === 'fell_high' ? '🚡 The high farm. <span class="muted">Mind the cold: hot mail cools fast.</span>' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
+    else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : e.at === 'island' ? '⛴️ Back on the Island, by the ferry stop.' : e.at === 'skerries' ? '⛴️ The Skerries. <span class="muted">Mind the spray.</span>' : e.at === 'fell' ? '🚡 Down in the lower street, by the lift.' : e.at === 'fell_high' ? '🚡 The high tea garden. <span class="muted">Mind the cold: hot mail cools fast.</span>' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
     else if (e.type === 'shielded' && e.playerId === localId) this.toast('Butterfingers Insurance: no harm done!');
     else if (e.type === 'petSend' && e.playerId === localId) {
@@ -536,7 +536,7 @@ export class Hud {
       else if (act?.kind === 'travel') {
         const ferry = act.to === 'skerries' || act.to === 'island';
         const lift = act.to === 'fell' || act.to === 'fell_high';
-        const where = act.to === 'town' ? 'back to town' : act.to === 'island' ? 'back to the Island' : act.to === 'fell' ? 'down to the village' : act.to === 'fell_high' ? 'up to the high farm' : `to ${DISTRICT_NAMES[act.to] ?? act.to}`;
+        const where = act.to === 'town' ? 'back to town' : act.to === 'island' ? 'back to the Island' : act.to === 'fell' ? 'down to the lower street' : act.to === 'fell_high' ? 'up to the high tea garden' : `to ${DISTRICT_NAMES[act.to] ?? act.to}`;
         const load = held ? ` <span class="muted">(your ${getParcelDef(held.defId).name} comes too)</span>` : '';
         html = `<b>${glyph(device, 'interact')}</b> ${lift ? '🚡 Ride the lift' : ferry ? '⛴️ Take the ferry' : '🚌 Take the post bus'} ${where}${load} <span class="muted">· free, about 20 s of the day</span>`;
       }

@@ -5023,7 +5023,7 @@
     },
     {
       "id": "crampons",
-      "name": "Crampons",
+      "name": "Cloud Steps",
       "blurb": "Heavy and two-person parcels slow you 20% less, and you walk 4% faster.",
       "rarity": "common",
       "tags": [
@@ -5050,8 +5050,8 @@
     },
     {
       "id": "stove_warm",
-      "name": "Stove Warm",
-      "blurb": "The deep cold of Fell Valley only half-chills your parcels.",
+      "name": "Brazier Warm",
+      "blurb": "The deep cold of Chinatown only half-chills your parcels.",
       "rarity": "common",
       "tags": [
         "temperature"
@@ -5071,7 +5071,7 @@
     },
     {
       "id": "downhill_run",
-      "name": "Downhill Run",
+      "name": "Dragon Descent",
       "blurb": "A drop-off from 4 m or more above gets +1 star, and tips are 4% higher.",
       "rarity": "uncommon",
       "tags": [
@@ -5097,7 +5097,7 @@
     },
     {
       "id": "sheepdog_slope",
-      "name": "Sheepdog Slope",
+      "name": "Lion Dog",
       "blurb": "Pets trot 25% faster and their errands tip 20% more.",
       "rarity": "uncommon",
       "tags": [
@@ -5123,7 +5123,7 @@
     },
     {
       "id": "cheese_wheel_express",
-      "name": "Cheese Wheel Express",
+      "name": "Dumpling Express",
       "blurb": "Heavy loads slow you 30% less, and tips are 6% higher.",
       "rarity": "rare",
       "tags": [
@@ -5149,7 +5149,7 @@
     },
     {
       "id": "pass_keeper",
-      "name": "Pass Keeper",
+      "name": "Gatekeeper",
       "blurb": "Every delivery tips 1 coin more, and due mail gives +1 Warmth.",
       "rarity": "rare",
       "tags": [
