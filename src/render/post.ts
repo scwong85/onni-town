@@ -62,9 +62,15 @@ export class Post {
     this.resize(size.x, size.y);
   }
 
+  private style: StyleDef | null = null;
+  private snowDay = false;
+  /** Snow day: bright ground would bloom into glare, so the bloom is much weaker and starts higher. */
+  setSnowDay(on: boolean): void { if (on !== this.snowDay) { this.snowDay = on; if (this.style) this.setStyle(this.style); } }
+
   setStyle(s: StyleDef): void {
+    this.style = s;
     const p = s.post;
-    this.bloom.strength = p.bloom; this.bloom.radius = p.bloomRadius; this.bloom.threshold = p.bloomThreshold;
+    this.bloom.strength = this.snowDay ? p.bloom * 0.3 : p.bloom; this.bloom.radius = p.bloomRadius; this.bloom.threshold = this.snowDay ? Math.min(1, p.bloomThreshold + 0.12) : p.bloomThreshold;
     const u = this.grade.uniforms;
     u.uVignette!.value = p.vignette; u.uTilt!.value = p.tiltShift; u.uSat!.value = p.saturation; u.uContrast!.value = p.contrast;
     (u.uLift!.value as THREE.Color).set(p.lift); u.uGrain!.value = p.grain;

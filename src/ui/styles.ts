@@ -722,6 +722,7 @@ body.touch.drawer-open #objective { display:none !important; }
 .tut-legend { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr; gap:5px; font-size:13px; line-height:1.3; } .tut-legend li { display:flex; gap:7px; }
 .tut-n { flex:none; width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff; display:inline-flex; align-items:center; justify-content:center; font:700 12px var(--display); }
 #tip { position:fixed; left:50%; bottom:78px; transform:translateX(-50%); display:none; align-items:flex-start; gap:10px; background:#fff8dc; border:2px solid var(--accent); border-radius:14px; padding:8px 10px 8px 12px; max-width:min(460px,86vw); z-index:25; font-size:14px; line-height:1.35; color:var(--ink); box-shadow:0 5px 18px rgba(51,65,92,.3); animation:tipin .35s ease-out; }
+#tip kbd { display:inline-block; min-width:18px; text-align:center; padding:0 6px; border-radius:6px; background:#fff; border:2px solid #33415c55; border-bottom-width:3px; font:700 12px var(--body); }
 #tip .tip-ico { font-size:22px; flex:none; display:inline-flex; } #tip .tip-ok { flex:none; border:0; background:#33415c18; border-radius:50%; width:26px; height:26px; padding:4px; cursor:pointer; color:var(--ink); }
 @keyframes tipin { from { opacity:0; transform:translate(-50%,10px); } }
 body.touch #tip { bottom:calc(14px + var(--sb)); max-width:min(380px,50vw); font-size:12px; padding:6px 8px; }

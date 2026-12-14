@@ -195,7 +195,7 @@ async function boot() {
   // Onboarding: one-time tips (not in the e2e build, which drives the game with its own scripts).
   const tips = new Tips();
   tips.enabled = !e2e || params.get('tutorial') === '1';
-  hud.onTip = (id) => tips.show(id);
+  hud.onTip = (id, vars) => tips.show(id, vars);
   // Walk-in shops (M13): buying changes the save (and, through the profile, what the host knows).
   const shop = new ShopPanel((s) => persist(s));
   // Quests (M14): the log (Tab / 📜), and the ! and ? over townsfolk.

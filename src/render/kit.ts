@@ -68,7 +68,8 @@ const hsl = { h: 0, s: 0, l: 0 };
 
 /** Materials for the current art style: toon materials, outline hulls and static batching by material name. */
 const SNOWY = new Set(['grass', 'leaf', 'leaf_alt', 'roof', 'roof_alt', 'pine', 'blossom', 'hill']);
-const SNOW_WHITE = new THREE.Color('#e6eefa');
+/** Snow is a soft blue-grey, not paper white: pure white blooms into glare under the Storybook sun. */
+const SNOW_WHITE = new THREE.Color('#d3deec');
 
 export class Kit {
   style!: StyleDef;
@@ -145,11 +146,14 @@ bool occluded(vec3 p) {
   }
 
   private snow = 0;
+  /** The scene tones the sun and the bloom down on a snow day (snow reflects: the Storybook look blinded). */
+  onSnowChange: ((k: number) => void) | null = null;
   /** Snow day: grass, leaves and roofs go white (0..1). */
   setSnow(k: number): void {
     if (k === this.snow) return;
     this.snow = k;
     for (const [name, m] of this.mats) if (SNOWY.has(name)) this.apply(m, name);
+    this.onSnowChange?.(k);
   }
 
   /** Bumped on every art-style change (baked vertex colours check it). */

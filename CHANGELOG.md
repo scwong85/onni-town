@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — Snow glare, Postbag explained, a nearer start, a closer card
+- **Snow no longer blinds in Storybook.** Snow is a soft blue-grey instead of paper white, the snow caps on the Hill are dimmer, and on a snow day the sun and sky come down a notch and the bloom is much weaker.
+- **Postbag explained.** Ronja's Route text now says what it does (press Send: your parcels get numbers, nearest first; deliver them in order for +1 Warmth each and +2 stars on the last; out of order cancels it). The prompt line says the same in plain words, a one-time tip shows it the first time you carry two or more, and the guide's subclass page gives it as the example.
+- **Days 1 and 2 stay close to home.** All mail is to and from the Harbour and one neighbouring district from the day card (the briefing shows the two); no region runs on those days. From day 3 every district is in play.
+- **The "Deliver to" card follows the nearest parcel you can deliver**, not the one you took first. It only switches when another is clearly closer (3 m), and picking one yourself (R, or a tap on a row) keeps it until it is delivered. Parcels whose recipient is still a riddle are skipped.
+- **Stamp unlock text:** Chinatown's Stamps now say "finish Mei's story in Chinatown" (they said Marta in Fell Valley).
+
 ## 2026-12-14 — Onboarding, a clearer "Deliver to" card and day clock
 - **Where to deliver is obvious now.** A big **Deliver to** card sits top centre (clear on phones too): the recipient's name, an arrow that turns with the camera, the distance (turns green and says *here!* when you are next to them) and what they are doing or when it is due. Tap or click it to switch parcel. The old list in the top right stays for the full picture.
 - **The day clock moved to the top centre and says what it is.** A wide track with the sun walking to sunset, the part of the day (*Morning, Midday, Afternoon, Golden hour*), minutes left, red marks for due times, and a pulse in the last stretch. On phones it is a slimmer version in the same place; toasts moved to the left so nothing overlaps.

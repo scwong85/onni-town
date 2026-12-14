@@ -35,6 +35,7 @@ void main(){
 /** Sky dome, clouds, fog, sun and hemisphere light driven by the style's time-of-day stops. */
 export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight, initial: StyleDef) {
   let style = initial;
+  let snowK = 1;
   const uniforms = {
     uTop: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uSun: { value: new THREE.Color() },
     uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uDisc: { value: 0 }, uGlow: { value: 0 },
@@ -80,8 +81,8 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
     uniforms.uSun.value.copy(sun.color);
     mix(hemi.color, a.hemi, b.hemi, k);
     mix(hemi.groundColor, a.ground, b.ground, k);
-    sun.intensity = (a.sunI + (b.sunI - a.sunI) * k) * 0.72;
-    hemi.intensity = (a.hemiI + (b.hemiI - a.hemiI) * k) * 1.3;
+    sun.intensity = (a.sunI + (b.sunI - a.sunI) * k) * 0.72 * snowK;
+    hemi.intensity = (a.hemiI + (b.hemiI - a.hemiI) * k) * 1.3 * snowK;
     fog.color.copy(uniforms.uHorizon.value);
     const elev = THREE.MathUtils.degToRad(26 + 44 * Math.sin(Math.PI * Math.min(1, f)));
     const az = THREE.MathUtils.degToRad(35 + 110 * f);
@@ -98,6 +99,8 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
     get sunDir() { return uniforms.uSunDir.value; },
     get night() { return uniforms.uNight.value; },
     /** Fog distance multiplier (sea fog days pull it in). */
+    /** Snow day: the white ground throws the light back, so the sun and sky are dimmed a little. */
+    setSnowDay(on: boolean) { snowK = on ? 0.85 : 1; },
     setFogScale(k: number) { fog.near = 90 * k; fog.far = 330 * k; },
     setStyle(s: StyleDef) { style = s; uniforms.uDisc.value = s.sunDisc ? 1 : 0; cloudMat.opacity = s.clouds.opacity; clouds.children.forEach((c, i) => { c.visible = i < s.clouds.count + 2; }); },
     /** Returns the glow (0..1) for windows and lanterns. */

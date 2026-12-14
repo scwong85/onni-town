@@ -20,8 +20,8 @@ const wait = (w: World, seconds: number) => { for (let i = 0; i < Math.round(sec
 const press = (w: World, bit: number) => { tickAs(w, 0, { buttons: bit }); tickAs(w, 0); };
 
 /** A round day as `courier`, everyone at their door, no surprises. */
-async function courierWorld(courier: string): Promise<World> {
-  const run = { ...newRun(11, { goodwill: true, slots: true }, courier), day: 2, dawnPick: undefined };
+async function courierWorld(courier: string, day = 2): Promise<World> {
+  const run = { ...newRun(11, { goodwill: true, slots: true }, courier), day, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
   delete plan.schedule;
   plan.surprises = { happenings: [] };
@@ -292,7 +292,8 @@ describe('M22 PR 3a: Ronja\'s pouch, street runs and Stamps', () => {
   });
 
   it('street runs: a second delivery in the same district within 10 s gives +1 Warmth and is recorded', async () => {
-    const w = await courierWorld('ronja');
+    // A later day: from day 3 mail spans every district (days 1–2 keep to the Harbour and one neighbour, which holds few light parcels).
+    const w = await courierWorld('ronja', 4);
     const byDistrict = new Map<string, number[]>();
     const { getNpcDef } = await import('../src/sim/content');
     for (const q of w.state.parcels) if (!q.delivered && light(q.defId) && q.recipientId !== 'halla_post') {

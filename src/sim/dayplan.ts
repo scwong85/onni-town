@@ -116,6 +116,8 @@ export interface RoundDay {
   target: number;
   /** Districts where most of today's mail goes (the rest of town is still reachable). */
   focus: string[];
+  /** Days 1–2: mail comes from, and goes to, only these (the Harbour and one district next to it); every district is in play from day 3. */
+  limit?: string[];
   /** Relative weight of parcels by their own tier (index 1–4). */
   tierWeights: [number, number, number, number, number];
   /** Parcels at dawn, and how many may wait at once during the day. */
@@ -219,6 +221,18 @@ export interface PlanOptions {
   trophies?: readonly Trophy[];
 }
 
+/** The first days of a round keep to two neighbouring districts, so a courier with few Stamps and skills is not sent across the whole map. */
+export const EARLY_DAYS = 2;
+/** Districts that border the Harbour on foot. */
+const HARBOUR_NEIGHBOURS = ['oldtown', 'hill', 'cliffs', 'island'];
+/** Days 1–2: the Harbour and one neighbour from the day card's focus (one the courier can reach), else Old Town; the briefing shows these two. */
+export function starterDay(R: RoundDay, open: readonly string[]): RoundDay {
+  const ok = (d: string) => HARBOUR_NEIGHBOURS.includes(d) && open.includes(d) && !R.unreachable?.includes(d);
+  const partner = R.focus.find(ok) ?? ['oldtown', 'hill'].find(ok) ?? 'oldtown';
+  const limit = ['harbour', partner];
+  return { ...R, focus: limit, limit };
+}
+
 export interface DayPet { owner: number; kind: PetKind }
 
 /** Districts the given rank opens (the Harbour is always open). A region also needs its route restored (M15). */
@@ -257,9 +271,10 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const blow = 3.5 * (event === 'kites' ? KITES.windMul : 1);
   const wind = weather === 'gale' ? { x: Math.cos(angle) * blow, z: Math.sin(angle) * blow } : { x: 0, z: 0 };
 
-  const R = o.round;
-  const open = openDistricts(R ? MAX_RANK : o.teamRank ?? MAX_RANK, level, restored);
-  const isOpen = (p: readonly number[]) => open.includes(districtAt(p[0]!, p[2]!));
+  const open = openDistricts(o.round ? MAX_RANK : o.teamRank ?? MAX_RANK, level, restored);
+  const R = o.round && o.round.day <= EARLY_DAYS ? starterDay(o.round, open) : o.round;
+  // Mail (recipients, senders, spots) stays inside the starter pair on the early days; `open` still says which districts the town has open.
+  const isOpen = (p: readonly number[]) => { const d = districtAt(p[0]!, p[2]!); return open.includes(d) && (!R?.limit || R.limit.includes(d)); };
   const shortcuts = (o.shortcuts ?? []).filter((id, i, a) => id in level.shortcuts && a.indexOf(id) === i);
   const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
   const reachable = (p: readonly number[]) => !R?.unreachable?.includes(districtAt(p[0]!, p[2]!));

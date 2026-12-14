@@ -133,7 +133,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
     const { before, after } = placeGroup('ski_hill');
     place('signpost', 0, 0, 3, 0, before);
     after.position.set(0, 0, 0);
-    const snow = '#f4f8ff';
+    const snow = '#dbe5f2';
     part(after, B(36, 0.06, 96), snow, 82, 1.83, -48, false);
     part(after, B(24, 0.06, 70), snow, 88, 3.63, -49, false);
     part(after, B(14, 0.06, 42), snow, 93, 5.43, -51, false);

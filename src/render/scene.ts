@@ -334,6 +334,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const follow = new FollowCamera();
   follow.zoom = Math.max(0.5, Math.min(6, Number(new URLSearchParams(location.search).get('zoom')) || 1));
   const post = high ? new Post(renderer, scene, follow.camera, style) : null;
+  // Snow day: the sun, sky and bloom come down a notch so the white ground does not blind.
+  kit.onSnowChange = (k) => { sky.setSnowDay(k > 0); post?.setSnowDay(k > 0); };
   function resize() {
     renderer.setSize(window.innerWidth, window.innerHeight);
     follow.resize(window.innerWidth, window.innerHeight);

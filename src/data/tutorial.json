@@ -65,7 +65,7 @@
     {
       "id": "subclass",
       "title": "Subclasses: your playstyle branch",
-      "body": "<p>Every courier has <b>two playstyles</b>. Each Stamp belongs to one of them (or to neither). The more Stamps of one style you hold, the more it gives:</p><table class=\"tut-table\"><tr><td><b>3 Stamps</b></td><td>A new <b>verb</b> or perk, <i>and</i> a trade-off.</td></tr><tr><td><b>5 Stamps</b></td><td>A <b>capstone</b> that sharpens it.</td></tr><tr><td><b>7 Stamps</b></td><td>The <b>mastery</b>: your build's finishing move.</td></tr><tr><td><b>2 + 2</b></td><td>Mix both styles for a <b>hybrid</b> set instead.</td></tr></table><p>You can change your mind: the shop converts a Stamp from one style to the other.</p><table class=\"tut-table styles\"><tr><td>📮 <b>Ronja</b></td><td>Rush · Postbag</td></tr><tr><td>⚾ <b>Kai</b></td><td>Sharpshooter · Strongarm</td></tr><tr><td>🐑 <b>Wilma</b></td><td>Dispatcher · Shepherd</td></tr><tr><td>📦 <b>Bruno</b></td><td>Tower · Bulldozer</td></tr><tr><td>🪂 <b>Siri</b></td><td>Sky Courier · Sprinter</td></tr></table>"
+      "body": "<p>Every courier has <b>two playstyles</b>. Each Stamp belongs to one of them (or to neither). The more Stamps of one style you hold, the more it gives:</p><table class=\"tut-table\"><tr><td><b>3 Stamps</b></td><td>A new <b>verb</b> or perk, <i>and</i> a trade-off.</td></tr><tr><td><b>5 Stamps</b></td><td>A <b>capstone</b> that sharpens it.</td></tr><tr><td><b>7 Stamps</b></td><td>The <b>mastery</b>: your build's finishing move.</td></tr><tr><td><b>2 + 2</b></td><td>Mix both styles for a <b>hybrid</b> set instead.</td></tr></table><p class=\"muted\">Example: Ronja's <b>Postbag</b> lets you press Send to plan a Route (your parcels get numbers, nearest first; deliver them in order for bonus Warmth and stars).</p><p>You can change your mind: the shop converts a Stamp from one style to the other.</p><table class=\"tut-table styles\"><tr><td>📮 <b>Ronja</b></td><td>Rush · Postbag</td></tr><tr><td>⚾ <b>Kai</b></td><td>Sharpshooter · Strongarm</td></tr><tr><td>🐑 <b>Wilma</b></td><td>Dispatcher · Shepherd</td></tr><tr><td>📦 <b>Bruno</b></td><td>Tower · Bulldozer</td></tr><tr><td>🪂 <b>Siri</b></td><td>Sky Courier · Sprinter</td></tr></table>"
     },
     {
       "id": "ready",
@@ -80,7 +80,8 @@
     "draft": "<b>Pick a Stamp.</b> Stamps are your perks for the whole round. Read each card, then choose one.",
     "shop": "<b>Evening shop.</b> Spend Coins on Stamps, skills and pets. You can also remove or reroll a Stamp you do not want.",
     "subclass": "<b>Subclass bonus!</b> Three Stamps of one playstyle unlocked a new verb, with a trade-off. Five give a capstone, seven a mastery; two of each style make a hybrid. The shop can convert a Stamp to the other style.",
-    "golden": "<b>Golden hour.</b> The sun is low: every delivery pays extra until sunset."
+    "golden": "<b>Golden hour.</b> The sun is low: every delivery pays extra until sunset.",
+    "postbag": "<b>Postbag Route.</b> You carry 2 or more parcels: press <kbd>{send}</kbd> and they are numbered 1, 2, 3… nearest recipient first (the numbers show on your delivery list). Deliver them in that order: +1 Warmth for each and +2 stars on the last. Delivering out of order cancels the Route."
   },
   "tipTargets": {
     "parcel": "#objective",

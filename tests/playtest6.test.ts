@@ -40,7 +40,7 @@ describe('play test after M19a', () => {
     }
     // Siri can get anywhere, so the cliffs get mail on some of her days.
     const siriCliffs = [1, 2, 3, 4, 5, 6, 7, 8].some((seed) => {
-      const plan = planDay(roundPlanOptions(runAs('siri', seed)));
+      const plan = planDay(roundPlanOptions(runAs('siri', seed, 3)));
       return [...Object.values(plan.parcels), ...(plan.stream ?? [])].some((q) => homeDistrict(q.recipientId) === 'cliffs');
     });
     expect(siriCliffs).toBe(true);

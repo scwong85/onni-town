@@ -70,7 +70,7 @@ export function controlsHint(): string {
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
 export class Hud {
   /** Onboarding: ask for a one-time tip (main shows it the first time only). */
-  onTip: ((id: string) => void) | null = null;
+  onTip: ((id: string, vars?: Record<string, string>) => void) | null = null;
   /** M23c: the local courier is a Tower (the sway line says which way to steer). */
   private tower = false;
   private clock = div('hud-clock');
@@ -615,8 +615,9 @@ export class Hud {
         const posOf = (id: string) => npcAt(level, id, secs, state.plan?.schedule, state.day.dayLength);
         const next = stops[0];
         const can = routeOrder(state.parcels, localId, p.pos, perks.route, posOf);
-        const line = next ? `<span class="muted"><b class="own">Route ${next.route}/${next.route! + stops.length - 1}</b>: next ${getNpcDef(next.recipientId).name}${can.length ? ` · ${glyph(device, 'route')} mark a new Route` : ''}</span>`
-          : can.length ? `<span class="muted"><b class="own">${glyph(device, 'route')}</b> mark a Route (${can.length} parcels, nearest first): in order, +1 Warmth each and +2 stars at the end</span>` : '';
+        if (can.length) this.onTip?.('postbag', { send: bindingLabel('send') || 'Send' });
+        const line = next ? `<span class="muted"><b class="own">Route ${next.route}/${next.route! + stops.length - 1}</b>: deliver to ${getNpcDef(next.recipientId).name} next (numbers on your list; out of order cancels it)${can.length ? ` · ${glyph(device, 'route')} plan a new Route` : ''}</span>`
+          : can.length ? `<span class="muted"><b class="own">${glyph(device, 'route')}</b> Plan a Route: numbers your ${can.length} parcels nearest first. Deliver in order for +1 Warmth each and +2 stars at the end</span>` : '';
         if (line) html = html ? `${html}<br>${line}` : line;
       }
       // Wilma (play test after M19a): Send hands what she holds to a free pet, who takes it to the door.

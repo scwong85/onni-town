@@ -6404,7 +6404,7 @@
       "blurb": "A full bag and a planned round: the neatest route in town.",
       "starter": "pigeonholes",
       "bonus": {
-        "blurb": "Route: Send marks up to 4 parcels you carry as a Route, nearest first. In order, each gives +1 Warmth and the last +2 stars. The satchel holds 2 more, and a street run of 4 heals 1 Goodwill (once a day).",
+        "blurb": "Route: press Send to plan a Route. Up to 4 parcels you carry get numbers 1, 2, 3… nearest recipient first. Deliver them in number order: +1 Warmth each and +2 stars on the last (delivering out of order cancels it). The satchel holds 2 more, and a street run of 4 heals 1 Goodwill (once a day).",
         "effects": [
           {
             "stat": "route",

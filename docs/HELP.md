@@ -79,6 +79,8 @@ A round is **5 days of 300 seconds** each.
 | Shop | Spend Coins (Stamps, skills, pets, gear, snacks, bindings; remove or reroll Stamps). |
 | Tomorrow | Choose between two day cards. |
 
+**Early days stay close to home.** On days 1 and 2 all the mail is to and from the Harbour and one neighbouring district from the day card (the briefing shows the two), and the first two days never draw a region run. From day 3 the whole map is in play.
+
 **Day 5 is the Festival**: a special event with its own rules and a bigger target. Meet its target (with Goodwill still above 0) and you win the round.
 
 **Targets.** Each day has a Warmth target following a curve: **16, 44, 48, 56, 62** (day 1 is gentle). Ascension raises them.
@@ -165,7 +167,7 @@ You convert between styles in the shop. The full list:
 | Style | Idea | Bonus (3 Stamps) | Cost | Capstone (5) | Mastery (7) |
 |---|---|---|---|---|---|
 | Rush (style a) | A few parcels, ever faster: a race against the clock. | Express ticket: Send stamps the parcel in your hands Express. It keeps half the time it had left (or is due in 40 s); on time it gets +1 star and adds 2 links. One more pouch slot, and on-time due mail adds 2 s to your chain. | No street runs, and the satchel holds 1 (the pouch still works). | An on-time Express delivery keeps your chain open twice as long. | At chain ×2.0, every delivery that isn't late counts as Express: +1 star and 2 links. |
-| Postbag (style b) | A full bag and a planned round: the neatest route in town. | Route: Send marks up to 4 parcels you carry as a Route, nearest first. In order, each gives +1 Warmth and the last +2 stars. The satchel holds 2 more, and a street run of 4 heals 1 Goodwill (once a day). | No chain: no links, no chain stars, no ×2.0. Chain Stamps are dormant. | Post slots work from 6 m, and a second letter in your satchel for a letterbox in reach goes in with the first. | Routes of up to 6. A finished Route of 6 doubles the tips of your next Route. |
+| Postbag (style b) | A full bag and a planned round: the neatest route in town. | Route: press Send to plan a Route. Up to 4 parcels you carry get numbers 1, 2, 3… nearest recipient first. Deliver them in number order: +1 Warmth each and +2 stars on the last (delivering out of order cancels it). The satchel holds 2 more, and a street run of 4 heals 1 Goodwill (once a day). | No chain: no links, no chain stars, no ×2.0. Chain Stamps are dormant. | Post slots work from 6 m, and a second letter in your satchel for a letterbox in reach goes in with the first. | Routes of up to 6. A finished Route of 6 doubles the tips of your next Route. |
 
 Hybrid set (2 Stamps of each style): **Village Post** — The chain waits 2 s longer, and post slots reach 1 m further.
 
@@ -306,8 +308,8 @@ Any courier can take these.
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Brazier Warm | common | temperature | The deep cold of Chinatown only half-chills your parcels. | role: safety; locked: finish Marta's story in Fell Valley |
-| Cloud Steps | common | carry, movement | Heavy and two-person parcels slow you 20% less, and you walk 4% faster. | role: utility; locked: finish Marta's story in Fell Valley |
+| Brazier Warm | common | temperature | The deep cold of Chinatown only half-chills your parcels. | role: safety; locked: finish Mei's story in Chinatown |
+| Cloud Steps | common | carry, movement | Heavy and two-person parcels slow you 20% less, and you walk 4% faster. | role: utility; locked: finish Mei's story in Chinatown |
 | Doorstep Manner | common | social | Hand over from a little further away (+40%). | role: utility |
 | Dry Bag | common | carry | Fragile mail in your hands takes 40% less damage, spray included. | role: safety; locked: finish Ilse's story on the Skerries |
 | Early Bird | common | social | Deliveries in the first 30 s of the day give double Warmth. | role: scaler |
@@ -327,18 +329,18 @@ Any courier can take these.
 | Thick Soles | common | movement, carry | Walk 6% faster; heavy parcels slow you 10% less. | role: safety |
 | Bigger Book | uncommon | social | One more slot in your Stamp book. | role: utility |
 | Butterfingers Insurance | uncommon | carry | Your first breakage of the day is ignored. | role: safety |
-| Dragon Descent | uncommon | movement | A drop-off from 4 m or more above gets +1 star, and tips are 4% higher. | role: multiplier; locked: finish Marta's story in Fell Valley |
+| Dragon Descent | uncommon | movement | A drop-off from 4 m or more above gets +1 star, and tips are 4% higher. | role: multiplier; locked: finish Mei's story in Chinatown |
 | Frost Stamp | uncommon | temperature | Warm hot or cold mail tips 50% more. | role: scaler |
 | Gull's Errand | uncommon | social | Pet errands tip 30% more. | role: utility; locked: finish Ilse's story on the Skerries |
 | Kettle Whistle | uncommon | temperature | Warm hot or cold mail gives +1 Warmth. | role: multiplier |
-| Lion Dog | uncommon | social | Pets trot 25% faster and their errands tip 20% more. | role: utility; locked: finish Marta's story in Fell Valley |
+| Lion Dog | uncommon | social | Pets trot 25% faster and their errands tip 20% more. | role: utility; locked: finish Mei's story in Chinatown |
 | Night Owl | uncommon | social | Golden hour pays ×2.5 instead of ×2. | role: scaler |
 | Postal Pigeon | uncommon | throw, social | Throw 40% further and catch from further away. | role: utility |
 | Spring Heels | uncommon | movement | Jump 15% higher. | role: utility |
 | Spyglass | uncommon | throw | Long throws pay 25% more and fly a little further. | role: utility; locked: finish Ilse's story on the Skerries |
-| Dumpling Express | rare | carry | Heavy loads slow you 30% less, and tips are 6% higher. | role: multiplier; locked: finish Marta's story in Fell Valley |
+| Dumpling Express | rare | carry | Heavy loads slow you 30% less, and tips are 6% higher. | role: multiplier; locked: finish Mei's story in Chinatown |
 | Fogbound Flask | rare | temperature | Hot and cold parcels drift 40% slower. | role: safety |
-| Gatekeeper | rare | social | Every delivery tips 1 coin more, and due mail gives +1 Warmth. | role: scaler; locked: finish Marta's story in Fell Valley |
+| Gatekeeper | rare | social | Every delivery tips 1 coin more, and due mail gives +1 Warmth. | role: scaler; locked: finish Mei's story in Chinatown |
 | Harbour Pilot | rare | carry | Tips 8% higher, and one breakage a day is ignored. | role: multiplier; locked: finish Ilse's story on the Skerries |
 | Heat Exchange | rare | temperature | Drift 25% slower; warm mail tips 30% more. | role: scaler |
 | Lamp Keeper | rare | social | Due mail gives +1 Warmth, and tips are 5% higher. | role: scaler; locked: finish Ilse's story on the Skerries |
