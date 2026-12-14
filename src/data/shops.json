@@ -46,5 +46,29 @@
    -290
   ],
   "rot": 90
+ },
+ {
+  "id": "boathouse",
+  "name": "The boathouse store",
+  "icon": "🧺",
+  "blurb": "Net bags and waxed coats, from the islanders' own supplier.",
+  "counter": [
+   -9,
+   0,
+   133
+  ],
+  "rot": 90
+ },
+ {
+  "id": "lantern_shop",
+  "name": "The lantern shop",
+  "icon": "🏮",
+  "blurb": "Cloud-step shoes and brazier flasks, from the quarter's own makers.",
+  "counter": [
+   131,
+   0,
+   1.2
+  ],
+  "rot": 0
  }
 ]

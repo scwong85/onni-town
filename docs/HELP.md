@@ -586,7 +586,7 @@ Three currencies:
 
 The shop sells Stamps, skills, pets, gear, snacks (single-use boosts) and bindings. Between rounds, the **town shops** sell permanent upgrades:
 
-- **The outfitter** (cosmetics), **Courier supply** (gear), **The pet shop** (pets), **The chandlery** (sea gear at Fog Point).
+- **The outfitter** (cosmetics), **Courier supply** (gear), **The pet shop** (pets), **The chandlery** (sea gear at Fog Point), **The boathouse store** (net bags and waxed coats on the Skerries) and **The lantern shop** (cloud-step shoes and brazier flasks in Chinatown). The region shops open with their district and, like the others, are walk-in stalls of free play.
 
 ## 8. Ascension: the climb
 
@@ -700,6 +700,10 @@ The **Lantern Market**, **Kite Hill** and **Ice Fair** are special minigames lay
 | Pet harness | 900 | Room for one more pet on your walks. |
 | Oilskins | 700 | Spray rolls off: hot and cold parcels keep their temperature longer. |
 | Sea boots | 800 | Steady on wet stones: heavy loads slow you less. |
+| Net bag | 650 | A salt-proof net bag: fragile parcels take 20 % less damage, in spray too. |
+| Waxed coat | 900 | Spray and wind roll off: hot and cold parcels drift 10 % slower and fragile ones take 40 % less damage. |
+| Cloud-step shoes | 850 | Soft soles for the lanes' stairs: heavy loads slow you 15 % less and you walk 3 % faster. |
+| Brazier flask | 750 | A flask with a little charcoal brazier: Chinatown's deep cold chills your parcels 30 % less. |
 
 | Pet | Cost (Coins) | Carries | Ability |
 |---|---|---|---|

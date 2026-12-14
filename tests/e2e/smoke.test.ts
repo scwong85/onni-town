@@ -1214,6 +1214,29 @@ describe('Settings on the title page with a controller', () => {
   }, 60_000);
 });
 
+describe('Quit to title from settings', () => {
+  it('offers Quit to title during a run and returns to the title with Continue', async () => {
+    const { page, errors } = await open(`${BASE}?seed=35`);
+    await page.waitForSelector('#title');
+    await page.click('#settings-btn');
+    expect(await page.$('#quit-title-btn')).toBeNull(); // not while on the title page
+    await page.click('#settings-close');
+    await page.click('#new-run');
+    await page.click('#courier-ronja');
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    await page.click('#dawn-0');
+    await page.waitForSelector('#briefing, .briefing', { timeout: 5000 }).catch(() => {});
+    await page.click('#settings-btn');
+    await page.click('#quit-title-btn');
+    expect(await page.textContent('#quit-title-btn')).toContain('again');
+    await Promise.all([page.waitForNavigation(), page.click('#quit-title-btn')]);
+    await page.waitForSelector('#title');
+    expect(await page.isVisible('#continue-run')).toBe(true);
+    expect(errors).toEqual([]);
+  }, 60_000);
+});
+
 describe('Chinatown look', () => {
   it('the district streams in with its own buildings and no errors', async () => {
     const { page, errors } = await open(`${BASE}?seed=33&day=900&weather=clear&mode=endless`);

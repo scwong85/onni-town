@@ -20,6 +20,8 @@ Nothing is added to the game yet. Any track that gets added needs a `CREDITS.md`
   | Festival day | day 5 |
   | The shop screen | between days |
   | Fog Point | the region |
+  | The Skerries | the region (reached by the ferry) |
+  | Chinatown | the region (behind the Hill) |
   | Night and results | |
 
 - **The planned chain meter** (M16) raises the music's pitch and energy, so tracks with a steady tempo and few tempo changes work best.
@@ -97,6 +99,8 @@ These three are **not downloaded yet**. Commons serves its audio from `upload.wi
 | Festival day | Medieval: King's Feast (loop); Festival win: the Apple Cider Juiced victory fanfare |
 | Shop screen | Hot Springs Town, or Cozy Puzzle Stage Select |
 | Fog Point | A sailor's chant |
+| The Skerries | own track `skerries.ogg` (until then: the Fog Point track plays) |
+| Chinatown | own track `chinatown.ogg` (until then: the town track plays) |
 | Snow days | Snow Theme (slowed loop) |
 | Night / results | Hush Hamlet (loop) |
 
@@ -125,7 +129,11 @@ Add one line to the main prompt, and change the BPM and key where given:
 | **Festival day** | "A village celebration: lively fiddle and accordion folk dance, hand claps, a tambourine, joyful and a little silly." | 126 | A major |
 | **Shop screen** | "Calm and cosy, like a warm shop on a winter evening: solo piano and music box, soft and slow, a gentle loop to browse to." | 80 | C major |
 | **Fog Point (fishing village)** | "Misty and salty: a sea-shanty feel in 6/8, low accordion drones, a lonely tin whistle, creaking-wood percussion, calm, not scary." | 90 | E minor |
+| **The Skerries (windswept islets)** | "Open and breezy, salt wind over bare rock: a solo fiddle and a low whistle over a slow, rocking 3/4 swell of accordion and soft bowed bass, a distant buoy bell for percussion, lonely but warm, never scary." | 84 | D Dorian |
+| **Chinatown (lantern lanes behind the Hill)** | "Warm and festive but unhurried, like lantern-lit lanes at dusk: a plucked guzheng and pipa carry a simple pentatonic melody, an erhu and a bamboo flute answer it, soft hand drum and wood block, a little temple-bell sparkle. Gentle and cosy, not epic, no gongs crashing." | 96 | D major pentatonic |
 | **Night / results** | "Quiet and content after a long day: soft piano and kantele, slow, lullaby-like, a little nostalgic." | 70 | F major |
+
+**Where the files go:** save them as `src/assets/music/skerries.ogg` and `src/assets/music/chinatown.ogg` (OGG, 96–128 kbps, seamless loops). The game already asks for them by those names; with no file the Skerries play the Fog Point track and Chinatown plays the town track. Add the tool and terms to `CREDITS.md`.
 
 ### Stems (if the tool supports them)
 Ask for separate stems: melody, harmony, bass, percussion. The game can then add layers as the chain meter climbs. At ×2.0 everything plays; when the chain breaks, it falls back to the base layer.

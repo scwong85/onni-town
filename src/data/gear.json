@@ -131,5 +131,75 @@
     "value": 1.15
    }
   ]
+ },
+ {
+  "id": "net_bag",
+  "name": "Net bag",
+  "blurb": "A salt-proof net bag: fragile parcels take 20 % less damage, in spray too.",
+  "cost": 650,
+  "rank": 5,
+  "shop": "boathouse",
+  "effects": [
+   {
+    "stat": "padding",
+    "op": "mul",
+    "value": 0.8
+   }
+  ]
+ },
+ {
+  "id": "waxed_coat",
+  "name": "Waxed coat",
+  "blurb": "Spray and wind roll off: hot and cold parcels drift 10 % slower and fragile ones take 40 % less damage.",
+  "cost": 900,
+  "rank": 5,
+  "shop": "boathouse",
+  "effects": [
+   {
+    "stat": "drift",
+    "op": "mul",
+    "value": 0.9
+   },
+   {
+    "stat": "padding",
+    "op": "mul",
+    "value": 0.6
+   }
+  ]
+ },
+ {
+  "id": "cloud_shoes",
+  "name": "Cloud-step shoes",
+  "blurb": "Soft soles for the lanes' stairs: heavy loads slow you 15 % less and you walk 3 % faster.",
+  "cost": 850,
+  "rank": 4,
+  "shop": "lantern_shop",
+  "effects": [
+   {
+    "stat": "heavy",
+    "op": "mul",
+    "value": 1.15
+   },
+   {
+    "stat": "walk",
+    "op": "mul",
+    "value": 1.03
+   }
+  ]
+ },
+ {
+  "id": "brazier_flask",
+  "name": "Brazier flask",
+  "blurb": "A flask with a little charcoal brazier: Chinatown's deep cold chills your parcels 30 % less.",
+  "cost": 750,
+  "rank": 4,
+  "shop": "lantern_shop",
+  "effects": [
+   {
+    "stat": "cold",
+    "op": "mul",
+    "value": 0.7
+   }
+  ]
  }
 ]

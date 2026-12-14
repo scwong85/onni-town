@@ -24,6 +24,9 @@ export interface SettingsHandlers {
   onReduceMotion(on: boolean): void;
   /** Balancing pass: open the Round log. */
   onRoundLog?(): void;
+  /** Quit to title during a round (the run stays saved from its last dawn or shop visit). Only offered while `canQuit()`. */
+  onQuitToTitle?(): void;
+  canQuit?(): boolean;
   /** PWA: an Install button (or how to install) for Settings → Game, and its click. */
   installHtml?(): string;
   onInstall?(): void;
@@ -53,12 +56,13 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
   const TABS = [['game', 'Game'], ['controls', 'Controls'], ['camera', 'Camera'], ['audio', 'Audio'], ['display', 'Display'], ['access', 'Accessibility']] as const;
   let tab: (typeof TABS)[number][0] = 'game';
   let ctlNote = '';
+  let quitAsk = false;
   const render = () => {
     const sec = (id: string, html: string) => `<section data-sec="${id}"${tab === id ? '' : ' hidden'}>${html}</section>`;
     panel.innerHTML = `<div class="set-head"><b>Settings</b> <span class="muted">(Esc / Start)</span></div>
       <div class="tabs" role="tablist">${TABS.map(([id, name]) => `<button class="tab${tab === id ? ' on' : ''}" data-tab="${id}" role="tab" aria-selected="${tab === id}" data-nav>${name}</button>`).join('')}</div>
       ${sec('game', `<label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(${bindingLabel('seeThrough') || '—'}${bindingLabel('seeThrough', 'gamepad') ? `, ${bindingLabel('seeThrough', 'gamepad')}` : ''})</span></label>
-      <p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>${h.installHtml?.() ?? ''}`)}
+      <p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>${h.installHtml?.() ?? ''}${h.canQuit?.() ? `<p><button class="btn small" id="quit-title-btn">${quitAsk ? 'Quit? Tap again to confirm' : 'Quit to title'}</button> <span class="muted">${quitAsk ? 'this day starts over when you continue' : 'your run is kept; today restarts'}</span></p>` : ''}`)}
       ${sec('controls', controlsHtml(ctlNote))}
       ${sec('camera', `<p class="muted">Click the game, then move the mouse to look (Esc frees the mouse), or right-drag; right stick; drag on a touch screen. Wheel or LB + right stick to zoom; ${bindingLabel('camLeft') || '(unbound)'} and ${bindingLabel('camRight') || '(unbound)'} turn it 45° (Settings → Controls).</p>
       <div class="muted cam-touch">Touch camera</div>
@@ -102,10 +106,15 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     else if (el.dataset.k === 'cbsafe') { st.colourSafe = el.checked; h.onColourSafe?.(el.checked); save(); }
     el.blur();
   });
-  btn.addEventListener('click', () => { panel.classList.toggle('show'); btn.blur(); });
+  const flip = () => { quitAsk = false; if (!panel.classList.contains('show')) draw(); panel.classList.toggle('show'); };
+  btn.addEventListener('click', () => { flip(); btn.blur(); });
   panel.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t.id === 'round-log-btn') { panel.classList.remove('show'); h.onRoundLog?.(); }
+    if (t.id === 'quit-title-btn') {
+      if (!quitAsk) { quitAsk = true; draw(); panel.querySelector<HTMLElement>('#quit-title-btn')?.focus(); return; }
+      quitAsk = false; panel.classList.remove('show'); h.onQuitToTitle?.(); return;
+    }
     if (t.id === 'install-app') h.onInstall?.();
     if (t.closest('#settings-close')) { panel.classList.remove('show'); return; }
     const tb = t.closest<HTMLElement>('[data-tab]');
@@ -113,14 +122,14 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
   });
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
-    if (e.code === 'Escape') panel.classList.toggle('show');
+    if (e.code === 'Escape') flip();
     else if (keyIs(e.code, 'seeThrough') && !(e.target instanceof HTMLInputElement && e.target.type === 'text')) setSee(!st.seeThrough);
   });
   h.onSeeThrough(st.seeThrough); h.onVolume(st.volume); h.onReduceMotion(st.reduceMotion); h.onSfx?.(st.sfx ?? 0.8); h.onHaptics?.(st.haptics !== false);
   h.onUiScale?.(st.uiScale ?? 1); h.onColourSafe?.(Boolean(st.colourSafe));
   return {
     state: st, panel,
-    toggle: () => panel.classList.toggle('show'),
+    toggle: flip,
     close: () => panel.classList.remove('show'),
     toggleSee: () => setSee(!st.seeThrough),
     redraw: () => draw(),

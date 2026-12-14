@@ -12,7 +12,7 @@
   ],
   "regions": [
     { "id": "fogpoint", "music": "fogpoint" },
-    { "id": "fell" },
-    { "id": "skerries", "ice": [{ "pos": [0, -0.55, 115], "size": [30, 0.5, 26] }, { "pos": [2.5, -0.55, 217.5], "size": [73, 0.5, 187] }] }
+    { "id": "fell", "music": "chinatown" },
+    { "id": "skerries", "music": "skerries", "ice": [{ "pos": [0, -0.55, 115], "size": [30, 0.5, 26] }, { "pos": [2.5, -0.55, 217.5], "size": [73, 0.5, 187] }] }
   ]
 }
