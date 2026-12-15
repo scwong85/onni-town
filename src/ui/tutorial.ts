@@ -207,13 +207,14 @@ export class Tips {
   }
 
   /** Show tip `id` if it has not been shown before (and one is not already up: it waits its turn). */
-  show(id: string): void {
+  show(id: string, vars: Record<string, string> = {}): void {
     if (!this.enabled || this.done.has(id) || !tutorialTips[id] || this.queue.includes(id) || this.current === id) return;
     if (this.current) { this.queue.push(id); return; }
     this.current = id;
     this.done.add(id);
     try { store()?.setItem(TIPS, JSON.stringify([...this.done])); } catch { /* private mode */ }
-    this.el.innerHTML = `<span class="tip-ico">${icon('star')}</span><span class="tip-text">${tutorialTips[id]}</span><button class="tip-ok" aria-label="Got it">${icon('close')}</button>`;
+    const text = tutorialTips[id]!.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
+    this.el.innerHTML = `<span class="tip-ico">${icon('star')}</span><span class="tip-text">${text}</span><button class="tip-ok" aria-label="Got it">${icon('close')}</button>`;
     this.el.style.display = 'flex';
     this.point(tipTargets[id]);
     window.clearTimeout(this.timer);

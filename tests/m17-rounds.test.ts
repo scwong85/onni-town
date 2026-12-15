@@ -64,7 +64,9 @@ describe('M17 rounds: the run', () => {
       const plan = planDay(roundPlanOptions(run));
       const R = roundDay(run);
       // (plus the districts this courier can't reach yet: play test after M19a)
-      expect(plan.round).toEqual({ ...R, ...(plan.round?.unreachable ? { unreachable: plan.round.unreachable } : {}) });
+      // (and, on the first two days, the starter pair of districts: the Harbour and one neighbour, which the briefing shows as the focus)
+      const early = day <= 2;
+      expect(plan.round).toEqual({ ...R, ...(early ? { focus: plan.round!.limit!, limit: plan.round!.limit } : {}), ...(plan.round?.unreachable ? { unreachable: plan.round.unreachable } : {}) });
       expect(plan.parcels).toHaveLength(DAY_CURVE[day - 1]!.dawn);
       expect(plan.mailTarget).toBe(R.mailTarget);
       expect(plan.goldenFraction).toBeCloseTo((1 / 6) * (plan.event === 'lanterns' ? 2 : 1));
@@ -72,7 +74,7 @@ describe('M17 rounds: the run', () => {
       // Most stream mail goes to the card's districts.
       const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
       const stream = plan.stream!.filter((e) => homes.has(e.recipientId));
-      const focused = stream.filter((e) => R.focus.includes(districtAt(homes.get(e.recipientId)![0]!, homes.get(e.recipientId)![2]!)));
+      const focused = stream.filter((e) => plan.round!.focus.includes(districtAt(homes.get(e.recipientId)![0]!, homes.get(e.recipientId)![2]!)));
       expect(focused.length / stream.length).toBeGreaterThan(0.6);
       if (R.onlyTrait) expect(plan.parcels.every((p) => getParcelDef(p.defId).traits.includes(R.onlyTrait as never))).toBe(true);
     }
@@ -278,7 +280,7 @@ describe('M17 save v6', () => {
     };
     const s = migrate(v5);
     expect(s).toMatchObject({
-      version: 18, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
+      version: 19, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
       cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: [], town: { restored: [], day: 0 },
     });
     expect(s.run).toBeUndefined();

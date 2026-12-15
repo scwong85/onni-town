@@ -1,6 +1,7 @@
 import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isEarned, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
+import { bindingPriceFree, courierPriceFree, hireable } from '../sim/free';
 import type { ViewParcel } from '../sim/view';
 import { getQuestDef, type QuestRecord } from '../sim/quests';
 import { nextChapter, storyChapters } from '../sim/favours';
@@ -168,6 +169,26 @@ export function buyCosmetic(save: PlayerSave, id: string): PlayerSave | null {
     ...save, coins: save.coins - c.cost,
     cosmetics: { ...wearIn(save, c.slot, id), owned: [...save.cosmetics.owned, id] },
   };
+}
+
+/** F2: hire a courier for free play (their kit verb and Stamps join); each costs more than the last. */
+export function hireCourier(save: PlayerSave, id: string): PlayerSave | null {
+  if (!hireable(save.free).includes(id) || save.coins < courierPriceFree(save.free)) return null;
+  return { ...save, coins: save.coins - courierPriceFree(save.free), free: { ...save.free, couriers: [...save.free.couriers, id] } };
+}
+/** F2: a Bookbinding adds pages to the free-play book for good. */
+export function buyBindingFree(save: PlayerSave): PlayerSave | null {
+  const price = bindingPriceFree(save.free);
+  if (save.coins < price) return null;
+  return { ...save, coins: save.coins - price, free: { ...save.free, bindings: save.free.bindings + 1 } };
+}
+/** F2: take a Stamp out of the free-play book (free, so pages can be rearranged). */
+export function dropFreeStamp(save: PlayerSave, id: string): PlayerSave | null {
+  const i = save.free.stamps.indexOf(id);
+  if (i < 0) return null;
+  const stamps = [...save.free.stamps];
+  stamps.splice(i, 1);
+  return { ...save, free: { ...save.free, stamps } };
 }
 
 /** Buy gear at the courier supply (M13): it works at once and for good. */

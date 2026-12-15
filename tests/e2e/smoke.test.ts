@@ -471,6 +471,7 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await page.waitForFunction(() => (window as any).__onni);
     expect(await page.textContent('#morning-save')).toContain('60 Warmth');
     await page.click('#start-day');
+    await page.keyboard.press('Digit4'); // F2: the dawn Stamp choice stops the clock; skip it
     await page.waitForSelector('#results', { timeout: 30_000 });
     await page.click('#play-again');
     await page.waitForSelector('#evening');
@@ -566,7 +567,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.keyboard.press('KeyF');
     await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
     await page.click('#shop [data-act="buy:hat_beanie"]');
-    expect(await page.textContent('#shop [data-act="wear:hat_beanie"]')).toBe('Wearing');
+    expect(await page.textContent('#shop [data-act="wear:hat_beanie"]')).toContain('Wearing');
     await page.waitForTimeout(200);
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].look.hat)).toBe('hat_beanie');
     await snap(page, '30-outfitter');
@@ -997,7 +998,7 @@ describe('M13 shops and pets', () => {
     expect(save.gear).toEqual(['shoes']);
     expect(save.pets).toEqual({ owned: ['seal', 'corgi'], along: ['corgi'], coats: {} });
     expect(save.coins).toBe(3000 - 300 - 1600);
-    expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['seal']); // tomorrow
+    expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['corgi']); // F2: a pet bought in a shop comes along at once (the seal goes home)
     // Next morning: the corgi comes along.
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -1099,7 +1100,7 @@ describe('Play-test fixes after M13', () => {
     expect(await focused(page)).toBe('buy:hat_beanie');
     const before = await state(page);
     await tap(page, 0);
-    await page.waitForFunction(() => document.querySelector('#shop [data-act="wear:hat_beanie"]')?.textContent === 'Wearing', undefined, { timeout: 2000 });
+    await page.waitForFunction(() => document.querySelector('#shop [data-act="wear:hat_beanie"]')?.textContent?.includes('Wearing'), undefined, { timeout: 2000 });
     expect((await state(page)).pos.y).toBeCloseTo(before.pos.y, 1); // A bought, it did not jump
     await snap(page, '80-pad-shop');
     await tap(page, 1); // B closes it
@@ -1187,6 +1188,7 @@ describe('Play test after M14: two pets, the delivery list, a pad on the results
     const { page, errors } = await open(`${BASE}?seed=6&day=6&mode=endless`);
     await page.setViewportSize({ width: 800, height: 220 });
     await page.click('#start-day');
+    await page.keyboard.press('Digit4'); // F2: the dawn Stamp choice stops the clock; skip it
     await page.waitForSelector('#results', { timeout: 30_000 });
     await page.waitForTimeout(400);
     const top = () => page.evaluate(() => {
@@ -1581,7 +1583,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 18, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 19, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -2604,7 +2606,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(18);
+    expect(saved.version).toBe(19);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2736,7 +2738,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(18);
+    expect(s.version).toBe(19);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -2974,7 +2976,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(18);
+    expect(s.version).toBe(19);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });

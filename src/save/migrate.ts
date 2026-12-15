@@ -1,3 +1,4 @@
+import { emptyFree, type FreeBook } from '../sim/free';
 import { getGear, getParcelDef, getPetDef, isPetKind } from '../sim/content';
 import { courierDefs, dayCards, festivalDefs, ROUND, type DaySummary, type RunState } from '../sim/round';
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
@@ -110,6 +111,8 @@ export function migrate(raw: unknown): PlayerSave {
     const top = Math.max(0, ...Object.values((meta.couriers ?? {}) as Raw).map((c) => num(((c ?? {}) as Raw).ascension, 0)));
     r = { ...r, version: 18, meta: { ...meta, stampsUnlocked: [...new Set([...strs(meta.stampsUnlocked), ...levelUnlocks(top)])] } };
   }
+  // v18 -> v19 (F2): free play's persistent Stamp book (no couriers hired, no Stamps, nothing delivered yet).
+  if (r.version === 18) r = { ...r, version: 19, free: emptyFree() };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -150,8 +153,10 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((meta.stampSeals ?? {}) as Raw)) if (isStamp(k) && typeof v === 'number') sealIn(seals, k, v);
   const badges: Record<string, number> = {};
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
+  const free = sanitizeFree(r.free);
   return {
-    version: 18,
+    version: 19,
+    free,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -206,6 +211,18 @@ const isParcel = (id: string) => { try { getParcelDef(id); return true; } catch 
 const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => c.id === id) || festivalDefs.some((c) => c.id === id));
 
 /** A saved round, checked field by field; anything that doesn't fit drops the run (the player starts a new one). */
+/** F2: the free-play book; unknown couriers and Stamps drop out, legendaries and signatures never sit in it. */
+export function sanitizeFree(x: unknown): FreeBook {
+  const f = (x ?? {}) as Raw;
+  const stampOk = (id: string) => { const d = stampDefs.find((s) => s.id === baseId(id)); return Boolean(d) && !d!.innate && !d!.skill && d!.rarity !== 'legendary'; };
+  return {
+    couriers: [...new Set(strs(f.couriers).filter((c) => courierDefs.some((d) => d.id === c)))],
+    stamps: strs(f.stamps).filter(stampOk).slice(0, 200),
+    bindings: Math.max(0, Math.round(num(f.bindings, 0))), delivered: Math.max(0, Math.round(num(f.delivered, 0))),
+    collected: [...new Set(strs(f.collected).filter(stampOk).map(baseId))],
+  };
+}
+
 export function sanitizeRun(x: unknown): RunState | undefined {
   if (typeof x !== 'object' || x === null) return undefined;
   const r = x as Raw;

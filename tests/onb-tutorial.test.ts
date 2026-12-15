@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import stamps from '../src/data/stamps.json';
 import { DEFAULT_KEYMAP, setKeymap } from '../src/input/keymap';
+import { pickFollow } from '../src/ui/deliveries';
 import { controlRows, QUICK_ROWS, screenHtml, tipTargets, tutorialPages, tutorialTips } from '../src/ui/tutorial';
 
 /** Onboarding: the guide's content is data, its controls follow the bindings, and every claim names something real. */
@@ -73,5 +74,20 @@ describe('tutorial controls', () => {
     const rows = controlRows('touch').map(([, t]) => t).join(' ');
     expect(rows).toContain('left half');
     expect(rows).not.toContain('Esc');
+  });
+});
+
+describe('the Deliver-to card follows the nearest deliverable parcel', () => {
+  const it3 = [{ uid: 1, dist: 80, riddle: false }, { uid: 2, dist: 12, riddle: false }, { uid: 3, dist: 5, riddle: true }];
+  it('picks the nearest with a known recipient, not the first taken or a riddle', () => {
+    expect(pickFollow(it3, null)).toBe(2);
+    expect(pickFollow(it3, 1)).toBe(2);
+  });
+  it('stays on the current parcel unless another is clearly closer', () => {
+    expect(pickFollow([{ uid: 1, dist: 20, riddle: false }, { uid: 2, dist: 18, riddle: false }], 1)).toBe(1);
+    expect(pickFollow([{ uid: 1, dist: 20, riddle: false }, { uid: 2, dist: 10, riddle: false }], 1)).toBe(2);
+  });
+  it('has nothing to follow when every recipient is a riddle', () => {
+    expect(pickFollow([{ uid: 3, dist: 5, riddle: true }], null)).toBeNull();
   });
 });

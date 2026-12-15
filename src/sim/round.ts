@@ -3,6 +3,7 @@
  * the day curve, day cards, Goodwill, the score, and the seeded shop. The UI drives the flow and the save
  * keeps a `RunState`; the sim only sees the `RoundDay` that `planDay` gets.
  */
+import { EARLY_DAYS } from './dayplan';
 import cardData from '../data/daycards.json';
 import courierData from '../data/couriers.json';
 import { gearDefs, petDefs, type PetKind } from './content';
@@ -179,7 +180,7 @@ export function newRun(
   const r = mulberry32(hashSeed(seed, 0x40d));
   const level = Math.max(0, Math.min(MAX_ASCENSION, Math.floor(ascension)));
   // Ascension (M19a): A9 has no gentle first day; A7 adds the harder Festivals to the pool.
-  const first = ascOn(level, 'hardCards') ? hardCards(restored) : cardPool(restored).filter((c) => c.gentle);
+  const first = (ascOn(level, 'hardCards') ? hardCards(restored) : cardPool(restored).filter((c) => c.gentle)).filter((c) => !c.needs);
   // Lighthouse Night is all cliff-top mail: only for a courier who starts with the double jump.
   const fests = festivalPool(level).filter((f) => f.id !== 'lighthouse' || roundPerks(courier, [], []).canAirJump);
   const festival = fests[Math.floor(r() * fests.length)]!.id;
@@ -340,7 +341,8 @@ export function cardChoices(run: RunState, restored: readonly string[] = [], sal
   // `salt`: the fortune teller's second look (M17b).
   const r = salt ? rngFor(run, 0xca2d, run.day, salt) : rngFor(run, 0xca2d, run.day);
   // A9 (M19a): tomorrow's cards come from the harder ones.
-  const pool = (ascOn(run.ascension ?? 0, 'hardCards') ? hardCards(restored) : cardPool(restored)).filter((c) => c.id !== run.card);
+  // The first two days stay near the Harbour (dayplan's starter pair): no region runs for them.
+  const pool = (ascOn(run.ascension ?? 0, 'hardCards') ? hardCards(restored) : cardPool(restored)).filter((c) => c.id !== run.card && (run.day + 1 > EARLY_DAYS || !c.needs));
   const a = pool.splice(Math.floor(r() * pool.length), 1)[0]!;
   // M24: where one is open, one of the two is the courier's turf or tough for them.
   const marked = pool.filter((c) => turfOf(c, run.courier));

@@ -1,10 +1,16 @@
-import { emptyInput, type InputFrame } from '../src/sim/input';
+import { Button, emptyInput, type InputFrame } from '../src/sim/input';
 import { createWorld, update, type World } from '../src/sim/world';
 
 export const frame = (over: Partial<InputFrame> = {}): InputFrame => ({ ...emptyInput(), ...over });
 
 export function run(world: World, ticks: number, input: InputFrame | ((t: number) => InputFrame)): void {
-  for (let t = 0; t < ticks; t++) update(world, [typeof input === 'function' ? input(t) : input]);
+  for (let t = 0; t < ticks; t++) {
+    const f = typeof input === 'function' ? input(t) : input;
+    // F2: an open Stamp choice stops the free-play clock; movement-style runs wave it away (a pick or skip keeps it).
+    const me = world.state.players[0];
+    if (me?.drafts.length && !world.state.plan?.round && !(f.buttons & (Button.PICK1 | Button.PICK2 | Button.PICK3 | Button.SKIP))) me.drafts = [];
+    update(world, [f]);
+  }
 }
 
 export async function settled(): Promise<World> {
@@ -15,7 +21,6 @@ export async function settled(): Promise<World> {
 
 import { level } from '../src/sim/level';
 import { dayResults, teleportPlayer, TICK_DT } from '../src/sim/world';
-import { Button } from '../src/sim/input';
 import { CAPSULE_CENTER_Y } from '../src/sim/physics';
 
 export const interact = (w: World) => { run(w, 1, frame({ buttons: Button.INTERACT })); run(w, 1, frame()); };

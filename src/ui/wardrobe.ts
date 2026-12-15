@@ -69,7 +69,7 @@ export function petsHtml(save: PlayerSave): string {
     return `<div class="wr-pet${along ? ' on' : ''}"><div class="wr-pet-head"><b>${esc(d.name)}</b><button class="btn tiny${along ? ' on' : ''}" id="pet-${d.id}" data-nav>${along ? '✓ Comes along' : 'Bring along'}</button></div>
       ${variants.length ? `<div class="wr-coats">${coats}</div>${chosen ? '' : '<p class="muted nr-small">No coat chosen: one is picked for you.</p>'}` : ''}</div>`;
   }).join('');
-  return `<p class="muted">Pets for tomorrow: <b id="wr-along">${save.pets.along.length} of ${petsAllowed(save)}</b></p><div class="wr-pets">${tiles}</div>`;
+  return `<p class="muted">Pets along: <b id="wr-along">${save.pets.along.length} of ${petsAllowed(save)}</b></p><div class="wr-pets">${tiles}</div>`;
 }
 
 /** Gear: what you own works for good; the rest is at the courier supply. */

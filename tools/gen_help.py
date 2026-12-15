@@ -43,7 +43,7 @@ def unlock_note(s):
                    "courier_legendary": "reach Ascension 6 (that courier only)",
                    "courier_legendary2": "reach Ascension 15 (that courier only)",
                    "badges": "reach Ascension 8",
-                   "skerries": "finish Ilse's story on the Skerries", "fell": "finish Marta's story in Fell Valley"}.get(k, f"win a round as {COURIERS[k]['name']}" if k in COURIERS else k)
+                   "skerries": "finish Ilse's story on the Skerries", "fell": "finish Mei's story in Chinatown"}.get(k, f"win a round as {COURIERS[k]['name']}" if k in COURIERS else k)
             return f"locked: {who}"
     return ""
 

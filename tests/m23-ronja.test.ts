@@ -23,7 +23,7 @@ const RUSH5 = [...RUSH, 'encore', 'gold_standard'];
 const RUSH7 = [...RUSH5, 'second_wind', 'rush_slot'];
 
 async function ronjaWorld(stamps: string[]): Promise<World> {
-  const run = { ...newRun(12, { goodwill: true, slots: true }, 'ronja'), day: 2, dawnPick: undefined };
+  const run = { ...newRun(12, { goodwill: true, slots: true }, 'ronja'), day: 3, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
   delete plan.schedule;
   plan.surprises = { happenings: [] };

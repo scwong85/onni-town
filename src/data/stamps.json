@@ -72,6 +72,7 @@
     },
     {
       "id": "good_neighbour",
+      "freePlay": false,
       "name": "Good Neighbour",
       "blurb": "+15 coins for each favour you finish on a round day.",
       "rarity": "common",
@@ -93,6 +94,7 @@
     },
     {
       "id": "errand_runner",
+      "freePlay": false,
       "name": "Errand Runner",
       "blurb": "+4 Warmth for each favour you finish, and favours come more often.",
       "rarity": "common",
@@ -444,6 +446,7 @@
     },
     {
       "id": "bigger_book",
+      "freePlay": false,
       "name": "Bigger Book",
       "blurb": "One more slot in your Stamp book.",
       "rarity": "uncommon",
@@ -2580,6 +2583,7 @@
     },
     {
       "id": "head_office",
+      "freePlay": false,
       "name": "Head Office",
       "blurb": "Every 5 errands your pets finish today heal 1 Goodwill.",
       "rarity": "rare",
@@ -4175,6 +4179,7 @@
     },
     {
       "id": "piggy_bank",
+      "freePlay": false,
       "name": "Piggy Bank",
       "blurb": "+10 coins at each dawn.",
       "rarity": "rare",
@@ -4195,6 +4200,7 @@
     },
     {
       "id": "wishbone",
+      "freePlay": false,
       "name": "Wishbone",
       "blurb": "The first reroll in each shop is free.",
       "rarity": "rare",
@@ -4276,6 +4282,7 @@
     },
     {
       "id": "postmasters_cap",
+      "freePlay": false,
       "name": "Postmaster's Cap",
       "blurb": "+2 Goodwill at the start of the Festival.",
       "rarity": "rare",
@@ -4382,6 +4389,7 @@
     },
     {
       "id": "pen_pal",
+      "freePlay": false,
       "name": "Pen Pal",
       "blurb": "The shop also offers Stamps of one other courier (chosen by the round's seed).",
       "rarity": "rare",
@@ -4403,6 +4411,7 @@
     },
     {
       "id": "union_card",
+      "freePlay": false,
       "name": "Union Card",
       "blurb": "The shop offers every courier's Stamps.",
       "rarity": "rare",
@@ -6404,7 +6413,7 @@
       "blurb": "A full bag and a planned round: the neatest route in town.",
       "starter": "pigeonholes",
       "bonus": {
-        "blurb": "Route: Send marks up to 4 parcels you carry as a Route, nearest first. In order, each gives +1 Warmth and the last +2 stars. The satchel holds 2 more, and a street run of 4 heals 1 Goodwill (once a day).",
+        "blurb": "Route: press Send to plan a Route. Up to 4 parcels you carry get numbers 1, 2, 3… nearest recipient first. Deliver them in number order: +1 Warmth each and +2 stars on the last (delivering out of order cancels it). The satchel holds 2 more, and a street run of 4 heals 1 Goodwill (once a day).",
         "effects": [
           {
             "stat": "route",

@@ -16,6 +16,8 @@ export interface StampDef {
   requires?: 'sled' | 'glide' | 'satchel';
   /** Earned with 5 hearts: only in the pool of couriers who unlocked it. */
   heart?: boolean;
+  /** F2: false = needs round state (favours, Goodwill, the round shop): never offered in free play. */
+  freePlay?: boolean;
   /** M17: only in this courier's pool (rounds). */
   courier?: string;
   /** M17: a movement skill bought in the round's shop; takes no slot in the book. */

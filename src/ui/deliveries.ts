@@ -28,6 +28,19 @@ let numbered = false;
 export function setColourSafe(on: boolean): void { tints = on ? SAFE_TINTS : TINTS; numbered = on; }
 const dueWords = (left: number): string => (left < 0 ? 'late' : left < 0.05 ? 'due very soon' : left < 0.15 ? 'due soon' : 'due later');
 
+/**
+ * Which parcel the "Deliver to" card follows by itself: the nearest one whose recipient is known, not the one taken first.
+ * It stays on the current one unless another is clearly closer (`margin` metres), so near-equal parcels do not flicker.
+ */
+export function pickFollow(items: readonly { uid: number; dist: number; riddle: boolean }[], current: number | null, margin = 3): number | null {
+  const known = items.filter((i) => !i.riddle);
+  let best: (typeof known)[number] | undefined;
+  for (const i of known) if (!best || i.dist < best.dist) best = i;
+  const cur = known.find((i) => i.uid === current);
+  if (!best) return null;
+  return !cur || best.dist < cur.dist - margin ? best.uid : cur.uid;
+}
+
 /** Every parcel this courier answers for: in their hands or on their cart, in their satchel, on their pets. */
 export function myParcels(state: ViewState, localId: number): ViewParcel[] {
   return state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.bag || q.pet) && (q.petOf ?? 0) === localId)));
@@ -49,6 +62,8 @@ export class DeliveryList {
   private shape = '';
   /** The row the prompt and the brighter arrow follow (cycled with R or D-pad ▲). */
   private followUid: number | null = null;
+  /** True once the player picked a parcel to follow (R, a tap on a row): until it is delivered, the card keeps to it. Otherwise it follows the nearest one. */
+  private manual = false;
   private uids: number[] = [];
   private state: ViewState | null = null;
   private localId = 0;
@@ -72,7 +87,7 @@ export class DeliveryList {
       const b = (e.target as HTMLElement).closest<HTMLElement>('button.ret');
       // Tapping a row follows that parcel (graphics PR 1).
       const row = (e.target as HTMLElement).closest<HTMLElement>('.row[data-uid]');
-      if (!b && row) { this.followUid = Number(row.dataset.uid); this.last = ''; this.openUntil = performance.now() + DeliveryList.OPEN_MS; return; }
+      if (!b && row) { this.followUid = Number(row.dataset.uid); this.manual = true; this.last = ''; this.openUntil = performance.now() + DeliveryList.OPEN_MS; return; }
       if (!b) return;
       const uid = Number(b.dataset.uid);
       if (this.canReturn(uid)) window.dispatchEvent(new CustomEvent('onni:return', { detail: uid }));
@@ -98,6 +113,7 @@ export class DeliveryList {
     if (!this.uids.length) return;
     const i = this.followUid === null ? -1 : this.uids.indexOf(this.followUid);
     this.followUid = this.uids[(i + 1) % this.uids.length]!;
+    this.manual = true;
     this.last = '';
   }
 
@@ -121,8 +137,7 @@ export class DeliveryList {
     this.state = state; this.localId = localId;
     const mine = state.day.phase === 'playing' ? myParcels(state, localId) : [];
     this.uids = mine.map((q) => q.uid);
-    if (this.followUid !== null && !this.uids.includes(this.followUid)) this.followUid = null;
-    if (this.followUid === null) this.followUid = mine.find((q) => q.holder === localId || q.holder2 === localId)?.uid ?? mine[0]?.uid ?? null;
+    if (this.followUid !== null && !this.uids.includes(this.followUid)) { this.followUid = null; this.manual = false; }
     const me = state.players.find((p) => p.id === localId);
     if (!mine.length || !me) {
       if (this.open) this.setOpen(false);
@@ -132,6 +147,13 @@ export class DeliveryList {
     }
     const now = townNow(level, state.plan, state.tick / TICK_RATE, state.day.dayLength);
     const f = dayFraction(state.tick, state.day.dayLength);
+    // The card follows the nearest parcel you can deliver (a known recipient), not the one you took first; it switches only when
+    // another is clearly closer (3 m), so two at the same distance do not flicker. Choosing one by hand (R, a tap) keeps it until it is delivered.
+    if (!this.manual) {
+      const picked = pickFollow(mine.map((q) => { const p = now.posOf(q.recipientId); return { uid: q.uid, dist: Math.hypot(p.x - me.pos.x, p.z - me.pos.z), riddle: Boolean(riddleFor(state, q.uid)) }; }), this.followUid);
+      if (picked !== null) this.followUid = picked;
+      else if (this.followUid === null) this.followUid = mine.find((q) => q.holder === localId || q.holder2 === localId)?.uid ?? mine[0]?.uid ?? null;
+    }
     const centre = project(me.pos.x, me.pos.y, me.pos.z);
     if (this.open && performance.now() > this.openUntil) this.setOpen(false);
     const rows: { uid: number; open: string; what: string; dir: string; ret: string }[] = [];
