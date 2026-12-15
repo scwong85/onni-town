@@ -202,7 +202,8 @@ export class DeliveryList {
     const perks = perksOf(state.shared, me);
     const room = keeperRoom(state, localId, perks.satchel, perks.petCarry, perks.heavyHerd > 0);
     const handsFree = !mine.some((q) => q.holder === localId || q.holder2 === localId);
-    const spare = !me.drafts.length && (handsFree || room.bagRoom > 0 || room.petRoom > 0) ? nearestPickup(state, me.pos) : null;
+    const free = me.drafts.length ? 0 : (handsFree ? 1 : 0) + room.bagRoom + room.petRoom;
+    const spare = free > 0 ? nearestPickup(state, me.pos) : null;
     if (this.open && performance.now() > this.openUntil) this.setOpen(false);
     const rows: { uid: number; open: string; what: string; dir: string; ret: string }[] = [];
     let chip = '';
@@ -230,7 +231,9 @@ export class DeliveryList {
       if (strong) {
         const near = dist < 4;
         const sub = riddle ? 'Chat with townsfolk to find out' : near ? `${device === 'touch' ? 'tap the hand button' : 'press interact'} to hand it over` : `${doing}${due !== undefined ? ' · ' + dueWords(due - f) : ''}`;
-        const hint = spare && !near && !riddle ? `<span class="ob-room">Room for more · ${getParcelDef(spare.q.defId).name} ${Math.round(spare.dist)} m</span>` : '';
+        // How much room is left: one pip per place to carry (filled = taken), then the nearest mail waiting.
+        const hint = free > 0 && !near && !riddle
+          ? `<span class="ob-room"><span class="pips">${'<i class="on"></i>'.repeat(Math.min(8, mine.length))}${'<i></i>'.repeat(Math.min(8, free))}</span>Room for ${free} more${spare ? ` · ${getParcelDef(spare.q.defId).name} ${Math.round(spare.dist)} m` : ''}</span>` : '';
         const more = mine.length > 1 ? ` <span class="ob-more">+${mine.length - 1} more</span>` : '';
         const html = `<span class="ob-ico">${ICON[where]}</span><span class="ob-main"><span class="ob-top">${riddle ? 'Find out who this is for' : 'Deliver to'}${more}</span><b class="ob-name">${riddle ? `<i>${riddle}</i>` : to.name}</b><span class="ob-sub">${sub}</span>${hint}</span>${riddle ? '' : `<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(dist) + ' m'}</b></span>`}`;
         this.setObjective(html, near, due !== undefined && due - f < 0.05);

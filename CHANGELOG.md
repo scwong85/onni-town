@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-15 — Carry-space hint
-- **Deliver-to card:** when you still have room to carry (empty hands, or space in the satchel or on a pet), a gold line under it names the nearest mail waiting to be picked up and how far it is.
+- **Deliver-to card:** when you still have room to carry (empty hands, or space in the satchel or on a pet), a green pill under it shows how much room is left (one box per place to carry, filled when taken) and names the nearest mail waiting to be picked up.
 
 ## 2026-12-15 — Skaters keep off the bridge and the boats
 - **Ice Fair:** the skaters' rings on the frozen canal no longer cross the bridge or the moored boats (they have no collision, so they ran straight through). Five smaller rings now fit the gaps; a test checks every skater point stays clear.
