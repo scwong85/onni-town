@@ -382,6 +382,9 @@ export const combosIn = (stamps: readonly string[]): ComboDef[] => {
 export const isLocked = (id: string, unlocked: readonly string[]): boolean =>
   !unlocked.includes(id) && Object.values(STAMP_LOCKS).some((l) => l.includes(id));
 
+/** F2: the rounds' unlocks that free play opens from the start (commons, couriers' rares, Skerries, Fell); legendaries and badges stay shut. */
+export const FREE_OPEN: ReadonlySet<string> = new Set(Object.entries(STAMP_LOCKS).filter(([k]) => !['legendary', 'badges', 'courier_legendary', 'courier_legendary2'].includes(k)).flatMap(([, l]) => l));
+
 /** The next locked Stamp in a list (`common` or a courier's), or undefined when all are open. */
 export const nextLocked = (list: string, unlocked: readonly string[]): string | undefined => (STAMP_LOCKS[list] ?? []).find((id) => !unlocked.includes(id));
 

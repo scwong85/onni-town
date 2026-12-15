@@ -56,10 +56,10 @@ export class Handoff {
       <div class="lines">${lines.map(([id, text, n], i) => `<div class="line" data-f="${id}" style="animation-delay:${0.32 + i * 0.22}s">${text} <b>+${n} 🪙</b></div>`).join('')}</div>`;
     void this.el.offsetWidth; // restart the animations
     this.el.className = 'show';
-    // Why it was not three stars: a plain card of its own, readable, and up a good while after the stamp has gone.
+    // What kept it from three stars: a small card of its own (just the causes), readable, and up a good while after the stamp has gone.
     const reasons = r.stars < 3 ? r.why ?? [] : [];
     if (reasons.length) {
-      this.why.innerHTML = `<div class="why-head">Why not 3 stars?</div>${reasons.map((w) => `<div class="why-row">${w}</div>`).join('')}`;
+      this.why.innerHTML = `${reasons.map((w) => `<div class="why-row">${w}</div>`).join('')}`;
       this.why.style.display = 'block';
       this.timers.push(window.setTimeout(() => { this.why.style.display = 'none'; }, 5200 + reasons.length * 800));
     } else this.why.style.display = 'none';

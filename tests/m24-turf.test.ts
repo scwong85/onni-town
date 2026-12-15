@@ -121,3 +121,14 @@ describe('M24: the Lantern Market', () => {
     expect(movementMods(under, [{ ...under, boosting: false }], [], siri, CLEAR_ENV).noGlide).toBe(false);
   });
 });
+
+describe('Ice Fair skaters stay off the canal obstacles', () => {
+  it('no skater passes through the bridge or a moored boat', async () => {
+    const { iceCrowdDefs } = await import('../src/sim/crowd');
+    const boats: [number, number][] = [[-22, -27], [2, -31], [14, -26], [28, -30]];
+    for (const d of iceCrowdDefs) for (const [x, z] of d.path as [number, number][]) {
+      expect(x < -14.5 || x > -4.4, `bridge at ${x}`).toBe(true);
+      for (const [bx, bz] of boats) expect(Math.hypot(x - bx, z - bz) > 3.3, `boat at ${bx},${bz} vs ${x},${z}`).toBe(true);
+    }
+  });
+});

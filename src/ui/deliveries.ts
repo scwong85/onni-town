@@ -5,7 +5,7 @@ import { dayFraction } from '../sim/day';
 import { level } from '../sim/level';
 import { describeStop } from '../sim/routines';
 import type { ViewParcel, ViewState } from '../sim/view';
-import { canGiveBack, townNow } from '../sim/world';
+import { canGiveBack, keeperRoom, perksOf, townNow } from '../sim/world';
 import { riddleFor } from './quests';
 import type { Device } from '../input';
 
@@ -142,6 +142,20 @@ export class DeliveryList {
     this.objective.style.display = 'flex';
   }
 
+  private setEdges(edge: { tint: string; x: number; y: number; angle: number; strong: boolean; n: number }[]): void {
+    while (this.arrows.length < edge.length) { const a = document.createElement('div'); a.className = 'edge'; a.innerHTML = '➤<b></b>'; this.edges.append(a); this.arrows.push(a); }
+    this.arrows.forEach((a, i) => {
+      const e = edge[i];
+      a.style.display = e ? 'block' : 'none';
+      if (!e) return;
+      a.style.color = e.tint;
+      const num = a.lastElementChild as HTMLElement;
+      num.textContent = numbered ? String(e.n) : '';
+      num.style.transform = `rotate(${(-(e.angle - Math.PI / 2)).toFixed(2)}rad)`;
+      a.style.transform = `translate(${(e.x - 14).toFixed(0)}px, ${(e.y - 14).toFixed(0)}px) rotate(${(e.angle - Math.PI / 2).toFixed(2)}rad) scale(${e.strong ? 1.35 : 1})`;
+      a.classList.toggle('strong', e.strong);
+    });
+  }
   get followed(): number | null { return this.followUid; }
 
   update(state: ViewState, localId: number, project: Project, w: number, h: number, device: Device = 'keyboard'): void {
@@ -153,7 +167,8 @@ export class DeliveryList {
     if (!mine.length || !me) {
       if (this.open) this.setOpen(false);
       // Nothing to deliver: point at the nearest parcel waiting to be picked up (with its sender, or lying about).
-      const wait = me && state.day.phase === 'playing' ? nearestPickup(state, me.pos) : null;
+      const choosing = Boolean(me?.drafts.length); // a Stamp pick sits where the card would be
+      const wait = me && !choosing && state.day.phase === 'playing' ? nearestPickup(state, me.pos) : null;
       if (wait && me) {
         const centre = project(me.pos.x, me.pos.y, me.pos.z);
         const s = project(wait.q.pos.x, wait.q.pos.y + 1.5, wait.q.pos.z);
@@ -164,7 +179,12 @@ export class DeliveryList {
         const who = wait.q.withSender && sender ? getNpcDef(sender).name : 'the post office';
         const html = `<span class="ob-ico">${icon('parcel')}</span><span class="ob-main"><span class="ob-top">Pick up</span><b class="ob-name">${getParcelDef(wait.q.defId).name}</b><span class="ob-sub">${wait.q.withSender && sender ? `waiting with ${who}` : 'waiting for a courier'}${near ? ` · ${device === 'touch' ? 'tap the hand button' : 'press interact'} to take it` : ''}</span></span><span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(wait.dist) + ' m'}</b></span>`;
         this.setObjective(html, near, false);
-      } else { this.objective.style.display = 'none'; this.objLast = ''; }
+        // Off screen: an arrow at the screen's edge, like the one for a recipient.
+        const off = s.behind || s.x < 24 || s.y < 24 || s.x > w - 24 || s.y > h - 24;
+        const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+        const k = Math.min(ux ? (w / 2 - 30) / Math.abs(ux) : Infinity, uy ? (h / 2 - 30) / Math.abs(uy) : Infinity);
+        this.setEdges(off ? [{ tint: tints[0]!, x: w / 2 + ux * k, y: h / 2 + uy * k, angle, strong: true, n: 1 }] : []);
+      } else { this.objective.style.display = 'none'; this.objLast = ''; this.setEdges([]); }
       if (this.last !== '') { this.root.style.display = 'none'; this.edges.innerHTML = ''; this.arrows = []; this.last = ''; }
       return;
     }
@@ -178,6 +198,12 @@ export class DeliveryList {
       else if (this.followUid === null) this.followUid = mine.find((q) => q.holder === localId || q.holder2 === localId)?.uid ?? mine[0]?.uid ?? null;
     }
     const centre = project(me.pos.x, me.pos.y, me.pos.z);
+    // Room to carry more (free hands, or space in the satchel or on a pet): hint at the nearest mail waiting to be taken.
+    const perks = perksOf(state.shared, me);
+    const room = keeperRoom(state, localId, perks.satchel, perks.petCarry, perks.heavyHerd > 0);
+    const handsFree = !mine.some((q) => q.holder === localId || q.holder2 === localId);
+    const free = me.drafts.length ? 0 : (handsFree ? 1 : 0) + room.bagRoom + room.petRoom;
+    const spare = free > 0 ? nearestPickup(state, me.pos) : null;
     if (this.open && performance.now() > this.openUntil) this.setOpen(false);
     const rows: { uid: number; open: string; what: string; dir: string; ret: string }[] = [];
     let chip = '';
@@ -205,8 +231,11 @@ export class DeliveryList {
       if (strong) {
         const near = dist < 4;
         const sub = riddle ? 'Chat with townsfolk to find out' : near ? `${device === 'touch' ? 'tap the hand button' : 'press interact'} to hand it over` : `${doing}${due !== undefined ? ' · ' + dueWords(due - f) : ''}`;
+        // How much room is left: one pip per place to carry (filled = taken), then the nearest mail waiting.
+        const hint = free > 0 && !near && !riddle
+          ? `<span class="ob-room"><span class="pips">${'<i class="on"></i>'.repeat(Math.min(8, mine.length))}${'<i></i>'.repeat(Math.min(8, free))}</span>Room for ${free} more${spare ? ` · ${getParcelDef(spare.q.defId).name} ${Math.round(spare.dist)} m` : ''}</span>` : '';
         const more = mine.length > 1 ? ` <span class="ob-more">+${mine.length - 1} more</span>` : '';
-        const html = `<span class="ob-ico">${ICON[where]}</span><span class="ob-main"><span class="ob-top">${riddle ? 'Find out who this is for' : 'Deliver to'}${more}</span><b class="ob-name">${riddle ? `<i>${riddle}</i>` : to.name}</b><span class="ob-sub">${sub}</span></span>${riddle ? '' : `<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(dist) + ' m'}</b></span>`}`;
+        const html = `<span class="ob-ico">${ICON[where]}</span><span class="ob-main"><span class="ob-top">${riddle ? 'Find out who this is for' : 'Deliver to'}${more}</span><b class="ob-name">${riddle ? `<i>${riddle}</i>` : to.name}</b><span class="ob-sub">${sub}</span>${hint}</span>${riddle ? '' : `<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(dist) + ' m'}</b></span>`}`;
         this.setObjective(html, near, due !== undefined && due - f < 0.05);
       }
       if (strong) {
@@ -255,17 +284,6 @@ export class DeliveryList {
       this.shape = shape;
     }
     this.root.style.display = 'block';
-    while (this.arrows.length < edge.length) { const a = document.createElement('div'); a.className = 'edge'; a.innerHTML = '➤<b></b>'; this.edges.append(a); this.arrows.push(a); }
-    this.arrows.forEach((a, i) => {
-      const e = edge[i];
-      a.style.display = e ? 'block' : 'none';
-      if (!e) return;
-      a.style.color = e.tint;
-      const num = a.lastElementChild as HTMLElement;
-      num.textContent = numbered ? String(e.n) : '';
-      num.style.transform = `rotate(${(-(e.angle - Math.PI / 2)).toFixed(2)}rad)`;
-      a.style.transform = `translate(${(e.x - 14).toFixed(0)}px, ${(e.y - 14).toFixed(0)}px) rotate(${(e.angle - Math.PI / 2).toFixed(2)}rad) scale(${e.strong ? 1.35 : 1})`;
-      a.classList.toggle('strong', e.strong);
-    });
+    this.setEdges(edge);
   }
 }

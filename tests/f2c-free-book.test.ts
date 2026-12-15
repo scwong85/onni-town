@@ -45,6 +45,17 @@ describe('F2c: the free-play book', () => {
     expect(stampDefs.filter((s) => s.freePlay === false).map((s) => s.id)).toContain('good_neighbour');
   });
 
+  it('rounds\' unlocks are open in free play for a hired courier; legendaries and badges stay shut', () => {
+    const open = (id: string, couriers: string[]) => stampDefs.some((s) => s.id === id && inFreePool(s, couriers, [], roundPerks('siri', [], [])));
+    expect(open('franking', [])).toBe(true); // a locked common
+    expect(open('tailspin', [])).toBe(false); // Siri's rare: needs Siri hired...
+    const perks = perksFor(signatureIds(['siri']), 5, [], true);
+    const siri = stampDefs.filter((s) => ['second_gear', 'tailspin', 'crampons', 'dry_bag'].includes(s.id) && inFreePool(s, ['siri'], [], perks)).map((s) => s.id);
+    expect(siri).toContain('tailspin');
+    expect(siri).toContain('crampons'); // a Fell Stamp
+    expect(stampDefs.some((s) => (s.rarity === 'legendary' || s.keepsake) && inFreePool(s, ['siri'], [], perks))).toBe(false);
+  });
+
   it('a duplicate upgrades once, then pays coins; a new Stamp joins', () => {
     const id = commonGeneral.id;
     expect(resolvePick([], id)).toEqual({ kind: 'add', id });
