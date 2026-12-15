@@ -23,7 +23,7 @@ export const CAMERA = {
 /** Follow camera, free to orbit and zoom (the fixed 45° view was removed after M19b); Q/E still turn it 45°. */
 // Far plane: past the sky dome (radius 400, centred on the camera) and the clouds, or a low camera sees black sky.
 export class FollowCamera {
-  readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 600);
+  readonly camera = new THREE.PerspectiveCamera(50, 1, 0.25, 600);
   /** Snapped target yaw; input is converted relative to this so controls stay predictable. */
   yawTarget = 0;
   /** Debug/screenshot zoom multiplier (?zoom=). */

@@ -12,11 +12,11 @@ import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { showAlbum } from './ui/album';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, freePages } from './sim/free';
-import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petCap, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
-import { isPetKind, petLimit, shortcutsOf, type ShopId } from './sim/content';
+import { isPetKind, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
@@ -136,7 +136,7 @@ async function boot() {
       teamRank: Math.max(1, ...profiles.map((p) => p.profile.rank)),
       shortcuts: profiles.flatMap((p) => shortcutsOf(p.profile.unlocks ?? [])),
       // Everyone brings the pets they chose (M13), as many as their rank and harness allow.
-      pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petLimit(p.profile.rank, perksFor([], p.profile.rank, p.profile.gear ?? []).petsAlong))
+      pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petCap(p.profile.rank, p.profile.gear ?? [], p.profile.free?.couriers))
         .map((kind) => ({ owner: p.id, kind }))),
       trophies: save.meta.trophies,
     });
@@ -323,6 +323,7 @@ async function boot() {
     (window as unknown as Record<string, unknown>).__onni = {
       session, input, fps: 0,
       renderInfo: () => renderer.stats(),
+      breakdown: () => renderer.breakdown(),
       courierInfo: (id?: number) => renderer.courierInfo(id ?? session.localId),
       petInfo: () => renderer.petInfo(),
       decorInfo: () => renderer.decorInfo(),

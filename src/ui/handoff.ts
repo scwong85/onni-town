@@ -26,10 +26,16 @@ export function flourishText(id: string, r: Pick<DeliveryRecord, 'defId' | 'npcI
 export class Handoff {
   readonly el = document.createElement('div');
   private timers: number[] = [];
+  /** F3 play test: why a delivery fell short of three stars, in its own card below the stamp. */
+  private why = document.createElement('div');
 
   constructor() {
     this.el.id = 'handoff';
     document.body.appendChild(this.el);
+    this.why.id = 'handoff-why';
+    this.why.className = 'ui';
+    this.why.style.display = 'none';
+    document.body.appendChild(this.why);
   }
 
   show(r: DeliveryRecord): void {
@@ -50,6 +56,13 @@ export class Handoff {
       <div class="lines">${lines.map(([id, text, n], i) => `<div class="line" data-f="${id}" style="animation-delay:${0.32 + i * 0.22}s">${text} <b>+${n} 🪙</b></div>`).join('')}</div>`;
     void this.el.offsetWidth; // restart the animations
     this.el.className = 'show';
+    // Why it was not three stars: a plain card of its own, readable, and up a good while after the stamp has gone.
+    const reasons = r.stars < 3 ? r.why ?? [] : [];
+    if (reasons.length) {
+      this.why.innerHTML = `<div class="why-head">Why not 3 stars?</div>${reasons.map((w) => `<div class="why-row">${w}</div>`).join('')}`;
+      this.why.style.display = 'block';
+      this.timers.push(window.setTimeout(() => { this.why.style.display = 'none'; }, 5200 + reasons.length * 800));
+    } else this.why.style.display = 'none';
     stampThunk(r.stars);
     lines.forEach((_, i) => this.timers.push(window.setTimeout(() => flourishPip(i), 320 + i * 220)));
     this.timers.push(window.setTimeout(() => { this.el.className = 'fade'; }, 1400 + lines.length * 220));

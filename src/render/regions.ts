@@ -69,8 +69,8 @@ export class RegionStreamer {
   private fogLight = false;
 
   constructor(private scene: THREE.Scene, private kit: Kit, private assets: Assets, private opts: { shadows: boolean; mobile?: boolean }) {
-    this.loadR = opts.mobile ? 110 : 150;
-    this.unloadR = opts.mobile ? 180 : 250;
+    this.loadR = opts.mobile ? 70 : 90;
+    this.unloadR = opts.mobile ? 120 : 150;
     this.slots = regions.map((data) => {
       const silhouette = makeSilhouette(kit, data);
       scene.add(silhouette);

@@ -1,6 +1,29 @@
 # Changelog
 
 
+
+
+## 2026-12-15 — Smoother frames and a steadier bridge
+- **Performance:** streamed regions now load later (90 m, 70 m on phones; they were 150 m) and unload at 150 m; their decor is split into 64 m cells so far pieces are culled, and low clutter (flowers, shells, stones, tea bushes) no longer casts shadows or draws outlines. My new Chinatown tea bushes were the heaviest decor item (70k triangles); they are now a fifth of that. The dev hook gained `breakdown()` to see what the scene holds.
+- **Flicker:** the sun's shadow camera now snaps to its texel grid, so shadow edges (the stepping stones to the Island, bridges) stop shimmering as you move, and the camera near plane moved from 0.1 to 0.25 for steadier depth on thin, flat tops.
+
+## 2026-12-15 — Free play Stamp store, region maps, Chinatown and Skerries dressing
+- **Free play evening:** a new **Stamp store** panel sells four Stamps a night (new stock each day) for coins: 50 common, 90 uncommon, 160 rare. A bought Stamp goes into the book like a pick (adds or upgrades), needs free pages, and counts for the collection.
+- **Maps:** Fog Point and Chinatown keep their own shape on the map instead of being squeezed into the town's square.
+- **Dressing:** Chinatown now has paper lanterns, banners, planters, bamboo, tea bushes, stone lions and boulders (about 390 pieces); the Skerries have pilings, buoys, fish crates, barrels, nets, pots, boats, rocks, grass and shells (about 170). Decor now shows per streamed region (it was tied to Fog Point). Placed by `tools/decor.py`, checked by `tests/decor.test.ts` for every region.
+
+## 2026-12-15 — Free play: hired kits, pets, bridge, and the delivery note
+- A hired courier's kit brings the verb **without its trade-off** in free play: no more "no heavy parcels in your hands" and slower walking (Wilma), no hand cart (Kai), one parcel at a time (Siri), or no glide (Bruno).
+- Hiring **Wilma** now lets you bring **four pets** along (the pet limit counts the hired kit).
+- Pets heading diagonally across a bridge no longer jam at the ramp: when held up on a narrow way they look ahead for the opening and head for it (backing off a post first).
+- The note on why a delivery was under three stars is now its own solid card, large and dark, below the stamp, and stays up longer.
+- **Bus stops, ferry and lift** now carry a floating label ("Post bus to Fog Point", "Ferry to the Island"…) within 40 m, with "Interact to ride" when close.
+- The free-play Stamp pick no longer shows the same three cards when your book is full: Stamps that could only pay coins are left out of the offer while others exist.
+
+## 2026-12-15 — Free play fixes
+- A full book no longer leaves a single card: the choice always shows three. Stamps with no room in the book say "No room in your book: pays N 🪙" and pay that if taken. The Skip card now shows in free play too.
+- A delivery under three stars says why on the DELIVERED stamp: knocked about (with the condition left), a hot parcel cooled or a cold one warmed, or late.
+
 ## 2026-12-15 — Free play button and guided first steps (F3)
 - The title has a **Free play** button (solo endless day with your Stamp book); the morning card has **Back to rounds**.
 - **Guided steps** replace the first-launch quick-start card: walk to the parcel, pick it up, follow the Deliver-to card, hand it over, then the throw (or send, for pet couriers), jump and dash. Each step stops the courier (and in solo the day) until the highlighted action is done; that action goes through, so it does its job. Words and keys follow the device last used (keyboard bindings, controller buttons, or the lit on-screen button on a phone).

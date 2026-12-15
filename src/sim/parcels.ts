@@ -167,6 +167,21 @@ export function scoreDelivery({ condition, temperatureQuality = 1, onTime = true
   return q >= 0.85 ? 3 : q >= 0.55 ? 2 : q >= 0.2 ? 1 : 0;
 }
 
+/**
+ * Why a delivery fell short of three stars, in the player's words (F3 play test): what was lost on the way, never
+ * more than three lines. Empty at three stars. `condition` is 0..1, `quality` the temperature quality.
+ */
+export function shortfallReasons(d: { stars: number; condition: number; quality: number; traits: readonly string[]; late: boolean }): string[] {
+  if (d.stars >= 3) return [];
+  const out: string[] = [];
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  if (d.condition < 0.85) out.push(`${d.traits.includes('fragile') ? 'Fragile parcel' : 'Parcel'} knocked about on the way: ${pct(d.condition)} intact (bumps, drops and spray wear it down)`);
+  if (d.quality < 0.85) out.push(d.traits.includes('hot') ? 'It cooled off on the way (hot parcels fade to room temperature)' : d.traits.includes('cold') ? 'It warmed up on the way (cold parcels fade to room temperature)' : 'Its temperature drifted on the way');
+  if (d.late) out.push('Late: it was due earlier in the day (-1 star)');
+  if (!out.length) out.push('A little wear, a little time: it all adds up (condition and temperature together)');
+  return out.slice(0, 3);
+}
+
 export function rewardsFor(stars: number, golden: boolean, tipMul = 1): { warmth: number; tip: number } {
   return {
     warmth: stars * REWARDS.warmthPerStar,

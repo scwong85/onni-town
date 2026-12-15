@@ -16,13 +16,13 @@ import { CARRY, isDuo, isThrowable, movementMods, tipDistanceOf, tipWeightOf } f
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
   carryPoint, driftTemperature, findInteraction, haulsHeavy, heldParcel, isGoatLoad, isSmall, landingDamage, PARCEL, parcelsFromPlan, petTakes, resetParcel, REWARDS, rewardsFor, scoreDelivery,
-  temperatureQuality, type ParcelState,
+  temperatureQuality, shortfallReasons, type ParcelState,
 } from './parcels';
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
 import { createPlayer, MOVEMENT, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import { hashSeed, stampDefs } from './stamps';
-import { applyPick, fitsBook, inFreePool, resolvePick } from './free';
+import { applyPick, fitsBook, inFreePool, pickOutcome, resolvePick } from './free';
 import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
@@ -49,6 +49,8 @@ export interface DeliveryRecord {
   /** M23b Postbag: this delivery's stop on her Route, in order. */
   route?: number;
   /** How the tip was made up (M12): `tip` minus these is the base tip. */
+  /** Why it was under three stars (F3 play test), in words. */
+  why?: string[];
   tipParts?: { golden: number; due: number; streak: number; far?: number; distance?: number; weight?: number; flourish?: number };
   /** How far the parcel went, pickup to the recipient's home (metres, rounded). */
   trip?: number;
@@ -164,6 +166,10 @@ export interface PetState {
   job?: string;
   /** Seconds it has been held up by a wall (play test after M24): out alone, past `PET_STUCK` it slips by. */
   stuck?: number;
+  /** Heading for an opening ahead after being held up on a narrow way (see stepPet). */
+  funnel?: boolean;
+  /** Seconds it has been going slower than it wants (see stepPet). */
+  slow?: number;
   /** Which way it last turned to get round something (1 or -1; play test after A7). */
   detour?: number;
 }
@@ -1588,9 +1594,33 @@ const PET = { follow: 1.6, grab: 0.8, catchReach: 1.7, catchHeight: 2.6, step: 0
  * way round. Water, open sea and deep drops stop it too (play test after A7). One held up too long is dealt with by
  * its caller: at heel it hops back to its courier; on an errand it bounds on (`boundPet`).
  */
-function stepPet(level: Level, pet: PetState, dt: number, step: number = PET.step, broken: Readonly<Record<string, number>> = {}, _alone = false): Vec3 {
-  const vx = pet.vel.x * dt, vz = pet.vel.z * dt;
+export function stepPet(level: Level, pet: PetState, dt: number, step: number = PET.step, broken: Readonly<Record<string, number>> = {}, _alone = false): Vec3 {
+  let vx = pet.vel.x * dt, vz = pet.vel.z * dt;
   const want = Math.hypot(vx, vz);
+  // Held up on a narrow way (a bridge's ramp is narrower than its deck): going diagonally it only slides along the
+  // edge. Look a few metres ahead along the way it is mostly going, find the nearest opening there, and head for it.
+  if (((pet.slow ?? 0) > 0.6 || (pet.funnel && (pet.slow ?? 0) > 0)) && want > 1e-4) {
+    pet.funnel = true; // keep to the opening until it has cleared (no swinging back to the wall)
+    const alongX = Math.abs(vx) >= Math.abs(vz);
+    const fx = alongX ? Math.sign(vx) : 0, fz = alongX ? 0 : Math.sign(vz);
+    for (const ahead of [1.5, 3]) {
+      let best = Infinity, bestO = 0;
+      for (let o = -8; o <= 8; o += 0.25) {
+        const px = pet.pos.x + fx * ahead + (alongX ? 0 : o), pz = pet.pos.z + fz * ahead + (alongX ? o : 0);
+        if (!petBlocked(level, px, pz, pet.pos.y, step, broken) && Math.abs(o) < best) { best = Math.abs(o); bestO = o; }
+      }
+      if (best < Infinity) {
+        if (best > 0.3) { // not straight ahead: sidle toward the opening, a little forward
+          const lx = alongX ? 0 : Math.sign(bestO), lz = alongX ? Math.sign(bestO) : 0;
+          // If something stands in the way sideways (a post at the bridge end), back off from the wall first.
+          const side = petBlocked(level, pet.pos.x + lx * 0.5, pet.pos.z + lz * 0.5, pet.pos.y, step, broken);
+          const fwd = side ? -0.6 : 0.35;
+          vx = (lx * 0.8 + fx * fwd) * want; vz = (lz * 0.8 + fz * fwd) * want;
+        } else { vx = fx * want; vz = fz * want; } // lined up: straight on
+        break;
+      }
+    }
+  }
   let x = pet.pos.x + vx, z = pet.pos.z + vz;
   if (want > 1e-4 && petBlocked(level, x, z, pet.pos.y, step, broken)) {
     // Slide along the wall, or else (play test after A7) feel round it: try turning 45°, 90°, 135°, keeping to the
@@ -1611,6 +1641,10 @@ function stepPet(level: Level, pet: PetState, dt: number, step: number = PET.ste
   // Held up: it made less than a third of the way it wanted (or only got round by turning back).
   const made = (x - pet.pos.x) * vx + (z - pet.pos.z) * vz;
   const held = want > 1e-4 && made < (want * want) / 3;
+  // Slowed (a slide along a wall, a 45° feel-round) is not yet held up, but it starts looking for an opening ahead.
+  const slowed = want > 1e-4 && made < (want * want) * 0.75;
+  pet.slow = slowed ? (pet.slow ?? 0) + dt : Math.max(0, (pet.slow ?? 0) - dt * 0.5);
+  if (!pet.slow) { delete pet.slow; delete pet.funnel; }
   pet.stuck = held ? (pet.stuck ?? 0) + dt : Math.max(0, (pet.stuck ?? 0) - dt * 0.5);
   if (!pet.stuck) { delete pet.stuck; delete pet.detour; }
   const ground = petGroundY(level, x, z, pet.pos.y, step);
@@ -2241,6 +2275,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
     parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? 1 : 0), tip: r.tip, golden, tick: s.tick,
     playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, trip: Math.round(trip), ...(run >= 2 ? { run } : {}), ...(juggles >= 2 ? { juggle: juggles } : {}), ...(express ? { express: true } : {}), ...(stop ? { route: stop } : {}), ...(late ? { late: true } : {}),
     ...(flourishes.length ? { flourishes } : {}),
+    ...(stars < 3 ? { why: shortfallReasons({ stars, condition: parcel.condition, quality: temperatureQuality(parcel.defId, parcel.temperature), traits: def.traits, late }) } : {}),
     ...(via ? { via } : {}), ...(distance ? { distance: Math.round(distance * 10) / 10 } : {}), ...(petKind ? { pet: petKind } : {}),
   };
   s.deliveries.push(record);
@@ -2646,9 +2681,10 @@ function roofNear(world: World, pos: Vec3, r: () => number): Vec3 {
 
 /** A courier's perks: in a round their signature, skills and book (M17); otherwise rank, Stamps and the team's. */
 export function perksOf(
-  shared: readonly string[], p: { courier?: string; stamps: readonly string[]; skills?: readonly string[]; rank: number; gear?: readonly string[] },
+  shared: readonly string[], p: { courier?: string; stamps: readonly string[]; skills?: readonly string[]; rank: number; gear?: readonly string[]; free?: unknown },
 ): Perks {
-  return p.courier ? roundPerks(p.courier, p.stamps, p.skills ?? [], p.gear ?? []) : perksFor([...p.stamps, ...shared], p.rank, p.gear ?? []);
+  // Free play: hired kits bring their verbs but not their costs.
+  return p.courier ? roundPerks(p.courier, p.stamps, p.skills ?? [], p.gear ?? []) : perksFor([...p.stamps, ...shared], p.rank, p.gear ?? [], Boolean(p.free));
 }
 
 export function refreshPerks(s: WorldState, p: PlayerState): void {
@@ -2671,10 +2707,15 @@ function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | '
   }
   // F2 free play: the hired couriers' Stamps and the general ones that fit the book's pages.
   if (p.free) {
-    const pool = stampDefs.filter((d) => inFreePool(d, p.free!.couriers, p.heartStamps, p.perks) && fitsBook(p.stamps, p.free!.pages, d.id));
+    const all = stampDefs.filter((d) => inFreePool(d, p.free!.couriers, p.heartStamps, p.perks));
+    // Useful picks first: ones that fit and add or upgrade (a held Stamp that can only pay coins is not one).
+    const fits = all.filter((d) => fitsBook(p.stamps, p.free!.pages, d.id) && resolvePick(p.stamps, d.id).kind !== 'payout');
     const rareBoost = rare === true || p.lucky ? 3 : 1;
     p.lucky = false;
-    const offers = drawStamps(mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0xf2ee)), pool, 3, rareBoost);
+    const rng = mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0xf2ee));
+    const offers = drawStamps(rng, fits, 3, rareBoost);
+    // A full book still shows three cards: the rest are Stamps with no room, which pay coins if taken.
+    if (offers.length < 3) offers.push(...drawStamps(rng, all.filter((d) => !offers.includes(d.id) && !fits.includes(d)), 3 - offers.length, rareBoost));
     if (!offers.length) return;
     p.drafts.push({ round, offers });
     s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round, offers });
@@ -2728,7 +2769,7 @@ function pickStamp(s: WorldState, p: PlayerState, index: number): void {
   p.drafts.shift();
   if (p.free) {
     // F2: a new Stamp joins the book; a copy upgrades to its Stamp+; what cannot upgrade pays coins.
-    const r = resolvePick(p.stamps, id);
+    const r = pickOutcome(p.stamps, p.free.pages, id);
     if (r.kind === 'payout') { s.events.push({ tick: s.tick, type: 'skip', playerId: p.id, coins: r.coins }); return; }
     p.stamps = applyPick(p.stamps, r);
     refreshPerks(s, p);

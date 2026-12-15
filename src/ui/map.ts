@@ -114,6 +114,11 @@ export class MapPanel {
     const { w, h } = sizeOf(view);
     this.canvas.width = this.base.width = w;
     this.canvas.height = this.base.height = h;
+    // Each region keeps its own shape: tall Fog Point and wide Chinatown are not squeezed into the town's box.
+    const ar = w / h;
+    this.canvas.style.aspectRatio = `${w} / ${h}`;
+    this.canvas.style.width = `min(92vw, calc(min(78vh, 556px) * ${ar.toFixed(4)}))`;
+    this.canvas.style.height = 'auto';
   }
 
   /** The streets and houses (redrawn when the open districts or shortcuts change). */

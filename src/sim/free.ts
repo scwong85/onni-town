@@ -7,8 +7,9 @@
  * Three.js, no DOM, no Math.random.
  */
 import { courierDefs, festivalDefs } from './round';
+import { mulberry32 } from './rng';
 import {
-  baseId, bookPages, getStampDef, isLocked, keepsakeDefs, pageCost, stampDefs, upgradable, usable, type Perks, type StampDef,
+  baseId, bookPages, drawStamps, hashSeed, perksFor, getStampDef, isLocked, keepsakeDefs, pageCost, stampDefs, upgradable, usable, type Perks, type StampDef,
 } from './stamps';
 
 export interface FreeBook {
@@ -35,6 +36,8 @@ export const FREE = {
   /** Hiring a courier: the first, and how much each further one costs more. */
   courierPrice: 120, courierStep: 90,
   /** What a Stamp you could not use (a copy that cannot be upgraded) pays instead, by rarity. */
+  /** The evening Stamp store: what a Stamp costs by rarity (dearer than a round's shop: coins pile up in free play). */
+  storePrice: { common: 50, uncommon: 90, rare: 160, legendary: 160 },
   payout: { common: 20, uncommon: 35, rare: 60, legendary: 60 },
 } as const;
 
@@ -94,6 +97,15 @@ export function fitsBook(book: readonly string[], pages: number, id: string): bo
   return r.kind === 'add' ? used + pageCost(id) <= pages : used - pageCost(r.from) + pageCost(r.to) <= pages;
 }
 
+/**
+ * What picking `id` does with the book's pages in play: the plain result, but a Stamp that would not fit pays coins
+ * instead (an offer may hold Stamps with no room, so a full book still has three cards to choose from).
+ */
+export function pickOutcome(book: readonly string[], pages: number, id: string): PickResult {
+  const r = resolvePick(book, id);
+  return r.kind === 'payout' || fitsBook(book, pages, id) ? r : { kind: 'payout', coins: FREE.payout[getStampDef(id).rarity] };
+}
+
 /** Free play keeps a Festival every this many days. */
 export const FESTIVAL_EVERY = 5;
 /** The Festival of free-play day `n` (every 5th day, one after the other), or none. The cliff-top night waits for the double jump. */
@@ -120,3 +132,12 @@ export function collect(free: FreeBook, id: string): { free: FreeBook; coins: nu
   const keep = hit?.keepsake ? keepsakeDefs.find((k) => !free.stamps.includes(k.id))?.id : undefined;
   return { free: { ...free, collected, ...(keep ? { stamps: [...free.stamps, keep] } : {}) }, coins: hit?.coins ?? 0, ...(keep ? { keepsake: keep } : {}) };
 }
+
+/** The evening Stamp store's stock: a few Stamps the book could take (adding or upgrading), the same all evening. */
+export function stampStock(free: FreeBook, rank: number, gear: readonly string[], seed: number, n = 4): string[] {
+  const perks = perksFor(simStamps(free), rank, gear, true);
+  const pool = stampDefs.filter((d) => inFreePool(d, free.couriers, [], perks) && resolvePick(free.stamps, d.id).kind !== 'payout');
+  return drawStamps(mulberry32(hashSeed(seed, free.delivered, free.couriers.length, 0x57a3)), pool, n, 1.5);
+}
+/** What a store Stamp costs, and whether the book has room for it now. */
+export const storePrice = (id: string): number => FREE.storePrice[getStampDef(id).rarity];

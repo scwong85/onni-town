@@ -176,7 +176,7 @@ export class GuestSession implements Session {
     const locked = this.lastSelf?.scene != null || (this.lastSelf?.ride ?? 0) > 0 || Boolean(this.lastSelf?.board) || (Boolean(this.plan?.round) && this.drafts.length > 0); // M23: a pick or an offer open (rounds)
     // Same movement rules as the host, from the latest snapshot (partner positions are one trip old).
     const latest = this.interp.latest;
-    const perks = perksFor([...(this.stamps.get(this.localId) ?? []), ...this.shared], this.rank, this.profile.gear ?? []);
+    const perks = perksFor([...(this.stamps.get(this.localId) ?? []), ...this.shared], this.rank, this.profile.gear ?? [], Boolean(this.profile.free));
     const parcels = latest ? latest.parcels.map((c) => ({ ...c, defId: this.plan!.parcels[c.uid]?.defId ?? 'cake' })) : [];
     // Passers-by at the host's time (one trip old, plus the ticks predicted since).
     const seconds = latest && this.plan.drafts ? (latest.tick + Math.max(0, seq - (this.lastSelf?.ack ?? seq))) / TICK_RATE : undefined;

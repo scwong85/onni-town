@@ -1,7 +1,7 @@
 import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isEarned, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
-import { bindingPriceFree, courierPriceFree, hireable } from '../sim/free';
+import { applyPick, bindingPriceFree, collect, courierPriceFree, fitsBook, freePages, hireable, resolvePick, signatureIds, storePrice } from '../sim/free';
 import type { ViewParcel } from '../sim/view';
 import { getQuestDef, type QuestRecord } from '../sim/quests';
 import { nextChapter, storyChapters } from '../sim/favours';
@@ -182,6 +182,14 @@ export function buyBindingFree(save: PlayerSave): PlayerSave | null {
   if (save.coins < price) return null;
   return { ...save, coins: save.coins - price, free: { ...save.free, bindings: save.free.bindings + 1 } };
 }
+/** The evening Stamp store: buy a Stamp into the free-play book (it must add or upgrade and fit the pages). */
+export function buyFreeStamp(save: PlayerSave, id: string): PlayerSave | null {
+  const price = storePrice(id);
+  const r = resolvePick(save.free.stamps, id);
+  if (save.coins < price || r.kind === 'payout' || !fitsBook(save.free.stamps, freePages(save.free), id)) return null;
+  const got = collect({ ...save.free, stamps: applyPick(save.free.stamps, r) }, id);
+  return { ...save, coins: save.coins - price + got.coins, free: got.free };
+}
 /** F2: take a Stamp out of the free-play book (free, so pages can be rearranged). */
 export function dropFreeStamp(save: PlayerSave, id: string): PlayerSave | null {
   const i = save.free.stamps.indexOf(id);
@@ -207,7 +215,13 @@ export function adoptPet(save: PlayerSave, id: string): PlayerSave | null {
 }
 
 /** How many pets this courier may bring (rank, and the pet harness). */
-export const petsAllowed = (save: PlayerSave): number => petLimit(save.rank, perksFor([], save.rank, save.gear).petsAlong);
+export const petsAllowed = (save: PlayerSave): number => petCap(save.rank, save.gear, save.free?.couriers);
+
+/** The pets a courier may bring: rank and harness, or, in free play, what a hired Wilma's kit gives (her four). */
+export function petCap(rank: number, gear: readonly string[], hired: readonly string[] = []): number {
+  const base = petLimit(rank, perksFor([], rank, gear).petsAlong);
+  return hired.length ? Math.max(base, Math.min(4, perksFor(signatureIds(hired), rank, gear, true).petSlots)) : base;
+}
 
 /** Take an owned pet along tomorrow, or leave it at home (a toggle). Full: the earliest chosen stays home. */
 export function togglePet(save: PlayerSave, id: string): PlayerSave | null {

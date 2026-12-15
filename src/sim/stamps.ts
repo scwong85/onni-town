@@ -300,7 +300,15 @@ export const BASE_PERKS: Readonly<Perks> = {
  */
 export const MAX_RANK = 5;
 
-export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: readonly string[] = []): Perks {
+/**
+ * Free play (F2): a hired courier's kit brings the verb without the courier's trade-off. These are the costs a signature
+ * carries (no hand cart, no heavy parcels in hands, no satchel, no glide, slower walking); free play leaves them out.
+ */
+export const isKitCost = (e: StampEffect): boolean =>
+  ((e.stat === 'noCart' || e.stat === 'noHeavy' || e.stat === 'noSatchel') && e.value > 0)
+  || (e.stat === 'walk' && e.op === 'mul' && e.value < 1) || (e.stat === 'canGlide' && e.op === 'flag' && e.value === 0);
+
+export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: readonly string[] = [], freeKit = false): Perks {
   const p: Perks = {
     ...BASE_PERKS, canGlide: rank >= 2 ? 1 : 0, canSled: rank >= 3 ? 1 : 0, canAirJump: rank >= 4 ? 1 : 0, canWallKick: rank >= 4 ? 1 : 0,
     canDash: rank >= 5 ? 1 : 0, canGust: rank >= 5 ? 1 : 0,
@@ -312,7 +320,10 @@ export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: reado
   };
   // M23: a converted courier's other-subclass Stamps are dormant; their badge brings the ranks and the restriction.
   const live = liveStamps(stamps);
-  for (const id of live) getStampDef(id).effects.forEach(apply);
+  for (const id of live) {
+    const d = getStampDef(id);
+    d.effects.forEach((e) => { if (!(freeKit && d.innate && isKitCost(e))) apply(e); });
+  }
   for (const s of activeSynergies(stamps)) s.effects.forEach(apply);
   for (const c of combosIn(stamps)) c.effects.forEach(apply);
   for (const a of activeStyles(stamps)) for (const part of [a.def.bonus, a.def.cost, a.rank >= 2 ? a.def.capstone : undefined, a.rank >= 3 ? a.def.mastery : undefined]) part?.effects.forEach(apply);

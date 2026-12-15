@@ -5,12 +5,15 @@ import { createTurntable } from './turntable';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
-import { braced, HANDOVER_RADIUS, letterboxOf, stackedBy, SWAY, perksOf, throwAim, throwRule, throwVelocity, type WorldEvent } from '../sim/world';
+import { openStops, braced, HANDOVER_RADIUS, letterboxOf, stackedBy, SWAY, perksOf, throwAim, throwRule, throwVelocity, type WorldEvent } from '../sim/world';
 import { THROW } from '../sim/flight';
 import { createDressing } from './dressing';
 import { dayFraction } from '../sim/day';
 import { TICK_RATE } from '../sim/constants';
 import { level } from '../sim/level';
+
+/** Where each stop goes, in words. */
+const STOP_NAMES: Record<string, string> = { town: 'town', harbour: 'the Harbour', oldtown: 'Old Town', hill: 'the Hill', island: 'the Island', fogpoint: 'Fog Point', skerries: 'the Skerries', fell: 'the lower street', fell_high: 'the high tea garden' };
 import { crowdAt, crowdLive } from '../sim/crowd';
 import { crowdDayOf } from '../sim/dayplan';
 import { greetings, pairChats } from '../sim/dialogue';
@@ -446,6 +449,21 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       return { face: c.face, meshes };
     },
     /** Draw calls and triangles of the last frame (dev hook). */
+    /** Dev: what the scene holds, by top-level group (visible meshes and their triangles), to find what costs the frame. */
+    breakdown: () => scene.children.map((c, i) => {
+      let meshes = 0, tris = 0, inst = 0;
+      c.traverseVisible((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh && !(o as THREE.Points).isPoints) return;
+        meshes++;
+        const g = m.geometry as THREE.BufferGeometry | undefined;
+        const n = (g?.index ? g.index.count : g?.attributes.position?.count ?? 0) / 3;
+        const k = (m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1;
+        if (k > 1) inst += k;
+        tris += n * k;
+      });
+      return { i, name: c.name || c.type, kids: c.children.length, meshes, tris: Math.round(tris), inst };
+    }).filter((r) => r.meshes > 0).sort((a, b) => b.tris - a.tris),
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries }),
     /** Streamed regions and GPU memory (E2E hook). */
     regions: () => ({ regions: streamer.info(), memory: { ...renderer.info.memory } }),
@@ -577,7 +595,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         }
         for (const [key, m] of strips) if (!live.has(key)) { scene.remove(m); strips.delete(key); }
       }
-      decor.update(glow, streamer.built('fogpoint'));
+      decor.update(glow, (id) => streamer.built(id));
       for (const v of petViews.values()) v.group.visible = false;
       sniff.visible = false;
       for (const pet of state.pets ?? []) {
@@ -769,6 +787,16 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           if (d > 32 || !open.includes(districtAt(sh.counter[0], sh.counter[2]))) continue;
           labels.show(`shop-${sh.id}`, { x: sh.counter[0], y: sh.counter[1] + 3.1, z: sh.counter[2] }, `${sh.icon} ${sh.name}`, d < 8 ? 'Interact at the counter to shop' : '', 'from');
         }
+      }
+      // Post bus, ferry and lift stops: a sign says where each one goes, from a good way off.
+      for (const st of openStops(state.plan, level)) {
+        const d = Math.hypot(st.x - focus.x, st.z - focus.z);
+        if (d > 40) continue;
+        const ferry = st.to === 'skerries' || st.to === 'island' || st.id === 'skerries' || st.id === 'island';
+        const lift = st.to === 'fell' || st.to === 'fell_high' || st.id === 'fell' || st.id === 'fell_high';
+        const icon = lift ? '🚡' : ferry ? '⛴️' : '🚌';
+        const kind = lift ? 'Lift' : ferry ? 'Ferry' : 'Post bus';
+        labels.show(`stop-${st.id}-${st.to}`, { x: st.x, y: st.y + 3, z: st.z }, `${icon} ${kind} to ${STOP_NAMES[st.to] ?? st.to}`, d < 10 ? 'Interact to ride (free, skips 10 s)' : '', 'wait');
       }
       // Closed districts: the sign on each path in says how to open it.
       if (state.plan) {
