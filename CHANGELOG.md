@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Skaters keep off the bridge and the boats
+- **Ice Fair:** the skaters' rings on the frozen canal no longer cross the bridge or the moored boats (they have no collision, so they ran straight through). Five smaller rings now fit the gaps; a test checks every skater point stays clear.
+- **"Why not 3 stars" card:** smaller, and just the reasons, without the heading.
+
 ## 2026-12-15 — A tidier title and a way to start free play over
 - **Title:** three groups instead of eight buttons in a row. Play (Continue run, New run, Free play), your things as tiles (Wardrobe, Album, Commissions), then How to play and Settings small at the foot. The courier records fold away under "Courier records".
 - **Start free play over:** a small button under Free play (shown once free play has any progress) asks first, then clears free play's Stamps, hired couriers, coins, Warmth, rank, gear, pets, quests and days. Rounds, the Album, post stamps, wardrobe, friendships and restored places are kept.
