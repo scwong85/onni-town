@@ -1,10 +1,10 @@
 import { bindTryOn, bindWardrobe, clothesHtml, gearHtml, liveStage, petsHtml, type WardrobeTab } from './wardrobe';
 import { keepFocus, leave } from './feel';
 import { stampSvg } from './stampart';
-import { bindingPriceFree, collectable, COLLECT_REWARDS, courierPriceFree, FREE, fitsBook, freePages, hireable, pagesUsed, resolvePick, stampStock, storePrice } from '../sim/free';
+import { collectable, COLLECT_REWARDS, courierPriceFree, FREE, hireable, resolvePick, slotsUsed, stampStock, storePrice } from '../sim/free';
 import { courierTheme } from '../sim/round';
-import { getStampDef, pageCost, stampDefs } from '../sim/stamps';
-import { buyBindingFree, buyFreeStamp, dropFreeStamp, hireCourier } from '../save/save';
+import { getStampDef, stampDefs } from '../sim/stamps';
+import { buyFreeStamp, equipFreeStamp, hireCourier, unequipFreeStamp } from '../save/save';
 import { COSMETIC_SLOTS, cosmeticDefs, getNpcDef, petDefs, type CosmeticSlot, type Look } from '../sim/content';
 import { dayRating, EVENT_INFO, WEATHER_INFO, type DayEvent, type Weather } from '../sim/dayplan';
 import { getLetter, getQuestDef } from '../sim/quests';
@@ -192,6 +192,10 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
   document.body.appendChild(root);
   let status = '';
   let wrTab: WardrobeTab = 'clothes';
+  type EveTab = 'day' | 'stamps' | 'store' | 'couriers' | 'town' | 'wardrobe';
+  let eveTab: EveTab = 'day';
+  /** The Stamp collection's filters (what is shown, not what is owned). */
+  const stFilter = { status: 'off', rarity: 'all', who: 'all' };
   /** The Stamp store's stock is fixed for the evening; what you buy leaves the shelf. */
   const sold = new Set<string>();
   // Your courier, live, trying clothes on as you point at them (one WebGL canvas for the evening).
@@ -226,75 +230,99 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
     // UX PR 5: the wardrobe in tabs: clothes you own, pets (who comes along, and their coats), gear.
     const wardrobe = wrTab === 'clothes' ? clothesHtml(save, { mode: 'evening' }) : wrTab === 'pets' ? petsHtml(save) : gearHtml(save);
     const tabs = (['clothes', 'pets', 'gear'] as const).map((t) => `<button class="btn small${wrTab === t ? ' on' : ''}" id="wr-tab-${t}" role="tab" aria-selected="${wrTab === t}">${t === 'clothes' ? 'Clothes' : t === 'pets' ? 'Pets' : 'Gear'}</button>`).join('');
-    // F2: free play's persistent Stamp book and the couriers to hire.
+    // F2: free play's Stamp collection (8 equipped), the couriers to hire and the Stamp store.
     const fr = save.free;
-    const used = pagesUsed(fr), pages = freePages(fr);
-    const pips = Array.from({ length: Math.max(pages, used) }, (_, i) => `<i class="pip${i < used ? ' full' : ''}${i >= pages ? ' over' : ''}"></i>`).join('');
-    const bookCards = [...new Set(fr.stamps)].map((id) => {
-      const n = fr.stamps.filter((x) => x === id).length, d = getStampDef(id);
-      return `<div class="bcard ${d.rarity}${d.courier ? ' own' : ''}"><span class="art-btn" data-stamp="${id}">${stampSvg(id, 56)}</span>
-        <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b>${n > 1 ? ` <span class="bc-n">×${n}</span>` : ''}</div>
-        <div class="bc-meta muted">${d.courier ? `${esc(courierTheme(d.courier).name)}'s · ` : ''}${d.rarity} · ${pageCost(id)} page${pageCost(id) === 1 ? '' : 's'}</div>
-        <div class="bc-blurb">${esc(d.blurb)}</div>
-        ${d.keepsake ? '<div class="bc-meta muted">Keepsake: earned, takes no page, stays.</div>' : `<button class="btn tiny" data-drop="${id}">Take out (free)</button>`}</div></div>`;
+    const used = slotsUsed(fr.equipped);
+    const slotCard = (id: string, equippedNow: boolean) => {
+      const d = getStampDef(id);
+      const action = d.keepsake ? '<div class="bc-meta muted">Keepsake: always on, takes no slot.</div>'
+        : equippedNow ? `<button class="btn tiny" data-unequip="${id}">Take out</button>`
+        : `<button class="btn tiny" data-equip="${id}" ${used >= FREE.slots ? 'disabled' : ''}>Equip</button>${used >= FREE.slots ? ' <span class="muted">Slots full</span>' : ''}`;
+      return `<div class="bcard ${d.rarity}${d.courier ? ' own' : ''}${equippedNow ? ' on' : ''}"><span class="art-btn" data-stamp="${id}">${stampSvg(id, 56)}</span>
+        <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b></div>
+        <div class="bc-meta muted">${d.courier ? `${esc(courierTheme(d.courier).name)}'s · ` : ''}${d.rarity}</div>
+        <div class="bc-blurb">${esc(d.blurb)}</div>${action}</div></div>`;
+    };
+    const loadout = Array.from({ length: FREE.slots }, (_, i) => {
+      const id = fr.equipped.filter((x) => !getStampDef(x).keepsake)[i];
+      return id ? slotCard(id, true) : '<div class="bcard empty"><span class="muted">Empty slot</span></div>';
     }).join('');
+    const keeps = fr.equipped.filter((x) => getStampDef(x).keepsake).map((id) => slotCard(id, true)).join('');
+    const rank = (r: string) => ['common', 'uncommon', 'rare', 'legendary'].indexOf(r);
+    const owned = [...new Set(fr.stamps)].filter((id) => !getStampDef(id).keepsake)
+      .filter((id) => stFilter.status === 'all' || (stFilter.status === 'on') === fr.equipped.includes(id))
+      .filter((id) => stFilter.rarity === 'all' || getStampDef(id).rarity === stFilter.rarity)
+      .filter((id) => stFilter.who === 'all' || (stFilter.who === 'general' ? !getStampDef(id).courier : getStampDef(id).courier === stFilter.who))
+      .sort((x, y) => rank(getStampDef(y).rarity) - rank(getStampDef(x).rarity) || getStampDef(x).name.localeCompare(getStampDef(y).name));
+    const chip = (key: 'status' | 'rarity' | 'who', val: string, label: string) => `<button class="btn tiny${stFilter[key] === val ? ' on' : ''}" data-filter="${key}:${val}">${esc(label)}</button>`;
+    const filters = `<div class="st-filters">
+        <span class="muted">Show</span>${chip('status', 'off', 'Not equipped')}${chip('status', 'on', 'Equipped')}${chip('status', 'all', 'All')}
+        <span class="muted">Rarity</span>${chip('rarity', 'all', 'Any')}${chip('rarity', 'common', 'Common')}${chip('rarity', 'uncommon', 'Uncommon')}${chip('rarity', 'rare', 'Rare')}
+        <span class="muted">From</span>${chip('who', 'all', 'Anyone')}${chip('who', 'general', 'General')}${fr.couriers.map((c) => chip('who', c, courierTheme(c).name)).join('')}</div>`;
     const kits = fr.couriers.map((c) => `<span class="pill">${esc(courierTheme(c).icon)} ${esc(courierTheme(c).name)}</span>`).join(' ');
     const hire = hireable(fr).map((id) => {
       const c = courierTheme(id);
       const price = courierPriceFree(fr);
       const own = stampDefs.filter((d) => d.courier === id && !d.innate && !d.skill && !d.keepsake && d.rarity !== 'legendary' && d.freePlay !== false).length;
       return `<div class="hire" id="hire-card-${id}"><b>${esc(c.icon)} ${esc(c.name)}</b> <span class="muted">${esc(c.title)}</span>
-        <p class="muted">${esc(c.signature)}</p><p class="muted">Opens ${own} Stamps for your book.</p>
+        <p class="muted">${esc(c.signature)}</p><p class="muted">Opens ${own} Stamps to collect.</p>
         <button class="btn small" id="hire-${id}" ${save.coins < price ? 'disabled' : ''}>Hire · ${price} 🪙</button></div>`;
     }).join('');
-    // The Stamp store: this evening's stock (it changes every day), bought with coins into the book.
+    // The Stamp store: this evening's stock (it changes every day), bought with coins into the collection.
     const stock = stampStock(fr, save.rank, save.gear, o.summary.coins * 7919 + o.summary.warmth).filter((id) => !sold.has(id));
     const shelf = stock.map((id) => {
       const d = getStampDef(id), price = storePrice(id), r = resolvePick(fr.stamps, id);
-      const room = fitsBook(fr.stamps, pages, id);
-      const note = r.kind === 'upgrade' ? `Upgrades your ${esc(getStampDef(r.from).name)}` : `${pageCost(id)} page${pageCost(id) === 1 ? '' : 's'}`;
-      const why = !room ? 'No room: take a Stamp out or buy a Bookbinding' : save.coins < price ? 'Not enough coins' : '';
+      const note = r.kind === 'upgrade' ? `Upgrades your ${esc(getStampDef(r.from).name)}` : used >= FREE.slots ? 'Goes to your collection (slots full)' : 'Goes into play';
+      const why = save.coins < price ? 'Not enough coins' : '';
       return `<div class="bcard ${d.rarity}${d.courier ? ' own' : ''}" id="store-card-${id}"><span class="art-btn" data-stamp="${id}">${stampSvg(id, 56)}</span>
         <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b></div>
         <div class="bc-meta muted">${d.courier ? `${esc(courierTheme(d.courier).name)}'s · ` : ''}${d.rarity} · ${note}</div>
         <div class="bc-blurb">${esc(d.blurb)}</div>
         <button class="btn small" data-buy="${id}" ${why ? 'disabled' : ''}>Buy · ${price} 🪙</button>${why ? ` <span class="muted">${why}</span>` : ''}</div></div>`;
     }).join('');
+    const nextReward = COLLECT_REWARDS.find((r) => r.n > fr.collected.length);
+    const panels: Record<EveTab, string> = {
+      day: `<section class="card eve-panel"><h3>Your day</h3>
+        ${questRows ? `<h4>Quests</h4>${questRows}` : ''}
+        ${heartRows ? `<h4>Friendships</h4>${heartRows}` : '<p class="muted">No new friendships today.</p>'}
+        <h4>Courier rank: <span id="eve-rank">${RANK_NAMES[save.rank]}</span></h4>${rankBlock}</section>`,
+      stamps: `<section class="card eve-panel" id="eve-book"><h3>Stamps <span class="muted">(${used} of ${FREE.slots} equipped)</span></h3>
+        <p class="muted">Collect and upgrade every Stamp; only ${FREE.slots} work at a time, whatever their rarity. A new find goes into play if a slot is free, otherwise it waits in your collection. Swap them here.</p>
+        <p id="collection"><b>Collection:</b> ${fr.collected.length} of ${collectable().length} Stamps${nextReward ? ` <span class="muted">· next reward at ${nextReward.n}: ${nextReward.coins} 🪙</span>` : ''}</p>
+        <h4>Equipped</h4><div class="stamp-grid" id="free-slots">${loadout}</div>
+        ${keeps ? `<h4>Keepsakes</h4><div class="stamp-grid">${keeps}</div>` : ''}
+        <h4>Collection <span class="muted">(${owned.length} shown)</span></h4>${filters}
+        <div class="stamp-grid">${owned.map((id) => slotCard(id, fr.equipped.includes(id))).join('') || '<p class="muted">Nothing here. A Stamp choice comes every 3rd delivery.</p>'}</div></section>`,
+      store: `<section class="card eve-panel" id="eve-store"><h3>Stamp store <span class="muted">(new stock each day)</span></h3>
+        <p class="muted">Spend coins on a Stamp. It joins your collection like a pick: it upgrades a copy you hold, or goes into play if a slot is free.</p>
+        <div class="stamp-grid">${shelf || '<p class="muted">Sold out for tonight.</p>'}</div></section>`,
+      couriers: `<section class="card eve-panel" id="eve-couriers"><h3>Couriers</h3>
+        <p class="muted">Hire a courier to bring their kit verb and open their Stamps. Each costs more than the last. You are yourself: no subclasses, but every Stamp you equip works.</p>
+        <p>${kits || '<span class="muted">None hired yet.</span>'}</p>
+        <div class="hire-list">${hire || '<p class="muted">Everyone is hired.</p>'}</div></section>`,
+      town: `<section class="card eve-panel"><h3>Town restoration</h3>
+        ${o.host ? '' : '<p class="muted">The town belongs to the host\'s save; restore places in your own games.</p>'}
+        ${board}</section>`,
+      wardrobe: `<section class="card eve-panel"><h3>Wardrobe <span class="muted">(shops are in town)</span></h3>
+        <div class="wr-tabs" role="tablist">${tabs}</div>
+        ${wrTab === 'clothes' && ls ? `<div class="wr-stage"><div class="wr-who"><span id="wr-live-slot"></span><div><b>Your look</b><small class="muted" id="wr-trying">${idle}</small></div></div></div>` : ''}
+        <div class="wr wr-evening">${wardrobe}</div></section>`,
+    };
+    const tabNames: Record<EveTab, string> = { day: 'Your day', stamps: 'Stamps', store: 'Stamp store', couriers: 'Couriers', town: 'Town', wardrobe: 'Wardrobe' };
+    const tabBar = (Object.keys(tabNames) as EveTab[]).map((t) => `<button class="btn small${eveTab === t ? ' on' : ''}" data-eve-tab="${t}" role="tab" aria-selected="${eveTab === t}">${tabNames[t]}</button>`).join('');
     root.className = 'ui screen evening-page';
     root.innerHTML = `<div class="eve-top"><h2>Evening at the post office</h2>
         <div class="eve-pills"><span class="pill" id="eve-purse">${save.warmth} Warmth · ${save.coins} Coins</span><span class="pill">Earned today: ${sm.warmth} Warmth · ${sm.coins} Coins</span></div>
-        ${o.nextLabel ? `<button class="btn" id="next-day">${o.nextLabel}</button>` : ''}</div>
+        ${o.nextLabel ? `<button class="btn" id="next-day">${o.nextLabel}</button>` : ''}
+        <div class="eve-tabs" role="tablist">${tabBar}</div></div>
       <p class="muted eve-status" id="eve-status">${status}</p>
-      <div class="eve-grid">
-      <section class="card eve-panel"><h3>Your day</h3>
-        ${questRows ? `<h4>Quests</h4>${questRows}` : ''}
-        ${heartRows ? `<h4>Friendships</h4>${heartRows}` : '<p class="muted">No new friendships today.</p>'}
-        <h4>Courier rank: <span id="eve-rank">${RANK_NAMES[save.rank]}</span></h4>${rankBlock}</section>
-      <section class="card eve-panel" id="eve-book"><h3>Stamp book <span class="muted">(${used} of ${pages} pages)</span></h3>
-        <div class="page-slots" id="free-pips">${pips}</div>
-        <p class="muted">A new page every ${FREE.deliveriesPerPage} deliveries (${fr.delivered} so far), plus Bookbindings. Stamps from different couriers stack with no limit; the pages are the limit.</p>
-        <p id="collection"><b>Collection:</b> ${fr.collected.length} of ${collectable().length} Stamps${(() => { const nx = COLLECT_REWARDS.find((r) => r.n > fr.collected.length); return nx ? ` <span class="muted">· next reward at ${nx.n}: ${nx.coins} 🪙</span>` : ''; })()}</p>
-        <button class="btn small" id="bind-free" ${save.coins < bindingPriceFree(fr) ? 'disabled' : ''}>Bookbinding +${FREE.binding} pages · ${bindingPriceFree(fr)} 🪙</button>
-        <div class="book-list">${bookCards || '<p class="muted">Empty. A Stamp choice comes every 3rd delivery.</p>'}</div></section>
-      <section class="card eve-panel" id="eve-store"><h3>Stamp store <span class="muted">(new stock each day)</span></h3>
-        <p class="muted">Spend coins on a Stamp for your book. It goes in like a pick: it adds, or upgrades a copy you hold.</p>
-        <div class="book-list">${shelf || '<p class="muted">Sold out for tonight.</p>'}</div></section>
-      <section class="card eve-panel" id="eve-couriers"><h3>Couriers</h3>
-        <p class="muted">Hire a courier to bring their kit verb and open their Stamps. Each costs more than the last. You are yourself: no subclasses, but every Stamp you hold works.</p>
-        <p>${kits || '<span class="muted">None hired yet.</span>'}</p>
-        <div class="hire-list">${hire || '<p class="muted">Everyone is hired.</p>'}</div></section>
-      <section class="card eve-panel"><h3>Town restoration</h3>
-        ${o.host ? '' : '<p class="muted">The town belongs to the host\'s save; restore places in your own games.</p>'}
-        ${board}</section>
-      <section class="card eve-panel"><h3>Wardrobe <span class="muted">(shops are in town)</span></h3>
-        <div class="wr-tabs" role="tablist">${tabs}</div>
-        ${wrTab === 'clothes' && ls ? `<div class="wr-stage"><div class="wr-who"><span id="wr-live-slot"></span><div><b>Your look</b><small class="muted" id="wr-trying">${idle}</small></div></div></div>` : ''}
-        <div class="wr wr-evening">${wardrobe}</div></section>
-      </div>`;
-    root.querySelector('#bind-free')?.addEventListener('click', keepFocus(() => { const n = buyBindingFree(save); if (n) { save = n; o.onChange(n); render(); } }));
+      <div class="eve-page" id="eve-tab-${eveTab}">${panels[eveTab]}</div>`;
+    for (const t of Object.keys(tabNames) as EveTab[]) root.querySelector(`[data-eve-tab="${t}"]`)?.addEventListener('click', keepFocus(() => { eveTab = t; render(); root.scrollTop = 0; }));
+    root.querySelectorAll<HTMLElement>('[data-filter]').forEach((b) => b.addEventListener('click', keepFocus(() => { const [k, v] = b.dataset.filter!.split(':') as ['status' | 'rarity' | 'who', string]; (stFilter as Record<string, string>)[k] = v; const top = root.scrollTop; render(); root.scrollTop = top; })));
+    root.querySelectorAll<HTMLElement>('[data-equip]').forEach((b) => b.addEventListener('click', keepFocus(() => { const n = equipFreeStamp(save, b.dataset.equip!); if (n) { save = n; o.onChange(n); const top = root.scrollTop; render(); root.scrollTop = top; } })));
+    root.querySelectorAll<HTMLElement>('[data-unequip]').forEach((b) => b.addEventListener('click', keepFocus(() => { const n = unequipFreeStamp(save, b.dataset.unequip!); if (n) { save = n; o.onChange(n); const top = root.scrollTop; render(); root.scrollTop = top; } })));
     for (const id of hireable(save.free)) root.querySelector(`#hire-${id}`)?.addEventListener('click', keepFocus(() => { const n = hireCourier(save, id); if (n) { save = n; o.onChange(n); render(); } }));
     root.querySelectorAll<HTMLElement>('[data-buy]').forEach((b) => b.addEventListener('click', keepFocus(() => { const id = b.dataset.buy!; const n = buyFreeStamp(save, id); if (n) { sold.add(id); save = n; o.onChange(n); render(); } })));
-    root.querySelectorAll<HTMLElement>('[data-drop]').forEach((b) => b.addEventListener('click', keepFocus(() => { const n = dropFreeStamp(save, b.dataset.drop!); if (n) { save = n; o.onChange(n); render(); } })));
     root.querySelector('#rank-btn')?.addEventListener('click', keepFocus(() => { const s = buyRankTest(save); if (s) { save = s; o.onChange(s); render(); } }));
     for (const p of PROJECTS) root.querySelector(`#restore-${p.id}`)?.addEventListener('click', keepFocus(() => { const s = restore(save, p.id); if (s) { save = s; o.onChange(s); render(); } }));
     const apply = (s: PlayerSave | null) => { if (s) { save = s; o.onChange(s); const top = root.scrollTop; render(); root.scrollTop = top; } };

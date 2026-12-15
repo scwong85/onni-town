@@ -511,11 +511,16 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span, body.r
 #shop .shop-stage { display:flex; justify-content:center; }
 /* F2: the evening is a full page: a sticky header and a grid of panels. */
 .evening-page { display:block !important; padding:0 0 24px; background:linear-gradient(#cfe6f5,#e9f3df); }
-.evening-page .eve-top { position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; padding:10px calc(16px + var(--sl)) 10px; background:rgba(255,250,242,.96); box-shadow:0 2px 10px rgba(51,65,92,.18); }
+.evening-page .eve-top { position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; padding:10px calc(16px + var(--sl, 0px)) 10px; background:rgba(255,250,242,.96); box-shadow:0 2px 10px rgba(51,65,92,.18); }
 .evening-page .eve-top h2 { margin:0; font-size:22px; flex:1 1 220px; }
 .evening-page .eve-pills { display:flex; flex-wrap:wrap; gap:6px; }
 .evening-page .eve-status { margin:6px 16px 0; }
-.evening-page .eve-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:14px; padding:12px calc(14px + var(--sl)) 0; align-items:start; }
+.evening-page .eve-tabs { flex:1 0 100%; display:flex; flex-wrap:wrap; gap:6px; } .evening-page .eve-tabs .btn.on { box-shadow:inset 0 0 0 3px var(--accent-ink, #33415c); }
+.evening-page .eve-page { padding:12px calc(14px + var(--sl, 0px)) 0; min-height:calc(100vh - 140px); } .evening-page .eve-page .eve-panel { max-width:1200px; margin:0 auto; }
+.evening-page .stamp-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:8px; margin-top:8px; }
+.evening-page .bcard.on { box-shadow:inset 0 0 0 2px var(--accent), 0 2px 8px rgba(51,65,92,.14); } .evening-page .bcard.empty { align-items:center; justify-content:center; min-height:72px; background:transparent; border:2px dashed var(--line); box-shadow:none; }
+.evening-page .st-filters { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:6px 0; }
+.evening-page .eve-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:14px; padding:12px calc(14px + var(--sl, 0px)) 0; align-items:start; }
 .evening-page .eve-panel { max-width:none; width:auto; margin:0; text-align:left; }
 .evening-page .eve-panel h3 { margin-top:0; } .evening-page .eve-panel h4 { margin:10px 0 4px; }
 .evening-page .book-list, .evening-page .hire-list { display:flex; flex-direction:column; gap:8px; margin-top:8px; }

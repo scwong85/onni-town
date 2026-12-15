@@ -475,9 +475,14 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await page.waitForSelector('#results', { timeout: 30_000 });
     await page.click('#play-again');
     await page.waitForSelector('#evening');
+    // The evening has a tab per screen: restoration lives under Town, the rank test under Your day, the clothes under Wardrobe.
+    await page.click('[data-eve-tab="town"]');
     await page.click('#restore-cafe');
+    await page.click('[data-eve-tab="day"]');
     await page.click('#rank-btn');
+    await page.click('[data-eve-tab="town"]');
     expect(await page.$('#restored-cafe')).not.toBeNull();
+    await page.click('[data-eve-tab="wardrobe"]');
     await snap(page, '22-evening');
     // UX PR 5: the evening wardrobe's tabs.
     await page.click('#wr-tab-pets');
@@ -1423,16 +1428,20 @@ describe('M15 streamed regions: the coast road to Fog Point', () => {
     // steps apart, so the town in view is the same (mail parcels spawning through the day add a few of their own).
     // Look at the far spot first: town decor seen for the first time there would otherwise upload its geometry
     // between the two counts (Graphics PR 10).
+    // Props are drawn only within 95 m of the player, so look at the spot of the "far" count (and the town) first.
     await teleport(page, -10, 1, -12);
+    await page.waitForTimeout(600);
+    await teleport(page, -30, 1, -100);
     await page.waitForTimeout(600);
     await teleport(page, -42, 1, -290);
     await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'loaded', undefined, { timeout: 20_000 });
     await page.waitForTimeout(400);
-    await teleport(page, -10, 1, -145); // 120 m from the village: still loaded (unload radius 150 m)
+    // On the coast road, so the courier stands on ground (off it, a fall to the canal would respawn them in town).
+    await teleport(page, -30, 1, -150); // 100+ m from the village: still loaded (unload radius 150 m)
     await page.waitForTimeout(800);
     const near = await regionsOf(page);
     expect(near.regions[0]).toMatchObject({ state: 'loaded' });
-    await teleport(page, -10, 1, -100); // 165 m: past the unload radius
+    await teleport(page, -30, 1, -100); // 150+ m: past the unload radius
     await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'silhouette', undefined, { timeout: 5000 });
     await page.waitForTimeout(600);
     const far = await regionsOf(page);
@@ -1583,7 +1592,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 19, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 20, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -2606,7 +2615,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(19);
+    expect(saved.version).toBe(20);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2738,7 +2747,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(19);
+    expect(s.version).toBe(20);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -2976,7 +2985,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(19);
+    expect(s.version).toBe(20);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });

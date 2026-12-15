@@ -41,6 +41,17 @@ export function pickFollow(items: readonly { uid: number; dist: number; riddle: 
   return !cur || best.dist < cur.dist - margin ? best.uid : cur.uid;
 }
 
+/** The nearest parcel nobody carries (waiting with a sender or lying where it was left), for the card when your hands are empty. */
+export function nearestPickup(state: ViewState, at: { x: number; z: number }): { q: ViewParcel; dist: number } | null {
+  let best: { q: ViewParcel; dist: number } | null = null;
+  for (const q of state.parcels) {
+    if (q.delivered || q.holder !== null || q.holder2 !== null || q.pet || q.bag || q.cart || q.flying || q.stack) continue;
+    const dist = Math.hypot(q.pos.x - at.x, q.pos.z - at.z);
+    if (!best || dist < best.dist) best = { q, dist };
+  }
+  return best;
+}
+
 /** Every parcel this courier answers for: in their hands or on their cart, in their satchel, on their pets. */
 export function myParcels(state: ViewState, localId: number): ViewParcel[] {
   return state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.bag || q.pet) && (q.petOf ?? 0) === localId)));
@@ -141,7 +152,19 @@ export class DeliveryList {
     const me = state.players.find((p) => p.id === localId);
     if (!mine.length || !me) {
       if (this.open) this.setOpen(false);
-      this.objective.style.display = 'none'; this.objLast = '';
+      // Nothing to deliver: point at the nearest parcel waiting to be picked up (with its sender, or lying about).
+      const wait = me && state.day.phase === 'playing' ? nearestPickup(state, me.pos) : null;
+      if (wait && me) {
+        const centre = project(me.pos.x, me.pos.y, me.pos.z);
+        const s = project(wait.q.pos.x, wait.q.pos.y + 1.5, wait.q.pos.z);
+        let dx = s.x - centre.x, dy = s.y - centre.y;
+        if (s.behind) { dx = -dx; dy = -dy; }
+        const angle = Math.atan2(dx, -dy), near = wait.dist < 4;
+        const sender = state.plan?.parcels[wait.q.uid]?.senderId;
+        const who = wait.q.withSender && sender ? getNpcDef(sender).name : 'the post office';
+        const html = `<span class="ob-ico">${icon('parcel')}</span><span class="ob-main"><span class="ob-top">Pick up</span><b class="ob-name">${getParcelDef(wait.q.defId).name}</b><span class="ob-sub">${wait.q.withSender && sender ? `waiting with ${who}` : 'waiting for a courier'}${near ? ` · ${device === 'touch' ? 'tap the hand button' : 'press interact'} to take it` : ''}</span></span><span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(wait.dist) + ' m'}</b></span>`;
+        this.setObjective(html, near, false);
+      } else { this.objective.style.display = 'none'; this.objLast = ''; }
       if (this.last !== '') { this.root.style.display = 'none'; this.edges.innerHTML = ''; this.arrows = []; this.last = ''; }
       return;
     }

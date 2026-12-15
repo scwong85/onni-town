@@ -8,7 +8,7 @@ import { getNpcDef, getPetDef, reactionLines, shopDefs } from '../sim/content';
 import { dayFraction, isGoldenHour } from '../sim/day';
 import { level } from '../sim/level';
 import type { GuideCtx } from './guideflow';
-import { pickOutcome } from '../sim/free';
+import { resolvePick, slotsUsed } from '../sim/free';
 import { findInteraction, petTakes, recipientName } from '../sim/parcels';
 import type { ViewState } from '../sim/view';
 import { getParcelDef } from '../sim/content';
@@ -69,11 +69,13 @@ export function controlsHint(): string {
     both('map', 'map'), both('quests', 'quests'), both('follow', 'follow a parcel'), 'Esc / Start: settings · rebind in Settings → Controls'].filter(Boolean).join(' · ');
 }
 
-/** Free play: a card with no room in the book says it pays coins instead. */
-const noRoomNote = (id: string, p: { stamps: readonly string[]; free?: { pages: number } }): string => {
-  if (!p.free || p.stamps.includes(id)) return '';
-  const r = pickOutcome(p.stamps, p.free.pages, id);
-  return r.kind === 'payout' ? `<div class="muted no-room">No room in your book: pays ${r.coins} 🪙</div>` : '';
+/** Free play: say where a card goes: coins (held already), the collection (every slot is taken), or straight into play. */
+const noRoomNote = (id: string, p: { free?: { owned: readonly string[]; equipped: readonly string[]; slots: number } }): string => {
+  if (!p.free) return '';
+  const r = resolvePick(p.free.owned, id);
+  if (r.kind === 'payout') return `<div class="muted no-room">Already yours: pays ${r.coins} 🪙</div>`;
+  if (r.kind === 'upgrade') return '';
+  return slotsUsed(p.free.equipped) >= p.free.slots ? '<div class="muted no-room">Slots full: goes to your collection</div>' : '';
 };
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */

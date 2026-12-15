@@ -1,7 +1,7 @@
 import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isEarned, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
-import { applyPick, bindingPriceFree, collect, courierPriceFree, fitsBook, freePages, hireable, resolvePick, signatureIds, storePrice } from '../sim/free';
+import { collect, courierPriceFree, equip, FREE, hireable, landPick, resolvePick, signatureIds, storePrice, unequip } from '../sim/free';
 import type { ViewParcel } from '../sim/view';
 import { getQuestDef, type QuestRecord } from '../sim/quests';
 import { nextChapter, storyChapters } from '../sim/favours';
@@ -176,27 +176,24 @@ export function hireCourier(save: PlayerSave, id: string): PlayerSave | null {
   if (!hireable(save.free).includes(id) || save.coins < courierPriceFree(save.free)) return null;
   return { ...save, coins: save.coins - courierPriceFree(save.free), free: { ...save.free, couriers: [...save.free.couriers, id] } };
 }
-/** F2: a Bookbinding adds pages to the free-play book for good. */
-export function buyBindingFree(save: PlayerSave): PlayerSave | null {
-  const price = bindingPriceFree(save.free);
-  if (save.coins < price) return null;
-  return { ...save, coins: save.coins - price, free: { ...save.free, bindings: save.free.bindings + 1 } };
-}
-/** The evening Stamp store: buy a Stamp into the free-play book (it must add or upgrade and fit the pages). */
+/** The evening Stamp store: buy a Stamp into the collection (equipped if a slot is free; it must add or upgrade). */
 export function buyFreeStamp(save: PlayerSave, id: string): PlayerSave | null {
   const price = storePrice(id);
   const r = resolvePick(save.free.stamps, id);
-  if (save.coins < price || r.kind === 'payout' || !fitsBook(save.free.stamps, freePages(save.free), id)) return null;
-  const got = collect({ ...save.free, stamps: applyPick(save.free.stamps, r) }, id);
+  if (save.coins < price || r.kind === 'payout') return null;
+  const landed = landPick(save.free.stamps, save.free.equipped, FREE.slots, r);
+  const got = collect({ ...save.free, stamps: landed.owned, equipped: landed.equipped }, id);
   return { ...save, coins: save.coins - price + got.coins, free: got.free };
 }
-/** F2: take a Stamp out of the free-play book (free, so pages can be rearranged). */
-export function dropFreeStamp(save: PlayerSave, id: string): PlayerSave | null {
-  const i = save.free.stamps.indexOf(id);
-  if (i < 0) return null;
-  const stamps = [...save.free.stamps];
-  stamps.splice(i, 1);
-  return { ...save, free: { ...save.free, stamps } };
+/** F2: put an owned Stamp into play (a slot must be free). */
+export function equipFreeStamp(save: PlayerSave, id: string): PlayerSave | null {
+  const equipped = equip(save.free, id);
+  return equipped ? { ...save, free: { ...save.free, equipped } } : null;
+}
+/** F2: take a Stamp out of play. It stays in the collection and keeps its upgrade. */
+export function unequipFreeStamp(save: PlayerSave, id: string): PlayerSave | null {
+  const equipped = unequip(save.free, id);
+  return equipped ? { ...save, free: { ...save.free, equipped } } : null;
 }
 
 /** Buy gear at the courier supply (M13): it works at once and for good. */

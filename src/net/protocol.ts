@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 28; // F2: free play's persistent Stamp book rides in the profile
+export const PROTOCOL_VERSION = 29; // F2: free play's persistent Stamp book rides in the profile
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -30,8 +30,8 @@ export interface Profile {
   questsDone?: string[];
   /** A round (M17, solo only; never sent by guests): the courier played, the Stamp book and skills bought. */
   round?: { courier: string; stamps: string[]; skills: string[]; snacks?: string[] };
-  /** F2 free play: the couriers hired, the Stamps in the book and the pages it holds (the host checks the ids). */
-  free?: { couriers: string[]; stamps: string[]; pages: number };
+  /** F2 free play: the couriers hired, every Stamp owned, the ones equipped and the slots (the host checks the ids). */
+  free?: { couriers: string[]; stamps: string[]; equipped: string[]; slots: number };
 }
 
 export type ReliableMsg =

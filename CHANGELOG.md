@@ -1,7 +1,15 @@
 # Changelog
 
+## 2026-12-15 — The card finds mail to collect
+- **Deliver-to card:** with nothing to deliver, the top-centre card now says **Pick up** and points at the nearest parcel nobody carries (waiting with its sender, or lying where it was left), with the distance. With parcels in hand it works as before and follows the nearest recipient.
 
+## 2026-12-15 — Free play: equip 8 Stamps, and an evening in tabs
+- **Equip slots, no pages:** free play no longer has book pages or Bookbindings. You collect and upgrade every Stamp, but only 8 are equipped (work) at a time, whatever their rarity; Keepsakes are always on and take no slot. The number is `FREE.slots` in `sim/free.ts`. A new find goes into play if a slot is free, otherwise it waits in your collection (the pick card says so); an upgrade keeps its copy's place wherever it is. Swap Stamps in the evening.
+- **Evening in tabs:** each part of the evening is its own full screen: Your day, Stamps, Stamp store, Couriers, Town, Wardrobe. The Stamps tab shows the 8 slots on top and the collection below with filters (equipped or not, rarity, courier). The evening header no longer sits flush against the screen edge on desktop.
+- **Save v20, protocol 29:** the free-play book gains `equipped` (an old save equips its first 8 Stamps). Bookbinding purchases are retired; the counters stay in the save and do nothing.
 
+## 2026-12-15 — Less lag in the air
+- **Performance:** looking over the town from the air drew about three times the calls of standing on the street (about 1,200 against 400), because every hedge, fence, stall and crate stack in town was in view and each was dozens of meshes with an outline apiece. Those props are now merged to one mesh per material and drawn only within 95 m. The dev hook gained `toggle()` and `shadows()` for finding what costs frames.
 
 ## 2026-12-15 — Smoother frames and a steadier bridge
 - **Performance:** streamed regions now load later (90 m, 70 m on phones; they were 150 m) and unload at 150 m; their decor is split into 64 m cells so far pieces are culled, and low clutter (flowers, shells, stones, tea bushes) no longer casts shadows or draws outlines. My new Chinatown tea bushes were the heaviest decor item (70k triangles); they are now a fifth of that. The dev hook gained `breakdown()` to see what the scene holds.
