@@ -32,6 +32,8 @@ export interface ViewPlayer {
   /** M17 rounds (host only): the courier played, skills bought, and the chain's end tick and length (seconds). */
   courier?: string;
   skills?: readonly string[];
+  /** F2 free play (host and solo only): the hired couriers and the book's pages. */
+  free?: { couriers: readonly string[]; pages: number };
   chainEnds?: number;
   /** M23d: Second Wind saves used today, and the perks that say how many there are (host and solo only). */
   secondWind?: number;

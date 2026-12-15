@@ -47,12 +47,13 @@ export class Handoff {
     const ink = r.stars > 0 ? 'DELIVERED' : 'Delivered… ish';
     this.el.className = '';
     this.el.innerHTML = `<div class="stamp${r.stars > 0 ? '' : ' soft'}"><div class="ink">${ink}</div>${stars}</div>
+      ${r.stars < 3 && r.why?.length ? `<div class="why">${r.why.map((w) => `<div>☆ ${w}</div>`).join('')}</div>` : ''}
       <div class="lines">${lines.map(([id, text, n], i) => `<div class="line" data-f="${id}" style="animation-delay:${0.32 + i * 0.22}s">${text} <b>+${n} 🪙</b></div>`).join('')}</div>`;
     void this.el.offsetWidth; // restart the animations
     this.el.className = 'show';
     stampThunk(r.stars);
     lines.forEach((_, i) => this.timers.push(window.setTimeout(() => flourishPip(i), 320 + i * 220)));
-    this.timers.push(window.setTimeout(() => { this.el.className = 'fade'; }, 1400 + lines.length * 220));
-    this.timers.push(window.setTimeout(() => { this.el.className = ''; }, 2100 + lines.length * 220));
+    this.timers.push(window.setTimeout(() => { this.el.className = 'fade'; }, 1400 + lines.length * 220 + (r.why?.length ? 1400 : 0)));
+    this.timers.push(window.setTimeout(() => { this.el.className = ''; }, 2100 + lines.length * 220 + (r.why?.length ? 1400 : 0)));
   }
 }

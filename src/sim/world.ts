@@ -16,13 +16,13 @@ import { CARRY, isDuo, isThrowable, movementMods, tipDistanceOf, tipWeightOf } f
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
   carryPoint, driftTemperature, findInteraction, haulsHeavy, heldParcel, isGoatLoad, isSmall, landingDamage, PARCEL, parcelsFromPlan, petTakes, resetParcel, REWARDS, rewardsFor, scoreDelivery,
-  temperatureQuality, type ParcelState,
+  temperatureQuality, shortfallReasons, type ParcelState,
 } from './parcels';
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
 import { createPlayer, MOVEMENT, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import { hashSeed, stampDefs } from './stamps';
-import { applyPick, fitsBook, inFreePool, resolvePick } from './free';
+import { applyPick, fitsBook, inFreePool, pickOutcome } from './free';
 import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
@@ -49,6 +49,8 @@ export interface DeliveryRecord {
   /** M23b Postbag: this delivery's stop on her Route, in order. */
   route?: number;
   /** How the tip was made up (M12): `tip` minus these is the base tip. */
+  /** Why it was under three stars (F3 play test), in words. */
+  why?: string[];
   tipParts?: { golden: number; due: number; streak: number; far?: number; distance?: number; weight?: number; flourish?: number };
   /** How far the parcel went, pickup to the recipient's home (metres, rounded). */
   trip?: number;
@@ -2241,6 +2243,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
     parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? 1 : 0), tip: r.tip, golden, tick: s.tick,
     playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, trip: Math.round(trip), ...(run >= 2 ? { run } : {}), ...(juggles >= 2 ? { juggle: juggles } : {}), ...(express ? { express: true } : {}), ...(stop ? { route: stop } : {}), ...(late ? { late: true } : {}),
     ...(flourishes.length ? { flourishes } : {}),
+    ...(stars < 3 ? { why: shortfallReasons({ stars, condition: parcel.condition, quality: temperatureQuality(parcel.defId, parcel.temperature), traits: def.traits, late }) } : {}),
     ...(via ? { via } : {}), ...(distance ? { distance: Math.round(distance * 10) / 10 } : {}), ...(petKind ? { pet: petKind } : {}),
   };
   s.deliveries.push(record);
@@ -2671,10 +2674,14 @@ function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | '
   }
   // F2 free play: the hired couriers' Stamps and the general ones that fit the book's pages.
   if (p.free) {
-    const pool = stampDefs.filter((d) => inFreePool(d, p.free!.couriers, p.heartStamps, p.perks) && fitsBook(p.stamps, p.free!.pages, d.id));
+    const all = stampDefs.filter((d) => inFreePool(d, p.free!.couriers, p.heartStamps, p.perks));
+    const fits = all.filter((d) => fitsBook(p.stamps, p.free!.pages, d.id));
     const rareBoost = rare === true || p.lucky ? 3 : 1;
     p.lucky = false;
-    const offers = drawStamps(mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0xf2ee)), pool, 3, rareBoost);
+    const rng = mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0xf2ee));
+    const offers = drawStamps(rng, fits, 3, rareBoost);
+    // A full book still shows three cards: the rest are Stamps with no room, which pay coins if taken.
+    if (offers.length < 3) offers.push(...drawStamps(rng, all.filter((d) => !offers.includes(d.id) && !fits.includes(d)), 3 - offers.length, rareBoost));
     if (!offers.length) return;
     p.drafts.push({ round, offers });
     s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round, offers });
@@ -2728,7 +2735,7 @@ function pickStamp(s: WorldState, p: PlayerState, index: number): void {
   p.drafts.shift();
   if (p.free) {
     // F2: a new Stamp joins the book; a copy upgrades to its Stamp+; what cannot upgrade pays coins.
-    const r = resolvePick(p.stamps, id);
+    const r = pickOutcome(p.stamps, p.free.pages, id);
     if (r.kind === 'payout') { s.events.push({ tick: s.tick, type: 'skip', playerId: p.id, coins: r.coins }); return; }
     p.stamps = applyPick(p.stamps, r);
     refreshPerks(s, p);

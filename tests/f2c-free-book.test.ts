@@ -93,6 +93,24 @@ describe('F2c: the free-play book', () => {
     else expect(ev.coins).toBeGreaterThan(0);
   });
 
+  it('a full book still offers three cards; one with no room pays coins when taken', async () => {
+    const w = await createWorld(13, 1, { plan: planDay({ seed: 13, players: 1, dayNumber: 3 }), dayLength: 300 });
+    const full = stampDefs.filter((d) => d.rarity === 'common' && !d.courier && !d.innate && !d.skill && d.freePlay !== false && d.effects.some((e) => e.op !== 'flag')).slice(0, 6).map((d) => d.id);
+    setCourier(w, 0, { courier: '', stamps: full, free: { couriers: [], pages: bookPages(full) } });
+    const p = w.state.players[0]!;
+    p.drafts = [];
+    openDraftRound(w);
+    const offers = p.drafts[0]!.offers;
+    expect(offers).toHaveLength(3);
+    const coins0 = w.state.events.length;
+    const stranger = offers.findIndex((o) => !full.includes(o));
+    expect(stranger).toBeGreaterThanOrEqual(0); // a Stamp with no room is on offer
+    const before = [...p.stamps];
+    tickAs(w, 0, { buttons: [Button.PICK1, Button.PICK2, Button.PICK3][stranger]! }); tickAs(w, 0);
+    expect(p.stamps).toEqual(before); // it did not join
+    expect(w.state.events.slice(coins0).some((e) => e.type === 'skip' && e.coins > 0)).toBe(true);
+  });
+
   it('skipping a free-play choice pays coins', async () => {
     const w = await createWorld(12, 1, { plan: planDay({ seed: 12, players: 1, dayNumber: 3 }), dayLength: 300 });
     setCourier(w, 0, { courier: '', stamps: [], free: { couriers: [], pages: 6 } });

@@ -94,6 +94,15 @@ export function fitsBook(book: readonly string[], pages: number, id: string): bo
   return r.kind === 'add' ? used + pageCost(id) <= pages : used - pageCost(r.from) + pageCost(r.to) <= pages;
 }
 
+/**
+ * What picking `id` does with the book's pages in play: the plain result, but a Stamp that would not fit pays coins
+ * instead (an offer may hold Stamps with no room, so a full book still has three cards to choose from).
+ */
+export function pickOutcome(book: readonly string[], pages: number, id: string): PickResult {
+  const r = resolvePick(book, id);
+  return r.kind === 'payout' || fitsBook(book, pages, id) ? r : { kind: 'payout', coins: FREE.payout[getStampDef(id).rarity] };
+}
+
 /** Free play keeps a Festival every this many days. */
 export const FESTIVAL_EVERY = 5;
 /** The Festival of free-play day `n` (every 5th day, one after the other), or none. The cliff-top night waits for the double jump. */

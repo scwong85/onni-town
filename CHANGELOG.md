@@ -1,6 +1,11 @@
 # Changelog
 
 
+
+## 2026-12-15 — Free play fixes
+- A full book no longer leaves a single card: the choice always shows three. Stamps with no room in the book say "No room in your book: pays N 🪙" and pay that if taken. The Skip card now shows in free play too.
+- A delivery under three stars says why on the DELIVERED stamp: knocked about (with the condition left), a hot parcel cooled or a cold one warmed, or late.
+
 ## 2026-12-15 — Free play button and guided first steps (F3)
 - The title has a **Free play** button (solo endless day with your Stamp book); the morning card has **Back to rounds**.
 - **Guided steps** replace the first-launch quick-start card: walk to the parcel, pick it up, follow the Deliver-to card, hand it over, then the throw (or send, for pet couriers), jump and dash. Each step stops the courier (and in solo the day) until the highlighted action is done; that action goes through, so it does its job. Words and keys follow the device last used (keyboard bindings, controller buttons, or the lit on-screen button on a phone).

@@ -117,6 +117,7 @@ body.touch #deliveries .row { pointer-events:auto; cursor:pointer; }
 #handoff .ink { font:900 42px/1 Georgia,'Times New Roman',serif; letter-spacing:4px; text-transform:uppercase; } #handoff .stamp.soft .ink { font-size:30px; letter-spacing:1px; text-transform:none; font-style:italic; }
 #handoff .stars { font-size:28px; letter-spacing:4px; line-height:1.1; }
 #handoff .lines { margin-top:10px; } #handoff .line { font-weight:800; font-size:20px; color:var(--ink); text-shadow:0 0 4px #fff, 0 0 8px #fff, 0 1px 0 #fff; opacity:0; animation:lineIn .3s ease-out forwards; }
+#handoff .why { margin-top:6px; font-weight:700; font-size:15px; color:#7a4a4a; text-shadow:0 0 4px #fff,0 0 8px #fff; max-width:min(420px,86vw); line-height:1.3; }
 #handoff .line b { color:var(--accent-ink); font-size:16px; }
 @keyframes slam { 0% { transform:rotate(-8deg) scale(2.6); opacity:0; } 60% { opacity:1; } 100% { transform:rotate(-8deg) scale(1); opacity:1; } }
 @keyframes lineIn { from { opacity:0; transform:translateY(10px) scale(.8); } to { opacity:1; transform:none; } }
