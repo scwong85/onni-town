@@ -5,7 +5,7 @@ import { dayFraction } from '../sim/day';
 import { level } from '../sim/level';
 import { describeStop } from '../sim/routines';
 import type { ViewParcel, ViewState } from '../sim/view';
-import { canGiveBack, townNow } from '../sim/world';
+import { canGiveBack, keeperRoom, perksOf, townNow } from '../sim/world';
 import { riddleFor } from './quests';
 import type { Device } from '../input';
 
@@ -198,6 +198,11 @@ export class DeliveryList {
       else if (this.followUid === null) this.followUid = mine.find((q) => q.holder === localId || q.holder2 === localId)?.uid ?? mine[0]?.uid ?? null;
     }
     const centre = project(me.pos.x, me.pos.y, me.pos.z);
+    // Room to carry more (free hands, or space in the satchel or on a pet): hint at the nearest mail waiting to be taken.
+    const perks = perksOf(state.shared, me);
+    const room = keeperRoom(state, localId, perks.satchel, perks.petCarry, perks.heavyHerd > 0);
+    const handsFree = !mine.some((q) => q.holder === localId || q.holder2 === localId);
+    const spare = !me.drafts.length && (handsFree || room.bagRoom > 0 || room.petRoom > 0) ? nearestPickup(state, me.pos) : null;
     if (this.open && performance.now() > this.openUntil) this.setOpen(false);
     const rows: { uid: number; open: string; what: string; dir: string; ret: string }[] = [];
     let chip = '';
@@ -225,8 +230,9 @@ export class DeliveryList {
       if (strong) {
         const near = dist < 4;
         const sub = riddle ? 'Chat with townsfolk to find out' : near ? `${device === 'touch' ? 'tap the hand button' : 'press interact'} to hand it over` : `${doing}${due !== undefined ? ' · ' + dueWords(due - f) : ''}`;
+        const hint = spare && !near && !riddle ? `<span class="ob-room">Room for more · ${getParcelDef(spare.q.defId).name} ${Math.round(spare.dist)} m</span>` : '';
         const more = mine.length > 1 ? ` <span class="ob-more">+${mine.length - 1} more</span>` : '';
-        const html = `<span class="ob-ico">${ICON[where]}</span><span class="ob-main"><span class="ob-top">${riddle ? 'Find out who this is for' : 'Deliver to'}${more}</span><b class="ob-name">${riddle ? `<i>${riddle}</i>` : to.name}</b><span class="ob-sub">${sub}</span></span>${riddle ? '' : `<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(dist) + ' m'}</b></span>`}`;
+        const html = `<span class="ob-ico">${ICON[where]}</span><span class="ob-main"><span class="ob-top">${riddle ? 'Find out who this is for' : 'Deliver to'}${more}</span><b class="ob-name">${riddle ? `<i>${riddle}</i>` : to.name}</b><span class="ob-sub">${sub}</span>${hint}</span>${riddle ? '' : `<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(dist) + ' m'}</b></span>`}`;
         this.setObjective(html, near, due !== undefined && due - f < 0.05);
       }
       if (strong) {

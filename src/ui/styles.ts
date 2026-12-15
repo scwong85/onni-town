@@ -716,6 +716,8 @@ body.has-bar #objective { top:100px; }
 #objective .ob-top { font-size:12px; text-transform:uppercase; letter-spacing:.8px; opacity:.7; font-weight:700; } #objective .ob-more { text-transform:none; letter-spacing:0; margin-left:6px; background:#33415c18; border-radius:8px; padding:0 6px; }
 #objective .ob-name { font:600 24px var(--display); letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #objective .ob-name i { font:600 16px var(--body); }
 #objective .ob-sub { font-size:12px; opacity:.75; }
+#objective .ob-room { display:block; font-size:12px; font-weight:700; color:#ffd479; }
+body.touch #objective .ob-room { font-size:10px; }
 #objective .ob-dir { display:flex; flex-direction:column; align-items:center; min-width:54px; font-size:15px; }
 #objective .ob-arrow { font-style:normal; font-size:32px; line-height:1; color:var(--accent); text-shadow:0 1px 2px #0003; }
 #objective.near { background:#e6f7d9; border-color:var(--good); } #objective.near .ob-arrow { color:var(--good); }
