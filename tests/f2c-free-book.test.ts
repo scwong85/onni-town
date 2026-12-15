@@ -11,6 +11,8 @@ import { initPhysics } from '../src/sim/physics';
 import { bookPages, getStampDef, roundPerks, stampDefs } from '../src/sim/stamps';
 import { createWorld, openDraftRound, setCourier, TICK_RATE } from '../src/sim/world';
 import { tickAs } from './bots';
+import { perksFor } from '../src/sim/stamps';
+import { petCap } from '../src/save/save';
 
 beforeAll(async () => { await initPhysics(); });
 
@@ -109,6 +111,32 @@ describe('F2c: the free-play book', () => {
     tickAs(w, 0, { buttons: [Button.PICK1, Button.PICK2, Button.PICK3][stranger]! }); tickAs(w, 0);
     expect(p.stamps).toEqual(before); // it did not join
     expect(w.state.events.slice(coins0).some((e) => e.type === 'skip' && e.coins > 0)).toBe(true);
+  });
+
+  it('offers from a full book vary from choice to choice (not the same three every time)', async () => {
+    const w = await createWorld(14, 1, { plan: planDay({ seed: 14, players: 1, dayNumber: 3 }), dayLength: 300 });
+    const held = stampDefs.filter((d) => d.rarity === 'common' && !d.courier && !d.innate && !d.skill && d.freePlay !== false && d.effects.some((e) => e.op !== 'flag')).slice(0, 3).map((d) => d.id);
+    setCourier(w, 0, { courier: '', stamps: held, free: { couriers: [], pages: bookPages(held) } });
+    const p = w.state.players[0]!;
+    const seen = new Set<string>();
+    for (let i = 0; i < 6; i++) { p.drafts = []; openDraftRound(w); expect(p.drafts[0]!.offers).toHaveLength(3); seen.add([...p.drafts[0]!.offers].sort().join(',')); }
+    expect(seen.size).toBeGreaterThan(2);
+  });
+
+  it('a hired kit brings the verb without the trade-off, and Wilma brings her four pets', () => {
+    const wilma = signatureIds(['wilma']);
+    const withCost = perksFor(wilma, 3, []);
+    const free = perksFor(wilma, 3, [], true);
+    expect(withCost.noHeavy).toBe(1);
+    expect(free.noHeavy).toBe(0); // heavy parcels stay in your own hands
+    expect(free.walk).toBeCloseTo(perksFor([], 3, []).walk, 5);
+    expect(free.petSend).toBe(1); // the verb stays
+    expect(perksFor(signatureIds(['kai']), 3, [], true).noCart).toBe(0);
+    expect(perksFor(signatureIds(['siri']), 3, [], true).noSatchel).toBe(0);
+    expect(perksFor(signatureIds(['bruno']), 2, [], true).canGlide).toBe(1);
+    expect(petCap(3, [], [])).toBe(2);
+    expect(petCap(3, [], ['wilma'])).toBe(4);
+    expect(petCap(3, [], ['kai'])).toBe(2);
   });
 
   it('skipping a free-play choice pays coins', async () => {

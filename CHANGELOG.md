@@ -2,6 +2,15 @@
 
 
 
+
+## 2026-12-15 — Free play: hired kits, pets, bridge, and the delivery note
+- A hired courier's kit brings the verb **without its trade-off** in free play: no more "no heavy parcels in your hands" and slower walking (Wilma), no hand cart (Kai), one parcel at a time (Siri), or no glide (Bruno).
+- Hiring **Wilma** now lets you bring **four pets** along (the pet limit counts the hired kit).
+- Pets heading diagonally across a bridge no longer jam at the ramp: when held up on a narrow way they look ahead for the opening and head for it (backing off a post first).
+- The note on why a delivery was under three stars is now its own solid card, large and dark, below the stamp, and stays up longer.
+- **Bus stops, ferry and lift** now carry a floating label ("Post bus to Fog Point", "Ferry to the Island"…) within 40 m, with "Interact to ride" when close.
+- The free-play Stamp pick no longer shows the same three cards when your book is full: Stamps that could only pay coins are left out of the offer while others exist.
+
 ## 2026-12-15 — Free play fixes
 - A full book no longer leaves a single card: the choice always shows three. Stamps with no room in the book say "No room in your book: pays N 🪙" and pay that if taken. The Skip card now shows in free play too.
 - A delivery under three stars says why on the DELIVERED stamp: knocked about (with the condition left), a hot parcel cooled or a cold one warmed, or late.

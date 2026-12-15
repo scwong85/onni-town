@@ -1,7 +1,7 @@
 import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isEarned, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
-import { bindingPriceFree, courierPriceFree, hireable } from '../sim/free';
+import { bindingPriceFree, courierPriceFree, hireable, signatureIds } from '../sim/free';
 import type { ViewParcel } from '../sim/view';
 import { getQuestDef, type QuestRecord } from '../sim/quests';
 import { nextChapter, storyChapters } from '../sim/favours';
@@ -207,7 +207,13 @@ export function adoptPet(save: PlayerSave, id: string): PlayerSave | null {
 }
 
 /** How many pets this courier may bring (rank, and the pet harness). */
-export const petsAllowed = (save: PlayerSave): number => petLimit(save.rank, perksFor([], save.rank, save.gear).petsAlong);
+export const petsAllowed = (save: PlayerSave): number => petCap(save.rank, save.gear, save.free?.couriers);
+
+/** The pets a courier may bring: rank and harness, or, in free play, what a hired Wilma's kit gives (her four). */
+export function petCap(rank: number, gear: readonly string[], hired: readonly string[] = []): number {
+  const base = petLimit(rank, perksFor([], rank, gear).petsAlong);
+  return hired.length ? Math.max(base, Math.min(4, perksFor(signatureIds(hired), rank, gear, true).petSlots)) : base;
+}
 
 /** Take an owned pet along tomorrow, or leave it at home (a toggle). Full: the earliest chosen stays home. */
 export function togglePet(save: PlayerSave, id: string): PlayerSave | null {
