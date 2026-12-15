@@ -1,5 +1,13 @@
 # Changelog
 
+
+## 2026-12-15 — Free play button and guided first steps (F3)
+- The title has a **Free play** button (solo endless day with your Stamp book); the morning card has **Back to rounds**.
+- **Guided steps** replace the first-launch quick-start card: walk to the parcel, pick it up, follow the Deliver-to card, hand it over, then the throw (or send, for pet couriers), jump and dash. Each step stops the courier (and in solo the day) until the highlighted action is done; that action goes through, so it does its job. Words and keys follow the device last used (keyboard bindings, controller buttons, or the lit on-screen button on a phone).
+- In co-op a step holds only your own courier; the day waits only when everyone is held, as for dialogue.
+- Settings → Game: *Guided steps* on/off and *Replay*. A *Skip guide* link sits on every step. Progress is kept in the browser (`onni.guide`), not in the save.
+- `docs/plans/F3-guided-steps.md`.
+
 ## 2026-12-14 — Free play enrichment (F2): your own Stamp book, hired couriers, instant shops
 - **Time stops while you choose.** A Stamp choice now stops the clock in free play too (solo; in co-op the day waits only when every courier is held). Shops, menus and dialogues already did.
 - **Tips are yours at once.** Opening a shop banks what you have earned today, so you can spend it straight away; the evening adds only the rest. Pets and gear take effect the moment you buy them (a pet comes along at once and one you switch off goes home).

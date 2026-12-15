@@ -38,6 +38,8 @@ export interface MorningOptions {
   save?: PlayerSave | null;
   /** Host only: create a room and resolve with the invite link. Omit on later days (the room is open). */
   onInvite?: () => Promise<string>;
+  /** Free play: back to the title and its rounds. */
+  onRounds?: () => void;
 }
 
 export interface MorningUi {
@@ -72,6 +74,7 @@ export function showMorning(o: MorningOptions): MorningUi {
     <p id="roster" class="muted"></p>
     ${host ? `<button class="btn" id="start-day">Start day</button>
     ${o.onInvite ? '<button class="btn" id="invite-btn" style="background:#6fa8dc;margin-left:8px">Invite friends</button>' : ''}
+    ${o.onRounds ? '<button class="btn small secondary" id="to-rounds" style="margin-left:8px">Back to rounds</button>' : ''}
     <p class="muted">Enter, F or controller X also starts</p>` : ''}
   </div>`;
   const root = el(html, 'ui screen', 'morning');
@@ -93,6 +96,7 @@ export function showMorning(o: MorningOptions): MorningUi {
 
   if (host) {
     q('#start-day').addEventListener('click', finish);
+    if (o.onRounds) { const back = o.onRounds; root.querySelector('#to-rounds')?.addEventListener('click', back); }
     q('#invite-btn')?.addEventListener('click', async () => {
       const btn = q<HTMLButtonElement>('#invite-btn');
       btn.disabled = true;

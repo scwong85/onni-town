@@ -3123,35 +3123,76 @@ describe('Play test: the Stamp pop-up on a controller', () => {
 });
 
 describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
-  it('opens one small quick-start card on a first visit, remembers it, and More help opens the full guide', async () => {
+  it('does not open a card on a first visit; How to play opens the full guide, which Escape closes', async () => {
     const { page, errors } = await open(`${BASE}?seed=36&tutorial=1`);
     await page.evaluate(() => localStorage.removeItem('onni.tutorial'));
     await page.reload();
-    await page.waitForSelector('#tutorial.quick', { state: 'visible' });
-    expect(await page.textContent('#tutorial h2')).toContain('Quick start');
-    expect(await page.textContent('#tutorial .tut-controls')).toContain('Interact');
-    expect(await page.locator('#tutorial .tut-controls tr').count()).toBeLessThanOrEqual(5);
-    await page.click('#tut-next'); // Got it
-    await page.waitForSelector('#tutorial', { state: 'detached' });
-    await page.reload();
     await page.waitForSelector('#title');
-    expect(await page.$('#tutorial')).toBeNull(); // seen once: not again
+    expect(await page.$('#tutorial')).toBeNull(); // the guided steps teach it on the live screen instead
     await page.click('#title-help');
     await page.waitForSelector('#tutorial', { state: 'visible' });
     expect(await page.textContent('#tutorial h2')).toContain('Welcome');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#tutorial', { state: 'detached' });
+    await page.click('#title-help');
     for (let i = 0; i < 8; i++) await page.click('#tut-next');
     await page.waitForSelector('#tutorial', { state: 'detached' });
     expect(errors).toEqual([]);
   }, 60_000);
 
-  it('More help on the quick card opens the full guide, which Escape closes', async () => {
-    const { page } = await open(`${BASE}?seed=36&tutorial=1`);
-    await page.evaluate(() => localStorage.removeItem('onni.tutorial'));
+  it('the title has a Free play button that opens the endless day, and its morning card goes Back to rounds', async () => {
+    const { page, errors } = await open(`${BASE}?seed=36`);
+    await page.waitForSelector('#free-play');
+    await page.click('#free-play');
+    await page.waitForSelector('#morning #start-day', { state: 'visible' });
+    expect(page.url()).toContain('mode=endless');
+    await page.click('#to-rounds');
+    await page.waitForSelector('#title #new-run');
+    expect(page.url()).not.toContain('mode=endless');
+    expect(errors).toEqual([]);
+  }, 60_000);
+
+  it('guided steps pause the game until the highlighted action: pick up, then hand over; Skip turns them off', async () => {
+    const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless&guide=1`);
+    await page.evaluate(() => { localStorage.removeItem('onni.guide'); localStorage.removeItem('onni.guide.off'); });
     await page.reload();
-    await page.click('#tut-more');
-    await page.waitForFunction(() => document.querySelector('#tutorial h2')?.textContent?.includes('Welcome'));
-    await page.keyboard.press('Escape');
-    await page.waitForSelector('#tutorial', { state: 'detached' });
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.click('#draft [data-pick="0"]');
+    await page.waitForSelector('#guide .guide-title', { state: 'visible' });
+    expect(await page.textContent('#guide')).toContain('Walk to the parcel');
+    const tick = () => page.evaluate(() => (window as any).__onni.world.state.tick);
+    const t0 = await tick();
+    await page.waitForTimeout(600);
+    expect(await tick()).toBe(t0); // the step holds the game
+    await page.evaluate(() => localStorage.setItem('onni.guide', '["move"]'));
+    await page.click('#guide-skip');
+    await page.waitForSelector('#guide', { state: 'hidden' });
+    await page.waitForTimeout(600);
+    expect(await tick()).toBeGreaterThan(t0); // skipped: the day runs
+    expect(await page.evaluate(() => localStorage.getItem('onni.guide.off'))).toBe('1');
+    await page.evaluate(() => localStorage.removeItem('onni.guide.off'));
+    expect(errors).toEqual([]);
+  }, 60_000);
+
+  it('guided steps name the controller button once a pad is used, and the pad stick dismisses the first one', async () => {
+    const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless&guide=1`);
+    await page.evaluate(() => { localStorage.removeItem('onni.guide'); localStorage.removeItem('onni.guide.off'); });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.click('#draft [data-pick="0"]');
+    await page.waitForSelector('#guide .guide-title', { state: 'visible' });
+    expect(await page.textContent('#guide')).toMatch(/Move with .*[WASD↑]/i);
+    await tap(page, 7); // any pad button: the guide switches to the controller words
+    await page.waitForFunction(() => document.querySelector('#guide')?.textContent?.includes('Left stick'), undefined, { timeout: 3000 });
+    expect(await page.evaluate(() => document.querySelector('#objective')?.classList.contains('coach-target'))).toBe(true);
+    await setPad(page, [1, 0, 0, 0]); // push the stick
+    await page.waitForSelector('#guide', { state: 'hidden', timeout: 3000 });
+    await setPad(page, [0, 0, 0, 0]);
+    expect(errors).toEqual([]);
   }, 60_000);
 
   it('on a phone the guide fits the screen and teaches touch controls', async () => {
@@ -3160,9 +3201,8 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.goto(`${BASE}?seed=36&touch=1&tutorial=1`);
     await page.evaluate(() => localStorage.removeItem('onni.tutorial'));
     await page.reload();
-    await page.waitForSelector('#tutorial.quick', { state: 'visible' });
-    expect(await page.textContent('#tutorial .tut-controls')).toContain('left half');
-    await page.tap('#tut-more');
+    await page.waitForSelector('#title-help');
+    await page.tap('#title-help');
     await page.waitForSelector('#tutorial h2:has-text("Welcome")');
     await page.tap('#tut-next');
     await page.tap('#tut-next');

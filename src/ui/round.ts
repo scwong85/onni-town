@@ -76,6 +76,8 @@ export interface TitleOptions {
   save: PlayerSave;
   onContinue?: () => void;
   onNew: () => void;
+  /** Free play (the endless day with your own Stamp book): the page reloads into `?mode=endless`. */
+  onFreePlay?: () => void;
   onWardrobe: () => void;
   onSettings: () => void;
   /** Onboarding: the How to play guide. */
@@ -114,6 +116,7 @@ export function showTitle(o: TitleOptions): Closable {
     <nav class="title-menu" aria-label="Menu">
     ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button>` : ''}
     <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run</button>
+    ${o.onFreePlay ? '<button class="btn small" id="free-play">Free play <span class="muted">(no rounds, your own Stamp book)</span></button>' : ''}
     <button class="btn small" id="wardrobe-btn">Wardrobe <span class="muted">(${s.meta.postStamps} post stamps)</span></button>
     ${o.onAlbum ? `<button class="btn small secondary" id="album-btn">Album</button><button class="btn small secondary" id="board-btn">Commissions <span class="muted">(${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length})</span></button>` : ''}
     ${o.onHelp ? '<button class="btn small secondary" id="title-help">How to play</button>' : ''}
@@ -123,6 +126,7 @@ export function showTitle(o: TitleOptions): Closable {
   </div>`, 'title');
   if (o.onContinue) on(root, '#continue-run', o.onContinue);
   on(root, '#new-run', o.onNew);
+  if (o.onFreePlay) on(root, '#free-play', o.onFreePlay);
   on(root, '#wardrobe-btn', o.onWardrobe);
   on(root, '#title-settings', o.onSettings);
   if (o.onHelp) on(root, '#title-help', o.onHelp);

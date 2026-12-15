@@ -1,6 +1,6 @@
 # F3 — Free play button and guided first steps
 
-Status: plan, for review. No code yet.
+Status: built (2026-12-15). Co-op: a step holds only the local courier (AWAY); the day waits only when everyone is held. Movement steps shipped: jump and dash; glide and sled stay tips. Stamp choice and shop keep their existing highlighted tips (those screens already pause the day).
 
 ## 1. Free play button (small)
 - Title menu gets a **Free play** button under *New run*. It reloads the page with `?mode=endless` (the mode is a boot-time constant, so one code path stays). In free play the title shows **Back to rounds**, which reloads without the parameter.
