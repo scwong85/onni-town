@@ -40,7 +40,8 @@ import { buzz, installUiSounds, lastBuzz, setHaptics } from './ui/feel';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
 import { DeliveryList, setColourSafe } from './ui/deliveries';
-import { showQuickStart, showTutorial, tutorialSeen, Tips } from './ui/tutorial';
+import { showTutorial, Tips } from './ui/tutorial';
+import { Guide } from './ui/guide';
 import { HOLD_TO_RETURN, PadNav } from './ui/padnav';
 import type { QuestView as QuestViewT } from './ui/quests';
 import { keyIs } from './input/keymap';
@@ -179,6 +180,9 @@ async function boot() {
     canQuit: () => roundMode && roundScreen !== 'title',
     onQuitToTitle: () => location.reload(),
     onTutorial: () => { showTutorial(input.lastDevice); },
+    guideOn: () => !Guide.isOff(),
+    onGuide: (on) => { Guide.setOn(on); guide.enabled = on && (!e2e || params.get('guide') === '1'); },
+    onGuideReplay: () => { Guide.replay(); guide.enabled = !e2e || params.get('guide') === '1'; },
     // Balancing pass: the last rounds, to copy into a play-test report (save v11).
     onRoundLog: () => { document.getElementById('round-log')?.remove(); showRoundLog(save.meta.roundLog, () => {}); },
   });
@@ -206,6 +210,9 @@ async function boot() {
   const tips = new Tips();
   tips.enabled = !e2e || params.get('tutorial') === '1';
   hud.onTip = (id, vars) => tips.show(id, vars);
+  // F3: guided steps (first plays); off in tests unless `?tutorial=1`, and when the player turned them off.
+  const guide = new Guide();
+  guide.enabled = (e2e ? params.get('guide') === '1' : true) && !Guide.isOff();
   // Walk-in shops (M13): buying changes the save (and, through the profile, what the host knows).
   const shop = new ShopPanel((s) => persist(s));
   // Quests (M14): the log (Tab / 📜), and the ! and ? over townsfolk.
@@ -272,7 +279,7 @@ async function boot() {
       // Play test after A7: with a menu open the courier waits (and in solo, the day): no movement or buttons reach
       // the sim, only AWAY.
       if (menuOpen()) { input.sample(t, renderer.follow.yawTarget); return { tick: t, moveX: 0, moveZ: 0, buttons: Button.AWAY }; }
-      return input.sample(t, renderer.follow.yawTarget);
+      return guide.filter(input.sample(t, renderer.follow.yawTarget));
     });
     onTick?.();
   }, TICK_DT, Math.ceil(MAX_CATCH_UP / TICK_DT));
@@ -288,6 +295,7 @@ async function boot() {
       ? (parcelIds.length ? parcelIds : ['cake', 'soup']).map((id) => parcelDefs.find((d) => d.id === id)!.name.toLowerCase()).join(', ')
       : `${SCALING[Math.max(1, session.roster.length)]!.parcels} parcels${session.roster.length < 4 ? ' (more with friends)' : ''}`,
     dayMinutes: Math.round((dayLength / 60) * 10) / 10,
+    ...(!fixed && !roomParam && !isGuest ? { onRounds: () => { location.href = menuUrl(); } } : {}),
     onInvite: host && !roomOpen && first ? async () => {
       const room = roomParam ?? randomRoom();
       host!.attach(await createTransport(room, transportOpts()));
@@ -494,7 +502,7 @@ async function boot() {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
     try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({
-      save, onNew: newRunScreen, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
+      save, onNew: newRunScreen, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
       onAlbum: (tab) => {
         let shots: Record<string, string> = {}, portraits: Record<string, string> = {};
@@ -506,8 +514,6 @@ async function boot() {
       ...(run ? { onContinue: resumeRun } : {}),
     }), 'title');
     if (notice) { const { notice: _n, ...rest } = save; persist(rest); }
-    // First visit: the guide opens over the title (once; Settings and the title menu reopen it).
-    if (tips.enabled && !tutorialSeen()) showQuickStart(input.lastDevice, () => { showTutorial(input.lastDevice); });
   };
   const newRunScreen = () => {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
@@ -653,6 +659,7 @@ async function boot() {
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);
+    guide.update(hud.guide, input.lastDevice, !session.started || state.day.phase !== 'playing' || roundScreen !== null || draftWaiting || menuOpen());
     // Onboarding: the first time each thing comes up, a one-line tip (never twice, never blocking).
     if (state.day.phase === 'playing' && roundScreen === null && deliveries.followed !== null) { tips.show('parcel'); tips.show('clock'); }
     if (draftWaiting) tips.show('draft');

@@ -28,6 +28,10 @@ export interface SettingsHandlers {
   onQuitToTitle?(): void;
   /** Onboarding: reopen the How to play guide. */
   onTutorial?(): void;
+  /** F3: the guided steps switch (on/off) and Replay. */
+  guideOn?(): boolean;
+  onGuide?(on: boolean): void;
+  onGuideReplay?(): void;
   canQuit?(): boolean;
   /** PWA: an Install button (or how to install) for Settings → Game, and its click. */
   installHtml?(): string;
@@ -64,7 +68,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     panel.innerHTML = `<div class="set-head"><b>Settings</b> <span class="muted">(Esc / Start)</span></div>
       <div class="tabs" role="tablist">${TABS.map(([id, name]) => `<button class="tab${tab === id ? ' on' : ''}" data-tab="${id}" role="tab" aria-selected="${tab === id}" data-nav>${name}</button>`).join('')}</div>
       ${sec('game', `<label><input type="checkbox" data-k="see" ${st.seeThrough ? 'checked' : ''}> See-through walls <span class="muted">(${bindingLabel('seeThrough') || '—'}${bindingLabel('seeThrough', 'gamepad') ? `, ${bindingLabel('seeThrough', 'gamepad')}` : ''})</span></label>
-      ${h.onTutorial ? '<p><button class="btn small" id="tutorial-btn">How to play</button> <span class="muted">controls, the screen, delivering, Stamps and subclasses</span></p>' : ''}<p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>${h.installHtml?.() ?? ''}${h.canQuit?.() ? `<p><button class="btn small" id="quit-title-btn">${quitAsk ? 'Quit? Tap again to confirm' : 'Quit to title'}</button> <span class="muted">${quitAsk ? 'this day starts over when you continue' : 'your run is kept; today restarts'}</span></p>` : ''}`)}
+      ${h.onTutorial ? '<p><button class="btn small" id="tutorial-btn">How to play</button> <span class="muted">controls, the screen, delivering, Stamps and subclasses</span></p>' : ''}${h.onGuide ? `<p><label><input type="checkbox" data-k="guide" ${h.guideOn?.() ? 'checked' : ''}> Guided steps</label> <button class="btn small secondary" id="guide-replay">Replay</button> <span class="muted">first-play steps that pause the game until you do the highlighted action</span></p>` : ''}<p><button class="btn small" id="round-log-btn">Round log</button> <span class="muted">your last rounds, to copy into a play-test report</span></p>${h.installHtml?.() ?? ''}${h.canQuit?.() ? `<p><button class="btn small" id="quit-title-btn">${quitAsk ? 'Quit? Tap again to confirm' : 'Quit to title'}</button> <span class="muted">${quitAsk ? 'this day starts over when you continue' : 'your run is kept; today restarts'}</span></p>` : ''}`)}
       ${sec('controls', controlsHtml(ctlNote))}
       ${sec('camera', `<p class="muted">Click the game, then move the mouse to look (Esc frees the mouse), or right-drag; right stick; drag on a touch screen. Wheel or LB + right stick to zoom; ${bindingLabel('camLeft') || '(unbound)'} and ${bindingLabel('camRight') || '(unbound)'} turn it 45° (Settings → Controls).</p>
       <div class="muted cam-touch">Touch camera</div>
@@ -103,6 +107,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     else if (el.dataset.k === 'invy') { st.camInvertY = el.checked; save(); }
     else if (el.dataset.k === 'sens') { st.camSens = Number(el.value); save(); }
     else if (el.dataset.k === 'sfx') { st.sfx = Number(el.value); h.onSfx?.(st.sfx); save(); }
+    else if (el.dataset.k === 'guide') h.onGuide?.(el.checked);
     else if (el.dataset.k === 'haptics') { st.haptics = el.checked; h.onHaptics?.(el.checked); save(); }
     else if (el.name === 'uiscale') { st.uiScale = Number(el.value); h.onUiScale?.(st.uiScale); save(); }
     else if (el.dataset.k === 'cbsafe') { st.colourSafe = el.checked; h.onColourSafe?.(el.checked); save(); }
@@ -113,6 +118,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
   panel.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t.id === 'tutorial-btn') { panel.classList.remove('show'); h.onTutorial?.(); }
+    if (t.id === 'guide-replay') { h.onGuideReplay?.(); panel.classList.remove('show'); }
     if (t.id === 'round-log-btn') { panel.classList.remove('show'); h.onRoundLog?.(); }
     if (t.id === 'quit-title-btn') {
       if (!quitAsk) { quitAsk = true; draw(); panel.querySelector<HTMLElement>('#quit-title-btn')?.focus(); return; }

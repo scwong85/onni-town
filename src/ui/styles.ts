@@ -750,6 +750,11 @@ body.touch #tip { bottom:calc(14px + var(--sb)); max-width:min(380px,50vw); font
 body.touch .tutorial .tut-card { padding:12px 18px 10px; } body.touch .tutorial .tut-card h2 { font-size:21px; margin-bottom:4px; } body.touch .tutorial .tut-body { font-size:13px; min-height:0; }
 body.touch .tut-legend { font-size:10.5px; gap:2px; } body.touch .tut-dot { font-size:8px; } body.touch .tut-dot b { width:12px; height:12px; font-size:8px; } body.touch .tutorial .tut-controls { font-size:12px; }
 .tutorial.quick .tut-card { max-width:min(460px,92vw); width:min(460px,92vw); } .tutorial .tut-goal { margin:12px 0 4px; font-size:14px; }
+#guide { position:fixed; left:50%; bottom:150px; transform:translateX(-50%); z-index:26; width:min(420px,88vw); pointer-events:none; }
+#guide .guide-card { background:#fff8dc; border:2px solid var(--accent); border-radius:14px; padding:10px 14px; box-shadow:0 6px 22px rgba(51,65,92,.35); color:var(--ink); font-size:14px; line-height:1.4; animation:tipin .3s ease-out; }
+#guide .guide-card p { margin:4px 0 6px; } #guide .guide-title { font-size:16px; }
+#guide .guide-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; } #guide #guide-skip { pointer-events:auto; }
+#guide kbd { background:#fff; border:1px solid #c9ccd3; border-bottom-width:2px; border-radius:6px; padding:0 6px; font-weight:700; }
 .coach-target { outline:3px solid #d9506a !important; outline-offset:4px; border-radius:14px; animation:coachpulse 1.2s ease-in-out infinite; }
 @keyframes coachpulse { 50% { outline-color:#ffb3c0; outline-offset:7px; } }
 @media (max-width:560px) and (orientation:portrait) { .tut-wrap { flex-direction:column; } .tut-wrap .tut-screen { flex:none; width:100%; } }

@@ -7,6 +7,7 @@ import type { Device } from '../input';
 import { getNpcDef, getPetDef, reactionLines, shopDefs } from '../sim/content';
 import { dayFraction, isGoldenHour } from '../sim/day';
 import { level } from '../sim/level';
+import type { GuideCtx } from './guideflow';
 import { findInteraction, petTakes, recipientName } from '../sim/parcels';
 import type { ViewState } from '../sim/view';
 import { getParcelDef } from '../sim/content';
@@ -75,6 +76,8 @@ export class Hud {
   private tower = false;
   private clock = div('hud-clock');
   private prompt = div('prompt');
+  /** F3: read by the guide each frame (null when the courier is not playing). */
+  guide: GuideCtx | null = null;
   /** Quest marks for the local courier (M14), set from main each frame. */
   marks = new Map<string, QuestMark>();
   /** M21: quests are favours on round days (the words change). */
@@ -493,6 +496,7 @@ export class Hud {
     this.bookChip.style.display = mine.length && playing ? 'block' : 'none';
 
     // Prompt
+    this.guide = null;
     let html = '';
     const held = state.parcels.find((q) => !q.delivered && (q.holder === localId || q.holder2 === localId));
     if (p && playing && !p.scene) {
@@ -600,6 +604,19 @@ export class Hud {
           const line = `<span class="muted">${glyph(device, 'drop')} set down the ${getParcelDef(k.defId).name} (${on})${send}</span>`;
           html = html ? `${html}<br>${line}` : line;
         }
+      }
+      // Guided steps (F3): what the guide may need to know, read-only.
+      {
+        const kept = !held ? nextKept(state, localId) : undefined;
+        const rpos = held ? now.posOf(held.recipientId) : null;
+        const sendable = Boolean(kept && perks.petSend && !perks.noSend && kept.pet && !kept.stack);
+        this.guide = {
+          act: act?.kind ?? null, held: Boolean(held), sendable,
+          throwable: Boolean(held && held.holder2 === null && !held.cart && throwRule(held.defId, perks)),
+          recipientDist: held && rpos ? Math.hypot(rpos.x - p.pos.x, rpos.z - p.pos.z) : null,
+          canJump: true, canDash: Boolean(perks.canDash), delivered: state.deliveries.filter((d) => d.playerId === localId).length,
+          recipient: held ? getNpcDef(held.recipientId).name : '',
+        };
       }
       // Rush (M23b Ronja): Send stamps the parcel in her hands (else the satchel's first) Express.
       const ticket = perks.express && state.plan ? expressTarget({ parcels: state.parcels, plan: state.plan, day: state.day, tick: state.tick }, localId) : undefined;

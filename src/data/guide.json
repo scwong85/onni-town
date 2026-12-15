@@ -1,0 +1,12 @@
+{
+  "steps": {
+    "move":     { "action": "move",     "title": "Walk to the parcel",        "body": "Move with {move}. Follow the <b>Deliver to</b> card at the top: it points to the nearest parcel and shows how far it is.", "target": "#objective" },
+    "pickup":   { "action": "interact", "title": "Pick it up",                "body": "Press {interact} to pick up the parcel.", "target": "#prompt" },
+    "follow":   { "action": "move",     "title": "Take it to {recipient}",    "body": "The <b>Deliver to</b> card shows who it is for, which way to go and how far. Walk there.", "target": "#objective" },
+    "handover": { "action": "interact", "title": "Hand it over",              "body": "You are next to {recipient}. Press {interact} to hand it over.", "target": "#prompt" },
+    "throw":    { "action": "throw",    "title": "Or throw it",               "body": "Hold {throw} to aim the arc and let go to throw the parcel into their arms.", "target": "#prompt" },
+    "send":     { "action": "send",     "title": "Send your pet",             "body": "Press {send} to send your pet off with the parcel.", "target": "#prompt" },
+    "jump":     { "action": "jump",     "title": "Jump",                      "body": "Press {jump} to jump. Hold it in the air to glide when you have an umbrella.", "target": "" },
+    "dash":     { "action": "dash",     "title": "Dash",                      "body": "Press {dash} for a burst of speed.", "target": "" }
+  }
+}
