@@ -1428,11 +1428,11 @@ describe('M15 streamed regions: the coast road to Fog Point', () => {
     await teleport(page, -42, 1, -290);
     await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'loaded', undefined, { timeout: 20_000 });
     await page.waitForTimeout(400);
-    await teleport(page, -10, 1, -27); // 238 m from the village: still loaded
+    await teleport(page, -10, 1, -145); // 120 m from the village: still loaded (unload radius 150 m)
     await page.waitForTimeout(800);
     const near = await regionsOf(page);
     expect(near.regions[0]).toMatchObject({ state: 'loaded' });
-    await teleport(page, -10, 1, -12); // 253 m: past the unload radius
+    await teleport(page, -10, 1, -100); // 165 m: past the unload radius
     await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'silhouette', undefined, { timeout: 5000 });
     await page.waitForTimeout(600);
     const far = await regionsOf(page);
