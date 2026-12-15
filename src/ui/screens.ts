@@ -1,10 +1,10 @@
 import { bindTryOn, bindWardrobe, clothesHtml, gearHtml, liveStage, petsHtml, type WardrobeTab } from './wardrobe';
 import { keepFocus, leave } from './feel';
 import { stampSvg } from './stampart';
-import { bindingPriceFree, collectable, COLLECT_REWARDS, courierPriceFree, FREE, freePages, hireable, pagesUsed } from '../sim/free';
+import { bindingPriceFree, collectable, COLLECT_REWARDS, courierPriceFree, FREE, fitsBook, freePages, hireable, pagesUsed, resolvePick, stampStock, storePrice } from '../sim/free';
 import { courierTheme } from '../sim/round';
 import { getStampDef, pageCost, stampDefs } from '../sim/stamps';
-import { buyBindingFree, dropFreeStamp, hireCourier } from '../save/save';
+import { buyBindingFree, buyFreeStamp, dropFreeStamp, hireCourier } from '../save/save';
 import { COSMETIC_SLOTS, cosmeticDefs, getNpcDef, petDefs, type CosmeticSlot, type Look } from '../sim/content';
 import { dayRating, EVENT_INFO, WEATHER_INFO, type DayEvent, type Weather } from '../sim/dayplan';
 import { getLetter, getQuestDef } from '../sim/quests';
@@ -192,6 +192,8 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
   document.body.appendChild(root);
   let status = '';
   let wrTab: WardrobeTab = 'clothes';
+  /** The Stamp store's stock is fixed for the evening; what you buy leaves the shelf. */
+  const sold = new Set<string>();
   // Your courier, live, trying clothes on as you point at them (one WebGL canvas for the evening).
   const ls = liveStage();
   const idle = 'Point at clothes to try them on.';
@@ -245,6 +247,19 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
         <p class="muted">${esc(c.signature)}</p><p class="muted">Opens ${own} Stamps for your book.</p>
         <button class="btn small" id="hire-${id}" ${save.coins < price ? 'disabled' : ''}>Hire · ${price} 🪙</button></div>`;
     }).join('');
+    // The Stamp store: this evening's stock (it changes every day), bought with coins into the book.
+    const stock = stampStock(fr, save.rank, save.gear, o.summary.coins * 7919 + o.summary.warmth).filter((id) => !sold.has(id));
+    const shelf = stock.map((id) => {
+      const d = getStampDef(id), price = storePrice(id), r = resolvePick(fr.stamps, id);
+      const room = fitsBook(fr.stamps, pages, id);
+      const note = r.kind === 'upgrade' ? `Upgrades your ${esc(getStampDef(r.from).name)}` : `${pageCost(id)} page${pageCost(id) === 1 ? '' : 's'}`;
+      const why = !room ? 'No room: take a Stamp out or buy a Bookbinding' : save.coins < price ? 'Not enough coins' : '';
+      return `<div class="bcard ${d.rarity}${d.courier ? ' own' : ''}" id="store-card-${id}"><span class="art-btn" data-stamp="${id}">${stampSvg(id, 56)}</span>
+        <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b></div>
+        <div class="bc-meta muted">${d.courier ? `${esc(courierTheme(d.courier).name)}'s · ` : ''}${d.rarity} · ${note}</div>
+        <div class="bc-blurb">${esc(d.blurb)}</div>
+        <button class="btn small" data-buy="${id}" ${why ? 'disabled' : ''}>Buy · ${price} 🪙</button>${why ? ` <span class="muted">${why}</span>` : ''}</div></div>`;
+    }).join('');
     root.className = 'ui screen evening-page';
     root.innerHTML = `<div class="eve-top"><h2>Evening at the post office</h2>
         <div class="eve-pills"><span class="pill" id="eve-purse">${save.warmth} Warmth · ${save.coins} Coins</span><span class="pill">Earned today: ${sm.warmth} Warmth · ${sm.coins} Coins</span></div>
@@ -261,6 +276,9 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
         <p id="collection"><b>Collection:</b> ${fr.collected.length} of ${collectable().length} Stamps${(() => { const nx = COLLECT_REWARDS.find((r) => r.n > fr.collected.length); return nx ? ` <span class="muted">· next reward at ${nx.n}: ${nx.coins} 🪙</span>` : ''; })()}</p>
         <button class="btn small" id="bind-free" ${save.coins < bindingPriceFree(fr) ? 'disabled' : ''}>Bookbinding +${FREE.binding} pages · ${bindingPriceFree(fr)} 🪙</button>
         <div class="book-list">${bookCards || '<p class="muted">Empty. A Stamp choice comes every 3rd delivery.</p>'}</div></section>
+      <section class="card eve-panel" id="eve-store"><h3>Stamp store <span class="muted">(new stock each day)</span></h3>
+        <p class="muted">Spend coins on a Stamp for your book. It goes in like a pick: it adds, or upgrades a copy you hold.</p>
+        <div class="book-list">${shelf || '<p class="muted">Sold out for tonight.</p>'}</div></section>
       <section class="card eve-panel" id="eve-couriers"><h3>Couriers</h3>
         <p class="muted">Hire a courier to bring their kit verb and open their Stamps. Each costs more than the last. You are yourself: no subclasses, but every Stamp you hold works.</p>
         <p>${kits || '<span class="muted">None hired yet.</span>'}</p>
@@ -275,6 +293,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       </div>`;
     root.querySelector('#bind-free')?.addEventListener('click', keepFocus(() => { const n = buyBindingFree(save); if (n) { save = n; o.onChange(n); render(); } }));
     for (const id of hireable(save.free)) root.querySelector(`#hire-${id}`)?.addEventListener('click', keepFocus(() => { const n = hireCourier(save, id); if (n) { save = n; o.onChange(n); render(); } }));
+    root.querySelectorAll<HTMLElement>('[data-buy]').forEach((b) => b.addEventListener('click', keepFocus(() => { const id = b.dataset.buy!; const n = buyFreeStamp(save, id); if (n) { sold.add(id); save = n; o.onChange(n); render(); } })));
     root.querySelectorAll<HTMLElement>('[data-drop]').forEach((b) => b.addEventListener('click', keepFocus(() => { const n = dropFreeStamp(save, b.dataset.drop!); if (n) { save = n; o.onChange(n); render(); } })));
     root.querySelector('#rank-btn')?.addEventListener('click', keepFocus(() => { const s = buyRankTest(save); if (s) { save = s; o.onChange(s); render(); } }));
     for (const p of PROJECTS) root.querySelector(`#restore-${p.id}`)?.addEventListener('click', keepFocus(() => { const s = restore(save, p.id); if (s) { save = s; o.onChange(s); render(); } }));

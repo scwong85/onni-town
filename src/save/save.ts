@@ -1,7 +1,7 @@
 import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isEarned, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
-import { bindingPriceFree, courierPriceFree, hireable, signatureIds } from '../sim/free';
+import { applyPick, bindingPriceFree, collect, courierPriceFree, fitsBook, freePages, hireable, resolvePick, signatureIds, storePrice } from '../sim/free';
 import type { ViewParcel } from '../sim/view';
 import { getQuestDef, type QuestRecord } from '../sim/quests';
 import { nextChapter, storyChapters } from '../sim/favours';
@@ -181,6 +181,14 @@ export function buyBindingFree(save: PlayerSave): PlayerSave | null {
   const price = bindingPriceFree(save.free);
   if (save.coins < price) return null;
   return { ...save, coins: save.coins - price, free: { ...save.free, bindings: save.free.bindings + 1 } };
+}
+/** The evening Stamp store: buy a Stamp into the free-play book (it must add or upgrade and fit the pages). */
+export function buyFreeStamp(save: PlayerSave, id: string): PlayerSave | null {
+  const price = storePrice(id);
+  const r = resolvePick(save.free.stamps, id);
+  if (save.coins < price || r.kind === 'payout' || !fitsBook(save.free.stamps, freePages(save.free), id)) return null;
+  const got = collect({ ...save.free, stamps: applyPick(save.free.stamps, r) }, id);
+  return { ...save, coins: save.coins - price + got.coins, free: got.free };
 }
 /** F2: take a Stamp out of the free-play book (free, so pages can be rearranged). */
 export function dropFreeStamp(save: PlayerSave, id: string): PlayerSave | null {

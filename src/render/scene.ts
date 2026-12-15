@@ -580,7 +580,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         }
         for (const [key, m] of strips) if (!live.has(key)) { scene.remove(m); strips.delete(key); }
       }
-      decor.update(glow, streamer.built('fogpoint'));
+      decor.update(glow, (id) => streamer.built(id));
       for (const v of petViews.values()) v.group.visible = false;
       sniff.visible = false;
       for (const pet of state.pets ?? []) {

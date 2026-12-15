@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import decor from '../src/data/decor.json';
 import level from '../src/data/testIsland.json';
 import town from '../src/data/town.json';
-import fog from '../src/data/regions/fogpoint.json';
+import fogpoint from '../src/data/regions/fogpoint.json';
+import fell from '../src/data/regions/fell.json';
+import skerries from '../src/data/regions/skerries.json';
+
+const fog = { boxes: [...fogpoint.boxes, ...fell.boxes, ...skerries.boxes], colliders: [...fogpoint.colliders, ...fell.colliders, ...skerries.colliders] };
 
 // Graphics PR 10: the districts' dressing is render-only (no colliders), so it must never stand where couriers walk
 // or where it would float or sink. tools/decor.py applies the same rules when it places things.
@@ -34,6 +38,8 @@ describe('Graphics PR 10: district decor', () => {
     expect(at(-100, -110, -50, 10), 'cliffs').toBeGreaterThanOrEqual(40);
     expect(at(-35, 66, 35, 102), 'island').toBeGreaterThanOrEqual(30);
     expect(at(-60, -262, -20, -122), 'coast road').toBeGreaterThanOrEqual(20);
+    expect(at(99, -50, 361, 50), 'chinatown').toBeGreaterThanOrEqual(150);
+    expect(at(-34, 124, 39, 311), 'skerries').toBeGreaterThanOrEqual(100);
     expect(items.filter((i) => i[0] === 'window_box').length).toBeGreaterThanOrEqual(40);
     expect(decor.kerbs.length).toBeGreaterThan(500);
   });

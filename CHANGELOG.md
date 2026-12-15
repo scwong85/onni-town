@@ -3,6 +3,11 @@
 
 
 
+## 2026-12-15 — Free play Stamp store, region maps, Chinatown and Skerries dressing
+- **Free play evening:** a new **Stamp store** panel sells four Stamps a night (new stock each day) for coins: 50 common, 90 uncommon, 160 rare. A bought Stamp goes into the book like a pick (adds or upgrades), needs free pages, and counts for the collection.
+- **Maps:** Fog Point and Chinatown keep their own shape on the map instead of being squeezed into the town's square.
+- **Dressing:** Chinatown now has paper lanterns, banners, planters, bamboo, tea bushes, stone lions and boulders (about 390 pieces); the Skerries have pilings, buoys, fish crates, barrels, nets, pots, boats, rocks, grass and shells (about 170). Decor now shows per streamed region (it was tied to Fog Point). Placed by `tools/decor.py`, checked by `tests/decor.test.ts` for every region.
+
 ## 2026-12-15 — Free play: hired kits, pets, bridge, and the delivery note
 - A hired courier's kit brings the verb **without its trade-off** in free play: no more "no heavy parcels in your hands" and slower walking (Wilma), no hand cart (Kai), one parcel at a time (Siri), or no glide (Bruno).
 - Hiring **Wilma** now lets you bring **four pets** along (the pet limit counts the hired kit).

@@ -30,6 +30,8 @@ RADIUS = {
     'rope_post': 0.2, 'telescope': 0.4, 'bent_pine': 0.7, 'gull_nest': 0.4, 'lobster_pots': 0.6,
     'rowboat': 1.3, 'driftwood': 0.9, 'beach_hut': 1.2, 'deck_chair': 0.6, 'bonfire': 0.9, 'flag': 0.3,
     'dune_grass': 0.4, 'shells': 0.3, 'sand': 1.6, 'milestone': 0.3, 'net_post': 0.3, 'heather': 0.5,
+    'paper_lantern': 0.4, 'bamboo': 0.55, 'tea_bush': 0.65, 'planter_pot': 0.4, 'stone_lion': 0.6, 'banner_pole': 0.35,
+    'buoy_post': 0.35, 'fish_crate': 0.8, 'piling': 0.25,
     'sheep': 0.6, 'stones': 0.45, 'barrel': 0.4, 'nets': 0.7, 'cafe_table': 0.7, 'wildflowers': 0.4, 'parasol': 0.9,
 }
 # Hang on walls: the ground rules don't apply (the test checks they are near a house instead).
@@ -224,6 +226,73 @@ scatter('heather', (-35, -180, -33.2, -124), 7)
 scatter('heather', (-50, -262, -48.2, -192), 7)
 scatter('sheep', (-49, -190, -26, -182), 2, scale=(1, 1))
 print('coast road', len(items) - start)
+
+# ---------------------------------------------------------------- Chinatown (the Fell): lanterns, bamboo, tea terraces, lions
+start = len(items)
+# The lower street: paper lanterns and banners down both kerbs, planters at the doors, a stone lion pair at the gate.
+for x in range(114, 190, 9):
+    put('paper_lantern', x, 2.6, 0, quiet=True)
+    put('paper_lantern', x + 4.5, 9.6, 180, quiet=True)
+for x in (120, 148, 176):
+    put('banner_pole', x, 10.2, 90, quiet=True)
+put('stone_lion', 107.4, 3.2, 90)
+put('stone_lion', 107.4, 8.8, 90)
+for x, z in ((112, 10), (121, 10), (131, 10.5), (153, 10.5), (166, 10.5), (178, 2.5), (156, 2.5), (131, 2.5)):
+    put('planter_pot', x, z, quiet=True)
+scatter('bamboo', (104, -38, 192, -4), 16)
+scatter('bamboo', (104, 14, 192, 40), 12)
+scatter('wildflowers', (104, -30, 192, 40), 16)
+scatter('boulder', (100, -48, 196, 46), 8)
+# The middle terrace: a tea garden in rows, with lanterns, benches' neighbours.
+for z in (-26, -22, -18):
+    line('tea_bush', (203, z), (222, z), 1.6, 0, quiet=True)
+for z in (24, 28):
+    line('tea_bush', (203, z), (212, z), 1.6, 0, quiet=True)
+scatter('bamboo', (198, -34, 262, -6), 8)
+scatter('planter_pot', (198, -34, 262, 34), 6)
+for x in range(206, 262, 10):
+    put('paper_lantern', x, 2.8, 0, quiet=True)
+    put('paper_lantern', x + 5, 9.2, 180, quiet=True)
+scatter('boulder', (198, -48, 262, 46), 6)
+scatter('wildflowers', (198, -48, 262, 46), 14)
+# The high terrace: the tea garden proper.
+for z in (-18, -14, -10):
+    line('tea_bush', (270, z), (330, z), 1.7, 0, quiet=True)
+for z in (14, 18, 22):
+    line('tea_bush', (306, z), (352, z), 1.7, 0, quiet=True)
+for x in range(274, 350, 9):
+    put('paper_lantern', x, 2.8, 0, quiet=True)
+    put('paper_lantern', x + 4.5, 9.2, 180, quiet=True)
+put('stone_lion', 268.5, 3.2, 90)
+put('stone_lion', 268.5, 8.8, 90)
+scatter('bamboo', (268, -32, 358, -22), 8)
+scatter('planter_pot', (268, -34, 358, 34), 8)
+scatter('boulder', (268, -48, 358, 46), 6)
+scatter('wildflowers', (268, -48, 358, 46), 16)
+print('chinatown', len(items) - start)
+
+# ---------------------------------------------------------------- the Skerries: a working fishing harbour
+start = len(items)
+# Boardwalk edges: pilings with lamps' neighbours, buoys on posts, crates, nets and pots on every islet.
+for z in range(130, 300, 14):
+    put('piling', -12.1, z, 0, quiet=True)
+    put('piling', 12.4, z, 0, quiet=True)
+scatter('buoy_post', (-32, 126, 38, 306), 10)
+scatter('fish_crate', (-32, 126, 38, 306), 12)
+scatter('barrel', (-32, 126, 38, 306), 10)
+scatter('nets', (-32, 126, 38, 306), 6)
+scatter('lobster_pots', (-32, 126, 38, 306), 8)
+scatter('rowboat', (-32, 126, 38, 306), 3)
+scatter('driftwood', (-32, 126, 38, 306), 8)
+scatter('rock', (-32, 126, 38, 306), 12)
+scatter('stones', (-32, 126, 38, 306), 14)
+scatter('dune_grass', (-32, 126, 38, 306), 30)
+scatter('thrift', (-32, 126, 38, 306), 18)
+scatter('shells', (-32, 126, 38, 306), 16)
+scatter('wildflowers', (-32, 126, 38, 306), 12)
+scatter('sheep', (-32, 126, 38, 306), 3, scale=(1, 1))
+scatter('flag', (-32, 126, 38, 306), 3)
+print('skerries', len(items) - start)
 
 # ---------------------------------------------------------------- the harbour and Old Town details
 start = len(items)

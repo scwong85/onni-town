@@ -182,6 +182,28 @@ const KINDS: Record<string, Part> = {
       ball(0.06, FLOWERS[i % FLOWERS.length]!, Math.cos(a) * r, 0.24, Math.sin(a) * r, 1, 0.7, 1, 0);
     }
   },
+  // R2/R3: Chinatown's street furniture and the Skerries' harbour clutter.
+  paper_lantern: () => {
+    cyl(0.05, 0.06, 2.6, '#5a3a2a');
+    box(0.7, 0.05, 0.05, '#5a3a2a', 0, 2.5);
+    for (const x of [-0.32, 0.32]) { cyl(0.03, 0.03, 0.2, '#3a2a22', x, 2.38, 0, 5); ball(0.2, '#e8453c', x, 2.15, 0, 1, 1.15, 1, 1); box(0.2, 0.04, 0.04, '#f2b705', x, 2.15); }
+  },
+  bamboo: () => {
+    for (let i = 0; i < 6; i++) { const a = i * 1.05, h = 1.8 + (i % 3) * 0.45; cyl(0.045, 0.05, h, i % 2 ? '#8aae5a' : '#74a04a', Math.cos(a) * 0.22, h / 2, Math.sin(a) * 0.22, 6); ball(0.14, '#6a9a44', Math.cos(a) * 0.22, h, Math.sin(a) * 0.22, 1.4, 0.7, 1, 0); }
+    cyl(0.4, 0.34, 0.3, '#b8654a', 0, 0.15, 0, 10);
+  },
+  tea_bush: () => { for (let i = 0; i < 4; i++) ball(0.3, i % 2 ? '#4f8a4a' : '#5d9a54', -0.45 + i * 0.3, 0.26, (i % 2) * 0.05, 1, 0.8, 1.1, 1); },
+  planter_pot: () => { cyl(0.34, 0.26, 0.5, '#c0573e', 0, 0.25, 0, 10); cyl(0.36, 0.36, 0.06, '#d8805a', 0, 0.5, 0, 10); ball(0.3, '#5d9a54', 0, 0.72, 0, 1, 0.9, 1, 1); ball(0.1, '#f28fa5', 0.12, 0.9, 0.08, 1, 1, 1, 0); ball(0.09, '#ffd166', -0.14, 0.86, -0.05, 1, 1, 1, 0); },
+  stone_lion: () => {
+    box(0.8, 0.3, 0.8, '#b8b2a6', 0, 0.15); box(0.5, 0.5, 0.7, '#cfc9bc', 0, 0.55, 0); ball(0.26, '#cfc9bc', 0, 1.05, 0.22, 1, 1, 1, 1);
+    ball(0.1, '#a8a296', -0.2, 1.2, 0.1, 1, 1, 1, 0); ball(0.1, '#a8a296', 0.2, 1.2, 0.1, 1, 1, 1, 0);
+  },
+  banner_pole: () => { cyl(0.05, 0.06, 3.4, '#6a3a2a'); box(0.06, 1.7, 0.6, '#e8453c', 0.03, 2.4, 0.33); box(0.07, 0.16, 0.6, '#f2b705', 0.03, 3.2, 0.33); box(0.07, 0.16, 0.6, '#f2b705', 0.03, 1.6, 0.33); },
+  buoy_post: () => { cyl(0.07, 0.08, 1.1, '#7a6a52'); ball(0.3, '#e8453c', 0, 1.2, 0, 1, 1.05, 1, 1); cyl(0.31, 0.31, 0.12, '#fff6e6', 0, 1.2, 0, 10); },
+  fish_crate: () => {
+    for (const [x, y] of [[-0.3, 0], [0.3, 0], [0, 0.36]] as const) { box(0.56, 0.34, 0.44, '#a8784e', x, y + 0.17); ball(0.1, '#9ab0c0', x - 0.1, y + 0.36, 0, 1.6, 0.5, 0.7, 0); ball(0.09, '#b8c8d0', x + 0.1, y + 0.36, 0.05, 1.5, 0.5, 0.7, 0); }
+  },
+  piling: () => { cyl(0.15, 0.17, 1.4, '#6a5a48', 0, 0.7, 0, 8); cyl(0.16, 0.16, 0.06, '#8a7a62', 0, 1.4, 0, 8); box(0.3, 0.2, 0.25, '#e8e4dc', 0, 1.55); },
   window_box: () => {
     box(1.3, 0.22, 0.3, '#8a5c3a', 0, 0);
     for (let i = 0; i < 6; i++) ball(0.1, i % 2 ? '#7cc27a' : FLOWERS[(i / 2) % FLOWERS.length | 0]!, -0.5 + i * 0.2, 0.16, 0, 1, 0.9, 1, 0);
@@ -211,17 +233,24 @@ function radial(inner: string, size = 64): THREE.CanvasTexture {
 }
 
 export interface Decor {
-  /** Glow 0..1 (the sky's), and whether Fog Point's region is built (the coast road's decor shows with it). */
-  update(glow: number, fogBuilt: boolean): void;
+  /** Glow 0..1 (the sky's), and which streamed regions are built (a region's decor shows with it). */
+  update(glow: number, built: (region: string) => boolean): void;
   /** For the E2E hook: item counts by kind and the lamp count. */
   info(): { kinds: Record<string, number>; kerbs: number; lamps: number; drawn: number };
 }
 
 export function createDecor(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { shadows: boolean }): Decor { // the coast: decor inside a streamed region (R0: regionAt), shown while it is built
-  const root = new THREE.Group(), coast = new THREE.Group();
+  const root = new THREE.Group();
+  /** A group per streamed region: its decor shows while the region is built. */
+  const regionGroups = new Map<string, THREE.Group>();
+  const groupFor = (id: string | null): THREE.Group => {
+    if (id === null) return root;
+    let g = regionGroups.get(id);
+    if (!g) { g = new THREE.Group(); regionGroups.set(id, g); root.add(g); }
+    return g;
+  };
   root.name = 'decor';
   scene.add(root);
-  root.add(coast);
   kitRef = kit;
   const tints: Tint[] = [];
   const outline = kit.outlineMaterial(1);
@@ -232,7 +261,8 @@ export function createDecor(scene: THREE.Scene, kit: Kit, assets: Assets, opts: 
   for (const [kind, list] of byKind) {
     const build = KINDS[kind];
     if (!build) { console.warn(`decor: no model for ${kind}`); continue; }
-    for (const [group, part] of [[root, list.filter((i) => regionAt(i[1], i[3]) === null)], [coast, list.filter((i) => regionAt(i[1], i[3]) !== null)]] as const) {
+    const ids = [...new Set(list.map((i) => regionAt(i[1], i[3])))];
+    for (const [group, part] of ids.map((id) => [groupFor(id), list.filter((i) => regionAt(i[1], i[3]) === id)] as const)) {
       if (!part.length) continue;
       const proto = new THREE.Group();
       target = proto;
@@ -295,13 +325,13 @@ export function createDecor(scene: THREE.Scene, kit: Kit, assets: Assets, opts: 
     drawn += 2;
   };
   makeGlow(lamps, wall, root);
-  makeGlow(fogLamps, [], coast);
+  makeGlow(fogLamps, [], groupFor('fogpoint'));
 
   let version = kit.styleVersion;
   return {
-    update(glow, fogBuilt) {
+    update(glow, built) {
       if (version !== kit.styleVersion) { version = kit.styleVersion; recolorTints(tints); }
-      coast.visible = fogBuilt;
+      for (const [id, g] of regionGroups) g.visible = built(id);
       const k = THREE.MathUtils.smoothstep(glow, 0.15, 0.75);
       haloMat.opacity = k * 0.85;
       poolMat.opacity = k * 0.5;
