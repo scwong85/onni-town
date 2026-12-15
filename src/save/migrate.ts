@@ -1,8 +1,8 @@
-import { emptyFree, type FreeBook } from '../sim/free';
+import { emptyFree, FREE, slotsUsed, type FreeBook } from '../sim/free';
 import { getGear, getParcelDef, getPetDef, isPetKind } from '../sim/content';
 import { courierDefs, dayCards, festivalDefs, ROUND, type DaySummary, type RunState } from '../sim/round';
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
-import { baseId, comboDefs, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
+import { baseId, comboDefs, getStampDef, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
 import { getBadge } from '../sim/badges';
 import { getCommission } from '../sim/commissions';
 import { getTrophy, trophyDefs } from '../sim/trophies';
@@ -113,6 +113,8 @@ export function migrate(raw: unknown): PlayerSave {
   }
   // v18 -> v19 (F2): free play's persistent Stamp book (no couriers hired, no Stamps, nothing delivered yet).
   if (r.version === 18) r = { ...r, version: 19, free: emptyFree() };
+  // v19 -> v20 (F2): free play's book is a collection with 8 equip slots. `sanitizeFree` equips the first 8 (pages are gone).
+  if (r.version === 19) r = { ...r, version: 20 };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -155,7 +157,7 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 19,
+    version: 20,
     free,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
@@ -215,9 +217,22 @@ const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => 
 export function sanitizeFree(x: unknown): FreeBook {
   const f = (x ?? {}) as Raw;
   const stampOk = (id: string) => { const d = stampDefs.find((s) => s.id === baseId(id)); return Boolean(d) && !d!.innate && !d!.skill && d!.rarity !== 'legendary'; };
+  const stamps = strs(f.stamps).filter(stampOk).slice(0, 200);
+  // Equipped Stamps are owned ones, each once, up to the slots (Keepsakes are free). A save from before slots (v19) has no
+  // list: its first Stamps are equipped, in the order they were collected.
+  const want = Array.isArray(f.equipped) ? strs(f.equipped) : stamps;
+  const equipped: string[] = [];
+  const pool = [...stamps];
+  for (const id of want) {
+    const at = pool.indexOf(id);
+    if (at < 0) continue;
+    if (!getStampDef(id).keepsake && slotsUsed(equipped) >= FREE.slots) continue;
+    pool.splice(at, 1);
+    equipped.push(id);
+  }
   return {
     couriers: [...new Set(strs(f.couriers).filter((c) => courierDefs.some((d) => d.id === c)))],
-    stamps: strs(f.stamps).filter(stampOk).slice(0, 200),
+    stamps, equipped,
     bindings: Math.max(0, Math.round(num(f.bindings, 0))), delivered: Math.max(0, Math.round(num(f.delivered, 0))),
     collected: [...new Set(strs(f.collected).filter(stampOk).map(baseId))],
   };

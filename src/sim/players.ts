@@ -263,8 +263,8 @@ export interface PlayerState {
   mapAll: boolean;
   /** Found the lucky postbox (M17b): the next Stamp offer is all rares. */
   lucky: boolean;
-  /** F2 free play: this courier keeps a persistent book (page-limited); the couriers hired and the pages it holds. */
-  free?: { couriers: string[]; pages: number };
+  /** F2 free play: this courier keeps a persistent collection: the couriers hired, every Stamp owned, the ones equipped (`stamps` holds the kit and these) and how many slots there are. */
+  free?: { couriers: string[]; owned: string[]; equipped: string[]; slots: number };
 }
 
 export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, rank = MAX_RANK): PlayerState {

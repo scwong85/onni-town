@@ -11,7 +11,7 @@ import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { showAlbum } from './ui/album';
 import { getStampDef } from './sim/stamps';
-import { collect, festivalFor, freePages } from './sim/free';
+import { collect, festivalFor, FREE } from './sim/free';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petCap, petsOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
@@ -102,7 +102,7 @@ async function boot() {
       // F2: free play keeps a persistent book; Stamps that stories unlocked join the pool like a round's.
       rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: [...unlocksOf(s), ...s.meta.stampsUnlocked.map((id) => `stamp:${id}`)], hearts: heartsOf(s), gear: [...s.gear], pets: petsOf(s),
       questsDone: [...s.quests.done],
-      free: { couriers: [...s.free.couriers], stamps: [...s.free.stamps], pages: freePages(s.free) },
+      free: { couriers: [...s.free.couriers], stamps: [...s.free.stamps], equipped: [...s.free.equipped], slots: FREE.slots },
     });
   const seedFor = (dayNumber: number) => (dayNumber === save.town.day + 1 && params.get('seed') ? baseSeed : hashSeed(baseSeed, dayNumber));
 
@@ -388,7 +388,9 @@ async function boot() {
         const stamps = [...save.free.stamps];
         const at = e.replaces ? stamps.indexOf(e.replaces) : -1;
         if (at >= 0) stamps.splice(at, 1, e.stampId); else stamps.push(e.stampId);
-        const got = collect({ ...save.free, stamps }, e.stampId);
+        // An upgrade keeps its copy's place in play; a new Stamp is equipped if the sim found a slot for it.
+        const equipped = e.replaces ? save.free.equipped.map((x) => (x === e.replaces ? e.stampId : x)) : e.equipped ? [...save.free.equipped, e.stampId] : [...save.free.equipped];
+        const got = collect({ ...save.free, stamps, equipped }, e.stampId);
         persist({ ...save, coins: save.coins + got.coins, free: got.free });
         if (got.coins) hud.toast(`📚 Collection milestone: ${got.free.collected.length} Stamps! <span class="muted">+${got.coins} 🪙${got.keepsake ? ` · Keepsake: ${getStampDef(got.keepsake).name}` : ''}</span>`, 3600);
       }

@@ -2,13 +2,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { migrate } from '../src/save/migrate';
 import { freshSave } from '../src/save/types';
 import {
-  applyPick, bindingPriceFree, collect, collectable, courierPriceFree, emptyFree, fitsBook, FREE, freePages, hireable, inFreePool, pagesLeft, resolvePick, signatureIds, simStamps,
+  applyPick, collect, collectable, courierPriceFree, emptyFree, equip, FREE, hireable, inFreePool, landPick, resolvePick, signatureIds, simStamps, slotsLeft, unequip,
 } from '../src/sim/free';
 import { planDay } from '../src/sim/dayplan';
 import { festivalFor as festFor } from '../src/sim/free';
 import { Button } from '../src/sim/input';
 import { initPhysics } from '../src/sim/physics';
-import { bookPages, getStampDef, roundPerks, stampDefs } from '../src/sim/stamps';
+import { getStampDef, roundPerks, stampDefs } from '../src/sim/stamps';
 import { createWorld, openDraftRound, setCourier, TICK_RATE } from '../src/sim/world';
 import { tickAs } from './bots';
 import { perksFor } from '../src/sim/stamps';
@@ -19,13 +19,8 @@ beforeAll(async () => { await initPhysics(); });
 const commonGeneral = stampDefs.find((s) => s.rarity === 'common' && !s.courier && !s.innate && !s.skill && s.freePlay !== false && s.effects.some((e) => e.op !== 'flag'))!;
 
 describe('F2c: the free-play book', () => {
-  it('pages grow with deliveries and bindings; prices rise with each courier hired', () => {
+  it('prices rise with each courier hired', () => {
     const f = emptyFree();
-    expect(freePages(f)).toBe(FREE.startPages);
-    f.delivered = FREE.deliveriesPerPage * 5;
-    f.bindings = 2;
-    expect(freePages(f)).toBe(FREE.startPages + 5 + 2 * FREE.binding);
-    expect(bindingPriceFree(f)).toBe(FREE.bindingPrice + 2 * FREE.bindingStep);
     const a = courierPriceFree(f);
     f.couriers.push('kai');
     expect(courierPriceFree(f)).toBeGreaterThan(a);
@@ -36,7 +31,7 @@ describe('F2c: the free-play book', () => {
     const ids = signatureIds(['ronja']);
     expect(ids.length).toBe(1);
     for (const id of ids) { expect(getStampDef(id).innate).toBe(true); expect(getStampDef(id).subclass).toBeFalsy(); }
-    expect(simStamps({ couriers: ['ronja'], stamps: ['x'] })).toEqual([...ids, 'x']);
+    expect(simStamps({ couriers: ['ronja'], equipped: ['x'] })).toEqual([...ids, 'x']);
   });
 
   it('the pool: no legendaries, skills, keepsakes or round-only Stamps; only hired couriers', () => {
@@ -61,21 +56,38 @@ describe('F2c: the free-play book', () => {
     expect(resolvePick([`${id}+`], `${id}+`).kind).toBe('payout');
   });
 
-  it('pages decide what can be offered', () => {
-    const commons = stampDefs.filter((d) => d.rarity === 'common' && !d.courier && !d.innate && !d.skill && d.freePlay !== false).map((d) => d.id);
-    const book = commons.slice(0, 6); // six common Stamps: six pages
-    expect(bookPages(book)).toBe(6);
-    expect(fitsBook(book, 6, commons[7]!)).toBe(false);
-    expect(fitsBook(book, 8, commons[7]!)).toBe(true);
-    expect(fitsBook(book, 6, book[0]!)).toBe(false); // the upgrade takes one more page
-    expect(fitsBook(book, 7, book[0]!)).toBe(true);
-    expect(pagesLeft({ ...emptyFree(), stamps: book })).toBe(0);
+  it('every Stamp takes one slot whatever its rarity; a full loadout sends new finds to the collection', () => {
+    const pick = (r: string) => stampDefs.find((d) => d.rarity === r && !d.courier && !d.innate && !d.skill && !d.keepsake && d.freePlay !== false)!.id;
+    const [c, u, r] = [pick('common'), pick('uncommon'), pick('rare')];
+    const free = { ...emptyFree(), stamps: [c, u, r], equipped: [c, u, r] };
+    expect(slotsLeft(free)).toBe(FREE.slots - 3);
+    const full = stampDefs.filter((d) => !d.courier && !d.innate && !d.skill && !d.keepsake && d.freePlay !== false).slice(10, 10 + FREE.slots).map((d) => d.id);
+    // a pick with every slot taken lands unequipped; an upgrade of an equipped copy keeps its place
+    const add = landPick(['a'], full, FREE.slots, { kind: 'add', id: c });
+    expect(add.owned).toEqual(['a', c]);
+    expect(add.equip).toBe(false);
+    const up = landPick([c], [c], FREE.slots, { kind: 'upgrade', from: c, to: `${c}+` });
+    expect(up).toEqual({ owned: [`${c}+`], equipped: [`${c}+`], equip: true });
+    // an upgrade of a copy left in the collection stays there
+    expect(landPick([c], [], FREE.slots, { kind: 'upgrade', from: c, to: `${c}+` }).equipped).toEqual([]);
+    expect(landPick([], [], FREE.slots, { kind: 'add', id: c }).equip).toBe(true);
+  });
+
+  it('equip and unequip move Stamps between the collection and play, within the slots', () => {
+    const ids = stampDefs.filter((d) => !d.courier && !d.innate && !d.skill && !d.keepsake && d.freePlay !== false).slice(0, FREE.slots + 2).map((d) => d.id);
+    let f = { ...emptyFree(), stamps: ids, equipped: ids.slice(0, FREE.slots) };
+    expect(equip(f, ids[FREE.slots]!)).toBeNull(); // full
+    expect(equip(f, 'not_owned')).toBeNull();
+    f = { ...f, equipped: unequip(f, ids[0]!)! };
+    expect(f.equipped).not.toContain(ids[0]);
+    expect(f.stamps).toContain(ids[0]); // still owned
+    expect(equip(f, ids[FREE.slots]!)).toEqual([...f.equipped, ids[FREE.slots]!]);
   });
 
   it('in the world: offers come from the hired courier, picks join the book, a copy upgrades', async () => {
     const w = await createWorld(11, 1, { plan: planDay({ seed: 11, players: 1, dayNumber: 3 }), dayLength: 300 });
-    const free = { ...emptyFree(), couriers: ['ronja'] };
-    setCourier(w, 0, { courier: '', stamps: simStamps(free), free: { couriers: free.couriers, pages: freePages(free) } });
+    const free = { ...emptyFree(), couriers: ['ronja'] }; // nothing owned yet
+    setCourier(w, 0, { courier: '', stamps: simStamps(free), free: { couriers: free.couriers, owned: free.stamps, equipped: free.equipped, slots: FREE.slots } });
     const p = w.state.players[0]!;
     p.drafts = [];
     openDraftRound(w);
@@ -95,28 +107,33 @@ describe('F2c: the free-play book', () => {
     else expect(ev.coins).toBeGreaterThan(0);
   });
 
-  it('a full book still offers three cards; one with no room pays coins when taken', async () => {
+  it('with every slot taken, a new pick goes to the collection and the perks stay as they were', async () => {
     const w = await createWorld(13, 1, { plan: planDay({ seed: 13, players: 1, dayNumber: 3 }), dayLength: 300 });
-    const full = stampDefs.filter((d) => d.rarity === 'common' && !d.courier && !d.innate && !d.skill && d.freePlay !== false && d.effects.some((e) => e.op !== 'flag')).slice(0, 6).map((d) => d.id);
-    setCourier(w, 0, { courier: '', stamps: full, free: { couriers: [], pages: bookPages(full) } });
+    const eight = stampDefs.filter((d) => d.rarity === 'common' && !d.courier && !d.innate && !d.skill && d.freePlay !== false && d.effects.some((e) => e.op !== 'flag')).slice(0, FREE.slots).map((d) => d.id);
+    setCourier(w, 0, { courier: '', stamps: eight, free: { couriers: [], owned: eight, equipped: eight, slots: FREE.slots } });
     const p = w.state.players[0]!;
-    p.drafts = [];
-    openDraftRound(w);
-    const offers = p.drafts[0]!.offers;
-    expect(offers).toHaveLength(3);
-    const coins0 = w.state.events.length;
-    const stranger = offers.findIndex((o) => !full.includes(o));
-    expect(stranger).toBeGreaterThanOrEqual(0); // a Stamp with no room is on offer
-    const before = [...p.stamps];
-    tickAs(w, 0, { buttons: [Button.PICK1, Button.PICK2, Button.PICK3][stranger]! }); tickAs(w, 0);
-    expect(p.stamps).toEqual(before); // it did not join
-    expect(w.state.events.slice(coins0).some((e) => e.type === 'skip' && e.coins > 0)).toBe(true);
+    let offers: readonly string[] = [], newOne = -1;
+    for (let i = 0; i < 12 && newOne < 0; i++) {
+      p.drafts = [];
+      openDraftRound(w);
+      offers = p.drafts[0]!.offers;
+      expect(offers).toHaveLength(3);
+      newOne = offers.findIndex((o) => !eight.includes(o) && resolvePick(eight, o).kind === 'add');
+    }
+    expect(newOne).toBeGreaterThanOrEqual(0);
+    const n0 = w.state.events.length;
+    tickAs(w, 0, { buttons: [Button.PICK1, Button.PICK2, Button.PICK3][newOne]! }); tickAs(w, 0);
+    expect(p.free!.owned).toContain(offers[newOne]); // collected
+    expect(p.free!.equipped).toEqual(eight); // not equipped
+    expect(p.stamps).toEqual(eight);
+    const ev = w.state.events.slice(n0).find((e) => e.type === 'stamp');
+    expect(ev && ev.type === 'stamp' && ev.equipped).toBe(false);
   });
 
   it('offers from a full book vary from choice to choice (not the same three every time)', async () => {
     const w = await createWorld(14, 1, { plan: planDay({ seed: 14, players: 1, dayNumber: 3 }), dayLength: 300 });
     const held = stampDefs.filter((d) => d.rarity === 'common' && !d.courier && !d.innate && !d.skill && d.freePlay !== false && d.effects.some((e) => e.op !== 'flag')).slice(0, 3).map((d) => d.id);
-    setCourier(w, 0, { courier: '', stamps: held, free: { couriers: [], pages: bookPages(held) } });
+    setCourier(w, 0, { courier: '', stamps: held, free: { couriers: [], owned: held, equipped: held, slots: FREE.slots } });
     const p = w.state.players[0]!;
     const seen = new Set<string>();
     for (let i = 0; i < 6; i++) { p.drafts = []; openDraftRound(w); expect(p.drafts[0]!.offers).toHaveLength(3); seen.add([...p.drafts[0]!.offers].sort().join(',')); }
@@ -141,24 +158,30 @@ describe('F2c: the free-play book', () => {
 
   it('skipping a free-play choice pays coins', async () => {
     const w = await createWorld(12, 1, { plan: planDay({ seed: 12, players: 1, dayNumber: 3 }), dayLength: 300 });
-    setCourier(w, 0, { courier: '', stamps: [], free: { couriers: [], pages: 6 } });
+    setCourier(w, 0, { courier: '', stamps: [], free: { couriers: [], owned: [], equipped: [], slots: FREE.slots } });
     const p = w.state.players[0]!;
     p.drafts = [];
     openDraftRound(w);
     tickAs(w, 0, { buttons: Button.SKIP }); tickAs(w, 0);
     expect(p.drafts).toHaveLength(0);
     expect(w.state.events.some((e) => e.type === 'skip' && e.coins > 0)).toBe(true);
-    void TICK_RATE; void pagesLeft;
+    void TICK_RATE;
   });
 
-  it('save v19: an older save gains an empty book; a damaged one is cleaned', () => {
+  it('save v20: an older save gains an empty book; a damaged one is cleaned; v19 books equip their first 8', () => {
     const f = freshSave();
-    expect(f.version).toBe(19);
+    expect(f.version).toBe(20);
     const old: Record<string, unknown> = { ...f, version: 18 };
     delete old.free;
     expect(migrate(old).free).toEqual(emptyFree());
     const bad = migrate({ ...f, free: { couriers: ['ronja', 'nobody'], stamps: ['tailwind', 'nope'], bindings: -3, delivered: 40, collected: ['tailwind+', 'nope'] } });
-    expect(bad.free).toEqual({ couriers: ['ronja'], stamps: ['tailwind'], bindings: 0, delivered: 40, collected: ['tailwind'] });
+    expect(bad.free).toEqual({ couriers: ['ronja'], stamps: ['tailwind'], equipped: ['tailwind'], bindings: 0, delivered: 40, collected: ['tailwind'] });
+    const many = collectable().slice(0, 12);
+    const v19 = migrate({ ...f, version: 19, free: { couriers: [], stamps: many, bindings: 0, delivered: 0, collected: [] } });
+    expect(v19.free.stamps).toEqual(many);
+    expect(v19.free.equipped).toEqual(many.slice(0, FREE.slots));
+    // an equipped list can only hold owned Stamps, once each, up to the slots
+    expect(migrate({ ...f, free: { couriers: [], stamps: many.slice(0, 2), equipped: [many[0], many[0], many[5]], bindings: 0, delivered: 0, collected: [] } }).free.equipped).toEqual([many[0]]);
   });
 
   it('every 5th free-play day is a Festival with its own weather, event and mail', () => {
@@ -193,6 +216,7 @@ describe('F2c: the free-play book', () => {
     expect(kept).toBeDefined();
     expect(getStampDef(kept!).keepsake).toBe(true);
     expect(f.stamps).toContain(kept);
-    expect(pagesLeft(f)).toBe(FREE.startPages); // takes no pages
+    expect(f.equipped).toContain(kept); // always on
+    expect(slotsLeft(f)).toBe(FREE.slots); // and takes no slot
   });
 });

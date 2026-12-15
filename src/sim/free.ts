@@ -2,37 +2,36 @@
  * F2 free play: the persistent Stamp book and the couriers you hire.
  *
  * You are always yourself (your rank, gear, pets, looks). Each courier you hire brings their kit verb (their
- * signature, never a subclass) and opens their Stamps for your choices. The book holds Stamps by pages, like a round's,
- * and the pages grow the longer you play (every few deliveries, and Bookbindings you buy). Pure data and rules: no
- * Three.js, no DOM, no Math.random.
+ * signature, never a subclass) and opens their Stamps for your choices. You collect and upgrade every Stamp you find,
+ * but only `FREE.slots` of them are equipped (work) at a time, whatever their rarity; you swap them in the evening.
+ * Pure data and rules: no Three.js, no DOM, no Math.random.
  */
 import { courierDefs, festivalDefs } from './round';
 import { mulberry32 } from './rng';
 import {
-  baseId, bookPages, drawStamps, hashSeed, perksFor, getStampDef, isLocked, keepsakeDefs, pageCost, stampDefs, upgradable, usable, type Perks, type StampDef,
+  baseId, drawStamps, hashSeed, perksFor, getStampDef, isLocked, keepsakeDefs, stampDefs, upgradable, usable, type Perks, type StampDef,
 } from './stamps';
 
 export interface FreeBook {
   /** Couriers hired, in the order hired. */
   couriers: string[];
-  /** Stamps in the book (not the signatures: those come with the courier). */
+  /** Every Stamp owned (not the signatures: those come with the courier). Collected and upgraded all the same. */
   stamps: string[];
-  /** Bookbindings bought (each adds pages). */
+  /** The owned Stamps that are equipped (a subset of `stamps`): only these work. At most `FREE.slots`, Keepsakes aside. */
+  equipped: string[];
+  /** Retired with the pages (save v20): kept so old saves round-trip. */
   bindings: number;
-  /** Deliveries made in free play: every `deliveriesPerPage` adds a page. */
+  /** Deliveries made in free play. */
   delivered: number;
   /** Every Stamp (base id) ever held in the book: the collection to complete. */
   collected: string[];
 }
 
-export const emptyFree = (): FreeBook => ({ couriers: [], stamps: [], bindings: 0, delivered: 0, collected: [] });
+export const emptyFree = (): FreeBook => ({ couriers: [], stamps: [], equipped: [], bindings: 0, delivered: 0, collected: [] });
 
 export const FREE = {
-  startPages: 6,
-  /** Pages one Bookbinding adds; what the first costs, and how much dearer each next one is. */
-  binding: 2, bindingPrice: 60, bindingStep: 30,
-  /** A page for every this many deliveries: grinding pays, with no ceiling. */
-  deliveriesPerPage: 8,
+  /** How many Stamps can be equipped at once (every Stamp takes one, whatever its rarity; Keepsakes take none). */
+  slots: 8,
   /** Hiring a courier: the first, and how much each further one costs more. */
   courierPrice: 120, courierStep: 90,
   /** What a Stamp you could not use (a copy that cannot be upgraded) pays instead, by rarity. */
@@ -44,14 +43,12 @@ export const FREE = {
 /** Stamps for the sim: each hired courier's kit (signature) first, then the book. */
 export const signatureIds = (couriers: readonly string[]): string[] =>
   stampDefs.filter((s) => s.innate && !s.subclass && s.courier !== undefined && couriers.includes(s.courier)).map((s) => s.id);
-export const simStamps = (free: Pick<FreeBook, 'couriers' | 'stamps'>): string[] => [...signatureIds(free.couriers), ...free.stamps];
+export const simStamps = (free: Pick<FreeBook, 'couriers' | 'equipped'>): string[] => [...signatureIds(free.couriers), ...free.equipped];
 
-export const freePages = (free: FreeBook, extra = 0): number =>
-  FREE.startPages + FREE.binding * free.bindings + Math.floor(free.delivered / FREE.deliveriesPerPage) + extra;
-export const pagesUsed = (free: Pick<FreeBook, 'stamps'>): number => bookPages(free.stamps);
-export const pagesLeft = (free: FreeBook, extra = 0): number => freePages(free, extra) - pagesUsed(free);
+/** Equipped Stamps that take a slot (Keepsakes are always on and take none). */
+export const slotsUsed = (equipped: readonly string[]): number => equipped.filter((id) => !getStampDef(id).keepsake).length;
+export const slotsLeft = (free: Pick<FreeBook, 'equipped'>, slots: number = FREE.slots): number => Math.max(0, slots - slotsUsed(free.equipped));
 
-export const bindingPriceFree = (free: FreeBook): number => FREE.bindingPrice + FREE.bindingStep * free.bindings;
 /** The price of the next courier (rises with every courier hired). */
 export const courierPriceFree = (free: FreeBook): number => FREE.courierPrice + FREE.courierStep * free.couriers.length;
 export const hireable = (free: FreeBook): string[] => courierDefs.map((c) => c.id).filter((id) => !free.couriers.includes(id));
@@ -70,7 +67,7 @@ export type PickResult =
 
 /**
  * A Stamp you already hold upgrades to its Stamp+ if it can; a Stamp+ or one that does not upgrade pays coins. Stamps from
- * different couriers in one category are different Stamps, so they stack with no limit (the pages are the limit).
+ * different couriers in one category are different Stamps, so they stack with no limit (no limit on the collection).
  */
 export function resolvePick(book: readonly string[], id: string): PickResult {
   const pay = { kind: 'payout', coins: FREE.payout[getStampDef(id).rarity] } as const;
@@ -86,24 +83,29 @@ export function applyPick(book: readonly string[], r: PickResult): string[] {
   return [...book];
 }
 
-/**
- * Can an offer of `id` be taken now? A new Stamp needs its pages free; an upgrade needs the extra page a Stamp+ takes;
- * a payout always works.
- */
-export function fitsBook(book: readonly string[], pages: number, id: string): boolean {
-  const r = resolvePick(book, id);
-  if (r.kind === 'payout') return true;
-  const used = bookPages(book);
-  return r.kind === 'add' ? used + pageCost(id) <= pages : used - pageCost(r.from) + pageCost(r.to) <= pages;
+/** Put a Stamp from the collection into play (if a slot is free), or take it out. New arrays; null if it cannot. */
+export function equip(free: Pick<FreeBook, 'stamps' | 'equipped'>, id: string, slots: number = FREE.slots): string[] | null {
+  if (!free.stamps.includes(id) || free.equipped.includes(id)) return null;
+  if (!getStampDef(id).keepsake && slotsUsed(free.equipped) >= slots) return null;
+  return [...free.equipped, id];
+}
+export function unequip(free: Pick<FreeBook, 'stamps' | 'equipped'>, id: string): string[] | null {
+  if (!free.equipped.includes(id) || getStampDef(id).keepsake) return null;
+  return free.equipped.filter((x) => x !== id);
 }
 
 /**
- * What picking `id` does with the book's pages in play: the plain result, but a Stamp that would not fit pays coins
- * instead (an offer may hold Stamps with no room, so a full book still has three cards to choose from).
+ * A pick lands in the collection; it is equipped at once if a slot is free (an upgrade keeps the copy's place). Returns
+ * the new owned and equipped lists.
  */
-export function pickOutcome(book: readonly string[], pages: number, id: string): PickResult {
-  const r = resolvePick(book, id);
-  return r.kind === 'payout' || fitsBook(book, pages, id) ? r : { kind: 'payout', coins: FREE.payout[getStampDef(id).rarity] };
+export function landPick(owned: readonly string[], equipped: readonly string[], slots: number, r: PickResult): { owned: string[]; equipped: string[]; equip: boolean } {
+  const nextOwned = applyPick(owned, r);
+  if (r.kind === 'upgrade') {
+    const at = equipped.indexOf(r.from);
+    return { owned: nextOwned, equipped: at >= 0 ? equipped.map((x, i) => (i === at ? r.to : x)) : [...equipped], equip: at >= 0 };
+  }
+  if (r.kind === 'add' && (getStampDef(r.id).keepsake || slotsUsed(equipped) < slots)) return { owned: nextOwned, equipped: [...equipped, r.id], equip: true };
+  return { owned: nextOwned, equipped: [...equipped], equip: false };
 }
 
 /** Free play keeps a Festival every this many days. */
@@ -128,9 +130,9 @@ export function collect(free: FreeBook, id: string): { free: FreeBook; coins: nu
   if (free.collected.includes(b)) return { free, coins: 0 };
   const collected = [...free.collected, b];
   const hit = COLLECT_REWARDS.find((r) => r.n === collected.length);
-  // A Keepsake is earned at the bigger milestones: the next one you do not hold (they take no pages and cannot be taken out).
+  // A Keepsake is earned at the bigger milestones: the next one you do not hold (they take no slot and cannot be taken out).
   const keep = hit?.keepsake ? keepsakeDefs.find((k) => !free.stamps.includes(k.id))?.id : undefined;
-  return { free: { ...free, collected, ...(keep ? { stamps: [...free.stamps, keep] } : {}) }, coins: hit?.coins ?? 0, ...(keep ? { keepsake: keep } : {}) };
+  return { free: { ...free, collected, ...(keep ? { stamps: [...free.stamps, keep], equipped: [...free.equipped, keep] } : {}) }, coins: hit?.coins ?? 0, ...(keep ? { keepsake: keep } : {}) };
 }
 
 /** The evening Stamp store's stock: a few Stamps the book could take (adding or upgrading), the same all evening. */
@@ -139,5 +141,5 @@ export function stampStock(free: FreeBook, rank: number, gear: readonly string[]
   const pool = stampDefs.filter((d) => inFreePool(d, free.couriers, [], perks) && resolvePick(free.stamps, d.id).kind !== 'payout');
   return drawStamps(mulberry32(hashSeed(seed, free.delivered, free.couriers.length, 0x57a3)), pool, n, 1.5);
 }
-/** What a store Stamp costs, and whether the book has room for it now. */
+/** What a store Stamp costs. */
 export const storePrice = (id: string): number => FREE.storePrice[getStampDef(id).rarity];

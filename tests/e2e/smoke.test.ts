@@ -475,9 +475,14 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await page.waitForSelector('#results', { timeout: 30_000 });
     await page.click('#play-again');
     await page.waitForSelector('#evening');
+    // The evening has a tab per screen: restoration lives under Town, the rank test under Your day, the clothes under Wardrobe.
+    await page.click('[data-eve-tab="town"]');
     await page.click('#restore-cafe');
+    await page.click('[data-eve-tab="day"]');
     await page.click('#rank-btn');
+    await page.click('[data-eve-tab="town"]');
     expect(await page.$('#restored-cafe')).not.toBeNull();
+    await page.click('[data-eve-tab="wardrobe"]');
     await snap(page, '22-evening');
     // UX PR 5: the evening wardrobe's tabs.
     await page.click('#wr-tab-pets');
@@ -1583,7 +1588,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 19, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 20, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -2606,7 +2611,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(19);
+    expect(saved.version).toBe(20);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2738,7 +2743,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(19);
+    expect(s.version).toBe(20);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -2976,7 +2981,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(19);
+    expect(s.version).toBe(20);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });

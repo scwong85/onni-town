@@ -2,7 +2,7 @@ import { TICK_DT } from '../sim/constants';
 import type { DayPlan } from '../sim/dayplan';
 import type { InputFrame } from '../sim/input';
 import { getStampDef, MAX_RANK } from '../sim/stamps';
-import { simStamps } from '../sim/free';
+import { FREE, simStamps } from '../sim/free';
 import { courierDefs } from '../sim/round';
 import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
@@ -263,8 +263,9 @@ const heartsMap = (x: unknown): Record<string, number> => {
 /** A guest's free-play book: only real couriers and Stamps free play may offer, within a sane size. */
 const sanitizeFree = (f: NonNullable<Profile['free']>): NonNullable<Profile['free']> => ({
   couriers: [...new Set(strList(f.couriers, 8).filter((c) => courierDefs.some((d) => d.id === c)))],
-  stamps: strList(f.stamps, 80).filter((id) => { try { const d = getStampDef(id); return !d.innate && !d.skill && d.rarity !== 'legendary'; } catch { return false; } }),
-  pages: Math.max(0, Math.min(400, Math.round(Number(f.pages) || 0))),
+  stamps: strList(f.stamps, 200).filter((id) => { try { const d = getStampDef(id); return !d.innate && !d.skill && d.rarity !== 'legendary'; } catch { return false; } }),
+  equipped: strList(f.equipped, 80).filter((id) => { try { const d = getStampDef(id); return !d.innate && !d.skill && d.rarity !== 'legendary'; } catch { return false; } }),
+  slots: Math.max(0, Math.min(FREE.slots, Math.round(Number(f.slots) || 0))),
 });
 const sanitize = (p: Partial<Profile> | undefined): Profile => {
   const look: Record<string, string> = {};
@@ -285,5 +286,5 @@ const courierInfo = (p: Profile | undefined): CourierInfo =>
   p ? {
     rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []), hearts: p.hearts ?? {}, gear: p.gear ?? [], questsDone: p.questsDone ?? [],
     ...(p.round ? { courier: p.round.courier, stamps: p.round.stamps, skills: p.round.skills, snacks: p.round.snacks ?? [] }
-      : p.free ? { courier: '', stamps: simStamps(p.free), free: { couriers: p.free.couriers, pages: p.free.pages } } : { courier: '' }),
+      : p.free ? { courier: '', stamps: simStamps(p.free), free: { couriers: p.free.couriers, owned: p.free.stamps, equipped: p.free.equipped, slots: p.free.slots } } : { courier: '' }),
   } : {};
