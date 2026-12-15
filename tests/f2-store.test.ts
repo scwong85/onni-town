@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyFree, FREE, slotsUsed, stampStock } from '../src/sim/free';
-import { buyFreeStamp, equipFreeStamp, unequipFreeStamp } from '../src/save/save';
+import { buyFreeStamp, equipFreeStamp, resetFreePlay, unequipFreeStamp } from '../src/save/save';
 import { freshSave } from '../src/save/types';
 
 describe('free-play evening Stamp store', () => {
@@ -38,5 +38,20 @@ describe('free-play evening Stamp store', () => {
     const out = unequipFreeStamp(save, save.free.equipped[0]!)!;
     expect(out.free.stamps).toEqual(save.free.stamps); // still owned
     expect(equipFreeStamp(out, extra)!.free.equipped).toContain(extra);
+  });
+  it('starting free play over clears its progress and keeps rounds, the album, wardrobe, friends and restored places', () => {
+    const base = freshSave();
+    const played = {
+      ...base, coins: 300, warmth: 50, rank: 4, gear: ['x'], friendship: { aino_baker: 9 }, cosmetics: { ...base.cosmetics, owned: ['hat_beret'] },
+      town: { restored: ['cafe'], day: 12, lateMail: [{ defId: 'cake', recipientId: 'aino_baker' }] },
+      meta: { ...base.meta, postStamps: 40 }, free: { ...base.free, couriers: ['siri'], stamps: ['tailwind'], equipped: ['tailwind'], delivered: 30, collected: ['tailwind'] },
+    };
+    const r = resetFreePlay(played);
+    expect(r.free).toEqual(emptyFree());
+    expect([r.coins, r.warmth, r.rank, r.gear, r.town.day, r.town.lateMail]).toEqual([0, 0, 1, [], 0, []]);
+    expect(r.town.restored).toEqual(['cafe']);
+    expect(r.friendship).toEqual({ aino_baker: 9 });
+    expect(r.cosmetics.owned).toEqual(['hat_beret']);
+    expect(r.meta.postStamps).toBe(40);
   });
 });

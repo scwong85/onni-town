@@ -393,7 +393,7 @@ body.touch #prompt { left:auto; right:calc(14px + var(--sr)); top:auto; bottom:c
 body.touch #pockets { top:auto; bottom:calc(16px + var(--sb)); right:calc(244px + var(--sr)); }
 body.touch #charge { top:calc(110px + var(--st)); }
 body.touch.drafting #prompt { display:none !important; }
-body.touch #draft { top:calc(104px + var(--st)); gap:6px; max-width:calc(100vw - 16px - var(--sl) - var(--sr)); flex-wrap:nowrap; }
+body.touch #draft { top:calc(94px + var(--st)); gap:6px; max-width:calc(100vw - 16px - var(--sl) - var(--sr)); flex-wrap:nowrap; }
 body.touch #draft .title { position:absolute; top:-26px; left:50%; transform:translateX(-50%); width:max-content; font-size:13px; padding:2px 10px; }
 body.touch #draft .stamp { width:min(150px, 22vw); padding:6px 8px; font-size:12px; }
 body.touch #draft .stamp .tags { display:none; }
@@ -653,7 +653,13 @@ body.touch #settings-panel .tab { min-height:40px; padding:8px 12px; }
 .title-card { display:flex; flex-direction:column; align-items:center; }
 .title-menu { display:flex; flex-direction:column; align-items:stretch; gap:8px; width:min(300px, 80vw); margin:14px auto 4px; }
 .title-menu .btn { margin:0; width:100%; }
-#title-best { margin-top:10px; }
+#title-best { margin-top:10px; font-size:13px; } #title-best summary { cursor:pointer; text-align:center; }
+.title-menu .menu-group { display:flex; flex-direction:column; gap:8px; } .title-menu .menu-tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.title-menu .tile { display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 4px; font:inherit; background:var(--paper); border:2px solid var(--line); border-radius:12px; cursor:pointer; color:var(--ink); }
+.title-menu .tile b { font:600 13px var(--display); } .title-menu .tile .muted { font-size:11px; }
+.title-menu .tile:hover, .title-menu .tile:focus-visible, .title-menu .tile.pad-focus { border-color:var(--accent); }
+.title-menu .menu-foot { display:flex; gap:6px; justify-content:center; } .title-menu .menu-foot .btn { width:auto; flex:1; }
+.title-menu .btn.tiny { padding:4px 10px; font-size:12px; }
 @media (max-width: 760px), (max-height: 520px) {
   .screen.full, .screen-ghost.full { padding:0; }
   .screen.full > .card, .screen-ghost.full > .card { border-radius:0; border-width:0; padding:8px calc(12px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }

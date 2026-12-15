@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-15 — A tidier title and a way to start free play over
+- **Title:** three groups instead of eight buttons in a row. Play (Continue run, New run, Free play), your things as tiles (Wardrobe, Album, Commissions), then How to play and Settings small at the foot. The courier records fold away under "Courier records".
+- **Start free play over:** a small button under Free play (shown once free play has any progress) asks first, then clears free play's Stamps, hired couriers, coins, Warmth, rank, gear, pets, quests and days. Rounds, the Album, post stamps, wardrobe, friendships and restored places are kept.
+- The Pick up card hides while a Stamp pick is open, and the phone's pick sits a little higher so longer Stamp texts still fit.
+
+## 2026-12-15 — Every Stamp open in free play, and an arrow to the mail
+- **Free play:** the Stamps rounds unlock (six commons, each courier's rares, the Skerries and Fell sets) can now be offered and sold from the start, so Second Gear and the rest are reachable and the collection can be completed. A Stamp still needs its courier hired and its perk (Second Gear needs Running Start equipped); legendaries and badges stay round-only.
+- **Pick up card:** when the nearest parcel to collect is off screen, an arrow on the screen's edge points to it, like the one for a recipient.
+
 ## 2026-12-15 — The card finds mail to collect
 - **Deliver-to card:** with nothing to deliver, the top-centre card now says **Pick up** and points at the nearest parcel nobody carries (waiting with its sender, or lying where it was left), with the distance. With parcels in hand it works as before and follows the nearest recipient.
 

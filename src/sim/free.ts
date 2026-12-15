@@ -9,7 +9,7 @@
 import { courierDefs, festivalDefs } from './round';
 import { mulberry32 } from './rng';
 import {
-  baseId, drawStamps, hashSeed, perksFor, getStampDef, isLocked, keepsakeDefs, stampDefs, upgradable, usable, type Perks, type StampDef,
+  baseId, drawStamps, FREE_OPEN, hashSeed, perksFor, getStampDef, isLocked, keepsakeDefs, stampDefs, upgradable, usable, type Perks, type StampDef,
 } from './stamps';
 
 export interface FreeBook {
@@ -57,7 +57,7 @@ export const hireable = (free: FreeBook): string[] => courierDefs.map((c) => c.i
 export const inFreePool = (s: StampDef, couriers: readonly string[], unlocked: readonly string[], perks: Perks): boolean =>
   !s.skill && !s.innate && !s.keepsake && s.rarity !== 'legendary' && s.freePlay !== false
   && !(s.effects.length > 0 && s.effects.every((e) => e.stat === 'slots'))
-  && (!s.courier || couriers.includes(s.courier)) && !isLocked(s.id, unlocked) && usable(s, perks);
+  && (!s.courier || couriers.includes(s.courier)) && (FREE_OPEN.has(s.id) || !isLocked(s.id, unlocked)) && usable(s, perks);
 
 /** What a pick of `id` does to the book: it joins, it upgrades a copy already held, or it pays coins instead. */
 export type PickResult =

@@ -1,7 +1,7 @@
 import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isEarned, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
-import { collect, courierPriceFree, equip, FREE, hireable, landPick, resolvePick, signatureIds, storePrice, unequip } from '../sim/free';
+import { collect, emptyFree, courierPriceFree, equip, FREE, hireable, landPick, resolvePick, signatureIds, storePrice, unequip } from '../sim/free';
 import type { ViewParcel } from '../sim/view';
 import { getQuestDef, type QuestRecord } from '../sim/quests';
 import { nextChapter, storyChapters } from '../sim/favours';
@@ -175,6 +175,13 @@ export function buyCosmetic(save: PlayerSave, id: string): PlayerSave | null {
 export function hireCourier(save: PlayerSave, id: string): PlayerSave | null {
   if (!hireable(save.free).includes(id) || save.coins < courierPriceFree(save.free)) return null;
   return { ...save, coins: save.coins - courierPriceFree(save.free), free: { ...save.free, couriers: [...save.free.couriers, id] } };
+}
+/** Free play starts over: its book, couriers, coins, Warmth, rank, gear, pets, quests and days. Rounds, the Album, post stamps, cosmetics, friendships and restored places stay. */
+export function resetFreePlay(save: PlayerSave): PlayerSave {
+  return {
+    ...save, rank: 1, rankTest: false, warmth: 0, coins: 0, gear: [], pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [],
+    town: { ...save.town, day: 0, lateMail: [] }, free: emptyFree(),
+  };
 }
 /** The evening Stamp store: buy a Stamp into the collection (equipped if a slot is free; it must add or upgrade). */
 export function buyFreeStamp(save: PlayerSave, id: string): PlayerSave | null {

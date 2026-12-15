@@ -78,6 +78,8 @@ export interface TitleOptions {
   onNew: () => void;
   /** Free play (the endless day with your own Stamp book): the page reloads into `?mode=endless`. */
   onFreePlay?: () => void;
+  /** Free play: wipe its progress (after a confirmation here); the title is shown again. */
+  onResetFree?: () => void;
   onWardrobe: () => void;
   onSettings: () => void;
   /** Onboarding: the How to play guide. */
@@ -101,6 +103,9 @@ export const LOGO = `<svg class="logo" viewBox="0 0 320 132" role="img" aria-lab
   <text x="36" y="104" font-family="var(--display)" font-weight="500" font-size="26" fill="var(--accent-ink)" letter-spacing="4">TOWN POST</text>
 </svg>`;
 
+/** Whether free play has anything to start over. */
+const hasFreeProgress = (s: PlayerSave): boolean => s.free.stamps.length > 0 || s.free.couriers.length > 0 || s.free.delivered > 0 || s.coins > 0 || s.warmth > 0 || s.rank > 1 || s.town.day > 0 || s.gear.length > 0;
+
 export function showTitle(o: TitleOptions): Closable {
   const s = o.save;
   const r = s.run;
@@ -114,19 +119,37 @@ export function showTitle(o: TitleOptions): Closable {
     ${s.notice === 'fresh' ? `<p class="story" id="fresh-notice">The post office has changed how it works: deliveries now come in rounds of five days. Your name, your clothes and your friends in town came with you; everything else starts fresh.</p>` : ''}
     </div>
     <nav class="title-menu" aria-label="Menu">
-    ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button>` : ''}
-    <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run</button>
-    ${o.onFreePlay ? '<button class="btn small" id="free-play">Free play <span class="muted">(no rounds, your own Stamp book)</span></button>' : ''}
-    <button class="btn small" id="wardrobe-btn">Wardrobe <span class="muted">(${s.meta.postStamps} post stamps)</span></button>
-    ${o.onAlbum ? `<button class="btn small secondary" id="album-btn">Album</button><button class="btn small secondary" id="board-btn">Commissions <span class="muted">(${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length})</span></button>` : ''}
-    ${o.onHelp ? '<button class="btn small secondary" id="title-help">How to play</button>' : ''}
-    <button class="btn small secondary" id="title-settings">Settings</button>
+    <div class="menu-group" id="menu-play">
+      ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button>` : ''}
+      <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run <span class="muted">(five-day round)</span></button>
+      ${o.onFreePlay ? '<button class="btn small" id="free-play">Free play <span class="muted">(no rounds, your own Stamps)</span></button>' : ''}
+      ${o.onResetFree && hasFreeProgress(s) ? '<button class="btn tiny secondary" id="reset-free">Start free play over…</button>' : ''}
+    </div>
+    <div class="menu-tiles" id="menu-keep">
+      <button class="tile" id="wardrobe-btn"><b>Wardrobe</b><span class="muted">${s.meta.postStamps} ✉</span></button>
+      ${o.onAlbum ? `<button class="tile" id="album-btn"><b>Album</b><span class="muted">Stamps &amp; more</span></button><button class="tile" id="board-btn"><b>Commissions</b><span class="muted">${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length}</span></button>` : ''}
+    </div>
+    <div class="menu-foot">
+      ${o.onHelp ? '<button class="btn tiny secondary" id="title-help">How to play</button>' : ''}
+      <button class="btn tiny secondary" id="title-settings">Settings</button>
+    </div>
     </nav>
-    ${best ? `<p class="muted" id="title-best">${courierDefs.filter((c) => s.meta.couriers[c.id]).map((c) => { const b = s.meta.couriers[c.id]!; const t = masterTitle(c.id, b.ascension); return `<span class="best-line">${c.icon} ${esc(c.name)}${t ? `, <i class="master-title">${esc(t)}</i>` : ''} · A${b.ascension} · best ${b.bestScore} · ${b.wins} of ${b.rounds} won</span>`; }).join('<br>')}</p>` : ''}
+    ${best ? `<details id="title-best"><summary class="muted">Courier records</summary>${courierDefs.filter((c) => s.meta.couriers[c.id]).map((c) => { const b = s.meta.couriers[c.id]!; const t = masterTitle(c.id, b.ascension); return `<span class="best-line muted">${c.icon} ${esc(c.name)}${t ? `, <i class="master-title">${esc(t)}</i>` : ''} · A${b.ascension} · best ${b.bestScore} · ${b.wins} of ${b.rounds} won</span>`; }).join('<br>')}</details>` : ''}
   </div>`, 'title');
   if (o.onContinue) on(root, '#continue-run', o.onContinue);
   on(root, '#new-run', o.onNew);
   if (o.onFreePlay) on(root, '#free-play', o.onFreePlay);
+  if (o.onResetFree) {
+    const reset = o.onResetFree;
+    on(root, '#reset-free', () => {
+      const ask = el(`<div class="card" role="alertdialog" aria-labelledby="rf-h"><h2 id="rf-h">Start free play over?</h2>
+        <p>This clears your free-play Stamps (the collection and what is equipped), hired couriers, coins, Warmth, rank, gear, pets, quests and the days played.</p>
+        <p class="muted">Kept: your rounds, Album, post stamps, wardrobe, friendships and restored places.</p>
+        <button class="btn" id="rf-yes">Yes, start over</button> <button class="btn secondary" id="rf-no" data-back>Keep playing</button></div>`, 'reset-free-ask');
+      on(ask, '#rf-no', () => leave(ask));
+      on(ask, '#rf-yes', () => { leave(ask); reset(); });
+    });
+  }
   on(root, '#wardrobe-btn', o.onWardrobe);
   on(root, '#title-settings', o.onSettings);
   if (o.onHelp) on(root, '#title-help', o.onHelp);
