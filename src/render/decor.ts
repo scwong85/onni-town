@@ -45,6 +45,8 @@ const rock = (r: number, hex: string, x: number, y: number, z: number, sy = 0.65
   m.scale.set(1, sy, 0.9);
   return m;
 };
+/** Tiny, countless ground clutter: an outline would double its draw calls for no visible line. */
+const NO_OUTLINE = new Set(['sand', 'shells', 'dune_grass', 'thrift', 'heather', 'stones', 'wildflowers']);
 const FLOWERS = ['#f28fa5', '#ffd166', '#fff6e6', '#b9a3e6', '#ff9f68', '#e05a6a'];
 const CLOTHES = ['#d9506a', '#5aa0d9', '#fff6e6', '#ffd166', '#7cc27a'];
 
@@ -192,7 +194,7 @@ const KINDS: Record<string, Part> = {
     for (let i = 0; i < 6; i++) { const a = i * 1.05, h = 1.8 + (i % 3) * 0.45; cyl(0.045, 0.05, h, i % 2 ? '#8aae5a' : '#74a04a', Math.cos(a) * 0.22, h / 2, Math.sin(a) * 0.22, 6); ball(0.14, '#6a9a44', Math.cos(a) * 0.22, h, Math.sin(a) * 0.22, 1.4, 0.7, 1, 0); }
     cyl(0.4, 0.34, 0.3, '#b8654a', 0, 0.15, 0, 10);
   },
-  tea_bush: () => { for (let i = 0; i < 4; i++) ball(0.3, i % 2 ? '#4f8a4a' : '#5d9a54', -0.45 + i * 0.3, 0.26, (i % 2) * 0.05, 1, 0.8, 1.1, 1); },
+  tea_bush: () => { for (let i = 0; i < 4; i++) ball(0.3, i % 2 ? '#4f8a4a' : '#5d9a54', -0.45 + i * 0.3, 0.26, (i % 2) * 0.05, 1, 0.8, 1.1, 0); },
   planter_pot: () => { cyl(0.34, 0.26, 0.5, '#c0573e', 0, 0.25, 0, 10); cyl(0.36, 0.36, 0.06, '#d8805a', 0, 0.5, 0, 10); ball(0.3, '#5d9a54', 0, 0.72, 0, 1, 0.9, 1, 1); ball(0.1, '#f28fa5', 0.12, 0.9, 0.08, 1, 1, 1, 0); ball(0.09, '#ffd166', -0.14, 0.86, -0.05, 1, 1, 1, 0); },
   stone_lion: () => {
     box(0.8, 0.3, 0.8, '#b8b2a6', 0, 0.15); box(0.5, 0.5, 0.7, '#cfc9bc', 0, 0.55, 0); ball(0.26, '#cfc9bc', 0, 1.05, 0.22, 1, 1, 1, 1);
@@ -236,7 +238,7 @@ export interface Decor {
   /** Glow 0..1 (the sky's), and which streamed regions are built (a region's decor shows with it). */
   update(glow: number, built: (region: string) => boolean): void;
   /** For the E2E hook: item counts by kind and the lamp count. */
-  info(): { kinds: Record<string, number>; kerbs: number; lamps: number; drawn: number };
+  info(): { kinds: Record<string, number>; kerbs: number; lamps: number; drawn: number; regionDrawn: number; tris: Record<string, number> };
 }
 
 export function createDecor(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { shadows: boolean }): Decor { // the coast: decor inside a streamed region (R0: regionAt), shown while it is built
@@ -257,7 +259,8 @@ export function createDecor(scene: THREE.Scene, kit: Kit, assets: Assets, opts: 
   const byKind = new Map<string, Item[]>();
   for (const it of items) { const l = byKind.get(it[0]) ?? []; l.push(it); byKind.set(it[0], l); }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
-  let drawn = 0;
+  const triCount: Record<string, number> = {};
+  let drawn = 0, regionDrawn = 0; // the town's always-drawn calls, and those of streamed regions (drawn only while one is built)
   for (const [kind, list] of byKind) {
     const build = KINDS[kind];
     if (!build) { console.warn(`decor: no model for ${kind}`); continue; }
@@ -270,20 +273,34 @@ export function createDecor(scene: THREE.Scene, kit: Kit, assets: Assets, opts: 
       tints.push(...bakeParts(proto, new Set([proto]), kit));
       const baked = proto.children.find((c) => (c as THREE.Mesh).isMesh) as THREE.Mesh | undefined;
       if (!baked) continue;
-      const mesh = new THREE.InstancedMesh(baked.geometry, baked.material, part.length);
-      const hull = new THREE.InstancedMesh(kit.hull(baked.geometry), outline, part.length);
-      part.forEach((it, i) => {
-        m4.compose(v.set(it[1], it[2], it[3]), q.setFromEuler(e.set(0, THREE.MathUtils.degToRad(it[4]), 0)), s.setScalar(it[5]));
-        mesh.setMatrixAt(i, m4);
-        hull.setMatrixAt(i, m4);
-      });
-      mesh.castShadow = opts.shadows && kind !== 'sand' && kind !== 'shells';
-      mesh.receiveShadow = opts.shadows;
-      mesh.computeBoundingSphere();
-      hull.computeBoundingSphere();
-      group.add(mesh);
-      if (kind !== 'sand') group.add(hull);
-      drawn += kind !== 'sand' ? 2 : 1;
+      triCount[kind] = (triCount[kind] ?? 0) + ((baked.geometry.index?.count ?? baked.geometry.attributes.position!.count) / 3) * part.length;
+      // A streamed region is long (Chinatown 260 m): split its instances into 64 m cells, so the camera culls the far ones
+      // (one mesh over the whole region would always be drawn, and shadow-cast, in full).
+      const cells = new Map<string, Item[]>();
+      for (const it of part) {
+        const key = group === root ? '' : `${Math.floor(it[1] / 64)},${Math.floor(it[3] / 64)}`;
+        const l = cells.get(key) ?? [];
+        l.push(it);
+        cells.set(key, l);
+      }
+      const hulled = !NO_OUTLINE.has(kind);
+      for (const cell of cells.values()) {
+        const mesh = new THREE.InstancedMesh(baked.geometry, baked.material, cell.length);
+        const hull = new THREE.InstancedMesh(kit.hull(baked.geometry), outline, cell.length);
+        cell.forEach((it, i) => {
+          m4.compose(v.set(it[1], it[2], it[3]), q.setFromEuler(e.set(0, THREE.MathUtils.degToRad(it[4]), 0)), s.setScalar(it[5]));
+          mesh.setMatrixAt(i, m4);
+          hull.setMatrixAt(i, m4);
+        });
+        mesh.castShadow = opts.shadows && !NO_OUTLINE.has(kind) && kind !== 'tea_bush'; // low clutter throws no shadow worth drawing a second time
+        mesh.receiveShadow = opts.shadows;
+        mesh.computeBoundingSphere();
+        hull.computeBoundingSphere();
+        group.add(mesh);
+        if (hulled) group.add(hull);
+        const calls = hulled ? 2 : 1;
+        if (group === root) drawn += calls; else regionDrawn += calls;
+      }
     }
   }
 
@@ -340,7 +357,7 @@ export function createDecor(scene: THREE.Scene, kit: Kit, assets: Assets, opts: 
     info() {
       const kinds: Record<string, number> = {};
       for (const [k, l] of byKind) kinds[k] = l.length;
-      return { kinds, kerbs: kerbs.length, lamps: lamps.length + wall.length + fogLamps.length, drawn };
+      return { kinds, kerbs: kerbs.length, lamps: lamps.length + wall.length + fogLamps.length, drawn, regionDrawn, tris: triCount };
     },
   };
 }

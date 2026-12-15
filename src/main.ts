@@ -323,6 +323,7 @@ async function boot() {
     (window as unknown as Record<string, unknown>).__onni = {
       session, input, fps: 0,
       renderInfo: () => renderer.stats(),
+      breakdown: () => renderer.breakdown(),
       courierInfo: (id?: number) => renderer.courierInfo(id ?? session.localId),
       petInfo: () => renderer.petInfo(),
       decorInfo: () => renderer.decorInfo(),

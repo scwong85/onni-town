@@ -93,6 +93,7 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
     return dir;
   };
 
+  const lightDir = new THREE.Vector3(), lightRight = new THREE.Vector3(), lightUp = new THREE.Vector3(), snapped = new THREE.Vector3();
   return {
     dome, scene,
     /** The sun's direction (for the water's glint) and how far into the night it is (0..1). */
@@ -112,8 +113,17 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
       const a = st[i]!, b = st[i + 1]!;
       const k = Math.min(1, Math.max(0, (f - a.t) / (b.t - a.t)));
       const dir = apply(a, b, k, f);
-      sun.position.copy(focus).addScaledVector(dir, 60);
-      sun.target.position.copy(focus);
+      // Snap the shadow camera to its own texel grid: a camera that glides with the player makes every shadow edge
+      // (and the thin coplanar tops of bridges and stones) shimmer as the texels swim.
+      const texel = (sun.shadow.camera.right - sun.shadow.camera.left) / sun.shadow.mapSize.x;
+      lightDir.copy(dir).normalize();
+      lightRight.set(0, 1, 0).cross(lightDir).normalize();
+      lightUp.copy(lightDir).cross(lightRight);
+      const sx = Math.round(focus.dot(lightRight) / texel) * texel - focus.dot(lightRight);
+      const su = Math.round(focus.dot(lightUp) / texel) * texel - focus.dot(lightUp);
+      snapped.copy(focus).addScaledVector(lightRight, sx).addScaledVector(lightUp, su);
+      sun.position.copy(snapped).addScaledVector(dir, 60);
+      sun.target.position.copy(snapped);
       sun.target.updateMatrixWorld();
       dome.position.copy(camera.position);
       clouds.rotation.y += dt * 0.004;

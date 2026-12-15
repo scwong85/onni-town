@@ -449,6 +449,21 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       return { face: c.face, meshes };
     },
     /** Draw calls and triangles of the last frame (dev hook). */
+    /** Dev: what the scene holds, by top-level group (visible meshes and their triangles), to find what costs the frame. */
+    breakdown: () => scene.children.map((c, i) => {
+      let meshes = 0, tris = 0, inst = 0;
+      c.traverseVisible((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh && !(o as THREE.Points).isPoints) return;
+        meshes++;
+        const g = m.geometry as THREE.BufferGeometry | undefined;
+        const n = (g?.index ? g.index.count : g?.attributes.position?.count ?? 0) / 3;
+        const k = (m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1;
+        if (k > 1) inst += k;
+        tris += n * k;
+      });
+      return { i, name: c.name || c.type, kids: c.children.length, meshes, tris: Math.round(tris), inst };
+    }).filter((r) => r.meshes > 0).sort((a, b) => b.tris - a.tris),
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries }),
     /** Streamed regions and GPU memory (E2E hook). */
     regions: () => ({ regions: streamer.info(), memory: { ...renderer.info.memory } }),

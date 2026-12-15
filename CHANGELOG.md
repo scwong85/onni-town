@@ -3,6 +3,10 @@
 
 
 
+## 2026-12-15 — Smoother frames and a steadier bridge
+- **Performance:** streamed regions now load later (90 m, 70 m on phones; they were 150 m) and unload at 150 m; their decor is split into 64 m cells so far pieces are culled, and low clutter (flowers, shells, stones, tea bushes) no longer casts shadows or draws outlines. My new Chinatown tea bushes were the heaviest decor item (70k triangles); they are now a fifth of that. The dev hook gained `breakdown()` to see what the scene holds.
+- **Flicker:** the sun's shadow camera now snaps to its texel grid, so shadow edges (the stepping stones to the Island, bridges) stop shimmering as you move, and the camera near plane moved from 0.1 to 0.25 for steadier depth on thin, flat tops.
+
 ## 2026-12-15 — Free play Stamp store, region maps, Chinatown and Skerries dressing
 - **Free play evening:** a new **Stamp store** panel sells four Stamps a night (new stock each day) for coins: 50 common, 90 uncommon, 160 rare. A bought Stamp goes into the book like a pick (adds or upgrades), needs free pages, and counts for the collection.
 - **Maps:** Fog Point and Chinatown keep their own shape on the map instead of being squeezed into the town's square.
