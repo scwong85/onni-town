@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import stamps from '../src/data/stamps.json';
 import { DEFAULT_KEYMAP, setKeymap } from '../src/input/keymap';
-import { pickFollow } from '../src/ui/deliveries';
+import { nearestPickup, pickFollow } from '../src/ui/deliveries';
 import { controlRows, QUICK_ROWS, screenHtml, tipTargets, tutorialPages, tutorialTips } from '../src/ui/tutorial';
 
 /** Onboarding: the guide's content is data, its controls follow the bindings, and every claim names something real. */
@@ -89,5 +89,18 @@ describe('the Deliver-to card follows the nearest deliverable parcel', () => {
   });
   it('has nothing to follow when every recipient is a riddle', () => {
     expect(pickFollow([{ uid: 3, dist: 5, riddle: true }], null)).toBeNull();
+  });
+});
+
+describe('with empty hands the card points at the nearest parcel to collect', () => {
+  const parcel = (uid: number, x: number, over: Record<string, unknown> = {}) => ({ uid, defId: 'cake', recipientId: 'aino_baker', pos: { x, y: 0, z: 0 }, holder: null, holder2: null, pet: false, flying: false, delivered: false, ...over });
+  const at = { x: 0, z: 0 };
+  it('picks the nearest one nobody carries, skipping delivered, carried, bagged and flying parcels', () => {
+    const state = { parcels: [parcel(1, 40), parcel(2, 3, { holder: 1 }), parcel(3, 4, { delivered: true }), parcel(4, 5, { bag: true }), parcel(5, 6, { flying: true }), parcel(6, 12), parcel(7, 7, { cart: true })] } as never;
+    expect(nearestPickup(state, at)?.q.uid).toBe(6);
+    expect(nearestPickup(state, at)?.dist).toBe(12);
+  });
+  it('is null when nothing waits', () => {
+    expect(nearestPickup({ parcels: [parcel(1, 3, { holder: 0 })] } as never, at)).toBeNull();
   });
 });
