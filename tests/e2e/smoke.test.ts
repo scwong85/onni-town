@@ -1428,16 +1428,20 @@ describe('M15 streamed regions: the coast road to Fog Point', () => {
     // steps apart, so the town in view is the same (mail parcels spawning through the day add a few of their own).
     // Look at the far spot first: town decor seen for the first time there would otherwise upload its geometry
     // between the two counts (Graphics PR 10).
+    // Props are drawn only within 95 m of the player, so look at the spot of the "far" count (and the town) first.
     await teleport(page, -10, 1, -12);
+    await page.waitForTimeout(600);
+    await teleport(page, -30, 1, -100);
     await page.waitForTimeout(600);
     await teleport(page, -42, 1, -290);
     await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'loaded', undefined, { timeout: 20_000 });
     await page.waitForTimeout(400);
-    await teleport(page, -10, 1, -145); // 120 m from the village: still loaded (unload radius 150 m)
+    // On the coast road, so the courier stands on ground (off it, a fall to the canal would respawn them in town).
+    await teleport(page, -30, 1, -150); // 100+ m from the village: still loaded (unload radius 150 m)
     await page.waitForTimeout(800);
     const near = await regionsOf(page);
     expect(near.regions[0]).toMatchObject({ state: 'loaded' });
-    await teleport(page, -10, 1, -100); // 165 m: past the unload radius
+    await teleport(page, -30, 1, -100); // 150+ m: past the unload radius
     await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'silhouette', undefined, { timeout: 5000 });
     await page.waitForTimeout(600);
     const far = await regionsOf(page);
