@@ -1,7 +1,7 @@
 # Changelog
 
-
-
+## 2026-12-15 — Less lag in the air
+- **Performance:** looking over the town from the air drew about three times the calls of standing on the street (about 1,200 against 400), because every hedge, fence, stall and crate stack in town was in view and each was dozens of meshes with an outline apiece. Those props are now merged to one mesh per material and drawn only within 95 m. The dev hook gained `toggle()` and `shadows()` for finding what costs frames.
 
 ## 2026-12-15 — Smoother frames and a steadier bridge
 - **Performance:** streamed regions now load later (90 m, 70 m on phones; they were 150 m) and unload at 150 m; their decor is split into 64 m cells so far pieces are culled, and low clutter (flowers, shells, stones, tea bushes) no longer casts shadows or draws outlines. My new Chinatown tea bushes were the heaviest decor item (70k triangles); they are now a fifth of that. The dev hook gained `breakdown()` to see what the scene holds.

@@ -346,6 +346,45 @@ bool occluded(vec3 p) {
     }
   }
 
+  /**
+   * Merge a skinned model's meshes into one mesh per material (plus one outline hull each). A bush or a stall is a few
+   * dozen small meshes with a hull apiece, and every one is a draw call (twice with shadows); looking over the town from
+   * the air shows hundreds of them. The root keeps its place, so moving, hiding or rotating it works as before.
+   */
+  flatten(root: THREE.Object3D): void {
+    root.updateWorldMatrix(true, true);
+    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    const byMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    const old: THREE.Mesh[] = [];
+    root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || m.userData.hull) return;
+      old.push(m);
+      const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone());
+      for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+      g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+      const list = byMat.get(m.material as THREE.Material) ?? [];
+      list.push(g);
+      byMat.set(m.material as THREE.Material, list);
+    });
+    if (!old.length) return;
+    const casts = old.some((m) => m.castShadow);
+    for (const m of old) m.removeFromParent();
+    const outline = this.outlineMaterial(1);
+    for (const [mat, geos] of byMat) {
+      const geo = mergeGeometries(geos, false);
+      if (!geo) continue;
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = casts;
+      mesh.receiveShadow = true;
+      const hull = new THREE.Mesh(this.hull(geo), outline);
+      hull.castShadow = false;
+      hull.userData.hull = true;
+      mesh.add(hull);
+      root.add(mesh);
+    }
+  }
+
   private variantFor(name: string): THREE.MeshToonMaterial {
     const base = this.assets.baseColors.get(name)?.getHexString() ?? 'ffffff';
     return this.variant(`#${base}`, THREE.DoubleSide);

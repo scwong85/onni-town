@@ -21,6 +21,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
     if (!src) return null;
     const o = src.clone(true);
     kit.skin(o, {}, 1);
+    kit.flatten(o); // a few meshes per model, not a few dozen (draw calls)
     o.position.set(x, y, z);
     o.rotation.y = THREE.MathUtils.degToRad(rot);
     parent.add(o);
@@ -30,6 +31,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
   // M22: what Bruno can barge through, by breakable id: the town's crate stacks and stalls (drawn here, not baked
   // into the town, so a broken one can be hidden) and the day's market stalls and bridge barriers.
   const breakObjs = new Map<string, THREE.Object3D>();
+  const lastFocus = new THREE.Vector3(0, 0, 1e6);
   for (const p of town.props as { type: string; pos: number[]; rot: number; scale?: number }[]) {
     const kind = BREAKABLE_PROPS[p.type] ?? RAM_PROPS[p.type]; // M23c: fences and hedges for Juggernaut
     if (!kind) continue;
@@ -388,7 +390,9 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
 
     /** M22: hide what Bruno has broken (and show it again once it stands). */
     setBroken(ids: readonly string[]) {
-      for (const [id, o] of breakObjs) o.visible = !ids.includes(id);
+      // Also drawn only near the player: from the air every hedge and fence in town is in view, and each is a handful of
+      // draw calls (twice with shadows). Past 95 m they are specks.
+      for (const [id, o] of breakObjs) o.visible = !ids.includes(id) && o.position.distanceToSquared(lastFocus) < 95 * 95;
     },
 
     gull(from: { x: number; y: number; z: number }) {
@@ -399,6 +403,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
     },
 
     update(dt: number, time: number, focus: THREE.Vector3) {
+      lastFocus.copy(focus);
       const lh = places.get('lighthouse');
       const beam = lh?.after.getObjectByName('beam');
       if (beam && lh!.after.visible) beam.rotation.y = time * 0.6;

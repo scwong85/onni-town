@@ -324,6 +324,8 @@ async function boot() {
       session, input, fps: 0,
       renderInfo: () => renderer.stats(),
       breakdown: () => renderer.breakdown(),
+      toggle: (i: number, on: boolean) => renderer.toggle(i, on),
+      shadows: (on: boolean) => renderer.shadows(on),
       courierInfo: (id?: number) => renderer.courierInfo(id ?? session.localId),
       petInfo: () => renderer.petInfo(),
       decorInfo: () => renderer.decorInfo(),

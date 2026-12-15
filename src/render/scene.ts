@@ -452,18 +452,23 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     /** Dev: what the scene holds, by top-level group (visible meshes and their triangles), to find what costs the frame. */
     breakdown: () => scene.children.map((c, i) => {
       let meshes = 0, tris = 0, inst = 0;
+      const seen = new Set<string>();
       c.traverseVisible((o) => {
         const m = o as THREE.Mesh;
         if (!m.isMesh && !(o as THREE.Points).isPoints) return;
         meshes++;
+        if (seen.size < 4) seen.add(`${o.parent?.name || o.parent?.type}>${o.name || (o as THREE.Mesh).geometry?.type}`);
         const g = m.geometry as THREE.BufferGeometry | undefined;
         const n = (g?.index ? g.index.count : g?.attributes.position?.count ?? 0) / 3;
         const k = (m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1;
         if (k > 1) inst += k;
         tris += n * k;
       });
-      return { i, name: c.name || c.type, kids: c.children.length, meshes, tris: Math.round(tris), inst };
+      return { i, name: c.name || c.type, kids: c.children.length, meshes, tris: Math.round(tris), inst, sample: [...seen].join(' | ') };
     }).filter((r) => r.meshes > 0).sort((a, b) => b.tris - a.tris),
+    /** Dev: show or hide a top-level scene child (by the index `breakdown` reports), and shadows, to see what a frame costs. */
+    toggle: (i: number, on: boolean) => { const c = scene.children[i]; if (c) c.visible = on; },
+    shadows: (on: boolean) => { renderer.shadowMap.enabled = on; sun.castShadow = on; },
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries }),
     /** Streamed regions and GPU memory (E2E hook). */
     regions: () => ({ regions: streamer.info(), memory: { ...renderer.info.memory } }),
