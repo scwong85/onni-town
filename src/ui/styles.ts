@@ -88,6 +88,13 @@ button, input, select, textarea { font-family:inherit; }
 .asc-levels { display:flex; flex-wrap:wrap; gap:4px; align-items:center; } #asc-rules { font-size:13px; margin:6px 0; max-height:9em; overflow:auto; }
 #stamps .chip.shared { box-shadow:inset 0 0 0 2px #6fa8dc; } #stamps .syn { background:#ffd9a0; font-weight:600; }
 #toast { left:50%; top:12px; transform:translateX(-50%); background:var(--card); padding:8px 16px; border-radius:12px; z-index:13; opacity:0; transition:opacity .4s; pointer-events:none; max-width:min(420px,48vw); text-align:center; font-size:14px; }
+#district-banner { left:50%; top:24%; transform:translateX(-50%); z-index:12; pointer-events:none; opacity:0; transition:opacity .5s; font-size:32px; font-weight:800; letter-spacing:.04em; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.35), 0 0 14px rgba(0,0,0,.45); white-space:nowrap; }
+#district-banner.show { opacity:1; transition:opacity .15s; }
+#mail-areas { left:50%; top:34%; transform:translateX(-50%); z-index:12; pointer-events:none; opacity:0; transition:opacity .6s; background:var(--card); padding:8px 18px; border-radius:14px; text-align:center; max-width:min(440px,80vw); }
+#mail-areas.show { opacity:1; transition:opacity .2s; }
+#mail-areas .ma-top { display:block; font-size:12px; opacity:.7; }
+#mail-areas b { font-size:18px; }
+body.touch #district-banner { top:30%; font-size:22px; } body.touch #mail-areas { top:40%; padding:5px 12px; } body.touch #mail-areas b { font-size:14px; }
 #toast.show { opacity:1; } body.round #toast { top:48px; }
 #purse { right:12px; top:100px; font-size:15px; background:var(--card); border-radius:10px; padding:4px 10px; z-index:10; display:none; min-width:110px; }
 #deliveries { position:fixed; right:12px; top:150px; width:min(300px,34vw); background:var(--card); border-radius:12px; padding:6px 10px; z-index:9; font-family:var(--body); color:var(--ink); display:none; font-size:13px; pointer-events:none; box-shadow:0 4px 14px rgba(51,65,92,.18); }

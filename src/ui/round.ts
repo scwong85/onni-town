@@ -1,4 +1,5 @@
 import { getQuestDef } from '../sim/quests';
+import { districtLabel } from './places';
 import { bindingLabel, keyIs, rebinding } from '../input/keymap';
 import { sealSvg, stampSvg, styleNote, styleTag, subclassTerms } from './stampart';
 import { flyToBook } from './stampdetail';
@@ -67,8 +68,7 @@ export function turfBadge(c: DayCard | FestivalDef, courier: string, long = fals
   if (t === 'turf') return `<span class="turf-badge turf">★ ${who}'s turf${long ? ` <span class="muted">· tips ×${TURF.tipMul}</span>` : ''}</span>`;
   return `<span class="turf-badge tough">⚑ Tough for ${who}${long ? ` <span class="muted">· reward ×${TURF.toughReward}</span>` : ''}</span>`;
 }
-const DISTRICTS: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island', fogpoint: 'Fog Point', skerries: 'the Skerries', fell: 'Chinatown' };
-const districtName = (id: string) => DISTRICTS[id] ?? id;
+const districtName = districtLabel;
 
 // ---- Title -------------------------------------------------------------------------------------
 
