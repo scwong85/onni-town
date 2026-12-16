@@ -399,7 +399,7 @@ interface PlayerSave {
 }
 ```
 
-Every save carries a version (18 as of M25; the net protocol is at 27); `save/migrate.ts` upgrades old saves step by step. The block above shows the original v1 shape; later versions add rounds, ascension, album, trophies and more (see `src/save/types.ts`).
+Every save carries a version (21 as of M26; the net protocol is at 30); `save/migrate.ts` upgrades old saves step by step. The block above shows the original v1 shape; later versions add rounds, ascension, album, trophies and more (see `src/save/types.ts`).
 
 ## Milestones
 

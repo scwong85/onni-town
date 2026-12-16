@@ -4,6 +4,8 @@ import cosmeticData from '../data/cosmetics.json';
 import gearData from '../data/gear.json';
 import petData from '../data/pets.json';
 import shopData from '../data/shops.json';
+import scenarioData from '../data/scenarios.json';
+import type { ScenarioDef } from './scenario';
 
 export type ParcelTrait = 'fragile' | 'hot' | 'cold' | 'alive' | 'secret' | 'heavy' | 'urgent';
 export type ParcelSize = 'small' | 'medium' | 'large' | 'duo';
@@ -131,6 +133,10 @@ export function heartUnlocks(hearts: Readonly<Record<string, number>>): string[]
 }
 
 export const parcelDefs = parcelData as unknown as ParcelDef[];
+
+/** M26: scenario days (src/data/scenarios.json). */
+export const scenarioDefs = scenarioData.scenarios as unknown as ScenarioDef[];
+export const getScenarioDef = (id: string): ScenarioDef | undefined => scenarioDefs.find((d) => d.id === id);
 export const npcDefs = npcData as unknown as NpcDef[];
 
 /** Is this NPC / parcel in town, given the restored places? */

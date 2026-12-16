@@ -1,0 +1,20 @@
+{
+  "scenarios": [
+    {
+      "id": "gate_test",
+      "name": "Gate Test",
+      "blurb": "A fixed small manifest in the Harbour and Old Town, with one timed gate. For tests only.",
+      "test": true,
+      "focus": ["harbour", "oldtown"],
+      "count": [6, 6],
+      "jitter": 0.02,
+      "gates": [{ "id": "g1", "pos": [0, 1, 14], "size": [4, 2, 0.4], "hidden": true }],
+      "timeline": [
+        { "at": 0.3, "do": "gate", "id": "g1", "open": true },
+        { "at": 0.7, "do": "gate", "id": "g1", "open": false }
+      ],
+      "objective": { "kind": "quota", "ratings": [0.5, 0.75, 1] },
+      "pay": { "warmth": [0, 3, 6, 10], "coins": [0, 10, 20, 35] }
+    }
+  ]
+}

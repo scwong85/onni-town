@@ -95,6 +95,10 @@ button, input, select, textarea { font-family:inherit; }
 #mail-areas .ma-top { display:block; font-size:12px; opacity:.7; }
 #mail-areas b { font-size:18px; }
 body.touch #district-banner { top:30%; font-size:22px; } body.touch #mail-areas { top:40%; padding:5px 12px; } body.touch #mail-areas b { font-size:14px; }
+#scenario-bar { right:12px; top:10px; z-index:11; pointer-events:none; display:none; flex-direction:column; align-items:flex-end; gap:1px; background:var(--card); padding:4px 10px; border-radius:12px; font-size:11px; max-width:26vw; box-shadow:0 3px 12px rgba(51,65,92,.2); }
+#scenario-bar.show { display:flex; } #scenario-bar .sc-l1, #scenario-bar .sc-l2 { display:flex; align-items:center; gap:6px; white-space:nowrap; } #scenario-bar b { font-family:var(--display); font-weight:600; font-size:14px; } #scenario-bar .sc-count { font-weight:800; font-size:16px; } #scenario-bar .sc-next { opacity:.7; }
+#scenario-bar .sc-medal { padding:0 7px; border-radius:9px; font-weight:700; color:#fff; background:#a8693a; } #scenario-bar .sc-medal.r2 { background:#7d8a98; } #scenario-bar .sc-medal.r3 { background:#d19a00; }
+body.touch #scenario-bar { top:calc(8px + var(--st)); right:10px; padding:2px 7px; font-size:9px; } body.touch #scenario-bar b { font-size:10px; } body.touch #scenario-bar .sc-count { font-size:12px; }
 #toast.show { opacity:1; } body.round #toast { top:48px; }
 #purse { right:12px; top:100px; font-size:15px; background:var(--card); border-radius:10px; padding:4px 10px; z-index:10; display:none; min-width:110px; }
 #deliveries { position:fixed; right:12px; top:150px; width:min(300px,34vw); background:var(--card); border-radius:12px; padding:6px 10px; z-index:9; font-family:var(--body); color:var(--ink); display:none; font-size:13px; pointer-events:none; box-shadow:0 4px 14px rgba(51,65,92,.18); }

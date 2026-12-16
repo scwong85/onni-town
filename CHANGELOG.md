@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-16 — Scenario days S1: the engine
+- **A scenario is data:** `src/data/scenarios.json` (districts, manifest size, gates, a timeline with a little seeded jitter, an objective and its pay). `planDay` takes `scenario: <id>` and makes a finite manifest in the scenario's districts, with the mail stream off. Late mail and rank tests do not join the day. Couriers in the room add two orders each.
+- **Ratings:** the objective is `quota`: Bronze, Silver and Gold at set shares of the manifest. A rating pays extra Warmth and Coins, the same for everyone in the room (`scenarioOutcome`, counted in `dayOutcome`). In a round, Bronze or better counts as the day's target met; nothing ends the round.
+- **HUD and results:** a small objective card top right (orders, medal, "2 more for Silver"), and a results line with the orders delivered and the medal.
+- **Save v21, protocol 30:** the album keeps each scenario's best rating and play count (`album.scenarios`, migrated empty). Day plans can carry a scenario, so guests on the older protocol are turned away.
+- **Not in a player's way yet:** the only scenario is `gate_test` (a test, never offered). `?scenario=<id>` plays one in dev and e2e builds. Round cards and the free-play board come in S5; Tide Table is S2.
+
 ## 2026-12-16 — Scenario days S0: timed gates
 - **Spike, no content yet:** a scenario's timeline can open and shut gate colliders on a day (`src/sim/scenario.ts`). Gates use the channel Bruno's broken crates already use, so guests predict them with no protocol change, Bruno cannot barge them, and a gate waits to shut while someone stands in it. Tests run a 1-host, 1-guest day at 150 ms latency.
 

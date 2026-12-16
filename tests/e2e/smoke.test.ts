@@ -1592,7 +1592,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 20, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 21, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -2615,7 +2615,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(20);
+    expect(saved.version).toBe(21);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2747,7 +2747,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(20);
+    expect(s.version).toBe(21);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -2985,7 +2985,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(20);
+    expect(s.version).toBe(21);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });
@@ -3250,6 +3250,29 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     expect(o!.y).toBeLessThan(160);
     expect(c!.y + c!.height).toBeLessThanOrEqual(o!.y + 1); // the clock sits above the card, not under it
     await snap(page, '43-desktop-objective');
+    expect(errors).toEqual([]);
+  }, 60_000);
+});
+
+describe('M26 S1: a scenario day', () => {
+  it('shows the objective bar, keeps the mail stream off and rates the orders delivered', async () => {
+    const { page, errors } = await open(`${BASE}?seed=12&day=300&mode=endless&scenario=gate_test`);
+    await page.evaluate(() => localStorage.removeItem('onni.save'));
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.click('#draft [data-pick="0"]');
+    await page.waitForSelector('#scenario-bar.show', { timeout: 5000 });
+    expect(await page.textContent('#scenario-bar')).toMatch(/Gate Test.*0 \/ 6.*3 more for Bronze/);
+    expect(await page.evaluate(() => (window as any).__onni.view().plan.parcels.length)).toBe(6);
+    await page.evaluate(() => { const st = (window as any).__onni.world.state; st.parcels.slice(0, 3).forEach((q: any) => { q.delivered = true; }); });
+    await page.waitForFunction(() => /3 \/ 6.*Bronze.*2 more for Silver/.test(document.querySelector('#scenario-bar')?.textContent ?? ''), undefined, { timeout: 5000 });
+    await page.evaluate(() => { const st = (window as any).__onni.world.state; st.tick = Math.round(0.4 * 300 * 60); });
+    await page.waitForTimeout(1500);
+    // Nothing new arrives on a scenario day, even with the manifest half done.
+    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.parcels.length)).toBe(6);
+    await snap(page, '90-scenario-bar');
     expect(errors).toEqual([]);
   }, 60_000);
 });

@@ -16,6 +16,7 @@ import {
 } from './stamps';
 import { FAVOUR } from './favours';
 import { BLACK_SEAL, eventFor, getEvent, POCKETS, SNACK_PRICE, snackDefs, type EventId } from './surprises';
+import { scenarioOutcome, type ScenarioOutcome, type ScenarioPlan } from './scenario';
 
 export interface DayCard {
   id: string; name: string; blurb: string; weather: Weather; event: DayEvent; focus: string[];
@@ -166,7 +167,7 @@ export interface RunState {
   tipped?: number;
 }
 
-export interface DaySummary { day: number; card: string; warmth: number; target: number; met: boolean; goodwill: number; coins: number; broken: number; leftover: number; /** M21 */ favours?: number }
+export interface DaySummary { day: number; card: string; warmth: number; target: number; met: boolean; goodwill: number; coins: number; broken: number; leftover: number; /** M21 */ favours?: number; /** M26 */ scenario?: { id: string; name: string; rating: number; delivered: number; total: number } }
 
 const rngFor = (run: Pick<RunState, 'seed'>, ...xs: number[]) => mulberry32(hashSeed(run.seed, 0x40d, ...xs));
 
@@ -384,6 +385,8 @@ export interface DayOutcome {
   overdue?: number;
   /** M21: favours finished. */
   favours?: number;
+  /** M26: a scenario day's rating and pay (already counted in `warmth` and `coins`). */
+  scenario?: ScenarioOutcome;
 }
 
 /**
@@ -392,9 +395,11 @@ export interface DayOutcome {
  */
 export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'signature'>): DaySummary {
   const R = roundDay(run);
-  const met = o.warmth >= R.target;
+  // M26: Bronze or better on a scenario day counts as the day's target met (cozy: nothing ends the round).
+  const bronze = (o.scenario?.rating ?? 0) >= 1;
+  const met = o.warmth >= R.target || bronze;
   const delta = run.options.goodwill
-    ? goodwillChange({ warmth: o.warmth, target: R.target, broken: o.broken, leftover: o.overdue ?? 0, threeStars: o.threeStars, signature: perks?.signature, ascension: run.ascension })
+    ? goodwillChange({ warmth: bronze ? Math.max(o.warmth, R.target) : o.warmth, target: R.target, broken: o.broken, leftover: o.overdue ?? 0, threeStars: o.threeStars, signature: perks?.signature, ascension: run.ascension })
     : 0;
   run.goodwill = Math.max(0, Math.min(ROUND.goodwill + 10, run.goodwill + delta));
   const fest = run.day >= ROUND.days;
@@ -417,7 +422,8 @@ export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'sig
   if (k.midas && run.options.goodwill) run.goodwill = Math.min(ROUND.goodwill + 10, run.goodwill + Math.floor((o.tips ?? 0) / 40));
   const kept = run.promise === 'chain3' && (o.bestChain ?? 0) >= 3;
   delete run.promise;
-  const summary: DaySummary = { day: run.day, card: R.card, warmth: o.warmth, target: R.target, met, goodwill: delta, coins: o.coins + reward, broken: o.broken, leftover: o.overdue ?? 0, ...(o.favours ? { favours: o.favours } : {}) };
+  const summary: DaySummary = { day: run.day, card: R.card, warmth: o.warmth, target: R.target, met, goodwill: delta, coins: o.coins + reward, broken: o.broken, leftover: o.overdue ?? 0, ...(o.favours ? { favours: o.favours } : {}),
+    ...(o.scenario ? { scenario: { id: o.scenario.id, name: o.scenario.name, rating: o.scenario.rating, delivered: o.scenario.delivered, total: o.scenario.total } } : {}) };
   run.history.push(summary);
   if (run.options.goodwill && run.goodwill <= 0) run.ended = 'holiday';
   else if (fest) run.ended = (run.options.goodwill ? met : run.score >= ROUND.relaxedWin) ? 'won' : 'lost';
@@ -627,7 +633,9 @@ export const finalScore = (run: Pick<RunState, 'score' | 'ascension'>): number =
 export function dayOutcome(
   s: {
     deliveries: readonly { playerId: number; warmth: number; tip: number; stars: number; streak?: number; run?: number; juggle?: number; via?: string }[];
-    parcels: readonly { delivered: boolean; condition: number; defId: string; recipientId: string; surprise?: string; late?: boolean }[];
+    parcels: readonly { delivered: boolean; condition: number; defId: string; recipientId: string; surprise?: string; late?: boolean; uid?: number }[];
+    /** M26: a scenario day adds its rating's pay. */
+    plan?: { scenario?: ScenarioPlan };
     events: readonly { type: string; playerId?: number; coins?: number; status?: string; record?: unknown }[];
   },
   playerId = 0,
@@ -637,9 +645,12 @@ export function dayOutcome(
   const favours = s.events.filter((e) => e.type === 'quest' && e.status === 'done' && e.playerId === playerId && e.record).map((e) => e.record as { coins: number; warmth?: number });
   // Skipped offers (M17) and coins from happenings and treasure (M17b).
   const skips = s.events.filter((e) => (e.type === 'skip' || e.type === 'coins') && e.playerId === playerId).reduce((a, e) => a + (e.coins ?? 0), 0);
+  // M26: a scenario's rating pays every courier in the room the same (the objective is the team's).
+  const sc = s.plan?.scenario ? scenarioOutcome(s.plan.scenario, s.parcels.map((q, i) => ({ uid: q.uid ?? i, delivered: q.delivered }))) : undefined;
   return {
-    warmth: mine.reduce((a, d) => a + d.warmth, 0) + favours.reduce((a, f) => a + (f.warmth ?? 0), 0),
-    coins: mine.reduce((a, d) => a + d.tip, 0) + skips + favours.reduce((a, f) => a + f.coins, 0),
+    warmth: mine.reduce((a, d) => a + d.warmth, 0) + favours.reduce((a, f) => a + (f.warmth ?? 0), 0) + (sc?.bonusWarmth ?? 0),
+    coins: mine.reduce((a, d) => a + d.tip, 0) + skips + favours.reduce((a, f) => a + f.coins, 0) + (sc?.bonusCoins ?? 0),
+    ...(sc ? { scenario: sc } : {}),
     favours: favours.length,
     broken: s.parcels.filter((q) => q.condition <= 0).length,
     threeStars: mine.filter((d) => d.stars === 3).length,

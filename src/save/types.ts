@@ -17,15 +17,17 @@ export interface Album {
   events: string[];
   /** v14 (M24): round badges earned (badge id -> times). */
   badges: Record<string, number>;
+  /** v21 (M26): scenario days played: the best rating (1 Bronze to 3 Gold) and how many times. */
+  scenarios: Record<string, { best: number; played: number; first?: AlbumFirst }>;
 }
 
 /**
  * A courier's progress, kept in this browser (DESIGN.md "Saves"). Town restoration matters when this player hosts.
- * Save v6 (M17): rounds are the game. v7 (M17b): Snacks, events, treasure. v8 (M18): the run's pet pack and challenge day. v9 (M19a): combos found, the run's book pages. v10 (M19b): Stamp+ ids and the chain letter's promise; legendaries and badges unlocked by level. v11 (balancing): the Round log. v12 (M21): the album's favours and events, a parcel's first day, Festivals won. v13 (UX PR 5): outfits per courier and chosen pet coats. v14 (M24): Stamp seals (best level each Stamp won at) and the album's badge tally. v15 (A5): commissions done. v16 (A7): town trophies. v20 (F2): free play equips 8 Stamps of the collection (no pages). `meta`, `album` and `run` are new; rank, Warmth, Coins, gear, pets, quests
+ * Save v6 (M17): rounds are the game. v7 (M17b): Snacks, events, treasure. v8 (M18): the run's pet pack and challenge day. v9 (M19a): combos found, the run's book pages. v10 (M19b): Stamp+ ids and the chain letter's promise; legendaries and badges unlocked by level. v11 (balancing): the Round log. v12 (M21): the album's favours and events, a parcel's first day, Festivals won. v13 (UX PR 5): outfits per courier and chosen pet coats. v14 (M24): Stamp seals (best level each Stamp won at) and the album's badge tally. v15 (A5): commissions done. v16 (A7): town trophies. v20 (F2): free play equips 8 Stamps of the collection (no pages). v21 (M26): scenario ratings in the album. `meta`, `album` and `run` are new; rank, Warmth, Coins, gear, pets, quests
  * and the town's day stay for the endless day reached by URL (co-op links, fixed test days).
  */
 export interface PlayerSave {
-  version: 20;
+  version: 21;
   name: string;
   /** 1 Trainee, 2 Courier (glide), 3 Senior Courier (kick-sled), 4 Postmaster's Pick (double jump, wall kick), 5 Wind Rider (gale dash). */
   rank: number;
@@ -91,11 +93,11 @@ export interface RoundLogEntry {
 /** How many rounds the log keeps. */
 export const ROUND_LOG_MAX = 20;
 
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 export const SAVE_KEY = 'onni.save';
 
 export const freshSave = (name = 'Courier'): PlayerSave => ({
-  version: 20, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+  version: 21, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
   cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [], pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
-  meta: { postStamps: 0, stampsUnlocked: [], couriers: {}, combos: [], roundLog: [], stampSeals: {}, commissions: [], trophies: [] }, album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {} }, free: emptyFree(),
+  meta: { postStamps: 0, stampsUnlocked: [], couriers: {}, combos: [], roundLog: [], stampSeals: {}, commissions: [], trophies: [] }, album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {}, scenarios: {} }, free: emptyFree(),
 });

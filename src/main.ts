@@ -20,7 +20,7 @@ import { isPetKind, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
-import { getParcelDef, parcelDefs } from './sim/content';
+import { getParcelDef, getScenarioDef, parcelDefs } from './sim/content';
 import { dayFraction, isGoldenHour } from './sim/day';
 import { CARD_EVENTS, EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
@@ -61,6 +61,8 @@ const fixed = parcelIds.length > 0;
 const forceWeather = WEATHERS.find((w) => w === params.get('weather')) as Weather | undefined;
 const forceEvent = ([...EVENTS, ...CARD_EVENTS] as readonly string[]).includes(params.get('event') ?? '') ? (params.get('event') as DayEvent) : undefined;
 const e2e = Boolean(import.meta.env.VITE_E2E);
+/** M26: `?scenario=<id>` plays that scenario every day (dev and e2e builds only; players meet scenarios through cards, from S5). */
+const forceScenario = e2e || import.meta.env.DEV ? getScenarioDef(params.get('scenario') ?? '')?.id : undefined;
 const netKind = e2e ? params.get('net') : null;
 const latencyMs = e2e ? Number(params.get('lat')) || 0 : 0;
 const jitterMs = e2e ? Number(params.get('jit')) || 0 : 0;
@@ -139,6 +141,7 @@ async function boot() {
       pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petCap(p.profile.rank, p.profile.gear ?? [], p.profile.free?.couriers))
         .map((kind) => ({ owner: p.id, kind }))),
       trophies: save.meta.trophies,
+      ...(forceScenario ? { scenario: forceScenario } : {}),
     });
   };
   const forecastFor = (n: number) => {
@@ -562,7 +565,7 @@ async function boot() {
     saveRun(); // the dawn: leaving mid-day replays this day from here
     unlockAudio();
     hud.setPurse(r.coins);
-    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies }), roundLength);
+    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies, ...(forceScenario ? { scenario: forceScenario } : {}) }), roundLength);
     resetDay();
   };
   /** Sunset on a round day: settle the run, record the day, then results → shop (or the round's end). */
@@ -576,7 +579,7 @@ async function boot() {
     r.snacks = [...me.snacks]; // Snacks eaten today are gone
     const card = r.day >= ROUND.days ? r.festival : r.card;
     const sm = settleDay(r, dayOutcome(w, 0), me.perks);
-    const rec = applyRoundDay(save, w, { courier: r.courier, card, day: sm.day });
+    const rec = applyRoundDay(save, w, { courier: r.courier, card, day: sm.day, ...(sm.scenario ? { scenario: sm.scenario } : {}) });
     save = rec.save;
     if (!r.ended) { openShop(r, save.meta.stampsUnlocked); save = recordEventSeen(save, r); }
     saveRun();

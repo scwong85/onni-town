@@ -8,6 +8,7 @@ import { getNpcDef, getPetDef, reactionLines, shopDefs } from '../sim/content';
 import { dayFraction, isGoldenHour } from '../sim/day';
 import { districtAt, level } from '../sim/level';
 import { DistrictWatch, districtTitle, mailDistricts } from './places';
+import { RATING_NAMES, scenarioProgress } from '../sim/scenario';
 import type { GuideCtx } from './guideflow';
 import { resolvePick, slotsUsed } from '../sim/free';
 import { findInteraction, petTakes, recipientName } from '../sim/parcels';
@@ -106,6 +107,9 @@ export class Hud {
   /** Play test: the district you walk into (fades after about a second) and, at a day's start, where its mail waits. */
   private placeBanner = div('district-banner');
   private mailAreas = div('mail-areas');
+  /** M26: a scenario day's objective: orders delivered, the rating so far and what the next one needs. */
+  private scenarioBar = div('scenario-bar');
+  private scenarioHtml = '';
   private watch = new DistrictWatch();
   private placeUntil = 0;
   private mailUntil = 0;
@@ -207,6 +211,18 @@ export class Hud {
     this.notes.opts.mergeLow = touch;
     this.notes.push({ html: touch ? shortNote(html) : html, priority, ms: touch ? touchMs(ms, priority) : ms, ...(merge ? { merge } : {}) }, performance.now());
     this.pumpNotes();
+  }
+
+  /** M26: the objective bar on a scenario day (hidden on every other day). */
+  private scenario(state: ViewState, playing: boolean): void {
+    const sc = state.plan?.scenario;
+    if (!sc || !playing) { if (this.scenarioHtml) { this.scenarioHtml = ''; this.scenarioBar.innerHTML = ''; } this.scenarioBar.classList.remove('show'); return; }
+    const g = scenarioProgress(sc, state.parcels);
+    const medal = g.rating ? `<span class="sc-medal r${g.rating}">${RATING_NAMES[g.rating]}</span>` : '';
+    const next = g.toNext ? `<span class="sc-next">${g.toNext} more for ${RATING_NAMES[g.rating + 1]}</span>` : '<span class="sc-next">All delivered</span>';
+    const html = `<span class="sc-l1"><b>${sc.name ?? 'Scenario'}</b><span class="sc-count">${g.delivered} / ${g.total}</span></span><span class="sc-l2">${medal}${next}</span>`;
+    if (html !== this.scenarioHtml) { this.scenarioHtml = html; this.scenarioBar.innerHTML = html; }
+    this.scenarioBar.classList.add('show');
   }
 
   /** The district banner and the day's mail areas (both fade by themselves). */
@@ -384,6 +400,7 @@ export class Hud {
     const p = state.players.find((q) => q.id === localId);
     const playing = state.day.phase === 'playing';
     this.places(state, p, playing);
+    this.scenario(state, playing);
 
     // Purse (M12): saved Coins plus today's tips, and the chain you are on.
     const today = state.deliveries.reduce((a, d) => a + d.tip, 0) + state.quests.records.filter((r) => r.playerId === localId).reduce((a, r) => a + r.coins, 0);

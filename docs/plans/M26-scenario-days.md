@@ -1,6 +1,6 @@
 # M26: Scenario days (plan, for review)
 
-Status: S0 (the collider spike) built; everything else is plan only. **Decisions (2026-12-16): cozy (advisory plan, Bronze counts as met, nothing ends the round); Tide Table first; scenarios in both rounds and free play.** Written 2026-12-16 after reading `src/sim/{round,dayplan,world,physics,surprises}.ts`, `src/data/{daycards,surprises}.json`, `docs/plans/M24-climb-and-turf.md`, `docs/plans/C1-co-op-design.md` and the earlier "how to enrich" discussion (idea 5, scenario days, with idea 1, route planning, folded in).
+Status: S0 (the collider spike) and S1 (the engine) built; everything else is plan only. **Decisions (2026-12-16): cozy (advisory plan, Bronze counts as met, nothing ends the round); Tide Table first; scenarios in both rounds and free play.** Written 2026-12-16 after reading `src/sim/{round,dayplan,world,physics,surprises}.ts`, `src/data/{daycards,surprises}.json`, `docs/plans/M24-climb-and-turf.md`, `docs/plans/C1-co-op-design.md` and the earlier "how to enrich" discussion (idea 5, scenario days, with idea 1, route planning, folded in).
 
 ## 1. The idea in one paragraph
 
@@ -175,8 +175,21 @@ S0 is built and the spike passes. What it found:
 - **The channel already existed.** Bruno's broken boxes already travel host to guest in the snapshot's `broken` list and the guest's predictor already switches its own colliders (`Predictor.syncBroken`). A scenario gate rides the same path, so **no protocol or wire change** was needed: days without gates are byte-for-byte as before (a test checks `switchables(level)` equals `breakables(level)` there).
 - **What changed:** a `gate` field on `Box` (never breakable by Bruno), `switchId` and `switchables()` (the snapshot index list now covers breakables and gates), a pure `src/sim/scenario.ts` (`ScenarioPlan`, `dueEntries`, `scenarioBoxes`), `stepScenario` in the world step, and a `scenario` world event. `DayPlan.scenario` carries it to guests like any plan field.
 - **Behaviour verified (150 ms each way, 30 ms jitter, 1 host and 1 guest):** the gate holds both couriers until it opens at tick N; the guest's own physics switches the collider off; both walk through; after it shuts both are blocked from either side; a gate due to shut waits while a courier stands in it, and shuts when they leave.
-- **Left for S1:** a visible gate (render), the objective and ratings, `scenarios.json`, save v21 and protocol 30 (the new `scenario` snapshot state). S0 deliberately has no content.
+- **Left for S1 (now done, see 8b):** the objective and ratings, `scenarios.json`, save v21 and protocol 30. A visible gate is moved to S2, where the Tide Table draws water instead of a box.
 - **Note for the Tide Table:** a courier teleported inside a *solid* gate is pushed out by the physics, so timeline entries that close a gate on top of someone rely on the "wait until clear" rule, not on pushing them out.
+
+## 8b. S1 result (2026-12-16)
+
+S1 is built. What it does and where it differs from the sketch:
+
+- **`scenarios.json` and `planDay`:** `PlanOptions.scenario` picks a definition; the planner limits senders, recipients and spots to the scenario's `focus` districts (the same way a round's starter days do), builds the manifest with the ordinary `add` path (so sender slots, traits, far mail and urgent due times all work), and drops the stream. The manifest is the plan's first `total` parcels, so an objective counts uids below `total` and anything added later (a gold seal, a bottle) never counts. The timeline gets seeded jitter (`jitter`).
+- **Objective and rating (`scenarioProgress`, `scenarioOutcome`):** `quota` only. Ratings are shares of the manifest; pay is a table by rating. `dayOutcome` adds the pay to Warmth and Coins, so rounds, Goodwill, the Album and free play keep one accounting path. In a round, Bronze or better counts as met (`settleDay`); the Goodwill sum uses the target when Bronze is reached, so a scenario day never costs more than a missed ordinary day.
+- **Co-op:** the manifest grows by two orders per extra courier (the plan's `SCALING` 12/15/18 is a content-tuning matter for S2). The rating pays every courier the same: the objective is the room's.
+- **HUD, results, save, protocol:** objective card top right (`#scenario-bar`, hidden on other days), a results row, `album.scenarios` (best rating and plays, save v21, migration adds `{}`), protocol 30.
+- **How to see it:** `?scenario=gate_test` in a dev or e2e build, in free play or a round. Players do not meet scenarios until S5.
+- **Differences from the sketch:** no `planScenario` function (it is `buildScenario` plus the `planDay` branch); mail stream "off" is `stream` undefined and `mailTarget` 0; no `stepScenario` objective state (progress is derived from the parcels, so a guest needs nothing new on the wire beyond the plan).
+- **Tests:** `tests/m26-scenario-engine.test.ts` (planning, determinism, ratings, a round day with the bot, settleDay, the guest's plan, save migration and album) and one Playwright test for the HUD card.
+- **Left for S2:** the first real scenario (Tide Table) with flats and water, the visible tide and the bell, the plan-following versus nearest-first bot comparison, and solvability checks.
 
 ## 9. Questions for you
 

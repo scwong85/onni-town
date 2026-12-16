@@ -3,14 +3,14 @@ import kites from '../data/kites.json';
 import icefair from '../data/icefair.json';
 import type { CrowdDay } from './crowd';
 import { pickFavour, type FavourAsk } from './favours';
-import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
+import { getNpcDef, getParcelDef, getScenarioDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
 import { districtAt, regionAt, regionIce, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
 import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
 import { planSchedule, type Stop } from './routines';
 import { trophyBoxes, type Trophy } from './trophies';
-import { scenarioBoxes, type ScenarioPlan } from './scenario';
+import { buildScenario, scenarioBoxes, type ScenarioPlan } from './scenario';
 import { BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, planShift, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
@@ -226,6 +226,8 @@ export interface PlanOptions {
   trophies?: readonly Trophy[];
   /** F2: a free-play Festival day: its name, and the set of parcels it brings (weather and event come in the options above). */
   festival?: { id: string; name: string; onlyParcels?: readonly string[] };
+  /** M26: a scenario day (an id from scenarios.json): a finite manifest in place of the mail stream, with its gates and timeline. */
+  scenario?: string;
 }
 
 /** The first days of a round keep to two neighbouring districts, so a courier with few Stamps and skills is not sent across the whole map. */
@@ -281,7 +283,9 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const open = openDistricts(o.round ? MAX_RANK : o.teamRank ?? MAX_RANK, level, restored);
   const R = o.round && o.round.day <= EARLY_DAYS ? starterDay(o.round, open) : o.round;
   // Mail (recipients, senders, spots) stays inside the starter pair on the early days; `open` still says which districts the town has open.
-  const isOpen = (p: readonly number[]) => { const d = districtAt(p[0]!, p[2]!); return open.includes(d) && (!R?.limit || R.limit.includes(d)); };
+  // M26: a scenario keeps the whole day to its own districts.
+  const sdef = o.scenario ? getScenarioDef(o.scenario) : undefined;
+  const isOpen = (p: readonly number[]) => { const d = districtAt(p[0]!, p[2]!); return open.includes(d) && (!R?.limit || R.limit.includes(d)) && (!sdef || sdef.focus.includes(d)); };
   const shortcuts = (o.shortcuts ?? []).filter((id, i, a) => id in level.shortcuts && a.indexOf(id) === i);
   const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
   const reachable = (p: readonly number[]) => !R?.unreachable?.includes(districtAt(p[0]!, p[2]!));
@@ -328,7 +332,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   let si = 0, di = 0;
   const parcels: PlannedParcel[] = [];
   // Late mail comes back through the post office.
-  for (const late of (o.lateMail ?? []).slice(0, 4)) {
+  for (const late of sdef ? [] : (o.lateMail ?? []).slice(0, 4)) {
     if (!parcelDefs.some((d) => d.id === late.defId) || !npcs.some((n) => n.id === late.recipientId)) continue;
     const def = getParcelDef(late.defId);
     const s = late.recipientId === POST ? null : senderFor({ ...def, senders: [POST] });
@@ -336,7 +340,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     const spawn = s?.spawn ?? (duo ? duoSpots[di++ % duoSpots.length]! : spots[si++ % spots.length]!);
     parcels.push({ defId: late.defId, recipientId: late.recipientId, spawn, late: true, ...(s ? { senderId: s.id } : {}) });
   }
-  for (const id of o.rankTests ?? []) {
+  for (const id of sdef ? [] : o.rankTests ?? []) {
     const def = getParcelDef('rank_letter');
     const s = senderFor(def);
     const spawn: [number, number, number] = s?.spawn ?? [8 + id * 1.2, 0, -9];
@@ -377,8 +381,10 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     });
   };
   // A Festival's own set (`onlyParcels`) has a duo only if its list names one (the Lantern Festival's dragon head).
-  const duoCount = R ? (R.day >= 2 && duos.length && !R.onlyTrait ? 1 : 0) : festSet && !duos.length ? 0 : scale.duo;
-  const total = R ? R.dawn : scale.parcels;
+  const duoCount = sdef ? 0 : R ? (R.day >= 2 && duos.length && !R.onlyTrait ? 1 : 0) : festSet && !duos.length ? 0 : scale.duo;
+  // A scenario's manifest: a seeded count of single parcels, more with more couriers.
+  const manifest = sdef ? sdef.count[0] + Math.floor(mulberry32(hashSeed(o.seed, 0x5ce, 1))() * (sdef.count[1] - sdef.count[0] + 1)) + 2 * (players - 1) : 0;
+  const total = sdef ? manifest : R ? R.dawn : scale.parcels;
   const heavies = singles.filter((d) => d.traits.includes('heavy'));
   for (let i = 0; i < duoCount; i++) {
     if (o.noDuo && heavies.length) add(draw(heavies), () => spots[si++ % spots.length]!);
@@ -447,12 +453,13 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     pets: o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : [],
     open, shortcuts,
     schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
-    stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined, Boolean(o.noDuo)),
-    mailTarget: R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
+    stream: sdef ? undefined : planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined, Boolean(o.noDuo)),
+    mailTarget: sdef ? 0 : R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
     ...(R ? { round: { ...R, focus: [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
     ...(o.festival ? { festival: { id: o.festival.id, name: o.festival.name } } : {}),
     ...(surprises ? { surprises } : {}),
     ...(favour ? { favour } : {}),
+    ...(sdef ? { scenario: buildScenario(sdef, manifest, mulberry32(hashSeed(o.seed, 0x5ce, 2))) } : {}),
     ...(o.trophies?.length ? { trophies: o.trophies.map((t) => ({ ...t })) } : {}),
   };
 }
