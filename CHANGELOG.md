@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-16 — Scenario days plan
+- **Plan only:** `docs/plans/M26-scenario-days.md` proposes scenario days: a known manifest, a forecast of how the world changes (tide, gates, lights, crowds, a moving post office), a planning table before the clock starts, and objectives other than a Warmth target. Route planning is part of it. Nothing is built.
+
 ## 2026-12-16 — Co-op design research
 - **Plan only:** `docs/plans/C1-co-op-design.md` studies what co-op is today and proposes assists, a crew chain, give-and-take synergies for all five couriers and the custom free-play courier, Crew Stamps, team-shaped mail and quick-chat, with a build order and open questions. Nothing is built.
 
