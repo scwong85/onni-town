@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-16 — Co-op design research
+- **Plan only:** `docs/plans/C1-co-op-design.md` studies what co-op is today and proposes assists, a crew chain, give-and-take synergies for all five couriers and the custom free-play courier, Crew Stamps, team-shaped mail and quick-chat, with a build order and open questions. Nothing is built.
+
 ## 2026-12-15 — Carry-space hint
 - **Deliver-to card:** when you still have room to carry (empty hands, or space in the satchel or on a pet), a green pill under it shows how much room is left (one box per place to carry, filled when taken) and names the nearest mail waiting to be picked up.
 
