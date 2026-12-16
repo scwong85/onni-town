@@ -38,7 +38,7 @@ export function createPhysics(level: Level): PhysicsWorld {
       const c = world.createCollider(
         RAPIER.ColliderDesc.cuboid(b.size[0] / 2, b.size[1] / 2, b.size[2] / 2).setTranslation(...b.pos),
       );
-      if (b.breakable) breakables.set(b.breakable, c);
+      if (b.breakable ?? b.gate) breakables.set((b.breakable ?? b.gate)!, c);
     }
     world.step(); // populate the query pipeline
   };

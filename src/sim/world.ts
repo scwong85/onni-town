@@ -3,7 +3,7 @@ import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
 import { CLEAR_ENV, envFor, crowdDayOf, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIER_TIPS, tipTierOf, type DayPlan, type Env, type PlannedParcel } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
-import { BOUNDS, coldAt, districtAt, isBumpy, isSpray, level as baseLevel, ramOnly, VOID_Y, type Box, type Level } from './level';
+import { BOUNDS, coldAt, districtAt, isBumpy, isSpray, level as baseLevel, ramOnly, switchId, VOID_Y, type Box, type Level } from './level';
 import { watched } from './crowd';
 import { favourPay } from './favours';
 import { NO_ABOUT, offeredQuest, pickTalk, questOfferConvo, questThanksConvo, riddleTalk, talkAt } from './dialogue';
@@ -21,6 +21,7 @@ import {
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
 import { createPlayer, MOVEMENT, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
+import { dueEntries } from './scenario';
 import { hashSeed, stampDefs } from './stamps';
 import { inFreePool, landPick, resolvePick } from './free';
 import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
@@ -115,6 +116,8 @@ export type WorldEvent =
   /** Quest progress (M14): accepted, turned down, a step or spot done, a riddle solved, finished (with its reward). */
   | ({ tick: number; type: 'quest' } & QuestEvent)
   /** A round happening (M17b) began or ended (`playerId`: who found the postbox; `missed`: the gull's parcel went home). */
+  /** M26: a scenario's timeline changed the world (a gate opened or shut). */
+  | { tick: number; type: 'scenario'; id: string; do: 'gate'; open: boolean }
   | { tick: number; type: 'happening'; id: HappeningId; phase: 'warn' | 'start' | 'end'; playerId?: number; missed?: boolean }
   /** Coins outside deliveries (M17b): the gull's parcel, the mailbag letters, buried treasure. */
   | { tick: number; type: 'coins'; playerId: number; coins: number; why: 'heist' | 'letter' | 'letters' | 'treasure' | 'rescue' }
@@ -902,6 +905,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     }
   }
 
+  stepScenario(world);
   standAgain(world);
   world.physics.step(dt);
   s.tick += 1 + world.skip;
@@ -1324,12 +1328,34 @@ function endRam(world: World, p: PlayerState, now: TownNow): void {
   p.rammed = false;
 }
 
+/**
+ * Everything the host can switch off and on, in level order: Bruno's breakables and a scenario's gates. The snapshot's
+ * `broken` list indexes this, the same on every peer.
+ */
+export const switchables = (level: Level): Box[] => level.boxes.filter((b) => switchId(b) !== undefined);
+
+/**
+ * M26: a scenario's timeline. An entry due this tick opens a gate (a collider off, for good) or shuts it (it stands
+ * again as soon as nobody is inside it, the same rule as a mended crate). Gates cannot be barged: `smash` only looks
+ * at `breakable` boxes.
+ */
+function stepScenario(world: World): void {
+  const s = world.state, sc = s.plan.scenario;
+  if (!sc) return;
+  for (const e of dueEntries(sc.timeline, s.tick - 1, s.tick, TICK_RATE, s.day.dayLength)) {
+    if (e.do !== 'gate') continue;
+    if (e.open) { s.broken[e.id] = -1; world.physics.setBroken(e.id, true); }
+    else if (s.broken[e.id] !== undefined) s.broken[e.id] = s.tick; // standAgain shuts it once nobody is inside
+    s.events.push({ tick: s.tick, type: 'scenario', id: e.id, do: 'gate', open: e.open });
+  }
+}
+
 /** Broken things stand again when their time is up and nobody is inside them. */
 function standAgain(world: World): void {
   const s = world.state;
   for (const [id, at] of Object.entries(s.broken)) {
     if (at < 0 || s.tick < at) continue;
-    const b = world.level.boxes.find((q) => q.breakable === id);
+    const b = world.level.boxes.find((q) => switchId(q) === id);
     const blocked = b && s.players.some((q) => Math.abs(q.pos.x - b.pos[0]) < b.size[0] / 2 + CAPSULE_RADIUS && Math.abs(q.pos.z - b.pos[2]) < b.size[2] / 2 + CAPSULE_RADIUS
       && q.pos.y - CAPSULE_CENTER_Y < b.pos[1] + b.size[1] / 2);
     if (blocked) continue;
@@ -1672,7 +1698,8 @@ const PET_BODY = { radius: 0.3, height: 0.6 } as const;
 export function petBlocked(level: Level, x: number, z: number, y: number, step: number = PET.step, broken: Readonly<Record<string, number>> = {}): boolean {
   for (const b of level.boxes) {
     if (b.visual) continue;
-    if (b.breakable && broken[b.breakable] !== undefined) continue;
+    const sid = switchId(b);
+    if (sid && broken[sid] !== undefined) continue;
     if (Math.abs(x - b.pos[0]) >= b.size[0] / 2 + PET_BODY.radius || Math.abs(z - b.pos[2]) >= b.size[2] / 2 + PET_BODY.radius) continue;
     const top = b.pos[1] + b.size[1] / 2, bottom = b.pos[1] - b.size[1] / 2;
     if (top <= y + step) continue; // a step it can climb (or the ground under it)

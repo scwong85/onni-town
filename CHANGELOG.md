@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-16 — Scenario days S0: timed gates
+- **Spike, no content yet:** a scenario's timeline can open and shut gate colliders on a day (`src/sim/scenario.ts`). Gates use the channel Bruno's broken crates already use, so guests predict them with no protocol change, Bruno cannot barge them, and a gate waits to shut while someone stands in it. Tests run a 1-host, 1-guest day at 150 ms latency.
+
 ## 2026-12-16 — Where you are, and where the mail is
 - **District banner:** walking into a new district shows its name in the middle of the screen for about a second, then fades. It waits until you have stayed a moment, so running along a border does not flicker.
 - **Today's mail:** when a day starts running (after the morning card and any Stamp pick), a small card says which districts the day's mail waits in, busiest first, and fades after a few seconds.

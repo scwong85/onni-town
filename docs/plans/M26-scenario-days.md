@@ -1,6 +1,6 @@
 # M26: Scenario days (plan, for review)
 
-Status: plan only. Nothing here is built. **Decisions (2026-12-16): cozy (advisory plan, Bronze counts as met, nothing ends the round); Tide Table first; scenarios in both rounds and free play.** Written 2026-12-16 after reading `src/sim/{round,dayplan,world,physics,surprises}.ts`, `src/data/{daycards,surprises}.json`, `docs/plans/M24-climb-and-turf.md`, `docs/plans/C1-co-op-design.md` and the earlier "how to enrich" discussion (idea 5, scenario days, with idea 1, route planning, folded in).
+Status: S0 (the collider spike) built; everything else is plan only. **Decisions (2026-12-16): cozy (advisory plan, Bronze counts as met, nothing ends the round); Tide Table first; scenarios in both rounds and free play.** Written 2026-12-16 after reading `src/sim/{round,dayplan,world,physics,surprises}.ts`, `src/data/{daycards,surprises}.json`, `docs/plans/M24-climb-and-turf.md`, `docs/plans/C1-co-op-design.md` and the earlier "how to enrich" discussion (idea 5, scenario days, with idea 1, route planning, folded in).
 
 ## 1. The idea in one paragraph
 
@@ -167,6 +167,16 @@ Per CLAUDE.md, each step ends with tests and a deploy, and nothing new starts un
 - **Vitest:** timeline determinism per seed; objective evaluators and rating thresholds; manifest solvability (a search over trips); `scenarioOutcome` plus `dayOutcome` accounting; the `setBroken` toggle parity on host and guest; migration v20 to v21; sanitising of guest plan claims.
 - **Bots:** a plan-following bot and a nearest-first bot per scenario, run on 20 seeds; the gap is the acceptance test for "planning matters".
 - **Playwright:** start a scenario, the Sorting table opens, build a plan, run to the first timeline event, see the HUD change, finish and see the rating.
+
+## 8a. S0 result (2026-12-16)
+
+S0 is built and the spike passes. What it found:
+
+- **The channel already existed.** Bruno's broken boxes already travel host to guest in the snapshot's `broken` list and the guest's predictor already switches its own colliders (`Predictor.syncBroken`). A scenario gate rides the same path, so **no protocol or wire change** was needed: days without gates are byte-for-byte as before (a test checks `switchables(level)` equals `breakables(level)` there).
+- **What changed:** a `gate` field on `Box` (never breakable by Bruno), `switchId` and `switchables()` (the snapshot index list now covers breakables and gates), a pure `src/sim/scenario.ts` (`ScenarioPlan`, `dueEntries`, `scenarioBoxes`), `stepScenario` in the world step, and a `scenario` world event. `DayPlan.scenario` carries it to guests like any plan field.
+- **Behaviour verified (150 ms each way, 30 ms jitter, 1 host and 1 guest):** the gate holds both couriers until it opens at tick N; the guest's own physics switches the collider off; both walk through; after it shuts both are blocked from either side; a gate due to shut waits while a courier stands in it, and shuts when they leave.
+- **Left for S1:** a visible gate (render), the objective and ratings, `scenarios.json`, save v21 and protocol 30 (the new `scenario` snapshot state). S0 deliberately has no content.
+- **Note for the Tide Table:** a courier teleported inside a *solid* gate is pushed out by the physics, so timeline entries that close a gate on top of someone rely on the "wait until clear" rule, not on pushing them out.
 
 ## 9. Questions for you
 

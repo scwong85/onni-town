@@ -10,6 +10,7 @@ import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
 import { planSchedule, type Stop } from './routines';
 import { trophyBoxes, type Trophy } from './trophies';
+import { scenarioBoxes, type ScenarioPlan } from './scenario';
 import { BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, planShift, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
@@ -190,6 +191,8 @@ export interface DayPlan {
   round?: RoundDay;
   /** M21: today's favour on a round day (a quest id), and its pay multiplier from Hilda's letter. */
   favour?: { id: string; bonus?: number };
+  /** M26: a scenario day's gates and timeline (absent on ordinary days). */
+  scenario?: ScenarioPlan;
   /** A7: town trophies built so far (solid where they stand; the renderer draws them). */
   trophies?: Trophy[];
   /** Round days (M17b): today's happenings and the gold seal, if any (it arrives at `at`, a fraction of the day). */
@@ -511,7 +514,7 @@ export function fixedPlan(seed: number, ids: readonly string[], rng: () => numbe
   };
 }
 
-type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule' | 'round' | 'trophies'>>;
+type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule' | 'round' | 'trophies' | 'scenario'>>;
 
 /**
  * Extra colliders for the day: ice on the canal, festival stalls, bridge barriers, the walls of closed
@@ -534,6 +537,7 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   for (const id of plan.shortcuts ?? []) for (const b of level.shortcuts[id]?.boxes ?? []) out.push(b);
   for (const id of plan.restored ?? []) for (const b of level.projectBoxes[id] ?? []) out.push(b);
   out.push(...trophyBoxes(plan.trophies ?? []));
+  out.push(...scenarioBoxes(plan.scenario));
   if (plan.weather === 'snow') out.push({ pos: [0, -0.55, -29], size: [100, 0.5, 14], color: '#e8f4fb', mat: 'ice' });
   // R2: "the winter the ice was good": on a snow day the sea freezes between the Skerries and across the strait, so they can be walked to.
   if (plan.weather === 'snow') for (const z of regionIce(plan.open ?? [])) out.push({ pos: z.pos, size: z.size, color: '#e8f4fb', mat: 'ice' });

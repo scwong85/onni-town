@@ -4,12 +4,12 @@ import { townsfolkAt } from '../sim/routines';
 import { getParcelDef, type PetKind } from '../sim/content';
 import { envFor, levelFor, type DayPlan } from '../sim/dayplan';
 import type { InputFrame } from '../sim/input';
-import { level as baseLevel, type Level } from '../sim/level';
+import { level as baseLevel, switchId, type Level } from '../sim/level';
 import type { Scene } from '../sim/players';
 import { MAX_RANK, perksFor } from '../sim/stamps';
 import type { Vec3 } from '../sim/types';
 import type { ViewParcel, ViewPet, ViewPlayer, ViewState } from '../sim/view';
-import { breakables, type BondRecord, type DeliveryRecord, type WorldEvent } from '../sim/world';
+import { switchables, type BondRecord, type DeliveryRecord, type WorldEvent } from '../sim/world';
 import { SnapshotInterpolator } from './interpolation';
 import { Predictor } from './prediction';
 import {
@@ -197,8 +197,8 @@ export class GuestSession implements Session {
 
   /** M22: the snapshot's broken breakables, as ids in today's level. */
   private brokenIds(idx: readonly number[] | undefined): string[] {
-    const all = breakables(this.level);
-    return (idx ?? []).flatMap((i) => (all[i]?.breakable ? [all[i]!.breakable!] : []));
+    const all = switchables(this.level);
+    return (idx ?? []).flatMap((i) => (all[i] && switchId(all[i]!) ? [switchId(all[i]!)!] : []));
   }
 
   view(alpha: number): FrameView {
