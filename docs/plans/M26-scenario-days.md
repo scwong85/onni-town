@@ -234,3 +234,9 @@ Tide Table is built, with three differences from the sketch:
 - Built: `haul` and `relocate` in the scenario engine, six haul parcel defs, the `relocation_day` scenario, the haul counter and the relocation toast.
 - Deliberate simplification: the plan's "haul" objective is a quota over the whole manifest with the haul items counted and shown apart. Items are parcels, not a new entity, so carrying, cart, throwing and the Sorting table all work unchanged.
 - Gaps: untuned (no bot), simple box-built models for the haul items, no "needs two" rule beyond the existing duo parcels, and "senders move" covers only orders waiting with a sender.
+
+## 8g. Guest-side check before S5 (2026-12-17)
+
+`tests/m26-coop.test.ts` runs a host and one guest over the loopback transport (100 ms, jitter) on Blackout and Relocation Day with a two-courier plan. Results: the guest sees the same plan and the manifest for two (+2 orders); lamps going out reach the guest; a guest relights a lamp and it is lit for the host and the guest; the old office closing moves the waiting orders on the guest's screen too; a haul item the guest delivers counts toward the shared haul on both screens. All pass, so the engine needs no change for guests.
+
+Found while writing it: a haul item that is a two-person load cannot be delivered by one courier without the cart (the normal duo rule), so a partner or the cart is needed for the shelves and the counter. Still untested: two couriers carrying one duo haul item together on this day, and the Sorting table's behaviour for a guest (it reads only the shared plan, so it should work, but it has no test).
