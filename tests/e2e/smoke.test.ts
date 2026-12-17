@@ -3268,8 +3268,6 @@ describe('M26 S1: a scenario day', () => {
     await page.click('#start-day');
     await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
     await page.click('#draft [data-pick="0"]');
-    await page.waitForSelector('#sorting.show', { timeout: 5000 });
-    await page.click('#sorting .st-done');
     await page.waitForSelector('#scenario-bar.show', { timeout: 5000 });
     expect(await page.textContent('#scenario-bar')).toMatch(/Gate Test.*0 \/ 6.*3 more for Bronze/);
     expect(await page.evaluate(() => (window as any).__onni.view().plan.parcels.length)).toBe(6);
@@ -3291,8 +3289,6 @@ describe('M26 S1: a scenario day', () => {
     await page.click('#start-day');
     await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
     await page.click('#draft [data-pick="0"]');
-    await page.waitForSelector('#sorting.show', { timeout: 5000 });
-    await page.click('#sorting .st-done');
     await page.waitForSelector('#scenario-bar.show .sc-tide i', { timeout: 5000 });
     expect(await page.textContent('#scenario-bar')).toContain('Tide Table');
     const plan = await page.evaluate(() => (window as any).__onni.view().plan.scenario);
@@ -3319,6 +3315,11 @@ describe('M26 S1: a scenario day', () => {
     await page.click('#start-day');
     await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
     await page.click('#draft [data-pick="0"]');
+    // The table stays shut; a one-line briefing says what the day is. Open it from the bar.
+    await page.waitForSelector('#scenario-bar.show', { timeout: 5000 });
+    expect(await page.locator('#sorting.show').count()).toBe(0);
+    expect(await page.evaluate(() => document.body.innerText)).toContain('Tap the bar at the top to plan your trips');
+    await page.click('#scenario-bar');
     await page.waitForSelector('#sorting.show', { timeout: 5000 });
     const t0 = await page.evaluate(() => (window as any).__onni.world.state.tick);
     await page.waitForTimeout(500);
@@ -3348,8 +3349,6 @@ describe('M26 S1: a scenario day', () => {
     await page.click('#start-day');
     await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible', timeout: 8000 }).catch((e) => { throw new Error(`${e.message} :: ${JSON.stringify(errors)}`); });
     await page.click('#draft [data-pick="0"]');
-    await page.waitForSelector('#sorting.show', { timeout: 5000 });
-    await page.click('#sorting .st-done');
     await page.waitForSelector('#scenario-bar.show .sc-lamps', { timeout: 5000 });
     expect(await page.textContent('#scenario-bar .sc-lamps')).toContain('9 / 9');
     // Walk the clock through the three waves (jumping past an entry would skip it).
@@ -3376,8 +3375,6 @@ describe('M26 S1: a scenario day', () => {
     await page.click('#start-day');
     await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
     await page.click('#draft [data-pick="0"]');
-    await page.waitForSelector('#sorting.show', { timeout: 5000 });
-    await page.click('#sorting .st-done');
     await page.waitForSelector('#scenario-bar.show .sc-haul', { timeout: 5000 });
     expect(await page.textContent('#scenario-bar .sc-haul')).toMatch(/Moved 0 \/ \d+ · orders 0 \/ 4/);
     const at = await page.evaluate(() => (window as any).__onni.view().plan.scenario.timeline.find((e: any) => e.do === 'relocate').at);
@@ -3418,6 +3415,8 @@ describe('M26 S1: a scenario day', () => {
     await page.waitForSelector('#scenario-bar.show', { timeout: 5000 });
     expect(await page.textContent('#scenario-bar')).toContain('Tide Table');
     // M26 S5c: the Sorting table opens, and the plan it makes is the host's own (the same call a guest's plan goes through).
+    await page.waitForSelector('#scenario-bar.show', { timeout: 5000 });
+    await page.click('#scenario-bar');
     await page.waitForSelector('#sorting.show', { timeout: 5000 });
     await page.click('#sorting .st-suggest');
     const mine = await page.evaluate(() => (window as any).__onni.world.state.plans[0]);

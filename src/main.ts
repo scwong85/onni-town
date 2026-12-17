@@ -685,7 +685,7 @@ async function boot() {
     if (state.day.phase === 'playing' && roundScreen === null && deliveries.followed !== null) { tips.show('parcel'); tips.show('clock'); }
     if (draftWaiting) tips.show('draft');
     if (roundScreen === 'shop') tips.show('shop');
-    if (state.day.phase === 'playing' && roundScreen === null && !draftWaiting && !menuOpen()) sorting.autoOpen(state, session.localId);
+    if (state.day.phase === 'playing' && roundScreen === null && !draftWaiting && !menuOpen()) { const b = sorting.briefing(state); if (b) hud.toast(b, 7000, 'normal'); }
     sorting.refresh(state);
     lastState = state;
     deliveries.update(state, session.localId, renderer.project, window.innerWidth, window.innerHeight, input.lastDevice);

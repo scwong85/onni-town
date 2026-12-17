@@ -260,3 +260,7 @@ Plans live in `WorldState.plans` (player id to trips), set through `setPlan` (ho
 ## 8l. S7: loose ends (2026-12-17)
 
 Built: Blackout night look (`sky.setDark`, lamp pools in `dressing.ts`), pets as scouts (`canSee` takes scout positions), forecast follows the picked scenario, Album hint, a two-courier duo haul test. Still open: Warmth for the plan streak outside solo rounds, human tuning, phone layout, guest-side Sorting table.
+
+## 8m. Sorting table made optional (2026-12-17)
+
+Play testing: the table had no consequence and the planner's suggestion was near-optimal, so it only added a step. It no longer auto-opens; a toast briefs the day and the bar's Plan button opens it. If planning should matter, the lever is the scenarios (tighter windows, expiring orders), not the table.

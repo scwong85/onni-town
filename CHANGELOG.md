@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-17 — Scenario days: the Sorting table is optional
+
+- The table no longer opens by itself. A planning day starts with a one-line briefing (what it is, the order count, the tide window or what moves) and the objective bar has a "📋 Plan" button; open the table from there if you want it. Solo days still pause while it is open.
+- Why: in play testing "Suggest a plan" did the work and ignoring the table cost nothing, so it only got in the way. Making planning matter would be a change to the scenarios, not the table (see the plan doc).
+
 ## 2026-12-17 — Scenario days: play-test fixes (1)
 
 - Sorting table: the controller can now use it (D-pad moves between buttons, A presses, B puts it away). It explains itself at the top, and shows "On this plan: about N of M orders by sunset · Silver (2 more for Gold)" so a change to the plan shows its effect.

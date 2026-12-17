@@ -235,7 +235,7 @@ export class Hud {
     const streak = mine?.some((t) => t.length) && done.length ? planStreak({ trips: mine.map((t) => [...t]) }, done) : 0;
     const best = mine?.some((t) => t.length) && done.length ? bestPlanStreak({ trips: mine.map((t) => [...t]) }, done) : 0;
     const plan = best >= 2 ? `<span class="sc-plan" title="Deliveries in a row in the order you planned. 3 or more pays a little Warmth at sunset.">🧭 Plan ×${streak}${planBonus(best) ? ` · +${planBonus(best)} Warmth` : ''}</span>` : '';
-    const html = `<span class="sc-l1"><b>${sc.name ?? 'Scenario'}</b><span class="sc-count">${g.delivered} / ${g.total}</span></span><span class="sc-l2">${medal}${next}</span>${haul}${lit}${plan}${strip}`;
+    const html = `<span class="sc-l1"><b>${sc.name ?? 'Scenario'}</b><span class="sc-count">${g.delivered} / ${g.total}</span></span><span class="sc-l2">${medal}${next}<span class="sc-plan-btn" title="Open the Sorting table">📋 Plan</span></span>${haul}${lit}${plan}${strip}`;
     if (html !== this.scenarioHtml) { this.scenarioHtml = html; this.scenarioBar.innerHTML = html; }
     const now = this.scenarioBar.querySelector('.sc-now') as HTMLElement | null;
     if (now) now.style.left = `${Math.min(100, (state.tick / TICK_RATE / state.day.dayLength) * 100)}%`;

@@ -52,12 +52,18 @@ export class SortingTable {
 
   get isOpen(): boolean { return this.open; }
 
-  /** Open it once per scenario day, as the day begins. */
-  autoOpen(state: ViewState, localId: number): void {
-    const key = state.plan ? `${state.plan.seed}:${state.plan.dayNumber}` : '';
-    if (!state.plan?.scenario || !key || key === this.autoKey || state.day.phase !== 'playing') return;
+  /**
+   * Once per scenario day, as it begins: a one-line briefing to show as a toast (the table itself stays shut unless you open
+   * it from the objective bar). Null if this day has had its briefing, or is not a scenario day.
+   */
+  briefing(state: ViewState): string | null {
+    const sc = state.plan?.scenario, key = state.plan ? `${state.plan.seed}:${state.plan.dayNumber}` : '';
+    if (!sc || !key || key === this.autoKey || state.day.phase !== 'playing') return null;
     this.autoKey = key;
-    this.show(state, localId);
+    const len = state.day.dayLength, mmss = (f: number) => `${Math.floor((f * len) / 60)}:${String(Math.floor((f * len) % 60)).padStart(2, '0')}`;
+    const low = spansOf(sc.timeline, 'tide');
+    const hint = low.length ? `low water ${low.map(([a, b]) => `${mmss(a)}–${mmss(b)}`).join(', ')}` : sc.haul ? `${sc.haul} things to move to the new office` : sc.timeline.some((e) => e.do === 'gate' && e.label === 'lamp') ? 'the lamps will go out: relight them' : '';
+    return `🧭 <b>${sc.name ?? 'Planning day'}</b>: ${sc.total} orders${hint ? ` · ${hint}` : ''}. <span class="muted">Tap the bar at the top to plan your trips.</span>`;
   }
 
   show(state: ViewState, localId: number): void {
