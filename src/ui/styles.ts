@@ -573,6 +573,7 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span, body.r
 .badge-chip.locked { opacity:.45; } .milestone-line { font-size:12px; } .master-title { font-style:italic; color:var(--c, #c84); }
 .album-cell.locked { cursor:default; } .album-cell.locked svg { filter:grayscale(1) brightness(1.6) contrast(.4); opacity:.45; }
 .album-cell .blank-seal { width:56px; height:56px; border-radius:50%; border:3px dashed var(--line); }
+.album .sc-medal { padding:0 7px; border-radius:9px; font-weight:700; color:#fff; background:#a8693a; } .album .sc-medal.r2 { background:#7d8a98; } .album .sc-medal.r3 { background:#d19a00; }
 .album .tabs { display:flex; flex-wrap:wrap; gap:4px; margin:4px 0 10px; border-bottom:2px solid var(--line); padding-bottom:6px; justify-content:center; }
 .album .tab { font:600 13px var(--display); border:0; border-radius:8px; padding:6px 12px; background:#33415c12; color:var(--ink); cursor:pointer; min-height:34px; } .album .tab.on { background:var(--accent); color:#fff; }
 .album .album-count { text-align:center; } .album h4 { margin:8px 0 2px; }
@@ -588,6 +589,7 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span, body.r
 body.reduce-motion .parcel-shot { animation:none !important; }
 .album-grid.days { grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); } .album-cell.day { cursor:default; align-items:flex-start; text-align:left; background:var(--paper); border:2px solid var(--line); border-radius:10px; padding:6px 8px; }
 .album-cell.day.festival:not(.locked) { border-color:#e2a92c; } .album-cell.day.locked { opacity:.5; }
+.screen.full .album-grid.days.scenarios, .album-grid.days.scenarios { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); } .album-cell.scenario { gap:3px; } .screen.full .album-cell.scenario small, .album-cell.scenario small { display:block; font-size:12px; line-height:1.3; } .album-cell.scenario .muted { font-size:12px; }
 .album .story-chain ol, .album .giver ul { margin:2px 0 6px; padding-left:22px; } .album .chapter, .album .favour { margin:3px 0; } .album .chapter:not(.done), .album .favour:not(.done) { opacity:.6; }
 .album .favour .tick { display:inline-block; width:1em; } .album .letter-text { white-space:pre-line; font-style:italic; }
 .album-couriers { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }

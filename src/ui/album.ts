@@ -3,7 +3,7 @@ import { leave } from './feel';
 import { badgeChip, stampAlbumHtml } from './round';
 import { badgeDefs } from '../sim/badges';
 import { masterTitle, milestones } from '../sim/milestones';
-import { getCosmetic, getNpcDef, parcelDefs, type ParcelDef } from '../sim/content';
+import { getCosmetic, getNpcDef, parcelDefs, scenarioDefs, type ParcelDef } from '../sim/content';
 import { commissionDefs, commissionState, type CommissionDef } from '../sim/commissions';
 import { lettersArrived, lettersOf } from '../sim/letters';
 import { trophyDefs } from '../sim/trophies';
@@ -11,6 +11,7 @@ import { getLetter, questDefs, type QuestDef } from '../sim/quests';
 import { courierDefs, dayCards, festivalDefs } from '../sim/round';
 import { stylesOf } from '../sim/stamps';
 import { eventDefs } from '../sim/surprises';
+import { RATING_NAMES } from '../sim/scenario';
 import type { AlbumFirst, PlayerSave } from '../save/types';
 
 /**
@@ -18,8 +19,8 @@ import type { AlbumFirst, PlayerSave } from '../save/types';
  * Stamps (the Stamp album of graphics PR 9), Days, Couriers and (A5) the Commissions board. Anything not found yet is a silhouette or "???".
  * Plain DOM over the game, like `round.ts`.
  */
-export type AlbumTab = 'parcels' | 'favours' | 'stamps' | 'days' | 'couriers' | 'commissions';
-export const ALBUM_TABS: [AlbumTab, string][] = [['parcels', 'Parcels'], ['favours', 'Favours'], ['stamps', 'Stamps'], ['days', 'Days'], ['couriers', 'Couriers'], ['commissions', 'Commissions']];
+export type AlbumTab = 'parcels' | 'favours' | 'stamps' | 'days' | 'scenarios' | 'couriers' | 'commissions';
+export const ALBUM_TABS: [AlbumTab, string][] = [['parcels', 'Parcels'], ['favours', 'Favours'], ['stamps', 'Stamps'], ['days', 'Days'], ['scenarios', 'Scenarios'], ['couriers', 'Couriers'], ['commissions', 'Commissions']];
 
 export interface AlbumOptions {
   /** Parcel pictures: a strip of 8 turning views per parcel id (render/parcelshots.ts). Missing ones show an icon. */
@@ -100,6 +101,25 @@ function daysTab(save: PlayerSave): string {
     <div class="album-grid days">${eventDefs.map((e) => seen(a.events.includes(e.id), e.name, e.line ?? '', 'event')).join('')}</div>`;
 }
 
+/** M26 S5b: the planning days: what each is, your best medal and how often you have played it. */
+function scenariosTab(save: PlayerSave): string {
+  const list = scenarioDefs.filter((d) => !d.test);
+  const rec = save.album.scenarios ?? {};
+  const done = list.filter((d) => rec[d.id]).length;
+  const cells = list.map((d) => {
+    const r = rec[d.id];
+    if (!r) return `<div class="album-cell day scenario locked" data-nav tabindex="0" data-scenario="${d.id}"><b>???</b><small>Not played yet. Planning days turn up from A${d.minAscension ?? 0} in a round, as tomorrow's second card.</small></div>`;
+    const [b, sv, g] = d.objective.ratings.map((x) => `${Math.round(x * 100)}%`);
+    const medal = r.best ? `<span class="sc-medal r${r.best}">${RATING_NAMES[r.best]}</span>` : '<span class="muted">no medal yet</span>';
+    const seal = r.best >= 3 ? ' <span class="seal" title="A perfect plan">🏅 Perfect plan</span>' : '';
+    return `<div class="album-cell day scenario" data-nav tabindex="0" data-scenario="${d.id}"><b>🧭 ${esc(d.name)}</b><small>${esc(d.blurb)}</small>
+      <small>Best: ${medal}${seal} · played ${r.played}×</small><small class="muted">Bronze ${b} · Silver ${sv} · Gold ${g} of the manifest</small>${firstLine(r.first, 'First played')}</div>`;
+  }).join('');
+  return `<h3>Planning days <span class="muted" id="album-scenarios-count">${done} of ${list.length}</span></h3>
+    <p class="muted">A planning day gives you the day's orders and a timetable up front. Sort them at the table, then follow your plan. Bronze counts as the target met.</p>
+    <div class="album-grid days scenarios">${cells}</div>`;
+}
+
 /** A6: a courier's story letters: those arrived open in place; the rest say when they come. */
 function lettersHtml(courier: string, opened: number): string {
   const all = lettersOf(courier);
@@ -169,6 +189,7 @@ export function showAlbum(save: PlayerSave, onClose: () => void, o: AlbumOptions
       case 'favours': return favoursTab(save);
       case 'stamps': return stampAlbumHtml(save);
       case 'days': return daysTab(save);
+      case 'scenarios': return scenariosTab(save);
       case 'couriers': return couriersTab(save, o.portraits ?? {});
       case 'commissions': return commissionsTab(save);
     }

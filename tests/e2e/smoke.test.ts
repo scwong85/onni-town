@@ -3413,4 +3413,23 @@ describe('M26 S1: a scenario day', () => {
     expect(await page.textContent('#scenario-bar')).toContain('Tide Table');
     expect(errors).toEqual([]);
   }, 60_000);
+
+  it('The Album has a Scenarios page: played ones show the best medal and plays, the rest stay ???', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=25`);
+    await page.evaluate(() => {
+      const sv = (window as any).__onni.save();
+      sv.album.scenarios = { tide_table: { best: 3, played: 2, first: { courier: 'kai', round: 1, day: 2 } }, blackout: { best: 0, played: 1 } };
+      localStorage.setItem('onni.save', JSON.stringify(sv));
+    });
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#album-btn');
+    await page.click('#album [data-tab="scenarios"]');
+    expect(await page.textContent('#album-scenarios-count')).toContain('2 of 3');
+    expect(await page.textContent('#album [data-scenario="tide_table"]')).toMatch(/Tide Table.*Gold.*Perfect plan.*played 2×.*First played by Kai, round 1, day 2/s);
+    expect(await page.textContent('#album [data-scenario="blackout"]')).toMatch(/no medal yet.*played 1×/s);
+    expect(await page.textContent('#album [data-scenario="relocation_day"]')).toMatch(/\?\?\?.*Not played yet/s);
+    await snap(page, '162-album-scenarios');
+    expect(errors).toEqual([]);
+  }, 60_000);
 });

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-17 — Scenario days S5b: the Album page
+
+- New Album tab, Scenarios: each planning day you have played shows its blurb, best medal, plays, who first played it, and the Bronze/Silver/Gold goals. Gold earns a "Perfect plan" seal. Unplayed ones stay ??? with a hint on when they turn up.
+- Uses the existing `album.scenarios` record; no save change.
+- Test: Album Scenarios e2e.
+
 ## 2026-12-17 — Scenario days S5a: in rounds and in free play
 
 - Rounds: from Ascension 2, tomorrow's second card can be a scenario card (Tide Table, Blackout, Relocation Day) on days 2–4, about 45% of the time, seeded, never twice in a row. The Tomorrow dialog and the shop chip say it is a planning day; Bronze counts as the target met.

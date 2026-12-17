@@ -244,3 +244,7 @@ Found while writing it: a haul item that is a two-person load cannot be delivere
 ## 8h. S5a: rounds and free play (2026-12-17)
 
 Scenario cards live in `daycards.json` under `scenarioCards` (weather clear, no event, the scenario's focus, `hard: true`, reward 20). `cardChoices` swaps the second choice for one on days 2–4 when `minAscension` (2 for the three real scenarios) allows, using a seeded coin (`SCENARIO_ODDS` 0.45), never beside another scenario card. `roundPlanOptions` passes the scenario to `planDay`. Free play offers a scenario on the morning screen once `album.scenarios` has it. Bug found by the rounds e2e: `save/migrate.ts` dropped a run with a scenario card; fixed and unit-tested.
+
+## 8i. S5b: Album page (2026-12-17)
+
+A sixth Album tab, `scenarios`, reads `album.scenarios` (best, played, first). Gold shows the "Perfect plan" seal. Goals are printed from the scenario's `objective.ratings`. No save change.
