@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 — See-through walls on by default
+
+- See-through walls were already on for new players; a setting stored before that default could keep it off. It is now switched on once for everyone (Settings still turns it off, and it stays off after that).
+
 ## 2026-12-17 — Scenario days (M26) removed
 
 - Play testing found the scenario days (Tide Table, Blackout, Relocation Day), the Sorting table, plan streaks and the Album Scenarios tab were not working well enough, so all of it is taken out. The code is back to the state before M26 began (save v20, protocol 30). The District banner and today's-mail-areas changes stay.

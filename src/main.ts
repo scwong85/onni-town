@@ -161,6 +161,8 @@ async function boot() {
   const renderer = createRenderer(document.body, { assets, style: savedStyle, quality, maxPixelRatio: touch ? 1.5 : 2, mobile: touch });
   const input = new InputManager();
   const stored = loadSettings({ seeThrough: true, style: savedStyle, volume: 0.6, reduceMotion: false, sfx: 0.8, haptics: true });
+  // See-through walls default to on: once, turn it on for players whose stored setting predates the default.
+  if (!stored.seeDefault) { stored.seeThrough = true; stored.seeDefault = true; localStorage.setItem('onni.settings', JSON.stringify(stored)); }
   // The wardrobes' live courier (title and evening).
   try { setStage((cv, o) => renderer.turntable(cv, o)); } catch (err) { console.warn('turntable', err); }
   let roundScreen: 'title' | 'run' | 'shop' | null = roundMode ? 'title' : null;
