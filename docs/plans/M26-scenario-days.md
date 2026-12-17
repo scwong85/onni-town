@@ -252,3 +252,7 @@ A sixth Album tab, `scenarios`, reads `album.scenarios` (best, played, first). G
 ## 8j. S5c: shared plans and the plan streak (2026-12-17)
 
 Plans live in `WorldState.plans` (player id to trips), set through `setPlan` (host and solo use `submitPlan`, a guest sends `{t:'plan'}`), cleaned by `cleanTrips`, locked after that courier's first delivery, and re-broadcast as `{t:'plans'}`. Claims are advisory. `dayOutcome` adds `planBonus(bestPlanStreak)` to Warmth for the courier whose plan it was, so it pays only where scenario pay already pays (rounds). Protocol 31.
+
+## 8k. S6: balance check (2026-12-17)
+
+`tests/balance/scenarios.bal.ts` plays each scenario with the paced bot at three skills (see `docs/balance/scenarios.txt`). It cannot be blocked by a gate or the dark, so it bounds an unplanned courier from above. Result: Tide Table and Relocation Day spread across skill; Blackout is easy for the bot, which says nothing about a player who cannot see the doors. Left unchanged; needs human play.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-17 — Scenario days S6: balance check and guide
+
+- New balance run `tests/balance/scenarios.bal.ts` (paced bot, three skills, real sim) with results in `docs/balance/scenarios.txt`. HELP.md has a Planning days section, a cookbook entry and the Album tab.
+- Read-out (6 seeds, Ronja, A2): Tide Table spreads well across skills (strong mostly Silver/Gold, typical mostly Bronze, weak none). Relocation Day: strong all Gold, typical Silver, weak Bronze/Silver. Blackout: even the weak bot gets 83% of the manifest.
+- No numbers changed. The bot teleports, so gates and darkness cost it nothing: Blackout's real difficulty (the dark) is not measured, and Tide Table's timing and the haul's duo loads are only modelled. Ratings stay as they were until someone plays them.
+
 ## 2026-12-17 — Scenario days S5c: shared plans and the plan streak (protocol 31)
 
 - Co-op: each courier's Sorting-table plan is sent to the host and shared with the room. Orders a teammate has planned show their name in your table (you can still take them), and "Suggest a plan" avoids them.
