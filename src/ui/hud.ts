@@ -8,7 +8,7 @@ import { getNpcDef, getPetDef, reactionLines, shopDefs } from '../sim/content';
 import { dayFraction, isGoldenHour } from '../sim/day';
 import { districtAt, level } from '../sim/level';
 import { DistrictWatch, districtTitle, mailDistricts } from './places';
-import { RATING_NAMES, scenarioProgress } from '../sim/scenario';
+import { RATING_NAMES, scenarioProgress, spansOf } from '../sim/scenario';
 import type { GuideCtx } from './guideflow';
 import { resolvePick, slotsUsed } from '../sim/free';
 import { findInteraction, petTakes, recipientName } from '../sim/parcels';
@@ -25,7 +25,7 @@ import { TICK_RATE } from '../sim/constants';
 import { Button } from '../sim/input';
 import { bitCount, getQuestDef } from '../sim/quests';
 import { itemWord, riddleFor, type QuestMark } from './quests';
-import { chainAww, coinTick } from './audio';
+import { bell, chainAww, coinTick } from './audio';
 import { BOTTLE_STORIES, getHappening, getSnack, POCKETS } from '../sim/surprises';
 import { NotifyQueue, shortNote, touchMs, type Priority } from './notify';
 import { bindingLabel, keyLabel, keymap, onKeymap, type Action } from '../input/keymap';
@@ -216,12 +216,18 @@ export class Hud {
   /** M26: the objective bar on a scenario day (hidden on every other day). */
   private scenario(state: ViewState, playing: boolean): void {
     const sc = state.plan?.scenario;
+    document.body.classList.toggle('has-scenario', Boolean(sc && playing));
     if (!sc || !playing) { if (this.scenarioHtml) { this.scenarioHtml = ''; this.scenarioBar.innerHTML = ''; } this.scenarioBar.classList.remove('show'); return; }
     const g = scenarioProgress(sc, state.parcels);
     const medal = g.rating ? `<span class="sc-medal r${g.rating}">${RATING_NAMES[g.rating]}</span>` : '';
     const next = g.toNext ? `<span class="sc-next">${g.toNext} more for ${RATING_NAMES[g.rating + 1]}</span>` : '<span class="sc-next">All delivered</span>';
-    const html = `<span class="sc-l1"><b>${sc.name ?? 'Scenario'}</b><span class="sc-count">${g.delivered} / ${g.total}</span></span><span class="sc-l2">${medal}${next}</span>`;
+    // The forecast strip (M26 Tide Table): low water as a band along the day, and a mark for now.
+    const low = spansOf(sc.timeline, 'tide');
+    const strip = low.length ? `<span class="sc-tide" title="Low water: the flats are walkable">${low.map(([a, b]) => `<i style="left:${a * 100}%;width:${(b - a) * 100}%"></i>`).join('')}<u class="sc-now"></u></span>` : '';
+    const html = `<span class="sc-l1"><b>${sc.name ?? 'Scenario'}</b><span class="sc-count">${g.delivered} / ${g.total}</span></span><span class="sc-l2">${medal}${next}</span>${strip}`;
     if (html !== this.scenarioHtml) { this.scenarioHtml = html; this.scenarioBar.innerHTML = html; }
+    const now = this.scenarioBar.querySelector('.sc-now') as HTMLElement | null;
+    if (now) now.style.left = `${Math.min(100, (state.tick / TICK_RATE / state.day.dayLength) * 100)}%`;
     this.scenarioBar.classList.add('show');
   }
 
@@ -296,6 +302,11 @@ export class Hud {
     }
     if (e.type === 'spray' && e.playerId === localId) this.toast('🌊 Spray! The sea air wets a fragile parcel in your hands: keep it in the satchel.', 2400);
     if (e.type === 'jolt' && e.playerId === localId) this.toast('🪨 Bumpy cobbles! Running shakes a fragile parcel: walk.', 2200);
+    else if (e.type === 'scenario' && e.label === 'tide') {
+      // M26 Tide Table: the harbour bell at each turn, and a word about the flats (nothing at dawn: the day starts at high water).
+      if (e.do === 'warn') { bell(); this.toast(e.open ? '🔔 The tide is turning! <b>Get off the flats</b>: the water is coming in.' : '🔔 The tide is going out. <b>The flats will be walkable</b> in a moment.', 3600, 'critical'); }
+      else if (e.tick > 0) { bell(); this.toast(e.open ? 'High water: the flats are under again.' : '🌊 Low water! <b>The flats are open</b>: a short cut across the canal.', 3200, 'critical'); }
+    }
     else if (e.type === 'happening' && e.phase === 'warn') this.toast(`⛅ ${getHappening(e.id).warn ?? ''}`, 3600, 'critical');
     else if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
     else if (e.type === 'happening' && e.id === 'postbox' && e.playerId === localId) this.toast('📮 The lucky postbox! Your next Stamp offer is <b>all rares</b>.', 3200);

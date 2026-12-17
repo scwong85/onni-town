@@ -1,6 +1,6 @@
 # M26: Scenario days (plan, for review)
 
-Status: S0 (the collider spike) and S1 (the engine) built; everything else is plan only. **Decisions (2026-12-16): cozy (advisory plan, Bronze counts as met, nothing ends the round); Tide Table first; scenarios in both rounds and free play.** Written 2026-12-16 after reading `src/sim/{round,dayplan,world,physics,surprises}.ts`, `src/data/{daycards,surprises}.json`, `docs/plans/M24-climb-and-turf.md`, `docs/plans/C1-co-op-design.md` and the earlier "how to enrich" discussion (idea 5, scenario days, with idea 1, route planning, folded in).
+Status: S0 (the collider spike), S1 (the engine) and S2 (Tide Table) built; everything else is plan only. **Decisions (2026-12-16): cozy (advisory plan, Bronze counts as met, nothing ends the round); Tide Table first; scenarios in both rounds and free play.** Written 2026-12-16 after reading `src/sim/{round,dayplan,world,physics,surprises}.ts`, `src/data/{daycards,surprises}.json`, `docs/plans/M24-climb-and-turf.md`, `docs/plans/C1-co-op-design.md` and the earlier "how to enrich" discussion (idea 5, scenario days, with idea 1, route planning, folded in).
 
 ## 1. The idea in one paragraph
 
@@ -190,6 +190,16 @@ S1 is built. What it does and where it differs from the sketch:
 - **Differences from the sketch:** no `planScenario` function (it is `buildScenario` plus the `planDay` branch); mail stream "off" is `stream` undefined and `mailTarget` 0; no `stepScenario` objective state (progress is derived from the parcels, so a guest needs nothing new on the wire beyond the plan).
 - **Tests:** `tests/m26-scenario-engine.test.ts` (planning, determinism, ratings, a round day with the bot, settleDay, the guest's plan, save migration and album) and one Playwright test for the HUD card.
 - **Left for S2:** the first real scenario (Tide Table) with flats and water, the visible tide and the bell, the plan-following versus nearest-first bot comparison, and solvability checks.
+
+## 8c. S2 result (2026-12-17)
+
+Tide Table is built, with three differences from the sketch:
+
+- **The water is the canal, not the Island.** The Island is reached on foot; the only water between two districts is the canal between the Harbour and Old Town (one bridge, at x = -9). The flats are two mud causeways across it (x = 28 and x = -36) that stand at low water (28% to 55% of the day). East-bank orders save about 70 m by crossing at x = 28. The Island and lighthouse stay for later scenarios.
+- **The flats are inverted gates.** A flat is solid when its gate is shut; the timeline *opens* (removes) it at high water, starting at tick 0. So no new physics: the S0 channel carries it, and a courier caught out when it opens falls into the canal. Verified in the real physics (falls at high water, walks across at low).
+- **Planning, in a model.** There is no walking bot, so `src/sim/travel.ts` models trips (6.5 m/s, a 1.3 detour, 5 s a stop, a bridge or an open flat, waiting up to 40 s for the tide) and `tests/m26-tide.test.ts` compares a nearest-first courier with a beam-searching planner on 20 seeds. First try with 8 to 10 orders: both finished everything, so the tide changed time, not the result. At 14 to 17 orders the planner wins on 19 of 20 seeds (mean +1.75 orders of about 15) and never loses; every seed reaches Silver, 17 of 20 reach Gold (85%), nearest-first reaches Gold on 5. The count, the 5 s handover and the ratings were set against this model, so they need real play (S6).
+- **Also built:** a harbour bell and notes at each turn of the tide, the forecast strip on the objective card (`windowsOf` reads the timeline), the scenario's fixed clear weather, grouped timeline jitter.
+- **Not built:** a moving water level (the flats appearing is the cue), pets or Stamps in the model, NPC routines in travel times, Island or lighthouse mail, co-op scaling by `SCALING` (two extra orders a courier, as in S1).
 
 ## 9. Questions for you
 

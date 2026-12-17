@@ -273,8 +273,10 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   // makes a townsperson available everywhere. Their own random stream, so nothing else about the day shifts.
   const ferry = mulberry32(hashSeed(o.seed, 0xfe44));
   for (const n of npcDefs) if (n.visitor && !restored.includes(`visitor:${n.id}`) && ferry() < VISITOR_CHANCE) restored.push(`visitor:${n.id}`);
-  const weather = o.weather ?? pickWeighted(rng, WEATHERS, (w) => (w === 'clear' ? 4 : 2));
-  const event = o.event ?? EVENTS[Math.floor(rng() * EVENTS.length)]!;
+  // M26: a scenario that needs a fixed sky (the tide wants a clear day) says so.
+  const sdef = o.scenario ? getScenarioDef(o.scenario) : undefined;
+  const weather = (sdef?.weather as Weather | undefined) ?? o.weather ?? pickWeighted(rng, WEATHERS, (w) => (w === 'clear' ? 4 : 2));
+  const event = (sdef?.event as DayEvent | undefined) ?? o.event ?? EVENTS[Math.floor(rng() * EVENTS.length)]!;
   const angle = rng() * Math.PI * 2;
   // M24 Kite Hill: the kite festival's gale blows harder.
   const blow = 3.5 * (event === 'kites' ? KITES.windMul : 1);
@@ -284,7 +286,6 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const R = o.round && o.round.day <= EARLY_DAYS ? starterDay(o.round, open) : o.round;
   // Mail (recipients, senders, spots) stays inside the starter pair on the early days; `open` still says which districts the town has open.
   // M26: a scenario keeps the whole day to its own districts.
-  const sdef = o.scenario ? getScenarioDef(o.scenario) : undefined;
   const isOpen = (p: readonly number[]) => { const d = districtAt(p[0]!, p[2]!); return open.includes(d) && (!R?.limit || R.limit.includes(d)) && (!sdef || sdef.focus.includes(d)); };
   const shortcuts = (o.shortcuts ?? []).filter((id, i, a) => id in level.shortcuts && a.indexOf(id) === i);
   const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));

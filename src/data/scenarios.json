@@ -5,16 +5,183 @@
       "name": "Gate Test",
       "blurb": "A fixed small manifest in the Harbour and Old Town, with one timed gate. For tests only.",
       "test": true,
-      "focus": ["harbour", "oldtown"],
-      "count": [6, 6],
-      "jitter": 0.02,
-      "gates": [{ "id": "g1", "pos": [0, 1, 14], "size": [4, 2, 0.4], "hidden": true }],
-      "timeline": [
-        { "at": 0.3, "do": "gate", "id": "g1", "open": true },
-        { "at": 0.7, "do": "gate", "id": "g1", "open": false }
+      "focus": [
+        "harbour",
+        "oldtown"
       ],
-      "objective": { "kind": "quota", "ratings": [0.5, 0.75, 1] },
-      "pay": { "warmth": [0, 3, 6, 10], "coins": [0, 10, 20, 35] }
+      "count": [
+        6,
+        6
+      ],
+      "jitter": 0.02,
+      "gates": [
+        {
+          "id": "g1",
+          "pos": [
+            0,
+            1,
+            14
+          ],
+          "size": [
+            4,
+            2,
+            0.4
+          ],
+          "hidden": true
+        }
+      ],
+      "timeline": [
+        {
+          "at": 0.3,
+          "do": "gate",
+          "id": "g1",
+          "open": true
+        },
+        {
+          "at": 0.7,
+          "do": "gate",
+          "id": "g1",
+          "open": false
+        }
+      ],
+      "objective": {
+        "kind": "quota",
+        "ratings": [
+          0.5,
+          0.75,
+          1
+        ]
+      },
+      "pay": {
+        "warmth": [
+          0,
+          3,
+          6,
+          10
+        ],
+        "coins": [
+          0,
+          10,
+          20,
+          35
+        ]
+      }
+    },
+    {
+      "id": "tide_table",
+      "name": "Tide Table",
+      "blurb": "The canal drains at midday. For a while the mud is walkable, and the far bank is a short hop away.",
+      "focus": [
+        "harbour",
+        "oldtown"
+      ],
+      "count": [
+        14,
+        17
+      ],
+      "jitter": 0.02,
+      "gates": [
+        {
+          "id": "tide_e",
+          "pos": [
+            28,
+            -0.3,
+            -29
+          ],
+          "size": [
+            12,
+            0.5,
+            14
+          ],
+          "mat": "mud",
+          "hidden": false
+        },
+        {
+          "id": "tide_w",
+          "pos": [
+            -36,
+            -0.3,
+            -29
+          ],
+          "size": [
+            12,
+            0.5,
+            14
+          ],
+          "mat": "mud",
+          "hidden": false
+        }
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "do": "gate",
+          "id": "tide_e",
+          "open": true,
+          "label": "tide"
+        },
+        {
+          "at": 0,
+          "do": "gate",
+          "id": "tide_w",
+          "open": true,
+          "label": "tide"
+        },
+        {
+          "at": 0.28,
+          "do": "gate",
+          "id": "tide_e",
+          "open": false,
+          "label": "tide",
+          "warn": 0.04
+        },
+        {
+          "at": 0.28,
+          "do": "gate",
+          "id": "tide_w",
+          "open": false,
+          "label": "tide"
+        },
+        {
+          "at": 0.55,
+          "do": "gate",
+          "id": "tide_e",
+          "open": true,
+          "label": "tide",
+          "warn": 0.05
+        },
+        {
+          "at": 0.55,
+          "do": "gate",
+          "id": "tide_w",
+          "open": true,
+          "label": "tide"
+        }
+      ],
+      "objective": {
+        "kind": "quota",
+        "ratings": [
+          0.5,
+          0.7,
+          0.85
+        ]
+      },
+      "pay": {
+        "warmth": [
+          0,
+          4,
+          8,
+          14
+        ],
+        "coins": [
+          0,
+          15,
+          30,
+          50
+        ]
+      },
+      "weather": "clear",
+      "event": "none"
     }
   ]
 }

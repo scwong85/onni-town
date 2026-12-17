@@ -46,6 +46,8 @@ export const deliverJingle = (stars: number, streak = 0): void => {
   const notes = stars === 0 ? [294, 262] : [523.25, 659.25, 783.99].slice(0, Math.max(1, stars));
   notes.forEach((f, i) => tone(f * lift, i * 0.12, 0.4));
 };
+/** M26: the harbour bell at a turn of the tide (a low bell with two softer overtones). */
+export const bell = (): void => { tone(523.25, 0, 1.8, 0.09); tone(784, 0.01, 1.4, 0.05); tone(1318.5, 0.02, 1.0, 0.03); };
 export const sunsetTone = (): void => [523.25, 392, 329.63].forEach((f, i) => tone(f, i * 0.3, 1.4, 0.08));
 
 /** A frequency sweep (squeaks, meows, the chain's "aww"). */

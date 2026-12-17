@@ -3275,4 +3275,31 @@ describe('M26 S1: a scenario day', () => {
     await snap(page, '90-scenario-bar');
     expect(errors).toEqual([]);
   }, 60_000);
+
+  it('Tide Table: the forecast strip, the bell and the flats at low water', async () => {
+    const { page, errors } = await open(`${BASE}?seed=12&day=100&mode=endless&scenario=tide_table`);
+    await page.evaluate(() => localStorage.removeItem('onni.save'));
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.click('#draft [data-pick="0"]');
+    await page.waitForSelector('#scenario-bar.show .sc-tide i', { timeout: 5000 });
+    expect(await page.textContent('#scenario-bar')).toContain('Tide Table');
+    const plan = await page.evaluate(() => (window as any).__onni.view().plan.scenario);
+    const low = plan.timeline.find((e: any) => e.id === 'tide_e' && !e.open).at;
+    // High water: stand at the east flats and look at the canal.
+    await teleport(page, 28, 1.5, -21);
+    await page.waitForTimeout(600);
+    await snap(page, '91-tide-high');
+    // Just before low water the bell warns, then the flats open.
+    await page.evaluate((at) => { (window as any).__onni.world.state.tick = Math.round((at - 0.045) * 100 * 60); }, low);
+    await page.waitForFunction(() => /tide is going out/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 6000 });
+    await page.waitForFunction(() => /Low water/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 8000 });
+    await teleport(page, 28, 1.2, -29); // out on the flats
+    await page.waitForTimeout(900);
+    await snap(page, '92-tide-low');
+    expect(await page.evaluate(() => (window as any).__onni.world.state.broken.tide_e)).toBeUndefined();
+    expect(errors).toEqual([]);
+  }, 60_000);
 });

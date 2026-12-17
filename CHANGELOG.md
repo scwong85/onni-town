@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 — Scenario days S2: Tide Table
+- **The first real scenario:** the canal between the Harbour and Old Town drains at midday. Two mud flats (east and west) become walkable at low water, about 28% to 55% of the day, and sink again at high water. A courier on the flats when the tide comes in falls into the canal like anywhere else on the water. Mail stays in the Harbour and Old Town; 14 to 17 orders; Bronze, Silver and Gold at 50%, 70% and 85%. The day is clear with no event, so the canal is not frozen.
+- **What you see and hear:** the flats are drawn as mud causeways only while they stand; a harbour bell and a note warn a few seconds before each turn ("Get off the flats"); the objective card has a forecast strip, low water as a brown band along the day with a mark for now.
+- **Planning matters, in a model:** `src/sim/travel.ts` has rough travel times (bridge, flats, waiting for the tide) and a trip planner. On 20 seeds an ideal planning courier beats an ideal nearest-first courier on 19, never loses, and averages about 1.75 more orders; every seed reaches Silver and most reach Gold. These are model bots, not walking bots, and the numbers were tuned to the model.
+- **Engine bits:** a scenario can fix the weather and event; timeline entries written with the same time move together under the seeded jitter, and dawn never moves; entries can carry a `tide` label and a `warn` lead.
+- **Where to try it:** `?scenario=tide_table` in a dev or e2e build. Players still meet scenarios only from S5.
+
 ## 2026-12-16 — Scenario days S1: the engine
 - **A scenario is data:** `src/data/scenarios.json` (districts, manifest size, gates, a timeline with a little seeded jitter, an objective and its pay). `planDay` takes `scenario: <id>` and makes a finite manifest in the scenario's districts, with the mail stream off. Late mail and rank tests do not join the day. Couriers in the room add two orders each.
 - **Ratings:** the objective is `quota`: Bronze, Silver and Gold at set shares of the manifest. A rating pays extra Warmth and Coins, the same for everyone in the room (`scenarioOutcome`, counted in `dayOutcome`). In a round, Bronze or better counts as the day's target met; nothing ends the round.

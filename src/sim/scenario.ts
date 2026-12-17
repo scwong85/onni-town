@@ -14,7 +14,13 @@ export interface GateDef {
 }
 
 /** One dated change: at this fraction of the day (0 to 1), the gate opens or shuts. */
-export interface TimelineEntry { at: number; do: 'gate'; id: string; open: boolean }
+export interface TimelineEntry {
+  at: number; do: 'gate'; id: string; open: boolean;
+  /** What the change is, for the HUD, the bell and the forecast strip (`tide`: a gate that is open while the water is high). */
+  label?: 'tide';
+  /** Warn this much of the day before it happens (a bell and a toast). */
+  warn?: number;
+}
 
 /** What a scenario asks for. Only `quota` so far: deliver the manifest; each rating is the share of it that must arrive. */
 export interface Objective { kind: 'quota'; /** Bronze, Silver and Gold, as fractions of the manifest. */ ratings: [number, number, number] }
@@ -37,6 +43,8 @@ export interface ScenarioDef {
   /** Test scenarios are never offered to players. */
   test?: boolean;
   minAscension?: number;
+  /** The day's weather and event, when the scenario needs them fixed (the tide wants a clear day, not snow on the canal). */
+  weather?: 'clear' | 'rain' | 'fog' | 'gale' | 'snow'; event?: string;
   /** Districts the whole day stays in (senders, recipients, spots). */
   focus: string[];
   /** Orders in the manifest: a seeded count between the two (for one courier; co-op adds `SCALING`'s extra). */
@@ -51,7 +59,10 @@ export interface ScenarioDef {
 /** The scenario plan for a day: the definition's gates and timeline with seeded jitter, the manifest size and the rules. */
 export function buildScenario(def: ScenarioDef, total: number, rng: () => number): ScenarioPlan {
   const j = def.jitter ?? 0;
-  const timeline = def.timeline.map((e) => ({ ...e, at: Math.max(0, Math.min(0.97, Math.round((e.at + (rng() * 2 - 1) * j) * 1000) / 1000)) }));
+  // Entries written with the same `at` stay together (the two flats rise and fall as one), and dawn (0) never moves.
+  const shift = new Map<number, number>();
+  for (const at of [...new Set(def.timeline.map((e) => e.at))].sort((a, b) => a - b)) shift.set(at, at === 0 ? 0 : (rng() * 2 - 1) * j);
+  const timeline = def.timeline.map((e) => ({ ...e, at: Math.max(0, Math.min(0.97, Math.round((e.at + shift.get(e.at)!) * 1000) / 1000)) }));
   return {
     id: def.id, name: def.name, blurb: def.blurb, total,
     gates: def.gates.map((g) => ({ ...g, pos: [...g.pos], size: [...g.size] })), timeline,
@@ -101,4 +112,27 @@ export const scenarioBoxes = (sc: ScenarioPlan | undefined): Box[] =>
 export function dueEntries(timeline: readonly TimelineEntry[], fromTick: number, toTick: number, tickRate: number, dayLength: number): TimelineEntry[] {
   const tickOf = (e: TimelineEntry) => Math.ceil(e.at * dayLength * tickRate - 1e-9);
   return timeline.filter((e) => { const t = tickOf(e); return t > fromTick && t <= toTick; }).sort((a, b) => a.at - b.at);
+}
+
+/**
+ * A forecast span: the stretches of the day when a labelled gate is **shut** (solid). For the tide that is low water,
+ * when the flats are walkable. Uses the first gate that carries the label; pure, so the HUD, the Sorting table and the
+ * bots all read the same answer.
+ */
+export function spansOf(timeline: readonly TimelineEntry[], label: NonNullable<TimelineEntry['label']>): [number, number][] {
+  const mine = timeline.filter((e) => e.label === label).sort((a, b) => a.at - b.at);
+  const id = mine[0]?.id;
+  const out: [number, number][] = [];
+  let from: number | null = null;
+  for (const e of mine.filter((x) => x.id === id)) {
+    if (!e.open && from === null) from = e.at;
+    else if (e.open && from !== null) { out.push([from, e.at]); from = null; }
+  }
+  if (from !== null) out.push([from, 1]);
+  return out;
+}
+
+/** The warnings due when the day moves from `fromTick` (exclusive) to `toTick` (inclusive): entries with a `warn`, at their warning time. */
+export function dueWarnings(timeline: readonly TimelineEntry[], fromTick: number, toTick: number, tickRate: number, dayLength: number): TimelineEntry[] {
+  return dueEntries(timeline.filter((e) => e.warn).map((e) => ({ ...e, at: Math.max(0, e.at - e.warn!) })), fromTick, toTick, tickRate, dayLength);
 }

@@ -21,7 +21,7 @@ import {
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
 import { createPlayer, MOVEMENT, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
-import { dueEntries } from './scenario';
+import { dueEntries, dueWarnings } from './scenario';
 import { hashSeed, stampDefs } from './stamps';
 import { inFreePool, landPick, resolvePick } from './free';
 import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
@@ -117,7 +117,7 @@ export type WorldEvent =
   | ({ tick: number; type: 'quest' } & QuestEvent)
   /** A round happening (M17b) began or ended (`playerId`: who found the postbox; `missed`: the gull's parcel went home). */
   /** M26: a scenario's timeline changed the world (a gate opened or shut). */
-  | { tick: number; type: 'scenario'; id: string; do: 'gate'; open: boolean }
+  | { tick: number; type: 'scenario'; id: string; do: 'gate' | 'warn'; open: boolean; label?: string }
   | { tick: number; type: 'happening'; id: HappeningId; phase: 'warn' | 'start' | 'end'; playerId?: number; missed?: boolean }
   /** Coins outside deliveries (M17b): the gull's parcel, the mailbag letters, buried treasure. */
   | { tick: number; type: 'coins'; playerId: number; coins: number; why: 'heist' | 'letter' | 'letters' | 'treasure' | 'rescue' }
@@ -1346,7 +1346,10 @@ function stepScenario(world: World): void {
     if (e.do !== 'gate') continue;
     if (e.open) { s.broken[e.id] = -1; world.physics.setBroken(e.id, true); }
     else if (s.broken[e.id] !== undefined) s.broken[e.id] = s.tick; // standAgain shuts it once nobody is inside
-    s.events.push({ tick: s.tick, type: 'scenario', id: e.id, do: 'gate', open: e.open });
+    s.events.push({ tick: s.tick, type: 'scenario', id: e.id, do: 'gate', open: e.open, ...(e.label ? { label: e.label } : {}) });
+  }
+  for (const e of dueWarnings(sc.timeline, s.tick - 1, s.tick, TICK_RATE, s.day.dayLength)) {
+    s.events.push({ tick: s.tick, type: 'scenario', id: e.id, do: 'warn', open: e.open, ...(e.label ? { label: e.label } : {}) });
   }
 }
 

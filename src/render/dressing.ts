@@ -253,7 +253,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       root.remove(day);
       day = new THREE.Group();
       root.add(day);
-      for (const id of [...breakObjs.keys()]) if (id.startsWith('market:') || id.startsWith('lmarket:') || id.startsWith('bridge:')) breakObjs.delete(id);
+      for (const id of [...breakObjs.keys()]) if (id.startsWith('market:') || id.startsWith('lmarket:') || id.startsWith('bridge:') || id.startsWith('tide_')) breakObjs.delete(id);
       const restored = plan?.restored.includes('cafe') ?? false;
       boarded.visible = !restored;
       cafe.visible = restored;
@@ -280,6 +280,18 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
           ice.position.set(...b.pos);
           ice.receiveShadow = true;
           day.add(ice);
+        } else if (b.mat === 'mud' && b.gate) {
+          // M26 Tide Table: the flats, wet mud with a few pebbles, standing only while the water is low (the sim's gate is open at high water).
+          const flat = new THREE.Group();
+          const mud = new THREE.Mesh(new THREE.BoxGeometry(...b.size), kit.variant('#8b765a'));
+          mud.receiveShadow = true;
+          flat.add(mud);
+          const wet = new THREE.Mesh(new THREE.BoxGeometry(b.size[0] * 0.82, 0.02, b.size[2] * 0.9), kit.variant('#6f5d47'));
+          wet.position.y = b.size[1] / 2 + 0.01;
+          flat.add(wet);
+          flat.position.set(...b.pos);
+          day.add(flat);
+          breakObjs.set(b.gate, flat);
         } else if (b.mat) {
           // Heart shortcuts and the ferry pier.
           const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), kit.mat(b.mat));
