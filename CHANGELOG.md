@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-17 — Scenario days: play-test fixes (2)
+
+- Blackout is now a night: the sky and fog go to night for the whole day and the only light is the street lamps. Every street lamp the town already has (48) is a lamp you can relight; the extra lamp posts that overlapped the town's own are gone. A lit lamp lights its patch (a few real lights follow you to the nearest lit lamps); when a lamp goes out its area dims. Lamps go out in three waves and about a quarter never do.
+- Tide Table: the flats now read as mud (puddles), a pale shallows shows over each flat at high water, and four red-flagged poles mark where each flat is at either tide. The briefing says where to look.
+
 ## 2026-12-17 — Scenario days: the Sorting table is optional
 
 - The table no longer opens by itself. A planning day starts with a one-line briefing (what it is, the order count, the tide window or what moves) and the objective bar has a "📋 Plan" button; open the table from there if you want it. Solo days still pause while it is open.

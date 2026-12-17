@@ -6,6 +6,7 @@
  * channel as Bruno's broken boxes (the snapshot's `broken` list), so a guest's predicted colliders follow the host.
  */
 import type { Box } from './level';
+import town from '../data/town.json';
 
 /** A gate in the plan: a collider the timeline opens and closes. It starts shut. */
 export interface GateDef {
@@ -54,6 +55,8 @@ export interface ScenarioDef {
   /** Orders in the manifest: a seeded count between the two (for one courier; co-op adds `SCALING`'s extra). */
   count: [number, number];
   gates: GateDef[];
+  /** M26 Blackout: every street lamp in town is a lamp gate (lit at dawn; in waves they go out, a quarter never do). */
+  lamps?: 'town';
   /** M26 Relocation Day: what moves (parcel defs, taken from `from` to `to`), and the new office (`office`, usually `to`). */
   haul?: { defs: string[]; from: string; to: string };
   office?: string;
@@ -69,10 +72,24 @@ export function buildScenario(def: ScenarioDef, total: number, rng: () => number
   // Entries written with the same `at` stay together (the two flats rise and fall as one), and dawn (0) never moves.
   const shift = new Map<number, number>();
   for (const at of [...new Set(def.timeline.map((e) => e.at))].sort((a, b) => a - b)) shift.set(at, at === 0 ? 0 : (rng() * 2 - 1) * j);
-  const timeline = def.timeline.map((e) => ({ ...e, at: Math.max(0, Math.min(0.97, Math.round((e.at + shift.get(e.at)!) * 1000) / 1000)) }));
+  const gates = def.gates.map((g) => ({ ...g, pos: [...g.pos] as [number, number, number], size: [...g.size] as [number, number, number] }));
+  const entries = [...def.timeline];
+  if (def.lamps === 'town') {
+    const WAVES = [0.22, 0.42, 0.62];
+    const lamps = (town.props as { type: string; pos: number[] }[]).filter((p) => p.type === 'lamp');
+    lamps.forEach((p, i) => {
+      const id = `lamp_${i}`;
+      gates.push({ id, pos: [p.pos[0]!, p.pos[1]! + 0.01, p.pos[2]!], size: [0.3, 0.02, 0.3], lamp: true, hidden: true });
+      entries.push({ at: 0, do: 'gate', id, open: true, label: 'lamp' });
+      const r = rng();
+      if (r >= 0.25) entries.push({ at: WAVES[Math.min(2, Math.floor((r - 0.25) / 0.25))]!, do: 'gate', id, open: false, label: 'lamp' });
+    });
+    for (const at of WAVES) if (!shift.has(at)) shift.set(at, (rng() * 2 - 1) * j);
+  }
+  const timeline = entries.map((e) => ({ ...e, at: Math.max(0, Math.min(0.97, Math.round((e.at + (shift.get(e.at) ?? 0)) * 1000) / 1000)) }));
   return {
     id: def.id, name: def.name, blurb: def.blurb, total, ...(haul ? { haul } : {}), ...(def.office ? { office: def.office } : {}),
-    gates: def.gates.map((g) => ({ ...g, pos: [...g.pos], size: [...g.size] })), timeline,
+    gates, timeline,
     objective: { ...def.objective, ratings: [...def.objective.ratings] }, pay: { warmth: [...def.pay.warmth], coins: [...def.pay.coins] },
   };
 }

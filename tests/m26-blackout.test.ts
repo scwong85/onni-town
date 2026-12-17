@@ -16,10 +16,10 @@ const world = async (seed = 4) => {
 const toTick = (w: Awaited<ReturnType<typeof world>>['w'], frac: number) => { while (w.state.tick < frac * DAY * TICK_RATE) tickAs(w, 0); };
 
 describe('M26 S4: Blackout', () => {
-  it('stays in Old Town, with nine lamps, all lit at dawn', async () => {
+  it('stays in Old Town, with every street lamp in town as a gate, all lit at dawn', async () => {
     const { plan, w } = await world();
     const sc = plan.scenario!;
-    expect(sc.gates.filter((g) => g.lamp)).toHaveLength(9);
+    expect(sc.gates.filter((g) => g.lamp)).toHaveLength(48);
     expect(plan.parcels.slice(0, sc.total).every((q) => q.spawn[2]! < -40)).toBe(true);
     tickAs(w, 0);
     expect(lampsOf(sc, w.state.broken).every((l) => l.lit)).toBe(true);
@@ -28,18 +28,26 @@ describe('M26 S4: Blackout', () => {
   it('the lamps go out in three waves', async () => {
     const { plan, w } = await world();
     const sc = plan.scenario!;
+    const goes = new Set(sc.timeline.filter((e) => e.label === 'lamp' && !e.open).map((e) => e.id)).size;
+    expect(goes).toBeGreaterThan(20);
+    expect(goes).toBeLessThan(48); // some lamps never go out
     toTick(w, 0.3);
-    expect(darkLamps(sc, w.state.broken).length).toBe(3);
+    const a = darkLamps(sc, w.state.broken).length;
     toTick(w, 0.5);
-    expect(darkLamps(sc, w.state.broken).length).toBe(6);
+    const b = darkLamps(sc, w.state.broken).length;
     toTick(w, 0.7);
-    expect(darkLamps(sc, w.state.broken).length).toBe(9);
+    const c = darkLamps(sc, w.state.broken).length;
+    expect(a).toBeGreaterThan(0);
+    expect(b).toBeGreaterThan(a);
+    expect(c).toBeGreaterThan(b);
+    expect(c).toBe(goes);
   });
 
   it('Interact at a dark lamp lights it, and it stays lit until its next scheduled wave', async () => {
     const { plan, w } = await world();
     const sc = plan.scenario!;
     toTick(w, 0.7);
+    const out0 = darkLamps(sc, w.state.broken).length;
     const lamp = darkLamps(sc, w.state.broken)[0]!;
     teleportPlayer(w, 0, { x: lamp.x + 1, y: CAPSULE_CENTER_Y + 0.05, z: lamp.z });
     for (let i = 0; i < 5; i++) tickAs(w, 0);
@@ -48,14 +56,14 @@ describe('M26 S4: Blackout', () => {
     expect(darkLamps(sc, w.state.broken).some((l) => l.id === lamp.id)).toBe(false);
     expect(w.state.events.some((e) => e.type === 'scenario' && e.label === 'lamp' && e.id === lamp.id && e.open)).toBe(true);
     for (let i = 0; i < 3 * TICK_RATE; i++) tickAs(w, 0);
-    expect(darkLamps(sc, w.state.broken)).toHaveLength(8);
+    expect(darkLamps(sc, w.state.broken)).toHaveLength(out0 - 1);
   });
 
   it('light rules: far doors are hidden in the dark, near ones and lit ones are not', async () => {
     const { plan, w } = await world();
     const sc = plan.scenario!;
     toTick(w, 0.7);
-    const dark = lampsOf(sc, w.state.broken);
+    const dark = lampsOf(sc, w.state.broken).map((l) => ({ ...l, lit: false }));
     const me = { x: dark[0]!.x, z: dark[0]!.z };
     expect(isLit(dark, me.x, me.z)).toBe(false);
     expect(canSee(dark, me, { x: me.x + LIGHT.sight - 1, z: me.z })).toBe(true);
@@ -68,7 +76,7 @@ describe('M26 S4: Blackout', () => {
   it('a pet out ahead is a scout: what is near it can be seen even when it is far from you', async () => {
     const { plan, w } = await world();
     toTick(w, 0.7);
-    const dark = lampsOf(plan.scenario!, w.state.broken);
+    const dark = lampsOf(plan.scenario!, w.state.broken).map((l) => ({ ...l, lit: false }));
     const me = { x: dark[0]!.x, z: dark[0]!.z }, door = { x: me.x + LIGHT.sight + 8, z: me.z };
     expect(canSee(dark, me, door)).toBe(false);
     expect(canSee(dark, me, door, [{ x: door.x - 3, z: door.z }])).toBe(true);

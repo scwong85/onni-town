@@ -36,6 +36,9 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
   const litObjs = new Map<string, THREE.Object3D>();
   /** ... and a gold beam over each lamp that is OUT, so the ones you can relight stand apart from the town's own lamps. */
   const outObjs = new Map<string, THREE.Object3D>();
+  const haloObjs = new Map<string, THREE.Object3D>();
+  /** M26 Tide Table: the shallows over each flat, shown at high water only. */
+  const shallowObjs = new Map<string, THREE.Object3D>();
   const lastFocus = new THREE.Vector3(0, 0, 1e6);
   for (const p of town.props as { type: string; pos: number[]; rot: number; scale?: number }[]) {
     const kind = BREAKABLE_PROPS[p.type] ?? RAM_PROPS[p.type]; // M23c: fences and hedges for Juggernaut
@@ -259,7 +262,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       day = new THREE.Group();
       root.add(day);
       for (const id of [...breakObjs.keys()]) if (id.startsWith('market:') || id.startsWith('lmarket:') || id.startsWith('bridge:') || id.startsWith('tide_') || id.startsWith('lamp_')) breakObjs.delete(id);
-      litObjs.clear(); outObjs.clear();
+      litObjs.clear(); outObjs.clear(); haloObjs.clear(); shallowObjs.clear();
       const restored = plan?.restored.includes('cafe') ?? false;
       boarded.visible = !restored;
       cafe.visible = restored;
@@ -279,29 +282,24 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       if (!plan) return;
       // A7: the town trophies built so far.
       for (const t of plan.trophies ?? []) { const def = getTrophy(t.id); if (def) day.add(buildTrophy(kit, assets, def, t)); }
-      // M26 Blackout: a lamp post with a glowing bulb; a dark cap covers the bulb while the lamp is out (the sim's gate is open when lit).
+      // M26 Blackout: every street lamp in town is a gate. The town's own lamp posts stand there already (no extra post):
+      // a lit one gets a warm halo and a pool of light, one that is out gets a gold beam and ring.
+      const lampBox = assets.town.get('lamp');
+      const head = lampBox ? new THREE.Box3().setFromObject(lampBox).max.y - 0.45 : 3.0;
       for (const g of plan.scenario?.gates ?? []) {
         if (!g.lamp) continue;
-        const post = new THREE.Group();
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 3.4, 8), kit.variant('#3d3a46'));
-        pole.position.y = 1.7; pole.castShadow = true;
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffe08a' }));
-        bulb.position.y = 3.5;
-        post.add(pole, bulb);
-        post.position.set(g.pos[0], 0, g.pos[2]);
-        day.add(post);
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.31, 12, 8), kit.variant('#2b2833'));
-        cap.position.set(g.pos[0], 3.5, g.pos[2]);
-        day.add(cap);
-        breakObjs.set(g.id, cap);
+        const halo = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+        halo.position.set(g.pos[0], g.pos[1] + head, g.pos[2]);
+        day.add(halo);
+        haloObjs.set(g.id, halo);
         const pool = new THREE.Mesh(new THREE.CircleGeometry(LIGHT.radius * 0.45, 28), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
-        pool.rotation.x = -Math.PI / 2; pool.position.set(g.pos[0], 0.06, g.pos[2]);
+        pool.rotation.x = -Math.PI / 2; pool.position.set(g.pos[0], g.pos[1] + 0.05, g.pos[2]);
         day.add(pool);
         litObjs.set(g.id, pool);
         const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.9, 26, 14, 1, true), new THREE.MeshBasicMaterial({ color: '#ffc94a', transparent: true, opacity: 0.38, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide }));
-        beam.position.set(g.pos[0], 13, g.pos[2]);
+        beam.position.set(g.pos[0], g.pos[1] + 13, g.pos[2]);
         const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.5, 28), new THREE.MeshBasicMaterial({ color: '#ffc94a', transparent: true, opacity: 0.8, depthWrite: false, fog: false }));
-        ring.rotation.x = -Math.PI / 2; ring.position.set(g.pos[0], 0.08, g.pos[2]);
+        ring.rotation.x = -Math.PI / 2; ring.position.set(g.pos[0], g.pos[1] + 0.07, g.pos[2]);
         const marker = new THREE.Group(); marker.add(beam, ring);
         day.add(marker);
         outObjs.set(g.id, marker);
@@ -322,9 +320,31 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
           const wet = new THREE.Mesh(new THREE.BoxGeometry(b.size[0] * 0.82, 0.02, b.size[2] * 0.9), kit.variant('#6f5d47'));
           wet.position.y = b.size[1] / 2 + 0.01;
           flat.add(wet);
+          // Wet puddles so it reads as mud, not as a deck.
+          const puddleMat = new THREE.MeshBasicMaterial({ color: '#9fc9df', transparent: true, opacity: 0.6, depthWrite: false });
+          for (let k = 0; k < 7; k++) {
+            const pd = new THREE.Mesh(new THREE.CircleGeometry(0.7 + (k % 3) * 0.45, 14), puddleMat);
+            pd.rotation.x = -Math.PI / 2;
+            pd.position.set(((k * 37) % 9 - 4.5) * (b.size[0] / 10), b.size[1] / 2 + 0.03, ((k * 53) % 11 - 5.5) * (b.size[2] / 12));
+            flat.add(pd);
+          }
           flat.position.set(...b.pos);
           day.add(flat);
           breakObjs.set(b.gate, flat);
+          // High water: the same patch is a pale shallows just under the surface, so you can see where the flat will rise.
+          const shallow = new THREE.Mesh(new THREE.BoxGeometry(b.size[0], 0.04, b.size[2]), new THREE.MeshBasicMaterial({ color: '#bfe8f2', transparent: true, opacity: 0.45, depthWrite: false }));
+          shallow.position.set(b.pos[0], -0.36, b.pos[2]);
+          day.add(shallow);
+          shallowObjs.set(b.gate, shallow);
+          // Tide poles at the corners with a flag, always standing, so the flats can be found at either tide.
+          const poleMat = kit.variant('#f4ecd8'), flagMat = new THREE.MeshBasicMaterial({ color: '#e8564a', side: THREE.DoubleSide });
+          for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.6, 6), poleMat);
+            pole.position.set(b.pos[0] + sx * (b.size[0] / 2 - 0.3), 0.9, b.pos[2] + sz * (b.size[2] / 2 - 0.3));
+            const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.45), flagMat);
+            flag.position.set(pole.position.x + 0.38, 1.9, pole.position.z);
+            day.add(pole, flag);
+          }
         } else if (b.mat) {
           // Heart shortcuts and the ferry pier.
           const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), kit.mat(b.mat));
@@ -439,6 +459,8 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       // draw calls (twice with shadows). Past 95 m they are specks.
       for (const [id, o] of breakObjs) o.visible = !ids.includes(id) && o.position.distanceToSquared(lastFocus) < 95 * 95;
       for (const [id, o] of litObjs) o.visible = ids.includes(id);
+      for (const [id, o] of haloObjs) o.visible = ids.includes(id);
+      for (const [id, o] of shallowObjs) o.visible = !ids.includes(id);
       for (const [id, o] of outObjs) o.visible = !ids.includes(id);
     },
 

@@ -5,7 +5,7 @@ import { createTurntable } from './turntable';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
-import { lampsOf } from '../sim/light';
+import { lampsOf, LIGHT } from '../sim/light';
 import { openStops, braced, HANDOVER_RADIUS, letterboxOf, stackedBy, SWAY, perksOf, throwAim, throwRule, throwVelocity, type WorldEvent } from '../sim/world';
 import { THROW } from '../sim/flight';
 import { createDressing } from './dressing';
@@ -116,6 +116,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   scene.add(hemi, sun, sun.target);
   const sky = createSky(scene, hemi, sun, style);
   let darkK = 0;
+  // M26 Blackout: it is night, and the lamps are the only light. A few real point lights follow the player to the nearest lit lamps.
+  const lampLights = Array.from({ length: 4 }, () => { const l = new THREE.PointLight('#ffcf80', 0, LIGHT.radius * 1.3, 1.4); l.visible = false; scene.add(l); return l; });
   const town = buildTown(scene, kit, opts.assets, { shadows: high });
   const streamer = new RegionStreamer(scene, kit, opts.assets, { shadows: high, mobile: opts.mobile });
   const decor = createDecor(scene, kit, opts.assets, { shadows: high });
@@ -572,12 +574,19 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const mp = positions[me] ?? state.players[me]?.pos;
       if (mp) focus.set(mp.x, mp.y, mp.z);
       const restored = state.plan?.restored ?? [];
-      // M26 Blackout: the town dims as its lamps go out (and comes back as they are relit).
+      // M26 Blackout: night all day; each lit lamp lights its own patch (the nearest few, as real lights) and a lamp that goes out dims it.
       const lampsNow = lampsOf(state.plan?.scenario, state.broken ?? []);
-      const darkTarget = lampsNow.length ? lampsNow.filter((l) => !l.lit).length / lampsNow.length : 0;
-      darkK += (darkTarget - darkK) * Math.min(1, dt * 1.5);
+      const blackout = lampsNow.length > 0;
+      darkK += ((blackout ? 0.85 : 0) - darkK) * Math.min(1, dt * 1.5);
       sky.setDark(darkK);
-      const glow = sky.update(forcedTod ?? dayFraction(state.tick, state.day.dayLength), focus, follow.camera, dt);
+      const nearLit = blackout ? lampsNow.filter((l) => l.lit).sort((a, b) => Math.hypot(a.x - focus.x, a.z - focus.z) - Math.hypot(b.x - focus.x, b.z - focus.z)) : [];
+      lampLights.forEach((l, i) => {
+        const lamp = nearLit[i];
+        l.visible = blackout;
+        if (lamp) l.position.set(lamp.x, lamp.y + 3.2, lamp.z);
+        l.intensity += ((lamp ? 70 : 0) - l.intensity) * Math.min(1, dt * 4);
+      });
+      const glow = sky.update(forcedTod ?? (blackout ? 0.97 : dayFraction(state.tick, state.day.dayLength)), focus, follow.camera, dt);
       kit.setGlow(glow);
       kit.occ.uCam.value.copy(follow.camera.position);
       kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
@@ -607,7 +616,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         }
         for (const [key, m] of strips) if (!live.has(key)) { scene.remove(m); strips.delete(key); }
       }
-      decor.update(glow, (id) => streamer.built(id));
+      decor.update(glow, (id) => streamer.built(id), darkK > 0.05);
       for (const v of petViews.values()) v.group.visible = false;
       sniff.visible = false;
       for (const pet of state.pets ?? []) {

@@ -62,7 +62,7 @@ export class SortingTable {
     this.autoKey = key;
     const len = state.day.dayLength, mmss = (f: number) => `${Math.floor((f * len) / 60)}:${String(Math.floor((f * len) % 60)).padStart(2, '0')}`;
     const low = spansOf(sc.timeline, 'tide');
-    const hint = low.length ? `low water ${low.map(([a, b]) => `${mmss(a)}–${mmss(b)}`).join(', ')}` : sc.haul ? `${sc.haul} things to move to the new office` : sc.timeline.some((e) => e.do === 'gate' && e.label === 'lamp') ? 'the lamps will go out: relight them' : '';
+    const hint = low.length ? `low water ${low.map(([a, b]) => `${mmss(a)}–${mmss(b)}`).join(', ')}: mud flats rise in the canal (red flags mark them) and the far bank is a short hop away` : sc.haul ? `${sc.haul} things to move to the new office` : sc.timeline.some((e) => e.do === 'gate' && e.label === 'lamp') ? 'night has fallen and the street lamps are the only light: relight the ones that go out (gold beam)' : '';
     return `🧭 <b>${sc.name ?? 'Planning day'}</b>: ${sc.total} orders${hint ? ` · ${hint}` : ''}. <span class="muted">Tap the bar at the top to plan your trips.</span>`;
   }
 

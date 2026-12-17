@@ -26,18 +26,19 @@ describe('M26 S5 prep: a guest on a scenario day', () => {
     const solo = planDay({ seed: 7, players: 1, scenario: 'blackout' });
     expect(plan.scenario!.total).toBe(solo.scenario!.total! + 2);
     expect(guest().plan!.scenario!.total).toBe(plan.scenario!.total);
-    expect(guest().plan!.scenario!.gates.filter((g) => g.lamp)).toHaveLength(9);
+    expect(guest().plan!.scenario!.gates.filter((g) => g.lamp)).toHaveLength(48);
   });
 
   it('Blackout: the lamps going out reach the guest, and the guest can relight one for everybody', async () => {
     const { rig, plan, world, guest } = await room('blackout');
     const sc = plan.scenario!;
     const lit = (broken: readonly string[]) => lampsOf(sc, broken).filter((l) => l.lit).length;
-    expect(lit(guest().broken ?? [])).toBe(9);
+    expect(lit(guest().broken ?? [])).toBe(48);
     rig.run(DAY * 0.7);
-    expect(darkLamps(sc, world.state.broken)).toHaveLength(9);
+    const out = darkLamps(sc, world.state.broken).length;
+    expect(out).toBeGreaterThan(20);
     rig.run(0.6);
-    expect(lit(guest().broken ?? [])).toBe(0);
+    expect(lit(guest().broken ?? [])).toBe(48 - out);
     // The guest (player 1) stands at a dark lamp and presses Interact.
     const lamp = darkLamps(sc, world.state.broken)[0]!;
     teleportPlayer(world, 1, at(lamp.x + 1, lamp.z));
@@ -47,7 +48,7 @@ describe('M26 S5 prep: a guest on a scenario day', () => {
     rig.run(1);
     expect(darkLamps(sc, world.state.broken).some((l) => l.id === lamp.id)).toBe(false);
     rig.run(0.5);
-    expect(lit(guest().broken ?? [])).toBe(1);
+    expect(lit(guest().broken ?? [])).toBe(48 - out + 1);
     expect(world.state.events.some((e) => e.type === 'scenario' && e.label === 'lamp' && e.id === lamp.id && e.open && e.playerId === 1)).toBe(true);
   });
 

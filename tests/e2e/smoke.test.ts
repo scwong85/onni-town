@@ -3350,21 +3350,23 @@ describe('M26 S1: a scenario day', () => {
     await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible', timeout: 8000 }).catch((e) => { throw new Error(`${e.message} :: ${JSON.stringify(errors)}`); });
     await page.click('#draft [data-pick="0"]');
     await page.waitForSelector('#scenario-bar.show .sc-lamps', { timeout: 5000 });
-    expect(await page.textContent('#scenario-bar .sc-lamps')).toContain('9 / 9');
+    expect(await page.textContent('#scenario-bar .sc-lamps')).toContain('48 / 48');
+    const stays = await page.evaluate(() => { const sc = (window as any).__onni.view().plan.scenario; const out = new Set(sc.timeline.filter((e: any) => e.label === 'lamp' && !e.open).map((e: any) => e.id)); return sc.gates.filter((g: any) => g.lamp).length - out.size; });
     // Walk the clock through the three waves (jumping past an entry would skip it).
     await page.evaluate(async () => {
       const st = (window as any).__onni.world.state, len = st.day.dayLength * 60;
       const waves = [...new Set(st.plan.scenario.timeline.filter((e: any) => e.at > 0 && !e.open).map((e: any) => e.at))].sort() as number[];
       for (const at of waves) { st.tick = Math.round(at * len) - 20; await new Promise((r) => setTimeout(r, 700)); }
     });
-    await page.waitForFunction(() => /0 \/ 9/.test(document.querySelector('#scenario-bar .sc-lamps')?.textContent ?? ''), undefined, { timeout: 6000 }).catch(async (e) => { throw new Error(`${e.message} :: ${await page.evaluate(() => `${document.querySelector('#scenario-bar')?.textContent} tick=${(window as any).__onni.world.state.tick} broken=${Object.keys((window as any).__onni.world.state.broken)}`)}`); });
+    await page.waitForFunction((n) => new RegExp(`${n} / 48`).test(document.querySelector('#scenario-bar .sc-lamps')?.textContent ?? ''), stays, { timeout: 6000 }).catch(async (e) => { throw new Error(`${e.message} :: ${await page.evaluate(() => `${document.querySelector('#scenario-bar')?.textContent} tick=${(window as any).__onni.world.state.tick} broken=${Object.keys((window as any).__onni.world.state.broken)}`)}`); });
     // Stand beside a dark lamp, far from every door: the card cannot say where anyone is.
-    await teleport(page, -15, 1.2, -56);
-    await page.waitForTimeout(600);
+    const lampAt: number[] = await page.evaluate(() => { const w = (window as any).__onni.world.state, sc = w.plan.scenario; const g = sc.gates.find((q: any) => q.lamp && w.broken[q.id] === undefined); return [g.pos[0], g.pos[1], g.pos[2]]; });
+    await teleport(page, lampAt[0]! + 1, lampAt[1]! + 1.2, lampAt[2]!);
+    await page.waitForTimeout(1500);
     await snap(page, '94-blackout');
     await page.waitForFunction(() => /light the lamp/i.test(document.querySelector('#prompt')?.textContent ?? ''), undefined, { timeout: 5000 });
     await page.keyboard.press('e');
-    await page.waitForFunction(() => /1 \/ 9/.test(document.querySelector('#scenario-bar .sc-lamps')?.textContent ?? ''), undefined, { timeout: 5000 });
+    await page.waitForFunction((n) => new RegExp(`${n} / 48`).test(document.querySelector('#scenario-bar .sc-lamps')?.textContent ?? ''), stays + 1, { timeout: 5000 });
     expect(errors).toEqual([]);
   }, 60_000);
   it('Relocation Day: the haul counter, and the old office closing', async () => {

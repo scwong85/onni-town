@@ -236,7 +236,7 @@ function radial(inner: string, size = 64): THREE.CanvasTexture {
 
 export interface Decor {
   /** Glow 0..1 (the sky's), and which streamed regions are built (a region's decor shows with it). */
-  update(glow: number, built: (region: string) => boolean): void;
+  update(glow: number, built: (region: string) => boolean, blackout?: boolean): void;
   /** For the E2E hook: item counts by kind and the lamp count. */
   info(): { kinds: Record<string, number>; kerbs: number; lamps: number; drawn: number; regionDrawn: number; tris: Record<string, number> };
 }
@@ -346,13 +346,13 @@ export function createDecor(scene: THREE.Scene, kit: Kit, assets: Assets, opts: 
 
   let version = kit.styleVersion;
   return {
-    update(glow, built) {
+    update(glow, built, blackout = false) {
       if (version !== kit.styleVersion) { version = kit.styleVersion; recolorTints(tints); }
       for (const [id, g] of regionGroups) g.visible = built(id);
       const k = THREE.MathUtils.smoothstep(glow, 0.15, 0.75);
       haloMat.opacity = k * 0.85;
       poolMat.opacity = k * 0.5;
-      for (const g of glows) { g.points.visible = g.pools.visible = k > 0.01; }
+      for (const g of glows) { g.points.visible = g.pools.visible = k > 0.01 && !(blackout && g === glows[0]); }
     },
     info() {
       const kinds: Record<string, number> = {};

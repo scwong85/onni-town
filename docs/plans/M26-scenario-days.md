@@ -264,3 +264,7 @@ Built: Blackout night look (`sky.setDark`, lamp pools in `dressing.ts`), pets as
 ## 8m. Sorting table made optional (2026-12-17)
 
 Play testing: the table had no consequence and the planner's suggestion was near-optimal, so it only added a step. It no longer auto-opens; a toast briefs the day and the bar's Plan button opens it. If planning should matter, the lever is the scenarios (tighter windows, expiring orders), not the table.
+
+## 8n. Blackout as night, and the Tide Table flats (2026-12-17)
+
+Blackout no longer places its own lamp posts: every street lamp in `town.json` becomes a lamp gate (48, built in `buildScenario`), a quarter never go out, the rest in three waves. The renderer forces a night sky and lights the nearest lit lamps with real point lights. Tide flats got puddles, a high-water shallows patch and flagged poles so they can be found.
