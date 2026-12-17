@@ -386,8 +386,19 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   // A Festival's own set (`onlyParcels`) has a duo only if its list names one (the Lantern Festival's dragon head).
   const duoCount = sdef ? 0 : R ? (R.day >= 2 && duos.length && !R.onlyTrait ? 1 : 0) : festSet && !duos.length ? 0 : scale.duo;
   // A scenario's manifest: a seeded count of single parcels, more with more couriers.
-  const manifest = sdef ? sdef.count[0] + Math.floor(mulberry32(hashSeed(o.seed, 0x5ce, 1))() * (sdef.count[1] - sdef.count[0] + 1)) + 2 * (players - 1) : 0;
-  const total = sdef ? manifest : R ? R.dawn : scale.parcels;
+  const regular = sdef ? sdef.count[0] + Math.floor(mulberry32(hashSeed(o.seed, 0x5ce, 1))() * (sdef.count[1] - sdef.count[0] + 1)) + 2 * (players - 1) : 0;
+  // M26 Relocation Day: the office's own things come first (uids 0 to haul - 1), each waiting with the sender at one of their slots.
+  let hauled = 0;
+  for (const id of sdef?.haul?.defs ?? []) {
+    const d = parcelDefs.find((x) => x.id === id);
+    if (!d || !npcs.some((n) => n.id === sdef!.haul!.to)) continue;
+    const sn = senderFor({ ...d, senders: [sdef!.haul!.from] });
+    if (!sn) continue;
+    parcels.push({ defId: d.id, recipientId: sdef!.haul!.to, spawn: sn.spawn, senderId: sn.id });
+    hauled++;
+  }
+  const manifest = sdef ? regular + hauled : 0;
+  const total = sdef ? regular : R ? R.dawn : scale.parcels;
   const heavies = singles.filter((d) => d.traits.includes('heavy'));
   for (let i = 0; i < duoCount; i++) {
     if (o.noDuo && heavies.length) add(draw(heavies), () => spots[si++ % spots.length]!);
@@ -462,7 +473,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     ...(o.festival ? { festival: { id: o.festival.id, name: o.festival.name } } : {}),
     ...(surprises ? { surprises } : {}),
     ...(favour ? { favour } : {}),
-    ...(sdef ? { scenario: buildScenario(sdef, manifest, mulberry32(hashSeed(o.seed, 0x5ce, 2))) } : {}),
+    ...(sdef ? { scenario: buildScenario(sdef, manifest, mulberry32(hashSeed(o.seed, 0x5ce, 2)), hauled) } : {}),
     ...(o.trophies?.length ? { trophies: o.trophies.map((t) => ({ ...t })) } : {}),
   };
 }

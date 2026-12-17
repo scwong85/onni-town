@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 — Scenario days S4b: Relocation Day
+- **The third scenario:** the post office is moving to Old Town. Six of its things (shelves, the counter and a chest of stamps among them, two of them two-person loads that ride the cart when you are alone) wait with Halla in the Harbour and go to Hilda's new office across the canal, plus four ordinary orders. At about 70% of the day the old office closes: every order still waiting with its sender moves to the new office's hand-off spots. Bronze, Silver and Gold at 50%, 70% and 85% of all ten.
+- **What you see:** the objective card counts "Moved 2 / 6 · orders 1 / 4", and a toast says how many orders moved.
+- **How it is built:** the first scenario with a `haul` (`ScenarioDef.haul`: parcel defs, who hands them over, who gets them) and a `relocate` timeline entry. The `haul` objective rates the whole manifest like a quota; the haul items are ordinary parcels with `special: "haul"` (never ordinary mail). Six new parcel defs in `parcels.json`, each with a small model of its own (a parcel test requires one).
+- **Not done:** no bot has walked it (ratings copied from the other scenarios), the duo items are not specially tied to two couriers (solo uses the cart). Orders lying loose with no sender do not move.
+- **Tests:** `tests/m26-relocation.test.ts`, an e2e "Relocation Day" test.
+
 ## 2026-12-17 — Scenario days S4a: Blackout
 - **The second scenario:** Old Town's nine street lamps go out in three waves (about 22%, 42% and 62% of the day, with the usual seeded jitter). Press Interact at a dark lamp to light it; it stays lit until its own wave. 8 to 10 orders, all in Old Town; Bronze, Silver and Gold at 50%, 70% and 85%. A scenario now opens its own districts for the day whatever the courier's rank (without this, a low-rank courier had no Old Town mail at all).
 - **What darkness does:** sight, not danger. Beyond 10 m you can only make out a door within 14 m of a lit lamp. Otherwise the Deliver-to and Pick-up cards say "too dark: find a lit lamp" and drop their arrow and distance (and the screen-edge arrow). The objective card counts lit lamps; a toast says when the lamps are going out. The street lamps are posts with a glowing bulb that a dark cap covers while the lamp is out.

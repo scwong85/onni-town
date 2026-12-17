@@ -228,3 +228,9 @@ Tide Table is built, with three differences from the sketch:
 - Built: the `lamp` gate flag, `src/sim/light.ts` (lit lamps, `canSee`), the `lamp` interaction, the dark rule on the Deliver-to and Pick-up cards, lamp posts in the renderer, a lit-lamp count on the objective card, and the `blackout` scenario (nine lamps, three waves).
 - Found on the way: a scenario in a district the courier had not opened crashed `planDay` (no available townsfolk). A scenario's focus districts are now open for its day.
 - Honest gaps: there is no night look; Blackout's numbers are untuned (no bot walks it); Wilma's pets do not see in the dark. S4b (Relocation Day, the `haul` objective with duo items and the office that moves at 70%) is not started: it needs new carried items, not only data.
+
+## 8f. S4b result (2026-12-17): Relocation Day
+
+- Built: `haul` and `relocate` in the scenario engine, six haul parcel defs, the `relocation_day` scenario, the haul counter and the relocation toast.
+- Deliberate simplification: the plan's "haul" objective is a quota over the whole manifest with the haul items counted and shown apart. Items are parcels, not a new entity, so carrying, cart, throwing and the Sorting table all work unchanged.
+- Gaps: untuned (no bot), simple box-built models for the haul items, no "needs two" rule beyond the existing duo parcels, and "senders move" covers only orders waiting with a sender.

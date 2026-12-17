@@ -3363,4 +3363,25 @@ describe('M26 S1: a scenario day', () => {
     await page.waitForFunction(() => /1 \/ 9/.test(document.querySelector('#scenario-bar .sc-lamps')?.textContent ?? ''), undefined, { timeout: 5000 });
     expect(errors).toEqual([]);
   }, 60_000);
+  it('Relocation Day: the haul counter, and the old office closing', async () => {
+    const { page, errors } = await open(`${BASE}?seed=12&day=100&mode=endless&scenario=relocation_day`);
+    await page.evaluate(() => localStorage.removeItem('onni.save'));
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.click('#draft [data-pick="0"]');
+    await page.waitForSelector('#sorting.show', { timeout: 5000 });
+    await page.click('#sorting .st-done');
+    await page.waitForSelector('#scenario-bar.show .sc-haul', { timeout: 5000 });
+    expect(await page.textContent('#scenario-bar .sc-haul')).toMatch(/Moved 0 \/ \d+ · orders 0 \/ 4/);
+    const at = await page.evaluate(() => (window as any).__onni.view().plan.scenario.timeline.find((e: any) => e.do === 'relocate').at);
+    await page.evaluate((a) => { const st = (window as any).__onni.world.state; st.tick = Math.round(a * st.day.dayLength * 60) - 20; }, at);
+    await page.waitForFunction(() => /old office has closed/i.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 8000 });
+    await snap(page, '95-relocation');
+    // One haul item delivered shows in the counter.
+    await page.evaluate(() => { const st = (window as any).__onni.world.state; st.parcels[0].delivered = true; });
+    await page.waitForFunction(() => /Moved 1 \//.test(document.querySelector('#scenario-bar .sc-haul')?.textContent ?? ''), undefined, { timeout: 5000 });
+    expect(errors).toEqual([]);
+  }, 60_000);
 });

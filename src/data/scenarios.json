@@ -484,6 +484,66 @@
           50
         ]
       }
+    },
+    {
+      "id": "relocation_day",
+      "name": "Relocation Day",
+      "blurb": "The post office is moving to Old Town. Carry its shelves, counter and stamps across the canal, and mind the orders: at 70% of the day the old office closes and what is left there moves too.",
+      "focus": [
+        "harbour",
+        "oldtown"
+      ],
+      "count": [
+        4,
+        4
+      ],
+      "jitter": 0.02,
+      "weather": "clear",
+      "event": "none",
+      "haul": {
+        "defs": [
+          "post_shelves",
+          "post_counter",
+          "stamp_chest",
+          "ink_crates",
+          "brass_scales",
+          "sorting_frames"
+        ],
+        "from": "halla_post",
+        "to": "hilda_sorter"
+      },
+      "office": "hilda_sorter",
+      "gates": [],
+      "timeline": [
+        {
+          "at": 0.7,
+          "do": "relocate",
+          "id": "office",
+          "open": false
+        }
+      ],
+      "objective": {
+        "kind": "haul",
+        "ratings": [
+          0.5,
+          0.7,
+          0.85
+        ]
+      },
+      "pay": {
+        "warmth": [
+          0,
+          4,
+          8,
+          14
+        ],
+        "coins": [
+          0,
+          15,
+          30,
+          50
+        ]
+      }
     }
   ]
 }

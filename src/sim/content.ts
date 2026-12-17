@@ -25,7 +25,7 @@ export interface ParcelDef {
   /** Only appears once this town place is restored. */
   requires?: string;
   /** Not drawn for ordinary days (the rank test letter). */
-  special?: 'rankTest' | 'quest' | 'surprise' | 'festival';
+  special?: 'rankTest' | 'quest' | 'surprise' | 'festival' | 'haul';
 }
 
 export interface NpcDef {

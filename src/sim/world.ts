@@ -118,7 +118,7 @@ export type WorldEvent =
   | ({ tick: number; type: 'quest' } & QuestEvent)
   /** A round happening (M17b) began or ended (`playerId`: who found the postbox; `missed`: the gull's parcel went home). */
   /** M26: a scenario's timeline changed the world (a gate opened or shut). */
-  | { tick: number; type: 'scenario'; id: string; do: 'gate' | 'warn'; open: boolean; label?: string; playerId?: number }
+  | { tick: number; type: 'scenario'; id: string; do: 'gate' | 'warn' | 'relocate'; open: boolean; label?: string; playerId?: number; moved?: number }
   | { tick: number; type: 'happening'; id: HappeningId; phase: 'warn' | 'start' | 'end'; playerId?: number; missed?: boolean }
   /** Coins outside deliveries (M17b): the gull's parcel, the mailbag letters, buried treasure. */
   | { tick: number; type: 'coins'; playerId: number; coins: number; why: 'heist' | 'letter' | 'letters' | 'treasure' | 'rescue' }
@@ -1348,6 +1348,7 @@ function stepScenario(world: World): void {
   const s = world.state, sc = s.plan.scenario;
   if (!sc) return;
   for (const e of dueEntries(sc.timeline, s.tick - 1, s.tick, TICK_RATE, s.day.dayLength)) {
+    if (e.do === 'relocate') { relocateOrders(world, sc); continue; }
     if (e.do !== 'gate') continue;
     if (e.open) { s.broken[e.id] = -1; world.physics.setBroken(e.id, true); }
     else if (s.broken[e.id] !== undefined) s.broken[e.id] = s.tick; // standAgain shuts it once nobody is inside
@@ -1356,6 +1357,24 @@ function stepScenario(world: World): void {
   for (const e of dueWarnings(sc.timeline, s.tick - 1, s.tick, TICK_RATE, s.day.dayLength)) {
     s.events.push({ tick: s.tick, type: 'scenario', id: e.id, do: 'warn', open: e.open, ...(e.label ? { label: e.label } : {}) });
   }
+}
+
+/**
+ * M26 Relocation Day: the old office closes. Ordinary orders still waiting (on the ground or with their sender, in nobody's
+ * hands) move to the new office's hand-off slots. The office's own things (uids below `haul`) stay: carrying them is the day.
+ */
+function relocateOrders(world: World, sc: NonNullable<DayPlan['scenario']>): void {
+  const s = world.state;
+  const slots = world.level.npcs.find((n) => n.id === sc.office)?.handoff ?? [];
+  let k = 0;
+  for (const q of s.parcels) {
+    if (q.uid < (sc.haul ?? 0) || q.uid >= (sc.total ?? 0) || q.delivered || q.holder !== null || q.holder2 !== null || q.flying || q.pet || q.bag || q.cart || q.stack) continue;
+    if (!q.withSender) continue; // a parcel already dropped elsewhere is where its courier left it
+    const at = slots[k++ % Math.max(1, slots.length)];
+    if (!at) break;
+    q.pos = { x: at[0], y: at[1], z: at[2] }; q.spawn = { ...q.pos }; q.withSender = false; q.groundTime = 0;
+  }
+  s.events.push({ tick: s.tick, type: 'scenario', id: 'office', do: 'relocate', open: false, moved: k });
 }
 
 /** Broken things stand again when their time is up and nobody is inside them. */
