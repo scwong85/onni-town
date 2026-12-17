@@ -186,7 +186,7 @@ export class DeliveryList {
       const wait = me && !choosing && state.day.phase === 'playing' ? (plan0 && plannedPickup(state, plan0, me.pos)) || nearestPickup(state, me.pos) : null;
       const lamps = lampsOf(state.plan?.scenario, state.broken ?? []);
       if (wait && me) {
-        const dim = !canSee(lamps, me.pos, wait.q.pos);
+        const dim = !canSee(lamps, me.pos, wait.q.pos, state.pets.filter((p) => p.owner === localId).map((p) => p.pos));
         const centre = project(me.pos.x, me.pos.y, me.pos.z);
         const s = project(wait.q.pos.x, wait.q.pos.y + 1.5, wait.q.pos.z);
         let dx = s.x - centre.x, dy = s.y - centre.y;
@@ -252,7 +252,7 @@ export class DeliveryList {
       const angle = Math.atan2(dx, -dy);
       const strong = q.uid === this.followUid;
       // M26 Blackout: beyond 10 m a door is only visible in lamplight.
-      const dark = !riddle && !canSee(lamps, me.pos, pos);
+      const dark = !riddle && !canSee(lamps, me.pos, pos, state.pets.filter((p) => p.owner === localId).map((p) => p.pos));
       if (strong) {
         const near = dist < 4;
         const sub = riddle ? 'Chat with townsfolk to find out' : near ? `${device === 'touch' ? 'tap the hand button' : 'press interact'} to hand it over` : dark ? `too dark: find a lit lamp${due !== undefined ? ' · ' + dueWords(due - f) : ''}` : `${doing}${due !== undefined ? ' · ' + dueWords(due - f) : ''}`;

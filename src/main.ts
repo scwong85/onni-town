@@ -308,7 +308,7 @@ async function boot() {
       ? (parcelIds.length ? parcelIds : ['cake', 'soup']).map((id) => parcelDefs.find((d) => d.id === id)!.name.toLowerCase()).join(', ')
       : `${SCALING[Math.max(1, session.roster.length)]!.parcels} parcels${session.roster.length < 4 ? ' (more with friends)' : ''}`,
     dayMinutes: Math.round((dayLength / 60) * 10) / 10,
-    ...(!fixed && !isGuest && !forceScenario ? { scenarios: scenarioDefs.filter((d) => !d.test && save.album.scenarios?.[d.id]).map((d) => ({ id: d.id, name: d.name, blurb: d.blurb, best: save.album.scenarios![d.id]!.best })), onScenario: (id: string | null) => { freeScenario = id ?? undefined; } } : {}),
+    ...(!fixed && !isGuest && !forceScenario ? { scenarios: scenarioDefs.filter((d) => !d.test && save.album.scenarios?.[d.id]).map((d) => ({ id: d.id, name: d.name, blurb: d.blurb, best: save.album.scenarios![d.id]!.best, ...(d.weather ? { weather: d.weather } : {}) })), onScenario: (id: string | null) => { freeScenario = id ?? undefined; } } : {}),
     ...(!fixed && !roomParam && !isGuest ? { onRounds: () => { location.href = menuUrl(); } } : {}),
     onInvite: host && !roomOpen && first ? async () => {
       const room = roomParam ?? randomRoom();

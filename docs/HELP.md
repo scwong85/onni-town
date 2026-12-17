@@ -699,7 +699,7 @@ A **planning day** is a day with a puzzle: you know the day's orders up front (t
 | Scenario | The twist | Districts |
 |---|---|---|
 | **Tide Table** | The canal drains at midday (about 28% to 55% of the day). For a while two mud flats are walkable, a shortcut across. Outside low water the canal swallows you. | Harbour, Old Town |
-| **Blackout** | The lamps of Old Town go out in waves. In the dark, door arrows and distances beyond 10 m are hidden unless the door is lit. Press Interact at a dark lamp to relight it. | Old Town |
+| **Blackout** | The lamps of Old Town go out in waves. In the dark, door arrows and distances beyond 10 m are hidden unless the door is lit. Press Interact at a dark lamp to relight it. The town dims as lamps go out, and your pets act as scouts: a door near one of them can be seen from afar. | Old Town |
 | **Relocation Day** | Hilda's office moves. Six of its own things (including two-person loads) go from the old office to the new one, and when the old office closes the orders still waiting there move to the new one. | Harbour, Old Town |
 
 **The Sorting table** opens at the start of a planning day (click the objective bar to open it again). Lay the orders out in trips: a trip holds as many orders as your hands, satchel and pets carry. "Suggest a plan" fills it in for you. The plan is a guide: the Deliver-to card follows it, nothing is forced. In a solo day the clock stops while the table is open.

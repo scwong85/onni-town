@@ -41,7 +41,7 @@ export interface MorningOptions {
   /** Free play: back to the title and its rounds. */
   onRounds?: () => void;
   /** M26: scenario days this courier has played (host, free play). Choosing one makes today that scenario. */
-  scenarios?: { id: string; name: string; blurb: string; best: number }[];
+  scenarios?: { id: string; name: string; blurb: string; best: number; /** The weather the scenario fixes, if it does. */ weather?: string }[];
   onScenario?: (id: string | null) => void;
 }
 
@@ -103,6 +103,11 @@ export function showMorning(o: MorningOptions): MorningUi {
     root.querySelectorAll<HTMLElement>('#scenario-pick [data-sc]').forEach((b) => b.addEventListener('click', () => {
       root.querySelectorAll<HTMLElement>('#scenario-pick [data-sc]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.classList.toggle('secondary', !on); x.setAttribute('aria-checked', String(on)); });
       o.onScenario?.(b.dataset.sc || null);
+      // The forecast follows the pick: a scenario that fixes the weather (the tide wants a clear day) overrides it.
+      const fixed = o.scenarios?.find((d) => d.id === b.dataset.sc)?.weather as Weather | undefined, w: Weather = fixed && fixed in WEATHER_INFO ? fixed : f?.weather ?? 'clear';
+      q('#forecast').textContent = WEATHER_INFO[w].name.toLowerCase();
+      const note = root.querySelector('#forecast')?.nextElementSibling;
+      if (note) note.textContent = WEATHER_INFO[w].blurb;
     }));
     q('#start-day').addEventListener('click', finish);
     if (o.onRounds) { const back = o.onRounds; root.querySelector('#to-rounds')?.addEventListener('click', back); }

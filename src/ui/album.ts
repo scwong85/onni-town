@@ -108,7 +108,7 @@ function scenariosTab(save: PlayerSave): string {
   const done = list.filter((d) => rec[d.id]).length;
   const cells = list.map((d) => {
     const r = rec[d.id];
-    if (!r) return `<div class="album-cell day scenario locked" data-nav tabindex="0" data-scenario="${d.id}"><b>???</b><small>Not played yet. Planning days turn up from A${d.minAscension ?? 0} in a round, as tomorrow's second card.</small></div>`;
+    if (!r) return `<div class="album-cell day scenario locked" data-nav tabindex="0" data-scenario="${d.id}"><b>???</b><small>Not played yet. Planning days turn up from A${d.minAscension ?? 0} in a round, as tomorrow's second card. Once played, free play offers it on the morning screen too.</small></div>`;
     const [b, sv, g] = d.objective.ratings.map((x) => `${Math.round(x * 100)}%`);
     const medal = r.best ? `<span class="sc-medal r${r.best}">${RATING_NAMES[r.best]}</span>` : '<span class="muted">no medal yet</span>';
     const seal = r.best >= 3 ? ' <span class="seal" title="A perfect plan">🏅 Perfect plan</span>' : '';

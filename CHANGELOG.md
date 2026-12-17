@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-17 — Scenario days S7: loose ends
+
+- Blackout now looks dark: the sun and sky dim as the lamps go out (down to about 45%, easing back as they are relit), and each lit lamp throws a warm pool of light on the ground.
+- A courier's pets are scouts in the dark: a door near one of your pets can be seen even when it is far from you. Wilma, who has the most pets, gains most.
+- Free play: the morning forecast follows the scenario you pick (Tide Table fixes a clear day).
+- The Album hint on an unplayed scenario says free play offers it once played.
+- New test: two couriers carry the two-person haul item together and deliver it over loopback. It passed first time; no sim change was needed.
+- Not changed: the plan-streak Warmth still pays only in solo rounds, and the day-2 limit to the Harbour and one neighbour still gives way to a planning day's own districts.
+
 ## 2026-12-17 — Scenario days S6: balance check and guide
 
 - New balance run `tests/balance/scenarios.bal.ts` (paced bot, three skills, real sim) with results in `docs/balance/scenarios.txt`. HELP.md has a Planning days section, a cookbook entry and the Album tab.

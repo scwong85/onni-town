@@ -31,6 +31,9 @@ export function isLit(lamps: readonly Lamp[], x: number, z: number): boolean {
   return lamps.some((l) => l.lit && Math.hypot(l.x - x, l.z - z) <= LIGHT.radius);
 }
 
-/** Can a courier at `from` make out something at `to`? Near enough, or standing in light. */
-export const canSee = (lamps: readonly Lamp[], from: { x: number; z: number }, to: { x: number; z: number }): boolean =>
-  Math.hypot(from.x - to.x, from.z - to.z) <= LIGHT.sight || isLit(lamps, to.x, to.z);
+/**
+ * Can a courier at `from` make out something at `to`? Near enough, or standing in light. Their pets are scouts: whatever is
+ * near enough to one of them is seen too (so a courier with pets out reads the dark street ahead of them).
+ */
+export const canSee = (lamps: readonly Lamp[], from: { x: number; z: number }, to: { x: number; z: number }, scouts: readonly { x: number; z: number }[] = []): boolean =>
+  Math.hypot(from.x - to.x, from.z - to.z) <= LIGHT.sight || scouts.some((p) => Math.hypot(p.x - to.x, p.z - to.z) <= LIGHT.sight) || isLit(lamps, to.x, to.z);

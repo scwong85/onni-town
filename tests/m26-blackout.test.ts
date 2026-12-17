@@ -64,4 +64,14 @@ describe('M26 S4: Blackout', () => {
     expect(canSee(lit, me, { x: lit[1]!.x + 2, z: lit[1]!.z })).toBe(true);
     expect(isLit([], 0, 0)).toBe(true); // a day without lamps is never dark
   });
+
+  it('a pet out ahead is a scout: what is near it can be seen even when it is far from you', async () => {
+    const { plan, w } = await world();
+    toTick(w, 0.7);
+    const dark = lampsOf(plan.scenario!, w.state.broken);
+    const me = { x: dark[0]!.x, z: dark[0]!.z }, door = { x: me.x + LIGHT.sight + 8, z: me.z };
+    expect(canSee(dark, me, door)).toBe(false);
+    expect(canSee(dark, me, door, [{ x: door.x - 3, z: door.z }])).toBe(true);
+    expect(canSee(dark, me, door, [{ x: me.x, z: me.z }])).toBe(false);
+  });
 });

@@ -5,6 +5,7 @@ import { createTurntable } from './turntable';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
+import { lampsOf } from '../sim/light';
 import { openStops, braced, HANDOVER_RADIUS, letterboxOf, stackedBy, SWAY, perksOf, throwAim, throwRule, throwVelocity, type WorldEvent } from '../sim/world';
 import { THROW } from '../sim/flight';
 import { createDressing } from './dressing';
@@ -114,6 +115,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   sun.shadow.normalBias = 0.04;
   scene.add(hemi, sun, sun.target);
   const sky = createSky(scene, hemi, sun, style);
+  let darkK = 0;
   const town = buildTown(scene, kit, opts.assets, { shadows: high });
   const streamer = new RegionStreamer(scene, kit, opts.assets, { shadows: high, mobile: opts.mobile });
   const decor = createDecor(scene, kit, opts.assets, { shadows: high });
@@ -570,6 +572,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const mp = positions[me] ?? state.players[me]?.pos;
       if (mp) focus.set(mp.x, mp.y, mp.z);
       const restored = state.plan?.restored ?? [];
+      // M26 Blackout: the town dims as its lamps go out (and comes back as they are relit).
+      const lampsNow = lampsOf(state.plan?.scenario, state.broken ?? []);
+      const darkTarget = lampsNow.length ? lampsNow.filter((l) => !l.lit).length / lampsNow.length : 0;
+      darkK += (darkTarget - darkK) * Math.min(1, dt * 1.5);
+      sky.setDark(darkK);
       const glow = sky.update(forcedTod ?? dayFraction(state.tick, state.day.dayLength), focus, follow.camera, dt);
       kit.setGlow(glow);
       kit.occ.uCam.value.copy(follow.camera.position);

@@ -86,4 +86,35 @@ describe('M26 S5 prep: a guest on a scenario day', () => {
     const g = scenarioProgress(plan.scenario!, guest().parcels);
     expect(g.hauled).toEqual({ delivered: 1, total: plan.scenario!.haul });
   });
+
+  it('Relocation Day: two couriers carry a two-person haul item together and it counts on both screens', async () => {
+    const { rig, plan, world, guest } = await room('relocation_day');
+    const uid = plan.parcels.findIndex((x, i) => i < plan.scenario!.haul! && getParcelDef(x.defId).size === 'duo');
+    expect(uid).toBeGreaterThanOrEqual(0);
+    const q = world.state.parcels[uid]!;
+    q.withSender = false;
+    // Both stand at the load: the host lifts it (Interact), the guest joins the other end (Interact).
+    const spot = { x: q.pos.x, z: q.pos.z };
+    teleportPlayer(world, 0, at(spot.x + 0.8, spot.z));
+    teleportPlayer(world, 1, at(spot.x - 0.8, spot.z));
+    rig.run(0.5);
+    let h = 0, g = 0;
+    rig.hostPad = () => (h++ === 0 ? { buttons: Button.INTERACT } : {});
+    rig.run(0.5);
+    rig.guestPads[0] = () => (g++ === 0 ? { buttons: Button.INTERACT } : {});
+    rig.run(1);
+    expect(q.holder).toBe(0);
+    expect(q.holder2).toBe(1);
+    // Together they walk it to Hilda's door and hand it over.
+    const door = townNow(world.level, plan, world.state.tick / TICK_RATE, world.state.day.dayLength).posOf('hilda_sorter');
+    teleportPlayer(world, 0, at(door.x + 1, door.z));
+    teleportPlayer(world, 1, at(door.x + 1.5, door.z));
+    rig.run(0.5);
+    let k = 0;
+    rig.hostPad = () => (k++ === 0 ? { buttons: Button.INTERACT } : {});
+    rig.run(1);
+    expect(world.state.parcels[uid]!.delivered).toBe(true);
+    rig.run(0.4);
+    expect(scenarioProgress(plan.scenario!, guest().parcels).hauled).toEqual({ delivered: 1, total: plan.scenario!.haul });
+  });
 });

@@ -256,3 +256,7 @@ Plans live in `WorldState.plans` (player id to trips), set through `setPlan` (ho
 ## 8k. S6: balance check (2026-12-17)
 
 `tests/balance/scenarios.bal.ts` plays each scenario with the paced bot at three skills (see `docs/balance/scenarios.txt`). It cannot be blocked by a gate or the dark, so it bounds an unplanned courier from above. Result: Tide Table and Relocation Day spread across skill; Blackout is easy for the bot, which says nothing about a player who cannot see the doors. Left unchanged; needs human play.
+
+## 8l. S7: loose ends (2026-12-17)
+
+Built: Blackout night look (`sky.setDark`, lamp pools in `dressing.ts`), pets as scouts (`canSee` takes scout positions), forecast follows the picked scenario, Album hint, a two-courier duo haul test. Still open: Warmth for the plan streak outside solo rounds, human tuning, phone layout, guest-side Sorting table.

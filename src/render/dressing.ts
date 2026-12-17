@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BRIDGE_WORKS, KITE_UPDRAFTS, KITES, THIN_ICE_ZONES, LANTERN_STALLS, LANTERN_ZONES, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
 import { shopDefs } from '../sim/content';
+import { LIGHT } from '../sim/light';
 import { getTrophy } from '../sim/trophies';
 import { buildTrophy } from './trophies';
 import { BREAKABLE_PROPS, level, RAM_PROPS } from '../sim/level';
@@ -31,6 +32,8 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
   // M22: what Bruno can barge through, by breakable id: the town's crate stacks and stalls (drawn here, not baked
   // into the town, so a broken one can be hidden) and the day's market stalls and bridge barriers.
   const breakObjs = new Map<string, THREE.Object3D>();
+  /** M26 Blackout: the pool of light under each lamp, shown only while it is lit (the gate is open). */
+  const litObjs = new Map<string, THREE.Object3D>();
   const lastFocus = new THREE.Vector3(0, 0, 1e6);
   for (const p of town.props as { type: string; pos: number[]; rot: number; scale?: number }[]) {
     const kind = BREAKABLE_PROPS[p.type] ?? RAM_PROPS[p.type]; // M23c: fences and hedges for Juggernaut
@@ -254,6 +257,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       day = new THREE.Group();
       root.add(day);
       for (const id of [...breakObjs.keys()]) if (id.startsWith('market:') || id.startsWith('lmarket:') || id.startsWith('bridge:') || id.startsWith('tide_') || id.startsWith('lamp_')) breakObjs.delete(id);
+      litObjs.clear();
       const restored = plan?.restored.includes('cafe') ?? false;
       boarded.visible = !restored;
       cafe.visible = restored;
@@ -288,6 +292,10 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
         cap.position.set(g.pos[0], 3.5, g.pos[2]);
         day.add(cap);
         breakObjs.set(g.id, cap);
+        const pool = new THREE.Mesh(new THREE.CircleGeometry(LIGHT.radius * 0.45, 28), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
+        pool.rotation.x = -Math.PI / 2; pool.position.set(g.pos[0], 0.06, g.pos[2]);
+        day.add(pool);
+        litObjs.set(g.id, pool);
       }
       for (const b of planBoxes(plan)) {
         if (b.hidden) continue;
@@ -421,6 +429,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       // Also drawn only near the player: from the air every hedge and fence in town is in view, and each is a handful of
       // draw calls (twice with shadows). Past 95 m they are specks.
       for (const [id, o] of breakObjs) o.visible = !ids.includes(id) && o.position.distanceToSquared(lastFocus) < 95 * 95;
+      for (const [id, o] of litObjs) o.visible = ids.includes(id);
     },
 
     gull(from: { x: number; y: number; z: number }) {

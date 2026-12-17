@@ -3390,7 +3390,7 @@ describe('M26 S1: a scenario day', () => {
     expect(errors).toEqual([]);
   }, 60_000);
   it('Free play: a scenario you have played is offered on the morning screen, and picking it makes today that scenario', async () => {
-    const { page, errors } = await open(`${BASE}?seed=12&day=100&mode=endless`);
+    const { page, errors } = await open(`${BASE}?seed=12&day=100&mode=endless&weather=fog`);
     await page.evaluate(() => localStorage.removeItem('onni.save'));
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -3405,6 +3405,12 @@ describe('M26 S1: a scenario day', () => {
     await page.waitForSelector('#scenario-pick', { timeout: 8000 });
     expect(await page.textContent('#scenario-pick')).toMatch(/Ordinary day.*Tide Table · Silver/s);
     expect(await page.locator('#scenario-pick [data-sc="blackout"]').count()).toBe(0);
+    expect(await page.textContent('#forecast')).toBe('fog');
+    await page.click('#scenario-pick [data-sc="tide_table"]');
+    // Tide Table fixes a clear day, and the forecast says so.
+    expect(await page.textContent('#forecast')).toBe('clear');
+    await page.click('#scenario-pick [data-sc=""]');
+    expect(await page.textContent('#forecast')).toBe('fog');
     await page.click('#scenario-pick [data-sc="tide_table"]');
     await page.click('#start-day');
     await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
