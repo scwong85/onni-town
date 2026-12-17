@@ -3422,6 +3422,8 @@ describe('M26 S1: a scenario day', () => {
     await page.click('#sorting .st-suggest');
     const mine = await page.evaluate(() => (window as any).__onni.world.state.plans[0]);
     expect(mine.flat().length).toBeGreaterThan(0);
+    expect(await page.textContent('#sorting .st-proj')).toMatch(/On this plan: about \d+ of \d+ orders by sunset/);
+    expect(await page.textContent('#sorting .st-help')).toContain('plan streak');
     await page.click('#sorting .st-done');
     expect(await page.evaluate(() => JSON.stringify((window as any).__onni.view().plans ?? null))).toContain(JSON.stringify(mine));
     expect(errors).toEqual([]);
@@ -3446,3 +3448,4 @@ describe('M26 S1: a scenario day', () => {
     expect(errors).toEqual([]);
   }, 60_000);
 });
+

@@ -255,6 +255,8 @@ async function boot() {
     { root: () => document.getElementById('stamp-detail'), close: () => { closeStampDetail(); } },
     // Settings draws over every screen (the title page, the shop), so it takes the pad before them.
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
+    // M26: the Sorting table (it is a menu: the controller moves between its buttons, B puts it away).
+    { root: () => (sorting.isOpen ? document.getElementById('sorting') : null), close: () => sorting.close() },
     // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
     { root: () => document.getElementById('tomorrow'), close: () => document.getElementById('tmr-back')?.click() },
     // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).

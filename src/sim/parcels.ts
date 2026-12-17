@@ -363,6 +363,9 @@ export function findInteraction<P extends ViewParcel>(
     const ready = !isDuo(held.defId) || held.cart || alone || (held.holder !== null && held.holder2 !== null);
     const mine = ready ? near(held, at) : null;
     if (mine) return mine;
+    // M26 Blackout: a dark lamp within reach comes before picking more up (play test: a parcel lying by the lamp hid it).
+    const lit = lamp();
+    if (lit) return lit;
     const viaKept = keptNear();
     if (viaKept) return viaKept;
     // Whatever is in your hands, heavy or on the cart, the satchel and the pets can still take more (play test
@@ -408,6 +411,8 @@ export function findInteraction<P extends ViewParcel>(
   let best: P | null = inAir();
   let bestD = Infinity;
   if (best) return { kind: 'catch', parcel: best };
+  const dark = lamp();
+  if (dark) return dark;
   // Join the second end of a two-person parcel someone else has lifted (Wilma too: sharing the load is not lifting
   // it alone, play test after M20).
   for (const pr of parcels) {

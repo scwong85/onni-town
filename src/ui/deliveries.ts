@@ -186,7 +186,6 @@ export class DeliveryList {
       const wait = me && !choosing && state.day.phase === 'playing' ? (plan0 && plannedPickup(state, plan0, me.pos)) || nearestPickup(state, me.pos) : null;
       const lamps = lampsOf(state.plan?.scenario, state.broken ?? []);
       if (wait && me) {
-        const dim = !canSee(lamps, me.pos, wait.q.pos, state.pets.filter((p) => p.owner === localId).map((p) => p.pos));
         const centre = project(me.pos.x, me.pos.y, me.pos.z);
         const s = project(wait.q.pos.x, wait.q.pos.y + 1.5, wait.q.pos.z);
         let dx = s.x - centre.x, dy = s.y - centre.y;
@@ -194,13 +193,13 @@ export class DeliveryList {
         const angle = Math.atan2(dx, -dy), near = wait.dist < 4;
         const sender = state.plan?.parcels[wait.q.uid]?.senderId;
         const who = wait.q.withSender && sender ? getNpcDef(sender).name : 'the post office';
-        const html = `<span class="ob-ico">${icon('parcel')}</span><span class="ob-main"><span class="ob-top">Pick up${plan0 && tripOf(plan0, wait.q.uid) >= 0 ? ` <span class="ob-more">Plan · trip ${tripOf(plan0, wait.q.uid) + 1}</span>` : ''}</span><b class="ob-name">${getParcelDef(wait.q.defId).name}</b><span class="ob-sub">${wait.q.withSender && sender ? `waiting with ${who}` : 'waiting for a courier'}${dim ? ' · too dark: find a lit lamp' : ''}${near ? ` · ${device === 'touch' ? 'tap the hand button' : 'press interact'} to take it` : ''}</span></span>${dim ? '<span class="ob-dir"><b>🌑</b></span>' : `<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(wait.dist) + ' m'}</b></span>`}`;
+        const html = `<span class="ob-ico">${icon('parcel')}</span><span class="ob-main"><span class="ob-top">Pick up${plan0 && tripOf(plan0, wait.q.uid) >= 0 ? ` <span class="ob-more">Plan · trip ${tripOf(plan0, wait.q.uid) + 1}</span>` : ''}</span><b class="ob-name">${getParcelDef(wait.q.defId).name}</b><span class="ob-sub">${wait.q.withSender && sender ? `waiting with ${who}` : 'waiting for a courier'}${near ? ` · ${device === 'touch' ? 'tap the hand button' : 'press interact'} to take it` : ''}</span></span>${`<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(wait.dist) + ' m'}</b></span>`}`;
         this.setObjective(html, near, false);
         // Off screen: an arrow at the screen's edge, like the one for a recipient.
         const off = s.behind || s.x < 24 || s.y < 24 || s.x > w - 24 || s.y > h - 24;
         const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
         const k = Math.min(ux ? (w / 2 - 30) / Math.abs(ux) : Infinity, uy ? (h / 2 - 30) / Math.abs(uy) : Infinity);
-        this.setEdges(off && !dim ? [{ tint: tints[0]!, x: w / 2 + ux * k, y: h / 2 + uy * k, angle, strong: true, n: 1 }] : []);
+        this.setEdges(off ? [{ tint: tints[0]!, x: w / 2 + ux * k, y: h / 2 + uy * k, angle, strong: true, n: 1 }] : []);
       } else { this.objective.style.display = 'none'; this.objLast = ''; this.setEdges([]); }
       if (this.last !== '') { this.root.style.display = 'none'; this.edges.innerHTML = ''; this.arrows = []; this.last = ''; }
       return;
@@ -220,6 +219,11 @@ export class DeliveryList {
       else if (this.followUid === null) this.followUid = mine.find((q) => q.holder === localId || q.holder2 === localId)?.uid ?? mine[0]?.uid ?? null;
     }
     const lamps = lampsOf(state.plan?.scenario, state.broken ?? []);
+    /** M26 Blackout: where to go to see again: the nearest lamp that is out (a gold beam stands over each one). */
+    const lampHint = (from: { x: number; z: number }) => {
+      const out = lamps.filter((l) => !l.lit).sort((a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z))[0];
+      return out ? `relight the lamp under the gold beam (${Math.round(Math.hypot(out.x - from.x, out.z - from.z))} m away)` : 'walk towards a lit lamp';
+    };
     const centre = project(me.pos.x, me.pos.y, me.pos.z);
     // Room to carry more (free hands, or space in the satchel or on a pet): hint at the nearest mail waiting to be taken.
     const perks = perksOf(state.shared, me);
@@ -255,7 +259,7 @@ export class DeliveryList {
       const dark = !riddle && !canSee(lamps, me.pos, pos, state.pets.filter((p) => p.owner === localId).map((p) => p.pos));
       if (strong) {
         const near = dist < 4;
-        const sub = riddle ? 'Chat with townsfolk to find out' : near ? `${device === 'touch' ? 'tap the hand button' : 'press interact'} to hand it over` : dark ? `too dark: find a lit lamp${due !== undefined ? ' · ' + dueWords(due - f) : ''}` : `${doing}${due !== undefined ? ' · ' + dueWords(due - f) : ''}`;
+        const sub = riddle ? 'Chat with townsfolk to find out' : near ? `${device === 'touch' ? 'tap the hand button' : 'press interact'} to hand it over` : dark ? `too dark to see the door: ${lampHint(me.pos)}${due !== undefined ? ' · ' + dueWords(due - f) : ''}` : `${doing}${due !== undefined ? ' · ' + dueWords(due - f) : ''}`;
         // How much room is left: one pip per place to carry (filled = taken), then the nearest mail waiting.
         const hint = free > 0 && !near && !riddle
           ? `<span class="ob-room"><span class="pips">${'<i class="on"></i>'.repeat(Math.min(8, mine.length))}${'<i></i>'.repeat(Math.min(8, free))}</span>Room for ${free} more${spare ? ` · ${getParcelDef(spare.q.defId).name} ${Math.round(spare.dist)} m` : ''}</span>` : '';

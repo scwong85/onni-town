@@ -41,7 +41,7 @@ export class SortingTable {
   constructor() {
     this.root.id = 'sorting';
     this.root.className = 'ui';
-    this.root.innerHTML = '<div class="head"><b>Sorting table</b><span class="muted st-sub"></span></div><div class="st-body"><div class="st-left"><div class="st-list"></div></div><div class="st-right"><canvas></canvas><div class="st-trips"></div></div></div><div class="st-note muted"></div><div class="st-foot"><button class="btn st-suggest">Suggest a plan</button><button class="btn st-clear">Clear</button><button class="btn st-done">Done</button></div>';
+    this.root.innerHTML = '<div class="head"><b>Sorting table</b><span class="muted st-sub"></span></div><p class="st-help muted">Plan your day before you start. Put the orders into <b>trips</b> (what you carry on one walk), in the order you will do them. Short trips that pass the next pick-up save time; the estimate below shows how many orders you would finish. Your Deliver-to card then follows this plan, and delivering in plan order builds a <b>plan streak</b> (3 or more pays Warmth in a round). Not sure? <b>Suggest a plan</b>, then try moving an order.</p><p class="st-proj"></p><div class="st-body"><div class="st-left"><div class="st-list"></div></div><div class="st-right"><canvas></canvas><div class="st-trips"></div></div></div><div class="st-note muted"></div><div class="st-foot"><button class="btn st-suggest">Suggest a plan</button><button class="btn st-clear">Clear</button><button class="btn st-done">Done</button></div>';
     document.body.appendChild(this.root);
     this.list = this.root.querySelector('.st-list')!;
     this.trips = this.root.querySelector('.st-trips')!;
@@ -143,6 +143,13 @@ export class SortingTable {
     const byUid = new Map(this.orders.map((o) => [o.uid, o]));
     const est = estimate(m, me ? [me.pos.x, me.pos.z] : [0, 0], s.tick / TICK_RATE, byUid, p);
     const planned = p.trips.flat().length;
+    // What the plan would get done: the orders on trips that end before sunset (a trip that runs over only counts what it hands over in time).
+    const inTime = est.reduce((n, e) => n + e.stops.filter((x) => x.drop && x.at <= s.day.dayLength).length, 0);
+    const total = sc.total ?? this.orders.length, need = (sc.objective?.ratings ?? [0.5, 0.75, 1]).map((r) => Math.ceil(r * total - 1e-9));
+    const medal = need.filter((n) => inTime >= n).length;
+    this.root.querySelector('.st-proj')!.innerHTML = planned
+      ? `<b>On this plan:</b> about ${inTime} of ${total} orders by sunset · ${medal ? `<b>${['', 'Bronze', 'Silver', 'Gold'][medal]}</b>` : 'no medal yet'}${medal < 3 ? ` <span class="muted">(${need[Math.min(2, medal)]! - inTime} more for ${['Bronze', 'Silver', 'Gold'][medal]})</span>` : ''}`
+      : '<span class="muted">No plan yet: nothing is estimated.</span>';
     this.root.querySelector('.st-sub')!.textContent = ` ${this.orders.length} orders · a trip carries up to ${cap} · ${planned} planned`;
     const claims = claimsOf(s.plans, this.localId), locked = this.locked();
     this.seen = JSON.stringify(s.plans ?? {}) + (locked ? 'L' : '');

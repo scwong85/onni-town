@@ -34,6 +34,8 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
   const breakObjs = new Map<string, THREE.Object3D>();
   /** M26 Blackout: the pool of light under each lamp, shown only while it is lit (the gate is open). */
   const litObjs = new Map<string, THREE.Object3D>();
+  /** ... and a gold beam over each lamp that is OUT, so the ones you can relight stand apart from the town's own lamps. */
+  const outObjs = new Map<string, THREE.Object3D>();
   const lastFocus = new THREE.Vector3(0, 0, 1e6);
   for (const p of town.props as { type: string; pos: number[]; rot: number; scale?: number }[]) {
     const kind = BREAKABLE_PROPS[p.type] ?? RAM_PROPS[p.type]; // M23c: fences and hedges for Juggernaut
@@ -257,7 +259,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       day = new THREE.Group();
       root.add(day);
       for (const id of [...breakObjs.keys()]) if (id.startsWith('market:') || id.startsWith('lmarket:') || id.startsWith('bridge:') || id.startsWith('tide_') || id.startsWith('lamp_')) breakObjs.delete(id);
-      litObjs.clear();
+      litObjs.clear(); outObjs.clear();
       const restored = plan?.restored.includes('cafe') ?? false;
       boarded.visible = !restored;
       cafe.visible = restored;
@@ -296,6 +298,13 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
         pool.rotation.x = -Math.PI / 2; pool.position.set(g.pos[0], 0.06, g.pos[2]);
         day.add(pool);
         litObjs.set(g.id, pool);
+        const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.9, 26, 14, 1, true), new THREE.MeshBasicMaterial({ color: '#ffc94a', transparent: true, opacity: 0.38, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide }));
+        beam.position.set(g.pos[0], 13, g.pos[2]);
+        const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.5, 28), new THREE.MeshBasicMaterial({ color: '#ffc94a', transparent: true, opacity: 0.8, depthWrite: false, fog: false }));
+        ring.rotation.x = -Math.PI / 2; ring.position.set(g.pos[0], 0.08, g.pos[2]);
+        const marker = new THREE.Group(); marker.add(beam, ring);
+        day.add(marker);
+        outObjs.set(g.id, marker);
       }
       for (const b of planBoxes(plan)) {
         if (b.hidden) continue;
@@ -430,6 +439,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       // draw calls (twice with shadows). Past 95 m they are specks.
       for (const [id, o] of breakObjs) o.visible = !ids.includes(id) && o.position.distanceToSquared(lastFocus) < 95 * 95;
       for (const [id, o] of litObjs) o.visible = ids.includes(id);
+      for (const [id, o] of outObjs) o.visible = !ids.includes(id);
     },
 
     gull(from: { x: number; y: number; z: number }) {

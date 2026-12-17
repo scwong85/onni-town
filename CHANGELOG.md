@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-17 — Scenario days: play-test fixes (1)
+
+- Sorting table: the controller can now use it (D-pad moves between buttons, A presses, B puts it away). It explains itself at the top, and shows "On this plan: about N of M orders by sunset · Silver (2 more for Gold)" so a change to the plan shows its effect.
+- Blackout: the lamps you can relight are marked by a gold beam and a ring while they are out, so they stand apart from the town's own lamps. The town gets much darker (the sky and fog dim too, to about a fifth of the light).
+- Blackout: a pick-up is never hidden by the dark any more (only recipients' doors are). The recipient card now says how far the nearest dark lamp is.
+- Blackout: a dark lamp now takes Interact before picking up more mail, so a parcel lying by the lamp, or one in your other hand's reach, can no longer hide it.
+- Could not reproduce "Blackout card cannot be selected for Siri at A5" in a browser test (the card is chosen by mouse and by arrow keys); if it was the lamp, the fix above is the likely one. Please say which it was.
+
 ## 2026-12-17 — Scenario days S7: loose ends
 
 - Blackout now looks dark: the sun and sky dim as the lamps go out (down to about 45%, easing back as they are relit), and each lit lamp throws a warm pool of light on the ground.

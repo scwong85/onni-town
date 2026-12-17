@@ -74,4 +74,20 @@ describe('M26 S4: Blackout', () => {
     expect(canSee(dark, me, door, [{ x: door.x - 3, z: door.z }])).toBe(true);
     expect(canSee(dark, me, door, [{ x: me.x, z: me.z }])).toBe(false);
   });
+
+  it('a parcel lying by a dark lamp does not stop you relighting it', async () => {
+    const { plan, w } = await world();
+    toTick(w, 0.7);
+    const lamp = darkLamps(plan.scenario!, w.state.broken)[0]!;
+    const q = w.state.parcels[0]!;
+    q.holder = null; q.holder2 = null; q.withSender = false; q.pos = { x: lamp.x + 0.6, y: 0.2, z: lamp.z };
+    teleportPlayer(w, 0, { x: lamp.x + 1, y: CAPSULE_CENTER_Y + 0.02, z: lamp.z });
+    for (let i = 0; i < 20; i++) tickAs(w, 0);
+    const before = darkLamps(plan.scenario!, w.state.broken).length;
+    tickAs(w, 0, { buttons: Button.INTERACT }); for (let i = 0; i < 20; i++) tickAs(w, 0);
+    expect(darkLamps(plan.scenario!, w.state.broken).length).toBe(before - 1);
+    expect(q.holder).toBeNull(); // the first press was the lamp; the next one takes the parcel
+    tickAs(w, 0, { buttons: Button.INTERACT }); for (let i = 0; i < 20; i++) tickAs(w, 0);
+    expect(q.holder).toBe(0);
+  });
 });
