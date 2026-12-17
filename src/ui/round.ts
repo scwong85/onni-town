@@ -674,7 +674,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     }).join('');
     // UX PR 3: tomorrow's card is chosen in its own dialog; the header shows the choice so far.
     const tomorrowCard = getCard(run.nextCards ? run.card : run.festival);
-    const tomorrowName = esc(tomorrowCard.name) + (turfOf(tomorrowCard as DayCard, run.courier) === 'turf' ? ' ★' : turfOf(tomorrowCard as DayCard, run.courier) === 'tough' ? ' ⚑' : '');
+    const tomorrowName = ('scenario' in tomorrowCard && tomorrowCard.scenario ? '🧭 ' : '') + esc(tomorrowCard.name) + (turfOf(tomorrowCard as DayCard, run.courier) === 'turf' ? ' ★' : turfOf(tomorrowCard as DayCard, run.courier) === 'tough' ? ' ⚑' : '');
     root.innerHTML = `<div class="card wide shop2" data-tab="${tab}">
       <div class="shop-head"><h2>The post office shop</h2>
         <div class="shop-pills"><span class="pill" id="shop-coins">${run.coins}&nbsp;${COIN}</span>${run.options.goodwill ? `<span class="pill">${hearts(run.goodwill)}</span>` : ''}<span class="pill" id="shop-pockets">${pocketsLine(run.snacks)}</span><span class="pill muted">before day ${run.day}</span>
@@ -765,7 +765,7 @@ export function showTomorrow(run: RunState, onChoose: (i: 0 | 1) => void, onGo: 
     const bits = [WEATHER_INFO[c.weather].name, c.event !== 'none' ? EVENT_INFO[c.event].name : ''].filter(Boolean).join(' · ');
     return `<b class="tmr-name">${esc(c.name)}</b>${tb ? `<span class="tmr-turf">${tb}</span>` : ''}<p>${esc(c.blurb)}</p>
       <dl><dt>Weather</dt><dd>${bits || '—'}</dd><dt>Districts</dt><dd>${c.focus.map(districtName).join(' & ') || 'all of town'}</dd>
-      ${c.tipMul ? `<dt>Tips</dt><dd>×${c.tipMul}</dd>` : ''}${'reward' in c && c.reward ? `<dt>Reward</dt><dd>+${c.reward}&nbsp;${COIN} if you meet the target</dd>` : ''}</dl>
+      ${'scenario' in c && c.scenario ? '<dt>Scenario</dt><dd>🧭 A planning day: Bronze, Silver or Gold. Bronze counts as the target met.</dd>' : ''}${c.tipMul ? `<dt>Tips</dt><dd>×${c.tipMul}</dd>` : ''}${'reward' in c && c.reward ? `<dt>Reward</dt><dd>+${c.reward}&nbsp;${COIN} if you meet the target</dd>` : ''}</dl>
       ${on ? '<span class="tmr-on">✓ Chosen</span>' : ''}<span hidden>${id}</span>`;
   };
   const draw = () => {

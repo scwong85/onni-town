@@ -181,7 +181,8 @@
         ]
       },
       "weather": "clear",
-      "event": "none"
+      "event": "none",
+      "minAscension": 2
     },
     {
       "id": "blackout",
@@ -483,7 +484,8 @@
           30,
           50
         ]
-      }
+      },
+      "minAscension": 2
     },
     {
       "id": "relocation_day",
@@ -543,7 +545,8 @@
           30,
           50
         ]
-      }
+      },
+      "minAscension": 2
     }
   ]
 }

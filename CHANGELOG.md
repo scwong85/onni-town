@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-17 — Scenario days S5a: in rounds and in free play
+
+- Rounds: from Ascension 2, tomorrow's second card can be a scenario card (Tide Table, Blackout, Relocation Day) on days 2–4, about 45% of the time, seeded, never twice in a row. The Tomorrow dialog and the shop chip say it is a planning day; Bronze counts as the target met.
+- Free play: once you have played a scenario, the host's morning screen offers it (an "Ordinary day" row plus one button per scenario with its best medal).
+- Fixed: a saved run whose card is a scenario card was dropped on load (the card check in `save/migrate.ts` now knows scenario cards).
+- Tests: `tests/m26-rounds.test.ts`, the rounds and free-play e2e; the A9 card test uses `getCard`.
+- Not yet: the Album page (S5b), shared Sorting-table claims and the plan streak (S5c), tuning (S6).
+
 ## 2026-12-17 — Scenario days S4b: Relocation Day
 - **The third scenario:** the post office is moving to Old Town. Six of its things (shelves, the counter and a chest of stamps among them, two of them two-person loads that ride the cart when you are alone) wait with Halla in the Harbour and go to Hilda's new office across the canal, plus four ordinary orders. At about 70% of the day the old office closes: every order still waiting with its sender moves to the new office's hand-off spots. Bronze, Silver and Gold at 50%, 70% and 85% of all ten.
 - **What you see:** the objective card counts "Moved 2 / 6 · orders 1 / 4", and a toast says how many orders moved.

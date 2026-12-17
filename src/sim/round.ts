@@ -6,7 +6,7 @@
 import { EARLY_DAYS } from './dayplan';
 import cardData from '../data/daycards.json';
 import courierData from '../data/couriers.json';
-import { gearDefs, petDefs, type PetKind } from './content';
+import { gearDefs, getScenarioDef, petDefs, type PetKind } from './content';
 import type { DayEvent, PlanOptions, RoundDay, Weather } from './dayplan';
 import { asc, ascOn, ascScore, MAX_ASCENSION, winPostStamps } from './ascension';
 import { mulberry32 } from './rng';
@@ -26,6 +26,8 @@ export interface DayCard {
   reward?: number;
   /** A place that must be restored first (the coast road for Fog Point). */
   needs?: string;
+  /** M26: a scenario day (its id in scenarios.json). Never drawn as an ordinary card: `cardChoices` offers it. */
+  scenario?: string;
   tipMul?: number; warmthMul?: number; mailPace?: number; onlyTrait?: string; dueShare?: number; mailTargetAdd?: number;
   /** M19a: one of the harder cards (A9 draws only these). */
   hard?: boolean;
@@ -71,13 +73,15 @@ export const courierTheme = (id: string | undefined): CourierDef => courierDefs.
 
 export const dayCards = cardData.cards as DayCard[];
 export const festivalDefs = cardData.festivals as FestivalDef[];
+/** M26: the scenario days a round may offer (from the scenario's own `minAscension`, on days 2 to 4). */
+export const scenarioCards = cardData.scenarioCards as DayCard[];
 /** M24: the turf numbers (data). */
 export const TURF = cardData.turf as { tipMul: number; toughReward: number };
 /** M24: whether a card is this courier's turf, tough for them, or neither. */
 export const turfOf = (card: Partial<Pick<DayCard, 'turf' | 'tough'>> | undefined, courier: string): 'turf' | 'tough' | null =>
   card?.turf?.includes(courier) ? 'turf' : card?.tough?.includes(courier) ? 'tough' : null;
 export const getCard = (id: string): DayCard | FestivalDef => {
-  const c = dayCards.find((q) => q.id === id) ?? festivalDefs.find((q) => q.id === id);
+  const c = dayCards.find((q) => q.id === id) ?? festivalDefs.find((q) => q.id === id) ?? scenarioCards.find((q) => q.id === id);
   if (!c) throw new Error(`unknown day card ${id}`);
   return c;
 };
@@ -308,6 +312,7 @@ export function roundPlanOptions(run: RunState, restored: readonly string[] = []
   };
   return {
     seed: daySeed(run), players: 1, dayNumber: run.day, restored, lateMail: run.lateMail, weather: c.weather, event: c.event,
+    ...((c as DayCard).scenario ? { scenario: (c as DayCard).scenario! } : {}),
     pets: runPets(run).slice(0, Math.max(1, runPerks(run).petSlots)).map((kind) => ({ owner: 0, kind })),
     // Kai has no hand cart (M18): alone, his days bring a heavy parcel instead of a two-person one.
     ...(k.noCart ? { noDuo: true } : {}),
@@ -348,8 +353,19 @@ export function cardChoices(run: RunState, restored: readonly string[] = [], sal
   // M24: where one is open, one of the two is the courier's turf or tough for them.
   const marked = pool.filter((c) => turfOf(c, run.courier));
   const from = turfOf(a, run.courier) || !marked.length ? pool : marked;
-  const b = from[Math.floor(r() * from.length)]!;
+  let b = from[Math.floor(r() * from.length)]!;
+  // M26: now and then the second card is a scenario day (days 2 to 4, from the scenario's ascension), never twice in a row.
+  const day = run.day + 1, run2 = scenarioChance(run, day);
+  const sc = scenarioCards.filter((c) => c.id !== run.card && (getScenarioDef(c.scenario!)?.minAscension ?? 99) <= (run.ascension ?? 0));
+  if (run2 && sc.length && !getCard(run.card).scenario) b = sc[Math.floor(r() * sc.length)]!;
   return [a.id, b.id];
+}
+
+/** M26: how likely tomorrow offers a scenario day (a seeded coin; days 2 to 4 only). */
+export const SCENARIO_ODDS = 0.45;
+function scenarioChance(run: RunState, day: number): boolean {
+  if (day < 2 || day > ROUND.days - 1) return false;
+  return mulberry32(hashSeed(run.seed, 0x5c4e, day))() < SCENARIO_ODDS;
 }
 
 /** What a day's end changes in Goodwill (before the floor at 0). */

@@ -40,6 +40,9 @@ export interface MorningOptions {
   onInvite?: () => Promise<string>;
   /** Free play: back to the title and its rounds. */
   onRounds?: () => void;
+  /** M26: scenario days this courier has played (host, free play). Choosing one makes today that scenario. */
+  scenarios?: { id: string; name: string; blurb: string; best: number }[];
+  onScenario?: (id: string | null) => void;
 }
 
 export interface MorningUi {
@@ -63,6 +66,8 @@ export function showMorning(o: MorningOptions): MorningUi {
     <p>Forecast: <b id="forecast">${f ? WEATHER_INFO[f.weather].name.toLowerCase() : 'clear'}</b>${f ? ` <span class="muted">${WEATHER_INFO[f.weather].blurb}</span>` : ''}</p>
     ${f?.festival ? `<p>🎉 <b id="festival">${esc(f.festival)}</b> <span class="muted">A Festival day: themed mail, and the whole town turns out.</span></p>` : ''}
     ${f && f.event !== 'none' ? `<p>Today: <b id="event">${EVENT_INFO[f.event].name}</b> <span class="muted">${EVENT_INFO[f.event].blurb}</span></p>` : ''}
+    ${host && o.scenarios?.length ? `<div id="scenario-pick" role="radiogroup" aria-label="Day type" style="margin:6px 0"><span class="muted">Today:</span>
+      <button class="btn small on" role="radio" aria-checked="true" data-sc="">Ordinary day</button>${o.scenarios.map((s) => `<button class="btn small secondary" role="radio" aria-checked="false" data-sc="${esc(s.id)}" title="${esc(s.blurb)}">🧭 ${esc(s.name)}${s.best ? ` · ${['', 'Bronze', 'Silver', 'Gold'][s.best]}` : ''}</button>`).join('')}</div>` : ''}
     <p>Parcels: <b>${o.parcelName}</b></p>
     <p class="muted">The day lasts about ${o.dayMinutes} minute${o.dayMinutes === 1 ? '' : 's'}. Read the time from the sky.${f ? ' A Stamp draft opens as you set off (keys 1 / 2 / 3).' : ''}</p>
     <p id="lobby-status" class="muted"></p>
@@ -95,6 +100,10 @@ export function showMorning(o: MorningOptions): MorningUi {
   window.addEventListener('keydown', onKey);
 
   if (host) {
+    root.querySelectorAll<HTMLElement>('#scenario-pick [data-sc]').forEach((b) => b.addEventListener('click', () => {
+      root.querySelectorAll<HTMLElement>('#scenario-pick [data-sc]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.classList.toggle('secondary', !on); x.setAttribute('aria-checked', String(on)); });
+      o.onScenario?.(b.dataset.sc || null);
+    }));
     q('#start-day').addEventListener('click', finish);
     if (o.onRounds) { const back = o.onRounds; root.querySelector('#to-rounds')?.addEventListener('click', back); }
     q('#invite-btn')?.addEventListener('click', async () => {

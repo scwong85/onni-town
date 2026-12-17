@@ -1636,9 +1636,13 @@ describe('M17 rounds', () => {
     expect(bought.rerollCount).toBe(1);
     await snap(page, '115-shop');
     // UX PR 3: "On to day 2" opens the Tomorrow dialog; Back keeps the choice, Set off leaves.
+    // M26 S5a: make tomorrow's second card a scenario day, and check the dialog says so.
+    await page.evaluate(() => { (window as any).__onni.run().nextCards[1] = 'sc_blackout'; });
+    bought.nextCards[1] = 'sc_blackout';
     await page.click('#shop-done');
     await page.waitForSelector('#tomorrow');
     await page.click('#card-1');
+    expect(await page.textContent('#card-1')).toMatch(/Blackout.*Scenario.*Bronze counts as the target met/s);
     expect((await runOf(page)).card).toBe(bought.nextCards[1]);
     expect(await page.evaluate(() => document.activeElement?.id)).toBe('card-1');
     await snap(page, '116-tomorrow');
@@ -1660,6 +1664,7 @@ describe('M17 rounds', () => {
     await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round.day === 2);
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].stamps)).toEqual(bought.stamps);
     expect(await page.evaluate(() => (window as any).__onni.world.state.plan.round.card)).toBe(bought.nextCards[1]);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.scenario?.id)).toBe('blackout');
     expect(errors).toEqual([]);
     await page.close();
   });
@@ -3382,6 +3387,30 @@ describe('M26 S1: a scenario day', () => {
     // One haul item delivered shows in the counter.
     await page.evaluate(() => { const st = (window as any).__onni.world.state; st.parcels[0].delivered = true; });
     await page.waitForFunction(() => /Moved 1 \//.test(document.querySelector('#scenario-bar .sc-haul')?.textContent ?? ''), undefined, { timeout: 5000 });
+    expect(errors).toEqual([]);
+  }, 60_000);
+  it('Free play: a scenario you have played is offered on the morning screen, and picking it makes today that scenario', async () => {
+    const { page, errors } = await open(`${BASE}?seed=12&day=100&mode=endless`);
+    await page.evaluate(() => localStorage.removeItem('onni.save'));
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    // Nothing played yet: no chooser.
+    expect(await page.locator('#scenario-pick').count()).toBe(0);
+    await page.evaluate(() => {
+      const sv = (window as any).__onni.save();
+      sv.album.scenarios = { tide_table: { best: 2, played: 1 } };
+      localStorage.setItem('onni.save', JSON.stringify(sv));
+    });
+    await page.reload();
+    await page.waitForSelector('#scenario-pick', { timeout: 8000 });
+    expect(await page.textContent('#scenario-pick')).toMatch(/Ordinary day.*Tide Table · Silver/s);
+    expect(await page.locator('#scenario-pick [data-sc="blackout"]').count()).toBe(0);
+    await page.click('#scenario-pick [data-sc="tide_table"]');
+    await page.click('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.click('#draft [data-pick="0"]');
+    await page.waitForSelector('#scenario-bar.show', { timeout: 5000 });
+    expect(await page.textContent('#scenario-bar')).toContain('Tide Table');
     expect(errors).toEqual([]);
   }, 60_000);
 });

@@ -20,7 +20,7 @@ import { isPetKind, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
-import { getParcelDef, getScenarioDef, parcelDefs } from './sim/content';
+import { getParcelDef, getScenarioDef, parcelDefs, scenarioDefs } from './sim/content';
 import { dayFraction, isGoldenHour } from './sim/day';
 import { CARD_EVENTS, EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
@@ -129,9 +129,11 @@ async function boot() {
     const f = fixed || forceWeather || forceEvent ? undefined : festivalFor(n, rank);
     return f ? { weather: f.weather, event: f.event, festival: { id: f.id, name: f.name, ...(f.onlyParcels ? { onlyParcels: f.onlyParcels } : {}) } } : { weather: forceWeather, event: forceEvent };
   };
+  /** M26: free play: the scenario picked on the morning screen for today (cleared once the day's plan is made). */
+  let freeScenario: string | undefined;
   const makePlan = (n: number): DayPlan => {
     const profiles = host!.profiles;
-    return planDay({
+    const plan = planDay({
       seed: seedFor(n), players: host!.roster.length, dayNumber: n, restored: save.town.restored, lateMail: save.town.lateMail,
       rankTests: profiles.filter((p) => p.profile.rankTest).map((p) => p.id),
       ...festivalOpts(n, Math.max(1, ...profiles.map((p) => p.profile.rank))),
@@ -142,8 +144,10 @@ async function boot() {
       pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petCap(p.profile.rank, p.profile.gear ?? [], p.profile.free?.couriers))
         .map((kind) => ({ owner: p.id, kind }))),
       trophies: save.meta.trophies,
-      ...(forceScenario ? { scenario: forceScenario } : {}),
+      ...((forceScenario ?? freeScenario) ? { scenario: (forceScenario ?? freeScenario)! } : {}),
     });
+    freeScenario = undefined;
+    return plan;
   };
   const forecastFor = (n: number) => {
     const p = planDay({ seed: seedFor(n), players: 1, ...festivalOpts(n, save.rank) });
@@ -303,6 +307,7 @@ async function boot() {
       ? (parcelIds.length ? parcelIds : ['cake', 'soup']).map((id) => parcelDefs.find((d) => d.id === id)!.name.toLowerCase()).join(', ')
       : `${SCALING[Math.max(1, session.roster.length)]!.parcels} parcels${session.roster.length < 4 ? ' (more with friends)' : ''}`,
     dayMinutes: Math.round((dayLength / 60) * 10) / 10,
+    ...(!fixed && !isGuest && !forceScenario ? { scenarios: scenarioDefs.filter((d) => !d.test && save.album.scenarios?.[d.id]).map((d) => ({ id: d.id, name: d.name, blurb: d.blurb, best: save.album.scenarios![d.id]!.best })), onScenario: (id: string | null) => { freeScenario = id ?? undefined; } } : {}),
     ...(!fixed && !roomParam && !isGuest ? { onRounds: () => { location.href = menuUrl(); } } : {}),
     onInvite: host && !roomOpen && first ? async () => {
       const room = roomParam ?? randomRoom();

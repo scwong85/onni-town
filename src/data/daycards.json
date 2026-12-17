@@ -27,5 +27,10 @@
     { "id": "lighthouse", "name": "Lighthouse Night", "blurb": "The lamp is relit tonight: oil, the new lens and the keeper's supper, all up the cliff path before dark.", "weather": "clear", "event": "none", "focus": ["cliffs", "hill"], "onlyParcels": ["lamp_oil", "lantern_oil", "lens_case", "keeper_supper", "smoked_herring", "jar_of_fog"], "minAscension": 7, "target": 68, "bonus": 30 },
     { "id": "lantern_festival", "name": "Lantern Festival", "blurb": "The lantern walk at dusk: the harbour square and Old Town packed shoulder to shoulder, stalls everywhere, the dragon dancing through, and only festival mail.", "weather": "clear", "event": "lantern_market", "focus": ["harbour", "oldtown"], "onlyParcels": ["paper_lanterns", "festival_candles", "cardamom_buns", "lingonberry_sorbet", "wish_letter", "dragon_head"], "minAscension": 3, "target": 50, "bonus": 25 },
     { "id": "midwinter", "name": "Midwinter Ice Fair", "blurb": "The longest night on the frozen canal: skaters race the rings, the thin ice groans, and every parcel is for the fair.", "weather": "snow", "event": "ice_fair", "focus": ["harbour", "oldtown"], "onlyParcels": ["glogi_flask", "race_skates", "star_lantern", "midwinter_ham", "ice_lantern", "ice_swan"], "minAscension": 10, "target": 60, "bonus": 35 }
+  ],
+  "scenarioCards": [
+    { "id": "sc_tide_table", "name": "Tide Table", "blurb": "The canal drains at midday. Plan your trips around low water.", "weather": "clear", "event": "none", "focus": ["harbour", "oldtown"], "scenario": "tide_table", "hard": true, "reward": 20 },
+    { "id": "sc_blackout", "name": "Blackout", "blurb": "Old Town's lamps go out in waves. Relight them to see the doors.", "weather": "clear", "event": "none", "focus": ["oldtown"], "scenario": "blackout", "hard": true, "reward": 20 },
+    { "id": "sc_relocation_day", "name": "Relocation Day", "blurb": "The post office moves to Old Town: carry its shelves across the canal.", "weather": "clear", "event": "none", "focus": ["harbour", "oldtown"], "scenario": "relocation_day", "hard": true, "reward": 20 }
   ]
 }

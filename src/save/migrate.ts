@@ -1,6 +1,6 @@
 import { emptyFree, FREE, slotsUsed, type FreeBook } from '../sim/free';
 import { getGear, getParcelDef, getPetDef, getScenarioDef, isPetKind } from '../sim/content';
-import { courierDefs, dayCards, festivalDefs, ROUND, type DaySummary, type RunState } from '../sim/round';
+import { courierDefs, dayCards, festivalDefs, scenarioCards, ROUND, type DaySummary, type RunState } from '../sim/round';
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
 import { baseId, comboDefs, getStampDef, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
 import { getBadge } from '../sim/badges';
@@ -218,7 +218,7 @@ const streaks = (v: unknown): Record<string, number> => {
 };
 const isStamp = (id: string) => stampDefs.some((s) => s.id === id || `${s.id}+` === id);
 const isParcel = (id: string) => { try { getParcelDef(id); return true; } catch { return false; } };
-const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => c.id === id) || festivalDefs.some((c) => c.id === id));
+const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => c.id === id) || scenarioCards.some((c) => c.id === id) || festivalDefs.some((c) => c.id === id));
 
 /** A saved round, checked field by field; anything that doesn't fit drops the run (the player starts a new one). */
 /** F2: the free-play book; unknown couriers and Stamps drop out, legendaries and signatures never sit in it. */
