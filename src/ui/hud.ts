@@ -8,6 +8,7 @@ import { getNpcDef, getPetDef, reactionLines, shopDefs } from '../sim/content';
 import { dayFraction, isGoldenHour } from '../sim/day';
 import { districtAt, level } from '../sim/level';
 import { DistrictWatch, districtTitle, mailDistricts } from './places';
+import { darkLamps, lampsOf } from '../sim/light';
 import { RATING_NAMES, scenarioProgress, spansOf } from '../sim/scenario';
 import type { GuideCtx } from './guideflow';
 import { resolvePick, slotsUsed } from '../sim/free';
@@ -110,6 +111,7 @@ export class Hud {
   /** M26: a scenario day's objective: orders delivered, the rating so far and what the next one needs. */
   private scenarioBar = div('scenario-bar');
   private scenarioHtml = '';
+  private lampWave = -1;
   private watch = new DistrictWatch();
   private placeUntil = 0;
   private mailUntil = 0;
@@ -224,7 +226,9 @@ export class Hud {
     // The forecast strip (M26 Tide Table): low water as a band along the day, and a mark for now.
     const low = spansOf(sc.timeline, 'tide');
     const strip = low.length ? `<span class="sc-tide" title="Low water: the flats are walkable">${low.map(([a, b]) => `<i style="left:${a * 100}%;width:${(b - a) * 100}%"></i>`).join('')}<u class="sc-now"></u></span>` : '';
-    const html = `<span class="sc-l1"><b>${sc.name ?? 'Scenario'}</b><span class="sc-count">${g.delivered} / ${g.total}</span></span><span class="sc-l2">${medal}${next}</span>${strip}`;
+    const lamps = lampsOf(sc, state.broken ?? []);
+    const lit = lamps.length ? `<span class="sc-lamps" title="Lit lamps show the doors around them">💡 ${lamps.filter((l) => l.lit).length} / ${lamps.length}</span>` : '';
+    const html = `<span class="sc-l1"><b>${sc.name ?? 'Scenario'}</b><span class="sc-count">${g.delivered} / ${g.total}</span></span><span class="sc-l2">${medal}${next}</span>${lit}${strip}`;
     if (html !== this.scenarioHtml) { this.scenarioHtml = html; this.scenarioBar.innerHTML = html; }
     const now = this.scenarioBar.querySelector('.sc-now') as HTMLElement | null;
     if (now) now.style.left = `${Math.min(100, (state.tick / TICK_RATE / state.day.dayLength) * 100)}%`;
@@ -306,6 +310,11 @@ export class Hud {
       // M26 Tide Table: the harbour bell at each turn, and a word about the flats (nothing at dawn: the day starts at high water).
       if (e.do === 'warn') { bell(); this.toast(e.open ? '🔔 The tide is turning! <b>Get off the flats</b>: the water is coming in.' : '🔔 The tide is going out. <b>The flats will be walkable</b> in a moment.', 3600, 'critical'); }
       else if (e.tick > 0) { bell(); this.toast(e.open ? 'High water: the flats are under again.' : '🌊 Low water! <b>The flats are open</b>: a short cut across the canal.', 3200, 'critical'); }
+    }
+    else if (e.type === 'scenario' && e.label === 'lamp' && e.do === 'gate') {
+      // M26 Blackout: you relight one, or a wave of lamps goes out (nothing at dawn).
+      if (e.open && e.playerId !== undefined) { if (e.playerId === localId) this.toast('💡 Lamp lit', 1400); }
+      else if (!e.open && e.tick > 0 && this.lampWave !== e.tick) { this.lampWave = e.tick; this.toast('🌑 The lamps are going out! <b>Relight them</b> (Interact) to see your way.', 3200, 'critical'); }
     }
     else if (e.type === 'happening' && e.phase === 'warn') this.toast(`⛅ ${getHappening(e.id).warn ?? ''}`, 3600, 'critical');
     else if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
@@ -578,7 +587,7 @@ export class Hud {
       const room = keeperRoom(state, localId, perks.satchel, perks.petCarry, perks.heavyHerd > 0);
       const act = findInteraction(state.parcels, level, p, state.players, {
         reach: perks.catchReach, npcPos: now.posOf, talkable: now.talkable, petOwner: room.petOwner, petRoom: room.petRoom, petDuo: room.petDuo,
-        bagRoom: room.bagRoom, shops: openShops(state.plan), stops: openStops(state.plan, level), bagMedium: perks.envelope > 0, deliverReach: perks.reach,
+        bagRoom: room.bagRoom, shops: openShops(state.plan), stops: openStops(state.plan, level), darkLamps: darkLamps(state.plan?.scenario, state.broken ?? []), bagMedium: perks.envelope > 0, deliverReach: perks.reach,
         ...courierOptsFor(perks, state, localId, p.mode === 'grounded' || p.mode === 'sledding'),
       });
       // The pet that would take it: the goat for heavy parcels, another pet first for light ones.
@@ -606,6 +615,7 @@ export class Hud {
         const into = act.stash === 'bag' ? 'your satchel' : `your ${petName(held.defId)}`;
         html = `<b>${glyph(device, 'interact')}</b> Put the ${getParcelDef(held.defId).name} in ${into} and pick up the ${getParcelDef(act.parcel.defId).name}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       }
+      else if (act?.kind === 'lamp') html = `<b>${glyph(device, 'interact')}</b> 💡 Light the lamp <span class="muted">· lit lamps show you the doors around them</span>`;
       else if (act?.kind === 'shop') {
         const sh = shopDefs.find((x) => x.id === act.shopId)!;
         html = `<b>${glyph(device, 'interact')}</b> Shop at ${sh.icon} ${sh.name} <span class="muted">${sh.blurb}</span>`;

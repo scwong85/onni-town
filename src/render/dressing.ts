@@ -253,7 +253,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       root.remove(day);
       day = new THREE.Group();
       root.add(day);
-      for (const id of [...breakObjs.keys()]) if (id.startsWith('market:') || id.startsWith('lmarket:') || id.startsWith('bridge:') || id.startsWith('tide_')) breakObjs.delete(id);
+      for (const id of [...breakObjs.keys()]) if (id.startsWith('market:') || id.startsWith('lmarket:') || id.startsWith('bridge:') || id.startsWith('tide_') || id.startsWith('lamp_')) breakObjs.delete(id);
       const restored = plan?.restored.includes('cafe') ?? false;
       boarded.visible = !restored;
       cafe.visible = restored;
@@ -273,6 +273,22 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       if (!plan) return;
       // A7: the town trophies built so far.
       for (const t of plan.trophies ?? []) { const def = getTrophy(t.id); if (def) day.add(buildTrophy(kit, assets, def, t)); }
+      // M26 Blackout: a lamp post with a glowing bulb; a dark cap covers the bulb while the lamp is out (the sim's gate is open when lit).
+      for (const g of plan.scenario?.gates ?? []) {
+        if (!g.lamp) continue;
+        const post = new THREE.Group();
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 3.4, 8), kit.variant('#3d3a46'));
+        pole.position.y = 1.7; pole.castShadow = true;
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffe08a' }));
+        bulb.position.y = 3.5;
+        post.add(pole, bulb);
+        post.position.set(g.pos[0], 0, g.pos[2]);
+        day.add(post);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.31, 12, 8), kit.variant('#2b2833'));
+        cap.position.set(g.pos[0], 3.5, g.pos[2]);
+        day.add(cap);
+        breakObjs.set(g.id, cap);
+      }
       for (const b of planBoxes(plan)) {
         if (b.hidden) continue;
         if (b.mat === 'ice') {

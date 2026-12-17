@@ -222,3 +222,9 @@ Tide Table is built, with three differences from the sketch:
 - Built: `src/sim/sorting.ts` (plan data, capacity, estimates, next-on-plan, streak count), `src/ui/sorting.ts` (the table), plan-following in `DeliveryList` (Deliver-to and Pick-up cards), a pause while open, and `planTrips` now returns its trips so Suggest can fill the table.
 - Deliberately left for S5: the streak display and bonus (needs host accounting and a wire field), co-op claims, and the round card / free-play entries. The plan lives in the client for the day; it is not saved and not sent.
 - Known roughness: at day start a courier has only hands, so Suggest makes one-order trips until a satchel or pet is in play. The phone layout stacks the panes and was checked only by CSS, not on a device.
+
+## 8e. S4a result (2026-12-17): Blackout
+
+- Built: the `lamp` gate flag, `src/sim/light.ts` (lit lamps, `canSee`), the `lamp` interaction, the dark rule on the Deliver-to and Pick-up cards, lamp posts in the renderer, a lit-lamp count on the objective card, and the `blackout` scenario (nine lamps, three waves).
+- Found on the way: a scenario in a district the courier had not opened crashed `planDay` (no available townsfolk). A scenario's focus districts are now open for its day.
+- Honest gaps: there is no night look; Blackout's numbers are untuned (no bot walks it); Wilma's pets do not see in the dark. S4b (Relocation Day, the `haul` objective with duo items and the office that moves at 70%) is not started: it needs new carried items, not only data.

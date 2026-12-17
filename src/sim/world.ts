@@ -22,6 +22,7 @@ import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE
 import { createPlayer, MOVEMENT, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import { dueEntries, dueWarnings } from './scenario';
+import { darkLamps } from './light';
 import { hashSeed, stampDefs } from './stamps';
 import { inFreePool, landPick, resolvePick } from './free';
 import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
@@ -117,7 +118,7 @@ export type WorldEvent =
   | ({ tick: number; type: 'quest' } & QuestEvent)
   /** A round happening (M17b) began or ended (`playerId`: who found the postbox; `missed`: the gull's parcel went home). */
   /** M26: a scenario's timeline changed the world (a gate opened or shut). */
-  | { tick: number; type: 'scenario'; id: string; do: 'gate' | 'warn'; open: boolean; label?: string }
+  | { tick: number; type: 'scenario'; id: string; do: 'gate' | 'warn'; open: boolean; label?: string; playerId?: number }
   | { tick: number; type: 'happening'; id: HappeningId; phase: 'warn' | 'start' | 'end'; playerId?: number; missed?: boolean }
   /** Coins outside deliveries (M17b): the gull's parcel, the mailbag letters, buried treasure. */
   | { tick: number; type: 'coins'; playerId: number; coins: number; why: 'heist' | 'letter' | 'letters' | 'treasure' | 'rescue' }
@@ -722,7 +723,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const room = keeperRoom(s, p.id, p.perks.satchel, p.perks.petCarry, p.perks.heavyHerd > 0);
     const act = p.scene || p.ride > 0 ? null : findInteraction(s.parcels, level, p, active, {
       reach: p.perks.catchReach, petOwner: room.petOwner, npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
-      petRoom: room.petRoom, petDuo: room.petDuo,
+      petRoom: room.petRoom, petDuo: room.petDuo, darkLamps: darkLamps(s.plan.scenario, s.broken),
       bagRoom: Math.max(0, p.perks.satchel - keptBy(s, p.id, 'bag')), shops: openShops(s.plan), stops: openStops(s.plan, level),
       bagMedium: p.perks.envelope > 0, deliverReach: p.perks.reach + JOB.corgiReach * jobOf(s, p, 'corgi'),
       ...courierOpts(s, p),
@@ -795,6 +796,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
         s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid, ...fromInfo });
       } else if (act.kind === 'deliver') deliver(world, p, act.parcel, act.npcId, now, dropVia(p, act.parcel));
       else if (act.kind === 'talk') startTalk(world, p, act.npcId, now);
+      else if (act.kind === 'lamp') {
+        s.broken[act.lampId] = -1; world.physics.setBroken(act.lampId, true);
+        s.events.push({ tick: s.tick, type: 'scenario', id: act.lampId, do: 'gate', open: true, label: 'lamp', playerId: p.id });
+      }
       else if (act.kind === 'shop') s.events.push({ tick: s.tick, type: 'shop', playerId: p.id, shopId: act.shopId });
       else if (act.kind === 'travel') {
         // Travel is instant: you arrive at once and the day moves on BUS_SECONDS (no waiting out the ride).
@@ -1359,7 +1364,7 @@ function standAgain(world: World): void {
   for (const [id, at] of Object.entries(s.broken)) {
     if (at < 0 || s.tick < at) continue;
     const b = world.level.boxes.find((q) => switchId(q) === id);
-    const blocked = b && s.players.some((q) => Math.abs(q.pos.x - b.pos[0]) < b.size[0] / 2 + CAPSULE_RADIUS && Math.abs(q.pos.z - b.pos[2]) < b.size[2] / 2 + CAPSULE_RADIUS
+    const blocked = b && b.size[1] >= 0.1 && s.players.some((q) => Math.abs(q.pos.x - b.pos[0]) < b.size[0] / 2 + CAPSULE_RADIUS && Math.abs(q.pos.z - b.pos[2]) < b.size[2] / 2 + CAPSULE_RADIUS
       && q.pos.y - CAPSULE_CENTER_Y < b.pos[1] + b.size[1] / 2);
     if (blocked) continue;
     delete s.broken[id];

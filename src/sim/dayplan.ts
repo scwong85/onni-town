@@ -282,7 +282,9 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const blow = 3.5 * (event === 'kites' ? KITES.windMul : 1);
   const wind = weather === 'gale' ? { x: Math.cos(angle) * blow, z: Math.sin(angle) * blow } : { x: 0, z: 0 };
 
-  const open = openDistricts(o.round ? MAX_RANK : o.teamRank ?? MAX_RANK, level, restored);
+  // M26: a scenario's districts are open for its day, whatever the courier's rank (its walls come down with them).
+  const opened = openDistricts(o.round ? MAX_RANK : o.teamRank ?? MAX_RANK, level, restored);
+  const open = sdef ? [...new Set([...opened, ...sdef.focus])] : opened;
   const R = o.round && o.round.day <= EARLY_DAYS ? starterDay(o.round, open) : o.round;
   // Mail (recipients, senders, spots) stays inside the starter pair on the early days; `open` still says which districts the town has open.
   // M26: a scenario keeps the whole day to its own districts.

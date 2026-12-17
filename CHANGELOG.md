@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 — Scenario days S4a: Blackout
+- **The second scenario:** Old Town's nine street lamps go out in three waves (about 22%, 42% and 62% of the day, with the usual seeded jitter). Press Interact at a dark lamp to light it; it stays lit until its own wave. 8 to 10 orders, all in Old Town; Bronze, Silver and Gold at 50%, 70% and 85%. A scenario now opens its own districts for the day whatever the courier's rank (without this, a low-rank courier had no Old Town mail at all).
+- **What darkness does:** sight, not danger. Beyond 10 m you can only make out a door within 14 m of a lit lamp. Otherwise the Deliver-to and Pick-up cards say "too dark: find a lit lamp" and drop their arrow and distance (and the screen-edge arrow). The objective card counts lit lamps; a toast says when the lamps are going out. The street lamps are posts with a glowing bulb that a dark cap covers while the lamp is out.
+- **No new wire:** a lamp is a scenario gate flagged `lamp` ("open" means lit), so it uses the same host-to-guest `broken` channel as the tide flats. `src/sim/light.ts` holds the pure rules; `findInteraction` has a `lamp` action.
+- **Not done:** the town does not look dark (only the lamps and the cards change), no bot has tuned Blackout (the ratings are copied from Tide Table), and the pets-see-in-the-dark idea is left out. Relocation Day (the haul objective) is S4b.
+- **Tests:** `tests/m26-blackout.test.ts`, an e2e "Blackout" test.
+
 ## 2026-12-17 — Scenario days S3: the Sorting table
 - **A planning screen on scenario days:** when the clock is about to run, the Sorting table opens: the manifest as a list, a small map (Harbour, canal, bridge, mud flats at low water, numbered pick-ups and hand-overs) and your trips. Tap an order to add it to the open trip; move it earlier or later, take it off, start a new trip, or ask for a suggested plan (the planner from S2, using your carrying room). Each trip shows a rough finish time and warns when it runs past closing. Solo days wait while it is open. Click the objective card to open it again.
 - **The plan is a guide:** the Deliver-to card follows the next planned parcel you carry; with empty hands the Pick-up card points at the next planned parcel and says which trip it is on. Nothing stops you doing something else; picking by hand still works.

@@ -34,7 +34,7 @@ async function open(url: string): Promise<{ page: Page; errors: string[] }> {
     };
   });
   const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => errors.push(String(e.stack ?? e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   if (THROTTLE > 1) { // E2E_CPU_THROTTLE=3 mimics a slow CI runner
     const cdp = await ctx.newCDPSession(page);
@@ -3333,6 +3333,34 @@ describe('M26 S1: a scenario day', () => {
     await page.click('#sorting .st-clear');
     expect(await page.locator('#sorting .chip').count()).toBe(0);
     await page.click('#sorting .st-done');
+    expect(errors).toEqual([]);
+  }, 60_000);
+  it('Blackout: lamps go out, the card says it is too dark, Interact lights one', async () => {
+    const { page, errors } = await open(`${BASE}?seed=12&day=100&mode=endless&scenario=blackout`);
+    await page.evaluate(() => localStorage.removeItem('onni.save'));
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible', timeout: 8000 }).catch((e) => { throw new Error(`${e.message} :: ${JSON.stringify(errors)}`); });
+    await page.click('#draft [data-pick="0"]');
+    await page.waitForSelector('#sorting.show', { timeout: 5000 });
+    await page.click('#sorting .st-done');
+    await page.waitForSelector('#scenario-bar.show .sc-lamps', { timeout: 5000 });
+    expect(await page.textContent('#scenario-bar .sc-lamps')).toContain('9 / 9');
+    // Walk the clock through the three waves (jumping past an entry would skip it).
+    await page.evaluate(async () => {
+      const st = (window as any).__onni.world.state, len = st.day.dayLength * 60;
+      const waves = [...new Set(st.plan.scenario.timeline.filter((e: any) => e.at > 0 && !e.open).map((e: any) => e.at))].sort() as number[];
+      for (const at of waves) { st.tick = Math.round(at * len) - 20; await new Promise((r) => setTimeout(r, 700)); }
+    });
+    await page.waitForFunction(() => /0 \/ 9/.test(document.querySelector('#scenario-bar .sc-lamps')?.textContent ?? ''), undefined, { timeout: 6000 }).catch(async (e) => { throw new Error(`${e.message} :: ${await page.evaluate(() => `${document.querySelector('#scenario-bar')?.textContent} tick=${(window as any).__onni.world.state.tick} broken=${Object.keys((window as any).__onni.world.state.broken)}`)}`); });
+    // Stand beside a dark lamp, far from every door: the card cannot say where anyone is.
+    await teleport(page, -15, 1.2, -56);
+    await page.waitForTimeout(600);
+    await snap(page, '94-blackout');
+    await page.waitForFunction(() => /light the lamp/i.test(document.querySelector('#prompt')?.textContent ?? ''), undefined, { timeout: 5000 });
+    await page.keyboard.press('e');
+    await page.waitForFunction(() => /1 \/ 9/.test(document.querySelector('#scenario-bar .sc-lamps')?.textContent ?? ''), undefined, { timeout: 5000 });
     expect(errors).toEqual([]);
   }, 60_000);
 });

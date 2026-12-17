@@ -10,14 +10,14 @@ import type { Box } from './level';
 /** A gate in the plan: a collider the timeline opens and closes. It starts shut. */
 export interface GateDef {
   id: string; pos: [number, number, number]; size: [number, number, number];
-  color?: string; mat?: string; /** Collider only: not drawn. */ hidden?: boolean;
+  color?: string; mat?: string; /** M26 Blackout: a street lamp (open means lit). */ lamp?: boolean; /** Collider only: not drawn. */ hidden?: boolean;
 }
 
 /** One dated change: at this fraction of the day (0 to 1), the gate opens or shuts. */
 export interface TimelineEntry {
   at: number; do: 'gate'; id: string; open: boolean;
   /** What the change is, for the HUD, the bell and the forecast strip (`tide`: a gate that is open while the water is high). */
-  label?: 'tide';
+  label?: 'tide' | 'lamp';
   /** Warn this much of the day before it happens (a bell and a toast). */
   warn?: number;
 }

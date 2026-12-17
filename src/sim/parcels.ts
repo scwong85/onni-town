@@ -210,9 +210,16 @@ export type Interaction<P extends ViewParcel = ParcelState> =
   /** At a post bus stop with nothing else to do: ride to the other stop (M15). */
   | { kind: 'travel'; to: string }
   /** Nothing else to do here: chat with the townsperson in front of you (M11). */
-  | { kind: 'talk'; npcId: string };
+  | { kind: 'talk'; npcId: string }
+  /** M26 Blackout: a street lamp that has gone out, within reach: light it. */
+  | { kind: 'lamp'; lampId: string };
+
+/** How close a courier stands to light a lamp (metres). */
+export const LAMP_REACH = 2.2;
 
 export interface InteractOpts {
+  /** M26 Blackout: the lamps that are out (feet position of each). */
+  darkLamps?: { id: string; x: number; y: number; z: number }[];
   /** Catch reach multiplier (Postal Pigeon). */
   reach?: number;
   /** Room left with this courier's pets (0: none or full), and whether the goat has room (heavy and two-person parcels). */
@@ -307,6 +314,11 @@ export function findInteraction<P extends ViewParcel>(
     }
     return id ? { kind: 'talk', npcId: id } : null;
   };
+  const lamp = (): Interaction<P> | null => {
+    let id: string | null = null, bestL = LAMP_REACH;
+    for (const l of opts.darkLamps ?? []) { const d = horizontal(feet, l); if (d <= bestL && Math.abs(feet.y - l.y) < 2) { id = l.id; bestL = d; } }
+    return id ? { kind: 'lamp', lampId: id } : null;
+  };
   const shop = (): Interaction<P> | null => {
     for (const sh of opts.shops ?? []) if (horizontal(feet, sh) <= SHOP_RADIUS && Math.abs(feet.y - sh.y) < 1.5) return { kind: 'shop', shopId: sh.id };
     for (const st of opts.stops ?? []) if (horizontal(feet, st) <= STOP_RADIUS && Math.abs(feet.y - st.y) < 1.5) return { kind: 'travel', to: st.to };
@@ -383,7 +395,7 @@ export function findInteraction<P extends ViewParcel>(
       if (pr) return { kind: 'swap', parcel: pr, stash: toBag ? 'bag' : 'pet' };
     }
     // Two couriers on one sofa: Interact means "set it down together". On your own cart you can still chat.
-    return together ? null : talk() ?? shop();
+    return together ? null : lamp() ?? talk() ?? shop();
   }
   const viaKept = keptNear();
   if (viaKept) return viaKept;
@@ -409,7 +421,7 @@ export function findInteraction<P extends ViewParcel>(
     const d = horizontal(feet, pr.pos);
     if (d <= PARCEL.pickupRadius && Math.abs(feet.y - pr.pos.y) < 1.5 && d < bestD) { best = pr; bestD = d; }
   }
-  return best ? { kind: 'pickup', parcel: best } : talk() ?? shop();
+  return best ? { kind: 'pickup', parcel: best } : lamp() ?? talk() ?? shop();
 }
 
 export const recipientName = (parcel: ViewParcel): string => getNpcDef(parcel.recipientId).name;

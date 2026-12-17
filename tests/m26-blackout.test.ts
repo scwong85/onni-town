@@ -1,0 +1,67 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { planDay } from '../src/sim/dayplan';
+import { canSee, darkLamps, isLit, lampsOf, LIGHT } from '../src/sim/light';
+import { Button } from '../src/sim/input';
+import { initPhysics, CAPSULE_CENTER_Y } from '../src/sim/physics';
+import { createWorld, teleportPlayer, TICK_RATE } from '../src/sim/world';
+import { tickAs } from './bots';
+
+beforeAll(async () => { await initPhysics(); });
+
+const DAY = 100;
+const world = async (seed = 4) => {
+  const plan = planDay({ seed, players: 1, scenario: 'blackout' });
+  return { plan, w: await createWorld(seed, 1, { plan, dayLength: DAY }) };
+};
+const toTick = (w: Awaited<ReturnType<typeof world>>['w'], frac: number) => { while (w.state.tick < frac * DAY * TICK_RATE) tickAs(w, 0); };
+
+describe('M26 S4: Blackout', () => {
+  it('stays in Old Town, with nine lamps, all lit at dawn', async () => {
+    const { plan, w } = await world();
+    const sc = plan.scenario!;
+    expect(sc.gates.filter((g) => g.lamp)).toHaveLength(9);
+    expect(plan.parcels.slice(0, sc.total).every((q) => q.spawn[2]! < -40)).toBe(true);
+    tickAs(w, 0);
+    expect(lampsOf(sc, w.state.broken).every((l) => l.lit)).toBe(true);
+  });
+
+  it('the lamps go out in three waves', async () => {
+    const { plan, w } = await world();
+    const sc = plan.scenario!;
+    toTick(w, 0.3);
+    expect(darkLamps(sc, w.state.broken).length).toBe(3);
+    toTick(w, 0.5);
+    expect(darkLamps(sc, w.state.broken).length).toBe(6);
+    toTick(w, 0.7);
+    expect(darkLamps(sc, w.state.broken).length).toBe(9);
+  });
+
+  it('Interact at a dark lamp lights it, and it stays lit until its next scheduled wave', async () => {
+    const { plan, w } = await world();
+    const sc = plan.scenario!;
+    toTick(w, 0.7);
+    const lamp = darkLamps(sc, w.state.broken)[0]!;
+    teleportPlayer(w, 0, { x: lamp.x + 1, y: CAPSULE_CENTER_Y + 0.05, z: lamp.z });
+    for (let i = 0; i < 5; i++) tickAs(w, 0);
+    tickAs(w, 0, { buttons: Button.INTERACT });
+    tickAs(w, 0);
+    expect(darkLamps(sc, w.state.broken).some((l) => l.id === lamp.id)).toBe(false);
+    expect(w.state.events.some((e) => e.type === 'scenario' && e.label === 'lamp' && e.id === lamp.id && e.open)).toBe(true);
+    for (let i = 0; i < 3 * TICK_RATE; i++) tickAs(w, 0);
+    expect(darkLamps(sc, w.state.broken)).toHaveLength(8);
+  });
+
+  it('light rules: far doors are hidden in the dark, near ones and lit ones are not', async () => {
+    const { plan, w } = await world();
+    const sc = plan.scenario!;
+    toTick(w, 0.7);
+    const dark = lampsOf(sc, w.state.broken);
+    const me = { x: dark[0]!.x, z: dark[0]!.z };
+    expect(isLit(dark, me.x, me.z)).toBe(false);
+    expect(canSee(dark, me, { x: me.x + LIGHT.sight - 1, z: me.z })).toBe(true);
+    expect(canSee(dark, me, { x: me.x + LIGHT.sight + 5, z: me.z })).toBe(false);
+    const lit = dark.map((l, i) => (i === 1 ? { ...l, lit: true } : l));
+    expect(canSee(lit, me, { x: lit[1]!.x + 2, z: lit[1]!.z })).toBe(true);
+    expect(isLit([], 0, 0)).toBe(true); // a day without lamps is never dark
+  });
+});
