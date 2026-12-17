@@ -1,6 +1,6 @@
 import { emptyFree, FREE, slotsUsed, type FreeBook } from '../sim/free';
-import { getGear, getParcelDef, getPetDef, getScenarioDef, isPetKind } from '../sim/content';
-import { courierDefs, dayCards, festivalDefs, scenarioCards, ROUND, type DaySummary, type RunState } from '../sim/round';
+import { getGear, getParcelDef, getPetDef, isPetKind } from '../sim/content';
+import { courierDefs, dayCards, festivalDefs, ROUND, type DaySummary, type RunState } from '../sim/round';
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
 import { baseId, comboDefs, getStampDef, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
 import { getBadge } from '../sim/badges';
@@ -115,8 +115,6 @@ export function migrate(raw: unknown): PlayerSave {
   if (r.version === 18) r = { ...r, version: 19, free: emptyFree() };
   // v19 -> v20 (F2): free play's book is a collection with 8 equip slots. `sanitizeFree` equips the first 8 (pages are gone).
   if (r.version === 19) r = { ...r, version: 20 };
-  // v20 -> v21 (M26): the album gains scenario ratings (none yet).
-  if (r.version === 20) r = { ...r, version: 21, album: { ...((r.album ?? {}) as Raw), scenarios: {} } };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -157,15 +155,9 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((meta.stampSeals ?? {}) as Raw)) if (isStamp(k) && typeof v === 'number') sealIn(seals, k, v);
   const badges: Record<string, number> = {};
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
-  const scenarios: PlayerSave['album']['scenarios'] = {};
-  for (const [k, v] of Object.entries((album.scenarios ?? {}) as Raw)) {
-    const e = (v ?? {}) as Raw;
-    if (!getScenarioDef(k) || typeof e.best !== 'number') continue;
-    scenarios[k] = { best: Math.max(0, Math.min(3, Math.round(e.best))), played: Math.max(1, Math.round(Number(e.played) || 1)), ...(firstOf(e.first) ? { first: firstOf(e.first)! } : {}) };
-  }
   const free = sanitizeFree(r.free);
   return {
-    version: 21,
+    version: 20,
     free,
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
@@ -189,7 +181,7 @@ export function migrate(raw: unknown): PlayerSave {
     meta: { postStamps: Math.max(0, num(meta.postStamps, 0)), stampsUnlocked: [...new Set(strs(meta.stampsUnlocked).filter(isStamp))], couriers,
       combos: [...new Set(strs(meta.combos).map((id) => RENAMED_COMBOS[id] ?? id).filter((id) => comboDefs.some((c) => c.id === id)))], roundLog: roundLogOf(meta.roundLog), stampSeals: seals,
       commissions: [...new Set(strs(meta.commissions).filter((id) => getCommission(id)))], trophies: trophiesOf(meta.trophies) },
-    album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals), favours, events: [...new Set(strs(album.events).filter((id) => eventDefs.some((e) => e.id === id)))], badges, scenarios },
+    album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals), favours, events: [...new Set(strs(album.events).filter((id) => eventDefs.some((e) => e.id === id)))], badges },
     ...(run ? { run } : {}),
     ...(r.notice === 'fresh' ? { notice: 'fresh' as const } : {}),
   };
@@ -218,7 +210,7 @@ const streaks = (v: unknown): Record<string, number> => {
 };
 const isStamp = (id: string) => stampDefs.some((s) => s.id === id || `${s.id}+` === id);
 const isParcel = (id: string) => { try { getParcelDef(id); return true; } catch { return false; } };
-const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => c.id === id) || scenarioCards.some((c) => c.id === id) || festivalDefs.some((c) => c.id === id));
+const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => c.id === id) || festivalDefs.some((c) => c.id === id));
 
 /** A saved round, checked field by field; anything that doesn't fit drops the run (the player starts a new one). */
 /** F2: the free-play book; unknown couriers and Stamps drop out, legendaries and signatures never sit in it. */

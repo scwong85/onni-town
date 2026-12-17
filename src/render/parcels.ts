@@ -142,23 +142,6 @@ export function parcelModels(p: Prims): Record<string, Build> {
       g.add(box(0.3, 0.04, 0.2, '#fffaf0', 0.03, 0.18), cyl(0.008, 0.3, '#59d0e6', 0.2, 0.06));
     },
     kitten: (g) => { g.add(box(0.5, 0.3, 0.4, '#c8a070', 0.15), ball(0.16, '#f2b880', 0.42), solid(new THREE.ConeGeometry(0.05, 0.1, 4), '#f2b880', [-0.08, 0.58, 0]), solid(new THREE.ConeGeometry(0.05, 0.1, 4), '#f2b880', [0.08, 0.58, 0])); },
-    // M26 Relocation Day: the old post office's own things.
-    post_shelves: (g) => {
-      g.add(box(1.7, 0.08, 0.1, '#8a5a3a', 0.04), box(0.08, 1.0, 0.1, '#8a5a3a', 0.5, -0.8), box(0.08, 1.0, 0.1, '#8a5a3a', 0.5, 0.8));
-      for (const y of [0.3, 0.6, 0.95]) g.add(box(1.6, 0.05, 0.28, '#a9754c', y));
-      g.add(box(0.3, 0.2, 0.2, '#e2c89a', 0.42, -0.4), box(0.25, 0.16, 0.2, '#d9506a', 0.72, 0.3));
-    },
-    post_counter: (g) => {
-      g.add(box(1.9, 0.7, 0.6, '#8a5a3a', 0.35), box(2.0, 0.07, 0.7, '#c9a26a', 0.74), box(0.4, 0.3, 0.02, '#e8dcc0', 0.45, 0).translateZ(0.31));
-      g.add(cyl(0.08, 0.1, '#b9893a', 0.83, 0.6));
-    },
-    stamp_chest: (g) => { g.add(box(0.6, 0.3, 0.38, '#7a4a32', 0.15), box(0.62, 0.08, 0.4, '#5f3a28', 0.34), box(0.1, 0.1, 0.04, '#d9a521', 0.2).translateZ(0.2)); },
-    ink_crates: (g) => { g.add(box(0.6, 0.3, 0.4, '#b98f5a', 0.15), box(0.5, 0.28, 0.36, '#a9794a', 0.44), cyl(0.06, 0.18, '#2b2e55', 0.68, -0.1), cyl(0.06, 0.18, '#2b2e55', 0.68, 0.12)); },
-    brass_scales: (g) => { g.add(box(0.3, 0.05, 0.2, '#b9893a', 0.03), cyl(0.02, 0.28, '#b9893a', 0.17), box(0.26, 0.03, 0.03, '#b9893a', 0.32), cyl(0.07, 0.02, '#d6a84a', 0.28, -0.12), cyl(0.07, 0.02, '#d6a84a', 0.28, 0.12)); },
-    sorting_frames: (g) => {
-      for (const x of [-0.3, 0, 0.3]) g.add(box(0.05, 1.0, 0.7, '#a9794a', 0.5, x));
-      g.add(box(0.7, 0.05, 0.7, '#8a5a3a', 0.98), box(0.7, 0.05, 0.7, '#8a5a3a', 0.03));
-    },
     toolbox: (g) => { g.add(box(0.7, 0.35, 0.32, '#d9506a', 0.18), box(0.4, 0.06, 0.06, '#4a4a5a', 0.42)); },
     yarn: (g) => { g.add(cyl(0.28, 0.22, '#c28f5c', 0.11), ball(0.12, '#6aa0c8', 0.28, -0.1), ball(0.12, '#f28fa5', 0.3, 0.1)); },
     clock: (g) => {

@@ -34,7 +34,7 @@ async function open(url: string): Promise<{ page: Page; errors: string[] }> {
     };
   });
   const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(String(e.stack ?? e)));
+  page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   if (THROTTLE > 1) { // E2E_CPU_THROTTLE=3 mimics a slow CI runner
     const cdp = await ctx.newCDPSession(page);
@@ -1592,7 +1592,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 21, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 20, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -1636,13 +1636,9 @@ describe('M17 rounds', () => {
     expect(bought.rerollCount).toBe(1);
     await snap(page, '115-shop');
     // UX PR 3: "On to day 2" opens the Tomorrow dialog; Back keeps the choice, Set off leaves.
-    // M26 S5a: make tomorrow's second card a scenario day, and check the dialog says so.
-    await page.evaluate(() => { (window as any).__onni.run().nextCards[1] = 'sc_blackout'; });
-    bought.nextCards[1] = 'sc_blackout';
     await page.click('#shop-done');
     await page.waitForSelector('#tomorrow');
     await page.click('#card-1');
-    expect(await page.textContent('#card-1')).toMatch(/Blackout.*Scenario.*Bronze counts as the target met/s);
     expect((await runOf(page)).card).toBe(bought.nextCards[1]);
     expect(await page.evaluate(() => document.activeElement?.id)).toBe('card-1');
     await snap(page, '116-tomorrow');
@@ -1664,7 +1660,6 @@ describe('M17 rounds', () => {
     await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round.day === 2);
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].stamps)).toEqual(bought.stamps);
     expect(await page.evaluate(() => (window as any).__onni.world.state.plan.round.card)).toBe(bought.nextCards[1]);
-    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.scenario?.id)).toBe('blackout');
     expect(errors).toEqual([]);
     await page.close();
   });
@@ -2620,7 +2615,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(21);
+    expect(saved.version).toBe(20);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2752,7 +2747,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(21);
+    expect(s.version).toBe(20);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -2990,7 +2985,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(21);
+    expect(s.version).toBe(20);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });
@@ -3258,195 +3253,3 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     expect(errors).toEqual([]);
   }, 60_000);
 });
-
-describe('M26 S1: a scenario day', () => {
-  it('shows the objective bar, keeps the mail stream off and rates the orders delivered', async () => {
-    const { page, errors } = await open(`${BASE}?seed=12&day=300&mode=endless&scenario=gate_test`);
-    await page.evaluate(() => localStorage.removeItem('onni.save'));
-    await page.reload();
-    await page.waitForFunction(() => (window as any).__onni);
-    await page.click('#start-day');
-    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
-    await page.click('#draft [data-pick="0"]');
-    await page.waitForSelector('#scenario-bar.show', { timeout: 5000 });
-    expect(await page.textContent('#scenario-bar')).toMatch(/Gate Test.*0 \/ 6.*3 more for Bronze/);
-    expect(await page.evaluate(() => (window as any).__onni.view().plan.parcels.length)).toBe(6);
-    await page.evaluate(() => { const st = (window as any).__onni.world.state; st.parcels.slice(0, 3).forEach((q: any) => { q.delivered = true; }); });
-    await page.waitForFunction(() => /3 \/ 6.*Bronze.*2 more for Silver/.test(document.querySelector('#scenario-bar')?.textContent ?? ''), undefined, { timeout: 5000 });
-    await page.evaluate(() => { const st = (window as any).__onni.world.state; st.tick = Math.round(0.4 * 300 * 60); });
-    await page.waitForTimeout(1500);
-    // Nothing new arrives on a scenario day, even with the manifest half done.
-    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.parcels.length)).toBe(6);
-    await snap(page, '90-scenario-bar');
-    expect(errors).toEqual([]);
-  }, 60_000);
-
-  it('Tide Table: the forecast strip, the bell and the flats at low water', async () => {
-    const { page, errors } = await open(`${BASE}?seed=12&day=100&mode=endless&scenario=tide_table`);
-    await page.evaluate(() => localStorage.removeItem('onni.save'));
-    await page.reload();
-    await page.waitForFunction(() => (window as any).__onni);
-    await page.click('#start-day');
-    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
-    await page.click('#draft [data-pick="0"]');
-    await page.waitForSelector('#scenario-bar.show .sc-tide i', { timeout: 5000 });
-    expect(await page.textContent('#scenario-bar')).toContain('Tide Table');
-    const plan = await page.evaluate(() => (window as any).__onni.view().plan.scenario);
-    const low = plan.timeline.find((e: any) => e.id === 'tide_e' && !e.open).at;
-    // High water: stand at the east flats and look at the canal.
-    await teleport(page, 28, 1.5, -21);
-    await page.waitForTimeout(600);
-    await snap(page, '91-tide-high');
-    // Just before low water the bell warns, then the flats open.
-    await page.evaluate((at) => { (window as any).__onni.world.state.tick = Math.round((at - 0.045) * 100 * 60); }, low);
-    await page.waitForFunction(() => /tide is going out/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 6000 });
-    await page.waitForFunction(() => /Low water/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 8000 });
-    await teleport(page, 28, 1.2, -29); // out on the flats
-    await page.waitForTimeout(900);
-    await snap(page, '92-tide-low');
-    expect(await page.evaluate(() => (window as any).__onni.world.state.broken.tide_e)).toBeUndefined();
-    expect(errors).toEqual([]);
-  }, 60_000);
-  it('Sorting table: suggest a plan, close it, and the Deliver-to card follows the plan', async () => {
-    const { page, errors } = await open(`${BASE}?seed=12&day=100&mode=endless&scenario=tide_table`);
-    await page.evaluate(() => localStorage.removeItem('onni.save'));
-    await page.reload();
-    await page.waitForFunction(() => (window as any).__onni);
-    await page.click('#start-day');
-    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
-    await page.click('#draft [data-pick="0"]');
-    // The table stays shut; a one-line briefing says what the day is. Open it from the bar.
-    await page.waitForSelector('#scenario-bar.show', { timeout: 5000 });
-    expect(await page.locator('#sorting.show').count()).toBe(0);
-    expect(await page.evaluate(() => document.body.innerText)).toContain('Tap the bar at the top to plan your trips');
-    await page.click('#scenario-bar');
-    await page.waitForSelector('#sorting.show', { timeout: 5000 });
-    const t0 = await page.evaluate(() => (window as any).__onni.world.state.tick);
-    await page.waitForTimeout(500);
-    expect(await page.evaluate(() => (window as any).__onni.world.state.tick)).toBe(t0); // the solo day waits at the table
-    // One order by hand, then the suggestion replaces it.
-    await page.click('#sorting .st-add:not([disabled])');
-    expect(await page.locator('#sorting .trip .chip').count()).toBe(1);
-    await page.click('#sorting .st-suggest');
-    expect(await page.locator('#sorting .trip').count()).toBeGreaterThan(1);
-    await snap(page, '93-sorting-table');
-    await page.click('#sorting .st-done');
-    await page.waitForFunction(() => !document.querySelector('#sorting.show'));
-    await page.waitForFunction(() => /Plan · trip 1/.test(document.querySelector('#objective')?.textContent ?? ''), undefined, { timeout: 5000 });
-    // Re-open from the scenario bar.
-    await page.click('#scenario-bar');
-    await page.waitForSelector('#sorting.show');
-    await page.click('#sorting .st-clear');
-    expect(await page.locator('#sorting .chip').count()).toBe(0);
-    await page.click('#sorting .st-done');
-    expect(errors).toEqual([]);
-  }, 60_000);
-  it('Blackout: lamps go out, the card says it is too dark, Interact lights one', async () => {
-    const { page, errors } = await open(`${BASE}?seed=12&day=100&mode=endless&scenario=blackout`);
-    await page.evaluate(() => localStorage.removeItem('onni.save'));
-    await page.reload();
-    await page.waitForFunction(() => (window as any).__onni);
-    await page.click('#start-day');
-    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible', timeout: 8000 }).catch((e) => { throw new Error(`${e.message} :: ${JSON.stringify(errors)}`); });
-    await page.click('#draft [data-pick="0"]');
-    await page.waitForSelector('#scenario-bar.show .sc-lamps', { timeout: 5000 });
-    expect(await page.textContent('#scenario-bar .sc-lamps')).toContain('48 / 48');
-    const stays = await page.evaluate(() => { const sc = (window as any).__onni.view().plan.scenario; const out = new Set(sc.timeline.filter((e: any) => e.label === 'lamp' && !e.open).map((e: any) => e.id)); return sc.gates.filter((g: any) => g.lamp).length - out.size; });
-    // Walk the clock through the three waves (jumping past an entry would skip it).
-    await page.evaluate(async () => {
-      const st = (window as any).__onni.world.state, len = st.day.dayLength * 60;
-      const waves = [...new Set(st.plan.scenario.timeline.filter((e: any) => e.at > 0 && !e.open).map((e: any) => e.at))].sort() as number[];
-      for (const at of waves) { st.tick = Math.round(at * len) - 20; await new Promise((r) => setTimeout(r, 700)); }
-    });
-    await page.waitForFunction((n) => new RegExp(`${n} / 48`).test(document.querySelector('#scenario-bar .sc-lamps')?.textContent ?? ''), stays, { timeout: 6000 }).catch(async (e) => { throw new Error(`${e.message} :: ${await page.evaluate(() => `${document.querySelector('#scenario-bar')?.textContent} tick=${(window as any).__onni.world.state.tick} broken=${Object.keys((window as any).__onni.world.state.broken)}`)}`); });
-    // Stand beside a dark lamp, far from every door: the card cannot say where anyone is.
-    const lampAt: number[] = await page.evaluate(() => { const w = (window as any).__onni.world.state, sc = w.plan.scenario; const g = sc.gates.find((q: any) => q.lamp && w.broken[q.id] === undefined); return [g.pos[0], g.pos[1], g.pos[2]]; });
-    await teleport(page, lampAt[0]! + 1, lampAt[1]! + 1.2, lampAt[2]!);
-    await page.waitForTimeout(1500);
-    await snap(page, '94-blackout');
-    await page.waitForFunction(() => /light the lamp/i.test(document.querySelector('#prompt')?.textContent ?? ''), undefined, { timeout: 5000 });
-    await page.keyboard.press('e');
-    await page.waitForFunction((n) => new RegExp(`${n} / 48`).test(document.querySelector('#scenario-bar .sc-lamps')?.textContent ?? ''), stays + 1, { timeout: 5000 });
-    expect(errors).toEqual([]);
-  }, 60_000);
-  it('Relocation Day: the haul counter, and the old office closing', async () => {
-    const { page, errors } = await open(`${BASE}?seed=12&day=100&mode=endless&scenario=relocation_day`);
-    await page.evaluate(() => localStorage.removeItem('onni.save'));
-    await page.reload();
-    await page.waitForFunction(() => (window as any).__onni);
-    await page.click('#start-day');
-    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
-    await page.click('#draft [data-pick="0"]');
-    await page.waitForSelector('#scenario-bar.show .sc-haul', { timeout: 5000 });
-    expect(await page.textContent('#scenario-bar .sc-haul')).toMatch(/Moved 0 \/ \d+ · orders 0 \/ 4/);
-    const at = await page.evaluate(() => (window as any).__onni.view().plan.scenario.timeline.find((e: any) => e.do === 'relocate').at);
-    await page.evaluate((a) => { const st = (window as any).__onni.world.state; st.tick = Math.round(a * st.day.dayLength * 60) - 20; }, at);
-    await page.waitForFunction(() => /old office has closed/i.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 8000 });
-    await snap(page, '95-relocation');
-    // One haul item delivered shows in the counter.
-    await page.evaluate(() => { const st = (window as any).__onni.world.state; st.parcels[0].delivered = true; });
-    await page.waitForFunction(() => /Moved 1 \//.test(document.querySelector('#scenario-bar .sc-haul')?.textContent ?? ''), undefined, { timeout: 5000 });
-    expect(errors).toEqual([]);
-  }, 60_000);
-  it('Free play: a scenario you have played is offered on the morning screen, and picking it makes today that scenario', async () => {
-    const { page, errors } = await open(`${BASE}?seed=12&day=100&mode=endless&weather=fog`);
-    await page.evaluate(() => localStorage.removeItem('onni.save'));
-    await page.reload();
-    await page.waitForFunction(() => (window as any).__onni);
-    // Nothing played yet: no chooser.
-    expect(await page.locator('#scenario-pick').count()).toBe(0);
-    await page.evaluate(() => {
-      const sv = (window as any).__onni.save();
-      sv.album.scenarios = { tide_table: { best: 2, played: 1 } };
-      localStorage.setItem('onni.save', JSON.stringify(sv));
-    });
-    await page.reload();
-    await page.waitForSelector('#scenario-pick', { timeout: 8000 });
-    expect(await page.textContent('#scenario-pick')).toMatch(/Ordinary day.*Tide Table · Silver/s);
-    expect(await page.locator('#scenario-pick [data-sc="blackout"]').count()).toBe(0);
-    expect(await page.textContent('#forecast')).toBe('fog');
-    await page.click('#scenario-pick [data-sc="tide_table"]');
-    // Tide Table fixes a clear day, and the forecast says so.
-    expect(await page.textContent('#forecast')).toBe('clear');
-    await page.click('#scenario-pick [data-sc=""]');
-    expect(await page.textContent('#forecast')).toBe('fog');
-    await page.click('#scenario-pick [data-sc="tide_table"]');
-    await page.click('#start-day');
-    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
-    await page.click('#draft [data-pick="0"]');
-    await page.waitForSelector('#scenario-bar.show', { timeout: 5000 });
-    expect(await page.textContent('#scenario-bar')).toContain('Tide Table');
-    // M26 S5c: the Sorting table opens, and the plan it makes is the host's own (the same call a guest's plan goes through).
-    await page.waitForSelector('#scenario-bar.show', { timeout: 5000 });
-    await page.click('#scenario-bar');
-    await page.waitForSelector('#sorting.show', { timeout: 5000 });
-    await page.click('#sorting .st-suggest');
-    const mine = await page.evaluate(() => (window as any).__onni.world.state.plans[0]);
-    expect(mine.flat().length).toBeGreaterThan(0);
-    expect(await page.textContent('#sorting .st-proj')).toMatch(/On this plan: about \d+ of \d+ orders by sunset/);
-    expect(await page.textContent('#sorting .st-help')).toContain('plan streak');
-    await page.click('#sorting .st-done');
-    expect(await page.evaluate(() => JSON.stringify((window as any).__onni.view().plans ?? null))).toContain(JSON.stringify(mine));
-    expect(errors).toEqual([]);
-  }, 60_000);
-
-  it('The Album has a Scenarios page: played ones show the best medal and plays, the rest stay ???', async () => {
-    const { page, errors } = await open(`${BASE}?seed=3&day=25`);
-    await page.evaluate(() => {
-      const sv = (window as any).__onni.save();
-      sv.album.scenarios = { tide_table: { best: 3, played: 2, first: { courier: 'kai', round: 1, day: 2 } }, blackout: { best: 0, played: 1 } };
-      localStorage.setItem('onni.save', JSON.stringify(sv));
-    });
-    await page.reload();
-    await page.waitForFunction(() => (window as any).__onni);
-    await page.click('#album-btn');
-    await page.click('#album [data-tab="scenarios"]');
-    expect(await page.textContent('#album-scenarios-count')).toContain('2 of 3');
-    expect(await page.textContent('#album [data-scenario="tide_table"]')).toMatch(/Tide Table.*Gold.*Perfect plan.*played 2×.*First played by Kai, round 1, day 2/s);
-    expect(await page.textContent('#album [data-scenario="blackout"]')).toMatch(/no medal yet.*played 1×/s);
-    expect(await page.textContent('#album [data-scenario="relocation_day"]')).toMatch(/\?\?\?.*Not played yet/s);
-    await snap(page, '162-album-scenarios');
-    expect(errors).toEqual([]);
-  }, 60_000);
-});
-

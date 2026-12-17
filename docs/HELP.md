@@ -692,24 +692,6 @@ Each evening you choose tomorrow from **two day cards**. A card sets weather, an
 
 The **Lantern Market**, **Kite Hill** and **Ice Fair** are special minigames layered onto certain days (stalls, kites that send you skyward, canal skating).
 
-### Planning days (scenarios)
-
-A **planning day** is a day with a puzzle: you know the day's orders up front (the *manifest*) and the town changes on a timetable. Three exist, and each gives **Bronze, Silver or Gold** by the share of the manifest you deliver (50%, 70% and 85% for Tide Table and Blackout; see the Album for each). In a round **Bronze counts as the target met**, so a planning day never costs more Goodwill than a missed ordinary day. The medal also pays Warmth and coins.
-
-| Scenario | The twist | Districts |
-|---|---|---|
-| **Tide Table** | The canal drains at midday (about 28% to 55% of the day). For a while two mud flats are walkable, a shortcut across. Outside low water the canal swallows you. | Harbour, Old Town |
-| **Blackout** | The lamps of Old Town go out in waves. In the dark, door arrows and distances beyond 10 m are hidden unless the door is lit. Press Interact at a dark lamp to relight it. The town dims as lamps go out, and your pets act as scouts: a door near one of them can be seen from afar. | Old Town |
-| **Relocation Day** | Hilda's office moves. Six of its own things (including two-person loads) go from the old office to the new one, and when the old office closes the orders still waiting there move to the new one. | Harbour, Old Town |
-
-**The Sorting table** is optional: a planning day starts with a one-line briefing, and the 📋 Plan button on the objective bar opens it. Lay the orders out in trips: a trip holds as many orders as your hands, satchel and pets carry. "Suggest a plan" fills it in for you. The plan is a guide: the Deliver-to card follows it, nothing is forced. In a solo day the clock stops while the table is open.
-
-**The plan streak.** Deliveries in a row in the order you planned. The objective bar shows it from 2, and **3 or more pays a little Warmth** at sunset (one less than the run, at most 5). Your plan is fixed once you hand over your first parcel.
-
-**Co-op.** The manifest grows by two orders for each extra courier. Everyone's plans are shared: an order a teammate has planned shows their name in your table (you can still take it), and "Suggest a plan" avoids them. Lamps, gates and the move are the same for everyone.
-
-**Where they turn up.** In a round, from **Ascension 2**, tomorrow's second card can be a planning day (days 2 to 4, about 45% of the time, never twice in a row; marked 🧭). In free play, once you have played one, the host's morning screen offers it. The Album's **Scenarios** tab shows your best medal and plays; Gold earns a "Perfect plan" seal.
-
 ## 11. Pets, gear and cosmetics
 
 <!-- BEGIN:gearpets -->
@@ -810,7 +792,7 @@ The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a
 
 ## 13. Records: album, badges, commissions, trophies
 
-**The Album** records every Stamp you have seen, its seals (bronze, silver, gold by level won), your combos, courier stats and more. It is full-screen. A **Scenarios** tab lists the planning days you have played, with your best medal.
+**The Album** records every Stamp you have seen, its seals (bronze, silver, gold by level won), your combos, courier stats and more. It is full-screen.
 
 **Badges** are awarded at the end of a round:
 
@@ -972,8 +954,6 @@ npm run balance        # bot-driven balance reports into docs/balance/
 
 **An Ascension rule.** Add a level to `src/data/ascension.json` (`rule`, `value`) and teach `sim/ascension.ts` the new `rule`. Bump `max` and add a test and a CHANGELOG line.
 
-**A planning day.** Add an entry to `src/data/scenarios.json` (focus districts, manifest `count`, `gates` with ids, a `timeline` of `gate`/`warn`/`relocate` entries by day fraction, `objective.ratings`, `pay`, `minAscension`), then a card for it under `scenarioCards` in `daycards.json` (`scenario` is the id). Gates are plan colliders on the host-to-guest `broken` channel; a gate flagged `lamp` is a Blackout lamp. A haul scenario also needs parcel defs (`special: 'haul'`) with a render model in `src/render/parcels.ts`. Check it with `tests/m26-*.test.ts` patterns and the scenario balance run.
-
 **A courier.** Add to `src/data/couriers.json` (signature, kit, look, challenge) and two entries to `styles` in `stamps.json`; add animation (`anim`) in `render/animator.ts`, a `look` in `character.ts`, and Stamps. Run the bot balance reports (`tests/balance/`).
 
 **A townsperson, a quest, a line of dialogue.** `npcs.json` (look, home, likes), `routines.json` (where they go), `dialogue.json` and `quests.json`. No code.
@@ -993,7 +973,6 @@ npm run balance        # bot-driven balance reports into docs/balance/
 - **Unit tests** (`npm test`): per-milestone files (`tests/m*-*.test.ts`) plus architecture, save, net and parcel tests. They run the real sim headless with *bots* (`tests/bots.ts`).
 - **E2E smoke** (`npm run test:e2e`): Playwright drives a real browser against a build with `VITE_E2E=1`, which exposes the `__onni` test hook.
 - **Balance** (`npm run balance`, not in CI): bot-driven *paced* and *round* bots play whole rounds per courier and ascension level and write `docs/balance/report.md`. Use it after any number change. See `docs/plans/balancing.md` for what "balanced" means.
-- **Planning days** (`BAL_SEEDS=8 npx vitest run -c vitest.balance.config.ts scenarios`, not in CI): the paced bot plays each scenario at three skill levels and writes `docs/balance/scenarios.txt`. The bot teleports, so gates and darkness cost it nothing: read it as an upper bound for an unplanned courier. Tide Table's planning value is compared in `tests/m26-tide.test.ts` (nearest-first against a planner).
 - **CI and deploy** (`.github/workflows/deploy.yml`): typecheck, unit tests and e2e on every pull request; on `main` it builds and deploys to GitHub Pages. A change that touches only Markdown files skips all of it (checks, build and deploy).
 - **A milestone is done when**: its *Done when* passes, tests are added, the CHANGELOG is updated and it is deployed.
 

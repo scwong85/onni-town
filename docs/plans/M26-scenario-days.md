@@ -1,6 +1,6 @@
 # M26: Scenario days (plan, for review)
 
-Status: S0 (the collider spike), S1 (the engine) and S2 (Tide Table) built; everything else is plan only. **Decisions (2026-12-16): cozy (advisory plan, Bronze counts as met, nothing ends the round); Tide Table first; scenarios in both rounds and free play.** Written 2026-12-16 after reading `src/sim/{round,dayplan,world,physics,surprises}.ts`, `src/data/{daycards,surprises}.json`, `docs/plans/M24-climb-and-turf.md`, `docs/plans/C1-co-op-design.md` and the earlier "how to enrich" discussion (idea 5, scenario days, with idea 1, route planning, folded in).
+Status: plan only. Nothing here is built. **Decisions (2026-12-16): cozy (advisory plan, Bronze counts as met, nothing ends the round); Tide Table first; scenarios in both rounds and free play.** Written 2026-12-16 after reading `src/sim/{round,dayplan,world,physics,surprises}.ts`, `src/data/{daycards,surprises}.json`, `docs/plans/M24-climb-and-turf.md`, `docs/plans/C1-co-op-design.md` and the earlier "how to enrich" discussion (idea 5, scenario days, with idea 1, route planning, folded in).
 
 ## 1. The idea in one paragraph
 
@@ -168,39 +168,6 @@ Per CLAUDE.md, each step ends with tests and a deploy, and nothing new starts un
 - **Bots:** a plan-following bot and a nearest-first bot per scenario, run on 20 seeds; the gap is the acceptance test for "planning matters".
 - **Playwright:** start a scenario, the Sorting table opens, build a plan, run to the first timeline event, see the HUD change, finish and see the rating.
 
-## 8a. S0 result (2026-12-16)
-
-S0 is built and the spike passes. What it found:
-
-- **The channel already existed.** Bruno's broken boxes already travel host to guest in the snapshot's `broken` list and the guest's predictor already switches its own colliders (`Predictor.syncBroken`). A scenario gate rides the same path, so **no protocol or wire change** was needed: days without gates are byte-for-byte as before (a test checks `switchables(level)` equals `breakables(level)` there).
-- **What changed:** a `gate` field on `Box` (never breakable by Bruno), `switchId` and `switchables()` (the snapshot index list now covers breakables and gates), a pure `src/sim/scenario.ts` (`ScenarioPlan`, `dueEntries`, `scenarioBoxes`), `stepScenario` in the world step, and a `scenario` world event. `DayPlan.scenario` carries it to guests like any plan field.
-- **Behaviour verified (150 ms each way, 30 ms jitter, 1 host and 1 guest):** the gate holds both couriers until it opens at tick N; the guest's own physics switches the collider off; both walk through; after it shuts both are blocked from either side; a gate due to shut waits while a courier stands in it, and shuts when they leave.
-- **Left for S1 (now done, see 8b):** the objective and ratings, `scenarios.json`, save v21 and protocol 30. A visible gate is moved to S2, where the Tide Table draws water instead of a box.
-- **Note for the Tide Table:** a courier teleported inside a *solid* gate is pushed out by the physics, so timeline entries that close a gate on top of someone rely on the "wait until clear" rule, not on pushing them out.
-
-## 8b. S1 result (2026-12-16)
-
-S1 is built. What it does and where it differs from the sketch:
-
-- **`scenarios.json` and `planDay`:** `PlanOptions.scenario` picks a definition; the planner limits senders, recipients and spots to the scenario's `focus` districts (the same way a round's starter days do), builds the manifest with the ordinary `add` path (so sender slots, traits, far mail and urgent due times all work), and drops the stream. The manifest is the plan's first `total` parcels, so an objective counts uids below `total` and anything added later (a gold seal, a bottle) never counts. The timeline gets seeded jitter (`jitter`).
-- **Objective and rating (`scenarioProgress`, `scenarioOutcome`):** `quota` only. Ratings are shares of the manifest; pay is a table by rating. `dayOutcome` adds the pay to Warmth and Coins, so rounds, Goodwill, the Album and free play keep one accounting path. In a round, Bronze or better counts as met (`settleDay`); the Goodwill sum uses the target when Bronze is reached, so a scenario day never costs more than a missed ordinary day.
-- **Co-op:** the manifest grows by two orders per extra courier (the plan's `SCALING` 12/15/18 is a content-tuning matter for S2). The rating pays every courier the same: the objective is the room's.
-- **HUD, results, save, protocol:** objective card top right (`#scenario-bar`, hidden on other days), a results row, `album.scenarios` (best rating and plays, save v21, migration adds `{}`), protocol 30.
-- **How to see it:** `?scenario=gate_test` in a dev or e2e build, in free play or a round. Players do not meet scenarios until S5.
-- **Differences from the sketch:** no `planScenario` function (it is `buildScenario` plus the `planDay` branch); mail stream "off" is `stream` undefined and `mailTarget` 0; no `stepScenario` objective state (progress is derived from the parcels, so a guest needs nothing new on the wire beyond the plan).
-- **Tests:** `tests/m26-scenario-engine.test.ts` (planning, determinism, ratings, a round day with the bot, settleDay, the guest's plan, save migration and album) and one Playwright test for the HUD card.
-- **Left for S2:** the first real scenario (Tide Table) with flats and water, the visible tide and the bell, the plan-following versus nearest-first bot comparison, and solvability checks.
-
-## 8c. S2 result (2026-12-17)
-
-Tide Table is built, with three differences from the sketch:
-
-- **The water is the canal, not the Island.** The Island is reached on foot; the only water between two districts is the canal between the Harbour and Old Town (one bridge, at x = -9). The flats are two mud causeways across it (x = 28 and x = -36) that stand at low water (28% to 55% of the day). East-bank orders save about 70 m by crossing at x = 28. The Island and lighthouse stay for later scenarios.
-- **The flats are inverted gates.** A flat is solid when its gate is shut; the timeline *opens* (removes) it at high water, starting at tick 0. So no new physics: the S0 channel carries it, and a courier caught out when it opens falls into the canal. Verified in the real physics (falls at high water, walks across at low).
-- **Planning, in a model.** There is no walking bot, so `src/sim/travel.ts` models trips (6.5 m/s, a 1.3 detour, 5 s a stop, a bridge or an open flat, waiting up to 40 s for the tide) and `tests/m26-tide.test.ts` compares a nearest-first courier with a beam-searching planner on 20 seeds. First try with 8 to 10 orders: both finished everything, so the tide changed time, not the result. At 14 to 17 orders the planner wins on 19 of 20 seeds (mean +1.75 orders of about 15) and never loses; every seed reaches Silver, 17 of 20 reach Gold (85%), nearest-first reaches Gold on 5. The count, the 5 s handover and the ratings were set against this model, so they need real play (S6).
-- **Also built:** a harbour bell and notes at each turn of the tide, the forecast strip on the objective card (`windowsOf` reads the timeline), the scenario's fixed clear weather, grouped timeline jitter.
-- **Not built:** a moving water level (the flats appearing is the cue), pets or Stamps in the model, NPC routines in travel times, Island or lighthouse mail, co-op scaling by `SCALING` (two extra orders a courier, as in S1).
-
 ## 9. Questions for you
 
 1. **Where first?** Rounds (a card choice and a Festival), free play (the evening board) or both in S5? I proposed both, rounds gated by ascension.
@@ -217,54 +184,4 @@ Tide Table is built, with three differences from the sketch:
 - Real tuning: all numbers (windows, counts, ratings, bonuses) are first guesses for the bots to test.
 - No scenario has been playtested; the puzzle quality is a design claim until S2's bot comparison and a human play.
 
-## 8d. S3 result (2026-12-17)
-
-- Built: `src/sim/sorting.ts` (plan data, capacity, estimates, next-on-plan, streak count), `src/ui/sorting.ts` (the table), plan-following in `DeliveryList` (Deliver-to and Pick-up cards), a pause while open, and `planTrips` now returns its trips so Suggest can fill the table.
-- Deliberately left for S5: the streak display and bonus (needs host accounting and a wire field), co-op claims, and the round card / free-play entries. The plan lives in the client for the day; it is not saved and not sent.
-- Known roughness: at day start a courier has only hands, so Suggest makes one-order trips until a satchel or pet is in play. The phone layout stacks the panes and was checked only by CSS, not on a device.
-
-## 8e. S4a result (2026-12-17): Blackout
-
-- Built: the `lamp` gate flag, `src/sim/light.ts` (lit lamps, `canSee`), the `lamp` interaction, the dark rule on the Deliver-to and Pick-up cards, lamp posts in the renderer, a lit-lamp count on the objective card, and the `blackout` scenario (nine lamps, three waves).
-- Found on the way: a scenario in a district the courier had not opened crashed `planDay` (no available townsfolk). A scenario's focus districts are now open for its day.
-- Honest gaps: there is no night look; Blackout's numbers are untuned (no bot walks it); Wilma's pets do not see in the dark. S4b (Relocation Day, the `haul` objective with duo items and the office that moves at 70%) is not started: it needs new carried items, not only data.
-
-## 8f. S4b result (2026-12-17): Relocation Day
-
-- Built: `haul` and `relocate` in the scenario engine, six haul parcel defs, the `relocation_day` scenario, the haul counter and the relocation toast.
-- Deliberate simplification: the plan's "haul" objective is a quota over the whole manifest with the haul items counted and shown apart. Items are parcels, not a new entity, so carrying, cart, throwing and the Sorting table all work unchanged.
-- Gaps: untuned (no bot), simple box-built models for the haul items, no "needs two" rule beyond the existing duo parcels, and "senders move" covers only orders waiting with a sender.
-
-## 8g. Guest-side check before S5 (2026-12-17)
-
-`tests/m26-coop.test.ts` runs a host and one guest over the loopback transport (100 ms, jitter) on Blackout and Relocation Day with a two-courier plan. Results: the guest sees the same plan and the manifest for two (+2 orders); lamps going out reach the guest; a guest relights a lamp and it is lit for the host and the guest; the old office closing moves the waiting orders on the guest's screen too; a haul item the guest delivers counts toward the shared haul on both screens. All pass, so the engine needs no change for guests.
-
-Found while writing it: a haul item that is a two-person load cannot be delivered by one courier without the cart (the normal duo rule), so a partner or the cart is needed for the shelves and the counter. Still untested: two couriers carrying one duo haul item together on this day, and the Sorting table's behaviour for a guest (it reads only the shared plan, so it should work, but it has no test).
-
-## 8h. S5a: rounds and free play (2026-12-17)
-
-Scenario cards live in `daycards.json` under `scenarioCards` (weather clear, no event, the scenario's focus, `hard: true`, reward 20). `cardChoices` swaps the second choice for one on days 2–4 when `minAscension` (2 for the three real scenarios) allows, using a seeded coin (`SCENARIO_ODDS` 0.45), never beside another scenario card. `roundPlanOptions` passes the scenario to `planDay`. Free play offers a scenario on the morning screen once `album.scenarios` has it. Bug found by the rounds e2e: `save/migrate.ts` dropped a run with a scenario card; fixed and unit-tested.
-
-## 8i. S5b: Album page (2026-12-17)
-
-A sixth Album tab, `scenarios`, reads `album.scenarios` (best, played, first). Gold shows the "Perfect plan" seal. Goals are printed from the scenario's `objective.ratings`. No save change.
-
-## 8j. S5c: shared plans and the plan streak (2026-12-17)
-
-Plans live in `WorldState.plans` (player id to trips), set through `setPlan` (host and solo use `submitPlan`, a guest sends `{t:'plan'}`), cleaned by `cleanTrips`, locked after that courier's first delivery, and re-broadcast as `{t:'plans'}`. Claims are advisory. `dayOutcome` adds `planBonus(bestPlanStreak)` to Warmth for the courier whose plan it was, so it pays only where scenario pay already pays (rounds). Protocol 31.
-
-## 8k. S6: balance check (2026-12-17)
-
-`tests/balance/scenarios.bal.ts` plays each scenario with the paced bot at three skills (see `docs/balance/scenarios.txt`). It cannot be blocked by a gate or the dark, so it bounds an unplanned courier from above. Result: Tide Table and Relocation Day spread across skill; Blackout is easy for the bot, which says nothing about a player who cannot see the doors. Left unchanged; needs human play.
-
-## 8l. S7: loose ends (2026-12-17)
-
-Built: Blackout night look (`sky.setDark`, lamp pools in `dressing.ts`), pets as scouts (`canSee` takes scout positions), forecast follows the picked scenario, Album hint, a two-courier duo haul test. Still open: Warmth for the plan streak outside solo rounds, human tuning, phone layout, guest-side Sorting table.
-
-## 8m. Sorting table made optional (2026-12-17)
-
-Play testing: the table had no consequence and the planner's suggestion was near-optimal, so it only added a step. It no longer auto-opens; a toast briefs the day and the bar's Plan button opens it. If planning should matter, the lever is the scenarios (tighter windows, expiring orders), not the table.
-
-## 8n. Blackout as night, and the Tide Table flats (2026-12-17)
-
-Blackout no longer places its own lamp posts: every street lamp in `town.json` becomes a lamp gate (48, built in `buildScenario`), a quarter never go out, the rest in three waves. The renderer forces a night sky and lights the nearest lit lamps with real point lights. Tide flats got puddles, a high-water shallows patch and flagged poles so they can be found.
+> **Status (2026-12-17): removed.** Scenario days were built through S7 (commits 45a22bf to fb746cb) and then taken out after play testing. Kept for reference only.

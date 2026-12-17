@@ -7,7 +7,7 @@ import { getParcelDef, heartStampsOf } from '../src/sim/content';
 import { planDay } from '../src/sim/dayplan';
 import { initPhysics } from '../src/sim/physics';
 import {
-  BOOK, buy, cardChoices, dayCards, getCard, festivalDefs, festivalPool, finalScore, goodwillChange, newRun, openShop, overSlots, removePrice, rerollPrice,
+  BOOK, buy, cardChoices, dayCards, festivalDefs, festivalPool, finalScore, goodwillChange, newRun, openShop, overSlots, removePrice, rerollPrice,
   ROUND, roundDay, roundPlanOptions, settleDay, shopStock, slotsOf, daySeed, type RunState,
 } from '../src/sim/round';
 import {
@@ -84,7 +84,7 @@ describe('M19a: ascension', () => {
       expect(dayCards.find((c) => c.id === r.card)?.hard).toBe(true);
       expect(newRun(seed, OPTS, 'ronja', [], [], 0).card).toSatisfy((id: string) => dayCards.find((c) => c.id === id)?.gentle === true);
       const choices = cardChoices({ ...r, day: 2 });
-      for (const id of choices ?? []) expect((getCard(id) as { hard?: boolean }).hard).toBe(true);
+      for (const id of choices ?? []) expect(dayCards.find((c) => c.id === id)?.hard).toBe(true);
     }
   });
 

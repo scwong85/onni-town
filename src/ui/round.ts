@@ -1,7 +1,5 @@
 import { getQuestDef } from '../sim/quests';
 import { districtLabel } from './places';
-import { RATING_NAMES } from '../sim/scenario';
-import { planBonus } from '../sim/sorting';
 import { bindingLabel, keyIs, rebinding } from '../input/keymap';
 import { sealSvg, stampSvg, styleNote, styleTag, subclassTerms } from './stampart';
 import { flyToBook } from './stampdetail';
@@ -490,7 +488,6 @@ export function showRoundResults(
     <div class="row"><span>Deliveries</span><b>${extra.deliveries} · <span class="stars">${Array.from({ length: stars }, (_, k) => `<span style="--d:${0.5 + k * 0.12}s">★</span>`).join('')}</span>${extra.stars > stars ? ` ${extra.stars} ★` : ''}</b></div>
     <div class="row"><span>Coins</span><b id="res-coins">+${sm.coins} → ${run.coins}&nbsp;${COIN}</b></div>
     ${gw}
-    ${sm.scenario ? `<div class="row" id="res-scenario"><span>${sm.scenario.name}</span><b>${sm.scenario.delivered} / ${sm.scenario.total}${sm.scenario.rating ? ` · ${RATING_NAMES[sm.scenario.rating]}` : ''}</b></div>` : ''}${sm.scenario?.planStreak && planBonus(sm.scenario.planStreak) ? `<div class="row" id="res-plan"><span>🧭 Plan streak</span><b>${sm.scenario.planStreak} in a row · +${planBonus(sm.scenario.planStreak)} Warmth</b></div>` : ''}
     ${sm.favours ? `<div class="row" id="res-favours"><span>Favour done</span><b>✔ ${sm.favours > 1 ? `×${sm.favours}` : ''}</b></div>` : ''}
     ${sm.broken ? `<div class="row"><span>Broken</span><b>${sm.broken}</b></div>` : ''}
     ${sm.leftover ? `<div class="row"><span>Late mail left again</span><b>${sm.leftover}</b></div>` : ''}
@@ -675,7 +672,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     }).join('');
     // UX PR 3: tomorrow's card is chosen in its own dialog; the header shows the choice so far.
     const tomorrowCard = getCard(run.nextCards ? run.card : run.festival);
-    const tomorrowName = ('scenario' in tomorrowCard && tomorrowCard.scenario ? '🧭 ' : '') + esc(tomorrowCard.name) + (turfOf(tomorrowCard as DayCard, run.courier) === 'turf' ? ' ★' : turfOf(tomorrowCard as DayCard, run.courier) === 'tough' ? ' ⚑' : '');
+    const tomorrowName = esc(tomorrowCard.name) + (turfOf(tomorrowCard as DayCard, run.courier) === 'turf' ? ' ★' : turfOf(tomorrowCard as DayCard, run.courier) === 'tough' ? ' ⚑' : '');
     root.innerHTML = `<div class="card wide shop2" data-tab="${tab}">
       <div class="shop-head"><h2>The post office shop</h2>
         <div class="shop-pills"><span class="pill" id="shop-coins">${run.coins}&nbsp;${COIN}</span>${run.options.goodwill ? `<span class="pill">${hearts(run.goodwill)}</span>` : ''}<span class="pill" id="shop-pockets">${pocketsLine(run.snacks)}</span><span class="pill muted">before day ${run.day}</span>
@@ -766,7 +763,7 @@ export function showTomorrow(run: RunState, onChoose: (i: 0 | 1) => void, onGo: 
     const bits = [WEATHER_INFO[c.weather].name, c.event !== 'none' ? EVENT_INFO[c.event].name : ''].filter(Boolean).join(' · ');
     return `<b class="tmr-name">${esc(c.name)}</b>${tb ? `<span class="tmr-turf">${tb}</span>` : ''}<p>${esc(c.blurb)}</p>
       <dl><dt>Weather</dt><dd>${bits || '—'}</dd><dt>Districts</dt><dd>${c.focus.map(districtName).join(' & ') || 'all of town'}</dd>
-      ${'scenario' in c && c.scenario ? '<dt>Scenario</dt><dd>🧭 A planning day: Bronze, Silver or Gold. Bronze counts as the target met.</dd>' : ''}${c.tipMul ? `<dt>Tips</dt><dd>×${c.tipMul}</dd>` : ''}${'reward' in c && c.reward ? `<dt>Reward</dt><dd>+${c.reward}&nbsp;${COIN} if you meet the target</dd>` : ''}</dl>
+      ${c.tipMul ? `<dt>Tips</dt><dd>×${c.tipMul}</dd>` : ''}${'reward' in c && c.reward ? `<dt>Reward</dt><dd>+${c.reward}&nbsp;${COIN} if you meet the target</dd>` : ''}</dl>
       ${on ? '<span class="tmr-on">✓ Chosen</span>' : ''}<span hidden>${id}</span>`;
   };
   const draw = () => {

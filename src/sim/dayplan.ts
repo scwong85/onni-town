@@ -3,14 +3,13 @@ import kites from '../data/kites.json';
 import icefair from '../data/icefair.json';
 import type { CrowdDay } from './crowd';
 import { pickFavour, type FavourAsk } from './favours';
-import { getNpcDef, getParcelDef, getScenarioDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
+import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
 import { districtAt, regionAt, regionIce, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
 import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
 import { planSchedule, type Stop } from './routines';
 import { trophyBoxes, type Trophy } from './trophies';
-import { buildScenario, scenarioBoxes, type ScenarioPlan } from './scenario';
 import { BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, planShift, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
@@ -191,8 +190,6 @@ export interface DayPlan {
   round?: RoundDay;
   /** M21: today's favour on a round day (a quest id), and its pay multiplier from Hilda's letter. */
   favour?: { id: string; bonus?: number };
-  /** M26: a scenario day's gates and timeline (absent on ordinary days). */
-  scenario?: ScenarioPlan;
   /** A7: town trophies built so far (solid where they stand; the renderer draws them). */
   trophies?: Trophy[];
   /** Round days (M17b): today's happenings and the gold seal, if any (it arrives at `at`, a fraction of the day). */
@@ -226,8 +223,6 @@ export interface PlanOptions {
   trophies?: readonly Trophy[];
   /** F2: a free-play Festival day: its name, and the set of parcels it brings (weather and event come in the options above). */
   festival?: { id: string; name: string; onlyParcels?: readonly string[] };
-  /** M26: a scenario day (an id from scenarios.json): a finite manifest in place of the mail stream, with its gates and timeline. */
-  scenario?: string;
 }
 
 /** The first days of a round keep to two neighbouring districts, so a courier with few Stamps and skills is not sent across the whole map. */
@@ -273,22 +268,17 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   // makes a townsperson available everywhere. Their own random stream, so nothing else about the day shifts.
   const ferry = mulberry32(hashSeed(o.seed, 0xfe44));
   for (const n of npcDefs) if (n.visitor && !restored.includes(`visitor:${n.id}`) && ferry() < VISITOR_CHANCE) restored.push(`visitor:${n.id}`);
-  // M26: a scenario that needs a fixed sky (the tide wants a clear day) says so.
-  const sdef = o.scenario ? getScenarioDef(o.scenario) : undefined;
-  const weather = (sdef?.weather as Weather | undefined) ?? o.weather ?? pickWeighted(rng, WEATHERS, (w) => (w === 'clear' ? 4 : 2));
-  const event = (sdef?.event as DayEvent | undefined) ?? o.event ?? EVENTS[Math.floor(rng() * EVENTS.length)]!;
+  const weather = o.weather ?? pickWeighted(rng, WEATHERS, (w) => (w === 'clear' ? 4 : 2));
+  const event = o.event ?? EVENTS[Math.floor(rng() * EVENTS.length)]!;
   const angle = rng() * Math.PI * 2;
   // M24 Kite Hill: the kite festival's gale blows harder.
   const blow = 3.5 * (event === 'kites' ? KITES.windMul : 1);
   const wind = weather === 'gale' ? { x: Math.cos(angle) * blow, z: Math.sin(angle) * blow } : { x: 0, z: 0 };
 
-  // M26: a scenario's districts are open for its day, whatever the courier's rank (its walls come down with them).
-  const opened = openDistricts(o.round ? MAX_RANK : o.teamRank ?? MAX_RANK, level, restored);
-  const open = sdef ? [...new Set([...opened, ...sdef.focus])] : opened;
+  const open = openDistricts(o.round ? MAX_RANK : o.teamRank ?? MAX_RANK, level, restored);
   const R = o.round && o.round.day <= EARLY_DAYS ? starterDay(o.round, open) : o.round;
   // Mail (recipients, senders, spots) stays inside the starter pair on the early days; `open` still says which districts the town has open.
-  // M26: a scenario keeps the whole day to its own districts.
-  const isOpen = (p: readonly number[]) => { const d = districtAt(p[0]!, p[2]!); return open.includes(d) && (!R?.limit || R.limit.includes(d)) && (!sdef || sdef.focus.includes(d)); };
+  const isOpen = (p: readonly number[]) => { const d = districtAt(p[0]!, p[2]!); return open.includes(d) && (!R?.limit || R.limit.includes(d)); };
   const shortcuts = (o.shortcuts ?? []).filter((id, i, a) => id in level.shortcuts && a.indexOf(id) === i);
   const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
   const reachable = (p: readonly number[]) => !R?.unreachable?.includes(districtAt(p[0]!, p[2]!));
@@ -335,7 +325,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   let si = 0, di = 0;
   const parcels: PlannedParcel[] = [];
   // Late mail comes back through the post office.
-  for (const late of sdef ? [] : (o.lateMail ?? []).slice(0, 4)) {
+  for (const late of (o.lateMail ?? []).slice(0, 4)) {
     if (!parcelDefs.some((d) => d.id === late.defId) || !npcs.some((n) => n.id === late.recipientId)) continue;
     const def = getParcelDef(late.defId);
     const s = late.recipientId === POST ? null : senderFor({ ...def, senders: [POST] });
@@ -343,7 +333,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     const spawn = s?.spawn ?? (duo ? duoSpots[di++ % duoSpots.length]! : spots[si++ % spots.length]!);
     parcels.push({ defId: late.defId, recipientId: late.recipientId, spawn, late: true, ...(s ? { senderId: s.id } : {}) });
   }
-  for (const id of sdef ? [] : o.rankTests ?? []) {
+  for (const id of o.rankTests ?? []) {
     const def = getParcelDef('rank_letter');
     const s = senderFor(def);
     const spawn: [number, number, number] = s?.spawn ?? [8 + id * 1.2, 0, -9];
@@ -384,21 +374,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     });
   };
   // A Festival's own set (`onlyParcels`) has a duo only if its list names one (the Lantern Festival's dragon head).
-  const duoCount = sdef ? 0 : R ? (R.day >= 2 && duos.length && !R.onlyTrait ? 1 : 0) : festSet && !duos.length ? 0 : scale.duo;
-  // A scenario's manifest: a seeded count of single parcels, more with more couriers.
-  const regular = sdef ? sdef.count[0] + Math.floor(mulberry32(hashSeed(o.seed, 0x5ce, 1))() * (sdef.count[1] - sdef.count[0] + 1)) + 2 * (players - 1) : 0;
-  // M26 Relocation Day: the office's own things come first (uids 0 to haul - 1), each waiting with the sender at one of their slots.
-  let hauled = 0;
-  for (const id of sdef?.haul?.defs ?? []) {
-    const d = parcelDefs.find((x) => x.id === id);
-    if (!d || !npcs.some((n) => n.id === sdef!.haul!.to)) continue;
-    const sn = senderFor({ ...d, senders: [sdef!.haul!.from] });
-    if (!sn) continue;
-    parcels.push({ defId: d.id, recipientId: sdef!.haul!.to, spawn: sn.spawn, senderId: sn.id });
-    hauled++;
-  }
-  const manifest = sdef ? regular + hauled : 0;
-  const total = sdef ? regular : R ? R.dawn : scale.parcels;
+  const duoCount = R ? (R.day >= 2 && duos.length && !R.onlyTrait ? 1 : 0) : festSet && !duos.length ? 0 : scale.duo;
+  const total = R ? R.dawn : scale.parcels;
   const heavies = singles.filter((d) => d.traits.includes('heavy'));
   for (let i = 0; i < duoCount; i++) {
     if (o.noDuo && heavies.length) add(draw(heavies), () => spots[si++ % spots.length]!);
@@ -467,13 +444,12 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     pets: o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : [],
     open, shortcuts,
     schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
-    stream: sdef ? undefined : planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined, Boolean(o.noDuo)),
-    mailTarget: sdef ? 0 : R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
+    stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined, Boolean(o.noDuo)),
+    mailTarget: R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
     ...(R ? { round: { ...R, focus: [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
     ...(o.festival ? { festival: { id: o.festival.id, name: o.festival.name } } : {}),
     ...(surprises ? { surprises } : {}),
     ...(favour ? { favour } : {}),
-    ...(sdef ? { scenario: buildScenario(sdef, manifest, mulberry32(hashSeed(o.seed, 0x5ce, 2)), hauled) } : {}),
     ...(o.trophies?.length ? { trophies: o.trophies.map((t) => ({ ...t })) } : {}),
   };
 }
@@ -535,7 +511,7 @@ export function fixedPlan(seed: number, ids: readonly string[], rng: () => numbe
   };
 }
 
-type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule' | 'round' | 'trophies' | 'scenario'>>;
+type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule' | 'round' | 'trophies'>>;
 
 /**
  * Extra colliders for the day: ice on the canal, festival stalls, bridge barriers, the walls of closed
@@ -558,7 +534,6 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   for (const id of plan.shortcuts ?? []) for (const b of level.shortcuts[id]?.boxes ?? []) out.push(b);
   for (const id of plan.restored ?? []) for (const b of level.projectBoxes[id] ?? []) out.push(b);
   out.push(...trophyBoxes(plan.trophies ?? []));
-  out.push(...scenarioBoxes(plan.scenario));
   if (plan.weather === 'snow') out.push({ pos: [0, -0.55, -29], size: [100, 0.5, 14], color: '#e8f4fb', mat: 'ice' });
   // R2: "the winter the ice was good": on a snow day the sea freezes between the Skerries and across the strait, so they can be walked to.
   if (plan.weather === 'snow') for (const z of regionIce(plan.open ?? [])) out.push({ pos: z.pos, size: z.size, color: '#e8f4fb', mat: 'ice' });

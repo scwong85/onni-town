@@ -6,7 +6,7 @@
 import { EARLY_DAYS } from './dayplan';
 import cardData from '../data/daycards.json';
 import courierData from '../data/couriers.json';
-import { gearDefs, getScenarioDef, petDefs, type PetKind } from './content';
+import { gearDefs, petDefs, type PetKind } from './content';
 import type { DayEvent, PlanOptions, RoundDay, Weather } from './dayplan';
 import { asc, ascOn, ascScore, MAX_ASCENSION, winPostStamps } from './ascension';
 import { mulberry32 } from './rng';
@@ -16,8 +16,6 @@ import {
 } from './stamps';
 import { FAVOUR } from './favours';
 import { BLACK_SEAL, eventFor, getEvent, POCKETS, SNACK_PRICE, snackDefs, type EventId } from './surprises';
-import { bestPlanStreak, planBonus } from './sorting';
-import { scenarioOutcome, type ScenarioOutcome, type ScenarioPlan } from './scenario';
 
 export interface DayCard {
   id: string; name: string; blurb: string; weather: Weather; event: DayEvent; focus: string[];
@@ -27,8 +25,6 @@ export interface DayCard {
   reward?: number;
   /** A place that must be restored first (the coast road for Fog Point). */
   needs?: string;
-  /** M26: a scenario day (its id in scenarios.json). Never drawn as an ordinary card: `cardChoices` offers it. */
-  scenario?: string;
   tipMul?: number; warmthMul?: number; mailPace?: number; onlyTrait?: string; dueShare?: number; mailTargetAdd?: number;
   /** M19a: one of the harder cards (A9 draws only these). */
   hard?: boolean;
@@ -74,15 +70,13 @@ export const courierTheme = (id: string | undefined): CourierDef => courierDefs.
 
 export const dayCards = cardData.cards as DayCard[];
 export const festivalDefs = cardData.festivals as FestivalDef[];
-/** M26: the scenario days a round may offer (from the scenario's own `minAscension`, on days 2 to 4). */
-export const scenarioCards = cardData.scenarioCards as DayCard[];
 /** M24: the turf numbers (data). */
 export const TURF = cardData.turf as { tipMul: number; toughReward: number };
 /** M24: whether a card is this courier's turf, tough for them, or neither. */
 export const turfOf = (card: Partial<Pick<DayCard, 'turf' | 'tough'>> | undefined, courier: string): 'turf' | 'tough' | null =>
   card?.turf?.includes(courier) ? 'turf' : card?.tough?.includes(courier) ? 'tough' : null;
 export const getCard = (id: string): DayCard | FestivalDef => {
-  const c = dayCards.find((q) => q.id === id) ?? festivalDefs.find((q) => q.id === id) ?? scenarioCards.find((q) => q.id === id);
+  const c = dayCards.find((q) => q.id === id) ?? festivalDefs.find((q) => q.id === id);
   if (!c) throw new Error(`unknown day card ${id}`);
   return c;
 };
@@ -172,7 +166,7 @@ export interface RunState {
   tipped?: number;
 }
 
-export interface DaySummary { day: number; card: string; warmth: number; target: number; met: boolean; goodwill: number; coins: number; broken: number; leftover: number; /** M21 */ favours?: number; /** M26 */ scenario?: { id: string; name: string; rating: number; delivered: number; total: number; planStreak?: number } }
+export interface DaySummary { day: number; card: string; warmth: number; target: number; met: boolean; goodwill: number; coins: number; broken: number; leftover: number; /** M21 */ favours?: number }
 
 const rngFor = (run: Pick<RunState, 'seed'>, ...xs: number[]) => mulberry32(hashSeed(run.seed, 0x40d, ...xs));
 
@@ -313,7 +307,6 @@ export function roundPlanOptions(run: RunState, restored: readonly string[] = []
   };
   return {
     seed: daySeed(run), players: 1, dayNumber: run.day, restored, lateMail: run.lateMail, weather: c.weather, event: c.event,
-    ...((c as DayCard).scenario ? { scenario: (c as DayCard).scenario! } : {}),
     pets: runPets(run).slice(0, Math.max(1, runPerks(run).petSlots)).map((kind) => ({ owner: 0, kind })),
     // Kai has no hand cart (M18): alone, his days bring a heavy parcel instead of a two-person one.
     ...(k.noCart ? { noDuo: true } : {}),
@@ -354,19 +347,8 @@ export function cardChoices(run: RunState, restored: readonly string[] = [], sal
   // M24: where one is open, one of the two is the courier's turf or tough for them.
   const marked = pool.filter((c) => turfOf(c, run.courier));
   const from = turfOf(a, run.courier) || !marked.length ? pool : marked;
-  let b = from[Math.floor(r() * from.length)]!;
-  // M26: now and then the second card is a scenario day (days 2 to 4, from the scenario's ascension), never twice in a row.
-  const day = run.day + 1, run2 = scenarioChance(run, day);
-  const sc = scenarioCards.filter((c) => c.id !== run.card && (getScenarioDef(c.scenario!)?.minAscension ?? 99) <= (run.ascension ?? 0));
-  if (run2 && sc.length && !getCard(run.card).scenario) b = sc[Math.floor(r() * sc.length)]!;
+  const b = from[Math.floor(r() * from.length)]!;
   return [a.id, b.id];
-}
-
-/** M26: how likely tomorrow offers a scenario day (a seeded coin; days 2 to 4 only). */
-export const SCENARIO_ODDS = 0.45;
-function scenarioChance(run: RunState, day: number): boolean {
-  if (day < 2 || day > ROUND.days - 1) return false;
-  return mulberry32(hashSeed(run.seed, 0x5c4e, day))() < SCENARIO_ODDS;
 }
 
 /** What a day's end changes in Goodwill (before the floor at 0). */
@@ -385,8 +367,6 @@ export function goodwillChange(o: {
 }
 
 export interface DayOutcome {
-  /** M26 S5c: the day's best run of deliveries in plan order (already paid in `warmth` via `planBonus`). */
-  planStreak?: number;
   warmth: number; coins: number; broken: number; threeStars: number;
   /** M19a: deliveries made (every 6 in a round add a page to the book). */
   deliveries?: number;
@@ -404,8 +384,6 @@ export interface DayOutcome {
   overdue?: number;
   /** M21: favours finished. */
   favours?: number;
-  /** M26: a scenario day's rating and pay (already counted in `warmth` and `coins`). */
-  scenario?: ScenarioOutcome;
 }
 
 /**
@@ -414,11 +392,9 @@ export interface DayOutcome {
  */
 export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'signature'>): DaySummary {
   const R = roundDay(run);
-  // M26: Bronze or better on a scenario day counts as the day's target met (cozy: nothing ends the round).
-  const bronze = (o.scenario?.rating ?? 0) >= 1;
-  const met = o.warmth >= R.target || bronze;
+  const met = o.warmth >= R.target;
   const delta = run.options.goodwill
-    ? goodwillChange({ warmth: bronze ? Math.max(o.warmth, R.target) : o.warmth, target: R.target, broken: o.broken, leftover: o.overdue ?? 0, threeStars: o.threeStars, signature: perks?.signature, ascension: run.ascension })
+    ? goodwillChange({ warmth: o.warmth, target: R.target, broken: o.broken, leftover: o.overdue ?? 0, threeStars: o.threeStars, signature: perks?.signature, ascension: run.ascension })
     : 0;
   run.goodwill = Math.max(0, Math.min(ROUND.goodwill + 10, run.goodwill + delta));
   const fest = run.day >= ROUND.days;
@@ -441,8 +417,7 @@ export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'sig
   if (k.midas && run.options.goodwill) run.goodwill = Math.min(ROUND.goodwill + 10, run.goodwill + Math.floor((o.tips ?? 0) / 40));
   const kept = run.promise === 'chain3' && (o.bestChain ?? 0) >= 3;
   delete run.promise;
-  const summary: DaySummary = { day: run.day, card: R.card, warmth: o.warmth, target: R.target, met, goodwill: delta, coins: o.coins + reward, broken: o.broken, leftover: o.overdue ?? 0, ...(o.favours ? { favours: o.favours } : {}),
-    ...(o.scenario ? { scenario: { id: o.scenario.id, name: o.scenario.name, rating: o.scenario.rating, delivered: o.scenario.delivered, total: o.scenario.total, ...(o.planStreak ? { planStreak: o.planStreak } : {}) } } : {}) };
+  const summary: DaySummary = { day: run.day, card: R.card, warmth: o.warmth, target: R.target, met, goodwill: delta, coins: o.coins + reward, broken: o.broken, leftover: o.overdue ?? 0, ...(o.favours ? { favours: o.favours } : {}) };
   run.history.push(summary);
   if (run.options.goodwill && run.goodwill <= 0) run.ended = 'holiday';
   else if (fest) run.ended = (run.options.goodwill ? met : run.score >= ROUND.relaxedWin) ? 'won' : 'lost';
@@ -651,31 +626,20 @@ export const finalScore = (run: Pick<RunState, 'score' | 'ascension'>): number =
 /** A day's outcome for one courier, from the end-of-day state (host or solo). */
 export function dayOutcome(
   s: {
-    deliveries: readonly { playerId: number; parcelUid: number; warmth: number; tip: number; stars: number; streak?: number; run?: number; juggle?: number; via?: string }[];
-    parcels: readonly { delivered: boolean; condition: number; defId: string; recipientId: string; surprise?: string; late?: boolean; uid?: number }[];
-    /** M26: a scenario day adds its rating's pay. */
-    plan?: { scenario?: ScenarioPlan };
-    /** M26 S5c: each courier's Sorting-table plan (trips of order numbers). */
-    plans?: Readonly<Record<number, readonly (readonly number[])[]>>;
+    deliveries: readonly { playerId: number; warmth: number; tip: number; stars: number; streak?: number; run?: number; juggle?: number; via?: string }[];
+    parcels: readonly { delivered: boolean; condition: number; defId: string; recipientId: string; surprise?: string; late?: boolean }[];
     events: readonly { type: string; playerId?: number; coins?: number; status?: string; record?: unknown }[];
   },
   playerId = 0,
 ): DayOutcome {
   const mine = s.deliveries.filter((d) => d.playerId === playerId);
-  // M26 S5c: following your own Sorting-table plan pays a little Warmth.
-  const myPlan = s.plans?.[playerId];
-  const streak = s.plan?.scenario && myPlan ? bestPlanStreak({ trips: myPlan.map((t) => [...t]) }, mine.map((d) => d.parcelUid)) : 0;
   // M21: favours finished today pay Warmth and coins.
   const favours = s.events.filter((e) => e.type === 'quest' && e.status === 'done' && e.playerId === playerId && e.record).map((e) => e.record as { coins: number; warmth?: number });
   // Skipped offers (M17) and coins from happenings and treasure (M17b).
   const skips = s.events.filter((e) => (e.type === 'skip' || e.type === 'coins') && e.playerId === playerId).reduce((a, e) => a + (e.coins ?? 0), 0);
-  // M26: a scenario's rating pays every courier in the room the same (the objective is the team's).
-  const sc = s.plan?.scenario ? scenarioOutcome(s.plan.scenario, s.parcels.map((q, i) => ({ uid: q.uid ?? i, delivered: q.delivered }))) : undefined;
   return {
-    warmth: mine.reduce((a, d) => a + d.warmth, 0) + favours.reduce((a, f) => a + (f.warmth ?? 0), 0) + (sc?.bonusWarmth ?? 0) + planBonus(streak),
-    coins: mine.reduce((a, d) => a + d.tip, 0) + skips + favours.reduce((a, f) => a + f.coins, 0) + (sc?.bonusCoins ?? 0),
-    ...(sc ? { scenario: sc } : {}),
-    ...(streak ? { planStreak: streak } : {}),
+    warmth: mine.reduce((a, d) => a + d.warmth, 0) + favours.reduce((a, f) => a + (f.warmth ?? 0), 0),
+    coins: mine.reduce((a, d) => a + d.tip, 0) + skips + favours.reduce((a, f) => a + f.coins, 0),
     favours: favours.length,
     broken: s.parcels.filter((q) => q.condition <= 0).length,
     threeStars: mine.filter((d) => d.stars === 3).length,

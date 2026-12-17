@@ -292,7 +292,7 @@ const heartsGained = (s: PlayerSave, before: Map<string, number>): DaySummary['h
  * (`settleDay`), not the save.
  */
 export function applyRoundDay(
-  save: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; bonds?: readonly BondRecord[]; questLog?: readonly QuestRecord[] }, run: Pick<RunState, 'courier' | 'card'> & { day?: number; /** M26: today's scenario and the rating the room reached. */ scenario?: { id: string; rating: number } }, localId = 0,
+  save: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; bonds?: readonly BondRecord[]; questLog?: readonly QuestRecord[] }, run: Pick<RunState, 'courier' | 'card'> & { day?: number }, localId = 0,
 ): { save: PlayerSave; hearts: DaySummary['hearts'] } {
   const s: PlayerSave = structuredClone(save);
   const before = befriend(s, day, localId);
@@ -309,11 +309,6 @@ export function applyRoundDay(
     const a = s.album.favours[q.questId] ?? { done: 0, first: { courier: run.courier, round, ...(run.day ? { day: run.day } : {}) } };
     s.album.favours[q.questId] = { ...a, done: a.done + 1 };
     if (q.letter && !s.letters.includes(q.letter)) s.letters.push(q.letter);
-  }
-  if (run.scenario) {
-    s.album.scenarios ??= {};
-    const a = s.album.scenarios[run.scenario.id] ?? { best: 0, played: 0, first: { courier: run.courier, round, ...(run.day ? { day: run.day } : {}) } };
-    s.album.scenarios[run.scenario.id] = { ...a, best: Math.max(a.best, run.scenario.rating), played: a.played + 1 };
   }
   const mine = day.deliveries.filter((d) => d.playerId === localId);
   s.stats.days += 1;

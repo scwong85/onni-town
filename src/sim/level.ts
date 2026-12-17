@@ -14,8 +14,6 @@ export interface Box {
   region?: string;
   /** M22 Bruno: a full barge breaks it (its collider switches off for a while). The id is unique in the day's level. */
   breakable?: string;
-  /** M26: a collider a scenario's timeline opens and shuts (never breakable). Its id is unique in the day's level. */
-  gate?: string;
 }
 export interface NpcPlacement {
   id: string;
@@ -107,8 +105,6 @@ const base = data as unknown as Level;
 export const BREAKABLE_PROPS: Readonly<Record<string, string>> = { crate_stack: 'crates', stall: 'stall' };
 /** M23c Bulldozer: Juggernaut's Ram also goes through the garden fences and hedges that block paths. */
 export const RAM_PROPS: Readonly<Record<string, string>> = { fence: 'fence', bush: 'hedge' };
-/** The id a box is switched by (a breakable's, or a scenario gate's). */
-export const switchId = (b: Pick<Box, 'breakable' | 'gate'>): string | undefined => b.breakable ?? b.gate;
 /** Whether a breakable id is one only Juggernaut's Ram breaks. */
 export const ramOnly = (id: string): boolean => Object.values(RAM_PROPS).some((k) => id.startsWith(`${k}:`));
 const breakableAt = (c: { pos: number[] }): string | undefined => {

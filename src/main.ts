@@ -20,7 +20,7 @@ import { isPetKind, shortcutsOf, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
-import { getParcelDef, getScenarioDef, parcelDefs, scenarioDefs } from './sim/content';
+import { getParcelDef, parcelDefs } from './sim/content';
 import { dayFraction, isGoldenHour } from './sim/day';
 import { CARD_EVENTS, EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
@@ -39,7 +39,6 @@ import { closeStampDetail, installStampDetail } from './ui/stampdetail';
 import { buzz, installUiSounds, lastBuzz, setHaptics } from './ui/feel';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
-import { SortingTable } from './ui/sorting';
 import { DeliveryList, setColourSafe } from './ui/deliveries';
 import { showTutorial, Tips } from './ui/tutorial';
 import { Guide } from './ui/guide';
@@ -62,8 +61,6 @@ const fixed = parcelIds.length > 0;
 const forceWeather = WEATHERS.find((w) => w === params.get('weather')) as Weather | undefined;
 const forceEvent = ([...EVENTS, ...CARD_EVENTS] as readonly string[]).includes(params.get('event') ?? '') ? (params.get('event') as DayEvent) : undefined;
 const e2e = Boolean(import.meta.env.VITE_E2E);
-/** M26: `?scenario=<id>` plays that scenario every day (dev and e2e builds only; players meet scenarios through cards, from S5). */
-const forceScenario = e2e || import.meta.env.DEV ? getScenarioDef(params.get('scenario') ?? '')?.id : undefined;
 const netKind = e2e ? params.get('net') : null;
 const latencyMs = e2e ? Number(params.get('lat')) || 0 : 0;
 const jitterMs = e2e ? Number(params.get('jit')) || 0 : 0;
@@ -129,11 +126,9 @@ async function boot() {
     const f = fixed || forceWeather || forceEvent ? undefined : festivalFor(n, rank);
     return f ? { weather: f.weather, event: f.event, festival: { id: f.id, name: f.name, ...(f.onlyParcels ? { onlyParcels: f.onlyParcels } : {}) } } : { weather: forceWeather, event: forceEvent };
   };
-  /** M26: free play: the scenario picked on the morning screen for today (cleared once the day's plan is made). */
-  let freeScenario: string | undefined;
   const makePlan = (n: number): DayPlan => {
     const profiles = host!.profiles;
-    const plan = planDay({
+    return planDay({
       seed: seedFor(n), players: host!.roster.length, dayNumber: n, restored: save.town.restored, lateMail: save.town.lateMail,
       rankTests: profiles.filter((p) => p.profile.rankTest).map((p) => p.id),
       ...festivalOpts(n, Math.max(1, ...profiles.map((p) => p.profile.rank))),
@@ -144,10 +139,7 @@ async function boot() {
       pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petCap(p.profile.rank, p.profile.gear ?? [], p.profile.free?.couriers))
         .map((kind) => ({ owner: p.id, kind }))),
       trophies: save.meta.trophies,
-      ...((forceScenario ?? freeScenario) ? { scenario: (forceScenario ?? freeScenario)! } : {}),
     });
-    freeScenario = undefined;
-    return plan;
   };
   const forecastFor = (n: number) => {
     const p = planDay({ seed: seedFor(n), players: 1, ...festivalOpts(n, save.rank) });
@@ -231,11 +223,6 @@ async function boot() {
   const map = new MapPanel();
   // Every parcel you answer for, with an arrow to each recipient (play test after M14). R / D-pad ▲ follows the next.
   const deliveries = new DeliveryList();
-  let lastState: ViewState | null = null;
-  const state0 = () => lastState;
-  const sorting = new SortingTable();
-  sorting.onPlan = (trips) => session.submitPlan(trips);
-  document.getElementById('scenario-bar')?.addEventListener('click', () => { if (session.started && !draftWaiting && state0()?.plan?.scenario) sorting.show(state0()!, session.localId); });
   let draftWaiting = false;
   // R: a tap follows the next parcel; held for a second, the followed one goes back to its sender (play test after M15).
   let rDown: number | null = null, rTimer = 0;
@@ -255,8 +242,6 @@ async function boot() {
     { root: () => document.getElementById('stamp-detail'), close: () => { closeStampDetail(); } },
     // Settings draws over every screen (the title page, the shop), so it takes the pad before them.
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
-    // M26: the Sorting table (it is a menu: the controller moves between its buttons, B puts it away).
-    { root: () => (sorting.isOpen ? document.getElementById('sorting') : null), close: () => sorting.close() },
     // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
     { root: () => document.getElementById('tomorrow'), close: () => document.getElementById('tmr-back')?.click() },
     // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).
@@ -287,7 +272,7 @@ async function boot() {
 
   // The sim is cheap (well under 1 ms a tick), so slow frames catch up: the day clock keeps real time down to
   // about 2 fps instead of slowing whenever rendering drops below 12 fps.
-  const menuOpen = () => settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen) || sorting.isOpen;
+  const menuOpen = () => settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen);
   let onTick: (() => void) | null = null; // dev/e2e probe: runs after every sim tick
   const loop = createFixedLoop(() => {
     session.tick((t) => {
@@ -310,7 +295,6 @@ async function boot() {
       ? (parcelIds.length ? parcelIds : ['cake', 'soup']).map((id) => parcelDefs.find((d) => d.id === id)!.name.toLowerCase()).join(', ')
       : `${SCALING[Math.max(1, session.roster.length)]!.parcels} parcels${session.roster.length < 4 ? ' (more with friends)' : ''}`,
     dayMinutes: Math.round((dayLength / 60) * 10) / 10,
-    ...(!fixed && !isGuest && !forceScenario ? { scenarios: scenarioDefs.filter((d) => !d.test && save.album.scenarios?.[d.id]).map((d) => ({ id: d.id, name: d.name, blurb: d.blurb, best: save.album.scenarios![d.id]!.best, ...(d.weather ? { weather: d.weather } : {}) })), onScenario: (id: string | null) => { freeScenario = id ?? undefined; } } : {}),
     ...(!fixed && !roomParam && !isGuest ? { onRounds: () => { location.href = menuUrl(); } } : {}),
     onInvite: host && !roomOpen && first ? async () => {
       const room = roomParam ?? randomRoom();
@@ -578,7 +562,7 @@ async function boot() {
     saveRun(); // the dawn: leaving mid-day replays this day from here
     unlockAudio();
     hud.setPurse(r.coins);
-    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies, ...(forceScenario ? { scenario: forceScenario } : {}) }), roundLength);
+    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies }), roundLength);
     resetDay();
   };
   /** Sunset on a round day: settle the run, record the day, then results → shop (or the round's end). */
@@ -592,7 +576,7 @@ async function boot() {
     r.snacks = [...me.snacks]; // Snacks eaten today are gone
     const card = r.day >= ROUND.days ? r.festival : r.card;
     const sm = settleDay(r, dayOutcome(w, 0), me.perks);
-    const rec = applyRoundDay(save, w, { courier: r.courier, card, day: sm.day, ...(sm.scenario ? { scenario: sm.scenario } : {}) });
+    const rec = applyRoundDay(save, w, { courier: r.courier, card, day: sm.day });
     save = rec.save;
     if (!r.ended) { openShop(r, save.meta.stampsUnlocked); save = recordEventSeen(save, r); }
     saveRun();
@@ -685,9 +669,6 @@ async function boot() {
     if (state.day.phase === 'playing' && roundScreen === null && deliveries.followed !== null) { tips.show('parcel'); tips.show('clock'); }
     if (draftWaiting) tips.show('draft');
     if (roundScreen === 'shop') tips.show('shop');
-    if (state.day.phase === 'playing' && roundScreen === null && !draftWaiting && !menuOpen()) { const b = sorting.briefing(state); if (b) hud.toast(b, 7000, 'normal'); }
-    sorting.refresh(state);
-    lastState = state;
     deliveries.update(state, session.localId, renderer.project, window.innerWidth, window.innerHeight, input.lastDevice);
     // The shop closes when its courier walks away from the counter.
     if (shop.isOpen) {

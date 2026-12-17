@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { BRIDGE_WORKS, KITE_UPDRAFTS, KITES, THIN_ICE_ZONES, LANTERN_STALLS, LANTERN_ZONES, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
 import { shopDefs } from '../sim/content';
-import { LIGHT } from '../sim/light';
 import { getTrophy } from '../sim/trophies';
 import { buildTrophy } from './trophies';
 import { BREAKABLE_PROPS, level, RAM_PROPS } from '../sim/level';
@@ -32,13 +31,6 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
   // M22: what Bruno can barge through, by breakable id: the town's crate stacks and stalls (drawn here, not baked
   // into the town, so a broken one can be hidden) and the day's market stalls and bridge barriers.
   const breakObjs = new Map<string, THREE.Object3D>();
-  /** M26 Blackout: the pool of light under each lamp, shown only while it is lit (the gate is open). */
-  const litObjs = new Map<string, THREE.Object3D>();
-  /** ... and a gold beam over each lamp that is OUT, so the ones you can relight stand apart from the town's own lamps. */
-  const outObjs = new Map<string, THREE.Object3D>();
-  const haloObjs = new Map<string, THREE.Object3D>();
-  /** M26 Tide Table: the shallows over each flat, shown at high water only. */
-  const shallowObjs = new Map<string, THREE.Object3D>();
   const lastFocus = new THREE.Vector3(0, 0, 1e6);
   for (const p of town.props as { type: string; pos: number[]; rot: number; scale?: number }[]) {
     const kind = BREAKABLE_PROPS[p.type] ?? RAM_PROPS[p.type]; // M23c: fences and hedges for Juggernaut
@@ -261,8 +253,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       root.remove(day);
       day = new THREE.Group();
       root.add(day);
-      for (const id of [...breakObjs.keys()]) if (id.startsWith('market:') || id.startsWith('lmarket:') || id.startsWith('bridge:') || id.startsWith('tide_') || id.startsWith('lamp_')) breakObjs.delete(id);
-      litObjs.clear(); outObjs.clear(); haloObjs.clear(); shallowObjs.clear();
+      for (const id of [...breakObjs.keys()]) if (id.startsWith('market:') || id.startsWith('lmarket:') || id.startsWith('bridge:')) breakObjs.delete(id);
       const restored = plan?.restored.includes('cafe') ?? false;
       boarded.visible = !restored;
       cafe.visible = restored;
@@ -282,28 +273,6 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       if (!plan) return;
       // A7: the town trophies built so far.
       for (const t of plan.trophies ?? []) { const def = getTrophy(t.id); if (def) day.add(buildTrophy(kit, assets, def, t)); }
-      // M26 Blackout: every street lamp in town is a gate. The town's own lamp posts stand there already (no extra post):
-      // a lit one gets a warm halo and a pool of light, one that is out gets a gold beam and ring.
-      const lampBox = assets.town.get('lamp');
-      const head = lampBox ? new THREE.Box3().setFromObject(lampBox).max.y - 0.45 : 3.0;
-      for (const g of plan.scenario?.gates ?? []) {
-        if (!g.lamp) continue;
-        const halo = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
-        halo.position.set(g.pos[0], g.pos[1] + head, g.pos[2]);
-        day.add(halo);
-        haloObjs.set(g.id, halo);
-        const pool = new THREE.Mesh(new THREE.CircleGeometry(LIGHT.radius * 0.45, 28), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
-        pool.rotation.x = -Math.PI / 2; pool.position.set(g.pos[0], g.pos[1] + 0.05, g.pos[2]);
-        day.add(pool);
-        litObjs.set(g.id, pool);
-        const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.9, 26, 14, 1, true), new THREE.MeshBasicMaterial({ color: '#ffc94a', transparent: true, opacity: 0.38, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide }));
-        beam.position.set(g.pos[0], g.pos[1] + 13, g.pos[2]);
-        const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.5, 28), new THREE.MeshBasicMaterial({ color: '#ffc94a', transparent: true, opacity: 0.8, depthWrite: false, fog: false }));
-        ring.rotation.x = -Math.PI / 2; ring.position.set(g.pos[0], g.pos[1] + 0.07, g.pos[2]);
-        const marker = new THREE.Group(); marker.add(beam, ring);
-        day.add(marker);
-        outObjs.set(g.id, marker);
-      }
       for (const b of planBoxes(plan)) {
         if (b.hidden) continue;
         if (b.mat === 'ice') {
@@ -311,40 +280,6 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
           ice.position.set(...b.pos);
           ice.receiveShadow = true;
           day.add(ice);
-        } else if (b.mat === 'mud' && b.gate) {
-          // M26 Tide Table: the flats, wet mud with a few pebbles, standing only while the water is low (the sim's gate is open at high water).
-          const flat = new THREE.Group();
-          const mud = new THREE.Mesh(new THREE.BoxGeometry(...b.size), kit.variant('#8b765a'));
-          mud.receiveShadow = true;
-          flat.add(mud);
-          const wet = new THREE.Mesh(new THREE.BoxGeometry(b.size[0] * 0.82, 0.02, b.size[2] * 0.9), kit.variant('#6f5d47'));
-          wet.position.y = b.size[1] / 2 + 0.01;
-          flat.add(wet);
-          // Wet puddles so it reads as mud, not as a deck.
-          const puddleMat = new THREE.MeshBasicMaterial({ color: '#9fc9df', transparent: true, opacity: 0.6, depthWrite: false });
-          for (let k = 0; k < 7; k++) {
-            const pd = new THREE.Mesh(new THREE.CircleGeometry(0.7 + (k % 3) * 0.45, 14), puddleMat);
-            pd.rotation.x = -Math.PI / 2;
-            pd.position.set(((k * 37) % 9 - 4.5) * (b.size[0] / 10), b.size[1] / 2 + 0.03, ((k * 53) % 11 - 5.5) * (b.size[2] / 12));
-            flat.add(pd);
-          }
-          flat.position.set(...b.pos);
-          day.add(flat);
-          breakObjs.set(b.gate, flat);
-          // High water: the same patch is a pale shallows just under the surface, so you can see where the flat will rise.
-          const shallow = new THREE.Mesh(new THREE.BoxGeometry(b.size[0], 0.04, b.size[2]), new THREE.MeshBasicMaterial({ color: '#bfe8f2', transparent: true, opacity: 0.45, depthWrite: false }));
-          shallow.position.set(b.pos[0], -0.36, b.pos[2]);
-          day.add(shallow);
-          shallowObjs.set(b.gate, shallow);
-          // Tide poles at the corners with a flag, always standing, so the flats can be found at either tide.
-          const poleMat = kit.variant('#f4ecd8'), flagMat = new THREE.MeshBasicMaterial({ color: '#e8564a', side: THREE.DoubleSide });
-          for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
-            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.6, 6), poleMat);
-            pole.position.set(b.pos[0] + sx * (b.size[0] / 2 - 0.3), 0.9, b.pos[2] + sz * (b.size[2] / 2 - 0.3));
-            const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.45), flagMat);
-            flag.position.set(pole.position.x + 0.38, 1.9, pole.position.z);
-            day.add(pole, flag);
-          }
         } else if (b.mat) {
           // Heart shortcuts and the ferry pier.
           const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), kit.mat(b.mat));
@@ -458,10 +393,6 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       // Also drawn only near the player: from the air every hedge and fence in town is in view, and each is a handful of
       // draw calls (twice with shadows). Past 95 m they are specks.
       for (const [id, o] of breakObjs) o.visible = !ids.includes(id) && o.position.distanceToSquared(lastFocus) < 95 * 95;
-      for (const [id, o] of litObjs) o.visible = ids.includes(id);
-      for (const [id, o] of haloObjs) o.visible = ids.includes(id);
-      for (const [id, o] of shallowObjs) o.visible = !ids.includes(id);
-      for (const [id, o] of outObjs) o.visible = !ids.includes(id);
     },
 
     gull(from: { x: number; y: number; z: number }) {

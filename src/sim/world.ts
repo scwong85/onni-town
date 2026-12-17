@@ -3,7 +3,7 @@ import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
 import { CLEAR_ENV, envFor, crowdDayOf, fixedPlan, levelFor, MAIL, planBoxes, shopFront, TIER_TIPS, tipTierOf, type DayPlan, type Env, type PlannedParcel } from './dayplan';
 import { Button, emptyInput, isDown, type InputFrame } from './input';
-import { BOUNDS, coldAt, districtAt, isBumpy, isSpray, level as baseLevel, ramOnly, switchId, VOID_Y, type Box, type Level } from './level';
+import { BOUNDS, coldAt, districtAt, isBumpy, isSpray, level as baseLevel, ramOnly, VOID_Y, type Box, type Level } from './level';
 import { watched } from './crowd';
 import { favourPay } from './favours';
 import { NO_ABOUT, offeredQuest, pickTalk, questOfferConvo, questThanksConvo, riddleTalk, talkAt } from './dialogue';
@@ -21,8 +21,6 @@ import {
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
 import { createPlayer, MOVEMENT, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
-import { dueEntries, dueWarnings } from './scenario';
-import { darkLamps } from './light';
 import { hashSeed, stampDefs } from './stamps';
 import { inFreePool, landPick, resolvePick } from './free';
 import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
@@ -30,7 +28,6 @@ import type { Vec3 } from './types';
 import type { ViewState } from './view';
 import { CHALLENGE_DISTANCE, CHALLENGE_HEIGHT, getHappening, getSnack, letterSpots, POCKETS, SHIFT, type HappeningId, type PlannedHappening } from './surprises';
 import { DROP } from './parcels';
-import { cleanTrips } from './sorting';
 import type { PlannedParcel as Planned } from './dayplan';
 import flourishData from '../data/flourishes.json';
 
@@ -118,8 +115,6 @@ export type WorldEvent =
   /** Quest progress (M14): accepted, turned down, a step or spot done, a riddle solved, finished (with its reward). */
   | ({ tick: number; type: 'quest' } & QuestEvent)
   /** A round happening (M17b) began or ended (`playerId`: who found the postbox; `missed`: the gull's parcel went home). */
-  /** M26: a scenario's timeline changed the world (a gate opened or shut). */
-  | { tick: number; type: 'scenario'; id: string; do: 'gate' | 'warn' | 'relocate'; open: boolean; label?: string; playerId?: number; moved?: number }
   | { tick: number; type: 'happening'; id: HappeningId; phase: 'warn' | 'start' | 'end'; playerId?: number; missed?: boolean }
   /** Coins outside deliveries (M17b): the gull's parcel, the mailbag letters, buried treasure. */
   | { tick: number; type: 'coins'; playerId: number; coins: number; why: 'heist' | 'letter' | 'letters' | 'treasure' | 'rescue' }
@@ -203,8 +198,6 @@ export interface WorldState {
   surprise: SurpriseState;
   /** M22 Bruno: what he has broken through (a breakable box's id) and the tick it stands again (-1: not today). */
   broken: Record<string, number>;
-  /** M26 S5c: each courier's Sorting-table plan (trips of order numbers), shared so teammates can see what is claimed. Advisory; it pays a small bonus. */
-  plans: Record<number, number[][]>;
   /** M23c Road Works: speed strips a Ram left where it broke something, until a tick. */
   strips?: { x: number; y: number; z: number; until: number }[];
 }
@@ -239,7 +232,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
-    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {}, plans: {} },
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {} },
     physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false, skip: 0,
   };
   if (opts.plan) beginDay(world, opts.plan);
@@ -250,18 +243,6 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
  * Lay out the day from its plan: parcels, weather, event colliders, the pet, the first Stamp draft.
  * Call once, before the first tick.
  */
-/**
- * M26 S5c: a courier hands in their Sorting-table plan. Only on a scenario day, and only until they have handed over their
- * first parcel (so the streak bonus cannot be fitted to what already happened). Returns whether it was taken.
- */
-export function setPlan(world: World, playerId: number, trips: unknown): boolean {
-  const s = world.state, sc = s.plan.scenario;
-  if (!sc || !s.players[playerId]?.active) return false;
-  if (s.deliveries.some((d) => d.playerId === playerId)) return false;
-  s.plans[playerId] = cleanTrips(trips, sc.total ?? s.plan.parcels.length);
-  return true;
-}
-
 export function beginDay(world: World, plan: DayPlan): void {
   if (world.begun) throw new Error('beginDay called twice');
   world.begun = true;
@@ -738,7 +719,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const room = keeperRoom(s, p.id, p.perks.satchel, p.perks.petCarry, p.perks.heavyHerd > 0);
     const act = p.scene || p.ride > 0 ? null : findInteraction(s.parcels, level, p, active, {
       reach: p.perks.catchReach, petOwner: room.petOwner, npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
-      petRoom: room.petRoom, petDuo: room.petDuo, darkLamps: darkLamps(s.plan.scenario, s.broken),
+      petRoom: room.petRoom, petDuo: room.petDuo,
       bagRoom: Math.max(0, p.perks.satchel - keptBy(s, p.id, 'bag')), shops: openShops(s.plan), stops: openStops(s.plan, level),
       bagMedium: p.perks.envelope > 0, deliverReach: p.perks.reach + JOB.corgiReach * jobOf(s, p, 'corgi'),
       ...courierOpts(s, p),
@@ -811,10 +792,6 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
         s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: act.parcel.uid, ...fromInfo });
       } else if (act.kind === 'deliver') deliver(world, p, act.parcel, act.npcId, now, dropVia(p, act.parcel));
       else if (act.kind === 'talk') startTalk(world, p, act.npcId, now);
-      else if (act.kind === 'lamp') {
-        s.broken[act.lampId] = -1; world.physics.setBroken(act.lampId, true);
-        s.events.push({ tick: s.tick, type: 'scenario', id: act.lampId, do: 'gate', open: true, label: 'lamp', playerId: p.id });
-      }
       else if (act.kind === 'shop') s.events.push({ tick: s.tick, type: 'shop', playerId: p.id, shopId: act.shopId });
       else if (act.kind === 'travel') {
         // Travel is instant: you arrive at once and the day moves on BUS_SECONDS (no waiting out the ride).
@@ -925,7 +902,6 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     }
   }
 
-  stepScenario(world);
   standAgain(world);
   world.physics.step(dt);
   s.tick += 1 + world.skip;
@@ -1348,57 +1324,13 @@ function endRam(world: World, p: PlayerState, now: TownNow): void {
   p.rammed = false;
 }
 
-/**
- * Everything the host can switch off and on, in level order: Bruno's breakables and a scenario's gates. The snapshot's
- * `broken` list indexes this, the same on every peer.
- */
-export const switchables = (level: Level): Box[] => level.boxes.filter((b) => switchId(b) !== undefined);
-
-/**
- * M26: a scenario's timeline. An entry due this tick opens a gate (a collider off, for good) or shuts it (it stands
- * again as soon as nobody is inside it, the same rule as a mended crate). Gates cannot be barged: `smash` only looks
- * at `breakable` boxes.
- */
-function stepScenario(world: World): void {
-  const s = world.state, sc = s.plan.scenario;
-  if (!sc) return;
-  for (const e of dueEntries(sc.timeline, s.tick - 1, s.tick, TICK_RATE, s.day.dayLength)) {
-    if (e.do === 'relocate') { relocateOrders(world, sc); continue; }
-    if (e.do !== 'gate') continue;
-    if (e.open) { s.broken[e.id] = -1; world.physics.setBroken(e.id, true); }
-    else if (s.broken[e.id] !== undefined) s.broken[e.id] = s.tick; // standAgain shuts it once nobody is inside
-    s.events.push({ tick: s.tick, type: 'scenario', id: e.id, do: 'gate', open: e.open, ...(e.label ? { label: e.label } : {}) });
-  }
-  for (const e of dueWarnings(sc.timeline, s.tick - 1, s.tick, TICK_RATE, s.day.dayLength)) {
-    s.events.push({ tick: s.tick, type: 'scenario', id: e.id, do: 'warn', open: e.open, ...(e.label ? { label: e.label } : {}) });
-  }
-}
-
-/**
- * M26 Relocation Day: the old office closes. Ordinary orders still waiting (on the ground or with their sender, in nobody's
- * hands) move to the new office's hand-off slots. The office's own things (uids below `haul`) stay: carrying them is the day.
- */
-function relocateOrders(world: World, sc: NonNullable<DayPlan['scenario']>): void {
-  const s = world.state;
-  const slots = world.level.npcs.find((n) => n.id === sc.office)?.handoff ?? [];
-  let k = 0;
-  for (const q of s.parcels) {
-    if (q.uid < (sc.haul ?? 0) || q.uid >= (sc.total ?? 0) || q.delivered || q.holder !== null || q.holder2 !== null || q.flying || q.pet || q.bag || q.cart || q.stack) continue;
-    if (!q.withSender) continue; // a parcel already dropped elsewhere is where its courier left it
-    const at = slots[k++ % Math.max(1, slots.length)];
-    if (!at) break;
-    q.pos = { x: at[0], y: at[1], z: at[2] }; q.spawn = { ...q.pos }; q.withSender = false; q.groundTime = 0;
-  }
-  s.events.push({ tick: s.tick, type: 'scenario', id: 'office', do: 'relocate', open: false, moved: k });
-}
-
 /** Broken things stand again when their time is up and nobody is inside them. */
 function standAgain(world: World): void {
   const s = world.state;
   for (const [id, at] of Object.entries(s.broken)) {
     if (at < 0 || s.tick < at) continue;
-    const b = world.level.boxes.find((q) => switchId(q) === id);
-    const blocked = b && b.size[1] >= 0.1 && s.players.some((q) => Math.abs(q.pos.x - b.pos[0]) < b.size[0] / 2 + CAPSULE_RADIUS && Math.abs(q.pos.z - b.pos[2]) < b.size[2] / 2 + CAPSULE_RADIUS
+    const b = world.level.boxes.find((q) => q.breakable === id);
+    const blocked = b && s.players.some((q) => Math.abs(q.pos.x - b.pos[0]) < b.size[0] / 2 + CAPSULE_RADIUS && Math.abs(q.pos.z - b.pos[2]) < b.size[2] / 2 + CAPSULE_RADIUS
       && q.pos.y - CAPSULE_CENTER_Y < b.pos[1] + b.size[1] / 2);
     if (blocked) continue;
     delete s.broken[id];
@@ -1740,8 +1672,7 @@ const PET_BODY = { radius: 0.3, height: 0.6 } as const;
 export function petBlocked(level: Level, x: number, z: number, y: number, step: number = PET.step, broken: Readonly<Record<string, number>> = {}): boolean {
   for (const b of level.boxes) {
     if (b.visual) continue;
-    const sid = switchId(b);
-    if (sid && broken[sid] !== undefined) continue;
+    if (b.breakable && broken[b.breakable] !== undefined) continue;
     if (Math.abs(x - b.pos[0]) >= b.size[0] / 2 + PET_BODY.radius || Math.abs(z - b.pos[2]) >= b.size[2] / 2 + PET_BODY.radius) continue;
     const top = b.pos[1] + b.size[1] / 2, bottom = b.pos[1] - b.size[1] / 2;
     if (top <= y + step) continue; // a step it can climb (or the ground under it)
