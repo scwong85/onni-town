@@ -42,6 +42,8 @@ export class GuestSession implements Session {
   private level: Level = baseLevel;
   private deliveries: DeliveryRecord[] = [];
   private bonds: BondRecord[] = [];
+  /** M26 S5c: everyone's Sorting-table plans, as the host last told us. */
+  private plans: Record<number, number[][]> = {};
   private quests: QuestBook = emptyBook();
   private shared: string[] = [];
   private stamps = new Map<number, string[]>();
@@ -89,6 +91,7 @@ export class GuestSession implements Session {
     this.events = [];
     this.deliveries = [];
     this.bonds = [];
+    this.plans = {};
     this.quests = emptyBook();
     this.shared = [];
     this.stamps.clear();
@@ -97,6 +100,13 @@ export class GuestSession implements Session {
     this.predictor = null;
     this.lastSelf = undefined;
     this.ended = false;
+  }
+
+  /** M26 S5c: hand the host my Sorting-table plan (and keep it for the claims view until the host answers). */
+  submitPlan(trips: number[][]): void {
+    if (this.hostId === null) return;
+    this.plans[this.localId] = trips.map((t) => [...t]);
+    this.transport.sendReliable(this.hostId, { t: 'plan', trips });
   }
 
   private onReliable(from: PeerId, raw: unknown): void {
@@ -114,6 +124,7 @@ export class GuestSession implements Session {
           this.bonds = [...(raw.bonds ?? [])];
           if (raw.quests) this.quests = structuredClone(raw.quests);
           this.shared = [...raw.shared];
+          this.plans = structuredClone(raw.plans ?? {});
           for (const [id, st] of Object.entries(raw.stamps)) this.stamps.set(Number(id), [...st]);
           this.drafts = raw.drafts.map((d) => ({ round: d.round, offers: [...d.offers] }));
         }
@@ -130,6 +141,9 @@ export class GuestSession implements Session {
         if (from !== this.hostId || raw.day === this.day) return;
         this.beginDay(raw.plan, raw.dayLength, raw.day);
         if (this.phase === 'lobby' || this.phase === 'ended' || this.phase === 'playing') this.phase = 'playing';
+        break;
+      case 'plans':
+        if (from === this.hostId) this.plans = structuredClone(raw.plans);
         break;
       case 'event': {
         if (from !== this.hostId) return;
@@ -254,6 +268,7 @@ export class GuestSession implements Session {
       day: { dayLength: this.dayLength, phase: this.ended ? 'ended' : 'playing' },
       players, parcels, deliveries: this.deliveries, bonds: this.bonds, plan: this.plan, shared: this.shared, pets, quests: this.quests,
       broken: this.brokenIds(this.interp.latest?.broken),
+      plans: this.plans,
       strips: this.interp.latest?.strips ?? [],
     };
     return { state, positions };

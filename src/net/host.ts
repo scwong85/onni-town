@@ -8,7 +8,7 @@ import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
 import { getGear, heartStampsOf, isPetKind } from '../sim/content';
 import { getQuestDef, type QuestBook } from '../sim/quests';
-import { addPlayer, beginDay, braced, liveStrips, switchables, createWorld, isOut, petTarget, removePlayer, setCourier, setParcels, syncPets, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
+import { addPlayer, beginDay, braced, liveStrips, switchables, createWorld, isOut, petTarget, removePlayer, setCourier, setParcels, setPlan, syncPets, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
 import { switchId } from '../sim/level';
 import { InputQueue } from './inputQueue';
 import {
@@ -134,6 +134,11 @@ export class HostSession implements Session {
       this.sendAll({ t: 'roster', roster: [...this.roster] });
       return;
     }
+    if (raw.t === 'plan') {
+      const id = this.peerPlayer.get(from);
+      if (id !== undefined) this.takePlan(id, raw.trips);
+      return;
+    }
     if (raw.t !== 'hello') return;
     if (this.peerPlayer.has(from)) return; // duplicate hello (guest retry)
     if (raw.v !== PROTOCOL_VERSION) { this.transport.sendReliable(from, { t: 'reject', reason: 'version' }); this.rejected++; return; }
@@ -154,10 +159,20 @@ export class HostSession implements Session {
       t: 'welcome', pid: id, dayLength: s.day.dayLength, started: this.started, tick: s.tick, day: this.day,
       plan: this.started ? s.plan : null, deliveries: s.deliveries, bonds: s.bonds, quests: questBookOf(this.world), roster: [...this.roster],
       shared: [...s.shared], stamps: Object.fromEntries(s.players.filter((p) => p.active).map((p) => [p.id, [...p.stamps]])),
-      drafts: me.drafts.map((d) => ({ round: d.round, offers: [...d.offers] })),
+      drafts: me.drafts.map((d) => ({ round: d.round, offers: [...d.offers] })), plans: s.plans,
     });
     this.sendAll({ t: 'roster', roster: [...this.roster] });
   }
+
+  /** M26 S5c: take a courier's Sorting-table plan and tell the room. */
+  private takePlan(id: number, trips: unknown): boolean {
+    if (!setPlan(this.world, id, trips)) return false;
+    this.sendAll({ t: 'plans', plans: this.world.state.plans });
+    return true;
+  }
+
+  /** The host's own plan (solo too: the same call with nobody to tell). */
+  submitPlan(trips: number[][]): void { this.takePlan(0, trips); }
 
   private onUnreliable(from: PeerId, data: ArrayBuffer): void {
     if (packetKind(data) !== 'input') return;
@@ -239,6 +254,7 @@ export class HostSession implements Session {
       plan: this.started ? s.plan : null, shared: s.shared, pets, quests: questBookOf(this.world),
       ...(s.plan.surprises ? { surprise: s.surprise } : {}),
       broken: Object.keys(s.broken),
+      plans: s.plans,
       strips: liveStrips(s),
     };
     return { state, positions };

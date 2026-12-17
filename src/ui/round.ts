@@ -1,6 +1,7 @@
 import { getQuestDef } from '../sim/quests';
 import { districtLabel } from './places';
 import { RATING_NAMES } from '../sim/scenario';
+import { planBonus } from '../sim/sorting';
 import { bindingLabel, keyIs, rebinding } from '../input/keymap';
 import { sealSvg, stampSvg, styleNote, styleTag, subclassTerms } from './stampart';
 import { flyToBook } from './stampdetail';
@@ -489,7 +490,7 @@ export function showRoundResults(
     <div class="row"><span>Deliveries</span><b>${extra.deliveries} · <span class="stars">${Array.from({ length: stars }, (_, k) => `<span style="--d:${0.5 + k * 0.12}s">★</span>`).join('')}</span>${extra.stars > stars ? ` ${extra.stars} ★` : ''}</b></div>
     <div class="row"><span>Coins</span><b id="res-coins">+${sm.coins} → ${run.coins}&nbsp;${COIN}</b></div>
     ${gw}
-    ${sm.scenario ? `<div class="row" id="res-scenario"><span>${sm.scenario.name}</span><b>${sm.scenario.delivered} / ${sm.scenario.total}${sm.scenario.rating ? ` · ${RATING_NAMES[sm.scenario.rating]}` : ''}</b></div>` : ''}
+    ${sm.scenario ? `<div class="row" id="res-scenario"><span>${sm.scenario.name}</span><b>${sm.scenario.delivered} / ${sm.scenario.total}${sm.scenario.rating ? ` · ${RATING_NAMES[sm.scenario.rating]}` : ''}</b></div>` : ''}${sm.scenario?.planStreak && planBonus(sm.scenario.planStreak) ? `<div class="row" id="res-plan"><span>🧭 Plan streak</span><b>${sm.scenario.planStreak} in a row · +${planBonus(sm.scenario.planStreak)} Warmth</b></div>` : ''}
     ${sm.favours ? `<div class="row" id="res-favours"><span>Favour done</span><b>✔ ${sm.favours > 1 ? `×${sm.favours}` : ''}</b></div>` : ''}
     ${sm.broken ? `<div class="row"><span>Broken</span><b>${sm.broken}</b></div>` : ''}
     ${sm.leftover ? `<div class="row"><span>Late mail left again</span><b>${sm.leftover}</b></div>` : ''}

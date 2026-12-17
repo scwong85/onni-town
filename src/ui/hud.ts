@@ -10,6 +10,7 @@ import { districtAt, level } from '../sim/level';
 import { DistrictWatch, districtTitle, mailDistricts } from './places';
 import { darkLamps, lampsOf } from '../sim/light';
 import { RATING_NAMES, scenarioProgress, spansOf } from '../sim/scenario';
+import { bestPlanStreak, planBonus, planStreak } from '../sim/sorting';
 import type { GuideCtx } from './guideflow';
 import { resolvePick, slotsUsed } from '../sim/free';
 import { findInteraction, petTakes, recipientName } from '../sim/parcels';
@@ -216,7 +217,7 @@ export class Hud {
   }
 
   /** M26: the objective bar on a scenario day (hidden on every other day). */
-  private scenario(state: ViewState, playing: boolean): void {
+  private scenario(state: ViewState, playing: boolean, localId = 0): void {
     const sc = state.plan?.scenario;
     document.body.classList.toggle('has-scenario', Boolean(sc && playing));
     if (!sc || !playing) { if (this.scenarioHtml) { this.scenarioHtml = ''; this.scenarioBar.innerHTML = ''; } this.scenarioBar.classList.remove('show'); return; }
@@ -229,7 +230,12 @@ export class Hud {
     const haul = g.hauled ? `<span class="sc-haul" title="The old office's own things, carried to the new one">📦 Moved ${g.hauled.delivered} / ${g.hauled.total} · orders ${g.delivered - g.hauled.delivered} / ${g.total - g.hauled.total}</span>` : '';
     const lamps = lampsOf(sc, state.broken ?? []);
     const lit = lamps.length ? `<span class="sc-lamps" title="Lit lamps show the doors around them">💡 ${lamps.filter((l) => l.lit).length} / ${lamps.length}</span>` : '';
-    const html = `<span class="sc-l1"><b>${sc.name ?? 'Scenario'}</b><span class="sc-count">${g.delivered} / ${g.total}</span></span><span class="sc-l2">${medal}${next}</span>${haul}${lit}${strip}`;
+    // S5c: the plan streak, once there is a plan and you have started on it.
+    const mine = state.plans?.[localId], done = state.deliveries.filter((d) => d.playerId === localId).map((d) => d.parcelUid);
+    const streak = mine?.some((t) => t.length) && done.length ? planStreak({ trips: mine.map((t) => [...t]) }, done) : 0;
+    const best = mine?.some((t) => t.length) && done.length ? bestPlanStreak({ trips: mine.map((t) => [...t]) }, done) : 0;
+    const plan = best >= 2 ? `<span class="sc-plan" title="Deliveries in a row in the order you planned. 3 or more pays a little Warmth at sunset.">🧭 Plan ×${streak}${planBonus(best) ? ` · +${planBonus(best)} Warmth` : ''}</span>` : '';
+    const html = `<span class="sc-l1"><b>${sc.name ?? 'Scenario'}</b><span class="sc-count">${g.delivered} / ${g.total}</span></span><span class="sc-l2">${medal}${next}</span>${haul}${lit}${plan}${strip}`;
     if (html !== this.scenarioHtml) { this.scenarioHtml = html; this.scenarioBar.innerHTML = html; }
     const now = this.scenarioBar.querySelector('.sc-now') as HTMLElement | null;
     if (now) now.style.left = `${Math.min(100, (state.tick / TICK_RATE / state.day.dayLength) * 100)}%`;
@@ -422,7 +428,7 @@ export class Hud {
     const p = state.players.find((q) => q.id === localId);
     const playing = state.day.phase === 'playing';
     this.places(state, p, playing);
-    this.scenario(state, playing);
+    this.scenario(state, playing, localId);
 
     // Purse (M12): saved Coins plus today's tips, and the chain you are on.
     const today = state.deliveries.reduce((a, d) => a + d.tip, 0) + state.quests.records.filter((r) => r.playerId === localId).reduce((a, r) => a + r.coins, 0);

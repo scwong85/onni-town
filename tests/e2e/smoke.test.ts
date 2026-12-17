@@ -3411,6 +3411,13 @@ describe('M26 S1: a scenario day', () => {
     await page.click('#draft [data-pick="0"]');
     await page.waitForSelector('#scenario-bar.show', { timeout: 5000 });
     expect(await page.textContent('#scenario-bar')).toContain('Tide Table');
+    // M26 S5c: the Sorting table opens, and the plan it makes is the host's own (the same call a guest's plan goes through).
+    await page.waitForSelector('#sorting.show', { timeout: 5000 });
+    await page.click('#sorting .st-suggest');
+    const mine = await page.evaluate(() => (window as any).__onni.world.state.plans[0]);
+    expect(mine.flat().length).toBeGreaterThan(0);
+    await page.click('#sorting .st-done');
+    expect(await page.evaluate(() => JSON.stringify((window as any).__onni.view().plans ?? null))).toContain(JSON.stringify(mine));
     expect(errors).toEqual([]);
   }, 60_000);
 

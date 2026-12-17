@@ -248,3 +248,7 @@ Scenario cards live in `daycards.json` under `scenarioCards` (weather clear, no 
 ## 8i. S5b: Album page (2026-12-17)
 
 A sixth Album tab, `scenarios`, reads `album.scenarios` (best, played, first). Gold shows the "Perfect plan" seal. Goals are printed from the scenario's `objective.ratings`. No save change.
+
+## 8j. S5c: shared plans and the plan streak (2026-12-17)
+
+Plans live in `WorldState.plans` (player id to trips), set through `setPlan` (host and solo use `submitPlan`, a guest sends `{t:'plan'}`), cleaned by `cleanTrips`, locked after that courier's first delivery, and re-broadcast as `{t:'plans'}`. Claims are advisory. `dayOutcome` adds `planBonus(bestPlanStreak)` to Warmth for the courier whose plan it was, so it pays only where scenario pay already pays (rounds). Protocol 31.

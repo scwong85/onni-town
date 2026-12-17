@@ -94,6 +94,8 @@ export interface ViewState {
   surprise?: SurpriseState;
   /** M22: the breakable boxes Bruno has broken (their ids). */
   broken?: readonly string[];
+  /** M26 S5c: everyone's Sorting-table plans (claims), by player id. */
+  plans?: Readonly<Record<number, readonly (readonly number[])[]>>;
   /** M23c Road Works: the speed strips down now. */
   strips?: readonly { x: number; y: number; z: number }[];
 }

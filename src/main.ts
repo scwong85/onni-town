@@ -234,6 +234,7 @@ async function boot() {
   let lastState: ViewState | null = null;
   const state0 = () => lastState;
   const sorting = new SortingTable();
+  sorting.onPlan = (trips) => session.submitPlan(trips);
   document.getElementById('scenario-bar')?.addEventListener('click', () => { if (session.started && !draftWaiting && state0()?.plan?.scenario) sorting.show(state0()!, session.localId); });
   let draftWaiting = false;
   // R: a tap follows the next parcel; held for a second, the followed one goes back to its sender (play test after M15).
@@ -683,6 +684,7 @@ async function boot() {
     if (draftWaiting) tips.show('draft');
     if (roundScreen === 'shop') tips.show('shop');
     if (state.day.phase === 'playing' && roundScreen === null && !draftWaiting && !menuOpen()) sorting.autoOpen(state, session.localId);
+    sorting.refresh(state);
     lastState = state;
     deliveries.update(state, session.localId, renderer.project, window.innerWidth, window.innerHeight, input.lastDevice);
     // The shop closes when its courier walks away from the counter.

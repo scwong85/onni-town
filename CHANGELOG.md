@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-17 — Scenario days S5c: shared plans and the plan streak (protocol 31)
+
+- Co-op: each courier's Sorting-table plan is sent to the host and shared with the room. Orders a teammate has planned show their name in your table (you can still take them), and "Suggest a plan" avoids them.
+- A plan is fixed once its courier has handed over a first parcel, so the streak cannot be fitted to what already happened.
+- Plan streak: deliveries in a row in your plan's order. The scenario bar shows it (from 2), and 3 or more in a row pays a little Warmth at sunset (one less than the run, at most 5). It shows on the results card.
+- Protocol 30 to 31: new `plan` (guest to host) and `plans` (host to all) messages, and `plans` in the welcome. A version 30 guest is refused as usual. No save change.
+- Tests: `tests/m26-claims.test.ts` (streak, bonus, cleaning, claims, two couriers over loopback) and the free-play e2e.
+- Not tested: a guest that joins after plans were made (the welcome carries them), the Sorting table on a guest's screen, and the claim marks on a phone.
+
 ## 2026-12-17 — Scenario days S5b: the Album page
 
 - New Album tab, Scenarios: each planning day you have played shows its blurb, best medal, plays, who first played it, and the Bronze/Silver/Gold goals. Gold earns a "Perfect plan" seal. Unplayed ones stay ??? with a hint on when they turn up.

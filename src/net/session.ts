@@ -22,6 +22,8 @@ export interface Session {
   tick(sample: (tick: number) => InputFrame): void;
   /** Called once per render frame. */
   frame(nowMs: number, dtMs: number): void;
+  /** M26 S5c: hand in this courier's Sorting-table plan (trips of order numbers). */
+  submitPlan(trips: number[][]): void;
   /** Positions are aligned with `state.players`. */
   view(alpha: number): FrameView;
 }

@@ -6,7 +6,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { BondRecord, DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 30; // M26: a day plan may carry a scenario (gates, timeline, objective)
+export const PROTOCOL_VERSION = 31; // M26: a day plan may carry a scenario; S5c: Sorting-table plans are shared ('plan' up, 'plans' down)
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -44,13 +44,19 @@ export type ReliableMsg =
       /** Everyone's quests so far today (M14). */
       quests?: QuestBook;
       shared: string[]; stamps: Record<number, string[]>; drafts: { round: number; offers: string[] }[];
+      /** M26 S5c: everyone's Sorting-table plans so far. */
+      plans?: Record<number, number[][]>;
     }
   | { t: 'reject'; reason: 'full' | 'version' }
   | { t: 'roster'; roster: RosterEntry[] }
   /** A day starts (also every following day in the same session; `day` counts them). */
   | { t: 'start'; plan: DayPlan; dayLength: number; day: number }
   | { t: 'event'; e: WorldEvent }
-  | { t: 'profile'; profile: Profile };
+  | { t: 'profile'; profile: Profile }
+  /** M26 S5c: a guest's Sorting-table plan (trips of order numbers); the host keeps it until the guest's first delivery. */
+  | { t: 'plan'; trips: number[][] }
+  /** M26 S5c: the host tells everyone all the plans (claims) whenever one is accepted. */
+  | { t: 'plans'; plans: Record<number, number[][]> };
 
 export function isReliableMsg(x: unknown): x is ReliableMsg {
   return typeof x === 'object' && x !== null && typeof (x as { t?: unknown }).t === 'string';

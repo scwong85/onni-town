@@ -30,6 +30,7 @@ import type { Vec3 } from './types';
 import type { ViewState } from './view';
 import { CHALLENGE_DISTANCE, CHALLENGE_HEIGHT, getHappening, getSnack, letterSpots, POCKETS, SHIFT, type HappeningId, type PlannedHappening } from './surprises';
 import { DROP } from './parcels';
+import { cleanTrips } from './sorting';
 import type { PlannedParcel as Planned } from './dayplan';
 import flourishData from '../data/flourishes.json';
 
@@ -202,6 +203,8 @@ export interface WorldState {
   surprise: SurpriseState;
   /** M22 Bruno: what he has broken through (a breakable box's id) and the tick it stands again (-1: not today). */
   broken: Record<string, number>;
+  /** M26 S5c: each courier's Sorting-table plan (trips of order numbers), shared so teammates can see what is claimed. Advisory; it pays a small bonus. */
+  plans: Record<number, number[][]>;
   /** M23c Road Works: speed strips a Ram left where it broke something, until a tick. */
   strips?: { x: number; y: number; z: number; until: number }[];
 }
@@ -236,7 +239,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
-    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {} },
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {}, plans: {} },
     physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false, skip: 0,
   };
   if (opts.plan) beginDay(world, opts.plan);
@@ -247,6 +250,18 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
  * Lay out the day from its plan: parcels, weather, event colliders, the pet, the first Stamp draft.
  * Call once, before the first tick.
  */
+/**
+ * M26 S5c: a courier hands in their Sorting-table plan. Only on a scenario day, and only until they have handed over their
+ * first parcel (so the streak bonus cannot be fitted to what already happened). Returns whether it was taken.
+ */
+export function setPlan(world: World, playerId: number, trips: unknown): boolean {
+  const s = world.state, sc = s.plan.scenario;
+  if (!sc || !s.players[playerId]?.active) return false;
+  if (s.deliveries.some((d) => d.playerId === playerId)) return false;
+  s.plans[playerId] = cleanTrips(trips, sc.total ?? s.plan.parcels.length);
+  return true;
+}
+
 export function beginDay(world: World, plan: DayPlan): void {
   if (world.begun) throw new Error('beginDay called twice');
   world.begun = true;

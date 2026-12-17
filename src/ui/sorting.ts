@@ -6,7 +6,7 @@ import { getNpcDef, getParcelDef } from '../sim/content';
 import { TICK_RATE } from '../sim/constants';
 import { level } from '../sim/level';
 import { spansOf } from '../sim/scenario';
-import { addTrip, assign, emptyPlan, estimate, nudge, tidy, tripCapacity, tripOf, unassign, type SortPlan } from '../sim/sorting';
+import { addTrip, assign, claimsOf, emptyPlan, estimate, nudge, tidy, tripCapacity, tripOf, unassign, type SortPlan } from '../sim/sorting';
 import { ordersOf, planTrips, travelModel, BRIDGE_X, CANAL, type Order } from '../sim/travel';
 import type { ViewState } from '../sim/view';
 import { keeperRoom, perksOf, townNow } from '../sim/world';
@@ -34,11 +34,14 @@ export class SortingTable {
   private active = 0;
   private autoKey = '';
   onClose: (() => void) | null = null;
+  /** M26 S5c: called with the trips whenever the plan changes (the session shares it with the room). */
+  onPlan: ((trips: number[][]) => void) | null = null;
+  private seen = '';
 
   constructor() {
     this.root.id = 'sorting';
     this.root.className = 'ui';
-    this.root.innerHTML = '<div class="head"><b>Sorting table</b><span class="muted st-sub"></span></div><div class="st-body"><div class="st-left"><div class="st-list"></div></div><div class="st-right"><canvas></canvas><div class="st-trips"></div></div></div><div class="st-foot"><button class="btn st-suggest">Suggest a plan</button><button class="btn st-clear">Clear</button><button class="btn st-done">Done</button></div>';
+    this.root.innerHTML = '<div class="head"><b>Sorting table</b><span class="muted st-sub"></span></div><div class="st-body"><div class="st-left"><div class="st-list"></div></div><div class="st-right"><canvas></canvas><div class="st-trips"></div></div></div><div class="st-note muted"></div><div class="st-foot"><button class="btn st-suggest">Suggest a plan</button><button class="btn st-clear">Clear</button><button class="btn st-done">Done</button></div>';
     document.body.appendChild(this.root);
     this.list = this.root.querySelector('.st-list')!;
     this.trips = this.root.querySelector('.st-trips')!;
@@ -87,7 +90,23 @@ export class SortingTable {
     return tripCapacity(keeperRoom(s, this.localId, perks.satchel, perks.petCarry, perks.heavyHerd > 0));
   }
 
-  private set(p: SortPlan): void { planStore.plan = tidy(p); this.active = Math.min(this.active, planStore.plan.trips.length - 1); this.render(); }
+  private set(p: SortPlan): void {
+    if (this.locked()) return;
+    planStore.plan = tidy(p); this.active = Math.min(this.active, planStore.plan.trips.length - 1);
+    this.onPlan?.(planStore.plan.trips.filter((t) => t.length));
+    this.render();
+  }
+
+  /** The plan is fixed once you have handed over your first parcel (the streak bonus counts from there). */
+  private locked(): boolean { return Boolean(this.state?.deliveries.some((d) => d.playerId === this.localId)); }
+
+  /** Called every frame while open: a teammate's plan or claim changed, or the day moved on, so draw it again. */
+  refresh(state: ViewState): void {
+    if (!this.open) return;
+    this.state = state;
+    const sig = JSON.stringify(state.plans ?? {}) + (this.locked() ? 'L' : '');
+    if (sig !== this.seen) this.render();
+  }
 
   private click(el: HTMLElement): void {
     const b = el.closest('button') as HTMLElement | null;
@@ -109,7 +128,8 @@ export class SortingTable {
     if (!s?.plan?.scenario) return;
     const me = s.players.find((p) => p.id === this.localId);
     const m = travelModel(s.plan.scenario, s.day.dayLength);
-    const res = planTrips(m, me ? [me.pos.x, me.pos.z] : [0, 0], this.orders, 60, s.tick / TICK_RATE, this.cap());
+    const taken = claimsOf(s.plans, this.localId), free = this.orders.filter((o) => !taken.has(o.uid));
+    const res = planTrips(m, me ? [me.pos.x, me.pos.z] : [0, 0], free.length ? free : this.orders, 60, s.tick / TICK_RATE, this.cap());
     this.active = 0;
     this.set({ trips: res.trips.length ? res.trips : [[]] });
   }
@@ -124,9 +144,13 @@ export class SortingTable {
     const est = estimate(m, me ? [me.pos.x, me.pos.z] : [0, 0], s.tick / TICK_RATE, byUid, p);
     const planned = p.trips.flat().length;
     this.root.querySelector('.st-sub')!.textContent = ` ${this.orders.length} orders · a trip carries up to ${cap} · ${planned} planned`;
+    const claims = claimsOf(s.plans, this.localId), locked = this.locked();
+    this.seen = JSON.stringify(s.plans ?? {}) + (locked ? 'L' : '');
+    const who = (id: number) => s.players.find((q) => q.id === id)?.name ?? `Courier ${id + 1}`;
+    this.root.querySelector('.st-note')!.textContent = locked ? 'Your plan is fixed now that you have started delivering.' : claims.size ? 'Orders a teammate has planned are marked with their name. You can still take them.' : '';
     this.list.innerHTML = this.orders.map((o) => {
-      const t = tripOf(p, o.uid), tint = t >= 0 ? TRIP_TINT[t % TRIP_TINT.length]! : '#c9ced6';
-      return `<button class="st-add${t >= 0 ? ' used' : ''}" data-uid="${o.uid}" style="--tint:${tint}" ${t >= 0 ? 'disabled' : ''}><b>${o.uid + 1}</b> ${this.names.get(o.uid) ?? ''}${t >= 0 ? ` <i>trip ${t + 1}</i>` : ''}</button>`;
+      const t = tripOf(p, o.uid), tint = t >= 0 ? TRIP_TINT[t % TRIP_TINT.length]! : '#c9ced6', c = claims.get(o.uid);
+      return `<button class="st-add${t >= 0 ? ' used' : ''}${c !== undefined && t < 0 ? ' claimed' : ''}" data-uid="${o.uid}" style="--tint:${tint}" ${t >= 0 || locked ? 'disabled' : ''}><b>${o.uid + 1}</b> ${this.names.get(o.uid) ?? ''}${t >= 0 ? ` <i>trip ${t + 1}</i>` : ''}${c !== undefined ? ` <i class="who">🧑 ${who(c).replace(/[<>&]/g, '')}</i>` : ''}</button>`;
     }).join('');
     this.trips.innerHTML = p.trips.map((t, i) => {
       const e = est.find((x) => x.stops[0] && t.includes(x.stops[0].uid));

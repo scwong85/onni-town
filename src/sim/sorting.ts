@@ -110,3 +110,44 @@ export function estimate(m: TravelModel, start: Pt, t0: number, orders: Readonly
   }
   return out;
 }
+
+/** The best plan streak of the day (the longest run of deliveries in plan order). */
+export function bestPlanStreak(p: SortPlan, uids: readonly number[]): number {
+  const done = new Set<number>();
+  let streak = 0, best = 0;
+  for (const u of uids) {
+    const next = nextOnPlan(p, done);
+    streak = next && next.uid === u ? streak + 1 : 0;
+    best = Math.max(best, streak);
+    done.add(u);
+  }
+  return best;
+}
+
+/** Warmth for following your plan: nothing under 3 in a row, then one less than the run, at most 5. Small on purpose. */
+export const planBonus = (best: number): number => (best >= 3 ? Math.min(5, best - 1) : 0);
+
+/** Plans as they cross the wire or the save: whole, distinct order numbers below `total`, a few trips of a few orders. */
+export function cleanTrips(x: unknown, total: number): number[][] {
+  if (!Array.isArray(x)) return [];
+  const seen = new Set<number>(), out: number[][] = [];
+  for (const t of x.slice(0, 8)) {
+    if (!Array.isArray(t)) continue;
+    const trip: number[] = [];
+    for (const u of t.slice(0, 12)) {
+      if (Number.isInteger(u) && u >= 0 && u < total && !seen.has(u)) { seen.add(u); trip.push(u as number); }
+    }
+    if (trip.length) out.push(trip);
+  }
+  return out;
+}
+
+/** Who has claimed which order, from everyone's plans (`except` leaves one courier out, usually yourself). */
+export function claimsOf(plans: Readonly<Record<number, readonly (readonly number[])[]>> | undefined, except?: number): Map<number, number> {
+  const m = new Map<number, number>();
+  for (const [id, trips] of Object.entries(plans ?? {})) {
+    if (Number(id) === except) continue;
+    for (const u of trips.flat()) if (!m.has(u)) m.set(u, Number(id));
+  }
+  return m;
+}
