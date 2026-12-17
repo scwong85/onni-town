@@ -216,3 +216,9 @@ Tide Table is built, with three differences from the sketch:
 - Whether the town's walking routes are good enough for travel estimates in the Sorting table.
 - Real tuning: all numbers (windows, counts, ratings, bonuses) are first guesses for the bots to test.
 - No scenario has been playtested; the puzzle quality is a design claim until S2's bot comparison and a human play.
+
+## 8d. S3 result (2026-12-17)
+
+- Built: `src/sim/sorting.ts` (plan data, capacity, estimates, next-on-plan, streak count), `src/ui/sorting.ts` (the table), plan-following in `DeliveryList` (Deliver-to and Pick-up cards), a pause while open, and `planTrips` now returns its trips so Suggest can fill the table.
+- Deliberately left for S5: the streak display and bonus (needs host accounting and a wire field), co-op claims, and the round card / free-play entries. The plan lives in the client for the day; it is not saved and not sent.
+- Known roughness: at day start a courier has only hands, so Suggest makes one-order trips until a satchel or pet is in play. The phone layout stacks the panes and was checked only by CSS, not on a device.

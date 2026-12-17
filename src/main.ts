@@ -39,6 +39,7 @@ import { closeStampDetail, installStampDetail } from './ui/stampdetail';
 import { buzz, installUiSounds, lastBuzz, setHaptics } from './ui/feel';
 import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
+import { SortingTable } from './ui/sorting';
 import { DeliveryList, setColourSafe } from './ui/deliveries';
 import { showTutorial, Tips } from './ui/tutorial';
 import { Guide } from './ui/guide';
@@ -226,6 +227,10 @@ async function boot() {
   const map = new MapPanel();
   // Every parcel you answer for, with an arrow to each recipient (play test after M14). R / D-pad ▲ follows the next.
   const deliveries = new DeliveryList();
+  let lastState: ViewState | null = null;
+  const state0 = () => lastState;
+  const sorting = new SortingTable();
+  document.getElementById('scenario-bar')?.addEventListener('click', () => { if (session.started && !draftWaiting && state0()?.plan?.scenario) sorting.show(state0()!, session.localId); });
   let draftWaiting = false;
   // R: a tap follows the next parcel; held for a second, the followed one goes back to its sender (play test after M15).
   let rDown: number | null = null, rTimer = 0;
@@ -275,7 +280,7 @@ async function boot() {
 
   // The sim is cheap (well under 1 ms a tick), so slow frames catch up: the day clock keeps real time down to
   // about 2 fps instead of slowing whenever rendering drops below 12 fps.
-  const menuOpen = () => settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen);
+  const menuOpen = () => settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen) || sorting.isOpen;
   let onTick: (() => void) | null = null; // dev/e2e probe: runs after every sim tick
   const loop = createFixedLoop(() => {
     session.tick((t) => {
@@ -672,6 +677,8 @@ async function boot() {
     if (state.day.phase === 'playing' && roundScreen === null && deliveries.followed !== null) { tips.show('parcel'); tips.show('clock'); }
     if (draftWaiting) tips.show('draft');
     if (roundScreen === 'shop') tips.show('shop');
+    if (state.day.phase === 'playing' && roundScreen === null && !draftWaiting && !menuOpen()) sorting.autoOpen(state, session.localId);
+    lastState = state;
     deliveries.update(state, session.localId, renderer.project, window.innerWidth, window.innerHeight, input.lastDevice);
     // The shop closes when its courier walks away from the counter.
     if (shop.isOpen) {

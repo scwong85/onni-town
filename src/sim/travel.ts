@@ -73,7 +73,7 @@ export function arrive(m: TravelModel, a: Pt, b: Pt, t: number, wait = false): n
 
 export interface Order { uid: number; pick: Pt; drop: Pt }
 
-export interface RunResult { delivered: number; finish: number; order: number[] }
+export interface RunResult { delivered: number; finish: number; order: number[]; /** The trips walked, each the orders (by uid) taken together. */ trips: number[][] }
 
 /** Seconds to do one stop's handling. */
 const H = TRAVEL.handover;
@@ -97,11 +97,11 @@ export function nearestFirst(m: TravelModel, start: Pt, orders: readonly Order[]
       const o = near(pos, carry, (x) => x.drop);
       carry.splice(carry.indexOf(o), 1);
       const at = arrive(m, pos, o.drop, t) + H;
-      if (at > m.dayLength) return { delivered: done.length, finish: t, order: done };
+      if (at > m.dayLength) return { delivered: done.length, finish: t, order: done, trips: [] };
       t = at; pos = o.drop; done.push(o.uid);
     }
   }
-  return { delivered: done.length, finish: t, order: done };
+  return { delivered: done.length, finish: t, order: done, trips: [] };
 }
 
 /** The orders of one trip, in the order walked: every pickup before its own drop-off. */
@@ -119,9 +119,9 @@ function sequences(a: Order, b?: Order): { stops: { p: Pt; uid: number; drop: bo
  * The planning courier: a beam search over trips (one or two orders each) that knows the tide, waits for it when that
  * pays, and aims at the most orders delivered by the end of the day, then the earliest finish.
  */
-export function planTrips(m: TravelModel, start: Pt, orders: readonly Order[], width = 60): RunResult {
-  interface St { t: number; pos: Pt; done: number[]; left: Order[] }
-  let beam: St[] = [{ t: 0, pos: start, done: [], left: [...orders] }];
+export function planTrips(m: TravelModel, start: Pt, orders: readonly Order[], width = 60, t0 = 0, cap = 2): RunResult {
+  interface St { t: number; pos: Pt; done: number[]; left: Order[]; trips: number[][] }
+  let beam: St[] = [{ t: t0, pos: start, done: [], left: [...orders], trips: [] }];
   let best: St = beam[0]!;
   const better = (a: St, b: St) => a.done.length > b.done.length || (a.done.length === b.done.length && a.t < b.t);
   for (let depth = 0; depth < orders.length && beam.length; depth++) {
@@ -130,7 +130,7 @@ export function planTrips(m: TravelModel, start: Pt, orders: readonly Order[], w
       const trips: Order[][] = [];
       for (let i = 0; i < st.left.length; i++) {
         trips.push([st.left[i]!]);
-        for (let j = i + 1; j < st.left.length; j++) trips.push([st.left[i]!, st.left[j]!]);
+        if (cap >= 2) for (let j = i + 1; j < st.left.length; j++) trips.push([st.left[i]!, st.left[j]!]);
       }
       for (const trip of trips) {
         for (const { stops } of sequences(trip[0]!, trip[1])) {
@@ -142,7 +142,7 @@ export function planTrips(m: TravelModel, start: Pt, orders: readonly Order[], w
           }
           if (!ok && got.length === 0) continue;
           // A trip that runs out of day delivers only what it handed over in time; nothing else is left to try.
-          const state: St = { t, pos, done: [...st.done, ...got], left: st.left.filter((o) => !trip.includes(o)) };
+          const state: St = { t, pos, done: [...st.done, ...got], left: st.left.filter((o) => !trip.includes(o)), trips: [...st.trips, stops.filter((x) => !x.drop && got.includes(x.uid)).map((x) => x.uid)] };
           next.push(state);
           if (better(state, best)) best = state;
         }
@@ -151,7 +151,7 @@ export function planTrips(m: TravelModel, start: Pt, orders: readonly Order[], w
     next.sort((a, b) => (a.done.length === b.done.length ? a.t - b.t : b.done.length - a.done.length));
     beam = next.slice(0, width).filter((s) => s.t < m.dayLength && s.left.length > 0);
   }
-  return { delivered: best.done.length, finish: best.t, order: best.done };
+  return { delivered: best.done.length, finish: best.t, order: best.done, trips: best.trips.filter((x) => x.length) };
 }
 
 /** A day's orders as the travel model sees them: where each waits and where it goes (the recipient's door). */

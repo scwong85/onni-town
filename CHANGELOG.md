@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 — Scenario days S3: the Sorting table
+- **A planning screen on scenario days:** when the clock is about to run, the Sorting table opens: the manifest as a list, a small map (Harbour, canal, bridge, mud flats at low water, numbered pick-ups and hand-overs) and your trips. Tap an order to add it to the open trip; move it earlier or later, take it off, start a new trip, or ask for a suggested plan (the planner from S2, using your carrying room). Each trip shows a rough finish time and warns when it runs past closing. Solo days wait while it is open. Click the objective card to open it again.
+- **The plan is a guide:** the Deliver-to card follows the next planned parcel you carry; with empty hands the Pick-up card points at the next planned parcel and says which trip it is on. Nothing stops you doing something else; picking by hand still works.
+- **Capacity:** a trip holds your hands, satchel and pet room (`keeperRoom`), so a courier with only hands plans one-order trips.
+- **Not yet:** an on-plan streak and any bonus for it, co-op claims, and the phone layout polish are S5. `src/sim/sorting.ts` already counts the streak (`planStreak`) and tests cover it; nothing shows or pays it.
+- **Existing scenario tests** close the table after the draft, since it now opens at day start.
+
 ## 2026-12-17 — Scenario days S2: Tide Table
 - **The first real scenario:** the canal between the Harbour and Old Town drains at midday. Two mud flats (east and west) become walkable at low water, about 28% to 55% of the day, and sink again at high water. A courier on the flats when the tide comes in falls into the canal like anywhere else on the water. Mail stays in the Harbour and Old Town; 14 to 17 orders; Bronze, Silver and Gold at 50%, 70% and 85%. The day is clear with no event, so the canal is not frozen.
 - **What you see and hear:** the flats are drawn as mud causeways only while they stand; a harbour bell and a note warn a few seconds before each turn ("Get off the flats"); the objective card has a forecast strip, low water as a brown band along the day with a mark for now.

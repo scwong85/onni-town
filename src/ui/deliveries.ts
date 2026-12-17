@@ -7,6 +7,8 @@ import { describeStop } from '../sim/routines';
 import type { ViewParcel, ViewState } from '../sim/view';
 import { canGiveBack, keeperRoom, perksOf, townNow } from '../sim/world';
 import { riddleFor } from './quests';
+import { currentPlan } from './sorting';
+import { planOrder, tripOf, type SortPlan } from '../sim/sorting';
 import type { Device } from '../input';
 
 /** The list's help line, in the device's own words (graphics PR 1: phones had keyboard and pad keys). */
@@ -50,6 +52,17 @@ export function nearestPickup(state: ViewState, at: { x: number; z: number }): {
     if (!best || dist < best.dist) best = { q, dist };
   }
   return best;
+}
+
+/** M26 S3: the next planned order still waiting to be picked up (the Sorting table's plan), else null. */
+export function plannedPickup(state: ViewState, plan: SortPlan, at: { x: number; z: number }): { q: ViewParcel; dist: number } | null {
+  for (const uid of planOrder(plan)) {
+    const q = state.parcels.find((x) => x.uid === uid);
+    if (!q || q.delivered) continue;
+    if (q.holder !== null || q.holder2 !== null || q.pet || q.bag || q.cart || q.flying || q.stack) continue;
+    return { q, dist: Math.hypot(q.pos.x - at.x, q.pos.z - at.z) };
+  }
+  return null;
 }
 
 /** Every parcel this courier answers for: in their hands or on their cart, in their satchel, on their pets. */
@@ -168,7 +181,8 @@ export class DeliveryList {
       if (this.open) this.setOpen(false);
       // Nothing to deliver: point at the nearest parcel waiting to be picked up (with its sender, or lying about).
       const choosing = Boolean(me?.drafts.length); // a Stamp pick sits where the card would be
-      const wait = me && !choosing && state.day.phase === 'playing' ? nearestPickup(state, me.pos) : null;
+      const plan0 = currentPlan(state);
+      const wait = me && !choosing && state.day.phase === 'playing' ? (plan0 && plannedPickup(state, plan0, me.pos)) || nearestPickup(state, me.pos) : null;
       if (wait && me) {
         const centre = project(me.pos.x, me.pos.y, me.pos.z);
         const s = project(wait.q.pos.x, wait.q.pos.y + 1.5, wait.q.pos.z);
@@ -177,7 +191,7 @@ export class DeliveryList {
         const angle = Math.atan2(dx, -dy), near = wait.dist < 4;
         const sender = state.plan?.parcels[wait.q.uid]?.senderId;
         const who = wait.q.withSender && sender ? getNpcDef(sender).name : 'the post office';
-        const html = `<span class="ob-ico">${icon('parcel')}</span><span class="ob-main"><span class="ob-top">Pick up</span><b class="ob-name">${getParcelDef(wait.q.defId).name}</b><span class="ob-sub">${wait.q.withSender && sender ? `waiting with ${who}` : 'waiting for a courier'}${near ? ` · ${device === 'touch' ? 'tap the hand button' : 'press interact'} to take it` : ''}</span></span><span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(wait.dist) + ' m'}</b></span>`;
+        const html = `<span class="ob-ico">${icon('parcel')}</span><span class="ob-main"><span class="ob-top">Pick up${plan0 && tripOf(plan0, wait.q.uid) >= 0 ? ` <span class="ob-more">Plan · trip ${tripOf(plan0, wait.q.uid) + 1}</span>` : ''}</span><b class="ob-name">${getParcelDef(wait.q.defId).name}</b><span class="ob-sub">${wait.q.withSender && sender ? `waiting with ${who}` : 'waiting for a courier'}${near ? ` · ${device === 'touch' ? 'tap the hand button' : 'press interact'} to take it` : ''}</span></span><span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(wait.dist) + ' m'}</b></span>`;
         this.setObjective(html, near, false);
         // Off screen: an arrow at the screen's edge, like the one for a recipient.
         const off = s.behind || s.x < 24 || s.y < 24 || s.x > w - 24 || s.y > h - 24;
@@ -192,7 +206,12 @@ export class DeliveryList {
     const f = dayFraction(state.tick, state.day.dayLength);
     // The card follows the nearest parcel you can deliver (a known recipient), not the one you took first; it switches only when
     // another is clearly closer (3 m), so two at the same distance do not flicker. Choosing one by hand (R, a tap) keeps it until it is delivered.
-    if (!this.manual) {
+    const plan = currentPlan(state);
+    if (!this.manual && plan) {
+      const planned = planOrder(plan).find((u) => this.uids.includes(u));
+      if (planned !== undefined) this.followUid = planned;
+    }
+    if (!this.manual && !(plan && this.followUid !== null && planOrder(plan).includes(this.followUid))) {
       const picked = pickFollow(mine.map((q) => { const p = now.posOf(q.recipientId); return { uid: q.uid, dist: Math.hypot(p.x - me.pos.x, p.z - me.pos.z), riddle: Boolean(riddleFor(state, q.uid)) }; }), this.followUid);
       if (picked !== null) this.followUid = picked;
       else if (this.followUid === null) this.followUid = mine.find((q) => q.holder === localId || q.holder2 === localId)?.uid ?? mine[0]?.uid ?? null;
@@ -234,7 +253,8 @@ export class DeliveryList {
         // How much room is left: one pip per place to carry (filled = taken), then the nearest mail waiting.
         const hint = free > 0 && !near && !riddle
           ? `<span class="ob-room"><span class="pips">${'<i class="on"></i>'.repeat(Math.min(8, mine.length))}${'<i></i>'.repeat(Math.min(8, free))}</span>Room for ${free} more${spare ? ` · ${getParcelDef(spare.q.defId).name} ${Math.round(spare.dist)} m` : ''}</span>` : '';
-        const more = mine.length > 1 ? ` <span class="ob-more">+${mine.length - 1} more</span>` : '';
+        const tag = plan && tripOf(plan, q.uid) >= 0 ? ` <span class="ob-more">Plan · trip ${tripOf(plan, q.uid) + 1}</span>` : '';
+        const more = (mine.length > 1 ? ` <span class="ob-more">+${mine.length - 1} more</span>` : '') + tag;
         const html = `<span class="ob-ico">${ICON[where]}</span><span class="ob-main"><span class="ob-top">${riddle ? 'Find out who this is for' : 'Deliver to'}${more}</span><b class="ob-name">${riddle ? `<i>${riddle}</i>` : to.name}</b><span class="ob-sub">${sub}</span>${hint}</span>${riddle ? '' : `<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(dist) + ' m'}</b></span>`}`;
         this.setObjective(html, near, due !== undefined && due - f < 0.05);
       }
