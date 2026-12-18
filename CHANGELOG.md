@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-18 — Album tidy-up
+
+- **Parcels:** a parcel's picture no longer turns on hover or focus.
+- **Days:** day, festival and event cards get wide columns on the full-screen Album, so they no longer overlap.
+- **Couriers:** the courier cards stretch to fill the page's width.
+
 ## 2026-12-18 — Play-test fixes: Home, pets, legendaries
 
 - **Home on a controller:** the Home screen takes the controller (it sat behind the shop before); LB / RB step through Room, Workbench, Kitchen and Pets; B goes back.

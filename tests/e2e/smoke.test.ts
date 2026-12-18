@@ -1649,7 +1649,7 @@ describe('M17 rounds', () => {
     expect(await page.evaluate(() => (window as any).__onni.save().home.placed.floor1)).toBe('rug');
     await snap(page, '115b-room');
     // Full screen.
-    expect(await page.evaluate(() => Math.round(document.querySelector('#home .home-card')!.getBoundingClientRect().width) === window.innerWidth)).toBe(true);
+    await page.waitForFunction(() => Math.abs(document.querySelector('#home .home-card')!.getBoundingClientRect().width - window.innerWidth) < 2); // after the card's open animation
     await page.click('#tab-kitchen');
     // No pet with you this round: the Pets tab says so and offers nothing to press.
     await page.click('#tab-pets');
@@ -2309,6 +2309,9 @@ describe('M21: the Album', () => {
     expect(await page.$$eval('#album .parcel-shot.silhouette', (s) => s.length)).toBeGreaterThan(50);
     expect(await page.textContent('#album [data-parcel="cake"]')).toContain('First by Kai, round 1');
     await page.focus('#album [data-parcel="cake"]');
+    await page.hover('#album [data-parcel="cake"]');
+    // Play test: the picture stands still on hover and focus.
+    expect(await page.$eval('#album [data-parcel="cake"] .parcel-shot', (e) => getComputedStyle(e).animationName)).toBe('none');
     await snap(page, '160-album-parcels');
     // Favours: the stories and the favours, none done yet.
     await page.click('#album [data-tab="favours"]');
@@ -2324,11 +2327,24 @@ describe('M21: the Album', () => {
     await page.click('#album [data-tab="days"]');
     expect(await page.textContent('#album .album-body')).toContain('Sunny rounds');
     expect(await page.$$eval('#album .album-cell.day.locked', (s) => s.length)).toBeGreaterThan(5);
+    // Play test: no day card overlaps another.
+    expect(await page.$$eval('#album .album-cell.day', (cells) => {
+      const r = cells.map((c) => c.getBoundingClientRect());
+      return r.some((a, i) => r.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+    })).toBe(false);
+    expect(await page.$$eval('#album .album-cell.day', (cells) => cells.some((c) => c.scrollWidth > c.clientWidth + 1))).toBe(false);
     await snap(page, '163-album-days');
     // Couriers: Kai's record, with his picture; the others not played yet.
     await page.click('#album [data-tab="couriers"]');
     expect(await page.textContent('#album [data-courier="kai"]')).toContain('A1');
     expect(await page.$$eval('#album .album-courier.unplayed', (s) => s.length)).toBe(4);
+    // Play test: the courier cards fill the page's width.
+    expect(await page.evaluate(() => {
+      const list = document.querySelector('#album .album-couriers')!.getBoundingClientRect(), body = document.querySelector('#album .album-body')!.getBoundingClientRect();
+      const cards = [...document.querySelectorAll('#album .album-courier')].map((c) => c.getBoundingClientRect());
+      const right = Math.max(...cards.map((c) => c.right));
+      return list.width >= body.width - 30 && right >= list.right - 2;
+    })).toBe(true);
     await snap(page, '164-album-couriers');
     await page.click('#album-close');
     await page.waitForSelector('#title');

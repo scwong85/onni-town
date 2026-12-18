@@ -570,14 +570,13 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span, body.r
 .album-cell .stars { color:#e2a92c; letter-spacing:1px; font-size:12px; }
 .parcel-shot { width:96px; height:96px; background-size:800% 100%; background-repeat:no-repeat; background-position:0 0; image-rendering:auto; }
 .parcel-shot.silhouette { filter:brightness(0); opacity:.28; } .parcel-shot.none { background:#33415c10; border-radius:10px; }
-.album-cell.parcel:hover .parcel-shot:not(.silhouette), .album-cell.parcel:focus .parcel-shot:not(.silhouette), .album-cell.parcel:focus-within .parcel-shot:not(.silhouette) { animation:parcelTurn 1.6s steps(7, jump-none) infinite; }
-@keyframes parcelTurn { from { background-position:0 0; } to { background-position:100% 0; } }
+/* Play test: the parcels stand still on hover (the turning strip was busy). */
 body.reduce-motion .parcel-shot { animation:none !important; }
 .album-grid.days { grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); } .album-cell.day { cursor:default; align-items:flex-start; text-align:left; background:var(--paper); border:2px solid var(--line); border-radius:10px; padding:6px 8px; }
 .album-cell.day.festival:not(.locked) { border-color:#e2a92c; } .album-cell.day.locked { opacity:.5; }
 .album .story-chain ol, .album .giver ul { margin:2px 0 6px; padding-left:22px; } .album .chapter, .album .favour { margin:3px 0; } .album .chapter:not(.done), .album .favour:not(.done) { opacity:.6; }
 .album .favour .tick { display:inline-block; width:1em; } .album .letter-text { white-space:pre-line; font-style:italic; }
-.album-couriers { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
+.album-couriers { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px; width:100%; }
 .album-courier { display:flex; gap:10px; align-items:flex-start; background:var(--soft); border-radius:12px; padding:8px; } .album-courier.unplayed { opacity:.6; }
 .album-courier img, .album-courier .emoji { width:72px; height:72px; flex:none; font-size:44px; text-align:center; } .album-courier dl { display:grid; grid-template-columns:auto auto; gap:0 8px; margin:4px 0 0; font-size:12px; } .album-courier dd { margin:0; font-weight:700; }
 #settings-panel .set-head { text-align:center; padding:0 36px; } #settings-panel .set-head b { display:inline; font-size:24px; }
@@ -642,6 +641,9 @@ body.touch #settings-panel .tab { min-height:40px; padding:8px 12px; }
 .screen.full .album-body { flex:1 1 0; min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 4px; }
 .screen.full .album .sticky-foot { margin-top:0; padding-top:8px; background:none; }
 .screen.full .album-grid { grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); }
+/* Play test: day cards kept the Stamp grid's narrow columns on the full screen and overlapped. */
+.screen.full .album-grid.days, .album-grid.days { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); } .screen.full .album-grid.parcels { grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); }
+.album-cell.day { min-width:0; overflow-wrap:anywhere; }
 /* The round's shop: the counter and the book each scroll on their own. */
 .screen.full .shop2 { width:auto; max-width:none; }
 .screen.full .shop2 .shop-panes { flex:1 1 0; min-height:0; grid-template-rows:minmax(0, 1fr); align-items:stretch; }
