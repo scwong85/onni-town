@@ -24,6 +24,8 @@ export class InputManager {
   private padButtons = 0;
   /** Set each frame by the menu navigation: a panel has the controller. */
   padCaptured = false;
+  /** A Stamp offer is open: the D-pad picks then, and eats no Snack. */
+  draftOpen = false;
   /** LB held: the right stick zooms instead. */
   padZooming = false;
   /** Bits fired by the UI (Stamp cards) or touch taps, latched until the next sample. */
@@ -92,10 +94,10 @@ export class InputManager {
     const pad = Array.from(pads).find((p) => p && p.connected);
     if (!pad) { this.padMove = { x: 0, y: 0 }; this.padLook = { x: 0, y: 0 }; this.padButtons = 0; return; }
     const s = readPad(pad);
-    // Snacks on the controller (no default button: bind one in Settings → Controls). A press, not a hold.
+    // Snacks on the controller (default: D-pad ◀ ▶, which a Stamp offer takes first; rebind in Settings → Controls). A press, not a hold.
     const km = keymap().pad;
     const snackDown = [km.snack1, km.snack2].map((i) => i !== undefined && Boolean(pad.buttons[i]?.pressed || (pad.buttons[i]?.value ?? 0) > 0.5));
-    if (!this.padCaptured) snackDown.forEach((d, i) => { if (d && !this.padSnackPrev[i]) { this.snackPocket = i; this.lastDevice = 'gamepad'; } });
+    if (!this.padCaptured && !this.draftOpen) snackDown.forEach((d, i) => { if (d && !this.padSnackPrev[i]) { this.snackPocket = i; this.lastDevice = 'gamepad'; } });
     this.padSnackPrev = snackDown;
     // A menu has the controller (ui/padnav.ts): the game gets none of it.
     const blocked = this.padCaptured;

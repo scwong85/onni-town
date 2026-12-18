@@ -73,23 +73,27 @@ describe('Key mapping', () => {
     expect(keyLabel('Comma')).toBe(',');
   });
 
-  it('a Snack can go on a controller button; it never shares one with a Stamp pick (both are live in a day)', () => {
-    expect(DEFAULT_KEYMAP.pad.snack1).toBeUndefined();
-    const k = bindPad(DEFAULT_KEYMAP, 'snack1', 15);
-    expect(k.pad.snack1).toBe(15);
-    expect(k.pad.pick3).toBeUndefined();
-    expect(clashes(k)).toEqual([]);
-    // The same on the keyboard: 1 for the Snack takes it from the first pick.
+  it('Snacks default to the D-pad ◀ ▶, which a Stamp offer takes first: no clash, picks keep their buttons', () => {
+    expect(DEFAULT_KEYMAP.pad.snack1).toBe(14);
+    expect(DEFAULT_KEYMAP.pad.snack2).toBe(15);
+    expect(DEFAULT_KEYMAP.pad.pick1).toBe(14);
+    expect(DEFAULT_KEYMAP.pad.pick3).toBe(15);
+    expect(clashes(DEFAULT_KEYMAP)).toEqual([]);
+    // Another world button on a Snack's button still takes it.
+    const k = bindPad(DEFAULT_KEYMAP, 'dash', 14);
+    expect(k.pad.snack1).toBeUndefined();
+    expect(k.pad.pick1).toBe(14);
+    // The keyboard is unchanged: 1 for the Snack takes it from the first pick.
     const kb = bindKey(DEFAULT_KEYMAP, 'snack1', 0, 'Digit1');
     expect(kb.keys.pick1[0]).toBe('');
-    // A stored controller Snack survives the round trip.
     expect(parseKeymap({ pad: { snack2: 11 } }).pad.snack2).toBe(11);
+    expect(parseKeymap(null).pad.snack1).toBe(14);
   });
 
   it('a controller button taken from one action stays taken once the keymap is stored (no button comes back as the default)', () => {
-    setKeymap(bindPad(DEFAULT_KEYMAP, 'snack1', 15));
-    expect(keymap().pad.snack1).toBe(15);
-    expect(keymap().pad.pick3).toBeUndefined();
+    setKeymap(bindPad(DEFAULT_KEYMAP, 'jump', 14));
+    expect(keymap().pad.jump).toBe(14);
+    expect(keymap().pad.snack1).toBeUndefined();
     setKeymap(bindPad(DEFAULT_KEYMAP, 'dash', 2));
     expect(keymap().pad.interact).toBeUndefined();
     expect(clashes(keymap())).toEqual([]);

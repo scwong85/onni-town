@@ -2705,17 +2705,18 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.isVisible('#settings-panel')).toBe(true);
     // It is kept across a reload.
     expect(JSON.parse((await page.evaluate(() => localStorage.getItem('onni.keys')))!).keys.jump).toEqual(['Space', 'KeyE']);
-    // A Snack on the controller: no button by default; bind ▶ (it leaves the third Stamp pick, which is live at the same time).
-    expect(await page.textContent('#bind-snack1-pad')).toBe('—');
+    // A Snack on the controller: D-pad ◀ by default, shared with the first Stamp pick (an open offer takes it first). Rebind it to R3; the pick keeps its button.
+    expect(await page.textContent('#bind-snack1-pad')).toBe('◀');
+    expect(await page.textContent('#bind-pick1-pad')).toBe('◀');
     await page.click('#bind-snack1-pad');
     expect(await page.textContent('#bind-snack1-pad')).toBe('Press a button…');
-    await tap(page, 15);
-    await page.waitForFunction(() => document.querySelector('#bind-snack1-pad')?.textContent === '▶');
-    expect(await page.textContent('#ctl-note')).toContain('taken from Pick the third Stamp');
-    expect(await page.textContent('#bind-pick3-pad')).toBe('—');
-    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('onni.keys')))!).pad).toMatchObject({ snack1: 15, pick3: null });
+    await tap(page, 11);
+    await page.waitForFunction(() => document.querySelector('#bind-snack1-pad')?.textContent === 'R3');
+    expect(await page.textContent('#bind-pick1-pad')).toBe('◀');
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('onni.keys')))!).pad).toMatchObject({ snack1: 11 });
     await page.click('#ctl-reset');
     expect(await page.evaluate(() => localStorage.getItem('onni.keys'))).toBeNull();
+    expect(await page.textContent('#bind-snack1-pad')).toBe('◀');
     expect(await page.textContent('#bind-pick3-pad')).toBe('▶');
     expect(await page.textContent('#bind-interact-0')).toBe('E');
     await snap(page, '119-controls');

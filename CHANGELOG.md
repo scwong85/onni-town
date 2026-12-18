@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-18 — Snacks on the D-pad
+
+- On a controller, D-pad ◀ eats the first Snack and ▶ the second. While a Stamp offer is open the D-pad picks instead, so nothing is eaten by mistake. Both can still be rebound in Settings → Controls.
+
 ## 2026-12-18 — Evening at home (prototype)
 
 - **Collect by day:** each round day scatters about eight small finds along the route (shells, sea glass, driftwood, flowers, wool; the district decides which). Walk near one to pick it up. Delivering with 2+ stars sometimes earns a thank-you gift (jam, honey, berries, fish).

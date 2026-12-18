@@ -861,6 +861,7 @@ The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a
 | Drop | Q (or G) | B |
 | Throw | Hold left mouse | Hold RT |
 | Pick a Stamp | 1 2 3 | D-pad |
+| Eat a Snack (first / second pocket) | 5 / 6 | D-pad ◀ / ▶ (a Stamp offer takes the D-pad first) |
 | Quest log | Tab | D-pad ▼ |
 | Follow a parcel | R | |
 | Map | M | |
