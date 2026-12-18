@@ -26,6 +26,7 @@ import { bitCount, getQuestDef } from '../sim/quests';
 import { itemWord, riddleFor, type QuestMark } from './quests';
 import { chainAww, coinTick } from './audio';
 import { BOTTLE_STORIES, getHappening, getSnack, POCKETS } from '../sim/surprises';
+import { getMaterial } from '../sim/home';
 import { NotifyQueue, shortNote, touchMs, type Priority } from './notify';
 import { bindingLabel, keyLabel, keymap, onKeymap, type Action } from '../input/keymap';
 
@@ -288,6 +289,10 @@ export class Hud {
     else if (e.type === 'coins' && e.playerId === localId && e.why === 'heist') this.toast(`🐦 Got it back from the gull! <span class="muted">+${e.coins} 🪙</span>`, 2400);
     else if (e.type === 'coins' && e.playerId === localId && e.why === 'rescue') this.toast(`😤 A grumpy parcel, rescued! <span class="muted">+${e.coins} 🪙</span>`, 2400);
     else if (e.type === 'coins' && e.playerId === localId && e.why === 'treasure') this.toast(`💰 Buried treasure! <span class="muted">+${e.coins} 🪙</span>`, 2600);
+    else if (e.type === 'gather' && e.playerId === localId) {
+      const m = getMaterial(e.kind);
+      if (m) this.toast(e.why === 'gift' ? `${m.icon} <b>${getNpcDef(e.from ?? '').name}</b> gave you ${m.name.toLowerCase()}! <span class="muted">for tonight</span>` : `${m.icon} Found <b>${m.name.toLowerCase()}</b> <span class="muted">for tonight</span>`, 2200);
+    }
     else if (e.type === 'snack' && e.playerId === localId) { const d = getSnack(e.snack); if (d) this.toast(`${d.icon} <b>${d.name}</b> <span class="muted">${d.blurb}</span>`, 2400); }
     else if (e.type === 'draft' && e.playerId === localId && e.offers.every((id) => getStampDef(id).rarity === 'rare')) this.toast('✨ A rare Stamp offer!', 2200);
     else if (e.type === 'delivered' && e.playerId === localId && state.plan?.parcels[e.record.parcelUid]?.surprise === 'bottle') {

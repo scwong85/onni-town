@@ -1,0 +1,52 @@
+{
+  "_comment": "The evening at home (prototype). Materials are found on the route (`find`) or given as thank-you gifts (`gift`). Furniture is crafted from them at the workbench and placed in the room's slots; the kitchen turns materials into the existing Snacks. `find.at` weights a find by district (the first key that matches, else `_`).",
+  "materials": [
+    { "id": "shell", "name": "Shell", "icon": "🐚", "kind": "find", "at": { "harbour": 5, "island": 5, "skerries": 5, "fogpoint": 3, "_": 1 } },
+    { "id": "sea_glass", "name": "Sea glass", "icon": "🔹", "kind": "find", "at": { "harbour": 5, "island": 3, "skerries": 4, "fogpoint": 3, "_": 1 } },
+    { "id": "driftwood", "name": "Driftwood", "icon": "🪵", "kind": "find", "at": { "harbour": 4, "cliffs": 3, "island": 4, "skerries": 3, "_": 2 } },
+    { "id": "flower", "name": "Wild flowers", "icon": "🌼", "kind": "find", "at": { "oldtown": 4, "hill": 5, "fell": 4, "_": 2 } },
+    { "id": "wool", "name": "Tuft of wool", "icon": "🧶", "kind": "find", "at": { "hill": 5, "fell": 4, "cliffs": 3, "_": 1 } },
+    { "id": "jam", "name": "Jar of jam", "icon": "🫙", "kind": "gift" },
+    { "id": "honey", "name": "Honey", "icon": "🍯", "kind": "gift" },
+    { "id": "berries", "name": "Berries", "icon": "🫐", "kind": "gift" },
+    { "id": "fish", "name": "Smoked fish", "icon": "🐟", "kind": "gift" }
+  ],
+  "findsPerDay": 8,
+  "giftChance": 0.35,
+  "points": { "base": 3, "perPieces": [4, 7] },
+  "slots": [
+    { "id": "floor1", "kind": "floor", "label": "Floor, left" },
+    { "id": "floor2", "kind": "floor", "label": "Floor, middle" },
+    { "id": "floor3", "kind": "floor", "label": "Floor, right" },
+    { "id": "floor4", "kind": "floor", "label": "By the door" },
+    { "id": "wall1", "kind": "wall", "label": "Wall, left" },
+    { "id": "wall2", "kind": "wall", "label": "Wall, right" },
+    { "id": "shelf1", "kind": "shelf", "label": "Shelf" },
+    { "id": "shelf2", "kind": "shelf", "label": "Windowsill" }
+  ],
+  "furniture": [
+    { "id": "bench", "name": "Driftwood bench", "icon": "🪑", "kind": "floor", "cost": { "driftwood": 3 }, "blurb": "Salt-bleached planks, good for boots off." },
+    { "id": "rug", "name": "Woolly rug", "icon": "🟧", "kind": "floor", "cost": { "wool": 3 }, "blurb": "Warm underfoot." },
+    { "id": "armchair", "name": "Cosy armchair", "icon": "🛋️", "kind": "floor", "cost": { "wool": 3, "driftwood": 2 }, "blurb": "Sink in after a long day." },
+    { "id": "petbed", "name": "Pet bed", "icon": "🧺", "kind": "floor", "cost": { "wool": 2, "driftwood": 1 }, "blurb": "Your pets nap here." },
+    { "id": "plant", "name": "Flower pot", "icon": "🪴", "kind": "floor", "cost": { "flower": 2 }, "blurb": "Something green by the door." },
+    { "id": "mobile", "name": "Shell mobile", "icon": "🎐", "kind": "wall", "cost": { "shell": 3, "driftwood": 1 }, "blurb": "Chimes in the draught." },
+    { "id": "sunwindow", "name": "Sea-glass window", "icon": "🪟", "kind": "wall", "cost": { "sea_glass": 3 }, "blurb": "Throws coloured light on the floor." },
+    { "id": "kite", "name": "Paper kite", "icon": "🪁", "kind": "wall", "cost": { "wool": 1, "driftwood": 1, "flower": 1 }, "blurb": "Never flown. Probably." },
+    { "id": "lamp", "name": "Sea-glass lamp", "icon": "🏮", "kind": "shelf", "cost": { "sea_glass": 2, "driftwood": 1 }, "blurb": "A soft green glow." },
+    { "id": "aquarium", "name": "Shell aquarium", "icon": "🐠", "kind": "shelf", "cost": { "sea_glass": 2, "shell": 2 }, "blurb": "One very calm fish." },
+    { "id": "books", "name": "Row of books", "icon": "📚", "kind": "shelf", "cost": { "driftwood": 2, "flower": 1 }, "blurb": "Pressed flowers between the pages." }
+  ],
+  "kitchen": [
+    { "id": "jambun", "name": "Jam bun", "icon": "🥐", "snack": "bun", "cost": { "jam": 1 }, "blurb": "+1 star on your next delivery." },
+    { "id": "honeytea", "name": "Honey tea", "icon": "☕", "snack": "coffee", "cost": { "honey": 1 }, "blurb": "Walk 30% faster for 30 s." },
+    { "id": "fizz", "name": "Elderflower fizz", "icon": "🧊", "snack": "icepack", "cost": { "berries": 1, "flower": 1 }, "blurb": "Cools the parcel in your hands." },
+    { "id": "chart", "name": "Beachcomber's chart", "icon": "🗺", "snack": "map", "cost": { "shell": 1, "sea_glass": 1 }, "blurb": "Shows all of today's waiting mail on the map." }
+  ],
+  "care": [
+    { "id": "feed", "name": "Feed", "icon": "🍖", "gain": 1, "blurb": "Dinner, and a scratch behind the ears." },
+    { "id": "brush", "name": "Brush", "icon": "🪮", "gain": 1, "blurb": "Slow strokes until they melt." },
+    { "id": "play", "name": "Play", "icon": "🎾", "gain": 1, "blurb": "A last game before bed." }
+  ],
+  "bond": { "perLevel": 3, "maxLevel": 5, "speedPerLevel": 0.03, "courierBonus": { "wilma": 2 } }
+}

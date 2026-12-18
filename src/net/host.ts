@@ -238,6 +238,7 @@ export class HostSession implements Session {
       plan: this.started ? s.plan : null, shared: s.shared, pets, quests: questBookOf(this.world),
       ...(s.plan.surprises ? { surprise: s.surprise } : {}),
       broken: Object.keys(s.broken),
+      found: Object.keys(s.found).map(Number),
       strips: liveStrips(s),
     };
     return { state, positions };

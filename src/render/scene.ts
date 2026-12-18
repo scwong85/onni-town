@@ -8,6 +8,7 @@ import { perksFor } from '../sim/stamps';
 import { openStops, braced, HANDOVER_RADIUS, letterboxOf, stackedBy, SWAY, perksOf, throwAim, throwRule, throwVelocity, type WorldEvent } from '../sim/world';
 import { THROW } from '../sim/flight';
 import { createDressing } from './dressing';
+import { createFinds } from './finds';
 import { dayFraction } from '../sim/day';
 import { TICK_RATE } from '../sim/constants';
 import { level } from '../sim/level';
@@ -183,6 +184,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const stripGeo = new THREE.CircleGeometry(2, 24);
   const stripMat = new THREE.MeshBasicMaterial({ color: '#f2c14e', transparent: true, opacity: 0.55, depthWrite: false });
   const dressing = createDressing(scene, kit, opts.assets);
+  const finds = createFinds(scene);
 
   // Every courier's pet (M13), with legs, head and tail that move (render/pets.ts).
   const petViews = new Map<number, PetView>();
@@ -584,6 +586,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       sky.setFogScale(baseFog * regionFog);
       dressing.update(dt, time, focus);
       dressing.setBroken(state.broken ?? []);
+      finds.update(state.plan?.finds, state.found, time);
       // M23c Road Works: a striped speed strip where a Ram broke something.
       {
         const live = new Set<string>();

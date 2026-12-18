@@ -13,6 +13,8 @@ import { showAlbum } from './ui/album';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { addMaterials, bagCount, bondLevels, eveningKey } from './sim/home';
+import { showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
@@ -553,18 +555,37 @@ async function boot() {
     }
   };
   const resumeRun = () => { applyTheme(); if (run?.shop) shopScreen(); else dawn(); };
-  const shopScreen = () => show(showRoundShop(run!, save.meta.stampsUnlocked, saveRun, () => {
-    delete run!.shop;
-    saveRun();
-    dawn();
-  }), 'shop');
+  const shopScreen = () => {
+    let homeUi: { close: () => void } | null = null;
+    const shopUi = showRoundShop(run!, save.meta.stampsUnlocked, saveRun, () => {
+      homeUi?.close();
+      delete run!.shop;
+      saveRun();
+      dawn();
+    }, {
+      label: () => {
+        const h = save.home;
+        const gathered = bagCount(h);
+        return `🏠 Home${gathered ? ` · ${gathered} 🧺` : ''}`;
+      },
+      open: () => {
+        if (homeUi) return;
+        homeUi = showHome({
+          home: save.home, evening: eveningKey(run!), courier: run!.courier, snacks: run!.snacks, pets: save.pets.owned,
+          onChange: saveRun,
+          onClose: () => { homeUi?.close(); homeUi = null; (shopUi as unknown as { refresh: () => void }).refresh(); },
+        });
+      },
+    });
+    show(shopUi, 'shop');
+  };
   const startRoundDay = async () => {
     const r = run!;
     screen?.close(); screen = null; roundScreen = null;
     saveRun(); // the dawn: leaving mid-day replays this day from here
     unlockAudio();
     hud.setPurse(r.coins);
-    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies }), roundLength);
+    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies, finds: true, bonds: bondLevels(save.home, save.pets.owned) }), roundLength);
     resetDay();
   };
   /** Sunset on a round day: settle the run, record the day, then results → shop (or the round's end). */
@@ -580,6 +601,8 @@ async function boot() {
     const sm = settleDay(r, dayOutcome(w, 0), me.perks);
     const rec = applyRoundDay(save, w, { courier: r.courier, card, day: sm.day });
     save = rec.save;
+    // The evening at home: what the day gave goes in the bag.
+    addMaterials(save.home, w.bag.filter((b) => b.playerId === 0).map((b) => b.kind));
     if (!r.ended) { openShop(r, save.meta.stampsUnlocked); save = recordEventSeen(save, r); }
     saveRun();
     const mine = w.deliveries.filter((d) => d.playerId === 0);

@@ -1,5 +1,6 @@
 import type { DaySummary, RunState } from '../sim/round';
 import { emptyFree, type FreeBook } from '../sim/free';
+import { emptyHome, type HomeState } from '../sim/home';
 
 /** Per courier (M17): ascension, best score, wins and rounds played. */
 export interface CourierRecord { ascension: number; bestScore: number; wins: number; rounds: number; /** v12 (M21): Festival days won. */ festivalsWon: number; /** v17 (M25): rounds lost in a row at each level (by level), for the pity pick. */ lossStreak?: Record<string, number> }
@@ -21,11 +22,11 @@ export interface Album {
 
 /**
  * A courier's progress, kept in this browser (DESIGN.md "Saves"). Town restoration matters when this player hosts.
- * Save v6 (M17): rounds are the game. v7 (M17b): Snacks, events, treasure. v8 (M18): the run's pet pack and challenge day. v9 (M19a): combos found, the run's book pages. v10 (M19b): Stamp+ ids and the chain letter's promise; legendaries and badges unlocked by level. v11 (balancing): the Round log. v12 (M21): the album's favours and events, a parcel's first day, Festivals won. v13 (UX PR 5): outfits per courier and chosen pet coats. v14 (M24): Stamp seals (best level each Stamp won at) and the album's badge tally. v15 (A5): commissions done. v16 (A7): town trophies. v20 (F2): free play equips 8 Stamps of the collection (no pages). `meta`, `album` and `run` are new; rank, Warmth, Coins, gear, pets, quests
+ * Save v6 (M17): rounds are the game. v7 (M17b): Snacks, events, treasure. v8 (M18): the run's pet pack and challenge day. v9 (M19a): combos found, the run's book pages. v10 (M19b): Stamp+ ids and the chain letter's promise; legendaries and badges unlocked by level. v11 (balancing): the Round log. v12 (M21): the album's favours and events, a parcel's first day, Festivals won. v13 (UX PR 5): outfits per courier and chosen pet coats. v14 (M24): Stamp seals (best level each Stamp won at) and the album's badge tally. v15 (A5): commissions done. v16 (A7): town trophies. v20 (F2): free play equips 8 Stamps of the collection (no pages). v21: the evening at home. `meta`, `album` and `run` are new; rank, Warmth, Coins, gear, pets, quests
  * and the town's day stay for the endless day reached by URL (co-op links, fixed test days).
  */
 export interface PlayerSave {
-  version: 20;
+  version: 21;
   name: string;
   /** 1 Trainee, 2 Courier (glide), 3 Senior Courier (kick-sled), 4 Postmaster's Pick (double jump, wall kick), 5 Wind Rider (gale dash). */
   rank: number;
@@ -70,6 +71,8 @@ export interface PlayerSave {
   album: Album;
   /** v19 (F2): free play's persistent Stamp book, the couriers hired and the pages grown. */
   free: FreeBook;
+  /** v21: the evening at home (prototype): materials found, furniture crafted and placed, pet bonds. */
+  home: HomeState;
   /** The round in progress (saved at each dawn and each shop visit). */
   run?: RunState;
   /** A one-time notice for the title screen ('fresh': an older save started over, keeping name, looks and friends). */
@@ -91,11 +94,11 @@ export interface RoundLogEntry {
 /** How many rounds the log keeps. */
 export const ROUND_LOG_MAX = 20;
 
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 export const SAVE_KEY = 'onni.save';
 
 export const freshSave = (name = 'Courier'): PlayerSave => ({
-  version: 20, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+  version: 21, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
   cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [], pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
-  meta: { postStamps: 0, stampsUnlocked: [], couriers: {}, combos: [], roundLog: [], stampSeals: {}, commissions: [], trophies: [] }, album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {} }, free: emptyFree(),
+  meta: { postStamps: 0, stampsUnlocked: [], couriers: {}, combos: [], roundLog: [], stampSeals: {}, commissions: [], trophies: [] }, album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {} }, free: emptyFree(), home: emptyHome(),
 });

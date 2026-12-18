@@ -1592,7 +1592,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 20, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 21, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -1635,6 +1635,24 @@ describe('M17 rounds', () => {
     expect(after.stamps.length).toBeGreaterThanOrEqual(2);
     expect(bought.rerollCount).toBe(1);
     await snap(page, '115-shop');
+    // Evening at home: the shop's Home chip opens the house; craft, place, cook, and walk back.
+    await page.evaluate(() => { const h = (window as any).__onni.save().home; h.mats = { shell: 4, driftwood: 4, flower: 3, sea_glass: 2, wool: 3 }; });
+    await page.click('#home-chip');
+    await page.waitForSelector('#home');
+    await snap(page, '115a-home');
+    await page.click('#tab-bench');
+    await page.click('#craft-rug');
+    expect(await page.evaluate(() => (window as any).__onni.save().home.owned.rug)).toBe(1);
+    await page.click('#tab-room');
+    await page.click('#slot-floor1');
+    await page.click('#put-rug');
+    expect(await page.evaluate(() => (window as any).__onni.save().home.placed.floor1)).toBe('rug');
+    await snap(page, '115b-room');
+    await page.click('#tab-kitchen');
+    await page.click('#tab-pets');
+    await page.click('#home-done');
+    await page.waitForSelector('#home', { state: 'detached' });
+    await page.waitForSelector('#round-shop');
     // UX PR 3: "On to day 2" opens the Tomorrow dialog; Back keeps the choice, Set off leaves.
     await page.click('#shop-done');
     await page.waitForSelector('#tomorrow');

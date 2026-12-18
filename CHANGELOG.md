@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-18 — Evening at home (prototype)
+
+- **Collect by day:** each round day scatters about eight small finds along the route (shells, sea glass, driftwood, flowers, wool; the district decides which). Walk near one to pick it up. Delivering with 2+ stars sometimes earns a thank-you gift (jam, honey, berries, fish).
+- **Home, by night:** the round shop has a Home button. You get a few evening points each night (more for a cosy room) to spend on: the **Workbench** (craft furniture from finds), the **Room** (place it in eight slots), the **Kitchen** (cook gifts and finds into Snacks for your pockets) and **Pets** (feed, brush, play; each bond level makes that pet walk 3% faster, Wilma bonds twice as fast).
+- Save v21 adds `home` (migration from v20 starts with an empty house). Content is in `src/data/home.json`; rules in `src/sim/home.ts`. Finds use their own seed stream, so the day's mail is unchanged.
+- **Prototype limits:** finds are solo/host only (guests do not see them); the room is a slot picker, not a 3D interior.
+
 ## 2026-12-17 — See-through walls on by default
 
 - See-through walls were already on for new players; a setting stored before that default could keep it off. It is now switched on once for everyone (Settings still turns it off, and it stays off after that).
