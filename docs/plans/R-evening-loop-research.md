@@ -97,6 +97,16 @@ Each gives a choice or a lasting change, and only a small, optional edge for tom
 
 A plan goes up for review first, as usual.
 
+## 10. Play test 1 (2026-12-18)
+
+| Question | Answer |
+|---|---|
+| Do players open Home when they don't need anything? | Yes, to see what can be crafted. |
+| Do they think about a gift to cook while delivering? | No. |
+| How long do they stay? | As long as the usual evening chores: remove Stamps, buy, check crafting, check cooking. Pets were forgotten. |
+
+**Reading:** the Workbench pulls players in; the Kitchen and gifts do not yet shape the day, and pet care is invisible. Fixes made right away: a live pet that reacts, a dot on the Pets tab, the pets you actually walk with, controller support and a full-screen Home. Before building the other couriers' evening activities, the next step is to make the day feed the evening: show which find or gift a recipe still needs (so you look for it on the route), and let a cooked gift matter tomorrow.
+
 ## Sources
 
 - [Dave the Diver: Into the depths (Game Developer)](https://gamedeveloper.com/design/dave-the-diver)
