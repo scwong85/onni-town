@@ -783,6 +783,27 @@ body.touch .tut-legend { font-size:10.5px; gap:2px; } body.touch .tut-dot { font
 .coach-target { outline:3px solid #d9506a !important; outline-offset:4px; border-radius:14px; animation:coachpulse 1.2s ease-in-out infinite; }
 @keyframes coachpulse { 50% { outline-color:#ffb3c0; outline-offset:7px; } }
 @media (max-width:560px) and (orientation:portrait) { .tut-wrap { flex-direction:column; } .tut-wrap .tut-screen { flex:none; width:100%; } }
+
+/* The evening at home (prototype) */
+#home .home-card { max-width:min(980px, 96vw); width:min(980px, 96vw); text-align:left; max-height:94vh; overflow:auto; }
+.home-chip { background:#7a8f6a; } .tmr-chip.home-chip { margin-right:6px; }
+.hm-bag { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; margin:6px 0 10px; min-height:30px; }
+.hm-tabs { display:flex !important; justify-content:center; gap:6px; flex-wrap:wrap; } .hm-tabs .btn.on { background:var(--accent-ink); }
+.hm-pane { margin-top:8px; min-height:240px; }
+.hm-room { background:linear-gradient(#e9d9bf 0 58%, #c79a6a 58%); border-radius:14px; padding:14px; box-shadow:inset 0 0 0 3px rgba(51,65,92,.2); }
+.hm-wall, .hm-floor { display:grid; gap:10px; } .hm-wall { grid-template-columns:repeat(4, 1fr); margin-bottom:46px; } .hm-floor { grid-template-columns:repeat(4, 1fr); }
+.hm-slot { background:rgba(255,250,242,.55); border:2px dashed rgba(51,65,92,.35); border-radius:12px; min-height:84px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer; font:600 13px var(--body); color:var(--ink); }
+.hm-slot.full { background:rgba(255,250,242,.9); border-style:solid; } .hm-slot.pick { outline:3px solid var(--accent); } .hm-slot:hover { filter:brightness(1.05); }
+.hm-slot .hm-ico { font-size:36px; line-height:1; } .hm-empty { opacity:.6; font-size:12px; }
+.hm-cozy { text-align:center; } .hm-pick { margin-top:8px; text-align:center; } .hm-pick .btn { margin:3px; }
+.hm-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:10px; }
+.hm-card { background:var(--paper); border-radius:14px; padding:12px; text-align:center; box-shadow:0 2px 8px rgba(51,65,92,.12); display:flex; flex-direction:column; gap:4px; align-items:center; }
+.hm-big { font-size:40px; line-height:1.1; } .hm-cost { display:inline-block; margin:0 3px; font-weight:700; } .hm-cost.short { color:var(--bad); } .hm-cost small { font-weight:400; }
+.hm-pets { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px; }
+.hm-bond { color:var(--hot); font-size:22px; letter-spacing:2px; } .hm-bar { width:100%; height:8px; background:rgba(51,65,92,.15); border-radius:6px; overflow:hidden; } .hm-bar i { display:block; height:100%; background:var(--hot); }
+.hm-note { text-align:center; min-height:22px; color:var(--good); font-weight:700; }
+@media (max-width:720px) and (min-height:521px) { .hm-wall, .hm-floor { grid-template-columns:repeat(2, 1fr); } .hm-wall { margin-bottom:24px; } }
+@media (max-height:520px) { .hm-room { padding:8px; } .hm-wall { margin-bottom:12px; gap:6px; } .hm-floor { gap:6px; } .hm-slot { min-height:46px; } .hm-slot .hm-ico { font-size:22px; } .hm-empty, .hm-name { font-size:11px; } }
 `;
 
 export function injectStyles(): void {

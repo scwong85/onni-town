@@ -94,6 +94,8 @@ export interface ViewState {
   surprise?: SurpriseState;
   /** M22: the breakable boxes Bruno has broken (their ids). */
   broken?: readonly string[];
+  /** The evening at home (host and solo only): the route finds already taken. Absent: the finds are not drawn. */
+  found?: readonly number[];
   /** M23c Road Works: the speed strips down now. */
   strips?: readonly { x: number; y: number; z: number }[];
 }

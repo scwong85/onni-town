@@ -1,0 +1,162 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { planDay } from '../src/sim/dayplan';
+import { initPhysics, CAPSULE_CENTER_Y } from '../src/sim/physics';
+import { createWorld, teleportPlayer } from '../src/sim/world';
+import { addMaterials, beginEvening, bondOf, bondSpeed, canPay, care, cook, craft, emptyHome, FURNITURE, giftFor, KITCHEN, MATERIALS, piecesPlaced, place, planFinds, pointsFor, spare, clear } from '../src/sim/home';
+import { level } from '../src/sim/level';
+import { freshSave } from '../src/save/types';
+import { migrate, sanitizeHome } from '../src/save/migrate';
+import { tickAs } from './bots';
+
+beforeAll(async () => { await initPhysics(); });
+
+describe('the evening at home: data', () => {
+  it('every recipe uses known materials, and every furniture kind has a slot', () => {
+    const ids = new Set(MATERIALS.map((m) => m.id));
+    for (const f of FURNITURE) for (const k of Object.keys(f.cost)) expect(ids.has(k), `${f.id} needs ${k}`).toBe(true);
+    for (const k of KITCHEN) for (const m of Object.keys(k.cost)) expect(ids.has(m), `${k.id} needs ${m}`).toBe(true);
+    for (const kind of new Set(FURNITURE.map((f) => f.kind))) expect(['floor', 'wall', 'shelf']).toContain(kind);
+  });
+});
+
+describe('route finds and gifts', () => {
+  it('a day plans a fixed set of finds from its seed, off by default', () => {
+    expect(planDay({ seed: 5, players: 1 }).finds).toBeUndefined();
+    const a = planDay({ seed: 5, players: 1, finds: true }).finds!, b = planDay({ seed: 5, players: 1, finds: true }).finds!;
+    expect(a).toHaveLength(8);
+    expect(b).toEqual(a);
+    expect(planFinds(6, level.spots)).not.toEqual(a);
+    // Asking for finds changes nothing else about the day.
+    const plain = planDay({ seed: 5, players: 1 }), withFinds = planDay({ seed: 5, players: 1, finds: true });
+    expect({ ...withFinds, finds: undefined }).toEqual({ ...plain, finds: undefined });
+  });
+
+  it('walking over a find picks it up once, and it goes in the bag', async () => {
+    const plan = planDay({ seed: 5, players: 1, finds: true });
+    const w = await createWorld(5, 1, { plan, dayLength: 100 });
+    const f = plan.finds![0]!;
+    tickAs(w, 0);
+    teleportPlayer(w, 0, { x: f.pos[0], y: f.pos[1] + CAPSULE_CENTER_Y + 0.05, z: f.pos[2] });
+    for (let i = 0; i < 5; i++) tickAs(w, 0);
+    expect(w.state.found[f.id]).toBe(0);
+    expect(w.state.bag.filter((b) => b.why === 'find')).toEqual([{ playerId: 0, kind: f.kind, why: 'find' }]);
+    expect(w.state.events.some((e) => e.type === 'gather' && e.kind === f.kind)).toBe(true);
+    for (let i = 0; i < 20; i++) tickAs(w, 0);
+    expect(w.state.bag).toHaveLength(1);
+  });
+
+  it('gifts only follow 2+ stars, and are seeded', () => {
+    expect(giftFor(9, 3, 1)).toBeNull();
+    const rolls = Array.from({ length: 200 }, (_, i) => giftFor(9, i, 3));
+    const got = rolls.filter(Boolean);
+    expect(got.length).toBeGreaterThan(40);
+    expect(got.length).toBeLessThan(110);
+    expect(rolls).toEqual(Array.from({ length: 200 }, (_, i) => giftFor(9, i, 3)));
+    for (const g of got) expect(MATERIALS.find((m) => m.id === g)?.kind).toBe('gift');
+  });
+});
+
+describe('the evening', () => {
+  const stocked = () => { const h = emptyHome(); addMaterials(h, ['driftwood', 'driftwood', 'driftwood', 'wool', 'wool', 'wool', 'jam', 'honey', 'sea_glass', 'shell']); return h; };
+
+  it('a new evening gives 3 points, the same one keeps what is left, and a cosy room gives more', () => {
+    const h = stocked();
+    beginEvening(h, 'a:1');
+    expect(h.points).toBe(3);
+    craft(h, 'bench');
+    beginEvening(h, 'a:1');
+    expect(h.points).toBe(2);
+    beginEvening(h, 'a:2');
+    expect(h.points).toBe(3);
+    h.placed = { floor1: 'x', floor2: 'x', floor3: 'x', floor4: 'x' };
+    expect(pointsFor(h)).toBe(4);
+    h.placed = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`s${i}`, 'x']));
+    expect(pointsFor(h)).toBe(5);
+  });
+
+  it('crafting spends materials and a point; you cannot craft what you cannot pay for', () => {
+    const h = stocked(); beginEvening(h, 'a:1');
+    expect(craft(h, 'bench').ok).toBe(true);
+    expect(h.mats.driftwood).toBeUndefined();
+    expect(h.owned.bench).toBe(1);
+    expect(craft(h, 'bench').ok).toBe(false);
+    expect(canPay(h, { wool: 3 })).toBe(true);
+    expect(h.points).toBe(2);
+  });
+
+  it('placing needs a spare piece of the right kind, and swapping keeps the count honest', () => {
+    const h = stocked(); beginEvening(h, 'a:1');
+    craft(h, 'bench'); craft(h, 'rug');
+    expect(place(h, 'wall1', 'bench').ok).toBe(false);
+    expect(place(h, 'floor1', 'bench').ok).toBe(true);
+    expect(place(h, 'floor2', 'bench').ok).toBe(false); // only one
+    expect(spare(h, 'bench')).toBe(0);
+    expect(place(h, 'floor1', 'rug').ok).toBe(true); // swap: the bench goes back to spare
+    expect(spare(h, 'bench')).toBe(1);
+    clear(h, 'floor1');
+    expect(piecesPlaced(h)).toBe(0);
+  });
+
+  it('cooking makes the existing snacks, needs pocket room, and costs a point', () => {
+    const h = stocked(); beginEvening(h, 'a:1');
+    const pockets: string[] = [];
+    expect(cook(h, 'jambun', pockets, 2).ok).toBe(true);
+    expect(pockets).toEqual(['bun']);
+    expect(cook(h, 'honeytea', pockets, 2).ok).toBe(true);
+    expect(cook(h, 'chart', pockets, 2).ok).toBe(false); // pockets full
+    expect(h.points).toBe(1);
+  });
+
+  it('pet care grows the bond (Wilma twice as fast) and a bond walks faster, with a cap', () => {
+    const h = emptyHome(); beginEvening(h, 'a:1');
+    expect(care(h, 'cat', 'feed', 'ronja').ok).toBe(true);
+    expect(h.bonds.cat).toBe(1);
+    const w = emptyHome(); beginEvening(w, 'a:1');
+    care(w, 'cat', 'feed', 'wilma');
+    expect(w.bonds.cat).toBe(2);
+    for (let e = 0; e < 8; e++) { beginEvening(h, `b:${e}`); for (let i = 0; i < 3; i++) care(h, 'cat', 'play', 'wilma'); }
+    expect(bondOf(h, 'cat')).toBe(5);
+    expect(bondSpeed(5)).toBeCloseTo(1.15);
+    expect(bondSpeed(99)).toBeCloseTo(1.15);
+  });
+
+  it('the plan carries each pet\'s bond', () => {
+    expect(planDay({ seed: 3, players: 1 }).pets[0]!.bond).toBeUndefined();
+    expect(planDay({ seed: 3, players: 1, bonds: { seal: 4 } }).pets[0]!.bond).toBe(4);
+  });
+
+  it('a bonded pet really runs faster when its courier is away', async () => {
+    const runSpeed = async (bond: number) => {
+      const base = planDay({ seed: 3, players: 1 });
+      const kind = base.pets[0]!.kind;
+      const plan = planDay({ seed: 3, players: 1, bonds: bond ? { [kind]: bond } : {} });
+      const w = await createWorld(3, 1, { plan, dayLength: 100 });
+      const pet = w.state.pets[0]!;
+      const me = w.state.players[0]!;
+      teleportPlayer(w, 0, { x: me.pos.x + 9, y: me.pos.y + 0.05, z: me.pos.z });
+      let top = 0;
+      for (let i = 0; i < 10; i++) { tickAs(w, 0); top = Math.max(top, Math.hypot(pet.vel.x, pet.vel.z)); }
+      return top;
+    };
+    const plain = await runSpeed(0), bonded = await runSpeed(5);
+    expect(plain).toBeGreaterThan(0);
+    expect(bonded / plain).toBeCloseTo(bondSpeed(5), 2);
+  });
+});
+
+describe('saving the house', () => {
+  it('a v20 save gains an empty house; a house round-trips; nonsense is dropped', () => {
+    const f = freshSave() as unknown as Record<string, unknown>;
+    const old: Record<string, unknown> = { ...f, version: 20 }; delete old.home;
+    const m = migrate(old);
+    expect(m.version).toBe(21);
+    expect(m.home).toEqual(emptyHome());
+    const h = emptyHome(); addMaterials(h, ['shell']); h.owned.bench = 1; h.placed.floor1 = 'bench'; h.bonds.cat = 4;
+    expect(sanitizeHome(JSON.parse(JSON.stringify(h)))).toEqual(h);
+    const bad = sanitizeHome({ mats: { nope: 3, shell: -1 }, owned: { bench: 1 }, placed: { floor1: 'bench', floor2: 'bench', wall1: 'bench', zzz: 'rug' }, bonds: { dragon: 9, cat: 99 }, points: 99 });
+    expect(bad.mats).toEqual({});
+    expect(bad.placed).toEqual({ floor1: 'bench' }); // one owned, one placed, right kind only
+    expect(bad.bonds).toEqual({ cat: 15 });
+    expect(bad.points).toBe(9);
+  });
+});

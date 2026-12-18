@@ -779,6 +779,10 @@ You own pets and choose who comes along each morning. Wilma brings a pack of fou
 | Lantern-gold satchel | satchel | commission `bruno_lantern` |
 <!-- END:cosmetics -->
 
+## Evening at home (prototype)
+
+In a round, small finds lie along each day's route; walk close to pick them up. After a day, the post-office shop has a **Home** button. Each night gives a few evening points: spend them at the Workbench (craft furniture), Kitchen (cook Snacks), Room (place furniture) or Pets (care raises the bond, which speeds the pet up). Finds are for the host and solo play only for now.
+
 ## 12. The town, townsfolk and quests
 
 The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a **village, Fog Point,** up the coast, **the Skerries** across the strait once the ferry line is restored, and **Chinatown** (the old Fell Valley) behind the Hill once the pass road is cleared. The map (M) shows districts and shops. Fog Point, the Skerries and Chinatown stream in as you near them, each with its own music. **Which places are open** in a round depends on your save, not on a courier's ascension: each *won* round restores the next project on the board (cafe, bakery, sauna, ferry pier, ski hill, lighthouse, coast road, fog light, then the ferry line (the Skerries) on the 9th and the pass road (Chinatown) on the 10th). **Travel** (post bus, ferry, lift) is instant: press Interact at a stop and you arrive at the other end; the day moves on 10 s. **Old Town** is crossed by one bridge, the Grand Bridge.
@@ -857,6 +861,7 @@ The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a
 | Drop | Q (or G) | B |
 | Throw | Hold left mouse | Hold RT |
 | Pick a Stamp | 1 2 3 | D-pad |
+| Eat a Snack (first / second pocket) | 5 / 6 | D-pad ◀ / ▶ (a Stamp offer takes the D-pad first) |
 | Quest log | Tab | D-pad ▼ |
 | Follow a parcel | R | |
 | Map | M | |

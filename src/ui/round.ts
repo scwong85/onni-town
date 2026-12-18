@@ -602,7 +602,7 @@ function subclassCard(run: RunState, sub: ReturnType<typeof subclassOf>): string
     }).join('')}</div></div>`;
 }
 
-export function showRoundShop(run: RunState, unlocked: readonly string[], onChange: () => void, onDone: () => void): Closable {
+export function showRoundShop(run: RunState, unlocked: readonly string[], onChange: () => void, onDone: () => void, home?: { label: () => string; open: () => void }): Closable {
   const root = el('', 'round-shop', 'ui screen full');
   let picking: EventChoice | null = null;
   let first: string | null = null;
@@ -676,7 +676,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     root.innerHTML = `<div class="card wide shop2" data-tab="${tab}">
       <div class="shop-head"><h2>The post office shop</h2>
         <div class="shop-pills"><span class="pill" id="shop-coins">${run.coins}&nbsp;${COIN}</span>${run.options.goodwill ? `<span class="pill">${hearts(run.goodwill)}</span>` : ''}<span class="pill" id="shop-pockets">${pocketsLine(run.snacks)}</span><span class="pill muted">before day ${run.day}</span>
-        <button class="btn tiny tmr-chip" id="tomorrow-chip" title="Tomorrow (${esc(bindingLabel('seeThrough') || 'unbound')})">Tomorrow: ${tomorrowName}</button></div></div>
+        ${home ? `<button class="btn tiny tmr-chip home-chip" id="home-chip" title="An optional evening at home: cook, craft, look after a pet">${home.label()}</button>` : ''}<button class="btn tiny tmr-chip" id="tomorrow-chip" title="Tomorrow (${esc(bindingLabel('seeThrough') || 'unbound')})">Tomorrow: ${tomorrowName}</button></div></div>
       ${run.event?.result ? `<p class="muted" id="event-result" style="text-align:center">${esc(getEvent(run.event.id).name)}: ${esc(run.event.result)}</p>` : ''}
       <div class="shop-tabs" role="tablist"><button class="btn small${tab === 'counter' ? ' on' : ''}" id="tab-counter" role="tab" aria-selected="${tab === 'counter'}">Counter</button><button class="btn small${tab === 'book' ? ' on' : ''}" id="tab-book" role="tab" aria-selected="${tab === 'book'}">Your book${over ? ' ⚠' : ''}</button></div>
       <div class="shop-panes">
@@ -708,6 +708,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     for (const st of stylesOf(run.courier)) on(root, `#convert-${st.id}`, () => { if (convert(run, st.id)) { onChange(); keep(render); } });
     on(root, '#shop-done', () => { if (!overSlots(run)) openTomorrow('shop-done'); });
     on(root, '#tomorrow-chip', () => openTomorrow('tomorrow-chip'));
+    if (home) on(root, '#home-chip', () => home.open());
   };
   // UX PR 3: the Tomorrow dialog. Choosing a card is kept even if you go back to the shop; Set off leaves.
   let dialog: Closable | null = null;
@@ -731,7 +732,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
   const tKey = (e: KeyboardEvent) => {
     if (!root.isConnected) { window.removeEventListener('keydown', tKey, true); return; }
     const tmr = keyIs(e.code, 'seeThrough'), again = keyIs(e.code, 'follow');
-    if ((!tmr && !again) || e.repeat || rebinding() || dialog || e.target instanceof HTMLInputElement || root.querySelector('#event-card')) return;
+    if ((!tmr && !again) || e.repeat || rebinding() || dialog || document.getElementById('home') || e.target instanceof HTMLInputElement || root.querySelector('#event-card')) return;
     e.stopImmediatePropagation(); e.preventDefault();
     if (again) root.querySelector<HTMLButtonElement>('#reroll:not([disabled])')?.click();
     else openTomorrow('tomorrow-chip');
@@ -746,7 +747,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     qs.forEach((q, i) => { const e = root.querySelector(q); if (e) e.scrollTop = at[i]!; });
   };
   render();
-  return { close: () => { window.removeEventListener('keydown', tKey, true); dialog?.close(); leave(root); } };
+  return { close: () => { window.removeEventListener('keydown', tKey, true); dialog?.close(); leave(root); }, refresh: () => keep(render) } as Closable;
 }
 
 /**

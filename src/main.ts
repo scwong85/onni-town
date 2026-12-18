@@ -13,6 +13,8 @@ import { showAlbum } from './ui/album';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { addMaterials, bagCount, bondLevels, eveningKey } from './sim/home';
+import { showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
@@ -226,6 +228,7 @@ async function boot() {
   // Every parcel you answer for, with an arrow to each recipient (play test after M14). R / D-pad ▲ follows the next.
   const deliveries = new DeliveryList();
   let draftWaiting = false;
+  let shinyAt = -Infinity;
   // R: a tap follows the next parcel; held for a second, the followed one goes back to its sender (play test after M15).
   let rDown: number | null = null, rTimer = 0;
   const giveBack = () => { const uid = deliveries.followed; if (uid !== null && deliveries.canReturn(uid)) window.dispatchEvent(new CustomEvent('onni:return', { detail: uid })); };
@@ -553,18 +556,37 @@ async function boot() {
     }
   };
   const resumeRun = () => { applyTheme(); if (run?.shop) shopScreen(); else dawn(); };
-  const shopScreen = () => show(showRoundShop(run!, save.meta.stampsUnlocked, saveRun, () => {
-    delete run!.shop;
-    saveRun();
-    dawn();
-  }), 'shop');
+  const shopScreen = () => {
+    let homeUi: { close: () => void } | null = null;
+    const shopUi = showRoundShop(run!, save.meta.stampsUnlocked, saveRun, () => {
+      homeUi?.close();
+      delete run!.shop;
+      saveRun();
+      dawn();
+    }, {
+      label: () => {
+        const h = save.home;
+        const gathered = bagCount(h);
+        return `🏠 Home${gathered ? ` · ${gathered} 🧺` : ''}`;
+      },
+      open: () => {
+        if (homeUi) return;
+        homeUi = showHome({
+          home: save.home, evening: eveningKey(run!), courier: run!.courier, snacks: run!.snacks, pets: save.pets.owned,
+          onChange: saveRun,
+          onClose: () => { homeUi?.close(); homeUi = null; (shopUi as unknown as { refresh: () => void }).refresh(); },
+        });
+      },
+    });
+    show(shopUi, 'shop');
+  };
   const startRoundDay = async () => {
     const r = run!;
     screen?.close(); screen = null; roundScreen = null;
     saveRun(); // the dawn: leaving mid-day replays this day from here
     unlockAudio();
     hud.setPurse(r.coins);
-    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies }), roundLength);
+    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies, finds: true, bonds: bondLevels(save.home, save.pets.owned) }), roundLength);
     resetDay();
   };
   /** Sunset on a round day: settle the run, record the day, then results → shop (or the round's end). */
@@ -580,6 +602,8 @@ async function boot() {
     const sm = settleDay(r, dayOutcome(w, 0), me.perks);
     const rec = applyRoundDay(save, w, { courier: r.courier, card, day: sm.day });
     save = rec.save;
+    // The evening at home: what the day gave goes in the bag.
+    addMaterials(save.home, w.bag.filter((b) => b.playerId === 0).map((b) => b.kind));
     if (!r.ended) { openShop(r, save.meta.stampsUnlocked); save = recordEventSeen(save, r); }
     saveRun();
     const mine = w.deliveries.filter((d) => d.playerId === 0);
@@ -666,6 +690,18 @@ async function boot() {
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);
+    input.draftOpen = draftWaiting;
+    // The evening at home: a soft hint when something shiny lies close (at most every 40 s of play).
+    if (state.plan?.finds?.length && state.day.phase === 'playing') {
+      const me = state.players.find((p) => p.id === session.localId);
+      if (me && performance.now() - shinyAt > 40_000) {
+        const taken = new Set(state.found ?? []);
+        if (state.plan.finds.some((f) => !taken.has(f.id) && Math.hypot(me.pos.x - f.pos[0], me.pos.z - f.pos[2]) < 14)) {
+          shinyAt = performance.now();
+          hud.toast('✨ Something shiny is lying close by', 2600, 'low', 'shiny');
+        }
+      }
+    }
     guide.update(hud.guide, input.lastDevice, !session.started || state.day.phase !== 'playing' || roundScreen !== null || draftWaiting || menuOpen());
     // Onboarding: the first time each thing comes up, a one-line tip (never twice, never blocking).
     if (state.day.phase === 'playing' && roundScreen === null && deliveries.followed !== null) { tips.show('parcel'); tips.show('clock'); }

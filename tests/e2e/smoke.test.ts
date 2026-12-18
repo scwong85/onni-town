@@ -1592,7 +1592,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 20, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 21, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -1635,6 +1635,24 @@ describe('M17 rounds', () => {
     expect(after.stamps.length).toBeGreaterThanOrEqual(2);
     expect(bought.rerollCount).toBe(1);
     await snap(page, '115-shop');
+    // Evening at home: the shop's Home chip opens the house; craft, place, cook, and walk back.
+    await page.evaluate(() => { const h = (window as any).__onni.save().home; h.mats = { shell: 4, driftwood: 4, flower: 3, sea_glass: 2, wool: 3 }; });
+    await page.click('#home-chip');
+    await page.waitForSelector('#home');
+    await snap(page, '115a-home');
+    await page.click('#tab-bench');
+    await page.click('#craft-rug');
+    expect(await page.evaluate(() => (window as any).__onni.save().home.owned.rug)).toBe(1);
+    await page.click('#tab-room');
+    await page.click('#slot-floor1');
+    await page.click('#put-rug');
+    expect(await page.evaluate(() => (window as any).__onni.save().home.placed.floor1)).toBe('rug');
+    await snap(page, '115b-room');
+    await page.click('#tab-kitchen');
+    await page.click('#tab-pets');
+    await page.click('#home-done');
+    await page.waitForSelector('#home', { state: 'detached' });
+    await page.waitForSelector('#round-shop');
     // UX PR 3: "On to day 2" opens the Tomorrow dialog; Back keeps the choice, Set off leaves.
     await page.click('#shop-done');
     await page.waitForSelector('#tomorrow');
@@ -1667,7 +1685,7 @@ describe('M17 rounds', () => {
   it.each([false, true])('M17b: the shop opens with an event card; a Snack bought there is eaten (with the controller: %s); a happening shows its banner', async (viaPad) => {
     const { page, errors } = await open(`${BASE}?seed=3&day=60`);
     await page.evaluate((pad) => {
-      if (pad) localStorage.setItem('onni.keys', JSON.stringify({ pad: { snack1: 15, pick3: null } })); else localStorage.removeItem('onni.keys');
+      if (pad) localStorage.setItem('onni.keys', JSON.stringify({ pad: { snack1: 15, snack2: null, pick3: null } })); else localStorage.removeItem('onni.keys');
       const run = {
         seed: 77, courier: 'ronja', ascension: 0, options: { goodwill: true, slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
         nextCards: ['sunny_rounds', 'harbour_morning'], goodwill: 10, stamps: ['tailwind'], skills: [], gear: [], coins: 100, score: 20,
@@ -1701,7 +1719,9 @@ describe('M17 rounds', () => {
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].snacks)).toEqual(['coffee']);
     await page.waitForSelector('#pockets .pocket[data-snack="0"]');
     if (viaPad) {
-      // Controls: the Snack on the controller's ▶ (bound before the reload).
+      // Controls: the Snack on the controller's ▶ (bound before the reload). An open Stamp offer takes the D-pad first, so close it.
+      if (await page.evaluate(() => (window as any).__onni.world.state.players[0].drafts.length)) await page.keyboard.press('Digit4');
+      await page.waitForFunction(() => !(window as any).__onni.world.state.players[0].drafts.length);
       await tap(page, 15);
     } else await page.keyboard.press('Digit5');
     await page.waitForFunction(() => (window as any).__onni.world.state.players[0].coffeeEnds > 0);
@@ -2615,7 +2635,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(20);
+    expect(saved.version).toBe(21);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2687,17 +2707,18 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.isVisible('#settings-panel')).toBe(true);
     // It is kept across a reload.
     expect(JSON.parse((await page.evaluate(() => localStorage.getItem('onni.keys')))!).keys.jump).toEqual(['Space', 'KeyE']);
-    // A Snack on the controller: no button by default; bind ▶ (it leaves the third Stamp pick, which is live at the same time).
-    expect(await page.textContent('#bind-snack1-pad')).toBe('—');
+    // A Snack on the controller: D-pad ◀ by default, shared with the first Stamp pick (an open offer takes it first). Rebind it to R3; the pick keeps its button.
+    expect(await page.textContent('#bind-snack1-pad')).toBe('◀');
+    expect(await page.textContent('#bind-pick1-pad')).toBe('◀');
     await page.click('#bind-snack1-pad');
     expect(await page.textContent('#bind-snack1-pad')).toBe('Press a button…');
-    await tap(page, 15);
-    await page.waitForFunction(() => document.querySelector('#bind-snack1-pad')?.textContent === '▶');
-    expect(await page.textContent('#ctl-note')).toContain('taken from Pick the third Stamp');
-    expect(await page.textContent('#bind-pick3-pad')).toBe('—');
-    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('onni.keys')))!).pad).toMatchObject({ snack1: 15, pick3: null });
+    await tap(page, 11);
+    await page.waitForFunction(() => document.querySelector('#bind-snack1-pad')?.textContent === 'R3');
+    expect(await page.textContent('#bind-pick1-pad')).toBe('◀');
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('onni.keys')))!).pad).toMatchObject({ snack1: 11 });
     await page.click('#ctl-reset');
     expect(await page.evaluate(() => localStorage.getItem('onni.keys'))).toBeNull();
+    expect(await page.textContent('#bind-snack1-pad')).toBe('◀');
     expect(await page.textContent('#bind-pick3-pad')).toBe('▶');
     expect(await page.textContent('#bind-interact-0')).toBe('E');
     await snap(page, '119-controls');
@@ -2747,7 +2768,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(20);
+    expect(s.version).toBe(21);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -2985,7 +3006,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(20);
+    expect(s.version).toBe(21);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });

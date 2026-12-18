@@ -11,6 +11,7 @@ import { GOLDEN_FRACTION } from './day';
 import { planSchedule, type Stop } from './routines';
 import { trophyBoxes, type Trophy } from './trophies';
 import { BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, planShift, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
+import { planFinds, type PlannedFind } from './home';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
 export type DayEvent = 'none' | 'market' | 'gulls' | 'bridge' | 'lanterns' | 'lantern_market' | 'kites' | 'ice_fair';
@@ -192,6 +193,8 @@ export interface DayPlan {
   favour?: { id: string; bonus?: number };
   /** A7: town trophies built so far (solid where they stand; the renderer draws them). */
   trophies?: Trophy[];
+  /** The evening at home: things to pick up along the route today (only when the plan asked for them). */
+  finds?: PlannedFind[];
   /** Round days (M17b): today's happenings and the gold seal, if any (it arrives at `at`, a fraction of the day). */
   surprises?: { happenings: PlannedHappening[]; shift?: PlannedHappening; seal?: { at: number; parcel: PlannedParcel }; challenge?: { at: number; parcel: PlannedParcel }; black?: { at: number; parcel: PlannedParcel } };
 }
@@ -203,6 +206,8 @@ export const VISITOR_CHANCE = 0.5;
 export const MAIL = { firstAfter: 25, gapMin: 18, gapMax: 36, lastFraction: 0.93 } as const;
 
 export interface PlanOptions {
+  /** The evening at home: scatter route finds today, and the pets' bond levels (pet kind to level). */
+  finds?: boolean; bonds?: Readonly<Record<string, number>>;
   seed: number; players: number; dayNumber?: number; restored?: readonly string[];
   lateMail?: readonly { defId: string; recipientId: string }[];
   /** Player ids with a rank test today. */
@@ -237,7 +242,7 @@ export function starterDay(R: RoundDay, open: readonly string[]): RoundDay {
   return { ...R, focus: limit, limit };
 }
 
-export interface DayPet { owner: number; kind: PetKind }
+export interface DayPet { owner: number; kind: PetKind; /** The evening at home: how well bonded this pet is (0 to 5); a bonded pet walks a little faster. */ bond?: number }
 
 /** Districts the given rank opens (the Harbour is always open). A region also needs its route restored (M15). */
 export const openDistricts = (rank: number, level: Level = baseLevel, restored: readonly string[] = []): string[] =>
@@ -441,7 +446,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
     goldenFraction: (R ? 1 / 6 : GOLDEN_FRACTION) * (event === 'lanterns' ? 2 : 1) + (R?.goldenBonus ?? 0),
     starsForThree: scale.starsForThree, parcels, restored, drafts: true,
-    pets: o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : [],
+    pets: (o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : []).map((x) => (o.bonds?.[x.kind] ? { ...x, bond: o.bonds[x.kind]! } : x)),
     open, shortcuts,
     schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
     stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined, Boolean(o.noDuo)),
@@ -451,6 +456,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     ...(surprises ? { surprises } : {}),
     ...(favour ? { favour } : {}),
     ...(o.trophies?.length ? { trophies: o.trophies.map((t) => ({ ...t })) } : {}),
+    ...(o.finds ? { finds: planFinds(o.seed, spots) } : {}),
   };
 }
 

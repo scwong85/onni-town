@@ -28,6 +28,7 @@ import type { Vec3 } from './types';
 import type { ViewState } from './view';
 import { CHALLENGE_DISTANCE, CHALLENGE_HEIGHT, getHappening, getSnack, letterSpots, POCKETS, SHIFT, type HappeningId, type PlannedHappening } from './surprises';
 import { DROP } from './parcels';
+import { bondSpeed, FIND_REACH, giftFor } from './home';
 import type { PlannedParcel as Planned } from './dayplan';
 import flourishData from '../data/flourishes.json';
 
@@ -120,6 +121,8 @@ export type WorldEvent =
   | { tick: number; type: 'coins'; playerId: number; coins: number; why: 'heist' | 'letter' | 'letters' | 'treasure' | 'rescue' }
   /** A Snack eaten (M17b). */
   | { tick: number; type: 'snack'; playerId: number; snack: string }
+  /** The evening at home: a route find picked up, or a thank-you gift from a recipient. */
+  | { tick: number; type: 'gather'; playerId: number; kind: string; why: 'find' | 'gift'; from?: string }
   /** M18: a pet sent off with a parcel (Wilma); a stack scattered (Bruno); a challenge parcel delivered (done: as asked). */
   | { tick: number; type: 'petSend'; playerId: number; parcelUid: number; slot: number }
   | { tick: number; type: 'scatter'; playerId: number; count: number }
@@ -198,6 +201,9 @@ export interface WorldState {
   surprise: SurpriseState;
   /** M22 Bruno: what he has broken through (a breakable box's id) and the tick it stands again (-1: not today). */
   broken: Record<string, number>;
+  /** The evening at home: route finds taken today (a find's id to who took it), and everything gathered today (finds and thank-you gifts). */
+  found: Record<number, number>;
+  bag: { playerId: number; kind: string; why: 'find' | 'gift' }[];
   /** M23c Road Works: speed strips a Ram left where it broke something, until a tick. */
   strips?: { x: number; y: number; z: number; until: number }[];
 }
@@ -232,7 +238,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
-    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {} },
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {}, found: {}, bag: [] },
     physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false, skip: 0,
   };
   if (opts.plan) beginDay(world, opts.plan);
@@ -902,6 +908,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     }
   }
 
+  if (playing) gatherFinds(world);
   standAgain(world);
   world.physics.step(dt);
   s.tick += 1 + world.skip;
@@ -1259,6 +1266,24 @@ function slideOff(s: WorldState, p: PlayerState, q: ParcelState): void {
   if (!p.perks.steady) damage(s, p, q, landingDamage(q.defId, PARCEL.hardLandingSpeed + 4));
   s.events.push({ tick: s.tick, type: 'scatter', playerId: p.id, count: 1 });
 }
+
+/** The evening at home: walk over a route find to pick it up. */
+function gatherFinds(world: World): void {
+  const s = world.state;
+  const finds = s.plan.finds;
+  if (!finds?.length) return;
+  for (const f of finds) {
+    if (s.found[f.id] !== undefined) continue;
+    const p = s.players.find((q) => q.active && Math.hypot(q.pos.x - f.pos[0], q.pos.z - f.pos[2]) <= FIND_REACH && Math.abs(q.pos.y - f.pos[1]) <= 2.6);
+    if (!p) continue;
+    s.found[f.id] = p.id;
+    s.bag.push({ playerId: p.id, kind: f.kind, why: 'find' });
+    s.events.push({ tick: s.tick, type: 'gather', playerId: p.id, kind: f.kind, why: 'find' });
+  }
+}
+
+/** The evening at home: a bonded pet walks a little faster. */
+const bondMul = (s: WorldState, pet: PetState): number => bondSpeed(s.plan.pets.find((x) => x.owner === pet.owner && x.kind === pet.kind)?.bond ?? 0);
 
 /** M22: a broken crate stack, stall or barrier stands again after this long (unless Clear the Way); how soon after it Wrecking Ball's Warmth counts. */
 export const SMASH = { secs: 20, warmSecs: 10, warmth: 2, reach: 0.45 } as const;
@@ -1772,7 +1797,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     if (!q) { pet.errand = RETURNING; delete pet.job; return; }
     const at = now.posOf(pet.job!);
     const dx = at.x - pet.pos.x, dz = at.z - pet.pos.z, d = Math.hypot(dx, dz);
-    const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE * club, Math.max(0, d - 0.6) / dt);
+    const speed = Math.min(def.speed * bondMul(world.state, pet) * owner.perks.petSpeed * ERRAND_PACE * club, Math.max(0, d - 0.6) / dt);
     pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
     pet.pos = stepPet(world.level, pet, dt, PET.step, world.state.broken, true);
     boundPet(world, pet, near(at, pet.pos));
@@ -1791,7 +1816,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     else {
       const at = now.posOf(q.recipientId);
       const dx = at.x - pet.pos.x, dz = at.z - pet.pos.z, d = Math.hypot(dx, dz);
-      const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE * club, Math.max(0, d - 0.6) / dt);
+      const speed = Math.min(def.speed * bondMul(world.state, pet) * owner.perks.petSpeed * ERRAND_PACE * club, Math.max(0, d - 0.6) / dt);
       pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
       pet.pos = stepPet(world.level, pet, dt, PET.step, world.state.broken, true);
       boundPet(world, pet, near(at, pet.pos));
@@ -1810,7 +1835,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     const dx = f.x - pet.pos.x, dz = f.z - pet.pos.z, d = Math.hypot(dx, dz);
     if (d <= PET_HOME) { pet.errand = -1; pet.fast = false; pet.vel = { x: 0, y: 0, z: 0 }; return; }
     // Recall Whistle and Dispatcher's capstone (M22 Wilma): quicker home.
-    const speed = Math.min(def.speed * owner.perks.petSpeed * ERRAND_PACE * (1 + owner.perks.recall) * (pet.fast ? 2 : 1), d / dt);
+    const speed = Math.min(def.speed * bondMul(world.state, pet) * owner.perks.petSpeed * ERRAND_PACE * (1 + owner.perks.recall) * (pet.fast ? 2 : 1), d / dt);
     // Relay (M22 Wilma): on the way home it picks up a parcel waiting near its path and brings it to her.
     if (owner.perks.relay && carrying < cap) {
       const near = s.parcels.find((q) => !q.delivered && !q.flying && !q.pet && !q.bag && q.holder === null && q.holder2 === null && !q.cart &&
@@ -1892,7 +1917,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     const into = landing();
     if (into) { pet.pos = { x: into.x, y: petGroundY(world.level, into.x, into.z, into.y, line ? HERD.lineStep : PET.step), z: into.z }; return; }
   }
-  const speed = Math.min(def.speed * owner.perks.petSpeed * (line ? 1 + (HERD.lineSpeed - 1) * owner.perks.formationBoost : 1), Math.max(0, d - stop) / dt);
+  const speed = Math.min(def.speed * bondMul(world.state, pet) * owner.perks.petSpeed * (line ? 1 + (HERD.lineSpeed - 1) * owner.perks.formationBoost : 1), Math.max(0, d - stop) / dt);
   pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
   pet.pos = stepPet(world.level, pet, dt, line ? HERD.lineStep : PET.step, world.state.broken, pet.fetching >= 0);
   // Fetching (out alone): held up too long, it bounds to the parcel.
@@ -2280,6 +2305,11 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   };
   s.deliveries.push(record);
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });
+  // The evening at home: a happy recipient sometimes gives something back (only on days that plan finds).
+  if (s.plan.finds) {
+    const gift = giftFor(s.plan.seed, parcel.uid, stars);
+    if (gift) { s.bag.push({ playerId: p.id, kind: gift, why: 'gift' }); s.events.push({ tick: s.tick, type: 'gather', playerId: p.id, kind: gift, why: 'gift', from: npcId }); }
+  }
   // In the Zone (M23a Sharpshooter's rank III): a Perfect Long shot released on the gold makes his next throw a Perfect,
   // with no time limit. A Perfect that In the Zone gave doesn't arm it again.
   if (k.inTheZone && via === 'throw' && parcel.perfect && !parcel.zonePerfect && longShot && stars > 0) p.inZone = true;

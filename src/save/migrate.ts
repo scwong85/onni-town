@@ -1,3 +1,4 @@
+import { emptyHome, FURNITURE, HOME, getMaterial, SLOTS, type HomeState } from '../sim/home';
 import { emptyFree, FREE, slotsUsed, type FreeBook } from '../sim/free';
 import { getGear, getParcelDef, getPetDef, isPetKind } from '../sim/content';
 import { courierDefs, dayCards, festivalDefs, ROUND, type DaySummary, type RunState } from '../sim/round';
@@ -115,6 +116,8 @@ export function migrate(raw: unknown): PlayerSave {
   if (r.version === 18) r = { ...r, version: 19, free: emptyFree() };
   // v19 -> v20 (F2): free play's book is a collection with 8 equip slots. `sanitizeFree` equips the first 8 (pages are gone).
   if (r.version === 19) r = { ...r, version: 20 };
+  // v20 -> v21: the evening at home (an empty house).
+  if (r.version === 20) r = { ...r, version: 21, home: emptyHome() };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -157,8 +160,9 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 20,
+    version: 21,
     free,
+    home: sanitizeHome(r.home),
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(num(r.rank, 1)))),
     rankTest: r.rankTest === true,
@@ -213,6 +217,29 @@ const isParcel = (id: string) => { try { getParcelDef(id); return true; } catch 
 const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => c.id === id) || festivalDefs.some((c) => c.id === id));
 
 /** A saved round, checked field by field; anything that doesn't fit drops the run (the player starts a new one). */
+/** v21: the house; unknown materials, furniture and slots drop out, and nothing is placed that is not owned. */
+export function sanitizeHome(x: unknown): HomeState {
+  const h = emptyHome();
+  const o = (x && typeof x === 'object' ? x : {}) as Raw;
+  const counts = (v: unknown, ok: (k: string) => boolean): Record<string, number> => {
+    const out: Record<string, number> = {};
+    if (v && typeof v === 'object') for (const [k, n] of Object.entries(v as Raw)) if (ok(k) && typeof n === 'number' && n > 0) out[k] = Math.min(99, Math.round(n));
+    return out;
+  };
+  h.mats = counts(o.mats, (k) => Boolean(getMaterial(k)));
+  h.owned = counts(o.owned, (k) => FURNITURE.some((f) => f.id === k));
+  h.bonds = counts(o.bonds, (k) => isPetKind(k));
+  for (const k of Object.keys(h.bonds)) h.bonds[k] = Math.min(h.bonds[k]!, HOME.bond.maxLevel * HOME.bond.perLevel);
+  const left = { ...h.owned };
+  for (const [slot, id] of Object.entries((o.placed ?? {}) as Raw)) {
+    const def = FURNITURE.find((f) => f.id === id), sl = SLOTS.find((s) => s.id === slot);
+    if (def && sl && def.kind === sl.kind && (left[def.id] ?? 0) > 0) { h.placed[slot] = def.id; left[def.id]! -= 1; }
+  }
+  h.evening = typeof o.evening === 'string' ? o.evening.slice(0, 40) : '';
+  h.points = Math.max(0, Math.min(9, Math.round(num(o.points, 0))));
+  return h;
+}
+
 /** F2: the free-play book; unknown couriers and Stamps drop out, legendaries and signatures never sit in it. */
 export function sanitizeFree(x: unknown): FreeBook {
   const f = (x ?? {}) as Raw;

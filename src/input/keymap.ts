@@ -88,12 +88,18 @@ export const DEFAULT_KEYMAP: Keymap = {
     jump: 0, interact: 2, throw: 7, drop: 1, sled: 6, dash: 5, send: 4, ping: 3,
     map: 8, quests: 13, follow: 12, seeThrough: 10,
     pick1: 14, pick2: 12, pick3: 15, skip: 13,
+    // The D-pad eats Snacks (◀ first pocket, ▶ second) whenever no Stamp offer is open; an open offer takes it first.
+    snack1: 14, snack2: 15,
   },
 };
 
 const STORE = 'onni.keys';
 /** Can `a` and `b` be live at the same time (so they mustn't share a key)? */
-const overlap = (a: ActionDef, b: ActionDef): boolean => a.context === b.context || Boolean(a.always) || Boolean(b.always);
+const overlap = (a: ActionDef, b: ActionDef, pad = false): boolean => {
+  // On the controller a Snack yields to an open Stamp offer (input drops the Snack press while one is open), so they may share buttons.
+  if (pad && a.context !== b.context && (a.always || b.always)) return false;
+  return a.context === b.context || Boolean(a.always) || Boolean(b.always);
+};
 const defOf = (id: Action): ActionDef => ACTIONS.find((a) => a.id === id)!;
 const clone = (k: Keymap): Keymap => ({ keys: Object.fromEntries(Object.entries(k.keys).map(([a, v]) => [a, [...v]])) as Keymap['keys'], pad: { ...k.pad } });
 
@@ -144,7 +150,7 @@ export function bindKey(k: Keymap, action: Action, slot: 0 | 1, code: string): K
 export function bindPad(k: Keymap, action: Action, index: number | null): Keymap {
   const out = clone(k);
   const me = defOf(action);
-  if (index !== null) for (const a of ACTIONS) if (overlap(a, me) && a.id !== action && out.pad[a.id] === index) delete out.pad[a.id];
+  if (index !== null) for (const a of ACTIONS) if (overlap(a, me, true) && a.id !== action && out.pad[a.id] === index) delete out.pad[a.id];
   if (index === null) delete out.pad[action]; else out.pad[action] = index;
   return out;
 }
@@ -153,10 +159,10 @@ export function bindPad(k: Keymap, action: Action, index: number | null): Keymap
 export function clashes(k: Keymap): { action: Action; with: Action; input: string }[] {
   const out: { action: Action; with: Action; input: string }[] = [];
   for (const a of ACTIONS) for (const b of ACTIONS) {
-    if (a.id >= b.id || !overlap(a, b)) continue;
-    for (const c of k.keys[a.id]) if (c && k.keys[b.id].includes(c)) out.push({ action: a.id, with: b.id, input: c });
+    if (a.id >= b.id) continue;
+    if (overlap(a, b)) for (const c of k.keys[a.id]) if (c && k.keys[b.id].includes(c)) out.push({ action: a.id, with: b.id, input: c });
     const pa = k.pad[a.id];
-    if (pa !== undefined && pa === k.pad[b.id]) out.push({ action: a.id, with: b.id, input: `pad${pa}` });
+    if (overlap(a, b, true) && pa !== undefined && pa === k.pad[b.id]) out.push({ action: a.id, with: b.id, input: `pad${pa}` });
   }
   return out;
 }
