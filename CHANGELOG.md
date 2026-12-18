@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-17 — See-through walls on by default
+
+- See-through walls were already on for new players; a setting stored before that default could keep it off. It is now switched on once for everyone (Settings still turns it off, and it stays off after that).
+
+## 2026-12-17 — Scenario days (M26) removed
+
+- Play testing found the scenario days (Tide Table, Blackout, Relocation Day), the Sorting table, plan streaks and the Album Scenarios tab were not working well enough, so all of it is taken out. The code is back to the state before M26 began (save v20, protocol 30). The District banner and today's-mail-areas changes stay.
+- The work remains in git history (commits 45a22bf to fb746cb) and the plan doc `docs/plans/M26-scenario-days.md`, if it is ever wanted again.
+
+## 2026-12-16 — Where you are, and where the mail is
+- **District banner:** walking into a new district shows its name in the middle of the screen for about a second, then fades. It waits until you have stayed a moment, so running along a border does not flicker.
+- **Today's mail:** when a day starts running (after the morning card and any Stamp pick), a small card says which districts the day's mail waits in, busiest first, and fades after a few seconds.
+- The scenario-days plan (`docs/plans/M26-scenario-days.md`) now records your decisions: cozy, Tide Table first, rounds and free play.
+
+## 2026-12-16 — Scenario days plan
+- **Plan only:** `docs/plans/M26-scenario-days.md` proposes scenario days: a known manifest, a forecast of how the world changes (tide, gates, lights, crowds, a moving post office), a planning table before the clock starts, and objectives other than a Warmth target. Route planning is part of it. Nothing is built.
+
+## 2026-12-16 — Co-op design research
+- **Plan only:** `docs/plans/C1-co-op-design.md` studies what co-op is today and proposes assists, a crew chain, give-and-take synergies for all five couriers and the custom free-play courier, Crew Stamps, team-shaped mail and quick-chat, with a build order and open questions. Nothing is built.
+
 ## 2026-12-15 — Carry-space hint
 - **Deliver-to card:** when you still have room to carry (empty hands, or space in the satchel or on a pet), a green pill under it shows how much room is left (one box per place to carry, filled when taken) and names the nearest mail waiting to be picked up.
 

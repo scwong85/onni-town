@@ -6,7 +6,8 @@ import { COIN, icon } from './icons';
 import type { Device } from '../input';
 import { getNpcDef, getPetDef, reactionLines, shopDefs } from '../sim/content';
 import { dayFraction, isGoldenHour } from '../sim/day';
-import { level } from '../sim/level';
+import { districtAt, level } from '../sim/level';
+import { DistrictWatch, districtTitle, mailDistricts } from './places';
 import type { GuideCtx } from './guideflow';
 import { resolvePick, slotsUsed } from '../sim/free';
 import { findInteraction, petTakes, recipientName } from '../sim/parcels';
@@ -102,6 +103,15 @@ export class Hud {
   /** Graphics PR 3: on a phone the book's chips stay folded behind this button during play. */
   private bookChip = div('book-chip');
   private toastEl = div('toast');
+  /** Play test: the district you walk into (fades after about a second) and, at a day's start, where its mail waits. */
+  private placeBanner = div('district-banner');
+  private mailAreas = div('mail-areas');
+  private watch = new DistrictWatch();
+  private placeUntil = 0;
+  private mailUntil = 0;
+  private dayKey = '';
+  private placeTick = -1;
+  private mailText = '';
   private dayInfo = div('day-info');
   private purse = div('purse');
   /** M17b: happening banner, what is going on now, and the Snack pockets. */
@@ -197,6 +207,27 @@ export class Hud {
     this.notes.opts.mergeLow = touch;
     this.notes.push({ html: touch ? shortNote(html) : html, priority, ms: touch ? touchMs(ms, priority) : ms, ...(merge ? { merge } : {}) }, performance.now());
     this.pumpNotes();
+  }
+
+  /** The district banner and the day's mail areas (both fade by themselves). */
+  private places(state: ViewState, p: { pos: { x: number; z: number } } | undefined, playing: boolean): void {
+    const now = performance.now();
+    // The clock stands still behind the morning card and menus: nothing starts to fade until the day runs.
+    const running = playing && state.tick !== this.placeTick;
+    this.placeTick = state.tick;
+    const key = state.plan ? `${state.plan.seed}:${state.plan.dayNumber}` : '';
+    if (key !== this.dayKey) {
+      this.dayKey = key;
+      this.watch.reset();
+      const ds = mailDistricts(state.plan);
+      this.mailText = ds.length ? `<span class="ma-top">Today's mail waits in</span><b>${ds.map(districtTitle).join(' · ')}</b>` : '';
+      this.mailUntil = 0;
+    }
+    if (running && this.mailText) { this.mailAreas.innerHTML = this.mailText; this.mailUntil = now + 5000; this.mailText = ''; }
+    const entered = running && p ? this.watch.step(districtAt(p.pos.x, p.pos.z), now) : null;
+    if (entered) { this.placeBanner.textContent = districtTitle(entered); this.placeUntil = now + 1100; }
+    this.placeBanner.classList.toggle('show', now < this.placeUntil);
+    this.mailAreas.classList.toggle('show', playing && now < this.mailUntil);
   }
 
   private pumpNotes(): void {
@@ -352,6 +383,7 @@ export class Hud {
 
     const p = state.players.find((q) => q.id === localId);
     const playing = state.day.phase === 'playing';
+    this.places(state, p, playing);
 
     // Purse (M12): saved Coins plus today's tips, and the chain you are on.
     const today = state.deliveries.reduce((a, d) => a + d.tip, 0) + state.quests.records.filter((r) => r.playerId === localId).reduce((a, r) => a + r.coins, 0);

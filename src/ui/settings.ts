@@ -4,7 +4,7 @@ import { bindingLabel, keyIs } from '../input/keymap';
 import { bindControls, controlsHtml } from './controls';
 
 export interface SettingsState {
-  seeThrough: boolean; style: string; volume: number; reduceMotion: boolean;
+  seeThrough: boolean; /** Set once the see-through default (on) has been applied to a stored setting. */ seeDefault?: boolean; style: string; volume: number; reduceMotion: boolean;
   /** Touch camera (graphics PR 1): flip the drag's turn or tilt, and how fast it turns (0.5–2). */
   camInvertX?: boolean; camInvertY?: boolean; camSens?: number;
   /** Graphics PR 4: sound effects and UI sounds (0–1), and a buzz on touch screens that can. */

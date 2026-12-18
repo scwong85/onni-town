@@ -878,6 +878,7 @@ Up to four couriers share a town over WebRTC peer-to-peer (Trystero). The host r
 Free play keeps its own persistent **Stamp book**, separate from a round's. You always play as yourself (rank, gear, pets, looks); hired couriers add Stamps and kit verbs.
 
 - **Time stops** while a Stamp choice, a dialogue, a shop or a menu is open (solo). In co-op the day waits only when every courier is held.
+- **Where you are:** a district name flashes in the middle of the screen for about a second when you walk into a new district, and when a day starts running a card says which districts the day's mail waits in.
 - **Tips are spendable at once**; opening a shop banks today's tips. Gear, pets and clothes take effect the moment you buy them.
 - **Stamp choices** come at dawn and every 3rd delivery: pick one of three, or skip for 10 coins. A Stamp you already hold upgrades to its Stamp+, or pays coins if it cannot. Offers only show Stamps that fit your free pages.
 - **Pages:** 6 to start, +1 for every 8 deliveries you make (no ceiling), +2 for each Bookbinding (60 coins, 30 more each time). A common Stamp takes 1 page, uncommon 2, rare 3; Keepsakes take none. Stamps from different couriers stack with no limit; the pages are the limit.
