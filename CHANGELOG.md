@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-18 — Subclass offer on phones
+
+- The "Convert to a subclass?" offer is two wide cards (about 340 px each on a landscape phone) with a narrow "Not now" card, a little smaller text and a lower start, so the whole description shows. A card scrolls if the screen is still too short. New e2e step checks the card width and that nothing is clipped.
+
 ## 2026-12-18 — Evening at home: small fixes
 
 - The Room view fits short screens (smaller slots, still four across).

@@ -3225,6 +3225,25 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     expect(errors).toEqual([]);
   }, 60_000);
 
+  it('on a phone the subclass offer is two wide cards that hold their whole text', async () => {
+    const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const page = await phone.newPage();
+    await page.goto(`${BASE}?seed=4242&touch=1`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#new-run');
+    await page.click('#courier-ronja');
+    await page.click('#start-run');
+    await page.click('#dawn-0');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing');
+    await page.evaluate(() => { const p = (window as any).__onni.world.state.players[0]; p.drafts.push({ round: -1, offers: ['ronja_sub_a', 'ronja_sub_b'] }); });
+    await page.waitForSelector('#draft .stamp.subclass');
+    await snap(page, '117-subclass-phone');
+    const r = await page.evaluate(() => [...document.querySelectorAll('#draft .stamp.subclass')].map((e) => { const b = e.getBoundingClientRect(); return { w: b.width, right: b.right, bottom: b.bottom, clipped: e.scrollHeight > e.clientHeight + 1 }; }));
+    expect(r).toHaveLength(2);
+    for (const c of r) { expect(c.w).toBeGreaterThan(300); expect(c.right).toBeLessThanOrEqual(844); expect(c.bottom).toBeLessThanOrEqual(390); expect(c.clipped).toBe(false); }
+  });
+
   it('on a phone the guide fits the screen and teaches touch controls', async () => {
     const phone = await phoneContext({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
     const page = await phone.newPage();
