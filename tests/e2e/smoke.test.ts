@@ -1685,7 +1685,7 @@ describe('M17 rounds', () => {
   it.each([false, true])('M17b: the shop opens with an event card; a Snack bought there is eaten (with the controller: %s); a happening shows its banner', async (viaPad) => {
     const { page, errors } = await open(`${BASE}?seed=3&day=60`);
     await page.evaluate((pad) => {
-      if (pad) localStorage.setItem('onni.keys', JSON.stringify({ pad: { snack1: 15, pick3: null } })); else localStorage.removeItem('onni.keys');
+      if (pad) localStorage.setItem('onni.keys', JSON.stringify({ pad: { snack1: 15, snack2: null, pick3: null } })); else localStorage.removeItem('onni.keys');
       const run = {
         seed: 77, courier: 'ronja', ascension: 0, options: { goodwill: true, slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
         nextCards: ['sunny_rounds', 'harbour_morning'], goodwill: 10, stamps: ['tailwind'], skills: [], gear: [], coins: 100, score: 20,
@@ -1719,7 +1719,9 @@ describe('M17 rounds', () => {
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].snacks)).toEqual(['coffee']);
     await page.waitForSelector('#pockets .pocket[data-snack="0"]');
     if (viaPad) {
-      // Controls: the Snack on the controller's ▶ (bound before the reload).
+      // Controls: the Snack on the controller's ▶ (bound before the reload). An open Stamp offer takes the D-pad first, so close it.
+      if (await page.evaluate(() => (window as any).__onni.world.state.players[0].drafts.length)) await page.keyboard.press('Digit4');
+      await page.waitForFunction(() => !(window as any).__onni.world.state.players[0].drafts.length);
       await tap(page, 15);
     } else await page.keyboard.press('Digit5');
     await page.waitForFunction(() => (window as any).__onni.world.state.players[0].coffeeEnds > 0);

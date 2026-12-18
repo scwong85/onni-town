@@ -120,14 +120,27 @@ describe('the evening', () => {
     expect(bondSpeed(99)).toBeCloseTo(1.15);
   });
 
-  it('the plan carries each pet\'s bond', async () => {
-    const speedOf = async (bond: number) => {
-      const plan = planDay({ seed: 3, players: 1, bonds: bond ? { seal: bond } : {} });
-      expect(plan.pets[0]!.bond).toBe(bond || undefined);
-      return plan.pets[0]!.bond ?? 0;
+  it('the plan carries each pet\'s bond', () => {
+    expect(planDay({ seed: 3, players: 1 }).pets[0]!.bond).toBeUndefined();
+    expect(planDay({ seed: 3, players: 1, bonds: { seal: 4 } }).pets[0]!.bond).toBe(4);
+  });
+
+  it('a bonded pet really runs faster when its courier is away', async () => {
+    const runSpeed = async (bond: number) => {
+      const base = planDay({ seed: 3, players: 1 });
+      const kind = base.pets[0]!.kind;
+      const plan = planDay({ seed: 3, players: 1, bonds: bond ? { [kind]: bond } : {} });
+      const w = await createWorld(3, 1, { plan, dayLength: 100 });
+      const pet = w.state.pets[0]!;
+      const me = w.state.players[0]!;
+      teleportPlayer(w, 0, { x: me.pos.x + 9, y: me.pos.y + 0.05, z: me.pos.z });
+      let top = 0;
+      for (let i = 0; i < 10; i++) { tickAs(w, 0); top = Math.max(top, Math.hypot(pet.vel.x, pet.vel.z)); }
+      return top;
     };
-    expect(await speedOf(0)).toBe(0);
-    expect(await speedOf(4)).toBe(4);
+    const plain = await runSpeed(0), bonded = await runSpeed(5);
+    expect(plain).toBeGreaterThan(0);
+    expect(bonded / plain).toBeCloseTo(bondSpeed(5), 2);
   });
 });
 

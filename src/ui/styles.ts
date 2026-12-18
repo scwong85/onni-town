@@ -802,7 +802,8 @@ body.touch .tut-legend { font-size:10.5px; gap:2px; } body.touch .tut-dot { font
 .hm-pets { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px; }
 .hm-bond { color:var(--hot); font-size:22px; letter-spacing:2px; } .hm-bar { width:100%; height:8px; background:rgba(51,65,92,.15); border-radius:6px; overflow:hidden; } .hm-bar i { display:block; height:100%; background:var(--hot); }
 .hm-note { text-align:center; min-height:22px; color:var(--good); font-weight:700; }
-@media (max-width:720px) { .hm-wall, .hm-floor { grid-template-columns:repeat(2, 1fr); } .hm-wall { margin-bottom:24px; } }
+@media (max-width:720px) and (min-height:521px) { .hm-wall, .hm-floor { grid-template-columns:repeat(2, 1fr); } .hm-wall { margin-bottom:24px; } }
+@media (max-height:520px) { .hm-room { padding:8px; } .hm-wall { margin-bottom:12px; gap:6px; } .hm-floor { gap:6px; } .hm-slot { min-height:46px; } .hm-slot .hm-ico { font-size:22px; } .hm-empty, .hm-name { font-size:11px; } }
 `;
 
 export function injectStyles(): void {

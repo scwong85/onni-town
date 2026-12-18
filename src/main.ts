@@ -228,6 +228,7 @@ async function boot() {
   // Every parcel you answer for, with an arrow to each recipient (play test after M14). R / D-pad ▲ follows the next.
   const deliveries = new DeliveryList();
   let draftWaiting = false;
+  let shinyAt = -Infinity;
   // R: a tap follows the next parcel; held for a second, the followed one goes back to its sender (play test after M15).
   let rDown: number | null = null, rTimer = 0;
   const giveBack = () => { const uid = deliveries.followed; if (uid !== null && deliveries.canReturn(uid)) window.dispatchEvent(new CustomEvent('onni:return', { detail: uid })); };
@@ -690,6 +691,17 @@ async function boot() {
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);
     input.draftOpen = draftWaiting;
+    // The evening at home: a soft hint when something shiny lies close (at most every 40 s of play).
+    if (state.plan?.finds?.length && state.day.phase === 'playing') {
+      const me = state.players.find((p) => p.id === session.localId);
+      if (me && performance.now() - shinyAt > 40_000) {
+        const taken = new Set(state.found ?? []);
+        if (state.plan.finds.some((f) => !taken.has(f.id) && Math.hypot(me.pos.x - f.pos[0], me.pos.z - f.pos[2]) < 14)) {
+          shinyAt = performance.now();
+          hud.toast('✨ Something shiny is lying close by', 2600, 'low', 'shiny');
+        }
+      }
+    }
     guide.update(hud.guide, input.lastDevice, !session.started || state.day.phase !== 'playing' || roundScreen !== null || draftWaiting || menuOpen());
     // Onboarding: the first time each thing comes up, a one-line tip (never twice, never blocking).
     if (state.day.phase === 'playing' && roundScreen === null && deliveries.followed !== null) { tips.show('parcel'); tips.show('clock'); }

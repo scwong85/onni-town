@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-18 — Evening at home: small fixes
+
+- The Room view fits short screens (smaller slots, still four across).
+- A soft "Something shiny is lying close by" note appears when an untaken find is within 14 m (at most every 40 s).
+- A new test checks a bonded pet really runs faster (by the bond's multiplier) while its courier is away.
+
 ## 2026-12-18 — Snacks on the D-pad
 
 - On a controller, D-pad ◀ eats the first Snack and ▶ the second. While a Stamp offer is open the D-pad picks instead, so nothing is eaten by mistake. Both can still be rebound in Settings → Controls.
