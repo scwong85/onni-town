@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-18 — Play-test fixes: Home, pets, legendaries
+
+- **Home on a controller:** the Home screen takes the controller (it sat behind the shop before); LB / RB step through Room, Workbench, Kitchen and Pets; B goes back.
+- **Home is full screen.**
+- **Pets tab:** shows the pets walking with you this round (it used the free-play pets before, so care buttons could show with no pet). With no pet there is nothing to press. Each pet is live on its own little stage (its usual idles) and reacts to Feed (a happy hop), Brush (a sway) and Play (a spin), with an emote floating up. A dot on the Pets tab reminds you a pet would like some attention.
+- **Legendaries later in a round:** none on day 1, then their odds rise each day (about a third of the old odds on day 2, above the old odds on days 4–5). Applies to Stamp picks, gold seals and the shop. Free play is unchanged.
+- **Pet harness in a round:** the gear's extra pet now counts, so a second pet bought after it walks beside the first instead of replacing it.
+
 ## 2026-12-18 — Subclass offer on phones
 
 - The "Convert to a subclass?" offer is two wide cards (about 340 px each on a landscape phone) with a narrow "Not now" card, a little smaller text and a lower start, so the whole description shows. A card scrolls if the screen is still too short. New e2e step checks the card width and that nothing is clipped.

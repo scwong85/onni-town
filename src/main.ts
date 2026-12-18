@@ -14,8 +14,8 @@ import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { addMaterials, bagCount, bondLevels, eveningKey } from './sim/home';
-import { showHome } from './ui/home';
-import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
+import { setPetStage, showHome } from './ui/home';
+import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
 import { isPetKind, shortcutsOf, type ShopId } from './sim/content';
@@ -167,6 +167,8 @@ async function boot() {
   if (!stored.seeDefault) { stored.seeThrough = true; stored.seeDefault = true; localStorage.setItem('onni.settings', JSON.stringify(stored)); }
   // The wardrobes' live courier (title and evening).
   try { setStage((cv, o) => renderer.turntable(cv, o)); } catch (err) { console.warn('turntable', err); }
+  // The evening at home's live pets.
+  setPetStage((cv, kind, courier, slot) => renderer.petStage(cv, kind, courier, slot));
   let roundScreen: 'title' | 'run' | 'shop' | null = roundMode ? 'title' : null;
   const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
     onSeeThrough: (on) => renderer.setSeeThrough(on),
@@ -249,6 +251,8 @@ async function boot() {
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
     // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
     { root: () => document.getElementById('tomorrow'), close: () => document.getElementById('tmr-back')?.click() },
+    // The evening at home sits over the post-office shop (both are screens): it takes the controller first; B goes back.
+    { root: () => document.getElementById('home'), close: () => document.getElementById('home-done')?.click() },
     // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).
     { root: () => document.querySelector<HTMLElement>('.ui.screen'), close: () => document.querySelector<HTMLElement>('.ui.screen [data-back]')?.click() },
     { root: () => (map.isOpen ? map.el : null), close: () => (map.isBoard ? MapPanel.closeBoard() : map.toggle(false)) },
@@ -572,7 +576,7 @@ async function boot() {
       open: () => {
         if (homeUi) return;
         homeUi = showHome({
-          home: save.home, evening: eveningKey(run!), courier: run!.courier, snacks: run!.snacks, pets: save.pets.owned,
+          home: save.home, evening: eveningKey(run!), courier: run!.courier, snacks: run!.snacks, pets: runPets(run!),
           onChange: saveRun,
           onClose: () => { homeUi?.close(); homeUi = null; (shopUi as unknown as { refresh: () => void }).refresh(); },
         });
@@ -586,7 +590,7 @@ async function boot() {
     saveRun(); // the dawn: leaving mid-day replays this day from here
     unlockAudio();
     hud.setPurse(r.coins);
-    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies, finds: true, bonds: bondLevels(save.home, save.pets.owned) }), roundLength);
+    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies, finds: true, bonds: bondLevels(save.home, runPets(r)) }), roundLength);
     resetDay();
   };
   /** Sunset on a round day: settle the run, record the day, then results → shop (or the round's end). */

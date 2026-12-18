@@ -1648,11 +1648,39 @@ describe('M17 rounds', () => {
     await page.click('#put-rug');
     expect(await page.evaluate(() => (window as any).__onni.save().home.placed.floor1)).toBe('rug');
     await snap(page, '115b-room');
+    // Full screen.
+    expect(await page.evaluate(() => Math.round(document.querySelector('#home .home-card')!.getBoundingClientRect().width) === window.innerWidth)).toBe(true);
     await page.click('#tab-kitchen');
+    // No pet with you this round: the Pets tab says so and offers nothing to press.
     await page.click('#tab-pets');
+    expect(await page.isVisible('.hm-nopet')).toBe(true);
+    expect(await page.$$eval('[id^="care-"]', (b) => b.length)).toBe(0);
     await page.click('#home-done');
     await page.waitForSelector('#home', { state: 'detached' });
     await page.waitForSelector('#round-shop');
+    // With a pet: it is there, alive, and answers a cuddle with an emote and a bond point.
+    await page.evaluate(() => { (window as any).__onni.run().pet = 'cat'; });
+    await page.click('#home-chip');
+    await page.waitForSelector('#home');
+    expect(await page.$$eval('#tab-pets .hm-dot', (d) => d.length)).toBe(1);
+    await page.click('#tab-pets');
+    await page.waitForSelector('#pet-stage-0 canvas');
+    await page.click('#care-0-feed');
+    await page.waitForSelector('#pet-stage-0 .hm-emote');
+    expect(await page.$$eval('#tab-pets .hm-dot', (d) => d.length)).toBe(0);
+    expect(await page.evaluate(() => (window as any).__onni.save().home.bonds.cat)).toBeGreaterThanOrEqual(1);
+    await page.waitForTimeout(400);
+    await snap(page, '115c-pets');
+    // The controller has the Home screen (not the shop behind it): RB steps the tabs, B goes back.
+    await tap(page, 5);
+    expect(await page.getAttribute('#tab-room', 'aria-selected')).toBe('true');
+    await tap(page, 4);
+    expect(await page.getAttribute('#tab-pets', 'aria-selected')).toBe('true');
+    expect(await page.evaluate(() => Boolean(document.querySelector('#home .pad-focus')))).toBe(true);
+    await tap(page, 1);
+    await page.waitForSelector('#home', { state: 'detached' });
+    await page.waitForSelector('#round-shop');
+    await page.evaluate(() => { (window as any).__pad = null; }); // unplug: the rest of this test uses the mouse
     // UX PR 3: "On to day 2" opens the Tomorrow dialog; Back keeps the choice, Set off leaves.
     await page.click('#shop-done');
     await page.waitForSelector('#tomorrow');

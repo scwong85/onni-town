@@ -11,7 +11,7 @@ import type { DayEvent, PlanOptions, RoundDay, Weather } from './dayplan';
 import { asc, ascOn, ascScore, MAX_ASCENSION, winPostStamps } from './ascension';
 import { mulberry32 } from './rng';
 import {
-  bookCount, bookPages, drawStamps, getStampDef, hashSeed, isKeepsake, keepsakeDefs, LEGENDARY_CHANCE, legendaryPool, roundPerks, roundPool, stampDefs, upgradable, usable, type Perks,
+  bookCount, bookPages, drawStamps, getStampDef, hashSeed, isKeepsake, keepsakeDefs, LEGENDARY_CHANCE, legendaryDayScale, legendaryPool, roundPerks, roundPool, stampDefs, upgradable, usable, type Perks,
   stylesOf, convertible, subclassBadge, subclassOf, tidySubclass,
 } from './stamps';
 import { FAVOUR } from './favours';
@@ -307,7 +307,7 @@ export function roundPlanOptions(run: RunState, restored: readonly string[] = []
   };
   return {
     seed: daySeed(run), players: 1, dayNumber: run.day, restored, lateMail: run.lateMail, weather: c.weather, event: c.event,
-    pets: runPets(run).slice(0, Math.max(1, runPerks(run).petSlots)).map((kind) => ({ owner: 0, kind })),
+    pets: runPets(run).slice(0, petRoom(run)).map((kind) => ({ owner: 0, kind })),
     // Kai has no hand cart (M18): alone, his days bring a heavy parcel instead of a two-person one.
     ...(k.noCart ? { noDuo: true } : {}),
     round: { ...roundDay(run), ...(blocked.length ? { unreachable: blocked } : {}), ...extra },
@@ -463,6 +463,8 @@ export function chooseCard(run: RunState, index: 0 | 1): void {
 
 /** Perks a run's courier has now (outside a day). */
 export const runPerks = (run: RunState): Perks => roundPerks(run.courier, run.stamps, run.skills, run.gear);
+/** How many pets walk with the courier: pet slots (Wilma, Kennel) plus gear that brings one more (the Pet harness). */
+export const petRoom = (run: RunState): number => { const k = runPerks(run); return Math.max(1, k.petSlots + k.petsAlong); };
 
 /**
  * The book's pages (M19a, asked at review; option on), or Infinity: 6 to start, +2 per Bookbinding, +1 per 6
@@ -493,18 +495,18 @@ export function shopStock(run: RunState, unlocked: readonly string[] = []): Shop
   const k = runPerks(run);
   // A8 (M19a): two Stamps on the table, not three.
   const n = asc(run.ascension ?? 0, 'shopStamps', 3);
-  const items: ShopItem[] = drawStamps(r, roundPool(run.courier, unlocked, k, borrowedCouriers(run, k)), n, 1 + 0.35 * (run.day - 1)).map((id) => ({ kind: 'stamp', id, price: stampPrice(run, id) }));
+  const items: ShopItem[] = drawStamps(r, roundPool(run.courier, unlocked, k, borrowedCouriers(run, k)), n, 1 + 0.35 * (run.day - 1), legendaryDayScale(run.day)).map((id) => ({ kind: 'stamp', id, price: stampPrice(run, id) }));
   // M19b: from A8 a legendary sometimes sits on the table (once they are open). M25: from A6 a courier's own.
   if ((run.ascension ?? 0) >= 6) {
     const legends = legendaryPool(unlocked, k, run.courier).filter((d) => !run.stamps.includes(d.id) && ((run.ascension ?? 0) >= 8 || d.courier));
-    if (legends.length && r() < LEGENDARY_CHANCE) items.push({ kind: 'stamp', id: legends[Math.floor(r() * legends.length)]!.id, price: priced(run, PRICES.legendary) });
+    if (legends.length && r() < LEGENDARY_CHANCE * legendaryDayScale(run.day)) items.push({ kind: 'stamp', id: legends[Math.floor(r() * legends.length)]!.id, price: priced(run, PRICES.legendary) });
   }
   const skills = skillsFor(run);
   if (skills.length) items.push({ kind: 'skill', id: skills[Math.floor(r() * skills.length)]!, price: priced(run, PRICES.skill) });
   // Bookbinding (M19a): +2 pages, one a visit, dearer each time (only with the page limit on).
   if (run.options.slots) items.push({ kind: 'binding', id: 'binding', price: bindingPrice(run) });
   // A courier with room in their pack (Wilma, M18) may be offered one they have; Adoption Day makes it cheaper.
-  const pets = petDefs.filter((p) => k.petSlots > 1 || p.id !== run.pet);
+  const pets = petDefs.filter((p) => petRoom(run) > 1 || p.id !== run.pet);
   const pet = pets[Math.floor(r() * pets.length)];
   if (pet) items.push({ kind: 'pet', id: pet.id, price: priced(run, roundTo5(Math.max(PRICES.pet, roundTo5(pet.cost / 20)) * Math.max(0.2, 1 - k.petDiscount))) });
   const gear = gearDefs.filter((g) => !run.gear.includes(g.id));
@@ -546,7 +548,7 @@ export function buy(run: RunState, i: number): boolean {
 
 /** A new pet joins: into the pack while there is a slot (Wilma, M18), otherwise it replaces the pet. */
 export function addPet(run: RunState, kind: PetKind): void {
-  const slots = runPerks(run).petSlots;
+  const slots = petRoom(run);
   if (!run.pet) run.pet = kind;
   else if (runPets(run).length < slots) (run.pack ??= []).push(kind);
   else run.pet = kind;
@@ -700,7 +702,7 @@ export function eventChoices(run: RunState): { choice: EventChoice; ok: boolean 
   if (ev.id === 'fortune') out.push({ choice: 'pay', ok: run.coins >= (def.cost ?? 15) && Boolean(run.nextCards) });
   else if (ev.id === 'market') out.push({ choice: 'trade', ok: tradeable(run, true).length > 0 });
   else if (ev.id === 'collector') out.push({ choice: 'sell', ok: tradeable(run).length > 0 });
-  else if (ev.id === 'stray') out.push({ choice: 'adopt', ok: runPerks(run).petSlots > 1 || petDefs.some((p) => p.id !== run.pet) }, { choice: 'feed', ok: run.snacks.length < POCKETS });
+  else if (ev.id === 'stray') out.push({ choice: 'adopt', ok: petRoom(run) > 1 || petDefs.some((p) => p.id !== run.pet) }, { choice: 'feed', ok: run.snacks.length < POCKETS });
   else if (ev.id === 'sauna') out.push({ choice: 'bet', ok: run.coins >= (def.bet ?? 20) });
   else if (ev.id === 'treasure') out.push({ choice: 'take', ok: true });
   // M19b's events.
@@ -746,7 +748,7 @@ export function answerEvent(run: RunState, choice: EventChoice, stamp?: string, 
     run.coins += price;
     result = `Sold for ${price} coins.`;
   } else if (choice === 'adopt') {
-    const pets = petDefs.filter((p) => runPerks(run).petSlots > 1 || p.id !== run.pet);
+    const pets = petDefs.filter((p) => petRoom(run) > 1 || p.id !== run.pet);
     const pet = pets[Math.floor(r() * pets.length)]!;
     addPet(run, pet.id);
     result = `A new friend: ${pet.name}.`;

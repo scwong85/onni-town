@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { isDuo, isHeavy } from '../sim/carry';
 import { renderParcelStrips } from './parcelshots';
 import { createTurntable } from './turntable';
+import { createPetStage } from './petstage';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
@@ -412,6 +413,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         setLook: (courier: string | undefined, look: Look) => t.show(`${courier ?? ''}|${lookKey(look)}`, lookOutfit(0, look, courier)),
         dispose: () => t.dispose(),
       };
+    },
+    /** The evening at home: one live pet on the canvas given, in its usual coat and the courier's collar; react() to care. */
+    petStage(canvas: HTMLCanvasElement, kind: PetKind, courier: string, slot = 0) {
+      const variants = getPetDef(kind).variants ?? [];
+      const coat = variants.length ? variants[hashStr(`${courier}|0|${slot}|${kind}`) % variants.length]!.colors : {};
+      return createPetStage(canvas, kit, kind, coat, courierDefs.find((d) => d.id === courier)?.color);
     },
     /** M21: every parcel as a strip of eight turning views (data URLs by parcel id) for the Album, rendered on first use. */
     parcelShots(): Record<string, string> {

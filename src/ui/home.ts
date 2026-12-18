@@ -16,6 +16,13 @@ const on = (root: HTMLElement, sel: string, f: () => void) => root.querySelector
 const costLine = (cost: Readonly<Record<string, number>>, home: HomeState) =>
   Object.entries(cost).map(([k, n]) => { const m = getMaterial(k)!; const have = home.mats[k] ?? 0; return `<span class="hm-cost${have >= n ? '' : ' short'}">${m.icon}${n}${have < n ? ` <small>(${have})</small>` : ''}</span>`; }).join(' ');
 
+/** A live pet on a canvas (render/petstage.ts), set by main.ts once the renderer is up. */
+export interface PetStageUi { react(mood: 'feed' | 'brush' | 'play'): void; dispose(): void }
+let petStageFactory: ((canvas: HTMLCanvasElement, kind: PetKind, courier: string, slot: number) => PetStageUi) | null = null;
+export function setPetStage(f: typeof petStageFactory): void { petStageFactory = f; }
+/** How a pet answers each care action (an emote floats up over it). */
+const EMOTE: Record<string, string[]> = { feed: ['😋', '♥'], brush: ['😌', '✨'], play: ['😄', '♥'] };
+
 export interface HomeOptions {
   home: HomeState;
   /** Identifies tonight (a new one refills the evening points). */
@@ -23,7 +30,7 @@ export interface HomeOptions {
   courier: string;
   /** Snacks in the pockets (cooking adds to it). */
   snacks: string[];
-  /** Pet kinds you own. */
+  /** The pets walking with the courier this round (kinds, in slot order). */
   pets: readonly string[];
   /** Something changed: save. */
   onChange: () => void;
@@ -41,7 +48,30 @@ export function showHome(o: HomeOptions): { close: () => void } {
   let tab: Tab = 'room';
   let picking: string | null = null;
   let note = '';
+  let caredTonight = false;
   const done = (a: Action) => { note = a.note; o.onChange(); render(); };
+  // One live pet per card, kept across redraws (each redraw puts the same canvas back).
+  const stages = o.pets.map((kind, slot) => {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hm-pet-canvas';
+    canvas.id = `pet-live-${slot}`;
+    let stage: PetStageUi | null = null;
+    try { stage = petStageFactory?.(canvas, kind as PetKind, o.courier, slot) ?? null; } catch { stage = null; }
+    return { kind, canvas, stage };
+  });
+  const emote = (slot: number, care: string) => {
+    const box = root.querySelector<HTMLElement>(`#pet-stage-${slot}`);
+    if (!box) return;
+    for (const [i, e] of (EMOTE[care] ?? ['♥']).entries()) {
+      const el = document.createElement('span');
+      el.className = 'hm-emote';
+      el.textContent = e;
+      el.style.left = `${42 + i * 14}%`;
+      el.style.animationDelay = `${i * 0.18}s`;
+      box.appendChild(el);
+      window.setTimeout(() => el.remove(), 1700);
+    }
+  };
 
   const slotHtml = (id: string) => {
     const s = SLOTS.find((x) => x.id === id)!;
@@ -74,24 +104,27 @@ export function showHome(o: HomeOptions): { close: () => void } {
       <button class="btn tiny" id="cook-${k.id}" ${ok ? '' : 'disabled'}>${full ? 'Pockets full' : 'Cook · 1 🌙'}</button></div>`;
   }).join('')}</div><p class="muted">Pockets: ${o.snacks.length} / ${POCKETS}. Gifts from the people you deliver to, and things you find, become tomorrow's snacks.</p>`;
   const petsPane = () => !o.pets.length
-    ? '<p class="muted">You have no pet yet. A pet from the post office shop will keep you company, and its bond grows here.</p>'
-    : `<div class="hm-pets">${o.pets.map((k) => {
+    ? '<p class="muted hm-nopet">No pet walks with you this round. Buy one in the post office shop and it will be waiting here tonight.</p>'
+    : `<div class="hm-pets">${o.pets.map((k, slot) => {
       const d = getPetDef(k as PetKind);
       const pts = h.bonds[k] ?? 0, lv = bondOf(h, k);
       const bonus = (HOME.bond.courierBonus as Record<string, number>)[o.courier];
-      return `<div class="hm-card pet"><b>${esc(d.name)}</b><div class="hm-bond">${'♥'.repeat(lv)}${'♡'.repeat(HOME.bond.maxLevel - lv)}</div>
+      const full = pts >= HOME.bond.maxLevel * HOME.bond.perLevel;
+      return `<div class="hm-card pet"><div class="hm-pet-stage" id="pet-stage-${slot}">${stages[slot]?.stage ? '' : `<div class="hm-big">🐾</div>`}</div><b>${esc(d.name)}</b><div class="hm-bond">${'♥'.repeat(lv)}${'♡'.repeat(HOME.bond.maxLevel - lv)}</div>
         <div class="muted">${lv ? `Walks ${Math.round(lv * HOME.bond.speedPerLevel * 100)}% faster.` : 'A first bond is three cares away.'}${bonus ? ' Wilma bonds twice as fast.' : ''}</div>
         <div class="hm-bar"><i style="width:${Math.min(100, (pts / (HOME.bond.maxLevel * HOME.bond.perLevel)) * 100)}%"></i></div>
-        <div>${CARE.map((c) => `<button class="btn tiny" id="care-${k}-${c.id}" title="${esc(c.blurb)}" ${h.points > 0 && pts < HOME.bond.maxLevel * HOME.bond.perLevel ? '' : 'disabled'}>${c.icon} ${c.name}</button>`).join(' ')}</div></div>`;
+        <div>${full ? '<span class="muted">The best of friends.</span>' : CARE.map((c) => `<button class="btn tiny" id="care-${slot}-${c.id}" title="${esc(c.blurb)}" ${h.points > 0 ? '' : 'disabled'}>${c.icon} ${c.name}</button>`).join(' ')}</div></div>`;
     }).join('')}</div>`;
 
   const render = () => {
     const bag = MATERIALS.filter((m) => h.mats[m.id]).map((m) => `<span class="chip" title="${esc(m.name)}">${m.icon} ${h.mats[m.id]}</span>`).join('') || '<span class="muted">Nothing gathered yet: keep an eye out for shiny things on your route, and tip-top deliveries sometimes earn a gift.</span>';
-    const tabs: [Tab, string][] = [['room', '🏠 Room'], ['bench', '🔨 Workbench'], ['kitchen', '🍳 Kitchen'], ['pets', '🐾 Pets']];
+    // A pet waiting for a cuddle (pets with you, points left, a bond still to grow) puts a dot on its tab: play testers forgot them.
+    const petWaits = !caredTonight && h.points > 0 && o.pets.some((k) => (h.bonds[k] ?? 0) < HOME.bond.maxLevel * HOME.bond.perLevel);
+    const tabs: [Tab, string][] = [['room', '🏠 Room'], ['bench', '🔨 Workbench'], ['kitchen', '🍳 Kitchen'], ['pets', `🐾 Pets${petWaits ? ' <i class="hm-dot" title="Your pet would love some attention"></i>' : ''}`]];
     root.innerHTML = `<div class="card wide home-card">
       <div class="shop-head"><h2>Home</h2><div class="shop-pills"><span class="pill" id="home-points" title="Evening points: cooking, making and pet care cost one each">🌙 ${'●'.repeat(h.points)}${'○'.repeat(Math.max(0, pointsFor(h) - h.points))}</span><span class="pill muted">${bagCount(h)} in the bag</span></div></div>
       <div class="hm-bag" id="home-bag">${bag}</div>
-      <div class="shop-tabs hm-tabs" role="tablist">${tabs.map(([t, l]) => `<button class="btn small${tab === t ? ' on' : ''}" id="tab-${t}" role="tab" aria-selected="${tab === t}">${l}</button>`).join('')}</div>
+      <div class="shop-tabs hm-tabs" role="tablist" data-pad-tabs>${tabs.map(([t, l]) => `<button class="btn small${tab === t ? ' on' : ''}" id="tab-${t}" role="tab" aria-selected="${tab === t}">${l}</button>`).join('')}</div>
       <div class="hm-pane">${tab === 'room' ? roomPane() : tab === 'bench' ? benchPane() : tab === 'kitchen' ? kitchenPane() : petsPane()}</div>
       <p class="hm-note" id="home-note">${esc(note)}</p>
       <div class="sticky-foot"><button class="btn" id="home-done">Back to the post office ▸</button></div>
@@ -105,8 +138,16 @@ export function showHome(o: HomeOptions): { close: () => void } {
     }
     for (const f of FURNITURE) on(root, `#craft-${f.id}`, () => done(craft(h, f.id)));
     for (const k of KITCHEN) on(root, `#cook-${k.id}`, () => done(cook(h, k.id, o.snacks, POCKETS)));
-    for (const k of o.pets) for (const c of CARE) on(root, `#care-${k}-${c.id}`, () => done(care(h, k, c.id, o.courier)));
+    if (tab === 'pets') {
+      stages.forEach((st, slot) => { if (st.stage) root.querySelector(`#pet-stage-${slot}`)?.prepend(st.canvas); });
+      o.pets.forEach((k, slot) => { for (const c of CARE) on(root, `#care-${slot}-${c.id}`, () => {
+        const a = care(h, k, c.id, o.courier);
+        if (a.ok) caredTonight = true;
+        done(a);
+        if (a.ok) { stages[slot]?.stage?.react(c.id as 'feed' | 'brush' | 'play'); emote(slot, c.id); }
+      }); });
+    }
   };
   render();
-  return { close: () => leave(root) };
+  return { close: () => { for (const st of stages) st.stage?.dispose(); leave(root); } };
 }

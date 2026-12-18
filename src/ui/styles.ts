@@ -785,7 +785,7 @@ body.touch .tut-legend { font-size:10.5px; gap:2px; } body.touch .tut-dot { font
 @media (max-width:560px) and (orientation:portrait) { .tut-wrap { flex-direction:column; } .tut-wrap .tut-screen { flex:none; width:100%; } }
 
 /* The evening at home (prototype) */
-#home .home-card { max-width:min(980px, 96vw); width:min(980px, 96vw); text-align:left; max-height:94vh; overflow:auto; }
+#home { padding:0 !important; } #home .home-card { box-sizing:border-box; max-width:none; width:100vw; height:100vh; height:100dvh; max-height:none; margin:0; border-radius:0; text-align:left; overflow:auto; padding:14px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
 .home-chip { background:#7a8f6a; } .tmr-chip.home-chip { margin-right:6px; }
 .hm-bag { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; margin:6px 0 10px; min-height:30px; }
 .hm-tabs { display:flex !important; justify-content:center; gap:6px; flex-wrap:wrap; } .hm-tabs .btn.on { background:var(--accent-ink); }
@@ -801,9 +801,16 @@ body.touch .tut-legend { font-size:10.5px; gap:2px; } body.touch .tut-dot { font
 .hm-big { font-size:40px; line-height:1.1; } .hm-cost { display:inline-block; margin:0 3px; font-weight:700; } .hm-cost.short { color:var(--bad); } .hm-cost small { font-weight:400; }
 .hm-pets { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px; }
 .hm-bond { color:var(--hot); font-size:22px; letter-spacing:2px; } .hm-bar { width:100%; height:8px; background:rgba(51,65,92,.15); border-radius:6px; overflow:hidden; } .hm-bar i { display:block; height:100%; background:var(--hot); }
+.hm-pet-stage { position:relative; width:100%; height:170px; border-radius:12px; background:radial-gradient(ellipse at 50% 80%, #f3e3c8, #e8d3b0 70%); overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.hm-pet-canvas { width:100%; height:100%; display:block; }
+.hm-emote { position:absolute; bottom:40%; font-size:28px; pointer-events:none; animation:hm-emote 1.5s ease-out forwards; opacity:0; }
+@keyframes hm-emote { 0% { transform:translateY(10px) scale(.6); opacity:0; } 20% { opacity:1; transform:translateY(0) scale(1.15); } 100% { transform:translateY(-70px) scale(1); opacity:0; } }
+body.reduce-motion .hm-emote { animation-duration:.01s; opacity:1; }
+.hm-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--hot); vertical-align:top; margin-left:2px; box-shadow:0 0 0 2px #fff; }
+.hm-nopet { text-align:center; padding:30px 10px; }
 .hm-note { text-align:center; min-height:22px; color:var(--good); font-weight:700; }
 @media (max-width:720px) and (min-height:521px) { .hm-wall, .hm-floor { grid-template-columns:repeat(2, 1fr); } .hm-wall { margin-bottom:24px; } }
-@media (max-height:520px) { .hm-room { padding:8px; } .hm-wall { margin-bottom:12px; gap:6px; } .hm-floor { gap:6px; } .hm-slot { min-height:46px; } .hm-slot .hm-ico { font-size:22px; } .hm-empty, .hm-name { font-size:11px; } }
+@media (max-height:520px) { .hm-pet-stage { height:120px; } .hm-room { padding:8px; } .hm-wall { margin-bottom:12px; gap:6px; } .hm-floor { gap:6px; } .hm-slot { min-height:46px; } .hm-slot .hm-ico { font-size:22px; } .hm-empty, .hm-name { font-size:11px; } }
 /* Phones: the subclass offer is two wide cards (the blurb and terms are long) and a narrow "Not now"; they scroll if the screen is short. */
 body.touch #draft:has(.stamp.subclass) { top:calc(60px + var(--st)); align-items:flex-start; max-width:calc(100vw - 12px - var(--sl) - var(--sr)); }
 body.touch #draft:has(.stamp.subclass) .stamp:not(.subclass) { width:104px; font-size:11px; }

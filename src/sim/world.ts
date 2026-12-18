@@ -23,7 +23,7 @@ import { createPlayer, MOVEMENT, updatePlayer, type PlayerState } from './player
 import { mulberry32 } from './rng';
 import { hashSeed, stampDefs } from './stamps';
 import { inFreePool, landPick, resolvePick } from './free';
-import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
+import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryDayScale, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
 import { CHALLENGE_DISTANCE, CHALLENGE_HEIGHT, getHappening, getSnack, letterSpots, POCKETS, SHIFT, type HappeningId, type PlannedHappening } from './surprises';
@@ -2764,14 +2764,14 @@ function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | '
   const early = rare === 'courier' && p.courier ? nextLocked(p.courier, p.heartStamps) : undefined;
   const own = (early ? roundPool(p.courier!, [...p.heartStamps, early], p.perks) : pool).filter((d) => d.courier === p.courier && d.rarity !== 'common');
   const offers = p.courier
-    ? drawStamps(mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x70d)), rare === 'courier' && own.length ? own : allRare && rares.length ? rares : pool, 3)
+    ? drawStamps(mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x70d)), rare === 'courier' && own.length ? own : allRare && rares.length ? rares : pool, 3, 1, legendaryDayScale(s.plan.round?.day))
     : personalOffers(s.plan.seed, round, p.id, [...p.stamps, ...s.shared], p.rank, p.heartStamps);
   if (!offers.length) return;
   // A gold seal's offer (M19b) holds a legendary now and then, once they are open.
   if (rare === true && p.courier) {
     const r = mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x1e6));
     const legends = legendaryPool(p.heartStamps, p.perks, p.courier).filter((d) => !p.stamps.includes(d.id));
-    if (legends.length && r() < LEGENDARY_CHANCE) offers[0] = legends[Math.floor(r() * legends.length)]!.id;
+    if (legends.length && r() < LEGENDARY_CHANCE * legendaryDayScale(s.plan.round?.day)) offers[0] = legends[Math.floor(r() * legends.length)]!.id;
   }
   p.drafts.push({ round, offers });
   s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round, offers });
