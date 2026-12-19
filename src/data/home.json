@@ -14,6 +14,8 @@
   "findsPerDay": 8,
   "giftChance": 0.35,
   "souvenirs": { "count": [2, 3], "win": 2 },
+  "_fetch": "M28: what each pet may wish to be brought home (one pet's wish a night, known in the morning). A wished find is always on that day; a wished gift is what that day's gift-givers give.",
+  "fetch": { "cat": ["fish", "wool"], "corgi": ["driftwood", "berries"], "pelican": ["shell", "fish"], "goat": ["flower", "berries"], "seal": ["sea_glass", "shell"] },
   "points": { "base": 3, "perPieces": [4, 7] },
   "slots": [
     { "id": "floor1", "kind": "floor", "label": "Floor, left", "at": [-1.7, 0, -0.9], "face": 0.3 },
@@ -52,7 +54,7 @@
   "bond": {
     "_comment": "M27 step 5, the long bond: bond points needed for each of the 10 levels (each a little dearer). Only the first care of each kind per evening counts; the pet's nightly wish gives `wishBonus` more; the first visit each evening the pets greet you at the door (`greet`, free). The walking speed bonus is small and stops growing at `speedCap`. `unlocks` are what each level brings (`key` is what the game checks).",
     "levels": [3, 6, 10, 14, 19, 24, 30, 36, 43, 50],
-    "speedPerLevel": 0.03, "speedCap": 5, "wishBonus": 2, "greet": 1,
+    "speedPerLevel": 0.03, "speedCap": 5, "wishBonus": 2, "fetchBonus": 4, "greet": 1,
     "courierBonus": { "wilma": 2 },
     "unlocks": [
       { "level": 1, "key": "speed", "text": "Walks a little faster with you (up to 15% at ♥5)." },

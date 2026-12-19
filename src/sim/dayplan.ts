@@ -197,6 +197,8 @@ export interface DayPlan {
   finds?: PlannedFind[];
   /** M27 step 6: today's known gift-givers (npc ids; with finds only): a 2-star delivery to them always gives a gift. */
   giftGivers?: string[];
+  /** M28: tonight's pet fetch wish (a material id; with finds only): a wished find is on the day, a wished gift is what the gift-givers give. */
+  fetch?: string;
   /** Round days (M17b): today's happenings and the gold seal, if any (it arrives at `at`, a fraction of the day). */
   surprises?: { happenings: PlannedHappening[]; shift?: PlannedHappening; seal?: { at: number; parcel: PlannedParcel }; challenge?: { at: number; parcel: PlannedParcel }; black?: { at: number; parcel: PlannedParcel } };
 }
@@ -210,6 +212,8 @@ export const MAIL = { firstAfter: 25, gapMin: 18, gapMax: 36, lastFraction: 0.93
 export interface PlanOptions {
   /** The evening at home: scatter route finds today, and the pets' bond levels (pet kind to level). */
   finds?: boolean; bonds?: Readonly<Record<string, number>>;
+  /** M28: tonight's pet fetch wish (a material id), when there is one. */
+  fetch?: string;
   seed: number; players: number; dayNumber?: number; restored?: readonly string[];
   lateMail?: readonly { defId: string; recipientId: string }[];
   /** Player ids with a rank test today. */
@@ -459,7 +463,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     ...(surprises ? { surprises } : {}),
     ...(favour ? { favour } : {}),
     ...(o.trophies?.length ? { trophies: o.trophies.map((t) => ({ ...t })) } : {}),
-    ...(o.finds ? { finds: planFinds(o.seed, spots), giftGivers: pickGiftGivers(o.seed, [...parcels, ...stream.slice(0, 12)].map((q) => q.recipientId)) } : {}),
+    ...(o.finds ? { finds: planFinds(o.seed, spots, undefined, o.fetch), ...(o.fetch ? { fetch: o.fetch } : {}), giftGivers: pickGiftGivers(o.seed, [...parcels, ...stream.slice(0, 12)].map((q) => q.recipientId)) } : {}),
   };
 }
 

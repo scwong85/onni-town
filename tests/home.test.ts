@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { planDay } from '../src/sim/dayplan';
 import { initPhysics, CAPSULE_CENTER_Y } from '../src/sim/physics';
 import { createWorld, teleportPlayer } from '../src/sim/world';
-import { pickGiftGivers, pinnedProject, stillNeeds, addMaterials, beginEvening, BOND_LEVELS, bondHas, bondLevel, bondOf, bondProgress, bondSpeed, canPay, care, CARE, caredTonight, cook, craft, emptyHome, FURNITURE, giftFor, HOME, KITCHEN, MATERIALS, MAX_BOND, MAX_LEVEL, nextUnlock, piecesPlaced, place, planFinds, pointsFor, rescaleBond, souvenirs, spare, clear, wishOf } from '../src/sim/home';
+import { careWish, fetchTonight, fetchWish, give, pickGiftGivers, pinnedProject, stillNeeds, addMaterials, beginEvening, BOND_LEVELS, bondHas, bondLevel, bondOf, bondProgress, bondSpeed, canPay, care, CARE, caredTonight, cook, craft, emptyHome, FURNITURE, giftFor, HOME, KITCHEN, MATERIALS, MAX_BOND, MAX_LEVEL, nextUnlock, piecesPlaced, place, planFinds, pointsFor, rescaleBond, souvenirs, spare, clear, wishOf } from '../src/sim/home';
 import { finishRound } from '../src/save/save';
 import { newRun, ROUND, roundPlanOptions } from '../src/sim/round';
 import { HostSession } from '../src/net/host';
@@ -10,6 +10,7 @@ import { level } from '../src/sim/level';
 import { freshSave } from '../src/save/types';
 import { migrate, sanitizeHome } from '../src/save/migrate';
 import { tickAs } from './bots';
+import { questDefs } from '../src/sim/quests';
 
 beforeAll(async () => { await initPhysics(); });
 
@@ -294,5 +295,62 @@ describe('M27 step 6: pinned projects and gift-givers', () => {
     expect(sanitizeHome({ ...emptyHome(), pinned: f.id }).pinned).toBe(f.id);
     expect(sanitizeHome({ ...emptyHome(), pinned: 'nope' }).pinned).toBe('');
     expect(sanitizeHome({ ...emptyHome(), pinned: 7 }).pinned).toBe('');
+  });
+});
+
+describe('M28: fetch wishes and favour materials', () => {
+  const pets = ['cat', 'corgi', 'goat'];
+  it('one pet a night wishes for a thing from its list, the same in the morning and the evening', () => {
+    const seen = new Set<string>();
+    for (let day = 1; day <= 40; day++) {
+      const w = fetchWish(day, pets)!;
+      expect(pets).toContain(w.pet);
+      expect((HOME.fetch as unknown as Record<string, string[]>)[w.pet]).toContain(w.mat);
+      expect(fetchWish(day, pets)).toEqual(w);
+      const h = { ...emptyHome(), evening: `free:${day}` };
+      expect(fetchTonight(h, pets)).toEqual(w);
+      if (MATERIALS.find((m) => m.id === w.mat)!.kind === 'find') expect(w.where).not.toBe('');
+      seen.add(w.pet);
+    }
+    expect(seen.size).toBeGreaterThan(1);
+    expect(fetchWish(3, [])).toBeNull();
+    expect(fetchTonight({ ...emptyHome(), evening: '' }, pets)).toBeNull(); // the title screen
+  });
+
+  it('a wished find is always on the day; a wished gift is what a gift-giver gives', () => {
+    for (const mat of ['wool', 'shell', 'flower', 'sea_glass', 'driftwood']) for (let seed = 1; seed <= 8; seed++) {
+      const p = planDay({ seed, players: 1, dayNumber: 3, finds: true, fetch: mat });
+      expect(p.fetch).toBe(mat);
+      expect(p.finds!.some((f) => f.kind === mat), `${mat} on seed ${seed}`).toBe(true);
+    }
+    for (let uid = 0; uid < 10; uid++) expect(giftFor(9, uid, 2, true, 'fish')).toBe('fish');
+    expect(giftFor(9, 0, 1, true, 'fish')).toBeNull();
+  });
+
+  it('giving the wished thing uses it, pays the big bonus once, costs no evening point; that pet has no care wish', () => {
+    let day = 1;
+    while (fetchWish(day, pets)!.pet !== 'cat') day++;
+    const w = fetchWish(day, pets)!;
+    const h = { ...emptyHome(), evening: `free:${day}`, points: 0 };
+    expect(careWish(h, 'cat', pets)).toBe('');
+    expect(careWish(h, 'corgi', pets)).not.toBe('');
+    expect(give(h, 'cat', pets, 'ronja').ok).toBe(false); // nothing in the bag yet
+    h.mats[w.mat] = 2;
+    expect(give(h, 'corgi', pets, 'ronja').ok).toBe(false); // not the corgi's wish
+    const a = give(h, 'cat', pets, 'ronja');
+    expect(a.ok).toBe(true);
+    expect(a.note).toContain('wished');
+    expect(h.bonds.cat).toBe(HOME.bond.fetchBonus);
+    expect(h.mats[w.mat]).toBe(1);
+    expect(give(h, 'cat', pets, 'ronja').ok).toBe(false); // once a night
+    expect(h.bonds.cat).toBe(HOME.bond.fetchBonus);
+    expect(h.points).toBe(0);
+  });
+
+  it('every favour material is a real material', () => {
+    const ids = new Set(MATERIALS.map((m) => m.id));
+    for (const q of questDefs) for (const m of q.reward.mats ?? []) expect(ids.has(m), `${q.id}: ${m}`).toBe(true);
+    expect(questDefs.filter((q) => q.reward.mats?.length).length).toBeGreaterThanOrEqual(10);
+    for (const list of Object.values(HOME.fetch as unknown as Record<string, unknown>)) if (Array.isArray(list)) for (const m of list) expect(ids.has(m)).toBe(true);
   });
 });

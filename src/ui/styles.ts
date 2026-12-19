@@ -157,6 +157,8 @@ body.reduce-motion #handoff .stamp { animation:none; } body.reduce-motion #hando
 /* ---- quests (M14): the log, and the button that opens it */
 #quest-btn { right:58px; bottom:12px; width:38px; height:38px; border-radius:50%; padding:0; font-size:19px; z-index:31; display:none; pointer-events:auto; }
 body.touch #quest-btn { right:auto; left:calc(58px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); }
+#map-btn { position:fixed; left:calc(104px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); width:38px; height:38px; border-radius:50%; padding:0; z-index:31; display:flex; align-items:center; justify-content:center; pointer-events:auto; }
+#map-btn .ic { width:22px; height:22px; }
 #questlog { left:16px; top:150px; width:min(380px,42vw); max-height:calc(100vh - 230px); overflow:auto; background:var(--card); border-radius:16px; padding:14px 18px; box-shadow:0 6px 24px rgba(51,65,92,.25); z-index:17; display:none; pointer-events:auto; }
 #questlog .head { display:flex; justify-content:space-between; align-items:center; font-size:18px; margin-bottom:6px; }
 #questlog .quest { background:#f5efe6; border-radius:10px; padding:6px 10px; margin:6px 0; font-size:14px; } #questlog .quest.done { background:#e6f2e8; }
@@ -686,7 +688,7 @@ body.touch #settings-panel .tab { min-height:40px; padding:8px 12px; }
   #settings-panel { padding:12px 16px 14px; max-height:94vh; } #settings-panel .set-head b { font-size:20px; }
 }
 /* On a touch screen the gear sits bottom left, over the menus' own buttons; a full-screen menu has its own way back. */
-body.touch:has(> .screen.full:not(#briefing)) #settings-btn, body.touch:has(> .screen.full:not(#briefing)) #quest-btn { display:none; }
+body.touch:has(> .screen.full:not(#briefing)) #settings-btn, body.touch:has(> .screen.full:not(#briefing)) #quest-btn, body.touch:has(> .screen.full:not(#briefing)) #map-btn { display:none !important; }
 /* A short landscape phone: the strip runs along the top, the courier and Start on the left, the rest scrolls. */
 @media (max-height: 520px) {
   .nr-main { grid-template-columns:minmax(150px, 25%) minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr) auto; grid-template-areas:"strip strip" "stage right" "go right"; gap:6px 10px; }
@@ -814,7 +816,10 @@ body.reduce-motion .hm-emote { animation-duration:.01s; opacity:1; }
 .hm-nopet { text-align:center; padding:30px 10px; }
 .hm-card.pinned { box-shadow:0 0 0 3px var(--hot), 0 2px 8px rgba(51,65,92,.12); }
 .pin-btn { min-width:0; padding:2px 8px; opacity:.6; } .pin-btn.on { opacity:1; background:var(--hot); color:#fff; }
-#pin-chip { position:fixed; left:12px; top:calc(env(safe-area-inset-top) + 64px); z-index:5; background:rgba(255,250,242,.92); color:#33415c; border-radius:12px; padding:6px 10px; font-size:14px; box-shadow:0 2px 8px rgba(51,65,92,.18); pointer-events:none; max-width:46vw; }
+#pin-chip { position:fixed; left:12px; top:calc(env(safe-area-inset-top) + 64px); z-index:5; background:rgba(255,250,242,.92); color:#33415c; border-radius:12px; padding:6px 10px; font-size:14px; box-shadow:0 2px 8px rgba(51,65,92,.18); pointer-events:auto; cursor:pointer; max-width:46vw; }
+#pin-chip.flash { animation:chipFlash 1.1s ease-out; } @keyframes chipFlash { 0% { transform:scale(1.12); box-shadow:0 0 0 4px var(--hot); } 100% { transform:none; } }
+#pin-chip > div + div { margin-top:2px; }
+#pin-chip { max-width:min(46vw, calc(50vw - 120px)); } body.touch #pin-chip { font-size:12.5px; padding:5px 8px; } #pin-chip .muted { opacity:.75; }
 #pin-chip .ok { color:#4f8a3a; } #pin-chip span { white-space:nowrap; margin-left:4px; }
 .hm-wish { font-size:14px; } .hm-next { font-size:13px; font-style:italic; } .hm-card .btn.wish { box-shadow:0 0 0 2px var(--hot); }
 .hm-3d .hm-bond { font-size:15px; letter-spacing:1px; }

@@ -82,6 +82,8 @@ const noRoomNote = (id: string, p: { free?: { owned: readonly string[]; equipped
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
 export class Hud {
+  /** M28: says what a gathered material is for tonight ('' for nothing in particular); set by the game. */
+  gatherNote: ((kind: string) => string) | null = null;
   /** Onboarding: ask for a one-time tip (main shows it the first time only). */
   onTip: ((id: string, vars?: Record<string, string>) => void) | null = null;
   /** M23c: the local courier is a Tower (the sway line says which way to steer). */
@@ -298,7 +300,9 @@ export class Hud {
     else if (e.type === 'coins' && e.playerId === localId && e.why === 'treasure') this.toast(`💰 Buried treasure! <span class="muted">+${e.coins} 🪙</span>`, 2600);
     else if (e.type === 'gather' && e.playerId === localId) {
       const m = getMaterial(e.kind);
-      if (m) this.toast(e.why === 'gift' ? `${m.icon} <b>${getNpcDef(e.from ?? '').name}</b> gave you ${m.name.toLowerCase()}! <span class="muted">for tonight</span>` : `${m.icon} Found <b>${m.name.toLowerCase()}</b> <span class="muted">for tonight</span>`, 2200);
+      // M28: what it is for tonight (a pet's wish, the pinned project), if anything.
+      const why = this.gatherNote?.(e.kind) || 'for tonight';
+      if (m) this.toast(e.why === 'gift' ? `${m.icon} <b>${getNpcDef(e.from ?? '').name}</b> gave you ${m.name.toLowerCase()}! <span class="muted">${why}</span>` : `${m.icon} Found <b>${m.name.toLowerCase()}</b> <span class="muted">${why}</span>`, why === 'for tonight' ? 2200 : 3200);
     }
     else if (e.type === 'snack' && e.playerId === localId) { const d = getSnack(e.snack); if (d) this.toast(`${d.icon} <b>${d.name}</b> <span class="muted">${d.blurb}</span>`, 2400); }
     else if (e.type === 'draft' && e.playerId === localId && e.offers.every((id) => getStampDef(id).rarity === 'rare')) this.toast('✨ A rare Stamp offer!', 2200);

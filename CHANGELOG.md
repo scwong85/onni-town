@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-19 — M28: the day pulls toward the evening
+
+After play test 2 (Home is opened every evening, but finds were only picked up by chance, the pin chip went unnoticed, and a phone had no map). Plan: `docs/plans/M28-the-day-pulls.md`.
+- **A map on phones:** a 🗺 button beside the quest log and settings, and a tap on the today chip, open the map (with its ✦ finds and 🎁 gift-givers).
+- **The today chip:** tonight's pet wish and the pinned project, at the top left; it flashes, and the pick-up toast says so, when something you gather counts ("🐾 for your cat's wish!", "📌 1 more for the cosy armchair (2/3)"). After a craft, the bench suggests the next piece to pin.
+- **Fetch wishes:** each free-play day one pet wishes for a thing from the day (`home.json` `fetch`), named on the morning card with where it turns up. A wished find is always on the day; a wished gift is what the gift-givers give. At home, **Give** uses it for 4 ♥ (no evening point). That pet has no care wish that night.
+- **Favours give materials:** twelve favours and gathering jobs carry `reward.mats` (honey, smoked fish, driftwood, jam …), given on free-play days only.
+- **Less chore:** once a pet's wish is granted, its cares shrink to one Cuddle.
+- **Fix:** cooking a pinned recipe now unpins it, as crafting did.
+- Tests: fetch wishes (one a night, the same morning and evening, from the pet's list), the wished find always on the day, the wished gift, Give (once, uses the item, no point), favour materials on a free-play day and not otherwise; e2e for the phone Map button, the morning's fetch wish, the chip, Give and the Cuddle.
+
 ## 2026-12-19 — M27 step 6: the day feeds the evening
 
 - **Pin a project:** a 📌 button on each Workbench and Kitchen card pins it (the card glows). On free-play days a chip on the HUD shows what it still needs, counting the bag and today's finds and gifts, and says when it is ready; the finds it needs glow on the map. Crafting or cooking it unpins it. The pin is saved (part of save v23).

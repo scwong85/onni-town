@@ -1,6 +1,6 @@
 # M28: The day pulls toward the evening
 
-Status: plan for review. Nothing here is built. Written 2026-12-19 after play test 2 of the evening loop (M27).
+Status: built 2026-12-19 (agreed as written). One fetch wish every night (the cat, if it is your only pet with a wish list, every night). Written 2026-12-19 after play test 2 of the evening loop (M27).
 
 ## What the play test showed
 
