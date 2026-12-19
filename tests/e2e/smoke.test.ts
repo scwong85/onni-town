@@ -786,6 +786,13 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.waitForSelector('#map', { state: 'visible' });
     await page.tap('#map');
     await page.waitForSelector('#map', { state: 'hidden' });
+    // Play test: the quest log button sat half off the bottom of the screen (a button's own position beat .ui's fixed).
+    const row = await page.evaluate(() => ['quest-btn', 'map-btn', 'settings-btn'].map((id) => document.getElementById(id)!.getBoundingClientRect().bottom));
+    expect(row[0]).toBeLessThanOrEqual(360);
+    expect(Math.abs(row[0]! - row[1]!)).toBeLessThan(1);
+    expect(Math.abs(row[0]! - row[2]!)).toBeLessThan(1);
+    await page.tap('#quest-btn');
+    await page.waitForSelector('#questlog', { state: 'visible' });
     expect(errors).toEqual([]);
     await phone.close();
   });

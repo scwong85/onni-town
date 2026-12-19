@@ -114,7 +114,7 @@ export class QuestLog {
 
   /** Show the button during a day; redraw the panel when what it shows has changed. */
   update(state: ViewState, localId: number, saved: { letters: readonly string[] }, visible: boolean): void {
-    this.button.style.display = visible ? 'block' : 'none';
+    this.button.style.display = visible ? 'flex' : 'none';
     if (!visible && this.open) this.toggle(false);
     if (!this.open) return;
     const active = state.quests.active[localId] ?? [];
