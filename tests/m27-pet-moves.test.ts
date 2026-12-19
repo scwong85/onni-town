@@ -33,14 +33,23 @@ describe('M27: pets find their way', () => {
   it('a goal already within reach behind a thin wall gives a one-step route, not a crash', () => {
     const wall = box([20, 1.5, 10], [12, 3, 0.2]);
     const lv = { ...level, boxes: [...level.boxes, wall] };
-    expect(petCanWalk(lv, { x: 20, z: 9.6 }, 0, { x: 20, z: 10.4 })).toBe(false);
-    expect(findPetPath(lv, { x: 20, z: 9.6 }, 0, { x: 20, z: 10.4 })).toEqual([{ x: 20, z: 10.4 }]);
+    // The start's grid point (20.13, 10.13) is already within reach of the goal: the search has nowhere to go.
+    expect(petCanWalk(lv, { x: 20.13, z: 9.75 }, 0, { x: 20.13, z: 10.4 })).toBe(false);
+    expect(findPetPath(lv, { x: 20.13, z: 9.75 }, 0, { x: 20.13, z: 10.4 })).toEqual([{ x: 20.13, z: 10.4 }]);
   });
 
   it('across the canal it plans a route over the Grand Bridge', () => {
     const route = findPetPath(level, { x: 20, z: -17 }, 0, { x: 20, z: -45 })!;
     expect(route).not.toBeNull();
     expect(route.some((p) => Math.abs(p.x + 9.25) < 3)).toBe(true);
+  });
+  it('play test: it finds the stairs up the Hill (Kaisu, Liisa and Pekka from the square)', () => {
+    for (const goal of [{ x: 38, z: -95.5 }, { x: 70, z: -18.7 }, { x: 84, z: -20.4 }]) {
+      const route = findPetPath(level, { x: 20, z: 5 }, 0, goal)!;
+      expect(route, `${goal.x},${goal.z}`).not.toBeNull();
+      const end = route[route.length - 1]!;
+      expect(Math.hypot(end.x - goal.x, end.z - goal.z)).toBeLessThan(1.3);
+    }
   });
 });
 
@@ -94,5 +103,34 @@ describe('M27: pets walk smoothly', () => {
     }
     expect(jumps).toBe(0);
     expect(flips).toBe(0);
+  });
+});
+
+describe('M27: pets out alone never stand stuck for long (play test)', () => {
+  const errand = async (to: string, sx: number, sz: number) => {
+    const w = await day();
+    teleportPlayer(w, 0, { x: sx, y: CAPSULE_CENTER_Y + 0.05, z: sz });
+    tickAs(w, 0);
+    const pet = w.state.pets[0]!;
+    pet.pos = { x: sx + 1, y: w.state.players[0]!.pos.y - CAPSULE_CENTER_Y, z: sz };
+    const q = w.state.parcels.find((p) => !p.delivered && p.holder === null)!;
+    q.recipientId = to; q.withSender = false; q.pet = true; q.petOf = 0; q.petSlot = pet.slot; q.pos = { ...pet.pos };
+    pet.errand = q.uid; pet.fetching = -1;
+    let t = 0, still = 0, worst = 0, last = { ...pet.pos };
+    while (!q.delivered && t < 60 * TICK_RATE) {
+      tickAs(w, 0);
+      if (++t % TICK_RATE) continue;
+      still = Math.hypot(pet.pos.x - last.x, pet.pos.z - last.z) < 0.5 ? still + 1 : 0;
+      worst = Math.max(worst, still);
+      last = { ...pet.pos };
+    }
+    return { delivered: q.delivered, worst };
+  };
+  it('up the stairs to Kaisu, and past the tide wall to Tove, it delivers with no long stall', async () => {
+    for (const [to, sx, sz] of [['kaisu_knit', 20, 5], ['kaisu_knit', 20, -45], ['tove_skier', 20, -45]] as const) {
+      const r = await errand(to, sx, sz);
+      expect(r.delivered, `${to} from ${sx},${sz}`).toBe(true);
+      expect(r.worst, `${to} from ${sx},${sz}`).toBeLessThanOrEqual(4);
+    }
   });
 });

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-19 — Play-test fixes: tap away, swipe away, pets on the stairs
+
+- **Tap empty screen** (phone and mouse) moves a chat on, picks the first reply when one is asked, and shuts the Dispatch board, the map, the quest log and the shop. The Stamp pick (the draft) never shuts that way. A mouse click while the pointer is locked is still a throw.
+- **Swipe away on phones:** the prompt, a note and a tutorial tip each go with a sideways flick; a swiped prompt stays away until it says something new.
+- **Pets find the Hill stairs:** the route search gives walls more room (0.45 m), measures a step from the floor it stands on, keeps off the very edge of a box, and looks harder for the goal, so pets reach Kaisu, Liisa and Pekka up the Hill.
+- **Pets no longer stand stuck by the tide wall:** a pet moves to its next corner early only when the way there is clear; sliding back and forth along a wall now counts; and a pet no nearer its goal by a metre in 8 s bounds there. A sweep of 40 townsfolk from 4 starts: 100/100 delivered (was 98, Kaisu missed twice), longest wait 3 s (was 145 s).
+- Tests: routes up the Hill stairs; errands to Kaisu and Tove with no long stall; a swiped note brings up the next; a phone e2e for tap-away and swipe-away.
+
 ## 2026-12-19 — M29 step 4: fragile, hot and cold as rules
 
 Both the designer and the tester ignored fragile and temperature as numbers, so each now takes one verb away while you carry it, like heavy's slow walk, pays more, and a Stamp gives the verb back (plan §11).
