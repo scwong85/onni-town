@@ -11,6 +11,8 @@ export interface SettingsState {
   sfx?: number; haptics?: boolean;
   /** Graphics PR 9: menus and HUD at 90 / 100 / 115 %, and delivery tints safe for colour-blind players. */
   uiScale?: number; colourSafe?: boolean;
+  /** M29: keep the secondary HUD bright while walking (it fades by default). */
+  hudAlways?: boolean;
 }
 export interface SettingsHandlers {
   onSeeThrough(on: boolean): void;
@@ -83,7 +85,8 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
       <div class="muted">Art style</div>
       ${styles.map((s) => `<label><input type="radio" name="style" value="${s.id}" ${st.style === s.id ? 'checked' : ''}> ${s.name} <span class="muted">${s.blurb}</span></label>`).join('')}`)}
       ${sec('access', `<label><input type="checkbox" data-k="motion" ${st.reduceMotion ? 'checked' : ''}> Reduce motion <span class="muted">(no hit-stop, camera punch-in, stamp slam or screen fades)</span></label>
-      <label><input type="checkbox" data-k="cbsafe" ${st.colourSafe ? 'checked' : ''}> Colour-blind-safe delivery colours <span class="muted">(and numbers on the arrows)</span></label>`)}
+      <label><input type="checkbox" data-k="cbsafe" ${st.colourSafe ? 'checked' : ''}> Colour-blind-safe delivery colours <span class="muted">(and numbers on the arrows)</span></label>
+      <label><input type="checkbox" data-k="hudalways" ${st.hudAlways ? 'checked' : ''}> Keep the HUD bright while walking <span class="muted">(coins, day info and the wish chip fade while you move)</span></label>`)}
       <button class="btn tiny secondary" id="settings-close" aria-label="Close settings" title="Close (Esc)" data-sound="back">✕</button>`;
   };
   const draw = () => {
@@ -101,6 +104,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
     const el = e.target as HTMLInputElement;
     if (el.dataset.k === 'see') setSee(el.checked);
     else if (el.dataset.k === 'motion') { st.reduceMotion = el.checked; h.onReduceMotion(el.checked); save(); }
+    else if (el.dataset.k === 'hudalways') { st.hudAlways = el.checked; document.body.classList.toggle('hud-always', el.checked); save(); }
     else if (el.name === 'style') setStyle(el.value);
     else if (el.dataset.k === 'vol') { st.volume = Number(el.value); h.onVolume(st.volume); save(); }
     else if (el.dataset.k === 'invx') { st.camInvertX = el.checked; save(); }
@@ -136,6 +140,7 @@ export function createSettings(styles: readonly StyleDef[], init: SettingsState,
   });
   h.onSeeThrough(st.seeThrough); h.onVolume(st.volume); h.onReduceMotion(st.reduceMotion); h.onSfx?.(st.sfx ?? 0.8); h.onHaptics?.(st.haptics !== false);
   h.onUiScale?.(st.uiScale ?? 1); h.onColourSafe?.(Boolean(st.colourSafe));
+  document.body.classList.toggle('hud-always', Boolean(st.hudAlways));
   return {
     state: st, panel,
     toggle: flip,

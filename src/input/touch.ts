@@ -108,7 +108,7 @@ export class TouchControls {
 
   private overUi(e: PointerEvent): boolean {
     const t = e.target as HTMLElement | null;
-    return Boolean(t && t !== document.body && t.closest('.screen, .card, #settings-panel, #settings-btn, #draft, .pad, button, input, a, #deliveries .row'));
+    return Boolean(t && t !== document.body && t.closest('.screen, .card, #settings-panel, #settings-btn, #draft, .pad, button, input, a, #deliveries .row, #pin-chip'));
   }
 
   private onDown(e: PointerEvent): void {

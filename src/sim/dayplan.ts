@@ -4,7 +4,7 @@ import icefair from '../data/icefair.json';
 import type { CrowdDay } from './crowd';
 import { pickFavour, type FavourAsk } from './favours';
 import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
-import { districtAt, regionAt, regionIce, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
+import { BRIDGE_WORKS, districtAt, regionAt, regionIce, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
 import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
@@ -28,7 +28,7 @@ export const EVENT_INFO: Record<DayEvent, { name: string; blurb: string }> = {
   none: { name: 'A quiet day', blurb: 'Nothing special going on.' },
   market: { name: 'Market festival', blurb: 'Stalls fill the square. Tips +50% all day.' },
   gulls: { name: 'Seagull raid', blurb: 'Parcels left lying around get carried off by gulls.' },
-  bridge: { name: 'Bridge repairs', blurb: 'The east bridge is closed. Throw, glide, or go round.' },
+  bridge: { name: 'Bridge repairs', blurb: 'The Grand Bridge into Old Town is closed. Go round, or throw over.' },
   lanterns: { name: 'Lantern night', blurb: 'Golden hour lasts twice as long.' },
   lantern_market: { name: 'Lantern Market', blurb: 'Crowds, stalls and a dragon parade; lantern strings catch gliders.' },
   ice_fair: { name: 'Ice Fair', blurb: 'Skaters circle the frozen canal; thin ice slows anyone carrying something heavy.' },
@@ -197,6 +197,8 @@ export interface DayPlan {
   finds?: PlannedFind[];
   /** M27 step 6: today's known gift-givers (npc ids; with finds only): a 2-star delivery to them always gives a gift. */
   giftGivers?: string[];
+  /** M28: tonight's pet fetch wish (a material id; with finds only): a wished find is on the day, a wished gift is what the gift-givers give. */
+  fetch?: string;
   /** Round days (M17b): today's happenings and the gold seal, if any (it arrives at `at`, a fraction of the day). */
   surprises?: { happenings: PlannedHappening[]; shift?: PlannedHappening; seal?: { at: number; parcel: PlannedParcel }; challenge?: { at: number; parcel: PlannedParcel }; black?: { at: number; parcel: PlannedParcel } };
 }
@@ -210,6 +212,8 @@ export const MAIL = { firstAfter: 25, gapMin: 18, gapMax: 36, lastFraction: 0.93
 export interface PlanOptions {
   /** The evening at home: scatter route finds today, and the pets' bond levels (pet kind to level). */
   finds?: boolean; bonds?: Readonly<Record<string, number>>;
+  /** M28: tonight's pet fetch wish (a material id), when there is one. */
+  fetch?: string;
   seed: number; players: number; dayNumber?: number; restored?: readonly string[];
   lateMail?: readonly { defId: string; recipientId: string }[];
   /** Player ids with a rank test today. */
@@ -459,7 +463,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     ...(surprises ? { surprises } : {}),
     ...(favour ? { favour } : {}),
     ...(o.trophies?.length ? { trophies: o.trophies.map((t) => ({ ...t })) } : {}),
-    ...(o.finds ? { finds: planFinds(o.seed, spots), giftGivers: pickGiftGivers(o.seed, [...parcels, ...stream.slice(0, 12)].map((q) => q.recipientId)) } : {}),
+    ...(o.finds ? { finds: planFinds(o.seed, spots, undefined, o.fetch), ...(o.fetch ? { fetch: o.fetch } : {}), giftGivers: pickGiftGivers(o.seed, [...parcels, ...stream.slice(0, 12)].map((q) => q.recipientId)) } : {}),
   };
 }
 
@@ -553,7 +557,7 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
     LANTERN_STALLS.forEach(([x, z, rot], i) => out.push({ pos: [x, 0.55, z], size: Math.abs(rot) % 180 === 90 ? [1.6, 1.1, 3.1] : [3.1, 1.1, 1.6], color: '#000000', hidden: true, breakable: `lmarket:${i}` }));
   }
   if (plan.event === 'bridge') {
-    BRIDGE_WORKS.forEach((z, i) => out.push({ pos: [42, 0.6, z], size: [6, 1.2, 0.3], color: '#000000', hidden: true, breakable: `bridge:${i}` }));
+    BRIDGE_WORKS.forEach((b, i) => out.push({ pos: [b.x, b.h / 2, b.z], size: [b.w, b.h, 0.4], color: '#000000', hidden: true, breakable: `bridge:${i}` }));
   }
   // The shop counters (M13): a stall each, solid like the market stalls. Not on round days (play test after M17a):
   // a round's shop is the one between days.
@@ -568,8 +572,7 @@ export const shopFront = (sh: { counter: readonly number[]; rot: number }): { x:
   const a = (sh.rot * Math.PI) / 180;
   return { x: sh.counter[0]! + Math.sin(a) * 1.6, y: sh.counter[1]!, z: sh.counter[2]! + Math.cos(a) * 1.6 };
 };
-/** The Bridge Works day's barriers across the east bridge (z), at x 42. Bruno can barge through them (M22). */
-export const BRIDGE_WORKS: readonly number[] = [-22.6, -35.4];
+export { BRIDGE_WORKS };
 export const MARKET_STALLS: readonly [number, number][] = [[-12, 35], [-6, 35], [6, 35], [12, 35], [-6, 21.5], [6, 21.5]];
 
 export const levelFor = (plan: BoxPlan, base: Level = baseLevel): Level => withBoxes(base, planBoxes(plan, base));

@@ -170,3 +170,11 @@ export const VOID_Y = -3;
 
 /** A level with extra colliders (the day's weather and event add some). */
 export const withBoxes = (base: Level, extra: readonly Box[]): Level => (extra.length ? { ...base, boxes: [...base.boxes, ...extra] } : base);
+
+/**
+ * The Bridge Works day's hoarding (M29): across the middle of the Grand Bridge, the one bridge from the harbour into Old
+ * Town (before M29 the barriers stood on the east footbridge, which was removed in December, so the day did nothing).
+ * Too tall to jump (a double jump tops out near 3 m); the way round by the canal's end still works, only slower.
+ * Bruno can barge through it (M22), and a throw can clear it.
+ */
+export const BRIDGE_WORKS: readonly { x: number; z: number; w: number; h: number }[] = [{ x: -9.25, z: -29, w: 7.8, h: 3.4 }];

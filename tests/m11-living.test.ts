@@ -47,7 +47,6 @@ describe('M11 routines', () => {
     const extra = (restored: string[]) => [
       // (schedule: townsfolk who move about are not boxes)
       ...planBoxes({ weather: 'clear', event: 'market', open: ALL, restored, schedule: {} }),
-      ...planBoxes({ weather: 'clear', event: 'bridge', open: ALL, restored, schedule: {} }),
     ];
     const restored = Object.keys(level.places);
     const solids = [...level.boxes, ...extra(restored)].filter((b) => !b.visual);

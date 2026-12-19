@@ -13,7 +13,9 @@ import { showAlbum } from './ui/album';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
-import { addMaterials, bondHas, bondLevels, emptyHome, getMaterial, pinnedProject, stillNeeds } from './sim/home';
+import { addMaterials, bondHas, bondLevels, emptyHome, fetchWish, getMaterial, pinnedProject, stillNeeds } from './sim/home';
+import { icon } from './ui/icons';
+import { districtLabel } from './ui/places';
 import { homeRoomInfo, setHomeRoom, setPetStage, showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
@@ -146,6 +148,8 @@ async function boot() {
       trophies: save.meta.trophies,
       // M27: free play has the evening at home: route finds and thank-you gifts, and the pets' bonds.
       finds: true, bonds: bondLevels(save.home, homePets(save)),
+      // M28: tonight's pet fetch wish: a wished find is always on the day.
+      ...(() => { const w = fetchWish(n, homePets(save)); return w ? { fetch: w.mat } : {}; })(),
     });
   };
   const forecastFor = (n: number) => {
@@ -241,6 +245,38 @@ async function boot() {
   const pinChip = document.createElement('div');
   pinChip.id = 'pin-chip'; pinChip.hidden = true;
   document.body.appendChild(pinChip);
+  // M28: phones get a Map button (no M key, no Back button there); the today chip opens the map too.
+  const mapBtn = document.createElement('button');
+  mapBtn.id = 'map-btn'; mapBtn.className = 'ui btn tiny'; mapBtn.innerHTML = icon('map'); mapBtn.title = 'Map'; mapBtn.style.display = 'none';
+  if (touch) document.body.appendChild(mapBtn);
+  mapBtn.addEventListener('click', () => map.toggle());
+  pinChip.addEventListener('click', () => map.toggle());
+  const petName = (kind: string) => (isPetKind(kind) ? getPetDef(kind).name.toLowerCase() : kind);
+  /** M28: what today gathers toward (host and solo only: the bag is the host's): tonight's pet wish and the pinned project. */
+  const today = (state: ViewState) => {
+    if (!host || !state.plan?.finds) return null;
+    const mine = host.world.state.bag.filter((b) => b.playerId === session.localId).map((b) => b.kind);
+    const fetch = fetchWish(dayNumber, homePets(save));
+    const pin = save.home.pinned ? pinnedProject(save.home.pinned) : undefined;
+    const have: Record<string, number> = { ...save.home.mats };
+    for (const k of mine) have[k] = (have[k] ?? 0) + 1;
+    const needs = pin ? stillNeeds(pin.id, have) : [];
+    if (!fetch && !pin) return null;
+    return { fetch, gotFetch: Boolean(fetch && mine.includes(fetch.mat)), pin, needs, mine };
+  };
+  const flashChip = () => { pinChip.classList.remove('flash'); void pinChip.offsetWidth; pinChip.classList.add('flash'); };
+  hud.gatherNote = (kind) => {
+    const t = session.started ? today(session.view(1).state) : null;
+    if (!t) return '';
+    if (t.fetch?.mat === kind && t.mine.filter((k) => k === kind).length === 1) { flashChip(); return `🐾 for your ${petName(t.fetch.pet)}'s wish!`; }
+    const need = t.needs.find(([k]) => k === kind);
+    if (need && t.pin) {
+      const [, h, n] = need;
+      const owned = (save.home.mats[kind] ?? 0) + t.mine.filter((k) => k === kind).length;
+      if (owned <= n) { flashChip(); return h >= n ? `📌 enough for the ${t.pin.name.toLowerCase()}!` : `📌 ${n - h} more for the ${t.pin.name.toLowerCase()} (${h}/${n})`; }
+    }
+    return '';
+  };
   // R: a tap follows the next parcel; held for a second, the followed one goes back to its sender (play test after M15).
   let rDown: number | null = null, rTimer = 0;
   const giveBack = () => { const uid = deliveries.followed; if (uid !== null && deliveries.canReturn(uid)) window.dispatchEvent(new CustomEvent('onni:return', { detail: uid })); };
@@ -315,6 +351,10 @@ async function boot() {
       : `${SCALING[Math.max(1, session.roster.length)]!.parcels} parcels${session.roster.length < 4 ? ' (more with friends)' : ''}`,
     dayMinutes: Math.round((dayLength / 60) * 10) / 10,
     ...(!fixed && !isGuest ? { giftGivers: (makePlan(n).giftGivers ?? []).map((id) => getNpcDef(id).name) } : {}),
+    ...(!fixed && !isGuest ? (() => {
+      const w = fetchWish(n, homePets(save)), m = w ? getMaterial(w.mat) : undefined;
+      return w && m ? { fetchWish: `Your ${petName(w.pet)} wishes for <b>${m.icon} ${m.name.toLowerCase()}</b> tonight <span class="muted">${w.where ? `(${districtLabel(w.where)} has plenty)` : '(a gift-giver may give you some)'}. Bring one home for a big bond boost.</span>` } : {};
+    })() : {}),
     ...(!fixed && !roomParam && !isGuest ? { onRounds: () => { location.href = menuUrl(); } } : {}),
     onInvite: host && !roomOpen && first ? async () => {
       const room = roomParam ?? randomRoom();
@@ -367,6 +407,8 @@ async function boot() {
       device: () => input.lastDevice,
       /** Graphics PR 3: post a note as the game would, and where the local courier is on screen. */
       notify: (html: string, ms?: number, priority?: 'critical' | 'normal' | 'low', merge?: string) => hud.toast(html, ms, priority, merge),
+      /** M29: post a whisper (the quiet message over the courier). */
+      whisper: (html: string, ms?: number) => hud.whisper(html, ms),
       followed: () => deliveries.followed,
       /** Graphics PR 4: the last haptic pattern sent (a test can't feel the buzz). */
       lastBuzz: () => lastBuzz,
@@ -715,6 +757,7 @@ async function boot() {
     // M23c Dispatcher: the map is the Dispatch board while the sim has it open for this courier.
     map.setBoard(Boolean(state.players.find((p) => p.id === session.localId)?.board));
     if (questFrame % 3 === 0 || map.isBoard) map.update(state, session.localId, questMarks.marks, questMarks.spots);
+    if (touch) { const show = session.started && state.day.phase === 'playing'; if ((mapBtn.style.display !== 'none') !== show) mapBtn.style.display = show ? '' : 'none'; }
     questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts) && (!state.plan?.round || Boolean(state.plan.favour)));
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
@@ -735,17 +778,15 @@ async function boot() {
         }
       }
     }
-    // M27 step 6: the pinned project rides along on free-play days (a chip on the HUD, its finds glow on the map).
+    // M27 step 6 / M28: the today chip: tonight's pet wish and the pinned project ride along on free-play days; what
+    // they still need glows on the map.
     if (questFrame % 10 === 0) {
-      const pin = state.plan?.finds && state.day.phase === 'playing' && save.home.pinned ? pinnedProject(save.home.pinned) : undefined;
-      let have: Record<string, number> = {};
-      if (pin) {
-        have = { ...save.home.mats };
-        for (const b of host?.world.state.bag ?? []) if (b.playerId === session.localId) have[b.kind] = (have[b.kind] ?? 0) + 1;
-      }
-      const needs = pin ? stillNeeds(pin.id, have) : [];
-      map.setNeeds(needs.filter(([, h, n]) => h < n).map(([k]) => k));
-      const html = pin ? `📌 ${pin.icon} <b>${pin.name}</b> ` + needs.map(([k, h, n]) => `<span class="${h >= n ? 'ok' : ''}">${getMaterial(k)?.icon ?? k} ${h}/${n}</span>`).join(' ') + (needs.every(([, h, n]) => h >= n) ? ' <span class="ok">✓ ready tonight</span>' : '') : '';
+      const t = state.day.phase === 'playing' ? today(state) : null;
+      const html = t ? [
+        t.fetch ? `<div>🐾 Your ${petName(t.fetch.pet)} wishes for ${getMaterial(t.fetch.mat)?.icon ?? ''} <b>${getMaterial(t.fetch.mat)?.name.toLowerCase() ?? t.fetch.mat}</b> ${t.gotFetch ? '<span class="ok">✓ got it</span>' : t.fetch.where ? `<span class="muted">(${districtLabel(t.fetch.where)})</span>` : '<span class="muted">(a 🎁 gift)</span>'}</div>` : '',
+        t.pin ? `<div>📌 ${t.pin.icon} <b>${t.pin.name}</b> ` + t.needs.map(([k, h, n]) => `<span class="${h >= n ? 'ok' : ''}">${getMaterial(k)?.icon ?? k} ${h}/${n}</span>`).join(' ') + (t.needs.every(([, h, n]) => h >= n) ? ' <span class="ok">✓ ready tonight</span>' : '') + '</div>' : '',
+      ].join('') : '';
+      map.setNeeds(t ? [...t.needs.filter(([, h, n]) => h < n).map(([k]) => k), ...(t.fetch && !t.gotFetch ? [t.fetch.mat] : [])] : []);
       if (pinChip.innerHTML !== html) { pinChip.innerHTML = html; pinChip.hidden = !html; }
     }
     guide.update(hud.guide, input.lastDevice, !session.started || state.day.phase !== 'playing' || roundScreen !== null || draftWaiting || menuOpen());

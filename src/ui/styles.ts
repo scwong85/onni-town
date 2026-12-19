@@ -157,6 +157,8 @@ body.reduce-motion #handoff .stamp { animation:none; } body.reduce-motion #hando
 /* ---- quests (M14): the log, and the button that opens it */
 #quest-btn { right:58px; bottom:12px; width:38px; height:38px; border-radius:50%; padding:0; font-size:19px; z-index:31; display:none; pointer-events:auto; }
 body.touch #quest-btn { right:auto; left:calc(58px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); }
+#map-btn { position:fixed; left:calc(104px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); width:38px; height:38px; border-radius:50%; padding:0; z-index:31; display:flex; align-items:center; justify-content:center; pointer-events:auto; }
+#map-btn .ic { width:22px; height:22px; }
 #questlog { left:16px; top:150px; width:min(380px,42vw); max-height:calc(100vh - 230px); overflow:auto; background:var(--card); border-radius:16px; padding:14px 18px; box-shadow:0 6px 24px rgba(51,65,92,.25); z-index:17; display:none; pointer-events:auto; }
 #questlog .head { display:flex; justify-content:space-between; align-items:center; font-size:18px; margin-bottom:6px; }
 #questlog .quest { background:#f5efe6; border-radius:10px; padding:6px 10px; margin:6px 0; font-size:14px; } #questlog .quest.done { background:#e6f2e8; }
@@ -686,7 +688,7 @@ body.touch #settings-panel .tab { min-height:40px; padding:8px 12px; }
   #settings-panel { padding:12px 16px 14px; max-height:94vh; } #settings-panel .set-head b { font-size:20px; }
 }
 /* On a touch screen the gear sits bottom left, over the menus' own buttons; a full-screen menu has its own way back. */
-body.touch:has(> .screen.full:not(#briefing)) #settings-btn, body.touch:has(> .screen.full:not(#briefing)) #quest-btn { display:none; }
+body.touch:has(> .screen.full:not(#briefing)) #settings-btn, body.touch:has(> .screen.full:not(#briefing)) #quest-btn, body.touch:has(> .screen.full:not(#briefing)) #map-btn { display:none !important; }
 /* A short landscape phone: the strip runs along the top, the courier and Start on the left, the rest scrolls. */
 @media (max-height: 520px) {
   .nr-main { grid-template-columns:minmax(150px, 25%) minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr) auto; grid-template-areas:"strip strip" "stage right" "go right"; gap:6px 10px; }
@@ -814,7 +816,10 @@ body.reduce-motion .hm-emote { animation-duration:.01s; opacity:1; }
 .hm-nopet { text-align:center; padding:30px 10px; }
 .hm-card.pinned { box-shadow:0 0 0 3px var(--hot), 0 2px 8px rgba(51,65,92,.12); }
 .pin-btn { min-width:0; padding:2px 8px; opacity:.6; } .pin-btn.on { opacity:1; background:var(--hot); color:#fff; }
-#pin-chip { position:fixed; left:12px; top:calc(env(safe-area-inset-top) + 64px); z-index:5; background:rgba(255,250,242,.92); color:#33415c; border-radius:12px; padding:6px 10px; font-size:14px; box-shadow:0 2px 8px rgba(51,65,92,.18); pointer-events:none; max-width:46vw; }
+#pin-chip { position:fixed; left:12px; top:calc(env(safe-area-inset-top) + 64px); z-index:5; background:rgba(255,250,242,.92); color:#33415c; border-radius:12px; padding:6px 10px; font-size:14px; box-shadow:0 2px 8px rgba(51,65,92,.18); pointer-events:auto; cursor:pointer; max-width:46vw; }
+#pin-chip.flash { animation:chipFlash 1.1s ease-out; } @keyframes chipFlash { 0% { transform:scale(1.12); box-shadow:0 0 0 4px var(--hot); } 100% { transform:none; } }
+#pin-chip > div + div { margin-top:2px; }
+#pin-chip { max-width:min(46vw, calc(50vw - 120px)); } body.touch #pin-chip { font-size:12.5px; padding:5px 8px; } #pin-chip .muted { opacity:.75; }
 #pin-chip .ok { color:#4f8a3a; } #pin-chip span { white-space:nowrap; margin-left:4px; }
 .hm-wish { font-size:14px; } .hm-next { font-size:13px; font-style:italic; } .hm-card .btn.wish { box-shadow:0 0 0 2px var(--hot); }
 .hm-3d .hm-bond { font-size:15px; letter-spacing:1px; }
@@ -859,6 +864,28 @@ body.touch #draft:has(.stamp.subclass) { top:calc(60px + var(--st)); align-items
 body.touch #draft:has(.stamp.subclass) .stamp:not(.subclass) { width:104px; font-size:11px; }
 body.touch #draft .stamp.subclass { width:calc((100vw - 148px - var(--sl) - var(--sr)) / 2); max-width:380px; font-size:11.5px; line-height:1.25; padding:6px 8px; max-height:calc(100vh - 70px - var(--st)); overflow-y:auto; }
 body.touch #draft .stamp.subclass .tags { display:block; }
+
+/* ---- M29 (less is more): three kinds of message. A whisper floats up over the courier and fades; a note is the toast;
+   a moment (golden hour, a happening, today's mail areas, a bottle's story) takes the one slot under the Deliver-to card,
+   one at a time, and the note steps down below it meanwhile. */
+#whispers { left:50%; top:34%; transform:translateX(-50%); z-index:12; pointer-events:none; display:flex; flex-direction:column; align-items:center; gap:2px; }
+#whispers .w { font-size:15px; font-weight:800; color:#fff; white-space:nowrap; text-shadow:0 1px 0 rgba(0,0,0,.45), 0 0 8px rgba(30,40,60,.6); animation:whisperUp 1.8s ease-out forwards; }
+#whispers .w .heart { color:#ff9db4; }
+@keyframes whisperUp { 0% { opacity:0; transform:translateY(10px); } 12% { opacity:1; transform:none; } 70% { opacity:1; transform:translateY(-8px); } 100% { opacity:0; transform:translateY(-24px); } }
+body.reduce-motion #whispers .w { animation-name:whisperFade; } @keyframes whisperFade { 0% { opacity:0; } 12%, 70% { opacity:1; } 100% { opacity:0; } }
+body.touch #whispers { top:30%; } body.touch #whispers .w { font-size:13px; }
+body:has(> .screen) #whispers { display:none; }
+#golden-banner, #happening, #mail-areas { top:132px; bottom:auto; left:50%; transform:translateX(-50%); max-width:min(480px,80vw); text-align:center; }
+body.has-bar #golden-banner, body.has-bar #happening, body.has-bar #mail-areas { top:176px; }
+body.moment-on #toast, body.round.moment-on #toast { top:206px; } body.has-bar.moment-on #toast { top:250px; }
+body.touch #golden-banner, body.touch #happening, body.touch #mail-areas { top:calc(98px + var(--st)); padding:5px 14px; font-size:13px; max-width:min(380px,50vw); }
+body.touch #happening { display:block !important; } body.touch #happening .muted { font-size:11px; }
+body:has(> .screen) #golden-banner, body:has(> .screen) #happening, body:has(> .screen) #mail-areas { visibility:hidden; }
+/* M29: the quiet HUD. While the courier moves, what does not change the next step fades; it comes back when they stop. */
+#purse, #day-info, #pin-chip, #stamps, #hint { transition:opacity .45s; }
+body.hud-quiet:not(.hud-always) #purse:not(.awake), body.hud-quiet:not(.hud-always) #day-info, body.hud-quiet:not(.hud-always) #pin-chip:not(.flash), body.hud-quiet:not(.hud-always) #stamps:not(.open) { opacity:.22; }
+#hint.quiet { opacity:0; }
+
 `;
 
 export function injectStyles(): void {

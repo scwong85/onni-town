@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-19 — M29 steps 1–3: less is more
+
+After an outside play test ("the screen is too full to understand"; hot/cold and the bridge event never noticed). Study and plan: `docs/plans/UX-less-is-more.md`.
+- **Three sizes of message:** routine news is a *whisper* that floats up over the courier and fades (friendship, coins, pet errands, new mail, plain hand-overs, a plain find); notes stay for things to read; *moments* (golden hour, happenings, today's mail areas, a bottle's story) share one slot under the Deliver-to card, one at a time, and the note steps down below it meanwhile. On phones the happening banner is back as a moment (it was a toast).
+- **A quiet HUD while walking:** the purse, day info, wish chip and Stamp bar fade to about a fifth while the courier moves (the purse stays bright when coins change or a chain or meter runs). The controls line shows in the first 40 s of days 1–2 and after 6 s standing still. *Settings → Accessibility → Keep the HUD bright while walking* turns it off.
+- **Bridge works, rebuilt:** a tall striped hoarding with scaffold and cones across the middle of the Grand Bridge, the one bridge from the harbour into Old Town (the old barriers stood on the east footbridge, removed on 2026-12-14, so the day did nothing). Too tall to jump; Old Town is still reachable the long way round; Bruno can barge it, a throw can clear it. Townsfolk skip a stop whose walk would cross it.
+- Tests: the hoarding's place and height, Old Town reachable but much further, nobody walks through it on a Bridge Works day; e2e for whispers and the quiet HUD; e2e notes moved to whispers where the message moved.
+
+## 2026-12-19 — M28: the day pulls toward the evening
+
+After play test 2 (Home is opened every evening, but finds were only picked up by chance, the pin chip went unnoticed, and a phone had no map). Plan: `docs/plans/M28-the-day-pulls.md`.
+- **A map on phones:** a 🗺 button beside the quest log and settings, and a tap on the today chip, open the map (with its ✦ finds and 🎁 gift-givers).
+- **The today chip:** tonight's pet wish and the pinned project, at the top left; it flashes, and the pick-up toast says so, when something you gather counts ("🐾 for your cat's wish!", "📌 1 more for the cosy armchair (2/3)"). After a craft, the bench suggests the next piece to pin.
+- **Fetch wishes:** each free-play day one pet wishes for a thing from the day (`home.json` `fetch`), named on the morning card with where it turns up. A wished find is always on the day; a wished gift is what the gift-givers give. At home, **Give** uses it for 4 ♥ (no evening point). That pet has no care wish that night.
+- **Favours give materials:** twelve favours and gathering jobs carry `reward.mats` (honey, smoked fish, driftwood, jam …), given on free-play days only.
+- **Less chore:** once a pet's wish is granted, its cares shrink to one Cuddle.
+- **Fix:** cooking a pinned recipe now unpins it, as crafting did.
+- Tests: fetch wishes (one a night, the same morning and evening, from the pet's list), the wished find always on the day, the wished gift, Give (once, uses the item, no point), favour materials on a free-play day and not otherwise; e2e for the phone Map button, the morning's fetch wish, the chip, Give and the Cuddle.
+
 ## 2026-12-19 — M27 step 6: the day feeds the evening
 
 - **Pin a project:** a 📌 button on each Workbench and Kitchen card pins it (the card glows). On free-play days a chip on the HUD shows what it still needs, counting the bag and today's finds and gifts, and says when it is ready; the finds it needs glow on the map. Crafting or cooking it unpins it. The pin is saved (part of save v23).

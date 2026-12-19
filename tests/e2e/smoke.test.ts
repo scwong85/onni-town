@@ -467,7 +467,7 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await page.keyboard.press('Digit4'); // the dawn Stamp choice: skip it
     expect(await page.evaluate(() => (window as any).__onni.world.state.plan.finds.length)).toBeGreaterThan(0); // finds along the route
     // A bag of materials and a cat at home (as if gathered and adopted).
-    await page.evaluate(() => { const s = (window as any).__onni.save(); s.home.mats = { shell: 4, driftwood: 4, flower: 3, sea_glass: 2, wool: 3 }; s.rank = 3; s.pets.owned = ['cat']; s.pets.along = ['cat']; });
+    await page.evaluate(() => { const s = (window as any).__onni.save(); s.home.mats = { shell: 4, driftwood: 4, flower: 3, sea_glass: 2, wool: 4, fish: 1 }; s.rank = 3; s.pets.owned = ['cat']; s.pets.along = ['cat']; });
     await page.waitForSelector('#results', { timeout: 30_000 });
     await page.click('#play-again');
     await page.waitForSelector('#evening');
@@ -511,9 +511,17 @@ describe('M5–M7 planned days, saves and the next day', () => {
     expect(await page.textContent('#wish-0')).toContain('Wishes for');
     await page.click('#care-0-feed');
     await page.waitForSelector('#home .hm-emotes .hm-emote');
-    expect(await page.$$eval('#tab-pets .hm-dot', (d) => d.length)).toBe(0);
+    expect(await page.$$eval('#tab-pets .hm-dot', (d) => d.length)).toBe(1); // M28: the fetch wish still waits (its thing is in the bag)
     expect(await page.evaluate(() => (window as any).__onni.save().home.bonds.cat)).toBeGreaterThanOrEqual(2);
     expect(await page.isDisabled('#care-0-feed')).toBe(true); // only the first feed tonight counts
+    // M28: the cat wishes for a thing from the day (fish or wool, both in the bag): Give pays the big bonus, then the cares shrink to a Cuddle.
+    expect(await page.textContent('#wish-0')).toContain('from the day');
+    const before: number = await page.evaluate(() => (window as any).__onni.save().home.bonds.cat);
+    await page.click('#give-0');
+    expect(await page.evaluate(() => (window as any).__onni.save().home.bonds.cat)).toBe(before + 4);
+    expect(await page.textContent('#wish-0')).toContain('Got their wish');
+    await page.waitForSelector('#cuddle-0');
+    expect(await page.$$eval('#tab-pets .hm-dot', (d) => d.length)).toBe(0);
     await page.waitForTimeout(400);
     await snap(page, '115c-pets');
     // The controller has the Home screen (not the evening behind it): RB steps the tabs, B goes back.
@@ -530,10 +538,12 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await page.click('#next-day');
     // M27 step 6: the morning names today's gift-givers, and the pinned project shows on the HUD.
     expect(await page.textContent('#gift-givers')).toContain('Feeling generous today');
+    expect(await page.textContent('#fetch-wish')).toContain('wishes for'); // M28: tonight's fetch wish, known in the morning
     await page.click('#start-day');
     await page.waitForFunction(() => (window as any).__onni.world.state.players[0].snacks?.length === 1);
     await page.waitForSelector('#pin-chip:not([hidden])');
     expect(await page.textContent('#pin-chip')).toContain('📌');
+    expect(await page.textContent('#pin-chip')).toContain('wishes for');
     await snap(page, '115d-pin-chip');
     expect(errors).toEqual([]);
   }, 90_000);
@@ -771,6 +781,11 @@ describe('M8–M10: depth, growth and mobile', () => {
     expect(await page.isVisible('#pad-jump')).toBe(false);
     await page.evaluate(() => document.getElementById('pad-test')?.remove());
     expect(await page.isVisible('#pad-jump')).toBe(true);
+    // M28: a phone has a Map button (there is no M key or Back button); a tap on the map closes it.
+    await page.tap('#map-btn');
+    await page.waitForSelector('#map', { state: 'visible' });
+    await page.tap('#map');
+    await page.waitForSelector('#map', { state: 'hidden' });
     expect(errors).toEqual([]);
     await phone.close();
   });
@@ -908,7 +923,8 @@ describe('Play-test fixes: camera, townsfolk, senders', () => {
     expect(await page.textContent('#prompt')).toContain('for');
     await page.keyboard.press('KeyF');
     await page.waitForFunction((i) => (window as any).__onni.world.state.parcels[i].holder === 0, info.i, { timeout: 5000 });
-    await page.waitForFunction(() => /hands you the/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 5000 });
+    // M29: a plain hand-over is a whisper over the courier (a parcel with its own line is still a note).
+    await page.waitForFunction(() => /hands you the|📦/.test((document.querySelector('#toast')?.textContent ?? '') + (document.querySelector('#whispers')?.textContent ?? '')), undefined, { timeout: 5000 });
     expect(await page.evaluate((i) => (window as any).__onni.world.state.parcels[i].withSender, info.i)).toBe(false);
     await snap(page, '40-received');
     // Walk straight into the recipient: you stop at their body.
@@ -990,7 +1006,7 @@ describe('M11 living town', () => {
     await page.keyboard.press('KeyF');
     await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
     expect(await page.textContent('#dialogue')).toContain('Bram');
-    await page.waitForFunction(() => /chatted with/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 3000 });
+    await page.waitForFunction(() => /chatted with/.test(document.querySelector('#whispers')?.textContent ?? ''), undefined, { timeout: 3000 });
     let picked = false;
     for (let i = 0; i < 6 && !picked; i++) {
       const text = (await page.textContent('#dialogue')) ?? '';
@@ -1044,7 +1060,7 @@ describe('M12 endless days and a purse', () => {
       st.tick = Math.round(0.2 * 900 * 60);
       for (const q of st.parcels) q.delivered = true;
     });
-    await page.waitForFunction(() => /Mail boat in|to send/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 15_000 });
+    await page.waitForFunction(() => /Mail boat in|to send/.test(document.querySelector('#whispers')?.textContent ?? ''), undefined, { timeout: 15_000 });
     await snap(page, '60-mail-toast');
     expect(await page.evaluate(() => (window as any).__onni.view().plan.parcels.length)).toBeGreaterThan(dawn);
     // The rope line into Old Town (rank 2) with its sign.
@@ -3436,5 +3452,25 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     expect(c!.y + c!.height).toBeLessThanOrEqual(o!.y + 1); // the clock sits above the card, not under it
     await snap(page, '43-desktop-objective');
     expect(errors).toEqual([]);
+  }, 60_000);
+
+  it('M29: whispers float up and fade, and the secondary HUD fades while the courier moves', async () => {
+    const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless`);
+    await page.click('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.click('#draft [data-pick="0"]');
+    await page.waitForFunction(() => !document.body.classList.contains('drafting'));
+    await page.evaluate(() => (window as any).__onni.whisper('♥ A test whisper', 1200));
+    await page.waitForFunction(() => /A test whisper/.test(document.querySelector('#whispers')?.textContent ?? ''));
+    await page.waitForFunction(() => !/A test whisper/.test(document.querySelector('#whispers')?.textContent ?? ''), undefined, { timeout: 4000 });
+    // Walk: the purse and day info fade; stop: they come back.
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(() => document.body.classList.contains('hud-quiet'), undefined, { timeout: 5000 });
+    await page.waitForTimeout(700); // the fade takes about half a second
+    expect(Number(await page.evaluate(() => getComputedStyle(document.querySelector('#day-info')!).opacity))).toBeLessThan(0.9);
+    await page.keyboard.up('KeyW');
+    await page.waitForFunction(() => !document.body.classList.contains('hud-quiet'), undefined, { timeout: 5000 });
+    expect(errors).toEqual([]);
+    await page.close();
   }, 60_000);
 });

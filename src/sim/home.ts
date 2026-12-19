@@ -56,7 +56,7 @@ export interface PlannedFind { id: number; kind: string; pos: [number, number, n
 const weightAt = (m: MaterialDef, district: string): number => m.at?.[district] ?? m.at?._ ?? 1;
 
 /** Today's route finds: a seeded pick of the parcel spots (walkable ground), by district. Its own random stream. */
-export function planFinds(seed: number, spots: readonly (readonly number[])[], count: number = HOME.findsPerDay): PlannedFind[] {
+export function planFinds(seed: number, spots: readonly (readonly number[])[], count: number = HOME.findsPerDay, want?: string): PlannedFind[] {
   const rng = mulberry32(hashSeed(seed, 0xf1d5));
   const pool = spots.map((s) => [...s]);
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j]!, pool[i]!]; }
@@ -71,15 +71,24 @@ export function planFinds(seed: number, spots: readonly (readonly number[])[], c
     const a = rng() * Math.PI * 2;
     out.push({ id: out.length, kind: pick.id, pos: [p[0]! + Math.cos(a) * 1.6, p[1]!, p[2]! + Math.sin(a) * 1.6] });
   }
+  // M28: a pet's fetch wish is always on the day: if the scatter has none of it, the find where it is likeliest turns into it.
+  const w = want ? getMaterial(want) : undefined;
+  if (w?.kind === 'find' && out.length && !out.some((f) => f.kind === w.id)) {
+    let best = out[0]!;
+    for (const f of out) if (weightAt(w, districtAt(f.pos[0], f.pos[2])) > weightAt(w, districtAt(best.pos[0], best.pos[2]))) best = f;
+    best.kind = w.id;
+  }
   return out;
 }
 
 /** A thank-you gift for a delivery: a seeded roll on the parcel, only for 2+ stars. `sure` (M27 step 6: one of the
  * day's known gift-givers) skips the roll. */
-export function giftFor(seed: number, parcelUid: number, stars: number, sure = false): string | null {
+export function giftFor(seed: number, parcelUid: number, stars: number, sure = false, wished?: string): string | null {
   if (stars < 2) return null;
   const rng = mulberry32(hashSeed(seed, 0x91f7 + parcelUid));
   if (rng() >= HOME.giftChance && !sure) return null;
+  // M28: a gift-giver gives what a pet wished for tonight, if it is a gift.
+  if (sure && wished && getMaterial(wished)?.kind === 'gift') return wished;
   const gifts = MATERIALS.filter((m) => m.kind === 'gift');
   return gifts[Math.floor(rng() * gifts.length)]!.id;
 }
@@ -206,10 +215,45 @@ export const nextUnlock = (level: number): BondUnlock | undefined => BOND_UNLOCK
 const hashText = (s: string): number => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
 /** A pet's wish tonight (one of the cares), seeded by the evening and the pet. */
 export const wishOf = (h: HomeState, kind: string): string => CARE[hashText(`${h.evening}|${kind}`) % CARE.length]!.id;
+/** M28 fetch wishes: tonight one pet at home wishes for a thing from the day (a find or a gift, from its `fetch` list).
+ * Seeded from the day number, so the morning card and the evening agree. `where`: the district it is likeliest in ('' for a gift). */
+export interface FetchWish { pet: string; mat: string; where: string }
+const FETCH = HOME.fetch as unknown as Record<string, string[] | undefined>;
+export function fetchWish(day: number, pets: readonly string[]): FetchWish | null {
+  const can = pets.filter((k) => FETCH[k]?.length);
+  if (!can.length || day < 1) return null;
+  const pet = can[hashText(`fetch|${day}`) % can.length]!;
+  const list = FETCH[pet]!;
+  const mat = list[hashText(`fetch|${day}|${pet}`) % list.length]!;
+  const m = getMaterial(mat);
+  const where = m?.kind === 'find' ? Object.entries(m.at ?? {}).filter(([d]) => d !== '_').sort((x, y) => y[1] - x[1])[0]?.[0] ?? '' : '';
+  return { pet, mat, where };
+}
+/** Tonight's fetch wish, from the evening key (free play's `free:<day>`; none on the title screen). */
+export const fetchTonight = (h: HomeState, pets: readonly string[]): FetchWish | null =>
+  h.evening.startsWith('free:') ? fetchWish(Number(h.evening.slice(5)), pets) : null;
+/** Give a pet the thing it wished for: uses one from the bag, pays the big bonus once, costs no evening point. */
+export function give(h: HomeState, kind: string, pets: readonly string[], courier: string): Action {
+  const w = fetchTonight(h, pets);
+  if (!w || w.pet !== kind) return { ok: false, note: 'They are not wishing for anything tonight.' };
+  if (caredTonight(h, kind, 'give')) return { ok: false, note: 'They already have it.' };
+  if (!(h.mats[w.mat]! > 0)) return { ok: false, note: `No ${getMaterial(w.mat)?.name.toLowerCase() ?? w.mat} in the bag.` };
+  h.mats[w.mat] = h.mats[w.mat]! - 1;
+  if (h.mats[w.mat] === 0) delete h.mats[w.mat];
+  h.cared.push(`${kind}:give`);
+  const before = h.bonds[kind] ?? 0;
+  h.bonds[kind] = Math.min(MAX_BOND, before + HOME.bond.fetchBonus * ((HOME.bond.courierBonus as Record<string, number>)[courier] ?? 1));
+  const up = bondLevel(h.bonds[kind]!) > bondLevel(before);
+  const got = up ? nextUnlock(bondLevel(before)) : undefined;
+  return { ok: true, note: `Just what they wished for!${up ? ` Their bond grew to ♥${bondLevel(h.bonds[kind]!)}!${got && got.level === bondLevel(h.bonds[kind]!) ? ` ${got.text}` : ''}` : ''}` };
+}
 /** Whether a care was already given tonight (only the first of each kind counts). */
 export const caredTonight = (h: HomeState, kind: string, actionId: string): boolean => h.cared.includes(`${kind}:${actionId}`);
 
-export function care(h: HomeState, kind: string, actionId: string, courier: string): Action {
+/** Tonight's care wish for a pet, or '' when it wishes for a thing from the day instead (M28: one wish a pet). */
+export const careWish = (h: HomeState, kind: string, pets: readonly string[] = []): string => (fetchTonight(h, pets)?.pet === kind ? '' : wishOf(h, kind));
+
+export function care(h: HomeState, kind: string, actionId: string, courier: string, pets: readonly string[] = []): Action {
   const a = CARE.find((c) => c.id === actionId);
   if (!a) return { ok: false, note: 'No such thing.' };
   const before = h.bonds[kind] ?? 0;
@@ -217,7 +261,7 @@ export function care(h: HomeState, kind: string, actionId: string, courier: stri
   if (caredTonight(h, kind, actionId)) return { ok: false, note: 'Already done tonight: try something else.' };
   if (!spend(h)) return { ok: false, note: 'No evening left for it.' };
   const bonus = (HOME.bond.courierBonus as Record<string, number>)[courier] ?? 1;
-  const wished = wishOf(h, kind) === actionId;
+  const wished = careWish(h, kind, pets) === actionId;
   h.cared.push(`${kind}:${actionId}`);
   h.bonds[kind] = Math.min(MAX_BOND, before + (a.gain + (wished ? HOME.bond.wishBonus : 0)) * bonus);
   const up = bondLevel(h.bonds[kind]!) > bondLevel(before);
