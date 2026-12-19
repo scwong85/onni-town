@@ -157,16 +157,18 @@ export function showHome(o: HomeOptions): { close: () => void } {
     ${sl ? `<div class="hm-pick"><b>${esc(sl.label)}</b> ${options.length ? options.map((f) => `<button class="btn tiny" id="put-${f.id}">${f.icon} ${esc(f.name)}${spare(h, f.id) > 0 ? ` ×${spare(h, f.id)}` : ''}</button>`).join(' ') : '<span class="muted">Nothing to put here yet: craft something at the workbench.</span>'}
       ${h.placed[sl.id] ? '<button class="btn tiny" id="put-none">Take it down</button>' : ''}</div>` : `<p class="muted">${room ? 'Click a glowing spot in the room (or one here) to put something there: free, any time. Drag to look round.' : 'Click a spot to arrange the room (free, any time).'}</p>`}`;
   };
+  // M27 step 6: pin a project; tomorrow's HUD shows what it still needs and the map marks the finds it wants.
+  const pinBtn = (id: string) => `<button class="btn tiny secondary pin-btn${h.pinned === id ? ' on' : ''}" id="pin-${id}" title="Pin: tomorrow, the HUD shows what this still needs and the map marks the finds it wants" aria-pressed="${h.pinned === id}">📌${h.pinned === id ? ' Pinned' : ''}</button>`;
   const benchPane = () => `<div class="hm-grid">${FURNITURE.map((f) => {
     const ok = canPay(h, f.cost) && (titleMode || h.points > 0);
-    return `<div class="hm-card"><div class="hm-big">${f.icon}</div><b>${esc(f.name)}</b><div class="muted">${esc(f.blurb)}</div><div>${costLine(f.cost, h)}</div><div class="muted">${(h.owned[f.id] ?? 0) ? `You have ${h.owned[f.id]}` : f.kind}</div>
-      <button class="btn tiny" id="craft-${f.id}" ${ok ? '' : 'disabled'}>${titleMode ? 'Make' : 'Make · 1 🌙'}</button></div>`;
+    return `<div class="hm-card${h.pinned === f.id ? ' pinned' : ''}"><div class="hm-big">${f.icon}</div><b>${esc(f.name)}</b><div class="muted">${esc(f.blurb)}</div><div>${costLine(f.cost, h)}</div><div class="muted">${(h.owned[f.id] ?? 0) ? `You have ${h.owned[f.id]}` : f.kind}</div>
+      <div><button class="btn tiny" id="craft-${f.id}" ${ok ? '' : 'disabled'}>${titleMode ? 'Make' : 'Make · 1 🌙'}</button> ${pinBtn(f.id)}</div></div>`;
   }).join('')}</div>`;
   const kitchenPane = () => `<div class="hm-grid">${KITCHEN.map((k) => {
     const full = o.snacks.length >= POCKETS;
     const ok = canPay(h, k.cost) && h.points > 0 && !full;
-    return `<div class="hm-card"><div class="hm-big">${k.icon}</div><b>${esc(k.name)}</b><div class="muted">${esc(k.blurb)}</div><div>${costLine(k.cost, h)}</div>
-      <button class="btn tiny" id="cook-${k.id}" ${ok ? '' : 'disabled'}>${full ? 'Pockets full' : 'Cook · 1 🌙'}</button></div>`;
+    return `<div class="hm-card${h.pinned === k.id ? ' pinned' : ''}"><div class="hm-big">${k.icon}</div><b>${esc(k.name)}</b><div class="muted">${esc(k.blurb)}</div><div>${costLine(k.cost, h)}</div>
+      <div><button class="btn tiny" id="cook-${k.id}" ${ok ? '' : 'disabled'}>${full ? 'Pockets full' : 'Cook · 1 🌙'}</button> ${pinBtn(k.id)}</div></div>`;
   }).join('')}</div><p class="muted">Pockets: ${o.snacks.length} / ${POCKETS}. Gifts from the people you deliver to, and things you find, become tomorrow's snacks.</p>`;
   const petsPane = () => !o.pets.length
     ? '<p class="muted hm-nopet">No pet walks with you yet. Buy one in a pet shop in town and it will be waiting here tonight.</p>'
@@ -211,7 +213,8 @@ export function showHome(o: HomeOptions): { close: () => void } {
       for (const f of FURNITURE) on(root, `#put-${f.id}`, () => { const a = place(h, picking!, f.id); picking = null; done(a); });
       on(root, '#put-none', () => { clear(h, picking!); picking = null; done({ ok: true, note: 'Taken down.' }); });
     }
-    for (const f of FURNITURE) on(root, `#craft-${f.id}`, () => done(craft(h, f.id, titleMode)));
+    for (const f of FURNITURE) on(root, `#craft-${f.id}`, () => { const a = craft(h, f.id, titleMode); if (a.ok && h.pinned === f.id) h.pinned = ''; done(a); });
+    for (const id of [...FURNITURE.map((f) => f.id), ...KITCHEN.map((k) => k.id)]) on(root, `#pin-${id}`, () => { h.pinned = h.pinned === id ? '' : id; done({ ok: true, note: h.pinned ? '📌 Pinned: tomorrow the HUD shows what it still needs.' : 'Unpinned.' }); });
     for (const k of KITCHEN) on(root, `#cook-${k.id}`, () => done(cook(h, k.id, o.snacks, POCKETS)));
     if (tab === 'pets') {
       stages.forEach((st, slot) => { if (st.stage) root.querySelector(`#pet-stage-${slot}`)?.prepend(st.canvas); });

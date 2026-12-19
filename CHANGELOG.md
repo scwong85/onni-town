@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-19 — M27 step 6: the day feeds the evening
+
+- **Pin a project:** a 📌 button on each Workbench and Kitchen card pins it (the card glows). On free-play days a chip on the HUD shows what it still needs, counting the bag and today's finds and gifts, and says when it is ready; the finds it needs glow on the map. Crafting or cooking it unpins it. The pin is saved (part of save v23).
+- **Gift-givers:** each free-play day names 2–3 of its recipients (seeded from the day's mail); the morning card lists them and the map marks their homes 🎁. A 2-star delivery to one of them always gives a gift.
+- Tests: gift-givers are 2–3, distinct, deterministic and among the day's mail (none on round days); the sure gift; what a pin still needs; the pin is sanitized on load; e2e pins a project, sees the morning's gift-givers and the HUD chip.
+
 ## 2026-12-19 — M27 step 5: the long bond
 
 - **Ten levels:** a pet's bond now has 10 levels, each a little dearer (3, 6, 10 … 50 points), and never resets. The speed bonus stays small and stops at ♥5 (15%).

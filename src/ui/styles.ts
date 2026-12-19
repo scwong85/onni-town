@@ -812,6 +812,10 @@ body.touch .tut-legend { font-size:10.5px; gap:2px; } body.touch .tut-dot { font
 body.reduce-motion .hm-emote { animation-duration:.01s; opacity:1; }
 .hm-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--hot); vertical-align:top; margin-left:2px; box-shadow:0 0 0 2px #fff; }
 .hm-nopet { text-align:center; padding:30px 10px; }
+.hm-card.pinned { box-shadow:0 0 0 3px var(--hot), 0 2px 8px rgba(51,65,92,.12); }
+.pin-btn { min-width:0; padding:2px 8px; opacity:.6; } .pin-btn.on { opacity:1; background:var(--hot); color:#fff; }
+#pin-chip { position:fixed; left:12px; top:calc(env(safe-area-inset-top) + 64px); z-index:5; background:rgba(255,250,242,.92); color:#33415c; border-radius:12px; padding:6px 10px; font-size:14px; box-shadow:0 2px 8px rgba(51,65,92,.18); pointer-events:none; max-width:46vw; }
+#pin-chip .ok { color:#4f8a3a; } #pin-chip span { white-space:nowrap; margin-left:4px; }
 .hm-wish { font-size:14px; } .hm-next { font-size:13px; font-style:italic; } .hm-card .btn.wish { box-shadow:0 0 0 2px var(--hot); }
 .hm-3d .hm-bond { font-size:15px; letter-spacing:1px; }
 .hm-note { text-align:center; min-height:22px; color:var(--good); font-weight:700; }

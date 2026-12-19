@@ -13,7 +13,7 @@ import { showAlbum } from './ui/album';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
-import { addMaterials, bondHas, bondLevels, emptyHome } from './sim/home';
+import { addMaterials, bondHas, bondLevels, emptyHome, getMaterial, pinnedProject, stillNeeds } from './sim/home';
 import { homeRoomInfo, setHomeRoom, setPetStage, showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
@@ -22,7 +22,7 @@ import { isPetKind, shortcutsOf, type PetKind, type ShopId } from './sim/content
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
-import { getParcelDef, getPetDef, parcelDefs } from './sim/content';
+import { getNpcDef, getParcelDef, getPetDef, parcelDefs } from './sim/content';
 import { dayFraction, isGoldenHour } from './sim/day';
 import { CARD_EVENTS, EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
@@ -238,6 +238,9 @@ async function boot() {
   const deliveries = new DeliveryList();
   let draftWaiting = false;
   let shinyAt = -Infinity;
+  const pinChip = document.createElement('div');
+  pinChip.id = 'pin-chip'; pinChip.hidden = true;
+  document.body.appendChild(pinChip);
   // R: a tap follows the next parcel; held for a second, the followed one goes back to its sender (play test after M15).
   let rDown: number | null = null, rTimer = 0;
   const giveBack = () => { const uid = deliveries.followed; if (uid !== null && deliveries.canReturn(uid)) window.dispatchEvent(new CustomEvent('onni:return', { detail: uid })); };
@@ -311,6 +314,7 @@ async function boot() {
       ? (parcelIds.length ? parcelIds : ['cake', 'soup']).map((id) => parcelDefs.find((d) => d.id === id)!.name.toLowerCase()).join(', ')
       : `${SCALING[Math.max(1, session.roster.length)]!.parcels} parcels${session.roster.length < 4 ? ' (more with friends)' : ''}`,
     dayMinutes: Math.round((dayLength / 60) * 10) / 10,
+    ...(!fixed && !isGuest ? { giftGivers: (makePlan(n).giftGivers ?? []).map((id) => getNpcDef(id).name) } : {}),
     ...(!fixed && !roomParam && !isGuest ? { onRounds: () => { location.href = menuUrl(); } } : {}),
     onInvite: host && !roomOpen && first ? async () => {
       const room = roomParam ?? randomRoom();
@@ -730,6 +734,19 @@ async function boot() {
           else hud.toast('✨ Something shiny is lying close by', 2600, 'low', 'shiny');
         }
       }
+    }
+    // M27 step 6: the pinned project rides along on free-play days (a chip on the HUD, its finds glow on the map).
+    if (questFrame % 10 === 0) {
+      const pin = state.plan?.finds && state.day.phase === 'playing' && save.home.pinned ? pinnedProject(save.home.pinned) : undefined;
+      let have: Record<string, number> = {};
+      if (pin) {
+        have = { ...save.home.mats };
+        for (const b of host?.world.state.bag ?? []) if (b.playerId === session.localId) have[b.kind] = (have[b.kind] ?? 0) + 1;
+      }
+      const needs = pin ? stillNeeds(pin.id, have) : [];
+      map.setNeeds(needs.filter(([, h, n]) => h < n).map(([k]) => k));
+      const html = pin ? `📌 ${pin.icon} <b>${pin.name}</b> ` + needs.map(([k, h, n]) => `<span class="${h >= n ? 'ok' : ''}">${getMaterial(k)?.icon ?? k} ${h}/${n}</span>`).join(' ') + (needs.every(([, h, n]) => h >= n) ? ' <span class="ok">✓ ready tonight</span>' : '') : '';
+      if (pinChip.innerHTML !== html) { pinChip.innerHTML = html; pinChip.hidden = !html; }
     }
     guide.update(hud.guide, input.lastDevice, !session.started || state.day.phase !== 'playing' || roundScreen !== null || draftWaiting || menuOpen());
     // Onboarding: the first time each thing comes up, a one-line tip (never twice, never blocking).

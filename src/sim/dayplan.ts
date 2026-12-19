@@ -11,7 +11,7 @@ import { GOLDEN_FRACTION } from './day';
 import { planSchedule, type Stop } from './routines';
 import { trophyBoxes, type Trophy } from './trophies';
 import { BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, planShift, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
-import { planFinds, type PlannedFind } from './home';
+import { pickGiftGivers, planFinds, type PlannedFind } from './home';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
 export type DayEvent = 'none' | 'market' | 'gulls' | 'bridge' | 'lanterns' | 'lantern_market' | 'kites' | 'ice_fair';
@@ -195,6 +195,8 @@ export interface DayPlan {
   trophies?: Trophy[];
   /** The evening at home: things to pick up along the route today (only when the plan asked for them). */
   finds?: PlannedFind[];
+  /** M27 step 6: today's known gift-givers (npc ids; with finds only): a 2-star delivery to them always gives a gift. */
+  giftGivers?: string[];
   /** Round days (M17b): today's happenings and the gold seal, if any (it arrives at `at`, a fraction of the day). */
   surprises?: { happenings: PlannedHappening[]; shift?: PlannedHappening; seal?: { at: number; parcel: PlannedParcel }; challenge?: { at: number; parcel: PlannedParcel }; black?: { at: number; parcel: PlannedParcel } };
 }
@@ -442,6 +444,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   // M21: a favour from someone in town today whose errand fits the day.
   const inTown = new Set(npcs.map((n) => n.id));
   const favour = R?.favour ? pickFavour(o.seed, R.favour, (id) => (inTown.has(id) ? homes.get(id) : undefined), weather) : undefined;
+  const stream = planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined, Boolean(o.noDuo));
   return {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
     goldenFraction: (R ? 1 / 6 : GOLDEN_FRACTION) * (event === 'lanterns' ? 2 : 1) + (R?.goldenBonus ?? 0),
@@ -449,14 +452,14 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     pets: (o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : []).map((x) => (o.bonds?.[x.kind] ? { ...x, bond: o.bonds[x.kind]! } : x)),
     open, shortcuts,
     schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
-    stream: planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined, Boolean(o.noDuo)),
+    stream,
     mailTarget: R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
     ...(R ? { round: { ...R, focus: [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
     ...(o.festival ? { festival: { id: o.festival.id, name: o.festival.name } } : {}),
     ...(surprises ? { surprises } : {}),
     ...(favour ? { favour } : {}),
     ...(o.trophies?.length ? { trophies: o.trophies.map((t) => ({ ...t })) } : {}),
-    ...(o.finds ? { finds: planFinds(o.seed, spots) } : {}),
+    ...(o.finds ? { finds: planFinds(o.seed, spots), giftGivers: pickGiftGivers(o.seed, [...parcels, ...stream.slice(0, 12)].map((q) => q.recipientId)) } : {}),
   };
 }
 

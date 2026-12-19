@@ -42,9 +42,11 @@ export interface HomeState {
   snacks: string[];
   /** This evening's cares so far (v23, M27): `kind:care`; only the first of each counts. */
   cared: string[];
+  /** The project you are gathering for (v23, M27 step 6): a furniture or recipe id, or '' for none. */
+  pinned: string;
 }
 
-export const emptyHome = (): HomeState => ({ mats: {}, owned: {}, placed: {}, bonds: {}, evening: '', points: 0, snacks: [], cared: [] });
+export const emptyHome = (): HomeState => ({ mats: {}, owned: {}, placed: {}, bonds: {}, evening: '', points: 0, snacks: [], cared: [], pinned: '' });
 
 // ---- finds and gifts (the day) ----------------------------------------------------------------------------------
 
@@ -72,16 +74,37 @@ export function planFinds(seed: number, spots: readonly (readonly number[])[], c
   return out;
 }
 
-/** A thank-you gift for a delivery: a seeded roll on the parcel, only for 2+ stars. */
-export function giftFor(seed: number, parcelUid: number, stars: number): string | null {
+/** A thank-you gift for a delivery: a seeded roll on the parcel, only for 2+ stars. `sure` (M27 step 6: one of the
+ * day's known gift-givers) skips the roll. */
+export function giftFor(seed: number, parcelUid: number, stars: number, sure = false): string | null {
   if (stars < 2) return null;
   const rng = mulberry32(hashSeed(seed, 0x91f7 + parcelUid));
-  if (rng() >= HOME.giftChance) return null;
+  if (rng() >= HOME.giftChance && !sure) return null;
   const gifts = MATERIALS.filter((m) => m.kind === 'gift');
   return gifts[Math.floor(rng() * gifts.length)]!.id;
 }
 
 export const FIND_REACH = 1.9;
+
+/** M27 step 6: today's known gift-givers: 2-3 of the day's recipients (the dawn mail and the first of the stream) who
+ * always say thank you with a gift for a 2-star delivery. Seeded; in the order the mail names them. */
+export function pickGiftGivers(seed: number, recipients: readonly string[]): string[] {
+  const rng = mulberry32(hashSeed(seed, 0x9179));
+  const pool = [...new Set(recipients)];
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j]!, pool[i]!]; }
+  return pool.slice(0, 2 + (rng() < 0.5 ? 1 : 0));
+}
+
+/** M27 step 6: a pinned project (furniture or recipe): its name and cost, or undefined. */
+export function pinnedProject(id: string): { id: string; name: string; icon: string; cost: Readonly<Record<string, number>> } | undefined {
+  const f = getFurniture(id) ?? KITCHEN.find((k) => k.id === id);
+  return f ? { id: f.id, name: f.name, icon: f.icon, cost: f.cost } : undefined;
+}
+/** What a pinned project still needs, given the bag (and today's gatherings): material id to [have, need]. */
+export function stillNeeds(id: string, have: Readonly<Record<string, number>>): [string, number, number][] {
+  const p = pinnedProject(id);
+  return p ? Object.entries(p.cost).map(([k, n]) => [k, Math.min(n, have[k] ?? 0), n] as [string, number, number]) : [];
+}
 
 /** M27: what a finished round sends home: a few seeded materials (finds and gifts alike), more for a win. */
 export function souvenirs(seed: number, won: boolean): string[] {

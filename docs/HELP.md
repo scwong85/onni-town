@@ -798,6 +798,10 @@ Levels bring things you can see: ♥1 walks a little faster (up to 15% at ♥5, 
 
 **Rounds keep their pace:** no finds, gifts or evenings in a round. A finished round sends 2–3 souvenir materials home (2 more for a win), shown on the round's end screen.
 
+**Working towards something.** On the Workbench or in the Kitchen, press 📌 on a card to pin it. On the next free-play days a chip at the top left shows what it still needs (your bag plus today's finds and gifts), and the finds it needs glow ✦ on the map. Crafting or cooking it unpins it.
+
+**Gift-givers.** Each free-play morning names 2–3 of the day's recipients who are feeling generous; they have a 🎁 over their home on the map, and a 2-star delivery to them always brings a gift home.
+
 **From the title screen** the **Home** tile opens the house any time outside a day: craft furniture (materials only, no evening points) and arrange the room. Cooking and pet care are for free play's evenings.
 
 **The room.** Home is a little cottage room you can see: the furniture you craft stands in it, and your pets wander about, nap on the pet bed or the rug, and hop, sway or spin when you care for them. On the Room tab the free spots glow: click or tap one in the room (or in the list beside it) and pick what goes there. Drag the room, or push the right stick sideways, to look round a little.

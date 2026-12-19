@@ -481,6 +481,12 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await page.click('#tab-bench');
     await page.click('#craft-rug');
     expect(await page.evaluate(() => (window as any).__onni.save().home.owned.rug)).toBe(1);
+    // M27 step 6: pin a project to work towards (its card glows; tomorrow it rides along on the HUD).
+    await page.click('#home .pin-btn:not(#pin-rug)');
+    const pinned: string = await page.evaluate(() => (window as any).__onni.save().home.pinned);
+    expect(pinned).not.toBe('');
+    expect(await page.getAttribute(`#pin-${pinned}`, 'aria-pressed')).toBe('true');
+    expect(await page.$$eval('#home .hm-card.pinned', (c) => c.length)).toBe(1);
     await page.click('#tab-room');
     await page.click('#slot-floor1');
     await page.click('#put-rug');
@@ -522,8 +528,13 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await page.evaluate(() => { (window as any).__pad = null; });
     // The Snack comes along on the next day.
     await page.click('#next-day');
+    // M27 step 6: the morning names today's gift-givers, and the pinned project shows on the HUD.
+    expect(await page.textContent('#gift-givers')).toContain('Feeling generous today');
     await page.click('#start-day');
     await page.waitForFunction(() => (window as any).__onni.world.state.players[0].snacks?.length === 1);
+    await page.waitForSelector('#pin-chip:not([hidden])');
+    expect(await page.textContent('#pin-chip')).toContain('📌');
+    await snap(page, '115d-pin-chip');
     expect(errors).toEqual([]);
   }, 90_000);
 

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { planDay } from '../src/sim/dayplan';
 import { initPhysics, CAPSULE_CENTER_Y } from '../src/sim/physics';
 import { createWorld, teleportPlayer } from '../src/sim/world';
-import { addMaterials, beginEvening, BOND_LEVELS, bondHas, bondLevel, bondOf, bondProgress, bondSpeed, canPay, care, CARE, caredTonight, cook, craft, emptyHome, FURNITURE, giftFor, HOME, KITCHEN, MATERIALS, MAX_BOND, MAX_LEVEL, nextUnlock, piecesPlaced, place, planFinds, pointsFor, rescaleBond, souvenirs, spare, clear, wishOf } from '../src/sim/home';
+import { pickGiftGivers, pinnedProject, stillNeeds, addMaterials, beginEvening, BOND_LEVELS, bondHas, bondLevel, bondOf, bondProgress, bondSpeed, canPay, care, CARE, caredTonight, cook, craft, emptyHome, FURNITURE, giftFor, HOME, KITCHEN, MATERIALS, MAX_BOND, MAX_LEVEL, nextUnlock, piecesPlaced, place, planFinds, pointsFor, rescaleBond, souvenirs, spare, clear, wishOf } from '../src/sim/home';
 import { finishRound } from '../src/save/save';
 import { newRun, ROUND, roundPlanOptions } from '../src/sim/round';
 import { HostSession } from '../src/net/host';
@@ -31,7 +31,7 @@ describe('route finds and gifts', () => {
     expect(planFinds(6, level.spots)).not.toEqual(a);
     // Asking for finds changes nothing else about the day.
     const plain = planDay({ seed: 5, players: 1 }), withFinds = planDay({ seed: 5, players: 1, finds: true });
-    expect({ ...withFinds, finds: undefined }).toEqual({ ...plain, finds: undefined });
+    expect({ ...withFinds, finds: undefined, giftGivers: undefined }).toEqual({ ...plain, finds: undefined, giftGivers: undefined });
   });
 
   it('walking over a find picks it up once, and it goes in the bag', async () => {
@@ -248,5 +248,51 @@ describe('M27: Home moves to free play', () => {
     const host = new HostSession(world, { name: 'A', profile: { rank: 1, rankTest: false, free: { couriers: [], stamps: [], equipped: [], slots: 8, snacks: ['coffee', 'bun'] } } });
     await host.nextDay(planDay({ seed: 11, players: 1, finds: true }), 60);
     expect(world.state.players[0]!.snacks).toEqual(['coffee', 'bun']);
+  });
+});
+
+describe('M27 step 6: pinned projects and gift-givers', () => {
+  it('picks 2-3 distinct gift-givers from the day’s recipients, the same for the same seed', () => {
+    const rec = ['a', 'b', 'c', 'd', 'a', 'e'];
+    for (let seed = 1; seed < 40; seed++) {
+      const g = pickGiftGivers(seed, rec);
+      expect(g.length).toBeGreaterThanOrEqual(2);
+      expect(g.length).toBeLessThanOrEqual(3);
+      expect(new Set(g).size).toBe(g.length);
+      for (const id of g) expect(rec).toContain(id);
+      expect(pickGiftGivers(seed, rec)).toEqual(g);
+    }
+    expect(pickGiftGivers(3, ['solo'])).toEqual(['solo']);
+  });
+
+  it('free-play plans name their gift-givers among the day’s mail; rounds have none', () => {
+    const p = planDay({ seed: 77, players: 1, dayNumber: 3, finds: true });
+    expect(p.giftGivers!.length).toBeGreaterThanOrEqual(2);
+    const recips = new Set([...p.parcels.map((q) => q.recipientId), ...(p.stream ?? []).map((q) => q.recipientId)]);
+    for (const id of p.giftGivers!) expect(recips.has(id)).toBe(true);
+    expect(planDay({ seed: 77, players: 1, dayNumber: 3 }).giftGivers).toBeUndefined();
+  });
+
+  it('a 2-star delivery to a gift-giver always gives a gift; 1 star never does', () => {
+    for (let uid = 0; uid < 30; uid++) {
+      expect(giftFor(5, uid, 2, true)).not.toBeNull();
+      expect(giftFor(5, uid, 1, true)).toBeNull();
+    }
+    // Without the promise, some 2-star deliveries give nothing.
+    expect(Array.from({ length: 30 }, (_, uid) => giftFor(5, uid, 2)).some((g) => g === null)).toBe(true);
+  });
+
+  it('a pinned project says what it still needs; the pin survives the save only if it names a project', () => {
+    const f = FURNITURE[0]!;
+    const [mat, need] = Object.entries(f.cost)[0]!;
+    expect(pinnedProject(f.id)!.name).toBe(f.name);
+    expect(pinnedProject(KITCHEN[0]!.id)!.name).toBe(KITCHEN[0]!.name);
+    expect(pinnedProject('nope')).toBeUndefined();
+    const n = stillNeeds(f.id, { [mat]: need + 5 });
+    expect(n.find(([k]) => k === mat)).toEqual([mat, need, need]);
+    expect(stillNeeds(f.id, {}).every(([, h]) => h === 0)).toBe(true);
+    expect(sanitizeHome({ ...emptyHome(), pinned: f.id }).pinned).toBe(f.id);
+    expect(sanitizeHome({ ...emptyHome(), pinned: 'nope' }).pinned).toBe('');
+    expect(sanitizeHome({ ...emptyHome(), pinned: 7 }).pinned).toBe('');
   });
 });
