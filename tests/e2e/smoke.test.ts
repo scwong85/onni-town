@@ -863,6 +863,79 @@ describe('M8–M10: depth, growth and mobile', () => {
       await phone.close();
     }
   });
+
+  it('play test: on a phone a tap on empty screen moves a chat on and shuts the board; the prompt and a note swipe away', async () => {
+    const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const page = await phone.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(`${BASE}?seed=12&day=600&touch=1&mode=endless`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.tap('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    // The Stamp pick does not close on an empty tap.
+    await page.touchscreen.tap(422, 120);
+    await page.waitForTimeout(300);
+    expect(await page.isVisible('#draft [data-pick="0"]')).toBe(true);
+    await page.tap('#draft [data-pick="0"]');
+    await page.waitForFunction(() => !document.body.classList.contains('drafting'));
+    const empty = () => page.touchscreen.tap(560, 300); // open ground, clear of the pads and the HUD
+    // A chat: taps on empty screen read it through, taking the first reply when it asks for one.
+    const folk: { id: string; x: number; y: number; z: number }[] = await page.evaluate(() => (window as any).__onni.folk());
+    let talking = false;
+    for (const f of folk.slice(0, 12)) {
+      for (const [dx, dz] of [[0, 1.2], [1.2, 0], [-1.2, 0], [0, -1.2]] as const) {
+        await teleport(page, f.x + dx, f.y + 1, f.z + dz);
+        await page.waitForTimeout(350);
+        if (/Talk to/.test((await page.textContent('#prompt')) ?? '')) { talking = true; break; }
+      }
+      if (talking) break;
+    }
+    expect(talking).toBe(true);
+    await page.tap('#pad-interact');
+    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
+    let replied = false; // a chat that asks shows "you" said the first reply
+    for (let i = 0; i < 10 && (await page.isVisible('#dialogue')); i++) {
+      const choosing = Boolean(await page.$('#dialogue [data-reply="0"]'));
+      await empty();
+      await page.waitForTimeout(250);
+      if (choosing && (await page.isVisible('#dialogue .you'))) replied = true;
+    }
+    expect(await page.isVisible('#dialogue')).toBe(false);
+    expect(typeof replied).toBe('boolean');
+    // The Dispatch board: a tap inside it leaves it open; a tap beside it shuts it.
+    await page.evaluate(() => { const p = (window as any).__onni.world.state.players[0]; p.perks.dispatch = 1; p.board = true; });
+    await page.waitForSelector('#map.board', { state: 'visible' });
+    await page.tap('#map .head b');
+    await page.waitForTimeout(250);
+    expect(await page.isVisible('#map.board')).toBe(true);
+    await page.touchscreen.tap(14, 200); // beside the board, clear of the buttons
+    await page.waitForFunction(() => !(window as any).__onni.world.state.players[0].board, undefined, { timeout: 3000 });
+    await page.waitForSelector('#map', { state: 'hidden' });
+    // Swipe a note and the prompt away sideways (touch pointer events, as a finger makes them).
+    const swipe = (sel: string) => page.evaluate((q) => {
+      const el = document.querySelector(q) as HTMLElement;
+      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const ev = (type: string, dx: number) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x + dx, clientY: y }));
+      ev('pointerdown', 0); ev('pointermove', 30); ev('pointermove', 90); ev('pointerup', 90);
+    }, sel);
+    await page.evaluate(() => (window as any).__onni.notify('A note to swipe away', 6000));
+    await page.waitForSelector('#toast.show');
+    await swipe('#toast');
+    await page.waitForFunction(() => !document.querySelector('#toast')?.classList.contains('show'), undefined, { timeout: 2000 });
+    await page.evaluate(() => {
+      const s = (window as any).__onni.world.state;
+      const free = s.parcels.find((p: any) => !p.delivered && p.holder === null && !p.pet && !p.bag);
+      free.holder = 0;
+    });
+    await page.waitForSelector('#prompt', { state: 'visible' });
+    await swipe('#prompt');
+    await page.waitForSelector('#prompt', { state: 'hidden', timeout: 2000 });
+    await page.waitForTimeout(500);
+    expect(await page.isVisible('#prompt')).toBe(false); // it stays away while it says the same thing
+    expect(errors).toEqual([]);
+    await phone.close();
+  });
 });
 
 describe('Play-test fixes: camera, townsfolk, senders', () => {

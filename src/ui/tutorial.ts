@@ -3,6 +3,7 @@ import type { Device } from '../input';
 import { bindingLabel, keyLabel, keymap, type Action } from '../input/keymap';
 import { icon } from './icons';
 import { leave } from './feel';
+import { swipeAway } from './gestures';
 
 /**
  * Onboarding: a short, replayable guide (controls, the screen, delivering, days, Stamps, subclasses) shown the first
@@ -202,7 +203,12 @@ export class Tips {
     this.el.id = 'tip';
     this.el.className = 'ui';
     this.el.style.display = 'none';
-    this.el.addEventListener('pointerdown', (e) => { e.preventDefault(); this.hide(); });
+    // A click (or a tap on ✕) closes it; on a touch screen a tap or a sideways swipe does.
+    this.el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' && !(e.target as HTMLElement).closest('.tip-ok')) return;
+      e.preventDefault(); this.hide();
+    });
+    swipeAway(this.el, () => this.hide(), () => this.hide());
     document.body.appendChild(this.el);
   }
 
@@ -228,6 +234,7 @@ export class Tips {
   }
 
   hide(): void {
+    if (!this.current) { this.el.style.display = 'none'; return; }
     this.point(undefined);
     window.clearTimeout(this.timer);
     this.el.style.display = 'none';

@@ -71,6 +71,9 @@ export class NotifyQueue {
     return this.current;
   }
 
+  /** The note showing goes now (swiped away); the next one waiting comes up on the next update. */
+  dismiss(): void { this.current = null; }
+
   /** When the next change is due (the note showing ends, or a counter goes), or null when nothing is up. */
   nextChange(): number | null {
     const times = [...(this.current ? [this.end()] : []), ...[...this.counters.values()].map((c) => c.until)];

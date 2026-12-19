@@ -18,6 +18,7 @@ import { EVENT_INFO, crowdDayOf, TIER_TIPS, WEATHER_INFO } from '../sim/dayplan'
 import { activeStyles, activeSynergies, combosIn, getStampDef, hybridSets, isDormant, perksFor, styleOf, subclassOf } from '../sim/stamps';
 import { atHome, awaitingReply, BALANCE, braced, dueOf, EXPRESS, expressTarget, routeOrder, RUN_SECS, SECOND_WIND, chainMultiplier, CHAIN_SECONDS, courierOptsFor, AIM, FORMATIONS, jugglePick, keeperRoom, perksOf, stackedBy, SKIP_COINS, SWAY, nextKept, openShops, openStops, petFor, slotsIn, throwRule, townNow, type WorldEvent } from '../sim/world';
 import { talkAt, talkText } from '../sim/dialogue';
+import { swipeAway } from './gestures';
 import { describeStop, npcAt } from '../sim/routines';
 import { watched } from '../sim/crowd';
 import { TICK_RATE } from '../sim/constants';
@@ -138,6 +139,10 @@ export class Hud {
     return Math.round(r.from + (r.to - r.from) * (1 - (1 - k) ** 2));
   }
   private toastTimer = 0;
+  /** Play test: what a tap on empty screen does to the chat showing ('next' line or 'choose' the first reply). */
+  chat: 'none' | 'next' | 'choose' = 'none';
+  /** A prompt swiped away on a phone stays away until it says something else (numbers aside). */
+  private promptGone = '';
   /** M29: where the courier was last frame, and when it last moved (for the quiet HUD and the controls line). */
   /** M29 step 4: when each blocked-verb whisper may show again. */
   private blockedAt: Record<string, number> = {};
@@ -166,6 +171,9 @@ export class Hud {
       const r = (e.target as HTMLElement).closest('[data-reply]');
       if (r) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3][Number(r.getAttribute('data-reply'))]!); }
     });
+    // Play test: on a phone, the prompt and a note can be swiped away sideways.
+    swipeAway(this.prompt, () => { this.promptGone = promptKey(this.cache.get('prompt') ?? ''); this.prompt.style.display = 'none'; });
+    swipeAway(this.toastEl, () => { this.notes.dismiss(); this.pumpNotes(); });
     this.bookChip.addEventListener('pointerdown', (e) => { e.preventDefault(); this.stampBar.classList.toggle('open'); pageTurn(); });
     this.stampBar.addEventListener('pointerdown', () => { if (isTouch()) this.stampBar.classList.remove('open'); });
     this.pockets.addEventListener('pointerdown', (e) => {
@@ -525,6 +533,7 @@ export class Hud {
       const replies = choosing ? `<div class="replies">${t.choices.map((c, i) => `<div class="reply" data-reply="${i}">${keys[i] ? `<b class="key">${keys[i]}</b> ` : ''}${c.text}</div>`).join('')}</div>` : '';
       const last = p.scene.line >= p.scene.lineCount - 1;
       const next = choosing ? `pick a reply · ${glyph(device, 'drop')} walk away` : `${glyph(device, 'interact')} ${last ? 'bye' : 'next'} · ${glyph(device, 'drop')} walk away`;
+      this.chat = choosing ? 'choose' : 'next';
       this.set(this.dialogue, 'dlg', `<div class="name">${npc.name} <span class="muted">${npc.title}${raw?.npc === '*' ? ' · gossip' : ''}</span></div>
         ${you}<div class="text">${text}</div>${replies}<div class="next">${next}</div>`);
       this.dialogue.style.display = 'block';
@@ -532,10 +541,11 @@ export class Hud {
       const npc = getNpcDef(p.scene.npcId);
       const text = reactionLines(npc, p.scene.stars)[p.scene.line] ?? '';
       const last = p.scene.line >= p.scene.lineCount - 1;
+      this.chat = 'next';
       this.set(this.dialogue, 'dlg', `<div class="name">${npc.name} <span class="stars">${'★'.repeat(p.scene.stars)}</span></div>
         <div class="text">${text}</div><div class="next">${glyph(device, 'interact')} ${last ? 'close' : 'next'}</div>`);
       this.dialogue.style.display = 'block';
-    } else this.dialogue.style.display = 'none';
+    } else { this.chat = 'none'; this.dialogue.style.display = 'none'; }
 
     // Day info: weather and event under the clock
     const plan = state.plan;
@@ -793,7 +803,8 @@ export class Hud {
       }
     }
     this.set(this.prompt, 'prompt', html);
-    this.prompt.style.display = html ? 'block' : 'none';
+    if (this.promptGone && promptKey(html) !== this.promptGone) this.promptGone = '';
+    this.prompt.style.display = html && !this.promptGone ? 'block' : 'none';
 
     // Throw charge (M29: the thermometer is gone; puffs show on the Deliver-to card)
     const charge = playing && p ? p.throwCharge : 0;
@@ -806,3 +817,6 @@ export class Hud {
     this.charge.classList.toggle('perfect', zone || Boolean(p && (p.aimStart ?? -1) >= 0 && charge >= AIM.perfect));
   }
 }
+
+/** A prompt's words without its numbers (a countdown or a distance), so a prompt swiped away stays away while they tick. */
+const promptKey = (html: string): string => html.replace(/\d+/g, '#');

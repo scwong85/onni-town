@@ -757,7 +757,7 @@ body.touch #objective .ob-ico { font-size:24px; } body.touch #objective .ob-name
 body.touch #objective .ob-dir { min-width:40px; font-size:12px; } body.touch #objective .ob-arrow { font-size:24px; }
 #toast, body.round #toast { top:132px; } body.has-bar #toast { top:176px; }
 body.touch #toast, body.touch.round #toast, body.touch.has-bar #toast { left:calc(8px + var(--sl)); top:calc(70px + var(--st)); max-width:min(28vw,230px); box-sizing:border-box; text-align:left; transform:translate(0, -6px); }
-body.touch #toast.show { transform:none; } body.touch.reduce-motion #toast { transform:none; }
+body.touch #toast.show { transform:none; } body.touch #toast.show { pointer-events:auto; touch-action:none; } body.touch #prompt, body.touch #tip { touch-action:none; } body.touch.reduce-motion #toast { transform:none; }
 body.touch.drawer-open #objective { display:none !important; }
 
 /* ---- Onboarding: the How to play guide and one-time tips. */
