@@ -1,6 +1,6 @@
 # Less is more: a streamlining study
 
-Status: **research, for review.** No game code changes until the plan is agreed.
+Status: **agreed 2026-12-19; M29 in progress.** Decisions are in section 10.
 
 ## 1. The feedback
 
@@ -188,24 +188,31 @@ The current 10 onboarding tips in `tutorial.json` would be reordered to this sch
 
   If the player can answer each without guessing, the screen is saying the right things.
 
-## 9. Proposed order of work (M29, for review)
+## 9. Order of work (M29)
 
-1. **Message tiers.** Add whisper, note and moment to the HUD, move each of the 53 toast calls to a tier, and add the shared
+1. **Message tiers.** Add whisper, note and moment to the HUD, move each toast call to a tier, and add the shared
    moment slot under the clock. This step alone removes most of the noise.
-2. **Fade while moving.** Purse, day info, chip, stamp bar. The controls hint line by day and idle. Day info into the clock.
-3. **Hot and cold as a bonus.** Steam and frost on the parcel, "Still warm!" flourish and tip, slower visible drift,
-   remove the thermometer. Balance bots re-run for the tip change. A save change only if the score formula is stored.
-4. **World labels by distance.** Icons far, text near; "deliver here" only for carried mail.
-5. **Surprises with a place.** Bottle glint and chime, a ✨ edge arrow, its reward as a moment and on the postcard.
-6. **Days 1–5 schedule.** Gate traits per day and reorder the tips; a day that needs a throw.
-7. **Events that bite.** Bridge works closes the Hill routes for real; check the other events the same way.
+2. **Fade while moving.** Purse, day info, chip, stamp bar fade while the courier moves (a setting keeps them on). The
+   controls hint line only on early days or when idle.
+3. **Bridge works, rebuilt.** The barriers stand on the Grand Bridge (harbour to Old Town), the one used every day. The
+   bridge is visibly broken; the way round the side still works, only slower. The gap is shorter than a throw, so parcels
+   can be thrown across, and Siri can glide over.
+4. **Hot and cold as a bonus; fragile costs nothing.** Steam and frost on the parcel, a "Still warm!" flourish and tip,
+   remove the thermometer. Fragile damage no longer lowers the score; Stamps that mention it are reworded (same ids, no
+   save migration). Balance bots re-run.
+5. **World labels by distance.** Icons far, text near; "deliver here" only for carried mail.
+6. **Surprises with a place.** Bottle glint and chime, a ✨ edge arrow, its reward as a moment and on the postcard.
+7. **Days 1–5 schedule.** Reorder the tips; a day that needs a throw.
 8. **Tests and the screen-budget check,** docs, deploy.
 
-Steps 1 and 2 are pure UI and low risk; they could ship first for a quick play test before the sim changes in 3, 6 and 7.
+## 10. Decisions (designer, 2026-12-19)
 
-## 10. Open questions for the designer
-
-1. Hot and cold as a **bonus only** (no penalty), or a bonus plus a mild penalty? A bonus only is the cozier choice.
-2. Should the days 1–5 schedule also apply to a **new round** (the roguelite), or only to a first free-play save?
-3. Retire **Bridge works**, or rebuild it so it closes the Hill routes?
-4. Fade while moving: **on by default**, with a setting to keep the HUD always visible?
+1. **Fragile and temperature:** neither the designer nor the tester cares about them; the game is about delivering as
+   many parcels as fast as possible. So no penalties: temperature becomes a speed bonus that rewards what players already
+   do, and fragile stops costing anything. They stay as tags because about 40 Stamp texts, gear and region hazards use
+   them. If the bonus still reads as noise in play, temperature can go entirely.
+2. **Bridge works:** rebuild it on the bridge between the harbour and Old Town. Its old barriers stood at x 42, on a side
+   footbridge removed on 2026-12-14, so the event did nothing. No plank crossing is needed: going round the side works,
+   only slower.
+3. **HUD fades while moving:** yes, on by default, with a setting to keep it always visible.
+4. Days 1–5 schedule: free play first; new rounds to be decided after the play test.
