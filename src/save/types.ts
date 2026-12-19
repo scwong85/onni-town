@@ -26,7 +26,7 @@ export interface Album {
  * and the town's day stay for the endless day reached by URL (co-op links, fixed test days).
  */
 export interface PlayerSave {
-  version: 22;
+  version: 23;
   name: string;
   /** 1 Trainee, 2 Courier (glide), 3 Senior Courier (kick-sled), 4 Postmaster's Pick (double jump, wall kick), 5 Wind Rider (gale dash). */
   rank: number;
@@ -94,11 +94,11 @@ export interface RoundLogEntry {
 /** How many rounds the log keeps. */
 export const ROUND_LOG_MAX = 20;
 
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 export const SAVE_KEY = 'onni.save';
 
 export const freshSave = (name = 'Courier'): PlayerSave => ({
-  version: 22, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
+  version: 23, name, rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {},
   cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [], pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
   meta: { postStamps: 0, stampsUnlocked: [], couriers: {}, combos: [], roundLog: [], stampSeals: {}, commissions: [], trophies: [] }, album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {} }, free: emptyFree(), home: emptyHome(),
 });

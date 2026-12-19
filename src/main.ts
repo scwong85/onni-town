@@ -13,7 +13,7 @@ import { showAlbum } from './ui/album';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
-import { addMaterials, bagCount, bondLevels, emptyHome, eveningKey } from './sim/home';
+import { addMaterials, bondHas, bondLevels, emptyHome } from './sim/home';
 import { homeRoomInfo, setHomeRoom, setPetStage, showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
@@ -22,7 +22,7 @@ import { isPetKind, shortcutsOf, type PetKind, type ShopId } from './sim/content
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
-import { getParcelDef, parcelDefs } from './sim/content';
+import { getParcelDef, getPetDef, parcelDefs } from './sim/content';
 import { dayFraction, isGoldenHour } from './sim/day';
 import { CARD_EVENTS, EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
@@ -721,9 +721,13 @@ async function boot() {
       const me = state.players.find((p) => p.id === session.localId);
       if (me && performance.now() - shinyAt > 40_000) {
         const taken = new Set(state.found ?? []);
-        if (state.plan.finds.some((f) => !taken.has(f.id) && Math.hypot(me.pos.x - f.pos[0], me.pos.z - f.pos[2]) < 14)) {
+        // M27 step 5 (♥6): a well-bonded pet sniffs finds out from further away.
+        const sniffer = state.plan.pets.find((x) => x.owner === session.localId && bondHas(x.bond ?? 0, 'sniff'));
+        const reach = sniffer ? 28 : 14;
+        if (state.plan.finds.some((f) => !taken.has(f.id) && Math.hypot(me.pos.x - f.pos[0], me.pos.z - f.pos[2]) < reach)) {
           shinyAt = performance.now();
-          hud.toast('✨ Something shiny is lying close by', 2600, 'low', 'shiny');
+          if (sniffer) hud.toast(`🐾 Your ${getPetDef(sniffer.kind).name.toLowerCase()} sniffs something shiny nearby`, 2600, 'low', 'shiny');
+          else hud.toast('✨ Something shiny is lying close by', 2600, 'low', 'shiny');
         }
       }
     }

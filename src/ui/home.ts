@@ -7,7 +7,7 @@
 import { keepFocus, leave } from './feel';
 import { getPetDef, type PetKind } from '../sim/content';
 import {
-  bagCount, beginEvening, bondOf, canPay, care, CARE, clear, cook, craft, FURNITURE, getFurniture, getMaterial, HOME, KITCHEN, MATERIALS, piecesPlaced, place, pointsFor, SLOTS, spare,
+  bagCount, beginEvening, bondHas, bondOf, bondProgress, canPay, care, CARE, caredTonight, clear, MAX_BOND, MAX_LEVEL, nextUnlock, wishOf, cook, craft, FURNITURE, getFurniture, getMaterial, HOME, KITCHEN, MATERIALS, piecesPlaced, place, pointsFor, SLOTS, spare,
   type Action, type HomeState,
 } from '../sim/home';
 import { POCKETS } from '../sim/surprises';
@@ -27,6 +27,7 @@ export interface HomeRoomUi {
   setSpots(show: boolean, picking: string | null): void;
   onPick(f: (slot: string) => void): void;
   react(pet: number, mood: 'feed' | 'brush' | 'play'): void;
+  greet(pet: number): void;
   petScreen(pet: number): { x: number; y: number } | null;
   inset(right: number): void;
   turn(rate: number): void;
@@ -69,11 +70,13 @@ export function showHome(o: HomeOptions): { close: () => void } {
   document.body.appendChild(root);
   const h = o.home;
   const titleMode = o.mode === 'title';
-  if (!titleMode) beginEvening(h, o.evening);
+  // A new evening: the pets run to the door to greet you (a free cuddle each).
+  const greeted = titleMode ? [] : beginEvening(h, o.evening, o.pets);
   let tab: Tab = 'room';
   let picking: string | null = null;
-  let note = '';
-  let caredTonight = false;
+  let note = greeted.length ? `🐾 ${greeted.map((k) => getPetDef(k as PetKind).name).join(' and ')} ran to the door to greet you! (+1 ♥ each)` : '';
+  if (greeted.length) o.onChange();
+  let caredAny = false;
   const done = (a: Action) => { note = a.note; o.onChange(); render(); };
   // The room: a canvas filling the screen behind the panels.
   let room: HomeRoomUi | null = null;
@@ -91,6 +94,8 @@ export function showHome(o: HomeOptions): { close: () => void } {
   const emoteLayer = document.createElement('div');
   emoteLayer.className = 'hm-emotes';
   if (room) { root.classList.add('hm-3d'); root.appendChild(emoteLayer); }
+  // The pets who greeted you come in at the door.
+  o.pets.forEach((k, slot) => { if (greeted.includes(k)) room?.greet(slot); });
   room?.onPick((slot) => { tab = 'room'; picking = picking === slot ? null : slot; note = ''; render(); });
   const fitRoom = () => {
     const pane = ui.querySelector<HTMLElement>('.hm-pane');
@@ -167,19 +172,24 @@ export function showHome(o: HomeOptions): { close: () => void } {
     ? '<p class="muted hm-nopet">No pet walks with you yet. Buy one in a pet shop in town and it will be waiting here tonight.</p>'
     : `<div class="hm-pets">${o.pets.map((k, slot) => {
       const d = getPetDef(k as PetKind);
-      const pts = h.bonds[k] ?? 0, lv = bondOf(h, k);
+      const pts = h.bonds[k] ?? 0, lv = bondOf(h, k), prog = bondProgress(pts);
       const bonus = (HOME.bond.courierBonus as Record<string, number>)[o.courier];
-      const full = pts >= HOME.bond.maxLevel * HOME.bond.perLevel;
-      return `<div class="hm-card pet">${room ? '' : `<div class="hm-pet-stage" id="pet-stage-${slot}">${stages[slot]?.stage ? '' : `<div class="hm-big">🐾</div>`}</div>`}<b>${esc(d.name)}</b><div class="hm-bond">${'♥'.repeat(lv)}${'♡'.repeat(HOME.bond.maxLevel - lv)}</div>
-        <div class="muted">${lv ? `Walks ${Math.round(lv * HOME.bond.speedPerLevel * 100)}% faster.` : 'A first bond is three cares away.'}${bonus ? ' Wilma bonds twice as fast.' : ''}</div>
-        <div class="hm-bar"><i style="width:${Math.min(100, (pts / (HOME.bond.maxLevel * HOME.bond.perLevel)) * 100)}%"></i></div>
-        <div>${full ? '<span class="muted">The best of friends.</span>' : CARE.map((c) => `<button class="btn tiny" id="care-${slot}-${c.id}" title="${esc(c.blurb)}" ${h.points > 0 ? '' : 'disabled'}>${c.icon} ${c.name}</button>`).join(' ')}</div></div>`;
+      const full = pts >= MAX_BOND;
+      const wish = CARE.find((c) => c.id === wishOf(h, k))!;
+      const next = nextUnlock(lv);
+      const wished = caredTonight(h, k, wish.id);
+      return `<div class="hm-card pet">${room ? '' : `<div class="hm-pet-stage" id="pet-stage-${slot}">${stages[slot]?.stage ? '' : `<div class="hm-big">🐾</div>`}</div>`}<b>${esc(d.name)}</b><div class="hm-bond" title="Bond ♥${lv} of ${MAX_LEVEL}">${'♥'.repeat(lv)}${'♡'.repeat(MAX_LEVEL - lv)}</div>
+        <div class="hm-bar"><i style="width:${full ? 100 : Math.round((prog.into / prog.need) * 100)}%"></i></div>
+        <div class="muted">${full ? '' : `${prog.into} / ${prog.need} to ♥${lv + 1}. `}${bondHas(lv, 'friends') ? '<b>Best friends.</b> ' : ''}${lv ? `Walks ${Math.round(Math.min(lv, HOME.bond.speedCap) * HOME.bond.speedPerLevel * 100)}% faster.` : ''}${bonus ? ' Wilma bonds twice as fast.' : ''}</div>
+        ${next ? `<div class="muted hm-next" id="next-unlock-${slot}">At ♥${next.level}: ${esc(next.text)}</div>` : ''}
+        ${full ? '<span class="muted">The best of friends.</span>' : `<div class="hm-wish" id="wish-${slot}">💭 ${wished ? `Got their wish: ${wish.icon} ${esc(wish.name)}` : `Wishes for ${wish.icon} <b>${esc(wish.name)}</b> tonight (+${HOME.bond.wishBonus} ♥)`}</div>
+        <div>${CARE.map((c) => { const did = caredTonight(h, k, c.id); return `<button class="btn tiny${c.id === wish.id && !did ? ' wish' : ''}" id="care-${slot}-${c.id}" title="${esc(c.blurb)}${did ? ' (done tonight)' : ''}" ${h.points > 0 && !did ? '' : 'disabled'}>${did ? '✓' : c.icon} ${c.name}</button>`; }).join(' ')}</div>`}</div>`;
     }).join('')}</div>`;
 
   const render = () => {
     const bag = MATERIALS.filter((m) => h.mats[m.id]).map((m) => `<span class="chip" title="${esc(m.name)}">${m.icon} ${h.mats[m.id]}</span>`).join('') || '<span class="muted">Nothing in the bag yet: a finished round sends a few souvenirs home, and in free play shiny things lie along your route and tip-top deliveries sometimes earn a gift.</span>';
     // A pet waiting for a cuddle (pets with you, points left, a bond still to grow) puts a dot on its tab: play testers forgot them.
-    const petWaits = !titleMode && !caredTonight && h.points > 0 && o.pets.some((k) => (h.bonds[k] ?? 0) < HOME.bond.maxLevel * HOME.bond.perLevel);
+    const petWaits = !titleMode && !caredAny && h.points > 0 && o.pets.some((k) => (h.bonds[k] ?? 0) < MAX_BOND);
     const tabs: [Tab, string][] = titleMode ? [['room', '🏠 Room'], ['bench', '🔨 Workbench']]
       : [['room', '🏠 Room'], ['bench', '🔨 Workbench'], ['kitchen', '🍳 Kitchen'], ['pets', `🐾 Pets${petWaits ? ' <i class="hm-dot" title="Your pet would love some attention"></i>' : ''}`]];
     const pointsPill = titleMode ? '' : `<span class="pill" id="home-points" title="Evening points: cooking, making and pet care cost one each">🌙 ${'●'.repeat(h.points)}${'○'.repeat(Math.max(0, pointsFor(h) - h.points))}</span>`;
@@ -207,7 +217,7 @@ export function showHome(o: HomeOptions): { close: () => void } {
       stages.forEach((st, slot) => { if (st.stage) root.querySelector(`#pet-stage-${slot}`)?.prepend(st.canvas); });
       o.pets.forEach((k, slot) => { for (const c of CARE) on(root, `#care-${slot}-${c.id}`, () => {
         const a = care(h, k, c.id, o.courier);
-        if (a.ok) caredTonight = true;
+        if (a.ok) caredAny = true;
         done(a);
         if (a.ok) { stages[slot]?.stage?.react(c.id as 'feed' | 'brush' | 'play'); room?.react(slot, c.id as 'feed' | 'brush' | 'play'); emote(slot, c.id); }
       }); });

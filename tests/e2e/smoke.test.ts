@@ -474,6 +474,9 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await page.click('#eve-home');
     await page.waitForSelector('#home');
     expect(await page.isVisible('#home-points')).toBe(true);
+    // M27 step 5: the cat ran to the door to greet you (a free cuddle).
+    expect(await page.textContent('#home-note')).toContain('ran to the door');
+    expect(await page.evaluate(() => (window as any).__onni.save().home.bonds.cat)).toBe(1);
     await snap(page, '115a-home');
     await page.click('#tab-bench');
     await page.click('#craft-rug');
@@ -499,10 +502,12 @@ describe('M5–M7 planned days, saves and the next day', () => {
     expect(await page.$$eval('#tab-pets .hm-dot', (d) => d.length)).toBe(1);
     await page.click('#tab-pets');
     expect(await page.evaluate(() => (window as any).__onni.homeRoom().pets.map((p: any) => p.kind))).toEqual(['cat']);
+    expect(await page.textContent('#wish-0')).toContain('Wishes for');
     await page.click('#care-0-feed');
     await page.waitForSelector('#home .hm-emotes .hm-emote');
     expect(await page.$$eval('#tab-pets .hm-dot', (d) => d.length)).toBe(0);
-    expect(await page.evaluate(() => (window as any).__onni.save().home.bonds.cat)).toBeGreaterThanOrEqual(1);
+    expect(await page.evaluate(() => (window as any).__onni.save().home.bonds.cat)).toBeGreaterThanOrEqual(2);
+    expect(await page.isDisabled('#care-0-feed')).toBe(true); // only the first feed tonight counts
     await page.waitForTimeout(400);
     await snap(page, '115c-pets');
     // The controller has the Home screen (not the evening behind it): RB steps the tabs, B goes back.
@@ -1671,7 +1676,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 22, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 23, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -2191,6 +2196,11 @@ describe('Graphics PR 8: pets', () => {
     const before = await blinks();
     await page.waitForTimeout(5000);
     expect(await blinks()).toBeGreaterThan(before);
+    // M27 step 5: a long bond shows: a bandana at ♥5, a gold star on the collar at ♥8 (the plan carries the bond).
+    await page.evaluate(() => { for (const p of (window as any).__onni.world.state.plan.pets) p.bond = 8; });
+    await page.waitForFunction(() => (window as any).__onni.petInfo().every((p: any) => p.bond === 8 && p.worn.includes('bandana') && p.worn.includes('tag')));
+    await page.evaluate(() => { for (const p of (window as any).__onni.world.state.plan.pets) p.bond = 0; });
+    await page.waitForFunction(() => (window as any).__onni.petInfo().every((p: any) => p.worn.length === 0));
     // Two parcels on the corgi ride on its back, one above the other.
     await page.evaluate(() => {
       const s = (window as any).__onni.world.state;
@@ -2731,7 +2741,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(22);
+    expect(saved.version).toBe(23);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2864,7 +2874,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(22);
+    expect(s.version).toBe(23);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -3102,7 +3112,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(22);
+    expect(s.version).toBe(23);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });

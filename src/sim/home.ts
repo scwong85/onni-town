@@ -40,9 +40,11 @@ export interface HomeState {
   points: number;
   /** Free play's pockets (v22, M27): Snacks cooked at home that come along on the next free-play days. */
   snacks: string[];
+  /** This evening's cares so far (v23, M27): `kind:care`; only the first of each counts. */
+  cared: string[];
 }
 
-export const emptyHome = (): HomeState => ({ mats: {}, owned: {}, placed: {}, bonds: {}, evening: '', points: 0, snacks: [] });
+export const emptyHome = (): HomeState => ({ mats: {}, owned: {}, placed: {}, bonds: {}, evening: '', points: 0, snacks: [], cared: [] });
 
 // ---- finds and gifts (the day) ----------------------------------------------------------------------------------
 
@@ -104,10 +106,14 @@ export const piecesPlaced = (h: HomeState): number => Object.keys(h.placed).leng
 /** Evening points a night gives: 3, one more at 4 pieces in the room and one more at 7. */
 export const pointsFor = (h: HomeState): number => HOME.points.base + HOME.points.perPieces.filter((n) => piecesPlaced(h) >= n).length;
 
-/** Starts the evening if it is a new one (a new evening refills the points); the same evening keeps what is left. */
-export function beginEvening(h: HomeState, key: string): void {
-  if (h.evening === key) return;
-  h.evening = key; h.points = pointsFor(h);
+/** Starts the evening if it is a new one (a new evening refills the points and the cares, and the pets greet you at
+ * the door with a free cuddle); the same evening keeps what is left. Returns the pets that greeted you. */
+export function beginEvening(h: HomeState, key: string, pets: readonly string[] = []): string[] {
+  if (h.evening === key) return [];
+  h.evening = key; h.points = pointsFor(h); h.cared = [];
+  const greeted = [...new Set(pets)].filter((k) => (h.bonds[k] ?? 0) < MAX_BOND);
+  for (const k of greeted) h.bonds[k] = Math.min(MAX_BOND, (h.bonds[k] ?? 0) + HOME.bond.greet);
+  return greeted;
 }
 
 export type Action = { ok: true; note: string } | { ok: false; note: string };
@@ -153,21 +159,55 @@ export function clear(h: HomeState, slot: string): void { delete h.placed[slot];
 
 // ---- pets --------------------------------------------------------------------------------------------------------
 
-export const bondLevel = (points: number): number => Math.min(HOME.bond.maxLevel, Math.floor(points / HOME.bond.perLevel));
+/** M27 step 5: the long bond. Points needed for each level (10, each a little dearer). */
+export const BOND_LEVELS: readonly number[] = HOME.bond.levels;
+export const MAX_LEVEL = BOND_LEVELS.length;
+export const MAX_BOND = BOND_LEVELS[MAX_LEVEL - 1]!;
+export const bondLevel = (points: number): number => BOND_LEVELS.filter((n) => points >= n).length;
 export const bondOf = (h: HomeState, kind: string): number => bondLevel(h.bonds[kind] ?? 0);
-/** Walking speed bonus a pet's bond gives (small, and tops out). */
-export const bondSpeed = (level: number): number => 1 + HOME.bond.speedPerLevel * Math.max(0, Math.min(HOME.bond.maxLevel, level));
+/** How far into its level a bond is: points into this level and the points the next one needs (0 at the top). */
+export function bondProgress(points: number): { level: number; into: number; need: number } {
+  const level = bondLevel(points);
+  const from = level ? BOND_LEVELS[level - 1]! : 0, to = BOND_LEVELS[level];
+  return { level, into: points - from, need: to === undefined ? 0 : to - from };
+}
+/** Walking speed bonus a pet's bond gives (small, and tops out early). */
+export const bondSpeed = (level: number): number => 1 + HOME.bond.speedPerLevel * Math.max(0, Math.min(HOME.bond.speedCap, level));
+export interface BondUnlock { level: number; key: string; text: string }
+export const BOND_UNLOCKS = HOME.bond.unlocks as BondUnlock[];
+/** Whether a bond level has an unlock (by key: trick, bandana, sniff, tag, friends). */
+export const bondHas = (level: number, key: string): boolean => BOND_UNLOCKS.some((u) => u.key === key && level >= u.level);
+/** The next thing a bond level unlocks, if any. */
+export const nextUnlock = (level: number): BondUnlock | undefined => BOND_UNLOCKS.find((u) => u.level > level);
+
+const hashText = (s: string): number => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
+/** A pet's wish tonight (one of the cares), seeded by the evening and the pet. */
+export const wishOf = (h: HomeState, kind: string): string => CARE[hashText(`${h.evening}|${kind}`) % CARE.length]!.id;
+/** Whether a care was already given tonight (only the first of each kind counts). */
+export const caredTonight = (h: HomeState, kind: string, actionId: string): boolean => h.cared.includes(`${kind}:${actionId}`);
 
 export function care(h: HomeState, kind: string, actionId: string, courier: string): Action {
   const a = CARE.find((c) => c.id === actionId);
   if (!a) return { ok: false, note: 'No such thing.' };
   const before = h.bonds[kind] ?? 0;
-  if (bondLevel(before) >= HOME.bond.maxLevel && before >= HOME.bond.maxLevel * HOME.bond.perLevel) return { ok: false, note: 'They could not be happier.' };
+  if (before >= MAX_BOND) return { ok: false, note: 'They could not be happier.' };
+  if (caredTonight(h, kind, actionId)) return { ok: false, note: 'Already done tonight: try something else.' };
   if (!spend(h)) return { ok: false, note: 'No evening left for it.' };
   const bonus = (HOME.bond.courierBonus as Record<string, number>)[courier] ?? 1;
-  h.bonds[kind] = Math.min(HOME.bond.maxLevel * HOME.bond.perLevel, before + a.gain * bonus);
+  const wished = wishOf(h, kind) === actionId;
+  h.cared.push(`${kind}:${actionId}`);
+  h.bonds[kind] = Math.min(MAX_BOND, before + (a.gain + (wished ? HOME.bond.wishBonus : 0)) * bonus);
   const up = bondLevel(h.bonds[kind]!) > bondLevel(before);
-  return { ok: true, note: up ? 'Their bond grew!' : 'They love it.' };
+  const got = up ? nextUnlock(bondLevel(before)) : undefined;
+  const wishNote = wished ? 'Just what they wished for! ' : '';
+  return { ok: true, note: up ? `${wishNote}Their bond grew to ♥${bondLevel(h.bonds[kind]!)}!${got && got.level === bondLevel(h.bonds[kind]!) ? ` ${got.text}` : ''}` : wishNote ? wishNote.trim() : 'They love it.' };
+}
+
+/** v23: the old 5-level bond (3 points a level, 15 at most) on the new scale, keeping each pet's level. */
+export function rescaleBond(old: number): number {
+  const lv = Math.min(5, Math.floor(old / 3));
+  const from = lv ? BOND_LEVELS[lv - 1]! : 0, to = BOND_LEVELS[lv]!;
+  return Math.min(to - 1, from + (old - lv * 3));
 }
 
 export const eveningKey = (run: { seed: number; day: number }): string => `${run.seed}:${run.day}`;

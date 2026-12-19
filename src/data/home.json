@@ -49,5 +49,18 @@
     { "id": "brush", "name": "Brush", "icon": "🪮", "gain": 1, "blurb": "Slow strokes until they melt." },
     { "id": "play", "name": "Play", "icon": "🎾", "gain": 1, "blurb": "A last game before bed." }
   ],
-  "bond": { "perLevel": 3, "maxLevel": 5, "speedPerLevel": 0.03, "courierBonus": { "wilma": 2 } }
+  "bond": {
+    "_comment": "M27 step 5, the long bond: bond points needed for each of the 10 levels (each a little dearer). Only the first care of each kind per evening counts; the pet's nightly wish gives `wishBonus` more; the first visit each evening the pets greet you at the door (`greet`, free). The walking speed bonus is small and stops growing at `speedCap`. `unlocks` are what each level brings (`key` is what the game checks).",
+    "levels": [3, 6, 10, 14, 19, 24, 30, 36, 43, 50],
+    "speedPerLevel": 0.03, "speedCap": 5, "wishBonus": 2, "greet": 1,
+    "courierBonus": { "wilma": 2 },
+    "unlocks": [
+      { "level": 1, "key": "speed", "text": "Walks a little faster with you (up to 15% at ♥5)." },
+      { "level": 3, "key": "trick", "text": "A happy trick whenever you deliver." },
+      { "level": 5, "key": "bandana", "text": "Wears a bandana in your colour." },
+      { "level": 6, "key": "sniff", "text": "Sniffs out finds nearby and lets you know." },
+      { "level": 8, "key": "tag", "text": "A gold star on the collar." },
+      { "level": 10, "key": "friends", "text": "Best friends: a line in the Album." }
+    ]
+  }
 }

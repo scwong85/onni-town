@@ -4,6 +4,7 @@ import { renderParcelStrips } from './parcelshots';
 import { createTurntable } from './turntable';
 import { createPetStage } from './petstage';
 import { createHomeRoom, type RoomSlot } from './homeroom';
+import { bondHas } from '../sim/home';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
@@ -455,7 +456,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       return [...petViews.values()].filter((v) => v.group.visible).map((v) => {
         let meshes = 0;
         v.group.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
-        return { kind: v.kind, idle: v.idle, blinks: v.blinks, meshes, pos: { x: v.group.position.x, y: v.group.position.y, z: v.group.position.z } };
+        return { kind: v.kind, idle: v.idle, blinks: v.blinks, bond: v.bond, worn: v.worn, cheers: v.cheers, meshes, pos: { x: v.group.position.x, y: v.group.position.y, z: v.group.position.z } };
       });
     },
     /** Graphics PR 7 (E2E hook): a courier's face on show and how many meshes draw for them. */
@@ -498,6 +499,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     get style() { return style; },
     onEvent(e: WorldEvent, state: ViewState, localId = 0) {
       if (e.type === 'delivered') {
+        // M27 step 5 (♥3): the courier's bonded pets do a happy trick.
+        for (const pet of state.pets ?? []) if (pet.owner === e.record.playerId) { const v = petViews.get(petKey(pet.owner, pet.slot ?? 0)); if (v && bondHas(v.bond, 'trick')) v.cheer(); }
         const npc = npcs.find((n) => n.def.id === e.record.npcId);
         const at = npc?.character.shown ? npc.character.group.position : state.parcels.find((q) => q.uid === e.record.parcelUid)?.pos;
         const mine = e.record.playerId === localId;
@@ -628,6 +631,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const v = petFor(pet.owner, slot, pet.kind, owner?.courier ?? '', owner?.look?.[`coat_${pet.kind}`]);
         v.group.visible = true;
         const loaded = state.parcels.some((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
+        v.setBond(state.plan?.pets.find((x) => x.owner === pet.owner && x.kind === pet.kind)?.bond ?? 0);
         v.update(pet.pos, pet.facing, pet.moving, loaded, dt, time);
         if (pet.kind === 'corgi' && pet.owner === localId) {
           const q = state.parcels.find((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);

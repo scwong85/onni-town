@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { PetKind } from '../sim/content';
+import { bondHas } from '../sim/home';
 import type { Kit } from './kit';
 import { bakeParts, recolorTints, type Tint } from './bake';
 import { paintSculpt, sculptGeometry, type Prim, type V3 } from './petsculpt';
@@ -56,6 +57,15 @@ export class PetView {
   private blinkIn = 2;
   private blinkT = -1;
   private blinkRng = 1;
+  /** M27 step 5: the owner's colour, what the bond shows (a bandana, a gold star), and a happy trick's clock. */
+  private collarHex: string;
+  private bondShown = -1;
+  private extras: THREE.Group | null = null;
+  private cheerT = 0;
+  /** For tests: the bond level shown, the extras worn, and how many happy tricks so far. */
+  bond = 0;
+  worn: string[] = [];
+  cheers = 0;
 
   /**
    * `coat`: the variant's colours; `collar`: the owner's courier colour, for a collar with a brass tag (Graphics PR 8),
@@ -63,6 +73,7 @@ export class PetView {
    */
   constructor(private kit: Kit, readonly kind: PetKind, seed = 0, coat: PetCoat = {}, collar?: string) {
     this.seed = seed;
+    this.collarHex = collar ?? '#d9603b';
     this.blinkRng = (Math.floor(Math.abs(seed) * 9973) % 2147483646) + 1;
     this.blinkIn = 1 + (this.blinkRng % 2000) / 1000;
     this.rig = build(kit, kind, this.group, coat);
@@ -74,6 +85,35 @@ export class PetView {
     this.tintVersion = kit.styleVersion;
     this.repaint();
   }
+
+  /** M27 step 5: what a bond level shows on the pet: a bandana in the owner's colour (♥5) and a gold star tag (♥8). */
+  setBond(level: number): void {
+    if (level === this.bondShown) return;
+    this.bondShown = level; this.bond = level;
+    this.extras?.removeFromParent();
+    this.extras = null; this.worn = [];
+    const [x, y, z, r, tilt] = COLLAR_AT[this.kind];
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.rotation.x = Math.PI / 2 - tilt;
+    if (bondHas(level, 'bandana')) {
+      const geo = new THREE.ConeGeometry(r * 0.95, r * 1.5, 3, 1).rotateX(Math.PI).scale(1, 1, 0.35);
+      const m = new THREE.Mesh(geo, this.kit.variant(this.collarHex));
+      m.position.set(0, -r * 1.05, 0.0);
+      m.rotation.set(-(Math.PI / 2 - tilt), 0, 0);
+      m.add(new THREE.Mesh(this.kit.hull(geo), this.kit.outlineMaterial(0.6)));
+      g.add(m); this.worn.push('bandana');
+    }
+    if (bondHas(level, 'tag')) {
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0).scale(1, 1, 0.4), this.kit.variant('#ffd34d'));
+      star.position.set(r * 0.7, -r * 0.7, 0.02);
+      g.add(star); this.worn.push('tag');
+    }
+    if (g.children.length) { this.rig.body.add(g); this.extras = g; }
+  }
+
+  /** M27 step 5 (♥3): a happy hop and spin, when its courier delivers. */
+  cheer(): void { this.cheerT = 0.9; this.cheers++; }
 
   /** M27: the sculpts' colours, toned for the current art style. */
   private repaint(): void {
@@ -130,6 +170,12 @@ export class PetView {
     this.yawRate += ((dt > 0 ? turn / dt : 0) - this.yawRate) * Math.min(1, dt * 6);
     this.group.position.copy(here);
     this.group.rotation.y = this.yaw;
+    if (this.cheerT > 0) {
+      this.cheerT = Math.max(0, this.cheerT - dt);
+      const f = 1 - this.cheerT / 0.9;
+      this.group.position.y += Math.sin(f * Math.PI) * 0.35;
+      this.group.rotation.y += f * Math.PI * 2;
+    }
     if (this.tintVersion !== this.kit.styleVersion) { this.tintVersion = this.kit.styleVersion; recolorTints(this.tints); this.repaint(); }
     this.blink(dt);
 
@@ -204,12 +250,12 @@ const RIDE: Record<PetKind, [number, number, number]> = {
 };
 
 /** A collar in the owner's colour with a brass tag, round the neck (body-local; tilted along the neck). */
+const COLLAR_AT: Record<PetKind, [number, number, number, number, number]> = { // x, y, z, ring radius, tilt
+  corgi: [0, 0.4, 0.25, 0.12, 0.9], cat: [0, 0.4, 0.2, 0.1, 0.8], goat: [0, 0.74, 0.3, 0.1, 0.5],
+  pelican: [0, 0.7, 0.14, 0.075, 0.3], seal: [0, 0.32, 0.22, 0.15, 1.0],
+};
 function addCollar(kit: Kit, kind: PetKind, rig: Rig, hex: string): void {
-  const at: Record<PetKind, [number, number, number, number, number]> = { // x, y, z, ring radius, tilt
-    corgi: [0, 0.4, 0.25, 0.12, 0.9], cat: [0, 0.4, 0.2, 0.1, 0.8], goat: [0, 0.74, 0.3, 0.1, 0.5],
-    pelican: [0, 0.7, 0.14, 0.075, 0.3], seal: [0, 0.32, 0.22, 0.15, 1.0],
-  };
-  const [x, y, z, r, tilt] = at[kind];
+  const [x, y, z, r, tilt] = COLLAR_AT[kind];
   const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.025, 6, 18), kit.variant(hex));
   ring.position.set(x, y, z);
   ring.rotation.x = Math.PI / 2 - tilt;

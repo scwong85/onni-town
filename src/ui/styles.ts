@@ -812,6 +812,8 @@ body.touch .tut-legend { font-size:10.5px; gap:2px; } body.touch .tut-dot { font
 body.reduce-motion .hm-emote { animation-duration:.01s; opacity:1; }
 .hm-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--hot); vertical-align:top; margin-left:2px; box-shadow:0 0 0 2px #fff; }
 .hm-nopet { text-align:center; padding:30px 10px; }
+.hm-wish { font-size:14px; } .hm-next { font-size:13px; font-style:italic; } .hm-card .btn.wish { box-shadow:0 0 0 2px var(--hot); }
+.hm-3d .hm-bond { font-size:15px; letter-spacing:1px; }
 .hm-note { text-align:center; min-height:22px; color:var(--good); font-weight:700; }
 @media (max-width:720px) and (min-height:521px) { .hm-wall, .hm-floor { grid-template-columns:repeat(2, 1fr); } .hm-wall { margin-bottom:24px; } }
 @media (max-height:520px) { .hm-pet-stage { height:120px; } .hm-room { padding:8px; } .hm-wall { margin-bottom:12px; gap:6px; } .hm-floor { gap:6px; } .hm-slot { min-height:46px; } .hm-slot .hm-ico { font-size:22px; } .hm-empty, .hm-name { font-size:11px; } }

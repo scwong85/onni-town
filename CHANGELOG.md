@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-19 — M27 step 5: the long bond
+
+- **Ten levels:** a pet's bond now has 10 levels, each a little dearer (3, 6, 10 … 50 points), and never resets. The speed bonus stays small and stops at ♥5 (15%).
+- **Evenings:** the first visit each evening the pets **greet you at the door** (they come in at the door in the room, +1 free); only the first Feed, Brush and Play of each pet count each evening; each pet has a nightly **wish** worth 2 more.
+- **Unlocks you can see:** ♥3 a happy hop and spin whenever you deliver; ♥5 a bandana in your colour; ♥6 sniffs out finds from twice as far and says so; ♥8 a gold star on the collar; ♥10 best friends, with a line in the Album (Couriers tab, "Pets at home"). The Pets tab shows the next one.
+- **Save v23:** bonds are rescaled so every pet keeps the level it had (a migration); this evening's cares are saved.
+- Tests: levels and costs, the wish, one care of each kind an evening, the greeting, unlock levels, the v22→v23 migration keeping levels; e2e for the greeting, the wish and the bandana and star on a bonded pet in town.
+
 ## 2026-12-19 — M27 step 4: Home moves to free play
 
 - **Rounds keep their pace:** the round shop's Home chip is gone, and round days no longer scatter finds or give thank-you gifts.

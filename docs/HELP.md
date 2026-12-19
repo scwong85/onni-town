@@ -789,6 +789,13 @@ You own pets and choose who comes along each morning. Wilma brings a pack of fou
 
 **In free play** small finds lie along each day's route (walk close to pick them up), and a tip-top delivery sometimes earns a thank-you gift. In the evening at the post office, the **🏠 Home** button opens the house. Each night gives a few evening points: spend them at the Workbench (craft furniture), Kitchen (cook Snacks: they come along on the next free-play days, up to your pockets) or Pets (care raises the bond, which speeds the pet up). Arranging the room is always free. Finds and gifts are for the host and solo play only for now.
 
+**The long bond.** A pet's bond has 10 levels (♥), each a little dearer, and it never resets. Each evening:
+- your pets **greet you at the door** the first time you open Home (a free cuddle, +1);
+- only the **first** Feed, Brush and Play of the evening count (a care you have given shows ✓);
+- each pet has a **wish** (💭 one of the three): granting it gives 2 more.
+
+Levels bring things you can see: ♥1 walks a little faster (up to 15% at ♥5, no more after that), ♥3 a happy trick whenever you deliver, ♥5 a bandana in your colour, ♥6 sniffs out finds from further away and tells you, ♥8 a gold star on the collar, ♥10 best friends (a line in the Album's Couriers tab). The Pets tab shows what the next level brings.
+
 **Rounds keep their pace:** no finds, gifts or evenings in a round. A finished round sends 2–3 souvenir materials home (2 more for a win), shown on the round's end screen.
 
 **From the title screen** the **Home** tile opens the house any time outside a day: craft furniture (materials only, no evening points) and arrange the room. Cooking and pet care are for free play's evenings.

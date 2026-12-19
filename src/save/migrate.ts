@@ -1,4 +1,4 @@
-import { emptyHome, FURNITURE, HOME, getMaterial, SLOTS, type HomeState } from '../sim/home';
+import { emptyHome, FURNITURE, HOME, getMaterial, MAX_BOND, rescaleBond, SLOTS, type HomeState } from '../sim/home';
 import { emptyFree, FREE, slotsUsed, type FreeBook } from '../sim/free';
 import { getGear, getParcelDef, getPetDef, isPetKind } from '../sim/content';
 import { courierDefs, dayCards, festivalDefs, ROUND, type DaySummary, type RunState } from '../sim/round';
@@ -120,6 +120,12 @@ export function migrate(raw: unknown): PlayerSave {
   if (r.version === 20) r = { ...r, version: 21, home: emptyHome() };
   // v21 -> v22 (M27): Home moves to free play, which gets its own Snack pockets (empty).
   if (r.version === 21) r = { ...r, version: 22, home: { ...((r.home ?? {}) as Raw), snacks: [] } };
+  // v22 -> v23 (M27, the long bond): 10 dearer levels; each pet keeps the level it had (points rescaled).
+  if (r.version === 22) {
+    const home = (r.home ?? {}) as Raw, bonds: Record<string, number> = {};
+    for (const [k, v] of Object.entries((home.bonds ?? {}) as Raw)) if (typeof v === 'number' && v > 0) bonds[k] = rescaleBond(v);
+    r = { ...r, version: 23, home: { ...home, bonds, cared: [] } };
+  }
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -162,7 +168,7 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 22,
+    version: 23,
     free,
     home: sanitizeHome(r.home),
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
@@ -231,7 +237,7 @@ export function sanitizeHome(x: unknown): HomeState {
   h.mats = counts(o.mats, (k) => Boolean(getMaterial(k)));
   h.owned = counts(o.owned, (k) => FURNITURE.some((f) => f.id === k));
   h.bonds = counts(o.bonds, (k) => isPetKind(k));
-  for (const k of Object.keys(h.bonds)) h.bonds[k] = Math.min(h.bonds[k]!, HOME.bond.maxLevel * HOME.bond.perLevel);
+  for (const k of Object.keys(h.bonds)) h.bonds[k] = Math.min(h.bonds[k]!, MAX_BOND);
   const left = { ...h.owned };
   for (const [slot, id] of Object.entries((o.placed ?? {}) as Raw)) {
     const def = FURNITURE.find((f) => f.id === id), sl = SLOTS.find((s) => s.id === slot);
@@ -239,6 +245,7 @@ export function sanitizeHome(x: unknown): HomeState {
   }
   h.evening = typeof o.evening === 'string' ? o.evening.slice(0, 40) : '';
   h.points = Math.max(0, Math.min(9, Math.round(num(o.points, 0))));
+  h.cared = strs(o.cared).filter((x) => /^[a-z_]+:[a-z_]+$/.test(x)).slice(0, 40);
   h.snacks = strs(o.snacks).filter((id) => isSnack(id)).slice(0, POCKETS);
   return h;
 }

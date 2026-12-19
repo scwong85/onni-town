@@ -23,6 +23,8 @@ export interface HomeRoom {
   onPick(f: (slot: string) => void): void;
   /** A pet answers care: it stops, looks at you and hops, sways or spins. */
   react(pet: number, mood: PetMood): void;
+  /** M27 step 5: a pet greets you: it comes in at the door and hops for joy. */
+  greet(pet: number): void;
   /** Where a pet's head is on the canvas (CSS px), for the emotes over it. */
   petScreen(pet: number): { x: number; y: number } | null;
   /** Room on screen the panels cover at the right (CSS px): the view centres on what is left. */
@@ -341,7 +343,7 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
     const view = new PetView(kit, p.kind, 2.3 + i, p.coat, p.collar);
     scene.add(view.group);
     view.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
-    return { view, pos: new THREE.Vector3(-0.6 + i * 0.9, 0, 1.2), facing: 0.4, target: null as THREE.Vector3 | null, wait: 0.5 + i, mood: null as PetMood | null, moodT: 0, naps: 0 };
+    return { view, pos: new THREE.Vector3(-0.6 + i * 0.9, 0, 1.2), facing: 0.4, target: null as THREE.Vector3 | null, wait: 0.5 + i, mood: null as PetMood | null, moodT: 0, naps: 0, greeting: false };
   });
   let seed = 7;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -464,7 +466,7 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
       } else if (p.target) {
         tmp.copy(p.target).sub(p.pos);
         const d = Math.hypot(tmp.x, tmp.z);
-        if (d < 0.05) { p.target = null; p.wait = 3 + rand() * 6; }
+        if (d < 0.05) { p.target = null; p.wait = 3 + rand() * 6; if (p.greeting) { p.greeting = false; p.mood = 'play'; p.moodT = 0; } }
         else {
           const sp = Math.min(0.75, d * 2) * dt;
           p.pos.x += (tmp.x / d) * sp; p.pos.z += (tmp.z / d) * sp;
@@ -491,6 +493,12 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
     setPlaced,
     setSpots(show, pick) { showSpots = show; picking = pick; },
     onPick(f) { pickCb = f; },
+    greet(i) {
+      const p = pets3[i];
+      if (!p) return;
+      p.pos.set(-ROOM.w / 2 + 0.35, 0, DOOR.z + i * 0.3); p.facing = Math.PI / 2;
+      p.target = new THREE.Vector3(-1.1 + i * 0.5, 0, 1.3); p.mood = null; p.greeting = true;
+    },
     react(i, mood) { const p = pets3[i]; if (p) { p.mood = mood; p.moodT = 0; p.target = null; } },
     petScreen(i) {
       const p = pets3[i];

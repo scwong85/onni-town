@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { planDay } from '../src/sim/dayplan';
 import { initPhysics, CAPSULE_CENTER_Y } from '../src/sim/physics';
 import { createWorld, teleportPlayer } from '../src/sim/world';
-import { addMaterials, beginEvening, bondOf, bondSpeed, canPay, care, cook, craft, emptyHome, FURNITURE, giftFor, KITCHEN, MATERIALS, piecesPlaced, place, planFinds, pointsFor, souvenirs, spare, clear } from '../src/sim/home';
+import { addMaterials, beginEvening, BOND_LEVELS, bondHas, bondLevel, bondOf, bondProgress, bondSpeed, canPay, care, CARE, caredTonight, cook, craft, emptyHome, FURNITURE, giftFor, HOME, KITCHEN, MATERIALS, MAX_BOND, MAX_LEVEL, nextUnlock, piecesPlaced, place, planFinds, pointsFor, rescaleBond, souvenirs, spare, clear, wishOf } from '../src/sim/home';
 import { finishRound } from '../src/save/save';
 import { newRun, ROUND, roundPlanOptions } from '../src/sim/round';
 import { HostSession } from '../src/net/host';
@@ -110,17 +110,61 @@ describe('the evening', () => {
     expect(h.points).toBe(1);
   });
 
-  it('pet care grows the bond (Wilma twice as fast) and a bond walks faster, with a cap', () => {
+  it('pet care grows the bond (Wilma twice as fast; the wish is worth more) and a bond walks faster, with a cap', () => {
     const h = emptyHome(); beginEvening(h, 'a:1');
-    expect(care(h, 'cat', 'feed', 'ronja').ok).toBe(true);
+    const plain = CARE.map((c) => c.id).find((id) => id !== wishOf(h, 'cat'))!;
+    expect(care(h, 'cat', plain, 'ronja').ok).toBe(true);
     expect(h.bonds.cat).toBe(1);
     const w = emptyHome(); beginEvening(w, 'a:1');
-    care(w, 'cat', 'feed', 'wilma');
+    care(w, 'cat', plain, 'wilma');
     expect(w.bonds.cat).toBe(2);
-    for (let e = 0; e < 8; e++) { beginEvening(h, `b:${e}`); for (let i = 0; i < 3; i++) care(h, 'cat', 'play', 'wilma'); }
-    expect(bondOf(h, 'cat')).toBe(5);
+    // The wish: one more care's worth and then some.
+    const before = h.bonds.cat!;
+    expect(care(h, 'cat', wishOf(h, 'cat'), 'ronja').note).toContain('wished');
+    expect(h.bonds.cat).toBe(before + 1 + HOME.bond.wishBonus);
     expect(bondSpeed(5)).toBeCloseTo(1.15);
-    expect(bondSpeed(99)).toBeCloseTo(1.15);
+    expect(bondSpeed(10)).toBeCloseTo(1.15); // the speed bonus stops growing at ♥5
+  });
+
+  it('only the first care of each kind counts each evening; a new evening greets you at the door', () => {
+    const h = emptyHome();
+    expect(beginEvening(h, 'e:1', ['cat', 'cat'])).toEqual(['cat']); // a free cuddle at the door
+    expect(h.bonds.cat).toBe(HOME.bond.greet);
+    expect(beginEvening(h, 'e:1', ['cat'])).toEqual([]); // the same evening: no second greeting
+    h.points = 9;
+    expect(care(h, 'cat', 'feed', 'ronja').ok).toBe(true);
+    expect(care(h, 'cat', 'feed', 'ronja').ok).toBe(false); // already fed tonight
+    expect(caredTonight(h, 'cat', 'feed')).toBe(true);
+    expect(care(h, 'corgi', 'feed', 'ronja').ok).toBe(true); // another pet is its own
+    beginEvening(h, 'e:2');
+    expect(caredTonight(h, 'cat', 'feed')).toBe(false);
+  });
+
+  it('ten levels, each dearer; unlocks by level', () => {
+    expect(MAX_LEVEL).toBe(10);
+    const steps = BOND_LEVELS.map((n, i) => n - (BOND_LEVELS[i - 1] ?? 0));
+    for (let i = 1; i < steps.length; i++) expect(steps[i]).toBeGreaterThanOrEqual(steps[i - 1]!);
+    expect(bondLevel(0)).toBe(0); expect(bondLevel(BOND_LEVELS[0]!)).toBe(1); expect(bondLevel(MAX_BOND + 99)).toBe(10);
+    expect(bondProgress(BOND_LEVELS[2]! + 1)).toEqual({ level: 3, into: 1, need: BOND_LEVELS[3]! - BOND_LEVELS[2]! });
+    expect(bondHas(2, 'trick')).toBe(false); expect(bondHas(3, 'trick')).toBe(true);
+    expect(bondHas(4, 'bandana')).toBe(false); expect(bondHas(5, 'bandana')).toBe(true);
+    expect(bondHas(6, 'sniff')).toBe(true); expect(bondHas(8, 'tag')).toBe(true); expect(bondHas(10, 'friends')).toBe(true);
+    expect(nextUnlock(0)?.key).toBe('speed'); expect(nextUnlock(10)).toBeUndefined();
+    // A long bond: caring every evening (three cares, one a wish, plus the greeting) takes weeks of evenings to max.
+    const h = emptyHome(); let evenings = 0;
+    while ((h.bonds.cat ?? 0) < MAX_BOND && evenings < 200) { beginEvening(h, `long:${evenings++}`, ['cat']); for (const c of CARE) care(h, 'cat', c.id, 'ronja'); }
+    expect(evenings).toBeGreaterThanOrEqual(7);
+    expect(evenings).toBeLessThan(15);
+  });
+
+  it('v22 bonds keep their level on the new scale (a migration)', () => {
+    for (let old = 0; old <= 15; old++) expect(bondLevel(rescaleBond(old)), `old ${old}`).toBe(Math.min(5, Math.floor(old / 3)));
+    const f = freshSave() as unknown as Record<string, unknown>;
+    const m = migrate({ ...f, version: 22, home: { ...emptyHome(), bonds: { cat: 9, corgi: 15 } } });
+    expect(m.version).toBe(23);
+    expect(bondLevel(m.home.bonds.cat!)).toBe(3);
+    expect(bondLevel(m.home.bonds.corgi!)).toBe(5);
+    expect(m.home.cared).toEqual([]);
   });
 
   it('the plan carries each pet\'s bond', () => {
@@ -153,14 +197,14 @@ describe('saving the house', () => {
     const f = freshSave() as unknown as Record<string, unknown>;
     const old: Record<string, unknown> = { ...f, version: 20 }; delete old.home;
     const m = migrate(old);
-    expect(m.version).toBe(22);
+    expect(m.version).toBe(23);
     expect(m.home).toEqual(emptyHome());
     const h = emptyHome(); addMaterials(h, ['shell']); h.owned.bench = 1; h.placed.floor1 = 'bench'; h.bonds.cat = 4;
     expect(sanitizeHome(JSON.parse(JSON.stringify(h)))).toEqual(h);
     const bad = sanitizeHome({ mats: { nope: 3, shell: -1 }, owned: { bench: 1 }, placed: { floor1: 'bench', floor2: 'bench', wall1: 'bench', zzz: 'rug' }, bonds: { dragon: 9, cat: 99 }, points: 99 });
     expect(bad.mats).toEqual({});
     expect(bad.placed).toEqual({ floor1: 'bench' }); // one owned, one placed, right kind only
-    expect(bad.bonds).toEqual({ cat: 15 });
+    expect(bad.bonds).toEqual({ cat: MAX_BOND });
     expect(bad.points).toBe(9);
   });
 });
@@ -171,8 +215,8 @@ describe('M27: Home moves to free play', () => {
     const h = emptyHome(); h.mats.shell = 3; h.owned.rug = 1; h.placed.floor1 = 'rug'; h.bonds.corgi = 5;
     const { snacks: _s, ...oldHome } = h;
     const m = migrate({ ...f, version: 21, home: oldHome });
-    expect(m.version).toBe(22);
-    expect(m.home).toEqual({ ...h, snacks: [] });
+    expect(m.version).toBe(23);
+    expect(m.home).toEqual({ ...h, snacks: [], bonds: { corgi: rescaleBond(5) }, cared: [] });
     expect(sanitizeHome({ ...h, snacks: ['coffee', 'nope', 'bun'] }).snacks).toEqual(['coffee', 'bun']);
   });
 
