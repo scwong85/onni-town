@@ -2543,7 +2543,7 @@ describe('M22: every courier\'s throw', () => {
     expect(errors).toEqual([]);
     await page.close();
   });
-  it('M23c Dispatcher: holding Send opens the Dispatch board; a sender picked sends a pet; Close shuts it', async () => {
+  it('M23c Dispatcher: a tap of Send opens the Dispatch board; a sender picked sends a pet; Close shuts it', async () => {
     const { page, errors } = await open(`${BASE}?seed=3`);
     await page.click('#new-run');
     await page.waitForSelector('#courier-wilma');
@@ -2563,8 +2563,9 @@ describe('M22: every courier\'s throw', () => {
       return s.pets.some((p: any) => p.owner === 0) && s.parcels.some((q: any) => !q.delivered && q.withSender);
     });
     expect(ok).toBe(true);
+    // M27: a tap opens the board (a hold sends a pet, as a tap did before).
     await page.keyboard.down('KeyX');
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(120);
     await page.keyboard.up('KeyX');
     await page.waitForFunction(() => (window as any).__onni.world.state.players[0].board);
     await page.waitForSelector('#map.board [data-sender]:not([disabled])', { timeout: 5000 });
