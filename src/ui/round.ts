@@ -1,3 +1,4 @@
+import { getMaterial } from '../sim/home';
 import { getQuestDef } from '../sim/quests';
 import { districtLabel } from './places';
 import { bindingLabel, keyIs, rebinding } from '../input/keymap';
@@ -87,6 +88,8 @@ export interface TitleOptions {
   /** Graphics PR 9: the Stamp album; M21: the whole Album. */
   /** The Album; A5's Commissions button opens it on the board. */
   onAlbum?: (tab?: AlbumTab) => void;
+  /** M27: the house (craft and arrange from the title screen). */
+  onHome?: () => void;
   /** The courier last played, to stand beside the logo (a portrait from render/portraits.ts). */
   courier?: string;
 }
@@ -127,6 +130,7 @@ export function showTitle(o: TitleOptions): Closable {
     </div>
     <div class="menu-tiles" id="menu-keep">
       <button class="tile" id="wardrobe-btn"><b>Wardrobe</b><span class="muted">${s.meta.postStamps} ✉</span></button>
+      ${o.onHome ? `<button class="tile" id="home-btn"><b>Home</b><span class="muted">${Object.values(s.home.mats).reduce((a, b) => a + b, 0)} 🧺 · ${Object.keys(s.home.placed).length} in the room</span></button>` : ''}
       ${o.onAlbum ? `<button class="tile" id="album-btn"><b>Album</b><span class="muted">Stamps &amp; more</span></button><button class="tile" id="board-btn"><b>Commissions</b><span class="muted">${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length}</span></button>` : ''}
     </div>
     <div class="menu-foot">
@@ -153,6 +157,7 @@ export function showTitle(o: TitleOptions): Closable {
   on(root, '#wardrobe-btn', o.onWardrobe);
   on(root, '#title-settings', o.onSettings);
   if (o.onHelp) on(root, '#title-help', o.onHelp);
+  if (o.onHome) on(root, '#home-btn', o.onHome);
   if (o.onAlbum) { const album = o.onAlbum; on(root, '#album-btn', () => album()); on(root, '#board-btn', () => album('commissions')); }
   root.classList.add('title-screen');
   return { close: () => leave(root) };
@@ -602,7 +607,7 @@ function subclassCard(run: RunState, sub: ReturnType<typeof subclassOf>): string
     }).join('')}</div></div>`;
 }
 
-export function showRoundShop(run: RunState, unlocked: readonly string[], onChange: () => void, onDone: () => void, home?: { label: () => string; open: () => void }): Closable {
+export function showRoundShop(run: RunState, unlocked: readonly string[], onChange: () => void, onDone: () => void): Closable {
   const root = el('', 'round-shop', 'ui screen full');
   let picking: EventChoice | null = null;
   let first: string | null = null;
@@ -676,7 +681,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     root.innerHTML = `<div class="card wide shop2" data-tab="${tab}">
       <div class="shop-head"><h2>The post office shop</h2>
         <div class="shop-pills"><span class="pill" id="shop-coins">${run.coins}&nbsp;${COIN}</span>${run.options.goodwill ? `<span class="pill">${hearts(run.goodwill)}</span>` : ''}<span class="pill" id="shop-pockets">${pocketsLine(run.snacks)}</span><span class="pill muted">before day ${run.day}</span>
-        ${home ? `<button class="btn tiny tmr-chip home-chip" id="home-chip" title="An optional evening at home: cook, craft, look after a pet">${home.label()}</button>` : ''}<button class="btn tiny tmr-chip" id="tomorrow-chip" title="Tomorrow (${esc(bindingLabel('seeThrough') || 'unbound')})">Tomorrow: ${tomorrowName}</button></div></div>
+        <button class="btn tiny tmr-chip" id="tomorrow-chip" title="Tomorrow (${esc(bindingLabel('seeThrough') || 'unbound')})">Tomorrow: ${tomorrowName}</button></div></div>
       ${run.event?.result ? `<p class="muted" id="event-result" style="text-align:center">${esc(getEvent(run.event.id).name)}: ${esc(run.event.result)}</p>` : ''}
       <div class="shop-tabs" role="tablist"><button class="btn small${tab === 'counter' ? ' on' : ''}" id="tab-counter" role="tab" aria-selected="${tab === 'counter'}">Counter</button><button class="btn small${tab === 'book' ? ' on' : ''}" id="tab-book" role="tab" aria-selected="${tab === 'book'}">Your book${over ? ' ⚠' : ''}</button></div>
       <div class="shop-panes">
@@ -708,7 +713,6 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     for (const st of stylesOf(run.courier)) on(root, `#convert-${st.id}`, () => { if (convert(run, st.id)) { onChange(); keep(render); } });
     on(root, '#shop-done', () => { if (!overSlots(run)) openTomorrow('shop-done'); });
     on(root, '#tomorrow-chip', () => openTomorrow('tomorrow-chip'));
-    if (home) on(root, '#home-chip', () => home.open());
   };
   // UX PR 3: the Tomorrow dialog. Choosing a card is kept even if you go back to the shop; Set off leaves.
   let dialog: Closable | null = null;
@@ -732,7 +736,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
   const tKey = (e: KeyboardEvent) => {
     if (!root.isConnected) { window.removeEventListener('keydown', tKey, true); return; }
     const tmr = keyIs(e.code, 'seeThrough'), again = keyIs(e.code, 'follow');
-    if ((!tmr && !again) || e.repeat || rebinding() || dialog || document.getElementById('home') || e.target instanceof HTMLInputElement || root.querySelector('#event-card')) return;
+    if ((!tmr && !again) || e.repeat || rebinding() || dialog || e.target instanceof HTMLInputElement || root.querySelector('#event-card')) return;
     e.stopImmediatePropagation(); e.preventDefault();
     if (again) root.querySelector<HTMLButtonElement>('#reroll:not([disabled])')?.click();
     else openTomorrow('tomorrow-chip');
@@ -846,6 +850,7 @@ export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => 
     ${(reward.letters ?? []).map((id) => { const l = courierLetters.find((x) => x.id === id); return l ? `<p class="good" id="end-letter-${id}">✉ A letter for ${esc(courierTheme(l.courier).name)} from ${esc(l.from)}: <b>“${esc(l.title)}”</b>. Read it in the Album.</p>` : ''; }).join('')}
     ${reward.nearMiss ? `<p class="good" id="end-near-miss">So close! ${esc(reward.nearMiss.why)} Halla slips you +${reward.nearMiss.postStamps} post stamps for the effort.</p>` : ''}
     ${(reward.commissions ?? []).map((id) => { const j = getCommission(id); if (!j) return ''; const piece = j.reward.cosmetic ? getCosmetic(j.reward.cosmetic) : undefined; return `<p class="good" id="end-commission-${id}">Commission done: ${j.icon} <b>${esc(j.name)}</b> · +${j.reward.postStamps} post stamps${piece ? `, and <b>${esc(piece.name)}</b> is in the wardrobe` : ''}!</p>`; }).join('')}
+    ${reward.souvenirs?.length ? `<p id="end-souvenirs">🏠 Sent home for the house: ${Object.entries(reward.souvenirs.reduce((m, k) => ({ ...m, [k]: (m[k] ?? 0) + 1 }), {} as Record<string, number>)).map(([k, n]) => { const m = getMaterial(k); return m ? `<span class="chip" title="${esc(m.name)}">${m.icon} ${n}</span>` : ''; }).join(' ')} <span class="muted">(craft with them from Home on the title screen)</span></p>` : ''}
     ${(reward.trophies ?? []).map((id) => { const t = getTrophy(id); return t ? `<p class="good" id="end-trophy-${id}">${t.icon} The town builds <b>${esc(t.name.replace(/^The /, 'the '))}</b> ${esc(t.where)}, in honour of ${esc(courierTheme(run.courier).name)}!</p>` : ''; }).join('')}
     ${reward.festivalCosmetic ? `<p class="good" id="end-festival-piece">First ${esc(getCard(run.festival).name)} won: <b>${esc(getCosmetic(reward.festivalCosmetic)?.name ?? reward.festivalCosmetic)}</b> is in the wardrobe!</p>` : ''}
     ${reward.seals?.length ? `<p class="good" id="end-seals">New wax seals: ${reward.seals.map((x) => `<span class="seal-note"><i class="wax wax-${sealTier(x.level).id}" style="position:static;display:inline-block;width:12px;height:12px;vertical-align:-1px"></i> ${esc(getStampDef(x.id)?.name ?? x.id)} (${sealTier(x.level).name.toLowerCase()})</span>`).join(', ')}</p>` : ''}

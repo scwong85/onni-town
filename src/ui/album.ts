@@ -1,3 +1,5 @@
+import { bondHas, bondLevel, MAX_LEVEL } from '../sim/home';
+import { getPetDef, isPetKind } from '../sim/content';
 import { pageTurn } from './audio';
 import { leave } from './feel';
 import { badgeChip, stampAlbumHtml } from './round';
@@ -122,7 +124,19 @@ function couriersTab(save: PlayerSave, portraits: Record<string, string>): strin
   }).join('')}</div>
   <h3>Round badges <span class="muted">${Object.keys(save.album.badges ?? {}).length} of ${badgeDefs.length}</span></h3>
   <div class="end-badges" id="album-badges">${badgeDefs.map((b) => badgeChip(b.id, !(save.album.badges ?? {})[b.id], (save.album.badges ?? {})[b.id] ?? 0)).join('')}</div>
-  ${trophiesHtml(save)}`;
+  ${trophiesHtml(save)}
+  ${petsHtml(save)}`;
+}
+
+/** M27 step 5: the pets' bonds at home; at ♥10 a pet is a best friend, with its own line. */
+function petsHtml(save: PlayerSave): string {
+  const bonds = Object.entries(save.home.bonds).filter(([, n]) => n > 0);
+  if (!bonds.length) return '';
+  return `<h3>Pets at home</h3><div id="album-pets">${bonds.map(([k, n]) => {
+    const lv = bondLevel(n), d = isPetKind(k) ? getPetDef(k) : undefined;
+    if (!d) return '';
+    return `<p class="album-pet" data-pet="${k}" data-nav tabindex="0">${esc(d.name)} <span class="hm-bond">${'♥'.repeat(lv)}${'♡'.repeat(MAX_LEVEL - lv)}</span>${bondHas(lv, 'friends') ? ` <b class="best-friends">Best friends.</b> <span class="muted">Every evening at the door, every delivery a little dance.</span>` : ''}</p>`;
+  }).join('')}</div>`;
 }
 
 /** A7: the town trophies: who built each, or the level that builds it. */

@@ -120,6 +120,14 @@ export class PadNav {
     const scroll = this.zooming ? 0 : applyDeadzone(pad.axes[2] ?? 0, -(pad.axes[3] ?? 0)).y;
     if (scroll) { const sc = scroller(panel.el!); if (sc) sc.scrollTop -= scroll * 900 * dt; }
     this.heldDir = dir;
+    // LB / RB step through a panel's tabs (a row marked data-pad-tabs, the selected one `.on`).
+    const tabRow = panel.el!.querySelector<HTMLElement>('[data-pad-tabs]');
+    if (tabRow && (hit(PAD.LB) || hit(PAD.RB))) {
+      const tabs = Array.from(tabRow.querySelectorAll<HTMLElement>('button:not([disabled])'));
+      const at = tabs.findIndex((t) => t.classList.contains('on'));
+      const next = tabs[(Math.max(0, at) + (hit(PAD.RB) ? 1 : tabs.length - 1)) % tabs.length];
+      if (next) { next.click(); const again = next.id ? panel.el!.querySelector<HTMLElement>(`#${next.id}`) : null; if (again) this.setFocus(again); }
+    }
     if ((hit(PAD.A) || hit(PAD.X)) && this.focus) this.press(this.focus);
     if (hit(PAD.B)) panel.p.close?.();
     this.prev = down;

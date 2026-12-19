@@ -62,7 +62,7 @@ describe('A7: town trophies', () => {
     delete v15.meta.trophies;
     v15.meta.couriers = { ronja: { ascension: 6, bestScore: 0, wins: 6, rounds: 6, festivalsWon: 6 }, kai: { ascension: 12, bestScore: 0, wins: 12, rounds: 12, festivalsWon: 12 } };
     const m = migrate(v15);
-    expect(m.version).toBe(21);
+    expect(m.version).toBe(23);
     expect(m.meta.trophies).toEqual([{ id: 'bandstand', courier: 'kai', level: 11 }, { id: 'lantern_arch', courier: 'kai', level: 11 }]);
     // A won A15 round in the log builds the statue (and the rest) for that courier.
     const v15b = JSON.parse(JSON.stringify(v15));

@@ -184,7 +184,7 @@ Hybrid set (2 Stamps of each style): **Utility Player** — A Long shot from 9 m
 
 | Style | Idea | Bonus (3 Stamps) | Cost | Capstone (5) | Mastery (7) |
 |---|---|---|---|---|---|
-| Dispatcher (style a) | A fleet of pets sent all over town from the Dispatch board. | The Dispatch board: hold Send to send idle pets to waiting senders; they pick up and deliver. 1 more pet. | No pet jobs at heel, and mail your pets deliver tips 25% less: your pets are workers, not companions. | A pet that delivers for 3 stars runs home at double speed. | Busy Kennel: while 3 or more of your pets are out, your own deliveries get +1 star. |
+| Dispatcher (style a) | A fleet of pets sent all over town from the Dispatch board. | The Dispatch board: tap Send to send idle pets to waiting senders; they pick up and deliver (hold Send to send one with what it carries). 1 more pet. | No pet jobs at heel, and mail your pets deliver tips 25% less: your pets are workers, not companions. | A pet that delivers for 3 stars runs home at double speed. | Busy Kennel: while 3 or more of your pets are out, your own deliveries get +1 star. |
 | Shepherd (style b) | A parade through town: the herd is the delivery. | Formation: tap Send for Line, Fan or Ring, hold it to pick the lead. Every pet hands over what it carries as it passes its recipient, with +1 Warmth. | No Send and no Fetch!: the herd never leaves you. | Your chain lasts 1 s longer for every pet at heel. | Pet jobs ×2 for every pet at heel. In co-op they work for teammates within 5 m too. |
 
 Hybrid set (2 Stamps of each style): **Whole Pack** — Pets trot 15% faster, and pets at heel do their jobs 25% better.
@@ -694,6 +694,12 @@ The **Lantern Market**, **Kite Hill** and **Ice Fair** are special minigames lay
 
 ## 11. Pets, gear and cosmetics
 
+**How pets move.** At heel a pet keeps its spot behind you, swings round after you when you turn, and settles when you stop. Sent off alone (an errand, a Dispatch pickup, a fetch, the run home) it plans a route round walls, water and drops; it only hops ahead if it is stuck for 3 seconds.
+
+**Dispatcher (Wilma):** tap Send (or click the 🐾 Dispatch board chip on PC) to open the Dispatch board and pick a sender for your next idle pet; hold Send to send a pet off with what it already carries.
+
+**Postbag (Ronja):** Send plans a Route for the parcels you carry. You can plan again at any time, for example after each delivery or when new mail lands in your bag.
+
 <!-- BEGIN:gearpets -->
 | Gear | Cost (Coins) | Effect |
 |---|---|---|
@@ -779,9 +785,26 @@ You own pets and choose who comes along each morning. Wilma brings a pack of fou
 | Lantern-gold satchel | satchel | commission `bruno_lantern` |
 <!-- END:cosmetics -->
 
-## Evening at home (prototype)
+## Home
 
-In a round, small finds lie along each day's route; walk close to pick them up. After a day, the post-office shop has a **Home** button. Each night gives a few evening points: spend them at the Workbench (craft furniture), Kitchen (cook Snacks), Room (place furniture) or Pets (care raises the bond, which speeds the pet up). Finds are for the host and solo play only for now.
+**In free play** small finds lie along each day's route (walk close to pick them up), and a tip-top delivery sometimes earns a thank-you gift. In the evening at the post office, the **🏠 Home** button opens the house. Each night gives a few evening points: spend them at the Workbench (craft furniture), Kitchen (cook Snacks: they come along on the next free-play days, up to your pockets) or Pets (care raises the bond, which speeds the pet up). Arranging the room is always free. Finds and gifts are for the host and solo play only for now.
+
+**The long bond.** A pet's bond has 10 levels (♥), each a little dearer, and it never resets. Each evening:
+- your pets **greet you at the door** the first time you open Home (a free cuddle, +1);
+- only the **first** Feed, Brush and Play of the evening count (a care you have given shows ✓);
+- each pet has a **wish** (💭 one of the three): granting it gives 2 more.
+
+Levels bring things you can see: ♥1 walks a little faster (up to 15% at ♥5, no more after that), ♥3 a happy trick whenever you deliver, ♥5 a bandana in your colour, ♥6 sniffs out finds from further away and tells you, ♥8 a gold star on the collar, ♥10 best friends (a line in the Album's Couriers tab). The Pets tab shows what the next level brings.
+
+**Rounds keep their pace:** no finds, gifts or evenings in a round. A finished round sends 2–3 souvenir materials home (2 more for a win), shown on the round's end screen.
+
+**Working towards something.** On the Workbench or in the Kitchen, press 📌 on a card to pin it. On the next free-play days a chip at the top left shows what it still needs (your bag plus today's finds and gifts), and the finds it needs glow ✦ on the map. Crafting or cooking it unpins it.
+
+**Gift-givers.** Each free-play morning names 2–3 of the day's recipients who are feeling generous; they have a 🎁 over their home on the map, and a 2-star delivery to them always brings a gift home.
+
+**From the title screen** the **Home** tile opens the house any time outside a day: craft furniture (materials only, no evening points) and arrange the room. Cooking and pet care are for free play's evenings.
+
+**The room.** Home is a little cottage room you can see: the furniture you craft stands in it, and your pets wander about, nap on the pet bed or the rug, and hop, sway or spin when you care for them. On the Room tab the free spots glow: click or tap one in the room (or in the list beside it) and pick what goes there. Drag the room, or push the right stick sideways, to look round a little.
 
 ## 12. The town, townsfolk and quests
 

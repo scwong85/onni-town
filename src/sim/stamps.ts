@@ -462,6 +462,11 @@ export const copiesStack = (id: string): boolean => getStampDef(id).effects.some
 export const levelUnlocks = (level: number): string[] => [...(level >= 5 ? STAMP_LOCKS.legendary ?? [] : []), ...(level >= 6 ? STAMP_LOCKS.courier_legendary ?? [] : []), ...(level >= 15 ? STAMP_LOCKS.courier_legendary2 ?? [] : []), ...(level >= 8 ? STAMP_LOCKS.badges ?? [] : [])];
 /** M19b: the chance a gold seal's (or the A8+ shop's) offer holds a legendary, once they are open. */
 export const LEGENDARY_CHANCE = 1 / 15;
+/**
+ * Play test (Dec 2026): a legendary on day 1 felt unfair, so in a round their odds climb with the day: none on day 1,
+ * then a little more each day, above the old odds on the last days. Free play (no day) keeps the old odds.
+ */
+export const legendaryDayScale = (day: number | undefined): number => (day === undefined ? 1 : ([0, 0, 0.35, 0.75, 1.3, 1.8][Math.max(0, Math.min(5, day))] ?? 1.8));
 /** Legendaries open to this save (M19b). */
 export const legendaryPool = (unlocked: readonly string[], perks: Perks, courier?: string): StampDef[] =>
   stampDefs.filter((s) => s.rarity === 'legendary' && (!s.courier || s.courier === courier) && !isLocked(s.id, unlocked) && usable(s, perks));
@@ -472,10 +477,10 @@ export const usable = (s: StampDef, k: Perks): boolean =>
   && (s.requires === 'glide' ? k.canGlide >= 1 : s.requires === 'satchel' ? k.satchel > 0 : s.requires === 'sled' ? k.canSled >= 1 : true);
 
 /** Up to `n` different Stamps from a pool, weighted by rarity (`rareBoost` multiplies the uncommon and rare weights). */
-export function drawStamps(rng: () => number, pool: readonly StampDef[], n: number, rareBoost = 1): string[] {
+export function drawStamps(rng: () => number, pool: readonly StampDef[], n: number, rareBoost = 1, legendary = 1): string[] {
   let left = [...pool];
   const out: string[] = [];
-  const w = (s: StampDef) => RARITY_WEIGHT[s.rarity] * (s.rarity === 'common' ? 1 : rareBoost);
+  const w = (s: StampDef) => RARITY_WEIGHT[s.rarity] * (s.rarity === 'common' ? 1 : rareBoost) * (s.rarity === 'legendary' ? legendary : 1);
   while (out.length < n && left.length) {
     const total = left.reduce((a, s) => a + w(s), 0);
     let r = rng() * total;

@@ -3,5 +3,6 @@ dist
 *.log
 dist-e2e
 dist-art
+dist-shot
 __pycache__/
 docs/balance/tune/

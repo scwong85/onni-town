@@ -40,6 +40,8 @@ export interface MorningOptions {
   onInvite?: () => Promise<string>;
   /** Free play: back to the title and its rounds. */
   onRounds?: () => void;
+  /** M27 step 6: today's gift-givers by name (a 2-star delivery to them always brings something home). */
+  giftGivers?: readonly string[];
 }
 
 export interface MorningUi {
@@ -64,6 +66,7 @@ export function showMorning(o: MorningOptions): MorningUi {
     ${f?.festival ? `<p>🎉 <b id="festival">${esc(f.festival)}</b> <span class="muted">A Festival day: themed mail, and the whole town turns out.</span></p>` : ''}
     ${f && f.event !== 'none' ? `<p>Today: <b id="event">${EVENT_INFO[f.event].name}</b> <span class="muted">${EVENT_INFO[f.event].blurb}</span></p>` : ''}
     <p>Parcels: <b>${o.parcelName}</b></p>
+    ${o.giftGivers?.length ? `<p id="gift-givers">🎁 Feeling generous today: <b>${o.giftGivers.map(esc).join(', ')}</b> <span class="muted">A 2-star delivery to them always brings a gift home.</span></p>` : ''}
     <p class="muted">The day lasts about ${o.dayMinutes} minute${o.dayMinutes === 1 ? '' : 's'}. Read the time from the sky.${f ? ' A Stamp draft opens as you set off (keys 1 / 2 / 3).' : ''}</p>
     <p id="lobby-status" class="muted"></p>
     <div id="invite" style="display:none">
@@ -183,6 +186,8 @@ export interface EveningOptions {
   /** Host: start the next day. Guest: nothing (they wait for the host). */
   onNext: () => void;
   nextLabel: string;
+  /** M27: open Home (free play's evening at home; host and solo). */
+  onHome?: () => void;
 }
 
 /** Evening at the post office: what the day earned, friendships, rank, and the town's restoration board. */
@@ -313,6 +318,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
     root.className = 'ui screen evening-page';
     root.innerHTML = `<div class="eve-top"><h2>Evening at the post office</h2>
         <div class="eve-pills"><span class="pill" id="eve-purse">${save.warmth} Warmth · ${save.coins} Coins</span><span class="pill">Earned today: ${sm.warmth} Warmth · ${sm.coins} Coins</span></div>
+        ${o.onHome ? `<button class="btn home-chip" id="eve-home" title="The evening at home: cook, craft, look after your pets">🏠 Home${Object.values(save.home.mats).reduce((a, b) => a + b, 0) ? ` · ${Object.values(save.home.mats).reduce((a, b) => a + b, 0)} 🧺` : ''}</button>` : ''}
         ${o.nextLabel ? `<button class="btn" id="next-day">${o.nextLabel}</button>` : ''}
         <div class="eve-tabs" role="tablist">${tabBar}</div></div>
       <p class="muted eve-status" id="eve-status">${status}</p>
@@ -331,6 +337,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
     if (slot && ls) { slot.replaceWith(ls.canvas); dress(null, ''); bindTryOn(root, save, undefined, dress); }
     for (const t of ['clothes', 'pets', 'gear'] as const) root.querySelector(`#wr-tab-${t}`)?.addEventListener('click', keepFocus(() => { wrTab = t; apply(save); }));
     root.querySelector('#next-day')?.addEventListener('click', () => o.onNext());
+    if (o.onHome) root.querySelector('#eve-home')?.addEventListener('click', o.onHome);
   };
   render();
   return {

@@ -81,7 +81,9 @@
     "shop": "<b>Evening shop.</b> Spend Coins on Stamps, skills and pets. You can also remove or reroll a Stamp you do not want.",
     "subclass": "<b>Subclass bonus!</b> Three Stamps of one playstyle unlocked a new verb, with a trade-off. Five give a capstone, seven a mastery; two of each style make a hybrid. The shop can convert a Stamp to the other style.",
     "golden": "<b>Golden hour.</b> The sun is low: every delivery pays extra until sunset.",
-    "postbag": "<b>Postbag Route.</b> You carry 2 or more parcels: press <kbd>{send}</kbd> and they are numbered 1, 2, 3… nearest recipient first (the numbers show on your delivery list). Deliver them in that order: +1 Warmth for each and +2 stars on the last. Delivering out of order cancels the Route."
+    "postbag": "<b>Postbag Route.</b> You carry 2 or more parcels: press <kbd>{send}</kbd> and they are numbered 1, 2, 3… nearest recipient first (the numbers show on your delivery list). Deliver them in that order: +1 Warmth for each and +2 stars on the last. Delivering out of order cancels the Route.",
+    "postbagAgain": "<b>Replan any time.</b> A Route is not fixed: after each delivery (or when new mail lands in your bag), press <kbd>{send}</kbd> again and your parcels are numbered afresh from where you stand.",
+    "dispatch": "<b>The Dispatch board.</b> Tap <kbd>{send}</kbd> (or click the 🐾 Dispatch board chip) to open it, then pick a waiting sender: your next idle pet runs there, picks up their parcel and delivers it. Hold <kbd>{send}</kbd> to send a pet with what it already carries."
   },
   "tipTargets": {
     "parcel": "#objective",

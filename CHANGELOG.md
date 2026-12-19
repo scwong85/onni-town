@@ -1,5 +1,70 @@
 # Changelog
 
+## 2026-12-19 — M27 step 6: the day feeds the evening
+
+- **Pin a project:** a 📌 button on each Workbench and Kitchen card pins it (the card glows). On free-play days a chip on the HUD shows what it still needs, counting the bag and today's finds and gifts, and says when it is ready; the finds it needs glow on the map. Crafting or cooking it unpins it. The pin is saved (part of save v23).
+- **Gift-givers:** each free-play day names 2–3 of its recipients (seeded from the day's mail); the morning card lists them and the map marks their homes 🎁. A 2-star delivery to one of them always gives a gift.
+- Tests: gift-givers are 2–3, distinct, deterministic and among the day's mail (none on round days); the sure gift; what a pin still needs; the pin is sanitized on load; e2e pins a project, sees the morning's gift-givers and the HUD chip. The Dispatcher e2e now taps Send to open the board (it still held Send from before steps 2–3). Full e2e 93/93, unit 777/777.
+
+## 2026-12-19 — M27 step 5: the long bond
+
+- **Ten levels:** a pet's bond now has 10 levels, each a little dearer (3, 6, 10 … 50 points), and never resets. The speed bonus stays small and stops at ♥5 (15%).
+- **Evenings:** the first visit each evening the pets **greet you at the door** (they come in at the door in the room, +1 free); only the first Feed, Brush and Play of each pet count each evening; each pet has a nightly **wish** worth 2 more.
+- **Unlocks you can see:** ♥3 a happy hop and spin whenever you deliver; ♥5 a bandana in your colour; ♥6 sniffs out finds from twice as far and says so; ♥8 a gold star on the collar; ♥10 best friends, with a line in the Album (Couriers tab, "Pets at home"). The Pets tab shows the next one.
+- **Save v23:** bonds are rescaled so every pet keeps the level it had (a migration); this evening's cares are saved.
+- Tests: levels and costs, the wish, one care of each kind an evening, the greeting, unlock levels, the v22→v23 migration keeping levels; e2e for the greeting, the wish and the bandana and star on a bonded pet in town.
+
+## 2026-12-19 — M27 step 4: Home moves to free play
+
+- **Rounds keep their pace:** the round shop's Home chip is gone, and round days no longer scatter finds or give thank-you gifts.
+- **Free play's evening at home:** free-play days have route finds and gifts; the evening at the post office has a **🏠 Home** button with the evening points (Workbench, Kitchen, Pets). Pet bonds now speed up free play's pets.
+- **Free play's pockets:** Snacks cooked at home are kept in the save and come along on the next free-play days (protocol v30 carries them in the profile). Save v22 adds the pockets (a migration keeps the house as it was).
+- **Home from the title screen:** a Home tile opens the house any time outside a day: craft furniture with materials only (no evening points) and arrange the room. No cooking or care there.
+- **Souvenirs:** a finished round sends 2–3 seeded materials home (2 more for a win), listed on the round's end screen.
+- Tests: souvenirs, free crafting, the v21→v22 migration, round days without finds, free play's Snacks reaching the day; e2e for free play's evening Home (craft, place, cook, care, the controller, the Snack the next day) and the title's Home.
+
+## 2026-12-19 — M27 step 3b: Home is a room
+
+- **A 3D room:** the Home screen is now a small cottage interior (`render/homeroom.ts`: plank floor, wainscot walls, a dusk window with curtains, a door, a shelf, a hanging lamp, warm light and shadows) that fills the screen, with the panels floating over it (a column at the right, narrower on phones).
+- **Furniture you can see:** all eleven pieces are modelled (bench, rug, armchair, pet bed, flower pot, shell mobile, sea-glass window, kite, glow lamp, aquarium with a swimming fish, books). Each slot in `home.json` now has a place and a facing in the room.
+- **Arranging:** on the Room tab the free spots glow and the one being filled pulses; click or tap a spot in the room, or in the list in the panel, then pick a piece.
+- **Pets live there:** your pets wander, nap on the pet bed or rug, and answer Feed, Brush and Play in the room (hop, sway, spin) with emotes over them.
+- **Looking round:** drag the room, or push the controller's right stick sideways, to turn the view a little. `?room=0` keeps the old flat layout.
+- Tests: e2e checks the placed rug is in the room, a click on a spot in the room picks it, the pet is there and answers a cuddle; a phone check that the room shows beside the panel and a tap on a spot picks it.
+
+## 2026-12-19 — M27 steps 2–3: pets that look alive, clearer Send verbs
+
+- **Sculpted pets:** each pet's body and head is now one smooth, organic shape (a new sculpting module, `render/petsculpt.ts`, blends rounded shapes and meshes them finely), not a stack of spheres and cylinders: a muzzle that flows into the cheeks, ears that grow out of the skull, a neck that melts into the shoulders. Coat markings (a white chest and blaze, tabby stripes, patches, spots, pink inner ears) are painted in. Legs are one smooth tapered shape each with a paw (the goat has hooves), and the heads are a little bigger, like the couriers'.
+- **Faces:** large glossy eyes with a catch-light that blink every few seconds (half shut when lying down), and a soft blush.
+- **Home pet stage:** fixed a camera that could stay unframed when the canvas already had its size.
+- **Dispatcher:** a **tap** of Send now opens the Dispatch board (it was a hold, and players never found it); holding Send sends a pet off with what it carries. On PC the HUD line is a clickable 🐾 Dispatch board chip. A first-time tip explains the board.
+- **Postbag:** the Route line says a Route can be planned any time, again after each delivery, and a new tip says so after your first delivery with mail still in the bag.
+- Tests: an e2e step checks that pets blink, another clicks the Dispatch board chip and sees the board open; the Dispatcher unit tests now cover tap-to-open and hold-to-send.
+
+## 2026-12-19 — M27 step 1: pets find their way and follow smoothly
+
+- **Out alone, pets take a route:** a pet sent on an errand, picking up a Dispatch job, fetching a parcel or running back plans a walkable route (`sim/petpath.ts`: a straight line when it is clear, else a search on a 1 m grid round walls, water and drops, straightened afterwards) instead of heading straight and feeling round walls. It replans when its goal moves away or it is held up. Hopping ahead (after 3 s stuck) is now a last resort.
+- **At heel, no more stop-start:** the spot behind the courier swings round after a turn instead of jumping; the pet speeds up and slows down over a moment, slows in as it arrives, and stays settled through small moves. If its spot is behind a wall (the courier turned beside a house), it follows the courier's feet instead.
+- Tests: a route round a wall and over the Grand Bridge, a pet coming home over the canal without hopping, and a courier turning, stopping and zigzagging with no sudden starts, stops or about-turns of the pet.
+
+## 2026-12-18 — Album tidy-up
+
+- **Parcels:** a parcel's picture no longer turns on hover or focus.
+- **Days:** day, festival and event cards get wide columns on the full-screen Album, so they no longer overlap.
+- **Couriers:** the courier cards stretch to fill the page's width.
+
+## 2026-12-18 — Play-test fixes: Home, pets, legendaries
+
+- **Home on a controller:** the Home screen takes the controller (it sat behind the shop before); LB / RB step through Room, Workbench, Kitchen and Pets; B goes back.
+- **Home is full screen.**
+- **Pets tab:** shows the pets walking with you this round (it used the free-play pets before, so care buttons could show with no pet). With no pet there is nothing to press. Each pet is live on its own little stage (its usual idles) and reacts to Feed (a happy hop), Brush (a sway) and Play (a spin), with an emote floating up. A dot on the Pets tab reminds you a pet would like some attention.
+- **Legendaries later in a round:** none on day 1, then their odds rise each day (about a third of the old odds on day 2, above the old odds on days 4–5). Applies to Stamp picks, gold seals and the shop. Free play is unchanged.
+- **Pet harness in a round:** the gear's extra pet now counts, so a second pet bought after it walks beside the first instead of replacing it.
+
+## 2026-12-18 — Subclass offer on phones
+
+- The "Convert to a subclass?" offer is two wide cards (about 340 px each on a landscape phone) with a narrow "Not now" card, a little smaller text and a lower start, so the whole description shows. A card scrolls if the screen is still too short. New e2e step checks the card width and that nothing is clipped.
+
 ## 2026-12-18 — Evening at home: small fixes
 
 - The Room view fits short screens (smaller slots, still four across).

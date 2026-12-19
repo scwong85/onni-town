@@ -13,16 +13,16 @@ import { showAlbum } from './ui/album';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
-import { addMaterials, bagCount, bondLevels, eveningKey } from './sim/home';
-import { showHome } from './ui/home';
-import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
+import { addMaterials, bondHas, bondLevels, emptyHome, getMaterial, pinnedProject, stillNeeds } from './sim/home';
+import { homeRoomInfo, setHomeRoom, setPetStage, showHome } from './ui/home';
+import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
-import { isPetKind, shortcutsOf, type ShopId } from './sim/content';
+import { isPetKind, shortcutsOf, type PetKind, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
-import { getParcelDef, parcelDefs } from './sim/content';
+import { getNpcDef, getParcelDef, getPetDef, parcelDefs } from './sim/content';
 import { dayFraction, isGoldenHour } from './sim/day';
 import { CARD_EVENTS, EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
@@ -104,7 +104,7 @@ async function boot() {
       // F2: free play keeps a persistent book; Stamps that stories unlocked join the pool like a round's.
       rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: [...unlocksOf(s), ...s.meta.stampsUnlocked.map((id) => `stamp:${id}`)], hearts: heartsOf(s), gear: [...s.gear], pets: petsOf(s),
       questsDone: [...s.quests.done],
-      free: { couriers: [...s.free.couriers], stamps: [...s.free.stamps], equipped: [...s.free.equipped], slots: FREE.slots },
+      free: { couriers: [...s.free.couriers], stamps: [...s.free.stamps], equipped: [...s.free.equipped], slots: FREE.slots, snacks: [...s.home.snacks] },
     });
   const seedFor = (dayNumber: number) => (dayNumber === save.town.day + 1 && params.get('seed') ? baseSeed : hashSeed(baseSeed, dayNumber));
 
@@ -128,6 +128,9 @@ async function boot() {
     const f = fixed || forceWeather || forceEvent ? undefined : festivalFor(n, rank);
     return f ? { weather: f.weather, event: f.event, festival: { id: f.id, name: f.name, ...(f.onlyParcels ? { onlyParcels: f.onlyParcels } : {}) } } : { weather: forceWeather, event: forceEvent };
   };
+  /** M27: who the house belongs to in free play (Wilma's bond bonus and collar if she is hired) and the pets in it. */
+  const homeCourier = (s: PlayerSave) => (s.free.couriers.includes('wilma') ? 'wilma' : s.free.couriers[0] ?? localStorage.getItem('onni.courier') ?? 'ronja');
+  const homePets = (s: PlayerSave): string[] => petsOf(s);
   const makePlan = (n: number): DayPlan => {
     const profiles = host!.profiles;
     return planDay({
@@ -141,6 +144,8 @@ async function boot() {
       pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petCap(p.profile.rank, p.profile.gear ?? [], p.profile.free?.couriers))
         .map((kind) => ({ owner: p.id, kind }))),
       trophies: save.meta.trophies,
+      // M27: free play has the evening at home: route finds and thank-you gifts, and the pets' bonds.
+      finds: true, bonds: bondLevels(save.home, homePets(save)),
     });
   };
   const forecastFor = (n: number) => {
@@ -167,6 +172,10 @@ async function boot() {
   if (!stored.seeDefault) { stored.seeThrough = true; stored.seeDefault = true; localStorage.setItem('onni.settings', JSON.stringify(stored)); }
   // The wardrobes' live courier (title and evening).
   try { setStage((cv, o) => renderer.turntable(cv, o)); } catch (err) { console.warn('turntable', err); }
+  // The evening at home's live pets.
+  setPetStage((cv, kind, courier, slot) => renderer.petStage(cv, kind, courier, slot));
+  // M27: the Home screen's 3D room (`?room=0` keeps the flat slot grid).
+  if (params.get('room') !== '0') setHomeRoom((cv, slots, pets) => renderer.homeRoom(cv, slots, pets));
   let roundScreen: 'title' | 'run' | 'shop' | null = roundMode ? 'title' : null;
   const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
     onSeeThrough: (on) => renderer.setSeeThrough(on),
@@ -229,6 +238,9 @@ async function boot() {
   const deliveries = new DeliveryList();
   let draftWaiting = false;
   let shinyAt = -Infinity;
+  const pinChip = document.createElement('div');
+  pinChip.id = 'pin-chip'; pinChip.hidden = true;
+  document.body.appendChild(pinChip);
   // R: a tap follows the next parcel; held for a second, the followed one goes back to its sender (play test after M15).
   let rDown: number | null = null, rTimer = 0;
   const giveBack = () => { const uid = deliveries.followed; if (uid !== null && deliveries.canReturn(uid)) window.dispatchEvent(new CustomEvent('onni:return', { detail: uid })); };
@@ -249,6 +261,8 @@ async function boot() {
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
     // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
     { root: () => document.getElementById('tomorrow'), close: () => document.getElementById('tmr-back')?.click() },
+    // The evening at home sits over the post-office shop (both are screens): it takes the controller first; B goes back.
+    { root: () => document.getElementById('home'), close: () => document.getElementById('home-done')?.click() },
     // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).
     { root: () => document.querySelector<HTMLElement>('.ui.screen'), close: () => document.querySelector<HTMLElement>('.ui.screen [data-back]')?.click() },
     { root: () => (map.isOpen ? map.el : null), close: () => (map.isBoard ? MapPanel.closeBoard() : map.toggle(false)) },
@@ -300,6 +314,7 @@ async function boot() {
       ? (parcelIds.length ? parcelIds : ['cake', 'soup']).map((id) => parcelDefs.find((d) => d.id === id)!.name.toLowerCase()).join(', ')
       : `${SCALING[Math.max(1, session.roster.length)]!.parcels} parcels${session.roster.length < 4 ? ' (more with friends)' : ''}`,
     dayMinutes: Math.round((dayLength / 60) * 10) / 10,
+    ...(!fixed && !isGuest ? { giftGivers: (makePlan(n).giftGivers ?? []).map((id) => getNpcDef(id).name) } : {}),
     ...(!fixed && !roomParam && !isGuest ? { onRounds: () => { location.href = menuUrl(); } } : {}),
     onInvite: host && !roomOpen && first ? async () => {
       const room = roomParam ?? randomRoom();
@@ -333,6 +348,16 @@ async function boot() {
       shadows: (on: boolean) => renderer.shadows(on),
       courierInfo: (id?: number) => renderer.courierInfo(id ?? session.localId),
       petInfo: () => renderer.petInfo(),
+      /** M27: a pet on its own little stage in `canvas` (the Home pets tab's view; for screenshots). */
+      petStage: (cv: HTMLCanvasElement, kind: PetKind, courier = 'wilma', slot = 0) => renderer.petStage(cv, kind, courier, slot),
+      /** M27: the open Home screen's room (models placed, pets), or null. */
+      homeRoom: () => homeRoomInfo(),
+      /** M27: open Home on its own with a made-up room (screenshots): pets by kind, pieces by slot. */
+      homeDemo: (pets: string[] = ['corgi'], placed: Record<string, string> = {}) => {
+        const home = { ...emptyHome(), placed: { ...placed }, owned: Object.fromEntries(Object.values(placed).map((f) => [f, 1])) };
+        const ui = showHome({ home, evening: 'demo', courier: 'wilma', snacks: [], pets, onChange: () => {}, onClose: () => ui.close() });
+        return ui;
+      },
       decorInfo: () => renderer.decorInfo(),
       trophyInfo: () => renderer.trophyInfo(),
       /** Streamed regions (M15): state per region and GPU memory. */
@@ -449,6 +474,10 @@ async function boot() {
     summary = r.summary;
     r.save.coins += extraToday - banked; // skips and payouts count; tips banked at a shop are already in
     r.save.free.delivered += state.deliveries.filter((d) => d.playerId === session.localId).length;
+    // M27: what the day gave goes in Home's bag (host and solo), and the Snacks not eaten stay in the pockets.
+    if (host) addMaterials(r.save.home, host.world.state.bag.filter((b) => b.playerId === session.localId).map((b) => b.kind));
+    const meNow = state.players.find((p) => p.id === session.localId);
+    if (meNow?.snacks) r.save.home.snacks = [...meNow.snacks];
     banked = 0; extraToday = 0;
     persist(r.save);
   };
@@ -486,9 +515,19 @@ async function boot() {
     }
     const root = showResults(state, () => {
       root.remove();
+      let homeUi: { close: () => void } | null = null;
       const eve = showEvening({
         save, summary: summary!, host: Boolean(host), onChange: persist,
-        onNext: () => nextDay(), nextLabel: host ? 'Next day' : '',
+        onNext: () => { homeUi?.close(); homeUi = null; nextDay(); }, nextLabel: host ? 'Next day' : '',
+        // M27: the evening at home (host and solo): spend tonight's points, then back to the post office.
+        ...(host ? { onHome: () => {
+          if (homeUi) return;
+          homeUi = showHome({
+            home: save.home, evening: `free:${save.town.day}`, courier: homeCourier(save), snacks: save.home.snacks, pets: homePets(save),
+            onChange: () => persist({ ...save }),
+            onClose: () => { homeUi?.close(); homeUi = null; },
+          });
+        } } : {}),
       });
       if (guest) eve.setStatus('Waiting for the host to start the next day…');
       overlays.push(eve);
@@ -514,6 +553,14 @@ async function boot() {
     show(showTitle({
       save, onNew: newRunScreen, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
+      // M27: the house from the title: craft and arrange any time (no evening points needed).
+      onHome: () => {
+        const ui = showHome({
+          home: save.home, evening: '', courier: homeCourier(save), snacks: [], pets: homePets(save), mode: 'title', doneLabel: 'Back ▸',
+          onChange: () => persist({ ...save }),
+          onClose: () => { ui.close(); toTitle(); },
+        });
+      },
       onAlbum: (tab) => {
         let shots: Record<string, string> = {}, portraits: Record<string, string> = {};
         try { shots = renderer.parcelShots(); } catch (err) { console.warn('parcel pictures', err); }
@@ -557,26 +604,10 @@ async function boot() {
   };
   const resumeRun = () => { applyTheme(); if (run?.shop) shopScreen(); else dawn(); };
   const shopScreen = () => {
-    let homeUi: { close: () => void } | null = null;
     const shopUi = showRoundShop(run!, save.meta.stampsUnlocked, saveRun, () => {
-      homeUi?.close();
       delete run!.shop;
       saveRun();
       dawn();
-    }, {
-      label: () => {
-        const h = save.home;
-        const gathered = bagCount(h);
-        return `🏠 Home${gathered ? ` · ${gathered} 🧺` : ''}`;
-      },
-      open: () => {
-        if (homeUi) return;
-        homeUi = showHome({
-          home: save.home, evening: eveningKey(run!), courier: run!.courier, snacks: run!.snacks, pets: save.pets.owned,
-          onChange: saveRun,
-          onClose: () => { homeUi?.close(); homeUi = null; (shopUi as unknown as { refresh: () => void }).refresh(); },
-        });
-      },
     });
     show(shopUi, 'shop');
   };
@@ -586,7 +617,7 @@ async function boot() {
     saveRun(); // the dawn: leaving mid-day replays this day from here
     unlockAudio();
     hud.setPurse(r.coins);
-    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies, finds: true, bonds: bondLevels(save.home, save.pets.owned) }), roundLength);
+    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies, bonds: bondLevels(save.home, runPets(r)) }), roundLength);
     resetDay();
   };
   /** Sunset on a round day: settle the run, record the day, then results → shop (or the round's end). */
@@ -602,8 +633,6 @@ async function boot() {
     const sm = settleDay(r, dayOutcome(w, 0), me.perks);
     const rec = applyRoundDay(save, w, { courier: r.courier, card, day: sm.day });
     save = rec.save;
-    // The evening at home: what the day gave goes in the bag.
-    addMaterials(save.home, w.bag.filter((b) => b.playerId === 0).map((b) => b.kind));
     if (!r.ended) { openShop(r, save.meta.stampsUnlocked); save = recordEventSeen(save, r); }
     saveRun();
     const mine = w.deliveries.filter((d) => d.playerId === 0);
@@ -696,11 +725,28 @@ async function boot() {
       const me = state.players.find((p) => p.id === session.localId);
       if (me && performance.now() - shinyAt > 40_000) {
         const taken = new Set(state.found ?? []);
-        if (state.plan.finds.some((f) => !taken.has(f.id) && Math.hypot(me.pos.x - f.pos[0], me.pos.z - f.pos[2]) < 14)) {
+        // M27 step 5 (♥6): a well-bonded pet sniffs finds out from further away.
+        const sniffer = state.plan.pets.find((x) => x.owner === session.localId && bondHas(x.bond ?? 0, 'sniff'));
+        const reach = sniffer ? 28 : 14;
+        if (state.plan.finds.some((f) => !taken.has(f.id) && Math.hypot(me.pos.x - f.pos[0], me.pos.z - f.pos[2]) < reach)) {
           shinyAt = performance.now();
-          hud.toast('✨ Something shiny is lying close by', 2600, 'low', 'shiny');
+          if (sniffer) hud.toast(`🐾 Your ${getPetDef(sniffer.kind).name.toLowerCase()} sniffs something shiny nearby`, 2600, 'low', 'shiny');
+          else hud.toast('✨ Something shiny is lying close by', 2600, 'low', 'shiny');
         }
       }
+    }
+    // M27 step 6: the pinned project rides along on free-play days (a chip on the HUD, its finds glow on the map).
+    if (questFrame % 10 === 0) {
+      const pin = state.plan?.finds && state.day.phase === 'playing' && save.home.pinned ? pinnedProject(save.home.pinned) : undefined;
+      let have: Record<string, number> = {};
+      if (pin) {
+        have = { ...save.home.mats };
+        for (const b of host?.world.state.bag ?? []) if (b.playerId === session.localId) have[b.kind] = (have[b.kind] ?? 0) + 1;
+      }
+      const needs = pin ? stillNeeds(pin.id, have) : [];
+      map.setNeeds(needs.filter(([, h, n]) => h < n).map(([k]) => k));
+      const html = pin ? `📌 ${pin.icon} <b>${pin.name}</b> ` + needs.map(([k, h, n]) => `<span class="${h >= n ? 'ok' : ''}">${getMaterial(k)?.icon ?? k} ${h}/${n}</span>`).join(' ') + (needs.every(([, h, n]) => h >= n) ? ' <span class="ok">✓ ready tonight</span>' : '') : '';
+      if (pinChip.innerHTML !== html) { pinChip.innerHTML = html; pinChip.hidden = !html; }
     }
     guide.update(hud.guide, input.lastDevice, !session.started || state.day.phase !== 'playing' || roundScreen !== null || draftWaiting || menuOpen());
     // Onboarding: the first time each thing comes up, a one-line tip (never twice, never blocking).

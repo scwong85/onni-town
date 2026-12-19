@@ -461,6 +461,101 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await a.page.close(); await b.page.close();
   });
 
+  it('M27: free play has finds and an evening at home: craft, place, cook, care, on a controller too', async () => {
+    const { page, errors } = await open(`${BASE}?seed=6&day=6&mode=endless`);
+    await page.click('#start-day');
+    await page.keyboard.press('Digit4'); // the dawn Stamp choice: skip it
+    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.finds.length)).toBeGreaterThan(0); // finds along the route
+    // A bag of materials and a cat at home (as if gathered and adopted).
+    await page.evaluate(() => { const s = (window as any).__onni.save(); s.home.mats = { shell: 4, driftwood: 4, flower: 3, sea_glass: 2, wool: 3 }; s.rank = 3; s.pets.owned = ['cat']; s.pets.along = ['cat']; });
+    await page.waitForSelector('#results', { timeout: 30_000 });
+    await page.click('#play-again');
+    await page.waitForSelector('#evening');
+    await page.click('#eve-home');
+    await page.waitForSelector('#home');
+    expect(await page.isVisible('#home-points')).toBe(true);
+    // M27 step 5: the cat ran to the door to greet you (a free cuddle).
+    expect(await page.textContent('#home-note')).toContain('ran to the door');
+    expect(await page.evaluate(() => (window as any).__onni.save().home.bonds.cat)).toBe(1);
+    await snap(page, '115a-home');
+    await page.click('#tab-bench');
+    await page.click('#craft-rug');
+    expect(await page.evaluate(() => (window as any).__onni.save().home.owned.rug)).toBe(1);
+    // M27 step 6: pin a project to work towards (its card glows; tomorrow it rides along on the HUD).
+    await page.click('#home .pin-btn:not(#pin-rug)');
+    const pinned: string = await page.evaluate(() => (window as any).__onni.save().home.pinned);
+    expect(pinned).not.toBe('');
+    expect(await page.getAttribute(`#pin-${pinned}`, 'aria-pressed')).toBe('true');
+    expect(await page.$$eval('#home .hm-card.pinned', (c) => c.length)).toBe(1);
+    await page.click('#tab-room');
+    await page.click('#slot-floor1');
+    await page.click('#put-rug');
+    expect(await page.evaluate(() => (window as any).__onni.save().home.placed.floor1)).toBe('rug');
+    // Home is a room: the rug lies on the floor there, and a click on a glowing spot in the room picks it.
+    await page.waitForFunction(() => (window as any).__onni.homeRoom()?.pieces.floor1 === 'rug');
+    expect(await page.isVisible('#home-room')).toBe(true);
+    const spot = await page.evaluate(() => (window as any).__onni.homeRoom().screen.floor2);
+    await page.mouse.click(spot.x, spot.y);
+    await page.waitForSelector('#slot-floor2.pick');
+    await page.click('#slot-floor2'); // and again lets it go
+    await snap(page, '115b-room');
+    await page.waitForFunction(() => Math.abs(document.querySelector('#home .home-card')!.getBoundingClientRect().width - window.innerWidth) < 2); // full screen, after the open animation
+    // The kitchen: a Snack for tomorrow's pockets.
+    await page.click('#tab-kitchen');
+    await page.click('[id^="cook-"]:not([disabled])');
+    expect(await page.evaluate(() => (window as any).__onni.save().home.snacks.length)).toBe(1);
+    // The cat lives in the room and answers a cuddle with an emote and a bond point.
+    expect(await page.$$eval('#tab-pets .hm-dot', (d) => d.length)).toBe(1);
+    await page.click('#tab-pets');
+    expect(await page.evaluate(() => (window as any).__onni.homeRoom().pets.map((p: any) => p.kind))).toEqual(['cat']);
+    expect(await page.textContent('#wish-0')).toContain('Wishes for');
+    await page.click('#care-0-feed');
+    await page.waitForSelector('#home .hm-emotes .hm-emote');
+    expect(await page.$$eval('#tab-pets .hm-dot', (d) => d.length)).toBe(0);
+    expect(await page.evaluate(() => (window as any).__onni.save().home.bonds.cat)).toBeGreaterThanOrEqual(2);
+    expect(await page.isDisabled('#care-0-feed')).toBe(true); // only the first feed tonight counts
+    await page.waitForTimeout(400);
+    await snap(page, '115c-pets');
+    // The controller has the Home screen (not the evening behind it): RB steps the tabs, B goes back.
+    await tap(page, 5);
+    expect(await page.getAttribute('#tab-room', 'aria-selected')).toBe('true');
+    await tap(page, 4);
+    expect(await page.getAttribute('#tab-pets', 'aria-selected')).toBe('true');
+    expect(await page.evaluate(() => Boolean(document.querySelector('#home .pad-focus')))).toBe(true);
+    await tap(page, 1);
+    await page.waitForSelector('#home', { state: 'detached' });
+    expect(await page.isVisible('#evening')).toBe(true);
+    await page.evaluate(() => { (window as any).__pad = null; });
+    // The Snack comes along on the next day.
+    await page.click('#next-day');
+    // M27 step 6: the morning names today's gift-givers, and the pinned project shows on the HUD.
+    expect(await page.textContent('#gift-givers')).toContain('Feeling generous today');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.players[0].snacks?.length === 1);
+    await page.waitForSelector('#pin-chip:not([hidden])');
+    expect(await page.textContent('#pin-chip')).toContain('📌');
+    await snap(page, '115d-pin-chip');
+    expect(errors).toEqual([]);
+  }, 90_000);
+
+  it('M27: the title screen has Home: craft with materials only and arrange, no cooking or care', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3`);
+    await page.waitForSelector('#title');
+    await page.evaluate(() => { const s = (window as any).__onni.save(); s.home.mats = { driftwood: 4, wool: 3, shell: 2 }; });
+    await page.click('#home-btn');
+    await page.waitForSelector('#home');
+    expect(await page.isVisible('#home-points')).toBe(false);
+    expect(await page.$$eval('#home [role="tab"]', (t) => t.map((x) => x.id))).toEqual(['tab-room', 'tab-bench']);
+    const had: number = await page.evaluate(() => (window as any).__onni.save().home.owned.rug ?? 0);
+    await page.click('#tab-bench');
+    await page.click('#craft-rug');
+    expect(await page.evaluate(() => (window as any).__onni.save().home.owned.rug)).toBe(had + 1);
+    await page.click('#home-done');
+    await page.waitForSelector('#home', { state: 'detached' });
+    await page.waitForSelector('#title');
+    expect(errors).toEqual([]);
+  });
+
   it('M6: rank test, hearts and the restored café survive a page reload', async () => {
     const { page, errors } = await open(`${BASE}?seed=6&day=6&mode=endless`);
     await page.evaluate(() => localStorage.setItem('onni.save', JSON.stringify({
@@ -1592,7 +1687,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 21, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 23, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -1635,24 +1730,9 @@ describe('M17 rounds', () => {
     expect(after.stamps.length).toBeGreaterThanOrEqual(2);
     expect(bought.rerollCount).toBe(1);
     await snap(page, '115-shop');
-    // Evening at home: the shop's Home chip opens the house; craft, place, cook, and walk back.
-    await page.evaluate(() => { const h = (window as any).__onni.save().home; h.mats = { shell: 4, driftwood: 4, flower: 3, sea_glass: 2, wool: 3 }; });
-    await page.click('#home-chip');
-    await page.waitForSelector('#home');
-    await snap(page, '115a-home');
-    await page.click('#tab-bench');
-    await page.click('#craft-rug');
-    expect(await page.evaluate(() => (window as any).__onni.save().home.owned.rug)).toBe(1);
-    await page.click('#tab-room');
-    await page.click('#slot-floor1');
-    await page.click('#put-rug');
-    expect(await page.evaluate(() => (window as any).__onni.save().home.placed.floor1)).toBe('rug');
-    await snap(page, '115b-room');
-    await page.click('#tab-kitchen');
-    await page.click('#tab-pets');
-    await page.click('#home-done');
-    await page.waitForSelector('#home', { state: 'detached' });
-    await page.waitForSelector('#round-shop');
+    // M27: Home moved to free play and the title screen: the round shop has no Home chip.
+    expect(await page.$('#home-chip')).toBeNull();
+    await page.evaluate(() => { (window as any).__pad = null; }); // unplug: the rest of this test uses the mouse
     // UX PR 3: "On to day 2" opens the Tomorrow dialog; Back keeps the choice, Set off leaves.
     await page.click('#shop-done');
     await page.waitForSelector('#tomorrow');
@@ -2122,6 +2202,16 @@ describe('Graphics PR 8: pets', () => {
     expect(pets.map((p: any) => p.kind).sort()).toEqual(['corgi', 'seal']);
     // Baked: about one mesh and one outline per moving part (the collar and coat bake in).
     for (const p of pets) expect(p.meshes, p.kind).toBeLessThanOrEqual(24);
+    // M27: their eyes blink now and then, like the couriers'.
+    const blinks = async () => (await page.evaluate(() => (window as any).__onni.petInfo())).reduce((n: number, p: any) => n + p.blinks, 0);
+    const before = await blinks();
+    await page.waitForTimeout(5000);
+    expect(await blinks()).toBeGreaterThan(before);
+    // M27 step 5: a long bond shows: a bandana at ♥5, a gold star on the collar at ♥8 (the plan carries the bond).
+    await page.evaluate(() => { for (const p of (window as any).__onni.world.state.plan.pets) p.bond = 8; });
+    await page.waitForFunction(() => (window as any).__onni.petInfo().every((p: any) => p.bond === 8 && p.worn.includes('bandana') && p.worn.includes('tag')));
+    await page.evaluate(() => { for (const p of (window as any).__onni.world.state.plan.pets) p.bond = 0; });
+    await page.waitForFunction(() => (window as any).__onni.petInfo().every((p: any) => p.worn.length === 0));
     // Two parcels on the corgi ride on its back, one above the other.
     await page.evaluate(() => {
       const s = (window as any).__onni.world.state;
@@ -2141,6 +2231,17 @@ describe('Graphics PR 8: pets', () => {
     let lay = false;
     for (let k = 0; k < 20 && !lay; k++) { await page.waitForTimeout(500); lay = (await page.evaluate(() => (window as any).__onni.petInfo())).some((p: any) => p.kind === 'corgi' && p.idle === 'lie'); }
     expect(lay).toBe(true);
+    // M27: as a Dispatcher, the HUD line is a button: a click (one tap of Send) opens the Dispatch board.
+    await page.evaluate(() => {
+      const s = (window as any).__onni.world.state, p = s.players[0];
+      p.courier = 'wilma'; p.stamps = ['wilma_sub_a', 'good_boy', 'adoption_day', 'long_leash'];
+      p.perks.dispatch = 1; // the sim's own copy (refreshed from the Stamps at the next change)
+    });
+    await page.waitForSelector('#prompt .hud-chip');
+    await page.evaluate(() => (document.querySelector('#tip') as HTMLElement | null)?.dispatchEvent(new Event('pointerdown')));
+    await page.click('#prompt .hud-chip');
+    await page.waitForFunction(() => document.querySelector('#map')?.classList.contains('board'));
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].board)).toBe(true);
     expect(errors).toEqual([]);
     await page.close();
   });
@@ -2281,6 +2382,9 @@ describe('M21: the Album', () => {
     expect(await page.$$eval('#album .parcel-shot.silhouette', (s) => s.length)).toBeGreaterThan(50);
     expect(await page.textContent('#album [data-parcel="cake"]')).toContain('First by Kai, round 1');
     await page.focus('#album [data-parcel="cake"]');
+    await page.hover('#album [data-parcel="cake"]');
+    // Play test: the picture stands still on hover and focus.
+    expect(await page.$eval('#album [data-parcel="cake"] .parcel-shot', (e) => getComputedStyle(e).animationName)).toBe('none');
     await snap(page, '160-album-parcels');
     // Favours: the stories and the favours, none done yet.
     await page.click('#album [data-tab="favours"]');
@@ -2296,11 +2400,24 @@ describe('M21: the Album', () => {
     await page.click('#album [data-tab="days"]');
     expect(await page.textContent('#album .album-body')).toContain('Sunny rounds');
     expect(await page.$$eval('#album .album-cell.day.locked', (s) => s.length)).toBeGreaterThan(5);
+    // Play test: no day card overlaps another.
+    expect(await page.$$eval('#album .album-cell.day', (cells) => {
+      const r = cells.map((c) => c.getBoundingClientRect());
+      return r.some((a, i) => r.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+    })).toBe(false);
+    expect(await page.$$eval('#album .album-cell.day', (cells) => cells.some((c) => c.scrollWidth > c.clientWidth + 1))).toBe(false);
     await snap(page, '163-album-days');
     // Couriers: Kai's record, with his picture; the others not played yet.
     await page.click('#album [data-tab="couriers"]');
     expect(await page.textContent('#album [data-courier="kai"]')).toContain('A1');
     expect(await page.$$eval('#album .album-courier.unplayed', (s) => s.length)).toBe(4);
+    // Play test: the courier cards fill the page's width.
+    expect(await page.evaluate(() => {
+      const list = document.querySelector('#album .album-couriers')!.getBoundingClientRect(), body = document.querySelector('#album .album-body')!.getBoundingClientRect();
+      const cards = [...document.querySelectorAll('#album .album-courier')].map((c) => c.getBoundingClientRect());
+      const right = Math.max(...cards.map((c) => c.right));
+      return list.width >= body.width - 30 && right >= list.right - 2;
+    })).toBe(true);
     await snap(page, '164-album-couriers');
     await page.click('#album-close');
     await page.waitForSelector('#title');
@@ -2426,7 +2543,7 @@ describe('M22: every courier\'s throw', () => {
     expect(errors).toEqual([]);
     await page.close();
   });
-  it('M23c Dispatcher: holding Send opens the Dispatch board; a sender picked sends a pet; Close shuts it', async () => {
+  it('M23c Dispatcher: a tap of Send opens the Dispatch board; a sender picked sends a pet; Close shuts it', async () => {
     const { page, errors } = await open(`${BASE}?seed=3`);
     await page.click('#new-run');
     await page.waitForSelector('#courier-wilma');
@@ -2446,8 +2563,9 @@ describe('M22: every courier\'s throw', () => {
       return s.pets.some((p: any) => p.owner === 0) && s.parcels.some((q: any) => !q.delivered && q.withSender);
     });
     expect(ok).toBe(true);
+    // M27: a tap opens the board (a hold sends a pet, as a tap did before).
     await page.keyboard.down('KeyX');
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(120);
     await page.keyboard.up('KeyX');
     await page.waitForFunction(() => (window as any).__onni.world.state.players[0].board);
     await page.waitForSelector('#map.board [data-sender]:not([disabled])', { timeout: 5000 });
@@ -2635,7 +2753,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(21);
+    expect(saved.version).toBe(23);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2768,7 +2886,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(21);
+    expect(s.version).toBe(23);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -3006,7 +3124,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(21);
+    expect(s.version).toBe(23);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });
@@ -3224,6 +3342,52 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await setPad(page, [0, 0, 0, 0]);
     expect(errors).toEqual([]);
   }, 60_000);
+
+  it('on a phone the subclass offer is two wide cards that hold their whole text', async () => {
+    const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const page = await phone.newPage();
+    await page.goto(`${BASE}?seed=4242&touch=1`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#new-run');
+    await page.click('#courier-ronja');
+    await page.click('#start-run');
+    await page.click('#dawn-0');
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing');
+    await page.evaluate(() => { const p = (window as any).__onni.world.state.players[0]; p.drafts.push({ round: -1, offers: ['ronja_sub_a', 'ronja_sub_b'] }); });
+    await page.waitForSelector('#draft .stamp.subclass');
+    await snap(page, '117-subclass-phone');
+    const r = await page.evaluate(() => [...document.querySelectorAll('#draft .stamp.subclass')].map((e) => { const b = e.getBoundingClientRect(); return { w: b.width, right: b.right, bottom: b.bottom, clipped: e.scrollHeight > e.clientHeight + 1 }; }));
+    expect(r).toHaveLength(2);
+    for (const c of r) { expect(c.w).toBeGreaterThan(300); expect(c.right).toBeLessThanOrEqual(844); expect(c.bottom).toBeLessThanOrEqual(390); expect(c.clipped).toBe(false); }
+  });
+
+  it('M27: on a phone Home is the room with a panel at the side; a tap on a spot picks it', async () => {
+    const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const page = await phone.newPage();
+    await page.goto(`${BASE}?seed=4242&touch=1`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.evaluate(() => (window as any).__onni.homeDemo(['corgi'], { floor1: 'rug', wall1: 'kite' }));
+    await page.waitForFunction(() => (window as any).__onni.homeRoom()?.pieces.wall1 === 'kite');
+    await page.waitForTimeout(600); // the open animation
+    const r = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      return { pane: box('#home .hm-pane'), done: box('#home-done'), room: box('#home-room') };
+    });
+    expect(r.room.width).toBe(844);
+    expect(r.pane.right).toBeLessThanOrEqual(844);
+    expect(r.pane.bottom).toBeLessThanOrEqual(390);
+    expect(r.pane.width).toBeLessThan(844 * 0.55); // the room shows beside it
+    expect(r.done.bottom).toBeLessThanOrEqual(390);
+    const spot = await page.evaluate(() => (window as any).__onni.homeRoom().screen.floor3);
+    expect(spot.x).toBeLessThan(r.pane.left);
+    await page.touchscreen.tap(spot.x, spot.y);
+    await page.waitForSelector('#slot-floor3.pick');
+    await snap(page, '115d-room-phone');
+    await page.click('#home-done');
+    await page.waitForSelector('#home', { state: 'detached' });
+    expect(await page.evaluate(() => (window as any).__onni.homeRoom())).toBeNull();
+  });
 
   it('on a phone the guide fits the screen and teaches touch controls', async () => {
     const phone = await phoneContext({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });

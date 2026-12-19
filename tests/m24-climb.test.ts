@@ -130,7 +130,7 @@ describe('M24: Stamp seals and badges in the save (v14)', () => {
     ];
     const v13 = { ...freshSave(), version: 13, meta: { postStamps: 3, stampsUnlocked: [], couriers: {}, combos: [], roundLog: log }, album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [] } };
     const m = migrate(JSON.parse(JSON.stringify(v13)));
-    expect(m.version).toBe(21);
+    expect(m.version).toBe(23);
     expect(m.meta.stampSeals).toEqual({ tailwind: 4, flock: 8 });
     expect(m.album.badges).toEqual({});
     const junk = migrate({ ...freshSave(), meta: { ...freshSave().meta, stampSeals: { tailwind: 3, nope: 4, flock: 'x' } }, album: { ...freshSave().album, badges: { busy_bee: 2, bogus: 1 } } });

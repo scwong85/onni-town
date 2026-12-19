@@ -144,7 +144,14 @@ export class Hud {
       <div class="ck-track"><i class="ck-fill"></i><span id="due-marks"></span><i id="sun-dot"></i><span class="ck-end">${icon('moon')}</span></div>`;
     this.hint.textContent = controlsHint();
     onKeymap(() => { this.hint.textContent = controlsHint(); });
-    // Tap or click a Stamp card to pick it (touch screens have no number keys).
+    // M27: a button in the prompt (the Dispatch board chip) presses its action, as the key would.
+    this.prompt.addEventListener('pointerdown', (e) => {
+      const b = (e.target as HTMLElement).closest('[data-press]') as HTMLElement | null;
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      if (b.dataset.press === 'send') pressButton(Button.SEND);
+    });
+        // Tap or click a Stamp card to pick it (touch screens have no number keys).
     // Tap or click a reply in a chat.
     this.dialogue.addEventListener('pointerdown', (e) => {
       const r = (e.target as HTMLElement).closest('[data-reply]');
@@ -680,8 +687,10 @@ export class Hud {
         const next = stops[0];
         const can = routeOrder(state.parcels, localId, p.pos, perks.route, posOf);
         if (can.length) this.onTip?.('postbag', { send: bindingLabel('send') || 'Send' });
+        // M27: after a delivery with mail still in the bag, a reminder that a Route can be planned again.
+        if (can.length && state.deliveries.some((d) => d.playerId === localId)) this.onTip?.('postbagAgain', { send: bindingLabel('send') || 'Send' });
         const line = next ? `<span class="muted"><b class="own">Route ${next.route}/${next.route! + stops.length - 1}</b>: deliver to ${getNpcDef(next.recipientId).name} next (numbers on your list; out of order cancels it)${can.length ? ` · ${glyph(device, 'route')} plan a new Route` : ''}</span>`
-          : can.length ? `<span class="muted"><b class="own">${glyph(device, 'route')}</b> Plan a Route: numbers your ${can.length} parcels nearest first. Deliver in order for +1 Warmth each and +2 stars at the end</span>` : '';
+          : can.length ? `<span class="muted"><b class="own">${glyph(device, 'route')}</b> 📮 Plan a Route (any time, again after each delivery): numbers your ${can.length} parcels nearest first. Deliver in order for +1 Warmth each and +2 stars at the end</span>` : '';
         if (line) html = html ? `${html}<br>${line}` : line;
       }
       // Wilma (play test after M19a): Send hands what she holds to a free pet, who takes it to the door.
@@ -702,10 +711,12 @@ export class Hud {
         const line = `<span class="muted"><b class="own">${glyph(device, 'ram')}</b> ${full ? '<b class="own">Ram!</b>' : 'Ram (walk straight to charge)'}${perks.ramDeliver ? ' · end it at the door to deliver' : ''}</span>`;
         html = html ? `${html}<br>${line}` : line;
       }
-      // Dispatcher (M23c): hold Send for the board; each pet's job.
+      // Dispatcher (M23c): Send opens the board (M27: a tap; on PC the line is also a button); each pet's job.
       if (perks.dispatch && (state.pets ?? []).some((x) => x.owner === localId)) {
+        this.onTip?.('dispatch', { send: bindingLabel('send') || 'Send' });
         const jobs = (state.pets ?? []).filter((x) => x.owner === localId && x.out && x.to).map((x) => `${getPetDef(x.kind).name} → ${getNpcDef(x.to!).name}`);
-        const line = `<span class="muted"><b class="own">Hold ${glyph(device, 'board')}</b> Dispatch board${jobs.length ? ` · ${jobs.join(' · ')}` : ''}</span>`;
+        const chip = device === 'touch' ? `<b class="own">${glyph(device, 'board')}</b> Dispatch board` : `<button class="hud-chip" data-press="send"><b class="own">${glyph(device, 'board')}</b> 🐾 Dispatch board</button>`;
+        const line = `<span class="muted">${chip}${jobs.length ? ` · ${jobs.join(' · ')}` : ' · pick who your pets fetch from'}</span>`;
         html = html ? `${html}<br>${line}` : line;
       }
       // Shepherd (M23c): the herd's formation, and what Send does with it.

@@ -6628,7 +6628,7 @@
       "blurb": "A fleet of pets sent all over town from the Dispatch board.",
       "starter": "good_boy",
       "bonus": {
-        "blurb": "The Dispatch board: hold Send to send idle pets to waiting senders; they pick up and deliver. 1 more pet.",
+        "blurb": "The Dispatch board: tap Send to send idle pets to waiting senders; they pick up and deliver (hold Send to send one with what it carries). 1 more pet.",
         "effects": [
           {
             "stat": "dispatch",

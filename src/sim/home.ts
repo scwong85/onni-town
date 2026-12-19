@@ -11,7 +11,7 @@ import { hashSeed } from './stamps';
 import { districtAt } from './level';
 
 export interface MaterialDef { id: string; name: string; icon: string; kind: 'find' | 'gift'; at?: Record<string, number> }
-export interface SlotDef { id: string; kind: 'floor' | 'wall' | 'shelf'; label: string }
+export interface SlotDef { id: string; kind: 'floor' | 'wall' | 'shelf'; label: string; /** M27: where it is in the 3D room (m) and which way a piece there faces (rad from +z). */ at: [number, number, number]; face: number }
 export interface FurnitureDef { id: string; name: string; icon: string; kind: SlotDef['kind']; cost: Record<string, number>; blurb: string }
 export interface KitchenDef { id: string; name: string; icon: string; snack: string; cost: Record<string, number>; blurb: string }
 export interface CareDef { id: string; name: string; icon: string; gain: number; blurb: string }
@@ -38,9 +38,15 @@ export interface HomeState {
   /** The evening the points belong to, and how many are left. */
   evening: string;
   points: number;
+  /** Free play's pockets (v22, M27): Snacks cooked at home that come along on the next free-play days. */
+  snacks: string[];
+  /** This evening's cares so far (v23, M27): `kind:care`; only the first of each counts. */
+  cared: string[];
+  /** The project you are gathering for (v23, M27 step 6): a furniture or recipe id, or '' for none. */
+  pinned: string;
 }
 
-export const emptyHome = (): HomeState => ({ mats: {}, owned: {}, placed: {}, bonds: {}, evening: '', points: 0 });
+export const emptyHome = (): HomeState => ({ mats: {}, owned: {}, placed: {}, bonds: {}, evening: '', points: 0, snacks: [], cared: [], pinned: '' });
 
 // ---- finds and gifts (the day) ----------------------------------------------------------------------------------
 
@@ -68,16 +74,45 @@ export function planFinds(seed: number, spots: readonly (readonly number[])[], c
   return out;
 }
 
-/** A thank-you gift for a delivery: a seeded roll on the parcel, only for 2+ stars. */
-export function giftFor(seed: number, parcelUid: number, stars: number): string | null {
+/** A thank-you gift for a delivery: a seeded roll on the parcel, only for 2+ stars. `sure` (M27 step 6: one of the
+ * day's known gift-givers) skips the roll. */
+export function giftFor(seed: number, parcelUid: number, stars: number, sure = false): string | null {
   if (stars < 2) return null;
   const rng = mulberry32(hashSeed(seed, 0x91f7 + parcelUid));
-  if (rng() >= HOME.giftChance) return null;
+  if (rng() >= HOME.giftChance && !sure) return null;
   const gifts = MATERIALS.filter((m) => m.kind === 'gift');
   return gifts[Math.floor(rng() * gifts.length)]!.id;
 }
 
 export const FIND_REACH = 1.9;
+
+/** M27 step 6: today's known gift-givers: 2-3 of the day's recipients (the dawn mail and the first of the stream) who
+ * always say thank you with a gift for a 2-star delivery. Seeded; in the order the mail names them. */
+export function pickGiftGivers(seed: number, recipients: readonly string[]): string[] {
+  const rng = mulberry32(hashSeed(seed, 0x9179));
+  const pool = [...new Set(recipients)];
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j]!, pool[i]!]; }
+  return pool.slice(0, 2 + (rng() < 0.5 ? 1 : 0));
+}
+
+/** M27 step 6: a pinned project (furniture or recipe): its name and cost, or undefined. */
+export function pinnedProject(id: string): { id: string; name: string; icon: string; cost: Readonly<Record<string, number>> } | undefined {
+  const f = getFurniture(id) ?? KITCHEN.find((k) => k.id === id);
+  return f ? { id: f.id, name: f.name, icon: f.icon, cost: f.cost } : undefined;
+}
+/** What a pinned project still needs, given the bag (and today's gatherings): material id to [have, need]. */
+export function stillNeeds(id: string, have: Readonly<Record<string, number>>): [string, number, number][] {
+  const p = pinnedProject(id);
+  return p ? Object.entries(p.cost).map(([k, n]) => [k, Math.min(n, have[k] ?? 0), n] as [string, number, number]) : [];
+}
+
+/** M27: what a finished round sends home: a few seeded materials (finds and gifts alike), more for a win. */
+export function souvenirs(seed: number, won: boolean): string[] {
+  const rng = mulberry32(hashSeed(seed, 0x50fe));
+  const [lo, hi] = HOME.souvenirs.count as [number, number];
+  const n = lo + Math.floor(rng() * (hi - lo + 1)) + (won ? HOME.souvenirs.win : 0);
+  return Array.from({ length: n }, () => MATERIALS[Math.floor(rng() * MATERIALS.length)]!.id);
+}
 
 // ---- the bag ----------------------------------------------------------------------------------------------------
 
@@ -94,10 +129,14 @@ export const piecesPlaced = (h: HomeState): number => Object.keys(h.placed).leng
 /** Evening points a night gives: 3, one more at 4 pieces in the room and one more at 7. */
 export const pointsFor = (h: HomeState): number => HOME.points.base + HOME.points.perPieces.filter((n) => piecesPlaced(h) >= n).length;
 
-/** Starts the evening if it is a new one (a new evening refills the points); the same evening keeps what is left. */
-export function beginEvening(h: HomeState, key: string): void {
-  if (h.evening === key) return;
-  h.evening = key; h.points = pointsFor(h);
+/** Starts the evening if it is a new one (a new evening refills the points and the cares, and the pets greet you at
+ * the door with a free cuddle); the same evening keeps what is left. Returns the pets that greeted you. */
+export function beginEvening(h: HomeState, key: string, pets: readonly string[] = []): string[] {
+  if (h.evening === key) return [];
+  h.evening = key; h.points = pointsFor(h); h.cared = [];
+  const greeted = [...new Set(pets)].filter((k) => (h.bonds[k] ?? 0) < MAX_BOND);
+  for (const k of greeted) h.bonds[k] = Math.min(MAX_BOND, (h.bonds[k] ?? 0) + HOME.bond.greet);
+  return greeted;
 }
 
 export type Action = { ok: true; note: string } | { ok: false; note: string };
@@ -114,11 +153,12 @@ export function cook(h: HomeState, id: string, snacks: string[], pockets: number
   return { ok: true, note: `${r.name} is in your pocket.` };
 }
 
-export function craft(h: HomeState, id: string): Action {
+/** Make a piece of furniture. In the evening it costs an evening point; from the title screen (`free`) only the materials. */
+export function craft(h: HomeState, id: string, free = false): Action {
   const f = getFurniture(id);
   if (!f) return { ok: false, note: 'No such thing.' };
   if (!canPay(h, f.cost)) return { ok: false, note: 'You are missing something.' };
-  if (!spend(h)) return { ok: false, note: 'No evening left for it.' };
+  if (!free && !spend(h)) return { ok: false, note: 'No evening left for it.' };
   pay(h, f.cost); h.owned[id] = (h.owned[id] ?? 0) + 1;
   return { ok: true, note: `Made a ${f.name}.` };
 }
@@ -142,21 +182,55 @@ export function clear(h: HomeState, slot: string): void { delete h.placed[slot];
 
 // ---- pets --------------------------------------------------------------------------------------------------------
 
-export const bondLevel = (points: number): number => Math.min(HOME.bond.maxLevel, Math.floor(points / HOME.bond.perLevel));
+/** M27 step 5: the long bond. Points needed for each level (10, each a little dearer). */
+export const BOND_LEVELS: readonly number[] = HOME.bond.levels;
+export const MAX_LEVEL = BOND_LEVELS.length;
+export const MAX_BOND = BOND_LEVELS[MAX_LEVEL - 1]!;
+export const bondLevel = (points: number): number => BOND_LEVELS.filter((n) => points >= n).length;
 export const bondOf = (h: HomeState, kind: string): number => bondLevel(h.bonds[kind] ?? 0);
-/** Walking speed bonus a pet's bond gives (small, and tops out). */
-export const bondSpeed = (level: number): number => 1 + HOME.bond.speedPerLevel * Math.max(0, Math.min(HOME.bond.maxLevel, level));
+/** How far into its level a bond is: points into this level and the points the next one needs (0 at the top). */
+export function bondProgress(points: number): { level: number; into: number; need: number } {
+  const level = bondLevel(points);
+  const from = level ? BOND_LEVELS[level - 1]! : 0, to = BOND_LEVELS[level];
+  return { level, into: points - from, need: to === undefined ? 0 : to - from };
+}
+/** Walking speed bonus a pet's bond gives (small, and tops out early). */
+export const bondSpeed = (level: number): number => 1 + HOME.bond.speedPerLevel * Math.max(0, Math.min(HOME.bond.speedCap, level));
+export interface BondUnlock { level: number; key: string; text: string }
+export const BOND_UNLOCKS = HOME.bond.unlocks as BondUnlock[];
+/** Whether a bond level has an unlock (by key: trick, bandana, sniff, tag, friends). */
+export const bondHas = (level: number, key: string): boolean => BOND_UNLOCKS.some((u) => u.key === key && level >= u.level);
+/** The next thing a bond level unlocks, if any. */
+export const nextUnlock = (level: number): BondUnlock | undefined => BOND_UNLOCKS.find((u) => u.level > level);
+
+const hashText = (s: string): number => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
+/** A pet's wish tonight (one of the cares), seeded by the evening and the pet. */
+export const wishOf = (h: HomeState, kind: string): string => CARE[hashText(`${h.evening}|${kind}`) % CARE.length]!.id;
+/** Whether a care was already given tonight (only the first of each kind counts). */
+export const caredTonight = (h: HomeState, kind: string, actionId: string): boolean => h.cared.includes(`${kind}:${actionId}`);
 
 export function care(h: HomeState, kind: string, actionId: string, courier: string): Action {
   const a = CARE.find((c) => c.id === actionId);
   if (!a) return { ok: false, note: 'No such thing.' };
   const before = h.bonds[kind] ?? 0;
-  if (bondLevel(before) >= HOME.bond.maxLevel && before >= HOME.bond.maxLevel * HOME.bond.perLevel) return { ok: false, note: 'They could not be happier.' };
+  if (before >= MAX_BOND) return { ok: false, note: 'They could not be happier.' };
+  if (caredTonight(h, kind, actionId)) return { ok: false, note: 'Already done tonight: try something else.' };
   if (!spend(h)) return { ok: false, note: 'No evening left for it.' };
   const bonus = (HOME.bond.courierBonus as Record<string, number>)[courier] ?? 1;
-  h.bonds[kind] = Math.min(HOME.bond.maxLevel * HOME.bond.perLevel, before + a.gain * bonus);
+  const wished = wishOf(h, kind) === actionId;
+  h.cared.push(`${kind}:${actionId}`);
+  h.bonds[kind] = Math.min(MAX_BOND, before + (a.gain + (wished ? HOME.bond.wishBonus : 0)) * bonus);
   const up = bondLevel(h.bonds[kind]!) > bondLevel(before);
-  return { ok: true, note: up ? 'Their bond grew!' : 'They love it.' };
+  const got = up ? nextUnlock(bondLevel(before)) : undefined;
+  const wishNote = wished ? 'Just what they wished for! ' : '';
+  return { ok: true, note: up ? `${wishNote}Their bond grew to ♥${bondLevel(h.bonds[kind]!)}!${got && got.level === bondLevel(h.bonds[kind]!) ? ` ${got.text}` : ''}` : wishNote ? wishNote.trim() : 'They love it.' };
+}
+
+/** v23: the old 5-level bond (3 points a level, 15 at most) on the new scale, keeping each pet's level. */
+export function rescaleBond(old: number): number {
+  const lv = Math.min(5, Math.floor(old / 3));
+  const from = lv ? BOND_LEVELS[lv - 1]! : 0, to = BOND_LEVELS[lv]!;
+  return Math.min(to - 1, from + (old - lv * 3));
 }
 
 export const eveningKey = (run: { seed: number; day: number }): string => `${run.seed}:${run.day}`;

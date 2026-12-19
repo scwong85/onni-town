@@ -90,6 +90,9 @@ export class MapPanel {
   static pick(senderId: string): void { window.dispatchEvent(new CustomEvent('onni:dispatch', { detail: npcDefs.findIndex((n) => n.id === senderId) })); }
   static closeBoard(): void { window.dispatchEvent(new CustomEvent('onni:dispatch', { detail: -1 })); }
   get isBoard(): boolean { return this.boarding; }
+  /** M27 step 6: the materials the pinned project still needs (their finds glow on the map). */
+  private needs = new Set<string>();
+  setNeeds(kinds: readonly string[]): void { this.needs = new Set(kinds); }
 
   /** Show the map as the Dispatch board while the sim has it open for this courier. */
   setBoard(on: boolean): void {
@@ -236,6 +239,23 @@ export class MapPanel {
       g.font = "22px 'Lilita One', sans-serif";
       g.fillStyle = '#d9506a';
       g.fillText(m, px(p.x), pz(p.z) - 4);
+    }
+    // M27 step 6: today's gift-givers (🎁 over their homes) and the finds the pinned project needs (a soft glow).
+    for (const id of state.plan?.giftGivers ?? []) {
+      const p = now.posOf(id);
+      g.font = "18px 'Lilita One', sans-serif";
+      g.fillText('🎁', px(p.x) - 16, pz(p.z) - 8);
+    }
+    if (this.needs.size) {
+      const taken = new Set(state.found ?? []);
+      for (const f of state.plan?.finds ?? []) {
+        if (!this.needs.has(f.kind) || taken.has(f.id)) continue;
+        const x = px(f.pos[0]), z = pz(f.pos[2]);
+        const glow = g.createRadialGradient(x, z, 1, x, z, 12);
+        glow.addColorStop(0, 'rgba(255,214,90,0.95)'); glow.addColorStop(1, 'rgba(255,214,90,0)');
+        g.fillStyle = glow; g.beginPath(); g.arc(x, z, 12, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#c98a00'; g.font = "13px 'Lilita One', sans-serif"; g.fillText('✦', x, z + 5);
+      }
     }
     const mine = state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.bag || q.pet) && q.petOf === localId)));
     for (const q of mine) {
