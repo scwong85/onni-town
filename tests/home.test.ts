@@ -135,7 +135,8 @@ describe('the evening', () => {
       const me = w.state.players[0]!;
       teleportPlayer(w, 0, { x: me.pos.x + 9, y: me.pos.y + 0.05, z: me.pos.z });
       let top = 0;
-      for (let i = 0; i < 10; i++) { tickAs(w, 0); top = Math.max(top, Math.hypot(pet.vel.x, pet.vel.z)); }
+      // M27: it speeds up over a moment, so watch it for a second.
+      for (let i = 0; i < 120; i++) { tickAs(w, 0); top = Math.max(top, Math.hypot(pet.vel.x, pet.vel.z)); }
       return top;
     };
     const plain = await runSpeed(0), bonded = await runSpeed(5);

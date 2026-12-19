@@ -29,6 +29,7 @@ import type { ViewState } from './view';
 import { CHALLENGE_DISTANCE, CHALLENGE_HEIGHT, getHappening, getSnack, letterSpots, POCKETS, SHIFT, type HappeningId, type PlannedHappening } from './surprises';
 import { DROP } from './parcels';
 import { bondSpeed, FIND_REACH, giftFor } from './home';
+import { findPetPath, petCanWalk } from './petpath';
 import type { PlannedParcel as Planned } from './dayplan';
 import flourishData from '../data/flourishes.json';
 
@@ -175,6 +176,14 @@ export interface PetState {
   slow?: number;
   /** Which way it last turned to get round something (1 or -1; play test after A7). */
   detour?: number;
+  /** M27: out alone, the route it follows (sim/petpath.ts), where that route was going, and how old it is (s). */
+  route?: { x: number; z: number }[];
+  routeTo?: { x: number; z: number };
+  routeAge?: number;
+  /** M27: at heel, the courier's facing as the pet feels it (lags a turn), its current speed, and whether it has settled. */
+  heelYaw?: number;
+  spd?: number;
+  settled?: boolean;
 }
 
 /** Plain data the renderer and UI read. No engine objects. Events are append-only. */
@@ -1734,6 +1743,12 @@ export function petGroundY(level: Level, x: number, z: number, fromY: number, st
   return y === -Infinity ? fromY : y;
 }
 /** Where each pet keeps to behind its courier: [metres behind, metres to the side]. */
+/**
+ * M27 heel follow: how fast the spot behind the courier swings round after a turn (1/s), how far off the spot must be
+ * before a settled pet gets up (m), the margin it settles within (m), how it slows in as it arrives (1/s), and how
+ * quickly it speeds up and slows down (m/s²).
+ */
+export const HEEL = { turn: 3.5, wake: 1.0, settle: 0.15, arrive: 2.5, accel: 12, brake: 22 } as const;
 const PET_HEEL: readonly (readonly [number, number])[] = [[PET.follow, 0], [1.4, -1.1], [1.4, 1.1], [2.6, 0], [2.4, -1.6], [2.4, 1.6]];
 /**
  * Shepherd's formations (M23c Wilma): hold Send this long to pick the lead; each pet hands over within `handOver`.
@@ -1782,6 +1797,34 @@ const PARCEL_HANDOVER = 1.4;
  */
 /** A spot just in front of `at`, on the side `from` is on (where a bounding pet lands). */
 const near = (at: { x: number; y: number; z: number }, from: Vec3) => { const dx = from.x - at.x, dz = from.z - at.z, d = Math.hypot(dx, dz) || 1; return { x: at.x + (dx / d) * 0.6, y: at.y, z: at.z + (dz / d) * 0.6 }; };
+/**
+ * M27: a pet out alone goes to `at` along a route (sim/petpath.ts), planned once and again only when the goal moves
+ * away or the pet is held up, instead of heading straight there and feeling round walls. Returns how far `at` is.
+ */
+function goAlong(world: World, pet: PetState, at: { x: number; y: number; z: number }, maxSpeed: number, stopAt: number, dt: number): number {
+  const s = world.state;
+  const d = Math.hypot(at.x - pet.pos.x, at.z - pet.pos.z);
+  pet.routeAge = (pet.routeAge ?? 0) + dt;
+  const drift = pet.routeTo ? Math.hypot(at.x - pet.routeTo.x, at.z - pet.routeTo.z) : Infinity;
+  if (!pet.route || (pet.routeAge > 0.5 && (drift > Math.max(2.5, d * 0.25) || (pet.stuck ?? 0) > 0.5))) {
+    pet.route = findPetPath(world.level, pet.pos, pet.pos.y, at, PET.step, s.broken) ?? [];
+    pet.routeTo = { x: at.x, z: at.z };
+    pet.routeAge = 0;
+  }
+  const route = pet.route;
+  while (route.length > 1 && Math.hypot(route[0]!.x - pet.pos.x, route[0]!.z - pet.pos.z) < 0.7) route.shift();
+  // The last leg aims at the goal itself (it may have moved a little since the route was planned).
+  const w = route.length > 1 ? route[0]! : at;
+  const wx = w.x - pet.pos.x, wz = w.z - pet.pos.z, wd = Math.hypot(wx, wz);
+  const speed = route.length > 1 ? maxSpeed : Math.min(maxSpeed, Math.max(0, d - stopAt) / dt);
+  pet.vel = wd > 1e-3 ? { x: (wx / wd) * speed, y: 0, z: (wz / wd) * speed } : { x: 0, y: 0, z: 0 };
+  pet.pos = stepPet(world.level, pet, dt, PET.step, s.broken, true);
+  if (speed > 0.2 && wd > 1e-3) pet.facing = Math.atan2(wx, wz);
+  return d;
+}
+/** M27: forget the route (back at heel, or a new job). */
+const dropRoute = (pet: PetState) => { delete pet.route; delete pet.routeTo; delete pet.routeAge; };
+
 function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void {
   const s = world.state;
   const owner = s.players[pet.owner];
@@ -1796,13 +1839,10 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     const q = pet.job ? s.parcels.find((x) => !x.delivered && x.withSender && x.holder === null && !x.pet && s.plan.parcels[x.uid]?.senderId === pet.job && petTakes(x.defId, Boolean(def.duo)) && !isGoatLoad(x.defId)) : undefined;
     if (!q) { pet.errand = RETURNING; delete pet.job; return; }
     const at = now.posOf(pet.job!);
-    const dx = at.x - pet.pos.x, dz = at.z - pet.pos.z, d = Math.hypot(dx, dz);
-    const speed = Math.min(def.speed * bondMul(world.state, pet) * owner.perks.petSpeed * ERRAND_PACE * club, Math.max(0, d - 0.6) / dt);
-    pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
-    pet.pos = stepPet(world.level, pet, dt, PET.step, world.state.broken, true);
+    const d = goAlong(world, pet, at, def.speed * bondMul(world.state, pet) * owner.perks.petSpeed * ERRAND_PACE * club, 0.6, dt);
     boundPet(world, pet, near(at, pet.pos));
-    if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
     if (d <= PARCEL_HANDOVER) {
+      dropRoute(pet);
       q.withSender = false; q.pet = true; q.petOf = owner.id; q.petSlot = pet.slot; q.groundTime = 0; q.takenAt = s.tick;
       pet.errand = q.uid; delete pet.job;
       s.events.push({ tick: s.tick, type: 'petFetch', parcelUid: q.uid, owner: owner.id });
@@ -1815,13 +1855,10 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     if (!q || q.delivered || !q.pet || q.petOf !== owner.id || (q.petSlot ?? 0) !== pet.slot) pet.errand = RETURNING;
     else {
       const at = now.posOf(q.recipientId);
-      const dx = at.x - pet.pos.x, dz = at.z - pet.pos.z, d = Math.hypot(dx, dz);
-      const speed = Math.min(def.speed * bondMul(world.state, pet) * owner.perks.petSpeed * ERRAND_PACE * club, Math.max(0, d - 0.6) / dt);
-      pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
-      pet.pos = stepPet(world.level, pet, dt, PET.step, world.state.broken, true);
+      const d = goAlong(world, pet, at, def.speed * bondMul(world.state, pet) * owner.perks.petSpeed * ERRAND_PACE * club, 0.6, dt);
       boundPet(world, pet, near(at, pet.pos));
-      if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
       if (d <= PARCEL_HANDOVER) {
+        dropRoute(pet);
         deliver(world, owner, q, q.recipientId, now, 'pet');
         if (q.delivered) { pet.errand = RETURNING; pet.fast = Boolean(owner.perks.errandFast) && s.deliveries.at(-1)?.stars === 3; }
       }
@@ -1832,8 +1869,8 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   // takes nothing new until it is there.
   if (pet.errand === RETURNING) {
     const f = feetOf(owner);
-    const dx = f.x - pet.pos.x, dz = f.z - pet.pos.z, d = Math.hypot(dx, dz);
-    if (d <= PET_HOME) { pet.errand = -1; pet.fast = false; pet.vel = { x: 0, y: 0, z: 0 }; return; }
+    const d = Math.hypot(f.x - pet.pos.x, f.z - pet.pos.z);
+    if (d <= PET_HOME) { pet.errand = -1; pet.fast = false; pet.vel = { x: 0, y: 0, z: 0 }; dropRoute(pet); pet.heelYaw = owner.facing; return; }
     // Recall Whistle and Dispatcher's capstone (M22 Wilma): quicker home.
     const speed = Math.min(def.speed * bondMul(world.state, pet) * owner.perks.petSpeed * ERRAND_PACE * (1 + owner.perks.recall) * (pet.fast ? 2 : 1), d / dt);
     // Relay (M22 Wilma): on the way home it picks up a parcel waiting near its path and brings it to her.
@@ -1845,10 +1882,8 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
         s.events.push({ tick: s.tick, type: 'petCatch', parcelUid: near.uid, owner: owner.id });
       }
     }
-    pet.vel = { x: (dx / d) * speed, y: 0, z: (dz / d) * speed };
-    pet.pos = stepPet(world.level, pet, dt, PET.step, world.state.broken, true);
+    goAlong(world, pet, f, speed * dt >= d ? d / dt : speed, 0, dt);
     boundPet(world, pet, near(f, pet.pos));
-    pet.facing = Math.atan2(dx, dz);
     return;
   }
   // Herding (M18 Wilma): loose parcels lying near her are fetched too, not only what was thrown.
@@ -1890,9 +1925,33 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   }
   const goal = s.parcels.find((q) => q.uid === pet.fetching);
   if (goal && (goal.holder !== null || goal.flying || goal.delivered || goal.pet || goal.bag)) pet.fetching = -1;
+  // Fetching (out alone): along a route to the parcel; held up too long, it bounds there.
+  if (pet.fetching >= 0 && goal) {
+    const d = goAlong(world, pet, goal.pos, def.speed * bondMul(world.state, pet) * owner.perks.petSpeed, 0.1, dt);
+    boundPet(world, pet, goal.pos);
+    if (d <= PET.grab) {
+      dropRoute(pet);
+      goal.pet = true;
+      goal.petOf = owner.id;
+      goal.petSlot = pet.slot;
+      goal.groundTime = 0;
+      pet.fetching = -1;
+      pet.heelYaw = owner.facing;
+      s.events.push({ tick: s.tick, type: 'petFetch', parcelUid: goal.uid, owner: owner.id });
+    }
+    return;
+  }
+  dropRoute(pet);
+  // M27: the pet feels its courier's turns a moment late (the spot behind them swings round, not jumps).
+  const yaw = owner.facing;
+  let hy = pet.heelYaw ?? yaw;
+  let dy = yaw - hy;
+  while (dy > Math.PI) dy -= 2 * Math.PI;
+  while (dy < -Math.PI) dy += 2 * Math.PI;
+  hy += dy * (1 - Math.exp(-HEEL.turn * dt));
+  pet.heelYaw = hy;
   let tx: number, tz: number, ty: number, stop: number;
-  if (pet.fetching >= 0 && goal) { tx = goal.pos.x; tz = goal.pos.z; ty = goal.pos.y; stop = 0.1; }
-  else {
+  {
     const f = feetOf(owner);
     // Several pets walk in a little fan behind their courier: straight behind, then left, right, further back.
     // Shepherd (M23c): in her formation instead.
@@ -1901,10 +1960,10 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
       const herd = herdOrder(s.pets, owner.id, owner.lead);
       [back, side] = heelSpot(owner.formation, Math.max(0, herd.indexOf(pet)), herd.length, owner.perks.wideBerth >= 1, owner.perks.formationBoost);
     } else [back, side] = PET_HEEL[pet.slot % PET_HEEL.length]!;
-    const sx = Math.cos(owner.facing), sz = -Math.sin(owner.facing);
-    tx = f.x - Math.sin(owner.facing) * back + sx * side; tz = f.z - Math.cos(owner.facing) * back + sz * side; ty = f.y; stop = 0.4;
+    const sx = Math.cos(hy), sz = -Math.sin(hy);
+    tx = f.x - Math.sin(hy) * back + sx * side; tz = f.z - Math.cos(hy) * back + sz * side; ty = f.y; stop = 0.4;
   }
-  const dx = tx - pet.pos.x, dz = tz - pet.pos.z, d = Math.hypot(dx, dz);
+  let dx = tx - pet.pos.x, dz = tz - pet.pos.z, d = Math.hypot(dx, dz);
   // Line (M23c Shepherd): the herd keeps up anywhere, quicker, up steps, and never far behind.
   const line = owner.perks.formation >= 1 && owner.formation === 0 && pet.fetching < 0;
   // Lost: hop back to heel, or to the courier's feet, if there is ground there (not while they glide over water).
@@ -1917,11 +1976,25 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     const into = landing();
     if (into) { pet.pos = { x: into.x, y: petGroundY(world.level, into.x, into.z, into.y, line ? HERD.lineStep : PET.step), z: into.z }; return; }
   }
-  const speed = Math.min(def.speed * bondMul(world.state, pet) * owner.perks.petSpeed * (line ? 1 + (HERD.lineSpeed - 1) * owner.perks.formationBoost : 1), Math.max(0, d - stop) / dt);
+  // M27: a spot behind a wall or a post (the courier turned by a house): it follows its courier's feet instead.
+  const fe = feetOf(owner);
+  if (d > HEEL.wake && !petCanWalk(world.level, pet.pos, pet.pos.y, { x: tx, z: tz }, line ? HERD.lineStep : PET.step, s.broken)) {
+    tx = fe.x; tz = fe.z; ty = fe.y; stop = PET.follow;
+    dx = tx - pet.pos.x; dz = tz - pet.pos.z; d = Math.hypot(dx, dz);
+  }
+  // M27: it settles at its spot and stays put through small moves (no shuffling), and wakes once the spot is a step off.
+  if (pet.settled && d < HEEL.wake) d = 0;
+  pet.settled = d <= stop + HEEL.settle && (pet.spd ?? 0) < 1;
+  const top = def.speed * bondMul(world.state, pet) * owner.perks.petSpeed * (line ? 1 + (HERD.lineSpeed - 1) * owner.perks.formationBoost : 1);
+  // Arrive (slows in as it nears its spot) and speed up and slow down over a moment, not from one tick to the next.
+  const want = Math.min(top, Math.max(0, d - stop) * HEEL.arrive);
+  const was = pet.spd ?? 0;
+  // It never runs past its spot, unless it comes in too fast to stop in a tick (the spot swung onto it): then it brakes.
+  const eased = want > was ? Math.min(want, was + HEEL.accel * dt) : Math.max(want, was - HEEL.brake * dt);
+  const speed = Math.min(eased, Math.max(Math.max(0, d - stop) / dt, was - HEEL.brake * dt));
+  pet.spd = speed;
   pet.vel = d > 1e-3 ? { x: (dx / d) * speed, y: 0, z: (dz / d) * speed } : { x: 0, y: 0, z: 0 };
-  pet.pos = stepPet(world.level, pet, dt, line ? HERD.lineStep : PET.step, world.state.broken, pet.fetching >= 0);
-  // Fetching (out alone): held up too long, it bounds to the parcel.
-  if (pet.fetching >= 0) boundPet(world, pet, { x: tx, y: ty, z: tz });
+  pet.pos = stepPet(world.level, pet, dt, line ? HERD.lineStep : PET.step, world.state.broken, false);
   // Held up behind a wall at heel (a house between it and its courier): it hops back to heel, as when lost.
   if (pet.fetching < 0 && (pet.stuck ?? 0) >= PET_STUCK * 2) {
     const into = landing();
@@ -1930,14 +2003,6 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     return;
   }
   if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
-  if (goal && pet.fetching >= 0 && d <= PET.grab) {
-    goal.pet = true;
-    goal.petOf = owner.id;
-    goal.petSlot = pet.slot;
-    goal.groundTime = 0;
-    pet.fetching = -1;
-    s.events.push({ tick: s.tick, type: 'petFetch', parcelUid: goal.uid, owner: owner.id });
-  }
 }
 
 /** What a courier's pets and satchel can still take, from what the renderer and UI see (same rules as the sim). */

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-19 — M27 step 1: pets find their way and follow smoothly
+
+- **Out alone, pets take a route:** a pet sent on an errand, picking up a Dispatch job, fetching a parcel or running back plans a walkable route (`sim/petpath.ts`: a straight line when it is clear, else a search on a 1 m grid round walls, water and drops, straightened afterwards) instead of heading straight and feeling round walls. It replans when its goal moves away or it is held up. Hopping ahead (after 3 s stuck) is now a last resort.
+- **At heel, no more stop-start:** the spot behind the courier swings round after a turn instead of jumping; the pet speeds up and slows down over a moment, slows in as it arrives, and stays settled through small moves. If its spot is behind a wall (the courier turned beside a house), it follows the courier's feet instead.
+- Tests: a route round a wall and over the Grand Bridge, a pet coming home over the canal without hopping, and a courier turning, stopping and zigzagging with no sudden starts, stops or about-turns of the pet.
+
 ## 2026-12-18 — Album tidy-up
 
 - **Parcels:** a parcel's picture no longer turns on hover or focus.

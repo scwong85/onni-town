@@ -56,9 +56,10 @@ describe('M22: Wilma\'s pets run back', () => {
     const q = parcelOf(w, light);
     const d = doorOf(w, q.recipientId);
     stand(w, d.x, d.y, d.z + 14);
+    const pet = w.state.pets[0]!;
+    pet.pos = { x: d.x, y: d.y, z: d.z + 15.6 }; // at heel (M27: it no longer dashes there in a tick)
     q.pet = true; q.petOf = 0; q.petSlot = 0; q.withSender = false;
     press(w, Button.SEND);
-    const pet = w.state.pets[0]!;
     expect(pet.errand).toBe(q.uid);
     for (let i = 0; i < 60 * TICK_RATE && !q.delivered; i++) tickAs(w, 0);
     expect(q.delivered).toBe(true);
