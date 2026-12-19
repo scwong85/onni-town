@@ -1,5 +1,5 @@
 {
-  "_comment": "The evening at home (prototype). Materials are found on the route (`find`) or given as thank-you gifts (`gift`). Furniture is crafted from them at the workbench and placed in the room's slots; the kitchen turns materials into the existing Snacks. `find.at` weights a find by district (the first key that matches, else `_`).",
+  "_comment": "The evening at home (prototype). Each slot has its place in the 3D room (`at`: x, y, z in metres, the floor at y 0, the back wall at z -2.5, the left wall at x -3; `face`: which way a piece faces, radians from +z). Materials are found on the route (`find`) or given as thank-you gifts (`gift`). Furniture is crafted from them at the workbench and placed in the room's slots; the kitchen turns materials into the existing Snacks. `find.at` weights a find by district (the first key that matches, else `_`).",
   "materials": [
     { "id": "shell", "name": "Shell", "icon": "🐚", "kind": "find", "at": { "harbour": 5, "island": 5, "skerries": 5, "fogpoint": 3, "_": 1 } },
     { "id": "sea_glass", "name": "Sea glass", "icon": "🔹", "kind": "find", "at": { "harbour": 5, "island": 3, "skerries": 4, "fogpoint": 3, "_": 1 } },
@@ -15,14 +15,14 @@
   "giftChance": 0.35,
   "points": { "base": 3, "perPieces": [4, 7] },
   "slots": [
-    { "id": "floor1", "kind": "floor", "label": "Floor, left" },
-    { "id": "floor2", "kind": "floor", "label": "Floor, middle" },
-    { "id": "floor3", "kind": "floor", "label": "Floor, right" },
-    { "id": "floor4", "kind": "floor", "label": "By the door" },
-    { "id": "wall1", "kind": "wall", "label": "Wall, left" },
-    { "id": "wall2", "kind": "wall", "label": "Wall, right" },
-    { "id": "shelf1", "kind": "shelf", "label": "Shelf" },
-    { "id": "shelf2", "kind": "shelf", "label": "Windowsill" }
+    { "id": "floor1", "kind": "floor", "label": "Floor, left", "at": [-1.7, 0, -0.9], "face": 0.3 },
+    { "id": "floor2", "kind": "floor", "label": "Floor, middle", "at": [0.1, 0, 0.2], "face": 0 },
+    { "id": "floor3", "kind": "floor", "label": "Floor, right", "at": [1.8, 0, -0.9], "face": -0.4 },
+    { "id": "floor4", "kind": "floor", "label": "By the door", "at": [-2.2, 0, 1.3], "face": 1.2 },
+    { "id": "wall1", "kind": "wall", "label": "Wall, left", "at": [-1.75, 1.75, -2.44], "face": 0 },
+    { "id": "wall2", "kind": "wall", "label": "Wall, right", "at": [1.85, 1.75, -2.44], "face": 0 },
+    { "id": "shelf1", "kind": "shelf", "label": "Shelf", "at": [-2.72, 1.42, -0.2], "face": 1.5708 },
+    { "id": "shelf2", "kind": "shelf", "label": "Windowsill", "at": [0.15, 1.02, -2.3], "face": 0 }
   ],
   "furniture": [
     { "id": "bench", "name": "Driftwood bench", "icon": "🪑", "kind": "floor", "cost": { "driftwood": 3 }, "blurb": "Salt-bleached planks, good for boots off." },

@@ -11,7 +11,7 @@ import { hashSeed } from './stamps';
 import { districtAt } from './level';
 
 export interface MaterialDef { id: string; name: string; icon: string; kind: 'find' | 'gift'; at?: Record<string, number> }
-export interface SlotDef { id: string; kind: 'floor' | 'wall' | 'shelf'; label: string }
+export interface SlotDef { id: string; kind: 'floor' | 'wall' | 'shelf'; label: string; /** M27: where it is in the 3D room (m) and which way a piece there faces (rad from +z). */ at: [number, number, number]; face: number }
 export interface FurnitureDef { id: string; name: string; icon: string; kind: SlotDef['kind']; cost: Record<string, number>; blurb: string }
 export interface KitchenDef { id: string; name: string; icon: string; snack: string; cost: Record<string, number>; blurb: string }
 export interface CareDef { id: string; name: string; icon: string; gain: number; blurb: string }

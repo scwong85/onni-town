@@ -20,6 +20,24 @@ const costLine = (cost: Readonly<Record<string, number>>, home: HomeState) =>
 export interface PetStageUi { react(mood: 'feed' | 'brush' | 'play'): void; dispose(): void }
 let petStageFactory: ((canvas: HTMLCanvasElement, kind: PetKind, courier: string, slot: number) => PetStageUi) | null = null;
 export function setPetStage(f: typeof petStageFactory): void { petStageFactory = f; }
+/** M27: the room itself (render/homeroom.ts), behind the Home panels; without it the room is a flat grid of spots. */
+export interface HomeRoomUi {
+  setPlaced(placed: Readonly<Record<string, string | undefined>>): void;
+  setSpots(show: boolean, picking: string | null): void;
+  onPick(f: (slot: string) => void): void;
+  react(pet: number, mood: 'feed' | 'brush' | 'play'): void;
+  petScreen(pet: number): { x: number; y: number } | null;
+  inset(right: number): void;
+  turn(rate: number): void;
+  info(): unknown;
+  dispose(): void;
+}
+type RoomFactory = (canvas: HTMLCanvasElement, slots: typeof SLOTS, pets: { kind: PetKind; courier: string; slot: number }[]) => HomeRoomUi;
+let homeRoomFactory: RoomFactory | null = null;
+export function setHomeRoom(f: RoomFactory | null): void { homeRoomFactory = f; }
+let openRoom: HomeRoomUi | null = null;
+/** For tests: what the open Home screen's room shows, or null. */
+export function homeRoomInfo(): unknown { return openRoom?.info() ?? null; }
 /** How a pet answers each care action (an emote floats up over it). */
 const EMOTE: Record<string, string[]> = { feed: ['😋', '♥'], brush: ['😌', '✨'], play: ['😄', '♥'] };
 
@@ -50,23 +68,55 @@ export function showHome(o: HomeOptions): { close: () => void } {
   let note = '';
   let caredTonight = false;
   const done = (a: Action) => { note = a.note; o.onChange(); render(); };
+  // The room: a canvas filling the screen behind the panels.
+  let room: HomeRoomUi | null = null;
+  const roomCanvas = document.createElement('canvas');
+  roomCanvas.id = 'home-room';
+  if (homeRoomFactory) {
+    root.appendChild(roomCanvas);
+    try { room = homeRoomFactory(roomCanvas, SLOTS, o.pets.map((kind, slot) => ({ kind: kind as PetKind, courier: o.courier, slot }))); } catch (err) { console.warn('home room', err); room = null; roomCanvas.remove(); }
+  }
+  openRoom = room;
+  // The panels are redrawn on each change; the room canvas and the emotes stay.
+  const ui = document.createElement('div');
+  ui.className = 'hm-ui';
+  root.appendChild(ui);
+  const emoteLayer = document.createElement('div');
+  emoteLayer.className = 'hm-emotes';
+  if (room) { root.classList.add('hm-3d'); root.appendChild(emoteLayer); }
+  room?.onPick((slot) => { tab = 'room'; picking = picking === slot ? null : slot; note = ''; render(); });
+  const fitRoom = () => {
+    const pane = ui.querySelector<HTMLElement>('.hm-pane');
+    if (room && pane) room.inset(Math.max(0, window.innerWidth - pane.getBoundingClientRect().left));
+  };
+  window.addEventListener('resize', fitRoom);
+  // The controller's right stick (sideways) turns the room a little; up and down still scroll the panel.
+  let padRaf = 0;
+  const padTurn = () => {
+    padRaf = requestAnimationFrame(padTurn);
+    const pad = Array.from(navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
+    const x = pad?.axes[2] ?? 0;
+    room?.turn(Math.abs(x) > 0.25 ? x : 0);
+  };
+  if (room) padRaf = requestAnimationFrame(padTurn);
   // One live pet per card, kept across redraws (each redraw puts the same canvas back).
   const stages = o.pets.map((kind, slot) => {
     const canvas = document.createElement('canvas');
     canvas.className = 'hm-pet-canvas';
     canvas.id = `pet-live-${slot}`;
     let stage: PetStageUi | null = null;
-    try { stage = petStageFactory?.(canvas, kind as PetKind, o.courier, slot) ?? null; } catch { stage = null; }
+    try { stage = room ? null : petStageFactory?.(canvas, kind as PetKind, o.courier, slot) ?? null; } catch { stage = null; }
     return { kind, canvas, stage };
   });
   const emote = (slot: number, care: string) => {
-    const box = root.querySelector<HTMLElement>(`#pet-stage-${slot}`);
+    const at = room?.petScreen(slot);
+    const box = room ? emoteLayer : root.querySelector<HTMLElement>(`#pet-stage-${slot}`);
     if (!box) return;
     for (const [i, e] of (EMOTE[care] ?? ['♥']).entries()) {
       const el = document.createElement('span');
       el.className = 'hm-emote';
       el.textContent = e;
-      el.style.left = `${42 + i * 14}%`;
+      if (at) { el.style.left = `${at.x - 14 + i * 26}px`; el.style.top = `${at.y - 30}px`; el.style.bottom = 'auto'; } else el.style.left = `${42 + i * 14}%`;
       el.style.animationDelay = `${i * 0.18}s`;
       box.appendChild(el);
       window.setTimeout(() => el.remove(), 1700);
@@ -78,19 +128,22 @@ export function showHome(o: HomeOptions): { close: () => void } {
     const f = h.placed[id] ? getFurniture(h.placed[id]!) : undefined;
     return `<button class="hm-slot ${s.kind}${f ? ' full' : ''}${picking === id ? ' pick' : ''}" id="slot-${id}" title="${esc(s.label)}">${f ? `<span class="hm-ico">${f.icon}</span><span class="hm-name">${esc(f.name)}</span>` : `<span class="hm-empty">${esc(s.label)}</span>`}</button>`;
   };
-  const pieces = piecesPlaced(h);
-  const nextAt = HOME.points.perPieces.find((n) => pieces < n);
 
   const roomPane = () => {
+    const pieces = piecesPlaced(h);
+    const nextAt = HOME.points.perPieces.find((n) => pieces < n);
     const sl = picking ? SLOTS.find((x) => x.id === picking)! : null;
     const options = sl ? FURNITURE.filter((f) => f.kind === sl.kind && (spare(h, f.id) > 0 || h.placed[sl.id] === f.id)) : [];
-    return `<div class="hm-room">
+    const grid = room
+      ? `<div class="hm-spots">${SLOTS.map((x) => x.id).map(slotHtml).join('')}</div>`
+      : `<div class="hm-room">
       <div class="hm-wall">${['wall1', 'shelf1', 'shelf2', 'wall2'].map(slotHtml).join('')}</div>
       <div class="hm-floor">${['floor1', 'floor2', 'floor3', 'floor4'].map(slotHtml).join('')}</div>
-    </div>
+    </div>`;
+    return `${grid}
     <p class="muted hm-cozy">${pieces} piece${pieces === 1 ? '' : 's'} in the room${nextAt ? ` · a cosier home gives you an extra evening point at ${nextAt}` : ' · as cosy as it gets'}.</p>
     ${sl ? `<div class="hm-pick"><b>${esc(sl.label)}</b> ${options.length ? options.map((f) => `<button class="btn tiny" id="put-${f.id}">${f.icon} ${esc(f.name)}${spare(h, f.id) > 0 ? ` ×${spare(h, f.id)}` : ''}</button>`).join(' ') : '<span class="muted">Nothing to put here yet: craft something at the workbench.</span>'}
-      ${h.placed[sl.id] ? '<button class="btn tiny" id="put-none">Take it down</button>' : ''}</div>` : '<p class="muted">Click a spot to arrange the room (free, any time).</p>'}`;
+      ${h.placed[sl.id] ? '<button class="btn tiny" id="put-none">Take it down</button>' : ''}</div>` : `<p class="muted">${room ? 'Click a glowing spot in the room (or one here) to put something there: free, any time. Drag to look round.' : 'Click a spot to arrange the room (free, any time).'}</p>`}`;
   };
   const benchPane = () => `<div class="hm-grid">${FURNITURE.map((f) => {
     const ok = canPay(h, f.cost) && h.points > 0;
@@ -110,7 +163,7 @@ export function showHome(o: HomeOptions): { close: () => void } {
       const pts = h.bonds[k] ?? 0, lv = bondOf(h, k);
       const bonus = (HOME.bond.courierBonus as Record<string, number>)[o.courier];
       const full = pts >= HOME.bond.maxLevel * HOME.bond.perLevel;
-      return `<div class="hm-card pet"><div class="hm-pet-stage" id="pet-stage-${slot}">${stages[slot]?.stage ? '' : `<div class="hm-big">🐾</div>`}</div><b>${esc(d.name)}</b><div class="hm-bond">${'♥'.repeat(lv)}${'♡'.repeat(HOME.bond.maxLevel - lv)}</div>
+      return `<div class="hm-card pet">${room ? '' : `<div class="hm-pet-stage" id="pet-stage-${slot}">${stages[slot]?.stage ? '' : `<div class="hm-big">🐾</div>`}</div>`}<b>${esc(d.name)}</b><div class="hm-bond">${'♥'.repeat(lv)}${'♡'.repeat(HOME.bond.maxLevel - lv)}</div>
         <div class="muted">${lv ? `Walks ${Math.round(lv * HOME.bond.speedPerLevel * 100)}% faster.` : 'A first bond is three cares away.'}${bonus ? ' Wilma bonds twice as fast.' : ''}</div>
         <div class="hm-bar"><i style="width:${Math.min(100, (pts / (HOME.bond.maxLevel * HOME.bond.perLevel)) * 100)}%"></i></div>
         <div>${full ? '<span class="muted">The best of friends.</span>' : CARE.map((c) => `<button class="btn tiny" id="care-${slot}-${c.id}" title="${esc(c.blurb)}" ${h.points > 0 ? '' : 'disabled'}>${c.icon} ${c.name}</button>`).join(' ')}</div></div>`;
@@ -121,7 +174,7 @@ export function showHome(o: HomeOptions): { close: () => void } {
     // A pet waiting for a cuddle (pets with you, points left, a bond still to grow) puts a dot on its tab: play testers forgot them.
     const petWaits = !caredTonight && h.points > 0 && o.pets.some((k) => (h.bonds[k] ?? 0) < HOME.bond.maxLevel * HOME.bond.perLevel);
     const tabs: [Tab, string][] = [['room', '🏠 Room'], ['bench', '🔨 Workbench'], ['kitchen', '🍳 Kitchen'], ['pets', `🐾 Pets${petWaits ? ' <i class="hm-dot" title="Your pet would love some attention"></i>' : ''}`]];
-    root.innerHTML = `<div class="card wide home-card">
+    ui.innerHTML = `<div class="card wide home-card">
       <div class="shop-head"><h2>Home</h2><div class="shop-pills"><span class="pill" id="home-points" title="Evening points: cooking, making and pet care cost one each">🌙 ${'●'.repeat(h.points)}${'○'.repeat(Math.max(0, pointsFor(h) - h.points))}</span><span class="pill muted">${bagCount(h)} in the bag</span></div></div>
       <div class="hm-bag" id="home-bag">${bag}</div>
       <div class="shop-tabs hm-tabs" role="tablist" data-pad-tabs>${tabs.map(([t, l]) => `<button class="btn small${tab === t ? ' on' : ''}" id="tab-${t}" role="tab" aria-selected="${tab === t}">${l}</button>`).join('')}</div>
@@ -129,6 +182,9 @@ export function showHome(o: HomeOptions): { close: () => void } {
       <p class="hm-note" id="home-note">${esc(note)}</p>
       <div class="sticky-foot"><button class="btn" id="home-done">Back to the post office ▸</button></div>
     </div>`;
+    room?.setPlaced(h.placed);
+    fitRoom();
+    room?.setSpots(tab === 'room', tab === 'room' ? picking : null);
     for (const [t] of tabs) on(root, `#tab-${t}`, () => { tab = t; picking = null; note = ''; render(); });
     on(root, '#home-done', () => o.onClose());
     if (tab === 'room') {
@@ -144,10 +200,17 @@ export function showHome(o: HomeOptions): { close: () => void } {
         const a = care(h, k, c.id, o.courier);
         if (a.ok) caredTonight = true;
         done(a);
-        if (a.ok) { stages[slot]?.stage?.react(c.id as 'feed' | 'brush' | 'play'); emote(slot, c.id); }
+        if (a.ok) { stages[slot]?.stage?.react(c.id as 'feed' | 'brush' | 'play'); room?.react(slot, c.id as 'feed' | 'brush' | 'play'); emote(slot, c.id); }
       }); });
     }
   };
   render();
-  return { close: () => { for (const st of stages) st.stage?.dispose(); leave(root); } };
+  return { close: () => {
+    for (const st of stages) st.stage?.dispose();
+    cancelAnimationFrame(padRaf);
+    window.removeEventListener('resize', fitRoom);
+    room?.dispose();
+    if (openRoom === room) openRoom = null;
+    leave(root);
+  } };
 }

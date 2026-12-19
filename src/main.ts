@@ -13,8 +13,8 @@ import { showAlbum } from './ui/album';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
 import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
-import { addMaterials, bagCount, bondLevels, eveningKey } from './sim/home';
-import { setPetStage, showHome } from './ui/home';
+import { addMaterials, bagCount, bondLevels, emptyHome, eveningKey } from './sim/home';
+import { homeRoomInfo, setHomeRoom, setPetStage, showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
@@ -169,6 +169,8 @@ async function boot() {
   try { setStage((cv, o) => renderer.turntable(cv, o)); } catch (err) { console.warn('turntable', err); }
   // The evening at home's live pets.
   setPetStage((cv, kind, courier, slot) => renderer.petStage(cv, kind, courier, slot));
+  // M27: the Home screen's 3D room (`?room=0` keeps the flat slot grid).
+  if (params.get('room') !== '0') setHomeRoom((cv, slots, pets) => renderer.homeRoom(cv, slots, pets));
   let roundScreen: 'title' | 'run' | 'shop' | null = roundMode ? 'title' : null;
   const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
     onSeeThrough: (on) => renderer.setSeeThrough(on),
@@ -339,6 +341,14 @@ async function boot() {
       petInfo: () => renderer.petInfo(),
       /** M27: a pet on its own little stage in `canvas` (the Home pets tab's view; for screenshots). */
       petStage: (cv: HTMLCanvasElement, kind: PetKind, courier = 'wilma', slot = 0) => renderer.petStage(cv, kind, courier, slot),
+      /** M27: the open Home screen's room (models placed, pets), or null. */
+      homeRoom: () => homeRoomInfo(),
+      /** M27: open Home on its own with a made-up room (screenshots): pets by kind, pieces by slot. */
+      homeDemo: (pets: string[] = ['corgi'], placed: Record<string, string> = {}) => {
+        const home = { ...emptyHome(), placed: { ...placed }, owned: Object.fromEntries(Object.values(placed).map((f) => [f, 1])) };
+        const ui = showHome({ home, evening: 'demo', courier: 'wilma', snacks: [], pets, onChange: () => {}, onClose: () => ui.close() });
+        return ui;
+      },
       decorInfo: () => renderer.decorInfo(),
       trophyInfo: () => renderer.trophyInfo(),
       /** Streamed regions (M15): state per region and GPU memory. */

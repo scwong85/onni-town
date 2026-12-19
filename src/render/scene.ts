@@ -3,6 +3,7 @@ import { isDuo, isHeavy } from '../sim/carry';
 import { renderParcelStrips } from './parcelshots';
 import { createTurntable } from './turntable';
 import { createPetStage } from './petstage';
+import { createHomeRoom, type RoomSlot } from './homeroom';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
 import { perksFor } from '../sim/stamps';
@@ -419,6 +420,14 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const variants = getPetDef(kind).variants ?? [];
       const coat = variants.length ? variants[hashStr(`${courier}|0|${slot}|${kind}`) % variants.length]!.colors : {};
       return createPetStage(canvas, kit, kind, coat, courierDefs.find((d) => d.id === courier)?.color);
+    },
+    /** M27: the Home screen's room on the canvas given, with the courier's pets in their usual coats and collar. */
+    homeRoom(canvas: HTMLCanvasElement, slots: readonly RoomSlot[], pets: readonly { kind: PetKind; courier: string; slot: number }[]) {
+      return createHomeRoom(canvas, kit, slots, pets.map((p) => {
+        const variants = getPetDef(p.kind).variants ?? [];
+        const coat = variants.length ? variants[hashStr(`${p.courier}|0|${p.slot}|${p.kind}`) % variants.length]!.colors : {};
+        return { kind: p.kind, coat, collar: courierDefs.find((d) => d.id === p.courier)?.color };
+      }));
     },
     /** M21: every parcel as a strip of eight turning views (data URLs by parcel id) for the Album, rendered on first use. */
     parcelShots(): Record<string, string> {

@@ -1,0 +1,526 @@
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import type { PetKind } from '../sim/content';
+import type { Kit } from './kit';
+import { PetView, type PetCoat } from './pets';
+import type { PetMood } from './petstage';
+
+/**
+ * M27 step 3b: the Home screen's room, a small cottage interior in the town's toon style. Crafted furniture stands
+ * in the slots of home.json as real models (built here in code, like the pets), the pets wander about, nap and
+ * answer care, and the free spots glow while you arrange. Its own small WebGL renderer behind the Home panels, so
+ * it never touches the game's render state. Render only: the UI says what is placed and what was picked.
+ */
+export interface RoomSlot { id: string; kind: 'floor' | 'wall' | 'shelf'; at: readonly [number, number, number]; face: number }
+export interface RoomPet { kind: PetKind; coat: PetCoat; collar?: string }
+
+export interface HomeRoom {
+  /** What stands in each slot (furniture id by slot id). */
+  setPlaced(placed: Readonly<Record<string, string | undefined>>): void;
+  /** Show the spots (arranging), and which one is being filled. */
+  setSpots(show: boolean, picking: string | null): void;
+  /** A spot (or what stands on it) was clicked or tapped. */
+  onPick(f: (slot: string) => void): void;
+  /** A pet answers care: it stops, looks at you and hops, sways or spins. */
+  react(pet: number, mood: PetMood): void;
+  /** Where a pet's head is on the canvas (CSS px), for the emotes over it. */
+  petScreen(pet: number): { x: number; y: number } | null;
+  /** Room on screen the panels cover at the right (CSS px): the view centres on what is left. */
+  inset(right: number): void;
+  /** Turn the view a little (the controller's right stick): -1..1 per second. */
+  turn(rate: number): void;
+  /** For tests: the models standing, the pets and what they are doing. */
+  info(): { pieces: Record<string, string>; pets: { kind: string; idle: string; x: number; z: number }[]; spots: boolean; screen: Record<string, { x: number; y: number }> };
+  dispose(): void;
+}
+
+/** The room's size: the floor spans x -3..3 and z -2.5..2.5; the walls stand at the back (z -2.5) and the left (x -3). */
+const ROOM = { w: 6, d: 5, h: 2.9 } as const;
+const WINDOW = { x: 0.15, y0: 1.15, y1: 2.15, w: 1.3 } as const;
+const DOOR = { z: 1.15, w: 1.0, h: 2.1 } as const;
+
+export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: readonly RoomSlot[], pets: readonly RoomPet[]): HomeRoom {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#2f2a36');
+  const disposables: { dispose(): void }[] = [];
+  const keep = <T extends { dispose(): void }>(x: T): T => { disposables.push(x); return x; };
+
+  // Warm evening light: a soft fill, the last of the day through the window, and a lamp's glow.
+  scene.add(new THREE.HemisphereLight(0xfff1dc, 0x6b5a4a, 1.35));
+  const sun = new THREE.DirectionalLight(0xffd7a0, 1.1);
+  sun.position.set(1.5, 4.5, -6);
+  sun.target.position.set(0, 0, 0.5);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -4; sun.shadow.camera.right = 4; sun.shadow.camera.top = 4; sun.shadow.camera.bottom = -4;
+  sun.shadow.bias = -0.002;
+  scene.add(sun, sun.target);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.55);
+  fill.position.set(4, 5, 6);
+  scene.add(fill);
+  const lampLight = new THREE.PointLight(0xffc27a, 6, 7, 1.6);
+  lampLight.position.set(-0.7, 2.2, 0.3);
+  scene.add(lampLight);
+
+  /** A toon mesh with an outline (`outline` 0 for none), shadows on. */
+  const mesh = (parent: THREE.Object3D, geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, outline = 1, mat?: THREE.Material) => {
+    const m = new THREE.Mesh(geo, mat ?? kit.variant(hex));
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    if (outline) m.add(new THREE.Mesh(kit.hull(geo), kit.outlineMaterial(outline)));
+    parent.add(m);
+    return m;
+  };
+  const rbox = (w: number, h: number, d: number, r = 0.03) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
+
+  // ---- The shell: floor, walls, window, door, skirting, a beam.
+  const shell = new THREE.Group();
+  scene.add(shell);
+  for (let i = 0; i < 12; i++) { // planks along x, alternating a touch
+    const z = -ROOM.d / 2 + (i + 0.5) * (ROOM.d / 12);
+    const p = mesh(shell, new THREE.BoxGeometry(ROOM.w, 0.1, ROOM.d / 12 - 0.012), i % 2 ? '#b98a5e' : '#c4956a', 0, -0.05, z, 0);
+    p.castShadow = false;
+  }
+  const wallHex = '#f1e3c8', lowHex = '#c9a07a';
+  // Back wall, round the window: below, above, left and right.
+  const backZ = -ROOM.d / 2 - 0.05;
+  const wl = WINDOW.x - WINDOW.w / 2, wr = WINDOW.x + WINDOW.w / 2;
+  const wallPiece = (x0: number, x1: number, y0: number, y1: number, hex = wallHex) => mesh(shell, new THREE.BoxGeometry(x1 - x0, y1 - y0, 0.1), hex, (x0 + x1) / 2, (y0 + y1) / 2, backZ, 0);
+  wallPiece(-ROOM.w / 2, ROOM.w / 2, 0.9, WINDOW.y0);
+  wallPiece(-ROOM.w / 2, ROOM.w / 2, WINDOW.y1, ROOM.h);
+  wallPiece(-ROOM.w / 2, wl, WINDOW.y0, WINDOW.y1);
+  wallPiece(wr, ROOM.w / 2, WINDOW.y0, WINDOW.y1);
+  wallPiece(-ROOM.w / 2, ROOM.w / 2, 0, 0.9, lowHex); // wainscot
+  mesh(shell, new THREE.BoxGeometry(ROOM.w, 0.05, 0.06), '#a77e58', 0, 0.9, backZ + 0.07, 0.6); // its rail
+  // Left wall, round the door.
+  const leftX = -ROOM.w / 2 - 0.05;
+  const dz0 = DOOR.z - DOOR.w / 2, dz1 = DOOR.z + DOOR.w / 2;
+  const sidePiece = (z0: number, z1: number, y0: number, y1: number, hex = wallHex) => mesh(shell, new THREE.BoxGeometry(0.1, y1 - y0, z1 - z0), hex, leftX, (y0 + y1) / 2, (z0 + z1) / 2, 0);
+  sidePiece(-ROOM.d / 2 - 0.1, dz0, 0.9, ROOM.h); sidePiece(dz1, ROOM.d / 2, 0.9, ROOM.h); sidePiece(dz0, dz1, DOOR.h, ROOM.h);
+  sidePiece(-ROOM.d / 2 - 0.1, dz0, 0, 0.9, lowHex); sidePiece(dz1, ROOM.d / 2, 0, 0.9, lowHex);
+  mesh(shell, new THREE.BoxGeometry(0.06, 0.05, dz0 + ROOM.d / 2), '#a77e58', leftX + 0.07, 0.9, (dz0 - ROOM.d / 2) / 2, 0.6);
+  // The door: a frame, a planked door ajar a crack, a brass knob.
+  for (const z of [dz0 - 0.05, dz1 + 0.05]) mesh(shell, rbox(0.14, DOOR.h + 0.1, 0.1), '#8a5f3c', leftX + 0.04, (DOOR.h + 0.1) / 2, z);
+  mesh(shell, rbox(0.14, 0.12, DOOR.w + 0.2), '#8a5f3c', leftX + 0.04, DOOR.h + 0.05, DOOR.z);
+  const door = new THREE.Group();
+  door.position.set(leftX + 0.02, 0, dz0);
+  door.rotation.y = -0.12;
+  shell.add(door);
+  for (let i = 0; i < 4; i++) mesh(door, rbox(0.06, DOOR.h - 0.02, DOOR.w / 4 - 0.01, 0.01), i % 2 ? '#9b6b45' : '#a6764d', 0, DOOR.h / 2, (i + 0.5) * (DOOR.w / 4), 0.5);
+  mesh(door, new THREE.SphereGeometry(0.045, 12, 8), '#e2b44a', 0.07, 1.0, DOOR.w - 0.12);
+  // The window: the view outside (dusk over the harbour), a frame with a cross, a sill.
+  const view = document.createElement('canvas');
+  view.width = 128; view.height = 128;
+  const g = view.getContext('2d')!;
+  const sky = g.createLinearGradient(0, 0, 0, 128);
+  sky.addColorStop(0, '#5b6fa8'); sky.addColorStop(0.55, '#f2a46a'); sky.addColorStop(0.75, '#ffd59a'); sky.addColorStop(0.76, '#4d6b8a'); sky.addColorStop(1, '#2d4660');
+  g.fillStyle = sky; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = '#3b4f45';
+  g.beginPath(); g.moveTo(0, 98); g.quadraticCurveTo(30, 78, 64, 92); g.quadraticCurveTo(100, 82, 128, 95); g.lineTo(128, 128); g.lineTo(0, 128); g.fill();
+  g.fillStyle = '#fff2c4'; for (const [x, y] of [[20, 20], [50, 12], [96, 26], [110, 10]] as const) g.fillRect(x, y, 2, 2);
+  const viewTex = keep(new THREE.CanvasTexture(view));
+  viewTex.colorSpace = THREE.SRGBColorSpace;
+  const outside = new THREE.Mesh(new THREE.PlaneGeometry(WINDOW.w + 0.6, WINDOW.y1 - WINDOW.y0 + 0.6), keep(new THREE.MeshBasicMaterial({ map: viewTex })));
+  outside.position.set(WINDOW.x, (WINDOW.y0 + WINDOW.y1) / 2, backZ - 0.5);
+  shell.add(outside);
+  const frameHex = '#f7efe2';
+  for (const x of [wl, wr]) mesh(shell, rbox(0.08, WINDOW.y1 - WINDOW.y0 + 0.08, 0.14), frameHex, x, (WINDOW.y0 + WINDOW.y1) / 2, backZ);
+  for (const y of [WINDOW.y0, WINDOW.y1]) mesh(shell, rbox(WINDOW.w + 0.08, 0.08, 0.14), frameHex, WINDOW.x, y, backZ);
+  mesh(shell, rbox(0.04, WINDOW.y1 - WINDOW.y0, 0.06), frameHex, WINDOW.x, (WINDOW.y0 + WINDOW.y1) / 2, backZ, 0.5);
+  mesh(shell, rbox(WINDOW.w, 0.04, 0.06), frameHex, WINDOW.x, (WINDOW.y0 + WINDOW.y1) / 2, backZ, 0.5);
+  mesh(shell, rbox(WINDOW.w + 0.3, 0.06, 0.32), '#d9c3a0', WINDOW.x, WINDOW.y0 - 0.15, backZ + 0.14); // the windowsill (a slot)
+  // Curtains, tied back.
+  for (const sx of [-1, 1]) {
+    const c = mesh(shell, new THREE.CylinderGeometry(0.1, 0.2, WINDOW.y1 - WINDOW.y0 + 0.4, 12, 1, true), '#d9786a', WINDOW.x + sx * (WINDOW.w / 2 + 0.2), (WINDOW.y0 + WINDOW.y1) / 2 + 0.05, backZ + 0.12, 0.6);
+    c.scale.z = 0.4;
+    (c.material as THREE.Material).side = THREE.DoubleSide;
+  }
+  // The shelf on the left wall (a slot) and a beam across the ceiling.
+  const shelfSlot = slots.find((s) => s.id === 'shelf1');
+  if (shelfSlot) {
+    mesh(shell, rbox(0.32, 0.06, 1.1), '#a77e58', leftX + 0.2, shelfSlot.at[1] - 0.03, shelfSlot.at[2]);
+    for (const dz of [-0.4, 0.4]) mesh(shell, rbox(0.2, 0.18, 0.05), '#8a5f3c', leftX + 0.12, shelfSlot.at[1] - 0.14, shelfSlot.at[2] + dz, 0.6);
+  }
+  mesh(shell, rbox(ROOM.w, 0.18, 0.2), '#8a5f3c', 0, ROOM.h - 0.1, -1.2);
+  // A hanging lamp in the middle of the room.
+  mesh(shell, new THREE.CylinderGeometry(0.008, 0.008, 0.5, 6), '#3a2e2a', -0.7, ROOM.h - 0.25, 0.3, 0);
+  mesh(shell, new THREE.SphereGeometry(0.22, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#e8a05a', -0.7, ROOM.h - 0.55, 0.3).material = kit.variant('#e8a05a', THREE.DoubleSide);
+  mesh(shell, new THREE.SphereGeometry(0.07, 12, 8), '#fff4d6', -0.7, ROOM.h - 0.58, 0.3, 0, keep(new THREE.MeshBasicMaterial({ color: '#fff4d6' })));
+
+  // ---- The spots: a soft ring on the floor, a rounded frame on a wall or shelf; brighter on the one being filled.
+  const spotMat = keep(new THREE.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: 0.6, depthWrite: false }));
+  const pickMat = keep(new THREE.MeshBasicMaterial({ color: '#ffb84d', transparent: true, opacity: 0.9, depthWrite: false }));
+  const hitMat = keep(new THREE.MeshBasicMaterial({ visible: false }));
+  const spots = new Map<string, { marker: THREE.Mesh; hit: THREE.Mesh; group: THREE.Group }>();
+  for (const s of slots) {
+    const group = new THREE.Group();
+    group.position.set(s.at[0], s.at[1], s.at[2]);
+    group.rotation.y = s.face;
+    scene.add(group);
+    const floor = s.kind === 'floor';
+    const marker = new THREE.Mesh(floor ? keep(new THREE.RingGeometry(0.42, 0.52, 40)) : keep(new THREE.RingGeometry(0.26, 0.32, 4, 1, Math.PI / 4)), spotMat);
+    if (floor) { marker.rotation.x = -Math.PI / 2; marker.position.y = 0.012; } else marker.position.set(0, s.kind === 'shelf' ? 0.25 : 0, 0.07);
+    marker.renderOrder = 2;
+    group.add(marker);
+    const hit = new THREE.Mesh(keep(floor ? new THREE.BoxGeometry(1.1, 1.1, 1.1) : new THREE.BoxGeometry(0.75, 0.75, 0.3)), hitMat);
+    hit.position.y = floor ? 0.5 : s.kind === 'shelf' ? 0.25 : 0;
+    hit.userData.slot = s.id;
+    group.add(hit);
+    spots.set(s.id, { marker, hit, group });
+  }
+  let showSpots = false, picking: string | null = null;
+
+  // ---- Furniture.
+  const pieces = new Map<string, { id: string; obj: THREE.Object3D }>();
+  const anim: ((t: number) => void)[] = [];
+  let placedNow: Readonly<Record<string, string | undefined>> = {};
+  const build = (id: string, slotId: string): THREE.Object3D => {
+    const o = new THREE.Group();
+    const add = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, outline = 1, mat?: THREE.Material) => mesh(o, geo, hex, x, y, z, outline, mat);
+    switch (id) {
+      case 'bench': {
+        add(rbox(1.15, 0.09, 0.42, 0.035), '#cdb89c', 0, 0.44, 0);
+        for (const sx of [-1, 1]) add(rbox(0.1, 0.42, 0.36, 0.03), '#b29d80', sx * 0.45, 0.21, 0);
+        add(rbox(1.15, 0.26, 0.07, 0.03), '#c4ae90', 0, 0.68, -0.18).rotation.x = -0.12;
+        for (const sx of [-1, 1]) add(rbox(0.07, 0.36, 0.06, 0.02), '#b29d80', sx * 0.45, 0.58, -0.18);
+        break;
+      }
+      case 'rug': {
+        add(new THREE.CylinderGeometry(0.85, 0.85, 0.03, 48).scale(1, 1, 0.62), '#e9dcc4', 0, 0.015, 0, 0.5);
+        add(new THREE.CylinderGeometry(0.72, 0.72, 0.035, 48).scale(1, 1, 0.6), '#e08a4a', 0, 0.018, 0, 0);
+        add(new THREE.CylinderGeometry(0.48, 0.48, 0.04, 40).scale(1, 1, 0.58), '#f2c47a', 0, 0.02, 0, 0);
+        add(new THREE.CylinderGeometry(0.26, 0.26, 0.045, 32).scale(1, 1, 0.56), '#d9603b', 0, 0.022, 0, 0);
+        break;
+      }
+      case 'armchair': {
+        const cloth = '#c2603f', dark = '#5a3a2a';
+        add(rbox(0.86, 0.32, 0.78, 0.08), cloth, 0, 0.3, 0);
+        add(rbox(0.66, 0.14, 0.62, 0.06), '#d9785a', 0, 0.52, 0.05);
+        add(rbox(0.86, 0.66, 0.2, 0.09), cloth, 0, 0.72, -0.3).rotation.x = -0.12;
+        for (const sx of [-1, 1]) add(rbox(0.16, 0.36, 0.74, 0.07), cloth, sx * 0.39, 0.6, 0.02);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.CylinderGeometry(0.035, 0.025, 0.14, 10), dark, sx * 0.34, 0.07, sz * 0.3, 0.6);
+        add(rbox(0.3, 0.26, 0.1, 0.05), '#f2e3c8', 0.12, 0.72, -0.16).rotation.set(-0.3, 0, 0.25); // a cushion
+        break;
+      }
+      case 'petbed': {
+        add(new THREE.TorusGeometry(0.34, 0.11, 14, 36).rotateX(Math.PI / 2).scale(1, 1, 0.82), '#c8955a', 0, 0.12, 0);
+        add(new THREE.CylinderGeometry(0.36, 0.36, 0.1, 32).scale(1, 1, 0.82), '#b58450', 0, 0.05, 0, 0.6);
+        add(new THREE.SphereGeometry(0.32, 24, 12).scale(1, 0.22, 0.8), '#f2e6d8', 0, 0.11, 0, 0.5);
+        add(new THREE.TorusGeometry(0.34, 0.035, 8, 36).rotateX(Math.PI / 2).scale(1, 1, 0.82), '#a8743f', 0, 0.21, 0, 0);
+        break;
+      }
+      case 'plant': {
+        add(new THREE.CylinderGeometry(0.2, 0.15, 0.32, 20), '#c7663e', 0, 0.16, 0);
+        add(new THREE.TorusGeometry(0.2, 0.03, 8, 24).rotateX(Math.PI / 2), '#b5552f', 0, 0.32, 0, 0.6);
+        add(new THREE.CylinderGeometry(0.18, 0.18, 0.02, 20), '#5a3f2e', 0, 0.31, 0, 0);
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * Math.PI * 2, r = 0.09 + (i % 2) * 0.05;
+          const leaf = add(new THREE.SphereGeometry(0.11, 12, 8).scale(0.45, 1, 0.22), i % 2 ? '#5f9a52' : '#78b062', Math.cos(a) * r, 0.5 + (i % 3) * 0.06, Math.sin(a) * r, 0.6);
+          leaf.rotation.set(Math.sin(a) * 0.5, -a, Math.cos(a) * 0.5);
+        }
+        for (const [x, y, z, c] of [[0.06, 0.66, 0.04, '#ffd166'], [-0.08, 0.62, -0.02, '#f28fb0'], [0.0, 0.7, -0.08, '#ffffff']] as const) add(new THREE.SphereGeometry(0.04, 10, 8), c, x, y, z, 0.6);
+        break;
+      }
+      case 'mobile': {
+        add(rbox(0.7, 0.04, 0.04, 0.015), '#b29d80', 0, 0.38, 0.08);
+        add(new THREE.CylinderGeometry(0.006, 0.006, 0.24, 6), '#6b5a4a', 0, 0.5, 0.08, 0);
+        const sway = new THREE.Group();
+        sway.position.set(0, 0.38, 0.08);
+        o.add(sway);
+        const shells = ['#f6d6c8', '#f2e6d8', '#e9c9a8', '#d8e6ea', '#f6d6c8'];
+        shells.forEach((hex, i) => {
+          const x = -0.3 + i * 0.15, len = 0.18 + (i % 2) * 0.12;
+          mesh(sway, new THREE.CylinderGeometry(0.004, 0.004, len, 4), '#6b5a4a', x, -len / 2, 0, 0);
+          mesh(sway, new THREE.ConeGeometry(0.045, 0.08, 10).rotateX(Math.PI), hex, x, -len - 0.03, 0, 0.6);
+        });
+        anim.push((t) => { sway.rotation.z = Math.sin(t * 1.3) * 0.06; sway.rotation.x = Math.sin(t * 0.9) * 0.05; });
+        break;
+      }
+      case 'sunwindow': {
+        add(new THREE.TorusGeometry(0.34, 0.05, 10, 40), '#f7efe2', 0, 0, 0.06);
+        const colours = ['#7fd1c7', '#9ad08a', '#f2c47a', '#a8c8f0', '#d8a8e0', '#7fd1c7'];
+        colours.forEach((hex, i) => {
+          const seg = new THREE.Mesh(new THREE.CircleGeometry(0.31, 12, (i / 6) * Math.PI * 2, Math.PI / 3), keep(new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.85 })));
+          seg.position.z = 0.055;
+          o.add(seg);
+        });
+        for (let i = 0; i < 3; i++) add(rbox(0.62, 0.025, 0.03, 0.01), '#f7efe2', 0, 0, 0.065, 0).rotation.z = (i / 3) * Math.PI;
+        // Coloured light on the floor below.
+        const pool = new THREE.Group();
+        colours.slice(0, 4).forEach((hex, i) => {
+          const spot = new THREE.Mesh(new THREE.CircleGeometry(0.18, 16), keep(new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.22, depthWrite: false })));
+          spot.rotation.x = -Math.PI / 2;
+          spot.position.set(-0.25 + i * 0.17, -1.74, 0.9 + (i % 2) * 0.12);
+          pool.add(spot);
+        });
+        o.add(pool);
+        break;
+      }
+      case 'kite': {
+        const kite = new THREE.Shape();
+        kite.moveTo(0, 0.36); kite.lineTo(0.24, 0.04); kite.lineTo(0, -0.34); kite.lineTo(-0.24, 0.04); kite.closePath();
+        add(new THREE.ExtrudeGeometry(kite, { depth: 0.015, bevelEnabled: false }), '#e0605a', 0, 0, 0.04);
+        const half = new THREE.Shape();
+        half.moveTo(0, 0.36); half.lineTo(0.24, 0.04); half.lineTo(0, 0.04); half.closePath();
+        add(new THREE.ExtrudeGeometry(half, { depth: 0.017, bevelEnabled: false }), '#ffd166', 0, 0, 0.042, 0);
+        add(rbox(0.02, 0.7, 0.02, 0.008), '#b29d80', 0, 0.01, 0.062, 0);
+        add(rbox(0.48, 0.02, 0.02, 0.008), '#b29d80', 0, 0.04, 0.062, 0);
+        for (let i = 0; i < 4; i++) add(new THREE.ConeGeometry(0.04, 0.07, 4).rotateZ(Math.PI / 2), ['#5ab0e0', '#ffd166', '#78b062', '#f28fb0'][i]!, 0.02 + Math.sin(i) * 0.04, -0.42 - i * 0.12, 0.06, 0.5);
+        break;
+      }
+      case 'lamp': {
+        add(new THREE.CylinderGeometry(0.08, 0.1, 0.06, 18), '#b29d80', 0, 0.03, 0);
+        add(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 8), '#8a6a4a', 0, 0.12, 0, 0.5);
+        add(new THREE.SphereGeometry(0.12, 20, 14), '#9fe0b4', 0, 0.3, 0, 1, keep(new THREE.MeshBasicMaterial({ color: '#b8f0c8', transparent: true, opacity: 0.88 })));
+        add(new THREE.CylinderGeometry(0.06, 0.04, 0.05, 14), '#b29d80', 0, 0.43, 0, 0.5);
+        const glow = new THREE.PointLight(0x9fffc0, 1.6, 2.6, 1.8);
+        glow.position.set(0, 0.32, 0.05);
+        o.add(glow);
+        anim.push((t) => { glow.intensity = 1.5 + Math.sin(t * 2.1) * 0.12; });
+        break;
+      }
+      case 'aquarium': {
+        add(rbox(0.5, 0.04, 0.26, 0.015), '#8a6a4a', 0, 0.02, 0);
+        add(new THREE.BoxGeometry(0.48, 0.3, 0.24), '#a8d8f0', 0, 0.19, 0, 0.6, keep(new THREE.MeshBasicMaterial({ color: '#9fd6ee', transparent: true, opacity: 0.38, depthWrite: false })));
+        add(new THREE.BoxGeometry(0.46, 0.04, 0.22), '#f2dfb0', 0, 0.06, 0, 0);
+        for (const [x, c] of [[-0.14, '#f6d6c8'], [0.12, '#e9c9a8']] as const) add(new THREE.ConeGeometry(0.03, 0.05, 10).rotateX(Math.PI), c, x, 0.095, 0.03, 0);
+        const weed = add(new THREE.ConeGeometry(0.025, 0.2, 8), '#5f9a52', 0.15, 0.17, -0.05, 0);
+        const fish = new THREE.Group();
+        o.add(fish);
+        mesh(fish, new THREE.SphereGeometry(0.035, 14, 10).scale(1.5, 1, 0.7), '#f28a3a', 0, 0, 0, 0.5);
+        mesh(fish, new THREE.ConeGeometry(0.028, 0.05, 8).rotateZ(Math.PI / 2), '#f2a65a', -0.065, 0, 0, 0.4);
+        anim.push((t) => {
+          const x = Math.sin(t * 0.6) * 0.15;
+          fish.position.set(x, 0.2 + Math.sin(t * 1.7) * 0.03, Math.cos(t * 0.6) * 0.05);
+          fish.rotation.y = Math.cos(t * 0.6) > 0 ? 0 : Math.PI;
+          weed.rotation.z = Math.sin(t * 1.1) * 0.15;
+        });
+        break;
+      }
+      case 'books': {
+        const hexes = ['#c2603f', '#5a8ac0', '#e8b84a', '#6aa060', '#a86ab0', '#d9786a'];
+        let x = -0.3;
+        hexes.forEach((hex, i) => {
+          const h = 0.22 + ((i * 37) % 9) / 100, w = 0.06 + ((i * 13) % 3) / 100;
+          const b = add(rbox(w, h, 0.16, 0.008), hex, x + w / 2, h / 2, 0, 0.6);
+          if (i === hexes.length - 1) { b.rotation.z = -0.35; b.position.x += 0.05; b.position.y -= 0.01; }
+          x += w + 0.008;
+        });
+        add(rbox(0.04, 0.2, 0.14, 0.01), '#8a6a4a', x + 0.12, 0.1, 0, 0.6); // a bookend
+        break;
+      }
+      default:
+        add(rbox(0.3, 0.3, 0.3, 0.05), '#cdb89c', 0, 0.15, 0);
+    }
+    o.userData.slot = slotId;
+    return o;
+  };
+  const setPlaced = (placed: Readonly<Record<string, string | undefined>>) => {
+    placedNow = { ...placed };
+    for (const s of slots) {
+      const want = placed[s.id], have = pieces.get(s.id);
+      if (have?.id === want) continue;
+      if (have) { have.obj.removeFromParent(); pieces.delete(s.id); }
+      if (want) {
+        const obj = build(want, s.id);
+        spots.get(s.id)!.group.add(obj);
+        pieces.set(s.id, { id: want, obj });
+      }
+    }
+    for (const p of pets3) p.target = null; // they find their way round the new things
+  };
+
+  // ---- The pets: wander between free spots of floor, nap on the pet bed or the rug, answer care.
+  const pets3 = pets.map((p, i) => {
+    const view = new PetView(kit, p.kind, 2.3 + i, p.coat, p.collar);
+    scene.add(view.group);
+    view.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
+    return { view, pos: new THREE.Vector3(-0.6 + i * 0.9, 0, 1.2), facing: 0.4, target: null as THREE.Vector3 | null, wait: 0.5 + i, mood: null as PetMood | null, moodT: 0, naps: 0 };
+  });
+  let seed = 7;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const floorPiece = (id: string) => slots.find((s) => s.id === id && s.kind === 'floor');
+  const blocked = (x: number, z: number) => {
+    for (const s of slots) {
+      const f = placedNow[s.id];
+      if (s.kind !== 'floor' || !f || f === 'rug' || f === 'petbed') continue;
+      if (Math.hypot(x - s.at[0], z - s.at[2]) < 0.75) return true;
+    }
+    return false;
+  };
+  const pickTarget = (i: number): THREE.Vector3 => {
+    // Now and then a nap: on the pet bed, else the rug.
+    const nap = Object.entries(placedNow).find(([, f]) => f === 'petbed') ?? Object.entries(placedNow).find(([, f]) => f === 'rug');
+    if (nap && rand() < 0.35) { const s = floorPiece(nap[0]); if (s) return new THREE.Vector3(s.at[0] + (i % 2 ? 0.15 : -0.1), 0, s.at[2] + 0.05); }
+    for (let k = 0; k < 12; k++) {
+      const x = -2.4 + rand() * 4.8, z = -1.7 + rand() * 3.8;
+      if (!blocked(x, z)) return new THREE.Vector3(x, 0, z);
+    }
+    return new THREE.Vector3(0, 0, 1.4);
+  };
+
+  // ---- The camera: a three-quarter view from the front right, turned a little by a drag or the right stick.
+  const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 40);
+  const look = new THREE.Vector3(-0.1, 0.95, -0.35);
+  let yaw = 0, yawGoal = 0, turnRate = 0, insetPx = 0;
+  const YAW = { base: 0.42, span: 0.4 } as const;
+  const frameCam = () => {
+    const a = YAW.base + yaw;
+    // Far enough back to fit the room's width on a narrow screen as well as a wide one.
+    const w = canvas.clientWidth || 640, h = canvas.clientHeight || 400;
+    const free = Math.max(0.6, (w - insetPx) / h); // the aspect of the part the panels leave
+    const dist = 7.4 + Math.max(0, 1.5 - free) * 3.4;
+    cam.position.set(look.x + Math.sin(a) * dist, look.y + 2.9 + Math.max(0, 1.5 - free) * 1.0, look.z + Math.cos(a) * dist);
+    cam.lookAt(look);
+    if (insetPx > 0) cam.setViewOffset(w, h, insetPx / 2, 0, w, h); else cam.clearViewOffset();
+    cam.updateProjectionMatrix();
+  };
+  const size = () => {
+    const w = canvas.clientWidth || 640, h = canvas.clientHeight || 400;
+    const pr = renderer.getPixelRatio();
+    if (canvas.width !== Math.round(w * pr) || canvas.height !== Math.round(h * pr)) renderer.setSize(w, h, false);
+    if (Math.abs(cam.aspect - w / h) > 1e-3) { cam.aspect = w / h; }
+  };
+  size();
+  frameCam();
+
+  // Drag to turn; a click without a drag picks a spot.
+  let down: { x: number; y: number; yaw: number; moved: boolean } | null = null;
+  let pickCb: ((slot: string) => void) | null = null;
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY, yaw: yawGoal, moved: false }; };
+  const onMove = (e: PointerEvent) => {
+    if (!down) return;
+    const dx = e.clientX - down.x;
+    if (Math.abs(dx) > 6 || Math.abs(e.clientY - down.y) > 6) down.moved = true;
+    if (down.moved) yawGoal = Math.max(-YAW.span, Math.min(YAW.span, down.yaw - dx * 0.004));
+  };
+  const onUp = (e: PointerEvent) => {
+    const was = down;
+    down = null;
+    if (!was || was.moved || !pickCb) return;
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    const targets: THREE.Object3D[] = [];
+    for (const s of spots.values()) targets.push(s.hit);
+    for (const p of pieces.values()) targets.push(p.obj);
+    const hit = ray.intersectObjects(targets, true)[0];
+    let o: THREE.Object3D | null = hit?.object ?? null;
+    while (o && o.userData.slot === undefined) o = o.parent;
+    if (o) pickCb(o.userData.slot as string);
+  };
+  canvas.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+
+  let raf = 0, last = performance.now(), time = 0, dead = false;
+  const reduce = () => document.body.classList.contains('reduce-motion');
+  const MOOD_SECS = 1.4;
+  const tmp = new THREE.Vector3();
+  const frame = (now: number) => {
+    if (dead) return;
+    raf = requestAnimationFrame(frame);
+    if (!canvas.isConnected) return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    time += dt;
+    size();
+    yawGoal = Math.max(-YAW.span, Math.min(YAW.span, yawGoal + turnRate * dt));
+    yaw += (yawGoal - yaw) * Math.min(1, dt * 6);
+    frameCam();
+    // Spots: shown while arranging, pulsing; the one being filled brighter.
+    const pulse = 0.45 + Math.sin(time * 3.2) * 0.2;
+    spotMat.opacity = pulse;
+    for (const [id, s] of spots) {
+      s.marker.visible = showSpots && (picking === id || !pieces.has(id));
+      s.marker.material = picking === id ? pickMat : spotMat;
+      s.marker.scale.setScalar(picking === id ? 1.08 + Math.sin(time * 5) * 0.05 : 1);
+    }
+    for (const a of anim) a(reduce() ? 0 : time);
+    // Pets.
+    pets3.forEach((p, i) => {
+      let moving = false, hop = 0, spin = 0, sway = 0;
+      if (p.mood) {
+        p.moodT += dt;
+        const f = p.moodT / MOOD_SECS;
+        // Turn to face the camera.
+        tmp.copy(cam.position).sub(p.pos);
+        const want = Math.atan2(tmp.x, tmp.z);
+        let d = want - p.facing; d = Math.atan2(Math.sin(d), Math.cos(d));
+        p.facing += d * Math.min(1, dt * 8);
+        if (f >= 1) { p.mood = null; p.wait = 1.5; }
+        else if (!reduce()) {
+          if (p.mood === 'feed') { hop = Math.abs(Math.sin(f * Math.PI * 3)) * 0.16 * (1 - f); moving = true; }
+          else if (p.mood === 'play') { hop = Math.sin(f * Math.PI) * 0.3; spin = f * Math.PI * 2; }
+          else sway = Math.sin(f * Math.PI * 4) * 0.25 * (1 - f);
+        }
+      } else if (p.target) {
+        tmp.copy(p.target).sub(p.pos);
+        const d = Math.hypot(tmp.x, tmp.z);
+        if (d < 0.05) { p.target = null; p.wait = 3 + rand() * 6; }
+        else {
+          const sp = Math.min(0.75, d * 2) * dt;
+          p.pos.x += (tmp.x / d) * sp; p.pos.z += (tmp.z / d) * sp;
+          const want = Math.atan2(tmp.x, tmp.z);
+          let a = want - p.facing; a = Math.atan2(Math.sin(a), Math.cos(a));
+          p.facing += a * Math.min(1, dt * 6);
+          moving = true;
+        }
+      } else if ((p.wait -= dt) <= 0) p.target = pickTarget(i);
+      // Standing on the pet bed or the rug: a little higher.
+      let floorY = 0;
+      for (const s of slots) {
+        const f = placedNow[s.id];
+        if (s.kind === 'floor' && (f === 'petbed' || f === 'rug') && Math.hypot(p.pos.x - s.at[0], p.pos.z - s.at[2]) < (f === 'petbed' ? 0.3 : 0.6)) floorY = Math.max(floorY, f === 'petbed' ? 0.12 : 0.03);
+      }
+      p.view.update({ x: p.pos.x, y: floorY, z: p.pos.z }, p.facing + spin + sway, moving, false, dt, time);
+      p.view.group.position.y = floorY + hop;
+    });
+    renderer.render(scene, cam);
+  };
+  raf = requestAnimationFrame(frame);
+
+  return {
+    setPlaced,
+    setSpots(show, pick) { showSpots = show; picking = pick; },
+    onPick(f) { pickCb = f; },
+    react(i, mood) { const p = pets3[i]; if (p) { p.mood = mood; p.moodT = 0; p.target = null; } },
+    petScreen(i) {
+      const p = pets3[i];
+      if (!p) return null;
+      tmp.set(p.pos.x, 0.75, p.pos.z).project(cam);
+      return { x: ((tmp.x + 1) / 2) * canvas.clientWidth, y: ((1 - tmp.y) / 2) * canvas.clientHeight };
+    },
+    inset(px) { insetPx = Math.max(0, px); },
+    turn(rate) { turnRate = rate * 0.8; },
+    info() {
+      return {
+        pieces: Object.fromEntries([...pieces].map(([s, p]) => [s, p.id])),
+        pets: pets3.map((p) => ({ kind: p.view.kind, idle: p.view.idle, x: p.pos.x, z: p.pos.z })),
+        spots: showSpots,
+        // Where each spot is on the canvas (CSS px), so a test can click it.
+        screen: Object.fromEntries([...spots].map(([id, sp]) => {
+          sp.hit.getWorldPosition(tmp).project(cam);
+          return [id, { x: ((tmp.x + 1) / 2) * canvas.clientWidth, y: ((1 - tmp.y) / 2) * canvas.clientHeight }];
+        })),
+      };
+    },
+    dispose() {
+      dead = true;
+      cancelAnimationFrame(raf);
+      canvas.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      for (const d of disposables) d.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
+}

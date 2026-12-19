@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-19 — M27 step 3b: Home is a room
+
+- **A 3D room:** the Home screen is now a small cottage interior (`render/homeroom.ts`: plank floor, wainscot walls, a dusk window with curtains, a door, a shelf, a hanging lamp, warm light and shadows) that fills the screen, with the panels floating over it (a column at the right, narrower on phones).
+- **Furniture you can see:** all eleven pieces are modelled (bench, rug, armchair, pet bed, flower pot, shell mobile, sea-glass window, kite, glow lamp, aquarium with a swimming fish, books). Each slot in `home.json` now has a place and a facing in the room.
+- **Arranging:** on the Room tab the free spots glow and the one being filled pulses; click or tap a spot in the room, or in the list in the panel, then pick a piece.
+- **Pets live there:** your pets wander, nap on the pet bed or rug, and answer Feed, Brush and Play in the room (hop, sway, spin) with emotes over them.
+- **Looking round:** drag the room, or push the controller's right stick sideways, to turn the view a little. `?room=0` keeps the old flat layout.
+- Tests: e2e checks the placed rug is in the room, a click on a spot in the room picks it, the pet is there and answers a cuddle; a phone check that the room shows beside the panel and a tap on a spot picks it.
+
 ## 2026-12-19 — M27 steps 2–3: pets that look alive, clearer Send verbs
 
 - **Sculpted pets:** each pet's body and head is now one smooth, organic shape (a new sculpting module, `render/petsculpt.ts`, blends rounded shapes and meshes them finely), not a stack of spheres and cylinders: a muzzle that flows into the cheeks, ears that grow out of the skull, a neck that melts into the shoulders. Coat markings (a white chest and blaze, tabby stripes, patches, spots, pink inner ears) are painted in. Legs are one smooth tapered shape each with a paw (the goat has hooves), and the heads are a little bigger, like the couriers'.

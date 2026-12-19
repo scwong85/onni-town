@@ -815,6 +815,39 @@ body.reduce-motion .hm-emote { animation-duration:.01s; opacity:1; }
 .hm-note { text-align:center; min-height:22px; color:var(--good); font-weight:700; }
 @media (max-width:720px) and (min-height:521px) { .hm-wall, .hm-floor { grid-template-columns:repeat(2, 1fr); } .hm-wall { margin-bottom:24px; } }
 @media (max-height:520px) { .hm-pet-stage { height:120px; } .hm-room { padding:8px; } .hm-wall { margin-bottom:12px; gap:6px; } .hm-floor { gap:6px; } .hm-slot { min-height:46px; } .hm-slot .hm-ico { font-size:22px; } .hm-empty, .hm-name { font-size:11px; } }
+/* M27: the Home screen as a place: the room fills the screen, the panels float over it. */
+#home.hm-3d { background:#2f2a36; display:block; overflow:hidden; }
+#home-room { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+#home-room:active { cursor:grabbing; }
+.hm-3d .hm-ui { position:absolute; inset:0; pointer-events:none; }
+.hm-3d .hm-emotes { position:absolute; inset:0; pointer-events:none; z-index:2; }
+.hm-3d .hm-emotes .hm-emote { bottom:auto; }
+.hm-3d .home-card { position:absolute; inset:0; width:auto; height:auto; background:none; box-shadow:none; overflow:visible; padding:0; pointer-events:none; }
+.hm-3d .home-card > * { pointer-events:auto; }
+.hm-3d .shop-head { position:absolute; flex-direction:row; flex-wrap:nowrap; left:max(14px, env(safe-area-inset-left)); top:12px; display:flex; gap:10px; align-items:center; background:rgba(255,250,242,.92); border-radius:14px; padding:6px 14px; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+.hm-3d .shop-head h2 { margin:0; font-size:22px; } .hm-3d .shop-head .shop-pills { display:flex; gap:6px; margin:0; }
+.hm-3d .hm-bag { position:absolute; left:max(14px, env(safe-area-inset-left)); top:66px; margin:0; max-width:calc(100vw - 460px); justify-content:flex-start; }
+.hm-3d .hm-bag .chip { background:rgba(255,250,242,.92); box-shadow:0 2px 8px rgba(0,0,0,.2); }
+.hm-3d .hm-bag > .muted { background:rgba(255,250,242,.85); border-radius:10px; padding:4px 10px; opacity:1; color:var(--ink); }
+.hm-3d .hm-tabs { position:absolute; right:max(14px, env(safe-area-inset-right)); top:12px; width:400px; box-sizing:border-box; justify-content:flex-start !important; flex-wrap:nowrap; gap:4px; } .hm-3d .hm-tabs .btn { padding:6px 9px; font-size:13px; white-space:nowrap; }
+.hm-3d .hm-pane { position:absolute; right:max(14px, env(safe-area-inset-right)); top:58px; bottom:70px; width:400px; box-sizing:border-box; margin:0; min-height:0; overflow:auto; background:rgba(255,250,242,.94); border-radius:16px; padding:12px; box-shadow:0 8px 26px rgba(0,0,0,.3); }
+.hm-3d .hm-grid, .hm-3d .hm-pets { grid-template-columns:1fr 1fr; gap:8px; } .hm-3d .hm-pets { grid-template-columns:1fr; }
+.hm-3d .hm-card { padding:8px; } .hm-3d .hm-big { font-size:30px; }
+.hm-3d .hm-note { position:absolute; left:max(14px, env(safe-area-inset-left)); bottom:66px; margin:0; background:rgba(255,250,242,.9); border-radius:12px; padding:0 12px; min-height:0; }
+.hm-3d .hm-note:empty { display:none; }
+.hm-3d .sticky-foot { position:absolute; left:max(14px, env(safe-area-inset-left)); bottom:12px; background:none; box-shadow:none; padding:0; margin:0; }
+.hm-spots { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.hm-spots .hm-slot { min-height:48px; flex-direction:row; justify-content:flex-start; gap:8px; padding:4px 10px; }
+.hm-spots .hm-slot .hm-ico { font-size:24px; } .hm-spots .hm-empty { opacity:.75; }
+@media (max-height:520px), (max-width:760px) {
+  .hm-3d .shop-head { top:8px; padding:4px 10px; } .hm-3d .shop-head h2 { font-size:18px; }
+  .hm-3d .hm-bag { top:50px; max-width:calc(100vw - 52vw - 30px); } .hm-3d .hm-bag .chip { font-size:12px; padding:2px 6px; }
+  .hm-3d .hm-tabs, .hm-3d .hm-pane { width:min(400px, 50vw); } .hm-3d .hm-bag > .muted { display:none; }
+  .hm-3d .hm-tabs { top:6px; gap:4px; } .hm-3d .hm-tabs .btn { padding:4px 8px; font-size:12px; }
+  .hm-3d .hm-pane { top:44px; bottom:8px; padding:8px; } .hm-3d .sticky-foot { bottom:8px; } .hm-3d .sticky-foot .btn { padding:6px 12px; font-size:13px; }
+  .hm-3d .hm-grid { grid-template-columns:1fr; } .hm-3d .hm-note { bottom:50px; font-size:13px; }
+  .hm-spots .hm-slot { min-height:38px; } .hm-spots .hm-slot .hm-ico { font-size:18px; } .hm-spots .hm-empty, .hm-spots .hm-name { font-size:11px; }
+}
 /* Phones: the subclass offer is two wide cards (the blurb and terms are long) and a narrow "Not now"; they scroll if the screen is short. */
 body.touch #draft:has(.stamp.subclass) { top:calc(60px + var(--st)); align-items:flex-start; max-width:calc(100vw - 12px - var(--sl) - var(--sr)); }
 body.touch #draft:has(.stamp.subclass) .stamp:not(.subclass) { width:104px; font-size:11px; }

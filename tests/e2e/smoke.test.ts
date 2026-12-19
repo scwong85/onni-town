@@ -1647,6 +1647,13 @@ describe('M17 rounds', () => {
     await page.click('#slot-floor1');
     await page.click('#put-rug');
     expect(await page.evaluate(() => (window as any).__onni.save().home.placed.floor1)).toBe('rug');
+    // M27: Home is a room: the rug now lies on the floor there, and a click on a glowing spot in the room picks it.
+    await page.waitForFunction(() => (window as any).__onni.homeRoom()?.pieces.floor1 === 'rug');
+    expect(await page.isVisible('#home-room')).toBe(true);
+    const spot = await page.evaluate(() => (window as any).__onni.homeRoom().screen.floor2);
+    await page.mouse.click(spot.x, spot.y);
+    await page.waitForSelector('#slot-floor2.pick');
+    await page.click('#slot-floor2'); // and again lets it go
     await snap(page, '115b-room');
     // Full screen.
     await page.waitForFunction(() => Math.abs(document.querySelector('#home .home-card')!.getBoundingClientRect().width - window.innerWidth) < 2); // after the card's open animation
@@ -1664,9 +1671,9 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#home');
     expect(await page.$$eval('#tab-pets .hm-dot', (d) => d.length)).toBe(1);
     await page.click('#tab-pets');
-    await page.waitForSelector('#pet-stage-0 canvas');
+    expect(await page.evaluate(() => (window as any).__onni.homeRoom().pets.map((p: any) => p.kind))).toEqual(['cat']); // she is in the room
     await page.click('#care-0-feed');
-    await page.waitForSelector('#pet-stage-0 .hm-emote');
+    await page.waitForSelector('#home .hm-emotes .hm-emote');
     expect(await page.$$eval('#tab-pets .hm-dot', (d) => d.length)).toBe(0);
     expect(await page.evaluate(() => (window as any).__onni.save().home.bonds.cat)).toBeGreaterThanOrEqual(1);
     await page.waitForTimeout(400);
@@ -3302,6 +3309,33 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     const r = await page.evaluate(() => [...document.querySelectorAll('#draft .stamp.subclass')].map((e) => { const b = e.getBoundingClientRect(); return { w: b.width, right: b.right, bottom: b.bottom, clipped: e.scrollHeight > e.clientHeight + 1 }; }));
     expect(r).toHaveLength(2);
     for (const c of r) { expect(c.w).toBeGreaterThan(300); expect(c.right).toBeLessThanOrEqual(844); expect(c.bottom).toBeLessThanOrEqual(390); expect(c.clipped).toBe(false); }
+  });
+
+  it('M27: on a phone Home is the room with a panel at the side; a tap on a spot picks it', async () => {
+    const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const page = await phone.newPage();
+    await page.goto(`${BASE}?seed=4242&touch=1`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.evaluate(() => (window as any).__onni.homeDemo(['corgi'], { floor1: 'rug', wall1: 'kite' }));
+    await page.waitForFunction(() => (window as any).__onni.homeRoom()?.pieces.wall1 === 'kite');
+    await page.waitForTimeout(600); // the open animation
+    const r = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      return { pane: box('#home .hm-pane'), done: box('#home-done'), room: box('#home-room') };
+    });
+    expect(r.room.width).toBe(844);
+    expect(r.pane.right).toBeLessThanOrEqual(844);
+    expect(r.pane.bottom).toBeLessThanOrEqual(390);
+    expect(r.pane.width).toBeLessThan(844 * 0.55); // the room shows beside it
+    expect(r.done.bottom).toBeLessThanOrEqual(390);
+    const spot = await page.evaluate(() => (window as any).__onni.homeRoom().screen.floor3);
+    expect(spot.x).toBeLessThan(r.pane.left);
+    await page.touchscreen.tap(spot.x, spot.y);
+    await page.waitForSelector('#slot-floor3.pick');
+    await snap(page, '115d-room-phone');
+    await page.click('#home-done');
+    await page.waitForSelector('#home', { state: 'detached' });
+    expect(await page.evaluate(() => (window as any).__onni.homeRoom())).toBeNull();
   });
 
   it('on a phone the guide fits the screen and teaches touch controls', async () => {
