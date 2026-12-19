@@ -785,9 +785,13 @@ You own pets and choose who comes along each morning. Wilma brings a pack of fou
 | Lantern-gold satchel | satchel | commission `bruno_lantern` |
 <!-- END:cosmetics -->
 
-## Evening at home (prototype)
+## Home
 
-In a round, small finds lie along each day's route; walk close to pick them up. After a day, the post-office shop has a **Home** button. Each night gives a few evening points: spend them at the Workbench (craft furniture), Kitchen (cook Snacks), Room (place furniture) or Pets (care raises the bond, which speeds the pet up). Finds are for the host and solo play only for now.
+**In free play** small finds lie along each day's route (walk close to pick them up), and a tip-top delivery sometimes earns a thank-you gift. In the evening at the post office, the **🏠 Home** button opens the house. Each night gives a few evening points: spend them at the Workbench (craft furniture), Kitchen (cook Snacks: they come along on the next free-play days, up to your pockets) or Pets (care raises the bond, which speeds the pet up). Arranging the room is always free. Finds and gifts are for the host and solo play only for now.
+
+**Rounds keep their pace:** no finds, gifts or evenings in a round. A finished round sends 2–3 souvenir materials home (2 more for a win), shown on the round's end screen.
+
+**From the title screen** the **Home** tile opens the house any time outside a day: craft furniture (materials only, no evening points) and arrange the room. Cooking and pet care are for free play's evenings.
 
 **The room.** Home is a little cottage room you can see: the furniture you craft stands in it, and your pets wander about, nap on the pet bed or the rug, and hop, sway or spin when you care for them. On the Room tab the free spots glow: click or tap one in the room (or in the list beside it) and pick what goes there. Drag the room, or push the right stick sideways, to look round a little.
 

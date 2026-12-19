@@ -33,6 +33,7 @@ Status: agreed with the designer on 2026-12-18 after play test 1 of the evening 
    - Free play: finds and gifts by day, Home each evening (between days), with evening points.
    - Title screen: Home button (craft and place only).
    - Round end: souvenir materials (2–3, +2 on a win).
+   - Free play gets its own Snack pockets (save v22) so the Kitchen has a purpose there.
 5. **The long bond.** 10 levels (save change: bond points stay, levels rescaled; a migration keeps earned progress), first-care-of-the-day rule, a daily wish (play, brush, a cooked treat or a found toy), unlocks per level, the pet greets you at the door with a free cuddle.
 6. **Day feeds the evening.** Pin a project (furniture or recipe): the HUD shows what it still needs and needed finds glow on the map. Known gift-givers: 2–3 recipients a day marked 🎁 on the map and in the morning card; a 2★ delivery to them always gives the gift.
 

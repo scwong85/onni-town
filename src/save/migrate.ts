@@ -118,6 +118,8 @@ export function migrate(raw: unknown): PlayerSave {
   if (r.version === 19) r = { ...r, version: 20 };
   // v20 -> v21: the evening at home (an empty house).
   if (r.version === 20) r = { ...r, version: 21, home: emptyHome() };
+  // v21 -> v22 (M27): Home moves to free play, which gets its own Snack pockets (empty).
+  if (r.version === 21) r = { ...r, version: 22, home: { ...((r.home ?? {}) as Raw), snacks: [] } };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -160,7 +162,7 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 21,
+    version: 22,
     free,
     home: sanitizeHome(r.home),
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
@@ -237,6 +239,7 @@ export function sanitizeHome(x: unknown): HomeState {
   }
   h.evening = typeof o.evening === 'string' ? o.evening.slice(0, 40) : '';
   h.points = Math.max(0, Math.min(9, Math.round(num(o.points, 0))));
+  h.snacks = strs(o.snacks).filter((id) => isSnack(id)).slice(0, POCKETS);
   return h;
 }
 

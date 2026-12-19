@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-19 — M27 step 4: Home moves to free play
+
+- **Rounds keep their pace:** the round shop's Home chip is gone, and round days no longer scatter finds or give thank-you gifts.
+- **Free play's evening at home:** free-play days have route finds and gifts; the evening at the post office has a **🏠 Home** button with the evening points (Workbench, Kitchen, Pets). Pet bonds now speed up free play's pets.
+- **Free play's pockets:** Snacks cooked at home are kept in the save and come along on the next free-play days (protocol v30 carries them in the profile). Save v22 adds the pockets (a migration keeps the house as it was).
+- **Home from the title screen:** a Home tile opens the house any time outside a day: craft furniture with materials only (no evening points) and arrange the room. No cooking or care there.
+- **Souvenirs:** a finished round sends 2–3 seeded materials home (2 more for a win), listed on the round's end screen.
+- Tests: souvenirs, free crafting, the v21→v22 migration, round days without finds, free play's Snacks reaching the day; e2e for free play's evening Home (craft, place, cook, care, the controller, the Snack the next day) and the title's Home.
+
 ## 2026-12-19 — M27 step 3b: Home is a room
 
 - **A 3D room:** the Home screen is now a small cottage interior (`render/homeroom.ts`: plank floor, wainscot walls, a dusk window with curtains, a door, a shelf, a hanging lamp, warm light and shadows) that fills the screen, with the panels floating over it (a column at the right, narrower on phones).

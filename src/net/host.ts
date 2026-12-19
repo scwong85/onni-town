@@ -1,3 +1,4 @@
+import { isSnack, POCKETS } from '../sim/surprises';
 import { TICK_DT } from '../sim/constants';
 import type { DayPlan } from '../sim/dayplan';
 import type { InputFrame } from '../sim/input';
@@ -267,6 +268,7 @@ const sanitizeFree = (f: NonNullable<Profile['free']>): NonNullable<Profile['fre
   stamps: strList(f.stamps, 200).filter((id) => { try { const d = getStampDef(id); return !d.innate && !d.skill && d.rarity !== 'legendary'; } catch { return false; } }),
   equipped: strList(f.equipped, 80).filter((id) => { try { const d = getStampDef(id); return !d.innate && !d.skill && d.rarity !== 'legendary'; } catch { return false; } }),
   slots: Math.max(0, Math.min(FREE.slots, Math.round(Number(f.slots) || 0))),
+  ...(f.snacks ? { snacks: strList(f.snacks, POCKETS).filter((id) => isSnack(id)) } : {}),
 });
 const sanitize = (p: Partial<Profile> | undefined): Profile => {
   const look: Record<string, string> = {};
@@ -287,5 +289,5 @@ const courierInfo = (p: Profile | undefined): CourierInfo =>
   p ? {
     rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []), hearts: p.hearts ?? {}, gear: p.gear ?? [], questsDone: p.questsDone ?? [],
     ...(p.round ? { courier: p.round.courier, stamps: p.round.stamps, skills: p.round.skills, snacks: p.round.snacks ?? [] }
-      : p.free ? { courier: '', stamps: simStamps(p.free), free: { couriers: p.free.couriers, owned: p.free.stamps, equipped: p.free.equipped, slots: p.free.slots } } : { courier: '' }),
+      : p.free ? { courier: '', stamps: simStamps(p.free), ...(p.free.snacks ? { snacks: p.free.snacks } : {}), free: { couriers: p.free.couriers, owned: p.free.stamps, equipped: p.free.equipped, slots: p.free.slots } } : { courier: '' }),
   } : {};

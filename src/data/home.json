@@ -1,5 +1,5 @@
 {
-  "_comment": "The evening at home (prototype). Each slot has its place in the 3D room (`at`: x, y, z in metres, the floor at y 0, the back wall at z -2.5, the left wall at x -3; `face`: which way a piece faces, radians from +z). Materials are found on the route (`find`) or given as thank-you gifts (`gift`). Furniture is crafted from them at the workbench and placed in the room's slots; the kitchen turns materials into the existing Snacks. `find.at` weights a find by district (the first key that matches, else `_`).",
+  "_comment": "Home (M27: free play's evening, and the title screen). Each slot has its place in the 3D room (`at`: x, y, z in metres, the floor at y 0, the back wall at z -2.5, the left wall at x -3; `face`: which way a piece faces, radians from +z). Materials are found on the route (`find`) or given as thank-you gifts (`gift`). Furniture is crafted from them at the workbench and placed in the room's slots; the kitchen turns materials into the existing Snacks. `find.at` weights a find by district (the first key that matches, else `_`).",
   "materials": [
     { "id": "shell", "name": "Shell", "icon": "🐚", "kind": "find", "at": { "harbour": 5, "island": 5, "skerries": 5, "fogpoint": 3, "_": 1 } },
     { "id": "sea_glass", "name": "Sea glass", "icon": "🔹", "kind": "find", "at": { "harbour": 5, "island": 3, "skerries": 4, "fogpoint": 3, "_": 1 } },
@@ -13,6 +13,7 @@
   ],
   "findsPerDay": 8,
   "giftChance": 0.35,
+  "souvenirs": { "count": [2, 3], "win": 2 },
   "points": { "base": 3, "perPieces": [4, 7] },
   "slots": [
     { "id": "floor1", "kind": "floor", "label": "Floor, left", "at": [-1.7, 0, -0.9], "face": 0.3 },

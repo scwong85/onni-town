@@ -38,9 +38,11 @@ export interface HomeState {
   /** The evening the points belong to, and how many are left. */
   evening: string;
   points: number;
+  /** Free play's pockets (v22, M27): Snacks cooked at home that come along on the next free-play days. */
+  snacks: string[];
 }
 
-export const emptyHome = (): HomeState => ({ mats: {}, owned: {}, placed: {}, bonds: {}, evening: '', points: 0 });
+export const emptyHome = (): HomeState => ({ mats: {}, owned: {}, placed: {}, bonds: {}, evening: '', points: 0, snacks: [] });
 
 // ---- finds and gifts (the day) ----------------------------------------------------------------------------------
 
@@ -79,6 +81,14 @@ export function giftFor(seed: number, parcelUid: number, stars: number): string 
 
 export const FIND_REACH = 1.9;
 
+/** M27: what a finished round sends home: a few seeded materials (finds and gifts alike), more for a win. */
+export function souvenirs(seed: number, won: boolean): string[] {
+  const rng = mulberry32(hashSeed(seed, 0x50fe));
+  const [lo, hi] = HOME.souvenirs.count as [number, number];
+  const n = lo + Math.floor(rng() * (hi - lo + 1)) + (won ? HOME.souvenirs.win : 0);
+  return Array.from({ length: n }, () => MATERIALS[Math.floor(rng() * MATERIALS.length)]!.id);
+}
+
 // ---- the bag ----------------------------------------------------------------------------------------------------
 
 export function addMaterials(h: HomeState, kinds: readonly string[]): void {
@@ -114,11 +124,12 @@ export function cook(h: HomeState, id: string, snacks: string[], pockets: number
   return { ok: true, note: `${r.name} is in your pocket.` };
 }
 
-export function craft(h: HomeState, id: string): Action {
+/** Make a piece of furniture. In the evening it costs an evening point; from the title screen (`free`) only the materials. */
+export function craft(h: HomeState, id: string, free = false): Action {
   const f = getFurniture(id);
   if (!f) return { ok: false, note: 'No such thing.' };
   if (!canPay(h, f.cost)) return { ok: false, note: 'You are missing something.' };
-  if (!spend(h)) return { ok: false, note: 'No evening left for it.' };
+  if (!free && !spend(h)) return { ok: false, note: 'No evening left for it.' };
   pay(h, f.cost); h.owned[id] = (h.owned[id] ?? 0) + 1;
   return { ok: true, note: `Made a ${f.name}.` };
 }

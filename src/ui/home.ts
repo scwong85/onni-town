@@ -1,7 +1,8 @@
 /**
- * The evening at home (prototype): a short, optional ritual between the shop and tomorrow. Everything you gathered
- * today (route finds, thank-you gifts) goes in the bag; a few evening points let you cook a Snack, craft furniture
- * for the room, or look after a pet. Skipping costs nothing and nothing here ever decays.
+ * Home (M27: free play's evening, and from the title screen). In free play, everything you gathered today (route
+ * finds, thank-you gifts) goes in the bag, and between days a few evening points let you cook a Snack, craft
+ * furniture for the room, or look after a pet. From the title screen you can craft and arrange (no points needed).
+ * Skipping costs nothing and nothing here ever decays.
  */
 import { keepFocus, leave } from './feel';
 import { getPetDef, type PetKind } from '../sim/content';
@@ -53,6 +54,11 @@ export interface HomeOptions {
   /** Something changed: save. */
   onChange: () => void;
   onClose: () => void;
+  /** M27: 'evening' (free play, between days: evening points to spend) or 'title' (any time from the title screen:
+   * craft and place only, no points needed; no kitchen and no pet care). */
+  mode?: 'evening' | 'title';
+  /** The button that leaves. */
+  doneLabel?: string;
 }
 type Tab = 'room' | 'bench' | 'kitchen' | 'pets';
 
@@ -62,7 +68,8 @@ export function showHome(o: HomeOptions): { close: () => void } {
   root.className = 'ui screen full';
   document.body.appendChild(root);
   const h = o.home;
-  beginEvening(h, o.evening);
+  const titleMode = o.mode === 'title';
+  if (!titleMode) beginEvening(h, o.evening);
   let tab: Tab = 'room';
   let picking: string | null = null;
   let note = '';
@@ -146,9 +153,9 @@ export function showHome(o: HomeOptions): { close: () => void } {
       ${h.placed[sl.id] ? '<button class="btn tiny" id="put-none">Take it down</button>' : ''}</div>` : `<p class="muted">${room ? 'Click a glowing spot in the room (or one here) to put something there: free, any time. Drag to look round.' : 'Click a spot to arrange the room (free, any time).'}</p>`}`;
   };
   const benchPane = () => `<div class="hm-grid">${FURNITURE.map((f) => {
-    const ok = canPay(h, f.cost) && h.points > 0;
+    const ok = canPay(h, f.cost) && (titleMode || h.points > 0);
     return `<div class="hm-card"><div class="hm-big">${f.icon}</div><b>${esc(f.name)}</b><div class="muted">${esc(f.blurb)}</div><div>${costLine(f.cost, h)}</div><div class="muted">${(h.owned[f.id] ?? 0) ? `You have ${h.owned[f.id]}` : f.kind}</div>
-      <button class="btn tiny" id="craft-${f.id}" ${ok ? '' : 'disabled'}>Make · 1 🌙</button></div>`;
+      <button class="btn tiny" id="craft-${f.id}" ${ok ? '' : 'disabled'}>${titleMode ? 'Make' : 'Make · 1 🌙'}</button></div>`;
   }).join('')}</div>`;
   const kitchenPane = () => `<div class="hm-grid">${KITCHEN.map((k) => {
     const full = o.snacks.length >= POCKETS;
@@ -157,7 +164,7 @@ export function showHome(o: HomeOptions): { close: () => void } {
       <button class="btn tiny" id="cook-${k.id}" ${ok ? '' : 'disabled'}>${full ? 'Pockets full' : 'Cook · 1 🌙'}</button></div>`;
   }).join('')}</div><p class="muted">Pockets: ${o.snacks.length} / ${POCKETS}. Gifts from the people you deliver to, and things you find, become tomorrow's snacks.</p>`;
   const petsPane = () => !o.pets.length
-    ? '<p class="muted hm-nopet">No pet walks with you this round. Buy one in the post office shop and it will be waiting here tonight.</p>'
+    ? '<p class="muted hm-nopet">No pet walks with you yet. Buy one in a pet shop in town and it will be waiting here tonight.</p>'
     : `<div class="hm-pets">${o.pets.map((k, slot) => {
       const d = getPetDef(k as PetKind);
       const pts = h.bonds[k] ?? 0, lv = bondOf(h, k);
@@ -170,17 +177,19 @@ export function showHome(o: HomeOptions): { close: () => void } {
     }).join('')}</div>`;
 
   const render = () => {
-    const bag = MATERIALS.filter((m) => h.mats[m.id]).map((m) => `<span class="chip" title="${esc(m.name)}">${m.icon} ${h.mats[m.id]}</span>`).join('') || '<span class="muted">Nothing gathered yet: keep an eye out for shiny things on your route, and tip-top deliveries sometimes earn a gift.</span>';
+    const bag = MATERIALS.filter((m) => h.mats[m.id]).map((m) => `<span class="chip" title="${esc(m.name)}">${m.icon} ${h.mats[m.id]}</span>`).join('') || '<span class="muted">Nothing in the bag yet: a finished round sends a few souvenirs home, and in free play shiny things lie along your route and tip-top deliveries sometimes earn a gift.</span>';
     // A pet waiting for a cuddle (pets with you, points left, a bond still to grow) puts a dot on its tab: play testers forgot them.
-    const petWaits = !caredTonight && h.points > 0 && o.pets.some((k) => (h.bonds[k] ?? 0) < HOME.bond.maxLevel * HOME.bond.perLevel);
-    const tabs: [Tab, string][] = [['room', '🏠 Room'], ['bench', '🔨 Workbench'], ['kitchen', '🍳 Kitchen'], ['pets', `🐾 Pets${petWaits ? ' <i class="hm-dot" title="Your pet would love some attention"></i>' : ''}`]];
+    const petWaits = !titleMode && !caredTonight && h.points > 0 && o.pets.some((k) => (h.bonds[k] ?? 0) < HOME.bond.maxLevel * HOME.bond.perLevel);
+    const tabs: [Tab, string][] = titleMode ? [['room', '🏠 Room'], ['bench', '🔨 Workbench']]
+      : [['room', '🏠 Room'], ['bench', '🔨 Workbench'], ['kitchen', '🍳 Kitchen'], ['pets', `🐾 Pets${petWaits ? ' <i class="hm-dot" title="Your pet would love some attention"></i>' : ''}`]];
+    const pointsPill = titleMode ? '' : `<span class="pill" id="home-points" title="Evening points: cooking, making and pet care cost one each">🌙 ${'●'.repeat(h.points)}${'○'.repeat(Math.max(0, pointsFor(h) - h.points))}</span>`;
     ui.innerHTML = `<div class="card wide home-card">
-      <div class="shop-head"><h2>Home</h2><div class="shop-pills"><span class="pill" id="home-points" title="Evening points: cooking, making and pet care cost one each">🌙 ${'●'.repeat(h.points)}${'○'.repeat(Math.max(0, pointsFor(h) - h.points))}</span><span class="pill muted">${bagCount(h)} in the bag</span></div></div>
+      <div class="shop-head"><h2>Home</h2><div class="shop-pills">${pointsPill}<span class="pill muted">${bagCount(h)} in the bag</span></div></div>
       <div class="hm-bag" id="home-bag">${bag}</div>
       <div class="shop-tabs hm-tabs" role="tablist" data-pad-tabs>${tabs.map(([t, l]) => `<button class="btn small${tab === t ? ' on' : ''}" id="tab-${t}" role="tab" aria-selected="${tab === t}">${l}</button>`).join('')}</div>
       <div class="hm-pane">${tab === 'room' ? roomPane() : tab === 'bench' ? benchPane() : tab === 'kitchen' ? kitchenPane() : petsPane()}</div>
       <p class="hm-note" id="home-note">${esc(note)}</p>
-      <div class="sticky-foot"><button class="btn" id="home-done">Back to the post office ▸</button></div>
+      <div class="sticky-foot"><button class="btn" id="home-done">${esc(o.doneLabel ?? 'Back to the post office ▸')}</button></div>
     </div>`;
     room?.setPlaced(h.placed);
     fitRoom();
@@ -192,7 +201,7 @@ export function showHome(o: HomeOptions): { close: () => void } {
       for (const f of FURNITURE) on(root, `#put-${f.id}`, () => { const a = place(h, picking!, f.id); picking = null; done(a); });
       on(root, '#put-none', () => { clear(h, picking!); picking = null; done({ ok: true, note: 'Taken down.' }); });
     }
-    for (const f of FURNITURE) on(root, `#craft-${f.id}`, () => done(craft(h, f.id)));
+    for (const f of FURNITURE) on(root, `#craft-${f.id}`, () => done(craft(h, f.id, titleMode)));
     for (const k of KITCHEN) on(root, `#cook-${k.id}`, () => done(cook(h, k.id, o.snacks, POCKETS)));
     if (tab === 'pets') {
       stages.forEach((st, slot) => { if (st.stage) root.querySelector(`#pet-stage-${slot}`)?.prepend(st.canvas); });

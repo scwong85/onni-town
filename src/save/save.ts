@@ -1,3 +1,4 @@
+import { addMaterials, souvenirs } from '../sim/home';
 import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isEarned, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
@@ -363,6 +364,8 @@ export interface RoundReward {
   festivalCosmetic?: string;
   /** A5: commissions this round completed (each pays its post stamps once, already counted in the save). */
   commissions?: string[];
+  /** M27: the materials this round sent home (ids, repeats allowed). */
+  souvenirs?: string[];
   /** A7: town trophies this round built (ids). */
   trophies?: string[];
   /** A6: the courier's story letters that arrived with the level this round opened. */
@@ -441,7 +444,10 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
   const place = won ? nextRestoration(s) : undefined;
   if (place) s.town.restored.push(place.id);
   delete s.run;
-  return { save: s, reward: { postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos, postSplit: postStampsSplit(run), ...(miss ? { nearMiss: miss } : {}), badges, milestones: reached, seals, ...(festPiece ? { festivalCosmetic: festPiece } : {}), ...(jobs.length ? { commissions: jobs.map((j) => j.id) } : {}), ...(mail.length ? { letters: mail } : {}), ...(built.length ? { trophies: built.map((t) => t.id) } : {}) } };
+  // M27: a few souvenir materials go home for the house (more for a win).
+  const keep = souvenirs(run.seed, won);
+  addMaterials(s.home, keep);
+  return { save: s, reward: { souvenirs: keep, postStamps, restored: place?.id ?? null, unlocked, ascensionOpened: opens ? c.ascension + 1 : null, combos, postSplit: postStampsSplit(run), ...(miss ? { nearMiss: miss } : {}), badges, milestones: reached, seals, ...(festPiece ? { festivalCosmetic: festPiece } : {}), ...(jobs.length ? { commissions: jobs.map((j) => j.id) } : {}), ...(mail.length ? { letters: mail } : {}), ...(built.length ? { trophies: built.map((t) => t.id) } : {}) } };
 }
 
 /** A cosmetic's price in post stamps (M17's wardrobe): a tenth of its old coin price, at least 2. */

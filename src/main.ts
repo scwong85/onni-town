@@ -104,7 +104,7 @@ async function boot() {
       // F2: free play keeps a persistent book; Stamps that stories unlocked join the pool like a round's.
       rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: [...unlocksOf(s), ...s.meta.stampsUnlocked.map((id) => `stamp:${id}`)], hearts: heartsOf(s), gear: [...s.gear], pets: petsOf(s),
       questsDone: [...s.quests.done],
-      free: { couriers: [...s.free.couriers], stamps: [...s.free.stamps], equipped: [...s.free.equipped], slots: FREE.slots },
+      free: { couriers: [...s.free.couriers], stamps: [...s.free.stamps], equipped: [...s.free.equipped], slots: FREE.slots, snacks: [...s.home.snacks] },
     });
   const seedFor = (dayNumber: number) => (dayNumber === save.town.day + 1 && params.get('seed') ? baseSeed : hashSeed(baseSeed, dayNumber));
 
@@ -128,6 +128,9 @@ async function boot() {
     const f = fixed || forceWeather || forceEvent ? undefined : festivalFor(n, rank);
     return f ? { weather: f.weather, event: f.event, festival: { id: f.id, name: f.name, ...(f.onlyParcels ? { onlyParcels: f.onlyParcels } : {}) } } : { weather: forceWeather, event: forceEvent };
   };
+  /** M27: who the house belongs to in free play (Wilma's bond bonus and collar if she is hired) and the pets in it. */
+  const homeCourier = (s: PlayerSave) => (s.free.couriers.includes('wilma') ? 'wilma' : s.free.couriers[0] ?? localStorage.getItem('onni.courier') ?? 'ronja');
+  const homePets = (s: PlayerSave): string[] => petsOf(s);
   const makePlan = (n: number): DayPlan => {
     const profiles = host!.profiles;
     return planDay({
@@ -141,6 +144,8 @@ async function boot() {
       pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petCap(p.profile.rank, p.profile.gear ?? [], p.profile.free?.couriers))
         .map((kind) => ({ owner: p.id, kind }))),
       trophies: save.meta.trophies,
+      // M27: free play has the evening at home: route finds and thank-you gifts, and the pets' bonds.
+      finds: true, bonds: bondLevels(save.home, homePets(save)),
     });
   };
   const forecastFor = (n: number) => {
@@ -465,6 +470,10 @@ async function boot() {
     summary = r.summary;
     r.save.coins += extraToday - banked; // skips and payouts count; tips banked at a shop are already in
     r.save.free.delivered += state.deliveries.filter((d) => d.playerId === session.localId).length;
+    // M27: what the day gave goes in Home's bag (host and solo), and the Snacks not eaten stay in the pockets.
+    if (host) addMaterials(r.save.home, host.world.state.bag.filter((b) => b.playerId === session.localId).map((b) => b.kind));
+    const meNow = state.players.find((p) => p.id === session.localId);
+    if (meNow?.snacks) r.save.home.snacks = [...meNow.snacks];
     banked = 0; extraToday = 0;
     persist(r.save);
   };
@@ -502,9 +511,19 @@ async function boot() {
     }
     const root = showResults(state, () => {
       root.remove();
+      let homeUi: { close: () => void } | null = null;
       const eve = showEvening({
         save, summary: summary!, host: Boolean(host), onChange: persist,
-        onNext: () => nextDay(), nextLabel: host ? 'Next day' : '',
+        onNext: () => { homeUi?.close(); homeUi = null; nextDay(); }, nextLabel: host ? 'Next day' : '',
+        // M27: the evening at home (host and solo): spend tonight's points, then back to the post office.
+        ...(host ? { onHome: () => {
+          if (homeUi) return;
+          homeUi = showHome({
+            home: save.home, evening: `free:${save.town.day}`, courier: homeCourier(save), snacks: save.home.snacks, pets: homePets(save),
+            onChange: () => persist({ ...save }),
+            onClose: () => { homeUi?.close(); homeUi = null; },
+          });
+        } } : {}),
       });
       if (guest) eve.setStatus('Waiting for the host to start the next day…');
       overlays.push(eve);
@@ -530,6 +549,14 @@ async function boot() {
     show(showTitle({
       save, onNew: newRunScreen, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
+      // M27: the house from the title: craft and arrange any time (no evening points needed).
+      onHome: () => {
+        const ui = showHome({
+          home: save.home, evening: '', courier: homeCourier(save), snacks: [], pets: homePets(save), mode: 'title', doneLabel: 'Back ▸',
+          onChange: () => persist({ ...save }),
+          onClose: () => { ui.close(); toTitle(); },
+        });
+      },
       onAlbum: (tab) => {
         let shots: Record<string, string> = {}, portraits: Record<string, string> = {};
         try { shots = renderer.parcelShots(); } catch (err) { console.warn('parcel pictures', err); }
@@ -573,26 +600,10 @@ async function boot() {
   };
   const resumeRun = () => { applyTheme(); if (run?.shop) shopScreen(); else dawn(); };
   const shopScreen = () => {
-    let homeUi: { close: () => void } | null = null;
     const shopUi = showRoundShop(run!, save.meta.stampsUnlocked, saveRun, () => {
-      homeUi?.close();
       delete run!.shop;
       saveRun();
       dawn();
-    }, {
-      label: () => {
-        const h = save.home;
-        const gathered = bagCount(h);
-        return `🏠 Home${gathered ? ` · ${gathered} 🧺` : ''}`;
-      },
-      open: () => {
-        if (homeUi) return;
-        homeUi = showHome({
-          home: save.home, evening: eveningKey(run!), courier: run!.courier, snacks: run!.snacks, pets: runPets(run!),
-          onChange: saveRun,
-          onClose: () => { homeUi?.close(); homeUi = null; (shopUi as unknown as { refresh: () => void }).refresh(); },
-        });
-      },
     });
     show(shopUi, 'shop');
   };
@@ -602,7 +613,7 @@ async function boot() {
     saveRun(); // the dawn: leaving mid-day replays this day from here
     unlockAudio();
     hud.setPurse(r.coins);
-    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies, finds: true, bonds: bondLevels(save.home, runPets(r)) }), roundLength);
+    await host!.nextDay(planDay({ ...roundPlanOptions(r, save.town.restored), trophies: save.meta.trophies, bonds: bondLevels(save.home, runPets(r)) }), roundLength);
     resetDay();
   };
   /** Sunset on a round day: settle the run, record the day, then results → shop (or the round's end). */
@@ -618,8 +629,6 @@ async function boot() {
     const sm = settleDay(r, dayOutcome(w, 0), me.perks);
     const rec = applyRoundDay(save, w, { courier: r.courier, card, day: sm.day });
     save = rec.save;
-    // The evening at home: what the day gave goes in the bag.
-    addMaterials(save.home, w.bag.filter((b) => b.playerId === 0).map((b) => b.kind));
     if (!r.ended) { openShop(r, save.meta.stampsUnlocked); save = recordEventSeen(save, r); }
     saveRun();
     const mine = w.deliveries.filter((d) => d.playerId === 0);

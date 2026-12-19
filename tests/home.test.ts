@@ -2,7 +2,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { planDay } from '../src/sim/dayplan';
 import { initPhysics, CAPSULE_CENTER_Y } from '../src/sim/physics';
 import { createWorld, teleportPlayer } from '../src/sim/world';
-import { addMaterials, beginEvening, bondOf, bondSpeed, canPay, care, cook, craft, emptyHome, FURNITURE, giftFor, KITCHEN, MATERIALS, piecesPlaced, place, planFinds, pointsFor, spare, clear } from '../src/sim/home';
+import { addMaterials, beginEvening, bondOf, bondSpeed, canPay, care, cook, craft, emptyHome, FURNITURE, giftFor, KITCHEN, MATERIALS, piecesPlaced, place, planFinds, pointsFor, souvenirs, spare, clear } from '../src/sim/home';
+import { finishRound } from '../src/save/save';
+import { newRun, ROUND, roundPlanOptions } from '../src/sim/round';
+import { HostSession } from '../src/net/host';
 import { level } from '../src/sim/level';
 import { freshSave } from '../src/save/types';
 import { migrate, sanitizeHome } from '../src/save/migrate';
@@ -150,7 +153,7 @@ describe('saving the house', () => {
     const f = freshSave() as unknown as Record<string, unknown>;
     const old: Record<string, unknown> = { ...f, version: 20 }; delete old.home;
     const m = migrate(old);
-    expect(m.version).toBe(21);
+    expect(m.version).toBe(22);
     expect(m.home).toEqual(emptyHome());
     const h = emptyHome(); addMaterials(h, ['shell']); h.owned.bench = 1; h.placed.floor1 = 'bench'; h.bonds.cat = 4;
     expect(sanitizeHome(JSON.parse(JSON.stringify(h)))).toEqual(h);
@@ -159,5 +162,47 @@ describe('saving the house', () => {
     expect(bad.placed).toEqual({ floor1: 'bench' }); // one owned, one placed, right kind only
     expect(bad.bonds).toEqual({ cat: 15 });
     expect(bad.points).toBe(9);
+  });
+});
+
+describe('M27: Home moves to free play', () => {
+  it('a v21 save keeps its house and gains empty free-play pockets; pockets round-trip and drop unknown Snacks', () => {
+    const f = freshSave() as unknown as Record<string, unknown>;
+    const h = emptyHome(); h.mats.shell = 3; h.owned.rug = 1; h.placed.floor1 = 'rug'; h.bonds.corgi = 5;
+    const { snacks: _s, ...oldHome } = h;
+    const m = migrate({ ...f, version: 21, home: oldHome });
+    expect(m.version).toBe(22);
+    expect(m.home).toEqual({ ...h, snacks: [] });
+    expect(sanitizeHome({ ...h, snacks: ['coffee', 'nope', 'bun'] }).snacks).toEqual(['coffee', 'bun']);
+  });
+
+  it('from the title screen, making furniture costs only the materials', () => {
+    const h = emptyHome(); h.mats = { driftwood: 9, wool: 9, shell: 9, flower: 9, sea_glass: 9 };
+    expect(h.points).toBe(0);
+    expect(craft(h, 'rug').ok).toBe(false); // the evening needs a point
+    expect(craft(h, 'rug', true).ok).toBe(true);
+    expect(h.owned.rug).toBe(1);
+  });
+
+  it('a finished round sends 2-3 seeded souvenirs home, 2 more for a win', () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const lost = souvenirs(seed, false), won = souvenirs(seed, true);
+      expect(lost.length).toBeGreaterThanOrEqual(2); expect(lost.length).toBeLessThanOrEqual(3);
+      expect(won.length).toBe(lost.length + 2);
+      expect(souvenirs(seed, false)).toEqual(lost);
+      for (const k of won) expect(MATERIALS.some((m) => m.id === k)).toBe(true);
+    }
+    const run = { ...newRun(7, { goodwill: true, slots: true }, 'kai', [], [], 3), day: ROUND.days + 1, ended: 'won' as const, score: 200 };
+    const done = finishRound(freshSave(), run);
+    expect(done.reward.souvenirs).toEqual(souvenirs(7, true));
+    expect(Object.values(done.save.home.mats).reduce((a, b) => a + b, 0)).toBe(souvenirs(7, true).length);
+  });
+
+  it('round days plan no finds; a free-play courier brings the Snacks from home into the day', async () => {
+    expect(planDay({ ...roundPlanOptions(newRun(3, { goodwill: true, slots: true }, 'ronja', [], [], 0), []) }).finds).toBeUndefined();
+    const world = await createWorld(11, 1, { dayLength: 60 });
+    const host = new HostSession(world, { name: 'A', profile: { rank: 1, rankTest: false, free: { couriers: [], stamps: [], equipped: [], slots: 8, snacks: ['coffee', 'bun'] } } });
+    await host.nextDay(planDay({ seed: 11, players: 1, finds: true }), 60);
+    expect(world.state.players[0]!.snacks).toEqual(['coffee', 'bun']);
   });
 });
