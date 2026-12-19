@@ -169,6 +169,8 @@ export function findPetPath(level: Level, from: PathPoint, fromY: number, to: Pa
   const chain: { p: PathPoint; y: number }[] = [];
   for (let id = end; id > 0; id = nodes[id]!.parent) chain.push({ p: { x: nodes[id]!.i * C, z: nodes[id]!.j * C }, y: nodes[id]!.y });
   chain.reverse();
+  // Already within reach of the goal where the search began (a thin wall between): head for it (was a crash).
+  if (!chain.length) return [{ x: to.x, z: to.z }];
   if (goal >= 0 && clearLine(ix, chain.at(-1)!.p, chain.at(-1)!.y, to, step, broken) !== null) chain.push({ p: { x: to.x, z: to.z }, y: chain.at(-1)!.y });
   const out: PathPoint[] = [];
   let at = from, atY = fromY, k = 0;
