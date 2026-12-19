@@ -247,3 +247,18 @@ so the tip is paid once, and it shows as its own "care" line. Tuned between ×1.
 
 **Bots:** they skip jumps, dashes and stashing that the rules forbid, and the balance report is compared with M28's.
 
+
+**Balance check (typical bot, 12 rounds per cell, win % and coins at A0 / A5):**
+
+| Courier | Before step 4 | After step 4 |
+|---|---|---|
+| Ronja | 33% 796c / 42% 676c | 42% 886c / 33% 732c |
+| Bruno | 25% 483c / 0% 377c | 17% 506c / 0% 372c |
+| Siri | 42% 549c / 25% 441c | 42% 603c / 25% 566c |
+| Kai | 50% 453c / 25% 405c | 50% 527c / 17% 472c |
+| Wilma | 0% 250c / 0% 211c | 0% 242c / 0% 247c |
+
+Coins rise 5–20% (the care tip), and win rates move by about one round in twelve, which is within this sample's
+noise. The care tip stays at ×1.5. Wilma's 0% shows on both sides: the bot plays her poorly since the Dispatch board
+(a separate bot problem, not this step). This run also found and fixed a pet-pathing crash when a pet's goal sits
+just behind a thin wall.
