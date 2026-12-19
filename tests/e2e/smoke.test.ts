@@ -3453,4 +3453,24 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await snap(page, '43-desktop-objective');
     expect(errors).toEqual([]);
   }, 60_000);
+
+  it('M29: whispers float up and fade, and the secondary HUD fades while the courier moves', async () => {
+    const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless`);
+    await page.click('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.click('#draft [data-pick="0"]');
+    await page.waitForFunction(() => !document.body.classList.contains('drafting'));
+    await page.evaluate(() => (window as any).__onni.whisper('♥ A test whisper', 1200));
+    await page.waitForFunction(() => /A test whisper/.test(document.querySelector('#whispers')?.textContent ?? ''));
+    await page.waitForFunction(() => !/A test whisper/.test(document.querySelector('#whispers')?.textContent ?? ''), undefined, { timeout: 4000 });
+    // Walk: the purse and day info fade; stop: they come back.
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(() => document.body.classList.contains('hud-quiet'), undefined, { timeout: 5000 });
+    await page.waitForTimeout(700); // the fade takes about half a second
+    expect(Number(await page.evaluate(() => getComputedStyle(document.querySelector('#day-info')!).opacity))).toBeLessThan(0.9);
+    await page.keyboard.up('KeyW');
+    await page.waitForFunction(() => !document.body.classList.contains('hud-quiet'), undefined, { timeout: 5000 });
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 60_000);
 });

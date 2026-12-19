@@ -407,6 +407,8 @@ async function boot() {
       device: () => input.lastDevice,
       /** Graphics PR 3: post a note as the game would, and where the local courier is on screen. */
       notify: (html: string, ms?: number, priority?: 'critical' | 'normal' | 'low', merge?: string) => hud.toast(html, ms, priority, merge),
+      /** M29: post a whisper (the quiet message over the courier). */
+      whisper: (html: string, ms?: number) => hud.whisper(html, ms),
       followed: () => deliveries.followed,
       /** Graphics PR 4: the last haptic pattern sent (a test can't feel the buzz). */
       lastBuzz: () => lastBuzz,
