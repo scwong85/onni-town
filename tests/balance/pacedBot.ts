@@ -92,6 +92,8 @@ export class PacedBot {
     const n = Math.max(1, Math.round(seconds * TICK_RATE));
     for (let i = 0; i < n && this.playing; i++) {
       this.pickDrafts();
+      // Since M27 a tap of Send opens the Dispatch board (it stops the clock): a courier with it shuts it again.
+      if (this.me.board) this.press(Button.SEND);
       tickAs(this.w, 0);
       // Close any dialogue that opened (a chat, a reaction): the clock stops in one, so it costs no day time.
       // A chat waiting on a reply is left with Drop (as the hand-over does); anything else moves on with Interact.
@@ -127,7 +129,8 @@ export class PacedBot {
     // The kick-sled, at about 85% of its top speed (pushing off, corners).
     const sled = mods.sledSpeed * 0.85;
     // The dash and the double jump cut corners and climbs: a little quicker over a day.
-    const agile = (mods.dash ? 1.08 : 1) * (mods.airJump ? 1.05 : 1);
+    // M29 step 4: fragile mail takes the jump away too (no hops over fences and kerbs, no glide down).
+    const agile = (mods.dash ? 1.08 : 1) * (mods.airJump ? 1.05 : 1) * (mods.noJump ? 0.94 : 1);
     return Math.max(0.5, Math.max(walk, sled) * agile);
   }
 
@@ -222,6 +225,7 @@ export class PacedBot {
     // Wilma: send a pet off with it (Send with a parcel in hand), and go for the next.
     if (this.me.perks.petSend > 0 && !this.me.perks.noSend) {
       this.press(Button.SEND);
+      if (this.me.board) this.press(Button.SEND); // a Dispatcher's tap opened the board instead
       if (first.pet) return true;
     }
     // Room for more (the satchel, Bruno's stack, a pet's back): take what is near and going near.
@@ -402,7 +406,7 @@ export class PacedBot {
     let last = -1, stuck = 0;
     while (this.playing) {
       // A stopped clock (a scene the bot can't close) would spin forever: fail loudly instead.
-      if (this.w.state.tick === last) { if (++stuck > 200) throw new Error(`paced bot stalled: tick ${last}, phase ${this.w.state.day.phase}, scene ${JSON.stringify(this.me.scene)}`); } else { last = this.w.state.tick; stuck = 0; }
+      if (this.w.state.tick === last) { if (++stuck > 200) throw new Error(`paced bot stalled: tick ${last}, phase ${this.w.state.day.phase}, scene ${JSON.stringify(this.me.scene)}, drafts ${JSON.stringify(this.me.drafts)}, board ${Boolean(this.me.board)}, away ${Boolean((this.me as { away?: boolean }).away)}, courier ${this.me.courier}, carried ${this.carried().map((q) => q.defId).join(',')}, waiting ${this.waiting().length}`); } else { last = this.w.state.tick; stuck = 0; }
       const empty = this.carried().length === 0;
       if (this.favours && !this.favourTried && empty && this.w.state.plan.favour) { this.favour(); continue; }
       if (!this.trip()) {

@@ -30,6 +30,13 @@ describe('M27: pets find their way', () => {
     }
   });
 
+  it('a goal already within reach behind a thin wall gives a one-step route, not a crash', () => {
+    const wall = box([20, 1.5, 10], [12, 3, 0.2]);
+    const lv = { ...level, boxes: [...level.boxes, wall] };
+    expect(petCanWalk(lv, { x: 20, z: 9.6 }, 0, { x: 20, z: 10.4 })).toBe(false);
+    expect(findPetPath(lv, { x: 20, z: 9.6 }, 0, { x: 20, z: 10.4 })).toEqual([{ x: 20, z: 10.4 }]);
+  });
+
   it('across the canal it plans a route over the Grand Bridge', () => {
     const route = findPetPath(level, { x: 20, z: -17 }, 0, { x: 20, z: -45 })!;
     expect(route).not.toBeNull();

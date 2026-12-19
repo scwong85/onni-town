@@ -68,19 +68,19 @@ describe('play-test fixes after M14', () => {
 
   it('a corgi and a seal together: the corgi takes two, the seal a third, each follows at its own place', async () => {
     const plan = planDay({ seed: 31, players: 1, pets: [{ owner: 0, kind: 'corgi' }, { owner: 0, kind: 'seal' }] });
-    const w = await createWorld(31, 1, { parcels: ['yarn', 'bread', 'coffee', 'flowers', 'cinnamon_buns'], dayLength: 900 });
+    const w = await createWorld(31, 1, { parcels: ['yarn', 'chisel', 'tackle_box', 'flowers', 'cinnamon_buns'], dayLength: 900 });
     beginDay(w, { ...w.state.plan, pets: plan.pets });
     w.state.parcels.forEach((q, i) => { q.pos = { x: -6 + i * 3, y: 0, z: 4 }; q.spawn = { ...q.pos }; });
     expect(w.state.pets.map((p) => `${p.kind}:${p.slot}`)).toEqual(['corgi:0', 'seal:1']);
     standAt(w, parcel(w, 'yarn').pos.x, 4.5); press(w);
-    for (const id of ['bread', 'coffee', 'flowers']) {
+    for (const id of ['chisel', 'tackle_box', 'flowers']) {
       standAt(w, parcel(w, id).pos.x, 4.5);
       expect(actOf(w)?.kind, id).toBe('petPickup');
       press(w);
     }
     standAt(w, parcel(w, 'cinnamon_buns').pos.x, 4.5);
     expect(actOf(w)?.kind).not.toBe('petPickup'); // all three places taken
-    expect(['bread', 'coffee', 'flowers'].map((id) => parcel(w, id).petSlot ?? 0)).toEqual([0, 0, 1]);
+    expect(['chisel', 'tackle_box', 'flowers'].map((id) => parcel(w, id).petSlot ?? 0)).toEqual([0, 0, 1]);
     // 4 s: a pet held up by the hedge east of here hops back to heel after 2 s (pets stop at walls now).
     for (let i = 0; i < 240; i++) tickAs(w, 0, { moveX: 0, moveZ: -0.4 });
     const [a, b] = w.state.pets;

@@ -99,12 +99,14 @@ export function tierOf(traits: readonly string[], far: boolean, due: boolean): n
 }
 
 /**
- * The tier a parcel's tip pays at: its tier less the step `heavy` gave it, since weight pays its own tip (tips plan §2.2).
- * The day still picks mail by the full tier, so heavy parcels turn up as often as before.
+ * The tier a parcel's tip pays at: its tier less the steps `heavy` (its weight tip, tips plan §2.2) and the care traits
+ * fragile, hot and cold (their care tip, M29 step 4) gave it, since those pay their own tip.
+ * The day still picks mail by the full tier, so such parcels turn up as often as before.
  */
+const OWN_TIP: readonly string[] = ['heavy', 'fragile', 'hot', 'cold'];
 export function tipTierOf(tier: number, traits: readonly string[], far: boolean, due: boolean): number {
-  if (!traits.includes('heavy')) return tier;
-  return Math.max(1, tier - (tierOf(traits, far, due) - tierOf(traits.filter((x) => x !== 'heavy'), far, due)));
+  if (!traits.some((x) => OWN_TIP.includes(x))) return tier;
+  return Math.max(1, tier - (tierOf(traits, far, due) - tierOf(traits.filter((x) => !OWN_TIP.includes(x)), far, due)));
 }
 
 /** What a round day (M17) asks of the planner. Plain data: comes from sim/round.ts. */

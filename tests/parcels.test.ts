@@ -86,7 +86,7 @@ describe('pick up, carry, drop, deliver', () => {
     expect(player(w).scene).toBeNull();
     run(w, 30, frame({ moveZ: 1 }));
     expect(player(w).pos.z).toBeGreaterThan(z + 1); // free again
-    expect(dayResults(w.state)).toMatchObject({ deliveredCount: 1, stars: 3, warmth: 3, tips: 13, lateMail: 0 });
+    expect(dayResults(w.state)).toMatchObject({ deliveredCount: 1, stars: 3, warmth: 3, tips: 20, lateMail: 0 });
   });
 
   it('does not deliver away from the recipient', async () => {
@@ -95,32 +95,65 @@ describe('pick up, carry, drop, deliver', () => {
     expect(parcel(w).delivered).toBe(false);
   });
 
-  it('a hard fall damages the fragile cake; gliding down does not', async () => {
+  it('a hard fall damages the fragile cake; with the cake there is no jump or glide (M29), and Dry Bag gives them back', async () => {
     const hard = await carrying();
     teleportPlayer(hard, 0, { x: 0, y: 20, z: 12 });
     run(hard, 120, frame());
-    expect(parcel(hard).condition).toBeLessThan(0.7);
+    // Cracked, or broken outright and gone back to its sender (M29).
+    const hurt = (w: World) => parcel(w).condition < 0.7 || w.state.events.some((e) => e.type === 'broken');
+    expect(hurt(hard)).toBe(true);
 
+    // M29 step 4: holding Jump doesn't open the umbrella with a fragile parcel in hand.
+    const noGlide = await carrying();
+    teleportPlayer(noGlide, 0, { x: 0, y: 20, z: 12 });
+    run(noGlide, 20, frame());
+    run(noGlide, 600, frame({ buttons: Button.JUMP }));
+    expect(hurt(noGlide)).toBe(true);
+
+    const noJump = await carrying();
+    const y0 = player(noJump).pos.y;
+    run(noJump, 1, frame({ buttons: Button.JUMP }));
+    run(noJump, 20, frame());
+    expect(player(noJump).pos.y).toBeLessThan(y0 + 0.05);
+    expect(noJump.state.events.some((e) => e.type === 'blocked' && e.what === 'jump')).toBe(true);
+
+    // Dry Bag (fragileAir): the umbrella works again, and a glide down is safe.
     const soft = await carrying();
+    player(soft).perks = { ...player(soft).perks, fragileAir: 1 };
     teleportPlayer(soft, 0, { x: 0, y: 20, z: 12 });
     run(soft, 20, frame());
     run(soft, 600, frame({ buttons: Button.JUMP }));
     expect(parcel(soft).condition).toBe(1);
 
     const jumpOnly = await carrying();
+    player(jumpOnly).perks = { ...player(jumpOnly).perks, fragileAir: 1 };
+    const y1 = player(jumpOnly).pos.y;
+    let top = y1;
     run(jumpOnly, 1, frame({ buttons: Button.JUMP }));
-    run(jumpOnly, 90, frame());
+    for (let i = 0; i < 90; i++) { run(jumpOnly, 1, frame()); top = Math.max(top, player(jumpOnly).pos.y); }
+    expect(top).toBeGreaterThan(y1 + 1);
     expect(parcel(jumpOnly).condition).toBe(1); // a normal jump is safe
   });
 
   it('a damaged cake earns fewer stars and a funny reaction, never a fail', async () => {
     const w = await carrying();
-    parcel(w).condition = 0.05;
+    parcel(w).condition = 0.3; // two cracks
     standAt(w, npcPos().x, npcPos().z + 1.5);
     interact(w);
-    expect(player(w).scene!.stars).toBe(0);
+    expect(player(w).scene!.stars).toBe(1);
     expect(player(w).scene!.lineCount).toBeGreaterThanOrEqual(2);
-    expect(dayResults(w.state)).toMatchObject({ stars: 0, tips: 0, deliveredCount: 1 });
+    expect(dayResults(w.state)).toMatchObject({ stars: 1, deliveredCount: 1 });
+  });
+
+  it('three cracks break it: it goes back to its sender, with no tip (M29)', async () => {
+    const w = await carrying();
+    parcel(w).condition = 0.1;
+    run(w, 2, frame());
+    expect(parcel(w).holder).toBe(null);
+    expect(parcel(w).delivered).toBe(false);
+    expect(parcel(w).condition).toBe(1);
+    expect(w.state.events.some((e) => e.type === 'broken' && e.playerId === 0)).toBe(true);
+    expect(dayResults(w.state)).toMatchObject({ deliveredCount: 0, tips: 0 });
   });
 
   it('tips double when delivered in golden hour', async () => {
@@ -128,8 +161,9 @@ describe('pick up, carry, drop, deliver', () => {
     run(w, 9 * 60 - 30, frame()); // fraction ~0.9
     standAt(w, npcPos().x, npcPos().z + 1.5);
     interact(w);
-    // 12 doubled (a short trip with small mail: no distance or weight), plus two M16 flourishes at a tenth of the base 12 each.
-    expect(w.state.deliveries[0]).toMatchObject({ golden: true, stars: 3, tip: 26, tipParts: { golden: 12, flourish: 2 } });
+    // 12 ×1.5 for a fragile cake's care (M29) = 18, doubled (a short trip with small mail: no distance or weight), plus two
+    // M16 flourishes at a tenth of the base 18 each.
+    expect(w.state.deliveries[0]).toMatchObject({ golden: true, stars: 3, tip: 40, tipParts: { golden: 18, flourish: 4, care: 6 } });
   });
 
   it('undelivered parcels become late mail at sunset', async () => {

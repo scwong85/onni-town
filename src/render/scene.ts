@@ -7,6 +7,7 @@ import { createHomeRoom, type RoomSlot } from './homeroom';
 import { bondHas } from '../sim/home';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
+import { puffsOf } from '../sim/parcels';
 import { perksFor } from '../sim/stamps';
 import { openStops, braced, HANDOVER_RADIUS, letterboxOf, stackedBy, SWAY, perksOf, throwAim, throwRule, throwVelocity, type WorldEvent } from '../sim/world';
 import { THROW } from '../sim/flight';
@@ -96,6 +97,17 @@ export interface RendererOptions {
 }
 
 /** Reads view state only; never mutates the sim. */
+/** M29 step 4: a soft round puff for the steam over hot mail (made once). */
+let wispTex: THREE.Texture | null = null;
+function wispTexture(): THREE.Texture {
+  if (wispTex) return wispTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d')!, r = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+  r.addColorStop(0, 'rgba(255,255,255,0.95)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return (wispTex = new THREE.CanvasTexture(c));
+}
+
 export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const high = opts.quality === 'high';
   const renderer = new THREE.WebGLRenderer({ antialias: !high, powerPreference: 'high-performance' });
@@ -891,6 +903,21 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           band.position.copy(mid); mesh.add(band); mesh.userData.band = band;
         }
         if (band) band.visible = pr.expressDue !== undefined;
+        // M29 step 4: a wisp of steam (or frost) over hot and cold mail while it has puffs left, fainter as they go.
+        const puffs = puffsOf(pr.defId, pr.temperature);
+        let wisp = mesh.userData.wisp as THREE.Sprite | undefined;
+        if (puffs >= 0 && !wisp) {
+          const hot = getParcelDef(pr.defId).traits.includes('hot');
+          wisp = new THREE.Sprite(new THREE.SpriteMaterial({ map: wispTexture(), transparent: true, depthWrite: false, color: hot ? 0xffffff : 0xbfe6ff }));
+          mesh.add(wisp); mesh.userData.wisp = wisp;
+        }
+        if (wisp) {
+          const t = (time * 0.7 + pr.uid * 0.37) % 1;
+          wisp.visible = puffs > 0 && mesh.visible;
+          wisp.position.set(Math.sin(time * 2 + pr.uid) * 0.04, 0.35 + t * 0.35, 0);
+          wisp.scale.setScalar(0.22 + t * 0.2);
+          (wisp.material as THREE.SpriteMaterial).opacity = (0.25 + 0.2 * puffs) * Math.sin(t * Math.PI);
+        }
         mesh.rotation.set(0, 0, 0);
         mesh.scale.setScalar(1);
         if (a && b) {

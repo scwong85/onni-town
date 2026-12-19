@@ -3447,7 +3447,7 @@
     {
       "id": "featherfall",
       "name": "Featherfall",
-      "blurb": "Hard landings never damage what you carry.",
+      "blurb": "You can jump and glide with fragile mail, and hard landings never crack it.",
       "rarity": "common",
       "tags": [
         "movement",
@@ -3455,6 +3455,11 @@
       ],
       "scope": "personal",
       "effects": [
+        {
+          "stat": "fragileAir",
+          "op": "flag",
+          "value": 1
+        },
         {
           "stat": "sturdy",
           "op": "flag",
@@ -4434,13 +4439,18 @@
     {
       "id": "hot_pocket",
       "name": "Hot Pocket",
-      "blurb": "Warm hot or cold mail tips 25% more.",
+      "blurb": "Hot mail rides in the satchel, on a stack or with a pet, and still-warm mail tips 25% more.",
       "rarity": "common",
       "tags": [
         "temperature"
       ],
       "scope": "either",
       "effects": [
+        {
+          "stat": "hotStash",
+          "op": "flag",
+          "value": 1
+        },
         {
           "stat": "warmTip",
           "op": "add",
@@ -4455,13 +4465,18 @@
     {
       "id": "ice_pack",
       "name": "Ice Pack",
-      "blurb": "Hot and cold parcels drift 25% slower.",
+      "blurb": "You can dash with cold mail, and hot and cold parcels keep their temperature 25% longer.",
       "rarity": "common",
       "tags": [
         "temperature"
       ],
       "scope": "either",
       "effects": [
+        {
+          "stat": "coldDash",
+          "op": "flag",
+          "value": 1
+        },
         {
           "stat": "drift",
           "op": "mul",
@@ -4892,13 +4907,18 @@
     {
       "id": "dry_bag",
       "name": "Dry Bag",
-      "blurb": "Fragile mail in your hands takes 40% less damage, spray included.",
+      "blurb": "You can jump and glide with fragile mail, and it takes 40% less damage, spray included.",
       "rarity": "common",
       "tags": [
         "carry"
       ],
       "scope": "either",
       "effects": [
+        {
+          "stat": "fragileAir",
+          "op": "flag",
+          "value": 1
+        },
         {
           "stat": "padding",
           "op": "mul",

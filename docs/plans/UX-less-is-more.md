@@ -197,9 +197,9 @@ The current 10 onboarding tips in `tutorial.json` would be reordered to this sch
 3. **Bridge works, rebuilt.** The barriers stand on the Grand Bridge (harbour to Old Town), the one used every day. The
    bridge is visibly broken; the way round the side still works, only slower. The gap is shorter than a throw, so parcels
    can be thrown across, and Siri can glide over.
-4. **Hot and cold as a bonus; fragile costs nothing.** Steam and frost on the parcel, a "Still warm!" flourish and tip,
-   remove the thermometer. Fragile damage no longer lowers the score; Stamps that mention it are reworded (same ids, no
-   save migration). Balance bots re-run.
+4. **Fragile, hot and cold as rules, not numbers** (§11). Each takes one verb away while you carry it, pays a care tip,
+   and a Stamp gives the verb back. Fragile: no jump or glide. Hot: hands only. Cold: no dash. The thermometer goes;
+   puffs and cracks show on the Deliver-to card instead. Same Stamp ids, no save migration. Balance bots re-run.
 5. **World labels by distance.** Icons far, text near; "deliver here" only for carried mail.
 6. **Surprises with a place.** Bottle glint and chime, a ✨ edge arrow, its reward as a moment and on the postcard.
 7. **Days 1–5 schedule.** Reorder the tips; a day that needs a throw.
@@ -207,12 +207,58 @@ The current 10 onboarding tips in `tutorial.json` would be reordered to this sch
 
 ## 10. Decisions (designer, 2026-12-19)
 
-1. **Fragile and temperature:** neither the designer nor the tester cares about them; the game is about delivering as
-   many parcels as fast as possible. So no penalties: temperature becomes a speed bonus that rewards what players already
-   do, and fragile stops costing anything. They stay as tags because about 40 Stamp texts, gear and region hazards use
-   them. If the bonus still reads as noise in play, temperature can go entirely.
+1. **Fragile and temperature:** as numbers nobody cared about them, so they become rules the player can feel, like
+   heavy's slow walk: each takes away one verb while carried, pays more, and a Stamp loosens it (designer, after the
+   first draft that made them bonus-only). Detail in §11.
 2. **Bridge works:** rebuild it on the bridge between the harbour and Old Town. Its old barriers stood at x 42, on a side
    footbridge removed on 2026-12-14, so the event did nothing. No plank crossing is needed: going round the side works,
    only slower.
 3. **HUD fades while moving:** yes, on by default, with a setting to keep it always visible.
 4. Days 1–5 schedule: free play first; new rounds to be decided after the play test.
+
+## 11. Fragile, hot and cold (M29 step 4)
+
+Heavy already slows you down, so these three take a verb away instead. You see the rule the moment you break it: a
+whisper ("Fragile: no jumping") when you press the button.
+
+| Trait | While you carry it (hands, Bruno's stack, the satchel, the juggle) | Stars | Stamp that lifts it |
+|---|---|---|---|
+| Fragile | No jump, double jump, wall kick or glide. Walking off a ledge still drops you, and a hard landing cracks it. | One star less per crack. Three cracks break it: it goes back to its sender, no tip. | Dry Bag (shared), Featherfall (Siri) |
+| Hot | Hands only: no satchel, stack, juggle or pet. | 3★ while it still steams (puffs left), 2★ once cold. | Hot Pocket (shared) |
+| Cold | No dash (gale dash). | 3★ while it still frosts, 2★ once warm. | Ice Pack (shared) |
+
+**Cracks** are the old condition, read in steps: 85% and up is whole, below 85% one crack, below 55% two, below 20%
+broken. So padding, shield and the other damage Stamps keep their meaning; you just see it now as cracks on the card.
+Only a broken parcel changes: it is no longer handed over for 0 stars, it goes back to its sender.
+
+**Puffs** are the temperature, read in thirds: three puffs when it starts, none once it reaches room temperature. Stars
+need only one puff left, so drift Stamps (slower cooling) buy time, not stars. A hot or cold parcel with two puffs or
+more still earns the "Still warm!" flourish.
+
+**Care tip:** fragile, hot and cold each pay ×1.5, like heavy's weight. Like heavy, they no longer raise the round tier,
+so the tip is paid once, and it shows as its own "care" line. Tuned between ×1.3 and ×1.6 by the balance bots.
+
+**Stamps** (same ids, new text):
+- Dry Bag: you can jump and glide with fragile mail; it takes 40% less damage.
+- Featherfall (Siri): you can jump and glide with fragile mail; hard landings never crack it.
+- Hot Pocket: hot mail rides in the satchel, on the stack or with a pet; still-warm mail tips 25% more.
+- Ice Pack: you can dash with cold mail; hot and cold drift 25% slower.
+- Every other padding, drift and shield Stamp stays as it is.
+
+**Bots:** they skip jumps, dashes and stashing that the rules forbid, and the balance report is compared with M28's.
+
+
+**Balance check (typical bot, 12 rounds per cell, win % and coins at A0 / A5):**
+
+| Courier | Before step 4 | After step 4 |
+|---|---|---|
+| Ronja | 33% 796c / 42% 676c | 42% 886c / 33% 732c |
+| Bruno | 25% 483c / 0% 377c | 17% 506c / 0% 372c |
+| Siri | 42% 549c / 25% 441c | 42% 603c / 25% 566c |
+| Kai | 50% 453c / 25% 405c | 50% 527c / 17% 472c |
+| Wilma | 0% 250c / 0% 211c | 0% 242c / 0% 247c |
+
+Coins rise 5–20% (the care tip), and win rates move by about one round in twelve, which is within this sample's
+noise. The care tip stays at ×1.5. Wilma's 0% shows on both sides: the bot plays her poorly since the Dispatch board
+(a separate bot problem, not this step). This run also found and fixed a pet-pathing crash when a pet's goal sits
+just behind a thin wall.

@@ -121,13 +121,29 @@ export function driftTemperature(parcel: ParcelState, dt: number, rate = 1): voi
   parcel.temperature = t > 0.5 ? Math.max(0.5, t - step) : Math.min(0.5, t + step);
 }
 
-/** 1 when a hot parcel is hot (or a cold one cold); 0.4 when it has drifted to room temperature. */
-export function temperatureQuality(defId: string, temperature: number): number {
-  const traits = getParcelDef(defId).traits;
-  const dir = traits.includes('hot') ? temperature - 0.5 : traits.includes('cold') ? 0.5 - temperature : null;
-  if (dir === null) return 1;
-  return Math.max(0.4, Math.min(1, 0.4 + 1.5 * dir));
+/**
+ * M29 step 4: how much heat (or chill) a hot or cold parcel has left, in puffs: 3 when it sets out, 0 at room
+ * temperature. -1 for mail with no temperature.
+ */
+export function puffsOf(defId: string, temperature: number): number {
+  const def = getParcelDef(defId);
+  const start = def.startTemp ?? (def.traits.includes('hot') ? 1 : 0);
+  const dir = def.traits.includes('hot') ? temperature - 0.5 : def.traits.includes('cold') ? 0.5 - temperature : null;
+  if (dir === null) return -1;
+  const full = Math.abs(start - 0.5) || 0.5;
+  return Math.max(0, Math.min(3, Math.ceil((3 * dir) / full - 1e-6)));
 }
+
+/** Temperature's share of the stars (M29 step 4): 1 while a hot or cold parcel has a puff left, then 0.7 (two stars at best). */
+export const COOLED_QUALITY = 0.7;
+export function temperatureQuality(defId: string, temperature: number): number {
+  const puffs = puffsOf(defId, temperature);
+  return puffs !== 0 ? 1 : COOLED_QUALITY;
+}
+
+/** M29 step 4: cracks a parcel shows (the condition, read in the star steps): 0 whole, 1 below 85%, 2 below 55%, 3 broken. */
+export const BROKEN_BELOW = 0.2;
+export const cracksOf = (condition: number): number => condition >= 0.85 ? 0 : condition >= 0.55 ? 1 : condition >= BROKEN_BELOW ? 2 : 3;
 
 /** A parcel that hits the canal goes back to its spawn, soggy. */
 export function resetParcel(parcel: ParcelState, damage: number): void {
@@ -245,6 +261,8 @@ export interface InteractOpts {
   /** M18 Siri: in the air, a parcel can be let go over its recipient (`airborne`: not on the ground now). */
   airDrop?: boolean;
   airborne?: boolean;
+  /** M29 step 4: hot mail rides in the satchel, on the stack or juggle, or with a pet (Hot Pocket). Otherwise hands only. */
+  hotStash?: boolean;
 }
 
 /** How far above its recipient a drop-off may be let go (M18 Siri), and how much wider than a hand-over. */
@@ -254,6 +272,8 @@ export const DROP = { above: 14, reach: 1.4 } as const;
 export const SHOP_RADIUS = 1.6;
 /** How close (horizontally) to a bus stop's front a courier must stand to ride. */
 export const STOP_RADIUS = 1.8;
+/** M29 step 4: hot mail goes in the hands only (Hot Pocket lifts it). */
+export const isHot = (defId: string): boolean => getParcelDef(defId).traits.includes('hot');
 /** Small enough for the big satchel. */
 export const isSmall = (defId: string): boolean => getParcelDef(defId).size === 'small';
 
@@ -345,6 +365,8 @@ export function findInteraction<P extends ViewParcel>(
   const petRoom = opts.petRoom ?? 0, bagRoom = opts.bagRoom ?? 0, stackRoom = opts.stackRoom ?? 0;
   /** May this courier take it into their own hands (M18 drawbacks)? */
   const handsOk = (q: P) => !(opts.noHeavy && isHeavy(q.defId)) && !(opts.noCart && isDuo(q.defId) && players.length <= 1);
+  /** M29 step 4: may it go anywhere but the hands (hot mail is hands only, unless Hot Pocket)? */
+  const stashOk = (q: P) => Boolean(opts.hotStash) || !isHot(q.defId);
   if (held) {
     const at = carryPoint(held, players) ?? feet;
     const alone = Boolean(opts.duoSolo) && held.holder2 === null;
@@ -358,27 +380,27 @@ export function findInteraction<P extends ViewParcel>(
     const together = isDuo(held.defId) && !held.cart && !alone;
     if (!together && opts.juggle && stackRoom > 0) {
       const caught = inAir();
-      if (caught) return { kind: 'catch', parcel: caught };
-      const pr = loose((q) => !isDuo(q.defId));
+      if (caught && stashOk(caught)) return { kind: 'catch', parcel: caught };
+      const pr = loose((q) => !isDuo(q.defId) && stashOk(q));
       if (pr) return { kind: 'stackPickup', parcel: pr };
     }
     if (!together && bagRoom > 0) {
-      const pr = loose((q) => (isSmall(q.defId) || Boolean(opts.bagMedium && getParcelDef(q.defId).size === 'medium')) && isThrowable(q.defId));
+      const pr = loose((q) => stashOk(q) && (isSmall(q.defId) || Boolean(opts.bagMedium && getParcelDef(q.defId).size === 'medium')) && isThrowable(q.defId));
       if (pr) return { kind: 'bagPickup', parcel: pr };
     }
     // Bruno's tower (M18): anything but a two-person parcel goes on top of what he holds.
     if (!together && stackRoom > 0) {
-      const pr = loose((q) => !isDuo(q.defId));
+      const pr = loose((q) => !isDuo(q.defId) && stashOk(q));
       if (pr) return { kind: 'stackPickup', parcel: pr };
     }
     if (!together && petRoom > 0) {
-      const pr = loose((q) => petTakes(q.defId, Boolean(opts.petDuo)) && !(held.cart && isDuo(q.defId)));
+      const pr = loose((q) => stashOk(q) && petTakes(q.defId, Boolean(opts.petDuo)) && !(held.cart && isDuo(q.defId)));
       if (pr) return { kind: 'petPickup', parcel: pr };
     }
     // A parcel that only fits in hands: what you hold goes in the satchel or to a pet first, if it can.
     if (!together && !held.cart) {
-      const toBag = bagRoom > 0 && (isSmall(held.defId) || Boolean(opts.bagMedium && getParcelDef(held.defId).size === 'medium')) && isThrowable(held.defId);
-      const toPet = petRoom > 0 && petTakes(held.defId, Boolean(opts.petDuo));
+      const toBag = bagRoom > 0 && stashOk(held) && (isSmall(held.defId) || Boolean(opts.bagMedium && getParcelDef(held.defId).size === 'medium')) && isThrowable(held.defId);
+      const toPet = petRoom > 0 && stashOk(held) && petTakes(held.defId, Boolean(opts.petDuo));
       const pr = toBag || toPet ? loose(handsOk) : null;
       if (pr) return { kind: 'swap', parcel: pr, stash: toBag ? 'bag' : 'pet' };
     }
@@ -389,7 +411,7 @@ export function findInteraction<P extends ViewParcel>(
   if (viaKept) return viaKept;
   // The goat pulls a two-person parcel by itself, and carries a heavy one.
   if (petRoom > 0 && opts.petDuo) {
-    const pr = loose((q) => isHeavy(q.defId));
+    const pr = loose((q) => isHeavy(q.defId) && stashOk(q));
     if (pr) return { kind: 'petPickup', parcel: pr };
   }
   // Catch a parcel in the air.
