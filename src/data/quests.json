@@ -28,7 +28,8 @@
    ],
    "reward": {
     "coins": 30,
-    "friendship": 2
+    "friendship": 2,
+    "mats": ["jam"]
    }
   },
   {
@@ -58,7 +59,8 @@
    ],
    "reward": {
     "coins": 30,
-    "friendship": 2
+    "friendship": 2,
+    "mats": ["fish"]
    }
   },
   {
@@ -88,7 +90,8 @@
    ],
    "reward": {
     "coins": 35,
-    "friendship": 2
+    "friendship": 2,
+    "mats": ["sea_glass"]
    },
    "when": {
     "rank": 2
@@ -121,7 +124,8 @@
    ],
    "reward": {
     "coins": 30,
-    "friendship": 2
+    "friendship": 2,
+    "mats": ["honey", "honey"]
    }
   },
   {
@@ -151,7 +155,8 @@
    ],
    "reward": {
     "coins": 40,
-    "friendship": 2
+    "friendship": 2,
+    "mats": ["driftwood", "driftwood"]
    },
    "when": {
     "rank": 3
@@ -401,7 +406,8 @@
    ],
    "reward": {
     "coins": 35,
-    "friendship": 2
+    "friendship": 2,
+    "mats": ["honey"]
    },
    "when": {
     "notWeather": [
@@ -460,7 +466,8 @@
    ],
    "reward": {
     "coins": 35,
-    "friendship": 2
+    "friendship": 2,
+    "mats": ["fish"]
    }
   },
   {
@@ -514,7 +521,8 @@
    ],
    "reward": {
     "coins": 45,
-    "friendship": 2
+    "friendship": 2,
+    "mats": ["berries", "flower"]
    }
   },
   {
@@ -736,7 +744,8 @@
    ],
    "reward": {
     "coins": 45,
-    "friendship": 2
+    "friendship": 2,
+    "mats": ["shell", "berries"]
    }
   },
   {
@@ -766,7 +775,8 @@
    ],
    "reward": {
     "coins": 60,
-    "friendship": 3
+    "friendship": 3,
+    "mats": ["flower", "sea_glass"]
    }
   },
   {
@@ -1127,7 +1137,8 @@
    ],
    "reward": {
     "coins": 45,
-    "friendship": 2
+    "friendship": 2,
+    "mats": ["shell", "shell"]
    },
    "when": {
     "notWeather": [
@@ -1336,7 +1347,8 @@
   ],
   "reward": {
    "coins": 50,
-   "friendship": 2
+   "friendship": 2,
+   "mats": ["wool", "jam"]
   },
   "when": {
    "notWeather": [

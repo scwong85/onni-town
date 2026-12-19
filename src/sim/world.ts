@@ -2373,7 +2373,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });
   // The evening at home: a happy recipient sometimes gives something back (only on days that plan finds).
   if (s.plan.finds) {
-    const gift = giftFor(s.plan.seed, parcel.uid, stars, Boolean(s.plan.giftGivers?.includes(npcId)));
+    const gift = giftFor(s.plan.seed, parcel.uid, stars, Boolean(s.plan.giftGivers?.includes(npcId)), s.plan.fetch);
     if (gift) { s.bag.push({ playerId: p.id, kind: gift, why: 'gift' }); s.events.push({ tick: s.tick, type: 'gather', playerId: p.id, kind: gift, why: 'gift', from: npcId }); }
   }
   // In the Zone (M23a Sharpshooter's rank III): a Perfect Long shot released on the gold makes his next throw a Perfect,
@@ -2544,6 +2544,11 @@ function advanceQuest(world: World, p: PlayerState, prog: QuestProgress): number
   };
   s.questLog.push(record);
   s.events.push({ tick: s.tick, type: 'quest', playerId: p.id, status: 'done', progress: { ...prog }, record });
+  // M28: on free-play days (the ones with finds) a favour also gives materials for the evening at home.
+  if (s.plan.finds && !s.plan.round) for (const kind of def.reward.mats ?? []) {
+    s.bag.push({ playerId: p.id, kind, why: 'gift' });
+    s.events.push({ tick: s.tick, type: 'gather', playerId: p.id, kind, why: 'gift', from: def.giver });
+  }
   return questDefs.indexOf(def);
 }
 

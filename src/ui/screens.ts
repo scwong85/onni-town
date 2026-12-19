@@ -42,6 +42,8 @@ export interface MorningOptions {
   onRounds?: () => void;
   /** M27 step 6: today's gift-givers by name (a 2-star delivery to them always brings something home). */
   giftGivers?: readonly string[];
+  /** M28: tonight's pet fetch wish, in words (already escaped). */
+  fetchWish?: string;
 }
 
 export interface MorningUi {
@@ -66,6 +68,7 @@ export function showMorning(o: MorningOptions): MorningUi {
     ${f?.festival ? `<p>🎉 <b id="festival">${esc(f.festival)}</b> <span class="muted">A Festival day: themed mail, and the whole town turns out.</span></p>` : ''}
     ${f && f.event !== 'none' ? `<p>Today: <b id="event">${EVENT_INFO[f.event].name}</b> <span class="muted">${EVENT_INFO[f.event].blurb}</span></p>` : ''}
     <p>Parcels: <b>${o.parcelName}</b></p>
+    ${o.fetchWish ? `<p id="fetch-wish">💭 ${o.fetchWish}</p>` : ''}
     ${o.giftGivers?.length ? `<p id="gift-givers">🎁 Feeling generous today: <b>${o.giftGivers.map(esc).join(', ')}</b> <span class="muted">A 2-star delivery to them always brings a gift home.</span></p>` : ''}
     <p class="muted">The day lasts about ${o.dayMinutes} minute${o.dayMinutes === 1 ? '' : 's'}. Read the time from the sky.${f ? ' A Stamp draft opens as you set off (keys 1 / 2 / 3).' : ''}</p>
     <p id="lobby-status" class="muted"></p>

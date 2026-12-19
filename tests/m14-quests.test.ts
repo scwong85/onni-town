@@ -103,9 +103,20 @@ describe('M14 quests in play (a bot)', () => {
     expect(p.quests).toEqual([]);
     expect(questEvents(w, 'aino_glasses').map((e) => e.status)).toEqual(['accept', 'done']);
     expect(w.state.questLog).toMatchObject([{ playerId: 0, questId: 'aino_glasses', giver: 'aino_baker', coins: 30 }]);
+    expect(w.state.bag).toEqual([]); // no evening at home on this day: no materials
     // Done for today: Aino doesn't ask again.
     talk(w, 'aino_baker');
     expect(talkAt(p.scene!.talk!.convo)!.id.startsWith('quest:')).toBe(false);
+  });
+
+  it('M28: on a free-play day (with finds) a favour also gives materials for the evening', async () => {
+    const w = await fixedDay(seedFor('aino_baker'));
+    w.state.plan.finds = [];
+    talk(w, 'aino_baker');
+    finishChat(w, 0);
+    expect(botDeliver(w, 0, questParcel(w, 'aino_glasses').uid)).toBe(true);
+    expect(w.state.bag).toEqual([{ playerId: 0, kind: 'jam', why: 'gift' }]);
+    expect(w.state.events.some((e) => e.type === 'gather' && e.kind === 'jam' && e.from === 'aino_baker')).toBe(true);
   });
 
   it('finishes a lost-address parcel: someone in town reads the riddle', async () => {

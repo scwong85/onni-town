@@ -71,7 +71,7 @@ describe('M5 day plans', () => {
     const townsfolk = planBoxes({ weather: 'clear', event: 'none' }).length; // their bodies are solid
     expect(townsfolk).toBeGreaterThan(10);
     expect(planBoxes({ weather: 'clear', event: 'market' })).toHaveLength(townsfolk + MARKET_STALLS.length);
-    expect(planBoxes({ weather: 'fog', event: 'bridge' })).toHaveLength(townsfolk + 2);
+    expect(planBoxes({ weather: 'fog', event: 'bridge' })).toHaveLength(townsfolk + 1); // M29: one hoarding on the Grand Bridge
     const gale = plan(1, 1, { weather: 'gale' });
     expect(Math.hypot(gale.wind.x, gale.wind.z)).toBeCloseTo(3.5);
     expect(plan(1, 1, { event: 'lanterns' }).goldenFraction).toBeCloseTo(plan(1, 1, { event: 'market' }).goldenFraction * 2);
@@ -170,9 +170,13 @@ describe('M5 weather, events and parcel traits in the sim', () => {
 
   it('market stalls and bridge barriers are solid', async () => {
     const w = await createWorld(1, 1, { plan: plan(1, 1, { event: 'bridge', weather: 'clear' }) });
-    await standOn(w, 42, -19);
-    run(w, 240, frame({ moveZ: -1 })); // walk north onto the east bridge
-    expect(w.state.players[0]!.pos.z).toBeGreaterThan(-23);
+    await standOn(w, -9.25, -19);
+    run(w, 300, frame({ moveZ: -1 })); // walk north over the Grand Bridge (M29: the hoarding stands mid-bridge)
+    expect(w.state.players[0]!.pos.z).toBeGreaterThan(-29);
+    // and a jump does not clear it
+    run(w, 30, frame({ moveZ: -1, buttons: Button.JUMP }));
+    run(w, 120, frame({ moveZ: -1 }));
+    expect(w.state.players[0]!.pos.z).toBeGreaterThan(-29);
   });
 
   it('seagulls carry off a parcel left lying around', async () => {

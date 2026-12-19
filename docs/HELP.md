@@ -53,6 +53,10 @@ The pillars:
 
 **On screen:** the *day clock* and the *Deliver to* card are at the top centre. The clock shows the part of the day (Morning, Midday, Afternoon, Golden hour), how many minutes are left and red marks for parcels with a due time. The card names who the parcel you follow is for, with an arrow and the distance; tap or click it (or press the follow key) to switch parcel.
 
+**Messages come in three sizes.** Small news (a friend made, coins, a pet's errand, new mail, a parcel handed to you) floats up over your courier and fades. Things to read (a sender's words, a favour, a warning) are a note at the top. Big moments (golden hour, a happening, where today's mail waits, a bottle's story) take the slot under the *Deliver to* card, one at a time.
+
+**A quieter screen while you walk:** coins, the day info, the wish chip and the Stamp bar fade while your courier moves and come back when you stop (coins stay bright while a chain runs). The controls line shows at the start of your first days and when you stand still. *Settings → Accessibility → Keep the HUD bright while walking* turns the fading off.
+
 **A single delivery**
 
 1. Pick up a parcel at the post office or at a sender's counter (walk up, press Interact).
@@ -671,7 +675,7 @@ Each evening you choose tomorrow from **two day cards**. A card sets weather, an
 | First snow | hard | snow | none | hill, oldtown | Snow on the Hill: slippery steps, warm thanks. |
 | Storm over the harbour | hard | gale | none | harbour, island | A gale off the sea. Tips ×1.3 for braving it. |
 | Gull season | hard | clear | gulls | harbour, island | Gulls take anything left lying around. |
-| Bridge works | hard | clear | bridge | oldtown, hill | The bridge is under repair: find another way up the Hill. |
+| Bridge works | hard | clear | bridge | oldtown, hill | The Grand Bridge is under repair: go round to Old Town, or throw over the hoarding. |
 | Kite Hill | hard | gale | kites | hill, cliffs | Midsummer kites over the Hill and the cliffs. The gale is up: throws ride it, letters blow off course, and warm air rises off the slopes. |
 | Ice Fair | hard | snow | ice_fair | harbour, oldtown | Midwinter on the frozen canal: skaters circle the ice, and dark patches of thin ice groan under anything heavy. |
 | Errands on the Hill | hard | clear | none | hill, cliffs | Half the mail is due soon after it arrives. |
@@ -792,13 +796,18 @@ You own pets and choose who comes along each morning. Wilma brings a pack of fou
 **The long bond.** A pet's bond has 10 levels (♥), each a little dearer, and it never resets. Each evening:
 - your pets **greet you at the door** the first time you open Home (a free cuddle, +1);
 - only the **first** Feed, Brush and Play of the evening count (a care you have given shows ✓);
-- each pet has a **wish** (💭 one of the three): granting it gives 2 more.
+- each pet has a **wish** (💭 one of the three): granting it gives 2 more;
+- once its wish is granted, the three cares shrink to one **🤗 Cuddle**.
+
+**Fetch wishes.** Each free-play day one of your pets wishes for a **thing from the day**: the cat smoked fish or wool, the corgi driftwood or berries, the pelican a shell or fish, the goat wild flowers or berries, the seal sea glass or a shell. The morning card says which and where it turns up; a wished find is always somewhere on that day, and a wished gift is what that day's gift-givers give. Pick it up and the top-left chip flashes; at home, press **Give** on that pet's card for 4 ♥ (it costs no evening point).
+
+**Favours give materials.** On free-play days, townsfolk's favours and gathering jobs also give 1–2 fitting things for the evening (Elsa honey, Juho and Bram smoked fish, Veikko driftwood, Aino a jar of jam, and so on).
 
 Levels bring things you can see: ♥1 walks a little faster (up to 15% at ♥5, no more after that), ♥3 a happy trick whenever you deliver, ♥5 a bandana in your colour, ♥6 sniffs out finds from further away and tells you, ♥8 a gold star on the collar, ♥10 best friends (a line in the Album's Couriers tab). The Pets tab shows what the next level brings.
 
 **Rounds keep their pace:** no finds, gifts or evenings in a round. A finished round sends 2–3 souvenir materials home (2 more for a win), shown on the round's end screen.
 
-**Working towards something.** On the Workbench or in the Kitchen, press 📌 on a card to pin it. On the next free-play days a chip at the top left shows what it still needs (your bag plus today's finds and gifts), and the finds it needs glow ✦ on the map. Crafting or cooking it unpins it.
+**Working towards something.** On the Workbench or in the Kitchen, press 📌 on a card to pin it (after a craft, the bench suggests the next piece to pin). On the next free-play days the chip at the top left shows what it still needs (your bag plus today's finds and gifts) and flashes when a find counts, and the finds it needs glow ✦ on the map. Crafting or cooking it unpins it. On a phone, tap the chip, or the 🗺 button by the settings gear, to open the map.
 
 **Gift-givers.** Each free-play morning names 2–3 of the day's recipients who are feeling generous; they have a 🎁 over their home on the map, and a 2-star delivery to them always brings a gift home.
 

@@ -20,7 +20,7 @@ export interface QuestStep {
   /** Talk to the giver again. */
   back?: boolean;
 }
-export interface QuestReward { coins: number; friendship: number; letter?: string; /** R2: Stamps this quest unlocks for good. */ stamps?: string[] }
+export interface QuestReward { coins: number; friendship: number; letter?: string; /** R2: Stamps this quest unlocks for good. */ stamps?: string[]; /** M28: materials for the evening at home (free play only). */ mats?: string[] }
 export interface QuestWhen { rank?: number; hearts?: number; after?: string; restored?: string; notWeather?: string[] }
 export interface QuestDef {
   id: string; giver: string; kind: QuestKind; title: string;

@@ -1,6 +1,6 @@
 import data from '../data/routines.json';
 import town from '../data/town.json';
-import { districtAt, type Level } from './level';
+import { BRIDGE_WORKS, districtAt, type Level } from './level';
 import { mulberry32 } from './rng';
 import { hashSeed } from './stamps';
 
@@ -65,7 +65,36 @@ export function planSchedule(c: ScheduleContext): Record<string, Stop[]> {
       if (stops.length && stops[stops.length - 1]!.at === d.at) stops.pop();
       stops.push({ at: d.at, haunt: d.haunt, doing: d.doing });
     }
-    out[id] = stops;
+    out[id] = c.event === 'bridge' ? offTheBridge(id, stops) : stops;
+  }
+  return out;
+}
+
+/** M29: a route that would cross the Bridge Works hoarding (with a body's width to spare). */
+const crossesWorks = (path: readonly (readonly number[])[]): boolean => {
+  for (let k = 1; k < path.length; k++) {
+    const [ax, az] = path[k - 1]!, [bx, bz] = path[k]!;
+    const n = Math.max(1, Math.ceil(Math.hypot(bx! - ax!, bz! - az!) / 0.25));
+    for (let s = 0; s <= n; s++) {
+      const x = ax! + (bx! - ax!) * (s / n), z = az! + (bz! - az!) * (s / n);
+      if (BRIDGE_WORKS.some((b) => Math.abs(x - b.x) < b.w / 2 + 0.4 && Math.abs(z - b.z) < 0.6)) return true;
+    }
+  }
+  return false;
+};
+
+/** On a Bridge Works day nobody walks through the hoarding: a stop whose way there crosses it is left out (they stay put). */
+function offTheBridge(id: string, stops: Stop[]): Stop[] {
+  const key = (h: string) => (h === 'home' ? `@${id}` : h);
+  const out: Stop[] = [];
+  for (const st of stops) {
+    const prev = out[out.length - 1];
+    if (prev) {
+      const a = key(prev.haunt), b = key(st.haunt);
+      const path = routes[`${a}>${b}`] ?? routes[`${b}>${a}`];
+      if (a !== b && path && crossesWorks(path)) continue;
+    }
+    out.push(st);
   }
   return out;
 }
