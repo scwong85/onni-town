@@ -864,6 +864,28 @@ body.touch #draft:has(.stamp.subclass) { top:calc(60px + var(--st)); align-items
 body.touch #draft:has(.stamp.subclass) .stamp:not(.subclass) { width:104px; font-size:11px; }
 body.touch #draft .stamp.subclass { width:calc((100vw - 148px - var(--sl) - var(--sr)) / 2); max-width:380px; font-size:11.5px; line-height:1.25; padding:6px 8px; max-height:calc(100vh - 70px - var(--st)); overflow-y:auto; }
 body.touch #draft .stamp.subclass .tags { display:block; }
+
+/* ---- M29 (less is more): three kinds of message. A whisper floats up over the courier and fades; a note is the toast;
+   a moment (golden hour, a happening, today's mail areas, a bottle's story) takes the one slot under the Deliver-to card,
+   one at a time, and the note steps down below it meanwhile. */
+#whispers { left:50%; top:34%; transform:translateX(-50%); z-index:12; pointer-events:none; display:flex; flex-direction:column; align-items:center; gap:2px; }
+#whispers .w { font-size:15px; font-weight:800; color:#fff; white-space:nowrap; text-shadow:0 1px 0 rgba(0,0,0,.45), 0 0 8px rgba(30,40,60,.6); animation:whisperUp 1.8s ease-out forwards; }
+#whispers .w .heart { color:#ff9db4; }
+@keyframes whisperUp { 0% { opacity:0; transform:translateY(10px); } 12% { opacity:1; transform:none; } 70% { opacity:1; transform:translateY(-8px); } 100% { opacity:0; transform:translateY(-24px); } }
+body.reduce-motion #whispers .w { animation-name:whisperFade; } @keyframes whisperFade { 0% { opacity:0; } 12%, 70% { opacity:1; } 100% { opacity:0; } }
+body.touch #whispers { top:30%; } body.touch #whispers .w { font-size:13px; }
+body:has(> .screen) #whispers { display:none; }
+#golden-banner, #happening, #mail-areas { top:132px; bottom:auto; left:50%; transform:translateX(-50%); max-width:min(480px,80vw); text-align:center; }
+body.has-bar #golden-banner, body.has-bar #happening, body.has-bar #mail-areas { top:176px; }
+body.moment-on #toast, body.round.moment-on #toast { top:206px; } body.has-bar.moment-on #toast { top:250px; }
+body.touch #golden-banner, body.touch #happening, body.touch #mail-areas { top:calc(98px + var(--st)); padding:5px 14px; font-size:13px; max-width:min(380px,50vw); }
+body.touch #happening { display:block !important; } body.touch #happening .muted { font-size:11px; }
+body:has(> .screen) #golden-banner, body:has(> .screen) #happening, body:has(> .screen) #mail-areas { visibility:hidden; }
+/* M29: the quiet HUD. While the courier moves, what does not change the next step fades; it comes back when they stop. */
+#purse, #day-info, #pin-chip, #stamps, #hint { transition:opacity .45s; }
+body.hud-quiet:not(.hud-always) #purse:not(.awake), body.hud-quiet:not(.hud-always) #day-info, body.hud-quiet:not(.hud-always) #pin-chip:not(.flash), body.hud-quiet:not(.hud-always) #stamps:not(.open) { opacity:.22; }
+#hint.quiet { opacity:0; }
+
 `;
 
 export function injectStyles(): void {

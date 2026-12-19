@@ -425,9 +425,9 @@ describe('M22 PR 3c: Bruno breaks through crates, stalls and barriers', () => {
     setCourier(w, 0, { courier: 'bruno', stamps: ['bruno_signature', ...stamps], skills: [], gear: [] });
     return w;
   }
-  /** Bruno barges south onto the east bridge from the far bank, at full charge from the start. */
+  /** Bruno barges south across the Grand Bridge from the Old Town bank, at full charge from the start (M29: the hoarding stands mid-bridge). */
   const barge = (w: World, seconds: number) => {
-    stand(w, 42, 0, -38.5, 0); wait(w, 0.3);
+    stand(w, -9.25, 0, -36.5, 0); wait(w, 0.3);
     const p = w.state.players[0]!;
     p.charge = 1; p.vel = { x: 0, y: 0, z: 5 };
     for (let i = 0; i < seconds * TICK_RATE; i++) tickAs(w, 0, { moveX: 0, moveZ: 1 });
@@ -436,26 +436,26 @@ describe('M22 PR 3c: Bruno breaks through crates, stalls and barriers', () => {
 
   it('the Bridge Works barrier stops everyone else; Bruno at full charge goes through, and it stands again after 20 s', async () => {
     const ids = breakables(levelFor({ ...fixedPlan(1, ['cake'], () => 0.5, 1), event: 'bridge' })).map((b) => b.breakable);
-    expect(ids).toEqual(expect.arrayContaining(['bridge:0', 'bridge:1', 'crates:16,-41.5', 'stall:-16,24']));
+    expect(ids).toEqual(expect.arrayContaining(['bridge:0', 'crates:16,-41.5', 'stall:-16,24']));
 
     const w0 = await bridgeDay([]);
-    stand(w0, 42, 0, -38.5, 0); wait(w0, 0.3);
-    for (let i = 0; i < 1.2 * TICK_RATE; i++) tickAs(w0, 0, { moveX: 0, moveZ: 1 }); // no full charge yet: blocked
-    expect(w0.state.players[0]!.pos.z).toBeLessThan(-35.4);
+    stand(w0, -9.25, 0, -36.5, 0); wait(w0, 0.3);
+    for (let i = 0; i < 1.6 * TICK_RATE; i++) tickAs(w0, 0, { moveX: 0, moveZ: 1 }); // no full charge yet: blocked
+    expect(w0.state.players[0]!.pos.z).toBeLessThan(-29.2);
     expect(w0.state.broken).toEqual({});
 
     const w = await bridgeDay([]);
     const p = barge(w, 1.5);
-    expect(w.state.broken['bridge:1']).toBeGreaterThan(w.state.tick);
-    expect(p.pos.z).toBeGreaterThan(-34);
+    expect(w.state.broken['bridge:0']).toBeGreaterThan(w.state.tick);
+    expect(p.pos.z).toBeGreaterThan(-28);
     expect(w.state.events.some((e) => e.type === 'smash')).toBe(true);
     wait(w, 21);
-    expect(w.state.broken['bridge:1']).toBeUndefined();
+    expect(w.state.broken['bridge:0']).toBeUndefined();
 
     const w2 = await bridgeDay(['clear_the_way']);
     barge(w2, 1.5);
     wait(w2, 21);
-    expect(w2.state.broken['bridge:1']).toBe(-1);
+    expect(w2.state.broken['bridge:0']).toBe(-1);
   });
 
   it('Wrecking Ball: a delivery soon after breaking through gives +2 Warmth', async () => {

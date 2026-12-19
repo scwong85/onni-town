@@ -379,7 +379,28 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
         for (const [x, z] of [[-20, -22.6], [20, -22.6], [0, -35.4]] as const) place('bunting', x, 3.2, z, 0, day);
       }
       if (plan.event === 'bridge') {
-        BRIDGE_WORKS.forEach((z, i) => { const o = place('barrier', 42, 0, z, 0, day); if (o) breakObjs.set(`bridge:${i}`, o); });
+        // M29: a hoarding across the Grand Bridge you can see from the harbour: striped boards, scaffold poles, a
+        // warning board on top and cones on both sides.
+        BRIDGE_WORKS.forEach((b, i) => {
+          const g = new THREE.Group();
+          g.position.set(b.x, 0, b.z);
+          const n = Math.round(b.w);
+          for (let k = 0; k < n; k++) part(g, B(b.w / n, 2.6, 0.16), k % 2 ? '#f4efe6' : '#d9506a', -b.w / 2 + (k + 0.5) * (b.w / n), 1.3, 0, false);
+          for (const sx of [-1, 1]) {
+            part(g, B(0.14, b.h + 0.6, 0.14), '#8a8f99', sx * (b.w / 2 - 0.1), (b.h + 0.6) / 2, 0.22);
+            part(g, B(0.14, b.h + 0.6, 0.14), '#8a8f99', sx * (b.w / 2 - 0.1), (b.h + 0.6) / 2, -0.22);
+            for (const sz of [-1, 1]) {
+              part(g, new THREE.ConeGeometry(0.22, 0.6, 10), '#f08a3c', sx * 2.2, 0.3, sz * 1.6);
+              part(g, new THREE.CylinderGeometry(0.2, 0.2, 0.08, 10), '#f4efe6', sx * 2.2, 0.38, sz * 1.6, false);
+            }
+          }
+          part(g, B(b.w, 0.14, 0.14), '#8a8f99', 0, b.h + 0.4, 0.22);
+          part(g, B(b.w, 0.14, 0.14), '#8a8f99', 0, b.h + 0.4, -0.22);
+          part(g, B(3.4, 0.9, 0.12), '#ffd34d', 0, b.h - 0.1, 0.12);
+          part(g, B(2.6, 0.18, 0.13), '#33415c', 0, b.h - 0.1, 0.12, false);
+          day.add(g);
+          breakObjs.set(`bridge:${i}`, g);
+        });
       }
       if (plan.event === 'lanterns') {
         // On land beside the paths: the far bank of the canal and the cliffs path (graphics PR 2: they stood on bridges and over the water).

@@ -106,6 +106,8 @@ export class Hud {
   /** Graphics PR 3: on a phone the book's chips stay folded behind this button during play. */
   private bookChip = div('book-chip');
   private toastEl = div('toast');
+  /** M29: small words that float up over the courier and fade (coins, friendship, routine news). */
+  private whispers = div('whispers');
   /** Play test: the district you walk into (fades after about a second) and, at a day's start, where its mail waits. */
   private placeBanner = div('district-banner');
   private mailAreas = div('mail-areas');
@@ -119,7 +121,6 @@ export class Hud {
   private purse = div('purse');
   /** M17b: happening banner, what is going on now, and the Snack pockets. */
   private happenBanner = div('happening');
-  private happenTimer = 0;
   private live = div('live');
   private pockets = div('pockets');
   private purseBase = 0;
@@ -138,8 +139,13 @@ export class Hud {
     return Math.round(r.from + (r.to - r.from) * (1 - (1 - k) ** 2));
   }
   private toastTimer = 0;
+  /** M29: where the courier was last frame, and when it last moved (for the quiet HUD and the controls line). */
+  private lastPos = { x: 0, z: 0 };
+  private lastPosAt = 0;
+  private movedAt = 0;
+  private lastTotal = -1;
+  private purseAwake = 0;
   private cache = new Map<string, string>();
-  private bannerTimer = 0;
 
   constructor() {
     this.clock.innerHTML = `<div class="ck-top"><span class="ck-ico">${icon('sun')}</span><b id="ck-name">Morning</b><span id="ck-left" class="muted"></span></div>
@@ -219,6 +225,40 @@ export class Hud {
     this.pumpNotes();
   }
 
+  /**
+   * M29 (less is more): a whisper, the quietest message. A short line floats up over the courier and fades by itself;
+   * it never queues and never covers anything for long. For routine news: friendship, coins, a pet's errand, new mail.
+   */
+  whisper(html: string, ms = 1800): void {
+    const w = document.createElement('span');
+    w.className = 'w';
+    w.innerHTML = html;
+    w.style.animationDuration = `${ms}ms`;
+    this.whispers.appendChild(w);
+    while (this.whispers.childElementCount > 3) this.whispers.firstElementChild!.remove();
+    window.setTimeout(() => w.remove(), ms);
+  }
+
+  /**
+   * M29: a moment, the loudest message: one centred banner in the slot under the clock (golden hour, a happening, where
+   * today's mail waits, a bottle's story). Only one shows at a time; the next waits for it.
+   */
+  private momentFree = 0;
+  private moment(el: HTMLElement, html: string | null, ms: number): void {
+    const now = performance.now();
+    const wait = Math.max(0, this.momentFree - now);
+    this.momentFree = now + wait + ms + 400;
+    window.setTimeout(() => {
+      if (html !== null) el.innerHTML = html;
+      el.classList.add('show');
+      document.body.classList.add('moment-on');
+      window.setTimeout(() => {
+        el.classList.remove('show');
+        if (performance.now() >= this.momentFree - 450) document.body.classList.remove('moment-on');
+      }, ms);
+    }, wait);
+  }
+
   /** The district banner and the day's mail areas (both fade by themselves). */
   private places(state: ViewState, p: { pos: { x: number; z: number } } | undefined, playing: boolean): void {
     const now = performance.now();
@@ -233,11 +273,11 @@ export class Hud {
       this.mailText = ds.length ? `<span class="ma-top">Today's mail waits in</span><b>${ds.map(districtTitle).join(' · ')}</b>` : '';
       this.mailUntil = 0;
     }
-    if (running && this.mailText) { this.mailAreas.innerHTML = this.mailText; this.mailUntil = now + 5000; this.mailText = ''; }
+    if (running && this.mailText) { this.moment(this.mailAreas, this.mailText, 5000); this.mailUntil = this.momentFree; this.mailText = ''; }
     const entered = running && p ? this.watch.step(districtAt(p.pos.x, p.pos.z), now) : null;
     if (entered) { this.placeBanner.textContent = districtTitle(entered); this.placeUntil = now + 1100; }
     this.placeBanner.classList.toggle('show', now < this.placeUntil);
-    this.mailAreas.classList.toggle('show', playing && now < this.mailUntil);
+    if (!playing || now > this.mailUntil) this.mailAreas.classList.remove('show');
   }
 
   private pumpNotes(): void {
@@ -266,83 +306,88 @@ export class Hud {
     // Shepherd (M22 play-test): Send picks the lead pet; say which.
     if (e.type === 'lead' && e.playerId === localId) {
       const pet = state.pets?.find((q) => q.owner === localId && q.slot === e.slot);
-      this.toast(`★ ${pet ? getPetDef(pet.kind).name : 'A new pet'} leads the herd`, 1600, 'normal', 'lead');
+      this.whisper(`★ ${pet ? getPetDef(pet.kind).name : 'A new pet'} leads the herd`);
     }
     // Dispatcher (M23c): a pet took a job from the board.
     if (e.type === 'dispatch' && e.playerId === localId) {
       const pet = state.pets?.find((q) => q.owner === localId && q.slot === e.slot);
-      this.toast(`🐾 ${pet ? getPetDef(pet.kind).name : 'A pet'} → ${getNpcDef(e.senderId).name}`, 1400, 'normal', 'lead');
+      this.whisper(`🐾 ${pet ? getPetDef(pet.kind).name : 'A pet'} → ${getNpcDef(e.senderId).name}`);
     }
     // Shepherd (M23c): a tap of Send changed the formation.
     if (e.type === 'formation' && e.playerId === localId) {
       const what = ['Line: the herd keeps up anywhere', 'Fan: the herd sweeps the street', 'Ring: a moving fence; what they carry keeps warm'][e.formation] ?? '';
-      this.toast(`Herd: ${what}`, 1600, 'normal', 'lead');
+      this.whisper(`Herd: ${what}`, 2200);
     }
     // Rush (M23b Ronja): a parcel stamped Express.
     if (e.type === 'express' && e.playerId === localId) {
       const q = state.parcels.find((x) => x.uid === e.parcelUid);
-      if (q) this.toast(`Express! ${getParcelDef(q.defId).name} → ${getNpcDef(q.recipientId).name}`, 1600, 'normal', 'express');
+      if (q) this.whisper(`Express! ${getParcelDef(q.defId).name} → ${getNpcDef(q.recipientId).name}`);
     }
     // Postbag (M23b Ronja): her Route.
     if (e.type === 'route' && e.playerId === localId) {
       const first = e.uids?.length ? state.parcels.find((x) => x.uid === e.uids![0]) : undefined;
-      this.toast(e.phase === 'marked' ? `Route of ${e.uids?.length ?? 0} marked${first ? `: first ${getNpcDef(first.recipientId).name}` : ''}` : e.phase === 'done' ? 'Route finished! +2 stars' : 'Route broken: out of order', 1800, 'normal', 'route');
+      this.whisper(e.phase === 'marked' ? `Route of ${e.uids?.length ?? 0} marked${first ? `: first ${getNpcDef(first.recipientId).name}` : ''}` : e.phase === 'done' ? 'Route finished! +2 ★' : 'Route broken: out of order', 2000);
     }
-    if (e.type === 'spray' && e.playerId === localId) this.toast('🌊 Spray! The sea air wets a fragile parcel in your hands: keep it in the satchel.', 2400);
-    if (e.type === 'jolt' && e.playerId === localId) this.toast('🪨 Bumpy cobbles! Running shakes a fragile parcel: walk.', 2200);
+    if (e.type === 'spray' && e.playerId === localId) this.whisper('🌊 Spray on a fragile parcel');
+    if (e.type === 'jolt' && e.playerId === localId) this.whisper('🪨 Bumpy cobbles shake a fragile parcel');
     else if (e.type === 'happening' && e.phase === 'warn') this.toast(`⛅ ${getHappening(e.id).warn ?? ''}`, 3600, 'critical');
     else if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
     else if (e.type === 'happening' && e.id === 'postbox' && e.playerId === localId) this.toast('📮 The lucky postbox! Your next Stamp offer is <b>all rares</b>.', 3200);
-    else if (e.type === 'happening' && e.id === 'gulls' && e.missed) this.toast('🐦 Too slow: the gull\'s parcel went back to its sender.', 2600);
-    else if (e.type === 'happening' && e.id === 'mailbag' && e.playerId === localId) this.toast('✉ All six letters! <span class="muted">+10 🪙</span>', 2400);
-    else if (e.type === 'coins' && e.playerId === localId && e.why === 'heist') this.toast(`🐦 Got it back from the gull! <span class="muted">+${e.coins} 🪙</span>`, 2400);
-    else if (e.type === 'coins' && e.playerId === localId && e.why === 'rescue') this.toast(`😤 A grumpy parcel, rescued! <span class="muted">+${e.coins} 🪙</span>`, 2400);
-    else if (e.type === 'coins' && e.playerId === localId && e.why === 'treasure') this.toast(`💰 Buried treasure! <span class="muted">+${e.coins} 🪙</span>`, 2600);
+    else if (e.type === 'happening' && e.id === 'gulls' && e.missed) this.whisper('🐦 The gull\'s parcel went home');
+    else if (e.type === 'happening' && e.id === 'mailbag' && e.playerId === localId) this.whisper('✉ All six letters! +10 🪙');
+    else if (e.type === 'coins' && e.playerId === localId && e.why === 'heist') this.whisper(`🐦 Got it back! +${e.coins} 🪙`);
+    else if (e.type === 'coins' && e.playerId === localId && e.why === 'rescue') this.whisper(`😤 Rescued! +${e.coins} 🪙`);
+    else if (e.type === 'coins' && e.playerId === localId && e.why === 'treasure') this.whisper(`💰 Buried treasure! +${e.coins} 🪙`, 2200);
     else if (e.type === 'gather' && e.playerId === localId) {
       const m = getMaterial(e.kind);
       // M28: what it is for tonight (a pet's wish, the pinned project), if anything.
       const why = this.gatherNote?.(e.kind) || 'for tonight';
-      if (m) this.toast(e.why === 'gift' ? `${m.icon} <b>${getNpcDef(e.from ?? '').name}</b> gave you ${m.name.toLowerCase()}! <span class="muted">${why}</span>` : `${m.icon} Found <b>${m.name.toLowerCase()}</b> <span class="muted">${why}</span>`, why === 'for tonight' ? 2200 : 3200);
+      // M29: a plain find is a whisper; one that counts for a wish or the pinned project is a note.
+      if (m && why === 'for tonight') this.whisper(e.why === 'gift' ? `${m.icon} ${getNpcDef(e.from ?? '').name} gave you ${m.name.toLowerCase()}` : `${m.icon} ${m.name}`);
+      else if (m) this.toast(e.why === 'gift' ? `${m.icon} <b>${getNpcDef(e.from ?? '').name}</b> gave you ${m.name.toLowerCase()}! <span class="muted">${why}</span>` : `${m.icon} Found <b>${m.name.toLowerCase()}</b> <span class="muted">${why}</span>`, 3200);
     }
-    else if (e.type === 'snack' && e.playerId === localId) { const d = getSnack(e.snack); if (d) this.toast(`${d.icon} <b>${d.name}</b> <span class="muted">${d.blurb}</span>`, 2400); }
+    else if (e.type === 'snack' && e.playerId === localId) { const d = getSnack(e.snack); if (d) this.whisper(`${d.icon} ${d.name}`); }
     else if (e.type === 'draft' && e.playerId === localId && e.offers.every((id) => getStampDef(id).rarity === 'rare')) this.toast('✨ A rare Stamp offer!', 2200);
     else if (e.type === 'delivered' && e.playerId === localId && state.plan?.parcels[e.record.parcelUid]?.surprise === 'bottle') {
       const story = BOTTLE_STORIES[state.plan.parcels[e.record.parcelUid]!.story ?? 0];
-      if (story) window.setTimeout(() => this.toast(`🍾 ${story}`, 5200), 1200);
+      if (story) window.setTimeout(() => this.moment(this.happenBanner, `<b>🍾 A message in a bottle</b><div class="muted">${story}</div>`, 6000), 900);
     }
     if (e.type === 'mail' && e.parcel.surprise === 'black') { this.toast(`⚫ A <b>black-seal</b> parcel, far from today's round! Due in ${e.parcel.dueIn ?? 40} s. <span class="muted">2+ stars: a pick of Keepsakes</span>`, 4000, 'critical'); return; }
     if (e.type === 'mail' && e.parcel.surprise === 'seal') { this.toast(`🏅 A <b>gold-seal</b> parcel! Due in a minute. <span class="muted">2+ stars: a rare Stamp offer</span>`, 3600, 'critical'); return; }
     const name = (uid: number) => { const p = state.parcels.find((q) => q.uid === uid); return p ? getParcelDef(p.defId).name : 'A parcel'; };
     if (e.type === 'shared') this.toast(`Team Stamp: <b>${getStampDef(e.stampId).name}</b> <span class="muted">${getStampDef(e.stampId).blurb}</span>`, 4000);
-    else if (e.type === 'stamp' && e.playerId === localId) this.toast(`Stamp: <b>${getStampDef(e.stampId).name}</b>`);
+    else if (e.type === 'stamp' && e.playerId === localId) this.whisper(`Stamp: ${getStampDef(e.stampId).name}`);
     else if (e.type === 'pickup' && e.from && e.playerId === localId && riddleFor(state, e.parcelUid)) {
       this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>: "It's for ${riddleFor(state, e.parcelUid)}." <span class="muted">Ask anyone who that is.</span>`, 4200);
     } else if (e.type === 'pickup' && e.from && e.playerId === localId) {
       const pr = state.parcels.find((q) => q.uid === e.parcelUid);
       const to = pr ? getNpcDef(pr.recipientId) : undefined;
-      if (e.inPerson === false) this.toast(`You take the <b>${name(e.parcelUid)}</b> ${getNpcDef(e.from).name} left out${to ? ` for <b>${to.name}</b>, ${to.title}` : ''}.`, 3600);
+      if (e.inPerson === false) this.whisper(`📦 ${name(e.parcelUid)}${to ? ` for ${to.name}` : ''}`);
       else {
         const note = pr ? getParcelDef(pr.defId).note : undefined;
-        this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>${to ? `: "${note ? `${note} ` : ''}It's for ${to.name}, ${to.title}."` : ''} <span class="muted">♥ friendship</span>`, note ? 4200 : 3600);
+        // M29: the Deliver-to card already says who it is for, so a plain hand-over is a whisper; a parcel with its
+        // own line (a sender's words) stays a note.
+        if (note) this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>${to ? `: "${note} It's for ${to.name}, ${to.title}."` : ''}`, 4200);
+        this.whisper(`📦 ${name(e.parcelUid)}${to ? ` for ${to.name}` : ''} <span class="heart">♥</span>`);
       }
-    } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.toast(`<b>${getNpcDef(e.bond.npcId).name}</b> liked that. <span class="muted">♥ friendship</span>`, 2600, 'low', 'friend');
-    else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.toast(`You chatted with <b>${getNpcDef(e.bond.npcId).name}</b>. <span class="muted">♥ friendship</span>`, 1800, 'low', 'friend'); else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`, 2600, 'critical');
-    else if (e.type === 'returned' && e.playerId === localId) this.toast(`The <b>${name(e.parcelUid)}</b> goes back to ${getNpcDef(e.to).name}. <span class="muted">Someone else can take it.</span>`, 2600);
+    } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.whisper(`♥ ${getNpcDef(e.bond.npcId).name} liked that`);
+    else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.whisper(`♥ You chatted with ${getNpcDef(e.bond.npcId).name}`); else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`, 2600, 'critical');
+    else if (e.type === 'returned' && e.playerId === localId) this.whisper(`↩ ${name(e.parcelUid)} back to ${getNpcDef(e.to).name}`);
     else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : e.at === 'island' ? '⛴️ Back on the Island, by the ferry stop.' : e.at === 'skerries' ? '⛴️ The Skerries. <span class="muted">Mind the spray.</span>' : e.at === 'fell' ? '🚡 Down in the lower street, by the lift.' : e.at === 'fell_high' ? '🚡 The high tea garden. <span class="muted">Mind the cold: hot mail cools fast.</span>' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
-    else if (e.type === 'shielded' && e.playerId === localId) this.toast('Butterfingers Insurance: no harm done!');
+    else if (e.type === 'shielded' && e.playerId === localId) this.whisper('Butterfingers Insurance: no harm done');
     else if (e.type === 'petSend' && e.playerId === localId) {
       const pet = state.pets?.find((x) => x.owner === localId && (x.slot ?? 0) === e.slot);
       const to = state.parcels.find((q) => q.uid === e.parcelUid);
-      this.toast(`🐾 Off goes your ${pet ? getPetDef(pet.kind).name.toLowerCase().replace('harbour ', '') : 'pet'} with the <b>${name(e.parcelUid)}</b>${to ? ` for ${getNpcDef(to.recipientId).name}` : ''}!`, 2200);
-    } else if (e.type === 'scatter' && e.playerId === localId) this.toast(`📦 Whoops! The stack went everywhere (${e.count} parcel${e.count === 1 ? '' : 's'}).`, 2400);
+      this.whisper(`🐾 Off goes your ${pet ? getPetDef(pet.kind).name.toLowerCase().replace('harbour ', '') : 'pet'}${to ? ` to ${getNpcDef(to.recipientId).name}` : ''}`);
+    } else if (e.type === 'scatter' && e.playerId === localId) this.whisper(`📦 Whoops! ${e.count} parcel${e.count === 1 ? '' : 's'} dropped`);
     else if (e.type === 'challenge' && e.playerId === localId) this.toast(e.done ? `⭐ <b>Challenge done!</b> <span class="muted">Pick one of your own Stamps</span>` : `The challenge parcel is delivered, but not the way it asked. <span class="muted">No challenge reward</span>`, 3200);
-    else if (e.type === 'petFetch' && (e.owner ?? 0) === localId) this.toast(`Your cat fetched the <b>${name(e.parcelUid)}</b>.`, 2600, 'low');
-    else if (e.type === 'petCatch' && e.owner === localId) this.toast(`Your pelican caught the <b>${name(e.parcelUid)}</b>!`, 1800, 'low');
+    else if (e.type === 'petFetch' && (e.owner ?? 0) === localId) this.whisper(`🐾 Your cat fetched the ${name(e.parcelUid)}`);
+    else if (e.type === 'petCatch' && e.owner === localId) this.whisper(`🐾 Your pelican caught the ${name(e.parcelUid)}`);
     else if (e.type === 'delivered') {
       if (e.record.tip > 0) this.popTip(e.record.tip);
       if (e.playerId === localId && e.record.late) this.toast('Late: one star off. <span class="muted">Watch the marks on the sun clock.</span>', 2600, 'critical');
-      else if (e.playerId === localId && e.record.urgentBonus) this.toast(`On time! <span class="muted">Tips ×2</span>`, 1800);
+      else if (e.playerId === localId && e.record.urgentBonus) this.whisper('On time! Tips ×2');
     } else if (e.type === 'quest' && e.playerId === localId) {
       const def = getQuestDef(e.progress.id);
       const step = def?.steps[e.progress.step];
@@ -354,34 +399,27 @@ export class Hud {
       else if (e.status === 'reveal') this.toast(`Now you know who it's for: <b>${getNpcDef(step?.carry?.to ?? def.giver).name}</b>.`, 3000);
       else if (e.status === 'progress' && step?.visit) {
         const n = bitCount(e.progress.got), all = step.visit.spots.length;
-        this.toast(`${n} of ${all} ${itemWord(step.visit.item, all)}`, 1600, 'low');
+        this.whisper(`${n} of ${all} ${itemWord(step.visit.item, all)}`);
       } else if (e.status === 'progress') this.toast(`<b>${def.title}</b>: <span class="muted">${step?.say ?? ''}</span>`, 3200);
     } else if (e.type === 'mail' && e.parcel.quest) {
       // A quest's parcel: the quest's own toast says what to do.
     } else if (e.type === 'mail') {
       const def = getParcelDef(e.parcel.defId), to = getNpcDef(e.parcel.recipientId);
-      const due = e.parcel.due !== undefined ? ' <span class="muted">(due soon)</span>' : '';
-      if (e.parcel.senderId === 'halla_post') this.toast(`Mail boat in: a <b>${def.name}</b> for ${to.name} at the post office${due}`, 2400, 'low', due ? undefined : 'mail');
-      else if (e.parcel.senderId) this.toast(`<b>${getNpcDef(e.parcel.senderId).name}</b> has a ${def.name} to send${due}`, 2400, 'low', due ? undefined : 'mail');
+      const due = e.parcel.due !== undefined ? ' ⏱' : '';
+      if (e.parcel.senderId === 'halla_post') this.whisper(`✉ Mail boat in: ${def.name} for ${to.name}${due}`);
+      else if (e.parcel.senderId) this.whisper(`✉ ${getNpcDef(e.parcel.senderId).name} has a ${def.name} to send${due}`);
     } else if (e.type === 'watched' && e.playerId === localId) this.toast(`<b>${getNpcDef(e.npcId).name}</b> whispers: "Not now, someone's watching!" Wait for a quiet moment.`, 3200);
   }
 
   /** A happening's banner (M17b): its name and what it means, for a few seconds. */
   showHappening(id: string): void {
     const h = getHappening(id);
-    // On a phone it goes through the ticker, at the front of the queue (graphics PR 3: the banner covered the middle).
-    if (isTouch()) { this.toast(`<b>${h.name}</b>: ${h.line}`, 3600, 'critical'); return; }
-    this.happenBanner.innerHTML = `<b>${h.name}</b><div class="muted">${h.line}</div>`;
-    this.happenBanner.classList.add('show');
-    window.clearTimeout(this.happenTimer);
-    this.happenTimer = window.setTimeout(() => this.happenBanner.classList.remove('show'), 4500);
+    // M29: a moment, in the slot under the clock (on a phone too: the slot no longer covers the middle).
+    this.moment(this.happenBanner, `<b>${h.name}</b><div class="muted">${h.line}</div>`, 4500);
   }
 
   showGoldenBanner(): void {
-    this.banner.textContent = 'Golden hour — tips double!';
-    this.banner.classList.add('show');
-    window.clearTimeout(this.bannerTimer);
-    this.bannerTimer = window.setTimeout(() => this.banner.classList.remove('show'), 4500);
+    this.moment(this.banner, 'Golden hour — tips double!', 4500);
   }
 
   update(state: ViewState, device: Device, localId = 0): void {
@@ -400,6 +438,19 @@ export class Hud {
     const p = state.players.find((q) => q.id === localId);
     const playing = state.day.phase === 'playing';
     this.places(state, p, playing);
+    // M29 (less is more): while the courier moves, the secondary HUD fades (CSS: body.hud-quiet), and the controls line
+    // shows only at the start of the first two days or after a few seconds standing still.
+    const nowQ = performance.now();
+    if (p && playing) {
+      const sp = Math.hypot(p.pos.x - this.lastPos.x, p.pos.z - this.lastPos.z) / Math.max(0.016, (nowQ - this.lastPosAt) / 1000);
+      if (sp > 1.2 && sp < 60) this.movedAt = nowQ; // faster than 60 m/s is a teleport or a bus ride
+      this.lastPos = { x: p.pos.x, z: p.pos.z };
+      this.lastPosAt = nowQ;
+    }
+    const moving = playing && nowQ - this.movedAt < 700;
+    document.body.classList.toggle('hud-quiet', moving);
+    const early = (state.plan?.dayNumber ?? 9) <= 2 && state.tick < 40 * TICK_RATE;
+    this.hint.classList.toggle('quiet', playing && nowQ - this.movedAt < 6000 && !early);
 
     // Purse (M12): saved Coins plus today's tips, and the chain you are on.
     const today = state.deliveries.reduce((a, d) => a + d.tip, 0) + state.quests.records.filter((r) => r.playerId === localId).reduce((a, r) => a + r.coins, 0);
@@ -436,6 +487,9 @@ export class Hud {
       this.roll = this.rollReady && total > shown && total - shown <= 2000 && playing ? { from: shown, to: total, t0: nowMs, ms: Math.min(1000, 35 * (total - shown)) } : { from: total, to: total, t0: nowMs, ms: 0 };
     }
     const shownCoins = this.rolled(nowMs);
+    // M29: the purse wakes up (stays bright while moving) when the coins change or a meter in it is running.
+    if (total !== this.lastTotal) { this.lastTotal = total; this.purseAwake = nowMs + 3000; }
+    this.purse.classList.toggle('awake', alive || Boolean(bargeHtml || strideHtml || swayHtml || runHtml) || nowMs < this.purseAwake);
     if (shownCoins !== this.lastShown) {
       if (this.rollReady && shownCoins > this.lastShown && nowMs - this.lastTick > 45) { coinTick(shownCoins); this.lastTick = nowMs; }
       this.lastShown = shownCoins;

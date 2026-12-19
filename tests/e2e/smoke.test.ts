@@ -923,7 +923,8 @@ describe('Play-test fixes: camera, townsfolk, senders', () => {
     expect(await page.textContent('#prompt')).toContain('for');
     await page.keyboard.press('KeyF');
     await page.waitForFunction((i) => (window as any).__onni.world.state.parcels[i].holder === 0, info.i, { timeout: 5000 });
-    await page.waitForFunction(() => /hands you the/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 5000 });
+    // M29: a plain hand-over is a whisper over the courier (a parcel with its own line is still a note).
+    await page.waitForFunction(() => /hands you the|📦/.test((document.querySelector('#toast')?.textContent ?? '') + (document.querySelector('#whispers')?.textContent ?? '')), undefined, { timeout: 5000 });
     expect(await page.evaluate((i) => (window as any).__onni.world.state.parcels[i].withSender, info.i)).toBe(false);
     await snap(page, '40-received');
     // Walk straight into the recipient: you stop at their body.
@@ -1005,7 +1006,7 @@ describe('M11 living town', () => {
     await page.keyboard.press('KeyF');
     await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
     expect(await page.textContent('#dialogue')).toContain('Bram');
-    await page.waitForFunction(() => /chatted with/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 3000 });
+    await page.waitForFunction(() => /chatted with/.test(document.querySelector('#whispers')?.textContent ?? ''), undefined, { timeout: 3000 });
     let picked = false;
     for (let i = 0; i < 6 && !picked; i++) {
       const text = (await page.textContent('#dialogue')) ?? '';
@@ -1059,7 +1060,7 @@ describe('M12 endless days and a purse', () => {
       st.tick = Math.round(0.2 * 900 * 60);
       for (const q of st.parcels) q.delivered = true;
     });
-    await page.waitForFunction(() => /Mail boat in|to send/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 15_000 });
+    await page.waitForFunction(() => /Mail boat in|to send/.test(document.querySelector('#whispers')?.textContent ?? ''), undefined, { timeout: 15_000 });
     await snap(page, '60-mail-toast');
     expect(await page.evaluate(() => (window as any).__onni.view().plan.parcels.length)).toBeGreaterThan(dawn);
     // The rope line into Old Town (rank 2) with its sign.
