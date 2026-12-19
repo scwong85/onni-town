@@ -191,24 +191,25 @@ describe('boost', () => {
 });
 
 describe('temperature and the canal', () => {
-  it('hot soup drifts to room temperature over its drift time; quality falls with it', async () => {
+  it('hot soup drifts to room temperature over its drift time; three stars while it steams, two once cold (M29)', async () => {
     const w = await two(['soup']);
     expect(parcel(w, 'soup').temperature).toBeCloseTo(1, 1);
     expect(temperatureQuality('soup', 1)).toBe(1);
-    expect(temperatureQuality('soup', 0.5)).toBeCloseTo(0.4);
+    expect(temperatureQuality('soup', 0.55)).toBe(1); // a puff left
+    expect(temperatureQuality('soup', 0.5)).toBeCloseTo(0.7);
     expect(temperatureQuality('cake', 0.5)).toBe(1);
     step(w, 60 * 52);
     expect(parcel(w, 'soup').temperature).toBeCloseTo(0.5, 5);
   });
 
-  it('cold soup after the drift time earns one star, not three', async () => {
+  it('cold soup after the drift time earns two stars, not three', async () => {
     const w = await two(['soup']);
     step(w, 60 * 52);
     near(w, 0, 'soup'); tap(w, 0, Button.INTERACT);
     const pip = level.npcs.find((n) => n.id === 'mrs_pip')!;
     stand(w, 0, pip.pos[0] + 1, pip.pos[2] + 1);
     tap(w, 0, Button.INTERACT);
-    expect(w.state.deliveries[0]!.stars).toBe(1);
+    expect(w.state.deliveries[0]!.stars).toBe(2);
   });
 
   it('falling into the canal respawns the courier and returns what they held', async () => {

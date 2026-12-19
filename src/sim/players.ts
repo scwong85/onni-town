@@ -46,6 +46,8 @@ export const FLOW_SLIDE = 1.5, FLOW_FLOOR = 0.5;
 export interface MoveMods {
   speedMul: number;
   noGlide: boolean;
+  /** M29 step 4: fragile mail in your care: no jump at all (and `noGlide`, no air jump or wall kick). */
+  noJump?: boolean;
   jumpSpeed: number;
   /** Two-person carry: never end the tick further than `max` metres (horizontal) from `pos`. */
   tether: { pos: Vec3; max: number } | null;
@@ -299,7 +301,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.coyote = p.grounded ? M.coyote : Math.max(0, p.coyote - dt);
 
   p.wallTime = Math.max(0, p.wallTime - dt);
-  if (p.jumpBuffer > 0 && p.coyote > 0) {
+  if (p.jumpBuffer > 0 && p.coyote > 0 && !mods.noJump) {
     p.vel.y = mods.jumpSpeed;
     p.jumpBuffer = 0;
     p.coyote = 0;

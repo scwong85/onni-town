@@ -1,5 +1,6 @@
 import { icon } from './icons';
 import { getNpcDef, getParcelDef } from '../sim/content';
+import { cracksOf, puffsOf } from '../sim/parcels';
 import { TICK_RATE } from '../sim/constants';
 import { dayFraction } from '../sim/day';
 import { level } from '../sim/level';
@@ -234,8 +235,9 @@ export class DeliveryList {
         // How much room is left: one pip per place to carry (filled = taken), then the nearest mail waiting.
         const hint = free > 0 && !near && !riddle
           ? `<span class="ob-room"><span class="pips">${'<i class="on"></i>'.repeat(Math.min(8, mine.length))}${'<i></i>'.repeat(Math.min(8, free))}</span>Room for ${free} more${spare ? ` · ${getParcelDef(spare.q.defId).name} ${Math.round(spare.dist)} m` : ''}</span>` : '';
+        const care = careLine(q, perks);
         const more = mine.length > 1 ? ` <span class="ob-more">+${mine.length - 1} more</span>` : '';
-        const html = `<span class="ob-ico">${ICON[where]}</span><span class="ob-main"><span class="ob-top">${riddle ? 'Find out who this is for' : 'Deliver to'}${more}</span><b class="ob-name">${riddle ? `<i>${riddle}</i>` : to.name}</b><span class="ob-sub">${sub}</span>${hint}</span>${riddle ? '' : `<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(dist) + ' m'}</b></span>`}`;
+        const html = `<span class="ob-ico">${ICON[where]}</span><span class="ob-main"><span class="ob-top">${riddle ? 'Find out who this is for' : 'Deliver to'}${more}</span><b class="ob-name">${riddle ? `<i>${riddle}</i>` : to.name}</b>${care}<span class="ob-sub">${sub}</span>${hint}</span>${riddle ? '' : `<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(dist) + ' m'}</b></span>`}`;
         this.setObjective(html, near, due !== undefined && due - f < 0.05);
       }
       if (strong) {
@@ -287,3 +289,25 @@ export class DeliveryList {
     this.setEdges(edge);
   }
 }
+
+/**
+ * M29 step 4: what the followed parcel asks of you, on the Deliver-to card: puffs of heat (or frost) left, cracks, and
+ * the verb it takes away (left out when a Stamp gives it back). Empty for plain mail.
+ */
+export function careLine(q: { defId: string; temperature: number; condition: number }, perks: { fragileAir: number; hotStash: number; coldDash: number }): string {
+  const traits = getParcelDef(q.defId).traits;
+  const bits: string[] = [];
+  const puffs = puffsOf(q.defId, q.temperature);
+  if (puffs >= 0) {
+    const hot = traits.includes('hot');
+    const icon = hot ? '♨' : '❄';
+    const rule = hot ? (perks.hotStash ? '' : ' · hands only') : (perks.coldDash ? '' : ' · no dash');
+    bits.push(`<span class="ob-puffs${puffs === 0 ? ' gone' : ''}" title="${puffs ? 'Three stars while it still ' + (hot ? 'steams' : 'frosts') : 'Gone ' + (hot ? 'cold' : 'warm') + ': two stars at best'}">${[0, 1, 2].map((i) => `<i class="${i < puffs ? 'on' : ''}">${icon}</i>`).join('')}</span>${puffs ? (hot ? 'Hot' : 'Cold') : hot ? 'Gone cold' : 'Gone warm'}${rule}`);
+  }
+  if (traits.includes('fragile')) {
+    const cracks = cracksOf(q.condition);
+    bits.push(`<span class="ob-cracks" title="One star less per crack; three and it breaks">${cracks ? '<i>⚡</i>'.repeat(Math.min(2, cracks)) : ''}</span>Fragile${cracks ? ` · ${cracks} crack${cracks > 1 ? 's' : ''}` : ''}${perks.fragileAir ? '' : ' · no jumping'}`);
+  }
+  return bits.length ? `<span class="ob-care">${bits.join('<span class="sep"> · </span>')}</span>` : '';
+}
+

@@ -257,7 +257,7 @@ describe('M5 weather, events and parcel traits in the sim', () => {
   it('the solo courier\'s seal pup follows and fetches a parcel thrown and left uncaught', async () => {
     const pl = plan(6, 1, { weather: 'clear', event: 'market' });
     expect(pl.pets).toEqual([{ owner: 0, kind: 'seal' }]);
-    pl.parcels[0] = { ...pl.parcels[0]!, defId: 'bread' };
+    pl.parcels[0] = { ...pl.parcels[0]!, defId: 'yarn' }; // not hot: hot mail is hands only (M29)
     const w = await createWorld(6, 1, { plan: pl, dayLength: 900 });
     expect(w.state.pets).toHaveLength(1);
     w.state.pets[0]!.kind = 'cat'; // since M13 only the cat fetches

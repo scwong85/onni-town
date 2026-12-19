@@ -643,7 +643,8 @@ export function dayOutcome(
     warmth: mine.reduce((a, d) => a + d.warmth, 0) + favours.reduce((a, f) => a + (f.warmth ?? 0), 0),
     coins: mine.reduce((a, d) => a + d.tip, 0) + skips + favours.reduce((a, f) => a + f.coins, 0),
     favours: favours.length,
-    broken: s.parcels.filter((q) => q.condition <= 0).length,
+    // M29 step 4: a broken parcel goes back to its sender mended, so the breaks are counted as they happen.
+    broken: s.events.filter((e) => e.type === 'broken').length + s.parcels.filter((q) => q.condition <= 0).length,
     threeStars: mine.filter((d) => d.stars === 3).length,
     deliveries: mine.length,
     tips: mine.reduce((a, d) => a + d.tip, 0),

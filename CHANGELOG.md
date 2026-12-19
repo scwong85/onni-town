@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-19 — M29 step 4: fragile, hot and cold as rules
+
+Both the designer and the tester ignored fragile and temperature as numbers, so each now takes one verb away while you carry it, like heavy's slow walk, pays more, and a Stamp gives the verb back (plan §11).
+- **Fragile:** in your hands, on the stack or in the satchel (not on a pet) there is no jump, double jump, wall kick or glide. Damage shows as **cracks** on the Deliver-to card (the old condition read in the star steps, so padding and shield keep their meaning). Three cracks **break** it: it goes back to its sender for a fresh one, no tip, and in a round a break still costs 1 Goodwill.
+- **Hot:** hands only: no satchel, stack, juggle or pet (Wilma's Send, Fetch!, Relay and the Dispatch board pass it by).
+- **Cold:** no gale dash.
+- **Stars:** three **puffs** (♨ or ❄) on the Deliver-to card replace the thermometer, and a wisp of steam (or frost) rises off the parcel itself until they are gone; three stars while a puff is left, two at best once gone. "Still warm!" needs two puffs.
+- **Care tip:** fragile, hot and cold pay ×1.5, once, as a "Handled with care" line; like heavy they no longer raise the round tier.
+- **Stamps that lift them** (same ids, no migration): Dry Bag and Featherfall (jump and glide with fragile mail), Hot Pocket (hot mail rides in the satchel, stack or with a pet), Ice Pack (dash with cold mail); their old effects stay.
+- A whisper says the rule when you press a blocked button ("Fragile: no jumping"); a break is a note.
+- Tests for each rule, the lifts, puffs and cracks, the care tip, the refused dash and the break; older tests moved off hot bread and coffee where they were only stand-ins.
+
 ## 2026-12-19 — M29 steps 1–3: less is more
 
 After an outside play test ("the screen is too full to understand"; hot/cold and the bridge event never noticed). Study and plan: `docs/plans/UX-less-is-more.md`.

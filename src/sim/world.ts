@@ -12,10 +12,10 @@ import {
 } from './quests';
 import { routineDefs, townsfolkAt, type NpcPose } from './routines';
 import type { Look } from './content';
-import { CARRY, isDuo, isThrowable, movementMods, tipDistanceOf, tipWeightOf } from './carry';
+import { CARRY, carryLocks, isDuo, isThrowable, movementMods, tipCareOf, tipDistanceOf, tipWeightOf } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
-  carryPoint, driftTemperature, findInteraction, haulsHeavy, heldParcel, isGoatLoad, isSmall, landingDamage, PARCEL, parcelsFromPlan, petTakes, resetParcel, REWARDS, rewardsFor, scoreDelivery,
+  carryPoint, driftTemperature, findInteraction, haulsHeavy, heldParcel, isGoatLoad, BROKEN_BELOW, isHot, isSmall, landingDamage, PARCEL, parcelsFromPlan, petTakes, puffsOf, resetParcel, REWARDS, rewardsFor, scoreDelivery,
   temperatureQuality, shortfallReasons, type ParcelState,
 } from './parcels';
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
@@ -53,7 +53,7 @@ export interface DeliveryRecord {
   /** How the tip was made up (M12): `tip` minus these is the base tip. */
   /** Why it was under three stars (F3 play test), in words. */
   why?: string[];
-  tipParts?: { golden: number; due: number; streak: number; far?: number; distance?: number; weight?: number; flourish?: number };
+  tipParts?: { golden: number; due: number; streak: number; far?: number; distance?: number; weight?: number; care?: number; flourish?: number };
   /** How far the parcel went, pickup to the recipient's home (metres, rounded). */
   trip?: number;
   /** Style lines earned (M16, ids from flourishes.json): each adds a share of the base tip. */
@@ -81,6 +81,8 @@ export type WorldEvent =
   | { tick: number; type: 'drop'; playerId: number; parcelUid: number }
   /** Given back to its sender (or the post office) by the courier who had it (play test after M15). */
   | { tick: number; type: 'returned'; playerId: number; parcelUid: number; to: string }
+  /** M29 step 4: three cracks: it went back to its sender for a fresh one (`playerId` -1: nobody had it). */
+  | { tick: number; type: 'broken'; playerId: number; parcelUid: number; to: string }
   | { tick: number; type: 'throw'; playerId: number; parcelUid: number }
   | { tick: number; type: 'catch'; playerId: number; parcelUid: number }
   | { tick: number; type: 'splash'; parcelUid: number }
@@ -95,6 +97,8 @@ export type WorldEvent =
   | { tick: number; type: 'gull'; parcelUid: number }
   | { tick: number; type: 'escape'; parcelUid: number }
   | { tick: number; type: 'jolt'; playerId: number; parcelUid: number }
+  /** M29 step 4: a verb the carried mail forbids was tried (the HUD whispers the rule). */
+  | { tick: number; type: 'blocked'; playerId: number; what: 'jump' | 'dash' | 'stash' }
   | { tick: number; type: 'spray'; playerId: number; parcelUid: number }
   | { tick: number; type: 'shielded'; playerId: number; parcelUid: number }
   | { tick: number; type: 'petFetch'; parcelUid: number; owner?: number }
@@ -645,6 +649,11 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // A brace (M23c Tower): he stands stock still for half a second.
     const stock = !locked && braced(s, p) && p.grounded;
     const ahead = { ...raw, moveX: Math.sin(p.facing), moveZ: Math.cos(p.facing) };
+    // M29 step 4: fragile mail takes the jump away, cold mail the dash; say so when the button is pressed.
+    if (!locked) {
+      if (mods.noJump && p.grounded && isDown(raw, Button.JUMP) && !p.jumpHeldPrev) s.events.push({ tick: s.tick, type: 'blocked', playerId: p.id, what: 'jump' });
+      if (!mods.dash && p.perks.canDash >= 1 && isDown(raw, Button.DASH) && !p.dashHeldPrev && carryLocks(s.parcels, p.id, p.perks).cold) s.events.push({ tick: s.tick, type: 'blocked', playerId: p.id, what: 'dash' });
+    }
     updatePlayer(p, locked ? emptyInput(s.tick) : stock ? { ...raw, moveX: 0, moveZ: 0, buttons: raw.buttons & ~Button.JUMP } : ramming ? ahead : raw, dt, world.bodies[i]!, mods);
     if (stock) { p.vel.x = 0; p.vel.z = 0; }
     if (ramming) {
@@ -860,6 +869,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // A12: a runaway stops running once anybody has it again.
     if (parcel.runTo && (parcel.holder !== null || parcel.holder2 !== null || parcel.pet || parcel.bag || (parcel.flying && parcel.thrownBy >= 0))) parcel.runTo = undefined;
     const holder = parcel.holder !== null ? s.players[parcel.holder] : parcel.holder2 !== null ? s.players[parcel.holder2] : parcel.bag ? s.players[parcel.petOf ?? -1] : undefined;
+    if (playing && parcel.condition < BROKEN_BELOW && !parcel.flying) { breakParcel(world, parcel, holder?.id ?? (parcel.pet ? parcel.petOf ?? -1 : parcel.thrownBy)); continue; }
     // A sudden downpour (M17b) cools hot parcels twice as fast.
     const rain = raining && getParcelDef(parcel.defId).traits.includes('hot') ? 2 : 1;
     // M25 A6: a heat wave warms cold parcels, a cold snap cools hot ones, faster.
@@ -1230,7 +1240,7 @@ export function courierOptsFor(
   return {
     ...(k.stack > 0 ? { stackRoom: Math.max(0, Math.round(k.stack) - stackedBy(s, id)) } : {}),
     ...(k.juggle ? { juggle: true } : {}), ...(k.duoSolo ? { duoSolo: true } : {}), ...(k.noCart ? { noCart: true } : {}), ...(k.noHeavy ? { noHeavy: true } : {}),
-    ...(k.airDrop ? { airDrop: true, airborne: !grounded } : {}),
+    ...(k.airDrop ? { airDrop: true, airborne: !grounded } : {}), ...(k.hotStash ? { hotStash: true } : {}),
   };
 }
 
@@ -1464,7 +1474,9 @@ function sendPet(s: WorldState, p: PlayerState): void {
     && s.parcels.some((x) => !x.delivered && x.pet && (x.petOf ?? 0) === p.id && (x.petSlot ?? 0) === pet.slot && !isGoatLoad(x.defId)));
   const held = loaded ? undefined : s.parcels.find((x) => !x.delivered && x.holder === p.id && x.holder2 === null && !x.cart && !x.stack);
   // Play test after M20: heavy and two-person parcels ride on the goat but can't be sent off alone; Wilma walks them over.
-  if (held && !isGoatLoad(held.defId) && petTakes(held.defId, true)) {
+  // M29 step 4: hot mail stays in the hands (Hot Pocket lets a pet take it).
+  if (held && isHot(held.defId) && !p.perks.hotStash) s.events.push({ tick: s.tick, type: 'blocked', playerId: p.id, what: 'stash' });
+  else if (held && !isGoatLoad(held.defId) && petTakes(held.defId, true)) {
     const pet = petFor(s, p.id, held.defId, p.perks.petCarry, p.perks.heavyHerd > 0);
     if (pet) {
       held.holder = null; held.withSender = false;
@@ -1555,8 +1567,13 @@ export function canGiveBack(
 function giveBack(world: World, p: PlayerState, uid: number): void {
   const s = world.state;
   if (!canGiveBack(s, p.id, uid)) return;
-  const parcel = s.parcels.find((x) => x.uid === uid)!;
-  const sender = s.plan.parcels[uid]?.senderId;
+  const to = sendBack(world, s.parcels.find((x) => x.uid === uid)!);
+  s.events.push({ tick: s.tick, type: 'returned', playerId: p.id, parcelUid: uid, to });
+}
+
+/** Back to the sender's counter (or the post office, when theirs is full or it had none): where it now waits. */
+function sendBack(world: World, parcel: ParcelState): string {
+  const sender = world.state.plan.parcels[parcel.uid]?.senderId;
   const to = sender && freeSlot(world, sender) ? sender : POST_OFFICE;
   const slot = freeSlot(world, to);
   resetParcel(parcel, 0);
@@ -1564,7 +1581,17 @@ function giveBack(world: World, p: PlayerState, uid: number): void {
   if (slot) parcel.pos = { x: slot[0], y: slot[1], z: slot[2] };
   // Back in the sender's hands; at the post office it just waits on the counter.
   parcel.withSender = to === sender && Boolean(slot);
-  s.events.push({ tick: s.tick, type: 'returned', playerId: p.id, parcelUid: uid, to });
+  return to;
+}
+
+/**
+ * M29 step 4: three cracks and it is broken. It is not handed over for nothing any more: it goes back to its sender,
+ * who packs a fresh one, for anyone to take again. No tip, and the walk back is the cost.
+ */
+function breakParcel(world: World, parcel: ParcelState, by: number): void {
+  const to = sendBack(world, parcel);
+  parcel.condition = 1;
+  world.state.events.push({ tick: world.state.tick, type: 'broken', playerId: by, parcelUid: parcel.uid, to });
 }
 
 /** Alive parcels (the kitten) wriggle free now and then and hop away. */
@@ -1837,7 +1864,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   const club = owner.perks.kennelClub && s.pets.filter((q) => q.owner === owner.id && isOut(q)).length >= KENNEL.clubOut ? KENNEL.clubPace : 1;
   // A pickup from the Dispatch board (M23c): to the sender, take one of their parcels, then on to its recipient.
   if (pet.errand === PICKUP) {
-    const q = pet.job ? s.parcels.find((x) => !x.delivered && x.withSender && x.holder === null && !x.pet && s.plan.parcels[x.uid]?.senderId === pet.job && petTakes(x.defId, Boolean(def.duo)) && !isGoatLoad(x.defId)) : undefined;
+    const q = pet.job ? s.parcels.find((x) => !x.delivered && x.withSender && x.holder === null && !x.pet && s.plan.parcels[x.uid]?.senderId === pet.job && petTakes(x.defId, Boolean(def.duo)) && !isGoatLoad(x.defId) && (owner.perks.hotStash || !isHot(x.defId))) : undefined;
     if (!q) { pet.errand = RETURNING; delete pet.job; return; }
     const at = now.posOf(pet.job!);
     const d = goAlong(world, pet, at, def.speed * bondMul(world.state, pet) * owner.perks.petSpeed * ERRAND_PACE * club, 0.6, dt);
@@ -1877,7 +1904,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     // Relay (M22 Wilma): on the way home it picks up a parcel waiting near its path and brings it to her.
     if (owner.perks.relay && carrying < cap) {
       const near = s.parcels.find((q) => !q.delivered && !q.flying && !q.pet && !q.bag && q.holder === null && q.holder2 === null && !q.cart &&
-        petTakes(q.defId, Boolean(def.duo)) && Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= owner.perks.relayReach);
+        petTakes(q.defId, Boolean(def.duo)) && (owner.perks.hotStash || !isHot(q.defId)) && Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= owner.perks.relayReach);
       if (near) {
         near.withSender = false; near.pet = true; near.petOf = owner.id; near.petSlot = pet.slot; near.groundTime = 0;
         s.events.push({ tick: s.tick, type: 'petCatch', parcelUid: near.uid, owner: owner.id });
@@ -1890,7 +1917,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   // Herding (M18 Wilma): loose parcels lying near her are fetched too, not only what was thrown.
   if ((def.fetch || owner.perks.herding) && pet.fetching < 0 && carrying < (def.fetch ? 1 : cap)) {
     const herd = owner.perks.herding >= 1;
-    const stray = s.parcels.find((q) => !q.delivered && !q.flying && !q.pet && !q.bag && q.holder === null && q.groundTime > 0.4 && !q.withSender &&
+    const stray = s.parcels.find((q) => !q.delivered && !q.flying && !q.pet && !q.bag && q.holder === null && q.groundTime > 0.4 && !q.withSender && (owner.perks.hotStash || !isHot(q.defId)) &&
       (q.thrownBy === owner.id || (herd && petTakes(q.defId, Boolean(def.duo)) && Math.hypot(q.pos.x - owner.pos.x, q.pos.z - owner.pos.z) < 8)) &&
       !s.pets.some((o) => o !== pet && o.fetching === q.uid) &&
       Math.hypot(q.pos.x - owner.pos.x, q.pos.z - owner.pos.z) < 25);
@@ -1899,7 +1926,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   // M22 Wilma, Fetch!: any of her pets catches what she throws to it, like the pelican, and sets off with it.
   // Shepherd's restriction (M23c): no Fetch!, only the pelican's own catch.
   if ((def.catches || (owner.perks.fetchThrow && !owner.perks.noFetch)) && carrying < cap) {
-    const ball = s.parcels.find((q) => q.flying && !q.delivered && q.thrownBy === owner.id && s.tick - q.thrownTick > TICK_RATE * 0.15 && (def.catches || petTakes(q.defId, Boolean(def.duo))) &&
+    const ball = s.parcels.find((q) => q.flying && !q.delivered && q.thrownBy === owner.id && s.tick - q.thrownTick > TICK_RATE * 0.15 && (owner.perks.hotStash || !isHot(q.defId)) && (def.catches || petTakes(q.defId, Boolean(def.duo))) &&
       Math.hypot(q.pos.x - pet.pos.x, q.pos.z - pet.pos.z) <= PET.catchReach * (1 + owner.perks.longLeash) && q.pos.y - pet.pos.y < PET.catchHeight && q.pos.y >= pet.pos.y - 0.2);
     if (ball) {
       ball.flying = false; ball.vel = { x: 0, y: 0, z: 0 }; ball.pet = true; ball.petOf = owner.id; ball.petSlot = pet.slot; ball.groundTime = 0;
@@ -2134,9 +2161,11 @@ export function flourishesFor(d: {
   traits: readonly string[]; temperatureQuality: number; condition: number; onTime: boolean; streak: number; far: boolean; golden: boolean;
   /** M18: a long Air Mail throw, and how it was handed over from afar. */
   longShot?: boolean; via?: DeliveryRecord['via'];
+  /** M29 step 4: puffs left (0–3); "Still warm!" needs two. Omitted: from the temperature quality. */
+  puffs?: number;
 }): string[] {
   const out: string[] = [];
-  if ((d.traits.includes('hot') || d.traits.includes('cold')) && d.temperatureQuality >= 0.9) out.push('warm');
+  if ((d.traits.includes('hot') || d.traits.includes('cold')) && (d.puffs !== undefined ? d.puffs >= 2 : d.temperatureQuality >= 0.9)) out.push('warm');
   if (d.traits.includes('fragile') && d.condition >= 0.999) out.push('perfect');
   if (d.onTime) out.push('early');
   if (d.streak >= 2) out.push('chain');
@@ -2278,13 +2307,15 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const home = world.level.npcs.find((q) => q.id === npcId)?.pos;
   const trip = home ? Math.hypot(home[0] - parcel.spawn.x, home[2] - parcel.spawn.z) : 0;
   const distanced = farred * tipDistanceOf(trip);
-  const base = distanced * tipWeightOf(def);
+  const weighed = distanced * tipWeightOf(def);
+  // M29 step 4: fragile, hot and cold mail pay for the care it takes.
+  const base = weighed * tipCareOf(def);
   const withGolden = base * (golden ? REWARDS.goldenTipMultiplier + k.goldenBonus : 1);
   const withDue = withGolden * (urgentBonus ? 2 : 1);
   const withStreak = withDue * chainMultiplier(streak) * (third && k.specialDelivery ? 2 : 1);
   if (grumpy && stars > 0) s.events.push({ tick: s.tick, type: 'coins', playerId: p.id, coins: GRUMPY.coins, why: 'rescue' });
   const flourishes = stars > 0 ? flourishesFor({
-    traits: def.traits, temperatureQuality: temperatureQuality(parcel.defId, parcel.temperature), condition: parcel.condition,
+    traits: def.traits, temperatureQuality: temperatureQuality(parcel.defId, parcel.temperature), puffs: puffsOf(parcel.defId, parcel.temperature), condition: parcel.condition,
     onTime: urgentBonus, streak, far: Boolean(s.plan.parcels[parcel.uid]?.far), golden, longShot, via,
   }) : [];
   // M25 temperature Stamps: a hot or cold parcel handed over still warm (a 'warm' flourish) pays and warms more.
@@ -2295,7 +2326,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
     golden: Math.round(withGolden) - Math.round(base), due: Math.round(withDue) - Math.round(withGolden), streak: Math.round(withStreak) - Math.round(withDue),
     ...(farred !== plain ? { far: Math.round(farred) - Math.round(plain) } : {}),
     ...(distanced !== farred ? { distance: Math.round(distanced) - Math.round(farred) } : {}),
-    ...(base !== distanced ? { weight: Math.round(base) - Math.round(distanced) } : {}),
+    ...(weighed !== distanced ? { weight: Math.round(weighed) - Math.round(distanced) } : {}),
+    ...(base !== weighed ? { care: Math.round(base) - Math.round(weighed) } : {}),
     ...(flourishTip ? { flourish: flourishTip } : {}),
   };
   // Round Warmth (M17): the day card, Early Bird's first half-minute, on-time mail, the satchel.

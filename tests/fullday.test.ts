@@ -27,8 +27,8 @@ describe('full 180 s test day', () => {
     expect(w.state.deliveries[0]!.golden).toBe(false);
     expect(w.state.day.phase).toBe('ended');
     expect(w.state.events.map((e) => e.type).filter((t) => !CHAT_EVENTS.includes(t))).toEqual(['pickup', 'delivered', 'goldenHour', 'sunset']);
-    // 15, plus the M16 "Not a scratch!" flourish on the cake (a tenth of 15, rounded).
-    expect(dayResults(w.state)).toEqual({ deliveredCount: 1, stars: 3, warmth: 3, tips: 13, lateMail: 0 });
+    // 12 for three stars, ×1.5 for the care a fragile cake takes (M29), plus the M16 "Not a scratch!" flourish (a tenth, rounded).
+    expect(dayResults(w.state)).toEqual({ deliveredCount: 1, stars: 3, warmth: 3, tips: 20, lateMail: 0 });
   }, 60_000);
 
   it('same seed gives an identical day', async () => {

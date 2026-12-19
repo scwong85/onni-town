@@ -47,6 +47,7 @@ export class Handoff {
     const lines: [string, string, number][] = [
       ...(r.tipParts?.distance ? [['haul', 'Long haul', r.tipParts.distance] as [string, string, number]] : []),
       ...(r.tipParts?.weight ? [['heavy', 'Heavy', r.tipParts.weight] as [string, string, number]] : []),
+      ...(r.tipParts?.care ? [['care', 'Handled with care', r.tipParts.care] as [string, string, number]] : []),
       ...flourishes.map((id) => [id, flourishText(id, r), each] as [string, string, number]),
     ];
     const stars = r.stars > 0 ? `<div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(Math.max(0, 3 - r.stars))}</div>` : '';

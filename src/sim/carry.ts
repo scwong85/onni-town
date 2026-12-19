@@ -19,6 +19,11 @@ export function tipWeightOf(def: { size: string; traits: readonly string[]; heft
   return TIP_WEIGHT.small;
 }
 
+/** M29 step 4: mail that takes a verb away (fragile, hot, cold) pays for the care, once, like heavy's weight. */
+export const TIP_CARE = 1.5;
+export const CARE_TRAITS: readonly string[] = ['fragile', 'hot', 'cold'];
+export const tipCareOf = (def: { traits: readonly string[] }): number => def.traits.some((t) => CARE_TRAITS.includes(t)) ? TIP_CARE : 1;
+
 /** Tips by how far a parcel goes (tips plan §2.1): ×1 up to `free` metres, then +1% a metre, up to ×`max`. */
 export const TIP_DISTANCE = { free: 20, perMetre: 0.01, max: 2 } as const;
 export const tipDistanceOf = (metres: number): number => Math.min(TIP_DISTANCE.max, 1 + Math.max(0, metres - TIP_DISTANCE.free) * TIP_DISTANCE.perMetre);
@@ -40,7 +45,7 @@ export const CARRY = {
 } as const;
 
 export interface ModPlayer { id: number; pos: Vec3; boosting: boolean }
-export interface ModParcel { defId: string; holder: number | null; holder2: number | null; delivered: boolean; cart?: boolean; bag?: boolean; petOf?: number }
+export interface ModParcel { defId: string; holder: number | null; holder2: number | null; delivered: boolean; cart?: boolean; bag?: boolean; pet?: boolean; petOf?: number }
 /** Level features that change movement. */
 export interface MoveFeatures {
   springboards: readonly (readonly number[])[]; gusts?: readonly Zone[];
@@ -67,6 +72,17 @@ export const isDuo = (defId: string): boolean => getParcelDef(defId).size === 'd
 export const isHeavy = (defId: string): boolean => getParcelDef(defId).traits.includes('heavy') || isDuo(defId);
 /** Small and medium, non-heavy parcels can be thrown. */
 export const isThrowable = (defId: string): boolean => !isHeavy(defId);
+
+/**
+ * M29 step 4: what the mail a courier carries themselves takes away: in the hands, on the stack or juggle, in the
+ * satchel (a pet's pack and the hand cart don't count). Fragile: no jump or glide (Dry Bag, Featherfall). Cold: no
+ * dash (Ice Pack). Hot: hands only, which `interactionFor` keeps (Hot Pocket).
+ */
+export const carriesTrait = (parcels: readonly ModParcel[], id: number, trait: 'fragile' | 'hot' | 'cold'): boolean =>
+  parcels.some((q) => !q.delivered && !q.pet && !q.cart && (q.holder === id || q.holder2 === id || (q.bag === true && q.petOf === id)) && getParcelDef(q.defId).traits.includes(trait));
+export function carryLocks(parcels: readonly ModParcel[], id: number, perks: Pick<Perks, 'fragileAir' | 'coldDash'>): { fragile: boolean; cold: boolean } {
+  return { fragile: !perks.fragileAir && carriesTrait(parcels, id, 'fragile'), cold: !perks.coldDash && carriesTrait(parcels, id, 'cold') };
+}
 
 /** The parcel this player holds (either end of a two-person parcel). */
 export const heldBy = <P extends { holder: number | null; holder2: number | null; delivered: boolean }>(parcels: readonly P[], id: number): P | undefined =>
@@ -126,12 +142,15 @@ export function movementMods(
   // M24 Lantern Market: the strings over the square and the street catch a glider (Soar over the roofs still flies).
   const soaring = perks.soar >= 1 && perks.canGlide >= 1 && overRoof(self.pos, feats);
   if (!soaring && (env.noGlideZones ?? []).some((z) => inZone(z, self.pos))) noGlide = true;
+  const locks = carryLocks(parcels, self.id, perks);
+  if (locks.fragile) noGlide = true;
   const mods: MoveMods = {
     ...NO_MODS, speedMul, noGlide, jumpSpeed: cart ? 0 : jumpSpeed * perks.jump, tether,
     glideSpeed: MOVEMENT.glideSpeed * perks.glideSpeed, glideFall: MOVEMENT.glideFall * perks.glideFall,
     grip: thin ? Math.min(env.grip, THIN_ICE.grip) : snow && !env.snow ? 1 : env.grip, wind: env.wind,
     sledSpeed: perks.canSled >= 1 && !heavy ? (snow || perks.sledAnywhere >= 1 ? SLED.snowSpeed : SLED.speed) : 0,
-    airJump: perks.canAirJump >= 1 && !heavy, wallKick: perks.canWallKick >= 1 && !heavy, dash: perks.canDash >= 1 && !heavy,
+    airJump: perks.canAirJump >= 1 && !heavy && !locks.fragile, wallKick: perks.canWallKick >= 1 && !heavy && !locks.fragile, dash: perks.canDash >= 1 && !heavy && !locks.cold,
+    ...(locks.fragile ? { noJump: true } : {}),
     gustLift: gust ? DASH.gustLift : updraft ? UPDRAFT_LIFT : 0,
     airJumps: Math.max(1, Math.round(perks.airJumps)), dashMul: perks.dashMul, tailspin: perks.tailspin >= 1,
     strideFill: perks.stride >= 1 ? perks.strideFill : 0, strideMax: perks.strideMax, strideWalk: perks.strideWalk,

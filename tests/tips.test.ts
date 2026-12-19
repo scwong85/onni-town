@@ -29,8 +29,11 @@ describe('tips: distance and weight', () => {
   it('heavy still picks the day\'s mail by its tier, but no longer raises the tier its tip pays at', () => {
     expect(tierOf(['heavy'], false, false)).toBe(2);
     expect(tipTierOf(2, ['heavy'], false, false)).toBe(1);
-    expect(tipTierOf(3, ['heavy', 'fragile'], false, false)).toBe(2);
-    expect(tipTierOf(2, ['fragile'], false, false)).toBe(2);
+    // M29: fragile, hot and cold pay their own care tip, so they no longer raise it either.
+    expect(tipTierOf(3, ['heavy', 'fragile'], false, false)).toBe(1);
+    expect(tipTierOf(2, ['fragile'], false, false)).toBe(1);
+    expect(tipTierOf(2, ['hot'], false, false)).toBe(1);
+    expect(tipTierOf(3, ['cold', 'urgent'], false, false)).toBe(2);
     // A tier raised by something else (a treasure map's tier 4) keeps the rest of its steps.
     expect(tipTierOf(4, ['heavy'], false, false)).toBe(3);
   });
@@ -64,7 +67,7 @@ describe('tips: distance and weight', () => {
   });
 
   it('a heavy parcel tips more than a small one over the same trip', async () => {
-    const small = (await deliverFrom(10)).state.deliveries[0]!;
+    const small = (await deliverFrom(10, 'yarn')).state.deliveries[0]!;
     const heavy = (await deliverFrom(10, 'toolbox')).state.deliveries[0]!;
     expect(heavy.tipParts?.weight).toBeGreaterThan(0);
     expect(heavy.tip).toBeGreaterThan(small.tip);

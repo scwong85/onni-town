@@ -33,30 +33,30 @@ const petOf = (w: World, id: string) => w.state.pets.find((q) => (q.slot ?? 0) =
 
 describe('play-test fixes after M15', () => {
   it('carrying something heavy, a pet still takes a light parcel', async () => {
-    const w = await dayWith(['giant_spoon', 'bread'], ['corgi']);
+    const w = await dayWith(['giant_spoon', 'chisel'], ['corgi']);
     take(w, 'giant_spoon');
     expect(parcel(w, 'giant_spoon').holder).toBe(0);
-    expect(take(w, 'bread')?.kind).toBe('petPickup');
-    expect(parcel(w, 'bread')).toMatchObject({ pet: true, petOf: 0 });
+    expect(take(w, 'chisel')?.kind).toBe('petPickup');
+    expect(parcel(w, 'chisel')).toMatchObject({ pet: true, petOf: 0 });
     expect(parcel(w, 'giant_spoon').holder).toBe(0); // still in hand
   });
 
   it('the goat takes the heavy and two-person parcels, the corgi the light ones', async () => {
-    const w = await dayWith(['yarn', 'left_shoes', 'bread', 'sofa'], ['corgi', 'goat']);
+    const w = await dayWith(['yarn', 'left_shoes', 'chisel', 'sofa'], ['corgi', 'goat']);
     take(w, 'yarn');
     expect(take(w, 'left_shoes')?.kind).toBe('petPickup');
     expect(petOf(w, 'left_shoes')).toBe('goat');
-    expect(take(w, 'bread')?.kind).toBe('petPickup');
-    expect(petOf(w, 'bread')).toBe('corgi');
+    expect(take(w, 'chisel')?.kind).toBe('petPickup');
+    expect(petOf(w, 'chisel')).toBe('corgi');
     // With empty hands, the goat can still pull the sofa when it has room; here it is full, so no.
-    const w2 = await dayWith(['sofa', 'bread'], ['corgi', 'goat']);
+    const w2 = await dayWith(['sofa', 'chisel'], ['corgi', 'goat']);
     expect(take(w2, 'sofa')?.kind).toBe('petPickup');
     expect(petOf(w2, 'sofa')).toBe('goat');
   });
 
   it('Drop with empty hands sets down what the pets carry, last first', async () => {
-    const w = await dayWith(['yarn', 'bread', 'coffee'], ['corgi']);
-    take(w, 'yarn'); take(w, 'bread'); take(w, 'coffee');
+    const w = await dayWith(['yarn', 'chisel', 'tackle_box'], ['corgi']);
+    take(w, 'yarn'); take(w, 'chisel'); take(w, 'tackle_box');
     press(w, Button.DROP); // the yarn, from the hands
     expect(parcel(w, 'yarn').holder).toBeNull();
     const first = nextKept(w.state, 0)!;

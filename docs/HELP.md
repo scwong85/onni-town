@@ -105,9 +105,9 @@ A round is **5 days of 300 seconds** each.
 
 | Trait | What it means |
 |---|---|
-| Fragile | Takes damage when dropped, thrown hard or bumped. A broken parcel costs 1 Goodwill. |
+| Fragile | While you carry it (hands, stack, satchel; not a pet) you can't jump or glide. Drops, hard throws and bumps crack it: one star less per crack, shown on the Deliver-to card. Three cracks break it, and it goes back to its sender for a fresh one, with no tip (in a round, a break costs 1 Goodwill). Pays ×1.5 for the care. Dry Bag or Featherfall let you jump and glide again. |
 | Heavy | Slows you; cannot be thrown far. Bruno ignores the slowdown. |
-| Hot / Cold | Its temperature drifts toward the air's. Deliver while warm or cold for the *Still warm!* bonus. Thermos Lining helps. |
+| Hot / Cold | Its temperature drifts toward the air's, shown as three puffs (♨ or ❄) on the Deliver-to card. Three stars while a puff is left, two at best once gone; two puffs or more earn *Still warm!*. Hot mail is hands only (no satchel, stack or pet; Hot Pocket lifts it). Cold mail stops your dash (Ice Pack lifts it). Both pay ×1.5 for the care. Drift Stamps such as Thermos Lining buy time. |
 | Urgent | Has a due time on the sun clock. Early delivery earns a bonus; late costs. |
 | Secret | Its recipient is a riddle until someone tells you. |
 | Alive | Wriggles free now and then. |
@@ -315,15 +315,15 @@ Any courier can take these.
 | Brazier Warm | common | temperature | The deep cold of Chinatown only half-chills your parcels. | role: safety; locked: finish Mei's story in Chinatown |
 | Cloud Steps | common | carry, movement | Heavy and two-person parcels slow you 20% less, and you walk 4% faster. | role: utility; locked: finish Mei's story in Chinatown |
 | Doorstep Manner | common | social | Hand over from a little further away (+40%). | role: utility |
-| Dry Bag | common | carry | Fragile mail in your hands takes 40% less damage, spray included. | role: safety; locked: finish Ilse's story on the Skerries |
+| Dry Bag | common | carry | You can jump and glide with fragile mail, and it takes 40% less damage, spray included. | role: safety; locked: finish Ilse's story on the Skerries |
 | Early Bird | common | social | Deliveries in the first 30 s of the day give double Warmth. | role: scaler |
 | Errand Runner | common | social | +4 Warmth for each favour you finish, and favours come more often. | role: multiplier |
 | Ferry Fare | common | social | Every delivery tips 1 coin more. | role: scaler; locked: finish Ilse's story on the Skerries |
 | Fine Print | common | temperature | Parcels with a due time give +1 Warmth when on time. | role: multiplier |
 | Good Neighbour | common | social | +15 coins for each favour you finish on a round day. | role: scaler |
 | Gossip | common | social | Everyone waiting for mail today shows a tag, near or far. | role: utility |
-| Hot Pocket | common | temperature | Warm hot or cold mail tips 25% more. | role: scaler |
-| Ice Pack | common | temperature | Hot and cold parcels drift 25% slower. | role: safety |
+| Hot Pocket | common | temperature | Hot mail rides in the satchel, on a stack or with a pet, and still-warm mail tips 25% more. | role: scaler |
+| Ice Pack | common | temperature | You can dash with cold mail, and hot and cold parcels keep their temperature 25% longer. | role: safety |
 | Lucky Penny | common | social | +1 coin on every delivery. | role: scaler |
 | Overarm | common | throw | Throw 20% further. | role: utility |
 | Quick Step | common | movement | Walk 12% faster. | role: utility |
@@ -488,7 +488,7 @@ Any courier can take these.
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
 | Cornering | common | movement | A hard turn only drops your momentum to three quarters. | role: utility; Sprinter style; works with stride |
-| Featherfall | common | movement, carry | Hard landings never damage what you carry. | role: safety; Sky Courier style |
+| Featherfall | common | movement, carry | You can jump and glide with fragile mail, and hard landings never crack it. | role: safety; Sky Courier style |
 | Flight Plan | common | social | The chain timer is 10 s longer. | role: engine; Sky Courier style |
 | High Dive | common | movement, social | A drop-off from 4 m or more above gets +1 star. | role: multiplier; Sky Courier style; works with airDrop |
 | Hurdler | common | movement | Bumping into things or slowing down doesn't empty your momentum: only a stop or a hard turn does. | role: utility; Sprinter style; works with stride |

@@ -127,7 +127,8 @@ export class PacedBot {
     // The kick-sled, at about 85% of its top speed (pushing off, corners).
     const sled = mods.sledSpeed * 0.85;
     // The dash and the double jump cut corners and climbs: a little quicker over a day.
-    const agile = (mods.dash ? 1.08 : 1) * (mods.airJump ? 1.05 : 1);
+    // M29 step 4: fragile mail takes the jump away too (no hops over fences and kerbs, no glide down).
+    const agile = (mods.dash ? 1.08 : 1) * (mods.airJump ? 1.05 : 1) * (mods.noJump ? 0.94 : 1);
     return Math.max(0.5, Math.max(walk, sled) * agile);
   }
 

@@ -100,7 +100,6 @@ export class Hud {
   private banner = div('golden-banner');
   private hint = div('hint');
   private charge = div('charge');
-  private thermo = div('thermo');
   private draft = div('draft');
   private stampBar = div('stamps');
   /** Graphics PR 3: on a phone the book's chips stay folded behind this button during play. */
@@ -140,6 +139,8 @@ export class Hud {
   }
   private toastTimer = 0;
   /** M29: where the courier was last frame, and when it last moved (for the quiet HUD and the controls line). */
+  /** M29 step 4: when each blocked-verb whisper may show again. */
+  private blockedAt: Record<string, number> = {};
   private lastPos = { x: 0, z: 0 };
   private lastPosAt = 0;
   private movedAt = 0;
@@ -330,6 +331,11 @@ export class Hud {
     }
     if (e.type === 'spray' && e.playerId === localId) this.whisper('🌊 Spray on a fragile parcel');
     if (e.type === 'jolt' && e.playerId === localId) this.whisper('🪨 Bumpy cobbles shake a fragile parcel');
+    // M29 step 4: the rule a carried parcel sets, said once when it bites (not again for a few seconds).
+    if (e.type === 'blocked' && e.playerId === localId && performance.now() > (this.blockedAt[e.what] ?? 0)) {
+      this.blockedAt[e.what] = performance.now() + 4000;
+      this.whisper(e.what === 'jump' ? '🥚 Fragile: no jumping' : e.what === 'dash' ? '❄ Cold: no dashing' : '♨ Hot: hands only', 2200);
+    }
     else if (e.type === 'happening' && e.phase === 'warn') this.toast(`⛅ ${getHappening(e.id).warn ?? ''}`, 3600, 'critical');
     else if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
     else if (e.type === 'happening' && e.id === 'postbox' && e.playerId === localId) this.toast('📮 The lucky postbox! Your next Stamp offer is <b>all rares</b>.', 3200);
@@ -355,6 +361,7 @@ export class Hud {
     if (e.type === 'mail' && e.parcel.surprise === 'black') { this.toast(`⚫ A <b>black-seal</b> parcel, far from today's round! Due in ${e.parcel.dueIn ?? 40} s. <span class="muted">2+ stars: a pick of Keepsakes</span>`, 4000, 'critical'); return; }
     if (e.type === 'mail' && e.parcel.surprise === 'seal') { this.toast(`🏅 A <b>gold-seal</b> parcel! Due in a minute. <span class="muted">2+ stars: a rare Stamp offer</span>`, 3600, 'critical'); return; }
     const name = (uid: number) => { const p = state.parcels.find((q) => q.uid === uid); return p ? getParcelDef(p.defId).name : 'A parcel'; };
+    if (e.type === 'broken' && (e.playerId === localId || e.playerId < 0)) this.toast(`💔 ${name(e.parcelUid)} broke. Back to ${getNpcDef(e.to).name} for a fresh one`);
     if (e.type === 'shared') this.toast(`Team Stamp: <b>${getStampDef(e.stampId).name}</b> <span class="muted">${getStampDef(e.stampId).blurb}</span>`, 4000);
     else if (e.type === 'stamp' && e.playerId === localId) this.whisper(`Stamp: ${getStampDef(e.stampId).name}`);
     else if (e.type === 'pickup' && e.from && e.playerId === localId && riddleFor(state, e.parcelUid)) {
@@ -788,7 +795,7 @@ export class Hud {
     this.set(this.prompt, 'prompt', html);
     this.prompt.style.display = html ? 'block' : 'none';
 
-    // Throw charge and temperature
+    // Throw charge (M29: the thermometer is gone; puffs show on the Deliver-to card)
     const charge = playing && p ? p.throwCharge : 0;
     this.charge.style.display = charge > 0 ? 'block' : 'none';
     this.charge.innerHTML = `<i style="width:${Math.round(charge * 100)}%"></i>`;
@@ -797,11 +804,5 @@ export class Hud {
     // In the Zone (Sharpshooter's rank III): the next throw is a Perfect, so the meter glows from the start.
     const zone = Boolean(p?.inZone);
     this.charge.classList.toggle('perfect', zone || Boolean(p && (p.aimStart ?? -1) >= 0 && charge >= AIM.perfect));
-    const hot = held && getParcelDef(held.defId).traits.includes('hot'), cold = held && getParcelDef(held.defId).traits.includes('cold');
-    if (held && (hot || cold)) {
-      const q = Math.max(0, Math.min(1, hot ? (held.temperature - 0.5) * 2 : (0.5 - held.temperature) * 2));
-      this.thermo.style.display = 'block';
-      this.thermo.innerHTML = `${hot ? 'Hot' : 'Cold'} <span class="bar"><i style="width:${Math.round(q * 100)}%"></i></span>`;
-    } else this.thermo.style.display = 'none';
   }
 }

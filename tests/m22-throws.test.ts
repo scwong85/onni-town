@@ -45,6 +45,8 @@ const parcelOf = (w: World, test: (defId: string) => boolean) => {
   return q;
 };
 const light = (id: string) => { const d = getParcelDef(id); return d.size === 'small' && !d.traits.includes('heavy') && !d.traits.includes('fragile'); };
+/** For a pet: light and not hot (hot mail is hands only, M29). */
+const petLight = (id: string) => light(id) && !getParcelDef(id).traits.includes('hot');
 const heavy = (id: string) => { const d = getParcelDef(id); return d.traits.includes('heavy') && d.size !== 'duo'; };
 const fragile = (id: string) => { const d = getParcelDef(id); return d.size === 'small' && d.traits.includes('fragile') && !d.traits.includes('heavy'); };
 /** Hold Throw for `seconds`, then let go. */
@@ -53,7 +55,7 @@ const throwFor = (w: World, seconds: number) => { for (let i = 0; i < Math.round
 describe('M22: Wilma\'s pets run back', () => {
   it('a pet back from an errand runs home to her, never jumping, and takes nothing new until it is there', async () => {
     const w = await courierWorld('wilma');
-    const q = parcelOf(w, light);
+    const q = parcelOf(w, petLight);
     const d = doorOf(w, q.recipientId);
     stand(w, d.x, d.y, d.z + 14);
     const pet = w.state.pets[0]!;
@@ -154,7 +156,7 @@ describe('M22: everyone\'s own throw', () => {
 
   it('Wilma\'s Fetch!: a parcel thrown to a pet at heel is caught, and the pet sets off with it', async () => {
     const w = await courierWorld('wilma');
-    const q = parcelOf(w, light);
+    const q = parcelOf(w, petLight);
     const d = doorOf(w, q.recipientId);
     stand(w, d.x, d.y, d.z + 14);
     const pet = w.state.pets[0]!;
@@ -620,7 +622,7 @@ describe('M22 PR 4b: Wilma\'s Dispatcher and Shepherd', () => {
       const w = await wilma(stamps);
       const pet = w.state.pets[0]!, p = w.state.players[0]!;
       pet.errand = RETURNING; pet.pos = { x: p.pos.x + 20, y: pet.pos.y, z: p.pos.z };
-      const q = parcelOf(w, light);
+      const q = parcelOf(w, petLight);
       q.withSender = false; q.holder = null; q.pos = { x: pet.pos.x - 1, y: pet.pos.y, z: pet.pos.z };
       let ticks = 0;
       while (pet.errand === RETURNING && ticks < 30 * TICK_RATE) { tickAs(w, 0); ticks++; }
