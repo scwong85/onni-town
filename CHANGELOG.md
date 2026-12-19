@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-19 — M29 steps 1–3: less is more
+
+After an outside play test ("the screen is too full to understand"; hot/cold and the bridge event never noticed). Study and plan: `docs/plans/UX-less-is-more.md`.
+- **Three sizes of message:** routine news is a *whisper* that floats up over the courier and fades (friendship, coins, pet errands, new mail, plain hand-overs, a plain find); notes stay for things to read; *moments* (golden hour, happenings, today's mail areas, a bottle's story) share one slot under the Deliver-to card, one at a time, and the note steps down below it meanwhile. On phones the happening banner is back as a moment (it was a toast).
+- **A quiet HUD while walking:** the purse, day info, wish chip and Stamp bar fade to about a fifth while the courier moves (the purse stays bright when coins change or a chain or meter runs). The controls line shows in the first 40 s of days 1–2 and after 6 s standing still. *Settings → Accessibility → Keep the HUD bright while walking* turns it off.
+- **Bridge works, rebuilt:** a tall striped hoarding with scaffold and cones across the middle of the Grand Bridge, the one bridge from the harbour into Old Town (the old barriers stood on the east footbridge, removed on 2026-12-14, so the day did nothing). Too tall to jump; Old Town is still reachable the long way round; Bruno can barge it, a throw can clear it. Townsfolk skip a stop whose walk would cross it.
+- Tests: the hoarding's place and height, Old Town reachable but much further, nobody walks through it on a Bridge Works day; e2e for whispers and the quiet HUD; e2e notes moved to whispers where the message moved.
+
 ## 2026-12-19 — M28: the day pulls toward the evening
 
 After play test 2 (Home is opened every evening, but finds were only picked up by chance, the pin chip went unnoticed, and a phone had no map). Plan: `docs/plans/M28-the-day-pulls.md`.

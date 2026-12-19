@@ -53,6 +53,10 @@ The pillars:
 
 **On screen:** the *day clock* and the *Deliver to* card are at the top centre. The clock shows the part of the day (Morning, Midday, Afternoon, Golden hour), how many minutes are left and red marks for parcels with a due time. The card names who the parcel you follow is for, with an arrow and the distance; tap or click it (or press the follow key) to switch parcel.
 
+**Messages come in three sizes.** Small news (a friend made, coins, a pet's errand, new mail, a parcel handed to you) floats up over your courier and fades. Things to read (a sender's words, a favour, a warning) are a note at the top. Big moments (golden hour, a happening, where today's mail waits, a bottle's story) take the slot under the *Deliver to* card, one at a time.
+
+**A quieter screen while you walk:** coins, the day info, the wish chip and the Stamp bar fade while your courier moves and come back when you stop (coins stay bright while a chain runs). The controls line shows at the start of your first days and when you stand still. *Settings → Accessibility → Keep the HUD bright while walking* turns the fading off.
+
 **A single delivery**
 
 1. Pick up a parcel at the post office or at a sender's counter (walk up, press Interact).
@@ -671,7 +675,7 @@ Each evening you choose tomorrow from **two day cards**. A card sets weather, an
 | First snow | hard | snow | none | hill, oldtown | Snow on the Hill: slippery steps, warm thanks. |
 | Storm over the harbour | hard | gale | none | harbour, island | A gale off the sea. Tips ×1.3 for braving it. |
 | Gull season | hard | clear | gulls | harbour, island | Gulls take anything left lying around. |
-| Bridge works | hard | clear | bridge | oldtown, hill | The bridge is under repair: find another way up the Hill. |
+| Bridge works | hard | clear | bridge | oldtown, hill | The Grand Bridge is under repair: go round to Old Town, or throw over the hoarding. |
 | Kite Hill | hard | gale | kites | hill, cliffs | Midsummer kites over the Hill and the cliffs. The gale is up: throws ride it, letters blow off course, and warm air rises off the slopes. |
 | Ice Fair | hard | snow | ice_fair | harbour, oldtown | Midwinter on the frozen canal: skaters circle the ice, and dark patches of thin ice groan under anything heavy. |
 | Errands on the Hill | hard | clear | none | hill, cliffs | Half the mail is due soon after it arrives. |
