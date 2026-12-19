@@ -737,7 +737,7 @@ body.has-bar #objective { top:100px; }
 #objective .ob-cracks i { font-style:normal; color:#c0392b; margin-right:1px; }
 @keyframes puff { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
 body.reduce-motion #objective .ob-puffs i.on { animation:none; }
-body.touch #objective .ob-care { font-size:10px; }
+body.touch #objective .ob-care { font-size:10px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } body.touch #objective .ob-care ~ .ob-sub { display:none; }
 #objective .ob-room { display:inline-flex; align-items:center; gap:7px; margin-top:3px; padding:2px 9px 2px 6px; border-radius:99px; background:#1f9d57; color:#fff; font-size:12px; font-weight:800; box-shadow:0 0 0 2px rgba(255,255,255,.85); }
 #objective .ob-room .pips { display:inline-flex; gap:2px; }
 #objective .ob-room .pips i { width:8px; height:8px; border-radius:2px; border:2px solid #fff; box-sizing:border-box; }

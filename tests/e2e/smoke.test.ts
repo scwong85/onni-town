@@ -193,7 +193,7 @@ describe('M2 one delivery, one day', () => {
     await snap(page, '6-results');
     expect(await page.textContent('#res-stars')).toBe('3');
     expect(await page.textContent('#res-warmth')).toBe('3');
-    expect(await page.textContent('#res-coins')).toBe('13'); // 12 (4 a star, a short trip with small mail) + "Not a scratch!" (M16)
+    expect(await page.textContent('#res-coins')).toBe('20'); // 12 (4 a star, a short trip) × 1.5 for a fragile cake's care (M29) + "Not a scratch!" (M16)
     expect(await page.textContent('#res-late')).toBe('0');
     expect(errors).toEqual([]);
   });
@@ -284,7 +284,7 @@ describe('M3 online: host and guest in two pages, 150 ms simulated latency each 
     await guest.waitForSelector('#results', { timeout: 30_000 });
     for (const page of [host, guest]) {
       expect(await page.textContent('#res-stars')).toBe('3');
-      expect(await page.textContent('#res-coins')).toBe('13'); // 12 (4 a star, a short trip with small mail) + "Not a scratch!" (M16)
+      expect(await page.textContent('#res-coins')).toBe('20'); // 12 (4 a star, a short trip) × 1.5 for a fragile cake's care (M29) + "Not a scratch!" (M16)
       expect(await page.textContent('#res-late')).toBe('0');
     }
     await snap(guest, '11-guest-results');

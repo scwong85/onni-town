@@ -10,6 +10,9 @@ Both the designer and the tester ignored fragile and temperature as numbers, so 
 - **Care tip:** fragile, hot and cold pay ×1.5, once, as a "Handled with care" line; like heavy they no longer raise the round tier.
 - **Stamps that lift them** (same ids, no migration): Dry Bag and Featherfall (jump and glide with fragile mail), Hot Pocket (hot mail rides in the satchel, stack or with a pet), Ice Pack (dash with cold mail); their old effects stay.
 - A whisper says the rule when you press a blocked button ("Fragile: no jumping"); a break is a note.
+- On phones the care line keeps to one row and stands in for the sub line, so the card stays clear of the prompt.
+- Fix: a pet whose goal sat just behind a thin wall crashed the path search (found by the balance bots); the bots also shut the Dispatch board a Send tap opens.
+- Balance: coins rise 5–20% with the care tip, and win rates hold within noise (table in the plan's §11).
 - Tests for each rule, the lifts, puffs and cracks, the care tip, the refused dash and the break; older tests moved off hot bread and coffee where they were only stand-ins.
 
 ## 2026-12-19 — M29 steps 1–3: less is more
