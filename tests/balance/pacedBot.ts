@@ -92,6 +92,8 @@ export class PacedBot {
     const n = Math.max(1, Math.round(seconds * TICK_RATE));
     for (let i = 0; i < n && this.playing; i++) {
       this.pickDrafts();
+      // Since M27 a tap of Send opens the Dispatch board (it stops the clock): a courier with it shuts it again.
+      if (this.me.board) this.press(Button.SEND);
       tickAs(this.w, 0);
       // Close any dialogue that opened (a chat, a reaction): the clock stops in one, so it costs no day time.
       // A chat waiting on a reply is left with Drop (as the hand-over does); anything else moves on with Interact.
@@ -223,6 +225,7 @@ export class PacedBot {
     // Wilma: send a pet off with it (Send with a parcel in hand), and go for the next.
     if (this.me.perks.petSend > 0 && !this.me.perks.noSend) {
       this.press(Button.SEND);
+      if (this.me.board) this.press(Button.SEND); // a Dispatcher's tap opened the board instead
       if (first.pet) return true;
     }
     // Room for more (the satchel, Bruno's stack, a pet's back): take what is near and going near.
