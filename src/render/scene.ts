@@ -446,7 +446,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       return [...petViews.values()].filter((v) => v.group.visible).map((v) => {
         let meshes = 0;
         v.group.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
-        return { kind: v.kind, idle: v.idle, meshes, pos: { x: v.group.position.x, y: v.group.position.y, z: v.group.position.z } };
+        return { kind: v.kind, idle: v.idle, blinks: v.blinks, meshes, pos: { x: v.group.position.x, y: v.group.position.y, z: v.group.position.z } };
       });
     },
     /** Graphics PR 7 (E2E hook): a courier's face on show and how many meshes draw for them. */

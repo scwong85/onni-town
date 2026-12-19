@@ -184,7 +184,7 @@ Hybrid set (2 Stamps of each style): **Utility Player** — A Long shot from 9 m
 
 | Style | Idea | Bonus (3 Stamps) | Cost | Capstone (5) | Mastery (7) |
 |---|---|---|---|---|---|
-| Dispatcher (style a) | A fleet of pets sent all over town from the Dispatch board. | The Dispatch board: hold Send to send idle pets to waiting senders; they pick up and deliver. 1 more pet. | No pet jobs at heel, and mail your pets deliver tips 25% less: your pets are workers, not companions. | A pet that delivers for 3 stars runs home at double speed. | Busy Kennel: while 3 or more of your pets are out, your own deliveries get +1 star. |
+| Dispatcher (style a) | A fleet of pets sent all over town from the Dispatch board. | The Dispatch board: tap Send to send idle pets to waiting senders; they pick up and deliver (hold Send to send one with what it carries). 1 more pet. | No pet jobs at heel, and mail your pets deliver tips 25% less: your pets are workers, not companions. | A pet that delivers for 3 stars runs home at double speed. | Busy Kennel: while 3 or more of your pets are out, your own deliveries get +1 star. |
 | Shepherd (style b) | A parade through town: the herd is the delivery. | Formation: tap Send for Line, Fan or Ring, hold it to pick the lead. Every pet hands over what it carries as it passes its recipient, with +1 Warmth. | No Send and no Fetch!: the herd never leaves you. | Your chain lasts 1 s longer for every pet at heel. | Pet jobs ×2 for every pet at heel. In co-op they work for teammates within 5 m too. |
 
 Hybrid set (2 Stamps of each style): **Whole Pack** — Pets trot 15% faster, and pets at heel do their jobs 25% better.
@@ -693,6 +693,12 @@ Each evening you choose tomorrow from **two day cards**. A card sets weather, an
 The **Lantern Market**, **Kite Hill** and **Ice Fair** are special minigames layered onto certain days (stalls, kites that send you skyward, canal skating).
 
 ## 11. Pets, gear and cosmetics
+
+**How pets move.** At heel a pet keeps its spot behind you, swings round after you when you turn, and settles when you stop. Sent off alone (an errand, a Dispatch pickup, a fetch, the run home) it plans a route round walls, water and drops; it only hops ahead if it is stuck for 3 seconds.
+
+**Dispatcher (Wilma):** tap Send (or click the 🐾 Dispatch board chip on PC) to open the Dispatch board and pick a sender for your next idle pet; hold Send to send a pet off with what it already carries.
+
+**Postbag (Ronja):** Send plans a Route for the parcels you carry. You can plan again at any time, for example after each delivery or when new mail lands in your bag.
 
 <!-- BEGIN:gearpets -->
 | Gear | Cost (Coins) | Effect |

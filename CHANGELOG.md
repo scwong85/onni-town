@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-19 — M27 steps 2–3: pets that look alive, clearer Send verbs
+
+- **Sculpted pets:** each pet's body and head is now one smooth, organic shape (a new sculpting module, `render/petsculpt.ts`, blends rounded shapes and meshes them finely), not a stack of spheres and cylinders: a muzzle that flows into the cheeks, ears that grow out of the skull, a neck that melts into the shoulders. Coat markings (a white chest and blaze, tabby stripes, patches, spots, pink inner ears) are painted in. Legs are one smooth tapered shape each with a paw (the goat has hooves), and the heads are a little bigger, like the couriers'.
+- **Faces:** large glossy eyes with a catch-light that blink every few seconds (half shut when lying down), and a soft blush.
+- **Home pet stage:** fixed a camera that could stay unframed when the canvas already had its size.
+- **Dispatcher:** a **tap** of Send now opens the Dispatch board (it was a hold, and players never found it); holding Send sends a pet off with what it carries. On PC the HUD line is a clickable 🐾 Dispatch board chip. A first-time tip explains the board.
+- **Postbag:** the Route line says a Route can be planned any time, again after each delivery, and a new tip says so after your first delivery with mail still in the bag.
+- Tests: an e2e step checks that pets blink, another clicks the Dispatch board chip and sees the board open; the Dispatcher unit tests now cover tap-to-open and hold-to-send.
+
 ## 2026-12-19 — M27 step 1: pets find their way and follow smoothly
 
 - **Out alone, pets take a route:** a pet sent on an errand, picking up a Dispatch job, fetching a parcel or running back plans a walkable route (`sim/petpath.ts`: a straight line when it is clear, else a search on a 1 m grid round walls, water and drops, straightened afterwards) instead of heading straight and feeling round walls. It replans when its goal moves away or it is held up. Hopping ahead (after 3 s stuck) is now a last resort.

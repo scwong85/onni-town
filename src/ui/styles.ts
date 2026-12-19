@@ -131,6 +131,8 @@ body.touch #deliveries .row { pointer-events:auto; cursor:pointer; }
 @keyframes lineIn { from { opacity:0; transform:translateY(10px) scale(.8); } to { opacity:1; transform:none; } }
 body.reduce-motion #handoff .stamp { animation:none; } body.reduce-motion #handoff .line { animation:lineFade .3s forwards; }
 @keyframes lineFade { to { opacity:1; } }
+#prompt .hud-chip { pointer-events:auto; cursor:pointer; font:inherit; color:inherit; background:rgba(51,65,92,.08); border:1px solid rgba(51,65,92,.18); border-radius:10px; padding:2px 10px; margin:2px 0; }
+#prompt .hud-chip:hover { background:rgba(51,65,92,.16); }
 #prompt .due { color:var(--hot); font-weight:600; font-size:14px; }
 .route-no { display:inline-block; min-width:16px; height:16px; line-height:16px; border-radius:8px; background:#6f8f4e; color:#fffaf2; text-align:center; font-size:11px; }
 #prompt .due.express { color:#fffaf2; background:#d9603b; border-radius:4px; padding:0 5px; font-variant-numeric:tabular-nums; }

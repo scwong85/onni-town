@@ -578,8 +578,9 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
         p.sendHeld = 0;
       }
     }
-    // The Dispatch board (M23c Dispatcher): a tap of Send sends a pet as before; a hold opens the board. While it is
-    // open, Send with a target (a sender, by townsperson) gives that pickup to the next idle pet; Send alone closes it.
+    // The Dispatch board (M23c Dispatcher): a tap of Send opens the board (M27: it was a hold, and players never found
+    // it); holding Send sends a pet with what it carries, as a tap did before. While the board is open, Send with a
+    // target (a sender, by townsperson) gives that pickup to the next idle pet; Send alone closes it.
     if (p.perks.dispatch) {
       if (p.board) {
         p.sendHeld = 0;
@@ -589,9 +590,9 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       } else if (isDown(raw, Button.SEND) && playing && !p.scene) {
         const was = p.sendHeld;
         p.sendHeld += dt;
-        if (was < HERD.hold && p.sendHeld >= HERD.hold) { p.board = true; s.events.push({ tick: s.tick, type: 'board', playerId: p.id, open: true }); }
+        if (was < HERD.hold && p.sendHeld >= HERD.hold) sendPet(s, p);
       } else {
-        if (p.sendHeld > 0 && p.sendHeld < HERD.hold && playing && !p.scene) sendPet(s, p);
+        if (p.sendHeld > 0 && p.sendHeld < HERD.hold && playing && !p.scene) { p.board = true; s.events.push({ tick: s.tick, type: 'board', playerId: p.id, open: true }); }
         p.sendHeld = 0;
       }
     }

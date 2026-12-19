@@ -18,7 +18,7 @@ import { setPetStage, showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
-import { isPetKind, shortcutsOf, type ShopId } from './sim/content';
+import { isPetKind, shortcutsOf, type PetKind, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
@@ -337,6 +337,8 @@ async function boot() {
       shadows: (on: boolean) => renderer.shadows(on),
       courierInfo: (id?: number) => renderer.courierInfo(id ?? session.localId),
       petInfo: () => renderer.petInfo(),
+      /** M27: a pet on its own little stage in `canvas` (the Home pets tab's view; for screenshots). */
+      petStage: (cv: HTMLCanvasElement, kind: PetKind, courier = 'wilma', slot = 0) => renderer.petStage(cv, kind, courier, slot),
       decorInfo: () => renderer.decorInfo(),
       trophyInfo: () => renderer.trophyInfo(),
       /** Streamed regions (M15): state per region and GPU memory. */

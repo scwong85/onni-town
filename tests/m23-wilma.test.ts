@@ -242,7 +242,7 @@ describe('M23c Shepherd: protocol', () => {
 const DISPATCH = ['wilma_sub_a', 'good_boy', 'adoption_day', 'long_leash'];
 const DISPATCH5 = [...DISPATCH, 'whistle_stop', 'recall_whistle'];
 const DISPATCH7 = [...DISPATCH5, 'relay', 'treat_pouch'];
-const openBoard = (w: World) => { for (let i = 0; i < 0.4 * TICK_RATE; i++) tickAs(w, 0, { buttons: Button.SEND }); tickAs(w, 0); };
+const openBoard = (w: World) => { tickAs(w, 0, { buttons: Button.SEND }); tickAs(w, 0); }; // M27: a tap
 const pickSender = (w: World, id: string) => { tickAs(w, 0, { buttons: Button.SEND, target: npcDefs.findIndex((n) => n.id === id) }); tickAs(w, 0); };
 /** A light parcel waiting with its sender, the sender's spot moved `dx` m from her, its recipient `rx` m further. */
 const waitingAt = (w: World, dx: number, rx = 6) => {
@@ -285,7 +285,7 @@ describe('M23c Dispatcher: ranks and restriction', () => {
 });
 
 describe('M23c Dispatcher: the Dispatch board', () => {
-  it('a hold of Send opens it, and solo the day waits; Send alone closes it', async () => {
+  it('a tap of Send opens it (M27; it was a hold), and solo the day waits; Send alone closes it', async () => {
     const w = await wilma(DISPATCH);
     stand(w);
     const p = w.state.players[0]!;
@@ -301,12 +301,13 @@ describe('M23c Dispatcher: the Dispatch board', () => {
     expect(w.state.tick).toBeGreaterThan(tick);
   });
 
-  it('a tap still sends the pet with the parcel in her hands', async () => {
+  it('a hold sends the pet with the parcel in her hands (M27: a tap did)', async () => {
     const w = await wilma(DISPATCH);
     stand(w);
     const q = onPet(w, 0);
     q.pet = false; q.holder = 0;
-    tickAs(w, 0, { buttons: Button.SEND }); tickAs(w, 0);
+    for (let i = 0; i < Math.ceil(HERD.hold * TICK_RATE) + 2; i++) tickAs(w, 0, { buttons: Button.SEND });
+    tickAs(w, 0);
     expect(w.state.players[0]!.board).toBe(false);
     expect(mine(w).some((x) => x.errand === q.uid)).toBe(true);
   });

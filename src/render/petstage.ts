@@ -43,13 +43,13 @@ export function createPetStage(canvas: HTMLCanvasElement, kit: Kit, kind: PetKin
     cam.lookAt(0, tall * 0.42 + 0.1, 0);
     cam.updateProjectionMatrix();
   };
+  frameCam(); // (also when the canvas already has its size: size() below only reframes on a change)
   const size = () => {
     const w = canvas.clientWidth || 200, h = canvas.clientHeight || 150;
     if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) {
       renderer.setSize(w, h, false);
-      cam.aspect = w / h;
-      frameCam();
     }
+    if (Math.abs(cam.aspect - w / h) > 1e-3) { cam.aspect = w / h; frameCam(); }
   };
   let raf = 0, last = performance.now(), time = 0, dead = false;
   let mood: PetMood | null = null, moodT = 0;

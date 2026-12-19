@@ -2150,6 +2150,11 @@ describe('Graphics PR 8: pets', () => {
     expect(pets.map((p: any) => p.kind).sort()).toEqual(['corgi', 'seal']);
     // Baked: about one mesh and one outline per moving part (the collar and coat bake in).
     for (const p of pets) expect(p.meshes, p.kind).toBeLessThanOrEqual(24);
+    // M27: their eyes blink now and then, like the couriers'.
+    const blinks = async () => (await page.evaluate(() => (window as any).__onni.petInfo())).reduce((n: number, p: any) => n + p.blinks, 0);
+    const before = await blinks();
+    await page.waitForTimeout(5000);
+    expect(await blinks()).toBeGreaterThan(before);
     // Two parcels on the corgi ride on its back, one above the other.
     await page.evaluate(() => {
       const s = (window as any).__onni.world.state;
@@ -2169,6 +2174,17 @@ describe('Graphics PR 8: pets', () => {
     let lay = false;
     for (let k = 0; k < 20 && !lay; k++) { await page.waitForTimeout(500); lay = (await page.evaluate(() => (window as any).__onni.petInfo())).some((p: any) => p.kind === 'corgi' && p.idle === 'lie'); }
     expect(lay).toBe(true);
+    // M27: as a Dispatcher, the HUD line is a button: a click (one tap of Send) opens the Dispatch board.
+    await page.evaluate(() => {
+      const s = (window as any).__onni.world.state, p = s.players[0];
+      p.courier = 'wilma'; p.stamps = ['wilma_sub_a', 'good_boy', 'adoption_day', 'long_leash'];
+      p.perks.dispatch = 1; // the sim's own copy (refreshed from the Stamps at the next change)
+    });
+    await page.waitForSelector('#prompt .hud-chip');
+    await page.evaluate(() => (document.querySelector('#tip') as HTMLElement | null)?.dispatchEvent(new Event('pointerdown')));
+    await page.click('#prompt .hud-chip');
+    await page.waitForFunction(() => document.querySelector('#map')?.classList.contains('board'));
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].board)).toBe(true);
     expect(errors).toEqual([]);
     await page.close();
   });
