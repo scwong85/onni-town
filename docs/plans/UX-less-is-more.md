@@ -1,0 +1,211 @@
+# Less is more: a streamlining study
+
+Status: **research, for review.** No game code changes until the plan is agreed.
+
+## 1. The feedback
+
+A play tester who is not the designer played about 20 minutes (days 1–4, free play). In their words:
+
+1. They never needed to throw anything. They chose a map without the bridge and never saw a missing bridge. The relationship
+   mechanics were not noticeable. Hot, cold and stacking did not seem to matter: "too much visual clutter on screen to see
+   those matter".
+2. "The screen is a bit too full with information to properly understand." Their strategy was to scan the screen for things to
+   pick up, dash to those people, and repeat. That earned plenty of coins, stars and friendship. They never paid attention to
+   hot and cold. Special events got lost in the clutter. The message-in-a-bottle note kept popping up, but they could not find
+   the bottle, so they ignored it until day 3.
+3. When they found it, it was out of the way, and they could not say what the reward was because it was drowned out.
+4. Some of this is because 20 minutes is short.
+
+The designer agrees with all of it, especially hot and cold, and asked: "Less is more. Keep the cozy vibe without the
+clutter."
+
+Point 4 is real, but it does not excuse the rest. The first 20 minutes decide whether a player comes back, and point 2
+describes a dominant strategy (scan and dash) that wins without engaging the systems at all.
+
+## 2. What is on screen today
+
+Counted from `src/ui/hud.ts` (753 lines), `src/render/labels.ts` and live screenshots (seed 21, day 4, free play, 1280×720
+and an 844×390 phone).
+
+**HUD elements that can show during play.** There are 21:
+
+| Always or nearly always | Often | Now and then |
+|---|---|---|
+| Day clock (centre top) | Deliver-to card | Golden-hour banner |
+| Controls hint line (PC, two lines at the bottom) | Toast (49 kinds in hud.ts and 4 in main.ts) | District banner |
+| Day info (weather · event) | Pin and wish chip | "Today's mail waits in…" banner |
+| Purse (coins, today +n) | Thermometer bar (hot and cold mail) | Happening banner |
+| Settings button | Throw-charge meter | Stamp pick (draft) |
+| Edge arrows (deliveries off screen) | Pockets, stamp bar or book chip | Dialogue box |
+| | Quest button, guide, tips (10 onboarding tips) | Live (multiplayer) strip |
+
+**World labels.** These are a name and "deliver here" over each recipient, an orange "! Name, has a favour to ask" over each
+favour giver, a green "Name, has 3 parcels to send" over senders, shop signs ("Courier supply, interact at the counter to
+shop"), speech bubbles, and quest marks.
+
+**The measured count.** One mid-morning screenshot, two seconds after picking up a parcel (1280×720), shows 10 HUD layers
+at once: clock, golden-hour banner, hint, toast, mail-areas banner, day info, purse, edge arrows, pin chip and settings.
+It also shows 5 large world labels (Halla, Aino, Rasmus, the shop sign and a parcel glow). The phone shows the same 10,
+with the toast **on top of** the pin chip and the golden-hour banner covering the clock.
+
+On top of that come the morning screen (day card, fetch wish, gift givers, find spots) and the dawn Stamp pick, which shows
+the shiny-find toast, the chip, the hint and three cards together.
+
+## 3. Diagnosis
+
+### 3.1 No hierarchy: everything shouts equally
+
+Every one of those messages uses the same weight: a white rounded card with dark text. A once-a-day event ("Golden hour,
+tips double!"), a routine hand-over ("Halla hands you the Cello"), and a permanent reminder (the controls line) look alike.
+The player cannot tell which matters, so they read none of it. The play tester did exactly that: "scan for things to pick
+up, dash, repeat".
+
+### 3.2 A parcel's information lives away from the parcel
+
+Temperature is a bar in a screen corner. The trait shows on the pick-up card for a moment. Stacking shows only as a number.
+Nothing on the courier or the parcel says "this is hot, hurry". The rule of thumb in game UX is to show information where the
+player is already looking, and only when it is needed
+([uxdesign.cc, "How to not overwhelm players"](https://uxdesign.cc/how-to-not-overwhelm-players-c0e1d14c6b4c)). In a
+delivery game the player looks at their courier and the road ahead, not at the corners.
+
+### 3.3 Mechanics with no felt consequence
+
+- **Hot and cold.** Quality is `0.4 + 1.5 × (temp − 0.5)`. A hot parcel drifts fully in about 50 s, and the delivery score
+  multiplies temperature by condition. A cooled soup quietly costs stars, and the loss shows only as a lower rating. The
+  player never feels the loss at the moment it happens. It reads as a hidden penalty, not a play choice. Only 23 of 101
+  parcels drift at all (hot 13, cold 12), so on many days nothing drifts, and the system feels random when it does appear.
+- **Throwing.** Nothing requires it. Walking always works. It is a speed bonus for players who already know about it.
+- **Bridge works.** The event puts two small barriers on one east bridge (`BRIDGE_WORKS`, x 42). Every other bridge stays
+  open, so a player who never uses that bridge never meets the event. The day card promises "find another way up the Hill",
+  and the town does not deliver on that.
+- **Friendship.** It goes up quietly, with a "♥ friendship" tag in a toast. Nothing visible changes in the world until a
+  favour unlocks much later.
+
+### 3.4 The scan-and-dash strategy bypasses the systems
+
+The fastest play is to grab whatever is nearest and run. It wins because the systems that should change that choice
+(temperature, fragility, stacking, routes) cost too little, and their warnings do not register. More warnings will not fix
+this. A system that does not change the player's choice of what to do next does not earn screen space.
+
+### 3.5 Surprises without a place
+
+The bottle toast announces a parcel "lying somewhere", but nothing in the world points to it, and the map shows it only with
+the Map Snack or a Compass. Its reward (a story) appears as a 5.2 s toast, which is easy to miss mid-run. The surprise asks
+for attention it cannot give back.
+
+### 3.6 The permanent controls line
+
+On PC, two lines of controls ("WASD / stick: move · Space / A: jump, hold to glide · E / F / X: interact …") sit at the bottom
+for the whole game. That is the single largest block of text on screen, and it is the one a day-4 player needs least.
+
+## 4. What cozy games do
+
+- **A Short Hike** uses almost no HUD. It guides with terrain, sightlines, signposts and NPC chatter; the world itself points
+  the way ([Fiction Horizon, games with minimal UI](https://fictionhorizon.com/25-games-with-minimal-ui-that-still-guide-you/)).
+- **Sable** makes the bike and the world the interface; there are few overlays.
+- **Firewatch** keeps information in objects the character holds (the map, the radio) and shows them on demand
+  ([Game Developer, Firewatch's UI](https://gamedeveloper.com/design/how-firewatch-s-ui-enhances-player-immersion)).
+- **Dead Space** puts health and stasis on the character's back; that is the classic case for diegetic UI
+  ([Gfinity, "the less you see the better"](https://www.gfinityesports.com/article/the-less-things-you-see-in-a-video-games-ui-the-better)).
+- **Progressive disclosure:** introduce a system when the player needs it, not all at once. A bloated UI pushes players away
+  as surely as a missing one ([itch.io, "Why your UI design is pushing players away"](https://itch.io/blog/1040432/why-your-ui-design-is-pushing-players-away);
+  [Corey Hobson, minimising cognitive load](https://medium.com/@coreyhobson/minimizing-cognitive-load-strategies-for-simplifying-complex-systems-in-game-ux-fcc72544c8e3)).
+- **Delivery trackers** work by "saying less and showing more": one clear status, not a feed
+  ([uxdesign.cc, the perfect delivery tracker](https://uxdesign.cc/the-perfect-delivery-tracker-is-about-saying-less-and-showing-more-68a12d9c4c82)).
+- **General basics:** group by priority, keep the centre of the screen clear, and make one thing primary
+  ([Unity, UI/UX basics](https://unity.com/blog/video-game-ui-ux-basics); [Toptal, game UI](https://www.toptal.com/designers/gui/game-ui)).
+
+A caveat: several of these sources are blog posts and opinion pieces, not studies. They agree with each other and with the
+play test, which is the evidence that matters most here.
+
+## 5. Principles for Onni town
+
+1. **One thing is primary.** While walking, the Deliver-to card is the one always-on prompt. Everything else is secondary
+   or appears only when needed.
+2. **Show it on the thing.** Steam rises from a hot parcel; frost on a cold one; a crack on a hurt fragile one; a wobble in
+   a tall stack. The courier and the parcel carry the information, not a corner of the screen.
+3. **A mechanic earns screen space only if it changes a decision.** If it does not change which parcel to take, which way
+   to go, or when to throw, it gets no HUD element.
+4. **Quiet by default, with three tiers of message:**
+   - *Whisper:* a small "+3 🪙" or "♥" that floats up from the courier or recipient and fades in about 1 s. Not a card.
+   - *Note:* the current toast, kept for things the player must read (a hand-over line, a favour). At most one at a time,
+     and no queue of more than two.
+   - *Moment:* a centred banner, for once-a-day things (golden hour, the bottle found, a bond level). Only one moment on
+     screen, and other messages wait while it shows.
+5. **Teach one new system per day.** Day 1 is pick up and deliver. Hot and cold, fragile, stacking, throwing, the bottle
+   and favours each get their own first day, with a single tip.
+6. **Fade what is not needed.** While the courier moves, secondary HUD (purse, day info, chip) fades to about 30% opacity.
+   It returns when the courier stops, or on demand (hold Tab or tap the clock).
+
+## 6. Element by element: keep, merge, change or cut
+
+| Element | Proposal | Why |
+|---|---|---|
+| **Hot and cold** | Turn the penalty into a bonus. A hot parcel delivered while it still steams earns a "Still warm!" flourish and extra tip. A cold one, "Still chilled!". Steam or frost particles on the parcel and over the courier's head show it; they thin out as it drifts. **Remove the thermometer bar.** Make the drift slower and the window visible: the steam is the timer. | A reward the player sees happen is a choice (hurry for the bonus or not); a hidden penalty is a punishment they never noticed. Steam on the parcel answers 3.2 and 3.3. |
+| **Fragile** | A small crack decal appears on the parcel as it takes damage, and a "clink" sound plays. No new HUD. | Shows on the thing. |
+| **Stacking** | The stack is already drawn on the courier. Add a wobble when it gets tall, and drop the number from the HUD. | Shows on the thing. |
+| **Throwing** | Teach it on the day it is needed: one early day puts a recipient on a balcony or across a stream, so a throw is the obvious way. Keep the charge meter, shown only while aiming. | It earns its place by being needed once. |
+| **Bridge works** | Close *every* way up the Hill but one or two, with visible barriers and a "detour" signpost, so the player meets it. Or retire the card. | The event should change the route, not hide on one bridge. |
+| **Friendship** | When it rises, a small heart floats up over the recipient (a whisper). At each new level the NPC says one new line and the name label gains a heart. | Turns a number into a felt change. |
+| **Bottle and other surprises** | Show the bottle in the world: a glint and a soft chime when the courier is within about 30 m, plus a ✨ on the edge arrows. Its reward is a *moment* when found, and it appears again on the results postcard. At most one surprise a day for the first five days. | A surprise needs a place and a pay-off. |
+| **Toasts** | Most become whispers (coins, stars, friendship, gathered finds). Keep notes for a hand-over, a favour or a wish. One note at a time. | 49 toast kinds is the main source of noise. |
+| **Controls hint line** | Show it on days 1–2, or after about 8 s idle, or while a new verb is being taught. Otherwise hide it. The Settings Controls tab keeps the full list. | Largest block of text; least needed. |
+| **Day info** (weather · event) | Fold it into the clock as a small icon. The full text shows on the morning card and on tap. | One less card. |
+| **Purse** | Show it when it changes, then fade it after a few seconds; always visible in the evening and in menus. | Coins matter at the shop, not mid-run. |
+| **Golden-hour, district and mail-areas banners** | All become *moments* in one shared slot below the clock, never covering it. One at a time. | Today they stack and cover the clock (seen on the phone). |
+| **Pin and wish chip** | Keep it, but faded while moving, and bright for 3 s when a find counts towards it. On the phone it must never sit under a toast. | Kept from M28, made quieter. |
+| **Stamp bar or book chip** | Hidden during play; shown at dawn, in the evening and on demand. | It does not change a mid-run choice. |
+| **World labels** | Show "deliver here" only for parcels the courier carries (or the Deliver-to target). Favour givers and senders get a small icon over the head, and expand to text when near (about 8 m). Shop signs only when near. | Today the screen fills with big name boards from across the street. |
+| **Edge arrows** | Keep. Maybe limit them to the next two deliveries. | They answer "where now?", the one question that matters. |
+| **Settings button** | Keep, smaller. | Needed. |
+
+## 7. What the player meets on days 1–5 (free play and a new round)
+
+| Day | New this day | Tip (one) |
+|---|---|---|
+| 1 | Pick up, deliver, the Deliver-to card, edge arrows | "Bring each parcel to the name on the card." |
+| 2 | Hot and cold mail: steam and "Still warm!" | "Hot mail steams. Deliver it before it cools for a bonus." |
+| 3 | Fragile mail and stacking | "Fragile mail cracks if you fall. Tall stacks wobble." |
+| 4 | Throwing (a recipient that needs it) | "Hold to throw to someone out of reach." |
+| 5 | Surprises (the bottle) and favours | "Something shiny is lying close by. Follow the glint." |
+
+From day 6, the day cards and events run as now. A returning player (an existing save past day 5) skips this schedule.
+
+The current 10 onboarding tips in `tutorial.json` would be reordered to this schedule rather than rewritten.
+
+## 8. A screen budget, and how to check it
+
+- **While walking:** at most 4 HUD elements fully visible: the clock, the Deliver-to card, edge arrows, and one note or
+  moment. Everything else is faded or hidden.
+- **World labels:** at most 3 with text at once; the rest are icons.
+- **An automated check:** an e2e test walks a scripted minute of day 4 and samples the visible HUD elements every
+  second, as the screenshot script for this study did. It fails if more than 4 are fully opaque while the courier moves.
+- **Questions for the next play test:**
+  1. "What did your last delivery earn you?"
+  2. "Was any parcel hot or cold? What happened?"
+  3. "What surprise did you find today?"
+  4. "What was today's event?"
+
+  If the player can answer each without guessing, the screen is saying the right things.
+
+## 9. Proposed order of work (M29, for review)
+
+1. **Message tiers.** Add whisper, note and moment to the HUD, move each of the 53 toast calls to a tier, and add the shared
+   moment slot under the clock. This step alone removes most of the noise.
+2. **Fade while moving.** Purse, day info, chip, stamp bar. The controls hint line by day and idle. Day info into the clock.
+3. **Hot and cold as a bonus.** Steam and frost on the parcel, "Still warm!" flourish and tip, slower visible drift,
+   remove the thermometer. Balance bots re-run for the tip change. A save change only if the score formula is stored.
+4. **World labels by distance.** Icons far, text near; "deliver here" only for carried mail.
+5. **Surprises with a place.** Bottle glint and chime, a ✨ edge arrow, its reward as a moment and on the postcard.
+6. **Days 1–5 schedule.** Gate traits per day and reorder the tips; a day that needs a throw.
+7. **Events that bite.** Bridge works closes the Hill routes for real; check the other events the same way.
+8. **Tests and the screen-budget check,** docs, deploy.
+
+Steps 1 and 2 are pure UI and low risk; they could ship first for a quick play test before the sim changes in 3, 6 and 7.
+
+## 10. Open questions for the designer
+
+1. Hot and cold as a **bonus only** (no penalty), or a bonus plus a mild penalty? A bonus only is the cozier choice.
+2. Should the days 1–5 schedule also apply to a **new round** (the roguelite), or only to a first free-play save?
+3. Retire **Bridge works**, or rebuild it so it closes the Hill routes?
+4. Fade while moving: **on by default**, with a setting to keep the HUD always visible?
