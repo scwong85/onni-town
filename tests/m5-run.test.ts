@@ -71,7 +71,7 @@ describe('M5 day plans', () => {
     const townsfolk = planBoxes({ weather: 'clear', event: 'none' }).length; // their bodies are solid
     expect(townsfolk).toBeGreaterThan(10);
     expect(planBoxes({ weather: 'clear', event: 'market' })).toHaveLength(townsfolk + MARKET_STALLS.length);
-    expect(planBoxes({ weather: 'fog', event: 'bridge' })).toHaveLength(townsfolk + 2);
+    expect(planBoxes({ weather: 'fog', event: 'bridge' })).toHaveLength(townsfolk + 1); // M29: one hoarding on the Grand Bridge
     const gale = plan(1, 1, { weather: 'gale' });
     expect(Math.hypot(gale.wind.x, gale.wind.z)).toBeCloseTo(3.5);
     expect(plan(1, 1, { event: 'lanterns' }).goldenFraction).toBeCloseTo(plan(1, 1, { event: 'market' }).goldenFraction * 2);

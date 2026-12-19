@@ -4,7 +4,7 @@ import icefair from '../data/icefair.json';
 import type { CrowdDay } from './crowd';
 import { pickFavour, type FavourAsk } from './favours';
 import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
-import { districtAt, regionAt, regionIce, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
+import { BRIDGE_WORKS, districtAt, regionAt, regionIce, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
 import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
@@ -572,13 +572,7 @@ export const shopFront = (sh: { counter: readonly number[]; rot: number }): { x:
   const a = (sh.rot * Math.PI) / 180;
   return { x: sh.counter[0]! + Math.sin(a) * 1.6, y: sh.counter[1]!, z: sh.counter[2]! + Math.cos(a) * 1.6 };
 };
-/**
- * The Bridge Works day's hoarding (M29): across the middle of the Grand Bridge, the one bridge from the harbour into Old
- * Town (before M29 the barriers stood on the east footbridge, which was removed in December, so the day did nothing).
- * Too tall to jump (a double jump tops out near 3 m); the way round by the canal's end still works, only slower.
- * Bruno can barge through it (M22), and a throw can clear it.
- */
-export const BRIDGE_WORKS: readonly { x: number; z: number; w: number; h: number }[] = [{ x: -9.25, z: -29, w: 7.8, h: 3.4 }];
+export { BRIDGE_WORKS };
 export const MARKET_STALLS: readonly [number, number][] = [[-12, 35], [-6, 35], [6, 35], [12, 35], [-6, 21.5], [6, 21.5]];
 
 export const levelFor = (plan: BoxPlan, base: Level = baseLevel): Level => withBoxes(base, planBoxes(plan, base));
