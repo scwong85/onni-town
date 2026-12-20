@@ -94,7 +94,6 @@ export type WorldEvent =
   | { tick: number; type: 'stamp'; playerId: number; stampId: string; /** F2: the copy this Stamp+ replaces (an upgrade). */ replaces?: string; /** F2: it went into play (a slot was free, or it replaced an equipped copy). */ equipped?: boolean }
   /** A Stamp offer passed up for a few coins (M17 rounds). */
   | { tick: number; type: 'skip'; playerId: number; coins: number }
-  | { tick: number; type: 'gull'; parcelUid: number }
   | { tick: number; type: 'escape'; parcelUid: number }
   | { tick: number; type: 'jolt'; playerId: number; parcelUid: number }
   /** M29 step 4: a verb the carried mail forbids was tried (the HUD whispers the rule). */
@@ -958,8 +957,6 @@ export const dialoguePause = (s: { plan?: { round?: unknown } | null; players: r
 export const onBreak = (s: { plan?: { round?: unknown } | null }, p: { drafts: readonly unknown[]; board?: boolean }): boolean => p.drafts.length > 0 || Boolean(p.board);
 
 const CATCH_BUFFER = 0.25;
-/** Seagull raid: seconds a parcel may lie around before a gull takes it. */
-export const GULL_DELAY = 6;
 
 const feetOf = (p: PlayerState): Vec3 => ({ x: p.pos.x, y: p.pos.y - CAPSULE_CENTER_Y, z: p.pos.z });
 
@@ -1620,7 +1617,7 @@ function wriggle(world: World, parcel: ParcelState): void {
   world.state.events.push({ tick: world.state.tick, type: 'escape', parcelUid: parcel.uid });
 }
 
-/** A parcel lying on the ground: on a seagull raid, a gull carries it off a few metres. */
+/** A parcel lying on the ground (A12: a runaway scampers off to a roof). */
 function groundTick(world: World, parcel: ParcelState, dt: number): void {
   const s = world.state;
   // A12: a runaway scampers to its roof, then sits there.
@@ -1633,23 +1630,6 @@ function groundTick(world: World, parcel: ParcelState, dt: number): void {
   parcel.runTo = undefined;
   const moved = Math.hypot(parcel.pos.x - parcel.spawn.x, parcel.pos.z - parcel.spawn.z) > 1;
   parcel.groundTime = moved ? parcel.groundTime + dt : 0;
-  if (s.plan.event !== 'gulls' || parcel.groundTime < GULL_DELAY) return;
-  const a = world.rng() * Math.PI * 2, d = 3 + world.rng() * 5;
-  let x = Math.max(BOUNDS.minX, Math.min(BOUNDS.maxX, parcel.pos.x + Math.cos(a) * d));
-  let z = parcel.pos.z + Math.sin(a) * d;
-  if (z < -21.5 && z > -36.5 && Math.abs(x) < 50) z = parcel.pos.z > -29 ? -19 : -39; // not into the canal
-  z = Math.max(BOUNDS.minZ, Math.min(BOUNDS.maxZ, z));
-  // land on top of whatever is there (roofs count: gulls are like that)
-  let y = -Infinity;
-  for (const b of world.level.boxes) {
-    if (b.visual || b.hidden && b.size[1] > 9) continue; // district walls are not roofs
-    if (Math.abs(x - b.pos[0]) < b.size[0] / 2 && Math.abs(z - b.pos[2]) < b.size[2] / 2) y = Math.max(y, b.pos[1] + b.size[1] / 2);
-  }
-  // not onto a tall roof, over the sea, or into another district after all
-  if (y - parcel.pos.y > 3 || y === -Infinity || districtAt(x, z) !== districtAt(parcel.pos.x, parcel.pos.z)) { x = parcel.pos.x; z = parcel.pos.z; y = parcel.pos.y; }
-  parcel.pos = { x, y, z };
-  parcel.groundTime = 0;
-  s.events.push({ tick: s.tick, type: 'gull', parcelUid: parcel.uid });
 }
 
 const PET = { follow: 1.6, grab: 0.8, catchReach: 1.7, catchHeight: 2.6, step: 0.6 } as const;

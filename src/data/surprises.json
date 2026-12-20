@@ -5,9 +5,9 @@
     { "id": "rainbow", "name": "Rainbow!", "line": "A rainbow over town: every delivery gets a star more.", "seconds": 40 },
     { "id": "downpour", "name": "Sudden downpour", "line": "Rain! Hot parcels cool fast, but the wind carries gliders.", "seconds": 30 },
     { "id": "postbox", "name": "Lucky postbox", "line": "A golden postbox has appeared. Find it for a rare Stamp offer!", "seconds": 40 },
-    { "id": "gulls", "name": "Gull heist!", "line": "A gull snatched a parcel onto a roof. Fetch it back for 15 coins!", "seconds": 30, "coins": 15 },
+    { "id": "gulls", "name": "Gull heist!", "line": "A gull snatched a parcel onto a roof. Follow the ✨ and fetch it back for 15 coins!", "seconds": 30, "coins": 15 },
     { "id": "mailbag", "name": "Mailbag burst", "line": "A mailbag burst! Grab the letters: 3 coins each, 10 more for all six.", "seconds": 30, "coins": 3, "allCoins": 10, "letters": 6 },
-    { "id": "bottle", "name": "Message in a bottle", "line": "A bottle washed up on the beach, with a note for someone in town.", "seconds": 0 },
+    { "id": "bottle", "name": "Message in a bottle", "line": "A bottle washed ashore, with a note for someone in town. Follow the ✨.", "seconds": 0 },
     { "id": "heatwave", "name": "Heat wave", "line": "Cold parcels warm up fast. Hurry them home!", "warn": "A heat wave is coming in 30 s: cold parcels will warm up fast.", "seconds": 40, "shift": true },
     { "id": "coldsnap", "name": "Cold snap", "line": "Hot parcels cool fast. Hurry them home!", "warn": "A cold snap is coming in 30 s: hot parcels will cool fast.", "seconds": 40, "shift": true }
   ],

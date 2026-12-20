@@ -1,3 +1,4 @@
+import { bottleStories } from '../sim/finds';
 import { bindTryOn, bindWardrobe, clothesHtml, gearHtml, liveStage, petsHtml, type WardrobeTab } from './wardrobe';
 import { keepFocus, leave } from './feel';
 import { stampSvg } from './stampart';
@@ -162,6 +163,7 @@ export function showResults(state: ViewState, onNext: () => void, nextLabel = 'E
     .join('');
   const plan = state.plan;
   const rating = plan ? dayRating(r.stars, plan.starsForThree) : null;
+  const finds = bottleStories(state);
   const root = el(`<div class="card">
     <h2>Sunset</h2>
     <p class="muted">The day ends wherever you stand.</p>
@@ -173,6 +175,7 @@ export function showResults(state: ViewState, onNext: () => void, nextLabel = 'E
     ${tipBreakdown(state)}
     <div class="row"><span>Stars</span><b id="res-stars">${r.stars}</b></div>
     <div class="row"><span>Late mail for tomorrow</span><b id="res-late">${r.lateMail}</b></div>
+    ${finds.length ? `<h3>Found today</h3>${finds.map((t) => `<p class="story find">🍾 ${esc(t)}</p>`).join('')}` : ''}
     <button class="btn" id="play-again">${nextLabel}</button>
   </div>`, 'ui screen', 'results');
   document.body.appendChild(root);

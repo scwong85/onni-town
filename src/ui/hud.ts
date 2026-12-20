@@ -30,6 +30,7 @@ import { BOTTLE_STORIES, getHappening, getSnack, POCKETS } from '../sim/surprise
 import { getMaterial } from '../sim/home';
 import { NotifyQueue, shortNote, touchMs, type Priority } from './notify';
 import { bindingLabel, keyLabel, keymap, onKeymap, type Action } from '../input/keymap';
+import { promptKey } from './promptkey';
 
 const isTouch = (): boolean => document.body.classList.contains('touch');
 
@@ -143,6 +144,8 @@ export class Hud {
   chat: 'none' | 'next' | 'choose' = 'none';
   /** A prompt swiped away on a phone stays away until it says something else (numbers aside). */
   private promptGone = '';
+  /** The current prompt's swipe key (see promptKey). */
+  private promptNow = '';
   /** M29: where the courier was last frame, and when it last moved (for the quiet HUD and the controls line). */
   /** M29 step 4: when each blocked-verb whisper may show again. */
   private blockedAt: Record<string, number> = {};
@@ -172,7 +175,7 @@ export class Hud {
       if (r) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3][Number(r.getAttribute('data-reply'))]!); }
     });
     // Play test: on a phone, the prompt and a note can be swiped away sideways.
-    swipeAway(this.prompt, () => { this.promptGone = promptKey(this.cache.get('prompt') ?? ''); this.prompt.style.display = 'none'; });
+    swipeAway(this.prompt, () => { this.promptGone = this.promptNow; this.prompt.style.display = 'none'; });
     swipeAway(this.toastEl, () => { this.notes.dismiss(); this.pumpNotes(); });
     this.bookChip.addEventListener('pointerdown', (e) => { e.preventDefault(); this.stampBar.classList.toggle('open'); pageTurn(); });
     this.stampBar.addEventListener('pointerdown', () => { if (isTouch()) this.stampBar.classList.remove('open'); });
@@ -386,7 +389,7 @@ export class Hud {
         this.whisper(`📦 ${name(e.parcelUid)}${to ? ` for ${to.name}` : ''} <span class="heart">♥</span>`);
       }
     } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.whisper(`♥ ${getNpcDef(e.bond.npcId).name} liked that`);
-    else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.whisper(`♥ You chatted with ${getNpcDef(e.bond.npcId).name}`); else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`, 2600, 'critical');
+    else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.whisper(`♥ You chatted with ${getNpcDef(e.bond.npcId).name}`);
     else if (e.type === 'returned' && e.playerId === localId) this.whisper(`↩ ${name(e.parcelUid)} back to ${getNpcDef(e.to).name}`);
     else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : e.at === 'island' ? '⛴️ Back on the Island, by the ferry stop.' : e.at === 'skerries' ? '⛴️ The Skerries. <span class="muted">Mind the spray.</span>' : e.at === 'fell' ? '🚡 Down in the lower street, by the lift.' : e.at === 'fell_high' ? '🚡 The high tea garden. <span class="muted">Mind the cold: hot mail cools fast.</span>' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
@@ -628,6 +631,7 @@ export class Hud {
     this.guide = null;
     let html = '';
     const held = state.parcels.find((q) => !q.delivered && (q.holder === localId || q.holder2 === localId));
+    let key = promptKey(null, held);
     if (p && playing && !p.scene) {
       const perks = perksOf(state.shared, p);
       const dueWordsFor = (uid: number) => {
@@ -640,6 +644,7 @@ export class Hud {
         bagRoom: room.bagRoom, shops: openShops(state.plan), stops: openStops(state.plan, level), bagMedium: perks.envelope > 0, deliverReach: perks.reach,
         ...courierOptsFor(perks, state, localId, p.mode === 'grounded' || p.mode === 'sledding'),
       });
+      key = promptKey(act as Parameters<typeof promptKey>[0], held);
       // The pet that would take it: the goat for heavy parcels, another pet first for light ones.
       const petName = (defId: string) => { const k = petFor(state, localId, defId, perks.petCarry, perks.heavyHerd > 0)?.kind; return k ? getPetDef(k).name.toLowerCase().replace('harbour ', '') : 'pet'; };
       if (act?.kind === 'pickup') {
@@ -803,8 +808,12 @@ export class Hud {
       }
     }
     this.set(this.prompt, 'prompt', html);
-    if (this.promptGone && promptKey(html) !== this.promptGone) this.promptGone = '';
+    this.promptNow = key;
+    // Swiped away: it stays away until there is something new to do (or nothing at all for a moment).
+    if (this.promptGone && (!html || key !== this.promptGone)) this.promptGone = '';
     this.prompt.style.display = html && !this.promptGone ? 'block' : 'none';
+    // M29 step 8: a prompt with nothing to press (only what you carry and its status lines) fades while you walk.
+    this.prompt.classList.toggle('passive', key.startsWith('|'));
 
     // Throw charge (M29: the thermometer is gone; puffs show on the Deliver-to card)
     const charge = playing && p ? p.throwCharge : 0;
@@ -817,6 +826,3 @@ export class Hud {
     this.charge.classList.toggle('perfect', zone || Boolean(p && (p.aimStart ?? -1) >= 0 && charge >= AIM.perfect));
   }
 }
-
-/** A prompt's words without its numbers (a countdown or a distance), so a prompt swiped away stays away while they tick. */
-const promptKey = (html: string): string => html.replace(/\d+/g, '#');

@@ -474,7 +474,7 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
 // ---- Results ------------------------------------------------------------------------------------
 
 export function showRoundResults(
-  sm: DaySummary, run: RunState, extra: { deliveries: number; stars: number; hearts: { npcId: string; before: number; after: number; stories: string[] }[]; snapshot?: string }, onNext: () => void,
+  sm: DaySummary, run: RunState, extra: { deliveries: number; stars: number; hearts: { npcId: string; before: number; after: number; stories: string[] }[]; snapshot?: string; /** M29 step 6: bottles found today, by their stories. */ finds?: readonly string[] }, onNext: () => void,
 ): Closable {
   const heartRows = extra.hearts.filter((h) => h.after > h.before).map((h) => `<div class="row"><span>${getNpcDef(h.npcId).name}</span><span class="hearts">${Array.from({ length: h.after }, (_, k) => `<span class="${k >= h.before ? 'pop' : ''}" style="--d:${0.9 + (k - h.before) * 0.15}s">♥</span>`).join('')}<span class="off">${'♥'.repeat(MAX_HEARTS - h.after)}</span></span></div>${h.stories.map((t) => `<p class="story">${esc(t)}</p>`).join('')}`).join('');
   const gw = run.options.goodwill ? `<div class="row"><span>Goodwill</span><b id="res-goodwill">${sm.goodwill > 0 ? '+' : ''}${sm.goodwill} → ${run.goodwill}</b></div>` : '';
@@ -496,6 +496,7 @@ export function showRoundResults(
     ${sm.favours ? `<div class="row" id="res-favours"><span>Favour done</span><b>✔ ${sm.favours > 1 ? `×${sm.favours}` : ''}</b></div>` : ''}
     ${sm.broken ? `<div class="row"><span>Broken</span><b>${sm.broken}</b></div>` : ''}
     ${sm.leftover ? `<div class="row"><span>Late mail left again</span><b>${sm.leftover}</b></div>` : ''}
+    ${extra.finds?.length ? `<h3>Found today</h3>${extra.finds.map((t) => `<p class="story find">🍾 ${esc(t)}</p>`).join('')}` : ''}
     ${heartRows ? `<h3>Friendships</h3>${heartRows}` : ''}
     <div class="sticky-foot"><button class="btn" id="results-next">${run.ended ? 'The end of the round' : 'To the shop'}</button></div>
     </div>

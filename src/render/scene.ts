@@ -48,6 +48,7 @@ import { RANK_COST, RANK_NAMES } from '../save/save';
 import { getPetDef, parcelDefs, shopDefs, type PetKind } from '../sim/content';
 import { districtAt } from '../sim/level';
 import { parcelRiddle, type VisitItem } from '../sim/quests';
+import { findsLying } from '../sim/finds';
 import type { QuestMark, VisitSpot } from '../ui/quests';
 
 /** What opens a closed district, for the sign at its gate. */
@@ -306,6 +307,21 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     if (!g) { g = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.8, 28).rotateX(-Math.PI / 2), glowMat); scene.add(g); glows.set(uid, g); }
     return g;
   };
+  // M29 step 6: a glint over each surprise lying in town (a bottle, the gull's parcel, the postbox, the letters): a
+  // four-point star that twinkles, kept a readable size on screen from afar, so a find has a place to go to.
+  const glintTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d')!;
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 30);
+    grad.addColorStop(0, 'rgba(255,255,240,1)'); grad.addColorStop(0.25, 'rgba(255,230,140,0.7)'); grad.addColorStop(1, 'rgba(255,210,90,0)');
+    g.fillStyle = grad;
+    g.beginPath();
+    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, r = i % 2 ? 6 : 31; g.lineTo(32 + Math.sin(a) * r, 32 - Math.cos(a) * r); }
+    g.closePath(); g.fill();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const glintMat = new THREE.SpriteMaterial({ map: glintTex, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+  const glints: THREE.Sprite[] = [];
   const postbox = new THREE.Group();
   {
     const red = new THREE.MeshLambertMaterial({ color: '#d9a22a', emissive: '#6a4a08' });
@@ -535,7 +551,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (c) fx.burst({ x: c.x, y: c.y + 0.2, z: c.z }, 'fish_crate', 18);
         if (e.playerId === localId && !reduceMotion) follow.punch();
       }
-      if (e.type === 'gull') { const pr = state.parcels.find((q) => q.uid === e.parcelUid); if (pr) dressing.gull(pr.pos); }
+      // Gull heist (M17b): a gull flies off from the roof it left the parcel on.
+      if (e.type === 'happening' && e.id === 'gulls' && e.phase === 'start') { const h = state.surprise?.live.find((x) => x.id === 'gulls'); const pr = h && state.parcels.find((q) => q.uid === h.uid); if (pr) dressing.gull(pr.pos); }
     },
     setStyle(id: string) { applyStyle(styleById(id)); },
     /** The local courier's quest marks and spots to visit (ui/quests.ts questView). */
@@ -1026,6 +1043,22 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         glow.visible = special && !pr.delivered && !pr.pet && !pr.bag && Boolean(mesh?.visible) && pr.holder === null;
         if (mesh) glow.position.set(mesh.position.x, mesh.position.y + 0.06, mesh.position.z);
         glow.scale.setScalar(1 + 0.15 * Math.sin(time * 4));
+      }
+      // Glints (M29 step 6): one per find; the letters share one over their middle.
+      {
+        const finds = findsLying(state).filter((f, i, all) => f.kind !== 'letters' || all.findIndex((g) => g.kind === 'letters') === i);
+        while (glints.length < finds.length) { const sp = new THREE.Sprite(glintMat); sp.renderOrder = 5; scene.add(sp); glints.push(sp); }
+        glints.forEach((sp, i) => {
+          const f = finds[i];
+          sp.visible = Boolean(f);
+          if (!f) return;
+          const y = f.pos.y + (f.kind === 'postbox' ? 1.9 : 0.9) + Math.sin(time * 2 + i) * 0.08;
+          sp.position.set(f.pos.x, y, f.pos.z);
+          const d = follow.camera.position.distanceTo(sp.position);
+          const tw = reduceMotion ? 1 : 0.75 + 0.35 * Math.abs(Math.sin(time * 3.1 + i * 1.7));
+          sp.scale.setScalar(Math.max(0.9, Math.min(6, d * 0.045)) * tw);
+          sp.material.rotation = reduceMotion ? 0 : time * 0.4;
+        });
       }
       const box = live.find((h) => h.id === 'postbox');
       postbox.visible = Boolean(box?.spot);

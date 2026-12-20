@@ -22,7 +22,7 @@ describe('M5 day plans', () => {
     // Across a handful of seeds every weather and every event shows up.
     const days = Array.from({ length: 60 }, (_, i) => plan(i));
     expect(new Set(days.map((d) => d.weather))).toEqual(new Set(['clear', 'fog', 'snow', 'gale']));
-    expect(new Set(days.map((d) => d.event))).toEqual(new Set(['market', 'gulls', 'bridge', 'lanterns']));
+    expect(new Set(days.map((d) => d.event))).toEqual(new Set(['market', 'bridge', 'lanterns']));
   });
 
   it('scales parcel count, two-person parcels and the 3-star bar with the number of couriers', () => {
@@ -67,7 +67,7 @@ describe('M5 day plans', () => {
   });
 
   it('weather and events change the world: ice on the canal, stalls, barriers, wind, lantern golden hour', () => {
-    expect(planBoxes({ weather: 'snow', event: 'gulls' }).some((b) => b.mat === 'ice')).toBe(true);
+    expect(planBoxes({ weather: 'snow', event: 'none' }).some((b) => b.mat === 'ice')).toBe(true);
     const townsfolk = planBoxes({ weather: 'clear', event: 'none' }).length; // their bodies are solid
     expect(townsfolk).toBeGreaterThan(10);
     expect(planBoxes({ weather: 'clear', event: 'market' })).toHaveLength(townsfolk + MARKET_STALLS.length);
@@ -146,7 +146,7 @@ describe('M5 weather, events and parcel traits in the sim', () => {
 
   it('snow makes the ground slippery: a courier keeps sliding after letting go', async () => {
     const slide = async (weather: 'snow' | 'clear') => {
-      const w = await createWorld(1, 1, { plan: plan(1, 1, { weather, event: 'gulls' }) });
+      const w = await createWorld(1, 1, { plan: plan(1, 1, { weather, event: 'none' }) });
       await standOn(w, 10, 10);
       run(w, 60, frame({ moveX: 1 }));
       const x0 = w.state.players[0]!.pos.x;
@@ -158,7 +158,7 @@ describe('M5 weather, events and parcel traits in the sim', () => {
 
   it('a gale pushes gliders downwind', async () => {
     const drift = async (weather: 'gale' | 'clear') => {
-      const w = await createWorld(1, 1, { plan: { ...plan(1, 1, { weather, event: 'gulls' }), wind: weather === 'gale' ? { x: 3.5, z: 0 } : { x: 0, z: 0 } } });
+      const w = await createWorld(1, 1, { plan: { ...plan(1, 1, { weather, event: 'none' }), wind: weather === 'gale' ? { x: 3.5, z: 0 } : { x: 0, z: 0 } } });
       await standOn(w, 0, 10);
       teleportPlayer(w, 0, { x: 0, y: 12, z: 10 });
       run(w, 2, frame({ buttons: Button.JUMP }));
@@ -177,14 +177,6 @@ describe('M5 weather, events and parcel traits in the sim', () => {
     run(w, 30, frame({ moveZ: -1, buttons: Button.JUMP }));
     run(w, 120, frame({ moveZ: -1 }));
     expect(w.state.players[0]!.pos.z).toBeGreaterThan(-29);
-  });
-
-  it('seagulls carry off a parcel left lying around', async () => {
-    const w = await createWorld(1, 1, { plan: plan(2, 1, { event: 'gulls', weather: 'clear' }) });
-    const p = w.state.parcels.find((q) => q.defId !== 'rank_letter' && !['sofa', 'cello', 'wedding_cake'].includes(q.defId))!;
-    p.pos = { x: p.spawn.x + 3, y: p.spawn.y, z: p.spawn.z };
-    run(w, 7 * 60, frame());
-    expect(w.state.events.some((e) => e.type === 'gull' && e.parcelUid === p.uid)).toBe(true);
   });
 
   it('urgent letters earn a bonus before noon', async () => {

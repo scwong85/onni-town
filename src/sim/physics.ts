@@ -1,5 +1,6 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { Box, Level } from './level';
+import { findRamps } from './stairs';
 import type { Vec3 } from './types';
 
 export const CAPSULE_HALF_HEIGHT = 0.5;
@@ -43,6 +44,14 @@ export function createPhysics(level: Level): PhysicsWorld {
     world.step(); // populate the query pipeline
   };
   addBoxes(level.boxes);
+  // Play test: an unseen ramp up each flight of steps, so the courier walks up instead of hopping riser by riser.
+  for (const r of findRamps(level.boxes)) {
+    const half = r.axis === 'x' ? r.half : [r.half[2], r.half[1], r.half[0]] as const;
+    const t = r.axis === 'x' ? r.tilt : -r.tilt; // about +z, +x tips up; about +x, +z tips down
+    const q = r.axis === 'x' ? { x: 0, y: 0, z: Math.sin(t / 2), w: Math.cos(t / 2) } : { x: Math.sin(t / 2), y: 0, z: 0, w: Math.cos(t / 2) };
+    world.createCollider(RAPIER.ColliderDesc.cuboid(half[0], half[1], half[2]).setTranslation(...r.pos).setRotation(q));
+  }
+  world.step();
 
   return {
     addBoxes,

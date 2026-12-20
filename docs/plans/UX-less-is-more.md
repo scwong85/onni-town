@@ -201,9 +201,11 @@ The current 10 onboarding tips in `tutorial.json` would be reordered to this sch
    and a Stamp gives the verb back. Fragile: no jump or glide. Hot: hands only. Cold: no dash. The thermometer goes;
    puffs and cracks show on the Deliver-to card instead. Same Stamp ids, no save migration. Balance bots re-run.
 5. **World labels by distance.** Icons far, text near; "deliver here" only for carried mail. *Done 2026-12-20: words within 8 m (30 m for your mail), at most 3 at once (`src/render/labelpick.ts`).*
-6. **Surprises with a place.** Bottle glint and chime, a ✨ edge arrow, its reward as a moment and on the postcard.
-7. **Days 1–5 schedule.** Reorder the tips; a day that needs a throw.
-8. **Tests and the screen-budget check,** docs, deploy.
+6. **Surprises with a place.** Bottle glint and chime, a ✨ edge arrow, its reward as a moment and on the postcard. *Done 2026-12-20: every find (the bottle, the gull's parcel, the postbox, the letters) glints and chimes, one ✨ arrow points at the nearest (`src/sim/finds.ts`); the story goes on both postcards under "Found today".*
+7. **Days 1–5 schedule.** Reorder the tips; a day that needs a throw. *Done 2026-12-20 for free play (`INTRO` in `src/sim/dayplan.ts`): the mail each day may hold, Bridge works on day 4 once Old Town is open (rank 2) with one harbour parcel for Old Town, a bottle on day 5 (on a beach once the Island is open, else the harbour's southern edge). Four new one-time tips (hot, fragile, throw, glint) come the first time each is in your hands.*
+8. **Tests and the screen-budget check,** docs, deploy. *Done 2026-12-20: the e2e check walks a courier with mail and samples the HUD; it found 10 fully visible elements, so the delivery list, a prompt with nothing to press and the corner buttons now fade while walking too. Whispers are outside the budget (the lowest tier); world labels keep their own cap of 3.*
+
+Also cut in M29 (designer, 2026-12-20): the **Seagull raid** day event and its *Gull season* card. A gull took only parcels left on the ground, which nobody does, so the day played like any other. Save v24 moves a round saved on that card to *Storm over the harbour*. The *Gull heist* happening (a parcel snatched onto a roof) stays: it does something, and now has a place.
 
 ## 10. Decisions (designer, 2026-12-19)
 

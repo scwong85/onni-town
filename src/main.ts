@@ -26,13 +26,14 @@ import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
 import { getNpcDef, getParcelDef, getPetDef, parcelDefs } from './sim/content';
 import { dayFraction, isGoldenHour } from './sim/day';
-import { CARD_EVENTS, EVENTS, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
+import { CARD_EVENTS, EVENTS, introDay, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK, perksFor, stampDefs } from './sim/stamps';
 import type { ViewState } from './sim/view';
 import { level as baseLevel, regionMusic } from './sim/level';
 import { createWorld, letterboxOf, perksOf, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
-import { Music, chime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
+import { bottleStories, FIND_CHIME, findsLying, nearestFind } from './sim/finds';
+import { Music, chime, findChime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
 import { Hud, pressButton } from './ui/hud';
@@ -65,7 +66,11 @@ const parcelIds = (params.get('parcels') ?? '').split(',').filter((id) => parcel
 const fixed = parcelIds.length > 0;
 const forceWeather = WEATHERS.find((w) => w === params.get('weather')) as Weather | undefined;
 const forceEvent = ([...EVENTS, ...CARD_EVENTS] as readonly string[]).includes(params.get('event') ?? '') ? (params.get('event') as DayEvent) : undefined;
+/** M29 step 6: finds that have chimed (day seed, kind, which). */
+const chimed = new Set<string>();
 const e2e = Boolean(import.meta.env.VITE_E2E);
+/** M29 step 7: the first-days schedule (free play days 1–5); off for end-to-end runs and fixed days unless `?intro=1`. */
+const introOn = params.get('intro') === '1' || (!e2e && !fixed);
 const netKind = e2e ? params.get('net') : null;
 const latencyMs = e2e ? Number(params.get('lat')) || 0 : 0;
 const jitterMs = e2e ? Number(params.get('jit')) || 0 : 0;
@@ -138,6 +143,8 @@ async function boot() {
     const profiles = host!.profiles;
     return planDay({
       seed: seedFor(n), players: host!.roster.length, dayNumber: n, restored: save.town.restored, lateMail: save.town.lateMail,
+      // M29 step 7: a new courier's first five days bring one new thing each (end-to-end runs only with ?intro=1).
+      ...(introOn ? { intro: introDay(n) } : {}),
       rankTests: profiles.filter((p) => p.profile.rankTest).map((p) => p.id),
       ...festivalOpts(n, Math.max(1, ...profiles.map((p) => p.profile.rank))),
       // The best courier in the room opens the districts; anyone's heart shortcuts are open for everyone.
@@ -154,7 +161,7 @@ async function boot() {
     });
   };
   const forecastFor = (n: number) => {
-    const p = planDay({ seed: seedFor(n), players: 1, ...festivalOpts(n, save.rank) });
+    const p = planDay({ seed: seedFor(n), players: 1, ...festivalOpts(n, save.rank), ...(introOn ? { intro: introDay(n), teamRank: Math.max(1, save.rank) } : {}) });
     return { weather: p.weather, event: p.event, ...(p.festival ? { festival: p.festival.name } : {}) };
   };
   /** Solo gets the cake and soup; a sofa needs two couriers, so it only appears with a friend. */
@@ -692,7 +699,7 @@ async function boot() {
     const mine = w.deliveries.filter((d) => d.playerId === 0);
     let snapshot: string | undefined;
     try { snapshot = renderer.snapshot(); } catch { /* a postcard without a picture */ }
-    const results = showRoundResults(sm, r, { deliveries: mine.length, stars: mine.reduce((a, d) => a + d.stars, 0), hearts: rec.hearts, ...(snapshot ? { snapshot } : {}) }, () => {
+    const results = showRoundResults(sm, r, { deliveries: mine.length, stars: mine.reduce((a, d) => a + d.stars, 0), hearts: rec.hearts, finds: bottleStories(w), ...(snapshot ? { snapshot } : {}) }, () => {
       results.close();
       if (!r.ended) { shopScreen(); return; }
       const done = finishRound({ ...save, run: r }, r);
@@ -804,9 +811,25 @@ async function boot() {
     guide.update(hud.guide, input.lastDevice, !session.started || state.day.phase !== 'playing' || roundScreen !== null || draftWaiting || menuOpen());
     // Onboarding: the first time each thing comes up, a one-line tip (never twice, never blocking).
     if (state.day.phase === 'playing' && roundScreen === null && deliveries.followed !== null) { tips.show('parcel'); tips.show('clock'); }
+    // M29 step 7: one tip for each new thing, the first time it is in your hands (or in town); the first days bring them in this order.
+    if (state.day.phase === 'playing' && roundScreen === null) {
+      const held = state.parcels.find((q) => !q.delivered && (q.holder === session.localId || q.holder2 === session.localId));
+      const traits = held ? getParcelDef(held.defId).traits : [];
+      if (traits.includes('hot') || traits.includes('cold')) tips.show('hot');
+      if (traits.includes('fragile')) tips.show('fragile');
+      if ((state.plan?.event === 'bridge' || (introOn && !roundMode && introDay(dayNumber) === 4)) && held && !traits.includes('heavy')) tips.show('throw');
+      if (findsLying(state).length) tips.show('glint');
+    }
     if (draftWaiting) tips.show('draft');
     if (roundScreen === 'shop') tips.show('shop');
     deliveries.update(state, session.localId, renderer.project, window.innerWidth, window.innerHeight, input.lastDevice);
+    // M29 step 6: a surprise lying close by chimes once as you come near (each one once a day).
+    {
+      const me = state.players.find((p) => p.id === session.localId);
+      const near = me ? nearestFind(findsLying(state), me.pos) : null;
+      const key = near && `${state.plan?.seed ?? 0}:${near.find.kind}:${near.find.uid ?? (near.find.kind === 'letters' ? '' : `${Math.round(near.find.pos.x)},${Math.round(near.find.pos.z)}`)}`;
+      if (near && key && near.dist < FIND_CHIME && !chimed.has(key)) { chimed.add(key); findChime(); }
+    }
     // The shop closes when its courier walks away from the counter.
     if (shop.isOpen) {
       const me = state.players.find((p) => p.id === session.localId);

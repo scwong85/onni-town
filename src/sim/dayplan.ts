@@ -10,13 +10,13 @@ import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
 import { planSchedule, type Stop } from './routines';
 import { trophyBoxes, type Trophy } from './trophies';
-import { BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, planShift, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
+import { BEACHES, BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, planShift, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 import { pickGiftGivers, planFinds, type PlannedFind } from './home';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
-export type DayEvent = 'none' | 'market' | 'gulls' | 'bridge' | 'lanterns' | 'lantern_market' | 'kites' | 'ice_fair';
+export type DayEvent = 'none' | 'market' | 'bridge' | 'lanterns' | 'lantern_market' | 'kites' | 'ice_fair';
 export const WEATHERS: readonly Weather[] = ['clear', 'fog', 'snow', 'gale'];
-export const EVENTS: readonly DayEvent[] = ['market', 'gulls', 'bridge', 'lanterns'];
+export const EVENTS: readonly DayEvent[] = ['market', 'bridge', 'lanterns'];
 
 export const WEATHER_INFO: Record<Weather, { name: string; blurb: string }> = {
   clear: { name: 'Clear', blurb: 'Blue sky, gentle breeze.' },
@@ -27,7 +27,6 @@ export const WEATHER_INFO: Record<Weather, { name: string; blurb: string }> = {
 export const EVENT_INFO: Record<DayEvent, { name: string; blurb: string }> = {
   none: { name: 'A quiet day', blurb: 'Nothing special going on.' },
   market: { name: 'Market festival', blurb: 'Stalls fill the square. Tips +50% all day.' },
-  gulls: { name: 'Seagull raid', blurb: 'Parcels left lying around get carried off by gulls.' },
   bridge: { name: 'Bridge repairs', blurb: 'The Grand Bridge into Old Town is closed. Go round, or throw over.' },
   lanterns: { name: 'Lantern night', blurb: 'Golden hour lasts twice as long.' },
   lantern_market: { name: 'Lantern Market', blurb: 'Crowds, stalls and a dragon parade; lantern strings catch gliders.' },
@@ -236,7 +235,24 @@ export interface PlanOptions {
   trophies?: readonly Trophy[];
   /** F2: a free-play Festival day: its name, and the set of parcels it brings (weather and event come in the options above). */
   festival?: { id: string; name: string; onlyParcels?: readonly string[] };
+  /** M29 step 7: a new free-play courier's first days (1–5), each bringing one new thing; see INTRO. */
+  intro?: number;
 }
+
+/**
+ * M29 step 7: what a new courier meets on free-play days 1–5 (plan §7). Each day lets in one more kind of mail
+ * (`allow`: the traits that may show up; `want`: how many of the day's new kind at least), and the day's event:
+ * day 4 closes the Grand Bridge (a throw crosses it), day 5 washes a bottle ashore. From day 6 on, days run as usual.
+ */
+export const INTRO: Readonly<Record<number, { allow: readonly string[]; want?: { traits: readonly string[]; n: number }; event?: DayEvent; duo: boolean }>> = {
+  1: { allow: ['heavy', 'urgent'], event: 'none', duo: false },
+  2: { allow: ['heavy', 'urgent', 'hot', 'cold'], want: { traits: ['hot', 'cold'], n: 2 }, event: 'none', duo: false },
+  3: { allow: ['heavy', 'urgent', 'hot', 'cold', 'fragile'], want: { traits: ['fragile'], n: 2 }, event: 'none', duo: true },
+  4: { allow: ['heavy', 'urgent', 'hot', 'cold', 'fragile'], event: 'bridge', duo: true },
+  5: { allow: ['heavy', 'urgent', 'hot', 'cold', 'fragile', 'secret', 'alive'], duo: true },
+};
+/** The intro day for free-play day `n`, if it is one. */
+export const introDay = (n: number | undefined): number | undefined => (n !== undefined && n >= 1 && n <= 5 ? n : undefined);
 
 /** The first days of a round keep to two neighbouring districts, so a courier with few Stamps and skills is not sent across the whole map. */
 export const EARLY_DAYS = 2;
@@ -282,7 +298,12 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const ferry = mulberry32(hashSeed(o.seed, 0xfe44));
   for (const n of npcDefs) if (n.visitor && !restored.includes(`visitor:${n.id}`) && ferry() < VISITOR_CHANCE) restored.push(`visitor:${n.id}`);
   const weather = o.weather ?? pickWeighted(rng, WEATHERS, (w) => (w === 'clear' ? 4 : 2));
-  const event = o.event ?? EVENTS[Math.floor(rng() * EVENTS.length)]!;
+  const intro = !o.round && o.intro !== undefined ? INTRO[o.intro] : undefined;
+  // Intro days (M29): no event, or the day's own; the bridge only once Old Town is open (else a quiet day). The roll
+  // is drawn whenever no event is given (so an intro day's mail matches the same day without the intro).
+  const introEvent = intro?.event === 'bridge' && !openDistricts(o.teamRank ?? MAX_RANK, level, o.restored ?? []).includes('oldtown') ? 'none' : intro?.event;
+  const rolled = o.event ?? EVENTS[Math.floor(rng() * EVENTS.length)]!;
+  const event = o.event ?? introEvent ?? rolled;
   const angle = rng() * Math.PI * 2;
   // M24 Kite Hill: the kite festival's gale blows harder.
   const blow = 3.5 * (event === 'kites' ? KITES.windMul : 1);
@@ -359,7 +380,10 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     : R?.onlyTrait ? allMail.filter((d) => (d.traits as readonly string[]).includes(R.onlyTrait!)) : allMail;
   // Day 1 of a round (play test after M17a): no secret letters or wriggling kittens while learning the town.
   const learning = R?.day === 1 ? themed.filter((d) => !d.traits.some((t) => t === 'secret' || t === 'alive')) : themed;
-  const pool = learning.length ? learning : themed.length ? themed : allMail;
+  const pool0 = learning.length ? learning : themed.length ? themed : allMail;
+  // Intro days (M29): only the traits the courier has met so far.
+  const introPool = intro && !festSet ? pool0.filter((d) => d.traits.every((t) => intro.allow.includes(t))) : pool0;
+  const pool = introPool.length ? introPool : pool0;
   const weightOf = (x: ParcelDef) => x.weight * (R ? R.tierWeights[tierOf(x.traits, false, false)] ?? 0.05 : 1) + (R || festSet ? 0.01 : 0);
   const count = new Map<string, number>();
   const draw = (defs: ParcelDef[]) => {
@@ -387,14 +411,22 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     });
   };
   // A Festival's own set (`onlyParcels`) has a duo only if its list names one (the Lantern Festival's dragon head).
-  const duoCount = R ? (R.day >= 2 && duos.length && !R.onlyTrait ? 1 : 0) : festSet && !duos.length ? 0 : scale.duo;
+  const duoCount = R ? (R.day >= 2 && duos.length && !R.onlyTrait ? 1 : 0) : festSet && !duos.length ? 0 : intro && !intro.duo ? 0 : scale.duo;
   const total = R ? R.dawn : scale.parcels;
   const heavies = singles.filter((d) => d.traits.includes('heavy'));
   for (let i = 0; i < duoCount; i++) {
     if (o.noDuo && heavies.length) add(draw(heavies), () => spots[si++ % spots.length]!);
     else if (!o.noDuo) add(draw(duos), () => duoSpots[di++ % duoSpots.length]!);
   }
-  for (let i = 0; i < total - duoCount; i++) add(draw(singles), () => spots[si++ % spots.length]!);
+  // Intro days: the day's new kind of mail shows up at least `want.n` times.
+  const wanted = intro?.want && !festSet ? singles.filter((d) => d.traits.some((t) => intro.want!.traits.includes(t))) : [];
+  for (let i = 0; i < total - duoCount; i++) add(draw(i < (intro?.want?.n ?? 0) && wanted.length ? wanted : singles), () => spots[si++ % spots.length]!);
+  // Day 4 with the bridge closed: one parcel waiting on the harbour side is for someone in Old Town, so the day asks for a throw (or the long way round).
+  if (intro && event === 'bridge') {
+    const old = npcs.filter((n) => districtAt(homes.get(n.id)![0]!, homes.get(n.id)![2]!) === 'oldtown' && n.id !== POST);
+    const q = parcels.find((p) => !p.late && !p.forPlayer && districtAt(p.spawn[0], p.spawn[2]) === 'harbour' && getParcelDef(p.defId).size !== 'duo' && !getParcelDef(p.defId).traits.includes('heavy'));
+    if (q && old.length && districtAt(homes.get(q.recipientId)![0]!, homes.get(q.recipientId)![2]!) !== 'oldtown') q.recipientId = old[Math.floor(rng() * old.length)]!.id;
+  }
   // Round surprises (M17b), drawn after everything above so they never change the dawn mail.
   let surprises: DayPlan['surprises'];
   if (R) {
@@ -446,6 +478,18 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
       };
     }
     surprises = { happenings, ...(R.weatherShift ? { shift: planShift(o.seed, R.day) } : {}), ...(seal ? { seal } : {}), ...(challenge ? { challenge } : {}), ...(black ? { black } : {}) };
+  } else if (intro && o.intro === 5) {
+    // Intro day 5 (M29): a bottle washes ashore a little way into the day: on a beach once the Island is open, else
+    // at the harbour's open spot nearest the sea (the far south). Its own random stream, so the dawn mail is the same.
+    const r = mulberry32(hashSeed(o.seed, 0xb07));
+    const beaches = BEACHES.filter((b) => isOpen(b));
+    const shore = [...spots].sort((x, y) => y[2]! - x[2]!)[0];
+    const spot = beaches.length ? beaches[Math.floor(r() * beaches.length)]! : shore;
+    if (spot) {
+      const at: [number, number, number] = [spot[0]!, spot[1]!, spot[2]!];
+      const story = Math.floor(r() * BOTTLE_STORIES.length);
+      surprises = { happenings: [{ id: 'bottle', at: 0.2, spot: at, parcel: { defId: 'bottle_message', recipientId: recipientFor(at), spawn: at, surprise: 'bottle', story, streamed: true } }] };
+    }
   }
   // M21: a favour from someone in town today whose errand fits the day.
   const inTown = new Set(npcs.map((n) => n.id));

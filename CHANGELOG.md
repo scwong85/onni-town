@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-20 — M29 steps 6–8: surprises with a place, the first five days, the screen budget; the Seagull raid is gone
+
+Plan: `docs/plans/UX-less-is-more.md` §7–§9.
+- **Surprises with a place (step 6):** whatever lies somewhere to be found (a message in a bottle, the gull's parcel on its roof, the lucky postbox, the mailbag's letters) has a twinkling glint over it that stays readable from afar, one ✨ arrow on the screen's edge points at the nearest while it is off screen, and a soft chime plays once as you come within 14 m (`src/sim/finds.ts`). A bottle's story still shows as a moment, and now also on the sunset postcard (rounds and free play) under *Found today*. The Gull heist plays its gull flying off.
+- **The first five days (step 7, free play):** day 1 plain mail only (no hot, cold, fragile, secret or wriggling parcels, no two-person parcel) and no event; day 2 hot and cold mail (at least two); day 3 fragile mail (at least two) and two-person parcels; day 4 Bridge works once Old Town is open, with one parcel on the harbour side for someone in Old Town (throw it over, or go round); day 5 a bottle washes ashore. New one-time tips for hot/cold mail, fragile mail, throwing and the glint come the first time each is in your hands. A save past day 5 never sees this; end-to-end runs keep it off unless `?intro=1`.
+- **The screen budget (step 8):** a new e2e test walks a courier carrying mail and samples the HUD every second. It found 10 elements fully visible; now the delivery list (the Deliver-to card says the same), a prompt with nothing to press, and the book, quest, map and settings buttons fade while walking too (on a phone the buttons stay half visible). Walking now leaves the clock, the card, edge arrows and one message.
+- **The Seagull raid is gone:** the day event and its *Gull season* card did nothing in play (a gull took only parcels left on the ground). Free-play days roll from the market, Bridge works and Lantern night. **Save v24**: a round saved on Gull season plays *Storm over the harbour* instead. The Gull heist happening stays.
+- Tests: finds and the postcard's stories, the intro days (`tests/m29-intro.test.ts`), the v24 migration, the screen-budget e2e check; a bridge test now asks for a quiet day (seed 1 rolls Bridge works without the raid in the roll).
+
+## 2026-12-20 — Play test: easier stairs
+
+- The courier climbed a flight of steps one riser at a time (stopped at each, then lifted), at about 1.5 m/s. Each flight now has an unseen ramp for the courier only, just under the steps' front edges (`src/sim/stairs.ts` finds them in the level: 3+ even steps of 0.1–0.32 m). Up and down the Hill flights, Kaisu's and the Hill steps and the Chinatown stairs now go at about 4 m/s. The steps look the same; pets, townsfolk and the route planner still use the steps.
+- Tests: what counts as a flight, every town flight has one, and a courier walks up and down a Hill flight at near walking pace.
+- **The phone prompt stays swiped away:** a swiped prompt came back whenever its words changed, and the Dispatch board line (Goat → Lumi · Pelican → Ilmari) or a pet's send hint changes all the time. It now stays away until there is something new to do: a parcel to pick up, someone to talk or deliver to, a shop or a stop, or a different parcel in hand (`src/ui/promptkey.ts`, tested in `tests/promptkey.test.ts`).
+
 ## 2026-12-20 — M29 step 5: world labels by distance
 
 Name boards no longer fill the street (plan: `docs/plans/UX-less-is-more.md` §6, §8).
