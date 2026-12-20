@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { migrate } from '../src/save/migrate';
 import { applyRoundDay, buyCosmeticWithPostStamps, finishRound, freshSave, nextRestoration, postStampCost } from '../src/save/save';
-import { getParcelDef } from '../src/sim/content';
+import { getNpcDef, getParcelDef } from '../src/sim/content';
 import { REWARDS, scoreDelivery, temperatureQuality } from '../src/sim/parcels';
 import { planDay, TIER_TIPS, tipTierOf } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
@@ -272,7 +272,7 @@ describe('M17 rounds: a bot plays a whole round', () => {
 });
 
 describe('M17 save v6', () => {
-  it('a v5 save starts fresh, keeping the name, looks and friends, with a one-time notice', () => {
+  it('a v5 save starts fresh, keeping the name and looks, with a one-time notice (M30: friendship is gone)', () => {
     const v5 = {
       version: 5, name: 'Ilona', rank: 4, rankTest: false, warmth: 120, coins: 900, friendship: { aino_baker: 9 },
       cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: ['shoes'], pets: { owned: ['seal'], along: ['seal'] },
@@ -280,10 +280,11 @@ describe('M17 save v6', () => {
     };
     const s = migrate(v5);
     expect(s).toMatchObject({
-      version: 24, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
+      version: 25, name: 'Ilona', rank: 1, warmth: 0, coins: 0, notice: 'fresh',
       cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: [], town: { restored: [], day: 0 },
     });
     expect(s.run).toBeUndefined();
+    expect('friendship' in s).toBe(false);
     expect(migrate(freshSave())).toEqual(freshSave());
   });
 
@@ -292,7 +293,7 @@ describe('M17 save v6', () => {
     takeDawnPick(run, 0);
     const old = JSON.parse(JSON.stringify({ ...freshSave(), version: 23, run: { ...run, card: 'gull_season', nextCards: ['gull_season', 'quiet_sunday'], history: [] }, album: { ...freshSave().album, cards: ['gull_season', 'storm_harbour'] } }));
     const s = migrate(old);
-    expect(s.version).toBe(24);
+    expect(s.version).toBe(25);
     expect(s.run?.card).toBe('storm_harbour');
     expect(s.run?.nextCards).toEqual(['storm_harbour', 'quiet_sunday']);
     expect(s.album.cards).toEqual(['storm_harbour']);
@@ -312,11 +313,11 @@ describe('M17 save v6', () => {
   it('round days fill the album; a won round pays post stamps, raises ascension and restores the next place', () => {
     const run = newRun(5, { goodwill: true, slots: true });
     const day = { deliveries: [{ parcelUid: 0, npcId: 'aino_baker', stars: 3, warmth: 3, tip: 15, golden: false, tick: 10, playerId: 0, defId: 'cake', urgentBonus: false, forPlayer: -1 }] };
-    const { save, hearts } = applyRoundDay(freshSave(), day, run);
+    const { save, stories } = applyRoundDay(freshSave(), day, run);
     expect(save.album.parcels.cake).toEqual({ delivered: 1, bestStars: 3, first: { courier: 'ronja', round: 1, day: 1 } });
     expect(save.album.cards).toEqual([run.card]);
     expect(save.coins).toBe(0); // coins belong to the run
-    expect(hearts[0]!.npcId).toBe('aino_baker');
+    expect(stories).toEqual([{ npcId: 'aino_baker', text: getNpcDef('aino_baker').stories[0] }]);
     run.score = 130; run.ended = 'won';
     const done = finishRound({ ...save, run }, run);
     expect(done.save.run).toBeUndefined();

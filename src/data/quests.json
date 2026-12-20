@@ -1,5 +1,5 @@
 {
- "_comment": "Quests (M14). A giver with a quest for you shows ! and offers it in a chat. Steps: carry (a quest parcel waits with `from`, goes to `to`; with `hint` its recipient is a riddle until someone tells you), visit (walk up to each spot), back (talk to the giver again). Story quests (`chain`, `once`) unlock by `after` and friendship `hearts`; their letters are kept in the quest log. Thanks lines are spoken by whoever the last step ends with.",
+ "_comment": "Quests (M14). A giver with a quest for you shows ! and offers it in a chat. Steps: carry (a quest parcel waits with `from`, goes to `to`; with `hint` its recipient is a riddle until someone tells you), visit (walk up to each spot), back (talk to the giver again). Story quests (`chain`, `once`) unlock by `after`; their letters are kept in the quest log. Thanks lines are spoken by whoever the last step ends with.",
  "quests": [
   {
    "id": "aino_glasses",
@@ -28,7 +28,6 @@
    ],
    "reward": {
     "coins": 30,
-    "friendship": 2,
     "mats": ["jam"]
    }
   },
@@ -59,7 +58,6 @@
    ],
    "reward": {
     "coins": 30,
-    "friendship": 2,
     "mats": ["fish"]
    }
   },
@@ -90,7 +88,6 @@
    ],
    "reward": {
     "coins": 35,
-    "friendship": 2,
     "mats": ["sea_glass"]
    },
    "when": {
@@ -124,7 +121,6 @@
    ],
    "reward": {
     "coins": 30,
-    "friendship": 2,
     "mats": ["honey", "honey"]
    }
   },
@@ -155,7 +151,6 @@
    ],
    "reward": {
     "coins": 40,
-    "friendship": 2,
     "mats": ["driftwood", "driftwood"]
    },
    "when": {
@@ -189,8 +184,7 @@
     "Tell Rasmus his form is under the counter. It always is."
    ],
    "reward": {
-    "coins": 35,
-    "friendship": 1
+    "coins": 35
    }
   },
   {
@@ -220,8 +214,7 @@
     "They shan't have it."
    ],
    "reward": {
-    "coins": 35,
-    "friendship": 1
+    "coins": 35
    },
    "when": {
     "rank": 2
@@ -254,8 +247,7 @@
     "I'll wear it twice round. Thank her for me."
    ],
    "reward": {
-    "coins": 35,
-    "friendship": 1
+    "coins": 35
    },
    "when": {
     "rank": 2
@@ -288,8 +280,7 @@
     "They'll want to sail it all. Help."
    ],
    "reward": {
-    "coins": 45,
-    "friendship": 1
+    "coins": 45
    },
    "when": {
     "rank": 2
@@ -346,8 +337,7 @@
     "...Don't tell me."
    ],
    "reward": {
-    "coins": 40,
-    "friendship": 2
+    "coins": 40
    }
   },
   {
@@ -406,7 +396,6 @@
    ],
    "reward": {
     "coins": 35,
-    "friendship": 2,
     "mats": ["honey"]
    },
    "when": {
@@ -466,7 +455,6 @@
    ],
    "reward": {
     "coins": 35,
-    "friendship": 2,
     "mats": ["fish"]
    }
   },
@@ -521,7 +509,6 @@
    ],
    "reward": {
     "coins": 45,
-    "friendship": 2,
     "mats": ["berries", "flower"]
    }
   },
@@ -553,8 +540,7 @@
     "Look here: routes I've never heard of. 'Fog Point'. 'The Skerries'. 'Over the pass'. Where did they go?"
    ],
    "reward": {
-    "coins": 50,
-    "friendship": 3
+    "coins": 50
    }
   },
   {
@@ -610,12 +596,10 @@
    ],
    "reward": {
     "coins": 60,
-    "friendship": 3,
     "letter": "ragnar_1"
    },
    "when": {
-    "after": "hilda_1",
-    "hearts": 1
+    "after": "hilda_1"
    }
   },
   {
@@ -648,12 +632,10 @@
    ],
    "reward": {
     "coins": 60,
-    "friendship": 3,
     "letter": "ragnar_2"
    },
    "when": {
-    "after": "hilda_2",
-    "hearts": 2
+    "after": "hilda_2"
    }
   },
   {
@@ -685,12 +667,10 @@
    ],
    "reward": {
     "coins": 80,
-    "friendship": 4,
     "letter": "ragnar_3"
    },
    "when": {
-    "after": "hilda_3",
-    "hearts": 3
+    "after": "hilda_3"
    }
   },
   {
@@ -744,7 +724,6 @@
    ],
    "reward": {
     "coins": 45,
-    "friendship": 2,
     "mats": ["shell", "berries"]
    }
   },
@@ -775,7 +754,6 @@
    ],
    "reward": {
     "coins": 60,
-    "friendship": 3,
     "mats": ["flower", "sea_glass"]
    }
   },
@@ -826,8 +804,7 @@
     "Out to sea. To the Skerries. The old fool. The old brave fool."
    ],
    "reward": {
-    "coins": 70,
-    "friendship": 3
+    "coins": 70
    },
    "when": {
     "after": "hilda_4"
@@ -861,12 +838,10 @@
     "...A recipe. For lamp oil. 'For Fog Point, when someone's ready to light it again.' Oh, Ragnar."
    ],
    "reward": {
-    "coins": 80,
-    "friendship": 3
+    "coins": 80
    },
    "when": {
-    "after": "torsti_1",
-    "hearts": 1
+    "after": "torsti_1"
    }
   },
   {
@@ -897,12 +872,10 @@
     "Now. One more thing, and you'll see why I never stopped waiting."
    ],
    "reward": {
-    "coins": 80,
-    "friendship": 3
+    "coins": 80
    },
    "when": {
-    "after": "torsti_2",
-    "hearts": 2
+    "after": "torsti_2"
    }
   },
   {
@@ -943,12 +916,10 @@
    ],
    "reward": {
     "coins": 100,
-    "friendship": 4,
     "letter": "ragnar_4"
    },
    "when": {
-    "after": "torsti_3",
-    "hearts": 3
+    "after": "torsti_3"
    }
   },
   {
@@ -998,8 +969,7 @@
     "The beam is whole again. Ragnar would have wept. Quietly, with a spanner in his hand."
    ],
    "reward": {
-    "coins": 90,
-    "friendship": 3, "stamps": ["dry_bag", "ferry_fare"] }
+    "coins": 90, "stamps": ["dry_bag", "ferry_fare"] }
   },
   {
    "id": "ilse_2",
@@ -1029,11 +999,9 @@
     "'The last mark,' it says. 'For whoever comes after.' Well. That's you."
    ],
    "reward": {
-    "coins": 110,
-    "friendship": 3, "stamps": ["gulls_errand", "spyglass"] },
+    "coins": 110, "stamps": ["gulls_errand", "spyglass"] },
    "when": {
-    "after": "ilse_1",
-    "hearts": 1
+    "after": "ilse_1"
    }
   },
   {
@@ -1074,11 +1042,9 @@
    ],
    "reward": {
     "coins": 160,
-    "friendship": 4,
     "letter": "ragnar_5", "stamps": ["lamp_keeper", "harbour_pilot"] },
    "when": {
-    "after": "ilse_2",
-    "hearts": 3
+    "after": "ilse_2"
    }
   },
   {
@@ -1137,7 +1103,6 @@
    ],
    "reward": {
     "coins": 45,
-    "friendship": 2,
     "mats": ["shell", "shell"]
    },
    "when": {
@@ -1194,7 +1159,6 @@
   ],
   "reward": {
    "coins": 120,
-   "friendship": 3,
    "stamps": [
     "crampons",
     "stove_warm"
@@ -1230,15 +1194,13 @@
   ],
   "reward": {
    "coins": 140,
-   "friendship": 3,
    "stamps": [
     "downhill_run",
     "sheepdog_slope"
    ]
   },
   "when": {
-   "after": "marta_1",
-   "hearts": 1
+   "after": "marta_1"
   }
  },
  {
@@ -1279,7 +1241,6 @@
   ],
   "reward": {
    "coins": 180,
-   "friendship": 4,
    "letter": "ragnar_6",
    "stamps": [
     "cheese_wheel_express",
@@ -1287,8 +1248,7 @@
    ]
   },
   "when": {
-   "after": "marta_2",
-   "hearts": 3
+   "after": "marta_2"
   }
  },
  {
@@ -1347,7 +1307,6 @@
   ],
   "reward": {
    "coins": 50,
-   "friendship": 2,
    "mats": ["wool", "jam"]
   },
   "when": {

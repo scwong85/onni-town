@@ -3,7 +3,7 @@ import { SAVE_VERSION } from '../src/save/types';
 import { migrate } from '../src/save/migrate';
 import { finishRound, freshSave } from '../src/save/save';
 import { asc, ascRules, ascScore, ASCENSION, MAX_ASCENSION } from '../src/sim/ascension';
-import { getParcelDef, heartStampsOf } from '../src/sim/content';
+import { getParcelDef, stampUnlocksOf } from '../src/sim/content';
 import { planDay } from '../src/sim/dayplan';
 import { initPhysics } from '../src/sim/physics';
 import {
@@ -135,7 +135,7 @@ describe('M19a: rare Stamps unlocked by finishing rounds', () => {
     expect(isLocked('franking', ['franking'])).toBe(false);
     expect(roundPool('ronja', ['franking']).map((d) => d.id)).toContain('franking');
     // A round passes unlocks as `stamp:` ids, like heart Stamps.
-    expect(heartStampsOf(['stamp:franking', 'shortcut:x'])).toEqual(['franking']);
+    expect(stampUnlocksOf(['stamp:franking', 'shortcut:x'])).toEqual(['franking']);
   });
 
   it('each finished round unlocks the next common rare; a win also the courier\'s next; a locked Stamp in the book stays', () => {

@@ -64,7 +64,7 @@ describe('play-test fixes after M13', () => {
   }, 60_000);
 
   it('the Old Town wall still holds at the heart planks below rank 2', async () => {
-    const w = await createWorld(1, 1, { plan: planDay({ seed: 2, players: 1, teamRank: 1, shortcuts: ['bram_plank', 'eino_jetty'], weather: 'clear' }) });
+    const w = await createWorld(1, 1, { plan: planDay({ seed: 2, players: 1, teamRank: 1, weather: 'clear' }) });
     for (const x of [-34, 21]) {
       teleportPlayer(w, 0, { x, y: CAPSULE_CENTER_Y + 0.05, z: -21 });
       for (let i = 0; i < 200; i++) tickAs(w, 0, { moveX: 0, moveZ: -1 });

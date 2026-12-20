@@ -196,7 +196,7 @@ export function newRun(
   // M25: from A8 the round opens with a Keepsake to pick, one of two (the catch-up: small, free of pages). Drawn last so older seeds keep their days.
   const dawnKeepsake = level >= DAWN_KEEPSAKE_FROM ? drawStamps(r, keepsakeDefs.filter((d) => usable(d, roundPerks(courier, [], []))), 2) : [];
   // M25 pity: three lost rounds in a row at this level open the next with a free Safety Stamp to pick (drawn last, like the Keepsake).
-  const dawnSafety = pity ? drawStamps(r, roundPool(courier, unlocked).filter((d) => d.role === 'safety' && d.rarity !== 'legendary' && !d.heart), 3) : [];
+  const dawnSafety = pity ? drawStamps(r, roundPool(courier, unlocked).filter((d) => d.role === 'safety' && d.rarity !== 'legendary'), 3) : [];
   return {
     seed: seed >>> 0, courier, ascension: level, options, day: 1, card, festival, goodwill: asc(level, 'goodwill', ROUND.goodwill),
     stamps: [], skills: [], gear: [], coins: 0, score: 0, removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],

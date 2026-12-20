@@ -20,8 +20,8 @@ export interface QuestStep {
   /** Talk to the giver again. */
   back?: boolean;
 }
-export interface QuestReward { coins: number; friendship: number; letter?: string; /** R2: Stamps this quest unlocks for good. */ stamps?: string[]; /** M28: materials for the evening at home (free play only). */ mats?: string[] }
-export interface QuestWhen { rank?: number; hearts?: number; after?: string; restored?: string; notWeather?: string[] }
+export interface QuestReward { coins: number; letter?: string; /** R2: Stamps this quest unlocks for good. */ stamps?: string[]; /** M28: materials for the evening at home (free play only). */ mats?: string[] }
+export interface QuestWhen { rank?: number; after?: string; restored?: string; notWeather?: string[] }
 export interface QuestDef {
   id: string; giver: string; kind: QuestKind; title: string;
   /** The chat that offers it; its two replies are `accept` and `decline`. */
@@ -54,8 +54,6 @@ export interface QuestProgress { id: string; step: number; got: number; known?: 
 
 export interface OfferContext {
   seed: number; npcId: string; rank: number;
-  /** Friendship hearts with this townsperson. */
-  hearts: number;
   weather: string; restored: readonly string[];
   /** Quests finished on earlier days (from the save). */
   done: readonly string[];
@@ -74,7 +72,6 @@ export function questOpen(q: QuestDef, c: OfferContext): boolean {
   if (q.once && c.done.includes(q.id)) return false;
   const w = q.when;
   if (w?.rank !== undefined && c.rank < w.rank) return false;
-  if (w?.hearts !== undefined && c.hearts < w.hearts) return false;
   if (w?.after && !c.done.includes(w.after) && !c.today.includes(w.after)) return false;
   if (w?.restored && !c.restored.includes(w.restored)) return false;
   if (w?.notWeather?.includes(c.weather)) return false;
@@ -113,7 +110,7 @@ export const visitDone = (p: QuestProgress): boolean => {
 export const bitCount = (n: number): number => { let c = 0; while (n) { c += n & 1; n >>>= 1; } return c; };
 
 /** A finished quest, for the day's results (the save adds its reward). */
-export interface QuestRecord { playerId: number; questId: string; giver: string; coins: number; friendship: number; letter?: string; tick: number; /** M21: Warmth, for a favour on a round day. */ warmth?: number }
+export interface QuestRecord { playerId: number; questId: string; giver: string; coins: number; letter?: string; tick: number; /** M21: Warmth, for a favour on a round day. */ warmth?: number }
 
 export type QuestStatus = 'accept' | 'decline' | 'progress' | 'reveal' | 'done';
 /** The `quest` world event, as clients see it. */

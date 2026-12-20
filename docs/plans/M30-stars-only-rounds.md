@@ -1,6 +1,6 @@
 # M30: rounds count stars; no friendship, no Goodwill
 
-Status: **plan for review, 2026-12-20.** Nothing is built yet.
+Status: **agreed 2026-12-20; M30 in progress.** Review answers are in section 10.
 
 ## 1. Decisions (designer, 2026-12-20)
 
@@ -148,9 +148,9 @@ Each step is its own pull request, like M29.
   written down with a reason.
 - Unit and e2e tests pass; the screen-budget test still passes.
 
-## 10. Questions for review
+## 10. Review answers (designer, 2026-12-20)
 
-1. The first-guess goals in §3 (12, 24, 27, 30, Festival 40): fine as a starting point for the bots?
-2. A4 and A13 (§4): breakages and late mail cost stars only at Ascension. Or should a break cost 1 ★ from A0?
-3. Postmaster's Cap as "Festival target −4 ★" (§5): fine, or something else?
-4. Pets' bond at Home stays (§6): agreed?
+1. The first-guess goals (12, 24, 27, 30, Festival 40) are the bots' starting point.
+2. Breakages cost stars only from A4 (*Butterfingers*), as in §4.
+3. Postmaster's Cap: Festival target −4 ★.
+4. Pets' bond at Home stays.

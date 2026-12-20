@@ -282,7 +282,6 @@
         "movement"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "walk",
@@ -309,7 +308,6 @@
         "carry"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "shield",
@@ -331,7 +329,6 @@
         "throw"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "throwRange",
@@ -358,7 +355,6 @@
         "social"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "tips",
@@ -380,7 +376,6 @@
         "temperature"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "drift",
@@ -402,7 +397,6 @@
         "movement"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "glideSpeed",
@@ -426,7 +420,6 @@
         "throw"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "gossip",

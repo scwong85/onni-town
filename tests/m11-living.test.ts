@@ -7,8 +7,8 @@ import { Button } from '../src/sim/input';
 import { districtAt, level, type Box } from '../src/sim/level';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
 import { haunts, npcAt, planSchedule, townsfolkAt } from '../src/sim/routines';
-import { createWorld, TICK_RATE, teleportPlayer, type World } from '../src/sim/world';
-import { applyDay, freshSave } from '../src/save/save';
+import { createWorld, TICK_RATE, teleportPlayer, type DeliveryRecord, type World } from '../src/sim/world';
+import { applyDay, freshSave, STORIES_A_DAY } from '../src/save/save';
 import { botDeliver, tickAs } from './bots';
 
 beforeAll(async () => { await initPhysics(); });
@@ -168,7 +168,7 @@ describe('M11 routines', () => {
 describe('M11 conversations', () => {
   const ctx = (over: Partial<TalkContext> = {}): TalkContext => ({
     seed: 1, playerId: 0, npcId: 'saga_florist', count: 0, fraction: 0.4, weather: 'clear', event: 'none', restored: [],
-    hearts: 0, rank: 1, stop: null, carryingFor: null, inTown: npcDefs.map((n) => n.id), heard: [], ...over,
+    rank: 1, stop: null, carryingFor: null, inTown: npcDefs.map((n) => n.id), heard: [], ...over,
   });
 
   it('every townsperson has things to say, and every line fills in', () => {
@@ -180,12 +180,11 @@ describe('M11 conversations', () => {
     }
   });
 
-  it('pick lines that fit: market day, hearts, what they are doing', () => {
+  it('pick lines that fit: market day, what they are doing; the old heart lines are open to everyone (M30)', () => {
     const market = pickTalk(ctx({ event: 'market' }));
     expect(talkAt(market.convo)!.id).toBe('saga_market');
-    const pick = (hearts: number) => talkAt(pickTalk(ctx({ npcId: 'old_bram', hearts })).convo)!.id;
-    expect(pick(3)).toBe('bram_heart');
-    expect(pick(0)).not.toBe('bram_heart');
+    const others = talks.filter((t) => t.npc === 'old_bram' && t.id !== 'bram_heart').map((t) => t.id);
+    expect(talkAt(pickTalk(ctx({ npcId: 'old_bram', heard: others })).convo)!.id).toBe('bram_heart');
     const fishing = pickTalk(ctx({ npcId: 'old_bram', stop: { at: 0, haunt: 'home', doing: 'fishing' } }));
     expect(talkAt(fishing.convo)!.id).toBe('bram_fish');
   });
@@ -208,14 +207,13 @@ describe('M11 conversations', () => {
     return w;
   };
 
-  it('Interact with nothing to deliver starts a chat; the first chat of the day is worth friendship, the second is not', async () => {
+  it('Interact with nothing to deliver starts a chat, and again after walking away', async () => {
     const w = await nextTo();
     const p = w.state.players[0]!;
     press(w, Button.INTERACT);
     expect(p.scene?.talk).toBeDefined();
     expect(p.scene!.npcId).toBe('old_bram');
     expect(w.state.events.some((e) => e.type === 'talk' && e.npcId === 'old_bram')).toBe(true);
-    expect(w.state.bonds).toEqual([expect.objectContaining({ npcId: 'old_bram', reason: 'chat', points: 1 })]);
     // Walk away (DROP) and chat again.
     press(w, Button.DROP);
     expect(p.scene).toBeNull();
@@ -223,14 +221,13 @@ describe('M11 conversations', () => {
     press(w, Button.INTERACT);
     expect(p.scene?.talk).toBeDefined();
     expect(w.state.events.filter((e) => e.type === 'talk')).toHaveLength(2);
-    expect(w.state.bonds.filter((b) => b.reason === 'chat')).toHaveLength(1);
     // A chat locks the courier in place like a delivery does.
     const x = p.pos.x;
     for (let i = 0; i < 30; i++) tickAs(w, 0, { moveX: 1 });
     expect(Math.abs(p.pos.x - x)).toBeLessThan(0.05);
   });
 
-  it('a kind reply is worth friendship too, and the townsperson answers it', async () => {
+  it('a reply is picked with a button, and the townsperson answers it', async () => {
     const w = await nextTo('saga_florist');
     const p = w.state.players[0]!;
     let replied = false;
@@ -248,7 +245,6 @@ describe('M11 conversations', () => {
       press(w, [Button.PICK1, Button.PICK2][good]!);
       expect(sc!.talk!.choice).toBe(good);
       expect(sc!.line).toBe(t.lines.length); // the reply
-      expect(w.state.bonds.some((b) => b.reason === 'reply' && b.npcId === 'saga_florist')).toBe(true);
       press(w, Button.INTERACT);
       expect(p.scene).toBeNull();
       replied = true;
@@ -256,7 +252,7 @@ describe('M11 conversations', () => {
     expect(replied).toBe(true);
   });
 
-  it('a parcel handed over in person is worth friendship; one left out for you is not', async () => {
+  it('a parcel is handed over in person while the sender is home, and left on the counter when they are out', async () => {
     const plan = planDay({ seed: 6, players: 1 });
     const w = await createWorld(6, 1, { plan, dayLength: DAY });
     const parcel = w.state.parcels.find((q) => q.withSender)!;
@@ -265,7 +261,7 @@ describe('M11 conversations', () => {
     expect(botDeliver(w, 0, parcel.uid)).toBe(true); // at tick 0 everyone is at home: in person
     const got = w.state.events.find((e) => e.type === 'pickup' && e.parcelUid === parcel.uid);
     expect(got && got.type === 'pickup' && got.inPerson).toBe(true);
-    expect(w.state.bonds).toContainEqual(expect.objectContaining({ npcId: sender, reason: 'handover' }));
+    void sender;
     // Later, with the sender out: left on the counter.
     let other: typeof parcel | undefined;
     for (const q of w.state.parcels) {
@@ -279,27 +275,26 @@ describe('M11 conversations', () => {
       if (other) break;
     }
     if (!other) return; // every other sender stays home today
-    const bondsBefore = w.state.bonds.length;
     teleportPlayer(w, 0, { x: other.pos.x, y: other.pos.y + CAPSULE_CENTER_Y + 0.05, z: other.pos.z + 0.5 });
     tickAs(w, 0); tickAs(w, 0);
     press(w, Button.INTERACT);
     expect(other.holder).toBe(0);
     const ev = w.state.events.find((e) => e.type === 'pickup' && e.parcelUid === other!.uid);
     expect(ev && ev.type === 'pickup' && ev.inPerson).toBe(false);
-    expect(w.state.bonds.length).toBe(bondsBefore);
   });
 
-  it('chat friendship goes into the save with the day', () => {
-    const save = freshSave('Robin');
-    const bonds = [
-      { playerId: 0, npcId: 'old_bram', points: 1, reason: 'chat' as const, tick: 5 },
-      { playerId: 0, npcId: 'old_bram', points: 1, reason: 'reply' as const, tick: 9 },
-      { playerId: 1, npcId: 'mrs_pip', points: 1, reason: 'chat' as const, tick: 9 },
-    ];
-    const r = applyDay(save, { deliveries: [], parcels: [], bonds }, 0, true);
-    expect(r.save.friendship['old_bram']).toBe(2);
-    expect(r.save.friendship['mrs_pip']).toBeUndefined();
-    expect(r.summary.hearts.map((h) => h.npcId)).toEqual(['old_bram']);
-    expect(getNpcDef('old_bram').name).toBeTruthy();
+  it('M30: a day you deliver to someone, they tell their next little story on the postcard (one each, at most 3)', () => {
+    const d = (npcId: string, playerId = 0) => ({ parcelUid: 0, npcId, stars: 3, warmth: 3, tip: 1, golden: false, tick: 1, playerId, defId: 'letter', forPlayer: playerId }) as unknown as DeliveryRecord;
+    const pip = getNpcDef('mrs_pip').stories;
+    expect(pip.length).toBeGreaterThanOrEqual(2);
+    let save = freshSave('Robin');
+    let r = applyDay(save, { deliveries: [d('mrs_pip'), d('mrs_pip'), d('old_bram', 1)], parcels: [] }, 0, true);
+    expect(r.summary.stories).toEqual([{ npcId: 'mrs_pip', text: pip[0] }]);
+    save = r.save;
+    r = applyDay(save, { deliveries: [d('mrs_pip')], parcels: [] }, 0, true);
+    expect(r.summary.stories).toEqual([{ npcId: 'mrs_pip', text: pip[1] }]);
+    expect(r.save.album.told['mrs_pip']).toBe(2);
+    const many = npcDefs.filter((n) => n.stories.length).slice(0, 5).map((n) => d(n.id));
+    expect(applyDay(freshSave(), { deliveries: many, parcels: [] }, 0, true).summary.stories).toHaveLength(STORIES_A_DAY);
   });
 });

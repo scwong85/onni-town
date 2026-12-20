@@ -94,9 +94,6 @@
   {
    "id": "aino_heart",
    "npc": "aino_baker",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "You know, I was a courier once. Before the bakery.",
     "I dropped a wedding cake in the canal. The couple laughed so hard they asked me to bake the next one.",
@@ -198,9 +195,6 @@
   {
    "id": "bram_heart",
    "npc": "old_bram",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "Sit a moment. I sailed eleven seas, you know.",
     "But this little harbour's the only place I ever wanted to come back to.",
@@ -290,9 +284,6 @@
   {
    "id": "pip_heart",
    "npc": "mrs_pip",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "Would you like to know a secret, dear?",
     "I am the one who leaves flowers on Ilmari's doorstep every spring.",
@@ -356,8 +347,7 @@
    "id": "halla_rank",
    "npc": "halla_post",
    "when": {
-    "rank": 2,
-    "maxHearts": 2
+    "rank": 2
    },
    "lines": [
     "I've been watching your rounds. Very tidy.",
@@ -378,9 +368,6 @@
   {
    "id": "halla_heart",
    "npc": "halla_post",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "I keep every postcard nobody claimed. Two hundred and six of them.",
     "One day I'll find where they all belong."
@@ -456,9 +443,6 @@
   {
    "id": "eino_bram",
    "npc": "eino_fisher",
-   "when": {
-    "hearts": 2
-   },
    "lines": [
     "Bram tells everyone about his pike.",
     "I caught that pike. He was holding the net."
@@ -467,9 +451,6 @@
   {
    "id": "eino_heart",
    "npc": "eino_fisher",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "My father fished from this very spot.",
     "I talk to him sometimes. He doesn't say much. Like me."
@@ -547,9 +528,6 @@
   {
    "id": "saga_heart",
    "npc": "saga_florist",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "I'm growing a new rose. It's orange, like the courier coats.",
     "I'm going to call it the Onni Express."
@@ -635,9 +613,6 @@
   {
    "id": "ilmari_heart",
    "npc": "ilmari_clock",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "Every spring someone leaves flowers on my doorstep.",
     "I've built a clock to catch them. It only works if they come at noon.",
@@ -702,9 +677,6 @@
   {
    "id": "kaisu_heart",
    "npc": "kaisu_knit",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "I knitted a jumper for every child on the island.",
     "Sanni wears hers inside out. She says the pattern is shyer that way."
@@ -768,9 +740,6 @@
   {
    "id": "vesa_heart",
    "npc": "vesa_teacher",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "I came here to teach for one year. That was nine years ago.",
     "Towns like this have a way of keeping people."
@@ -845,9 +814,6 @@
   {
    "id": "noora_heart",
    "npc": "noora_barista",
-   "when": {
-    "hearts": 2
-   },
    "lines": [
     "This café was boarded up for six years.",
     "Thanks to you lot it smells of coffee again. That's... nice. Don't make it weird."
@@ -910,9 +876,6 @@
   {
    "id": "liisa_heart",
    "npc": "liisa_hill",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "Old Gustav, the first one, was a gift from my grandmother.",
     "Every Gustav since is his great-great-something. I like that it never ends."
@@ -987,9 +950,6 @@
   {
    "id": "tove_heart",
    "npc": "tove_skier",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "I raced for the national team once. Came fourth.",
     "Fourth is the best place. Nobody's jealous and you still get a sticker."
@@ -1054,9 +1014,6 @@
   {
    "id": "pekka_heart",
    "npc": "pekka_sauna",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "People tell the sauna things they never tell anyone.",
     "The sauna doesn't gossip. Neither do I. Except about Bram's pike. Everyone knows about the pike."
@@ -1133,9 +1090,6 @@
   {
    "id": "aarne_heart",
    "npc": "aarne_keeper",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "Forty years I've kept this light.",
     "Never once did a ship founder on my watch. I'd like someone to keep it after me.",
@@ -1199,9 +1153,6 @@
   {
    "id": "meri_heart",
    "npc": "meri_painter",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "I'm painting the whole town, one house at a time.",
     "When it's done I'll hang it in the post office. You'll be on it. Running, obviously."
@@ -1264,9 +1215,6 @@
   {
    "id": "olli_heart",
    "npc": "olli_ferry",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "My grandad rowed the first ferry across this strait.",
     "No engine, just arms and stubbornness. I've got the stubbornness."
@@ -1340,9 +1288,6 @@
   {
    "id": "sanni_heart",
    "npc": "sanni_island",
-   "when": {
-    "hearts": 2
-   },
    "lines": [
     "When I grow up I'm going to be a courier like you.",
     "Or a whale. I haven't decided."
@@ -1408,9 +1353,6 @@
   {
    "id": "hilda_ragnar",
    "npc": "hilda_sorter",
-   "when": {
-    "hearts": 2
-   },
    "lines": [
     "Ragnar used to say a letter is a promise you can hold.",
     "He made a lot of promises. He kept most of them."
@@ -1476,9 +1418,6 @@
   {
    "id": "juho_boat",
    "npc": "juho_net",
-   "when": {
-    "hearts": 2
-   },
    "lines": [
     "When my boat's finished, I'll row all the way round the point.",
     "Past where the mail boat used to go. Further, maybe."
@@ -1544,9 +1483,6 @@
   {
    "id": "rasmus_maps",
    "npc": "rasmus_clerk",
-   "when": {
-    "hearts": 2
-   },
    "lines": [
     "Aunt Halla says the old routes went past the hills and out to the skerries.",
     "Imagine. Mail from places we've never seen."
@@ -1612,9 +1548,6 @@
   {
    "id": "elsa_saga",
    "npc": "elsa_bees",
-   "when": {
-    "hearts": 1
-   },
    "lines": [
     "My granddaughter thinks I don't know she talks to her flowers.",
     "Where do you think she learned it?"
@@ -1667,9 +1600,6 @@
   {
    "id": "lumi_gull",
    "npc": "lumi_tinker",
-   "when": {
-    "hearts": 1
-   },
    "lines": [
     "Do you think a gull could carry a letter? A small one?",
     "I'm asking for an invention."
@@ -1737,9 +1667,6 @@
   {
    "id": "veikko_sign",
    "npc": "veikko_carver",
-   "when": {
-    "hearts": 1
-   },
    "lines": [
     "Carved the post office sign once. Forty years ago.",
     "Still up. Wood remembers."
@@ -1804,9 +1731,6 @@
   {
    "id": "marit_letters",
    "npc": "marit_books",
-   "when": {
-    "hearts": 1
-   },
    "lines": [
     "I buy old letters at markets, you know. Lost post. People's lives, in boxes.",
     "Some of the oldest ones have this town's postmark on them."
@@ -1879,9 +1803,6 @@
   {
    "id": "albin_skerries",
    "npc": "albin_birds",
-   "when": {
-    "hearts": 1
-   },
    "lines": [
     "Out past the skerries there's a colony of puffins nobody's counted in fifty years.",
     "The boats stopped going. So the counting stopped too."
@@ -1934,9 +1855,6 @@
   {
    "id": "greta_heart",
    "npc": "greta_smoke",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "My mother said the mail boat always stopped here first, for herring. Then it went on to town smelling of smoke.",
     "Town folk used to say they could smell the post coming."
@@ -1989,9 +1907,6 @@
   {
    "id": "edvin_heart",
    "npc": "edvin_nets",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "Ragnar gave me my first net needle. Bone. I still use it.",
     "He said a courier and a net-mender do the same job. Keep things from falling through."
@@ -2098,9 +2013,6 @@
   {
    "id": "leo_heart",
    "npc": "pastor_leo",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "Forty years I've kept a parcel for a man who said he'd be back by midsummer.",
     "Faith is a long wait, child. So is the post."
@@ -2164,9 +2076,6 @@
   {
    "id": "torsti_heart",
    "npc": "torsti_light",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "Aarne and I raced up the town lighthouse every night as boys. He always won.",
     "Then he got the town light and I got this one. I think I won, in the end."
@@ -2219,9 +2128,6 @@
   {
    "id": "tilda_heart",
    "npc": "tilda_point",
-   "when": {
-    "hearts": 3
-   },
    "lines": [
     "When I'm a courier I'll run the coast road every day and know everyone's name in both places.",
     "...Can you teach me to throw a parcel? Grandad says no."

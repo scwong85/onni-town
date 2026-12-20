@@ -178,7 +178,7 @@ export interface DayPlan {
   pets: DayPet[];
   /** Districts open today (the room's best rank opens them); the Harbour is always open. */
   open: string[];
-  /** Heart shortcuts anyone in the room has unlocked. */
+  /** Shortcuts open today (M30: all of them, always; once earned with friendship). */
   shortcuts: string[];
   /** Townsfolk routines for the day (M11). Absent: everyone stays at their door (fixed test days, older plans). */
   schedule?: Record<string, Stop[]>;
@@ -222,8 +222,6 @@ export interface PlanOptions {
   weather?: Weather; event?: DayEvent;
   /** The best rank in the room: districts up to it are open (all of them if omitted). */
   teamRank?: number;
-  /** Heart shortcuts unlocked by anyone in the room. */
-  shortcuts?: readonly string[];
   /** Who brings which pet today (M13). Omitted: a solo courier brings `petKind` (default the seal pup), as before M13. */
   pets?: readonly DayPet[];
   petKind?: PetKind;
@@ -313,7 +311,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const R = o.round && o.round.day <= EARLY_DAYS ? starterDay(o.round, open) : o.round;
   // Mail (recipients, senders, spots) stays inside the starter pair on the early days; `open` still says which districts the town has open.
   const isOpen = (p: readonly number[]) => { const d = districtAt(p[0]!, p[2]!); return open.includes(d) && (!R?.limit || R.limit.includes(d)); };
-  const shortcuts = (o.shortcuts ?? []).filter((id, i, a) => id in level.shortcuts && a.indexOf(id) === i);
+  const shortcuts = Object.keys(level.shortcuts);
   const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
   const reachable = (p: readonly number[]) => !R?.unreachable?.includes(districtAt(p[0]!, p[2]!));
   const npcs = npcDefs.filter((n) => isAvailable(n, restored) && homes.has(n.id) && isOpen(homes.get(n.id)!) && reachable(homes.get(n.id)!));

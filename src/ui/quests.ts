@@ -20,7 +20,7 @@ const ITEM_NAMES: Record<VisitItem, [string, string]> = {
 export const itemWord = (item: VisitItem, n: number): string => ITEM_NAMES[item][n === 1 ? 0 : 1];
 
 /** The local courier's quest marks and spots, from the view (the same on a host and a guest). */
-export function questView(state: ViewState, localId: number, mine: { hearts: Readonly<Record<string, number>>; done: readonly string[] }): QuestView {
+export function questView(state: ViewState, localId: number, mine: { done: readonly string[] }): QuestView {
   const marks = new Map<string, QuestMark>();
   const story = new Set<string>();
   const spots: VisitSpot[] = [];
@@ -48,7 +48,7 @@ export function questView(state: ViewState, localId: number, mine: { hearts: Rea
   for (const id of inTown) {
     if (marks.has(id)) continue;
     const offer = questOffer({
-      seed: plan.seed, npcId: id, rank: me.rank, hearts: mine.hearts[id] ?? 0, weather: plan.weather, restored: plan.restored,
+      seed: plan.seed, npcId: id, rank: me.rank, weather: plan.weather, restored: plan.restored,
       done: mine.done, today: state.quests.today[localId] ?? [], active, inTown,
     });
     if (offer) { marks.set(id, '!'); if (offer.chain) story.add(id); }
@@ -127,7 +127,7 @@ export class QuestLog {
       const def = getQuestDef(q.id)!;
       return `<div class="quest" data-quest="${q.id}"><b>${esc(def.title)}</b> <span class="muted">for ${getNpcDef(def.giver).name}</span><br>${stepLine(q)}</div>`;
     }).join('') || '<p class="muted">No quests on the go. Look for <b class="qmark">!</b> over townsfolk.</p>';
-    const fin = done.map((r) => `<div class="quest done">✔ ${esc(getQuestDef(r.questId)?.title ?? r.questId)} <span class="muted">${r.warmth ? `+${r.warmth} Warmth · ` : ''}+${r.coins} 🪙 · ♥</span></div>`).join('');
+    const fin = done.map((r) => `<div class="quest done">✔ ${esc(getQuestDef(r.questId)?.title ?? r.questId)} <span class="muted">${r.warmth ? `+${r.warmth} Warmth · ` : ''}+${r.coins} 🪙</span></div>`).join('');
     const let_ = letters.map((id) => {
       const l = getLetter(id);
       if (!l) return '';

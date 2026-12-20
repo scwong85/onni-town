@@ -96,7 +96,7 @@ Each day is seeded: the seed sets the forecast, event, parcel list and Stamp off
 
 ## Progression
 
-Four things persist between runs: courier rank (per player), friendships (per player), town restoration (per save) and cosmetics (per player).
+Four things persist between runs: courier rank (per player), the townsfolk's stories told (per player; friendships until M30), town restoration (per save) and cosmetics (per player).
 
 ### Currencies earned per day
 
@@ -115,10 +115,11 @@ Four things persist between runs: courier rank (per player), friendships (per pl
 
 Rank-ups need Warmth plus a short rank test delivery, so each new verb is introduced in a small tutorial moment.
 
-### Friendships
+### Stories (M30; friendships until then)
 
-- Each townsperson has 0–5 hearts, earned by good deliveries to them and their side requests.
-- Hearts unlock: a personal shortcut, a side story scene, and one new Stamp added to the draft pool.
+- Friendship (0–5 hearts per townsperson) is gone since M30: it was one more number to track for little in play.
+- Each townsperson has a few little stories, told one at a time (at most three a day) after a day you delivered to them. They show on the sunset postcard and the evening screen. The save counts how many each has told (`album.told`).
+- The personal shortcuts are always open, and the seven heart Stamps are ordinary shared Stamps.
 
 ### Town restoration
 
@@ -367,7 +368,7 @@ interface NpcDef {
   homeSpawn: string;       // '_spawn' object name in the district .glb
   likes: ParcelTrait[];
   lines: { stars: 0 | 1 | 2 | 3; text: string }[];
-  heartRewards: { hearts: number; unlock: string }[];
+  stories: string[];       // M30: told in order, after days you delivered to them (was heartRewards)
 }
 
 // Runtime (src/sim)
@@ -393,7 +394,7 @@ interface PlayerSave {
   name: string;
   rank: 1 | 2 | 3 | 4 | 5;
   warmth: number; coins: number;
-  hearts: Record<string, number>;      // npcId -> 0..5
+  // (hearts / friendship: removed in M30, save v25; the stories told are in album.told)
   cosmetics: { owned: string[]; equipped: Record<string, string> };
   town: { restored: string[]; day: number };  // used when this player hosts
 }

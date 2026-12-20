@@ -71,22 +71,9 @@
     "text": "Thank you for trying. Truly."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Aino tells you she bakes one extra bun every morning, just in case a courier looks hungry."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Aino shows you her grandmother's recipe book, flour on every page."
-   },
-   {
-    "hearts": 5,
-    "unlock": "stamp:aino_buns",
-    "text": "Aino names a cinnamon bun after you. It sells out by noon. (New Stamp: Aino's Buns)"
-   }
+  "stories": [
+   "Aino tells you she bakes one extra bun every morning, just in case a courier looks hungry.",
+   "Aino shows you her grandmother's recipe book, flour on every page."
   ]
  },
  {
@@ -161,22 +148,8 @@
     "text": "Walk in step next time, eh?"
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Bram points at a ship in a bottle: \"That one I sailed. Rounder in real life.\""
-   },
-   {
-    "hearts": 3,
-    "unlock": "shortcut:bram_plank",
-    "text": "Bram lays an old gangplank across the canal for you. (Shortcut: Bram's plank)"
-   },
-   {
-    "hearts": 5,
-    "unlock": "stamp:sea_legs",
-    "text": "Bram gives you his old compass. It points at the post office, somehow. (New Stamp: Sea Legs)"
-   }
+  "stories": [
+   "Bram points at a ship in a bottle: \"That one I sailed. Rounder in real life.\""
   ]
  },
  {
@@ -254,22 +227,10 @@
     "text": "Did it take the long way round?"
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Mrs Pip knits you a tiny scarf for your parcels."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Mrs Pip tells you the canal froze solid the winter she met Mr Pip."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Mrs Pip keeps a chair by her window just for watching couriers glide by."
-   }
+  "stories": [
+   "Mrs Pip knits you a tiny scarf for your parcels.",
+   "Mrs Pip tells you the canal froze solid the winter she met Mr Pip.",
+   "Mrs Pip keeps a chair by her window just for watching couriers glide by."
   ]
  },
  {
@@ -340,22 +301,9 @@
     "text": "Every courier has a day like this."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Halla shows you the first stamp the post office ever printed: a gull with a letter."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Halla admits she once glided off the clock tower. Once."
-   },
-   {
-    "hearts": 5,
-    "unlock": "stamp:franking",
-    "text": "Halla pins your photo on the \"Couriers of the Year\" board. (New Stamp: Express Franking)"
-   }
+  "stories": [
+   "Halla shows you the first stamp the post office ever printed: a gull with a letter.",
+   "Halla admits she once glided off the clock tower. Once."
   ]
  },
  {
@@ -429,22 +377,9 @@
     "text": "Ah well. Tomorrow's another tide."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Eino shows you where the ducks hide when it rains."
-   },
-   {
-    "hearts": 3,
-    "unlock": "shortcut:eino_jetty",
-    "text": "Eino builds a jetty across the canal from spare boat planks. (Shortcut: Eino's jetty)"
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Eino names his new boat the Swift Parcel."
-   }
+  "stories": [
+   "Eino shows you where the ducks hide when it rains.",
+   "Eino names his new boat the Swift Parcel."
   ]
  },
  {
@@ -516,22 +451,9 @@
     "text": "Never mind. Flowers grow back."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Saga tucks a daisy behind your ear."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Saga tells you every flower in the square has a name."
-   },
-   {
-    "hearts": 5,
-    "unlock": "stamp:green_thumb",
-    "text": "Saga plants a flowerbed shaped like a postage stamp. (New Stamp: Green Thumb)"
-   }
+  "stories": [
+   "Saga tucks a daisy behind your ear.",
+   "Saga tells you every flower in the square has a name."
   ]
  },
  {
@@ -610,22 +532,9 @@
     "text": "It's ticking. Sort of."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Ilmari lets you peek inside the clock tower: so many gears."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Ilmari says the clock runs a minute fast so nobody is ever late."
-   },
-   {
-    "hearts": 5,
-    "unlock": "stamp:clockwork",
-    "text": "Ilmari engraves your name on a tiny bell in the tower. (New Stamp: Clockwork)"
-   }
+  "stories": [
+   "Ilmari lets you peek inside the clock tower: so many gears.",
+   "Ilmari says the clock runs a minute fast so nobody is ever late."
   ]
  },
  {
@@ -697,22 +606,9 @@
     "text": "Sit down and catch your breath."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Kaisu measures your neck for a scarf. \"For the gale days.\""
-   },
-   {
-    "hearts": 3,
-    "unlock": "shortcut:kaisu_steps",
-    "text": "Kaisu has new steps cut into her hill, right from the lane. (Shortcut: Kaisu's steps)"
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Kaisu knits a scarf in post-office red, with your initials."
-   }
+  "stories": [
+   "Kaisu measures your neck for a scarf. \"For the gale days.\"",
+   "Kaisu knits a scarf in post-office red, with your initials."
   ]
  },
  {
@@ -788,22 +684,10 @@
     "text": "Everyone starts somewhere."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Vesa's class drew you gliding over the canal."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Vesa asks you to give a talk on parcel safety. You mostly talk about gliding."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "The school names its relay race after you."
-   }
+  "stories": [
+   "Vesa's class drew you gliding over the canal.",
+   "Vesa asks you to give a talk on parcel safety. You mostly talk about gliding.",
+   "The school names its relay race after you."
   ]
  },
  {
@@ -875,22 +759,10 @@
     "text": "The café forgives everything."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Noora says the café only reopened because of the couriers."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Noora draws a gull in your coffee foam."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "The café adds a drink called the Golden Hour. It glows a little."
-   }
+  "stories": [
+   "Noora says the café only reopened because of the couriers.",
+   "Noora draws a gull in your coffee foam.",
+   "The café adds a drink called the Golden Hour. It glows a little."
   ]
  },
  {
@@ -949,22 +821,10 @@
     "text": "Did it fall down the hill? Twice?"
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Liisa introduces you to every goat by name. There are eleven. They all look like Gustav."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Liisa shows you the spot where the whole town glows at sunset."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Liisa knits you a tiny bell. \"So the goats know you are family.\""
-   }
+  "stories": [
+   "Liisa introduces you to every goat by name. There are eleven. They all look like Gustav.",
+   "Liisa shows you the spot where the whole town glows at sunset.",
+   "Liisa knits you a tiny bell. \"So the goats know you are family.\""
   ]
  },
  {
@@ -1030,22 +890,9 @@
     "text": "That looks like it went down the black slope. Without skis."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Tove tells you she once raced a seagull downhill. She says she won."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Tove shows you how to carve a turn on the kick-sled."
-   },
-   {
-    "hearts": 5,
-    "unlock": "stamp:wax_on",
-    "text": "Tove waxes your umbrella handle \"for speed\". It works, somehow. (New Stamp: Wax On)"
-   }
+  "stories": [
+   "Tove tells you she once raced a seagull downhill. She says she won.",
+   "Tove shows you how to carve a turn on the kick-sled."
   ]
  },
  {
@@ -1108,22 +955,10 @@
     "text": "Hm. Even the sauna cannot fix this one."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Pekka explains the difference between twenty kinds of steam. You remember three."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Pekka lets you throw the water on the stones. Hiss!"
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Pekka carves your name above the sauna door, next to the old couriers."
-   }
+  "stories": [
+   "Pekka explains the difference between twenty kinds of steam. You remember three.",
+   "Pekka lets you throw the water on the stones. Hiss!",
+   "Pekka carves your name above the sauna door, next to the old couriers."
   ]
  },
  {
@@ -1186,22 +1021,8 @@
     "text": "Even the gulls would not take this one."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Aarne lets you wind the clockwork of the great lamp."
-   },
-   {
-    "hearts": 3,
-    "unlock": "shortcut:aarne_ladder",
-    "text": "Aarne lowers the old keeper's stair down the cliff. (Shortcut: the keeper's stair)"
-   },
-   {
-    "hearts": 5,
-    "unlock": "stamp:beacon",
-    "text": "Aarne gives you a pocket lantern. Everyone can see you coming now. (New Stamp: Beacon)"
-   }
+  "stories": [
+   "Aarne lets you wind the clockwork of the great lamp."
   ]
  },
  {
@@ -1261,22 +1082,10 @@
     "text": "Modern art, perhaps. Very modern."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Meri shows you a painting of the harbour. There is a tiny courier in it."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Meri teaches you to mix the exact blue of the sea at noon."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Meri hangs a portrait of you in the post office. You look heroic."
-   }
+  "stories": [
+   "Meri shows you a painting of the harbour. There is a tiny courier in it.",
+   "Meri teaches you to mix the exact blue of the sea at noon.",
+   "Meri hangs a portrait of you in the post office. You look heroic."
   ]
  },
  {
@@ -1340,22 +1149,10 @@
     "text": "I think it fell overboard. Twice."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Olli tells you the names of all the islands. Some of them are rocks."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Olli lets you ring the ferry bell. Everyone in the harbour waves."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Olli gives you a ferry pass for life. It is a seashell with a hole in it."
-   }
+  "stories": [
+   "Olli tells you the names of all the islands. Some of them are rocks.",
+   "Olli lets you ring the ferry bell. Everyone in the harbour waves.",
+   "Olli gives you a ferry pass for life. It is a seashell with a hole in it."
   ]
  },
  {
@@ -1415,22 +1212,10 @@
     "text": "Everyone knows now, don't they?"
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Sanni shows you a hidden cove full of glass floats."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Sanni tells you a secret about the town. You promise to keep it."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Sanni gives you a map of the island with an X on it. The X is her house."
-   }
+  "stories": [
+   "Sanni shows you a hidden cove full of glass floats.",
+   "Sanni tells you a secret about the town. You promise to keep it.",
+   "Sanni gives you a map of the island with an X on it. The X is her house."
   ]
  },
  {
@@ -1501,22 +1286,10 @@
     "text": "I'll pretend I didn't see that."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Hilda shows you the sorting frame she kept when the old post office closed. Every slot still has a name."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Hilda admits she still writes to Ragnar every winter. The letters come back unopened."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Hilda gives you Ragnar's brass postmark. \"He'd want it used,\" she says."
-   }
+  "stories": [
+   "Hilda shows you the sorting frame she kept when the old post office closed. Every slot still has a name.",
+   "Hilda admits she still writes to Ragnar every winter. The letters come back unopened.",
+   "Hilda gives you Ragnar's brass postmark. \"He'd want it used,\" she says."
   ]
  },
  {
@@ -1584,22 +1357,10 @@
     "text": "Ha. Don't tell Dad."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Juho teaches you a knot that he says nobody can untie. He can't untie it either."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Juho shows you the rowing boat he's building. It is mostly hope so far."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Juho names his boat after you. He paints it a bit crooked, proudly."
-   }
+  "stories": [
+   "Juho teaches you a knot that he says nobody can untie. He can't untie it either.",
+   "Juho shows you the rowing boat he's building. It is mostly hope so far.",
+   "Juho names his boat after you. He paints it a bit crooked, proudly."
   ]
  },
  {
@@ -1667,22 +1428,10 @@
     "text": "I'm sure it's fine. Probably. Mostly."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Rasmus confesses he is scared of seagulls. All of them. Especially the big one."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Rasmus shows you the old route maps he found in the post office attic. Roads you've never seen."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Rasmus gives you a stamp he designed himself: a courier with an umbrella. It looks a lot like you."
-   }
+  "stories": [
+   "Rasmus confesses he is scared of seagulls. All of them. Especially the big one.",
+   "Rasmus shows you the old route maps he found in the post office attic. Roads you've never seen.",
+   "Rasmus gives you a stamp he designed himself: a courier with an umbrella. It looks a lot like you."
   ]
  },
  {
@@ -1754,22 +1503,10 @@
     "text": "Well, the bees will have a look at it anyway."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Elsa lets you taste the first honey of the year. It tastes like a whole summer."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Elsa tells you she danced with Ragnar the postmaster at the midsummer fair, long ago. \"Terrible dancer. Lovely man.\""
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Elsa gives you a jar of honey with your name on the lid, in her wobbly handwriting."
-   }
+  "stories": [
+   "Elsa lets you taste the first honey of the year. It tastes like a whole summer.",
+   "Elsa tells you she danced with Ragnar the postmaster at the midsummer fair, long ago. \"Terrible dancer. Lovely man.\"",
+   "Elsa gives you a jar of honey with your name on the lid, in her wobbly handwriting."
   ]
  },
  {
@@ -1840,22 +1577,10 @@
     "text": "More parts for my invention, then!"
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Lumi shows you her invention: a machine that winds up other machines."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Lumi says she will build a mail boat that flies, so the post never stops again."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Lumi gives you a tiny brass gull that flaps its wings when you wind it."
-   }
+  "stories": [
+   "Lumi shows you her invention: a machine that winds up other machines.",
+   "Lumi says she will build a mail boat that flies, so the post never stops again.",
+   "Lumi gives you a tiny brass gull that flaps its wings when you wind it."
   ]
  },
  {
@@ -1929,22 +1654,10 @@
     "text": "...Hm."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Veikko carves you a little wooden goat. It looks exactly like Liisa's grumpiest one."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Veikko says he carved the old post office sign. \"Ragnar paid me in coffee for a year.\""
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Veikko carves your name over his workshop door, next to Liisa's and the goats'."
-   }
+  "stories": [
+   "Veikko carves you a little wooden goat. It looks exactly like Liisa's grumpiest one.",
+   "Veikko says he carved the old post office sign. \"Ragnar paid me in coffee for a year.\"",
+   "Veikko carves your name over his workshop door, next to Liisa's and the goats'."
   ]
  },
  {
@@ -2017,22 +1730,10 @@
     "text": "I've seen worse on the ferry. Not much worse."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Marit lends you a book of sea poems, \"to be returned whenever the tide says\"."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Marit says she bought a box of letters at a market far down the coast. They were all addressed to this town."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Marit writes you into the back of her travel journal: \"the kindest courier on the coast\"."
-   }
+  "stories": [
+   "Marit lends you a book of sea poems, \"to be returned whenever the tide says\".",
+   "Marit says she bought a box of letters at a market far down the coast. They were all addressed to this town.",
+   "Marit writes you into the back of her travel journal: \"the kindest courier on the coast\"."
   ]
  },
  {
@@ -2109,22 +1810,10 @@
     "text": "I shall note this in my log. Under 'mishaps'."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Albin lends you his spare binoculars. A gull stares back at you through them."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Albin says the old mail boat's flag still flies from a wreck on the outer skerries. He has seen it."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Albin names a puffin he spotted after you. He swears it winked."
-   }
+  "stories": [
+   "Albin lends you his spare binoculars. A gull stares back at you through them.",
+   "Albin says the old mail boat's flag still flies from a wreck on the outer skerries. He has seen it.",
+   "Albin names a puffin he spotted after you. He swears it winked."
   ]
  },
  {
@@ -2190,22 +1879,10 @@
     "text": "Did you carry it or did you row it here? Never mind. Never mind."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Greta gives you a twist of smoked herring for the road. \"Fuel,\" she says."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Greta tells you her mother smoked fish for Ragnar's mail boat crew, every crossing, for twenty years."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Greta carves your name on the smokehouse beam, beside the fishermen's. \"Now you're Fog Point.\""
-   }
+  "stories": [
+   "Greta gives you a twist of smoked herring for the road. \"Fuel,\" she says.",
+   "Greta tells you her mother smoked fish for Ragnar's mail boat crew, every crossing, for twenty years.",
+   "Greta carves your name on the smokehouse beam, beside the fishermen's. \"Now you're Fog Point.\""
   ]
  },
  {
@@ -2272,22 +1949,10 @@
     "text": "...I'll mend it. I mend things."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Edvin shows you how to tie a reef knot without looking. You can nearly do it."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Edvin says, very quietly, that he and Greta keep a lamp in the loft window on foggy nights, for whoever is still out."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Edvin gives you a little net bag he made \"for parcels that wriggle\". It is very well made."
-   }
+  "stories": [
+   "Edvin shows you how to tie a reef knot without looking. You can nearly do it.",
+   "Edvin says, very quietly, that he and Greta keep a lamp in the loft window on foggy nights, for whoever is still out.",
+   "Edvin gives you a little net bag he made \"for parcels that wriggle\". It is very well made."
   ]
  },
  {
@@ -2351,22 +2016,10 @@
     "text": "Oh, that's a story for the whole market."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Maja tells you which villager is secretly writing poems to whom. It's everyone. Everyone is writing poems."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Maja admits she started all the rumours about Ragnar herself, \"so people would keep saying his name.\""
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Maja saves you the best fish every morning, wrapped in yesterday's gossip."
-   }
+  "stories": [
+   "Maja tells you which villager is secretly writing poems to whom. It's everyone. Everyone is writing poems.",
+   "Maja admits she started all the rumours about Ragnar herself, \"so people would keep saying his name.\"",
+   "Maja saves you the best fish every morning, wrapped in yesterday's gossip."
   ]
  },
  {
@@ -2428,22 +2081,10 @@
     "text": "I shall pray for it. And for whoever packed it."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Leo lets you ring the chapel bell at noon. Three villagers wave from their windows."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Leo shows you the chapel register: Ragnar signed it the night before he left, with a little drawing of a boat."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Leo writes a blessing for couriers and pins it in the bus shelter. Someone has added \"and their pets\"."
-   }
+  "stories": [
+   "Leo lets you ring the chapel bell at noon. Three villagers wave from their windows.",
+   "Leo shows you the chapel register: Ragnar signed it the night before he left, with a little drawing of a boat.",
+   "Leo writes a blessing for couriers and pins it in the bus shelter. Someone has added \"and their pets\"."
   ]
  },
  {
@@ -2512,22 +2153,10 @@
     "text": "Well. I've seen worse wrecks. Not many."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Torsti lets you hold the old lens. It throws a tiny rainbow on his wall that he says has been there forty years."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Torsti tells you he and Aarne were boys together, racing up the town lighthouse stairs every evening."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Torsti gives you his old keeper's whistle. \"For fog,\" he says. \"You'll know when.\""
-   }
+  "stories": [
+   "Torsti lets you hold the old lens. It throws a tiny rainbow on his wall that he says has been there forty years.",
+   "Torsti tells you he and Aarne were boys together, racing up the town lighthouse stairs every evening.",
+   "Torsti gives you his old keeper's whistle. \"For fog,\" he says. \"You'll know when.\""
   ]
  },
  {
@@ -2593,1028 +2222,872 @@
     "text": "...Grandad says things break so you can mend them."
    }
   ],
-  "heartRewards": [
-   {
-    "hearts": 1,
-    "unlock": "story",
-    "text": "Tilda shows you her drawings of the town, made from postcards. The clock tower has a face."
-   },
-   {
-    "hearts": 3,
-    "unlock": "story",
-    "text": "Tilda tells you she wants to be a courier. She has already practised carrying a cabbage across the jetty."
-   },
-   {
-    "hearts": 5,
-    "unlock": "story",
-    "text": "Tilda draws you, with a parcel and a scarf, flying over Fog Point light. It goes on Torsti's mantelpiece."
-   }
+  "stories": [
+   "Tilda shows you her drawings of the town, made from postcards. The clock tower has a face.",
+   "Tilda tells you she wants to be a courier. She has already practised carrying a cabbage across the jetty.",
+   "Tilda draws you, with a parcel and a scarf, flying over Fog Point light. It goes on Torsti's mantelpiece."
   ]
  },
-  {
-    "district": "skerries",
-    "requires": "ferry_line",
-    "id": "brynja_ferry",
-    "name": "Brynja",
-    "title": "the ferry-woman",
-    "homeSpawn": "brynja_home",
-    "likes": [
-      "heavy",
-      "fragile"
-    ],
-    "look": {
-      "hair": "#8a4a2a",
-      "coat": "#2f4f6f",
-      "skin": "#d8a888",
-      "hat": {
-        "id": "captain",
-        "colors": [
-          "#2f3f5f",
-          "#c8a050"
-        ]
-      },
-      "height": 1.0,
-      "build": 1.1,
-      "figure": "f",
-      "hairStyle": "ponytail",
-      "skirt": "#2f3f6f",
-      "face": {
-        "eyes": "narrow",
-        "brows": "thick",
-        "mouth": "smirk",
-        "nose": true,
-        "iris": "#3d85c6",
-        "lashes": true,
-        "lips": "#b0506a",
-        "freckles": true
-      }
-    },
-    "lines": [
-      {
-        "stars": 3,
-        "text": "Both feet dry and the parcel too? You're a better crossing than most."
-      },
-      {
-        "stars": 3,
-        "text": "Ha! Straight off my boat and into someone's arms. I like that."
-      },
-      {
-        "stars": 2,
-        "text": "A bit of spray never hurt anyone. Parcels, mostly. Sorry."
-      },
-      {
-        "stars": 2,
-        "text": "It'll do. The sea's had worse."
-      },
-      {
-        "stars": 1,
-        "text": "Oh. Oh dear. The gulls will be talking."
-      },
-      {
-        "stars": 0,
-        "text": "Did you swim? Never mind. Don't tell me."
-      }
-    ],
-    "heartRewards": [
-      {
-        "hearts": 1,
-        "unlock": "story",
-        "text": "Brynja lets you ring the ferry bell. \"Once. Not twice. Twice means fire.\""
-      },
-      {
-        "hearts": 3,
-        "unlock": "story",
-        "text": "Brynja tells you Ragnar paid for his crossing in stamps, one a trip, and never once looked back."
-      },
-      {
-        "hearts": 5,
-        "unlock": "story",
-        "text": "Brynja paints your name on the ferry's hull, small, by the rudder. \"Crew.\""
-      }
+ {
+  "district": "skerries",
+  "requires": "ferry_line",
+  "id": "brynja_ferry",
+  "name": "Brynja",
+  "title": "the ferry-woman",
+  "homeSpawn": "brynja_home",
+  "likes": [
+   "heavy",
+   "fragile"
+  ],
+  "look": {
+   "hair": "#8a4a2a",
+   "coat": "#2f4f6f",
+   "skin": "#d8a888",
+   "hat": {
+    "id": "captain",
+    "colors": [
+     "#2f3f5f",
+     "#c8a050"
     ]
+   },
+   "height": 1.0,
+   "build": 1.1,
+   "figure": "f",
+   "hairStyle": "ponytail",
+   "skirt": "#2f3f6f",
+   "face": {
+    "eyes": "narrow",
+    "brows": "thick",
+    "mouth": "smirk",
+    "nose": true,
+    "iris": "#3d85c6",
+    "lashes": true,
+    "lips": "#b0506a",
+    "freckles": true
+   }
   },
-  {
-    "district": "skerries",
-    "requires": "ferry_line",
-    "id": "sune_nets",
-    "name": "Sune",
-    "title": "the net mender",
-    "homeSpawn": "sune_home",
-    "likes": [
-      "hot",
-      "alive"
-    ],
-    "look": {
-      "hair": "#e8e8e8",
-      "coat": "#5a3f32",
-      "skin": "#e0b090",
-      "hat": {
-        "id": "hat_beanie",
-        "colors": [
-          "#7a5a45",
-          "#7a5a45"
-        ]
-      },
-      "height": 0.92,
-      "build": 0.95,
-      "figure": "m",
-      "hairStyle": "short",
-      "extras": [
-        {
-          "id": "beard",
-          "color": "#eeeeee"
-        }
-      ],
-      "face": {
-        "eyes": "sleepy",
-        "brows": "bushy",
-        "mouth": "flat",
-        "nose": true,
-        "iris": "#5a4a3a",
-        "wrinkles": true
-      }
-    },
-    "lines": [
-      {
-        "stars": 3,
-        "text": "Mind the net! ...Ah, you mean the parcel. Thank you, thank you."
-      },
-      {
-        "stars": 3,
-        "text": "Quick as a herring. Come back any day."
-      },
-      {
-        "stars": 2,
-        "text": "Chipped, but I've mended worse."
-      },
-      {
-        "stars": 2,
-        "text": "Well. It arrived. Most of it did."
-      },
-      {
-        "stars": 1,
-        "text": "Tangled! The whole thing, tangled."
-      },
-      {
-        "stars": 0,
-        "text": "I've been mending this knot since the summer. Don't tell me about knots."
-      }
-    ],
-    "heartRewards": [
-      {
-        "hearts": 1,
-        "unlock": "story",
-        "text": "Sune teaches you a net knot. You'll never use it, but you'll never forget it."
-      },
-      {
-        "hearts": 3,
-        "unlock": "story",
-        "text": "Sune says the Skerries once sent more mail than the whole harbour, every spring, by rowing boat."
-      },
-      {
-        "hearts": 5,
-        "unlock": "story",
-        "text": "Sune weaves a tiny net into your coat pocket. \"For luck. And fish.\""
-      }
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Both feet dry and the parcel too? You're a better crossing than most."
+   },
+   {
+    "stars": 3,
+    "text": "Ha! Straight off my boat and into someone's arms. I like that."
+   },
+   {
+    "stars": 2,
+    "text": "A bit of spray never hurt anyone. Parcels, mostly. Sorry."
+   },
+   {
+    "stars": 2,
+    "text": "It'll do. The sea's had worse."
+   },
+   {
+    "stars": 1,
+    "text": "Oh. Oh dear. The gulls will be talking."
+   },
+   {
+    "stars": 0,
+    "text": "Did you swim? Never mind. Don't tell me."
+   }
+  ],
+  "stories": [
+   "Brynja lets you ring the ferry bell. \"Once. Not twice. Twice means fire.\"",
+   "Brynja tells you Ragnar paid for his crossing in stamps, one a trip, and never once looked back.",
+   "Brynja paints your name on the ferry's hull, small, by the rudder. \"Crew.\""
+  ]
+ },
+ {
+  "district": "skerries",
+  "requires": "ferry_line",
+  "id": "sune_nets",
+  "name": "Sune",
+  "title": "the net mender",
+  "homeSpawn": "sune_home",
+  "likes": [
+   "hot",
+   "alive"
+  ],
+  "look": {
+   "hair": "#e8e8e8",
+   "coat": "#5a3f32",
+   "skin": "#e0b090",
+   "hat": {
+    "id": "hat_beanie",
+    "colors": [
+     "#7a5a45",
+     "#7a5a45"
     ]
+   },
+   "height": 0.92,
+   "build": 0.95,
+   "figure": "m",
+   "hairStyle": "short",
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#eeeeee"
+    }
+   ],
+   "face": {
+    "eyes": "sleepy",
+    "brows": "bushy",
+    "mouth": "flat",
+    "nose": true,
+    "iris": "#5a4a3a",
+    "wrinkles": true
+   }
   },
-  {
-    "district": "skerries",
-    "requires": "ferry_line",
-    "id": "ilse_keeper",
-    "name": "Ilse",
-    "title": "the lamp keeper",
-    "homeSpawn": "ilse_home",
-    "likes": [
-      "fragile",
-      "cold"
-    ],
-    "look": {
-      "hair": "#2f2f3f",
-      "coat": "#6a5a8a",
-      "skin": "#f0c8a8",
-      "hat": {
-        "id": "headscarf",
-        "colors": [
-          "#c8a050",
-          "#c8a050"
-        ]
-      },
-      "height": 1.04,
-      "build": 0.88,
-      "figure": "f",
-      "hairStyle": "bun",
-      "skirt": "#4f3f7a",
-      "extras": [
-        {
-          "id": "glasses",
-          "color": "#c8a050"
-        }
-      ],
-      "face": {
-        "eyes": "round",
-        "brows": "arched",
-        "mouth": "smile",
-        "nose": true,
-        "iris": "#6b4423",
-        "lashes": true,
-        "lips": "#c0405a",
-        "freckles": true
-      }
-    },
-    "lines": [
-      {
-        "stars": 3,
-        "text": "Wonderful. Whoever packed it understood glass."
-      },
-      {
-        "stars": 3,
-        "text": "On time and unbroken. The lamp would approve."
-      },
-      {
-        "stars": 2,
-        "text": "A little shaken, but then so is the whole rock in a gale."
-      },
-      {
-        "stars": 2,
-        "text": "It's fine. The light keeps its own accounts."
-      },
-      {
-        "stars": 1,
-        "text": "Oh... the lens case. Well. Be careful next time."
-      },
-      {
-        "stars": 0,
-        "text": "I keep lamps lit for ships. You are not a ship."
-      }
-    ],
-    "heartRewards": [
-      {
-        "hearts": 1,
-        "unlock": "story",
-        "text": "Ilse shows you the lamp's lens up close. \"Four hundred prisms. Count them if you dare.\""
-      },
-      {
-        "hearts": 3,
-        "unlock": "story",
-        "text": "Ilse tells you the keeper before her wrote to Ragnar every month, and every month Ragnar wrote back."
-      },
-      {
-        "hearts": 5,
-        "unlock": "story",
-        "text": "Ilse polishes a tiny prism and gives it to you. \"A piece of the light. It's yours.\""
-      }
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Mind the net! ...Ah, you mean the parcel. Thank you, thank you."
+   },
+   {
+    "stars": 3,
+    "text": "Quick as a herring. Come back any day."
+   },
+   {
+    "stars": 2,
+    "text": "Chipped, but I've mended worse."
+   },
+   {
+    "stars": 2,
+    "text": "Well. It arrived. Most of it did."
+   },
+   {
+    "stars": 1,
+    "text": "Tangled! The whole thing, tangled."
+   },
+   {
+    "stars": 0,
+    "text": "I've been mending this knot since the summer. Don't tell me about knots."
+   }
+  ],
+  "stories": [
+   "Sune teaches you a net knot. You'll never use it, but you'll never forget it.",
+   "Sune says the Skerries once sent more mail than the whole harbour, every spring, by rowing boat.",
+   "Sune weaves a tiny net into your coat pocket. \"For luck. And fish.\""
+  ]
+ },
+ {
+  "district": "skerries",
+  "requires": "ferry_line",
+  "id": "ilse_keeper",
+  "name": "Ilse",
+  "title": "the lamp keeper",
+  "homeSpawn": "ilse_home",
+  "likes": [
+   "fragile",
+   "cold"
+  ],
+  "look": {
+   "hair": "#2f2f3f",
+   "coat": "#6a5a8a",
+   "skin": "#f0c8a8",
+   "hat": {
+    "id": "headscarf",
+    "colors": [
+     "#c8a050",
+     "#c8a050"
     ]
+   },
+   "height": 1.04,
+   "build": 0.88,
+   "figure": "f",
+   "hairStyle": "bun",
+   "skirt": "#4f3f7a",
+   "extras": [
+    {
+     "id": "glasses",
+     "color": "#c8a050"
+    }
+   ],
+   "face": {
+    "eyes": "round",
+    "brows": "arched",
+    "mouth": "smile",
+    "nose": true,
+    "iris": "#6b4423",
+    "lashes": true,
+    "lips": "#c0405a",
+    "freckles": true
+   }
   },
-  {
-    "district": "skerries",
-    "requires": "ferry_line",
-    "id": "aava_chapel",
-    "name": "Aava",
-    "title": "the chapel warden",
-    "homeSpawn": "aava_home",
-    "likes": [
-      "secret",
-      "fragile"
-    ],
-    "look": {
-      "hair": "#5a4a3a",
-      "coat": "#3f3a36",
-      "skin": "#f2d2bc",
-      "hat": {
-        "id": "headscarf",
-        "colors": [
-          "#e8e8e8",
-          "#e8e8e8"
-        ]
-      },
-      "height": 0.96,
-      "build": 1.0,
-      "figure": "f",
-      "hairStyle": "braids",
-      "skirt": "#3f3550",
-      "face": {
-        "eyes": "smile",
-        "brows": "thin",
-        "mouth": "smile",
-        "nose": true,
-        "iris": "#4a7a5a",
-        "lashes": true,
-        "lips": "#b06070",
-        "blush": true
-      }
-    },
-    "lines": [
-      {
-        "stars": 3,
-        "text": "The bell would ring for this, if it weren't cracked."
-      },
-      {
-        "stars": 3,
-        "text": "A gift from the sea. And from you. Thank you."
-      },
-      {
-        "stars": 2,
-        "text": "Dented, but the dent has a story now."
-      },
-      {
-        "stars": 2,
-        "text": "It will do. Everything does, here, in time."
-      },
-      {
-        "stars": 1,
-        "text": "Oh, goodness. The sea air has been at it."
-      },
-      {
-        "stars": 0,
-        "text": "I'll light a candle. For you, mostly."
-      }
-    ],
-    "heartRewards": [
-      {
-        "hearts": 1,
-        "unlock": "story",
-        "text": "Aava lets you ring the cracked chapel bell. It sounds like a sigh."
-      },
-      {
-        "hearts": 3,
-        "unlock": "story",
-        "text": "Aava shows you the wall of names: every courier who ever landed here, scratched into the stone."
-      },
-      {
-        "hearts": 5,
-        "unlock": "story",
-        "text": "Aava scratches your name on the wall, small, in the corner. \"Now the sea knows you, too.\""
-      }
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Wonderful. Whoever packed it understood glass."
+   },
+   {
+    "stars": 3,
+    "text": "On time and unbroken. The lamp would approve."
+   },
+   {
+    "stars": 2,
+    "text": "A little shaken, but then so is the whole rock in a gale."
+   },
+   {
+    "stars": 2,
+    "text": "It's fine. The light keeps its own accounts."
+   },
+   {
+    "stars": 1,
+    "text": "Oh... the lens case. Well. Be careful next time."
+   },
+   {
+    "stars": 0,
+    "text": "I keep lamps lit for ships. You are not a ship."
+   }
+  ],
+  "stories": [
+   "Ilse shows you the lamp's lens up close. \"Four hundred prisms. Count them if you dare.\"",
+   "Ilse tells you the keeper before her wrote to Ragnar every month, and every month Ragnar wrote back.",
+   "Ilse polishes a tiny prism and gives it to you. \"A piece of the light. It's yours.\""
+  ]
+ },
+ {
+  "district": "skerries",
+  "requires": "ferry_line",
+  "id": "aava_chapel",
+  "name": "Aava",
+  "title": "the chapel warden",
+  "homeSpawn": "aava_home",
+  "likes": [
+   "secret",
+   "fragile"
+  ],
+  "look": {
+   "hair": "#5a4a3a",
+   "coat": "#3f3a36",
+   "skin": "#f2d2bc",
+   "hat": {
+    "id": "headscarf",
+    "colors": [
+     "#e8e8e8",
+     "#e8e8e8"
     ]
+   },
+   "height": 0.96,
+   "build": 1.0,
+   "figure": "f",
+   "hairStyle": "braids",
+   "skirt": "#3f3550",
+   "face": {
+    "eyes": "smile",
+    "brows": "thin",
+    "mouth": "smile",
+    "nose": true,
+    "iris": "#4a7a5a",
+    "lashes": true,
+    "lips": "#b06070",
+    "blush": true
+   }
   },
-  {
-    "district": "skerries",
-    "requires": "ferry_line",
-    "id": "odd_smoke",
-    "name": "Odd",
-    "title": "the smoker",
-    "homeSpawn": "odd_home",
-    "likes": [
-      "hot",
-      "heavy"
-    ],
-    "look": {
-      "hair": "#8a3a26",
-      "coat": "#5aa0a0",
-      "skin": "#e8b898",
-      "hat": {
-        "id": "cap",
-        "colors": [
-          "#3a5a8a",
-          "#2f3f5f"
-        ]
-      },
-      "height": 1.02,
-      "build": 1.2,
-      "figure": "m",
-      "hairStyle": "crop",
-      "extras": [
-        {
-          "id": "beard",
-          "color": "#8a3a26"
-        }
-      ],
-      "face": {
-        "eyes": "wide",
-        "brows": "bushy",
-        "mouth": "grin",
-        "nose": true,
-        "iris": "#3a6a5a",
-        "freckles": true
-      }
-    },
-    "lines": [
-      {
-        "stars": 3,
-        "text": "Still warm! Come in, come in, the herring doesn't wait!"
-      },
-      {
-        "stars": 3,
-        "text": "Faster than the tide. That's a high compliment out here."
-      },
-      {
-        "stars": 2,
-        "text": "Bit knocked about, but so's my smokehouse."
-      },
-      {
-        "stars": 2,
-        "text": "Cold herring is a sad herring. But thank you."
-      },
-      {
-        "stars": 1,
-        "text": "Cold! COLD! Do you know what you've done to the herring?"
-      },
-      {
-        "stars": 0,
-        "text": "I've waited all week. All week! Never mind."
-      }
-    ],
-    "heartRewards": [
-      {
-        "hearts": 1,
-        "unlock": "story",
-        "text": "Odd gives you a twist of smoked herring for the road. \"Fuel. Proper fuel.\""
-      },
-      {
-        "hearts": 3,
-        "unlock": "story",
-        "text": "Odd says Ragnar once smoked a letter in the smokehouse by mistake. It was never the same, and neither was the herring."
-      },
-      {
-        "hearts": 5,
-        "unlock": "story",
-        "text": "Odd carves your name into the smokehouse beam, beside the fishermen's. \"Now you're Skerries.\""
-      }
+  "lines": [
+   {
+    "stars": 3,
+    "text": "The bell would ring for this, if it weren't cracked."
+   },
+   {
+    "stars": 3,
+    "text": "A gift from the sea. And from you. Thank you."
+   },
+   {
+    "stars": 2,
+    "text": "Dented, but the dent has a story now."
+   },
+   {
+    "stars": 2,
+    "text": "It will do. Everything does, here, in time."
+   },
+   {
+    "stars": 1,
+    "text": "Oh, goodness. The sea air has been at it."
+   },
+   {
+    "stars": 0,
+    "text": "I'll light a candle. For you, mostly."
+   }
+  ],
+  "stories": [
+   "Aava lets you ring the cracked chapel bell. It sounds like a sigh.",
+   "Aava shows you the wall of names: every courier who ever landed here, scratched into the stone.",
+   "Aava scratches your name on the wall, small, in the corner. \"Now the sea knows you, too.\""
+  ]
+ },
+ {
+  "district": "skerries",
+  "requires": "ferry_line",
+  "id": "odd_smoke",
+  "name": "Odd",
+  "title": "the smoker",
+  "homeSpawn": "odd_home",
+  "likes": [
+   "hot",
+   "heavy"
+  ],
+  "look": {
+   "hair": "#8a3a26",
+   "coat": "#5aa0a0",
+   "skin": "#e8b898",
+   "hat": {
+    "id": "cap",
+    "colors": [
+     "#3a5a8a",
+     "#2f3f5f"
     ]
+   },
+   "height": 1.02,
+   "build": 1.2,
+   "figure": "m",
+   "hairStyle": "crop",
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#8a3a26"
+    }
+   ],
+   "face": {
+    "eyes": "wide",
+    "brows": "bushy",
+    "mouth": "grin",
+    "nose": true,
+    "iris": "#3a6a5a",
+    "freckles": true
+   }
   },
-  {
-    "district": "skerries",
-    "requires": "ferry_line",
-    "id": "pia_school",
-    "name": "Pia",
-    "title": "the schoolteacher",
-    "homeSpawn": "pia_home",
-    "likes": [
-      "fragile",
-      "alive"
-    ],
-    "look": {
-      "hair": "#3a2a5a",
-      "coat": "#2a6a5a",
-      "skin": "#c89878",
-      "hat": {
-        "id": "hat_beret",
-        "colors": [
-          "#d9a441",
-          "#d9a441"
-        ]
-      },
-      "height": 0.98,
-      "build": 0.92,
-      "figure": "f",
-      "hairStyle": "curly",
-      "skirt": "#2f4f6f",
-      "face": {
-        "eyes": "wide",
-        "brows": "arched",
-        "mouth": "grin",
-        "nose": true,
-        "iris": "#5a3a2a",
-        "lashes": true,
-        "lips": "#d9506a",
-        "blush": true
-      }
-    },
-    "lines": [
-      {
-        "stars": 3,
-        "text": "Look, everyone! A real delivery! Maths homework: how far did it travel?"
-      },
-      {
-        "stars": 3,
-        "text": "Perfect marks! Gold stars all round."
-      },
-      {
-        "stars": 2,
-        "text": "A little crumpled, but so are my notes."
-      },
-      {
-        "stars": 2,
-        "text": "Passing grade. Just. We'll try again."
-      },
-      {
-        "stars": 1,
-        "text": "Oh no. Oh no, the class will be so disappointed."
-      },
-      {
-        "stars": 0,
-        "text": "I'm afraid that's a fail. But I believe in second chances."
-      }
-    ],
-    "heartRewards": [
-      {
-        "hearts": 1,
-        "unlock": "story",
-        "text": "Pia lets the class draw you. You have three arms in every picture."
-      },
-      {
-        "hearts": 3,
-        "unlock": "story",
-        "text": "Pia shows you a school logbook: eight children, one boat, and a roll call that begins with a letter from Ragnar."
-      },
-      {
-        "hearts": 5,
-        "unlock": "story",
-        "text": "Pia gives you a certificate: \"Best Courier, Skerries School.\" It is crayon, and it is perfect."
-      }
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Still warm! Come in, come in, the herring doesn't wait!"
+   },
+   {
+    "stars": 3,
+    "text": "Faster than the tide. That's a high compliment out here."
+   },
+   {
+    "stars": 2,
+    "text": "Bit knocked about, but so's my smokehouse."
+   },
+   {
+    "stars": 2,
+    "text": "Cold herring is a sad herring. But thank you."
+   },
+   {
+    "stars": 1,
+    "text": "Cold! COLD! Do you know what you've done to the herring?"
+   },
+   {
+    "stars": 0,
+    "text": "I've waited all week. All week! Never mind."
+   }
+  ],
+  "stories": [
+   "Odd gives you a twist of smoked herring for the road. \"Fuel. Proper fuel.\"",
+   "Odd says Ragnar once smoked a letter in the smokehouse by mistake. It was never the same, and neither was the herring.",
+   "Odd carves your name into the smokehouse beam, beside the fishermen's. \"Now you're Skerries.\""
+  ]
+ },
+ {
+  "district": "skerries",
+  "requires": "ferry_line",
+  "id": "pia_school",
+  "name": "Pia",
+  "title": "the schoolteacher",
+  "homeSpawn": "pia_home",
+  "likes": [
+   "fragile",
+   "alive"
+  ],
+  "look": {
+   "hair": "#3a2a5a",
+   "coat": "#2a6a5a",
+   "skin": "#c89878",
+   "hat": {
+    "id": "hat_beret",
+    "colors": [
+     "#d9a441",
+     "#d9a441"
     ]
+   },
+   "height": 0.98,
+   "build": 0.92,
+   "figure": "f",
+   "hairStyle": "curly",
+   "skirt": "#2f4f6f",
+   "face": {
+    "eyes": "wide",
+    "brows": "arched",
+    "mouth": "grin",
+    "nose": true,
+    "iris": "#5a3a2a",
+    "lashes": true,
+    "lips": "#d9506a",
+    "blush": true
+   }
   },
-  {
-    "district": "fell",
-    "requires": "pass_road",
-    "id": "marta_post",
-    "name": "Mei",
-    "title": "the retired postwoman",
-    "homeSpawn": "marta_home",
-    "likes": [
-      "urgent",
-      "secret"
-    ],
-    "look": {
-      "hair": "#c8c8d0",
-      "coat": "#a82a2a",
-      "skin": "#e8c0a0",
-      "hat": {
-        "id": "headscarf",
-        "colors": [
-          "#8a3a4a",
-          "#8a3a4a"
-        ]
-      },
-      "height": 0.96,
-      "build": 1.0,
-      "figure": "f",
-      "hairStyle": "bun",
-      "skirt": "#3a4a6a",
-      "extras": [
-        {
-          "id": "glasses",
-          "color": "#7a5a3a"
-        }
-      ],
-      "face": {
-        "eyes": "round",
-        "brows": "arched",
-        "mouth": "smile",
-        "nose": true,
-        "iris": "#5a4a3a",
-        "lashes": true,
-        "lips": "#b0405a"
-      }
-    },
-    "lines": [
-      {
-        "stars": 3,
-        "text": "Thirty-one years on the lane route and I never saw a neater hand-off. Ragnar would have wept."
-      },
-      {
-        "stars": 3,
-        "text": "On time! The letters in these lanes have always been late, the stairs see to that."
-      },
-      {
-        "stars": 2,
-        "text": "Not bad. A scuff on the corner, but it's a hill town."
-      },
-      {
-        "stars": 2,
-        "text": "It arrived. That's the first rule of the post, you know."
-      },
-      {
-        "stars": 1,
-        "text": "Oh dear. Oh dear, oh dear. The sorting bag would have a word."
-      },
-      {
-        "stars": 0,
-        "text": "Nobody's perfect. Ragnar once delivered a letter to the wrong dynasty."
-      }
-    ],
-    "heartRewards": [
-      {
-        "hearts": 1,
-        "unlock": "story",
-        "text": "Mei shows you her old route book: every shop on the lanes, every cat by name."
-      },
-      {
-        "hearts": 3,
-        "unlock": "story",
-        "text": "Mei tells you how Ragnar left the mail for the outer isles, then went up the hill to fix a bridge. He never said which one."
-      },
-      {
-        "hearts": 5,
-        "unlock": "story",
-        "text": "Mei gives you her brass post bell. It has not been rung since 1987. You may not ring it either. It is for luck."
-      }
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Look, everyone! A real delivery! Maths homework: how far did it travel?"
+   },
+   {
+    "stars": 3,
+    "text": "Perfect marks! Gold stars all round."
+   },
+   {
+    "stars": 2,
+    "text": "A little crumpled, but so are my notes."
+   },
+   {
+    "stars": 2,
+    "text": "Passing grade. Just. We'll try again."
+   },
+   {
+    "stars": 1,
+    "text": "Oh no. Oh no, the class will be so disappointed."
+   },
+   {
+    "stars": 0,
+    "text": "I'm afraid that's a fail. But I believe in second chances."
+   }
+  ],
+  "stories": [
+   "Pia lets the class draw you. You have three arms in every picture.",
+   "Pia shows you a school logbook: eight children, one boat, and a roll call that begins with a letter from Ragnar.",
+   "Pia gives you a certificate: \"Best Courier, Skerries School.\" It is crayon, and it is perfect."
+  ]
+ },
+ {
+  "district": "fell",
+  "requires": "pass_road",
+  "id": "marta_post",
+  "name": "Mei",
+  "title": "the retired postwoman",
+  "homeSpawn": "marta_home",
+  "likes": [
+   "urgent",
+   "secret"
+  ],
+  "look": {
+   "hair": "#c8c8d0",
+   "coat": "#a82a2a",
+   "skin": "#e8c0a0",
+   "hat": {
+    "id": "headscarf",
+    "colors": [
+     "#8a3a4a",
+     "#8a3a4a"
     ]
+   },
+   "height": 0.96,
+   "build": 1.0,
+   "figure": "f",
+   "hairStyle": "bun",
+   "skirt": "#3a4a6a",
+   "extras": [
+    {
+     "id": "glasses",
+     "color": "#7a5a3a"
+    }
+   ],
+   "face": {
+    "eyes": "round",
+    "brows": "arched",
+    "mouth": "smile",
+    "nose": true,
+    "iris": "#5a4a3a",
+    "lashes": true,
+    "lips": "#b0405a"
+   }
   },
-  {
-    "district": "fell",
-    "requires": "pass_road",
-    "id": "aslak_saw",
-    "name": "Wei",
-    "title": "the lantern maker",
-    "homeSpawn": "aslak_home",
-    "likes": [
-      "heavy",
-      "wet"
-    ],
-    "look": {
-      "hair": "#7a5a3a",
-      "coat": "#8a4a2a",
-      "skin": "#d8a888",
-      "hat": {
-        "id": "hat_beanie",
-        "colors": [
-          "#c8602a",
-          "#c8602a"
-        ]
-      },
-      "height": 1.08,
-      "build": 1.3,
-      "figure": "m",
-      "hairStyle": "short",
-      "extras": [
-        {
-          "id": "beard",
-          "color": "#7a5a3a"
-        }
-      ],
-      "face": {
-        "eyes": "narrow",
-        "brows": "thick",
-        "mouth": "flat",
-        "nose": true,
-        "iris": "#4a3a2a"
-      }
-    },
-    "lines": [
-      {
-        "stars": 3,
-        "text": "Straight as a bamboo rib and twice as welcome. Good work."
-      },
-      {
-        "stars": 3,
-        "text": "Right on time. The paper dries for nobody, and neither do I."
-      },
-      {
-        "stars": 2,
-        "text": "That'll do. A smudge of paste never hurt anyone."
-      },
-      {
-        "stars": 2,
-        "text": "Late, but the lanterns are still lit."
-      },
-      {
-        "stars": 1,
-        "text": "Hm. That's going to need re-gluing."
-      },
-      {
-        "stars": 0,
-        "text": "...No. Just no. Come back with a better parcel."
-      }
-    ],
-    "heartRewards": [
-      {
-        "hearts": 1,
-        "unlock": "story",
-        "text": "Wei lets you light a lantern from the workshop's first flame. It is brighter than you expect."
-      },
-      {
-        "hearts": 3,
-        "unlock": "story",
-        "text": "Wei shows you the oldest frame in the workshop: signed 'R.', with a bridge drawn on it."
-      },
-      {
-        "hearts": 5,
-        "unlock": "story",
-        "text": "Wei folds you a tiny paper lantern from a scrap. It really glows."
-      }
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Thirty-one years on the lane route and I never saw a neater hand-off. Ragnar would have wept."
+   },
+   {
+    "stars": 3,
+    "text": "On time! The letters in these lanes have always been late, the stairs see to that."
+   },
+   {
+    "stars": 2,
+    "text": "Not bad. A scuff on the corner, but it's a hill town."
+   },
+   {
+    "stars": 2,
+    "text": "It arrived. That's the first rule of the post, you know."
+   },
+   {
+    "stars": 1,
+    "text": "Oh dear. Oh dear, oh dear. The sorting bag would have a word."
+   },
+   {
+    "stars": 0,
+    "text": "Nobody's perfect. Ragnar once delivered a letter to the wrong dynasty."
+   }
+  ],
+  "stories": [
+   "Mei shows you her old route book: every shop on the lanes, every cat by name.",
+   "Mei tells you how Ragnar left the mail for the outer isles, then went up the hill to fix a bridge. He never said which one.",
+   "Mei gives you her brass post bell. It has not been rung since 1987. You may not ring it either. It is for luck."
+  ]
+ },
+ {
+  "district": "fell",
+  "requires": "pass_road",
+  "id": "aslak_saw",
+  "name": "Wei",
+  "title": "the lantern maker",
+  "homeSpawn": "aslak_home",
+  "likes": [
+   "heavy",
+   "wet"
+  ],
+  "look": {
+   "hair": "#7a5a3a",
+   "coat": "#8a4a2a",
+   "skin": "#d8a888",
+   "hat": {
+    "id": "hat_beanie",
+    "colors": [
+     "#c8602a",
+     "#c8602a"
     ]
+   },
+   "height": 1.08,
+   "build": 1.3,
+   "figure": "m",
+   "hairStyle": "short",
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#7a5a3a"
+    }
+   ],
+   "face": {
+    "eyes": "narrow",
+    "brows": "thick",
+    "mouth": "flat",
+    "nose": true,
+    "iris": "#4a3a2a"
+   }
   },
-  {
-    "district": "fell",
-    "requires": "pass_road",
-    "id": "birgit_cheese",
-    "name": "Lan",
-    "title": "the tea merchant",
-    "homeSpawn": "birgit_home",
-    "likes": [
-      "cold",
-      "fragile"
-    ],
-    "look": {
-      "hair": "#e8d8a0",
-      "coat": "#f0d070",
-      "skin": "#f2cfb0",
-      "hat": {
-        "id": "hat_flower",
-        "colors": [
-          "#e8a0c0",
-          "#e8a0c0"
-        ]
-      },
-      "height": 1.0,
-      "build": 1.1,
-      "figure": "f",
-      "hairStyle": "braids",
-      "skirt": "#d8c898",
-      "face": {
-        "eyes": "smile",
-        "brows": "arched",
-        "mouth": "grin",
-        "nose": true,
-        "iris": "#6a8a5a",
-        "blush": true,
-        "freckles": true
-      }
-    },
-    "lines": [
-      {
-        "stars": 3,
-        "text": "Perfectly cool, perfectly whole. You have the touch of a tea master."
-      },
-      {
-        "stars": 3,
-        "text": "On time AND cold. I could kiss the tea-cellar door."
-      },
-      {
-        "stars": 2,
-        "text": "Mostly cold. Tea is forgiving, people are less so."
-      },
-      {
-        "stars": 2,
-        "text": "A bit warm. The leaves will remember this."
-      },
-      {
-        "stars": 1,
-        "text": "Oh no, it sweated. A sweating tea cake is a sad tea cake."
-      },
-      {
-        "stars": 0,
-        "text": "That cake was seven years old. Seven. Years."
-      }
-    ],
-    "heartRewards": [
-      {
-        "hearts": 1,
-        "unlock": "story",
-        "text": "Lan lets you taste the seven-year tea cake. Your eyes water. In a good way."
-      },
-      {
-        "hearts": 3,
-        "unlock": "story",
-        "text": "Lan tells you the cellar has a draught that smells of Ragnar's pipe tobacco, some nights."
-      },
-      {
-        "hearts": 5,
-        "unlock": "story",
-        "text": "Lan gives you a small tea cake with a red wax seal. 'Not for drinking. For admiring. Drink it later.'"
-      }
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Straight as a bamboo rib and twice as welcome. Good work."
+   },
+   {
+    "stars": 3,
+    "text": "Right on time. The paper dries for nobody, and neither do I."
+   },
+   {
+    "stars": 2,
+    "text": "That'll do. A smudge of paste never hurt anyone."
+   },
+   {
+    "stars": 2,
+    "text": "Late, but the lanterns are still lit."
+   },
+   {
+    "stars": 1,
+    "text": "Hm. That's going to need re-gluing."
+   },
+   {
+    "stars": 0,
+    "text": "...No. Just no. Come back with a better parcel."
+   }
+  ],
+  "stories": [
+   "Wei lets you light a lantern from the workshop's first flame. It is brighter than you expect.",
+   "Wei shows you the oldest frame in the workshop: signed 'R.', with a bridge drawn on it.",
+   "Wei folds you a tiny paper lantern from a scrap. It really glows."
+  ]
+ },
+ {
+  "district": "fell",
+  "requires": "pass_road",
+  "id": "birgit_cheese",
+  "name": "Lan",
+  "title": "the tea merchant",
+  "homeSpawn": "birgit_home",
+  "likes": [
+   "cold",
+   "fragile"
+  ],
+  "look": {
+   "hair": "#e8d8a0",
+   "coat": "#f0d070",
+   "skin": "#f2cfb0",
+   "hat": {
+    "id": "hat_flower",
+    "colors": [
+     "#e8a0c0",
+     "#e8a0c0"
     ]
+   },
+   "height": 1.0,
+   "build": 1.1,
+   "figure": "f",
+   "hairStyle": "braids",
+   "skirt": "#d8c898",
+   "face": {
+    "eyes": "smile",
+    "brows": "arched",
+    "mouth": "grin",
+    "nose": true,
+    "iris": "#6a8a5a",
+    "blush": true,
+    "freckles": true
+   }
   },
-  {
-    "district": "fell",
-    "requires": "pass_road",
-    "id": "tuure_lift",
-    "name": "Jun",
-    "title": "the lift attendant",
-    "homeSpawn": "tuure_home",
-    "likes": [
-      "alive",
-      "urgent"
-    ],
-    "look": {
-      "hair": "#3a3a4a",
-      "coat": "#c8402a",
-      "skin": "#c89878",
-      "hat": {
-        "id": "cap",
-        "colors": [
-          "#3a3a4a",
-          "#c8402a"
-        ]
-      },
-      "height": 1.0,
-      "build": 0.95,
-      "figure": "m",
-      "hairStyle": "crop",
-      "extras": [
-        {
-          "id": "goggles_up",
-          "color": "#c8a050"
-        }
-      ],
-      "face": {
-        "eyes": "wide",
-        "brows": "arched",
-        "mouth": "grin",
-        "nose": true,
-        "iris": "#4a6a8a",
-        "freckles": true
-      }
-    },
-    "lines": [
-      {
-        "stars": 3,
-        "text": "Smooth as the lift cable! You should work for the company."
-      },
-      {
-        "stars": 3,
-        "text": "On time! The lift runs on punctuality and jasmine tea."
-      },
-      {
-        "stars": 2,
-        "text": "Good enough. The lift takes everything up, eventually."
-      },
-      {
-        "stars": 2,
-        "text": "A bit late. The cable was cold."
-      },
-      {
-        "stars": 1,
-        "text": "Oh. The cable has opinions about this, and so do I."
-      },
-      {
-        "stars": 0,
-        "text": "Fell off the lift. Not literally. But a bit literally."
-      }
-    ],
-    "heartRewards": [
-      {
-        "hearts": 1,
-        "unlock": "story",
-        "text": "Jun lets you pull the brake lever. The lift stops. So does your heart."
-      },
-      {
-        "hearts": 3,
-        "unlock": "story",
-        "text": "Jun shows you the cable log: every ride, every passenger, one entry in a hand you know. 'R.'."
-      },
-      {
-        "hearts": 5,
-        "unlock": "story",
-        "text": "Jun gives you a lift pass signed by the whole quarter. It says 'Free rides. Forever. Mostly.'"
-      }
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Perfectly cool, perfectly whole. You have the touch of a tea master."
+   },
+   {
+    "stars": 3,
+    "text": "On time AND cold. I could kiss the tea-cellar door."
+   },
+   {
+    "stars": 2,
+    "text": "Mostly cold. Tea is forgiving, people are less so."
+   },
+   {
+    "stars": 2,
+    "text": "A bit warm. The leaves will remember this."
+   },
+   {
+    "stars": 1,
+    "text": "Oh no, it sweated. A sweating tea cake is a sad tea cake."
+   },
+   {
+    "stars": 0,
+    "text": "That cake was seven years old. Seven. Years."
+   }
+  ],
+  "stories": [
+   "Lan lets you taste the seven-year tea cake. Your eyes water. In a good way.",
+   "Lan tells you the cellar has a draught that smells of Ragnar's pipe tobacco, some nights.",
+   "Lan gives you a small tea cake with a red wax seal. 'Not for drinking. For admiring. Drink it later.'"
+  ]
+ },
+ {
+  "district": "fell",
+  "requires": "pass_road",
+  "id": "tuure_lift",
+  "name": "Jun",
+  "title": "the lift attendant",
+  "homeSpawn": "tuure_home",
+  "likes": [
+   "alive",
+   "urgent"
+  ],
+  "look": {
+   "hair": "#3a3a4a",
+   "coat": "#c8402a",
+   "skin": "#c89878",
+   "hat": {
+    "id": "cap",
+    "colors": [
+     "#3a3a4a",
+     "#c8402a"
     ]
+   },
+   "height": 1.0,
+   "build": 0.95,
+   "figure": "m",
+   "hairStyle": "crop",
+   "extras": [
+    {
+     "id": "goggles_up",
+     "color": "#c8a050"
+    }
+   ],
+   "face": {
+    "eyes": "wide",
+    "brows": "arched",
+    "mouth": "grin",
+    "nose": true,
+    "iris": "#4a6a8a",
+    "freckles": true
+   }
   },
-  {
-    "district": "fell",
-    "requires": "pass_road",
-    "id": "kalle_sheep",
-    "name": "Hao",
-    "title": "the koi keeper",
-    "homeSpawn": "kalle_home",
-    "likes": [
-      "alive",
-      "fragile"
-    ],
-    "look": {
-      "hair": "#5a4a3a",
-      "coat": "#2a7a6a",
-      "skin": "#e0b090",
-      "hat": {
-        "id": "straw",
-        "colors": [
-          "#c8a860",
-          "#6a8a4a"
-        ]
-      },
-      "height": 1.04,
-      "build": 0.9,
-      "figure": "m",
-      "hairStyle": "swept",
-      "extras": [
-        {
-          "id": "moustache",
-          "color": "#5a4a3a"
-        }
-      ],
-      "face": {
-        "eyes": "sleepy",
-        "brows": "bushy",
-        "mouth": "smile",
-        "nose": true,
-        "iris": "#5a6a4a"
-      }
-    },
-    "lines": [
-      {
-        "stars": 3,
-        "text": "Not a scratch. Well. The koi are impressed, and they're hard to impress."
-      },
-      {
-        "stars": 3,
-        "text": "On time. The koi checked their watches. They have none, but the look was there."
-      },
-      {
-        "stars": 2,
-        "text": "It'll do. The koi will complain, but they complain about everything."
-      },
-      {
-        "stars": 2,
-        "text": "Late. The koi are used to waiting; I am not."
-      },
-      {
-        "stars": 1,
-        "text": "Hmm. That's going to cause splashing."
-      },
-      {
-        "stars": 0,
-        "text": "The koi have gone very quiet. That is not a good sign."
-      }
-    ],
-    "heartRewards": [
-      {
-        "hearts": 1,
-        "unlock": "story",
-        "text": "Hao lets you name a koi. It is now called 'Parcel'. It answers to nothing."
-      },
-      {
-        "hearts": 3,
-        "unlock": "story",
-        "text": "Hao shows you the pond's oldest stepping stone, with a note under it: 'Back in a week. R.' Forty years old."
-      },
-      {
-        "hearts": 5,
-        "unlock": "story",
-        "text": "Hao gives you a lucky koi charm of jade-green glass. 'Keeps you lucky. Also keeps the cat away. A bit. Sorry.'"
-      }
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Smooth as the lift cable! You should work for the company."
+   },
+   {
+    "stars": 3,
+    "text": "On time! The lift runs on punctuality and jasmine tea."
+   },
+   {
+    "stars": 2,
+    "text": "Good enough. The lift takes everything up, eventually."
+   },
+   {
+    "stars": 2,
+    "text": "A bit late. The cable was cold."
+   },
+   {
+    "stars": 1,
+    "text": "Oh. The cable has opinions about this, and so do I."
+   },
+   {
+    "stars": 0,
+    "text": "Fell off the lift. Not literally. But a bit literally."
+   }
+  ],
+  "stories": [
+   "Jun lets you pull the brake lever. The lift stops. So does your heart.",
+   "Jun shows you the cable log: every ride, every passenger, one entry in a hand you know. 'R.'.",
+   "Jun gives you a lift pass signed by the whole quarter. It says 'Free rides. Forever. Mostly.'"
+  ]
+ },
+ {
+  "district": "fell",
+  "requires": "pass_road",
+  "id": "kalle_sheep",
+  "name": "Hao",
+  "title": "the koi keeper",
+  "homeSpawn": "kalle_home",
+  "likes": [
+   "alive",
+   "fragile"
+  ],
+  "look": {
+   "hair": "#5a4a3a",
+   "coat": "#2a7a6a",
+   "skin": "#e0b090",
+   "hat": {
+    "id": "straw",
+    "colors": [
+     "#c8a860",
+     "#6a8a4a"
     ]
+   },
+   "height": 1.04,
+   "build": 0.9,
+   "figure": "m",
+   "hairStyle": "swept",
+   "extras": [
+    {
+     "id": "moustache",
+     "color": "#5a4a3a"
+    }
+   ],
+   "face": {
+    "eyes": "sleepy",
+    "brows": "bushy",
+    "mouth": "smile",
+    "nose": true,
+    "iris": "#5a6a4a"
+   }
   },
-  {
-    "district": "fell",
-    "requires": "pass_road",
-    "id": "senja_farm",
-    "name": "Xiu",
-    "title": "the high cook",
-    "homeSpawn": "senja_home",
-    "likes": [
-      "hot",
-      "heavy"
-    ],
-    "look": {
-      "hair": "#a05a3a",
-      "coat": "#b8321e",
-      "skin": "#f0c8a8",
-      "hat": {
-        "id": "hat_beret",
-        "colors": [
-          "#8a3a3a",
-          "#8a3a3a"
-        ]
-      },
-      "height": 0.98,
-      "build": 1.05,
-      "figure": "f",
-      "hairStyle": "ponytail",
-      "skirt": "#2a4a6a",
-      "face": {
-        "eyes": "narrow",
-        "brows": "thin",
-        "mouth": "smirk",
-        "nose": true,
-        "iris": "#3a6a5a",
-        "lashes": true,
-        "lips": "#b84a50"
-      }
-    },
-    "lines": [
-      {
-        "stars": 3,
-        "text": "Hot as the wok, whole as the day. Well done, down-lane."
-      },
-      {
-        "stars": 3,
-        "text": "On time, up the whole climb. That is a lot of stairs."
-      },
-      {
-        "stars": 2,
-        "text": "Good enough for the top of the quarter."
-      },
-      {
-        "stars": 2,
-        "text": "A bit slow, but you came a long way. I forgive you."
-      },
-      {
-        "stars": 1,
-        "text": "Cold. The steamer would like a word."
-      },
-      {
-        "stars": 0,
-        "text": "That's gone. Whatever it was. The wind took it."
-      }
-    ],
-    "heartRewards": [
-      {
-        "hearts": 1,
-        "unlock": "story",
-        "text": "Xiu makes you hot soy milk on the old stove. You do not want to leave."
-      },
-      {
-        "hearts": 3,
-        "unlock": "story",
-        "text": "Xiu shows you the chart pinned in the pavilion: a bridge, a cross, and 'last mark, R.'"
-      },
-      {
-        "hearts": 5,
-        "unlock": "story",
-        "text": "Xiu gives you the key to the pavilion. 'Anyone's welcome. You more than most.'"
-      }
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Not a scratch. Well. The koi are impressed, and they're hard to impress."
+   },
+   {
+    "stars": 3,
+    "text": "On time. The koi checked their watches. They have none, but the look was there."
+   },
+   {
+    "stars": 2,
+    "text": "It'll do. The koi will complain, but they complain about everything."
+   },
+   {
+    "stars": 2,
+    "text": "Late. The koi are used to waiting; I am not."
+   },
+   {
+    "stars": 1,
+    "text": "Hmm. That's going to cause splashing."
+   },
+   {
+    "stars": 0,
+    "text": "The koi have gone very quiet. That is not a good sign."
+   }
+  ],
+  "stories": [
+   "Hao lets you name a koi. It is now called 'Parcel'. It answers to nothing.",
+   "Hao shows you the pond's oldest stepping stone, with a note under it: 'Back in a week. R.' Forty years old.",
+   "Hao gives you a lucky koi charm of jade-green glass. 'Keeps you lucky. Also keeps the cat away. A bit. Sorry.'"
+  ]
+ },
+ {
+  "district": "fell",
+  "requires": "pass_road",
+  "id": "senja_farm",
+  "name": "Xiu",
+  "title": "the high cook",
+  "homeSpawn": "senja_home",
+  "likes": [
+   "hot",
+   "heavy"
+  ],
+  "look": {
+   "hair": "#a05a3a",
+   "coat": "#b8321e",
+   "skin": "#f0c8a8",
+   "hat": {
+    "id": "hat_beret",
+    "colors": [
+     "#8a3a3a",
+     "#8a3a3a"
     ]
-  }
+   },
+   "height": 0.98,
+   "build": 1.05,
+   "figure": "f",
+   "hairStyle": "ponytail",
+   "skirt": "#2a4a6a",
+   "face": {
+    "eyes": "narrow",
+    "brows": "thin",
+    "mouth": "smirk",
+    "nose": true,
+    "iris": "#3a6a5a",
+    "lashes": true,
+    "lips": "#b84a50"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Hot as the wok, whole as the day. Well done, down-lane."
+   },
+   {
+    "stars": 3,
+    "text": "On time, up the whole climb. That is a lot of stairs."
+   },
+   {
+    "stars": 2,
+    "text": "Good enough for the top of the quarter."
+   },
+   {
+    "stars": 2,
+    "text": "A bit slow, but you came a long way. I forgive you."
+   },
+   {
+    "stars": 1,
+    "text": "Cold. The steamer would like a word."
+   },
+   {
+    "stars": 0,
+    "text": "That's gone. Whatever it was. The wind took it."
+   }
+  ],
+  "stories": [
+   "Xiu makes you hot soy milk on the old stove. You do not want to leave.",
+   "Xiu shows you the chart pinned in the pavilion: a bridge, a cross, and 'last mark, R.'",
+   "Xiu gives you the key to the pavilion. 'Anyone's welcome. You more than most.'"
+  ]
+ }
 ]

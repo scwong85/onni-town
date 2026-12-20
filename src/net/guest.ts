@@ -9,7 +9,7 @@ import type { Scene } from '../sim/players';
 import { MAX_RANK, perksFor } from '../sim/stamps';
 import type { Vec3 } from '../sim/types';
 import type { ViewParcel, ViewPet, ViewPlayer, ViewState } from '../sim/view';
-import { breakables, type BondRecord, type DeliveryRecord, type WorldEvent } from '../sim/world';
+import { breakables, type DeliveryRecord, type WorldEvent } from '../sim/world';
 import { SnapshotInterpolator } from './interpolation';
 import { Predictor } from './prediction';
 import {
@@ -41,7 +41,6 @@ export class GuestSession implements Session {
   private plan: DayPlan | null = null;
   private level: Level = baseLevel;
   private deliveries: DeliveryRecord[] = [];
-  private bonds: BondRecord[] = [];
   private quests: QuestBook = emptyBook();
   private shared: string[] = [];
   private stamps = new Map<number, string[]>();
@@ -88,7 +87,6 @@ export class GuestSession implements Session {
     this.day = day;
     this.events = [];
     this.deliveries = [];
-    this.bonds = [];
     this.quests = emptyBook();
     this.shared = [];
     this.stamps.clear();
@@ -111,7 +109,6 @@ export class GuestSession implements Session {
         if (raw.plan) {
           this.beginDay(raw.plan, raw.dayLength, raw.day);
           this.deliveries = [...raw.deliveries];
-          this.bonds = [...(raw.bonds ?? [])];
           if (raw.quests) this.quests = structuredClone(raw.quests);
           this.shared = [...raw.shared];
           for (const [id, st] of Object.entries(raw.stamps)) this.stamps.set(Number(id), [...st]);
@@ -136,7 +133,6 @@ export class GuestSession implements Session {
         const e = raw.e;
         this.events.push(e);
         if (e.type === 'delivered') this.deliveries.push(e.record);
-        else if (e.type === 'bond') this.bonds.push(e.bond);
         else if (e.type === 'quest') bookEvent(this.quests, e);
         else if (e.type === 'mail' && this.plan && e.uid === this.plan.parcels.length) this.plan.parcels.push(e.parcel);
         else if (e.type === 'sunset') this.ended = true;
@@ -252,7 +248,7 @@ export class GuestSession implements Session {
     const state: ViewState = {
       tick: sample?.tick ?? 0,
       day: { dayLength: this.dayLength, phase: this.ended ? 'ended' : 'playing' },
-      players, parcels, deliveries: this.deliveries, bonds: this.bonds, plan: this.plan, shared: this.shared, pets, quests: this.quests,
+      players, parcels, deliveries: this.deliveries, plan: this.plan, shared: this.shared, pets, quests: this.quests,
       broken: this.brokenIds(this.interp.latest?.broken),
       strips: this.interp.latest?.strips ?? [],
     };

@@ -49,11 +49,11 @@ describe('notification queue (graphics PR 3)', () => {
 
   it('on a phone, low notes with a merge key fold into a counter instead of taking turns', () => {
     const q = new NotifyQueue({ cap: 3, mergeLow: true, counterMs: 2000 });
-    q.push(n('You chatted with Aino', 'low', 1800, 'friend'), 0);
-    q.push(n('Bram liked that', 'low', 1800, 'friend'), 500);
+    q.push(n('Ducks on the canal', 'low', 1800, 'town'), 0);
+    q.push(n('Bells from the Hill', 'low', 1800, 'town'), 500);
     q.push(n('Mail boat in', 'low', 1800, 'mail'), 600);
     expect(q.update(600)).toBeNull();
-    expect(q.counterText()).toBe('♥ +2 · ✉ +1');
+    expect(q.counterText()).toBe('• +2 · ✉ +1'); // a key with no icon of its own counts with a dot
     expect(q.nextChange()).toBe(2500);
     q.update(2550);
     expect(q.counterText()).toBe('✉ +1');
@@ -61,8 +61,8 @@ describe('notification queue (graphics PR 3)', () => {
     expect(q.counterText()).toBe('');
     // On a desktop (no merging) the same notes take turns.
     const d = new NotifyQueue({ cap: 3, mergeLow: false, counterMs: 2000 });
-    d.push(n('You chatted with Aino', 'low', 1800, 'friend'), 0);
-    expect(d.update(0)?.html).toBe('You chatted with Aino');
+    d.push(n('Ducks on the canal', 'low', 1800, 'town'), 0);
+    expect(d.update(0)?.html).toBe('Ducks on the canal');
   });
 
   it('the phone form drops the grey asides and keeps its time short', () => {

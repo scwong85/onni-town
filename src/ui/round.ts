@@ -32,7 +32,7 @@ import { gapNote, ownedNote, stackTag } from './stacking';
 import { getTrophy } from '../sim/trophies';
 import type { AlbumTab } from './album';
 import { masterTitle, nextMilestone, nextSealTier, sealTier } from '../sim/milestones';
-import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, lookOf, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
+import { buyCosmeticWithPostStamps, equipCosmetic, lookOf, postStampCost, PROJECTS, type PlayerSave, type RoundReward, type TownStory } from '../save/save';
 
 const el = (html: string, id: string, cls = 'ui screen'): HTMLDivElement => {
   const d = document.createElement('div');
@@ -148,7 +148,7 @@ export function showTitle(o: TitleOptions): Closable {
     on(root, '#reset-free', () => {
       const ask = el(`<div class="card" role="alertdialog" aria-labelledby="rf-h"><h2 id="rf-h">Start free play over?</h2>
         <p>This clears your free-play Stamps (the collection and what is equipped), hired couriers, coins, Warmth, rank, gear, pets, quests and the days played.</p>
-        <p class="muted">Kept: your rounds, Album, post stamps, wardrobe, friendships and restored places.</p>
+        <p class="muted">Kept: your rounds, Album, post stamps, wardrobe and restored places.</p>
         <button class="btn" id="rf-yes">Yes, start over</button> <button class="btn secondary" id="rf-no" data-back>Keep playing</button></div>`, 'reset-free-ask');
       on(ask, '#rf-no', () => leave(ask));
       on(ask, '#rf-yes', () => { leave(ask); reset(); });
@@ -474,12 +474,12 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
 // ---- Results ------------------------------------------------------------------------------------
 
 export function showRoundResults(
-  sm: DaySummary, run: RunState, extra: { deliveries: number; stars: number; hearts: { npcId: string; before: number; after: number; stories: string[] }[]; snapshot?: string; /** M29 step 6: bottles found today, by their stories. */ finds?: readonly string[] }, onNext: () => void,
+  sm: DaySummary, run: RunState, extra: { deliveries: number; stars: number; stories: readonly TownStory[]; snapshot?: string; /** M29 step 6: bottles found today, by their stories. */ finds?: readonly string[] }, onNext: () => void,
 ): Closable {
-  const heartRows = extra.hearts.filter((h) => h.after > h.before).map((h) => `<div class="row"><span>${getNpcDef(h.npcId).name}</span><span class="hearts">${Array.from({ length: h.after }, (_, k) => `<span class="${k >= h.before ? 'pop' : ''}" style="--d:${0.9 + (k - h.before) * 0.15}s">♥</span>`).join('')}<span class="off">${'♥'.repeat(MAX_HEARTS - h.after)}</span></span></div>${h.stories.map((t) => `<p class="story">${esc(t)}</p>`).join('')}`).join('');
+  const storyRows = extra.stories.map((t) => `<p class="story" data-npc="${t.npcId}">${esc(t.text)}</p>`).join('');
   const gw = run.options.goodwill ? `<div class="row"><span>Goodwill</span><b id="res-goodwill">${sm.goodwill > 0 ? '+' : ''}${sm.goodwill} → ${run.goodwill}</b></div>` : '';
   // Graphics PR 9: a postcard. The left half is the town at sunset (the renderer's snapshot), the right half the day:
-  // warmth against the target as a filling bar, the stars one by one, coins counting up, new hearts popping.
+  // warmth against the target as a filling bar, the stars one by one, coins counting up, and the townsfolk's stories.
   const pct = Math.min(100, Math.round((sm.warmth / Math.max(1, sm.target)) * 100));
   const stars = Math.min(12, extra.stars);
   const root = el(`<div class="card postcard">
@@ -497,7 +497,7 @@ export function showRoundResults(
     ${sm.broken ? `<div class="row"><span>Broken</span><b>${sm.broken}</b></div>` : ''}
     ${sm.leftover ? `<div class="row"><span>Late mail left again</span><b>${sm.leftover}</b></div>` : ''}
     ${extra.finds?.length ? `<h3>Found today</h3>${extra.finds.map((t) => `<p class="story find">🍾 ${esc(t)}</p>`).join('')}` : ''}
-    ${heartRows ? `<h3>Friendships</h3>${heartRows}` : ''}
+    ${storyRows ? `<h3>Around town</h3>${storyRows}` : ''}
     <div class="sticky-foot"><button class="btn" id="results-next">${run.ended ? 'The end of the round' : 'To the shop'}</button></div>
     </div>
   </div>`, 'results');
@@ -973,7 +973,6 @@ export class RoundBar {
   }
 }
 
-export { heartsFor };
 
 /** The Round log (balancing pass): the last rounds, with a Copy button for play-test reports. */
 export function showRoundLog(log: readonly RoundLogEntry[], onClose: () => void): Closable {

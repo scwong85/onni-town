@@ -8,13 +8,11 @@ import { hashSeed } from './stamps';
 
 /**
  * Conversations with townsfolk (M11). Content lives in src/data/dialogue.json. The host picks a conversation
- * (a sim decision: it can give friendship), every client renders its text from the same index.
+ * (a sim decision), every client renders its text from the same index.
  */
 export type TimeOfDay = 'morning' | 'midday' | 'afternoon' | 'evening';
 export interface TalkCondition {
   time?: TimeOfDay[]; weather?: string[]; event?: string[];
-  /** Friendship hearts with this townsperson, at least / at most. */
-  hearts?: number; maxHearts?: number;
   /** What they are doing (exact `doing` of their stop) or that they are away from home. */
   doing?: string[]; away?: boolean;
   restored?: string;
@@ -61,7 +59,7 @@ export interface TalkContext {
   /** How many times this courier has talked to them today (before this one). */
   count: number;
   fraction: number; weather: string; event: string; restored: readonly string[];
-  hearts: number; rank: number;
+  rank: number;
   /** Their current stop (null: at their door on a day without routines). */
   stop: Stop | null;
   /** Recipient of the parcel the courier carries, if any. */
@@ -77,8 +75,6 @@ const fits = (w: TalkCondition | undefined, c: TalkContext): boolean => {
   if (w.time && !w.time.includes(timeOfDay(c.fraction))) return false;
   if (w.weather && !w.weather.includes(c.weather)) return false;
   if (w.event && !w.event.includes(c.event)) return false;
-  if (w.hearts !== undefined && c.hearts < w.hearts) return false;
-  if (w.maxHearts !== undefined && c.hearts > w.maxHearts) return false;
   if (w.doing && !(c.stop && w.doing.includes(c.stop.doing))) return false;
   if (w.away !== undefined && w.away !== Boolean(c.stop && c.stop.haunt !== 'home')) return false;
   if (w.restored && !c.restored.includes(w.restored)) return false;

@@ -4,7 +4,7 @@ import type { DayPlan } from './dayplan';
 import type { ParcelState } from './parcels';
 import type { MoveMode, Scene } from './players';
 import type { Vec3 } from './types';
-import type { BondRecord, DeliveryRecord, SurpriseState } from './world';
+import type { DeliveryRecord, SurpriseState } from './world';
 import type { QuestBook } from './quests';
 
 /** What the renderer and UI read. A host builds it from the sim; a guest rebuilds it from snapshots. */
@@ -81,8 +81,6 @@ export interface ViewState {
   players: ViewPlayer[];
   parcels: ViewParcel[];
   deliveries: DeliveryRecord[];
-  /** Friendship from chats and hand-overs today (M11). */
-  bonds: readonly BondRecord[];
   /** Null before the day's plan is known (guest lobby). */
   plan: DayPlan | null;
   /** The team's shared Stamps. */

@@ -38,7 +38,7 @@ export type { Vec3 };
 
 export interface DeliveryRecord {
   parcelUid: number; npcId: string; stars: number; warmth: number; tip: number; golden: boolean; tick: number;
-  /** Who handed it over (hearts go to them). */
+  /** Who handed it over. */
   playerId: number;
   /** Deliveries in a row by this courier, each within CHAIN_SECONDS of the last (0: not part of a chain). */
   streak?: number;
@@ -114,7 +114,6 @@ export type WorldEvent =
   | { tick: number; type: 'talk'; playerId: number; npcId: string; convo: number; about: number }
   /** A reply was picked in a chat. */
   | { tick: number; type: 'reply'; playerId: number; npcId: string; choice: number }
-  | { tick: number; type: 'bond'; bond: BondRecord }
   /** A parcel arrived during the day (M12 mail stream): `parcel` is appended to the plan as `uid`. */
   | { tick: number; type: 'mail'; uid: number; parcel: PlannedParcel }
   /** Quest progress (M14): accepted, turned down, a step or spot done, a riddle solved, finished (with its reward). */
@@ -145,8 +144,6 @@ export type WorldEvent =
   | { tick: number; type: 'route'; playerId: number; phase: 'marked' | 'done' | 'broken'; uids?: number[] }
   | { tick: number; type: 'challenge'; playerId: number; parcelUid: number; done: boolean };
 
-/** Friendship earned outside deliveries (M11): chatting, a kind reply, a parcel handed over in person. */
-export interface BondRecord { playerId: number; npcId: string; points: number; reason: 'chat' | 'reply' | 'handover'; tick: number }
 
 /** A happening going on now (M17b). */
 export interface LiveHappening {
@@ -206,8 +203,6 @@ export interface WorldState {
   /** Draft rounds opened so far. */
   draftRound: number;
   pets: PetState[];
-  /** Friendship from chats and hand-overs (deliveries carry their own). */
-  bonds: BondRecord[];
   /** The mail stream (M12): next stream entry, and the earliest tick it may arrive. */
   mail: { index: number; next: number };
   /** Quests finished today (M14): the save adds their rewards. */
@@ -253,7 +248,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
-    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], bonds: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {}, found: {}, bag: [] },
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {}, found: {}, bag: [] },
     physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false, skip: 0,
   };
   if (opts.plan) beginDay(world, opts.plan);
@@ -785,7 +780,6 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       const from = taking && act.parcel.withSender ? s.plan?.parcels[act.parcel.uid]?.senderId : undefined;
       if (taking) act.parcel.withSender = false;
       const inPerson = Boolean(from) && Math.hypot(now.posOf(from!).x - p.pos.x, now.posOf(from!).z - p.pos.z) <= HANDOVER_RADIUS;
-      if (from && inPerson) bond(s, p.id, from, 'handover');
       const fromInfo = from ? { from, inPerson } : {};
       if (taking) { claimHeist(s, p, act.parcel.uid); act.parcel.takenAt = s.tick; }
       // Sorting Office (M23b Postbag): the sender hands over the rest of their waiting mail, as far as the satchel goes.
@@ -1632,6 +1626,8 @@ function groundTick(world: World, parcel: ParcelState, dt: number): void {
   parcel.groundTime = moved ? parcel.groundTime + dt : 0;
 }
 
+/** Rounding room in step heights (a stair built from 0.9 + 0.9 tops out at 1.7999999999999998, M30). */
+const STEP_EPS = 1e-6;
 const PET = { follow: 1.6, grab: 0.8, catchReach: 1.7, catchHeight: 2.6, step: 0.6 } as const;
 /**
  * Where a pet stands at (x, z): the highest surface there it can step up to from `fromY` (a stair, a kerb), or the
@@ -1646,6 +1642,9 @@ const PET = { follow: 1.6, grab: 0.8, catchReach: 1.7, catchHeight: 2.6, step: 0
  */
 export function stepPet(level: Level, pet: PetState, dt: number, step: number = PET.step, broken: Readonly<Record<string, number>> = {}, _alone = false): Vec3 {
   let vx = pet.vel.x * dt, vz = pet.vel.z * dt;
+  // Walls are measured from the floor it is standing on, not its eased height: half-way up onto a step it read as
+  // below the next one and stood wedged against it (M30: the steps by the tide wall on the way to Tove).
+  const feet = Math.max(pet.pos.y, petGroundY(level, pet.pos.x, pet.pos.z, pet.pos.y, step));
   const want = Math.hypot(vx, vz);
   // Held up on a narrow way (a bridge's ramp is narrower than its deck): going diagonally it only slides along the
   // edge. Look a few metres ahead along the way it is mostly going, find the nearest opening there, and head for it.
@@ -1657,13 +1656,13 @@ export function stepPet(level: Level, pet: PetState, dt: number, step: number = 
       let best = Infinity, bestO = 0;
       for (let o = -8; o <= 8; o += 0.25) {
         const px = pet.pos.x + fx * ahead + (alongX ? 0 : o), pz = pet.pos.z + fz * ahead + (alongX ? o : 0);
-        if (!petBlocked(level, px, pz, pet.pos.y, step, broken) && Math.abs(o) < best) { best = Math.abs(o); bestO = o; }
+        if (!petBlocked(level, px, pz, feet, step, broken) && Math.abs(o) < best) { best = Math.abs(o); bestO = o; }
       }
       if (best < Infinity) {
         if (best > 0.3) { // not straight ahead: sidle toward the opening, a little forward
           const lx = alongX ? 0 : Math.sign(bestO), lz = alongX ? Math.sign(bestO) : 0;
           // If something stands in the way sideways (a post at the bridge end), back off from the wall first.
-          const side = petBlocked(level, pet.pos.x + lx * 0.5, pet.pos.z + lz * 0.5, pet.pos.y, step, broken);
+          const side = petBlocked(level, pet.pos.x + lx * 0.5, pet.pos.z + lz * 0.5, feet, step, broken);
           const fwd = side ? -0.6 : 0.35;
           vx = (lx * 0.8 + fx * fwd) * want; vz = (lz * 0.8 + fz * fwd) * want;
         } else { vx = fx * want; vz = fz * want; } // lined up: straight on
@@ -1672,19 +1671,19 @@ export function stepPet(level: Level, pet: PetState, dt: number, step: number = 
     }
   }
   let x = pet.pos.x + vx, z = pet.pos.z + vz;
-  if (want > 1e-4 && petBlocked(level, x, z, pet.pos.y, step, broken)) {
+  if (want > 1e-4 && petBlocked(level, x, z, feet, step, broken)) {
     // Slide along the wall, or else (play test after A7) feel round it: try turning 45°, 90°, 135°, keeping to the
     // side that worked last (the other only at a dead end), rather than slipping through walls, water or terrain.
     // (A slide only counts along an axis it is really moving on: head-on, sliding sideways would just stand still.)
-    if (Math.abs(vx) > want * 0.3 && !petBlocked(level, x, pet.pos.z, pet.pos.y, step, broken)) z = pet.pos.z;
-    else if (Math.abs(vz) > want * 0.3 && !petBlocked(level, pet.pos.x, z, pet.pos.y, step, broken)) x = pet.pos.x;
+    if (Math.abs(vx) > want * 0.3 && !petBlocked(level, x, pet.pos.z, feet, step, broken)) z = pet.pos.z;
+    else if (Math.abs(vz) > want * 0.3 && !petBlocked(level, pet.pos.x, z, feet, step, broken)) x = pet.pos.x;
     else {
       x = pet.pos.x; z = pet.pos.z;
       const side = pet.detour ?? 1;
       for (const turn of [45, 90, 135, -45, -90, -135]) { // its own side first: it follows the wall round
         const a = (turn * side * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a);
         const nx = pet.pos.x + vx * c - vz * sn, nz = pet.pos.z + vx * sn + vz * c;
-        if (!petBlocked(level, nx, nz, pet.pos.y, step, broken)) { x = nx; z = nz; pet.detour = Math.sign(turn) * side; break; }
+        if (!petBlocked(level, nx, nz, feet, step, broken)) { x = nx; z = nz; pet.detour = Math.sign(turn) * side; break; }
       }
     }
   }
@@ -1728,13 +1727,13 @@ export function petBlocked(level: Level, x: number, z: number, y: number, step: 
     if (b.breakable && broken[b.breakable] !== undefined) continue;
     if (Math.abs(x - b.pos[0]) >= b.size[0] / 2 + PET_BODY.radius || Math.abs(z - b.pos[2]) >= b.size[2] / 2 + PET_BODY.radius) continue;
     const top = b.pos[1] + b.size[1] / 2, bottom = b.pos[1] - b.size[1] / 2;
-    if (top <= y + step) continue; // a step it can climb (or the ground under it)
+    if (top <= y + step + STEP_EPS) continue; // a step it can climb (or the ground under it)
     if (bottom >= y + PET_BODY.height) continue; // overhead: an arch, a roof it walks under
     return true;
   }
   // Play test after A7: nothing to stand on (open water, the sea), a floor under the canal's surface, or a drop
   // too deep to jump down: not that way.
-  const floor = petFloor(level, x, z, y + step);
+  const floor = petFloor(level, x, z, y + step + STEP_EPS);
   if (floor === -Infinity || floor < y - PET_DROP) return true;
   const w = level.water;
   if (w && Math.abs(x - w.pos[0]) < w.size[0] / 2 && Math.abs(z - w.pos[2]) < w.size[2] / 2 && floor < w.pos[1] + w.size[1] / 2) return true;
@@ -1757,7 +1756,7 @@ export function petGroundY(level: Level, x: number, z: number, fromY: number, st
     if (b.visual) continue;
     if (Math.abs(x - b.pos[0]) >= b.size[0] / 2 || Math.abs(z - b.pos[2]) >= b.size[2] / 2) continue;
     const top = b.pos[1] + b.size[1] / 2;
-    if (top <= fromY + step && top > y) y = top;
+    if (top <= fromY + step + STEP_EPS && top > y) y = top;
   }
   return y === -Infinity ? fromY : y;
 }
@@ -2437,14 +2436,6 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
 
 // ---- Chats (M11) -------------------------------------------------------------------------------
 
-/** Friendship outside deliveries: once a day per townsperson for each reason (so it can't be farmed). */
-function bond(s: WorldState, playerId: number, npcId: string, reason: BondRecord['reason']): void {
-  if (s.bonds.some((b) => b.playerId === playerId && b.npcId === npcId && b.reason === reason)) return;
-  const b: BondRecord = { playerId, npcId, points: 1, reason, tick: s.tick };
-  s.bonds.push(b);
-  s.events.push({ tick: s.tick, type: 'bond', bond: b });
-}
-
 function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): void {
   const s = world.state;
   const count = p.talkCount[npcId] ?? 0;
@@ -2454,7 +2445,7 @@ function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): v
   const back = p.quests.find((q) => getQuestDef(q.id)!.giver === npcId && stepOf(q)?.back);
   if (back) {
     const i = advanceQuest(world, p, back);
-    if (i >= 0) { p.scene = thanksScene(s, p, npcId, i); bond(s, p.id, npcId, 'chat'); }
+    if (i >= 0) p.scene = thanksScene(s, p, npcId, i);
     return;
   }
   const riddle = held && heldRiddle(s, held);
@@ -2467,18 +2458,17 @@ function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): v
   }
   // M21: on a round day only today's favour (sim/favours.ts) is on offer, from its giver, once.
   const offer = s.plan.round ? roundFavour(s, p, npcId) : questOffer({
-    seed: s.plan.seed, npcId, rank: p.rank, hearts: p.hearts[npcId] ?? 0, weather: s.plan.weather, restored: s.plan.restored,
+    seed: s.plan.seed, npcId, rank: p.rank, weather: s.plan.weather, restored: s.plan.restored,
     done: p.questsDone, today: p.questsToday, active: p.quests, inTown: inTownToday(s, now),
   });
   if (offer) {
     openTalk(s, p, npcId, questOfferConvo(questDefs.indexOf(offer)), NO_ABOUT);
     p.talkCount[npcId] = count + 1;
-    bond(s, p.id, npcId, 'chat');
     return;
   }
   const { convo, about } = pickTalk({
     seed: s.plan.seed, playerId: p.id, npcId, count, fraction: dayFraction(s.tick, s.day.dayLength),
-    weather: s.plan.weather, event: s.plan.event, restored: s.plan.restored, hearts: p.hearts[npcId] ?? 0, rank: p.rank,
+    weather: s.plan.weather, event: s.plan.event, restored: s.plan.restored, rank: p.rank,
     stop: pose?.stop ?? homeStop(npcId), carryingFor: held ? held.recipientId : null,
     inTown: inTownToday(s, now), heard: p.heard,
   });
@@ -2487,7 +2477,6 @@ function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): v
   p.talkCount[npcId] = count + 1;
   if (!p.heard.includes(t.id) && t.npc !== '*') p.heard.push(t.id);
   openTalk(s, p, npcId, convo, about);
-  bond(s, p.id, npcId, 'chat');
 }
 
 function openTalk(s: WorldState, p: PlayerState, npcId: string, convo: number, about: number): void {
@@ -2521,7 +2510,6 @@ function chooseReply(world: World, p: PlayerState, index: number): void {
   sc.talk!.choice = index;
   sc.line = t.lines.length;
   s.events.push({ tick: s.tick, type: 'reply', playerId: p.id, npcId: sc.npcId, choice: index });
-  if (ch.good) bond(s, p.id, sc.npcId, 'reply');
   const q = questDefs[offeredQuest(sc.talk!.convo)];
   if (q && index === 0 && !p.quests.some((a) => a.id === q.id)) acceptQuest(world, p, q.id);
   else if (q && index === 1) {
@@ -2575,7 +2563,7 @@ function advanceQuest(world: World, p: PlayerState, prog: QuestProgress): number
   // M21: a favour on a round day pays Warmth toward the target and fewer coins (sim/favours.ts), plus its Stamps.
   const pay = s.plan.round ? favourPay(def, s.plan.favour?.id === def.id ? s.plan.favour.bonus : 1) : null;
   const record: QuestRecord = {
-    playerId: p.id, questId: def.id, giver: def.giver, coins: pay ? pay.coins + p.perks.favourCoins : def.reward.coins, friendship: def.reward.friendship, tick: s.tick,
+    playerId: p.id, questId: def.id, giver: def.giver, coins: pay ? pay.coins + p.perks.favourCoins : def.reward.coins, tick: s.tick,
     ...(pay ? { warmth: pay.warmth + p.perks.favourWarmth } : {}),
     ...(def.reward.letter ? { letter: def.reward.letter } : {}),
   };
@@ -2846,7 +2834,7 @@ function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | '
   // F2 free play: the hired couriers' Stamps and the general ones. Anything new or upgradable can be offered: with no
   // slot free a new Stamp goes to the collection, to be equipped in the evening.
   if (p.free) {
-    const all = stampDefs.filter((d) => inFreePool(d, p.free!.couriers, p.heartStamps, p.perks));
+    const all = stampDefs.filter((d) => inFreePool(d, p.free!.couriers, p.unlocked, p.perks));
     // Useful picks first: ones that add or upgrade (a held Stamp that can only pay coins is not one).
     const fits = all.filter((d) => resolvePick(p.free!.owned, d.id).kind !== 'payout');
     const rareBoost = rare === true || p.lucky ? 3 : 1;
@@ -2865,20 +2853,20 @@ function offerTo(s: WorldState, p: PlayerState, round: number, rare: boolean | '
   if (!rare && p.lucky && p.courier) { allRare = true; p.lucky = false; }
   // In a round (M17) copies stack, so nothing owned is left out; the pool is the commons and the courier's own,
   // only those they can use (M18).
-  const pool = p.courier ? roundPool(p.courier, p.heartStamps, p.perks) : [];
+  const pool = p.courier ? roundPool(p.courier, p.unlocked, p.perks) : [];
   const rares = pool.filter((d) => d.rarity === 'rare');
   // A challenge (M18) offers the courier's own uncommons and rares; M19a adds their next locked rare, an early
   // look that stays unlocked if it is in the book at the round's end.
-  const early = rare === 'courier' && p.courier ? nextLocked(p.courier, p.heartStamps) : undefined;
-  const own = (early ? roundPool(p.courier!, [...p.heartStamps, early], p.perks) : pool).filter((d) => d.courier === p.courier && d.rarity !== 'common');
+  const early = rare === 'courier' && p.courier ? nextLocked(p.courier, p.unlocked) : undefined;
+  const own = (early ? roundPool(p.courier!, [...p.unlocked, early], p.perks) : pool).filter((d) => d.courier === p.courier && d.rarity !== 'common');
   const offers = p.courier
     ? drawStamps(mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x70d)), rare === 'courier' && own.length ? own : allRare && rares.length ? rares : pool, 3, 1, legendaryDayScale(s.plan.round?.day))
-    : personalOffers(s.plan.seed, round, p.id, [...p.stamps, ...s.shared], p.rank, p.heartStamps);
+    : personalOffers(s.plan.seed, round, p.id, [...p.stamps, ...s.shared], p.rank);
   if (!offers.length) return;
   // A gold seal's offer (M19b) holds a legendary now and then, once they are open.
   if (rare === true && p.courier) {
     const r = mulberry32(hashSeed(s.plan.seed, round, p.id + 1, 0x1e6));
-    const legends = legendaryPool(p.heartStamps, p.perks, p.courier).filter((d) => !p.stamps.includes(d.id));
+    const legends = legendaryPool(p.unlocked, p.perks, p.courier).filter((d) => !p.stamps.includes(d.id));
     if (legends.length && r() < LEGENDARY_CHANCE * legendaryDayScale(s.plan.round?.day)) offers[0] = legends[Math.floor(r() * legends.length)]!.id;
   }
   p.drafts.push({ round, offers });
@@ -3008,8 +2996,7 @@ export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: num
   s.players[id] = createPlayer(id, spawn, name, rank);
   const p = s.players[id]!;
   if (info.look) p.look = { ...info.look };
-  if (info.heartStamps) p.heartStamps = [...info.heartStamps];
-  if (info.hearts) p.hearts = { ...info.hearts };
+  if (info.unlocked) p.unlocked = [...info.unlocked];
   if (info.gear) p.gear = [...info.gear];
   if (info.questsDone) p.questsDone = [...info.questsDone];
   applyRound(p, info);
@@ -3021,11 +3008,9 @@ export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: num
 
 /** What a courier's save brings into the day. */
 export interface CourierInfo {
-  rank?: number; look?: Look; heartStamps?: readonly string[];
+  rank?: number; look?: Look; unlocked?: readonly string[];
   /** Gear from the courier supply (M13). */
   gear?: readonly string[];
-  /** Friendship hearts per townsperson (what they talk about). */
-  hearts?: Readonly<Record<string, number>>;
   /** Quests finished on earlier days (M14): story chains carry on from there. */
   questsDone?: readonly string[];
   /** M17 rounds: the courier played, their Stamp book so far and the skills bought. */
@@ -3049,14 +3034,13 @@ export function setRank(world: World, id: number, rank: number): void {
   setCourier(world, id, { rank });
 }
 
-/** Apply a courier's save (rank, cosmetics, heart Stamps) before the day starts. */
+/** Apply a courier's save (rank, cosmetics, unlocked Stamps) before the day starts. */
 export function setCourier(world: World, id: number, info: CourierInfo): void {
   const p = world.state.players[id];
   if (!p) return;
   if (info.rank !== undefined) p.rank = info.rank;
   if (info.look) p.look = { ...info.look };
-  if (info.heartStamps) p.heartStamps = [...info.heartStamps];
-  if (info.hearts) p.hearts = { ...info.hearts };
+  if (info.unlocked) p.unlocked = [...info.unlocked];
   if (info.gear) p.gear = [...info.gear];
   if (info.questsDone) p.questsDone = [...info.questsDone];
   applyRound(p, info);

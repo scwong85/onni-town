@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-20 — M30 step 1: friendship is gone; the townsfolk tell stories
+
+Plan: `docs/plans/M30-stars-only-rounds.md` (step 1).
+- **No more hearts:** friendship points, the ♥ whispers after a chat or a hand-over, the bonds in snapshots and the hearts conditions on quests and dialogue are gone. Quests and favours pay Coins (and Warmth or letters as before), no friendship.
+- **Stories instead:** each townsperson's old heart texts are now a short list of stories (`npcs.json` `stories`). After a day you delivered to someone, they tell you their next one, up to three a day; they show on the sunset postcard and on the evening screen under *Around town*.
+- **Everything friendship gated is open:** the four shortcuts (Bram's plank, Eino's jetty, Kaisu's steps, Aarne's ladder) are always there, and the seven heart Stamps (Aino's Buns, Beacon, Clockwork, Express Franking, Green Thumb, Sea Legs, Wax On) are ordinary shared Stamps.
+- **Pets cross narrow ways down the middle:** with Eino's jetty always open, pets were planned along its very edge, slid off the side and stood at the bank. Planned points now keep 0.25 m from any drop or water (`src/sim/petpath.ts`). Walls are measured from the floor a pet stands on, not its eased height, and step heights get a little rounding room (a stair top of 1.7999999999999998 m had read as too tall from 1.8): pets no longer wedge against the steps by the tide wall on the way to Tove.
+- **Something shiny is a whisper:** the hint near a find (and a well-bonded pet's sniff) floats up over the courier instead of taking the note slot; it could show beside the day's mail banner, two notes at once (the screen-budget check caught it).
+- **Save v25:** friendship points become stories already told (♥1, ♥3 and ♥5 each count one). **Protocol 31.**
+- Tests: stories in order, other couriers' deliveries ignored and the daily cap; the v25 migration; shortcuts and former heart Stamps open to all; the pet errands to Kaisu and Tove.
+
 ## 2026-12-20 — M29 steps 6–8: surprises with a place, the first five days, the screen budget; the Seagull raid is gone
 
 Plan: `docs/plans/UX-less-is-more.md` §7–§9.

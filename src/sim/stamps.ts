@@ -14,8 +14,6 @@ export interface StampDef {
   tags: StampTag[]; scope: 'shared' | 'personal' | 'either';
   /** Only offered to couriers who have this ability (M18: glide and the satchel too). */
   requires?: 'sled' | 'glide' | 'satchel';
-  /** Earned with 5 hearts: only in the pool of couriers who unlocked it. */
-  heart?: boolean;
   /** F2: false = needs round state (favours, Goodwill, the round shop): never offered in free play. */
   freePlay?: boolean;
   /** M17: only in this courier's pool (rounds). */
@@ -416,16 +414,16 @@ function weightedPick(rng: () => number, pool: StampDef[]): StampDef | undefined
 /** The team's shared Stamp for a draft round (or null when none is left). */
 export function sharedOffer(seed: number, round: number, owned: readonly string[]): string | null {
   const rng = mulberry32(hashSeed(seed, round, 0x5ad));
-  const pool = stampDefs.filter((s) => s.scope !== 'personal' && !s.heart && !s.courier && !s.skill && !s.innate && !roundOnly(s) && !owned.includes(s.id));
+  const pool = stampDefs.filter((s) => s.scope !== 'personal' && !s.courier && !s.skill && !s.innate && !roundOnly(s) && !owned.includes(s.id));
   return weightedPick(rng, pool)?.id ?? null;
 }
 
-/** Up to three different personal Stamps offered to one courier. `hearts` are the heart Stamps they have unlocked. */
+/** Up to three different personal Stamps offered to one courier. */
 export function personalOffers(
-  seed: number, round: number, playerId: number, owned: readonly string[], rank = MAX_RANK, hearts: readonly string[] = [],
+  seed: number, round: number, playerId: number, owned: readonly string[], rank = MAX_RANK,
 ): string[] {
   const rng = mulberry32(hashSeed(seed, round, playerId + 1, 0x9e1));
-  let pool = stampDefs.filter((s) => s.scope !== 'shared' && !s.courier && !s.skill && !s.innate && !ROUND_ONLY.has(s.id) && !roundOnly(s) && !owned.includes(s.id) && !(s.requires === 'sled' && rank < 3) && (!s.heart || hearts.includes(s.id)));
+  let pool = stampDefs.filter((s) => s.scope !== 'shared' && !s.courier && !s.skill && !s.innate && !ROUND_ONLY.has(s.id) && !roundOnly(s) && !owned.includes(s.id) && !(s.requires === 'sled' && rank < 3));
   const out: string[] = [];
   while (out.length < 3 && pool.length) {
     const s = weightedPick(rng, pool)!;
@@ -447,8 +445,7 @@ const roundOnly = (s: StampDef) => Boolean(s.keepsake) || s.rarity === 'legendar
  * and (M18) only Stamps they can use: glide Stamps need the glide, satchel Stamps a satchel.
  */
 export function roundPool(courier: string, unlocked: readonly string[] = [], perks: Perks = roundPerks(courier, [], []), borrow: readonly string[] = []): StampDef[] {
-  // M19a: locked rares stay out until finishing rounds opens them. In a round this replaces the old heart gate
-  // (every heart Stamp is either on a lock list or open from the start). M19b: Keepsakes and legendaries come
+  // M19a: locked rares stay out until finishing rounds opens them. M19b: Keepsakes and legendaries come
   // another way; `borrow` adds other couriers' Stamps (the badges), only those that work without their signature.
   return stampDefs.filter((s) => !s.skill && !s.innate && !s.keepsake && s.rarity !== 'legendary' && !onlyRoom(s)
     && (!s.courier || s.courier === courier || borrow.includes(s.courier)) && !isLocked(s.id, unlocked) && usable(s, perks));

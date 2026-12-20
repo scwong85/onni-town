@@ -43,7 +43,7 @@ export interface Level {
   gusts: Zone[];
   /** Districts past the Harbour: walled off unless someone in the room has the rank. */
   districts: District[];
-  /** Heart shortcuts: extra walkable boxes while anyone in the room has unlocked them. */
+  /** Shortcuts (planks, a jetty, steps, a stair): extra walkable boxes, open every day (M30). */
   shortcuts: Record<string, { name: string; boxes: Box[] }>;
   /** Walkable boxes a restoration project adds (the ferry pier). */
   projectBoxes: Record<string, Box[]>;

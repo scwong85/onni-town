@@ -50,7 +50,6 @@ describe('free-play evening Stamp store', () => {
     expect(r.free).toEqual(emptyFree());
     expect([r.coins, r.warmth, r.rank, r.gear, r.town.day, r.town.lateMail]).toEqual([0, 0, 1, [], 0, []]);
     expect(r.town.restored).toEqual(['cafe']);
-    expect(r.friendship).toEqual({ aino_baker: 9 });
     expect(r.cosmetics.owned).toEqual(['hat_beret']);
     expect(r.meta.postStamps).toBe(40);
   });

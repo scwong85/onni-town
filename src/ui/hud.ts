@@ -107,7 +107,7 @@ export class Hud {
   /** Graphics PR 3: on a phone the book's chips stay folded behind this button during play. */
   private bookChip = div('book-chip');
   private toastEl = div('toast');
-  /** M29: small words that float up over the courier and fade (coins, friendship, routine news). */
+  /** M29: small words that float up over the courier and fade (coins, routine news). */
   private whispers = div('whispers');
   /** Play test: the district you walk into (fades after about a second) and, at a day's start, where its mail waits. */
   private placeBanner = div('district-banner');
@@ -228,7 +228,7 @@ export class Hud {
 
   /**
    * A note at the top of the screen. `priority`: critical notes (seals, late mail) go first; low ones with a `merge`
-   * key (friendship, new mail) fold into a counter on a phone. On a phone the grey asides are left out.
+   * key (new mail) fold into a counter on a phone. On a phone the grey asides are left out.
    */
   toast(html: string, ms = 2600, priority: Priority = 'normal', merge?: string): void {
     const touch = isTouch();
@@ -239,7 +239,7 @@ export class Hud {
 
   /**
    * M29 (less is more): a whisper, the quietest message. A short line floats up over the courier and fades by itself;
-   * it never queues and never covers anything for long. For routine news: friendship, coins, a pet's errand, new mail.
+   * it never queues and never covers anything for long. For routine news: coins, a pet's errand, new mail.
    */
   whisper(html: string, ms = 1800): void {
     const w = document.createElement('span');
@@ -386,10 +386,9 @@ export class Hud {
         // M29: the Deliver-to card already says who it is for, so a plain hand-over is a whisper; a parcel with its
         // own line (a sender's words) stays a note.
         if (note) this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>${to ? `: "${note} It's for ${to.name}, ${to.title}."` : ''}`, 4200);
-        this.whisper(`📦 ${name(e.parcelUid)}${to ? ` for ${to.name}` : ''} <span class="heart">♥</span>`);
+        this.whisper(`📦 ${name(e.parcelUid)}${to ? ` for ${to.name}` : ''}`);
       }
-    } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.whisper(`♥ ${getNpcDef(e.bond.npcId).name} liked that`);
-    else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.whisper(`♥ You chatted with ${getNpcDef(e.bond.npcId).name}`);
+    }
     else if (e.type === 'returned' && e.playerId === localId) this.whisper(`↩ ${name(e.parcelUid)} back to ${getNpcDef(e.to).name}`);
     else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : e.at === 'island' ? '⛴️ Back on the Island, by the ferry stop.' : e.at === 'skerries' ? '⛴️ The Skerries. <span class="muted">Mind the spray.</span>' : e.at === 'fell' ? '🚡 Down in the lower street, by the lift.' : e.at === 'fell_high' ? '🚡 The high tea garden. <span class="muted">Mind the cold: hot mail cools fast.</span>' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
@@ -413,7 +412,7 @@ export class Hud {
       // M21: on a round day it is a favour, and it pays Warmth too.
       const word = this.roundDay ? 'favour' : 'quest';
       if (e.status === 'accept') this.toast(`New ${word}: <b>${def.title}</b> <span class="muted">${step?.say ?? ''} · Tab for the ${word === 'favour' ? 'list' : 'quest log'}</span>`, 4200);
-      else if (e.status === 'done') this.toast(`${word === 'favour' ? 'Favour' : 'Quest'} done: <b>${def.title}</b> <span class="muted">${e.record?.warmth ? `+${e.record.warmth} Warmth · ` : ''}+${e.record?.coins ?? 0} 🪙 · ♥ ${getNpcDef(def.giver).name}${e.record?.letter ? ' · a letter for your album' : ''}</span>`, 4200);
+      else if (e.status === 'done') this.toast(`${word === 'favour' ? 'Favour' : 'Quest'} done: <b>${def.title}</b> <span class="muted">${e.record?.warmth ? `+${e.record.warmth} Warmth · ` : ''}+${e.record?.coins ?? 0} 🪙${e.record?.letter ? ' · a letter for your album' : ''}</span>`, 4200);
       else if (e.status === 'reveal') this.toast(`Now you know who it's for: <b>${getNpcDef(step?.carry?.to ?? def.giver).name}</b>.`, 3000);
       else if (e.status === 'progress' && step?.visit) {
         const n = bitCount(e.progress.got), all = step.visit.spots.length;

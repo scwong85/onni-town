@@ -143,7 +143,6 @@ body.reduce-motion #handoff .stamp { animation:none; } body.reduce-motion #hando
 .card.wide { max-width:560px; max-height:88vh; overflow:auto; text-align:left; } .card.wide h2 { text-align:center; }
 .card h3 { margin:14px 0 4px; font-size:17px; } .card hr { border:0; border-top:1px solid #d8dbe2; margin:12px 0; }
 .card .list { max-height:30vh; overflow:auto; }
-.hearts { color:#e0607e; letter-spacing:1px; } .hearts .off { color:#d8d0d4; }
 .story { font-style:italic; font-size:14px; margin:2px 0 8px 12px; opacity:.85; }
 .good { color:var(--good); } .btn.small { font-size:14px; padding:6px 14px; margin-top:6px; } .btn:disabled { opacity:.45; cursor:default; }
 .shop .slot { margin:6px 0 10px; } .shop .slot > b { display:block; font-size:14px; margin-bottom:2px; }
@@ -510,9 +509,8 @@ body.reduce-motion #stamp-detail, body.reduce-motion #stamp-detail .sheet { anim
 .warm-bar.met i { background:var(--good); }
 @keyframes fillBar { from { width:0; } }
 .postcard .stars span { display:inline-block; color:#f2b705; animation:starIn .35s ease-out both; animation-delay:var(--d); }
-.postcard .hearts .pop { display:inline-block; animation:starIn .4s ease-out both; animation-delay:var(--d); color:#d9506a; }
 @keyframes starIn { from { transform:scale(0) rotate(-40deg); opacity:0; } 70% { transform:scale(1.35); opacity:1; } to { transform:none; opacity:1; } }
-body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span, body.reduce-motion .postcard .hearts .pop { animation:none; }
+body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span { animation:none; }
 @media (max-width:640px) { .postcard { grid-template-columns:1fr; } .postcard .pc-pic { max-height:34vh; } .postcard .pc-body { border-left:0; padding-left:0; } }
 .shelves .shelf-row { margin:6px 0 10px; } .shelves .shelf-name { font:600 13px var(--display); text-transform:uppercase; letter-spacing:.08em; color:var(--accent-ink); margin:4px 2px; border-bottom:2px dotted var(--line); padding-bottom:2px; }
 .shop-items .stamp { position:relative; } .shop-items .icon-art { display:flex; align-items:center; justify-content:center; height:72px; color:var(--accent-ink); } .shop-items .icon-art .emoji { font-size:40px; }

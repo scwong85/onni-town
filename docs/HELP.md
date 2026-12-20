@@ -306,7 +306,7 @@ A combo triggers when you own *all* its Stamps. Hints show in the album before y
 ### Every Stamp
 
 <!-- BEGIN:stamps -->
-### Shared Stamps (46)
+### Shared Stamps (53)
 
 Any courier can take these.
 
@@ -342,17 +342,24 @@ Any courier can take these.
 | Postal Pigeon | uncommon | throw, social | Throw 40% further and catch from further away. | role: utility |
 | Spring Heels | uncommon | movement | Jump 15% higher. | role: utility |
 | Spyglass | uncommon | throw | Long throws pay 25% more and fly a little further. | role: utility; locked: finish Ilse's story on the Skerries |
+| Aino's Buns | rare | movement | Walk 8% faster and jump 5% higher. | role: utility; locked: any round finished |
+| Beacon | rare | social, throw | Everyone waiting for mail shows a tag, and you catch from further away. | role: utility; locked: any round finished |
+| Clockwork | rare | temperature | Hot and cold parcels drift 30% slower. | role: safety; locked: any round finished |
 | Dumpling Express | rare | carry | Heavy loads slow you 30% less, and tips are 6% higher. | role: multiplier; locked: finish Mei's story in Chinatown |
+| Express Franking | rare | throw | Throw 25% further and catch from a little further away. | role: utility; locked: any round finished |
 | Fogbound Flask | rare | temperature | Hot and cold parcels drift 40% slower. | role: safety |
 | Gatekeeper | rare | social | Every delivery tips 1 coin more, and due mail gives +1 Warmth. | role: scaler; locked: finish Mei's story in Chinatown |
+| Green Thumb | rare | social | Tips +15%. | role: scaler; locked: any round finished |
 | Harbour Pilot | rare | carry | Tips 8% higher, and one breakage a day is ignored. | role: multiplier; locked: finish Ilse's story on the Skerries |
 | Heat Exchange | rare | temperature | Drift 25% slower; warm mail tips 30% more. | role: scaler |
 | Lamp Keeper | rare | social | Due mail gives +1 Warmth, and tips are 5% higher. | role: scaler; locked: finish Ilse's story on the Skerries |
 | Pen Pal | rare | social | The shop also offers Stamps of one other courier (chosen by the round's seed). | role: multiplier; locked: reach Ascension 8 |
+| Sea Legs | rare | carry | Two breakages of the day are ignored. | role: safety; locked: any round finished |
 | Sled Season | rare | movement | The kick-sled is fast on any surface, not only snow. | role: utility; needs the sled skill |
 | Sunny Side | rare | temperature | Drift 15% slower; warm mail gives +1 Warmth. | role: multiplier |
 | Sweet Talk | rare | social | 0-star deliveries count as 1 star. | role: scaler |
 | Union Card | rare | social | The shop offers every courier's Stamps. | role: multiplier; locked: reach Ascension 8 |
+| Wax On | rare | movement | Glide 15% faster. | role: utility; needs the glide skill |
 | Air Mail (for all) | legendary | throw | Kai's signature for anyone: a parcel thrown into its recipient's arms is delivered. | role: utility; locked: reach Ascension 5 |
 | Chain Letter | legendary | carry | Each link of a chain makes parcels 10% lighter (up to 50%). | role: engine; locked: reach Ascension 5 |
 | Midas Post | legendary | social | Every 40 coins of tips in a day also pays 1 Goodwill. | role: scaler; locked: reach Ascension 5 |
@@ -534,20 +541,6 @@ Found, not bought. They cost no book pages.
 | Thermos Flask | rare |  | The parcel in your hands doesn't cool or warm. | role: safety |
 | Wishbone | rare |  | The first reroll in each shop is free. | role: utility |
 
-### Heart Stamps (7)
-
-Friendship rewards from the townsfolk.
-
-| Stamp | Rarity | Tags | What it does | Notes |
-|---|---|---|---|---|
-| Aino's Buns | rare | movement | Walk 8% faster and jump 5% higher. | role: utility; locked: any round finished |
-| Beacon | rare | social, throw | Everyone waiting for mail shows a tag, and you catch from further away. | role: utility; locked: any round finished |
-| Clockwork | rare | temperature | Hot and cold parcels drift 30% slower. | role: safety; locked: any round finished |
-| Express Franking | rare | throw | Throw 25% further and catch from a little further away. | role: utility; locked: any round finished |
-| Green Thumb | rare | social | Tips +15%. | role: scaler; locked: any round finished |
-| Sea Legs | rare | carry | Two breakages of the day are ignored. | role: safety; locked: any round finished |
-| Wax On | rare | movement | Glide 15% faster. | role: utility; needs the glide skill |
-
 ### Skill Stamps (4)
 
 Teach a movement skill. Other Stamps may need one.
@@ -654,7 +647,7 @@ Ascension levels A1–A15 are *per courier*. Each is a harder rule on top of the
 | Legendary | air_mail_all, chain_letter, midas_post, overtime |
 | Badges | pen_pal, union_card |
 
-Heart Stamps (Aino's Buns, Sea Legs and others) are friendship rewards: reach the heart level with that townsperson.
+The seven former heart Stamps (Aino's Buns, Sea Legs and others) are ordinary shared Stamps since M30: friendship is gone, and they unlock like the rest.
 
 ## 10. Day cards, turf and festivals
 
@@ -818,9 +811,9 @@ Levels bring things you can see: ♥1 walks a little faster (up to 15% at ♥5, 
 
 The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a **village, Fog Point,** up the coast, **the Skerries** across the strait once the ferry line is restored, and **Chinatown** (the old Fell Valley) behind the Hill once the pass road is cleared. The map (M) shows districts and shops. Fog Point, the Skerries and Chinatown stream in as you near them, each with its own music. **Which places are open** in a round depends on your save, not on a courier's ascension: each *won* round restores the next project on the board (cafe, bakery, sauna, ferry pier, ski hill, lighthouse, coast road, fog light, then the ferry line (the Skerries) on the 9th and the pass road (Chinatown) on the 10th). **Travel** (post bus, ferry, lift) is instant: press Interact at a stop and you arrive at the other end; the day moves on 10 s. **Old Town** is crossed by one bridge, the Grand Bridge.
 
-- About 20 townsfolk each have a home, a daily routine, likes (a parcel trait they prefer), lines of dialogue for a 1–3 star delivery, and a **friendship** meter. Talking, delivering and favours raise it; hearts unlock Heart Stamps.
+- About 20 townsfolk each have a home, a daily routine, likes (a parcel trait they prefer), lines of dialogue for a 1–3 star delivery, and a few **little stories**. After a day you delivered to someone, they tell you their next story (up to three a day): it shows on the sunset postcard and the evening screen under *Around town*. The shortcuts (Bram's plank, Eino's jetty, Kaisu's steps, Aarne's ladder) are always open.
 - **Quests** (`quests.json`): a townsperson with a `!` offers a task, from simple favours ("fetch Aino's glasses") to story chains. Open the quest log with Tab. The log does not pause the day; conversations and menus do.
-- **Favours** on round days are small extra requests worth Coins and friendship.
+- **Favours** on round days are small extra requests worth Coins.
 - **The Skerries** (R2): seven islets joined by boardwalks, with six islanders (Brynja the ferry-woman, Sune the net mender, Ilse the lamp keeper, Aava the chapel warden, Odd the smoker and Pia the schoolteacher). Open it at the post office board with **The Skerries ferry line** (rank 5, Fog Point light restored, Torsti's story told). Ride the **ferry** from the little shelter on the Island's far south shore (about x 24, z 97, past Olli and Sanni; free; the trip is skipped and the day moves on 10 s). **The boathouse store** on the boardwalk sells the Net bag and the Waxed coat in free play; its music is `skerries.ogg`. *Spray:* in a gale or fog a fragile parcel held in your hands slowly gets wet; the satchel, a pet's pack, padding and sturdy boots keep it safe. *Ice:* on a snow day the strait and the sea between the islets freeze, so you can walk. Ilse's three-part story ends with Ragnar's last letter and unlocks six Stamps (Dry Bag, Ferry Fare, Gull's Errand, Spyglass, Lamp Keeper, Harbour Pilot). Two day cards use it: Skerries run (gale) and Frozen Skerries (snow).
 - **Chinatown** (R3, the old *Fell Valley*): a district behind the Hill on three tiers (the village street, the sheep terrace with the frozen tarn that is now the koi pond, and the high tea garden), built in a traditional Chinese style: red and orange timber halls with tiered tile roofs, gold trim and lanterns, a paifang gate over the road in, a paved street and plum-blossom trees. Its six folk are Mei the retired postwoman, Wei the lantern maker, Lan the tea merchant, Jun the lift attendant, Hao the koi keeper and Xiu the high cook. Walk east behind the Hill to the gate (it stays shut, with a rope fence, until the pass road is restored; in a round that is the 10th win). Open it at the post office board with **The pass road** (rank 4, the ferry line restored, Ilse's story told). The **lift** between the village street and the high tea garden is free; the ride is skipped and the day moves on 10 s. The valley has **deep cold**: hot and cold parcels drift to room temperature twice as fast there (Brazier Warm and its kin cut that). Mei's three quests end with Ragnar's last letter and unlock six Stamps (Cloud Steps, Brazier Warm, Dragon Descent, Lion Dog, Dumpling Express, Gatekeeper); there are two snow day cards (Chinatown run, Snow lantern day). **The lantern shop** (gear: Cloud shoes, Brazier flask) is in the village street and opens in free play with the district. Its own music is `chinatown.ogg`.
 - **Regions**: districts are ordered in `src/data/regions.json`; the first match wins and the last is the catch-all. Each has music, a map area and a region, and the registry is checked at load.

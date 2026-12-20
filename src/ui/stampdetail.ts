@@ -40,7 +40,7 @@ export function openStampDetail(key: string): void {
     const kind = d.keepsake ? 'Keepsake' : d.skill ? 'Rank skill' : d.subclass ? 'Subclass' : d.innate ? 'Signature' : `${d.rarity[0]!.toUpperCase()}${d.rarity.slice(1)}`;
     const pages = pageCost(d.id);
     lines = [
-      `<span class="kind">${kind}</span>${d.courier ? ` · <b class="own-name">${esc(courierTheme(d.courier).name)}'s</b>` : ''}${pages ? ` · ${pages} page${pages === 1 ? '' : 's'}` : ''}${d.heart ? ' · heart Stamp' : ''}`,
+      `<span class="kind">${kind}</span>${d.courier ? ` · <b class="own-name">${esc(courierTheme(d.courier).name)}'s</b>` : ''}${pages ? ` · ${pages} page${pages === 1 ? '' : 's'}` : ''}`,
       esc(d.blurb),
       stackTag(d.id),
       d.role ? `<span class="muted">${esc(ROLE[d.role].label)}</span>` : '',
