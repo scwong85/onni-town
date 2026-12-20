@@ -4,6 +4,7 @@
 
 - The courier climbed a flight of steps one riser at a time (stopped at each, then lifted), at about 1.5 m/s. Each flight now has an unseen ramp for the courier only, just under the steps' front edges (`src/sim/stairs.ts` finds them in the level: 3+ even steps of 0.1–0.32 m). Up and down the Hill flights, Kaisu's and the Hill steps and the Chinatown stairs now go at about 4 m/s. The steps look the same; pets, townsfolk and the route planner still use the steps.
 - Tests: what counts as a flight, every town flight has one, and a courier walks up and down a Hill flight at near walking pace.
+- **The phone prompt stays swiped away:** a swiped prompt came back whenever its words changed, and the Dispatch board line (Goat → Lumi · Pelican → Ilmari) or a pet's send hint changes all the time. It now stays away until there is something new to do: a parcel to pick up, someone to talk or deliver to, a shop or a stop, or a different parcel in hand (`src/ui/promptkey.ts`, tested in `tests/promptkey.test.ts`).
 
 ## 2026-12-20 — M29 step 5: world labels by distance
 
