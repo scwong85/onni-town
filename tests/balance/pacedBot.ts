@@ -201,7 +201,7 @@ export class PacedBot {
     if (!idle) return;
     const me = this.me.pos;
     const senders = [...new Set(s.parcels.filter((q) => !q.delivered && q.withSender && q.holder === null).map((q) => s.plan.parcels[q.uid]?.senderId).filter((x): x is string => Boolean(x)))]
-      .filter((id) => dispatchable(s, id).length > 0)
+      .filter((id) => dispatchable(s, id, this.me.perks.hotStash > 0).length > 0)
       .sort((a, b) => dist(me, this.recipientPos(a)) - dist(me, this.recipientPos(b)));
     if (!senders.length) return;
     for (let i = 0; i < 0.35 * TICK_RATE && !this.me.board; i++) tickAs(this.w, 0, { buttons: Button.SEND });

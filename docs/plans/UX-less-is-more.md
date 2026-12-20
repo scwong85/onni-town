@@ -200,7 +200,7 @@ The current 10 onboarding tips in `tutorial.json` would be reordered to this sch
 4. **Fragile, hot and cold as rules, not numbers** (§11). Each takes one verb away while you carry it, pays a care tip,
    and a Stamp gives the verb back. Fragile: no jump or glide. Hot: hands only. Cold: no dash. The thermometer goes;
    puffs and cracks show on the Deliver-to card instead. Same Stamp ids, no save migration. Balance bots re-run.
-5. **World labels by distance.** Icons far, text near; "deliver here" only for carried mail.
+5. **World labels by distance.** Icons far, text near; "deliver here" only for carried mail. *Done 2026-12-20: words within 8 m (30 m for your mail), at most 3 at once (`src/render/labelpick.ts`).*
 6. **Surprises with a place.** Bottle glint and chime, a ✨ edge arrow, its reward as a moment and on the postcard.
 7. **Days 1–5 schedule.** Reorder the tips; a day that needs a throw.
 8. **Tests and the screen-budget check,** docs, deploy.

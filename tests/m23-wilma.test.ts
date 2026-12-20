@@ -13,7 +13,7 @@ import { daySeed, newRun, ROUND, roundPlanOptions, settleDay } from '../src/sim/
 import { roundPerks, roundPool } from '../src/sim/stamps';
 import { npcDefs } from '../src/sim/content';
 import { dayFraction } from '../src/sim/day';
-import { chainWindowOf, createWorld, dialoguePause, heelSpot, HERD, herdOrder, isOut, jobOf, KENNEL, PICKUP, setCourier, teleportPlayer, TICK_RATE, type World } from '../src/sim/world';
+import { chainWindowOf, createWorld, dialoguePause, dispatchable, heelSpot, HERD, herdOrder, isOut, jobOf, KENNEL, PICKUP, setCourier, teleportPlayer, TICK_RATE, type World } from '../src/sim/world';
 import { decodeSnapshot, encodeSnapshot, type Snapshot } from '../src/net/protocol';
 import { tickAs } from './bots';
 
@@ -328,6 +328,23 @@ describe('M23c Dispatcher: the Dispatch board', () => {
     for (let i = 0; i < 40 * TICK_RATE && !q.delivered; i++) tickAs(w, 0);
     expect(q.delivered).toBe(true);
     expect(w.state.deliveries.find((d) => d.parcelUid === q.uid)!.via).toBe('pet');
+  });
+
+  it('play test after M29 step 4: hot mail stays off the board (no pet sent there to turn back), unless Hot Pocket', async () => {
+    const hotId = parcelDefs.find((d) => d.traits.includes('hot') && d.size !== 'duo' && !d.traits.includes('heavy'))!.id;
+    for (const pocket of [false, true]) {
+      const w = await wilma(pocket ? [...DISPATCH, 'hot_pocket'] : DISPATCH);
+      stand(w);
+      const { q, sender } = waitingAt(w, 8);
+      q.defId = hotId;
+      expect(dispatchable(w.state, sender, w.state.players[0]!.perks.hotStash > 0)).toHaveLength(pocket ? 1 : 0);
+      openBoard(w);
+      pickSender(w, sender);
+      expect(mine(w).some((x) => x.errand === PICKUP)).toBe(pocket);
+      tap(w); // close the board
+      wait(w, 1);
+      expect(mine(w).some((x) => x.errand === PICKUP || x.errand === q.uid)).toBe(pocket); // on its way, or has it
+    }
   });
 });
 

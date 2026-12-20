@@ -1498,12 +1498,17 @@ function sendPet(s: WorldState, p: PlayerState): void {
   }
 }
 
-/** M23c Dispatch board: a sender's parcels a pet of this courier could fetch (waiting with them, not yet promised to a pet). */
+/**
+ * M23c Dispatch board: a sender's parcels a pet of this courier could fetch (waiting with them, not yet promised to a
+ * pet). Hot mail only with Hot Pocket (`hotOk`): M29 step 4 keeps it in her hands (play test: the board offered a
+ * sender with only hot bread, and the pet sent there turned straight back without a step).
+ */
 export function dispatchable<Q extends { uid: number; defId: string; delivered: boolean; withSender?: boolean; holder: number | null; pet: boolean }>(
   s: { parcels: readonly Q[]; plan: { parcels: readonly ({ senderId?: string } | undefined)[] } | null; pets?: readonly { owner: number; errand?: number; job?: string }[] },
   senderId: string,
+  hotOk = false,
 ): Q[] {
-  const waiting = s.parcels.filter((q) => !q.delivered && q.withSender && q.holder === null && !q.pet && s.plan?.parcels[q.uid]?.senderId === senderId && !isGoatLoad(q.defId) && petTakes(q.defId, true));
+  const waiting = s.parcels.filter((q) => !q.delivered && q.withSender && q.holder === null && !q.pet && s.plan?.parcels[q.uid]?.senderId === senderId && !isGoatLoad(q.defId) && petTakes(q.defId, true) && (hotOk || !isHot(q.defId)));
   const coming = (s.pets ?? []).filter((q) => q.errand === PICKUP && q.job === senderId).length;
   return waiting.slice(coming);
 }
@@ -1513,7 +1518,7 @@ export const idlePets = <P extends { owner: number; slot?: number; errand?: numb
 ): P[] => (s.pets ?? []).filter((q) => q.owner === id && (q.errand ?? -1) === -1 && (q.fetching ?? -1) < 0 && keptByPet(s, { owner: id, slot: q.slot ?? 0 }) === 0);
 
 function dispatchPet(s: WorldState, p: PlayerState, senderId: string): void {
-  const left = dispatchable(s, senderId);
+  const left = dispatchable(s, senderId, p.perks.hotStash > 0);
   if (!left.length) return;
   const pet = idlePets(s, p.id).find((q) => left.some((x) => petTakes(x.defId, Boolean(getPetDef(q.kind).duo))));
   if (!pet) return;
