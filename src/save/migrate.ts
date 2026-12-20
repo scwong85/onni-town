@@ -126,6 +126,17 @@ export function migrate(raw: unknown): PlayerSave {
     for (const [k, v] of Object.entries((home.bonds ?? {}) as Raw)) if (typeof v === 'number' && v > 0) bonds[k] = rescaleBond(v);
     r = { ...r, version: 23, home: { ...home, bonds, cared: [], pinned: '' } };
   }
+  // v23 -> v24 (M29): the Seagull raid and its Gull season card are gone; a round saved on it (today, tomorrow's
+  // offer or its history) reads Storm over the harbour, the other hard harbour card, and the album counts it as seen.
+  if (r.version === 23) {
+    const swap = (id: unknown) => (id === GONE_CARD ? 'storm_harbour' : id);
+    const run = r.run as Raw | undefined, album = r.album as Raw | undefined;
+    r = {
+      ...r, version: 24,
+      ...(run ? { run: { ...run, card: swap(run.card), ...(Array.isArray(run.nextCards) ? { nextCards: run.nextCards.map(swap) } : {}), ...(Array.isArray(run.history) ? { history: (run.history as Raw[]).map((h) => ({ ...h, card: swap(h?.card) })) } : {}) } } : {}),
+      ...(album && Array.isArray(album.cards) ? { album: { ...album, cards: [...new Set(album.cards.map(swap))] } } : {}),
+    };
+  }
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -168,7 +179,7 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 23,
+    version: 24,
     free,
     home: sanitizeHome(r.home),
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
@@ -222,6 +233,8 @@ const streaks = (v: unknown): Record<string, number> => {
 };
 const isStamp = (id: string) => stampDefs.some((s) => s.id === id || `${s.id}+` === id);
 const isParcel = (id: string) => { try { getParcelDef(id); return true; } catch { return false; } };
+/** The day card removed in v24. */
+const GONE_CARD = 'gull_season';
 const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => c.id === id) || festivalDefs.some((c) => c.id === id));
 
 /** A saved round, checked field by field; anything that doesn't fit drops the run (the player starts a new one). */

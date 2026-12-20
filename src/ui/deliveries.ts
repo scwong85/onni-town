@@ -8,6 +8,7 @@ import { describeStop } from '../sim/routines';
 import type { ViewParcel, ViewState } from '../sim/view';
 import { canGiveBack, keeperRoom, perksOf, townNow } from '../sim/world';
 import { riddleFor } from './quests';
+import { findsLying, nearestFind } from '../sim/finds';
 import type { Device } from '../input';
 
 /** The list's help line, in the device's own words (graphics PR 1: phones had keyboard and pad keys). */
@@ -69,6 +70,8 @@ export class DeliveryList {
   private objective = document.createElement('div');
   private objLast = '';
   private arrows: HTMLElement[] = [];
+  /** M29 step 6: one ✨ arrow toward the nearest surprise lying in town (a bottle, the gull's parcel, the postbox). */
+  private find = document.createElement('div');
   private last = '';
   /** The drawer's shape (rows, order, buttons): while it holds, rows are patched in place so a tap never lands on a replaced row. */
   private shape = '';
@@ -89,7 +92,10 @@ export class DeliveryList {
     this.edges.id = 'edge-arrows';
     this.objective.id = 'objective';
     this.objective.className = 'ui';
-    document.body.append(this.root, this.edges, this.objective);
+    this.find.id = 'find-arrow';
+    this.find.innerHTML = '<i>➤</i><b>✨</b>';
+    this.find.style.display = 'none';
+    document.body.append(this.root, this.edges, this.objective, this.find);
     this.objective.addEventListener('pointerdown', (e) => { e.preventDefault(); this.cycle(); });
     // A finger on the open drawer keeps it open (it closes itself after OPEN_MS untouched).
     this.root.addEventListener('pointerdown', () => { if (this.open) this.openUntil = performance.now() + DeliveryList.OPEN_MS; });
@@ -159,8 +165,26 @@ export class DeliveryList {
   }
   get followed(): number | null { return this.followUid; }
 
+  /** The ✨ arrow: at the screen's edge while the nearest find is off screen (on screen, its glint shows the way). */
+  private pointFind(state: ViewState, me: { pos: { x: number; y: number; z: number } } | undefined, project: Project, w: number, h: number): void {
+    const near = me ? nearestFind(findsLying(state), me.pos) : null;
+    const s = near ? project(near.find.pos.x, near.find.pos.y + 0.6, near.find.pos.z) : null;
+    const off = s ? s.behind || s.x < 24 || s.y < 24 || s.x > w - 24 || s.y > h - 24 : false;
+    if (!near || !me || !s || !off) { this.find.style.display = 'none'; return; }
+    const c = project(me.pos.x, me.pos.y, me.pos.z);
+    let dx = s.x - c.x, dy = s.y - c.y;
+    if (s.behind) { dx = -dx; dy = -dy; }
+    const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, angle = Math.atan2(dx, -dy);
+    const k = Math.min(ux ? (w / 2 - 34) / Math.abs(ux) : Infinity, uy ? (h / 2 - 34) / Math.abs(uy) : Infinity);
+    this.find.style.display = 'block';
+    this.find.style.transform = `translate(${(w / 2 + ux * k - 16).toFixed(0)}px, ${(h / 2 + uy * k - 16).toFixed(0)}px)`;
+    (this.find.firstElementChild as HTMLElement).style.transform = `rotate(${(angle - Math.PI / 2).toFixed(2)}rad)`;
+    this.find.dataset.kind = near.find.kind;
+  }
+
   update(state: ViewState, localId: number, project: Project, w: number, h: number, device: Device = 'keyboard'): void {
     this.state = state; this.localId = localId;
+    this.pointFind(state, state.players.find((p) => p.id === localId), project, w, h);
     const mine = state.day.phase === 'playing' ? myParcels(state, localId) : [];
     this.uids = mine.map((q) => q.uid);
     if (this.followUid !== null && !this.uids.includes(this.followUid)) { this.followUid = null; this.manual = false; }

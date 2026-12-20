@@ -53,7 +53,7 @@ describe('play-test fixes after M13', () => {
   it('the Grand Bridge: closed below rank 2, then a straight walk from the harbour to the clock square', async () => {
     const walk = (w: World, x: number, z: number, ticks: number) => { for (let i = 0; i < ticks; i++) tickAs(w, 0, { moveX: x, moveZ: z }); };
     for (const [rank, open] of [[1, false], [2, true]] as const) {
-      const w = await createWorld(1, 1, { plan: planDay({ seed: 1, players: 1, teamRank: rank, weather: 'clear' }) });
+      const w = await createWorld(1, 1, { plan: planDay({ seed: 1, players: 1, teamRank: rank, weather: 'clear', event: 'none' }) });
       teleportPlayer(w, 0, { x: -9.25, y: CAPSULE_CENTER_Y + 0.05, z: -12 });
       walk(w, 0, -1, 60 * 12); // straight north for 12 seconds
       const p = w.state.players[0]!;

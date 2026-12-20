@@ -85,7 +85,7 @@ Each day is seeded: the seed sets the forecast, event, parcel list and Stamp off
 ### Daily randomness
 
 - **Weather:** clear, fog (shorter view distance, Gossip-style hints valued), snow (icy streets favour sleds), gale (gliding goes further downwind, light parcels blow away).
-- **One town event per day:** market festival blocks the square, seagull raid on the harbour, ferry strike, choir practice (Secret parcels harder).
+- **One town event per day:** market festival blocks the square, bridge works, lantern night (the seagull raid was cut in M29: nobody left parcels lying around, so it never happened), ferry strike, choir practice (Secret parcels harder).
 - **Shortcut state:** some gates, ladders and ferry routes open or closed each day.
 - Rare mystery parcel with no address, solved by asking townsfolk.
 

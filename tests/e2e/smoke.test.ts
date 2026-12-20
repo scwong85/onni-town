@@ -2849,7 +2849,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(23);
+    expect(saved.version).toBe(24);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2982,7 +2982,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(23);
+    expect(s.version).toBe(24);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -3220,7 +3220,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(23);
+    expect(s.version).toBe(24);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });
@@ -3531,6 +3531,50 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     expect(o!.y).toBeLessThan(160);
     expect(c!.y + c!.height).toBeLessThanOrEqual(o!.y + 1); // the clock sits above the card, not under it
     await snap(page, '43-desktop-objective');
+    expect(errors).toEqual([]);
+  }, 60_000);
+
+  it('M29 screen budget: while the courier walks with mail, at most 4 HUD elements are fully visible', async () => {
+    const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless`);
+    await page.click('#start-day');
+    await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
+    await page.click('#draft [data-pick="0"]');
+    await page.waitForFunction(() => !document.body.classList.contains('drafting'));
+    const light = (parcelsJson as { id: string; size?: string; traits?: string[] }[]).filter((d) => d.size !== 'duo' && !d.traits?.includes('heavy')).map((d) => d.id);
+    await page.evaluate((ids) => {
+      const s = (window as any).__onni.world.state;
+      s.parcels.find((p: any) => !p.delivered && p.holder === null && !p.pet && !p.bag && ids.includes(p.defId)).holder = 0;
+    }, light);
+    await page.waitForSelector('#objective', { state: 'visible' });
+    // The HUD: every fixed element on top of the game (the canvas aside) that is shown, has a size, and is fully opaque.
+    // Whispers (the lowest tier: a word floating up over the courier for a second) are not in the budget, which allows
+    // the clock, the card, edge arrows and one note or moment (plan §8); world labels have their own cap of 3 (m29-labels).
+    const opaque = () => page.evaluate(() => {
+      const out: string[] = [];
+      for (const el of Array.from(document.body.querySelectorAll<HTMLElement>('body > *'))) {
+        if (el.tagName === 'CANVAS' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.id === 'whispers') continue;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.95) continue;
+        const kids = el.id === 'edge-arrows' ? Array.from(el.children).some((c) => (c as HTMLElement).offsetWidth > 0 && getComputedStyle(c).display !== 'none') : true;
+        const r = el.getBoundingClientRect();
+        if (!kids || r.width < 2 || r.height < 2 || r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight) continue;
+        out.push(el.id || el.className || el.tagName);
+      }
+      return out;
+    });
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(() => document.body.classList.contains('hud-quiet'), undefined, { timeout: 5000 });
+    await page.waitForTimeout(700); // the fade takes about half a second
+    let worst: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      const now = await opaque();
+      if (now.length > worst.length) worst = now;
+      await page.keyboard.press('KeyA', { delay: 300 }); // a little steering, so the walk is not one straight line
+      await page.waitForTimeout(700);
+    }
+    await page.keyboard.up('KeyW');
+    await snap(page, '44-screen-budget');
+    expect(worst.length, worst.join(', ')).toBeLessThanOrEqual(4);
     expect(errors).toEqual([]);
   }, 60_000);
 

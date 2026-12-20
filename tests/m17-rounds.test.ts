@@ -280,11 +280,22 @@ describe('M17 save v6', () => {
     };
     const s = migrate(v5);
     expect(s).toMatchObject({
-      version: 23, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
+      version: 24, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
       cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: [], town: { restored: [], day: 0 },
     });
     expect(s.run).toBeUndefined();
     expect(migrate(freshSave())).toEqual(freshSave());
+  });
+
+  it('M29: a v23 round saved on the Gull season card plays Storm over the harbour', () => {
+    const run = newRun(77, { goodwill: true, slots: true });
+    takeDawnPick(run, 0);
+    const old = JSON.parse(JSON.stringify({ ...freshSave(), version: 23, run: { ...run, card: 'gull_season', nextCards: ['gull_season', 'quiet_sunday'], history: [] }, album: { ...freshSave().album, cards: ['gull_season', 'storm_harbour'] } }));
+    const s = migrate(old);
+    expect(s.version).toBe(24);
+    expect(s.run?.card).toBe('storm_harbour');
+    expect(s.run?.nextCards).toEqual(['storm_harbour', 'quiet_sunday']);
+    expect(s.album.cards).toEqual(['storm_harbour']);
   });
 
   it('a run round-trips through the save; a broken one is dropped', () => {

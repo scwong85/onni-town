@@ -53,7 +53,7 @@ The pillars:
 
 **On screen:** the *day clock* and the *Deliver to* card are at the top centre. The clock shows the part of the day (Morning, Midday, Afternoon, Golden hour), how many minutes are left and red marks for parcels with a due time. The card names who the parcel you follow is for, with an arrow and the distance; tap or click it (or press the follow key) to switch parcel.
 
-**Messages come in three sizes.** Small news (a friend made, coins, a pet's errand, new mail, a parcel handed to you) floats up over your courier and fades. Things to read (a sender's words, a favour, a warning) are a note at the top. Big moments (golden hour, a happening, where today's mail waits, a bottle's story) take the slot under the *Deliver to* card, one at a time.
+**Messages come in three sizes.** Small news (a friend made, coins, a pet's errand, new mail, a parcel handed to you) floats up over your courier and fades. Things to read (a sender's words, a favour, a warning) are a note at the top. Big moments (golden hour, a happening, where today's mail waits, a bottle's story) take the slot under the *Deliver to* card, one at a time. While you walk, only the clock, the *Deliver to* card, the edge arrows and one message stay fully visible: the purse, day info, delivery list, a prompt with nothing to press and the corner buttons fade until you stop.
 
 **A quieter screen while you walk:** coins, the day info, the wish chip and the Stamp bar fade while your courier moves and come back when you stop (coins stay bright while a chain runs). The controls line shows at the start of your first days and when you stand still. *Settings → Accessibility → Keep the HUD bright while walking* turns the fading off.
 
@@ -138,7 +138,7 @@ Each flourish adds 10% of the base tip.
 | letterbox | Through the letterbox! |
 <!-- END:flourishes -->
 
-**Surprises** (rounds are not just deliveries): a *Rainbow* (stars +1 for 40 s), a *Sudden downpour* (gliders fly further, hot parcels cool), a *Lucky postbox* (a rare Stamp offer), a *Gull heist* (fetch the parcel from a roof for 15 coins), a *Mailbag burst* (six loose letters), a *Message in a bottle*. **Gold seals** and **black seals** are special parcels on days 2–4 and the Festival: urgent, high tier, worth fighting for.
+**Surprises** (rounds are not just deliveries): a *Rainbow* (stars +1 for 40 s), a *Sudden downpour* (gliders fly further, hot parcels cool), a *Lucky postbox* (a rare Stamp offer), a *Gull heist* (fetch the parcel from a roof for 15 coins), a *Mailbag burst* (six loose letters), a *Message in a bottle*. Anything lying somewhere to be found (the bottle, the gull's parcel, the postbox, the letters) has a twinkling glint over it, a ✨ arrow on the screen's edge while it is off screen, and a soft chime as you come near; a bottle's story also goes on the sunset postcard under *Found today*. **Gold seals** and **black seals** are special parcels on days 2–4 and the Festival: urgent, high tier, worth fighting for.
 
 ## 5. Couriers and subclasses
 
@@ -674,7 +674,6 @@ Each evening you choose tomorrow from **two day cards**. A card sets weather, an
 | Fog on the cliffs | hard | fog | none | harbour, cliffs | Thick fog from the harbour up to the lighthouse. |
 | First snow | hard | snow | none | hill, oldtown | Snow on the Hill: slippery steps, warm thanks. |
 | Storm over the harbour | hard | gale | none | harbour, island | A gale off the sea. Tips ×1.3 for braving it. |
-| Gull season | hard | clear | gulls | harbour, island | Gulls take anything left lying around. |
 | Bridge works | hard | clear | bridge | oldtown, hill | The Grand Bridge is under repair: go round to Old Town, or throw over the hoarding. |
 | Kite Hill | hard | gale | kites | hill, cliffs | Midsummer kites over the Hill and the cliffs. The gale is up: throws ride it, letters blow off course, and warm air rises off the slopes. |
 | Ice Fair | hard | snow | ice_fair | harbour, oldtown | Midwinter on the frozen canal: skaters circle the ice, and dark patches of thin ice groan under anything heavy. |
@@ -922,11 +921,12 @@ Free play keeps its own persistent **Stamp book**, separate from a round's. You 
 - **Couriers:** hire at the evening screen (120 coins, +90 for each already hired). A hired courier brings their kit verb (never a subclass) and opens their Stamps. Legendary and seal Stamps and Stamps that need round state (favours, Goodwill, the round shop) stay in rounds.
 - **Collection:** every different Stamp you hold counts; milestones at 10, 25, 50, 100 and 150 pay coins, and the bigger ones also give a Keepsake.
 - **Festival days:** every 5th day is a Festival with its own weather, event and mail.
+- **Your first five days** bring one new thing each: day 1 plain mail, day 2 hot and cold mail, day 3 fragile mail (and two-person parcels), day 4 the Grand Bridge closed for works once Old Town is open (one parcel waits on the harbour side for someone in Old Town: throw it over or go round), day 5 a message in a bottle washes ashore. Each gets a one-line tip the first time it is in your hands. From day 6 days run as usual.
 - **Evening:** a full-page screen with your day, the Stamp book, couriers to hire, town restoration and the wardrobe.
 
 ## 16. Saves, options and URL switches
 
-- Progress is saved in the browser (`localStorage`) with a **version number** (18 now); older saves are migrated automatically (`src/save/migrate.ts`).
+- Progress is saved in the browser (`localStorage`) with a **version number** (24 now); older saves are migrated automatically (`src/save/migrate.ts`).
 - **Quit to title**: during a round, Settings → Game has *Quit to title* (tap twice). The run is kept from its last dawn or shop visit.
 - **How to play**: the quick-start card on first launch, and the full guide, from the title screen or Settings → Game. It shows your own key bindings. The words are in `src/data/tutorial.json`; its viewer and the one-time tips are in `src/ui/tutorial.ts`. It is remembered in the browser (`onni.tutorial`, `onni.tips`), not in the save, and is off in the e2e build unless the URL has `?tutorial=1`.
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.

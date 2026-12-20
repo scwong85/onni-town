@@ -105,6 +105,12 @@ body.touch #deliveries .row { pointer-events:auto; cursor:pointer; }
 #edge-arrows { position:fixed; inset:0; pointer-events:none; z-index:8; }
 #edge-arrows .edge { position:absolute; left:0; top:0; width:28px; height:28px; font-size:24px; line-height:28px; text-align:center; text-shadow:0 0 3px #fff, 0 1px 2px #0006; opacity:.8; }
 #edge-arrows .edge.strong { opacity:1; }
+/* M29 step 6: the ✨ arrow toward a surprise lying in town; the sparkle stays upright, the arrow turns. */
+#find-arrow { position:fixed; left:0; top:0; width:32px; height:32px; pointer-events:none; z-index:8; }
+#find-arrow i { position:absolute; inset:0; font:normal 24px/32px sans-serif; text-align:center; color:#f2b705; text-shadow:0 0 3px #fff, 0 1px 2px #0006; }
+#find-arrow b { position:absolute; left:6px; top:6px; font-size:14px; line-height:20px; animation:findTwinkle 1.2s ease-in-out infinite; }
+@keyframes findTwinkle { 50% { transform:scale(1.35); opacity:.7; } }
+body.reduce-motion #find-arrow b { animation:none; }
 #purse .muted { font-size:12px; opacity:.65; } #purse .chain { font-size:12px; margin-top:2px; }
 #purse .bar { display:inline-block; width:46px; height:6px; background:#33415c33; border-radius:3px; vertical-align:middle; overflow:hidden; }
 #purse .bar i { display:block; height:100%; background:var(--accent); }
@@ -891,8 +897,13 @@ body.touch #golden-banner, body.touch #happening, body.touch #mail-areas { top:c
 body.touch #happening { display:block !important; } body.touch #happening .muted { font-size:11px; }
 body:has(> .screen) #golden-banner, body:has(> .screen) #happening, body:has(> .screen) #mail-areas { visibility:hidden; }
 /* M29: the quiet HUD. While the courier moves, what does not change the next step fades; it comes back when they stop. */
-#purse, #day-info, #pin-chip, #stamps, #hint { transition:opacity .45s; }
+#purse, #day-info, #pin-chip, #stamps, #hint, #deliveries, #prompt, #book-chip, #quest-btn, #settings-btn, #map-btn { transition:opacity .45s; }
 body.hud-quiet:not(.hud-always) #purse:not(.awake), body.hud-quiet:not(.hud-always) #day-info, body.hud-quiet:not(.hud-always) #pin-chip:not(.flash), body.hud-quiet:not(.hud-always) #stamps:not(.open) { opacity:.22; }
+/* M29 step 8 (the screen budget): the delivery list repeats the Deliver-to card, a prompt with nothing to press only says
+   what you carry, and the book, quest, map and settings buttons wait for a stop. On a phone the buttons stay half there. */
+body.hud-quiet:not(.hud-always) #deliveries:not(.open), body.hud-quiet:not(.hud-always) #prompt.passive, body.hud-quiet:not(.hud-always) #book-chip,
+body.hud-quiet:not(.hud-always) #quest-btn, body.hud-quiet:not(.hud-always) #settings-btn, body.hud-quiet:not(.hud-always) #map-btn { opacity:.22; }
+body.touch.hud-quiet:not(.hud-always) #quest-btn, body.touch.hud-quiet:not(.hud-always) #settings-btn, body.touch.hud-quiet:not(.hud-always) #map-btn, body.touch.hud-quiet:not(.hud-always) #book-chip { opacity:.5; }
 #hint.quiet { opacity:0; }
 
 `;

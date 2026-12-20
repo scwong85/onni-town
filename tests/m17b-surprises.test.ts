@@ -12,6 +12,7 @@ import {
 } from '../src/sim/round';
 import { getStampDef } from '../src/sim/stamps';
 import { BEACHES, eventFor, happeningsOn, planHappenings, POCKETS, SEAL, SHIFT, SNACK_PRICE, TREASURE_COINS, type HappeningId } from '../src/sim/surprises';
+import { bottleStories, findsLying, nearestFind } from '../src/sim/finds';
 import { createWorld, openShops, setCourier, teleportPlayer, TICK_RATE, type World } from '../src/sim/world';
 import { botDeliver, tickAs } from './bots';
 
@@ -214,6 +215,38 @@ describe('M17b: happenings', () => {
     expect([q.pos.x, q.pos.y, q.pos.z]).toEqual(BEACHES[0]);
     expect(w.state.plan.parcels[q.uid]).toMatchObject({ tier: 3, story: 1 });
     expect(dayOutcome(w.state).leftover.some((l) => l.defId === 'bottle_message')).toBe(false);
+  });
+});
+
+describe('M29 step 6: surprises with a place', () => {
+  it('a bottle lying on the beach is a find; once picked up it is not; delivered, its story goes on the postcard', async () => {
+    const w = await withHappening(runAt(1), 'bottle');
+    expect(findsLying(w.state)).toEqual([]);
+    wait(w, 2);
+    const q = w.state.parcels.find((x) => x.defId === 'bottle_message')!;
+    expect(findsLying(w.state)).toEqual([{ kind: 'bottle', pos: q.pos, uid: q.uid }]);
+    const near = nearestFind(findsLying(w.state), { x: q.pos.x + 3, y: 0, z: q.pos.z + 4 });
+    expect(near?.dist).toBeCloseTo(5);
+    standOn(w, { ...q.pos, z: q.pos.z + 0.5 });
+    press(w, Button.INTERACT);
+    expect(q.holder).toBe(0);
+    expect(findsLying(w.state)).toEqual([]);
+    expect(bottleStories(w.state)).toEqual([]);
+    expect(botDeliver(w, 0, w.state.parcels.indexOf(q))).toBe(true);
+    expect(bottleStories(w.state)).toHaveLength(1);
+    expect(bottleStories(w.state)[0]!.length).toBeGreaterThan(10);
+  });
+
+  it("the gull's parcel on its roof and the postbox are finds while they last", async () => {
+    const g = await withHappening(runAt(1), 'gulls');
+    wait(g, 2);
+    const uid = g.state.surprise.live[0]!.uid;
+    expect(findsLying(g.state).map((f) => [f.kind, f.uid])).toEqual([['heist', uid]]);
+    const b = await withHappening(runAt(1), 'postbox');
+    wait(b, 2);
+    expect(findsLying(b.state).map((f) => f.kind)).toEqual(['postbox']);
+    b.state.day.phase = 'results' as typeof b.state.day.phase;
+    expect(findsLying(b.state)).toEqual([]);
   });
 });
 

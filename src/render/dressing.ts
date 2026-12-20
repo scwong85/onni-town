@@ -231,7 +231,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
   scene.add(streaks);
   const streakSeed = Array.from({ length: STREAKS }, () => [Math.random() * 60 - 30, 0.5 + Math.random() * 6, Math.random() * 60 - 30, Math.random()]);
 
-  // Seagulls that carry parcels away (seagull raid).
+  // The gull that flies off after a Gull heist (M17b).
   const gullMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
   const gullGeo = new THREE.BufferGeometry();
   gullGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.6, 0.15, 0, 0, 0, 0.1, 0, 0, -0.1, 0.6, 0.15, 0, 0, 0, 0.1, 0, 0, -0.1]), 3));

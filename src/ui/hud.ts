@@ -389,7 +389,7 @@ export class Hud {
         this.whisper(`📦 ${name(e.parcelUid)}${to ? ` for ${to.name}` : ''} <span class="heart">♥</span>`);
       }
     } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.whisper(`♥ ${getNpcDef(e.bond.npcId).name} liked that`);
-    else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.whisper(`♥ You chatted with ${getNpcDef(e.bond.npcId).name}`); else if (e.type === 'gull') this.toast(`A seagull made off with the <b>${name(e.parcelUid)}</b>!`, 2600, 'critical');
+    else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.whisper(`♥ You chatted with ${getNpcDef(e.bond.npcId).name}`);
     else if (e.type === 'returned' && e.playerId === localId) this.whisper(`↩ ${name(e.parcelUid)} back to ${getNpcDef(e.to).name}`);
     else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : e.at === 'island' ? '⛴️ Back on the Island, by the ferry stop.' : e.at === 'skerries' ? '⛴️ The Skerries. <span class="muted">Mind the spray.</span>' : e.at === 'fell' ? '🚡 Down in the lower street, by the lift.' : e.at === 'fell_high' ? '🚡 The high tea garden. <span class="muted">Mind the cold: hot mail cools fast.</span>' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
@@ -812,6 +812,8 @@ export class Hud {
     // Swiped away: it stays away until there is something new to do (or nothing at all for a moment).
     if (this.promptGone && (!html || key !== this.promptGone)) this.promptGone = '';
     this.prompt.style.display = html && !this.promptGone ? 'block' : 'none';
+    // M29 step 8: a prompt with nothing to press (only what you carry and its status lines) fades while you walk.
+    this.prompt.classList.toggle('passive', key.startsWith('|'));
 
     // Throw charge (M29: the thermometer is gone; puffs show on the Deliver-to card)
     const charge = playing && p ? p.throwCharge : 0;
