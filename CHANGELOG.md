@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-20 — M29 step 5: world labels by distance
+
+Name boards no longer fill the street (plan: `docs/plans/UX-less-is-more.md` §6, §8).
+- **Icons far, words near:** townsfolk tags show a small icon until you are within 8 m: 📦 (or 📦 3) for a sender, ❗/❓ for a favour, 📭 for someone waiting for mail, 💬 for a chat, a shop's own icon for its sign, 🚌/⛴️/🚡 for a stop. Plain names show only within 8 m.
+- **Your mail first:** the recipient of a parcel you carry keeps "deliver here" in words out to 30 m (as ✉ with its stop number further off).
+- **At most 3 tags with words at once:** the most important first (your mail, favours, senders, chatter, waiting, signs, names), then the nearest; the rest show their icon. Icons are drawn a little bigger so they read from afar.
+- Tests: the near/far rule, the longer reach for your mail, the three-word budget and its order.
+
 ## 2026-12-20 — Fix: the Dispatch board offered hot mail
 
 - Since M29 step 4 hot mail stays in your hands, but the board still listed a sender whose only waiting parcel was hot. A pet sent there turned back at once without a step, so it looked like the pets would not move once the board closed. The board now leaves hot mail out (unless you have Hot Pocket), and a pick always sends a pet that goes. Fragile and cold mail still go by pet.

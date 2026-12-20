@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { pickLabels, type LabelAsk } from './labelpick';
 
 /** How a floating name tag looks: plain (a name), to (deliver here), from (has a parcel for you), wait (Gossip), speech (chatter). */
 export type LabelTone = 'plain' | 'to' | 'from' | 'wait' | 'player' | 'speech' | 'quest';
@@ -71,19 +72,36 @@ export class Labels {
   }
 
   /** Show a tag for `id` this frame at `pos` (its bottom edge). Call `begin` before and `end` after a frame's tags. */
-  show(id: string, pos: { x: number; y: number; z: number }, title: string, sub: string, tone: LabelTone, bob = 0): void {
+  show(id: string, pos: { x: number; y: number; z: number }, title: string, sub: string, tone: LabelTone, bob = 0, size = 1): void {
     let s = this.pool.get(id);
     if (!s) { s = new THREE.Sprite(); s.renderOrder = 20; s.center.set(0.5, 0); this.scene.add(s); this.pool.set(id, s); }
     const { mat, aspect, lines } = this.material(title, sub, tone);
     if (s.material !== mat) s.material = mat;
-    const h = LINE_M * lines * 1.15;
+    const h = LINE_M * lines * 1.15 * size;
     s.scale.set(h * aspect, h, 1);
     s.position.set(pos.x, pos.y + bob, pos.z);
     s.visible = true;
     this.used.add(id);
   }
 
-  begin(): void { this.used.clear(); }
+  /**
+   * M29 step 5: a tag that keeps to the words budget (labelpick.ts): words when near and among the few that matter
+   * most, else just `icon` (or nothing). Shown at `end`.
+   */
+  ask(id: string, pos: { x: number; y: number; z: number }, title: string, sub: string, tone: LabelTone, bob: number, a: Omit<LabelAsk, 'id'>): void {
+    this.asks.push({ id, pos, title, sub, tone, bob, a: { ...a, id } });
+  }
+  private asks: { id: string; pos: { x: number; y: number; z: number }; title: string; sub: string; tone: LabelTone; bob: number; a: LabelAsk }[] = [];
 
-  end(): void { for (const [id, s] of this.pool) if (!this.used.has(id)) s.visible = false; }
+  begin(): void { this.used.clear(); this.asks = []; }
+
+  end(): void {
+    const how = pickLabels(this.asks.map((q) => q.a));
+    for (const q of this.asks) {
+      const h = how.get(q.id);
+      if (h === 'text') this.show(q.id, q.pos, q.title, q.sub, q.tone, q.bob);
+      else if (h === 'icon') this.show(q.id, q.pos, q.a.icon, '', q.tone, q.bob, 1.4); // a little bigger: it reads from afar
+    }
+    for (const [id, s] of this.pool) if (!this.used.has(id)) s.visible = false;
+  }
 }

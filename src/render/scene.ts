@@ -36,6 +36,7 @@ import { buildTown } from './town';
 import { createDecor } from './decor';
 import { RegionStreamer } from './regions';
 import { Labels } from './labels';
+import { LABEL_NEAR, LABEL_RANK } from './labelpick';
 import { BalanceMeter } from './meter';
 import { parcelBuilder } from './parcels';
 import { createHandoffFx } from './reactions';
@@ -767,19 +768,20 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const doing = schedule ? describeStop(pose.stop, pose.walking) : '';
         if (listener?.local) continue; // the dialogue panel says it all
         const mark = questMarks.get(def.id);
-        if (carrying.has(def.id)) labels.show(def.id, top, `${stopOf.has(def.id) ? `${stopOf.get(def.id)} · ` : '✉ '}${def.name}`, doing ? `deliver here · ${doing}` : 'deliver here', 'to', tagBob);
-        else if (mark && d < (mark === '?' ? 70 : 40)) labels.show(def.id, top, `${mark} ${def.name}`, mark === '?' ? 'bring it back here' : questStory.has(def.id) ? 'has something to ask you' : 'has a favour to ask', 'quest', tagBob);
-        else if (chatLine.has(def.id) && d < 22) labels.show(def.id, top, chatLine.get(def.id)!, def.name, 'speech');
+        // M29 step 5: words near (and only the few that matter most), a small icon far (render/labelpick.ts).
+        if (carrying.has(def.id)) labels.ask(def.id, top, `${stopOf.has(def.id) ? `${stopOf.get(def.id)} · ` : '✉ '}${def.name}`, doing ? `deliver here · ${doing}` : 'deliver here', 'to', tagBob, { d, rank: LABEL_RANK.to, icon: stopOf.has(def.id) ? `✉ ${stopOf.get(def.id)}` : '✉', near: 30 });
+        else if (mark && d < (mark === '?' ? 70 : 40)) labels.ask(def.id, top, `${mark} ${def.name}`, mark === '?' ? 'bring it back here' : questStory.has(def.id) ? 'has something to ask you' : 'has a favour to ask', 'quest', tagBob, { d, rank: LABEL_RANK.quest, icon: mark });
+        else if (chatLine.has(def.id) && d < 22) labels.ask(def.id, top, chatLine.get(def.id)!, def.name, 'speech', 0, { d, rank: LABEL_RANK.speech, icon: '💬', near: 12 });
         else if (listening.has(def.id) && d < 22) continue; // their friend has the floor (tags would overlap)
         else if (k > 0 && d < 45) {
           // Out and about: the parcel waits on their counter at home.
           const q = sentFrom.get(def.id)!;
           const away = Math.hypot(q.x - at.x, q.z - at.z) > HANDOVER_RADIUS;
-          labels.show(def.id, top, def.name, away ? `left ${k === 1 ? 'a parcel' : `${k} parcels`} out at home` : `has ${k === 1 ? 'a parcel' : `${k} parcels`} to send`, 'from');
+          labels.ask(def.id, top, def.name, away ? `left ${k === 1 ? 'a parcel' : `${k} parcels`} out at home` : `has ${k === 1 ? 'a parcel' : `${k} parcels`} to send`, 'from', 0, { d, rank: LABEL_RANK.from, icon: k > 1 ? `📦 ${k}` : '📦' });
         }
-        else if (listener && d < 40) labels.show(def.id, top, '…', 'chatting', 'speech');
-        else if (waiting.has(def.id) && d < 70) labels.show(def.id, top, def.name, doing ? `waiting for mail · ${doing}` : 'waiting for mail', 'wait');
-        else if (d < 14) labels.show(def.id, top, def.name, doing || def.title, 'plain');
+        else if (listener && d < 40) labels.ask(def.id, top, '…', 'chatting', 'speech', 0, { d, rank: LABEL_RANK.speech, icon: '…' });
+        else if (waiting.has(def.id) && d < 45) labels.ask(def.id, top, def.name, doing ? `waiting for mail · ${doing}` : 'waiting for mail', 'wait', 0, { d, rank: LABEL_RANK.wait, icon: '📭' });
+        else if (d < LABEL_NEAR) labels.ask(def.id, top, def.name, doing || def.title, 'plain', 0, { d, rank: LABEL_RANK.plain, icon: '' });
       }
       fx.update(dt, (id) => {
         const n = npcs.find((m) => m.def.id === id);
@@ -825,7 +827,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         for (const sh of shopDefs) {
           const d = Math.hypot(sh.counter[0] - focus.x, sh.counter[2] - focus.z);
           if (d > 32 || !open.includes(districtAt(sh.counter[0], sh.counter[2]))) continue;
-          labels.show(`shop-${sh.id}`, { x: sh.counter[0], y: sh.counter[1] + 3.1, z: sh.counter[2] }, `${sh.icon} ${sh.name}`, d < 8 ? 'Interact at the counter to shop' : '', 'from');
+          labels.ask(`shop-${sh.id}`, { x: sh.counter[0], y: sh.counter[1] + 3.1, z: sh.counter[2] }, `${sh.icon} ${sh.name}`, d < 8 ? 'Interact at the counter to shop' : '', 'from', 0, { d, rank: LABEL_RANK.sign, icon: sh.icon, near: 12 });
         }
       }
       // Post bus, ferry and lift stops: a sign says where each one goes, from a good way off.
@@ -836,7 +838,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const lift = st.to === 'fell' || st.to === 'fell_high' || st.id === 'fell' || st.id === 'fell_high';
         const icon = lift ? '🚡' : ferry ? '⛴️' : '🚌';
         const kind = lift ? 'Lift' : ferry ? 'Ferry' : 'Post bus';
-        labels.show(`stop-${st.id}-${st.to}`, { x: st.x, y: st.y + 3, z: st.z }, `${icon} ${kind} to ${STOP_NAMES[st.to] ?? st.to}`, d < 10 ? 'Interact to ride (free, skips 10 s)' : '', 'wait');
+        labels.ask(`stop-${st.id}-${st.to}`, { x: st.x, y: st.y + 3, z: st.z }, `${icon} ${kind} to ${STOP_NAMES[st.to] ?? st.to}`, d < 10 ? 'Interact to ride (free, skips 10 s)' : '', 'wait', 0, { d, rank: LABEL_RANK.sign, icon, near: 12 });
       }
       // Closed districts: the sign on each path in says how to open it.
       if (state.plan) {
@@ -857,7 +859,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           const c = crowdAt(i, secs);
           if (Math.hypot(c.x - focus.x, c.z - focus.z) > 2.6 || Math.abs(focus.y) > 2.5) continue;
           const g = greetings[(i * 7 + Math.floor(secs / 40)) % greetings.length] ?? '';
-          labels.show(`crowd-${i}`, { x: c.x, y: 2.05, z: c.z }, g, '', 'speech');
+          labels.ask(`crowd-${i}`, { x: c.x, y: 2.05, z: c.z }, g, '', 'speech', 0, { d: Math.hypot(c.x - focus.x, c.z - focus.z), rank: LABEL_RANK.speech, icon: '' });
         }
       }
       if (state.players.length > 1) {
