@@ -73,4 +73,14 @@ describe('notification queue (graphics PR 3)', () => {
     expect(touchMs(9000, 'normal')).toBe(3600);
     expect(touchMs(2000, 'critical')).toBe(2600);
   });
+
+  it('a note swiped away goes at once, and the next one waiting comes up', () => {
+    const q = new NotifyQueue();
+    q.push(n('a', 'normal', 5000), 0); q.push(n('b', 'normal', 5000), 0);
+    expect(q.update(0)?.html).toBe('a');
+    q.dismiss();
+    expect(q.update(10)?.html).toBe('b');
+    q.dismiss();
+    expect(q.update(20)).toBeNull();
+  });
 });

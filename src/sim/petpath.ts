@@ -12,7 +12,7 @@ import type { Level } from './level';
 export interface PathPoint { x: number; z: number }
 
 /** Grid size, the most cells one search may open, and how far round a goal counts as reached. */
-export const PATH = { cell: 1, budget: 9000, greed: 1.6, reach: 1.2, radius: 0.3, height: 0.6, drop: 1.3 } as const;
+export const PATH = { cell: 1, off: 0.13, budget: 9000, greed: 3, reach: 1.2, radius: 0.45, height: 0.6, drop: 1.3 } as const;
 
 type Box = Level['boxes'][number];
 const BUCKET = 8;
@@ -43,11 +43,10 @@ function index(level: Level): Index {
 const near = (ix: Index, x: number, z: number): readonly Box[] => ix.buckets.get(bkey(Math.floor(x / BUCKET), Math.floor(z / BUCKET))) ?? [];
 
 /** The ground a pet stands on at (x, z), stepping up at most `step` from `fromY`; -Infinity over nothing. */
-function floorAt(ix: Index, x: number, z: number, maxY: number): number {
+function floorAt(ix: Index, x: number, z: number, maxY: number, inset = 0): number {
   let y = -Infinity;
   for (const b of near(ix, x, z)) {
-    // Edges count as floor: grid points often fall exactly where two boxes meet (a bank and a bridge).
-    if (Math.abs(x - b.pos[0]) > b.size[0] / 2 || Math.abs(z - b.pos[2]) > b.size[2] / 2) continue;
+    if (Math.abs(x - b.pos[0]) > b.size[0] / 2 - inset || Math.abs(z - b.pos[2]) > b.size[2] / 2 - inset) continue;
     const top = b.pos[1] + b.size[1] / 2;
     if (top <= maxY && top > y) y = top;
   }
@@ -56,15 +55,22 @@ function floorAt(ix: Index, x: number, z: number, maxY: number): number {
 
 /** Feet height at (x, z) for a pet coming from `y`, or null if it can't stand there (the same rules as petBlocked). */
 function standAt(ix: Index, x: number, z: number, y: number, step: number, broken: Readonly<Record<string, number>>): number | null {
+  // The floor well inside a box; only where nothing is (a grid point exactly where two boxes meet: a bank and a
+  // bridge) does an edge count. Counting edges everywhere planned pets along the very edge of a stair, where the real
+  // pet stands beside it and walks into its side (play test: the steps up to Pekka's sauna).
+  let floor = floorAt(ix, x, z, y + step, 0.005);
+  if (floor === -Infinity) floor = floorAt(ix, x, z, y + step);
+  if (floor === -Infinity || floor < y - PATH.drop) return null;
+  // What stands round the pet is measured from the floor it lands on (on a stair, the next step up is only a step
+  // above this one, though it is two above the cell it came from: play test, pets could not plan up the Hill stairs).
+  const base = Math.max(y, floor);
   for (const b of near(ix, x, z)) {
     if (b.breakable && broken[b.breakable] !== undefined) continue;
     if (Math.abs(x - b.pos[0]) >= b.size[0] / 2 + PATH.radius || Math.abs(z - b.pos[2]) >= b.size[2] / 2 + PATH.radius) continue;
     const top = b.pos[1] + b.size[1] / 2, bottom = b.pos[1] - b.size[1] / 2;
-    if (top <= y + step || bottom >= y + PATH.height) continue;
+    if (top <= base + step || bottom >= base + PATH.height) continue;
     return null;
   }
-  const floor = floorAt(ix, x, z, y + step);
-  if (floor === -Infinity || floor < y - PATH.drop) return null;
   const w = ix.water;
   if (w && Math.abs(x - w.pos[0]) < w.size[0] / 2 && Math.abs(z - w.pos[2]) < w.size[2] / 2 && floor < w.pos[1] + w.size[1] / 2) return null;
   return floor;
@@ -126,13 +132,16 @@ export function findPetPath(level: Level, from: PathPoint, fromY: number, to: Pa
   // Straight there? Most errands across an open square need no search at all.
   if (clearLine(ix, from, fromY, to, step, broken) !== null) return [{ x: to.x, z: to.z }];
   const C = PATH.cell;
-  const ox = Math.round(from.x / C), oz = Math.round(from.z / C);
+  // Grid points sit a little off the whole metre (OFF), where the town's boxes have their edges: on an edge a point
+  // reads as on both boxes or neither (a stair's side read as its top, play test: the steps up to Pekka's sauna).
+  const gx = (i: number) => i * C + PATH.off, gz = (j: number) => j * C + PATH.off;
+  const ox = Math.round((from.x - PATH.off) / C), oz = Math.round((from.z - PATH.off) / C);
   const key = (i: number, j: number) => `${i},${j}`;
   const nodes: { i: number; j: number; y: number; g: number; parent: number }[] = [];
   const seen = new Map<string, number>();
   const heap = new Heap();
   // Weighted toward the goal (greed > 1): far fewer cells searched, and the string-pull straightens the result.
-  const dist = (i: number, j: number) => Math.hypot(i * C - to.x, j * C - to.z);
+  const dist = (i: number, j: number) => Math.hypot(gx(i) - to.x, gz(j) - to.z);
   const h = (i: number, j: number) => dist(i, j) * PATH.greed;
   nodes.push({ i: ox, j: oz, y: fromY, g: 0, parent: -1 });
   seen.set(key(ox, oz), 0);
@@ -150,9 +159,9 @@ export function findPetPath(level: Level, from: PathPoint, fromY: number, to: Pa
     for (const [di, dj, cost] of DIRS) {
       const i = n.i + di, j = n.j + dj;
       // Diagonals only where both sides are open (no cutting a wall's corner).
-      const y = standAt(ix, i * C, j * C, n.y, step, broken);
+      const y = standAt(ix, gx(i), gz(j), n.y, step, broken);
       if (y === null) continue;
-      if (di && dj && (standAt(ix, (n.i + di) * C, n.j * C, n.y, step, broken) === null || standAt(ix, n.i * C, (n.j + dj) * C, n.y, step, broken) === null)) continue;
+      if (di && dj && (standAt(ix, gx(n.i + di), gz(n.j), n.y, step, broken) === null || standAt(ix, gx(n.i), gz(n.j + dj), n.y, step, broken) === null)) continue;
       const g = n.g + cost * C + Math.max(0, y - n.y) * 0.5;
       const k = key(i, j);
       const was = seen.get(k);
@@ -167,7 +176,7 @@ export function findPetPath(level: Level, from: PathPoint, fromY: number, to: Pa
   if (end === 0 && goal < 0) return null;
   // Walk back to the start, then smooth: keep only the corners a straight walk can't skip.
   const chain: { p: PathPoint; y: number }[] = [];
-  for (let id = end; id > 0; id = nodes[id]!.parent) chain.push({ p: { x: nodes[id]!.i * C, z: nodes[id]!.j * C }, y: nodes[id]!.y });
+  for (let id = end; id > 0; id = nodes[id]!.parent) chain.push({ p: { x: gx(nodes[id]!.i), z: gz(nodes[id]!.j) }, y: nodes[id]!.y });
   chain.reverse();
   // Already within reach of the goal where the search began (a thin wall between): head for it (was a crash).
   if (!chain.length) return [{ x: to.x, z: to.z }];

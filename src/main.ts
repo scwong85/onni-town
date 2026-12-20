@@ -35,7 +35,8 @@ import { createWorld, letterboxOf, perksOf, teleportPlayer, TICK_DT, TICK_RATE, 
 import { Music, chime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
-import { Hud } from './ui/hud';
+import { Hud, pressButton } from './ui/hud';
+import { onEmptyTap } from './ui/gestures';
 import { showEvening, showMorning, showNotice, showResults, type MorningUi } from './ui/screens';
 import { injectStyles } from './ui/styles';
 import { showStampGallery } from './ui/stampart';
@@ -305,6 +306,17 @@ async function boot() {
     { root: () => (shop.isOpen ? document.getElementById('shop') : null), close: () => shop.close() },
     { root: () => (questLog.isOpen ? document.getElementById('questlog') : null), close: () => questLog.toggle(false) },
   ];
+  // Play test: a tap on empty screen closes the Dispatch board, the map, the quest log or the shop, or else moves a chat on
+  // (the first reply when it asks for one). Never the Stamp pick: that one waits for a card.
+  onEmptyTap(() => ({ board: map.isBoard, map: map.isOpen && !map.isBoard, quests: questLog.isOpen, shop: shop.isOpen, chat: hud.chat }), (was, t) => {
+    const inside = (el: HTMLElement | null) => Boolean(el && t && el.contains(t));
+    if (was.board) { if (!inside(map.el)) MapPanel.closeBoard(); return; }
+    if (was.map) { if (!inside(map.el)) map.toggle(false); return; }
+    if (was.shop) { if (t === document.getElementById('shop')) shop.close(); return; }
+    if (was.quests) { if (!inside(document.getElementById('questlog'))) questLog.toggle(false); return; }
+    if (was.chat === 'choose') pressButton(Button.PICK1);
+    else if (was.chat === 'next') pressButton(Button.INTERACT);
+  });
   const padNav = new PadNav(uiLayers, {
     settings: settings.toggle,
     map: () => map.toggle(),

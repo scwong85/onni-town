@@ -152,7 +152,7 @@ body.reduce-motion #handoff .stamp { animation:none; } body.reduce-motion #hando
 #shop .head { display:flex; justify-content:space-between; font-size:22px; } #shop .item { padding:4px 0; } #shop .good { color:#2e7a3c; font-size:14px; }
 .btn.tiny { font-size:12px; padding:3px 10px; margin:0; border-radius:8px; } .btn.tiny.on { background:var(--good); }
 /* ---- quests (M14): the log, and the button that opens it */
-#quest-btn { right:58px; bottom:12px; width:38px; height:38px; border-radius:50%; padding:0; font-size:19px; z-index:31; display:none; pointer-events:auto; }
+#quest-btn { position:fixed; right:58px; bottom:12px; width:38px; height:38px; border-radius:50%; padding:0; font-size:19px; z-index:31; display:none; pointer-events:auto; }
 body.touch #quest-btn { right:auto; left:calc(58px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); }
 #map-btn { position:fixed; left:calc(104px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); width:38px; height:38px; border-radius:50%; padding:0; z-index:31; display:flex; align-items:center; justify-content:center; pointer-events:auto; }
 #map-btn .ic { width:22px; height:22px; }
@@ -757,7 +757,7 @@ body.touch #objective .ob-ico { font-size:24px; } body.touch #objective .ob-name
 body.touch #objective .ob-dir { min-width:40px; font-size:12px; } body.touch #objective .ob-arrow { font-size:24px; }
 #toast, body.round #toast { top:132px; } body.has-bar #toast { top:176px; }
 body.touch #toast, body.touch.round #toast, body.touch.has-bar #toast { left:calc(8px + var(--sl)); top:calc(70px + var(--st)); max-width:min(28vw,230px); box-sizing:border-box; text-align:left; transform:translate(0, -6px); }
-body.touch #toast.show { transform:none; } body.touch.reduce-motion #toast { transform:none; }
+body.touch #toast.show { transform:none; } body.touch #toast.show { pointer-events:auto; touch-action:none; } body.touch #prompt, body.touch #tip { touch-action:none; } body.touch.reduce-motion #toast { transform:none; }
 body.touch.drawer-open #objective { display:none !important; }
 
 /* ---- Onboarding: the How to play guide and one-time tips. */

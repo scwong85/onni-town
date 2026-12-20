@@ -183,6 +183,9 @@ export interface PetState {
   /** M27: out alone, the route it follows (sim/petpath.ts), where that route was going, and how old it is (s). */
   route?: { x: number; z: number }[];
   routeTo?: { x: number; z: number };
+  /** Out alone: the shortest way left it has had to its goal (m), and seconds since that last shrank by a metre. */
+  best?: number;
+  lag?: number;
   routeAge?: number;
   /** M27: at heel, the courier's facing as the pet feels it (lags a turn), its current speed, and whether it has settled. */
   heelYaw?: number;
@@ -1721,12 +1724,15 @@ export const PET_STUCK = 1;
 export const PET_DROP = 1.3;
 /** An errand pet held up this long bounds to where it was going (there is always a way round, given time). */
 export const PET_BOUND = PET_STUCK * 3;
+/** Out alone, no nearer its goal by a metre in this long (s), it bounds there too (see goAlong). */
+export const PET_LAG = 8;
 /** Bound a pet out alone that has been held up too long to (x, z) near its goal, on the ground. */
 function boundPet(world: World, pet: PetState, at: { x: number; y: number; z: number }): void {
-  if ((pet.stuck ?? 0) < PET_BOUND) return;
+  // Held up, or sliding back and forth along a wall for twice as long (that never counts as held up).
+  if ((pet.stuck ?? 0) < PET_BOUND && (pet.slow ?? 0) < PET_BOUND * 2) return;
   if (petFloor(world.level, at.x, at.z, at.y + 0.5) === -Infinity) return; // never into the sea: it waits
   pet.pos = { x: at.x, y: petGroundY(world.level, at.x, at.z, at.y + 0.5, PET.step), z: at.z };
-  delete pet.stuck; delete pet.detour;
+  delete pet.stuck; delete pet.detour; delete pet.slow; delete pet.funnel; delete pet.best; delete pet.lag;
 }
 /** A pet's half-width, and the height of its body above its feet. */
 const PET_BODY = { radius: 0.3, height: 0.6 } as const;
@@ -1834,13 +1840,27 @@ function goAlong(world: World, pet: PetState, at: { x: number; y: number; z: num
   const d = Math.hypot(at.x - pet.pos.x, at.z - pet.pos.z);
   pet.routeAge = (pet.routeAge ?? 0) + dt;
   const drift = pet.routeTo ? Math.hypot(at.x - pet.routeTo.x, at.z - pet.routeTo.z) : Infinity;
-  if (!pet.route || (pet.routeAge > 0.5 && (drift > Math.max(2.5, d * 0.25) || (pet.stuck ?? 0) > 0.5))) {
+  // Plan again when the goal moved, when held up or sliding along a wall a while (play test: stuck in a corner by the
+  // Hill stairs), and when the last search found nothing (it never walks straight at the goal for long).
+  const lost = !pet.route?.length && d > 1.5;
+  if (!pet.route || (pet.routeAge > 0.5 && (drift > Math.max(2.5, d * 0.25) || (pet.stuck ?? 0) > 0.5 || (pet.slow ?? 0) > 1.5 || lost))) {
+    if (drift > Math.max(2.5, d * 0.25)) { delete pet.best; delete pet.lag; } // a new goal: progress starts over
     pet.route = findPetPath(world.level, pet.pos, pet.pos.y, at, PET.step, s.broken) ?? [];
     pet.routeTo = { x: at.x, z: at.z };
     pet.routeAge = 0;
+    if ((pet.slow ?? 0) > 1.5) pet.slow = 0.6; // a fresh route: give it a moment before planning again
   }
   const route = pet.route;
-  while (route.length > 1 && Math.hypot(route[0]!.x - pet.pos.x, route[0]!.z - pet.pos.z) < 0.7) route.shift();
+  // On to the next corner once near this one, but only if the way there is clear from here: cutting the corner early
+  // ran pets into the side of a stair (play test: the steps up to Kaisu's terrace).
+  while (route.length > 1 && Math.hypot(route[0]!.x - pet.pos.x, route[0]!.z - pet.pos.z) < 0.7
+    && (Math.hypot(route[0]!.x - pet.pos.x, route[0]!.z - pet.pos.z) < 0.25 || petCanWalk(world.level, pet.pos, pet.pos.y, route[1]!, PET.step, s.broken))) route.shift();
+  // No nearer in a long while (play test: jiggling in a corner by the tide wall, never quite held up): give up the
+  // way it is going, so it bounds there (boundPet) like a pet held up.
+  let left = route.length ? Math.hypot(route[0]!.x - pet.pos.x, route[0]!.z - pet.pos.z) : d;
+  for (let i = 1; i < route.length; i++) left += Math.hypot(route[i]!.x - route[i - 1]!.x, route[i]!.z - route[i - 1]!.z);
+  if (pet.best === undefined || left < pet.best - 1) { pet.best = left; pet.lag = 0; }
+  else if ((pet.lag = (pet.lag ?? 0) + dt) > PET_LAG && d > stopAt + 1) pet.stuck = Math.max(pet.stuck ?? 0, PET_BOUND);
   // The last leg aims at the goal itself (it may have moved a little since the route was planned).
   const w = route.length > 1 ? route[0]! : at;
   const wx = w.x - pet.pos.x, wz = w.z - pet.pos.z, wd = Math.hypot(wx, wz);
@@ -1851,7 +1871,7 @@ function goAlong(world: World, pet: PetState, at: { x: number; y: number; z: num
   return d;
 }
 /** M27: forget the route (back at heel, or a new job). */
-const dropRoute = (pet: PetState) => { delete pet.route; delete pet.routeTo; delete pet.routeAge; };
+const dropRoute = (pet: PetState) => { delete pet.route; delete pet.routeTo; delete pet.routeAge; delete pet.best; delete pet.lag; };
 
 function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void {
   const s = world.state;
