@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-20 — Play test: easier stairs
+
+- The courier climbed a flight of steps one riser at a time (stopped at each, then lifted), at about 1.5 m/s. Each flight now has an unseen ramp for the courier only, just under the steps' front edges (`src/sim/stairs.ts` finds them in the level: 3+ even steps of 0.1–0.32 m). Up and down the Hill flights, Kaisu's and the Hill steps and the Chinatown stairs now go at about 4 m/s. The steps look the same; pets, townsfolk and the route planner still use the steps.
+- Tests: what counts as a flight, every town flight has one, and a courier walks up and down a Hill flight at near walking pace.
+
 ## 2026-12-20 — M29 step 5: world labels by distance
 
 Name boards no longer fill the street (plan: `docs/plans/UX-less-is-more.md` §6, §8).
