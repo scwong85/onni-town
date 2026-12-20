@@ -107,9 +107,9 @@ body.touch #deliveries .row { pointer-events:auto; cursor:pointer; }
 #edge-arrows .edge.strong { opacity:1; }
 /* M29 step 6: the ✨ arrow toward a surprise lying in town; the sparkle stays upright, the arrow turns. */
 #find-arrow { position:fixed; left:0; top:0; width:32px; height:32px; pointer-events:none; z-index:8; }
-#find-arrow i { position:absolute; inset:0; font:normal 24px/32px sans-serif; text-align:center; color:#f2b705; text-shadow:0 0 3px #fff, 0 1px 2px #0006; }
-#find-arrow b { position:absolute; left:6px; top:6px; font-size:14px; line-height:20px; animation:findTwinkle 1.2s ease-in-out infinite; }
-@keyframes findTwinkle { 50% { transform:scale(1.35); opacity:.7; } }
+#find-arrow i { position:absolute; inset:-9px; font:normal 16px/50px sans-serif; text-align:right; color:#e08a00; text-shadow:0 0 3px #fff; }
+#find-arrow b { position:absolute; inset:0; border-radius:50%; background:#fffbe8; box-shadow:0 0 0 2px #f2b705, 0 2px 8px rgba(51,65,92,.3); font-size:17px; line-height:32px; text-align:center; animation:findTwinkle 1.2s ease-in-out infinite; }
+@keyframes findTwinkle { 50% { transform:scale(1.15); } }
 body.reduce-motion #find-arrow b { animation:none; }
 #purse .muted { font-size:12px; opacity:.65; } #purse .chain { font-size:12px; margin-top:2px; }
 #purse .bar { display:inline-block; width:46px; height:6px; background:#33415c33; border-radius:3px; vertical-align:middle; overflow:hidden; }
