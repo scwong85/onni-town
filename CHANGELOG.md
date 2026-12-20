@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-20 — Fix: the Dispatch board offered hot mail
+
+- Since M29 step 4 hot mail stays in your hands, but the board still listed a sender whose only waiting parcel was hot. A pet sent there turned back at once without a step, so it looked like the pets would not move once the board closed. The board now leaves hot mail out (unless you have Hot Pocket), and a pick always sends a pet that goes. Fragile and cold mail still go by pet.
+- Test: a hot parcel is off the board and sends no pet; with Hot Pocket it is on, and the pet goes.
+
 ## 2026-12-19 — Play-test fixes: tap away, swipe away, pets on the stairs
 
 - **Tap empty screen** (phone and mouse) moves a chat on, picks the first reply when one is asked, and shuts the Dispatch board, the map, the quest log and the shop. The Stamp pick (the draft) never shuts that way. A mouse click while the pointer is locked is still a throw.

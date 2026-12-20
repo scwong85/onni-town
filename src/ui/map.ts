@@ -314,8 +314,9 @@ export class MapPanel {
     const idle = idlePets(state, localId);
     const senders = [...new Set(state.parcels.filter((q) => !q.delivered && q.withSender && q.holder === null && !q.pet).map((q) => state.plan!.parcels[q.uid]?.senderId).filter((x): x is string => Boolean(x)))];
     const me = state.players.find((p) => p.id === localId);
+    const hotOk = Boolean(me && perksOf(state.shared, me).hotStash);
     this.pins = senders.map((id) => {
-      const left = dispatchable(state as Parameters<typeof dispatchable>[0], id);
+      const left = dispatchable(state as Parameters<typeof dispatchable>[0], id, hotOk);
       const at = now.posOf(id);
       return { id, x: at.x, z: at.z, n: left.length, ok: left.length > 0 && idle.some((pet) => left.some((q) => petTakes(q.defId, Boolean(getPetDef(pet.kind).duo)))) };
     }).filter((p) => p.n > 0 || (state.pets ?? []).some((pet) => pet.owner === localId && pet.to === p.id))
