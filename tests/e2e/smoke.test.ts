@@ -2585,7 +2585,7 @@ describe('M21: favours', () => {
     await page.waitForFunction(() => (window as any).__onni.world.state.questLog.length === 1, undefined, { timeout: 3000 });
     await chat(page);
     const rec = await page.evaluate(() => (window as any).__onni.world.state.questLog[0]);
-    expect(rec).toMatchObject({ questId: 'aino_glasses', warmth: 12 });
+    expect(rec).toMatchObject({ questId: 'aino_glasses', warmth: 8 }); // M30: 5 bonus ★ × 1.5 for Hilda's letter (8 × 1.5 Warmth before)
     await snap(page, '173-favour-done');
     expect(errors).toEqual([]);
     await page.close();
