@@ -66,6 +66,10 @@ The pillars:
 
 **Moving**: walk, jump, glide with an umbrella (hold jump in the air), sled downhill (Shift/LT), gale-dash (C/RB). Which skills you start with depends on your courier and your Skill Stamps.
 
+**Climbing (M31)**: everyone climbs. Walk into a ledge 0.35–1.3 m high (a low wall, a crate, a quay edge) and keep pushing for a moment: the courier pulls up onto it in about half a second. Jump at a wall a little too high and you catch the edge in the air instead (up to about 2.2 m above the ground; the cliffs still need a double jump). Fragile mail does not stop a climb, and it never cracks on one. A stack climbs slower (0.7 s) and wobbles as it goes. Two-person parcels and the hand cart cannot climb. A climb gives back the air jump and the dash.
+
+**Swoop (skill)**: with Gale Dash, buy Swoop in the shop. Dash past a parcel's recipient (within 1.8 m) and they take what is in your hands, on the ground or in the air; you get the dash back. Not from the satchel, the stack or the cart. Siri can buy it from the start.
+
 **Throwing**: hold the throw button, aim the arc, release. A parcel that lands in the recipient's arms counts as delivered (Kai's Air Mail makes this a signature). Throwing far, accurately and at speed earns *Long shot* and *Perfect* bonuses. Heavy parcels cannot be thrown far; fragile ones can break on landing.
 
 **Stamps**: your passive perks. You pick one at dawn, buy more in the evening shop, and may find them as rewards. The book has a limited number of slots (or *pages*; see section 6).
@@ -134,6 +138,7 @@ Each flourish adds 10% of the base tip.
 | goodpet | Good dog! |
 | above | Special delivery from above! |
 | letterbox | Through the letterbox! |
+| swoop | Swooped! |
 <!-- END:flourishes -->
 
 **Surprises** (rounds are not just deliveries): a *Rainbow* (stars +1 for 40 s), a *Sudden downpour* (gliders fly further, hot parcels cool), a *Lucky postbox* (a rare Stamp offer), a *Gull heist* (fetch the parcel from a roof for 15 coins), a *Mailbag burst* (six loose letters), a *Message in a bottle*. Anything lying somewhere to be found (the bottle, the gull's parcel, the postbox, the letters) has a twinkling glint over it, a ✨ arrow on the screen's edge while it is off screen, and a soft chime as you come near; a bottle's story also goes on the sunset postcard under *Found today*. **Gold seals** and **black seals** are special parcels on days 2–4 and the Festival: urgent, high tier, worth fighting for.
@@ -217,7 +222,7 @@ Hybrid set (2 Stamps of each style): **Freerunner** — Momentum tops out 20% fa
 ## 6. Stamps, synergies and combos
 
 <!-- BEGIN:counts -->
-215 Stamps (84 common, 59 uncommon, 57 rare, 15 legendary), 13 synergies (tag sets and courier sets), 36 combos, 10 subclasses.
+216 Stamps (85 common, 59 uncommon, 57 rare, 15 legendary), 13 synergies (tag sets and courier sets), 36 combos, 10 subclasses.
 <!-- END:counts -->
 
 **Rarity**: common, uncommon, rare and legendary. Legendaries show up with a chance of 1 in 15. The five general legendaries open at A5; each courier also has two personal legendaries, the first at A6 and a second at A15 (see section 9).
@@ -539,7 +544,7 @@ Found, not bought. They cost no book pages.
 | Thermos Flask | rare |  | The parcel in your hands doesn't cool or warm. | role: safety |
 | Wishbone | rare |  | The first reroll in each shop is free. | role: utility |
 
-### Skill Stamps (4)
+### Skill Stamps (5)
 
 Teach a movement skill. Other Stamps may need one.
 
@@ -548,6 +553,7 @@ Teach a movement skill. Other Stamps may need one.
 | Double Jump | common |  | Jump again in the air, and kick off walls. | role: utility |
 | Gale Dash | common |  | C / RB: a burst of speed, and ride wind gusts. | role: utility |
 | Kick-sled | common |  | Hold Shift / LT to sled downhill and on snow. | role: utility |
+| Swoop | common |  | Dash past a parcel's recipient and they take it from your hands, and you get the dash back. Needs Gale Dash. | role: utility; works with canDash |
 | Umbrella Glide | common |  | Hold Jump in the air to glide. | role: utility |
 
 ### Innate and subclass Stamps (15)
@@ -677,11 +683,11 @@ Each evening you choose tomorrow from **two day cards**. A card sets weather, an
 
 | Festival (day 5) | Joins | Target | Blurb |
 |---|---|---|---|
-| The Wedding | always | 70 | Everything for the wedding is fragile, and every parcel counts double. |
-| Midsummer Market | always | 45 | Stalls fill the square, mail comes twice as fast, and half of it is urgent. |
-| Lighthouse Night | A7+ | 42 | The lamp is relit tonight: oil, the new lens and the keeper's supper, all up the cliff path before dark. |
-| Lantern Festival | A3+ | 40 | The lantern walk at dusk: the harbour square and Old Town packed shoulder to shoulder, stalls everywhere, the dragon dancing through, and only festival mail. |
-| Midwinter Ice Fair | A10+ | 42 | The longest night on the frozen canal: skaters race the rings, the thin ice groans, and every parcel is for the fair. |
+| The Wedding | always | 60 | Everything for the wedding is fragile, and every parcel counts double. |
+| Midsummer Market | always | 40 | Stalls fill the square, mail comes twice as fast, and half of it is urgent. |
+| Lighthouse Night | A7+ | 51 | The lamp is relit tonight: oil, the new lens and the keeper's supper, all up the cliff path before dark. |
+| Lantern Festival | A3+ | 38 | The lantern walk at dusk: the harbour square and Old Town packed shoulder to shoulder, stalls everywhere, the dragon dancing through, and only festival mail. |
+| Midwinter Ice Fair | A10+ | 45 | The longest night on the frozen canal: skaters race the rings, the thin ice groans, and every parcel is for the fair. |
 <!-- END:cards -->
 
 The **Lantern Market**, **Kite Hill** and **Ice Fair** are special minigames layered onto certain days (stalls, kites that send you skyward, canal skating).

@@ -97,3 +97,30 @@ describe('M31: Mantle and what you carry', () => {
     expect(CLIMB.stackTime).toBeGreaterThan(CLIMB.time);
   });
 });
+
+describe('M31: Mantle in the real town', () => {
+  it('climbs onto low walls and crates in the town itself', async () => {
+    const { createWorld } = await import('../src/sim/world');
+    const { planDay } = await import('../src/sim/dayplan');
+    const { tickAs } = await import('./bots');
+    const { teleportPlayer } = await import('../src/sim/world');
+    const w = await createWorld(5, 1, { plan: planDay({ seed: 5, players: 1 }) });
+    const low = w.level.boxes.filter((b) => !b.visual && !b.region && b.pos[1] - b.size[1] / 2 < 0.05 && b.pos[1] - b.size[1] / 2 > -0.6
+      && b.pos[1] + b.size[1] / 2 >= 0.5 && b.pos[1] + b.size[1] / 2 <= 1.2 && b.size[0] >= 1.4 && b.size[2] >= 1.4);
+    expect(low.length).toBeGreaterThan(0);
+    let climbed = 0, tried = 0;
+    for (const b of low.slice(0, 20)) {
+      const top = b.pos[1] + b.size[1] / 2;
+      teleportPlayer(w, 0, { x: b.pos[0] - b.size[0] / 2 - 1.2, y: CAPSULE_CENTER_Y + 0.05, z: b.pos[2] });
+      for (let i = 0; i < 10; i++) tickAs(w, 0);
+      const p = w.state.players[0]!;
+      if (!p.grounded || Math.abs(p.pos.y - CAPSULE_CENTER_Y) > 0.1) continue; // not on open ground beside it
+      tried++;
+      let up = false;
+      for (let i = 0; i < 120 && !up; i++) { tickAs(w, 0, { moveX: 1 }); up = p.grounded && Math.abs(p.pos.y - CAPSULE_CENTER_Y - top) < 0.1; }
+      if (up) climbed++;
+    }
+    expect(tried).toBeGreaterThan(0);
+    expect(climbed).toBeGreaterThan(0);
+  });
+});

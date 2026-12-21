@@ -50,7 +50,7 @@
     {
       "id": "deliver",
       "title": "Delivering a parcel",
-      "body": "<ol class=\"tut-list\"><li><b>Pick it up</b> at the post office or at the sender's door (walk up, press interact).</li><li><b>Follow the banner.</b> The big \"Deliver to\" card at the top shows the name, the direction and the distance. A glowing marker stands over them in town.</li><li><b>Hand it over</b> next to them with interact, or <b>throw it</b> into their arms (hold throw, aim, release).</li><li>You get a <b>tip</b>, a star rating (with gold bonus stars on top) and style lines like \"Still warm!\" or \"Right on time!\".</li></ol><p><b>Watch the traits:</b> fragile parcels break if dropped (no stars for them), hot and cold ones drift to room temperature, heavy ones slow you, and urgent ones have a due time on the clock. Two-person parcels need a partner or a hand cart.</p><p class=\"muted\">Chat with townsfolk too: they gossip, give favours and sometimes tell you who a secret parcel is for.</p>"
+      "body": "<ol class=\"tut-list\"><li><b>Pick it up</b> at the post office or at the sender's door (walk up, press interact).</li><li><b>Follow the banner.</b> The big \"Deliver to\" card at the top shows the name, the direction and the distance. A glowing marker stands over them in town.</li><li><b>Hand it over</b> next to them with interact, or <b>throw it</b> into their arms (hold throw, aim, release).</li><li>You get a <b>tip</b>, a star rating (with gold bonus stars on top) and style lines like \"Still warm!\" or \"Right on time!\".</li></ol><p><b>Climb:</b> walk into a low wall, crate or ledge and keep pushing: your courier pulls up onto it (not with a two-person parcel or the cart).</p><p><b>Watch the traits:</b> fragile parcels break if dropped (no stars for them), hot and cold ones drift to room temperature, heavy ones slow you, and urgent ones have a due time on the clock. Two-person parcels need a partner or a hand cart.</p><p class=\"muted\">Chat with townsfolk too: they gossip, give favours and sometimes tell you who a secret parcel is for.</p>"
     },
     {
       "id": "day",
@@ -78,7 +78,7 @@
     "clock": "<b>The day clock.</b> The sun walks to sunset; red marks are parcels with a deadline. The last stretch is golden hour: it pays extra.",
     "delivered": "<b>Delivered!</b> Tips become Coins here, and the stars move you toward today's goal. Deliver quickly one after another to build a chain.",
     "hot": "<b>Hot and cold mail.</b> Hot mail steams and cold mail frosts: deliver it before it settles for a bonus. Hot mail stays in your hands (no satchel, no pets); cold mail means no dashing.",
-    "fragile": "<b>Fragile mail.</b> A fall cracks it, so no jumping or gliding while you carry it. Tall stacks wobble too. Hand it over whole for a care tip.",
+    "fragile": "<b>Fragile mail.</b> A fall cracks it, so no jumping or gliding while you carry it, but you can still <b>climb</b>: walk into a low wall and push. Tall stacks wobble too. Hand it over whole for a care tip.",
     "throw": "<b>Throwing.</b> Hold throw to aim and let go: a parcel can fly to someone out of reach, over water or a closed bridge.",
     "glint": "<b>Something shiny!</b> A surprise is lying somewhere in town. Follow the glint (and the ✨ arrow on the screen's edge).",
     "draft": "<b>Pick a Stamp.</b> Stamps are your perks for the whole round. Read each card, then choose one.",

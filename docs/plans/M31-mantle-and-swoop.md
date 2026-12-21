@@ -1,6 +1,6 @@
 # M31: Mantle and Swoop
 
-Status: **agreed 2026-12-21** (Mantle for everyone; the name Swoop; Siri may buy it; a swoop gives the dash back; Dash is its prerequisite). In progress. Asked for on 2026-12-21: "Add mantle, and add a skill to dash into the person to
+Status: **agreed 2026-12-21** (Mantle for everyone; the name Swoop; Siri may buy it; a swoop gives the dash back; Dash is its prerequisite). **Done 2026-12-21** (see `CHANGELOG.md`; the mid-air grab is capped at 2.2 m above the ground so the cliffs stay gated). Asked for on 2026-12-21: "Add mantle, and add a skill to dash into the person to
 deliver it. Check how it can help with differential courier." Background: `docs/plans/R-mobility-and-care.md` §3A.
 
 ## 1. Mantle (climb a ledge)

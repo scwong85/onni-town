@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-21 — M31: Mantle and Swoop
+
+Plan: `docs/plans/M31-mantle-and-swoop.md`.
+- **Mantle (everyone, from the start):** walk into a ledge 0.35–1.3 m high (a low wall, a crate, a bench, a quay edge) and keep pushing for 0.15 s: the courier pulls up onto it in 0.45 s, rising and then stepping on, with a climb pose. Jump at a wall a little too high and the courier catches the edge in mid-air, up to 2.2 m above the ground below, so the Lighthouse cliffs (2.5 m steps) still need the double jump. A climb gives back the air jump and the dash.
+- **Care:** fragile mail climbs too, slowly, and never cracks on a climb (it still takes the jump, the glide, the air jump and the wall kick). Bruno's stack climbs in 0.7 s and the climb jolts its sway like a landing. Two-person parcels and the hand cart cannot climb.
+- **Swoop (new skill, 90 coins, needs Gale Dash):** dash past a parcel's recipient (within 1.8 m, and 1.5 m of their height) and they take what is in your hands, on the ground or in the air; the dash comes back at once. Not from the satchel, the stack or the cart. Siri can buy it from the start; others after Gale Dash (the shop offers a skill only once its prerequisite is met). Style line *Swooped!*, and its own Stamp picture.
+- **Physics:** a ledge probe (a ray down ahead of the courier, then a check that the capsule fits on top) and a floor probe for the mid-air grab, in `src/sim/physics.ts`; the climb is a phase of `updatePlayer`, driven by `MoveMods.mantle`, so a guest's prediction climbs the same way.
+- **Protocol 32:** a climbing player's snapshot carries the climb (8 bytes, only while climbing), so four couriers still fit the 5 KB/s budget.
+- **Balance (bots, typical player, A0, 10 rounds each):** 76% of rounds won, from 68% (Siri 90%, Ronja 80%, Kai 80% from 70%, Wilma 70% from 50%, Bruno 60% from 50%). The bot models a climb as a shorter route for couriers without the double jump and anyone carrying fragile mail, and buys and uses Swoop when the shop offers it (Siri only, in practice).
+- Tests: climbs a 1 m box and not a 1.6 m wall, the mid-air grab and its height cap, the air jump and dash given back, what you carry (fragile yes, two-person and cart no, a stack slower), climbs on real town walls; the snapshot round trip; Swoop's prerequisite in the shop, the hand-over, the dash given back and the style line. A bench is now climbed rather than walked into.
+
 ## 2026-12-21 — M30 steps 2–5: rounds count stars; Goodwill and Relaxed are gone
 
 Plan: `docs/plans/M30-stars-only-rounds.md` (steps 2–5).

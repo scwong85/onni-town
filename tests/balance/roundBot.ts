@@ -135,7 +135,7 @@ export async function playRound(courier: string, level: number, skill: Skill, se
     const d: DayRecord = {
       day, card, warmth: o.warmth, target, met: sm.met, deliveries: o.deliveries ?? 0, coins: sm.coins, extra: sm.extra ?? 0, lost: sm.lost ?? 0, stars: sm.warmth,
       broken: o.broken, leftover: o.overdue ?? 0, idle: st.idle, peakWaiting: st.peakWaiting, spent: 0, book: run.stamps.length, pages: bookPages(run.stamps), slots: slotsOf(run),
-      black: Boolean(plan.surprises?.black), seal: Boolean(plan.surprises?.seal), favours: o.favours ?? 0, throws: `${st.throwHits}/${st.throws} drops ${st.dropHits}/${st.drops}`,
+      black: Boolean(plan.surprises?.black), seal: Boolean(plan.surprises?.seal), favours: o.favours ?? 0, throws: `${st.throwHits}/${st.throws} drops ${st.dropHits}/${st.drops}${st.swoops ? ` swoops ${st.swoops}` : ''}${run.skills.length ? ` skills ${run.skills.join("+")}` : ''}`,
     };
     rec.days.push(d);
     if (!run.ended) {
