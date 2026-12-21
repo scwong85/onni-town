@@ -154,6 +154,10 @@
 <symbol id="g-skill_dash" viewBox="0 0 64 64"><g fill="none" stroke="#33415c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <path d="M36 6L18 36h14l-6 22 22-32H34z" fill="#f5c04a"/><path d="M4 22h10M2 32h10M6 42h8" stroke="#9fd4f0"/>
 </g></symbol>
+<symbol id="g-skill_swoop" viewBox="0 0 64 64"><g fill="none" stroke="#33415c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 20h12M2 30h10M6 40h8" stroke="#9fd4f0"/><rect x="20" y="18" width="20" height="16" rx="2" fill="#e9c58a"/><path d="M20 26h20M30 18v16"/>
+  <path d="M44 46c4-6 10-8 14-6l-2 6c-4 0-6 2-8 4z" fill="#fffaf2"/><path d="M40 36l8 8"/>
+</g></symbol>
 <!-- fallbacks by tag, for any Stamp without its own glyph yet -->
 <symbol id="g-tag-movement" viewBox="0 0 64 64"><g fill="none" stroke="#33415c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <path d="M12 44c10-2 18-10 22-22l10 2c-2 14-12 24-28 28z" fill="#fffaf2"/><path d="M34 22l6-10 10 4-6 10" fill="#9fd4f0"/><path d="M20 40l4 4M26 36l4 4"/>

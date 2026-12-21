@@ -65,6 +65,18 @@ describe('snapshot encoding', () => {
     expect(decodeSnapshot(encodeSnapshot(snap())).broken).toEqual([]);
   });
 
+  it('M31: a climbing player carries the climb (8 more bytes); the others do not', () => {
+    const a = snap();
+    a.players[1] = { ...a.players[1]!, mode: 'mantling', mantle: 0.3, mantleLen: 0.45, mantleTo: { x: 2.25, y: 1.5, z: -3.75 } };
+    const bytes = encodeSnapshot(a).byteLength;
+    expect(bytes - encodeSnapshot(snap()).byteLength).toBe(8);
+    const b = decodeSnapshot(encodeSnapshot(a));
+    expect(b.players[1]).toMatchObject({ mode: 'mantling', mantle: 0.3, mantleLen: 0.45, mantleTo: { x: 2.25, y: 1.5, z: -3.75 } });
+    expect(b.players[0]!.mantle).toBeUndefined();
+    expect(b.players[2]!.mode).toBe('gliding');
+    expect(b.parcels[1]!.pos.z).toBeCloseTo(9.25, 1); // the reads after it stay aligned
+  });
+
   it('stays well inside the ~5 KB/s per guest budget at 20 Hz', () => {
     const bytes = encodeSnapshot(snap()).byteLength;
     expect(bytes * 20).toBeLessThan(5000);

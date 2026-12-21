@@ -195,6 +195,8 @@ export interface Perks {
   expressLane: number; hotPotato: number; tailspin: number; dashMul: number;
   /** M22 Siri: momentum (on, fill seconds, top, walk per full), its moves, and her new air moves and rewards. */
   stride: number; strideFill: number; strideMax: number; strideWalk: number; longJump: number; hurdler: number; slideBy: number; runningDrop: number;
+  /** M31 Swoop: a dash past the recipient hands over what you carry, and gives the dash back. */
+  swoop: number;
   secondGear: number; strideKeep: number; dashes: number; dive: number; diveTip: number; thermals: number; neverLand: number; diveBomb: number;
   /** M22 play-test: Sprinter's corner and stop keeps, a ground dash to full, a full-momentum tip and chain; Flock's heel jobs. */
   strideTurn: number; strideStop: number; dashStride: number; strideTip: number; pacer: number; herdJob: number;
@@ -283,7 +285,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   petSlots: 1, petSend: 0, petCarry: 0, errandTip: 0, treatPouch: 0, herding: 0, kindWords: 0, sheepdog: 0, petDiscount: 0, noHeavy: 0,
   stack: 0, duoSolo: 0, heavyFree: 0, throwCap: 0, steady: 0, sturdy: 0, shoulder: 0, deadlift: 1, bigMail: 0, forklift: 0, removals: 0,
   airDrop: 0, noSatchel: 0, highDive: 0, skyMail: 0, updraft: 0, airJumps: 1, expressLane: 0, hotPotato: 0, tailspin: 0, dashMul: 1,
-  stride: 0, strideFill: 3, strideMax: 1, strideWalk: 0, longJump: 0, hurdler: 0, slideBy: 0, runningDrop: 0,
+  stride: 0, strideFill: 3, strideMax: 1, strideWalk: 0, longJump: 0, hurdler: 0, slideBy: 0, runningDrop: 0, swoop: 0,
   secondGear: 0, strideKeep: 0, dashes: 1, dive: 0, diveTip: 0, thermals: 0, neverLand: 0, diveBomb: 0,
   strideTurn: 0, strideStop: 0, dashStride: 0, strideTip: 0, pacer: 0, herdJob: 0,
   goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalEase: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0, warmTip: 0, warmWarmth: 0, fragileAir: 0, hotStash: 0, coldDash: 0,

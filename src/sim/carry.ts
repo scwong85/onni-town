@@ -5,7 +5,7 @@ import { CLEAR_ENV, KITES, THIN_ICE, type Env } from './dayplan';
 const UPDRAFT_LIFT = KITES.updraftLift;
 import { crowdPush } from './crowd';
 import { inZone, type Zone } from './level';
-import { DASH, MOVEMENT, NO_MODS, SLED, STRIDE, type MoveMods } from './players';
+import { CLIMB, DASH, MOVEMENT, NO_MODS, SLED, STRIDE, type MoveMods } from './players';
 import { BASE_PERKS, type Perks } from './stamps';
 import type { Vec3 } from './types';
 
@@ -45,7 +45,7 @@ export const CARRY = {
 } as const;
 
 export interface ModPlayer { id: number; pos: Vec3; boosting: boolean }
-export interface ModParcel { defId: string; holder: number | null; holder2: number | null; delivered: boolean; cart?: boolean; bag?: boolean; pet?: boolean; petOf?: number }
+export interface ModParcel { defId: string; holder: number | null; holder2: number | null; delivered: boolean; cart?: boolean; bag?: boolean; pet?: boolean; petOf?: number; stack?: boolean }
 /** Level features that change movement. */
 export interface MoveFeatures {
   springboards: readonly (readonly number[])[]; gusts?: readonly Zone[];
@@ -148,6 +148,9 @@ export function movementMods(
     ...NO_MODS, speedMul, noGlide, jumpSpeed: cart ? 0 : jumpSpeed * perks.jump, tether,
     glideSpeed: MOVEMENT.glideSpeed * perks.glideSpeed, glideFall: MOVEMENT.glideFall * perks.glideFall,
     grip: thin ? Math.min(env.grip, THIN_ICE.grip) : snow && !env.snow ? 1 : env.grip, wind: env.wind,
+    // M31 Mantle: no climbing with a two-person parcel or the cart; a stack on the hands climbs slower.
+    mantle: held && (isDuo(held.defId) || held.cart) ? 0
+      : parcels.some((q) => q.stack && !q.delivered && q.petOf === self.id) ? CLIMB.stackTime : CLIMB.time,
     sledSpeed: perks.canSled >= 1 && !heavy ? (snow || perks.sledAnywhere >= 1 ? SLED.snowSpeed : SLED.speed) : 0,
     airJump: perks.canAirJump >= 1 && !heavy && !locks.fragile, wallKick: perks.canWallKick >= 1 && !heavy && !locks.fragile, dash: perks.canDash >= 1 && !heavy && !locks.cold,
     ...(locks.fragile ? { noJump: true } : {}),

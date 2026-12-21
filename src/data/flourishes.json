@@ -11,6 +11,7 @@
     { "id": "longshot", "text": "Long shot!" },
     { "id": "goodpet", "text": "Good dog!", "textOther": "Good {pet}!" },
     { "id": "above", "text": "Special delivery from above!" },
-    { "id": "letterbox", "text": "Through the letterbox!" }
+    { "id": "letterbox", "text": "Through the letterbox!" },
+    { "id": "swoop", "text": "Swooped!" }
   ]
 }

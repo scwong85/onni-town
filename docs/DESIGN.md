@@ -458,6 +458,8 @@ Milestones M0–M7 were the original plan; M8 onward were added as the game grew
 
 31. **M29–M30 — Less is more.** Message tiers, a quieter HUD while walking, surprises with a place and the first five days (M29); friendship replaced by stories, and rounds scored in stars alone: days 1–4 have a star goal that pays coins, the Festival's star target decides the round, Goodwill and Relaxed mode are gone (M30). Save v25, protocol 31. Plan: `docs/plans/M30-stars-only-rounds.md`.
 
+32. **M31 — Mantle and Swoop.** Everyone climbs a ledge 0.35–1.3 m high by walking into it (a mid-air grab up to 2.2 m above the ground, so the cliffs stay a double jump's), with fragile mail too; not with a two-person parcel or the cart. **Swoop**, a skill that needs Gale Dash: a dash past the recipient hands over what you carry and gives the dash back. Protocol 32. Plan: `docs/plans/M31-mantle-and-swoop.md`.
+
 *Next:* **F1, Free play and Co-op catch-up** (`docs/plans/F1-free-play-and-co-op.md`, research done, waiting for the owner's answers to five questions), then Kai's balance gap and the deferred ideas (Pacts, Duets, and R2 / R3 follow-ups such as the slope penalty and avalanche).
 
 ## Risks, open questions and Claude Code notes
