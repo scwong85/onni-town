@@ -40,8 +40,8 @@ describe('R2 The Skerries: data', () => {
     for (const q of sk.props) expect(regionAt(q.pos[0]!, q.pos[2]!), q.type).toBe('skerries');
   });
 
-  it('six islanders live there, on its ground, with hand-off slots on the ground too', () => {
-    expect(SK_FOLK).toHaveLength(6);
+  it('eight islanders live there (six, then two more in M35), on its ground, with hand-off slots on the ground too', () => {
+    expect(SK_FOLK).toHaveLength(8);
     const slabs = regions.find((r) => r.id === 'skerries')!.boxes.filter((b) => b.mat === 'grass' && !('visual' in b && b.visual));
     const onGround = (x: number, z: number) => slabs.some((b) => Math.abs(x - b.pos[0]!) <= b.size[0]! / 2 && Math.abs(z - b.pos[2]!) <= b.size[2]! / 2);
     for (const id of SK_FOLK) {

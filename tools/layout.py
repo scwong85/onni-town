@@ -2,6 +2,7 @@
 Run: python3 tools/layout.py   (deterministic)"""
 import json
 import math
+import os
 import random
 
 rng = random.Random(7)
@@ -210,7 +211,7 @@ for x, z in [(-56, -2.9), (-56, -66.6), (-62, -40)]:  # beside the gate paths, n
 # the Island: cottages, a few trees, a lookout rock
 building('house_b', -10, 90, 0)
 building('house_d', 14, 92, 0)
-for x, z in [(-30, 96), (30, 96), (-4, 72), (32, 76), (-32, 70)]:
+for x, z in [(-34, 99), (30, 96), (10, 66), (32, 76), (-32, 70)]:
     tree('tree_blossom' if rng.random() < 0.5 else 'tree_pine', x, z)
 for x, z in [(20, 66.6), (32, 66.6)]:
     prop('lamp', x, z)
@@ -417,7 +418,7 @@ lv['spots'] = [[x, y, z] for x, y, z in [
     (-32, 0, -90), (18, 0, -92), (40, 1.2, -84), (-38, 0, -64), (34, 0, -64),
     (58, 0, -12), (68, HILL_T1, -42), (80, HILL_T2, -62), (92, HILL_T3, -62), (57, 0, -80), (72, HILL_T1, -84),
     (-60, 0, -30), (-64, 0, -88), (-82, CLIFF, -45), (-95, CLIFF, -80), (-58, 0, -60),
-    (0, 0, 76), (-24, 0, 92), (24, 0, 88), (8, 0, 98)]]
+    (0, 0, 76), (-20, 0, 90), (24, 0, 88), (8, 0, 98)]]
 lv['duoSpots'] = [[0, 0, 17], [-20, 0, 10], [30, 0, -42], [0, 0, -68], [20, 0, 10], [-30, 0, -42], [57, 0, -40], [-60, 0, -44], [4, 0, 82]]
 lv['springboards'] = springboards
 lv['places'] = {'cafe': [14, 0, -57.5], 'bakery': [-8, 0, 45], 'sauna': [84, HILL_T2, -24], 'ski_hill': [93, HILL_T3, -56],
@@ -571,8 +572,8 @@ for x, z in [(236, 5), (244, 5)]:
     prop('bench', x, z, 180, y=FVT1)
 for x, z in [(292, -22), (310, -22), (326, 22), (300, 24), (330, -20)]:
     prop('crate_stack', x, z, 0, y=FVT2, collide=(2.8, 1.6, 1.4))
-for i, (x, z) in enumerate([(108, -20), (116, -28), (130, -26), (122, 34), (140, 36), (176, 28), (184, -26), (190, 30), (204, -30), (250, 30), (262, -28),
-                            (232, -30), (286, -26), (350, -28), (348, 28), (276, 28), (256, 8)]):
+for i, (x, z) in enumerate([(108, -20), (116, -28), (130, -31), (122, 34), (140, 36), (176, 28), (184, -33), (190, 30), (204, -30), (250, 36), (262, -34),
+                            (212, -37), (286, -26), (350, -28), (348, 28), (276, 28), (256, 8)]):
     h = FVT2 if x > 270 else FVT1 if x > 198 else 0
     prop('tree_pine', x, z, 45 * i, y=h, scale=1.0 + 0.05 * (i % 3), collide=(0.8, 0.8, 4))
     if h:
@@ -586,6 +587,69 @@ lv['duoSpots'] += [[150, 0, 22], [228, FVT1, 8], [304, FVT2, 14]]
 lv['places']['fell_hut'] = [338, FVT2, 12]
 lv['districts'].append({'id': FV, 'name': 'Chinatown', 'rank': 4, 'requires': 'pass_road', 'walls': [{'pos': [100.2, 6, 0], 'size': [0.4, 12, 100]}],
                         'gates': [[100.2, 0, 6, 90, 6]], 'signs': [[98.6, 0, 3.8, 90]], 'inside': "Chinatown: red-and-orange lanes, the lantern workshop, the tea shop, the koi pond and the tea garden above the gate"})
+
+# ---- M33-M35: growing the outlying districts. Fixed numbers (no rng) and drawn after every region block above, so no existing
+# layout moves. Every building reuses the existing kit; each home gets its person (npcs.json), routine and talks.
+NEW_YAW = {}
+def footprint_ok(kind, x, z, rot, pad=0.5):
+    w, d, _ = FOOT[kind]
+    if 45 < abs(rot) % 180 < 135:
+        w, d = d, w
+    return all(not (abs(x - c['pos'][0]) < w / 2 + c['size'][0] / 2 + pad and abs(z - c['pos'][2]) < d / 2 + c['size'][2] / 2 + pad) for c in colliders)
+def folk(npc, kind, x, z, rot, y=0.0, front=2.6):  # a house with its person standing in front of the door
+    if not footprint_ok(kind, x, z, rot):
+        w, d, _ = FOOT[kind]
+        hit = [(c['pos'], c['size']) for c in colliders if abs(x - c['pos'][0]) < w / 2 + c['size'][0] / 2 + 3 and abs(z - c['pos'][2]) < d / 2 + c['size'][2] / 2 + 3]
+        raise AssertionError(('footprint blocked', npc, kind, x, z, hit))
+    building(kind, x, z, rot, y=y)
+    a = math.radians(rot)
+    r = FOOT[kind][1] / 2 + front
+    lv['npcs'].append({'id': npc, 'pos': [round(x + math.sin(a) * r, 2), y, round(z + math.cos(a) * r, 2)]})
+    NEW_YAW[npc] = a
+# M33 Chinatown: a terrace lane with four houses, a second flight of stairs down to a back lane, so the valley is a loop
+fv_stairs(196, -24, 0)
+lv['boxes'] += [
+    FRV([146, 0.015, -24], [84, 0.05, 3.2], 'plaza'), FRV([103, 0.015, -9], [3.2, 0.05, 30], 'plaza'),     # the back lane, and its link to the gate street
+    FRV([230, FVT1 + 0.015, -8], [64, 0.05, 3], 'plaza'), FRV([199, FVT1 + 0.015, -16], [3, 0.05, 17], 'plaza'),   # the terrace lane, and the way up from the back lane
+    FR([226, FVT1 + 0.45, -21], [5, 0.9, 1.2], 'wood'), FR([238, FVT1 + 0.45, -21], [5, 0.9, 1.2], 'wood'),     # the temple court's planters (low enough to mantle)
+]
+folk('lin_teahouse', 'cafe', 246, -14, 0, y=FVT1)
+folk('bao_noodles', 'house_a', 262, -14, 0, y=FVT1)
+folk('qiu_temple', 'house_c', 232, -33, 0, y=FVT1)
+folk('ning_drum', 'net_loft', 260, 30, 180, y=FVT1)
+for x in (112, 124, 136, 148, 160, 172, 184):
+    prop('lamp', x, -22.2)
+for x, z in [(166, 24), (172, 24), (178, 24)]:
+    prop('crate_stack', x, z, 0, collide=(2.8, 1.6, 1.4))   # the market stalls by the lift
+for x in (162, 182):
+    prop('lamp', x, 19)
+lv['spots'] += [[124, 0, -21], [166, 0, -21], [236, FVT1, -4], [252, FVT1, -3]]
+lv['duoSpots'] += [[146, 0, -20]]
+# M34 the Island: a fishing hamlet by the ferry stop (and a second bottle beach, in surprises.json)
+folk('nella_cafe', 'cafe', -28, 92, 0)
+folk('jonne_nets', 'net_loft', 3, 72, 0)
+folk('ole_boats', 'house_a', 30, 84, 270)
+folk('vilja_eggs', 'house_c', -10, 72, 0)
+lv['spots'] += [[-24, 0, 80], [14, 0, 80], [28, 0, 76]]
+lv['duoSpots'] += [[-6, 0, 84]]
+# the cliffs: a weather station on the plateau, two huts at the foot
+folk('arvo_weather', 'house_c', -90, -46, 0, y=CLIFF)
+folk('kerttu_herbs', 'house_d', -60, -50, 90)
+folk('henrik_ropes', 'house_b', -65, -34, 90)
+lv['spots'] += [[-84, CLIFF, -38], [-66, 0, -44]]
+# the Hill: a sled-run hut on the summit terrace and a chalet on the first
+folk('matti_sled', 'house_c', 80, -70, 0, y=HILL_T2)
+folk('anneli_chalet', 'house_b', 72, -70, 0, y=HILL_T1)
+lv['spots'] += [[80, HILL_T2, -54], [66, HILL_T1, -56]]
+# M35 the Skerries: a carpenter and a lamplighter on the chapel rock (its two boardwalks already make a loop)
+folk('gunnar_boards', 'house_a', -13, 224, 180)
+folk('tuva_lamps', 'house_d', 13, 224, 180)
+lv['spots'] += [[-12, 0, 212], [12, 0, 212]]
+# Fog Point: the baker by the gate street, the angler out by the net sheds, and a cobbled loop round the sheds
+folk('ingrid_bakes', 'house_d', -24, -284, 270)
+folk('rolf_angler', 'house_a', -70, -284, 0)
+lv['boxes'] += [RV([-92, 0.016, -322], [3, 0.05, 28], 'plaza'), RV([-22, 0.016, -322], [3, 0.05, 28], 'plaza')]
+lv['spots'] += [[-92, 0, -322], [-22, 0, -322]]
 lv['busStops'] = {k: [x, BUS_Y.get(k, 0), z, r] for k, (x, z, r) in BUS_STOPS.items()}
 lv['busLines'] = [['town', 'fogpoint'], ['island', 'skerries'], ['fell_high', 'fell']]  # which stops run to each other (the ferry runs once the Skerries are open)
 # Which way each townsperson faces (radians; 0 = +z, toward most doors' street), and the hand-off slots in front
@@ -595,6 +659,7 @@ NPC_YAW = {'maja_market': math.pi / 2, 'edvin_nets': math.pi, 'eino_fisher': mat
            'elsa_bees': math.pi / 2, 'marit_books': math.pi, 'albin_birds': math.pi,
            'tuure_lift': math.pi, 'brynja_ferry': math.pi, 'sune_nets': math.pi, 'ilse_keeper': math.pi, 'aava_chapel': math.pi, 'odd_smoke': math.pi, 'pia_school': math.pi}
 # Facing the water: the hand-off spot is behind or beside them instead (angle relative to their facing).
+NPC_YAW.update(NEW_YAW)
 HANDOFF_TURN = {'eino_fisher': math.pi, 'olli_ferry': math.pi / 2}
 def district_at(x, z):  # as sim/level.ts districtAt
     return district_rule(x, z)['id']
@@ -780,6 +845,16 @@ def spot(hid, npc):
 for hid, h in ROUTINES['haunts'].items():
     x, y, z = h['pos']
     OBS, GROUND = level_obstacles(y), ground_at(y)
+    if os.environ.get('SNAP_HAUNTS'):  # nudge a blocked haunt to the nearest clear spot (a content-authoring helper; rewrites routines.json)
+        ok = lambda a, b: walkable(a, b, 0.45) and all(math.hypot(a - n['pos'][0], b - n['pos'][2]) > 1.3 and all(math.hypot(a - sl[0], b - sl[2]) > 1.1 for sl in n['handoff']) for n in lv['npcs'])
+        if not ok(x, z):
+            cand = [(x + dx * 0.2, z + dz * 0.2) for dx in range(-40, 41) for dz in range(-40, 41)]
+            cand = [c for c in cand if ok(*c)]
+            best = min(cand, key=lambda q: math.hypot(q[0] - x, q[1] - z))
+            h['pos'] = [round(best[0], 1), y, round(best[1], 1)]
+            x, y, z = h['pos']
+            print('snapped haunt', hid, '->', h['pos'])
+            SNAPPED = True
     if not walkable(x, z, 0.45):
         near = min(((x + dx * 0.2, z + dz * 0.2) for dx in range(-25, 26) for dz in range(-25, 26) if walkable(x + dx * 0.2, z + dz * 0.2, 0.45)
                     and all(math.hypot(x + dx * 0.2 - n['pos'][0], z + dz * 0.2 - n['pos'][2]) > 1.3 for n in lv['npcs'])), key=lambda q: math.hypot(q[0] - x, q[1] - z), default=None)
@@ -811,6 +886,8 @@ for npc, stops in ROUTINES['routines'].items():
                 assert seg_clear(path[k], path[k + 1], 0.34), ('townsperson walks through something', npc, ka, kb, path[k])
             npc_routes[f'{ka}>{kb}'] = path
 print(len(npc_routes), 'townsfolk walks')
+if os.environ.get('SNAP_HAUNTS'):
+    open('src/data/routines.json', 'w').write(json.dumps(ROUTINES, indent=2, ensure_ascii=False))
 # Ducks paddle back and forth on the canal, never under a bridge, plank or jetty: (x, z, reach) with x +- reach clear.
 crossings = [(b['pos'][0], b['size'][0] / 2) for b in lv['boxes'] if not b.get('visual') and -36 < b['pos'][2] < -22 and b['size'][2] >= 10]
 crossings += [(b['pos'][0], b['size'][0] / 2) for sc in lv['shortcuts'].values() for b in sc['boxes'] if -36 < b['pos'][2] < -22 and b['size'][2] >= 10]

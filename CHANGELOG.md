@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-21 — M33–M35: the outlying districts grow
+
+Plan: `docs/plans/M33-M35-district-growth.md`.
+- **Seventeen new people**, each with a home and hand-off slots, a look, six rating lines and three stories, a five-stop routine on its own haunts, four talks and two parcel types (each with a small model built from primitives):
+  - **Chinatown** 6 → 10: Lin (tea house), Bao (noodles), Qiu (temple), Ning (dragon drums).
+  - **Island** 2 → 6: Nella (café), Jonne (net-mender), Ole (boatbuilder), Vilja (eggs); a fifth bottle beach on the east shore.
+  - **Cliffs** 2 → 5: Arvo (weather station on the plateau), Kerttu (herbs), Henrik (rope-maker).
+  - **Hill** 4 → 6: Matti (sled run), Anneli (chalet).
+  - **Skerries** 6 → 8: Gunnar (boardwalk carpenter), Tuva (lamplighter).
+  - **Fog Point** 6 → 8: Ingrid (net-shed baker), Rolf (pier angler).
+- **Chinatown is a loop:** a second flight of stairs from the terrace down to a lamp-lit back lane, joined to the gate street, so street → terrace → back lane → street is a round trip without retracing; four terrace houses and a temple court with 0.9 m planters (a mantle shortcut); market stalls by the lift stop; the tea house has its own model in the Chinatown kit.
+- A Fog Point loop (paved lanes round the net sheds) and the Skerries' two boardwalks (already a loop) carry the new people there. **Left out:** no second Skerries ferry stop, no new Blender meshes, and no new happening kinds (the Island's extra bottle beach is the only new "place"): see the plan.
+- Tools: `tools/layout.py` places the houses (fixed numbers, no rng, so no existing layout moved) and checks footprints, homes, haunts and walks; `SNAP_HAUNTS=1` nudges a blocked haunt to the nearest clear spot.
+- Tests: `tests/m33-growth.test.ts`; counts in the R2, R3, M15 and M7 tests; several tests that picked a seed's first parcel now pin a plain one or a seed that suits them, since the day's mail shifts whenever the parcel pool grows (the same fixture fixes as always).
+- *Next:* new Blender kit pieces (a pagoda, a boat shed, a chalet), a second Skerries stop, and happenings of each district's own.
+
 ## 2026-12-21 — M32: Dawn in a different district
 
 Plan: `docs/plans/M32-dawn-in-a-different-district.md`.
@@ -12,7 +28,7 @@ Plan: `docs/plans/M32-dawn-in-a-different-district.md`.
 - **No save change, no protocol change** (the plan is already sent whole to guests).
 - **Bots:** the paced bot rides the bus or ferry to and from Fog Point and the Skerries (walk to the stop, 10 s, walk from the other); `BAL_RESTORED=1` plays rounds with the routes restored.
 - Tests (`tests/m32-dawn.test.ts`): the registry (starts in their district, rings, posts who live there), a start away from yesterday's through whichever card is picked, cards' own starts, region and reach gating, determinism and the briefing agreeing with the plan, tomorrow's cards dawning apart, mail in the ring with at most a couple of errands, the Skerries post, the Festival, standing at the start, a fall returning to it. The e2e checks the day-1 briefing and plan.
-- *Next:* M33 Chinatown (a middle lane, a footbridge loop, an arcade, happenings), M34 the Island, cliffs and Hill hamlets, M35 the Skerries and Fog Point loops.
+- *Next:* M33–M35 (see above).
 
 ## 2026-12-21 — M31: Mantle and Swoop
 

@@ -143,6 +143,7 @@ export function chinaKit(assets: Assets): Map<string, THREE.Object3D> {
   out.set('house_d', building({ w: 7.3, d: 6.3, tiers: 1, h: 4, wall: 'cn_orange' }));
   out.set('net_loft', building({ w: 7.2, d: 6.2, tiers: 2, h: 7, wall: 'cn_orange', upper: 'cn_red' }));
   out.set('smokehouse', building({ w: 8.3, d: 6.3, tiers: 2, h: 7 }));
+  out.set('cafe', building({ w: 9.3, d: 6.8, tiers: 2, h: 5, wall: 'cn_orange', upper: 'cn_red' })); // M33: the tea house
   out.set('cn_gate', paifang());
   out.set('lamp', lampPost());
   const blossom = assets.town.get('tree_blossom'); // plum blossom instead of the valley's pines

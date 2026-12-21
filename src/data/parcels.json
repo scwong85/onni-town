@@ -1456,5 +1456,468 @@
   "model": "",
   "weight": 0,
   "special": "quest"
+ },
+ {
+  "id": "tea_tin",
+  "name": "A tin of loose jasmine",
+  "senders": [
+   "lin_teahouse"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "pass_road"
+ },
+ {
+  "id": "teacup_set",
+  "name": "A boxed cup set",
+  "senders": [
+   "lin_teahouse"
+  ],
+  "size": "medium",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "pass_road"
+ },
+ {
+  "id": "noodle_box",
+  "name": "A box of fresh noodles",
+  "senders": [
+   "bao_noodles"
+  ],
+  "size": "medium",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "pass_road"
+ },
+ {
+  "id": "chili_jar",
+  "name": "A jar of chili oil",
+  "senders": [
+   "bao_noodles"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "pass_road"
+ },
+ {
+  "id": "prayer_beads",
+  "name": "A string of prayer beads",
+  "senders": [
+   "qiu_temple"
+  ],
+  "size": "small",
+  "traits": [
+   "secret"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "pass_road"
+ },
+ {
+  "id": "temple_lantern",
+  "name": "A little temple lantern",
+  "senders": [
+   "qiu_temple"
+  ],
+  "size": "medium",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "pass_road"
+ },
+ {
+  "id": "drum_sticks",
+  "name": "A pair of drumsticks",
+  "senders": [
+   "ning_drum"
+  ],
+  "size": "small",
+  "traits": [
+   "urgent"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "pass_road"
+ },
+ {
+  "id": "dragon_scales",
+  "name": "A bundle of paper scales",
+  "senders": [
+   "ning_drum"
+  ],
+  "size": "medium",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "pass_road"
+ },
+ {
+  "id": "cafe_buns",
+  "name": "A box of cardamom buns",
+  "senders": [
+   "nella_cafe"
+  ],
+  "size": "medium",
+  "traits": [
+   "hot",
+   "fragile"
+  ],
+  "model": "",
+  "weight": 3
+ },
+ {
+  "id": "coffee_tin",
+  "name": "A tin of coffee",
+  "senders": [
+   "nella_cafe"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "float_buoys",
+  "name": "A string of floats",
+  "senders": [
+   "jonne_nets"
+  ],
+  "size": "medium",
+  "traits": [
+   "wet"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "rope_coil",
+  "name": "A coil of rope",
+  "senders": [
+   "ole_boats"
+  ],
+  "size": "large",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "boat_lamp",
+  "name": "A brass boat lamp",
+  "senders": [
+   "ole_boats"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "egg_carton",
+  "name": "A carton of eggs",
+  "senders": [
+   "vilja_eggs"
+  ],
+  "size": "medium",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 3
+ },
+ {
+  "id": "sea_glass_jar",
+  "name": "A jar of sea glass",
+  "senders": [
+   "vilja_eggs"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "barometer",
+  "name": "A brass barometer",
+  "senders": [
+   "arvo_weather"
+  ],
+  "size": "small",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "weather_map",
+  "name": "A rolled weather map",
+  "senders": [
+   "arvo_weather"
+  ],
+  "size": "small",
+  "traits": [
+   "urgent"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "herb_bundle",
+  "name": "A bundle of cliff herbs",
+  "senders": [
+   "kerttu_herbs"
+  ],
+  "size": "medium",
+  "traits": [
+   "alive"
+  ],
+  "model": "",
+  "weight": 3
+ },
+ {
+  "id": "tea_pouch",
+  "name": "A pouch of herbal tea",
+  "senders": [
+   "kerttu_herbs"
+  ],
+  "size": "small",
+  "traits": [
+   "secret"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "rope_hank",
+  "name": "A hank of strong rope",
+  "senders": [
+   "henrik_ropes"
+  ],
+  "size": "large",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 3
+ },
+ {
+  "id": "climbing_hooks",
+  "name": "A tin of iron hooks",
+  "senders": [
+   "henrik_ropes"
+  ],
+  "size": "medium",
+  "traits": [
+   "heavy",
+   "urgent"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "sled_wax",
+  "name": "A tin of sled wax",
+  "senders": [
+   "matti_sled"
+  ],
+  "size": "small",
+  "traits": [
+   "cold"
+  ],
+  "model": "",
+  "weight": 3
+ },
+ {
+  "id": "racing_flags",
+  "name": "A bundle of racing flags",
+  "senders": [
+   "matti_sled"
+  ],
+  "size": "medium",
+  "traits": [
+   "urgent"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "cocoa_tin",
+  "name": "A tin of cocoa",
+  "senders": [
+   "anneli_chalet"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3
+ },
+ {
+  "id": "wool_scarves",
+  "name": "A bundle of wool scarves",
+  "senders": [
+   "anneli_chalet"
+  ],
+  "size": "medium",
+  "traits": [
+   "cold"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "nail_barrel",
+  "name": "A barrel of nails",
+  "senders": [
+   "gunnar_boards"
+  ],
+  "size": "large",
+  "traits": [
+   "heavy"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "tar_pot",
+  "name": "A pot of tar",
+  "senders": [
+   "gunnar_boards"
+  ],
+  "size": "medium",
+  "traits": [
+   "wet"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "lamp_glass",
+  "name": "A box of lamp glass",
+  "senders": [
+   "tuva_lamps"
+  ],
+  "size": "medium",
+  "traits": [
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "ferry_line"
+ },
+ {
+  "id": "rye_loaves",
+  "name": "A basket of rye loaves",
+  "senders": [
+   "ingrid_bakes"
+  ],
+  "size": "medium",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 3,
+  "requires": "coast_road"
+ },
+ {
+  "id": "sweet_buns",
+  "name": "A tray of sweet buns",
+  "senders": [
+   "ingrid_bakes"
+  ],
+  "size": "medium",
+  "traits": [
+   "hot",
+   "fragile"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "coast_road"
+ },
+ {
+  "id": "fishing_line",
+  "name": "A spool of fishing line",
+  "senders": [
+   "rolf_angler"
+  ],
+  "size": "small",
+  "traits": [
+   "cold"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "coast_road"
+ },
+ {
+  "id": "bait_bucket",
+  "name": "A bucket of bait",
+  "senders": [
+   "rolf_angler"
+  ],
+  "size": "medium",
+  "traits": [
+   "alive",
+   "cold"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "coast_road"
+ },
+ {
+  "id": "knotted_net",
+  "name": "A bundle of mended net",
+  "senders": [
+   "jonne_nets"
+  ],
+  "size": "large",
+  "traits": [
+   "wet",
+   "heavy"
+  ],
+  "model": "",
+  "weight": 2
+ },
+ {
+  "id": "oil_can",
+  "name": "A can of lamp oil",
+  "senders": [
+   "tuva_lamps"
+  ],
+  "size": "small",
+  "traits": [
+   "hot"
+  ],
+  "model": "",
+  "weight": 2,
+  "requires": "ferry_line"
  }
 ]

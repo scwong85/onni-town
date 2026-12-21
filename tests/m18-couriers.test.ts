@@ -49,7 +49,7 @@ const stand = (w: World, x: number, y: number, z: number) => { teleportPlayer(w,
 /** Put a parcel straight into the courier's hands. */
 const hand = (w: World, uid: number) => { const q = w.state.parcels.find((x) => x.uid === uid)!; q.holder = 0; q.withSender = false; return q; };
 /** A parcel of the day whose recipient has open ground in front of their door, and no tricky traits. */
-const plainParcel = (w: World) => w.state.parcels.find((q) => !q.delivered && getParcelDef(q.defId).size !== 'duo' && !getParcelDef(q.defId).traits.some((t) => ['secret', 'alive', 'heavy'].includes(t)))!;
+const plainParcel = (w: World) => w.state.parcels.find((q) => !q.delivered && getParcelDef(q.defId).size !== 'duo' && !getParcelDef(q.defId).traits.some((t) => ['secret', 'alive', 'heavy', 'hot', 'cold'].includes(t)))!;
 
 describe('M18: the couriers', () => {
   it('five couriers, all open: each has a signature, about ten Stamps of their own, a look, an animation and a challenge parcel', () => {

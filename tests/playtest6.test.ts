@@ -55,7 +55,7 @@ describe('play test after M19a', () => {
     plan.surprises = { happenings: [] };
     const w = await createWorld(daySeed(run), 1, { plan, dayLength: ROUND.dayLength });
     setCourier(w, 0, { courier: 'wilma', stamps: [], skills: [], gear: [] });
-    const q = w.state.parcels.find((x) => !x.delivered && getParcelDef(x.defId).size !== 'duo' && !getParcelDef(x.defId).traits.some((t) => ['secret', 'alive', 'heavy'].includes(t)))!;
+    const q = w.state.parcels.find((x) => !x.delivered && getParcelDef(x.defId).size !== 'duo' && !getParcelDef(x.defId).traits.some((t) => ['secret', 'alive', 'heavy', 'hot', 'cold'].includes(t)))!;
     q.holder = 0; q.withSender = false;
     tickAs(w, 0, { buttons: Button.SEND }); tickAs(w, 0);
     expect(q.holder).toBeNull();

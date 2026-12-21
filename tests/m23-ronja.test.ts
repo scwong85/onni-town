@@ -23,7 +23,7 @@ const RUSH5 = [...RUSH, 'encore', 'gold_standard'];
 const RUSH7 = [...RUSH5, 'second_wind', 'rush_slot'];
 
 async function ronjaWorld(stamps: string[]): Promise<World> {
-  const run = { ...newRun(12, { slots: true }, 'ronja'), day: 3, dawnPick: undefined };
+  const run = { ...newRun(15, { slots: true }, 'ronja'), day: 3, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
   delete plan.schedule;
   plan.surprises = { happenings: [] };
@@ -45,7 +45,7 @@ const light = (id: string) => { const d = getParcelDef(id); return d.size === 's
 const parcels = (w: World, n: number, condition = 1) => {
   const def = parcelDefs.find((d) => light(d.id))!.id;
   const seen = new Set<string>();
-  const out = w.state.parcels.filter((q) => !q.delivered && getParcelDef(q.defId).size !== 'duo' && !seen.has(q.recipientId) && seen.add(q.recipientId)).slice(0, n);
+  const out = w.state.parcels.filter((q) => !q.delivered && getParcelDef(q.defId).size !== 'duo' && q.recipientId !== 'halla_post' && !seen.has(q.recipientId) && seen.add(q.recipientId)).slice(0, n);
   for (const q of out) { q.defId = def; q.withSender = false; q.condition = condition; q.temperature = 0.5; delete w.state.plan.parcels[q.uid]!.due; }
   return out;
 };

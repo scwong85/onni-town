@@ -253,8 +253,8 @@ describe('M11 conversations', () => {
   });
 
   it('a parcel is handed over in person while the sender is home, and left on the counter when they are out', async () => {
-    const plan = planDay({ seed: 6, players: 1 });
-    const w = await createWorld(6, 1, { plan, dayLength: DAY });
+    const plan = planDay({ seed: 10, players: 1 }) // M33: a seed whose first parcel waits on a hand-off slot within hand-over reach of its sender;
+    const w = await createWorld(10, 1, { plan, dayLength: DAY });
     const parcel = w.state.parcels.find((q) => q.withSender)!;
     expect(parcel).toBeDefined();
     const sender = plan.parcels[parcel.uid]!.senderId!;

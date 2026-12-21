@@ -2812,6 +2812,841 @@
    "lines": [
     "Everything comes up here last: mail, news, the good tea. We take it as a compliment. Mostly."
    ]
+  },
+  {
+   "id": "lin_pots",
+   "npc": "lin_teahouse",
+   "lines": [
+    "The pots stay warm all day. Warm, never boiling. Tea hates being hurried and so do I."
+   ],
+   "when": {
+    "doing": [
+     "warming the pots"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Can I try some?",
+     "reply": "Sit. Sip. Don't talk for one minute. It is the best part of the recipe.",
+     "good": true
+    },
+    {
+     "text": "How do you keep it warm?",
+     "reply": "Charcoal, patience, and a very old blanket."
+    }
+   ]
+  },
+  {
+   "id": "lin_step",
+   "npc": "lin_teahouse",
+   "lines": [
+    "Somebody tracks snow onto this step every morning. I am almost sure it is the same goose."
+   ],
+   "when": {
+    "doing": [
+     "sweeping the tea-house step"
+    ]
+   }
+  },
+  {
+   "id": "lin_any",
+   "npc": "lin_teahouse",
+   "lines": [
+    "Jun says the lift goes up and down. I say the tea is the only thing here that goes up and down and gets better each time."
+   ]
+  },
+  {
+   "id": "bao_broth",
+   "npc": "bao_noodles",
+   "lines": [
+    "The broth wants one more hour. It always wants one more hour. It is a very demanding broth."
+   ],
+   "when": {
+    "doing": [
+     "simmering broth"
+    ]
+   },
+   "choices": [
+    {
+     "text": "What's in it?",
+     "reply": "Bones, ginger, patience, and one secret. The secret is more patience.",
+     "good": true
+    },
+    {
+     "text": "Smells amazing.",
+     "reply": "It does. It is also hot. Do not stick your face in it. People try."
+    }
+   ]
+  },
+  {
+   "id": "bao_pull",
+   "npc": "bao_noodles",
+   "lines": [
+    "Watch the wrists, not the dough. The dough knows what to do. The wrists are the problem."
+   ],
+   "when": {
+    "doing": [
+     "pulling noodles"
+    ]
+   }
+  },
+  {
+   "id": "bao_any",
+   "npc": "bao_noodles",
+   "lines": [
+    "Everybody here eats on the move. Lantern, lift, noodle: it is a fast valley. We just look slow."
+   ]
+  },
+  {
+   "id": "qiu_sweep",
+   "npc": "qiu_temple",
+   "lines": [
+    "I sweep the court every morning. By evening it needs sweeping again. This is not a problem; this is the point."
+   ],
+   "when": {
+    "doing": [
+     "sweeping the court"
+    ]
+   },
+   "choices": [
+    {
+     "text": "That sounds tiring.",
+     "reply": "Only if you wait for the end. There is no end. Lovely, isn't it?",
+     "good": true
+    },
+    {
+     "text": "Can I help?",
+     "reply": "Take the other broom. Nobody has touched it since spring."
+    }
+   ]
+  },
+  {
+   "id": "qiu_still",
+   "npc": "qiu_temple",
+   "lines": [
+    "Shhh. The koi are listening, too. Sit one minute. See what you hear."
+   ],
+   "when": {
+    "doing": [
+     "sitting very still"
+    ]
+   }
+  },
+  {
+   "id": "qiu_any",
+   "npc": "qiu_temple",
+   "lines": [
+    "People climb the planters when they think I'm not looking. I am always looking. It is the only thing I do well."
+   ]
+  },
+  {
+   "id": "ning_skins",
+   "npc": "ning_drum",
+   "lines": [
+    "A drum is a pot with a mood. Keep the mood tight and the pot happy."
+   ],
+   "when": {
+    "doing": [
+     "stretching drumskins"
+    ]
+   },
+   "choices": [
+    {
+     "text": "What does it sound like?",
+     "reply": "Thunder, with manners.",
+     "good": true
+    },
+    {
+     "text": "Is the dragon real?",
+     "reply": "Real enough to be late for rehearsal. Twice."
+    }
+   ]
+  },
+  {
+   "id": "ning_tune",
+   "npc": "ning_drum",
+   "lines": [
+    "Boom, boom, tap. No. Boom, boom, TAP. There. Now the goat will stop complaining."
+   ],
+   "when": {
+    "doing": [
+     "tuning the drums"
+    ]
+   }
+  },
+  {
+   "id": "ning_any",
+   "npc": "ning_drum",
+   "lines": [
+    "Rehearsal is whenever the dragon is ready. The dragon is never ready. So it is always rehearsal."
+   ]
+  },
+  {
+   "id": "nella_coffee",
+   "npc": "nella_cafe",
+   "lines": [
+    "Two sugars for Olli, none for Sanni, and a secret for everyone else. It is a small island; I keep the orders in my head."
+   ],
+   "when": {
+    "doing": [
+     "pouring coffee"
+    ]
+   },
+   "choices": [
+    {
+     "text": "What's the secret?",
+     "reply": "A pinch of salt. It is the sea's contribution.",
+     "good": true
+    },
+    {
+     "text": "I'm fine, thanks.",
+     "reply": "Of course. But if the wind drops, come back."
+    }
+   ]
+  },
+  {
+   "id": "nella_wipe",
+   "npc": "nella_cafe",
+   "lines": [
+    "Salt dries white on the tables. I wipe it; it comes back. We have an understanding."
+   ],
+   "when": {
+    "doing": [
+     "wiping the café tables"
+    ]
+   }
+  },
+  {
+   "id": "nella_any",
+   "npc": "nella_cafe",
+   "lines": [
+    "Everybody goes past our door: ferry, boat, bottle. I only wait and pour."
+   ]
+  },
+  {
+   "id": "jonne_net",
+   "npc": "jonne_nets",
+   "lines": [
+    "A net is one hole, tied many times. The trick is to tie around it."
+   ],
+   "when": {
+    "doing": [
+     "mending a net"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Does it ever stop?",
+     "reply": "The mending? No. The sea has more patience than I do.",
+     "good": true
+    },
+    {
+     "text": "Can I try?",
+     "reply": "Go on. Your first knot will be wrong. Your second will be wrong more slowly."
+    }
+   ]
+  },
+  {
+   "id": "jonne_tide",
+   "npc": "jonne_nets",
+   "lines": [
+    "Tide's out. The rocks have their hats off. We are about to be very quiet."
+   ],
+   "when": {
+    "doing": [
+     "checking the tide"
+    ]
+   }
+  },
+  {
+   "id": "jonne_any",
+   "npc": "jonne_nets",
+   "lines": [
+    "Ole builds boats for the island. I mend what the boats bring home. Between us, we keep everything floating."
+   ]
+  },
+  {
+   "id": "ole_plank",
+   "npc": "ole_boats",
+   "lines": [
+    "Pine for the planks, oak for the ribs, patience for the rest."
+   ],
+   "when": {
+    "doing": [
+     "planing a plank"
+    ]
+   },
+   "choices": [
+    {
+     "text": "How long does a boat take?",
+     "reply": "A winter. Or two, if I like it.",
+     "good": true
+    },
+    {
+     "text": "Can I paint it?",
+     "reply": "Not yet. It has opinions about blue."
+    }
+   ]
+  },
+  {
+   "id": "ole_slip",
+   "npc": "ole_boats",
+   "lines": [
+    "Tar smell. Best smell in the world. Do not tell the baker."
+   ],
+   "when": {
+    "doing": [
+     "tarring a hull"
+    ]
+   }
+  },
+  {
+   "id": "ole_any",
+   "npc": "ole_boats",
+   "lines": [
+    "A boat is a lot of small decisions that float. A parcel is the same, only it is landlocked."
+   ]
+  },
+  {
+   "id": "vilja_hens",
+   "npc": "vilja_eggs",
+   "lines": [
+    "Eleven hens, eleven opinions. They each lay on a different schedule. It is like running a post office with feathers."
+   ],
+   "when": {
+    "doing": [
+     "counting eggs",
+     "feeding the hens"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Do they all have names?",
+     "reply": "Of course. Margaret is the rude one. Do not get between her and a worm.",
+     "good": true
+    },
+    {
+     "text": "Can I hold one?",
+     "reply": "Gently. Both hands. Like a very small bowl of soup."
+    }
+   ]
+  },
+  {
+   "id": "vilja_glass",
+   "npc": "vilja_eggs",
+   "lines": [
+    "Sea glass: green and white, and sometimes blue. Blue is a fortnight's luck."
+   ],
+   "when": {
+    "doing": [
+     "collecting sea glass"
+    ]
+   }
+  },
+  {
+   "id": "vilja_any",
+   "npc": "vilja_eggs",
+   "lines": [
+    "Eggs are the only parcel that can hatch. I tell couriers this and half of them run faster."
+   ]
+  },
+  {
+   "id": "arvo_log",
+   "npc": "arvo_weather",
+   "lines": [
+    "Wind, north-west, eight metres a second. Cloud, one-tenth. Mood, unconvinced."
+   ],
+   "when": {
+    "doing": [
+     "logging the weather"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Will it rain?",
+     "reply": "Unlikely. But the gulls disagree.",
+     "good": true
+    },
+    {
+     "text": "How do you know?",
+     "reply": "The same way you know when a parcel is heavy: you feel it first and check second."
+    }
+   ]
+  },
+  {
+   "id": "arvo_vane",
+   "npc": "arvo_weather",
+   "lines": [
+    "The vane points at the wind. The wind is not impressed."
+   ],
+   "when": {
+    "doing": [
+     "reading the wind vane"
+    ]
+   }
+  },
+  {
+   "id": "arvo_any",
+   "npc": "arvo_weather",
+   "lines": [
+    "People think the keeper's job is the lighthouse. Mine is what happens before the light is needed."
+   ]
+  },
+  {
+   "id": "kerttu_sort",
+   "npc": "kerttu_herbs",
+   "lines": [
+    "Chamomile for sleep, yarrow for scrapes, mint for tempers. Everything has a job."
+   ],
+   "when": {
+    "doing": [
+     "sorting herbs"
+    ]
+   },
+   "choices": [
+    {
+     "text": "What do you use for a bad day?",
+     "reply": "Thyme. And a long walk.",
+     "good": true
+    },
+    {
+     "text": "Is that poisonous?",
+     "reply": "Only to people who ask that question twice."
+    }
+   ]
+  },
+  {
+   "id": "kerttu_pick",
+   "npc": "kerttu_herbs",
+   "lines": [
+    "Pick the top third and leave the rest. The plant will thank you. Quietly. In the spring."
+   ],
+   "when": {
+    "doing": [
+     "picking herbs"
+    ]
+   }
+  },
+  {
+   "id": "kerttu_any",
+   "npc": "kerttu_herbs",
+   "lines": [
+    "The cliffs keep everything small and stubborn. I like that in a plant. Or a person."
+   ]
+  },
+  {
+   "id": "henrik_twist",
+   "npc": "henrik_ropes",
+   "lines": [
+    "Left over right, right over left. Hands do it; the head only complains."
+   ],
+   "when": {
+    "doing": [
+     "twisting rope"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Do you climb the cliffs?",
+     "reply": "Once. Never again. The rope came home without me, twice.",
+     "good": true
+    },
+    {
+     "text": "Can I pull on it?",
+     "reply": "Go on. If it breaks, I will be very embarrassed. It will not."
+    }
+   ]
+  },
+  {
+   "id": "henrik_walk",
+   "npc": "henrik_ropes",
+   "lines": [
+    "Forty metres, laid straight. A rope walk is a long conversation with the wind."
+   ],
+   "when": {
+    "doing": [
+     "walking the rope out"
+    ]
+   }
+  },
+  {
+   "id": "henrik_any",
+   "npc": "henrik_ropes",
+   "lines": [
+    "A courier and a rope-maker keep the same promise: it will not let go. Not on purpose."
+   ]
+  },
+  {
+   "id": "matti_sleds",
+   "npc": "matti_sled",
+   "lines": [
+    "Forty-one sleds, three flags, one rule: go. That is the whole safety briefing."
+   ],
+   "when": {
+    "doing": [
+     "counting sleds",
+     "racking the sleds"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Is it dangerous?",
+     "reply": "Only the first time. And the second. The third time you are a legend.",
+     "good": true
+    },
+    {
+     "text": "Can I sit in one?",
+     "reply": "Hold on tight and steer with your elbows. That is all there is."
+    }
+   ]
+  },
+  {
+   "id": "matti_wax",
+   "npc": "matti_sled",
+   "lines": [
+    "Wax in lines, never circles. The sled knows the difference. So does the hill."
+   ],
+   "when": {
+    "doing": [
+     "waxing the runners"
+    ]
+   }
+  },
+  {
+   "id": "matti_any",
+   "npc": "matti_sled",
+   "lines": [
+    "The best part of a run is the second before you push off. After that it is just physics."
+   ]
+  },
+  {
+   "id": "anneli_fire",
+   "npc": "anneli_chalet",
+   "lines": [
+    "The fire is lit by seven; the skiers are cold by eight. I have never been wrong about this."
+   ],
+   "when": {
+    "doing": [
+     "laying the fire"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Smells lovely.",
+     "reply": "Birch and cinnamon. In that order.",
+     "good": true
+    },
+    {
+     "text": "Do you ski?",
+     "reply": "Once a year, on purpose. The rest of the time, accidentally."
+    }
+   ]
+  },
+  {
+   "id": "anneli_rugs",
+   "npc": "anneli_chalet",
+   "lines": [
+    "Snow gets everywhere. Under the rugs, in the shoes, once in the soup."
+   ],
+   "when": {
+    "doing": [
+     "shaking out the rugs"
+    ]
+   }
+  },
+  {
+   "id": "anneli_any",
+   "npc": "anneli_chalet",
+   "lines": [
+    "The Hill is the quietest place in town until the first sled goes by. Then it is the loudest."
+   ]
+  },
+  {
+   "id": "gunnar_saw",
+   "npc": "gunnar_boards",
+   "lines": [
+    "Salt eats everything. Boards, nails, tempers. I keep up with the first two."
+   ],
+   "when": {
+    "doing": [
+     "sawing planks"
+    ]
+   },
+   "choices": [
+    {
+     "text": "How do you do it all?",
+     "reply": "Thumb apart, nail slant, never look down.",
+     "good": true
+    },
+    {
+     "text": "Is it safe?",
+     "reply": "Safe as the sea allows. It allows a lot."
+    }
+   ]
+  },
+  {
+   "id": "gunnar_walk",
+   "npc": "gunnar_boards",
+   "lines": [
+    "Mind the third board. Not the second. The third. It has a story."
+   ],
+   "when": {
+    "doing": [
+     "mending the boardwalk"
+    ]
+   }
+  },
+  {
+   "id": "gunnar_any",
+   "npc": "gunnar_boards",
+   "lines": [
+    "Everyone walks on the boardwalk and nobody thinks of it. Which is the right way to build one."
+   ]
+  },
+  {
+   "id": "tuva_wick",
+   "npc": "tuva_lamps",
+   "lines": [
+    "A wick wants to be short and bright. So do I. Neither of us gets it."
+   ],
+   "when": {
+    "doing": [
+     "trimming wicks"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Do you light them all?",
+     "reply": "Every one. Every night. They only get lonely when I miss one.",
+     "good": true
+    },
+    {
+     "text": "Is it hard?",
+     "reply": "The ladder is. The lamps are easy."
+    }
+   ]
+  },
+  {
+   "id": "tuva_glass",
+   "npc": "tuva_lamps",
+   "lines": [
+    "Salt on the glass makes the light shy. I clean it. The light comes out."
+   ],
+   "when": {
+    "doing": [
+     "polishing lamp glass"
+    ]
+   }
+  },
+  {
+   "id": "tuva_any",
+   "npc": "tuva_lamps",
+   "lines": [
+    "Ilse keeps the big lamp, I keep the small ones. Between us, nobody is ever in the dark."
+   ]
+  },
+  {
+   "id": "ingrid_dough",
+   "npc": "ingrid_bakes",
+   "lines": [
+    "Fog slows the rise. Bread, like the rest of us, takes its time here."
+   ],
+   "when": {
+    "doing": [
+     "kneading dough"
+    ]
+   },
+   "choices": [
+    {
+     "text": "What are you making?",
+     "reply": "Rye, mostly. A little cardamom if you are nice.",
+     "good": true
+    },
+    {
+     "text": "Smells good.",
+     "reply": "That is the whole business, dear. Smell first, bread second."
+    }
+   ]
+  },
+  {
+   "id": "ingrid_oven",
+   "npc": "ingrid_bakes",
+   "lines": [
+    "Hot oven, cool head. The smell does the advertising."
+   ],
+   "when": {
+    "doing": [
+     "tending the oven"
+    ]
+   }
+  },
+  {
+   "id": "ingrid_any",
+   "npc": "ingrid_bakes",
+   "lines": [
+    "In the fog you follow your nose. Mine says bread. Yours says something else, I expect."
+   ]
+  },
+  {
+   "id": "rolf_hooks",
+   "npc": "rolf_angler",
+   "lines": [
+    "Bait the hook, cast, wait. Mostly wait. The waiting is the fishing."
+   ],
+   "when": {
+    "doing": [
+     "baiting hooks"
+    ]
+   },
+   "choices": [
+    {
+     "text": "Catch anything?",
+     "reply": "Not today. Yesterday I caught a boot. It did not fit.",
+     "good": true
+    },
+    {
+     "text": "Is it peaceful?",
+     "reply": "The fish think so. The gulls disagree."
+    }
+   ]
+  },
+  {
+   "id": "rolf_pier",
+   "npc": "rolf_angler",
+   "lines": [
+    "The pier hums in the fog. You can hear boats before you see them. Like old friends."
+   ],
+   "when": {
+    "doing": [
+     "fishing off the pier"
+    ]
+   }
+  },
+  {
+   "id": "rolf_any",
+   "npc": "rolf_angler",
+   "lines": [
+    "Edvin mends the nets, Maja sells the fish, I only keep them honest. Nobody is surprised how little I bring in."
+   ]
+  },
+  {
+   "id": "lin_more",
+   "npc": "lin_teahouse",
+   "lines": [
+    "Ten kinds of tea, one chipped lid. Nobody has ever asked me to fix the lid."
+   ]
+  },
+  {
+   "id": "bao_more",
+   "npc": "bao_noodles",
+   "lines": [
+    "My grandmother's ladle is older than the lift. Both still work. Both have opinions."
+   ]
+  },
+  {
+   "id": "qiu_more",
+   "npc": "qiu_temple",
+   "lines": [
+    "The bell was cast the year the valley froze twice. It rings a little lower in winter. We all do."
+   ]
+  },
+  {
+   "id": "ning_more",
+   "npc": "ning_drum",
+   "lines": [
+    "A dragon needs eight dancers and one very patient drummer. I am the patient one. Mostly."
+   ]
+  },
+  {
+   "id": "nella_more",
+   "npc": "nella_cafe",
+   "lines": [
+    "The ferry bell means coffee. I ring back with the café bell. Olli finds this hilarious."
+   ]
+  },
+  {
+   "id": "jonne_more",
+   "npc": "jonne_nets",
+   "lines": [
+    "Salt is the net's worst enemy and its oldest friend."
+   ]
+  },
+  {
+   "id": "ole_more",
+   "npc": "ole_boats",
+   "lines": [
+    "There is a boat in the shed that has never touched water. It is waiting for the right name."
+   ]
+  },
+  {
+   "id": "vilja_more",
+   "npc": "vilja_eggs",
+   "lines": [
+    "The hens like it when it rains. The rooster does not. He says it ruins the effect."
+   ]
+  },
+  {
+   "id": "arvo_more",
+   "npc": "arvo_weather",
+   "lines": [
+    "The cliffs make their own weather. I only write it down."
+   ]
+  },
+  {
+   "id": "kerttu_more",
+   "npc": "kerttu_herbs",
+   "lines": [
+    "Everything I pick grows back, as long as I ask nicely and take a little."
+   ]
+  },
+  {
+   "id": "henrik_more",
+   "npc": "henrik_ropes",
+   "lines": [
+    "A good rope is a promise you can pull on."
+   ]
+  },
+  {
+   "id": "matti_more",
+   "npc": "matti_sled",
+   "lines": [
+    "The first snow of the year always comes at night. In the morning, everyone is eight years old again."
+   ]
+  },
+  {
+   "id": "anneli_more",
+   "npc": "anneli_chalet",
+   "lines": [
+    "There is a sled outside the door that nobody owns. I think it is the chalet's."
+   ]
+  },
+  {
+   "id": "gunnar_more",
+   "npc": "gunnar_boards",
+   "lines": [
+    "When the tide is out you can see the old boardwalk's stumps. I stand on them. Wobble, wobble."
+   ]
+  },
+  {
+   "id": "tuva_more",
+   "npc": "tuva_lamps",
+   "lines": [
+    "Seventeen lamps, forty-one steps, one ladder. I could do it in my sleep. Once, I did."
+   ]
+  },
+  {
+   "id": "ingrid_more",
+   "npc": "ingrid_bakes",
+   "lines": [
+    "Salt, flour, patience, fog. The recipe has barely changed."
+   ]
+  },
+  {
+   "id": "rolf_more",
+   "npc": "rolf_angler",
+   "lines": [
+    "I once caught a seagull. It was not pleased. It was very, very loud."
+   ]
   }
  ],
  "gossip": [

@@ -32,3 +32,11 @@ Each person gets: a home with hand-off slots, a look, six rating lines and three
 - Each district meets its people target; `tests/m33-growth.test.ts` checks the counts, that every new person has a routine, a talk and a parcel, that every home and haunt is walkable, and that the Chinatown loop exists.
 - Full Vitest and e2e green; bots (town only and routes restored) stay within M32's numbers.
 - HELP, DESIGN, CHANGELOG updated; deploy after the user's PR.
+
+## As built (2026-12-21)
+
+- Chinatown: the loop (second stairs at z −24, back lane at z −24, link at x 103), four terrace houses, temple court planters, market stalls. The footbridge and a dedicated arcade building were left out (no new meshes).
+- Island: the four people on the existing south row; the café sits at (−28, 92), clear of the lookout gust at (−22, 74).
+- Cliffs, Hill: placed on existing plateaus and terraces; Matti's hut is on the Hill's second terrace.
+- **Skerries:** no second ferry stop (the bus and ferry model, the HUD and the bots all assume one pair of stops); the chain's two boardwalks already form a loop. **Fog Point:** paved lanes round the sheds; no pier happening (the happening kinds are global).
+- Happenings of each district's own are a follow-up, together with new meshes.

@@ -491,3 +491,4 @@ The biggest risk is networked physics (two-person carry and throws), so it is bu
 - Work one milestone per session: ask for a plan first, review it, then implement.
 - Test multiplayer locally with two browser windows plus Chrome DevTools network throttling before testing across networks.
 - Keep a `CHANGELOG.md` so each session starts by reading what changed last time.
+34. **M33–M35 — Growing the outlying districts.** Seventeen new people so every start district can carry a day: Chinatown 6 → 10 (a terrace lane, a second flight of stairs and a back lane that make the valley a loop, a temple court with mantle-height planters, market stalls by the lift), Island 2 → 6, cliffs 2 → 5, Hill 4 → 6, Skerries 6 → 8, Fog Point 6 → 8. Each has a home, look, rating lines, stories, a routine, talks and two parcel types (with models). Reuses the existing building kit (no new Blender work). Plan: `docs/plans/M33-M35-district-growth.md`.
