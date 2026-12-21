@@ -83,7 +83,7 @@ export interface PlayerSave {
 export interface RoundLogEntry {
   /** When it ended (ISO date and time). */
   at: string;
-  courier: string; ascension: number; relaxed: boolean; seed: number;
+  courier: string; ascension: number; /** Relaxed mode (no Goodwill) before M30; always false since. */ relaxed: boolean; seed: number;
   ended: string; score: number;
   days: DaySummary[];
   /** The book at the end. */

@@ -11,7 +11,7 @@ beforeAll(async () => { await initPhysics(); });
 
 describe('play test after A7: menus pause the day', () => {
   it('solo: with a menu open (AWAY) the clock stops; closing it starts it again', async () => {
-    const run = newRun(5, { goodwill: true, slots: true }, 'ronja');
+    const run = newRun(5, { slots: true }, 'ronja');
     const w = await createWorld(daySeed(run), 1, { plan: planDay(roundPlanOptions(run)), dayLength: ROUND.dayLength });
     for (let i = 0; i < TICK_RATE; i++) tickAs(w, 0);
     const tick = w.state.tick;

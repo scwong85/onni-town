@@ -25,7 +25,7 @@ it('turf: each marked card by courier', async () => {
     for (const courier of COURIERS) {
       let ratio = 0, met = 0;
       for (let i = 0; i < SEEDS; i++) {
-        const run = { ...newRun(2000 + i * 7919, { goodwill: true, slots: true }, courier), day: 2, card: card.id };
+        const run = { ...newRun(2000 + i * 7919, { slots: true }, courier), day: 2, card: card.id };
         delete run.dawnPick;
         const w = await roundWorld(run);
         new PacedBot(w, SKILLS.typical, rarityRanking, i * 31 + 2).play();

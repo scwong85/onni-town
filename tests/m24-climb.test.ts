@@ -8,10 +8,10 @@ import { cosmeticDefs, milestonesOf } from '../src/sim/content';
 import { masterTitle, milestones, milestonesBetween, nextMilestone, sealTier } from '../src/sim/milestones';
 import { courierDefs, newRun, postStampsFor, postStampsSplit, type DaySummary, type RunState } from '../src/sim/round';
 
-const day = (o: Partial<DaySummary> = {}): DaySummary => ({ day: 1, card: 'sunny_rounds', warmth: 60, target: 50, met: true, goodwill: 1, coins: 20, broken: 0, leftover: 0, ...o });
+const day = (o: Partial<DaySummary> = {}): DaySummary => ({ day: 1, card: 'sunny_rounds', warmth: 65, target: 50, met: true, coins: 20, broken: 0, leftover: 0, ...o });
 /** A finished round: five days, a book, at a level. */
 const finished = (o: Partial<RunState> = {}, days: Partial<DaySummary>[] = [{}, {}, {}, {}, {}]): RunState => ({
-  ...newRun(7, { goodwill: true, slots: true }, 'bruno'),
+  ...newRun(7, { slots: true }, 'bruno'),
   day: 6, ended: 'won', score: 200, delivered: 30, coins: 40, stamps: ['tailwind', 'good_boy+'],
   history: days.map((d, i) => day({ day: i + 1, ...d })), ...o,
 });
@@ -25,7 +25,7 @@ describe('M24: post stamps grow with the level', () => {
     const won = finished({ ascension: 9 });
     expect(postStampsSplit(won)).toEqual({ score: Math.round(won.score * 1.45 / 10), win: 28 });
     expect(postStampsFor(won)).toBe(postStampsSplit(won).score + 28);
-    expect(postStampsSplit(finished({ ended: 'holiday', ascension: 9 })).win).toBe(0);
+    expect(postStampsSplit(finished({ ended: 'lost', ascension: 9 })).win).toBe(0);
   });
 });
 
@@ -109,7 +109,7 @@ describe('M24: Stamp seals and badges in the save (v14)', () => {
     const c = finishRound(b.save, finished({ ascension: 7, stamps: ['tailwind'] }));
     expect(c.save.meta.stampSeals.tailwind).toBe(7);
     expect(c.reward.seals).toEqual([]); // 7 is still silver
-    const d = finishRound(c.save, finished({ ascension: 9, stamps: ['tailwind', 'flock'], ended: 'holiday' }));
+    const d = finishRound(c.save, finished({ ascension: 9, stamps: ['tailwind', 'flock'], ended: 'lost' }));
     expect(d.save.meta.stampSeals).toEqual(c.save.meta.stampSeals);
     expect(sealTier(0).id).toBe('plain');
     expect(sealTier(10).id).toBe('gold');
@@ -126,7 +126,7 @@ describe('M24: Stamp seals and badges in the save (v14)', () => {
     const log = [
       { at: 'x', courier: 'kai', ascension: 4, relaxed: false, seed: 1, ended: 'won', score: 100, days: [], stamps: ['tailwind', 'flock+'] },
       { at: 'y', courier: 'kai', ascension: 8, relaxed: false, seed: 2, ended: 'won', score: 100, days: [], stamps: ['flock'] },
-      { at: 'z', courier: 'kai', ascension: 12, relaxed: false, seed: 3, ended: 'holiday', score: 10, days: [], stamps: ['tailwind'] },
+      { at: 'z', courier: 'kai', ascension: 12, relaxed: false, seed: 3, ended: 'lost', score: 10, days: [], stamps: ['tailwind'] },
     ];
     const v13 = { ...freshSave(), version: 13, meta: { postStamps: 3, stampsUnlocked: [], couriers: {}, combos: [], roundLog: log }, album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [] } };
     const m = migrate(JSON.parse(JSON.stringify(v13)));

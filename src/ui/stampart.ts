@@ -4,6 +4,7 @@
  * Keepsake and skill Stamps). The picture is a glyph from `src/assets/stamps/glyphs.svg`, named by the Stamp's
  * `art` in stamps.json; a Stamp without one yet shows its tag's glyph. UI only.
  */
+import { stampWords } from './words';
 import spriteText from '../assets/stamps/glyphs.svg?raw';
 import { courierTheme } from '../sim/round';
 import { comboDefs, styleDefs, getStampDef, pageCost, styleCount, styleOf, subclassOf, SUBCLASS_RANKS, synergyDefs, type StyleDef, type ComboDef, type StampDef, type SynergyDef } from '../sim/stamps';
@@ -177,7 +178,7 @@ export const allSeals = (): (SynergyDef | ComboDef)[] => [...synergyDefs, ...com
 /** M22: a Stamp's style, as a small coloured tag (empty for Stamps without one). */
 export function styleTag(id: string): string {
   const st = styleOf(id);
-  return st ? `<span class="style-tag" style="--style:${st.color}" title="${st.blurb}">${st.name}</span>` : '';
+  return st ? `<span class="style-tag" style="--style:${st.color}" title="${stampWords(st.blurb)}">${st.name}</span>` : '';
 }
 
 /**
@@ -192,7 +193,7 @@ export function styleNote(id: string, owned: readonly string[]): string {
   const [r1, r2, r3] = SUBCLASS_RANKS;
   let text: string;
   if (sub && sub !== st) text = `<span class="bad">Dormant while you are a ${sub.name}</span>`;
-  else if (sub) text = n === r2 && st.capstone ? `<b>${st.name} rank II:</b> ${st.capstone.blurb}` : n === r3 && st.mastery ? `<b>${st.name} rank III:</b> ${st.mastery.blurb}` : `${st.name} ${n}`;
+  else if (sub) text = n === r2 && st.capstone ? `<b>${st.name} rank II:</b> ${stampWords(st.capstone.blurb)}` : n === r3 && st.mastery ? `<b>${st.name} rank III:</b> ${stampWords(st.mastery.blurb)}` : `${st.name} ${n}`;
   else text = n < r1 ? `${st.name} ${n}/${r1}` : `${st.name} ${n}: you can convert`;
   return `<div class="style-note" style="--style:${st.color}">${text}</div>`;
 }
@@ -200,7 +201,7 @@ export function styleNote(id: string, owned: readonly string[]): string {
 /** M23: what converting to a subclass gives and takes, and which of the courier's Stamps would sleep. */
 export function subclassTerms(def: StyleDef, owned: readonly string[]): string {
   const asleep = [...new Set(owned)].filter((id) => { const d = getStampDef(id); return d.courier === def.courier && d.style && d.style !== def.id && !d.subclass; });
-  const ranks = [def.bonus, def.capstone, def.mastery].map((p, i) => p ? `<div><b>Rank ${'I'.repeat(i + 1)}</b> (${SUBCLASS_RANKS[i]}): ${p.blurb}</div>` : '').join('');
-  return `<div class="terms"><div class="gain">${ranks}</div>${def.cost ? `<div class="lose bad"><b>Lose:</b> ${def.cost.blurb}</div>` : ''}`
+  const ranks = [def.bonus, def.capstone, def.mastery].map((p, i) => p ? `<div><b>Rank ${'I'.repeat(i + 1)}</b> (${SUBCLASS_RANKS[i]}): ${stampWords(p.blurb)}</div>` : '').join('');
+  return `<div class="terms"><div class="gain">${ranks}</div>${def.cost ? `<div class="lose bad"><b>Lose:</b> ${stampWords(def.cost.blurb)}</div>` : ''}`
     + `${asleep.length ? `<div class="asleep muted"><b>Goes dormant:</b> ${asleep.map((id) => getStampDef(id).name).join(', ')}</div>` : ''}</div>`;
 }

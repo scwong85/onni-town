@@ -50,7 +50,8 @@ export class Handoff {
       ...(r.tipParts?.care ? [['care', 'Handled with care', r.tipParts.care] as [string, string, number]] : []),
       ...flourishes.map((id) => [id, flourishText(id, r), each] as [string, string, number]),
     ];
-    const stars = r.stars > 0 ? `<div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(Math.max(0, 3 - r.stars))}</div>` : '';
+    // M30: in a round the gold bonus stars ride beside the 1–3 ("★★★ +1").
+    const stars = r.stars > 0 ? `<div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(Math.max(0, 3 - r.stars))}${r.bonus ? ` <span class="bonus" id="handoff-bonus">+${r.bonus}</span>` : ''}</div>` : '';
     const ink = r.stars > 0 ? 'DELIVERED' : 'Delivered… ish';
     this.el.className = '';
     this.el.innerHTML = `<div class="stamp${r.stars > 0 ? '' : ' soft'}"><div class="ink">${ink}</div>${stars}</div>

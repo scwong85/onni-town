@@ -13,15 +13,14 @@ export async function tune(skill: Skill): Promise<void> {
   const courier = process.env.BAL_TUNE_COURIER ?? 'ronja';
   const level = Number(process.env.BAL_TUNE_LEVEL ?? 0);
   const n = Number(process.env.BAL_TUNE_ROUNDS) || 20;
-  const relaxed = process.env.BAL_TUNE_RELAXED === '1';
   const out = process.env.BAL_TUNE_OUT ?? 'docs/balance/tune';
   const rank = ranking();
   const rounds = [];
   for (let i = 0; i < n; i++) {
     try {
-      rounds.push(await playRound(courier, level, skill, 1000 + i * 7919, rank, { goodwill: !relaxed, slots: true }));
+      rounds.push(await playRound(courier, level, skill, 1000 + i * 7919, rank, { slots: true }));
     } catch (e) { rounds.push({ courier, level, skill, ended: `stalled: ${String(e).slice(0, 200)}`, days: [] }); }
   }
   mkdirSync(out, { recursive: true });
-  writeFileSync(`${out}/${courier}-A${level}-${skill}${relaxed ? '-relaxed' : ''}.json`, JSON.stringify(rounds));
+  writeFileSync(`${out}/${courier}-A${level}-${skill}.json`, JSON.stringify(rounds));
 }

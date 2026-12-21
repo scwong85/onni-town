@@ -9,7 +9,7 @@ describe('play test after A7: the shop and Stamp copies', () => {
     // Pigeonholes pays for its page and still gives the satchel: it stays.
     expect(roundPool('ronja').some((s) => s.id === 'pigeonholes')).toBe(true);
     for (const slots of [true, false]) for (let seed = 1; seed <= 40; seed++) {
-      const run = newRun(seed, { goodwill: true, slots }, 'ronja');
+      const run = newRun(seed, { slots }, 'ronja');
       for (let day = 1; day <= 5; day++) { run.day = day; expect(shopStock(run).some((i) => i.id === 'bigger_book')).toBe(false); }
     }
   });

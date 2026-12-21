@@ -7,7 +7,7 @@ import { getParcelDef, stampUnlocksOf } from '../src/sim/content';
 import { planDay } from '../src/sim/dayplan';
 import { initPhysics } from '../src/sim/physics';
 import {
-  BOOK, buy, cardChoices, dayCards, festivalDefs, festivalPool, finalScore, goodwillChange, newRun, openShop, overSlots, removePrice, rerollPrice,
+  BOOK, buy, cardChoices, dayCards, festivalDefs, festivalPool, finalScore, sunsetStars, newRun, openShop, overSlots, removePrice, rerollPrice,
   ROUND, roundDay, roundPlanOptions, settleDay, shopStock, slotsOf, daySeed, type RunState,
 } from '../src/sim/round';
 import {
@@ -18,7 +18,7 @@ import { tickAs } from './bots';
 
 beforeAll(async () => { await initPhysics(); });
 
-const OPTS = { goodwill: true, slots: true };
+const OPTS = { slots: true };
 const at = (level: number, courier = 'ronja', seed = 5): RunState => newRun(seed, OPTS, courier, [], [], level);
 const outcome = (o: Partial<Parameters<typeof settleDay>[1]> = {}) => ({ warmth: 0, coins: 0, broken: 0, threeStars: 0, leftover: [], ...o });
 
@@ -55,14 +55,13 @@ describe('M19a: ascension', () => {
     if (due(p0).length && due(p5).length) expect(Math.min(...due(p5))).toBeLessThanOrEqual(Math.max(...due(p0)));
   });
 
-  it('A4 starts Goodwill lower; A13 a miss costs more; A14 no longer doubles waiting mail (it turns grumpy instead)', () => {
-    expect(at(0).goodwill).toBe(ROUND.goodwill);
-    expect(at(4).goodwill).toBe(8);
-    const miss = { warmth: 0, target: 10, broken: 0, leftover: 0 };
-    expect(goodwillChange({ ...miss, ascension: 13 })).toBe(-4);
-    expect(goodwillChange({ ...miss, ascension: 12 })).toBe(-ROUND.missCost);
-    const left = { warmth: 50, target: 10, broken: 0, leftover: 1 };
-    expect(goodwillChange({ ...left, ascension: 14 })).toBe(goodwillChange({ ...left, ascension: 13 }));
+  it('A4 a break takes 2 ★ off; A13 waiting parcels take 1 ★ each (3 at most); A14 waiting mail turns grumpy', () => {
+    const k = { signature: 0, runHeal: 0, streakHeal: 0, headOffice: 0, midas: 0 };
+    const o = { broken: 1, threeStars: 0, waiting: 5 };
+    expect(sunsetStars(o, k, 3)).toEqual({ extra: 0, lost: 0 });
+    expect(sunsetStars(o, k, 4).lost).toBe(2);
+    expect(sunsetStars(o, k, 13).lost).toBe(2 + 3);
+    expect(sunsetStars({ ...o, waiting: 2 }, k, 14).lost).toBe(2 + 2);
     expect(at(14).options && roundDay(at(14)).grumpy).toBe(120);
     expect(roundDay(at(13)).grumpy).toBeUndefined();
   });
@@ -115,7 +114,7 @@ describe('M19a: ascension', () => {
     const up = finishRound(s, won(1));
     expect(up.save.meta.couriers.ronja!.ascension).toBe(2);
     expect(up.reward.ascensionOpened).toBe(2);
-    const lost = finishRound(s, { ...at(1), ended: 'holiday', score: 50 });
+    const lost = finishRound(s, { ...at(1), ended: 'lost', score: 50 });
     expect(lost.save.meta.couriers.ronja!.ascension).toBe(1);
     expect(finalScore({ score: 200, ascension: 10 })).toBe(300);
     expect(up.save.meta.couriers.ronja!.bestScore).toBe(finalScore(won(1)));
@@ -140,14 +139,14 @@ describe('M19a: rare Stamps unlocked by finishing rounds', () => {
 
   it('each finished round unlocks the next common rare; a win also the courier\'s next; a locked Stamp in the book stays', () => {
     let s = freshSave();
-    const first = finishRound(s, { ...at(0), ended: 'holiday' });
+    const first = finishRound(s, { ...at(0), ended: 'lost' });
     expect(first.reward.unlocked).toEqual([STAMP_LOCKS.common![0]]);
     s = first.save;
     const win = finishRound(s, { ...at(0), ended: 'won' });
     expect(win.reward.unlocked).toEqual([STAMP_LOCKS.common![1], STAMP_LOCKS.ronja![0]]);
     expect(nextLocked('ronja', win.save.meta.stampsUnlocked)).toBe(STAMP_LOCKS.ronja![1]);
     const early = STAMP_LOCKS.kai![0]!;
-    const kept = finishRound(freshSave(), { ...at(0, 'kai'), ended: 'holiday', stamps: [early] });
+    const kept = finishRound(freshSave(), { ...at(0, 'kai'), ended: 'lost', stamps: [early] });
     expect(kept.reward.unlocked).toContain(early);
     expect(kept.save.meta.stampsUnlocked).toContain(early);
   });
@@ -235,10 +234,10 @@ describe('M19a: masteries, tier-2 sets and combos', () => {
     expect(combosIn([c.needs[0]!])).toEqual([]);
     expect(combosIn([...c.needs])).toContainEqual(c);
     expect(perksFor([...c.needs]).homing).toBeGreaterThan(perksFor([c.needs[0]!, c.needs[0]!]).homing);
-    const end = finishRound(freshSave(), { ...at(0), ended: 'holiday', stamps: [...c.needs] });
+    const end = finishRound(freshSave(), { ...at(0), ended: 'lost', stamps: [...c.needs] });
     expect(end.reward.combos).toContain('pigeon_post');
     expect(end.save.meta.combos).toContain('pigeon_post');
-    expect(finishRound(end.save, { ...at(0), ended: 'holiday', stamps: [...c.needs] }).reward.combos).toEqual([]);
+    expect(finishRound(end.save, { ...at(0), ended: 'lost', stamps: [...c.needs] }).reward.combos).toEqual([]);
   });
 });
 

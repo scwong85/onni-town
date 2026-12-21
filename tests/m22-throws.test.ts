@@ -21,7 +21,7 @@ const press = (w: World, bit: number) => { tickAs(w, 0, { buttons: bit }); tickA
 
 /** A round day as `courier`, everyone at their door, no surprises. */
 async function courierWorld(courier: string, day = 2): Promise<World> {
-  const run = { ...newRun(11, { goodwill: true, slots: true }, courier), day, dawnPick: undefined };
+  const run = { ...newRun(11, { slots: true }, courier), day, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
   delete plan.schedule;
   plan.surprises = { happenings: [] };
@@ -311,7 +311,7 @@ describe('M22 PR 3a: Ronja\'s pouch, street runs and Stamps', () => {
     expect(b!.run).toBe(2);
   });
 
-  it('Hand-off adds a star within 3 s of pick-up; Rush Slot makes a slot delivery on time; Postbag\'s capstone heals', async () => {
+  it('Hand-off adds a star within 3 s of pick-up; Rush Slot makes a slot delivery on time; Postbag\'s capstone adds bonus stars', async () => {
     const { perksFor } = await import('../src/sim/stamps');
     expect(perksFor(['hand_off']).handOff).toBe(1);
     expect(perksFor(['rush_slot']).rushSlot).toBe(1);
@@ -319,12 +319,11 @@ describe('M22 PR 3a: Ronja\'s pouch, street runs and Stamps', () => {
     const book = ['ronja_sub_b', 'pigeonholes', 'envelope_folding', 'bulk_rate', 'round_robin', 'express_bag'];
     expect(roundPerks('ronja', book, []).runHeal).toBe(1);
     const { settleDay } = await import('../src/sim/round');
-    const run = { ...newRun(5, { goodwill: true, slots: true }, 'ronja'), dawnPick: undefined, stamps: book, goodwill: 5 };
+    const run = { ...newRun(5, { slots: true }, 'ronja'), dawnPick: undefined, stamps: book };
     const base = { warmth: 0, coins: 0, broken: 0, threeStars: 0, leftover: [] };
     const healed = structuredClone(run), plain = structuredClone(run);
-    settleDay(healed, { ...base, bestRun: 4 });
-    settleDay(plain, { ...base, bestRun: 3 });
-    expect(healed.goodwill - plain.goodwill).toBe(1);
+    // M30: a run of 4 gives bonus ★ at sunset (it healed Goodwill before).
+    expect(settleDay(healed, { ...base, bestRun: 4 }).warmth - settleDay(plain, { ...base, bestRun: 3 }).warmth).toBe(2);
   });
 
   it('Rush: 3 Stamps add a pouch slot; 5 add 2 s of chain per on-time due delivery', () => {
@@ -418,7 +417,7 @@ describe('M22 PR 3b: Bruno\'s sway, barge, Top Off and Dumbwaiter', () => {
 
 describe('M22 PR 3c: Bruno breaks through crates, stalls and barriers', () => {
   async function bridgeDay(stamps: string[]): Promise<World> {
-    const run = { ...newRun(11, { goodwill: true, slots: true }, 'bruno'), day: 2, dawnPick: undefined };
+    const run = { ...newRun(11, { slots: true }, 'bruno'), day: 2, dawnPick: undefined };
     const plan = planDay(roundPlanOptions(run));
     delete plan.schedule;
     plan.surprises = { happenings: [] };

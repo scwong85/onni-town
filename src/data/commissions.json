@@ -1,6 +1,6 @@
 [
   { "id": "every_courier", "name": "The Whole Post Office", "blurb": "Win a round with every courier.", "icon": "🏤", "minAscension": 0, "test": { "kind": "everyCourier" }, "reward": { "postStamps": 50, "cosmetic": "hat_postmaster" } },
-  { "id": "close_call", "name": "By a Whisker", "blurb": "Earn the Close Call badge: win the Festival by 5 Warmth or less.", "icon": "😅", "minAscension": 0, "test": { "kind": "badge", "badge": "close_call" }, "reward": { "postStamps": 15 } },
+  { "id": "close_call", "name": "By a Whisker", "blurb": "Earn the Close Call badge: win the Festival by 3 ★ or less.", "icon": "😅", "minAscension": 0, "test": { "kind": "badge", "badge": "close_call" }, "reward": { "postStamps": 15 } },
   { "id": "tough_two", "name": "Out of Your Depth", "blurb": "Meet the target on two days that are tough for your courier, in one round.", "icon": "⚑", "minAscension": 5, "test": { "kind": "tough", "days": 2 }, "reward": { "postStamps": 30, "cosmetic": "umbrella_storm" } },
   { "id": "steady_six", "name": "Steady at Six", "blurb": "Earn Steady Hands (nothing broken all round).", "icon": "🫖", "minAscension": 6, "test": { "kind": "badge", "badge": "no_breakages" }, "reward": { "postStamps": 25 } },
   { "id": "keeper_friend", "name": "The Keeper's Friend", "blurb": "Win Lighthouse Night.", "icon": "🗼", "minAscension": 8, "test": { "kind": "festival", "festival": "lighthouse" }, "reward": { "postStamps": 30 } },

@@ -8,7 +8,7 @@ import { districtAt, level } from '../src/sim/level';
 import { initPhysics } from '../src/sim/physics';
 import {
   answerEvent, blackSealDays, borrowedCouriers, daySeed, eventChoices, ghostOffers, newRun, openShop, overSlots, removeStamp, reroll, rerollPrice,
-  ROUND, roundPlanOptions, runPerks, settleDay, shopStock, tradeable, type RunState,
+  ROUND, roundDay, roundPlanOptions, runPerks, settleDay, shopStock, tradeable, type RunState,
 } from '../src/sim/round';
 import {
   combosIn, comboDefs, getStampDef, personalOffers, keepsakeDefs, levelUnlocks, pageCost, perksFor, roundPerks, roundPool, STAMP_LOCKS, stampDefs, upgradable,
@@ -18,7 +18,7 @@ import { tickAs } from './bots';
 
 beforeAll(async () => { await initPhysics(); });
 
-const OPTS = { goodwill: true, slots: true };
+const OPTS = { slots: true };
 const runAs = (courier = 'ronja', o: Partial<RunState> = {}, level = 0): RunState => ({ ...newRun(7, OPTS, courier, [], [], level), dawnPick: undefined, ...o });
 const outcome = (o: Partial<Parameters<typeof settleDay>[1]> = {}) => ({ warmth: 999, coins: 0, broken: 0, threeStars: 0, leftover: [], ...o });
 
@@ -102,9 +102,9 @@ describe('M19b: Keepsakes', () => {
     settleDay(pig, outcome());
     expect(pig.coins).toBe(10 + (pig.history[0]!.coins));
     const cap = runAs('ronja', { stamps: ['postmasters_cap'], day: ROUND.days - 1 });
-    const before = cap.goodwill;
-    const sm = settleDay(cap, outcome());
-    expect(cap.goodwill).toBe(Math.min(ROUND.goodwill + 10, before + sm.goodwill) + 2);
+    const capless = runAs('ronja', { day: ROUND.days - 1 });
+    settleDay(cap, outcome()); settleDay(capless, outcome());
+    expect(roundDay(cap).target).toBe(roundDay(capless).target - 4);
     // The Wishbone: the first reroll a visit is free.
     const wish = runAs('ronja', { stamps: ['wishbone'], day: 2, coins: 0 });
     openShop(wish);
@@ -124,15 +124,16 @@ describe('M19b: Keepsakes', () => {
     expect(k('pocket_compass').compass).toBe(1);
   });
 
-  it('the ghost: 2 Goodwill for a pick of two Keepsakes', () => {
-    const run = runAs('ronja', { day: 3, event: { id: 'ghost', done: false } });
+  it('the ghost: 25 coins for a pick of two Keepsakes', () => {
+    const run = runAs('ronja', { day: 3, coins: 30, event: { id: 'ghost', done: false } });
+    const poor = runAs('ronja', { day: 3, coins: 24, event: { id: 'ghost', done: false } });
+    expect(eventChoices(poor).find((c) => c.choice === 'ghost')?.ok).toBe(false);
     const offers = ghostOffers(run);
     expect(offers).toHaveLength(2);
     expect(eventChoices(run).find((c) => c.choice === 'ghost')?.ok).toBe(true);
-    const gw = run.goodwill;
     expect(answerEvent(run, 'ghost', 'not_a_keepsake')).toBe(false);
     expect(answerEvent(run, 'ghost', offers[1])).toBe(true);
-    expect(run.goodwill).toBe(gw - 2);
+    expect(run.coins).toBe(5);
     expect(run.stamps).toContain(offers[1]);
   });
 });
@@ -167,12 +168,13 @@ describe('M19b: legendaries and borrowed badges', () => {
     expect(w.state.day.phase).toBe('playing');
     for (let i = 0; i < 10 * TICK_RATE; i++) tickAs(w, 0);
     expect(w.state.day.phase).toBe('ended');
-    // Midas Post: 80 coins of tips, +2 Goodwill.
-    const a = runAs('ronja', { stamps: ['midas_post'], day: 2, goodwill: 5 });
-    const b = runAs('ronja', { day: 2, goodwill: 5 });
-    settleDay(a, outcome({ tips: 80, coins: 80 }));
-    settleDay(b, outcome({ tips: 80, coins: 80 }));
-    expect(a.goodwill - b.goodwill).toBe(2);
+    // Midas Post: 80 coins of tips, +2 bonus ★ at sunset.
+    const a = runAs('ronja', { stamps: ['midas_post'], day: 2 });
+    const b = runAs('ronja', { day: 2 });
+    const sa = settleDay(a, outcome({ tips: 80, coins: 80 }));
+    const sb = settleDay(b, outcome({ tips: 80, coins: 80 }));
+    expect(sa.warmth - sb.warmth).toBe(2);
+    expect(sa.extra).toBe(2);
     // Chain Letter: each link lighter.
     expect(perksFor(['chain_letter']).chainLight).toBeCloseTo(0.1);
   });

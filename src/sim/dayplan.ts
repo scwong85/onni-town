@@ -80,7 +80,7 @@ export interface PlannedParcel {
   far?: boolean;
   /** Round days (M17): how hard it is, 1 plain to 4 nightmare; tips scale with it. */
   tier?: number;
-  /** Round surprises (M17b): a gold seal, a message in a bottle, buried treasure. Never costs Goodwill if left. */
+  /** Round surprises (M17b): a gold seal, a message in a bottle, buried treasure. Never late mail if left (M30: nor a star at A13). */
   surprise?: 'seal' | 'bottle' | 'treasure' | 'challenge' | 'black';
   /** Coins on top of the tip when it is delivered (the treasure). */
   bonus?: number;
@@ -145,9 +145,10 @@ export interface RoundDay {
   grumpy?: number;
   /** Share of stream mail that gets a due time. */
   dueShare?: number;
-  /** Tips ×, and Warmth × (the Wedding counts double). */
+  /** Tips ×; stars × (M30: the Wedding counts double); a bonus ★ on every Nth delivery (First snow, Quiet Sunday). */
   tipMul?: number;
-  warmthMul?: number;
+  starMul?: number;
+  starEvery?: number;
   /** The treasure map was taken last night (M17b): a hidden tier-4 parcel waits today. */
   treasure?: boolean;
   /** M18: today brings this courier's challenge parcel. */

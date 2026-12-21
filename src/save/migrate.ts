@@ -320,10 +320,10 @@ export function sanitizeRun(x: unknown): RunState | undefined {
   const ev = r.event as Raw | undefined;
   return {
     seed: r.seed >>> 0, courier: courierDefs.some((c) => c.id === r.courier) ? r.courier : 'ronja', ascension: Math.max(0, Math.min(MAX_ASCENSION, Math.round(num(r.ascension, 0)))),
-    options: { goodwill: opts.goodwill !== false, slots: opts.slots !== false },
+    // M30 (v25): Relaxed mode and Goodwill are gone; a Relaxed round carries on as a normal one.
+    options: { slots: opts.slots !== false },
     day, card: r.card as string, festival: r.festival as string,
     ...(next.length === 2 && next.every(isCard) ? { nextCards: [next[0]!, next[1]!] as [string, string] } : {}),
-    goodwill: Math.max(0, num(r.goodwill, ROUND.goodwill)),
     stamps: strs(r.stamps).filter(isStamp), skills: strs(r.skills).filter(isStamp),
     ...(isPetKind(r.pet) ? { pet: r.pet } : {}),
     gear: strs(r.gear).filter((id) => getGear(id)),
@@ -334,8 +334,11 @@ export function sanitizeRun(x: unknown): RunState | undefined {
     ...(shop ? { shop: { stock, bought: (Array.isArray(shop.bought) ? shop.bought : []).filter((i): i is number => typeof i === 'number' && i >= 0 && i < stock.length), ...(shop.wished === true ? { wished: true } : {}) } } : {}),
     history: items(r.history).map((h) => ({
       day: num(h.day, 0), card: String(h.card ?? ''), warmth: num(h.warmth, 0), target: num(h.target, 0), met: h.met === true,
-      goodwill: num(h.goodwill, 0), coins: num(h.coins, 0), broken: num(h.broken, 0), leftover: num(h.leftover, 0),
+      coins: num(h.coins, 0), broken: num(h.broken, 0), leftover: num(h.leftover, 0),
       ...(num(h.favours, 0) > 0 ? { favours: Math.round(num(h.favours, 0)) } : {}),
+      // Days before M30 keep their Goodwill change (shown as they were); M30 days carry sunset's extra and lost stars.
+      ...(typeof h.goodwill === 'number' ? { goodwill: h.goodwill } : {}),
+      ...(num(h.extra, 0) > 0 ? { extra: Math.round(num(h.extra, 0)) } : {}), ...(num(h.lost, 0) > 0 ? { lost: Math.round(num(h.lost, 0)) } : {}),
     })),
     ...(Array.isArray(r.dawnPick) ? { dawnPick: strs(r.dawnPick).filter(isStamp) } : {}),
     ...(Array.isArray(r.dawnSafety) && strs(r.dawnSafety).filter(isStamp).length ? { dawnSafety: strs(r.dawnSafety).filter(isStamp).slice(0, 3) } : {}),
@@ -395,7 +398,10 @@ function roundLogOf(x: unknown): RoundLogEntry[] {
       const q = (d ?? {}) as Raw;
       days.push({
         day: num(q.day, 0), card: typeof q.card === 'string' ? q.card : '', warmth: num(q.warmth, 0), target: num(q.target, 0), met: q.met === true,
-        goodwill: num(q.goodwill, 0), coins: num(q.coins, 0), broken: num(q.broken, 0), leftover: num(q.leftover, 0),
+        coins: num(q.coins, 0), broken: num(q.broken, 0), leftover: num(q.leftover, 0),
+        // M30: bonus ★ and ★ lost at sunset; Goodwill only on days played before.
+        ...(typeof q.goodwill === 'number' ? { goodwill: q.goodwill } : {}),
+        ...(num(q.extra, 0) ? { extra: num(q.extra, 0) } : {}), ...(num(q.lost, 0) ? { lost: num(q.lost, 0) } : {}),
       });
     }
     out.push({

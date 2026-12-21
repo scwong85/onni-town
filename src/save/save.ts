@@ -374,7 +374,7 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
   s.meta.stampSeals ??= {};
   // v11 (balancing pass): the Round log, newest first.
   s.meta.roundLog = [{
-    at, courier: run.courier, ascension: run.ascension ?? 0, relaxed: !run.options.goodwill, seed: run.seed, ended: run.ended ?? '',
+    at, courier: run.courier, ascension: run.ascension ?? 0, relaxed: false, seed: run.seed, ended: run.ended ?? '',
     score: finalScore(run), days: structuredClone(run.history), stamps: [...run.stamps], badges: topBadges(run),
   }, ...(s.meta.roundLog ?? [])].slice(0, ROUND_LOG_MAX);
   // M24: badges into the album's tally.

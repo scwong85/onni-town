@@ -32,7 +32,7 @@ describe('play test after A7: pets keep out of water and off the terrain', () =>
   });
 
   it('a pet coming home across the canal never walks into the water, and still gets home', async () => {
-    const run = { ...newRun(11, { goodwill: true, slots: true }, 'wilma'), day: 2, dawnPick: undefined };
+    const run = { ...newRun(11, { slots: true }, 'wilma'), day: 2, dawnPick: undefined };
     const plan = planDay(roundPlanOptions(run));
     delete plan.schedule;
     plan.surprises = { happenings: [] };

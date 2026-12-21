@@ -1,3 +1,4 @@
+import { stampWords } from './words';
 import { bottleStories } from '../sim/finds';
 import { bindTryOn, bindWardrobe, clothesHtml, gearHtml, liveStage, petsHtml, type WardrobeTab } from './wardrobe';
 import { keepFocus, leave } from './feel';
@@ -251,7 +252,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       return `<div class="bcard ${d.rarity}${d.courier ? ' own' : ''}${equippedNow ? ' on' : ''}"><span class="art-btn" data-stamp="${id}">${stampSvg(id, 56)}</span>
         <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b></div>
         <div class="bc-meta muted">${d.courier ? `${esc(courierTheme(d.courier).name)}'s · ` : ''}${d.rarity}</div>
-        <div class="bc-blurb">${esc(d.blurb)}</div>${action}</div></div>`;
+        <div class="bc-blurb">${esc(stampWords(d.blurb))}</div>${action}</div></div>`;
     };
     const loadout = Array.from({ length: FREE.slots }, (_, i) => {
       const id = fr.equipped.filter((x) => !getStampDef(x).keepsake)[i];
@@ -287,7 +288,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       return `<div class="bcard ${d.rarity}${d.courier ? ' own' : ''}" id="store-card-${id}"><span class="art-btn" data-stamp="${id}">${stampSvg(id, 56)}</span>
         <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b></div>
         <div class="bc-meta muted">${d.courier ? `${esc(courierTheme(d.courier).name)}'s · ` : ''}${d.rarity} · ${note}</div>
-        <div class="bc-blurb">${esc(d.blurb)}</div>
+        <div class="bc-blurb">${esc(stampWords(d.blurb))}</div>
         <button class="btn small" data-buy="${id}" ${why ? 'disabled' : ''}>Buy · ${price} 🪙</button>${why ? ` <span class="muted">${why}</span>` : ''}</div></div>`;
     }).join('');
     const nextReward = COLLECT_REWARDS.find((r) => r.n > fr.collected.length);

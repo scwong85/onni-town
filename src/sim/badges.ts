@@ -21,12 +21,13 @@ const TESTS: Record<BadgeTest, (run: RunState) => boolean> = {
   goodNeighbour: (r) => sum(r, (h) => h.favours ?? 0) >= 3,
   busyBee: (r) => r.delivered >= 40,
   fullPurse: (r) => r.coins >= 100,
-  steadyGoodwill: (r) => r.options.goodwill && r.history.length >= 5 && r.history.every((h) => h.goodwill >= 0),
+  // M30: Town Favourite was "Goodwill never went down"; now every day's goal beaten by a quarter.
+  steadyGoodwill: (r) => r.history.length >= 5 && r.history.every((h) => h.target > 0 && h.warmth >= h.target * 1.25),
   packedBook: (r) => r.stamps.length >= 10,
   overachiever: (r) => r.history.some((h) => h.target > 0 && h.warmth >= h.target * 1.5),
   closeCall: (r) => {
     const last = r.history[r.history.length - 1];
-    return r.ended === 'won' && !!last && last.met && last.warmth - last.target <= 5;
+    return r.ended === 'won' && !!last && last.met && last.warmth - last.target <= 3; // M30: 3 ★ (5 Warmth before)
   },
   highClimber: (r) => r.ended === 'won' && (r.ascension ?? 0) >= 10,
 };

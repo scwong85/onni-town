@@ -9,7 +9,7 @@ import { courierDefs, dayCards, festivalDefs, newRun, type DaySummary, type RunS
 
 const day = (o: Partial<DaySummary> = {}): DaySummary => ({ day: 1, card: 'sunny_rounds', warmth: 60, target: 50, met: true, goodwill: 1, coins: 20, broken: 0, leftover: 0, ...o });
 const run = (courier: string, o: Partial<RunState> = {}, days: Partial<DaySummary>[] = [{}, {}, {}, {}, {}]): RunState => ({
-  ...newRun(7, { goodwill: true, slots: true }, courier), day: 6, ended: 'won', score: 200, delivered: 30, coins: 40,
+  ...newRun(7, { slots: true }, courier), day: 6, ended: 'won', score: 200, delivered: 30, coins: 40,
   history: days.map((d, i) => day({ day: i + 1, broken: 1, ...d })), ...o,
 });
 const job = (id: string) => getCommission(id)!;
@@ -39,12 +39,12 @@ describe('A5: commissions', () => {
     expect(commissionMet(j, run('kai', { ascension: 2 }, days))).toBe(false); // someone else
     expect(commissionMet(j, run('bruno', { ascension: 2 }, [{}, { card: 'lantern_market', met: false }, {}, {}, {}]))).toBe(false);
     // Lost rounds count: only the day matters.
-    expect(commissionMet(j, run('bruno', { ascension: 2, ended: 'holiday' }, days))).toBe(true);
+    expect(commissionMet(j, run('bruno', { ascension: 2, ended: 'lost' }, days))).toBe(true);
   });
 
   it('Festival, tough-day, badge and every-courier tests', () => {
     expect(commissionMet(job('bruno_lantern'), run('bruno', { ascension: 4, festival: 'lantern_festival' }))).toBe(true);
-    expect(commissionMet(job('bruno_lantern'), run('bruno', { ascension: 4, festival: 'lantern_festival', ended: 'holiday' }))).toBe(false);
+    expect(commissionMet(job('bruno_lantern'), run('bruno', { ascension: 4, festival: 'lantern_festival', ended: 'lost' }))).toBe(false);
     expect(commissionMet(job('bruno_lantern'), run('bruno', { ascension: 4, festival: 'wedding' }))).toBe(false);
     // Wilma: Kite Hill is tough for her.
     expect(commissionMet(job('wilma_tough'), run('wilma', { ascension: 3 }, [{}, { card: 'kite_hill' }, {}, {}, {}]))).toBe(true);
@@ -79,7 +79,7 @@ describe('A5: commissions', () => {
   it('the last courier to win completes The Whole Post Office', () => {
     const s = freshSave();
     s.meta.couriers = Object.fromEntries(courierDefs.filter((c) => c.id !== 'siri').map((c) => [c.id, { ascension: 1, bestScore: 1, wins: 1, rounds: 1, festivalsWon: 1 }]));
-    expect(finishRound(s, run('siri', { ended: 'holiday' })).reward.commissions ?? []).not.toContain('every_courier');
+    expect(finishRound(s, run('siri', { ended: 'lost' })).reward.commissions ?? []).not.toContain('every_courier');
     const won = finishRound(s, run('siri'));
     expect(won.reward.commissions).toContain('every_courier');
     expect(owns(won.save, 'hat_postmaster')).toBe(true);

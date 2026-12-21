@@ -5,8 +5,8 @@ import data from '../data/ascension.json';
  * their numbers are data (`ascension.json`); the round's code asks for a rule's value at the run's level.
  */
 export type AscRule =
-  | 'targets' | 'prices' | 'tiers' | 'goodwill' | 'due' | 'weather' | 'festivals' | 'shopStamps' | 'hardCards' | 'noDawn'
-  | 'bumpy' | 'runaway' | 'missCost' | 'grumpy' | 'festivalTarget';
+  | 'targets' | 'prices' | 'tiers' | 'butterfingers' | 'due' | 'weather' | 'festivals' | 'shopStamps' | 'hardCards' | 'noDawn'
+  | 'bumpy' | 'runaway' | 'sunset' | 'grumpy' | 'festivalTarget';
 export interface AscLevel { level: number; rule: AscRule; value: number; name: string; blurb: string }
 
 export const ASCENSION = data as { max: number; scorePerLevel: number; winPostStamps: number; winPostStampsPerLevel: number; levels: AscLevel[] };

@@ -21,7 +21,7 @@ const STRONG = ['kai_sub_b', 'quick_release', 'catchers_mitt', 'soft_hands'];
 const wait = (w: World, seconds: number) => { for (let i = 0; i < Math.round(seconds * TICK_RATE); i++) tickAs(w, 0); };
 
 async function kaiWorld(stamps: string[]): Promise<World> {
-  const run = { ...newRun(11, { goodwill: true, slots: true }, 'kai'), day: 2, dawnPick: undefined };
+  const run = { ...newRun(11, { slots: true }, 'kai'), day: 2, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
   delete plan.schedule;
   plan.surprises = { happenings: [] };
@@ -134,12 +134,11 @@ describe('M23a Strongarm: Juggle', () => {
     expect(mine.map((d) => d.juggle)).toEqual([undefined, 2, 3]);
     expect(mine[1]!.tip).toBeGreaterThan(mine[0]!.tip);
     expect(w.state.players[0]!.perks.streakHeal).toBe(1);
-    const run = { ...newRun(11, { goodwill: true, slots: true }, 'kai'), day: 2, stamps: book };
-    run.goodwill = 5;
+    const run = { ...newRun(11, { slots: true }, 'kai'), day: 2, stamps: book };
     const o: DayOutcome = { warmth: 0, coins: 0, broken: 0, threeStars: 0, leftover: [], bestJuggle: 5 };
-    const before = run.goodwill;
     const sum = settleDay(run, o);
-    expect(run.goodwill - before - sum.goodwill).toBe(1);
+    expect(sum.extra).toBe(2);
+    expect(sum.warmth).toBe(2);
   });
 });
 

@@ -14,7 +14,7 @@ export interface StampDef {
   tags: StampTag[]; scope: 'shared' | 'personal' | 'either';
   /** Only offered to couriers who have this ability (M18: glide and the satchel too). */
   requires?: 'sled' | 'glide' | 'satchel';
-  /** F2: false = needs round state (favours, Goodwill, the round shop): never offered in free play. */
+  /** F2: false = needs round state (favours, the Festival, the round shop): never offered in free play. */
   freePlay?: boolean;
   /** M17: only in this courier's pool (rounds). */
   courier?: string;
@@ -162,7 +162,7 @@ export interface Perks {
   canGlide: number; canSled: number; canAirJump: number; canWallKick: number; canDash: number; canGust: number;
   /** M17 rounds: extra slots in the Stamp book; hand-over reach; first-30-s Warmth ×2; flat coins per delivery; extra golden-hour tip multiple; Warmth for on-time mail. */
   slots: number; reach: number; earlyBird: number; flatTip: number; goldenBonus: number; dueWarmth: number;
-  /** M17 Ronja: chain seconds; pickups refresh the chain; walk per link; daylight per delivery at ×2.0; medium parcels in the satchel; tip per parcel carried; Warmth from the satchel; tip per 3-star delivery today; Goodwill per three 3-stars; chain seconds per satchel parcel; double tips on every 3rd link; +1 star on every 3rd link. */
+  /** M17 Ronja: chain seconds; pickups refresh the chain; walk per link; daylight per delivery at ×2.0; medium parcels in the satchel; tip per parcel carried; Warmth from the satchel; tip per 3-star delivery today; bonus ★ per three 3-stars (M30; Goodwill before); chain seconds per satchel parcel; double tips on every 3rd link; +1 star on every 3rd link. */
   chainSecs: number; quickSort: number; momentum: number; encore: number; envelope: number; bulkRate: number; satchelWarmth: number;
   goldStandard: number; signature: number; expressBag: number; specialDelivery: number; firstClass: number;
   /**
@@ -200,10 +200,10 @@ export interface Perks {
   strideTurn: number; strideStop: number; dashStride: number; strideTip: number; pacer: number; herdJob: number;
   /**
    * M19b Keepsakes: golden hour seconds; all parcels on the map; coins at dawn; a free reroll a visit; seconds on
-   * seal due times; no drift in hand; Goodwill at the Festival. Legendaries: lighter parcels per chain link; Goodwill
+   * seal due times; no drift in hand; the Festival's target eased (M30, ★). Legendaries: lighter parcels per chain link; Goodwill
    * per 40 coins of tips; seconds sunset waits for a chain. Badges: borrow one courier's Stamps, or everyone's.
    */
-  goldenSecs: number; compass: number; piggyBank: number; wishbone: number; sealDue: number; flask: number; festivalGoodwill: number;
+  goldenSecs: number; compass: number; piggyBank: number; wishbone: number; sealDue: number; flask: number; festivalEase: number;
   chainLight: number; midas: number; overtime: number; penPal: number; unionCard: number;
   /** M25 temperature Stamps: extra tip (a share of the base tip) and Warmth on a hot or cold parcel handed over still warm. */
   warmTip: number; warmWarmth: number;
@@ -243,7 +243,7 @@ export interface Perks {
    * M22 Ronja: due parcels the satchel keeps in the priority pouch; Warmth per street-run delivery after the first;
    * +1 star within 3 s of pick-up (Hand-off); the chain holds 4 s more once a day (Second Wind); slot deliveries are on
    * time (Rush Slot); extra run Warmth with a full satchel (The Round); seals ride in the pouch, +1 star from it
-   * (First Class Rush); a run of 4 heals Goodwill (Postbag's capstone).
+   * (First Class Rush); a run of 4 adds bonus ★ at sunset (Postbag's capstone; M30, Goodwill before).
    */
   pouch: number; streetRun: number; handOff: number; secondWind: number; rushSlot: number; theRound: number; sealPouch: number; runHeal: number;
   /**
@@ -286,7 +286,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   stride: 0, strideFill: 3, strideMax: 1, strideWalk: 0, longJump: 0, hurdler: 0, slideBy: 0, runningDrop: 0,
   secondGear: 0, strideKeep: 0, dashes: 1, dive: 0, diveTip: 0, thermals: 0, neverLand: 0, diveBomb: 0,
   strideTurn: 0, strideStop: 0, dashStride: 0, strideTip: 0, pacer: 0, herdJob: 0,
-  goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalGoodwill: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0, warmTip: 0, warmWarmth: 0, fragileAir: 0, hotStash: 0, coldDash: 0,
+  goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalEase: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0, warmTip: 0, warmWarmth: 0, fragileAir: 0, hotStash: 0, coldDash: 0,
   favourCoins: 0, favourWarmth: 0, favourChance: 0,
   heavyThrow: 0, postSlot: 0, fetchThrow: 0, heave: 0, dropThrow: 0,
   onTimeChain: 0, dueChain: 0, bagWeight: 0, airMailMin: 0, longShotMin: 0, longShotLink: 0, aim: 0, noRunThrow: 0, inTheZone: 0, juggle: 0, throwStreak: 0, streakHeal: 0, noLook: 0, hotHands: 0, quarterback: 0, soar: 0, pullOut: 0, airChainAdd: 0, slide: 0, express: 0, expressRefill: 0, expressAll: 0, satchelMax: 0, stopwatch: 0, makeWay: 0, photoFinish: 0, route: 0, noChain: 0, slotPair: 0, routeDouble: 0, postcode: 0, sortingOffice: 0, rainOrShine: 0, ownTip: 1, noSend: 0, hardLanding: 0, airRefreshAll: 0, pouch: 0, streetRun: 0, handOff: 0, secondWind: 0, rushSlot: 0, theRound: 0, sealPouch: 0, runHeal: 0, sway: 1, bargeTime: 0, topOff: 0, dumbwaiter: 0, skyscraper: 0, bargeKnock: 0, wreckingBall: 0, chargeGrip: 0, clearTheWay: 0, steadyAim: 0, bankShot: 0, crowsNest: 0, shotPut: 0, juggler: 0, rapidFire: 0, heaveHo: 0, petJobs: 0, longLeash: 0, recall: 0, relay: 0, courierDogs: 0, errandFast: 0, tossLead: 0, crook: 0, petBackWarmth: 0, heelChain: 0, formation: 0, herdHandOver: 0, herdJobs: 0, noFetch: 0, wideBerth: 0, lostLamb: 0, piedPiper: 0, dispatch: 0, busyKennel: 0, noPetJobs: 0, kennelClub: 0, nightShift: 0, headOffice: 0, balance: 0, stackDumbwaiter: 0, steadyStar: 0, lowCentre: 0, crateStacker: 0, leaningTower: 0, ram: 0, ramDeliver: 0, roadWorks: 0, juggernaut: 0,
@@ -490,6 +490,15 @@ export function drawStamps(rng: () => number, pool: readonly StampDef[], n: numb
   }
   return out;
 }
+
+/**
+ * M30: a Stamp's text as a round reads it. Rounds count stars, so "+N Warmth" is "+N bonus ★" there; free play keeps
+ * the Warmth wording. One rule for every Stamp, subclass rank and combo, so each has its round blurb.
+ */
+export const roundWords = (text: string): string => text
+  .replace(/\+(\d+) Warmth/g, '+$1 bonus ★')
+  .replace(/(\d+) Warmth/g, '$1 bonus ★')
+  .replace(/\bWarmth\b/g, 'stars');
 
 /** Perks for a courier in a round: their signature, skills and book (rank 1 underneath: verbs come from skills). */
 export const roundPerks = (courier: string, book: readonly string[], skills: readonly string[], gear: readonly string[] = []): Perks =>

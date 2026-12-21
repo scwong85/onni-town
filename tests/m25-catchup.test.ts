@@ -6,7 +6,7 @@ import { winPostStamps } from '../src/sim/ascension';
 
 const day = (o: Partial<DaySummary> = {}): DaySummary => ({ day: 1, card: 'sunny_rounds', warmth: 60, target: 50, met: true, goodwill: 1, coins: 20, broken: 0, leftover: 0, ...o });
 const lostAt = (level: number, festivalWarmth: number, over: Partial<DaySummary> = {}): RunState => ({
-  ...newRun(9, { goodwill: true, slots: true }, 'kai'), ascension: level, day: 5, ended: 'lost', score: 100, delivered: 20, coins: 10,
+  ...newRun(9, { slots: true }, 'kai'), ascension: level, day: 5, ended: 'lost', score: 100, delivered: 20, coins: 10,
   history: [day({ day: 1 }), day({ day: 2 }), day({ day: 3 }), day({ day: 4 }), day({ day: 5, warmth: festivalWarmth, target: 100, met: false, ...over })],
 } as RunState);
 
@@ -40,13 +40,13 @@ describe('M25 pity pick', () => {
     expect(pityDue(won, 'kai', 4)).toBe(false);
   });
   it('the next round opens with three Safety Stamps to take free', () => {
-    const run = newRun(3, { goodwill: true, slots: true }, 'kai', [], [], 4, true);
+    const run = newRun(3, { slots: true }, 'kai', [], [], 4, true);
     expect(run.dawnSafety).toHaveLength(3);
     const id = run.dawnSafety![0]!;
     takeDawnSafety(run, 0);
     expect(run.stamps).toContain(id);
     expect(run.dawnSafety).toBeUndefined();
-    expect(newRun(3, { goodwill: true, slots: true }, 'kai', [], [], 4).dawnSafety).toBeUndefined();
+    expect(newRun(3, { slots: true }, 'kai', [], [], 4).dawnSafety).toBeUndefined();
   });
 });
 

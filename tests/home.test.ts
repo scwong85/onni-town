@@ -237,14 +237,14 @@ describe('M27: Home moves to free play', () => {
       expect(souvenirs(seed, false)).toEqual(lost);
       for (const k of won) expect(MATERIALS.some((m) => m.id === k)).toBe(true);
     }
-    const run = { ...newRun(7, { goodwill: true, slots: true }, 'kai', [], [], 3), day: ROUND.days + 1, ended: 'won' as const, score: 200 };
+    const run = { ...newRun(7, { slots: true }, 'kai', [], [], 3), day: ROUND.days + 1, ended: 'won' as const, score: 200 };
     const done = finishRound(freshSave(), run);
     expect(done.reward.souvenirs).toEqual(souvenirs(7, true));
     expect(Object.values(done.save.home.mats).reduce((a, b) => a + b, 0)).toBe(souvenirs(7, true).length);
   });
 
   it('round days plan no finds; a free-play courier brings the Snacks from home into the day', async () => {
-    expect(planDay({ ...roundPlanOptions(newRun(3, { goodwill: true, slots: true }, 'ronja', [], [], 0), []) }).finds).toBeUndefined();
+    expect(planDay({ ...roundPlanOptions(newRun(3, { slots: true }, 'ronja', [], [], 0), []) }).finds).toBeUndefined();
     const world = await createWorld(11, 1, { dayLength: 60 });
     const host = new HostSession(world, { name: 'A', profile: { rank: 1, rankTest: false, free: { couriers: [], stamps: [], equipped: [], slots: 8, snacks: ['coffee', 'bun'] } } });
     await host.nextDay(planDay({ seed: 11, players: 1, finds: true }), 60);

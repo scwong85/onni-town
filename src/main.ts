@@ -1,3 +1,4 @@
+import { setRoundWords } from './ui/words';
 import { InputManager } from './input';
 import { isTouchDevice, TouchControls, touchOrbit } from './input/touch';
 import { createFixedLoop } from './loop';
@@ -81,6 +82,7 @@ const isGuest = Boolean(roomParam) && !(e2e && params.get('host') === '1');
  * `?mode=endless` (the older browser tests).
  */
 const roundMode = !fixed && !roomParam && params.get('mode') !== 'endless';
+setRoundWords(roundMode); // M30: Stamp text in stars for rounds, Warmth in free play
 const roundLength = params.get('day') ? dayLength : ROUND.dayLength;
 
 const randomRoom = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
@@ -690,7 +692,7 @@ async function boot() {
     r.stamps = [...me.stamps];
     r.snacks = [...me.snacks]; // Snacks eaten today are gone
     const card = r.day >= ROUND.days ? r.festival : r.card;
-    const sm = settleDay(r, dayOutcome(w, 0), me.perks);
+    const sm = settleDay(r, dayOutcome(w, 0));
     const rec = applyRoundDay(save, w, { courier: r.courier, card, day: sm.day });
     save = rec.save;
     if (!r.ended) { openShop(r, save.meta.stampsUnlocked); save = recordEventSeen(save, r); }

@@ -125,7 +125,7 @@ body.reduce-motion #find-arrow b { animation:none; }
 #handoff .stamp { display:inline-block; padding:6px 18px 4px; border:5px solid #c8323c; border-radius:10px; color:#c8323c; transform:rotate(-8deg); background:#fffaf2d9; box-shadow:0 3px 12px #33415c33; animation:slam .26s cubic-bezier(.3,1.6,.6,1) both; }
 #handoff .stamp.soft { border-color:#9a7fb5; color:#8a6fa8; transform:rotate(-5deg); }
 #handoff .ink { font:900 42px/1 Georgia,'Times New Roman',serif; letter-spacing:4px; text-transform:uppercase; } #handoff .stamp.soft .ink { font-size:30px; letter-spacing:1px; text-transform:none; font-style:italic; }
-#handoff .stars { font-size:28px; letter-spacing:4px; line-height:1.1; }
+#handoff .stars { font-size:28px; letter-spacing:4px; line-height:1.1; } #handoff .stars .bonus { color:#e0a520; font-size:22px; letter-spacing:0; font-weight:700; }
 #handoff .lines { margin-top:10px; } #handoff .line { font-weight:800; font-size:20px; color:var(--ink); text-shadow:0 0 4px #fff, 0 0 8px #fff, 0 1px 0 #fff; opacity:0; animation:lineIn .3s ease-out forwards; }
 #handoff-why { position:fixed; left:50%; top:58%; transform:translateX(-50%); z-index:27; width:max-content; max-width:min(340px,86vw); pointer-events:none; background:#fff; color:#2b2d3a; border:2px solid #c8323c; border-radius:12px; padding:5px 12px 7px; box-shadow:0 8px 26px rgba(51,65,92,.45); font-family:var(--body); animation:tipin .3s ease-out; }
 #handoff-why .why-row { font-weight:700; font-size:15px; line-height:1.3; margin-top:2px; } #handoff-why .why-row::before { content:'✗ '; color:#c8323c; }
@@ -350,7 +350,7 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 .screen .chips .chip { display:inline-block; background:#eef2f6; border-radius:10px; padding:2px 9px; margin:0 4px 4px 0; font-size:13px; }
 .screen .daycards { display:flex; gap:10px; flex-wrap:wrap; } .screen .daycard { flex:1 1 200px; text-align:left; background:var(--paper); border:2px solid #d8dbe2; border-radius:12px; padding:8px 10px; cursor:pointer; font:inherit; color:inherit; }
 .screen .daycard.on { border-color:var(--good); box-shadow:0 0 0 2px #3f8f5a55; }
-.bad { color:var(--bad); } .gw b { font-weight:700; } .story { font-style:italic; }
+.bad { color:var(--bad); } .story { font-style:italic; }
 #round-bar { top:10px; left:50%; transform:translateX(-50%); background:var(--card); border-radius:14px; padding:4px 14px; font-size:15px; box-shadow:0 3px 12px rgba(51,65,92,.2); white-space:nowrap; z-index:6; }
 #round-bar .bar { display:inline-block; width:110px; height:9px; border-radius:6px; background:#dde3ea; vertical-align:middle; overflow:hidden; } #round-bar .bar i { display:block; height:100%; background:var(--accent); }
 #round-bar.met .bar i { background:var(--good); }
@@ -545,7 +545,7 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span { anima
 .page-slots { display:flex; flex-wrap:wrap; gap:3px; margin:2px 0 8px; } .page-slots .slot { width:24px; height:28px; border:2px dashed var(--line); border-radius:4px; display:inline-flex; align-items:center; justify-content:center; }
 .page-slots .slot.full { border-style:solid; border-color:var(--accent); background:#fff; cursor:pointer; }
 .round-end { max-width:560px; } .end-banner { margin:0 0 10px; padding:14px 16px 8px; border-radius:12px; background:linear-gradient(135deg, #ffe6b0, #ffd18a); }
-.end-banner.won { background:linear-gradient(135deg, #d9f2c8, #ffe6a0); } .end-banner.holiday { background:linear-gradient(135deg, #cfe3f5, #e8e0f5); } .end-banner.lost { background:linear-gradient(135deg, #f0e0d8, #e8e4dc); }
+.end-banner.won { background:linear-gradient(135deg, #d9f2c8, #ffe6a0); } .end-banner.lost { background:linear-gradient(135deg, #f0e0d8, #e8e4dc); }
 .day-strip { display:flex; gap:6px; overflow-x:auto; padding:4px 2px 8px; } .day-strip .day { flex:1 0 86px; background:var(--paper); border:2px solid var(--line); border-radius:10px; padding:6px; display:flex; flex-direction:column; align-items:center; font-size:12px; gap:2px; }
 .day-strip .day.met { border-color:var(--good); } .day-strip .day .w { font:600 15px var(--display); font-variant-numeric:tabular-nums; } .day-strip .day .tick { font-weight:700; } .day-strip .day.met .tick { color:var(--good); } .day-strip .day:not(.met) .tick { color:var(--bad); }
 .album { max-width:760px; } .album-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:8px; }

@@ -54,7 +54,7 @@ describe('M27: pets find their way', () => {
 });
 
 async function day() {
-  const run = { ...newRun(11, { goodwill: true, slots: true }, 'wilma'), day: 2, dawnPick: undefined };
+  const run = { ...newRun(11, { slots: true }, 'wilma'), day: 2, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
   delete plan.schedule;
   plan.surprises = { happenings: [] };

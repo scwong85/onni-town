@@ -37,7 +37,10 @@ export { TICK_DT, TICK_RATE };
 export type { Vec3 };
 
 export interface DeliveryRecord {
+  /** `warmth`: in free play the Warmth it earned; in a round (M30) the stars it scored, its rating plus `bonus` ★. */
   parcelUid: number; npcId: string; stars: number; warmth: number; tip: number; golden: boolean; tick: number;
+  /** M30, rounds: gold ★ on top of the 1–3 (golden hour, on time, Stamps, a card's extra). */
+  bonus?: number;
   /** Who handed it over. */
   playerId: number;
   /** Deliveries in a row by this courier, each within CHAIN_SECONDS of the last (0: not part of a chain). */
@@ -2355,8 +2358,14 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // Stopwatch (M23b Rush): due mail beaten by 30 s or more.
   const early = k.stopwatch && onTime && due !== undefined && due - dayNow >= EXPRESS.stopwatch / s.day.dayLength ? 1 : 0;
   const extraWarmth = stars > 0 ? (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (warm ? k.warmWarmth : 0) + (via === 'throw' && k.airMail ? SIGNATURE_WARMTH.airMail : 0) + (via === 'drop' && k.airDrop ? SIGNATURE_WARMTH.airDrop : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
-  const warmthMul = R ? (R.warmthMul ?? 1) * (k.earlyBird && s.tick < 30 * TICK_RATE ? 2 : 1) : 1;
-  const r = { warmth: Math.round((rewardsFor(stars, golden).warmth + extraWarmth) * warmthMul), tip };
+  // M30: a round counts stars. A delivery scores its 1–3 ★ plus bonus ★ (what was round Warmth on top of the rating):
+  // golden hour +1, Early Bird's first half-minute +1, on-time mail +1, a card's every-Nth-delivery star, and the
+  // Wedding doubles the lot. Free play keeps Warmth (no round card, so none of the round extras).
+  const nth = s.deliveries.filter((d) => d.playerId === p.id && d.stars > 0).length + 1;
+  const roundBonus = R && stars > 0
+    ? (golden ? 1 : 0) + (k.earlyBird && s.tick < 30 * TICK_RATE ? 1 : 0) + (R.starEvery && nth % R.starEvery === 0 ? 1 : 0)
+    : 0;
+  const r = { warmth: (rewardsFor(stars, golden).warmth + extraWarmth + roundBonus) * (R?.starMul ?? 1), tip };
   const byPet = parcel.pet, onCart = parcel.cart;
   parcel.holder = null;
   parcel.holder2 = null;
@@ -2399,7 +2408,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   if (k.encore && chainMultiplier(streak) >= k.encoreFrom - 1e-9) s.day.dayLength += k.encore;
   if (k.momentum) refreshPerks(s, p);
   const record: DeliveryRecord = {
-    parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? 1 : 0), tip: r.tip, golden, tick: s.tick,
+    parcelUid: parcel.uid, npcId, stars, warmth: r.warmth + (urgentBonus && stars > 0 ? (R?.starMul ?? 1) : 0), tip: r.tip, golden, tick: s.tick,
+    ...(R && stars > 0 && r.warmth + (urgentBonus ? (R.starMul ?? 1) : 0) > stars ? { bonus: r.warmth + (urgentBonus ? (R.starMul ?? 1) : 0) - stars } : {}),
     playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, trip: Math.round(trip), ...(run >= 2 ? { run } : {}), ...(juggles >= 2 ? { juggle: juggles } : {}), ...(express ? { express: true } : {}), ...(stop ? { route: stop } : {}), ...(late ? { late: true } : {}),
     ...(flourishes.length ? { flourishes } : {}),
     ...(stars < 3 ? { why: shortfallReasons({ stars, condition: parcel.condition, quality: temperatureQuality(parcel.defId, parcel.temperature), traits: def.traits, late }) } : {}),

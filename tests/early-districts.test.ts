@@ -4,7 +4,7 @@ import { getNpcDef } from '../src/sim/content';
 import { planDay, starterDay, EARLY_DAYS, type RoundDay } from '../src/sim/dayplan';
 import { cardChoices, newRun, roundDay, roundPlanOptions, type RunState } from '../src/sim/round';
 
-const runAs = (courier: string, seed: number, day: number): RunState => ({ ...newRun(seed, { goodwill: true, slots: true }, courier), day, dawnPick: undefined });
+const runAs = (courier: string, seed: number, day: number): RunState => ({ ...newRun(seed, { slots: true }, courier), day, dawnPick: undefined });
 const REGIONS = ['fogpoint', 'skerries', 'fell'];
 
 describe('early days keep to two neighbouring districts', () => {
@@ -38,7 +38,7 @@ describe('early days keep to two neighbouring districts', () => {
   it('the first two days never draw a region run card', () => {
     const restored = ['coast_road', 'ferry_line', 'pass_road', 'ferry_pier'];
     for (let seed = 1; seed <= 40; seed++) {
-      const run = newRun(seed, { goodwill: true, slots: true }, 'ronja', restored);
+      const run = newRun(seed, { slots: true }, 'ronja', restored);
       expect(REGIONS.some((r) => roundDay(run).focus.includes(r)), `day 1 seed ${seed}`).toBe(false);
       const next = cardChoices(run, restored);
       for (const id of next ?? []) expect(roundDay({ ...run, day: 2, card: id }).focus.some((d) => REGIONS.includes(d)), `day 2 ${id}`).toBe(false);

@@ -1864,7 +1864,7 @@ describe('M17 rounds', () => {
     await page.evaluate((pad) => {
       if (pad) localStorage.setItem('onni.keys', JSON.stringify({ pad: { snack1: 15, snack2: null, pick3: null } })); else localStorage.removeItem('onni.keys');
       const run = {
-        seed: 77, courier: 'ronja', ascension: 0, options: { goodwill: true, slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
+        seed: 77, courier: 'ronja', ascension: 0, options: { slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
         nextCards: ['sunny_rounds', 'harbour_morning'], goodwill: 10, stamps: ['tailwind'], skills: [], gear: [], coins: 100, score: 20,
         removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],
         shop: { stock: [{ kind: 'snack', id: 'coffee', price: 25 }], bought: [] }, event: { id: 'sauna', done: false },
@@ -1984,8 +1984,8 @@ describe('M19a ascension', () => {
     expect(await page.textContent('#brief-asc')).toBe('A2');
     expect(await page.textContent('#briefing')).toContain('of 6 pages');
     expect(await page.evaluate(() => (window as any).__onni.run().ascension)).toBe(2);
-    // Jump to the Festival day with one Goodwill left: missing it ends the round.
-    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 5; r.goodwill = 1; r.score = 100; });
+    // Jump to the Festival day: its result ends the round.
+    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 5; r.score = 100; });
     await page.click('#quit-run');
     await page.waitForSelector('#continue-run');
     await page.click('#continue-run');
@@ -2003,7 +2003,7 @@ describe('M19a ascension', () => {
     await page.click('#settings-btn');
     await page.click('#round-log-btn');
     await page.waitForSelector('#round-log-text');
-    expect(await page.textContent('#round-log-text')).toMatch(/ronja A2 · seed \d+ · (won|lost|holiday)/);
+    expect(await page.textContent('#round-log-text')).toMatch(/ronja A2 · seed \d+ · (won|lost)/);
     expect(await page.textContent('#round-log-text')).toContain('Day 5');
     await snap(page, '142-round-log');
     await page.click('#round-log-close');
@@ -2019,7 +2019,7 @@ describe('M19b keepsakes', () => {
     const { page, errors } = await open(`${BASE}?seed=5&day=8`);
     await page.evaluate(() => {
       const run = {
-        seed: 91, courier: 'ronja', ascension: 12, options: { goodwill: true, slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
+        seed: 91, courier: 'ronja', ascension: 12, options: { slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
         nextCards: ['sunny_rounds', 'harbour_morning'], goodwill: 10, stamps: ['tailwind', 'lucky_horseshoe'], skills: [], gear: [], coins: 100, score: 20,
         removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],
         shop: { stock: [], bought: [] }, event: { id: 'workbench', done: false },
@@ -2719,7 +2719,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
 
   it('UX PR 3: the Tomorrow dialog on a pad: the highlight starts on the chosen card, the move picks, B keeps the choice; day 5 shows the Festival alone', async () => {
     const shopSave = (day: number, nextCards: string[] | null) => ({
-      seed: 77, courier: 'ronja', ascension: 0, options: { goodwill: true, slots: true }, day, card: nextCards ? nextCards[0] : 'midsummer', festival: 'midsummer',
+      seed: 77, courier: 'ronja', ascension: 0, options: { slots: true }, day, card: nextCards ? nextCards[0] : 'midsummer', festival: 'midsummer',
       nextCards, goodwill: 10, stamps: ['tailwind'], skills: [], gear: [], coins: 100, score: 20,
       removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [], shop: { stock: [{ kind: 'snack', id: 'coffee', price: 25 }], bought: [] },
     });
@@ -2770,7 +2770,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
   it('UX PR 4: the shop book shows full Stamp cards with the subclass edge, the subclass card with its ladder, a dormant Stamp; the Follow key rerolls', async () => {
     const { page, errors } = await open(`${BASE}?seed=3&day=60`);
     await page.evaluate(() => {
-      const run = { seed: 77, courier: 'wilma', ascension: 0, options: { goodwill: true, slots: false }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
+      const run = { seed: 77, courier: 'wilma', ascension: 0, options: { slots: false }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
         nextCards: ['sunny_rounds', 'lantern_night'], goodwill: 10, stamps: ['tailwind', 'wilma_sub_a', 'good_boy', 'whistle_stop', 'treat_pouch', 'flock'], skills: [], gear: [], coins: 140, score: 20,
         removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [], shop: { stock: [{ kind: 'snack', id: 'coffee', price: 25 }], bought: [] } };
       localStorage.setItem('onni.save', JSON.stringify({ version: 7, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
@@ -2964,7 +2964,7 @@ describe('M24 climb rewards', () => {
     await page.click('#dawn-skip');
     await page.waitForSelector('#briefing');
     // Jump to the Festival day, and make it a sure win.
-    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 5; r.goodwill = 9; r.score = 150; r.stamps = ['tailwind']; });
+    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 5; r.score = 150; r.stamps = ['tailwind']; });
     await page.click('#quit-run');
     await page.click('#continue-run');
     await page.waitForSelector('#briefing');

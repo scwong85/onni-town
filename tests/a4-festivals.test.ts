@@ -6,9 +6,9 @@ import { festivalPool, getCard, newRun, ROUND, roundPlanOptions, type FestivalDe
 
 const FEST = 'lantern_festival';
 const festDay = (courier: string, seed = 11, o: Partial<RunState> = {}): RunState =>
-  ({ ...newRun(seed, { goodwill: true, slots: true }, courier, [], [], 3), day: ROUND.days, festival: FEST, ...o });
+  ({ ...newRun(seed, { slots: true }, courier, [], [], 3), day: ROUND.days, festival: FEST, ...o });
 const finished = (o: Partial<RunState> = {}): RunState => ({
-  ...newRun(7, { goodwill: true, slots: true }, 'kai', [], [], 3), day: 6, ended: 'won', score: 200, delivered: 30, coins: 40, festival: FEST, ...o,
+  ...newRun(7, { slots: true }, 'kai', [], [], 3), day: 6, ended: 'won', score: 200, delivered: 30, coins: 40, festival: FEST, ...o,
 });
 
 describe('A4: the Lantern Festival', () => {
@@ -20,9 +20,9 @@ describe('A4: the Lantern Festival', () => {
     expect(festivalPool(6).map((f) => f.id)).not.toContain('lighthouse');
     expect(festivalPool(7).map((f) => f.id)).toEqual(expect.arrayContaining([FEST, 'lighthouse']));
     // Some seeds at A3 roll it as the round's Festival.
-    const rolled = Array.from({ length: 40 }, (_, i) => newRun(i + 1, { goodwill: true, slots: true }, 'ronja', [], [], 3).festival);
+    const rolled = Array.from({ length: 40 }, (_, i) => newRun(i + 1, { slots: true }, 'ronja', [], [], 3).festival);
     expect(rolled).toContain(FEST);
-    expect(Array.from({ length: 40 }, (_, i) => newRun(i + 1, { goodwill: true, slots: true }, 'ronja', [], [], 2).festival)).not.toContain(FEST);
+    expect(Array.from({ length: 40 }, (_, i) => newRun(i + 1, { slots: true }, 'ronja', [], [], 2).festival)).not.toContain(FEST);
   });
 
   it('is a Lantern Market day: the crowd, the stalls and the lantern strings', () => {
@@ -42,7 +42,7 @@ describe('A4: the Lantern Festival', () => {
     }
     expect(dragon).toBeGreaterThanOrEqual(6); // one a day
     for (const id of own) expect(getParcelDef(id).special).toBe('festival');
-    const ordinary = planDay(roundPlanOptions({ ...newRun(5, { goodwill: true, slots: true }, 'ronja'), day: 3, card: 'sunny_rounds' }));
+    const ordinary = planDay(roundPlanOptions({ ...newRun(5, { slots: true }, 'ronja'), day: 3, card: 'sunny_rounds' }));
     expect(ordinary.parcels.some((p) => own.has(p.defId))).toBe(false);
   });
 
@@ -53,7 +53,7 @@ describe('A4: the Lantern Festival', () => {
     const s = { ...freshSave(), meta: { ...freshSave().meta, postStamps: 999 } };
     expect(owns(s, coat.id)).toBe(false);
     expect(buyCosmeticWithPostStamps(s, coat.id)).toBeNull();
-    const lost = finishRound(s, finished({ ended: 'holiday' }));
+    const lost = finishRound(s, finished({ ended: 'lost' }));
     expect(lost.reward.festivalCosmetic).toBeUndefined();
     expect(owns(lost.save, coat.id)).toBe(false);
     const won = finishRound(s, finished());
@@ -68,7 +68,7 @@ describe('A4: the Lantern Festival', () => {
 
 describe('A4: the Midwinter Ice Fair', () => {
   const mid = (seed = 11, o: Partial<RunState> = {}): RunState =>
-    ({ ...newRun(seed, { goodwill: true, slots: true }, 'wilma', [], [], 10), day: ROUND.days, festival: 'midwinter', ...o });
+    ({ ...newRun(seed, { slots: true }, 'wilma', [], [], 10), day: ROUND.days, festival: 'midwinter', ...o });
 
   it('opens at A10', () => {
     expect(festivalPool(9).map((f) => f.id)).not.toContain('midwinter');

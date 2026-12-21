@@ -138,7 +138,7 @@ describe('M22 play-test: Sprinter\'s new moves', () => {
 });
 
 async function siriWorld(stamps: string[]): Promise<World> {
-  const run = { ...newRun(11, { goodwill: true, slots: true }, 'siri'), day: 2, dawnPick: undefined };
+  const run = { ...newRun(11, { slots: true }, 'siri'), day: 2, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
   delete plan.schedule;
   plan.surprises = { happenings: [] };
