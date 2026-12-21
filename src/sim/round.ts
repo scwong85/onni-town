@@ -486,10 +486,10 @@ const stampPrice = (run: RunState, id: string): number => priced(run, PRICES[get
 /** What the next Bookbinding costs. */
 export const bindingPrice = (run: RunState): number => priced(run, BOOK.bindingPrice + BOOK.bindingStep * (run.bindings ?? 0));
 
-/** The movement skills a courier can still buy. */
+/** The movement skills a courier can still buy (M31: one that needs another skill, such as Swoop, once it is had). */
 export function skillsFor(run: RunState): string[] {
   const k = runPerks(run);
-  return stampDefs.filter((s) => s.skill && s.effects.some((e) => !k[e.stat])).map((s) => s.id);
+  return stampDefs.filter((s) => s.skill && s.effects.some((e) => !k[e.stat]) && usable(s, k)).map((s) => s.id);
 }
 
 /** The shop's stock for today's visit (seeded by day and reroll count; rarer Stamps later in the round). */

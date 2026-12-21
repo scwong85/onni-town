@@ -52,6 +52,8 @@ export type Ranking = (id: string) => number;
 export interface DayStats {
   /** Seconds the courier had nothing in hand, in a bag or on a pet. */
   idle: number;
+  /** M31: deliveries made by a Swoop. */
+  swoops?: number;
   /** Most parcels waiting at once. */
   peakWaiting: number;
   knocks: number;
@@ -130,7 +132,10 @@ export class PacedBot {
     const sled = mods.sledSpeed * 0.85;
     // The dash and the double jump cut corners and climbs: a little quicker over a day.
     // M29 step 4: fragile mail takes the jump away too (no hops over fences and kerbs, no glide down).
-    const agile = (mods.dash ? 1.08 : 1) * (mods.airJump ? 1.05 : 1) * (mods.noJump ? 0.94 : 1);
+    // M31 Mantle: low walls are climbed, not walked round: worth most to couriers without the double jump and to
+    // anyone with fragile mail (route 1.5 -> 1.35 for a typical player). Not with a two-person parcel or the cart.
+    const climbs = (mods.mantle ?? 1) > 0 && (!mods.airJump || mods.noJump) ? 1.5 / 1.35 : 1;
+    const agile = (mods.dash ? 1.08 : 1) * (mods.airJump ? 1.05 : 1) * (mods.noJump ? 0.94 : 1) * climbs;
     return Math.max(0.5, Math.max(walk, sled) * agile);
   }
 
@@ -138,10 +143,10 @@ export class PacedBot {
    * Walk (in time) to `to`, then stand there. `to` is read again on arrival: a recipient out walking has moved
    * on meanwhile, and a player would have followed them (the walk time already covers the chase, roughly).
    */
-  private travel(to: () => { x: number; y: number; z: number }, shorten = 0): void {
+  private travel(to: () => { x: number; y: number; z: number }, shorten = 0, fumble = this.skill.fumble): void {
     const p = this.me;
     const d = Math.max(0, dist(p.pos, to()) * this.skill.route - shorten);
-    this.wait(d / this.speed() + this.skill.fumble);
+    this.wait(d / this.speed() + fumble);
     if (!this.playing) return;
     const at = to();
     teleportPlayer(this.w, 0, { x: at.x, y: at.y + CAPSULE_CENTER_Y + 0.05, z: at.z });
@@ -313,6 +318,16 @@ export class PacedBot {
     return q.delivered;
   }
 
+  /** Swoop (M31): run up to 3 m short and dash past them; no stopping to hand it over (no fumble). */
+  private swoop(q: { recipientId: string; delivered: boolean }): boolean {
+    this.travel(() => { const r = this.recipientPos(q.recipientId); return { x: r.x + 0.9, y: r.y, z: r.z - 3 }; }, 0, 0);
+    if (!this.playing || this.rng() < this.skill.miss) return false;
+    this.me.facing = 0;
+    for (let i = 0; i < 20 && !q.delivered; i++) tickAs(this.w, 0, { moveZ: 1, buttons: i === 0 ? Button.DASH : 0 });
+    if (q.delivered) this.stats.swoops = (this.stats.swoops ?? 0) + 1;
+    return q.delivered;
+  }
+
   /** Siri's drop-off (M18): let go in the air `height` metres above the recipient. */
   private airDrop(q: { uid: number; recipientId: string; delivered: boolean }, height: number): boolean {
     const at = () => { const r = this.recipientPos(q.recipientId); return { x: r.x, y: r.y + height, z: r.z + 0.4 }; };
@@ -349,6 +364,9 @@ export class PacedBot {
       if (this.playing && !q.delivered && q.holder !== 0) { const back = q as unknown as { uid: number; pos: { x: number; y: number; z: number }; holder: number | null; pet: boolean; condition: number }; if (!this.pickUp(back)) return false; }
     } else if (k.airDrop && this.skill.dropFrom > 0 && q.holder === 0) {
       if (this.airDrop(q as never, this.skill.dropFrom)) return true;
+    }
+    if (!q.delivered && k.swoop > 0 && q.holder === 0 && this.playing) {
+      if (this.swoop(q)) return true;
     }
     for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]] as const) {
       const at = () => { const r = this.recipientPos(q.recipientId); return { x: r.x + dx * 0.9, y: r.y, z: r.z + dz * 0.9 }; };

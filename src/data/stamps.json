@@ -1470,6 +1470,27 @@
       "role": "utility"
     },
     {
+      "id": "skill_swoop",
+      "name": "Swoop",
+      "blurb": "Dash past a parcel's recipient and they take it from your hands, and you get the dash back. Needs Gale Dash.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "needs": "canDash",
+      "effects": [
+        {
+          "stat": "swoop",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "skill": true,
+      "art": {
+        "glyph": "skill_swoop"
+      },
+      "role": "utility"
+    },
+    {
       "id": "kai_signature",
       "name": "Air Mail",
       "blurb": "Throw a parcel into its recipient's arms and it counts as delivered, and an Air Mail delivery tips 50% more and warms +2. 10 m or more: Long shot! Heavy parcels can be thrown too, but only a short way. No hand cart.",

@@ -71,6 +71,9 @@ function shop(run: RunState, rank: Ranking, unlocked: string[]): { spent: number
     // Wilma fills her pack.
     const pet = stock.find(({ it }) => it.kind === 'pet');
     if (run.courier === 'wilma' && pet && run.coins >= pet.it.price + 20) buy(run, pet.i);
+    // M31: Swoop, once the courier can dash (the bot buys no other skill).
+    const swoop = stock.find(({ it }) => it.kind === 'skill' && it.id === 'skill_swoop');
+    if (swoop && !sh.bought.includes(swoop.i) && run.coins >= swoop.it.price + 20) buy(run, swoop.i);
     if (pass < 2 && run.coins >= rerollPrice(run) + 70) { if (reroll(run, unlocked)) rerolls++; } else break;
   }
   // Over the page limit: take out the weakest (free).

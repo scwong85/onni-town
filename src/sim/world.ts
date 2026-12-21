@@ -69,7 +69,7 @@ export interface DeliveryRecord {
   /** Rank test letter: whose test it was (-1 otherwise). */
   forPlayer: number;
   /** M18: handed over from afar: thrown (Air Mail), by a pet sent off, or let go from the air (a drop-off). */
-  via?: 'throw' | 'pet' | 'drop' | 'slot' | 'pass';
+  via?: 'throw' | 'pet' | 'drop' | 'slot' | 'pass' | 'swoop';
   /** M18: how far it was thrown, how far it fell (metres), and which pet took it. */
   distance?: number;
   pet?: PetKind;
@@ -739,6 +739,15 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       const at = q ? now.posOf(q.recipientId) : undefined;
       if (q && at && Math.hypot(at.x - p.pos.x, at.z - p.pos.z) <= (p.slide > 0 ? SLIDE_REACH : DUMBWAITER_REACH) && Math.abs(at.y - (p.pos.y - CAPSULE_CENTER_Y)) < 1.5) deliver(world, p, q, q.recipientId, now, 'pass');
     }
+    // Swoop (M31): a dash past the recipient hands over what you carry (on the ground or in the air) and gives the dash back.
+    if (p.perks.swoop > 0 && p.dashTime > 0 && !p.scene) {
+      const q = s.parcels.find((x) => x.holder === p.id && x.holder2 === null && !x.delivered && !x.cart && !x.bag && !x.stack && s.plan.parcels[x.uid]);
+      const at = q ? now.posOf(q.recipientId) : undefined;
+      if (q && at && Math.hypot(at.x - p.pos.x, at.z - p.pos.z) <= SWOOP.reach && Math.abs(at.y - (p.pos.y - CAPSULE_CENTER_Y)) < SWOOP.height) {
+        deliver(world, p, q, q.recipientId, now, 'swoop');
+        p.dashUsed = false; p.dashCount = 0;
+      }
+    }
     if (!throwHeld || !throwable) { p.throwCharge = 0; p.aimHold = 0; p.aimStart = -1; }
 
     const room = keeperRoom(s, p.id, p.perks.satchel, p.perks.petCarry, p.perks.heavyHerd > 0);
@@ -1252,6 +1261,8 @@ const RAM_DOOR = 2.5, MOVING_DAY_DOOR = 4;
 
 /** M31: a climb onto a ledge jolts a stack like a landing at this speed (m/s). */
 export const CLIMB_JOLT = 6;
+/** M31 Swoop: how near (across, and in height) a dash must pass the recipient. */
+export const SWOOP = { reach: 1.8, height: 1.5 } as const;
 /** What jolts a stack this tick: a landing's speed, or a climb's end (M31). */
 const jolt = (p: PlayerState): number => (p.landed > 0 ? p.landed : p.mantled ? CLIMB_JOLT : 0);
 /** Bruno's tall stack (M22): from this many parcels on top of the one in hand, it sways. */
@@ -2186,6 +2197,7 @@ export function flourishesFor(d: {
   if (d.via === 'pet') out.push('goodpet');
   if (d.via === 'drop') out.push('above');
   if (d.via === 'slot') out.push('letterbox');
+  if (d.via === 'swoop') out.push('swoop');
   return out.filter((id) => FLOURISH_IDS.includes(id));
 }
 
@@ -2243,7 +2255,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // M22 Ronja: Hand-off (delivered within 3 s of taking it); First Class Rush (a seal from the pouch).
   bump(k.handOff >= 1 && parcel.takenAt !== undefined && s.tick - parcel.takenAt <= 3 * TICK_RATE);
   // Tower's rank III (M23c): mail off a steady stack of 6 or more.
-  const tower = (via === undefined || via === 'pass' || via === 'throw') && (parcel.stack || parcel.holder === p.id) ? towerHeight(s, p.id) : 0;
+  const tower = (via === undefined || via === 'pass' || via === 'swoop' || via === 'throw') && (parcel.stack || parcel.holder === p.id) ? towerHeight(s, p.id) : 0;
   bump(k.steadyStar >= 1 && steadyStack(p) && tower >= BALANCE.starFrom);
   // Penthouse (M23d Tower combo): mail off a stack of 8 or more. Fetch Champion: mail a pet caught from her throw.
   bump(k.penthouse >= 1 && tower >= PENTHOUSE);
