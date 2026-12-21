@@ -1801,8 +1801,11 @@ describe('M17 rounds', () => {
     expect(run0.seed).toBe(4242);
     await page.waitForSelector('#briefing');
     await snap(page, '112-briefing');
+    // M32: the briefing says where the day dawns (day 1: the Harbour), and the plan agrees.
+    expect(await page.textContent('#brief-dawn')).toContain('Harbour');
     await page.click('#start-day');
     await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.start.district)).toBe('harbour');
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].stamps)).toEqual(run0.stamps);
     expect(await page.isVisible('#round-bar')).toBe(true);
     await deliverSome(page, 4);

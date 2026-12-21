@@ -21,7 +21,7 @@ import type { RoundLogEntry } from '../save/types';
 import { EVENT_INFO, WEATHER_INFO } from '../sim/dayplan';
 import {
   answerEvent, buy, chooseCard, convert, removalReverts, eventChoices, getCard, openShop, overSlots, PRICES, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, slotsOf, BOOK, finalScore, outOfReach, runPerks, ghostOffers, upgradableIn,
-  courierDefs, courierTheme, DAWN_KEEPSAKE_FROM, runPets, tradeable, turfOf, TURF, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem,
+  courierDefs, courierTheme, DAWN_KEEPSAKE_FROM, runPets, tradeable, turfOf, TURF, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem, dawnAt,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
 import { bookCount, bookPages, comboDefs, combosIn, convertible, copiesStack, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
@@ -54,9 +54,12 @@ const stampCard = (id: string, extra = '', book?: readonly string[]) => {
   return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="art">${stampSvg(d, 96)}</div>${d.courier ? `<div class="own-tag">${esc(courierTheme(d.courier).name)}'s ${styleTag(id)}</div>` : ''}<div class="n">${esc(d.name)}</div><div class="muted">${esc(stampWords(d.blurb))}</div>${stackTag(id)}${book ? gapNote(id, book) + ownedNote(id, book) : ''}${extra}</div>`;
 };
 
+/** M32: "at the Harbour", "on the Hill"... for the briefing and the Tomorrow dialog. */
+const dawnLine = (d: string): string => ({ harbour: 'at the Harbour', oldtown: 'in Old Town', hill: 'on the Hill', cliffs: 'at the lighthouse cliffs', island: 'on the Island', fogpoint: 'at Fog Point', skerries: 'on the Skerries', fell: 'in Chinatown' } as Record<string, string>)[d] ?? `in ${districtName(d)}`;
+
 /** A day card's ingredients, in a line. */
 function cardLine(c: DayCard | FestivalDef): string {
-  const bits = [WEATHER_INFO[c.weather].name, c.event !== 'none' ? EVENT_INFO[c.event].name : '', c.focus.map(districtName).join(' & ')];
+  const bits = [WEATHER_INFO[c.weather].name, c.event !== 'none' ? EVENT_INFO[c.event].name : '', (c as DayCard).generic ? 'dawns anywhere' : c.focus.map(districtName).join(' & ')];
   if (c.tipMul) bits.push(`tips ×${c.tipMul}`);
   if ('reward' in c && c.reward) bits.push(`+${c.reward}&nbsp;${COIN} if you meet the goal`);
   // M30: the cards that change the stars.
@@ -444,7 +447,8 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
     <div class="brief-cols"><div class="brief-col">
     <section class="block today">
       <div class="block-head">${icon('letter')} Today</div>
-      <div class="today-row"><div><h2 id="brief-card">${fest ? '🎉 ' : ''}${esc(c.name)}</h2><p>${esc(c.blurb)}</p><p class="muted">${cardLine(c)}</p></div>
+      <div class="today-row"><div><h2 id="brief-card">${fest ? '🎉 ' : ''}${esc(c.name)}</h2><p>${esc(c.blurb)}</p><p class="muted">${cardLine(c)}</p>
+        <p id="brief-dawn" class="dawn">🌅 Dawn ${dawnLine(dawnAt(run, c.id, run.day, restored))}</p></div>
         <div class="target"><span class="muted">${fest ? 'Festival target' : 'Star goal'}</span><b id="brief-target">${R.target}&nbsp;★</b></div></div>
       <p class="muted" id="brief-stakes">${fest ? 'Reach it to win the round.' : `Reach it for the card's ${goalCoins(run)}&nbsp;${COIN}.`}</p>
       ${good}
@@ -611,7 +615,7 @@ function subclassCard(run: RunState, sub: ReturnType<typeof subclassOf>): string
     }).join('')}</div></div>`;
 }
 
-export function showRoundShop(run: RunState, unlocked: readonly string[], onChange: () => void, onDone: () => void): Closable {
+export function showRoundShop(run: RunState, unlocked: readonly string[], onChange: () => void, onDone: () => void, restored: readonly string[] = []): Closable {
   const root = el('', 'round-shop', 'ui screen full');
   let picking: EventChoice | null = null;
   let first: string | null = null;
@@ -734,7 +738,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       dialog = null;
       keep(render);
       root.querySelector<HTMLElement>(`#${from}`)?.focus();
-    }, root);
+    }, root, restored);
   };
   // The see-through key (T) opens it, which means nothing here; the follow key (R) rerolls. Both as bound in Controls.
   const tKey = (e: KeyboardEvent) => {
@@ -762,7 +766,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
  * UX PR 3: tomorrow's day card in a dialog over the shop. ◀ ▶ (or a click) choose, Set off confirms,
  * Back / Esc / B / the scrim go back to the shop with the choice kept. Day 5 shows the Festival alone.
  */
-export function showTomorrow(run: RunState, onChoose: (i: 0 | 1) => void, onGo: () => void, onBack: () => void, host: HTMLElement): Closable {
+export function showTomorrow(run: RunState, onChoose: (i: 0 | 1) => void, onGo: () => void, onBack: () => void, host: HTMLElement, restored: readonly string[] = []): Closable {
   const box = document.createElement('div');
   box.id = 'tomorrow';
   box.className = 'tmr';
@@ -771,7 +775,7 @@ export function showTomorrow(run: RunState, onChoose: (i: 0 | 1) => void, onGo: 
     const tb = turfBadge(c, run.courier, true);
     const bits = [WEATHER_INFO[c.weather].name, c.event !== 'none' ? EVENT_INFO[c.event].name : ''].filter(Boolean).join(' · ');
     return `<b class="tmr-name">${esc(c.name)}</b>${tb ? `<span class="tmr-turf">${tb}</span>` : ''}<p>${esc(c.blurb)}</p>
-      <dl><dt>Weather</dt><dd>${bits || '—'}</dd><dt>Districts</dt><dd>${c.focus.map(districtName).join(' & ') || 'all of town'}</dd>
+      <dl><dt>Dawn</dt><dd>${dawnLine(dawnAt(run, c.id, run.day, restored))}</dd><dt>Weather</dt><dd>${bits || '—'}</dd>${(c as DayCard).generic ? '' : `<dt>Districts</dt><dd>${c.focus.map(districtName).join(' & ') || 'all of town'}</dd>`}
       ${c.tipMul ? `<dt>Tips</dt><dd>×${c.tipMul}</dd>` : ''}${'reward' in c && c.reward ? `<dt>Reward</dt><dd>+${c.reward}&nbsp;${COIN} if you meet the goal</dd>` : ''}</dl>
       ${on ? '<span class="tmr-on">✓ Chosen</span>' : ''}<span hidden>${id}</span>`;
   };

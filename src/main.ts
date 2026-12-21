@@ -670,7 +670,7 @@ async function boot() {
       delete run!.shop;
       saveRun();
       dawn();
-    });
+    }, save.town.restored);
     show(shopUi, 'shop');
   };
   const startRoundDay = async () => {

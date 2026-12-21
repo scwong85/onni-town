@@ -70,7 +70,7 @@ export interface District {
 export type DistrictId = string;
 /** `[minX, minZ, maxX, maxZ]`, strict bounds; `null` leaves that side open. */
 type Area = [number | null, number | null, number | null, number | null];
-interface DistrictRule { id: string; bumpy?: boolean; spray?: boolean; cold?: number; region?: string; area: Area; map?: [number, number, number, number] }
+interface DistrictRule { id: string; start?: { stop: string } | { at: [number, number, number] }; ring?: string[]; post?: string; bumpy?: boolean; spray?: boolean; cold?: number; region?: string; area: Area; map?: [number, number, number, number] }
 interface RegionRule { id: string; music?: string; ice?: Zone[] }
 const DISTRICTS = registry.districts as DistrictRule[];
 const REGION_RULES = registry.regions as RegionRule[];
@@ -87,6 +87,22 @@ export const regionIce = (open: readonly string[]): Zone[] => REGION_RULES.filte
 export const isSpray = (x: number, z: number): boolean => Boolean(ruleAt(x, z).spray);
 /** R3: how many times faster hot and cold parcels drift to room temperature out in this air (Fell Valley's deep cold); 1 elsewhere. */
 export const coldAt = (x: number, z: number): number => ruleAt(x, z).cold ?? 1;
+/** M32: the districts a day that starts in this one plays in, besides itself (the ones on foot from it). */
+export const districtRing = (id: string): readonly string[] => DISTRICTS.find((d) => d.id === id)?.ring ?? [];
+/** M32: the townsperson who holds a district's overflow mail (the Harbour's is Halla at the post office). */
+export const districtPost = (id: string): string => DISTRICTS.find((d) => d.id === id)?.post ?? 'halla_post';
+/** M32: where a day that starts in this district puts the courier: a bus or ferry stop's front, or a fixed point (a little above the ground). */
+export function districtStart(id: string, stops: Readonly<Record<string, readonly number[]>> = (data as unknown as Level).busStops): [number, number, number] {
+  const s = DISTRICTS.find((d) => d.id === id)?.start;
+  if (s && 'stop' in s) {
+    const b = stops[s.stop];
+    if (b) { const r = (b[3]! * Math.PI) / 180; return [b[0]! + Math.sin(r) * 2.4, b[1]! + 1, b[2]! + Math.cos(r) * 2.4]; }
+  }
+  if (s && 'at' in s) return [...s.at];
+  return [...(data as unknown as Level).spawn];
+}
+/** The districts `regions.json` lists, in order. */
+export const districtIds = (): string[] => DISTRICTS.map((d) => d.id);
 /** The rectangle the town map shades for a district while it is closed, if it has one. */
 export const districtMapArea = (id: string): readonly [number, number, number, number] | undefined => DISTRICTS.find((d) => d.id === id)?.map;
 /** The streamed region a district lies in, if any. */
@@ -151,6 +167,7 @@ export function checkRegistry(districts: readonly { id: string }[], files: Reado
   for (const r of REGION_RULES) if (!files[`../data/regions/${r.id}.json`]) throw new Error(`regions.json: region ${r.id} has no regions/${r.id}.json`);
   for (const f of Object.keys(files)) { const id = f.replace(/^.*\/|\.json$/g, ''); if (!regionIds.has(id)) throw new Error(`regions/${id}.json is not in regions.json`); }
   for (const d of districts) if (!ids.has(d.id)) throw new Error(`district ${d.id} (walls and gates) is not in regions.json`);
+  for (const d of DISTRICTS) for (const r of d.ring ?? []) if (!ids.has(r)) throw new Error(`regions.json: district ${d.id} has an unknown neighbour ${r}`);
 }
 checkRegistry(base.districts);
 

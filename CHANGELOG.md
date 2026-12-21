@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-21 — M32: Dawn in a different district
+
+Plan: `docs/plans/M32-dawn-in-a-different-district.md`.
+- **A start district every day:** day 1 dawns in the Harbour, the Festival in its own place (the Harbour; Lighthouse Night at the cliffs), days 2–4 each in a district other than the day before. A day card with a place of its own starts there (`start` in `daycards.json`: Kite Hill on the Hill, the Skerries run at the ferry stop, Chinatown run at the lift...). The five weather cards (Sunny rounds, Quiet Sunday, Market rush, Fog morning, First snow) are `generic`: their start is a seeded order of the districts, the first that is open and reachable (a region needs its route restored, the cliffs and the Island their skills). Day 2 keeps the early rule: the Harbour's neighbour.
+- **Tomorrow's two cards dawn in different districts**, neither today's (`cardChoices`, `dawnAt`); the Tomorrow dialog and the briefing say *Dawn in Old Town / at Fog Point...*, and a toast at dawn gives the place's one rule.
+- **Where you stand:** the courier starts at the district's bus or ferry stop (or a fixed point), a step apart in co-op, and a fall into the canal, a mid-run join and the first frame use it (`DayPlan.start`, `spawnFor(i, plan)`; `physics.teleport` now updates the collider at once). Data: `start`, `ring`, `post` for each district in `regions.json`.
+- **Local mail on days 3–4:** parcels wait in, and go to, the start district and the districts on foot from it (its *ring*, plus the card's own districts), with one far errand a day (a bus or ferry away; its tier pays for the trip) and yesterday's late mail unchanged. Overflow mail and the mail boat's parcels wait with the district's own post (Halla; Mrs Pip, Liisa, Meri, Olli, Maja, Brynja, Mei), not always the Harbour post office (`DayPlan.post`). The Festival keeps the whole town.
+- **Free play** from day 6 rotates through the open districts too (its own random stream).
+- **Measured** (40 seeds, Ronja, all routes restored, day 3): median pickup to door 90–120 m on weather days (was 157 m on a town day and 210–304 m on region days); starts spread over six districts instead of the Harbour.
+- **No save change, no protocol change** (the plan is already sent whole to guests).
+- **Bots:** the paced bot rides the bus or ferry to and from Fog Point and the Skerries (walk to the stop, 10 s, walk from the other); `BAL_RESTORED=1` plays rounds with the routes restored.
+- Tests (`tests/m32-dawn.test.ts`): the registry (starts in their district, rings, posts who live there), a start away from yesterday's through whichever card is picked, cards' own starts, region and reach gating, determinism and the briefing agreeing with the plan, tomorrow's cards dawning apart, mail in the ring with at most a couple of errands, the Skerries post, the Festival, standing at the start, a fall returning to it. The e2e checks the day-1 briefing and plan.
+- *Next:* M33 Chinatown (a middle lane, a footbridge loop, an arcade, happenings), M34 the Island, cliffs and Hill hamlets, M35 the Skerries and Fog Point loops.
+
 ## 2026-12-21 — M31: Mantle and Swoop
 
 Plan: `docs/plans/M31-mantle-and-swoop.md`.

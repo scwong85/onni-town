@@ -9,13 +9,14 @@ import { THROW } from '../../src/sim/flight';
 import { getParcelDef } from '../../src/sim/content';
 import { planDay } from '../../src/sim/dayplan';
 import { Button } from '../../src/sim/input';
+import { regionAt } from '../../src/sim/level';
 import { CAPSULE_CENTER_Y } from '../../src/sim/physics';
 import { MOVEMENT } from '../../src/sim/players';
 import { npcAt } from '../../src/sim/routines';
 import { daySeed, ROUND, roundPlanOptions, type RunState } from '../../src/sim/round';
 import { mulberry32 } from '../../src/sim/rng';
 import { getQuestDef } from '../../src/sim/quests';
-import { atHome, awaitingReply, createWorld, dispatchable, idlePets, setCourier, slotsIn, teleportPlayer, TICK_RATE, type World } from '../../src/sim/world';
+import { atHome, awaitingReply, BUS_SECONDS, createWorld, dispatchable, idlePets, setCourier, slotsIn, teleportPlayer, TICK_RATE, type World } from '../../src/sim/world';
 import { npcDefs } from '../../src/sim/content';
 import { tickAs } from '../bots';
 
@@ -64,8 +65,10 @@ export interface DayStats {
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** The world for a run's day, as the game builds it (main.ts startRoundDay + the host's setCourier). */
+export const BOT_RESTORED: string[] = process.env.BAL_RESTORED ? ['coast_road', 'ferry_line', 'pass_road', 'ferry_pier'] : [];
 export async function roundWorld(run: RunState): Promise<World> {
-  const plan = planDay(roundPlanOptions(run));
+  // BAL_RESTORED=1: the town's three routes and the pier are restored, so days can start (and send mail) in Fog Point, the Skerries and Chinatown (M32).
+  const plan = planDay(roundPlanOptions(run, BOT_RESTORED));
   const w = await createWorld(daySeed(run), 1, { plan, dayLength: ROUND.dayLength });
   setCourier(w, 0, { courier: run.courier, stamps: run.stamps, skills: run.skills, gear: run.gear, snacks: run.snacks });
   return w;
@@ -145,8 +148,20 @@ export class PacedBot {
    */
   private travel(to: () => { x: number; y: number; z: number }, shorten = 0, fumble = this.skill.fumble): void {
     const p = this.me;
-    const d = Math.max(0, dist(p.pos, to()) * this.skill.route - shorten);
-    this.wait(d / this.speed() + fumble);
+    // M32: a trip into or out of Fog Point or the Skerries is a walk to the bus or ferry stop, the ride (the day skips BUS_SECONDS), and a walk from the other stop.
+    const dest = to();
+    const lines: [string, string, string][] = [['town', 'fogpoint', 'fogpoint'], ['island', 'skerries', 'skerries']];
+    const rf = regionAt(p.pos.x, p.pos.z), rt = regionAt(dest.x, dest.z);
+    const line = rf !== rt ? lines.find(([, , reg]) => rf === reg || rt === reg) : undefined;
+    const stops = this.w.level.busStops;
+    let d = Math.max(0, dist(p.pos, dest) * this.skill.route - shorten), ride = 0;
+    if (line && stops[line[0]] && stops[line[1]]) {
+      const [a0, b0] = [stops[line[0]]!, stops[line[1]]!];
+      const from = rf === line[2] ? b0 : a0, into = rt === line[2] ? b0 : a0;
+      d = Math.max(0, (dist(p.pos, { x: from[0], z: from[2] }) + dist({ x: into[0], z: into[2] }, dest)) * this.skill.route - shorten);
+      ride = BUS_SECONDS;
+    }
+    this.wait(d / this.speed() + ride + fumble);
     if (!this.playing) return;
     const at = to();
     teleportPlayer(this.w, 0, { x: at.x, y: at.y + CAPSULE_CENTER_Y + 0.05, z: at.z });

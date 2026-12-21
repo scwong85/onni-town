@@ -8,7 +8,7 @@ import {
   slotsOf, takeDawnKeepsake, takeDawnPick, upgradableIn, type RunOptions, type RunState,
 } from '../../src/sim/round';
 import { bookPages, getStampDef, isKeepsake, levelUnlocks, pageCost, rareLocks, stampDefs, styleCounts, styleDefs, styleOf } from '../../src/sim/stamps';
-import { PacedBot, roundWorld, SKILLS, type DayStats, type Ranking, type Skill } from './pacedBot';
+import { BOT_RESTORED, PacedBot, roundWorld, SKILLS, type DayStats, type Ranking, type Skill } from './pacedBot';
 
 export interface DayRecord {
   day: number; card: string; warmth: number; target: number; met: boolean; deliveries: number; coins: number;
@@ -108,7 +108,7 @@ export function preferStyle(rank: Ranking, courier: string, book: () => readonly
 
 export async function playRound(courier: string, level: number, skill: Skill, seed: number, baseRank: Ranking = rarityRanking, options: RunOptions = { slots: true }): Promise<RoundRecord> {
   const unlocked = unlockedAt(level);
-  const run = newRun(seed, options, courier, [], unlocked, level);
+  const run = newRun(seed, options, courier, BOT_RESTORED, unlocked, level);
   // The book the bot is building: the run's between days, its courier's during a day.
   let live: () => readonly string[] = () => run.stamps;
   const rank = preferStyle(baseRank, courier, () => live());

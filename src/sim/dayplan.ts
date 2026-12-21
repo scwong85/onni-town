@@ -4,7 +4,7 @@ import icefair from '../data/icefair.json';
 import type { CrowdDay } from './crowd';
 import { pickFavour, type FavourAsk } from './favours';
 import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
-import { BRIDGE_WORKS, districtAt, regionAt, regionIce, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
+import { BRIDGE_WORKS, districtAt, districtPost, districtRing, districtStart, regionAt, regionIce, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
 import { mulberry32 } from './rng';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
@@ -118,6 +118,10 @@ export interface RoundDay {
   target: number;
   /** Districts where most of today's mail goes (the rest of town is still reachable). */
   focus: string[];
+  /** M32: where the day dawns, best first (the first that is open and reachable wins; the Harbour otherwise). Absent: the Harbour, the whole town in play. */
+  startPref?: string[];
+  /** M32: the card has no place of its own, so its districts are the start's ring. */
+  generic?: boolean;
   /** Days 1–2: mail comes from, and goes to, only these (the Harbour and one district next to it); every district is in play from day 3. */
   limit?: string[];
   /** Relative weight of parcels by their own tier (index 1–4). */
@@ -160,6 +164,10 @@ export const FAR_DUE_SECONDS = 120;
 
 /** Everything about a day that the seed decides. Plain data: the host sends it to guests as is. */
 export interface DayPlan {
+  /** M32: the district the day dawns in and where couriers stand (a respawn, a join and the first frame use it); absent: the Harbour spawn. */
+  start?: { district: string; pos: [number, number, number] };
+  /** M32: whoever holds today's overflow mail (the start district's post), instead of Halla. */
+  post?: string;
   seed: number;
   dayNumber: number;
   players: number;
@@ -256,11 +264,11 @@ export const introDay = (n: number | undefined): number | undefined => (n !== un
 /** The first days of a round keep to two neighbouring districts, so a courier with few Stamps and skills is not sent across the whole map. */
 export const EARLY_DAYS = 2;
 /** Districts that border the Harbour on foot. */
-const HARBOUR_NEIGHBOURS = ['oldtown', 'hill', 'cliffs', 'island'];
+export const HARBOUR_NEIGHBOURS = ['oldtown', 'hill', 'cliffs', 'island'];
 /** Days 1–2: the Harbour and one neighbour from the day card's focus (one the courier can reach), else Old Town; the briefing shows these two. */
 export function starterDay(R: RoundDay, open: readonly string[]): RoundDay {
   const ok = (d: string) => HARBOUR_NEIGHBOURS.includes(d) && open.includes(d) && !R.unreachable?.includes(d);
-  const partner = R.focus.find(ok) ?? ['oldtown', 'hill'].find(ok) ?? 'oldtown';
+  const partner = (R.day >= 2 ? R.startPref?.find(ok) : undefined) ?? R.focus.find(ok) ?? ['oldtown', 'hill'].find(ok) ?? 'oldtown';
   const limit = ['harbour', partner];
   return { ...R, focus: limit, limit };
 }
@@ -310,12 +318,33 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
 
   const open = openDistricts(o.round ? MAX_RANK : o.teamRank ?? MAX_RANK, level, restored);
   const R = o.round && o.round.day <= EARLY_DAYS ? starterDay(o.round, open) : o.round;
+  const canReach = (d: string) => !R?.unreachable?.includes(d);
+  // M32: where the day dawns. Round days: day 1 the Harbour, day 2 the early pair's partner, then the card's first start that is open and reachable
+  // (the Harbour otherwise), the Festival's own. Free play past the intro days rotates through the open districts (its own random stream).
+  let startD = 'harbour';
+  if (R?.startPref) {
+    if (R.day <= EARLY_DAYS) startD = R.day === 1 ? 'harbour' : R.limit?.find((d) => d !== 'harbour') ?? 'harbour';
+    else startD = R.startPref.find((d) => open.includes(d) && canReach(d)) ?? 'harbour';
+  } else if (!o.round && !intro && !o.festival && (o.dayNumber ?? 1) > 5) {
+    const cands = open.filter((d) => d !== 'harbour');
+    const rr = mulberry32(hashSeed(o.seed, 0x5747));
+    startD = cands.length && rr() < 0.8 ? cands[Math.floor(rr() * cands.length)]! : 'harbour';
+  }
+  const rotating = Boolean(R?.startPref) || startD !== 'harbour';
+  // Days 3–4 of a round (and free-play days that start away): the day's mail stays in the start's ring (the start, who is on foot from it, and a card's own districts); a
+  // few errands go further. The early days keep their pair; the Festival keeps the whole town.
+  const ringDay = R?.startPref ? R.day > EARLY_DAYS && R.day < 5 : startD !== 'harbour';
+  const ring = ringDay ? [...new Set([startD, ...districtRing(startD), ...(R && !R.generic ? R.focus : [])])].filter((d) => open.includes(d) && canReach(d)) : undefined;
+  const lim = R?.limit ?? ring;
   // Mail (recipients, senders, spots) stays inside the starter pair on the early days; `open` still says which districts the town has open.
-  const isOpen = (p: readonly number[]) => { const d = districtAt(p[0]!, p[2]!); return open.includes(d) && (!R?.limit || R.limit.includes(d)); };
+  const isOpenAll = (p: readonly number[]) => open.includes(districtAt(p[0]!, p[2]!));
+  const isOpen = (p: readonly number[]) => { const d = districtAt(p[0]!, p[2]!); return open.includes(d) && (!lim || lim.includes(d)); };
   const shortcuts = Object.keys(level.shortcuts);
   const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
-  const reachable = (p: readonly number[]) => !R?.unreachable?.includes(districtAt(p[0]!, p[2]!));
+  const reachable = (p: readonly number[]) => canReach(districtAt(p[0]!, p[2]!));
   const npcs = npcDefs.filter((n) => isAvailable(n, restored) && homes.has(n.id) && isOpen(homes.get(n.id)!) && reachable(homes.get(n.id)!));
+  // Townsfolk anywhere open: late mail and the day's few far errands may be for them.
+  const npcsAll = ring ? npcDefs.filter((n) => isAvailable(n, restored) && homes.has(n.id) && isOpenAll(homes.get(n.id)!) && reachable(homes.get(n.id)!)) : npcs;
   const given = new Map<string, number>();
   // Round days (M17): most mail is for townsfolk who live in the day card's districts.
   const focusIds = R ? npcs.filter((n) => R.focus.includes(districtAt(homes.get(n.id)![0]!, homes.get(n.id)![2]!))).map((n) => n.id) : [];
@@ -333,7 +362,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   // (a two-person parcel takes two). Up to 3 slots per sender; the rest wait at the post office with Halla.
   const placements = new Map(level.npcs.map((n) => [n.id, n]));
   const used = new Map<string, number>();
-  const POST = 'halla_post';
+  // M32: overflow mail waits with the start district's post (Halla on the Festival and where nothing is set).
+  const POST = rotating && !(R && R.day >= 5) ? districtPost(startD) : 'halla_post';
   const senderFor = (def: ParcelDef): { id: string; spawn: [number, number, number] } | null => {
     const need = def.size === 'duo' ? 2 : 1;
     const ok = (id: string) => {
@@ -359,7 +389,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const parcels: PlannedParcel[] = [];
   // Late mail comes back through the post office.
   for (const late of (o.lateMail ?? []).slice(0, 4)) {
-    if (!parcelDefs.some((d) => d.id === late.defId) || !npcs.some((n) => n.id === late.recipientId)) continue;
+    if (!parcelDefs.some((d) => d.id === late.defId) || !npcsAll.some((n) => n.id === late.recipientId)) continue;
     const def = getParcelDef(late.defId);
     const s = late.recipientId === POST ? null : senderFor({ ...def, senders: [POST] });
     const duo = def.size === 'duo';
@@ -392,10 +422,12 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     return d;
   };
   const duos = pool.filter((d) => d.size === 'duo'), singles = pool.filter((d) => d.size !== 'duo');
-  const add = (d: ParcelDef, fallback: () => [number, number, number]) => {
+  // M32: on a day that stays in its ring, one dawn parcel is an errand for someone outside it (a bus or a ferry away): the tier pays for the trip.
+  const errandTo = ring ? npcsAll.filter((n) => !npcs.some((m) => m.id === n.id)) : [];
+  const add = (d: ParcelDef, fallback: () => [number, number, number], errand = false) => {
     const s = senderFor(d);
     const spawn = s?.spawn ?? fallback();
-    const to = recipientFor(spawn, d, s?.id);
+    const to = errand && errandTo.length ? errandTo[Math.floor(rng() * errandTo.length)]!.id : recipientFor(spawn, d, s?.id);
     const home = homes.get(to)!;
     const far = regionAt(spawn[0], spawn[2]) !== regionAt(home[0]!, home[2]!);
     // Round days: an urgent parcel is due at noon; some others get a due time too (later days).
@@ -419,7 +451,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   }
   // Intro days: the day's new kind of mail shows up at least `want.n` times.
   const wanted = intro?.want && !festSet ? singles.filter((d) => d.traits.some((t) => intro.want!.traits.includes(t))) : [];
-  for (let i = 0; i < total - duoCount; i++) add(draw(i < (intro?.want?.n ?? 0) && wanted.length ? wanted : singles), () => spots[si++ % spots.length]!);
+  const lastSingle = total - duoCount - 1;
+  for (let i = 0; i < total - duoCount; i++) add(draw(i < (intro?.want?.n ?? 0) && wanted.length ? wanted : singles), () => spots[si++ % spots.length]!, i === lastSingle && lastSingle > 0 && R !== undefined && R.day >= 3);
   // Day 4 with the bridge closed: one parcel waiting on the harbour side is for someone in Old Town, so the day asks for a throw (or the long way round).
   if (intro && event === 'bridge') {
     const old = npcs.filter((n) => districtAt(homes.get(n.id)![0]!, homes.get(n.id)![2]!) === 'oldtown' && n.id !== POST);
@@ -493,7 +526,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   // M21: a favour from someone in town today whose errand fits the day.
   const inTown = new Set(npcs.map((n) => n.id));
   const favour = R?.favour ? pickFavour(o.seed, R.favour, (id) => (inTown.has(id) ? homes.get(id) : undefined), weather) : undefined;
-  const stream = planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined, Boolean(o.noDuo));
+  const stream = planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined, Boolean(o.noDuo), POST);
   return {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
     goldenFraction: (R ? 1 / 6 : GOLDEN_FRACTION) * (event === 'lanterns' ? 2 : 1) + (R?.goldenBonus ?? 0),
@@ -503,7 +536,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
     stream,
     mailTarget: R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
-    ...(R ? { round: { ...R, focus: [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
+    ...(rotating ? { start: { district: startD, pos: districtStart(startD, level.busStops) }, post: POST } : {}),
+    ...(R ? { round: { ...R, focus: ring && R.generic ? [...ring] : [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
     ...(o.festival ? { festival: { id: o.festival.id, name: o.festival.name } } : {}),
     ...(surprises ? { surprises } : {}),
     ...(favour ? { favour } : {}),
@@ -522,8 +556,9 @@ function planStream(
   /** Round days (M17): focused recipients, tier weights and the share of mail with a due time. */
   r?: { focus: readonly string[]; weightOf: (d: ParcelDef) => number; dueShare: number; dueMul?: number },
   noDuo = false,
+  post = 'halla_post',
 ): PlannedParcel[] {
-  const regionOf = (id: string | undefined) => { const h = homes.get(id ?? 'halla_post'); return h ? regionAt(h[0]!, h[2]!) : null; };
+  const regionOf = (id: string | undefined) => { const h = homes.get(id ?? post); return h ? regionAt(h[0]!, h[2]!) : null; };
   const rng = mulberry32(hashSeed(seed, 0x57e4));
   const senders = inTown.filter((id) => (placements.get(id)?.handoff ?? []).length > 0);
   const out: PlannedParcel[] = [];

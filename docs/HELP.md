@@ -89,6 +89,8 @@ A round is **5 days of 300 seconds** each.
 
 **Early days stay close to home.** On days 1 and 2 all the mail is to and from the Harbour and one neighbouring district from the day card (the briefing shows the two), and the first two days never draw a region run. From day 3 the whole map is in play.
 
+**Every day dawns somewhere else (M32).** Day 1 starts in the Harbour; after that each day starts in a district (the briefing says *Dawn in Old Town*, *at Fog Point*...), never the one you started yesterday in. A day card with a place of its own dawns there (Kite Hill on the Hill, the Skerries run at the ferry stop); the five weather cards (Sunny rounds, Quiet Sunday, Market rush, Fog morning, First snow) dawn in a district drawn for the day. Tomorrow's two cards always dawn in two different districts, so the card you pick also picks where you wake up. A region (Fog Point, the Skerries, Chinatown) can be a start only once its route is restored, and the cliffs and the Island only for couriers who can reach them. On days 3 and 4 the mail stays near: parcels wait in, and go to, the start's district and the districts on foot from it (the ring), with one far errand a day (a bus or ferry away, paid by its tier). Whatever does not fit at the senders' counters waits with the district's own post (Halla in the Harbour; Mrs Pip in Old Town, Liisa on the Hill, Meri at the cliffs, Olli on the Island, Maja at Fog Point, Brynja on the Skerries, Mei in Chinatown). A fall into the canal puts you back at the day's start. The Festival keeps the whole town. In free play from day 6 days rotate through the open districts too.
+
 **Day 5 is the Festival**: a special event with its own rules and a star target. Meet it and you win the round; miss it and the round is lost. Days 1–4 never end a round.
 
 **Stars.** Each delivery scores its 1–3 ★, plus **bonus ★**: +1 in golden hour, +1 on time (urgent mail), +1 in Early Bird's first 30 s, and some cards add +1 on every 4th or 5th delivery (the Wedding doubles every delivery's stars). Some Stamps add bonus ★ at sunset (for example Ronja's Signature Required, +1 for every three 3-star deliveries).
@@ -655,21 +657,21 @@ The seven former heart Stamps (Aino's Buns, Sea Legs and others) are ordinary sh
 
 ## 10. Day cards, turf and festivals
 
-Each evening you choose tomorrow from **two day cards**. A card sets weather, an event, focus districts, a reward and a tip multiplier. Gentle cards are easy; hard cards pay more.
+Each evening you choose tomorrow from **two day cards**. A card sets weather, an event, focus districts, where the day dawns, a reward and a tip multiplier. Gentle cards are easy; hard cards pay more.
 
 **Turf**: every hard card names couriers it *favours* (their **turf**: tip ×1.15) and couriers it makes *tough* (a harder day, but the reward is ×1.5 when you meet the target anyway). Pick cards that match your courier, or dare the tough ones for the *Out of Your Depth* commission.
 
 <!-- BEGIN:cards -->
 | Day card | Kind | Weather | Event | Districts | Blurb |
 |---|---|---|---|---|---|
-| Sunny rounds | gentle | clear | none | harbour, oldtown | Clear skies over the harbour and Old Town. |
+| Sunny rounds | gentle | clear | none | harbour, oldtown | Clear skies over the town. |
 | Harbour morning | gentle | clear | none | harbour, island | Boats in, crates out. Mail for the harbour and the Island. |
 | Lantern night | gentle | clear | lanterns | oldtown, cliffs | Lanterns on the cliffs path; Old Town is out late. |
 | Quiet Sunday | hard | clear | none | oldtown, hill | Few parcels, all of them hot. Don't let them cool. |
 | Market rush | hard | clear | market | harbour, oldtown | The square is full of stalls, and mail comes twice as fast. |
 | Lantern Market | hard | clear | lantern_market | harbour, oldtown | A sister town's lantern fair fills the harbour square and Old Town's street: shoulder to shoulder, stalls everywhere, and a dragon parade. |
-| Fog on the cliffs | hard | fog | none | harbour, cliffs | Thick fog from the harbour up to the lighthouse. |
-| First snow | hard | snow | none | hill, oldtown | Snow on the Hill: slippery steps, warm thanks. |
+| Fog on the cliffs | hard | fog | none | harbour, cliffs | Thick fog: you can see little past the next lamp. |
+| First snow | hard | snow | none | hill, oldtown | The first snow: slippery steps, warm thanks. |
 | Storm over the harbour | hard | gale | none | harbour, island | A gale off the sea. Tips ×1.3 for braving it. |
 | Bridge works | hard | clear | bridge | oldtown, hill | The Grand Bridge is under repair: go round to Old Town, or throw over the hoarding. |
 | Kite Hill | hard | gale | kites | hill, cliffs | Midsummer kites over the Hill and the cliffs. The gale is up: throws ride it, letters blow off course, and warm air rises off the slopes. |
