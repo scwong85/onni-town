@@ -2061,6 +2061,8 @@ describe('M19b keepsakes', () => {
       const s = (window as any).__onni.world.state;
       s.plan.surprises.happenings = [];
       s.plan.surprises.black.at = 0;
+      // The seal waits on a free hand-off slot of its sender; on a Hill morning the day's own mail can fill all four of them.
+      for (const q of s.parcels) q.pos = { ...q.pos, x: q.pos.x + 8 };
     });
     await page.waitForFunction(() => /black-seal/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 20_000 });
     const uid: number = await page.evaluate(() => {
