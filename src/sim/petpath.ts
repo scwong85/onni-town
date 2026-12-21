@@ -48,7 +48,7 @@ function floorAt(ix: Index, x: number, z: number, maxY: number, inset = 0): numb
   for (const b of near(ix, x, z)) {
     if (Math.abs(x - b.pos[0]) > b.size[0] / 2 - inset || Math.abs(z - b.pos[2]) > b.size[2] / 2 - inset) continue;
     const top = b.pos[1] + b.size[1] / 2;
-    if (top <= maxY && top > y) y = top;
+    if (top <= maxY + 1e-6 && top > y) y = top; // rounding room (a stair top of 1.7999999999999998)
   }
   return y;
 }
@@ -68,12 +68,24 @@ function standAt(ix: Index, x: number, z: number, y: number, step: number, broke
     if (b.breakable && broken[b.breakable] !== undefined) continue;
     if (Math.abs(x - b.pos[0]) >= b.size[0] / 2 + PATH.radius || Math.abs(z - b.pos[2]) >= b.size[2] / 2 + PATH.radius) continue;
     const top = b.pos[1] + b.size[1] / 2, bottom = b.pos[1] - b.size[1] / 2;
-    if (top <= base + step || bottom >= base + PATH.height) continue;
+    if (top <= base + step + 1e-6 || bottom >= base + PATH.height) continue;
     return null;
   }
-  const w = ix.water;
-  if (w && Math.abs(x - w.pos[0]) < w.size[0] / 2 && Math.abs(z - w.pos[2]) < w.size[2] / 2 && floor < w.pos[1] + w.size[1] / 2) return null;
+  if (wet(ix, x, z, floor)) return null;
+  // M30: not on the very lip of a drop. A narrow way over water (Eino's jetty, open to all since friendship went)
+  // planned the pet along its edge, where the real pet slid off the side and stood jiggling at the bank.
+  for (const [ex, ez] of LIP) {
+    const f = floorAt(ix, x + ex, z + ez, floor + step);
+    if (f === -Infinity || f < floor - PATH.drop || wet(ix, x + ex, z + ez, f)) return null;
+  }
   return floor;
+}
+/** How far from a drop or open water a planned point keeps (a way 1.5 m wide still has room). */
+const LIP: readonly [number, number][] = [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]];
+/** Whether (x, z) with its floor at `floor` is under the canal's surface. */
+function wet(ix: Index, x: number, z: number, floor: number): boolean {
+  const w = ix.water;
+  return Boolean(w && Math.abs(x - w.pos[0]) < w.size[0] / 2 && Math.abs(z - w.pos[2]) < w.size[2] / 2 && floor < w.pos[1] + w.size[1] / 2);
 }
 
 /** Can a pet walk straight from a to b (checked every 0.4 m)? Returns the feet height at b, or null. */

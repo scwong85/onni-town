@@ -74,7 +74,7 @@ HEAD = ["Stamp", "Rarity", "Tags", "What it does", "Notes"]
 
 def sec_stamps():
     parts = []
-    special = lambda s: any(s.get(k) for k in ("keepsake", "heart", "skill", "innate", "subclass"))
+    special = lambda s: any(s.get(k) for k in ("keepsake", "skill", "innate", "subclass"))
     shared = [s for s in STAMPS if not s.get("courier") and not special(s)]
     parts.append(f"### Shared Stamps ({len(shared)})\n\nAny courier can take these.\n\n" + table(HEAD, stamp_rows(shared)))
     for cid, c in COURIERS.items():
@@ -82,7 +82,6 @@ def sec_stamps():
         parts.append(f"### {c['name']} {c['title']} ({len(mine)})\n\n" + table(HEAD, stamp_rows(mine)))
     for key, title, blurb in (
         ("keepsake", "Keepsakes", "Found, not bought. They cost no book pages."),
-        ("heart", "Heart Stamps", "Friendship rewards from the townsfolk."),
         ("skill", "Skill Stamps", "Teach a movement skill. Other Stamps may need one."),
         ("innate", "Innate and subclass Stamps", "Granted by a courier or a subclass; never sold."),
     ):

@@ -5,7 +5,7 @@ import { mulberry32 } from '../src/sim/rng';
 
 describe('play test: the Pet harness in a round', () => {
   it('Siri with a pet buys the harness, then a second pet: both walk tomorrow', () => {
-    const run = newRun(7, { goodwill: true, slots: true }, 'siri');
+    const run = newRun(7, { slots: true }, 'siri');
     addPet(run, 'cat');
     expect(petRoom(run)).toBe(1);
     run.gear.push('pet_harness');

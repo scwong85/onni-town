@@ -38,7 +38,7 @@ Rounds are solo today: the title has no Host or Join button. Online play and Fre
 
 ## The game today (after R3 and the Chinatown pass)
 
-A *round* is five days ending in a Festival. You pick a courier (Ronja, Kai, Wilma, Bruno or Siri; each has two subclasses), build a **book of Stamps** (215 of them, 36 combos, role badges Engine / Scaler / Multiplier / Safety / Utility), and keep the town's **Goodwill** above zero. Details for everything below are in `docs/HELP.md`.
+A *round* is five days ending in a Festival. You pick a courier (Ronja, Kai, Wilma, Bruno or Siri; each has two subclasses), build a **book of Stamps** (215 of them, 36 combos, role badges Engine / Scaler / Multiplier / Safety / Utility), and meet each day's star goal; the Festival's star target on day 5 decides the round. Details for everything below are in `docs/HELP.md`.
 
 - **Days**: weather (clear, fog, snow, gale), a town event, day cards with courier **turf** (favoured and tough days), happenings (gulls, heat wave, cold snap and others), 8–18 parcels and a mail stream until sunset. Tips pay for distance and weight.
 - **Parcels**: fragile, heavy, hot, cold, urgent, secret, alive and two-person traits; you carry, throw, catch, sled and glide them.

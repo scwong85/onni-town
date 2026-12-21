@@ -20,7 +20,7 @@ beforeAll(async () => { await initPhysics(); });
 
 const wait = (w: World, seconds: number) => { for (let i = 0; i < Math.round(seconds * TICK_RATE); i++) tickAs(w, 0); };
 const press = (w: World, bit: number, target?: number) => { tickAs(w, 0, { buttons: bit, ...(target !== undefined ? { target } : {}) }); tickAs(w, 0); };
-const runAt = (day: number, seed = 11): RunState => ({ ...newRun(seed, { goodwill: true, slots: true }), day, dawnPick: undefined });
+const runAt = (day: number, seed = 11): RunState => ({ ...newRun(seed, { slots: true }), day, dawnPick: undefined });
 
 async function dayWorld(run: RunState, edit?: (w: World) => void, snacks: string[] = []): Promise<World> {
   const plan = planDay(roundPlanOptions(run));
@@ -415,7 +415,7 @@ describe('M17b: save v7', () => {
 describe('play test after M17a', () => {
   it('rounds are five minutes; targets scale with them', () => {
     expect(ROUND.dayLength).toBe(300);
-    expect(roundDay(runAt(1)).target).toBe(16); // balancing phase 2 (was 12)
+    expect(roundDay(runAt(1)).target).toBe(16); // M30: a star goal
   });
 
   it('holding a light parcel, Interact by a heavy one puts the light one in the satchel or on a pet and picks the heavy one up', async () => {
@@ -547,5 +547,5 @@ describe('M25 A14: grumpy mail', () => {
     expect(old.rescue).toBe(1);
     expect(calm.rescue).toBe(0);
     expect(old.tip).toBeLessThan(calm.tip);
-  });
+  }, 30_000); // three day worlds, over four minutes of sim time: past the 5 s default on a slow CI runner
 });

@@ -1,12 +1,12 @@
 import { addMaterials, souvenirs } from '../sim/home';
-import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPetDef, heartUnlocks, isEarned, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
+import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPetDef, isEarned, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
 import { collect, emptyFree, courierPriceFree, equip, FREE, hireable, landPick, resolvePick, signatureIds, storePrice, unequip } from '../sim/free';
 import type { ViewParcel } from '../sim/view';
 import { getQuestDef, type QuestRecord } from '../sim/quests';
 import { nextChapter, storyChapters } from '../sim/favours';
-import type { BondRecord, DeliveryRecord } from '../sim/world';
+import type { DeliveryRecord } from '../sim/world';
 import { finalScore, nearMiss, postStampsFor, postStampsSplit, type RunState } from '../sim/round';
 import { badgesFor, topBadges } from '../sim/badges';
 import { commissionsEarned } from '../sim/commissions';
@@ -32,10 +32,6 @@ export function loadSave(store: KV = localStorage): PlayerSave {
 export function writeSave(save: PlayerSave, store: KV = localStorage): void {
   try { store.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* storage full or blocked: play on */ }
 }
-
-export const POINTS_PER_HEART = 4;
-export const MAX_HEARTS = 5;
-export const heartsFor = (save: PlayerSave, npcId: string): number => Math.min(MAX_HEARTS, Math.floor((save.friendship[npcId] ?? 0) / POINTS_PER_HEART));
 
 /** Warmth to take the rank test for ranks 2–5. */
 export const RANK_COST: Record<number, number> = { 2: 10, 3: 30, 4: 60, 5: 100 };
@@ -94,13 +90,8 @@ export function projectLock(save: PlayerSave, p: Project): string | null {
   return null;
 }
 
-/** Hearts per townsperson (sent to the host so townsfolk know how well they know you). */
-export const heartsOf = (save: PlayerSave): Record<string, number> =>
-  Object.fromEntries(Object.keys(save.friendship).map((id) => [id, heartsFor(save, id)]));
-
-/** Heart unlocks (shortcuts and Stamps) this courier has earned. */
-export const unlocksOf = (save: PlayerSave): string[] =>
-  heartUnlocks(Object.fromEntries(Object.keys(save.friendship).map((id) => [id, heartsFor(save, id)])));
+/** Locked Stamps this save has opened, as profile unlocks (`stamp:<id>`). */
+export const unlocksOf = (save: PlayerSave): string[] => save.meta.stampsUnlocked.map((id) => `stamp:${id}`);
 
 /**
  * Does the player have this cosmetic? Bought, free, or (M24) a milestone earned: its courier has reached the
@@ -177,7 +168,7 @@ export function hireCourier(save: PlayerSave, id: string): PlayerSave | null {
   if (!hireable(save.free).includes(id) || save.coins < courierPriceFree(save.free)) return null;
   return { ...save, coins: save.coins - courierPriceFree(save.free), free: { ...save.free, couriers: [...save.free.couriers, id] } };
 }
-/** Free play starts over: its book, couriers, coins, Warmth, rank, gear, pets, quests and days. Rounds, the Album, post stamps, cosmetics, friendships and restored places stay. */
+/** Free play starts over: its book, couriers, coins, Warmth, rank, gear, pets, quests and days. Rounds, the Album, post stamps, cosmetics and restored places stay. */
 export function resetFreePlay(save: PlayerSave): PlayerSave {
   return {
     ...save, rank: 1, rankTest: false, warmth: 0, coins: 0, gear: [], pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [],
@@ -258,45 +249,45 @@ export function clearSlot(save: PlayerSave, slot: string, courier?: string): Pla
 
 export interface DaySummary {
   warmth: number; coins: number; stars: number; deliveries: number;
-  /** Hearts gained per NPC today, with any story text unlocked. */
-  hearts: { npcId: string; before: number; after: number; stories: string[] }[];
+  /** M30: townsfolk's little stories told today (one each, at most STORIES_A_DAY). */
+  stories: TownStory[];
   rankedUp: number | null;
   /** Quests this courier finished today (M14): their Coins are in `coins`. */
   quests: QuestRecord[];
 }
 
-/** Friendship from a day's deliveries, chats and hand-overs (mutates `s`); returns the hearts each had before. */
-function befriend(s: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; bonds?: readonly BondRecord[] }, localId: number): Map<string, number> {
-  const before = new Map<string, number>();
-  for (const d of day.deliveries) {
-    if (d.playerId !== localId) continue;
-    if (!before.has(d.npcId)) before.set(d.npcId, heartsFor(s, d.npcId));
-    s.friendship[d.npcId] = (s.friendship[d.npcId] ?? 0) + d.stars + (d.stars === 3 ? 1 : 0);
-  }
-  // Chats, kind replies and parcels handed over in person (M11).
-  for (const b of day.bonds ?? []) {
-    if (b.playerId !== localId) continue;
-    if (!before.has(b.npcId)) before.set(b.npcId, heartsFor(s, b.npcId));
-    s.friendship[b.npcId] = (s.friendship[b.npcId] ?? 0) + b.points;
-  }
-  return before;
-}
-
-const heartsGained = (s: PlayerSave, before: Map<string, number>): DaySummary['hearts'] => [...before].map(([npcId, b]) => {
-  const after = heartsFor(s, npcId);
-  const stories = getNpcDef(npcId).heartRewards.filter((r) => r.hearts > b && r.hearts <= after).map((r) => r.text);
-  return { npcId, before: b, after, stories };
-});
+/** M30: a townsperson's little story, told on the postcard. */
+export interface TownStory { npcId: string; text: string }
+/** At most this many stories on one postcard. */
+export const STORIES_A_DAY = 3;
 
 /**
- * A round day's end in the save (M17): friendship, the album and the stats. Coins and Warmth belong to the run
+ * M30: after a day you delivered to someone, they tell their next little story, in order, one
+ * each, at most STORIES_A_DAY (mutates `s`: `album.told` counts each one's stories told).
+ */
+function tellStories(s: PlayerSave, deliveries: readonly DeliveryRecord[], localId: number): TownStory[] {
+  const out: TownStory[] = [];
+  for (const d of deliveries) {
+    if (out.length >= STORIES_A_DAY) break;
+    if (d.playerId !== localId || out.some((t) => t.npcId === d.npcId)) continue;
+    const told = s.album.told[d.npcId] ?? 0;
+    const text = getNpcDef(d.npcId).stories[told];
+    if (text === undefined) continue;
+    s.album.told[d.npcId] = told + 1;
+    out.push({ npcId: d.npcId, text });
+  }
+  return out;
+}
+
+/**
+ * A round day's end in the save (M17): townsfolk's stories, the album and the stats. Coins and Warmth belong to the run
  * (`settleDay`), not the save.
  */
 export function applyRoundDay(
-  save: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; bonds?: readonly BondRecord[]; questLog?: readonly QuestRecord[] }, run: Pick<RunState, 'courier' | 'card'> & { day?: number }, localId = 0,
-): { save: PlayerSave; hearts: DaySummary['hearts'] } {
+  save: PlayerSave, day: { deliveries: readonly DeliveryRecord[]; questLog?: readonly QuestRecord[] }, run: Pick<RunState, 'courier' | 'card'> & { day?: number }, localId = 0,
+): { save: PlayerSave; stories: TownStory[] } {
   const s: PlayerSave = structuredClone(save);
-  const before = befriend(s, day, localId);
+  const stories = tellStories(s, day.deliveries, localId);
   const round = s.stats.rounds + 1;
   for (const d of day.deliveries) {
     if (d.playerId !== localId) continue;
@@ -315,7 +306,7 @@ export function applyRoundDay(
   s.stats.days += 1;
   s.stats.deliveries += mine.length;
   s.stats.stars += mine.reduce((a, d) => a + d.stars, 0);
-  return { save: s, hearts: heartsGained(s, before) };
+  return { save: s, stories };
 }
 
 /**
@@ -383,7 +374,7 @@ export function finishRound(save: PlayerSave, run: RunState, at = new Date().toI
   s.meta.stampSeals ??= {};
   // v11 (balancing pass): the Round log, newest first.
   s.meta.roundLog = [{
-    at, courier: run.courier, ascension: run.ascension ?? 0, relaxed: !run.options.goodwill, seed: run.seed, ended: run.ended ?? '',
+    at, courier: run.courier, ascension: run.ascension ?? 0, relaxed: false, seed: run.seed, ended: run.ended ?? '',
     score: finalScore(run), days: structuredClone(run.history), stamps: [...run.stamps], badges: topBadges(run),
   }, ...(s.meta.roundLog ?? [])].slice(0, ROUND_LOG_MAX);
   // M24: badges into the album's tally.
@@ -464,12 +455,12 @@ export function buyCosmeticWithPostStamps(save: PlayerSave, id: string, courier?
 }
 
 /**
- * Add a finished day to a save. Co-op shares Warmth and Coins; friendship goes to whoever handed each parcel
- * over, or chatted. `host` also records the town's day and the late mail.
+ * Add a finished day to a save. Co-op shares Warmth and Coins; a townsperson's story goes to whoever delivered
+ * to them. `host` also records the town's day and the late mail.
  */
 export function applyDay(
   save: PlayerSave,
-  day: { deliveries: readonly DeliveryRecord[]; parcels: readonly ViewParcel[]; bonds?: readonly BondRecord[]; quests?: { records: readonly QuestRecord[] } },
+  day: { deliveries: readonly DeliveryRecord[]; parcels: readonly ViewParcel[]; quests?: { records: readonly QuestRecord[] } },
   localId: number, host: boolean,
 ): { save: PlayerSave; summary: DaySummary } {
   const s: PlayerSave = structuredClone(save);
@@ -478,18 +469,15 @@ export function applyDay(
   const stars = day.deliveries.reduce((a, d) => a + d.stars, 0);
   s.warmth += warmth;
   s.coins += coins;
-  const before = befriend(s, day, localId);
-  // Quests (M14): their Coins, friendship and letters go to the courier who finished them.
+  const stories = tellStories(s, day.deliveries, localId);
+  // Quests (M14): their Coins and letters go to the courier who finished them.
   const quests = (day.quests?.records ?? []).filter((q) => q.playerId === localId);
   for (const q of quests) {
-    if (!before.has(q.giver)) before.set(q.giver, heartsFor(s, q.giver));
-    s.friendship[q.giver] = (s.friendship[q.giver] ?? 0) + q.friendship;
     s.coins += q.coins;
     if (!s.quests.done.includes(q.questId)) s.quests.done.push(q.questId);
     if (q.letter && !s.letters.includes(q.letter)) s.letters.push(q.letter);
     for (const id of getQuestDef(q.questId)?.reward.stamps ?? []) if (!s.meta.stampsUnlocked.includes(id)) s.meta.stampsUnlocked.push(id); // R2: a story's Stamps
   }
-  const hearts = heartsGained(s, before);
   let rankedUp: number | null = null;
   if (s.rankTest && day.deliveries.some((d) => d.forPlayer === localId && d.stars >= 1)) {
     s.rank = Math.min(MAX_RANK, s.rank + 1);
@@ -503,7 +491,7 @@ export function applyDay(
   s.stats.days += 1;
   s.stats.deliveries += day.deliveries.filter((d) => d.playerId === localId).length;
   s.stats.stars += stars;
-  return { save: s, summary: { warmth, coins: coins + quests.reduce((a, q) => a + q.coins, 0), stars, deliveries: day.deliveries.length, hearts, rankedUp, quests } };
+  return { save: s, summary: { warmth, coins: coins + quests.reduce((a, q) => a + q.coins, 0), stars, deliveries: day.deliveries.length, stories, rankedUp, quests } };
 }
 
 /** Pay for the next rank test. */

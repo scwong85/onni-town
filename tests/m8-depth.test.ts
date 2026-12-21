@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { HostSession } from '../src/net/host';
 import { buyCosmetic, equipCosmetic, freshSave, lookOf, unlocksOf } from '../src/save/save';
 import { CARRY, movementMods } from '../src/sim/carry';
-import { heartStampsOf, npcDefs, shortcutsOf } from '../src/sim/content';
+import { npcDefs } from '../src/sim/content';
 import { watched } from '../src/sim/crowd';
 import { planDay } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
@@ -113,32 +113,25 @@ describe('M8 districts open by rank', () => {
   });
 });
 
-describe('M8 hearts: shortcuts and heart Stamps', () => {
-  it('3 hearts with Bram open his plank across the canal; without it you fall in', async () => {
-    const s = { ...freshSave(), friendship: { old_bram: 12, aino_baker: 20 } };
-    const unlocks = unlocksOf(s);
-    expect(unlocks).toContain('shortcut:bram_plank');
-    expect(unlocks).not.toContain('stamp:sea_legs'); // that one needs 5 hearts
-    expect(unlocks).toContain('stamp:aino_buns');
-    expect(shortcutsOf(unlocks)).toEqual(['bram_plank']);
-    for (const [shortcuts, dry] of [[[], false], [['bram_plank'], true]] as const) {
-      const w = await createWorld(1, 1, { plan: planDay({ seed: 2, players: 1, shortcuts: [...shortcuts], weather: 'clear' }) });
-      teleportPlayer(w, 0, { x: -34, y: CAPSULE_CENTER_Y + 0.05, z: -21 });
-      walk(w, 0, 0, -1, 200);
-      const p = w.state.players[0]!;
-      expect(p.pos.z < -37 && p.pos.y > 0, `shortcut ${shortcuts.join()}`).toBe(dry);
-    }
+describe('M8 shortcuts and the old heart Stamps (M30: open to everyone)', () => {
+  it('Bram\'s plank lies across the canal every day: you walk over dry', async () => {
+    const plan = planDay({ seed: 2, players: 1, weather: 'clear' });
+    expect(plan.shortcuts).toEqual(Object.keys(level.shortcuts));
+    expect(plan.shortcuts).toContain('bram_plank');
+    const w = await createWorld(1, 1, { plan });
+    teleportPlayer(w, 0, { x: -34, y: CAPSULE_CENTER_Y + 0.05, z: -21 });
+    walk(w, 0, 0, -1, 200);
+    const p = w.state.players[0]!;
+    expect(p.pos.z < -37 && p.pos.y > 0).toBe(true);
   });
 
-  it('heart Stamps are only offered to couriers who unlocked them', () => {
-    const heart = stampDefs.filter((d) => d.heart).map((d) => d.id);
-    expect(heart.length).toBeGreaterThanOrEqual(5);
-    const offered = (hearts: string[]) => new Set(Array.from({ length: 200 }, (_, r) => personalOffers(9, r, 0, [], 5, hearts)).flat());
-    const none = offered([]);
-    expect(heart.some((h) => none.has(h))).toBe(false);
-    const some = offered(heartStampsOf(['stamp:aino_buns', 'shortcut:bram_plank']));
-    expect(some.has('aino_buns')).toBe(true);
-    expect(some.has('sea_legs')).toBe(false);
+  it('the Stamps friendship used to give are offered to anyone', () => {
+    const once = ['aino_buns', 'sea_legs', 'franking', 'green_thumb', 'clockwork', 'wax_on', 'beacon'];
+    const offered = new Set(Array.from({ length: 300 }, (_, r) => personalOffers(9, r, 0, [], 5)).flat());
+    const personal = once.filter((id) => stampDefs.find((d) => d.id === id)!.scope !== 'shared');
+    expect(personal.length).toBeGreaterThan(0);
+    for (const id of personal) expect(offered.has(id), id).toBe(true);
+    expect(unlocksOf({ ...freshSave(), meta: { ...freshSave().meta, stampsUnlocked: ['franking'] } })).toEqual(['stamp:franking']);
   });
 });
 
@@ -161,7 +154,7 @@ describe('M8 cosmetics', () => {
     const w = await createWorld(1, 1);
     const host = new HostSession(w, { name: 'Onni', profile: { rank: 2, rankTest: false, look: { hat: 'hat_sailor', outfit: 'coat_plum' }, unlocks: ['stamp:clockwork'] } });
     expect(host.roster[0]).toMatchObject({ rank: 2, look: { hat: 'hat_sailor', outfit: 'coat_plum' } });
-    expect(w.state.players[0]!.heartStamps).toEqual(['clockwork']);
+    expect(w.state.players[0]!.unlocked).toEqual(['clockwork']);
     expect(planDay({ seed: 1, players: 1, petKind: 'cat' }).pets).toEqual([{ owner: 0, kind: 'cat' }]);
   });
 });

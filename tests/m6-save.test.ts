@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { migrate, upTo5 } from '../src/save/migrate';
-import { applyDay, buyRankTest, freshSave, heartsFor, loadSave, restore, SAVE_KEY, writeSave, type KV } from '../src/save/save';
+import { applyDay, buyRankTest, freshSave, loadSave, restore, SAVE_KEY, writeSave, type KV } from '../src/save/save';
 import { planDay } from '../src/sim/dayplan';
 import { initPhysics } from '../src/sim/physics';
 import { createWorld, type DeliveryRecord } from '../src/sim/world';
@@ -20,37 +20,36 @@ const rec = (over: Partial<DeliveryRecord>): DeliveryRecord => ({
 describe('M6 saves', () => {
   it('round-trips through storage and survives a "reload"', () => {
     const store = memStore();
-    const s = { ...freshSave('Onni'), warmth: 12, rank: 2, friendship: { aino_baker: 9 } };
+    const s = { ...freshSave('Onni'), warmth: 12, rank: 2 };
+    s.album.told = { aino_baker: 1 };
     s.town.restored = ['cafe'];
     writeSave(s, store);
     const back = loadSave(store);
     expect(back).toEqual(s);
-    expect(heartsFor(back, 'aino_baker')).toBe(2);
   });
 
   it('migrates the unversioned M2 shape and refuses broken or future data without crashing', () => {
     expect(upTo5({ warmth: 7, coins: 40 })).toMatchObject({ version: 5, warmth: 7, coins: 40, rank: 1, pets: { owned: ['seal'], along: ['seal'] } });
     expect(upTo5({ ...freshSave(), version: 1, rank: 3, coins: 9 })).toMatchObject({ version: 5, rank: 3, coins: 9 });
     // v6 (M17): older saves start fresh.
-    expect(migrate({ warmth: 7, coins: 40 })).toMatchObject({ version: 24, warmth: 0, coins: 0 });
+    expect(migrate({ warmth: 7, coins: 40 })).toMatchObject({ version: 25, warmth: 0, coins: 0 });
     expect(migrate({ version: 99, warmth: 5 })).toEqual(freshSave());
     expect(migrate('nonsense')).toEqual(freshSave());
     const store = memStore();
     store.data.set(SAVE_KEY, '{not json');
     expect(loadSave(store)).toEqual(freshSave());
-    expect(migrate({ ...freshSave(), rank: 9, warmth: -4, friendship: { a: 'x', b: 3 } })).toMatchObject({ rank: 5, warmth: 0, friendship: { b: 3 } });
+    expect(migrate({ ...freshSave(), rank: 9, warmth: -4, album: { ...freshSave().album, told: { mrs_pip: 99, nobody: 2, old_bram: 'x' } } })).toMatchObject({ rank: 5, warmth: 0, album: { told: { mrs_pip: 3 } } });
   });
 
-  it('a day adds Warmth and Coins for everyone, but hearts only for the courier who handed each parcel over', () => {
+  it('a day adds Warmth and Coins for everyone, but a townsperson\'s story only for the courier who delivered to them', () => {
     const day = { deliveries: [rec({ playerId: 0, npcId: 'aino_baker' }), rec({ playerId: 1, npcId: 'old_bram', warmth: 2, tip: 5, stars: 2 })], parcels: [] };
     const a = applyDay(freshSave(), day, 0, true);
     const b = applyDay(freshSave(), day, 1, false);
     expect(a.save.warmth).toBe(5); expect(b.save.warmth).toBe(5);
     expect(a.save.coins).toBe(15);
-    expect(a.save.friendship).toEqual({ aino_baker: 4 }); // 3 stars + 1 for a perfect delivery
-    expect(b.save.friendship).toEqual({ old_bram: 2 });
-    expect(a.summary.hearts[0]).toMatchObject({ npcId: 'aino_baker', before: 0, after: 1 });
-    expect(a.summary.hearts[0]!.stories.length).toBe(1);
+    expect(a.summary.stories.map((t) => t.npcId)).toEqual(['aino_baker']);
+    expect(b.summary.stories.map((t) => t.npcId)).toEqual(['old_bram']);
+    expect(a.save.album.told).toEqual({ aino_baker: 1 });
     expect(a.save.town.day).toBe(1); expect(b.save.town.day).toBe(0); // only the host's town moves on
   });
 

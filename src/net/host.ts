@@ -7,7 +7,7 @@ import { FREE, simStamps } from '../sim/free';
 import { courierDefs } from '../sim/round';
 import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
-import { getGear, heartStampsOf, isPetKind } from '../sim/content';
+import { getGear, isPetKind, stampUnlocksOf } from '../sim/content';
 import { getQuestDef, type QuestBook } from '../sim/quests';
 import { addPlayer, beginDay, braced, breakables, liveStrips, createWorld, isOut, petTarget, removePlayer, setCourier, setParcels, syncPets, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
 import { InputQueue } from './inputQueue';
@@ -152,7 +152,7 @@ export class HostSession implements Session {
     const me = s.players[id]!;
     this.transport.sendReliable(from, {
       t: 'welcome', pid: id, dayLength: s.day.dayLength, started: this.started, tick: s.tick, day: this.day,
-      plan: this.started ? s.plan : null, deliveries: s.deliveries, bonds: s.bonds, quests: questBookOf(this.world), roster: [...this.roster],
+      plan: this.started ? s.plan : null, deliveries: s.deliveries, quests: questBookOf(this.world), roster: [...this.roster],
       shared: [...s.shared], stamps: Object.fromEntries(s.players.filter((p) => p.active).map((p) => [p.id, [...p.stamps]])),
       drafts: me.drafts.map((d) => ({ round: d.round, offers: [...d.offers] })),
     });
@@ -235,7 +235,7 @@ export class HostSession implements Session {
     });
     const pets = s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, kind: pet.kind, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3, errand: pet.errand, ...(isOut(pet) ? { out: true } : {}), ...(petTarget(s, pet) ? { to: petTarget(s, pet) } : {}) }));
     const state: ViewState = {
-      tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries, bonds: s.bonds,
+      tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries,
       plan: this.started ? s.plan : null, shared: s.shared, pets, quests: questBookOf(this.world),
       ...(s.plan.surprises ? { surprise: s.surprise } : {}),
       broken: Object.keys(s.broken),
@@ -255,13 +255,6 @@ const questBookOf = (w: World): QuestBook => ({
 
 const strList = (x: unknown, max: number): string[] =>
   Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string' && v.length <= 40).slice(0, max) : [];
-const heartsMap = (x: unknown): Record<string, number> => {
-  const out: Record<string, number> = {};
-  if (x && typeof x === 'object') {
-    for (const [k, v] of Object.entries(x).slice(0, 64)) if (k.length <= 40 && typeof v === 'number') out[k] = Math.max(0, Math.min(5, Math.round(v)));
-  }
-  return out;
-};
 /** A guest's free-play book: only real couriers and Stamps free play may offer, within a sane size. */
 const sanitizeFree = (f: NonNullable<Profile['free']>): NonNullable<Profile['free']> => ({
   couriers: [...new Set(strList(f.couriers, 8).filter((c) => courierDefs.some((d) => d.id === c)))],
@@ -277,7 +270,7 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
   }
   return {
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(Number(p?.rank) || MAX_RANK))),
-    rankTest: Boolean(p?.rankTest), look, unlocks: strList(p?.unlocks, 64), hearts: heartsMap(p?.hearts),
+    rankTest: Boolean(p?.rankTest), look, unlocks: strList(p?.unlocks, 64),
     gear: strList(p?.gear, 16).filter((g) => getGear(g)), pets: [...new Set(strList(p?.pets, 8).filter(isPetKind))],
     questsDone: strList(p?.questsDone, 128).filter((q) => getQuestDef(q)),
     ...(p?.free && typeof p.free === 'object' ? { free: sanitizeFree(p.free) } : {}),
@@ -287,7 +280,7 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
 /** The parts of a profile the sim keeps on the courier. */
 const courierInfo = (p: Profile | undefined): CourierInfo =>
   p ? {
-    rank: p.rank, look: p.look ?? {}, heartStamps: heartStampsOf(p.unlocks ?? []), hearts: p.hearts ?? {}, gear: p.gear ?? [], questsDone: p.questsDone ?? [],
+    rank: p.rank, look: p.look ?? {}, unlocked: stampUnlocksOf(p.unlocks ?? []), gear: p.gear ?? [], questsDone: p.questsDone ?? [],
     ...(p.round ? { courier: p.round.courier, stamps: p.round.stamps, skills: p.round.skills, snacks: p.round.snacks ?? [] }
       : p.free ? { courier: '', stamps: simStamps(p.free), ...(p.free.snacks ? { snacks: p.free.snacks } : {}), free: { couriers: p.free.couriers, owned: p.free.stamps, equipped: p.free.equipped, slots: p.free.slots } } : { courier: '' }),
   } : {};

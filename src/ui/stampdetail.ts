@@ -2,6 +2,7 @@
  * Graphics PR 6: the Stamp detail pop-up (tap or click any Stamp chip or seal) and the pick-into-book flight.
  * UI only.
  */
+import { stampWords } from './words';
 import { stackTag } from './stacking';
 import { courierTheme } from '../sim/round';
 import { comboDefs, getStampDef, pageCost, synergyDefs } from '../sim/stamps';
@@ -31,7 +32,7 @@ export function openStampDetail(key: string): void {
     lines = [
       'needs' in d ? `<span class="kind">Hidden combo</span> · ${d.needs.map((id) => esc(getStampDef(id).name)).join(' + ')}`
         : `<span class="kind">Set</span> · ${d.courier ? `3 of ${esc(courierTheme(d.courier).name)}'s Stamps` : `${d.count ?? 3} ${d.tag} Stamps`}`,
-      esc(d.blurb),
+      esc(stampWords(d.blurb)),
     ];
   } else {
     const d = getStampDef(key);
@@ -40,8 +41,8 @@ export function openStampDetail(key: string): void {
     const kind = d.keepsake ? 'Keepsake' : d.skill ? 'Rank skill' : d.subclass ? 'Subclass' : d.innate ? 'Signature' : `${d.rarity[0]!.toUpperCase()}${d.rarity.slice(1)}`;
     const pages = pageCost(d.id);
     lines = [
-      `<span class="kind">${kind}</span>${d.courier ? ` · <b class="own-name">${esc(courierTheme(d.courier).name)}'s</b>` : ''}${pages ? ` · ${pages} page${pages === 1 ? '' : 's'}` : ''}${d.heart ? ' · heart Stamp' : ''}`,
-      esc(d.blurb),
+      `<span class="kind">${kind}</span>${d.courier ? ` · <b class="own-name">${esc(courierTheme(d.courier).name)}'s</b>` : ''}${pages ? ` · ${pages} page${pages === 1 ? '' : 's'}` : ''}`,
+      esc(stampWords(d.blurb)),
       stackTag(d.id),
       d.role ? `<span class="muted">${esc(ROLE[d.role].label)}</span>` : '',
       d.tags.length ? `<span class="muted">${d.tags.join(' · ')}</span>` : '',

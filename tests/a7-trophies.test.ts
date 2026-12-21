@@ -8,7 +8,7 @@ import { getTrophy, trophiesEarned, trophyBoxes, trophyDefs } from '../src/sim/t
 
 const day = (o: Partial<DaySummary> = {}): DaySummary => ({ day: 1, card: 'sunny_rounds', warmth: 60, target: 50, met: true, goodwill: 1, coins: 20, broken: 0, leftover: 0, ...o });
 const round = (courier: string, ascension: number, ended = 'won'): RunState => ({
-  ...newRun(7, { goodwill: true, slots: true }, courier), ascension, day: 6, ended, score: 200, delivered: 30, coins: 40,
+  ...newRun(7, { slots: true }, courier), ascension, day: 6, ended, score: 200, delivered: 30, coins: 40,
   history: [1, 2, 3, 4, 5].map((d) => day({ day: d })),
 } as RunState);
 
@@ -62,7 +62,7 @@ describe('A7: town trophies', () => {
     delete v15.meta.trophies;
     v15.meta.couriers = { ronja: { ascension: 6, bestScore: 0, wins: 6, rounds: 6, festivalsWon: 6 }, kai: { ascension: 12, bestScore: 0, wins: 12, rounds: 12, festivalsWon: 12 } };
     const m = migrate(v15);
-    expect(m.version).toBe(24);
+    expect(m.version).toBe(25);
     expect(m.meta.trophies).toEqual([{ id: 'bandstand', courier: 'kai', level: 11 }, { id: 'lantern_arch', courier: 'kai', level: 11 }]);
     // A won A15 round in the log builds the statue (and the rest) for that courier.
     const v15b = JSON.parse(JSON.stringify(v15));

@@ -1,15 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { migrate } from '../src/save/migrate';
 import { applyRoundDay, buyCosmeticWithPostStamps, finishRound, freshSave, nextRestoration, postStampCost } from '../src/save/save';
-import { getParcelDef } from '../src/sim/content';
+import { getNpcDef, getParcelDef } from '../src/sim/content';
 import { REWARDS, scoreDelivery, temperatureQuality } from '../src/sim/parcels';
 import { planDay, TIER_TIPS, tipTierOf } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
 import { districtAt, level } from '../src/sim/level';
 import { initPhysics } from '../src/sim/physics';
 import {
-  buy, cardChoices, chooseCard, dayOutcome, daySeed, DAY_CURVE, festivalDefs, getCard, goodwillChange, newRun, openShop, overSlots, PRICES,
-  postStampsFor, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, roundPlanOptions, runPerks, settleDay, shopStock, slotsOf, takeDawnPick, type RunState,
+  buy, cardChoices, chooseCard, dayOutcome, daySeed, DAY_CURVE, festivalDefs, getCard, newRun, openShop, overSlots, PRICES,
+  postStampsFor, removePrice, removeStamp, reroll, rerollPrice, ROUND, roundDay, roundPlanOptions, runPerks, settleDay, shopStock, slotsOf, sunsetStars, takeDawnPick, type RunState,
 } from '../src/sim/round';
 import { getStampDef, roundPerks } from '../src/sim/stamps';
 import { chainWindowOf, CHAIN_SECONDS, createWorld, setCourier, TICK_RATE, type World } from '../src/sim/world';
@@ -43,7 +43,7 @@ async function playDay(run: RunState, pace: number): Promise<World> {
 
 describe('M17 rounds: the run', () => {
   it('a new run is seeded: same seed, same cards, Festival and dawn pick', () => {
-    const a = newRun(42, { goodwill: true, slots: true }), b = newRun(42, { goodwill: true, slots: true });
+    const a = newRun(42, { slots: true }), b = newRun(42, { slots: true });
     expect(a).toEqual(b);
     expect(getCard(a.card)).toMatchObject({ gentle: true });
     expect(festivalDefs.map((f) => f.id)).toContain(a.festival);
@@ -58,7 +58,7 @@ describe('M17 rounds: the run', () => {
   });
 
   it('round days follow the curve: dawn parcels, mail waiting, tiers, focus districts', () => {
-    const run = newRun(7, { goodwill: true, slots: true });
+    const run = newRun(7, { slots: true });
     for (let day = 1; day <= 5; day++) {
       run.day = day;
       const plan = planDay(roundPlanOptions(run));
@@ -81,43 +81,53 @@ describe('M17 rounds: the run', () => {
     expect(roundDay(run).target).toBe((getCard(run.festival) as { target: number }).target);
   });
 
-  it('Goodwill: a miss costs 3, breaks and leftovers 1 each (at most 3), overflow heals up to 1 (balancing phase 2)', () => {
-    expect(goodwillChange({ warmth: 9, target: 10, broken: 0, leftover: 0 })).toBe(-3);
-    expect(goodwillChange({ warmth: 10, target: 10, broken: 2, leftover: 5 })).toBe(-5);
-    expect(goodwillChange({ warmth: 21, target: 10, broken: 0, leftover: 0 })).toBe(1);
-    expect(goodwillChange({ warmth: 16, target: 10, broken: 0, leftover: 1 })).toBe(0);
-    expect(goodwillChange({ warmth: 10, target: 10, broken: 0, leftover: 0, threeStars: 7, signature: 1 })).toBe(2);
+  it('M30 sunset stars: Stamps add bonus ★, A4 breaks and A13 waiting parcels take some off', () => {
+    const none = { signature: 0, runHeal: 0, streakHeal: 0, headOffice: 0, midas: 0 };
+    const o = { broken: 2, threeStars: 7, bestRun: 4, bestJuggle: 5, errands: 10, tips: 85, waiting: 5 };
+    expect(sunsetStars(o, none, 0)).toEqual({ extra: 0, lost: 0 });
+    expect(sunsetStars(o, { signature: 1, runHeal: 1, streakHeal: 1, headOffice: 1, midas: 1 }, 0)).toEqual({ extra: 2 + 2 + 2 + 4 + 2, lost: 0 });
+    expect(sunsetStars(o, none, 4).lost).toBe(4);
+    expect(sunsetStars(o, none, 13).lost).toBe(4 + 3);
   });
 
-  it('settling days moves the run on; Goodwill at 0 ends it with a holiday', () => {
-    const run = newRun(3, { goodwill: true, slots: true });
+  it('M30: days 1–4 never end the round; a met goal pays the card; the Festival target decides it', () => {
+    const run = newRun(3, { slots: true });
     const s1 = settleDay(run, { warmth: DAY_CURVE[0]!.target + 5, coins: 40, broken: 0, threeStars: 0, leftover: [{ defId: 'cake', recipientId: 'aino' }], overdue: 1 });
-    expect(s1).toMatchObject({ day: 1, met: true, goodwill: 0 });
+    expect(s1).toMatchObject({ day: 1, met: true, warmth: DAY_CURVE[0]!.target + 5 });
+    expect(s1.goodwill).toBeUndefined();
     expect(run.day).toBe(2);
     expect(run.coins).toBe(40 + (getCard(s1.card) as { reward: number }).reward);
     expect(run.lateMail).toHaveLength(1);
     expect(run.nextCards).toHaveLength(2);
     chooseCard(run, 1);
     expect(run.card).toBe(run.nextCards![1]);
-    for (let i = 0; i < 3 && !run.ended; i++) settleDay(run, { warmth: 0, coins: 0, broken: 1, threeStars: 0, leftover: [] });
-    expect(run.ended).toBe('holiday');
-    expect(run.goodwill).toBe(0);
+    const coins = run.coins;
+    for (let i = 0; i < 3; i++) expect(settleDay(run, { warmth: 0, coins: 0, broken: 3, threeStars: 0, leftover: [] }).met).toBe(false);
+    expect(run.ended).toBeUndefined();
+    expect(run.coins).toBe(coins);
+    expect(run.day).toBe(5);
+    const target = roundDay(run).target;
+    const lost = structuredClone(run);
+    settleDay(lost, { warmth: target - 1, coins: 0, broken: 0, threeStars: 0, leftover: [] });
+    expect(lost.ended).toBe('lost');
+    settleDay(run, { warmth: target, coins: 0, broken: 0, threeStars: 0, leftover: [] });
+    expect(run.ended).toBe('won');
+    expect(run.history).toHaveLength(5);
   });
 
-  it('Relaxed: no Goodwill, always five days, a score threshold wins', () => {
-    const run = newRun(5, { goodwill: false, slots: true });
-    for (let d = 0; d < 5; d++) settleDay(run, { warmth: 0, coins: 0, broken: 3, threeStars: 0, leftover: [] });
-    expect(run.goodwill).toBe(ROUND.goodwill);
-    expect(run.history).toHaveLength(5);
-    expect(run.ended).toBe('lost');
-    const won = newRun(5, { goodwill: false, slots: true });
-    for (let d = 0; d < 5; d++) settleDay(won, { warmth: 30, coins: 0, broken: 0, threeStars: 0, leftover: [] });
-    expect(won.ended).toBe('won');
+  it("M30: the Postmaster's Cap takes 4 ★ off the Festival target only", () => {
+    const run = newRun(8, { slots: true });
+    run.day = 5; run.card = run.festival;
+    const plain = roundDay(run).target;
+    run.stamps.push('postmasters_cap');
+    expect(roundDay(run).target).toBe(plain - 4);
+    run.day = 2; run.card = 'quiet_sunday';
+    expect(roundDay(run).target).toBe(roundDay({ ...run, stamps: [] }).target);
   });
 
   it('cards for tomorrow are seeded, and none is offered on the Festival eve', () => {
-    const run = newRun(11, { goodwill: true, slots: true });
-    expect(cardChoices(run)).toEqual(cardChoices(newRun(11, { goodwill: true, slots: true })));
+    const run = newRun(11, { slots: true });
+    expect(cardChoices(run)).toEqual(cardChoices(newRun(11, { slots: true })));
     expect(new Set(cardChoices(run)).size).toBe(2);
     run.day = 4;
     expect(cardChoices(run)).toBeUndefined();
@@ -127,7 +137,7 @@ describe('M17 rounds: the run', () => {
 
 describe('M17 rounds: the shop', () => {
   it('stock is seeded per day and reroll; prices follow the table', () => {
-    const run = newRun(9, { goodwill: true, slots: true });
+    const run = newRun(9, { slots: true });
     run.day = 2;
     const a = shopStock(run), b = shopStock({ ...run });
     expect(a).toEqual(b);
@@ -140,7 +150,7 @@ describe('M17 rounds: the shop', () => {
   });
 
   it('buying, rerolling and removing cost coins; reroll and remove prices rise', () => {
-    const run = newRun(9, { goodwill: true, slots: true });
+    const run = newRun(9, { slots: true });
     run.coins = 1000;
     const shop = openShop(run);
     expect(openShop(run)).toBe(shop); // reopening keeps the table
@@ -161,7 +171,7 @@ describe('M17 rounds: the shop', () => {
   });
 
   it('pages (M19a: 6 to start, commons take 1), Pigeonholes adds one, a full book makes removal free', () => {
-    const run = newRun(1, { goodwill: true, slots: true });
+    const run = newRun(1, { slots: true });
     const BASE_SLOTS = 6;
     expect(slotsOf(run)).toBe(BASE_SLOTS);
     run.stamps = Array(6).fill('rounds');
@@ -176,7 +186,7 @@ describe('M17 rounds: the shop', () => {
     expect(overSlots(run)).toBe(0);
     run.skills.push('skill_sled'); // skills take no slot
     expect(overSlots(run)).toBe(0);
-    expect(slotsOf({ ...run, options: { goodwill: true, slots: false } })).toBe(Infinity);
+    expect(slotsOf({ ...run, options: { slots: false } })).toBe(Infinity);
   });
 });
 
@@ -186,13 +196,13 @@ describe('M17 rounds: Stamps and Ronja', () => {
     expect(k).toMatchObject({ canGlide: 1, canSled: 0, canAirJump: 0, canDash: 0, satchel: 2, firstClass: 1 });
     expect(roundPerks('ronja', [], ['skill_sled', 'skill_dash'])).toMatchObject({ canSled: 1, canDash: 1, canGust: 1 });
     expect(roundPerks('ronja', ['rounds', 'rounds'], []).chainSecs).toBe(20);
-    const run = newRun(1, { goodwill: true, slots: true });
+    const run = newRun(1, { slots: true });
     run.stamps = ['pigeonholes'];
     expect(runPerks(run).satchel).toBe(3);
   });
 
   it('in a round the Stamp book lasts: picks may repeat; skipping pays coins', async () => {
-    const run = newRun(21, { goodwill: true, slots: true });
+    const run = newRun(21, { slots: true });
     run.stamps = ['rounds'];
     const w = await dayWorld(run);
     const p = w.state.players[0]!;
@@ -211,7 +221,7 @@ describe('M17 rounds: Stamps and Ronja', () => {
   });
 
   it('tier tips and the chain time: Rounds stretches it, every 3rd link gets First-class', async () => {
-    const run = newRun(33, { goodwill: true, slots: true });
+    const run = newRun(33, { slots: true });
     run.stamps = ['rounds'];
     const w = await dayWorld(run);
     const p = w.state.players[0]!;
@@ -241,7 +251,7 @@ describe('M17 rounds: Stamps and Ronja', () => {
 
 describe('M17 rounds: a bot plays a whole round', () => {
   it('decent and lazy bots: the decent one meets day 1, the lazy one misses; runs resume from saved state', async () => {
-    const decent = newRun(2024, { goodwill: true, slots: true });
+    const decent = newRun(2024, { slots: true });
     takeDawnPick(decent, 0);
     const lazy = structuredClone(decent);
     const w1 = await playDay(decent, 8);
@@ -249,7 +259,7 @@ describe('M17 rounds: a bot plays a whole round', () => {
     expect(o1.warmth).toBeGreaterThanOrEqual(roundDay(decent).target);
     const wl = await playDay(lazy, 120);
     expect(dayOutcome(wl.state).warmth).toBeLessThan(roundDay(lazy).target);
-    settleDay(decent, o1, w1.state.players[0]!.perks);
+    settleDay(decent, o1);
     decent.stamps = [...w1.state.players[0]!.stamps];
     // The run round-trips through JSON (the save) at each shop visit and dawn, and plays the same.
     while (!decent.ended) {
@@ -262,7 +272,7 @@ describe('M17 rounds: a bot plays a whole round', () => {
       const w = await playDay(decent, 8);
       const again = await playDay(saved, 8);
       expect(dayOutcome(again.state)).toEqual(dayOutcome(w.state));
-      settleDay(decent, dayOutcome(w.state), w.state.players[0]!.perks);
+      settleDay(decent, dayOutcome(w.state));
       decent.stamps = [...w.state.players[0]!.stamps];
     }
     expect(decent.history).toHaveLength(5);
@@ -272,7 +282,7 @@ describe('M17 rounds: a bot plays a whole round', () => {
 });
 
 describe('M17 save v6', () => {
-  it('a v5 save starts fresh, keeping the name, looks and friends, with a one-time notice', () => {
+  it('a v5 save starts fresh, keeping the name and looks, with a one-time notice (M30: friendship is gone)', () => {
     const v5 = {
       version: 5, name: 'Ilona', rank: 4, rankTest: false, warmth: 120, coins: 900, friendship: { aino_baker: 9 },
       cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: ['shoes'], pets: { owned: ['seal'], along: ['seal'] },
@@ -280,26 +290,27 @@ describe('M17 save v6', () => {
     };
     const s = migrate(v5);
     expect(s).toMatchObject({
-      version: 24, name: 'Ilona', rank: 1, warmth: 0, coins: 0, friendship: { aino_baker: 9 }, notice: 'fresh',
+      version: 25, name: 'Ilona', rank: 1, warmth: 0, coins: 0, notice: 'fresh',
       cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: [], town: { restored: [], day: 0 },
     });
     expect(s.run).toBeUndefined();
+    expect('friendship' in s).toBe(false);
     expect(migrate(freshSave())).toEqual(freshSave());
   });
 
   it('M29: a v23 round saved on the Gull season card plays Storm over the harbour', () => {
-    const run = newRun(77, { goodwill: true, slots: true });
+    const run = newRun(77, { slots: true });
     takeDawnPick(run, 0);
     const old = JSON.parse(JSON.stringify({ ...freshSave(), version: 23, run: { ...run, card: 'gull_season', nextCards: ['gull_season', 'quiet_sunday'], history: [] }, album: { ...freshSave().album, cards: ['gull_season', 'storm_harbour'] } }));
     const s = migrate(old);
-    expect(s.version).toBe(24);
+    expect(s.version).toBe(25);
     expect(s.run?.card).toBe('storm_harbour');
     expect(s.run?.nextCards).toEqual(['storm_harbour', 'quiet_sunday']);
     expect(s.album.cards).toEqual(['storm_harbour']);
   });
 
   it('a run round-trips through the save; a broken one is dropped', () => {
-    const run = newRun(77, { goodwill: true, slots: true });
+    const run = newRun(77, { slots: true });
     takeDawnPick(run, 0);
     openShop(run);
     const s = migrate(JSON.parse(JSON.stringify({ ...freshSave(), run })));
@@ -310,13 +321,13 @@ describe('M17 save v6', () => {
   });
 
   it('round days fill the album; a won round pays post stamps, raises ascension and restores the next place', () => {
-    const run = newRun(5, { goodwill: true, slots: true });
+    const run = newRun(5, { slots: true });
     const day = { deliveries: [{ parcelUid: 0, npcId: 'aino_baker', stars: 3, warmth: 3, tip: 15, golden: false, tick: 10, playerId: 0, defId: 'cake', urgentBonus: false, forPlayer: -1 }] };
-    const { save, hearts } = applyRoundDay(freshSave(), day, run);
+    const { save, stories } = applyRoundDay(freshSave(), day, run);
     expect(save.album.parcels.cake).toEqual({ delivered: 1, bestStars: 3, first: { courier: 'ronja', round: 1, day: 1 } });
     expect(save.album.cards).toEqual([run.card]);
     expect(save.coins).toBe(0); // coins belong to the run
-    expect(hearts[0]!.npcId).toBe('aino_baker');
+    expect(stories).toEqual([{ npcId: 'aino_baker', text: getNpcDef('aino_baker').stories[0] }]);
     run.score = 130; run.ended = 'won';
     const done = finishRound({ ...save, run }, run);
     expect(done.save.run).toBeUndefined();
@@ -324,7 +335,7 @@ describe('M17 save v6', () => {
     expect(done.save.meta.couriers.ronja).toEqual({ ascension: 1, bestScore: 130, wins: 1, rounds: 1, festivalsWon: 1 });
     expect(done.save.meta.postStamps).toBe(23);
     expect(done.save.album.festivals).toEqual([run.festival]);
-    const lost = finishRound(save, { ...run, ended: 'holiday', score: 40 });
+    const lost = finishRound(save, { ...run, ended: 'lost', score: 40 });
     expect(lost.reward.restored).toBeNull();
     expect(lost.save.meta.couriers.ronja!.ascension).toBe(0);
   });
@@ -340,16 +351,17 @@ describe('M17 save v6', () => {
   });
 });
 
-describe('balancing phase 2: only late mail left a second day costs Goodwill', () => {
-  it('fresh mail waiting at sunset carries over but costs nothing; late mail left again costs', () => {
+describe('balancing phase 2: waiting mail carries over (M30: it costs stars only from A13)', () => {
+  it('fresh mail waiting at sunset carries over; late mail left again is counted', () => {
     const mail = (late: boolean) => ({ delivered: false, condition: 1, defId: 'cake', recipientId: 'aino', late });
     const o = dayOutcome({ deliveries: [], events: [], parcels: [mail(false), mail(false), mail(true)] }, 0);
     expect(o.leftover).toHaveLength(3);
     expect(o.overdue).toBe(1);
-    const run = newRun(3, { goodwill: true, slots: true });
+    const run = newRun(3, { slots: true });
     const s = settleDay(run, { ...o, warmth: DAY_CURVE[0]!.target + 5 });
     expect(s.leftover).toBe(1);
-    expect(s.goodwill).toBe(0); // +1 for beating the target by 5, −1 for the late parcel
+    expect(s.lost).toBeUndefined();
+    expect(s.warmth).toBe(DAY_CURVE[0]!.target + 5);
     expect(run.lateMail).toHaveLength(3);
   });
 });

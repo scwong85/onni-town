@@ -42,8 +42,8 @@ export interface NpcDef {
   /** Only in town once this place is restored. */
   requires?: string;
   lines: { stars: 0 | 1 | 2 | 3; text: string }[];
-  /** `story`, `shortcut:<id>` (a level shortcut) or `stamp:<id>` (a heart Stamp joins this courier's pool). */
-  heartRewards: { hearts: number; unlock: string; text: string }[];
+  /** M30: little stories, told one at a time after days you delivered to them (in this order). */
+  stories: string[];
 }
 
 export type CosmeticSlot = 'outfit' | 'hat' | 'satchel' | 'sled' | 'umbrella';
@@ -118,17 +118,8 @@ export type Look = Partial<Record<CosmeticSlot, string>> & {
   [coat: `coat_${string}`]: string | undefined;
 };
 
-/** Heart Stamp ids among a courier's unlocks. */
-export const heartStampsOf = (unlocks: readonly string[]): string[] => unlocks.filter((u) => u.startsWith('stamp:')).map((u) => u.slice(6));
-/** Shortcut ids among unlocks. */
-export const shortcutsOf = (unlocks: readonly string[]): string[] => unlocks.filter((u) => u.startsWith('shortcut:')).map((u) => u.slice(9));
-
-/** Every heart unlock (shortcut / stamp ids) for the given hearts per NPC. */
-export function heartUnlocks(hearts: Readonly<Record<string, number>>): string[] {
-  const out: string[] = [];
-  for (const n of npcDefs) for (const r of n.heartRewards) if ((hearts[n.id] ?? 0) >= r.hearts && r.unlock !== 'story') out.push(r.unlock);
-  return out;
-}
+/** Stamp ids among a courier's unlocks (`stamp:<id>`). */
+export const stampUnlocksOf = (unlocks: readonly string[]): string[] => unlocks.filter((u) => u.startsWith('stamp:')).map((u) => u.slice(6));
 
 export const parcelDefs = parcelData as unknown as ParcelDef[];
 export const npcDefs = npcData as unknown as NpcDef[];

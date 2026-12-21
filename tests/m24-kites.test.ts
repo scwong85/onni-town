@@ -4,7 +4,7 @@ import { CLEAR_ENV, envFor, isKiteDay, KITE_UPDRAFTS, KITES, planDay } from '../
 import { getCard, newRun, roundPlanOptions, turfOf, type DayCard, type RunState } from '../src/sim/round';
 import { roundPerks } from '../src/sim/stamps';
 
-const run = (courier: string, o: Partial<RunState> = {}): RunState => ({ ...newRun(11, { goodwill: true, slots: true }, courier), day: 2, card: 'kite_hill', ...o });
+const run = (courier: string, o: Partial<RunState> = {}): RunState => ({ ...newRun(11, { slots: true }, courier), day: 2, card: 'kite_hill', ...o });
 
 describe('M24: Kite Hill', () => {
   const plan = planDay(roundPlanOptions(run('siri')));

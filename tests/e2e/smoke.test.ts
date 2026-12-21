@@ -566,7 +566,7 @@ describe('M5–M7 planned days, saves and the next day', () => {
     expect(errors).toEqual([]);
   });
 
-  it('M6: rank test, hearts and the restored café survive a page reload', async () => {
+  it('M6: rank test, stories told and the restored café survive a page reload', async () => {
     const { page, errors } = await open(`${BASE}?seed=6&day=6&mode=endless`);
     await page.evaluate(() => localStorage.setItem('onni.save', JSON.stringify({
       version: 6, name: 'Onni', rank: 2, rankTest: false, warmth: 60, coins: 0, friendship: { aino_baker: 9 },
@@ -609,7 +609,8 @@ describe('M5–M7 planned days, saves and the next day', () => {
     expect(s.town.restored).toEqual(['cafe']);
     expect(s.rankTest).toBe(true);
     expect(s.warmth).toBe(5);
-    expect(s.friendship.aino_baker).toBe(9);
+    expect(s.friendship).toBeUndefined(); // M30: friendship points became stories told (9 points: ♥2, Aino's first)
+    expect(s.album.told.aino_baker).toBeGreaterThanOrEqual(1);
     expect(s.town.day).toBe(1);
     expect(await page.textContent('#morning')).toContain('Day 2');
     await page.click('#start-day');
@@ -841,13 +842,13 @@ describe('M8–M10: depth, growth and mobile', () => {
       // The middle of the screen, where the courier is, stays clear.
       const centre = { x: w / 2 - 50, y: h / 2 - 40, width: 100, height: 80 };
       for (const k of keys) expect(overlap(boxes[k]!, centre), `${k} covers the courier at ${w}×${h}`).toBe(false);
-      // Six notes at once: the critical ones first, one at a time; friendship folds into a counter.
+      // Six notes at once: the critical ones first, one at a time; low notes with a key fold into a counter.
       await page.evaluate(() => {
         const n = (window as any).__onni.notify;
-        n('low one', 1800, 'low'); n('friend A', 1800, 'low', 'friend'); n('normal one', 1800); n('friend B', 1800, 'low', 'friend'); n('SEAL', 2600, 'critical'); n('normal two', 1800);
+        n('low one', 1800, 'low'); n('town A', 1800, 'low', 'town'); n('normal one', 1800); n('town B', 1800, 'low', 'town'); n('SEAL', 2600, 'critical'); n('normal two', 1800);
       });
       await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'SEAL', undefined, { timeout: 4000 });
-      expect(await page.textContent('#notify-count')).toContain('♥ +2');
+      expect(await page.textContent('#notify-count')).toContain('• +2');
       // Tap the chip: the drawer opens; tap a row: it is followed.
       await page.tap('#deliveries [data-toggle]');
       await page.waitForSelector('#deliveries.open .row', { state: 'visible' });
@@ -1086,7 +1087,7 @@ describe('M11 living town', () => {
     await page.keyboard.press('KeyF');
     await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
     expect(await page.textContent('#dialogue')).toContain('Bram');
-    await page.waitForFunction(() => /chatted with/.test(document.querySelector('#whispers')?.textContent ?? ''), undefined, { timeout: 3000 });
+    // (M30: no friendship whisper after a chat any more.)
     let picked = false;
     for (let i = 0; i < 6 && !picked; i++) {
       const text = (await page.textContent('#dialogue')) ?? '';
@@ -1783,7 +1784,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 24, name: 'Onni', rank: 1, coins: 0, friendship: { aino_baker: 9 } });
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 25, name: 'Onni', rank: 1, coins: 0 }); // M30: friendship is not kept
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -1863,7 +1864,7 @@ describe('M17 rounds', () => {
     await page.evaluate((pad) => {
       if (pad) localStorage.setItem('onni.keys', JSON.stringify({ pad: { snack1: 15, snack2: null, pick3: null } })); else localStorage.removeItem('onni.keys');
       const run = {
-        seed: 77, courier: 'ronja', ascension: 0, options: { goodwill: true, slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
+        seed: 77, courier: 'ronja', ascension: 0, options: { slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
         nextCards: ['sunny_rounds', 'harbour_morning'], goodwill: 10, stamps: ['tailwind'], skills: [], gear: [], coins: 100, score: 20,
         removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],
         shop: { stock: [{ kind: 'snack', id: 'coffee', price: 25 }], bought: [] }, event: { id: 'sauna', done: false },
@@ -1983,8 +1984,8 @@ describe('M19a ascension', () => {
     expect(await page.textContent('#brief-asc')).toBe('A2');
     expect(await page.textContent('#briefing')).toContain('of 6 pages');
     expect(await page.evaluate(() => (window as any).__onni.run().ascension)).toBe(2);
-    // Jump to the Festival day with one Goodwill left: missing it ends the round.
-    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 5; r.goodwill = 1; r.score = 100; });
+    // Jump to the Festival day: its result ends the round.
+    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 5; r.score = 100; });
     await page.click('#quit-run');
     await page.waitForSelector('#continue-run');
     await page.click('#continue-run');
@@ -2002,7 +2003,7 @@ describe('M19a ascension', () => {
     await page.click('#settings-btn');
     await page.click('#round-log-btn');
     await page.waitForSelector('#round-log-text');
-    expect(await page.textContent('#round-log-text')).toMatch(/ronja A2 · seed \d+ · (won|lost|holiday)/);
+    expect(await page.textContent('#round-log-text')).toMatch(/ronja A2 · seed \d+ · (won|lost)/);
     expect(await page.textContent('#round-log-text')).toContain('Day 5');
     await snap(page, '142-round-log');
     await page.click('#round-log-close');
@@ -2018,7 +2019,7 @@ describe('M19b keepsakes', () => {
     const { page, errors } = await open(`${BASE}?seed=5&day=8`);
     await page.evaluate(() => {
       const run = {
-        seed: 91, courier: 'ronja', ascension: 12, options: { goodwill: true, slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
+        seed: 91, courier: 'ronja', ascension: 12, options: { slots: true }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
         nextCards: ['sunny_rounds', 'harbour_morning'], goodwill: 10, stamps: ['tailwind', 'lucky_horseshoe'], skills: [], gear: [], coins: 100, score: 20,
         removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],
         shop: { stock: [], bought: [] }, event: { id: 'workbench', done: false },
@@ -2584,7 +2585,7 @@ describe('M21: favours', () => {
     await page.waitForFunction(() => (window as any).__onni.world.state.questLog.length === 1, undefined, { timeout: 3000 });
     await chat(page);
     const rec = await page.evaluate(() => (window as any).__onni.world.state.questLog[0]);
-    expect(rec).toMatchObject({ questId: 'aino_glasses', warmth: 12 });
+    expect(rec).toMatchObject({ questId: 'aino_glasses', warmth: 8 }); // M30: 5 bonus ★ × 1.5 for Hilda's letter (8 × 1.5 Warmth before)
     await snap(page, '173-favour-done');
     expect(errors).toEqual([]);
     await page.close();
@@ -2718,7 +2719,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
 
   it('UX PR 3: the Tomorrow dialog on a pad: the highlight starts on the chosen card, the move picks, B keeps the choice; day 5 shows the Festival alone', async () => {
     const shopSave = (day: number, nextCards: string[] | null) => ({
-      seed: 77, courier: 'ronja', ascension: 0, options: { goodwill: true, slots: true }, day, card: nextCards ? nextCards[0] : 'midsummer', festival: 'midsummer',
+      seed: 77, courier: 'ronja', ascension: 0, options: { slots: true }, day, card: nextCards ? nextCards[0] : 'midsummer', festival: 'midsummer',
       nextCards, goodwill: 10, stamps: ['tailwind'], skills: [], gear: [], coins: 100, score: 20,
       removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [], shop: { stock: [{ kind: 'snack', id: 'coffee', price: 25 }], bought: [] },
     });
@@ -2769,7 +2770,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
   it('UX PR 4: the shop book shows full Stamp cards with the subclass edge, the subclass card with its ladder, a dormant Stamp; the Follow key rerolls', async () => {
     const { page, errors } = await open(`${BASE}?seed=3&day=60`);
     await page.evaluate(() => {
-      const run = { seed: 77, courier: 'wilma', ascension: 0, options: { goodwill: true, slots: false }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
+      const run = { seed: 77, courier: 'wilma', ascension: 0, options: { slots: false }, day: 3, card: 'sunny_rounds', festival: 'midsummer',
         nextCards: ['sunny_rounds', 'lantern_night'], goodwill: 10, stamps: ['tailwind', 'wilma_sub_a', 'good_boy', 'whistle_stop', 'treat_pouch', 'flock'], skills: [], gear: [], coins: 140, score: 20,
         removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [], shop: { stock: [{ kind: 'snack', id: 'coffee', price: 25 }], bought: [] } };
       localStorage.setItem('onni.save', JSON.stringify({ version: 7, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
@@ -2849,7 +2850,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(24);
+    expect(saved.version).toBe(25);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -2963,7 +2964,7 @@ describe('M24 climb rewards', () => {
     await page.click('#dawn-skip');
     await page.waitForSelector('#briefing');
     // Jump to the Festival day, and make it a sure win.
-    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 5; r.goodwill = 9; r.score = 150; r.stamps = ['tailwind']; });
+    await page.evaluate(() => { const r = (window as any).__onni.run(); r.day = 5; r.score = 150; r.stamps = ['tailwind']; });
     await page.click('#quit-run');
     await page.click('#continue-run');
     await page.waitForSelector('#briefing');
@@ -2982,7 +2983,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(24);
+    expect(s.version).toBe(25);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -3220,7 +3221,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(24);
+    expect(s.version).toBe(25);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });

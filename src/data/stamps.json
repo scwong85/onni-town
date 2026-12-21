@@ -96,7 +96,7 @@
       "id": "errand_runner",
       "freePlay": false,
       "name": "Errand Runner",
-      "blurb": "+4 Warmth for each favour you finish, and favours come more often.",
+      "blurb": "+2 bonus ★ for each favour you finish, and favours come more often.",
       "rarity": "common",
       "tags": [
         "social"
@@ -106,7 +106,7 @@
         {
           "stat": "favourWarmth",
           "op": "add",
-          "value": 4
+          "value": 2
         },
         {
           "stat": "favourChance",
@@ -282,7 +282,6 @@
         "movement"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "walk",
@@ -309,7 +308,6 @@
         "carry"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "shield",
@@ -331,7 +329,6 @@
         "throw"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "throwRange",
@@ -358,7 +355,6 @@
         "social"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "tips",
@@ -380,7 +376,6 @@
         "temperature"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "drift",
@@ -402,7 +397,6 @@
         "movement"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "glideSpeed",
@@ -426,7 +420,6 @@
         "throw"
       ],
       "scope": "personal",
-      "heart": true,
       "effects": [
         {
           "stat": "gossip",
@@ -490,7 +483,7 @@
     {
       "id": "early_bird",
       "name": "Early Bird",
-      "blurb": "Deliveries in the first 30 s of the day give double Warmth.",
+      "blurb": "Deliveries in the first 30 s of the day get +1 bonus ★ each.",
       "rarity": "common",
       "tags": [
         "social"
@@ -958,7 +951,7 @@
     {
       "id": "signature_required",
       "name": "Signature Required",
-      "blurb": "Every three 3-star deliveries heal 1 Goodwill.",
+      "blurb": "Every three 3-star deliveries give +1 bonus ★ at sunset.",
       "rarity": "uncommon",
       "tags": [
         "social"
@@ -2585,7 +2578,7 @@
       "id": "head_office",
       "freePlay": false,
       "name": "Head Office",
-      "blurb": "Every 5 errands your pets finish today heal 1 Goodwill.",
+      "blurb": "Every 5 errands your pets finish today give +2 bonus ★ at sunset.",
       "rarity": "rare",
       "tags": [
         "carry"
@@ -4289,16 +4282,16 @@
       "id": "postmasters_cap",
       "freePlay": false,
       "name": "Postmaster's Cap",
-      "blurb": "+2 Goodwill at the start of the Festival.",
+      "blurb": "The Festival's star target is 4 ★ lower.",
       "rarity": "rare",
       "tags": [],
       "scope": "personal",
       "keepsake": true,
       "effects": [
         {
-          "stat": "festivalGoodwill",
+          "stat": "festivalEase",
           "op": "add",
-          "value": 2
+          "value": 4
         }
       ],
       "art": {
@@ -4352,7 +4345,7 @@
     {
       "id": "midas_post",
       "name": "Midas Post",
-      "blurb": "Every 40 coins of tips in a day also pays 1 Goodwill.",
+      "blurb": "Every 40 coins of tips in a day also pays +1 bonus ★ at sunset.",
       "rarity": "legendary",
       "tags": [
         "social"
@@ -6433,7 +6426,7 @@
       "blurb": "A full bag and a planned round: the neatest route in town.",
       "starter": "pigeonholes",
       "bonus": {
-        "blurb": "Route: press Send to plan a Route. Up to 4 parcels you carry get numbers 1, 2, 3… nearest recipient first. Deliver them in number order: +1 Warmth each and +2 stars on the last (delivering out of order cancels it). The satchel holds 2 more, and a street run of 4 heals 1 Goodwill (once a day).",
+        "blurb": "Route: press Send to plan a Route. Up to 4 parcels you carry get numbers 1, 2, 3… nearest recipient first. Deliver them in number order: +1 Warmth each and +2 stars on the last (delivering out of order cancels it). The satchel holds 2 more, and a street run of 4 gives +2 bonus ★ at sunset (once a day).",
         "effects": [
           {
             "stat": "route",
@@ -6615,7 +6608,7 @@
         ]
       },
       "mastery": {
-        "blurb": "Heave-Ho for all: two-person parcels alone, and heavy Air Mail +2 Warmth. A 5-throw streak heals 1 Goodwill (once a day).",
+        "blurb": "Heave-Ho for all: two-person parcels alone, and heavy Air Mail +2 Warmth. A 5-throw streak gives +2 bonus ★ at sunset (once a day).",
         "effects": [
           {
             "stat": "heaveHo",

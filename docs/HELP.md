@@ -38,11 +38,11 @@ This guide has three parts. **Part 1** is for players: what the game is and how 
 
 Onni town is a cozy 3D delivery roguelite that runs in the browser, for 1 to 4 players (online over WebRTC, no server needed). You are a courier in a small harbour town with a village up the coast and, across the strait, a chain of islets, the Skerries, and behind the Hill a lantern-lit hill town, Chinatown (the old Fell Valley). Parcels and letters appear all day; you carry, throw and hand them over to the right townsperson before they spoil, break or run late.
 
-It is a **roguelite**: you play *rounds* of five days. During a round you build a **book of Stamps** (passive perks, like cards in a deckbuilder). You choose a courier, pick Stamps, adapt to the day's weather and event, and try to keep the town's **Goodwill** above zero until the Festival on day 5. Winning a round unlocks more Stamps, higher **Ascension** levels (harder rules), cosmetics and town trophies.
+It is a **roguelite**: you play *rounds* of five days. During a round you build a **book of Stamps** (passive perks, like cards in a deckbuilder). You choose a courier, pick Stamps, adapt to the day's weather and event, and meet each day's **star goal**; the Festival on day 5 has a star target that decides the round. Winning a round unlocks more Stamps, higher **Ascension** levels (harder rules), cosmetics and town trophies.
 
 The pillars:
 
-- **Cozy, not stressful.** No game-over screen that punishes you: a lost round simply ends, and a *Relaxed* mode removes the Goodwill pressure.
+- **Cozy, not stressful.** No game-over screen that punishes you: every round plays all five days, and a lost round simply ends.
 - **Delivery is physical.** You really carry, throw, glide, sled and drop parcels. Fragile, heavy, hot, cold, urgent, secret and alive parcels each change how you move.
 - **Builds matter.** Five couriers, ten subclasses, 215 Stamps and 36 combos make every round different.
 - **Co-op is the same game.** Solo is the host code with zero guests; there is one code path.
@@ -62,7 +62,7 @@ The pillars:
 1. Pick up a parcel at the post office or at a sender's counter (walk up, press Interact).
 2. The HUD shows who it is for. Press the follow key (R) for an arrow to the recipient, or open the map (M).
 3. Carry it there and press Interact next to them, or throw it into their arms.
-4. You get a **tip** in Coins and **Warmth** (the score the town cares about), a star rating and a few *flourish* lines ("Still warm!", "Right on time!"). "Warm mail" in Stamp text means a hot or cold parcel handed over while still at its temperature (the "Still warm!" line).
+4. You get a **tip** in Coins, a 1–3 ★ rating (in a round, the stars are the score; in free play they become **Warmth**) and a few *flourish* lines ("Still warm!", "Right on time!"). "Warm mail" in Stamp text means a hot or cold parcel handed over while still at its temperature (the "Still warm!" line).
 
 **Moving**: walk, jump, glide with an umbrella (hold jump in the air), sled downhill (Shift/LT), gale-dash (C/RB). Which skills you start with depends on your courier and your Skill Stamps.
 
@@ -77,21 +77,19 @@ A round is **5 days of 300 seconds** each.
 | Phase | What happens |
 |---|---|
 | Dawn pick | Choose 1 of 3 Stamps. (Skipped at A10+.) |
-| Briefing | Today's day card: weather, event, target Warmth, districts in focus, and which couriers it favours. |
+| Briefing | Today's day card: weather, event, the star goal (or the Festival's target), districts in focus, and which couriers it favours. |
 | Day | Deliver. Mail keeps arriving. Golden hour (the last sixth of the day) pays extra. |
-| Results | Warmth against the day's target. Goodwill changes. |
+| Results | Stars against the day's goal, bonus ★ at sunset, ★ lost (from A4 and A13). |
 | Shop | Spend Coins (Stamps, skills, pets, gear, snacks, bindings; remove or reroll Stamps). |
 | Tomorrow | Choose between two day cards. |
 
 **Early days stay close to home.** On days 1 and 2 all the mail is to and from the Harbour and one neighbouring district from the day card (the briefing shows the two), and the first two days never draw a region run. From day 3 the whole map is in play.
 
-**Day 5 is the Festival**: a special event with its own rules and a bigger target. Meet its target (with Goodwill still above 0) and you win the round.
+**Day 5 is the Festival**: a special event with its own rules and a star target. Meet it and you win the round; miss it and the round is lost. Days 1–4 never end a round.
 
-**Targets.** Each day has a Warmth target following a curve: **16, 44, 48, 56, 62** (day 1 is gentle). Ascension raises them.
+**Stars.** Each delivery scores its 1–3 ★, plus **bonus ★**: +1 in golden hour, +1 on time (urgent mail), +1 in Early Bird's first 30 s, and some cards add +1 on every 4th or 5th delivery (the Wedding doubles every delivery's stars). Some Stamps add bonus ★ at sunset (for example Ronja's Signature Required, +1 for every three 3-star deliveries).
 
-**Goodwill** is the town's patience. It starts at **10**. Missing a day's target costs **3**. Each parcel that breaks costs **1**. Mail left waiting at sunset costs **1** per parcel (max 3). Meeting the target heals **1** if you beat it by 5 Warmth or more. Some Stamps heal more (for example Ronja's Signature Required, every three 3-star deliveries). At 0 the round ends.
-
-**Relaxed mode**: Goodwill no longer ends the round. Instead the round is won by reaching **140 total Warmth** by the end of the Festival.
+**Goals.** Days 1–4 have a star goal: **16, 32, 36, 40**. Meeting it pays the day card's coins; missing it costs only those coins. The Festival's target is on its card (about **40**; the Wedding **60**). Ascension raises them. Breakages cost stars only from A4, and mail left at sunset only from A13.
 
 **Day-5 reward**: winning the round pays *post stamps* (a meta currency; see section 9), grows with Ascension level (`10 + 2 × level`).
 
@@ -105,7 +103,7 @@ A round is **5 days of 300 seconds** each.
 
 | Trait | What it means |
 |---|---|
-| Fragile | While you carry it (hands, stack, satchel; not a pet) you can't jump or glide. Drops, hard throws and bumps crack it: one star less per crack, shown on the Deliver-to card. Three cracks break it, and it goes back to its sender for a fresh one, with no tip (in a round, a break costs 1 Goodwill). Pays ×1.5 for the care. Dry Bag or Featherfall let you jump and glide again. |
+| Fragile | While you carry it (hands, stack, satchel; not a pet) you can't jump or glide. Drops, hard throws and bumps crack it: one star less per crack, shown on the Deliver-to card. Three cracks break it, and it goes back to its sender for a fresh one, with no tip (in a round from A4, a break takes 2 ★ off the day). Pays ×1.5 for the care. Dry Bag or Featherfall let you jump and glide again. |
 | Heavy | Slows you; cannot be thrown far. Bruno ignores the slowdown. |
 | Hot / Cold | Its temperature drifts toward the air's, shown as three puffs (♨ or ❄) on the Deliver-to card. Three stars while a puff is left, two at best once gone; two puffs or more earn *Still warm!*. Hot mail is hands only (no satchel, stack or pet; Hot Pocket lifts it). Cold mail stops your dash (Ice Pack lifts it). Both pay ×1.5 for the care. Drift Stamps such as Thermos Lining buy time. |
 | Urgent | Has a due time on the sun clock. Early delivery earns a bonus; late costs. |
@@ -171,7 +169,7 @@ You convert between styles in the shop. The full list:
 | Style | Idea | Bonus (3 Stamps) | Cost | Capstone (5) | Mastery (7) |
 |---|---|---|---|---|---|
 | Rush (style a) | A few parcels, ever faster: a race against the clock. | Express ticket: Send stamps the parcel in your hands Express. It keeps half the time it had left (or is due in 40 s); on time it gets +1 star and adds 2 links. One more pouch slot, and on-time due mail adds 2 s to your chain. | No street runs, and the satchel holds 1 (the pouch still works). | An on-time Express delivery keeps your chain open twice as long. | At chain ×2.0, every delivery that isn't late counts as Express: +1 star and 2 links. |
-| Postbag (style b) | A full bag and a planned round: the neatest route in town. | Route: press Send to plan a Route. Up to 4 parcels you carry get numbers 1, 2, 3… nearest recipient first. Deliver them in number order: +1 Warmth each and +2 stars on the last (delivering out of order cancels it). The satchel holds 2 more, and a street run of 4 heals 1 Goodwill (once a day). | No chain: no links, no chain stars, no ×2.0. Chain Stamps are dormant. | Post slots work from 6 m, and a second letter in your satchel for a letterbox in reach goes in with the first. | Routes of up to 6. A finished Route of 6 doubles the tips of your next Route. |
+| Postbag (style b) | A full bag and a planned round: the neatest route in town. | Route: press Send to plan a Route. Up to 4 parcels you carry get numbers 1, 2, 3… nearest recipient first. Deliver them in number order: +1 Warmth each and +2 stars on the last (delivering out of order cancels it). The satchel holds 2 more, and a street run of 4 gives +2 bonus ★ at sunset (once a day). | No chain: no links, no chain stars, no ×2.0. Chain Stamps are dormant. | Post slots work from 6 m, and a second letter in your satchel for a letterbox in reach goes in with the first. | Routes of up to 6. A finished Route of 6 doubles the tips of your next Route. |
 
 Hybrid set (2 Stamps of each style): **Village Post** — The chain waits 2 s longer, and post slots reach 1 m further.
 
@@ -180,7 +178,7 @@ Hybrid set (2 Stamps of each style): **Village Post** — The chain waits 2 s lo
 | Style | Idea | Bonus (3 Stamps) | Cost | Capstone (5) | Mastery (7) |
 |---|---|---|---|---|---|
 | Sharpshooter (style a) | Plant your feet and land it from across the square. | Aim: hold Throw standing still and release at the top of the pulse for a Perfect (+1 star as Air Mail). A Long shot from 8 m. | No throws while running on the ground. Standing, or in the air, is fine. | Every Long shot adds an extra link to your chain. | In the Zone: after a Perfect Long shot, your next throw is a Perfect, however you let it go. |
-| Strongarm (style b) | Juggle the whole bag on the run. | Juggle: hold 3 parcels. Throw picks the one whose recipient is ahead within 6 m and lobs it into their arms, no charging. Heavy parcels don't slow you. | Throws reach 6 m at most, so there are no Long shots. | Streak: each Air Mail within 2 s of the last tips 10% more (up to +50%); every 3rd in a streak gets +1 star. | Heave-Ho for all: two-person parcels alone, and heavy Air Mail +2 Warmth. A 5-throw streak heals 1 Goodwill (once a day). |
+| Strongarm (style b) | Juggle the whole bag on the run. | Juggle: hold 3 parcels. Throw picks the one whose recipient is ahead within 6 m and lobs it into their arms, no charging. Heavy parcels don't slow you. | Throws reach 6 m at most, so there are no Long shots. | Streak: each Air Mail within 2 s of the last tips 10% more (up to +50%); every 3rd in a streak gets +1 star. | Heave-Ho for all: two-person parcels alone, and heavy Air Mail +2 Warmth. A 5-throw streak gives +2 bonus ★ at sunset (once a day). |
 
 Hybrid set (2 Stamps of each style): **Utility Player** — A Long shot from 9 m; throws charge 15% faster.
 
@@ -306,7 +304,7 @@ A combo triggers when you own *all* its Stamps. Hints show in the album before y
 ### Every Stamp
 
 <!-- BEGIN:stamps -->
-### Shared Stamps (46)
+### Shared Stamps (53)
 
 Any courier can take these.
 
@@ -316,8 +314,8 @@ Any courier can take these.
 | Cloud Steps | common | carry, movement | Heavy and two-person parcels slow you 20% less, and you walk 4% faster. | role: utility; locked: finish Mei's story in Chinatown |
 | Doorstep Manner | common | social | Hand over from a little further away (+40%). | role: utility |
 | Dry Bag | common | carry | You can jump and glide with fragile mail, and it takes 40% less damage, spray included. | role: safety; locked: finish Ilse's story on the Skerries |
-| Early Bird | common | social | Deliveries in the first 30 s of the day give double Warmth. | role: scaler |
-| Errand Runner | common | social | +4 Warmth for each favour you finish, and favours come more often. | role: multiplier |
+| Early Bird | common | social | Deliveries in the first 30 s of the day get +1 bonus ★ each. | role: scaler |
+| Errand Runner | common | social | +2 bonus ★ for each favour you finish, and favours come more often. | role: multiplier |
 | Ferry Fare | common | social | Every delivery tips 1 coin more. | role: scaler; locked: finish Ilse's story on the Skerries |
 | Fine Print | common | temperature | Parcels with a due time give +1 Warmth when on time. | role: multiplier |
 | Good Neighbour | common | social | +15 coins for each favour you finish on a round day. | role: scaler |
@@ -342,20 +340,27 @@ Any courier can take these.
 | Postal Pigeon | uncommon | throw, social | Throw 40% further and catch from further away. | role: utility |
 | Spring Heels | uncommon | movement | Jump 15% higher. | role: utility |
 | Spyglass | uncommon | throw | Long throws pay 25% more and fly a little further. | role: utility; locked: finish Ilse's story on the Skerries |
+| Aino's Buns | rare | movement | Walk 8% faster and jump 5% higher. | role: utility; locked: any round finished |
+| Beacon | rare | social, throw | Everyone waiting for mail shows a tag, and you catch from further away. | role: utility; locked: any round finished |
+| Clockwork | rare | temperature | Hot and cold parcels drift 30% slower. | role: safety; locked: any round finished |
 | Dumpling Express | rare | carry | Heavy loads slow you 30% less, and tips are 6% higher. | role: multiplier; locked: finish Mei's story in Chinatown |
+| Express Franking | rare | throw | Throw 25% further and catch from a little further away. | role: utility; locked: any round finished |
 | Fogbound Flask | rare | temperature | Hot and cold parcels drift 40% slower. | role: safety |
 | Gatekeeper | rare | social | Every delivery tips 1 coin more, and due mail gives +1 Warmth. | role: scaler; locked: finish Mei's story in Chinatown |
+| Green Thumb | rare | social | Tips +15%. | role: scaler; locked: any round finished |
 | Harbour Pilot | rare | carry | Tips 8% higher, and one breakage a day is ignored. | role: multiplier; locked: finish Ilse's story on the Skerries |
 | Heat Exchange | rare | temperature | Drift 25% slower; warm mail tips 30% more. | role: scaler |
 | Lamp Keeper | rare | social | Due mail gives +1 Warmth, and tips are 5% higher. | role: scaler; locked: finish Ilse's story on the Skerries |
 | Pen Pal | rare | social | The shop also offers Stamps of one other courier (chosen by the round's seed). | role: multiplier; locked: reach Ascension 8 |
+| Sea Legs | rare | carry | Two breakages of the day are ignored. | role: safety; locked: any round finished |
 | Sled Season | rare | movement | The kick-sled is fast on any surface, not only snow. | role: utility; needs the sled skill |
 | Sunny Side | rare | temperature | Drift 15% slower; warm mail gives +1 Warmth. | role: multiplier |
 | Sweet Talk | rare | social | 0-star deliveries count as 1 star. | role: scaler |
 | Union Card | rare | social | The shop offers every courier's Stamps. | role: multiplier; locked: reach Ascension 8 |
+| Wax On | rare | movement | Glide 15% faster. | role: utility; needs the glide skill |
 | Air Mail (for all) | legendary | throw | Kai's signature for anyone: a parcel thrown into its recipient's arms is delivered. | role: utility; locked: reach Ascension 5 |
 | Chain Letter | legendary | carry | Each link of a chain makes parcels 10% lighter (up to 50%). | role: engine; locked: reach Ascension 5 |
-| Midas Post | legendary | social | Every 40 coins of tips in a day also pays 1 Goodwill. | role: scaler; locked: reach Ascension 5 |
+| Midas Post | legendary | social | Every 40 coins of tips in a day also pays +1 bonus ★ at sunset. | role: scaler; locked: reach Ascension 5 |
 | Overtime | legendary | movement | Sunset waits while your chain lasts (up to 30 s). | role: engine; locked: reach Ascension 5 |
 | Perfect Brew | legendary | temperature | Warm hot or cold mail: +2 Warmth, tips 75% more. | role: scaler; locked: reach Ascension 5 |
 
@@ -379,7 +384,7 @@ Any courier can take these.
 | Round Robin | uncommon | carry | Delivering from the satchel gives +1 Warmth. | role: multiplier; Postbag style; needs the satchel skill |
 | Rush Slot | uncommon | throw | Mail through a letterbox is always on time. | role: utility; Rush style |
 | Second Wind | uncommon | social | Once a day, a chain that has just run out still holds for 4 s more. | role: engine; Rush style |
-| Signature Required | uncommon | social | Every three 3-star deliveries heal 1 Goodwill. | role: utility; Postbag style |
+| Signature Required | uncommon | social | Every three 3-star deliveries give +1 bonus ★ at sunset. | role: utility; Postbag style |
 | Sorting Office | uncommon | carry | Taking a parcel from a sender takes all their waiting parcels too, as far as your hands and satchel allow. | role: utility; Postbag style; works with route |
 | Encore | rare | social | At chain ×2.0, every delivery adds 5 s of daylight. | role: engine; Rush style |
 | First Class Rush | rare | carry | Gold and black seals ride in the priority pouch too, and a seal delivered from it gets +1 star. | role: safety; Rush style |
@@ -443,7 +448,7 @@ Any courier can take these.
 | Relay | uncommon | carry | A pet on its way home picks up a parcel waiting within 2.5 m of its path and brings it to you. | role: engine; Dispatcher style; works with petSend |
 | Treat Pouch | uncommon | social | Deliveries by your pets get +1 star. | role: utility; Dispatcher style; works with petSend |
 | Courier Dogs | rare | social, movement | Your chain does not run down while a pet is out on an errand. | role: engine; Dispatcher style; works with petSend |
-| Head Office | rare | carry | Every 5 errands your pets finish today heal 1 Goodwill. | role: utility; Dispatcher style; works with dispatch |
+| Head Office | rare | carry | Every 5 errands your pets finish today give +2 bonus ★ at sunset. | role: utility; Dispatcher style; works with dispatch |
 | Kind Words | rare | social | +1 Warmth on every delivery while 3 or more pets are with you. | role: multiplier; Shepherd style; works with petSend |
 | Pied Piper | rare | social | A pet's hand-over gets +1 Warmth for each townsperson walking within 5 m of you (up to 3). | role: utility; Shepherd style; works with herdHandOver |
 | Sheepdog Trials | rare | social, movement | Your pets' own deliveries count as links of your chain. | role: engine; Dispatcher style; works with petSend; locked: win a round as Wilma |
@@ -529,24 +534,10 @@ Found, not bought. They cost no book pages.
 | Old Satchel Strap | rare |  | The satchel holds one more. | role: utility; needs the satchel skill |
 | Piggy Bank | rare |  | +10 coins at each dawn. | role: scaler |
 | Pocket Compass | rare |  | Every waiting parcel shows on the map. | role: utility |
-| Postmaster's Cap | rare |  | +2 Goodwill at the start of the Festival. | role: multiplier |
+| Postmaster's Cap | rare |  | The Festival's star target is 4 ★ lower. | role: multiplier |
 | Seal Ring | rare |  | Gold and black seals are due 30 s later. | role: safety |
 | Thermos Flask | rare |  | The parcel in your hands doesn't cool or warm. | role: safety |
 | Wishbone | rare |  | The first reroll in each shop is free. | role: utility |
-
-### Heart Stamps (7)
-
-Friendship rewards from the townsfolk.
-
-| Stamp | Rarity | Tags | What it does | Notes |
-|---|---|---|---|---|
-| Aino's Buns | rare | movement | Walk 8% faster and jump 5% higher. | role: utility; locked: any round finished |
-| Beacon | rare | social, throw | Everyone waiting for mail shows a tag, and you catch from further away. | role: utility; locked: any round finished |
-| Clockwork | rare | temperature | Hot and cold parcels drift 30% slower. | role: safety; locked: any round finished |
-| Express Franking | rare | throw | Throw 25% further and catch from a little further away. | role: utility; locked: any round finished |
-| Green Thumb | rare | social | Tips +15%. | role: scaler; locked: any round finished |
-| Sea Legs | rare | carry | Two breakages of the day are ignored. | role: safety; locked: any round finished |
-| Wax On | rare | movement | Glide 15% faster. | role: utility; needs the glide skill |
 
 ### Skill Stamps (4)
 
@@ -584,11 +575,11 @@ Granted by a courier or a subclass; never sold.
 
 ## 7. Shop and economy
 
-Three currencies:
+Three currencies (counting the score):
 
 | Currency | Earned by | Spent on |
 |---|---|---|
-| **Warmth** | Every delivery. The round's score. | Nothing; it is the target you are measured against. |
+| **Stars** | Every delivery. The round's score (free play: Warmth). | Nothing; they are measured against the day's goal. |
 | **Coins** | Tips, favours, happenings. Reset each round. | The evening shop and the town shops. |
 | **Post stamps** | Winning rounds, commissions. Kept for good. | Town restoration and meta unlocks. |
 
@@ -605,10 +596,10 @@ Ascension levels A1–A15 are *per courier*. Each is a harder rule on top of the
 <!-- BEGIN:ascension -->
 | Level | Name | Rule added |
 |---|---|---|
-| A1 | Busy town | Day targets +10%. |
+| A1 | Busy town | Day goals +10%. |
 | A2 | Dear stamps | Shop prices +10%. |
 | A3 | Tricky mail | Parcels are a tier harder. The Lantern Festival joins the Festivals. |
-| A4 | Wary town | Goodwill starts at 8. |
+| A4 | Butterfingers | A broken parcel takes 2 ★ off the day. |
 | A5 | In a hurry | Due times 20% shorter, and more parcels are due. |
 | A6 | Fickle weather | Once a day the weather turns for 40 s (a warning comes 30 s ahead): hot or cold parcels drift twice as fast. |
 | A7 | Grand Festivals | Lighthouse Night joins the Festivals. |
@@ -617,7 +608,7 @@ Ascension levels A1–A15 are *per courier*. Each is a harder rule on top of the
 | A10 | Cold start | No Stamp pick at dawn. The Midwinter Ice Fair joins the Festivals. |
 | A11 | Bumpy streets | Running fast over the cobbles of Old Town and Fog Point shakes the fragile parcel in your hands. Walk, or wear sturdy boots. |
 | A12 | Restless | An alive parcel that wriggles free does not just hop: it scampers for a nearby roof, and you have to catch it. |
-| A13 | Hard to please | A missed target costs 4 Goodwill. |
+| A13 | Sunset deadline | Each parcel still waiting at sunset takes 1 ★ off the day (3 at most). |
 | A14 | Long memories | Mail left waiting for 2 minutes turns grumpy: it tips 40% less, but pays 8 coins to whoever rescues it. |
 | A15 | The big day | Festival targets +20%. |
 <!-- END:ascension -->
@@ -654,7 +645,7 @@ Ascension levels A1–A15 are *per courier*. Each is a harder rule on top of the
 | Legendary | air_mail_all, chain_letter, midas_post, overtime |
 | Badges | pen_pal, union_card |
 
-Heart Stamps (Aino's Buns, Sea Legs and others) are friendship rewards: reach the heart level with that townsperson.
+The seven former heart Stamps (Aino's Buns, Sea Legs and others) are ordinary shared Stamps since M30: friendship is gone, and they unlock like the rest.
 
 ## 10. Day cards, turf and festivals
 
@@ -686,11 +677,11 @@ Each evening you choose tomorrow from **two day cards**. A card sets weather, an
 
 | Festival (day 5) | Joins | Target | Blurb |
 |---|---|---|---|
-| The Wedding | always | 80 | Everything for the wedding is fragile, and every parcel counts double. |
-| Midsummer Market | always | 53 | Stalls fill the square, mail comes twice as fast, and half of it is urgent. |
-| Lighthouse Night | A7+ | 68 | The lamp is relit tonight: oil, the new lens and the keeper's supper, all up the cliff path before dark. |
-| Lantern Festival | A3+ | 50 | The lantern walk at dusk: the harbour square and Old Town packed shoulder to shoulder, stalls everywhere, the dragon dancing through, and only festival mail. |
-| Midwinter Ice Fair | A10+ | 60 | The longest night on the frozen canal: skaters race the rings, the thin ice groans, and every parcel is for the fair. |
+| The Wedding | always | 70 | Everything for the wedding is fragile, and every parcel counts double. |
+| Midsummer Market | always | 45 | Stalls fill the square, mail comes twice as fast, and half of it is urgent. |
+| Lighthouse Night | A7+ | 42 | The lamp is relit tonight: oil, the new lens and the keeper's supper, all up the cliff path before dark. |
+| Lantern Festival | A3+ | 40 | The lantern walk at dusk: the harbour square and Old Town packed shoulder to shoulder, stalls everywhere, the dragon dancing through, and only festival mail. |
+| Midwinter Ice Fair | A10+ | 42 | The longest night on the frozen canal: skaters race the rings, the thin ice groans, and every parcel is for the fair. |
 <!-- END:cards -->
 
 The **Lantern Market**, **Kite Hill** and **Ice Fair** are special minigames layered onto certain days (stalls, kites that send you skyward, canal skating).
@@ -818,9 +809,9 @@ Levels bring things you can see: ♥1 walks a little faster (up to 15% at ♥5, 
 
 The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a **village, Fog Point,** up the coast, **the Skerries** across the strait once the ferry line is restored, and **Chinatown** (the old Fell Valley) behind the Hill once the pass road is cleared. The map (M) shows districts and shops. Fog Point, the Skerries and Chinatown stream in as you near them, each with its own music. **Which places are open** in a round depends on your save, not on a courier's ascension: each *won* round restores the next project on the board (cafe, bakery, sauna, ferry pier, ski hill, lighthouse, coast road, fog light, then the ferry line (the Skerries) on the 9th and the pass road (Chinatown) on the 10th). **Travel** (post bus, ferry, lift) is instant: press Interact at a stop and you arrive at the other end; the day moves on 10 s. **Old Town** is crossed by one bridge, the Grand Bridge.
 
-- About 20 townsfolk each have a home, a daily routine, likes (a parcel trait they prefer), lines of dialogue for a 1–3 star delivery, and a **friendship** meter. Talking, delivering and favours raise it; hearts unlock Heart Stamps.
+- About 20 townsfolk each have a home, a daily routine, likes (a parcel trait they prefer), lines of dialogue for a 1–3 star delivery, and a few **little stories**. After a day you delivered to someone, they tell you their next story (up to three a day): it shows on the sunset postcard and the evening screen under *Around town*. The shortcuts (Bram's plank, Eino's jetty, Kaisu's steps, Aarne's ladder) are always open.
 - **Quests** (`quests.json`): a townsperson with a `!` offers a task, from simple favours ("fetch Aino's glasses") to story chains. Open the quest log with Tab. The log does not pause the day; conversations and menus do.
-- **Favours** on round days are small extra requests worth Coins and friendship.
+- **Favours** on round days are small extra requests worth Coins.
 - **The Skerries** (R2): seven islets joined by boardwalks, with six islanders (Brynja the ferry-woman, Sune the net mender, Ilse the lamp keeper, Aava the chapel warden, Odd the smoker and Pia the schoolteacher). Open it at the post office board with **The Skerries ferry line** (rank 5, Fog Point light restored, Torsti's story told). Ride the **ferry** from the little shelter on the Island's far south shore (about x 24, z 97, past Olli and Sanni; free; the trip is skipped and the day moves on 10 s). **The boathouse store** on the boardwalk sells the Net bag and the Waxed coat in free play; its music is `skerries.ogg`. *Spray:* in a gale or fog a fragile parcel held in your hands slowly gets wet; the satchel, a pet's pack, padding and sturdy boots keep it safe. *Ice:* on a snow day the strait and the sea between the islets freeze, so you can walk. Ilse's three-part story ends with Ragnar's last letter and unlocks six Stamps (Dry Bag, Ferry Fare, Gull's Errand, Spyglass, Lamp Keeper, Harbour Pilot). Two day cards use it: Skerries run (gale) and Frozen Skerries (snow).
 - **Chinatown** (R3, the old *Fell Valley*): a district behind the Hill on three tiers (the village street, the sheep terrace with the frozen tarn that is now the koi pond, and the high tea garden), built in a traditional Chinese style: red and orange timber halls with tiered tile roofs, gold trim and lanterns, a paifang gate over the road in, a paved street and plum-blossom trees. Its six folk are Mei the retired postwoman, Wei the lantern maker, Lan the tea merchant, Jun the lift attendant, Hao the koi keeper and Xiu the high cook. Walk east behind the Hill to the gate (it stays shut, with a rope fence, until the pass road is restored; in a round that is the 10th win). Open it at the post office board with **The pass road** (rank 4, the ferry line restored, Ilse's story told). The **lift** between the village street and the high tea garden is free; the ride is skipped and the day moves on 10 s. The valley has **deep cold**: hot and cold parcels drift to room temperature twice as fast there (Brazier Warm and its kin cut that). Mei's three quests end with Ragnar's last letter and unlock six Stamps (Cloud Steps, Brazier Warm, Dragon Descent, Lion Dog, Dumpling Express, Gatekeeper); there are two snow day cards (Chinatown run, Snow lantern day). **The lantern shop** (gear: Cloud shoes, Brazier flask) is in the village street and opens in free play with the district. Its own music is `chinatown.ogg`.
 - **Regions**: districts are ordered in `src/data/regions.json`; the first match wins and the last is the catch-all. Each has music, a map area and a region, and the registry is checked at load.
@@ -835,15 +826,15 @@ The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a
 | Badge | Earned by | Rarity |
 |---|---|---|
 | 🫖 Steady Hands | Nothing broke all round. | ★★ |
-| 🎯 Every Target Met | Met the town's target all five days. | ★★ |
+| 🎯 Every Goal Met | Met the star goal all five days. | ★★ |
 | 🗂️ Clean Desk | No mail left over at sunset, all round. | ★★ |
 | 🤝 Good Neighbour | Did three favours or more. | ★ |
 | 🐝 Busy Bee | Forty deliveries or more. | ★ |
 | 👛 Full Purse | Finished with 100 coins or more. | ★ |
-| 💛 Town Favourite | Goodwill never went down. | ★★★ |
+| 💛 Town Favourite | Beat every day's star goal by a quarter. | ★★★ |
 | 📒 Packed Book | Ten Stamps or more in the book. | ★ |
-| 🚀 Overachiever | Beat a day's target by half again. | ★★ |
-| 😅 Close Call | Won the Festival by 5 Warmth or less. | ★★★ |
+| 🚀 Overachiever | Beat a day's star goal by half again. | ★★ |
+| 😅 Close Call | Won the Festival by 3 ★ or less. | ★★★ |
 | 🏔️ High Climber | Won at A10 or higher. | ★★★ |
 <!-- END:badges -->
 
@@ -853,7 +844,7 @@ The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a
 | Commission | Appears | Goal | Reward |
 |---|---|---|---|
 | The Whole Post Office | always | Win a round with every courier. | 50 post stamps + hat_postmaster |
-| By a Whisker | always | Earn the Close Call badge: win the Festival by 5 Warmth or less. | 15 post stamps |
+| By a Whisker | always | Earn the Close Call badge: win the Festival by 3 ★ or less. | 15 post stamps |
 | Out of Your Depth | A5+ | Meet the target on two days that are tough for your courier, in one round. | 30 post stamps + umbrella_storm |
 | Steady at Six | A6+ | Earn Steady Hands (nothing broken all round). | 25 post stamps |
 | The Keeper's Friend | A8+ | Win Lighthouse Night. | 30 post stamps |
@@ -918,7 +909,7 @@ Free play keeps its own persistent **Stamp book**, separate from a round's. You 
 - **Tips are spendable at once**; opening a shop banks today's tips. Gear, pets and clothes take effect the moment you buy them.
 - **Stamp choices** come at dawn and every 3rd delivery: pick one of three, or skip for 10 coins. A Stamp you already hold upgrades to its Stamp+, or pays coins if it cannot. Offers only show Stamps that fit your free pages.
 - **Pages:** 6 to start, +1 for every 8 deliveries you make (no ceiling), +2 for each Bookbinding (60 coins, 30 more each time). A common Stamp takes 1 page, uncommon 2, rare 3; Keepsakes take none. Stamps from different couriers stack with no limit; the pages are the limit.
-- **Couriers:** hire at the evening screen (120 coins, +90 for each already hired). A hired courier brings their kit verb (never a subclass) and opens their Stamps. Legendary and seal Stamps and Stamps that need round state (favours, Goodwill, the round shop) stay in rounds.
+- **Couriers:** hire at the evening screen (120 coins, +90 for each already hired). A hired courier brings their kit verb (never a subclass) and opens their Stamps. Legendary and seal Stamps and Stamps that need round state (favours, bonus ★ at sunset, the round shop) stay in rounds.
 - **Collection:** every different Stamp you hold counts; milestones at 10, 25, 50, 100 and 150 pay coins, and the bigger ones also give a Keepsake.
 - **Festival days:** every 5th day is a Festival with its own weather, event and mail.
 - **Your first five days** bring one new thing each: day 1 plain mail, day 2 hot and cold mail, day 3 fragile mail (and two-person parcels), day 4 the Grand Bridge closed for works once Old Town is open (one parcel waits on the harbour side for someone in Old Town: throw it over or go round), day 5 a message in a bottle washes ashore. Each gets a one-line tip the first time it is in your hands. From day 6 days run as usual.

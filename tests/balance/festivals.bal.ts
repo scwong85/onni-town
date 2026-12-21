@@ -23,7 +23,7 @@ it('festivals: each Festival by courier', async () => {
     for (const courier of COURIERS) {
       let ratio = 0, met = 0;
       for (let i = 0; i < SEEDS; i++) {
-        const run = { ...newRun(3000 + i * 7919, { goodwill: true, slots: true }, courier, [], [], fest.minAscension ?? 0), day: ROUND.days, festival: fest.id };
+        const run = { ...newRun(3000 + i * 7919, { slots: true }, courier, [], [], fest.minAscension ?? 0), day: ROUND.days, festival: fest.id };
         delete run.dawnPick;
         const w = await roundWorld(run);
         new PacedBot(w, SKILLS.typical, rarityRanking, i * 31 + 5).play();

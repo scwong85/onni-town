@@ -11,8 +11,9 @@ import { bookPages, getStampDef, isKeepsake, levelUnlocks, pageCost, rareLocks, 
 import { PacedBot, roundWorld, SKILLS, type DayStats, type Ranking, type Skill } from './pacedBot';
 
 export interface DayRecord {
-  day: number; card: string; warmth: number; target: number; met: boolean; deliveries: number; coins: number; goodwill: number;
-  goodwillAfter: number; broken: number; leftover: number; idle: number; peakWaiting: number; spent: number; book: number; pages: number; slots: number;
+  day: number; card: string; warmth: number; target: number; met: boolean; deliveries: number; coins: number;
+  /** M30: bonus ★ at sunset and ★ lost (A4, A13); `warmth` is the day's stars before them. */
+  extra: number; lost: number; stars: number; broken: number; leftover: number; idle: number; peakWaiting: number; spent: number; book: number; pages: number; slots: number;
   black: boolean; seal: boolean; favours?: number; throws?: string;
 }
 
@@ -102,7 +103,7 @@ export function preferStyle(rank: Ranking, courier: string, book: () => readonly
   };
 }
 
-export async function playRound(courier: string, level: number, skill: Skill, seed: number, baseRank: Ranking = rarityRanking, options: RunOptions = { goodwill: true, slots: true }): Promise<RoundRecord> {
+export async function playRound(courier: string, level: number, skill: Skill, seed: number, baseRank: Ranking = rarityRanking, options: RunOptions = { slots: true }): Promise<RoundRecord> {
   const unlocked = unlockedAt(level);
   const run = newRun(seed, options, courier, [], unlocked, level);
   // The book the bot is building: the run's between days, its courier's during a day.
@@ -126,10 +127,10 @@ export async function playRound(courier: string, level: number, skill: Skill, se
     const plan = w.state.plan;
     const day = run.day, target = plan.round!.target, card = plan.round!.card;
     const o = dayOutcome(w.state, 0);
-    const sm = settleDay(run, o, me.perks);
+    const sm = settleDay(run, o);
     const st: DayStats = bot.stats;
     const d: DayRecord = {
-      day, card, warmth: o.warmth, target, met: sm.met, deliveries: o.deliveries ?? 0, coins: sm.coins, goodwill: sm.goodwill, goodwillAfter: run.goodwill,
+      day, card, warmth: o.warmth, target, met: sm.met, deliveries: o.deliveries ?? 0, coins: sm.coins, extra: sm.extra ?? 0, lost: sm.lost ?? 0, stars: sm.warmth,
       broken: o.broken, leftover: o.overdue ?? 0, idle: st.idle, peakWaiting: st.peakWaiting, spent: 0, book: run.stamps.length, pages: bookPages(run.stamps), slots: slotsOf(run),
       black: Boolean(plan.surprises?.black), seal: Boolean(plan.surprises?.seal), favours: o.favours ?? 0, throws: `${st.throwHits}/${st.throws} drops ${st.dropHits}/${st.drops}`,
     };

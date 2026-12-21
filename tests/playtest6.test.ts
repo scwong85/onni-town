@@ -10,7 +10,7 @@ import { tickAs } from './bots';
 
 beforeAll(async () => { await initPhysics(); });
 
-const runAs = (courier: string, seed: number, day = 1): RunState => ({ ...newRun(seed, { goodwill: true, slots: true }, courier), day, dawnPick: undefined });
+const runAs = (courier: string, seed: number, day = 1): RunState => ({ ...newRun(seed, { slots: true }, courier), day, dawnPick: undefined });
 const homeDistrict = (npcId: string) => { const n = baseLevel.npcs.find((x) => x.id === npcId)!; return districtAt(n.pos[0], n.pos[2]); };
 
 describe('play test after M19a', () => {
@@ -45,7 +45,7 @@ describe('play test after M19a', () => {
     });
     expect(siriCliffs).toBe(true);
     // Lighthouse Night only comes to a courier who starts with the double jump.
-    for (let seed = 1; seed < 40; seed++) expect(newRun(seed, { goodwill: true, slots: true }, 'ronja', [], [], 15).festival).not.toBe('lighthouse');
+    for (let seed = 1; seed < 40; seed++) expect(newRun(seed, { slots: true }, 'ronja', [], [], 15).festival).not.toBe('lighthouse');
   });
 
   it('Wilma: Send with a parcel in hand gives it to a free pet, who delivers it', async () => {

@@ -6,7 +6,7 @@ import { crowdDayOf, envFor, planDay, THIN_ICE, THIN_ICE_ZONES } from '../src/si
 import { getCard, newRun, roundPlanOptions, turfOf, type DayCard, type RunState } from '../src/sim/round';
 import { roundPerks } from '../src/sim/stamps';
 
-const run = (courier: string, o: Partial<RunState> = {}): RunState => ({ ...newRun(11, { goodwill: true, slots: true }, courier), day: 2, card: 'ice_fair', ...o });
+const run = (courier: string, o: Partial<RunState> = {}): RunState => ({ ...newRun(11, { slots: true }, courier), day: 2, card: 'ice_fair', ...o });
 
 describe('M24: the Ice Fair', () => {
   const plan = planDay(roundPlanOptions(run('ronja')));

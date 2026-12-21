@@ -2,7 +2,7 @@
  * The paced bot (docs/plans/balancing.md, 2a). It plays a real round day in the real sim, but instead of
  * steering it teleports. Before each move it lets the clock run for as long as the walk would take: the
  * straight-line distance × a route factor ÷ the courier's speed right now (carried weight, the sled, Stamps).
- * Everything else (drift, due times, mail arriving, pets on errands, golden hour, Goodwill) is the game's own.
+ * Everything else (drift, due times, mail arriving, pets on errands, golden hour, bonus stars) is the game's own.
  */
 import { movementMods } from '../../src/sim/carry';
 import { THROW } from '../../src/sim/flight';

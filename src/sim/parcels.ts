@@ -53,7 +53,7 @@ export interface ParcelState {
   withSender: boolean;
   /** Arrived during the day (M12 mail stream). */
   streamed?: boolean;
-  /** A round surprise (M17b): never costs Goodwill when left at sunset. M18 adds the courier's challenge. */
+  /** A round surprise (M17b): never counts as mail left at sunset. M18 adds the courier's challenge. */
   surprise?: 'seal' | 'bottle' | 'treasure' | 'challenge' | 'black';
   /** M22 Ronja: stowed in her priority pouch (a due parcel in the satchel): no drift there, and 15 s more to its due time. */
   pouch?: boolean;

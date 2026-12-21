@@ -15,7 +15,7 @@ beforeAll(async () => { await initPhysics(); });
 
 const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
 const home = (id: string) => homes.get(id);
-const runAt = (day: number, seed = 11, stamps: string[] = []): RunState => ({ ...newRun(seed, { goodwill: true, slots: true }), day, dawnPick: undefined, stamps });
+const runAt = (day: number, seed = 11, stamps: string[] = []): RunState => ({ ...newRun(seed, { slots: true }), day, dawnPick: undefined, stamps });
 const press = (w: World, bit = Button.INTERACT) => { tickAs(w, 0, { buttons: bit }); tickAs(w, 0); };
 const wait = (w: World, s: number) => { for (let i = 0; i < Math.round(s * TICK_RATE); i++) tickAs(w, 0); };
 
@@ -119,7 +119,7 @@ describe('M21: favours on round days', () => {
     const r = w.state.questLog[0]!;
     expect(base.coins).toBeGreaterThan(0);
     expect(r.coins).toBe(favourPay(getQuestDef("aino_glasses")!, FAVOUR.letterBonus).coins + 15);
-    expect(r.warmth).toBe(favourPay(getQuestDef('aino_glasses')!, FAVOUR.letterBonus).warmth + 4);
+    expect(r.warmth).toBe(favourPay(getQuestDef('aino_glasses')!, FAVOUR.letterBonus).warmth + 2);
   });
 
   it('Hilda\'s letter: taking it makes tomorrow\'s favour sure', () => {

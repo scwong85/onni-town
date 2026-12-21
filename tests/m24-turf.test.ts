@@ -10,7 +10,7 @@ import { roundPerks } from '../src/sim/stamps';
 import { snackDefs } from '../src/sim/surprises';
 
 const run = (courier: string, card: string, o: Partial<RunState> = {}): RunState => ({
-  ...newRun(11, { goodwill: true, slots: true }, courier), day: 2, card, ...o,
+  ...newRun(11, { slots: true }, courier), day: 2, card, ...o,
 });
 const outcome = (warmth: number) => ({ warmth, coins: 0, broken: 0, threeStars: 0, leftover: [] });
 
@@ -76,7 +76,7 @@ describe('M24: courier turf', () => {
   it("tomorrow's two cards include one marked for the courier, the same every time", () => {
     for (const courier of ['ronja', 'kai', 'wilma', 'bruno', 'siri']) {
       for (let seed = 1; seed <= 25; seed++) {
-        const r = { ...newRun(seed, { goodwill: true, slots: true }, courier), day: 2 };
+        const r = { ...newRun(seed, { slots: true }, courier), day: 2 };
         const pick = cardChoices(r)!;
         expect(pick[0]).not.toBe(pick[1]);
         expect(pick.some((id) => turfOf(getCard(id) as DayCard, courier))).toBe(true);

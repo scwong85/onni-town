@@ -5,7 +5,7 @@ import { courierDefs, newRun, type DaySummary, type RunState } from '../src/sim/
 
 const day = (o: Partial<DaySummary> = {}): DaySummary => ({ day: 1, card: 'sunny_rounds', warmth: 60, target: 50, met: true, goodwill: 1, coins: 20, broken: 0, leftover: 0, ...o });
 const won = (courier: string, ascension: number): RunState => ({
-  ...newRun(7, { goodwill: true, slots: true }, courier), ascension, day: 6, ended: 'won', score: 200, delivered: 30, coins: 40,
+  ...newRun(7, { slots: true }, courier), ascension, day: 6, ended: 'won', score: 200, delivered: 30, coins: 40,
   history: [1, 2, 3, 4, 5].map((d) => day({ day: d })),
 });
 

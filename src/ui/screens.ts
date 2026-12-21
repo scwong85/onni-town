@@ -1,3 +1,4 @@
+import { stampWords } from './words';
 import { bottleStories } from '../sim/finds';
 import { bindTryOn, bindWardrobe, clothesHtml, gearHtml, liveStage, petsHtml, type WardrobeTab } from './wardrobe';
 import { keepFocus, leave } from './feel';
@@ -12,7 +13,7 @@ import { getLetter, getQuestDef } from '../sim/quests';
 import type { ViewState } from '../sim/view';
 import { dayResults } from '../sim/world';
 import {
-  buyRankTest, equipCosmetic, lookOf, petsAllowed, togglePet, heartsFor, MAX_HEARTS, PROJECTS, projectLock, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
+  buyRankTest, equipCosmetic, lookOf, petsAllowed, togglePet, PROJECTS, projectLock, RANK_COST, RANK_NAMES, RANK_UNLOCKS, restore, type DaySummary, type PlayerSave,
 } from '../save/save';
 
 const el = (html: string, cls = 'ui screen', id?: string): HTMLDivElement => {
@@ -24,7 +25,6 @@ const el = (html: string, cls = 'ui screen', id?: string): HTMLDivElement => {
 };
 
 const starString = (n: number) => `<span class="stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(3 - n)}</span></span>`;
-const heartString = (n: number) => `<span class="hearts">${'♥'.repeat(n)}<span class="off">${'♥'.repeat(MAX_HEARTS - n)}</span></span>`;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 export interface MorningOptions {
@@ -196,7 +196,7 @@ export interface EveningOptions {
   onHome?: () => void;
 }
 
-/** Evening at the post office: what the day earned, friendships, rank, and the town's restoration board. */
+/** Evening at the post office: what the day earned, the townsfolk's stories, rank, and the town's restoration board. */
 export function showEvening(o: EveningOptions): { close: () => void; setStatus: (t: string) => void } {
   let save = o.save;
   const root = el('', 'ui screen', 'evening');
@@ -222,7 +222,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
   };
   const render = () => {
     const sm = o.summary;
-    const heartRows = sm.hearts.map((h) => `<div class="row"><span>${getNpcDef(h.npcId).name}</span><span>${heartString(h.after)}${h.after > h.before ? ' <b>+' + (h.after - h.before) + '</b>' : ''}</span></div>${h.stories.map((t) => `<p class="story">${esc(t)}</p>`).join('')}`).join('');
+    const storyRows = sm.stories.map((t) => `<p class="story" data-npc="${t.npcId}">${esc(t.text)}</p>`).join('');
     const questRows = (sm.quests ?? []).map((q) => `<div class="row" id="quest-done-${q.questId}"><span>${esc(getQuestDef(q.questId)?.title ?? q.questId)}</span><span>+${q.coins} 🪙</span></div>${q.letter ? `<p class="story">A letter for your quest log: “${esc(getLetter(q.letter)?.title ?? '')}”</p>` : ''}`).join('');
     const nextRank = save.rank + 1;
     const cost = RANK_COST[nextRank];
@@ -252,7 +252,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       return `<div class="bcard ${d.rarity}${d.courier ? ' own' : ''}${equippedNow ? ' on' : ''}"><span class="art-btn" data-stamp="${id}">${stampSvg(id, 56)}</span>
         <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b></div>
         <div class="bc-meta muted">${d.courier ? `${esc(courierTheme(d.courier).name)}'s · ` : ''}${d.rarity}</div>
-        <div class="bc-blurb">${esc(d.blurb)}</div>${action}</div></div>`;
+        <div class="bc-blurb">${esc(stampWords(d.blurb))}</div>${action}</div></div>`;
     };
     const loadout = Array.from({ length: FREE.slots }, (_, i) => {
       const id = fr.equipped.filter((x) => !getStampDef(x).keepsake)[i];
@@ -288,14 +288,14 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
       return `<div class="bcard ${d.rarity}${d.courier ? ' own' : ''}" id="store-card-${id}"><span class="art-btn" data-stamp="${id}">${stampSvg(id, 56)}</span>
         <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b></div>
         <div class="bc-meta muted">${d.courier ? `${esc(courierTheme(d.courier).name)}'s · ` : ''}${d.rarity} · ${note}</div>
-        <div class="bc-blurb">${esc(d.blurb)}</div>
+        <div class="bc-blurb">${esc(stampWords(d.blurb))}</div>
         <button class="btn small" data-buy="${id}" ${why ? 'disabled' : ''}>Buy · ${price} 🪙</button>${why ? ` <span class="muted">${why}</span>` : ''}</div></div>`;
     }).join('');
     const nextReward = COLLECT_REWARDS.find((r) => r.n > fr.collected.length);
     const panels: Record<EveTab, string> = {
       day: `<section class="card eve-panel"><h3>Your day</h3>
         ${questRows ? `<h4>Quests</h4>${questRows}` : ''}
-        ${heartRows ? `<h4>Friendships</h4>${heartRows}` : '<p class="muted">No new friendships today.</p>'}
+        ${storyRows ? `<h4>Around town</h4>${storyRows}` : ''}
         <h4>Courier rank: <span id="eve-rank">${RANK_NAMES[save.rank]}</span></h4>${rankBlock}</section>`,
       stamps: `<section class="card eve-panel" id="eve-book"><h3>Stamps <span class="muted">(${used} of ${FREE.slots} equipped)</span></h3>
         <p class="muted">Collect and upgrade every Stamp; only ${FREE.slots} work at a time, whatever their rarity. A new find goes into play if a slot is free, otherwise it waits in your collection. Swap them here.</p>
@@ -353,4 +353,3 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
 }
 
 
-export { heartsFor };

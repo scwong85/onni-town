@@ -9,7 +9,7 @@ const delivery = (defId: string, stars: number) => ({
 
 describe('M21: album records (save v12)', () => {
   it('a parcel\'s first delivery records the courier, the round and the day; later ones only count', () => {
-    const run = newRun(5, { goodwill: true, slots: true });
+    const run = newRun(5, { slots: true });
     let s = applyRoundDay(freshSave(), { deliveries: [delivery('cake', 2)] }, { courier: 'kai', card: run.card, day: 3 }).save;
     s = applyRoundDay(s, { deliveries: [delivery('cake', 3)] }, { courier: 'ronja', card: run.card, day: 4 }).save;
     expect(s.album.parcels.cake).toEqual({ delivered: 2, bestStars: 3, first: { courier: 'kai', round: 1, day: 3 } });
@@ -30,11 +30,11 @@ describe('M21: album records (save v12)', () => {
   });
 
   it('a won round counts a Festival won for its courier; a lost one does not', () => {
-    const run = newRun(9, { goodwill: true, slots: true });
+    const run = newRun(9, { slots: true });
     run.ended = 'won';
     const won = finishRound(freshSave(), run).save;
     expect(won.meta.couriers.ronja!.festivalsWon).toBe(1);
-    const lost = finishRound(won, { ...run, ended: 'holiday' }).save;
+    const lost = finishRound(won, { ...run, ended: 'lost' }).save;
     expect(lost.meta.couriers.ronja!.festivalsWon).toBe(1);
   });
 
@@ -45,8 +45,8 @@ describe('M21: album records (save v12)', () => {
       album: { parcels: { cake: { delivered: 4, bestStars: 3, first: { courier: 'siri', round: 1 } } }, cards: ['market_day'], festivals: ['midsummer'] },
     } as unknown;
     const m = migrate(v11);
-    expect(m.version).toBe(24);
-    expect(m.album).toEqual({ parcels: { cake: { delivered: 4, bestStars: 3, first: { courier: 'siri', round: 1 } } }, cards: ['market_day'], festivals: ['midsummer'], favours: {}, events: [], badges: {} });
+    expect(m.version).toBe(25);
+    expect(m.album).toEqual({ parcels: { cake: { delivered: 4, bestStars: 3, first: { courier: 'siri', round: 1 } } }, cards: ['market_day'], festivals: ['midsummer'], favours: {}, events: [], badges: {}, told: {} });
     expect(m.meta.couriers.siri).toEqual({ ascension: 3, bestScore: 200, wins: 3, rounds: 5, festivalsWon: 0 });
     const junk = migrate({ ...freshSave(), album: { ...freshSave().album, favours: { nope: { done: 1 }, aino_glasses: { done: 2, first: { courier: 'kai', round: 1, day: 2 } } }, events: ['sauna', 'bogus'] } });
     expect(junk.album.favours).toEqual({ aino_glasses: { done: 2, first: { courier: 'kai', round: 1, day: 2 } } });

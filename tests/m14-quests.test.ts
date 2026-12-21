@@ -37,7 +37,7 @@ const questParcel = (w: World, id: string) => w.state.parcels.find((q) => w.stat
 
 /** Offer context as a fixed test day (everyone at their door) sees it. */
 const fixedCtx = (seed: number, npcId: string, over: Partial<OfferContext> = {}): OfferContext => ({
-  seed, npcId, rank: 5, hearts: 0, weather: 'clear', restored: [], done: [], today: [], active: [],
+  seed, npcId, rank: 5, weather: 'clear', restored: [], done: [], today: [], active: [],
   inTown: npcDefs.filter((n) => isAvailable(n, [])).map((n) => n.id), ...over,
 });
 /** A seed on which `npcId` has an odd job today. */
@@ -70,9 +70,8 @@ describe('M14 quest content', () => {
     expect(days.filter(Boolean).length).toBeGreaterThan(15);
     expect(days.filter((d) => !d).length).toBeGreaterThan(10);
     expect(questOffer(fixedCtx(3, 'hilda_sorter'))?.id).toBe('hilda_1');
-    expect(questOffer(fixedCtx(3, 'hilda_sorter', { done: ['hilda_1'] }))).toBeNull(); // needs a heart with Hilda
-    expect(questOffer(fixedCtx(3, 'hilda_sorter', { done: ['hilda_1'], hearts: 1 }))?.id).toBe('hilda_2');
-    expect(questOffer(fixedCtx(3, 'hilda_sorter', { done: ['hilda_1', 'hilda_2', 'hilda_3', 'hilda_4'], hearts: 5 }))).toBeNull();
+    expect(questOffer(fixedCtx(3, 'hilda_sorter', { done: ['hilda_1'] }))?.id).toBe('hilda_2'); // M30: no hearts to wait for
+    expect(questOffer(fixedCtx(3, 'hilda_sorter', { done: ['hilda_1', 'hilda_2', 'hilda_3', 'hilda_4'] }))).toBeNull();
     // Three at a time, and Old Town quests wait for rank 2.
     const three = [{ id: 'a', step: 0, got: 0 }, { id: 'b', step: 0, got: 0 }, { id: 'c', step: 0, got: 0 }];
     expect(questOffer(fixedCtx(3, 'hilda_sorter', { active: three }))).toBeNull();
@@ -176,7 +175,7 @@ describe('M14 quests in play (a bot)', () => {
 
   it('the story picks up where the save left off, and its letter is kept', async () => {
     const w = await fixedDay(5);
-    setCourier(w, 0, { questsDone: ['hilda_1'], hearts: { hilda_sorter: 1 } });
+    setCourier(w, 0, { questsDone: ['hilda_1'] });
     talk(w, 'hilda_sorter');
     const p = w.state.players[0]!;
     expect(talkAt(p.scene!.talk!.convo)!.id).toBe('quest:hilda_2');
@@ -188,12 +187,11 @@ describe('M14 quests in play (a bot)', () => {
     talk(w, 'hilda_sorter');
     finishChat(w);
     expect(w.state.questLog).toMatchObject([{ questId: 'hilda_2', letter: 'ragnar_1' }]);
-    // The evening keeps it: Coins, friendship, the letter, and the chain's next step for another day.
+    // The evening keeps it: Coins, the letter, and the chain's next step for another day.
     const before = { ...freshSave(), quests: { done: ['hilda_1'] } };
     const { save, summary } = applyDay(before, { ...w.state, quests: { records: w.state.questLog } }, 0, true);
     expect(save.quests.done).toEqual(['hilda_1', 'hilda_2']);
     expect(save.letters).toEqual(['ragnar_1']);
-    expect(save.friendship.hilda_sorter).toBeGreaterThanOrEqual(3);
     expect(save.coins).toBe(60);
     expect(summary.quests.map((q) => q.questId)).toEqual(['hilda_2']);
     const store = new Map<string, string>();

@@ -1,8 +1,8 @@
 /**
  * The notification queue (graphics PR 3). Before, `Hud.toast()` had one slot: every new note replaced the last, so on a
  * busy moment all but one were lost, and each covered the middle of the screen. Now notes queue and show one at a time,
- * the most important first. On a phone, low-importance notes of one kind (friendship, new mail) merge into a small
- * counter ("♥ +3") instead of taking a turn each. Pure: no DOM, the time is passed in.
+ * the most important first. On a phone, low-importance notes of one kind (new mail) merge into a small
+ * counter ("✉ +3") instead of taking a turn each. Pure: no DOM, the time is passed in.
  */
 export type Priority = 'critical' | 'normal' | 'low';
 
@@ -16,7 +16,7 @@ export interface Note {
 }
 
 /** The counters merged notes fold into. */
-export const MERGE_ICONS: Record<string, string> = { friend: '♥', mail: '✉' };
+export const MERGE_ICONS: Record<string, string> = { mail: '✉' };
 
 const RANK: Record<Priority, number> = { critical: 0, normal: 1, low: 2 };
 
@@ -88,7 +88,7 @@ export class NotifyQueue {
     return Math.min(this.until, this.shownAt + hurry);
   }
 
-  /** The counters' text, e.g. "♥ +3 · ✉ +2". */
+  /** The counters' text, e.g. "✉ +3 · • +2". */
   counterText(): string {
     return [...this.counters].map(([k, c]) => `${MERGE_ICONS[k] ?? '•'} +${c.n}`).join(' · ');
   }

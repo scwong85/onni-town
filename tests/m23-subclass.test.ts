@@ -47,7 +47,7 @@ describe('M23 subclasses: the book', () => {
 });
 
 describe('M23 subclasses: the shop', () => {
-  const run = (): RunState => ({ ...newRun(5, { goodwill: true, slots: true }, 'kai'), coins: 500, dawnPick: undefined });
+  const run = (): RunState => ({ ...newRun(5, { slots: true }, 'kai'), coins: 500, dawnPick: undefined });
 
   it('converts with 3 Stamps, warns before a removal that reverts, and reverts', () => {
     const r = run();
@@ -69,7 +69,7 @@ describe('M23 subclasses: the day', () => {
   beforeAll(async () => { await initPhysics(); });
 
   async function kaiWorld(stamps: string[], players = 1): Promise<World> {
-    const run = { ...newRun(11, { goodwill: true, slots: true }, 'kai'), day: 2, dawnPick: undefined };
+    const run = { ...newRun(11, { slots: true }, 'kai'), day: 2, dawnPick: undefined };
     const plan = planDay(roundPlanOptions(run));
     delete plan.schedule;
     plan.surprises = { happenings: [] };

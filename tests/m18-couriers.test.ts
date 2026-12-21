@@ -21,7 +21,7 @@ beforeAll(async () => { await initPhysics(); });
 const COURIERS = ['ronja', 'kai', 'wilma', 'bruno', 'siri'] as const;
 const wait = (w: World, seconds: number) => { for (let i = 0; i < Math.round(seconds * TICK_RATE); i++) tickAs(w, 0); };
 const press = (w: World, bit: number) => { tickAs(w, 0, { buttons: bit }); tickAs(w, 0); };
-const runAs = (courier: string, day = 1, seed = 11): RunState => ({ ...newRun(seed, { goodwill: true, slots: true }, courier), day, dawnPick: undefined });
+const runAs = (courier: string, day = 1, seed = 11): RunState => ({ ...newRun(seed, { slots: true }, courier), day, dawnPick: undefined });
 
 /** A round day as `courier`, with nobody wandering (everyone at their door) and no surprises unless asked. */
 async function courierWorld(courier: string, o: { day?: number; stamps?: string[]; skills?: string[]; run?: RunState; keepSurprises?: boolean } = {}): Promise<World> {
@@ -64,7 +64,7 @@ describe('M18: the couriers', () => {
       expect(c.signature.length).toBeGreaterThan(10);
       expect(getParcelDef(CHALLENGES[c.id]!).special).toBe('surprise');
       // The new-run screen draws three commons the courier can use.
-      expect(newRun(5, { goodwill: true, slots: true }, c.id).dawnPick).toHaveLength(3);
+      expect(newRun(5, { slots: true }, c.id).dawnPick).toHaveLength(3);
     }
     // every Stamp names stats the perks know
     for (const s of stampDefs) for (const e of s.effects) expect(e.stat in roundPerks('ronja', [], [])).toBe(true);

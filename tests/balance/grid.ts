@@ -51,8 +51,6 @@ export async function runCourier(courier: string): Promise<void> {
   for (const [level, skill] of cells) {
     for (let i = 0; i < ROUNDS; i++) out.push(await safeRound(courier, level, skill, 1000 + i * 7919, rank));
   }
-  // Relaxed mode (review: tuned to the same win rates), a typical player at A0.
-  for (let i = 0; i < ROUNDS; i++) out.push({ ...(await safeRound(courier, 0, 'typical', 5000 + i * 7919, rank, { goodwill: false, slots: true })), relaxed: true } as RoundRecord);
   save(`rounds-${courier}`, out);
 }
 
@@ -72,7 +70,7 @@ export function measurable(): string[] {
 interface DayResult { warmth: number; coins: number; deliveries: number; broken: number; leftover: number }
 
 async function oneDay(courier: string, stamps: string[], day: number, seed: number): Promise<DayResult> {
-  const run: RunState = { ...newRun(seed, { goodwill: true, slots: true }, courier, [], unlockedAt(15), 0), dawnPick: undefined, day };
+  const run: RunState = { ...newRun(seed, { slots: true }, courier, [], unlockedAt(15), 0), dawnPick: undefined, day };
   for (const id of stamps) { if (getStampDef(id).skill) run.skills.push(id); else run.stamps.push(id); }
   const w = await roundWorld(run);
   // No in-day picks: they would mix other Stamps (and their tuning) into every measurement.

@@ -3,7 +3,7 @@
     {
       "id": "welcome",
       "title": "Welcome to Onni town",
-      "body": "<p>You are a courier in a snowy harbour town. <b>Carry mail to the people it is for</b> and warm the town up.</p><ul class=\"tut-list\"><li><b>A round is 5 days.</b> Each day you have 5 minutes of daylight.</li><li>Every delivery earns <b>Warmth</b>. Reach the day's Warmth target and the town is happy.</li><li>Between days you pick <b>Stamps</b>: small perks that make your courier stronger.</li><li>Win the round, restore a piece of the town, and climb to a harder one.</li></ul><p class=\"muted\">This guide takes about two minutes. You can open it again any time from Settings → Game.</p>"
+      "body": "<p>You are a courier in a snowy harbour town. <b>Carry mail to the people it is for</b> and warm the town up.</p><ul class=\"tut-list\"><li><b>A round is 5 days.</b> Each day you have 5 minutes of daylight.</li><li>Every delivery earns <b>stars</b> (1–3, plus gold bonus stars). Reach the day's <b>star goal</b> for its card's coins.</li><li>Between days you pick <b>Stamps</b>: small perks that make your courier stronger.</li><li>Win the round, restore a piece of the town, and climb to a harder one.</li></ul><p class=\"muted\">This guide takes about two minutes. You can open it again any time from Settings → Game.</p>"
     },
     {
       "id": "controls",
@@ -18,8 +18,8 @@
       "body": "",
       "legend": {
         "round": [
-          "Day and target",
-          "Which day of the round it is, and your Warmth against today's target. Hearts are Goodwill, the town's patience."
+          "Day and star goal",
+          "Which day of the round it is, and your stars against today's goal. On day 5 it is the Festival's target: reach it to win the round."
         ],
         "clock": [
           "Day clock",
@@ -50,12 +50,12 @@
     {
       "id": "deliver",
       "title": "Delivering a parcel",
-      "body": "<ol class=\"tut-list\"><li><b>Pick it up</b> at the post office or at the sender's door (walk up, press interact).</li><li><b>Follow the banner.</b> The big \"Deliver to\" card at the top shows the name, the direction and the distance. A glowing marker stands over them in town.</li><li><b>Hand it over</b> next to them with interact, or <b>throw it</b> into their arms (hold throw, aim, release).</li><li>You get a <b>tip</b>, <b>Warmth</b>, a star rating and style lines like \"Still warm!\" or \"Right on time!\".</li></ol><p><b>Watch the traits:</b> fragile parcels break if dropped (costs Goodwill), hot and cold ones drift to room temperature, heavy ones slow you, and urgent ones have a due time on the clock. Two-person parcels need a partner or a hand cart.</p><p class=\"muted\">Chat with townsfolk too: they gossip, give favours and sometimes tell you who a secret parcel is for.</p>"
+      "body": "<ol class=\"tut-list\"><li><b>Pick it up</b> at the post office or at the sender's door (walk up, press interact).</li><li><b>Follow the banner.</b> The big \"Deliver to\" card at the top shows the name, the direction and the distance. A glowing marker stands over them in town.</li><li><b>Hand it over</b> next to them with interact, or <b>throw it</b> into their arms (hold throw, aim, release).</li><li>You get a <b>tip</b>, a star rating (with gold bonus stars on top) and style lines like \"Still warm!\" or \"Right on time!\".</li></ol><p><b>Watch the traits:</b> fragile parcels break if dropped (no stars for them), hot and cold ones drift to room temperature, heavy ones slow you, and urgent ones have a due time on the clock. Two-person parcels need a partner or a hand cart.</p><p class=\"muted\">Chat with townsfolk too: they gossip, give favours and sometimes tell you who a secret parcel is for.</p>"
     },
     {
       "id": "day",
-      "title": "Days, targets and Goodwill",
-      "body": "<table class=\"tut-table\"><tr><td><b>Dawn</b></td><td>Pick 1 of 3 Stamps.</td></tr><tr><td><b>Day</b></td><td>Deliver. New mail keeps arriving. Golden hour at the end pays extra.</td></tr><tr><td><b>Results</b></td><td>Your Warmth against the target.</td></tr><tr><td><b>Evening shop</b></td><td>Spend Coins on Stamps, skills, pets, gear and snacks.</td></tr><tr><td><b>Tomorrow</b></td><td>Choose between two day cards (weather, events, favours).</td></tr></table><p><b>Goodwill</b> is the town's patience. Missing a target, breaking parcels and leaving mail at sunset all cost it. At zero the round ends.</p><p>Day 5 is the <b>Festival</b>: beat its target to win the round, restore a landmark and open new places.</p>"
+      "title": "Days, goals and the Festival",
+      "body": "<table class=\"tut-table\"><tr><td><b>Dawn</b></td><td>Pick 1 of 3 Stamps.</td></tr><tr><td><b>Day</b></td><td>Deliver. New mail keeps arriving. Golden hour at the end pays extra.</td></tr><tr><td><b>Results</b></td><td>Your stars against the goal.</td></tr><tr><td><b>Evening shop</b></td><td>Spend Coins on Stamps, skills, pets, gear and snacks.</td></tr><tr><td><b>Tomorrow</b></td><td>Choose between two day cards (weather, events, favours).</td></tr></table><p>Every round plays all five days. Meeting a day's <b>star goal</b> pays its card's coins; missing it costs nothing else, but coins buy the Stamps you need for day 5.</p><p>Day 5 is the <b>Festival</b>: beat its target to win the round, restore a landmark and open new places.</p>"
     },
     {
       "id": "stamps",
@@ -76,7 +76,7 @@
   "tips": {
     "parcel": "<b>You have mail!</b> This card shows who it is for, which way to walk and how far. Walk to them and hand it over.",
     "clock": "<b>The day clock.</b> The sun walks to sunset; red marks are parcels with a deadline. The last stretch is golden hour: it pays extra.",
-    "delivered": "<b>Delivered!</b> Tips become Coins here, and Warmth moves you toward today's target. Deliver quickly one after another to build a chain.",
+    "delivered": "<b>Delivered!</b> Tips become Coins here, and the stars move you toward today's goal. Deliver quickly one after another to build a chain.",
     "hot": "<b>Hot and cold mail.</b> Hot mail steams and cold mail frosts: deliver it before it settles for a bonus. Hot mail stays in your hands (no satchel, no pets); cold mail means no dashing.",
     "fragile": "<b>Fragile mail.</b> A fall cracks it, so no jumping or gliding while you carry it. Tall stacks wobble too. Hand it over whole for a care tip.",
     "throw": "<b>Throwing.</b> Hold throw to aim and let go: a parcel can fly to someone out of reach, over water or a closed bridge.",
@@ -85,7 +85,7 @@
     "shop": "<b>Evening shop.</b> Spend Coins on Stamps, skills and pets. You can also remove or reroll a Stamp you do not want.",
     "subclass": "<b>Subclass bonus!</b> Three Stamps of one playstyle unlocked a new verb, with a trade-off. Five give a capstone, seven a mastery; two of each style make a hybrid. The shop can convert a Stamp to the other style.",
     "golden": "<b>Golden hour.</b> The sun is low: every delivery pays extra until sunset.",
-    "postbag": "<b>Postbag Route.</b> You carry 2 or more parcels: press <kbd>{send}</kbd> and they are numbered 1, 2, 3… nearest recipient first (the numbers show on your delivery list). Deliver them in that order: +1 Warmth for each and +2 stars on the last. Delivering out of order cancels the Route.",
+    "postbag": "<b>Postbag Route.</b> You carry 2 or more parcels: press <kbd>{send}</kbd> and they are numbered 1, 2, 3… nearest recipient first (the numbers show on your delivery list). Deliver them in that order: +1 bonus star for each and +2 stars on the last. Delivering out of order cancels the Route.",
     "postbagAgain": "<b>Replan any time.</b> A Route is not fixed: after each delivery (or when new mail lands in your bag), press <kbd>{send}</kbd> again and your parcels are numbered afresh from where you stand.",
     "dispatch": "<b>The Dispatch board.</b> Tap <kbd>{send}</kbd> (or click the 🐾 Dispatch board chip) to open it, then pick a waiting sender: your next idle pet runs there, picks up their parcel and delivers it. Hold <kbd>{send}</kbd> to send a pet with what it already carries."
   },

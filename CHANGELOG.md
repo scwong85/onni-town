@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-21 — M30 steps 2–5: rounds count stars; Goodwill and Relaxed are gone
+
+Plan: `docs/plans/M30-stars-only-rounds.md` (steps 2–5).
+- **Stars are the score:** in a round each delivery scores its 1–3 ★ plus **bonus ★**: +1 in golden hour, +1 on time, +1 in Early Bird's first 30 s (it doubled before), and cards that made Warmth richer now add +1 ★ on every Nth delivery (Quiet Sunday every 4th, First Snow and the Ice Fair every 5th); the Wedding doubles every delivery's stars. The hand-over shows bonus stars as *+N*. Free play keeps Warmth.
+- **Goals and the Festival:** days 1–4 have a star goal (**16, 32, 36, 40**) that pays the day card's coins; missing it costs only those coins. Every round plays all five days, and the Festival's star target decides it (Midsummer 40, Wedding 60, Lantern 38, Ice Fair 45, Lighthouse 51). The results, briefing, round bar, round end and round log speak in stars and goals.
+- **Goodwill is gone,** with the *holiday* ending and **Relaxed** mode. A4 is now *Butterfingers* (a broken parcel takes 2 ★ off the day) and A13 *Sunset deadline* (each parcel still waiting at sunset takes 1 ★, 3 at most); below those levels breaks and waiting mail cost no stars. Stamps that healed Goodwill give bonus ★ at sunset instead (Signature Required, Postbag's capstone, Strongarm III, Head Office, Midas Post). The **Postmaster's Cap** takes 4 ★ off the Festival's target; the **ghost** asks 25 coins for its Keepsake. Favours give 5 bonus ★ (Errand Runner +2).
+- **Stamp words:** in a round, Stamp, subclass and combo blurbs read "+N bonus ★" and "stars" for Warmth (`roundWords`).
+- **Badges and commissions:** *Every Goal Met*, *Town Favourite* (every day's goal beaten by a quarter), *Close Call* and *By a Whisker* (within 3 ★).
+- **Save v25** (with step 1): a saved Relaxed or Goodwill run plays on as a plain run; old round-log days keep their Goodwill line.
+- **Balance (bots, typical player, A0, 10 rounds each):** 68% of rounds won (Siri 90%, Ronja 80%, Kai 70%, Wilma 50%, Bruno 50%). The couriers are further apart than ±10 points: Wilma's and Bruno's slower days 3–4 carry over into the Festival. That is written down here for a courier pass later; ten rounds a courier is also a small sample.
+- Tests: sunset stars, a round that never ends before day 5, the Festival's win and loss, the Cap, bonus stars per delivery (starEvery, starMul), round words, the ghost's price, a Relaxed run's migration; the Goodwill tests became star tests.
+
+## 2026-12-20 — M30 step 1: friendship is gone; the townsfolk tell stories
+
+Plan: `docs/plans/M30-stars-only-rounds.md` (step 1).
+- **No more hearts:** friendship points, the ♥ whispers after a chat or a hand-over, the bonds in snapshots and the hearts conditions on quests and dialogue are gone. Quests and favours pay Coins (and Warmth or letters as before), no friendship.
+- **Stories instead:** each townsperson's old heart texts are now a short list of stories (`npcs.json` `stories`). After a day you delivered to someone, they tell you their next one, up to three a day; they show on the sunset postcard and on the evening screen under *Around town*.
+- **Everything friendship gated is open:** the four shortcuts (Bram's plank, Eino's jetty, Kaisu's steps, Aarne's ladder) are always there, and the seven heart Stamps (Aino's Buns, Beacon, Clockwork, Express Franking, Green Thumb, Sea Legs, Wax On) are ordinary shared Stamps.
+- **Pets cross narrow ways down the middle:** with Eino's jetty always open, pets were planned along its very edge, slid off the side and stood at the bank. Planned points now keep 0.25 m from any drop or water (`src/sim/petpath.ts`). Walls are measured from the floor a pet stands on, not its eased height, and step heights get a little rounding room (a stair top of 1.7999999999999998 m had read as too tall from 1.8): pets no longer wedge against the steps by the tide wall on the way to Tove.
+- **Something shiny is a whisper:** the hint near a find (and a well-bonded pet's sniff) floats up over the courier instead of taking the note slot; it could show beside the day's mail banner, two notes at once (the screen-budget check caught it).
+- **Save v25:** friendship points become stories already told (♥1, ♥3 and ♥5 each count one). **Protocol 31.**
+- Tests: stories in order, other couriers' deliveries ignored and the daily cap; the v25 migration; shortcuts and former heart Stamps open to all; the pet errands to Kaisu and Tove.
+
 ## 2026-12-20 — M29 steps 6–8: surprises with a place, the first five days, the screen budget; the Seagull raid is gone
 
 Plan: `docs/plans/UX-less-is-more.md` §7–§9.

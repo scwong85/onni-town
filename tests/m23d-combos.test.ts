@@ -178,7 +178,7 @@ describe('M23d: hybrid sets for Ronja, Wilma and Bruno', () => {
 
 // ---- In the world: Same-day and Curtain Call ----
 async function ronjaWorld(stamps: string[]): Promise<World> {
-  const run = { ...newRun(12, { goodwill: true, slots: true }, 'ronja'), day: 2, dawnPick: undefined };
+  const run = { ...newRun(12, { slots: true }, 'ronja'), day: 2, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
   delete plan.schedule;
   plan.surprises = { happenings: [] };
@@ -243,7 +243,7 @@ describe('M23d in the world', () => {
 // ---- In the world: Moving Day ----
 const DOZER5 = ['bruno_sub_b', 'shoulder_charge', 'iron_grip', 'sturdy_boots', 'warm_hands', 'big_mail_bonus'];
 async function bruno(stamps: string[]): Promise<World> {
-  const run = { ...newRun(11, { goodwill: true, slots: true }, 'bruno'), day: 2, dawnPick: undefined };
+  const run = { ...newRun(11, { slots: true }, 'bruno'), day: 2, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
   delete plan.schedule;
   plan.surprises = { happenings: [] };

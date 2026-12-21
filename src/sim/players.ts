@@ -179,14 +179,12 @@ export interface PlayerState {
   slide: number;
   slideCd: number;
   dashHeldPrev: boolean;
-  /** Heart Stamps this courier can be offered. */
-  heartStamps: string[];
+  /** Locked Stamps this courier's save has opened (finishing rounds, stories): they can be offered. */
+  unlocked: string[];
   /** Gear from the courier supply (M13): adds to Perks. */
   gear: string[];
   /** Equipped cosmetics (render only). */
   look: Look;
-  /** Friendship hearts per townsperson, from the save (what they will talk about). */
-  hearts: Record<string, number>;
   /** Chats today per townsperson, and the conversation ids heard. */
   talkCount: Record<string, number>;
   heard: string[];
@@ -277,7 +275,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     buttonsPrev: 0, landed: 0, scene: null,
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
     airJumpUsed: false, airJumpCount: 0, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false, dashCount: 0, stride: 0, leap: false, diving: false, burst: 0, slide: 0, slideCd: 0,
-    heartStamps: [], gear: [], look: {}, hearts: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
+    unlocked: [], gear: [], look: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
     quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: 0, sway: 0, charge: 0, lastFacing: 0, smashedAt: -1, lastThrow: -1, lastAirMail: -1, rapid: 0, aimHold: 0, aimStart: -1, streak: 0, streakAt: -1, inZone: false, routeNext: 0, routeLen: 0, routeDistrict: '', routeMul: 1, routeDoubleNext: false, lead: 0, formation: 0, sendHeld: 0, board: false, braceAt: -1, swayRed: false, leanWarm: false, ram: 0,
     snacks: [], coffeeEnds: -1, bun: false, mapAll: false, lucky: false,
   };

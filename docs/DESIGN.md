@@ -96,7 +96,7 @@ Each day is seeded: the seed sets the forecast, event, parcel list and Stamp off
 
 ## Progression
 
-Four things persist between runs: courier rank (per player), friendships (per player), town restoration (per save) and cosmetics (per player).
+Four things persist between runs: courier rank (per player), the townsfolk's stories told (per player; friendships until M30), town restoration (per save) and cosmetics (per player).
 
 ### Currencies earned per day
 
@@ -115,10 +115,11 @@ Four things persist between runs: courier rank (per player), friendships (per pl
 
 Rank-ups need Warmth plus a short rank test delivery, so each new verb is introduced in a small tutorial moment.
 
-### Friendships
+### Stories (M30; friendships until then)
 
-- Each townsperson has 0–5 hearts, earned by good deliveries to them and their side requests.
-- Hearts unlock: a personal shortcut, a side story scene, and one new Stamp added to the draft pool.
+- Friendship (0–5 hearts per townsperson) is gone since M30: it was one more number to track for little in play.
+- Each townsperson has a few little stories, told one at a time (at most three a day) after a day you delivered to them. They show on the sunset postcard and the evening screen. The save counts how many each has told (`album.told`).
+- The personal shortcuts are always open, and the seven heart Stamps are ordinary shared Stamps.
 
 ### Town restoration
 
@@ -367,7 +368,7 @@ interface NpcDef {
   homeSpawn: string;       // '_spawn' object name in the district .glb
   likes: ParcelTrait[];
   lines: { stars: 0 | 1 | 2 | 3; text: string }[];
-  heartRewards: { hearts: number; unlock: string }[];
+  stories: string[];       // M30: told in order, after days you delivered to them (was heartRewards)
 }
 
 // Runtime (src/sim)
@@ -393,7 +394,7 @@ interface PlayerSave {
   name: string;
   rank: 1 | 2 | 3 | 4 | 5;
   warmth: number; coins: number;
-  hearts: Record<string, number>;      // npcId -> 0..5
+  // (hearts / friendship: removed in M30, save v25; the stories told are in album.told)
   cosmetics: { owned: string[]; equipped: Record<string, string> };
   town: { restored: string[]; day: number };  // used when this player hosts
 }
@@ -439,7 +440,7 @@ Milestones M0–M7 were the original plan; M8 onward were added as the game grew
    - *Done when:* a courier walks from town into the village and back with no hitch over 100 ms, memory drops when the village unloads, host and guest agree on its colliders, and a parcel crosses regions.
 
 17. **M16 — Handoff juice.** Flourish lines, stamp animation, coin roll, chain meter, hit-stop and confetti, and situational music. Plan: `docs/plans/M16-handoff.md`.
-18. **M17 — Rounds (a, b).** A round is five days ending in a Festival, with Goodwill, day cards, a round-long **book of Stamps** with slots, the dawn pick, the evening shop, courier Ronja, Skills, gold seals, happenings, snacks and events. Save v6–v7. Plans: `docs/plans/M17-rounds.md`, `M17b-surprises.md`.
+18. **M17 — Rounds (a, b).** A round is five days ending in a Festival, with Goodwill (replaced by star goals in M30), day cards, a round-long **book of Stamps** with slots, the dawn pick, the evening shop, courier Ronja, Skills, gold seals, happenings, snacks and events. Save v6–v7. Plans: `docs/plans/M17-rounds.md`, `M17b-surprises.md`.
 19. **M18 — Couriers.** Five couriers (Ronja, Kai, Wilma, Bruno, Siri) with signatures, courier looks and animation styles, pets pack, courier challenge. Save v8.
 20. **M19 — Ascension (a, b).** Ascension A1–A15 per courier, rare locks and unlocks, masteries, tier-2 sets, combos, book pages, black seals, Keepsakes, legendaries, badges, Stamp+ upgrades. Save v9–v10.
 21. **Balancing and graphics passes.** Paced and round bots, Stamp value table, day curve; ten graphics PRs (UI foundation, Stamp art, couriers, pets, screens, districts). Save v11.
@@ -454,6 +455,8 @@ Milestones M0–M7 were the original plan; M8 onward were added as the game grew
 29. **R3 — Fell Valley.** A third streamed region, a high valley east of the Hill on three tiers: six folk, 12 parcels, the pass road (route project) and a free lift between the village and the high farm, deep cold (hot and cold mail drift twice as fast), Marta's story closing Ragnar's trail, six Stamps and two day cards. Plan: `docs/plans/R3-fell-valley.md`.
 
 30. **Chinatown pass and polish (2026-12).** Fell Valley re-themed as **Chinatown** (traditional red and orange halls, paifang gate, lantern shop, re-written folk, mail, quests and Stamps, new Stamp glyphs and parcel models); a boathouse store on the Skerries; the Skerries and Chinatown music; bus, ferry and lift trips made instant (10 s of the day); the Island ferry stop drawn; one bridge into Old Town; Quit to title from Settings during a round; pointer-lock release in menus; free-play days of 5 minutes. See `CHANGELOG.md`.
+
+31. **M29–M30 — Less is more.** Message tiers, a quieter HUD while walking, surprises with a place and the first five days (M29); friendship replaced by stories, and rounds scored in stars alone: days 1–4 have a star goal that pays coins, the Festival's star target decides the round, Goodwill and Relaxed mode are gone (M30). Save v25, protocol 31. Plan: `docs/plans/M30-stars-only-rounds.md`.
 
 *Next:* **F1, Free play and Co-op catch-up** (`docs/plans/F1-free-play-and-co-op.md`, research done, waiting for the owner's answers to five questions), then Kai's balance gap and the deferred ideas (Pacts, Duets, and R2 / R3 follow-ups such as the slope penalty and avalanche).
 

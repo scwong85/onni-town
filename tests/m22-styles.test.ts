@@ -76,7 +76,7 @@ describe('M22 styles as M23 subclasses: rank I and the restriction, rank II', ()
 describe('M22 styles: the dawn pick', () => {
   it('offers both style starters and one general common, for every courier', () => {
     for (const c of COURIERS) {
-      const run = newRun(99, { goodwill: true, slots: true }, c);
+      const run = newRun(99, { slots: true }, c);
       expect(run.dawnPick!.slice(0, 2)).toEqual(stylesOf(c).map((x) => x.starter));
       expect(run.dawnPick).toHaveLength(3);
       expect(getStampDef(run.dawnPick![2]!).courier).toBeUndefined();

@@ -1,3 +1,4 @@
+import { stampWords } from './words';
 import { getMaterial } from '../sim/home';
 import { getQuestDef } from '../sim/quests';
 import { districtLabel } from './places';
@@ -32,7 +33,7 @@ import { gapNote, ownedNote, stackTag } from './stacking';
 import { getTrophy } from '../sim/trophies';
 import type { AlbumTab } from './album';
 import { masterTitle, nextMilestone, nextSealTier, sealTier } from '../sim/milestones';
-import { buyCosmeticWithPostStamps, equipCosmetic, heartsFor, lookOf, MAX_HEARTS, postStampCost, PROJECTS, type PlayerSave, type RoundReward } from '../save/save';
+import { buyCosmeticWithPostStamps, equipCosmetic, lookOf, postStampCost, PROJECTS, type PlayerSave, type RoundReward, type TownStory } from '../save/save';
 
 const el = (html: string, id: string, cls = 'ui screen'): HTMLDivElement => {
   const d = document.createElement('div');
@@ -44,23 +45,30 @@ const el = (html: string, id: string, cls = 'ui screen'): HTMLDivElement => {
 };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const on = (root: HTMLElement, sel: string, f: () => void) => root.querySelector(sel)?.addEventListener('click', keepFocus(f));
-const hearts = (n: number) => `<span class="gw">🫶 <b>${n}</b></span>`;
 
 export interface Closable { close: () => void }
 
 /** One Stamp as a card (shop, dawn pick, book). */
 const stampCard = (id: string, extra = '', book?: readonly string[]) => {
   const d = getStampDef(id);
-  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="art">${stampSvg(d, 96)}</div>${d.courier ? `<div class="own-tag">${esc(courierTheme(d.courier).name)}'s ${styleTag(id)}</div>` : ''}<div class="n">${esc(d.name)}</div><div class="muted">${esc(d.blurb)}</div>${stackTag(id)}${book ? gapNote(id, book) + ownedNote(id, book) : ''}${extra}</div>`;
+  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="art">${stampSvg(d, 96)}</div>${d.courier ? `<div class="own-tag">${esc(courierTheme(d.courier).name)}'s ${styleTag(id)}</div>` : ''}<div class="n">${esc(d.name)}</div><div class="muted">${esc(stampWords(d.blurb))}</div>${stackTag(id)}${book ? gapNote(id, book) + ownedNote(id, book) : ''}${extra}</div>`;
 };
 
 /** A day card's ingredients, in a line. */
 function cardLine(c: DayCard | FestivalDef): string {
   const bits = [WEATHER_INFO[c.weather].name, c.event !== 'none' ? EVENT_INFO[c.event].name : '', c.focus.map(districtName).join(' & ')];
   if (c.tipMul) bits.push(`tips ×${c.tipMul}`);
-  if ('reward' in c && c.reward) bits.push(`+${c.reward}&nbsp;${COIN} if you meet the target`);
+  if ('reward' in c && c.reward) bits.push(`+${c.reward}&nbsp;${COIN} if you meet the goal`);
+  // M30: the cards that change the stars.
+  if (c.starMul) bits.push(`stars ×${c.starMul}`);
+  if (c.starEvery) bits.push(`+1 bonus ★ every ${c.starEvery}th delivery`);
   return bits.filter(Boolean).join(' · ');
 }
+/** M30: the coins today's goal pays (a card tough for the courier pays ×1.5). */
+const goalCoins = (run: RunState): number => {
+  const c = getCard(run.card) as DayCard;
+  return Math.round((c.reward ?? 0) * (turfOf(c, run.courier) === 'tough' ? TURF.toughReward : 1));
+};
 /** M24: "Bruno's turf" or "Tough for Siri" on a card, for the run's courier (empty when neither). */
 export function turfBadge(c: DayCard | FestivalDef, courier: string, long = false): string {
   const t = turfOf(c as DayCard, courier);
@@ -148,7 +156,7 @@ export function showTitle(o: TitleOptions): Closable {
     on(root, '#reset-free', () => {
       const ask = el(`<div class="card" role="alertdialog" aria-labelledby="rf-h"><h2 id="rf-h">Start free play over?</h2>
         <p>This clears your free-play Stamps (the collection and what is equipped), hired couriers, coins, Warmth, rank, gear, pets, quests and the days played.</p>
-        <p class="muted">Kept: your rounds, Album, post stamps, wardrobe, friendships and restored places.</p>
+        <p class="muted">Kept: your rounds, Album, post stamps, wardrobe and restored places.</p>
         <button class="btn" id="rf-yes">Yes, start over</button> <button class="btn secondary" id="rf-no" data-back>Keep playing</button></div>`, 'reset-free-ask');
       on(ask, '#rf-no', () => leave(ask));
       on(ask, '#rf-yes', () => { leave(ask); reset(); });
@@ -177,7 +185,7 @@ const dressedUrl = (courier: string, look: Look): string => {
 };
 
 export function showNewRun(onStart: (options: RunOptions, seed: number | null, courier: string, ascension: number) => void, onBack: () => void, save?: PlayerSave): Closable {
-  const opts: RunOptions = { goodwill: true, slots: true };
+  const opts: RunOptions = { slots: true };
   // M18: every courier is open from the start; the last one played is picked.
   let courier = courierTheme(localStorage.getItem('onni.courier') ?? 'ronja').id;
   // M19a: the level picked per courier (defaults to the highest open).
@@ -223,7 +231,7 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
     const hybrid = styles.find((st) => st.hybrid)?.hybrid;
     const verb = (blurb: string) => { const i = blurb.indexOf(':'); return i > 0 && i < 32 ? `<b>${esc(blurb.slice(0, i))}</b>${esc(blurb.slice(i))}` : esc(blurb); };
     const rank = (n: number, need: number, part: { blurb: string } | undefined, cap = false) => part
-      ? `<li class="${cap ? 'cap' : ''}"><span class="rk">${'I'.repeat(n)}</span><span>${verb(part.blurb)}</span><span class="need muted">${need}${cap ? ' · capstone' : ''}</span></li>` : '';
+      ? `<li class="${cap ? 'cap' : ''}"><span class="rk">${'I'.repeat(n)}</span><span>${verb(stampWords(part.blurb))}</span><span class="need muted">${need}${cap ? ' · capstone' : ''}</span></li>` : '';
     const box = $('#nr-detail');
     box.style.setProperty('--c', c.color);
     box.style.setProperty('--cs', c.soft);
@@ -247,11 +255,11 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
     subs.hidden = !styles.length && !hybrid;
     subs.innerHTML = `${styles.length ? `<h4>Two subclasses <span class="muted">· convert in the shop once you hold ${SUBCLASS_RANKS[0]} Stamps of one</span></h4>
       <div class="nr-subs">${styles.map((st) => `<div class="nr-sub" style="--style:${st.color}">
-        <div class="nr-sub-head"><span class="art-btn" data-stamp="${subclassBadge(courier, st.id)}">${stampSvg(subclassBadge(courier, st.id), 48)}</span><div><b class="nr-sub-name">${esc(st.name)}</b><p class="muted">${esc(st.blurb)}</p></div></div>
+        <div class="nr-sub-head"><span class="art-btn" data-stamp="${subclassBadge(courier, st.id)}">${stampSvg(subclassBadge(courier, st.id), 48)}</span><div><b class="nr-sub-name">${esc(st.name)}</b><p class="muted">${esc(stampWords(st.blurb))}</p></div></div>
         <ul class="nr-ranks">${rank(1, SUBCLASS_RANKS[0], st.bonus)}${rank(2, SUBCLASS_RANKS[1], st.capstone)}${rank(3, SUBCLASS_RANKS[2], st.mastery, true)}</ul>
-        ${st.cost ? `<p class="bad nr-small"><b>Gives up:</b> ${esc(st.cost.blurb)}</p>` : ''}
+        ${st.cost ? `<p class="bad nr-small"><b>Gives up:</b> ${esc(stampWords(st.cost.blurb))}</p>` : ''}
         <p class="muted nr-small">Dawn starter: <span class="art-btn" data-stamp="${st.starter}">${stampSvg(st.starter, 22)}</span> ${esc(getStampDef(st.starter).name)}</p></div>`).join('')}</div>` : ''}
-      ${hybrid ? `<p class="nr-hybrid"><span class="pill">Generalist</span> <b>Hybrid set · ${esc(hybrid.name)}</b> <span class="muted">(${HYBRID_EACH}+ Stamps of each subclass, no conversion)</span> ${esc(hybrid.blurb)}</p>` : ''}`;
+      ${hybrid ? `<p class="nr-hybrid"><span class="pill">Generalist</span> <b>Hybrid set · ${esc(hybrid.name)}</b> <span class="muted">(${HYBRID_EACH}+ Stamps of each subclass, no conversion)</span> ${esc(stampWords(hybrid.blurb))}</p>` : ''}`;
   };
   const aside = () => {
     const c = courierTheme(courier);
@@ -265,7 +273,7 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
       <p class="muted nr-small">${top < MAX_ASCENSION ? `Highest open: A${top} · win at A${top} to open A${top + 1}` : 'Every level is open.'}</p>
       ${(() => { const m = nextMilestone(courier, top), t = masterTitle(courier, top); return `<p class="nr-small milestone-line" id="nr-milestone">${t ? `<b class="master-title">${esc(t)}</b> · ` : ''}${m ? `Next milestone: <b>A${m.level}</b>, ${esc(m.label)} · win at A${m.level - 1}` : 'Every milestone earned.'}</p>`; })()}
       <p class="nr-small muted">A win pays +${winPostStamps(level)} post stamps at A${level}.</p>
-      <p class="nr-small" id="nr-preview">At A${level}: ${hearts(asc(level, 'goodwill', ROUND.goodwill))} Goodwill to start, Festival target ×${asc(level, 'festivalTarget', 1).toFixed(2).replace(/\.?0+$/, '')}${level >= DAWN_KEEPSAKE_FROM ? ', a Keepsake to pick at dawn' : ''}${save && pityDue(save, courier, level) ? '. <b class="good">Halla has a spare Stamp for you.</b>' : ''}.</p>
+      <p class="nr-small" id="nr-preview">At A${level}: Festival target ×${asc(level, 'festivalTarget', 1).toFixed(2).replace(/\.?0+$/, '')}${level >= DAWN_KEEPSAKE_FROM ? ', a Keepsake to pick at dawn' : ''}${save && pityDue(save, courier, level) ? '. <b class="good">Halla has a spare Stamp for you.</b>' : ''}.</p>
       <div id="asc-rules" class="nr-small">${level
         ? `${rules.map((l) => `<div>A${l.level} <b>${esc(l.name)}</b> <span class="muted">${esc(l.blurb)}</span></div>`).join('')}<div class="good">Score +${Math.round(ASCENSION.scorePerLevel * level * 100)}%</div>`
         : '<span class="muted">A0: the round as it comes.</span>'}</div></div>
@@ -278,17 +286,12 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
     for (let i = 0; i <= top; i++) on(box, `#asc-${i}`, () => setLevel(i));
   };
   const options = () => {
-    const sum = `⚙ Run options: ${opts.goodwill ? 'Goodwill' : 'Relaxed'} · ${opts.slots ? 'Book pages' : 'Unlimited'} · ${seed ? `seed ${esc(seed)}` : 'random seed'}`;
+    const sum = `⚙ Run options: ${opts.slots ? 'Book pages' : 'Unlimited'} · ${seed ? `seed ${esc(seed)}` : 'random seed'}`;
     $('#opt-toggle').innerHTML = sum;
     $('#opt-toggle').setAttribute('aria-expanded', String(drawer));
     const box = $('#nr-drawer');
     box.hidden = !drawer;
-    box.innerHTML = `<h4>How forgiving?</h4>
-      <button class="btn tiny${opts.goodwill ? ' on' : ''}" id="opt-goodwill">Goodwill</button>
-      <button class="btn tiny${opts.goodwill ? '' : ' on'}" id="opt-relaxed">Relaxed</button>
-      <p class="muted nr-small">${opts.goodwill
-        ? `The town's Goodwill (${hearts(ROUND.goodwill)}) drops when you miss a day's target, break a parcel or leave late mail (yesterday's) waiting a second day. At 0 the round ends early.`
-        : `No Goodwill and no early end: all five days, scored.`}</p>
+    box.innerHTML = `<p class="muted nr-small" id="nr-how">All five days are played. Meet a day's ★ goal to earn its card's coins; the Festival's ★ target on day 5 decides the round.</p>
       <h4>Stamp book</h4>
       <button class="btn tiny${opts.slots ? ' on' : ''}" id="opt-slots">Book pages</button>
       <button class="btn tiny${opts.slots ? '' : ' on'}" id="opt-unlimited">Unlimited</button>
@@ -298,13 +301,11 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
       <h4>Seed <span class="muted">(optional)</span></h4>
       <input id="run-seed" inputmode="numeric" placeholder="random" value="${esc(seed)}">`;
     const set = (f: () => void) => () => { f(); options(); };
-    on(box, '#opt-goodwill', set(() => { opts.goodwill = true; }));
-    on(box, '#opt-relaxed', set(() => { opts.goodwill = false; }));
     on(box, '#opt-slots', set(() => { opts.slots = true; }));
     on(box, '#opt-unlimited', set(() => { opts.slots = false; }));
     box.querySelector<HTMLInputElement>('#run-seed')!.addEventListener('input', (e) => {
       seed = (e.target as HTMLInputElement).value.trim();
-      $('#opt-toggle').innerHTML = `⚙ Run options: ${opts.goodwill ? 'Goodwill' : 'Relaxed'} · ${opts.slots ? 'Book pages' : 'Unlimited'} · ${seed ? `seed ${esc(seed)}` : 'random seed'}`;
+      $('#opt-toggle').innerHTML = `⚙ Run options: ${opts.slots ? 'Book pages' : 'Unlimited'} · ${seed ? `seed ${esc(seed)}` : 'random seed'}`;
     });
   };
   /**
@@ -413,9 +414,9 @@ const domId = (id: string) => id.replace('+', '-plus');
 /** The Keepsake shelf (M19b), or nothing. */
 const shelf = (run: RunState): string => {
   const ks = run.stamps.filter(isKeepsake);
-  return ks.length ? `<h3>Keepsakes</h3><div class="chips shelf" id="keepsakes">${ks.map((id) => `<span class="chip keepsake" data-stamp="${id}" title="${esc(getStampDef(id).blurb)}">${stampSvg(id, 20)} ${esc(getStampDef(id).name)}</span>`).join('')}</div>` : '';
+  return ks.length ? `<h3>Keepsakes</h3><div class="chips shelf" id="keepsakes">${ks.map((id) => `<span class="chip keepsake" data-stamp="${id}" title="${esc(stampWords(getStampDef(id).blurb))}">${stampSvg(id, 20)} ${esc(getStampDef(id).name)}</span>`).join('')}</div>` : '';
 };
-const bookChips = (run: RunState) => bookList(run.stamps).map((b) => `<span class="chip${getStampDef(b.id).courier ? ' own' : ''}" data-stamp="${b.id}" title="${esc(getStampDef(b.id).blurb)}">${stampSvg(b.id, 20)} ${esc(getStampDef(b.id).name)}${b.n > 1 ? ` ×${b.n}` : ''}</span>`).join('') || '<span class="muted">empty</span>';
+const bookChips = (run: RunState) => bookList(run.stamps).map((b) => `<span class="chip${getStampDef(b.id).courier ? ' own' : ''}" data-stamp="${b.id}" title="${esc(stampWords(getStampDef(b.id).blurb))}">${stampSvg(b.id, 20)} ${esc(getStampDef(b.id).name)}${b.n > 1 ? ` ×${b.n}` : ''}</span>`).join('') || '<span class="muted">empty</span>';
 
 export function showBriefing(run: RunState, onStart: () => void, onQuit: () => void, restored: readonly string[] = []): Closable {
   const R = roundDay(run);
@@ -425,7 +426,6 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
   const blocked = outOfReach(runPerks(run), restored);
   const warnings = [
     blocked.length ? `<p id="brief-reach">No mail today for ${blocked.map((d) => (d === 'cliffs' ? 'the lighthouse cliffs (needs a double jump)' : 'the Island (needs the gale dash or the ferry pier)')).join(' or ')}.</p>` : '',
-    run.options.goodwill && run.goodwill <= 2 ? `<p id="brief-low-gw">Goodwill is low (${run.goodwill}). If it runs out, the town sends you on holiday and the round ends.</p>` : '',
   ].filter(Boolean).join('');
   const turf = turfOf(c as DayCard, run.courier);
   const tip = turf === 'tough' ? (c as DayCard) : undefined;
@@ -440,12 +440,13 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
   ].join('');
   // Graphics PR 9: three blocks (today, watch out, your book) instead of a wall of centred text; Start pinned below.
   const root = el(`<div class="card brief">
-    <p class="muted brief-top"><b class="own-name">${esc(courierTheme(run.courier).icon)} ${esc(courierTheme(run.courier).name)}</b> · Day ${run.day} of ${ROUND.days}${run.ascension ? ` · <b id="brief-asc">A${run.ascension}</b>` : ''}${run.options.goodwill ? ` · ${hearts(run.goodwill)}` : ' · Relaxed'} · ${run.coins}&nbsp;${COIN}</p>
+    <p class="muted brief-top"><b class="own-name">${esc(courierTheme(run.courier).icon)} ${esc(courierTheme(run.courier).name)}</b> · Day ${run.day} of ${ROUND.days}${run.ascension ? ` · <b id="brief-asc">A${run.ascension}</b>` : ''} · ${run.coins}&nbsp;${COIN}</p>
     <div class="brief-cols"><div class="brief-col">
     <section class="block today">
       <div class="block-head">${icon('letter')} Today</div>
       <div class="today-row"><div><h2 id="brief-card">${fest ? '🎉 ' : ''}${esc(c.name)}</h2><p>${esc(c.blurb)}</p><p class="muted">${cardLine(c)}</p></div>
-        <div class="target"><span class="muted">Warmth to reach</span><b id="brief-target">${R.target}</b></div></div>
+        <div class="target"><span class="muted">${fest ? 'Festival target' : 'Star goal'}</span><b id="brief-target">${R.target}&nbsp;★</b></div></div>
+      <p class="muted" id="brief-stakes">${fest ? 'Reach it to win the round.' : `Reach it for the card's ${goalCoins(run)}&nbsp;${COIN}.`}</p>
       ${good}
       ${fest ? '' : `<p class="muted">Day ${ROUND.days}: <b>${esc(festival.name)}</b>. ${esc(festival.blurb)}</p>`}
     </section>
@@ -459,7 +460,7 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
       ${run.snacks.length ? `<p id="brief-snacks">Pockets: ${pocketsLine(run.snacks)} <span class="muted">(5 / 6 to eat)</span></p>` : ''}
       <p class="muted" id="brief-signature"><b>Signature</b> ${esc(courierTheme(run.courier).signature)}</p>
     </section>
-    <details class="rules"><summary>ⓘ How a day works</summary><p class="muted">Five minutes. After every third delivery, pick a Stamp (1 / 2 / 3) or skip it for 10&nbsp;${COIN} (4).</p></details>
+    <details class="rules"><summary>ⓘ How a day works</summary><p class="muted">Five minutes. Each delivery scores its 1–3 ★, plus gold bonus ★ (golden hour, on-time mail, Stamps, favours). After every third delivery, pick a Stamp (1 / 2 / 3) or skip it for 10&nbsp;${COIN} (4).</p></details>
     </div></div>
     <div class="sticky-foot"><button class="btn" id="start-day">Start day ${run.day}</button>
     <button class="btn tiny secondary" id="quit-run">Back to title</button></div>
@@ -474,12 +475,14 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
 // ---- Results ------------------------------------------------------------------------------------
 
 export function showRoundResults(
-  sm: DaySummary, run: RunState, extra: { deliveries: number; stars: number; hearts: { npcId: string; before: number; after: number; stories: string[] }[]; snapshot?: string; /** M29 step 6: bottles found today, by their stories. */ finds?: readonly string[] }, onNext: () => void,
+  sm: DaySummary, run: RunState, extra: { deliveries: number; stars: number; stories: readonly TownStory[]; snapshot?: string; /** M29 step 6: bottles found today, by their stories. */ finds?: readonly string[] }, onNext: () => void,
 ): Closable {
-  const heartRows = extra.hearts.filter((h) => h.after > h.before).map((h) => `<div class="row"><span>${getNpcDef(h.npcId).name}</span><span class="hearts">${Array.from({ length: h.after }, (_, k) => `<span class="${k >= h.before ? 'pop' : ''}" style="--d:${0.9 + (k - h.before) * 0.15}s">♥</span>`).join('')}<span class="off">${'♥'.repeat(MAX_HEARTS - h.after)}</span></span></div>${h.stories.map((t) => `<p class="story">${esc(t)}</p>`).join('')}`).join('');
-  const gw = run.options.goodwill ? `<div class="row"><span>Goodwill</span><b id="res-goodwill">${sm.goodwill > 0 ? '+' : ''}${sm.goodwill} → ${run.goodwill}</b></div>` : '';
+  const storyRows = extra.stories.map((t) => `<p class="story" data-npc="${t.npcId}">${esc(t.text)}</p>`).join('');
+  // M30: sunset's bonus stars (Stamps) and what Ascension took off.
+  const sunset = `${sm.extra ? `<div class="row" id="res-extra"><span>Sunset bonus</span><b class="good">+${sm.extra}&nbsp;★</b></div>` : ''}${sm.lost ? `<div class="row" id="res-lost"><span>Lost (${run.ascension >= 13 ? 'breaks, mail left' : 'breaks'})</span><b class="bad">−${sm.lost}&nbsp;★</b></div>` : ''}`;
+  const fest = sm.day >= ROUND.days;
   // Graphics PR 9: a postcard. The left half is the town at sunset (the renderer's snapshot), the right half the day:
-  // warmth against the target as a filling bar, the stars one by one, coins counting up, new hearts popping.
+  // warmth against the target as a filling bar, the stars one by one, coins counting up, and the townsfolk's stories.
   const pct = Math.min(100, Math.round((sm.warmth / Math.max(1, sm.target)) * 100));
   const stars = Math.min(12, extra.stars);
   const root = el(`<div class="card postcard">
@@ -487,17 +490,17 @@ export function showRoundResults(
       <span class="pc-stamp">${icon('letter', 26)}</span><span class="pc-mark">DAY ${sm.day}</span></div>
     <div class="pc-body">
     <h2>Sunset · day ${sm.day}</h2>
-    <p class="${sm.met ? 'good' : 'muted'}" id="res-met">${sm.met ? 'Target met!' : 'Target missed'}</p>
-    <div class="row"><span>Warmth</span><b id="res-warmth">${sm.warmth} / ${sm.target}</b></div>
+    <p class="${sm.met ? 'good' : 'muted'}" id="res-met">${fest ? (sm.met ? 'Festival won!' : 'Festival target missed') : sm.met ? 'Goal met!' : 'Goal missed'}</p>
+    <div class="row"><span>Stars</span><b id="res-warmth">${sm.warmth} / ${sm.target}&nbsp;★</b></div>
     <div class="warm-bar${sm.met ? ' met' : ''}"><i style="--w:${pct}%"></i></div>
     <div class="row"><span>Deliveries</span><b>${extra.deliveries} · <span class="stars">${Array.from({ length: stars }, (_, k) => `<span style="--d:${0.5 + k * 0.12}s">★</span>`).join('')}</span>${extra.stars > stars ? ` ${extra.stars} ★` : ''}</b></div>
     <div class="row"><span>Coins</span><b id="res-coins">+${sm.coins} → ${run.coins}&nbsp;${COIN}</b></div>
-    ${gw}
+    ${sunset}
     ${sm.favours ? `<div class="row" id="res-favours"><span>Favour done</span><b>✔ ${sm.favours > 1 ? `×${sm.favours}` : ''}</b></div>` : ''}
     ${sm.broken ? `<div class="row"><span>Broken</span><b>${sm.broken}</b></div>` : ''}
     ${sm.leftover ? `<div class="row"><span>Late mail left again</span><b>${sm.leftover}</b></div>` : ''}
     ${extra.finds?.length ? `<h3>Found today</h3>${extra.finds.map((t) => `<p class="story find">🍾 ${esc(t)}</p>`).join('')}` : ''}
-    ${heartRows ? `<h3>Friendships</h3>${heartRows}` : ''}
+    ${storyRows ? `<h3>Around town</h3>${storyRows}` : ''}
     <div class="sticky-foot"><button class="btn" id="results-next">${run.ended ? 'The end of the round' : 'To the shop'}</button></div>
     </div>
   </div>`, 'results');
@@ -525,7 +528,7 @@ export function showRoundResults(
 const itemName = (i: ShopItem) => (i.kind === 'binding' ? '📖 Bookbinding' : i.kind === 'pet' ? getPetDef(i.id as PetKind).name : i.kind === 'gear' ? getGear(i.id)?.name ?? i.id
   : i.kind === 'snack' ? `${getSnack(i.id)?.icon ?? ''} ${getSnack(i.id)?.name ?? i.id}` : getStampDef(i.id).name);
 const itemBlurb = (i: ShopItem) => (i.kind === 'binding' ? `+${BOOK.binding} pages in your Stamp book for the rest of the round.` : i.kind === 'pet' ? `${getPetDef(i.id as PetKind).blurb} Comes along for the rest of the round.` : i.kind === 'gear' ? getGear(i.id)?.blurb ?? ''
-  : i.kind === 'snack' ? `${getSnack(i.id)?.blurb ?? ''} One use: 5 or 6 in the day.` : getStampDef(i.id).blurb);
+  : i.kind === 'snack' ? `${getSnack(i.id)?.blurb ?? ''} One use: 5 or 6 in the day.` : stampWords(getStampDef(i.id).blurb));
 const pageWord = (id: string) => { const n = pageCost(id); return n ? `${n} page${n === 1 ? '' : 's'}` : 'no page'; };
 const KIND_LABEL: Record<ShopItem['kind'], string> = { stamp: 'Stamp', skill: 'Skill', pet: 'Pet', gear: 'Gear', snack: 'Snack', binding: 'Skill' };
 
@@ -535,7 +538,7 @@ export const pocketsLine = (snacks: readonly string[]): string =>
 
 const CHOICE_LABEL: Record<EventChoice, string> = {
   leave: 'Leave', pay: 'Pay 15 🪙', trade: 'Trade a Stamp', sell: 'Sell a Stamp', adopt: 'Adopt it', feed: 'Feed it', bet: 'Bet 20 🪙', take: 'Take the map',
-  ghost: 'Give 2 Goodwill for a Keepsake', upgrade: 'Upgrade one (free)', upgrade2: 'Upgrade two · 40 🪙', promise: 'Promise', favour: 'I\'ll be there',
+  ghost: 'Pay 25 🪙 for a Keepsake', upgrade: 'Upgrade one (free)', upgrade2: 'Upgrade two · 40 🪙', promise: 'Promise', favour: 'I\'ll be there',
 };
 /** Choices that ask for a Stamp (or a Keepsake) next. */
 const PICKS: readonly EventChoice[] = ['trade', 'sell', 'ghost', 'upgrade', 'upgrade2'];
@@ -579,7 +582,7 @@ function subclassSeals(run: RunState, sub: NonNullable<ReturnType<typeof subclas
   if (!mine.length) return '';
   const active = new Set(combosIn(run.stamps).map((c) => c.id));
   return `<div class="sc-seals" id="sc-seals"><small class="muted">Combo seals</small>${mine.map((d) => active.has(d.id)
-    ? `<div class="sc-seal on" id="sc-seal-${d.id}" data-seal="combo:${d.id}">${sealSvg(d, 34)}<div><b>${esc(d.name)}</b> <span class="good">✓ on</span><small>${esc(d.blurb)}</small></div></div>`
+    ? `<div class="sc-seal on" id="sc-seal-${d.id}" data-seal="combo:${d.id}">${sealSvg(d, 34)}<div><b>${esc(d.name)}</b> <span class="good">✓ on</span><small>${esc(stampWords(d.blurb))}</small></div></div>`
     : `<div class="sc-seal" id="sc-seal-${d.id}"><span class="blank-seal"></span><div><b>???</b><small class="muted">${esc(d.hint ?? 'Two of this subclass\'s Stamps, together.')}</small></div></div>`).join('')}</div>`;
 }
 
@@ -590,12 +593,12 @@ function subclassCard(run: RunState, sub: ReturnType<typeof subclassOf>): string
   if (sub) {
     const n = styleCount(run.stamps, sub), rank = Math.max(1, subclassRank(run.stamps));
     const parts = [sub.bonus, sub.capstone, sub.mastery];
-    const ladder = parts.map((part, i) => part ? `<li class="${n >= SUBCLASS_RANKS[i]! ? 'got' : ''}${i === rank ? ' next' : ''}"><span class="rk">${'I'.repeat(i + 1)}</span><span>${esc(part.blurb)}</span><span class="need muted">${Math.min(n, SUBCLASS_RANKS[i]!)}/${SUBCLASS_RANKS[i]}</span></li>` : '').join('');
+    const ladder = parts.map((part, i) => part ? `<li class="${n >= SUBCLASS_RANKS[i]! ? 'got' : ''}${i === rank ? ' next' : ''}"><span class="rk">${'I'.repeat(i + 1)}</span><span>${esc(stampWords(part.blurb))}</span><span class="need muted">${Math.min(n, SUBCLASS_RANKS[i]!)}/${SUBCLASS_RANKS[i]}</span></li>` : '').join('');
     return `<div class="subclass-panel sc-card" id="subclass-panel" style="--style:${sub.color}">
       <div class="sc-top"><span class="art-btn sc-badge" data-stamp="${subclassBadge(run.courier, sub.id)}">${stampSvg(subclassBadge(run.courier, sub.id), 64)}<span class="sc-rank">${'I'.repeat(rank)}</span></span>
-        <div><div class="sc-band"><b>${who} is a ${esc(sub.name)}</b> · Rank ${'I'.repeat(rank)} <span class="muted">(${n} Stamps)</span></div><p class="muted">${esc(sub.blurb)}</p></div></div>
+        <div><div class="sc-band"><b>${who} is a ${esc(sub.name)}</b> · Rank ${'I'.repeat(rank)} <span class="muted">(${n} Stamps)</span></div><p class="muted">${esc(stampWords(sub.blurb))}</p></div></div>
       <ul class="nr-ranks sc-ladder">${ladder}</ul>
-      ${sub.cost ? `<p class="bad nr-small"><b>Gave up:</b> ${esc(sub.cost.blurb)}</p>` : ''}
+      ${sub.cost ? `<p class="bad nr-small"><b>Gave up:</b> ${esc(stampWords(sub.cost.blurb))}</p>` : ''}
       ${subclassSeals(run, sub)}
       <p class="muted nr-small">Fewer than ${SUBCLASS_RANKS[0]} ${esc(sub.name)} Stamps and you are a generalist again.</p></div>`;
   }
@@ -604,7 +607,7 @@ function subclassCard(run: RunState, sub: ReturnType<typeof subclassOf>): string
       const n = styleCount(run.stamps, st), ok = convertible(run.stamps).includes(st);
       return `<div class="sc-opt${ok ? ' ready' : ''}" style="--style:${st.color}"><div class="sc-opt-head"><span class="art-btn" data-stamp="${subclassBadge(run.courier, st.id)}">${stampSvg(subclassBadge(run.courier, st.id), 36)}</span><b>${esc(st.name)}</b><span class="muted">${n}/${SUBCLASS_RANKS[0]}</span></div>
         <div class="sc-bar"><span style="width:${Math.min(100, (n / SUBCLASS_RANKS[0]!) * 100)}%"></span></div>
-        ${ok ? `<button class="btn tiny" id="convert-${st.id}">Become a ${esc(st.name)}</button>${subclassTerms(st, run.stamps)}` : `<p class="muted nr-small">${esc(st.blurb)}</p>`}</div>`;
+        ${ok ? `<button class="btn tiny" id="convert-${st.id}">Become a ${esc(st.name)}</button>${subclassTerms(st, run.stamps)}` : `<p class="muted nr-small">${esc(stampWords(st.blurb))}</p>`}</div>`;
     }).join('')}</div></div>`;
 }
 
@@ -671,7 +674,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
         <span class="art-btn" data-stamp="${b.id}">${stampSvg(b.id, 64)}</span>
         <div class="bc-body"><div class="bc-name"><b>${esc(d.name)}</b>${b.n > 1 ? ` <span class="bc-n">×${b.n}</span>` : ''}</div>
           <div class="bc-meta muted">${d.courier ? `<span class="own-tag">${esc(courierTheme(d.courier).name)}'s</span> ${styleTag(b.id)} ` : ''}${d.rarity}${run.options.slots ? ` · ${pageWord(b.id)}` : ''} ${stackTag(b.id)}</div>
-          <div class="bc-blurb">${esc(d.blurb)}</div>
+          <div class="bc-blurb">${esc(stampWords(d.blurb))}</div>
           ${b.n > 1 && stackTag(b.id) && !copiesStack(b.id) ? `<div class="bc-dupe bad" data-dupe="${b.id}">Extra copies add nothing: you can remove ${b.n - 1}.</div>` : ''}
           ${asleep && sub ? `<div class="bc-asleep bad">Dormant while you are a ${esc(sub.name)}</div>` : ''}
           <button class="btn tiny bc-remove" id="remove-${domId(b.id)}" ${over === 0 && run.coins < removePrice(run) ? 'disabled' : ''}>${over ? 'Remove (free)' : `Remove · ${removePrice(run)}&nbsp;${COIN}`}${back ? ' · back to generalist' : ''}</button></div></div>`;
@@ -681,7 +684,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     const tomorrowName = esc(tomorrowCard.name) + (turfOf(tomorrowCard as DayCard, run.courier) === 'turf' ? ' ★' : turfOf(tomorrowCard as DayCard, run.courier) === 'tough' ? ' ⚑' : '');
     root.innerHTML = `<div class="card wide shop2" data-tab="${tab}">
       <div class="shop-head"><h2>The post office shop</h2>
-        <div class="shop-pills"><span class="pill" id="shop-coins">${run.coins}&nbsp;${COIN}</span>${run.options.goodwill ? `<span class="pill">${hearts(run.goodwill)}</span>` : ''}<span class="pill" id="shop-pockets">${pocketsLine(run.snacks)}</span><span class="pill muted">before day ${run.day}</span>
+        <div class="shop-pills"><span class="pill" id="shop-coins">${run.coins}&nbsp;${COIN}</span><span class="pill" id="shop-pockets">${pocketsLine(run.snacks)}</span><span class="pill muted">before day ${run.day}</span>
         <button class="btn tiny tmr-chip" id="tomorrow-chip" title="Tomorrow (${esc(bindingLabel('seeThrough') || 'unbound')})">Tomorrow: ${tomorrowName}</button></div></div>
       ${run.event?.result ? `<p class="muted" id="event-result" style="text-align:center">${esc(getEvent(run.event.id).name)}: ${esc(run.event.result)}</p>` : ''}
       <div class="shop-tabs" role="tablist"><button class="btn small${tab === 'counter' ? ' on' : ''}" id="tab-counter" role="tab" aria-selected="${tab === 'counter'}">Counter</button><button class="btn small${tab === 'book' ? ' on' : ''}" id="tab-book" role="tab" aria-selected="${tab === 'book'}">Your book${over ? ' ⚠' : ''}</button></div>
@@ -769,7 +772,7 @@ export function showTomorrow(run: RunState, onChoose: (i: 0 | 1) => void, onGo: 
     const bits = [WEATHER_INFO[c.weather].name, c.event !== 'none' ? EVENT_INFO[c.event].name : ''].filter(Boolean).join(' · ');
     return `<b class="tmr-name">${esc(c.name)}</b>${tb ? `<span class="tmr-turf">${tb}</span>` : ''}<p>${esc(c.blurb)}</p>
       <dl><dt>Weather</dt><dd>${bits || '—'}</dd><dt>Districts</dt><dd>${c.focus.map(districtName).join(' & ') || 'all of town'}</dd>
-      ${c.tipMul ? `<dt>Tips</dt><dd>×${c.tipMul}</dd>` : ''}${'reward' in c && c.reward ? `<dt>Reward</dt><dd>+${c.reward}&nbsp;${COIN} if you meet the target</dd>` : ''}</dl>
+      ${c.tipMul ? `<dt>Tips</dt><dd>×${c.tipMul}</dd>` : ''}${'reward' in c && c.reward ? `<dt>Reward</dt><dd>+${c.reward}&nbsp;${COIN} if you meet the goal</dd>` : ''}</dl>
       ${on ? '<span class="tmr-on">✓ Chosen</span>' : ''}<span hidden>${id}</span>`;
   };
   const draw = () => {
@@ -836,13 +839,14 @@ const badgeChip = (id: string, locked = false, count = 0) => {
 export { badgeChip };
 
 export function showRoundEnd(run: RunState, reward: RoundReward, onTitle: () => void): Closable {
-  const title = run.ended === 'won' ? 'The round is done: well delivered!' : run.ended === 'holiday' ? 'The town gives you a holiday' : 'The round is over';
-  // Graphics PR 9: a strip of the five days, each a little postcard with its warmth against the target.
-  const rows = run.history.map((h) => `<div class="day${h.met ? ' met' : ''}"><b>Day ${h.day}</b><span class="muted">${esc(getCard(h.card).name)}</span><span class="w">${h.warmth} / ${h.target}</span><span class="tick">${h.met ? '✓' : '✗'}</span></div>`).join('');
+  const title = run.ended === 'won' ? 'The round is done: well delivered!' : 'The round is over';
+  const last = run.history[run.history.length - 1];
+  // Graphics PR 9: a strip of the five days, each a little postcard with its stars against the goal (M30).
+  const rows = run.history.map((h) => `<div class="day${h.met ? ' met' : ''}"><b>Day ${h.day}</b><span class="muted">${esc(getCard(h.card).name)}</span><span class="w">${h.warmth} / ${h.target}${h.goodwill === undefined ? ' ★' : ''}</span><span class="tick">${h.met ? '✓' : '✗'}</span></div>`).join('');
   const place = reward.restored ? PROJECTS.find((p) => p.id === reward.restored) : undefined;
   const root = el(`<div class="card round-end">
     <div class="end-banner ${run.ended ?? ''}"><h2 id="end-title">${title}</h2>
-    ${run.ended === 'holiday' ? '<p class="muted">Goodwill ran out. Rest up, and try another round.</p>' : ''}</div>
+    ${run.ended === 'lost' && last ? `<p class="muted" id="end-short">The Festival needed ${last.target} ★; you reached ${last.warmth}. So close next time.</p>` : ''}</div>
     <div class="day-strip">${rows}</div>
     <div class="row"><span>Score${run.ascension ? ` <span class="muted">(A${run.ascension}: ${run.score} +${Math.round(ASCENSION.scorePerLevel * run.ascension * 100)}%)</span>` : ''}</span><b id="end-score">${finalScore(run)}</b></div>
     <div class="row"><span>Post stamps${reward.postSplit?.win ? ` <span class="muted" id="end-post-split">(+${reward.postSplit.score} for the score, +${reward.postSplit.win} for the win${run.ascension ? ` at A${run.ascension}` : ''})</span>` : ''}</span><b id="end-post">+${reward.postStamps}</b></div>
@@ -937,7 +941,7 @@ export function showWardrobe(save: PlayerSave, onChange: (s: PlayerSave) => void
 
 // ---- In-day bar ------------------------------------------------------------------------------------
 
-/** Day, Warmth against the target and Goodwill, top centre during a round day. */
+/** Day and stars against the goal (M30), top centre during a round day. */
 export class RoundBar {
   readonly el: HTMLDivElement;
   private key = '';
@@ -955,16 +959,16 @@ export class RoundBar {
     document.body.classList.toggle('has-bar', Boolean(run) && playing);
     if (!run || !playing) { this.el.style.display = 'none'; return; }
     const R = roundDay(run);
-    const key = `${run.day}|${warmth}|${run.goodwill}`;
+    const key = `${run.day}|${warmth}`;
     this.el.style.display = 'block';
     if (key === this.key) return;
     this.key = key;
     const pct = Math.min(100, Math.round((warmth / R.target) * 100));
-    this.el.innerHTML = `<span>Day ${run.day}/${ROUND.days}</span> <span class="bar"><i style="width:${pct}%"></i></span> <b id="round-warmth">${warmth}/${R.target}</b>${run.options.goodwill ? ` ${hearts(run.goodwill)}` : ''}`;
+    this.el.innerHTML = `<span>${run.day >= ROUND.days ? 'Festival' : `Day ${run.day}/${ROUND.days}`}</span> <span class="bar"><i style="width:${pct}%"></i></span> <b id="round-warmth">★ ${warmth}/${R.target}</b>`;
     const met = warmth >= R.target;
     if (run.day !== this.lastDay) { this.lastDay = run.day; this.lastWarmth = -1; this.wasMet = met; }
     this.el.classList.toggle('met', met);
-    // Graphics PR 4: the bar pulses when Warmth goes up, and bursts with a ✓ the moment the target is met.
+    // Graphics PR 4: the bar pulses when the stars go up, and bursts with a ✓ the moment the target is met.
     const restart = (cls: string) => { this.el.classList.remove(cls); void this.el.offsetWidth; this.el.classList.add(cls); };
     if (this.lastWarmth >= 0 && warmth > this.lastWarmth) restart('up');
     if (met && !this.wasMet && this.lastWarmth >= 0) { restart('burst'); this.el.insertAdjacentHTML('beforeend', '<span class="burst">✓</span>'); }
@@ -973,7 +977,6 @@ export class RoundBar {
   }
 }
 
-export { heartsFor };
 
 /** The Round log (balancing pass): the last rounds, with a Copy button for play-test reports. */
 export function showRoundLog(log: readonly RoundLogEntry[], onClose: () => void): Closable {

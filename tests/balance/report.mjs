@@ -21,11 +21,11 @@ line();
 
 // ---- Rounds ----------------------------------------------------------------------------------------
 const rounds = files.filter((f) => f.startsWith('rounds-')).flatMap(read);
-const goodwill = rounds.filter((r) => !r.relaxed), relaxed = rounds.filter((r) => r.relaxed);
+const played = rounds.filter((r) => !r.relaxed);
 const couriers = [...new Set(rounds.map((r) => r.courier))];
 const stalled = (r) => r.ended.startsWith('stalled');
 const won = (all) => { const rs = all.filter((r) => !stalled(r)); return rs.length ? rs.filter((r) => r.ended === 'won').length / rs.length : NaN; };
-const cell = (c, l, s) => goodwill.filter((r) => r.courier === c && r.level === l && r.skill === s);
+const cell = (c, l, s) => played.filter((r) => r.courier === c && r.level === l && r.skill === s);
 
 if (rounds.length) {
   line('## Round wins');
@@ -33,13 +33,13 @@ if (rounds.length) {
   line(`Rounds per cell: ${cell(couriers[0], 0, 'typical').length}. Targets: typical A0 about 70%, strong A0 about 95%, strong A15 about 30%, couriers within ±10 points.`);
   line();
   const cols = [['typical', 0], ['typical', 5], ['typical', 10], ['typical', 15], ['strong', 0], ['strong', 15], ['weak', 0], ['weak', 15]];
-  line(`| Courier | ${cols.map(([s, l]) => `${s} A${l}`).join(' | ')} | relaxed (typical A0) |`);
-  line(`|---|${cols.map(() => '---').join('|')}|---|`);
+  line(`| Courier | ${cols.map(([s, l]) => `${s} A${l}`).join(' | ')} |`);
+  line(`|---|${cols.map(() => '---').join('|')}|`);
   for (const c of couriers) {
-    line(`| ${c} | ${cols.map(([s, l]) => pct(won(cell(c, l, s)))).join(' | ')} | ${pct(won(relaxed.filter((r) => r.courier === c)))} |`);
+    line(`| ${c} | ${cols.map(([s, l]) => pct(won(cell(c, l, s)))).join(' | ')} |`);
   }
   line();
-  line('**How rounds ended** (all cells): ' + Object.entries(goodwill.reduce((a, r) => ({ ...a, [stalled(r) ? 'stalled' : r.ended]: (a[stalled(r) ? 'stalled' : r.ended] ?? 0) + 1 }), {})).map(([k, v]) => `${k} ${v}`).join(', ') + '.');
+  line('**How rounds ended** (all cells): ' + Object.entries(played.reduce((a, r) => ({ ...a, [stalled(r) ? 'stalled' : r.ended]: (a[stalled(r) ? 'stalled' : r.ended] ?? 0) + 1 }), {})).map(([k, v]) => `${k} ${v}`).join(', ') + '.');
   line();
 
   const stalls = rounds.filter(stalled);
@@ -51,13 +51,13 @@ if (rounds.length) {
 
   line('## Days (typical player, A0, all couriers)');
   line();
-  line('| Day | Target met | Warmth / target | Deliveries | Coins earned | Coins spent | Goodwill change | Goodwill after | Late mail left again | Broken | Most waiting | Idle s | Book pages / slots (before the shop) |');
+  line('| Day | Goal met | Stars / goal | Deliveries | Coins earned | Coins spent | Sunset bonus ★ | ★ lost | Late mail left again | Broken | Most waiting | Idle s | Book pages / slots (before the shop) |');
   line('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
-  const days = goodwill.filter((r) => r.level === 0 && r.skill === 'typical').flatMap((r) => r.days);
+  const days = played.filter((r) => r.level === 0 && r.skill === 'typical').flatMap((r) => r.days);
   for (let d = 1; d <= 5; d++) {
     const ds = days.filter((x) => x.day === d);
     if (!ds.length) continue;
-    line(`| ${d} | ${pct(mean(ds.map((x) => (x.met ? 1 : 0))))} | ${r1(mean(ds.map((x) => x.warmth)))} / ${r1(mean(ds.map((x) => x.target)))} | ${r1(mean(ds.map((x) => x.deliveries)))} | ${Math.round(mean(ds.map((x) => x.coins)))} | ${Math.round(mean(ds.map((x) => x.spent)))} | ${r1(mean(ds.map((x) => x.goodwill)))} | ${r1(mean(ds.map((x) => x.goodwillAfter)))} | ${r1(mean(ds.map((x) => x.leftover)))} | ${r1(mean(ds.map((x) => x.broken)))} | ${r1(mean(ds.map((x) => x.peakWaiting)))} | ${Math.round(mean(ds.map((x) => x.idle)))} | ${r1(mean(ds.map((x) => x.pages)))} / ${r1(mean(ds.map((x) => x.slots ?? NaN)))} |`);
+    line(`| ${d} | ${pct(mean(ds.map((x) => (x.met ? 1 : 0))))} | ${r1(mean(ds.map((x) => x.stars ?? x.warmth)))} / ${r1(mean(ds.map((x) => x.target)))} | ${r1(mean(ds.map((x) => x.deliveries)))} | ${Math.round(mean(ds.map((x) => x.coins)))} | ${Math.round(mean(ds.map((x) => x.spent)))} | ${r1(mean(ds.map((x) => x.extra ?? 0)))} | ${r1(mean(ds.map((x) => x.lost ?? 0)))} | ${r1(mean(ds.map((x) => x.leftover)))} | ${r1(mean(ds.map((x) => x.broken)))} | ${r1(mean(ds.map((x) => x.peakWaiting)))} | ${Math.round(mean(ds.map((x) => x.idle)))} | ${r1(mean(ds.map((x) => x.pages)))} / ${r1(mean(ds.map((x) => x.slots ?? NaN)))} |`);
   }
   line();
   line('## Days by level (typical player, all couriers): target met');
@@ -65,15 +65,15 @@ if (rounds.length) {
   line('| Level | Day 1 | Day 2 | Day 3 | Day 4 | Festival |');
   line('|---|---|---|---|---|---|');
   for (const l of [0, 5, 10, 15]) {
-    const ds = goodwill.filter((r) => r.level === l && r.skill === 'typical').flatMap((r) => r.days);
+    const ds = played.filter((r) => r.level === l && r.skill === 'typical').flatMap((r) => r.days);
     line(`| A${l} | ${[1, 2, 3, 4, 5].map((d) => { const x = ds.filter((q) => q.day === d); return x.length ? `${pct(mean(x.map((q) => (q.met ? 1 : 0))))} (${x.length})` : '–'; }).join(' | ')} |`);
   }
   line();
   line('## Odds as played');
   line();
-  const all = goodwill.flatMap((r) => r.days);
+  const all = played.flatMap((r) => r.days);
   line(`- Black seals: on ${pct(mean(all.map((d) => (d.black ? 1 : 0))))} of days; gold seals on ${pct(mean(all.map((d) => (d.seal ? 1 : 0))))}.`);
-  line(`- Rerolls bought: ${r1(mean(goodwill.map((r) => r.rerolls)))} a round. Legendaries seen in the shop: ${r1(mean(goodwill.map((r) => r.legendariesSeen)))} a round.`);
+  line(`- Rerolls bought: ${r1(mean(played.map((r) => r.rerolls)))} a round. Legendaries seen in the shop: ${r1(mean(played.map((r) => r.legendariesSeen)))} a round.`);
   line();
 }
 

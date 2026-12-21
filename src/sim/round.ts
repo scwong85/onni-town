@@ -1,6 +1,7 @@
 /**
  * Rounds (M17): five 5-minute days as one courier, a shop between days, a Festival on day 5. Pure rules:
- * the day curve, day cards, Goodwill, the score, and the seeded shop. The UI drives the flow and the save
+ * the day curve, day cards, the score (M30: stars), and the seeded shop. Every round plays all five days; days 1–4
+ * have a star goal that pays the card's coins, and the Festival's star target decides the round. The UI drives the flow and the save
  * keeps a `RunState`; the sim only sees the `RoundDay` that `planDay` gets.
  */
 import { EARLY_DAYS } from './dayplan';
@@ -25,7 +26,7 @@ export interface DayCard {
   reward?: number;
   /** A place that must be restored first (the coast road for Fog Point). */
   needs?: string;
-  tipMul?: number; warmthMul?: number; mailPace?: number; onlyTrait?: string; dueShare?: number; mailTargetAdd?: number;
+  tipMul?: number; starMul?: number; starEvery?: number; mailPace?: number; onlyTrait?: string; dueShare?: number; mailTargetAdd?: number;
   /** M19a: one of the harder cards (A9 draws only these). */
   hard?: boolean;
   /** M19a: only these parcels today (a Festival's set pieces; their own place need not be restored). */
@@ -87,33 +88,30 @@ export const ROUND = {
   /** Five minutes (play test after M17a: three was too short to cross two districts). */
   dayLength: 300,
   goldenFraction: 1 / 6,
-  goodwill: 10,
-  missCost: 3,
-  breakCost: 1,
-  leftoverCost: 1,
-  leftoverMax: 3,
-  healPer: 5,
-  healMax: 1,
+  /** M30 A13 (Sunset deadline): at most this many waiting parcels cost a star each at sunset. */
+  sunsetMax: 3,
+  /** M30: bonus ★ at sunset from Stamps that healed Goodwill (a street run of 4, a 5-throw streak, 5 errands). */
+  runStars: 2, streakStars: 2, errandStars: 2, errandsPer: 5, midasPer: 40,
   /** Balancing (phase 2): every round tip is scaled by this, so a typical day buys about one Stamp. */
   tipScale: 0.08,
-  /** Relaxed mode: a round "wins" at this score. */
-  relaxedWin: 140,
 } as const;
 
 /** Day 1–4 of the curve; day 5 is the Festival's (its target, the day-4 mix one step harder). */
 // Play test after M19a: day 1 was slow, so more mail waits and it comes twice as fast early in the round
 // (`pace`: a multiplier on the gap between arrivals).
+// M30: targets are star goals (each delivery's 1–3 ★ plus bonus ★); the Festival's own target is in daycards.json.
 export const DAY_CURVE: readonly { target: number; mailTarget: number; dawn: number; tierWeights: RoundDay['tierWeights']; dueShare: number; pace: number }[] = [
   { target: 16, mailTarget: 5, dawn: 5, tierWeights: [0, 6, 2, 0, 0], dueShare: 0.1, pace: 0.5 },
-  { target: 44, mailTarget: 5, dawn: 4, tierWeights: [0, 4, 4, 1, 0], dueShare: 0.2, pace: 0.6 },
-  { target: 48, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 4, 3, 0], dueShare: 0.25, pace: 0.7 },
-  { target: 56, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 3, 3, 1], dueShare: 0.3, pace: 0.8 },
-  { target: 62, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 2, 3, 2], dueShare: 0.35, pace: 0.8 },
+  { target: 32, mailTarget: 5, dawn: 4, tierWeights: [0, 4, 4, 1, 0], dueShare: 0.2, pace: 0.6 },
+  { target: 36, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 4, 3, 0], dueShare: 0.25, pace: 0.7 },
+  { target: 40, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 3, 3, 1], dueShare: 0.3, pace: 0.8 },
+  { target: 40, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 2, 3, 2], dueShare: 0.35, pace: 0.8 },
 ];
 
 export const PRICES = { common: 40, uncommon: 70, rare: 120, legendary: 200, skill: 90, pet: 60, gear: 50, remove: 50, removeStep: 25, reroll: 15, rerollStep: 10 } as const;
 
-export interface RunOptions { goodwill: boolean; slots: boolean }
+/** M30: Relaxed mode (`goodwill: false`) is gone; every round is played one way. */
+export interface RunOptions { slots: boolean }
 export type ShopKind = 'stamp' | 'skill' | 'pet' | 'gear' | 'snack' | 'binding';
 export interface ShopItem { kind: ShopKind; id: string; price: number }
 
@@ -126,7 +124,6 @@ export interface RunState {
   card: string; festival: string;
   /** Tomorrow's two cards, offered in the shop. */
   nextCards?: [string, string];
-  goodwill: number;
   stamps: string[]; skills: string[]; pet?: PetKind; gear: string[];
   coins: number; score: number; removeCount: number; rerollCount: number;
   /** Mail still waiting at sunset comes back the next day. */
@@ -142,7 +139,7 @@ export interface RunState {
   /** M25 pity: after 3 lost rounds in a row at a level, a free Safety Stamp to pick at the start of the next. */
   dawnSafety?: string[];
   /** Set once the round is over. */
-  ended?: 'won' | 'lost' | 'holiday';
+  ended?: 'won' | 'lost';
   /** M17b: Snacks in the pockets (up to 2). */
   snacks: string[];
   /** The encounter card waiting in the shop (M17b), whether it has been answered, and what came of it. */
@@ -166,7 +163,16 @@ export interface RunState {
   tipped?: number;
 }
 
-export interface DaySummary { day: number; card: string; warmth: number; target: number; met: boolean; goodwill: number; coins: number; broken: number; leftover: number; /** M21 */ favours?: number }
+/**
+ * A day's result. `warmth` is the day's score: stars since M30 (Warmth in older saves' history), counting `extra`,
+ * the bonus ★ Stamps add at sunset, and taking off `lost`, what Ascension's penalties cost. `goodwill`: before M30 only.
+ */
+export interface DaySummary {
+  day: number; card: string; warmth: number; target: number; met: boolean; coins: number; broken: number; leftover: number;
+  /** M21 */ favours?: number;
+  extra?: number; lost?: number;
+  goodwill?: number;
+}
 
 const rngFor = (run: Pick<RunState, 'seed'>, ...xs: number[]) => mulberry32(hashSeed(run.seed, 0x40d, ...xs));
 
@@ -196,9 +202,9 @@ export function newRun(
   // M25: from A8 the round opens with a Keepsake to pick, one of two (the catch-up: small, free of pages). Drawn last so older seeds keep their days.
   const dawnKeepsake = level >= DAWN_KEEPSAKE_FROM ? drawStamps(r, keepsakeDefs.filter((d) => usable(d, roundPerks(courier, [], []))), 2) : [];
   // M25 pity: three lost rounds in a row at this level open the next with a free Safety Stamp to pick (drawn last, like the Keepsake).
-  const dawnSafety = pity ? drawStamps(r, roundPool(courier, unlocked).filter((d) => d.role === 'safety' && d.rarity !== 'legendary' && !d.heart), 3) : [];
+  const dawnSafety = pity ? drawStamps(r, roundPool(courier, unlocked).filter((d) => d.role === 'safety' && d.rarity !== 'legendary'), 3) : [];
   return {
-    seed: seed >>> 0, courier, ascension: level, options, day: 1, card, festival, goodwill: asc(level, 'goodwill', ROUND.goodwill),
+    seed: seed >>> 0, courier, ascension: level, options: { slots: options.slots }, day: 1, card, festival,
     stamps: [], skills: [], gear: [], coins: 0, score: 0, removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [],
     // A10: no dawn pick.
     ...(ascOn(level, 'noDawn') ? {} : { dawnPick: dawn }), ...(dawnKeepsake.length ? { dawnKeepsake } : {}), ...(dawnSafety.length ? { dawnSafety } : {}), pack: [...(kitDef?.pack ?? [])], challengeDay: challengeDayFor(seed), bindings: 0, delivered: 0,
@@ -254,6 +260,8 @@ export function roundDay(run: RunState): RoundDay {
   // Ascension (M19a): targets, tiers, due times, drift, escapes and damage.
   const L = run.ascension ?? 0;
   const base = fest ? (c as FestivalDef).target * asc(L, 'festivalTarget', 1) : curve.target;
+  // Postmaster's Cap (M30): the Festival's target is a few stars lower.
+  const ease = fest ? runPerks(run).festivalEase : 0;
   const shift = asc(L, 'tiers', 0);
   const tiers = curve.tierWeights.map((_, i) => {
     if (!shift) return curve.tierWeights[i]!;
@@ -263,7 +271,7 @@ export function roundDay(run: RunState): RoundDay {
   const dueMul = asc(L, 'due', 1);
   return {
     day: run.day, card: c.id, festival: run.festival,
-    target: Math.round(base * asc(L, 'targets', 1)),
+    target: Math.max(1, Math.round(base * asc(L, 'targets', 1)) - ease),
     focus: [...c.focus], tierWeights: tiers, dawn: curve.dawn,
     mailTarget: Math.max(2, curve.mailTarget + ((c as DayCard).mailTargetAdd ?? 0)),
     dueShare: Math.min(0.9, (c.dueShare ?? curve.dueShare) + (dueMul < 1 ? 0.1 : 0)),
@@ -276,7 +284,8 @@ export function roundDay(run: RunState): RoundDay {
     ...(c.onlyTrait ? { onlyTrait: c.onlyTrait } : {}),
     ...(c.onlyParcels ? { onlyParcels: [...c.onlyParcels] } : {}),
     tipMul: (c.tipMul ?? 1) * ROUND.tipScale * (turfOf(c as DayCard, run.courier) === 'turf' ? TURF.tipMul : 1),
-    ...(c.warmthMul ? { warmthMul: c.warmthMul } : {}),
+    ...(c.starMul ? { starMul: c.starMul } : {}),
+    ...(c.starEvery ? { starEvery: c.starEvery } : {}),
     ...(run.treasure ? { treasure: true } : {}),
     ...(run.challengeDay === run.day && run.day < ROUND.days ? { challenge: run.courier } : {}),
     // M21: favours on days 2–4 (more with Errand Runner); a story chapter or Hilda's letter makes one sure.
@@ -351,19 +360,21 @@ export function cardChoices(run: RunState, restored: readonly string[] = [], sal
   return [a.id, b.id];
 }
 
-/** What a day's end changes in Goodwill (before the floor at 0). */
-export function goodwillChange(o: {
-  warmth: number; target: number; broken: number; leftover: number; threeStars?: number; signature?: number; ascension?: number;
-}): number {
-  const met = o.warmth >= o.target;
-  const L = o.ascension ?? 0;
-  // Ascension (M19a): A13 a miss costs more.
-  let d = met ? Math.min(ROUND.healMax, Math.floor((o.warmth - o.target) / ROUND.healPer)) : -asc(L, 'missCost', ROUND.missCost);
-  d -= o.broken * ROUND.breakCost;
-  d -= Math.min(ROUND.leftoverMax, o.leftover) * ROUND.leftoverCost;
-  // Signature Required (M17 Ronja): every three 3-star deliveries heal 1.
-  if (o.signature) d += o.signature * Math.floor((o.threeStars ?? 0) / 3);
-  return d;
+/**
+ * M30: what sunset adds to and takes off a day's stars. Stamps that once healed Goodwill add bonus ★ (Signature
+ * Required, Postbag's capstone, Strongarm's rank III, Head Office, Midas Post); Ascension takes some off (A4
+ * Butterfingers: each break; A13 Sunset deadline: each parcel still waiting, at most 3).
+ */
+export function sunsetStars(o: Pick<DayOutcome, 'broken' | 'threeStars' | 'bestRun' | 'bestJuggle' | 'errands' | 'tips'> & { waiting: number },
+  k: Pick<Perks, 'signature' | 'runHeal' | 'streakHeal' | 'headOffice' | 'midas'>, ascension = 0): { extra: number; lost: number } {
+  let extra = 0;
+  if (k.signature) extra += k.signature * Math.floor(o.threeStars / 3);
+  if (k.runHeal && (o.bestRun ?? 0) >= 4) extra += ROUND.runStars;
+  if (k.streakHeal && (o.bestJuggle ?? 0) >= 5) extra += ROUND.streakStars;
+  if (k.headOffice) extra += ROUND.errandStars * Math.floor((o.errands ?? 0) / ROUND.errandsPer);
+  if (k.midas) extra += Math.floor((o.tips ?? 0) / ROUND.midasPer);
+  const lost = o.broken * asc(ascension, 'butterfingers', 0) + Math.min(ROUND.sunsetMax, o.waiting) * asc(ascension, 'sunset', 0);
+  return { extra, lost };
 }
 
 export interface DayOutcome {
@@ -380,56 +391,48 @@ export interface DayOutcome {
   /** M23c Dispatcher: deliveries her pets made on errands today (Head Office). */
   errands?: number;
   leftover: { defId: string; recipientId: string }[];
-  /** Late mail (yesterday's) still waiting at sunset: what costs Goodwill (balancing phase 2). */
+  /** Late mail (yesterday's) still waiting at sunset (balancing phase 2; shown on the round log). */
   overdue?: number;
   /** M21: favours finished. */
   favours?: number;
 }
 
 /**
- * Close a day: Goodwill, score, coins, the card's reward, leftover mail. Moves the run on to the next day
- * (or ends it). Returns the day's summary.
+ * Close a day (M30): its stars (with sunset's bonus ★ and Ascension's costs) against the goal, coins, the card's reward
+ * when the goal is met, leftover mail. Moves the run on to the next day; the Festival's result ends the round.
  */
-export function settleDay(run: RunState, o: DayOutcome, perks?: Pick<Perks, 'signature'>): DaySummary {
+export function settleDay(run: RunState, o: DayOutcome): DaySummary {
   const R = roundDay(run);
-  const met = o.warmth >= R.target;
-  const delta = run.options.goodwill
-    ? goodwillChange({ warmth: o.warmth, target: R.target, broken: o.broken, leftover: o.overdue ?? 0, threeStars: o.threeStars, signature: perks?.signature, ascension: run.ascension })
-    : 0;
-  run.goodwill = Math.max(0, Math.min(ROUND.goodwill + 10, run.goodwill + delta));
+  const k = runPerks(run);
+  const { extra, lost } = sunsetStars({ ...o, waiting: o.leftover.length }, k, run.ascension);
+  const stars = Math.max(0, o.warmth + extra - lost);
+  const met = stars >= R.target;
   const fest = run.day >= ROUND.days;
   const dayCard = getCard(run.card) as DayCard;
   // M24: a card tough for the courier pays its reward ×1.5.
   const reward = met ? (fest ? (getCard(run.festival) as FestivalDef).bonus
     : Math.round((dayCard.reward ?? 0) * (turfOf(dayCard, run.courier) === 'tough' ? TURF.toughReward : 1))) : 0;
   run.coins += o.coins + reward;
-  run.score += o.warmth + (fest && met ? (getCard(run.festival) as FestivalDef).bonus : 0);
+  run.score += stars + (fest && met ? (getCard(run.festival) as FestivalDef).bonus : 0);
   run.lateMail = o.leftover.slice(0, 3);
   run.delivered = (run.delivered ?? 0) + (o.deliveries ?? 0);
-  // M19b: Midas Post pays Goodwill for tips; the chain letter's promise, kept, gives a pick of rares at dawn.
-  const k = runPerks(run);
-  // Postbag's capstone (M22 Ronja): a street run of 4 or more heals 1 Goodwill (once a day).
-  if (k.runHeal && run.options.goodwill && (o.bestRun ?? 0) >= 4) run.goodwill = Math.min(ROUND.goodwill + 10, run.goodwill + k.runHeal);
-  // Strongarm's rank III (M23a): a 5-throw streak heals 1 Goodwill (once a day).
-  if (k.streakHeal && run.options.goodwill && (o.bestJuggle ?? 0) >= 5) run.goodwill = Math.min(ROUND.goodwill + 10, run.goodwill + 1);
-  // Head Office (M23c Dispatcher): every 5 errands finished today heal 1 Goodwill.
-  if (k.headOffice && run.options.goodwill) run.goodwill = Math.min(ROUND.goodwill + 10, run.goodwill + Math.floor((o.errands ?? 0) / 5));
-  if (k.midas && run.options.goodwill) run.goodwill = Math.min(ROUND.goodwill + 10, run.goodwill + Math.floor((o.tips ?? 0) / 40));
+  // M19b: the chain letter's promise, kept, gives a pick of rares at dawn.
   const kept = run.promise === 'chain3' && (o.bestChain ?? 0) >= 3;
   delete run.promise;
-  const summary: DaySummary = { day: run.day, card: R.card, warmth: o.warmth, target: R.target, met, goodwill: delta, coins: o.coins + reward, broken: o.broken, leftover: o.overdue ?? 0, ...(o.favours ? { favours: o.favours } : {}) };
+  const summary: DaySummary = {
+    day: run.day, card: R.card, warmth: stars, target: R.target, met, coins: o.coins + reward, broken: o.broken, leftover: o.overdue ?? 0,
+    ...(o.favours ? { favours: o.favours } : {}), ...(extra ? { extra } : {}), ...(lost ? { lost } : {}),
+  };
   run.history.push(summary);
-  if (run.options.goodwill && run.goodwill <= 0) run.ended = 'holiday';
-  else if (fest) run.ended = (run.options.goodwill ? met : run.score >= ROUND.relaxedWin) ? 'won' : 'lost';
+  if (fest) run.ended = met ? 'won' : 'lost';
   run.day += 1;
   delete run.shop;
   delete run.event;
   delete run.treasure;
   run.rerollCount = 0;
   if (!run.ended) {
-    // Keepsakes (M19b): the Piggy Bank at dawn; the Postmaster's Cap on the Festival's morning.
+    // Keepsakes (M19b): the Piggy Bank at dawn.
     run.coins += k.piggyBank;
-    if (run.day === ROUND.days && run.options.goodwill) run.goodwill += k.festivalGoodwill;
     if (kept) {
       const rares = roundPool(run.courier, [], k).filter((d) => d.rarity === 'rare');
       run.dawnPick = drawStamps(rngFor(run, 0xc4a1, run.day), rares, 3);
@@ -618,7 +621,7 @@ export function nearMiss(run: Pick<RunState, 'ended' | 'history' | 'ascension'>)
   const left = run.history.reduce((n, d) => n + d.leftover, 0), broke = run.history.reduce((n, d) => n + d.broken, 0), missed = run.history.filter((d) => !d.met).length;
   const why = left >= broke && left > 0 ? `${left} parcel${left === 1 ? ' was' : 's were'} still waiting at sunset.`
     : broke > 0 ? `${broke} parcel${broke === 1 ? '' : 's'} broke on the way.`
-    : missed > 1 ? `${missed} days fell short of their targets.` : 'The Festival missed its target by a few Warmth.';
+    : missed > 1 ? `${missed} days fell short of their goals.` : `The Festival was ${last.target - last.warmth} ★ short.`;
   return { postStamps: Math.floor(winPostStamps(run.ascension ?? 0) / 2), why };
 }
 export const postStampsFor = (run: RunState): number => { const p = postStampsSplit(run); return p.score + p.win; };
@@ -635,7 +638,7 @@ export function dayOutcome(
   playerId = 0,
 ): DayOutcome {
   const mine = s.deliveries.filter((d) => d.playerId === playerId);
-  // M21: favours finished today pay Warmth and coins.
+  // M21: favours finished today pay bonus stars (M30; Warmth before) and coins.
   const favours = s.events.filter((e) => e.type === 'quest' && e.status === 'done' && e.playerId === playerId && e.record).map((e) => e.record as { coins: number; warmth?: number });
   // Skipped offers (M17) and coins from happenings and treasure (M17b).
   const skips = s.events.filter((e) => (e.type === 'skip' || e.type === 'coins') && e.playerId === playerId).reduce((a, e) => a + (e.coins ?? 0), 0);
@@ -654,8 +657,7 @@ export function dayOutcome(
     errands: mine.filter((d) => d.via === 'pet').length,
     // Surprises (the gold seal, a bottle, treasure) left at sunset are not late mail.
     leftover: s.parcels.filter((q) => !q.delivered && !q.surprise).map((q) => ({ defId: q.defId, recipientId: q.recipientId })),
-    // Balancing (phase 2): the stream keeps the day's mail target waiting at all times, so only late mail (yesterday's)
-    // left waiting a second day costs Goodwill.
+    // Balancing (phase 2): late mail (yesterday's) left waiting a second day.
     overdue: s.parcels.filter((q) => !q.delivered && !q.surprise && q.late).length,
   };
 }
@@ -707,7 +709,7 @@ export function eventChoices(run: RunState): { choice: EventChoice; ok: boolean 
   else if (ev.id === 'sauna') out.push({ choice: 'bet', ok: run.coins >= (def.bet ?? 20) });
   else if (ev.id === 'treasure') out.push({ choice: 'take', ok: true });
   // M19b's events.
-  else if (ev.id === 'ghost') out.push({ choice: 'ghost', ok: ghostOffers(run).length > 0 && (!run.options.goodwill || run.goodwill > (def.cost ?? 2)) });
+  else if (ev.id === 'ghost') out.push({ choice: 'ghost', ok: ghostOffers(run).length > 0 && run.coins >= (def.cost ?? 25) }); // M30: coins (Goodwill before)
   else if (ev.id === 'workbench') {
     const ups = upgradableIn(run);
     out.push({ choice: 'upgrade', ok: ups.length > 0 }, { choice: 'upgrade2', ok: run.stamps.filter(upgradable).length >= 2 && run.coins >= (def.cost ?? 40) });
@@ -766,7 +768,8 @@ export function answerEvent(run: RunState, choice: EventChoice, stamp?: string, 
     result = 'Tomorrow, something waits at the cross.';
   } else if (choice === 'ghost') {
     if (!stamp || !ghostOffers(run).includes(stamp)) return false;
-    if (run.options.goodwill) run.goodwill -= def.cost ?? 2;
+    if (run.coins < (def.cost ?? 25)) return false;
+    run.coins -= def.cost ?? 25;
     run.stamps.push(stamp);
     result = `The ghost lends you the ${getStampDef(stamp).name}.`;
   } else if (choice === 'upgrade' || choice === 'upgrade2') {

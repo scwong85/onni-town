@@ -24,7 +24,7 @@ const SHEPHERD5 = [...SHEPHERD, 'toss_to_the_lead', 'bellwether'];
 const SHEPHERD7 = [...SHEPHERD5, 'woolly_socks', 'lost_lamb'];
 
 async function wilma(stamps: string[], kinds?: string[], players = 1): Promise<World> {
-  const run = { ...newRun(11, { goodwill: true, slots: true }, 'wilma'), day: 2, dawnPick: undefined };
+  const run = { ...newRun(11, { slots: true }, 'wilma'), day: 2, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
   delete plan.schedule;
   plan.surprises = { happenings: [] };
@@ -403,15 +403,13 @@ describe('M23c Dispatcher: rank III and the Stamps', () => {
     expect(night).toBeLessThan(KENNEL.nightSecs + 1);
   });
 
-  it('Head Office: every 5 errands today heal 1 Goodwill', () => {
+  it('Head Office: every 5 errands today give 2 bonus ★ at sunset', () => {
     const heal = (stamps: string[]) => {
-      const run = { ...newRun(11, { goodwill: true, slots: true }, 'wilma'), dawnPick: undefined };
+      const run = { ...newRun(11, { slots: true }, 'wilma'), dawnPick: undefined };
       run.stamps = ['wilma_signature', ...stamps];
-      run.goodwill = 5;
-      settleDay(run, { warmth: 1000, coins: 0, broken: 0, threeStars: 0, leftover: [], errands: 11 });
-      return run.goodwill;
+      return settleDay(run, { warmth: 10, coins: 0, broken: 0, threeStars: 0, leftover: [], errands: 11 }).warmth;
     };
-    expect(heal([...DISPATCH, 'head_office']) - heal(DISPATCH)).toBe(2);
+    expect(heal([...DISPATCH, 'head_office']) - heal(DISPATCH)).toBe(4);
   });
 
   it('the board and the pets\' jobs travel to guests', async () => {

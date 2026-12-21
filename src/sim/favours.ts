@@ -11,8 +11,8 @@ export const FAVOUR = {
   chance: 0.5,
   /** Metres of walking a favour may need (giver → pickups / stops → back), straight-line, so about a minute. */
   budget: 150,
-  /** Warmth for a finished favour (about three deliveries' worth: it takes about that long). */
-  warmth: 8,
+  /** Bonus ★ for a finished favour (M30; was 8 Warmth, about three deliveries' worth: it takes about that long). */
+  warmth: 5,
   /** Share of the old quest's coins it pays on a round day. */
   coinShare: 0.4,
   /** Hilda's letter: the promised favour pays this much more. */
@@ -81,7 +81,7 @@ export function pickFavour(seed: number, ask: FavourAsk, home: Home, weather?: s
   return { id: q.id, ...(ask.promised ? { bonus: FAVOUR.letterBonus } : {}) };
 }
 
-/** A favour's pay on a round day: Warmth toward the target, and coins. */
+/** A favour's pay on a round day: bonus ★ toward the goal (M30; `warmth` keeps its old name), and coins. */
 export const favourPay = (q: QuestDef, bonus = 1): { warmth: number; coins: number } =>
   ({ warmth: Math.round(FAVOUR.warmth * bonus), coins: Math.round(q.reward.coins * FAVOUR.coinShare * bonus) });
 

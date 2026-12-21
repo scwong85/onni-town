@@ -1,9 +1,10 @@
 /**
  * Stamp art (graphics PR 5): every Stamp drawn as a real postage stamp. The frame is generated here (perforated edge,
  * paper by rarity, the picture's background by tag, the value in pages, a country line, and marks for courier,
- * Keepsake, skill and heart Stamps). The picture is a glyph from `src/assets/stamps/glyphs.svg`, named by the Stamp's
+ * Keepsake and skill Stamps). The picture is a glyph from `src/assets/stamps/glyphs.svg`, named by the Stamp's
  * `art` in stamps.json; a Stamp without one yet shows its tag's glyph. UI only.
  */
+import { stampWords } from './words';
 import spriteText from '../assets/stamps/glyphs.svg?raw';
 import { courierTheme } from '../sim/round';
 import { comboDefs, styleDefs, getStampDef, pageCost, styleCount, styleOf, subclassOf, SUBCLASS_RANKS, synergyDefs, type StyleDef, type ComboDef, type StampDef, type SynergyDef } from '../sim/stamps';
@@ -115,12 +116,11 @@ export function stampSvg(idOrDef: string | StampDef, size = 96): string {
   parts.push(`<text x="13" y="107" font-family="Lilita One, Nunito, system-ui, sans-serif" font-weight="700" font-size="9" letter-spacing=".8" fill="${courier ? '#fff' : INK}">${esc(country)}</text>`);
   if (value > 0) parts.push(`<text x="88" y="108" text-anchor="end" font-family="Lilita One, Nunito, system-ui, sans-serif" font-weight="700" font-size="15" fill="${courier ? '#fff' : INK}">${value}${def.plus ? '+' : ''}</text>`);
   else if (def.plus) parts.push(`<text x="88" y="108" text-anchor="end" font-family="Lilita One, Nunito, system-ui, sans-serif" font-weight="700" font-size="15" fill="${INK}">+</text>`);
-  // Marks: the courier's initial, the skill ribbon, the heart corner, the Keepsake's wax seal, the rarity gem.
+  // Marks: the courier's initial, the skill ribbon, the Keepsake's wax seal, the rarity gem.
   if (courier) parts.push(`<circle cx="20" cy="20" r="8" fill="${courier.color}" stroke="#fff" stroke-width="1.6"/><text x="20" y="24" text-anchor="middle" font-family="Lilita One, Nunito, system-ui, sans-serif" font-weight="700" font-size="11" fill="#fff">${esc(courier.name[0]!)}</text>`);
   const role = def.role ? ROLE[def.role] : null;
   if (role && !def.skill) parts.push(`<g class="role" data-role="${def.role}"><circle cx="20" cy="80" r="8" fill="${role.color}" stroke="#fff" stroke-width="1.6"/><text x="20" y="84" text-anchor="middle" font-family="Lilita One, Nunito, system-ui, sans-serif" font-weight="700" font-size="11" fill="#fff">${role.mark}</text><title>${role.label}</title></g>`);
   if (def.skill) parts.push(`<path d="M9 13h82v12H9l5-6z" fill="#3f8f5a"/><text x="50" y="22.5" text-anchor="middle" font-family="Lilita One, Nunito, system-ui, sans-serif" font-weight="700" font-size="8.5" letter-spacing="1.5" fill="#fff">RANK SKILL</text>`);
-  if (def.heart) parts.push(`<path d="M82 25s-7-4.4-7-9a3.6 3.6 0 0 1 7-1.2A3.6 3.6 0 0 1 89 16c0 4.6-7 9-7 9z" fill="#e0607e" stroke="#fff" stroke-width="1.4"/>`);
   if (def.keepsake) parts.push(`<circle cx="80" cy="82" r="10" fill="#b8323c" stroke="#7d1f27" stroke-width="1.5"/><path d="M80 75.5l1.9 4 4.3.5-3.2 2.9.9 4.3-3.9-2.2-3.9 2.2.9-4.3-3.2-2.9 4.3-.5z" fill="#e8848b"/>`);
   if (!def.keepsake && !def.skill) parts.push(`<path d="M91 9l-9 0 9 9z" fill="${RIM[def.rarity]}" stroke="${INK}" stroke-width="1"/>`);
   if (def.rarity === 'legendary') parts.push(`<rect class="foil" width="${W}" height="${H}" fill="url(#sf${n})" mask="url(#sp${n})"/>`);
@@ -178,7 +178,7 @@ export const allSeals = (): (SynergyDef | ComboDef)[] => [...synergyDefs, ...com
 /** M22: a Stamp's style, as a small coloured tag (empty for Stamps without one). */
 export function styleTag(id: string): string {
   const st = styleOf(id);
-  return st ? `<span class="style-tag" style="--style:${st.color}" title="${st.blurb}">${st.name}</span>` : '';
+  return st ? `<span class="style-tag" style="--style:${st.color}" title="${stampWords(st.blurb)}">${st.name}</span>` : '';
 }
 
 /**
@@ -193,7 +193,7 @@ export function styleNote(id: string, owned: readonly string[]): string {
   const [r1, r2, r3] = SUBCLASS_RANKS;
   let text: string;
   if (sub && sub !== st) text = `<span class="bad">Dormant while you are a ${sub.name}</span>`;
-  else if (sub) text = n === r2 && st.capstone ? `<b>${st.name} rank II:</b> ${st.capstone.blurb}` : n === r3 && st.mastery ? `<b>${st.name} rank III:</b> ${st.mastery.blurb}` : `${st.name} ${n}`;
+  else if (sub) text = n === r2 && st.capstone ? `<b>${st.name} rank II:</b> ${stampWords(st.capstone.blurb)}` : n === r3 && st.mastery ? `<b>${st.name} rank III:</b> ${stampWords(st.mastery.blurb)}` : `${st.name} ${n}`;
   else text = n < r1 ? `${st.name} ${n}/${r1}` : `${st.name} ${n}: you can convert`;
   return `<div class="style-note" style="--style:${st.color}">${text}</div>`;
 }
@@ -201,7 +201,7 @@ export function styleNote(id: string, owned: readonly string[]): string {
 /** M23: what converting to a subclass gives and takes, and which of the courier's Stamps would sleep. */
 export function subclassTerms(def: StyleDef, owned: readonly string[]): string {
   const asleep = [...new Set(owned)].filter((id) => { const d = getStampDef(id); return d.courier === def.courier && d.style && d.style !== def.id && !d.subclass; });
-  const ranks = [def.bonus, def.capstone, def.mastery].map((p, i) => p ? `<div><b>Rank ${'I'.repeat(i + 1)}</b> (${SUBCLASS_RANKS[i]}): ${p.blurb}</div>` : '').join('');
-  return `<div class="terms"><div class="gain">${ranks}</div>${def.cost ? `<div class="lose bad"><b>Lose:</b> ${def.cost.blurb}</div>` : ''}`
+  const ranks = [def.bonus, def.capstone, def.mastery].map((p, i) => p ? `<div><b>Rank ${'I'.repeat(i + 1)}</b> (${SUBCLASS_RANKS[i]}): ${stampWords(p.blurb)}</div>` : '').join('');
+  return `<div class="terms"><div class="gain">${ranks}</div>${def.cost ? `<div class="lose bad"><b>Lose:</b> ${stampWords(def.cost.blurb)}</div>` : ''}`
     + `${asleep.length ? `<div class="asleep muted"><b>Goes dormant:</b> ${asleep.map((id) => getStampDef(id).name).join(', ')}</div>` : ''}</div>`;
 }

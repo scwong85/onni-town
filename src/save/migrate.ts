@@ -1,6 +1,6 @@
 import { emptyHome, FURNITURE, HOME, getMaterial, KITCHEN, MAX_BOND, rescaleBond, SLOTS, type HomeState } from '../sim/home';
 import { emptyFree, FREE, slotsUsed, type FreeBook } from '../sim/free';
-import { getGear, getParcelDef, getPetDef, isPetKind } from '../sim/content';
+import { getGear, getParcelDef, getPetDef, isPetKind, npcDefs } from '../sim/content';
 import { courierDefs, dayCards, festivalDefs, ROUND, type DaySummary, type RunState } from '../sim/round';
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
 import { baseId, comboDefs, getStampDef, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
@@ -43,12 +43,12 @@ const strs = (x: unknown) => (Array.isArray(x) ? x.filter((s): s is string => ty
 export function migrate(raw: unknown): PlayerSave {
   if (typeof raw !== 'object' || raw === null) return freshSave();
   let r = upTo5(raw as Raw);
-  // v5 -> v6 (M17): rounds replace the endless days. A fresh start that keeps the name, the cosmetics and the
-  // friendships (they cost nothing to keep), with a one-time notice.
+  // v5 -> v6 (M17): rounds replace the endless days. A fresh start (at today's version) that keeps the name and
+  // the cosmetics, with a one-time notice.
   if (r.version === 5) {
     const f = freshSave();
     const played = num(((r.stats ?? {}) as Raw).days, 0) > 0;
-    r = { ...f, name: r.name, cosmetics: r.cosmetics, friendship: r.friendship, ...(played ? { notice: 'fresh' } : {}) };
+    r = { ...f, name: r.name, cosmetics: r.cosmetics, ...(played ? { notice: 'fresh' } : {}) };
   }
   // v6 -> v7 (M17b): a run gains Snack pockets, the shop's event card and the treasure map. sanitizeRun fills in
   // their defaults (empty pockets, no card), so the shape is otherwise the same.
@@ -137,6 +137,18 @@ export function migrate(raw: unknown): PlayerSave {
       ...(album && Array.isArray(album.cards) ? { album: { ...album, cards: [...new Set(album.cards.map(swap))] } } : {}),
     };
   }
+  // v24 -> v25 (M30): friendship is gone. The little stories its hearts told (at 1, 3 and 5 hearts) are now told one
+  // per day you deliver to someone; the ones a save had already heard count as told.
+  if (r.version === 24) {
+    const album = (r.album ?? {}) as Raw, told: Record<string, number> = {};
+    for (const [k, v] of Object.entries((r.friendship ?? {}) as Raw)) {
+      const hearts = typeof v === 'number' ? Math.min(5, Math.floor(v / 4)) : 0;
+      const n = Math.min(STORY_HEARTS.filter((h) => h <= hearts).length, npcDefs.find((d) => d.id === k)?.stories.length ?? 0);
+      if (n > 0) told[k] = n;
+    }
+    const { friendship: _gone, ...rest } = r;
+    r = { ...rest, version: 25, album: { ...album, told } };
+  }
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -144,11 +156,14 @@ export function migrate(raw: unknown): PlayerSave {
   const cos = (r.cosmetics ?? {}) as Raw;
   const petsRaw = (r.pets ?? {}) as Raw;
   const ownedPets = [...new Set(strs(petsRaw.owned).filter(isPetKind))];
-  const friendship: Record<string, number> = {};
-  for (const [k, v] of Object.entries((r.friendship ?? {}) as Raw)) if (typeof v === 'number' && v >= 0) friendship[k] = v;
   const quests = (r.quests ?? {}) as Raw;
   const meta = (r.meta ?? {}) as Raw;
   const album = (r.album ?? {}) as Raw;
+  const told: Record<string, number> = {};
+  for (const [k, v] of Object.entries((album.told ?? {}) as Raw)) {
+    const max = npcDefs.find((d) => d.id === k)?.stories.length ?? 0;
+    if (typeof v === 'number' && v > 0 && max > 0) told[k] = Math.min(max, Math.round(v));
+  }
   const couriers: PlayerSave['meta']['couriers'] = {};
   for (const [k, v] of Object.entries((meta.couriers ?? {}) as Raw)) {
     const c = (v ?? {}) as Raw;
@@ -179,7 +194,7 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 24,
+    version: 25,
     free,
     home: sanitizeHome(r.home),
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,
@@ -187,7 +202,6 @@ export function migrate(raw: unknown): PlayerSave {
     rankTest: r.rankTest === true,
     warmth: Math.max(0, num(r.warmth, 0)),
     coins: Math.max(0, num(r.coins, 0)),
-    friendship,
     cosmetics: { owned: strs(cos.owned), equipped: equipped(cos.equipped), outfits: outfitsOf(cos.outfits) },
     gear: [...new Set(strs(r.gear).filter((id) => getGear(id)))],
     quests: { done: [...new Set(strs(quests.done).filter((id) => getQuestDef(id)))] },
@@ -204,7 +218,7 @@ export function migrate(raw: unknown): PlayerSave {
     meta: { postStamps: Math.max(0, num(meta.postStamps, 0)), stampsUnlocked: [...new Set(strs(meta.stampsUnlocked).filter(isStamp))], couriers,
       combos: [...new Set(strs(meta.combos).map((id) => RENAMED_COMBOS[id] ?? id).filter((id) => comboDefs.some((c) => c.id === id)))], roundLog: roundLogOf(meta.roundLog), stampSeals: seals,
       commissions: [...new Set(strs(meta.commissions).filter((id) => getCommission(id)))], trophies: trophiesOf(meta.trophies) },
-    album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals), favours, events: [...new Set(strs(album.events).filter((id) => eventDefs.some((e) => e.id === id)))], badges },
+    album: { parcels, cards: strs(album.cards), festivals: strs(album.festivals), favours, events: [...new Set(strs(album.events).filter((id) => eventDefs.some((e) => e.id === id)))], badges, told },
     ...(run ? { run } : {}),
     ...(r.notice === 'fresh' ? { notice: 'fresh' as const } : {}),
   };
@@ -235,6 +249,8 @@ const isStamp = (id: string) => stampDefs.some((s) => s.id === id || `${s.id}+` 
 const isParcel = (id: string) => { try { getParcelDef(id); return true; } catch { return false; } };
 /** The day card removed in v24. */
 const GONE_CARD = 'gull_season';
+/** v25: the hearts at which friendship told a townsperson's stories (their first, second and third). */
+const STORY_HEARTS = [1, 3, 5];
 const isCard = (id: unknown) => typeof id === 'string' && (dayCards.some((c) => c.id === id) || festivalDefs.some((c) => c.id === id));
 
 /** A saved round, checked field by field; anything that doesn't fit drops the run (the player starts a new one). */
@@ -304,10 +320,10 @@ export function sanitizeRun(x: unknown): RunState | undefined {
   const ev = r.event as Raw | undefined;
   return {
     seed: r.seed >>> 0, courier: courierDefs.some((c) => c.id === r.courier) ? r.courier : 'ronja', ascension: Math.max(0, Math.min(MAX_ASCENSION, Math.round(num(r.ascension, 0)))),
-    options: { goodwill: opts.goodwill !== false, slots: opts.slots !== false },
+    // M30 (v25): Relaxed mode and Goodwill are gone; a Relaxed round carries on as a normal one.
+    options: { slots: opts.slots !== false },
     day, card: r.card as string, festival: r.festival as string,
     ...(next.length === 2 && next.every(isCard) ? { nextCards: [next[0]!, next[1]!] as [string, string] } : {}),
-    goodwill: Math.max(0, num(r.goodwill, ROUND.goodwill)),
     stamps: strs(r.stamps).filter(isStamp), skills: strs(r.skills).filter(isStamp),
     ...(isPetKind(r.pet) ? { pet: r.pet } : {}),
     gear: strs(r.gear).filter((id) => getGear(id)),
@@ -318,8 +334,11 @@ export function sanitizeRun(x: unknown): RunState | undefined {
     ...(shop ? { shop: { stock, bought: (Array.isArray(shop.bought) ? shop.bought : []).filter((i): i is number => typeof i === 'number' && i >= 0 && i < stock.length), ...(shop.wished === true ? { wished: true } : {}) } } : {}),
     history: items(r.history).map((h) => ({
       day: num(h.day, 0), card: String(h.card ?? ''), warmth: num(h.warmth, 0), target: num(h.target, 0), met: h.met === true,
-      goodwill: num(h.goodwill, 0), coins: num(h.coins, 0), broken: num(h.broken, 0), leftover: num(h.leftover, 0),
+      coins: num(h.coins, 0), broken: num(h.broken, 0), leftover: num(h.leftover, 0),
       ...(num(h.favours, 0) > 0 ? { favours: Math.round(num(h.favours, 0)) } : {}),
+      // Days before M30 keep their Goodwill change (shown as they were); M30 days carry sunset's extra and lost stars.
+      ...(typeof h.goodwill === 'number' ? { goodwill: h.goodwill } : {}),
+      ...(num(h.extra, 0) > 0 ? { extra: Math.round(num(h.extra, 0)) } : {}), ...(num(h.lost, 0) > 0 ? { lost: Math.round(num(h.lost, 0)) } : {}),
     })),
     ...(Array.isArray(r.dawnPick) ? { dawnPick: strs(r.dawnPick).filter(isStamp) } : {}),
     ...(Array.isArray(r.dawnSafety) && strs(r.dawnSafety).filter(isStamp).length ? { dawnSafety: strs(r.dawnSafety).filter(isStamp).slice(0, 3) } : {}),
@@ -379,7 +398,10 @@ function roundLogOf(x: unknown): RoundLogEntry[] {
       const q = (d ?? {}) as Raw;
       days.push({
         day: num(q.day, 0), card: typeof q.card === 'string' ? q.card : '', warmth: num(q.warmth, 0), target: num(q.target, 0), met: q.met === true,
-        goodwill: num(q.goodwill, 0), coins: num(q.coins, 0), broken: num(q.broken, 0), leftover: num(q.leftover, 0),
+        coins: num(q.coins, 0), broken: num(q.broken, 0), leftover: num(q.leftover, 0),
+        // M30: bonus ★ and ★ lost at sunset; Goodwill only on days played before.
+        ...(typeof q.goodwill === 'number' ? { goodwill: q.goodwill } : {}),
+        ...(num(q.extra, 0) ? { extra: num(q.extra, 0) } : {}), ...(num(q.lost, 0) ? { lost: num(q.lost, 0) } : {}),
       });
     }
     out.push({

@@ -1,3 +1,4 @@
+import { stampWords } from './words';
 import { gapNote, ownedNote, stackTag } from './stacking';
 import { sealSvg, stampSvg, styleNote, styleTag, subclassTerms } from './stampart';
 import { flyToBook } from './stampdetail';
@@ -107,7 +108,7 @@ export class Hud {
   /** Graphics PR 3: on a phone the book's chips stay folded behind this button during play. */
   private bookChip = div('book-chip');
   private toastEl = div('toast');
-  /** M29: small words that float up over the courier and fade (coins, friendship, routine news). */
+  /** M29: small words that float up over the courier and fade (coins, routine news). */
   private whispers = div('whispers');
   /** Play test: the district you walk into (fades after about a second) and, at a day's start, where its mail waits. */
   private placeBanner = div('district-banner');
@@ -228,7 +229,7 @@ export class Hud {
 
   /**
    * A note at the top of the screen. `priority`: critical notes (seals, late mail) go first; low ones with a `merge`
-   * key (friendship, new mail) fold into a counter on a phone. On a phone the grey asides are left out.
+   * key (new mail) fold into a counter on a phone. On a phone the grey asides are left out.
    */
   toast(html: string, ms = 2600, priority: Priority = 'normal', merge?: string): void {
     const touch = isTouch();
@@ -239,7 +240,7 @@ export class Hud {
 
   /**
    * M29 (less is more): a whisper, the quietest message. A short line floats up over the courier and fades by itself;
-   * it never queues and never covers anything for long. For routine news: friendship, coins, a pet's errand, new mail.
+   * it never queues and never covers anything for long. For routine news: coins, a pet's errand, new mail.
    */
   whisper(html: string, ms = 1800): void {
     const w = document.createElement('span');
@@ -373,7 +374,7 @@ export class Hud {
     if (e.type === 'mail' && e.parcel.surprise === 'seal') { this.toast(`🏅 A <b>gold-seal</b> parcel! Due in a minute. <span class="muted">2+ stars: a rare Stamp offer</span>`, 3600, 'critical'); return; }
     const name = (uid: number) => { const p = state.parcels.find((q) => q.uid === uid); return p ? getParcelDef(p.defId).name : 'A parcel'; };
     if (e.type === 'broken' && (e.playerId === localId || e.playerId < 0)) this.toast(`💔 ${name(e.parcelUid)} broke. Back to ${getNpcDef(e.to).name} for a fresh one`);
-    if (e.type === 'shared') this.toast(`Team Stamp: <b>${getStampDef(e.stampId).name}</b> <span class="muted">${getStampDef(e.stampId).blurb}</span>`, 4000);
+    if (e.type === 'shared') this.toast(`Team Stamp: <b>${getStampDef(e.stampId).name}</b> <span class="muted">${stampWords(getStampDef(e.stampId).blurb)}</span>`, 4000);
     else if (e.type === 'stamp' && e.playerId === localId) this.whisper(`Stamp: ${getStampDef(e.stampId).name}`);
     else if (e.type === 'pickup' && e.from && e.playerId === localId && riddleFor(state, e.parcelUid)) {
       this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>: "It's for ${riddleFor(state, e.parcelUid)}." <span class="muted">Ask anyone who that is.</span>`, 4200);
@@ -386,10 +387,9 @@ export class Hud {
         // M29: the Deliver-to card already says who it is for, so a plain hand-over is a whisper; a parcel with its
         // own line (a sender's words) stays a note.
         if (note) this.toast(`<b>${getNpcDef(e.from).name}</b> hands you the <b>${name(e.parcelUid)}</b>${to ? `: "${note} It's for ${to.name}, ${to.title}."` : ''}`, 4200);
-        this.whisper(`📦 ${name(e.parcelUid)}${to ? ` for ${to.name}` : ''} <span class="heart">♥</span>`);
+        this.whisper(`📦 ${name(e.parcelUid)}${to ? ` for ${to.name}` : ''}`);
       }
-    } else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'reply') this.whisper(`♥ ${getNpcDef(e.bond.npcId).name} liked that`);
-    else if (e.type === 'bond' && e.bond.playerId === localId && e.bond.reason === 'chat') this.whisper(`♥ You chatted with ${getNpcDef(e.bond.npcId).name}`);
+    }
     else if (e.type === 'returned' && e.playerId === localId) this.whisper(`↩ ${name(e.parcelUid)} back to ${getNpcDef(e.to).name}`);
     else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : e.at === 'island' ? '⛴️ Back on the Island, by the ferry stop.' : e.at === 'skerries' ? '⛴️ The Skerries. <span class="muted">Mind the spray.</span>' : e.at === 'fell' ? '🚡 Down in the lower street, by the lift.' : e.at === 'fell_high' ? '🚡 The high tea garden. <span class="muted">Mind the cold: hot mail cools fast.</span>' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
     else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
@@ -413,7 +413,7 @@ export class Hud {
       // M21: on a round day it is a favour, and it pays Warmth too.
       const word = this.roundDay ? 'favour' : 'quest';
       if (e.status === 'accept') this.toast(`New ${word}: <b>${def.title}</b> <span class="muted">${step?.say ?? ''} · Tab for the ${word === 'favour' ? 'list' : 'quest log'}</span>`, 4200);
-      else if (e.status === 'done') this.toast(`${word === 'favour' ? 'Favour' : 'Quest'} done: <b>${def.title}</b> <span class="muted">${e.record?.warmth ? `+${e.record.warmth} Warmth · ` : ''}+${e.record?.coins ?? 0} 🪙 · ♥ ${getNpcDef(def.giver).name}${e.record?.letter ? ' · a letter for your album' : ''}</span>`, 4200);
+      else if (e.status === 'done') this.toast(`${word === 'favour' ? 'Favour' : 'Quest'} done: <b>${def.title}</b> <span class="muted">${e.record?.warmth ? stampWords(`+${e.record.warmth} Warmth · `) : ''}+${e.record?.coins ?? 0} 🪙${e.record?.letter ? ' · a letter for your album' : ''}</span>`, 4200);
       else if (e.status === 'reveal') this.toast(`Now you know who it's for: <b>${getNpcDef(step?.carry?.to ?? def.giver).name}</b>.`, 3000);
       else if (e.status === 'progress' && step?.visit) {
         const n = bitCount(e.progress.got), all = step.visit.spots.length;
@@ -582,12 +582,12 @@ export class Hud {
       if (sub) {
         this.set(this.draft, 'draft', `<div class="title">Convert to a subclass?${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
           const st = styleOf(id)!;
-          return `<div class="stamp subclass own" data-pick="${i}" data-id="${id}" style="--style:${st.color}"><b class="key">${keys[i]}</b><div class="n">Become a ${st.name}</div><div class="muted">${st.blurb}</div>${subclassTerms(st, p!.stamps)}</div>`;
+          return `<div class="stamp subclass own" data-pick="${i}" data-id="${id}" style="--style:${st.color}"><b class="key">${keys[i]}</b><div class="n">Become a ${st.name}</div><div class="muted">${stampWords(st.blurb)}</div>${subclassTerms(st, p!.stamps)}</div>`;
         }).join('') + `<div class="stamp skip" data-pick="3"><b class="key">${pickKeys(device)[3]}</b><div class="n">Not now</div><div class="muted">Stay a generalist: every Stamp keeps working. You can convert later in the shop.</div></div>`);
       } else {
         this.set(this.draft, 'draft', `<div class="title">Pick a ${getStampDef(draft.offers[0]!).keepsake ? 'Keepsake' : 'Stamp'}${p!.drafts.length > 1 ? ` <span class="muted">(+${p!.drafts.length - 1} more)</span>` : ''}</div>` + draft.offers.map((id, i) => {
         const d = getStampDef(id);
-        return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}" data-id="${id}"><div class="art">${stampSvg(d, 64)}</div><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${d.blurb}</div>${stackTag(id)}${gapNote(id, p!.stamps)}${ownedNote(id, p!.stamps)}${noRoomNote(id, p!)}${styleNote(id, p!.stamps)}<div class="tags">${styleTag(id)} ${d.tags.join(' · ')}</div></div>`;
+        return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}" data-pick="${i}" data-id="${id}"><div class="art">${stampSvg(d, 64)}</div><b class="key">${keys[i]}</b><div class="n">${d.name}</div><div class="muted">${stampWords(d.blurb)}</div>${stackTag(id)}${gapNote(id, p!.stamps)}${ownedNote(id, p!.stamps)}${noRoomNote(id, p!)}${styleNote(id, p!.stamps)}<div class="tags">${styleTag(id)} ${d.tags.join(' · ')}</div></div>`;
       }).join('') + ((p!.courier || p!.free) ? `<div class="stamp skip" data-pick="3"><b class="key">${pickKeys(device)[3]}</b><div class="n">Skip</div><div class="muted">+${SKIP_COINS} 🪙</div></div>` : ''));
       }
       this.draft.style.display = 'flex';
@@ -606,7 +606,7 @@ export class Hud {
     // M19a: a hidden combo found shows once with what it does (the first look at a book only notes them).
     if (playing && p) {
       const fresh = combos.filter((c) => !this.combosSeen?.has(c.id));
-      if (this.combosSeen && fresh.length) for (const c of fresh) this.toast(`${sealSvg(c, 20)} Combo found: <b>${c.name}</b> <span class="muted">${c.blurb}</span>`, 3600);
+      if (this.combosSeen && fresh.length) for (const c of fresh) this.toast(`${sealSvg(c, 20)} Combo found: <b>${c.name}</b> <span class="muted">${stampWords(c.blurb)}</span>`, 3600);
       this.combosSeen = new Set([...(this.combosSeen ?? []), ...combos.map((c) => c.id)]);
     }
     const styles = p ? activeStyles(p.stamps) : [];
@@ -616,13 +616,13 @@ export class Hud {
       const keys = styles.map((a) => `${a.def.courier}:${a.def.id}:${a.rank}`);
       if (this.stylesSeen) for (const a of styles) if (!this.stylesSeen.has(`${a.def.courier}:${a.def.id}:${a.rank}`)) {
         const part = [a.def.bonus, a.def.capstone, a.def.mastery][a.rank - 1];
-        this.toast(a.rank > 1 ? `<b>${a.def.name} rank ${'I'.repeat(a.rank)}</b> <span class="muted">${part?.blurb ?? ''}</span>`
-          : `You are a <b>${a.def.name}</b>: ${a.def.bonus?.blurb ?? ''}${a.def.cost ? ` <span class="bad">${a.def.cost.blurb}</span>` : ''}`, 4200);
+        this.toast(a.rank > 1 ? `<b>${a.def.name} rank ${'I'.repeat(a.rank)}</b> <span class="muted">${stampWords(part?.blurb ?? '')}</span>`
+          : `You are a <b>${a.def.name}</b>: ${stampWords(a.def.bonus?.blurb ?? '')}${a.def.cost ? ` <span class="bad">${stampWords(a.def.cost.blurb)}</span>` : ''}`, 4200);
       }
       this.stylesSeen = new Set([...(this.stylesSeen ?? []), ...keys]);
     }
-    const syn = [...styles.map((a) => `<span class="syn style" style="--style:${a.def.color}" title="${a.def.bonus?.blurb ?? ''}${a.def.cost ? ` Lose: ${a.def.cost.blurb}` : ''}${a.capstone && a.def.capstone ? ` Rank II: ${a.def.capstone.blurb}` : ''}${a.rank >= 3 && a.def.mastery ? ` Rank III: ${a.def.mastery.blurb}` : ''}">${a.def.name} ${'I'.repeat(a.rank)}</span>`), ...activeSynergies(mine).map((s) => `<span class="syn" data-seal="syn:${s.name}">${sealSvg(s, 18)} ${s.name}</span>`), ...hybridSets(mine).map((h) => `<span class="syn style" title="${h.blurb}">${h.name}</span>`), ...combos.map((c) => `<span class="syn combo" data-seal="combo:${c.id}">${sealSvg(c, 18)} ${c.name}</span>`)].join('');
-    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}${isDormant(id, subclassOf(mine)) ? ' dormant' : ''}" data-stamp="${id}" title="${getStampDef(id).blurb}">${stampSvg(id, 18)} ${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
+    const syn = [...styles.map((a) => `<span class="syn style" style="--style:${a.def.color}" title="${stampWords(a.def.bonus?.blurb ?? '')}${a.def.cost ? ` Lose: ${stampWords(a.def.cost.blurb)}` : ''}${a.capstone && a.def.capstone ? ` Rank II: ${stampWords(a.def.capstone.blurb)}` : ''}${a.rank >= 3 && a.def.mastery ? ` Rank III: ${stampWords(a.def.mastery.blurb)}` : ''}">${a.def.name} ${'I'.repeat(a.rank)}</span>`), ...activeSynergies(mine).map((s) => `<span class="syn" data-seal="syn:${s.name}">${sealSvg(s, 18)} ${s.name}</span>`), ...hybridSets(mine).map((h) => `<span class="syn style" title="${stampWords(h.blurb)}">${h.name}</span>`), ...combos.map((c) => `<span class="syn combo" data-seal="combo:${c.id}">${sealSvg(c, 18)} ${c.name}</span>`)].join('');
+    this.set(this.stampBar, 'stamps', mine.map((id) => `<span class="chip${state.shared.includes(id) ? ' shared' : ''}${getStampDef(id).courier ? ' own' : ''}${isDormant(id, subclassOf(mine)) ? ' dormant' : ''}" data-stamp="${id}" title="${stampWords(getStampDef(id).blurb)}">${stampSvg(id, 18)} ${getStampDef(id).name}${copies(id) > 1 ? ` ×${copies(id)}` : ''}</span>`).join('') + syn);
     this.stampBar.style.display = mine.length && playing ? 'block' : 'none';
     this.set(this.bookChip, 'book', `${icon('book')} ${mine.length}`);
     this.bookChip.style.display = mine.length && playing ? 'block' : 'none';

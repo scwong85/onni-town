@@ -1,3 +1,4 @@
+import { setRoundWords } from './ui/words';
 import { InputManager } from './input';
 import { isTouchDevice, TouchControls, touchOrbit } from './input/touch';
 import { createFixedLoop } from './loop';
@@ -12,7 +13,7 @@ import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { showAlbum } from './ui/album';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
-import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, heartsOf, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { addMaterials, bondHas, bondLevels, emptyHome, fetchWish, getMaterial, pinnedProject, stillNeeds } from './sim/home';
 import { icon } from './ui/icons';
 import { districtLabel } from './ui/places';
@@ -20,7 +21,7 @@ import { homeRoomInfo, setHomeRoom, setPetStage, showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
-import { isPetKind, shortcutsOf, type PetKind, type ShopId } from './sim/content';
+import { isPetKind, type PetKind, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
 import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
@@ -81,6 +82,7 @@ const isGuest = Boolean(roomParam) && !(e2e && params.get('host') === '1');
  * `?mode=endless` (the older browser tests).
  */
 const roundMode = !fixed && !roomParam && params.get('mode') !== 'endless';
+setRoundWords(roundMode); // M30: Stamp text in stars for rounds, Warmth in free play
 const roundLength = params.get('day') ? dayLength : ROUND.dayLength;
 
 const randomRoom = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
@@ -103,14 +105,14 @@ async function boot() {
     : roundMode
     ? {
       // In a round everything in town is open and talks freely; the courier's verbs come from the run.
-      // M19a: unlocked rares join the pool as `stamp:` unlocks, like heart Stamps.
-      rank: MAX_RANK, rankTest: false, look: lookOf(s, s.run?.courier), unlocks: [...unlocksOf(s), ...s.meta.stampsUnlocked.map((id) => `stamp:${id}`)], hearts: heartsOf(s),
+      // M19a: unlocked rares join the pool as `stamp:` unlocks.
+      rank: MAX_RANK, rankTest: false, look: lookOf(s, s.run?.courier), unlocks: unlocksOf(s),
       gear: [...(s.run?.gear ?? [])], pets: [], questsDone: [],
       round: { courier: s.run?.courier ?? 'ronja', stamps: [...(s.run?.stamps ?? [])], skills: [...(s.run?.skills ?? [])], snacks: [...(s.run?.snacks ?? [])] },
     }
     : {
       // F2: free play keeps a persistent book; Stamps that stories unlocked join the pool like a round's.
-      rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: [...unlocksOf(s), ...s.meta.stampsUnlocked.map((id) => `stamp:${id}`)], hearts: heartsOf(s), gear: [...s.gear], pets: petsOf(s),
+      rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), gear: [...s.gear], pets: petsOf(s),
       questsDone: [...s.quests.done],
       free: { couriers: [...s.free.couriers], stamps: [...s.free.stamps], equipped: [...s.free.equipped], slots: FREE.slots, snacks: [...s.home.snacks] },
     });
@@ -147,9 +149,8 @@ async function boot() {
       ...(introOn ? { intro: introDay(n) } : {}),
       rankTests: profiles.filter((p) => p.profile.rankTest).map((p) => p.id),
       ...festivalOpts(n, Math.max(1, ...profiles.map((p) => p.profile.rank))),
-      // The best courier in the room opens the districts; anyone's heart shortcuts are open for everyone.
+      // The best courier in the room opens the districts.
       teamRank: Math.max(1, ...profiles.map((p) => p.profile.rank)),
-      shortcuts: profiles.flatMap((p) => shortcutsOf(p.profile.unlocks ?? [])),
       // Everyone brings the pets they chose (M13), as many as their rank and harness allow.
       pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petCap(p.profile.rank, p.profile.gear ?? [], p.profile.free?.couriers))
         .map((kind) => ({ owner: p.id, kind }))),
@@ -440,7 +441,7 @@ async function boot() {
       /** The hand-off (M16): camera punch-ins so far and the music playing. */
       handoff: () => ({ punches: renderer.follow.punches, music: music.situation, swell: music.swelling }),
       /** The local courier's quest marks and spots (M14). */
-      quests: () => { const v = questView(session.view(1).state, session.localId, { hearts: heartsOf(save), done: save.quests.done }); return { marks: Object.fromEntries(v.marks), spots: v.spots }; },
+      quests: () => { const v = questView(session.view(1).state, session.localId, { done: save.quests.done }); return { marks: Object.fromEntries(v.marks), spots: v.spots }; },
       teleport: (x: number, y: number, z: number, id = 0) => { if (host) teleportPlayer(host.world, id, { x, y, z }); },
       /** M22: where a townsperson's letterbox is (Ronja's post slot). */
       letterbox: (npcId: string) => letterboxOf(baseLevel, npcId),
@@ -691,7 +692,7 @@ async function boot() {
     r.stamps = [...me.stamps];
     r.snacks = [...me.snacks]; // Snacks eaten today are gone
     const card = r.day >= ROUND.days ? r.festival : r.card;
-    const sm = settleDay(r, dayOutcome(w, 0), me.perks);
+    const sm = settleDay(r, dayOutcome(w, 0));
     const rec = applyRoundDay(save, w, { courier: r.courier, card, day: sm.day });
     save = rec.save;
     if (!r.ended) { openShop(r, save.meta.stampsUnlocked); save = recordEventSeen(save, r); }
@@ -699,7 +700,7 @@ async function boot() {
     const mine = w.deliveries.filter((d) => d.playerId === 0);
     let snapshot: string | undefined;
     try { snapshot = renderer.snapshot(); } catch { /* a postcard without a picture */ }
-    const results = showRoundResults(sm, r, { deliveries: mine.length, stars: mine.reduce((a, d) => a + d.stars, 0), hearts: rec.hearts, finds: bottleStories(w), ...(snapshot ? { snapshot } : {}) }, () => {
+    const results = showRoundResults(sm, r, { deliveries: mine.length, stars: mine.reduce((a, d) => a + d.stars, 0), stories: rec.stories, finds: bottleStories(w), ...(snapshot ? { snapshot } : {}) }, () => {
       results.close();
       if (!r.ended) { shopScreen(); return; }
       const done = finishRound({ ...save, run: r }, r);
@@ -768,7 +769,7 @@ async function boot() {
     while (seen < ev.length) onEvent(ev[seen++]!, state);
 
     if (questFrame++ % 10 === 0) {
-      const qv = questView(state, session.localId, { hearts: fixed ? {} : heartsOf(save), done: save.quests.done });
+      const qv = questView(state, session.localId, { done: save.quests.done });
       renderer.setQuests(qv);
       hud.marks = qv.marks;
       questMarks = qv;
@@ -792,8 +793,10 @@ async function boot() {
         const reach = sniffer ? 28 : 14;
         if (state.plan.finds.some((f) => !taken.has(f.id) && Math.hypot(me.pos.x - f.pos[0], me.pos.z - f.pos[2]) < reach)) {
           shinyAt = performance.now();
-          if (sniffer) hud.toast(`🐾 Your ${getPetDef(sniffer.kind).name.toLowerCase()} sniffs something shiny nearby`, 2600, 'low', 'shiny');
-          else hud.toast('✨ Something shiny is lying close by', 2600, 'low', 'shiny');
+          // A whisper, not a note (M30): it came up beside the day's mail banner, two notes at once; the glint, its
+          // arrow and the chime already point the way.
+          if (sniffer) hud.whisper(`🐾 Your ${getPetDef(sniffer.kind).name.toLowerCase()} sniffs something shiny nearby`, 2600);
+          else hud.whisper('✨ Something shiny close by', 2600);
         }
       }
     }
