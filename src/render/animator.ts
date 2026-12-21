@@ -93,7 +93,14 @@ export class Animator {
       armL = -0.6; armR = -0.6; spreadL = spreadR = 0.55;
       if (this.style === 'kai') { armL = -2.6; armR = -2.6; spreadL = spreadR = 0.25; } // reaching for a catch
       if (this.style === 'bruno') { armL = -0.2; armR = -0.2; spreadL = spreadR = 0.9; r.footL.position.y = 0.18; r.footR.position.y = 0.18; }
-    } else if (mode === 'dashing') {
+    } else if (mode === 'mantling') {
+      // M31 Mantle: arms up on the ledge, one knee coming up, leaning in.
+      const k = 0.5 + 0.5 * Math.sin(this.clock * 9);
+      r.root.position.y = 0; r.root.rotation.x = 0.35;
+      r.footL.position.y = 0.15 + 0.25 * k; r.footR.position.y = 0.1;
+      r.footL.position.z = 0.15 * k; r.footR.position.z = -0.1;
+      armL = -2.8; armR = -2.8; spreadL = spreadR = 0.2;
+        } else if (mode === 'dashing') {
       // Gale dash: lean into the wind, arms swept back.
       r.root.position.y = 0.05; r.root.rotation.x = this.style === 'siri' ? 0.75 : 0.45;
       r.footL.position.y = 0.3; r.footR.position.y = 0.18;

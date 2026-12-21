@@ -13,7 +13,17 @@ export interface PlayerBody {
   move(desired: Vec3): { movement: Vec3; grounded: boolean };
   teleport(p: Vec3): void;
   remove(): void;
+  /**
+   * M31 Mantle: the top of a ledge just ahead of the capsule centred at `pos`, along (dirX, dirZ) (a unit vector),
+   * if it lies MANTLE.min–MANTLE.max above the feet and the capsule fits standing on it; otherwise null.
+   */
+  ledge(pos: Vec3, dirX: number, dirZ: number): number | null;
+  /** M31: the height of the ground straight below the capsule centred at `pos` (within 4 m), or null. */
+  floor(pos: Vec3): number | null;
 }
+
+/** M31 Mantle: ledge heights above the feet (below `min` the controller's autostep climbs), and how far ahead to look. */
+export const MANTLE = { min: 0.35, max: 1.3, reach: 0.7 } as const;
 
 export interface PhysicsWorld {
   step(dt: number): void;
@@ -89,6 +99,30 @@ export function createPhysics(level: Level): PhysicsWorld {
         teleport(p) {
           body.setTranslation(p, true);
           body.setNextKinematicTranslation(p);
+        },
+        floor(pos) {
+          const feet = pos.y - CAPSULE_CENTER_Y;
+          const hit = world.castRay(new RAPIER.Ray({ x: pos.x, y: feet + 0.05, z: pos.z }, { x: 0, y: -1, z: 0 }), 4, true, undefined, undefined, collider);
+          return hit ? feet + 0.05 - hit.timeOfImpact : null;
+        },
+        ledge(pos, dirX, dirZ) {
+          const feet = pos.y - CAPSULE_CENTER_Y;
+          const x = pos.x + dirX * MANTLE.reach, z = pos.z + dirZ * MANTLE.reach;
+          // Straight down from just above the highest ledge we'd climb.
+          const top0 = feet + MANTLE.max + 0.05;
+          const hit = world.castRay(new RAPIER.Ray({ x, y: top0, z }, { x: 0, y: -1, z: 0 }), MANTLE.max - MANTLE.min + 0.1, true, undefined, undefined, collider);
+          if (!hit) return null;
+          const top = top0 - hit.timeOfImpact;
+          const rise = top - feet;
+          if (rise < MANTLE.min || rise > MANTLE.max) return null;
+          // The ray started inside something taller (a wall): not a ledge.
+          if (hit.timeOfImpact < 1e-3) return null;
+          // Room to stand on it, and no ceiling in the way of the climb.
+          const stand = new RAPIER.Capsule(CAPSULE_HALF_HEIGHT, CAPSULE_RADIUS * 0.9);
+          const rot = { x: 0, y: 0, z: 0, w: 1 };
+          if (world.intersectionWithShape({ x, y: top + CAPSULE_CENTER_Y + 0.05, z }, rot, stand, undefined, undefined, collider)) return null;
+          if (world.intersectionWithShape({ x: pos.x, y: top + CAPSULE_CENTER_Y + 0.05, z: pos.z }, rot, stand, undefined, undefined, collider)) return null;
+          return top;
         },
       };
     },

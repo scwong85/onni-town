@@ -67,7 +67,7 @@ describe('play test: solid town', () => {
     expect(p.x - aino[0]).toBeGreaterThan(0.7);
   });
 
-  it('lamp posts, benches and trees block the way', async () => {
+  it('lamp posts, benches and trees block the way (M31: a bench is climbed, not walked through)', async () => {
     const w = await createWorld(5, 1, { plan: planDay({ seed: 5, players: 1 }) });
     const props = town.props as { type: string; pos: number[] }[];
     for (const type of ['lamp', 'bench', 'tree_pine']) {
@@ -80,10 +80,11 @@ describe('play test: solid town', () => {
         tickAs(w, 0); tickAs(w, 0);
         const start = { ...w.state.players[0]!.pos };
         if (flat(start, { x: it.pos[0]! + dx, z: it.pos[2]! + dz }) > 0.2) continue; // started somewhere blocked
-        walk(w, 0, -Math.sign(dx), -Math.sign(dz), 90);
+        let climbed = false;
+        for (let i = 0; i < 90; i++) { walk(w, 0, -Math.sign(dx), -Math.sign(dz), 1); climbed ||= w.state.players[0]!.mode === 'mantling'; }
         const end = w.state.players[0]!.pos;
         const past = dx ? Math.sign(dx) * (end.x - it.pos[0]!) : Math.sign(dz) * (end.z - it.pos[2]!);
-        if (past > 0.2) { blocked = true; break; }
+        if (past > 0.2 || climbed) { blocked = true; break; }
       }
       expect(blocked, type).toBe(true);
     }

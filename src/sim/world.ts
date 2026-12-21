@@ -1250,6 +1250,10 @@ const inReach = (at: Vec3 | undefined, pos: Vec3, reach = DUMBWAITER_REACH): boo
 /** M23c Bulldozer: a Ram ends "at the door" this close to the recipient. */
 const RAM_DOOR = 2.5, MOVING_DAY_DOOR = 4;
 
+/** M31: a climb onto a ledge jolts a stack like a landing at this speed (m/s). */
+export const CLIMB_JOLT = 6;
+/** What jolts a stack this tick: a landing's speed, or a climb's end (M31). */
+const jolt = (p: PlayerState): number => (p.landed > 0 ? p.landed : p.mantled ? CLIMB_JOLT : 0);
 /** Bruno's tall stack (M22): from this many parcels on top of the one in hand, it sways. */
 export const SWAY = { from: 4, turn: 3, perTurn: 0.12, perLanding: 0.08, decay: 0.5 } as const;
 /** M23d Penthouse: the stack height that earns its star. */
@@ -1401,7 +1405,7 @@ function bargeAndSway(world: World, p: PlayerState, raw: InputFrame, dt: number,
   else if (k.balance) { p.sway = Math.sign(p.sway) * Math.max(0, Math.abs(p.sway) - SWAY.decay * dt); p.swayRed = false; }
   else if (k.sway > 0 && stacked >= SWAY.from) {
     const tall = stacked - SWAY.from + 1;
-    p.sway += (Math.max(0, turn - SWAY.turn) * SWAY.perTurn * dt + (p.landed > 0 ? p.landed * SWAY.perLanding : 0)) * tall * k.sway;
+    p.sway += (Math.max(0, turn - SWAY.turn) * SWAY.perTurn * dt + jolt(p) * SWAY.perLanding) * tall * k.sway;
     p.sway = Math.max(0, p.sway - SWAY.decay * dt);
     if (p.sway >= 1) { const top = topOfStack(s, p.id); if (top) slideOff(s, p, top); p.sway = 0.4; }
   } else p.sway = Math.max(0, p.sway - SWAY.decay * dt);
@@ -1417,9 +1421,9 @@ function balanceSway(world: World, p: PlayerState, raw: InputFrame, dt: number, 
   const tall = stacked - SWAY.from + 1;
   // Turning left (facing up) throws the stack out to his right (+).
   let push = Math.sign(dTurn) * Math.max(0, Math.abs(dTurn) - SWAY.turn) * SWAY.perTurn * dt;
-  if (p.landed > 0) {
+  if (jolt(p) > 0) {
     const side = mulberry32(hashSeed(s.plan.seed, 0xba1a, s.tick * 8 + p.id))() < 0.5 ? -1 : 1;
-    push += side * p.landed * SWAY.perLanding * (k.lowCentre ? 0.5 : 1);
+    push += side * jolt(p) * SWAY.perLanding * (k.lowCentre ? 0.5 : 1);
   }
   p.sway += push * tall * k.sway;
   const lean = Math.sign(p.sway);

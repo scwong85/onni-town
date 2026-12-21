@@ -1,5 +1,5 @@
 import { Button, isDown, type InputFrame } from './input';
-import type { PlayerBody } from './physics';
+import { CAPSULE_CENTER_Y, type PlayerBody } from './physics';
 import type { Look } from './content';
 import type { Vec3 } from './types';
 import { BASE_PERKS, MAX_RANK, perksFor, type Perks } from './stamps';
@@ -39,6 +39,13 @@ export const STRIDE = { minSpeed: 0.8, hardTurn: 5, leap: 1.5, dive: 18, thermal
 /** M23a Siri: the dive's pull-out burst (glide speed times `mul`, for `time` s); the power slide (`time` s, then `cooldown` s; speed times `mul`). */
 export const PULL_OUT = { mul: 1.5, time: 1 } as const;
 export const SLIDE = { time: 1, cooldown: 1.5, mul: 1.1 } as const;
+/**
+ * M31 Mantle: a climb takes `time` s (`stackTime` with a stack on the hands); on the ground the stick must push into the
+ * ledge for `hold` s first; the stick must point within `aim` (cosine) of the wall. Rise first, then the last
+ * `forward` share of the time steps onto the ledge. In the air a grab takes a ledge at most `airReach` above the
+ * ground below.
+ */
+export const CLIMB = { airReach: 2.2, time: 0.45, stackTime: 0.7, hold: 0.15, aim: 0.6, forward: 0.35 } as const;
 /** M23d Flow State: the power slide lasts this much longer, and momentum holds at least `FLOW_FLOOR` while she holds a direction. */
 export const FLOW_SLIDE = 1.5, FLOW_FLOOR = 0.5;
 
@@ -96,6 +103,8 @@ export interface MoveMods {
   slide?: boolean;
   /** M23c Bulldozer: the Ram's speed (m/s) while it lasts; he goes straight along his facing. */
   ramSpeed?: number;
+  /** M31 Mantle: seconds a climb onto a ledge takes (0: no climbing now: a two-person parcel or the cart). */
+  mantle?: number;
 }
 export const NO_MODS: MoveMods = {
   speedMul: 1, noGlide: false, jumpSpeed: MOVEMENT.jumpSpeed, tether: null,
@@ -117,7 +126,7 @@ export interface Scene {
   talk?: { convo: number; about: number; choice: number };
 }
 
-export type MoveMode = 'grounded' | 'airborne' | 'gliding' | 'sledding' | 'dashing';
+export type MoveMode = 'grounded' | 'airborne' | 'gliding' | 'sledding' | 'dashing' | 'mantling';
 
 export interface PlayerState {
   id: number;
@@ -179,6 +188,15 @@ export interface PlayerState {
   slide: number;
   slideCd: number;
   dashHeldPrev: boolean;
+  /**
+   * M31 Mantle: seconds left of a climb (0: none), its length, the ledge top (feet y) and the spot on it (x, z); how long
+   * the stick has pushed into a ledge on the ground; set for the tick a climb ends (Bruno's stack sways).
+   */
+  mantle?: number;
+  mantleLen?: number;
+  mantleTo?: { x: number; y: number; z: number };
+  mantleHold?: number;
+  mantled?: boolean;
   /** Locked Stamps this courier's save has opened (finishing rounds, stories): they can be offered. */
   unlocked: string[];
   /** Gear from the courier supply (M13): adds to Perks. */
@@ -274,7 +292,7 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
     grounded: false, coyote: 0, jumpBuffer: 0, jumpHeldPrev: false,
     buttonsPrev: 0, landed: 0, scene: null,
     throwCharge: 0, throwPrev: false, interactBuf: 0, boostHold: 0, boosting: false,
-    airJumpUsed: false, airJumpCount: 0, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false, dashCount: 0, stride: 0, leap: false, diving: false, burst: 0, slide: 0, slideCd: 0,
+    airJumpUsed: false, airJumpCount: 0, wallTime: 0, wallNx: 0, wallNz: 0, dashTime: DASH_READY, dashUsed: false, dashHeldPrev: false, dashCount: 0, mantle: 0, mantleHold: 0, stride: 0, leap: false, diving: false, burst: 0, slide: 0, slideCd: 0,
     unlocked: [], gear: [], look: {}, talkCount: {}, heard: [], sceneEnd: -1000, ride: 0, rideTo: '',
     quests: [], questsDone: [], questsToday: [], courier: '', skills: [], chainEnds: -1, chainLinks: 0, chainWindow: 0, runDistrict: '', runEnds: -1, runLen: 0, secondWind: 0, sway: 0, charge: 0, lastFacing: 0, smashedAt: -1, lastThrow: -1, lastAirMail: -1, rapid: 0, aimHold: 0, aimStart: -1, streak: 0, streakAt: -1, inZone: false, routeNext: 0, routeLen: 0, routeDistrict: '', routeMul: 1, routeDoubleNext: false, lead: 0, formation: 0, sendHeld: 0, board: false, braceAt: -1, swayRed: false, leanWarm: false, ram: 0,
     snacks: [], coffeeEnds: -1, bun: false, mapAll: false, lucky: false,
@@ -283,6 +301,8 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
 
 export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody, mods: MoveMods = NO_MODS): void {
   const M = MOVEMENT;
+  p.mantled = false;
+  if ((p.mantle ?? 0) > 0 && p.mantleTo) { climb(p, input, dt, body); return; }
   let dx = input.moveX, dz = input.moveZ;
   const len = Math.hypot(dx, dz);
   if (len > 1) { dx /= len; dz /= len; }
@@ -443,6 +463,27 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     p.wallTime = AIR.wallWindow;
     p.wallNx = -desired.x / want; p.wallNz = -desired.z / want;
   }
+  // Mantle (M31): pushing into a ledge (a moment on the ground; at once in the air, falling or near the top of a
+  // jump) climbs onto it, with fragile mail too. Not while dashing, gliding upward in a gust or diving.
+  const blocked = hasInput && want > 1e-3 && got < want * 0.4 && !dashing && !p.diving && (mods.mantle ?? CLIMB.time) > 0;
+  const into = blocked ? (dx * desired.x + dz * desired.z) / (want * Math.hypot(dx, dz)) : 0;
+  if (blocked && into >= CLIMB.aim) p.mantleHold = (p.mantleHold ?? 0) + dt; else p.mantleHold = 0;
+  if (blocked && into >= CLIMB.aim && (p.grounded ? (p.mantleHold ?? 0) >= CLIMB.hold : p.vel.y <= 2)) {
+    const len = Math.hypot(dx, dz);
+    const top = body.ledge(p.pos, dx / len, dz / len);
+    // In the air, only a ledge a single jump nearly reaches from the ground below (so cliffs stay a double jump's).
+    const ground = top !== null && !p.grounded ? body.floor(p.pos) : null;
+    if (top !== null && (p.grounded || (ground !== null && top - ground <= CLIMB.airReach))) {
+      const t = mods.mantle ?? CLIMB.time;
+      p.mantle = t; p.mantleLen = t; p.mantleHold = 0;
+      p.mantleTo = { x: p.pos.x + (dx / len) * 0.75, y: top, z: p.pos.z + (dz / len) * 0.75 };
+      p.facing = Math.atan2(dx, dz);
+      p.vel.x = 0; p.vel.y = 0; p.vel.z = 0;
+      p.wallTime = 0; p.landed = 0;
+      p.mode = 'mantling';
+      return;
+    }
+  }
   p.vel.x = res.movement.x / dt;
   p.vel.z = res.movement.z / dt;
   if (p.grounded) { p.airJumpUsed = false; p.airJumpCount = 0; if (!dashing) { p.dashUsed = false; p.dashCount = 0; } p.leap = false; p.diving = false; }
@@ -465,4 +506,38 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   } else p.stride = 0;
 
   p.mode = dashing ? 'dashing' : p.grounded ? (sledding || sliding ? 'sledding' : 'grounded') : gliding ? 'gliding' : 'airborne';
+}
+
+/**
+ * M31 Mantle: one tick of a climb. The courier rises until the feet clear the ledge, then steps onto it; no gravity,
+ * no landing (fragile mail is never cracked by it). Buttons pressed during the climb still update their edges.
+ */
+function climb(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody): void {
+  const to = p.mantleTo!;
+  const len = p.mantleLen ?? CLIMB.time;
+  const left = p.mantle ?? 0;
+  p.jumpHeldPrev = isDown(input, Button.JUMP);
+  p.dashHeldPrev = isDown(input, Button.DASH);
+  p.mode = 'mantling';
+  p.landed = 0;
+  const feet = p.pos.y - CAPSULE_CENTER_Y;
+  const riseTime = Math.max(dt, left - len * CLIMB.forward);
+  let mx = 0, my = 0, mz = 0;
+  if (feet < to.y + 0.02 && left > len * CLIMB.forward) my = Math.max(0, (to.y + 0.05 - feet) * Math.min(1, dt / riseTime));
+  else {
+    const dx = to.x - p.pos.x, dz = to.z - p.pos.z, d = Math.hypot(dx, dz);
+    const step = Math.min(d, (d / Math.max(dt, left)) * dt);
+    if (d > 1e-4) { mx = (dx / d) * step; mz = (dz / d) * step; }
+    if (feet < to.y + 0.02) my = to.y + 0.05 - feet;
+  }
+  const res = body.move({ x: mx, y: my, z: mz });
+  p.pos.x += res.movement.x; p.pos.y += res.movement.y; p.pos.z += res.movement.z;
+  p.vel.x = 0; p.vel.y = 0; p.vel.z = 0;
+  p.mantle = Math.max(0, left - dt);
+  if (p.mantle <= 0) {
+    p.mantle = 0; delete p.mantleTo; p.mantled = true;
+    p.grounded = true; p.coyote = MOVEMENT.coyote;
+    p.airJumpUsed = false; p.airJumpCount = 0; p.dashUsed = false; p.dashCount = 0;
+    p.mode = 'grounded';
+  }
 }
