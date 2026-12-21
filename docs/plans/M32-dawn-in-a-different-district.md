@@ -90,18 +90,18 @@ Decouple place from card (proposal, needs your OK):
 
 Each district lists its **ring**: itself plus the districts you can walk to. Adjacent by geometry:
 
-| Start | Ring (proposal) |
+| Start | Ring (as built) |
 |---|---|
 | Harbour | Harbour, Old Town, Island* |
-| Old Town | Old Town, Harbour, Hill, cliffs, Fog Point (coast road) |
-| Hill | Hill, Old Town, Chinatown (the gate road) |
-| Cliffs | cliffs, Old Town, Harbour |
-| Island* | Island, Harbour, Skerries (ferry) |
-| Fog Point | Fog Point, Old Town |
-| Skerries | Skerries, Island |
+| Old Town | Old Town, Harbour, Hill, cliffs* |
+| Hill | Hill, Old Town, Chinatown |
+| Cliffs* | cliffs, Old Town, Harbour |
+| Island* | Island, Harbour |
+| Fog Point | Fog Point only (the bus is the way out, so Old Town is not "on foot") |
+| Skerries | Skerries only (likewise the ferry) |
 | Chinatown | Chinatown, Hill |
 
-(* only when the courier can reach it.)
+(* only when the courier can reach it. First draft had Fog Point ring with Old Town and the Skerries ring with the Island, and the Island ring with the Skerries; bot days there were slow (bus legs on every parcel), so a ring now holds only what is on foot.)
 
 In `planDay`:
 
