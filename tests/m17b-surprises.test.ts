@@ -547,5 +547,5 @@ describe('M25 A14: grumpy mail', () => {
     expect(old.rescue).toBe(1);
     expect(calm.rescue).toBe(0);
     expect(old.tip).toBeLessThan(calm.tip);
-  });
+  }, 30_000); // three day worlds, over four minutes of sim time: past the 5 s default on a slow CI runner
 });
