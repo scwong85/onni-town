@@ -101,10 +101,10 @@ export const ROUND = {
 // (`pace`: a multiplier on the gap between arrivals).
 // M30: targets are star goals (each delivery's 1–3 ★ plus bonus ★); the Festival's own target is in daycards.json.
 export const DAY_CURVE: readonly { target: number; mailTarget: number; dawn: number; tierWeights: RoundDay['tierWeights']; dueShare: number; pace: number }[] = [
-  { target: 12, mailTarget: 5, dawn: 5, tierWeights: [0, 6, 2, 0, 0], dueShare: 0.1, pace: 0.5 },
-  { target: 24, mailTarget: 5, dawn: 4, tierWeights: [0, 4, 4, 1, 0], dueShare: 0.2, pace: 0.6 },
-  { target: 27, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 4, 3, 0], dueShare: 0.25, pace: 0.7 },
-  { target: 30, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 3, 3, 1], dueShare: 0.3, pace: 0.8 },
+  { target: 16, mailTarget: 5, dawn: 5, tierWeights: [0, 6, 2, 0, 0], dueShare: 0.1, pace: 0.5 },
+  { target: 32, mailTarget: 5, dawn: 4, tierWeights: [0, 4, 4, 1, 0], dueShare: 0.2, pace: 0.6 },
+  { target: 36, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 4, 3, 0], dueShare: 0.25, pace: 0.7 },
+  { target: 40, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 3, 3, 1], dueShare: 0.3, pace: 0.8 },
   { target: 40, mailTarget: 5, dawn: 4, tierWeights: [0, 1, 2, 3, 2], dueShare: 0.35, pace: 0.8 },
 ];
 

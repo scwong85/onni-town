@@ -1,6 +1,6 @@
 # M30: rounds count stars; no friendship, no Goodwill
 
-Status: **agreed 2026-12-20; M30 in progress.** Review answers are in section 10.
+Status: **agreed 2026-12-20; steps 1–5 done 2026-12-21** (goals tuned by the bots to 16, 32, 36, 40; Festival targets 38–60; see `CHANGELOG.md`). Review answers are in section 10.
 
 ## 1. Decisions (designer, 2026-12-20)
 
