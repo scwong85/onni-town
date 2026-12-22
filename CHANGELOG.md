@@ -14,6 +14,7 @@ Plan: `docs/plans/M33-M35-district-growth.md`.
 - A Fog Point loop (paved lanes round the net sheds) and the Skerries' two boardwalks (already a loop) carry the new people there. **Left out:** no second Skerries ferry stop, no new Blender meshes, and no new happening kinds (the Island's extra bottle beach is the only new "place"): see the plan.
 - Tools: `tools/layout.py` places the houses (fixed numbers, no rng, so no existing layout moved) and checks footprints, homes, haunts and walks; `SNAP_HAUNTS=1` nudges a blocked haunt to the nearest clear spot.
 - Tests: `tests/m33-growth.test.ts`; counts in the R2, R3, M15 and M7 tests; several tests that picked a seed's first parcel now pin a plain one or a seed that suits them, since the day's mail shifts whenever the parcel pool grows (the same fixture fixes as always).
+- **Measured:** 867 unit tests and 96 e2e pass; the typical-player bot (6 rounds per courier, routes restored) wins 17% (23% before, within the noise of 30 rounds; the Festival day is the hard one); mail per day is unchanged, only spread over more senders.
 - *Next:* new Blender kit pieces (a pagoda, a boat shed, a chalet), a second Skerries stop, and happenings of each district's own.
 
 ## 2026-12-21 — M32: Dawn in a different district
