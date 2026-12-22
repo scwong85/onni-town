@@ -30,6 +30,7 @@ const PADS: Pad[] = [
   { label: 'Sled', bit: Button.SLED, id: 'sled', hold: true },
   { label: 'Dash', bit: Button.DASH, id: 'dash' },
   { label: icon('paw'), bit: Button.SEND, id: 'send' },
+  { label: 'Hook', bit: Button.HOOK, id: 'hook' },
 ];
 
 const STICK_RADIUS = 56;
@@ -96,9 +97,10 @@ export class TouchControls {
   }
 
   /** Show only the buttons that do something for this courier right now (a Trainee has no sled). */
-  setAbilities(a: { sled: boolean; dash: boolean; send?: boolean; sendIcon?: 'paw' | 'express' | 'route' | 'herd' | 'board' | 'brace' | 'ram' }): void {
+  setAbilities(a: { sled: boolean; dash: boolean; hook?: boolean; send?: boolean; sendIcon?: 'paw' | 'express' | 'route' | 'herd' | 'board' | 'brace' | 'ram' }): void {
     this.padEls.get('sled')!.style.display = a.sled ? '' : 'none';
     this.padEls.get('dash')!.style.display = a.dash ? '' : 'none';
+    this.padEls.get('hook')!.style.display = a.hook ? '' : 'none';
     const send = this.padEls.get('send')!;
     send.style.display = a.send ? '' : 'none';
     // M23b: Send is Wilma's pets, Rush's Express ticket, or Postbag's Route; M23c: Shepherd's formation (a long press: the lead).

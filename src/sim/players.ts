@@ -1,4 +1,5 @@
 import { Button, isDown, type InputFrame } from './input';
+import { findHook, hookScore, HOOK, HOOKS } from './hook';
 import { CAPSULE_CENTER_Y, type PlayerBody } from './physics';
 import type { Look } from './content';
 import type { Vec3 } from './types';
@@ -81,6 +82,13 @@ export interface MoveMods {
   airJumps: number;
   dashMul: number;
   tailspin: boolean;
+  /**
+   * M37 Mail Hook: its reach and how much of the pull's speed is kept (absent: no Hook, or hands too full to fly);
+   * the loose parcel it would pull in instead, and (Hook and Line) the recipient it would hand mail to.
+   */
+  hook?: { reach: number; keep: number };
+  hookLoose?: { reach: number; list: readonly { uid: number; x: number; y: number; z: number }[] };
+  hookGive?: { id: string; x: number; y: number; z: number; reach: number };
   /** M22 Siri: seconds momentum takes to fill (0: no momentum), its top (1: full), walk bonus per full; Long Jump; Hurdler. */
   strideFill: number;
   strideMax: number;
@@ -126,7 +134,7 @@ export interface Scene {
   talk?: { convo: number; about: number; choice: number };
 }
 
-export type MoveMode = 'grounded' | 'airborne' | 'gliding' | 'sledding' | 'dashing' | 'mantling';
+export type MoveMode = 'grounded' | 'airborne' | 'gliding' | 'sledding' | 'dashing' | 'mantling' | 'hooking';
 
 export interface PlayerState {
   id: number;
@@ -197,6 +205,14 @@ export interface PlayerState {
   mantleTo?: { x: number; y: number; z: number };
   mantleHold?: number;
   mantled?: boolean;
+  /** M37: seconds left of a pull (negative: cooling after one), where to, the roof it ends on, the last hook caught (until landing). */
+  hookT?: number;
+  hookTo?: Vec3;
+  hookLast?: number;
+  hookHeldPrev?: boolean;
+  /** M37: this tick the line caught a parcel (its uid) or reached a recipient (their id). */
+  hooked?: number;
+  hookGave?: string;
   /** Locked Stamps this courier's save has opened (finishing rounds, stories): they can be offered. */
   unlocked: string[];
   /** Gear from the courier supply (M13): adds to Perks. */
@@ -302,7 +318,13 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
 export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody, mods: MoveMods = NO_MODS): void {
   const M = MOVEMENT;
   p.mantled = false;
+  delete p.hooked; delete p.hookGave;
+  const hookPressed = isDown(input, Button.HOOK) && !p.hookHeldPrev;
+  p.hookHeldPrev = isDown(input, Button.HOOK);
+  if ((p.hookT ?? 0) < 0) p.hookT = Math.min(0, p.hookT! + dt);
   if ((p.mantle ?? 0) > 0 && p.mantleTo) { climb(p, input, dt, body); return; }
+  if ((p.hookT ?? 0) > 0 && p.hookTo) { pull(p, input, dt, body, mods.hook?.keep ?? HOOK.keep); return; }
+  if (hookPressed && (p.hookT ?? 0) === 0 && cast(p, input, body, mods)) { pull(p, input, dt, body, mods.hook!.keep); return; }
   let dx = input.moveX, dz = input.moveZ;
   const len = Math.hypot(dx, dz);
   if (len > 1) { dx /= len; dz /= len; }
@@ -486,6 +508,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   }
   p.vel.x = res.movement.x / dt;
   p.vel.z = res.movement.z / dt;
+  if (p.grounded) p.hookLast = -1;
   if (p.grounded) { p.airJumpUsed = false; p.airJumpCount = 0; if (!dashing) { p.dashUsed = false; p.dashCount = 0; } p.leap = false; p.diving = false; }
   // Momentum (M22 Siri): fills while running on; a stop, a hard turn or a bump (not with Hurdler) empties it.
   if ((mods.strideFill ?? 0) > 0) {
@@ -506,6 +529,71 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   } else p.stride = 0;
 
   p.mode = dashing ? 'dashing' : p.grounded ? (sledding || sliding ? 'sledding' : 'grounded') : gliding ? 'gliding' : 'airborne';
+}
+
+/**
+ * M37: cast the line, along the stick or the way the courier faces. A recipient (Hook and Line) or a loose parcel in
+ * aim takes it first; otherwise the best fixed hook, and the pull starts (true).
+ */
+function cast(p: PlayerState, input: InputFrame, body: PlayerBody, mods: MoveMods): boolean {
+  const len = Math.hypot(input.moveX, input.moveZ);
+  const dx = len > 0.1 ? input.moveX / len : Math.sin(p.facing), dz = len > 0.1 ? input.moveZ / len : Math.cos(p.facing);
+  const caught = (t: { x: number; y: number; z: number; reach: number }) => hookScore(p.pos, t, dx, dz, t.reach) !== null && body.clear(p.pos, { x: t.x, y: t.y, z: t.z });
+  // A target at arm's length is under the line's shortest throw; lift it to chest height so feet and walls don't hide it.
+  if (mods.hookGive && caught(mods.hookGive)) { p.hookGave = mods.hookGive.id; p.hookT = -HOOK.cooldown; return false; }
+  if (mods.hookLoose) {
+    const { reach, list } = mods.hookLoose;
+    const best = list.map((t) => ({ t, score: hookScore(p.pos, t, dx, dz, reach) }))
+      .filter((c): c is { t: (typeof list)[number]; score: number } => c.score !== null && body.clear(p.pos, c.t))
+      .sort((a, b) => a.score - b.score)[0];
+    if (best) { p.hooked = best.t.uid; p.hookT = -HOOK.cooldown; return false; }
+  }
+  if (!mods.hook) return false;
+  const i = findHook(p.pos, dx, dz, mods.hook.reach, p.hookLast ?? -1, (a, b) => body.clear(a, b));
+  if (i < 0) return false;
+  const h = HOOKS[i]!;
+  // Roof hooks bring the feet above the eave.
+  p.hookTo = { x: h.pos[0], y: h.pos[1] + (h.over ? 0.5 : 0), z: h.pos[2] };
+  p.hookT = HOOK.time;
+  p.hookLast = i;
+  p.facing = Math.atan2(h.pos[0] - p.pos.x, h.pos[2] - p.pos.z);
+  p.dashTime = DASH_READY; p.slide = 0; p.diving = false; p.leap = false; p.wallTime = 0;
+  // Catching a hook gives back the second jump and the dash.
+  p.airJumpUsed = false; p.airJumpCount = 0; p.dashUsed = false; p.dashCount = 0;
+  return true;
+}
+
+/** M37: one tick of being pulled along the line. A jump lets go early; arriving at a roof hook tips the courier onto it. */
+function pull(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody, keep: number): void {
+  const to = p.hookTo!;
+  const jump = isDown(input, Button.JUMP);
+  const letGo = jump && !p.jumpHeldPrev;
+  p.jumpHeldPrev = jump;
+  p.dashHeldPrev = isDown(input, Button.DASH);
+  const x = to.x - p.pos.x, y = to.y - p.pos.y, z = to.z - p.pos.z;
+  const dist = Math.hypot(x, y, z) || 1e-6;
+  const step = Math.min(HOOK.speed * dt, dist);
+  const res = body.move({ x: (x / dist) * step, y: (y / dist) * step, z: (z / dist) * step });
+  p.pos.x += res.movement.x; p.pos.y += res.movement.y; p.pos.z += res.movement.z;
+  p.hookT = (p.hookT ?? 0) - dt;
+  p.grounded = false; p.landed = 0; p.coyote = 0; p.jumpBuffer = 0;
+  p.mode = 'hooking';
+  const arrived = dist <= step + 0.2;
+  const blocked = Math.hypot(res.movement.x, res.movement.y, res.movement.z) < step * 0.2;
+  if (!arrived && !blocked && !letGo && p.hookT > 0) {
+    p.vel.x = (x / dist) * HOOK.speed; p.vel.y = (y / dist) * HOOK.speed; p.vel.z = (z / dist) * HOOK.speed;
+    return;
+  }
+  const over = HOOKS[p.hookLast ?? -1]?.over;
+  if (arrived && over) { p.vel.x = over[0] * 5; p.vel.z = over[1] * 5; p.vel.y = HOOK.pop; }
+  else {
+    const speed = blocked ? 0 : HOOK.speed * keep;
+    p.vel.x = (x / dist) * speed; p.vel.z = (z / dist) * speed;
+    p.vel.y = Math.max((y / dist) * speed, HOOK.pop * (arrived || letGo ? 1 : 0.7));
+  }
+  p.hookT = -HOOK.cooldown;
+  delete p.hookTo;
+  p.mode = 'airborne';
 }
 
 /**

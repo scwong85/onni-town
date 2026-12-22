@@ -1445,6 +1445,26 @@
       "role": "utility"
     },
     {
+      "id": "skill_hook",
+      "name": "Mail Hook",
+      "blurb": "V / right click: a line to roofs and lamps that pulls you up, or reels in a loose parcel.",
+      "rarity": "common",
+      "tags": [],
+      "scope": "personal",
+      "effects": [
+        {
+          "stat": "canHook",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "skill": true,
+      "art": {
+        "glyph": "skill_dash"
+      },
+      "role": "utility"
+    },
+    {
       "id": "skill_dash",
       "name": "Gale Dash",
       "blurb": "C / RB: a burst of speed, and ride wind gusts.",
@@ -1522,6 +1542,11 @@
           "stat": "catchReach",
           "op": "mul",
           "value": 1.3
+        },
+        {
+          "stat": "hookAir",
+          "op": "flag",
+          "value": 1
         }
       ],
       "courier": "kai",
@@ -1622,6 +1647,16 @@
           "stat": "canGlide",
           "op": "flag",
           "value": 0
+        },
+        {
+          "stat": "hookReach",
+          "op": "mul",
+          "value": 0.65
+        },
+        {
+          "stat": "hookPull",
+          "op": "mul",
+          "value": 1.4
         }
       ],
       "courier": "bruno",
@@ -1682,6 +1717,11 @@
           "stat": "glideSpeed",
           "op": "mul",
           "value": 1.15
+        },
+        {
+          "stat": "hookKeep",
+          "op": "mul",
+          "value": 1.6
         }
       ],
       "courier": "siri",

@@ -69,7 +69,7 @@ export interface DeliveryRecord {
   /** Rank test letter: whose test it was (-1 otherwise). */
   forPlayer: number;
   /** M18: handed over from afar: thrown (Air Mail), by a pet sent off, or let go from the air (a drop-off). */
-  via?: 'throw' | 'pet' | 'drop' | 'slot' | 'pass' | 'swoop';
+  via?: 'throw' | 'pet' | 'drop' | 'slot' | 'pass' | 'swoop' | 'hook';
   /** M18: how far it was thrown, how far it fell (metres), and which pet took it. */
   distance?: number;
   pet?: PetKind;
@@ -659,6 +659,12 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (mods.noJump && p.grounded && isDown(raw, Button.JUMP) && !p.jumpHeldPrev) s.events.push({ tick: s.tick, type: 'blocked', playerId: p.id, what: 'jump' });
       if (!mods.dash && p.perks.canDash >= 1 && isDown(raw, Button.DASH) && !p.dashHeldPrev && carryLocks(s.parcels, p.id, p.perks).cold) s.events.push({ tick: s.tick, type: 'blocked', playerId: p.id, what: 'dash' });
     }
+    // M37, Hook and Line: the line carries what you hold to its recipient.
+    if (p.perks.hookLine && mods.hook) {
+      const q = heldParcel(s.parcels, p.id);
+      const at = q && q.holder2 === null && !q.cart && s.plan.parcels[q.uid] ? now.posOf(q.recipientId) : undefined;
+      if (q && at) mods.hookGive = { id: q.recipientId, x: at.x, y: at.y + 1, z: at.z, reach: mods.hook.reach };
+    }
     updatePlayer(p, locked ? emptyInput(s.tick) : stock ? { ...raw, moveX: 0, moveZ: 0, buttons: raw.buttons & ~Button.JUMP } : ramming ? ahead : raw, dt, world.bodies[i]!, mods);
     if (stock) { p.vel.x = 0; p.vel.z = 0; }
     if (ramming) {
@@ -668,6 +674,21 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     if (playing && !locked) bargeAndSway(world, p, raw, dt, charged);
     if (p.pos.y < VOID_Y) respawn(world, p);
     if (!playing) return;
+
+    // M37 Mail Hook: what the line caught this tick.
+    if (p.hooked !== undefined) {
+      const q = s.parcels.find((x) => x.uid === p.hooked);
+      if (q && !q.delivered && q.holder === null && !heldParcel(s.parcels, p.id)) {
+        q.flying = false; q.vel = { x: 0, y: 0, z: 0 }; q.holder = p.id; q.groundTime = 0; q.takenAt = s.tick;
+        claimHeist(s, p, q.uid);
+        if (p.perks.quickSort && p.chainEnds >= 0) p.chainEnds = Math.max(p.chainEnds, s.tick + Math.round(chainWindowOf(s, p) * TICK_RATE));
+        s.events.push({ tick: s.tick, type: 'pickup', playerId: p.id, parcelUid: q.uid });
+      }
+    }
+    if (p.hookGave && !p.scene) {
+      const q = heldParcel(s.parcels, p.id);
+      if (q && q.recipientId === p.hookGave) deliver(world, p, q, q.recipientId, now, 'hook');
+    }
 
     // Juggle (M23a Strongarm): empty hands take the next parcel off the juggle.
     if (p.perks.juggle && !heldParcel(s.parcels, p.id)) {

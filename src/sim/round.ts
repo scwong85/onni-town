@@ -553,7 +553,11 @@ export function shopStock(run: RunState, unlocked: readonly string[] = []): Shop
     if (legends.length && r() < LEGENDARY_CHANCE * legendaryDayScale(run.day)) items.push({ kind: 'stamp', id: legends[Math.floor(r() * legends.length)]!.id, price: priced(run, PRICES.legendary) });
   }
   const skills = skillsFor(run);
-  if (skills.length) items.push({ kind: 'skill', id: skills[Math.floor(r() * skills.length)]!, price: priced(run, PRICES.skill) });
+  // M37: the Mail Hook is on the shelf until it is bought; otherwise one of the other skills.
+  if (skills.length) {
+    const pick = skills[Math.floor(r() * skills.length)]!;
+    items.push({ kind: 'skill', id: skills.includes('skill_hook') ? 'skill_hook' : pick, price: priced(run, PRICES.skill) });
+  }
   // Bookbinding (M19a): +2 pages, one a visit, dearer each time (only with the page limit on).
   if (run.options.slots) items.push({ kind: 'binding', id: 'binding', price: bindingPrice(run) });
   // A courier with room in their pack (Wilma, M18) may be offered one they have; Adoption Day makes it cheaper.

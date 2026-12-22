@@ -18,6 +18,8 @@ export interface ViewPlayer {
   scene: Scene | null;
   boosting: boolean;
   throwCharge: number;
+  /** M37: where the Mail Hook is pulling this courier to. */
+  hookTo?: Vec3;
   /** On the post bus (M15): out of sight until they get off. */
   ride?: number;
   rank: number;

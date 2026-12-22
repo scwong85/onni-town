@@ -13,6 +13,7 @@ import { openStops, braced, HANDOVER_RADIUS, letterboxOf, stackedBy, SWAY, perks
 import { THROW } from '../sim/flight';
 import { createDressing } from './dressing';
 import { createFinds } from './finds';
+import { createHooks } from './hooks';
 import { dayFraction } from '../sim/day';
 import { TICK_RATE } from '../sim/constants';
 import { level } from '../sim/level';
@@ -202,6 +203,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const stripMat = new THREE.MeshBasicMaterial({ color: '#f2c14e', transparent: true, opacity: 0.55, depthWrite: false });
   const dressing = createDressing(scene, kit, opts.assets);
   const finds = createFinds(scene);
+  const hooks = createHooks(scene);
+  let hookReach = 0;
 
   // Every courier's pet (M13), with legs, head and tail that move (render/pets.ts).
   const petViews = new Map<number, PetView>();
@@ -525,6 +528,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     setReduceMotion(on: boolean) { reduceMotion = on; },
     /** The local courier's chain is at ×2.0: their scarf glows. */
     setChainGlow(on: boolean) { chainGlow = on; },
+    /** M37: how far the local courier's Mail Hook reaches (0: none), for the ring round the hook in aim. */
+    setHookReach(m: number) { hookReach = m; },
     get style() { return style; },
     onEvent(e: WorldEvent, state: ViewState, localId = 0) {
       if (e.type === 'delivered') {
@@ -636,6 +641,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       dressing.update(dt, time, focus);
       dressing.setBroken(state.broken ?? []);
       finds.update(state.plan?.finds, state.found, time);
+      hooks.update(state.players, positions, me, hookReach, time, follow.camera);
       // M23c Road Works: a striped speed strip where a Ram broke something.
       {
         const live = new Set<string>();

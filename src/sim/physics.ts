@@ -20,6 +20,8 @@ export interface PlayerBody {
   ledge(pos: Vec3, dirX: number, dirZ: number): number | null;
   /** M31: the height of the ground straight below the capsule centred at `pos` (within 4 m), or null. */
   floor(pos: Vec3): number | null;
+  /** M37: is there a clear line from `from` to just short of `to`? */
+  clear(from: Vec3, to: Vec3): boolean;
 }
 
 /** M31 Mantle: ledge heights above the feet (below `min` the controller's autostep climbs), and how far ahead to look. */
@@ -106,6 +108,13 @@ export function createPhysics(level: Level): PhysicsWorld {
           const feet = pos.y - CAPSULE_CENTER_Y;
           const hit = world.castRay(new RAPIER.Ray({ x: pos.x, y: feet + 0.05, z: pos.z }, { x: 0, y: -1, z: 0 }), 4, true, undefined, undefined, collider);
           return hit ? feet + 0.05 - hit.timeOfImpact : null;
+        },
+        clear(from, to) {
+          const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
+          const len = Math.hypot(d.x, d.y, d.z);
+          if (len <= 0.6) return true;
+          const ray = new RAPIER.Ray(from, { x: d.x / len, y: d.y / len, z: d.z / len });
+          return !world.castRay(ray, len - 0.6, true, undefined, undefined, collider);
         },
         ledge(pos, dirX, dirZ) {
           const feet = pos.y - CAPSULE_CENTER_Y;

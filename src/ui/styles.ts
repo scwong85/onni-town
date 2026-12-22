@@ -197,6 +197,7 @@ body.touch, body.touch canvas { touch-action:none; }
 #touch .pad-drop { right:162px; bottom:2px; width:50px; height:50px; font-size:22px; }
 #touch .pad-sled { right:84px; bottom:86px; width:52px; height:52px; font-size:13px; }
 #touch .pad-dash { right:146px; bottom:68px; width:52px; height:52px; font-size:13px; background:rgba(159,212,240,.9); }
+#touch .pad-hook { right:82px; bottom:144px; width:52px; height:52px; font-size:13px; background:rgba(244,197,120,.92); }
 #touch .pad-send { right:196px; bottom:122px; width:48px; height:48px; font-size:22px; background:rgba(147,196,125,.9); }
 body.touch #prompt { left:50%; transform:translateX(-50%); bottom:auto; top:64px; font-size:15px; max-width:70vw; text-align:center; }
 body.touch #charge { bottom:auto; top:110px; }

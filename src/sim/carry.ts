@@ -1,3 +1,4 @@
+import { HOOK } from './hook';
 import { getParcelDef } from './content';
 import { CLEAR_ENV, KITES, THIN_ICE, type Env } from './dayplan';
 
@@ -45,7 +46,7 @@ export const CARRY = {
 } as const;
 
 export interface ModPlayer { id: number; pos: Vec3; boosting: boolean }
-export interface ModParcel { defId: string; holder: number | null; holder2: number | null; delivered: boolean; cart?: boolean; bag?: boolean; pet?: boolean; petOf?: number; stack?: boolean }
+export interface ModParcel { defId: string; holder: number | null; holder2: number | null; delivered: boolean; cart?: boolean; bag?: boolean; pet?: boolean; petOf?: number; stack?: boolean; uid?: number; pos?: Vec3; flying?: boolean; withSender?: boolean }
 /** Level features that change movement. */
 export interface MoveFeatures {
   springboards: readonly (readonly number[])[]; gusts?: readonly Zone[];
@@ -162,6 +163,15 @@ export function movementMods(
     thermal: perks.thermals >= 1 && perks.canGlide >= 1 && overRoof(self.pos, feats) ? STRIDE.thermal : 0,
     soar: perks.soar >= 1 && perks.canGlide >= 1 && overRoof(self.pos, feats), pullOut: perks.pullOut >= 1, slide: perks.slide >= 1 && perks.stride >= 1,
   };
+  // M37 Mail Hook: hands full of a heavy parcel (or the cart) can't fly on a line; empty hands can reel a loose one in.
+  if (perks.canHook >= 1) {
+    if (!heavy && !cart) mods.hook = { reach: HOOK.reach * perks.hookReach, keep: HOOK.keep * perks.hookKeep };
+    if (!held) {
+      const loose = parcels.filter((q) => q.pos && !q.delivered && !q.withSender && q.holder === null && q.holder2 === null && !q.pet && !q.bag && !q.stack && !q.cart
+        && (!q.flying || perks.hookAir >= 1) && !isDuo(q.defId) && (!isHeavy(q.defId) || perks.heavyFree >= 1));
+      if (loose.length) mods.hookLoose = { reach: HOOK.parcelReach * perks.hookPull, list: loose.map((q) => ({ uid: q.uid!, x: q.pos!.x, y: q.pos!.y + 0.4, z: q.pos!.z })) };
+    }
+  }
   // Shoulder Charge (M18 Bruno): crowds part for him.
   if (seconds !== undefined && !perks.shoulder) {
     const c = crowdPush(self.pos, seconds, people, env.crowd);
