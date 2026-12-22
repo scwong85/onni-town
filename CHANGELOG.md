@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 — M36: more Stamps on the table, fewer fragile parcels
+
+- **The shop shows five Stamps, not three** (A8 Thin stock: three, not five). Fragile, cold and hot mail now take away jump and glide, the dash and the satchel, so a courier needs room to find Dry Bag, Featherfall, Ice Pack or Hot Pocket; more on the table raises the chance of them without guaranteeing one, so the parcels' challenge stays.
+- **Fragile is no longer a third of the mail.** Fourteen parcels lost the trait where it never made sense (bells, candles, jars of sea glass, a barometer, egg cartons, paper lanterns, school slates, buns and the like; the buns stay hot): 41 → 27 of 135 types, and by draw weight 28% → 15%. Heavy (23%) and hot (22%) are the next biggest.
+- Tests: the Stamp counts in `m17-rounds` and `m19-ascension`; `m22-throws` uses another seed (the day's mail shifted again).
+
 ## 2026-12-21 — M33–M35: the outlying districts grow
 
 Plan: `docs/plans/M33-M35-district-growth.md`.

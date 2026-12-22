@@ -11,7 +11,7 @@
     { "level": 5, "rule": "due", "value": 0.8, "name": "In a hurry", "blurb": "Due times 20% shorter, and more parcels are due." },
     { "level": 6, "rule": "weather", "value": 2, "name": "Fickle weather", "blurb": "Once a day the weather turns for 40 s (a warning comes 30 s ahead): hot or cold parcels drift twice as fast." },
     { "level": 7, "rule": "festivals", "value": 1, "name": "Grand Festivals", "blurb": "Lighthouse Night joins the Festivals." },
-    { "level": 8, "rule": "shopStamps", "value": 2, "name": "Thin stock", "blurb": "The shop shows 2 Stamps, not 3." },
+    { "level": 8, "rule": "shopStamps", "value": 3, "name": "Thin stock", "blurb": "The shop shows 3 Stamps, not 5." },
     { "level": 9, "rule": "hardCards", "value": 1, "name": "Rough days", "blurb": "No gentle first day; tomorrow's cards are the hard ones." },
     { "level": 10, "rule": "noDawn", "value": 1, "name": "Cold start", "blurb": "No Stamp pick at dawn. The Midwinter Ice Fair joins the Festivals." },
     { "level": 11, "rule": "bumpy", "value": 0.03, "name": "Bumpy streets", "blurb": "Running fast over the cobbles of Old Town and Fog Point shakes the fragile parcel in your hands. Walk, or wear sturdy boots." },

@@ -892,9 +892,7 @@
    "saga_florist"
   ],
   "size": "medium",
-  "traits": [
-   "fragile"
-  ],
+  "traits": [],
   "model": "",
   "weight": 3,
   "special": "festival",
@@ -1181,9 +1179,7 @@
    "aava_chapel"
   ],
   "size": "small",
-  "traits": [
-   "fragile"
-  ],
+  "traits": [],
   "model": "",
   "weight": 3,
   "requires": "ferry_line"
@@ -1209,9 +1205,7 @@
    "pia_school"
   ],
   "size": "medium",
-  "traits": [
-   "fragile"
-  ],
+  "traits": [],
   "model": "",
   "weight": 5,
   "requires": "ferry_line"
@@ -1223,9 +1217,7 @@
    "brynja_ferry"
   ],
   "size": "small",
-  "traits": [
-   "fragile"
-  ],
+  "traits": [],
   "model": "",
   "weight": 3,
   "requires": "ferry_line"
@@ -1380,9 +1372,7 @@
    "kalle_sheep"
   ],
   "size": "small",
-  "traits": [
-   "fragile"
-  ],
+  "traits": [],
   "model": "",
   "weight": 2,
   "requires": "pass_road"
@@ -1506,9 +1496,7 @@
    "bao_noodles"
   ],
   "size": "small",
-  "traits": [
-   "fragile"
-  ],
+  "traits": [],
   "model": "",
   "weight": 2,
   "requires": "pass_road"
@@ -1534,9 +1522,7 @@
    "qiu_temple"
   ],
   "size": "medium",
-  "traits": [
-   "fragile"
-  ],
+  "traits": [],
   "model": "",
   "weight": 2,
   "requires": "pass_road"
@@ -1577,8 +1563,7 @@
   ],
   "size": "medium",
   "traits": [
-   "hot",
-   "fragile"
+   "hot"
   ],
   "model": "",
   "weight": 3
@@ -1629,9 +1614,7 @@
    "ole_boats"
   ],
   "size": "small",
-  "traits": [
-   "fragile"
-  ],
+  "traits": [],
   "model": "",
   "weight": 2
  },
@@ -1642,9 +1625,7 @@
    "vilja_eggs"
   ],
   "size": "medium",
-  "traits": [
-   "fragile"
-  ],
+  "traits": [],
   "model": "",
   "weight": 3
  },
@@ -1655,9 +1636,7 @@
    "vilja_eggs"
   ],
   "size": "small",
-  "traits": [
-   "fragile"
-  ],
+  "traits": [],
   "model": "",
   "weight": 2
  },
@@ -1668,9 +1647,7 @@
    "arvo_weather"
   ],
   "size": "small",
-  "traits": [
-   "fragile"
-  ],
+  "traits": [],
   "model": "",
   "weight": 2
  },
@@ -1827,9 +1804,7 @@
    "tuva_lamps"
   ],
   "size": "medium",
-  "traits": [
-   "fragile"
-  ],
+  "traits": [],
   "model": "",
   "weight": 2,
   "requires": "ferry_line"
@@ -1856,8 +1831,7 @@
   ],
   "size": "medium",
   "traits": [
-   "hot",
-   "fragile"
+   "hot"
   ],
   "model": "",
   "weight": 2,

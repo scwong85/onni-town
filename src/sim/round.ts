@@ -544,8 +544,8 @@ export function skillsFor(run: RunState): string[] {
 export function shopStock(run: RunState, unlocked: readonly string[] = []): ShopItem[] {
   const r = rngFor(run, 0x5409, run.day, run.rerollCount);
   const k = runPerks(run);
-  // A8 (M19a): two Stamps on the table, not three.
-  const n = asc(run.ascension ?? 0, 'shopStamps', 3);
+  // M36: five Stamps on the table (it was three: with 20% of mail fragile a courier needs room to find Dry Bag, Ice Pack or Hot Pocket). A8 (M19a): a thinner table.
+  const n = asc(run.ascension ?? 0, 'shopStamps', 5);
   const items: ShopItem[] = drawStamps(r, roundPool(run.courier, unlocked, k, borrowedCouriers(run, k)), n, 1 + 0.35 * (run.day - 1), legendaryDayScale(run.day)).map((id) => ({ kind: 'stamp', id, price: stampPrice(run, id) }));
   // M19b: from A8 a legendary sometimes sits on the table (once they are open). M25: from A6 a courier's own.
   if ((run.ascension ?? 0) >= 6) {

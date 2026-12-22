@@ -21,7 +21,7 @@ const press = (w: World, bit: number) => { tickAs(w, 0, { buttons: bit }); tickA
 
 /** A round day as `courier`, everyone at their door, no surprises. */
 async function courierWorld(courier: string, day = 2): Promise<World> {
-  const run = { ...newRun(11, { slots: true }, courier), day, dawnPick: undefined };
+  const run = { ...newRun(16, { slots: true }, courier), day, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
   delete plan.schedule;
   plan.surprises = { happenings: [] };

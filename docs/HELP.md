@@ -104,7 +104,7 @@ A round is **5 days of 300 seconds** each.
 **Parcel traits** (75 parcel definitions):
 
 <!-- BEGIN:parcels -->
-135 parcel definitions. Sizes: small 81, medium 38, duo 8, large 8. Traits: fragile 41, heavy 26, hot 21, cold 16, urgent 12, secret 10, alive 8, wet 3.
+135 parcel definitions. Sizes: small 81, medium 38, duo 8, large 8. Traits: fragile 27, heavy 26, hot 21, cold 16, urgent 12, secret 10, alive 8, wet 3.
 <!-- END:parcels -->
 
 | Trait | What it means |
@@ -611,7 +611,7 @@ Ascension levels A1–A15 are *per courier*. Each is a harder rule on top of the
 | A5 | In a hurry | Due times 20% shorter, and more parcels are due. |
 | A6 | Fickle weather | Once a day the weather turns for 40 s (a warning comes 30 s ahead): hot or cold parcels drift twice as fast. |
 | A7 | Grand Festivals | Lighthouse Night joins the Festivals. |
-| A8 | Thin stock | The shop shows 2 Stamps, not 3. |
+| A8 | Thin stock | The shop shows 3 Stamps, not 5. |
 | A9 | Rough days | No gentle first day; tomorrow's cards are the hard ones. |
 | A10 | Cold start | No Stamp pick at dawn. The Midwinter Ice Fair joins the Festivals. |
 | A11 | Bumpy streets | Running fast over the cobbles of Old Town and Fog Point shakes the fragile parcel in your hands. Walk, or wear sturdy boots. |
