@@ -1,5 +1,7 @@
 # Research: what Pokémon's loop can teach Onni town (for review)
 
+> **Superseded for gameplay and milestones by `G1-gameplay-plan.md`.** Kept for the research, sources and technical detail.
+
 Status: **research and proposal, nothing built.** 2026-12-22. Asked for: "can you still improve the gameplay? Pokémon has a shallow story but such a nice gameplay loop with collecting, battle, breeding, even in single player. What can we learn with what we have?" Goes with `S0-story-mode.md`. No spoilers.
 
 ## 1. The answer
