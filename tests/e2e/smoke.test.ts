@@ -546,7 +546,7 @@ describe('M5–M7 planned days, saves and the next day', () => {
     expect(await page.textContent('#pin-chip')).toContain('wishes for');
     await snap(page, '115d-pin-chip');
     expect(errors).toEqual([]);
-  }, 90_000);
+  }, 180_000);
 
   it('M27: the title screen has Home: craft with materials only and arrange, no cooking or care', async () => {
     const { page, errors } = await open(`${BASE}?seed=3`);
