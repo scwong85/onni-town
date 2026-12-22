@@ -1460,7 +1460,7 @@
       ],
       "skill": true,
       "art": {
-        "glyph": "skill_dash"
+        "glyph": "mail_hook"
       },
       "role": "utility"
     },
@@ -5290,7 +5290,7 @@
         }
       ],
       "art": {
-        "glyph": "skill_dash"
+        "glyph": "hook_and_line"
       },
       "role": "engine"
     },
@@ -5323,7 +5323,7 @@
         }
       ],
       "art": {
-        "glyph": "dry_bag"
+        "glyph": "open_hands"
       },
       "role": "engine"
     },
@@ -5346,7 +5346,7 @@
         }
       ],
       "art": {
-        "glyph": "dry_bag"
+        "glyph": "late_shift"
       },
       "role": "engine"
     },
@@ -5374,7 +5374,7 @@
         }
       ],
       "art": {
-        "glyph": "dry_bag"
+        "glyph": "blind_post"
       },
       "role": "engine"
     },
@@ -5407,7 +5407,7 @@
         }
       ],
       "art": {
-        "glyph": "dry_bag"
+        "glyph": "last_in"
       },
       "role": "engine"
     },
@@ -5430,7 +5430,7 @@
         }
       ],
       "art": {
-        "glyph": "dry_bag"
+        "glyph": "hot_coals"
       },
       "role": "engine"
     },
@@ -5468,7 +5468,7 @@
         }
       ],
       "art": {
-        "glyph": "skill_dash"
+        "glyph": "storm_contract"
       },
       "role": "engine"
     },
@@ -5501,7 +5501,7 @@
         }
       ],
       "art": {
-        "glyph": "dry_bag"
+        "glyph": "slim_pickings"
       },
       "role": "engine"
     },
@@ -5539,7 +5539,7 @@
         }
       ],
       "art": {
-        "glyph": "skill_glide"
+        "glyph": "paper_wings"
       },
       "role": "engine"
     },
@@ -5562,7 +5562,7 @@
         }
       ],
       "art": {
-        "glyph": "dry_bag"
+        "glyph": "on_credit"
       },
       "role": "engine",
       "coinsNow": 120

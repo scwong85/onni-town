@@ -11,8 +11,7 @@ import {
   ROUND, roundDay, roundPlanOptions, settleDay, shopStock, slotsOf, daySeed, type RunState,
 } from '../src/sim/round';
 import {
-  activeSynergies, bookPages, combosIn, comboDefs, getStampDef, isLocked, nextLocked, pageCost, perksFor, rareLocks, roundPool, STAMP_LOCKS, stampDefs, synergyDefs,
-} from '../src/sim/stamps';
+  activeSynergies, bookPages, combosIn, comboDefs, getStampDef, isLocked, nextLocked, pageCost, perksFor, rareLocks, roundPool, STAMP_LOCKS, stampDefs, synergyDefs } from '../src/sim/stamps';
 import { createWorld, dialoguePause, TICK_RATE } from '../src/sim/world';
 import { tickAs } from './bots';
 
@@ -74,8 +73,10 @@ describe('M19a: ascension', () => {
     const busy = { rerollCount: 4, removeCount: 4 };
     expect(rerollPrice({ ...r2, ...busy })).toBeGreaterThan(rerollPrice({ ...r0, ...busy }));
     expect(removePrice({ ...r2, ...busy })).toBeGreaterThan(removePrice({ ...r0, ...busy }));
-    expect(shopStock({ ...at(8), day: 2 }).filter((i) => i.kind === 'stamp')).toHaveLength(3);
-    expect(shopStock({ ...at(7), day: 2 }).filter((i) => i.kind === 'stamp')).toHaveLength(5);
+    // M37: the Bargain card sits beside the ordinary draw and is not counted.
+    const drawn = (i: (typeof s0)[number]) => i.kind === 'stamp' && !getStampDef(i.id).bargain;
+    expect(shopStock({ ...at(8), day: 2 }).filter(drawn)).toHaveLength(3);
+    expect(shopStock({ ...at(7), day: 2 }).filter(drawn)).toHaveLength(5);
     expect(at(9).dawnPick).toBeDefined();
     expect(at(10).dawnPick).toBeUndefined();
     for (let seed = 1; seed < 20; seed++) {

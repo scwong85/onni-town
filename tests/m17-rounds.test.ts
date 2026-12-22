@@ -141,7 +141,9 @@ describe('M17 rounds: the shop', () => {
     run.day = 2;
     const a = shopStock(run), b = shopStock({ ...run });
     expect(a).toEqual(b);
-    expect(a.filter((i) => i.kind === 'stamp')).toHaveLength(5);
+    expect(a.filter((i) => i.kind === 'stamp' && !getStampDef(i.id).bargain)).toHaveLength(5);
+    // M37: and one Bargain beside them.
+    expect(a.filter((i) => i.kind === 'stamp' && getStampDef(i.id).bargain)).toHaveLength(1);
     for (const i of a) if (i.kind === 'stamp') expect(i.price).toBe(PRICES[getStampDef(i.id).rarity]);
     expect(a.find((i) => i.kind === 'skill')?.price).toBe(PRICES.skill);
     // Ronja glides from the start: the glide is never for sale.
