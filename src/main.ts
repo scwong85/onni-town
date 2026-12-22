@@ -36,7 +36,7 @@ import type { ViewState } from './sim/view';
 import { level as baseLevel, regionMusic } from './sim/level';
 import { createWorld, letterboxOf, perksOf, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { bottleStories, FIND_CHIME, findsLying, nearestFind } from './sim/finds';
-import { Music, chime, findChime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
+import { Music, chime, findChime, hookZip, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
 import { Hud, pressButton } from './ui/hud';
@@ -71,6 +71,7 @@ const forceWeather = WEATHERS.find((w) => w === params.get('weather')) as Weathe
 const forceEvent = ([...EVENTS, ...CARD_EVENTS] as readonly string[]).includes(params.get('event') ?? '') ? (params.get('event') as DayEvent) : undefined;
 /** M29 step 6: finds that have chimed (day seed, kind, which). */
 const chimed = new Set<string>();
+let wasOnLine = false;
 const e2e = Boolean(import.meta.env.VITE_E2E);
 /** M29 step 7: the first-days schedule (free play days 1–5); off for end-to-end runs and fixed days unless `?intro=1`. */
 const introOn = params.get('intro') === '1' || (!e2e && !fixed);
@@ -847,6 +848,11 @@ async function boot() {
       touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), hook: Boolean(k?.canHook), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
     }
     renderer.setChainGlow(hud.chainFull);
+    {
+      const onLine = state.players.find((p) => p.id === session.localId)?.mode === 'hooking';
+      if (onLine && !wasOnLine) hookZip();
+      wasOnLine = onLine;
+    }
     {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;

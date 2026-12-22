@@ -625,6 +625,8 @@ export class Hud {
     }
     const styles = p ? activeStyles(p.stamps) : [];
     if (styles.length) this.onTip?.('subclass');
+    // M37: the Hook explains itself the first day you have it.
+    if (playing && p && perksOf(state.shared, p).canHook >= 1) this.onTip?.('hook', { hook: device === 'touch' ? 'Hook' : bindingLabel('hook') || 'Hook' });
     // M22 play-test: a style turning on (or its capstone) says so once, with its cost.
     if (playing && p) {
       const keys = styles.map((a) => `${a.def.courier}:${a.def.id}:${a.rank}`);

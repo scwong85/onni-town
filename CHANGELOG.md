@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-23 — M37: the Mail Hook and Bargains
+
+- **Mail Hook** (V, right click, pad Y, or the Hook button): a line to a brass ring on a roof eave, lamp or tower pulls the courier there; aimed at a loose parcel, it brings the parcel to your hands. 96 hooks, 8 to 14 in each district (`tools/hooks.py` writes `src/data/hooks.json`). Jump lets go early. Heavy parcels and the hand cart keep your feet on the ground.
+- Couriers differ: Siri flies on further, Bruno reaches less far but reels parcels from further, Kai catches parcels in the air.
+- In rounds it is a skill, on the shop's shelf until bought; in free play it comes at rank 2. Ping moves from the pad's Y to R3.
+- **Ten Bargains:** Stamps that change a rule and cost something. The round shop always shows one; a book holds two at most. Hook and Line, Open Hands, Late Shift, Blind Post, Last In First Out, Hot Coals, Storm Contract, Slim Pickings, Paper Wings, On Credit.
+- Not yet: swinging, Ronja's left-behind line and pets riding it.
+- Protocol 33. No save change.
+
 ## 2026-12-22 — Fix: invisible wall at Jonne's house on the Island
 
 - Jonne's house on the Island was a `net_loft`, a piece that only the Fog Point kit has: the town kit could not draw it, so its collider stood there with nothing to see. It is now a drawn house (`house_a`, at the same place, with one Island spot moved a step to make room).

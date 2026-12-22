@@ -87,7 +87,8 @@
     "golden": "<b>Golden hour.</b> The sun is low: every delivery pays extra until sunset.",
     "postbag": "<b>Postbag Route.</b> You carry 2 or more parcels: press <kbd>{send}</kbd> and they are numbered 1, 2, 3… nearest recipient first (the numbers show on your delivery list). Deliver them in that order: +1 bonus star for each and +2 stars on the last. Delivering out of order cancels the Route.",
     "postbagAgain": "<b>Replan any time.</b> A Route is not fixed: after each delivery (or when new mail lands in your bag), press <kbd>{send}</kbd> again and your parcels are numbered afresh from where you stand.",
-    "dispatch": "<b>The Dispatch board.</b> Tap <kbd>{send}</kbd> (or click the 🐾 Dispatch board chip) to open it, then pick a waiting sender: your next idle pet runs there, picks up their parcel and delivers it. Hold <kbd>{send}</kbd> to send a pet with what it already carries."
+    "dispatch": "<b>The Dispatch board.</b> Tap <kbd>{send}</kbd> (or click the 🐾 Dispatch board chip) to open it, then pick a waiting sender: your next idle pet runs there, picks up their parcel and delivers it. Hold <kbd>{send}</kbd> to send a pet with what it already carries.",
+    "hook": "<b>The Mail Hook.</b> Press <kbd>{hook}</kbd> to cast a line along the way you face: to a brass ring on a roof or lamp, which pulls you there, or to a loose parcel, which comes to you. A ring lights up on the hook you would catch. Jump lets go early."
   },
   "tipTargets": {
     "parcel": "#objective",

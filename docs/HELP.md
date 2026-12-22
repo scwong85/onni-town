@@ -224,7 +224,7 @@ Hybrid set (2 Stamps of each style): **Freerunner** — Momentum tops out 20% fa
 ## 6. Stamps, synergies and combos
 
 <!-- BEGIN:counts -->
-216 Stamps (85 common, 59 uncommon, 57 rare, 15 legendary), 13 synergies (tag sets and courier sets), 36 combos, 10 subclasses.
+227 Stamps (86 common, 69 uncommon, 57 rare, 15 legendary), 13 synergies (tag sets and courier sets), 36 combos, 10 subclasses.
 <!-- END:counts -->
 
 **Rarity**: common, uncommon, rare and legendary. Legendaries show up with a chance of 1 in 15. The five general legendaries open at A5; each courier also has two personal legendaries, the first at A6 and a second at A15 (see section 9).
@@ -529,6 +529,23 @@ Any courier can take these.
 | Cloud Strider | legendary |  | Drop-offs and dives tip 50% more. | role: scaler; Sprinter style; locked: reach Ascension 15 (that courier only) |
 | Eye of the Storm | legendary |  | Glide 25% faster and fall 20% slower; tips 25% more. | Sky Courier style; locked: reach Ascension 6 (that courier only) |
 
+### Bargains (10)
+
+Each changes a rule and costs something. The round's shop always has one; a book holds two at most.
+
+| Stamp | Rarity | Tags | What it does | Notes |
+|---|---|---|---|---|
+| Blind Post | uncommon | social | +2 bonus ★ on every delivery. You give up: who a parcel is for stays hidden until you have been near them or asked anyone in town. | role: engine |
+| Hook and Line | uncommon | throw | You have the Mail Hook, and its line hands mail to the recipient from a distance. You give up: the dash and the kick-sled. | role: engine |
+| Hot Coals | uncommon | temperature | Nothing warms or cools while you keep moving. You give up: standing still, it drifts three times as fast. | role: engine |
+| Last In, First Out | uncommon | carry | Tips are doubled, and +1 bonus ★ on every delivery. You give up: only the parcel you took most recently can be delivered. | role: engine |
+| Late Shift | uncommon | social | Golden hour starts at midday and lasts until sunset. You give up: before it, deliveries tip nothing. | role: engine |
+| On Credit | uncommon | social | 120 coins the moment you sign. You give up: tips are 40% lower for the rest of the round. | role: engine |
+| Open Hands | uncommon | carry | A second parcel of any kind rides on your back, heavy ones too (not two-person mail). You give up: room for more than that one, and you walk 10% slower. | role: engine |
+| Paper Wings | uncommon | movement | Umbrella glide, falling half as fast, even with fragile mail. You give up: you cannot take heavy parcels in your hands. | role: engine |
+| Slim Pickings | uncommon | social | Tips are tripled, and +3 bonus ★ on every delivery. You give up: half as much mail. | role: engine |
+| Storm Contract | uncommon | movement | Gale Dash, gust riding and a second dash in the air. You give up: it is a gale every day. | role: engine |
+
 ### Keepsakes (10)
 
 Found, not bought. They cost no book pages.
@@ -546,7 +563,7 @@ Found, not bought. They cost no book pages.
 | Thermos Flask | rare |  | The parcel in your hands doesn't cool or warm. | role: safety |
 | Wishbone | rare |  | The first reroll in each shop is free. | role: utility |
 
-### Skill Stamps (5)
+### Skill Stamps (6)
 
 Teach a movement skill. Other Stamps may need one.
 
@@ -555,6 +572,7 @@ Teach a movement skill. Other Stamps may need one.
 | Double Jump | common |  | Jump again in the air, and kick off walls. | role: utility |
 | Gale Dash | common |  | C / RB: a burst of speed, and ride wind gusts. | role: utility |
 | Kick-sled | common |  | Hold Shift / LT to sled downhill and on snow. | role: utility |
+| Mail Hook | common |  | V / right click: a line to roofs and lamps that pulls you up, or reels in a loose parcel. | role: utility |
 | Swoop | common |  | Dash past a parcel's recipient and they take it from your hands, and you get the dash back. Needs Gale Dash. | role: utility; works with canDash |
 | Umbrella Glide | common |  | Hold Jump in the air to glide. | role: utility |
 
