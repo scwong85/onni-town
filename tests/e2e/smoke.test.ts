@@ -3526,8 +3526,9 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.waitForSelector('#objective', { state: 'visible' });
     // A tip points at the card with a pulsing outline (tips are on here with ?tutorial=1).
     // (the Stamp-pick tip may be up first: tips queue, one at a time; tapping one dismisses it)
-    for (let i = 0; i < 4 && !(await page.$('#objective.coach-target')); i++) { await page.locator('#tip:visible').click({ timeout: 1500 }).catch(() => undefined); await page.waitForTimeout(900); }
-    await page.waitForSelector('#objective.coach-target', { timeout: 5000 });
+    // (a held parcel with a trait queues its own tip first, and a slow runner shows them one at a time: allow for a few)
+    for (let i = 0; i < 8 && !(await page.$('#objective.coach-target')); i++) { await page.locator('#tip:visible').click({ timeout: 1500 }).catch(() => undefined); await page.waitForTimeout(900); }
+    await page.waitForSelector('#objective.coach-target', { timeout: 10_000 });
     const text = await page.textContent('#objective');
     expect(text).toContain('Deliver to');
     expect(text).toMatch(/\d+ m|here!/);
