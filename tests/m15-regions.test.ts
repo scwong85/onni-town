@@ -45,8 +45,8 @@ describe('M15 region data', () => {
     expect(regionAt(level.busStops.fogpoint![0], level.busStops.fogpoint![2])).toBe('fogpoint');
   });
 
-  it('six villagers live in Fog Point, and only come out once the coast road is restored', () => {
-    expect(FOG_FOLK.sort()).toEqual(['edvin_nets', 'greta_smoke', 'maja_market', 'pastor_leo', 'tilda_point', 'torsti_light']);
+  it('eight villagers live in Fog Point (six, then two more in M35), and only come out once the coast road is restored', () => {
+    expect(FOG_FOLK.sort()).toEqual(['edvin_nets', 'greta_smoke', 'ingrid_bakes', 'maja_market', 'pastor_leo', 'rolf_angler', 'tilda_point', 'torsti_light']);
     for (const id of FOG_FOLK) {
       const home = level.npcs.find((n) => n.id === id)!;
       expect(districtAt(home.pos[0], home.pos[2]), id).toBe('fogpoint');

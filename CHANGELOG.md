@@ -1,5 +1,42 @@
 # Changelog
 
+## 2026-12-22 — M36: more Stamps on the table, fewer fragile parcels
+
+- **The shop shows five Stamps, not three** (A8 Thin stock: three, not five). Fragile, cold and hot mail now take away jump and glide, the dash and the satchel, so a courier needs room to find Dry Bag, Featherfall, Ice Pack or Hot Pocket; more on the table raises the chance of them without guaranteeing one, so the parcels' challenge stays.
+- **Fragile is no longer a third of the mail.** Fourteen parcels lost the trait where it never made sense (bells, candles, jars of sea glass, a barometer, egg cartons, paper lanterns, school slates, buns and the like; the buns stay hot): 41 → 27 of 135 types, and by draw weight 28% → 15%. Heavy (23%) and hot (22%) are the next biggest.
+- Tests: the Stamp counts in `m17-rounds` and `m19-ascension`; `m22-throws` uses another seed (the day's mail shifted again).
+
+## 2026-12-21 — M33–M35: the outlying districts grow
+
+Plan: `docs/plans/M33-M35-district-growth.md`.
+- **Seventeen new people**, each with a home and hand-off slots, a look, six rating lines and three stories, a five-stop routine on its own haunts, four talks and two parcel types (each with a small model built from primitives):
+  - **Chinatown** 6 → 10: Lin (tea house), Bao (noodles), Qiu (temple), Ning (dragon drums).
+  - **Island** 2 → 6: Nella (café), Jonne (net-mender), Ole (boatbuilder), Vilja (eggs); a fifth bottle beach on the east shore.
+  - **Cliffs** 2 → 5: Arvo (weather station on the plateau), Kerttu (herbs), Henrik (rope-maker).
+  - **Hill** 4 → 6: Matti (sled run), Anneli (chalet).
+  - **Skerries** 6 → 8: Gunnar (boardwalk carpenter), Tuva (lamplighter).
+  - **Fog Point** 6 → 8: Ingrid (net-shed baker), Rolf (pier angler).
+- **Chinatown is a loop:** a second flight of stairs from the terrace down to a lamp-lit back lane, joined to the gate street, so street → terrace → back lane → street is a round trip without retracing; four terrace houses and a temple court with 0.9 m planters (a mantle shortcut); market stalls by the lift stop; the tea house has its own model in the Chinatown kit.
+- A Fog Point loop (paved lanes round the net sheds) and the Skerries' two boardwalks (already a loop) carry the new people there. **Left out:** no second Skerries ferry stop, no new Blender meshes, and no new happening kinds (the Island's extra bottle beach is the only new "place"): see the plan.
+- Tools: `tools/layout.py` places the houses (fixed numbers, no rng, so no existing layout moved) and checks footprints, homes, haunts and walks; `SNAP_HAUNTS=1` nudges a blocked haunt to the nearest clear spot.
+- Tests: `tests/m33-growth.test.ts`; counts in the R2, R3, M15 and M7 tests; several tests that picked a seed's first parcel now pin a plain one or a seed that suits them, since the day's mail shifts whenever the parcel pool grows (the same fixture fixes as always).
+- **Measured:** 867 unit tests and 96 e2e pass; the typical-player bot (6 rounds per courier, routes restored) wins 17% (23% before, within the noise of 30 rounds; the Festival day is the hard one); mail per day is unchanged, only spread over more senders.
+- *Next:* new Blender kit pieces (a pagoda, a boat shed, a chalet), a second Skerries stop, and happenings of each district's own.
+
+## 2026-12-21 — M32: Dawn in a different district
+
+Plan: `docs/plans/M32-dawn-in-a-different-district.md`.
+- **A start district every day:** day 1 dawns in the Harbour, the Festival in its own place (the Harbour; Lighthouse Night at the cliffs), days 2–4 each in a district other than the day before. A day card with a place of its own starts there (`start` in `daycards.json`: Kite Hill on the Hill, the Skerries run at the ferry stop, Chinatown run at the lift...). The five weather cards (Sunny rounds, Quiet Sunday, Market rush, Fog morning, First snow) are `generic`: their start is a seeded order of the districts, the first that is open and reachable (a region needs its route restored, the cliffs and the Island their skills). Day 2 keeps the early rule: the Harbour's neighbour.
+- **Tomorrow's two cards dawn in different districts**, neither today's (`cardChoices`, `dawnAt`); the Tomorrow dialog and the briefing say *Dawn in Old Town / at Fog Point...*, and a toast at dawn gives the place's one rule.
+- **Where you stand:** the courier starts at the district's bus or ferry stop (or a fixed point), a step apart in co-op, and a fall into the canal, a mid-run join and the first frame use it (`DayPlan.start`, `spawnFor(i, plan)`; `physics.teleport` now updates the collider at once). Data: `start`, `ring`, `post` for each district in `regions.json`.
+- **Local mail on days 3–4:** parcels wait in, and go to, the start district and the districts on foot from it (its *ring*, plus the card's own districts), with one far errand a day (a bus or ferry away; its tier pays for the trip) and yesterday's late mail unchanged. Overflow mail and the mail boat's parcels wait with the district's own post (Halla; Mrs Pip, Liisa, Meri, Olli, Maja, Brynja, Mei), not always the Harbour post office (`DayPlan.post`). The Festival keeps the whole town.
+- **Free play** from day 6 rotates through the open districts too (its own random stream).
+- **Measured** (40 seeds, Ronja, all routes restored, day 3): median pickup to door 90–120 m on weather days (was 157 m on a town day and 210–304 m on region days); starts spread over six districts instead of the Harbour.
+- **No save change, no protocol change** (the plan is already sent whole to guests).
+- **Bots:** the paced bot rides the bus or ferry to and from Fog Point and the Skerries (walk to the stop, 10 s, walk from the other); `BAL_RESTORED=1` plays rounds with the routes restored.
+- Tests (`tests/m32-dawn.test.ts`): the registry (starts in their district, rings, posts who live there), a start away from yesterday's through whichever card is picked, cards' own starts, region and reach gating, determinism and the briefing agreeing with the plan, tomorrow's cards dawning apart, mail in the ring with at most a couple of errands, the Skerries post, the Festival, standing at the start, a fall returning to it. The e2e checks the day-1 briefing and plan.
+- *Next:* M33–M35 (see above).
+
 ## 2026-12-21 — M31: Mantle and Swoop
 
 Plan: `docs/plans/M31-mantle-and-swoop.md`.

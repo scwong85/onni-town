@@ -8,13 +8,15 @@ import {
   slotsOf, takeDawnKeepsake, takeDawnPick, upgradableIn, type RunOptions, type RunState,
 } from '../../src/sim/round';
 import { bookPages, getStampDef, isKeepsake, levelUnlocks, pageCost, rareLocks, stampDefs, styleCounts, styleDefs, styleOf } from '../../src/sim/stamps';
-import { PacedBot, roundWorld, SKILLS, type DayStats, type Ranking, type Skill } from './pacedBot';
+import { BOT_RESTORED, PacedBot, roundWorld, SKILLS, type DayStats, type Ranking, type Skill } from './pacedBot';
 
 export interface DayRecord {
   day: number; card: string; warmth: number; target: number; met: boolean; deliveries: number; coins: number;
   /** M30: bonus ★ at sunset and ★ lost (A4, A13); `warmth` is the day's stars before them. */
   extra: number; lost: number; stars: number; broken: number; leftover: number; idle: number; peakWaiting: number; spent: number; book: number; pages: number; slots: number;
   black: boolean; seal: boolean; favours?: number; throws?: string;
+  /** M32: the district the day dawned in. */
+  start?: string;
 }
 
 export interface RoundRecord {
@@ -108,7 +110,7 @@ export function preferStyle(rank: Ranking, courier: string, book: () => readonly
 
 export async function playRound(courier: string, level: number, skill: Skill, seed: number, baseRank: Ranking = rarityRanking, options: RunOptions = { slots: true }): Promise<RoundRecord> {
   const unlocked = unlockedAt(level);
-  const run = newRun(seed, options, courier, [], unlocked, level);
+  const run = newRun(seed, options, courier, BOT_RESTORED, unlocked, level);
   // The book the bot is building: the run's between days, its courier's during a day.
   let live: () => readonly string[] = () => run.stamps;
   const rank = preferStyle(baseRank, courier, () => live());
@@ -135,7 +137,7 @@ export async function playRound(courier: string, level: number, skill: Skill, se
     const d: DayRecord = {
       day, card, warmth: o.warmth, target, met: sm.met, deliveries: o.deliveries ?? 0, coins: sm.coins, extra: sm.extra ?? 0, lost: sm.lost ?? 0, stars: sm.warmth,
       broken: o.broken, leftover: o.overdue ?? 0, idle: st.idle, peakWaiting: st.peakWaiting, spent: 0, book: run.stamps.length, pages: bookPages(run.stamps), slots: slotsOf(run),
-      black: Boolean(plan.surprises?.black), seal: Boolean(plan.surprises?.seal), favours: o.favours ?? 0, throws: `${st.throwHits}/${st.throws} drops ${st.dropHits}/${st.drops}${st.swoops ? ` swoops ${st.swoops}` : ''}${run.skills.length ? ` skills ${run.skills.join("+")}` : ''}`,
+      start: plan.start?.district, black: Boolean(plan.surprises?.black), seal: Boolean(plan.surprises?.seal), favours: o.favours ?? 0, throws: `${st.throwHits}/${st.throws} drops ${st.dropHits}/${st.drops}${st.swoops ? ` swoops ${st.swoops}` : ''}${run.skills.length ? ` skills ${run.skills.join("+")}` : ''}`,
     };
     rec.days.push(d);
     if (!run.ended) {

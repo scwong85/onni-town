@@ -21,7 +21,7 @@ const press = (w: World, bit: number) => { tickAs(w, 0, { buttons: bit }); tickA
 
 /** A round day as `courier`, everyone at their door, no surprises. */
 async function courierWorld(courier: string, day = 2): Promise<World> {
-  const run = { ...newRun(11, { slots: true }, courier), day, dawnPick: undefined };
+  const run = { ...newRun(16, { slots: true }, courier), day, dawnPick: undefined };
   const plan = planDay(roundPlanOptions(run));
   delete plan.schedule;
   plan.surprises = { happenings: [] };
@@ -29,6 +29,13 @@ async function courierWorld(courier: string, day = 2): Promise<World> {
   setCourier(w, 0, { courier: run.courier, stamps: run.stamps, skills: run.skills, gear: run.gear });
   return w;
 }
+/** The day's first n parcels (not duo) turned into light, plain ones: which types a seed draws shifts whenever content grows (M33). */
+const lightMail = (w: World, n: number, notHalla = false) => {
+  const lightId = parcelDefs.find((d) => light(d.id) && !d.traits.some((t) => ['secret', 'alive', 'hot', 'cold'].includes(t)))!.id;
+  const out = w.state.parcels.filter((q) => !q.delivered && getParcelDef(q.defId).size !== 'duo' && (!notHalla || q.recipientId !== 'halla_post')).slice(0, n);
+  for (const q of out) q.defId = lightId;
+  return out;
+};
 /** Bring a recipient's home spot onto the open square at the spawn (flat for 14 m along +z), facing +z. */
 const doorOf = (w: World, npcId: string) => {
   const [x, , z] = w.level.spawn;
@@ -271,8 +278,8 @@ describe('M22 PR 3a: Ronja\'s pouch, street runs and Stamps', () => {
     const w = await courierWorld('ronja');
     expect(w.state.players[0]!.perks.pouch).toBe(1);
     const lightId = parcelDefs.find((d) => light(d.id) && !d.traits.some((t) => ['secret', 'alive', 'hot', 'cold'].includes(t)))!.id;
-    const loose = w.state.parcels.filter((q) => !q.delivered && getParcelDef(q.defId).size !== 'duo' && q.recipientId !== 'halla_post').slice(0, 3);
-    for (const q of loose) q.defId = lightId;
+    const loose = lightMail(w, 3);
+    void lightId;
     expect(loose).toHaveLength(3);
     hand(w, loose[0]!.uid);
     const due = loose[1]!, plain = loose[2]!;
@@ -508,7 +515,7 @@ describe('M22 PR 4a: Kai\'s Sharpshooter and Strongarm', () => {
 
   it('Juggler: a throw soon after the last needs no charging', async () => {
     const w = await kai(['juggler']);
-    const [a, b] = w.state.parcels.filter((q) => !q.delivered && light(q.defId));
+    const [a, b] = lightMail(w, 2);
     hand(w, a!.uid);
     throwFor(w, 0.3);
     hand(w, b!.uid);
@@ -533,7 +540,7 @@ describe('M22 PR 4a: Kai\'s Sharpshooter and Strongarm', () => {
     const tips = async (stamps: string[], banked: boolean) => {
       const w = await kai(stamps);
       w.state.players[0]!.perks.tips *= 50; // big enough that rounding doesn't hide a 10% step
-      const [a, b] = w.state.parcels.filter((q) => !q.delivered && light(q.defId) && q.recipientId !== 'halla_post');
+      const [a, b] = lightMail(w, 2, true);
       const first = airMail(w, a!, { dx: 6, dy: 0 });
       w.state.players[0]!.scene = null;
       const second = airMail(w, b!, { dx: 6, dy: 0 }, banked);

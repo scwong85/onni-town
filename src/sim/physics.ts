@@ -99,6 +99,8 @@ export function createPhysics(level: Level): PhysicsWorld {
         teleport(p) {
           body.setTranslation(p, true);
           body.setNextKinematicTranslation(p);
+          // M32: the collider and the scene queries follow at once (a day now starts by teleporting the courier to its district).
+          world.propagateModifiedBodyPositionsToColliders();
         },
         floor(pos) {
           const feet = pos.y - CAPSULE_CENTER_Y;

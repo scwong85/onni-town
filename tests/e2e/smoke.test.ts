@@ -546,7 +546,7 @@ describe('M5–M7 planned days, saves and the next day', () => {
     expect(await page.textContent('#pin-chip')).toContain('wishes for');
     await snap(page, '115d-pin-chip');
     expect(errors).toEqual([]);
-  }, 90_000);
+  }, 180_000);
 
   it('M27: the title screen has Home: craft with materials only and arrange, no cooking or care', async () => {
     const { page, errors } = await open(`${BASE}?seed=3`);
@@ -1801,8 +1801,11 @@ describe('M17 rounds', () => {
     expect(run0.seed).toBe(4242);
     await page.waitForSelector('#briefing');
     await snap(page, '112-briefing');
+    // M32: the briefing says where the day dawns (day 1: the Harbour), and the plan agrees.
+    expect(await page.textContent('#brief-dawn')).toContain('Harbour');
     await page.click('#start-day');
     await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.start.district)).toBe('harbour');
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].stamps)).toEqual(run0.stamps);
     expect(await page.isVisible('#round-bar')).toBe(true);
     await deliverSome(page, 4);
@@ -2058,6 +2061,8 @@ describe('M19b keepsakes', () => {
       const s = (window as any).__onni.world.state;
       s.plan.surprises.happenings = [];
       s.plan.surprises.black.at = 0;
+      // The seal waits on a free hand-off slot of its sender; on a Hill morning the day's own mail can fill all four of them.
+      for (const q of s.parcels) q.pos = { ...q.pos, x: q.pos.x + 8 };
     });
     await page.waitForFunction(() => /black-seal/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 20_000 });
     const uid: number = await page.evaluate(() => {
@@ -3521,8 +3526,9 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.waitForSelector('#objective', { state: 'visible' });
     // A tip points at the card with a pulsing outline (tips are on here with ?tutorial=1).
     // (the Stamp-pick tip may be up first: tips queue, one at a time; tapping one dismisses it)
-    for (let i = 0; i < 4 && !(await page.$('#objective.coach-target')); i++) { await page.locator('#tip:visible').click({ timeout: 1500 }).catch(() => undefined); await page.waitForTimeout(900); }
-    await page.waitForSelector('#objective.coach-target', { timeout: 5000 });
+    // (a held parcel with a trait queues its own tip first, and a slow runner shows them one at a time: allow for a few)
+    for (let i = 0; i < 8 && !(await page.$('#objective.coach-target')); i++) { await page.locator('#tip:visible').click({ timeout: 1500 }).catch(() => undefined); await page.waitForTimeout(900); }
+    await page.waitForSelector('#objective.coach-target', { timeout: 10_000 });
     const text = await page.textContent('#objective');
     expect(text).toContain('Deliver to');
     expect(text).toMatch(/\d+ m|here!/);

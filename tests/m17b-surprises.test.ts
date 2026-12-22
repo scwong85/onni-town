@@ -422,7 +422,8 @@ describe('play test after M17a', () => {
     const w = await dayWorld(runAt(1), (x) => { x.state.plan.surprises = { happenings: [] }; });
     const p = w.state.players[0]!;
     p.perks.satchel = Math.max(1, p.perks.satchel);
-    const [light, heavy] = [w.state.parcels[0]!, w.state.parcels[1]!];
+    const flat = w.state.parcels.filter((q) => q.pos.y < 0.5); // on the ground (a seed's first mail can wait on a terrace)
+    const [light, heavy] = [flat[0]!, flat[1]!];
     light.defId = 'yarn'; light.holder = 0; light.withSender = false;
     heavy.defId = 'toolbox'; heavy.withSender = false;
     standOn(w, { ...heavy.pos, z: heavy.pos.z + 0.4 });
@@ -474,6 +475,11 @@ describe('M25 A6: the weather shift', () => {
     const drop = async (live: boolean) => {
       const w = await dayWorld(lvl(2, 6));
       w.state.plan.surprises = { happenings: [] };
+      // M33: which types a seed draws shifts when content grows: make sure there is one hot and one cold parcel to watch.
+      w.state.parcels[0]!.defId = parcelDefs.find((d) => d.traits.includes('hot'))!.id;
+      w.state.parcels[1]!.defId = parcelDefs.find((d) => d.traits.includes('cold'))!.id;
+      for (const q of w.state.parcels.slice(0, 2)) { q.withSender = false; q.holder = null; }
+      w.state.parcels[0]!.temperature = 1; w.state.parcels[1]!.temperature = 0;
       if (live) w.state.surprise.live.push({ id: 'coldsnap', start: 0, end: 1e9 });
       const hot = w.state.parcels.filter((q) => getParcelDef(q.defId).traits.includes('hot'));
       const cold = w.state.parcels.filter((q) => getParcelDef(q.defId).traits.includes('cold'));
@@ -537,6 +543,7 @@ describe('M25 A14: grumpy mail', () => {
     w.state.plan.surprises = { happenings: [] };
     for (let i = 0; i < Math.round(secs * TICK_RATE); i++) tickAs(w, 0);
     const q = w.state.parcels.find((x) => !x.delivered && getParcelDef(x.defId).size !== 'duo' && !getParcelDef(x.defId).traits.some((t) => ['secret', 'alive'].includes(t)))!;
+    q.defId = 'wool_bundle'; delete w.state.plan.parcels[q.uid]!.due; // a plain medium parcel with no due time: a small one's tip rounds to the same coin with or without the 40% cut
     expect(botDeliver(w, 0, q.uid)).toBe(true);
     const d = w.state.deliveries[w.state.deliveries.length - 1]!;
     return { tip: d.tip, rescue: w.state.events.filter((e) => e.type === 'coins' && e.why === 'rescue').length };

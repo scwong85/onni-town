@@ -59,7 +59,7 @@ describe('play test 2: doorsteps', () => {
   const doorsteps = (town.colliders as { pos: number[]; size: number[]; step?: boolean }[]).filter((c) => c.step);
 
   it('every building has a landing and a step in front of its door, low enough to walk up', () => {
-    const buildings = (town.props as { type: string }[]).filter((p) => /house|cafe|post_office|clock_tower/.test(p.type));
+    const buildings = (town.props as { type: string }[]).filter((p) => /house|cafe|post_office|clock_tower|net_loft|smokehouse|chapel/.test(p.type));
     expect(doorsteps.length).toBe(buildings.length * 2);
     for (const s of doorsteps) expect(s.pos[1]! + s.size[1]! / 2 - (s.pos[1]! - s.size[1]! / 2)).toBeLessThanOrEqual(0.5);
   });

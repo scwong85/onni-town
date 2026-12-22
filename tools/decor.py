@@ -195,8 +195,14 @@ print('cliffs', len(items) - start)
 
 # ---------------------------------------------------------------- the Island: a summer beach, pale sand and stripes
 start = len(items)
-for x in (-32.3, -29.6, -26.9):
-    put('beach_hut', x, 100.2, 180)
+# M34: Nella's café (and her hand-off spot) stand where the huts used to; the row goes to the first free stretch.
+for x0 in (-32.3, -17.3, -14.3, -11.3, -8.3):
+    if all(not why_not('beach_hut', x0 + 2.7 * i, 100.2) for i in range(3)):
+        for i in range(3):
+            put('beach_hut', x0 + 2.7 * i, 100.2, 180)
+        break
+else:
+    print('  beach huts: no free stretch')
 for x, z in ((2, 100.3), (8, 100.3), (14, 100.3), (26, 99.6)):
     put('sand', x, z, 0)
 put('bonfire', 25, 93, 0)

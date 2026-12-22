@@ -42,8 +42,8 @@ describe('R3 Fell Valley: data', () => {
     for (const q of fv.props) expect(regionAt(q.pos[0]!, q.pos[2]!), q.type).toBe('fell');
   });
 
-  it('six folk live in the valley, one tier each as their hand-off slots, with a routine on the same tier', () => {
-    expect(FV_FOLK).toHaveLength(6);
+  it('ten folk live in the valley (six, then four more in M33), one tier each as their hand-off slots, with a routine on the same tier', () => {
+    expect(FV_FOLK).toHaveLength(10);
     const plan = open(5);
     for (const id of FV_FOLK) {
       const n = level.npcs.find((x) => x.id === id)!;

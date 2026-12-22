@@ -36,6 +36,12 @@ import { promptKey } from './promptkey';
 const isTouch = (): boolean => document.body.classList.contains('touch');
 
 const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'Old Town', hill: 'the Hill', cliffs: 'Lighthouse cliffs', island: 'the Island', fogpoint: 'Fog Point', skerries: 'the Skerries', fell: 'Chinatown' };
+/** M32: the dawn toast: where the day starts, and the one rule of the place (what is already in the game there). */
+const DAWN_AT: Record<string, string> = { oldtown: 'in Old Town', hill: 'on the Hill', cliffs: 'at the lighthouse cliffs', island: 'on the Island', fogpoint: 'at Fog Point', skerries: 'on the Skerries', fell: 'in Chinatown' };
+const DAWN_RULE: Record<string, string> = {
+  oldtown: 'Cobbles run bumpy; the bridge is the way home.', hill: 'Steps and snow; the ski hill is a fast way down.', cliffs: 'Ledges: mantle up, or take the double jump.',
+  island: 'The ferry stop is behind you.', fogpoint: 'Fog and cobbles; the bus is at the end of the road.', skerries: 'Spray: keep fragile things in the satchel.', fell: 'Deep cold: hot mail cools fast. The lift is free.',
+};
 /** Fire a sim button from the UI (Stamp cards, touch buttons): the input manager latches it for one tick. */
 export const pressButton = (bit: number): void => { window.dispatchEvent(new CustomEvent('onni:button', { detail: bit })); };
 /** Eat the Snack in a pocket (M17b): the input manager sends SNACK with the pocket for one tick. */
@@ -91,6 +97,8 @@ export class Hud {
   onTip: ((id: string, vars?: Record<string, string>) => void) | null = null;
   /** M23c: the local courier is a Tower (the sway line says which way to steer). */
   private tower = false;
+  /** M32: the seed of the day whose dawn toast has been shown. */
+  private dawnFor = -1;
   private clock = div('hud-clock');
   private prompt = div('prompt');
   /** F3: read by the guide each frame (null when the courier is not playing). */
@@ -467,6 +475,12 @@ export class Hud {
     }
     const moving = playing && nowQ - this.movedAt < 700;
     document.body.classList.toggle('hud-quiet', moving);
+    // M32: a day that starts away from the Harbour says where, and what the air is like there.
+    const st = state.plan?.start;
+    if (playing && st && st.district !== 'harbour' && state.plan && this.dawnFor !== state.plan.seed && state.tick > 20) {
+      this.dawnFor = state.plan.seed;
+      this.toast(`🌅 Dawn ${DAWN_AT[st.district] ?? 'in ' + (DISTRICT_NAMES[st.district] ?? st.district)}. <span class="muted">${DAWN_RULE[st.district] ?? ''}</span>`, 4200);
+    }
     const early = (state.plan?.dayNumber ?? 9) <= 2 && state.tick < 40 * TICK_RATE;
     this.hint.classList.toggle('quiet', playing && nowQ - this.movedAt < 6000 && !early);
 

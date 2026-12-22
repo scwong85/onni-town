@@ -4,7 +4,8 @@
  * have a star goal that pays the card's coins, and the Festival's star target decides the round. The UI drives the flow and the save
  * keeps a `RunState`; the sim only sees the `RoundDay` that `planDay` gets.
  */
-import { EARLY_DAYS } from './dayplan';
+import { EARLY_DAYS, HARBOUR_NEIGHBOURS } from './dayplan';
+import { level as baseLevel } from './level';
 import cardData from '../data/daycards.json';
 import courierData from '../data/couriers.json';
 import { gearDefs, petDefs, type PetKind } from './content';
@@ -22,6 +23,10 @@ export interface DayCard {
   id: string; name: string; blurb: string; weather: Weather; event: DayEvent; focus: string[];
   /** Day 1 draws only gentle cards. */
   gentle?: boolean;
+  /** M32: where a day with this card dawns (a district id). Absent on a generic card, whose start comes from the round's seed. */
+  start?: string;
+  /** M32: a card with no place of its own (weather, a mood): its districts are wherever the day starts. */
+  generic?: boolean;
   /** Coins on top when the day's target is met. */
   reward?: number;
   /** A place that must be restored first (the coast road for Fog Point). */
@@ -252,6 +257,40 @@ export function takeDawnPick(run: RunState, index: number): void {
 /** The seed of a day of the round: the same run always plays the same days. */
 export const daySeed = (run: Pick<RunState, 'seed' | 'day'>): number => hashSeed(run.seed, 0xda7, run.day);
 
+/** Districts a generic card may start in, the Harbour last (it is the fallback). */
+const START_POOL = ['oldtown', 'hill', 'cliffs', 'island', 'fogpoint', 'skerries', 'fell'];
+
+/**
+ * M32: where a card's day dawns, best first (`planDay` takes the first that is open and reachable). A card with a place has
+ * its own; a generic one a seeded order of the districts. Day 1 is the Harbour, and the Festival's own start comes from its card.
+ */
+export function startPref(seed: number, day: number, cardId: string): string[] {
+  const c = getCard(cardId) as DayCard;
+  if (day >= ROUND.days) return [c.start ?? 'harbour'];
+  if (c.start) return [c.start, 'harbour'];
+  const r = mulberry32(hashSeed(seed, 0x57a7, day, [...cardId].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) | 0, 7)));
+  const a = [...START_POOL];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; }
+  return [...a, 'harbour'];
+}
+
+/**
+ * M32: the district a day with this card dawns in, as `planDay` will pick it: day 1 the Harbour; day 2 a neighbour of the Harbour (the card's start,
+ * else its districts, else Old Town or the Hill); then the card's first start this courier can reach and the town has open (the Harbour otherwise).
+ */
+export function dawnAt(run: Pick<RunState, 'seed' | 'courier' | 'stamps' | 'skills' | 'gear'> & Partial<RunState>, cardId: string, day: number, restored: readonly string[] = []): string {
+  if (day <= 1) return 'harbour';
+  const blocked = outOfReach(runPerks(run as RunState), restored);
+  const need = (d: string) => baseLevel.districts.find((q) => q.id === d)?.requires;
+  const ok = (d: string) => !blocked.includes(d) && (!need(d) || restored.includes(need(d)!));
+  const pref = startPref(run.seed, day, cardId);
+  if (day <= EARLY_DAYS) {
+    const near = (d: string) => HARBOUR_NEIGHBOURS.includes(d) && ok(d);
+    return [...pref, ...getCard(cardId).focus, 'oldtown', 'hill'].find(near) ?? 'oldtown';
+  }
+  return pref.find((d) => d === 'harbour' || ok(d)) ?? 'harbour';
+}
+
 /** What `planDay` needs for today. */
 export function roundDay(run: RunState): RoundDay {
   const fest = run.day >= ROUND.days;
@@ -273,6 +312,7 @@ export function roundDay(run: RunState): RoundDay {
     day: run.day, card: c.id, festival: run.festival,
     target: Math.max(1, Math.round(base * asc(L, 'targets', 1)) - ease),
     focus: [...c.focus], tierWeights: tiers, dawn: curve.dawn,
+    startPref: startPref(run.seed, run.day, c.id), ...((c as DayCard).generic ? { generic: true } : {}),
     mailTarget: Math.max(2, curve.mailTarget + ((c as DayCard).mailTargetAdd ?? 0)),
     dueShare: Math.min(0.9, (c.dueShare ?? curve.dueShare) + (dueMul < 1 ? 0.1 : 0)),
     ...(dueMul !== 1 ? { dueMul } : {}),
@@ -352,10 +392,18 @@ export function cardChoices(run: RunState, restored: readonly string[] = [], sal
   // A9 (M19a): tomorrow's cards come from the harder ones.
   // The first two days stay near the Harbour (dayplan's starter pair): no region runs for them.
   const pool = (ascOn(run.ascension ?? 0, 'hardCards') ? hardCards(restored) : cardPool(restored)).filter((c) => c.id !== run.card && (run.day + 1 > EARLY_DAYS || !c.needs));
-  const a = pool.splice(Math.floor(r() * pool.length), 1)[0]!;
+  // M32: where each card would dawn: tomorrow's two cards dawn in different districts, neither today's.
+  const dawn = (id: string, day: number) => dawnAt(run, id, day, restored);
+  const today = dawn(run.card, run.day);
+  const fresh = pool.filter((c) => dawn(c.id, run.day + 1) !== today);
+  const first = fresh.length >= 2 ? fresh : pool;
+  const a = first[Math.floor(r() * first.length)]!;
+  pool.splice(pool.indexOf(a), 1);
   // M24: where one is open, one of the two is the courier's turf or tough for them.
   const marked = pool.filter((c) => turfOf(c, run.courier));
-  const from = turfOf(a, run.courier) || !marked.length ? pool : marked;
+  const apart = (xs: DayCard[]) => { const y = xs.filter((c) => dawn(c.id, run.day + 1) !== dawn(a.id, run.day + 1) && dawn(c.id, run.day + 1) !== today); return y.length ? y : xs.filter((c) => dawn(c.id, run.day + 1) !== dawn(a.id, run.day + 1)); };
+  const from0 = turfOf(a, run.courier) || !marked.length ? pool : marked;
+  const from = apart(from0).length ? apart(from0) : from0;
   const b = from[Math.floor(r() * from.length)]!;
   return [a.id, b.id];
 }
@@ -496,8 +544,8 @@ export function skillsFor(run: RunState): string[] {
 export function shopStock(run: RunState, unlocked: readonly string[] = []): ShopItem[] {
   const r = rngFor(run, 0x5409, run.day, run.rerollCount);
   const k = runPerks(run);
-  // A8 (M19a): two Stamps on the table, not three.
-  const n = asc(run.ascension ?? 0, 'shopStamps', 3);
+  // M36: five Stamps on the table (it was three: with 20% of mail fragile a courier needs room to find Dry Bag, Ice Pack or Hot Pocket). A8 (M19a): a thinner table.
+  const n = asc(run.ascension ?? 0, 'shopStamps', 5);
   const items: ShopItem[] = drawStamps(r, roundPool(run.courier, unlocked, k, borrowedCouriers(run, k)), n, 1 + 0.35 * (run.day - 1), legendaryDayScale(run.day)).map((id) => ({ kind: 'stamp', id, price: stampPrice(run, id) }));
   // M19b: from A8 a legendary sometimes sits on the table (once they are open). M25: from A6 a courier's own.
   if ((run.ascension ?? 0) >= 6) {

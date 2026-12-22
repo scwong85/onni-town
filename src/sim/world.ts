@@ -267,6 +267,8 @@ export function beginDay(world: World, plan: DayPlan): void {
   world.begun = true;
   const s = world.state;
   s.plan = plan;
+  // M32: the day dawns in its start district.
+  if (plan.start) for (const p of s.players) teleportPlayer(world, p.id, spawnFor(p.id, plan));
   s.day.seed = plan.seed;
   s.parcels = parcelsFromPlan(plan);
   world.level = levelFor(plan);
@@ -425,6 +427,8 @@ export function petFor<Q extends { owner: number; slot?: number; kind: PetKind; 
 /** Mail pacing scales with the day (MAIL is written for 900 s days). */
 const mailScale = (s: WorldState) => Math.min(1, s.day.dayLength / 900);
 const POST_OFFICE = 'halla_post';
+/** M32: whoever holds today's overflow mail: the start district's post, else Halla. */
+const postOf = (s: WorldState): string => s.plan.post ?? POST_OFFICE;
 
 /** Whenever fewer than the plan's target are waiting, the next parcel of the stream arrives (M12). */
 function arriveMail(world: World): void {
@@ -443,7 +447,8 @@ function arriveMail(world: World): void {
   // Never from the person it is for: mail for Halla that would wait at her own counter goes to another
   // sender in town instead.
   let senderId: string | undefined, spawn: [number, number, number] | null = null;
-  const fallback = entry.recipientId === POST_OFFICE ? Object.keys(s.plan.schedule ?? {}).sort() : [POST_OFFICE];
+  const post = postOf(s);
+  const fallback = entry.recipientId === post ? Object.keys(s.plan.schedule ?? {}).sort() : post === POST_OFFICE ? [post] : [post, POST_OFFICE];
   for (const id of [entry.senderId, ...fallback]) {
     if (!id || id === entry.recipientId || !world.level.npcs.some((n) => n.id === id)) continue;
     spawn = freeSlot(world, id, need);
@@ -1591,7 +1596,7 @@ function giveBack(world: World, p: PlayerState, uid: number): void {
 /** Back to the sender's counter (or the post office, when theirs is full or it had none): where it now waits. */
 function sendBack(world: World, parcel: ParcelState): string {
   const sender = world.state.plan.parcels[parcel.uid]?.senderId;
-  const to = sender && freeSlot(world, sender) ? sender : POST_OFFICE;
+  const to = sender && freeSlot(world, sender) ? sender : postOf(world.state);
   const slot = freeSlot(world, to);
   resetParcel(parcel, 0);
   parcel.petSlot = undefined;
@@ -2115,7 +2120,7 @@ function arrive(world: World, p: PlayerState): void {
 function respawn(world: World, p: PlayerState): void {
   const held = heldParcel(world.state.parcels, p.id);
   if (held) { resetParcel(held, THROW.lostDamage); world.state.events.push({ tick: world.state.tick, type: 'splash', parcelUid: held.uid }); }
-  teleportPlayer(world, p.id, spawnFor(p.id));
+  teleportPlayer(world, p.id, spawnFor(p.id, world.state.plan));
 }
 
 /** Before noon. */
@@ -2567,7 +2572,7 @@ function startStep(world: World, p: PlayerState, prog: QuestProgress): void {
   if (!c) return;
   let senderId = c.from;
   let spawn = freeSlot(world, senderId);
-  if (!spawn) { senderId = POST_OFFICE; spawn = freeSlot(world, POST_OFFICE); }
+  if (!spawn) { senderId = postOf(world.state); spawn = freeSlot(world, senderId); }
   if (!spawn) { senderId = c.from; const n = world.level.npcs.find((q) => q.id === c.from)!; spawn = [...(n.handoff?.[0] ?? n.pos)] as [number, number, number]; }
   addParcel(world, { defId: c.parcel, recipientId: c.to, spawn, senderId, streamed: true, quest: { owner: p.id, id: prog.id } });
 }
@@ -2716,7 +2721,7 @@ function runSurprises(world: World): void {
 function arriveSeal(world: World, entry: Planned): boolean {
   const s = world.state;
   let senderId: string | undefined, spawn: [number, number, number] | null = null;
-  for (const id of [entry.senderId, POST_OFFICE]) {
+  for (const id of [entry.senderId, postOf(s)]) {
     if (!id || id === entry.recipientId || !world.level.npcs.some((n) => n.id === id)) continue;
     spawn = freeSlot(world, id);
     if (spawn) { senderId = id; break; }
@@ -2998,7 +3003,11 @@ export function teleportPlayer(world: World, id: number, pos: Vec3): void {
 
 export const MAX_PLAYERS = 4;
 
-export const spawnFor = (i: number): Vec3 => ({ x: baseLevel.spawn[0] + i * 1.5, y: baseLevel.spawn[1], z: baseLevel.spawn[2] });
+/** Where courier `i` stands at dawn and after a fall: the day's start (M32), else the Harbour spawn; a step apart each. */
+export const spawnFor = (i: number, plan?: Pick<DayPlan, 'start'> | null): Vec3 => {
+  const s = plan?.start?.pos ?? baseLevel.spawn;
+  return { x: s[0]! + i * 1.5, y: s[1]!, z: s[2]! };
+};
 
 /**
  * Add a player in the first free slot, or in slot `at` (ids stay within 0..MAX_PLAYERS-1).
@@ -3015,9 +3024,9 @@ export function addPlayer(world: World, name?: string, rank = MAX_RANK, at?: num
   if (id >= MAX_PLAYERS) return -1;
   while (s.players.length < id) {
     const k = s.players.length;
-    s.players.push({ ...createPlayer(k, spawnFor(k)), active: false });
+    s.players.push({ ...createPlayer(k, spawnFor(k, s.plan)), active: false });
   }
-  const spawn = spawnFor(id);
+  const spawn = spawnFor(id, s.plan);
   world.bodies[id] = world.physics.addPlayer(spawn);
   s.players[id] = createPlayer(id, spawn, name, rank);
   const p = s.players[id]!;

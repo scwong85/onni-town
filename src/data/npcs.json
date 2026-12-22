@@ -3089,5 +3089,1191 @@
    "Xiu shows you the chart pinned in the pavilion: a bridge, a cross, and 'last mark, R.'",
    "Xiu gives you the key to the pavilion. 'Anyone's welcome. You more than most.'"
   ]
+ },
+ {
+  "district": "fell",
+  "requires": "pass_road",
+  "id": "lin_teahouse",
+  "name": "Lin",
+  "title": "the tea-house keeper",
+  "homeSpawn": "lin_home",
+  "likes": [
+   "hot",
+   "fragile"
+  ],
+  "look": {
+   "hair": "#2a2a2a",
+   "coat": "#a8322c",
+   "skin": "#f0c8a0",
+   "height": 0.96,
+   "build": 0.95,
+   "figure": "f",
+   "hairStyle": "bun",
+   "hat": {
+    "id": "bun",
+    "colors": [
+     "#2a2a2a",
+     "#2a2a2a"
+    ]
+   },
+   "skirt": "#e8b84a",
+   "face": {
+    "eyes": "smile",
+    "brows": "arched",
+    "mouth": "smile",
+    "nose": true,
+    "lashes": true,
+    "blush": true,
+    "lips": "#b84a50"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Still hot! You carried it like a full cup. That is a compliment."
+   },
+   {
+    "stars": 3,
+    "text": "Right on time. The tea has just stopped being too hot to drink and is now perfect."
+   },
+   {
+    "stars": 2,
+    "text": "Good enough. I will pour it myself and say nothing."
+   },
+   {
+    "stars": 2,
+    "text": "Late. The tea has an opinion, and so do I."
+   },
+   {
+    "stars": 1,
+    "text": "The lid is off and the steam has gone. We shall call it iced."
+   },
+   {
+    "stars": 0,
+    "text": "Oh dear. Even the teapot looks embarrassed."
+   }
+  ],
+  "stories": [
+   "Lin pours you a cup from the pot with the chipped lid. 'The chip is the best part. It remembers every guest.'",
+   "Lin shows you the tea-house ledger: every cup poured since the lift opened, tallied in neat red ink.",
+   "Lin presses a paper twist of jasmine tea into your hand. 'For the road. Not for the lift; the lift has its own.'"
+  ]
+ },
+ {
+  "district": "fell",
+  "requires": "pass_road",
+  "id": "bao_noodles",
+  "name": "Bao",
+  "title": "the noodle cook",
+  "homeSpawn": "bao_home",
+  "likes": [
+   "hot",
+   "urgent"
+  ],
+  "look": {
+   "hair": "#3a2a20",
+   "coat": "#e8a23a",
+   "skin": "#e0b088",
+   "height": 1.04,
+   "build": 1.28,
+   "figure": "m",
+   "hairStyle": "short",
+   "hat": {
+    "id": "chef",
+    "colors": [
+     "#fffaf2",
+     "#fffaf2"
+    ]
+   },
+   "extras": [
+    {
+     "id": "moustache",
+     "color": "#3a2a20"
+    }
+   ],
+   "face": {
+    "eyes": "wide",
+    "brows": "thick",
+    "mouth": "grin",
+    "nose": true,
+    "blush": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Steaming! A noodle's best friend is speed. You are the noodle's friend."
+   },
+   {
+    "stars": 3,
+    "text": "Fast and whole. If you ever want to leave the post, I have a ladle with your name on it."
+   },
+   {
+    "stars": 2,
+    "text": "It will do. Soup forgives most things."
+   },
+   {
+    "stars": 2,
+    "text": "Late. The noodles have become one noodle. A very long noodle."
+   },
+   {
+    "stars": 1,
+    "text": "Cold soup. Cold! There is a fine word for this and I will not say it."
+   },
+   {
+    "stars": 0,
+    "text": "I will be honest. I have made worse. Just not on purpose."
+   }
+  ],
+  "stories": [
+   "Bao swears the broth has not been changed in thirty years, only topped up. 'It remembers the first batch. Mostly.'",
+   "Bao teaches you to slurp: 'Loud is polite. Silent is suspicious.' You practise. It is loud.",
+   "Bao hides a bowl for you under the counter. 'On the house. Tell nobody. Everyone knows, but tell nobody.'"
+  ]
+ },
+ {
+  "district": "fell",
+  "requires": "pass_road",
+  "id": "qiu_temple",
+  "name": "Qiu",
+  "title": "the temple keeper",
+  "homeSpawn": "qiu_home",
+  "likes": [
+   "secret",
+   "fragile"
+  ],
+  "look": {
+   "hair": "#c8c8c8",
+   "coat": "#7a2a2a",
+   "skin": "#e0b890",
+   "height": 0.94,
+   "build": 0.9,
+   "figure": "m",
+   "hairStyle": "bald",
+   "hat": {
+    "id": "hat_beanie",
+    "colors": [
+     "#d8b04a",
+     "#d8b04a"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#c8c8c8"
+    }
+   ],
+   "face": {
+    "eyes": "sleepy",
+    "brows": "thin",
+    "mouth": "smile",
+    "nose": true,
+    "wrinkles": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Unbroken and unhurried. The bell would ring for this, if it were not asleep."
+   },
+   {
+    "stars": 3,
+    "text": "Exactly when it was meant to come. The temple notices these things. Quietly."
+   },
+   {
+    "stars": 2,
+    "text": "Well. It arrived. That is most of the prayer."
+   },
+   {
+    "stars": 2,
+    "text": "Late, but arrived. The bell forgives. I am working on it."
+   },
+   {
+    "stars": 1,
+    "text": "Cracked. The cracks let the light in, they say. I would rather the light stayed outside."
+   },
+   {
+    "stars": 0,
+    "text": "Ah. A lesson. Not mine, I think; yours. Hold on to it."
+   }
+  ],
+  "stories": [
+   "Qiu rings the bell once. 'That is the whole sermon. The rest is you listening.'",
+   "Qiu lets you light a stick of incense. 'Wish for something small. The big ones are shy.'",
+   "Qiu tells you the temple has no door: 'Doors are for keeping people out. We prefer to be found.'"
+  ]
+ },
+ {
+  "district": "fell",
+  "requires": "pass_road",
+  "id": "ning_drum",
+  "name": "Ning",
+  "title": "the dragon-drum maker",
+  "homeSpawn": "ning_home",
+  "likes": [
+   "heavy",
+   "urgent"
+  ],
+  "look": {
+   "hair": "#2a1a18",
+   "coat": "#2a7a8a",
+   "skin": "#d8a880",
+   "height": 1.02,
+   "build": 1.22,
+   "figure": "f",
+   "hairStyle": "ponytail",
+   "hat": {
+    "id": "headscarf",
+    "colors": [
+     "#e8503a",
+     "#e8503a"
+    ]
+   },
+   "face": {
+    "eyes": "wide",
+    "brows": "thick",
+    "mouth": "grin",
+    "nose": true,
+    "freckles": true,
+    "lashes": true,
+    "lips": "#c0392b"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Not a dent! The dragon will dance and so will I."
+   },
+   {
+    "stars": 3,
+    "text": "Right on the beat. I would hire you as a drummer if you could count to eight."
+   },
+   {
+    "stars": 2,
+    "text": "Fine. A little off the beat, but the drum forgives."
+   },
+   {
+    "stars": 2,
+    "text": "Late! Our rehearsal starts when the parcel arrives, you know."
+   },
+   {
+    "stars": 1,
+    "text": "The drumskin is slack. Slack drums sound like sad frogs."
+   },
+   {
+    "stars": 0,
+    "text": "Well. That was a rest. A very, very long rest."
+   }
+  ],
+  "stories": [
+   "Ning lets you hit the big drum once. It answers from the next valley. A goat answers back.",
+   "Ning shows you the dragon's head: forty paper scales, each a promise from someone in the valley.",
+   "Ning teaches you the rehearsal count: 'One, two, three, DRAGON.' You are not allowed to skip the last part."
+  ]
+ },
+ {
+  "district": "island",
+  "id": "nella_cafe",
+  "name": "Nella",
+  "title": "the café keeper",
+  "homeSpawn": "nella_home",
+  "likes": [
+   "hot",
+   "fragile"
+  ],
+  "look": {
+   "hair": "#8a5a3a",
+   "coat": "#6aa8c8",
+   "skin": "#f0cca8",
+   "height": 0.94,
+   "build": 1.0,
+   "figure": "f",
+   "hairStyle": "curly",
+   "hat": {
+    "id": "hat_flower",
+    "colors": [
+     "#f2c6d0",
+     "#f2c6d0"
+    ]
+   },
+   "skirt": "#fffaf2",
+   "face": {
+    "eyes": "smile",
+    "brows": "arched",
+    "mouth": "smile",
+    "nose": true,
+    "lashes": true,
+    "blush": true,
+    "lips": "#d9506a"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Still warm and not a crumb out of place. Have a bun on the house."
+   },
+   {
+    "stars": 3,
+    "text": "Right on time. The coffee has not even started to think about cooling."
+   },
+   {
+    "stars": 2,
+    "text": "Good enough! Nobody on the island complains. They sigh."
+   },
+   {
+    "stars": 2,
+    "text": "A little late. The gulls got a look first. Do not tell the gulls I said so."
+   },
+   {
+    "stars": 1,
+    "text": "Cold? On an island? That takes talent."
+   },
+   {
+    "stars": 0,
+    "text": "Oh. That was a croissant. Was."
+   }
+  ],
+  "stories": [
+   "Nella pours you a cardamom coffee. 'The island's secret is not the sea. It is the cardamom.'",
+   "Nella shows you the window where the ferry first appears: 'I know every ripple. That one is Olli. That one is a seal.'",
+   "Nella lets you ring the café bell. It is shaped like a very small gull. It sounds like one, too."
+  ]
+ },
+ {
+  "district": "island",
+  "id": "jonne_nets",
+  "name": "Jonne",
+  "title": "the net-mender",
+  "homeSpawn": "jonne_home",
+  "likes": [
+   "wet",
+   "heavy"
+  ],
+  "look": {
+   "hair": "#c8a870",
+   "coat": "#3a5a7a",
+   "skin": "#d8a078",
+   "height": 1.06,
+   "build": 1.12,
+   "figure": "m",
+   "hairStyle": "crop",
+   "hat": {
+    "id": "cap",
+    "colors": [
+     "#2a3a4a",
+     "#2a3a4a"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#c8a870"
+    }
+   ],
+   "face": {
+    "eyes": "narrow",
+    "brows": "bushy",
+    "mouth": "flat",
+    "nose": true,
+    "stubble": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Not a tear. I would hire you to mend nets, but you would ask for pay."
+   },
+   {
+    "stars": 3,
+    "text": "On time, and you are only a little wet. That is practically dry."
+   },
+   {
+    "stars": 2,
+    "text": "It holds. Most things hold if you tie them right."
+   },
+   {
+    "stars": 2,
+    "text": "Late. The tide did not wait and neither did the knots."
+   },
+   {
+    "stars": 1,
+    "text": "Frayed. I can fix it. I can fix anything, given a day and a stubborn mood."
+   },
+   {
+    "stars": 0,
+    "text": "A tangle. A glorious tangle. I will be at this until Tuesday."
+   }
+  ],
+  "stories": [
+   "Jonne shows you the three knots that make a net: 'Everything else is decoration, and the net knows.'",
+   "Jonne says the oldest net on the island is made of mended holes. 'There is no original net left. Only mending.'",
+   "Jonne lends you a net needle, carved from a fishbone. 'It remembers my father. Do not lose it.'"
+  ]
+ },
+ {
+  "district": "island",
+  "id": "ole_boats",
+  "name": "Ole",
+  "title": "the boatbuilder",
+  "homeSpawn": "ole_home",
+  "likes": [
+   "heavy",
+   "alive"
+  ],
+  "look": {
+   "hair": "#5a3a28",
+   "coat": "#7a5a2a",
+   "skin": "#e0b890",
+   "height": 1.1,
+   "build": 1.3,
+   "figure": "m",
+   "hairStyle": "swept",
+   "hat": {
+    "id": "cap",
+    "colors": [
+     "#3a2a1a",
+     "#3a2a1a"
+    ]
+   },
+   "extras": [
+    {
+     "id": "moustache",
+     "color": "#5a3a28"
+    }
+   ],
+   "face": {
+    "eyes": "sleepy",
+    "brows": "thick",
+    "mouth": "smirk",
+    "nose": true,
+    "wrinkles": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Smooth as a hull. I could sail you to Skerries on that."
+   },
+   {
+    "stars": 3,
+    "text": "On time. You must be a sailor. Or a clock."
+   },
+   {
+    "stars": 2,
+    "text": "Fair enough. Seams hold, mostly."
+   },
+   {
+    "stars": 2,
+    "text": "Late. The glue has set and so has my face."
+   },
+   {
+    "stars": 1,
+    "text": "Chipped. A boat would leak; a parcel merely complains."
+   },
+   {
+    "stars": 0,
+    "text": "That is going to need a coat of tar and a long chat."
+   }
+  ],
+  "stories": [
+   "Ole shows you the first boat he built: 'It sank. Everyone's first sinks. That is how you learn where the water goes.'",
+   "Ole lets you plane a plank. A single curl of pine rolls off. You keep it in your pocket for a week.",
+   "Ole says every boat on the island has a name and a temper. 'The blue one only sails on Tuesdays.'"
+  ]
+ },
+ {
+  "district": "island",
+  "id": "vilja_eggs",
+  "name": "Vilja",
+  "title": "the egg seller",
+  "homeSpawn": "vilja_home",
+  "likes": [
+   "fragile",
+   "alive"
+  ],
+  "look": {
+   "hair": "#e0c890",
+   "coat": "#8ac87a",
+   "skin": "#f6d2b8",
+   "height": 0.88,
+   "build": 0.88,
+   "figure": "f",
+   "hairStyle": "braids",
+   "hat": {
+    "id": "straw",
+    "colors": [
+     "#c8a860",
+     "#c8a860"
+    ]
+   },
+   "skirt": "#f2e8c0",
+   "face": {
+    "eyes": "round",
+    "brows": "thin",
+    "mouth": "o",
+    "nose": true,
+    "lashes": true,
+    "freckles": true,
+    "blush": true,
+    "lips": "#c06070"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Whole! Not a crack. You are the kind of courier hens would trust."
+   },
+   {
+    "stars": 3,
+    "text": "On time and in one piece. The hens will write a letter."
+   },
+   {
+    "stars": 2,
+    "text": "Good enough. One egg looks a little shy but alive."
+   },
+   {
+    "stars": 2,
+    "text": "Late! Eggs wait for nobody and neither do chicks."
+   },
+   {
+    "stars": 1,
+    "text": "Cracked. Oh, no. The yolk is crying a little. So am I."
+   },
+   {
+    "stars": 0,
+    "text": "Scrambled. At least it will taste of something."
+   }
+  ],
+  "stories": [
+   "Vilja introduces you to every hen by name. 'Margaret is rude. Doris is the loveliest. Gale is... Gale.'",
+   "Vilja shows you a warm egg, still in the straw. 'This one is going to be a rooster. He does not know it yet.'",
+   "Vilja trades you an egg for a story: 'Any story. A short one. They like those.'"
+  ]
+ },
+ {
+  "district": "cliffs",
+  "id": "arvo_weather",
+  "name": "Arvo",
+  "title": "the weather-station keeper",
+  "homeSpawn": "arvo_home",
+  "likes": [
+   "urgent",
+   "fragile"
+  ],
+  "look": {
+   "hair": "#9a9a9a",
+   "coat": "#4a6a8a",
+   "skin": "#e8c8a8",
+   "height": 1.08,
+   "build": 0.9,
+   "figure": "m",
+   "hairStyle": "short",
+   "hat": {
+    "id": "hat_beret",
+    "colors": [
+     "#2a3a4a",
+     "#2a3a4a"
+    ]
+   },
+   "extras": [
+    {
+     "id": "glasses",
+     "color": "#2a2a2a"
+    }
+   ],
+   "face": {
+    "eyes": "round",
+    "brows": "arched",
+    "mouth": "flat",
+    "nose": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Perfect. Even the barometer approves, and it approves of nothing."
+   },
+   {
+    "stars": 3,
+    "text": "On time. A front arrived and so did you."
+   },
+   {
+    "stars": 2,
+    "text": "Acceptable. It will do until the pressure drops."
+   },
+   {
+    "stars": 2,
+    "text": "Late. I forecast it. Nobody listens to me."
+   },
+   {
+    "stars": 1,
+    "text": "Damaged. The wind did that, did it not. I will log it."
+   },
+   {
+    "stars": 0,
+    "text": "Wrecked! Please note the date, time and wind direction."
+   }
+  ],
+  "stories": [
+   "Arvo lets you read the rain gauge. 'Three millimetres. It was a nervous drizzle.'",
+   "Arvo shows you a logbook of every storm since the station was built, each with a tiny drawing of a cloud.",
+   "Arvo gives you a paper windsock. 'A true courier always knows where the wind comes from.'"
+  ]
+ },
+ {
+  "district": "cliffs",
+  "id": "kerttu_herbs",
+  "name": "Kerttu",
+  "title": "the herb-gatherer",
+  "homeSpawn": "kerttu_home",
+  "likes": [
+   "alive",
+   "secret"
+  ],
+  "look": {
+   "hair": "#7a5a8a",
+   "coat": "#6a8a5a",
+   "skin": "#e0b890",
+   "height": 0.92,
+   "build": 0.95,
+   "figure": "f",
+   "hairStyle": "long",
+   "hat": {
+    "id": "headscarf",
+    "colors": [
+     "#a8c878",
+     "#a8c878"
+    ]
+   },
+   "skirt": "#c8b878",
+   "face": {
+    "eyes": "sleepy",
+    "brows": "thin",
+    "mouth": "smile",
+    "nose": true,
+    "lashes": true,
+    "wrinkles": true,
+    "lips": "#a04050"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Fresh as the morning. I'd say it smells of heather, but that would be showing off."
+   },
+   {
+    "stars": 3,
+    "text": "Still green and still alive. Well done."
+   },
+   {
+    "stars": 2,
+    "text": "Wilted a little, but it will perk up in water."
+   },
+   {
+    "stars": 2,
+    "text": "Late. The leaves have a bit of a sulk."
+   },
+   {
+    "stars": 1,
+    "text": "Withered. I'll put it in tea. That is how we fix everything here."
+   },
+   {
+    "stars": 0,
+    "text": "Compost. Rich, honest compost."
+   }
+  ],
+  "stories": [
+   "Kerttu names every plant she picks and asks you to guess. You say thyme. It is not thyme.",
+   "Kerttu shows you the one flower that only blooms at the foot of the cliffs, on the stroke of noon.",
+   "Kerttu makes you a cup of cliff tea: 'It tastes of rock and rain. Which is correct.'"
+  ]
+ },
+ {
+  "district": "cliffs",
+  "id": "henrik_ropes",
+  "name": "Henrik",
+  "title": "the rope-maker",
+  "homeSpawn": "henrik_home",
+  "likes": [
+   "heavy",
+   "urgent"
+  ],
+  "look": {
+   "hair": "#5a4a3a",
+   "coat": "#8a6a3a",
+   "skin": "#d8a880",
+   "height": 1.12,
+   "build": 1.25,
+   "figure": "m",
+   "hairStyle": "short",
+   "hat": {
+    "id": "cap",
+    "colors": [
+     "#6a4a2a",
+     "#6a4a2a"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#5a4a3a"
+    }
+   ],
+   "face": {
+    "eyes": "narrow",
+    "brows": "bushy",
+    "mouth": "smirk",
+    "nose": true,
+    "wrinkles": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Not a frayed strand. I have taught my ropes better manners than that."
+   },
+   {
+    "stars": 3,
+    "text": "On time. A good knot and a good courier are alike: they hold."
+   },
+   {
+    "stars": 2,
+    "text": "Holds, more or less. I have seen worse. Mostly my own."
+   },
+   {
+    "stars": 2,
+    "text": "Late. The rope stretched. So did my patience."
+   },
+   {
+    "stars": 1,
+    "text": "A strand is loose. It will unravel. So, eventually, will I."
+   },
+   {
+    "stars": 0,
+    "text": "You have knotted my parcel to itself. I did not know that could be done."
+   }
+  ],
+  "stories": [
+   "Henrik shows you the three-strand twist: 'Anything alone is weak. Three together will pull a boat.'",
+   "Henrik says the keeper's ladder is held by his own rope. 'Every spring I check it. The ladder has never complained.'",
+   "Henrik gives you a small knot on a loop. 'Wear it. It means someone, somewhere, is holding on.'"
+  ]
+ },
+ {
+  "district": "hill",
+  "id": "matti_sled",
+  "name": "Matti",
+  "title": "the sled-run keeper",
+  "homeSpawn": "matti_home",
+  "likes": [
+   "urgent",
+   "cold"
+  ],
+  "look": {
+   "hair": "#e0a060",
+   "coat": "#c0392b",
+   "skin": "#f0c8a0",
+   "height": 1.04,
+   "build": 1.1,
+   "figure": "m",
+   "hairStyle": "crop",
+   "hat": {
+    "id": "hat_beanie",
+    "colors": [
+     "#fffaf2",
+     "#c0392b"
+    ]
+   },
+   "face": {
+    "eyes": "wide",
+    "brows": "thick",
+    "mouth": "grin",
+    "nose": true,
+    "freckles": true,
+    "blush": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Not a scratch, and you came down faster than the sleds. Respect."
+   },
+   {
+    "stars": 3,
+    "text": "Quick as a sled on fresh wax. Well done."
+   },
+   {
+    "stars": 2,
+    "text": "Good enough! It only wobbled twice."
+   },
+   {
+    "stars": 2,
+    "text": "Late. The slope was ready, and so was I. Mostly I was ready."
+   },
+   {
+    "stars": 1,
+    "text": "Dented. Probably the bump at the second turn. It is a feature."
+   },
+   {
+    "stars": 0,
+    "text": "That went off the track. Did it at least have fun?"
+   }
+  ],
+  "stories": [
+   "Matti lets you ride a sled down the practice slope. You scream. He applauds.",
+   "Matti shows you his sled collection: 'This one is my favourite. It is also the slowest. It has character.'",
+   "Matti waxes your boots: 'Everything is faster with wax. Even Mondays.'"
+  ]
+ },
+ {
+  "district": "hill",
+  "id": "anneli_chalet",
+  "name": "Anneli",
+  "title": "the chalet host",
+  "homeSpawn": "anneli_home",
+  "likes": [
+   "hot",
+   "cold"
+  ],
+  "look": {
+   "hair": "#b0b0b0",
+   "coat": "#9a4a6a",
+   "skin": "#f0cca8",
+   "height": 0.92,
+   "build": 1.1,
+   "figure": "f",
+   "hairStyle": "bun",
+   "hat": {
+    "id": "hat_flower",
+    "colors": [
+     "#fffaf2",
+     "#fffaf2"
+    ]
+   },
+   "skirt": "#e8d8a8",
+   "face": {
+    "eyes": "smile",
+    "brows": "arched",
+    "mouth": "smile",
+    "nose": true,
+    "lashes": true,
+    "blush": true,
+    "lips": "#c06070"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Warm and whole. Come in and sit down; you must be freezing."
+   },
+   {
+    "stars": 3,
+    "text": "On time! The cocoa is on the stove for you, too."
+   },
+   {
+    "stars": 2,
+    "text": "Good enough. A little rumpled, but so are we all after skiing."
+   },
+   {
+    "stars": 2,
+    "text": "Late, and it has gone cold. Not cocoa. The parcel. The cocoa is fine."
+   },
+   {
+    "stars": 1,
+    "text": "Dented, and it smells of woodsmoke. Honest damage."
+   },
+   {
+    "stars": 0,
+    "text": "Oh. Well. That will be a story for the guest book."
+   }
+  ],
+  "stories": [
+   "Anneli shows you the guest book: every skier's name, every year, each with a small doodle of a mountain.",
+   "Anneli serves you cocoa so thick the spoon stands up. 'That is how you know it is good.'",
+   "Anneli lends you a wool scarf: 'Keep it for the day. Or the winter. I have forty.'"
+  ]
+ },
+ {
+  "district": "skerries",
+  "requires": "ferry_line",
+  "id": "gunnar_boards",
+  "name": "Gunnar",
+  "title": "the boardwalk carpenter",
+  "homeSpawn": "gunnar_home",
+  "likes": [
+   "heavy",
+   "wet"
+  ],
+  "look": {
+   "hair": "#c8c8c8",
+   "coat": "#4a6a7a",
+   "skin": "#d8a880",
+   "height": 1.12,
+   "build": 1.3,
+   "figure": "m",
+   "hairStyle": "bald",
+   "hat": {
+    "id": "hat_sailor",
+    "colors": [
+     "#2a3a4a",
+     "#fffaf2"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#c8c8c8"
+    }
+   ],
+   "face": {
+    "eyes": "sleepy",
+    "brows": "bushy",
+    "mouth": "flat",
+    "nose": true,
+    "wrinkles": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Not a splinter. You would make a good boardwalk: straight, and not afraid of the sea."
+   },
+   {
+    "stars": 3,
+    "text": "On time. The tide came in, you came in. Fine company."
+   },
+   {
+    "stars": 2,
+    "text": "Well enough. A nail or two loose, but we all have our days."
+   },
+   {
+    "stars": 2,
+    "text": "Late. A plank floated off to Norway while we waited."
+   },
+   {
+    "stars": 1,
+    "text": "Soaked through. It will dry. Eventually. Possibly next year."
+   },
+   {
+    "stars": 0,
+    "text": "Overboard, was it? I will fish it out. I fish out many things."
+   }
+  ],
+  "stories": [
+   "Gunnar shows you a plank from the first boardwalk, thin as a biscuit. 'It lasted a hundred years. I am still proud of it.'",
+   "Gunnar says the boards must be laid a thumb apart: 'Room for the sea to get through. It always does.'",
+   "Gunnar lets you hammer one nail. It goes in crooked. He leaves it. 'That one is yours.'"
+  ]
+ },
+ {
+  "district": "skerries",
+  "requires": "ferry_line",
+  "id": "tuva_lamps",
+  "name": "Tuva",
+  "title": "the lamplighter",
+  "homeSpawn": "tuva_home",
+  "likes": [
+   "fragile",
+   "hot"
+  ],
+  "look": {
+   "hair": "#3a2a28",
+   "coat": "#e8b84a",
+   "skin": "#e8c0a0",
+   "height": 0.9,
+   "build": 0.92,
+   "figure": "f",
+   "hairStyle": "ponytail",
+   "hat": {
+    "id": "hat_beret",
+    "colors": [
+     "#2a2a3a",
+     "#2a2a3a"
+    ]
+   },
+   "skirt": "#2a2a3a",
+   "face": {
+    "eyes": "narrow",
+    "brows": "arched",
+    "mouth": "smirk",
+    "nose": true,
+    "lashes": true,
+    "freckles": true,
+    "lips": "#b0405a"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Not a crack in the glass. It will burn as bright as the day it was made."
+   },
+   {
+    "stars": 3,
+    "text": "On time! I will light the first lamp with it."
+   },
+   {
+    "stars": 2,
+    "text": "Fine. A little smoky, but lamps can be too."
+   },
+   {
+    "stars": 2,
+    "text": "Late. It was nearly dusk. I had to guess."
+   },
+   {
+    "stars": 1,
+    "text": "The glass is chipped. It will throw a funny shadow, and I will like it."
+   },
+   {
+    "stars": 0,
+    "text": "That was the lamp. It is now several lamps."
+   }
+  ],
+  "stories": [
+   "Tuva lets you light the first lamp of the evening. It spreads, wick to wick, like a rumour.",
+   "Tuva says each lamp has a name: 'That one is Frida. That one is Grumpy. That one is Frida's sister.'",
+   "Tuva gives you a spare wick: 'For the day your own light runs short. It will, eventually.'"
+  ]
+ },
+ {
+  "district": "fogpoint",
+  "requires": "coast_road",
+  "id": "ingrid_bakes",
+  "name": "Ingrid",
+  "title": "the net-shed baker",
+  "homeSpawn": "ingrid_home",
+  "likes": [
+   "hot",
+   "fragile"
+  ],
+  "look": {
+   "hair": "#e0b070",
+   "coat": "#d88a4a",
+   "skin": "#f0cca8",
+   "height": 0.96,
+   "build": 1.15,
+   "figure": "f",
+   "hairStyle": "braids",
+   "hat": {
+    "id": "chef",
+    "colors": [
+     "#fffaf2",
+     "#fffaf2"
+    ]
+   },
+   "skirt": "#fffaf2",
+   "face": {
+    "eyes": "smile",
+    "brows": "arched",
+    "mouth": "grin",
+    "nose": true,
+    "lashes": true,
+    "blush": true,
+    "lips": "#d08080"
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Still warm and still whole. The fog hasn't touched it. I will give it a gold star."
+   },
+   {
+    "stars": 3,
+    "text": "On time. Fog holds nothing against you."
+   },
+   {
+    "stars": 2,
+    "text": "Good enough. A bit squashed, but all my loaves are, a little."
+   },
+   {
+    "stars": 2,
+    "text": "Late. The fog has made the bread cry."
+   },
+   {
+    "stars": 1,
+    "text": "Cold bread. This is how rumours start."
+   },
+   {
+    "stars": 0,
+    "text": "Flat as a pancake. A very brave pancake."
+   }
+  ],
+  "stories": [
+   "Ingrid lets you knead the dough: 'Fold, push, turn. Fold, push, turn. Think about nothing.' You think about lunch.",
+   "Ingrid says the oven is older than the village. 'It has seen every loaf, every storm, and one very brave cat.'",
+   "Ingrid presses a warm bun into your hand. 'Eat it before the fog does.'"
+  ]
+ },
+ {
+  "district": "fogpoint",
+  "requires": "coast_road",
+  "id": "rolf_angler",
+  "name": "Rolf",
+  "title": "the pier angler",
+  "homeSpawn": "rolf_home",
+  "likes": [
+   "cold",
+   "alive"
+  ],
+  "look": {
+   "hair": "#7a7a7a",
+   "coat": "#5a7a5a",
+   "skin": "#d8a880",
+   "height": 1.06,
+   "build": 1.2,
+   "figure": "m",
+   "hairStyle": "short",
+   "hat": {
+    "id": "rainhat",
+    "colors": [
+     "#e8c83a",
+     "#e8c83a"
+    ]
+   },
+   "extras": [
+    {
+     "id": "beard",
+     "color": "#7a7a7a"
+    }
+   ],
+   "face": {
+    "eyes": "sleepy",
+    "brows": "thick",
+    "mouth": "flat",
+    "nose": true,
+    "stubble": true,
+    "wrinkles": true
+   }
+  },
+  "lines": [
+   {
+    "stars": 3,
+    "text": "Not a mark on it. You carry like a man who has never dropped a fish."
+   },
+   {
+    "stars": 3,
+    "text": "On time. The fish bit, and so did you."
+   },
+   {
+    "stars": 2,
+    "text": "Fine. A little scaly, but so is everyone here."
+   },
+   {
+    "stars": 2,
+    "text": "Late. The fish got away. So did the day."
+   },
+   {
+    "stars": 1,
+    "text": "Cold and damp. I am used to it. The parcel is not."
+   },
+   {
+    "stars": 0,
+    "text": "Fell in the sea, did it. I know the feeling."
+   }
+  ],
+  "stories": [
+   "Rolf has been fishing the same spot for thirty years and has never caught a thing. 'That is not the point. The point is the quiet.'",
+   "Rolf shows you a hook he found under the pier: 'Somebody's lost it. Somebody is looking for it. I keep it dry.'",
+   "Rolf gives you a perfectly round pebble: 'From the pier. Good for skipping. Terrible for catching.'"
+  ]
  }
 ]

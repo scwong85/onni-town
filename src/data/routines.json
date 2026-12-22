@@ -408,11 +408,11 @@
     },
     "sk_steps": {
       "pos": [
-        6,
+        8,
         0,
-        215
+        212
       ],
-      "yaw": 0.0,
+      "yaw": 0,
       "name": "the chapel steps"
     },
     "sk_bench": {
@@ -531,6 +531,303 @@
       ],
       "yaw": 0,
       "name": "the dumpling kitchen"
+    },
+    "fv_teastep": {
+      "pos": [
+        240,
+        3.6,
+        -3
+      ],
+      "yaw": 0,
+      "name": "the tea-house step"
+    },
+    "fv_lanternrail": {
+      "pos": [
+        252,
+        3.6,
+        -3
+      ],
+      "yaw": 0,
+      "name": "the lantern rail"
+    },
+    "fv_noodlecart": {
+      "pos": [
+        256,
+        3.6,
+        -3
+      ],
+      "yaw": 0,
+      "name": "the noodle cart"
+    },
+    "fv_wokfire": {
+      "pos": [
+        267,
+        3.6,
+        -3
+      ],
+      "yaw": 0,
+      "name": "the wok fire"
+    },
+    "fv_court": {
+      "pos": [
+        232,
+        3.6,
+        -17
+      ],
+      "yaw": 0,
+      "name": "the temple court"
+    },
+    "fv_bell": {
+      "pos": [
+        246,
+        3.6,
+        -27
+      ],
+      "yaw": 3.1416,
+      "name": "the temple bell"
+    },
+    "fv_drumrack": {
+      "pos": [
+        252,
+        3.6,
+        27
+      ],
+      "yaw": 3.1416,
+      "name": "the drum rack"
+    },
+    "fv_dragonframe": {
+      "pos": [
+        266,
+        3.6,
+        20
+      ],
+      "yaw": 0,
+      "name": "the dragon frame"
+    },
+    "is_terrace": {
+      "pos": [
+        -33,
+        0,
+        88
+      ],
+      "yaw": 0,
+      "name": "the café terrace"
+    },
+    "is_seat": {
+      "pos": [
+        -17,
+        0,
+        82
+      ],
+      "yaw": 3.1416,
+      "name": "the harbour wall"
+    },
+    "is_nets": {
+      "pos": [
+        9,
+        0,
+        81
+      ],
+      "yaw": 0,
+      "name": "the drying nets"
+    },
+    "is_wall": {
+      "pos": [
+        18,
+        0,
+        76
+      ],
+      "yaw": 3.1416,
+      "name": "the sea wall"
+    },
+    "is_boatframe": {
+      "pos": [
+        30,
+        0,
+        76
+      ],
+      "yaw": 1.5708,
+      "name": "the half-built boat"
+    },
+    "is_slip": {
+      "pos": [
+        30,
+        0,
+        91
+      ],
+      "yaw": 3.1416,
+      "name": "the boat slip"
+    },
+    "is_coop": {
+      "pos": [
+        -5,
+        0,
+        84
+      ],
+      "yaw": 0,
+      "name": "the hen coop"
+    },
+    "is_pebbles": {
+      "pos": [
+        -21,
+        0,
+        98
+      ],
+      "yaw": 1.5708,
+      "name": "the pebble beach"
+    },
+    "cl_vane": {
+      "pos": [
+        -84,
+        7.5,
+        -52
+      ],
+      "yaw": 0,
+      "name": "the wind vane"
+    },
+    "cl_gauge": {
+      "pos": [
+        -94,
+        7.5,
+        -34
+      ],
+      "yaw": 3.1416,
+      "name": "the rain gauge"
+    },
+    "cl_herbbank": {
+      "pos": [
+        -58,
+        0,
+        -60
+      ],
+      "yaw": 0,
+      "name": "the herb bank"
+    },
+    "cl_spring": {
+      "pos": [
+        -68,
+        0,
+        -62
+      ],
+      "yaw": 0,
+      "name": "the cliff spring"
+    },
+    "cl_ropewalk": {
+      "pos": [
+        -62,
+        0,
+        -44
+      ],
+      "yaw": 0,
+      "name": "the rope walk"
+    },
+    "cl_ledge": {
+      "pos": [
+        -70,
+        0,
+        -30
+      ],
+      "yaw": 0,
+      "name": "the cliff foot"
+    },
+    "hl_sledrack": {
+      "pos": [
+        80,
+        3.6,
+        -58
+      ],
+      "yaw": 0,
+      "name": "the sled rack"
+    },
+    "hl_waxbench": {
+      "pos": [
+        84.5,
+        3.6,
+        -63
+      ],
+      "yaw": 3.1416,
+      "name": "the wax bench"
+    },
+    "hl_porch": {
+      "pos": [
+        66,
+        1.8,
+        -70
+      ],
+      "yaw": 0,
+      "name": "the chalet porch"
+    },
+    "hl_cocoa": {
+      "pos": [
+        75.4,
+        1.8,
+        -62.0
+      ],
+      "yaw": 0,
+      "name": "the cocoa stove"
+    },
+    "sk_planks": {
+      "pos": [
+        -12,
+        0,
+        232
+      ],
+      "yaw": 0,
+      "name": "the plank stack"
+    },
+    "sk_walk": {
+      "pos": [
+        -6,
+        0,
+        212
+      ],
+      "yaw": 0,
+      "name": "the boardwalk edge"
+    },
+    "sk_ladder": {
+      "pos": [
+        12,
+        0,
+        232
+      ],
+      "yaw": 0,
+      "name": "the lamp ladder"
+    },
+    "fp_oven": {
+      "pos": [
+        -36,
+        0,
+        -290
+      ],
+      "yaw": 0,
+      "name": "the bread oven"
+    },
+    "fp_benchfog": {
+      "pos": [
+        -50,
+        0,
+        -296
+      ],
+      "yaw": 3.1416,
+      "name": "the street bench"
+    },
+    "fp_pier": {
+      "pos": [
+        -12,
+        0,
+        -310
+      ],
+      "yaw": 0,
+      "name": "the pier"
+    },
+    "fp_lobsters": {
+      "pos": [
+        -14,
+        0,
+        -320
+      ],
+      "yaw": 1.5708,
+      "name": "the lobster pots"
     }
   },
   "routines": {
@@ -1881,6 +2178,465 @@
         "at": 0.8,
         "haunt": "home",
         "doing": "feeding the stove"
+      }
+    ],
+    "lin_teahouse": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "warming the pots"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fv_teastep",
+        "doing": "sweeping the tea-house step"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "warming the pots"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fv_lanternrail",
+        "doing": "hanging paper lanterns"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "warming the pots"
+      }
+    ],
+    "bao_noodles": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "simmering broth"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fv_noodlecart",
+        "doing": "pulling noodles"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "simmering broth"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fv_wokfire",
+        "doing": "tossing the wok"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "simmering broth"
+      }
+    ],
+    "qiu_temple": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "sweeping the court"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fv_court",
+        "doing": "sitting very still"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "sweeping the court"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fv_bell",
+        "doing": "listening to the bell"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "sweeping the court"
+      }
+    ],
+    "ning_drum": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "stretching drumskins"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fv_drumrack",
+        "doing": "tuning the drums"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "stretching drumskins"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fv_dragonframe",
+        "doing": "measuring the dragon"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "stretching drumskins"
+      }
+    ],
+    "nella_cafe": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "pouring coffee"
+      },
+      {
+        "at": 0.3,
+        "haunt": "is_terrace",
+        "doing": "wiping the café tables"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "pouring coffee"
+      },
+      {
+        "at": 0.7,
+        "haunt": "is_seat",
+        "doing": "watching the ferry"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "pouring coffee"
+      }
+    ],
+    "jonne_nets": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "mending a net"
+      },
+      {
+        "at": 0.3,
+        "haunt": "is_nets",
+        "doing": "hanging the nets"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "mending a net"
+      },
+      {
+        "at": 0.7,
+        "haunt": "is_wall",
+        "doing": "checking the tide"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "mending a net"
+      }
+    ],
+    "ole_boats": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "planing a plank"
+      },
+      {
+        "at": 0.3,
+        "haunt": "is_boatframe",
+        "doing": "bending ribs"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "planing a plank"
+      },
+      {
+        "at": 0.7,
+        "haunt": "is_slip",
+        "doing": "tarring a hull"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "planing a plank"
+      }
+    ],
+    "vilja_eggs": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "counting eggs"
+      },
+      {
+        "at": 0.3,
+        "haunt": "is_coop",
+        "doing": "feeding the hens"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "counting eggs"
+      },
+      {
+        "at": 0.7,
+        "haunt": "is_pebbles",
+        "doing": "collecting sea glass"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "counting eggs"
+      }
+    ],
+    "arvo_weather": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "logging the weather"
+      },
+      {
+        "at": 0.3,
+        "haunt": "cl_vane",
+        "doing": "reading the wind vane"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "logging the weather"
+      },
+      {
+        "at": 0.7,
+        "haunt": "cl_gauge",
+        "doing": "emptying the rain gauge"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "logging the weather"
+      }
+    ],
+    "kerttu_herbs": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "sorting herbs"
+      },
+      {
+        "at": 0.3,
+        "haunt": "cl_herbbank",
+        "doing": "picking herbs"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "sorting herbs"
+      },
+      {
+        "at": 0.7,
+        "haunt": "cl_spring",
+        "doing": "washing roots"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "sorting herbs"
+      }
+    ],
+    "henrik_ropes": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "twisting rope"
+      },
+      {
+        "at": 0.3,
+        "haunt": "cl_ropewalk",
+        "doing": "walking the rope out"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "twisting rope"
+      },
+      {
+        "at": 0.7,
+        "haunt": "cl_ledge",
+        "doing": "testing a knot"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "twisting rope"
+      }
+    ],
+    "matti_sled": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "counting sleds"
+      },
+      {
+        "at": 0.3,
+        "haunt": "hl_sledrack",
+        "doing": "racking the sleds"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "counting sleds"
+      },
+      {
+        "at": 0.7,
+        "haunt": "hl_waxbench",
+        "doing": "waxing the runners"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "counting sleds"
+      }
+    ],
+    "anneli_chalet": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "laying the fire"
+      },
+      {
+        "at": 0.3,
+        "haunt": "hl_porch",
+        "doing": "shaking out the rugs"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "laying the fire"
+      },
+      {
+        "at": 0.7,
+        "haunt": "hl_cocoa",
+        "doing": "stirring the cocoa"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "laying the fire"
+      }
+    ],
+    "gunnar_boards": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "sawing planks"
+      },
+      {
+        "at": 0.3,
+        "haunt": "sk_planks",
+        "doing": "stacking planks"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "sawing planks"
+      },
+      {
+        "at": 0.7,
+        "haunt": "sk_walk",
+        "doing": "mending the boardwalk"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "sawing planks"
+      }
+    ],
+    "tuva_lamps": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "trimming wicks"
+      },
+      {
+        "at": 0.3,
+        "haunt": "sk_ladder",
+        "doing": "polishing lamp glass"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "trimming wicks"
+      },
+      {
+        "at": 0.7,
+        "haunt": "sk_steps",
+        "doing": "lighting the lamps"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "trimming wicks"
+      }
+    ],
+    "ingrid_bakes": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "kneading dough"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fp_oven",
+        "doing": "tending the oven"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "kneading dough"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fp_benchfog",
+        "doing": "having a break in the fog"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "kneading dough"
+      }
+    ],
+    "rolf_angler": [
+      {
+        "at": 0,
+        "haunt": "home",
+        "doing": "baiting hooks"
+      },
+      {
+        "at": 0.3,
+        "haunt": "fp_pier",
+        "doing": "fishing off the pier"
+      },
+      {
+        "at": 0.5,
+        "haunt": "home",
+        "doing": "baiting hooks"
+      },
+      {
+        "at": 0.7,
+        "haunt": "fp_lobsters",
+        "doing": "checking the pots"
+      },
+      {
+        "at": 0.8,
+        "haunt": "home",
+        "doing": "baiting hooks"
       }
     ]
   }
