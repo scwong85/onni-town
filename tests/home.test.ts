@@ -162,7 +162,7 @@ describe('the evening', () => {
     for (let old = 0; old <= 15; old++) expect(bondLevel(rescaleBond(old)), `old ${old}`).toBe(Math.min(5, Math.floor(old / 3)));
     const f = freshSave() as unknown as Record<string, unknown>;
     const m = migrate({ ...f, version: 22, home: { ...emptyHome(), bonds: { cat: 9, corgi: 15 } } });
-    expect(m.version).toBe(25);
+    expect(m.version).toBe(26);
     expect(bondLevel(m.home.bonds.cat!)).toBe(3);
     expect(bondLevel(m.home.bonds.corgi!)).toBe(5);
     expect(m.home.cared).toEqual([]);
@@ -198,7 +198,7 @@ describe('saving the house', () => {
     const f = freshSave() as unknown as Record<string, unknown>;
     const old: Record<string, unknown> = { ...f, version: 20 }; delete old.home;
     const m = migrate(old);
-    expect(m.version).toBe(25);
+    expect(m.version).toBe(26);
     expect(m.home).toEqual(emptyHome());
     const h = emptyHome(); addMaterials(h, ['shell']); h.owned.bench = 1; h.placed.floor1 = 'bench'; h.bonds.cat = 4;
     expect(sanitizeHome(JSON.parse(JSON.stringify(h)))).toEqual(h);
@@ -216,7 +216,7 @@ describe('M27: Home moves to free play', () => {
     const h = emptyHome(); h.mats.shell = 3; h.owned.rug = 1; h.placed.floor1 = 'rug'; h.bonds.corgi = 5;
     const { snacks: _s, ...oldHome } = h;
     const m = migrate({ ...f, version: 21, home: oldHome });
-    expect(m.version).toBe(25);
+    expect(m.version).toBe(26);
     expect(m.home).toEqual({ ...h, snacks: [], bonds: { corgi: rescaleBond(5) }, cared: [] });
     expect(sanitizeHome({ ...h, snacks: ['coffee', 'nope', 'bun'] }).snacks).toEqual(['coffee', 'bun']);
   });

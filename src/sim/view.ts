@@ -74,6 +74,9 @@ export interface ViewPlayer {
 export interface ViewPet { owner: number; slot?: number; kind: PetKind; pos: Vec3; facing: number; moving: boolean; /** M18: the parcel it is taking on an errand (-1 or absent: none). */ errand?: number;
   /** M23c: out on an errand or a pickup, and who it is going to. */ out?: boolean; to?: string }
 
+/** M38: an animal out in town, not yet won over. */
+export interface ViewWild { kind: PetKind; pos: Vec3; facing: number; moving: boolean; progress: number }
+
 export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { bag?: boolean; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; streamed?: boolean; surprise?: ParcelState['surprise']; stack?: boolean; pouch?: boolean; expressDue?: number; route?: number; routeOf?: number };
 
 export interface ViewState {
@@ -88,6 +91,7 @@ export interface ViewState {
   /** The team's shared Stamps. */
   shared: readonly string[];
   pets: ViewPet[];
+  wild?: ViewWild[];
   /** Everyone's quests today, as far as this client knows (M14). */
   quests: QuestBook;
   /** Round days (M17b, host only): the happenings going on now. */

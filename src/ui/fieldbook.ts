@@ -1,0 +1,99 @@
+/**
+ * M38: the field book. One page per animal: the name you gave it, where you met, eight small tasks (any five fill the
+ * page) and the book's own notes. Animals not met yet show only what people say about them. A new book starts with a
+ * choice of one of three. Plain DOM over the game, like `album.ts`.
+ */
+import { animalDefs, animalDef, FIRST_CHOICE, PAGE_FULL, pageFull, TASKS } from '../sim/animals';
+import { getPetDef, type PetKind } from '../sim/content';
+import { meetAnimal, nameAnimal, togglePet, type PlayerSave } from '../save/save';
+import { pageTurn } from './audio';
+import { leave } from './feel';
+import { icon } from './icons';
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const sentence = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
+
+export interface FieldBookOptions {
+  save: () => PlayerSave;
+  change: (next: PlayerSave) => void;
+  onClose: () => void;
+}
+
+/** The keys of a text box stay in it: they must not walk the courier or move the menu. */
+const keepKeys = (input: HTMLInputElement) => { for (const type of ['keydown', 'keyup'] as const) input.addEventListener(type, (e) => { if (e.code !== 'Escape') e.stopPropagation(); }); };
+
+function page(save: PlayerSave, kind: PetKind): string {
+  const a = animalDef(kind)!, p = save.animals[kind], species = getPetDef(kind).name;
+  if (!p) return `<section class="fb-page unmet" id="fb-${kind}"><h3>${icon('paw', 20)} Not met yet</h3><p class="muted">${esc(a.hint)}</p></section>`;
+  const along = save.pets.along.includes(kind);
+  const met = p.day ? `Met on day ${p.day}${p.district ? `, ${esc(a.place.toLowerCase())}` : ''}.` : 'With you since the beginning.';
+  return `<section class="fb-page${pageFull(p) ? ' full' : ''}" id="fb-${kind}">
+    <h3>${icon('paw', 20)} ${esc(p.name || species)} <small class="muted">${esc(species)}</small></h3>
+    <p class="muted">${met} Good with: ${esc(a.good.toLowerCase())}.</p>
+    <label class="fb-name">Name <input data-name="${kind}" maxlength="16" value="${esc(p.name)}" placeholder="${esc(species)}" autocomplete="off"></label>
+    <button class="btn tiny${along ? ' on' : ''}" data-along="${kind}" data-nav>${along ? '✓ Comes along' : 'Bring along'}</button>
+    <ul class="fb-tasks">${TASKS.map((t) => `<li class="${p.done.includes(t.id) ? 'done' : ''}">${p.done.includes(t.id) ? '✓' : '○'} ${esc(sentence(t.text(a)))}</li>`).join('')}</ul>
+    <p class="muted">${pageFull(p) ? '★ The page is full.' : `${p.done.length} of ${PAGE_FULL} to fill the page`} · ${p.count} deliveries together</p>
+    ${p.moments.length ? `<details><summary>Moments</summary>${p.moments.map((m) => `<p class="muted">${esc(m)}</p>`).join('')}</details>` : ''}
+  </section>`;
+}
+
+export function showFieldBook(o: FieldBookOptions): { close: () => void } {
+  const root = document.createElement('div');
+  root.className = 'ui screen full';
+  root.id = 'fieldbook';
+  document.body.appendChild(root);
+  const render = () => {
+    const save = o.save();
+    const none = !Object.keys(save.animals).length;
+    const met = animalDefs.filter((a) => save.animals[a.id]).length;
+    root.innerHTML = `<div class="card wide album">
+      <h2>Field book</h2>
+      <p class="muted album-count">${met} of ${animalDefs.length} met</p>
+      ${none ? `<div class="fb-first" id="fb-first"><p><b>Who walks with you first?</b> The others are out in the town.</p>${FIRST_CHOICE.map((k) => `<button class="btn" data-first="${k}" data-nav>${esc(getPetDef(k).name)} <span class="muted">${esc(animalDef(k)!.good.toLowerCase())}</span></button>`).join('')}</div>` : ''}
+      <div class="fb-pages">${animalDefs.map((a) => page(save, a.id)).join('')}</div>
+      <div class="sticky-foot"><button class="btn" id="fb-close" data-nav data-back>Back</button></div>
+    </div>`;
+    root.querySelectorAll<HTMLInputElement>('input[data-name]').forEach((input) => {
+      keepKeys(input);
+      input.addEventListener('change', () => { o.change(nameAnimal(o.save(), input.dataset.name as PetKind, input.value)); render(); });
+    });
+  };
+  render();
+  pageTurn();
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const first = t.closest<HTMLElement>('[data-first]');
+    if (first) {
+      const next = meetAnimal(o.save(), first.dataset.first as PetKind, 0, '');
+      if (next) { o.change(next); render(); pageTurn(); }
+      return;
+    }
+    const along = t.closest<HTMLElement>('[data-along]');
+    if (along) {
+      const next = togglePet(o.save(), along.dataset.along!);
+      if (next) { o.change(next); render(); }
+      return;
+    }
+    if (t.closest('#fb-close')) o.onClose();
+  });
+  return { close: () => leave(root) };
+}
+
+/** The moment an animal is won over: a small card to name it, over the town. */
+export function askName(kind: PetKind, done: (name: string) => void): void {
+  const a = animalDef(kind)!, species = getPetDef(kind).name;
+  const root = document.createElement('div');
+  root.className = 'ui fb-ask';
+  root.id = 'fb-ask';
+  root.innerHTML = `<div class="card" role="dialog" aria-label="A new friend"><h2>${icon('paw', 24)} ${esc(species)} is with you</h2>
+    <p class="muted">Good with ${esc(a.good.toLowerCase())}. It has a page in your field book now.</p>
+    <label class="fb-name">What will you call it? <input id="fb-ask-name" maxlength="16" placeholder="${esc(species)}" autocomplete="off"></label>
+    <button class="btn" id="fb-ask-ok" data-nav>That's it</button></div>`;
+  document.body.appendChild(root);
+  const input = root.querySelector('input')!;
+  keepKeys(input);
+  const close = () => { done(input.value); leave(root); };
+  root.querySelector('#fb-ask-ok')!.addEventListener('click', close);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') close(); });
+}

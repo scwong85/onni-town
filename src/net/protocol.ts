@@ -1,3 +1,5 @@
+import { PET_KINDS } from '../sim/content';
+import type { ViewWild } from '../sim/view';
 import { npcDefs, type Look } from '../sim/content';
 import type { InputFrame } from '../sim/input';
 import type { MoveMode, Scene } from '../sim/players';
@@ -6,7 +8,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 33; // M37: the Mail Hook in player snapshots
+export const PROTOCOL_VERSION = 34; // M38: animals out in town
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -150,6 +152,8 @@ export interface SnapParcel {
   pos: Vec3;
 }
 
+const WILD_BYTES = 11;
+
 /** M23c: `out` while on an errand or a pickup; `to`: the townsperson it is going to (a sender, then the recipient). */
 export interface SnapPet { owner: number; slot: number; pos: Vec3; facing: number; moving: boolean; out?: boolean; to?: string }
 
@@ -166,6 +170,8 @@ export interface Snapshot {
   broken?: number[];
   /** M23c Road Works: the speed strips down now (x, z; to 1 cm). */
   strips?: { x: number; y: number; z: number }[];
+  /** M38: animals not yet won over. */
+  wild?: ViewWild[];
 }
 
 const MODES: MoveMode[] = ['grounded', 'airborne', 'gliding', 'sledding'];
@@ -193,7 +199,7 @@ const PET_BYTES = 11;
 export function encodeSnapshot(s: Snapshot): ArrayBuffer {
   const broken = (s.broken ?? []).filter((i) => i >= 0 && i < 255).slice(0, 255);
   const strips = (s.strips ?? []).slice(0, 255);
-  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.players.filter(climbing).length * MANTLE_BYTES + s.players.filter(hooking).length * HOOK_BYTES + s.parcels.length * PARCEL_BYTES + s.pets.length * PET_BYTES + 1 + broken.length + 1 + strips.length * 6);
+  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.players.filter(climbing).length * MANTLE_BYTES + s.players.filter(hooking).length * HOOK_BYTES + s.parcels.length * PARCEL_BYTES + s.pets.length * PET_BYTES + 1 + broken.length + 1 + strips.length * 6 + 1 + (s.wild?.length ?? 0) * WILD_BYTES);
   const v = new DataView(buf);
   let o = 0;
   v.setUint8(o++, MSG_SNAPSHOT);
@@ -265,6 +271,15 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
   for (const i of broken) v.setUint8(o++, i);
   v.setUint8(o++, strips.length);
   for (const q of strips) for (const n of [q.x, q.y, q.z]) { v.setInt16(o, q16(n / 10)); o += 2; }
+  v.setUint8(o++, s.wild?.length ?? 0);
+  for (const w of s.wild ?? []) {
+    v.setUint8(o++, PET_KINDS.indexOf(w.kind));
+    for (const n of [w.pos.x, w.pos.y, w.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
+    const f = ((w.facing + Math.PI) / (2 * Math.PI)) % 1;
+    v.setUint16(o, Math.round((f < 0 ? f + 1 : f) * 65535)); o += 2;
+    v.setUint8(o++, w.moving ? 1 : 0);
+    v.setUint8(o++, Math.round(w.progress * 255));
+  }
   return buf;
 }
 
@@ -350,7 +365,17 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
   const strips: { x: number; y: number; z: number }[] = [];
   const ns = o < buf.byteLength ? v.getUint8(o++) : 0;
   for (let i = 0; i < ns; i++) { const x = v.getInt16(o) / 10, y = v.getInt16(o + 2) / 10, z = v.getInt16(o + 4) / 10; o += 6; strips.push({ x, y, z }); }
-  return { tick, day, ended, players, parcels, pets, broken, ...(strips.length ? { strips } : {}) };
+  const wild: ViewWild[] = [];
+  const nw = o < buf.byteLength ? v.getUint8(o++) : 0;
+  for (let i = 0; i < nw; i++) {
+    const kind = PET_KINDS[v.getUint8(o++)]!;
+    const n: number[] = [];
+    for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
+    const facing = (v.getUint16(o) / 65535) * 2 * Math.PI - Math.PI; o += 2;
+    const moving = v.getUint8(o++) === 1, progress = v.getUint8(o++) / 255;
+    wild.push({ kind, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, facing, moving, progress });
+  }
+  return { tick, day, ended, players, parcels, pets, broken, ...(strips.length ? { strips } : {}), ...(wild.length ? { wild } : {}) };
 }
 
 const INPUT_BYTES = 14;

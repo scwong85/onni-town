@@ -1,6 +1,7 @@
+import { animalDef } from '../sim/animals';
 import { lookOf } from '../save/save';
 import type { Look } from '../sim/content';
-import { adoptPet, buyCosmetic, buyGear, equipCosmetic, owns, petsAllowed, togglePet, RANK_NAMES, type PlayerSave } from '../save/save';
+import { buyCosmetic, buyGear, equipCosmetic, owns, petsAllowed, togglePet, RANK_NAMES, type PlayerSave } from '../save/save';
 import { icon, type IconName } from './icons';
 import { bindTryOn, liveStage } from './wardrobe';
 import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, isEarned, petDefs, shopDefs, type CosmeticSlot, type ShopId } from '../sim/content';
@@ -52,12 +53,13 @@ export function shopRows(shop: ShopId, save: PlayerSave): string {
   if (REGION_GEAR.includes(shop)) return gearCards(gearDefs.filter((g) => g.shop === shop));
   if (shop === 'supply') return gearCards(gearDefs.filter((g) => sells(g, 'supply')));
   const room = petsAllowed(save);
-  const head = save.pets.owned.length ? `<p class="muted">Pets along: ${save.pets.along.length} of ${room}${room < 4 ? ' (more from Senior Courier, Wind Rider, or with a pet harness)' : ''}.</p>` : '';
+  const head = save.pets.owned.length ? `<p class="muted">Pets along: ${save.pets.along.length} of ${room}${room < 4 ? ' (one more with a pet harness; Wilma brings four)' : ''}.</p>` : '';
   return head + `<div class="shelf-row"><div class="stamps shop-items">${petDefs.map((d) => {
     const owned = save.pets.owned.includes(d.id);
     const along = save.pets.along.includes(d.id);
-    const btn = owned ? `<button class="btn tiny${along ? ' on' : ''}" data-act="pet:${d.id}">${along ? '✓ Comes along' : 'Bring along'}</button>` : price(d.cost, d.id);
-    return card(d.id, icon('paw', 48), 'Pet', d.name, d.blurb, btn);
+    // M38: animals are met in the town, not bought. Their coats are changed in the wardrobe.
+    const btn = owned ? `<button class="btn tiny${along ? ' on' : ''}" data-act="pet:${d.id}">${along ? '✓ Comes along' : 'Bring along'}</button>` : '<span class="muted">Not met yet</span>';
+    return card(d.id, icon('paw', 48), 'Animal', d.name, owned ? d.blurb : animalDef(d.id)?.hint ?? d.blurb, btn);
   }).join('')}</div></div>`;
 }
 
@@ -68,7 +70,7 @@ export function shopAction(shop: ShopId, save: PlayerSave, act: string): PlayerS
   if (verb === 'pet') return togglePet(save, id);
   if (verb !== 'buy') return null;
   if (shop === 'chandlery') return gearDefs.some((g) => g.id === id) ? buyGear(save, id) : buyCosmetic(save, id);
-  return shop === 'outfitter' ? buyCosmetic(save, id) : shop === 'supply' || REGION_GEAR.includes(shop) ? buyGear(save, id) : adoptPet(save, id);
+  return shop === 'outfitter' ? buyCosmetic(save, id) : shop === 'supply' || REGION_GEAR.includes(shop) ? buyGear(save, id) : null;
 }
 
 /**

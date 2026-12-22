@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { upTo5 } from '../src/save/migrate';
-import { adoptPet, freshSave, petsAllowed, petsOf, togglePet } from '../src/save/save';
+import { freshSave, meetAnimal, petsAllowed, petsOf, togglePet } from '../src/save/save';
 import { petLimit } from '../src/sim/content';
 import { TICK_RATE } from '../src/sim/constants';
 import { planDay } from '../src/sim/dayplan';
@@ -52,18 +52,18 @@ describe('play-test fixes after M14', () => {
     expect(w.state.players[0]!.scene?.npcId).toBe(walker!.id);
   }, 60_000);
 
-  it('more pets come along with rank and the pet harness; a v4 save keeps its chosen pet', () => {
-    expect([1, 2, 3, 4, 5].map((r) => petLimit(r))).toEqual([1, 1, 2, 2, 3]);
-    expect(petLimit(5, 1)).toBe(4);
+  it('one animal comes along, whatever the rank, and the harness brings one more; a v4 save keeps its chosen pet', () => {
+    expect([1, 2, 3, 4, 5].map((r) => petLimit(r))).toEqual([1, 1, 1, 1, 1]);
+    expect(petLimit(5, 1)).toBe(2);
     const v4 = { ...freshSave(), version: 4, pets: { owned: ['seal', 'corgi'], chosen: 'corgi' } } as Record<string, unknown>;
     expect(upTo5(v4).pets).toEqual({ owned: ['seal', 'corgi'], along: ['corgi'] });
-    let s = { ...freshSave(), coins: 5000, rank: 3 };
-    s = adoptPet(s, 'seal')!; s = adoptPet(s, 'corgi')!; s = adoptPet(s, 'cat')!;
-    expect(petsAllowed(s)).toBe(2);
-    expect(s.pets.along).toEqual(['seal', 'corgi']); // the third waits at home
-    s = togglePet(s, 'cat')!; // full: the earliest chosen stays home
-    expect(petsOf(s)).toEqual(['corgi', 'cat']);
-    expect(petsAllowed({ ...s, gear: ['pet_harness'] })).toBe(3);
+    let s = { ...freshSave(), rank: 3 };
+    s = meetAnimal(s, 'seal', 1, 'harbour')!; s = meetAnimal(s, 'corgi', 2, 'oldtown')!;
+    expect(petsAllowed(s)).toBe(1);
+    expect(s.pets.along).toEqual(['corgi']); // the newest friend walks with you
+    s = togglePet(s, 'seal')!; // full: the earlier choice stays home
+    expect(petsOf(s)).toEqual(['seal']);
+    expect(petsAllowed({ ...s, gear: ['pet_harness'] })).toBe(2);
   });
 
   it('a corgi and a seal together: the corgi takes two, the seal a third, each follows at its own place', async () => {

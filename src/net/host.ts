@@ -1,3 +1,5 @@
+import { wildView } from '../sim/animals';
+import { dayFraction } from '../sim/day';
 import { isSnack, POCKETS } from '../sim/surprises';
 import { TICK_DT } from '../sim/constants';
 import type { DayPlan } from '../sim/dayplan';
@@ -222,7 +224,13 @@ export class HostSession implements Session {
       pets: s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3, ...(isOut(pet) ? { out: true } : {}), ...(petTarget(s, pet) ? { to: petTarget(s, pet) } : {}) })),
       broken: breakables(this.world.level).flatMap((b, i) => (s.broken[b.breakable!] !== undefined ? [i] : [])),
       strips: liveStrips(s),
+      wild: this.wild(),
     };
+  }
+
+  private wild() {
+    const s = this.world.state;
+    return wildView(s.wild, s.plan.weather, dayFraction(s.tick, s.day.dayLength), s.plan.open ?? []);
   }
 
   frame(): void { /* nothing per frame on the host */ }
@@ -237,7 +245,7 @@ export class HostSession implements Session {
     const pets = s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, kind: pet.kind, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3, errand: pet.errand, ...(isOut(pet) ? { out: true } : {}), ...(petTarget(s, pet) ? { to: petTarget(s, pet) } : {}) }));
     const state: ViewState = {
       tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries,
-      plan: this.started ? s.plan : null, shared: s.shared, pets, quests: questBookOf(this.world),
+      plan: this.started ? s.plan : null, shared: s.shared, pets, wild: this.wild(), quests: questBookOf(this.world),
       ...(s.plan.surprises ? { surprise: s.surprise } : {}),
       broken: Object.keys(s.broken),
       found: Object.keys(s.found).map(Number),

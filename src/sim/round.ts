@@ -356,6 +356,7 @@ export function roundPlanOptions(run: RunState, restored: readonly string[] = []
   return {
     seed: daySeed(run), players: 1, dayNumber: run.day, restored, lateMail: run.lateMail, weather: k.gale ? 'gale' : c.weather, event: c.event,
     pets: runPets(run).slice(0, petRoom(run)).map((kind) => ({ owner: 0, kind })),
+    paws: true,
     // Kai has no hand cart (M18): alone, his days bring a heavy parcel instead of a two-person one.
     ...(k.noCart ? { noDuo: true } : {}),
     round: { ...roundDay(run), ...(blocked.length ? { unreachable: blocked } : {}), ...extra },
@@ -566,7 +567,7 @@ export function shopStock(run: RunState, unlocked: readonly string[] = []): Shop
   // Bookbinding (M19a): +2 pages, one a visit, dearer each time (only with the page limit on).
   if (run.options.slots) items.push({ kind: 'binding', id: 'binding', price: bindingPrice(run) });
   // A courier with room in their pack (Wilma, M18) may be offered one they have; Adoption Day makes it cheaper.
-  const pets = petDefs.filter((p) => petRoom(run) > 1 || p.id !== run.pet);
+  const pets = petDefs.filter((p) => !p.wild && (petRoom(run) > 1 || p.id !== run.pet));
   const pet = pets[Math.floor(r() * pets.length)];
   if (pet) items.push({ kind: 'pet', id: pet.id, price: priced(run, roundTo5(Math.max(PRICES.pet, roundTo5(pet.cost / 20)) * Math.max(0.2, 1 - k.petDiscount))) });
   const gear = gearDefs.filter((g) => !run.gear.includes(g.id));
@@ -762,7 +763,7 @@ export function eventChoices(run: RunState): { choice: EventChoice; ok: boolean 
   if (ev.id === 'fortune') out.push({ choice: 'pay', ok: run.coins >= (def.cost ?? 15) && Boolean(run.nextCards) });
   else if (ev.id === 'market') out.push({ choice: 'trade', ok: tradeable(run, true).length > 0 });
   else if (ev.id === 'collector') out.push({ choice: 'sell', ok: tradeable(run).length > 0 });
-  else if (ev.id === 'stray') out.push({ choice: 'adopt', ok: petRoom(run) > 1 || petDefs.some((p) => p.id !== run.pet) }, { choice: 'feed', ok: run.snacks.length < POCKETS });
+  else if (ev.id === 'stray') out.push({ choice: 'adopt', ok: petRoom(run) > 1 || petDefs.some((p) => !p.wild && p.id !== run.pet) }, { choice: 'feed', ok: run.snacks.length < POCKETS });
   else if (ev.id === 'sauna') out.push({ choice: 'bet', ok: run.coins >= (def.bet ?? 20) });
   else if (ev.id === 'treasure') out.push({ choice: 'take', ok: true });
   // M19b's events.
@@ -808,7 +809,7 @@ export function answerEvent(run: RunState, choice: EventChoice, stamp?: string, 
     run.coins += price;
     result = `Sold for ${price} coins.`;
   } else if (choice === 'adopt') {
-    const pets = petDefs.filter((p) => petRoom(run) > 1 || p.id !== run.pet);
+    const pets = petDefs.filter((p) => !p.wild && (petRoom(run) > 1 || p.id !== run.pet));
     const pet = pets[Math.floor(r() * pets.length)]!;
     addPet(run, pet.id);
     result = `A new friend: ${pet.name}.`;

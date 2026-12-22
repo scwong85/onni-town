@@ -248,7 +248,7 @@ export class GuestSession implements Session {
     const state: ViewState = {
       tick: sample?.tick ?? 0,
       day: { dayLength: this.dayLength, phase: this.ended ? 'ended' : 'playing' },
-      players, parcels, deliveries: this.deliveries, plan: this.plan, shared: this.shared, pets, quests: this.quests,
+      players, parcels, deliveries: this.deliveries, plan: this.plan, shared: this.shared, pets, wild: sample?.wild ?? [], quests: this.quests,
       broken: this.brokenIds(this.interp.latest?.broken),
       strips: this.interp.latest?.strips ?? [],
     };

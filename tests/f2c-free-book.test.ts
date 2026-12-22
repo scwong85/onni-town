@@ -162,9 +162,9 @@ describe('F2c: the free-play book', () => {
     expect(perksFor(signatureIds(['kai']), 3, [], true).noCart).toBe(0);
     expect(perksFor(signatureIds(['siri']), 3, [], true).noSatchel).toBe(0);
     expect(perksFor(signatureIds(['bruno']), 2, [], true).canGlide).toBe(1);
-    expect(petCap(3, [], [])).toBe(2);
+    expect(petCap(3, [], [])).toBe(1);
     expect(petCap(3, [], ['wilma'])).toBe(4);
-    expect(petCap(3, [], ['kai'])).toBe(2);
+    expect(petCap(3, [], ['kai'])).toBe(1);
   });
 
   it('skipping a free-play choice pays coins', async () => {
@@ -181,7 +181,7 @@ describe('F2c: the free-play book', () => {
 
   it('save v20: an older save gains an empty book; a damaged one is cleaned; v19 books equip their first 8', () => {
     const f = freshSave();
-    expect(f.version).toBe(25);
+    expect(f.version).toBe(26);
     const old: Record<string, unknown> = { ...f, version: 18 };
     delete old.free;
     expect(migrate(old).free).toEqual(emptyFree());

@@ -212,6 +212,23 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   /** One view per pet: a courier may bring several (keyed by owner and slot). */
   const petKey = (owner: number, slot = 0) => owner * 8 + slot;
   const petLooks = new Map<number, string>();
+  /** M38: one view per wild animal: the animal, a faint ring under it and the part of the ring you have filled. */
+  const RING_SEGMENTS = 32;
+  const wildViews = new Map<PetKind, { view: PetView; ring: THREE.Mesh; back: THREE.Mesh }>();
+  const wildFor = (kind: PetKind) => {
+    let w = wildViews.get(kind);
+    if (!w) {
+      const coat = getPetDef(kind).variants?.[0]?.colors ?? {};
+      const view = new PetView(kit, kind, kind.length * 1.3, coat, '#c9d1db');
+      const flat = (color: string, opacity: number) => new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, RING_SEGMENTS).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false }));
+      const ring = flat('#f5c04a', 0.95), back = flat('#fffaf2', 0.35);
+      scene.add(view.group, back, ring);
+      w = { view, ring, back };
+      wildViews.set(kind, w);
+    }
+    w.view.group.visible = true; w.ring.visible = true;
+    return w;
+  };
   /**
    * Graphics PR 8: the coat comes from a hash of the owner's courier, the owner and the slot (deterministic, no sim
    * change), and the collar is in the owner's courier colour.
@@ -662,6 +679,16 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       decor.update(glow, (id) => streamer.built(id));
       for (const v of petViews.values()) v.group.visible = false;
       sniff.visible = false;
+      // M38: animals out in town, each with a ring that fills as you win it over.
+      for (const [k, w] of wildViews) { const on = state.wild?.some((x) => x.kind === k) ?? false; w.view.group.visible = on; w.ring.visible = on; }
+      for (const w of state.wild ?? []) {
+        const v = wildFor(w.kind);
+        v.view.update(w.pos, w.facing, w.moving, false, dt, time);
+        v.ring.position.set(w.pos.x, w.pos.y + 0.05, w.pos.z);
+        v.ring.geometry.setDrawRange(0, Math.round(w.progress * RING_SEGMENTS) * 6);
+        v.back.position.copy(v.ring.position);
+      }
+      for (const [k, w] of wildViews) w.back.visible = w.view.group.visible && Boolean(state.wild?.some((x) => x.kind === k));
       for (const pet of state.pets ?? []) {
         const slot = pet.slot ?? 0;
         const owner = state.players.find((p) => p.id === pet.owner);

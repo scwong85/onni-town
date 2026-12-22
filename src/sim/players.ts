@@ -210,6 +210,8 @@ export interface PlayerState {
   hookTo?: Vec3;
   hookLast?: number;
   hookHeldPrev?: boolean;
+  /** M38: good matches paid today. */
+  paws?: number;
   /** M37: this tick the line caught a parcel (its uid) or reached a recipient (their id). */
   hooked?: number;
   hookGave?: string;

@@ -744,6 +744,8 @@ The **Lantern Market**, **Kite Hill** and **Ice Fair** are special minigames lay
 | Pelican | 1200 | 1 | Carries one, and catches parcels you throw to it. |
 | Corgi | 1600 | 2 | Carries two, and sniffs out the way to their recipient. |
 | Goat | 2000 | 1 | Pulls a two-person parcel on its own, or carries one small. |
+| Hill fox | 0 | 1 | Good with secret mail. Met above the Hill at dusk. |
+| River otter | 0 | 1 | Good with urgent mail. Met on the Island. |
 <!-- END:gearpets -->
 
 You own pets and choose who comes along each morning. Wilma brings a pack of four. Pets avoid water and walls, take shortcuts around obstacles, and bound to just short of you if stuck for 3 seconds.

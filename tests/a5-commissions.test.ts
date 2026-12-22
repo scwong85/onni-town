@@ -107,7 +107,7 @@ describe('A5: commissions', () => {
     const v14 = { ...freshSave(), version: 14, meta: { ...freshSave().meta } } as Record<string, unknown>;
     delete (v14.meta as Record<string, unknown>).commissions;
     const m = migrate(JSON.parse(JSON.stringify(v14)));
-    expect(m.version).toBe(25);
+    expect(m.version).toBe(26);
     expect(m.meta.commissions).toEqual([]);
     const junk = { ...freshSave(), meta: { ...freshSave().meta, commissions: ['kai_kites', 'nope', 'kai_kites'] } };
     expect(migrate(JSON.parse(JSON.stringify(junk))).meta.commissions).toEqual(['kai_kites']);

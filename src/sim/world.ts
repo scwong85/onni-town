@@ -1,3 +1,4 @@
+import { animalDef, isAbroad, matches, newWild, PAWS_A_DAY, stepWild, type WildAnimal } from './animals';
 import { TICK_DT, TICK_RATE } from './constants';
 import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines, shopDefs, type PetKind } from './content';
 import { dayFraction, hasEnded, isGoldenHour, TEST_DAY_SECONDS, type DayState } from './day';
@@ -73,6 +74,8 @@ export interface DeliveryRecord {
   /** M18: how far it was thrown, how far it fell (metres), and which pet took it. */
   distance?: number;
   pet?: PetKind;
+  /** M38: the animal along that suited this mail. */
+  paws?: PetKind;
 }
 
 export type WorldEvent =
@@ -128,6 +131,8 @@ export type WorldEvent =
   /** A Snack eaten (M17b). */
   | { tick: number; type: 'snack'; playerId: number; snack: string }
   /** The evening at home: a route find picked up, or a thank-you gift from a recipient. */
+  /** M38: an animal won over. */
+  | { tick: number; type: 'befriend'; playerId: number; kind: PetKind }
   | { tick: number; type: 'gather'; playerId: number; kind: string; why: 'find' | 'gift'; from?: string }
   /** M18: a pet sent off with a parcel (Wilma); a stack scattered (Bruno); a challenge parcel delivered (done: as asked). */
   | { tick: number; type: 'petSend'; playerId: number; parcelUid: number; slot: number }
@@ -206,6 +211,8 @@ export interface WorldState {
   /** Draft rounds opened so far. */
   draftRound: number;
   pets: PetState[];
+  /** M38: animals out in town, not yet won over. */
+  wild: WildAnimal[];
   /** The mail stream (M12): next stream entry, and the earliest tick it may arrive. */
   mail: { index: number; next: number };
   /** Quests finished today (M14): the save adds their rewards. */
@@ -251,7 +258,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
-    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {}, found: {}, bag: [] },
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], wild: (plan.wild ?? []).map(newWild), mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {}, found: {}, bag: [] },
     physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false, skip: 0,
   };
   if (opts.plan) beginDay(world, opts.plan);
@@ -274,6 +281,7 @@ export function beginDay(world: World, plan: DayPlan): void {
   world.level = levelFor(plan);
   world.physics.addBoxes(planBoxes(plan));
   world.env = envFor(plan);
+  s.wild = (plan.wild ?? []).map(newWild);
   s.pets = [];
   for (const dp of plan.pets ?? []) {
     const owner = s.players[dp.owner];
@@ -429,6 +437,22 @@ const mailScale = (s: WorldState) => Math.min(1, s.day.dayLength / 900);
 const POST_OFFICE = 'halla_post';
 /** M32: whoever holds today's overflow mail: the start district's post, else Halla. */
 const postOf = (s: WorldState): string => s.plan.post ?? POST_OFFICE;
+
+/** M38: the animals out today, and who wins one over. */
+function stepAnimals(world: World): void {
+  const s = world.state;
+  if (!s.wild.length) return;
+  const open = s.plan.open ?? [], fraction = dayFraction(s.tick, s.day.dayLength);
+  const seekers = s.players.filter((p) => p.active).map((p) => ({ id: p.id, x: p.pos.x, z: p.pos.z, speed: Math.hypot(p.vel.x, p.vel.z), grounded: p.grounded }));
+  const thrown = s.parcels.filter((q) => q.flying && !q.delivered && q.thrownBy >= 0).map((q) => ({ x: q.pos.x, y: q.pos.y, z: q.pos.z, by: q.thrownBy }));
+  for (const w of [...s.wild]) {
+    if (!isAbroad(animalDef(w.kind)!, s.plan.weather, fraction, open)) continue;
+    const who = stepWild(w, seekers, thrown, s.plan.seed, TICK_DT);
+    if (who < 0) continue;
+    s.wild = s.wild.filter((x) => x !== w);
+    s.events.push({ tick: s.tick, type: 'befriend', playerId: who, kind: w.kind });
+  }
+}
 
 /** Whenever fewer than the plan's target are waiting, the next parcel of the stream arrives (M12). */
 function arriveMail(world: World): void {
@@ -895,6 +919,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
   if (playing && dialoguePause(s)) { world.physics.step(dt); return; }
   if (playing) for (const pet of s.pets) updatePet(world, pet, dt, now);
   if (playing) arriveMail(world);
+  if (playing) stepAnimals(world);
   if (playing && s.plan.surprises) runSurprises(world);
 
   const raining = happening(s, 'downpour');
@@ -946,7 +971,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
         parcel.flying = false;
         deliver(world, thrower, parcel, parcel.recipientId, now, 'drop');
         if (parcel.delivered && !thrower.grounded) refreshAir(thrower);
-      } else if (r === 'landed') landUncaught(s, parcel);
+      } else if (r === 'landed') { parcel.down = true; landUncaught(s, parcel); }
       else if (r === 'lost') { resetParcel(parcel, THROW.lostDamage); s.events.push({ tick: s.tick, type: 'splash', parcelUid: parcel.uid }); }
     } else if (parcel.pet) {
       const pet = s.pets.find((q) => q.owner === parcel.petOf && q.slot === (parcel.petSlot ?? 0));
@@ -2405,7 +2430,12 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const herdWarmth = (parcel.pet && via !== 'pet' ? k.petBackWarmth : 0) + (herdPass && k.tossLead && k.herdHandOver && (parcel.petSlot ?? 0) === p.lead ? 1 : 0) + piper;
   // Stopwatch (M23b Rush): due mail beaten by 30 s or more.
   const early = k.stopwatch && onTime && due !== undefined && due - dayNow >= EXPRESS.stopwatch / s.day.dayLength ? 1 : 0;
-  const extraWarmth = stars > 0 ? k.bargainStars + (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (warm ? k.warmWarmth : 0) + (via === 'throw' && k.airMail ? SIGNATURE_WARMTH.airMail : 0) + (via === 'drop' && k.airDrop ? SIGNATURE_WARMTH.airDrop : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
+  const paws = s.plan.paws && stars > 0 && (p.paws ?? 0) < PAWS_A_DAY ? s.pets.find((q) => q.owner === p.id && matches(q.kind, {
+    traits: def.traits, size: def.size, distance: trip, riddle: Boolean(s.plan.parcels[parcel.uid]?.quest), dropped: Boolean(parcel.down),
+    thrown: via === 'throw' || via === 'drop' || via === 'slot', due: due !== undefined,
+  }))?.kind : undefined;
+  if (paws) p.paws = (p.paws ?? 0) + 1;
+  const extraWarmth = stars > 0 ? (paws ? 1 : 0) + k.bargainStars + (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (warm ? k.warmWarmth : 0) + (via === 'throw' && k.airMail ? SIGNATURE_WARMTH.airMail : 0) + (via === 'drop' && k.airDrop ? SIGNATURE_WARMTH.airDrop : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
   // M30: a round counts stars. A delivery scores its 1–3 ★ plus bonus ★ (what was round Warmth on top of the rating):
   // golden hour +1, Early Bird's first half-minute +1, on-time mail +1, a card's every-Nth-delivery star, and the
   // Wedding doubles the lot. Free play keeps Warmth (no round card, so none of the round extras).
@@ -2461,7 +2491,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
     playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, trip: Math.round(trip), ...(run >= 2 ? { run } : {}), ...(juggles >= 2 ? { juggle: juggles } : {}), ...(express ? { express: true } : {}), ...(stop ? { route: stop } : {}), ...(late ? { late: true } : {}),
     ...(flourishes.length ? { flourishes } : {}),
     ...(stars < 3 ? { why: shortfallReasons({ stars, condition: parcel.condition, quality: temperatureQuality(parcel.defId, parcel.temperature), traits: def.traits, late }) } : {}),
-    ...(via ? { via } : {}), ...(distance ? { distance: Math.round(distance * 10) / 10 } : {}), ...(petKind ? { pet: petKind } : {}),
+    ...(via ? { via } : {}), ...(distance ? { distance: Math.round(distance * 10) / 10 } : {}), ...(petKind ? { pet: petKind } : {}), ...(paws ? { paws } : {}),
   };
   s.deliveries.push(record);
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });

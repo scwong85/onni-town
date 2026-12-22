@@ -71,6 +71,8 @@ export interface ParcelState {
   fetched?: boolean;
   /** M22: the tick a courier last took it (Hand-off). Sim only. */
   takenAt?: number;
+  /** M38: it was thrown, missed and lay on the ground. */
+  down?: boolean;
   /** M18 Bruno: stacked on the parcel in his hands (it is also `bag`, so it follows him and is delivered like one). */
   stack?: boolean;
   /** M18: where it was thrown from, and whether the thrower was in the air (Air Mail's Long shot, Trick Shot). */

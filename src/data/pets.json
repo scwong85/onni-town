@@ -151,5 +151,59 @@
     }
    }
   ]
+ },
+ {
+  "id": "fox",
+  "name": "Hill fox",
+  "blurb": "Good with secret mail. Met above the Hill at dusk.",
+  "cost": 0,
+  "carry": 1,
+  "speed": 8,
+  "wild": true,
+  "variants": [
+   {
+    "name": "Red",
+    "colors": {
+     "fur": "#d9662e",
+     "light": "#fff1dc",
+     "dark": "#4a2c22"
+    }
+   },
+   {
+    "name": "Silver",
+    "colors": {
+     "fur": "#7d8590",
+     "light": "#e8e8ea",
+     "dark": "#2e2a30"
+    }
+   }
+  ]
+ },
+ {
+  "id": "otter",
+  "name": "River otter",
+  "blurb": "Good with urgent mail. Met on the Island.",
+  "cost": 0,
+  "carry": 1,
+  "speed": 8,
+  "wild": true,
+  "variants": [
+   {
+    "name": "Brown",
+    "colors": {
+     "fur": "#7a5236",
+     "light": "#e3c9a6",
+     "dark": "#3f2a1c"
+    }
+   },
+   {
+    "name": "Dark",
+    "colors": {
+     "fur": "#4c3a30",
+     "light": "#c9b39a",
+     "dark": "#241a14"
+    }
+   }
+  ]
  }
 ]

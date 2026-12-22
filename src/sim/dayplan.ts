@@ -6,6 +6,7 @@ import { pickFavour, type FavourAsk } from './favours';
 import { getNpcDef, getParcelDef, isAvailable, npcDefs, parcelDefs, shopDefs, type ParcelDef, type PetKind } from './content';
 import { BRIDGE_WORKS, districtAt, districtPost, districtRing, districtStart, regionAt, regionIce, level as baseLevel, withBoxes, type Box, type Level, type Zone } from './level';
 import { mulberry32 } from './rng';
+import { wildToday } from './animals';
 import { hashSeed, MAX_RANK } from './stamps';
 import { GOLDEN_FRACTION } from './day';
 import { planSchedule, type Stop } from './routines';
@@ -172,6 +173,9 @@ export interface DayPlan {
   dayNumber: number;
   players: number;
   weather: Weather;
+  /** M38: animals out in town today, not yet met; and whether matchups pay. */
+  wild?: PetKind[];
+  paws?: boolean;
   event: DayEvent;
   /** m/s, non-zero only in a gale. */
   wind: { x: number; z: number };
@@ -234,6 +238,10 @@ export interface PlanOptions {
   /** Who brings which pet today (M13). Omitted: a solo courier brings `petKind` (default the seal pup), as before M13. */
   pets?: readonly DayPet[];
   petKind?: PetKind;
+  /** M38: the animals the courier has met. Given (free play), today may hold one of the others. */
+  known?: readonly PetKind[];
+  /** M38: an animal along that suits the mail pays a star. */
+  paws?: boolean;
   /** A solo courier with no hand cart (Kai): no two-person parcels; a heavy one-person parcel takes the dawn one's place. */
   noDuo?: boolean;
   /** A round day (M17): every district reachable, mail focused on the card's districts, tiers by day. */
@@ -531,6 +539,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
     goldenFraction: (R ? 1 / 6 : GOLDEN_FRACTION) * (event === 'lanterns' ? 2 : 1) + (R?.goldenBonus ?? 0),
     starsForThree: scale.starsForThree, parcels, restored, drafts: true,
+    ...(o.known && !R ? { wild: wildToday(o.known, weather, open) } : {}),
+    ...(o.paws ? { paws: true } : {}),
     pets: (o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : []).map((x) => (o.bonds?.[x.kind] ? { ...x, bond: o.bonds[x.kind]! } : x)),
     open, shortcuts,
     schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
