@@ -217,6 +217,8 @@ These are targets, not measurements. Writing quality is the main risk, more than
 
 ## 10. Milestones (one per session)
 
+> **Proposed change, waiting for a yes:** `R-collect-loop-research.md` puts animals (M38) and district challenges (M39) before the story slice (M40), and lets the evening choice of an animal replace the three story Stamp slots in 5.2b.
+
 | | What | Done when |
 |---|---|---|
 | **M37** | **Mail Hook (pull) and 10 Bargains, in the rounds you play now** | Hooks in all 8 districts; a bot crosses a hook line in each; Bargains in the shop; balance run within 5 points of today's win rate; **you have played it and say days feel different** |
