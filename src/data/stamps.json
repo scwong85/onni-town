@@ -5255,6 +5255,317 @@
         "glyph": "pass_keeper"
       },
       "role": "scaler"
+    },
+    {
+      "id": "hook_and_line",
+      "name": "Hook and Line",
+      "blurb": "You have the Mail Hook, and its line hands mail to the recipient from a distance. You give up: the dash and the kick-sled.",
+      "rarity": "uncommon",
+      "tags": [
+        "throw"
+      ],
+      "scope": "personal",
+      "bargain": true,
+      "freePlay": false,
+      "effects": [
+        {
+          "stat": "canHook",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "hookLine",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "canDash",
+          "op": "flag",
+          "value": 0
+        },
+        {
+          "stat": "canSled",
+          "op": "flag",
+          "value": 0
+        }
+      ],
+      "art": {
+        "glyph": "skill_dash"
+      },
+      "role": "engine"
+    },
+    {
+      "id": "open_hands",
+      "name": "Open Hands",
+      "blurb": "A second parcel of any kind rides on your back, heavy ones too (not two-person mail). You give up: room for more than that one, and you walk 10% slower.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "bargain": true,
+      "freePlay": false,
+      "effects": [
+        {
+          "stat": "satchel",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "openHands",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "walk",
+          "op": "mul",
+          "value": 0.9
+        }
+      ],
+      "art": {
+        "glyph": "dry_bag"
+      },
+      "role": "engine"
+    },
+    {
+      "id": "late_shift",
+      "name": "Late Shift",
+      "blurb": "Golden hour starts at midday and lasts until sunset. You give up: before it, deliveries tip nothing.",
+      "rarity": "uncommon",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "bargain": true,
+      "freePlay": false,
+      "effects": [
+        {
+          "stat": "nightOwl",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "dry_bag"
+      },
+      "role": "engine"
+    },
+    {
+      "id": "blind_post",
+      "name": "Blind Post",
+      "blurb": "+2 bonus ★ on every delivery. You give up: who a parcel is for stays hidden until you have been near them or asked anyone in town.",
+      "rarity": "uncommon",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "bargain": true,
+      "freePlay": false,
+      "effects": [
+        {
+          "stat": "bargainStars",
+          "op": "add",
+          "value": 2
+        },
+        {
+          "stat": "blindPost",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "dry_bag"
+      },
+      "role": "engine"
+    },
+    {
+      "id": "last_in",
+      "name": "Last In, First Out",
+      "blurb": "Tips are doubled, and +1 bonus ★ on every delivery. You give up: only the parcel you took most recently can be delivered.",
+      "rarity": "uncommon",
+      "tags": [
+        "carry"
+      ],
+      "scope": "personal",
+      "bargain": true,
+      "freePlay": false,
+      "effects": [
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 2
+        },
+        {
+          "stat": "bargainStars",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "lifo",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "dry_bag"
+      },
+      "role": "engine"
+    },
+    {
+      "id": "hot_coals",
+      "name": "Hot Coals",
+      "blurb": "Nothing warms or cools while you keep moving. You give up: standing still, it drifts three times as fast.",
+      "rarity": "uncommon",
+      "tags": [
+        "temperature"
+      ],
+      "scope": "personal",
+      "bargain": true,
+      "freePlay": false,
+      "effects": [
+        {
+          "stat": "hotCoals",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "dry_bag"
+      },
+      "role": "engine"
+    },
+    {
+      "id": "storm_contract",
+      "name": "Storm Contract",
+      "blurb": "Gale Dash, gust riding and a second dash in the air. You give up: it is a gale every day.",
+      "rarity": "uncommon",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "bargain": true,
+      "freePlay": false,
+      "effects": [
+        {
+          "stat": "canDash",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "canGust",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "dashes",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "gale",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "skill_dash"
+      },
+      "role": "engine"
+    },
+    {
+      "id": "slim_pickings",
+      "name": "Slim Pickings",
+      "blurb": "Tips are tripled, and +3 bonus ★ on every delivery. You give up: half as much mail.",
+      "rarity": "uncommon",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "bargain": true,
+      "freePlay": false,
+      "effects": [
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 3
+        },
+        {
+          "stat": "bargainStars",
+          "op": "add",
+          "value": 3
+        },
+        {
+          "stat": "slim",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "dry_bag"
+      },
+      "role": "engine"
+    },
+    {
+      "id": "paper_wings",
+      "name": "Paper Wings",
+      "blurb": "Umbrella glide, falling half as fast, even with fragile mail. You give up: you cannot take heavy parcels in your hands.",
+      "rarity": "uncommon",
+      "tags": [
+        "movement"
+      ],
+      "scope": "personal",
+      "bargain": true,
+      "freePlay": false,
+      "effects": [
+        {
+          "stat": "canGlide",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "fragileAir",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "glideFall",
+          "op": "mul",
+          "value": 0.5
+        },
+        {
+          "stat": "noHeavy",
+          "op": "flag",
+          "value": 1
+        }
+      ],
+      "art": {
+        "glyph": "skill_glide"
+      },
+      "role": "engine"
+    },
+    {
+      "id": "on_credit",
+      "name": "On Credit",
+      "blurb": "120 coins the moment you sign. You give up: tips are 40% lower for the rest of the round.",
+      "rarity": "uncommon",
+      "tags": [
+        "social"
+      ],
+      "scope": "personal",
+      "bargain": true,
+      "freePlay": false,
+      "effects": [
+        {
+          "stat": "tips",
+          "op": "mul",
+          "value": 0.6
+        }
+      ],
+      "art": {
+        "glyph": "dry_bag"
+      },
+      "role": "engine",
+      "coinsNow": 120
     }
   ],
   "synergies": [

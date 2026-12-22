@@ -14,8 +14,7 @@ import { asc, ascOn, ascScore, MAX_ASCENSION, winPostStamps } from './ascension'
 import { mulberry32 } from './rng';
 import {
   bookCount, bookPages, drawStamps, getStampDef, hashSeed, isKeepsake, keepsakeDefs, LEGENDARY_CHANCE, legendaryDayScale, legendaryPool, roundPerks, roundPool, stampDefs, upgradable, usable, type Perks,
-  stylesOf, convertible, subclassBadge, subclassOf, tidySubclass,
-} from './stamps';
+  stylesOf, convertible, subclassBadge, subclassOf, tidySubclass, bargainDefs, MAX_BARGAINS } from './stamps';
 import { FAVOUR } from './favours';
 import { BLACK_SEAL, eventFor, getEvent, POCKETS, SNACK_PRICE, snackDefs, type EventId } from './surprises';
 
@@ -311,9 +310,9 @@ export function roundDay(run: RunState): RoundDay {
   return {
     day: run.day, card: c.id, festival: run.festival,
     target: Math.max(1, Math.round(base * asc(L, 'targets', 1)) - ease),
-    focus: [...c.focus], tierWeights: tiers, dawn: curve.dawn,
+    focus: [...c.focus], tierWeights: tiers, dawn: runPerks(run).slim ? Math.ceil(curve.dawn / 2) : curve.dawn,
     startPref: startPref(run.seed, run.day, c.id), ...((c as DayCard).generic ? { generic: true } : {}),
-    mailTarget: Math.max(2, curve.mailTarget + ((c as DayCard).mailTargetAdd ?? 0)),
+    mailTarget: runPerks(run).slim ? Math.max(1, Math.ceil((curve.mailTarget + ((c as DayCard).mailTargetAdd ?? 0)) / 2)) : Math.max(2, curve.mailTarget + ((c as DayCard).mailTargetAdd ?? 0)),
     dueShare: Math.min(0.9, (c.dueShare ?? curve.dueShare) + (dueMul < 1 ? 0.1 : 0)),
     ...(dueMul !== 1 ? { dueMul } : {}),
     ...(asc(L, 'weather', 1) !== 1 ? { weatherShift: asc(L, 'weather', 1) } : {}),
@@ -355,7 +354,7 @@ export function roundPlanOptions(run: RunState, restored: readonly string[] = []
     ...(k.goldenSecs ? { goldenBonus: k.goldenSecs / ROUND.dayLength } : {}),
   };
   return {
-    seed: daySeed(run), players: 1, dayNumber: run.day, restored, lateMail: run.lateMail, weather: c.weather, event: c.event,
+    seed: daySeed(run), players: 1, dayNumber: run.day, restored, lateMail: run.lateMail, weather: k.gale ? 'gale' : c.weather, event: c.event,
     pets: runPets(run).slice(0, petRoom(run)).map((kind) => ({ owner: 0, kind })),
     // Kai has no hand cart (M18): alone, his days bring a heavy parcel instead of a two-person one.
     ...(k.noCart ? { noDuo: true } : {}),
@@ -547,6 +546,12 @@ export function shopStock(run: RunState, unlocked: readonly string[] = []): Shop
   // M36: five Stamps on the table (it was three: with 20% of mail fragile a courier needs room to find Dry Bag, Ice Pack or Hot Pocket). A8 (M19a): a thinner table.
   const n = asc(run.ascension ?? 0, 'shopStamps', 5);
   const items: ShopItem[] = drawStamps(r, roundPool(run.courier, unlocked, k, borrowedCouriers(run, k)), n, 1 + 0.35 * (run.day - 1), legendaryDayScale(run.day)).map((id) => ({ kind: 'stamp', id, price: stampPrice(run, id) }));
+  // M37: one Bargain on the table as well, until the book holds two (its own random stream).
+  if (run.stamps.filter((id) => getStampDef(id).bargain).length < MAX_BARGAINS) {
+    const deals = bargainDefs().filter((d) => !run.stamps.includes(d.id));
+    const deal = deals[Math.floor(rngFor(run, 0x8a6, run.day, run.rerollCount)() * deals.length)];
+    if (deal) items.push({ kind: 'stamp', id: deal.id, price: stampPrice(run, deal.id) });
+  }
   // M19b: from A8 a legendary sometimes sits on the table (once they are open). M25: from A6 a courier's own.
   if ((run.ascension ?? 0) >= 6) {
     const legends = legendaryPool(unlocked, k, run.courier).filter((d) => !run.stamps.includes(d.id) && ((run.ascension ?? 0) >= 8 || d.courier));
@@ -592,7 +597,7 @@ export function buy(run: RunState, i: number): boolean {
   if (item.kind === 'snack' && run.snacks.length >= POCKETS) return false;
   run.coins -= item.price;
   shop.bought.push(i);
-  if (item.kind === 'stamp') run.stamps.push(item.id);
+  if (item.kind === 'stamp') { run.stamps.push(item.id); run.coins += getStampDef(item.id).coinsNow ?? 0; }
   else if (item.kind === 'snack') run.snacks.push(item.id);
   else if (item.kind === 'skill') run.skills.push(item.id);
   else if (item.kind === 'pet') addPet(run, item.id as PetKind);

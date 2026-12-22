@@ -354,7 +354,7 @@ export class Hud {
     // M29 step 4: the rule a carried parcel sets, said once when it bites (not again for a few seconds).
     if (e.type === 'blocked' && e.playerId === localId && performance.now() > (this.blockedAt[e.what] ?? 0)) {
       this.blockedAt[e.what] = performance.now() + 4000;
-      this.whisper(e.what === 'jump' ? '🥚 Fragile: no jumping' : e.what === 'dash' ? '❄ Cold: no dashing' : '♨ Hot: hands only', 2200);
+      this.whisper(e.what === 'jump' ? '🥚 Fragile: no jumping' : e.what === 'dash' ? '❄ Cold: no dashing' : e.what === 'order' ? '📮 Last in, first out: the newest parcel first' : '♨ Hot: hands only', 2200);
     }
     else if (e.type === 'happening' && e.phase === 'warn') this.toast(`⛅ ${getHappening(e.id).warn ?? ''}`, 3600, 'critical');
     else if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);

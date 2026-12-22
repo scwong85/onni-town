@@ -1,3 +1,4 @@
+import { trackBlind } from './ui/blind';
 import { HOOK } from './sim/hook';
 import { setRoundWords } from './ui/words';
 import { InputManager } from './input';
@@ -850,6 +851,7 @@ async function boot() {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
       renderer.setHookReach(k && k.canHook >= 1 ? HOOK.reach * k.hookReach : 0);
+      trackBlind(state, session.localId, Boolean(k?.blindPost), townNow(baseLevel, state.plan, state.tick / TICK_RATE, state.day.dayLength).posOf);
     }
     music.setSwell(hud.chainFull && state.day.phase === 'playing');
     music.update(state, dt, situationOf(state));

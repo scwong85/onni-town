@@ -22,6 +22,10 @@ export interface StampDef {
   skill?: boolean;
   /** M17: a courier's signature, always on for them; never offered. */
   innate?: boolean;
+  /** M37: it changes a rule and costs something. Sold only in the round's shop, two to a book at most. */
+  bargain?: boolean;
+  /** M37 On Credit: coins paid the moment it is bought. */
+  coinsNow?: number;
   /** M19b: a run-long relic from a black seal or the ghost; no page, never sold or removed. */
   keepsake?: boolean;
   /** M19b: only useful with this perk (a courier's signature, mostly): borrowed badges skip it without. */
@@ -202,6 +206,12 @@ export interface Perks {
    * in the air; hands mail over down the line (the Hook and Line bargain).
    */
   canHook: number; hookReach: number; hookPull: number; hookKeep: number; hookAir: number; hookLine: number;
+  /**
+   * M37 Bargains: the satchel takes any one-person parcel; golden hour from midday and no tips before it; recipients
+   * hidden until asked; only the newest parcel delivers; no drift on the move, triple standing; a gale every day; half
+   * the mail; bonus ★ on every delivery.
+   */
+  openHands: number; nightOwl: number; blindPost: number; lifo: number; hotCoals: number; gale: number; slim: number; bargainStars: number;
   secondGear: number; strideKeep: number; dashes: number; dive: number; diveTip: number; thermals: number; neverLand: number; diveBomb: number;
   /** M22 play-test: Sprinter's corner and stop keeps, a ground dash to full, a full-momentum tip and chain; Flock's heel jobs. */
   strideTurn: number; strideStop: number; dashStride: number; strideTip: number; pacer: number; herdJob: number;
@@ -291,6 +301,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   stack: 0, duoSolo: 0, heavyFree: 0, throwCap: 0, steady: 0, sturdy: 0, shoulder: 0, deadlift: 1, bigMail: 0, forklift: 0, removals: 0,
   airDrop: 0, noSatchel: 0, highDive: 0, skyMail: 0, updraft: 0, airJumps: 1, expressLane: 0, hotPotato: 0, tailspin: 0, dashMul: 1,
   stride: 0, strideFill: 3, strideMax: 1, strideWalk: 0, longJump: 0, hurdler: 0, slideBy: 0, runningDrop: 0, swoop: 0, canHook: 1, hookReach: 1, hookPull: 1, hookKeep: 1, hookAir: 0, hookLine: 0,
+  openHands: 0, nightOwl: 0, blindPost: 0, lifo: 0, hotCoals: 0, gale: 0, slim: 0, bargainStars: 0,
   secondGear: 0, strideKeep: 0, dashes: 1, dive: 0, diveTip: 0, thermals: 0, neverLand: 0, diveBomb: 0,
   strideTurn: 0, strideStop: 0, dashStride: 0, strideTip: 0, pacer: 0, herdJob: 0,
   goldenSecs: 0, compass: 0, piggyBank: 0, wishbone: 0, sealDue: 0, flask: 0, festivalEase: 0, chainLight: 0, midas: 0, overtime: 0, penPal: 0, unionCard: 0, warmTip: 0, warmWarmth: 0, fragileAir: 0, hotStash: 0, coldDash: 0,
@@ -421,7 +432,7 @@ function weightedPick(rng: () => number, pool: StampDef[]): StampDef | undefined
 /** The team's shared Stamp for a draft round (or null when none is left). */
 export function sharedOffer(seed: number, round: number, owned: readonly string[]): string | null {
   const rng = mulberry32(hashSeed(seed, round, 0x5ad));
-  const pool = stampDefs.filter((s) => s.scope !== 'personal' && !s.courier && !s.skill && !s.innate && !roundOnly(s) && !owned.includes(s.id));
+  const pool = stampDefs.filter((s) => s.scope !== 'personal' && !s.courier && !s.skill && !s.innate && !s.bargain && !roundOnly(s) && !owned.includes(s.id));
   return weightedPick(rng, pool)?.id ?? null;
 }
 
@@ -430,7 +441,7 @@ export function personalOffers(
   seed: number, round: number, playerId: number, owned: readonly string[], rank = MAX_RANK,
 ): string[] {
   const rng = mulberry32(hashSeed(seed, round, playerId + 1, 0x9e1));
-  let pool = stampDefs.filter((s) => s.scope !== 'shared' && !s.courier && !s.skill && !s.innate && !ROUND_ONLY.has(s.id) && !roundOnly(s) && !owned.includes(s.id) && !(s.requires === 'sled' && rank < 3));
+  let pool = stampDefs.filter((s) => s.scope !== 'shared' && !s.courier && !s.skill && !s.innate && !s.bargain && !ROUND_ONLY.has(s.id) && !roundOnly(s) && !owned.includes(s.id) && !(s.requires === 'sled' && rank < 3));
   const out: string[] = [];
   while (out.length < 3 && pool.length) {
     const s = weightedPick(rng, pool)!;
@@ -454,7 +465,7 @@ const roundOnly = (s: StampDef) => Boolean(s.keepsake) || s.rarity === 'legendar
 export function roundPool(courier: string, unlocked: readonly string[] = [], perks: Perks = roundPerks(courier, [], []), borrow: readonly string[] = []): StampDef[] {
   // M19a: locked rares stay out until finishing rounds opens them. M19b: Keepsakes and legendaries come
   // another way; `borrow` adds other couriers' Stamps (the badges), only those that work without their signature.
-  return stampDefs.filter((s) => !s.skill && !s.innate && !s.keepsake && s.rarity !== 'legendary' && !onlyRoom(s)
+  return stampDefs.filter((s) => !s.skill && !s.innate && !s.keepsake && !s.bargain && s.rarity !== 'legendary' && !onlyRoom(s)
     && (!s.courier || s.courier === courier || borrow.includes(s.courier)) && !isLocked(s.id, unlocked) && usable(s, perks));
 }
 /**
@@ -476,6 +487,10 @@ export const legendaryDayScale = (day: number | undefined): number => (day === u
 /** Legendaries open to this save (M19b). */
 export const legendaryPool = (unlocked: readonly string[], perks: Perks, courier?: string): StampDef[] =>
   stampDefs.filter((s) => s.rarity === 'legendary' && (!s.courier || s.courier === courier) && !isLocked(s.id, unlocked) && usable(s, perks));
+
+/** M37: the Bargains, and how many a book may hold. */
+export const bargainDefs = (): StampDef[] => stampDefs.filter((s) => s.bargain);
+export const MAX_BARGAINS = 2;
 
 /** Can a courier with these perks use this Stamp (M18)? */
 export const usable = (s: StampDef, k: Perks): boolean =>

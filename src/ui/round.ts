@@ -51,7 +51,7 @@ export interface Closable { close: () => void }
 /** One Stamp as a card (shop, dawn pick, book). */
 const stampCard = (id: string, extra = '', book?: readonly string[]) => {
   const d = getStampDef(id);
-  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="art">${stampSvg(d, 96)}</div>${d.courier ? `<div class="own-tag">${esc(courierTheme(d.courier).name)}'s ${styleTag(id)}</div>` : ''}<div class="n">${esc(d.name)}</div><div class="muted">${esc(stampWords(d.blurb))}</div>${stackTag(id)}${book ? gapNote(id, book) + ownedNote(id, book) : ''}${extra}</div>`;
+  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="art">${stampSvg(d, 96)}</div>${d.courier ? `<div class="own-tag">${esc(courierTheme(d.courier).name)}'s ${styleTag(id)}</div>` : ''}<div class="n">${esc(d.name)}</div>${d.bargain ? '<div class="own-tag bargain">Bargain</div>' : ''}<div class="muted">${esc(stampWords(d.blurb))}</div>${stackTag(id)}${book ? gapNote(id, book) + ownedNote(id, book) : ''}${extra}</div>`;
 };
 
 /** M32: "at the Harbour", "on the Hill"... for the briefing and the Tomorrow dialog. */
@@ -648,7 +648,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       const full = it.kind === 'snack' && run.snacks.length >= POCKETS;
       const own = it.kind === 'stamp' && getStampDef(it.id).courier;
       const pic = it.kind === 'stamp' || it.kind === 'skill' ? `<div class="art">${stampSvg(it.id, 96)}</div>` : `<div class="art icon-art">${it.kind === 'pet' ? icon('paw', 48) : it.kind === 'snack' ? `<span class="emoji">${getSnack(it.id)?.icon ?? ''}</span>` : it.kind === 'binding' ? icon('book', 48) : icon('satchel', 48)}</div>`;
-      return `<div class="stamp buyable ${rarity}${own ? ' own' : ''}${sold ? ' sold' : ''}" id="shop-card-${i}">${pic}${sold ? '<span class="sold-mark">SOLD</span>' : ''}<div class="kind muted">${own ? `<span class="own-tag">${esc(courierTheme(own).name)}'s</span> ${it.kind === 'stamp' ? styleTag(it.id) : ''} ` : ''}${KIND_LABEL[it.kind]}${it.kind === 'stamp' ? ` · ${rarity} · ${pageWord(it.id)}` : ''}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>${it.kind === 'stamp' ? stackTag(it.id) : ''}${it.kind === 'stamp' && !sold ? styleNote(it.id, run.stamps) + gapNote(it.id, run.stamps) + ownedNote(it.id, run.stamps) : ''}
+      return `<div class="stamp buyable ${rarity}${own ? ' own' : ''}${sold ? ' sold' : ''}" id="shop-card-${i}">${pic}${sold ? '<span class="sold-mark">SOLD</span>' : ''}<div class="kind muted">${own ? `<span class="own-tag">${esc(courierTheme(own).name)}'s</span> ${it.kind === 'stamp' ? styleTag(it.id) : ''} ` : ''}${KIND_LABEL[it.kind]}${it.kind === 'stamp' ? ` · ${getStampDef(it.id).bargain ? '<b class="bargain">Bargain</b>' : rarity} · ${pageWord(it.id)}` : ''}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>${it.kind === 'stamp' ? stackTag(it.id) : ''}${it.kind === 'stamp' && !sold ? styleNote(it.id, run.stamps) + gapNote(it.id, run.stamps) + ownedNote(it.id, run.stamps) : ''}
         <button class="btn tiny price-tag" id="buy-${i}" ${sold || full || run.coins < it.price ? 'disabled' : ''}>${sold ? 'Sold' : full ? 'Pockets full' : `${it.price}&nbsp;${COIN}`}</button></div>`;
     };
     // Graphics PR 9: shelves by kind, each with its own heading.

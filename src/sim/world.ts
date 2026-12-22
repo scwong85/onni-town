@@ -100,7 +100,7 @@ export type WorldEvent =
   | { tick: number; type: 'escape'; parcelUid: number }
   | { tick: number; type: 'jolt'; playerId: number; parcelUid: number }
   /** M29 step 4: a verb the carried mail forbids was tried (the HUD whispers the rule). */
-  | { tick: number; type: 'blocked'; playerId: number; what: 'jump' | 'dash' | 'stash' }
+  | { tick: number; type: 'blocked'; playerId: number; what: 'jump' | 'dash' | 'stash' | 'order' }
   | { tick: number; type: 'spray'; playerId: number; parcelUid: number }
   | { tick: number; type: 'shielded'; playerId: number; parcelUid: number }
   | { tick: number; type: 'petFetch'; parcelUid: number; owner?: number }
@@ -387,7 +387,7 @@ function markRoute(s: WorldState, p: PlayerState, now: TownNow): void {
 function sortingOffice(s: WorldState, p: PlayerState, from: string, taken: ParcelState): void {
   for (const q of s.parcels) {
     if (q === taken || q.delivered || !q.withSender || s.plan.parcels[q.uid]?.senderId !== from) continue;
-    const fits = isThrowable(q.defId) && (isSmall(q.defId) || (p.perks.envelope >= 1 && getParcelDef(q.defId).size === 'medium'));
+    const fits = p.perks.openHands ? getParcelDef(q.defId).size !== 'duo' : isThrowable(q.defId) && (isSmall(q.defId) || (p.perks.envelope >= 1 && getParcelDef(q.defId).size === 'medium'));
     if (!fits || keptBy(s, p.id, 'bag') >= p.perks.satchel) continue;
     q.withSender = false; q.holder = null; q.petOf = p.id; q.takenAt = s.tick; q.groundTime = 0;
     stow(s, p, q);
@@ -781,7 +781,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       reach: p.perks.catchReach, petOwner: room.petOwner, npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
       petRoom: room.petRoom, petDuo: room.petDuo,
       bagRoom: Math.max(0, p.perks.satchel - keptBy(s, p.id, 'bag')), shops: openShops(s.plan), stops: openStops(s.plan, level),
-      bagMedium: p.perks.envelope > 0, deliverReach: p.perks.reach + JOB.corgiReach * jobOf(s, p, 'corgi'),
+      bagMedium: p.perks.envelope > 0, bagAny: p.perks.openHands > 0, deliverReach: p.perks.reach + JOB.corgiReach * jobOf(s, p, 'corgi'),
       ...courierOpts(s, p),
     });
     const hadScene = p.scene !== null;
@@ -925,7 +925,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // R3 Fell Valley: the deep cold speeds the drift of hot and cold parcels (Stove Warm and its kin cut how much of it they feel).
     const air = coldAt(parcel.pos.x, parcel.pos.z);
     const chill = air === 1 ? 1 : 1 + (air - 1) * (holder ? holder.perks.cold : 1);
-    driftTemperature(parcel, dt, chill * (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * ring * shift);
+    driftTemperature(parcel, dt, chill * (holder?.perks.hotCoals ? (Math.hypot(holder.vel.x, holder.vel.z) > 1 ? 0 : 3) : 1) * (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * ring * shift);
     if (parcel.flying) {
       const thrower = parcel.thrownBy >= 0 ? s.players[parcel.thrownBy] : undefined;
       if (thrower?.perks.homing) steer(parcel, now.posOf(parcel.recipientId), thrower.perks.homing, dt);
@@ -2232,8 +2232,14 @@ export const isMorning = (tick: number, dayLength: number) => dayFraction(tick, 
 function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: string, now: TownNow, via?: DeliveryRecord['via']): void {
   const s = world.state;
   const remote = via !== undefined;
-  const golden = isGoldenHour(dayFraction(s.tick, s.day.dayLength), s.plan.goldenFraction);
+  // M37 Night Owl: golden hour from midday.
+  const golden = isGoldenHour(dayFraction(s.tick, s.day.dayLength), p.perks.nightOwl ? Math.max(0.5, s.plan.goldenFraction) : s.plan.goldenFraction);
   const def = getParcelDef(parcel.defId);
+  // M37 Last In, First Out: only what you took most recently can be handed over (a pet's own errand is not yours).
+  if (p.perks.lifo && via !== 'pet' && s.parcels.some((q) => q !== parcel && !q.delivered && (q.holder === p.id || ((q.bag || q.stack || q.pet) && q.petOf === p.id)) && (q.takenAt ?? 0) > (parcel.takenAt ?? 0))) {
+    if (!s.events.some((e) => e.type === 'blocked' && e.playerId === p.id && s.tick - e.tick < TICK_RATE * 2)) s.events.push({ tick: s.tick, type: 'blocked', playerId: p.id, what: 'order' });
+    return;
+  }
   if (def.traits.includes('secret') && watched(world.level, npcId, s.tick / TICK_RATE, s.plan.restored, now.posOf, crowdDayOf(s.plan))) {
     if (!s.events.some((e) => e.type === 'watched' && e.playerId === p.id && s.tick - e.tick < TICK_RATE * 2)) {
       s.events.push({ tick: s.tick, type: 'watched', playerId: p.id, npcId });
@@ -2370,7 +2376,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   // M25 temperature Stamps: a hot or cold parcel handed over still warm (a 'warm' flourish) pays and warms more.
   const warm = flourishes.includes('warm');
   const flourishTip = Math.round(base * (FLOURISH_BONUS * flourishes.length + (warm ? k.warmTip : 0)));
-  const tip = Math.round(withStreak) + flourishTip + (stars > 0 ? Math.round(k.flatTip) : 0);
+  const tip = k.nightOwl && !golden ? 0 : Math.round(withStreak) + flourishTip + (stars > 0 ? Math.round(k.flatTip) : 0);
   const tipParts = {
     golden: Math.round(withGolden) - Math.round(base), due: Math.round(withDue) - Math.round(withGolden), streak: Math.round(withStreak) - Math.round(withDue),
     ...(farred !== plain ? { far: Math.round(farred) - Math.round(plain) } : {}),
@@ -2399,7 +2405,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const herdWarmth = (parcel.pet && via !== 'pet' ? k.petBackWarmth : 0) + (herdPass && k.tossLead && k.herdHandOver && (parcel.petSlot ?? 0) === p.lead ? 1 : 0) + piper;
   // Stopwatch (M23b Rush): due mail beaten by 30 s or more.
   const early = k.stopwatch && onTime && due !== undefined && due - dayNow >= EXPRESS.stopwatch / s.day.dayLength ? 1 : 0;
-  const extraWarmth = stars > 0 ? (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (warm ? k.warmWarmth : 0) + (via === 'throw' && k.airMail ? SIGNATURE_WARMTH.airMail : 0) + (via === 'drop' && k.airDrop ? SIGNATURE_WARMTH.airDrop : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
+  const extraWarmth = stars > 0 ? k.bargainStars + (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (warm ? k.warmWarmth : 0) + (via === 'throw' && k.airMail ? SIGNATURE_WARMTH.airMail : 0) + (via === 'drop' && k.airDrop ? SIGNATURE_WARMTH.airDrop : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
   // M30: a round counts stars. A delivery scores its 1–3 ★ plus bonus ★ (what was round Warmth on top of the rating):
   // golden hour +1, Early Bird's first half-minute +1, on-time mail +1, a card's every-Nth-delivery star, and the
   // Wedding doubles the lot. Free play keeps Warmth (no round card, so none of the round extras).

@@ -205,6 +205,10 @@ export function rewardsFor(stars: number, golden: boolean, tipMul = 1): { warmth
   };
 }
 
+/** May this parcel ride in the satchel? Small ones; medium with Envelope Folding; any one-person parcel with Open Hands (M37). */
+const bagFits = (defId: string, o: { bagMedium?: boolean; bagAny?: boolean }): boolean =>
+  o.bagAny ? getParcelDef(defId).size !== 'duo' : isThrowable(defId) && (isSmall(defId) || Boolean(o.bagMedium && getParcelDef(defId).size === 'medium'));
+
 export type Interaction<P extends ViewParcel = ParcelState> =
   | { kind: 'pickup'; parcel: P }
   | { kind: 'join'; parcel: P }
@@ -240,6 +244,8 @@ export interface InteractOpts {
   bagRoom?: number;
   /** M17: medium parcels fit in the satchel too (Envelope Folding). */
   bagMedium?: boolean;
+  /** M37 Open Hands: any one-person parcel fits in the satchel. */
+  bagAny?: boolean;
   /** M17: hand-over reach multiplier (Doorstep Manner). */
   deliverReach?: number;
   /** Shop counters open today: where a courier stands to shop. */
@@ -385,7 +391,7 @@ export function findInteraction<P extends ViewParcel>(
       if (pr) return { kind: 'stackPickup', parcel: pr };
     }
     if (!together && bagRoom > 0) {
-      const pr = loose((q) => stashOk(q) && (isSmall(q.defId) || Boolean(opts.bagMedium && getParcelDef(q.defId).size === 'medium')) && isThrowable(q.defId));
+      const pr = loose((q) => stashOk(q) && bagFits(q.defId, opts));
       if (pr) return { kind: 'bagPickup', parcel: pr };
     }
     // Bruno's tower (M18): anything but a two-person parcel goes on top of what he holds.
@@ -399,7 +405,7 @@ export function findInteraction<P extends ViewParcel>(
     }
     // A parcel that only fits in hands: what you hold goes in the satchel or to a pet first, if it can.
     if (!together && !held.cart) {
-      const toBag = bagRoom > 0 && stashOk(held) && (isSmall(held.defId) || Boolean(opts.bagMedium && getParcelDef(held.defId).size === 'medium')) && isThrowable(held.defId);
+      const toBag = bagRoom > 0 && stashOk(held) && bagFits(held.defId, opts);
       const toPet = petRoom > 0 && stashOk(held) && petTakes(held.defId, Boolean(opts.petDuo));
       const pr = toBag || toPet ? loose(handsOk) : null;
       if (pr) return { kind: 'swap', parcel: pr, stash: toBag ? 'bag' : 'pet' };

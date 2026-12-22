@@ -48,7 +48,8 @@ import { activityOf, WANDER, type Activity } from './activity';
 import { RANK_COST, RANK_NAMES } from '../save/save';
 import { getPetDef, parcelDefs, shopDefs, type PetKind } from '../sim/content';
 import { districtAt } from '../sim/level';
-import { parcelRiddle, type VisitItem } from '../sim/quests';
+import type { VisitItem } from '../sim/quests';
+import { riddleFor } from '../ui/quests';
 import { findsLying } from '../sim/finds';
 import type { QuestMark, VisitSpot } from '../ui/quests';
 
@@ -690,7 +691,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       // everyone's name up close.
       // (A riddle parcel's recipient stays a riddle until someone in town says who it is.)
       const carrying = new Set(state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.pet || q.bag) && keeperOf(q) === localId)) &&
-        !parcelRiddle(state.plan?.parcels[q.uid]?.quest, state.quests)).map((q) => q.recipientId));
+        !riddleFor(state, q.uid)).map((q) => q.recipientId));
       // Postbag (M23b): a recipient on her Route shows their stop number.
       const stopOf = new Map<string, number>();
       for (const q of state.parcels) if (!q.delivered && q.route && q.routeOf === localId && !stopOf.has(q.recipientId)) stopOf.set(q.recipientId, q.route);
