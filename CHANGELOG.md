@@ -2,7 +2,7 @@
 
 ## 2026-12-22 — Fix: invisible wall at Jonne's house on the Island
 
-- Jonne's house on the Island was a `net_loft`, a piece that only the Fog Point kit has: the town kit could not draw it, so its collider stood there with nothing to see. It is now a drawn house (`house_a`, a little further east, with one Island spot moved a step to make room).
+- Jonne's house on the Island was a `net_loft`, a piece that only the Fog Point kit has: the town kit could not draw it, so its collider stood there with nothing to see. It is now a drawn house (`house_a`, at the same place, with one Island spot moved a step to make room).
 - Test: every building type on the town map must exist in the town kit (`tests/m33-growth.test.ts`), so a missing mesh fails the build.
 
 ## 2026-12-22 — M36: more Stamps on the table, fewer fragile parcels
