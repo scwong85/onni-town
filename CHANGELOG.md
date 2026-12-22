@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 — Fix: invisible wall at Jonne's house on the Island
+
+- Jonne's house on the Island was a `net_loft`, a piece that only the Fog Point kit has: the town kit could not draw it, so its collider stood there with nothing to see. It is now a drawn house (`house_a`, a little further east, with one Island spot moved a step to make room).
+- Test: every building type on the town map must exist in the town kit (`tests/m33-growth.test.ts`), so a missing mesh fails the build.
+
 ## 2026-12-22 — M36: more Stamps on the table, fewer fragile parcels
 
 - **The shop shows five Stamps, not three** (A8 Thin stock: three, not five). Fragile, cold and hot mail now take away jump and glide, the dash and the satchel, so a courier needs room to find Dry Bag, Featherfall, Ice Pack or Hot Pocket; more on the table raises the chance of them without guaranteeing one, so the parcels' challenge stays.

@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import town from '../src/data/town.json';
 import dialogue from '../src/data/dialogue.json';
 import routines from '../src/data/routines.json';
 import surprises from '../src/data/surprises.json';
@@ -69,5 +71,13 @@ describe('M33–M35: district growth', () => {
 
   it('the Island has a second bottle beach', () => {
     expect(surprises.beaches.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('every building on the town map has a mesh in the town kit (a prop with a collider and no mesh is an invisible wall)', () => {
+    const b = readFileSync(new URL('../src/assets/models/town.glb', import.meta.url));
+    const json = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')) as { nodes: { name?: string }[] };
+    const kit = new Set(json.nodes.map((n) => n.name).filter((n): n is string => Boolean(n) && !n!.includes('__')));
+    const missing = [...new Set((town.props as { type: string }[]).map((p) => p.type))].filter((t) => !kit.has(t) && t !== 'bus_stop'); // the bus stop is built in code
+    expect(missing).toEqual([]);
   });
 });

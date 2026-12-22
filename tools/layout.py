@@ -418,7 +418,7 @@ lv['spots'] = [[x, y, z] for x, y, z in [
     (-32, 0, -90), (18, 0, -92), (40, 1.2, -84), (-38, 0, -64), (34, 0, -64),
     (58, 0, -12), (68, HILL_T1, -42), (80, HILL_T2, -62), (92, HILL_T3, -62), (57, 0, -80), (72, HILL_T1, -84),
     (-60, 0, -30), (-64, 0, -88), (-82, CLIFF, -45), (-95, CLIFF, -80), (-58, 0, -60),
-    (0, 0, 76), (-20, 0, 90), (24, 0, 88), (8, 0, 98)]]
+    (-3, 0, 77), (-20, 0, 90), (24, 0, 88), (8, 0, 98)]]
 lv['duoSpots'] = [[0, 0, 17], [-20, 0, 10], [30, 0, -42], [0, 0, -68], [20, 0, 10], [-30, 0, -42], [57, 0, -40], [-60, 0, -44], [4, 0, 82]]
 lv['springboards'] = springboards
 lv['places'] = {'cafe': [14, 0, -57.5], 'bakery': [-8, 0, 45], 'sauna': [84, HILL_T2, -24], 'ski_hill': [93, HILL_T3, -56],
@@ -627,7 +627,7 @@ lv['spots'] += [[124, 0, -21], [166, 0, -21], [236, FVT1, -4], [252, FVT1, -3]]
 lv['duoSpots'] += [[146, 0, -20]]
 # M34 the Island: a fishing hamlet by the ferry stop (and a second bottle beach, in surprises.json)
 folk('nella_cafe', 'cafe', -28, 92, 0)
-folk('jonne_nets', 'net_loft', 3, 72, 0)
+folk('jonne_nets', 'house_a', 3, 72, 0)   # the town kit has no net_loft (that piece lives in the Fog Point kit): it was an invisible wall
 folk('ole_boats', 'house_a', 30, 84, 270)
 folk('vilja_eggs', 'house_c', -10, 72, 0)
 lv['spots'] += [[-24, 0, 80], [14, 0, 80], [28, 0, 76]]
