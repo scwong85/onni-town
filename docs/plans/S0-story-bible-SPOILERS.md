@@ -116,7 +116,7 @@ What the scene must do: the choice is about the person and not about points, Tor
 - When a choice comes back, someone mentions it by what you did, never "you chose to".
 - Ordinary objects carry the weight: a wick, a ledger, a coat on a hook.
 
-## 10. To decide
-1. **Ragnar:** alive and forgetting (recommended); alive and clear; or dead, with one last letter?
-2. **The granary vote:** is this the right guilt? It is the strongest I found that needs no villain and no war.
-3. **Four outcomes** at the Moot, or three without "The Quiet kept"?
+## 10. Decided (2026-12-22; the owner stays unspoiled, so these are the recommendations)
+1. **Ragnar:** alive and forgetting.
+2. **The granary vote** is the guilt.
+3. **Four outcomes** at the Moot. The endings must differ in warmth, driven by the player's choices, with none marked as right.

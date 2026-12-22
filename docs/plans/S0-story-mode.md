@@ -1,6 +1,6 @@
 # Story mode: research and plan (for review)
 
-Status: **plan, nothing built.** 2026-12-22. Asked for: "Every day feels the same and the stamps don't feel different from each other. Moves that allow grappling sound good too. ... enriched into a story mode with RPG elements, deep lore between districts, mystery, meaning of life, stories between couriers intertwined. Something like Dragon Age: Origins, with great lore, flexible gameplay, politics, choices."
+Status: **plan, nothing built.** 2026-12-22. The questions in section 12 are answered; the skill tree in 5.2b waits for a yes. Asked for: "Every day feels the same and the stamps don't feel different from each other. Moves that allow grappling sound good too. ... enriched into a story mode with RPG elements, deep lore between districts, mystery, meaning of life, stories between couriers intertwined. Something like Dragon Age: Origins, with great lore, flexible gameplay, politics, choices."
 
 **This file has no story spoilers.** The mystery's answer, the choices and the endings are in `S0-story-bible-SPOILERS.md`. You can review the plan without reading it.
 
@@ -40,6 +40,7 @@ I told you earlier that very little in the Stamps changes what your hands do. I 
 | ...of those, a new move or a new way to hand over mail (my reading) | about 20 |
 | **Make you give something up** | **0** |
 
+- Subclasses are not in this count: turning one on does cost something (Rush loses street runs and satchel room). That trade is why they feel different, and what Bargains copy.
 - The last line is the real finding. No Stamp has a cost, so no pick is a decision about *how to play*, only about how much.
 - Day cards: 18, but each one changes the weather, the place or the pay. The job never changes. That is the same mistake `R-gameplay-variety-research.md` found in M26.
 
@@ -114,6 +115,22 @@ At some deliveries (about 25 in the whole story), Interact opens a choice:
 | **Moves** | Earned from people, not a shop: the grapple comes from Henrik the rope-maker. |
 | **What I know** | A page of facts and who told you. Facts are what you can say at the Moot. Two facts can contradict each other. |
 | **Losing** | You can't. Missing a delivery or a deadline is remembered and the story goes on. |
+
+### 5.2b Skills: a tree in the story, Stamps in rounds (proposed)
+Asked: should story mode unlock skills like a normal RPG, or the way rounds do?
+
+**A tree.** Stamps are drawn by luck and lost at the end of a round, which suits a run you replay. A story is one long character: progress should stay, and be chosen.
+
+- **Three branches per courier, about 12 skills.** Two branches are the courier's existing subclasses (starter, bonus, capstone and mastery become the steps). The third is moves everyone can learn: glide, double jump, dash, Hook, swing.
+- **You can't have everything:** about 8 points in one origin. The top skill of one subclass branch closes the top of the other. Mixing the lower halves gives today's hybrid bonus.
+- **Only skills that change what you do.** No "+5% speed" steps; that is the Stamp problem again.
+- **No XP and no grinding.** A point comes with each chapter and each settled community. Moves are taught by a person, in a scene (Henrik teaches the Hook).
+- **You can change your mind:** points can be moved on a quiet day, free.
+- **Stamps stay, small:** three slots, filled each evening from Stamps found in the story, to prepare for tomorrow's kind of day. No shop, no rarity, no draw.
+- **Ways are separate** (Heart, Wit, Nerve, Craft): the tree is what your courier can do, the ways are who they are.
+- **Rounds don't change,** and a skill learned in the story doesn't carry into them, so ascension stays fair.
+
+Effect on M37: the Hook is built as steps from the start (pull, pull things, swing), so a Skill Stamp and a tree step can both switch them on.
 
 ### 5.3 Days that differ: seven shapes
 **Rule: no two days in a row share a shape.** Each must pass the test from the variety research: *does it give you a new thing to do with your hands or your head?*
@@ -221,15 +238,15 @@ These are targets, not measurements. Writing quality is the main risk, more than
 - **Existing lines** become canon. About 20 need checking, a few need a changed word.
 - **Repetition across origins.** If the shared middle reads the same a second time, build fewer origins and make them deeper.
 
-## 12. Questions for you
+## 12. Decisions (2026-12-22)
 
-My recommendation is first in each.
+1. **Order:** M37 first, the Hook and Bargains.
+2. **First origin:** Ronja.
+3. **Tone:** several endings, warm or bitter, decided by what the player does. None is marked as the right one.
+4. **Clock:** none on story days, except rounds and storms.
+5. **Spoilers:** the owner stays unspoiled. Story decisions are made in the bible without asking. Nothing from it goes into chat, `CHANGELOG.md`, PR text, commit messages or test names; they say "story scene 12", not what happens in it.
 
-1. **Order:** M37 first (Hook and Bargains), or straight to the story slice?
-2. **First origin:** Ronja (her undelivered letter opens the mystery most naturally), or Siri, your main (better for the Hook, weaker as a way into the plot)?
-3. **How dark:** bittersweet, like Spiritfarer; or lighter, a mystery with a warm ending whatever you do?
-4. **Story days:** no clock except on rounds and storms; or the five-minute day throughout?
-5. **Spoilers:** do you want to review the story bible, or stay unspoiled and only play it?
+**Open:** the skill tree (5.2b).
 
 ## Sources
 
