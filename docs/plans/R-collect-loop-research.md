@@ -140,7 +140,7 @@ Breeding does two things: it gives a second use to creatures you already have, a
 ## 8. Questions
 My recommendation is first.
 1. **Animals before the story slice,** or the story slice first?
-2. **One animal along** (Wilma: four), or two?
+2. **One animal along** (Wilma: four), or as today? Free play now allows up to three at rank 5, four with the harness, so "one" takes something away there. I still recommend it: with three along there is no question of whom to bring.
 3. **Existing pets:** meet all ten in the world and take pets out of the shop for new saves; or keep the shop for the first five?
 
 ## Sources
