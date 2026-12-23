@@ -3,6 +3,7 @@ import { lookOf } from '../save/save';
 import type { Look } from '../sim/content';
 import { buyCosmetic, buyGear, equipCosmetic, owns, petsAllowed, togglePet, RANK_NAMES, type PlayerSave } from '../save/save';
 import { icon, type IconName } from './icons';
+import { bindingLabel } from '../input/keymap';
 import { bindTryOn, liveStage } from './wardrobe';
 import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, isEarned, petDefs, shopDefs, type CosmeticSlot, type ShopId } from '../sim/content';
 
@@ -133,7 +134,7 @@ export class ShopPanel {
       <p class="muted">${esc(sh.blurb)} Your tips are in your purse as soon as you earn them.</p>
       <div class="shop">${shopRows(this.open, this.save)}</div>
       <div class="shop-foot">${this.note ? `<p class="good" id="shop-note">${esc(this.note)}</p>` : ''}
-      <button class="btn small" data-close="1">Close (G / Esc)</button></div></div>`;
+      <button class="btn small" data-close="1">Close (${[bindingLabel('drop'), 'Esc'].filter(Boolean).join(' / ')})</button></div></div>`;
     const list = this.root.querySelector<HTMLElement>('.shop');
     if (list) list.scrollTop = top;
     const slot = this.root.querySelector('#shop-live-slot');

@@ -9,7 +9,7 @@
       "soft": "#fbe1e6",
       "icon": "📮",
       "blurb": "The all-rounder. Long chains and a satchel stuffed with small mail.",
-      "signature": "First-class: every 3rd link of a chain gets +1 star. The satchel holds 2. Post slot: throw a letter or small parcel into its recipient's letterbox from up to 4 m, and if they're home it is delivered. Vault: she runs over low walls, benches and crates without stopping.",
+      "signature": "First-class: every 3rd link of a chain gets +1 star. The satchel holds 2. Post slot: throw a letter or small parcel into its recipient's letterbox from up to 4 m, and if they're home it is delivered. Vault: she springs off low walls, benches and crates into a long, fast leap.",
       "drawback": "None. Her Stamps are steady rather than wild.",
       "kit": [
         "Umbrella glide",
@@ -107,7 +107,7 @@
       "soft": "#e2f2dc",
       "icon": "🐑",
       "blurb": "The pet tamer. A whole pack at her heels, sent off on errands of their own.",
-      "signature": "The Pack: four pets come along, and X / LB sends one off to deliver what it carries. Fetch!: throw a parcel to a pet and it sets off with it. Leapfrog: jump at a run and a pet runs ahead; Jump again as she comes down bounces her off its back.",
+      "signature": "The Pack: four pets come along, and Send (X / LB) sets one off to deliver what it carries. Fetch!: throw a parcel to a pet and it sets off with it. Leapfrog: jump at a run and a pet runs ahead; Jump again as she comes down bounces her off its back.",
       "drawback": "No heavy parcels in her own hands, and she walks 10% slower. A pet back from an errand runs home to her before it can go again. The goat carries heavy and two-person parcels for her, but walks them over at her side rather than going alone; she can also take the other end of a two-person parcel.",
       "kit": [
         "a corgi and a goat",
@@ -219,7 +219,7 @@
       "soft": "#ebe4fb",
       "icon": "🪂",
       "blurb": "All movement. Rooftop to rooftop, and the mail dropped from above.",
-      "signature": "Drop-off: let go of a parcel in the air above its recipient, or throw it down to land at their feet, and it is delivered. A drop-off in the air gives back the gale dash and the double jump. Every movement skill from the start. Stay up: each roof, wall or hook she touches without landing in the street makes her faster.",
+      "signature": "Drop-off: let go of a parcel in the air above its recipient, or throw it down to land at their feet, and it is delivered. A drop-off in the air gives back the gale dash and the double jump. Glide, double jump, wall kick and gale dash from the start. Stay up: each roof, wall or hook she touches without landing in the street makes her faster.",
       "drawback": "One parcel at a time: no satchel.",
       "kit": [
         "glide, double jump, wall kick, gale dash",

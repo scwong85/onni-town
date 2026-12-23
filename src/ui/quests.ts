@@ -8,7 +8,7 @@ import {
 } from '../sim/quests';
 import type { ViewState } from '../sim/view';
 import { townNow } from '../sim/world';
-import { keyIs } from '../input/keymap';
+import { bindingLabel, keyIs } from '../input/keymap';
 
 export type QuestMark = '!' | '?';
 export interface VisitSpot { key: string; item: VisitItem; pos: [number, number, number] }
@@ -90,7 +90,7 @@ export class QuestLog {
     this.button.id = 'quest-btn';
     this.button.className = 'ui btn tiny';
     this.button.innerHTML = icon('quests');
-    this.button.title = 'Quest log (Tab)';
+    this.button.title = 'Quest log';
     document.body.append(this.root, this.button);
     this.button.addEventListener('click', () => this.toggle());
     this.root.addEventListener('click', (e) => {
@@ -136,7 +136,7 @@ export class QuestLog {
       const body = this.reading === id ? `<p class="letter-text">${esc(l.text)}</p>` : '';
       return `<div class="letter" data-letter="${id}"><b>✉ ${esc(l.title)}</b> <span class="muted">from ${esc(l.from)}</span>${body}</div>`;
     }).join('');
-    this.root.innerHTML = `<div class="head"><b>📜 Quests</b><button class="btn tiny" data-close="1">Close (Tab)</button></div>
+    this.root.innerHTML = `<div class="head"><b>📜 Quests</b><button class="btn tiny" data-close="1">Close${bindingLabel('quests') ? ` (${bindingLabel('quests')})` : ''}</button></div>
       ${act}${fin ? `<div class="sub">Done today</div>${fin}` : ''}${let_ ? `<div class="sub">Letters</div>${let_}` : ''}
       <p class="muted small">Up to three at a time. Quests last the day: one left unfinished can be taken again another day.</p>`;
   }

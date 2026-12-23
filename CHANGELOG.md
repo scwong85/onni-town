@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-23 — Tutorials, tips and guides brought up to date
+
+- **How to play and tips:** subclasses (you convert at three Stamps, and the other style's Stamps go dormant), when Stamp picks come, how fragile, hot and cold mail loses stars, and the Mail Hook as it works now, also on the controls page.
+- **Keys:** tips name the button of the device in your hands (controller and phone showed the keyboard's), and the quest log, shop, briefing, morning and delivery list show your own bindings.
+- **Blurbs:** Ronja's Vault, Siri's kit, the pet shop, the rank 2 unlock and the commissions say what the game does.
+- `HELP.md`, `README.md`, `DESIGN.md`, `CREDITS.md` and the plans' status lines match the build. No rule, save or protocol change.
+
 ## 2026-12-23 — Moves, slice 2: Leapfrog, Roll on, Stay up
 
 - **Wilma's Leapfrog:** when she jumps at a run, a pet runs ahead to where she comes down; Jump again bounces her off its back. A corgi sends her 3.9 m up and a goat 4.7 m (a jump is 1.6 m), at 9.5 m/s. Not with heavy or fragile mail. Each pet's `bounce` is in `pets.json`.

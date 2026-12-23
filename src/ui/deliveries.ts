@@ -1,5 +1,6 @@
 import { isFineLine, LINE, movesIn } from '../sim/lines';
 import { icon } from './icons';
+import { bindingLabel } from '../input/keymap';
 import { getNpcDef, getParcelDef } from '../sim/content';
 import { cracksOf, puffsOf } from '../sim/parcels';
 import { TICK_RATE } from '../sim/constants';
@@ -15,8 +16,9 @@ import type { Device } from '../input';
 /** The list's help line, in the device's own words (graphics PR 1: phones had keyboard and pad keys). */
 export const deliveryHelp = (device: Device): string =>
   device === 'touch' ? 'tap a row to follow · ✕ return to sender'
-  : device === 'gamepad' ? 'd-pad ▲: follow · hold: return · ✕ return to sender'
-  : 'R: follow · hold R: return · ✕ return to sender';
+  : followHelp(device === 'gamepad' ? padName(bindingLabel('follow', 'gamepad')) : bindingLabel('follow'));
+const padName = (k: string): string => (/^[▲▼◀▶]$/.test(k) ? `d-pad ${k}` : k);
+const followHelp = (k: string): string => `${k ? `${k}: follow · hold: return · ` : ''}✕ return to sender`;
 
 /** Where a point is on screen: x, y in pixels; `behind` when it is behind the camera. */
 export type Project = (x: number, y: number, z: number) => { x: number; y: number; behind: boolean };

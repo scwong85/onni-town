@@ -38,7 +38,7 @@ export function writeSave(save: PlayerSave, store: KV = localStorage): void {
 export const RANK_COST: Record<number, number> = { 2: 10, 3: 30, 4: 60, 5: 100 };
 export const RANK_NAMES = ['', 'Trainee', 'Courier', 'Senior Courier', "Postmaster's Pick", 'Wind Rider'] as const;
 export const RANK_UNLOCKS = [
-  '', 'walk, jump, carry, throw', 'umbrella glide · opens Old Town', 'kick-sled (hold Shift / LT) · opens the Hill',
+  '', 'walk, jump, carry, throw', 'umbrella glide and Mail Hook (V / Y) · opens Old Town', 'kick-sled (hold Shift / LT) · opens the Hill',
   'double jump and wall kick · opens the Lighthouse cliffs', 'gale dash (C / RB) and riding wind gusts · opens the Island',
 ] as const;
 

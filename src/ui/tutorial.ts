@@ -35,13 +35,14 @@ export function controlRows(device: Device): [string, string][] {
   if (device === 'touch') {
     return [
       ['Move', 'Hold the left half of the screen and drag: a stick appears under your thumb.'],
-      ['Look around', 'Drag on the right half of the screen. Pinch is not needed.'],
+      ['Look around', 'Drag on the right half of the screen.'],
       ['Jump', `${k('Jump')} (hold in the air to glide with an umbrella).`],
       ['Interact', `${k(icon('hand'))} picks up, hands over, talks and rides.`],
       ['Throw', `Hold ${k(icon('throw'))}, aim the arc, let go.`],
       ['Drop', `${k(icon('drop'))} puts the parcel down.`],
       ['Sled and dash', `${k('Sled')} downhill, ${k('Dash')} for a burst of speed.`],
-      ['Pets and special', `${k(icon('paw'))} sends a pet, or uses your subclass verb.`],
+      ['Mail Hook', `${k('Hook')} casts the line; it glows when there is something to catch.`],
+      ['Pets and special', `${k(icon('paw'))} sends a pet, or uses your subclass's move.`],
       ['Parcels list', 'Tap the parcel chip at the top right to open your deliveries; tap a row to follow it.'],
       ['Map and quests', 'The buttons at the screen edge. The cog is Settings.'],
     ];
@@ -57,7 +58,8 @@ export function controlRows(device: Device): [string, string][] {
     ['Throw', `Hold ${L('throw')}, aim the arc, let go.`],
     ['Drop', `${L('drop')} puts the parcel down.`],
     ['Sled and dash', `${L('sled')} downhill, ${L('dash')} for a burst of speed.`],
-    ['Pets and special', `${L('send')} sends a pet, or uses your subclass verb.`],
+    ['Mail Hook', `${L('hook')} casts the line at a roof, a lamp or a loose parcel.`],
+    ['Pets and special', `${L('send')} sends a pet, or uses your subclass's move.`],
     ['Follow a parcel', `${L('follow')} switches which parcel the arrow follows.`],
     ['Map and quests', `${L('map')} map, ${L('quests')} quests and favours.`],
     ['Pick a Stamp', device === 'gamepad' ? `${k(label('pick1', device))} ${k(label('pick2', device))} ${k(label('pick3', device))}` : `${k(label('pick1', device))} ${k(label('pick2', device))} ${k(label('pick3', device))}, or click a card.`],

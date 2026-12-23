@@ -1,6 +1,6 @@
 # Research: an evening "second loop" (review of the proposal, plus more ideas)
 
-Status: research only, 2026-12-18. Nothing here is built. This follows `R-gameplay-variety-research.md`.
+Status: research only, 2026-12-18. The evening at home was built from it as M27 and M28. This follows `R-gameplay-variety-research.md`.
 
 ## 1. The proposal in one line
 
