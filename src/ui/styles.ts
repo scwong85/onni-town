@@ -912,6 +912,9 @@ body.touch.hud-quiet:not(.hud-always) #quest-btn, body.touch.hud-quiet:not(.hud-
 #hint.quiet { opacity:0; }
 
 #task-line { top: 74px; left: 50%; transform: translateX(-50%); padding: 3px 12px; border-radius: 999px; background: rgba(255, 250, 242, .92); font-size: 13px; white-space: nowrap; pointer-events: none; }
+#challenges .card { max-width: 560px; margin: auto; display: flex; flex-direction: column; gap: 10px; }
+#challenges [data-challenge] { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px 14px; border: 2px solid #c9b79a; border-radius: 14px; background: #fffaf2; color: inherit; font: inherit; cursor: pointer; }
+#challenges [data-challenge]:hover, #challenges [data-challenge]:focus-visible { border-color: #e8953c; }
 `;
 
 export function injectStyles(): void {
