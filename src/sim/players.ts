@@ -173,6 +173,8 @@ export interface Scene {
    * the townsperson it is about (NO_ABOUT otherwise), `choice` the reply picked (-1: none yet).
    */
   talk?: { convo: number; about: number; choice: number };
+  /** A scene of story mode: storyworld.ts moves it on and knows its words. */
+  story?: true;
 }
 
 export type MoveMode = 'grounded' | 'airborne' | 'gliding' | 'sledding' | 'dashing' | 'mantling' | 'hooking';

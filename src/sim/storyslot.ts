@@ -1,0 +1,81 @@
+/**
+ * Story mode: what is saved. One slot per story, apart from everything a round or free play keeps (no Stamps, coins or
+ * Ascension in here). This small file is all of story mode that the main game loads: the rest (`story.ts`, the text and
+ * the screens) is fetched when a story is opened.
+ */
+export type LetterPlace = 'bag' | 'delivered' | 'returned';
+export interface LetterState {
+  at: LetterPlace;
+  /** Put off at least once. */
+  held?: boolean;
+  /** The seal is broken. */
+  opened?: boolean;
+}
+
+/** A story as it stands at a dawn: plain data, saved as it is. */
+export interface StoryState {
+  story: string;
+  seed: number;
+  /** Days played, counting today: 1 on the first. */
+  n: number;
+  /** Today (a day id), and the days before it in order. */
+  day: string;
+  past: string[];
+  /** What the courier knows: who told them (a townsperson's id, or '') and on which day. */
+  facts: Record<string, { from: string; n: number }>;
+  /** How far people trust you, and where each side stands: -3 to 3, shown in words only. */
+  trust: Record<string, number>;
+  sides: Record<string, number>;
+  clocks: Record<string, number>;
+  letters: Record<string, LetterState>;
+  /** Scenes seen, and the last day each was. */
+  seen: Record<string, number>;
+  /** The big choices made: choice id to option. */
+  choices: Record<string, string>;
+  /** How each day's climb, storm or hand-over went. */
+  tasks: Record<string, 'passed' | 'failed'>;
+  /** Skill points earned in all; skills someone has taught; skills learned. */
+  points: number;
+  taught: string[];
+  skills: string[];
+  /** The ending reached, once there is one. */
+  ended?: string;
+}
+
+const MAX_ENTRIES = 2000;
+type Raw = Record<string, unknown>;
+const isObj = (x: unknown): x is Raw => typeof x === 'object' && x !== null && !Array.isArray(x);
+const whole = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x);
+const strings = (x: unknown): string[] => (Array.isArray(x) ? [...new Set(x.filter((s): s is string => typeof s === 'string'))].slice(0, MAX_ENTRIES) : []);
+/** The entries of a stored record that read right. */
+function only<T>(x: unknown, read: (v: unknown) => T | undefined): Record<string, T> {
+  const out: Record<string, T> = {};
+  if (isObj(x)) for (const [k, v] of Object.entries(x).slice(0, MAX_ENTRIES)) { const y = read(v); if (y !== undefined) out[k] = y; }
+  return out;
+}
+const mark = (v: unknown) => (whole(v) && v !== 0 ? Math.max(-3, Math.min(3, v)) : undefined);
+
+/** One slot as stored, or null when it is not a story at all. What only the story's own text can judge is left to `fitSlot`. */
+export function readSlot(x: unknown): StoryState | null {
+  if (!isObj(x) || typeof x.story !== 'string' || typeof x.day !== 'string' || !whole(x.n) || x.n < 1) return null;
+  return {
+    story: x.story, seed: whole(x.seed) ? x.seed : 1, n: x.n, day: x.day, past: Array.isArray(x.past) ? x.past.filter((s): s is string => typeof s === 'string').slice(0, MAX_ENTRIES) : [],
+    facts: only(x.facts, (v) => (isObj(v) ? { from: typeof v.from === 'string' ? v.from : '', n: whole(v.n) ? v.n : 1 } : undefined)),
+    trust: only(x.trust, mark), sides: only(x.sides, mark),
+    clocks: only(x.clocks, (v) => (whole(v) && v > 0 ? v : undefined)),
+    letters: only(x.letters, (v) => (isObj(v) && (v.at === 'bag' || v.at === 'delivered' || v.at === 'returned')
+      ? { at: v.at, ...(v.held === true ? { held: true } : {}), ...(v.opened === true ? { opened: true } : {}) } : undefined)),
+    seen: only(x.seen, (v) => (whole(v) && v > 0 ? v : undefined)),
+    choices: only(x.choices, (v) => (typeof v === 'string' ? v : undefined)),
+    tasks: only(x.tasks, (v) => (v === 'passed' || v === 'failed' ? v : undefined)),
+    points: whole(x.points) ? Math.max(0, x.points) : 0, taught: strings(x.taught), skills: strings(x.skills),
+    ...(typeof x.ended === 'string' ? { ended: x.ended } : {}),
+  };
+}
+
+/** Every slot in a save that reads right; a broken one is dropped and never touches the rest of the save. */
+export const readSlots = (x: unknown): Record<string, StoryState> => {
+  const out: Record<string, StoryState> = {};
+  if (isObj(x)) for (const [k, v] of Object.entries(x)) { const s = readSlot(v); if (s && s.story === k) out[k] = s; }
+  return out;
+};
