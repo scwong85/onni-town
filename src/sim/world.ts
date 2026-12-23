@@ -1,3 +1,4 @@
+import { atChainStart, CHAIN, chainReady, lostAt, newTask, taskDef, type TaskState } from './tasks';
 import { animalDef, isAbroad, matches, newWild, PAWS_A_DAY, stepWild, type WildAnimal } from './animals';
 import { TICK_DT, TICK_RATE } from './constants';
 import { getNpcDef, getParcelDef, getPetDef, isAvailable, npcDefs, reactionLines, shopDefs, type PetKind } from './content';
@@ -70,7 +71,7 @@ export interface DeliveryRecord {
   /** Rank test letter: whose test it was (-1 otherwise). */
   forPlayer: number;
   /** M18: handed over from afar: thrown (Air Mail), by a pet sent off, or let go from the air (a drop-off). */
-  via?: 'throw' | 'pet' | 'drop' | 'slot' | 'pass' | 'swoop' | 'hook';
+  via?: 'throw' | 'pet' | 'drop' | 'slot' | 'pass' | 'swoop' | 'hook' | 'chain';
   /** M18: how far it was thrown, how far it fell (metres), and which pet took it. */
   distance?: number;
   pet?: PetKind;
@@ -103,7 +104,7 @@ export type WorldEvent =
   | { tick: number; type: 'escape'; parcelUid: number }
   | { tick: number; type: 'jolt'; playerId: number; parcelUid: number }
   /** M29 step 4: a verb the carried mail forbids was tried (the HUD whispers the rule). */
-  | { tick: number; type: 'blocked'; playerId: number; what: 'jump' | 'dash' | 'stash' | 'order' }
+  | { tick: number; type: 'blocked'; playerId: number; what: 'jump' | 'dash' | 'stash' | 'order' | 'chain' }
   | { tick: number; type: 'spray'; playerId: number; parcelUid: number }
   | { tick: number; type: 'shielded'; playerId: number; parcelUid: number }
   | { tick: number; type: 'petFetch'; parcelUid: number; owner?: number }
@@ -117,6 +118,7 @@ export type WorldEvent =
   /** A Secret parcel: someone was watching, so the recipient would not take it. */
   | { tick: number; type: 'watched'; playerId: number; npcId: string }
   /** A chat started (M11): which conversation, and who it is about (dialogue.ts). */
+  | { tick: number; type: 'task'; playerId: number; what: 'helper' | 'passed' | 'failed' | 'lost' }
   | { tick: number; type: 'talk'; playerId: number; npcId: string; convo: number; about: number }
   /** A reply was picked in a chat. */
   | { tick: number; type: 'reply'; playerId: number; npcId: string; choice: number }
@@ -213,6 +215,8 @@ export interface WorldState {
   pets: PetState[];
   /** M38: animals out in town, not yet won over. */
   wild: WildAnimal[];
+  /** M39: the day's task, if it has one. */
+  task: TaskState | null;
   /** The mail stream (M12): next stream entry, and the earliest tick it may arrive. */
   mail: { index: number; next: number };
   /** Quests finished today (M14): the save adds their rewards. */
@@ -258,7 +262,7 @@ export async function createWorld(seed: number, playerCount = 1, opts: WorldOpti
   const day: DayState = { seed, dayLength: opts.dayLength ?? TEST_DAY_SECONDS, phase: 'playing', goldenAnnounced: false };
   const plan = fixedPlan(seed, opts.parcels ?? ['cake'], rng, playerCount);
   const world: World = {
-    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], wild: (plan.wild ?? []).map(newWild), mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {}, found: {}, bag: [] },
+    state: { tick: 0, day, plan, players, parcels: parcelsFromPlan(plan), deliveries: [], events: [], shared: [], draftRound: 0, pets: [], wild: (plan.wild ?? []).map(newWild), task: plan.task ? newTask(plan.task) : null, mail: { index: 0, next: 0 }, questLog: [], surprise: { next: 0, seal: false, live: [] }, broken: {}, found: {}, bag: [] },
     physics, bodies, rng, level: baseLevel, env: CLEAR_ENV, begun: false, skip: 0,
   };
   if (opts.plan) beginDay(world, opts.plan);
@@ -282,6 +286,7 @@ export function beginDay(world: World, plan: DayPlan): void {
   world.physics.addBoxes(planBoxes(plan));
   world.env = envFor(plan);
   s.wild = (plan.wild ?? []).map(newWild);
+  s.task = plan.task ? newTask(plan.task) : null;
   s.pets = [];
   for (const dp of plan.pets ?? []) {
     const owner = s.players[dp.owner];
@@ -437,6 +442,48 @@ const mailScale = (s: WorldState) => Math.min(1, s.day.dayLength / 900);
 const POST_OFFICE = 'halla_post';
 /** M32: whoever holds today's overflow mail: the start district's post, else Halla. */
 const postOf = (s: WorldState): string => s.plan.post ?? POST_OFFICE;
+
+/** M39 hand-over: ask a neighbour to stand here. Asking more than the line holds moves the one asked first. */
+function placeHelper(world: World, p: PlayerState): void {
+  const s = world.state;
+  const t = s.task!;
+  if (taskDef(t.id)!.kind !== 'handover' || t.result !== 'open' || !p.grounded || p.scene) return;
+  const at = { x: p.pos.x, y: p.pos.y - CAPSULE_CENTER_Y, z: p.pos.z };
+  if (t.helpers.some((h) => Math.hypot(h.x - at.x, h.z - at.z) < 2)) return;
+  t.helpers = [...t.helpers, at].slice(-CHAIN.most);
+  s.events.push({ tick: s.tick, type: 'task', playerId: p.id, what: 'helper' });
+}
+
+/** M39: how far a neighbour can pass today: further with a pelican or an otter along. */
+export const chainLink = (pets: readonly { kind: string }[]): number => CHAIN.link + (pets.some((q) => q.kind === 'pelican' || q.kind === 'otter') ? CHAIN.animal : 0);
+
+/** M39: the storm takes mail nobody has picked up, the line passes a parcel on, and the task is passed or lost. */
+function stepTask(world: World, now: TownNow): void {
+  const s = world.state;
+  const t = s.task!;
+  const def = taskDef(t.id)!;
+  if (t.result !== 'open') return;
+  const mine = s.parcels.filter((q) => q.task);
+  if (def.kind === 'storm') {
+    const secs = s.tick * TICK_DT;
+    mine.forEach((q, i) => {
+      if (q.delivered || secs < lostAt(def, i) || q.holder !== null || q.flying || q.bag || q.pet || q.cart || q.stack) return;
+      q.delivered = true;
+      q.lost = true;
+      t.lost += 1;
+      s.events.push({ tick: s.tick, type: 'task', playerId: -1, what: 'lost' });
+    });
+  } else if (def.kind === 'handover' && chainReady(def, t.helpers, chainLink(s.pets))) {
+    for (const p of s.players) {
+      const q = mine.find((x) => x.holder === p.id && !x.delivered);
+      if (p.active && q && atChainStart(def, t.helpers, p.pos)) deliver(world, p, q, def.keeper, now, 'chain');
+    }
+  }
+  if (!mine.every((q) => q.delivered)) return;
+  t.saved = mine.filter((q) => !q.lost).length;
+  t.result = t.saved >= (def.need ?? mine.length) ? 'passed' : 'failed';
+  s.events.push({ tick: s.tick, type: 'task', playerId: -1, what: t.result });
+}
 
 /** M38: the animals out today, and who wins one over. */
 function stepAnimals(world: World): void {
@@ -884,7 +931,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
         arrive(world, p);
         world.skip = Math.max(world.skip, BUS_SECONDS * TICK_RATE);
       }
-    } else if (drop && held && act?.kind === 'deliver' && act.parcel === held && p.perks.airDrop && !p.grounded) {
+    } else if (interact && !act && s.task) placeHelper(world, p);
+    else if (drop && held && act?.kind === 'deliver' && act.parcel === held && p.perks.airDrop && !p.grounded) {
       // A drop-off (M18 Siri): let go in the air above the recipient.
       deliver(world, p, held, act.npcId, now, 'drop');
       if (held.delivered) refreshAir(p);
@@ -920,6 +968,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
   if (playing) for (const pet of s.pets) updatePet(world, pet, dt, now);
   if (playing) arriveMail(world);
   if (playing) stepAnimals(world);
+  if (playing && s.task) stepTask(world, now);
   if (playing && s.plan.surprises) runSurprises(world);
 
   const raining = happening(s, 'downpour');
@@ -2256,10 +2305,15 @@ export const isMorning = (tick: number, dayLength: number) => dayFraction(tick, 
 
 function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: string, now: TownNow, via?: DeliveryRecord['via']): void {
   const s = world.state;
-  const remote = via !== undefined;
+  const remote = via !== undefined && via !== 'chain';
   // M37 Night Owl: golden hour from midday.
   const golden = isGoldenHour(dayFraction(s.tick, s.day.dayLength), p.perks.nightOwl ? Math.max(0.5, s.plan.goldenFraction) : s.plan.goldenFraction);
   const def = getParcelDef(parcel.defId);
+  // M39 hand-over: it has to come down the line.
+  if (parcel.task && via !== 'chain' && taskDef(s.plan.task)?.kind === 'handover') {
+    if (!s.events.some((e) => e.type === 'blocked' && e.playerId === p.id && s.tick - e.tick < TICK_RATE * 2)) s.events.push({ tick: s.tick, type: 'blocked', playerId: p.id, what: 'chain' });
+    return;
+  }
   // M37 Last In, First Out: only what you took most recently can be handed over (a pet's own errand is not yours).
   if (p.perks.lifo && via !== 'pet' && s.parcels.some((q) => q !== parcel && !q.delivered && (q.holder === p.id || ((q.bag || q.stack || q.pet) && q.petOf === p.id)) && (q.takenAt ?? 0) > (parcel.takenAt ?? 0))) {
     if (!s.events.some((e) => e.type === 'blocked' && e.playerId === p.id && s.tick - e.tick < TICK_RATE * 2)) s.events.push({ tick: s.tick, type: 'blocked', playerId: p.id, what: 'order' });

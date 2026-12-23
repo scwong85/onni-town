@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-23 — M39: days that are not rounds
+
+- **Three kinds of day.** Climb (one parcel to the top), Storm (the water takes mail one piece at a time; save three of five) and Hand-over (ask neighbours to stand in a line; the parcel goes down it).
+- **In rounds,** day three holds one of them on top of its usual mail.
+- **Three district challenges** in free play, from the title screen: Meri's cliffs, Olli's storm, Mei's chain. Passing gives a postmark. There are no skill points yet: they come with the story.
+- Protocol 35, save 27 (postmarks).
+
+## 2026-12-23 — M38: seven animals
+
+- **Animals are met, not bought:** cat, corgi, seal, pelican, goat, fox and otter, each with its own place, hour, weather and small moment to win it. A new game chooses one of cat, corgi or seal; pets you already own stay.
+- **The field book:** name, where you met, eight tasks (any five fill a page), and moments it writes itself.
+- **Matchups:** the right animal for a parcel pays +1 ★, three times a day at most, in rounds too.
+- **One animal at a time** (two with a pet harness; Wilma brings four). The pet shop now sells coats, not animals.
+- Not yet: each animal opening its own kind of place, and teaching.
+- Protocol 34, save 26.
+
 ## 2026-12-23 — M37: the Mail Hook and Bargains
 
 - **Mail Hook** (V, right click, pad Y, or the Hook button): a line to a brass ring on a roof eave, lamp or tower pulls the courier there; aimed at a loose parcel, it brings the parcel to your hands. 96 hooks, 8 to 14 in each district (`tools/hooks.py` writes `src/data/hooks.json`). Jump lets go early. Heavy parcels and the hand cart keep your feet on the ground.

@@ -101,6 +101,8 @@ export interface TitleOptions {
   onAlbum?: (tab?: AlbumTab) => void;
   /** M38: the animals' book. */
   onFieldBook?: () => void;
+  /** M39: the district challenges. */
+  onChallenges?: () => void;
   /** M27: the house (craft and arrange from the title screen). */
   onHome?: () => void;
   /** The courier last played, to stand beside the logo (a portrait from render/portraits.ts). */
@@ -145,6 +147,7 @@ export function showTitle(o: TitleOptions): Closable {
       <button class="tile" id="wardrobe-btn"><b>Wardrobe</b><span class="muted">${s.meta.postStamps} ✉</span></button>
       ${o.onHome ? `<button class="tile" id="home-btn"><b>Home</b><span class="muted">${Object.values(s.home.mats).reduce((a, b) => a + b, 0)} 🧺 · ${Object.keys(s.home.placed).length} in the room</span></button>` : ''}
       ${o.onFieldBook ? `<button class="tile" id="fieldbook-btn"><b>Field book</b><span class="muted">${Object.keys(s.animals).length} of 7 met</span></button>` : ''}
+      ${o.onChallenges ? `<button class="tile" id="challenges-btn"><b>Challenges</b><span class="muted">${s.postmarks.length} of 3 postmarks</span></button>` : ''}
       ${o.onAlbum ? `<button class="tile" id="album-btn"><b>Album</b><span class="muted">Stamps &amp; more</span></button><button class="tile" id="board-btn"><b>Commissions</b><span class="muted">${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length}</span></button>` : ''}
     </div>
     <div class="menu-foot">
@@ -173,6 +176,7 @@ export function showTitle(o: TitleOptions): Closable {
   if (o.onHelp) on(root, '#title-help', o.onHelp);
   if (o.onHome) on(root, '#home-btn', o.onHome);
   if (o.onFieldBook) on(root, '#fieldbook-btn', o.onFieldBook);
+  if (o.onChallenges) on(root, '#challenges-btn', o.onChallenges);
   if (o.onAlbum) { const album = o.onAlbum; on(root, '#album-btn', () => album()); on(root, '#board-btn', () => album('commissions')); }
   root.classList.add('title-screen');
   return { close: () => leave(root) };

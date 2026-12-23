@@ -1,3 +1,4 @@
+import type { TaskState } from '../sim/tasks';
 import { PET_KINDS } from '../sim/content';
 import type { ViewWild } from '../sim/view';
 import { npcDefs, type Look } from '../sim/content';
@@ -8,7 +9,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 34; // M38: animals out in town
+export const PROTOCOL_VERSION = 35; // M39: the day's task
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -172,8 +173,11 @@ export interface Snapshot {
   strips?: { x: number; y: number; z: number }[];
   /** M38: animals not yet won over. */
   wild?: ViewWild[];
+  /** M39: the day's task (its id comes with the plan). */
+  task?: Omit<TaskState, 'id'>;
 }
 
+const TASK_RESULTS = ['open', 'passed', 'failed'] as const;
 const MODES: MoveMode[] = ['grounded', 'airborne', 'gliding', 'sledding'];
 const POS_SCALE = 100; // 1 cm
 const TIME_SCALE = 2550; // coyote/jump-buffer windows are <= 0.1 s -> 1/2550 s steps in a u8
@@ -199,7 +203,7 @@ const PET_BYTES = 11;
 export function encodeSnapshot(s: Snapshot): ArrayBuffer {
   const broken = (s.broken ?? []).filter((i) => i >= 0 && i < 255).slice(0, 255);
   const strips = (s.strips ?? []).slice(0, 255);
-  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.players.filter(climbing).length * MANTLE_BYTES + s.players.filter(hooking).length * HOOK_BYTES + s.parcels.length * PARCEL_BYTES + s.pets.length * PET_BYTES + 1 + broken.length + 1 + strips.length * 6 + 1 + (s.wild?.length ?? 0) * WILD_BYTES);
+  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.players.filter(climbing).length * MANTLE_BYTES + s.players.filter(hooking).length * HOOK_BYTES + s.parcels.length * PARCEL_BYTES + s.pets.length * PET_BYTES + 1 + broken.length + 1 + strips.length * 6 + 1 + (s.wild?.length ?? 0) * WILD_BYTES + 1 + (s.task ? 4 + s.task.helpers.length * 6 : 0));
   const v = new DataView(buf);
   let o = 0;
   v.setUint8(o++, MSG_SNAPSHOT);
@@ -279,6 +283,14 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint16(o, Math.round((f < 0 ? f + 1 : f) * 65535)); o += 2;
     v.setUint8(o++, w.moving ? 1 : 0);
     v.setUint8(o++, Math.round(w.progress * 255));
+  }
+  v.setUint8(o++, s.task ? 1 : 0);
+  if (s.task) {
+    v.setUint8(o++, TASK_RESULTS.indexOf(s.task.result));
+    v.setUint8(o++, s.task.saved);
+    v.setUint8(o++, s.task.lost);
+    v.setUint8(o++, s.task.helpers.length);
+    for (const h of s.task.helpers) for (const n of [h.x, h.y, h.z]) { v.setInt16(o, q16(n)); o += 2; }
   }
   return buf;
 }
@@ -375,7 +387,15 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const moving = v.getUint8(o++) === 1, progress = v.getUint8(o++) / 255;
     wild.push({ kind, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, facing, moving, progress });
   }
-  return { tick, day, ended, players, parcels, pets, broken, ...(strips.length ? { strips } : {}), ...(wild.length ? { wild } : {}) };
+  let task: Snapshot['task'];
+  if (o < buf.byteLength && v.getUint8(o++)) {
+    const result = TASK_RESULTS[v.getUint8(o++)] ?? 'open';
+    const saved = v.getUint8(o++), lost = v.getUint8(o++), count = v.getUint8(o++);
+    const helpers: TaskState['helpers'] = [];
+    for (let i = 0; i < count; i++) { helpers.push({ x: v.getInt16(o) / POS_SCALE, y: v.getInt16(o + 2) / POS_SCALE, z: v.getInt16(o + 4) / POS_SCALE }); o += 6; }
+    task = { result, saved, lost, helpers };
+  }
+  return { tick, day, ended, players, parcels, pets, broken, ...(strips.length ? { strips } : {}), ...(wild.length ? { wild } : {}), ...(task ? { task } : {}) };
 }
 
 const INPUT_BYTES = 14;

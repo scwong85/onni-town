@@ -111,7 +111,7 @@ describe('M32: the day\'s mail is local', () => {
   it('a Skerries day waits with the Skerries post, not Halla', () => {
     const p = planFor(71, 3, 'skerries_run');
     expect(p.post).toBe('brynja_ferry');
-    const waiting = p.parcels.filter((x) => !x.late && !x.surprise).map((x) => districtAt(x.spawn[0], x.spawn[2]));
+    const waiting = p.parcels.filter((x) => !x.late && !x.surprise && !x.task).map((x) => districtAt(x.spawn[0], x.spawn[2]));
     expect(waiting.filter((d) => d === 'harbour').length).toBe(0);
   });
 

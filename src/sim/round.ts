@@ -4,6 +4,7 @@
  * have a star goal that pays the card's coins, and the Festival's star target decides the round. The UI drives the flow and the save
  * keeps a `RunState`; the sim only sees the `RoundDay` that `planDay` gets.
  */
+import { roundTaskIds, taskDef, TASK_DAY } from './tasks';
 import { EARLY_DAYS, HARBOUR_NEIGHBOURS } from './dayplan';
 import { level as baseLevel } from './level';
 import cardData from '../data/daycards.json';
@@ -357,10 +358,18 @@ export function roundPlanOptions(run: RunState, restored: readonly string[] = []
     seed: daySeed(run), players: 1, dayNumber: run.day, restored, lateMail: run.lateMail, weather: k.gale ? 'gale' : c.weather, event: c.event,
     pets: runPets(run).slice(0, petRoom(run)).map((kind) => ({ owner: 0, kind })),
     paws: true,
+    // M39: day three is a climb, a storm or a line, never the same one two rounds running by the seed.
+    ...(run.day === TASK_DAY ? { task: roundTask(run, blocked) } : {}),
     // Kai has no hand cart (M18): alone, his days bring a heavy parcel instead of a two-person one.
     ...(k.noCart ? { noDuo: true } : {}),
     round: { ...roundDay(run), ...(blocked.length ? { unreachable: blocked } : {}), ...extra },
   };
+}
+
+/** M39: the task of a round's third day, among those in districts the courier can reach. */
+export function roundTask(run: Pick<RunState, 'seed'>, blocked: readonly string[] = []): string | undefined {
+  const open = roundTaskIds.filter((id) => !blocked.includes(taskDef(id)!.district));
+  return open.length ? open[hashSeed(run.seed, 0x7a5c) % open.length] : undefined;
 }
 
 /**

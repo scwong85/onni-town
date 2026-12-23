@@ -1,3 +1,4 @@
+import type { TaskState } from './tasks';
 import type { Look, PetKind } from './content';
 import type { DayPhase } from './day';
 import type { DayPlan } from './dayplan';
@@ -92,6 +93,8 @@ export interface ViewState {
   shared: readonly string[];
   pets: ViewPet[];
   wild?: ViewWild[];
+  /** M39: the day's task. */
+  task?: TaskState | null;
   /** Everyone's quests today, as far as this client knows (M14). */
   quests: QuestBook;
   /** Round days (M17b, host only): the happenings going on now. */

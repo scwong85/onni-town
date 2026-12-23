@@ -10,6 +10,7 @@ import { getTrophy, trophyDefs } from '../sim/trophies';
 import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
+import { taskDef } from '../sim/tasks';
 import { cleanName, MOMENTS_KEPT, newPage, TASKS, type FieldBook } from '../sim/animals';
 import { freshSave, ROUND_LOG_MAX, SAVE_VERSION, type AlbumFirst, type PlayerSave, type RoundLogEntry } from './types';
 
@@ -171,6 +172,7 @@ export function migrate(raw: unknown): PlayerSave {
     const owned = [...new Set(strs(((r.pets ?? {}) as Raw).owned).filter(isPetKind))];
     r = { ...r, version: 26, animals: Object.fromEntries(owned.map((k) => [k, newPage(0, '')])) };
   }
+  if (r.version === 26) r = { ...r, version: 27, postmarks: [] };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -216,7 +218,8 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 26,
+    version: 27,
+    postmarks: strs(r.postmarks).filter((id) => Boolean(taskDef(id)?.challenge)),
     animals: bookOf(r.animals, ownedPets),
     free,
     home: sanitizeHome(r.home),

@@ -14,9 +14,11 @@ import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { showAlbum } from './ui/album';
 import { askName, showFieldBook } from './ui/fieldbook';
+import { showChallenges } from './ui/challenges';
+import { taskDef } from './sim/tasks';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
-import { applyDay, applyRoundDay, meetAnimal, nameAnimal, recordOuting, finishRound, recordEventSeen, storyDue, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { applyDay, applyRoundDay, meetAnimal, nameAnimal, addPostmark, recordOuting, finishRound, recordEventSeen, storyDue, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { addMaterials, bondHas, bondLevels, emptyHome, fetchWish, getMaterial, pinnedProject, stillNeeds } from './sim/home';
 import { icon } from './ui/icons';
 import { districtLabel } from './ui/places';
@@ -151,6 +153,8 @@ async function boot() {
   /** M27: who the house belongs to in free play (Wilma's bond bonus and collar if she is hired) and the pets in it. */
   const homeCourier = (s: PlayerSave) => (s.free.couriers.includes('wilma') ? 'wilma' : s.free.couriers[0] ?? localStorage.getItem('onni.courier') ?? 'ronja');
   const homePets = (s: PlayerSave): string[] => petsOf(s);
+  const picked = taskDef(params.get('challenge') ?? undefined);
+  const challenge = picked?.challenge && !roundMode ? picked : undefined;
   const makePlan = (n: number): DayPlan => {
     const profiles = host!.profiles;
     return planDay({
@@ -169,6 +173,8 @@ async function boot() {
       ...(wildOn ? { known: Object.keys(save.animals) as PetKind[], paws: true } : {}),
       // M27: free play has the evening at home: route finds and thank-you gifts, and the pets' bonds.
       finds: true, bonds: bondLevels(save.home, homePets(save)),
+      // M39: a district challenge is its own day, with every district's gate open.
+      ...(challenge ? { task: challenge.id, teamRank: MAX_RANK, restored: [...save.town.restored, ...baseLevel.districts.flatMap((d) => (d.requires ? [d.requires] : []))] } : {}),
       // M28: tonight's pet fetch wish: a wished find is always on the day.
       ...(() => { const w = fetchWish(n, homePets(save)); return w ? { fetch: w.mat } : {}; })(),
     });
@@ -511,6 +517,7 @@ async function boot() {
       const sound = reactionFor(getParcelDef(e.record.defId)).sound as ReactionSound;
       window.setTimeout(() => reactionSound(sound), 260);
     }
+    else if (e.type === 'task' && (e.what === 'passed' || e.what === 'failed')) taskOver(e.what === 'passed');
     else if (e.type === 'befriend' && e.playerId === session.localId) {
       const next = meetAnimal(save, e.kind, dayNumber, animalDef(e.kind)!.district);
       if (next) {
@@ -548,6 +555,16 @@ async function boot() {
     const prof = profileOf(s);
     host?.setLocalProfile(prof);
     guest?.setProfile(prof);
+  };
+  /** M39: a district challenge is over — the postmark, or another go. A round's task only says how it went. */
+  const taskOver = (passed: boolean): void => {
+    if (!challenge) { hud.toast(passed ? '🎉 <b>Done!</b>' : '🌊 Not enough saved this time.', 3200); return; }
+    if (passed) persist(addPostmark(save, challenge.id));
+    findChime();
+    window.setTimeout(() => showNotice(passed ? '📮 A postmark for your satchel' : 'Not this time',
+      passed ? `${challenge.name} is passed.` : `${challenge.name} can be tried again whenever you like.`,
+      passed ? 'Back to the town' : 'Try again',
+      () => { location.href = passed ? `${menuUrl()}?mode=endless` : location.href; }, 'task-over'), 1800);
   };
   /** M38: what a delivery writes in the field book, and the word for a good match. */
   const walked = (record: DeliveryRecord, state: ViewState) => {
@@ -655,6 +672,7 @@ async function boot() {
         });
       },
       onFieldBook: () => show(showFieldBook({ save: () => save, change: persist, onClose: toTitle }), 'title'),
+      onChallenges: () => show(showChallenges({ postmarks: save.postmarks, onClose: toTitle, play: (id) => { location.href = `${menuUrl()}?mode=endless&challenge=${id}`; } }), 'title'),
       onAlbum: (tab) => {
         let shots: Record<string, string> = {}, portraits: Record<string, string> = {};
         try { shots = renderer.parcelShots(); } catch (err) { console.warn('parcel pictures', err); }

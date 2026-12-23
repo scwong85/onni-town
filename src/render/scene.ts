@@ -1,3 +1,4 @@
+import { chainPoints, taskDef } from '../sim/tasks';
 import * as THREE from 'three';
 import { isDuo, isHeavy } from '../sim/carry';
 import { renderParcelStrips } from './parcelshots';
@@ -228,6 +229,35 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     }
     w.view.group.visible = true; w.ring.visible = true;
     return w;
+  };
+  /** M39: neighbours in a hand-over: a body, a head and a scarf, with the line they make drawn over the ground. */
+  const neighbours: THREE.Group[] = [];
+  const chainLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#f5c04a' }));
+  chainLine.frustumCulled = false;
+  scene.add(chainLine);
+  const neighbour = (i: number): THREE.Group => {
+    let g = neighbours[i];
+    if (!g) {
+      g = new THREE.Group();
+      const part = (geo: THREE.BufferGeometry, color: string, y: number) => { const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color })); m.position.y = y; m.castShadow = true; g!.add(m); };
+      part(new THREE.CapsuleGeometry(0.3, 0.6, 4, 10), ['#7a9cc6', '#c98f6b', '#8fae7e'][i % 3]!, 0.62);
+      part(new THREE.SphereGeometry(0.24, 12, 10), '#f1d3b8', 1.42);
+      part(new THREE.TorusGeometry(0.22, 0.07, 6, 14).rotateX(Math.PI / 2), '#c0504d', 1.17);
+      scene.add(g);
+      neighbours[i] = g;
+    }
+    return g;
+  };
+  const showLine = (state: ViewState): void => {
+    const def = taskDef(state.task?.id);
+    const helpers = def?.kind === 'handover' && state.task!.result === 'open' ? state.task!.helpers : [];
+    for (const g of neighbours) g.visible = false;
+    helpers.forEach((h, i) => { const g = neighbour(i); g.visible = true; g.position.set(h.x, h.y, h.z); });
+    chainLine.visible = def?.kind === 'handover' && state.task!.result === 'open';
+    if (chainLine.visible) {
+      const y = def!.start![1];
+      chainLine.geometry.setFromPoints(chainPoints(def!, helpers).map((q) => new THREE.Vector3(q.x, y + 0.25, q.z)));
+    }
   };
   /**
    * Graphics PR 8: the coat comes from a hash of the owner's courier, the owner and the slot (deterministic, no sim
@@ -689,6 +719,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         v.back.position.copy(v.ring.position);
       }
       for (const [k, w] of wildViews) w.back.visible = w.view.group.visible && Boolean(state.wild?.some((x) => x.kind === k));
+      // M39 hand-over: the neighbours who came to stand, and the line between them.
+      showLine(state);
       for (const pet of state.pets ?? []) {
         const slot = pet.slot ?? 0;
         const owner = state.players.find((p) => p.id === pet.owner);

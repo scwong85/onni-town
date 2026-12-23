@@ -172,9 +172,13 @@ export function hireCourier(save: PlayerSave, id: string): PlayerSave | null {
 /** Free play starts over: its book, couriers, coins, Warmth, rank, gear, pets, quests and days. Rounds, the Album, post stamps, cosmetics and restored places stay. */
 export function resetFreePlay(save: PlayerSave): PlayerSave {
   return {
-    ...save, rank: 1, rankTest: false, warmth: 0, coins: 0, gear: [], pets: { owned: [], along: [], coats: {} }, animals: {}, quests: { done: [] }, letters: [],
+    ...save, rank: 1, rankTest: false, warmth: 0, coins: 0, gear: [], pets: { owned: [], along: [], coats: {} }, animals: {}, postmarks: [], quests: { done: [] }, letters: [],
     town: { ...save.town, day: 0, lateMail: [] }, free: emptyFree(),
   };
+}
+/** M39: a district challenge passed. */
+export function addPostmark(save: PlayerSave, id: string): PlayerSave {
+  return save.postmarks.includes(id) ? save : { ...save, postmarks: [...save.postmarks, id] };
 }
 /** The evening Stamp store: buy a Stamp into the collection (equipped if a slot is free; it must add or upgrade). */
 export function buyFreeStamp(save: PlayerSave, id: string): PlayerSave | null {

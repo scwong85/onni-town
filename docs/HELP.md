@@ -76,6 +76,14 @@ The pillars:
 
 ## 3. A round, day by day
 
+**Day three is not like the others.** On top of its mail, it holds one of three jobs:
+
+- **Climb:** take a parcel up to someone waiting at the top.
+- **Storm:** mail lies about and the water takes it one by one; save at least three of five.
+- **Hand-over:** the parcel has to come down a line. Press the use key to ask a neighbour to stand where you are (no gap longer than 12 m; a pelican or otter adds 4 m), then take it to the start of the line.
+
+In free play the title screen's **Challenges** hold three harder ones: Meri's cliffs (climb, fragile), Olli's storm (wet and urgent) and Mei's chain (hot). Passing one puts its postmark on your satchel; try again any time.
+
 A round is **5 days of 300 seconds** each.
 
 | Phase | What happens |
@@ -713,6 +721,8 @@ Each evening you choose tomorrow from **two day cards**. A card sets weather, an
 The **Lantern Market**, **Kite Hill** and **Ice Fair** are special minigames layered onto certain days (stalls, kites that send you skyward, canal skating).
 
 ## 11. Pets, gear and cosmetics
+
+**Animals are met, not bought.** Seven live in and around town: a corgi, a seal, a cat, a pelican, a goat, a fox and an otter. Each turns out in its own place, hour and often weather, and is won with a small moment, never luck. A new game starts with a choice of cat, corgi or seal. The **field book** (title screen) keeps each one's name, where you met and eight small tasks; any five fill its page. You bring one along (two with a pet harness; Wilma brings four), and the right one for a parcel pays +1 ★, up to three times a day. The pet shop sells their coats and lets you choose who comes.
 
 **How pets move.** At heel a pet keeps its spot behind you, swings round after you when you turn, and settles when you stop. Sent off alone (an errand, a Dispatch pickup, a fetch, the run home) it plans a route round walls, water and drops; it only hops ahead if it is stuck for 3 seconds.
 

@@ -1,3 +1,4 @@
+import { taskDef, taskHaunt } from './tasks';
 import market from '../data/market.json';
 import kites from '../data/kites.json';
 import icefair from '../data/icefair.json';
@@ -79,6 +80,8 @@ export interface PlannedParcel {
   quest?: { owner: number; id: string };
   /** Goes from one region to another (M15: town to Fog Point or back): more time, a bigger tip. */
   far?: boolean;
+  /** M39: part of the day's task. */
+  task?: boolean;
   /** Round days (M17): how hard it is, 1 plain to 4 nightmare; tips scale with it. */
   tier?: number;
   /** Round surprises (M17b): a gold seal, a message in a bottle, buried treasure. Never late mail if left (M30: nor a star at A13). */
@@ -176,6 +179,8 @@ export interface DayPlan {
   /** M38: animals out in town today, not yet met; and whether matchups pay. */
   wild?: PetKind[];
   paws?: boolean;
+  /** M39: the day's climb, storm or hand-over (tasks.json). */
+  task?: string;
   event: DayEvent;
   /** m/s, non-zero only in a gale. */
   wind: { x: number; z: number };
@@ -241,6 +246,8 @@ export interface PlanOptions {
   /** M38: the animals the courier has met. Given (free play), today may hold one of the others. */
   known?: readonly PetKind[];
   /** M38: an animal along that suits the mail pays a star. */
+  /** M39: put this task on the day; a challenge is the whole day. */
+  task?: string;
   paws?: boolean;
   /** A solo courier with no hand cart (Kai): no two-person parcels; a heavy one-person parcel takes the dawn one's place. */
   noDuo?: boolean;
@@ -535,17 +542,28 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   const inTown = new Set(npcs.map((n) => n.id));
   const favour = R?.favour ? pickFavour(o.seed, R.favour, (id) => (inTown.has(id) ? homes.get(id) : undefined), weather) : undefined;
   const stream = planStream(o.seed, players, pool, npcs.map((n) => n.id), placements, homes, R ? { focus: focusIds, weightOf, dueShare: R.dueShare ?? 0, dueMul: R.dueMul ?? 1 } : undefined, Boolean(o.noDuo), POST);
+  const schedule = planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) });
+  // M39: the keeper waits at the goal, and the task's mail comes on top of the dawn mail (on a challenge it is all there is).
+  const task = taskDef(o.task);
+  let dawn = parcels, later = stream;
+  if (task) {
+    schedule[task.keeper] = [{ at: 0, haunt: taskHaunt(task.id), doing: 'waiting' }];
+    const mail: PlannedParcel[] = task.parcels.map((defId, i) => ({ defId, recipientId: task.keeper, spawn: [...(task.spots?.[i] ?? task.start!)] as [number, number, number], task: true }));
+    dawn = [...(task.challenge ? [] : parcels), ...mail];
+    if (task.challenge) later = [];
+  }
   return {
     seed: o.seed, dayNumber: o.dayNumber ?? 1, players, weather, event, wind,
     goldenFraction: (R ? 1 / 6 : GOLDEN_FRACTION) * (event === 'lanterns' ? 2 : 1) + (R?.goldenBonus ?? 0),
-    starsForThree: scale.starsForThree, parcels, restored, drafts: true,
+    starsForThree: scale.starsForThree, parcels: dawn, restored, drafts: true,
+    ...(task ? { task: task.id } : {}),
     ...(o.known && !R ? { wild: wildToday(o.known, weather, open) } : {}),
     ...(o.paws ? { paws: true } : {}),
     pets: (o.pets ? o.pets.map((x) => ({ ...x })) : players === 1 ? [{ owner: 0, kind: o.petKind ?? 'seal' }] : []).map((x) => (o.bonds?.[x.kind] ? { ...x, bond: o.bonds[x.kind]! } : x)),
     open, shortcuts,
-    schedule: planSchedule({ seed: o.seed, weather, event, restored, open, inTown: npcs.map((n) => n.id) }),
-    stream,
-    mailTarget: R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
+    schedule,
+    stream: later,
+    mailTarget: task?.challenge ? 0 : R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
     ...(rotating ? { start: { district: startD, pos: districtStart(startD, level.busStops) }, post: POST } : {}),
     ...(R ? { round: { ...R, focus: ring && R.generic ? [...ring] : [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
     ...(o.festival ? { festival: { id: o.festival.id, name: o.festival.name } } : {}),

@@ -911,6 +911,7 @@ body.hud-quiet:not(.hud-always) #quest-btn, body.hud-quiet:not(.hud-always) #set
 body.touch.hud-quiet:not(.hud-always) #quest-btn, body.touch.hud-quiet:not(.hud-always) #settings-btn, body.touch.hud-quiet:not(.hud-always) #map-btn, body.touch.hud-quiet:not(.hud-always) #book-chip { opacity:.5; }
 #hint.quiet { opacity:0; }
 
+#task-line { top: 74px; left: 50%; transform: translateX(-50%); padding: 3px 12px; border-radius: 999px; background: rgba(255, 250, 242, .92); font-size: 13px; white-space: nowrap; pointer-events: none; }
 `;
 
 export function injectStyles(): void {

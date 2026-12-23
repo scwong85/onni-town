@@ -21,7 +21,7 @@ export interface InterpParcel {
   uid: number; holder: number | null; holder2: number | null; delivered: boolean; flying: boolean; pet: boolean; bag?: boolean; pouch?: boolean; stack?: boolean; expressDue?: number; route?: number; routeOf?: number; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; condition: number; temperature: number; pos: Vec3;
 }
 export interface InterpPet { owner: number; slot?: number; pos: Vec3; facing: number; moving: boolean; out?: boolean; to?: string }
-export interface Interpolated { tick: number; ended: boolean; players: InterpPlayer[]; parcels: InterpParcel[]; pets: InterpPet[]; wild: ViewWild[] }
+export interface Interpolated { tick: number; ended: boolean; players: InterpPlayer[]; parcels: InterpParcel[]; pets: InterpPet[]; wild: ViewWild[]; task?: Snapshot['task'] }
 
 /**
  * Buffers host snapshots and renders ~100 ms behind. The render clock runs on the local clock and is
@@ -105,6 +105,6 @@ export class SnapshotInterpolator {
       return pa ? { owner: pb.owner, slot: pb.slot, pos: lerpVec(pa.pos, pb.pos, t), facing: lerpAngle(pa.facing, pb.facing, t), moving: nearest.pets.find(same)?.moving ?? false, out: pb.out, to: pb.to } : pb;
     });
     const wild = (b.wild ?? []).map((wb) => { const wa = a.wild?.find((q) => q.kind === wb.kind); return wa ? { ...wb, pos: lerpVec(wa.pos, wb.pos, t), facing: lerpAngle(wa.facing, wb.facing, t) } : wb; });
-    return { tick: lerp(a.tick, b.tick, t), ended: nearest.ended, players, parcels, pets, wild };
+    return { tick: lerp(a.tick, b.tick, t), ended: nearest.ended, players, parcels, pets, wild, ...(b.task ? { task: b.task } : {}) };
   }
 }

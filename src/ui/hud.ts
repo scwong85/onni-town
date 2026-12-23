@@ -1,3 +1,6 @@
+import { TICK_DT } from '../sim/constants';
+import { chainReady, lostAt, taskDef } from '../sim/tasks';
+import { chainLink } from '../sim/world';
 import { stampWords } from './words';
 import { gapNote, ownedNote, stackTag } from './stacking';
 import { sealSvg, stampSvg, styleNote, styleTag, subclassTerms } from './stampart';
@@ -116,6 +119,8 @@ export class Hud {
   /** Graphics PR 3: on a phone the book's chips stay folded behind this button during play. */
   private bookChip = div('book-chip');
   private toastEl = div('toast');
+  /** M39: what today's task asks, and how it stands. */
+  private taskEl = div('task-line');
   /** M29: small words that float up over the courier and fade (coins, routine news). */
   private whispers = div('whispers');
   /** Play test: the district you walk into (fades after about a second) and, at a day's start, where its mail waits. */
@@ -149,6 +154,8 @@ export class Hud {
     return Math.round(r.from + (r.to - r.from) * (1 - (1 - k) ** 2));
   }
   private toastTimer = 0;
+  /** M39: the task already introduced. */
+  private taskSaid = '';
   /** Play test: what a tap on empty screen does to the chat showing ('next' line or 'choose' the first reply). */
   chat: 'none' | 'next' | 'choose' = 'none';
   /** A prompt swiped away on a phone stays away until it says something else (numbers aside). */
@@ -354,7 +361,7 @@ export class Hud {
     // M29 step 4: the rule a carried parcel sets, said once when it bites (not again for a few seconds).
     if (e.type === 'blocked' && e.playerId === localId && performance.now() > (this.blockedAt[e.what] ?? 0)) {
       this.blockedAt[e.what] = performance.now() + 4000;
-      this.whisper(e.what === 'jump' ? '🥚 Fragile: no jumping' : e.what === 'dash' ? '❄ Cold: no dashing' : e.what === 'order' ? '📮 Last in, first out: the newest parcel first' : '♨ Hot: hands only', 2200);
+      this.whisper(e.what === 'jump' ? '🥚 Fragile: no jumping' : e.what === 'dash' ? '❄ Cold: no dashing' : e.what === 'order' ? '📮 Last in, first out: the newest parcel first' : e.what === 'chain' ? '🤝 It has to come down the line' : '♨ Hot: hands only', 2200);
     }
     else if (e.type === 'happening' && e.phase === 'warn') this.toast(`⛅ ${getHappening(e.id).warn ?? ''}`, 3600, 'critical');
     else if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
@@ -448,8 +455,28 @@ export class Hud {
     this.moment(this.banner, 'Golden hour — tips double!', 4500);
   }
 
+  /** M39: the task's name, its brief once, and a line that says how it stands. */
+  private taskLine(state: ViewState): void {
+    const def = taskDef(state.plan?.task);
+    const t = state.task;
+    this.taskEl.style.display = def && t && state.day.phase === 'playing' ? 'block' : 'none';
+    if (!def || !t) { this.taskSaid = ''; return; }
+    const key = `${state.plan!.dayNumber}|${def.id}`;
+    if (this.taskSaid !== key && state.day.phase === 'playing') { this.taskSaid = key; this.toast(`<b>${def.name}</b><br>${def.brief}`, 6000); }
+    let how: string;
+    if (t.result !== 'open') how = t.result === 'passed' ? '✓ done' : '✗ lost';
+    else if (def.kind === 'climb') how = `up to ${getNpcDef(def.keeper).name}`;
+    else if (def.kind === 'storm') {
+      const next = lostAt(def, t.lost) - state.tick * TICK_DT;
+      const got = state.deliveries.filter((d) => state.plan!.parcels[d.parcelUid]?.task).length;
+      how = `saved ${got} of ${def.need} · lost ${t.lost}${next > 0 && t.lost < def.parcels.length ? ` · water in ${Math.ceil(next)} s` : ''}`;
+    } else how = chainReady(def, t.helpers, chainLink(state.pets ?? [])) ? 'the line is standing: start it' : `neighbours ${t.helpers.length} · the gap is still too wide`;
+    this.set(this.taskEl, 'task', `<b>${def.name}</b> · ${how}`);
+  }
+
   update(state: ViewState, device: Device, localId = 0): void {
     this.roundDay = Boolean(state.plan?.round);
+    this.taskLine(state);
     const f = dayFraction(state.tick, state.day.dayLength);
     // The day clock (top centre): a labelled track, the sun walking to the sunset, marks where parcels are due.
     const dot = this.clock.querySelector('#sun-dot') as HTMLElement;
@@ -708,6 +735,9 @@ export class Hud {
         const mark = this.marks.get(act.npcId);
         const q = mark === '!' ? ` · <b class="qmark">!</b> has a ${this.roundDay ? 'favour' : 'quest'} for you` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : '';
         html = `<b>${glyph(device, 'interact')}</b> Talk to ${npc.name} <span class="muted">${describeStop(pose.stop, pose.walking) || npc.title}</span>${q}`;
+      }
+      else if (!act && state.task?.result === 'open' && taskDef(state.task.id)?.kind === 'handover' && p.mode === 'grounded' && !chainReady(taskDef(state.task.id)!, state.task.helpers, chainLink(state.pets ?? []))) {
+        html = `<b>${glyph(device, 'interact')}</b> Ask a neighbour to stand here`;
       }
       else if (held) {
         // Whatever the carry (hands, cart, two people), the prompt says who it is for first.

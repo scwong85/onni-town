@@ -73,6 +73,9 @@ export interface ParcelState {
   takenAt?: number;
   /** M38: it was thrown, missed and lay on the ground. */
   down?: boolean;
+  /** M39: part of the day's task; `lost` once the water has it. */
+  task?: boolean;
+  lost?: boolean;
   /** M18 Bruno: stacked on the parcel in his hands (it is also `bag`, so it follows him and is delivered like one). */
   stack?: boolean;
   /** M18: where it was thrown from, and whether the thrower was in the air (Air Mail's Long shot, Trick Shot). */
@@ -107,7 +110,7 @@ export function parcelsFromPlan(plan: Pick<DayPlan, 'parcels'>): ParcelState[] {
       uid, defId: pp.defId, recipientId: pp.recipientId, condition: 1, temperature: def.startTemp ?? 0.5,
       holder: null, holder2: null, flying: false, vel: { x: 0, y: 0, z: 0 }, thrownBy: -1, thrownTick: 0,
       delivered: false, pos: { x, y, z }, spawn: { x, y, z }, groundTime: 0, late: Boolean(pp.late), forPlayer: pp.forPlayer ?? -1,
-      wiggle: 8, pet: false, cart: false, withSender: Boolean(pp.senderId), ...(pp.streamed ? { streamed: true } : {}), ...(pp.surprise ? { surprise: pp.surprise } : {}),
+      wiggle: 8, pet: false, cart: false, withSender: Boolean(pp.senderId), ...(pp.streamed ? { streamed: true } : {}), ...(pp.surprise ? { surprise: pp.surprise } : {}), ...(pp.task ? { task: true } : {}),
     };
   });
 }
