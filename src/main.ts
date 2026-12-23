@@ -408,7 +408,9 @@ async function boot() {
       // Play test after A7: with a menu open the courier waits (and in solo, the day): no movement or buttons reach
       // the sim, only AWAY.
       if (menuOpen()) { input.sample(t, renderer.follow.yawTarget); return { tick: t, moveX: 0, moveZ: 0, buttons: Button.AWAY }; }
-      return guide.filter(input.sample(t, renderer.follow.yawTarget));
+      const f = input.sample(t, renderer.follow.yawTarget);
+      // The Dispatch board is worked with Send alone: a click on it is no throw, and Q sets nothing down.
+      return guide.filter(map.isBoard ? { ...f, moveX: 0, moveZ: 0, buttons: f.buttons & Button.SEND } : f);
     });
     onTick?.();
   }, TICK_DT, Math.ceil(MAX_CATCH_UP / TICK_DT));

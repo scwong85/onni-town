@@ -2670,18 +2670,36 @@ describe('M22: every courier\'s throw', () => {
     expect(ok).toBe(true);
     // M27: a tap opens the board (a hold sends a pet, as a tap did before). Down and up in one go inside the page: with
     // keyboard.press a slow runner can fit a long frame between the two, whose ticks all have the key down: a hold.
-    await page.evaluate(() => { for (const t of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(t, { code: 'KeyX', key: 'x', bubbles: true })); });
+    const tapSend = () => page.evaluate(() => { for (const t of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(t, { code: 'KeyX', key: 'x', bubbles: true })); });
+    await tapSend();
     await page.waitForFunction(() => (window as any).__onni.world.state.players[0].board);
     await page.waitForSelector('#map.board [data-sender]:not([disabled])', { timeout: 5000 });
     const tick = await page.evaluate(() => (window as any).__onni.world.state.tick);
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => (window as any).__onni.world.state.tick)).toBe(tick); // solo: the day waits
     await snap(page, '190-dispatch-board');
-    await page.click('#map.board [data-sender]:not([disabled])');
+    // Play test: with a parcel in hand, clicks on the board are no throws, and the B that closes it is no Drop.
+    const inHand = () => page.evaluate(() => (window as any).__onni.world.state.parcels.some((q: any) => q.uid === (window as any).__uid && q.holder === 0));
+    await page.evaluate(() => {
+      const mail = (window as any).__onni.world.state.parcels.filter((q: any) => !q.delivered && q.withSender);
+      const q = mail.at(-1); q.withSender = false; q.holder = 0; (window as any).__uid = q.uid;
+    });
+    await page.click('#map.board [data-sender]:not([disabled])', { delay: 400 });
     await page.waitForFunction(() => (window as any).__onni.world.state.pets.some((p: any) => p.owner === 0 && p.errand === -3));
-    await page.click('#map.board [data-close]');
+    await page.click('#map.board [data-close]', { delay: 400 });
     await page.waitForFunction(() => !(window as any).__onni.world.state.players[0].board);
+    await page.waitForFunction(() => !document.querySelector('#map.board'));
     expect(await page.isVisible('#map')).toBe(false);
+    await page.waitForTimeout(300);
+    expect(await inHand()).toBe(true);
+    await tapSend();
+    await page.waitForSelector('#map.board');
+    await setPad(page, [0, 0, 0, 0], [1]);
+    await page.waitForFunction(() => !(window as any).__onni.world.state.players[0].board);
+    const shut = await page.evaluate(() => (window as any).__onni.world.state.tick);
+    await page.waitForFunction((t) => (window as any).__onni.world.state.tick > t + 6, shut); // B still down as the day goes on
+    await setPad(page, [0, 0, 0, 0]);
+    expect(await inHand()).toBe(true);
     expect(errors).toEqual([]);
     await page.close();
   });
