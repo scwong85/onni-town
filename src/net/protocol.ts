@@ -9,7 +9,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 36; // Kept speed, the vault, hops and the line
+export const PROTOCOL_VERSION = 37; // A pass in the air, for the Jump! marker; hooks on routes
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -136,6 +136,8 @@ export interface SnapPlayer {
 }
 
 export interface SnapParcel {
+  /** Kai's Pass in the air. */
+  pass?: boolean;
   uid: number;
   holder: number | null;
   holder2: number | null;
@@ -279,7 +281,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, Math.round(Math.max(0, Math.min(1, c.temperature)) * 255));
     v.setUint8(o++, ((c.petSlot ?? 0) & 63) | (c.stack ? 64 : 0) | (c.pouch ? 128 : 0));
     v.setUint16(o, c.expressDue === undefined ? 0xffff : Math.round(Math.max(0, Math.min(1, c.expressDue)) * 65534)); o += 2;
-    v.setUint8(o++, (Math.min(7, c.route ?? 0) & 7) | ((Math.max(0, c.routeOf ?? 0) & 3) << 3));
+    v.setUint8(o++, (Math.min(7, c.route ?? 0) & 7) | ((Math.max(0, c.routeOf ?? 0) & 3) << 3) | (c.pass ? 32 : 0));
     for (const n of [c.pos.x, c.pos.y, c.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
   }
   for (const pet of s.pets.slice(0, 255)) {
@@ -386,7 +388,7 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     parcels.push({
       uid, holder: holder === 255 ? null : holder, holder2: holder2 === 255 ? null : holder2,
       delivered: (pf & 1) !== 0, flying: (pf & 2) !== 0, pet: (pf & 4) !== 0, cart: (pf & 8) !== 0, withSender: (pf & 16) !== 0,
-      ...((pf & 36) !== 0 ? { petOf: (pf >> 6) & 3 } : {}), ...((pf & 4) !== 0 && petSlot ? { petSlot } : {}), ...((pf & 32) !== 0 ? { bag: true } : {}), ...(slotByte & 128 ? { pouch: true } : {}), ...(slotByte & 64 ? { stack: true } : {}), ...(ex !== 0xffff ? { expressDue: ex / 65534 } : {}), ...(rb & 7 ? { route: rb & 7, routeOf: (rb >> 3) & 3 } : {}), condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
+      ...((pf & 36) !== 0 ? { petOf: (pf >> 6) & 3 } : {}), ...((pf & 4) !== 0 && petSlot ? { petSlot } : {}), ...((pf & 32) !== 0 ? { bag: true } : {}), ...(slotByte & 128 ? { pouch: true } : {}), ...(slotByte & 64 ? { stack: true } : {}), ...(ex !== 0xffff ? { expressDue: ex / 65534 } : {}), ...(rb & 7 ? { route: rb & 7, routeOf: (rb >> 3) & 3 } : {}), ...(rb & 32 ? { pass: true } : {}), condition, temperature, pos: { x: n[0]!, y: n[1]!, z: n[2]! },
     });
   }
   const pets: SnapPet[] = [];

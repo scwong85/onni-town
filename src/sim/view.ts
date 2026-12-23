@@ -85,7 +85,7 @@ export interface ViewPet { owner: number; slot?: number; kind: PetKind; pos: Vec
 /** M38: an animal out in town, not yet won over. */
 export interface ViewWild { kind: PetKind; pos: Vec3; facing: number; moving: boolean; progress: number }
 
-export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { bag?: boolean; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; streamed?: boolean; surprise?: ParcelState['surprise']; stack?: boolean; pouch?: boolean; expressDue?: number; route?: number; routeOf?: number };
+export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { bag?: boolean; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; streamed?: boolean; surprise?: ParcelState['surprise']; stack?: boolean; pouch?: boolean; expressDue?: number; route?: number; routeOf?: number; pass?: boolean };
 
 export interface ViewState {
   /** May be fractional on a guest (interpolated). */

@@ -36,7 +36,7 @@ export const HOP = { cut: 5, hang: 1.2 } as const;
 /** A skip: jumping again within that many seconds of landing, on the move (or just before it, falling faster than `fall`). */
 export const SKIP = { within: 0.12, speed: 4, fall: 4 } as const;
 /** Ronja's vault: from this speed (m/s), over a ledge a climb would take, and out of it `gain` m/s faster; `rise` m/s up. */
-export const VAULT = { speed: 4, gain: 1, rise: 13, time: 0.3, reach: 0.75 } as const;
+export const VAULT = { speed: 4, launch: 10, up: 6.5, rise: 13, time: 0.2, reach: 0.75 } as const;
 
 /** Kick-sled (rank 3): fast and drifty; much faster on snow. */
 export const SLED = { speed: 7.5, snowSpeed: 10.5, accel: 6 } as const;
@@ -61,7 +61,7 @@ export const SLIDE = { time: 1, cooldown: 1.5, mul: 1.1 } as const;
  * `forward` share of the time steps onto the ledge. In the air a grab takes a ledge at most `airReach` above the
  * ground below.
  */
-export const CLIMB = { airReach: 2.2, time: 0.45, stackTime: 0.7, hold: 0.15, aim: 0.6, forward: 0.35 } as const;
+export const CLIMB = { airReach: 2.2, time: 0.17, stackTime: 0.35, hold: 0.04, aim: 0.6, forward: 0.35 } as const;
 /** M23d Flow State: the power slide lasts this much longer, and momentum holds at least `FLOW_FLOOR` while she holds a direction. */
 export const FLOW_SLIDE = 1.5, FLOW_FLOOR = 0.5;
 
@@ -563,7 +563,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
       const x = p.vel.x / running, z = p.vel.z / running;
       p.mantle = VAULT.time; p.mantleLen = VAULT.time; p.mantleHold = 0;
       p.mantleTo = { x: p.pos.x + x * VAULT.reach, y: top, z: p.pos.z + z * VAULT.reach };
-      p.vault = Math.max(running, Math.min(KEEP.top, running + VAULT.gain));
+      p.vault = Math.max(running, VAULT.launch);
       p.facing = Math.atan2(x, z);
       p.wallTime = 0; p.landed = 0; p.hop = false;
       p.did.push('vault');
@@ -756,11 +756,12 @@ function climb(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody):
     p.mantle = Math.max(0, left - dt);
     const up = p.pos.y - CAPSULE_CENTER_Y >= to.y - 0.02;
     if (p.mantle <= 1e-6 || (up && (to.x - p.pos.x) * x + (to.z - p.pos.z) * z <= 0.1)) {
-      p.vel.x = x * p.vault!; p.vel.y = 0; p.vel.z = z * p.vault!;
+      // Over: she springs off the far edge into a long leap.
+      p.vel.x = x * p.vault!; p.vel.y = up ? VAULT.up : 0; p.vel.z = z * p.vault!;
       p.mantle = 0; p.vault = 0; delete p.mantleTo;
-      p.grounded = up; p.coyote = MOVEMENT.coyote;
+      p.grounded = false; p.coyote = up ? MOVEMENT.coyote : 0;
       p.airJumpUsed = false; p.airJumpCount = 0; p.dashUsed = false; p.dashCount = 0;
-      p.mode = up ? 'grounded' : 'airborne';
+      p.mode = 'airborne';
     } else { p.vel.x = 0; p.vel.y = 0; p.vel.z = 0; }
     return;
   }

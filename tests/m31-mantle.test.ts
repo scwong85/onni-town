@@ -58,7 +58,7 @@ describe('M31: Mantle', () => {
   it('a grab in the air: a hop at the box catches the ledge at once', () => {
     const p = createPlayer(0, { x: 1.4, y: CAPSULE_CENTER_Y + 0.3, z: 0 });
     p.grounded = false; p.mode = 'airborne'; p.vel.y = 0;
-    const { mantled, p: after } = walk(1, 1.5, withMantle(), p);
+    const { mantled, p: after } = walk(1, 0.6, withMantle(), p);
     expect(mantled).toBe(true);
     expect(after.pos.y - CAPSULE_CENTER_Y).toBeCloseTo(1, 1);
   });

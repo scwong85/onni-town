@@ -88,8 +88,8 @@
     "postbag": "<b>Postbag Route.</b> You carry 2 or more parcels: press <kbd>{send}</kbd> and they are numbered 1, 2, 3… nearest recipient first (the numbers show on your delivery list). Deliver them in that order: +1 bonus star for each and +2 stars on the last. Delivering out of order cancels the Route.",
     "postbagAgain": "<b>Replan any time.</b> A Route is not fixed: after each delivery (or when new mail lands in your bag), press <kbd>{send}</kbd> again and your parcels are numbered afresh from where you stand.",
     "dispatch": "<b>The Dispatch board.</b> Tap <kbd>{send}</kbd> (or click the 🐾 Dispatch board chip) to open it, then pick a waiting sender: your next idle pet runs there, picks up their parcel and delivers it. Hold <kbd>{send}</kbd> to send a pet with what it already carries.",
-    "vault": "<b>Vault.</b> Run straight at a low wall, bench or crate: you go over it without stopping, a little faster each time.",
-    "pass": "<b>Pass to yourself.</b> Tap <kbd>{throw}</kbd> while you run: the parcel flies on ahead. Reach it with <kbd>{jump}</kbd> and the catch throws you up high.",
+    "vault": "<b>Vault.</b> Run straight at a low wall, bench or crate: you spring off it into a long, fast leap.",
+    "pass": "<b>Pass to yourself.</b> Tap <kbd>{throw}</kbd> while you run: the parcel flies on ahead. When <b>Jump!</b> shows, press <kbd>{jump}</kbd>: the catch throws you up high.",
     "line": "<b>A fine line!</b> Three different moves on the way, without standing still: this delivery pays a star more. Three times a day, and each needs a move the last ones did not have.",
     "hook": "<b>The Mail Hook.</b> Press <kbd>{hook}</kbd> to cast a line along the way you face: to a brass ring on a pole or roof (follow the golden wire from one to the next), or to a loose parcel, which comes to you. Keep steering and the hook <b>slings you on</b>, fast, that way; let go of the stick to land on the roof. Press again in the air for the next hook. A marker shows what you would catch."
   },

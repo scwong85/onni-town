@@ -1204,7 +1204,7 @@ function throwParcel(world: World, p: PlayerState, parcel: ParcelState, now: Tow
  * close ahead gets a plain throw instead. The lob goes `ahead` m/s faster than he runs and `up` m/s up. Caught in the air
  * within `reach` m it sends him up at `bounce` m/s, `gain` m/s faster, once per air time.
  */
-export const PASS = { tap: 0.2, speed: 3, near: 10, cone: 0.7, ahead: 1, up: 10, reach: 1.8, high: 1.6, low: 0.6, bounce: 9.5, gain: 1 } as const;
+export const PASS = { tap: 0.35, speed: 3, near: 10, cone: 0.7, ahead: 1, up: 10, reach: 1.8, high: 1.6, low: 0.6, bounce: 9.5, gain: 1 } as const;
 
 function passing(p: PlayerState, parcel: ParcelState, now: TownNow): boolean {
   if ((p.tapFor ?? 0) > PASS.tap || Math.hypot(p.vel.x, p.vel.z) < PASS.speed || isDuo(parcel.defId) || parcel.stack) return false;

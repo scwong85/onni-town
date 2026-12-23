@@ -893,6 +893,12 @@ LOW = 0.55
 LOW_ROWS = [  # x, z of the first, which way the row runs, and how many
     (14, -7, 'z', 3), (-24.5, 9, 'z', 3), (16.5, 10.5, 'z', 3), (13.5, 28.5, 'z', 3),  # Harbour
     (12.5, -45.5, 'x', 3), (-10, -47, 'z', 2), (-23, -47.5, 'z', 2),  # Old Town
+    # beside the hook routes of the other districts
+    (58, -34, 'z', 3), (-58, -22, 'z', 3),  # Hill, Cliffs
+    (-4.5, 77, 'x', 2),  # Island
+    (-43.5, -215, 'z', 3), (-40.5, -286, 'z', 3),  # Fog Point
+    (126, 6, 'x', 3), (165, 10.5, 'x', 3),  # Chinatown
+    (1.6, 130, 'z', 3),  # the Skerries
 ]
 for x0, z0, way, n in LOW_ROWS:
     for k in range(n):

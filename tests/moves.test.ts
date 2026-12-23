@@ -99,9 +99,10 @@ describe("Ronja's vault", () => {
     expect(roundPerks('ronja', [], []).vault).toBe(1);
     for (const c of ['kai', 'wilma', 'bruno', 'siri']) expect(roundPerks(c, [], []).vault).toBe(0);
   });
-  it('she runs over three crates without stopping, and comes out faster; others climb and lose time', () => {
+  it('she springs off each crate she meets, far enough to clear the next; others climb and lose time', () => {
     const she = drive(row, 5, () => at(1), vault, undefined, 20), other = drive(row, 5, () => at(1), NO_MODS, undefined, 20);
-    expect(she.did.filter((m) => m === 'vault')).toHaveLength(3);
+    expect(she.did.filter((m) => m === 'vault').length).toBeGreaterThanOrEqual(2);
+    expect(she.top).toBeGreaterThan(1); // a leap, not a step
     expect(she.slowest).toBeGreaterThan(MOVEMENT.walkSpeed - 0.5);
     expect(she.passed).toBeLessThan(20 / MOVEMENT.walkSpeed + 0.1);
     expect(other.did).toContain('climb');

@@ -1,5 +1,6 @@
 import { trackBlind } from './ui/blind';
 import { HookMark } from './ui/hookmark';
+import type { ViewParcel, ViewPlayer } from './sim/view';
 import { setRoundWords } from './ui/words';
 import { InputManager } from './input';
 import { isTouchDevice, TouchControls, touchOrbit } from './input/touch';
@@ -78,6 +79,13 @@ const forceEvent = ([...EVENTS, ...CARD_EVENTS] as readonly string[]).includes(p
 const chimed = new Set<string>();
 let wasOnLine = false;
 const hookMark = new HookMark();
+const passMark = new HookMark('pass-mark');
+
+/** Kai's Pass in the air and not yet jumped for: a jump now catches it and bounces him. */
+function passToCatch(state: { parcels: readonly ViewParcel[] }, me: ViewPlayer | undefined, can: boolean): ViewParcel | undefined {
+  if (!me || !can || me.scene || me.mode !== 'grounded') return undefined;
+  return state.parcels.find((q) => q.pass && q.flying && Math.hypot(q.pos.x - me.pos.x, q.pos.z - me.pos.z) < 3.5);
+}
 /** M38: the day whose animal hint has been said. */
 let hinted = -1;
 const e2e = Boolean(import.meta.env.VITE_E2E);
@@ -893,7 +901,7 @@ async function boot() {
     if (touchUi) {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
-      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), hook: Boolean(k?.canHook), hookReady: Boolean(me?.hookAim && !me.scene), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
+      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), hook: Boolean(k?.canHook), hookReady: Boolean(me?.hookAim && !me.scene), jumpReady: Boolean(passToCatch(state, me, (k?.pass ?? 0) >= 1)), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
     }
     renderer.setChainGlow(hud.chainFull);
     // M38: once a day, what people have noticed about an animal that is out in this weather.
@@ -910,6 +918,8 @@ async function boot() {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
       hookMark.update(state.day.phase === 'playing' && me && !me.scene ? me.hookAim : undefined, (x, y, z) => renderer.project(x, y, z), input.lastDevice);
+      const pass = state.day.phase === 'playing' ? passToCatch(state, me, (k?.pass ?? 0) >= 1) : undefined;
+      passMark.update(pass ? { kind: 'jump', ...pass.pos } : undefined, (x, y, z) => renderer.project(x, y, z), input.lastDevice);
       trackBlind(state, session.localId, Boolean(k?.blindPost), townNow(baseLevel, state.plan, state.tick / TICK_RATE, state.day.dayLength).posOf);
     }
     music.setSwell(hud.chainFull && state.day.phase === 'playing');
