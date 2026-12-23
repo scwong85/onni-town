@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-23 — The Mail Hook slings you on (play test)
+
+- **It used to stop you:** a roof hook set you down slower than a run, a post only popped you up. Now, with the stick held, the hook slings you on at 10 m/s the way you steer, over the roof or round a corner. Let go of the stick to land on the roof as before.
+- **Hooks chain:** pressing the Hook in the air, or while still on the line, goes to the next one. The line reaches 16 m (was 12), so 69 of 96 hooks lead on to another, at least four in each district. An umbrella keeps most of the sling's speed.
+- **You can see it is ready:** on a phone the Hook button glows when there is something to catch and dims when there is not. Everywhere, a marker by the target shows the key and what it does (*Hook*, *Pull it in*, *Hand over*), with an arrow when it is off the screen. It knows about walls in the way; the old ring did not.
+- Siri's sling is 20% faster than the others'.
+
+## 2026-12-23 — Moves, slice 1: keep your speed
+
+- **Kept speed.** Speed above running pace (dash, Hook, sled, stairs down) fades over about a second instead of being braked at once. Stopping and sharp turns brake as before.
+- **Hop and skip.** A tap is a small hop, a held jump goes the full height and hangs a little at the top. Jumping again just as you land is a skip; pressed just above the ground it waits for the landing instead of spending the double jump.
+- **Ronja's Vault:** she runs over low walls, benches and crates without stopping, a little faster each time. Everyone else still climbs.
+- **Kai's Pass:** tap Throw at a run to send the parcel ahead; catching it in the air throws him up high.
+- **Fragile mail may jump again,** but a full jump's landing cracks it (hands, stack and satchel). A hop, glide, climb, vault or skip does not. Dry Bag, Featherfall and Paper Wings now protect it from a jump's landing.
+- **A fine line:** three different moves on the way without standing still score +1 ★, three times a day at most; the moves show on the Deliver-to card.
+- Nineteen low crates in rows in the Harbour and Old Town (`LOW_ROWS` in `tools/layout.py`).
+- Siri's Long Jump leaps from running pace, so leaps no longer multiply each other now that speed is kept.
+- Not yet: Wilma's, Bruno's and Siri's own moves, and rows in the other six districts.
+- Protocol 36 (a courier's record is smaller: hand-over and line fields are sent only when in use). No save change.
+
 ## 2026-12-23 — M39: days that are not rounds
 
 - **Three kinds of day.** Climb (one parcel to the top), Storm (the water takes mail one piece at a time; save three of five) and Hand-over (ask neighbours to stand in a line; the parcel goes down it).

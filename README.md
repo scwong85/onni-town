@@ -36,10 +36,11 @@ Rounds are solo today: the title has no Host or Join button. Free play is on the
 - **Boost:** stand still holding Interact; a friend who jumps next to you goes much higher.
 - Debug: `?parcels=cake,soup,sofa` chooses the day's parcels.
 
-## The game today (after M39)
+## The game today (after M39 and the first moves slice)
 
 A *round* is five days ending in a Festival. You pick a courier (Ronja, Kai, Wilma, Bruno or Siri; each has two subclasses), build a **book of Stamps** (227 of them, 36 combos, ten of them *Bargains* that change a rule for a price, role badges Engine / Scaler / Multiplier / Safety / Utility), and meet each day's star goal; the Festival's star target on day 5 decides the round. Details for everything below are in `docs/HELP.md`.
 
+- **Moving**: speed is kept for a moment instead of braked, a tap hops and a held jump goes high, a jump on landing skips. Ronja vaults low things, Kai passes the parcel ahead and catches it in the air. Three different moves on the way are a *fine line*: +1 ★, three a day.
 - **Days**: day three of a round is a climb, a storm or a hand-over, and free play has three district challenges. Also weather (clear, fog, snow, gale), a town event, day cards with courier **turf** (favoured and tough days), happenings (gulls, heat wave, cold snap and others), 8–18 parcels and a mail stream until sunset. Tips pay for distance and weight.
 - **Moves**: the Mail Hook pulls you to roofs and lamps, or a parcel to you.
 - **Animals** (free play): seven to meet, name and bring along, with a field book.

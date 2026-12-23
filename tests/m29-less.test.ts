@@ -70,21 +70,16 @@ describe('M29 step 4: fragile, hot and cold take a verb away', () => {
   const at = { x: 0, y: CAPSULE_CENTER_Y, z: 0 };
   const carried = (defId: string, how: Partial<ModParcel> = {}): ModParcel => ({ defId, holder: 0, holder2: null, delivered: false, ...how });
 
-  it('fragile mail in hand, on the stack or in the satchel: no jump, glide, double jump or wall kick; Dry Bag and Featherfall lift it', () => {
+  it('fragile mail in hand, on the stack or in the satchel keeps every move (a landing is what cracks it); Dry Bag and Featherfall lift the care', () => {
     const k = perksFor([]);
     for (const how of [{}, { holder: null, bag: true, petOf: 0 }]) {
       const m = movementMods({ id: 0, pos: at }, [], [carried('cake', how)], k);
-      expect([m.noJump, m.noGlide, m.airJump, m.wallKick]).toEqual([true, true, false, false]);
+      expect([m.noGlide, m.airJump, m.wallKick]).toEqual([false, true, true]);
+      expect(carryLocks([carried('cake', how)], 0, k).fragile).toBe(true);
+      for (const id of ['dry_bag', 'featherfall']) expect(carryLocks([carried('cake', how)], 0, perksFor([id])).fragile).toBe(false);
     }
     // On a pet's back it is the pet's problem.
-    expect(movementMods({ id: 0, pos: at }, [], [carried('cake', { holder: null, pet: true, petOf: 0 })], k).noJump).toBeFalsy();
-    expect(movementMods({ id: 0, pos: at }, [], [carried('yarn')], k).noJump).toBeFalsy();
-    for (const id of ['dry_bag', 'featherfall']) {
-      const lifted = perksFor([id]);
-      expect(lifted.fragileAir).toBe(1);
-      const m = movementMods({ id: 0, pos: at }, [], [carried('cake')], lifted);
-      expect([m.noJump ?? false, m.noGlide, m.airJump]).toEqual([false, false, true]);
-    }
+    expect(carryLocks([carried('cake', { holder: null, pet: true, petOf: 0 })], 0, k).fragile).toBe(false);
   });
 
   it('cold mail: no dash; Ice Pack gives it back', () => {

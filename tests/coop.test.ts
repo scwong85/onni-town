@@ -176,7 +176,7 @@ describe('boost', () => {
     let top = 0;
     // player 0 holds Interact (boosting); player 1 jumps
     for (let t = 0; t < 90; t++) {
-      step(w, 1, (tick, i) => (i === 0 && boost ? { buttons: Button.INTERACT } : i === 1 && t === 40 ? { buttons: Button.JUMP } : {}));
+      step(w, 1, (tick, i) => (i === 0 && boost ? { buttons: Button.INTERACT } : i === 1 && t >= 40 && t < 70 ? { buttons: Button.JUMP } : {}));
       top = Math.max(top, P(w, 1).pos.y);
     }
     return top - (CAPSULE_CENTER_Y + 0.02);

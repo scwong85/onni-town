@@ -1,3 +1,4 @@
+import { isFineLine } from '../sim/lines';
 import { TICK_DT } from '../sim/constants';
 import { chainReady, lostAt, taskDef } from '../sim/tasks';
 import { chainLink } from '../sim/world';
@@ -356,12 +357,13 @@ export class Hud {
       const first = e.uids?.length ? state.parcels.find((x) => x.uid === e.uids![0]) : undefined;
       this.whisper(e.phase === 'marked' ? `Route of ${e.uids?.length ?? 0} marked${first ? `: first ${getNpcDef(first.recipientId).name}` : ''}` : e.phase === 'done' ? 'Route finished! +2 ★' : 'Route broken: out of order', 2000);
     }
+    if (e.type === 'crack' && e.playerId === localId) this.whisper('🥚 Cracked! Tap for a small hop, or jump again as you land', 2600);
     if (e.type === 'spray' && e.playerId === localId) this.whisper('🌊 Spray on a fragile parcel');
     if (e.type === 'jolt' && e.playerId === localId) this.whisper('🪨 Bumpy cobbles shake a fragile parcel');
     // M29 step 4: the rule a carried parcel sets, said once when it bites (not again for a few seconds).
     if (e.type === 'blocked' && e.playerId === localId && performance.now() > (this.blockedAt[e.what] ?? 0)) {
       this.blockedAt[e.what] = performance.now() + 4000;
-      this.whisper(e.what === 'jump' ? '🥚 Fragile: no jumping' : e.what === 'dash' ? '❄ Cold: no dashing' : e.what === 'order' ? '📮 Last in, first out: the newest parcel first' : e.what === 'chain' ? '🤝 It has to come down the line' : '♨ Hot: hands only', 2200);
+      this.whisper(e.what === 'dash' ? '❄ Cold: no dashing' : e.what === 'order' ? '📮 Last in, first out: the newest parcel first' : e.what === 'chain' ? '🤝 It has to come down the line' : '♨ Hot: hands only', 2200);
     }
     else if (e.type === 'happening' && e.phase === 'warn') this.toast(`⛅ ${getHappening(e.id).warn ?? ''}`, 3600, 'critical');
     else if (e.type === 'happening' && e.phase === 'start') this.showHappening(e.id);
@@ -653,6 +655,9 @@ export class Hud {
     const styles = p ? activeStyles(p.stamps) : [];
     if (styles.length) this.onTip?.('subclass');
     // M37: the Hook explains itself the first day you have it.
+    if (playing && p && perksOf(state.shared, p).vault >= 1) this.onTip?.('vault');
+    if (playing && p && perksOf(state.shared, p).pass >= 1 && state.parcels.some((q) => q.holder === localId && !q.delivered)) this.onTip?.('pass', { throw: device === 'touch' ? 'Throw' : bindingLabel('throw') || 'Throw', jump: device === 'touch' ? 'Jump' : bindingLabel('jump') || 'Jump' });
+    if (playing && p?.line && isFineLine(p)) this.onTip?.('line');
     if (playing && p && perksOf(state.shared, p).canHook >= 1) this.onTip?.('hook', { hook: device === 'touch' ? 'Hook' : bindingLabel('hook') || 'Hook' });
     // M22 play-test: a style turning on (or its capstone) says so once, with its cost.
     if (playing && p) {

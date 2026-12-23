@@ -81,6 +81,8 @@ export interface ParcelState {
   /** M18: where it was thrown from, and whether the thrower was in the air (Air Mail's Long shot, Trick Shot). */
   from?: Vec3;
   airThrow?: boolean;
+  /** Kai's Pass: thrown ahead for himself. */
+  pass?: boolean;
   /** M23a Sharpshooter: thrown with a Perfect release (+1 star as Air Mail). Sim only. */
   perfect?: boolean;
   /** M23a In the Zone: that Perfect was given by In the Zone, not earned on the gold, so it doesn't arm it again. Sim only. */

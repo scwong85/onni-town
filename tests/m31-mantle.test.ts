@@ -72,7 +72,7 @@ describe('M31: Mantle', () => {
       let mantled = false;
       for (let i = 0; i < 10; i++) { updatePlayer(p, { tick: 0, moveX: 0, moveZ: 0, buttons: 0 }, DT, body, withMantle()); phys.step(DT); }
       updatePlayer(p, { ...toward, buttons: 1 }, DT, body, withMantle()); phys.step(DT);
-      for (let t = 0; t < 1.5; t += DT) { updatePlayer(p, toward, DT, body, withMantle()); phys.step(DT); mantled ||= !!p.mantled; }
+      for (let t = 0; t < 1.5; t += DT) { updatePlayer(p, t < 0.4 ? { ...toward, buttons: 1 } : toward, DT, body, withMantle()); phys.step(DT); mantled ||= !!p.mantled; }
       expect(mantled, `${h} m`).toBe(want);
     }
   });

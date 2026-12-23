@@ -14,6 +14,7 @@ import {
 } from './quests';
 import { routineDefs, townsfolkAt, type NpcPose } from './routines';
 import type { Look } from './content';
+import { isFineLine, payLine, trackLine } from './lines';
 import { CARRY, carryLocks, isDuo, isThrowable, movementMods, tipCareOf, tipDistanceOf, tipWeightOf } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
@@ -21,7 +22,7 @@ import {
   temperatureQuality, shortfallReasons, type ParcelState,
 } from './parcels';
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
-import { createPlayer, MOVEMENT, updatePlayer, type PlayerState } from './players';
+import { createPlayer, KEEP, MOVEMENT, SKIP, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import { hashSeed, stampDefs } from './stamps';
 import { inFreePool, landPick, resolvePick } from './free';
@@ -91,7 +92,7 @@ export type WorldEvent =
   /** M29 step 4: three cracks: it went back to its sender for a fresh one (`playerId` -1: nobody had it). */
   | { tick: number; type: 'broken'; playerId: number; parcelUid: number; to: string }
   | { tick: number; type: 'throw'; playerId: number; parcelUid: number }
-  | { tick: number; type: 'catch'; playerId: number; parcelUid: number }
+  | { tick: number; type: 'catch'; playerId: number; parcelUid: number; pass?: true }
   | { tick: number; type: 'splash'; parcelUid: number }
   | { tick: number; type: 'delivered'; playerId: number; record: DeliveryRecord }
   | { tick: number; type: 'goldenHour' }
@@ -104,7 +105,8 @@ export type WorldEvent =
   | { tick: number; type: 'escape'; parcelUid: number }
   | { tick: number; type: 'jolt'; playerId: number; parcelUid: number }
   /** M29 step 4: a verb the carried mail forbids was tried (the HUD whispers the rule). */
-  | { tick: number; type: 'blocked'; playerId: number; what: 'jump' | 'dash' | 'stash' | 'order' | 'chain' }
+  | { tick: number; type: 'crack'; playerId: number }
+  | { tick: number; type: 'blocked'; playerId: number; what: 'dash' | 'stash' | 'order' | 'chain' }
   | { tick: number; type: 'spray'; playerId: number; parcelUid: number }
   | { tick: number; type: 'shielded'; playerId: number; parcelUid: number }
   | { tick: number; type: 'petFetch'; parcelUid: number; owner?: number }
@@ -725,9 +727,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // A brace (M23c Tower): he stands stock still for half a second.
     const stock = !locked && braced(s, p) && p.grounded;
     const ahead = { ...raw, moveX: Math.sin(p.facing), moveZ: Math.cos(p.facing) };
-    // M29 step 4: fragile mail takes the jump away, cold mail the dash; say so when the button is pressed.
+    // M29 step 4: cold mail takes the dash away; say so when the button is pressed.
     if (!locked) {
-      if (mods.noJump && p.grounded && isDown(raw, Button.JUMP) && !p.jumpHeldPrev) s.events.push({ tick: s.tick, type: 'blocked', playerId: p.id, what: 'jump' });
       if (!mods.dash && p.perks.canDash >= 1 && isDown(raw, Button.DASH) && !p.dashHeldPrev && carryLocks(s.parcels, p.id, p.perks).cold) s.events.push({ tick: s.tick, type: 'blocked', playerId: p.id, what: 'dash' });
     }
     // M37, Hook and Line: the line carries what you hold to its recipient.
@@ -767,10 +768,12 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (next) { next.bag = false; next.stack = false; next.petOf = -1; next.holder = p.id; }
     }
     const held = heldParcel(s.parcels, p.id);
-    // Hard landings hurt fragile mail in hand, and on Bruno's stack (M18), unless the boots are sturdy.
+    softLanding(s, p, dt);
+    trackLine(p, s.parcels.some((q) => !q.delivered && (q.holder === p.id || q.holder2 === p.id || (q.bag && q.petOf === p.id) || (q.flying && q.thrownBy === p.id))), dt);
+    // Hard landings hurt Bruno's stack (M18) and whatever is in hand, unless the boots are sturdy. Fragile mail: `softLanding`.
     // Sky Courier (M22 Siri): a hard landing knocks any parcel, fragile or not.
-    if (p.landed > 0 && !p.perks.sturdy) {
-      const hit = (defId: string) => Math.max(landingDamage(defId, p.landed), p.landed > PARCEL.hardLandingSpeed ? p.perks.hardLanding : 0);
+    if (p.landed > PARCEL.hardLandingSpeed && !p.perks.sturdy && p.perks.hardLanding > 0) {
+      const hit = (defId: string) => (getParcelDef(defId).traits.includes('fragile') ? 0 : p.perks.hardLanding);
       if (held) damage(s, p, held, hit(held.defId));
       for (const q of s.parcels) if (q.stack && !q.delivered && q.petOf === p.id) damage(s, p, q, hit(q.defId));
     }
@@ -802,6 +805,12 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const throwable = aimed && rule && !running;
     if (throwable && throwHeld) p.throwCharge = Math.min(1, p.throwCharge + (dt / THROW.chargeTime) * p.perks.chargeRate * rule.charge);
     // Juggler (M22 Kai): the next throw soon after one needs no charging. A juggled lob never does.
+    // Kai's Pass: a tap of Throw at a run, with nobody close ahead to catch it, sends the parcel on ahead of him.
+    if (p.perks.pass && held && rule && aimed === held && throwReleased && !p.scene && passing(p, held, now)) {
+      passAhead(s, p, held);
+      p.throwCharge = 0; p.tapFor = 0;
+    }
+    if (throwHeld) p.tapFor = (p.tapFor ?? 0) + dt; else p.tapFor = 0;
     if (throwable && throwHeld && p.perks.juggler && p.lastThrow >= 0 && s.tick - p.lastThrow <= p.perks.juggleSecs * TICK_RATE) p.throwCharge = 1;
     if (throwable && throwHeld && juggled) p.throwCharge = 1;
     // Aim (M23a Sharpshooter): Throw held standing still; the charge then pulses, and its top is a Perfect.
@@ -811,7 +820,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (p.aimHold >= AIM.hold && p.aimStart < 0) p.aimStart = s.tick;
     } else if (throwHeld) { p.aimHold = 0; p.aimStart = -1; }
     if (p.aimStart >= 0 && throwHeld) p.throwCharge = aimPulse(s.tick - p.aimStart);
-    if (throwable && throwReleased && !p.scene) {
+    if (throwable && throwReleased && !p.scene && !aimed.flying) {
       if (top) { top.bag = false; top.stack = false; top.petOf = -1; top.topOff = true; }
       if (juggled && aimed.stack) { aimed.bag = false; aimed.stack = false; aimed.petOf = -1; aimed.holder = p.id; }
       // In the Zone (rank III): after a Perfect Long shot, the next throw is a Perfect however it is let go.
@@ -847,6 +856,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     }
     if (!throwHeld || !throwable) { p.throwCharge = 0; p.aimHold = 0; p.aimStart = -1; }
 
+    if (p.perks.pass && !p.scene) catchPass(s, p);
     const room = keeperRoom(s, p.id, p.perks.satchel, p.perks.petCarry, p.perks.heavyHerd > 0);
     const act = p.scene || p.ride > 0 ? null : findInteraction(s.parcels, level, p, active, {
       reach: p.perks.catchReach, petOwner: room.petOwner, npcPos: now.posOf, talkable: s.tick - p.sceneEnd > TALK_PAUSE * TICK_RATE ? now.talkable : [],
@@ -867,7 +877,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
         p.scene.line += 1;
         if (p.scene.line >= p.scene.lineCount) p.scene = null;
       }
-    } else if (act?.kind === 'catch' && (p.interactBuf > 0 || isDown(raw, Button.INTERACT)) && !(act.parcel.thrownBy === p.id && s.tick - act.parcel.thrownTick < THROW.selfCatchDelay)) {
+    } else if (act?.kind === 'catch' && act.parcel.flying && (p.interactBuf > 0 || isDown(raw, Button.INTERACT)) && !(act.parcel.thrownBy === p.id && s.tick - act.parcel.thrownTick < THROW.selfCatchDelay)) {
       act.parcel.flying = false;
       act.parcel.vel = { x: 0, y: 0, z: 0 };
       // Juggle (M23a Strongarm): with full hands, a catch goes into the juggle.
@@ -1185,7 +1195,80 @@ function throwParcel(world: World, p: PlayerState, parcel: ParcelState, now: Tow
   parcel.pos = start;
   parcel.from = { ...parcel.pos };
   parcel.airThrow = !p.grounded;
+  parcel.pass = false;
   s.events.push({ tick: s.tick, type: 'throw', playerId: p.id, parcelUid: parcel.uid });
+}
+
+/**
+ * Kai's Pass. `tap`: Throw held no longer than this (s); `speed`: he must be running (m/s); `near`, `cone`: a recipient this
+ * close ahead gets a plain throw instead. The lob goes `ahead` m/s faster than he runs and `up` m/s up. Caught in the air
+ * within `reach` m it sends him up at `bounce` m/s, `gain` m/s faster, once per air time.
+ */
+export const PASS = { tap: 0.2, speed: 3, near: 10, cone: 0.7, ahead: 1, up: 10, reach: 1.8, high: 1.6, low: 0.6, bounce: 9.5, gain: 1 } as const;
+
+function passing(p: PlayerState, parcel: ParcelState, now: TownNow): boolean {
+  if ((p.tapFor ?? 0) > PASS.tap || Math.hypot(p.vel.x, p.vel.z) < PASS.speed || isDuo(parcel.defId) || parcel.stack) return false;
+  const at = now.posOf(parcel.recipientId), dx = at.x - p.pos.x, dz = at.z - p.pos.z, d = Math.hypot(dx, dz);
+  return d > PASS.near || (dx * Math.sin(p.facing) + dz * Math.cos(p.facing)) / (d || 1) < PASS.cone;
+}
+
+function passAhead(s: WorldState, p: PlayerState, parcel: ParcelState): void {
+  const v = Math.hypot(p.vel.x, p.vel.z), x = p.vel.x / v, z = p.vel.z / v;
+  parcel.holder = null;
+  parcel.flying = true;
+  parcel.pass = true;
+  parcel.banked = false; parcel.perfect = false; parcel.airThrow = false; parcel.zonePerfect = false;
+  parcel.vel = { x: x * (v + PASS.ahead), y: PASS.up, z: z * (v + PASS.ahead) };
+  parcel.thrownBy = p.id;
+  parcel.thrownTick = s.tick;
+  parcel.pos = { x: p.pos.x + x * 0.6, y: p.pos.y + 0.1, z: p.pos.z + z * 0.6 };
+  parcel.from = { ...parcel.pos };
+  s.events.push({ tick: s.tick, type: 'throw', playerId: p.id, parcelUid: parcel.uid });
+}
+
+/** He takes his own Pass out of the air by reaching it: from a jump it throws him up again, on the ground it just lands in his hands. */
+function catchPass(s: WorldState, p: PlayerState): void {
+  if (heldParcel(s.parcels, p.id)) return;
+  const q = s.parcels.find((x) => x.flying && x.pass && x.thrownBy === p.id && s.tick - x.thrownTick >= THROW.selfCatchDelay
+    && Math.hypot(x.pos.x - p.pos.x, x.pos.z - p.pos.z) <= PASS.reach && Math.abs(x.pos.y - p.pos.y) <= PASS.high);
+  if (!q || (p.grounded && (q.vel.y > 0 || q.pos.y > p.pos.y + PASS.low))) return;
+  q.flying = false; q.pass = false; q.vel = { x: 0, y: 0, z: 0 }; q.holder = p.id; q.groundTime = 0;
+  p.interactBuf = 0;
+  if (!p.grounded && !p.passUsed && p.mode !== 'mantling' && p.mode !== 'hooking') {
+    const v = Math.hypot(p.vel.x, p.vel.z), k = v > 1 ? Math.max(1, Math.min(KEEP.top, v + PASS.gain) / v) : 1;
+    p.passUsed = true; p.jumped = true; p.hop = false; p.leap = false; p.diving = false;
+    p.vel = { x: p.vel.x * k, y: PASS.bounce, z: p.vel.z * k };
+    p.airJumpUsed = false; p.airJumpCount = 0;
+    p.did?.push('pass');
+  }
+  s.events.push({ tick: s.tick, type: 'catch', playerId: p.id, parcelUid: q.uid, pass: true });
+}
+
+/**
+ * Fragile mail on the courier (hands, stack, satchel) and a landing: from a jump, anything harder than a hop cracks it;
+ * from a plain step down only a hard one does, and then not the satchel. The crack waits a moment, and a skip saves it.
+ */
+export const SOFT = { hop: 7 } as const;
+function softLanding(s: WorldState, p: PlayerState, dt: number): void {
+  if (p.crackIn !== undefined) {
+    if (p.did?.includes('skip')) { delete p.crackIn; delete p.crackAt; }
+    else if ((p.crackIn -= dt) <= 0) {
+      const at = p.crackAt!;
+      let cracked = false;
+      delete p.crackIn; delete p.crackAt;
+      for (const q of s.parcels) {
+        if (q.delivered || q.cart || q.pet || !getParcelDef(q.defId).traits.includes('fragile')) continue;
+        if (q.holder !== p.id && q.holder2 !== p.id && !(q.bag && q.petOf === p.id && (q.stack || at < 0))) continue;
+        damage(s, p, q, Math.max(PARCEL.damageBase, landingDamage(q.defId, Math.abs(at)), Math.abs(at) > PARCEL.hardLandingSpeed ? p.perks.hardLanding : 0));
+        cracked = true;
+      }
+      if (cracked) s.events.push({ tick: s.tick, type: 'crack', playerId: p.id });
+    }
+  }
+  if (p.landed <= 0 || p.perks.sturdy) return;
+  const jump = Boolean(p.jumped) && !p.perks.fragileAir && p.landed > SOFT.hop;
+  // Below zero marks a jump's landing, which reaches the satchel too.
+  if (jump || p.landed > PARCEL.hardLandingSpeed) { p.crackIn = SKIP.within + 1e-6; p.crackAt = jump ? -p.landed : p.landed; }
 }
 
 /** M23a Sharpshooter's Aim: run faster than this (m/s) on the ground and you can't throw; stand slower to aim. */
@@ -2285,6 +2368,8 @@ export function flourishesFor(d: {
   longShot?: boolean; via?: DeliveryRecord['via'];
   /** M29 step 4: puffs left (0–3); "Still warm!" needs two. Omitted: from the temperature quality. */
   puffs?: number;
+  /** How they came: a fine line (`lines.ts`). */
+  fine?: boolean;
 }): string[] {
   const out: string[] = [];
   if ((d.traits.includes('hot') || d.traits.includes('cold')) && (d.puffs !== undefined ? d.puffs >= 2 : d.temperatureQuality >= 0.9)) out.push('warm');
@@ -2298,6 +2383,7 @@ export function flourishesFor(d: {
   if (d.via === 'drop') out.push('above');
   if (d.via === 'slot') out.push('letterbox');
   if (d.via === 'swoop') out.push('swoop');
+  if (d.fine) out.push('line');
   return out.filter((id) => FLOURISH_IDS.includes(id));
 }
 
@@ -2448,9 +2534,11 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const withDue = withGolden * (urgentBonus ? 2 : 1);
   const withStreak = withDue * chainMultiplier(streak) * (third && k.specialDelivery ? 2 : 1);
   if (grumpy && stars > 0) s.events.push({ tick: s.tick, type: 'coins', playerId: p.id, coins: GRUMPY.coins, why: 'rescue' });
+  // A fine line: three different moves on the way here, without standing still.
+  const fine = stars > 0 && via !== 'pet' && via !== 'chain' && isFineLine(p);
   const flourishes = stars > 0 ? flourishesFor({
     traits: def.traits, temperatureQuality: temperatureQuality(parcel.defId, parcel.temperature), puffs: puffsOf(parcel.defId, parcel.temperature), condition: parcel.condition,
-    onTime: urgentBonus, streak, far: Boolean(s.plan.parcels[parcel.uid]?.far), golden, longShot, via,
+    onTime: urgentBonus, streak, far: Boolean(s.plan.parcels[parcel.uid]?.far), golden, longShot, via, fine,
   }) : [];
   // M25 temperature Stamps: a hot or cold parcel handed over still warm (a 'warm' flourish) pays and warms more.
   const warm = flourishes.includes('warm');
@@ -2489,7 +2577,8 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
     thrown: via === 'throw' || via === 'drop' || via === 'slot', due: due !== undefined,
   }))?.kind : undefined;
   if (paws) p.paws = (p.paws ?? 0) + 1;
-  const extraWarmth = stars > 0 ? (paws ? 1 : 0) + k.bargainStars + (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (warm ? k.warmWarmth : 0) + (via === 'throw' && k.airMail ? SIGNATURE_WARMTH.airMail : 0) + (via === 'drop' && k.airDrop ? SIGNATURE_WARMTH.airDrop : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
+  if (via !== 'pet' && via !== 'chain') { if (stars > 0) payLine(p); else p.line = 0; }
+  const extraWarmth = stars > 0 ? (paws ? 1 : 0) + (fine ? 1 : 0) + k.bargainStars + (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (warm ? k.warmWarmth : 0) + (via === 'throw' && k.airMail ? SIGNATURE_WARMTH.airMail : 0) + (via === 'drop' && k.airDrop ? SIGNATURE_WARMTH.airDrop : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
   // M30: a round counts stars. A delivery scores its 1–3 ★ plus bonus ★ (what was round Warmth on top of the rating):
   // golden hour +1, Early Bird's first half-minute +1, on-time mail +1, a card's every-Nth-delivery star, and the
   // Wedding doubles the lot. Free play keeps Warmth (no round card, so none of the round extras).

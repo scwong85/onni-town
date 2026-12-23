@@ -1337,7 +1337,7 @@
     {
       "id": "ronja_signature",
       "name": "First-class",
-      "blurb": "Every 3rd link of a chain gets +1 star (up to 3). Satchel holds 2, with a priority pouch: a due parcel in it never drifts and gets 15 s more. Street runs: deliveries in one district within 10 s of each other give +1 Warmth each after the first. Post slot: a letter or small parcel thrown into its recipient's letterbox from up to 4 m is delivered, if they are home.",
+      "blurb": "Every 3rd link of a chain gets +1 star (up to 3). Satchel holds 2, with a priority pouch: a due parcel in it never drifts and gets 15 s more. Street runs: deliveries in one district within 10 s of each other give +1 Warmth each after the first. Post slot: a letter or small parcel thrown into its recipient's letterbox from up to 4 m is delivered, if they are home. Vault: she runs over low walls, benches and crates without stopping.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
@@ -1369,6 +1369,11 @@
         },
         {
           "stat": "canGlide",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "vault",
           "op": "flag",
           "value": 1
         }
@@ -1447,7 +1452,7 @@
     {
       "id": "skill_hook",
       "name": "Mail Hook",
-      "blurb": "V / right click: a line to roofs and lamps that pulls you up, or reels in a loose parcel.",
+      "blurb": "V / right click: a line to roofs and lamps that slings you on the way you steer, or reels in a loose parcel.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
@@ -1513,7 +1518,7 @@
     {
       "id": "kai_signature",
       "name": "Air Mail",
-      "blurb": "Throw a parcel into its recipient's arms and it counts as delivered, and an Air Mail delivery tips 50% more and warms +2. 10 m or more: Long shot! Heavy parcels can be thrown too, but only a short way. No hand cart.",
+      "blurb": "Throw a parcel into its recipient's arms and it counts as delivered, and an Air Mail delivery tips 50% more and warms +2. 10 m or more: Long shot! Heavy parcels can be thrown too, but only a short way. No hand cart. Pass: tap Throw at a run to send the parcel ahead; catch it in the air for a high jump.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
@@ -1545,6 +1550,11 @@
         },
         {
           "stat": "hookAir",
+          "op": "flag",
+          "value": 1
+        },
+        {
+          "stat": "pass",
           "op": "flag",
           "value": 1
         }
@@ -1721,7 +1731,7 @@
         {
           "stat": "hookKeep",
           "op": "mul",
-          "value": 1.6
+          "value": 1.2
         }
       ],
       "courier": "siri",
@@ -3501,7 +3511,7 @@
     {
       "id": "featherfall",
       "name": "Featherfall",
-      "blurb": "You can jump and glide with fragile mail, and hard landings never crack it.",
+      "blurb": "No landing cracks fragile mail, however high you jump or fall.",
       "rarity": "common",
       "tags": [
         "movement",
@@ -4961,7 +4971,7 @@
     {
       "id": "dry_bag",
       "name": "Dry Bag",
-      "blurb": "You can jump and glide with fragile mail, and it takes 40% less damage, spray included.",
+      "blurb": "A jump's landing never cracks fragile mail, and it takes 40% less damage, spray included.",
       "rarity": "common",
       "tags": [
         "carry"
@@ -5508,7 +5518,7 @@
     {
       "id": "paper_wings",
       "name": "Paper Wings",
-      "blurb": "Umbrella glide, falling half as fast, even with fragile mail. You give up: you cannot take heavy parcels in your hands.",
+      "blurb": "Umbrella glide, falling half as fast, and a jump's landing never cracks fragile mail. You give up: you cannot take heavy parcels in your hands.",
       "rarity": "uncommon",
       "tags": [
         "movement"

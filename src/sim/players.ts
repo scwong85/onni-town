@@ -1,7 +1,8 @@
 import { Button, isDown, type InputFrame } from './input';
-import { findHook, hookScore, HOOK, HOOKS } from './hook';
+import { findHook, hookScore, HOOK, HOOKS, type HookAim } from './hook';
 import { CAPSULE_CENTER_Y, type PlayerBody } from './physics';
 import type { Look } from './content';
+import type { MoveId } from './lines';
 import type { Vec3 } from './types';
 import { BASE_PERKS, MAX_RANK, perksFor, type Perks } from './stamps';
 import type { QuestProgress } from './quests';
@@ -18,10 +19,24 @@ export const MOVEMENT = {
   glideFall: 2,
   terminalFall: 30,
   coyote: 0.1,
-  jumpBuffer: 0.1,
+  jumpBuffer: 0.12,
   /** Jump speed when a teammate is boosting you (or on a springboard). */
   boostJumpSpeed: 13.5,
 } as const;
+
+/**
+ * Kept speed: what a courier has above their running pace (from a dash, the Hook, a sled, a vault, stairs) fades
+ * instead of being braked at once, as long as the stick keeps pointing roughly that way. `top`: the most that is kept
+ * (m/s); `ground`, `air`: how fast it fades (m/s²); `turn`: how quickly it steers (rad/s); `aim`: a sharper turn than
+ * this (cosine) brakes as before. Running downstairs adds `down` m/s² up to `downTop`.
+ */
+export const KEEP = { top: 10, ground: 5, air: 1, turn: 5, aim: 0.5, down: 6, downTop: 8.5, slope: 0.2 } as const;
+/** Letting go of Jump on the way up cuts the jump to this speed (a hop); near the top, holding it halves gravity below `hang` m/s. */
+export const HOP = { cut: 5, hang: 1.2 } as const;
+/** A skip: jumping again within that many seconds of landing, on the move (or just before it, falling faster than `fall`). */
+export const SKIP = { within: 0.12, speed: 4, fall: 4 } as const;
+/** Ronja's vault: from this speed (m/s), over a ledge a climb would take, and out of it `gain` m/s faster; `rise` m/s up. */
+export const VAULT = { speed: 4, gain: 1, rise: 13, time: 0.3, reach: 0.75 } as const;
 
 /** Kick-sled (rank 3): fast and drifty; much faster on snow. */
 export const SLED = { speed: 7.5, snowSpeed: 10.5, accel: 6 } as const;
@@ -54,9 +69,11 @@ export const FLOW_SLIDE = 1.5, FLOW_FLOOR = 0.5;
 export interface MoveMods {
   speedMul: number;
   noGlide: boolean;
-  /** M29 step 4: fragile mail in your care: no jump at all (and `noGlide`, no air jump or wall kick). */
-  noJump?: boolean;
+  /** Ronja: she runs over low walls and crates without stopping. */
+  vault?: boolean;
   jumpSpeed: number;
+  /** That is a boost (a teammate or a springboard), which letting go of Jump does not cut. */
+  boosted?: boolean;
   /** Two-person carry: never end the tick further than `max` metres (horizontal) from `pos`. */
   tether: { pos: Vec3; max: number } | null;
   glideSpeed: number;
@@ -159,6 +176,8 @@ export interface PlayerState {
   /** 0..1 while THROW is held with a throwable parcel. */
   throwCharge: number;
   throwPrev: boolean;
+  /** Seconds Throw has been held (a tap is a Pass). */
+  tapFor?: number;
   /** Seconds left in which an Interact press still counts as a catch attempt. */
   interactBuf: number;
   /** Seconds Interact has been held while standing still with nothing to do. */
@@ -205,10 +224,30 @@ export interface PlayerState {
   mantleTo?: { x: number; y: number; z: number };
   mantleHold?: number;
   mantled?: boolean;
+  /** The moves made this tick (for the line); seconds since landing; a jump whose rise Jump still holds; jumped since the last landing; running downstairs. */
+  did?: MoveId[];
+  sinceLand?: number;
+  hop?: boolean;
+  jumped?: boolean;
+  downhill?: boolean;
+  /** Ronja's vault: the speed she leaves it with (0: a plain climb). Kai's Pass: the high jump of a catch, once per air time. */
+  vault?: number;
+  passUsed?: boolean;
+  /** A landing that will crack fragile mail unless a skip saves it: seconds left, and how hard it was. */
+  crackIn?: number;
+  crackAt?: number;
+  /** The line (`lines.ts`): moves since the mail was picked up, moves of the lines paid today (both bit masks), how many were paid, seconds standing still and in a glide or sled. */
+  line?: number;
+  lineUsed?: number;
+  lines?: number;
+  lineStill?: number;
+  lineHold?: number;
   /** M37: seconds left of a pull (negative: cooling after one), where to, the roof it ends on, the last hook caught (until landing). */
   hookT?: number;
   hookTo?: Vec3;
   hookLast?: number;
+  /** What a press of the Hook would catch now, for the screen. */
+  hookAim?: HookAim;
   hookHeldPrev?: boolean;
   /** M38: good matches paid today. */
   paws?: number;
@@ -320,13 +359,17 @@ export function createPlayer(id: number, pos: Vec3, name = `Courier ${id + 1}`, 
 export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody, mods: MoveMods = NO_MODS): void {
   const M = MOVEMENT;
   p.mantled = false;
+  p.did = [];
+  if (p.grounded) { p.jumped = false; p.passUsed = false; p.sinceLand = (p.sinceLand ?? 1) + dt; }
   delete p.hooked; delete p.hookGave;
   const hookPressed = isDown(input, Button.HOOK) && !p.hookHeldPrev;
   p.hookHeldPrev = isDown(input, Button.HOOK);
   if ((p.hookT ?? 0) < 0) p.hookT = Math.min(0, p.hookT! + dt);
   if ((p.mantle ?? 0) > 0 && p.mantleTo) { climb(p, input, dt, body); return; }
-  if ((p.hookT ?? 0) > 0 && p.hookTo) { pull(p, input, dt, body, mods.hook?.keep ?? HOOK.keep); return; }
-  if (hookPressed && (p.hookT ?? 0) === 0 && cast(p, input, body, mods)) { pull(p, input, dt, body, mods.hook!.keep); return; }
+  // What the Hook would catch now (the screen shows it); on the line, the next hook: a press goes straight on to it.
+  p.hookAim = aimHook(p, input, body, mods);
+  if ((p.hookT ?? 0) > 0 && p.hookTo) { if (hookPressed) cast(p); pull(p, input, dt, body, mods.hook?.keep ?? HOOK.keep); return; }
+  if (hookPressed && (p.hookT ?? 0) === 0 && cast(p)) { pull(p, input, dt, body, mods.hook!.keep); return; }
   let dx = input.moveX, dz = input.moveZ;
   const len = Math.hypot(dx, dz);
   if (len > 1) { dx /= len; dz /= len; }
@@ -343,21 +386,37 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.coyote = p.grounded ? M.coyote : Math.max(0, p.coyote - dt);
 
   p.wallTime = Math.max(0, p.wallTime - dt);
-  if (p.jumpBuffer > 0 && p.coyote > 0 && !mods.noJump) {
+  // Just above the ground after a jump, a press is meant for the landing (a skip), not an air jump or the umbrella.
+  let landing = false;
+  if (p.jumpBuffer > 0 && !p.grounded && p.jumped && p.vel.y < -SKIP.fall && Math.hypot(p.vel.x, p.vel.z) >= SKIP.speed) {
+    const g = body.floor(p.pos);
+    landing = g !== null && p.pos.y - CAPSULE_CENTER_Y - g <= -p.vel.y * M.jumpBuffer * 0.8;
+  }
+  if (p.jumpBuffer > 0 && p.coyote > 0) {
+    if (p.grounded && (p.sinceLand ?? 1) <= SKIP.within && Math.hypot(p.vel.x, p.vel.z) >= SKIP.speed) p.did.push('skip');
+    if (mods.boosted) p.did.push('spring');
+    p.hop = !mods.boosted; p.jumped = true;
     p.vel.y = mods.jumpSpeed;
     p.jumpBuffer = 0;
     p.coyote = 0;
     p.grounded = false;
     // Long Jump (M22 Siri): at full momentum the jump carries much further.
-    if (mods.longJump && p.stride >= 1) { p.leap = true; p.vel.x *= STRIDE.leap; p.vel.z *= STRIDE.leap; }
-  } else if (jumpPressed && !p.grounded && mods.airJump && !p.airJumpUsed && p.dashTime <= 0) {
+    if (mods.longJump && p.stride >= 1) {
+      // From running pace, however fast she already is: leaps on leaps do not add up.
+      const v = Math.hypot(p.vel.x, p.vel.z), run = M.walkSpeed * mods.speedMul * (1 + mods.strideWalk * p.stride);
+      const k = v > 1e-6 ? Math.max(1, (Math.min(v, run) * STRIDE.leap) / v) : 1;
+      p.leap = true; p.vel.x *= k; p.vel.z *= k;
+    }
+  } else if (jumpPressed && !p.grounded && mods.airJump && !landing && !p.airJumpUsed && p.dashTime <= 0) {
     // Double jump first (it climbs a ledge you are pressed against); once it is spent, a wall kick.
+    p.did.push('double'); p.hop = false; p.jumped = true;
     p.vel.y = mods.jumpSpeed * AIR.airJumpMul;
     p.airJumpCount = (p.airJumpCount ?? 0) + 1;
     p.airJumpUsed = p.airJumpCount >= mods.airJumps;
     p.jumpBuffer = 0;
   } else if (jumpPressed && !p.grounded && mods.wallKick && p.wallTime > 0) {
     // Wall kick: up and away from the wall; the double jump comes back.
+    p.did.push('kick'); p.hop = false; p.jumped = true;
     p.vel.y = AIR.wallKickUp;
     p.vel.x = p.wallNx * AIR.wallKickSpeed;
     p.vel.z = p.wallNz * AIR.wallKickSpeed;
@@ -370,12 +429,19 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     if (mods.tailspin) p.dashUsed = false;
   }
 
+  // A hop: letting go on the way up cuts the jump short.
+  if (p.hop && !p.grounded) {
+    if (p.vel.y <= 0) p.hop = false;
+    else if (!jumpHeld) { p.vel.y = Math.min(p.vel.y, HOP.cut); p.hop = false; }
+  }
+
   // Gale dash: a burst along the facing (or stick) direction.
   const dashHeld = isDown(input, Button.DASH);
   const dashPressed = dashHeld && !p.dashHeldPrev;
   p.dashHeldPrev = dashHeld;
   if (dashPressed && mods.dash && !p.dashUsed && p.dashTime <= DASH_READY + 1e-6) {
     p.dashTime = DASH.time;
+    p.did.push('dash');
     // Second Dash (M22 Siri): more than one per jump.
     p.dashCount = (p.dashCount ?? 0) + 1;
     p.dashUsed = p.grounded || p.dashCount >= (mods.dashes ?? 1);
@@ -387,14 +453,14 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   // Sky Courier (M23a): letting go of Sled pulls out of the dive with a burst of glide speed.
   p.burst = Math.max(0, (p.burst ?? 0) - dt);
   if (mods.pullOut && p.diving && !p.grounded && !isDown(input, Button.SLED)) { p.diving = false; p.burst = PULL_OUT.time; }
-  if (mods.dive && !p.grounded && !dashing && isDown(input, Button.SLED)) p.diving = true;
+  if (mods.dive && !p.grounded && !dashing && isDown(input, Button.SLED)) { if (!p.diving) p.did.push('dive'); p.diving = true; }
   // Power slide (M23a Sprinter): Sled at full momentum; it ends in the air or after its time.
   p.slide = Math.max(0, (p.slide ?? 0) - dt); p.slideCd = Math.max(0, (p.slideCd ?? 0) - dt);
   if (mods.slide && p.grounded && !dashing && (p.stride ?? 0) >= 1 && p.slideCd <= 0 && isDown(input, Button.SLED)) { const t = SLIDE.time * (mods.flow ? FLOW_SLIDE : 1); p.slide = t; p.slideCd = t + SLIDE.cooldown; }
   if (!p.grounded) p.slide = 0;
   const sliding = p.slide > 0;
   const thermal = mods.thermal ?? 0;
-  const gliding = !dashing && !p.diving && !p.grounded && (p.vel.y < 0 || mods.gustLift > 0 || thermal > 0) && jumpHeld && !mods.noGlide;
+  const gliding = !landing && !dashing && !p.diving && !p.grounded && (p.vel.y < 0 || mods.gustLift > 0 || thermal > 0) && jumpHeld && !mods.noGlide;
   const sledding = !dashing && p.grounded && isDown(input, Button.SLED) && mods.sledSpeed > 0 && !mods.slide;
 
   // Horizontal: approach a target velocity.
@@ -420,7 +486,10 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     const gx = hasInput ? dx : Math.sin(p.facing);
     const gz = hasInput ? dz : Math.cos(p.facing);
     const gl = Math.hypot(gx, gz) || 1;
-    const speed = gliding ? mods.glideSpeed * (p.burst > 0 ? PULL_OUT.mul : 1) : mods.sledSpeed;
+    let speed = gliding ? mods.glideSpeed * (p.burst > 0 ? PULL_OUT.mul : 1) : mods.sledSpeed;
+    // Slung by the Hook: the umbrella carries the speed on and loses it slowly.
+    const now = Math.hypot(p.vel.x, p.vel.z);
+    if (gliding && (p.hookLast ?? -1) >= 0 && now > speed && (gx * p.vel.x + gz * p.vel.z) / (gl * now) > KEEP.aim) speed = Math.max(speed, now - HOOK.glideFade * dt);
     tx = (gx / gl) * speed; tz = (gz / gl) * speed;
     if (gliding) { tx += mods.wind.x; tz += mods.wind.z; }
     accel = gliding ? M.glideAccel : SLED.accel;
@@ -429,6 +498,21 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     const run = M.walkSpeed * mods.speedMul * (1 + (mods.strideWalk ?? 0) * (p.stride ?? 0)) * (p.leap && !p.grounded ? STRIDE.leap : 1);
     tx = dx * run; tz = dz * run;
     accel = p.grounded ? M.groundAccel * mods.grip : M.airAccel;
+    // Kept speed: above running pace it fades and steers, rather than being braked.
+    const speed = Math.hypot(p.vel.x, p.vel.z), mag = Math.hypot(dx, dz);
+    const down = Boolean(p.grounded && p.downhill) && speed >= run * 0.9 && speed < KEEP.downTop;
+    if (mag > 0.8 && run > 0 && !mods.tether && (speed > run + 0.01 || down) && (dx * p.vel.x + dz * p.vel.z) / (mag * speed) > KEEP.aim) {
+      const top = Math.max(KEEP.top, run, mods.hook?.keep ?? 0);
+      const next = speed > top ? Math.max(top, speed - accel * dt) : down ? Math.min(KEEP.downTop, speed + KEEP.down * dt)
+        : Math.max(run, speed - (p.grounded ? KEEP.ground : KEEP.air) * dt);
+      const from = Math.atan2(p.vel.x, p.vel.z);
+      let off = Math.atan2(dx, dz) - from;
+      if (off > Math.PI) off -= 2 * Math.PI; else if (off < -Math.PI) off += 2 * Math.PI;
+      const most = KEEP.turn * (p.grounded ? Math.min(1, mods.grip) : 1) * dt;
+      const yaw = from + Math.max(-most, Math.min(most, off));
+      tx = Math.sin(yaw) * next; tz = Math.cos(yaw) * next;
+      accel = 1e4;
+    }
   }
   const ex = tx - p.vel.x, ez = tz - p.vel.z;
   const el = Math.hypot(ex, ez);
@@ -458,7 +542,10 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
 
   // Vertical.
   if (dashing) p.vel.y = 0;
-  else p.vel.y = Math.max(p.vel.y - M.gravity * dt, -M.terminalFall);
+  else {
+    const hang = p.jumped && jumpHeld && !gliding && !p.grounded && Math.abs(p.vel.y) < HOP.hang ? 0.5 : 1;
+    p.vel.y = Math.max(p.vel.y - M.gravity * hang * dt, -M.terminalFall);
+  }
   if (gliding && mods.gustLift > 0) p.vel.y = Math.min(mods.gustLift, p.vel.y + (M.gravity + DASH.gustAccel) * dt);
   else if (gliding) p.vel.y = Math.max(p.vel.y, -mods.glideFall);
   // Thermals (M22 Siri): rising air over the rooftops lifts a glider gently.
@@ -466,6 +553,24 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   // Soar (M23a Sky Courier): over a building a glide loses no height.
   if (gliding && mods.soar && mods.gustLift <= 0) p.vel.y = Math.max(p.vel.y, -1e-3); // just below 0, so she stays gliding
   if (p.diving && !dashing) p.vel.y = Math.min(p.vel.y, -STRIDE.dive);
+
+  // Ronja's vault: a ledge just ahead, at a run, is no reason to stop.
+  const running = Math.hypot(p.vel.x, p.vel.z);
+  if (mods.vault && hasInput && !dashing && !gliding && !p.diving && (mods.mantle ?? CLIMB.time) > 0 && running >= VAULT.speed
+    && (dx * p.vel.x + dz * p.vel.z) / (running * Math.hypot(dx, dz)) >= CLIMB.aim && (p.grounded || p.vel.y <= 2)) {
+    const top = ledgeAhead(p, body, p.vel.x / running, p.vel.z / running);
+    if (top !== null) {
+      const x = p.vel.x / running, z = p.vel.z / running;
+      p.mantle = VAULT.time; p.mantleLen = VAULT.time; p.mantleHold = 0;
+      p.mantleTo = { x: p.pos.x + x * VAULT.reach, y: top, z: p.pos.z + z * VAULT.reach };
+      p.vault = Math.max(running, Math.min(KEEP.top, running + VAULT.gain));
+      p.facing = Math.atan2(x, z);
+      p.wallTime = 0; p.landed = 0; p.hop = false;
+      p.did.push('vault');
+      climb(p, input, dt, body);
+      return;
+    }
+  }
 
   const wasGrounded = p.grounded;
   const preVy = p.vel.y;
@@ -494,22 +599,25 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   if (blocked && into >= CLIMB.aim) p.mantleHold = (p.mantleHold ?? 0) + dt; else p.mantleHold = 0;
   if (blocked && into >= CLIMB.aim && (p.grounded ? (p.mantleHold ?? 0) >= CLIMB.hold : p.vel.y <= 2)) {
     const len = Math.hypot(dx, dz);
-    const top = body.ledge(p.pos, dx / len, dz / len);
-    // In the air, only a ledge a single jump nearly reaches from the ground below (so cliffs stay a double jump's).
-    const ground = top !== null && !p.grounded ? body.floor(p.pos) : null;
-    if (top !== null && (p.grounded || (ground !== null && top - ground <= CLIMB.airReach))) {
+    const top = ledgeAhead(p, body, dx / len, dz / len);
+    if (top !== null) {
       const t = mods.mantle ?? CLIMB.time;
       p.mantle = t; p.mantleLen = t; p.mantleHold = 0;
       p.mantleTo = { x: p.pos.x + (dx / len) * 0.75, y: top, z: p.pos.z + (dz / len) * 0.75 };
       p.facing = Math.atan2(dx, dz);
       p.vel.x = 0; p.vel.y = 0; p.vel.z = 0;
-      p.wallTime = 0; p.landed = 0;
+      p.wallTime = 0; p.landed = 0; p.vault = 0; p.hop = false;
+      p.did.push('climb');
       p.mode = 'mantling';
       return;
     }
   }
-  p.vel.x = res.movement.x / dt;
-  p.vel.z = res.movement.z / dt;
+  // What moved the courier beyond their own legs (a push, a slide along something) is not speed to keep.
+  const own = Math.hypot(p.vel.x, p.vel.z), scale = got > own * dt + 1e-6 ? (own * dt) / got : 1;
+  p.vel.x = (res.movement.x / dt) * scale;
+  p.vel.z = (res.movement.z / dt) * scale;
+  p.downhill = planted && p.grounded && got > 1e-3 && -res.movement.y > got * KEEP.slope;
+  if (p.landed > 0) { p.sinceLand = 0; p.hop = false; }
   if (p.grounded) p.hookLast = -1;
   if (p.grounded) { p.airJumpUsed = false; p.airJumpCount = 0; if (!dashing) { p.dashUsed = false; p.dashCount = 0; } p.leap = false; p.diving = false; }
   // Momentum (M22 Siri): fills while running on; a stop, a hard turn or a bump (not with Hurdler) empties it.
@@ -533,39 +641,67 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.mode = dashing ? 'dashing' : p.grounded ? (sledding || sliding ? 'sledding' : 'grounded') : gliding ? 'gliding' : 'airborne';
 }
 
+/** The top of a ledge ahead that can be climbed from here: in the air, only one a single jump nearly reaches from the ground below (so cliffs stay a double jump's). */
+function ledgeAhead(p: PlayerState, body: PlayerBody, x: number, z: number): number | null {
+  const top = body.ledge(p.pos, x, z);
+  if (top === null || p.grounded) return top;
+  const ground = body.floor(p.pos);
+  return ground !== null && top - ground <= CLIMB.airReach ? top : null;
+}
+
 /**
- * M37: cast the line, along the stick or the way the courier faces. A recipient (Hook and Line) or a loose parcel in
- * aim takes it first; otherwise the best fixed hook, and the pull starts (true).
+ * M37: what the line would catch, along the stick or the way the courier faces. A recipient (Hook and Line) or a loose
+ * parcel in aim comes first; otherwise the best fixed hook.
  */
-function cast(p: PlayerState, input: InputFrame, body: PlayerBody, mods: MoveMods): boolean {
+function aimHook(p: PlayerState, input: InputFrame, body: PlayerBody, mods: MoveMods): HookAim | undefined {
+  if (!mods.hook && !mods.hookGive && !mods.hookLoose) return undefined;
   const len = Math.hypot(input.moveX, input.moveZ);
   const dx = len > 0.1 ? input.moveX / len : Math.sin(p.facing), dz = len > 0.1 ? input.moveZ / len : Math.cos(p.facing);
-  const caught = (t: { x: number; y: number; z: number; reach: number }) => hookScore(p.pos, t, dx, dz, t.reach) !== null && body.clear(p.pos, { x: t.x, y: t.y, z: t.z });
-  // A target at arm's length is under the line's shortest throw; lift it to chest height so feet and walls don't hide it.
-  if (mods.hookGive && caught(mods.hookGive)) { p.hookGave = mods.hookGive.id; p.hookT = -HOOK.cooldown; return false; }
-  if (mods.hookLoose) {
-    const { reach, list } = mods.hookLoose;
-    const best = list.map((t) => ({ t, score: hookScore(p.pos, t, dx, dz, reach) }))
-      .filter((c): c is { t: (typeof list)[number]; score: number } => c.score !== null && body.clear(p.pos, c.t))
-      .sort((a, b) => a.score - b.score)[0];
-    if (best) { p.hooked = best.t.uid; p.hookT = -HOOK.cooldown; return false; }
+  // On the line already, only the next hook will do.
+  if (!p.hookTo) {
+    const give = mods.hookGive;
+    if (give && hookScore(p.pos, give, dx, dz, give.reach) !== null && body.clear(p.pos, { x: give.x, y: give.y, z: give.z })) return { kind: 'hand', id: give.id, x: give.x, y: give.y, z: give.z };
+    if (mods.hookLoose) {
+      const { reach, list } = mods.hookLoose;
+      const best = list.map((t) => ({ t, score: hookScore(p.pos, t, dx, dz, reach) }))
+        .filter((c): c is { t: (typeof list)[number]; score: number } => c.score !== null && body.clear(p.pos, c.t))
+        .sort((a, b) => a.score - b.score)[0];
+      if (best) return { kind: 'mail', id: best.t.uid, x: best.t.x, y: best.t.y, z: best.t.z };
+    }
   }
-  if (!mods.hook) return false;
+  if (!mods.hook) return undefined;
   const i = findHook(p.pos, dx, dz, mods.hook.reach, p.hookLast ?? -1, (a, b) => body.clear(a, b));
-  if (i < 0) return false;
-  const h = HOOKS[i]!;
+  if (i < 0) return undefined;
+  const [x, y, z] = HOOKS[i]!.pos;
+  return { kind: 'hook', id: i, x, y, z };
+}
+
+/** M37: cast the line at what is in aim. True when it caught a hook: the pull starts this tick. */
+function cast(p: PlayerState): boolean {
+  const aim = p.hookAim;
+  if (!aim) return false;
+  if (aim.kind !== 'hook') {
+    if (aim.kind === 'hand') p.hookGave = aim.id; else p.hooked = aim.id;
+    p.hookT = -HOOK.cooldown;
+    return false;
+  }
   // Roof hooks bring the feet above the eave.
-  p.hookTo = { x: h.pos[0], y: h.pos[1] + (h.over ? 0.5 : 0), z: h.pos[2] };
+  p.hookTo = { x: aim.x, y: aim.y + (HOOKS[aim.id]!.over ? 0.5 : 0), z: aim.z };
   p.hookT = HOOK.time;
-  p.hookLast = i;
-  p.facing = Math.atan2(h.pos[0] - p.pos.x, h.pos[2] - p.pos.z);
+  p.hookLast = aim.id;
+  p.facing = Math.atan2(aim.x - p.pos.x, aim.z - p.pos.z);
+  p.did!.push('hook'); p.hop = false;
   p.dashTime = DASH_READY; p.slide = 0; p.diving = false; p.leap = false; p.wallTime = 0;
   // Catching a hook gives back the second jump and the dash.
   p.airJumpUsed = false; p.airJumpCount = 0; p.dashUsed = false; p.dashCount = 0;
+  delete p.hookAim;
   return true;
 }
 
-/** M37: one tick of being pulled along the line. A jump lets go early; arriving at a roof hook tips the courier onto it. */
+/**
+ * M37: one tick of being pulled along the line. At the hook (or on a jump, which lets go early) the courier is slung on the
+ * way the stick points, fast; with the stick let go, a roof hook sets them down on its roof and a post pops them up.
+ */
 function pull(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody, keep: number): void {
   const to = p.hookTo!;
   const jump = isDown(input, Button.JUMP);
@@ -587,12 +723,13 @@ function pull(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody, k
     return;
   }
   const over = HOOKS[p.hookLast ?? -1]?.over;
-  if (arrived && over) { p.vel.x = over[0] * 5; p.vel.z = over[1] * 5; p.vel.y = HOOK.pop; }
-  else {
-    const speed = blocked ? 0 : HOOK.speed * keep;
-    p.vel.x = (x / dist) * speed; p.vel.z = (z / dist) * speed;
-    p.vel.y = Math.max((y / dist) * speed, HOOK.pop * (arrived || letGo ? 1 : 0.7));
-  }
+  const stick = Math.hypot(input.moveX, input.moveZ), flat = Math.hypot(x, z);
+  if (!blocked && (stick > 0.3 || (letGo && flat > 0.5))) {
+    const sx = stick > 0.3 ? input.moveX / stick : x / flat, sz = stick > 0.3 ? input.moveZ / stick : z / flat;
+    p.vel.x = sx * keep; p.vel.z = sz * keep; p.vel.y = HOOK.pop;
+    p.facing = Math.atan2(sx, sz);
+  } else if (arrived && over) { p.vel.x = over[0] * 5; p.vel.z = over[1] * 5; p.vel.y = HOOK.tip; }
+  else { p.vel.x = 0; p.vel.z = 0; p.vel.y = arrived ? HOOK.pop : HOOK.tip * 0.7; }
   p.hookT = -HOOK.cooldown;
   delete p.hookTo;
   p.mode = 'airborne';
@@ -611,6 +748,22 @@ function climb(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody):
   p.mode = 'mantling';
   p.landed = 0;
   const feet = p.pos.y - CAPSULE_CENTER_Y;
+  if ((p.vault ?? 0) > 0) {
+    // A vault: up and across at once, and off the ledge's far side at a run.
+    const x = Math.sin(p.facing), z = Math.cos(p.facing);
+    const res = body.move({ x: x * p.vault! * dt, y: Math.max(0, Math.min(VAULT.rise * dt, to.y + 0.05 - feet)), z: z * p.vault! * dt });
+    p.pos.x += res.movement.x; p.pos.y += res.movement.y; p.pos.z += res.movement.z;
+    p.mantle = Math.max(0, left - dt);
+    const up = p.pos.y - CAPSULE_CENTER_Y >= to.y - 0.02;
+    if (p.mantle <= 1e-6 || (up && (to.x - p.pos.x) * x + (to.z - p.pos.z) * z <= 0.1)) {
+      p.vel.x = x * p.vault!; p.vel.y = 0; p.vel.z = z * p.vault!;
+      p.mantle = 0; p.vault = 0; delete p.mantleTo;
+      p.grounded = up; p.coyote = MOVEMENT.coyote;
+      p.airJumpUsed = false; p.airJumpCount = 0; p.dashUsed = false; p.dashCount = 0;
+      p.mode = up ? 'grounded' : 'airborne';
+    } else { p.vel.x = 0; p.vel.y = 0; p.vel.z = 0; }
+    return;
+  }
   const riseTime = Math.max(dt, left - len * CLIMB.forward);
   let mx = 0, my = 0, mz = 0;
   if (feet < to.y + 0.02 && left > len * CLIMB.forward) my = Math.max(0, (to.y + 0.05 - feet) * Math.min(1, dt / riseTime));

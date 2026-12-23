@@ -1859,7 +1859,7 @@ describe('M17 rounds', () => {
     expect(await page.evaluate(() => (window as any).__onni.world.state.plan.round.card)).toBe(bought.nextCards[1]);
     expect(errors).toEqual([]);
     await page.close();
-  });
+  }, 200_000); // about 100 s on a CI runner, more on a slow one
 
   it.each([false, true])('M17b: the shop opens with an event card; a Snack bought there is eaten (with the controller: %s); a happening shows its banner', async (viaPad) => {
     const { page, errors } = await open(`${BASE}?seed=3&day=60`);
@@ -2664,10 +2664,9 @@ describe('M22: every courier\'s throw', () => {
       return s.pets.some((p: any) => p.owner === 0) && s.parcels.some((q: any) => !q.delivered && q.withSender);
     });
     expect(ok).toBe(true);
-    // M27: a tap opens the board (a hold sends a pet, as a tap did before).
-    await page.keyboard.down('KeyX');
-    await page.waitForTimeout(120);
-    await page.keyboard.up('KeyX');
+    // M27: a tap opens the board (a hold sends a pet, as a tap did before). Down and up at once: on a slow runner one
+    // long frame plays several ticks with the key still down, which counts as a hold.
+    await page.keyboard.press('KeyX');
     await page.waitForFunction(() => (window as any).__onni.world.state.players[0].board);
     await page.waitForSelector('#map.board [data-sender]:not([disabled])', { timeout: 5000 });
     const tick = await page.evaluate(() => (window as any).__onni.world.state.tick);

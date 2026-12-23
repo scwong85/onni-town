@@ -205,6 +205,8 @@ export interface Perks {
    * M37 Mail Hook: has it; reach of the line (×); reach for parcels (×); speed kept on letting go (×); catches parcels
    * in the air; hands mail over down the line (the Hook and Line bargain).
    */
+  /** The couriers' own moves: Ronja's vault, Kai's Pass. */
+  vault: number; pass: number;
   canHook: number; hookReach: number; hookPull: number; hookKeep: number; hookAir: number; hookLine: number;
   /**
    * M37 Bargains: the satchel takes any one-person parcel; golden hour from midday and no tips before it; recipients
@@ -300,7 +302,7 @@ export const BASE_PERKS: Readonly<Perks> = {
   petSlots: 1, petSend: 0, petCarry: 0, errandTip: 0, treatPouch: 0, herding: 0, kindWords: 0, sheepdog: 0, petDiscount: 0, noHeavy: 0,
   stack: 0, duoSolo: 0, heavyFree: 0, throwCap: 0, steady: 0, sturdy: 0, shoulder: 0, deadlift: 1, bigMail: 0, forklift: 0, removals: 0,
   airDrop: 0, noSatchel: 0, highDive: 0, skyMail: 0, updraft: 0, airJumps: 1, expressLane: 0, hotPotato: 0, tailspin: 0, dashMul: 1,
-  stride: 0, strideFill: 3, strideMax: 1, strideWalk: 0, longJump: 0, hurdler: 0, slideBy: 0, runningDrop: 0, swoop: 0, canHook: 1, hookReach: 1, hookPull: 1, hookKeep: 1, hookAir: 0, hookLine: 0,
+  stride: 0, strideFill: 3, strideMax: 1, strideWalk: 0, longJump: 0, hurdler: 0, slideBy: 0, runningDrop: 0, swoop: 0, vault: 0, pass: 0, canHook: 1, hookReach: 1, hookPull: 1, hookKeep: 1, hookAir: 0, hookLine: 0,
   openHands: 0, nightOwl: 0, blindPost: 0, lifo: 0, hotCoals: 0, gale: 0, slim: 0, bargainStars: 0,
   secondGear: 0, strideKeep: 0, dashes: 1, dive: 0, diveTip: 0, thermals: 0, neverLand: 0, diveBomb: 0,
   strideTurn: 0, strideStop: 0, dashStride: 0, strideTip: 0, pacer: 0, herdJob: 0,

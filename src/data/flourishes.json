@@ -12,6 +12,7 @@
     { "id": "goodpet", "text": "Good dog!", "textOther": "Good {pet}!" },
     { "id": "above", "text": "Special delivery from above!" },
     { "id": "letterbox", "text": "Through the letterbox!" },
-    { "id": "swoop", "text": "Swooped!" }
+    { "id": "swoop", "text": "Swooped!" },
+    { "id": "line", "text": "A fine line!" }
   ]
 }

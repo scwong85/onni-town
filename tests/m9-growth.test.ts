@@ -22,12 +22,12 @@ const at = async (rank: number, x: number, z: number, y = 0, plan = planDay({ se
 };
 const P = (w: World) => w.state.players[0]!;
 
-/** Jump, then press jump again at the top; returns the highest feet height reached above the start. */
+/** Jump (held to the top), then press jump again; returns the highest feet height reached above the start. */
 function jumpTwice(w: World, move: { x: number; z: number } = { x: 0, z: 0 }): number {
   const y0 = P(w).pos.y;
   let top = y0;
   tickAs(w, 0, { buttons: Button.JUMP, moveX: move.x, moveZ: move.z });
-  for (let i = 0; i < 25; i++) { tickAs(w, 0, { moveX: move.x, moveZ: move.z }); top = Math.max(top, P(w).pos.y); }
+  for (let i = 0; i < 25; i++) { tickAs(w, 0, { buttons: i < 22 ? Button.JUMP : 0, moveX: move.x, moveZ: move.z }); top = Math.max(top, P(w).pos.y); }
   tickAs(w, 0, { buttons: Button.JUMP, moveX: move.x, moveZ: move.z });
   for (let i = 0; i < 60; i++) { tickAs(w, 0, { moveX: move.x, moveZ: move.z }); top = Math.max(top, P(w).pos.y); }
   return top - y0;

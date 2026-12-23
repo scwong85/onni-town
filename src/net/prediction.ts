@@ -66,6 +66,7 @@ export class Predictor {
     p.aimStart = s.aiming ? Math.max(0, p.aimStart) : -1; p.streak = s.streak ?? 0;
     p.burst = s.burst ?? 0; p.slide = s.slide ?? 0; p.slideCd = s.slideCd ?? 0;
     p.mantle = s.mantle ?? 0; p.mantleLen = s.mantleLen ?? 0; if (s.mantleTo) p.mantleTo = { ...s.mantleTo }; else delete p.mantleTo;
+    p.vault = s.vault ?? 0; p.sinceLand = s.sinceLand ?? 1; p.hop = s.hop ?? false; p.jumped = s.jumped ?? false; p.passUsed = s.passUsed ?? false; p.downhill = s.downhill ?? false;
     p.hookT = s.hookT ?? 0; p.hookLast = s.hookLast ?? -1; p.hookHeldPrev = s.hookHeldPrev ?? false; if (s.hookTo) p.hookTo = { ...s.hookTo }; else delete p.hookTo;
     this.body.teleport(p.pos);
   }

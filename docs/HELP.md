@@ -66,9 +66,17 @@ The pillars:
 
 **Moving**: walk, jump, glide with an umbrella (hold jump in the air), sled downhill (Shift/LT), gale-dash (C/RB). Which skills you start with depends on your courier and your Skill Stamps.
 
+**Keep your speed**: whatever you have above running pace (from a dash, the Hook, a sled, a vault or stairs going down) fades over about a second while you keep running that way. Let go of the stick or turn sharply and you brake as usual. **Hop and jump**: tap jump for a small hop, hold it for the full height. **Skip**: jump again just as you land, on the move.
+
+**Vault (Ronja)**: run straight at a low wall, bench or crate and go over it without stopping, a little faster each time. Not with heavy mail or the hand cart. Everyone else climbs.
+
+**Pass (Kai)**: tap Throw while running and the parcel flies on ahead. Reach it in the air and the catch throws you up high and gives back your air jump (once until you land); run on under it and it drops back into your hands. With its recipient close in front of you, a tap is a plain throw. A Pass you miss lands like any throw.
+
+**A fine line**: the moves you make since picking the mail up show on the Deliver-to card (*Vault · Skip · Hook*). Three different ones, without standing still for a second, make a fine line: that delivery scores +1 ★. Three a day at most, and each needs a move the paid ones did not have. The moves: Vault, Skip, Pass, Hook, Climb, Glide, Dash, Double jump, Wall kick, Sled, Spring, Dive.
+
 **Climbing (M31)**: everyone climbs. Walk into a ledge 0.35–1.3 m high (a low wall, a crate, a quay edge) and keep pushing for a moment: the courier pulls up onto it in about half a second. Jump at a wall a little too high and you catch the edge in the air instead (up to about 2.2 m above the ground; the cliffs still need a double jump). Fragile mail does not stop a climb, and it never cracks on one. A stack climbs slower (0.7 s) and wobbles as it goes. Two-person parcels and the hand cart cannot climb. A climb gives back the air jump and the dash.
 
-**Mail Hook (M37)**: press V, right click or Y (the Hook button on a phone). The line goes the way you face: a brass ring on a roof eave, lamp or tower pulls you there, and a loose parcel comes to your hands. A ring lights up on the hook you would catch, and jump lets go early. Heavy parcels and the hand cart keep your feet on the ground. In rounds it is a skill you buy in the shop; in free play it comes at rank 2. Siri flies on further, Bruno reaches less far but reels parcels from further, and Kai catches parcels in the air.
+**Mail Hook (M37)**: press V, right click or Y (the Hook button on a phone). The line goes the way you face, up to 16 m, to a brass ring on a roof eave, lamp or tower, or to a loose parcel, which comes to your hands. **Keep steering and the hook slings you on** at 10 m/s the way the stick points: straight on, over the roof, or round a corner. Let go of the stick to be set down on the roof instead. An umbrella carries the sling further, and pressing the Hook again in the air goes straight to the next ring. Jump lets go early and slings you too. A sling ends in a drop, so with fragile mail glide down or skip. **What you would catch** has a bright ring and a marker with the key, with an arrow when it is off the screen; on a phone the Hook button glows (and dims when there is nothing to catch). Heavy parcels and the hand cart keep your feet on the ground. In rounds it is a skill you buy in the shop; in free play it comes at rank 2. Siri is slung 20% faster, Bruno reaches less far but reels parcels from further, and Kai catches parcels in the air.
 
 **Bargains**: a Stamp that changes a rule and costs something. The round's shop always shows one, and a book holds two at most (section 6).
 
@@ -121,7 +129,7 @@ A round is **5 days of 300 seconds** each.
 
 | Trait | What it means |
 |---|---|
-| Fragile | While you carry it (hands, stack, satchel; not a pet) you can't jump or glide. Drops, hard throws and bumps crack it: one star less per crack, shown on the Deliver-to card. Three cracks break it, and it goes back to its sender for a fresh one, with no tip (in a round from A4, a break takes 2 ★ off the day). Pays ×1.5 for the care. Dry Bag or Featherfall let you jump and glide again. |
+| Fragile | While you carry it (hands, stack, satchel; not a pet) land softly: a full jump's landing cracks it. A small hop, a glide, a climb, a vault or a skip does not. Drops, hard throws and bumps crack it too: one star less per crack, shown on the Deliver-to card. Three cracks break it, and it goes back to its sender for a fresh one, with no tip (in a round from A4, a break takes 2 ★ off the day). Pays ×1.5 for the care. With Dry Bag, Featherfall or Paper Wings a jump's landing never cracks it. |
 | Heavy | Slows you; cannot be thrown far. Bruno ignores the slowdown. |
 | Hot / Cold | Its temperature drifts toward the air's, shown as three puffs (♨ or ❄) on the Deliver-to card. Three stars while a puff is left, two at best once gone; two puffs or more earn *Still warm!*. Hot mail is hands only (no satchel, stack or pet; Hot Pocket lifts it). Cold mail stops your dash (Ice Pack lifts it). Both pay ×1.5 for the care. Drift Stamps such as Thermos Lining buy time. |
 | Urgent | Has a due time on the sun clock. Early delivery earns a bonus; late costs. |
@@ -153,6 +161,7 @@ Each flourish adds 10% of the base tip.
 | above | Special delivery from above! |
 | letterbox | Through the letterbox! |
 | swoop | Swooped! |
+| line | A fine line! |
 <!-- END:flourishes -->
 
 **Surprises** (rounds are not just deliveries): a *Rainbow* (stars +1 for 40 s), a *Sudden downpour* (gliders fly further, hot parcels cool), a *Lucky postbox* (a rare Stamp offer), a *Gull heist* (fetch the parcel from a roof for 15 coins), a *Mailbag burst* (six loose letters), a *Message in a bottle*. Anything lying somewhere to be found (the bottle, the gull's parcel, the postbox, the letters) has a twinkling glint over it, a ✨ arrow on the screen's edge while it is off screen, and a soft chime as you come near; a bottle's story also goes on the sunset postcard under *Found today*. **Gold seals** and **black seals** are special parcels on days 2–4 and the Festival: urgent, high tier, worth fighting for.
@@ -164,8 +173,8 @@ Five couriers, each with a **signature**, a **drawback**, a **kit** and a **chal
 <!-- BEGIN:couriers -->
 | Courier | Pitch | Signature | Drawback | Kit | Challenge |
 |---|---|---|---|---|---|
-| 📮 Ronja the Postie | The all-rounder. Long chains and a satchel stuffed with small mail. | First-class: every 3rd link of a chain gets +1 star. The satchel holds 2. Post slot: throw a letter or small parcel into its recipient's letterbox from up to 4 m, and if they're home it is delivered. | None. Her Stamps are steady rather than wild. | Umbrella glide, a satchel | Deliver the registered letter without a scratch. |
-| ⚾ Kai the Pitcher | The throw specialist. Mail goes in an arc, straight into waiting arms. | Air Mail: throw a parcel into its recipient's arms and it counts as delivered. 10 m or more is a Long shot. Heavy parcels can be thrown too, a short way. | No hand cart: two-person parcels need a friend or a goat. Days on his own bring him a heavy parcel instead of a two-person one. | Postal Pigeon (throw +40%, catch +30%), the aim arc | Deliver the signed pennant by Air Mail from 12 m or more. |
+| 📮 Ronja the Postie | The all-rounder. Long chains and a satchel stuffed with small mail. | First-class: every 3rd link of a chain gets +1 star. The satchel holds 2. Post slot: throw a letter or small parcel into its recipient's letterbox from up to 4 m, and if they're home it is delivered. Vault: she runs over low walls, benches and crates without stopping. | None. Her Stamps are steady rather than wild. | Umbrella glide, a satchel | Deliver the registered letter without a scratch. |
+| ⚾ Kai the Pitcher | The throw specialist. Mail goes in an arc, straight into waiting arms. | Air Mail: throw a parcel into its recipient's arms and it counts as delivered. 10 m or more is a Long shot. Heavy parcels can be thrown too, a short way. Pass: tap Throw at a run, then catch the parcel in the air for a high jump. | No hand cart: two-person parcels need a friend or a goat. Days on his own bring him a heavy parcel instead of a two-person one. | Postal Pigeon (throw +40%, catch +30%), the aim arc | Deliver the signed pennant by Air Mail from 12 m or more. |
 | 🐑 Wilma the Shepherd | The pet tamer. A whole pack at her heels, sent off on errands of their own. | The Pack: four pets come along, and X / LB sends one off to deliver what it carries. Fetch!: throw a parcel to a pet and it sets off with it. | No heavy parcels in her own hands, and she walks 10% slower. A pet back from an errand runs home to her before it can go again. The goat carries heavy and two-person parcels for her, but walks them over at her side rather than going alone; she can also take the other end of a two-person parcel. | a corgi and a goat, the pet whistle | Send a pet off to deliver the lost lamb. |
 | 📦 Bruno the Hauler | The strong one. A tower of mail, the piano on his own, and never a slower step. | Tower Carry: stack 2 more parcels on the one in his hands. He pulls two-person parcels alone, and heavy ones don't slow him. Heave: he throws any parcel, heavy ones too, up to 3 m over a fence or canal, and it lands unharmed. | No glide (the shop sells it). Throws reach only 3 m. A dropped stack scatters. | Strong Arms | Carry the grand piano there in your own hands. |
 | 🪂 Siri the Skyrunner | All movement. Rooftop to rooftop, and the mail dropped from above. | Drop-off: let go of a parcel in the air above its recipient, or throw it down to land at their feet, and it is delivered. A drop-off in the air gives back the gale dash and the double jump. Every movement skill from the start. | One parcel at a time: no satchel. | glide, double jump, wall kick, gale dash, Wax On (glide +15%) | Drop the kite letter from 4 m or more above its recipient. |
@@ -332,7 +341,7 @@ Any courier can take these.
 | Brazier Warm | common | temperature | The deep cold of Chinatown only half-chills your parcels. | role: safety; locked: finish Mei's story in Chinatown |
 | Cloud Steps | common | carry, movement | Heavy and two-person parcels slow you 20% less, and you walk 4% faster. | role: utility; locked: finish Mei's story in Chinatown |
 | Doorstep Manner | common | social | Hand over from a little further away (+40%). | role: utility |
-| Dry Bag | common | carry | You can jump and glide with fragile mail, and it takes 40% less damage, spray included. | role: safety; locked: finish Ilse's story on the Skerries |
+| Dry Bag | common | carry | A jump's landing never cracks fragile mail, and it takes 40% less damage, spray included. | role: safety; locked: finish Ilse's story on the Skerries |
 | Early Bird | common | social | Deliveries in the first 30 s of the day get +1 bonus ★ each. | role: scaler |
 | Errand Runner | common | social | +2 bonus ★ for each favour you finish, and favours come more often. | role: multiplier |
 | Ferry Fare | common | social | Every delivery tips 1 coin more. | role: scaler; locked: finish Ilse's story on the Skerries |
@@ -512,7 +521,7 @@ Any courier can take these.
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
 | Cornering | common | movement | A hard turn only drops your momentum to three quarters. | role: utility; Sprinter style; works with stride |
-| Featherfall | common | movement, carry | You can jump and glide with fragile mail, and hard landings never crack it. | role: safety; Sky Courier style |
+| Featherfall | common | movement, carry | No landing cracks fragile mail, however high you jump or fall. | role: safety; Sky Courier style |
 | Flight Plan | common | social | The chain timer is 10 s longer. | role: engine; Sky Courier style |
 | High Dive | common | movement, social | A drop-off from 4 m or more above gets +1 star. | role: multiplier; Sky Courier style; works with airDrop |
 | Hurdler | common | movement | Bumping into things or slowing down doesn't empty your momentum: only a stop or a hard turn does. | role: utility; Sprinter style; works with stride |
@@ -554,7 +563,7 @@ Each changes a rule and costs something. The round's shop always has one; a book
 | Late Shift | uncommon | social | Golden hour starts at midday and lasts until sunset. You give up: before it, deliveries tip nothing. | role: engine |
 | On Credit | uncommon | social | 120 coins the moment you sign. You give up: tips are 40% lower for the rest of the round. | role: engine |
 | Open Hands | uncommon | carry | A second parcel of any kind rides on your back, heavy ones too (not two-person mail). You give up: room for more than that one, and you walk 10% slower. | role: engine |
-| Paper Wings | uncommon | movement | Umbrella glide, falling half as fast, even with fragile mail. You give up: you cannot take heavy parcels in your hands. | role: engine |
+| Paper Wings | uncommon | movement | Umbrella glide, falling half as fast, and a jump's landing never cracks fragile mail. You give up: you cannot take heavy parcels in your hands. | role: engine |
 | Slim Pickings | uncommon | social | Tips are tripled, and +3 bonus ★ on every delivery. You give up: half as much mail. | role: engine |
 | Storm Contract | uncommon | movement | Gale Dash, gust riding and a second dash in the air. You give up: it is a gale every day. | role: engine |
 
@@ -584,7 +593,7 @@ Teach a movement skill. Other Stamps may need one.
 | Double Jump | common |  | Jump again in the air, and kick off walls. | role: utility |
 | Gale Dash | common |  | C / RB: a burst of speed, and ride wind gusts. | role: utility |
 | Kick-sled | common |  | Hold Shift / LT to sled downhill and on snow. | role: utility |
-| Mail Hook | common |  | V / right click: a line to roofs and lamps that pulls you up, or reels in a loose parcel. | role: utility |
+| Mail Hook | common |  | V / right click: a line to roofs and lamps that slings you on the way you steer, or reels in a loose parcel. | role: utility |
 | Swoop | common |  | Dash past a parcel's recipient and they take it from your hands, and you get the dash back. Needs Gale Dash. | role: utility; works with canDash |
 | Umbrella Glide | common |  | Hold Jump in the air to glide. | role: utility |
 
@@ -594,11 +603,11 @@ Granted by a courier or a subclass; never sold.
 
 | Stamp | Rarity | Tags | What it does | Notes |
 |---|---|---|---|---|
-| Air Mail | common |  | Throw a parcel into its recipient's arms and it counts as delivered, and an Air Mail delivery tips 50% more and warms +2. 10 m or more: Long shot! Heavy parcels can be thrown too, but only a short way. No hand cart. |  |
+| Air Mail | common |  | Throw a parcel into its recipient's arms and it counts as delivered, and an Air Mail delivery tips 50% more and warms +2. 10 m or more: Long shot! Heavy parcels can be thrown too, but only a short way. No hand cart. Pass: tap Throw at a run to send the parcel ahead; catch it in the air for a high jump. |  |
 | Bulldozer | common |  | Converted to Bulldozer: Straight lines through town. | Bulldozer style |
 | Dispatcher | common |  | Converted to Dispatcher: A fleet of pets sent all over town. | Dispatcher style |
 | Drop-off | common |  | Let go of a parcel in the air above its recipient and it is delivered (tips 50% more, +3 Warmth); so is one thrown down from the air to land at their feet. A drop-off in the air gives back the dash and the double jump. Glide, double jump, wall kick and gale dash from the start. One parcel at a time. |  |
-| First-class | common |  | Every 3rd link of a chain gets +1 star (up to 3). Satchel holds 2, with a priority pouch: a due parcel in it never drifts and gets 15 s more. Street runs: deliveries in one district within 10 s of each other give +1 Warmth each after the first. Post slot: a letter or small parcel thrown into its recipient's letterbox from up to 4 m is delivered, if they are home. |  |
+| First-class | common |  | Every 3rd link of a chain gets +1 star (up to 3). Satchel holds 2, with a priority pouch: a due parcel in it never drifts and gets 15 s more. Street runs: deliveries in one district within 10 s of each other give +1 Warmth each after the first. Post slot: a letter or small parcel thrown into its recipient's letterbox from up to 4 m is delivered, if they are home. Vault: she runs over low walls, benches and crates without stopping. |  |
 | Postbag | common |  | Converted to Postbag: A full satchel and a planned round. | Postbag style |
 | Rush | common |  | Converted to Rush: Urgent mail, on time. Ronja takes the parcels nobody else wants. | Rush style |
 | Sharpshooter | common |  | Converted to Sharpshooter: Far, precise and flashy. | Sharpshooter style |

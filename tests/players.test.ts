@@ -29,8 +29,8 @@ describe('players', () => {
     const w = await settled();
     const y0 = w.state.players[0]!.pos.y;
     let peak = y0;
-    run(w, 1, frame({ buttons: Button.JUMP }));
-    for (let i = 0; i < 60; i++) { run(w, 1, frame()); peak = Math.max(peak, w.state.players[0]!.pos.y); }
+    // Held to the top: letting go on the way up cuts it to a hop.
+    for (let i = 0; i < 60; i++) { run(w, 1, frame(i < 24 ? { buttons: Button.JUMP } : {})); peak = Math.max(peak, w.state.players[0]!.pos.y); }
     const expected = (MOVEMENT.jumpSpeed ** 2) / (2 * MOVEMENT.gravity);
     expect(peak - y0).toBeGreaterThan(expected * 0.85);
     expect(peak - y0).toBeLessThan(expected * 1.1);

@@ -1,3 +1,4 @@
+import { isFineLine, LINE, movesIn } from '../sim/lines';
 import { icon } from './icons';
 import { getNpcDef, getParcelDef } from '../sim/content';
 import { cracksOf, puffsOf } from '../sim/parcels';
@@ -261,7 +262,7 @@ export class DeliveryList {
           ? `<span class="ob-room"><span class="pips">${'<i class="on"></i>'.repeat(Math.min(8, mine.length))}${'<i></i>'.repeat(Math.min(8, free))}</span>Room for ${free} more${spare ? ` · ${getParcelDef(spare.q.defId).name} ${Math.round(spare.dist)} m` : ''}</span>` : '';
         const care = careLine(q, perks);
         const more = mine.length > 1 ? ` <span class="ob-more">+${mine.length - 1} more</span>` : '';
-        const html = `<span class="ob-ico">${ICON[where]}</span><span class="ob-main"><span class="ob-top">${riddle ? 'Find out who this is for' : 'Deliver to'}${more}</span><b class="ob-name">${riddle ? `<i>${riddle}</i>` : to.name}</b>${care}<span class="ob-sub">${sub}</span>${hint}</span>${riddle ? '' : `<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(dist) + ' m'}</b></span>`}`;
+        const html = `<span class="ob-ico">${ICON[where]}</span><span class="ob-main"><span class="ob-top">${riddle ? 'Find out who this is for' : 'Deliver to'}${more}</span><b class="ob-name">${riddle ? `<i>${riddle}</i>` : to.name}</b>${care}<span class="ob-sub">${sub}</span>${lineRow(me)}${hint}</span>${riddle ? '' : `<span class="ob-dir"><i class="ob-arrow" style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i><b>${near ? 'here!' : Math.round(dist) + ' m'}</b></span>`}`;
         this.setObjective(html, near, due !== undefined && due - f < 0.05);
       }
       if (strong) {
@@ -314,6 +315,14 @@ export class DeliveryList {
   }
 }
 
+/** The line so far: the moves made since picking the mail up, and whether it would pay a star now. */
+function lineRow(p: { line?: number; lineUsed?: number; lines?: number }): string {
+  const moves = movesIn(p.line ?? 0);
+  if (!moves.length || (p.lines ?? 0) >= LINE.aDay) return '';
+  const fine = isFineLine(p), left = LINE.moves - moves.length;
+  return `<span class="ob-line${fine ? ' fine' : ''}">${moves.join(' · ')}${fine ? ' <b>+1 ★</b>' : left > 0 ? ' ·' + ' ○'.repeat(left) : ' · a new move ○'}</span>`;
+}
+
 /**
  * M29 step 4: what the followed parcel asks of you, on the Deliver-to card: puffs of heat (or frost) left, cracks, and
  * the verb it takes away (left out when a Stamp gives it back). Empty for plain mail.
@@ -330,7 +339,7 @@ export function careLine(q: { defId: string; temperature: number; condition: num
   }
   if (traits.includes('fragile')) {
     const cracks = cracksOf(q.condition);
-    bits.push(`<span class="ob-cracks" title="One star less per crack; three and it breaks">${cracks ? '<i>⚡</i>'.repeat(Math.min(2, cracks)) : ''}</span>Fragile${cracks ? ` · ${cracks} crack${cracks > 1 ? 's' : ''}` : ''}${perks.fragileAir ? '' : ' · no jumping'}`);
+    bits.push(`<span class="ob-cracks" title="One star less per crack; three and it breaks">${cracks ? '<i>⚡</i>'.repeat(Math.min(2, cracks)) : ''}</span>Fragile${cracks ? ` · ${cracks} crack${cracks > 1 ? 's' : ''}` : ''}${perks.fragileAir ? '' : ' · land softly'}`);
   }
   return bits.length ? `<span class="ob-care">${bits.join('<span class="sep"> · </span>')}</span>` : '';
 }
