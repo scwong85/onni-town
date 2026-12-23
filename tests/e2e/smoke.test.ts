@@ -2167,7 +2167,7 @@ describe('Graphics PR 5: Stamp art', () => {
       sprite: Boolean(document.getElementById('g-tailwind')),
       size: (() => { const s = document.querySelector('[data-stamp="tailwind"] svg')!.getBoundingClientRect(); return [Math.round(s.width), Math.round(s.height)]; })(),
     }));
-    expect(g.figs).toBe(216);
+    expect(g.figs).toBe(227); // M37: the Mail Hook and ten Bargains
     expect(g.sprite).toBe(true);
     expect(g.size).toEqual([96, 115]);
     await snap(page, '43-stamp-gallery');
