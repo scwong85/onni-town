@@ -632,7 +632,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (trail.visible) { trail.position.set(pos.x - Math.sin(p.facing) * 1.3, pos.y, pos.z - Math.cos(p.facing) * 1.3); trail.rotation.y = p.facing; }
         if (p.id === localId) {
           const duo = state.parcels.some((q) => !q.delivered && (q.holder === localId || q.holder2 === localId) && isDuo(q.defId));
-          follow.update(pos, p.mode === 'gliding' || duo, frameDt);
+          const facing = p.scene?.story && !reduceMotion ? npcs.find((n) => n.def.id === p.scene!.npcId)?.pose : undefined;
+          const partner = facing && Math.hypot(facing.x - pos.x, facing.z - pos.z) < 5 ? facing : undefined; // someone else may be speaking from afar
+          follow.update(pos, p.mode === 'gliding' || duo, frameDt, partner);
           scarfGlow.visible = chainGlow && !p.ride;
           if (scarfGlow.visible) { scarfGlow.position.set(pos.x, pos.y + 0.42, pos.z); scarfGlow.scale.setScalar(1.1 + Math.sin(time * 6) * 0.12); }
         }
@@ -765,7 +767,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const schedule = state.plan?.schedule;
       const talkingTo = new Map<string, { x: number; z: number; local: boolean }>();
       state.players.forEach((p, i) => {
-        if (!p.scene?.talk) return;
+        if (!p.scene?.talk && !p.scene?.story) return;
         const pos = positions[i] ?? p.pos;
         talkingTo.set(p.scene.npcId, { x: pos.x, z: pos.z, local: p.id === localId });
       });

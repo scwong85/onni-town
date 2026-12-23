@@ -4,6 +4,7 @@ import { getNpcDef } from './content';
 import { planDay, type DayPlan, type Weather } from './dayplan';
 import { pickTalk, type StoryTalk, type StoryTalks } from './dialogue';
 import { districtStart, level as baseLevel } from './level';
+import { routineDefs } from './routines';
 import { hashSeed, MAX_RANK } from './stamps';
 import type { LetterPlace, LetterState, StoryState } from './storyslot';
 
@@ -420,7 +421,7 @@ export function planStoryDay(c: StoryContent, s: StoryState, pets: readonly DayP
   });
   const keeper = taskDefs.find((t) => t.id === task)?.keeper;
   const schedule = { ...plan.schedule };
-  for (const id of castOf(c)) if (id !== keeper) schedule[id] = [{ at: 0, haunt: day.places?.[id] ?? 'home', doing: 'waiting' }];
+  for (const id of castOf(c)) if (id !== keeper) schedule[id] = [{ at: 0, haunt: day.places?.[id] ?? 'home', doing: day.places?.[id] ? 'taking a moment' : routineDefs[id]?.find((r) => r.haunt === 'home')?.doing ?? 'at work' }];
   return {
     ...plan, drafts: false, schedule, story: { clock: shape.clock },
     ...(shape.mail ? {} : { parcels: plan.parcels.filter((p) => p.task), stream: [], mailTarget: 0 }),

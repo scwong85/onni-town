@@ -542,9 +542,9 @@
    "at": "spot",
    "src": "demo/2-scenes.txt:84",
    "spot": [
-    5,
+    4,
     0,
-    4
+    9
    ],
    "look": "flower",
    "days": [

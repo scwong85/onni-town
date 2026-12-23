@@ -1,3 +1,5 @@
+import type { StoryContent } from './sim/story';
+import type { StoryMode } from './ui/story';
 import { trackBlind } from './ui/blind';
 import { HookMark, type Mark } from './ui/hookmark';
 import type { ViewParcel, ViewPlayer } from './sim/view';
@@ -129,7 +131,14 @@ const isGuest = Boolean(roomParam) && !(e2e && params.get('host') === '1');
  * reached by URL: a co-op link (`?room=`, co-op is hidden for now), a fixed test day (`?parcels=`) or
  * `?mode=endless` (the older browser tests).
  */
-const roundMode = !fixed && !roomParam && params.get('mode') !== 'endless';
+/**
+ * Story mode, still being built: only `?story=<id>` opens it, and only then are its text, rules and screens fetched.
+ * Solo only: with a room in the link it says so.
+ */
+const stories = import.meta.glob<{ default: unknown }>('./data/story/*.json');
+const storyFile = stories[`./data/story/${params.get('story') ?? ''}.json`];
+const storyMode = Boolean(storyFile) && !fixed;
+const roundMode = !fixed && !roomParam && !storyMode && params.get('mode') !== 'endless';
 setRoundWords(roundMode); // M30: Stamp text in stars for rounds, Warmth in free play
 const roundLength = params.get('day') ? dayLength : ROUND.dayLength;
 
@@ -143,12 +152,19 @@ async function boot() {
   installStampDetail();
   // Graphics PR 5: ?gallery=stamps (DEV and E2E builds) lays every Stamp out for review, over the game.
   if ((import.meta.env.DEV || import.meta.env.VITE_E2E) && new URLSearchParams(location.search).get('gallery') === 'stamps') showStampGallery(stampDefs);
+  if (storyMode && roomParam) {
+    showNotice('One courier for this one', 'Stories are for one courier for now. You can still do the rounds together.', 'Back to menu', () => { location.href = menuUrl(); }, 'story-solo');
+    return;
+  }
   await initPhysics();
+  let story: StoryMode | null = null;
 
   let save: PlayerSave = loadSave();
   const playerName = (params.get('name') || save.name || 'Courier').slice(0, 20);
   if (params.get('name')) save = { ...save, name: playerName };
-  const profileOf = (s: PlayerSave): Profile => (fixed
+  const profileOf = (s: PlayerSave): Profile => (story
+    ? { rank: MAX_RANK, rankTest: false, look: lookOf(s, story.round().courier), unlocks: [], gear: [], pets: petsOf(s).slice(0, 1), questsDone: [], round: story.round() }
+    : fixed
     ? { rank: MAX_RANK, rankTest: false, look: lookOf(s) }
     : roundMode
     ? {
@@ -383,7 +399,7 @@ async function boot() {
     settings: settings.toggle,
     map: () => map.toggle(),
     // D-pad ▼ is also Skip on the Stamp choice: it must not open the quest log then.
-    questLog: () => { if (!draftWaiting && document.getElementById('quest-btn')?.style.display !== 'none') questLog.toggle(); },
+    questLog: () => { if (story) story.togglePage(); else if (!draftWaiting && document.getElementById('quest-btn')?.style.display !== 'none') questLog.toggle(); },
     seeThrough: settings.toggleSee,
     zoom: (f) => renderer.follow.dolly(f),
     follow: () => { if (!draftWaiting) deliveries.cycle(); },
@@ -401,7 +417,7 @@ async function boot() {
 
   // The sim is cheap (well under 1 ms a tick), so slow frames catch up: the day clock keeps real time down to
   // about 2 fps instead of slowing whenever rendering drops below 12 fps.
-  const menuOpen = () => settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen);
+  const menuOpen = () => Boolean(story?.open) || settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen);
   let onTick: (() => void) | null = null; // dev/e2e probe: runs after every sim tick
   const loop = createFixedLoop(() => {
     session.tick((t) => {
@@ -438,7 +454,7 @@ async function boot() {
     } : undefined,
   });
   const noMorning: MorningUi = { done: new Promise<void>(() => {}), start: () => {}, setRoster: () => {}, setStatus: () => {} };
-  let morning = roundMode ? noMorning : openMorning(dayNumber, true);
+  let morning = roundMode || storyMode ? noMorning : openMorning(dayNumber, true);
   const startFirstDay = () => {
     unlockAudio();
     if (host) host.start(fixed ? fixedParcels(host.roster.length) : { plan: makePlan(dayNumber) });
@@ -605,6 +621,7 @@ async function boot() {
   };
   /** M38: what a delivery writes in the field book, and the word for a good match. */
   const walked = (record: DeliveryRecord, state: ViewState) => {
+    if (storyMode) return; // a story writes nothing but its own slot
     const along = state.pets.filter((q) => q.owner === session.localId).map((q) => q.kind);
     if (!along.length || !state.plan) return;
     if (record.paws) hud.toast(`🐾 Just the right paws! <b>+1 ★</b> <span class="muted">${(save.animals[record.paws]?.name || getPetDef(record.paws).name)}</span>`, 2600);
@@ -615,7 +632,7 @@ async function boot() {
     }, record.paws));
   };
   const saveDay = (state: ViewState) => {
-    if (saved || fixed || !state.plan) return;
+    if (saved || fixed || storyMode || !state.plan) return;
     saved = true;
     const r = applyDay(save, state, session.localId, Boolean(host));
     summary = r.summary;
@@ -647,6 +664,7 @@ async function boot() {
     });
   };
   const showEndOfDay = (state: ViewState) => {
+    if (story) { story.ended(); return; }
     if (roundMode) { endRoundDay(); return; }
     saveDay(state);
     if (fixed) {
@@ -803,6 +821,17 @@ async function boot() {
   }
 
   let last = performance.now();
+  if (storyMode && host) {
+    const [{ openStory }, text] = await Promise.all([import('./ui/story'), storyFile!()]);
+    const content = text.default as StoryContent;
+    story = openStory({
+      content, host, hud, saved: save.story[content.id], pets: petsOf(save),
+      keep: (s) => persist({ ...save, story: { ...save.story, [content.id]: s } }),
+      begin: async (plan, length) => { unlockAudio(); await host!.nextDay(plan, params.get('day') ? dayLength : length); resetDay(); },
+      toTitle: () => { location.href = menuUrl(); },
+    });
+    host.setLocalProfile(profileOf(save));
+  }
   let frames = 0, fpsStart = last;
   const connectStart = last;
 
@@ -856,7 +885,7 @@ async function boot() {
     while (seen < ev.length) onEvent(ev[seen++]!, state);
 
     if (questFrame++ % 10 === 0) {
-      const qv = questView(state, session.localId, { done: save.quests.done });
+      const qv = story ? story.view() : questView(state, session.localId, { done: save.quests.done });
       renderer.setQuests(qv);
       hud.marks = qv.marks;
       questMarks = qv;
@@ -866,6 +895,7 @@ async function boot() {
     if (questFrame % 3 === 0 || map.isBoard) map.update(state, session.localId, questMarks.marks, questMarks.spots);
     if (touch) { const show = session.started && state.day.phase === 'playing'; if ((mapBtn.style.display !== 'none') !== show) mapBtn.style.display = show ? '' : 'none'; }
     questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts) && (!state.plan?.round || Boolean(state.plan.favour)));
+    story?.frame();
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);

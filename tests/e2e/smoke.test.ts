@@ -3603,3 +3603,61 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.close();
   }, 60_000);
 });
+
+describe('Story mode (framework)', () => {
+  it('?story=demo plays from the first morning to an ending, and writes only its own slot', async () => {
+    const { page, errors } = await open(`${BASE}?story=demo&seed=5`);
+    const talking = (yes: boolean) => page.waitForFunction((y) => Boolean((window as any).__onni.world.story?.run.talk) === y, yes, { timeout: 15_000 });
+    // Read on to the end of the conversation, always taking the first reply.
+    const read = async () => {
+      await talking(true);
+      for (let i = 0; i < 60; i++) {
+        if (!await page.evaluate(() => Boolean((window as any).__onni.world.story.run.talk))) return;
+        await page.keyboard.press(await page.$('#dialogue [data-reply="0"]') ? 'Digit1' : 'KeyE', { delay: 60 });
+        await page.waitForTimeout(150);
+      }
+      throw new Error('the conversation never ended');
+    };
+    const meet = async (id: string, name: string) => {
+      const at = await page.evaluate((n) => { const f = (window as any).__onni.folk().find((x: any) => x.id === n); return { x: f.x, y: f.y, z: f.z }; }, id);
+      await teleport(page, at.x + 0.9, at.y + 0.95, at.z + 0.9);
+      await page.waitForFunction((n) => { const el = document.querySelector<HTMLElement>('#prompt'); return el?.style.display === 'block' && el.textContent!.includes(n); }, name, { timeout: 8000 });
+      await page.keyboard.press('KeyE', { delay: 60 });
+      await read();
+    };
+    const evening = async () => {
+      await page.click('#story-btn');
+      await page.click('#st-end');
+      await page.waitForFunction(() => document.querySelector('#story-evening') || (window as any).__onni.world.story.run.talk, undefined, { timeout: 15_000 });
+      if (!await page.$('#story-evening')) await read();
+      await page.waitForSelector('#story-evening', { timeout: 15_000 });
+    };
+    const before = await page.evaluate(() => { const s = (window as any).__onni.save(); return { coins: s.coins, town: s.town }; });
+    await page.click('#st-start');
+    await read(); // the first morning opens with a scene
+    await meet('aino_baker', 'Aino');
+    await meet('saga_florist', 'Saga'); // hands over the letter
+    await meet('aino_baker', 'Aino'); // and this is the letter decision: hand it over
+    expect(await page.evaluate(() => (window as any).__onni.world.story.run.state.letters.note.at)).toBe('delivered');
+    await evening();
+    await page.click('#st-next');
+    await page.click('#st-start');
+    await page.waitForSelector('#story-dawn', { state: 'detached' });
+    await meet('old_bram', 'Bram');
+    await teleport(page, 4, 0.95, 9);
+    await read(); // the place in the grass
+    await evening();
+    await page.click('#st-next');
+    await page.click('#st-start');
+    await page.waitForSelector('#story-dawn', { state: 'detached' });
+    await meet('aino_baker', 'Aino');
+    await page.waitForSelector('#story-evening', { timeout: 15_000 });
+    await page.click('#st-next');
+    await page.waitForSelector('#story-ending[data-ending]');
+    const after = await page.evaluate(() => { const s = (window as any).__onni.save(); return { coins: s.coins, town: s.town, story: s.story }; });
+    expect(after.story.demo.ended).toBeTruthy();
+    expect({ coins: after.coins, town: after.town }).toEqual(before);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 150_000);
+});

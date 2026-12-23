@@ -38,7 +38,8 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       else if (l.at !== 'bag' && parcel && !parcel.delivered) { parcel.delivered = true; parcel.bag = false; parcel.petOf = -1; }
     }
     const t = run.talk;
-    if (t) p.scene = { npcId: t.line?.who || p.scene?.npcId || '', stars: 0, line: 0, lineCount: 1, story: true };
+    const who = t?.line?.who;
+    if (t) p.scene = { npcId: (who !== 'you' && who) || p.scene?.npcId || '', stars: 0, line: 0, lineCount: 1, story: true };
     else if (p.scene?.story) p.scene = null;
   };
   const taskNow = (w: World): void => {

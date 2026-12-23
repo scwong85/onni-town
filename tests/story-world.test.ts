@@ -91,7 +91,7 @@ describe('a story day in the town', () => {
     wait(w, 5);
     goTo(w, 'saga_florist');
     read(w, play);
-    teleportPlayer(w, 0, { x: 5, y: CAPSULE_CENTER_Y + 0.02, z: 4 }); // walking up to a spot is enough
+    teleportPlayer(w, 0, { x: 4, y: CAPSULE_CENTER_Y + 0.02, z: 9 }); // walking up to a spot is enough
     wait(w, 20);
     expect(play.run.state.seen.the_pot).toBe(2);
     read(w, play);

@@ -81,7 +81,7 @@ scene saga_shy with saga
   again: daily
   saga: Sorry, I can't stop. So many tulips.
 
-scene the_pot at spot 5 0 4 flower
+scene the_pot at spot 4 0 9 flower
   day: second
   if: fact pot
   > A flowerpot, and under the tulips, a brown card. Half the ink has run.

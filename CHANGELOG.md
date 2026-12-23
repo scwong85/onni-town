@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-23 — Story mode framework (M40, first part; not visible yet)
+
+- **The tools for story mode, not the story.** Nothing changes for players: there is no button. `?story=demo` opens a three-day placeholder about a lost bun recipe, for one courier (a link with a room says so).
+- **Writing:** stories are text files in `story/`, turned into JSON by `tools/story.py` (`--check` in the tests). How to: `docs/story-writing.md`.
+- **What it can do:** scenes with branching replies, facts, trust and sides in words, letters to deliver, return, open or hold (a held one keeps its place in the bag), days of several kinds (never two alike in a row, a clock only on rounds and storms), a skill tree for Ronja that switches on Stamps the game already has, a story page, and a camera that moves in a little when two people talk (not with reduced motion).
+- **The checker** (`tests/story-check.test.ts`) finds scenes nobody reaches, facts nobody sets and dead ends, and plays every combination of the big choices; a bot plays many seeds to an ending.
+- **Not built yet:** the *follow* day, skill trees for the other couriers, story mode online, the story itself.
+- Save 28: a `story` slot for each story, apart from rounds, coins and Stamps. No protocol change.
+
 ## 2026-12-23 — Moves, slice 2: Leapfrog, Roll on, Stay up
 
 - **Wilma's Leapfrog:** when she jumps at a run, a pet runs ahead to where she comes down; Jump again bounces her off its back. A corgi sends her 3.9 m up and a goat 4.7 m (a jump is 1.6 m), at 9.5 m/s. Not with heavy or fragile mail. Each pet's `bounce` is in `pets.json`.
