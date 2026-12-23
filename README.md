@@ -12,7 +12,7 @@ python3 tools/gen_help.py  # refresh the generated tables in docs/HELP.md after 
 npm run build      # production build into dist/ (set VITE_BASE=/onni-town/ for Pages)
 ```
 
-Deploys to GitHub Pages from `main` via `.github/workflows/deploy.yml` (repo Settings → Pages → Source: GitHub Actions).
+Publishing to GitHub Pages on merge is off for now. A manual run of `.github/workflows/deploy.yml` on `main` still publishes there; uncomment its `push` lines to publish on every merge again (repo Settings → Pages → Source: GitHub Actions).
 
 ## Controls
 
@@ -54,4 +54,4 @@ A *round* is five days ending in a Festival. You pick a courier (Ronja, Kai, Wil
 
 ## Balance and tests
 
-`npm test` (Vitest, headless sim with bots), `npm run test:e2e` (Playwright), `npm run balance` (bot-played rounds per courier and level, output in `docs/balance/`). CI runs typecheck, unit tests and e2e on every pull request and deploys `main` to GitHub Pages. A change that touches only Markdown files skips CI and the deploy entirely (`paths-ignore: ['**/*.md']` in `.github/workflows/deploy.yml`).
+`npm test` (Vitest, headless sim with bots), `npm run test:e2e` (Playwright), `npm run balance` (bot-played rounds per courier and level, output in `docs/balance/`). CI runs typecheck, unit tests and e2e on every pull request. A change that touches only Markdown files skips CI entirely (`paths-ignore: ['**/*.md']` in `.github/workflows/deploy.yml`).
