@@ -2,7 +2,7 @@ import { isFineLine } from '../sim/lines';
 import { TICK_DT } from '../sim/constants';
 import { chainReady, lostAt, taskDef } from '../sim/tasks';
 import { ROLL, STAY } from '../sim/players';
-import { chainLink } from '../sim/world';
+import { chainLink, TALK_PAUSE } from '../sim/world';
 import { stampWords } from './words';
 import { gapNote, ownedNote, stackTag } from './stacking';
 import { sealSvg, stampSvg, styleNote, styleTag, subclassTerms } from './stampart';
@@ -180,6 +180,9 @@ export class Hud {
   private lastPosAt = 0;
   private lastPosTick = 0;
   private movedAt = 0;
+  /** Is the courier in a conversation, and the tick the last one was over. */
+  private inScene = false;
+  private sceneOver = -Infinity;
   private lastTotal = -1;
   private purseAwake = 0;
   private cache = new Map<string, string>();
@@ -420,7 +423,7 @@ export class Hud {
     }
     else if (e.type === 'returned' && e.playerId === localId) this.whisper(`↩ ${name(e.parcelUid)} back to ${getNpcDef(e.to).name}`);
     else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : e.at === 'island' ? '⛴️ Back on the Island, by the ferry stop.' : e.at === 'skerries' ? '⛴️ The Skerries. <span class="muted">Mind the spray.</span>' : e.at === 'fell' ? '🚡 Down in the lower street, by the lift.' : e.at === 'fell_high' ? '🚡 The high tea garden. <span class="muted">Mind the cold: hot mail cools fast.</span>' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
-    else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it.`);
+    else if (e.type === 'escape') this.whisper(`The <b>${name(e.parcelUid)}</b> wriggled free!`, 2400);
     else if (e.type === 'shielded' && e.playerId === localId) this.whisper('Butterfingers Insurance: no harm done');
     else if (e.type === 'petSend' && e.playerId === localId) {
       const pet = state.pets?.find((x) => x.owner === localId && (x.slot ?? 0) === e.slot);
@@ -519,6 +522,10 @@ export class Hud {
       this.lastPosAt = nowQ;
       this.lastPosTick = state.tick;
     }
+    // Right after a conversation the game takes no Talk for a moment (TALK_PAUSE), so none is offered until it does.
+    if (this.inScene && !p?.scene) this.sceneOver = state.tick;
+    if (this.sceneOver > state.tick) this.sceneOver = -Infinity; // a new day
+    this.inScene = Boolean(p?.scene);
     const moving = playing && nowQ - this.movedAt < 700;
     document.body.classList.toggle('hud-quiet', moving);
     // M32: a day that starts away from the Harbour says where, and what the air is like there.
@@ -718,7 +725,7 @@ export class Hud {
       };
       const room = keeperRoom(state, localId, perks.satchel, perks.petCarry, perks.heavyHerd > 0);
       const act = findInteraction(state.parcels, level, p, state.players, {
-        reach: perks.catchReach, npcPos: now.posOf, talkable: now.talkable, petOwner: room.petOwner, petRoom: room.petRoom, petDuo: room.petDuo,
+        reach: perks.catchReach, npcPos: now.posOf, talkable: state.tick - this.sceneOver > TALK_PAUSE * TICK_RATE ? now.talkable : [], petOwner: room.petOwner, petRoom: room.petRoom, petDuo: room.petDuo,
         bagRoom: room.bagRoom, shops: openShops(state.plan), stops: openStops(state.plan, level), bagMedium: perks.envelope > 0, deliverReach: perks.reach,
         ...courierOptsFor(perks, state, localId, p.mode === 'grounded' || p.mode === 'sledding'),
       });

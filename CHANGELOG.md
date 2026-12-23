@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-24 — Fix: Talk is offered only when it works
+
+- For three quarters of a second after a conversation the game takes no Talk (so a tap on the last line can't start another), but the prompt already said *Talk to Saga*, and the press was lost. The prompt now waits too.
+- *Wriggled free!* floats up over the courier instead of filling a second box beside *Catch!*.
+
 ## 2026-12-23 — A story has its own animal
 
 - The animals the player has met stay in the town. A story brings its own, one at a time: from the first day (`animal: corgi`) or where it joins (`! animal corgi`). It walks with you at once and is there again the next morning.
