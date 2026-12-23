@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — Small fixes: animals, golden hour, zoom
+
+- **Animals say how to win them over:** within 10 m of one you have not met, its line shows in the prompt ("Jump beside it three times").
+- **The clock says *Golden hour* when it starts:** in a round that is the last sixth of the day, not the last fifth; twice as long on Lantern night, and from midday with Night Owl.
+- **Zooming no longer sends a pet:** on a controller LB is Send, and LB with the right stick zooms. A press with the stick is now only a zoom. A tap of Send counts as you let go, a hold after 0.2 s.
+
 ## 2026-12-23 — Fix: closing the Dispatch board put mail down in front of you (play test)
 
 - **The cause:** B closes a panel and is also Drop. Still held a moment after the panel shut, it counted as a new Drop: what you held, or the next parcel from your satchel or a pet (even one far off on its errand), landed at your feet. It happened with the Dispatch board, the map, the settings and every other panel closed with B.

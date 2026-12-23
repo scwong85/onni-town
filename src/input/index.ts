@@ -7,6 +7,9 @@ import type { TouchControls } from './touch';
 export type Device = 'keyboard' | 'gamepad' | 'touch';
 
 /** Keyboard/mouse + Gamepad API -> InputFrame. Call poll() every render frame, sample() once per sim tick. */
+/** The controller button that zooms with the right stick (LB), and how long (ms) Send on it waits for the stick. */
+const ZOOM_BUTTON = 4, SEND_WAIT = 200;
+
 export class InputManager {
   lastDevice: Device = 'keyboard';
   private keys = new Set<string>();
@@ -25,6 +28,9 @@ export class InputManager {
   /** What the controller held at the last poll, and the presses that belong to a menu: made while it had the controller, until let go. */
   private padHeld = 0;
   private menuPress = 0;
+  /** When the Send button went down (ms; -1: up), and whether the right stick has made that press a zoom. */
+  private sendAt = -1;
+  private sendZoom = false;
   /** Set each frame by the menu navigation: a panel has the controller. */
   padCaptured = false;
   /** A Stamp offer is open: the D-pad picks then, and eats no Snack. */
@@ -95,7 +101,7 @@ export class InputManager {
     }
     const pads = navigator.getGamepads?.() ?? [];
     const pad = Array.from(pads).find((p) => p && p.connected);
-    if (!pad) { this.padMove = { x: 0, y: 0 }; this.padLook = { x: 0, y: 0 }; this.padButtons = this.padHeld = this.menuPress = 0; return; }
+    if (!pad) { this.padMove = { x: 0, y: 0 }; this.padLook = { x: 0, y: 0 }; this.padButtons = this.padHeld = this.menuPress = 0; this.sendAt = -1; return; }
     const s = readPad(pad);
     // Snacks on the controller (default: D-pad ◀ ▶, which a Stamp offer takes first; rebind in Settings → Controls). A press, not a hold.
     const km = keymap().pad;
@@ -109,11 +115,29 @@ export class InputManager {
     if (blocked) this.menuPress |= s.buttons & ~this.padHeld;
     this.menuPress &= s.buttons;
     this.padHeld = s.buttons;
-    this.padButtons = blocked ? 0 : s.buttons & ~this.menuPress;
+    this.padButtons = blocked ? 0 : this.sendOrZoom(s.buttons & ~this.menuPress, s.look.x !== 0 || s.look.y !== 0);
+    if (blocked) this.sendAt = -1;
     this.padLook = blocked || this.padZooming ? { x: 0, y: 0 } : s.look;
     if (s.buttons !== 0 || s.moveX !== 0 || s.moveY !== 0 || Math.abs(s.rightX) > 0.5) this.lastDevice = 'gamepad';
     if (blocked || this.padZooming || this.freeLook) this.stepper.step(0);
     else this.yawSteps += this.stepper.step(s.rightX);
+  }
+
+  /**
+   * LB is Send, and with the right stick it zooms (ui/padnav.ts). So Send waits to see which it is: a tap counts as the
+   * button comes up, a hold after `SEND_WAIT` ms, and a press during which the stick moves is a zoom and sends nothing.
+   */
+  private sendOrZoom(buttons: number, stick: boolean): number {
+    if (keymap().pad.send !== ZOOM_BUTTON) return buttons;
+    const now = performance.now(), waiting = this.sendAt >= 0 && now - this.sendAt < SEND_WAIT;
+    if (!(buttons & Button.SEND)) {
+      if (waiting && !this.sendZoom) this.uiTapped |= Button.SEND;
+      this.sendAt = -1;
+      return buttons;
+    }
+    if (this.sendAt < 0) { this.sendAt = now; this.sendZoom = stick; return buttons & ~Button.SEND; }
+    if (waiting && stick) this.sendZoom = true;
+    return waiting || this.sendZoom ? buttons & ~Button.SEND : buttons;
   }
 
   /** Camera yaw steps accumulated since the last call (Q/E and right stick). */

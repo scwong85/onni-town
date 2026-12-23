@@ -3,7 +3,7 @@
  * B closes a panel and is also Drop: still held a frame after the panel shut, it reached the sim as a fresh Drop. A
  * press made in a panel belongs to that panel until it is let go.
  */
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { InputManager } from '../src/input';
 import { planDay } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
@@ -20,11 +20,11 @@ const B = 1, A = 0, LT = 6;
 
 /** One panel, the real menu navigation and the real input manager, polled in the order main.ts does each frame. */
 function rig() {
-  let pressed: number[] = [];
-  vi.stubGlobal('navigator', { getGamepads: () => [{ connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: pressed.includes(i), value: pressed.includes(i) ? 1 : 0 })) }] });
+  let pressed: number[] = [], stick = 0;
+  vi.stubGlobal('navigator', { getGamepads: () => [{ connected: true, axes: [0, 0, 0, stick], buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: pressed.includes(i), value: pressed.includes(i) ? 1 : 0 })) }] });
   const panel = { open: false, onClose: () => {} };
   const el = { id: 'map', offsetParent: {}, querySelectorAll: () => [], querySelector: () => null } as unknown as HTMLElement;
-  const nav = new PadNav([{ root: () => (panel.open ? el : null), close: () => { panel.open = false; panel.onClose(); } }], {} as PadShortcuts);
+  const nav = new PadNav([{ root: () => (panel.open ? el : null), close: () => { panel.open = false; panel.onClose(); } }], { zoom: () => {} } as unknown as PadShortcuts);
   const target = new EventTarget();
   const input = new InputManager(target as unknown as Window);
   let now = 0;
@@ -36,7 +36,9 @@ function rig() {
     input.poll();
     return input.sample(0, 0);
   };
-  return { panel, target, frame };
+  const time = vi.spyOn(performance, 'now').mockImplementation(() => now);
+  onTestFinished(() => time.mockRestore());
+  return { panel, target, frame, tilt: (y: number) => { stick = y; } };
 }
 
 async function dispatcher(): Promise<World> {
@@ -125,5 +127,33 @@ describe('Drop with empty hands', () => {
     drop();
     expect(b!.pet).toBe(true);
     expect(far!.errand).toBe(b!.uid);
+  });
+});
+
+describe('LB is Send, and with the right stick it zooms', () => {
+  const LB = 4, sent = (f: { buttons: number }) => (f.buttons & Button.SEND) !== 0;
+  it('a zoom sends nothing, whichever goes first, even held on after the stick is let go', () => {
+    const { frame, tilt } = rig();
+    const seen = [frame(LB)]; // LB, then the stick
+    tilt(1); for (let i = 0; i < 40; i++) seen.push(frame(LB));
+    tilt(0); for (let i = 0; i < 40; i++) seen.push(frame(LB));
+    seen.push(frame(), frame());
+    tilt(1); seen.push(frame(), frame(LB), frame(LB)); // the stick, then LB
+    tilt(0); seen.push(frame(), frame());
+    expect(seen.some(sent)).toBe(false);
+  });
+  it('a tap is one press of Send as it comes up; a hold is Send held', () => {
+    const { frame } = rig();
+    const tap = [frame(LB), frame(LB), frame(), frame(), frame()].map(sent);
+    expect(tap).toEqual([false, false, true, false, false]);
+    const hold = Array.from({ length: 40 }, () => sent(frame(LB)));
+    expect(hold.indexOf(true)).toBeLessThanOrEqual(13); // 0.2 s at 60 fps
+    expect(hold.slice(13).every(Boolean)).toBe(true);
+    expect(sent(frame())).toBe(false);
+  });
+  it('LB let go into a menu sends nothing', () => {
+    const { frame, panel } = rig();
+    const seen = [frame(LB)]; panel.open = true; seen.push(frame(LB), frame()); panel.open = false; seen.push(frame(), frame());
+    expect(seen.some(sent)).toBe(false);
   });
 });

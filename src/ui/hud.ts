@@ -11,6 +11,7 @@ import { pageTurn } from './audio';
 import { COIN, icon } from './icons';
 import type { Device } from '../input';
 import { getNpcDef, getPetDef, reactionLines, shopDefs } from '../sim/content';
+import { animalDef } from '../sim/animals';
 import { dayFraction, isGoldenHour } from '../sim/day';
 import { districtAt, level } from '../sim/level';
 import { DistrictWatch, districtTitle, mailDistricts } from './places';
@@ -56,7 +57,7 @@ export const eatSnack = (pocket: number): void => { window.dispatchEvent(new Cus
 /** M23b: seconds as m:ss (an Express countdown). */
 const clock = (secs: number): string => { const s = Math.max(0, Math.ceil(secs)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 /** The part of the day, in words, for the clock's label. */
-export const dayPart = (f: number): string => (f >= 1 ? 'Night' : isGoldenHour(f) ? 'Golden hour' : f < 0.25 ? 'Morning' : f < 0.5 ? 'Midday' : 'Afternoon');
+export const dayPart = (f: number, golden?: number): string => (f >= 1 ? 'Night' : isGoldenHour(f, golden) ? 'Golden hour' : f < 0.25 ? 'Morning' : f < 0.5 ? 'Midday' : 'Afternoon');
 const dueWords = (left: number): string => (left < 0 ? 'now (late)' : left < 0.05 ? 'very soon' : left < 0.15 ? 'soon' : 'later today');
 
 const div = (id: string, cls = 'ui'): HTMLDivElement => {
@@ -98,6 +99,9 @@ const noRoomNote = (id: string, p: { free?: { owned: readonly string[]; equipped
 };
 
 /** DOM HUD: sun-arc clock (no countdown numbers), prompts, delivery dialogue, golden-hour banner. */
+/** How near an animal tells you how to win it over (m): the otter's and the goat's rounds fit in it. */
+const WILD_NEAR = 10;
+
 export class Hud {
   /** M28: says what a gathered material is for tonight ('' for nothing in particular); set by the game. */
   gatherNote: ((kind: string) => string) | null = null;
@@ -488,8 +492,11 @@ export class Hud {
     const dot = this.clock.querySelector('#sun-dot') as HTMLElement;
     dot.style.left = `${(Math.min(1, f) * 100).toFixed(1)}%`;
     (this.clock.querySelector('.ck-fill') as HTMLElement).style.width = `${(Math.min(1, f) * 100).toFixed(1)}%`;
-    const late = isGoldenHour(f) || f >= 1;
-    this.set(this.clock.querySelector('#ck-name') as HTMLElement, 'ckn', dayPart(f));
+    // Golden hour is as long as the day says (a round's last sixth, twice that on Lantern night; Night Owl: from midday).
+    const me = state.players.find((q) => q.id === localId), long = state.plan?.goldenFraction;
+    const golden = me && perksOf(state.shared, me).nightOwl ? Math.max(0.5, long ?? 0) : long;
+    const late = isGoldenHour(f, golden) || f >= 1;
+    this.set(this.clock.querySelector('#ck-name') as HTMLElement, 'ckn', dayPart(f, golden));
     this.set(this.clock.querySelector('#ck-left') as HTMLElement, 'ckl', f >= 1 ? 'day over' : `${Math.max(1, Math.ceil((1 - f) * state.day.dayLength / 60))} min left`);
     this.clock.classList.toggle('late', late);
     this.clock.classList.toggle('last', f > 0.9 && f < 1);
@@ -869,6 +876,13 @@ export class Hud {
         const line = `<span class="muted"><b class="own">Herd: ${FORMATIONS[now]}</b> · ${glyph(device, 'herd')} ${next} · hold: next lead</span>`;
         html = html ? `${html}<br>${line}` : line;
       }
+    }
+    // M38: beside an animal you have not won over yet, how to.
+    const wild = playing && p && !p.scene ? state.wild?.find((w) => Math.hypot(w.pos.x - p.pos.x, w.pos.z - p.pos.z) <= WILD_NEAR) : undefined;
+    if (wild) {
+      const line = `🐾 <b>${getPetDef(wild.kind).name}</b> <span class="muted">${animalDef(wild.kind)!.how}</span>`;
+      html = html ? `${html}<br>${line}` : line;
+      if (key.startsWith('|')) key = `wild${key}${wild.kind}`; // to be read on the move
     }
     this.set(this.prompt, 'prompt', html);
     this.promptNow = key;
