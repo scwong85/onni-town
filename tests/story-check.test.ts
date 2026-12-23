@@ -33,6 +33,11 @@ describe('the checker finds', () => {
     c.scenes[0]!.if = { k: 'fact', id: 'ghost' };
     expect(checkText(c).join()).toMatch(/2-scenes\.txt:\d+: asks for the fact ghost/);
   });
+  it('an animal that never comes along', () => {
+    const c = copy();
+    c.scenes[0]!.if = { k: 'animal', id: 'goat' };
+    expect(checkText(c).join()).toMatch(/asks for the animal goat/);
+  });
   it('a question that may have no reply, or more than three', () => {
     const c = copy(), body = c.scenes.find((s) => s.id === 'saga_note')!.body, ask = body.find((n) => n.ask)!.ask!;
     ask.forEach((r) => { r.if = { k: 'trust', id: 'saga_florist', min: 1 }; });

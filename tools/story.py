@@ -114,7 +114,7 @@ class Story:
 
     def head(self, line, body):
         t, at = line.text, line.at
-        if m := re.fullmatch(r"(story|courier|town):\s*(.+)", t):
+        if m := re.fullmatch(r"(story|courier|animal|town):\s*(.+)", t):
             key, value = m.groups()
             if key == "story":
                 if self.out["title"]:
@@ -122,6 +122,8 @@ class Story:
                 self.out["title"] = value
             elif key == "courier":
                 self.out["courier"] = self.one_of(at, "courier", value, self.known["couriers"])
+            elif key == "animal":
+                self.out["animal"] = self.one_of(at, "kind of animal", value, self.known["animals"])
             else:
                 self.out["town"] = [self.one_of(at, "place that can be restored", x.strip(), self.known["restored"]) for x in value.split(",")]
         elif m := re.fullmatch(rf"cast\s+({ID})\s*=\s*({ID})", t):
@@ -151,7 +153,7 @@ class Story:
             self.name(at, "scene", m[1])
         else:
             word = t.split()[0].rstrip(":")
-            hint = {"story": "`story: Title`", "courier": "`courier: ronja`", "town": "`town: lighthouse`", "cast": "`cast aino = aino_baker`", "fact": "`fact id: What you know.`",
+            hint = {"story": "`story: Title`", "courier": "`courier: ronja`", "animal": "`animal: corgi`", "town": "`town: lighthouse`", "cast": "`cast aino = aino_baker`", "fact": "`fact id: What you know.`",
                     "flag": "`flag id`", "side": "`side id: Name`", "clock": "`clock id 4: Name`", "day": "`day id quiet: Title`", "letter": "`letter id: Name`", "ending": "`ending id: Title`",
                     "scene": "`scene id with aino`, `scene id at dawn`, `scene id at dusk` or `scene id at spot x y z shell`"}.get(word)
             raise Mistake(at, f"write it like this: {hint}" if hint else f"I don't know what `{t[:40]}` is" + (" (should it be indented?)" if re.match(rf"({ID}:|[>*!=\[]|->)", t) else ""))
@@ -221,6 +223,8 @@ class Story:
             return {"k": "point", "by": int(m[1] or 1)}
         if m := re.fullmatch(rf"teach\s+({ID})", t):
             return {"k": "teach", "id": self.skill(at, m[1])}
+        if m := re.fullmatch(rf"animal\s+({ID})", t):
+            return {"k": "animal", "id": "" if m[1] == "none" else self.one_of(at, "kind of animal", m[1], self.known["animals"])}
         if t == "end day":
             return {"k": "endDay"}
         if t == "end story":

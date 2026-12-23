@@ -314,6 +314,20 @@
       {
        "who": "old_bram",
        "text": "No buns? I was married to a baker once. It passes."
+      },
+      {
+       "who": "",
+       "text": "A corgi comes out from under his bench and sits down on your foot."
+      },
+      {
+       "who": "old_bram",
+       "text": "He isn't mine. He just goes where the buns are."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "corgi"
+       }
       }
      ],
      "next": -1
@@ -324,7 +338,7 @@
    "id": "evening",
    "npc": "",
    "at": "dusk",
-   "src": "demo/2-scenes.txt:49",
+   "src": "demo/2-scenes.txt:52",
    "days": [
     "first"
    ],
@@ -353,7 +367,7 @@
    "id": "bram_book",
    "npc": "old_bram",
    "at": "talk",
-   "src": "demo/2-scenes.txt:56",
+   "src": "demo/2-scenes.txt:59",
    "days": [
     "second"
    ],
@@ -421,7 +435,7 @@
    "id": "saga_pot",
    "npc": "saga_florist",
    "at": "talk",
-   "src": "demo/2-scenes.txt:67",
+   "src": "demo/2-scenes.txt:70",
    "days": [
     "second"
    ],
@@ -500,7 +514,7 @@
    "id": "saga_shy",
    "npc": "saga_florist",
    "at": "talk",
-   "src": "demo/2-scenes.txt:78",
+   "src": "demo/2-scenes.txt:81",
    "days": [
     "second"
    ],
@@ -540,7 +554,7 @@
    "id": "the_pot",
    "npc": "",
    "at": "spot",
-   "src": "demo/2-scenes.txt:84",
+   "src": "demo/2-scenes.txt:87",
    "spot": [
     4,
     0,
@@ -586,7 +600,7 @@
    "id": "aino_waiting",
    "npc": "aino_baker",
    "at": "talk",
-   "src": "demo/2-scenes.txt:92",
+   "src": "demo/2-scenes.txt:95",
    "days": [
     "second"
    ],
@@ -607,7 +621,7 @@
    "id": "baking",
    "npc": "aino_baker",
    "at": "talk",
-   "src": "demo/2-scenes.txt:99",
+   "src": "demo/2-scenes.txt:102",
    "days": [
     "third"
    ],
@@ -709,7 +723,7 @@
    "id": "saga_last",
    "npc": "saga_florist",
    "at": "talk",
-   "src": "demo/2-scenes.txt:110",
+   "src": "demo/2-scenes.txt:113",
    "days": [
     "third"
    ],

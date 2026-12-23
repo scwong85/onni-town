@@ -163,7 +163,7 @@ async function boot() {
   const playerName = (params.get('name') || save.name || 'Courier').slice(0, 20);
   if (params.get('name')) save = { ...save, name: playerName };
   const profileOf = (s: PlayerSave): Profile => (story
-    ? { rank: MAX_RANK, rankTest: false, look: lookOf(s, story.round().courier), unlocks: [], gear: [], pets: petsOf(s).slice(0, 1), questsDone: [], round: story.round() }
+    ? { rank: MAX_RANK, rankTest: false, look: lookOf(s, story.round().courier), unlocks: [], gear: [], pets: story.pets(), questsDone: [], round: story.round() }
     : fixed
     ? { rank: MAX_RANK, rankTest: false, look: lookOf(s) }
     : roundMode
@@ -827,7 +827,7 @@ async function boot() {
     const [{ openStory }, text] = await Promise.all([import('./ui/story'), storyFile!()]);
     const content = text.default as StoryContent;
     story = openStory({
-      content, host, hud, saved: save.story[content.id], pets: petsOf(save),
+      content, host, hud, saved: save.story[content.id],
       keep: (s) => persist({ ...save, story: { ...save.story, [content.id]: s } }),
       begin: async (plan, length) => { unlockAudio(); await host!.nextDay(plan, params.get('day') ? dayLength : length); resetDay(); },
       toTitle: () => { location.href = menuUrl(); },

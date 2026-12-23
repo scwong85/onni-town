@@ -234,3 +234,37 @@ describe('skills', () => {
     expect((await perks('big_bag', 'folding', 'long_post', 'route')).route).toBeTruthy();
   });
 });
+
+describe('a story has its own animal', () => {
+  const kinds = (w: World) => w.state.pets.filter((q) => q.owner === 0).map((q) => q.kind);
+  it('the courier walks alone until one joins; it is there at once, and again the next morning', async () => {
+    const s = newStory(demo, 3), { w, play } = await start(demo, s);
+    wait(w, 2);
+    read(w, play);
+    expect(kinds(w)).toEqual([]);
+    goTo(w, 'old_bram');
+    read(w, play);
+    wait(w, 2);
+    expect(kinds(w)).toEqual(['corgi']);
+    goTo(w, 'aino_baker');
+    while (!play.run.talk!.replies) press(w, Button.INTERACT);
+    expect(play.run.talk!.replies).toHaveLength(3); // the corgi could sniff it out
+    expect(planStoryDay(demo, nextMorning(demo, play.run)).pets).toEqual([{ owner: 0, kind: 'corgi' }]);
+  });
+  it('one from the first day, another in its place, and none again; one with mail on its back brings that first', async () => {
+    const c = { ...copy(), animal: 'cat' }, { w, play } = await start(c, newStory(c, 3));
+    wait(w, 2);
+    expect(kinds(w)).toEqual(['cat']);
+    read(w, play);
+    play.run.state.animal = 'fox';
+    wait(w, 2);
+    expect(kinds(w)).toEqual(['fox']);
+    w.state.parcels.push({ uid: 99, defId: 'letter', delivered: false, holder: null, holder2: null, pet: true, petOf: 0, petSlot: 0, pos: { x: 0, y: 0, z: 0 } } as unknown as World['state']['parcels'][number]);
+    delete play.run.state.animal;
+    play.step(w, w.state.players[0]!, { next: false, drop: false, picked: -1, callIt: false });
+    expect(kinds(w)).toEqual(['fox']);
+    w.state.parcels.pop();
+    wait(w, 2);
+    expect(kinds(w)).toEqual([]);
+  });
+});

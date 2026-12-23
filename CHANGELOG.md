@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — A story has its own animal
+
+- The animals the player has met stay in the town. A story brings its own, one at a time: from the first day (`animal: corgi`) or where it joins (`! animal corgi`). It walks with you at once and is there again the next morning.
+- In the demo a corgi joins at Old Bram's bench. The checker finds a story that asks for an animal that never comes.
+- The story screens are checked with a controller.
+
 ## 2026-12-23 — Story mode framework (M40, first part; not visible yet)
 
 - **The tools for story mode, not the story.** Nothing changes for players: there is no button. `?story=demo` opens a three-day placeholder about a lost bun recipe, for one courier (a link with a room says so).

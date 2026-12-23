@@ -1,6 +1,6 @@
 import skillData from '../data/storyskills.json';
 import { taskDefs, type TaskKind } from './tasks';
-import { getNpcDef } from './content';
+import { getNpcDef, type PetKind } from './content';
 import { planDay, type DayPlan, type Weather } from './dayplan';
 import { pickTalk, type StoryTalk, type StoryTalks } from './dialogue';
 import { districtStart, level as baseLevel } from './level';
@@ -33,6 +33,8 @@ export type Effect =
   | { k: 'letter' | 'decide'; id: string }
   | { k: 'big'; id: string; is: string }
   | { k: 'point'; by: number } | { k: 'teach'; id: string }
+  /** This animal comes along from now on, in the place of any other ('': none does). */
+  | { k: 'animal'; id: string }
   | { k: 'endDay' } | { k: 'endStory' };
 
 export interface Line { who: string; text: string }
@@ -82,6 +84,8 @@ export interface StoryDay {
 export interface Ending { id: string; title: string; text: string[]; if?: Cond; src: string }
 export interface StoryContent {
   id: string; title: string; courier: string;
+  /** The animal along from the first day. A story has its own: the ones the player has met in the town stay there. */
+  animal?: string;
   /** Places already restored in this story's town. */
   town?: string[];
   /** What can be known; hidden ones (no text) are never shown. */
@@ -121,8 +125,6 @@ export const STORY_DAY = { clock: 300, calm: 3600 } as const;
 /** What the conditions can ask about besides the story itself. */
 export interface StoryEnv {
   weather: string; fraction: number;
-  /** Kinds of animal beside the courier today. */
-  animals: readonly string[];
 }
 export interface Talking {
   /** `scene:<id>`, `letter:<id>:<choice>`, or `ask:<id>` for the choice itself. */
@@ -151,10 +153,17 @@ export interface StoryRun {
 
 export const newStory = (c: StoryContent, seed: number): StoryState => ({
   story: c.id, seed, n: 1, day: c.days[0]!.id, past: [], facts: {}, trust: {}, sides: {}, clocks: {}, letters: {}, seen: {}, choices: {}, tasks: {},
-  points: 0, taught: [], skills: [],
+  points: 0, taught: [], skills: [], ...(c.animal ? { animal: c.animal } : {}),
 });
 export const newRun = (state: StoryState): StoryRun => ({ state: structuredCloneOf(state), talk: null, queue: [], asked: [], dawned: false, dayOver: false, storyOver: false });
 const structuredCloneOf = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+
+/** Every animal a story can bring along. */
+export const animalsOf = (c: StoryContent): string[] => {
+  const bodies = [...c.scenes.map((x) => x.body), ...c.letters.flatMap((l) => Object.values(l.on))];
+  const brought = bodies.flat().flatMap((n) => n.steps.flatMap((x) => ('do' in x && x.do.k === 'animal' && x.do.id ? [x.do.id] : [])));
+  return [...new Set([...(c.animal ? [c.animal] : []), ...brought])];
+};
 
 /** A saved slot made to fit the story as it is written now (a scene or a day may have gone). Null: it can't be continued. */
 export function fitSlot(c: StoryContent, s: StoryState): StoryState | null {
@@ -172,6 +181,7 @@ export function fitSlot(c: StoryContent, s: StoryState): StoryState | null {
     more = false;
     for (const id of s.skills) if (!out.skills.includes(id) && skillBlock(tree, out, id) === null) { out.skills.push(id); more = true; }
   }
+  if (out.animal && !animalsOf(c).includes(out.animal)) { if (c.animal) out.animal = c.animal; else delete out.animal; }
   return out;
 }
 
@@ -184,7 +194,7 @@ export function holds(c: Cond | undefined, s: StoryState, env: StoryEnv): boolea
     case 'fact': return c.id in s.facts;
     case 'seen': return c.id in s.seen;
     case 'skill': return s.skills.includes(c.id);
-    case 'animal': return env.animals.includes(c.id);
+    case 'animal': return s.animal === c.id;
     case 'trust': case 'side': case 'clock': {
       const n = (c.k === 'trust' ? s.trust : c.k === 'side' ? s.sides : s.clocks)[c.id] ?? 0;
       return n >= (c.min ?? -Infinity) && n <= (c.max ?? Infinity);
@@ -215,6 +225,7 @@ function apply(c: StoryContent, run: StoryRun, e: Effect, from: string): void {
     case 'big': s.choices[e.id] = e.is; break;
     case 'point': s.points += e.by; break;
     case 'teach': if (!s.taught.includes(e.id)) s.taught.push(e.id); break;
+    case 'animal': if (e.id) s.animal = e.id; else delete s.animal; break;
     case 'endDay': run.dayOver = true; break;
     case 'endStory': run.dayOver = run.storyOver = true; break;
   }
@@ -398,7 +409,7 @@ export function closing(c: StoryContent, run: StoryRun, env: StoryEnv): boolean 
   return !run.talk && closing(c, run, env);
 }
 
-const CALM: StoryEnv = { weather: 'clear', fraction: 0, animals: [] };
+const CALM: StoryEnv = { weather: 'clear', fraction: 0 };
 
 /** The day after this one, or the ending: what is saved overnight. No two days in a row are of one kind. */
 export function nextMorning(c: StoryContent, run: StoryRun): StoryState {
@@ -411,13 +422,13 @@ export function nextMorning(c: StoryContent, run: StoryRun): StoryState {
 }
 
 /** The town for a story day: an ordinary planned day, with the clock, the mail and the townsfolk the kind of day asks for. */
-export function planStoryDay(c: StoryContent, s: StoryState, pets: readonly DayPlan['pets'][number][] = []): DayPlan {
+export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
   const day = dayOf(c, s), shape = SHAPES[day.shape];
   const task = shape.task ? day.task ?? taskDefs.find((t) => t.kind === shape.task && t.challenge)!.id : undefined;
   const needs = castOf(c).map((id) => getNpcDef(id)).flatMap((n) => [...(n.requires ? [n.requires] : []), ...(n.visitor ? [`visitor:${n.id}`] : [])]);
   const plan = planDay({
     seed: hashSeed(s.seed, 0x5709, s.n), players: 1, dayNumber: Math.min(5, s.n), weather: day.weather ?? 'clear', event: 'none', teamRank: MAX_RANK,
-    restored: [...new Set([...(c.town ?? []), ...needs])], pets, ...(task ? { task } : {}),
+    restored: [...new Set([...(c.town ?? []), ...needs])], pets: s.animal ? [{ owner: 0, kind: s.animal as PetKind }] : [], ...(task ? { task } : {}),
   });
   const keeper = taskDefs.find((t) => t.id === task)?.keeper;
   const schedule = { ...plan.schedule };

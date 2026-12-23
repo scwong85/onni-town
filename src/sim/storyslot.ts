@@ -38,6 +38,8 @@ export interface StoryState {
   points: number;
   taught: string[];
   skills: string[];
+  /** The animal that comes along, if any. */
+  animal?: string;
   /** The ending reached, once there is one. */
   ended?: string;
 }
@@ -69,6 +71,7 @@ export function readSlot(x: unknown): StoryState | null {
     choices: only(x.choices, (v) => (typeof v === 'string' ? v : undefined)),
     tasks: only(x.tasks, (v) => (v === 'passed' || v === 'failed' ? v : undefined)),
     points: whole(x.points) ? Math.max(0, x.points) : 0, taught: strings(x.taught), skills: strings(x.skills),
+    ...(typeof x.animal === 'string' && x.animal ? { animal: x.animal } : {}),
     ...(typeof x.ended === 'string' ? { ended: x.ended } : {}),
   };
 }

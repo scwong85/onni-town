@@ -1,6 +1,6 @@
 import { mulberry32 } from './rng';
 import {
-  advance, askedLetter, askLetter, bodyOf, canCallIt, castOf, choose, closing, dayOf, holds, learnSkill, letterById, letterChoices, letterDue, newRun, newStory,
+  advance, animalsOf, askedLetter, askLetter, bodyOf, canCallIt, castOf, choose, closing, dayOf, holds, learnSkill, letterById, letterChoices, letterDue, newRun, newStory,
   nextMorning, openScene, sceneAt, sceneWith, SHAPES, skillBlock, skillTree,
   type Body, type Cond, type Effect, type LetterChoice, type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
@@ -38,12 +38,12 @@ export function bigChoices(c: StoryContent): Record<string, string[]> {
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v]]));
 }
 
-const CALM: StoryEnv = { weather: 'clear', fraction: 0, animals: [] };
+const CALM: StoryEnv = { weather: 'clear', fraction: 0 };
 const MAX_COMBOS = 20_000;
 
 /** How few and how many of these replies can be on offer at once, over everything their conditions ask about. Null: too much to try. */
 export function replyRange(c: StoryContent, conds: readonly (Cond | undefined)[]): { min: number; max: number } | null {
-  type Set1 = (s: StoryState, e: { animals: string[] }) => void;
+  type Set1 = (s: StoryState) => void;
   const vars = new Map<string, Set1[]>();
   for (const a of conds.flatMap(atoms)) {
     const id = 'id' in a ? a.id : '', key = `${a.k}:${id}`;
@@ -52,7 +52,7 @@ export function replyRange(c: StoryContent, conds: readonly (Cond | undefined)[]
     if (a.k === 'fact') vars.set(key, [none, (s) => { s.facts[id] = { from: '', n: 1 }; }]);
     else if (a.k === 'seen') vars.set(key, [none, (s) => { s.seen[id] = 1; }]);
     else if (a.k === 'skill') vars.set(key, [none, (s) => { s.skills.push(id); }]);
-    else if (a.k === 'animal') vars.set(key, [none, (_, e) => { e.animals.push(id); }]);
+    else if (a.k === 'animal') vars.set('animal:', [none, ...animalsOf(c).map((x): Set1 => (s) => { s.animal = x; })]); // one at a time
     else if (a.k === 'trust') vars.set(key, [-3, -2, -1, 0, 1, 2, 3].map((n) => (s) => { s.trust[id] = n; }));
     else if (a.k === 'side') vars.set(key, [-3, -2, -1, 0, 1, 2, 3].map((n) => (s) => { s.sides[id] = n; }));
     else if (a.k === 'clock') vars.set(key, Array.from({ length: c.clocks[id]!.size + 1 }, (_, n) => (s: StoryState) => { s.clocks[id] = n; }));
@@ -66,10 +66,11 @@ export function replyRange(c: StoryContent, conds: readonly (Cond | undefined)[]
   if (total > MAX_COMBOS) return null;
   let min = Infinity, max = 0;
   for (let i = 0; i < total; i++) {
-    const s = newStory(c, 1), animals: string[] = [];
+    const s = newStory(c, 1);
+    delete s.animal;
     let k = i;
-    for (const v of all) { v[k % v.length]!(s, { animals }); k = Math.floor(k / v.length); }
-    const n = conds.filter((x) => holds(x, s, { ...CALM, animals })).length;
+    for (const v of all) { v[k % v.length]!(s); k = Math.floor(k / v.length); }
+    const n = conds.filter((x) => holds(x, s, CALM)).length;
     min = Math.min(min, n); max = Math.max(max, n);
   }
   return { min, max };
@@ -81,6 +82,7 @@ export function checkText(c: StoryContent): string[] {
   const set = new Set(effects(c).flatMap((e) => (e.k === 'fact' ? [e.id] : [])));
   const used = conditions(c);
   for (const u of used) if (u.c.k === 'fact' && !set.has(u.c.id)) bad.push(`${u.src}: asks for the fact ${u.c.id}, which nothing sets`);
+  for (const u of used) if (u.c.k === 'animal' && !animalsOf(c).includes(u.c.id)) bad.push(`${u.src}: asks for the animal ${u.c.id}, which never comes along`);
   for (const id of Object.keys(c.facts)) if (!set.has(id) && !used.some((u) => u.c.k === 'fact' && u.c.id === id)) bad.push(`${c.id}: the fact ${id} is never set`);
   const given = new Set(effects(c).flatMap((e) => (e.k === 'letter' ? [e.id] : [])));
   for (const l of c.letters) if (!given.has(l.id)) bad.push(`${l.src}: the letter ${l.id} is never given to the courier`);
@@ -130,7 +132,6 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
   const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rng() * xs.length)]!;
   /** One of these, mostly one not met before. */
   const fresh = <T>(xs: readonly T[], met: (x: T) => boolean): T => { const news = xs.filter((x) => !met(x)); return pick(news.length && rng() < 0.7 ? news : xs); };
-  const animals = [...new Set(conditions(c).flatMap((x) => (x.c.k === 'animal' ? [x.c.id] : [])))];
   const tree = skillTree(c.courier), people = castOf(c);
   const problems: string[] = [], days: string[] = [];
   let s = newStory(c, seed);
@@ -170,7 +171,7 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
     const open = tree.filter((x) => skillBlock(tree, s, x.id) === null);
     if (open.length && rng() < 0.7) s = learnSkill(tree, s, pick(open).id);
     const run = newRun(s);
-    const env: StoryEnv = { weather: day.weather ?? 'clear', fraction: 0, animals: animals.length && rng() < 0.6 ? [pick(animals)] : [] };
+    const env: StoryEnv = { weather: day.weather ?? 'clear', fraction: 0 };
     const start = (id: string) => { seen.scenes.add(id); openScene(c, run, env, id); talk(run, env); };
     run.dawned = true;
     const dawn = sceneAt(c, run, env, 'dawn');

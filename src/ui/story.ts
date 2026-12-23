@@ -1,7 +1,7 @@
 import type { HostSession } from '../net/host';
 import type { DayPlan } from '../sim/dayplan';
 import type { PetKind } from '../sim/content';
-import { getNpcDef } from '../sim/content';
+import { getNpcDef, getPetDef } from '../sim/content';
 import { Button } from '../sim/input';
 import { courierTheme } from '../sim/round';
 import {
@@ -30,8 +30,6 @@ export interface StoryOptions {
   /** The story as saved, if one was begun; and saving it. */
   saved: StoryState | undefined;
   keep: (s: StoryState) => void;
-  /** Animals that come along (from the save, read only). */
-  pets: readonly PetKind[];
   /** Start a day of it. */
   begin: (plan: DayPlan, dayLength: number) => Promise<void>;
   toTitle: () => void;
@@ -40,6 +38,8 @@ export interface StoryOptions {
 export interface StoryMode {
   /** What the courier has in this story, the way a round hands over its Stamps. */
   round(): { courier: string; stamps: string[]; skills: string[]; snacks: string[] };
+  /** The animal that comes along in this story. */
+  pets(): string[];
   /** A card or the page is open: the day waits. */
   readonly open: boolean;
   togglePage(): void;
@@ -69,7 +69,7 @@ export function openStory(o: StoryOptions): StoryMode {
   let play: StoryPlay | null = null;
   let card: HTMLElement | null = null;
   let page: HTMLElement | null = null;
-  let told = { facts: 0, letters: 0, canEnd: false };
+  let told: { facts: number; letters: number; canEnd: boolean; animal?: string } = { facts: 0, letters: 0, canEnd: false };
 
   const name = (id: string) => (id ? getNpcDef(id).name : '');
   const words = (s: string) => esc(s.replace(/\{name\}/g, host.world.state.players[0]!.name));
@@ -127,10 +127,9 @@ export function openStory(o: StoryOptions): StoryMode {
     starting = true;
     o.keep(state); // each dawn is saved: leaving during the day plays it again from here
     const next = playStory(c, state);
-    const pets = o.pets.slice(0, 1).map((kind) => ({ owner: 0, kind }));
-    await o.begin(planStoryDay(c, state, pets), storyDayLength(c, state));
+    await o.begin(planStoryDay(c, state), storyDayLength(c, state));
     host.world.story = play = next;
-    told = { facts: Object.keys(state.facts).length, letters: Object.keys(state.letters).length, canEnd: false };
+    told = { facts: Object.keys(state.facts).length, letters: Object.keys(state.letters).length, canEnd: false, animal: state.animal };
     document.body.classList.toggle('story-calm', !SHAPES[dayOf(c, state).shape].clock);
     if (card) leave(card);
     card = null;
@@ -196,7 +195,7 @@ export function openStory(o: StoryOptions): StoryMode {
     const mine = tree.filter((x) => s.skills.includes(x.id)).map((x) => `<li><b>${esc(x.name)}</b> <span class="muted">${esc(x.blurb)}</span></li>`).join('');
     const left = pointsLeft(tree, s), part = (title: string, list: string, none = '') => (list || none ? `<section><h3>${title}</h3>${list ? `<ul class="st-facts">${list}</ul>` : `<p class="muted">${none}</p>`}</section>` : '');
     return `<div class="card wide st-card st-page"><p class="muted st-kind">${esc(c.title)} · day ${s.n}</p><h2>${esc(day.title)}</h2>${day.goal ? `<p class="st-goal">${words(day.goal)}</p>` : ''}
-      <div class="st-cols">${part('What I know', facts, 'Nothing yet. Talk to people: look for <b class="qmark">!</b>')}${part('People', people + clocks)}${part('In my bag', letters)}${part('Skills', mine, left ? `${left} point${left === 1 ? '' : 's'} to spend tomorrow morning.` : '')}</div>
+      <div class="st-cols">${part('What I know', facts, 'Nothing yet. Talk to people: look for <b class="qmark">!</b>')}${part('People', people + clocks)}${part('With you', s.animal ? `<li>🐾 <b>${esc(getPetDef(s.animal as PetKind).name)}</b></li>` : '')}${part('In my bag', letters)}${part('Skills', mine, left ? `${left} point${left === 1 ? '' : 's'} to spend tomorrow morning.` : '')}</div>
       <div class="sticky-foot st-foot"><button class="btn secondary" id="st-quit">Back to title</button>${end ? '<button class="btn secondary" id="st-end">Call it a day</button>' : ''}<button class="btn" id="st-close" data-back data-pad-start>Close</button></div></div>`;
   };
   const closePage = () => { if (page) leave(page); page = null; };
@@ -232,6 +231,7 @@ export function openStory(o: StoryOptions): StoryMode {
   else dawn();
 
   return {
+    pets: () => { const a = (play?.run.state ?? state).animal; return a ? [a] : []; },
     round: () => ({ courier: c.courier, ...skillKit(tree, state), snacks: [] }),
     get open() { return Boolean(card || page); },
     togglePage,
@@ -257,11 +257,12 @@ export function openStory(o: StoryOptions): StoryMode {
       const s = play.run.state, facts = Object.keys(s.facts), letters = Object.keys(s.letters);
       const news = facts.slice(told.facts).filter((id) => c.facts[id]).map((id) => `📖 ${words(c.facts[id]!)}`);
       news.push(...letters.slice(told.letters).map((id) => `✉️ <b>${esc(letterById(c, id)!.name)}</b> is in your bag.`));
+      if (s.animal !== told.animal) news.push(s.animal ? `🐾 <b>${esc(getPetDef(s.animal as PetKind).name)}</b> comes along with you.` : `🐾 <b>${esc(getPetDef(told.animal as PetKind).name)}</b> goes its own way.`);
       for (const n of news) hud.toast(n, 3600);
       const canEnd = !play.run.dayOver && play.canCallIt(host.world);
       if (canEnd && !told.canEnd) hud.toast(`${icon('book')} You can <b>call it a day</b> whenever you like.`, 4200);
       if (canEnd !== told.canEnd) button.classList.toggle('ready', canEnd);
-      told = { facts: facts.length, letters: letters.length, canEnd };
+      told = { facts: facts.length, letters: letters.length, canEnd, animal: s.animal };
     },
     ended() {
       if (!play) return;

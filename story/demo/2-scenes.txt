@@ -45,6 +45,9 @@ scene saga_early with saga
 scene bram_day1 with bram
   day: first
   bram: No buns? I was married to a baker once. It passes.
+  > A corgi comes out from under his bench and sits down on your foot.
+  bram: He isn't mine. He just goes where the buns are.
+  ! animal corgi
 
 scene evening at dusk
   day: first

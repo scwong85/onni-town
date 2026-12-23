@@ -3657,6 +3657,10 @@ describe('Story mode (framework)', () => {
     const before = await page.evaluate(() => { const s = (window as any).__onni.save(); return { coins: s.coins, town: s.town }; });
     await page.click('#st-start');
     await read(); // the first morning opens with a scene
+    const along = () => page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind));
+    expect(await along()).toEqual([]);
+    await meet('old_bram', 'Bram'); // the story's own animal joins
+    await page.waitForFunction(() => (window as any).__onni.petInfo().map((p: any) => p.kind).join() === 'corgi', undefined, { timeout: 15_000 });
     await meet('aino_baker', 'Aino');
     await meet('saga_florist', 'Saga'); // hands over the letter
     await meet('aino_baker', 'Aino'); // and this is the letter decision: hand it over

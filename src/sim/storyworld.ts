@@ -1,3 +1,4 @@
+import type { PetKind } from './content';
 import { dayFraction, hasEnded } from './day';
 import { CAPSULE_CENTER_Y } from './physics';
 import type { PlayerState } from './players';
@@ -6,7 +7,7 @@ import {
   type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
 import type { StoryHook } from './storyhook';
-import { giveLetter, type World } from './world';
+import { giveLetter, syncPets, type World } from './world';
 
 /** How close (m) the courier walks to a spot for its scene to begin. */
 export const SPOT_REACH = 1.8;
@@ -27,7 +28,6 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const clocked = SHAPES[dayOf(content, state).shape].clock;
   const env = (w: World): StoryEnv => ({
     weather: w.state.plan.weather, fraction: clocked ? dayFraction(w.state.tick, w.state.day.dayLength) : 0,
-    animals: w.state.pets.filter((q) => q.owner === 0).map((q) => q.kind),
   });
   /** Keep the world in step with the story: the scene the courier is in, and the letters in the bag. */
   const sync = (w: World, p: PlayerState): void => {
@@ -42,6 +42,13 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     if (t) p.scene = { npcId: (who !== 'you' && who) || p.scene?.npcId || '', stars: 0, line: 0, lineCount: 1, story: true };
     else if (p.scene?.story) p.scene = null;
   };
+  /** The story's own animal at the courier's heels. One that is carrying something finishes that first. */
+  const animalNow = (w: World): void => {
+    const want = run.state.animal, mine = w.state.pets.filter((q) => q.owner === 0);
+    if (mine.length === (want ? 1 : 0) && mine.every((q) => q.kind === want)) return;
+    if (w.state.parcels.some((q) => q.pet && q.petOf === 0 && !q.delivered)) return;
+    syncPets(w, 0, want ? [want as PetKind] : []);
+  };
   const taskNow = (w: World): void => {
     const r = w.state.task?.result;
     if (r && r !== 'open') run.state.tasks[run.state.day] = r;
@@ -52,6 +59,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     morning: () => nextMorning(content, run),
     step(w, p, did) {
       if (p.id !== 0) return false;
+      animalNow(w);
       const e = env(w), was = Boolean(p.scene?.story);
       if (run.talk) {
         const letter = askedLetter(run);

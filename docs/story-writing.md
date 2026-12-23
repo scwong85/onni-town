@@ -78,8 +78,11 @@ In `if:`, `until:` and `[if …]`. A comma means *and*, ` or ` means *or* (and b
 | `side id 1`, `clock id at least 2` | `! side id -1`, `! clock id +1` |
 | `letter id bag`, `held`, `opened`, `delivered`, `returned` | `! letter id` (into the bag), `! decide id` (ask at once) |
 | `chose who friend` | `! big who=friend` |
-| `seen sceneid`, `skill dash`, `animal corgi` | `! point`, `! teach hook` |
+| `seen sceneid`, `skill dash` | `! point`, `! teach hook` |
+| `animal corgi` (it is with you) | `! animal corgi` (comes along, in the place of any other), `! animal none` |
 | `passed`, `failed` (today's climb, storm or hand-over), `passed dayid` | `! end day`, `! end story` |
+
+A story has its own animal, one at a time: `animal: corgi` at the top of the story for one that is there from the first day, or `! animal corgi` where it joins. With neither, the courier walks alone. The animals the player has met in the town never come along.
 
 Also: `side id: Name` and `clock id 4: Name` make a side and a clock of four steps.
 
