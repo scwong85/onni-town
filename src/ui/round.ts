@@ -51,7 +51,7 @@ export interface Closable { close: () => void }
 /** One Stamp as a card (shop, dawn pick, book). */
 const stampCard = (id: string, extra = '', book?: readonly string[]) => {
   const d = getStampDef(id);
-  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="art">${stampSvg(d, 96)}</div>${d.courier ? `<div class="own-tag">${esc(courierTheme(d.courier).name)}'s ${styleTag(id)}</div>` : ''}<div class="n">${esc(d.name)}</div><div class="muted">${esc(stampWords(d.blurb))}</div>${stackTag(id)}${book ? gapNote(id, book) + ownedNote(id, book) : ''}${extra}</div>`;
+  return `<div class="stamp ${d.rarity}${d.courier ? ' own' : ''}"><div class="art">${stampSvg(d, 96)}</div>${d.courier ? `<div class="own-tag">${esc(courierTheme(d.courier).name)}'s ${styleTag(id)}</div>` : ''}<div class="n">${esc(d.name)}</div>${d.bargain ? '<div class="own-tag bargain">Bargain</div>' : ''}<div class="muted">${esc(stampWords(d.blurb))}</div>${stackTag(id)}${book ? gapNote(id, book) + ownedNote(id, book) : ''}${extra}</div>`;
 };
 
 /** M32: "at the Harbour", "on the Hill"... for the briefing and the Tomorrow dialog. */
@@ -99,6 +99,10 @@ export interface TitleOptions {
   /** Graphics PR 9: the Stamp album; M21: the whole Album. */
   /** The Album; A5's Commissions button opens it on the board. */
   onAlbum?: (tab?: AlbumTab) => void;
+  /** M38: the animals' book. */
+  onFieldBook?: () => void;
+  /** M39: the district challenges. */
+  onChallenges?: () => void;
   /** M27: the house (craft and arrange from the title screen). */
   onHome?: () => void;
   /** The courier last played, to stand beside the logo (a portrait from render/portraits.ts). */
@@ -142,6 +146,8 @@ export function showTitle(o: TitleOptions): Closable {
     <div class="menu-tiles" id="menu-keep">
       <button class="tile" id="wardrobe-btn"><b>Wardrobe</b><span class="muted">${s.meta.postStamps} ✉</span></button>
       ${o.onHome ? `<button class="tile" id="home-btn"><b>Home</b><span class="muted">${Object.values(s.home.mats).reduce((a, b) => a + b, 0)} 🧺 · ${Object.keys(s.home.placed).length} in the room</span></button>` : ''}
+      ${o.onFieldBook ? `<button class="tile" id="fieldbook-btn"><b>Field book</b><span class="muted">${Object.keys(s.animals).length} of 7 met</span></button>` : ''}
+      ${o.onChallenges ? `<button class="tile" id="challenges-btn"><b>Challenges</b><span class="muted">${s.postmarks.length} of 3 postmarks</span></button>` : ''}
       ${o.onAlbum ? `<button class="tile" id="album-btn"><b>Album</b><span class="muted">Stamps &amp; more</span></button><button class="tile" id="board-btn"><b>Commissions</b><span class="muted">${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length}</span></button>` : ''}
     </div>
     <div class="menu-foot">
@@ -169,6 +175,8 @@ export function showTitle(o: TitleOptions): Closable {
   on(root, '#title-settings', o.onSettings);
   if (o.onHelp) on(root, '#title-help', o.onHelp);
   if (o.onHome) on(root, '#home-btn', o.onHome);
+  if (o.onFieldBook) on(root, '#fieldbook-btn', o.onFieldBook);
+  if (o.onChallenges) on(root, '#challenges-btn', o.onChallenges);
   if (o.onAlbum) { const album = o.onAlbum; on(root, '#album-btn', () => album()); on(root, '#board-btn', () => album('commissions')); }
   root.classList.add('title-screen');
   return { close: () => leave(root) };
@@ -648,7 +656,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
       const full = it.kind === 'snack' && run.snacks.length >= POCKETS;
       const own = it.kind === 'stamp' && getStampDef(it.id).courier;
       const pic = it.kind === 'stamp' || it.kind === 'skill' ? `<div class="art">${stampSvg(it.id, 96)}</div>` : `<div class="art icon-art">${it.kind === 'pet' ? icon('paw', 48) : it.kind === 'snack' ? `<span class="emoji">${getSnack(it.id)?.icon ?? ''}</span>` : it.kind === 'binding' ? icon('book', 48) : icon('satchel', 48)}</div>`;
-      return `<div class="stamp buyable ${rarity}${own ? ' own' : ''}${sold ? ' sold' : ''}" id="shop-card-${i}">${pic}${sold ? '<span class="sold-mark">SOLD</span>' : ''}<div class="kind muted">${own ? `<span class="own-tag">${esc(courierTheme(own).name)}'s</span> ${it.kind === 'stamp' ? styleTag(it.id) : ''} ` : ''}${KIND_LABEL[it.kind]}${it.kind === 'stamp' ? ` · ${rarity} · ${pageWord(it.id)}` : ''}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>${it.kind === 'stamp' ? stackTag(it.id) : ''}${it.kind === 'stamp' && !sold ? styleNote(it.id, run.stamps) + gapNote(it.id, run.stamps) + ownedNote(it.id, run.stamps) : ''}
+      return `<div class="stamp buyable ${rarity}${own ? ' own' : ''}${sold ? ' sold' : ''}" id="shop-card-${i}">${pic}${sold ? '<span class="sold-mark">SOLD</span>' : ''}<div class="kind muted">${own ? `<span class="own-tag">${esc(courierTheme(own).name)}'s</span> ${it.kind === 'stamp' ? styleTag(it.id) : ''} ` : ''}${KIND_LABEL[it.kind]}${it.kind === 'stamp' ? ` · ${getStampDef(it.id).bargain ? '<b class="bargain">Bargain</b>' : rarity} · ${pageWord(it.id)}` : ''}</div><div class="n">${esc(itemName(it))}</div><div class="muted">${esc(itemBlurb(it))}</div>${it.kind === 'stamp' ? stackTag(it.id) : ''}${it.kind === 'stamp' && !sold ? styleNote(it.id, run.stamps) + gapNote(it.id, run.stamps) + ownedNote(it.id, run.stamps) : ''}
         <button class="btn tiny price-tag" id="buy-${i}" ${sold || full || run.coins < it.price ? 'disabled' : ''}>${sold ? 'Sold' : full ? 'Pockets full' : `${it.price}&nbsp;${COIN}`}</button></div>`;
     };
     // Graphics PR 9: shelves by kind, each with its own heading.

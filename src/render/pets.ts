@@ -37,6 +37,8 @@ const GAIT: Record<PetKind, { freq: number; swing: number; bounce: number; roll:
   goat: { freq: 9, swing: 0.75, bounce: 0.09, roll: 0.03, pitch: 0.1 },
   pelican: { freq: 6.5, swing: 0.6, bounce: 0.03, roll: 0.16, pitch: 0.03 },
   seal: { freq: 4.5, swing: 0.8, bounce: 0.06, roll: 0.05, pitch: 0.22 },
+  fox: { freq: 11, swing: 0.85, bounce: 0.04, roll: 0.03, pitch: 0.04 },
+  otter: { freq: 10, swing: 0.7, bounce: 0.07, roll: 0.06, pitch: 0.16 },
 };
 
 export class PetView {
@@ -181,7 +183,7 @@ export class PetView {
 
     const r = this.rig, w = this.walk, s = Math.sin(this.phase), k = this.seed;
     // Sitting down after standing a while (four-legged pets), else standing tall.
-    const sit = this.kind === 'corgi' || this.kind === 'cat' || this.kind === 'goat' ? smooth(Math.min(1, Math.max(0, (this.still - 2.5) / 0.6))) * (carrying ? 0 : 1) : 0;
+    const sit = this.kind !== 'seal' && this.kind !== 'pelican' ? smooth(Math.min(1, Math.max(0, (this.still - 2.5) / 0.6))) * (carrying ? 0 : 1) : 0;
     r.body.position.y = Math.abs(s) * g.bounce * w * (this.kind === 'goat' ? 1.6 : 1) - sit * 0.06;
     r.body.rotation.z = Math.sin(this.phase * 0.5) * g.roll * w - Math.max(-0.25, Math.min(0.25, this.yawRate * 0.06));
     r.body.rotation.x = Math.cos(this.phase) * g.pitch * w - sit * 0.35;
@@ -190,7 +192,7 @@ export class PetView {
       leg.pivot.rotation.x = swing + (leg.back ? sit * 1.2 : -sit * 0.25);
     }
     // Graphics PR 8: lying down after 6 s (four-legged pets), legs tucked under.
-    const four = this.kind === 'corgi' || this.kind === 'cat' || this.kind === 'goat';
+    const four = this.kind !== 'seal' && this.kind !== 'pelican';
     const lieTo = four && !carrying && this.still > 6 ? 1 : 0;
     this.lie += (lieTo - this.lie) * Math.min(1, dt * 3);
     const lie = smooth(Math.min(1, Math.max(0, this.lie)));
@@ -214,8 +216,8 @@ export class PetView {
     if (trick > 0 && !own) nod = 0.55 * trick + Math.sin(time * 18) * 0.05 * trick; // a sniff along the ground
     if (trick > 0 && own) {
       switch (this.kind) {
-        case 'cat': nod = 0.45 * trick; if (r.legs[0]) r.legs[0].pivot.rotation.x = -1.7 * trick + Math.sin(time * 9) * 0.25 * trick; break;
-        case 'corgi': r.body.rotation.x += 0.35 * trick; r.body.position.y -= 0.04 * trick; if (r.tail) r.tail.rotation.y = Math.sin(time * 22) * 0.8; break;
+        case 'otter': case 'cat': nod = 0.45 * trick; if (r.legs[0]) r.legs[0].pivot.rotation.x = -1.7 * trick + Math.sin(time * 9) * 0.25 * trick; break;
+        case 'fox': case 'corgi': r.body.rotation.x += 0.35 * trick; r.body.position.y -= 0.04 * trick; if (r.tail) r.tail.rotation.y = Math.sin(time * 22) * 0.8; break;
         case 'goat': nod = 0.1 + Math.sin(time * 11) * 0.08 * trick; break;
         case 'pelican': r.wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * 1.2 * trick; }); break;
         case 'seal': r.flippers.forEach((f, i) => { f.rotation.z = (i ? -1 : 1) * Math.abs(Math.sin(time * 12)) * 0.9 * trick; }); nod = -0.3 * trick; break;
@@ -225,7 +227,7 @@ export class PetView {
     r.head.rotation.set((carrying ? -0.18 : 0) + Math.sin(this.phase * 2) * 0.06 * w + preen * 0.9 + sit * 0.25 + nod, look + preen * 0.8, 0);
     if (r.tail) {
       const wag = this.kind === 'corgi' ? Math.sin(time * 14) * 0.6 * (1 - 0.6 * w)
-        : this.kind === 'cat' ? Math.sin(time * 1.6 + k) * 0.35
+        : this.kind === 'cat' || this.kind === 'fox' || this.kind === 'otter' ? Math.sin(time * 1.6 + k) * 0.35
         : this.kind === 'goat' ? Math.sin(time * 9) * 0.3 * (this.still > 0.5 ? 1 : 0.3)
         : Math.sin(this.phase) * 0.4 * w;
       r.tail.rotation.y = wag;
@@ -242,17 +244,19 @@ export class PetView {
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /** Graphics PR 8: each kind's own idle trick (for tests and the idle name). */
-const KIND_TRICK: Record<PetKind, string> = { cat: 'wash', corgi: 'bow', goat: 'chew', pelican: 'stretch', seal: 'clap' };
+const KIND_TRICK: Record<PetKind, string> = { cat: 'wash', corgi: 'bow', goat: 'chew', pelican: 'stretch', seal: 'clap', fox: 'bow', otter: 'wash' };
 
 /** Where a carried parcel rides: body-local (the pelican's: head-local, in the pouch). */
 const RIDE: Record<PetKind, [number, number, number]> = {
   corgi: [0, 0.6, -0.04], cat: [0, 0.55, -0.02], goat: [0, 0.9, -0.08], seal: [0, 0.55, -0.08], pelican: [0, -0.12, 0.2],
+  fox: [0, 0.55, -0.03], otter: [0, 0.45, -0.05],
 };
 
 /** A collar in the owner's colour with a brass tag, round the neck (body-local; tilted along the neck). */
 const COLLAR_AT: Record<PetKind, [number, number, number, number, number]> = { // x, y, z, ring radius, tilt
   corgi: [0, 0.4, 0.25, 0.12, 0.9], cat: [0, 0.4, 0.2, 0.1, 0.8], goat: [0, 0.74, 0.3, 0.1, 0.5],
   pelican: [0, 0.7, 0.14, 0.075, 0.3], seal: [0, 0.32, 0.22, 0.15, 1.0],
+  fox: [0, 0.4, 0.21, 0.1, 0.8], otter: [0, 0.32, 0.26, 0.1, 0.9],
 };
 function addCollar(kit: Kit, kind: PetKind, rig: Rig, hex: string): void {
   const [x, y, z, r, tilt] = COLLAR_AT[kind];
@@ -440,6 +444,39 @@ function build(kit: Kit, kind: PetKind, root: THREE.Group, coat: PetCoat = {}): 
       rig.legs.push(leg(sx * 0.08, 0.24, 0, 0.24, 0.025, bill, sx < 0 ? 0 : Math.PI, false));
       part(rig.legs[rig.legs.length - 1]!.pivot, new THREE.SphereGeometry(0.05, 12, 6).scale(1, 0.25, 1.3), bill, 0, -0.235, 0.03); // webbed foot
     }
+  } else if (kind === 'fox') {
+    const fur = c('fur', '#d9662e'), light = c('light', '#fff1dc'), dark = c('dark', '#4a2c22');
+    sculpt(body, [
+      E(0, 0.29, 0, 0.13, 0.13, 0.25), E(0, 0.3, 0.15, 0.12, 0.14, 0.12), E(0, 0.29, -0.16, 0.12, 0.12, 0.11),
+      C([0, 0.34, 0.16], [0, 0.43, 0.26], 0.09, 0.08, 0, 0.06),
+      paint(0, 0.18, 0.08, 0.11, 0.1, 0.3, 1, 0.45), paint(0, 0.34, 0.27, 0.09, 0.13, 0.08, 1, 0.5),
+    ], [fur, light]);
+    const head = rig.head = pivot(body, 0, 0.43, 0.26);
+    sculpt(head, [
+      E(0, 0.04, 0.02, 0.14, 0.12, 0.12), ...both((sx) => [E(sx * 0.085, -0.015, 0.05, 0.07, 0.055, 0.06, 1, 0.04)]),
+      C([0, -0.01, 0.09], [0, -0.03, 0.23], 0.062, 0.022, 0, 0.04), E(0, -0.04, 0.16, 0.045, 0.035, 0.08, 1, 0.03),
+      E(0, -0.025, 0.25, 0.022, 0.018, 0.016, 2, 0.006),
+      ...both((sx) => [C([sx * 0.075, 0.11, 0], [sx * 0.12, 0.29, -0.02], 0.065, 0.006, 0, 0.03), paint(sx * 0.115, 0.26, -0.015, 0.035, 0.055, 0.035, 2, 0.4)]),
+    ], [fur, light, dark]);
+    for (const sx of [-1, 1]) eye(head, sx, 0.062, 0.06, 0.12, 0.03);
+    trotPaws(0.075, 0.22, 0.16, -0.16, 0.22, 0.035, dark);
+    const tail = rig.tail = pivot(body, 0, 0.3, -0.27);
+    sculpt(tail, [C([0, 0, 0], [0, 0.06, -0.3], 0.05, 0.11, 0, 0.04), E(0, 0.07, -0.34, 0.085, 0.085, 0.11, 0, 0.04), paint(0, 0.08, -0.43, 0.1, 0.1, 0.09, 1, 0.4)], [fur, light]);
+  } else if (kind === 'otter') {
+    const fur = c('fur', '#7a5236'), light = c('light', '#e3c9a6'), dark = c('dark', '#3f2a1c');
+    sculpt(body, [
+      E(0, 0.2, 0, 0.14, 0.12, 0.3), E(0, 0.23, 0.18, 0.12, 0.13, 0.13), C([0, 0.26, 0.2], [0, 0.36, 0.3], 0.09, 0.08, 0, 0.06),
+      paint(0, 0.09, 0.08, 0.12, 0.09, 0.34, 1, 0.45), paint(0, 0.26, 0.32, 0.09, 0.11, 0.08, 1, 0.5),
+    ], [fur, light]);
+    const head = rig.head = pivot(body, 0, 0.36, 0.3);
+    sculpt(head, [
+      E(0, 0.02, 0.03, 0.13, 0.105, 0.12), E(0, -0.015, 0.13, 0.08, 0.052, 0.06, 1, 0.04), E(0, 0.005, 0.19, 0.03, 0.022, 0.018, 2, 0.008),
+      ...both((sx) => [E(sx * 0.1, 0.1, -0.01, 0.035, 0.035, 0.022, 0, 0.015)]),
+    ], [fur, light, dark]);
+    for (const sx of [-1, 1]) eye(head, sx, 0.058, 0.05, 0.125, 0.028);
+    trotPaws(0.09, 0.14, 0.18, -0.18, 0.13, 0.038, dark);
+    const tail = rig.tail = pivot(body, 0, 0.17, -0.3);
+    sculpt(tail, [C([0, 0, 0], [0, -0.06, -0.36], 0.085, 0.022, 0, 0.04)], [fur]);
   } else {
     // The seal pup: a long grey body that humps along on its fore-flippers, the tail flippers trailing.
     const grey = c('grey', '#9aa6ad'), belly = c('belly', '#d8dee0');
@@ -469,4 +506,4 @@ function build(kit: Kit, kind: PetKind, root: THREE.Group, coat: PetCoat = {}): 
 }
 
 /** M27: how much bigger each kind's head is drawn than its build above (the couriers are chibi). */
-const HEAD_SCALE: Record<PetKind, number> = { corgi: 1.3, cat: 1.3, goat: 1.2, pelican: 1.15, seal: 1.15 };
+const HEAD_SCALE: Record<PetKind, number> = { corgi: 1.3, cat: 1.3, goat: 1.2, pelican: 1.15, seal: 1.15, fox: 1.3, otter: 1.25 };

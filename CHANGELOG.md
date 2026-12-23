@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-23 — M39: days that are not rounds
+
+- **Three kinds of day.** Climb (one parcel to the top), Storm (the water takes mail one piece at a time; save three of five) and Hand-over (ask neighbours to stand in a line; the parcel goes down it).
+- **In rounds,** day three holds one of them on top of its usual mail.
+- **Three district challenges** in free play, from the title screen: Meri's cliffs, Olli's storm, Mei's chain. Passing gives a postmark. There are no skill points yet: they come with the story.
+- Protocol 35, save 27 (postmarks).
+
+## 2026-12-23 — M38: seven animals
+
+- **Animals are met, not bought:** cat, corgi, seal, pelican, goat, fox and otter, each with its own place, hour, weather and small moment to win it. A new game chooses one of cat, corgi or seal; pets you already own stay.
+- **The field book:** name, where you met, eight tasks (any five fill a page), and moments it writes itself.
+- **Matchups:** the right animal for a parcel pays +1 ★, three times a day at most, in rounds too.
+- **One animal at a time** (two with a pet harness; Wilma brings four). The pet shop now sells coats, not animals.
+- Not yet: each animal opening its own kind of place, and teaching.
+- Protocol 34, save 26.
+
+## 2026-12-23 — M37: the Mail Hook and Bargains
+
+- **Mail Hook** (V, right click, pad Y, or the Hook button): a line to a brass ring on a roof eave, lamp or tower pulls the courier there; aimed at a loose parcel, it brings the parcel to your hands. 96 hooks, 8 to 14 in each district (`tools/hooks.py` writes `src/data/hooks.json`). Jump lets go early. Heavy parcels and the hand cart keep your feet on the ground.
+- Couriers differ: Siri flies on further, Bruno reaches less far but reels parcels from further, Kai catches parcels in the air.
+- In rounds it is a skill, on the shop's shelf until bought; in free play it comes at rank 2. Ping moves from the pad's Y to R3.
+- **Ten Bargains:** Stamps that change a rule and cost something. The round shop always shows one; a book holds two at most. Hook and Line, Open Hands, Late Shift, Blind Post, Last In First Out, Hot Coals, Storm Contract, Slim Pickings, Paper Wings, On Credit.
+- Not yet: swinging, Ronja's left-behind line and pets riding it.
+- Protocol 33. No save change.
+
 ## 2026-12-22 — Fix: invisible wall at Jonne's house on the Island
 
 - Jonne's house on the Island was a `net_loft`, a piece that only the Fog Point kit has: the town kit could not draw it, so its collider stood there with nothing to see. It is now a drawn house (`house_a`, at the same place, with one Island spot moved a step to make room).

@@ -1,3 +1,4 @@
+import { riddleFor } from './quests';
 import { getNpcDef, getPetDef, npcDefs, shopDefs } from '../sim/content';
 import { TICK_RATE } from '../sim/constants';
 import { districtMapArea, districtRegion, level } from '../sim/level';
@@ -258,7 +259,9 @@ export class MapPanel {
       }
     }
     const mine = state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.bag || q.pet) && q.petOf === localId)));
+    // A riddle address (or Blind Post) puts no star on the map.
     for (const q of mine) {
+      if (riddleFor(state, q.uid)) continue;
       const p = now.posOf(q.recipientId);
       g.font = "26px 'Lilita One', sans-serif";
       g.fillStyle = '#f2b705'; g.strokeStyle = '#5a4300'; g.lineWidth = 2;

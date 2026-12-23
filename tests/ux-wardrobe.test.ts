@@ -7,7 +7,7 @@ describe('UX PR 5: outfits per courier and pet coats (save v13)', () => {
   it('a v12 save gains empty outfits and coats; everyone still wears the shared outfit', () => {
     const v12 = { ...freshSave(), version: 12, cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, pets: { owned: ['cat'], along: ['cat'] } };
     const s = migrate(v12);
-    expect(s.version).toBe(25);
+    expect(s.version).toBe(27);
     expect(s.cosmetics.outfits).toEqual({});
     expect(s.pets.coats).toEqual({});
     expect(lookOf(s, 'wilma')).toEqual({ hat: 'hat_beret' });

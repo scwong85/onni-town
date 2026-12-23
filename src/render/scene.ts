@@ -1,3 +1,4 @@
+import { chainPoints, taskDef } from '../sim/tasks';
 import * as THREE from 'three';
 import { isDuo, isHeavy } from '../sim/carry';
 import { renderParcelStrips } from './parcelshots';
@@ -13,6 +14,7 @@ import { openStops, braced, HANDOVER_RADIUS, letterboxOf, stackedBy, SWAY, perks
 import { THROW } from '../sim/flight';
 import { createDressing } from './dressing';
 import { createFinds } from './finds';
+import { createHooks } from './hooks';
 import { dayFraction } from '../sim/day';
 import { TICK_RATE } from '../sim/constants';
 import { level } from '../sim/level';
@@ -47,7 +49,8 @@ import { activityOf, WANDER, type Activity } from './activity';
 import { RANK_COST, RANK_NAMES } from '../save/save';
 import { getPetDef, parcelDefs, shopDefs, type PetKind } from '../sim/content';
 import { districtAt } from '../sim/level';
-import { parcelRiddle, type VisitItem } from '../sim/quests';
+import type { VisitItem } from '../sim/quests';
+import { riddleFor } from '../ui/quests';
 import { findsLying } from '../sim/finds';
 import type { QuestMark, VisitSpot } from '../ui/quests';
 
@@ -202,12 +205,60 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const stripMat = new THREE.MeshBasicMaterial({ color: '#f2c14e', transparent: true, opacity: 0.55, depthWrite: false });
   const dressing = createDressing(scene, kit, opts.assets);
   const finds = createFinds(scene);
+  const hooks = createHooks(scene);
+  let hookReach = 0;
 
   // Every courier's pet (M13), with legs, head and tail that move (render/pets.ts).
   const petViews = new Map<number, PetView>();
   /** One view per pet: a courier may bring several (keyed by owner and slot). */
   const petKey = (owner: number, slot = 0) => owner * 8 + slot;
   const petLooks = new Map<number, string>();
+  /** M38: one view per wild animal: the animal, a faint ring under it and the part of the ring you have filled. */
+  const RING_SEGMENTS = 32;
+  const wildViews = new Map<PetKind, { view: PetView; ring: THREE.Mesh; back: THREE.Mesh }>();
+  const wildFor = (kind: PetKind) => {
+    let w = wildViews.get(kind);
+    if (!w) {
+      const coat = getPetDef(kind).variants?.[0]?.colors ?? {};
+      const view = new PetView(kit, kind, kind.length * 1.3, coat, '#c9d1db');
+      const flat = (color: string, opacity: number) => new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, RING_SEGMENTS).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false }));
+      const ring = flat('#f5c04a', 0.95), back = flat('#fffaf2', 0.35);
+      scene.add(view.group, back, ring);
+      w = { view, ring, back };
+      wildViews.set(kind, w);
+    }
+    w.view.group.visible = true; w.ring.visible = true;
+    return w;
+  };
+  /** M39: neighbours in a hand-over: a body, a head and a scarf, with the line they make drawn over the ground. */
+  const neighbours: THREE.Group[] = [];
+  const chainLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#f5c04a' }));
+  chainLine.frustumCulled = false;
+  scene.add(chainLine);
+  const neighbour = (i: number): THREE.Group => {
+    let g = neighbours[i];
+    if (!g) {
+      g = new THREE.Group();
+      const part = (geo: THREE.BufferGeometry, color: string, y: number) => { const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color })); m.position.y = y; m.castShadow = true; g!.add(m); };
+      part(new THREE.CapsuleGeometry(0.3, 0.6, 4, 10), ['#7a9cc6', '#c98f6b', '#8fae7e'][i % 3]!, 0.62);
+      part(new THREE.SphereGeometry(0.24, 12, 10), '#f1d3b8', 1.42);
+      part(new THREE.TorusGeometry(0.22, 0.07, 6, 14).rotateX(Math.PI / 2), '#c0504d', 1.17);
+      scene.add(g);
+      neighbours[i] = g;
+    }
+    return g;
+  };
+  const showLine = (state: ViewState): void => {
+    const def = taskDef(state.task?.id);
+    const helpers = def?.kind === 'handover' && state.task!.result === 'open' ? state.task!.helpers : [];
+    for (const g of neighbours) g.visible = false;
+    helpers.forEach((h, i) => { const g = neighbour(i); g.visible = true; g.position.set(h.x, h.y, h.z); });
+    chainLine.visible = def?.kind === 'handover' && state.task!.result === 'open';
+    if (chainLine.visible) {
+      const y = def!.start![1];
+      chainLine.geometry.setFromPoints(chainPoints(def!, helpers).map((q) => new THREE.Vector3(q.x, y + 0.25, q.z)));
+    }
+  };
   /**
    * Graphics PR 8: the coat comes from a hash of the owner's courier, the owner and the slot (deterministic, no sim
    * change), and the collar is in the owner's courier colour.
@@ -525,6 +576,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     setReduceMotion(on: boolean) { reduceMotion = on; },
     /** The local courier's chain is at ×2.0: their scarf glows. */
     setChainGlow(on: boolean) { chainGlow = on; },
+    /** M37: how far the local courier's Mail Hook reaches (0: none), for the ring round the hook in aim. */
+    setHookReach(m: number) { hookReach = m; },
     get style() { return style; },
     onEvent(e: WorldEvent, state: ViewState, localId = 0) {
       if (e.type === 'delivered') {
@@ -636,6 +689,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       dressing.update(dt, time, focus);
       dressing.setBroken(state.broken ?? []);
       finds.update(state.plan?.finds, state.found, time);
+      hooks.update(state.players, positions, me, hookReach, time, follow.camera);
       // M23c Road Works: a striped speed strip where a Ram broke something.
       {
         const live = new Set<string>();
@@ -655,6 +709,18 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       decor.update(glow, (id) => streamer.built(id));
       for (const v of petViews.values()) v.group.visible = false;
       sniff.visible = false;
+      // M38: animals out in town, each with a ring that fills as you win it over.
+      for (const [k, w] of wildViews) { const on = state.wild?.some((x) => x.kind === k) ?? false; w.view.group.visible = on; w.ring.visible = on; }
+      for (const w of state.wild ?? []) {
+        const v = wildFor(w.kind);
+        v.view.update(w.pos, w.facing, w.moving, false, dt, time);
+        v.ring.position.set(w.pos.x, w.pos.y + 0.05, w.pos.z);
+        v.ring.geometry.setDrawRange(0, Math.round(w.progress * RING_SEGMENTS) * 6);
+        v.back.position.copy(v.ring.position);
+      }
+      for (const [k, w] of wildViews) w.back.visible = w.view.group.visible && Boolean(state.wild?.some((x) => x.kind === k));
+      // M39 hand-over: the neighbours who came to stand, and the line between them.
+      showLine(state);
       for (const pet of state.pets ?? []) {
         const slot = pet.slot ?? 0;
         const owner = state.players.find((p) => p.id === pet.owner);
@@ -684,7 +750,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       // everyone's name up close.
       // (A riddle parcel's recipient stays a riddle until someone in town says who it is.)
       const carrying = new Set(state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || ((q.pet || q.bag) && keeperOf(q) === localId)) &&
-        !parcelRiddle(state.plan?.parcels[q.uid]?.quest, state.quests)).map((q) => q.recipientId));
+        !riddleFor(state, q.uid)).map((q) => q.recipientId));
       // Postbag (M23b): a recipient on her Route shows their stop number.
       const stopOf = new Map<string, number>();
       for (const q of state.parcels) if (!q.delivered && q.route && q.routeOf === localId && !stopOf.has(q.recipientId)) stopOf.set(q.recipientId, q.route);

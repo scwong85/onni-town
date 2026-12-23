@@ -67,10 +67,12 @@ describe('M17 rounds: the run', () => {
       // (and, on the first two days, the starter pair of districts: the Harbour and one neighbour, which the briefing shows as the focus)
       const early = day <= 2;
       expect(plan.round).toEqual({ ...R, ...(early ? { focus: plan.round!.limit!, limit: plan.round!.limit } : {}), ...(plan.round?.unreachable ? { unreachable: plan.round.unreachable } : {}) });
-      expect(plan.parcels).toHaveLength(DAY_CURVE[day - 1]!.dawn);
+      // M39: day three's task brings its own mail on top.
+      expect(plan.parcels.filter((p) => !p.task)).toHaveLength(DAY_CURVE[day - 1]!.dawn);
+      expect(plan.task !== undefined).toBe(day === 3);
       expect(plan.mailTarget).toBe(R.mailTarget);
       expect(plan.goldenFraction).toBeCloseTo((1 / 6) * (plan.event === 'lanterns' ? 2 : 1));
-      expect(plan.parcels.every((p) => p.tier! >= 1 && p.tier! <= 4)).toBe(true);
+      expect(plan.parcels.filter((p) => !p.task).every((p) => p.tier! >= 1 && p.tier! <= 4)).toBe(true);
       // Most stream mail goes to the card's districts.
       const homes = new Map(level.npcs.map((n) => [n.id, n.pos]));
       const stream = plan.stream!.filter((e) => homes.has(e.recipientId));
@@ -141,7 +143,9 @@ describe('M17 rounds: the shop', () => {
     run.day = 2;
     const a = shopStock(run), b = shopStock({ ...run });
     expect(a).toEqual(b);
-    expect(a.filter((i) => i.kind === 'stamp')).toHaveLength(5);
+    expect(a.filter((i) => i.kind === 'stamp' && !getStampDef(i.id).bargain)).toHaveLength(5);
+    // M37: and one Bargain beside them.
+    expect(a.filter((i) => i.kind === 'stamp' && getStampDef(i.id).bargain)).toHaveLength(1);
     for (const i of a) if (i.kind === 'stamp') expect(i.price).toBe(PRICES[getStampDef(i.id).rarity]);
     expect(a.find((i) => i.kind === 'skill')?.price).toBe(PRICES.skill);
     // Ronja glides from the start: the glide is never for sale.
@@ -290,7 +294,7 @@ describe('M17 save v6', () => {
     };
     const s = migrate(v5);
     expect(s).toMatchObject({
-      version: 25, name: 'Ilona', rank: 1, warmth: 0, coins: 0, notice: 'fresh',
+      version: 27, name: 'Ilona', rank: 1, warmth: 0, coins: 0, notice: 'fresh',
       cosmetics: { owned: ['hat_beret'], equipped: { hat: 'hat_beret' } }, gear: [], town: { restored: [], day: 0 },
     });
     expect(s.run).toBeUndefined();
@@ -303,7 +307,7 @@ describe('M17 save v6', () => {
     takeDawnPick(run, 0);
     const old = JSON.parse(JSON.stringify({ ...freshSave(), version: 23, run: { ...run, card: 'gull_season', nextCards: ['gull_season', 'quiet_sunday'], history: [] }, album: { ...freshSave().album, cards: ['gull_season', 'storm_harbour'] } }));
     const s = migrate(old);
-    expect(s.version).toBe(25);
+    expect(s.version).toBe(27);
     expect(s.run?.card).toBe('storm_harbour');
     expect(s.run?.nextCards).toEqual(['storm_harbour', 'quiet_sunday']);
     expect(s.album.cards).toEqual(['storm_harbour']);

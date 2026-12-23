@@ -1,3 +1,4 @@
+import { taskDefs, taskHaunt } from './tasks';
 import data from '../data/routines.json';
 import town from '../data/town.json';
 import { BRIDGE_WORKS, districtAt, type Level } from './level';
@@ -24,6 +25,9 @@ export interface Stop { at: number; haunt: string; doing: string }
 
 export const haunts = data.haunts as unknown as Record<string, Haunt>;
 export const routineDefs = data.routines as unknown as Record<string, StopDef[]>;
+// M39: where a task day's post keeper waits.
+for (const t of taskDefs) haunts[taskHaunt(t.id)] = { pos: t.goal, yaw: 0, name: t.name };
+
 const routes = (town as unknown as { npcRoutes?: Record<string, [number, number][]> }).npcRoutes ?? {};
 
 /** Strolling speed (m/s). */

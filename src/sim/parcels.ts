@@ -71,6 +71,11 @@ export interface ParcelState {
   fetched?: boolean;
   /** M22: the tick a courier last took it (Hand-off). Sim only. */
   takenAt?: number;
+  /** M38: it was thrown, missed and lay on the ground. */
+  down?: boolean;
+  /** M39: part of the day's task; `lost` once the water has it. */
+  task?: boolean;
+  lost?: boolean;
   /** M18 Bruno: stacked on the parcel in his hands (it is also `bag`, so it follows him and is delivered like one). */
   stack?: boolean;
   /** M18: where it was thrown from, and whether the thrower was in the air (Air Mail's Long shot, Trick Shot). */
@@ -105,7 +110,7 @@ export function parcelsFromPlan(plan: Pick<DayPlan, 'parcels'>): ParcelState[] {
       uid, defId: pp.defId, recipientId: pp.recipientId, condition: 1, temperature: def.startTemp ?? 0.5,
       holder: null, holder2: null, flying: false, vel: { x: 0, y: 0, z: 0 }, thrownBy: -1, thrownTick: 0,
       delivered: false, pos: { x, y, z }, spawn: { x, y, z }, groundTime: 0, late: Boolean(pp.late), forPlayer: pp.forPlayer ?? -1,
-      wiggle: 8, pet: false, cart: false, withSender: Boolean(pp.senderId), ...(pp.streamed ? { streamed: true } : {}), ...(pp.surprise ? { surprise: pp.surprise } : {}),
+      wiggle: 8, pet: false, cart: false, withSender: Boolean(pp.senderId), ...(pp.streamed ? { streamed: true } : {}), ...(pp.surprise ? { surprise: pp.surprise } : {}), ...(pp.task ? { task: true } : {}),
     };
   });
 }
@@ -205,6 +210,10 @@ export function rewardsFor(stars: number, golden: boolean, tipMul = 1): { warmth
   };
 }
 
+/** May this parcel ride in the satchel? Small ones; medium with Envelope Folding; any one-person parcel with Open Hands (M37). */
+const bagFits = (defId: string, o: { bagMedium?: boolean; bagAny?: boolean }): boolean =>
+  o.bagAny ? getParcelDef(defId).size !== 'duo' : isThrowable(defId) && (isSmall(defId) || Boolean(o.bagMedium && getParcelDef(defId).size === 'medium'));
+
 export type Interaction<P extends ViewParcel = ParcelState> =
   | { kind: 'pickup'; parcel: P }
   | { kind: 'join'; parcel: P }
@@ -240,6 +249,8 @@ export interface InteractOpts {
   bagRoom?: number;
   /** M17: medium parcels fit in the satchel too (Envelope Folding). */
   bagMedium?: boolean;
+  /** M37 Open Hands: any one-person parcel fits in the satchel. */
+  bagAny?: boolean;
   /** M17: hand-over reach multiplier (Doorstep Manner). */
   deliverReach?: number;
   /** Shop counters open today: where a courier stands to shop. */
@@ -385,7 +396,7 @@ export function findInteraction<P extends ViewParcel>(
       if (pr) return { kind: 'stackPickup', parcel: pr };
     }
     if (!together && bagRoom > 0) {
-      const pr = loose((q) => stashOk(q) && (isSmall(q.defId) || Boolean(opts.bagMedium && getParcelDef(q.defId).size === 'medium')) && isThrowable(q.defId));
+      const pr = loose((q) => stashOk(q) && bagFits(q.defId, opts));
       if (pr) return { kind: 'bagPickup', parcel: pr };
     }
     // Bruno's tower (M18): anything but a two-person parcel goes on top of what he holds.
@@ -399,7 +410,7 @@ export function findInteraction<P extends ViewParcel>(
     }
     // A parcel that only fits in hands: what you hold goes in the satchel or to a pet first, if it can.
     if (!together && !held.cart) {
-      const toBag = bagRoom > 0 && stashOk(held) && (isSmall(held.defId) || Boolean(opts.bagMedium && getParcelDef(held.defId).size === 'medium')) && isThrowable(held.defId);
+      const toBag = bagRoom > 0 && stashOk(held) && bagFits(held.defId, opts);
       const toPet = petRoom > 0 && stashOk(held) && petTakes(held.defId, Boolean(opts.petDuo));
       const pr = toBag || toPet ? loose(handsOk) : null;
       if (pr) return { kind: 'swap', parcel: pr, stash: toBag ? 'bag' : 'pet' };

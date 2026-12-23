@@ -10,6 +10,8 @@ import { getTrophy, trophyDefs } from '../sim/trophies';
 import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
+import { taskDef } from '../sim/tasks';
+import { cleanName, MOMENTS_KEPT, newPage, TASKS, type FieldBook } from '../sim/animals';
 import { freshSave, ROUND_LOG_MAX, SAVE_VERSION, type AlbumFirst, type PlayerSave, type RoundLogEntry } from './types';
 
 /** Combos renamed since they shipped (balancing: Tailwind + Quick Step was Slipstream, the name of a Siri Stamp). */
@@ -35,6 +37,22 @@ const coatsOf = (x: unknown): Record<string, string> => {
   return out;
 };
 const strs = (x: unknown) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
+
+/** M38: the field book as saved. Every owned pet has a page, and every page is an owned pet. */
+function bookOf(raw: unknown, owned: readonly string[]): FieldBook {
+  const out: FieldBook = {};
+  const list = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : []);
+  const count = (x: unknown) => (typeof x === 'number' && x > 0 ? Math.round(x) : 0);
+  for (const k of owned.filter(isPetKind)) {
+    const p = ((raw as Record<string, unknown> | undefined)?.[k] ?? {}) as Record<string, unknown>;
+    out[k] = {
+      name: typeof p.name === 'string' ? cleanName(p.name) : '', day: count(p.day), district: typeof p.district === 'string' ? p.district : '',
+      done: [...new Set(list(p.done).filter((id) => TASKS.some((t) => t.id === id)))], count: count(p.count), matched: count(p.matched),
+      places: [...new Set(list(p.places))], moments: list(p.moments).slice(-MOMENTS_KEPT),
+    };
+  }
+  return out;
+}
 
 /**
  * Upgrade any stored save to the current version, one step at a time. Unknown or broken data starts fresh
@@ -149,6 +167,12 @@ export function migrate(raw: unknown): PlayerSave {
     const { friendship: _gone, ...rest } = r;
     r = { ...rest, version: 25, album: { ...album, told } };
   }
+  // v25 -> v26 (M38): the field book. Pets already owned get a page "since the beginning".
+  if (r.version === 25) {
+    const owned = [...new Set(strs(((r.pets ?? {}) as Raw).owned).filter(isPetKind))];
+    r = { ...r, version: 26, animals: Object.fromEntries(owned.map((k) => [k, newPage(0, '')])) };
+  }
+  if (r.version === 26) r = { ...r, version: 27, postmarks: [] };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -194,7 +218,9 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 25,
+    version: 27,
+    postmarks: strs(r.postmarks).filter((id) => Boolean(taskDef(id)?.challenge)),
+    animals: bookOf(r.animals, ownedPets),
     free,
     home: sanitizeHome(r.home),
     name: typeof r.name === 'string' ? r.name.slice(0, 20) : f.name,

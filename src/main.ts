@@ -1,3 +1,5 @@
+import { trackBlind } from './ui/blind';
+import { HOOK } from './sim/hook';
 import { setRoundWords } from './ui/words';
 import { InputManager } from './input';
 import { isTouchDevice, TouchControls, touchOrbit } from './input/touch';
@@ -11,9 +13,12 @@ import { loadAssets } from './render/assets';
 import { createRenderer } from './render/scene';
 import { DEFAULT_STYLE, STYLES } from './render/styles';
 import { showAlbum } from './ui/album';
+import { askName, showFieldBook } from './ui/fieldbook';
+import { showChallenges } from './ui/challenges';
+import { taskDef } from './sim/tasks';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
-import { applyDay, applyRoundDay, finishRound, recordEventSeen, storyDue, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { applyDay, applyRoundDay, meetAnimal, nameAnimal, addPostmark, recordOuting, finishRound, recordEventSeen, storyDue, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { addMaterials, bondHas, bondLevels, emptyHome, fetchWish, getMaterial, pinnedProject, stillNeeds } from './sim/home';
 import { icon } from './ui/icons';
 import { districtLabel } from './ui/places';
@@ -31,10 +36,12 @@ import { CARD_EVENTS, EVENTS, introDay, planDay, SCALING, WEATHERS, type DayEven
 import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK, perksFor, stampDefs } from './sim/stamps';
 import type { ViewState } from './sim/view';
-import { level as baseLevel, regionMusic } from './sim/level';
+import { districtAt, level as baseLevel, regionMusic } from './sim/level';
+import { animalDef } from './sim/animals';
+import type { DeliveryRecord } from './sim/world';
 import { createWorld, letterboxOf, perksOf, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { bottleStories, FIND_CHIME, findsLying, nearestFind } from './sim/finds';
-import { Music, chime, findChime, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
+import { Music, chime, findChime, hookZip, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
 import { Hud, pressButton } from './ui/hud';
@@ -69,9 +76,14 @@ const forceWeather = WEATHERS.find((w) => w === params.get('weather')) as Weathe
 const forceEvent = ([...EVENTS, ...CARD_EVENTS] as readonly string[]).includes(params.get('event') ?? '') ? (params.get('event') as DayEvent) : undefined;
 /** M29 step 6: finds that have chimed (day seed, kind, which). */
 const chimed = new Set<string>();
+let wasOnLine = false;
+/** M38: the day whose animal hint has been said. */
+let hinted = -1;
 const e2e = Boolean(import.meta.env.VITE_E2E);
 /** M29 step 7: the first-days schedule (free play days 1–5); off for end-to-end runs and fixed days unless `?intro=1`. */
 const introOn = params.get('intro') === '1' || (!e2e && !fixed);
+/** M38: animals to meet and matchups in free play; off for end-to-end runs and fixed days unless `?wild=1`. */
+const wildOn = params.get('wild') === '1' || (!e2e && !fixed);
 const netKind = e2e ? params.get('net') : null;
 const latencyMs = e2e ? Number(params.get('lat')) || 0 : 0;
 const jitterMs = e2e ? Number(params.get('jit')) || 0 : 0;
@@ -141,6 +153,8 @@ async function boot() {
   /** M27: who the house belongs to in free play (Wilma's bond bonus and collar if she is hired) and the pets in it. */
   const homeCourier = (s: PlayerSave) => (s.free.couriers.includes('wilma') ? 'wilma' : s.free.couriers[0] ?? localStorage.getItem('onni.courier') ?? 'ronja');
   const homePets = (s: PlayerSave): string[] => petsOf(s);
+  const picked = taskDef(params.get('challenge') ?? undefined);
+  const challenge = picked?.challenge && !roundMode ? picked : undefined;
   const makePlan = (n: number): DayPlan => {
     const profiles = host!.profiles;
     return planDay({
@@ -155,8 +169,12 @@ async function boot() {
       pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petCap(p.profile.rank, p.profile.gear ?? [], p.profile.free?.couriers))
         .map((kind) => ({ owner: p.id, kind }))),
       trophies: save.meta.trophies,
+      // M38: today may hold an animal you have not met, and the right one along pays a star.
+      ...(wildOn ? { known: Object.keys(save.animals) as PetKind[], paws: true } : {}),
       // M27: free play has the evening at home: route finds and thank-you gifts, and the pets' bonds.
       finds: true, bonds: bondLevels(save.home, homePets(save)),
+      // M39: a district challenge is its own day, with every district's gate open.
+      ...(challenge ? { task: challenge.id, teamRank: MAX_RANK, restored: [...save.town.restored, ...baseLevel.districts.flatMap((d) => (d.requires ? [d.requires] : []))] } : {}),
       // M28: tonight's pet fetch wish: a wished find is always on the day.
       ...(() => { const w = fetchWish(n, homePets(save)); return w ? { fetch: w.mat } : {}; })(),
     });
@@ -495,9 +513,18 @@ async function boot() {
     else if (e.type === 'delivered') {
       deliverJingle(e.record.stars, e.record.streak ?? 0);
       // The hand-off (M16): your own deliveries get the stamp; everyone's recipient reacts.
-      if (e.record.playerId === session.localId) { handoff.show(e.record); buzz('deliver'); window.setTimeout(() => tips.show('delivered'), 3200); }
+      if (e.record.playerId === session.localId) { handoff.show(e.record); buzz('deliver'); window.setTimeout(() => tips.show('delivered'), 3200); walked(e.record, state); }
       const sound = reactionFor(getParcelDef(e.record.defId)).sound as ReactionSound;
       window.setTimeout(() => reactionSound(sound), 260);
+    }
+    else if (e.type === 'task' && (e.what === 'passed' || e.what === 'failed')) taskOver(e.what === 'passed');
+    else if (e.type === 'befriend' && e.playerId === session.localId) {
+      const next = meetAnimal(save, e.kind, dayNumber, animalDef(e.kind)!.district);
+      if (next) {
+        persist(next); findChime(); buzz('pickup');
+        hud.toast(`🐾 <b>${getPetDef(e.kind).name}</b> is with you.`, 3200);
+        askName(e.kind, (name) => persist(nameAnimal(save, e.kind, name)));
+      }
     }
     else if (e.type === 'sunset') { sunsetTone(); music.setGolden(false); shop.close(); }
     else if (e.type === 'shop' && e.playerId === session.localId && !fixed) { pickupBlip(); bankTips(state); shop.show(e.shopId as ShopId, save); }
@@ -528,6 +555,27 @@ async function boot() {
     const prof = profileOf(s);
     host?.setLocalProfile(prof);
     guest?.setProfile(prof);
+  };
+  /** M39: a district challenge is over — the postmark, or another go. A round's task only says how it went. */
+  const taskOver = (passed: boolean): void => {
+    if (!challenge) { hud.toast(passed ? '🎉 <b>Done!</b>' : '🌊 Not enough saved this time.', 3200); return; }
+    if (passed) persist(addPostmark(save, challenge.id));
+    findChime();
+    window.setTimeout(() => showNotice(passed ? '📮 A postmark for your satchel' : 'Not this time',
+      passed ? `${challenge.name} is passed.` : `${challenge.name} can be tried again whenever you like.`,
+      passed ? 'Back to the town' : 'Try again',
+      () => { location.href = passed ? `${menuUrl()}?mode=endless` : location.href; }, 'task-over'), 1800);
+  };
+  /** M38: what a delivery writes in the field book, and the word for a good match. */
+  const walked = (record: DeliveryRecord, state: ViewState) => {
+    const along = state.pets.filter((q) => q.owner === session.localId).map((q) => q.kind);
+    if (!along.length || !state.plan) return;
+    if (record.paws) hud.toast(`🐾 Just the right paws! <b>+1 ★</b> <span class="muted">${(save.animals[record.paws]?.name || getPetDef(record.paws).name)}</span>`, 2600);
+    const npc = baseLevel.npcs.find((n) => n.id === record.npcId);
+    persist(recordOuting(save, along, {
+      day: state.plan.round ? state.plan.round.day : dayNumber, weather: state.plan.weather, golden: record.golden,
+      district: npc ? districtAt(npc.pos[0], npc.pos[2]) : 'harbour', what: getParcelDef(record.defId).name, to: getNpcDef(record.npcId).name,
+    }, record.paws));
   };
   const saveDay = (state: ViewState) => {
     if (saved || fixed || !state.plan) return;
@@ -623,6 +671,8 @@ async function boot() {
           onClose: () => { ui.close(); toTitle(); },
         });
       },
+      onFieldBook: () => show(showFieldBook({ save: () => save, change: persist, onClose: toTitle }), 'title'),
+      onChallenges: () => show(showChallenges({ postmarks: save.postmarks, onClose: toTitle, play: (id) => { location.href = `${menuUrl()}?mode=endless&challenge=${id}`; } }), 'title'),
       onAlbum: (tab) => {
         let shots: Record<string, string> = {}, portraits: Record<string, string> = {};
         try { shots = renderer.parcelShots(); } catch (err) { console.warn('parcel pictures', err); }
@@ -842,9 +892,25 @@ async function boot() {
     if (touchUi) {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
-      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
+      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), hook: Boolean(k?.canHook), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
     }
     renderer.setChainGlow(hud.chainFull);
+    // M38: once a day, what people have noticed about an animal that is out in this weather.
+    if (state.plan?.wild?.length && hinted !== state.plan.seed) {
+      const a = animalDef(state.plan.wild[0]!);
+      if (a) { hinted = state.plan.seed; window.setTimeout(() => hud.toast(`🐾 ${a.hint}`, 6000), 2500); }
+    }
+    {
+      const onLine = state.players.find((p) => p.id === session.localId)?.mode === 'hooking';
+      if (onLine && !wasOnLine) hookZip();
+      wasOnLine = onLine;
+    }
+    {
+      const me = state.players.find((p) => p.id === session.localId);
+      const k = me ? perksOf(state.shared, me) : null;
+      renderer.setHookReach(k && k.canHook >= 1 ? HOOK.reach * k.hookReach : 0);
+      trackBlind(state, session.localId, Boolean(k?.blindPost), townNow(baseLevel, state.plan, state.tick / TICK_RATE, state.day.dayLength).posOf);
+    }
     music.setSwell(hud.chainFull && state.day.phase === 'playing');
     music.update(state, dt, situationOf(state));
     roundBar.update(roundMode ? run : null, state.deliveries.filter((d) => d.playerId === session.localId).reduce((a, d) => a + d.warmth, 0), session.started && state.day.phase === 'playing' && roundScreen === null);

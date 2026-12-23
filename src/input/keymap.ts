@@ -8,7 +8,7 @@ import { Button } from '../sim/input';
  */
 export type Action =
   | 'up' | 'down' | 'left' | 'right'
-  | 'jump' | 'interact' | 'throw' | 'drop' | 'sled' | 'dash' | 'send' | 'ping'
+  | 'jump' | 'interact' | 'throw' | 'drop' | 'sled' | 'dash' | 'hook' | 'send' | 'ping'
   | 'camLeft' | 'camRight'
   | 'map' | 'quests' | 'follow' | 'seeThrough'
   | 'pick1' | 'pick2' | 'pick3' | 'skip' | 'snack1' | 'snack2';
@@ -38,6 +38,7 @@ export const ACTIONS: readonly ActionDef[] = [
   { id: 'jump', name: 'Jump (hold to glide)', group: 'Move', context: 'world', bit: Button.JUMP },
   { id: 'sled', name: 'Kick-sled', group: 'Move', context: 'world', bit: Button.SLED },
   { id: 'dash', name: 'Gale dash', group: 'Move', context: 'world', bit: Button.DASH },
+  { id: 'hook', name: 'Mail Hook', group: 'Move', context: 'world', bit: Button.HOOK },
   { id: 'interact', name: 'Interact (pick up, talk, deliver)', group: 'Actions', context: 'world', bit: Button.INTERACT },
   { id: 'throw', name: 'Throw (hold to aim)', group: 'Actions', context: 'world', bit: Button.THROW },
   { id: 'drop', name: 'Drop', group: 'Actions', context: 'world', bit: Button.DROP },
@@ -78,14 +79,14 @@ export interface Keymap { keys: Record<Action, [string, string]>; pad: Partial<R
 export const DEFAULT_KEYMAP: Keymap = {
   keys: {
     up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
-    jump: ['Space', ''], sled: ['ShiftLeft', 'ShiftRight'], dash: ['KeyC', ''],
+    jump: ['Space', ''], sled: ['ShiftLeft', 'ShiftRight'], dash: ['KeyC', ''], hook: ['KeyV', 'Mouse2'],
     interact: ['KeyE', 'KeyF'], throw: ['Mouse0', ''], drop: ['KeyQ', 'KeyG'], send: ['KeyX', ''], ping: ['Mouse1', 'KeyZ'],
     camLeft: ['Comma', ''], camRight: ['Period', ''],
     map: ['KeyM', ''], quests: ['Tab', 'KeyJ'], follow: ['KeyR', ''], seeThrough: ['KeyT', ''],
     pick1: ['Digit1', ''], pick2: ['Digit2', ''], pick3: ['Digit3', ''], skip: ['Digit4', ''], snack1: ['Digit5', ''], snack2: ['Digit6', ''],
   },
   pad: {
-    jump: 0, interact: 2, throw: 7, drop: 1, sled: 6, dash: 5, send: 4, ping: 3,
+    jump: 0, interact: 2, throw: 7, drop: 1, sled: 6, dash: 5, hook: 3, send: 4, ping: 11,
     map: 8, quests: 13, follow: 12, seeThrough: 10,
     pick1: 14, pick2: 12, pick3: 15, skip: 13,
     // The D-pad eats Snacks (◀ first pocket, ▶ second) whenever no Stamp offer is open; an open offer takes it first.
@@ -115,6 +116,13 @@ export function parseKeymap(raw: unknown): Keymap {
     const p = r.pad?.[a.id];
     if (p === null) delete out.pad[a.id];
     else if (Number.isInteger(p) && (p as number) >= 0 && (p as number) <= 15 && p !== PAD_RESERVED) out.pad[a.id] = p as number;
+  }
+  // M37: a keymap saved before the Mail Hook keeps its own bindings; the Hook only takes what is free.
+  if (r.keys && !('hook' in r.keys)) out.keys.hook = out.keys.hook.map((c) => (ACTIONS.some((a) => a.id !== 'hook' && out.keys[a.id].includes(c)) ? '' : c)) as [string, string];
+  if (r.pad && !('hook' in r.pad)) {
+    // Y was Ping's by default: it goes to the Hook, and Ping moves to R3 if that is free.
+    if (out.pad.ping === 3) { if (ACTIONS.some((a) => a.id !== 'ping' && out.pad[a.id] === 11)) delete out.pad.ping; else out.pad.ping = 11; }
+    if (ACTIONS.some((a) => a.id !== 'hook' && overlap(a, defOf('hook'), true) && out.pad[a.id] === 3)) delete out.pad.hook;
   }
   return out;
 }

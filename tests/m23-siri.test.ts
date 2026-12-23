@@ -25,7 +25,7 @@ const flat = (p: PlayerState): PlayerBody => ({
     const y = Math.max(d.y, CAPSULE_CENTER_Y - p.pos.y);
     return { movement: { x: d.x, y, z: d.z }, grounded: p.pos.y + y <= CAPSULE_CENTER_Y + 1e-6 && d.y <= 0 };
   },
-  teleport() {}, remove() {}, ledge: () => null, floor: () => null,
+  teleport() {}, remove() {}, ledge: () => null, floor: () => null, clear: () => true,
 });
 const mods = (m: Partial<MoveMods>): MoveMods => ({ ...NO_MODS, airJump: true, dash: true, ...m });
 const step = (p: PlayerState, body: PlayerBody, m: MoveMods, f: Partial<InputFrame> = {}) => updatePlayer(p, { ...emptyInput(), ...f }, DT, body, m);

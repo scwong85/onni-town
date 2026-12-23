@@ -197,6 +197,8 @@ body.touch, body.touch canvas { touch-action:none; }
 #touch .pad-drop { right:162px; bottom:2px; width:50px; height:50px; font-size:22px; }
 #touch .pad-sled { right:84px; bottom:86px; width:52px; height:52px; font-size:13px; }
 #touch .pad-dash { right:146px; bottom:68px; width:52px; height:52px; font-size:13px; background:rgba(159,212,240,.9); }
+.bargain { color:#b0432e; }
+#touch .pad-hook { right:82px; bottom:144px; width:52px; height:52px; font-size:13px; background:rgba(244,197,120,.92); }
 #touch .pad-send { right:196px; bottom:122px; width:48px; height:48px; font-size:22px; background:rgba(147,196,125,.9); }
 body.touch #prompt { left:50%; transform:translateX(-50%); bottom:auto; top:64px; font-size:15px; max-width:70vw; text-align:center; }
 body.touch #charge { bottom:auto; top:110px; }
@@ -548,6 +550,11 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span { anima
 .end-banner.won { background:linear-gradient(135deg, #d9f2c8, #ffe6a0); } .end-banner.lost { background:linear-gradient(135deg, #f0e0d8, #e8e4dc); }
 .day-strip { display:flex; gap:6px; overflow-x:auto; padding:4px 2px 8px; } .day-strip .day { flex:1 0 86px; background:var(--paper); border:2px solid var(--line); border-radius:10px; padding:6px; display:flex; flex-direction:column; align-items:center; font-size:12px; gap:2px; }
 .day-strip .day.met { border-color:var(--good); } .day-strip .day .w { font:600 15px var(--display); font-variant-numeric:tabular-nums; } .day-strip .day .tick { font-weight:700; } .day-strip .day.met .tick { color:var(--good); } .day-strip .day:not(.met) .tick { color:var(--bad); }
+.fb-pages { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px; }
+.fb-page { border:2px solid var(--line); border-radius:10px; padding:8px 10px; text-align:left; font-size:13px; } .fb-page h3 { margin:0 0 4px; font-size:16px; } .fb-page.unmet { border-style:dashed; } .fb-page.full { border-color:#e0a030; }
+.fb-tasks { list-style:none; padding:0; margin:6px 0; } .fb-tasks li.done { font-weight:600; } .fb-name input { font:inherit; width:9em; margin:2px 6px 2px 4px; padding:2px 6px; border-radius:6px; border:2px solid var(--line); }
+.fb-first { text-align:center; margin-bottom:10px; } .fb-first .btn { margin:4px; }
+.ui.fb-ask { position:fixed; left:0; right:0; bottom:18vh; display:flex; justify-content:center; z-index:30; pointer-events:none; } .ui.fb-ask .card { pointer-events:auto; max-width:360px; text-align:center; }
 .album { max-width:760px; } .album-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:8px; }
 .album-cell { font:inherit; border:0; background:transparent; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11px; color:inherit; cursor:pointer; padding:4px; border-radius:8px; text-align:center; } .album-cell:hover, .album-cell:focus-visible { background:#33415c10; }
 /* A6: courier story letters in the Album. */
@@ -904,6 +911,10 @@ body.hud-quiet:not(.hud-always) #quest-btn, body.hud-quiet:not(.hud-always) #set
 body.touch.hud-quiet:not(.hud-always) #quest-btn, body.touch.hud-quiet:not(.hud-always) #settings-btn, body.touch.hud-quiet:not(.hud-always) #map-btn, body.touch.hud-quiet:not(.hud-always) #book-chip { opacity:.5; }
 #hint.quiet { opacity:0; }
 
+#task-line { top: 74px; left: 50%; transform: translateX(-50%); padding: 3px 12px; border-radius: 999px; background: rgba(255, 250, 242, .92); font-size: 13px; white-space: nowrap; pointer-events: none; }
+#challenges .card { max-width: 560px; margin: auto; display: flex; flex-direction: column; gap: 10px; }
+#challenges [data-challenge] { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px 14px; border: 2px solid #c9b79a; border-radius: 14px; background: #fffaf2; color: inherit; font: inherit; cursor: pointer; }
+#challenges [data-challenge]:hover, #challenges [data-challenge]:focus-visible { border-color: #e8953c; }
 `;
 
 export function injectStyles(): void {

@@ -1,3 +1,4 @@
+import { cleanName, newPage, together, type Outing } from '../sim/animals';
 import { addMaterials, souvenirs } from '../sim/home';
 import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPetDef, isEarned, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
@@ -171,9 +172,13 @@ export function hireCourier(save: PlayerSave, id: string): PlayerSave | null {
 /** Free play starts over: its book, couriers, coins, Warmth, rank, gear, pets, quests and days. Rounds, the Album, post stamps, cosmetics and restored places stay. */
 export function resetFreePlay(save: PlayerSave): PlayerSave {
   return {
-    ...save, rank: 1, rankTest: false, warmth: 0, coins: 0, gear: [], pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [],
+    ...save, rank: 1, rankTest: false, warmth: 0, coins: 0, gear: [], pets: { owned: [], along: [], coats: {} }, animals: {}, postmarks: [], quests: { done: [] }, letters: [],
     town: { ...save.town, day: 0, lateMail: [] }, free: emptyFree(),
   };
+}
+/** M39: a district challenge passed. */
+export function addPostmark(save: PlayerSave, id: string): PlayerSave {
+  return save.postmarks.includes(id) ? save : { ...save, postmarks: [...save.postmarks, id] };
 }
 /** The evening Stamp store: buy a Stamp into the collection (equipped if a slot is free; it must add or upgrade). */
 export function buyFreeStamp(save: PlayerSave, id: string): PlayerSave | null {
@@ -202,12 +207,28 @@ export function buyGear(save: PlayerSave, id: string): PlayerSave | null {
   return { ...save, coins: save.coins - g.cost, gear: [...save.gear, id] };
 }
 
-/** Adopt a pet at the pet shop (M13). It comes along from tomorrow if there is room for another. */
-export function adoptPet(save: PlayerSave, id: string): PlayerSave | null {
-  const d = petDefs.find((p) => p.id === id);
-  if (!d || save.pets.owned.includes(id) || save.coins < d.cost) return null;
-  const along = save.pets.along.length < petsAllowed(save) ? [...save.pets.along, id] : save.pets.along;
-  return { ...save, coins: save.coins - d.cost, pets: { ...save.pets, owned: [...save.pets.owned, id], along } };
+/**
+ * M38: an animal met and won over (or the first one chosen). It gets a page in the field book and comes along at once:
+ * with room for one, it takes the place of whoever came before.
+ */
+export function meetAnimal(save: PlayerSave, id: PetKind, day: number, district: string): PlayerSave | null {
+  if (!isPetKind(id) || save.animals[id]) return null;
+  const owned = save.pets.owned.includes(id) ? save.pets.owned : [...save.pets.owned, id];
+  const along = [...save.pets.along.filter((p) => p !== id), id].slice(-petsAllowed(save));
+  return { ...save, animals: { ...save.animals, [id]: newPage(day, district) }, pets: { ...save.pets, owned, along } };
+}
+
+/** M38: what you call it. */
+export function nameAnimal(save: PlayerSave, id: PetKind, name: string): PlayerSave {
+  const page = save.animals[id];
+  return page ? { ...save, animals: { ...save.animals, [id]: { ...page, name: cleanName(name) } } } : save;
+}
+
+/** M38: a delivery made with these animals along goes into their pages. */
+export function recordOuting(save: PlayerSave, along: readonly PetKind[], o: Omit<Outing, 'matched'>, paws?: PetKind): PlayerSave {
+  const animals = { ...save.animals };
+  for (const k of new Set(along)) { const page = animals[k]; if (page) animals[k] = together(k, page, { ...o, matched: paws === k }); }
+  return { ...save, animals };
 }
 
 /** How many pets this courier may bring (rank, and the pet harness). */

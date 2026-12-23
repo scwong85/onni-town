@@ -1,3 +1,6 @@
+import type { TaskState } from '../sim/tasks';
+import { PET_KINDS } from '../sim/content';
+import type { ViewWild } from '../sim/view';
 import { npcDefs, type Look } from '../sim/content';
 import type { InputFrame } from '../sim/input';
 import type { MoveMode, Scene } from '../sim/players';
@@ -6,7 +9,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 32; // M31: a climb (Mantle) in player snapshots
+export const PROTOCOL_VERSION = 35; // M39: the day's task
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -111,6 +114,11 @@ export interface SnapPlayer {
   mantle?: number;
   mantleLen?: number;
   mantleTo?: Vec3;
+  /** M37 Mail Hook: seconds left of a pull (negative: cooling), where to, the last hook caught, the button last tick. */
+  hookT?: number;
+  hookTo?: Vec3;
+  hookLast?: number;
+  hookHeldPrev?: boolean;
   /** M23a Siri: seconds left of the pull-out burst and of a power slide, and until the next slide (to 1/100 s). */
   burst?: number;
   slide?: number;
@@ -145,6 +153,8 @@ export interface SnapParcel {
   pos: Vec3;
 }
 
+const WILD_BYTES = 11;
+
 /** M23c: `out` while on an errand or a pickup; `to`: the townsperson it is going to (a sender, then the recipient). */
 export interface SnapPet { owner: number; slot: number; pos: Vec3; facing: number; moving: boolean; out?: boolean; to?: string }
 
@@ -161,8 +171,13 @@ export interface Snapshot {
   broken?: number[];
   /** M23c Road Works: the speed strips down now (x, z; to 1 cm). */
   strips?: { x: number; y: number; z: number }[];
+  /** M38: animals not yet won over. */
+  wild?: ViewWild[];
+  /** M39: the day's task (its id comes with the plan). */
+  task?: Omit<TaskState, 'id'>;
 }
 
+const TASK_RESULTS = ['open', 'passed', 'failed'] as const;
 const MODES: MoveMode[] = ['grounded', 'airborne', 'gliding', 'sledding'];
 const POS_SCALE = 100; // 1 cm
 const TIME_SCALE = 2550; // coyote/jump-buffer windows are <= 0.1 s -> 1/2550 s steps in a u8
@@ -170,7 +185,10 @@ const q16 = (v: number) => Math.max(-32768, Math.min(32767, Math.round(v * POS_S
 const qTime = (v: number) => Math.max(0, Math.min(255, Math.round(v * TIME_SCALE)));
 const npcIndex = (id: string) => Math.max(0, npcDefs.findIndex((n) => n.id === id));
 
-const PLAYER_BYTES = 43;
+const PLAYER_BYTES = 45;
+/** M37: a player on the line carries where to (flagged in the verbs byte). */
+const HOOK_BYTES = 6;
+const hooking = (p: { hookT?: number; hookTo?: unknown }) => (p.hookT ?? 0) > 0 && !!p.hookTo;
 /** M31: a climbing player's record carries 8 more bytes (flagged in the verbs byte). */
 const MANTLE_BYTES = 8;
 const climbing = (p: { mantle?: number; mantleTo?: unknown }) => (p.mantle ?? 0) > 0 && !!p.mantleTo;
@@ -185,7 +203,7 @@ const PET_BYTES = 11;
 export function encodeSnapshot(s: Snapshot): ArrayBuffer {
   const broken = (s.broken ?? []).filter((i) => i >= 0 && i < 255).slice(0, 255);
   const strips = (s.strips ?? []).slice(0, 255);
-  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.players.filter(climbing).length * MANTLE_BYTES + s.parcels.length * PARCEL_BYTES + s.pets.length * PET_BYTES + 1 + broken.length + 1 + strips.length * 6);
+  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.players.filter(climbing).length * MANTLE_BYTES + s.players.filter(hooking).length * HOOK_BYTES + s.parcels.length * PARCEL_BYTES + s.pets.length * PET_BYTES + 1 + broken.length + 1 + strips.length * 6 + 1 + (s.wild?.length ?? 0) * WILD_BYTES + 1 + (s.task ? 4 + s.task.helpers.length * 6 : 0));
   const v = new DataView(buf);
   let o = 0;
   v.setUint8(o++, MSG_SNAPSHOT);
@@ -222,7 +240,12 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, p.stride ?? 0)) * 100));
     v.setUint8(o++, (p.leap ? 1 : 0) | (p.diving ? 2 : 0) | ((Math.min(3, p.dashCount ?? 0) & 3) << 2) | (p.aiming ? 16 : 0) | ((Math.min(7, p.streak ?? 0) & 7) << 5));
     for (const t of [p.burst, p.slide, p.slideCd]) v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, t ?? 0)) * 100));
-    v.setUint8(o++, ((p.formation ?? 0) & 3) | (p.braced ? 4 : 0) | (p.ramming ? 8 : 0) | (climbing(p) ? 16 : 0));
+    v.setUint8(o++, ((p.formation ?? 0) & 3) | (p.braced ? 4 : 0) | (p.ramming ? 8 : 0) | (climbing(p) ? 16 : 0) | (hooking(p) ? 32 : 0) | (p.hookHeldPrev ? 64 : 0));
+    // A pull that has just ended is never sent as 0 while it cools.
+    const ht = p.hookT ?? 0;
+    v.setInt8(o++, ht === 0 ? 0 : Math.max(-127, Math.min(127, ht > 0 ? Math.max(1, Math.round(ht * 100)) : Math.min(-1, Math.round(ht * 100)))));
+    v.setUint8(o++, ((p.hookLast ?? -1) + 1) & 255);
+    if (hooking(p)) for (const n of [p.hookTo!.x, p.hookTo!.y, p.hookTo!.z]) { v.setInt16(o, q16(n)); o += 2; }
     if (climbing(p)) {
       for (const t of [p.mantle, p.mantleLen]) v.setUint8(o++, Math.max(1, Math.round(Math.max(0, Math.min(2.55, t ?? 0)) * 100)));
       for (const n of [p.mantleTo!.x, p.mantleTo!.y, p.mantleTo!.z]) { v.setInt16(o, q16(n)); o += 2; }
@@ -252,6 +275,23 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
   for (const i of broken) v.setUint8(o++, i);
   v.setUint8(o++, strips.length);
   for (const q of strips) for (const n of [q.x, q.y, q.z]) { v.setInt16(o, q16(n / 10)); o += 2; }
+  v.setUint8(o++, s.wild?.length ?? 0);
+  for (const w of s.wild ?? []) {
+    v.setUint8(o++, PET_KINDS.indexOf(w.kind));
+    for (const n of [w.pos.x, w.pos.y, w.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
+    const f = ((w.facing + Math.PI) / (2 * Math.PI)) % 1;
+    v.setUint16(o, Math.round((f < 0 ? f + 1 : f) * 65535)); o += 2;
+    v.setUint8(o++, w.moving ? 1 : 0);
+    v.setUint8(o++, Math.round(w.progress * 255));
+  }
+  v.setUint8(o++, s.task ? 1 : 0);
+  if (s.task) {
+    v.setUint8(o++, TASK_RESULTS.indexOf(s.task.result));
+    v.setUint8(o++, s.task.saved);
+    v.setUint8(o++, s.task.lost);
+    v.setUint8(o++, s.task.helpers.length);
+    for (const h of s.task.helpers) for (const n of [h.x, h.y, h.z]) { v.setInt16(o, q16(n)); o += 2; }
+  }
   return buf;
 }
 
@@ -286,17 +326,21 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     const stride = v.getUint8(o++) / 100, moves = v.getUint8(o++);
     const burst = v.getUint8(o++) / 100, slide = v.getUint8(o++) / 100, slideCd = v.getUint8(o++) / 100;
     const verbs = v.getUint8(o++), formation = verbs & 3, braced = (verbs & 4) !== 0, ramming = (verbs & 8) !== 0;
+    const hookT = v.getInt8(o++) / 100, hookLast = v.getUint8(o++) - 1;
     let mantle = 0, mantleLen = 0;
     const mt: number[] = [];
     if (verbs & 16) {
       mantle = v.getUint8(o++) / 100; mantleLen = v.getUint8(o++) / 100;
       for (let k = 0; k < 3; k++) { mt.push(v.getInt16(o) / POS_SCALE); o += 2; }
     }
+    const ht: number[] = [];
+    if (verbs & 32) for (let k = 0; k < 3; k++) { ht.push(v.getInt16(o) / POS_SCALE); o += 2; }
     players.push({
       id, ack, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, vel: { x: n[3]!, y: n[4]!, z: n[5]! }, facing,
       airJumpUsed: (f2 & 1) !== 0, dashUsed: (f2 & 2) !== 0, dashHeldPrev: (f2 & 8) !== 0, dashTime, wallTime,
       wallNx: Math.sin(wa), wallNz: Math.cos(wa),
-      mode: mantle > 0 ? 'mantling' : f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
+      hookT, hookLast, hookHeldPrev: (verbs & 64) !== 0, ...(ht.length ? { hookTo: { x: ht[0]!, y: ht[1]!, z: ht[2]! } } : {}),
+      mode: mantle > 0 ? 'mantling' : ht.length ? 'hooking' : f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
       coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, zone: (flags & 64) !== 0, board: (flags & 128) !== 0, burst, slide, slideCd, formation, braced, ramming,
       ...(mantle > 0 ? { mantle, mantleLen, mantleTo: { x: mt[0]!, y: mt[1]!, z: mt[2]! } } : {}),
       scene: flags & 16 ? { npcId: npcDefs[npcIdx]?.id ?? '', stars, line, lineCount, ...(convo !== NO_CONVO ? { talk: { convo, about, choice: choice === 255 ? -1 : choice } } : {}) } : null,
@@ -333,7 +377,25 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
   const strips: { x: number; y: number; z: number }[] = [];
   const ns = o < buf.byteLength ? v.getUint8(o++) : 0;
   for (let i = 0; i < ns; i++) { const x = v.getInt16(o) / 10, y = v.getInt16(o + 2) / 10, z = v.getInt16(o + 4) / 10; o += 6; strips.push({ x, y, z }); }
-  return { tick, day, ended, players, parcels, pets, broken, ...(strips.length ? { strips } : {}) };
+  const wild: ViewWild[] = [];
+  const nw = o < buf.byteLength ? v.getUint8(o++) : 0;
+  for (let i = 0; i < nw; i++) {
+    const kind = PET_KINDS[v.getUint8(o++)]!;
+    const n: number[] = [];
+    for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
+    const facing = (v.getUint16(o) / 65535) * 2 * Math.PI - Math.PI; o += 2;
+    const moving = v.getUint8(o++) === 1, progress = v.getUint8(o++) / 255;
+    wild.push({ kind, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, facing, moving, progress });
+  }
+  let task: Snapshot['task'];
+  if (o < buf.byteLength && v.getUint8(o++)) {
+    const result = TASK_RESULTS[v.getUint8(o++)] ?? 'open';
+    const saved = v.getUint8(o++), lost = v.getUint8(o++), count = v.getUint8(o++);
+    const helpers: TaskState['helpers'] = [];
+    for (let i = 0; i < count; i++) { helpers.push({ x: v.getInt16(o) / POS_SCALE, y: v.getInt16(o + 2) / POS_SCALE, z: v.getInt16(o + 4) / POS_SCALE }); o += 6; }
+    task = { result, saved, lost, helpers };
+  }
+  return { tick, day, ended, players, parcels, pets, broken, ...(strips.length ? { strips } : {}), ...(wild.length ? { wild } : {}), ...(task ? { task } : {}) };
 }
 
 const INPUT_BYTES = 14;

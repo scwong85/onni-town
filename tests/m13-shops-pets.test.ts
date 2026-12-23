@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { migrate, upTo5 } from '../src/save/migrate';
 import type { PlayerSave } from '../src/save/types';
-import { adoptPet, buyGear, freshSave, noPets, petsOf, togglePet } from '../src/save/save';
+import { buyGear, freshSave, meetAnimal, noPets, petsOf, togglePet } from '../src/save/save';
 import { type PetKind } from '../src/sim/content';
 import { planDay, shopFront } from '../src/sim/dayplan';
 import { Button } from '../src/sim/input';
@@ -73,16 +73,17 @@ describe('M13 saves: pets leave the cosmetics, gear and pets are bought', () => 
     expect(c.pets).toMatchObject({ owned: ['corgi'], along: ['corgi'] });
   });
 
-  it('gear needs the Coins and the rank; a first pet is chosen to come along; pets can be swapped or left home', () => {
+  it('gear needs the Coins and the rank; a first animal comes along; it can be swapped or left home', () => {
     const s = { ...freshSave(), coins: 2000 };
     expect(buyGear({ ...s, coins: 10 }, 'shoes')).toBeNull();
     expect(buyGear(s, 'big_satchel')).toBeNull(); // from rank 3
     const g = buyGear(s, 'shoes')!;
     expect(g.coins).toBe(1700);
     expect(buyGear(g, 'shoes')).toBeNull();
-    const p = adoptPet(g, 'seal')!;
+    const p = meetAnimal(g, 'seal', 1, 'harbour')!;
     expect(p.pets).toMatchObject({ owned: ['seal'], along: ['seal'] });
-    expect(adoptPet(p, 'cat')!.pets.along).toEqual(['seal']); // rank 1: one pet along
+    expect(meetAnimal(p, 'seal', 2, 'harbour')).toBeNull(); // met once
+    expect(meetAnimal(p, 'cat', 2, 'oldtown')!.pets.along).toEqual(['cat']); // one at a time
     expect(togglePet(p, 'corgi')).toBeNull();
     expect(togglePet(p, 'seal')!.pets.along).toEqual([]);
     expect(noPets(p).pets.along).toEqual([]);

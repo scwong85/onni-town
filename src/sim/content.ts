@@ -78,7 +78,7 @@ export const gearDefs = gearData as GearDef[];
 export const getGear = (id: string): GearDef | undefined => gearDefs.find((g) => g.id === id);
 
 /** Pets from the pet shop (M13). */
-export type PetKind = 'cat' | 'seal' | 'pelican' | 'corgi' | 'goat';
+export type PetKind = 'cat' | 'seal' | 'pelican' | 'corgi' | 'goat' | 'fox' | 'otter';
 export interface PetDef {
   id: PetKind; name: string; blurb: string; cost: number;
   /** Parcels it can carry for you (the cat carries only what it fetched). */
@@ -93,6 +93,8 @@ export interface PetDef {
   duo?: boolean;
   /** Trot speed (m/s). */
   speed: number;
+  /** M38: only met in the town, never sold. */
+  wild?: boolean;
   /** Graphics PR 8 (render only): coats to choose from; the renderer picks one per pet, deterministically. */
   variants?: { name: string; colors: Record<string, string> }[];
 }
@@ -103,8 +105,8 @@ export const getPetDef = (id: string): PetDef => {
   if (!d) throw new Error(`unknown pet ${id}`);
   return d;
 };
-/** How many pets may come along (play test after M14): one, two from rank 3, three at rank 5, plus the harness. */
-export const petLimit = (rank: number, extra = 0): number => Math.min(4, (rank >= 5 ? 3 : rank >= 3 ? 2 : 1) + Math.max(0, Math.round(extra)));
+/** How many pets may come along: one (M38: the choice should matter), plus the harness. Wilma's pack is its own rule. */
+export const petLimit = (_rank: number, extra = 0): number => Math.min(4, 1 + Math.max(0, Math.round(extra)));
 export const isPetKind = (x: unknown): x is PetKind => typeof x === 'string' && (PET_KINDS as string[]).includes(x);
 
 /** Walk-in shops in town (M13). */

@@ -93,6 +93,12 @@ export class Animator {
       armL = -0.6; armR = -0.6; spreadL = spreadR = 0.55;
       if (this.style === 'kai') { armL = -2.6; armR = -2.6; spreadL = spreadR = 0.25; } // reaching for a catch
       if (this.style === 'bruno') { armL = -0.2; armR = -0.2; spreadL = spreadR = 0.9; r.footL.position.y = 0.18; r.footR.position.y = 0.18; }
+    } else if (mode === 'hooking') {
+      // M37 Mail Hook: one hand on the line, the legs trailing.
+      r.root.position.y = 0; r.root.rotation.x = 0.55;
+      r.footL.position.y = 0.3; r.footR.position.y = 0.2;
+      r.footL.position.z = -0.2; r.footR.position.z = -0.3;
+      armR = -2.9; armL = 0.8; spreadL = 0.5; spreadR = 0.1;
     } else if (mode === 'mantling') {
       // M31 Mantle: arms up on the ledge, one knee coming up, leaning in.
       const k = 0.5 + 0.5 * Math.sin(this.clock * 9);
