@@ -68,7 +68,7 @@ The pillars:
 
 **Keep your speed**: whatever you have above running pace (from a dash, the Hook, a sled, a vault or stairs going down) fades over about a second while you keep running that way. Let go of the stick or turn sharply and you brake as usual. **Hop and jump**: tap jump for a small hop, hold it for the full height. **Skip**: jump again just as you land, on the move.
 
-**Vault (Ronja)**: run straight at a low wall, bench or crate and she springs off it into a long, fast leap, far enough to clear the next one. Crates stand along the routes in every district. Not with heavy mail or the hand cart. Everyone else climbs, which now takes a blink.
+**Vault (Ronja)**: run straight at a low wall, bench or crate and she springs off it into a long, fast leap, far enough to clear the next one. Crates stand along the streets in every district. Not with heavy mail or the hand cart. Everyone else climbs, which now takes a blink.
 
 **Pass (Kai)**: tap Throw while running (a quick tap; holding it is a normal throw) and the parcel flies on ahead. While it is in the air a **Jump!** marker shows: jump, and the catch throws you up high and gives back your double jump. It works when the recipient is more than a few steps away or not in front of you. Run on under it without jumping and it drops into your hands.
 
@@ -76,7 +76,7 @@ The pillars:
 
 **Climbing (M31)**: everyone climbs. Walk into a ledge 0.35–1.3 m high (a low wall, a crate, a quay edge) and the courier pulls up onto it almost at once (about 0.2 s). Jump at a wall a little too high and you catch the edge in the air instead (up to about 2.2 m above the ground; the cliffs still need a double jump). Fragile mail does not stop a climb, and it never cracks on one. A stack climbs slower (0.7 s) and wobbles as it goes. Two-person parcels and the hand cart cannot climb. A climb gives back the air jump and the dash.
 
-**Mail Hook (M37)**: press V, right click or Y (the Hook button on a phone). The line goes the way you face, up to 16 m, to a brass ring on a pole or roof eave, or to a loose parcel, which comes to your hands. **Follow the wire:** the poles stand in straight lines along the streets in every district, joined by a golden wire, so hook after hook takes you round town without zig-zagging. **Keep steering and the hook slings you on** at 10 m/s the way the stick points: straight on, over the roof, or round a corner. Let go of the stick to be set down on the roof instead. An umbrella carries the sling further, and pressing the Hook again in the air goes straight to the next ring. Jump lets go early and slings you too. A sling ends in a drop, so with fragile mail glide down or skip. **What you would catch** has a bright ring and a marker with the key, with an arrow when it is off the screen; on a phone the Hook button glows (and dims when there is nothing to catch). Heavy parcels and the hand cart keep your feet on the ground. In rounds it is a skill you buy in the shop; in free play it comes at rank 2. Siri is slung 20% faster, Bruno reaches less far but reels parcels from further, and Kai catches parcels in the air.
+**Mail Hook (M37)**: press V, right click or Y (the Hook button on a phone). The line goes the way you face, up to 16 m, to a brass ring on a roof eave, lamp or tower, or to a loose parcel, which comes to your hands. **Keep steering and the hook slings you on** at 10 m/s the way the stick points: straight on, over the roof, or round a corner. Let go of the stick to be set down on the roof instead. An umbrella carries the sling further, and pressing the Hook again in the air goes straight to the next ring. Jump lets go early and slings you too. A sling ends in a drop, so with fragile mail glide down or skip. **What you would catch** has a bright ring and a marker with the key, with an arrow when it is off the screen; on a phone the Hook button glows (and dims when there is nothing to catch). Heavy parcels and the hand cart keep your feet on the ground. In rounds it is a skill you buy in the shop; in free play it comes at rank 2. Siri is slung 20% faster, Bruno reaches less far but reels parcels from further, and Kai catches parcels in the air.
 
 **Bargains**: a Stamp that changes a rule and costs something. The round's shop always shows one, and a book holds two at most (section 6).
 
@@ -593,7 +593,7 @@ Teach a movement skill. Other Stamps may need one.
 | Double Jump | common |  | Jump again in the air, and kick off walls. | role: utility |
 | Gale Dash | common |  | C / RB: a burst of speed, and ride wind gusts. | role: utility |
 | Kick-sled | common |  | Hold Shift / LT to sled downhill and on snow. | role: utility |
-| Mail Hook | common |  | V / right click: a line to hooks on poles and roofs that slings you on the way you steer, or reels in a loose parcel. | role: utility |
+| Mail Hook | common |  | V / right click: a line to roofs and lamps that slings you on the way you steer, or reels in a loose parcel. | role: utility |
 | Swoop | common |  | Dash past a parcel's recipient and they take it from your hands, and you get the dash back. Needs Gale Dash. | role: utility; works with canDash |
 | Umbrella Glide | common |  | Hold Jump in the air to glide. | role: utility |
 

@@ -3,14 +3,9 @@
 ## 2026-12-23 — Climb, Vault and Pass (play test)
 
 - **Climbing starts almost at once:** about 0.2 s from the push to the top (was 0.6 s).
-- **Vault now pays:** Ronja springs off the obstacle into a long leap at 10 m/s. New crate rows stand by the hook routes in every district.
+- **Vault now pays:** Ronja springs off the obstacle into a long leap at 10 m/s. New crate rows stand along the streets in every district.
 - **Pass can be seen:** a **Jump!** marker (and a glowing Jump button on a phone) shows while a passed parcel is in the air, and a tap of up to 0.35 s now counts (was 0.2 s).
 - Protocol 37.
-
-## 2026-12-23 — Hook routes (play test)
-
-- **The hooks were scattered, so a chain zig-zagged.** They now stand on poles in straight lines along the streets of all eight districts, a golden wire joining each to the next. A test slings every wire both ways: the next hook is always in reach (Bruno's shorter line too) and in sight.
-- A few roof hooks remain, well away from the routes, for getting up high.
 
 ## 2026-12-23 — The Mail Hook slings you on (play test)
 
