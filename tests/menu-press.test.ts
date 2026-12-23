@@ -111,3 +111,19 @@ describe('Send that closed the Dispatch board (the X key)', () => {
     }
   });
 });
+
+describe('Drop with empty hands', () => {
+  it('takes a parcel from a pet at heel, and leaves one that is off on an errand alone', async () => {
+    const w = await dispatcher(), s = w.state;
+    const [near, far] = s.pets.filter((q) => q.owner === 0);
+    const [a, b] = s.parcels.filter((q) => !q.delivered && !q.pet && !q.bag);
+    for (const [q, pet] of [[a!, near!], [b!, far!]] as const) Object.assign(q, { withSender: false, holder: null, pet: true, petOf: 0, petSlot: pet.slot });
+    far!.errand = b!.uid;
+    const drop = () => { tickAs(w, 0, { buttons: Button.DROP }); tickAs(w, 0); };
+    drop();
+    expect(a!.pet).toBe(false);
+    drop();
+    expect(b!.pet).toBe(true);
+    expect(far!.errand).toBe(b!.uid);
+  });
+});

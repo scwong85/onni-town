@@ -963,7 +963,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       release(s, held, p.id, active);
       scatter(world, p);
     } else if (drop) {
-      // Empty hands: set down what the satchel and the pets carry, one per press (play test after M15).
+      // Empty hands: set down what the satchel and the pets at heel carry, one per press (play test after M15).
       const kept = nextKept(s, p.id);
       if (kept) setDown(s, kept, p);
     }
@@ -1749,11 +1749,15 @@ function release(s: WorldState, parcel: ParcelState, playerId: number, active: r
   s.events.push({ tick: s.tick, type: 'drop', playerId, parcelUid: parcel.uid });
 }
 
-/** What Drop with empty hands sets down next: the satchel first, then the pets, last slot first (the same order everywhere). */
+/**
+ * What Drop with empty hands sets down next: the satchel first, then the pets, last slot first (the same order everywhere).
+ * Only pets at heel (play test): one that is off somewhere keeps what it carries, or a stray Drop undoes its delivery.
+ */
 export function nextKept<Q extends { uid: number; delivered: boolean; pet: boolean; bag?: boolean; petOf?: number; petSlot?: number }>(
-  s: { parcels: readonly Q[] }, id: number,
+  s: { parcels: readonly Q[]; pets?: readonly { owner: number; slot?: number; errand?: number; fetching?: number; out?: boolean }[] }, id: number,
 ): Q | undefined {
-  const mine = s.parcels.filter((q) => !q.delivered && (q.pet || q.bag) && (q.petOf ?? 0) === id);
+  const away = new Set((s.pets ?? []).filter((q) => q.owner === id && (q.out || (q.errand ?? -1) !== -1 || (q.fetching ?? -1) >= 0)).map((q) => q.slot ?? 0));
+  const mine = s.parcels.filter((q) => !q.delivered && (q.bag || (q.pet && !away.has(q.petSlot ?? 0))) && (q.petOf ?? 0) === id);
   return mine.sort((a, b) => Number(Boolean(b.bag)) - Number(Boolean(a.bag)) || (b.petSlot ?? 0) - (a.petSlot ?? 0) || b.uid - a.uid)[0];
 }
 
