@@ -1,7 +1,7 @@
 # Research: what platformers can teach our couriers (for review)
 
 Status: **research only, nothing built.** 2026-12-23. No spoilers. The numbers about our game come from the code. The outside
-sources were read as search excerpts, not full pages (the network here blocks them); points marked † are general knowledge of
+sources were read as search excerpts, not full pages (the network here blocks them), so the lessons
 below also lean on general knowledge of the games.
 
 ## 1. What makes the walk between two doors flat today
