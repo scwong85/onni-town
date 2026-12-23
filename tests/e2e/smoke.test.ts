@@ -591,7 +591,7 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await snap(page, '22-evening');
     // UX PR 5: the evening wardrobe's tabs.
     await page.click('#wr-tab-pets');
-    expect(await page.textContent('.wr-evening')).toContain('Adopt at the pet shop');
+    expect(await page.textContent('.wr-evening')).toContain('Not met yet'); // M38: animals are met, not bought
     await page.click('#wr-tab-gear');
     expect(await page.textContent('.wr-evening')).toContain('courier supply');
     await page.click('#wr-tab-clothes');
@@ -1162,9 +1162,9 @@ describe('M13 shops and pets', () => {
     town: { restored: [], day: 3, lateMail: [] }, stats: { days: 3, deliveries: 0, stars: 0 }, ...over,
   });
 
-  it('the chosen pet comes along; gear bought mid-day works at once; a pet adopted today comes tomorrow', async () => {
+  it('the chosen pet comes along; gear bought mid-day works at once; the pet shop changes who comes along', async () => {
     const { page, errors } = await open(`${BASE}?seed=21&day=900&mode=endless`);
-    await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), v3({}));
+    await page.evaluate((s) => localStorage.setItem('onni.save', JSON.stringify(s)), v3({ pets: { owned: ['seal', 'corgi'], along: ['seal'] } }));
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     await page.click('#start-day');
@@ -1187,15 +1187,14 @@ describe('M13 shops and pets', () => {
     await page.waitForTimeout(500);
     await page.keyboard.press('KeyF');
     await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
-    await page.click('#shop [data-act="buy:corgi"]');
-    await page.click('#shop [data-act="pet:corgi"]');
+    await page.click('#shop [data-act="pet:corgi"]'); // M38: one you have met; one comes at a time
     expect(await page.textContent('#shop [data-act="pet:corgi"]')).toBe('✓ Comes along');
     await snap(page, '63-pet-shop');
     const save = await page.evaluate(() => (window as any).__onni.save());
     expect(save.gear).toEqual(['shoes']);
     expect(save.pets).toEqual({ owned: ['seal', 'corgi'], along: ['corgi'], coats: {} });
-    expect(save.coins).toBe(3000 - 300 - 1600);
-    expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['corgi']); // F2: a pet bought in a shop comes along at once (the seal goes home)
+    expect(save.coins).toBe(3000 - 300);
+    expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['corgi']); // F2: it comes along at once (the seal goes home)
     // Next morning: the corgi comes along.
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -1347,7 +1346,7 @@ describe('Play-test fixes after M13', () => {
 describe('Play test after M14: two pets, the delivery list, a pad on the results screen', () => {
   const v5 = {
     version: 6, name: 'Onni', rank: 3, rankTest: false, warmth: 0, coins: 0, friendship: {},
-    cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: ['corgi', 'seal'], along: ['corgi', 'seal'] },
+    cosmetics: { owned: [], equipped: {} }, gear: ['pet_harness'], pets: { owned: ['corgi', 'seal'], along: ['corgi', 'seal'] },
     town: { restored: [], day: 3, lateMail: [] }, stats: { days: 3, deliveries: 0, stars: 0 },
   };
 
@@ -2287,7 +2286,7 @@ describe('Graphics PR 7: couriers', () => {
 describe('Graphics PR 8: pets', () => {
   const save = {
     version: 6, name: 'Onni', rank: 3, rankTest: false, warmth: 0, coins: 0, friendship: {},
-    cosmetics: { owned: [], equipped: {} }, gear: [], pets: { owned: ['corgi', 'seal'], along: ['corgi', 'seal'] },
+    cosmetics: { owned: [], equipped: {} }, gear: ['pet_harness'], pets: { owned: ['corgi', 'seal'], along: ['corgi', 'seal'] },
     town: { restored: [], day: 3, lateMail: [] }, stats: { days: 3, deliveries: 0, stars: 0 },
   };
 

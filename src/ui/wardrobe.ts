@@ -3,6 +3,7 @@
  * free-play evening (Clothes, Pets and Gear tabs; buying happens at the shops in town). UI only: it changes the
  * save through save.ts and hands it back.
  */
+import { animalDef } from '../sim/animals';
 import { COSMETIC_SLOTS, cosmeticDefs, gearDefs, isEarned, petDefs, type CosmeticDef, type CosmeticSlot, type Look } from '../sim/content';
 import { courierTheme, festivalDefs } from '../sim/round';
 import { getCommission } from '../sim/commissions';
@@ -61,7 +62,7 @@ export function clothesHtml(save: PlayerSave, o: WardrobeOpts): string {
 export function petsHtml(save: PlayerSave): string {
   const tiles = petDefs.map((d) => {
     const owned = save.pets.owned.includes(d.id);
-    if (!owned) return `<div class="wr-pet dim"><b>${esc(d.name)}</b><span class="muted">Adopt at the pet shop in Old Town · ${d.cost} Coins</span></div>`;
+    if (!owned) return `<div class="wr-pet dim"><b>${esc(d.name)}</b><span class="muted">Not met yet · ${esc(animalDef(d.id)?.hint ?? '')}</span></div>`;
     const along = save.pets.along.includes(d.id);
     const variants = d.variants ?? [];
     const chosen = save.pets.coats[d.id];
