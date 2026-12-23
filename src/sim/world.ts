@@ -668,7 +668,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
         p.sendHeld = 0;
         if (!playing || p.scene) p.board = false;
         else if (send && raw.target !== undefined) dispatchPet(s, p, npcDefs[raw.target]?.id ?? '');
-        else if (send) { p.board = false; s.events.push({ tick: s.tick, type: 'board', playerId: p.id, open: false }); }
+        // The press that closes it is spent: letting go of it opens nothing, and holding it on sends no pet.
+        else if (send) { p.board = false; p.sendHeld = HERD.hold; s.events.push({ tick: s.tick, type: 'board', playerId: p.id, open: false }); }
       } else if (isDown(raw, Button.SEND) && playing && !p.scene) {
         const was = p.sendHeld;
         p.sendHeld += dt;

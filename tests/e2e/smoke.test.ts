@@ -2673,11 +2673,28 @@ describe('M22: every courier\'s throw', () => {
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => (window as any).__onni.world.state.tick)).toBe(tick); // solo: the day waits
     await snap(page, '190-dispatch-board');
-    await page.click('#map.board [data-sender]:not([disabled])');
+    // Play test: with a parcel in hand, clicks on the board are no throws, and the B that closes it is no Drop.
+    const inHand = () => page.evaluate(() => (window as any).__onni.world.state.parcels.some((q: any) => q.uid === (window as any).__uid && q.holder === 0));
+    await page.evaluate(() => {
+      const mail = (window as any).__onni.world.state.parcels.filter((q: any) => !q.delivered && q.withSender);
+      const q = mail.at(-1); q.withSender = false; q.holder = 0; (window as any).__uid = q.uid;
+    });
+    await page.click('#map.board [data-sender]:not([disabled])', { delay: 400 });
     await page.waitForFunction(() => (window as any).__onni.world.state.pets.some((p: any) => p.owner === 0 && p.errand === -3));
-    await page.click('#map.board [data-close]');
+    await page.click('#map.board [data-close]', { delay: 400 });
     await page.waitForFunction(() => !(window as any).__onni.world.state.players[0].board);
+    await page.waitForFunction(() => !document.querySelector('#map.board'));
     expect(await page.isVisible('#map')).toBe(false);
+    await page.waitForTimeout(300);
+    expect(await inHand()).toBe(true);
+    await page.keyboard.press('KeyX');
+    await page.waitForSelector('#map.board');
+    await setPad(page, [0, 0, 0, 0], [1]);
+    await page.waitForFunction(() => !(window as any).__onni.world.state.players[0].board);
+    const shut = await page.evaluate(() => (window as any).__onni.world.state.tick);
+    await page.waitForFunction((t) => (window as any).__onni.world.state.tick > t + 6, shut); // B still down as the day goes on
+    await setPad(page, [0, 0, 0, 0]);
+    expect(await inHand()).toBe(true);
     expect(errors).toEqual([]);
     await page.close();
   });

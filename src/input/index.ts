@@ -22,6 +22,9 @@ export class InputManager {
   /** Set while the free camera is on: the right stick looks around instead of stepping. */
   freeLook = false;
   private padButtons = 0;
+  /** What the controller held at the last poll, and the presses that belong to a menu: made while it had the controller, until let go. */
+  private padHeld = 0;
+  private menuPress = 0;
   /** Set each frame by the menu navigation: a panel has the controller. */
   padCaptured = false;
   /** A Stamp offer is open: the D-pad picks then, and eats no Snack. */
@@ -92,7 +95,7 @@ export class InputManager {
     }
     const pads = navigator.getGamepads?.() ?? [];
     const pad = Array.from(pads).find((p) => p && p.connected);
-    if (!pad) { this.padMove = { x: 0, y: 0 }; this.padLook = { x: 0, y: 0 }; this.padButtons = 0; return; }
+    if (!pad) { this.padMove = { x: 0, y: 0 }; this.padLook = { x: 0, y: 0 }; this.padButtons = this.padHeld = this.menuPress = 0; return; }
     const s = readPad(pad);
     // Snacks on the controller (default: D-pad ◀ ▶, which a Stamp offer takes first; rebind in Settings → Controls). A press, not a hold.
     const km = keymap().pad;
@@ -102,7 +105,11 @@ export class InputManager {
     // A menu has the controller (ui/padnav.ts): the game gets none of it.
     const blocked = this.padCaptured;
     this.padMove = blocked ? { x: 0, y: 0 } : { x: s.moveX, y: s.moveY };
-    this.padButtons = blocked ? 0 : s.buttons;
+    // Nor the rest of a press made in it: B shuts a panel and is also Drop, and it is still down when the panel is gone.
+    if (blocked) this.menuPress |= s.buttons & ~this.padHeld;
+    this.menuPress &= s.buttons;
+    this.padHeld = s.buttons;
+    this.padButtons = blocked ? 0 : s.buttons & ~this.menuPress;
     this.padLook = blocked || this.padZooming ? { x: 0, y: 0 } : s.look;
     if (s.buttons !== 0 || s.moveX !== 0 || s.moveY !== 0 || Math.abs(s.rightX) > 0.5) this.lastDevice = 'gamepad';
     if (blocked || this.padZooming || this.freeLook) this.stepper.step(0);

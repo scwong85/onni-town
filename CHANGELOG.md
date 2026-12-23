@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — Fix: closing the Dispatch board put mail down in front of you (play test)
+
+- **The cause:** B closes a panel and is also Drop. Still held a moment after the panel shut, it counted as a new Drop: what you held, or the next parcel from your satchel or a pet (even one far off on its errand), landed at your feet. It happened with the Dispatch board, the map, the settings and every other panel closed with B.
+- **The fix:** a controller press made in a panel belongs to it until you let go.
+- **Keyboard and mouse on the board:** a click on it no longer throws the parcel in your hands, Q no longer sets it down, and Send (X) closes the board for good (letting go of the key opened it again).
+
 ## 2026-12-23 — Climb, Vault and Pass (play test)
 
 - **Climbing starts almost at once:** about 0.2 s from the push to the top (was 0.6 s).
