@@ -53,7 +53,7 @@ function only<T>(x: unknown, read: (v: unknown) => T | undefined): Record<string
   if (isObj(x)) for (const [k, v] of Object.entries(x).slice(0, MAX_ENTRIES)) { const y = read(v); if (y !== undefined) out[k] = y; }
   return out;
 }
-const mark = (v: unknown) => (whole(v) && v !== 0 ? Math.max(-3, Math.min(3, v)) : undefined);
+const mark = (v: unknown) => (whole(v) ? Math.max(-3, Math.min(3, v)) : undefined);
 
 /** One slot as stored, or null when it is not a story at all. What only the story's own text can judge is left to `fitSlot`. */
 export function readSlot(x: unknown): StoryState | null {

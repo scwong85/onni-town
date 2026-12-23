@@ -634,6 +634,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const snack = edge(Button.SNACK);
     const giveBackNow = edge(Button.RETURN);
     const send = edge(Button.SEND);
+    const callIt = edge(Button.CALL_IT);
     const throwHeld = isDown(raw, Button.THROW);
     const throwReleased = p.throwPrev && !throwHeld;
     p.throwPrev = throwHeld;
@@ -886,7 +887,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       ...courierOpts(s, p),
     });
     const hadScene = p.scene !== null;
-    if (playing && world.story?.step(world, p, { next: interact, drop, picked, callIt: edge(Button.CALL_IT) })) { /* a story scene has the courier */ }
+    if (playing && world.story?.step(world, p, { next: interact, drop, picked, callIt })) { /* a story scene has the courier */ }
     else if (p.scene?.talk) {
       if (drop) p.scene = null;
       else if (interact && !choosing) {
