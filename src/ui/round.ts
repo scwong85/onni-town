@@ -134,7 +134,7 @@ export function showTitle(o: TitleOptions): Closable {
     <div class="title-head">${LOGO}${pic ? `<img class="title-courier" src="${pic}" alt="">` : ''}</div>
     <h1 class="sr">Onni town</h1>
     <p class="muted">A delivery round in five short days</p>
-    ${s.notice === 'fresh' ? `<p class="story" id="fresh-notice">The post office has changed how it works: deliveries now come in rounds of five days. Your name, your clothes and your friends in town came with you; everything else starts fresh.</p>` : ''}
+    ${s.notice === 'fresh' ? `<p class="story" id="fresh-notice">The post office has changed how it works: deliveries now come in rounds of five days. Your name and your clothes came with you; everything else starts fresh.</p>` : ''}
     </div>
     <nav class="title-menu" aria-label="Menu">
     <div class="menu-group" id="menu-play">
@@ -242,7 +242,7 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
     const hybrid = styles.find((st) => st.hybrid)?.hybrid;
     const verb = (blurb: string) => { const i = blurb.indexOf(':'); return i > 0 && i < 32 ? `<b>${esc(blurb.slice(0, i))}</b>${esc(blurb.slice(i))}` : esc(blurb); };
     const rank = (n: number, need: number, part: { blurb: string } | undefined, cap = false) => part
-      ? `<li class="${cap ? 'cap' : ''}"><span class="rk">${'I'.repeat(n)}</span><span>${verb(stampWords(part.blurb))}</span><span class="need muted">${need}${cap ? ' · capstone' : ''}</span></li>` : '';
+      ? `<li class="${cap ? 'cap' : ''}"><span class="rk">${'I'.repeat(n)}</span><span>${verb(stampWords(part.blurb))}</span><span class="need muted">${need}${cap ? ' · mastery' : ''}</span></li>` : '';
     const box = $('#nr-detail');
     box.style.setProperty('--c', c.color);
     box.style.setProperty('--cs', c.soft);
@@ -264,7 +264,7 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
     const subs = $('#nr-subclasses');
     subs.style.setProperty('--c', c.color);
     subs.hidden = !styles.length && !hybrid;
-    subs.innerHTML = `${styles.length ? `<h4>Two subclasses <span class="muted">· convert in the shop once you hold ${SUBCLASS_RANKS[0]} Stamps of one</span></h4>
+    subs.innerHTML = `${styles.length ? `<h4>Two subclasses <span class="muted">· convert once you hold ${SUBCLASS_RANKS[0]} Stamps of one</span></h4>
       <div class="nr-subs">${styles.map((st) => `<div class="nr-sub" style="--style:${st.color}">
         <div class="nr-sub-head"><span class="art-btn" data-stamp="${subclassBadge(courier, st.id)}">${stampSvg(subclassBadge(courier, st.id), 48)}</span><div><b class="nr-sub-name">${esc(st.name)}</b><p class="muted">${esc(stampWords(st.blurb))}</p></div></div>
         <ul class="nr-ranks">${rank(1, SUBCLASS_RANKS[0], st.bonus)}${rank(2, SUBCLASS_RANKS[1], st.capstone)}${rank(3, SUBCLASS_RANKS[2], st.mastery, true)}</ul>
@@ -447,7 +447,7 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
     // M21: a favour that is sure to come today.
     run.story && run.storyDay === run.day ? `<p class="good" id="brief-story">✉ A story: ${esc(storyTeller(run.story))} has something to tell you today. Look for <b class="qmark">!</b>.</p>` : '',
     run.favourDay === run.day ? '<p class="good" id="brief-favour">✉ Hilda\'s letter: someone will ask a favour today, and it pays half as much again. Look for <b class="qmark">!</b>.</p>' : '',
-    run.treasure ? '<p class="good" id="brief-treasure">✖ The treasure map: something waits at the cross today (see the map, M).</p>' : '',
+    run.treasure ? '<p class="good" id="brief-treasure">✖ The treasure map: something waits at the cross today (see the map).</p>' : '',
   ].join('');
   // Graphics PR 9: three blocks (today, watch out, your book) instead of a wall of centred text; Start pinned below.
   const root = el(`<div class="card brief">
@@ -469,10 +469,10 @@ export function showBriefing(run: RunState, onStart: () => void, onQuit: () => v
       <div class="chips" id="brief-book">${bookChips(run)}</div>
       ${shelf(run)}
       ${run.skills.length || runPets(run).length || run.gear.length ? `<p class="muted">${[...run.skills.map((s) => getStampDef(s).name), ...runPets(run).map((k) => getPetDef(k).name), ...run.gear.map((g) => getGear(g)?.name ?? g)].filter(Boolean).join(' · ')}</p>` : ''}
-      ${run.snacks.length ? `<p id="brief-snacks">Pockets: ${pocketsLine(run.snacks)} <span class="muted">(5 / 6 to eat)</span></p>` : ''}
+      ${run.snacks.length ? `<p id="brief-snacks">Pockets: ${pocketsLine(run.snacks)} <span class="muted">(${[bindingLabel('snack1'), bindingLabel('snack2')].filter(Boolean).join(' / ')} to eat, or tap)</span></p>` : ''}
       <p class="muted" id="brief-signature"><b>Signature</b> ${esc(courierTheme(run.courier).signature)}</p>
     </section>
-    <details class="rules"><summary>ⓘ How a day works</summary><p class="muted">Five minutes. Each delivery scores its 1–3 ★, plus gold bonus ★ (golden hour, on-time mail, Stamps, favours). After every third delivery, pick a Stamp (1 / 2 / 3) or skip it for 10&nbsp;${COIN} (4).</p></details>
+    <details class="rules"><summary>ⓘ How a day works</summary><p class="muted">Five minutes. Each delivery scores its 1–3 ★, plus gold bonus ★ (golden hour, on-time mail, Stamps, favours). After every third delivery, pick a Stamp or skip it for 10&nbsp;${COIN}.</p></details>
     </div></div>
     <div class="sticky-foot"><button class="btn" id="start-day">Start day ${run.day}</button>
     <button class="btn tiny secondary" id="quit-run">Back to title</button></div>
@@ -540,7 +540,7 @@ export function showRoundResults(
 const itemName = (i: ShopItem) => (i.kind === 'binding' ? '📖 Bookbinding' : i.kind === 'pet' ? getPetDef(i.id as PetKind).name : i.kind === 'gear' ? getGear(i.id)?.name ?? i.id
   : i.kind === 'snack' ? `${getSnack(i.id)?.icon ?? ''} ${getSnack(i.id)?.name ?? i.id}` : getStampDef(i.id).name);
 const itemBlurb = (i: ShopItem) => (i.kind === 'binding' ? `+${BOOK.binding} pages in your Stamp book for the rest of the round.` : i.kind === 'pet' ? `${getPetDef(i.id as PetKind).blurb} Comes along for the rest of the round.` : i.kind === 'gear' ? getGear(i.id)?.blurb ?? ''
-  : i.kind === 'snack' ? `${getSnack(i.id)?.blurb ?? ''} One use: 5 or 6 in the day.` : stampWords(getStampDef(i.id).blurb));
+  : i.kind === 'snack' ? `${getSnack(i.id)?.blurb ?? ''} One use, eaten during the day.` : stampWords(getStampDef(i.id).blurb));
 const pageWord = (id: string) => { const n = pageCost(id); return n ? `${n} page${n === 1 ? '' : 's'}` : 'no page'; };
 const KIND_LABEL: Record<ShopItem['kind'], string> = { stamp: 'Stamp', skill: 'Skill', pet: 'Pet', gear: 'Gear', snack: 'Snack', binding: 'Skill' };
 

@@ -6,7 +6,7 @@
 
 Onni town is a browser-based 3D cozy delivery roguelite for 1–4 players: chibi anime couriers deliver parcels around a windy Nordic harbour town before sunset, online over WebRTC, with keyboard or controller.
 
-> **This is the original design (6 Dec 2026) and it is partly superseded.** What the game is today (a *round* of five 5-minute days with a book of Stamps, five couriers, ascension, three streamed outer regions) is in `docs/HELP.md`; what shipped and when is in `CHANGELOG.md`; the open question of Free play and Co-op is in `docs/plans/F1-free-play-and-co-op.md`. Passages below that describe a single 15-minute day, one-day Stamps and 3-minute test days are the original plan, kept for history.
+> **This is the original design (6 Dec 2026) and it is partly superseded.** What the game is today (a *round* of five 5-minute days with a book of Stamps, five couriers, ascension, three streamed outer regions) is in `docs/HELP.md`; what shipped and when is in `CHANGELOG.md`; what comes next is in `docs/plans/G1-gameplay-plan.md`; the open question of co-op is in `docs/plans/F1-free-play-and-co-op.md`. Passages below that describe a single 15-minute day, one-day Stamps and 3-minute test days are the original plan, kept for history.
 
 **Pitch:** PlateUp's run structure meets A Short Hike's movement, in a cozy anime harbour town.
 
@@ -22,7 +22,7 @@ Onni town is a browser-based 3D cozy delivery roguelite for 1–4 players: chibi
 - Platform: desktop browsers (Chrome, Firefox, Edge, Safari) on WebGL2, plus mobile browsers in landscape with touch controls (added in M10).
 - Players: 1–4, online only (no split-screen).
 - Input: keyboard + mouse, and standard gamepads via the Gamepad API.
-- Content target for v1: one town with 4 districts, ~20 townsfolk, ~25 Stamps, ~15 parcel traits. *Reached and passed: by M25 the game has 5 districts plus a streamed village, ~26 townsfolk, 215 Stamps and 36 combos.*
+- Content target for v1: one town with 4 districts, ~20 townsfolk, ~25 Stamps, ~15 parcel traits. *Reached and passed: by M25 the game has 5 districts plus a streamed village, ~26 townsfolk, 215 Stamps and 36 combos (227 Stamps, 60 townsfolk and 8 districts by M39).*
 - Out of scope for v1: matchmaking with strangers, accounts, server-side saves, voice chat.
 
 ## Core gameplay
@@ -46,8 +46,8 @@ One run is one in-game day of about 15 real minutes, ending at sunset; unfinishe
 
 Each parcel has a recipient, a district, a size (small, medium, large, two-person) and 0–2 traits. Traits change how it must be carried:
 
-- **Fragile:** breaks a little on each hard landing or throw.
-- **Hot / Cold:** a temperature bar drifts toward room temperature over time.
+- **Fragile:** cracks on each hard landing or throw: a star less per crack, and three cracks break it. A small hop is safe.
+- **Hot / Cold:** drifts toward room temperature over time, shown as three puffs. Hot mail is hands only; cold mail stops the dash.
 - **Alive:** wiggles, occasionally escapes and must be caught.
 - **Secret:** recipient only accepts it if no other NPC sees the hand-off.
 - **Heavy:** slows the carrier, no gliding.
@@ -100,7 +100,7 @@ Four things persist between runs: courier rank (per player), the townsfolk's sto
 
 ### Currencies earned per day
 
-- **Warmth:** from delivery stars; spent on town restoration and rank-ups.
+- **Warmth** (free play; rounds count stars): from delivery stars; spent on town restoration and rank-ups.
 - **Coins:** from tips; spent on cosmetics and starting-Stamp rerolls.
 
 ### Courier rank (movement unlocks)
@@ -184,18 +184,19 @@ These are the defaults; every action can be rebound in Settings → Controls (`s
 | Action | Gamepad | Keyboard + mouse |
 |---|---|---|
 | Move | Left stick | WASD / arrows |
-| Camera | Right stick | Mouse (pointer lock or right-drag); , / . turn 45° |
+| Camera | Right stick | Mouse (pointer lock); , / . turn 45° |
 | Jump / glide (hold in air) | A / Cross | Space |
 | Interact / pick up / catch / deliver | X / Square | E (also F) |
 | Throw (hold to aim, release to throw) | Right trigger | Left mouse |
 | Drop | B / Circle | Q (also G) |
 | Sled | Left trigger | Shift |
 | Gale dash | RB | C |
-| Send a pet | LB | X |
+| Mail Hook | Y / Triangle | V (also right mouse) |
+| Send (a pet, or the subclass's move) | LB | X |
 | Map | Select / Share | M |
 | Quest log | D-pad ▼ | Tab (also J) |
 | Follow a parcel (hold: give it back) | D-pad ▲ | R |
-| Ping a spot for teammates | Y / Triangle | Middle mouse (also Z) |
+| Ping a spot for teammates | R3 | Middle mouse (also Z) |
 | Menu | Start / Options | Esc (neither can be rebound) |
 
 ### Input rules
@@ -249,7 +250,7 @@ The game is a static TypeScript site (Vite + Three.js + Rapier) where simulation
 | Audio | Howler.js or Web Audio | Simple music cross-fades for golden hour |
 | UI | Plain DOM/CSS overlay | Menus and dialogue are easier in HTML than in WebGL |
 | Tests | Vitest (simulation), Playwright (smoke) | Simulation is pure logic and testable headless |
-| Hosting | GitHub Pages or Cloudflare Pages | Static files only |
+| Hosting | GitHub Pages or Cloudflare Pages | Static files only (publishing on merge is off for now) |
 
 ### Folder layout
 
@@ -400,11 +401,11 @@ interface PlayerSave {
 }
 ```
 
-Every save carries a version (18 as of M25; the net protocol is at 27); `save/migrate.ts` upgrades old saves step by step. The block above shows the original v1 shape; later versions add rounds, ascension, album, trophies and more (see `src/save/types.ts`).
+Every save carries a version (27 as of M39; the net protocol is at 38); `save/migrate.ts` upgrades old saves step by step. The block above shows the original v1 shape; later versions add rounds, ascension, album, trophies and more (see `src/save/types.ts`).
 
 ## Milestones
 
-Milestones M0–M7 were the original plan; M8 onward were added as the game grew (the list continues to M25). Each is small enough to test in a browser, with networking at M3 so online play shapes the code from the start.
+Milestones M0–M7 were the original plan; M8 onward were added as the game grew. Each is small enough to test in a browser, with networking at M3 so online play shapes the code from the start.
 
 1. **M0 — Skeleton.** Vite + TS + Three.js + Rapier; fixed-step loop; sim/ and render/ split; Vitest runs.
    - *Done when:* a capsule stands on a ground plane, the build deploys to GitHub Pages, one sim unit test passes.
@@ -461,7 +462,14 @@ Milestones M0–M7 were the original plan; M8 onward were added as the game grew
 32. **M31 — Mantle and Swoop.** Everyone climbs a ledge 0.35–1.3 m high by walking into it (a mid-air grab up to 2.2 m above the ground, so the cliffs stay a double jump's), with fragile mail too; not with a two-person parcel or the cart. **Swoop**, a skill that needs Gale Dash: a dash past the recipient hands over what you carry and gives the dash back. Protocol 32. Plan: `docs/plans/M31-mantle-and-swoop.md`.
 33. **M32 — Dawn in a different district.** Every round day has a start district (day 1 the Harbour, the Festival its own, days 2–4 never the same as the day before; tomorrow's two cards dawn in different districts). The courier stands at the district's bus or ferry stop (or a fixed point) and returns there after a fall. On days 3–4 the mail stays in the start's ring (the districts on foot from it) with one far errand, and overflow waits with the district's own post, not Halla. Data: `start`, `ring` and `post` per district in `regions.json`; `start` or `generic` per day card. Free play from day 6 rotates too. No save change. Plan: `docs/plans/M32-dawn-in-a-different-district.md`; the district expansions are M33 (Chinatown) to M35.
 
-*Next:* **F1, Free play and Co-op catch-up** (`docs/plans/F1-free-play-and-co-op.md`, research done, waiting for the owner's answers to five questions), then Kai's balance gap and the deferred ideas (Pacts, Duets, and R2 / R3 follow-ups such as the slope penalty and avalanche).
+34. **M33–M35 — Growing the outlying districts.** Seventeen new people so every start district can carry a day: Chinatown 6 → 10 (a terrace lane, a second flight of stairs and a back lane that make the valley a loop, a temple court with mantle-height planters, market stalls by the lift), Island 2 → 6, cliffs 2 → 5, Hill 4 → 6, Skerries 6 → 8, Fog Point 6 → 8. Each has a home, look, rating lines, stories, a routine, talks and two parcel types (with models). Reuses the existing building kit (no new Blender work). Plan: `docs/plans/M33-M35-district-growth.md`.
+35. **M36 — Stamp supply and the parcel mix.** The shop shows five Stamps (A8: three) so the cures for fragile, cold and hot mail (Dry Bag, Featherfall, Ice Pack, Hot Pocket) turn up more often, with no guarantee; fragile parcels cut from 41 to 27 of 135 types (28% to 15% of the mail by weight).
+36. **M37 — Mail Hook and Bargains.** A line to hook points in all eight districts that pulls the courier or a loose parcel; ten Stamps that change a rule and cost something. Plan: `docs/plans/G1-gameplay-plan.md`.
+37. **M38 — Seven animals.** Met in the world rather than bought, one along at a time (Wilma four), matchups worth a star, naming and a field book. Save 26.
+38. **M39 — Days that are not rounds.** Climb, storm and hand-over: one on day three of each round, and three district challenges with postmarks. Save 27, protocol 35.
+39. **Moves slice (before M40).** Speed above running pace fades instead of being braked; hop, skip; Ronja's Vault and Kai's Pass; fragile mail may jump but must land softly (changes M29 step 4); the *fine line*: three different moves on the way, +1 ★, three a day (`src/sim/lines.ts`). Low crate rows in the Harbour and Old Town. Protocol 36, no save change. Plan: `docs/plans/R-platformer-moves.md`. The Mail Hook slings the courier on and chains. Slice 2: Wilma's Leapfrog, Bruno's Roll on, Siri's Stay up (protocol 38).
+
+*Next:* M40 onwards in `docs/plans/G1-gameplay-plan.md`; co-op catch-up (`docs/plans/F1-free-play-and-co-op.md`) waits for the owner.
 
 ## Risks, open questions and Claude Code notes
 
@@ -491,9 +499,3 @@ The biggest risk is networked physics (two-person carry and throws), so it is bu
 - Work one milestone per session: ask for a plan first, review it, then implement.
 - Test multiplayer locally with two browser windows plus Chrome DevTools network throttling before testing across networks.
 - Keep a `CHANGELOG.md` so each session starts by reading what changed last time.
-34. **M33–M35 — Growing the outlying districts.** Seventeen new people so every start district can carry a day: Chinatown 6 → 10 (a terrace lane, a second flight of stairs and a back lane that make the valley a loop, a temple court with mantle-height planters, market stalls by the lift), Island 2 → 6, cliffs 2 → 5, Hill 4 → 6, Skerries 6 → 8, Fog Point 6 → 8. Each has a home, look, rating lines, stories, a routine, talks and two parcel types (with models). Reuses the existing building kit (no new Blender work). Plan: `docs/plans/M33-M35-district-growth.md`.
-35. **M36 — Stamp supply and the parcel mix.** The shop shows five Stamps (A8: three) so the cures for fragile, cold and hot mail (Dry Bag, Featherfall, Ice Pack, Hot Pocket) turn up more often, with no guarantee; fragile parcels cut from 41 to 27 of 135 types (28% to 15% of the mail by weight).
-36. **M37 — Mail Hook and Bargains.** A line to hook points in all eight districts that pulls the courier or a loose parcel; ten Stamps that change a rule and cost something. Plan: `docs/plans/G1-gameplay-plan.md`.
-37. **M38 — Seven animals.** Met in the world rather than bought, one along at a time (Wilma four), matchups worth a star, naming and a field book. Save 26.
-38. **M39 — Days that are not rounds.** Climb, storm and hand-over: one on day three of each round, and three district challenges with postmarks. Save 27, protocol 35.
-39. **Moves slice (before M40).** Speed above running pace fades instead of being braked; hop, skip; Ronja's Vault and Kai's Pass; fragile mail may jump but must land softly (changes M29 step 4); the *fine line*: three different moves on the way, +1 ★, three a day (`src/sim/lines.ts`). Low crate rows in the Harbour and Old Town. Protocol 36, no save change. Plan: `docs/plans/R-platformer-moves.md`. The Mail Hook slings the courier on and chains. Next: Wilma's Leapfrog, Bruno's Roll on, Siri's Stay up, the other six districts.

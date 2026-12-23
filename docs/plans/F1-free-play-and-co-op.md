@@ -1,6 +1,6 @@
 # F1: catching Free play and Co-op up to the round game (research and plan, for review)
 
-Status: research only. Nothing here is built. Written 2026-12-14 after reading `src/main.ts`, `src/net/*`, `src/sim/round.ts`, `src/sim/world.ts`, `src/sim/dayplan.ts`, `src/ui/shop.ts` and the M17 / M24 plans.
+Status: research. The free-play half was built as F2 (2026-12-14); the co-op half is not built. Written 2026-12-14 after reading `src/main.ts`, `src/net/*`, `src/sim/round.ts`, `src/sim/world.ts`, `src/sim/dayplan.ts`, `src/ui/shop.ts` and the M17 / M24 plans.
 
 ## 1. Where the two modes stand today
 

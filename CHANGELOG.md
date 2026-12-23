@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-23 — Tutorials, tips and guides brought up to date
+
+- **How to play and tips:** subclasses (you convert at three Stamps, and the other style's Stamps go dormant), when Stamp picks come, how fragile, hot and cold mail loses stars, and the Mail Hook as it works now, also on the controls page.
+- **Keys:** tips name the button of the device in your hands (controller and phone showed the keyboard's), and the quest log, shop, briefing, morning and delivery list show your own bindings.
+- **Blurbs:** Ronja's Vault, Siri's kit, the pet shop, the rank 2 unlock and the commissions say what the game does.
+- `HELP.md`, `README.md`, `DESIGN.md`, `CREDITS.md` and the plans' status lines match the build. No rule, save or protocol change.
+
+## 2026-12-23 — Moves, slice 2: Leapfrog, Roll on, Stay up
+
+- **Wilma's Leapfrog:** when she jumps at a run, a pet runs ahead to where she comes down; Jump again bounces her off its back. A corgi sends her 3.9 m up and a goat 4.7 m (a jump is 1.6 m), at 9.5 m/s. Not with heavy or fragile mail. Each pet's `bounce` is in `pets.json`.
+- **Bruno's Roll on:** running on builds up to 10 m/s with wide turns, through crowds and crates. 40 m take 4.4 s instead of 6.7 s. The more he carries, the longer the roll waits for him when he stops.
+- **Siri's Stay up:** each roof, crate, wall or hook she touches without landing in the street makes her 1.5 m/s faster, three times, and gives back the double jump. 46 m over roofs take 5.8 s instead of 7.7 s. Her wall kick goes higher.
+- **You can see them:** *Jump!*, *Kick!* and *Roll through!* markers, a glowing Jump button on a phone, and a bar by the purse for the roll and for Siri's touches. Each has a one-time tip.
+- All three count in the fine line (15 moves).
+- **Fixed for guests online:** a guest who was in the lobby when the day began was not told anyone's Stamps, so the game did not predict their courier's own moves. The start message now carries them.
+- Protocol 38 (one more byte per courier, only while a move is in use). No save change.
+
 ## 2026-12-23 — Climb, Vault and Pass (play test)
 
 - **Climbing starts almost at once:** about 0.2 s from the push to the top (was 0.6 s).

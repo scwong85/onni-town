@@ -1,12 +1,13 @@
 import { HOOK } from './hook';
-import { getParcelDef } from './content';
+import { getParcelDef, getPetDef, type PetKind } from './content';
 import { CLEAR_ENV, KITES, THIN_ICE, type Env } from './dayplan';
 
 /** M24 Kite Hill: upward speed (m/s) a glider reaches in rising air. */
 const UPDRAFT_LIFT = KITES.updraftLift;
 import { crowdPush } from './crowd';
 import { inZone, type Zone } from './level';
-import { CLIMB, DASH, MOVEMENT, NO_MODS, SLED, STRIDE, type MoveMods } from './players';
+import { CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
+import { AIR, CLIMB, DASH, MOVEMENT, NO_MODS, ROLL, SLED, STAY, STRIDE, type MoveMods } from './players';
 import { BASE_PERKS, type Perks } from './stamps';
 import type { Vec3 } from './types';
 
@@ -51,7 +52,7 @@ export interface ModParcel { defId: string; holder: number | null; holder2: numb
 export interface MoveFeatures {
   springboards: readonly (readonly number[])[]; gusts?: readonly Zone[];
   /** The level's colliders: Thermals (M22 Siri) rise over the tall ones. */
-  boxes?: readonly { pos: readonly number[]; size: readonly number[]; visual?: boolean }[];
+  boxes?: readonly { pos: readonly number[]; size: readonly number[]; visual?: boolean; hidden?: boolean }[];
 }
 /** Thermals (M22 Siri): buildings at least this tall and wide warm the air above them, up to `reach` m over the roof. */
 const ROOF = { height: 3, width: 3, reach: 10 } as const;
@@ -67,6 +68,37 @@ function roofsOf(boxes: NonNullable<MoveFeatures['boxes']>) {
     roofCache.set(boxes, r);
   }
   return r;
+}
+
+/**
+ * Siri's Stay up: do these feet stand on something above the street? The street is the ground that is drawn as such (squares,
+ * terraces, stairs, bridges); houses, crates, stalls and walls are the hidden colliders.
+ */
+export function perched(pos: Vec3, boxes: NonNullable<MoveFeatures['boxes']>): boolean {
+  const feet = pos.y - CAPSULE_CENTER_Y;
+  let on = -Infinity, street = -Infinity;
+  for (const b of boxes) {
+    const top = b.pos[1]! + b.size[1]! / 2, edge = b.hidden ? CAPSULE_RADIUS : 0;
+    if (b.visual || top > feet + 0.15 || Math.abs(pos.x - b.pos[0]!) > b.size[0]! / 2 + edge || Math.abs(pos.z - b.pos[2]!) > b.size[2]! / 2 + edge) continue;
+    if (b.hidden) on = Math.max(on, top); else street = Math.max(street, top);
+  }
+  return on >= feet - 0.15 && on - street >= STAY.above;
+}
+
+/** Bruno's Roll on: seconds it takes to fade once he stops, by what he carries (heavy and large mail counts double, two-person mail three times). */
+export const rollHold = (parcels: readonly ModParcel[], id: number): number => Math.min(ROLL.most, ROLL.hold + ROLL.per * parcels
+  .filter((q) => !q.delivered && !q.pet && (q.holder === id || (q.bag && q.petOf === id)))
+  .reduce((n, q) => n + (isDuo(q.defId) ? 3 : isHeavy(q.defId) || getParcelDef(q.defId).size === 'large' ? 2 : 1), 0));
+
+/** Fragile mail in hand, on the stack or in the satchel that a hard landing would crack. */
+const crackable = (parcels: readonly ModParcel[], id: number, perks: Pick<Perks, 'sturdy' | 'coldDash'>): boolean =>
+  perks.sturdy < 1 && carryLocks(parcels, id, { fragileAir: 0, coldDash: perks.coldDash }).fragile;
+
+/** Wilma's Leapfrog: not with a heavy or two-person parcel in hand, nor with fragile mail (it would crack at the end of so high a jump). */
+export function mayLeapfrog(parcels: readonly ModParcel[], id: number, perks: Pick<Perks, 'leapfrog' | 'sturdy' | 'coldDash'>): boolean {
+  if (perks.leapfrog < 1) return false;
+  const held = heldBy(parcels, id);
+  return !(held && isHeavy(held.defId)) && !crackable(parcels, id, perks);
 }
 
 export const isDuo = (defId: string): boolean => getParcelDef(defId).size === 'duo';
@@ -103,6 +135,8 @@ export function movementMods(
   seconds?: number,
   /** Townsfolk out and about (days with routines): feet positions. */
   people: readonly { x: number; y: number; z: number; yaw: number }[] = [],
+  /** The pets out today; those with `frog` wait to be jumped off (Leapfrog). */
+  pets: readonly { owner: number; kind: PetKind; pos: Vec3; frog?: boolean }[] = [],
 ): MoveMods {
   const held = heldBy(parcels, self.id);
   let speedMul: number = perks.walk, noGlide = perks.canGlide < 1, heavy = false;
@@ -171,6 +205,11 @@ export function movementMods(
         && (!q.flying || perks.hookAir >= 1) && !isDuo(q.defId) && (!isHeavy(q.defId) || perks.heavyFree >= 1));
       if (loose.length) mods.hookLoose = { reach: HOOK.parcelReach * perks.hookPull, list: loose.map((q) => ({ uid: q.uid!, x: q.pos!.x, y: q.pos!.y + 0.4, z: q.pos!.z })) };
     }
+  }
+  if (perks.rollOn >= 1 && speedMul > 0 && !tether && !cart) mods.roll = { time: ROLL.time * (perks.bargeTime > 0 ? perks.bargeTime / 1.5 : 1), hold: rollHold(parcels, self.id) };
+  if (perks.stayUp >= 1 && !heavy) mods.stay = { perch: perched(self.pos, feats.boxes ?? []), kick: crackable(parcels, self.id, perks) ? AIR.wallKickUp : STAY.kick };
+  if (mayLeapfrog(parcels, self.id, perks)) {
+    mods.frogs = pets.filter((q) => q.owner === self.id && q.frog).map((q) => ({ ...q.pos, up: getPetDef(q.kind).bounce }));
   }
   // Shoulder Charge (M18 Bruno): crowds part for him.
   if (seconds !== undefined && !perks.shoulder) {

@@ -1,6 +1,7 @@
 import { isFineLine } from '../sim/lines';
 import { TICK_DT } from '../sim/constants';
 import { chainReady, lostAt, taskDef } from '../sim/tasks';
+import { ROLL, STAY } from '../sim/players';
 import { chainLink } from '../sim/world';
 import { stampWords } from './words';
 import { gapNote, ownedNote, stackTag } from './stacking';
@@ -43,7 +44,7 @@ const DISTRICT_NAMES: Record<string, string> = { harbour: 'Harbour', oldtown: 'O
 /** M32: the dawn toast: where the day starts, and the one rule of the place (what is already in the game there). */
 const DAWN_AT: Record<string, string> = { oldtown: 'in Old Town', hill: 'on the Hill', cliffs: 'at the lighthouse cliffs', island: 'on the Island', fogpoint: 'at Fog Point', skerries: 'on the Skerries', fell: 'in Chinatown' };
 const DAWN_RULE: Record<string, string> = {
-  oldtown: 'Cobbles run bumpy; the bridge is the way home.', hill: 'Steps and snow; the ski hill is a fast way down.', cliffs: 'Ledges: mantle up, or take the double jump.',
+  oldtown: 'Cobbles run bumpy; the bridge is the way home.', hill: 'Steps and snow; the ski hill is a fast way down.', cliffs: 'Ledges: climb up, or take the double jump.',
   island: 'The ferry stop is behind you.', fogpoint: 'Fog and cobbles; the bus is at the end of the road.', skerries: 'Spray: keep fragile things in the satchel.', fell: 'Deep cold: hot mail cools fast. The lift is free.',
 };
 /** Fire a sim button from the UI (Stamp cards, touch buttons): the input manager latches it for one tick. */
@@ -71,6 +72,9 @@ const first = (a: Action, device: Device) => (device === 'gamepad' ? bindingLabe
 const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route' | 'herd' | 'board' | 'brace' | 'ram') =>
   action === 'send' || action === 'express' || action === 'route' || action === 'herd' || action === 'board' || action === 'brace' || action === 'ram' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : first('send', device))
   : device === 'touch' ? (action === 'interact' ? icon('hand') : action === 'drop' ? icon('drop') : icon('throw')) : first(action, device);
+/** What a tip calls a control: the button on a phone, else the key or pad button of the device in use. */
+const TOUCH_NAMES: Partial<Record<Action, string>> = { jump: 'Jump', hook: 'Hook' };
+const tipKey = (device: Device, a: 'jump' | 'hook' | 'throw'): string => (device === 'touch' ? TOUCH_NAMES[a] ?? icon('throw') : first(a, device));
 /** Pick / reply keys (1 2 3 4, or the D-pad) from the bindings. */
 const pickKeys = (device: Device): string[] => (device === 'touch' ? ['', '', '', ''] : (['pick1', 'pick2', 'pick3', 'skip'] as const).map((a) => first(a, device)));
 
@@ -409,7 +413,7 @@ export class Hud {
     }
     else if (e.type === 'returned' && e.playerId === localId) this.whisper(`↩ ${name(e.parcelUid)} back to ${getNpcDef(e.to).name}`);
     else if (e.type === 'busArrive' && e.playerId === localId) this.toast(e.at === 'town' ? '🚌 Back in town, by the harbour stop.' : e.at === 'island' ? '⛴️ Back on the Island, by the ferry stop.' : e.at === 'skerries' ? '⛴️ The Skerries. <span class="muted">Mind the spray.</span>' : e.at === 'fell' ? '🚡 Down in the lower street, by the lift.' : e.at === 'fell_high' ? '🚡 The high tea garden. <span class="muted">Mind the cold: hot mail cools fast.</span>' : `🚌 ${DISTRICT_NAMES[e.at] ?? e.at}. <span class="muted">Mind the fog.</span>`, 2600);
-    else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it (F / X).`);
+    else if (e.type === 'escape') this.toast(`The <b>${name(e.parcelUid)}</b> wriggled free! Catch it.`);
     else if (e.type === 'shielded' && e.playerId === localId) this.whisper('Butterfingers Insurance: no harm done');
     else if (e.type === 'petSend' && e.playerId === localId) {
       const pet = state.pets?.find((x) => x.owner === localId && (x.slot ?? 0) === e.slot);
@@ -429,7 +433,7 @@ export class Hud {
       if (!def) return;
       // M21: on a round day it is a favour, and it pays Warmth too.
       const word = this.roundDay ? 'favour' : 'quest';
-      if (e.status === 'accept') this.toast(`New ${word}: <b>${def.title}</b> <span class="muted">${step?.say ?? ''} · Tab for the ${word === 'favour' ? 'list' : 'quest log'}</span>`, 4200);
+      if (e.status === 'accept') this.toast(`New ${word}: <b>${def.title}</b> <span class="muted">${step?.say ?? ''}</span>`, 4200);
       else if (e.status === 'done') this.toast(`${word === 'favour' ? 'Favour' : 'Quest'} done: <b>${def.title}</b> <span class="muted">${e.record?.warmth ? stampWords(`+${e.record.warmth} Warmth · `) : ''}+${e.record?.coins ?? 0} 🪙${e.record?.letter ? ' · a letter for your album' : ''}</span>`, 4200);
       else if (e.status === 'reveal') this.toast(`Now you know who it's for: <b>${getNpcDef(step?.carry?.to ?? def.giver).name}</b>.`, 3000);
       else if (e.status === 'progress' && step?.visit) {
@@ -531,6 +535,10 @@ export class Hud {
       ? `<div class="chain${this.chainFull ? ' full' : ''}"><b class="mult">×${chainMultiplier(streak).toFixed(1)}</b> <span class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, left / span)) * 100)}%"></i></span>${wind ? ' <span class="muted">second wind!</span>' : this.chainFull ? ' <span class="muted">max!</span>' : ` <span class="muted">next ×${chainMultiplier(streak + 1).toFixed(1)}</span>`}</div>` : '';
     // M22 Bruno: the barge charge filling, and a warning while a tall stack sways.
     const bargeHtml = playing && p && (p.charge ?? 0) > 0.05 ? `<div class="chain barge${(p.charge ?? 0) >= 1 ? ' full' : ''}"><b class="mult">${(p.charge ?? 0) >= 1 ? 'Barge!' : 'Charge'}</b> <span class="bar"><i style="width:${Math.round(Math.min(1, p.charge ?? 0) * 100)}%"></i></span></div>` : '';
+    // The couriers' own moves: Bruno's roll building (in place of the barge, which it does the work of; a Ram still needs the charge), Siri's touches.
+    const roll = playing && p ? p.roll ?? 0 : 0, up = playing && p ? p.up ?? 0 : 0;
+    const rollHtml = roll > 0.05 ? `<div class="chain barge${roll >= ROLL.through ? ' full' : ''}"><b class="mult">Roll on</b> <span class="bar"><i style="width:${Math.round(roll * 100)}%"></i></span></div>` : '';
+    const upHtml = up > 0 ? `<div class="chain barge${up >= STAY.most ? ' full' : ''}"><b class="mult">Stay up ×${up}</b> <span class="bar"><i style="width:${Math.round((up / STAY.most) * 100)}%"></i></span></div>` : '';
     // M22 Siri (Sprinter): momentum filling; past full with Second Gear.
     const stride = playing && p ? p.stride ?? 0 : 0;
     const strideHtml = stride > 0.05 ? `<div class="chain barge${stride >= 1 ? ' full' : ''}"><b class="mult">${stride > 1.05 ? 'Second gear!' : stride >= 1 ? 'Sprint!' : 'Momentum'}</b> <span class="bar"><i style="width:${Math.round(Math.min(1, stride) * 100)}%"></i></span></div>` : '';
@@ -550,13 +558,13 @@ export class Hud {
     const shownCoins = this.rolled(nowMs);
     // M29: the purse wakes up (stays bright while moving) when the coins change or a meter in it is running.
     if (total !== this.lastTotal) { this.lastTotal = total; this.purseAwake = nowMs + 3000; }
-    this.purse.classList.toggle('awake', alive || Boolean(bargeHtml || strideHtml || swayHtml || runHtml) || nowMs < this.purseAwake);
+    this.purse.classList.toggle('awake', alive || Boolean(bargeHtml || rollHtml || upHtml || strideHtml || swayHtml || runHtml) || nowMs < this.purseAwake);
     if (shownCoins !== this.lastShown) {
       if (this.rollReady && shownCoins > this.lastShown && nowMs - this.lastTick > 45) { coinTick(shownCoins); this.lastTick = nowMs; }
       this.lastShown = shownCoins;
     }
     this.rollReady = true;
-    this.set(this.purse, 'purse', `<div class="coins">${COIN} <b>${shownCoins}</b> <span class="muted">today +${today}</span></div>${chain}${runHtml}${bargeHtml}${strideHtml}${swayHtml}`);
+    this.set(this.purse, 'purse', `<div class="coins">${COIN} <b>${shownCoins}</b> <span class="muted">today +${today}</span></div>${chain}${runHtml}${rollHtml && p && !perksOf(state.shared, p).ram ? '' : bargeHtml}${rollHtml}${upHtml}${strideHtml}${swayHtml}`);
     this.purse.style.display = state.plan?.drafts ? 'block' : 'none';
     // Due times: a mark on the sun's arc for each parcel you carry that is wanted by a certain time.
     const dueMarks = state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || (q.pet && localId === 0)))
@@ -655,10 +663,14 @@ export class Hud {
     const styles = p ? activeStyles(p.stamps) : [];
     if (styles.length) this.onTip?.('subclass');
     // M37: the Hook explains itself the first day you have it.
+    const jumpKey = tipKey(device, 'jump');
     if (playing && p && perksOf(state.shared, p).vault >= 1) this.onTip?.('vault');
-    if (playing && p && perksOf(state.shared, p).pass >= 1 && state.parcels.some((q) => q.holder === localId && !q.delivered)) this.onTip?.('pass', { throw: device === 'touch' ? 'Throw' : bindingLabel('throw') || 'Throw', jump: device === 'touch' ? 'Jump' : bindingLabel('jump') || 'Jump' });
+    if (playing && p && perksOf(state.shared, p).pass >= 1 && state.parcels.some((q) => q.holder === localId && !q.delivered)) this.onTip?.('pass', { throw: tipKey(device, 'throw'), jump: jumpKey });
+    if (playing && p && perksOf(state.shared, p).leapfrog >= 1 && (state.pets ?? []).some((q) => q.owner === localId)) this.onTip?.('leapfrog', { jump: jumpKey });
+    if (playing && p && perksOf(state.shared, p).rollOn >= 1) this.onTip?.('roll');
+    if (playing && p && perksOf(state.shared, p).stayUp >= 1) this.onTip?.('stayUp', { jump: jumpKey });
     if (playing && p?.line && isFineLine(p)) this.onTip?.('line');
-    if (playing && p && perksOf(state.shared, p).canHook >= 1) this.onTip?.('hook', { hook: device === 'touch' ? 'Hook' : bindingLabel('hook') || 'Hook' });
+    if (playing && p && perksOf(state.shared, p).canHook >= 1) this.onTip?.('hook', { hook: tipKey(device, 'hook') });
     // M22 play-test: a style turning on (or its capstone) says so once, with its cost.
     if (playing && p) {
       const keys = styles.map((a) => `${a.def.courier}:${a.def.id}:${a.rank}`);
@@ -817,11 +829,11 @@ export class Hud {
         const posOf = (id: string) => npcAt(level, id, secs, state.plan?.schedule, state.day.dayLength);
         const next = stops[0];
         const can = routeOrder(state.parcels, localId, p.pos, perks.route, posOf);
-        if (can.length) this.onTip?.('postbag', { send: bindingLabel('send') || 'Send' });
+        if (can.length) this.onTip?.('postbag', { send: glyph(device, 'route') });
         // M27: after a delivery with mail still in the bag, a reminder that a Route can be planned again.
-        if (can.length && state.deliveries.some((d) => d.playerId === localId)) this.onTip?.('postbagAgain', { send: bindingLabel('send') || 'Send' });
+        if (can.length && state.deliveries.some((d) => d.playerId === localId)) this.onTip?.('postbagAgain', { send: glyph(device, 'route') });
         const line = next ? `<span class="muted"><b class="own">Route ${next.route}/${next.route! + stops.length - 1}</b>: deliver to ${getNpcDef(next.recipientId).name} next (numbers on your list; out of order cancels it)${can.length ? ` · ${glyph(device, 'route')} plan a new Route` : ''}</span>`
-          : can.length ? `<span class="muted"><b class="own">${glyph(device, 'route')}</b> 📮 Plan a Route (any time, again after each delivery): numbers your ${can.length} parcels nearest first. Deliver in order for +1 Warmth each and +2 stars at the end</span>` : '';
+          : can.length ? `<span class="muted"><b class="own">${glyph(device, 'route')}</b> 📮 Plan a Route (any time, again after each delivery): numbers your ${can.length} parcels nearest first. Deliver in order for ${stampWords('+1 Warmth')} each and +2 stars at the end</span>` : '';
         if (line) html = html ? `${html}<br>${line}` : line;
       }
       // Wilma (play test after M19a): Send hands what she holds to a free pet, who takes it to the door.
@@ -844,7 +856,7 @@ export class Hud {
       }
       // Dispatcher (M23c): Send opens the board (M27: a tap; on PC the line is also a button); each pet's job.
       if (perks.dispatch && (state.pets ?? []).some((x) => x.owner === localId)) {
-        this.onTip?.('dispatch', { send: bindingLabel('send') || 'Send' });
+        this.onTip?.('dispatch', { send: glyph(device, 'board') });
         const jobs = (state.pets ?? []).filter((x) => x.owner === localId && x.out && x.to).map((x) => `${getPetDef(x.kind).name} → ${getNpcDef(x.to!).name}`);
         const chip = device === 'touch' ? `<b class="own">${glyph(device, 'board')}</b> Dispatch board` : `<button class="hud-chip" data-press="send"><b class="own">${glyph(device, 'board')}</b> 🐾 Dispatch board</button>`;
         const line = `<span class="muted">${chip}${jobs.length ? ` · ${jobs.join(' · ')}` : ' · pick who your pets fetch from'}</span>`;

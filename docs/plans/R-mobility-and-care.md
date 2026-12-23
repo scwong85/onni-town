@@ -1,6 +1,6 @@
 # Research: mobility skills, and delivering hot, cold and fragile mail
 
-Status: **research only, for review.** Nothing here is built. Written 2026-12-21 after reading `src/sim/players.ts`,
+Status: **research.** Mantle and Swoop were built from it as M31. Written 2026-12-21 after reading `src/sim/players.ts`,
 `src/sim/carry.ts`, `src/sim/parcels.ts`, `src/sim/world.ts` (drift, damage, locks), `src/data/stamps.json`,
 `src/data/couriers.json` and `src/data/parcels.json`. Keeps to the M29/M30 rule: *less is more*. Each idea is one
 verb on a button the player already has, and it should replace a number rather than add one.

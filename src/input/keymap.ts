@@ -42,7 +42,7 @@ export const ACTIONS: readonly ActionDef[] = [
   { id: 'interact', name: 'Interact (pick up, talk, deliver)', group: 'Actions', context: 'world', bit: Button.INTERACT },
   { id: 'throw', name: 'Throw (hold to aim)', group: 'Actions', context: 'world', bit: Button.THROW },
   { id: 'drop', name: 'Drop', group: 'Actions', context: 'world', bit: Button.DROP },
-  { id: 'send', name: 'Send a pet', group: 'Actions', context: 'world', bit: Button.SEND },
+  { id: 'send', name: 'Send (pets, courier moves)', group: 'Actions', context: 'world', bit: Button.SEND },
   { id: 'ping', name: 'Ping a spot', group: 'Actions', context: 'world', bit: Button.PING },
   { id: 'camLeft', name: 'Turn the camera left', group: 'Camera', context: 'world', noPad: true },
   { id: 'camRight', name: 'Turn the camera right', group: 'Camera', context: 'world', noPad: true },

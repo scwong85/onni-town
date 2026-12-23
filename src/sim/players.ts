@@ -38,6 +38,24 @@ export const SKIP = { within: 0.12, speed: 4, fall: 4 } as const;
 /** Ronja's vault: from this speed (m/s), over a ledge a climb would take, and out of it `gain` m/s faster; `rise` m/s up. */
 export const VAULT = { speed: 4, launch: 10, up: 6.5, rise: 13, time: 0.2, reach: 0.75 } as const;
 
+/**
+ * Bruno's Roll on: running on builds it up over `time` s to `top` m/s, with wide turns (`turn` rad/s; a turn sharper than
+ * `aim`, a cosine, brakes and eats it `hard` times faster). From `through` on he goes through crates and crowds. When he
+ * stops it fades over `hold` s, `per` s more for each parcel he carries, `most` s at most. `speed`: he must be running (m/s).
+ */
+export const ROLL = { time: 1.2, top: 10, through: 0.5, turn: 3, aim: 0.3, hard: 4, bump: 6, accel: 14, hold: 0.8, per: 0.5, most: 4, speed: 4 } as const;
+/**
+ * Siri's Stay up: every touch above the street (landing on something at least `above` m over it at `speed` m/s or more, a
+ * wall kick, a hook) makes her `step` m/s faster, `most` times, up to `top` m/s, until she is back on the street. Her wall
+ * kick goes up at `kick` m/s.
+ */
+export const STAY = { step: 1.5, most: 3, top: 10, kick: 10, above: 0.8, speed: 3 } as const;
+/**
+ * Wilma's Leapfrog: coming down within `reach` m of the pet that ran ahead, feet at most `high` m over its paws, she
+ * bounces off its back (how high: `bounce` in pets.json) and on at `speed` m/s the way she steers.
+ */
+export const LEAPFROG = { reach: 1.5, high: 1, speed: 9.5 } as const;
+
 /** Kick-sled (rank 3): fast and drifty; much faster on snow. */
 export const SLED = { speed: 7.5, snowSpeed: 10.5, accel: 6 } as const;
 
@@ -71,6 +89,12 @@ export interface MoveMods {
   noGlide: boolean;
   /** Ronja: she runs over low walls and crates without stopping. */
   vault?: boolean;
+  /** Bruno's Roll on: seconds it takes to build up, and to fade once he stops. */
+  roll?: { time: number; hold: number };
+  /** Siri's Stay up: whether what is under her stands above the street, and how fast a wall kick sends her up. */
+  stay?: { perch: boolean; kick: number };
+  /** Wilma's Leapfrog: her pets waiting ahead to be jumped off (feet positions), and how fast each sends her up. */
+  frogs?: readonly { x: number; y: number; z: number; up: number }[];
   jumpSpeed: number;
   /** That is a boost (a teammate or a springboard), which letting go of Jump does not cut. */
   boosted?: boolean;
@@ -233,6 +257,10 @@ export interface PlayerState {
   /** Ronja's vault: the speed she leaves it with (0: a plain climb). Kai's Pass: the high jump of a catch, once per air time. */
   vault?: number;
   passUsed?: boolean;
+  /** Bruno's Roll on (0..1); Siri's touches above the street (0..`STAY.most`); Wilma has pressed Jump for the pet below. */
+  roll?: number;
+  up?: number;
+  frogWant?: boolean;
   /** A landing that will crack fragile mail unless a skip saves it: seconds left, and how hard it was. */
   crackIn?: number;
   crackAt?: number;
@@ -361,15 +389,21 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.mantled = false;
   p.did = [];
   if (p.grounded) { p.jumped = false; p.passUsed = false; p.sinceLand = (p.sinceLand ?? 1) + dt; }
+  if (p.grounded) p.frogWant = false;
+  if (!mods.stay) p.up = 0;
+  else if (p.grounded) {
+    if (!mods.stay.perch) p.up = 0;
+    else if ((p.sinceLand ?? 1) <= dt + 1e-6 && Math.hypot(p.vel.x, p.vel.z) >= STAY.speed) touch(p);
+  }
   delete p.hooked; delete p.hookGave;
   const hookPressed = isDown(input, Button.HOOK) && !p.hookHeldPrev;
   p.hookHeldPrev = isDown(input, Button.HOOK);
   if ((p.hookT ?? 0) < 0) p.hookT = Math.min(0, p.hookT! + dt);
-  if ((p.mantle ?? 0) > 0 && p.mantleTo) { climb(p, input, dt, body); return; }
+  if ((p.mantle ?? 0) > 0 && p.mantleTo) { climb(p, input, dt, body, mods); return; }
   // What the Hook would catch now (the screen shows it); on the line, the next hook: a press goes straight on to it.
   p.hookAim = aimHook(p, input, body, mods);
-  if ((p.hookT ?? 0) > 0 && p.hookTo) { if (hookPressed) cast(p); pull(p, input, dt, body, mods.hook?.keep ?? HOOK.keep); return; }
-  if (hookPressed && (p.hookT ?? 0) === 0 && cast(p)) { pull(p, input, dt, body, mods.hook!.keep); return; }
+  if ((p.hookT ?? 0) > 0 && p.hookTo) { if (hookPressed && cast(p) && mods.stay) touch(p); pull(p, input, dt, body, mods.hook?.keep ?? HOOK.keep); return; }
+  if (hookPressed && (p.hookT ?? 0) === 0 && cast(p)) { if (mods.stay) touch(p); pull(p, input, dt, body, mods.hook!.keep); return; }
   let dx = input.moveX, dz = input.moveZ;
   const len = Math.hypot(dx, dz);
   if (len > 1) { dx /= len; dz /= len; }
@@ -392,7 +426,20 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     const g = body.floor(p.pos);
     landing = g !== null && p.pos.y - CAPSULE_CENTER_Y - g <= -p.vel.y * M.jumpBuffer * 0.8;
   }
-  if (p.jumpBuffer > 0 && p.coyote > 0) {
+  // Leapfrog (Wilma): a press on the way (falling, if she has a double jump left) is for the pet that ran ahead of her.
+  if (jumpPressed && !p.grounded && p.coyote <= 0 && mods.frogs && (p.vel.y < 0 || !mods.airJump || p.airJumpUsed)) p.frogWant = true;
+  const wanted = Boolean(p.frogWant && mods.frogs?.length);
+  const feetY = p.pos.y - CAPSULE_CENTER_Y;
+  // Without an umbrella to open, keeping Jump held will do as well.
+  const frog = !p.grounded && p.vel.y < 0 && (wanted || (jumpHeld && mods.noGlide))
+    ? mods.frogs?.find((f) => Math.hypot(f.x - p.pos.x, f.z - p.pos.z) <= LEAPFROG.reach && feetY - f.y <= LEAPFROG.high && feetY >= f.y - 0.2) : undefined;
+  if (frog) {
+    const v = Math.hypot(p.vel.x, p.vel.z);
+    if (hasInput) { const s = Math.max(v, LEAPFROG.speed) / Math.hypot(dx, dz); p.vel.x = dx * s; p.vel.z = dz * s; }
+    p.vel.y = frog.up;
+    p.did.push('leapfrog'); p.frogWant = false; p.hop = false; p.jumped = true; p.jumpBuffer = 0; p.diving = false;
+    p.airJumpUsed = false; p.airJumpCount = 0; p.dashUsed = false; p.dashCount = 0;
+  } else if (p.jumpBuffer > 0 && p.coyote > 0) {
     if (p.grounded && (p.sinceLand ?? 1) <= SKIP.within && Math.hypot(p.vel.x, p.vel.z) >= SKIP.speed) p.did.push('skip');
     if (mods.boosted) p.did.push('spring');
     p.hop = !mods.boosted; p.jumped = true;
@@ -407,17 +454,17 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
       const k = v > 1e-6 ? Math.max(1, (Math.min(v, run) * STRIDE.leap) / v) : 1;
       p.leap = true; p.vel.x *= k; p.vel.z *= k;
     }
-  } else if (jumpPressed && !p.grounded && mods.airJump && !landing && !p.airJumpUsed && p.dashTime <= 0) {
+  } else if (jumpPressed && !p.grounded && mods.airJump && !landing && !wanted && !p.airJumpUsed && p.dashTime <= 0) {
     // Double jump first (it climbs a ledge you are pressed against); once it is spent, a wall kick.
     p.did.push('double'); p.hop = false; p.jumped = true;
     p.vel.y = mods.jumpSpeed * AIR.airJumpMul;
     p.airJumpCount = (p.airJumpCount ?? 0) + 1;
     p.airJumpUsed = p.airJumpCount >= mods.airJumps;
     p.jumpBuffer = 0;
-  } else if (jumpPressed && !p.grounded && mods.wallKick && p.wallTime > 0) {
+  } else if (jumpPressed && !p.grounded && mods.wallKick && !wanted && p.wallTime > 0) {
     // Wall kick: up and away from the wall; the double jump comes back.
     p.did.push('kick'); p.hop = false; p.jumped = true;
-    p.vel.y = AIR.wallKickUp;
+    p.vel.y = mods.stay ? mods.stay.kick : AIR.wallKickUp;
     p.vel.x = p.wallNx * AIR.wallKickSpeed;
     p.vel.z = p.wallNz * AIR.wallKickSpeed;
     p.facing = Math.atan2(p.wallNx, p.wallNz);
@@ -427,6 +474,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     p.airJumpCount = 0;
     // Tailspin (M18 Siri): the kick gives the dash back.
     if (mods.tailspin) p.dashUsed = false;
+    if (mods.stay) touch(p, true);
   }
 
   // A hop: letting go on the way up cuts the jump short.
@@ -460,7 +508,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   if (!p.grounded) p.slide = 0;
   const sliding = p.slide > 0;
   const thermal = mods.thermal ?? 0;
-  const gliding = !landing && !dashing && !p.diving && !p.grounded && (p.vel.y < 0 || mods.gustLift > 0 || thermal > 0) && jumpHeld && !mods.noGlide;
+  const gliding = !landing && !wanted && !dashing && !p.diving && !p.grounded && (p.vel.y < 0 || mods.gustLift > 0 || thermal > 0) && jumpHeld && !mods.noGlide;
   const sledding = !dashing && p.grounded && isDown(input, Button.SLED) && mods.sledSpeed > 0 && !mods.slide;
 
   // Horizontal: approach a target velocity.
@@ -486,7 +534,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     const gx = hasInput ? dx : Math.sin(p.facing);
     const gz = hasInput ? dz : Math.cos(p.facing);
     const gl = Math.hypot(gx, gz) || 1;
-    let speed = gliding ? mods.glideSpeed * (p.burst > 0 ? PULL_OUT.mul : 1) : mods.sledSpeed;
+    let speed = gliding ? upSpeed(p, mods.glideSpeed * (p.burst > 0 ? PULL_OUT.mul : 1)) : mods.sledSpeed;
     // Slung by the Hook: the umbrella carries the speed on and loses it slowly.
     const now = Math.hypot(p.vel.x, p.vel.z);
     if (gliding && (p.hookLast ?? -1) >= 0 && now > speed && (gx * p.vel.x + gz * p.vel.z) / (gl * now) > KEEP.aim) speed = Math.max(speed, now - HOOK.glideFade * dt);
@@ -495,21 +543,26 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     accel = gliding ? M.glideAccel : SLED.accel;
   } else {
     // Momentum (M22 Siri, Sprinter): up to `strideWalk` faster per full meter; a Long Jump keeps its speed.
-    const run = M.walkSpeed * mods.speedMul * (1 + (mods.strideWalk ?? 0) * (p.stride ?? 0)) * (p.leap && !p.grounded ? STRIDE.leap : 1);
+    const legs = M.walkSpeed * mods.speedMul * (1 + (mods.strideWalk ?? 0) * (p.stride ?? 0)) * (p.leap && !p.grounded ? STRIDE.leap : 1);
+    // Roll on (Bruno) and Stay up (Siri) are faster than her or his legs.
+    const roll = mods.roll ? p.roll ?? 0 : 0, run = upSpeed(p, legs + Math.max(0, ROLL.top - legs) * roll * roll);
     tx = dx * run; tz = dz * run;
     accel = p.grounded ? M.groundAccel * mods.grip : M.airAccel;
     // Kept speed: above running pace it fades and steers, rather than being braked.
     const speed = Math.hypot(p.vel.x, p.vel.z), mag = Math.hypot(dx, dz);
     const down = Boolean(p.grounded && p.downhill) && speed >= run * 0.9 && speed < KEEP.downTop;
-    if (mag > 0.8 && run > 0 && !mods.tether && (speed > run + 0.01 || down) && (dx * p.vel.x + dz * p.vel.z) / (mag * speed) > KEEP.aim) {
+    const along = mag > 0 && speed > 0 ? (dx * p.vel.x + dz * p.vel.z) / (mag * speed) : 0;
+    if (roll > 0.3 && p.grounded && mag > 0.8 && speed > legs * 0.8 && along > ROLL.aim) {
+      // Rolling: wide in the turns, and he faces the way he goes.
+      p.facing = steer(p.vel, dx, dz, ROLL.turn * Math.min(1, mods.grip) * dt);
+      const next = speed < run ? Math.min(run, speed + ROLL.accel * dt) : Math.max(run, speed - KEEP.ground * dt);
+      tx = Math.sin(p.facing) * next; tz = Math.cos(p.facing) * next;
+      accel = 1e4;
+    } else if (mag > 0.8 && run > 0 && !mods.tether && (speed > run + 0.01 || down) && along > KEEP.aim) {
       const top = Math.max(KEEP.top, run, mods.hook?.keep ?? 0);
       const next = speed > top ? Math.max(top, speed - accel * dt) : down ? Math.min(KEEP.downTop, speed + KEEP.down * dt)
         : Math.max(run, speed - (p.grounded ? KEEP.ground : KEEP.air) * dt);
-      const from = Math.atan2(p.vel.x, p.vel.z);
-      let off = Math.atan2(dx, dz) - from;
-      if (off > Math.PI) off -= 2 * Math.PI; else if (off < -Math.PI) off += 2 * Math.PI;
-      const most = KEEP.turn * (p.grounded ? Math.min(1, mods.grip) : 1) * dt;
-      const yaw = from + Math.max(-most, Math.min(most, off));
+      const yaw = steer(p.vel, dx, dz, KEEP.turn * (p.grounded ? Math.min(1, mods.grip) : 1) * dt);
       tx = Math.sin(yaw) * next; tz = Math.cos(yaw) * next;
       accel = 1e4;
     }
@@ -535,7 +588,10 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   }
 
   // People are solid: no walking into someone you are touching (the push then eases you out).
-  for (const [nx, nz] of mods.solid) {
+  // Rolling (Bruno), the crowd makes way.
+  const through = Boolean(mods.roll) && (p.roll ?? 0) >= ROLL.through;
+  const push = through ? { x: 0, z: 0 } : mods.push;
+  if (!through) for (const [nx, nz] of mods.solid) {
     const vn = p.vel.x * nx + p.vel.z * nz;
     if (vn < 0) { p.vel.x -= vn * nx; p.vel.z -= vn * nz; }
   }
@@ -567,7 +623,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
       p.facing = Math.atan2(x, z);
       p.wallTime = 0; p.landed = 0; p.hop = false;
       p.did.push('vault');
-      climb(p, input, dt, body);
+      climb(p, input, dt, body, mods);
       return;
     }
   }
@@ -577,7 +633,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   // While standing on the ground, don't push into the floor each tick: snap-to-ground keeps the
   // character planted, and the constant downward nudge made the controller stall horizontal movement.
   const planted = wasGrounded && p.vel.y <= 0;
-  const desired = { x: (p.vel.x + mods.push.x) * dt, y: planted ? 0 : p.vel.y * dt, z: (p.vel.z + mods.push.z) * dt };
+  const desired = { x: (p.vel.x + push.x) * dt, y: planted ? 0 : p.vel.y * dt, z: (p.vel.z + push.z) * dt };
   const res = body.move(desired);
   p.pos.x += res.movement.x; p.pos.y += res.movement.y; p.pos.z += res.movement.z;
   p.grounded = res.grounded && p.vel.y <= 0;
@@ -638,7 +694,41 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     }
   } else p.stride = 0;
 
+  // Roll on (Bruno): builds while he runs on, holds in the air, and fades once he stops, slower the more he carries.
+  if (mods.roll) {
+    const was = p.roll ?? 0, v = Math.hypot(p.vel.x, p.vel.z), mag = Math.hypot(dx, dz);
+    const on = mag > 0.8 && (dx * p.vel.x + dz * p.vel.z) > ROLL.aim * mag * v;
+    if (!p.grounded) { /* held */ }
+    else if (want > 1e-3 && got < want * 0.4) p.roll = Math.max(0, was - ROLL.bump * dt);
+    else if (on && v >= ROLL.speed) p.roll = Math.min(1, was + dt / mods.roll.time);
+    else p.roll = Math.max(0, was - (dt / mods.roll.hold) * (mag > 0.8 && !on && v > 1 ? ROLL.hard : 1));
+    if (was < 1 && p.roll === 1) p.did.push('roll');
+  } else p.roll = 0;
+
   p.mode = dashing ? 'dashing' : p.grounded ? (sledding || sliding ? 'sledding' : 'grounded') : gliding ? 'gliding' : 'airborne';
+}
+
+/** The heading of `vel` turned toward (dx, dz) by at most `most` radians. */
+function steer(vel: Vec3, dx: number, dz: number, most: number): number {
+  const from = Math.atan2(vel.x, vel.z);
+  let off = Math.atan2(dx, dz) - from;
+  if (off > Math.PI) off -= 2 * Math.PI; else if (off < -Math.PI) off += 2 * Math.PI;
+  return from + Math.max(-most, Math.min(most, off));
+}
+
+/** Siri's Stay up: `speed` with what her touches above the street add. */
+const upSpeed = (p: PlayerState, speed: number): number => (p.up ? Math.max(speed, Math.min(STAY.top, speed + p.up * STAY.step)) : speed);
+
+/** Siri's Stay up: a touch above the street. Air moves come back (a wall kick leaves the dash to Tailspin) and she is off faster at once. */
+function touch(p: PlayerState, kick = false): void {
+  p.up = Math.min(STAY.most, (p.up ?? 0) + 1);
+  p.airJumpUsed = false; p.airJumpCount = 0;
+  if (p.up >= 2) p.did!.push('stayUp');
+  if (kick) return;
+  p.dashUsed = false; p.dashCount = 0;
+  if (p.dashTime <= 0) p.dashTime = DASH_READY;
+  const v = Math.hypot(p.vel.x, p.vel.z), k = v > 1 ? Math.max(1, Math.min(STAY.top, v + STAY.step) / v) : 1;
+  p.vel.x *= k; p.vel.z *= k;
 }
 
 /** The top of a ledge ahead that can be climbed from here: in the air, only one a single jump nearly reaches from the ground below (so cliffs stay a double jump's). */
@@ -739,7 +829,7 @@ function pull(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody, k
  * M31 Mantle: one tick of a climb. The courier rises until the feet clear the ledge, then steps onto it; no gravity,
  * no landing (fragile mail is never cracked by it). Buttons pressed during the climb still update their edges.
  */
-function climb(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody): void {
+function climb(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody, mods: MoveMods): void {
   const to = p.mantleTo!;
   const len = p.mantleLen ?? CLIMB.time;
   const left = p.mantle ?? 0;
@@ -783,5 +873,7 @@ function climb(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody):
     p.grounded = true; p.coyote = MOVEMENT.coyote;
     p.airJumpUsed = false; p.airJumpCount = 0; p.dashUsed = false; p.dashCount = 0;
     p.mode = 'grounded';
+    // Siri: a ledge caught above the street counts as a touch.
+    if (mods.stay?.perch) touch(p);
   }
 }

@@ -1,6 +1,6 @@
 # F2: Free play enrichment (plan, for review)
 
-Status: plan only. Nothing here is built. Follows `F1-free-play-and-co-op.md`; it settles F1's question 1 (free play stays, as its own mode) and part of question 5 (progress counts for restoration).
+Status: **built 2026-12-14** (see `CHANGELOG.md`; the book later became eight equipped Stamps from a collection, not pages). Follows `F1-free-play-and-co-op.md`; it settles F1's question 1 (free play stays, as its own mode) and part of question 5 (progress counts for restoration).
 
 ## 1. What you asked for, and where it lands
 
