@@ -129,6 +129,71 @@ describe('M37: the Hook\'s rules', () => {
     body.remove();
   });
 
+  /** A post in the Harbour with open ground round it, cast from 9 m away along -z. */
+  const sling = (after: (tick: number) => InputFrame, mods = hookMods()) => {
+    const h = HOOKS.find((x) => !x.over && districtAt(x.pos[0], x.pos[2]) === 'harbour')!;
+    const p = createPlayer(0, { x: h.pos[0], y: CAPSULE_CENTER_Y + 0.05, z: h.pos[2] + 9 });
+    p.facing = Math.PI; p.grounded = true;
+    const phys = flat(), body = phys.addPlayer(p.pos);
+    updatePlayer(p, press(), DT, body, mods);
+    let off: { x: number; z: number; speed: number } | undefined;
+    for (let i = 0; i < 240 && !(off && p.grounded); i++) {
+      updatePlayer(p, after(i), DT, body, mods); phys.step(DT);
+      if (!off && p.mode !== 'hooking') off = { x: p.pos.x, z: p.pos.z, speed: Math.hypot(p.vel.x, p.vel.z) };
+    }
+    return { p, off: off!, carried: Math.hypot(p.pos.x - off!.x, p.pos.z - off!.z) };
+  };
+
+  it('slings the courier on, faster than a run, the way the stick points: on, or round the corner', () => {
+    const on = sling(() => press(0, -1, 0)), round = sling(() => press(1, 0, 0));
+    expect(on.off.speed).toBeCloseTo(HOOK.keep, 1);
+    expect(on.carried).toBeGreaterThan(7);
+    expect(round.p.pos.x - round.off.x).toBeGreaterThan(7);
+    expect(Math.abs(round.p.pos.z - round.off.z)).toBeLessThan(0.5);
+  });
+
+  it('with the stick let go, a post only pops the courier up', () => {
+    expect(sling(() => press(0, 0, 0)).carried).toBeLessThan(0.5);
+  });
+
+  it('an umbrella carries the sling further than the bare arc', () => {
+    const bare = sling(() => press(0, -1, 0)).carried, glide = sling((i) => press(0, -1, i > 45 ? Button.JUMP : 0)).carried;
+    expect(glide).toBeGreaterThan(bare + 4);
+  });
+
+  it('shows what a press would catch, and nothing out of aim or behind a wall', () => {
+    const h = HOOKS.find((x) => !x.over && districtAt(x.pos[0], x.pos[2]) === 'harbour')!;
+    const look = (facing: number, boxes: Box[] = []) => {
+      const phys = createPhysics({ boxes: [open, ...boxes] } as unknown as Level);
+      const p = createPlayer(0, { x: h.pos[0], y: CAPSULE_CENTER_Y + 0.05, z: h.pos[2] + 9 });
+      p.facing = facing;
+      updatePlayer(p, press(0, 0, 0), DT, phys.addPlayer(p.pos), hookMods());
+      return p.hookAim;
+    };
+    expect(look(Math.PI)).toMatchObject({ kind: 'hook', x: h.pos[0], z: h.pos[2] });
+    expect(look(0)).toBeUndefined();
+    expect(look(Math.PI, [{ pos: [h.pos[0], 5, h.pos[2] + 5], size: [6, 10, 1], color: '#888' }])).toBeUndefined();
+  });
+
+  it('hooks chain: slung on from one, the next is often in reach before landing', () => {
+    let chained = 0;
+    const per = new Map<string, number>();
+    HOOKS.forEach((h, i) => {
+      const from = { x: h.pos[0], y: h.pos[1] + (h.over ? 0.5 : 0), z: h.pos[2] };
+      let ok = false;
+      for (let a = 0; a < 8 && !ok; a++) {
+        const dx = Math.sin(a * Math.PI / 4), dz = Math.cos(a * Math.PI / 4);
+        const p = createPlayer(0, { ...from }), body = town.addPlayer(p.pos);
+        p.hookLast = i; p.grounded = false; p.mode = 'airborne'; p.vel = { x: dx * HOOK.keep, y: HOOK.pop, z: dz * HOOK.keep };
+        for (let t = 0; t < 150 && !ok; t++) { updatePlayer(p, press(dx, dz, 0), DT, body, hookMods()); if (p.grounded) break; ok = p.hookAim?.kind === 'hook'; }
+        body.remove();
+      }
+      if (ok) { chained++; const d = districtAt(h.pos[0], h.pos[2]); per.set(d, (per.get(d) ?? 0) + 1); }
+    });
+    expect(chained / HOOKS.length, JSON.stringify([...per])).toBeGreaterThan(0.65);
+    for (const id of districtIds()) expect(per.get(id) ?? 0, id).toBeGreaterThanOrEqual(4);
+  });
+
   it('the line travels to guests: its target, time and last hook', () => {
     const player = { id: 0, ack: 1, pos: { x: 1, y: 2, z: 3 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, mode: 'hooking', grounded: false, jumpHeldPrev: false, coyote: 0, jumpBuffer: 0, scene: null, boosting: false, throwCharge: 0, airJumpUsed: false, wallTime: 0, wallNx: 0, wallNz: 1, dashTime: 0, dashUsed: false, dashHeldPrev: false, hookT: 0.5, hookLast: 40, hookHeldPrev: true, hookTo: { x: 4, y: 7.2, z: -3 } };
     const snap = { tick: 5, day: 1, ended: false, players: [player], parcels: [], pets: [] } as unknown as Snapshot;

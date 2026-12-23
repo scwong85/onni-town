@@ -1,5 +1,5 @@
 import { trackBlind } from './ui/blind';
-import { HOOK } from './sim/hook';
+import { HookMark } from './ui/hookmark';
 import { setRoundWords } from './ui/words';
 import { InputManager } from './input';
 import { isTouchDevice, TouchControls, touchOrbit } from './input/touch';
@@ -77,6 +77,7 @@ const forceEvent = ([...EVENTS, ...CARD_EVENTS] as readonly string[]).includes(p
 /** M29 step 6: finds that have chimed (day seed, kind, which). */
 const chimed = new Set<string>();
 let wasOnLine = false;
+const hookMark = new HookMark();
 /** M38: the day whose animal hint has been said. */
 let hinted = -1;
 const e2e = Boolean(import.meta.env.VITE_E2E);
@@ -892,7 +893,7 @@ async function boot() {
     if (touchUi) {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
-      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), hook: Boolean(k?.canHook), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
+      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), hook: Boolean(k?.canHook), hookReady: Boolean(me?.hookAim && !me.scene), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
     }
     renderer.setChainGlow(hud.chainFull);
     // M38: once a day, what people have noticed about an animal that is out in this weather.
@@ -908,7 +909,7 @@ async function boot() {
     {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
-      renderer.setHookReach(k && k.canHook >= 1 ? HOOK.reach * k.hookReach : 0);
+      hookMark.update(state.day.phase === 'playing' && me && !me.scene ? me.hookAim : undefined, (x, y, z) => renderer.project(x, y, z), input.lastDevice);
       trackBlind(state, session.localId, Boolean(k?.blindPost), townNow(baseLevel, state.plan, state.tick / TICK_RATE, state.day.dayLength).posOf);
     }
     music.setSwell(hud.chainFull && state.day.phase === 'playing');

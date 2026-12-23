@@ -5,6 +5,7 @@ import type { DayPlan } from './dayplan';
 import type { ParcelState } from './parcels';
 import type { MoveMode, Scene } from './players';
 import type { Vec3 } from './types';
+import type { HookAim } from './hook';
 import type { DeliveryRecord, SurpriseState } from './world';
 import type { QuestBook } from './quests';
 
@@ -21,6 +22,8 @@ export interface ViewPlayer {
   throwCharge: number;
   /** M37: where the Mail Hook is pulling this courier to. */
   hookTo?: Vec3;
+  /** What a press of the Hook would catch now (the local courier's; guests only know their own). */
+  hookAim?: HookAim;
   /** On the post bus (M15): out of sight until they get off. */
   ride?: number;
   rank: number;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-23 — The Mail Hook slings you on (play test)
+
+- **It used to stop you:** a roof hook set you down slower than a run, a post only popped you up. Now, with the stick held, the hook slings you on at 10 m/s the way you steer, over the roof or round a corner. Let go of the stick to land on the roof as before.
+- **Hooks chain:** pressing the Hook in the air, or while still on the line, goes to the next one. The line reaches 16 m (was 12), so 69 of 96 hooks lead on to another, at least four in each district. An umbrella keeps most of the sling's speed.
+- **You can see it is ready:** on a phone the Hook button glows when there is something to catch and dims when there is not. Everywhere, a marker by the target shows the key and what it does (*Hook*, *Pull it in*, *Hand over*), with an arrow when it is off the screen. It knows about walls in the way; the old ring did not.
+- Siri's sling is 20% faster than the others'.
+
 ## 2026-12-23 — Moves, slice 1: keep your speed
 
 - **Kept speed.** Speed above running pace (dash, Hook, sled, stairs down) fades over about a second instead of being braked at once. Stopping and sharp turns brake as before.

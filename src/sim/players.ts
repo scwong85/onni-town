@@ -1,5 +1,5 @@
 import { Button, isDown, type InputFrame } from './input';
-import { findHook, hookScore, HOOK, HOOKS } from './hook';
+import { findHook, hookScore, HOOK, HOOKS, type HookAim } from './hook';
 import { CAPSULE_CENTER_Y, type PlayerBody } from './physics';
 import type { Look } from './content';
 import type { MoveId } from './lines';
@@ -246,6 +246,8 @@ export interface PlayerState {
   hookT?: number;
   hookTo?: Vec3;
   hookLast?: number;
+  /** What a press of the Hook would catch now, for the screen. */
+  hookAim?: HookAim;
   hookHeldPrev?: boolean;
   /** M38: good matches paid today. */
   paws?: number;
@@ -364,8 +366,10 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.hookHeldPrev = isDown(input, Button.HOOK);
   if ((p.hookT ?? 0) < 0) p.hookT = Math.min(0, p.hookT! + dt);
   if ((p.mantle ?? 0) > 0 && p.mantleTo) { climb(p, input, dt, body); return; }
-  if ((p.hookT ?? 0) > 0 && p.hookTo) { pull(p, input, dt, body, mods.hook?.keep ?? HOOK.keep); return; }
-  if (hookPressed && (p.hookT ?? 0) === 0 && cast(p, input, body, mods)) { pull(p, input, dt, body, mods.hook!.keep); return; }
+  // What the Hook would catch now (the screen shows it); on the line, the next hook: a press goes straight on to it.
+  p.hookAim = aimHook(p, input, body, mods);
+  if ((p.hookT ?? 0) > 0 && p.hookTo) { if (hookPressed) cast(p); pull(p, input, dt, body, mods.hook?.keep ?? HOOK.keep); return; }
+  if (hookPressed && (p.hookT ?? 0) === 0 && cast(p)) { pull(p, input, dt, body, mods.hook!.keep); return; }
   let dx = input.moveX, dz = input.moveZ;
   const len = Math.hypot(dx, dz);
   if (len > 1) { dx /= len; dz /= len; }
@@ -482,7 +486,10 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     const gx = hasInput ? dx : Math.sin(p.facing);
     const gz = hasInput ? dz : Math.cos(p.facing);
     const gl = Math.hypot(gx, gz) || 1;
-    const speed = gliding ? mods.glideSpeed * (p.burst > 0 ? PULL_OUT.mul : 1) : mods.sledSpeed;
+    let speed = gliding ? mods.glideSpeed * (p.burst > 0 ? PULL_OUT.mul : 1) : mods.sledSpeed;
+    // Slung by the Hook: the umbrella carries the speed on and loses it slowly.
+    const now = Math.hypot(p.vel.x, p.vel.z);
+    if (gliding && (p.hookLast ?? -1) >= 0 && now > speed && (gx * p.vel.x + gz * p.vel.z) / (gl * now) > KEEP.aim) speed = Math.max(speed, now - HOOK.glideFade * dt);
     tx = (gx / gl) * speed; tz = (gz / gl) * speed;
     if (gliding) { tx += mods.wind.x; tz += mods.wind.z; }
     accel = gliding ? M.glideAccel : SLED.accel;
@@ -495,7 +502,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
     const speed = Math.hypot(p.vel.x, p.vel.z), mag = Math.hypot(dx, dz);
     const down = Boolean(p.grounded && p.downhill) && speed >= run * 0.9 && speed < KEEP.downTop;
     if (mag > 0.8 && run > 0 && !mods.tether && (speed > run + 0.01 || down) && (dx * p.vel.x + dz * p.vel.z) / (mag * speed) > KEEP.aim) {
-      const top = Math.max(KEEP.top, run);
+      const top = Math.max(KEEP.top, run, mods.hook?.keep ?? 0);
       const next = speed > top ? Math.max(top, speed - accel * dt) : down ? Math.min(KEEP.downTop, speed + KEEP.down * dt)
         : Math.max(run, speed - (p.grounded ? KEEP.ground : KEEP.air) * dt);
       const from = Math.atan2(p.vel.x, p.vel.z);
@@ -643,39 +650,58 @@ function ledgeAhead(p: PlayerState, body: PlayerBody, x: number, z: number): num
 }
 
 /**
- * M37: cast the line, along the stick or the way the courier faces. A recipient (Hook and Line) or a loose parcel in
- * aim takes it first; otherwise the best fixed hook, and the pull starts (true).
+ * M37: what the line would catch, along the stick or the way the courier faces. A recipient (Hook and Line) or a loose
+ * parcel in aim comes first; otherwise the best fixed hook.
  */
-function cast(p: PlayerState, input: InputFrame, body: PlayerBody, mods: MoveMods): boolean {
+function aimHook(p: PlayerState, input: InputFrame, body: PlayerBody, mods: MoveMods): HookAim | undefined {
+  if (!mods.hook && !mods.hookGive && !mods.hookLoose) return undefined;
   const len = Math.hypot(input.moveX, input.moveZ);
   const dx = len > 0.1 ? input.moveX / len : Math.sin(p.facing), dz = len > 0.1 ? input.moveZ / len : Math.cos(p.facing);
-  const caught = (t: { x: number; y: number; z: number; reach: number }) => hookScore(p.pos, t, dx, dz, t.reach) !== null && body.clear(p.pos, { x: t.x, y: t.y, z: t.z });
-  // A target at arm's length is under the line's shortest throw; lift it to chest height so feet and walls don't hide it.
-  if (mods.hookGive && caught(mods.hookGive)) { p.hookGave = mods.hookGive.id; p.hookT = -HOOK.cooldown; return false; }
-  if (mods.hookLoose) {
-    const { reach, list } = mods.hookLoose;
-    const best = list.map((t) => ({ t, score: hookScore(p.pos, t, dx, dz, reach) }))
-      .filter((c): c is { t: (typeof list)[number]; score: number } => c.score !== null && body.clear(p.pos, c.t))
-      .sort((a, b) => a.score - b.score)[0];
-    if (best) { p.hooked = best.t.uid; p.hookT = -HOOK.cooldown; return false; }
+  // On the line already, only the next hook will do.
+  if (!p.hookTo) {
+    const give = mods.hookGive;
+    if (give && hookScore(p.pos, give, dx, dz, give.reach) !== null && body.clear(p.pos, { x: give.x, y: give.y, z: give.z })) return { kind: 'hand', id: give.id, x: give.x, y: give.y, z: give.z };
+    if (mods.hookLoose) {
+      const { reach, list } = mods.hookLoose;
+      const best = list.map((t) => ({ t, score: hookScore(p.pos, t, dx, dz, reach) }))
+        .filter((c): c is { t: (typeof list)[number]; score: number } => c.score !== null && body.clear(p.pos, c.t))
+        .sort((a, b) => a.score - b.score)[0];
+      if (best) return { kind: 'mail', id: best.t.uid, x: best.t.x, y: best.t.y, z: best.t.z };
+    }
   }
-  if (!mods.hook) return false;
+  if (!mods.hook) return undefined;
   const i = findHook(p.pos, dx, dz, mods.hook.reach, p.hookLast ?? -1, (a, b) => body.clear(a, b));
-  if (i < 0) return false;
-  const h = HOOKS[i]!;
+  if (i < 0) return undefined;
+  const [x, y, z] = HOOKS[i]!.pos;
+  return { kind: 'hook', id: i, x, y, z };
+}
+
+/** M37: cast the line at what is in aim. True when it caught a hook: the pull starts this tick. */
+function cast(p: PlayerState): boolean {
+  const aim = p.hookAim;
+  if (!aim) return false;
+  if (aim.kind !== 'hook') {
+    if (aim.kind === 'hand') p.hookGave = aim.id; else p.hooked = aim.id;
+    p.hookT = -HOOK.cooldown;
+    return false;
+  }
   // Roof hooks bring the feet above the eave.
-  p.hookTo = { x: h.pos[0], y: h.pos[1] + (h.over ? 0.5 : 0), z: h.pos[2] };
+  p.hookTo = { x: aim.x, y: aim.y + (HOOKS[aim.id]!.over ? 0.5 : 0), z: aim.z };
   p.hookT = HOOK.time;
-  p.hookLast = i;
-  p.facing = Math.atan2(h.pos[0] - p.pos.x, h.pos[2] - p.pos.z);
+  p.hookLast = aim.id;
+  p.facing = Math.atan2(aim.x - p.pos.x, aim.z - p.pos.z);
   p.did!.push('hook'); p.hop = false;
   p.dashTime = DASH_READY; p.slide = 0; p.diving = false; p.leap = false; p.wallTime = 0;
   // Catching a hook gives back the second jump and the dash.
   p.airJumpUsed = false; p.airJumpCount = 0; p.dashUsed = false; p.dashCount = 0;
+  delete p.hookAim;
   return true;
 }
 
-/** M37: one tick of being pulled along the line. A jump lets go early; arriving at a roof hook tips the courier onto it. */
+/**
+ * M37: one tick of being pulled along the line. At the hook (or on a jump, which lets go early) the courier is slung on the
+ * way the stick points, fast; with the stick let go, a roof hook sets them down on its roof and a post pops them up.
+ */
 function pull(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody, keep: number): void {
   const to = p.hookTo!;
   const jump = isDown(input, Button.JUMP);
@@ -697,12 +723,13 @@ function pull(p: PlayerState, input: InputFrame, dt: number, body: PlayerBody, k
     return;
   }
   const over = HOOKS[p.hookLast ?? -1]?.over;
-  if (arrived && over) { p.vel.x = over[0] * 5; p.vel.z = over[1] * 5; p.vel.y = HOOK.pop; }
-  else {
-    const speed = blocked ? 0 : HOOK.speed * keep;
-    p.vel.x = (x / dist) * speed; p.vel.z = (z / dist) * speed;
-    p.vel.y = Math.max((y / dist) * speed, HOOK.pop * (arrived || letGo ? 1 : 0.7));
-  }
+  const stick = Math.hypot(input.moveX, input.moveZ), flat = Math.hypot(x, z);
+  if (!blocked && (stick > 0.3 || (letGo && flat > 0.5))) {
+    const sx = stick > 0.3 ? input.moveX / stick : x / flat, sz = stick > 0.3 ? input.moveZ / stick : z / flat;
+    p.vel.x = sx * keep; p.vel.z = sz * keep; p.vel.y = HOOK.pop;
+    p.facing = Math.atan2(sx, sz);
+  } else if (arrived && over) { p.vel.x = over[0] * 5; p.vel.z = over[1] * 5; p.vel.y = HOOK.tip; }
+  else { p.vel.x = 0; p.vel.z = 0; p.vel.y = arrived ? HOOK.pop : HOOK.tip * 0.7; }
   p.hookT = -HOOK.cooldown;
   delete p.hookTo;
   p.mode = 'airborne';

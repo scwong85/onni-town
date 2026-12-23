@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HOOKS, hookScore } from '../sim/hook';
+import { HOOKS } from '../sim/hook';
 import type { ViewPlayer } from '../sim/view';
 
 /**
@@ -23,7 +23,7 @@ export function createHooks(scene: THREE.Scene) {
     arms.setMatrixAt(i, o.matrix);
   });
   rings.computeBoundingSphere(); arms.computeBoundingSphere();
-  const aim = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.04, 6, 24), new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0.9, depthTest: false }));
+  const aim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.07, 6, 24), new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0.9, depthTest: false }));
   aim.renderOrder = 6; aim.visible = false;
   const lineGeo = new THREE.CylinderGeometry(0.025, 0.025, 1, 5).rotateX(Math.PI / 2);
   const lineMat = new THREE.MeshBasicMaterial({ color: '#5a4632' });
@@ -31,8 +31,7 @@ export function createHooks(scene: THREE.Scene) {
   scene.add(rings, arms, aim);
   const from = new THREE.Vector3(), to = new THREE.Vector3();
   return {
-    /** `reach` is the local courier's (0: no Hook). */
-    update(players: readonly ViewPlayer[], positions: readonly ({ x: number; y: number; z: number } | undefined)[], me: number, reach: number, time: number, camera: THREE.Camera) {
+    update(players: readonly ViewPlayer[], positions: readonly ({ x: number; y: number; z: number } | undefined)[], me: number, time: number, camera: THREE.Camera) {
       let used = 0;
       players.forEach((p, i) => {
         const at = positions[i] ?? p.pos;
@@ -47,24 +46,13 @@ export function createHooks(scene: THREE.Scene) {
         line.visible = true;
       });
       for (let i = used; i < lines.length; i++) lines[i]!.visible = false;
-      // The ring round the hook you would catch: along the way you face (the sim does the same, plus a line-of-sight check).
-      const p = players[me];
-      let best = -1, score = Infinity;
-      if (p && reach > 0 && !p.scene && p.mode !== 'hooking') {
-        const at = positions[me] ?? p.pos;
-        for (let i = 0; i < HOOKS.length; i++) {
-          const [x, y, z] = HOOKS[i]!.pos;
-          if (Math.abs(x - at.x) > reach || Math.abs(z - at.z) > reach) continue;
-          const s = hookScore(at, { x, y, z }, Math.sin(p.facing), Math.cos(p.facing), reach);
-          if (s !== null && s < score) { score = s; best = i; }
-        }
-      }
-      aim.visible = best >= 0;
-      if (best >= 0) {
-        const [x, y, z] = HOOKS[best]!.pos;
-        aim.position.set(x, y, z);
+      // The ring round what the Hook would catch now, as the sim works it out (reach, aim and a clear line).
+      const at = players[me]?.scene ? undefined : players[me]?.hookAim;
+      aim.visible = Boolean(at);
+      if (at) {
+        aim.position.set(at.x, at.y, at.z);
         aim.quaternion.copy(camera.quaternion);
-        aim.scale.setScalar(1 + Math.sin(time * 5) * 0.08);
+        aim.scale.setScalar(1 + Math.sin(time * 6) * 0.15);
       }
     },
   };

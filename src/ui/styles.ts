@@ -199,6 +199,15 @@ body.touch, body.touch canvas { touch-action:none; }
 #touch .pad-dash { right:146px; bottom:68px; width:52px; height:52px; font-size:13px; background:rgba(159,212,240,.9); }
 .bargain { color:#b0432e; }
 #touch .pad-hook { right:82px; bottom:144px; width:52px; height:52px; font-size:13px; background:rgba(244,197,120,.92); }
+#touch .pad-hook.idle { opacity:.45; }
+#touch .pad-hook.ready { background:#ffd34d; box-shadow:0 0 0 4px #fff, 0 0 18px 7px rgba(255,196,61,.95); animation:hookready .7s ease-in-out infinite alternate; }
+@keyframes hookready { from { transform:scale(1); } to { transform:scale(1.14); } }
+body.reduce-motion #touch .pad-hook.ready { animation:none; }
+#hook-mark { position:fixed; left:0; top:0; display:none; align-items:center; gap:6px; padding:3px 10px 3px 5px; border-radius:99px; background:#ffe08a; border:2px solid #8a6414; color:#4a3508; font:800 14px var(--body); white-space:nowrap; pointer-events:none; z-index:9; box-shadow:0 2px 8px rgba(51,65,92,.35); }
+#hook-mark.on { display:inline-flex; }
+#hook-mark i { font-style:normal; margin-left:4px; } #hook-mark kbd { margin:0; }
+body.touch #hook-mark { font-size:11px; padding:2px 8px; }
+body:has(> .screen) #hook-mark { display:none; }
 #touch .pad-send { right:196px; bottom:122px; width:48px; height:48px; font-size:22px; background:rgba(147,196,125,.9); }
 body.touch #prompt { left:50%; transform:translateX(-50%); bottom:auto; top:64px; font-size:15px; max-width:70vw; text-align:center; }
 body.touch #charge { bottom:auto; top:110px; }

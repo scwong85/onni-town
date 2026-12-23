@@ -9,10 +9,14 @@ export interface HookPoint { pos: [number, number, number]; /** Roof hooks: the 
 export const HOOKS = (data as unknown as { hooks: HookPoint[] }).hooks;
 
 /**
- * Reach of the line (m), for itself and for parcels; the pull's speed; how much of it is kept on letting go; the pop at
- * the top; longest pull (s); how narrow the aim is (cosine of the half angle); too close to bother.
+ * Reach of the line (m), for itself and for parcels; the pull's speed; `keep`: the speed (m/s) it slings the courier on
+ * with, `pop` upwards; `glideFade`: how fast an umbrella loses that speed (m/s²); longest pull (s); how narrow the aim is
+ * (cosine of the half angle); too close to bother.
  */
-export const HOOK = { reach: 12, parcelReach: 12, speed: 18, keep: 0.4, pop: 7, time: 1.1, cone: 0.5, near: 2.2, cooldown: 0.35 } as const;
+export const HOOK = { reach: 16, parcelReach: 12, speed: 18, keep: 10, pop: 8, tip: 7, glideFade: 1.5, time: 1.1, cone: 0.5, near: 2.2, cooldown: 0.12 } as const;
+
+/** What a press of the Hook would do now: a hook to fly to, a loose parcel to reel in, someone to hand mail to; and where. */
+export type HookAim = Vec3 & ({ kind: 'hook' | 'mail'; id: number } | { kind: 'hand'; id: string })
 
 /** How well a target at `at` suits a courier at `from` aiming along (dx, dz): lower is better, null if out of reach or aim. */
 export function hookScore(from: Vec3, at: { x: number; y: number; z: number }, dx: number, dz: number, reach: number): number | null {
