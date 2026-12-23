@@ -1111,7 +1111,11 @@ describe('M11 living town', () => {
     const g = await open(`${BASE}?net=bc&room=${room}&lat=40&name=Mika`);
     await h.page.waitForFunction(() => document.querySelector('#roster')?.textContent?.includes('Mika'), undefined, { timeout: 20_000 });
     await h.page.click('#start-day');
-    await g.page.waitForFunction(() => (window as any).__onni.net().predictor, undefined, { timeout: 20_000 });
+    // Timed out once on CI (2026-12-23) and not seen again in 8 tries here: say what each page was doing if it does.
+    await g.page.waitForFunction(() => (window as any).__onni.net().predictor, undefined, { timeout: 20_000 }).catch(async (e) => {
+      const seen = async (page: Page) => JSON.stringify({ net: await netOf(page), text: await page.evaluate(() => document.body.innerText.slice(0, 200)) });
+      throw new Error(`the guest never got into the day: ${e.message}\nhost ${await seen(h.page)} ${h.errors}\nguest ${await seen(g.page)} ${g.errors}`);
+    });
     for (const tick of [6000, 21000, 39000]) {
       const a = await folkOf(h.page, tick), b = await folkOf(g.page, tick);
       expect(a.length).toBeGreaterThan(0);
@@ -2664,9 +2668,9 @@ describe('M22: every courier\'s throw', () => {
       return s.pets.some((p: any) => p.owner === 0) && s.parcels.some((q: any) => !q.delivered && q.withSender);
     });
     expect(ok).toBe(true);
-    // M27: a tap opens the board (a hold sends a pet, as a tap did before). Down and up at once: on a slow runner one
-    // long frame plays several ticks with the key still down, which counts as a hold.
-    await page.keyboard.press('KeyX');
+    // M27: a tap opens the board (a hold sends a pet, as a tap did before). Down and up in one go inside the page: with
+    // keyboard.press a slow runner can fit a long frame between the two, whose ticks all have the key down: a hold.
+    await page.evaluate(() => { for (const t of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(t, { code: 'KeyX', key: 'x', bubbles: true })); });
     await page.waitForFunction(() => (window as any).__onni.world.state.players[0].board);
     await page.waitForSelector('#map.board [data-sender]:not([disabled])', { timeout: 5000 });
     const tick = await page.evaluate(() => (window as any).__onni.world.state.tick);
