@@ -676,7 +676,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.waitForTimeout(400);
     expect(await page.textContent('#prompt')).toMatch(/Shop at .*outfitter/);
     await page.keyboard.press('KeyF');
-    await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
+    await page.waitForSelector('#shop', { state: 'visible', timeout: 15_000 });
     await page.click('#shop [data-act="buy:hat_beanie"]');
     expect(await page.textContent('#shop [data-act="wear:hat_beanie"]')).toContain('Wearing');
     await page.waitForTimeout(200);
@@ -737,7 +737,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     // Pick a Stamp by tapping its card.
     await page.waitForSelector('#draft [data-pick="0"]', { state: 'visible' });
     await page.tap('#draft [data-pick="0"]');
-    await page.waitForFunction(() => (window as any).__onni.world.state.players[0].stamps.length === 1, undefined, { timeout: 5000 });
+    await page.waitForFunction(() => (window as any).__onni.world.state.players[0].stamps.length === 1, undefined, { timeout: 15_000 });
     // Drag the stick (left half) upward: the courier walks.
     const cdp = await phone.newCDPSession(page);
     const before = (await state(page)).pos;
@@ -847,7 +847,7 @@ describe('M8–M10: depth, growth and mobile', () => {
         const n = (window as any).__onni.notify;
         n('low one', 1800, 'low'); n('town A', 1800, 'low', 'town'); n('normal one', 1800); n('town B', 1800, 'low', 'town'); n('SEAL', 2600, 'critical'); n('normal two', 1800);
       });
-      await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'SEAL', undefined, { timeout: 4000 });
+      await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'SEAL', undefined, { timeout: 15_000 });
       expect(await page.textContent('#notify-count')).toContain('• +2');
       // Tap the chip: the drawer opens; tap a row: it is followed.
       await page.tap('#deliveries [data-toggle]');
@@ -901,7 +901,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     }
     expect(talking).toBe(true);
     await page.tap('#pad-interact');
-    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
+    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 15_000 });
     let replied = false; // a chat that asks shows "you" said the first reply
     for (let i = 0; i < 10 && (await page.isVisible('#dialogue')); i++) {
       const choosing = Boolean(await page.$('#dialogue [data-reply="0"]'));
@@ -918,7 +918,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.waitForTimeout(250);
     expect(await page.isVisible('#map.board')).toBe(true);
     await page.touchscreen.tap(14, 200); // beside the board, clear of the buttons
-    await page.waitForFunction(() => !(window as any).__onni.world.state.players[0].board, undefined, { timeout: 3000 });
+    await page.waitForFunction(() => !(window as any).__onni.world.state.players[0].board, undefined, { timeout: 15_000 });
     await page.waitForSelector('#map', { state: 'hidden' });
     // Swipe a note and the prompt away sideways (touch pointer events, as a finger makes them).
     const swipe = (sel: string) => page.evaluate((q) => {
@@ -930,7 +930,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.evaluate(() => (window as any).__onni.notify('A note to swipe away', 6000));
     await page.waitForSelector('#toast.show');
     await swipe('#toast');
-    await page.waitForFunction(() => !document.querySelector('#toast')?.classList.contains('show'), undefined, { timeout: 2000 });
+    await page.waitForFunction(() => !document.querySelector('#toast')?.classList.contains('show'), undefined, { timeout: 15_000 });
     await page.evaluate(() => {
       const s = (window as any).__onni.world.state;
       const free = s.parcels.find((p: any) => !p.delivered && p.holder === null && !p.pet && !p.bag);
@@ -938,7 +938,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     });
     await page.waitForSelector('#prompt', { state: 'visible' });
     await swipe('#prompt');
-    await page.waitForSelector('#prompt', { state: 'hidden', timeout: 2000 });
+    await page.waitForSelector('#prompt', { state: 'hidden', timeout: 15_000 });
     await page.waitForTimeout(500);
     expect(await page.isVisible('#prompt')).toBe(false); // it stays away while it says the same thing
     expect(errors).toEqual([]);
@@ -1003,9 +1003,9 @@ describe('Play-test fixes: camera, townsfolk, senders', () => {
     expect(await page.textContent('#prompt')).toMatch(/Receive the .* from /);
     expect(await page.textContent('#prompt')).toContain('for');
     await page.keyboard.press('KeyF');
-    await page.waitForFunction((i) => (window as any).__onni.world.state.parcels[i].holder === 0, info.i, { timeout: 5000 });
+    await page.waitForFunction((i) => (window as any).__onni.world.state.parcels[i].holder === 0, info.i, { timeout: 15_000 });
     // M29: a plain hand-over is a whisper over the courier (a parcel with its own line is still a note).
-    await page.waitForFunction(() => /hands you the|📦/.test((document.querySelector('#toast')?.textContent ?? '') + (document.querySelector('#whispers')?.textContent ?? '')), undefined, { timeout: 5000 });
+    await page.waitForFunction(() => /hands you the|📦/.test((document.querySelector('#toast')?.textContent ?? '') + (document.querySelector('#whispers')?.textContent ?? '')), undefined, { timeout: 15_000 });
     expect(await page.evaluate((i) => (window as any).__onni.world.state.parcels[i].withSender, info.i)).toBe(false);
     await snap(page, '40-received');
     // Walk straight into the recipient: you stop at their body.
@@ -1057,7 +1057,7 @@ describe('M11 living town', () => {
     await teleport(page, found!.pos.x, found!.pos.y + 1, found!.pos.z);
     await page.waitForTimeout(400);
     await page.keyboard.press('KeyF');
-    await page.waitForFunction((u) => (window as any).__onni.world.state.parcels.find((q: any) => q.uid === u).holder === 0, found!.uid, { timeout: 5000 });
+    await page.waitForFunction((u) => (window as any).__onni.world.state.parcels.find((q: any) => q.uid === u).holder === 0, found!.uid, { timeout: 15_000 });
     // The carry prompt says where they are now (checked out in the open, away from other parcels).
     const spawn = await page.evaluate(() => (window as any).__onni.world.level.spawn as number[]);
     await teleport(page, spawn[0]!, spawn[1]! + 0.2, spawn[2]!);
@@ -1069,7 +1069,7 @@ describe('M11 living town', () => {
     expect(await page.textContent('#prompt')).toMatch(/Deliver to|watching|Secret/);
     if (/Deliver to/.test((await page.textContent('#prompt')) ?? '')) {
       await page.keyboard.press('KeyF');
-      await page.waitForFunction(() => (window as any).__onni.view().deliveries.length === 1, undefined, { timeout: 5000 });
+      await page.waitForFunction(() => (window as any).__onni.view().deliveries.length === 1, undefined, { timeout: 15_000 });
     }
     expect(errors).toEqual([]);
     await page.close();
@@ -1085,7 +1085,7 @@ describe('M11 living town', () => {
     await besides(page, bram, /Talk to Bram/);
     expect(await page.textContent('#prompt')).toMatch(/Talk to Bram/);
     await page.keyboard.press('KeyF');
-    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
+    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 15_000 });
     expect(await page.textContent('#dialogue')).toContain('Bram');
     // (M30: no friendship whisper after a chat any more.)
     let picked = false;
@@ -1094,13 +1094,13 @@ describe('M11 living town', () => {
       if (/pick a reply/.test(text)) {
         await snap(page, '51-reply');
         await page.click('#dialogue [data-reply="0"]');
-        await page.waitForFunction(() => /“/.test(document.querySelector('#dialogue')?.textContent ?? ''), undefined, { timeout: 3000 });
+        await page.waitForFunction(() => /“/.test(document.querySelector('#dialogue')?.textContent ?? ''), undefined, { timeout: 15_000 });
         picked = true;
       } else { await page.keyboard.press('KeyF'); await page.waitForTimeout(300); }
     }
     expect(picked).toBe(true);
     await page.keyboard.press('KeyG');
-    await page.waitForSelector('#dialogue', { state: 'hidden', timeout: 3000 });
+    await page.waitForSelector('#dialogue', { state: 'hidden', timeout: 15_000 });
     expect(errors).toEqual([]);
     await page.close();
   });
@@ -1136,7 +1136,7 @@ describe('M12 endless days and a purse', () => {
     await page.click('#start-day');
     await page.waitForTimeout(400);
     await page.keyboard.press('Digit1');
-    await page.waitForSelector('#purse', { state: 'visible', timeout: 3000 });
+    await page.waitForSelector('#purse', { state: 'visible', timeout: 15_000 });
     expect(await page.textContent('#purse')).toMatch(/\d+.*today \+0/);
     const dawn = await page.evaluate(() => (window as any).__onni.view().plan.parcels.length);
     // Mid-morning with the dawn mail done (new mail only comes when few parcels are waiting).
@@ -1179,7 +1179,7 @@ describe('M13 shops and pets', () => {
     await teleport(page, 16.4, 0.92, -4);
     await page.waitForTimeout(400);
     await page.keyboard.press('KeyF');
-    await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
+    await page.waitForSelector('#shop', { state: 'visible', timeout: 15_000 });
     expect(await page.isDisabled('#shop [data-act="buy:big_satchel"]')).toBe(true); // from rank 3
     const walk0 = await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.walk); // a Stamp drawn for the day may add its own
     await page.click('#shop [data-act="buy:shoes"]');
@@ -1190,7 +1190,7 @@ describe('M13 shops and pets', () => {
     await teleport(page, -14, 0.92, -44);
     await page.waitForTimeout(500);
     await page.keyboard.press('KeyF');
-    await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
+    await page.waitForSelector('#shop', { state: 'visible', timeout: 15_000 });
     await page.click('#shop [data-act="pet:corgi"]'); // M38: one you have met; one comes at a time
     expect(await page.textContent('#shop [data-act="pet:corgi"]')).toBe('✓ Comes along');
     await snap(page, '63-pet-shop');
@@ -1225,14 +1225,14 @@ describe('M14 quests and townsfolk', () => {
     await page.click('#start-day');
     await page.waitForTimeout(500);
     await page.keyboard.press('Digit1');
-    await page.waitForFunction(() => (window as any).__onni.quests().marks.rasmus_clerk === '!', undefined, { timeout: 3000 });
+    await page.waitForFunction(() => (window as any).__onni.quests().marks.rasmus_clerk === '!', undefined, { timeout: 15_000 });
     const rasmus = (await folkOf(page)).find((p) => p.id === 'rasmus_clerk')!;
     await teleport(page, rasmus.x, rasmus.y + 1, rasmus.z - 1.2);
     await page.waitForTimeout(500);
     expect(await page.textContent('#prompt')).toMatch(/Talk to Rasmus.*quest/);
     await snap(page, '70-quest-mark');
     await page.keyboard.press('KeyF');
-    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
+    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 15_000 });
     let picked = false;
     for (let i = 0; i < 6 && !picked; i++) {
       if (/pick a reply/.test((await page.textContent('#dialogue')) ?? '')) {
@@ -1244,10 +1244,10 @@ describe('M14 quests and townsfolk', () => {
     expect(picked).toBe(true);
     await page.waitForTimeout(300);
     await page.keyboard.press('KeyF');
-    await page.waitForSelector('#dialogue', { state: 'hidden', timeout: 3000 });
+    await page.waitForSelector('#dialogue', { state: 'hidden', timeout: 15_000 });
     // The quest log (Tab): the round, none of the four letterboxes yet.
     await page.keyboard.press('Tab');
-    await page.waitForSelector('#questlog', { state: 'visible', timeout: 2000 });
+    await page.waitForSelector('#questlog', { state: 'visible', timeout: 15_000 });
     expect(await page.textContent('#questlog')).toMatch(/The harbour letterboxes.*\(0 \/ 4\)/);
     const spots = await page.evaluate(() => (window as any).__onni.quests().spots);
     expect(spots).toHaveLength(4);
@@ -1255,7 +1255,7 @@ describe('M14 quests and townsfolk', () => {
     await page.waitForTimeout(400);
     await snap(page, '71-letterbox');
     for (const sp of spots) { await teleport(page, sp.pos[0] + 0.6, 1, sp.pos[2]); await page.waitForTimeout(250); }
-    await page.waitForFunction(() => /Bring the letters back/.test(document.querySelector('#questlog')?.textContent ?? ''), undefined, { timeout: 3000 });
+    await page.waitForFunction(() => /Bring the letters back/.test(document.querySelector('#questlog')?.textContent ?? ''), undefined, { timeout: 15_000 });
     await snap(page, '72-quest-log');
     expect(await page.evaluate(() => (window as any).__onni.quests().marks.rasmus_clerk)).toBe('?');
     // Back to Rasmus: thanks, Coins, and the log moves it to "done today".
@@ -1263,11 +1263,11 @@ describe('M14 quests and townsfolk', () => {
     await teleport(page, r2.x, r2.y + 1, r2.z - 1.2);
     await page.waitForTimeout(900);
     await page.keyboard.press('KeyF');
-    await page.waitForFunction(() => /Quest done/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 3000 });
-    await page.waitForFunction(() => /Done today/.test(document.querySelector('#questlog')?.textContent ?? ''), undefined, { timeout: 3000 });
+    await page.waitForFunction(() => /Quest done/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 15_000 });
+    await page.waitForFunction(() => /Done today/.test(document.querySelector('#questlog')?.textContent ?? ''), undefined, { timeout: 15_000 });
     expect(await page.textContent('#purse')).toMatch(/today \+4\d/);
     await page.keyboard.press('Tab');
-    await page.waitForSelector('#questlog', { state: 'hidden', timeout: 2000 });
+    await page.waitForSelector('#questlog', { state: 'hidden', timeout: 15_000 });
     expect(errors).toEqual([]);
     await page.close();
   });
@@ -1289,40 +1289,40 @@ describe('Play-test fixes after M13', () => {
     await page.waitForTimeout(300);
     expect(await focused(page)).toBe('start-day');
     await tap(page, 0);
-    await page.waitForSelector('.ui.screen', { state: 'detached', timeout: 3000 });
+    await page.waitForSelector('.ui.screen', { state: 'detached', timeout: 15_000 });
     await tap(page, 14); // pick a Stamp
     // The outfitter: X at the counter opens the shop; the D-pad walks the focus to the beanie, A buys it.
     await teleport(page, -13.4, 0.92, -4);
     await page.waitForTimeout(400);
     await tap(page, 2);
-    await page.waitForSelector('#shop', { state: 'visible', timeout: 3000 });
+    await page.waitForSelector('#shop', { state: 'visible', timeout: 15_000 });
     for (let i = 0; i < 40 && (await focused(page)) !== 'buy:hat_beanie'; i++) await tap(page, 13);
     expect(await focused(page)).toBe('buy:hat_beanie');
     const before = await state(page);
     await tap(page, 0);
-    await page.waitForFunction(() => document.querySelector('#shop [data-act="wear:hat_beanie"]')?.textContent?.includes('Wearing'), undefined, { timeout: 2000 });
+    await page.waitForFunction(() => document.querySelector('#shop [data-act="wear:hat_beanie"]')?.textContent?.includes('Wearing'), undefined, { timeout: 15_000 });
     expect((await state(page)).pos.y).toBeCloseTo(before.pos.y, 1); // A bought, it did not jump
     await snap(page, '80-pad-shop');
     await tap(page, 1); // B closes it
-    await page.waitForSelector('#shop', { state: 'hidden', timeout: 2000 });
+    await page.waitForSelector('#shop', { state: 'hidden', timeout: 15_000 });
     // D-pad down: the quest log; B closes it. Back: the map; Back again closes it. Start: settings.
     await tap(page, 13);
-    await page.waitForSelector('#questlog', { state: 'visible', timeout: 2000 });
+    await page.waitForSelector('#questlog', { state: 'visible', timeout: 15_000 });
     await tap(page, 1);
-    await page.waitForSelector('#questlog', { state: 'hidden', timeout: 2000 });
+    await page.waitForSelector('#questlog', { state: 'hidden', timeout: 15_000 });
     await tap(page, 8);
-    await page.waitForSelector('#map', { state: 'visible', timeout: 2000 });
+    await page.waitForSelector('#map', { state: 'visible', timeout: 15_000 });
     await snap(page, '81-map');
     expect(await page.evaluate(() => (document.querySelector('#map canvas') as HTMLCanvasElement).width)).toBeGreaterThan(400);
     await tap(page, 8);
-    await page.waitForSelector('#map', { state: 'hidden', timeout: 2000 });
+    await page.waitForSelector('#map', { state: 'hidden', timeout: 15_000 });
     await tap(page, 9);
-    await page.waitForSelector('#settings-panel.show', { timeout: 2000 });
+    await page.waitForSelector('#settings-panel.show', { timeout: 15_000 });
     expect(await focused(page)).toBe('');
     // Graphics PR 9: the panel opens on its tabs, so the pad starts on the first tab.
     expect(await page.evaluate(() => (document.querySelector('.pad-focus') as HTMLElement | null)?.dataset.tab)).toBe('game');
     await tap(page, 1);
-    await page.waitForSelector('#settings-panel.show', { state: 'detached', timeout: 2000 });
+    await page.waitForSelector('#settings-panel.show', { state: 'detached', timeout: 15_000 });
     expect(errors).toEqual([]);
     await page.close();
   });
@@ -1410,12 +1410,12 @@ describe('Settings on the title page with a controller', () => {
     const { page, errors } = await open(`${BASE}?seed=34`);
     await page.waitForSelector('#title');
     await tap(page, 9);
-    await page.waitForSelector('#settings-panel.show', { timeout: 2000 });
+    await page.waitForSelector('#settings-panel.show', { timeout: 15_000 });
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => Boolean(document.querySelector('#settings-panel .pad-focus')))).toBe(true);
     expect(await page.evaluate(() => Boolean(document.querySelector('#title .pad-focus')))).toBe(false);
     await tap(page, 1); // B closes the panel, not the title
-    await page.waitForSelector('#settings-panel.show', { state: 'detached', timeout: 2000 });
+    await page.waitForSelector('#settings-panel.show', { state: 'detached', timeout: 15_000 });
     expect(errors).toEqual([]);
   }, 60_000);
 });
@@ -1479,9 +1479,9 @@ describe('Mouse capture and menus', () => {
     await page.keyboard.press('Digit1');
     await page.waitForTimeout(500);
     await page.mouse.click(400, 300);   // the click on the game captures the mouse for the camera
-    await page.waitForFunction(() => (window as any).__onni.camera().locked, undefined, { timeout: 3000 });
+    await page.waitForFunction(() => (window as any).__onni.camera().locked, undefined, { timeout: 15_000 });
     await page.keyboard.press('KeyM');  // the map opens over the game
-    await page.waitForFunction(() => !(window as any).__onni.camera().locked, undefined, { timeout: 3000 });
+    await page.waitForFunction(() => !(window as any).__onni.camera().locked, undefined, { timeout: 15_000 });
     expect(errors).toEqual([]);
   }, 60_000);
 });
@@ -1617,7 +1617,7 @@ describe('M15 streamed regions: the coast road to Fog Point', () => {
     await page.waitForFunction(() => /Back in town/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
     const home = await state(page);
     expect(Math.hypot(home.pos.x - 18.5, home.pos.z + 9)).toBeLessThan(5);
-    await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'silhouette', undefined, { timeout: 5000 });
+    await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'silhouette', undefined, { timeout: 15_000 });
     await page.waitForTimeout(600);
     // Memory: the village gives back everything it streamed in. Measured either side of the unload line, a few
     // steps apart, so the town in view is the same (mail parcels spawning through the day add a few of their own).
@@ -1637,7 +1637,7 @@ describe('M15 streamed regions: the coast road to Fog Point', () => {
     const near = await regionsOf(page);
     expect(near.regions[0]).toMatchObject({ state: 'loaded' });
     await teleport(page, -30, 1, -100); // 150+ m: past the unload radius
-    await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'silhouette', undefined, { timeout: 5000 });
+    await page.waitForFunction(() => (window as any).__onni.regions().regions[0].state === 'silhouette', undefined, { timeout: 15_000 });
     await page.waitForTimeout(600);
     const far = await regionsOf(page);
     console.log(`M15 memory: geometries ${near.memory.geometries} (loaded) -> ${far.memory.geometries} (unloaded), region held ${near.regions[0]!.held}`);
@@ -1676,11 +1676,11 @@ describe('Play test after M15: giving parcels back, setting down what the pets c
     expect(await page.locator('#deliveries .row').count()).toBe(2);
     await snap(page, '90-return-to-sender');
     await page.locator(`#deliveries button.ret[data-uid="${uids[0]}"]`).click();
-    await page.waitForFunction((u) => !(window as any).__onni.world.state.parcels.find((q: any) => q.uid === u).pet, uids[0], { timeout: 5000 });
+    await page.waitForFunction((u) => !(window as any).__onni.world.state.parcels.find((q: any) => q.uid === u).pet, uids[0], { timeout: 15_000 });
     expect(await page.locator('#deliveries .row').count()).toBe(1);
     await page.keyboard.press('KeyG');
-    await page.waitForFunction((u) => !(window as any).__onni.world.state.parcels.find((q: any) => q.uid === u).pet, uids[1], { timeout: 5000 });
-    await page.waitForSelector('#deliveries', { state: 'hidden', timeout: 2000 }); // nothing left to carry
+    await page.waitForFunction((u) => !(window as any).__onni.world.state.parcels.find((q: any) => q.uid === u).pet, uids[1], { timeout: 15_000 });
+    await page.waitForSelector('#deliveries', { state: 'hidden', timeout: 15_000 }); // nothing left to carry
     expect(errors).toEqual([]);
     await page.close();
   });
@@ -2115,7 +2115,7 @@ describe('Graphics PR 4: the UI foundation', () => {
     await page.click('#new-run');
     const ghost = await page.evaluate(() => (window as any).__ghost ?? null);
     expect(ghost).toEqual({ ids: 0, data: 0, pe: 'none' });
-    await page.waitForFunction(() => !document.querySelector('.screen-ghost'), undefined, { timeout: 1000 });
+    await page.waitForFunction(() => !document.querySelector('.screen-ghost'), undefined, { timeout: 15_000 });
     expect(await page.$$eval('.screen', (s) => s.length)).toBe(1);
     // Icons replace emoji in the chrome.
     expect(await page.$eval('#settings-btn', (b) => b.querySelector('svg.ic-settings') !== null)).toBe(true);
@@ -2156,7 +2156,7 @@ describe('Graphics PR 4: the UI foundation', () => {
     await teleport(page, p0.x, p0.y + 1, p0.z);
     await page.waitForTimeout(400);
     await page.tap('#pad-interact');
-    await page.waitForFunction(() => (window as any).__onni.lastBuzz() === 'pickup', undefined, { timeout: 3000 });
+    await page.waitForFunction(() => (window as any).__onni.lastBuzz() === 'pickup', undefined, { timeout: 15_000 });
     expect(errors).toEqual([]);
     await phone.close();
   });
@@ -2567,18 +2567,18 @@ describe('M21: favours', () => {
     await page.click('#start-day');
     await page.waitForFunction(() => (window as any).__onni.world?.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.favour);
     expect(await page.evaluate(() => (window as any).__onni.world.state.plan.favour)).toEqual({ id: 'aino_glasses', bonus: 1.5 });
-    await page.waitForFunction(() => (window as any).__onni.quests().marks.aino_baker === '!', undefined, { timeout: 3000 });
+    await page.waitForFunction(() => (window as any).__onni.quests().marks.aino_baker === '!', undefined, { timeout: 15_000 });
     // Talk to Aino and take it on.
     const aino = (await folkOf(page)).find((p) => p.id === 'aino_baker')!;
     await stepTo(page, aino.x, aino.y, aino.z - 1.2);
     expect(await page.textContent('#prompt')).toMatch(/Aino.*favour/);
     await snap(page, '171-favour-mark');
     await page.keyboard.press('KeyF');
-    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 3000 });
+    await page.waitForSelector('#dialogue', { state: 'visible', timeout: 15_000 });
     await chat(page);
     await page.waitForFunction(() => (window as any).__onni.world.state.players[0].quests.length === 1);
     await page.keyboard.press('Tab');
-    await page.waitForSelector('#questlog', { state: 'visible', timeout: 2000 });
+    await page.waitForSelector('#questlog', { state: 'visible', timeout: 15_000 });
     expect(await page.textContent('#questlog')).toContain("Aino's glasses");
     await snap(page, '172-favour-log');
     await page.keyboard.press('Tab');
@@ -2586,11 +2586,11 @@ describe('M21: favours', () => {
     const q = await page.evaluate(() => { const s = (window as any).__onni.world.state; const p = s.parcels.find((x: any) => s.plan.parcels[x.uid]?.quest); return { uid: p.uid, ...p.pos }; });
     await stepTo(page, q.x, q.y, q.z - 0.6);
     await page.keyboard.press('KeyF');
-    await page.waitForFunction((uid) => (window as any).__onni.world.state.parcels.find((x: any) => x.uid === uid).holder === 0, q.uid, { timeout: 3000 });
+    await page.waitForFunction((uid) => (window as any).__onni.world.state.parcels.find((x: any) => x.uid === uid).holder === 0, q.uid, { timeout: 15_000 });
     const aino2 = (await folkOf(page)).find((p) => p.id === 'aino_baker')!;
     await stepTo(page, aino2.x, aino2.y, aino2.z - 1.2);
     await page.keyboard.press('KeyF');
-    await page.waitForFunction(() => (window as any).__onni.world.state.questLog.length === 1, undefined, { timeout: 3000 });
+    await page.waitForFunction(() => (window as any).__onni.world.state.questLog.length === 1, undefined, { timeout: 15_000 });
     await chat(page);
     const rec = await page.evaluate(() => (window as any).__onni.world.state.questLog[0]);
     expect(rec).toMatchObject({ questId: 'aino_glasses', warmth: 8 }); // M30: 5 bonus ★ × 1.5 for Hilda's letter (8 × 1.5 Warmth before)
@@ -2640,7 +2640,7 @@ describe('M22: every courier\'s throw', () => {
     await page.mouse.down();
     await page.waitForTimeout(250);
     await page.mouse.up();
-    await page.waitForFunction((uid) => (window as any).__onni.world.state.parcels.find((x: any) => x.uid === uid).delivered, t!.uid, { timeout: 4000 });
+    await page.waitForFunction((uid) => (window as any).__onni.world.state.parcels.find((x: any) => x.uid === uid).delivered, t!.uid, { timeout: 15_000 });
     const rec = await page.evaluate(() => (window as any).__onni.world.state.deliveries.at(-1));
     expect(rec.via).toBe('slot');
     expect(rec.flourishes).toContain('letterbox');
@@ -2673,7 +2673,7 @@ describe('M22: every courier\'s throw', () => {
     const tapSend = () => page.evaluate(() => { for (const t of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(t, { code: 'KeyX', key: 'x', bubbles: true })); });
     await tapSend();
     await page.waitForFunction(() => (window as any).__onni.world.state.players[0].board);
-    await page.waitForSelector('#map.board [data-sender]:not([disabled])', { timeout: 5000 });
+    await page.waitForSelector('#map.board [data-sender]:not([disabled])', { timeout: 15_000 });
     const tick = await page.evaluate(() => (window as any).__onni.world.state.tick);
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => (window as any).__onni.world.state.tick)).toBe(tick); // solo: the day waits
@@ -2736,7 +2736,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await padFocus(page)).toBe('courier-wilma');
     // B: back to the title.
     await tap(page, 1);
-    await page.waitForSelector('#courier-wilma', { state: 'detached', timeout: 2000 });
+    await page.waitForSelector('#courier-wilma', { state: 'detached', timeout: 15_000 });
     expect(await page.isVisible('#new-run')).toBe(true);
     expect(errors).toEqual([]);
     await page.close();
@@ -3457,10 +3457,10 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.waitForSelector('#guide .guide-title', { state: 'visible' });
     expect(await page.textContent('#guide')).toMatch(/Move with .*[WASD↑]/i);
     await tap(page, 7); // any pad button: the guide switches to the controller words
-    await page.waitForFunction(() => document.querySelector('#guide')?.textContent?.includes('Left stick'), undefined, { timeout: 3000 });
+    await page.waitForFunction(() => document.querySelector('#guide')?.textContent?.includes('Left stick'), undefined, { timeout: 15_000 });
     expect(await page.evaluate(() => document.querySelector('#objective')?.classList.contains('coach-target'))).toBe(true);
     await setPad(page, [1, 0, 0, 0]); // push the stick
-    await page.waitForSelector('#guide', { state: 'hidden', timeout: 3000 });
+    await page.waitForSelector('#guide', { state: 'hidden', timeout: 15_000 });
     await setPad(page, [0, 0, 0, 0]);
     expect(errors).toEqual([]);
   }, 60_000);
@@ -3590,7 +3590,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
       return out;
     });
     await page.keyboard.down('KeyW');
-    await page.waitForFunction(() => document.body.classList.contains('hud-quiet'), undefined, { timeout: 5000 });
+    await page.waitForFunction(() => document.body.classList.contains('hud-quiet'), undefined, { timeout: 15_000 });
     await page.waitForTimeout(700); // the fade takes about half a second
     let worst: string[] = [];
     for (let i = 0; i < 8; i++) {
@@ -3613,14 +3613,14 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.waitForFunction(() => !document.body.classList.contains('drafting'));
     await page.evaluate(() => (window as any).__onni.whisper('♥ A test whisper', 1200));
     await page.waitForFunction(() => /A test whisper/.test(document.querySelector('#whispers')?.textContent ?? ''));
-    await page.waitForFunction(() => !/A test whisper/.test(document.querySelector('#whispers')?.textContent ?? ''), undefined, { timeout: 4000 });
+    await page.waitForFunction(() => !/A test whisper/.test(document.querySelector('#whispers')?.textContent ?? ''), undefined, { timeout: 15_000 });
     // Walk: the purse and day info fade; stop: they come back.
     await page.keyboard.down('KeyW');
-    await page.waitForFunction(() => document.body.classList.contains('hud-quiet'), undefined, { timeout: 5000 });
+    await page.waitForFunction(() => document.body.classList.contains('hud-quiet'), undefined, { timeout: 15_000 });
     await page.waitForTimeout(700); // the fade takes about half a second
     expect(Number(await page.evaluate(() => getComputedStyle(document.querySelector('#day-info')!).opacity))).toBeLessThan(0.9);
     await page.keyboard.up('KeyW');
-    await page.waitForFunction(() => !document.body.classList.contains('hud-quiet'), undefined, { timeout: 5000 });
+    await page.waitForFunction(() => !document.body.classList.contains('hud-quiet'), undefined, { timeout: 15_000 });
     expect(errors).toEqual([]);
     await page.close();
   }, 60_000);

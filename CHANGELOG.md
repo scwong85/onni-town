@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 — Fix: the HUD stays quiet on a slow device
+
+- On a device that runs the game slower than the clock, a walk counted as standing still and the whole HUD came back. The courier's speed is now measured in the game's own time.
+- Browser tests wait longer for things to appear, for slow CI machines; what they check is the same.
+
 ## 2026-12-23 — Small fixes: animals, golden hour, zoom
 
 - **Animals say how to win them over:** within 10 m of one you have not met, its line shows in the prompt ("Jump beside it three times").

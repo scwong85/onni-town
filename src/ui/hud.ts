@@ -176,6 +176,7 @@ export class Hud {
   private blockedAt: Record<string, number> = {};
   private lastPos = { x: 0, z: 0 };
   private lastPosAt = 0;
+  private lastPosTick = 0;
   private movedAt = 0;
   private lastTotal = -1;
   private purseAwake = 0;
@@ -508,10 +509,13 @@ export class Hud {
     // shows only at the start of the first two days or after a few seconds standing still.
     const nowQ = performance.now();
     if (p && playing) {
-      const sp = Math.hypot(p.pos.x - this.lastPos.x, p.pos.z - this.lastPos.z) / Math.max(0.016, (nowQ - this.lastPosAt) / 1000);
+      // Over the game's own time where that is shorter: on a slow device the game runs behind the clock, and a walk is still a walk.
+      const dt = Math.max(0.016, Math.min((nowQ - this.lastPosAt) / 1000, (state.tick - this.lastPosTick) / TICK_RATE));
+      const sp = Math.hypot(p.pos.x - this.lastPos.x, p.pos.z - this.lastPos.z) / dt;
       if (sp > 1.2 && sp < 60) this.movedAt = nowQ; // faster than 60 m/s is a teleport or a bus ride
       this.lastPos = { x: p.pos.x, z: p.pos.z };
       this.lastPosAt = nowQ;
+      this.lastPosTick = state.tick;
     }
     const moving = playing && nowQ - this.movedAt < 700;
     document.body.classList.toggle('hud-quiet', moving);
