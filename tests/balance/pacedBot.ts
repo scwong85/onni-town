@@ -4,7 +4,7 @@
  * straight-line distance × a route factor ÷ the courier's speed right now (carried weight, the sled, Stamps).
  * Everything else (drift, due times, mail arriving, pets on errands, golden hour, bonus stars) is the game's own.
  */
-import { movementMods } from '../../src/sim/carry';
+import { carryLocks, movementMods } from '../../src/sim/carry';
 import { THROW } from '../../src/sim/flight';
 import { getParcelDef } from '../../src/sim/content';
 import { planDay } from '../../src/sim/dayplan';
@@ -134,11 +134,12 @@ export class PacedBot {
     // The kick-sled, at about 85% of its top speed (pushing off, corners).
     const sled = mods.sledSpeed * 0.85;
     // The dash and the double jump cut corners and climbs: a little quicker over a day.
-    // M29 step 4: fragile mail takes the jump away too (no hops over fences and kerbs, no glide down).
+    // Fragile mail: this bot does not skip or time its landings, so it takes the careful way round.
+    const careful = carryLocks(s.parcels, p.id, p.perks).fragile;
     // M31 Mantle: low walls are climbed, not walked round: worth most to couriers without the double jump and to
     // anyone with fragile mail (route 1.5 -> 1.35 for a typical player). Not with a two-person parcel or the cart.
-    const climbs = (mods.mantle ?? 1) > 0 && (!mods.airJump || mods.noJump) ? 1.5 / 1.35 : 1;
-    const agile = (mods.dash ? 1.08 : 1) * (mods.airJump ? 1.05 : 1) * (mods.noJump ? 0.94 : 1) * climbs;
+    const climbs = (mods.mantle ?? 1) > 0 && (!mods.airJump || careful) ? 1.5 / 1.35 : 1;
+    const agile = (mods.dash ? 1.08 : 1) * (mods.airJump ? 1.05 : 1) * (careful ? 0.94 : 1) * climbs;
     return Math.max(0.5, Math.max(walk, sled) * agile);
   }
 

@@ -76,7 +76,8 @@ export const isThrowable = (defId: string): boolean => !isHeavy(defId);
 
 /**
  * M29 step 4: what the mail a courier carries themselves takes away: in the hands, on the stack or juggle, in the
- * satchel (a pet's pack and the hand cart don't count). Fragile: no jump or glide (Dry Bag, Featherfall). Cold: no
+ * satchel (a pet's pack and the hand cart don't count). Fragile: a jump must land softly (`hardJump` in world.ts; Dry Bag and
+ * Featherfall lift that). Cold: no
  * dash (Ice Pack). Hot: hands only, which `interactionFor` keeps (Hot Pocket).
  */
 export const carriesTrait = (parcels: readonly ModParcel[], id: number, trait: 'fragile' | 'hot' | 'cold'): boolean =>
@@ -123,14 +124,14 @@ export function movementMods(
   if (held && speedMul > 0) speedMul *= perks.deadlift;
   // Postbag (M22 Ronja): a full satchel weighs on her.
   if (perks.bagWeight) speedMul *= Math.max(0.5, 1 - perks.bagWeight * parcels.filter((q) => q.bag && !q.delivered && q.petOf === self.id).length);
-  let jumpSpeed: number = MOVEMENT.jumpSpeed;
+  let jumpSpeed: number = MOVEMENT.jumpSpeed, boosted = false;
   for (const q of players) {
     if (q.id === self.id || !q.boosting) continue;
-    if (horizontalDist(q.pos, self.pos) <= CARRY.boostRadius && Math.abs(q.pos.y - self.pos.y) < 1.2) jumpSpeed = MOVEMENT.boostJumpSpeed;
+    if (horizontalDist(q.pos, self.pos) <= CARRY.boostRadius && Math.abs(q.pos.y - self.pos.y) < 1.2) { jumpSpeed = MOVEMENT.boostJumpSpeed; boosted = true; }
   }
   const feetY = self.pos.y - 0.9;
   for (const b of feats.springboards) {
-    if (Math.hypot(b[0]! - self.pos.x, b[2]! - self.pos.z) <= CARRY.springRadius && Math.abs(feetY - b[1]!) < 0.8) jumpSpeed = MOVEMENT.boostJumpSpeed;
+    if (Math.hypot(b[0]! - self.pos.x, b[2]! - self.pos.z) <= CARRY.springRadius && Math.abs(feetY - b[1]!) < 0.8) { jumpSpeed = MOVEMENT.boostJumpSpeed; boosted = true; }
   }
   // M24 Ice Fair: thin ice groans under a heavy carrier: slower, and it slides.
   const thin = heavy && (env.thinIce ?? []).some((z) => inZone(z, { x: self.pos.x, y: self.pos.y - 0.9, z: self.pos.z }));
@@ -144,7 +145,6 @@ export function movementMods(
   const soaring = perks.soar >= 1 && perks.canGlide >= 1 && overRoof(self.pos, feats);
   if (!soaring && (env.noGlideZones ?? []).some((z) => inZone(z, self.pos))) noGlide = true;
   const locks = carryLocks(parcels, self.id, perks);
-  if (locks.fragile) noGlide = true;
   const mods: MoveMods = {
     ...NO_MODS, speedMul, noGlide, jumpSpeed: cart ? 0 : jumpSpeed * perks.jump, tether,
     glideSpeed: MOVEMENT.glideSpeed * perks.glideSpeed, glideFall: MOVEMENT.glideFall * perks.glideFall,
@@ -153,8 +153,8 @@ export function movementMods(
     mantle: held && (isDuo(held.defId) || held.cart) ? 0
       : parcels.some((q) => q.stack && !q.delivered && q.petOf === self.id) ? CLIMB.stackTime : CLIMB.time,
     sledSpeed: perks.canSled >= 1 && !heavy ? (snow || perks.sledAnywhere >= 1 ? SLED.snowSpeed : SLED.speed) : 0,
-    airJump: perks.canAirJump >= 1 && !heavy && !locks.fragile, wallKick: perks.canWallKick >= 1 && !heavy && !locks.fragile, dash: perks.canDash >= 1 && !heavy && !locks.cold,
-    ...(locks.fragile ? { noJump: true } : {}),
+    airJump: perks.canAirJump >= 1 && !heavy, wallKick: perks.canWallKick >= 1 && !heavy, dash: perks.canDash >= 1 && !heavy && !locks.cold,
+    ...(boosted ? { boosted } : {}), ...(perks.vault >= 1 && !heavy ? { vault: true } : {}),
     gustLift: gust ? DASH.gustLift : updraft ? UPDRAFT_LIFT : 0,
     airJumps: Math.max(1, Math.round(perks.airJumps)), dashMul: perks.dashMul, tailspin: perks.tailspin >= 1,
     strideFill: perks.stride >= 1 ? perks.strideFill : 0, strideMax: perks.strideMax, strideWalk: perks.strideWalk,

@@ -9,7 +9,7 @@
       "soft": "#fbe1e6",
       "icon": "📮",
       "blurb": "The all-rounder. Long chains and a satchel stuffed with small mail.",
-      "signature": "First-class: every 3rd link of a chain gets +1 star. The satchel holds 2. Post slot: throw a letter or small parcel into its recipient's letterbox from up to 4 m, and if they're home it is delivered.",
+      "signature": "First-class: every 3rd link of a chain gets +1 star. The satchel holds 2. Post slot: throw a letter or small parcel into its recipient's letterbox from up to 4 m, and if they're home it is delivered. Vault: she runs over low walls, benches and crates without stopping.",
       "drawback": "None. Her Stamps are steady rather than wild.",
       "kit": [
         "Umbrella glide",
@@ -56,7 +56,7 @@
       "soft": "#dcedfb",
       "icon": "⚾",
       "blurb": "The throw specialist. Mail goes in an arc, straight into waiting arms.",
-      "signature": "Air Mail: throw a parcel into its recipient's arms and it counts as delivered. 10 m or more is a Long shot. Heavy parcels can be thrown too, a short way.",
+      "signature": "Air Mail: throw a parcel into its recipient's arms and it counts as delivered. 10 m or more is a Long shot. Heavy parcels can be thrown too, a short way. Pass: tap Throw at a run, then catch the parcel in the air for a high jump.",
       "drawback": "No hand cart: two-person parcels need a friend or a goat. Days on his own bring him a heavy parcel instead of a two-person one.",
       "kit": [
         "Postal Pigeon (throw +40%, catch +30%)",

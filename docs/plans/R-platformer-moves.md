@@ -1,6 +1,6 @@
 # Research: what platformers can teach our couriers (for review)
 
-Status: **research only, nothing built.** 2026-12-23. No spoilers. The numbers about our game come from the code. The outside
+Status: **slice 1 built (2026-12-23), waiting for a play test**: 3.1, 3.3, 3.4, Ronja's Vault and Kai's Pass. Slices 2 and 3 not started. No spoilers. The numbers about our game come from the code. The outside
 sources were read as search excerpts, not full pages (the network here blocks them), so the lessons
 below also lean on general knowledge of the games.
 
@@ -52,7 +52,7 @@ avoids the endless combo. Missing it costs nothing.
 
 ### 3.4 Mail that bends a move
 Fragile may jump again, but a plain landing cracks it; a Skip, a climb, a glide or Kai's catch does not. This undoes part of an
-earlier choice (M29), so it needs your word. Heavy and cold stay as they are for now.
+earlier choice (M29); agreed 2026-12-23. As built, a small hop is safe too. Heavy and cold stay as they are for now.
 
 ### 3.5 The town
 Each district gets one short line per courier, mostly by moving crates, walls and hooks that exist. Free play can later time them.
@@ -69,10 +69,10 @@ Trick buttons, combo multipliers, instant-fail jumps, a sixth shop skill, more p
 ## 6. Order
 1. **Slice:** 3.1, Ronja's Vault, Kai's Pass, and the line, tuned in the Harbour and Old Town.
    *Done when* the same parcel is carried by a different way as Kai than as Ronja, without being told to.
-2. Wilma, Bruno and Siri; lines in the other six districts; fragile (3.4) if agreed.
+2. Wilma, Bruno and Siri; lines in the other six districts.
 3. Timed lines in free play.
 
-This would come before the story slice (M40), since the story's days are walked with the same feet.
+This comes before the story slice (M40), as agreed, since the story's days are walked with the same feet.
 
 ## Sources
 - [Mario, Sonic, and the Economy of Motion](https://twobuttoncrew.com/2017/12/24/mario-sonic-and-the-economy-of-motion/); [Odyssey jumps guide](https://www.pocketgamer.com/super-mario-odyssey/super-mario-odyssey-tips-and-tricks-guide-to-marios-jumps-new-and-old/); [Game Maker's Toolkit transcript](https://amara.org/subtitles/FdY2wmfG1zgC/en/1/download/How%20to%20Turn%20Movement%20into%20a%20Game%20Mechanic.en.txt)

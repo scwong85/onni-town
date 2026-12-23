@@ -95,7 +95,7 @@ describe('pick up, carry, drop, deliver', () => {
     expect(parcel(w).delivered).toBe(false);
   });
 
-  it('a hard fall damages the fragile cake; with the cake there is no jump or glide (M29), and Dry Bag gives them back', async () => {
+  it('a hard fall damages the fragile cake; a glide down does not, and with Dry Bag nor does a jump', async () => {
     const hard = await carrying();
     teleportPlayer(hard, 0, { x: 0, y: 20, z: 12 });
     run(hard, 120, frame());
@@ -103,19 +103,12 @@ describe('pick up, carry, drop, deliver', () => {
     const hurt = (w: World) => parcel(w).condition < 0.7 || w.state.events.some((e) => e.type === 'broken');
     expect(hurt(hard)).toBe(true);
 
-    // M29 step 4: holding Jump doesn't open the umbrella with a fragile parcel in hand.
-    const noGlide = await carrying();
-    teleportPlayer(noGlide, 0, { x: 0, y: 20, z: 12 });
-    run(noGlide, 20, frame());
-    run(noGlide, 600, frame({ buttons: Button.JUMP }));
-    expect(hurt(noGlide)).toBe(true);
-
-    const noJump = await carrying();
-    const y0 = player(noJump).pos.y;
-    run(noJump, 1, frame({ buttons: Button.JUMP }));
-    run(noJump, 20, frame());
-    expect(player(noJump).pos.y).toBeLessThan(y0 + 0.05);
-    expect(noJump.state.events.some((e) => e.type === 'blocked' && e.what === 'jump')).toBe(true);
+    // A glide down is a soft landing.
+    const glide = await carrying();
+    teleportPlayer(glide, 0, { x: 0, y: 20, z: 12 });
+    run(glide, 20, frame());
+    run(glide, 600, frame({ buttons: Button.JUMP }));
+    expect(parcel(glide).condition).toBe(1);
 
     // Dry Bag (fragileAir): the umbrella works again, and a glide down is safe.
     const soft = await carrying();
@@ -129,8 +122,7 @@ describe('pick up, carry, drop, deliver', () => {
     player(jumpOnly).perks = { ...player(jumpOnly).perks, fragileAir: 1 };
     const y1 = player(jumpOnly).pos.y;
     let top = y1;
-    run(jumpOnly, 1, frame({ buttons: Button.JUMP }));
-    for (let i = 0; i < 90; i++) { run(jumpOnly, 1, frame()); top = Math.max(top, player(jumpOnly).pos.y); }
+    for (let i = 0; i < 90; i++) { run(jumpOnly, 1, frame(i < 24 ? { buttons: Button.JUMP } : {})); top = Math.max(top, player(jumpOnly).pos.y); }
     expect(top).toBeGreaterThan(y1 + 1);
     expect(parcel(jumpOnly).condition).toBe(1); // a normal jump is safe
   });

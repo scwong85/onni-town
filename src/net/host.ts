@@ -213,6 +213,7 @@ export class HostSession implements Session {
         boosting: p.boosting, throwCharge: p.throwCharge, airJumpUsed: p.airJumpUsed, wallTime: p.wallTime, wallNx: p.wallNx,
         wallNz: p.wallNz, dashTime: p.dashTime, dashUsed: p.dashUsed, dashHeldPrev: p.dashHeldPrev, ride: p.ride,
         sway: p.sway, charge: p.charge, lead: p.lead, stride: p.stride, leap: p.leap, diving: p.diving, dashCount: p.dashCount, aiming: p.aimStart >= 0, streak: p.streak, zone: p.inZone, formation: p.formation, board: p.board, braced: braced(s, p), ramming: p.ram > 0, burst: p.burst, slide: p.slide, slideCd: p.slideCd,
+        line: p.line, lineUsed: p.lineUsed, lines: p.lines, vault: p.vault, sinceLand: p.sinceLand, hop: p.hop, jumped: p.jumped, passUsed: p.passUsed, downhill: p.downhill,
         hookT: p.hookT, hookLast: p.hookLast, hookHeldPrev: p.hookHeldPrev, ...(p.hookTo ? { hookTo: p.hookTo } : {}),
       })),
       // Delivered parcels drop out of snapshots after a moment (guests know them from the delivery events), so

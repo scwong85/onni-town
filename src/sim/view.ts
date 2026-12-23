@@ -49,6 +49,10 @@ export interface ViewPlayer {
   lead?: number;
   /** M22 Siri (Sprinter): momentum (1: full). */
   stride?: number;
+  /** The line (`sim/lines.ts`): moves made on the way, moves already paid today, lines paid today. */
+  line?: number;
+  lineUsed?: number;
+  lines?: number;
   /** M23a Kai: the tick Aim began (-1 or absent: not aiming; guests only learn whether), and his Air Mail streak. */
   aimStart?: number;
   streak?: number;
