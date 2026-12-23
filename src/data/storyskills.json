@@ -1,0 +1,23 @@
+{
+  "ronja": {
+    "branches": [
+      { "id": "move", "name": "On the move" },
+      { "id": "rush", "name": "Rush" },
+      { "id": "postbag", "name": "Postbag" }
+    ],
+    "skills": [
+      { "id": "double_jump", "branch": "move", "name": "Double jump", "blurb": "Jump again in the air, and kick off walls.", "cost": 1, "skills": ["skill_double"] },
+      { "id": "hook", "branch": "move", "name": "Mail Hook", "blurb": "Throw a line to a roof or a lamp and let it sling you on.", "cost": 1, "taught": true, "skills": ["skill_hook"] },
+      { "id": "dash", "branch": "move", "name": "Gale dash", "blurb": "A burst of speed, on the ground or in the air.", "cost": 1, "needs": ["double_jump"], "skills": ["skill_dash"] },
+      { "id": "swoop", "branch": "move", "name": "Swoop", "blurb": "Dash past someone and they take their mail as you go.", "cost": 1, "needs": ["dash"], "skills": ["skill_swoop"] },
+      { "id": "quick_sort", "branch": "rush", "name": "Quick sort", "blurb": "Picking up a parcel keeps your chain going.", "cost": 1, "stamps": ["quick_sort"] },
+      { "id": "hand_off", "branch": "rush", "name": "Hand-off", "blurb": "Deliver within 3 seconds of picking up for an extra star.", "cost": 1, "needs": ["quick_sort"], "stamps": ["hand_off"] },
+      { "id": "momentum", "branch": "rush", "name": "Momentum", "blurb": "Walk a little faster with every link of your chain.", "cost": 1, "needs": ["quick_sort"], "stamps": ["momentum"] },
+      { "id": "express", "branch": "rush", "name": "Express", "blurb": "Stamp the parcel in your hands Express and race it there. Your Postbag skills rest while you have this.", "cost": 2, "needs": ["hand_off", "momentum"], "closes": ["route"], "stamps": ["ronja_sub_a"] },
+      { "id": "big_bag", "branch": "postbag", "name": "Bigger bag", "blurb": "Room for one more in the satchel.", "cost": 1, "stamps": ["pigeonholes"] },
+      { "id": "folding", "branch": "postbag", "name": "Careful folding", "blurb": "Medium parcels fit in the satchel too.", "cost": 1, "needs": ["big_bag"], "stamps": ["envelope_folding"] },
+      { "id": "long_post", "branch": "postbag", "name": "Long post", "blurb": "Post through a letterbox from 6 metres away.", "cost": 1, "needs": ["big_bag"], "stamps": ["letterbox_spree"] },
+      { "id": "route", "branch": "postbag", "name": "Route", "blurb": "Plan a route for the parcels you carry and deliver them in order. Your Rush skills rest while you have this.", "cost": 2, "needs": ["folding", "long_post"], "closes": ["express"], "stamps": ["ronja_sub_b"] }
+    ]
+  }
+}

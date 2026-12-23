@@ -1787,7 +1787,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 27, name: 'Onni', rank: 1, coins: 0 }); // M30: friendship is not kept
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 28, name: 'Onni', rank: 1, coins: 0 }); // M30: friendship is not kept
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -2875,7 +2875,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(27);
+    expect(saved.version).toBe(28);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -3008,7 +3008,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(27);
+    expect(s.version).toBe(28);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -3246,7 +3246,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(27);
+    expect(s.version).toBe(28);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });
@@ -3624,4 +3624,62 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     expect(errors).toEqual([]);
     await page.close();
   }, 60_000);
+});
+
+describe('Story mode (framework)', () => {
+  it('?story=demo plays from the first morning to an ending, and writes only its own slot', async () => {
+    const { page, errors } = await open(`${BASE}?story=demo&seed=5`);
+    const talking = (yes: boolean) => page.waitForFunction((y) => Boolean((window as any).__onni.world.story?.run.talk) === y, yes, { timeout: 15_000 });
+    // Read on to the end of the conversation, always taking the first reply.
+    const read = async () => {
+      await talking(true);
+      for (let i = 0; i < 60; i++) {
+        if (!await page.evaluate(() => Boolean((window as any).__onni.world.story.run.talk))) return;
+        await page.keyboard.press(await page.$('#dialogue [data-reply="0"]') ? 'Digit1' : 'KeyE', { delay: 60 });
+        await page.waitForTimeout(150);
+      }
+      throw new Error('the conversation never ended');
+    };
+    const meet = async (id: string, name: string) => {
+      const at = await page.evaluate((n) => { const f = (window as any).__onni.folk().find((x: any) => x.id === n); return { x: f.x, y: f.y, z: f.z }; }, id);
+      await teleport(page, at.x + 0.9, at.y + 0.95, at.z + 0.9);
+      await page.waitForFunction((n) => { const el = document.querySelector<HTMLElement>('#prompt'); return el?.style.display === 'block' && el.textContent!.includes(n); }, name, { timeout: 8000 });
+      await page.keyboard.press('KeyE', { delay: 60 });
+      await read();
+    };
+    const evening = async () => {
+      await page.click('#story-btn');
+      await page.click('#st-end');
+      await page.waitForFunction(() => document.querySelector('#story-evening') || (window as any).__onni.world.story.run.talk, undefined, { timeout: 15_000 });
+      if (!await page.$('#story-evening')) await read();
+      await page.waitForSelector('#story-evening', { timeout: 15_000 });
+    };
+    const before = await page.evaluate(() => { const s = (window as any).__onni.save(); return { coins: s.coins, town: s.town }; });
+    await page.click('#st-start');
+    await read(); // the first morning opens with a scene
+    await meet('aino_baker', 'Aino');
+    await meet('saga_florist', 'Saga'); // hands over the letter
+    await meet('aino_baker', 'Aino'); // and this is the letter decision: hand it over
+    expect(await page.evaluate(() => (window as any).__onni.world.story.run.state.letters.note.at)).toBe('delivered');
+    await evening();
+    await page.click('#st-next');
+    await page.click('#st-start');
+    await page.waitForSelector('#story-dawn', { state: 'detached' });
+    await meet('old_bram', 'Bram');
+    await teleport(page, 4, 0.95, 9);
+    await read(); // the place in the grass
+    await evening();
+    await page.click('#st-next');
+    await page.click('#st-start');
+    await page.waitForSelector('#story-dawn', { state: 'detached' });
+    await meet('aino_baker', 'Aino');
+    await page.waitForSelector('#story-evening', { timeout: 15_000 });
+    await page.click('#st-next');
+    await page.waitForSelector('#story-ending[data-ending]');
+    const after = await page.evaluate(() => { const s = (window as any).__onni.save(); return { coins: s.coins, town: s.town, story: s.story }; });
+    expect(after.story.demo.ended).toBeTruthy();
+    expect({ coins: after.coins, town: after.town }).toEqual(before);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 150_000);
 });

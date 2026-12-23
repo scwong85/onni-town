@@ -1,0 +1,62 @@
+# The demo: a small placeholder that shows every part of story mode once. Open it with ?story=demo.
+# How to write one of these: docs/story-writing.md
+
+story: The missing bun recipe
+courier: ronja
+
+cast aino = aino_baker
+cast saga = saga_florist
+cast bram = old_bram
+
+fact missing: Aino's bun recipe card has gone missing.
+fact bookmark: Old Bram saw the card in a gardening book.
+fact pot: Saga used the card to line a flowerpot, by mistake.
+fact card: You found the card. Half of it has washed away.
+flag asked_nicely
+
+side bakery: The bakery regulars
+
+day first quiet: A morning without buns
+  goal: See who is up in the square.
+  place saga: bench_w
+  until: seen saga_note
+
+day second question: Where did the card go?
+  goal: Find out who had the recipe card last.
+  weather: fog
+  place saga: flowerbeds
+  until: fact card
+
+day third quiet: Something in the oven
+  goal: Take what you found to Aino.
+  until: seen baking
+
+letter note: Saga's note
+  from: saga
+  to: aino
+  big
+  on deliver:
+    > Aino reads it twice, then laughs out loud.
+    aino: A flowerpot! Oh, Saga. She could have just said.
+    ! fact pot
+    ! trust saga +1
+    ! side bakery +1
+  on return:
+    > You take the note back to Saga, seal and all.
+    saga: You are right. I should tell her myself, not in a note.
+    ! trust saga +1
+    ! trust aino -1
+  on open:
+    > "Aino, I am so sorry. I lined a flowerpot with your card. I thought it was a shopping list. Saga"
+    ! fact pot
+    ! trust saga -1
+  on hold:
+    > You keep the note in your bag. It can wait.
+
+ending old: The old buns
+  if: chose recipe old
+  > Aino bakes from the half that is left and guesses the rest.
+  > They taste nearly the same. Nobody says "nearly".
+ending new: A new bun
+  > You write a new card together. It has jam on it before it is dry.
+  > By noon the square smells of something nobody has a name for yet.

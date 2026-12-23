@@ -22,6 +22,7 @@ import {
   temperatureQuality, shortfallReasons, type ParcelState,
 } from './parcels';
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
+import type { StoryHook } from './storyhook';
 import { createPlayer, KEEP, LEAPFROG, MOVEMENT, ROLL, SKIP, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import { hashSeed, stampDefs } from './stamps';
@@ -251,6 +252,8 @@ export interface World {
   begun: boolean;
   /** Ticks of the day a ride skips (travel is instant; the clock moves on at the end of the tick). */
   skip: number;
+  /** Story mode (storyworld.ts), when a story is being played. */
+  story?: StoryHook;
 }
 
 export interface WorldOptions { dayLength?: number; parcels?: readonly string[]; plan?: DayPlan }
@@ -350,10 +353,10 @@ export function dueOf(s: { plan: { parcels: Record<number, { due?: number } | un
 /** M23b Ronja's Rush: seconds an Express parcel without a due time gets; Photo Finish's last seconds; Stopwatch's lead. */
 export const EXPRESS = { fresh: 40, finish: 5, stopwatch: 30 } as const;
 /** The parcel Send would stamp Express: the one in her hands, else the first in her satchel (not one already late). */
-export function expressTarget<Q extends { uid: number; defId: string; delivered: boolean; holder: number | null; bag?: boolean; stack?: boolean; petOf?: number; pouch?: boolean; expressDue?: number }>(
+export function expressTarget<Q extends { letter?: boolean; uid: number; defId: string; delivered: boolean; holder: number | null; bag?: boolean; stack?: boolean; petOf?: number; pouch?: boolean; expressDue?: number }>(
   s: { parcels: readonly Q[]; plan: { parcels: Record<number, { due?: number } | undefined> }; day: { dayLength: number }; tick: number }, id: number,
 ): Q | undefined {
-  const mine = s.parcels.filter((q) => !q.delivered && (q.holder === id && !q.bag ? true : Boolean(q.bag && !q.stack && q.petOf === id)));
+  const mine = s.parcels.filter((q) => !q.delivered && !q.letter && (q.holder === id && !q.bag ? true : Boolean(q.bag && !q.stack && q.petOf === id)));
   const pick = mine.find((q) => q.holder === id && !q.bag) ?? mine.find((q) => q.bag);
   if (!pick || pick.expressDue !== undefined) return undefined;
   const due = dueOf(s, pick);
@@ -369,9 +372,9 @@ function stampExpress(s: WorldState, p: PlayerState): void {
   s.events.push({ tick: s.tick, type: 'express', playerId: p.id, parcelUid: q.uid });
 }
 /** M23b Postbag: what Ronja carries for a Route (hands, then satchel, in the order taken). */
-const routeCandidates = <Q extends { delivered: boolean; holder: number | null; bag?: boolean; stack?: boolean; pet?: boolean; petOf?: number; takenAt?: number; uid: number }>(parcels: readonly Q[], id: number): Q[] => [
+const routeCandidates = <Q extends { letter?: boolean; delivered: boolean; holder: number | null; bag?: boolean; stack?: boolean; pet?: boolean; petOf?: number; takenAt?: number; uid: number }>(parcels: readonly Q[], id: number): Q[] => [
   ...parcels.filter((q) => !q.delivered && q.holder === id && !q.bag),
-  ...parcels.filter((q) => !q.delivered && q.bag && !q.stack && !q.pet && q.petOf === id).sort((a, b) => (a.takenAt ?? a.uid) - (b.takenAt ?? b.uid)),
+  ...parcels.filter((q) => !q.delivered && !q.letter && q.bag && !q.stack && !q.pet && q.petOf === id).sort((a, b) => (a.takenAt ?? a.uid) - (b.takenAt ?? b.uid)),
 ];
 /**
  * The order Send would mark a Route in: nearest recipient next, from where she stands, up to `max` stops.
@@ -564,6 +567,15 @@ function addParcel(world: World, planned: PlannedParcel): number {
   return uid;
 }
 
+/** Story mode: a letter goes in the courier's bag, where it takes a place until they decide about it. */
+export function giveLetter(world: World, p: PlayerState, letter: { id: string; name: string; from: string; to: string }): void {
+  const s = world.state;
+  const planned: PlannedParcel = { defId: 'odd_letter', recipientId: letter.to, spawn: [p.pos.x, p.pos.y, p.pos.z], letter: { id: letter.id, name: letter.name } };
+  const uid = s.plan.parcels.length;
+  s.plan.parcels.push(planned);
+  s.parcels.push({ ...parcelsFromPlan({ parcels: [planned] })[0]!, uid, since: s.tick, takenAt: s.tick, bag: true, petOf: p.id });
+}
+
 const PICKS = [Button.PICK1, Button.PICK2, Button.PICK3] as const;
 
 /** Where the townsfolk are this tick (M11). */
@@ -622,6 +634,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const snack = edge(Button.SNACK);
     const giveBackNow = edge(Button.RETURN);
     const send = edge(Button.SEND);
+    const callIt = edge(Button.CALL_IT);
     const throwHeld = isDown(raw, Button.THROW);
     const throwReleased = p.throwPrev && !throwHeld;
     p.throwPrev = throwHeld;
@@ -875,7 +888,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       ...courierOpts(s, p),
     });
     const hadScene = p.scene !== null;
-    if (p.scene?.talk) {
+    if (playing && world.story?.step(world, p, { next: interact, drop, picked, callIt })) { /* a story scene has the courier */ }
+    else if (p.scene?.talk) {
       if (drop) p.scene = null;
       else if (interact && !choosing) {
         p.scene.line += 1;
@@ -1060,7 +1074,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
   world.physics.step(dt);
   s.tick += 1 + world.skip;
   world.skip = 0;
-  advanceClock(s);
+  advanceClock(world);
 }
 
 /**
@@ -1125,7 +1139,7 @@ export const PAPER_ROUND = { reach: 2, tip: 0.25 };
 
 /** M23b Postbag's rank II: the first letter in her satchel whose recipient is home, letterbox in reach, is delivered too. */
 function slotPair(world: World, p: PlayerState, from: Vec3, now: TownNow): void {
-  const q = world.state.parcels.find((x) => !x.delivered && x.bag && !x.stack && !x.pet && x.petOf === p.id && slotsIn(x.defId)
+  const q = world.state.parcels.find((x) => !x.delivered && !x.letter && x.bag && !x.stack && !x.pet && x.petOf === p.id && slotsIn(x.defId)
     && (() => { const box = letterboxOf(world.level, x.recipientId); return Boolean(box) && Math.hypot(from.x - box!.x, from.z - box!.z) <= slotReachOf(world.state, p) + LETTERBOX.reach; })()
     && atHome(world.level, x.recipientId, now.posOf(x.recipientId)));
   if (!q) return;
@@ -1753,11 +1767,11 @@ function release(s: WorldState, parcel: ParcelState, playerId: number, active: r
  * What Drop with empty hands sets down next: the satchel first, then the pets, last slot first (the same order everywhere).
  * Only pets at heel (play test): one that is off somewhere keeps what it carries, or a stray Drop undoes its delivery.
  */
-export function nextKept<Q extends { uid: number; delivered: boolean; pet: boolean; bag?: boolean; petOf?: number; petSlot?: number }>(
+export function nextKept<Q extends { letter?: boolean; uid: number; delivered: boolean; pet: boolean; bag?: boolean; petOf?: number; petSlot?: number }>(
   s: { parcels: readonly Q[]; pets?: readonly { owner: number; slot?: number; errand?: number; fetching?: number; out?: boolean }[] }, id: number,
 ): Q | undefined {
   const away = new Set((s.pets ?? []).filter((q) => q.owner === id && (q.out || (q.errand ?? -1) !== -1 || (q.fetching ?? -1) >= 0)).map((q) => q.slot ?? 0));
-  const mine = s.parcels.filter((q) => !q.delivered && (q.bag || (q.pet && !away.has(q.petSlot ?? 0))) && (q.petOf ?? 0) === id);
+  const mine = s.parcels.filter((q) => !q.delivered && !q.letter && (q.bag || (q.pet && !away.has(q.petSlot ?? 0))) && (q.petOf ?? 0) === id);
   return mine.sort((a, b) => Number(Boolean(b.bag)) - Number(Boolean(a.bag)) || (b.petSlot ?? 0) - (a.petSlot ?? 0) || b.uid - a.uid)[0];
 }
 
@@ -1771,11 +1785,11 @@ function setDown(s: WorldState, parcel: ParcelState, p: PlayerState): void {
 
 /** Can this courier give this parcel back? It must be theirs (hands, cart, satchel or pet), and no quest's. */
 export function canGiveBack(
-  s: { parcels: readonly { uid: number; delivered: boolean; holder: number | null; holder2: number | null; pet: boolean; bag?: boolean; petOf?: number }[]; plan?: { parcels: readonly { quest?: unknown }[] } | null },
+  s: { parcels: readonly { uid: number; delivered: boolean; holder: number | null; holder2: number | null; pet: boolean; bag?: boolean; petOf?: number }[]; plan?: { parcels: readonly { quest?: unknown; letter?: unknown }[] } | null },
   id: number, uid: number,
 ): boolean {
   const q = s.parcels.find((x) => x.uid === uid);
-  if (!q || q.delivered || s.plan?.parcels[uid]?.quest) return false;
+  if (!q || q.delivered || s.plan?.parcels[uid]?.quest || s.plan?.parcels[uid]?.letter) return false;
   return q.holder === id || q.holder2 === id || ((q.pet || Boolean(q.bag)) && (q.petOf ?? 0) === id);
 }
 
@@ -2326,7 +2340,7 @@ export const stopFront = (stop: readonly number[], out: number): Vec3 => {
 
 /** Post bus stops running today (M15): both ends of the line once Fog Point is open. */
 export const openStops = (plan: DayPlan | null | undefined, level: Level = baseLevel): { id: string; to: string; x: number; y: number; z: number }[] => {
-  if (!plan?.drafts) return [];
+  if (!plan?.drafts && !plan?.story) return [];
   const open = plan.open ?? [];
   const out: { id: string; to: string; x: number; y: number; z: number }[] = [];
   // R2: a line (town and Fog Point by bus, the Island and the Skerries by ferry) runs once the region at one end is open.
@@ -2447,6 +2461,7 @@ export const isMorning = (tick: number, dayLength: number) => dayFraction(tick, 
 
 function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: string, now: TownNow, via?: DeliveryRecord['via']): void {
   const s = world.state;
+  if (parcel.letter) { world.story?.meet(world, p, npcId); return; } // story mode: what to do with it is the courier's choice
   const remote = via !== undefined && via !== 'chain';
   // M37 Night Owl: golden hour from midday.
   const golden = isGoldenHour(dayFraction(s.tick, s.day.dayLength), p.perks.nightOwl ? Math.max(0.5, s.plan.goldenFraction) : s.plan.goldenFraction);
@@ -2725,6 +2740,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
 
 function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): void {
   const s = world.state;
+  if (world.story?.meet(world, p, npcId)) return;
   const count = p.talkCount[npcId] ?? 0;
   const held = heldParcel(s.parcels, p.id);
   const pose = now.folk.find((f) => f.id === npcId);
@@ -2744,7 +2760,7 @@ function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): v
     return;
   }
   // M21: on a round day only today's favour (sim/favours.ts) is on offer, from its giver, once.
-  const offer = s.plan.round ? roundFavour(s, p, npcId) : questOffer({
+  const offer = s.plan.story ? null : s.plan.round ? roundFavour(s, p, npcId) : questOffer({
     seed: s.plan.seed, npcId, rank: p.rank, weather: s.plan.weather, restored: s.plan.restored,
     done: p.questsDone, today: p.questsToday, active: p.quests, inTown: inTownToday(s, now),
   });
@@ -3214,8 +3230,12 @@ export function offerSubclass(s: WorldState, p: PlayerState): void {
   s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round: -1, offers });
 }
 
-function advanceClock(s: WorldState): void {
+function advanceClock(world: World): void {
+  const s = world.state;
   if (s.day.phase !== 'playing') return;
+  const story = world.story?.clock(world) ?? 'run';
+  if (story === 'wait') return;
+  if (story === 'end') { sunset(s); return; }
   const f = dayFraction(s.tick, s.day.dayLength);
   if (!s.day.goldenAnnounced && f >= 1 - s.plan.goldenFraction) {
     s.day.goldenAnnounced = true;
@@ -3229,11 +3249,12 @@ function advanceClock(s: WorldState): void {
     && s.players.some((p) => p.active && p.perks.nightShift > 0 && s.pets.some((q) => q.owner === p.id && isOut(q)));
   if (night) s.day.nightShift = (s.day.nightShift ?? 0) + 1;
   else if (waits) s.day.overtime = (s.day.overtime ?? 0) + 1;
-  else if (hasEnded(f)) {
-    s.day.phase = 'ended';
-    s.players.forEach((p) => { p.scene = null; });
-    s.events.push({ tick: s.tick, type: 'sunset' });
-  }
+  else if (hasEnded(f)) sunset(s);
+}
+function sunset(s: WorldState): void {
+  s.day.phase = 'ended';
+  s.players.forEach((p) => { p.scene = null; });
+  s.events.push({ tick: s.tick, type: 'sunset' });
 }
 
 export interface DayResults {

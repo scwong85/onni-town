@@ -26,6 +26,8 @@ export const Button = {
   AWAY: 1 << 16,
   /** M37: cast the Mail Hook. */
   HOOK: 1 << 17,
+  /** Story mode: call it a day. */
+  CALL_IT: 1 << 18,
 } as const;
 
 export interface InputFrame {

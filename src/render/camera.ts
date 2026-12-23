@@ -18,6 +18,8 @@ export const CAMERA = {
   smoothTime: 0.15,
   yawStep: Math.PI / 4,
   focusHeight: 1.0,
+  /** Story scenes: how close the camera comes to two people talking. */
+  talk: 0.8,
 } as const;
 
 /** Follow camera, free to orbit and zoom (the fixed 45° view was removed after M19b); Q/E still turn it 45°. */
@@ -56,7 +58,9 @@ export class FollowCamera {
     this.userZoom = THREE.MathUtils.clamp(this.userZoom * f, 0.5, 2.2);
   }
 
-  update(target: Vec3, far: boolean, dt: number): void {
+  /** `partner`: who the courier is in a story scene with; the camera moves between the two and a little closer. */
+  update(courier: Vec3, far: boolean, dt: number, partner?: { x: number; z: number }): void {
+    const target = partner ? { x: (courier.x + partner.x) / 2, y: courier.y, z: (courier.z + partner.z) / 2 } : courier;
     const ty = target.y + CAMERA.focusHeight;
     if (!this.initialised) { this.fx = target.x; this.fy = ty; this.fz = target.z; this.initialised = true; }
     const T = CAMERA.smoothTime;
@@ -64,7 +68,7 @@ export class FollowCamera {
     [this.fy, this.fvy] = smoothDamp(this.fy, ty, this.fvy, T, dt);
     [this.fz, this.fvz] = smoothDamp(this.fz, target.z, this.fvz, T, dt);
     [this.yaw, this.yawVel] = smoothDamp(this.yaw, this.yawTarget, this.yawVel, 0.12, dt);
-    [this.dist, this.distVel] = smoothDamp(this.dist, (far ? CAMERA.farDistance : CAMERA.distance) * this.zoom * this.userZoom, this.distVel, 0.4, dt);
+    [this.dist, this.distVel] = smoothDamp(this.dist, (far ? CAMERA.farDistance : CAMERA.distance) * (partner ? CAMERA.talk : 1) * this.zoom * this.userZoom, this.distVel, 0.4, dt);
     [this.pitch, this.pitchVel] = smoothDamp(this.pitch, this.pitchTarget, this.pitchVel, 0.12, dt);
     this.punchT = Math.max(0, this.punchT - dt);
     const dist = this.dist * (1 - 0.16 * Math.sin(Math.PI * (1 - this.punchT / FollowCamera.PUNCH)) * (this.punchT > 0 ? 1 : 0));

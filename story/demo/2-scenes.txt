@@ -1,0 +1,112 @@
+# ---- Day 1: a quiet day ----
+
+scene morning at dawn
+  day: first
+  > The town is waking up. Something is missing. It takes you a moment.
+  you: No smell of buns.
+
+scene aino_missing with aino
+  day: first
+  aino: No buns today, I'm afraid. My recipe card is gone.
+  aino: It was my grandmother's. I had it on Sunday, right here.
+  = questions
+  * Who was in on Sunday?
+    aino: Bram, for his rye. And Saga, for a bit of everything.
+  * [if animal corgi] Could the corgi sniff it out?
+    > The corgi sniffs the counter, then your pocket.
+    aino: Good idea. Wrong biscuit.
+    -> questions
+  * I'll keep my eyes open.
+    aino: That's kind. Ask gently, will you? I don't want a fuss.
+    ! fact asked_nicely
+    ! trust aino +1
+  ! fact missing
+  ! point
+
+scene saga_note with saga
+  day: first
+  if: fact missing
+  saga: The recipe card? Oh. Oh dear.
+  [if fact asked_nicely] saga: Aino isn't cross? You're sure?
+  > Saga folds a piece of paper, small, and then smaller.
+  * Is everything all right?
+    saga: It will be. Would you take her this?
+    ! trust saga +1
+  * Do you know where it is?
+    saga: Take her this note. Please don't read it.
+  ! letter note
+
+scene saga_early with saga
+  day: first
+  if: not fact missing
+  again: daily
+  saga: Lovely morning. Have you been to the bakery yet?
+
+scene bram_day1 with bram
+  day: first
+  bram: No buns? I was married to a baker once. It passes.
+
+scene evening at dusk
+  day: first
+  > The lamps come on. The bakery window stays dark a little longer than usual.
+  [if letter note bag] > Saga's note is still in your bag.
+
+# ---- Day 2: a question ----
+
+scene bram_book with bram
+  day: second
+  bram: A card? Small, brown, jam on the corner? I saw it in a gardening book.
+  bram: Marking the page on tulips.
+  ! fact bookmark
+  * Whose book was it?
+    bram: Now, who do we know that grows tulips?
+  * You climb well for your age, Bram.
+    bram: Ha! Come here. I'll show you how to throw a line.
+    ! teach hook
+
+scene saga_pot with saga
+  day: second
+  if: fact bookmark or fact pot
+  saga: It's in a flowerpot. One of mine, by the fountain. I'm so sorry.
+  * It was an honest mistake.
+    saga: You're kinder than I would be.
+    ! trust saga +1
+  * You should have said so.
+    saga: I know. I did try.
+  ! fact pot
+
+scene saga_shy with saga
+  day: second
+  if: not fact bookmark, not fact pot
+  again: daily
+  saga: Sorry, I can't stop. So many tulips.
+
+scene the_pot at spot 4 0 9 flower
+  day: second
+  if: fact pot
+  > A flowerpot, and under the tulips, a brown card. Half the ink has run.
+  you: "Butter, sugar, and then plenty of..." Plenty of what?
+  ! fact card
+  ! point
+
+scene aino_waiting with aino
+  day: second
+  again: daily
+  aino: Any luck? No, don't tell me. Tell me.
+
+# ---- Day 3: a quiet day ----
+
+scene baking with aino
+  day: third
+  aino: That's it! Or half of it, anyway.
+  [if fact pot, trust saga 1] aino: Saga came by. We're fine. She brought tulips.
+  aino: So. Do we guess what's missing, or start again?
+  * [big recipe=old] Guess. Your grandmother would.
+    aino: She guessed at everything.
+  * [big recipe=new] Start again. Your own card this time.
+    aino: Mine. All right. Fetch me a pen.
+  ! end day
+
+scene saga_last with saga
+  day: third
+  saga: I've labelled all my flowerpots now. Every one.

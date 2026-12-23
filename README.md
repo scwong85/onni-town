@@ -49,7 +49,7 @@ A *round* is five days ending in a Festival. You pick a courier (Ronja, Kai, Wil
 - **World**: harbour town, Old Town (one Grand Bridge over the canal), Hill, Lighthouse Cliffs, Island, the village of **Fog Point**, the islets of **the Skerries** (by ferry from the Island's south shore, with the boathouse store) and **Chinatown** (red and orange halls, a paifang gate, a lantern shop, a cable lift). All three outer places are streamed regions with their own music. Bus, ferry and lift trips are instant and cost 10 s of the day. Festivals: Market, Lantern, Lighthouse Night, Midwinter Ice Fair.
 - **Shop and book**: evening shop with a "fills a gap" highlight for missing roles, a stack cue on every card, event pick screens (trade, sell, upgrade, workbench) with full Stamp cards.
 - **Onboarding**: a small *Quick start* controls card on first launch, then one-time tips that point at the live HUD (plus a full *How to play* guide on request); the *Deliver to* card and the day clock sit top centre on desktop and phone.
-- **Tech**: save version 27 (`save/migrate.ts` upgrades older saves), network protocol 38, co-op over WebRTC (host runs the sim, guests send inputs; endless day only for now), mobile landscape PWA, rebindable controls, Quit to title from Settings during a round.
+- **Tech**: save version 28 (`save/migrate.ts` upgrades older saves), network protocol 38, co-op over WebRTC (host runs the sim, guests send inputs; endless day only for now), mobile landscape PWA, rebindable controls, Quit to title from Settings during a round.
 - **Next**: `docs/plans/G1-gameplay-plan.md` (M40 onwards); co-op catch-up waits for the owner (`docs/plans/F1-free-play-and-co-op.md`).
 
 ## Balance and tests

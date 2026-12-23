@@ -1,0 +1,477 @@
+import skillData from '../data/storyskills.json';
+import { taskDefs, type TaskKind } from './tasks';
+import { getNpcDef } from './content';
+import { planDay, type DayPlan, type Weather } from './dayplan';
+import { pickTalk, type StoryTalk, type StoryTalks } from './dialogue';
+import { districtStart, level as baseLevel } from './level';
+import { routineDefs } from './routines';
+import { hashSeed, MAX_RANK } from './stamps';
+import type { LetterPlace, LetterState, StoryState } from './storyslot';
+
+export type { LetterPlace, LetterState, StoryState };
+
+/**
+ * Story mode's rules: what a story knows and remembers, its scenes, letters, days and skills. Pure data and functions:
+ * the text comes from `story/` through `tools/story.py` (see docs/story-writing.md), the world runs it through
+ * `storyworld.ts`, and `storycheck.ts` plays it without a world. Nothing here draws a random number of its own.
+ */
+
+// ---- Content (compiled from story/<id>/*.txt) ------------------------------------------------------
+
+export type Cond =
+  | { k: 'fact'; id: string } | { k: 'seen'; id: string } | { k: 'skill'; id: string } | { k: 'animal'; id: string }
+  | { k: 'trust' | 'side' | 'clock'; id: string; min?: number; max?: number }
+  | { k: 'letter'; id: string; is: 'bag' | 'held' | 'opened' | 'delivered' | 'returned' }
+  | { k: 'chose'; id: string; is: string }
+  /** How a climb, storm or hand-over went: today's, or another day's. */
+  | { k: 'task'; is: 'passed' | 'failed'; day?: string }
+  | { k: 'not'; c: Cond } | { k: 'all' | 'any'; of: Cond[] };
+
+export type Effect =
+  | { k: 'fact'; id: string } | { k: 'trust' | 'side' | 'clock'; id: string; by: number }
+  /** A letter goes in the bag; `decide` asks what to do with it as soon as this conversation is over. */
+  | { k: 'letter' | 'decide'; id: string }
+  | { k: 'big'; id: string; is: string }
+  | { k: 'point'; by: number } | { k: 'teach'; id: string }
+  | { k: 'endDay' } | { k: 'endStory' };
+
+export interface Line { who: string; text: string }
+/** One step of a conversation: something said, something that changes, or a jump. */
+export type Step = { if?: Cond } & (Line | { do: Effect } | { go: number });
+export interface Reply { text: string; if?: Cond; to: number; big?: { id: string; is: string } }
+/** `next` is another node, or -1 for the end. With `ask`, the replies say where it goes. */
+export interface Node { steps: Step[]; ask?: Reply[]; next: number }
+export type Body = Node[];
+
+export type SceneAt = 'talk' | 'dawn' | 'dusk' | 'spot';
+export type SpotLook = 'letterbox' | 'flower' | 'shell' | 'feather' | 'herb';
+export interface Scene extends StoryTalk {
+  at: SceneAt;
+  /** Days it may play on (any day without). */
+  days?: string[];
+  if?: Cond;
+  /** Once a day instead of once in the story. */
+  repeat?: boolean;
+  spot?: [number, number, number];
+  look?: SpotLook;
+  body: Body;
+  /** Where it was written, for the checker's messages. */
+  src: string;
+}
+export type LetterChoice = 'deliver' | 'return' | 'open' | 'hold';
+export interface StoryLetter {
+  id: string; name: string; from: string; to: string;
+  /** A big choice: the checker plays every combination of these. */
+  big?: boolean;
+  on: Partial<Record<LetterChoice, Body>>;
+  src: string;
+}
+export type ShapeId = 'round' | 'climb' | 'storm' | 'handover' | 'question' | 'quiet' | 'follow';
+export interface StoryDay {
+  id: string; shape: ShapeId; title: string;
+  goal?: string;
+  weather?: Weather; start?: string; task?: string;
+  /** Left out of the story unless this holds when its turn comes. */
+  if?: Cond;
+  /** You may call it a day once this holds. Without it: once there is nothing left to do. */
+  until?: Cond;
+  /** Who stands where all day (npc id to haunt); everyone else in the story is at home. */
+  places?: Record<string, string>;
+  src: string;
+}
+export interface Ending { id: string; title: string; text: string[]; if?: Cond; src: string }
+export interface StoryContent {
+  id: string; title: string; courier: string;
+  /** Places already restored in this story's town. */
+  town?: string[];
+  /** What can be known; hidden ones (no text) are never shown. */
+  facts: Record<string, string>;
+  clocks: Record<string, { name: string; size: number }>;
+  sides: Record<string, string>;
+  days: StoryDay[]; scenes: Scene[]; letters: StoryLetter[]; endings: Ending[];
+}
+
+// ---- Kinds of day ----------------------------------------------------------------------------------
+
+export interface Shape {
+  name: string;
+  /** Sunset comes by itself. Only rounds and storms: on every other story day the clock stands still. */
+  clock: boolean;
+  /** Ordinary mail arrives. */
+  mail: boolean;
+  task?: TaskKind;
+  /** False: planned, not playable yet. The checker refuses a story that uses it. */
+  built: boolean;
+}
+/** To add a kind of day: give it an entry here, and what it needs in `planStoryDay`. */
+export const SHAPES: Record<ShapeId, Shape> = {
+  round: { name: 'A round', clock: true, mail: true, built: true },
+  climb: { name: 'A climb', clock: false, mail: false, task: 'climb', built: true },
+  storm: { name: 'A storm', clock: true, mail: false, task: 'storm', built: true },
+  handover: { name: 'A hand-over', clock: false, mail: false, task: 'handover', built: true },
+  question: { name: 'A question', clock: false, mail: false, built: true },
+  quiet: { name: 'A quiet day', clock: false, mail: false, built: true },
+  follow: { name: 'Following someone', clock: false, mail: false, built: false },
+};
+/** Seconds in a story day with a clock, and how slowly the sun crosses one without. */
+export const STORY_DAY = { clock: 300, calm: 3600 } as const;
+
+// ---- A story being played ----------------------------------------------------------------------------
+
+/** What the conditions can ask about besides the story itself. */
+export interface StoryEnv {
+  weather: string; fraction: number;
+  /** Kinds of animal beside the courier today. */
+  animals: readonly string[];
+}
+export interface Talking {
+  /** `scene:<id>`, `letter:<id>:<choice>`, or `ask:<id>` for the choice itself. */
+  body: string;
+  /** The next step to take. */
+  node: number; step: number;
+  line: Line | null;
+  /** The reply just given. */
+  you?: string;
+  /** Waiting for a reply: the ones on offer (indexes into the node's `ask`). */
+  replies?: number[];
+  /** Nothing follows the line showing. */
+  last: boolean;
+}
+export interface StoryRun {
+  state: StoryState;
+  talk: Talking | null;
+  /** Letters to decide about as soon as nobody is talking. */
+  queue: string[];
+  /** Letters already asked about today. */
+  asked: string[];
+  dawned: boolean;
+  dayOver: boolean;
+  storyOver: boolean;
+}
+
+export const newStory = (c: StoryContent, seed: number): StoryState => ({
+  story: c.id, seed, n: 1, day: c.days[0]!.id, past: [], facts: {}, trust: {}, sides: {}, clocks: {}, letters: {}, seen: {}, choices: {}, tasks: {},
+  points: 0, taught: [], skills: [],
+});
+export const newRun = (state: StoryState): StoryRun => ({ state: structuredCloneOf(state), talk: null, queue: [], asked: [], dawned: false, dayOver: false, storyOver: false });
+const structuredCloneOf = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+
+/** A saved slot made to fit the story as it is written now (a scene or a day may have gone). Null: it can't be continued. */
+export function fitSlot(c: StoryContent, s: StoryState): StoryState | null {
+  if (s.story !== c.id || !c.days.some((d) => d.id === s.day)) return null;
+  if (s.ended !== undefined && !c.endings.some((e) => e.id === s.ended)) return null;
+  const keep = <T>(r: Record<string, T>, ok: (id: string) => boolean) => Object.fromEntries(Object.entries(r).filter(([id]) => ok(id)));
+  const tree = skillTree(c.courier);
+  const out: StoryState = {
+    ...structuredCloneOf(s), facts: keep(s.facts, (id) => id in c.facts), sides: keep(s.sides, (id) => id in c.sides), clocks: keep(s.clocks, (id) => id in c.clocks),
+    letters: keep(s.letters, (id) => c.letters.some((l) => l.id === id)), seen: keep(s.seen, (id) => c.scenes.some((x) => x.id === id)),
+    taught: s.taught.filter((id) => tree.some((x) => x.id === id)), skills: [],
+  };
+  // Skills are learned again one by one, so a tree that changed never leaves more than the points allow.
+  for (let more = true; more;) {
+    more = false;
+    for (const id of s.skills) if (!out.skills.includes(id) && skillBlock(tree, out, id) === null) { out.skills.push(id); more = true; }
+  }
+  return out;
+}
+
+export const dayOf = (c: StoryContent, s: StoryState): StoryDay => c.days.find((d) => d.id === s.day)!;
+const limit = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
+
+export function holds(c: Cond | undefined, s: StoryState, env: StoryEnv): boolean {
+  if (!c) return true;
+  switch (c.k) {
+    case 'fact': return c.id in s.facts;
+    case 'seen': return c.id in s.seen;
+    case 'skill': return s.skills.includes(c.id);
+    case 'animal': return env.animals.includes(c.id);
+    case 'trust': case 'side': case 'clock': {
+      const n = (c.k === 'trust' ? s.trust : c.k === 'side' ? s.sides : s.clocks)[c.id] ?? 0;
+      return n >= (c.min ?? -Infinity) && n <= (c.max ?? Infinity);
+    }
+    case 'letter': {
+      const l = s.letters[c.id];
+      if (!l) return false;
+      return c.is === 'opened' ? Boolean(l.opened) : c.is === 'held' ? l.at === 'bag' && Boolean(l.held) : l.at === c.is;
+    }
+    case 'chose': return s.choices[c.id] === c.is;
+    case 'task': return s.tasks[c.day ?? s.day] === c.is;
+    case 'not': return !holds(c.c, s, env);
+    case 'all': return c.of.every((x) => holds(x, s, env));
+    case 'any': return c.of.some((x) => holds(x, s, env));
+  }
+}
+const parts = (c: Cond | undefined): number => (!c ? 0 : c.k === 'all' ? c.of.reduce((n, x) => n + parts(x), 0) : 1);
+
+function apply(c: StoryContent, run: StoryRun, e: Effect, from: string): void {
+  const s = run.state;
+  switch (e.k) {
+    case 'fact': s.facts[e.id] ??= { from, n: s.n }; break;
+    case 'trust': s.trust[e.id] = limit((s.trust[e.id] ?? 0) + e.by, -3, 3); break;
+    case 'side': s.sides[e.id] = limit((s.sides[e.id] ?? 0) + e.by, -3, 3); break;
+    case 'clock': s.clocks[e.id] = limit((s.clocks[e.id] ?? 0) + e.by, 0, c.clocks[e.id]!.size); break;
+    case 'letter': s.letters[e.id] ??= { at: 'bag' }; break;
+    case 'decide': if (s.letters[e.id]?.at === 'bag' && !run.queue.includes(e.id)) run.queue.push(e.id); break;
+    case 'big': s.choices[e.id] = e.is; break;
+    case 'point': s.points += e.by; break;
+    case 'teach': if (!s.taught.includes(e.id)) s.taught.push(e.id); break;
+    case 'endDay': run.dayOver = true; break;
+    case 'endStory': run.dayOver = run.storyOver = true; break;
+  }
+}
+
+// ---- Conversations -----------------------------------------------------------------------------------
+
+export const sceneById = (c: StoryContent, id: string): Scene | undefined => c.scenes.find((x) => x.id === id);
+export const letterById = (c: StoryContent, id: string): StoryLetter | undefined => c.letters.find((x) => x.id === id);
+
+export function bodyOf(c: StoryContent, ref: string): Body {
+  const [kind, id, choice] = ref.split(':') as [string, string, LetterChoice];
+  return (kind === 'scene' ? sceneById(c, id)?.body : kind === 'letter' ? letterById(c, id)?.on[choice] : undefined) ?? [];
+}
+/** The letter being decided about, while the choice is open. */
+export const askedLetter = (run: StoryRun): string | null => (run.talk?.body.startsWith('ask:') ? run.talk.body.slice(4) : null);
+/** Who a conversation is with, for facts ("Aino told you"). */
+const speakerOf = (c: StoryContent, ref: string): string => {
+  const [kind, id, choice] = ref.split(':') as [string, string, string];
+  if (kind === 'scene') return sceneById(c, id)?.npc ?? '';
+  return choice === 'open' ? '' : letterById(c, id)?.to ?? '';
+};
+
+/** Can this scene play now (its day, its story conditions, not seen yet)? Time and weather are pickTalk's part. */
+export function sceneOpen(c: StoryContent, run: StoryRun, scene: Scene, env: StoryEnv): boolean {
+  const s = run.state, last = s.seen[scene.id];
+  if (last !== undefined && !(scene.repeat && last < s.n)) return false;
+  if (scene.days && !scene.days.includes(s.day)) return false;
+  return holds(scene.if, s, env);
+}
+
+/** What `pickTalk` needs to offer the story's scenes before the town's small talk. */
+export const storyTalks = (c: StoryContent, run: StoryRun, env: StoryEnv): StoryTalks => ({
+  talks: c.scenes.filter((x) => x.at === 'talk'),
+  open: (t) => sceneOpen(c, run, t as Scene, env),
+  weight: (t) => parts((t as Scene).if) + ((t as Scene).days ? 1 : 0),
+});
+
+const contextFor = (c: StoryContent, run: StoryRun, env: StoryEnv, npcId: string) => ({
+  seed: hashSeed(run.state.seed, run.state.n), playerId: 0, npcId, count: 0, fraction: env.fraction, weather: env.weather, event: 'none', restored: c.town ?? [],
+  rank: MAX_RANK, stop: null, carryingFor: null, inTown: [], heard: [],
+});
+/** The story scene a townsperson has for the courier now, if any: the same pick the world makes. */
+export const sceneWith = (c: StoryContent, run: StoryRun, env: StoryEnv, npcId: string): Scene | undefined => {
+  const id = pickTalk(contextFor(c, run, env, npcId), storyTalks(c, run, env)).scene;
+  return id === undefined ? undefined : sceneById(c, id);
+};
+/** The next scene of a kind that nobody has to be spoken to for (dawn, dusk, a spot), in the same order of preference. */
+export function sceneAt(c: StoryContent, run: StoryRun, env: StoryEnv, at: SceneAt, where?: (x: Scene) => boolean): Scene | undefined {
+  const talks = storyTalks(c, run, env);
+  const id = pickTalk(contextFor(c, run, env, ''), { ...talks, talks: c.scenes.filter((x) => x.at === at && (!where || where(x))).map((x) => ({ ...x, npc: '' })) }).scene;
+  return id === undefined ? undefined : sceneById(c, id);
+}
+
+export function openScene(c: StoryContent, run: StoryRun, env: StoryEnv, id: string): void {
+  run.state.seen[id] = run.state.n;
+  begin(c, run, env, `scene:${id}`);
+}
+function begin(c: StoryContent, run: StoryRun, env: StoryEnv, body: string, you?: string): void {
+  run.talk = { body, node: 0, step: 0, line: null, last: false, ...(you ? { you } : {}) };
+  pump(c, run, env);
+}
+export function askLetter(run: StoryRun, id: string): void {
+  if (!run.asked.includes(id)) run.asked.push(id);
+  run.talk = { body: `ask:${id}`, node: 0, step: 0, line: null, last: false };
+}
+/** What can be done with a letter, in the order the reply buttons show it. An opened one can't be opened again. */
+export const letterChoices = (s: StoryState, id: string): LetterChoice[] => ['deliver', 'return', ...(s.letters[id]?.opened ? [] : ['open'] as const), 'hold'];
+
+/** More steps than this without a word said is a loop in the text. */
+const LOOP = 500;
+
+/** Take steps up to the next line, then look past it: is a reply wanted, or is that the end? */
+function pump(c: StoryContent, run: StoryRun, env: StoryEnv): void {
+  const t = run.talk!, body = bodyOf(c, t.body), from = speakerOf(c, t.body);
+  let said = false;
+  for (let guard = 0; guard < LOOP; guard++) {
+    const node = body[t.node];
+    if (!node) return finish(c, run, env, said);
+    const step = node.steps[t.step];
+    if (step) {
+      if (step.if && !holds(step.if, run.state, env)) { t.step++; continue; }
+      if ('do' in step) { apply(c, run, step.do, from); t.step++; continue; }
+      if ('go' in step) { t.node = step.go; t.step = 0; continue; }
+      if (said) return; // there is more to say after this line
+      t.line = { who: step.who, text: step.text };
+      t.step++;
+      said = true;
+      continue;
+    }
+    if (node.ask) {
+      t.replies = node.ask.flatMap((r, i) => (holds(r.if, run.state, env) ? [i] : [])).slice(0, 3);
+      if (t.replies.length) return;
+      delete t.replies;
+      return finish(c, run, env, said); // the checker calls this a dead end; the game just goes on
+    }
+    t.node = node.next;
+    t.step = 0;
+  }
+  throw new Error(`story: ${t.body} goes round in circles`);
+}
+function finish(c: StoryContent, run: StoryRun, env: StoryEnv, said: boolean): void {
+  if (said) { run.talk!.last = true; return; }
+  close(c, run, env);
+}
+function close(c: StoryContent, run: StoryRun, env: StoryEnv): void {
+  run.talk = null;
+  const next = run.queue.shift();
+  if (next !== undefined && run.state.letters[next]?.at === 'bag') askLetter(run, next);
+}
+
+/** On to the next line (never past a question). */
+export function advance(c: StoryContent, run: StoryRun, env: StoryEnv): void {
+  const t = run.talk;
+  if (!t || t.replies || askedLetter(run)) return;
+  if (t.last) { close(c, run, env); return; }
+  delete t.you;
+  pump(c, run, env);
+}
+
+/** Give the `i`th reply on offer, or choose the `i`th thing to do with a letter. */
+export function choose(c: StoryContent, run: StoryRun, env: StoryEnv, i: number): boolean {
+  const t = run.talk;
+  if (!t) return false;
+  const id = askedLetter(run);
+  if (id) {
+    const what = letterChoices(run.state, id)[i];
+    if (!what) return false;
+    decide(c, run, env, id, what);
+    return true;
+  }
+  const at = t.replies?.[i];
+  if (at === undefined) return false;
+  const r = bodyOf(c, t.body)[t.node]!.ask![at]!;
+  delete t.replies;
+  t.you = r.text; t.node = r.to; t.step = 0; t.line = null;
+  pump(c, run, env);
+  return true;
+}
+
+function decide(c: StoryContent, run: StoryRun, env: StoryEnv, id: string, what: LetterChoice): void {
+  const l = letterById(c, id)!, st = run.state.letters[id]!;
+  const again = what === 'hold' && st.held;
+  if (what === 'deliver') st.at = 'delivered';
+  else if (what === 'return') st.at = 'returned';
+  else if (what === 'open') { st.opened = true; run.queue.unshift(id); } // read, and still to be decided
+  else st.held = true;
+  if (l.big && what !== 'open') run.state.choices[`letter:${id}`] = what;
+  // Putting it off a second time needs no words.
+  if (l.on[what]?.length && !again) begin(c, run, env, `letter:${id}:${what}`);
+  else close(c, run, env);
+}
+
+/** The letter in the bag that this person is waiting for. `again`: also one already put off today. */
+export const letterDue = (c: StoryContent, run: StoryRun, npcId: string, again: boolean): string | undefined =>
+  c.letters.find((l) => l.to === npcId && run.state.letters[l.id]?.at === 'bag' && (again || !run.asked.includes(l.id)))?.id;
+
+// ---- A day, start to end -------------------------------------------------------------------------------
+
+/** Everyone the story may need in town. */
+export const castOf = (c: StoryContent): string[] => [...new Set([...c.scenes.map((x) => x.npc), ...c.letters.flatMap((l) => [l.from, l.to]), ...c.days.flatMap((d) => Object.keys(d.places ?? {}))])].filter(Boolean);
+
+/** Something is still waiting today: someone with a scene, a spot, or a letter not yet asked about. */
+export const thingsLeft = (c: StoryContent, run: StoryRun, env: StoryEnv): boolean =>
+  Boolean(sceneAt(c, run, env, 'spot')) || castOf(c).some((id) => sceneWith(c, run, env, id) || letterDue(c, run, id, false));
+
+/** May the courier call it a day? */
+export function canCallIt(c: StoryContent, run: StoryRun, env: StoryEnv, taskOpen = false): boolean {
+  if (run.talk || run.dayOver || !run.dawned) return false;
+  const day = dayOf(c, run.state);
+  if (day.until && holds(day.until, run.state, env)) return true;
+  return !taskOpen && !thingsLeft(c, run, env);
+}
+
+/** The day is over: play what is left for the evening. True when there is nothing more and the day can close. */
+export function closing(c: StoryContent, run: StoryRun, env: StoryEnv): boolean {
+  if (run.talk) return false;
+  const x = sceneAt(c, run, env, 'dusk');
+  if (!x) return true;
+  openScene(c, run, env, x.id);
+  return !run.talk && closing(c, run, env);
+}
+
+const CALM: StoryEnv = { weather: 'clear', fraction: 0, animals: [] };
+
+/** The day after this one, or the ending: what is saved overnight. No two days in a row are of one kind. */
+export function nextMorning(c: StoryContent, run: StoryRun): StoryState {
+  const s = structuredCloneOf(run.state);
+  const at = c.days.findIndex((d) => d.id === s.day);
+  s.past.push(s.day);
+  const next = run.storyOver ? undefined : c.days.slice(at + 1).find((d) => d.shape !== c.days[at]!.shape && holds(d.if, s, CALM));
+  if (next) { s.day = next.id; s.n += 1; } else s.ended = (c.endings.find((e) => holds(e.if, s, CALM)) ?? c.endings[c.endings.length - 1]!).id;
+  return s;
+}
+
+/** The town for a story day: an ordinary planned day, with the clock, the mail and the townsfolk the kind of day asks for. */
+export function planStoryDay(c: StoryContent, s: StoryState, pets: readonly DayPlan['pets'][number][] = []): DayPlan {
+  const day = dayOf(c, s), shape = SHAPES[day.shape];
+  const task = shape.task ? day.task ?? taskDefs.find((t) => t.kind === shape.task && t.challenge)!.id : undefined;
+  const needs = castOf(c).map((id) => getNpcDef(id)).flatMap((n) => [...(n.requires ? [n.requires] : []), ...(n.visitor ? [`visitor:${n.id}`] : [])]);
+  const plan = planDay({
+    seed: hashSeed(s.seed, 0x5709, s.n), players: 1, dayNumber: Math.min(5, s.n), weather: day.weather ?? 'clear', event: 'none', teamRank: MAX_RANK,
+    restored: [...new Set([...(c.town ?? []), ...needs])], pets, ...(task ? { task } : {}),
+  });
+  const keeper = taskDefs.find((t) => t.id === task)?.keeper;
+  const schedule = { ...plan.schedule };
+  for (const id of castOf(c)) if (id !== keeper) schedule[id] = [{ at: 0, haunt: day.places?.[id] ?? 'home', doing: day.places?.[id] ? 'taking a moment' : routineDefs[id]?.find((r) => r.haunt === 'home')?.doing ?? 'at work' }];
+  return {
+    ...plan, drafts: false, schedule, story: { clock: shape.clock },
+    ...(shape.mail ? {} : { parcels: plan.parcels.filter((p) => p.task), stream: [], mailTarget: 0 }),
+    ...(day.start ? { start: { district: day.start, pos: districtStart(day.start, baseLevel.busStops) } } : {}),
+  };
+}
+export const storyDayLength = (c: StoryContent, s: StoryState): number => (SHAPES[dayOf(c, s).shape].clock ? STORY_DAY.clock : STORY_DAY.calm);
+
+// ---- Skills ----------------------------------------------------------------------------------------------
+
+/**
+ * A skill is a switch for things the game already has: `skills` and `stamps` are Stamp ids, handed to the courier the
+ * way a round hands over theirs, so `perksFor` stays the only place that knows what they do.
+ */
+export interface SkillDef {
+  id: string; branch: string; name: string; blurb: string; cost: number;
+  needs?: string[];
+  /** Learning this closes these for good (until the point is moved): the tops of the two branches. */
+  closes?: string[];
+  /** Someone has to teach it first. */
+  taught?: boolean;
+  stamps?: string[]; skills?: string[];
+}
+export interface SkillBranch { id: string; name: string }
+const trees = skillData as unknown as Record<string, { branches: SkillBranch[]; skills: SkillDef[] }>;
+export const skillTree = (courier: string): readonly SkillDef[] => trees[courier]?.skills ?? [];
+export const skillBranches = (courier: string): readonly SkillBranch[] => trees[courier]?.branches ?? [];
+
+export const pointsLeft = (tree: readonly SkillDef[], s: StoryState): number => s.points - tree.filter((x) => s.skills.includes(x.id)).reduce((n, x) => n + x.cost, 0);
+export type SkillBlock = 'known' | 'closed' | 'taught' | 'needs' | 'points';
+/** Why a skill can't be learned now (null: it can). */
+export function skillBlock(tree: readonly SkillDef[], s: StoryState, id: string): SkillBlock | null {
+  const d = tree.find((x) => x.id === id);
+  if (!d) return 'needs';
+  if (s.skills.includes(id)) return 'known';
+  if (tree.some((x) => s.skills.includes(x.id) && x.closes?.includes(id)) || d.closes?.some((x) => s.skills.includes(x))) return 'closed';
+  if (d.taught && !s.taught.includes(id)) return 'taught';
+  if (d.needs?.some((x) => !s.skills.includes(x))) return 'needs';
+  return pointsLeft(tree, s) < d.cost ? 'points' : null;
+}
+export const learnSkill = (tree: readonly SkillDef[], s: StoryState, id: string): StoryState =>
+  (skillBlock(tree, s, id) === null ? { ...s, skills: [...s.skills, id] } : s);
+/** Points move on the morning of a quiet day, and only from a skill nothing else rests on. */
+export const canForget = (tree: readonly SkillDef[], s: StoryState, id: string, shape: ShapeId): boolean =>
+  shape === 'quiet' && s.skills.includes(id) && !tree.some((x) => s.skills.includes(x.id) && x.needs?.includes(id));
+export const forgetSkill = (tree: readonly SkillDef[], s: StoryState, id: string, shape: ShapeId): StoryState =>
+  (canForget(tree, s, id, shape) ? { ...s, skills: s.skills.filter((x) => x !== id) } : s);
+/** The Stamps and Skill Stamps to hand the courier (`perksFor` does the rest). */
+export function skillKit(tree: readonly SkillDef[], s: StoryState): { stamps: string[]; skills: string[] } {
+  const mine = tree.filter((x) => s.skills.includes(x.id));
+  return { stamps: mine.flatMap((x) => x.stamps ?? []), skills: mine.flatMap((x) => x.skills ?? []) };
+}
+

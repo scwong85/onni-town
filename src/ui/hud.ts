@@ -70,14 +70,14 @@ const div = (id: string, cls = 'ui'): HTMLDivElement => {
 
 /** The key or button for a prompt, from the player's bindings (keymap.ts); an icon on touch. */
 const first = (a: Action, device: Device) => (device === 'gamepad' ? bindingLabel(a, 'gamepad') : keyLabel(keymap().keys[a].find(Boolean) ?? '')) || '·';
-const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route' | 'herd' | 'board' | 'brace' | 'ram') =>
+export const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 'send' | 'express' | 'route' | 'herd' | 'board' | 'brace' | 'ram') =>
   action === 'send' || action === 'express' || action === 'route' || action === 'herd' || action === 'board' || action === 'brace' || action === 'ram' ? (device === 'touch' ? icon(action === 'send' ? 'paw' : action) : first('send', device))
   : device === 'touch' ? (action === 'interact' ? icon('hand') : action === 'drop' ? icon('drop') : icon('throw')) : first(action, device);
 /** What a tip calls a control: the button on a phone, else the key or pad button of the device in use. */
 const TOUCH_NAMES: Partial<Record<Action, string>> = { jump: 'Jump', hook: 'Hook' };
 const tipKey = (device: Device, a: 'jump' | 'hook' | 'throw'): string => (device === 'touch' ? TOUCH_NAMES[a] ?? icon('throw') : first(a, device));
 /** Pick / reply keys (1 2 3 4, or the D-pad) from the bindings. */
-const pickKeys = (device: Device): string[] => (device === 'touch' ? ['', '', '', ''] : (['pick1', 'pick2', 'pick3', 'skip'] as const).map((a) => first(a, device)));
+export const pickKeys = (device: Device): string[] => (device === 'touch' ? ['', '', '', ''] : (['pick1', 'pick2', 'pick3', 'skip'] as const).map((a) => first(a, device)));
 
 /** The controls line under the HUD, from the bindings: keyboard / controller. */
 export function controlsHint(): string {
@@ -167,6 +167,8 @@ export class Hud {
   private taskSaid = '';
   /** Play test: what a tap on empty screen does to the chat showing ('next' line or 'choose' the first reply). */
   chat: 'none' | 'next' | 'choose' = 'none';
+  /** Story mode's words for the dialogue box (ui/story.ts); `next`: a tap moves on, false while it waits for an answer. */
+  story: ((device: Device) => { html: string; next: boolean } | null) | null = null;
   /** A prompt swiped away on a phone stays away until it says something else (numbers aside). */
   private promptGone = '';
   /** The current prompt's swipe key (see promptKey). */
@@ -198,7 +200,7 @@ export class Hud {
     // Tap or click a reply in a chat.
     this.dialogue.addEventListener('pointerdown', (e) => {
       const r = (e.target as HTMLElement).closest('[data-reply]');
-      if (r) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3][Number(r.getAttribute('data-reply'))]!); }
+      if (r) { e.preventDefault(); pressButton([Button.PICK1, Button.PICK2, Button.PICK3, Button.DROP][Number(r.getAttribute('data-reply'))]!); }
     });
     // Play test: on a phone, the prompt and a note can be swiped away sideways.
     swipeAway(this.prompt, () => { this.promptGone = this.promptNow; this.prompt.style.display = 'none'; });
@@ -586,7 +588,12 @@ export class Hud {
     const secs = state.tick / TICK_RATE;
     const now = townNow(level, state.plan, secs, state.day.dayLength);
     // Dialogue
-    if (playing && p?.scene?.talk) {
+    if (playing && p?.scene?.story) {
+      const said = this.story?.(device);
+      this.chat = said?.next ? 'next' : 'none'; // a tap beside the box never answers for you here
+      this.set(this.dialogue, 'dlg', said?.html ?? '');
+      this.dialogue.style.display = said ? 'block' : 'none';
+    } else if (playing && p?.scene?.talk) {
       const npc = getNpcDef(p.scene.npcId);
       const { convo, about, choice } = p.scene.talk;
       const t = talkText(convo, about, npc.id, { level, schedule: state.plan?.schedule, dayLength: state.day.dayLength, seconds: secs, name: p.name });
@@ -756,12 +763,13 @@ export class Hud {
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;
       else if (act?.kind === 'deliver' && getParcelDef(act.parcel.defId).traits.includes('secret') && watched(level, act.npcId, secs, state.plan?.restored ?? [], now.posOf, crowdDayOf(state.plan))) {
         html = `Secret! Someone is near ${recipientName(act.parcel)} · <span class="muted">wait for a quiet moment</span>`;
-      } else if (act?.kind === 'deliver') html = `<b>${glyph(device, 'interact')}</b> ${perks.airDrop && p.mode !== 'grounded' && act.parcel.holder === localId ? 'Drop it off' : 'Deliver'} to ${recipientName(act.parcel)}`;
+      } else if (act?.kind === 'deliver' && act.parcel.letter) html = `<b>${glyph(device, 'interact')}</b> ${getNpcDef(act.npcId).name} · <b>${state.plan?.parcels[act.parcel.uid]?.letter?.name ?? 'the letter'}</b>`;
+      else if (act?.kind === 'deliver') html = `<b>${glyph(device, 'interact')}</b> ${perks.airDrop && p.mode !== 'grounded' && act.parcel.holder === localId ? 'Drop it off' : 'Deliver'} to ${recipientName(act.parcel)}`;
       else if (act?.kind === 'talk' && !held) {
         const npc = getNpcDef(act.npcId);
         const pose = npcAt(level, act.npcId, secs, state.plan?.schedule, state.day.dayLength);
         const mark = this.marks.get(act.npcId);
-        const q = mark === '!' ? ` · <b class="qmark">!</b> has a ${this.roundDay ? 'favour' : 'quest'} for you` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : '';
+        const q = mark === '!' ? ` · <b class="qmark">!</b> has ${state.plan?.story ? 'something to say' : `a ${this.roundDay ? 'favour' : 'quest'} for you`}` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : '';
         html = `<b>${glyph(device, 'interact')}</b> Talk to ${npc.name} <span class="muted">${describeStop(pose.stop, pose.walking) || npc.title}</span>${q}`;
       }
       else if (!act && state.task?.result === 'open' && taskDef(state.task.id)?.kind === 'handover' && p.mode === 'grounded' && !chainReady(taskDef(state.task.id)!, state.task.helpers, chainLink(state.pets ?? []))) {
