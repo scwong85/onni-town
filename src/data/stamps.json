@@ -1452,7 +1452,7 @@
     {
       "id": "skill_hook",
       "name": "Mail Hook",
-      "blurb": "V / right click: a line to roofs and lamps that slings you on the way you steer, or reels in a loose parcel.",
+      "blurb": "V / right click: a line to hooks on poles and roofs that slings you on the way you steer, or reels in a loose parcel.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",

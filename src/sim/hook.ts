@@ -5,8 +5,10 @@
 import data from '../data/hooks.json';
 import type { Vec3 } from './types';
 
-export interface HookPoint { pos: [number, number, number]; /** Roof hooks: the way back onto the roof (x, z). */ over?: [number, number] }
+export interface HookPoint { pos: [number, number, number]; /** Roof hooks: the way back onto the roof (x, z). */ over?: [number, number]; /** Route hooks: the ground under the pole. */ foot?: number }
 export const HOOKS = (data as unknown as { hooks: HookPoint[] }).hooks;
+/** Pairs of hooks joined by a wire: the routes. */
+export const WIRES = (data as unknown as { wires: [number, number][] }).wires;
 
 /**
  * Reach of the line (m), for itself and for parcels; the pull's speed; `keep`: the speed (m/s) it slings the courier on

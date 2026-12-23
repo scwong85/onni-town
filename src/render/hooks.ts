@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HOOKS } from '../sim/hook';
+import { HOOKS, WIRES } from '../sim/hook';
 import type { ViewPlayer } from '../sim/view';
 
 /**
@@ -18,11 +18,15 @@ export function createHooks(scene: THREE.Scene) {
     o.position.set(x, y, z); o.scale.set(1, 1, 1); o.rotation.set(0, h.over ? Math.atan2(h.over[0], h.over[1]) : 0, 0); o.updateMatrix();
     rings.setMatrixAt(i, o.matrix);
     if (h.over) { o.position.set(x + h.over[0] * 0.3, y + 0.2, z + h.over[1] * 0.3); o.scale.set(1, 1, 0.6); }
-    else { o.position.set(x, y - 0.3, z); o.rotation.set(Math.PI / 2, 0, 0); o.scale.set(1, 1, 0.25); }
+    else { const foot = h.foot ?? y - 0.6; o.position.set(x, (y - 0.2 + foot) / 2, z); o.rotation.set(Math.PI / 2, 0, 0); o.scale.set(1, 1, y - 0.2 - foot); }
     o.updateMatrix();
     arms.setMatrixAt(i, o.matrix);
   });
   rings.computeBoundingSphere(); arms.computeBoundingSphere();
+  // The routes: a wire from each hook to the next shows the way.
+  const span = WIRES.flatMap(([a, b]) => [...HOOKS[a]!.pos, ...HOOKS[b]!.pos]);
+  const wireGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(span, 3));
+  scene.add(new THREE.LineSegments(wireGeo, new THREE.LineBasicMaterial({ color: '#f2c14e', transparent: true, opacity: 0.8 })));
   const aim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.07, 6, 24), new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0.9, depthTest: false }));
   aim.renderOrder = 6; aim.visible = false;
   const lineGeo = new THREE.CylinderGeometry(0.025, 0.025, 1, 5).rotateX(Math.PI / 2);

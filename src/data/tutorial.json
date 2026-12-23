@@ -91,7 +91,7 @@
     "vault": "<b>Vault.</b> Run straight at a low wall, bench or crate: you go over it without stopping, a little faster each time.",
     "pass": "<b>Pass to yourself.</b> Tap <kbd>{throw}</kbd> while you run: the parcel flies on ahead. Reach it with <kbd>{jump}</kbd> and the catch throws you up high.",
     "line": "<b>A fine line!</b> Three different moves on the way, without standing still: this delivery pays a star more. Three times a day, and each needs a move the last ones did not have.",
-    "hook": "<b>The Mail Hook.</b> Press <kbd>{hook}</kbd> to cast a line along the way you face: to a brass ring on a roof or lamp, or to a loose parcel, which comes to you. Keep steering and the hook <b>slings you on</b>, fast, that way; let go of the stick to land on the roof. Press again in the air for the next hook. A marker shows what you would catch."
+    "hook": "<b>The Mail Hook.</b> Press <kbd>{hook}</kbd> to cast a line along the way you face: to a brass ring on a pole or roof (follow the golden wire from one to the next), or to a loose parcel, which comes to you. Keep steering and the hook <b>slings you on</b>, fast, that way; let go of the stick to land on the roof. Press again in the air for the next hook. A marker shows what you would catch."
   },
   "tipTargets": {
     "parcel": "#objective",

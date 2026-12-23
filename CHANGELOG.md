@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 — Hook routes (play test)
+
+- **The hooks were scattered, so a chain zig-zagged.** They now stand on poles in straight lines along the streets of all eight districts, a golden wire joining each to the next. A test slings every wire both ways: the next hook is always in reach (Bruno's shorter line too) and in sight.
+- A few roof hooks remain, well away from the routes, for getting up high.
+
 ## 2026-12-23 — The Mail Hook slings you on (play test)
 
 - **It used to stop you:** a roof hook set you down slower than a run, a post only popped you up. Now, with the stick held, the hook slings you on at 10 m/s the way you steer, over the roof or round a corner. Let go of the stick to land on the roof as before.

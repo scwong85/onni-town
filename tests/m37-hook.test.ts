@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { decodeSnapshot, encodeSnapshot, type Snapshot } from '../src/net/protocol';
 import { movementMods } from '../src/sim/carry';
 import { perksFor, roundPerks } from '../src/sim/stamps';
-import { findHook, HOOK, HOOKS, type HookPoint } from '../src/sim/hook';
+import { findHook, HOOK, HOOKS, WIRES, type HookPoint } from '../src/sim/hook';
 import { Button, type InputFrame } from '../src/sim/input';
 import { districtAt, districtIds, level, type Box, type Level } from '../src/sim/level';
 import { CAPSULE_CENTER_Y, createPhysics, initPhysics, type PhysicsWorld } from '../src/sim/physics';
@@ -51,13 +51,22 @@ function ontoRoof(h: HookPoint): boolean {
 }
 
 describe('M37: the Mail Hook', () => {
-  it('every district has 8 to 15 hooks', () => {
-    const per = new Map<string, number>();
-    for (const h of HOOKS) { const d = districtAt(h.pos[0], h.pos[2]); per.set(d, (per.get(d) ?? 0) + 1); }
-    for (const id of districtIds()) {
-      expect(per.get(id) ?? 0, id).toBeGreaterThanOrEqual(8);
-      expect(per.get(id) ?? 0, id).toBeLessThanOrEqual(15);
+  it('every wire of a route can be slung along, both ways: the next hook is in reach and in sight', () => {
+    const body = town.addPlayer({ x: 0, y: 50, z: 0 });
+    const broken: string[] = [];
+    for (const [a, b] of WIRES) for (const [i, j] of [[a, b], [b, a]] as const) {
+      const [x, y, z] = HOOKS[i]!.pos, [tx, ty, tz] = HOOKS[j]!.pos, len = Math.hypot(tx - x, tz - z);
+      const got = findHook({ x, y, z }, (tx - x) / len, (tz - z) / len, HOOK.reach, i, (f, t) => body.clear(f, t));
+      // Bruno's shorter line must reach too.
+      if (got !== j || Math.hypot(tx - x, ty - y, tz - z) > HOOK.reach * 0.75) broken.push(`${districtAt(x, z)} ${x},${z} -> ${tx},${tz} got ${got < 0 ? 'none' : HOOKS[got]!.pos}`);
     }
+    body.remove();
+    expect(broken).toEqual([]);
+  });
+
+  it('every district has a route', () => {
+    const wired = new Set(WIRES.flat().map((i) => districtAt(HOOKS[i]!.pos[0], HOOKS[i]!.pos[2])));
+    for (const id of districtIds()) expect(wired, id).toContain(id);
   });
 
   it('in every district a courier can hook from the street onto a roof; most roof hooks work', () => {
@@ -171,27 +180,9 @@ describe('M37: the Hook\'s rules', () => {
       return p.hookAim;
     };
     expect(look(Math.PI)).toMatchObject({ kind: 'hook', x: h.pos[0], z: h.pos[2] });
-    expect(look(0)).toBeUndefined();
-    expect(look(Math.PI, [{ pos: [h.pos[0], 5, h.pos[2] + 5], size: [6, 10, 1], color: '#888' }])).toBeUndefined();
-  });
-
-  it('hooks chain: slung on from one, the next is often in reach before landing', () => {
-    let chained = 0;
-    const per = new Map<string, number>();
-    HOOKS.forEach((h, i) => {
-      const from = { x: h.pos[0], y: h.pos[1] + (h.over ? 0.5 : 0), z: h.pos[2] };
-      let ok = false;
-      for (let a = 0; a < 8 && !ok; a++) {
-        const dx = Math.sin(a * Math.PI / 4), dz = Math.cos(a * Math.PI / 4);
-        const p = createPlayer(0, { ...from }), body = town.addPlayer(p.pos);
-        p.hookLast = i; p.grounded = false; p.mode = 'airborne'; p.vel = { x: dx * HOOK.keep, y: HOOK.pop, z: dz * HOOK.keep };
-        for (let t = 0; t < 150 && !ok; t++) { updatePlayer(p, press(dx, dz, 0), DT, body, hookMods()); if (p.grounded) break; ok = p.hookAim?.kind === 'hook'; }
-        body.remove();
-      }
-      if (ok) { chained++; const d = districtAt(h.pos[0], h.pos[2]); per.set(d, (per.get(d) ?? 0) + 1); }
-    });
-    expect(chained / HOOKS.length, JSON.stringify([...per])).toBeGreaterThan(0.65);
-    for (const id of districtIds()) expect(per.get(id) ?? 0, id).toBeGreaterThanOrEqual(4);
+    expect(look(0)?.id).not.toBe(HOOKS.indexOf(h));
+    const hidden = look(Math.PI, [{ pos: [h.pos[0], 5, h.pos[2] + 5], size: [6, 10, 1], color: '#888' }]);
+    expect(hidden?.id).not.toBe(HOOKS.indexOf(h));
   });
 
   it('the line travels to guests: its target, time and last hook', () => {
