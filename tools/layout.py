@@ -891,7 +891,7 @@ print(len(npc_routes), 'townsfolk walks')
 # (Ronja takes a row without slowing). Placed last, so nothing before them moves; clear of every walk and spot.
 LOW = 0.55
 LOW_ROWS = [  # x, z of the first, which way the row runs, and how many
-    (-25, -1.5, 'x', 3), (-24.5, 9, 'z', 3), (16.5, 10.5, 'z', 3), (13.5, 28.5, 'z', 3),  # Harbour
+    (14, -7, 'z', 3), (-24.5, 9, 'z', 3), (16.5, 10.5, 'z', 3), (13.5, 28.5, 'z', 3),  # Harbour
     (12.5, -45.5, 'x', 3), (-10, -47, 'z', 2), (-23, -47.5, 'z', 2),  # Old Town
 ]
 for x0, z0, way, n in LOW_ROWS:
@@ -901,9 +901,12 @@ for x0, z0, way, n in LOW_ROWS:
         hx, hz = (0.45, 0.8) if way == 'x' else (0.8, 0.45)
         for c in colliders:
             assert abs(x - c['pos'][0]) >= c['size'][0] / 2 + hx + 0.9 or abs(z - c['pos'][2]) >= c['size'][2] / 2 + hz + 0.9, ('low crate too close to', c, x, z)
-        for path in npc_routes.values():
-            for q in path:
-                assert math.hypot(q[0] - x, q[1] - z) > 1.1, ('low crate on a walk', x, z)
+        for path in list(npc_routes.values()) + [w['path'] + ([] if w.get('pingpong') else w['path'][:1]) for w in crowd]:
+            for a, b in zip(path, path[1:]):
+                n = max(1, math.ceil(math.dist(a, b) * 5))
+                for i in range(n + 1):
+                    px, pz = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
+                    assert math.hypot(max(0, abs(px - x) - hx), max(0, abs(pz - z) - hz)) > 0.4, ('low crate on a walk', x, z)
         prop('crate_stack', x, z, rot, scale=LOW, collide=(2.8 * LOW, 1.6 * LOW, 1.4 * LOW))
 if os.environ.get('SNAP_HAUNTS'):
     open('src/data/routines.json', 'w').write(json.dumps(ROUTINES, indent=2, ensure_ascii=False))
