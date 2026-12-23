@@ -90,6 +90,9 @@
     "dispatch": "<b>The Dispatch board.</b> Tap <kbd>{send}</kbd> (or click the 🐾 Dispatch board chip) to open it, then pick a waiting sender: your next idle pet runs there, picks up their parcel and delivers it. Hold <kbd>{send}</kbd> to send a pet with what it already carries.",
     "vault": "<b>Vault.</b> Run straight at a low wall, bench or crate: you spring off it into a long, fast leap.",
     "pass": "<b>Pass to yourself.</b> Tap <kbd>{throw}</kbd> while you run: the parcel flies on ahead. When <b>Jump!</b> shows, press <kbd>{jump}</kbd>: the catch throws you up high.",
+    "leapfrog": "<b>Leapfrog.</b> Jump at a run: a pet runs ahead. When <b>Jump!</b> shows, press <kbd>{jump}</kbd> again: you bounce off its back, high and far. The goat bounces highest.",
+    "roll": "<b>Roll on.</b> Keep running and you go faster and faster, straight through crates. Turn wide: a sharp turn slows you down.",
+    "stayUp": "<b>Stay up.</b> Every roof, crate, wall or hook you touch without landing in the street makes you faster. When <b>Kick!</b> shows, press <kbd>{jump}</kbd> to jump off the wall.",
     "line": "<b>A fine line!</b> Three different moves on the way, without standing still: this delivery pays a star more. Three times a day, and each needs a move the last ones did not have.",
     "hook": "<b>The Mail Hook.</b> Press <kbd>{hook}</kbd> to cast a line along the way you face: to a brass ring on a roof or lamp, or to a loose parcel, which comes to you. Keep steering and the hook <b>slings you on</b>, fast, that way; let go of the stick to land on the roof. Press again in the air for the next hook. A marker shows what you would catch."
   },

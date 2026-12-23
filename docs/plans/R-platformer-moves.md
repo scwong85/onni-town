@@ -1,6 +1,6 @@
 # Research: what platformers can teach our couriers (for review)
 
-Status: **slice 1 built (2026-12-23), waiting for a play test**: 3.1, 3.3, 3.4, Ronja's Vault and Kai's Pass. Slices 2 and 3 not started. No spoilers. The numbers about our game come from the code. The outside
+Status: **slices 1 and 2 built (2026-12-23), slice 2 waiting for a play test**: 3.1, 3.3, 3.4 and all five couriers' moves. As built, Siri's Stay up also makes her faster, and Bruno goes through crates and stalls (the town has no snowbanks to break). Slice 3 not started. No spoilers. The numbers about our game come from the code. The outside
 sources were read as search excerpts, not full pages (the network here blocks them), so the lessons
 below also lean on general knowledge of the games.
 

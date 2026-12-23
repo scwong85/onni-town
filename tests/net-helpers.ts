@@ -1,3 +1,4 @@
+import type { Profile } from '../src/net/protocol';
 import { GuestSession } from '../src/net/guest';
 import { HostSession } from '../src/net/host';
 import { LoopbackNetwork, VirtualClock, type LinkOptions } from '../src/net/loopback';
@@ -26,7 +27,7 @@ export interface Rig {
   addGuest(name?: string): GuestSession;
 }
 
-export async function makeRig(link: LinkOptions, opts: { dayLength?: number; guests?: number; started?: boolean; parcels?: string[] } = {}): Promise<Rig> {
+export async function makeRig(link: LinkOptions, opts: { dayLength?: number; guests?: number; started?: boolean; parcels?: string[]; profile?: Profile } = {}): Promise<Rig> {
   await initPhysics();
   const clock = new VirtualClock();
   const net = new LoopbackNetwork(clock, link);
@@ -36,7 +37,7 @@ export async function makeRig(link: LinkOptions, opts: { dayLength?: number; gue
   const rig: Rig = {
     clock, net, host, guests: [], hostPad: idle, guestPads: [], views: [], hostHistory: [],
     addGuest(name = `G${rig.guests.length + 1}`) {
-      const g = new GuestSession(net.join(`guest${rig.guests.length + 1}`), { name, now: () => clock.now });
+      const g = new GuestSession(net.join(`guest${rig.guests.length + 1}`), { name, now: () => clock.now, ...(opts.profile ? { profile: opts.profile } : {}) });
       rig.guests.push(g);
       rig.guestPads.push(idle);
       return g;

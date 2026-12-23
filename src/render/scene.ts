@@ -628,7 +628,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         sled.visible = p.mode === 'sledding';
         if (sled.visible) { sled.position.set(pos.x, pos.y - 0.86, pos.z); sled.rotation.y = c.group.rotation.y; }
         const trail = trailFor(p.id);
-        trail.visible = p.mode === 'dashing';
+        trail.visible = p.mode === 'dashing' || (p.roll ?? 0) >= 1;
         if (trail.visible) { trail.position.set(pos.x - Math.sin(p.facing) * 1.3, pos.y, pos.z - Math.cos(p.facing) * 1.3); trail.rotation.y = p.facing; }
         if (p.id === localId) {
           const duo = state.parcels.some((q) => !q.delivered && (q.holder === localId || q.holder2 === localId) && isDuo(q.defId));

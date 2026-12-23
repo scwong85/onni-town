@@ -110,9 +110,13 @@ export class HostSession implements Session {
     this.sendStart();
   }
 
+  private books(): Record<number, string[]> {
+    return Object.fromEntries(this.world.state.players.filter((p) => p.active).map((p) => [p.id, [...p.stamps]]));
+  }
+
   private sendStart(): void {
     const s = this.world.state;
-    this.sendAll({ t: 'start', plan: s.plan, dayLength: s.day.dayLength, day: this.day });
+    this.sendAll({ t: 'start', plan: s.plan, dayLength: s.day.dayLength, day: this.day, stamps: this.books() });
   }
 
   private sendAll(msg: ReliableMsg): void {
@@ -155,7 +159,7 @@ export class HostSession implements Session {
     this.transport.sendReliable(from, {
       t: 'welcome', pid: id, dayLength: s.day.dayLength, started: this.started, tick: s.tick, day: this.day,
       plan: this.started ? s.plan : null, deliveries: s.deliveries, quests: questBookOf(this.world), roster: [...this.roster],
-      shared: [...s.shared], stamps: Object.fromEntries(s.players.filter((p) => p.active).map((p) => [p.id, [...p.stamps]])),
+      shared: [...s.shared], stamps: this.books(),
       drafts: me.drafts.map((d) => ({ round: d.round, offers: [...d.offers] })),
     });
     this.sendAll({ t: 'roster', roster: [...this.roster] });
@@ -213,16 +217,16 @@ export class HostSession implements Session {
         boosting: p.boosting, throwCharge: p.throwCharge, airJumpUsed: p.airJumpUsed, wallTime: p.wallTime, wallNx: p.wallNx,
         wallNz: p.wallNz, dashTime: p.dashTime, dashUsed: p.dashUsed, dashHeldPrev: p.dashHeldPrev, ride: p.ride,
         sway: p.sway, charge: p.charge, lead: p.lead, stride: p.stride, leap: p.leap, diving: p.diving, dashCount: p.dashCount, aiming: p.aimStart >= 0, streak: p.streak, zone: p.inZone, formation: p.formation, board: p.board, braced: braced(s, p), ramming: p.ram > 0, burst: p.burst, slide: p.slide, slideCd: p.slideCd,
-        line: p.line, lineUsed: p.lineUsed, lines: p.lines, vault: p.vault, sinceLand: p.sinceLand, hop: p.hop, jumped: p.jumped, passUsed: p.passUsed, downhill: p.downhill,
+        line: p.line, lineUsed: p.lineUsed, lines: p.lines, vault: p.vault, sinceLand: p.sinceLand, hop: p.hop, jumped: p.jumped, passUsed: p.passUsed, downhill: p.downhill, roll: p.roll, up: p.up, frogWant: p.frogWant,
         hookT: p.hookT, hookLast: p.hookLast, hookHeldPrev: p.hookHeldPrev, ...(p.hookTo ? { hookTo: p.hookTo } : {}),
       })),
       // Delivered parcels drop out of snapshots after a moment (guests know them from the delivery events), so
       // the endless mail of M12 keeps snapshots small.
       parcels: s.parcels.filter((c) => !c.delivered || s.deliveries.some((d) => d.parcelUid === c.uid && s.tick - d.tick < 2 * TICK_RATE)).map((c) => ({
-        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, ...(c.bag ? { bag: true } : {}), ...(c.pouch ? { pouch: true } : {}), ...(c.stack ? { stack: true } : {}), ...(c.pet || c.bag ? { petOf: c.petOf ?? 0 } : {}), ...(c.pet && c.petSlot ? { petSlot: c.petSlot } : {}), cart: c.cart, withSender: c.withSender, condition: c.condition,
+        uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, ...(c.bag ? { bag: true } : {}), ...(c.pouch ? { pouch: true } : {}), ...(c.stack ? { stack: true } : {}), ...(c.pass ? { pass: true } : {}), ...(c.pet || c.bag ? { petOf: c.petOf ?? 0 } : {}), ...(c.pet && c.petSlot ? { petSlot: c.petSlot } : {}), cart: c.cart, withSender: c.withSender, condition: c.condition,
         temperature: c.temperature, pos: c.pos,
       })),
-      pets: s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3, ...(isOut(pet) ? { out: true } : {}), ...(petTarget(s, pet) ? { to: petTarget(s, pet) } : {}) })),
+      pets: s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3, ...(isOut(pet) ? { out: true } : {}), ...(pet.frog ? { frog: true } : {}), ...(petTarget(s, pet) ? { to: petTarget(s, pet) } : {}) })),
       broken: breakables(this.world.level).flatMap((b, i) => (s.broken[b.breakable!] !== undefined ? [i] : [])),
       strips: liveStrips(s),
       wild: this.wild(),
@@ -244,7 +248,7 @@ export class HostSession implements Session {
       const a = this.prevPos.get(p.id) ?? p.pos;
       return { x: a.x + (p.pos.x - a.x) * alpha, y: a.y + (p.pos.y - a.y) * alpha, z: a.z + (p.pos.z - a.z) * alpha };
     });
-    const pets = s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, kind: pet.kind, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3, errand: pet.errand, ...(isOut(pet) ? { out: true } : {}), ...(petTarget(s, pet) ? { to: petTarget(s, pet) } : {}) }));
+    const pets = s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, kind: pet.kind, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3, errand: pet.errand, ...(isOut(pet) ? { out: true } : {}), ...(pet.frog ? { frog: true } : {}), ...(petTarget(s, pet) ? { to: petTarget(s, pet) } : {}) }));
     const state: ViewState = {
       tick: s.tick, day: s.day, players, parcels: s.parcels, deliveries: s.deliveries,
       plan: this.started ? s.plan : null, shared: s.shared, pets, wild: this.wild(), task: s.task, quests: questBookOf(this.world),

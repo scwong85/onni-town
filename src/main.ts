@@ -1,6 +1,7 @@
 import { trackBlind } from './ui/blind';
-import { HookMark } from './ui/hookmark';
+import { HookMark, type Mark } from './ui/hookmark';
 import type { ViewParcel, ViewPlayer } from './sim/view';
+import { ROLL } from './sim/players';
 import { setRoundWords } from './ui/words';
 import { InputManager } from './input';
 import { isTouchDevice, TouchControls, touchOrbit } from './input/touch';
@@ -33,16 +34,16 @@ import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
 import { getNpcDef, getParcelDef, getPetDef, parcelDefs } from './sim/content';
 import { dayFraction, isGoldenHour } from './sim/day';
-import { CARD_EVENTS, EVENTS, introDay, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
+import { CARD_EVENTS, EVENTS, introDay, levelFor, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
-import { hashSeed, MAX_RANK, perksFor, stampDefs } from './sim/stamps';
+import { hashSeed, MAX_RANK, perksFor, stampDefs, type Perks } from './sim/stamps';
 import type { ViewState } from './sim/view';
 import { districtAt, level as baseLevel, regionMusic } from './sim/level';
 import { animalDef } from './sim/animals';
 import type { DeliveryRecord } from './sim/world';
-import { createWorld, letterboxOf, perksOf, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
+import { breakables, createWorld, letterboxOf, perksOf, smashAhead, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { bottleStories, FIND_CHIME, findsLying, nearestFind } from './sim/finds';
-import { Music, chime, findChime, hookZip, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
+import { Music, boing, chime, findChime, hookZip, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
 import { Hud, pressButton } from './ui/hud';
@@ -85,6 +86,32 @@ const passMark = new HookMark('pass-mark');
 function passToCatch(state: { parcels: readonly ViewParcel[] }, me: ViewPlayer | undefined, can: boolean): ViewParcel | undefined {
   if (!me || !can || me.scene || me.mode !== 'grounded') return undefined;
   return state.parcels.find((q) => q.pass && q.flying && Math.hypot(q.pos.x - me.pos.x, q.pos.z - me.pos.z) < 3.5);
+}
+/** The day's crates and stalls that a barge or a roll breaks, worked out once a day. */
+const crates = ((): ((plan: ViewState['plan']) => ReturnType<typeof breakables>) => {
+  let of: ViewState['plan'] | undefined, list: ReturnType<typeof breakables> = [];
+  return (plan) => { if (plan !== of) { of = plan; list = breakables(plan ? levelFor(plan) : baseLevel); } return list; };
+})();
+/** What to point at for the couriers' own moves (the hook has its own marker): a pass to jump for, a pet to bounce off, a wall to kick, a crate to roll through. */
+function moveMark(state: ViewState, me: ViewPlayer | undefined, k: Perks | null): Mark | undefined {
+  if (!me || !k || me.scene || state.day.phase !== 'playing') return undefined;
+  const pass = passToCatch(state, me, k.pass >= 1);
+  if (pass) return { kind: 'jump', ...pass.pos };
+  // Going up with a double jump left, Jump is still that.
+  const spare = k.canAirJump >= 1 && !me.airJumpUsed;
+  if (k.leapfrog >= 1 && !me.frogWant && (me.vel.y < 0 || !spare)) {
+    const pet = state.pets?.find((q) => q.owner === me.id && q.frog);
+    if (pet) return { kind: 'jump', x: pet.pos.x, y: pet.pos.y + 0.6, z: pet.pos.z };
+  }
+  if (k.stayUp >= 1 && k.canWallKick >= 1 && !spare && (me.wallTime ?? 0) > 0 && (me.mode === 'airborne' || me.mode === 'gliding')) return { kind: 'kick', x: me.pos.x, y: me.pos.y + 1, z: me.pos.z };
+  if (k.rollOn >= 1 && k.bargeTime > 0 && (me.roll ?? 0) >= ROLL.through) {
+    const list = crates(state.plan);
+    for (let d = 1; d <= 8; d++) {
+      const b = smashAhead(list, (id) => state.broken?.includes(id) ?? false, me, true, false, d);
+      if (b) return { kind: 'through', x: b.pos[0], y: b.pos[1] + b.size[1] / 2 + 0.3, z: b.pos[2] };
+    }
+  }
+  return undefined;
 }
 /** M38: the day whose animal hint has been said. */
 let hinted = -1;
@@ -519,6 +546,7 @@ async function boot() {
     else if (e.type === 'drop' || e.type === 'throw') dropBlip();
     else if ((e.type === 'scatter' || e.type === 'smash') && e.playerId === session.localId) buzz('drop');
     else if (e.type === 'catch' || e.type === 'petFetch') pickupBlip();
+    else if (e.type === 'leapfrog') { boing(); if (e.playerId === session.localId) buzz('pickup'); }
     else if (e.type === 'delivered') {
       deliverJingle(e.record.stars, e.record.streak ?? 0);
       // The hand-off (M16): your own deliveries get the stamp; everyone's recipient reacts.
@@ -901,7 +929,7 @@ async function boot() {
     if (touchUi) {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
-      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), hook: Boolean(k?.canHook), hookReady: Boolean(me?.hookAim && !me.scene), jumpReady: Boolean(passToCatch(state, me, (k?.pass ?? 0) >= 1)), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
+      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), hook: Boolean(k?.canHook), hookReady: Boolean(me?.hookAim && !me.scene), jumpReady: ['jump', 'kick'].includes(moveMark(state, me, k)?.kind ?? ''), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
     }
     renderer.setChainGlow(hud.chainFull);
     // M38: once a day, what people have noticed about an animal that is out in this weather.
@@ -918,8 +946,7 @@ async function boot() {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
       hookMark.update(state.day.phase === 'playing' && me && !me.scene ? me.hookAim : undefined, (x, y, z) => renderer.project(x, y, z), input.lastDevice);
-      const pass = state.day.phase === 'playing' ? passToCatch(state, me, (k?.pass ?? 0) >= 1) : undefined;
-      passMark.update(pass ? { kind: 'jump', ...pass.pos } : undefined, (x, y, z) => renderer.project(x, y, z), input.lastDevice);
+      passMark.update(moveMark(state, me, k), (x, y, z) => renderer.project(x, y, z), input.lastDevice);
       trackBlind(state, session.localId, Boolean(k?.blindPost), townNow(baseLevel, state.plan, state.tick / TICK_RATE, state.day.dayLength).posOf);
     }
     music.setSwell(hud.chainFull && state.day.phase === 'playing');

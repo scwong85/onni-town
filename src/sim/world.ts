@@ -15,14 +15,14 @@ import {
 import { routineDefs, townsfolkAt, type NpcPose } from './routines';
 import type { Look } from './content';
 import { isFineLine, payLine, trackLine } from './lines';
-import { CARRY, carryLocks, isDuo, isThrowable, movementMods, tipCareOf, tipDistanceOf, tipWeightOf } from './carry';
+import { CARRY, carryLocks, isDuo, isThrowable, mayLeapfrog, movementMods, tipCareOf, tipDistanceOf, tipWeightOf } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
   carryPoint, driftTemperature, findInteraction, haulsHeavy, heldParcel, isGoatLoad, BROKEN_BELOW, isHot, isSmall, landingDamage, PARCEL, parcelsFromPlan, petTakes, puffsOf, resetParcel, REWARDS, rewardsFor, scoreDelivery,
   temperatureQuality, shortfallReasons, type ParcelState,
 } from './parcels';
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
-import { createPlayer, KEEP, MOVEMENT, SKIP, updatePlayer, type PlayerState } from './players';
+import { createPlayer, KEEP, LEAPFROG, MOVEMENT, ROLL, SKIP, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import { hashSeed, stampDefs } from './stamps';
 import { inFreePool, landPick, resolvePick } from './free';
@@ -149,6 +149,8 @@ export type WorldEvent =
   | { tick: number; type: 'board'; playerId: number; open: boolean }
   | { tick: number; type: 'brace'; playerId: number }
   | { tick: number; type: 'ram'; playerId: number }
+  /** Wilma jumped off a pet's back (`slot`: which of hers). */
+  | { tick: number; type: 'leapfrog'; playerId: number; slot: number }
   | { tick: number; type: 'dispatch'; playerId: number; slot: number; senderId: string }
   /** M23b Ronja's Rush: a parcel stamped Express. */
   | { tick: number; type: 'express'; playerId: number; parcelUid: number }
@@ -199,6 +201,9 @@ export interface PetState {
   heelYaw?: number;
   spd?: number;
   settled?: boolean;
+  /** Leapfrog: running ahead of its jumping courier; `frog`: there, ready to be jumped off. */
+  ahead?: boolean;
+  frog?: boolean;
 }
 
 /** Plain data the renderer and UI read. No engine objects. Events are append-only. */
@@ -703,7 +708,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     }
     const locked = !playing || p.scene !== null || p.ride > 0 || onBreak(s, p);
     const active = s.players.filter((q) => q.active);
-    const mods = movementMods(p, active, s.parcels, p.perks, world.env, level, s.plan?.drafts ? s.tick / TICK_RATE : undefined, now.folk);
+    const mods = movementMods(p, active, s.parcels, p.perks, world.env, level, s.plan?.drafts ? s.tick / TICK_RATE : undefined, now.folk, s.pets);
     // M17b: coffee, and the downpour's wind under a glider.
     if (p.coffeeEnds > s.tick) mods.speedMul *= COFFEE_WALK;
     if (happening(s, 'downpour')) { mods.glideSpeed *= 1.2; mods.glideFall *= 0.8; }
@@ -723,7 +728,9 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // The Ram (M23c Bulldozer): straight ahead, through walkers, breaking what is in the way.
     const ramming = p.ram > 0 && !locked;
     if (ramming) { mods.ramSpeed = p.perks.ram * p.perks.ramFar / RAM.time; mods.push = { x: 0, z: 0 }; mods.solid = []; }
-    if ((charged || ramming) && playing && !locked) smash(world, p, ramming);
+    // Roll on (Bruno): once he rolls he goes through what a barge breaks (Tower has given that up).
+    const rolling = Boolean(mods.roll) && p.perks.bargeTime > 0 && (p.roll ?? 0) >= ROLL.through;
+    if ((charged || ramming || rolling) && playing && !locked) smash(world, p, ramming, rolling);
     // A brace (M23c Tower): he stands stock still for half a second.
     const stock = !locked && braced(s, p) && p.grounded;
     const ahead = { ...raw, moveX: Math.sin(p.facing), moveZ: Math.cos(p.facing) };
@@ -738,6 +745,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (q && at) mods.hookGive = { id: q.recipientId, x: at.x, y: at.y + 1, z: at.z, reach: mods.hook.reach };
     }
     updatePlayer(p, locked ? emptyInput(s.tick) : stock ? { ...raw, moveX: 0, moveZ: 0, buttons: raw.buttons & ~Button.JUMP } : ramming ? ahead : raw, dt, world.bodies[i]!, mods);
+    if (p.did?.includes('leapfrog')) s.events.push({ tick: s.tick, type: 'leapfrog', playerId: p.id, slot: s.pets.find((q) => q.owner === p.id && q.frog)?.slot ?? 0 });
     if (stock) { p.vel.x = 0; p.vel.z = 0; }
     if (ramming) {
       p.ram = Math.max(0, p.ram - dt);
@@ -1506,18 +1514,22 @@ export const SMASH = { secs: 20, warmSecs: 10, warmth: 2, reach: 0.45 } as const
 /** The boxes Bruno can break today (town props plus the day's event ones). */
 export const breakables = (level: Level): Box[] => level.boxes.filter((b) => b.breakable);
 
-/** M22 Bruno at full charge: break the breakable box just ahead of him. */
-function smash(world: World, p: PlayerState, ram = false): void {
-  const s = world.state;
-  const r = CAPSULE_RADIUS + SMASH.reach;
+/** The breakable box just ahead of him (`reach` m on), if it still stands. `wide`: rolling, his shoulders count too. Guests predict with it. */
+export function smashAhead(list: readonly Box[], isBroken: (id: string) => boolean, p: { pos: Vec3; facing: number }, wide = false, fences = false, reach: number = SMASH.reach): Box | undefined {
+  const r = CAPSULE_RADIUS + reach, w = wide ? CAPSULE_RADIUS : 0;
   const ax = p.pos.x + Math.sin(p.facing) * r, az = p.pos.z + Math.cos(p.facing) * r, feet = p.pos.y - CAPSULE_CENTER_Y;
-  for (const b of breakables(world.level)) {
+  return list.find((b) => !isBroken(b.breakable!) && (fences || !ramOnly(b.breakable!))
+    && Math.abs(ax - b.pos[0]) <= b.size[0] / 2 + w && Math.abs(az - b.pos[2]) <= b.size[2] / 2 + w
+    && feet <= b.pos[1] + b.size[1] / 2 - 0.2 && p.pos.y + CAPSULE_CENTER_Y >= b.pos[1] - b.size[1] / 2);
+}
+
+/** M22 Bruno at full charge, or rolling: break the breakable box just ahead of him. */
+function smash(world: World, p: PlayerState, ram: boolean, rolling: boolean): void {
+  const s = world.state;
+  // Fences and hedges: only Juggernaut's Ram (M23c).
+  const b = smashAhead(breakables(world.level), (id) => s.broken[id] !== undefined, p, rolling, ram && p.perks.juggernaut > 0);
+  if (b) {
     const id = b.breakable!;
-    if (s.broken[id] !== undefined) continue;
-    // Fences and hedges: only Juggernaut's Ram (M23c).
-    if (ramOnly(id) && !(ram && p.perks.juggernaut)) continue;
-    if (Math.abs(ax - b.pos[0]) > b.size[0] / 2 || Math.abs(az - b.pos[2]) > b.size[2] / 2) continue;
-    if (feet > b.pos[1] + b.size[1] / 2 - 0.2 || p.pos.y + CAPSULE_CENTER_Y < b.pos[1] - b.size[1] / 2) continue;
     s.broken[id] = p.perks.clearTheWay ? -1 : s.tick + SMASH.secs * TICK_RATE;
     world.physics.setBroken(id, true);
     p.smashedAt = s.tick;
@@ -1525,9 +1537,8 @@ function smash(world: World, p: PlayerState, ram = false): void {
     // Road Works (M23c): what a Ram breaks leaves a speed strip behind.
     if (ram && p.perks.roadWorks) (s.strips = (s.strips ?? []).filter((q) => s.tick < q.until)).push({ x: b.pos[0], y: b.pos[1] - b.size[1] / 2, z: b.pos[2], until: s.tick + RAM.strip * TICK_RATE });
     // Bulldozer's cost: every hit at full charge knocks the top parcel loose.
-    const top = p.perks.bargeKnock ? topOfStack(s, p.id) : undefined;
+    const top = p.perks.bargeKnock && (ram || p.charge >= 1) ? topOfStack(s, p.id) : undefined;
     if (top) slideOff(s, p, top);
-    return;
   }
 }
 
@@ -2063,6 +2074,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   const owner = s.players[pet.owner];
   if (!owner || !owner.active) return;
   const def = getPetDef(pet.kind);
+  if ((pet.errand ?? -1) !== -1 || pet.fetching >= 0) { delete pet.ahead; delete pet.frog; }
   const carrying = keptByPet(s, pet);
   const cap = carryOf(pet.kind, owner.perks.petCarry, owner.perks.heavyHerd > 0);
   // Kennel Club (M23c Dispatcher): errands go quicker while 2 or more pets are out.
@@ -2174,6 +2186,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     }
     return;
   }
+  if (runAhead(world, pet, owner, dt)) return;
   dropRoute(pet);
   // M27: the pet feels its courier's turns a moment late (the spot behind them swings round, not jumps).
   const yaw = owner.facing;
@@ -2236,6 +2249,44 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     return;
   }
   if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
+}
+
+/** Leapfrog: how fast a pet runs ahead (m/s), the steps it takes on the way (m), how near the spot it is ready, and the slowest jump it runs for (m/s). */
+export const AHEAD = { run: 16, step: 1, ready: 1, speed: 3 } as const;
+/** Where a pet standing at height `y` can meet its courier's back on the way down, if they are jumping on (Leapfrog); null if not, or if no pet can stand there. */
+function meetAt(world: World, p: PlayerState, y: number): { x: number; z: number; t: number } | null {
+  if (p.grounded || !p.jumped || p.mode === 'mantling' || p.mode === 'hooking' || p.scene || Math.hypot(p.vel.x, p.vel.z) < AHEAD.speed) return null;
+  let at: { x: number; z: number; t: number } | null = null;
+  // The ground under the spot may lie higher or lower than under the pet: once more from there.
+  for (let i = 0, floor = y; i < 2; i++) {
+    const h = p.pos.y - CAPSULE_CENTER_Y - floor - LEAPFROG.high / 2, g = MOVEMENT.gravity, d = p.vel.y * p.vel.y + 2 * g * h;
+    if (d < 0) return null;
+    const t = Math.max(0, p.mode === 'gliding' && p.vel.y < 0 ? h / -p.vel.y : (p.vel.y + Math.sqrt(d)) / g);
+    at = { x: p.pos.x + p.vel.x * t, z: p.pos.z + p.vel.z * t, t };
+    if (t > 1.6 || petBlocked(world.level, at.x, at.z, y, AHEAD.step, world.state.broken)) return null;
+    floor = petGroundY(world.level, at.x, at.z, y, AHEAD.step);
+  }
+  return at;
+}
+/** Leapfrog (Wilma): when she jumps on the run, the pet at heel that bounces highest of those that can make it runs to where she comes down. */
+function runAhead(world: World, pet: PetState, owner: PlayerState, dt: number): boolean {
+  const s = world.state;
+  const spotFor = (q: PetState) => {
+    const at = meetAt(world, owner, q.pos.y);
+    return at && Math.hypot(at.x - q.pos.x, at.z - q.pos.z) <= AHEAD.run * at.t + AHEAD.ready ? at : null;
+  };
+  const at = mayLeapfrog(s.parcels, owner.id, owner.perks) ? spotFor(pet) : null;
+  const rank = (q: PetState) => getPetDef(q.kind).bounce + (q.ahead ? 100 : 0) - q.slot / 100;
+  if (!at || heelPets(s.pets, owner.id).some((q) => q !== pet && rank(q) > rank(pet) && spotFor(q))) { delete pet.ahead; delete pet.frog; return false; }
+  dropRoute(pet);
+  const x = at.x - pet.pos.x, z = at.z - pet.pos.z, d = Math.hypot(x, z), speed = Math.min(AHEAD.run, d / dt);
+  pet.ahead = true; pet.settled = false; pet.spd = 0;
+  pet.vel = d > 1e-3 ? { x: (x / d) * speed, y: 0, z: (z / d) * speed } : { x: 0, y: 0, z: 0 };
+  pet.pos = stepPet(world.level, pet, dt, AHEAD.step, s.broken, false);
+  if (d > 0.2) pet.facing = Math.atan2(x, z);
+  pet.heelYaw = owner.facing;
+  if (Math.hypot(at.x - pet.pos.x, at.z - pet.pos.z) <= AHEAD.ready) pet.frog = true; else delete pet.frog;
+  return true;
 }
 
 /** What a courier's pets and satchel can still take, from what the renderer and UI see (same rules as the sim). */

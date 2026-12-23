@@ -1568,11 +1568,16 @@
     {
       "id": "wilma_signature",
       "name": "The Pack",
-      "blurb": "Four pets come along. X / LB sends a pet off to deliver what it carries; it runs back afterwards. Fetch!: throw a parcel to a pet and it sets off with it. Pets at heel do a job: the corgi lends reach, the goat keeps parcels warm, the pelican stretches your chain, the cat stretches due times, the seal carries heavy for you; the lead pet does it twice as well. No heavy parcels in your own hands; walk 10% slower.",
+      "blurb": "Four pets come along. X / LB sends a pet off to deliver what it carries; it runs back afterwards. Fetch!: throw a parcel to a pet and it sets off with it. Pets at heel do a job: the corgi lends reach, the goat keeps parcels warm, the pelican stretches your chain, the cat stretches due times, the seal carries heavy for you; the lead pet does it twice as well. Leapfrog: jump at a run and a pet runs ahead; press Jump again as you come down to bounce off its back. No heavy parcels in your own hands; walk 10% slower.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
       "effects": [
+        {
+          "stat": "leapfrog",
+          "op": "flag",
+          "value": 1
+        },
         {
           "stat": "petJobs",
           "op": "flag",
@@ -1613,11 +1618,16 @@
     {
       "id": "bruno_signature",
       "name": "Tower Carry",
-      "blurb": "Stack 2 more parcels on the one in your hands. Pull two-person parcels alone; heavy ones don't slow you. Heave: throw any parcel up to 3 m, heavy ones too, over fences and canals, and it lands unharmed. Barge: walk straight for 1.5 s and crowds part before you. No glide; a dropped stack scatters.",
+      "blurb": "Stack 2 more parcels on the one in your hands. Pull two-person parcels alone; heavy ones don't slow you. Heave: throw any parcel up to 3 m, heavy ones too, over fences and canals, and it lands unharmed. Barge: walk straight for 1.5 s and crowds part before you. Roll on: keep running and you roll, faster and faster and through crates, but wide in the turns; the more you carry, the longer it lasts. No glide; a dropped stack scatters.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
       "effects": [
+        {
+          "stat": "rollOn",
+          "op": "flag",
+          "value": 1
+        },
         {
           "stat": "heave",
           "op": "flag",
@@ -1678,11 +1688,16 @@
     {
       "id": "siri_signature",
       "name": "Drop-off",
-      "blurb": "Let go of a parcel in the air above its recipient and it is delivered (tips 50% more, +3 Warmth); so is one thrown down from the air to land at their feet. A drop-off in the air gives back the dash and the double jump. Glide, double jump, wall kick and gale dash from the start. One parcel at a time.",
+      "blurb": "Let go of a parcel in the air above its recipient and it is delivered (tips 50% more, +3 Warmth); so is one thrown down from the air to land at their feet. A drop-off in the air gives back the dash and the double jump. Glide, double jump, wall kick and gale dash from the start. Stay up: every roof, wall or hook you touch without landing in the street makes you faster, three times. One parcel at a time.",
       "rarity": "common",
       "tags": [],
       "scope": "personal",
       "effects": [
+        {
+          "stat": "stayUp",
+          "op": "flag",
+          "value": 1
+        },
         {
           "stat": "dropThrow",
           "op": "flag",

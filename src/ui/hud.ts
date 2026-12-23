@@ -1,6 +1,7 @@
 import { isFineLine } from '../sim/lines';
 import { TICK_DT } from '../sim/constants';
 import { chainReady, lostAt, taskDef } from '../sim/tasks';
+import { ROLL, STAY } from '../sim/players';
 import { chainLink } from '../sim/world';
 import { stampWords } from './words';
 import { gapNote, ownedNote, stackTag } from './stacking';
@@ -531,6 +532,10 @@ export class Hud {
       ? `<div class="chain${this.chainFull ? ' full' : ''}"><b class="mult">×${chainMultiplier(streak).toFixed(1)}</b> <span class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, left / span)) * 100)}%"></i></span>${wind ? ' <span class="muted">second wind!</span>' : this.chainFull ? ' <span class="muted">max!</span>' : ` <span class="muted">next ×${chainMultiplier(streak + 1).toFixed(1)}</span>`}</div>` : '';
     // M22 Bruno: the barge charge filling, and a warning while a tall stack sways.
     const bargeHtml = playing && p && (p.charge ?? 0) > 0.05 ? `<div class="chain barge${(p.charge ?? 0) >= 1 ? ' full' : ''}"><b class="mult">${(p.charge ?? 0) >= 1 ? 'Barge!' : 'Charge'}</b> <span class="bar"><i style="width:${Math.round(Math.min(1, p.charge ?? 0) * 100)}%"></i></span></div>` : '';
+    // The couriers' own moves: Bruno's roll building (in place of the barge, which it does the work of; a Ram still needs the charge), Siri's touches.
+    const roll = playing && p ? p.roll ?? 0 : 0, up = playing && p ? p.up ?? 0 : 0;
+    const rollHtml = roll > 0.05 ? `<div class="chain barge${roll >= ROLL.through ? ' full' : ''}"><b class="mult">Roll on</b> <span class="bar"><i style="width:${Math.round(roll * 100)}%"></i></span></div>` : '';
+    const upHtml = up > 0 ? `<div class="chain barge${up >= STAY.most ? ' full' : ''}"><b class="mult">Stay up ×${up}</b> <span class="bar"><i style="width:${Math.round((up / STAY.most) * 100)}%"></i></span></div>` : '';
     // M22 Siri (Sprinter): momentum filling; past full with Second Gear.
     const stride = playing && p ? p.stride ?? 0 : 0;
     const strideHtml = stride > 0.05 ? `<div class="chain barge${stride >= 1 ? ' full' : ''}"><b class="mult">${stride > 1.05 ? 'Second gear!' : stride >= 1 ? 'Sprint!' : 'Momentum'}</b> <span class="bar"><i style="width:${Math.round(Math.min(1, stride) * 100)}%"></i></span></div>` : '';
@@ -550,13 +555,13 @@ export class Hud {
     const shownCoins = this.rolled(nowMs);
     // M29: the purse wakes up (stays bright while moving) when the coins change or a meter in it is running.
     if (total !== this.lastTotal) { this.lastTotal = total; this.purseAwake = nowMs + 3000; }
-    this.purse.classList.toggle('awake', alive || Boolean(bargeHtml || strideHtml || swayHtml || runHtml) || nowMs < this.purseAwake);
+    this.purse.classList.toggle('awake', alive || Boolean(bargeHtml || rollHtml || upHtml || strideHtml || swayHtml || runHtml) || nowMs < this.purseAwake);
     if (shownCoins !== this.lastShown) {
       if (this.rollReady && shownCoins > this.lastShown && nowMs - this.lastTick > 45) { coinTick(shownCoins); this.lastTick = nowMs; }
       this.lastShown = shownCoins;
     }
     this.rollReady = true;
-    this.set(this.purse, 'purse', `<div class="coins">${COIN} <b>${shownCoins}</b> <span class="muted">today +${today}</span></div>${chain}${runHtml}${bargeHtml}${strideHtml}${swayHtml}`);
+    this.set(this.purse, 'purse', `<div class="coins">${COIN} <b>${shownCoins}</b> <span class="muted">today +${today}</span></div>${chain}${runHtml}${rollHtml && p && !perksOf(state.shared, p).ram ? '' : bargeHtml}${rollHtml}${upHtml}${strideHtml}${swayHtml}`);
     this.purse.style.display = state.plan?.drafts ? 'block' : 'none';
     // Due times: a mark on the sun's arc for each parcel you carry that is wanted by a certain time.
     const dueMarks = state.parcels.filter((q) => !q.delivered && (q.holder === localId || q.holder2 === localId || (q.pet && localId === 0)))
@@ -657,6 +662,10 @@ export class Hud {
     // M37: the Hook explains itself the first day you have it.
     if (playing && p && perksOf(state.shared, p).vault >= 1) this.onTip?.('vault');
     if (playing && p && perksOf(state.shared, p).pass >= 1 && state.parcels.some((q) => q.holder === localId && !q.delivered)) this.onTip?.('pass', { throw: device === 'touch' ? 'Throw' : bindingLabel('throw') || 'Throw', jump: device === 'touch' ? 'Jump' : bindingLabel('jump') || 'Jump' });
+    const jumpKey = device === 'touch' ? 'Jump' : bindingLabel('jump') || 'Jump';
+    if (playing && p && perksOf(state.shared, p).leapfrog >= 1 && (state.pets ?? []).some((q) => q.owner === localId)) this.onTip?.('leapfrog', { jump: jumpKey });
+    if (playing && p && perksOf(state.shared, p).rollOn >= 1) this.onTip?.('roll');
+    if (playing && p && perksOf(state.shared, p).stayUp >= 1) this.onTip?.('stayUp', { jump: jumpKey });
     if (playing && p?.line && isFineLine(p)) this.onTip?.('line');
     if (playing && p && perksOf(state.shared, p).canHook >= 1) this.onTip?.('hook', { hook: device === 'touch' ? 'Hook' : bindingLabel('hook') || 'Hook' });
     // M22 play-test: a style turning on (or its capstone) says so once, with its cost.

@@ -9,7 +9,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 37; // A pass in the air, for the Jump! marker
+export const PROTOCOL_VERSION = 38; // Leapfrog, Roll on and Stay up
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -49,7 +49,7 @@ export type ReliableMsg =
   | { t: 'reject'; reason: 'full' | 'version' }
   | { t: 'roster'; roster: RosterEntry[] }
   /** A day starts (also every following day in the same session; `day` counts them). */
-  | { t: 'start'; plan: DayPlan; dayLength: number; day: number }
+  | { t: 'start'; plan: DayPlan; dayLength: number; day: number; /** Everyone's Stamps at dawn (signatures too), by player. */ stamps?: Record<number, string[]> }
   | { t: 'event'; e: WorldEvent }
   | { t: 'profile'; profile: Profile };
 
@@ -129,6 +129,10 @@ export interface SnapPlayer {
   jumped?: boolean;
   passUsed?: boolean;
   downhill?: boolean;
+  /** Moves slice 2, one byte while any is in use: Bruno's roll (to 1/31), Siri's touches (0..3), Wilma's press for the pet below. */
+  roll?: number;
+  up?: number;
+  frogWant?: boolean;
   /** M23a Siri: seconds left of the pull-out burst and of a power slide, and until the next slide (to 1/100 s). */
   burst?: number;
   slide?: number;
@@ -168,7 +172,7 @@ export interface SnapParcel {
 const WILD_BYTES = 11;
 
 /** M23c: `out` while on an errand or a pickup; `to`: the townsperson it is going to (a sender, then the recipient). */
-export interface SnapPet { owner: number; slot: number; pos: Vec3; facing: number; moving: boolean; out?: boolean; to?: string }
+export interface SnapPet { owner: number; slot: number; pos: Vec3; facing: number; moving: boolean; out?: boolean; to?: string; /** Leapfrog: waiting ahead to be jumped off. */ frog?: boolean }
 
 export interface Snapshot {
   tick: number;
@@ -201,7 +205,8 @@ const PLAYER_BYTES = 39;
 /** What a courier in a scene (a hand-over, a talk) carries besides. */
 const SCENE_BYTES = 8;
 /** A courier's line (both masks), while there is one; and the speed of a vault in progress. */
-const LINE_BYTES = 4, VAULT_BYTES = 1;
+const LINE_BYTES = 4, VAULT_BYTES = 1, MOVE_BYTES = 1;
+const moving = (p: { roll?: number; up?: number; frogWant?: boolean }) => (p.roll ?? 0) > 0 || (p.up ?? 0) > 0 || Boolean(p.frogWant);
 const lined = (p: { line?: number; lineUsed?: number }) => Boolean(p.line || p.lineUsed);
 const vaulting = (p: { vault?: number }) => (p.vault ?? 0) > 0;
 /** M37: a player on the line carries where to (flagged in the verbs byte). */
@@ -221,7 +226,7 @@ const PET_BYTES = 11;
 export function encodeSnapshot(s: Snapshot): ArrayBuffer {
   const broken = (s.broken ?? []).filter((i) => i >= 0 && i < 255).slice(0, 255);
   const strips = (s.strips ?? []).slice(0, 255);
-  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.players.filter((p) => p.scene).length * SCENE_BYTES + s.players.filter(lined).length * LINE_BYTES + s.players.filter(vaulting).length * VAULT_BYTES + s.players.filter(climbing).length * MANTLE_BYTES + s.players.filter(hooking).length * HOOK_BYTES + s.parcels.length * PARCEL_BYTES + s.pets.length * PET_BYTES + 1 + broken.length + 1 + strips.length * 6 + 1 + (s.wild?.length ?? 0) * WILD_BYTES + 1 + (s.task ? 4 + s.task.helpers.length * 6 : 0));
+  const buf = new ArrayBuffer(SNAP_HEADER + s.players.length * PLAYER_BYTES + s.players.filter((p) => p.scene).length * SCENE_BYTES + s.players.filter(lined).length * LINE_BYTES + s.players.filter(vaulting).length * VAULT_BYTES + s.players.filter(moving).length * MOVE_BYTES + s.players.filter(climbing).length * MANTLE_BYTES + s.players.filter(hooking).length * HOOK_BYTES + s.parcels.length * PARCEL_BYTES + s.pets.length * PET_BYTES + 1 + broken.length + 1 + strips.length * 6 + 1 + (s.wild?.length ?? 0) * WILD_BYTES + 1 + (s.task ? 4 + s.task.helpers.length * 6 : 0));
   const v = new DataView(buf);
   let o = 0;
   v.setUint8(o++, MSG_SNAPSHOT);
@@ -257,7 +262,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, p.stride ?? 0)) * 100));
     v.setUint8(o++, (p.leap ? 1 : 0) | (p.diving ? 2 : 0) | ((Math.min(3, p.dashCount ?? 0) & 3) << 2) | (p.aiming ? 16 : 0) | ((Math.min(7, p.streak ?? 0) & 7) << 5));
     for (const t of [p.burst, p.slide, p.slideCd]) v.setUint8(o++, Math.round(Math.max(0, Math.min(2.55, t ?? 0)) * 100));
-    v.setUint8(o++, ((p.formation ?? 0) & 3) | (p.braced ? 4 : 0) | (p.ramming ? 8 : 0) | (climbing(p) ? 16 : 0) | (hooking(p) ? 32 : 0) | (p.hookHeldPrev ? 64 : 0));
+    v.setUint8(o++, ((p.formation ?? 0) & 3) | (p.braced ? 4 : 0) | (p.ramming ? 8 : 0) | (climbing(p) ? 16 : 0) | (hooking(p) ? 32 : 0) | (p.hookHeldPrev ? 64 : 0) | (moving(p) ? 128 : 0));
     // A pull that has just ended is never sent as 0 while it cools.
     const ht = p.hookT ?? 0;
     v.setInt8(o++, ht === 0 ? 0 : Math.max(-127, Math.min(127, ht > 0 ? Math.max(1, Math.round(ht * 100)) : Math.min(-1, Math.round(ht * 100)))));
@@ -266,6 +271,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     v.setUint8(o++, Math.round(Math.max(0, Math.min(0.51, p.sinceLand ?? 1)) * 500));
     if (lined(p)) for (const n of [p.line ?? 0, p.lineUsed ?? 0]) { v.setUint16(o, n); o += 2; }
     if (vaulting(p)) v.setUint8(o++, Math.max(1, Math.round(Math.min(12.75, p.vault!) * 20)));
+    if (moving(p)) v.setUint8(o++, Math.ceil(Math.min(1, p.roll ?? 0) * 31) | ((Math.min(3, p.up ?? 0) & 3) << 5) | (p.frogWant ? 128 : 0));
     if (hooking(p)) for (const n of [p.hookTo!.x, p.hookTo!.y, p.hookTo!.z]) { v.setInt16(o, q16(n)); o += 2; }
     if (climbing(p)) {
       for (const t of [p.mantle, p.mantleLen]) v.setUint8(o++, Math.max(1, Math.round(Math.max(0, Math.min(2.55, t ?? 0)) * 100)));
@@ -289,7 +295,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     for (const n of [pet.pos.x, pet.pos.y, pet.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
     const f = ((pet.facing + Math.PI) / (2 * Math.PI)) % 1;
     v.setUint16(o, Math.round((f < 0 ? f + 1 : f) * 65535)); o += 2;
-    v.setUint8(o++, (pet.moving ? 1 : 0) | (pet.out ? 2 : 0));
+    v.setUint8(o++, (pet.moving ? 1 : 0) | (pet.out ? 2 : 0) | (pet.frog ? 4 : 0));
     v.setUint8(o++, pet.to ? npcIndex(pet.to) + 1 : 0);
   }
   v.setUint8(o++, broken.length);
@@ -355,6 +361,7 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     let moved = 0, lineUsed = 0;
     if (f3 & 64) { moved = v.getUint16(o); lineUsed = v.getUint16(o + 2); o += 4; }
     const vault = f3 & 128 ? v.getUint8(o++) / 20 : 0;
+    const own = verbs & 128 ? v.getUint8(o++) : 0;
     let mantle = 0, mantleLen = 0;
     const mt: number[] = [];
     if (verbs & 16) {
@@ -367,7 +374,7 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
       id, ack, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, vel: { x: n[3]!, y: n[4]!, z: n[5]! }, facing,
       airJumpUsed: (f2 & 1) !== 0, dashUsed: (f2 & 2) !== 0, dashHeldPrev: (f2 & 8) !== 0, dashTime, wallTime,
       wallNx: Math.sin(wa), wallNz: Math.cos(wa),
-      line: moved, lineUsed, lines: f3 & 3, hop: (f3 & 4) !== 0, jumped: (f3 & 8) !== 0, passUsed: (f3 & 16) !== 0, downhill: (f3 & 32) !== 0, vault, sinceLand,
+      line: moved, lineUsed, lines: f3 & 3, hop: (f3 & 4) !== 0, jumped: (f3 & 8) !== 0, passUsed: (f3 & 16) !== 0, downhill: (f3 & 32) !== 0, vault, sinceLand, ...(own ? { roll: (own & 31) / 31, up: (own >> 5) & 3, frogWant: (own & 128) !== 0 } : {}),
       hookT, hookLast, hookHeldPrev: (verbs & 64) !== 0, ...(ht.length ? { hookTo: { x: ht[0]!, y: ht[1]!, z: ht[2]! } } : {}),
       mode: mantle > 0 ? 'mantling' : ht.length ? 'hooking' : f2 & 4 ? 'dashing' : MODES[flags & 3] ?? 'grounded', grounded: (flags & 4) !== 0, jumpHeldPrev: (flags & 8) !== 0,
       coyote, jumpBuffer, boosting: (flags & 32) !== 0, throwCharge, ride: f2 & 16 ? 1 : 0, sway, charge, lead: f2 >> 5, stride, leap: (moves & 1) !== 0, diving: (moves & 2) !== 0, dashCount: (moves >> 2) & 3, aiming: (moves & 16) !== 0, streak: moves >> 5, zone: (flags & 64) !== 0, board: (flags & 128) !== 0, burst, slide, slideCd, formation, braced, ramming,
@@ -398,7 +405,7 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
     const facing = (v.getUint16(o) / 65535) * 2 * Math.PI - Math.PI; o += 2;
     const pf = v.getUint8(o++), to = v.getUint8(o++);
-    pets.push({ owner, slot, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, facing, moving: (pf & 1) !== 0, ...(pf & 2 ? { out: true } : {}), ...(to ? { to: npcDefs[to - 1]?.id } : {}) });
+    pets.push({ owner, slot, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, facing, moving: (pf & 1) !== 0, ...(pf & 2 ? { out: true } : {}), ...(pf & 4 ? { frog: true } : {}), ...(to ? { to: npcDefs[to - 1]?.id } : {}) });
   }
   const broken: number[] = [];
   const nb = o < buf.byteLength ? v.getUint8(o++) : 0;

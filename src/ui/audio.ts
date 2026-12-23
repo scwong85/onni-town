@@ -42,6 +42,8 @@ export const chime = (): void => [523.25, 659.25, 783.99, 1046.5].forEach((f, i)
 export const findChime = (): void => [1318.5, 1760, 1568].forEach((f, i) => tone(f, i * 0.1, 0.7, 0.05));
 /** M37 Mail Hook: the line zipping out (two quick rising ticks). */
 export const hookZip = (): void => [392, 784].forEach((f, i) => tone(f, i * 0.05, 0.12, 0.07, 'triangle'));
+/** Wilma off a pet's back. */
+export const boing = (): void => [262, 392, 587].forEach((f, i) => tone(f, i * 0.045, 0.14, 0.08, 'triangle'));
 export const pickupBlip = (): void => { tone(660, 0, 0.12); tone(880, 0.08, 0.14); };
 export const dropBlip = (): void => tone(330, 0, 0.14, 0.1, 'triangle');
 /** The hand-off jingle: one note per star, a whole tone higher for each link of the chain (M16). */

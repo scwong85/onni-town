@@ -9,6 +9,7 @@ export const MOVES = [
   { id: 'vault', name: 'Vault' }, { id: 'skip', name: 'Skip' }, { id: 'pass', name: 'Pass' }, { id: 'hook', name: 'Hook' },
   { id: 'climb', name: 'Climb' }, { id: 'glide', name: 'Glide' }, { id: 'dash', name: 'Dash' }, { id: 'double', name: 'Double jump' },
   { id: 'kick', name: 'Wall kick' }, { id: 'sled', name: 'Sled' }, { id: 'spring', name: 'Spring' }, { id: 'dive', name: 'Dive' },
+  { id: 'leapfrog', name: 'Leapfrog' }, { id: 'roll', name: 'Roll on' }, { id: 'stayUp', name: 'Stay up' }, // sent as 16 bits: room for one more
 ] as const;
 export type MoveId = (typeof MOVES)[number]['id'];
 const BIT = Object.fromEntries(MOVES.map((m, i) => [m.id, 1 << i])) as Record<MoveId, number>;
