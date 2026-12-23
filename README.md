@@ -16,15 +16,15 @@ Deploys to GitHub Pages from `main` via `.github/workflows/deploy.yml` (repo Set
 
 ## Controls
 
-WASD / left stick move · Space / A jump, hold in the air to glide (rank 2+), jump again in the air or against a wall to double-jump / wall-kick (rank 4+) · Shift / LT kick-sled (rank 3+) · C / RB gale dash (rank 5) · E (or F) / X interact (pick up, deliver, advance dialogue) · Q (or G) / B drop · hold Mouse / RT throw · 1 2 3 / d-pad pick a Stamp · mouse / right stick / , . camera · Tab quests · R follow a parcel · V free camera (click the game, then move the mouse to look, Esc frees the mouse; right-drag and the right stick also look) · Esc settings (controls, camera, see-through, music volume, art style). Every key and button can be rebound in Settings → Controls.
+WASD / left stick move · Space / A jump, hold in the air to glide, jump again to double-jump or wall-kick (with the skills) · Shift / LT kick-sled · C / RB gale dash · V or right mouse / Y Mail Hook · E (or F) / X interact (pick up, deliver, advance dialogue) · Q (or G) / B drop · hold left mouse / RT throw · X / LB send a pet · 1 2 3 / d-pad pick a Stamp · mouse / right stick / , . camera · Tab quests · M map · R follow a parcel · T see-through walls · middle mouse (or Z) / R3 ping · Esc settings. Every key and button can be rebound in Settings → Controls.
 
-URL options: `?seed=<n>` day seed, `?day=<seconds>` day length (default 300 = 5 minutes, the length of a round day and of a free-play day), `?weather=clear|fog|snow|gale` and `?event=market|gulls|bridge|lanterns` force today's forecast, `?style=diorama|storybook|cel` (default: Lantern Diorama), `?mode=endless` plays the older *free play* day instead of a round (no title button for it, see below).
+URL options: `?seed=<n>` day seed, `?day=<seconds>` day length (default 300 = 5 minutes, the length of a round day and of a free-play day), `?weather=clear|fog|snow|gale` and `?event=market|gulls|bridge|lanterns` force today's forecast, `?style=diorama|storybook|cel` (default: Lantern Diorama), `?mode=endless` plays *free play* instead of a round (the title's *Free play* button), and `&challenge=meri|olli|mei` a district challenge.
 
 On phones and tablets (or with `?touch=1`): left thumb stick to move, buttons on the right, swipe the right side to turn the camera, tap Stamp cards to pick them. Play in landscape.
 
 ## Online play (M3) and Free play
 
-Rounds are solo today: the title has no Host or Join button. Online play and Free play are still in the game and reachable by URL, but they are the free-play day: rank-based moves, plus a persistent Stamp book you grow by picking Stamps, couriers you hire at the evening, and Festival days (see `docs/HELP.md`, *Free play*). Open the game with `?mode=endless`, click **Invite friends** on the morning screen to copy a share link (`?room=CODE`); friends who open it join the lobby and the host starts the day. Up to 4 players; solo is the same host code with no guests. How to bring both modes up to the round game is in `docs/plans/F1-free-play-and-co-op.md` (waiting for review).
+Rounds are solo today: the title has no Host or Join button. Free play is on the title screen and online play is reached by URL; both are the free-play day: rank-based moves, plus a persistent Stamp book you grow by picking Stamps, couriers you hire at the evening, and Festival days (see `docs/HELP.md`, *Free play*). Open the game with `?mode=endless`, click **Invite friends** on the morning screen to copy a share link (`?room=CODE`); friends who open it join the lobby and the host starts the day. Up to 4 players; solo is the same host code with no guests. How to bring both modes up to the round game is in `docs/plans/F1-free-play-and-co-op.md` (waiting for review).
 
 - `VITE_TURN_ENDPOINT` (optional): URL of the TURN-credentials Worker (`worker/turn-credentials.js`). Without it, only STUN is used and some networks will not connect.
 - E2E/dev only (`VITE_E2E=1`): `?net=bc` (BroadcastChannel transport), `lat=` / `jit=` simulated one-way latency and jitter in ms, `host=1`, `name=`.
@@ -36,17 +36,19 @@ Rounds are solo today: the title has no Host or Join button. Online play and Fre
 - **Boost:** stand still holding Interact; a friend who jumps next to you goes much higher.
 - Debug: `?parcels=cake,soup,sofa` chooses the day's parcels.
 
-## The game today (after R3 and the Chinatown pass)
+## The game today (after M39)
 
-A *round* is five days ending in a Festival. You pick a courier (Ronja, Kai, Wilma, Bruno or Siri; each has two subclasses), build a **book of Stamps** (215 of them, 36 combos, role badges Engine / Scaler / Multiplier / Safety / Utility), and meet each day's star goal; the Festival's star target on day 5 decides the round. Details for everything below are in `docs/HELP.md`.
+A *round* is five days ending in a Festival. You pick a courier (Ronja, Kai, Wilma, Bruno or Siri; each has two subclasses), build a **book of Stamps** (227 of them, 36 combos, ten of them *Bargains* that change a rule for a price, role badges Engine / Scaler / Multiplier / Safety / Utility), and meet each day's star goal; the Festival's star target on day 5 decides the round. Details for everything below are in `docs/HELP.md`.
 
-- **Days**: weather (clear, fog, snow, gale), a town event, day cards with courier **turf** (favoured and tough days), happenings (gulls, heat wave, cold snap and others), 8–18 parcels and a mail stream until sunset. Tips pay for distance and weight.
+- **Days**: day three of a round is a climb, a storm or a hand-over, and free play has three district challenges. Also weather (clear, fog, snow, gale), a town event, day cards with courier **turf** (favoured and tough days), happenings (gulls, heat wave, cold snap and others), 8–18 parcels and a mail stream until sunset. Tips pay for distance and weight.
+- **Moves**: the Mail Hook pulls you to roofs and lamps, or a parcel to you.
+- **Animals** (free play): seven to meet, name and bring along, with a field book.
 - **Parcels**: fragile, heavy, hot, cold, urgent, secret, alive and two-person traits; you carry, throw, catch, sled and glide them.
 - **Progress**: ranks 1–5 open movement and districts; **Ascension A1–A15 per courier** (A6 weather shifts, A11 bumpy cobbles, A12 runaway parcels and A14 grumpy mail are behaviour rules); courier legendaries at A6 and A15; masteries, seals, badges, commissions, town trophies and courier story letters; the Album records it all.
 - **World**: harbour town, Old Town (one Grand Bridge over the canal), Hill, Lighthouse Cliffs, Island, the village of **Fog Point**, the islets of **the Skerries** (by ferry from the Island's south shore, with the boathouse store) and **Chinatown** (the old Fell Valley, re-themed: red and orange halls, a paifang gate, a lantern shop, a cable lift). All three outer places are streamed regions with their own music. Bus, ferry and lift trips are instant and cost 10 s of the day. Festivals: Market, Lantern, Lighthouse Night, Midwinter Ice Fair.
 - **Shop and book**: evening shop with a "fills a gap" highlight for missing roles, a stack cue on every card, event pick screens (trade, sell, upgrade, workbench) with full Stamp cards.
 - **Onboarding**: a small *Quick start* controls card on first launch, then one-time tips that point at the live HUD (plus a full *How to play* guide on request); the *Deliver to* card and the day clock sit top centre on desktop and phone.
-- **Tech**: save version 18 (`save/migrate.ts` upgrades older saves), network protocol 27, co-op over WebRTC (host runs the sim, guests send inputs; endless day only for now), mobile landscape PWA, rebindable controls, Quit to title from Settings during a round.
+- **Tech**: save version 27 (`save/migrate.ts` upgrades older saves), network protocol 35, co-op over WebRTC (host runs the sim, guests send inputs; endless day only for now), mobile landscape PWA, rebindable controls, Quit to title from Settings during a round.
 - **Next**: Free play and Co-op catch-up (`docs/plans/F1-free-play-and-co-op.md`, questions waiting for the owner); later ideas in `docs/plans/roadmap-enrichment.md`.
 
 ## Balance and tests

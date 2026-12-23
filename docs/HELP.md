@@ -68,6 +68,10 @@ The pillars:
 
 **Climbing (M31)**: everyone climbs. Walk into a ledge 0.35–1.3 m high (a low wall, a crate, a quay edge) and keep pushing for a moment: the courier pulls up onto it in about half a second. Jump at a wall a little too high and you catch the edge in the air instead (up to about 2.2 m above the ground; the cliffs still need a double jump). Fragile mail does not stop a climb, and it never cracks on one. A stack climbs slower (0.7 s) and wobbles as it goes. Two-person parcels and the hand cart cannot climb. A climb gives back the air jump and the dash.
 
+**Mail Hook (M37)**: press V, right click or Y (the Hook button on a phone). The line goes the way you face: a brass ring on a roof eave, lamp or tower pulls you there, and a loose parcel comes to your hands. A ring lights up on the hook you would catch, and jump lets go early. Heavy parcels and the hand cart keep your feet on the ground. In rounds it is a skill you buy in the shop; in free play it comes at rank 2. Siri flies on further, Bruno reaches less far but reels parcels from further, and Kai catches parcels in the air.
+
+**Bargains**: a Stamp that changes a rule and costs something. The round's shop always shows one, and a book holds two at most (section 6).
+
 **Swoop (skill)**: with Gale Dash, buy Swoop in the shop. Dash past a parcel's recipient (within 1.8 m) and they take what is in your hands, on the ground or in the air; you get the dash back. Not from the satchel, the stack or the cart. Siri can buy it from the start.
 
 **Throwing**: hold the throw button, aim the arc, release. A parcel that lands in the recipient's arms counts as delivered (Kai's Air Mail makes this a signature). Throwing far, accurately and at speed earns *Long shot* and *Perfect* bonuses. Heavy parcels cannot be thrown far; fragile ones can break on landing.
@@ -917,17 +921,20 @@ The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a
 | Jump / glide | Space (hold in the air) | A |
 | Sled | Shift | LT |
 | Gale dash | C | RB |
+| Mail Hook | V or right mouse | Y |
+| Send a pet (Wilma) / Ronja's Send | X | LB |
 | Interact / pick up / deliver | E (or F) | X |
 | Drop | Q (or G) | B |
 | Throw | Hold left mouse | Hold RT |
 | Pick a Stamp | 1 2 3 | D-pad |
 | Eat a Snack (first / second pocket) | 5 / 6 | D-pad ◀ / ▶ (a Stamp offer takes the D-pad first) |
 | Quest log | Tab | D-pad ▼ |
-| Follow a parcel | R | |
-| Map | M | |
-| Free camera | V | |
+| Follow a parcel | R | D-pad ▲ |
+| Map | M | Back |
+| Turn the camera | Mouse, or , and . | Right stick |
+| See-through walls | T | L3 |
 | Settings | Esc | |
-| Ping | Middle mouse | Y |
+| Ping | Middle mouse or Z | R3 |
 
 Every key and button can be rebound in **Settings → Controls**. Touch controls appear on phones; the page can be installed as an app and plays in landscape.
 
@@ -955,11 +962,11 @@ Free play keeps its own persistent **Stamp book**, separate from a round's. You 
 
 ## 16. Saves, options and URL switches
 
-- Progress is saved in the browser (`localStorage`) with a **version number** (24 now); older saves are migrated automatically (`src/save/migrate.ts`).
+- Progress is saved in the browser (`localStorage`) with a **version number** (27 now); older saves are migrated automatically (`src/save/migrate.ts`).
 - **Quit to title**: during a round, Settings → Game has *Quit to title* (tap twice). The run is kept from its last dawn or shop visit.
 - **How to play**: the quick-start card on first launch, and the full guide, from the title screen or Settings → Game. It shows your own key bindings. The words are in `src/data/tutorial.json`; its viewer and the one-time tips are in `src/ui/tutorial.ts`. It is remembered in the browser (`onni.tutorial`, `onni.tips`), not in the save, and is off in the e2e build unless the URL has `?tutorial=1`.
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.
-- **URL switches**: `?seed=…` fixes the day seed, `?day=…` (seconds per day; default 300), `?mode=endless` (the old free-play day, no rounds), `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
+- **URL switches**: `?seed=…` fixes the day seed, `?day=…` (seconds per day; default 300), `?mode=endless` (free play, no rounds), `?mode=endless&challenge=meri|olli|mei` (a district challenge), `?wild=1` (animals out in dev and test builds, where they are otherwise off), `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
 
 ---
 
@@ -988,8 +995,8 @@ npm run balance        # bot-driven balance reports into docs/balance/
 | `src/input/` | Keyboard, pad and touch become an `InputFrame` before the sim reads them. Local and networked play share this path. |
 | `src/net/` | Host, guest, protocol (`PROTOCOL_VERSION`), prediction, interpolation. |
 | `src/save/` | Save types (`SAVE_VERSION`), migrations, the round log. |
-| `src/data/` | **All content as JSON**: Stamps, parcels, couriers, day cards, NPCs, dialogue, quests, regions, cosmetics. |
-| `tools/` | `layout.py`, `decor.py` (read `regions.json`), `gen_help.py` (this guide), `blender/` (art). |
+| `src/data/` | **All content as JSON**: Stamps, parcels, couriers, day cards, NPCs, dialogue, quests, regions, cosmetics, hooks, animals, tasks. |
+| `tools/` | `layout.py`, `decor.py` (read `regions.json`), `hooks.py` (writes `hooks.json`), `gen_help.py` (this guide), `blender/` (art). |
 | `tests/` | Unit tests per milestone, `tests/balance/` (bots), `tests/e2e/`. |
 | `docs/` | `DESIGN.md`, `plans/` (one per milestone), `research/`, `balance/`, this guide. |
 
@@ -1029,6 +1036,12 @@ npm run balance        # bot-driven balance reports into docs/balance/
 **A save field.** Add it to `src/save/types.ts`, bump `SAVE_VERSION`, add a step in `migrate.ts` and a test in `tests/m6-save.test.ts`.
 
 **A network message.** Edit `src/net/protocol.ts` and bump `PROTOCOL_VERSION`; host and guest must match, or the host rejects the join.
+
+**A hook point.** `tools/hooks.py` writes `src/data/hooks.json`; run it again after the town layout changes.
+
+**An animal.** `src/data/animals.json` (where, when, how it is won, what mail it suits) and `pets.json` (the pet); a new way of winning one goes in `sim/animals.ts`, its body in `render/pets.ts`.
+
+**A climb, storm or hand-over.** `src/data/tasks.json` (kind, district, keeper, goal, parcels; `challenge: true` for free play). The rules are in `sim/tasks.ts` and `sim/world.ts`.
 
 **A cosmetic, badge, commission or trophy.** The matching JSON file under `src/data/` (`cosmetics`, `badges`, `commissions`, `trophies`); badges need a `test` function in `sim/badges.ts`, commissions a `kind` handled in `sim/commissions.ts`.
 
