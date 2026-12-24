@@ -53,6 +53,22 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
     part(new THREE.CylinderGeometry(0.24, 0.24, 0.8, 16), '#dff6fa', 0, 0.5, 0);
     for (const y of [0.04, 0.97]) part(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 18), '#d9a441', 0, y, 0);
     for (let k = 0; k < 4; k++) part(box(0.06, 0.94, 0.06), '#d9a441', Math.cos(k * Math.PI / 2 + 0.78) * 0.43, 0.5, Math.sin(k * Math.PI / 2 + 0.78) * 0.43);
+  } else if (id === 'sack') {
+    // A mail sack, flat from forty years of waiting, tied at the neck, with its label.
+    part(new THREE.SphereGeometry(0.42, 20, 14).scale(1.15, 0.42, 0.8), '#8d8a80', 0, 0.17, 0);
+    part(new THREE.CylinderGeometry(0.17, 0.09, 0.2, 14).rotateZ(Math.PI / 2), '#8d8a80', 0.55, 0.2, 0);
+    part(new THREE.TorusGeometry(0.1, 0.03, 8, 16).rotateY(Math.PI / 2), '#a83a2c', 0.47, 0.2, 0);
+    part(box(0.26, 0.02, 0.17), '#f2e6c8', -0.02, 0.35, 0.1).rotation.x = 0.2;
+  } else if (id === 'table') {
+    part(box(2.1, 0.1, 1.1), '#a9764a', 0, 0.85, 0);
+    part(box(0.8, 0.02, 1.16), '#fff6e4', 0, 0.91, 0);
+    for (const x of [-0.9, 0.9]) for (const z of [-0.42, 0.42]) part(box(0.1, 0.8, 0.1), '#8a5c38', x, 0.4, z);
+  } else if (id === 'chair') {
+    // A kitchen chair with an old cushion on it, facing +z.
+    part(box(0.66, 0.07, 0.62), '#8a5c38', 0, 0.44, 0);
+    part(new THREE.SphereGeometry(0.33, 18, 12).scale(1, 0.3, 0.92), '#a8506a', 0, 0.54, 0.01);
+    for (const x of [-0.27, 0.27]) { part(box(0.07, 0.44, 0.07), '#7a4f30', x, 0.22, 0.25); part(box(0.07, 1.16, 0.07), '#7a4f30', x, 0.58, -0.27); }
+    for (const y of [0.76, 1.04]) part(box(0.5, 0.12, 0.05), '#8a5c38', 0, y, -0.27);
   } else if (id === 'wall' || id === 'hole') {
     for (const x of [-0.95, 0.95]) part(box(0.34, 2.4, 0.36), '#8d877e', x, 1.2, 0);
     part(box(2.4, 0.36, 0.4), '#8d877e', 0, 2.5, 0);

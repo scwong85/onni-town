@@ -1,0 +1,476 @@
+# ---- Day 8, Monday: a round. Where are the forty-one letters? ----
+# N.P.'s notebook says: "1. Opened. 2. The house. 3. Under her." Under her: not the boat (Bram), but Hilda's own chair. That sack is
+# the wrong one (the Skerries). The Fog Point one stood in the postmaster's old house; Bruno carried it to Lindqvist's van without asking.
+# The end: a letter from Torsti to Aarne in the sack. He had asked if he might light the lamp for one night. Nobody ever read it.
+
+day sacks round: Monday: under her
+  recap: Torsti put his lamp out because Onni told him to. Fog Point's letters never got that far: somebody hid them. There were three sacks. N.P. hid one himself, in a very good place, and he can't remember where.
+  start: quay_you8
+  place lindqvist: nowhere
+  place np: nowhere
+  place bruno: bruno_quay
+  place halme: nowhere
+  block plank: 34 8.4 -18 7.6 0.4 2
+  block plank: 25 8.2 -19.4 6.4 0.4 2
+  block plank: 13 8.7 -20.2 10 0.4 1.8
+  block skiff: 6.6 0.5 -26.4 4 1 2.6
+  block raft: 1.4 0.1 -29.6 3 0.5 3
+  block skiff: 4.6 0.5 -33 4 1 2.6
+  block crate: 2.6 1.8 -52.2 2 1.8 2
+  block pole: 5.4 3.5 -54 1.9 3.5 1.9
+  block pole: 8 5.1 -55.6 1.9 5.1 1.9
+  block plank: 14 6.1 -56.6 8.4 0.4 2
+  block pole: 21.4 6.9 -56.8 1.9 6.9 1.9
+  block plank: 28 8.2 -56.6 6.4 0.4 2
+  goal: "UNDER HER." Boats are "she". Ask Captain Bram. And hand over 3 parcels for Halla.
+  goal if seen bram_under: "UNDER HER." Not the boat, then. Hilda sorted those sacks: ask her, over the big bridge. And 3 parcels for Halla.
+  goal if fact sack_three: "THE HOUSE." Ragnar's house was cleared by a man who carries things. Find Bruno, on the east quay. And 3 parcels for Halla.
+  goal if fact roofs, not fact got_sack: STOP THAT VAN! Over the roofs!
+  goal if fact got_sack: You've got the letters. Hand over 3 parcels for Halla, and finish the day.
+  goal if fact got_sack, mail 3: You've got the letters. Finish the day, and take them somewhere with a big table.
+  until: fact got_sack, mail 3
+
+scene sacks_dawn at dawn
+  day: sacks
+  @ film
+  @ black on
+  @ light 0.04
+  @ put boat quay_boat8
+  @ put np quay_np8
+  @ put lantern quay_lamp8
+  @ put you quay_you8
+  @ face np you
+  @ face you np
+  @ wait 0.8
+  @ black off
+  @ shot 14.6 2.4 -27.4 look 22 0.9 -22
+  @ feel np worried
+  > He'd thought about it all the way over. You could hear him thinking. He rowed in circles once.
+  @ two you np
+  you (worried): A cellar? A church? Under a stone?
+  @ close np
+  np (sad): Somewhere warm. I thought, she'll be cross if she ever finds it.
+  @ close you
+  you (shocked): WHO will?
+  @ close np
+  np (tired): Yes. Who was it?
+  @ sound paper
+  > Then he gave me his notebook, open at the back. He said that his notebook was a good deal younger than he was.
+  @ close you
+  @ feel you thinking
+  > "Sacks. One: opened. Two: the house. Three: under her."
+  ! fact under_her
+  @ gone np
+  @ gone lantern
+  @ gone boat
+  @ put you you_halla
+  @ face you halla
+  @ face halla you
+  @ two you halla
+  halla (stern): You are two days late, Ronja.
+  @ close you
+  you (brave): I've been to Fog Point.
+  @ close halla
+  @ feel halla shocked
+  > She had a stamp in her hand. She put it down on the wrong side.
+  halla (worried): And did they take the post?
+  @ close you
+  you (sad): They sent it all back. All of it. They think we READ their letters, Halla.
+  @ close halla
+  halla (sad): I see.
+  halla (stern): The company has moved the vote. It is on Wednesday at six o'clock. If one letter from Onni has been taken in at Fog Point by then, that is a route, and I will say so.
+  ! fact vote_wednesday
+  @ close you
+  you (doubt): And if there isn't one?
+  @ close halla
+  halla (tired): Then there are three parcels to hand over today, and somebody ought to do that as well.
+  [if fact read_out] @ close you
+  [if fact read_out] > I had read one out from a lane. That didn't count. I asked.
+
+scene bram_under with bram
+  day: sacks
+  if: fact under_her, not fact sack_three
+  bram (happy): Under HER? Under my old girl? There's nothing under her but water, and a pike as long as this quay!
+  @ film
+  @ put you boat_look8
+  @ put bram boat_bram8
+  @ face bram you
+  @ face you bram
+  @ two you bram
+  you (brave): Under the FLOOR. Come on. Help me lift it.
+  @ sound catch
+  > It took both of us. There was a boathook, a boot, and something round that he turned out to have been looking for since 1986.
+  @ close bram
+  bram (shy): That was a cinnamon one.
+  @ close you
+  you (angry): Captain. Mail sacks. THREE of them.
+  @ close bram
+  @ feel bram sad
+  > He put the bun in his pocket. He'd stopped being loud.
+  bram (sad): I carried them up.
+  @ close you
+  you (doubt): Up where?
+  @ close bram
+  bram (sad): To the sorting room. One label each. Fog Point. The Skerries. The Pass. After that you'd have to ask the one who sat there.
+  ! fact three_labels
+  @ two you bram
+  * You could have told me on Tuesday.
+    bram (shy): You asked about the boat.
+    ! trust bram -1
+  * Thank you, Captain.
+    bram (warm): Forty kilos, all told! Sixty! And the stairs!
+    ! trust bram +1
+
+scene hilda_chair with hilda
+  day: sacks
+  if: seen bram_under
+  hilda (stern): You have dust on your knees and none on your elbows. So you've been under something, and you didn't find it. Correct?
+  @ film
+  @ put hilda hilda_sit8
+  @ put chair hilda_chair8
+  @ put you hilda_you8
+  @ face you hilda
+  @ face hilda you
+  @ two you hilda
+  you (brave): Three sacks came up to your sorting room. That December. Where did they go?
+  @ close hilda
+  hilda (thinking): First: I never saw three. I saw none, and I noticed that. Second: I was asked not to notice. By whom, would you say?
+  @ close you
+  you (thinking): He wrote it down. "Under her." He said she'd be cross if she ever found it.
+  @ two you hilda
+  * What have you got in that cushion?
+    @ feel hilda doubt
+    > She looked round at her chair.
+  * [if skill ear] He said it's somewhere WARM.
+    @ feel hilda doubt
+    > She looked round at her chair.
+    ! xp 20 You had listened properly
+  * How long have you had that chair?
+    hilda (stern): Forty-three years. It used to be lower.
+    @ feel hilda doubt
+    > Then she looked round at it.
+  @ close hilda
+  hilda (doubt): He gave me this cushion that winter. For my back. He said that I wasn't to have it washed.
+  @ close you
+  @ feel you shocked
+  > I've never seen anyone pick up a cushion so slowly.
+  @ sound paper
+  @ put sack hilda_sack8
+  @ shot -22.4 1.9 -47.4 look -19 0.7 -51
+  > Under forty years of cushion there was a grey mail sack, as flat as a plaice. The seal wasn't broken. She had been SITTING on it.
+  @ close hilda
+  @ feel hilda shocked
+  hilda (shocked): I looked for that sack for eleven years. I had the floor up.
+  @ close you
+  @ feel you happy
+  > I turned the label over.
+  @ feel you sad
+  > "THE SKERRIES."
+  you (crying): That's the wrong ONE!
+  @ close hilda
+  hilda (sad): It isn't the wrong one. It's addressed to somebody else. One keeps that apart.
+  ! fact sack_three
+  ! xp 60 You found a sack
+  @ two you hilda
+  you (thinking): "Two: the house." Whose house?
+  @ close hilda
+  hilda (hides, stern): His. It was cleared nine years ago. The company sent one man, with very large hands. He carried out a piano by himself. He wiped his feet both ways.
+  [if letter tin delivered] hilda (sad): I'd just learned that he kept one of my letters. Now I learn where he kept this. Is that better or worse?
+  [if letter tin returned] hilda (doubt): You've got a look on your face, girl. You had it on Thursday as well. I've made a note of it.
+  > She didn't sit down again. She stood next to the chair, as if it was somebody else's.
+
+scene bruno_house with bruno
+  day: sacks
+  if: fact sack_three
+  @ film
+  @ put you bruno_you8
+  @ face you bruno
+  @ face bruno you
+  @ two you bruno
+  bruno (calm): Mind. Stove. Ninety kilos.
+  @ close you
+  you (brave): You cleared a house in Old Town. Nine years ago. The postmaster's.
+  @ close bruno
+  bruno (thinking): Piano. Bed, one. Two hundred and six books. Four trips.
+  @ close you
+  you (worried): And a mail sack?
+  @ close bruno
+  bruno (thinking): Grey. Behind the stove. Two kilos.
+  @ close you
+  you (shocked): What did you DO with it?
+  @ close bruno
+  bruno (calm): Carried it.
+  @ two you bruno
+  * And you never ASKED what was in it?
+    @ feel bruno sad
+    > He put the stove down. I felt it in my feet.
+    bruno (sad): No.
+    bruno (doubt): Eleven post offices, I've emptied. I say "where do you want it". That's what I say.
+    ! trust bruno -1
+  * WHERE did you carry it?
+    @ feel bruno doubt
+    > He put the stove down. I felt it in my feet.
+    bruno (doubt): Nobody's asked me that either.
+  * It had forty letters in it. From people who were hungry.
+    @ feel bruno sad
+    > He put the stove down, very slowly, the way you'd put down somebody asleep.
+    bruno (sad): It was so light.
+    ! trust bruno +1
+  @ close bruno
+  bruno (sad): Lindqvist's van. Behind the seat. It's never been out since. It wasn't on the list.
+  @ close you
+  you (shocked): Which van? WHERE?
+  @ sound van
+  @ put van van_a8
+  @ shot 27 3.4 -30 look 10 1 -46
+  @ go van van_b8
+  bruno (brave): That one.
+  @ close you
+  [if chose boxes refused] > Lindqvist was driving it himself. He was sitting very straight, with both hands on the wheel.
+  [if not chose boxes refused] > Halme was driving. He saw me running, and he waved. Then he saw who was sitting next to him, and he stopped waving.
+  you (shocked): I'll never catch that! It's going all the way round by the bridge!
+  @ close bruno
+  bruno (thinking): You. Fifty kilos?
+  you (doubt): What? WHY?
+  @ close bruno
+  bruno (brave): Roof.
+  ! fact roofs
+  ! then roof_throw
+
+scene roof_throw at call
+  day: sacks
+  @ film
+  @ put you roof_you8
+  @ shot 42.6 11.6 -11.4 look 36.4 9.2 -18
+  @ do bruno look
+  @ sound catch
+  > He didn't count to three. I'd have liked him to count to three.
+  @ close you
+  @ feel you shocked
+  > Fine. The van has to go round. I can go OVER.
+  ! timer 9 van_gone: The van! West over the roofs, and down on the boat!
+
+scene roof_1 at spot 6.6 0.5 -26.4 beacon
+  day: sacks
+  if: fact roofs, not fact got_sack
+  ! xp 10 A short cut
+  ! timer 7 van_gone: Over the boats, to the far bank!
+
+scene roof_2 at spot 4 0 -37 beacon
+  day: sacks
+  if: seen roof_1, not fact got_sack
+  ! xp 10 A short cut
+  ! timer 10 van_gone: Up the poles by Mrs Pip's, on to the roofs!
+
+scene roof_3 at spot 14 6.1 -56.6 beacon
+  day: sacks
+  if: seen roof_2, not fact got_sack
+  ! xp 10 A short cut
+  ! timer 7 van_gone: Up to the last roof, and JUMP on the van!
+
+scene roof_4 at air 30.2 3.4 -50.4 beacon
+  day: sacks
+  if: seen roof_3, not fact got_sack
+  ! timer off
+  ! fact on_van
+  ! then lind_deal
+
+scene van_gone at call
+  day: sacks
+  ! fact van_late
+  ! fact read_one
+  ! then lind_deal
+
+scene lind_deal at call
+  day: sacks
+  @ film
+  @ black on
+  @ put van van_end8
+  @ put lindqvist lind_end8
+  @ put you you_end8
+  [if not chose boxes refused] @ put halme halme_end8
+  @ face you lindqvist
+  @ face lindqvist you
+  @ wait 0.4
+  @ black off
+  @ shot 21.8 2.7 -45 look 29.6 1.1 -49.6
+  [if fact on_van, not chose boxes refused] > I landed on the roof of the van. Halme did the only thing that he could think of. He put the wipers on.
+  [if fact on_van, chose boxes refused] > I landed on the roof of the van. Lindqvist stopped, put on the handbrake, and looked at his watch.
+  [if fact van_late, not chose boxes refused] > The van was standing at the crossing, with its lights on. There wasn't anything wrong with it. Halme had sort of stalled. He'd stalled four times.
+  [if fact van_late, chose boxes refused] > The van was standing at the crossing. Lindqvist was next to it, reading. He'd seen me fall off a roof, and he had waited.
+  @ two you lindqvist
+  lindqvist (calm): Good afternoon, Ronja. There's a bell at the depot. One can ring it.
+  @ close you
+  you (angry): There's a mail sack behind your seat!
+  @ close lindqvist
+  lindqvist (thinking): Yes. It came with a house in Old Town. Forty crowns, for the contents. I've read the label. It says Fog Point.
+  @ close you
+  you (shocked): You KNEW?
+  @ close lindqvist
+  lindqvist (calm): I knew that it was there. On Friday I learned what it was.
+  [if chose answer sold] lindqvist (calm): You told me yourself.
+  [if chose answer kept] lindqvist (calm): You didn't tell me. So I went and looked, and then I didn't need telling.
+  [if chose answer halla] lindqvist (calm): Your postmaster closed for lunch. She has never closed for lunch. So I went and looked.
+  [if fact van_late] lindqvist (sad): I have just read the one on top. I'd rather have read it sitting down.
+  @ two you lindqvist
+  you (brave): They aren't YOURS.
+  @ close lindqvist
+  lindqvist (calm): No. A letter belongs to the person it's written to. That's one of your grandfather's rules, and it's a good one. These are written to the town.
+  lindqvist (thinking): So the town ought to hear them. On Wednesday, before it votes. I was going to read them out myself.
+  @ close you
+  @ feel you worried
+  > In that nice voice. All forty. And then he'd sit down, and nobody would ever dare to vote for a post office again.
+  @ close lindqvist
+  lindqvist (thinking): I would sooner that you did something for me. Come on Wednesday, and speak for the company. Two minutes. Say only what's true: that we'd be there every day.
+  lindqvist (calm): Then you may have the sack tonight, and nobody hears about it from me.
+  @ two you lindqvist
+  * [big swap=promise] All right. Two minutes. Give me the sack.
+    @ feel lindqvist doubt
+    > He gave it to me straight away. He didn't make me sign for it.
+    lindqvist (calm): Thank you, Ronja. I know what you think of it. But you do keep your word, and that's worth two minutes.
+    @ close you
+    @ feel you sad
+    > It weighed about as much as a cat. I'd have promised him ten minutes.
+    ! fact owe_lindqvist
+    ! xp 40 You have the letters
+  * [big swap=short] No. I won't speak for you. And they aren't yours to swap.
+    @ feel lindqvist thinking
+    > He thought about it. He really does think about things. That's what's so awful.
+    lindqvist (calm): No, they aren't. Then I'll do what's right, and only that. You may have the sack. I shall keep one letter, and on Wednesday I'll read it out.
+    @ close you
+    you (angry): Which one?
+    @ close lindqvist
+    lindqvist (sad): The shortest.
+    ! fact one_missing
+    ! xp 40 You have the letters
+  ! fact got_sack
+  @ black on
+  @ gone lindqvist
+  @ gone van
+  @ gone halme
+  @ black off
+
+scene halla_sack with halla
+  day: sacks
+  if: fact got_sack
+  @ feel halla shocked
+  > She read the label. She read it again with her glasses on.
+  halla (sad): I've got the paper that says why. I have never seen what it was about.
+  * Do you want to open one?
+    halla (worried): Not here. This is a counter.
+    ! trust halla +1
+  * They're forty years late. What does that cost?
+    halla (tired): There isn't a stamp for that.
+
+scene bruno_after with bruno
+  day: sacks
+  if: fact got_sack
+  bruno (calm): Got it?
+  you (happy): Got it!
+  bruno (thinking): Eleven post offices. There were things behind stoves in some of the others, too.
+  > He looked at his hands, as if they'd done it by themselves.
+
+scene rasmus_sacks with rasmus
+  day: sacks
+  if: not fact got_sack
+  rasmus (happy): Okay, so everybody knows that you've been to Fog Point, and it wasn't me, it was only partly me! Is it true that they've got a wall with rules on it?
+  * One rule.
+    rasmus (doubt): What is it? No. Don't tell me. I'd have to tell people. Is it about us?
+    you (sad): Yes.
+    rasmus (sad): Okay.
+  * Have you ever seen a mail sack behind anything?
+    rasmus (thinking): Mice. Mouse. A different mouse. A sandwich. No sacks, and I've looked behind everything since that envelope, I can't stop.
+
+scene pip_sacks with pip
+  day: sacks
+  if: not fact got_sack
+  [if letter grain delivered] pip (shy): I've read it so often that it's gone soft, dear. One sack. She only asked for one.
+  [if letter grain returned] pip (doubt): You've been away, dear. There was something brown, and then there wasn't. I'm not asking.
+  [if letter grain held] pip (doubt): You've still got that brown one, dear. I can see the corner.
+  * Can I use your kitchen table tonight?
+    pip (warm): Of course you can, dear. Is it for something big?
+    you (worried): I hope so.
+    ! trust pip +1
+  * Are you all right, Mrs Pip?
+    pip (tired): I'm baking, dear.
+
+scene sacks_dusk at dusk
+  day: sacks
+  @ film
+  ! timer off
+  [if not fact got_sack] ! fact van_late
+  @ black on
+  @ light 0.85
+  @ gone van
+  @ gone lindqvist
+  @ put you table_you8
+  @ put pip table_pip8
+  @ put hilda table_hilda8
+  @ put halla table_halla8
+  @ put table table_box8
+  @ put sack table_sack8
+  @ put mail table_mail8
+  @ face you pip
+  @ face pip you
+  @ face hilda pip
+  @ face halla pip
+  @ wait 0.8
+  [if not fact got_sack] > At sunset somebody knocked. It was Bruno, with the sack under his arm. He'd stopped the van. He'd stood in front of it. "It was on my way," he said.
+  [if not fact got_sack] > There was a card pinned to it. "I am keeping one, Ronja, and I shall read it out on Wednesday. Lindqvist."
+  [if not fact got_sack] ! fact one_missing
+  [if not fact got_sack] ! fact got_sack
+  @ black off
+  @ shot 5.6 3.1 -45.4 look 1.6 0.9 -49.8
+  > Mrs Pip had carried her table out, because there wasn't room for everybody indoors. Hilda had brought a knife, and Halla had brought a form.
+  @ sound paper
+  > Hilda broke the seal. She said the name of every one, before she put it down. It took a quarter of an hour.
+  @ close hilda
+  [if not fact one_missing] hilda (sad): Forty. And the brown one makes forty-one. First: all to Onni. Second: all in the same week. Third...
+  [if fact one_missing] hilda (sad): Thirty-nine. And the brown one, and the one that he's got. First: all to Onni. Second: all in the same week. Third...
+  @ feel hilda crying
+  > She didn't have a third.
+  @ close pip
+  pip (sad): "One sack, or half." "We have a boat, we can fetch it." "We can pay in fish." "Please say if it's no."
+  @ feel pip crying
+  > She'd stopped saying "dear" at about the tenth.
+  @ close halla
+  halla (sad): "Please say if it's no." Eleven of them say that.
+  @ close you
+  @ feel you thinking
+  > Then, right at the bottom, there was one more. It hadn't got a stamp. And it wasn't to the town.
+  @ sound heart
+  > "TO AARNE, THE LIGHTHOUSE, ONNI. By hand. 9 December."
+  @ close hilda
+  hilda (doubt): That's Torsti's hand. He leans to the left. Shall I?
+  @ close you
+  > I read it. It was only five lines.
+  > "I have put it out, as you asked. But the flour ship is due on the twelfth. Can I light it for that one night? Only the one."
+  > "If it's yes, give me three long. I'll be watching. Torsti."
+  ! fact three_long
+  @ gone pip
+  @ gone hilda
+  @ gone halla
+  @ gone sack
+  @ gone table
+  @ gone mail
+  @ gone you
+  @ put aarne aarne_out
+  @ shot -78.6 9.4 -55.6 look -86.4 8.6 -62.6
+  @ feel aarne calm
+  > He'd watched for three nights. And every night, at ten, my town had sent him two short, one long.
+  @ shot -60 10 -62 look -84 14 -82
+  @ put flash beam_onni
+  @ wait 0.4
+  @ gone flash
+  @ wait 0.4
+  @ put flash beam_onni
+  @ wait 0.4
+  @ gone flash
+  @ wait 0.4
+  @ put flash beam_onni
+  @ wait 1.4
+  @ gone flash
+  > "Good night."
+  @ gone aarne
+  @ black on
+  @ title Who is going to answer them?

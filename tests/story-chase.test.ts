@@ -244,3 +244,50 @@ describe('the climb and the run of day 7', () => {
     }
   });
 });
+
+describe('the run of day 8', () => {
+  /** Along the roofs by the canal, over the boats, and back over the roofs behind, with a jump `late` metres before each edge. */
+  async function roofs(late: number) {
+    const s = { ...newStory(book, 5), day: 'sacks', n: 8 }, w = await createWorld(1, 1, { plan: planStoryDay(book, s), dayLength: 600 });
+    setCourier(w, 0, { courier: 'ronja', ...skillKit(skillTree('ronja'), s), snacks: [] });
+    const play = playStory(book, s), p = w.state.players[0]!, blocks = book.days[7]!.blocks!, from = book.stands!.roof_you8!.pos;
+    w.story = play;
+    play.run.dawned = true;
+    play.run.state.facts.roofs = { from: '', n: 8 };
+    play.run.timer = { left: given('van_gone')[0]! * TICK_RATE, total: 600, id: 'van_gone', text: '' };
+    teleportPlayer(w, 0, { x: from[0], y: from[1] + CAPSULE_CENTER_Y + 0.05, z: from[2] });
+    const ground = (x: number, z: number, wide: number, deep: number) => ({ pos: [x, 0, z], size: [wide, 0, deep] });
+    // In the order they are run over: boards on the ridges, the boats, the far bank, the poles, boards again, and the van.
+    const way = [...blocks.slice(0, 6), ground(4, -37, 6, 3.6), ground(2.6, -49.6, 3, 2), ...blocks.slice(6), ground(30.2, -48, 3, 3)];
+    let k = 0, held = 0, ticks = 0, slow = 0, seen = 0, still = 0, last = { x: 0, z: 0 };
+    const spare: number[] = [], trace: string[] = [], count = () => ['roof_1', 'roof_2', 'roof_3', 'roof_4'].filter((id) => play.run.state.seen[id]).length;
+    let left = 0;
+    for (; ticks < 60 * TICK_RATE && !play.run.talk; ticks++) {
+      if (count() > seen) { seen = count(); spare.push(Number(left.toFixed(1))); }
+      left = (play.run.timer?.left ?? 0) / TICK_RATE;
+      const top = p.pos.y - CAPSULE_CENTER_Y;
+      const here = way.findIndex((b) => Math.abs(p.pos.x - b.pos[0]!) < b.size[0]! / 2 + 0.3 && Math.abs(p.pos.z - b.pos[2]!) < b.size[2]! / 2 + 0.3 && Math.abs(top - b.pos[1]!) < 0.3);
+      if (p.grounded && here >= 0 && here !== k) { k = here; trace.push(`${k}@${(ticks / TICK_RATE).toFixed(1)}`); }
+      const on = way[k]!, along = k === 2 && p.pos.x > 9.6; // to the west end of the long boards first
+      const to = along ? [9, 0, -20.2] : way[Math.min(k + 1, way.length - 1)]!.pos, dx = to[0]! - p.pos.x, dz = to[2]! - p.pos.z, d = Math.hypot(dx, dz) || 1;
+      const off = (i: 0 | 2, at: number, by: number) => Math.abs(by) > 0.5 && Math.abs(at + by * late - on.pos[i]!) > on.size[i]! / 2;
+      const edge = p.grounded && on.pos[1]! > 0 && !along && (off(0, p.pos.x, dx / d) || off(2, p.pos.z, dz / d));
+      still = Math.hypot(p.pos.x - last.x, p.pos.z - last.z) < 0.02 ? still + 1 : 0;
+      last = { x: p.pos.x, z: p.pos.z };
+      if (edge || (p.grounded && still > 3) || (p.grounded && k === 7 && d < 2.6)) held = 24;
+      if (play.leaping(w)) slow++;
+      run(w, 1, frame({ moveX: dx / d, moveZ: dz / d, buttons: held-- > 0 ? Button.JUMP : 0 }));
+    }
+    if (count() > seen) spare.push(Number(left.toFixed(1)));
+    return { won: Boolean(play.run.state.seen.roof_4), spare, secs: ticks / TICK_RATE, slow: slow / TICK_RATE, trace: trace.join(' '), at: [p.pos.x, p.pos.y - CAPSULE_CENTER_Y, p.pos.z].map((v) => Number(v.toFixed(1))) };
+  }
+  it('can be won with no skills, but not by much', async () => {
+    for (const late of [0.9, 0.5]) {
+      const r = await roofs(late);
+      expect(r, `${late}: ${JSON.stringify(r)}`).toMatchObject({ won: true });
+      expect(Math.min(...r.spare), JSON.stringify(r)).toBeGreaterThan(2);
+      expect(Math.min(...r.spare), JSON.stringify(r)).toBeLessThan(6);
+      expect(r.slow).toBeGreaterThan(0.2);
+    }
+  });
+});

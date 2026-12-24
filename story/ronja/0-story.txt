@@ -47,6 +47,10 @@ person sanna: Sanna, Timo's mum
   coat: 6f8f86
 person torsti: Torsti, out by the lighthouse
   look: torsti_light
+# Onni again (day 8): the company's strong man.
+person bruno: Bruno, who carries things
+  look: gunnar_boards
+  coat: c8762e
 # Never met so far: a name on an envelope.
 person lempi: Somebody, over the pass
   look: hilda_sorter
@@ -145,6 +149,34 @@ stand loft_you -16.8 0 -308.2 0: the net loft
 stand loft_who -18.5 0 -307 120: the net loft
 stand aarne_out -86.4 7.5 -62.4 -150: the lighthouse in Onni
 stand np_pier 10 0 -310.8 -90: the pier
+# Day 8. Ronja is thrown on to the roof at x 36, runs west along the canal, over the boats, and east again over the roofs behind.
+stand quay_boat8 24.4 -0.35 -27 90: the canal
+stand quay_np8 22.8 0 -21.9 -90: the canal
+stand quay_lamp8 23.1 0.75 -21.7 0: the canal
+stand quay_you8 21.2 0 -21.9 90: the canal
+stand bruno_quay 38.6 0 -21.8 -40: the east quay
+stand bruno_you8 36.8 0 -22.6 70: the east quay
+stand boat_look8 -3 0 -21.8 -90: the canal
+stand boat_bram8 -4.4 0 -21.9 90: the canal
+stand hilda_sit8 -18.5 0 -51.4 0: Hilda's front door
+stand hilda_you8 -17.2 0 -49.9 -140: Hilda's front door
+stand hilda_chair8 -19.6 0 -51.3 20: Hilda's front door
+stand hilda_sack8 -19.55 0.5 -51.15 20: Hilda's front door
+stand van_a8 -9 0 -40.6 0: the far bank
+stand van_b8 -9 0 -46 90: the far bank
+stand van_c8 32 0 -49.6 -90: the street behind the canal
+stand roof_you8 36.6 8.4 -18 -90: the roofs
+stand van_end8 32 0 -49.6 -90: the street behind the canal
+stand lind_end8 27.6 0 -49.2 -90: the street behind the canal
+stand halme_end8 28.4 0 -51 -90: the street behind the canal
+stand you_end8 25.8 0 -48.4 110: the street behind the canal
+stand table_box8 1.8 0 -48.8 0: Mrs Pip's front door
+stand table_sack8 4 0 -47.8 30: Mrs Pip's front door
+stand table_mail8 1.8 0.95 -48.8 20: Mrs Pip's front door
+stand table_pip8 0.2 0 -49.4 60: Mrs Pip's front door
+stand table_hilda8 2 0 -50.3 0: Mrs Pip's front door
+stand table_halla8 3.5 0 -49.2 -70: Mrs Pip's front door
+stand table_you8 2.9 0 -47.4 200: Mrs Pip's front door
 stand beam_onni -90 18.8 -66 0: the lighthouse in Onni
 stand vote_halla 12.5 0 -11.4 0: the post office
 stand vote_you 13.4 0 -9 200: the post office
@@ -255,7 +287,8 @@ question by 10 six o'clock if fact asked_back: Why does Fog Point send every let
 trail if fact all_signed: WHO sends them back? = All of them. Every house in Fog Point has signed the same rule: nothing from Onni crosses the doorstep.
 trail if fact m_knows: WHAT do they think happened? = That Onni read all forty-one of their letters, and didn't care. Maja knows that the town was never told. She has kept it to herself for nine years.
 trail if fact lamp_letter: WHY has Maja never told them? = Torsti put his lamp out that winter, and a ship full of flour turned back. He had an order from Onni. His own cousin wrote it, so he asked Maja not to say.
-trail: WHERE are the forty-one letters?
+trail if fact got_sack: WHERE are the forty-one letters? = In your bag. They stood behind a stove in the old postmaster's house, and then behind the seat of the company's van. The town has never read them.
+trail: WHAT would make Fog Point take the post again?
 
 # What you did that mattered, and what came of it. The replies and letters that lead here are marked when they are on offer.
 deed if fact saved: You got Mrs Saari's pills to her in time.
@@ -344,6 +377,16 @@ deed if fact lens_whole: You got the lens up the lighthouse before the tide.
 deed if fact lens_chipped: The tide got to the lighthouse before you did, and the lens lost a corner.
   so if seen lamp_dusk: Torsti came down for it himself, in front of everybody. The light has a small gap in it.
 
+deed if chose swap promise: You promised Lindqvist two minutes on Wednesday, for the company.
+  so: He gave you the whole sack. He didn't make you sign for it.
+deed if chose swap short: You wouldn't speak for the company.
+  so: Lindqvist gave you the sack all the same, and kept one letter. He'll read it to the town on Wednesday.
+deed if fact on_van: You caught Lindqvist's van from the roof.
+  so: He hadn't opened the sack.
+deed if fact van_late: You didn't catch Lindqvist's van in time.
+  so if fact read_one: He had read one of the letters by the time you got there.
+  so if not fact read_one: Bruno stood in front of it. But Lindqvist kept one letter.
+
 # Known, and kept in the notes, under the rest.
 fact cup: Every day for twenty years Mrs Saari has put out coffee for Grandpa. He keeps handing it back.
 fact round_closed: The company closes Grandpa's road on Friday. Then there is no post there, for anyone.
@@ -431,6 +474,10 @@ fact three_sacks: There were three sacks of letters. N.P. hid one of them himsel
 
 # Remembered, never shown.
 flag fp_truth
+flag roofs
+flag on_van
+flag van_late
+flag read_one
 flag tide
 flag greeted
 flag asked_back
@@ -649,3 +696,11 @@ ending three_sacks: The good place
   > Forty-one letters, and the flaps still down. If Fog Point could see that, it would only have to look.
   > And the one person who knows where they are had asked you your name twice since the lighthouse.
   > The rest comes with the next post.
+fact under_her: N.P.'s notebook: "Sacks. One: opened. Two: the house. Three: under her."
+fact vote_wednesday: The town votes on Wednesday at six o'clock. If Fog Point has taken in one letter from Onni by then, that is a route.
+fact three_labels: Bram carried three mail sacks up to the sorting room that winter: Fog Point, the Skerries, the Pass.
+fact sack_three: Hilda had been sitting on a mail sack for forty years. It was the one from the Skerries.
+fact got_sack: You have Fog Point's letters, forty years late. The town has never read them.
+fact owe_lindqvist: You owe Lindqvist two minutes on Wednesday.
+fact one_missing: Lindqvist has kept one letter, the shortest.
+fact three_long: The night he put the lamp out, Torsti asked if he might light it once, for the flour ship. "If it's yes, give me three long." Aarne never got the letter.

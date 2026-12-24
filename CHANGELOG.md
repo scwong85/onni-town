@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-24 — Story mode: day 8
+
+- **Day 8.** A round again, with a run of its own. It has four short clocks; a test wins each with 3 to 6 seconds left, without skills. The story now waits for day 9.
+- For writers: the things `sack`, `table` and `chair`. No save or protocol change.
+
 ## 2026-12-24 — Story mode: day 7, and climbing by the fingertips
 
 - **Day 7.** The story now waits for day 8. After day 6 its run was called easy, so this one is harder: a climb, and a clock with only a few seconds to spare for somebody with no skills. A test plays it that way.
@@ -7,6 +12,7 @@
 - **Ronja's vault only takes what they could vault from the ground.** Higher things they climb, and stay on.
 - **The lighthouse at Fog Point is as solid as it looks.** An unseen wall stood across its rock, and the tower's top could be walked through.
 - For writers: `plank`, `stone` and `tide` blocks, the thing `lens`, and `task: none`, in `docs/story-writing.md`. No save or protocol change.
+
 ## 2026-12-24 — M41: three more animals, tricks to teach, and the other five challenges
 
 Free play only. The plan's swing for the Mail Hook is put off by the owner: the Hook is as it was.

@@ -46,8 +46,8 @@ describe('what was done, and what came of it', () => {
       for (const d of deeds) if (!/in time\.$/.test(d.text)) expect(d.so.length, `${d.text} (${JSON.stringify(forced)})`).toBeGreaterThan(0);
       expect(trailBefore(c, s)[0]!.steps.every((x) => x.told), 'the first question is answered in full').toBe(true);
       // The second one is on its way: an answer that isn't written yet stays open.
-      expect(trailNow(c, s).map((x) => Boolean(x.told))).toEqual([true, true, true, false]);
-      expect(questionNow(c, s)?.left).toBe(3);
+      expect(trailNow(c, s).map((x) => Boolean(x.told))).toEqual([true, true, true, true, false]);
+      expect(questionNow(c, s)?.left).toBe(2);
     }
   }, 60_000); // every combination of choices, played to the end
   it('a choice that will be remembered says so, and small talk does not', () => {
