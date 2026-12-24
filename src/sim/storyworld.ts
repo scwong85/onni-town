@@ -3,7 +3,7 @@ import { dayFraction, hasEnded } from './day';
 import { CAPSULE_CENTER_Y } from './physics';
 import type { PlayerState } from './players';
 import {
-  advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterReady, newRun, NOBODY, skillKit, skillTree, nextMorning, openScene, SHAPES, sceneAt, sceneWith,
+  advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, openScene, SHAPES, sceneAt, sceneWith,
   type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
 import type { StoryHook } from './storyhook';
@@ -35,7 +35,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     for (const [id, l] of Object.entries(run.state.letters)) {
       const uid = w.state.plan.parcels.findIndex((q) => q.letter?.id === id);
       const parcel = uid < 0 ? undefined : w.state.parcels[uid];
-      const letter = letterById(content, id)!, ready = letterReady(letter, run.state);
+      const letter = letterById(content, id)!, ready = letterFor(content, letter, run.state);
       if (l.at === 'bag' && !parcel) giveLetter(w, p, { id, name: letter.name, ...(ready ? { to: letter.to } : { to: NOBODY, hint: letter.cover ?? letter.name }) });
       else if (l.at === 'bag' && ready && parcel!.recipientId === NOBODY) {
         parcel!.recipientId = letter.to;

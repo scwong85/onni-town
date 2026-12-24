@@ -2,7 +2,7 @@ import skillData from '../data/storyskills.json';
 import { taskDefs, type TaskKind } from './tasks';
 import { getNpcDef, npcDefs, type NpcDef, type PetKind } from './content';
 import { planDay, type DayPlan, type Weather } from './dayplan';
-import { pickTalk, type StoryTalk, type StoryTalks } from './dialogue';
+import { pickStory, type StoryTalk, type StoryTalks } from './dialogue';
 import { districtAt, districtStart, level as baseLevel } from './level';
 import { haunts, routineDefs, type Haunt } from './routines';
 import { hashSeed, MAX_RANK } from './stamps';
@@ -30,7 +30,8 @@ export type Cond =
 export type Effect =
   | { k: 'fact'; id: string } | { k: 'trust' | 'side' | 'clock'; id: string; by: number }
   /** A letter goes in the bag; `decide` asks what to do with it as soon as this conversation is over. */
-  | { k: 'letter' | 'decide'; id: string }
+  /** (`post`: it goes off to where it belongs, without a word from anyone.) */
+  | { k: 'letter' | 'decide' | 'post'; id: string }
   | { k: 'big'; id: string; is: string }
   /** `learn`: shown and known at once, with the point it costs (`teach`: it can be bought from tomorrow). */
   | { k: 'point'; by: number } | { k: 'teach' | 'learn'; id: string }
@@ -248,6 +249,7 @@ function apply(c: StoryContent, run: StoryRun, e: Effect, from: string): void {
     case 'clock': s.clocks[e.id] = limit((s.clocks[e.id] ?? 0) + e.by, 0, c.clocks[e.id]!.size); break;
     case 'letter': s.letters[e.id] ??= { at: 'bag' }; break;
     case 'decide': if (s.letters[e.id]?.at === 'bag' && !run.queue.includes(e.id)) run.queue.push(e.id); break;
+    case 'post': if (s.letters[e.id]?.at === 'bag') s.letters[e.id] = { ...s.letters[e.id]!, at: 'delivered' }; break;
     case 'big': s.choices[e.id] = e.is; break;
     case 'point': s.points += e.by; break;
     case 'teach': if (!s.taught.includes(e.id)) s.taught.push(e.id); break;
@@ -303,13 +305,13 @@ const contextFor = (c: StoryContent, run: StoryRun, env: StoryEnv, npcId: string
 });
 /** The story scene a townsperson has for the courier now, if any: the same pick the world makes. */
 export const sceneWith = (c: StoryContent, run: StoryRun, env: StoryEnv, npcId: string): Scene | undefined => {
-  const id = pickTalk(contextFor(c, run, env, npcId), storyTalks(c, run, env)).scene;
+  const id = pickStory(contextFor(c, run, env, npcId), storyTalks(c, run, env));
   return id === undefined ? undefined : sceneById(c, id);
 };
 /** The next scene of a kind that nobody has to be spoken to for (dawn, dusk, a spot), in the same order of preference. */
 export function sceneAt(c: StoryContent, run: StoryRun, env: StoryEnv, at: SceneAt, where?: (x: Scene) => boolean): Scene | undefined {
   const talks = storyTalks(c, run, env);
-  const id = pickTalk(contextFor(c, run, env, ''), { ...talks, talks: c.scenes.filter((x) => x.at === at && (!where || where(x))).map((x) => ({ ...x, npc: '' })) }).scene;
+  const id = pickStory(contextFor(c, run, env, ''), { ...talks, talks: c.scenes.filter((x) => x.at === at && (!where || where(x))).map((x) => ({ ...x, npc: '' })) });
   return id === undefined ? undefined : sceneById(c, id);
 }
 
@@ -412,6 +414,8 @@ function decide(c: StoryContent, run: StoryRun, env: StoryEnv, id: string, what:
   else close(c, run, env);
 }
 
+/** Is there somebody here today to give it to? */
+export const letterFor = (c: StoryContent, l: StoryLetter, s: StoryState): boolean => letterReady(l, s) && hereOn(c, dayOf(c, s)).includes(l.to);
 /** Does the courier know who a letter is for? (No weather or time in it: it is asked everywhere.) */
 export const letterReady = (l: StoryLetter, s: StoryState): boolean => holds(l.ready, s, CALM);
 /** The letter in the bag that this person is waiting for. `again`: also one already put off today. */
@@ -430,7 +434,7 @@ export const goalNow = (c: StoryContent, s: StoryState, env: StoryEnv = CALM): s
 /** An ending as it reads for this courier. */
 export const endingText = (e: Ending, s: StoryState): string[] => e.text.flatMap((x) => (typeof x === 'string' ? [x] : holds(x.if, s, CALM) ? [x.text] : []));
 
-/** Who a letter seems to be for while nobody knows (`ready`): never in town. */
+/** Who a letter seems to be for while nobody knows (`ready`), or while they are not here: never in town. */
 export const NOBODY = 'story_nobody';
 const personNeeds = (id: string) => `story:${id}`;
 /**
@@ -440,7 +444,7 @@ const personNeeds = (id: string) => `story:${id}`;
 export function openBook(c: StoryContent): void {
   Object.assign(haunts, c.stands ?? {});
   const nobody: StoryPerson = { id: NOBODY, name: 'Somebody', title: 'who, nobody knows', look: getNpcDef('hilda_sorter').look };
-  for (const p of [...(c.people ?? []), ...(c.letters.some((l) => l.ready) ? [nobody] : [])]) {
+  for (const p of [...(c.people ?? []), nobody]) {
     if (npcDefs.some((n) => n.id === p.id)) continue;
     const first = c.days.map((d) => d.places?.[p.id]).find(Boolean), at = first ? haunts[first] : undefined;
     npcDefs.push({ district: '', homeSpawn: '', likes: [], lines: [], stories: [], ...p, requires: personNeeds(p.id) });

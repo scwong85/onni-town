@@ -1,0 +1,255 @@
+# ---- Day 1: a quiet day, at home ----
+
+day home quiet: Eleven kilometres
+  elsewhere fogpoint: Koivu Bay
+  start: yard
+  place aatos: oven
+  place lehto: gate
+  place saari: papers
+  place timo: jetty
+  place halme: van
+  goal: Your last day on Grandpa's road. He is waiting by the oven.
+  goal if seen aatos_morning: Three stops: Mrs Lehto at the gate, widow Saari, and Timo out on the jetty.
+  goal if seen lehto_gate, seen saari_step, seen timo_jetty: That was the round. There is a badly parked van by the road.
+  goal if seen halme_van: Go back to Grandpa at the oven.
+  goal if seen aatos_last: Say goodbye to anyone you like. Then find Halme at the van.
+  goal if seen halme_lift: Your lift is ready when you are.
+  until: seen halme_lift
+
+scene home_dawn at dawn
+  day: home
+  > Five in the morning. Somebody has lit the stove, buttered the bread and polished your boots.
+  > The same somebody is outside, pretending not to wait.
+
+scene aatos_morning with aatos
+  day: home
+  aatos: You're late. It's four minutes to five.
+  * You were up at three, Grandpa. I heard you.
+    aatos: That was the kettle. The kettle gets up at three.
+  * You polished my boots.
+    aatos: Somebody had to, and I was passing. In the dark. With a brush.
+  aatos: One road. Eleven kilometres. Forty years. And today it's three stops.
+  aatos: The rest have moved to the city or the churchyard. Neither takes the local paper.
+  > He gives you the satchel. The buckle has been mended with fishing line so often that it is mostly fishing line.
+  aatos: The Lehtos. Widow Saari. And Timo on the jetty, who never gets any post. Take him a biscuit.
+  * Walk it with me. Last time.
+    aatos: On these knees? We'd be there on Thursday. Go on. I'll listen for the letterboxes.
+    > All the letterboxes on this road squeak. He says he knows them apart. You have never caught him out.
+    ! trust aatos +1
+  * And after that?
+    aatos: After that there's coffee. Never plan past the coffee.
+  ! fact three_stops
+
+scene aatos_wait with aatos
+  day: home
+  if: seen aatos_morning, not seen halme_van
+  again: daily
+  aatos: I heard the Lehtos' gate, and I heard you stop to look at the sea. Don't let me hurry you.
+
+scene lehto_gate with lehto
+  day: home
+  if: seen aatos_morning
+  > A sign on the gate says BEWARE OF THE DOG. Under it, smaller: HE MEANS WELL.
+  lehto: Stand still. He's only reading you.
+  > A corgi goes twice round your boots and stops at the pocket with the biscuit in it.
+  lehto: His great-great-grandfather bit your grandfather. Nineteen seventy-nine. We still send a card.
+  > You give her the post: a seed catalogue, and an envelope from the city with a window in it.
+  lehto: That'll be the flat. My son's found us one. It has a lift. I've nothing against lifts.
+  * And the garden?
+    lehto: There's a balcony. I've measured it. It will take one tomato, if the tomato is reasonable.
+  * And the dog?
+    lehto: They've a rule about dogs. I was hoping somebody with legs would ask me that.
+  lehto: He'd follow you, you know. He'd say it was his idea.
+  * Come on, then. If you're coming.
+    > He is through the gate before you've finished the sentence.
+    lehto: Well! He might have looked back. No. Good. That's how it should be.
+    ! animal corgi
+  * I'll think about it.
+    lehto: Think, then. He'll be here. Reading people.
+
+scene lehto_again with lehto
+  day: home
+  if: seen lehto_gate
+  again: daily
+  [if animal corgi] lehto: Is he behaving? Don't tell me. I'd rather believe it.
+  [if not animal corgi] lehto: He's still here. He's pretending he hasn't been watching you.
+  * [if not animal corgi] I'd like him to come with me.
+    > The corgi has already packed. It turns out to be a stick.
+    ! animal corgi
+  * [if animal corgi] I can't take him after all.
+    > He walks back in and sits down behind the sign, very straight.
+    lehto: Never mind him. He's proud of that sign.
+    ! animal none
+  * Good luck with the tomato.
+    lehto: I'll send your grandfather a photograph. He'll say it's small.
+
+scene saari_step with saari
+  day: home
+  if: seen aatos_morning
+  > On the gatepost stands a cup of coffee, with the saucer on top to keep it warm.
+  saari: That's his. Twenty winters. He thinks I make too much by mistake.
+  * Why don't you tell him?
+    saari: And have him say "no, thank you"? At my age?
+  * I could tell him.
+    saari: You will not. You will carry the cup, and say nothing, like a professional.
+  > Behind her, a grey cat is asleep on several hundred newspapers.
+  saari: I take eleven papers. I read one. But a person with eleven papers gets a postman every day.
+  > You give her all eleven. She signs for them, which nobody has to do for newspapers.
+  saari: The cat came with them. I don't know which one. She's been looking for somebody who goes further.
+  * She can come as far as she likes.
+    > The cat stands up, stretches at both ends, and walks out past you as if you were holding the door.
+    ! animal cat
+  * She looks settled here.
+    saari: She looks settled everywhere. It's a gift. I haven't got it.
+  ! fact cup
+
+scene saari_again with saari
+  day: home
+  if: seen saari_step
+  again: daily
+  saari: Has he drunk it? No, don't say. Did he say anything about the saucer?
+  * [if not animal cat] Is the cat still free?
+    > The cat opens one eye, checks a clock you can't see, and comes.
+    ! animal cat
+  * [if animal cat] The cat ought to stay with you.
+    > The cat is back on the sports pages before you have finished saying it.
+    saari: There. You see? She was only being polite to one of us.
+    ! animal none
+  * He says you never learned to measure.
+    saari: Does he. Forty years in houses other than his own, and that's what he's noticed.
+
+scene timo_jetty with timo
+  day: home
+  if: seen aatos_morning
+  timo: Anything for me?
+  * A biscuit.
+    timo: Who from?
+    you: The Post Office.
+    > He reads the biscuit on both sides before he eats it.
+  * Not today, Timo.
+    timo: That's what he says too. Then he gives me a biscuit.
+    > You give him the biscuit.
+  > Beside the jetty a round grey head comes up. It looks at you like somebody at a border.
+  timo: That's the Inspector. She wants to know if you've anything to declare.
+  timo: She never comes up for the van. I think it's the boots. She likes a person with boots.
+  timo: Would you write to me? From there? It doesn't have to say anything.
+  * I'll write.
+    timo: You don't have to promise. Everybody promises. Just do it by accident.
+    ! fact write_timo
+    ! trust timo +1
+  * I'm not very good at letters.
+    timo: Then just send the envelope.
+  timo: She could go too, you know. It's sea all the way. But you'd have to ask her properly.
+  * Would the Inspector care to come to Onni?
+    > She considers it. She goes under, and comes up on the other side of the jetty, facing the right way.
+    ! animal seal
+  * She has a bay to look after.
+    timo: That's true. Somebody has to.
+
+scene timo_again with timo
+  day: home
+  if: seen timo_jetty
+  again: daily
+  timo: If you see a really big ship, would you put it in the letter? If there is a letter.
+  * [if not animal seal] Is the Inspector still open to offers?
+    > A round head comes up at once. Somebody has been listening.
+    ! animal seal
+  * [if animal seal] The Inspector should stay with you.
+    timo: Really?
+    > He tries very hard to look like somebody it doesn't matter to.
+    ! animal none
+    ! trust timo +1
+  * I'll look out for ships.
+    timo: Big ones.
+
+scene halme_van with halme
+  day: home
+  if: seen lehto_gate, seen saari_step, seen timo_jetty
+  > A little red van, parked so badly that it must have been on purpose.
+  halme: Oh good, it's you. I mean, good morning. Is your grandfather in?
+  you: He's by the oven. You can see him from here.
+  halme: Yes. He waved. He waves every day, at ten past nine.
+  > He takes a stiff white envelope out of the glovebox. It has a coffee ring on it.
+  halme: I'm supposed to hand him this. I've been supposed to for nine days.
+  halme: But he keeps giving me coffee. You can't give a man that when he has just given you coffee.
+  * What is it?
+    halme: Company paper. It says thank you in four places. That's how you can tell.
+  * You want me to do it.
+    halme: I want nobody to do it. But you're family, and I'm parked on a flowerbed.
+  ! letter notice
+  halme: I can run you to the Onni road after. I go past it. I go past everything. That's the job, now.
+
+scene halme_wait with halme
+  day: home
+  if: seen halme_van, not seen aatos_last
+  again: daily
+  halme: No hurry. I'm only eleven minutes behind. The van tells them, you know. It rings them up itself.
+
+scene aatos_last with aatos
+  day: home
+  if: seen halme_van
+  priority: 2
+  > You put widow Saari's coffee down beside him. It is still just warm.
+  aatos: She's made too much again. Twenty winters, and never learned to measure.
+  * I think she can measure, Grandpa.
+    > He looks into the cup for some time.
+    aatos: I'll take the saucer back myself, then. It's only up the road.
+    ! fact saucer
+  * Mm.
+    aatos: You said that like a professional.
+  aatos: So. Onni. I looked it up. A square, a fountain and a clock. They want a courier who can walk.
+  aatos: They had a boat once, that took the post out to the islands. I'd have liked that. All the letterboxes wet.
+  > He sweeps the oven, which is clean.
+  aatos: I'm not going to ask when you're coming back.
+  * [big leaving=promise] Midsummer. I promise.
+    aatos: Midsummer.
+    > He chalks it on the oven wall, where he counts the loaves. He goes over it twice.
+  * [big leaving=honest] I don't know when, Grandpa.
+    aatos: Good. That's the first thing anyone has told me this week that wasn't printed.
+    > He means it. It takes him a moment, but he means it.
+  * [big leaving=ask] Say "stay", and I'll stay.
+    > He opens his mouth. He shuts it. He picks up the brush again.
+    aatos: That's no parcel to hand to an old man.
+    aatos: Go. And if you're ever cross that I didn't say it, be cross. I'll keep it on the shelf with the others.
+  aatos: Take somebody with you. A road is too long for one. I had the Lehtos' dog, in a way.
+  > The light has gone long and yellow. It does that here, all at once, as if somebody had been waiting for you to finish.
+  ! evening
+  ! point
+
+scene aatos_bye with aatos
+  day: home
+  if: seen aatos_last
+  again: daily
+  aatos: Still here? You'll be late. I've never been so pleased with anyone for being late.
+  [if fact saucer] aatos: I've washed the saucer. I washed it twice. Do you think that's too much?
+
+scene halme_lift with halme
+  day: home
+  if: seen aatos_last
+  halme: Mind the seat, it's parcels. Mind the floor, it's also parcels.
+  [if animal corgi] > The corgi is already in the passenger seat. It has the look of somebody who booked.
+  [if animal cat] > The cat is on the bonnet, over the warm bit. It isn't clear who has invited whom.
+  [if animal seal] > In the back there is a fish crate full of seawater, and in the crate, the Inspector.
+  [if not animal corgi, not animal cat, not animal seal] halme: Just you? There are three animals looking at my van.
+  * [if not animal corgi, not animal cat, not animal seal] The corgi can come.
+    > It is in the passenger seat before the door is open. Nobody sees how.
+    ! animal corgi
+  * [if not animal corgi, not animal cat, not animal seal] The cat can come.
+    > The cat takes the bonnet, over the warm bit, and shuts its eyes.
+    ! animal cat
+  * [if not animal corgi, not animal cat, not animal seal] The seal can come.
+    halme: I've a fish crate. I never thought I'd say that and have it be the answer.
+    ! animal seal
+  * [if animal corgi or animal cat or animal seal] That's everybody.
+    halme: One animal to a van. It isn't a rule. I just think there'd be politics.
+  halme: Whenever you're ready. If you want to swap, swap now. After the bend I can't turn round.
+
+scene home_dusk at dusk
+  day: home
+  > The road goes by backwards. You have never seen it from a seat.
+  > At the gate somebody is waving. It isn't ten past nine.
+  [if chose leaving promise] > Behind him, on the oven wall, you can still read it. He has underlined it.
+  [if chose leaving honest] > He keeps it up until the bend. He doesn't know when, either.
+  [if chose leaving ask] > You watch his mouth, in case. He is only counting the letterboxes.
+  [if trust halme 1] halme: He'll wave tomorrow as well. I'll slow down for it. The van can tell them what it likes.
+  [if letter notice bag] > The company's letter is still behind the flap. It weighs nothing. You can feel exactly where it is.

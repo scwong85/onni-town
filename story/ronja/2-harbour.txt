@@ -1,0 +1,154 @@
+# ---- Day 2: a round, in Onni ----
+
+day harbour round: Stamp straight, address clear
+  start: harbour
+  place marit: market_w
+  goal: Report to Halla at the post office. She is on the harbour street.
+  goal if seen halla_first: Carry the mail. And Rasmus, next door, is waving a form at you.
+  goal if letter grain bag: Carry the mail until sunset. Talk to anyone who has a moment.
+  until: seen halla_first, letter grain bag
+
+scene harbour_dawn at dawn
+  day: harbour
+  > Onni. A square, a fountain, and a clock that is one minute ahead of yours.
+  [if animal corgi] > The corgi reads the whole square in four minutes and comes back with somebody's bun.
+  [if animal cat] > The cat has found the one warm step in the harbour. It looks at you as if you were late.
+  [if animal seal] > In the canal, the Inspector is going from boat to boat. She makes it twelve. She goes round again.
+
+scene halla_first with halla
+  day: harbour
+  halla: You're Ronja. You're four minutes early. I like you already, so don't spoil it.
+  halla: Harbour here, Old Town over the canal. Stamp straight, address clear. Questions?
+  * Where does the post for the far places go?
+    halla: It doesn't. Boat, bus, bridge. They all broke in one winter, before your time. Before mine, at this desk.
+    > She straightens a stamp that was straight.
+    halla: I mean to have them open again. One at a time. It needs everybody, so I need everybody calm.
+  * Is that only half a sandwich?
+    halla: Half at lunch, half at tea. Discipline. You haven't had breakfast, have you?
+    > She looks at the half for tea. Then it is yours.
+    ! trust halla +1
+    ! fact fed
+  * My grandfather had one road for forty years.
+    halla: Then you'll know. It isn't the walking. It's the gates.
+    halla: We had roads like that. Boat, bus, bridge. One winter, and all of them broken.
+  ! fact routes
+  [if letter notice bag] halla: That one in your bag isn't ours. That's a company envelope.
+  [if letter notice bag] halla: If it's bad news, it can go up on tonight's coast van. If it's yours, it can stay.
+  * [if letter notice bag] It's my grandfather's. Post it.
+    > She stamps it straight. You watch it go into the tray, and then you watch the tray.
+    ! post notice
+    ! fact posted
+  * [if letter notice bag] I'll keep it a bit longer.
+    halla: As you like. They don't get lighter. People always think they will.
+  * [if not letter notice bag] Anything else I should know?
+    halla: Mind the gull. Mind Rasmus. He's my nephew, he's very thorough, and he's been up since four with a rack.
+  halla: Off you go. A busy courier is a happy town.
+
+scene rasmus_rack with rasmus
+  day: harbour
+  if: seen halla_first
+  rasmus: Oh! The new courier. Good. Good good good. I've got something there isn't a form for.
+  > He checks the sky for the gull. Then he opens his folder.
+  rasmus: I moved the big rack, to make room for form 12C. This was behind it. Standing up. Very straight.
+  > A brown envelope, stiff with age. Somebody has pressed so hard that the pencil went through in two places.
+  rasmus: "To the one who keeps the grain." That's not a name. "4 Granary Steps." That's not a street!
+  rasmus: And it's stamped "Received". The ninth of December, forty years ago. But we haven't received it. I'd know.
+  * So it's a bit late.
+    rasmus: There's a box for that! "Reason for delay." But the only one you can tick is "weather".
+  * Why don't you give it to Halla?
+    rasmus: I did. She said, "Put it back where it was." Then she said, "No." Then she ate her sandwich. At nine!
+    [if fact fed] rasmus: The lunch half. The tea half was gone. She wouldn't say where.
+  * That took some lifting, that rack.
+    > He goes pink, and shows you a plaster on his thumb.
+    rasmus: Nobody's asked about the rack.
+    ! trust rasmus +1
+  rasmus: Would you take it? You're new. New people can ask things.
+  ! letter grain
+  ! fact grain_letter
+
+scene bram_step with bram
+  day: harbour
+  bram: Ahoy! A new one. Sit a moment. I sailed eleven seas, you know.
+  * Which was the best?
+    bram: The bit just before the harbour. Same bit, every time. You can smell the bakery and nobody's asked you anything yet.
+    ! trust bram +1
+  * What happened to the mail boat?
+    > He has found a very small mark on a very clean step.
+    bram: She stopped.
+    you: Sank?
+    bram: Stopped. Boats do. Hand me that rag, would you?
+    ! fact boat
+  * [if animal seal] My seal seems to like your corner of the quay.
+    bram: That's where the mail boat tied up. She'd remember the rope, or her grandmother would.
+    bram: They've long memories, seals. I wouldn't want one.
+    ! fact boat
+
+scene marit_crate with marit
+  day: harbour
+  marit: Hello, courier! Are you a reader? You must be. Look at the size of that bag.
+  marit: I buy old letters at markets. Lost post. I got a whole box down the coast once, and every one was for this town.
+  * Can I see them?
+    marit: They're with my cousin, three harbours down. I'll bring them, next time the tide's going my way.
+    marit: You're the first person who has asked. Isn't that odd? I always mention it. People say, "How nice."
+    ! trust marit +1
+  * Did you read any?
+    marit: One. It said "please" three times, and it was only about flour. I closed the box after that.
+  ! fact marit_box
+
+scene pip_boats with pip
+  day: harbour
+  pip: Oh hello, dear. Cold hands? You're the new one. I'm Mrs Pip. There's only the one of me.
+  pip: Twelve boats this morning. It was thirteen yesterday. I like to keep an eye on it.
+  * Which one has gone?
+    pip: The one that's never there, dear.
+  * Do you count everything?
+    pip: My husband counted. Sacks, mostly. When he stopped, somebody had to go on. It seemed rude not to.
+  [if animal cat] > The cat jumps up on the chair by her window, turns round once, and is asleep. Mrs Pip looks at it with respect.
+  [if animal corgi] > The corgi sits down on her foot. She doesn't move the foot for the rest of the conversation.
+  pip: You couldn't let me have a stamp? I never post anything. But I like to have one in.
+  * Here. The one with the gull.
+    > She puts it in a tin with the good buttons, where she can find it.
+    ! fact stamp_given
+    ! trust pip +1
+  * Who would you write to?
+    pip: Oh, nobody, dear. That's what makes it so silly.
+
+scene hilda_stamp with hilda
+  day: harbour, granary
+  if: fact grain_letter
+  hilda: Mind the cobbles. You walk like somebody from a gravel road. It'll be the left boot that goes first.
+  > You show her the brown envelope. She holds it well away from her. There is nothing wrong with her eyes.
+  hilda: That's Ragnar's stamp. He always leaned on the nine.
+  hilda: But I emptied the last sack myself. The end of November. After that there was no boat, so there was no sack.
+  * Then what came on the ninth of December?
+    hilda: Nothing did.
+    > She gives it back quickly, as if it were hot.
+  * It was behind the big rack.
+    hilda: I dusted behind that rack every Friday for thirty years.
+    hilda: I'd have noticed a letter. I'd have noticed a crumb.
+    ! trust hilda +1
+  ! fact stamped
+
+scene eino_hello with eino
+  day: harbour
+  eino: Mm. Hello.
+  * Any luck today?
+    eino: Two herring. One of them was mine from yesterday.
+  * [if animal seal] I'm sorry about my seal.
+    eino: Mm. She asked first.
+    > He throws the Inspector a herring. It is, you understand, a great deal of conversation.
+    ! trust eino +1
+  * Do you ever fish out past the point?
+    eino: No.
+    > After a while he adds something, as though it cost money.
+    eino: Used to see their lamp from there.
+
+scene harbour_dusk at dusk
+  day: harbour
+  > The sun goes down behind Old Town. You count the boats. It must be catching. Twelve.
+  [if not letter grain bag] > Rasmus is waiting on your step, with one eye on the roof. There was something behind the big rack.
+  [if not letter grain bag] rasmus: It's from forty years ago. It says "Received", and it's for a street we haven't got. You're new. You can ask.
+  [if not letter grain bag] ! fact grain_letter
+  [if not letter grain bag] ! letter grain
+  [if fact write_timo] > Before bed you write to Timo. "There is a gull here that a grown man is afraid of." You post it by accident.
+  [if fact posted] > Somewhere up the coast, the white envelope is on its way to the oven. It will be there before the coffee.

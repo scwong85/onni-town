@@ -226,7 +226,7 @@ class Story:
             return {"k": "fact", "id": self.need(at, "fact", m[1])}
         if m := re.fullmatch(rf"(trust|side|clock)\s+({ID})\s+([+-]\d+)", t):
             return {"k": m[1], "id": self.meter(at, m[1], m[2]), "by": int(m[3])}
-        if m := re.fullmatch(rf"(letter|decide)\s+({ID})", t):
+        if m := re.fullmatch(rf"(letter|decide|post)\s+({ID})", t):
             return {"k": m[1], "id": self.need(at, "letter", m[2])}
         if m := re.fullmatch(rf"big\s+({ID})\s*=\s*({ID})", t):
             return {"k": "big", **self.big(m[1], m[2])}

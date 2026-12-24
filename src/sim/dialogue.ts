@@ -95,7 +95,7 @@ export interface StoryTalks {
 }
 
 /** The story scene that fits best: priority first, then the most particular, then by the day's seed. */
-function pickStory(c: TalkContext, story: StoryTalks): string | undefined {
+export function pickStory(c: TalkContext, story: StoryTalks): string | undefined {
   const own = story.talks.filter((t) => t.npc === c.npcId && fits(t.when, c) && story.open(t));
   if (!own.length) return undefined;
   const score = (t: StoryTalk) => (t.priority ?? 0) * 1000 + specificity(t.when) + story.weight(t);

@@ -1,0 +1,130 @@
+# ---- Day 4: a climb ----
+
+day cliffs climb: It will not let go
+  task: meri
+  place henrik: cl_ropewalk
+  place kerttu: cl_herbbank
+  goal: Find Henrik at the rope walk, under the cliffs in the west.
+  goal if seen henrik_hook: Pick up the jam for Meri and take it up the cliffs. Use the hook.
+  goal if passed or failed: Talk to Meri. Then have a look by the wind vane, up on top.
+  goal if seen the_tin: Go down to Hilda in Old Town, or just call it a day.
+  until: seen the_tin
+
+scene cliffs_dawn at dawn
+  day: cliffs
+  > A note under the door, in letters like knots: COME TO THE ROPE WALK. BRING HANDS. HENRIK.
+  [if animal corgi] > The corgi has brought its own rope. It is somebody's washing line.
+  [if animal cat] > The cat looks up at the cliffs, then at you, and offers no opinion.
+  [if animal seal] > The Inspector looks up at the cliffs for some time. She will be supervising from below.
+  [if seen lehto_gate, trust halme 1] > And a postcard from Halme. "Slowed down for the wave. Four minutes late. Nobody died."
+
+scene henrik_hook with henrik
+  day: cliffs
+  henrik: You're the one with the boots. Give me your hands.
+  > He looks at them the way other people look at the sky before washing day.
+  henrik: Walker's hands. They'll do. The head complains, the hands learn. Catch.
+  > A line goes past your ear, round the beam behind you, and comes back as if it lived there.
+  henrik: Mail hook. Every courier had one, when the round still went up. Look at the edge. Throw. Let the rope do the thinking.
+  * What if it lets go?
+    henrik: It won't.
+    > He thinks about it, because he is an honest man.
+    henrik: Not on purpose.
+  * Whose was this one?
+    > He turns it over. Two letters are burned into the handle: N.P. Somebody has been at them with sandpaper.
+    henrik: Found it on my ladder, one spring. Oiled. I asked about. Nobody had lost it. They all said so very quickly.
+    ! fact hook_np
+  ! learn hook
+  henrik: Meri is on the top with no breakfast. Take her the jam. It's glass, so mind how you land.
+  henrik: And if you pass my ladder, ask it how it is.
+
+scene henrik_ladder with henrik
+  day: cliffs
+  if: seen henrik_hook, passed or failed
+  henrik: Well? What did the ladder say?
+  * It didn't complain.
+    henrik: No. It never does.
+    > He goes back to his rope, but he is pleased. The rope goes faster.
+    ! trust henrik +1
+  * It says somebody else has been climbing it.
+    henrik: Mm. There's mud on the third rung most Mondays. A sea boot. I wipe it off.
+    henrik: I don't ask a rope who it's holding.
+    ! trust henrik +1
+
+scene meri_top with meri
+  day: cliffs
+  if: passed or failed
+  [if passed] meri: Jam! And you, with the sea behind you! Don't move. No, do move, jam first.
+  [if failed] meri: Was that the jam? On the rocks? Wait, don't clean it up. Look at that red!
+  meri: I'm painting every house in town. There's one place I can't get right. Look. What's wrong with it?
+  > The canal, the far bank, eleven steps. Above the steps, where a wall should be, she has painted very careful sky.
+  * It needs a door.
+    > She looks at you, and then at the picture, and then for quite a long time at the picture.
+    ! trust meri +1
+  * The sky is very good.
+    meri: It is, isn't it? It's just in the wrong place.
+  meri: I did that wall for real, last spring. Someone wanted the old letters gone. Big ones. GRAN-something. I was paid in geraniums.
+  * Who paid you?
+    meri: I promised not to say!
+    > There are eleven pots of geraniums behind her easel. You have seen their cousins, on a sill across the canal.
+  * Weren't you sorry to cover them?
+    meri: I was, a bit. I did them very thin. They'll come through in a year or two. Things do, if you paint them thin.
+  ! fact painted
+  meri: Oh, and there's a tin under the wind vane. It isn't mine, and it isn't Aarne's. I just paint round it.
+
+scene the_tin at spot -82 7.5 -51 letterbox
+  day: cliffs
+  if: seen henrik_hook
+  > Under the wind vane there is a biscuit tin with a flat stone on the lid. It is opened often. One side has no rust.
+  > Inside: a candle end, a pencil, half a packet of ginger biscuits, and one white envelope, sealed.
+  > "Ragnar." No street. On the back, in pencil, somebody has written: "Not yet."
+  > You know the ink. It is all over a sorting frame in Old Town. This is one of Hilda's.
+  > A small round bird is watching from the vane. It doesn't look like a bird that worries about biscuits.
+  ! fact tin
+  * Take the letter with you.
+    > You put the stone back. The bird looks at the stone, then at you, and moves its feet.
+    ! letter tin
+  * Leave it all as it was.
+    > You put the stone back exactly. The bird seems to feel it was a little more to the left.
+    ! fact left_tin
+
+scene aarne_lamp with aarne
+  day: cliffs
+  aarne: Mind the edge. It's further down than it looks.
+  * Can you see far from here?
+    aarne: Twenty miles, with a clean lens. There used to be another light, straight across. We'd say goodnight to each other.
+  * Is it lonely?
+    aarne: No, no. There's the sea. We get along. There used to be a lamp across the bay. My cousin's.
+  aarne: Then it was put... It went out. One winter. They do go out.
+  > He polishes a clean piece of brass until you can see both your faces in it. His looks away first.
+  ! fact lamp
+
+scene kerttu_night with kerttu
+  day: cliffs
+  kerttu: Mint for tempers, yarrow for scrapes. You'll be wanting the yarrow, if Henrik's given you that thing.
+  * What have you got for a bad conscience?
+    kerttu: Digging. It isn't a herb, but it works.
+    > She gives you the yarrow anyway.
+    ! trust kerttu +1
+  * Does anyone else pick up here?
+    kerttu: Somebody comes by at night, with a covered lamp. They never step on anything. I put a white stone by the seedlings for them.
+    kerttu: Next morning there was a white stone by my door. That's manners.
+
+scene hilda_wait with hilda
+  day: cliffs
+  if: seen the_tin, not letter tin bag, not letter tin delivered, not letter tin returned
+  hilda: You've been up to the vane. You've got the wind in your hair. Did you see anything?
+  * A tin of ginger biscuits.
+    > She stops, with a letter in the air above row two.
+    hilda: He could never keep the lid on them. Ragnar. They went soft.
+    > The letter goes into its slot. It is the wrong slot. She doesn't notice, and you don't say.
+  * Only a bird.
+    hilda: A round one? They follow the post, those. Or they did.
+
+scene cliffs_dusk at dusk
+  day: cliffs
+  > From your window you can see the big lamp go round. Under it, for a moment, there is a smaller one, going up.
+  > It stops by the wind vane.
+  [if fact left_tin] > It stays a minute. Then it dips, once, and goes out.
+  [if letter tin delivered] > It stays there a long time. You think about somebody holding a tin with nothing in it for them.
+  [if letter tin returned] > It stays a minute. Then it dips, once, towards the town. You step back from the glass.
+  [if letter tin bag] > It stays there a long time. In your bag is a letter that says "Not yet". You haven't yet, either.

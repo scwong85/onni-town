@@ -1,0 +1,7267 @@
+{
+ "id": "ronja",
+ "title": "The Long Round",
+ "courier": "ronja",
+ "facts": {
+  "three_stops": "Three stops on the last round: the Lehtos, widow Saari, and Timo on the jetty.",
+  "cup": "Widow Saari has put coffee on her gatepost for Grandpa for twenty winters. He thinks she makes too much.",
+  "round_closed": "From Friday there is no round on Grandpa's road.",
+  "depot": "Letters for Grandpa's road will wait at a depot, 140 kilometres away, \"until called for\".",
+  "routes": "Onni's far routes all broke in one winter, forty years ago: the boat, the bus and the bridge.",
+  "grain_letter": "A letter from that winter turned up behind a rack: \"To the one who keeps the grain, 4 Granary Steps\".",
+  "stamped": "It is stamped \"Received, 9 December\". Hilda emptied the last sack in November.",
+  "boat": "Bram says the mail boat stopped. Not sank, not broke. Stopped.",
+  "marit_box": "Marit bought a box of old letters down the coast. All of them are addressed to Onni.",
+  "two_letters": "Two letters, thirteen years apart, for the same door: 4 Granary Steps.",
+  "where": "Granary Steps were down at the canal, where the canal steps are now.",
+  "rhyme": "The children skip to a rhyme with Granary Steps in it. It ends: \"nobody, nobody, nobody ask why.\"",
+  "marks": "Two children were measured on the door frame at 4 Granary Steps: H and L. L was always taller.",
+  "sister": "Mrs Pip was Miss Pip of 4 Granary Steps. Her sister Lempi went over the pass in 1974.",
+  "helmi": "The blue letter is from Lempi to her sister Helmi. She was going over the pass in 1974.",
+  "halla_wait": "Halla knows something about Granary Steps. She wants the routes open first, and the questions after.",
+  "hook_np": "The old mail hook has two letters burned into the handle, and somebody has sanded at them: N.P.",
+  "painted": "Somebody paid Meri in geraniums to paint over the old letters at the canal steps.",
+  "lamp": "Aarne nearly said that the Fog Point lamp was put out. Then he said it went out.",
+  "tin": "There is a biscuit tin under the wind vane. One of Hilda's winter letters to Ragnar was in it, never opened.",
+  "lantern": "Some nights a lantern goes over the Hill. It dips when it passes a house, like a hat.",
+  "sign": "The week Veikko carved the post office sign, he was paid cash to take a street sign down.",
+  "flask": "At the closed gate to the pass someone left warm coffee and two cups. The note was signed N.P.",
+  "keeper": "Mr Pip kept the granary. Mrs Pip still has the key.",
+  "maja": "Maja, seven and a half, of Fog Point, wrote to ask for one sack of flour. Nobody answered.",
+  "saucer": "",
+  "write_timo": "",
+  "stamp_given": "",
+  "posted": "",
+  "fed": "",
+  "left_tin": "",
+  "pipe": "",
+  "wax": "",
+  "salt": "",
+  "drank": ""
+ },
+ "clocks": {},
+ "sides": {},
+ "days": [
+  {
+   "id": "home",
+   "shape": "quiet",
+   "title": "Eleven kilometres",
+   "src": "ronja/1-home.txt:3",
+   "goal": "Your last day on Grandpa's road. He is waiting by the oven.",
+   "goals": [
+    {
+     "if": {
+      "k": "seen",
+      "id": "aatos_morning"
+     },
+     "text": "Three stops: Mrs Lehto at the gate, widow Saari, and Timo out on the jetty."
+    },
+    {
+     "if": {
+      "k": "all",
+      "of": [
+       {
+        "k": "seen",
+        "id": "lehto_gate"
+       },
+       {
+        "k": "seen",
+        "id": "saari_step"
+       },
+       {
+        "k": "seen",
+        "id": "timo_jetty"
+       }
+      ]
+     },
+     "text": "That was the round. There is a badly parked van by the road."
+    },
+    {
+     "if": {
+      "k": "seen",
+      "id": "halme_van"
+     },
+     "text": "Go back to Grandpa at the oven."
+    },
+    {
+     "if": {
+      "k": "seen",
+      "id": "aatos_last"
+     },
+     "text": "Say goodbye to anyone you like. Then find Halme at the van."
+    },
+    {
+     "if": {
+      "k": "seen",
+      "id": "halme_lift"
+     },
+     "text": "Your lift is ready when you are."
+    }
+   ],
+   "away": {
+    "district": "fogpoint",
+    "name": "Koivu Bay"
+   },
+   "start": "yard",
+   "until": {
+    "k": "seen",
+    "id": "halme_lift"
+   },
+   "places": {
+    "ronja_aatos": "oven",
+    "ronja_lehto": "gate",
+    "ronja_saari": "papers",
+    "ronja_timo": "jetty",
+    "ronja_halme": "van"
+   }
+  },
+  {
+   "id": "harbour",
+   "shape": "round",
+   "title": "Stamp straight, address clear",
+   "src": "ronja/2-harbour.txt:3",
+   "goal": "Report to Halla at the post office. She is on the harbour street.",
+   "goals": [
+    {
+     "if": {
+      "k": "seen",
+      "id": "halla_first"
+     },
+     "text": "Carry the mail. And Rasmus, next door, is waving a form at you."
+    },
+    {
+     "if": {
+      "k": "letter",
+      "id": "grain",
+      "is": "bag"
+     },
+     "text": "Carry the mail until sunset. Talk to anyone who has a moment."
+    }
+   ],
+   "start": "harbour",
+   "until": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "halla_first"
+     },
+     {
+      "k": "letter",
+      "id": "grain",
+      "is": "bag"
+     }
+    ]
+   },
+   "places": {
+    "marit_books": "market_w"
+   }
+  },
+  {
+   "id": "granary",
+   "shape": "question",
+   "title": "Number four",
+   "src": "ronja/3-steps.txt:3",
+   "goal": "Find 4 Granary Steps. Try people who remember streets: Rasmus, Hilda, Vesa. Or Juho, by the canal.",
+   "goals": [
+    {
+     "if": {
+      "k": "fact",
+      "id": "where"
+     },
+     "text": "Look at the canal steps, on this side of the water, west of the post office."
+    },
+    {
+     "if": {
+      "k": "seen",
+      "id": "the_steps"
+     },
+     "text": "Miss H. Pip. Cross the canal and ask Mrs Pip about the blue letter."
+    },
+    {
+     "if": {
+      "k": "all",
+      "of": [
+       {
+        "k": "seen",
+        "id": "the_steps"
+       },
+       {
+        "k": "any",
+        "of": [
+         {
+          "k": "letter",
+          "id": "old",
+          "is": "held"
+         },
+         {
+          "k": "letter",
+          "id": "old",
+          "is": "delivered"
+         },
+         {
+          "k": "letter",
+          "id": "old",
+          "is": "returned"
+         }
+        ]
+       }
+      ]
+     },
+     "text": "Go by the post office. Halla has seen your knees."
+    }
+   ],
+   "start": "harbour",
+   "until": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "halla_ask"
+     },
+     {
+      "k": "any",
+      "of": [
+       {
+        "k": "letter",
+        "id": "old",
+        "is": "held"
+       },
+       {
+        "k": "letter",
+        "id": "old",
+        "is": "delivered"
+       },
+       {
+        "k": "letter",
+        "id": "old",
+        "is": "returned"
+       }
+      ]
+     }
+    ]
+   },
+   "places": {
+    "vesa_teacher": "clock_square_e"
+   }
+  },
+  {
+   "id": "cliffs",
+   "shape": "climb",
+   "title": "It will not let go",
+   "src": "ronja/4-cliffs.txt:3",
+   "goal": "Find Henrik at the rope walk, under the cliffs in the west.",
+   "goals": [
+    {
+     "if": {
+      "k": "seen",
+      "id": "henrik_hook"
+     },
+     "text": "Pick up the jam for Meri and take it up the cliffs. Use the hook."
+    },
+    {
+     "if": {
+      "k": "any",
+      "of": [
+       {
+        "k": "task",
+        "is": "passed"
+       },
+       {
+        "k": "task",
+        "is": "failed"
+       }
+      ]
+     },
+     "text": "Talk to Meri. Then have a look by the wind vane, up on top."
+    },
+    {
+     "if": {
+      "k": "seen",
+      "id": "the_tin"
+     },
+     "text": "Go down to Hilda in Old Town, or just call it a day."
+    }
+   ],
+   "task": "meri",
+   "until": {
+    "k": "seen",
+    "id": "the_tin"
+   },
+   "places": {
+    "henrik_ropes": "cl_ropewalk",
+    "kerttu_herbs": "cl_herbbank"
+   }
+  },
+  {
+   "id": "hill",
+   "shape": "quiet",
+   "title": "Somebody else's boots",
+   "src": "ronja/5-hill.txt:3",
+   "goal": "Follow the boot prints. They go east, to the foot of the Hill.",
+   "goals": [
+    {
+     "if": {
+      "k": "seen",
+      "id": "track_foot"
+     },
+     "text": "The prints go up. Follow them to the goat meadow. Liisa may have seen someone."
+    },
+    {
+     "if": {
+      "k": "seen",
+      "id": "track_meadow"
+     },
+     "text": "The prints go down again on the far side, to the old road and its closed gate."
+    },
+    {
+     "if": {
+      "k": "seen",
+      "id": "the_flask"
+     },
+     "text": "Go back down. Across the canal, Mrs Pip has two lamps lit."
+    },
+    {
+     "if": {
+      "k": "seen",
+      "id": "pip_evening"
+     },
+     "text": "It is late. Call it a day whenever you like."
+    }
+   ],
+   "weather": "fog",
+   "start": "harbour",
+   "until": {
+    "k": "seen",
+    "id": "pip_evening"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "home_dawn",
+   "npc": "",
+   "at": "dawn",
+   "src": "ronja/1-home.txt:19",
+   "days": [
+    "home"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Five in the morning. Somebody has lit the stove, buttered the bread and polished your boots."
+      },
+      {
+       "who": "",
+       "text": "The same somebody is outside, pretending not to wait."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "aatos_morning",
+   "npc": "ronja_aatos",
+   "at": "talk",
+   "src": "ronja/1-home.txt:24",
+   "days": [
+    "home"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_aatos",
+       "text": "You're late. It's four minutes to five."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "You were up at three, Grandpa. I heard you.",
+       "to": 2
+      },
+      {
+       "text": "You polished my boots.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_aatos",
+       "text": "One road. Eleven kilometres. Forty years. And today it's three stops."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "The rest have moved to the city or the churchyard. Neither takes the local paper."
+      },
+      {
+       "who": "",
+       "text": "He gives you the satchel. The buckle has been mended with fishing line so often that it is mostly fishing line."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "The Lehtos. Widow Saari. And Timo on the jetty, who never gets any post. Take him a biscuit."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Walk it with me. Last time.",
+       "to": 5
+      },
+      {
+       "text": "And after that?",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_aatos",
+       "text": "That was the kettle. The kettle gets up at three."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_aatos",
+       "text": "Somebody had to, and I was passing. In the dark. With a brush."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "three_stops"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_aatos",
+       "text": "On these knees? We'd be there on Thursday. Go on. I'll listen for the letterboxes."
+      },
+      {
+       "who": "",
+       "text": "All the letterboxes on this road squeak. He says he knows them apart. You have never caught him out."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_aatos",
+        "by": 1
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_aatos",
+       "text": "After that there's coffee. Never plan past the coffee."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "aatos_wait",
+   "npc": "ronja_aatos",
+   "at": "talk",
+   "src": "ronja/1-home.txt:43",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "aatos_morning"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "seen",
+       "id": "halme_van"
+      }
+     }
+    ]
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_aatos",
+       "text": "I heard the Lehtos' gate, and I heard you stop to look at the sea. Don't let me hurry you."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "lehto_gate",
+   "npc": "ronja_lehto",
+   "at": "talk",
+   "src": "ronja/1-home.txt:49",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "aatos_morning"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "A sign on the gate says BEWARE OF THE DOG. Under it, smaller: HE MEANS WELL."
+      },
+      {
+       "who": "ronja_lehto",
+       "text": "Stand still. He's only reading you."
+      },
+      {
+       "who": "",
+       "text": "A corgi goes twice round your boots and stops at the pocket with the biscuit in it."
+      },
+      {
+       "who": "ronja_lehto",
+       "text": "His great-great-grandfather bit your grandfather. Nineteen seventy-nine. We still send a card."
+      },
+      {
+       "who": "",
+       "text": "You give her the post: a seed catalogue, and an envelope from the city with a window in it."
+      },
+      {
+       "who": "ronja_lehto",
+       "text": "That'll be the flat. My son's found us one. It has a lift. I've nothing against lifts."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "And the garden?",
+       "to": 2
+      },
+      {
+       "text": "And the dog?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_lehto",
+       "text": "He'd follow you, you know. He'd say it was his idea."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Come on, then. If you're coming.",
+       "to": 5
+      },
+      {
+       "text": "I'll think about it.",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_lehto",
+       "text": "There's a balcony. I've measured it. It will take one tomato, if the tomato is reasonable."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_lehto",
+       "text": "They've a rule about dogs. I was hoping somebody with legs would ask me that."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He is through the gate before you've finished the sentence."
+      },
+      {
+       "who": "ronja_lehto",
+       "text": "Well! He might have looked back. No. Good. That's how it should be."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "corgi"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_lehto",
+       "text": "Think, then. He'll be here. Reading people."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "lehto_again",
+   "npc": "ronja_lehto",
+   "at": "talk",
+   "src": "ronja/1-home.txt:70",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "lehto_gate"
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "who": "ronja_lehto",
+       "text": "Is he behaving? Don't tell me. I'd rather believe it."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "animal",
+         "id": "corgi"
+        }
+       },
+       "who": "ronja_lehto",
+       "text": "He's still here. He's pretending he hasn't been watching you."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I'd like him to come with me.",
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "animal",
+         "id": "corgi"
+        }
+       },
+       "to": 2
+      },
+      {
+       "text": "I can't take him after all.",
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "to": 3
+      },
+      {
+       "text": "Good luck with the tomato.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The corgi has already packed. It turns out to be a stick."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "corgi"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He walks back in and sits down behind the sign, very straight."
+      },
+      {
+       "who": "ronja_lehto",
+       "text": "Never mind him. He's proud of that sign."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": ""
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_lehto",
+       "text": "I'll send your grandfather a photograph. He'll say it's small."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saari_step",
+   "npc": "ronja_saari",
+   "at": "talk",
+   "src": "ronja/1-home.txt:86",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "aatos_morning"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "On the gatepost stands a cup of coffee, with the saucer on top to keep it warm."
+      },
+      {
+       "who": "ronja_saari",
+       "text": "That's his. Twenty winters. He thinks I make too much by mistake."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Why don't you tell him?",
+       "to": 2
+      },
+      {
+       "text": "I could tell him.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Behind her, a grey cat is asleep on several hundred newspapers."
+      },
+      {
+       "who": "ronja_saari",
+       "text": "I take eleven papers. I read one. But a person with eleven papers gets a postman every day."
+      },
+      {
+       "who": "",
+       "text": "You give her all eleven. She signs for them, which nobody has to do for newspapers."
+      },
+      {
+       "who": "ronja_saari",
+       "text": "The cat came with them. I don't know which one. She's been looking for somebody who goes further."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "She can come as far as she likes.",
+       "to": 5
+      },
+      {
+       "text": "She looks settled here.",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_saari",
+       "text": "And have him say \"no, thank you\"? At my age?"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_saari",
+       "text": "You will not. You will carry the cup, and say nothing, like a professional."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "cup"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The cat stands up, stretches at both ends, and walks out past you as if you were holding the door."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "cat"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_saari",
+       "text": "She looks settled everywhere. It's a gift. I haven't got it."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "saari_again",
+   "npc": "ronja_saari",
+   "at": "talk",
+   "src": "ronja/1-home.txt:106",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "saari_step"
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_saari",
+       "text": "Has he drunk it? No, don't say. Did he say anything about the saucer?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Is the cat still free?",
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "animal",
+         "id": "cat"
+        }
+       },
+       "to": 2
+      },
+      {
+       "text": "The cat ought to stay with you.",
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "to": 3
+      },
+      {
+       "text": "He says you never learned to measure.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The cat opens one eye, checks a clock you can't see, and comes."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "cat"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The cat is back on the sports pages before you have finished saying it."
+      },
+      {
+       "who": "ronja_saari",
+       "text": "There. You see? She was only being polite to one of us."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": ""
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_saari",
+       "text": "Does he. Forty years in houses other than his own, and that's what he's noticed."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "timo_jetty",
+   "npc": "ronja_timo",
+   "at": "talk",
+   "src": "ronja/1-home.txt:121",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "aatos_morning"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "Anything for me?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "A biscuit.",
+       "to": 2
+      },
+      {
+       "text": "Not today, Timo.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Beside the jetty a round grey head comes up. It looks at you like somebody at a border."
+      },
+      {
+       "who": "ronja_timo",
+       "text": "That's the Inspector. She wants to know if you've anything to declare."
+      },
+      {
+       "who": "ronja_timo",
+       "text": "She never comes up for the van. I think it's the boots. She likes a person with boots."
+      },
+      {
+       "who": "ronja_timo",
+       "text": "Would you write to me? From there? It doesn't have to say anything."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I'll write.",
+       "to": 5
+      },
+      {
+       "text": "I'm not very good at letters.",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "Who from?"
+      },
+      {
+       "who": "you",
+       "text": "The Post Office."
+      },
+      {
+       "who": "",
+       "text": "He reads the biscuit on both sides before he eats it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "That's what he says too. Then he gives me a biscuit."
+      },
+      {
+       "who": "",
+       "text": "You give him the biscuit."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "She could go too, you know. It's sea all the way. But you'd have to ask her properly."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Would the Inspector care to come to Onni?",
+       "to": 8
+      },
+      {
+       "text": "She has a bay to look after.",
+       "to": 9
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "You don't have to promise. Everybody promises. Just do it by accident."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "write_timo"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_timo",
+        "by": 1
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "Then just send the envelope."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She considers it. She goes under, and comes up on the other side of the jetty, facing the right way."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "seal"
+       }
+      }
+     ],
+     "next": 7
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "That's true. Somebody has to."
+      }
+     ],
+     "next": 7
+    }
+   ]
+  },
+  {
+   "id": "timo_again",
+   "npc": "ronja_timo",
+   "at": "talk",
+   "src": "ronja/1-home.txt:149",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "timo_jetty"
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "If you see a really big ship, would you put it in the letter? If there is a letter."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Is the Inspector still open to offers?",
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "animal",
+         "id": "seal"
+        }
+       },
+       "to": 2
+      },
+      {
+       "text": "The Inspector should stay with you.",
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "to": 3
+      },
+      {
+       "text": "I'll look out for ships.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "A round head comes up at once. Somebody has been listening."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "seal"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "Really?"
+      },
+      {
+       "who": "",
+       "text": "He tries very hard to look like somebody it doesn't matter to."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": ""
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_timo",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "Big ones."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "halme_van",
+   "npc": "ronja_halme",
+   "at": "talk",
+   "src": "ronja/1-home.txt:165",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "lehto_gate"
+     },
+     {
+      "k": "seen",
+      "id": "saari_step"
+     },
+     {
+      "k": "seen",
+      "id": "timo_jetty"
+     }
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "A little red van, parked so badly that it must have been on purpose."
+      },
+      {
+       "who": "ronja_halme",
+       "text": "Oh good, it's you. I mean, good morning. Is your grandfather in?"
+      },
+      {
+       "who": "you",
+       "text": "He's by the oven. You can see him from here."
+      },
+      {
+       "who": "ronja_halme",
+       "text": "Yes. He waved. He waves every day, at ten past nine."
+      },
+      {
+       "who": "",
+       "text": "He takes a stiff white envelope out of the glovebox. It has a coffee ring on it."
+      },
+      {
+       "who": "ronja_halme",
+       "text": "I'm supposed to hand him this. I've been supposed to for nine days."
+      },
+      {
+       "who": "ronja_halme",
+       "text": "But he keeps giving me coffee. You can't give a man that when he has just given you coffee."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What is it?",
+       "to": 2
+      },
+      {
+       "text": "You want me to do it.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "letter",
+        "id": "notice"
+       }
+      },
+      {
+       "who": "ronja_halme",
+       "text": "I can run you to the Onni road after. I go past it. I go past everything. That's the job, now."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_halme",
+       "text": "Company paper. It says thank you in four places. That's how you can tell."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_halme",
+       "text": "I want nobody to do it. But you're family, and I'm parked on a flowerbed."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "halme_wait",
+   "npc": "ronja_halme",
+   "at": "talk",
+   "src": "ronja/1-home.txt:182",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "halme_van"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "seen",
+       "id": "aatos_last"
+      }
+     }
+    ]
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_halme",
+       "text": "No hurry. I'm only eleven minutes behind. The van tells them, you know. It rings them up itself."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "aatos_last",
+   "npc": "ronja_aatos",
+   "at": "talk",
+   "src": "ronja/1-home.txt:188",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "halme_van"
+   },
+   "priority": 2,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You put widow Saari's coffee down beside him. It is still just warm."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "She's made too much again. Twenty winters, and never learned to measure."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I think she can measure, Grandpa.",
+       "to": 2
+      },
+      {
+       "text": "Mm.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_aatos",
+       "text": "So. Onni. I looked it up. A square, a fountain and a clock. They want a courier who can walk."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "They had a boat once, that took the post out to the islands. I'd have liked that. All the letterboxes wet."
+      },
+      {
+       "who": "",
+       "text": "He sweeps the oven, which is clean."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "I'm not going to ask when you're coming back."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Midsummer. I promise.",
+       "to": 5,
+       "big": {
+        "id": "leaving",
+        "is": "promise"
+       }
+      },
+      {
+       "text": "I don't know when, Grandpa.",
+       "to": 6,
+       "big": {
+        "id": "leaving",
+        "is": "honest"
+       }
+      },
+      {
+       "text": "Say \"stay\", and I'll stay.",
+       "to": 7,
+       "big": {
+        "id": "leaving",
+        "is": "ask"
+       }
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He looks into the cup for some time."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "I'll take the saucer back myself, then. It's only up the road."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "saucer"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_aatos",
+       "text": "You said that like a professional."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_aatos",
+       "text": "Take somebody with you. A road is too long for one. I had the Lehtos' dog, in a way."
+      },
+      {
+       "who": "",
+       "text": "The light has gone long and yellow. It does that here, all at once, as if somebody had been waiting for you to finish."
+      },
+      {
+       "do": {
+        "k": "evening"
+       }
+      },
+      {
+       "do": {
+        "k": "point",
+        "by": 1
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "leaving",
+        "is": "promise"
+       }
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "Midsummer."
+      },
+      {
+       "who": "",
+       "text": "He chalks it on the oven wall, where he counts the loaves. He goes over it twice."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "leaving",
+        "is": "honest"
+       }
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "Good. That's the first thing anyone has told me this week that wasn't printed."
+      },
+      {
+       "who": "",
+       "text": "He means it. It takes him a moment, but he means it."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "leaving",
+        "is": "ask"
+       }
+      },
+      {
+       "who": "",
+       "text": "He opens his mouth. He shuts it. He picks up the brush again."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "That's no parcel to hand to an old man."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "Go. And if you're ever cross that I didn't say it, be cross. I'll keep it on the shelf with the others."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "aatos_bye",
+   "npc": "ronja_aatos",
+   "at": "talk",
+   "src": "ronja/1-home.txt:219",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "aatos_last"
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_aatos",
+       "text": "Still here? You'll be late. I've never been so pleased with anyone for being late."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "saucer"
+       },
+       "who": "ronja_aatos",
+       "text": "I've washed the saucer. I washed it twice. Do you think that's too much?"
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "halme_lift",
+   "npc": "ronja_halme",
+   "at": "talk",
+   "src": "ronja/1-home.txt:226",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "aatos_last"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_halme",
+       "text": "Mind the seat, it's parcels. Mind the floor, it's also parcels."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "who": "",
+       "text": "The corgi is already in the passenger seat. It has the look of somebody who booked."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "who": "",
+       "text": "The cat is on the bonnet, over the warm bit. It isn't clear who has invited whom."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "who": "",
+       "text": "In the back there is a fish crate full of seawater, and in the crate, the Inspector."
+      },
+      {
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "not",
+          "c": {
+           "k": "animal",
+           "id": "corgi"
+          }
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "animal",
+           "id": "cat"
+          }
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "animal",
+           "id": "seal"
+          }
+         }
+        ]
+       },
+       "who": "ronja_halme",
+       "text": "Just you? There are three animals looking at my van."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The corgi can come.",
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "not",
+          "c": {
+           "k": "animal",
+           "id": "corgi"
+          }
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "animal",
+           "id": "cat"
+          }
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "animal",
+           "id": "seal"
+          }
+         }
+        ]
+       },
+       "to": 2
+      },
+      {
+       "text": "The cat can come.",
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "not",
+          "c": {
+           "k": "animal",
+           "id": "corgi"
+          }
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "animal",
+           "id": "cat"
+          }
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "animal",
+           "id": "seal"
+          }
+         }
+        ]
+       },
+       "to": 3
+      },
+      {
+       "text": "The seal can come.",
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "not",
+          "c": {
+           "k": "animal",
+           "id": "corgi"
+          }
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "animal",
+           "id": "cat"
+          }
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "animal",
+           "id": "seal"
+          }
+         }
+        ]
+       },
+       "to": 4
+      },
+      {
+       "text": "That's everybody.",
+       "if": {
+        "k": "any",
+        "of": [
+         {
+          "k": "animal",
+          "id": "corgi"
+         },
+         {
+          "k": "animal",
+          "id": "cat"
+         },
+         {
+          "k": "animal",
+          "id": "seal"
+         }
+        ]
+       },
+       "to": 5
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_halme",
+       "text": "Whenever you're ready. If you want to swap, swap now. After the bend I can't turn round."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "It is in the passenger seat before the door is open. Nobody sees how."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "corgi"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The cat takes the bonnet, over the warm bit, and shuts its eyes."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "cat"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_halme",
+       "text": "I've a fish crate. I never thought I'd say that and have it be the answer."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "seal"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_halme",
+       "text": "One animal to a van. It isn't a rule. I just think there'd be politics."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "home_dusk",
+   "npc": "",
+   "at": "dusk",
+   "src": "ronja/1-home.txt:247",
+   "days": [
+    "home"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The road goes by backwards. You have never seen it from a seat."
+      },
+      {
+       "who": "",
+       "text": "At the gate somebody is waving. It isn't ten past nine."
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "leaving",
+        "is": "promise"
+       },
+       "who": "",
+       "text": "Behind him, on the oven wall, you can still read it. He has underlined it."
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "leaving",
+        "is": "honest"
+       },
+       "who": "",
+       "text": "He keeps it up until the bend. He doesn't know when, either."
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "leaving",
+        "is": "ask"
+       },
+       "who": "",
+       "text": "You watch his mouth, in case. He is only counting the letterboxes."
+      },
+      {
+       "if": {
+        "k": "trust",
+        "id": "ronja_halme",
+        "min": 1
+       },
+       "who": "ronja_halme",
+       "text": "He'll wave tomorrow as well. I'll slow down for it. The van can tell them what it likes."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "who": "",
+       "text": "The company's letter is still behind the flap. It weighs nothing. You can feel exactly where it is."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "harbour_dawn",
+   "npc": "",
+   "at": "dawn",
+   "src": "ronja/2-harbour.txt:11",
+   "days": [
+    "harbour"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Onni. A square, a fountain, and a clock that is one minute ahead of yours."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "who": "",
+       "text": "The corgi reads the whole square in four minutes and comes back with somebody's bun."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "who": "",
+       "text": "The cat has found the one warm step in the harbour. It looks at you as if you were late."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "who": "",
+       "text": "In the canal, the Inspector is going from boat to boat. She makes it twelve. She goes round again."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "halla_first",
+   "npc": "halla_post",
+   "at": "talk",
+   "src": "ronja/2-harbour.txt:18",
+   "days": [
+    "harbour"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "You're Ronja. You're four minutes early. I like you already, so don't spoil it."
+      },
+      {
+       "who": "halla_post",
+       "text": "Harbour here, Old Town over the canal. Stamp straight, address clear. Questions?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Where does the post for the far places go?",
+       "to": 2
+      },
+      {
+       "text": "Is that only half a sandwich?",
+       "to": 3
+      },
+      {
+       "text": "My grandfather had one road for forty years.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "routes"
+       }
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "who": "halla_post",
+       "text": "That one in your bag isn't ours. That's a company envelope."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "who": "halla_post",
+       "text": "If it's bad news, it can go up on tonight's coast van. If it's yours, it can stay."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It's my grandfather's. Post it.",
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "to": 6
+      },
+      {
+       "text": "I'll keep it a bit longer.",
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "to": 7
+      },
+      {
+       "text": "Anything else I should know?",
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "letter",
+         "id": "notice",
+         "is": "bag"
+        }
+       },
+       "to": 8
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "It doesn't. Boat, bus, bridge. They all broke in one winter, before your time. Before mine, at this desk."
+      },
+      {
+       "who": "",
+       "text": "She straightens a stamp that was straight."
+      },
+      {
+       "who": "halla_post",
+       "text": "I mean to have them open again. One at a time. It needs everybody, so I need everybody calm."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Half at lunch, half at tea. Discipline. You haven't had breakfast, have you?"
+      },
+      {
+       "who": "",
+       "text": "She looks at the half for tea. Then it is yours."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "halla_post",
+        "by": 1
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "fed"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Then you'll know. It isn't the walking. It's the gates."
+      },
+      {
+       "who": "halla_post",
+       "text": "We had roads like that. Boat, bus, bridge. One winter, and all of them broken."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Off you go. A busy courier is a happy town."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She stamps it straight. You watch it go into the tray, and then you watch the tray."
+      },
+      {
+       "do": {
+        "k": "post",
+        "id": "notice"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "posted"
+       }
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "As you like. They don't get lighter. People always think they will."
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Mind the gull. Mind Rasmus. He's my nephew, he's very thorough, and he's been up since four with a rack."
+      }
+     ],
+     "next": 5
+    }
+   ]
+  },
+  {
+   "id": "rasmus_rack",
+   "npc": "rasmus_clerk",
+   "at": "talk",
+   "src": "ronja/2-harbour.txt:47",
+   "days": [
+    "harbour"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "halla_first"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "Oh! The new courier. Good. Good good good. I've got something there isn't a form for."
+      },
+      {
+       "who": "",
+       "text": "He checks the sky for the gull. Then he opens his folder."
+      },
+      {
+       "who": "rasmus_clerk",
+       "text": "I moved the big rack, to make room for form 12C. This was behind it. Standing up. Very straight."
+      },
+      {
+       "who": "",
+       "text": "A brown envelope, stiff with age. Somebody has pressed so hard that the pencil went through in two places."
+      },
+      {
+       "who": "rasmus_clerk",
+       "text": "\"To the one who keeps the grain.\" That's not a name. \"4 Granary Steps.\" That's not a street!"
+      },
+      {
+       "who": "rasmus_clerk",
+       "text": "And it's stamped \"Received\". The ninth of December, forty years ago. But we haven't received it. I'd know."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "So it's a bit late.",
+       "to": 2
+      },
+      {
+       "text": "Why don't you give it to Halla?",
+       "to": 3
+      },
+      {
+       "text": "That took some lifting, that rack.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "Would you take it? You're new. New people can ask things."
+      },
+      {
+       "do": {
+        "k": "letter",
+        "id": "grain"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "grain_letter"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "There's a box for that! \"Reason for delay.\" But the only one you can tick is \"weather\"."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "I did. She said, \"Put it back where it was.\" Then she said, \"No.\" Then she ate her sandwich. At nine!"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "fed"
+       },
+       "who": "rasmus_clerk",
+       "text": "The lunch half. The tea half was gone. She wouldn't say where."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He goes pink, and shows you a plaster on his thumb."
+      },
+      {
+       "who": "rasmus_clerk",
+       "text": "Nobody's asked about the rack."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "rasmus_clerk",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bram_step",
+   "npc": "old_bram",
+   "at": "talk",
+   "src": "ronja/2-harbour.txt:69",
+   "days": [
+    "harbour"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Ahoy! A new one. Sit a moment. I sailed eleven seas, you know."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Which was the best?",
+       "to": 2
+      },
+      {
+       "text": "What happened to the mail boat?",
+       "to": 3
+      },
+      {
+       "text": "My seal seems to like your corner of the quay.",
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "The bit just before the harbour. Same bit, every time. You can smell the bakery and nobody's asked you anything yet."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "old_bram",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He has found a very small mark on a very clean step."
+      },
+      {
+       "who": "old_bram",
+       "text": "She stopped."
+      },
+      {
+       "who": "you",
+       "text": "Sank?"
+      },
+      {
+       "who": "old_bram",
+       "text": "Stopped. Boats do. Hand me that rag, would you?"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "boat"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "That's where the mail boat tied up. She'd remember the rope, or her grandmother would."
+      },
+      {
+       "who": "old_bram",
+       "text": "They've long memories, seals. I wouldn't want one."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "boat"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "marit_crate",
+   "npc": "marit_books",
+   "at": "talk",
+   "src": "ronja/2-harbour.txt:86",
+   "days": [
+    "harbour"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "Hello, courier! Are you a reader? You must be. Look at the size of that bag."
+      },
+      {
+       "who": "marit_books",
+       "text": "I buy old letters at markets. Lost post. I got a whole box down the coast once, and every one was for this town."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Can I see them?",
+       "to": 2
+      },
+      {
+       "text": "Did you read any?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "marit_box"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "They're with my cousin, three harbours down. I'll bring them, next time the tide's going my way."
+      },
+      {
+       "who": "marit_books",
+       "text": "You're the first person who has asked. Isn't that odd? I always mention it. People say, \"How nice.\""
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "marit_books",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "One. It said \"please\" three times, and it was only about flour. I closed the box after that."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "pip_boats",
+   "npc": "mrs_pip",
+   "at": "talk",
+   "src": "ronja/2-harbour.txt:98",
+   "days": [
+    "harbour"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "Oh hello, dear. Cold hands? You're the new one. I'm Mrs Pip. There's only the one of me."
+      },
+      {
+       "who": "mrs_pip",
+       "text": "Twelve boats this morning. It was thirteen yesterday. I like to keep an eye on it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Which one has gone?",
+       "to": 2
+      },
+      {
+       "text": "Do you count everything?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "who": "",
+       "text": "The cat jumps up on the chair by her window, turns round once, and is asleep. Mrs Pip looks at it with respect."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "who": "",
+       "text": "The corgi sits down on her foot. She doesn't move the foot for the rest of the conversation."
+      },
+      {
+       "who": "mrs_pip",
+       "text": "You couldn't let me have a stamp? I never post anything. But I like to have one in."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Here. The one with the gull.",
+       "to": 5
+      },
+      {
+       "text": "Who would you write to?",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "The one that's never there, dear."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "My husband counted. Sacks, mostly. When he stopped, somebody had to go on. It seemed rude not to."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She puts it in a tin with the good buttons, where she can find it."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "stamp_given"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "mrs_pip",
+        "by": 1
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "Oh, nobody, dear. That's what makes it so silly."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "hilda_stamp",
+   "npc": "hilda_sorter",
+   "at": "talk",
+   "src": "ronja/2-harbour.txt:116",
+   "days": [
+    "harbour",
+    "granary"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "grain_letter"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "Mind the cobbles. You walk like somebody from a gravel road. It'll be the left boot that goes first."
+      },
+      {
+       "who": "",
+       "text": "You show her the brown envelope. She holds it well away from her. There is nothing wrong with her eyes."
+      },
+      {
+       "who": "hilda_sorter",
+       "text": "That's Ragnar's stamp. He always leaned on the nine."
+      },
+      {
+       "who": "hilda_sorter",
+       "text": "But I emptied the last sack myself. The end of November. After that there was no boat, so there was no sack."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Then what came on the ninth of December?",
+       "to": 2
+      },
+      {
+       "text": "It was behind the big rack.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "stamped"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "Nothing did."
+      },
+      {
+       "who": "",
+       "text": "She gives it back quickly, as if it were hot."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "I dusted behind that rack every Friday for thirty years."
+      },
+      {
+       "who": "hilda_sorter",
+       "text": "I'd have noticed a letter. I'd have noticed a crumb."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "hilda_sorter",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "eino_hello",
+   "npc": "eino_fisher",
+   "at": "talk",
+   "src": "ronja/2-harbour.txt:132",
+   "days": [
+    "harbour"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Mm. Hello."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Any luck today?",
+       "to": 2
+      },
+      {
+       "text": "I'm sorry about my seal.",
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "to": 3
+      },
+      {
+       "text": "Do you ever fish out past the point?",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Two herring. One of them was mine from yesterday."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Mm. She asked first."
+      },
+      {
+       "who": "",
+       "text": "He throws the Inspector a herring. It is, you understand, a great deal of conversation."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "eino_fisher",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "No."
+      },
+      {
+       "who": "",
+       "text": "After a while he adds something, as though it cost money."
+      },
+      {
+       "who": "eino_fisher",
+       "text": "Used to see their lamp from there."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "harbour_dusk",
+   "npc": "",
+   "at": "dusk",
+   "src": "ronja/2-harbour.txt:146",
+   "days": [
+    "harbour"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The sun goes down behind Old Town. You count the boats. It must be catching. Twelve."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "letter",
+         "id": "grain",
+         "is": "bag"
+        }
+       },
+       "who": "",
+       "text": "Rasmus is waiting on your step, with one eye on the roof. There was something behind the big rack."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "letter",
+         "id": "grain",
+         "is": "bag"
+        }
+       },
+       "who": "rasmus_clerk",
+       "text": "It's from forty years ago. It says \"Received\", and it's for a street we haven't got. You're new. You can ask."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "letter",
+         "id": "grain",
+         "is": "bag"
+        }
+       },
+       "do": {
+        "k": "fact",
+        "id": "grain_letter"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "letter",
+         "id": "grain",
+         "is": "bag"
+        }
+       },
+       "do": {
+        "k": "letter",
+        "id": "grain"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "write_timo"
+       },
+       "who": "",
+       "text": "Before bed you write to Timo. \"There is a gull here that a grown man is afraid of.\" You post it by accident."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "posted"
+       },
+       "who": "",
+       "text": "Somewhere up the coast, the white envelope is on its way to the oven. It will be there before the coffee."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "granary_dawn",
+   "npc": "",
+   "at": "dawn",
+   "src": "ronja/3-steps.txt:12",
+   "days": [
+    "granary"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "There is a parcel on the step. Brown paper, string, four stamps, all of them straight. Grandpa."
+      },
+      {
+       "who": "",
+       "text": "Rye bread. Socks. A note."
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "leaving",
+        "is": "promise"
+       },
+       "who": "",
+       "text": "\"Mrs Saari asks when midsummer is. I said it's on the wall. I look the other way when I bake.\""
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "leaving",
+        "is": "honest"
+       },
+       "who": "",
+       "text": "\"I've told people you don't know when you're coming. They say it's a good answer. They're jealous.\""
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "leaving",
+        "is": "ask"
+       },
+       "who": "",
+       "text": "\"I nearly said it. I'm telling you by post, because by post you can't turn round.\""
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "posted"
+       },
+       "who": "",
+       "text": "\"The company wrote. Four thank-yous. I've put it under the short leg of the table.\""
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "saucer"
+       },
+       "who": "",
+       "text": "\"P.S. She says she can measure. She has always been able to measure. What do you say to that?\""
+      },
+      {
+       "who": "",
+       "text": "\"This was in the attic. It came back to me in 1974, and I never could read who sent it. You're in a harbour. Post it on.\""
+      },
+      {
+       "who": "",
+       "text": "It is a small blue envelope. \"Miss H. Pip, 4 Granary Steps, Onni.\" Across it, in another hand: \"Moved away\"."
+      },
+      {
+       "who": "",
+       "text": "You put it down on the table, next to the brown one."
+      },
+      {
+       "who": "",
+       "text": "Thirteen years apart. The same street. The same number."
+      },
+      {
+       "do": {
+        "k": "letter",
+        "id": "old"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "two_letters"
+       }
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "who": "",
+       "text": "The corgi smells the brown one for a long time, and sneezes. Then it goes to the door and looks back at you."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "who": "",
+       "text": "Old flour. It has smelled that before. It was down by the canal, and it is prepared to show you."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "do": {
+        "k": "fact",
+        "id": "where"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "rasmus_numbers",
+   "npc": "rasmus_clerk",
+   "at": "talk",
+   "src": "ronja/3-steps.txt:31",
+   "days": [
+    "granary"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "Granary Steps! I was up till eleven! There are three streets in town with no numbers left."
+      },
+      {
+       "who": "rasmus_clerk",
+       "text": "Fish Lane fell in. Bell Yard is under the school. And Granary Steps just... stops. One map has it. The next one hasn't."
+      },
+      {
+       "who": "",
+       "text": "He shows you. The gap has very neat edges."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Streets don't just stop.",
+       "to": 2
+      },
+      {
+       "text": "Who would know it by heart?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "trust",
+        "id": "rasmus_clerk",
+        "min": 2
+       },
+       "who": "rasmus_clerk",
+       "text": "I made you a form. 12D. \"Found, Not Lost.\" It's only got one box. You can tick it when you know."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "where"
+        }
+       },
+       "who": "rasmus_clerk",
+       "text": "If it were me, I'd look for water. You don't put a granary where a boat can't reach it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "That's what I said! To a wall. Aunt Halla was out. She's been out a lot since the rack."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "Vesa's class. They skip to old street names. They know some I haven't even got to yet."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "rasmus_clerk",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "vesa_rhyme",
+   "npc": "vesa_teacher",
+   "at": "talk",
+   "src": "ronja/3-steps.txt:44",
+   "days": [
+    "granary"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "vesa_teacher",
+       "text": "Ah, the new courier! Quick quiz. What do children keep long after everybody else has thrown it away?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Colds.",
+       "to": 2
+      },
+      {
+       "text": "Rhymes.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "vesa_teacher",
+       "text": "They've a skipping rhyme I have never found in any book. I've been correcting its grammar for nine years."
+      },
+      {
+       "who": "vesa_teacher",
+       "text": "\"One for the baker and two for the mill, three for the widow who lives on the hill...\""
+      },
+      {
+       "who": "vesa_teacher",
+       "text": "\"...four Granary Steps, where the water goes by, and nobody, nobody, nobody ask why.\""
+      },
+      {
+       "who": "you",
+       "text": "Where the water goes by."
+      },
+      {
+       "who": "vesa_teacher",
+       "text": "The canal steps, I suppose. I always took the last line for padding."
+      },
+      {
+       "who": "",
+       "text": "The class has stopped skipping. They are looking at you both, the way children look when you say it wrong."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "where"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "rhyme"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "vesa_teacher",
+       "text": "Ha! Half a mark. The other half is still going round the class."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "vesa_teacher",
+       "text": "Full marks! Have you done this before?"
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "vesa_teacher",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "juho_rye",
+   "npc": "juho_net",
+   "at": "talk",
+   "src": "ronja/3-steps.txt:61",
+   "days": [
+    "granary"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "Hey! Seen any big fish? No? Want to see something odd, then?"
+      },
+      {
+       "who": "juho_net",
+       "text": "There's rye growing out of the canal steps. Real rye! In the cracks. Every year. Nobody plants it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Where does it come from?",
+       "to": 2
+      },
+      {
+       "text": "What do you do with it?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "who": "",
+       "text": "The Inspector comes up by the steps with a stalk of rye across her nose. She would like it explained."
+      },
+      {
+       "who": "juho_net",
+       "text": "When my boat's done I'll row right round the point. Past where the mail boat went. Someone ought to go and look."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "where"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "Dad says birds. He says it really fast. He doesn't say anything else fast."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "I made a loaf once. A small one. It tasted like... you know when you open a cupboard at your gran's?"
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "hilda_row",
+   "npc": "hilda_sorter",
+   "at": "talk",
+   "src": "ronja/3-steps.txt:73",
+   "days": [
+    "granary"
+   ],
+   "if": {
+    "k": "any",
+    "of": [
+     {
+      "k": "seen",
+      "id": "hilda_stamp"
+     },
+     {
+      "k": "fact",
+      "id": "two_letters"
+     }
+    ]
+   },
+   "priority": 2,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "who": "hilda_sorter",
+       "text": "Your cat is in my sorting frame. No, leave it. It has chosen a slot. I respect that."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "who": "",
+       "text": "The cat is asleep across row three. Under its chin is a label somebody has scratched at, but not well: GRAN."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "animal",
+         "id": "cat"
+        }
+       },
+       "who": "hilda_sorter",
+       "text": "Every slot in this frame has a name. I could do it blind. Row one, row two. Row three."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "animal",
+         "id": "cat"
+        }
+       },
+       "who": "",
+       "text": "Her hand goes over one slot in row three without stopping. You have to be a courier to notice."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "That one hasn't got a name.",
+       "to": 2
+      },
+      {
+       "text": "It must smell of mice.",
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "to": 3
+      },
+      {
+       "text": "You missed one.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "where"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "It had. A street, down by the canal steps. I was handed a knife and told to take the label off."
+      },
+      {
+       "who": "hilda_sorter",
+       "text": "I'm a tidy person. I should have made a better job of it."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "hilda_sorter",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "Flour. That slot always smelled of flour. The whole street did, down at the canal steps."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "I've been missing it for forty years. It's by the canal steps, if you want it. I don't go that way."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "eino_steps",
+   "npc": "eino_fisher",
+   "at": "talk",
+   "src": "ronja/3-steps.txt:91",
+   "days": [
+    "granary"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "where"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Mm. Granary."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "You remember it?",
+       "to": 2
+      },
+      {
+       "text": "Have you lost something in the canal?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "My father carried sacks there. Eleven steps. He said the last one was always the heaviest."
+      },
+      {
+       "who": "",
+       "text": "He looks at his net, but he isn't mending it."
+      },
+      {
+       "who": "eino_fisher",
+       "text": "There was a year he didn't carry any. He was heavier that year."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Mm. Everybody has."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "ilmari_minute",
+   "npc": "ilmari_clock",
+   "at": "talk",
+   "src": "ronja/3-steps.txt:102",
+   "days": [
+    "granary",
+    "cliffs"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "You are nine seconds late."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "For what?",
+       "to": 2
+      },
+      {
+       "text": "Your clock is a minute fast.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "If you see who leaves flowers on my step, tell them eleven fifty-nine would suit me better. I am always in at noon."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "I don't know. But you are."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "It is. So that nobody in this town is ever late again."
+      },
+      {
+       "who": "you",
+       "text": "Again?"
+      },
+      {
+       "who": "",
+       "text": "He takes out his pocket watch and gives it a turn it doesn't need."
+      },
+      {
+       "who": "ilmari_clock",
+       "text": "Did I say \"again\"? How imprecise."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ilmari_clock",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "pip_never",
+   "npc": "mrs_pip",
+   "at": "talk",
+   "src": "ronja/3-steps.txt:115",
+   "days": [
+    "granary"
+   ],
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "seen",
+     "id": "the_steps"
+    }
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "Granary Steps? No, dear. I never heard of it."
+      },
+      {
+       "who": "",
+       "text": "She waters a geranium. It is already standing in water."
+      },
+      {
+       "who": "mrs_pip",
+       "text": "Was there anything else?"
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "the_steps",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/3-steps.txt:123",
+   "spot": [
+    -30.4,
+    0,
+    -19.6
+   ],
+   "look": "mark",
+   "days": [
+    "granary"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "where"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Eleven stone steps, going down to the canal. Boats tie up here. Nobody looks twice at it."
+      },
+      {
+       "who": "",
+       "text": "There is rye growing in the cracks. At the top there is a doorway that is now a wall."
+      },
+      {
+       "who": "",
+       "text": "The plaster is newer than the stone. It isn't new. It is just newer."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "who": "",
+       "text": "The corgi digs where the plaster meets the ground, quickly, like somebody with an appointment."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "who": "",
+       "text": "Up with the earth comes an iron plate. It is a 4."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "who": "",
+       "text": "The cat walks into the wall. There is a gap there that you'd have sworn was a shadow. Something scrapes."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "who": "",
+       "text": "It comes out backwards, very cross, dragging an iron plate. It is a 4."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "who": "",
+       "text": "The Inspector goes down at the bottom step and stays down. When she comes up, she puts something on your boot."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "who": "",
+       "text": "It is an iron plate, green all over. She waits for her fish. It is a 4."
+      },
+      {
+       "who": "",
+       "text": "On what is left of the door frame, somebody has measured two children, year after year, in pencil."
+      },
+      {
+       "who": "",
+       "text": "One row is marked H and the other one L. L is always a little taller. Next to it, H has written: \"Not fair\"."
+      },
+      {
+       "who": "",
+       "text": "They go on until both of them are grown. L is still taller, by the width of a thumb."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "marks"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Measure yourself.",
+       "to": 2
+      },
+      {
+       "text": "Say it out loud. \"Miss H. Pip?\"",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Across the water there is a window with a chair in it. Somebody puts down a teacup, and the curtain moves."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You are exactly as tall as H. You didn't expect that to matter."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "It is only a wall. It doesn't say anything."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "pip_after",
+   "npc": "mrs_pip",
+   "at": "talk",
+   "src": "ronja/3-steps.txt:145",
+   "days": [
+    "granary"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "the_steps"
+     },
+     {
+      "k": "any",
+      "of": [
+       {
+        "k": "letter",
+        "id": "old",
+        "is": "held"
+       },
+       {
+        "k": "letter",
+        "id": "old",
+        "is": "returned"
+       }
+      ]
+     }
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "letter",
+        "id": "old",
+        "is": "returned"
+       },
+       "who": "mrs_pip",
+       "text": "I had a sister, you know, dear. I don't know why I say so. It's Thursday, I suppose."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "letter",
+         "id": "old",
+         "is": "returned"
+        }
+       },
+       "who": "mrs_pip",
+       "text": "You've plaster on your sleeve. I used to have a dress that colour. It didn't start out that colour."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Did you never go back over there?",
+       "to": 2
+      },
+      {
+       "text": "Your tea has gone cold.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "It's forty metres, dear. You'd be surprised how far that is."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "So it has. That's the trouble with a window. You look up and it's evening."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "halla_ask",
+   "npc": "halla_post",
+   "at": "talk",
+   "src": "ronja/3-steps.txt:155",
+   "days": [
+    "granary"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "the_steps"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "You've plaster on your knees."
+      },
+      {
+       "who": "",
+       "text": "She says it to the stamp pad."
+      },
+      {
+       "who": "halla_post",
+       "text": "Anything odd on the round today?"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I found Granary Steps. Somebody walled it up.",
+       "to": 3,
+       "big": {
+        "id": "told",
+        "is": "yes"
+       }
+      },
+      {
+       "text": "No. All in order.",
+       "to": 4,
+       "big": {
+        "id": "told",
+        "is": "no"
+       }
+      },
+      {
+       "text": "What would count as odd?",
+       "to": 5
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "point",
+        "by": 1
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "told",
+        "is": "yes"
+       }
+      },
+      {
+       "who": "",
+       "text": "She puts the stamp down. You have never seen it down."
+      },
+      {
+       "who": "halla_post",
+       "text": "Yes. Well. It's old plaster."
+      },
+      {
+       "who": "halla_post",
+       "text": "I want those routes open. The boat, the bus and the bridge. Do you know what stops a thing like that? It isn't weather."
+      },
+      {
+       "who": "halla_post",
+       "text": "It's everybody finding a reason to be cross at the same time. So I'm asking. Open first. Questions after."
+      },
+      {
+       "who": "halla_post",
+       "text": "And thank you. For telling me to my face. It isn't a very nice face just now."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "halla_wait"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "halla_post",
+        "by": 1
+       }
+      }
+     ],
+     "next": 2
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "told",
+        "is": "no"
+       }
+      },
+      {
+       "who": "halla_post",
+       "text": "Good."
+      },
+      {
+       "who": "",
+       "text": "She believes you. You can see her deciding to."
+      },
+      {
+       "who": "halla_post",
+       "text": "Wash your knees before the public sees them."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "halla_post",
+        "by": -1
+       }
+      }
+     ],
+     "next": 2
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Anything you'd have to tell me twice."
+      },
+      {
+       "go": 1
+      }
+     ],
+     "next": 2
+    }
+   ]
+  },
+  {
+   "id": "granary_dusk",
+   "npc": "",
+   "at": "dusk",
+   "src": "ronja/3-steps.txt:180",
+   "days": [
+    "granary"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "letter",
+        "id": "old",
+        "is": "delivered"
+       },
+       "who": "",
+       "text": "Mrs Pip's lamp is lit very late. She is writing something, or she is looking at a piece of paper."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "old",
+        "is": "returned"
+       },
+       "who": "",
+       "text": "The chair in Mrs Pip's window is empty. It is the first time you have seen it empty."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "old",
+        "is": "held"
+       },
+       "who": "",
+       "text": "Mrs Pip's lamp is lit. She sits in the chair and counts. You could swear she counts you."
+      },
+      {
+       "who": "",
+       "text": "On the way home you pass the canal steps. It is almost dark."
+      },
+      {
+       "who": "",
+       "text": "You left the iron 4 leaning against the wall. Now it is hanging on a nail beside the door that isn't there."
+      },
+      {
+       "who": "",
+       "text": "It is a new nail. It is quite straight. Whoever did it took some trouble."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "cliffs_dawn",
+   "npc": "",
+   "at": "dawn",
+   "src": "ronja/4-cliffs.txt:13",
+   "days": [
+    "cliffs"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "A note under the door, in letters like knots: COME TO THE ROPE WALK. BRING HANDS. HENRIK."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "who": "",
+       "text": "The corgi has brought its own rope. It is somebody's washing line."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "who": "",
+       "text": "The cat looks up at the cliffs, then at you, and offers no opinion."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "who": "",
+       "text": "The Inspector looks up at the cliffs for some time. She will be supervising from below."
+      },
+      {
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "seen",
+          "id": "lehto_gate"
+         },
+         {
+          "k": "trust",
+          "id": "ronja_halme",
+          "min": 1
+         }
+        ]
+       },
+       "who": "",
+       "text": "And a postcard from Halme. \"Slowed down for the wave. Four minutes late. Nobody died.\""
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "henrik_hook",
+   "npc": "henrik_ropes",
+   "at": "talk",
+   "src": "ronja/4-cliffs.txt:21",
+   "days": [
+    "cliffs"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "You're the one with the boots. Give me your hands."
+      },
+      {
+       "who": "",
+       "text": "He looks at them the way other people look at the sky before washing day."
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "Walker's hands. They'll do. The head complains, the hands learn. Catch."
+      },
+      {
+       "who": "",
+       "text": "A line goes past your ear, round the beam behind you, and comes back as if it lived there."
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "Mail hook. Every courier had one, when the round still went up. Look at the edge. Throw. Let the rope do the thinking."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What if it lets go?",
+       "to": 2
+      },
+      {
+       "text": "Whose was this one?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "learn",
+        "id": "hook"
+       }
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "Meri is on the top with no breakfast. Take her the jam. It's glass, so mind how you land."
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "And if you pass my ladder, ask it how it is."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "It won't."
+      },
+      {
+       "who": "",
+       "text": "He thinks about it, because he is an honest man."
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "Not on purpose."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He turns it over. Two letters are burned into the handle: N.P. Somebody has been at them with sandpaper."
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "Found it on my ladder, one spring. Oiled. I asked about. Nobody had lost it. They all said so very quickly."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "hook_np"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "henrik_ladder",
+   "npc": "henrik_ropes",
+   "at": "talk",
+   "src": "ronja/4-cliffs.txt:40",
+   "days": [
+    "cliffs"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "henrik_hook"
+     },
+     {
+      "k": "any",
+      "of": [
+       {
+        "k": "task",
+        "is": "passed"
+       },
+       {
+        "k": "task",
+        "is": "failed"
+       }
+      ]
+     }
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "Well? What did the ladder say?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It didn't complain.",
+       "to": 2
+      },
+      {
+       "text": "It says somebody else has been climbing it.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "No. It never does."
+      },
+      {
+       "who": "",
+       "text": "He goes back to his rope, but he is pleased. The rope goes faster."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "henrik_ropes",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "Mm. There's mud on the third rung most Mondays. A sea boot. I wipe it off."
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "I don't ask a rope who it's holding."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "henrik_ropes",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "meri_top",
+   "npc": "meri_painter",
+   "at": "talk",
+   "src": "ronja/4-cliffs.txt:53",
+   "days": [
+    "cliffs"
+   ],
+   "if": {
+    "k": "any",
+    "of": [
+     {
+      "k": "task",
+      "is": "passed"
+     },
+     {
+      "k": "task",
+      "is": "failed"
+     }
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "task",
+        "is": "passed"
+       },
+       "who": "meri_painter",
+       "text": "Jam! And you, with the sea behind you! Don't move. No, do move, jam first."
+      },
+      {
+       "if": {
+        "k": "task",
+        "is": "failed"
+       },
+       "who": "meri_painter",
+       "text": "Was that the jam? On the rocks? Wait, don't clean it up. Look at that red!"
+      },
+      {
+       "who": "meri_painter",
+       "text": "I'm painting every house in town. There's one place I can't get right. Look. What's wrong with it?"
+      },
+      {
+       "who": "",
+       "text": "The canal, the far bank, eleven steps. Above the steps, where a wall should be, she has painted very careful sky."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It needs a door.",
+       "to": 2
+      },
+      {
+       "text": "The sky is very good.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "I did that wall for real, last spring. Someone wanted the old letters gone. Big ones. GRAN-something. I was paid in geraniums."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Who paid you?",
+       "to": 5
+      },
+      {
+       "text": "Weren't you sorry to cover them?",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She looks at you, and then at the picture, and then for quite a long time at the picture."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "meri_painter",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "It is, isn't it? It's just in the wrong place."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "painted"
+       }
+      },
+      {
+       "who": "meri_painter",
+       "text": "Oh, and there's a tin under the wind vane. It isn't mine, and it isn't Aarne's. I just paint round it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "I promised not to say!"
+      },
+      {
+       "who": "",
+       "text": "There are eleven pots of geraniums behind her easel. You have seen their cousins, on a sill across the canal."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "I was, a bit. I did them very thin. They'll come through in a year or two. Things do, if you paint them thin."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "the_tin",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/4-cliffs.txt:74",
+   "spot": [
+    -82,
+    7.5,
+    -51
+   ],
+   "look": "letterbox",
+   "days": [
+    "cliffs"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "henrik_hook"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Under the wind vane there is a biscuit tin with a flat stone on the lid. It is opened often. One side has no rust."
+      },
+      {
+       "who": "",
+       "text": "Inside: a candle end, a pencil, half a packet of ginger biscuits, and one white envelope, sealed."
+      },
+      {
+       "who": "",
+       "text": "\"Ragnar.\" No street. On the back, in pencil, somebody has written: \"Not yet.\""
+      },
+      {
+       "who": "",
+       "text": "You know the ink. It is all over a sorting frame in Old Town. This is one of Hilda's."
+      },
+      {
+       "who": "",
+       "text": "A small round bird is watching from the vane. It doesn't look like a bird that worries about biscuits."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "tin"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Take the letter with you.",
+       "to": 2
+      },
+      {
+       "text": "Leave it all as it was.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You put the stone back. The bird looks at the stone, then at you, and moves its feet."
+      },
+      {
+       "do": {
+        "k": "letter",
+        "id": "tin"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You put the stone back exactly. The bird seems to feel it was a little more to the left."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "left_tin"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "aarne_lamp",
+   "npc": "aarne_keeper",
+   "at": "talk",
+   "src": "ronja/4-cliffs.txt:90",
+   "days": [
+    "cliffs"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aarne_keeper",
+       "text": "Mind the edge. It's further down than it looks."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Can you see far from here?",
+       "to": 2
+      },
+      {
+       "text": "Is it lonely?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "aarne_keeper",
+       "text": "Then it was put... It went out. One winter. They do go out."
+      },
+      {
+       "who": "",
+       "text": "He polishes a clean piece of brass until you can see both your faces in it. His looks away first."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "lamp"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aarne_keeper",
+       "text": "Twenty miles, with a clean lens. There used to be another light, straight across. We'd say goodnight to each other."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aarne_keeper",
+       "text": "No, no. There's the sea. We get along. There used to be a lamp across the bay. My cousin's."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "kerttu_night",
+   "npc": "kerttu_herbs",
+   "at": "talk",
+   "src": "ronja/4-cliffs.txt:101",
+   "days": [
+    "cliffs"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "Mint for tempers, yarrow for scrapes. You'll be wanting the yarrow, if Henrik's given you that thing."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What have you got for a bad conscience?",
+       "to": 2
+      },
+      {
+       "text": "Does anyone else pick up here?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "Digging. It isn't a herb, but it works."
+      },
+      {
+       "who": "",
+       "text": "She gives you the yarrow anyway."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "kerttu_herbs",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "Somebody comes by at night, with a covered lamp. They never step on anything. I put a white stone by the seedlings for them."
+      },
+      {
+       "who": "kerttu_herbs",
+       "text": "Next morning there was a white stone by my door. That's manners."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "hilda_wait",
+   "npc": "hilda_sorter",
+   "at": "talk",
+   "src": "ronja/4-cliffs.txt:112",
+   "days": [
+    "cliffs"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "the_tin"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "letter",
+       "id": "tin",
+       "is": "bag"
+      }
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "letter",
+       "id": "tin",
+       "is": "delivered"
+      }
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "letter",
+       "id": "tin",
+       "is": "returned"
+      }
+     }
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "You've been up to the vane. You've got the wind in your hair. Did you see anything?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "A tin of ginger biscuits.",
+       "to": 2
+      },
+      {
+       "text": "Only a bird.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She stops, with a letter in the air above row two."
+      },
+      {
+       "who": "hilda_sorter",
+       "text": "He could never keep the lid on them. Ragnar. They went soft."
+      },
+      {
+       "who": "",
+       "text": "The letter goes into its slot. It is the wrong slot. She doesn't notice, and you don't say."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "A round one? They follow the post, those. Or they did."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "cliffs_dusk",
+   "npc": "",
+   "at": "dusk",
+   "src": "ronja/4-cliffs.txt:123",
+   "days": [
+    "cliffs"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "From your window you can see the big lamp go round. Under it, for a moment, there is a smaller one, going up."
+      },
+      {
+       "who": "",
+       "text": "It stops by the wind vane."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "left_tin"
+       },
+       "who": "",
+       "text": "It stays a minute. Then it dips, once, and goes out."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "tin",
+        "is": "delivered"
+       },
+       "who": "",
+       "text": "It stays there a long time. You think about somebody holding a tin with nothing in it for them."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "tin",
+        "is": "returned"
+       },
+       "who": "",
+       "text": "It stays a minute. Then it dips, once, towards the town. You step back from the glass."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "tin",
+        "is": "bag"
+       },
+       "who": "",
+       "text": "It stays there a long time. In your bag is a letter that says \"Not yet\". You haven't yet, either."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "hill_dawn",
+   "npc": "",
+   "at": "dawn",
+   "src": "ronja/5-hill.txt:13",
+   "days": [
+    "hill"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Fog. Somewhere inside it the clock strikes, a minute early."
+      },
+      {
+       "who": "",
+       "text": "There are wet boot prints on the harbour stones. They start at the canal steps. They go past your door."
+      },
+      {
+       "who": "",
+       "text": "At your door they stopped. Both feet, side by side, as if somebody had been about to knock. Then they went on, east."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "tin",
+        "is": "delivered"
+       },
+       "who": "",
+       "text": "Through Hilda's window you hear her humming. She has put the kettle on twice."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "tin",
+        "is": "returned"
+       },
+       "who": "",
+       "text": "In Old Town, Hilda is sorting very loudly."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "track_foot",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/5-hill.txt:21",
+   "spot": [
+    57,
+    0,
+    -27
+   ],
+   "look": "mark",
+   "days": [
+    "hill"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The prints turn uphill here. One boot has a patch on the heel. Beside it, now and then, is a small round hole."
+      },
+      {
+       "who": "",
+       "text": "A stick. Somebody who is not young, and is not lost."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "who": "",
+       "text": "The corgi puts its whole face in one of the prints. Pipe tobacco. It wags. It would like to meet this person."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "do": {
+        "k": "fact",
+        "id": "pipe"
+       }
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "who": "",
+       "text": "The cat won't walk in the wet. It goes along the wall, and stops at a drop of lantern wax. It is still soft."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "do": {
+        "k": "fact",
+        "id": "wax"
+       }
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "who": "",
+       "text": "The Inspector licks a print, and thinks. Salt. Whoever this is came up out of a boat."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "do": {
+        "k": "fact",
+        "id": "salt"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "liisa_lantern",
+   "npc": "liisa_hill",
+   "at": "talk",
+   "src": "ronja/5-hill.txt:32",
+   "days": [
+    "hill"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "Watch your step! That's Gustav. That's Gustav's cousin. You'll be after the polite lantern."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Does anyone up here smoke a pipe?",
+       "if": {
+        "k": "fact",
+        "id": "pipe"
+       },
+       "to": 2
+      },
+      {
+       "text": "I found wax on the wall. It was still soft.",
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "fact",
+          "id": "wax"
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "fact",
+           "id": "pipe"
+          }
+         }
+        ]
+       },
+       "to": 3
+      },
+      {
+       "text": "Somebody walked up here from a boat.",
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "fact",
+          "id": "salt"
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "fact",
+           "id": "pipe"
+          }
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "fact",
+           "id": "wax"
+          }
+         }
+        ]
+       },
+       "to": 4
+      },
+      {
+       "text": "The polite what?",
+       "to": 5
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "Some nights there's a light on the goat path. It never stops. But it dips when it goes by the house. Like a hat!"
+      },
+      {
+       "who": "liisa_hill",
+       "text": "The goats don't get up for it. They get up for everyone. They got up for the vet, the bishop and an actual bear."
+      },
+      {
+       "who": "liisa_hill",
+       "text": "If you do catch up with it, say thank you. Somebody's been mending my wall."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I'll tell them.",
+       "to": 7
+      },
+      {
+       "text": "What if they don't want to be caught?",
+       "to": 8
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "Gustav ate one, once. But that's it, isn't it? I've smelled it! Plums and tar. I thought it was my own chimney."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "Then you're only an hour behind! It drips just there, where the wall is low. I've never once caught it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "In sea boots? That's the squeak! Two winters I've been telling Veikko the lantern squeaks."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "It's what we call it. Veikko says it isn't a name. I say it is now."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "lantern"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "Take them a cheese. No, it isn't ready. Tell them four months."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "liisa_hill",
+        "by": 1
+       }
+      }
+     ],
+     "next": 6
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "Then don't catch them. Just walk a bit loud, so they know somebody's there."
+      }
+     ],
+     "next": 6
+    }
+   ]
+  },
+  {
+   "id": "veikko_sign",
+   "npc": "veikko_carver",
+   "at": "talk",
+   "src": "ronja/5-hill.txt:53",
+   "days": [
+    "hill"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Hm. Ronja."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "You carved the post office sign.",
+       "to": 2
+      },
+      {
+       "text": "What is it going to be?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Forty years ago. Still up."
+      },
+      {
+       "who": "",
+       "text": "He sands. You wait. You have learned this from Grandpa: you just go on standing there, kindly."
+      },
+      {
+       "who": "veikko_carver",
+       "text": "Took one down, too. Same week. A street sign."
+      },
+      {
+       "who": "you",
+       "text": "Which street?"
+      },
+      {
+       "who": "veikko_carver",
+       "text": "A short one. Council paid cash."
+      },
+      {
+       "who": "veikko_carver",
+       "text": "Ragnar paid coffee, for the other. A year of it. Coffee, you know what it's for."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "sign"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Spoon."
+      },
+      {
+       "who": "",
+       "text": "You both look at it. It is quite a big spoon."
+      },
+      {
+       "who": "veikko_carver",
+       "text": "Might be an oar."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "track_meadow",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/5-hill.txt:69",
+   "spot": [
+    71,
+    1.8,
+    -44
+   ],
+   "look": "mark",
+   "days": [
+    "hill"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "track_foot"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The prints go straight across the meadow. In the wall is a new stone, the kind you can only lift if you mean it."
+      },
+      {
+       "who": "",
+       "text": "Eleven goats are watching you. One of them has the last of a carrot."
+      },
+      {
+       "who": "",
+       "text": "A carrot, on a goat path, at six in the morning. Somebody comes this way often enough to bring something."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "the_flask",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/5-hill.txt:76",
+   "spot": [
+    97,
+    0,
+    5
+   ],
+   "look": "mark",
+   "days": [
+    "hill"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "track_meadow"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The prints stop at the closed gate, where the road used to go over the pass."
+      },
+      {
+       "who": "",
+       "text": "On the wall there is a flask, still warm, and two cups. One has been used. The other is clean, and stands the right way up."
+      },
+      {
+       "who": "",
+       "text": "Under it is a page from a notebook, in pencil."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "left_tin"
+       },
+       "who": "",
+       "text": "\"You left it where it was. Thank you. Or I'm sorry. I go back and forth. The coffee is for you.\""
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "tin",
+        "is": "delivered"
+       },
+       "who": "",
+       "text": "\"You took her the letter. I never could. The coffee is for you.\""
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "tin",
+        "is": "returned"
+       },
+       "who": "",
+       "text": "\"You put it back. You even got the stone right. Nobody gets the stone right. The coffee is for you.\""
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "tin",
+        "is": "bag"
+       },
+       "who": "",
+       "text": "\"I think you still have it. It's heavy, isn't it? I had to sit down with it, too. The coffee is for you.\""
+      },
+      {
+       "who": "",
+       "text": "It is signed N.P."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Pour yourself a cup.",
+       "to": 2
+      },
+      {
+       "text": "Let the corgi look.",
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "to": 3
+      },
+      {
+       "text": "See what the cat is looking at.",
+       "if": {
+        "k": "animal",
+        "id": "cat"
+       },
+       "to": 4
+      },
+      {
+       "text": "Watch the seal.",
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "to": 5
+      },
+      {
+       "text": "Leave a biscuit in the clean cup.",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "When you look round, the light has gone gold at the edges, and the town is under you with its lamps coming on."
+      },
+      {
+       "who": "",
+       "text": "On the far bank there is a window with a chair in it. Tonight there are two lamps in it instead of one."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "flask"
+       }
+      },
+      {
+       "do": {
+        "k": "evening"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "It is very good coffee. Somebody has gone to a lot of trouble not to be here."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "drank"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The corgi sits down in front of the gate. It doesn't bark. It wags, slowly, at a piece of fog that is just like the rest."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "It is looking up the slope. High in the fog a small light dips, once, like a hat."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The Inspector claps, once. It is a formal clap. Up in the fog, somebody very nearly laughs."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "It is the one you saved from Grandpa's road. It seems to be the right sort of day for it."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "pip_evening",
+   "npc": "mrs_pip",
+   "at": "talk",
+   "src": "ronja/5-hill.txt:103",
+   "days": [
+    "hill"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "the_flask"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "You've been up on the hill, dear. You've still got some of it on you. Sit down."
+      },
+      {
+       "who": "",
+       "text": "There are two chairs out. There are two cups, too. It is that sort of day."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "drank"
+       },
+       "who": "mrs_pip",
+       "text": "You've had coffee already. I can tell. Then you'll have tea as well, and we'll say no more about it."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "old",
+        "is": "delivered"
+       },
+       "who": "mrs_pip",
+       "text": "I've written to her. It's only four lines. Three of them are about the dish."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "old",
+        "is": "delivered"
+       },
+       "who": "",
+       "text": "An envelope lies on the table. It says \"Lempi\", and then there is a great deal of white."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "old",
+        "is": "returned"
+       },
+       "who": "mrs_pip",
+       "text": "Rasmus tells me a blue letter went back up the road. He had to tell somebody. There isn't a form for it."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "old",
+        "is": "returned"
+       },
+       "who": "mrs_pip",
+       "text": "I'm not cross. They were my own words on the front, weren't they?"
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "old",
+        "is": "held"
+       },
+       "who": "mrs_pip",
+       "text": "That blue one's still in your bag. I counted. I'm not asking. I'm only counting."
+      },
+      {
+       "who": "",
+       "text": "By the door are two hooks. On one hangs a man's coat, brushed. On the other hangs a key as long as your hand."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "That's a good coat.",
+       "to": 2
+      },
+      {
+       "text": "What does the key open?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "He had the granary, dear. He kept the grain. When he went there was nobody to hand the key in to. So I keep it."
+      },
+      {
+       "who": "mrs_pip",
+       "text": "The key, I mean. There isn't any grain."
+      },
+      {
+       "who": "",
+       "text": "\"To the one who keeps the grain.\" You have it in your hand before you have decided to."
+      },
+      {
+       "who": "",
+       "text": "She can't read it from there. But she can see how hard somebody pressed."
+      },
+      {
+       "who": "mrs_pip",
+       "text": "Oh. That's a child's writing."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "keeper"
+       }
+      },
+      {
+       "do": {
+        "k": "decide",
+        "id": "grain"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "He brushed it himself, on Sundays. I've kept it up. It's no trouble. It doesn't go anywhere."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "A wall, these days."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "pip_late",
+   "npc": "mrs_pip",
+   "at": "talk",
+   "src": "ronja/5-hill.txt:127",
+   "days": [
+    "hill"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "pip_evening"
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "letter",
+        "id": "grain",
+        "is": "delivered"
+       },
+       "who": "mrs_pip",
+       "text": "Seven and a half. She'd be nearly as old as I was, dear. As I was then."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "grain",
+        "is": "returned"
+       },
+       "who": "mrs_pip",
+       "text": "Mind how you go, dear. It's darker than it was."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "grain",
+        "is": "held"
+       },
+       "who": "mrs_pip",
+       "text": "I'll leave the second lamp on. It's no trouble."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "rasmus_form",
+   "npc": "rasmus_clerk",
+   "at": "talk",
+   "src": "ronja/5-hill.txt:135",
+   "days": [
+    "hill"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "You didn't see a gull up there? In the fog you can't tell. They could be anyone."
+      },
+      {
+       "if": {
+        "k": "trust",
+        "id": "rasmus_clerk",
+        "min": 1
+       },
+       "who": "rasmus_clerk",
+       "text": "I've filled in form 12D for you. \"Found, Not Lost\". I left \"Finder\" empty. I thought you'd want to sign it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Did you ever ask Halla about the rack again?",
+       "to": 2
+      },
+      {
+       "text": "How is the thumb?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "She said some things are behind racks because somebody put them there."
+      },
+      {
+       "who": "rasmus_clerk",
+       "text": "Then she said, \"Forget I said that.\" So I've made a note of it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He shows you a much smaller plaster. He has written the date on it."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "rasmus_clerk",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bram_fog",
+   "npc": "old_bram",
+   "at": "talk",
+   "src": "ronja/5-hill.txt:146",
+   "days": [
+    "hill"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Fog like this, you steer by smell. I've done it. Six hours, once, with the whole coast's post in the hold."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "And then she stopped.",
+       "if": {
+        "k": "fact",
+        "id": "boat"
+       },
+       "to": 2
+      },
+      {
+       "text": "What did the post smell of?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He doesn't look for a mark on the step this time."
+      },
+      {
+       "who": "old_bram",
+       "text": "You tie a boat up with two knots. The first one is so she'll stay. The second is so you'll stay."
+      },
+      {
+       "who": "old_bram",
+       "text": "I tied three. Don't ask an old man about the third."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Wet dog and oranges. Every Christmas. And then one Christmas, just wet dog."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "old_bram",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "hilda_fog",
+   "npc": "hilda_sorter",
+   "at": "talk",
+   "src": "ronja/5-hill.txt:157",
+   "days": [
+    "hill"
+   ],
+   "if": {
+    "k": "any",
+    "of": [
+     {
+      "k": "letter",
+      "id": "tin",
+      "is": "delivered"
+     },
+     {
+      "k": "fact",
+      "id": "left_tin"
+     }
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "letter",
+        "id": "tin",
+        "is": "delivered"
+       },
+       "who": "hilda_sorter",
+       "text": "\"Not yet.\" I've been saying it all day in different voices. There's one that sounds quite hopeful."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "left_tin"
+       },
+       "who": "hilda_sorter",
+       "text": "Ginger biscuits. I went and bought a packet. I don't even like them."
+      },
+      {
+       "who": "hilda_sorter",
+       "text": "No boat would come in fog like this. And still you stand and listen, don't you?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Listen with her.",
+       "to": 2
+      },
+      {
+       "text": "What are you listening for?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You listen. There is water, and a rope, and far out there is something that might be an oar."
+      },
+      {
+       "who": "",
+       "text": "\"Gull,\" says Hilda. Neither of you believes it."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "hilda_sorter",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "Tuesday, mostly."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "halla_fog",
+   "npc": "halla_post",
+   "at": "talk",
+   "src": "ronja/5-hill.txt:170",
+   "days": [
+    "hill"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "chose",
+        "id": "told",
+        "is": "yes"
+       },
+       "who": "halla_post",
+       "text": "I said \"questions after\". I haven't slept very well on it. That's all. That isn't an answer, it's only the weather report."
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "told",
+        "is": "no"
+       },
+       "who": "halla_post",
+       "text": "All in order out there? In this? You must have better eyes than I have."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What would you do with a letter you couldn't deliver?",
+       "to": 2
+      },
+      {
+       "text": "You should eat your sandwich.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "I keep two hundred and six postcards nobody claimed, Ronja. I think you know what I'd do."
+      },
+      {
+       "who": "",
+       "text": "She looks at the drawer, not at the postcards."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She looks at it as though it had been put there by somebody else. Then she cuts it in two and pushes half across."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "halla_post",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "hill_dusk",
+   "npc": "",
+   "at": "dusk",
+   "src": "ronja/5-hill.txt:181",
+   "days": [
+    "hill"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "In the night the fog lifts, only at the edge, like the corner of a page."
+      },
+      {
+       "who": "",
+       "text": "You can't sleep. You do what people do here. You count the boats."
+      },
+      {
+       "who": "",
+       "text": "Twelve."
+      },
+      {
+       "who": "",
+       "text": "Then, very quietly, oars. Something has been wrapped round them, so as not to wake anybody."
+      },
+      {
+       "who": "",
+       "text": "Thirteen."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  }
+ ],
+ "letters": [
+  {
+   "id": "notice",
+   "name": "The company's letter",
+   "from": "ronja_halme",
+   "to": "ronja_aatos",
+   "cover": "To Mr A. Koivu, Road 11. \"Final notice.\" It has a coffee ring on it.",
+   "say": {
+    "deliver": "Give it to Grandpa",
+    "return": "Make Halme do it himself"
+   },
+   "on": {
+    "deliver": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "He wipes his hands, finds his glasses and reads it standing up."
+       },
+       {
+        "if": {
+         "k": "letter",
+         "id": "notice",
+         "is": "opened"
+        },
+        "who": "ronja_aatos",
+        "text": "You've opened it. Good. Then neither of us has to read it out."
+       },
+       {
+        "who": "ronja_aatos",
+        "text": "\"The company thanks you.\" Four times. Somebody there has manners and nowhere to use them."
+       },
+       {
+        "who": "ronja_aatos",
+        "text": "They want the satchel back. Company property."
+       },
+       {
+        "who": "",
+        "text": "You both look at the satchel. By now it is mostly fishing line."
+       },
+       {
+        "who": "ronja_aatos",
+        "text": "Tell them it was stolen. By a girl with very good boots."
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "round_closed"
+        }
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "ronja_aatos",
+         "by": 1
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "return": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "Halme looks at the envelope, then at the oven, then at you."
+       },
+       {
+        "who": "ronja_halme",
+        "text": "No, that's fair. It's got my coffee ring on it."
+       },
+       {
+        "who": "",
+        "text": "He walks over. You can't hear them. You see your grandfather put a hand on his shoulder."
+       },
+       {
+        "who": "",
+        "text": "From here it is hard to say which of them needed it."
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "round_closed"
+        }
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "ronja_halme",
+         "by": 1
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "open": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "\"Route 11 ends on Friday. All property is to be returned, including one (1) satchel, leather.\""
+       },
+       {
+        "who": "",
+        "text": "There is more at the bottom, very small. \"Letters for this road will be kept at the depot until called for.\""
+       },
+       {
+        "who": "",
+        "text": "The depot is a hundred and forty kilometres away. Widow Saari doesn't drive."
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "round_closed"
+        }
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "depot"
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "hold": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "You push it down behind the flap, where he won't look."
+       },
+       {
+        "who": "",
+        "text": "He looks at the flap. He doesn't say anything."
+       }
+      ],
+      "next": -1
+     }
+    ]
+   },
+   "src": "ronja/0-story.txt:94"
+  },
+  {
+   "id": "old",
+   "name": "The blue letter",
+   "from": "ronja_lempi",
+   "to": "mrs_pip",
+   "cover": "To Miss H. Pip, 4 Granary Steps, Onni. Across it, in another hand: \"Moved away\".",
+   "ready": {
+    "k": "seen",
+    "id": "the_steps"
+   },
+   "say": {
+    "deliver": "Give her the blue letter",
+    "return": "Don't tell her. Send it back to Grandpa"
+   },
+   "on": {
+    "deliver": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "She takes it. She doesn't look at the name. She looks at the two words written across it."
+       },
+       {
+        "if": {
+         "k": "letter",
+         "id": "old",
+         "is": "opened"
+        },
+        "who": "mrs_pip",
+        "text": "The flap's been up. Don't fret, dear. It's had fifty years to open itself."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "\"Moved away.\" Isn't that neat? I was always neat when I was cross."
+       },
+       {
+        "who": "you",
+        "text": "You wrote that."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "I was standing in the doorway when it came, dear. I hadn't moved a yard."
+       }
+      ],
+      "next": -1,
+      "ask": [
+       {
+        "text": "Why did you send it back?",
+        "to": 2
+       },
+       {
+        "text": "Who is it from?",
+        "to": 3
+       },
+       {
+        "text": "Say nothing, and sit down.",
+        "to": 4
+       }
+      ]
+     },
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "She opens it with a butter knife. It takes her fifty years and about a minute."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "She says I can keep the dish."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "She says she's going over the pass in the autumn. And if I don't write, she'll know."
+       },
+       {
+        "who": "",
+        "text": "She folds it the way it was folded."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "Well. She knew."
+       },
+       {
+        "if": {
+         "k": "fact",
+         "id": "stamp_given"
+        },
+        "who": "mrs_pip",
+        "text": "I've got a stamp, haven't I? You gave me one. I thought it was only for having in."
+       },
+       {
+        "if": {
+         "k": "not",
+         "c": {
+          "k": "fact",
+          "id": "stamp_given"
+         }
+        },
+        "who": "mrs_pip",
+        "text": "I don't suppose there's post over the pass. No. Not for forty years. I do know that."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "One letter a day, dear. I'm out of practice."
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "sister"
+        }
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "mrs_pip",
+         "by": 1
+        }
+       }
+      ],
+      "next": -1
+     },
+     {
+      "steps": [
+       {
+        "who": "mrs_pip",
+        "text": "We'd quarrelled. Over a pudding dish. I'd like it to have been about something bigger. It wasn't."
+       }
+      ],
+      "next": 1
+     },
+     {
+      "steps": [
+       {
+        "who": "mrs_pip",
+        "text": "Lempi. My sister. She was the tall one. She never let it drop."
+       }
+      ],
+      "next": 1
+     },
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "There are two chairs. She has always only talked about the one."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "You're good at that. My husband was good at that."
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "mrs_pip",
+         "by": 1
+        }
+       }
+      ],
+      "next": 1
+     }
+    ],
+    "return": [
+     {
+      "steps": [
+       {
+        "who": "mrs_pip",
+        "text": "That's a blue corner sticking out of your bag, dear."
+       },
+       {
+        "who": "you",
+        "text": "It's nothing."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "No. They usually are nothing."
+       },
+       {
+        "who": "",
+        "text": "That evening it goes back up the road to Grandpa. \"Moved away,\" it says. Now it is true twice."
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "mrs_pip",
+         "by": -1
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "open": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "\"Helmi. Keep the dish. I never liked it, I only liked having it.\""
+       },
+       {
+        "who": "",
+        "text": "\"I am going over the pass in the autumn. If you don't write, I'll know. Your taller sister, Lempi.\""
+       },
+       {
+        "who": "",
+        "text": "It was never opened. Whoever wrote \"moved away\" didn't want to know what they were sending back."
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "helmi"
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "hold": [
+     {
+      "steps": [
+       {
+        "who": "mrs_pip",
+        "text": "You look like someone with something in their bag, dear."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "It'll keep. Most things do. That's what's wrong with them."
+       }
+      ],
+      "next": -1
+     }
+    ]
+   },
+   "src": "ronja/0-story.txt:126"
+  },
+  {
+   "id": "tin",
+   "name": "The letter from the tin",
+   "from": "ronja_np",
+   "to": "hilda_sorter",
+   "cover": "To \"Ragnar\". No street. On the back, in pencil: \"Not yet.\"",
+   "say": {
+    "deliver": "Give it back to Hilda",
+    "return": "Say nothing. Put it back in the tin"
+   },
+   "on": {
+    "deliver": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "She knows it before it is out of the bag."
+       },
+       {
+        "if": {
+         "k": "letter",
+         "id": "tin",
+         "is": "opened"
+        },
+        "who": "hilda_sorter",
+        "text": "You've read it. Was it any good? I can never tell."
+       },
+       {
+        "who": "hilda_sorter",
+        "text": "That's the winter before last. I had a cold. You can see it in the R."
+       },
+       {
+        "who": "hilda_sorter",
+        "text": "I write one every winter. They come back by the ordinary post, unopened. This one didn't come back."
+       },
+       {
+        "who": "hilda_sorter",
+        "text": "I thought, well. I thought he'd kept one."
+       }
+      ],
+      "next": -1,
+      "ask": [
+       {
+        "text": "Somebody did. In a biscuit tin.",
+        "to": 2
+       },
+       {
+        "text": "Look at the back.",
+        "to": 3
+       }
+      ]
+     },
+     {
+      "steps": [
+       {
+        "who": "hilda_sorter",
+        "text": "Don't ask me whose writing it is. I'd only tell you I don't know."
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "hilda_sorter",
+         "by": 1
+        }
+       }
+      ],
+      "next": -1
+     },
+     {
+      "steps": [
+       {
+        "who": "hilda_sorter",
+        "text": "Ginger?"
+       },
+       {
+        "who": "you",
+        "text": "Ginger."
+       },
+       {
+        "who": "",
+        "text": "She nods, as if that settles something she isn't going to mention."
+       }
+      ],
+      "next": 1
+     },
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "She reads two words for as long as you would read a page."
+       },
+       {
+        "who": "hilda_sorter",
+        "text": "\"Not yet.\" That's not the same as \"no\". I sorted post for thirty years. I know what \"no\" looks like."
+       }
+      ],
+      "next": 1
+     }
+    ],
+    "return": [
+     {
+      "steps": [
+       {
+        "who": "hilda_sorter",
+        "text": "You look as if you're about to say something."
+       },
+       {
+        "who": "you",
+        "text": "It's nothing."
+       },
+       {
+        "who": "hilda_sorter",
+        "text": "I sorted post for thirty years. \"Nothing\" is usually about that thick."
+       },
+       {
+        "who": "",
+        "text": "In the last of the light you climb back up. You put the stone on the lid the way you found it."
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "hilda_sorter",
+         "by": -1
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "open": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "\"Dear R. It snowed. The paper says rain. I have saved you the crosswords, that makes nine hundred and four.\""
+       },
+       {
+        "who": "",
+        "text": "\"I am not cross any more. I am only curious. The slot is still yours. H.\""
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "hold": [
+     {
+      "steps": [
+       {
+        "who": "hilda_sorter",
+        "text": "Not today, then. All right. I've had practice."
+       }
+      ],
+      "next": -1
+     }
+    ]
+   },
+   "src": "ronja/0-story.txt:172"
+  },
+  {
+   "id": "grain",
+   "name": "The brown letter",
+   "from": "ronja_maja",
+   "to": "mrs_pip",
+   "big": true,
+   "cover": "To the one who keeps the grain, 4 Granary Steps. Stamped \"Received, 9 December\".",
+   "ready": {
+    "k": "fact",
+    "id": "keeper"
+   },
+   "say": {
+    "deliver": "Give it to her",
+    "return": "Take it to Halla, to be locked away"
+   },
+   "on": {
+    "deliver": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "She puts her glasses on. She takes them off, cleans them, and puts them on again."
+       },
+       {
+        "if": {
+         "k": "letter",
+         "id": "grain",
+         "is": "opened"
+        },
+        "who": "mrs_pip",
+        "text": "You've read it. No, don't tell me, dear. Let it tell me."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "\"To the one who keeps the grain. My name is Maja and I am seven and a half.\""
+       },
+       {
+        "who": "mrs_pip",
+        "text": "\"Mamma says you have a lot there. We have none. We only need one sack.\""
+       },
+       {
+        "who": "mrs_pip",
+        "text": "\"I can pay in shells. I have put one in, so you can see they are good ones.\""
+       },
+       {
+        "who": "",
+        "text": "A small yellow shell rolls out on the tablecloth."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "\"Please write back. I will watch for the boat.\""
+       },
+       {
+        "who": "",
+        "text": "She turns the envelope over and finds the date."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "We'd have given her a sack, dear. Of course we would. We had..."
+       },
+       {
+        "who": "",
+        "text": "She stops. She is looking at the key."
+       }
+      ],
+      "next": -1,
+      "ask": [
+       {
+        "text": "What did you have?",
+        "to": 2
+       },
+       {
+        "text": "Put the shell back in her hand.",
+        "to": 3
+       }
+      ]
+     },
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "When you leave, the shell is still on the table. She hasn't tidied it away. She tidies everything."
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "maja"
+        }
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "mrs_pip",
+         "by": 1
+        }
+       }
+      ],
+      "next": -1
+     },
+     {
+      "steps": [
+       {
+        "who": "mrs_pip",
+        "text": "A hard winter. That's what we say, isn't it. We had a very hard winter."
+       }
+      ],
+      "next": 1
+     },
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "Her fingers close round it. It is a while before she notices."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "It is a good one."
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "mrs_pip",
+         "by": 1
+        }
+       }
+      ],
+      "next": 1
+     }
+    ],
+    "return": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "You say goodnight. Mrs Pip looks at the brown corner going back into the bag."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "Whatever it is, dear, it was for me. Wasn't it?"
+       },
+       {
+        "who": "",
+        "text": "Halla's light is still on. She doesn't read it either. She looks at how hard the pencil was pressed."
+       },
+       {
+        "if": {
+         "k": "chose",
+         "id": "told",
+         "is": "yes"
+        },
+        "who": "halla_post",
+        "text": "You told me straight, and now you've brought it. I won't forget that."
+       },
+       {
+        "if": {
+         "k": "chose",
+         "id": "told",
+         "is": "no"
+        },
+        "who": "halla_post",
+        "text": "\"All in order,\" you said. I did wonder."
+       },
+       {
+        "who": "halla_post",
+        "text": "When the routes are open. I promise."
+       },
+       {
+        "who": "",
+        "text": "There is a drawer, and a small key for it, and then there is a stamp pad in front of the drawer."
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "halla_post",
+         "by": 1
+        }
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "mrs_pip",
+         "by": -1
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "open": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "You turn to the lamp and lift the flap with your thumb. Inside is a sheet of squared paper, and a shell."
+       },
+       {
+        "who": "",
+        "text": "\"My name is Maja and I am seven and a half. Mamma says you have a lot there. We only need one sack.\""
+       },
+       {
+        "who": "",
+        "text": "\"I can pay in shells. I have put one in, so you can see they are good. Please write back. I will watch for the boat.\""
+       },
+       {
+        "who": "mrs_pip",
+        "text": "You've gone quiet, dear."
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "maja"
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "hold": [
+     {
+      "steps": [
+       {
+        "who": "you",
+        "text": "It's nothing."
+       },
+       {
+        "who": "",
+        "text": "You button the satchel. It takes two tries. It is the fishing line."
+       },
+       {
+        "who": "mrs_pip",
+        "text": "When you're ready, dear. I'm not going anywhere. That's rather been the trouble."
+       }
+      ],
+      "next": -1
+     }
+    ]
+   },
+   "src": "ronja/0-story.txt:205"
+  }
+ ],
+ "endings": [
+  {
+   "id": "shell",
+   "title": "A shell on the windowsill",
+   "text": [
+    "In the morning there is a small yellow shell on Mrs Pip's windowsill, where the boats can see it.",
+    "She hasn't said who it is from. By noon three people have asked. That is how a thing begins, here.",
+    {
+     "if": {
+      "k": "letter",
+      "id": "old",
+      "is": "delivered"
+     },
+     "text": "On Halla's top shelf stands a letter for Lempi, over the pass. That shelf has been empty for forty years."
+    },
+    {
+     "if": {
+      "k": "chose",
+      "id": "told",
+      "is": "yes"
+     },
+     "text": "Halla has left half a sandwich in your pigeonhole. No note. Discipline."
+    },
+    {
+     "if": {
+      "k": "chose",
+      "id": "told",
+      "is": "no"
+     },
+     "text": "\"All in order?\" says Halla. \"All in order,\" you say. She has seen the windowsill. So have you."
+    },
+    {
+     "if": {
+      "k": "chose",
+      "id": "leaving",
+      "is": "promise"
+     },
+     "text": "You count the days to midsummer. There are enough of them. There were enough yesterday, too."
+    },
+    {
+     "if": {
+      "k": "chose",
+      "id": "leaving",
+      "is": "honest"
+     },
+     "text": "You write to Grandpa. \"I still don't know,\" it says, \"but I know more about what I don't know.\""
+    },
+    {
+     "if": {
+      "k": "chose",
+      "id": "leaving",
+      "is": "ask"
+     },
+     "text": "You write to Grandpa: \"Would you have said it?\" You post it before you can turn round."
+    },
+    "Out past the breakwater somebody is rowing home, and it isn't anyone from here.",
+    "The rest will come with the next post."
+   ],
+   "more": true,
+   "if": {
+    "k": "letter",
+    "id": "grain",
+    "is": "delivered"
+   },
+   "src": "ronja/0-story.txt:254"
+  },
+  {
+   "id": "drawer",
+   "title": "A drawer with a small key",
+   "text": [
+    "Halla's drawer is shut. She has put the stamp pad in front of it, and then moved it back, so nobody will notice.",
+    "You both know what is in there. You say good morning to each other very nicely.",
+    {
+     "if": {
+      "k": "fact",
+      "id": "maja"
+     },
+     "text": "You know how old she was. You can't put that back in an envelope."
+    },
+    {
+     "if": {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "maja"
+      }
+     },
+     "text": "You never read it. All day you find you are listening for somebody to tell you what it said."
+    },
+    {
+     "if": {
+      "k": "letter",
+      "id": "old",
+      "is": "delivered"
+     },
+     "text": "Mrs Pip has written to her sister. You carry it to the shelf marked \"Over the pass\", and dust the shelf first."
+    },
+    {
+     "if": {
+      "k": "chose",
+      "id": "leaving",
+      "is": "promise"
+     },
+     "text": "You count the days to midsummer. A promise is a sort of drawer too, you think. You wish you hadn't."
+    },
+    {
+     "if": {
+      "k": "chose",
+      "id": "leaving",
+      "is": "honest"
+     },
+     "text": "You write to Grandpa: \"I did what I was asked. I still don't know.\" He'll know which bit that goes with."
+    },
+    {
+     "if": {
+      "k": "chose",
+      "id": "leaving",
+      "is": "ask"
+     },
+     "text": "You write to Grandpa: \"You could have said stay.\" Then you write a nicer one, and post that."
+    },
+    "Out past the breakwater somebody is rowing home, and it isn't anyone from here.",
+    "The rest will come with the next post."
+   ],
+   "more": true,
+   "if": {
+    "k": "letter",
+    "id": "grain",
+    "is": "returned"
+   },
+   "src": "ronja/0-story.txt:267"
+  },
+  {
+   "id": "bag",
+   "title": "Nineteen grams",
+   "text": [
+    "The brown letter weighs nineteen grams. You tried it on Rasmus's scales while he was looking out for the gull.",
+    "Nineteen grams, and you have carried pianos that went up the stairs more easily.",
+    {
+     "if": {
+      "k": "fact",
+      "id": "maja"
+     },
+     "text": "Somewhere there is someone who used to be seven and a half. You wonder if she still looks up when a boat comes in."
+    },
+    {
+     "if": {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "maja"
+      }
+     },
+     "text": "You haven't read it. You know only how hard somebody pressed the pencil."
+    },
+    {
+     "if": {
+      "k": "letter",
+      "id": "old",
+      "is": "delivered"
+     },
+     "text": "Mrs Pip waves from her window. She has ink on her fingers. She doesn't ask about your bag."
+    },
+    {
+     "if": {
+      "k": "letter",
+      "id": "old",
+      "is": "returned"
+     },
+     "text": "Mrs Pip waves from her window, the way you wave at a courier. Nothing for you today. Nothing for me either."
+    },
+    {
+     "if": {
+      "k": "chose",
+      "id": "leaving",
+      "is": "promise"
+     },
+     "text": "You count the days to midsummer. That makes two things you are carrying for somebody."
+    },
+    {
+     "if": {
+      "k": "chose",
+      "id": "leaving",
+      "is": "honest"
+     },
+     "text": "You write to Grandpa: \"How did you know when to knock?\" He'll take a week over that."
+    },
+    {
+     "if": {
+      "k": "chose",
+      "id": "leaving",
+      "is": "ask"
+     },
+     "text": "You write to Grandpa: \"I see now why you didn't say it.\" You keep that one in the bag as well."
+    },
+    "Out past the breakwater somebody is rowing home, and it isn't anyone from here.",
+    "The rest will come with the next post."
+   ],
+   "more": true,
+   "src": "ronja/0-story.txt:280"
+  }
+ ],
+ "stands": {
+  "oven": {
+   "pos": [
+    -36,
+    0,
+    -290
+   ],
+   "yaw": 0.0,
+   "name": "the bread oven"
+  },
+  "gate": {
+   "pos": [
+    -49.5,
+    0,
+    -287
+   ],
+   "yaw": -1.5708,
+   "name": "the Lehtos' gate"
+  },
+  "papers": {
+   "pos": [
+    -50,
+    0,
+    -296
+   ],
+   "yaw": 3.1416,
+   "name": "widow Saari's step"
+  },
+  "jetty": {
+   "pos": [
+    8,
+    0,
+    -310
+   ],
+   "yaw": 1.5708,
+   "name": "the end of the jetty"
+  },
+  "van": {
+   "pos": [
+    -42.5,
+    0,
+    -277
+   ],
+   "yaw": 1.5708,
+   "name": "the van"
+  },
+  "yard": {
+   "pos": [
+    -34,
+    0,
+    -287
+   ],
+   "yaw": 0.0,
+   "name": "Grandpa's yard"
+  }
+ },
+ "people": [
+  {
+   "id": "ronja_aatos",
+   "name": "Aatos",
+   "title": "your grandfather",
+   "look": {
+    "hair": "#f0f0f0",
+    "coat": "#7a4a3a",
+    "skin": "#e0b090",
+    "hat": {
+     "id": "captain",
+     "colors": [
+      "#2f3f5f",
+      "#fffaf2"
+     ]
+    },
+    "extras": [
+     {
+      "id": "beard",
+      "color": "#f0f0f0"
+     }
+    ],
+    "height": 0.98,
+    "build": 1.1,
+    "figure": "m",
+    "hairStyle": "short",
+    "face": {
+     "eyes": "narrow",
+     "brows": "bushy",
+     "mouth": "smirk",
+     "nose": true,
+     "wrinkles": true
+    }
+   }
+  },
+  {
+   "id": "ronja_lehto",
+   "name": "Mrs Lehto",
+   "title": "at the gate",
+   "look": {
+    "hair": "#b5651d",
+    "coat": "#5f7f63",
+    "skin": "#f6d2b8",
+    "hat": {
+     "id": "straw",
+     "colors": [
+      "#e8c872",
+      "#7fb069"
+     ]
+    },
+    "height": 0.98,
+    "build": 1.0,
+    "figure": "f",
+    "hairStyle": "braids",
+    "skirt": "#a0784a",
+    "face": {
+     "eyes": "smile",
+     "brows": "thin",
+     "mouth": "grin",
+     "lashes": true,
+     "freckles": true,
+     "blush": true
+    }
+   }
+  },
+  {
+   "id": "ronja_saari",
+   "name": "Widow Saari",
+   "title": "of the eleven newspapers",
+   "look": {
+    "hair": "#e6e2dc",
+    "coat": "#6b5b8a",
+    "skin": "#f2d2bc",
+    "hat": {
+     "id": "headscarf",
+     "colors": [
+      "#b84a5a",
+      "#b84a5a"
+     ]
+    },
+    "height": 0.9,
+    "build": 1.0,
+    "figure": "f",
+    "hairStyle": "bun",
+    "skirt": "#3f3550",
+    "face": {
+     "eyes": "narrow",
+     "brows": "thin",
+     "mouth": "smirk",
+     "lashes": true,
+     "lips": "#b06070",
+     "wrinkles": true
+    }
+   }
+  },
+  {
+   "id": "ronja_timo",
+   "name": "Timo",
+   "title": "who should be at school",
+   "look": {
+    "hair": "#8a4a2a",
+    "coat": "#c98a3a",
+    "skin": "#f0c8a8",
+    "hat": {
+     "id": "hat_beanie",
+     "colors": [
+      "#3a6a8a",
+      "#3a6a8a"
+     ]
+    },
+    "height": 0.92,
+    "build": 0.9,
+    "figure": "m",
+    "hairStyle": "crop",
+    "face": {
+     "eyes": "round",
+     "brows": "thick",
+     "mouth": "grin",
+     "nose": true
+    }
+   }
+  },
+  {
+   "id": "ronja_halme",
+   "name": "Halme",
+   "title": "with the van",
+   "look": {
+    "hair": "#c8a870",
+    "coat": "#b5403a",
+    "skin": "#d8a078",
+    "height": 1.06,
+    "build": 1.12,
+    "figure": "m",
+    "hairStyle": "crop",
+    "hat": {
+     "id": "cap",
+     "colors": [
+      "#2a3a4a",
+      "#2a3a4a"
+     ]
+    },
+    "extras": [
+     {
+      "id": "beard",
+      "color": "#c8a870"
+     }
+    ],
+    "face": {
+     "eyes": "narrow",
+     "brows": "bushy",
+     "mouth": "flat",
+     "nose": true,
+     "stubble": true
+    }
+   }
+  },
+  {
+   "id": "ronja_maja",
+   "name": "Somebody",
+   "title": "at Fog Point",
+   "look": {
+    "hair": "#2a2a2a",
+    "coat": "#d9506a",
+    "skin": "#c89878",
+    "hat": {
+     "id": "rainhat",
+     "colors": [
+      "#f2c14e",
+      "#f2c14e"
+     ]
+    },
+    "height": 0.94,
+    "build": 1.05,
+    "figure": "f",
+    "hairStyle": "curly",
+    "skirt": "#2f4f6f",
+    "face": {
+     "eyes": "wide",
+     "brows": "arched",
+     "mouth": "smile",
+     "lashes": true,
+     "lips": "#b0506a"
+    }
+   }
+  },
+  {
+   "id": "ronja_lempi",
+   "name": "Somebody",
+   "title": "on your grandfather's road",
+   "look": {
+    "hair": "#e6e2dc",
+    "coat": "#6a5a8a",
+    "skin": "#f2d2bc",
+    "hat": {
+     "id": "headscarf",
+     "colors": [
+      "#b84a5a",
+      "#b84a5a"
+     ]
+    },
+    "height": 0.9,
+    "build": 1.0,
+    "figure": "f",
+    "hairStyle": "bun",
+    "skirt": "#3f3550",
+    "face": {
+     "eyes": "narrow",
+     "brows": "thin",
+     "mouth": "smirk",
+     "lashes": true,
+     "lips": "#b06070",
+     "wrinkles": true
+    }
+   }
+  },
+  {
+   "id": "ronja_np",
+   "name": "N.P.",
+   "title": "whoever that is",
+   "look": {
+    "hair": "#f0f0f0",
+    "coat": "#2f3f5f",
+    "skin": "#e0b090",
+    "hat": {
+     "id": "captain",
+     "colors": [
+      "#2f3f5f",
+      "#fffaf2"
+     ]
+    },
+    "extras": [
+     {
+      "id": "beard",
+      "color": "#f0f0f0"
+     }
+    ],
+    "height": 0.98,
+    "build": 1.1,
+    "figure": "m",
+    "hairStyle": "short",
+    "face": {
+     "eyes": "narrow",
+     "brows": "bushy",
+     "mouth": "smirk",
+     "nose": true,
+     "wrinkles": true
+    }
+   }
+  }
+ ]
+}
