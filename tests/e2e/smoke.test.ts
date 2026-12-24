@@ -37,6 +37,12 @@ async function open(url: string): Promise<{ page: Page; errors: string[] }> {
     navigator.getGamepads = () => {
       const s = (window as any).__pad;
       if (!s) return [];
+      // A tap lasts until the first look after 120 ms. Held by the test's own clock it could last long enough on a slow
+      // machine for the menu to repeat the move.
+      if (s.tap && s.pressed.length) {
+        s.since ??= performance.now();
+        if (performance.now() - s.since > 120) { s.pressed = []; s.done = true; }
+      }
       return [{
         connected: true, id: 'mock', index: 0, mapping: 'standard', axes: s.axes,
         buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: s.pressed.includes(i), touched: false, value: s.pressed.includes(i) ? 1 : 0 })),
@@ -65,9 +71,8 @@ async function phoneContext(opts: Parameters<Browser['newContext']>[0]) {
 const setPad = (page: Page, axes: number[], pressed: number[] = []) =>
   page.evaluate(([a, b]) => { (window as any).__pad = { axes: a, pressed: b }; }, [axes, pressed] as const);
 const tap = async (page: Page, button: number) => {
-  await setPad(page, [0, 0, 0, 0], [button]);
-  await page.waitForTimeout(150);
-  await setPad(page, [0, 0, 0, 0]);
+  await page.evaluate((b) => { (window as any).__pad = { axes: [0, 0, 0, 0], pressed: [b], tap: true }; }, button);
+  await page.waitForFunction(() => (window as any).__pad?.done, undefined, { timeout: 15_000 });
   await page.waitForTimeout(150);
 };
 const snap = async (page: Page, name: string) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
@@ -120,7 +125,7 @@ describe('M1 movement', () => {
 
   it('courier lands and idles on the ground', async () => {
     await page.waitForTimeout(1500);
-    expect((await state(page)).mode).toBe('grounded');
+    await expect.poll(async () => (await state(page)).mode).toBe('grounded');
     await snap(page, '1-standing');
   });
 
@@ -135,7 +140,7 @@ describe('M1 movement', () => {
   it('glides off the tower with A held, fall speed capped', async () => {
     await teleport(page, 0, 4.55, 1.5);
     await page.waitForTimeout(300);
-    expect((await state(page)).mode).toBe('grounded');
+    await expect.poll(async () => (await state(page)).mode).toBe('grounded');
     await setPad(page, [0, 1, 0, 0], [0]); // stick down = walk +z off the edge, A held
     let glided = false, minVy = 0;
     for (let i = 0; i < 40; i++) {
@@ -147,7 +152,7 @@ describe('M1 movement', () => {
     expect(minVy).toBeGreaterThanOrEqual(-2.05);
     await setPad(page, [0, 0, 0, 0]);
     await page.waitForTimeout(1500);
-    expect((await state(page)).mode).toBe('grounded');
+    await expect.poll(async () => (await state(page)).mode).toBe('grounded');
   });
 
   it('reports a frame rate and no console errors', async () => {
@@ -173,20 +178,20 @@ describe('M2 one delivery, one day', () => {
     expect(await page.evaluate(() => (window as any).__onni.world.state.tick)).toBe(t0);
     await page.click('#start-day');
     await page.waitForTimeout(300);
-    expect(await page.$('#morning')).toBeNull();
+    await expect.poll(async () => await page.$('#morning')).toBeNull();
   });
 
   it('picks up the parcel, delivers it, and reads the reaction', async () => {
     await teleport(page, -2.5, 0.92, 9);
     await page.waitForTimeout(300);
-    expect(await page.textContent('#prompt')).toContain('Pick up');
+    await expect.poll(async () => await page.textContent('#prompt')).toContain('Pick up');
     await snap(page, '3-pickup-prompt');
     await tap(page, 2);
     expect((await state(page)).parcel.holder).toBe(0);
 
     await teleport(page, 0, 0.92, -7.5);
     await page.waitForTimeout(300);
-    expect(await page.textContent('#prompt')).toContain('Deliver to Aino');
+    await expect.poll(async () => await page.textContent('#prompt')).toContain('Deliver to Aino');
     await tap(page, 2);
     await page.waitForSelector('#dialogue', { state: 'visible' });
     expect(await page.textContent('#dialogue')).toContain('Aino');
@@ -246,9 +251,11 @@ describe('M3 online: host and guest in two pages, 150 ms simulated latency each 
     await guest.waitForTimeout(1500); // let latency + settling pass
     const n = await netOf(guest);
     expect(n.predictor.pos.x - g0.x).toBeGreaterThan(2);
-    const hostView = await viewOf(host);
-    const hostSeesGuest = hostView.players.find((p) => p.id === 1)!;
-    expect(Math.hypot(hostSeesGuest.pos.x - n.predictor.pos.x, hostSeesGuest.pos.z - n.predictor.pos.z)).toBeLessThan(0.5);
+    // Standing still, both pages come to agree on where the guest is (a slow machine needs a moment longer).
+    await expect.poll(async () => {
+      const seen = (await viewOf(host)).players.find((p) => p.id === 1)!, own = (await netOf(guest)).predictor.pos;
+      return Math.hypot(seen.pos.x - own.x, seen.pos.z - own.z);
+    }, { timeout: 15_000 }).toBeLessThan(0.5);
     // At a playable frame rate the guest's prediction should need at most a couple of resyncs (headless software
     // GL on a shared CPU). Below 10 fps both pages run a dozen ticks per frame; when the host's frame lands before
     // the guest's burst of inputs it repeats the last input and the guest has to correct, so allow more there.
@@ -464,8 +471,8 @@ describe('M5–M7 planned days, saves and the next day', () => {
     await snap(a.page, '21-draft');
     await a.page.keyboard.press('Digit1');
     await a.page.waitForTimeout(300);
-    expect(await a.page.evaluate(() => (window as any).__onni.world.state.players[0].stamps.length)).toBe(1);
-    expect(await a.page.textContent('#stamps')).not.toBe('');
+    await expect.poll(async () => await a.page.evaluate(() => (window as any).__onni.world.state.players[0].stamps.length)).toBe(1);
+    await expect.poll(async () => await a.page.textContent('#stamps')).not.toBe('');
     expect(a.errors).toEqual([]);
     expect(b.errors).toEqual([]);
     await a.page.close(); await b.page.close();
@@ -684,23 +691,23 @@ describe('M8–M10: depth, growth and mobile', () => {
     // Walk up to the outfitter's counter and shop (the day keeps going).
     await teleport(page, -13.4, 0.92, -4);
     await page.waitForTimeout(400);
-    expect(await page.textContent('#prompt')).toMatch(/Shop at .*outfitter/);
+    await expect.poll(async () => await page.textContent('#prompt')).toMatch(/Shop at .*outfitter/);
     await page.keyboard.press('KeyF');
     await page.waitForSelector('#shop', { state: 'visible', timeout: 15_000 });
     await page.click('#shop [data-act="buy:hat_beanie"]');
     expect(await page.textContent('#shop [data-act="wear:hat_beanie"]')).toContain('Wearing');
     await page.waitForTimeout(200);
-    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].look.hat)).toBe('hat_beanie');
+    await expect.poll(async () => await page.evaluate(() => (window as any).__onni.world.state.players[0].look.hat)).toBe('hat_beanie');
     await snap(page, '30-outfitter');
     await teleport(page, -6, 0.92, 4);
     await page.waitForTimeout(400);
-    expect(await page.isVisible('#shop')).toBe(false); // walked away
+    await expect.poll(async () => await page.isVisible('#shop')).toBe(false); // walked away
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     expect(await page.evaluate(() => (window as any).__onni.save().cosmetics.equipped.hat)).toBe('hat_beanie');
     await page.click('#start-day');
     await page.waitForTimeout(400);
-    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].look.hat)).toBe('hat_beanie');
+    await expect.poll(async () => await page.evaluate(() => (window as any).__onni.world.state.players[0].look.hat)).toBe('hat_beanie');
     expect(errors).toEqual([]);
     await page.close();
   });
@@ -712,7 +719,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.waitForFunction(() => (window as any).__onni);
     await page.click('#start-day');
     await page.waitForTimeout(500);
-    expect(JSON.parse(await plan(page)).open).toEqual(['harbour', 'oldtown', 'hill', 'cliffs', 'island']);
+    await expect.poll(async () => JSON.parse(await plan(page)).open).toEqual(['harbour', 'oldtown', 'hill', 'cliffs', 'island']);
     await page.keyboard.press('Digit1');
     await teleport(page, 0, 1, 20);
     await page.waitForTimeout(400);
@@ -894,7 +901,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     // The Stamp pick does not close on an empty tap.
     await page.touchscreen.tap(422, 120);
     await page.waitForTimeout(300);
-    expect(await page.isVisible('#draft [data-pick="0"]')).toBe(true);
+    await expect.poll(async () => await page.isVisible('#draft [data-pick="0"]')).toBe(true);
     await page.tap('#draft [data-pick="0"]');
     await page.waitForFunction(() => !document.body.classList.contains('drafting'));
     const empty = () => page.touchscreen.tap(560, 300); // open ground, clear of the pads and the HUD
@@ -926,7 +933,7 @@ describe('M8–M10: depth, growth and mobile', () => {
     await page.waitForSelector('#map.board', { state: 'visible' });
     await page.tap('#map .head b');
     await page.waitForTimeout(250);
-    expect(await page.isVisible('#map.board')).toBe(true);
+    await expect.poll(async () => await page.isVisible('#map.board')).toBe(true);
     await page.touchscreen.tap(14, 200); // beside the board, clear of the buttons
     await page.waitForFunction(() => !(window as any).__onni.world.state.players[0].board, undefined, { timeout: 15_000 });
     await page.waitForSelector('#map', { state: 'hidden' });
@@ -1010,8 +1017,8 @@ describe('Play-test fixes: camera, townsfolk, senders', () => {
     });
     await teleport(page, info.pos.x, info.pos.y + 1, info.pos.z);
     await page.waitForTimeout(500);
-    expect(await page.textContent('#prompt')).toMatch(/Receive the .* from /);
-    expect(await page.textContent('#prompt')).toContain('for');
+    await expect.poll(async () => await page.textContent('#prompt')).toMatch(/Receive the .* from /);
+    await expect.poll(async () => await page.textContent('#prompt')).toContain('for');
     await page.keyboard.press('KeyF');
     await page.waitForFunction((i) => (window as any).__onni.world.state.parcels[i].holder === 0, info.i, { timeout: 15_000 });
     // M29: a plain hand-over is a whisper over the courier (a parcel with its own line is still a note).
@@ -1072,7 +1079,7 @@ describe('M11 living town', () => {
     const spawn = await page.evaluate(() => (window as any).__onni.world.level.spawn as number[]);
     await teleport(page, spawn[0]!, spawn[1]! + 0.2, spawn[2]!);
     await page.waitForTimeout(400);
-    expect(await page.textContent('#prompt')).toMatch(/\((.* at .*|heading to .*)\)/);
+    await expect.poll(async () => await page.textContent('#prompt')).toMatch(/\((.* at .*|heading to .*)\)/);
     const now = (await folkOf(page)).find((p) => p.id === found!.to.id)!;
     await besides(page, now, /Deliver to|watching|Secret/);
     await snap(page, '50-away-recipient');
@@ -1194,7 +1201,7 @@ describe('M13 shops and pets', () => {
     const walk0 = await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.walk); // a Stamp drawn for the day may add its own
     await page.click('#shop [data-act="buy:shoes"]');
     await page.waitForTimeout(200);
-    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.walk)).toBeCloseTo(walk0 * 1.06);
+    await expect.poll(async () => await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.walk)).toBeCloseTo(walk0 * 1.06);
     await snap(page, '62-supply');
     // The pet shop in Old Town.
     await teleport(page, -14, 0.92, -44);
@@ -1214,7 +1221,7 @@ describe('M13 shops and pets', () => {
     await page.waitForFunction(() => (window as any).__onni);
     await page.click('#start-day');
     await page.waitForTimeout(600);
-    expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['corgi']);
+    await expect.poll(async () => await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => p.kind))).toEqual(['corgi']);
     await snap(page, '64-corgi');
     expect(errors).toEqual([]);
     await page.close();
@@ -1239,7 +1246,7 @@ describe('M14 quests and townsfolk', () => {
     const rasmus = (await folkOf(page)).find((p) => p.id === 'rasmus_clerk')!;
     await teleport(page, rasmus.x, rasmus.y + 1, rasmus.z - 1.2);
     await page.waitForTimeout(500);
-    expect(await page.textContent('#prompt')).toMatch(/Talk to Rasmus.*quest/);
+    await expect.poll(async () => await page.textContent('#prompt')).toMatch(/Talk to Rasmus.*quest/);
     await snap(page, '70-quest-mark');
     await page.keyboard.press('KeyF');
     await page.waitForSelector('#dialogue', { state: 'visible', timeout: 15_000 });
@@ -1297,7 +1304,7 @@ describe('Play-test fixes after M13', () => {
     // The morning screen: once a pad is connected, the first button is highlighted and A presses it.
     await setPad(page, [0, 0, 0, 0]);
     await page.waitForTimeout(300);
-    expect(await focused(page)).toBe('start-day');
+    await expect.poll(async () => await focused(page)).toBe('start-day');
     await tap(page, 0);
     await page.waitForSelector('.ui.screen', { state: 'detached', timeout: 15_000 });
     await tap(page, 14); // pick a Stamp
@@ -1345,7 +1352,7 @@ describe('Play-test fixes after M13', () => {
     const s = await state(page) as unknown as { parcel: { pos: { x: number; z: number } } };
     await teleport(page, s.parcel.pos.x, 0.92, s.parcel.pos.z + 1.4);
     await page.waitForTimeout(400);
-    expect(await page.textContent('#prompt')).toContain('onto your cart');
+    await expect.poll(async () => await page.textContent('#prompt')).toContain('onto your cart');
     await page.keyboard.press('KeyF');
     await page.waitForTimeout(400);
     const text = await page.textContent('#prompt');
@@ -1373,7 +1380,7 @@ describe('Play test after M14: two pets, the delivery list, a pad on the results
     await page.waitForTimeout(400);
     await page.keyboard.press('Digit1');
     await page.waitForTimeout(600);
-    expect(await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => [p.kind, p.slot]))).toEqual([['corgi', 0], ['seal', 1]]);
+    await expect.poll(async () => await page.evaluate(() => (window as any).__onni.world.state.pets.map((p: any) => [p.kind, p.slot]))).toEqual([['corgi', 0], ['seal', 1]]);
     // One parcel in hand, two on the corgi.
     await page.evaluate(() => {
       const s = (window as any).__onni.world.state;
@@ -1383,12 +1390,12 @@ describe('Play test after M14: two pets, the delivery list, a pad on the results
       (window as any).__onni.teleport(0, 0.92, 6);
     });
     await page.waitForTimeout(500);
-    expect(await page.locator('#deliveries .row').count()).toBe(3);
-    expect(await page.locator('#deliveries .row.follow').count()).toBe(1);
+    await expect.poll(async () => await page.locator('#deliveries .row').count()).toBe(3);
+    await expect.poll(async () => await page.locator('#deliveries .row.follow').count()).toBe(1);
     const first = await page.textContent('#deliveries .row.follow');
     await page.keyboard.press('KeyR');
     await page.waitForTimeout(200);
-    expect(await page.textContent('#deliveries .row.follow')).not.toBe(first);
+    await expect.poll(async () => await page.textContent('#deliveries .row.follow')).not.toBe(first);
     await snap(page, '80-two-pets-deliveries');
     expect(errors).toEqual([]);
     await page.close();
@@ -1422,8 +1429,8 @@ describe('Settings on the title page with a controller', () => {
     await tap(page, 9);
     await page.waitForSelector('#settings-panel.show', { timeout: 15_000 });
     await page.waitForTimeout(300);
-    expect(await page.evaluate(() => Boolean(document.querySelector('#settings-panel .pad-focus')))).toBe(true);
-    expect(await page.evaluate(() => Boolean(document.querySelector('#title .pad-focus')))).toBe(false);
+    await expect.poll(async () => await page.evaluate(() => Boolean(document.querySelector('#settings-panel .pad-focus')))).toBe(true);
+    await expect.poll(async () => await page.evaluate(() => Boolean(document.querySelector('#title .pad-focus')))).toBe(false);
     await tap(page, 1); // B closes the panel, not the title
     await page.waitForSelector('#settings-panel.show', { state: 'detached', timeout: 15_000 });
     expect(errors).toEqual([]);
@@ -1513,13 +1520,13 @@ describe('R2 the Skerries: the ferry from the Island', () => {
     await page.waitForTimeout(400);
     await page.keyboard.press('Digit1');
     await page.waitForTimeout(800);
-    expect(await page.evaluate(() => (window as any).__onni.view().plan.open)).toContain('skerries');
+    await expect.poll(async () => await page.evaluate(() => (window as any).__onni.view().plan.open)).toContain('skerries');
     const sk = async () => (await page.evaluate(() => (window as any).__onni.regions())).regions.find((r: { id: string }) => r.id === 'skerries');
     expect(await sk()).toMatchObject({ state: 'silhouette' });
     const front = await page.evaluate(() => { const s = (window as any).__onni.level.busStops.island; const a = (s[3] * Math.PI) / 180; return [s[0] + Math.sin(a) * 2.4, s[2] + Math.cos(a) * 2.4]; });
     await teleport(page, front[0]!, 1, front[1]!);
     await page.waitForTimeout(500);
-    expect(await page.textContent('#prompt')).toMatch(/ferry to the Skerries/);
+    await expect.poll(async () => await page.textContent('#prompt')).toMatch(/ferry to the Skerries/);
     await page.keyboard.press('KeyF');
     await page.waitForFunction(() => /The Skerries/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
     const here = await state(page);
@@ -1551,13 +1558,13 @@ describe('R3 Fell Valley: the lift and the high farm', () => {
     await page.waitForTimeout(400);
     await page.keyboard.press('Digit1');
     await page.waitForTimeout(800);
-    expect(await page.evaluate(() => (window as any).__onni.view().plan.open)).toContain('fell');
+    await expect.poll(async () => await page.evaluate(() => (window as any).__onni.view().plan.open)).toContain('fell');
     const sk = async () => (await page.evaluate(() => (window as any).__onni.regions())).regions.find((r: { id: string }) => r.id === 'fell');
     expect(await sk()).toBeDefined();
     const front = await page.evaluate(() => { const s = (window as any).__onni.level.busStops.fell; const a = (s[3] * Math.PI) / 180; return [s[0] + Math.sin(a) * 2.4, s[2] + Math.cos(a) * 2.4]; });
     await teleport(page, front[0]!, 1, front[1]!);
     await page.waitForTimeout(500);
-    expect(await page.textContent('#prompt')).toMatch(/Ride the lift up to the high tea garden/);
+    await expect.poll(async () => await page.textContent('#prompt')).toMatch(/Ride the lift up to the high tea garden/);
     await page.keyboard.press('KeyF');
     await page.waitForFunction(() => /high tea garden/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
     const here = await state(page);
@@ -1622,7 +1629,7 @@ describe('M15 streamed regions: the coast road to Fog Point', () => {
     const stopFront = await page.evaluate(() => { const s = (window as any).__onni.level.busStops.fogpoint; const a = (s[3] * Math.PI) / 180; return [s[0] + Math.sin(a) * 2.4, s[2] + Math.cos(a) * 2.4]; });
     await teleport(page, stopFront[0]!, 1, stopFront[1]!);
     await page.waitForTimeout(500);
-    expect(await page.textContent('#prompt')).toMatch(/post bus back to town/);
+    await expect.poll(async () => await page.textContent('#prompt')).toMatch(/post bus back to town/);
     await page.keyboard.press('KeyF');
     await page.waitForFunction(() => /Back in town/.test(document.querySelector('#toast')?.textContent ?? ''), undefined, { timeout: 40_000 });
     const home = await state(page);
@@ -1683,7 +1690,7 @@ describe('Play test after M15: giving parcels back, setting down what the pets c
       return free.slice(0, 2).map((q: any) => q.uid);
     });
     await page.waitForTimeout(500);
-    expect(await page.locator('#deliveries .row').count()).toBe(2);
+    await expect.poll(async () => await page.locator('#deliveries .row').count()).toBe(2);
     await snap(page, '90-return-to-sender');
     await page.locator(`#deliveries button.ret[data-uid="${uids[0]}"]`).click();
     await page.waitForFunction((u) => !(window as any).__onni.world.state.parcels.find((q: any) => q.uid === u).pet, uids[0], { timeout: 15_000 });
@@ -2343,9 +2350,7 @@ describe('Graphics PR 8: pets', () => {
     await snap(page, '50-pets');
     // Unloaded and left alone, the corgi lies down.
     await page.evaluate(() => { for (const q of (window as any).__onni.world.state.parcels) if (q.pet) { q.pet = false; q.petOf = undefined; } });
-    let lay = false;
-    for (let k = 0; k < 20 && !lay; k++) { await page.waitForTimeout(500); lay = (await page.evaluate(() => (window as any).__onni.petInfo())).some((p: any) => p.kind === 'corgi' && p.idle === 'lie'); }
-    expect(lay).toBe(true);
+    await page.waitForFunction(() => (window as any).__onni.petInfo().some((p: any) => p.kind === 'corgi' && p.idle === 'lie'), undefined, { timeout: 60_000 });
     // M27: as a Dispatcher, the HUD line is a button: a click (one tap of Send) opens the Dispatch board.
     await page.evaluate(() => {
       const s = (window as any).__onni.world.state, p = s.players[0];
@@ -2469,7 +2474,7 @@ describe('Graphics PR 10: districts', () => {
     await page.close();
     const night = await play(0.98);
     await night.page.waitForTimeout(800);
-    expect((await night.page.evaluate(() => (window as any).__onni.decorInfo())).night).toBeGreaterThan(0.5);
+    await expect.poll(async () => (await night.page.evaluate(() => (window as any).__onni.decorInfo())).night).toBeGreaterThan(0.5);
     await snap(night.page, '63-night');
     expect(night.errors).toEqual([]);
     await night.page.close();
@@ -2642,7 +2647,7 @@ describe('M22: every courier\'s throw', () => {
     expect(t).not.toBeNull();
     await page.evaluate((t) => { const o = (window as any).__onni; o.teleport(t.at.x, t.box.y + 1, t.at.z); o.world.state.players[0].facing = t.facing; }, t!);
     await page.waitForTimeout(500);
-    expect(await page.textContent('#prompt')).toContain('Post slot');
+    await expect.poll(async () => await page.textContent('#prompt')).toContain('Post slot');
     await snap(page, '180-post-slot');
     // A short throw (left mouse) at the letterbox.
     await page.evaluate((t) => { (window as any).__onni.world.state.players[0].facing = t.facing; }, t!);
@@ -2701,7 +2706,7 @@ describe('M22: every courier\'s throw', () => {
     await page.waitForFunction(() => !document.querySelector('#map.board'));
     expect(await page.isVisible('#map')).toBe(false);
     await page.waitForTimeout(300);
-    expect(await inHand()).toBe(true);
+    await expect.poll(async () => await inHand()).toBe(true);
     await tapSend();
     await page.waitForSelector('#map.board');
     await setPad(page, [0, 0, 0, 0], [1]);
@@ -2735,7 +2740,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     // Pad: the highlight starts on the courier already picked; ◀ moves to Wilma and picks her, no A needed.
     await setPad(page, [0, 0, 0, 0]);
     await page.waitForTimeout(300);
-    expect(await padFocus(page)).toBe('courier-bruno');
+    await expect.poll(async () => await padFocus(page)).toBe('courier-bruno');
     await tap(page, 14);
     expect(await padFocus(page)).toBe('courier-wilma');
     await page.waitForFunction(() => document.querySelector('#courier-wilma')?.classList.contains('on'));
@@ -2743,7 +2748,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     // A does not move the highlight off her.
     await tap(page, 0);
     await page.waitForTimeout(200);
-    expect(await padFocus(page)).toBe('courier-wilma');
+    await expect.poll(async () => await padFocus(page)).toBe('courier-wilma');
     // B: back to the title.
     await tap(page, 1);
     await page.waitForSelector('#courier-wilma', { state: 'detached', timeout: 15_000 });
@@ -2777,7 +2782,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     await page.click('#shop-done');
     await page.waitForSelector('#tomorrow');
     await page.waitForTimeout(200);
-    expect(await padFocus(page)).toBe('card-0');
+    await expect.poll(async () => await padFocus(page)).toBe('card-0');
     await tap(page, 15);
     await page.waitForFunction(() => (window as any).__onni.run().card === 'harbour_morning');
     expect(await padFocus(page)).toBe('card-1');
@@ -2794,7 +2799,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.$('#card-0')).toBeNull();
     expect(await page.textContent('#tomorrow')).toContain('Festival');
     await page.waitForTimeout(200);
-    expect(await padFocus(page)).toBe('tmr-go');
+    await expect.poll(async () => await padFocus(page)).toBe('tmr-go');
     await page.keyboard.press('Escape');
     await page.waitForSelector('#tomorrow', { state: 'detached' });
     expect(await page.isVisible('#settings.show')).toBe(false);
@@ -2842,7 +2847,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#reroll', 'title')).toContain('(N)');
     await page.keyboard.press('KeyR');
     await page.waitForTimeout(150);
-    expect(await page.evaluate(() => (window as any).__onni.run().rerollCount)).toBe(0);
+    await expect.poll(async () => await page.evaluate(() => (window as any).__onni.run().rerollCount)).toBe(0);
     await page.keyboard.press('KeyN');
     await page.waitForFunction(() => (window as any).__onni.run().rerollCount === 1);
     expect(errors).toEqual([]);
@@ -3347,7 +3352,8 @@ describe('A7 town trophies', () => {
 
 describe('Play test: menus pause the day', () => {
   it('solo: the clock stops while settings or the map are open, and runs again when they close', async () => {
-    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    // A long day: a slow machine would use up a short one before the menus open, and a day that is over has no clock to stop.
+    const { page, errors } = await open(`${BASE}?seed=5&day=600`);
     await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
@@ -3370,7 +3376,7 @@ describe('Play test: menus pause the day', () => {
     await page.keyboard.press('Escape');
     await page.waitForSelector('#settings-panel.show', { state: 'detached' });
     await page.waitForTimeout(500);
-    expect(await tick()).toBeGreaterThan(a);
+    await expect.poll(tick).toBeGreaterThan(a);
     await page.keyboard.press('KeyM');
     await page.waitForSelector('#map', { state: 'visible' });
     const b = await tick();
@@ -3379,7 +3385,7 @@ describe('Play test: menus pause the day', () => {
     await page.keyboard.press('KeyM');
     await page.waitForSelector('#map', { state: 'hidden' });
     await page.waitForTimeout(500);
-    expect(await tick()).toBeGreaterThan(b);
+    await expect.poll(tick).toBeGreaterThan(b);
     expect(errors).toEqual([]);
     await page.close();
   });
@@ -3450,7 +3456,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.click('#guide-skip');
     await page.waitForSelector('#guide', { state: 'hidden' });
     await page.waitForTimeout(600);
-    expect(await tick()).toBeGreaterThan(t0); // skipped: the day runs
+    await expect.poll(tick).toBeGreaterThan(t0); // skipped: the day runs
     expect(await page.evaluate(() => localStorage.getItem('onni.guide.off'))).toBe('1');
     await page.evaluate(() => localStorage.removeItem('onni.guide.off'));
     expect(errors).toEqual([]);
@@ -3599,17 +3605,33 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
       }
       return out;
     });
-    await page.keyboard.down('KeyW');
-    await page.waitForFunction(() => document.body.classList.contains('hud-quiet'), undefined, { timeout: 15_000 });
-    await page.waitForTimeout(700); // the fade takes about half a second
-    let worst: string[] = [];
-    for (let i = 0; i < 8; i++) {
-      const now = await opaque();
-      if (now.length > worst.length) worst = now;
-      await page.keyboard.press('KeyA', { delay: 300 }); // a little steering, so the walk is not one straight line
+    // Count only while the courier really walks: against a wall it stands still, and the HUD is meant to come back.
+    await page.evaluate(() => {
+      const w = window as any;
+      let x = NaN, z = NaN;
+      w.__still = performance.now();
+      w.__onni.onTick = () => {
+        const p = w.__onni.world.state.players[0].pos;
+        if (!(Math.hypot(p.x - x, p.z - z) > 1.3 / 60)) w.__still = performance.now();
+        x = p.x; z = p.z;
+      };
+    });
+    const walking = () => page.evaluate(() => performance.now() - (window as any).__still);
+    let worst: string[] = [], looks = 0, way = 'KeyW';
+    await page.keyboard.down(way);
+    for (let i = 0; i < 60 && looks < 6; i++) {
       await page.waitForTimeout(700);
+      if (await walking() < 1500) { // not under way for long enough (the fade takes half a second): if it is stuck, try another way
+        if (i % 4 === 3) { await page.keyboard.up(way); way = { KeyW: 'KeyD', KeyD: 'KeyS', KeyS: 'KeyA', KeyA: 'KeyW' }[way]!; await page.keyboard.down(way); }
+        continue;
+      }
+      const now = await opaque();
+      if (await walking() < 1500) continue; // stopped while we looked
+      looks++;
+      if (now.length > worst.length) worst = now;
     }
-    await page.keyboard.up('KeyW');
+    await page.keyboard.up(way);
+    expect(looks).toBe(6);
     await snap(page, '44-screen-budget');
     expect(worst.length, worst.join(', ')).toBeLessThanOrEqual(4);
     expect(errors).toEqual([]);
@@ -3628,7 +3650,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.keyboard.down('KeyW');
     await page.waitForFunction(() => document.body.classList.contains('hud-quiet'), undefined, { timeout: 15_000 });
     await page.waitForTimeout(700); // the fade takes about half a second
-    expect(Number(await page.evaluate(() => getComputedStyle(document.querySelector('#day-info')!).opacity))).toBeLessThan(0.9);
+    await expect.poll(async () => Number(await page.evaluate(() => getComputedStyle(document.querySelector('#day-info')!).opacity))).toBeLessThan(0.9);
     await page.keyboard.up('KeyW');
     await page.waitForFunction(() => !document.body.classList.contains('hud-quiet'), undefined, { timeout: 15_000 });
     expect(errors).toEqual([]);
