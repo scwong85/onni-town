@@ -58,6 +58,6 @@ M15: `fogpoint.glb` (the smokehouse, net loft, fish market, chapel, Fog Point li
 
 Play test after M15: the ten odd parcels (left shoes to mystery meat) are modelled from primitives in code at runtime (`src/render/parcels.ts`). No new third-party assets.
 
-The Skerries, Chinatown (its halls, gate, lanterns and shop), the town trophies, the home room and its furniture, the festivals' stalls, kites and skaters, the seven animals, the Mail Hook's rings and line, and the crate rows are built in code at runtime. No new third-party assets.
+The Skerries, Chinatown (its halls, gate, lanterns and shop), the town trophies, the home room and its furniture, the festivals' stalls, kites and skaters, the ten animals and the reindeer's lichen, the Mail Hook's rings and line, and the crate rows are built in code at runtime. No new third-party assets.
 
 M16: the DELIVERED stamp, confetti, the recipients' reaction particles (canvas-drawn emoji and puffs) and the scarf glow are built in code at runtime. The music above is the only new third-party asset.

@@ -100,7 +100,20 @@ The pillars:
 - **Storm:** mail lies about and the water takes it one by one; save at least three of five.
 - **Hand-over:** the parcel has to come down a line. Press the use key to ask a neighbour to stand where you are (no gap longer than 12 m; a pelican or otter adds 4 m), then take it to the start of the line.
 
-In free play the title screen's **Challenges** hold three harder ones: Meri's cliffs (climb, fragile), Olli's storm (wet and urgent) and Mei's chain (hot). Passing one puts its postmark on your satchel; try again any time.
+In free play the title screen's **Challenges** hold eight harder ones, one for each district:
+
+| Challenge | District | Kind of day | Mail | Weather |
+|---|---|---|---|---|
+| Halla's quay | Harbour | Hand-over | Urgent | Gale |
+| Mrs Pip's canal | Old Town | Storm | Secret | Gale |
+| Liisa's stairs | The Hill | Climb | Heavy | Snow |
+| Meri's cliffs | Lighthouse cliffs | Climb | Fragile | Any |
+| Olli's storm | The Island | Storm | Wet and urgent | Any |
+| Maja's fog | Fog Point | Storm | Cold | Fog |
+| Brynja's boardwalk | The Skerries | Hand-over | Fragile | Gale |
+| Mei's chain | Chinatown | Hand-over | Hot | Any |
+
+Mrs Pip's, Liisa's, Maja's and Brynja's begin where they are; the others at the Harbour. Every district is open for a challenge, even one you haven't opened yet. Passing one puts its postmark on your satchel; try again any time.
 
 A round is **5 days of 300 seconds** each.
 
@@ -745,7 +758,15 @@ The **Lantern Market**, **Kite Hill** and **Ice Fair** are special minigames lay
 
 ## 11. Pets, gear and cosmetics
 
-**Animals are met, not bought** (in free play). Seven live in and around town: a corgi, a seal, a cat, a pelican, a goat, a fox and an otter. Each turns out in its own place, hour and often weather, and is won with a small moment, never luck. A new game starts with a choice of cat, corgi or seal. The **field book** (title screen) keeps each one's name, where you met and eight small tasks; any five fill its page. You bring one along (two with a pet harness; Wilma brings four), and the right one for a parcel pays +1 ★, up to three times a day. The pet shop and the wardrobe let you choose who comes; coats are free, in the wardrobe. In a round, animals work differently: the evening shop sells pets for that round only.
+**Animals are met, not bought** (in free play). Ten live in and around town: a corgi, a seal, a cat, a pelican, a goat, a fox, an otter, a puffin, an owl and a reindeer. Each turns out in its own place, hour and often weather, and is won with a small moment, never luck. A new game starts with a choice of cat, corgi or seal. The **field book** (title screen) keeps each one's name, where you met and eight small tasks; any five fill its page. You bring one along (two with a pet harness; Wilma brings four), and the right one for a parcel pays +1 ★, up to three times a day. The pet shop and the wardrobe let you choose who comes; coats are free, in the wardrobe. In a round, animals work differently: the evening shop sells pets for that round only.
+
+| Harder to find | Where and when | How it is won | At your heel |
+|---|---|---|---|
+| Puffin | The ledges on the east side of the lighthouse cliffs, clear days and gales | Step off the cliff top with Jump held and land softly beside it, on the upper ledge and then the lower | A jump doesn't crack fragile mail (a hard fall still does) |
+| Owl | The top of the lighthouse cliffs, in fog | Come close while it looks away, stand still when it turns to you; seen moving, it flies to its other perch | You see further in fog; in fog and at golden hour an arrow points to who the parcel in your hands is for (not for secret mail) |
+| Reindeer | The lowest terrace of the Hill, in snow | Walk ahead of it, never too far: it follows in your footprints to the patch of lichen | Hot mail cools half as fast, and you don't slide on snow |
+
+**Teaching a trick.** An animal whose field book page is full can teach. Open the field book, find the animal that should learn, press **Learn a trick** and pick its teacher. From then on it is good with the teacher's kind of mail too, as well as its own (+1 ★, still up to three a day). It keeps one learned trick at a time: a new one takes the old one's place, as often as you like. The use at your heel is not taught, only what mail it suits.
 
 **How pets move.** At heel a pet keeps its spot behind you, swings round after you when you turn, and settles when you stop. Sent off alone (an errand, a Dispatch pickup, a fetch, the run home) it plans a route round walls, water and drops; it only hops ahead if it is stuck for 3 seconds.
 
@@ -779,6 +800,9 @@ The **Lantern Market**, **Kite Hill** and **Ice Fair** are special minigames lay
 | Goat | 1 | Pulls a two-person parcel on its own, or carries one small. |
 | Hill fox | 1 | Good with secret mail. Met above the Hill at dusk. |
 | River otter | 1 | Good with urgent mail. Met on the Island. |
+| Puffin | 1 | Carries one. With it beside you, a jump does not crack fragile mail. Met on the cliff ledges. |
+| Owl | 1 | Carries one. In fog and at dusk it sees further, and points to who your parcel is for. Met on the cliffs in fog. |
+| Reindeer | 1 | Carries one. Hot mail beside it cools half as fast, and you keep your footing on snow. Met on the Hill when it snows. |
 <!-- END:gearpets -->
 
 **Cosmetics** are chosen in the wardrobe, per courier, with a live preview:
@@ -848,7 +872,7 @@ The **Lantern Market**, **Kite Hill** and **Ice Fair** are special minigames lay
 - each pet has a **wish** (💭 one of the three): granting it gives 2 more;
 - once its wish is granted, the three cares shrink to one **🤗 Cuddle**.
 
-**Fetch wishes.** Each free-play day one of your pets wishes for a **thing from the day**: the cat smoked fish or wool, the corgi driftwood or berries, the pelican a shell or fish, the goat wild flowers or berries, the seal sea glass or a shell. The morning card says which and where it turns up; a wished find is always somewhere on that day, and a wished gift is what that day's gift-givers give. Pick it up and the top-left chip flashes; at home, press **Give** on that pet's card for 4 ♥ (it costs no evening point).
+**Fetch wishes.** Each free-play day one of your pets wishes for a **thing from the day**: the cat smoked fish or wool, the corgi driftwood or berries, the pelican a shell or fish, the goat wild flowers or berries, the seal sea glass or a shell, the puffin fish or sea glass, the owl wool or driftwood, the reindeer berries or wild flowers. The morning card says which and where it turns up; a wished find is always somewhere on that day, and a wished gift is what that day's gift-givers give. Pick it up and the top-left chip flashes; at home, press **Give** on that pet's card for 4 ♥ (it costs no evening point).
 
 **Favours give materials.** On free-play days, townsfolk's favours and gathering jobs also give 1–2 fitting things for the evening (Elsa honey, Juho and Bram smoked fish, Veikko driftwood, Aino a jar of jam, and so on).
 
@@ -983,7 +1007,7 @@ Free play keeps its own persistent **Stamp book**, separate from a round's. You 
 - **Quit to title**: during a round, Settings → Game has *Quit to title* (tap twice). The run is kept from its last dawn or shop visit.
 - **How to play**: the quick-start card on first launch, and the full guide, from the title screen or Settings → Game. It shows your own key bindings. The words are in `src/data/tutorial.json`; its viewer and the one-time tips are in `src/ui/tutorial.ts`. It is remembered in the browser (`onni.tutorial`, `onni.tips`), not in the save, and is off in the e2e build unless the URL has `?tutorial=1`.
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.
-- **URL switches**: `?seed=…` fixes the day seed, `?day=…` (seconds per day; default 300), `?mode=endless` (free play, no rounds), `?mode=endless&challenge=meri|olli|mei` (a district challenge), `?wild=1` (animals out in dev and test builds, where they are otherwise off), `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
+- **URL switches**: `?seed=…` fixes the day seed, `?day=…` (seconds per day; default 300), `?mode=endless` (free play, no rounds), `?mode=endless&challenge=meri|olli|mei|halla|mrs_pip|liisa|maja|brynja` (a district challenge), `?wild=1` (animals out in dev and test builds, where they are otherwise off), `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
 
 ---
 
@@ -1056,9 +1080,9 @@ npm run balance        # bot-driven balance reports into docs/balance/
 
 **A hook point.** `tools/hooks.py` writes `src/data/hooks.json`; run it again after the town layout changes.
 
-**An animal.** `src/data/animals.json` (where, when, how it is won, what mail it suits) and `pets.json` (the pet); a new way of winning one goes in `sim/animals.ts`, its body in `render/pets.ts`.
+**An animal.** `src/data/animals.json` (where, when, how it is won, what mail it suits, what its trick is called) and `pets.json` (the pet); a new way of winning one goes in `sim/animals.ts`, its body in `render/pets.ts`.
 
-**A climb, storm or hand-over.** `src/data/tasks.json` (kind, district, keeper, goal, parcels; `challenge: true` for free play). The rules are in `sim/tasks.ts` and `sim/world.ts`.
+**A climb, storm or hand-over.** `src/data/tasks.json` (kind, district, keeper, goal, parcels; `challenge: true` for free play, where `weather` and `from`, the courier's place at dawn, are allowed too). The rules are in `sim/tasks.ts` and `sim/world.ts`.
 
 **A cosmetic, badge, commission or trophy.** The matching JSON file under `src/data/` (`cosmetics`, `badges`, `commissions`, `trophies`); badges need a `test` function in `sim/badges.ts`, commissions a `kind` handled in `sim/commissions.ts`.
 

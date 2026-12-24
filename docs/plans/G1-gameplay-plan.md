@@ -1,6 +1,6 @@
 # The gameplay plan: one loop for story, animals and rounds (for review)
 
-Status: **M37, M38 and M39 built (2026-12-23), waiting for play tests**; the moves slice (`R-platformer-moves.md`) comes before M40; of M40 the framework and **part 1 of the story (days 1 to 5, `?story=ronja`) are built, waiting for a play test**, no button yet (`docs/story-writing.md`); M41 onwards not started. Plan written 2026-12-22. No spoilers. What differs from this plan is listed in `CHANGELOG.md`.
+Status: **M37, M38 and M39 built (2026-12-23) and M41 built without the swing (2026-12-24), waiting for play tests**; the moves slice (`R-platformer-moves.md`) comes before M40; of M40 the framework and **part 1 of the story (days 1 to 5, `?story=ronja`) are built, waiting for a play test**, no button yet (`docs/story-writing.md`); M42 onwards not started. Plan written 2026-12-22. No spoilers. What differs from this plan is listed in `CHANGELOG.md`.
 
 This replaces the gameplay parts and the milestone lists of `S0-story-mode.md` and `R-collect-loop-research.md`. Those two stay as background: the research, the sources and the technical detail. Where they disagree with this file, this file wins.
 
@@ -171,12 +171,12 @@ One per session. After each, **you play it and answer one question.** A no means
 
 | | What | The question |
 |---|---|---|
-| **M37** | Hook steps 1 and 2; ten Bargains; both in rounds | Does moving feel new, and did a Bargain change how you played? |
-| **M38** | Seven animals to meet, matchups, naming, the field book; in free play, and one along in rounds | Did you go out *because of* the weather? |
-| **M39** | Climb, storm and hand-over; three district challenges; one such day in each round | Do days differ now? |
+| **M37** (built) | Hook steps 1 and 2; ten Bargains; both in rounds | Does moving feel new, and did a Bargain change how you played? |
+| **M38** (built) | Seven animals to meet, matchups, naming, the field book; in free play, and one along in rounds | Did you go out *because of* the weather? |
+| **M39** (built) | Climb, storm and hand-over; three district challenges; one such day in each round | Do days differ now? |
 | **M40** | Story slice: the week above, with the letter, the first skills and the story checker | Do you want to know what happens next? |
 | **Gate** | **Go on, change it, or stop.** Everything up to here stands without the rest | |
-| M41 | Swing; puffin, owl, reindeer; teaching; the other five challenges | |
+| M41 | Puffin, owl, reindeer; teaching; the other five challenges (built 2026-12-24, before M40 was finished: it doesn't depend on the story). **The swing is put off by the owner** | |
 | M42 | Rest of Act 1; follow days; couriers as companions; the full skill tree | |
 | M43–M46 | One outer community each, with two outcomes | |
 | M47 | The vote, the last round, the endings, and on into free play | |

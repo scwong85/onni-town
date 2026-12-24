@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-24 — M41: three more animals, tricks to teach, and the other five challenges
+
+Free play only. The plan's swing for the Mail Hook is put off by the owner: the Hook is as it was.
+
+- **Puffin** (cliff ledges, clear days and gales; good with fragile mail). Come down to its ledge from the cliff top with Jump held and land softly beside it, twice. At your heel, a jump no longer cracks fragile mail; a hard fall still does.
+- **Owl** (the cliff top, in fog; good with mail in fog and at golden hour). Creep up while it looks away and stand still when it turns. At your heel you see further in fog, and in fog and at golden hour an arrow shows who the parcel in your hands is for (not for secret mail).
+- **Reindeer** (the Hill, in snow; good with hot mail). Walk ahead of it: it follows in your footprints to a patch of lichen. At your heel, hot mail cools half as fast and you keep your footing on snow.
+- **Teaching.** An animal whose field book page is full can teach its trick to any other you have met: *Learn a trick* on the pupil's page. The pupil is then good with the teacher's kind of mail too (+1 ★, still three a day). One learned trick at a time; a new one replaces it.
+- **Five challenges**: Halla's quay (hand-over, urgent), Mrs Pip's canal (storm, secret), Liisa's stairs (climb, heavy, in snow), Maja's fog (storm, cold, in fog) and Brynja's boardwalk (hand-over, fragile). They bring their own weather, and four of the five begin where they are. All eight districts have one now, each with its postmark.
+- The day's word about an animal can be about any that is out, not only the first in the list.
+- On a guest's screen, an animal won over during the day is now the right one straight away (before, its kind came from the morning's plan).
+- Tests: a bot wins each animal over and passes each new challenge on foot, without skills. Save 30, protocol 39.
+
 ## 2026-12-24 — Story mode: day 6
 
 The first day of part 2, on its own, to see whether the style of days 1 to 5 carries on. The story then waits for day 7.

@@ -401,7 +401,7 @@ interface PlayerSave {
 }
 ```
 
-Every save carries a version (27 as of M39; the net protocol is at 38); `save/migrate.ts` upgrades old saves step by step. The block above shows the original v1 shape; later versions add rounds, ascension, album, trophies and more (see `src/save/types.ts`).
+Every save carries a version (30 as of M41; the net protocol is at 39); `save/migrate.ts` upgrades old saves step by step. The block above shows the original v1 shape; later versions add rounds, ascension, album, trophies and more (see `src/save/types.ts`).
 
 ## Milestones
 
@@ -469,6 +469,7 @@ Milestones M0–M7 were the original plan; M8 onward were added as the game grew
 38. **M39 — Days that are not rounds.** Climb, storm and hand-over: one on day three of each round, and three district challenges with postmarks. Save 27, protocol 35.
 39. **Moves slice (before M40).** Speed above running pace fades instead of being braked; hop, skip; Ronja's Vault and Kai's Pass; fragile mail may jump but must land softly (changes M29 step 4); the *fine line*: three different moves on the way, +1 ★, three a day (`src/sim/lines.ts`). Low crate rows in the Harbour and Old Town. Protocol 36, no save change. Plan: `docs/plans/R-platformer-moves.md`. The Mail Hook slings the courier on and chains. Slice 2: Wilma's Leapfrog, Bruno's Roll on, Siri's Stay up (protocol 38).
 40. **M40, first part — Story mode framework.** Rules, writing format, checker, letters, day kinds, skills, story page and a placeholder (`?story=demo`); no button; part 1 of the story (days 1 to 5) is at `?story=ronja`. Save 29. Skills are a tree with ranks, prerequisites, experience and levels (`sim/storyskills.ts`, `data/storyskills.json`). Cut scenes and countdowns are part of a scene (`sim/stage.ts`). How to write one: `docs/story-writing.md`.
+41. **M41 — Three more animals, teaching, five challenges** (without the plan's swing, put off by the owner). Puffin, owl and reindeer, each with a way to be won (`land`, `creep`, `trail` in `sim/animals.ts`), a matchup and a use at your heel; an animal with a full page teaches its trick to another; a challenge for every district, with `weather` and `from` (where the day begins) in `tasks.json`. Free play only. Save 30, protocol 39.
 
 *Next:* M40 onwards in `docs/plans/G1-gameplay-plan.md`; co-op catch-up (`docs/plans/F1-free-play-and-co-op.md`) waits for the owner.
 
