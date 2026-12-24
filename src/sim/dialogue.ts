@@ -97,7 +97,7 @@ export interface StoryTalks {
 /** The story scene that fits best: priority first, then the most particular, then by the day's seed. */
 export function pickStory(c: TalkContext, story: StoryTalks): string | undefined {
   const own = story.talks.filter((t) => t.npc === c.npcId && fits(t.when, c) && story.open(t));
-  if (!own.length) return undefined;
+  if (own.length < 2) return own[0]?.id;
   const score = (t: StoryTalk) => (t.priority ?? 0) * 1000 + specificity(t.when) + story.weight(t);
   const best = Math.max(...own.map(score)), top = own.filter((t) => score(t) === best);
   const rng = mulberry32(hashSeed(c.seed, 0x5ce7e, npcDefs.findIndex((n) => n.id === c.npcId) + 1));

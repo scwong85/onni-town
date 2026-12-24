@@ -1,0 +1,576 @@
+# ---- Day 7, Sunday: two short, one long ----
+# Why has Maja never told them? Because Torsti asked her not to, to spare his cousin. Everybody out here is sparing somebody.
+# The way up the tower is climbed twice: first with all the time in the world, then with the lens and the tide.
+
+day lamp climb: Sunday: somebody is up there
+  elsewhere fogpoint: Fog Point
+  task: none
+  recap: Fog Point sends every letter back. They think that Onni read all forty-one of theirs, and didn't care. Maja knows better, and she won't say why she keeps quiet. The boat never came. And last night somebody lit a candle in the dark lighthouse.
+  start: pier_you
+  place greta: greta_door
+  place sanna: sanna_door
+  place maja: maja_stall
+  place torsti: top_torsti
+  place timo: timo_box
+  place np: nowhere
+  place aarne: nowhere
+  # The way up: once round the tower.
+  block crate: -87.4 1.85 -378.3 2 1.85 1.9
+  block plank: -85.9 3.7 -382 1.9 0.5 2
+  block plank: -88.3 5.55 -386 2 0.5 1.9
+  block plank: -91.9 7.4 -386 2 0.5 1.9
+  block plank: -94.1 9.25 -382 1.9 0.5 2
+  block plank: -90 11.3 -378.8 4.4 0.3 2.2
+  # The short cuts, and what the tide leaves on the causeway.
+  block crate: -46.4 1.3 -323 2.4 1.3 2.4
+  block crate: -58.6 1.2 -331.4 2 1.2 3
+  block crate: -76.4 1.9 -348.6 2.4 1.9 2.4
+  block crate: -90 1.5 -357 4 1.5 1.1
+  block raft: -90 0.9 -362.4 4 0.9 1.6
+  block crate: -90 1.9 -367.4 4 1.9 1.1
+  block stone: -92 0.4 -374.6 0.8 0.4 0.8
+  block stone: -88 0.4 -374.4 0.8 0.4 0.8
+  block stone: -95 0.4 -375.4 0.8 0.4 0.8
+  block stone: -85 0.4 -375.6 0.8 0.4 0.8
+  block tide: -90 0.42 -364.4 26 0.1 18.4
+  goal: Who lives in the lighthouse? Ask Maja, at the fish stall up by the road.
+  goal if fact flour_ship: Climb the lighthouse, by the planks outside. Ask Torsti why he put his lamp out.
+  goal if fact lamp_letter: A candle needs a lens. Greta's basket smells of herring. So ask Greta, at the smokehouse.
+  goal if fact tide: GET THE LENS UP THERE! Follow the lights.
+  goal if fact lens_whole or fact lens_chipped: Tonight at ten Aarne lights his lamp. Finish the day when you're ready to answer him.
+  until: fact lens_whole or fact lens_chipped
+
+scene lamp_dawn at dawn
+  day: lamp
+  @ film
+  @ black on
+  @ light 0.05
+  @ put you loft_you
+  @ put greta loft_who
+  @ face you greta
+  @ face greta you
+  [if chose bag onni] @ put greta greta_road
+  @ wait 0.6
+  @ black off
+  @ shot -14 1.8 -312 look -17.4 1 -307
+  @ feel you tired
+  > I'd slept in the net loft, on a heap of something. When I opened the door it was Sunday, and there was still no boat.
+  [if chose bag onni] @ close you
+  [if chose bag onni] @ feel you doubt
+  [if chose bag onni] > There was a smoked herring on the step, on a plate, with another plate on top. Nobody had knocked.
+  [if chose bag islands] @ two you greta
+  [if chose bag islands] greta (happy): Breakfast! Eat! Old Sune sends his love!
+  [if chose bag islands] you (shy): Oh! That's... nice of him.
+  [if chose bag islands] @ close greta
+  [if chose bag islands] greta (stern): There isn't any Sune.
+  [if chose bag islands] @ close you
+  [if chose bag islands] @ feel you shocked
+  [if chose bag islands] > I'd got a whole potato in my mouth.
+  [if chose bag islands] @ close greta
+  [if chose bag islands] greta (calm): I made him up. I ask everybody about his teeth. You were the first one who said that he'd still got them.
+  [if chose bag islands] greta (sad): I'd have fed you anyway, girl. I'd have shouted first. But then I'd have fed you.
+  [if chose bag islands] @ two you greta
+  * [if chose bag islands] I'm sorry. I'm from Onni. I'm the post.
+    greta (stern): I know what you are. Say it to the boy. He stood there and he lied for you, and he's no good at it.
+    ! trust greta +1
+    ! fact fp_truth
+  * [if chose bag islands] You'd have shut the door!
+    greta (stern): Yes. And today I'd have opened it. That's how a door works.
+    ! trust greta -1
+    ! fact fp_truth
+  * Thank you for breakfast.
+    [if chose bag islands] greta (calm): Hm. Bring the plate back.
+    [if chose bag islands] ! fact fp_truth
+    [if chose bag onni] > I said it to the plate. Then I washed it, and took it back to her counter.
+  @ gone you
+  @ put greta greta_road
+  @ go greta greta_far
+  @ shot -33 2.1 -308.6 look -44 1 -315
+  [if chose bag onni] > Then I saw Greta. She had a basket with a cloth on it, and she was going the wrong way for a person with a shop to open.
+  [if chose bag islands] > She took her plate, and she took a basket with a cloth on it. She went off down the road, the wrong way for a person with a shop to open.
+  @ shot -76 3 -356 look -90 7 -382
+  > There's only one thing in that direction. She'd told me herself, or she'd told somebody: nobody lives there.
+  @ put greta greta_door
+  @ put you pier_you
+  @ close you
+  @ feel you thinking
+  > Two short, one long. Nobody had very good manners.
+  ! fact basket
+
+scene greta_sunday with greta
+  day: lamp
+  if: not fact lamp_letter
+  again: daily
+  [if chose bag onni] greta (stern): We're shut.
+  [if chose bag onni] > There's a clean plate on the counter. She looks at it, and then she looks at you, and then she dries it.
+  [if chose bag islands] greta (calm): Did you say it to the boy?
+
+# Free of charge, so it must be serious.
+scene maja_sunday with maja
+  day: lamp
+  priority: 3
+  @ film
+  @ put maja maja_stall
+  @ put you maja_you
+  @ face you maja
+  @ face maja you
+  @ two you maja
+  [if chose bag onni] maja (calm): Fifty-one. No charge today. Ask.
+  [if chose bag islands] maja (calm): Fifty-one. So Greta has told you about Sune. She got me with him as well. Ask.
+  @ close you
+  you (brave): Who lives in the lighthouse?
+  @ close maja
+  maja (sad): Torsti. He was the keeper. He still is, only there's nothing to keep.
+  @ shot -46.6 1.7 -291.4 look -50 1.1 -286.8
+  > She put down the fish she was holding. I'd never seen her without one.
+  @ close maja
+  maja (calm): That winter we sold two boats, and we sent south for flour. Two hundred and twelve sacks.
+  maja (calm): The ship came on the twelfth of December, at night. We all stood on the pier. I was on my dad's shoulders.
+  maja (worried): You don't come in past those rocks without a light. So they lay out there, and they waited for him to light it. You could hear them ring the bell.
+  @ close you
+  @ feel you worried
+  you (worried): And he didn't.
+  @ close maja
+  maja (sad): They waited till two o'clock. Then the bell got smaller.
+  @ two you maja
+  * But WHY didn't he light it?
+    @ close maja
+    maja (hides, stern): He said that it was his lamp, and he could please himself. He stood on the chapel steps, and he said it to all of us.
+  * What did you all do?
+    @ close maja
+    maja (tired): We ate the seed potatoes. And nobody has said good morning to him since.
+  * [if skill ear] That isn't what he told YOU.
+    @ close maja
+    @ feel maja shocked
+    maja (doubt): Fifty-one. Fifty... No. It isn't.
+    ! xp 20 You heard what she left out
+  @ close maja
+  maja (calm): So that's what he did. You can have that for nothing, everybody has it. What he didn't say, I've promised not to. You'd have to climb for that.
+  @ close you
+  you (brave): Fine. Then I'll climb.
+  ! fact flour_ship
+  ! fact said_himself
+  ! xp 40 You asked the right question
+
+scene maja_counts with maja
+  day: lamp
+  if: seen maja_sunday
+  again: daily
+  [if not fact lamp_letter] maja (calm): On the outside. From plank to plank. I did it nine years ago, in a skirt.
+  [if fact lamp_letter] maja (warm): So now there are two of us who know. That's one more than I'd got.
+
+scene torsti_shout at spot -90 0 -373.4 mark
+  day: lamp
+  if: not fact lamp_letter
+  > There's a door at the bottom. Behind it there's a heap of stairs, all in one place.
+  [if not fact flour_ship] > Somebody calls down from the very top. "GOOD MORN... Have they told you what I did? No? Ask them first! Then see if you still want to come up!"
+  [if fact flour_ship] > Somebody calls down from the very top. "ON THE OUTSIDE! Mind the third one!"
+
+scene tower_top with torsti
+  day: lamp
+  if: fact flour_ship
+  priority: 3
+  @ film
+  @ put torsti top_torsti
+  @ put you top_you
+  @ face you torsti
+  @ face torsti you
+  @ shot -84 13.4 -371.6 look -90 12.1 -379.4
+  > I came over the rail on my stomach. There was a chair up there, and a kettle, and a line with one shirt on it.
+  @ close torsti
+  torsti (shocked): GOOD MORNING! ...Good morning. You came up.
+  @ two you torsti
+  you (happy): There aren't any STAIRS!
+  torsti (calm): No, they came down in 'ninety-eight. I'd have told people.
+  @ close torsti
+  @ feel torsti shy
+  > He had two cups. One was brown from forty years of tea. The other one had the price on it still.
+  torsti (shy): Do you take sugar? I've got some in case.
+  @ close you
+  you (warm): Two short, one long. That was you.
+  @ close torsti
+  @ feel torsti shocked
+  torsti (worried): You SAW that? From where? Can they see it from Onni?
+  you (sad): No. I was on the pier.
+  torsti (shy): No. No, it's only a candle. But he says good night to me every single evening. It would be rude not to.
+  @ two you torsti
+  you (worried): Maja has told me about the ship.
+  @ close torsti
+  @ feel torsti calm
+  > He filled my cup. He did it very slowly, right up to the edge.
+  torsti (hides, calm): Two hundred and twelve sacks. Yes. I put it out. It was my lamp, and I could please myself.
+  @ close you
+  @ feel you thinking
+  > He said it as if he was reading it off a wall. Then I thought of five people round a table in Onni, and all the things that they'd told to stop.
+  you (brave): Somebody TOLD you to.
+  @ close torsti
+  @ feel torsti sad
+  > The kettle had boiled a long time ago. He lifted it off, and put it back on again.
+  @ shot -88 12.9 -376.4 look -90.8 12 -379.4
+  @ sound paper
+  > Then he took down the tea tin, and tipped out all the tea. There was a piece of paper underneath.
+  @ close you
+  @ feel you shocked
+  > "TO THE KEEPER, FOG POINT. LAMP OUT FROM TONIGHT. NOBODY IS TO BE TOLD WHY. BURN THIS." And then no name. Just a time, 2200.
+  @ close torsti
+  torsti (hides, doubt): I've often wondered who sent it.
+  @ shot -87.4 12.8 -382.6 look -90 12.2 -378.6
+  > I looked over the water. You can see Onni from up there, very small. You can see the other lighthouse.
+  @ close you
+  @ feel you worried
+  > It was the same time that Aarne says good night. Who writes 2200? Only a person who keeps a lamp.
+  @ two you torsti
+  > Torsti had got the cup in both hands, and he was watching me.
+  * [big order=told] It was Aarne. It was your cousin.
+    @ close torsti
+    @ feel torsti calm
+    > He put the cup down.
+    torsti (sad): Yes. He presses too hard. It's gone right through to the back.
+    @ close you
+    you (shocked): You KNEW?
+    @ close torsti
+    torsti (calm): Since I opened it. I learned to write sitting next to him.
+    torsti (crying): But nobody's ever SAID it to me. They all go round it. You can hear them going round it.
+    @ sound paper
+    torsti (brave): You take that. Take it back with you. If anybody over there asks you, you show them.
+    ! fact order_paper
+    ! trust torsti +2
+    ! xp 40 You said it out loud
+  * [big order=spared] I don't know. There isn't any name on it.
+    @ close torsti
+    @ feel torsti warm
+    > He nodded for quite a long time.
+    torsti (warm): No. That's what I say as well.
+    > Then he turned the paper over. The pen had gone right through. Whoever wrote it presses much too hard.
+    @ close you
+    you (shocked): You KNOW who it is!
+    @ close torsti
+    torsti (tired): I learned to write sitting next to him. And now you're being kind to me. He's been kind to me every night at ten o'clock, for forty years.
+    @ sound paper
+    > He put the paper back in the tin, and the tea on top of it.
+    ! trust torsti -1
+  @ two you torsti
+  you (angry): Then why did you never TELL them? They think it was you!
+  @ close torsti
+  torsti (sad): They'd have asked me who sent it. Then Aarne's the man who stopped the flour. I thought, I'm out here anyway.
+  torsti (calm): Maja climbed up once, and she'd worked it all out. I asked her not to say. She's never said.
+  ! fact lamp_letter
+  @ close you
+  you (brave): But in Onni they never KNEW about you! They never even opened the letters!
+  @ close torsti
+  torsti (doubt): No? ...You'd have to show people that. They'd want to see it. Forty-one letters, with the flaps still down.
+  @ two you torsti
+  you (thinking): Why have you only got a candle?
+  torsti (calm): That's all it ever was. A small flame, and a big lens. It took a candle all the way to Onni.
+  @ close torsti
+  torsti (hides, shy): They came for the lens that spring, with a hammer. But it was gone. Somebody had got here first. I've never asked who.
+  @ close you
+  @ feel you sly
+  > There was a basket under his chair, with a cloth on it. The whole lighthouse smelled of herring.
+  you (happy): Keep the kettle on!
+  @ close torsti
+  torsti (worried): The tide's at four! It comes over the stones!
+  ! xp 60 You climbed the lighthouse
+
+scene torsti_early with torsti
+  day: lamp
+  if: not fact flour_ship
+  again: daily
+  torsti (shocked): GOOD MORNING! ...You came up.
+  torsti (worried): Have they told you what I did? No? Then ask them first. Ask at the fish stall. I'll keep it warm.
+
+scene torsti_waits with torsti
+  day: lamp
+  if: fact lamp_letter, not fact lens_whole, not fact lens_chipped
+  again: daily
+  torsti (shy): You can jump off, you know. Everybody did, when I had visitors. Hold jump on the way down.
+
+# What Greta has kept among the haddock.
+scene greta_lens with greta
+  day: lamp
+  if: fact lamp_letter
+  priority: 3
+  @ film
+  @ put greta greta_door
+  @ put you greta_you
+  @ face you greta
+  @ face greta you
+  @ two you greta
+  greta (stern): We're shut.
+  you (brave): You've got the lens.
+  @ close greta
+  @ feel greta shocked
+  > She looked over one shoulder. Then she looked over the other one.
+  greta (worried): Who SAYS so?
+  @ close you
+  you (sly): He's got your basket. He's got about four hundred of your baskets.
+  @ close greta
+  greta (angry): I'm still ANGRY with him! You tell him that! I was nineteen, and I was HUNGRY!
+  greta (sad): But there were six of them, with a hammer. You don't take a hammer to a thing like that. So I got up early.
+  @ put lens smoke_lens
+  @ sound catch
+  @ shot -32.6 1.3 -307.8 look -30.2 0.6 -311.2
+  > It was under the haddock. It was as big as a bucket, and it was all rings, and there was a whole small smokehouse upside down in the middle of it.
+  @ close greta
+  greta (shy): I turn it, Sundays. So that it won't get stiff.
+  @ sound bell
+  @ close you
+  @ feel you shocked
+  > And up the road the chapel struck a quarter to four.
+  @ close greta
+  greta (happy): The TIDE! What are you standing there for? RUN! And don't you DROP it!
+  @ put timo timo_run1
+  @ gone lens
+  @ shot -36.6 1.8 -308 look -30 0.9 -312
+  timo (happy): I know a SHORT way and it's over things and I've put a light on every thing!
+  @ put timo timo_shore
+  @ put you greta_you
+  @ face you road_mid
+  ! fact lens_hid
+  ! fact tide
+  ! timer 7 tide_late: The lens! Over the fish crates by the road!
+
+scene lens_1 at spot -46.4 1.3 -323 beacon
+  day: lamp
+  if: fact tide, not fact lens_chipped
+  ! xp 10 A short cut
+  ! timer 10 tide_late: To the shore! Up on the boxes!
+
+scene lens_2 at spot -76.4 1.9 -348.6 beacon
+  day: lamp
+  if: seen lens_1, fact tide, not fact lens_chipped
+  ! xp 10 A short cut
+  ! timer 10 tide_late: The water's coming over the stones! Over everything!
+
+scene lens_3 at spot -90 0 -374.6 beacon
+  day: lamp
+  if: seen lens_2, fact tide, not fact lens_chipped
+  ! xp 20 You beat the water
+  ! timer 15 tide_late: UP! Round the tower, plank by plank!
+
+scene lens_4 at spot -90 11.3 -378.8 beacon
+  day: lamp
+  if: seen lens_3, fact tide, not fact lens_chipped
+  priority: 5
+  @ film
+  ! timer off
+  @ put torsti top_torsti
+  @ put you top_you
+  @ put lens top_lens
+  @ face you torsti
+  @ face torsti you
+  @ shot -86.2 12.9 -374.6 look -90 11.9 -379.2
+  @ feel you happy
+  > I couldn't say anything. I just put it down in front of him, and lay on my back.
+  @ close torsti
+  @ feel torsti crying
+  > He didn't touch it. He took his cap off to it.
+  torsti (crying): She's kept it oiled.
+  @ close you
+  you (tired): She's still angry. She said... to say.
+  @ close torsti
+  torsti (warm): Is she? That's very good of her.
+  ! fact lens_whole
+  ! xp 80 The lens is up
+  @ gone lens
+  @ put greta greta_shore
+  @ put maja maja_shore
+  @ put timo timo_shore
+  ! evening
+
+scene tide_late at call
+  day: lamp
+  @ film
+  @ put you rock_you
+  @ put torsti rock_torsti
+  @ put lens rock_lens
+  @ face you torsti
+  @ face torsti you
+  @ sound splash
+  @ shot -84.4 1.7 -369.6 look -88.4 0.9 -375
+  > The water came over the stones, and it took my legs. I held the lens up over my head, and I went under it like a table.
+  @ close torsti
+  @ feel torsti brave
+  > And then somebody had hold of my collar. He'd come all the way down. He was up to his waist in the sea, in his long johns, in front of all of Fog Point.
+  @ two you torsti
+  you (crying): It hit a stone! There's a corner gone!
+  torsti (warm): So it is. Well, I've got corners missing as well.
+  @ close you
+  @ feel you shocked
+  > On the shore there were people. None of them had seen him this close for forty years. Nobody said a word, but nobody went home.
+  ! fact lens_chipped
+  ! xp 50 You got it there
+  @ gone lens
+  @ put torsti top_torsti
+  @ put greta greta_shore
+  @ put maja maja_shore
+  @ put timo timo_shore
+  ! evening
+
+scene torsti_ready with torsti
+  day: lamp
+  if: fact lens_whole or fact lens_chipped
+  again: daily
+  torsti (worried): Ten o'clock. I've had the matches in my hand since five.
+
+scene timo_sunday with timo
+  day: lamp
+  if: not fact tide
+  @ face timo you
+  [if fact fp_truth] timo (sad): I told Mum that I lied and she said it's not me who ought to be ashamed and then she went a bit quiet.
+  * [if fact fp_truth] It was me. I'm sorry, Timo. You don't have to do it again.
+    timo (happy): Good because I'd run out. I only had the one.
+    ! trust timo +1
+  * [if fact fp_truth] You were very good at it.
+    timo (doubt): I wasn't. Greta gave me a cabbage.
+    ! trust timo -1
+  * Good morning, Timo.
+    timo (thinking): It's Sunday.
+  timo (thinking): Is it still in the front pocket?
+  you (warm): Something today, sir.
+  timo (brave): No, thank you, postman. ...Same time tomorrow?
+
+scene timo_shows with timo
+  day: lamp
+  if: fact tide
+  again: daily
+  timo (happy): You jumped over the WHOLE pile and you had it on your HEAD!
+
+scene sanna_sunday with sanna
+  day: lamp
+  sanna (tired): I know. I know he'd like to have it. I've read that rule till I can say it.
+  * Who made the rule?
+    sanna (doubt): Everybody. That's what is wrong with it. There isn't anyone to go and talk to.
+  * What would make them change it?
+    sanna (thinking): In my family you could be angry for years. But you had to look the person in the face first. Has anybody here ever done that?
+    ! trust sanna +1
+
+scene greta_shoreline with greta
+  day: lamp
+  if: fact tide
+  again: daily
+  greta (hides, stern): I'm not here. I'm looking at the weather.
+
+scene lamp_dusk at dusk
+  day: lamp
+  @ film
+  @ black on
+  @ light 0.99
+  @ gone sanna
+  @ put torsti top_torsti
+  @ put you top_you
+  @ put lens top_lamp
+  @ put greta greta_shore
+  @ put maja maja_shore
+  @ put timo timo_shore
+  @ put sanna sanna_shore
+  @ face you torsti
+  @ wait 0.8
+  @ black off
+  @ shot -84.4 13 -372.8 look -90 12 -379.4
+  @ feel torsti worried
+  > Two minutes to ten. He'd shaved. He had combed what he's got.
+  @ shot -89 4.4 -361 look -84 1 -352
+  > Nobody had asked them to, but they were standing on the shore, all of them. In coats, over their nightclothes. Nobody spoke.
+  @ gone you
+  @ gone torsti
+  @ shot -60 10 -62 look -84 14 -82
+  @ wait 0.4
+  @ put flash beam_onni
+  @ wait 0.4
+  @ gone flash
+  @ wait 0.4
+  @ put flash beam_onni
+  @ wait 0.4
+  @ gone flash
+  @ wait 0.4
+  @ put flash beam_onni
+  @ wait 1.4
+  @ gone flash
+  > Two short, one long. From Onni, the same as every night.
+  @ put you top_you
+  @ put torsti top_torsti
+  @ close torsti
+  @ feel torsti worried
+  > The first match broke. The second one went out. I held my hands round the third.
+  @ put flash top_lamp
+  @ sound heart
+  @ shot -104 7 -340 look -88 8 -382
+  @ wait 1.6
+  [if fact lens_whole] > You could see the whole point. You could see every door, and the nails in every letterbox.
+  [if fact lens_chipped] > You could see the whole point, every door of it. There was one thin line of dark, where the corner was gone. It went round like a finger.
+  @ gone flash
+  @ close torsti
+  [if chose order told] @ feel torsti brave
+  [if chose order told] > He did two short and one long. Then he didn't stop. He did it for a whole minute, long and short, and his lips were moving.
+  [if chose order told] you (doubt): What did you say to him?
+  [if chose order told] torsti (calm): I KNOW IT WAS YOU. GOOD NIGHT.
+  [if chose order spared] @ feel torsti warm
+  [if chose order spared] > Two short, one long. He had his hand on the lens a bit longer than that. Then he took it away.
+  [if chose order spared] you (doubt): Is that all?
+  [if chose order spared] torsti (calm): That's what we say.
+  @ gone you
+  @ gone torsti
+  @ put aarne aarne_out
+  @ shot -78.6 9.4 -55.6 look -86.4 8.6 -62.6
+  @ feel aarne shocked
+  > I wasn't there, so I only know what Meri told me later. She said that Aarne was standing outside in his slippers.
+  @ close aarne
+  [if chose order told] @ feel aarne crying
+  [if chose order told] > She said he read it out loud, one letter at a time. Then he went in, and he put his light on.
+  [if chose order told] > And he left it on, all night. She'd never known him get the signal wrong.
+  [if chose order spared] @ feel aarne crying
+  [if chose order spared] > She said he counted it. Two, one. Then he sat down on the step. "He's well, then," he said. He didn't say what else he'd have liked to hear.
+  [if chose order told] @ put flash beam_onni
+  [if chose order told] @ shot -60 10 -62 look -84 14 -82
+  [if chose order told] @ wait 1.6
+  @ gone aarne
+  @ gone flash
+  @ put flash top_lamp
+  @ put torsti top_torsti
+  @ put you top_you
+  @ shot -83.4 1.9 -359.8 look -83.8 1.1 -352
+  @ feel maja brave
+  > And down on the shore somebody opened her mouth. She doesn't do things for nothing.
+  maja (brave): GOOD EVENING, TORSTI!
+  @ gone flash
+  @ close torsti
+  @ feel torsti crying
+  > He had to sit down.
+  @ black on
+  @ gone torsti
+  @ gone maja
+  @ gone greta
+  @ gone timo
+  @ gone sanna
+  @ gone lens
+  @ gone flash
+  @ put boat boat_moor
+  @ put you fp_you
+  @ put np np_moor
+  @ put lantern nowhere
+  @ face np you
+  @ face you np
+  @ wait 0.8
+  @ black off
+  @ shot 3.6 2 -313.4 look 8.6 1 -310.6
+  np (worried): Dusk, I said. I'm not late, miss?
+  @ close you
+  you (shocked): You said dusk YESTERDAY!
+  @ close np
+  @ feel np doubt
+  > He took off his cap, and looked in it. Then he looked past me, at the light.
+  np (sad): He's lit it. I brought him that letter. It was the last one that I ever brought here. I should have liked to drop it in the sea.
+  @ two you np
+  you (shocked): You brought the ORDER? Then you know where they put the others! The forty-one letters! Where ARE they?
+  @ close np
+  np (warm): Oh, yes. There were three sacks. I hid one of them myself. I thought, nobody will ever look for it there. It was a very good place.
+  @ close you
+  you (brave): WHERE?
+  ! fact three_sacks
+  @ close np
+  @ feel np worried
+  > He opened his mouth. And he stood there with it open.
+  np (sad): It was a very good place, miss.
+  @ black on
+  @ title Where are the letters?

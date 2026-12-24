@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24 — Story mode: day 7, and climbing by the fingertips
+
+- **Day 7.** The story now waits for day 8. After day 6 its run was called easy, so this one is harder: a climb, and a clock with only a few seconds to spare for somebody with no skills. A test plays it that way.
+- **Nobody slides off an edge they just reached.** Coming down within 35 cm below a ledge used to be too low to climb and too high to step: the courier slipped off. Now they pull themselves up. It holds for every courier, in every mode. How high a ledge can be is measured from where they last stood as well as from the ground below, so a jump from one high board to the next works. Cliffs still need a double jump.
+- **Ronja's vault only takes what they could vault from the ground.** Higher things they climb, and stay on.
+- **The lighthouse at Fog Point is as solid as it looks.** An unseen wall stood across its rock, and the tower's top could be walked through.
+- For writers: `plank`, `stone` and `tide` blocks, the thing `lens`, and `task: none`, in `docs/story-writing.md`. No save or protocol change.
+
 ## 2026-12-24 — Story mode: day 6
 
 The first day of part 2, on its own, to see whether the style of days 1 to 5 carries on. The story then waits for day 7.

@@ -205,6 +205,8 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
         return true;
       }
       if (p.scene || p.away || run.dayOver) return was;
+      const plan = w.state.plan?.story;
+      if (plan?.blocks?.some((b) => b.kind === 'tide')) plan.tide = Math.max(0, Math.min(1, (plan.tide ?? 0) + (run.timer ? 1 / 40 : -1 / 30) / TICK_RATE));
       if (!run.timer) stood = [];
       else if (p.grounded) stood = [...stood.slice(-ASHORE), { ...p.pos }];
       if (run.timer && --run.timer.left <= 0) {

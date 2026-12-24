@@ -21,15 +21,15 @@ TASK_SHAPES = ["climb", "storm", "handover"]
 TIMES = ["morning", "midday", "afternoon", "evening"]
 WEATHERS = ["clear", "fog", "snow", "gale"]
 LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon", "letter"]
-PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash"]
-BLOCKS = ["crate", "raft", "skiff", "pole"]
+PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens"]
+BLOCKS = ["crate", "raft", "skiff", "pole", "plank", "stone", "tide"]
 SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart", "gull", "splash"]
 ACTS = ["idle", "sweep", "knit", "read", "chat", "eat", "work", "look", "doze"]
 MOODS = ["calm", "warm", "happy", "sad", "crying", "angry", "worried", "shocked", "stern", "sly", "thinking", "shy", "brave", "tired", "doubt", "wince"]
 WALK, RUN, DRIVE = 1.9, 5.5, 11
 LETTER_IS = ["bag", "held", "opened", "delivered", "returned"]
 CHOICES = ["deliver", "return", "open", "hold"]
-RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "block", "question", "trail", "deed", "so", "recap"}
+RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "block", "question", "trail", "deed", "so", "recap"}
 MAX_LINE, MAX_REPLY, MAX_REPLIES = 180, 70, 3
 ID = r"[a-z][a-z0-9_]*"
 
@@ -518,7 +518,7 @@ class Story:
             if "task" in got:
                 if m[2] not in TASK_SHAPES:
                     raise Mistake(got["task"][0][0], f"only a climb, a storm or a hand-over has a task, and this is a {m[2]} day")
-                day["task"] = self.one_of(got["task"][0][0], f"{m[2]} (tasks.json)", got["task"][0][2], self.known["tasks"][m[2]])
+                day["task"] = self.one_of(got["task"][0][0], f"{m[2]} (tasks.json)", got["task"][0][2], self.known["tasks"][m[2]] + ["none"])
             for key in ("if", "until"):
                 if key in got:
                     day[key] = self.cond(got[key][0][0], got[key][0][2])

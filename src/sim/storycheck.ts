@@ -1,7 +1,7 @@
 import { mulberry32 } from './rng';
 import {
   advance, animalsOf, askedLetter, askLetter, bodyOf, canCallIt, hereOn, choose, closing, dayOf, holds, learnSkill, letterById, letterChoices, letterDue, newRun, newStory,
-  nextMorning, openScene, sceneAt, sceneWith, SHAPES, skillBlock, skillTree, taskOver,
+  hasTask, nextMorning, openScene, sceneAt, sceneWith, SHAPES, skillBlock, skillTree, taskOver,
   type Body, type Cond, type Effect, type LetterChoice, type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
 
@@ -185,7 +185,7 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
     run.dawned = true;
     const dawn = sceneAt(c, run, env, 'dawn');
     if (dawn) start(dawn.id);
-    let task = Boolean(shape.task);
+    let task = hasTask(day);
     for (let k = 0; !run.dayOver; k++) {
       if (k > BUSY) throw new Error(`${c.id}: ${day.id} never ends (seed ${seed})`);
       // Something to do against the clock: too late now and then.
@@ -196,7 +196,7 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
         if (l) todo.push({ id: '', go: () => { askLetter(run, l); talk(run, env); } });
         else if (x) todo.push({ id: x.id, go: () => start(x.id) });
       }
-      for (const x of c.scenes) if (x.at === 'spot' && sceneAt(c, run, env, 'spot', (q) => q === x)) todo.push({ id: x.id, go: () => start(x.id) });
+      for (const x of c.scenes) if (x.at === 'spot' && (!x.days || x.days.includes(s.day)) && sceneAt(c, run, env, 'spot', (q) => q === x)) todo.push({ id: x.id, go: () => start(x.id) });
       if (task) todo.push({ id: '', go: () => { task = false; taskOver(run, rng() < 0.6 ? 'passed' : 'failed'); } });
       if (canCallIt(c, run, env) && (!todo.length || rng() < 0.25)) { run.dayOver = true; break; }
       if (shape.clock) { env.fraction += 0.05 + rng() * 0.1; if (shape.mail && brisk) env.mail! += 1; if (env.fraction >= 1) { run.dayOver = true; break; } }

@@ -4,7 +4,7 @@ import type { StageProp } from '../sim/stage';
 import type { Kit } from './kit';
 import { paintSculpt, sculptGeometry, type Prim, type V3 } from './petsculpt';
 
-/** The things of a cut scene: the company's little red van, the mail boat that takes back what was not delivered, a small white box, a gull, an old envelope, a new letter (`mail`), a lantern, a lighthouse lamp (`flash`),
+/** The things of a cut scene: the company's little red van, the mail boat that takes back what was not delivered, a small white box, a gull, an old envelope, a new letter (`mail`), a lantern, a lighthouse lamp (`flash`), its lens,
  * and a doorway that was bricked up, its little iron door shut (`wall`) or open (`hole`). They face +z. */
 export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
   const g = new THREE.Group();
@@ -47,6 +47,12 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
   } else if (id === 'flash') {
     // A lighthouse lamp, seen from far off.
     for (const [r, opacity] of [[0.95, 1], [1.7, 0.4], [3, 0.16]] as const) g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), new THREE.MeshBasicMaterial({ color: '#ffeaa0', transparent: opacity < 1, opacity, depthWrite: opacity === 1, fog: false })));
+  } else if (id === 'lens') {
+    // The lens of a lighthouse: rings of thick glass in a brass frame.
+    for (const [y, r] of [[0.16, 0.34], [0.32, 0.43], [0.5, 0.48], [0.68, 0.43], [0.84, 0.34]] as const) part(new THREE.TorusGeometry(r * 0.72, 0.1, 10, 22).rotateX(Math.PI / 2), '#a8dce8', 0, y, 0);
+    part(new THREE.CylinderGeometry(0.24, 0.24, 0.8, 16), '#dff6fa', 0, 0.5, 0);
+    for (const y of [0.04, 0.97]) part(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 18), '#d9a441', 0, y, 0);
+    for (let k = 0; k < 4; k++) part(box(0.06, 0.94, 0.06), '#d9a441', Math.cos(k * Math.PI / 2 + 0.78) * 0.43, 0.5, Math.sin(k * Math.PI / 2 + 0.78) * 0.43);
   } else if (id === 'wall' || id === 'hole') {
     for (const x of [-0.95, 0.95]) part(box(0.34, 2.4, 0.36), '#8d877e', x, 1.2, 0);
     part(box(2.4, 0.36, 0.4), '#8d877e', 0, 2.5, 0);
@@ -77,7 +83,7 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
   return g;
 }
 
-/** Something to run and jump over on one day of a story: fish crates, a raft of planks on barrels, mooring poles, a flat fishing boat at anchor. */
+/** Something to run and jump over on one day of a story: fish crates, a raft of planks on barrels, mooring poles, a flat fishing boat at anchor, planks up the side of a tower, white stones, the tide. */
 export function storyBlock(kit: Kit, b: StoryBlock): THREE.Group {
   const g = new THREE.Group(), [w, h, d] = b.size;
   g.position.set(...b.pos);
@@ -100,6 +106,18 @@ export function storyBlock(kit: Kit, b: StoryBlock): THREE.Group {
     const n = Math.max(2, Math.round(d / 0.55));
     for (let i = 0; i < n; i++) part(box(w, 0.14, (d / n) * 0.9), i % 2 ? '#b98f5e' : '#a97f50', 0, -0.07, -d / 2 + (d / n) * (i + 0.5));
     for (const x of [-w / 2 + 0.4, w / 2 - 0.4]) for (const z of [-d / 4, d / 4]) part(new THREE.CylinderGeometry(0.3, 0.3, d * 0.44, 14).rotateX(Math.PI / 2), '#c8402f', x, -0.4, z);
+  } else if (b.kind === 'plank') {
+    // A landing on a scaffold: boards on two beams, with a rope round the front.
+    const n = Math.max(3, Math.round(d / 0.45));
+    for (let i = 0; i < n; i++) part(box(w, 0.12, (d / n) * 0.9), i % 2 ? '#c9a06a' : '#b58a55', 0, -0.06, -d / 2 + (d / n) * (i + 0.5));
+    for (const x of [-w * 0.36, w * 0.36]) part(box(0.16, 0.18, d), '#8a6239', x, -0.2, 0);
+  } else if (b.kind === 'stone') {
+    part(new THREE.SphereGeometry(0.5, 14, 10).scale(w, h * 1.7, d), '#f6f3ea', 0, -h * 0.84, 0);
+  } else if (b.kind === 'tide') {
+    const water = new THREE.Mesh(box(w, 0.04, d), new THREE.MeshStandardMaterial({ color: '#3f8fbf', transparent: true, opacity: 0.72, roughness: 0.35, depthWrite: false }));
+    water.name = 'tide';
+    water.visible = false;
+    g.add(water);
   } else if (b.kind === 'pole') {
     // Mooring poles: three posts lashed together, planks on top for the nets.
     for (const [x, z] of [[-0.3, -0.24], [0.32, -0.2], [0, 0.34]] as const) part(new THREE.CylinderGeometry(0.17, 0.2, h + 1.2, 12), '#8a6239', x * w * 0.6, -(h + 1.2) / 2 - 0.1, z * d * 0.6);

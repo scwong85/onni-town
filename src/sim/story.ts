@@ -325,7 +325,22 @@ function apply(c: StoryContent, run: StoryRun, e: Effect, from: string): void {
 
 // ---- Conversations -----------------------------------------------------------------------------------
 
-export const sceneById = (c: StoryContent, id: string): Scene | undefined => c.scenes.find((x) => x.id === id);
+/** The scenes of a story by name, by who they are with and by kind (a story has hundreds, and its text never changes while it plays). */
+interface SceneIndex { of: readonly Scene[]; id: Map<string, Scene>; npc: Map<string, Scene[]>; at: Map<SceneAt, Scene[]> }
+const indexes = new WeakMap<StoryContent, SceneIndex>();
+function scenesOf(c: StoryContent): SceneIndex {
+  const was = indexes.get(c);
+  if (was && was.of === c.scenes) return was;
+  const x: SceneIndex = { of: c.scenes, id: new Map(), npc: new Map(), at: new Map() };
+  for (const s of c.scenes) {
+    if (!x.id.has(s.id)) x.id.set(s.id, s);
+    if (s.at === 'talk') x.npc.set(s.npc, [...(x.npc.get(s.npc) ?? []), s]);
+    x.at.set(s.at, [...(x.at.get(s.at) ?? []), s]);
+  }
+  indexes.set(c, x);
+  return x;
+}
+export const sceneById = (c: StoryContent, id: string): Scene | undefined => scenesOf(c).id.get(id);
 export const letterById = (c: StoryContent, id: string): StoryLetter | undefined => c.letters.find((x) => x.id === id);
 
 export function bodyOf(c: StoryContent, ref: string): Body {
@@ -351,7 +366,7 @@ export function sceneOpen(c: StoryContent, run: StoryRun, scene: Scene, env: Sto
 
 /** What `pickTalk` needs to offer the story's scenes before the town's small talk. */
 export const storyTalks = (c: StoryContent, run: StoryRun, env: StoryEnv): StoryTalks => ({
-  talks: c.scenes.filter((x) => x.at === 'talk'),
+  talks: scenesOf(c).at.get('talk') ?? [],
   open: (t) => sceneOpen(c, run, t as Scene, env),
   weight: (t) => parts((t as Scene).if) + ((t as Scene).days ? 1 : 0),
 });
@@ -362,13 +377,14 @@ const contextFor = (c: StoryContent, run: StoryRun, env: StoryEnv, npcId: string
 });
 /** The story scene a townsperson has for the courier now, if any: the same pick the world makes. */
 export const sceneWith = (c: StoryContent, run: StoryRun, env: StoryEnv, npcId: string): Scene | undefined => {
-  const id = pickStory(contextFor(c, run, env, npcId), storyTalks(c, run, env));
+  const talks = scenesOf(c).npc.get(npcId);
+  const id = talks && pickStory(contextFor(c, run, env, npcId), { ...storyTalks(c, run, env), talks });
   return id === undefined ? undefined : sceneById(c, id);
 };
 /** The next scene of a kind that nobody has to be spoken to for (dawn, dusk, a spot), in the same order of preference. */
 export function sceneAt(c: StoryContent, run: StoryRun, env: StoryEnv, at: SceneAt, where?: (x: Scene) => boolean): Scene | undefined {
   const talks = storyTalks(c, run, env);
-  const id = pickStory(contextFor(c, run, env, ''), { ...talks, talks: c.scenes.filter((x) => x.at === at && (!where || where(x))).map((x) => ({ ...x, npc: '' })) });
+  const id = pickStory(contextFor(c, run, env, ''), { ...talks, talks: (scenesOf(c).at.get(at) ?? []).filter((x) => (!x.days || x.days.includes(run.state.day)) && (!where || where(x))).map((x) => ({ ...x, npc: '' })) });
   return id === undefined ? undefined : sceneById(c, id);
 }
 
@@ -622,10 +638,13 @@ export function nextMorning(c: StoryContent, run: StoryRun): StoryState {
   return s;
 }
 
+/** Does the day have a climb, storm or hand-over of the game's own? `task: none`: its way up is made of the day's blocks. */
+export const hasTask = (d: StoryDay): boolean => Boolean(SHAPES[d.shape].task) && d.task !== 'none';
+
 /** The town for a story day: an ordinary planned day, with the clock, the mail and the townsfolk the kind of day asks for. */
 export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
   const day = dayOf(c, s), shape = SHAPES[day.shape];
-  const task = shape.task ? day.task ?? taskDefs.find((t) => t.kind === shape.task && t.challenge)!.id : undefined;
+  const task = hasTask(day) ? day.task ?? taskDefs.find((t) => t.kind === shape.task && t.challenge)!.id : undefined;
   const here = hereOn(c, day);
   const needs = here.map((id) => getNpcDef(id)).flatMap((n) => [...(n.requires ? [n.requires] : []), ...(n.visitor ? [`visitor:${n.id}`] : [])]);
   const route = day.away && baseLevel.districts.find((d) => d.id === day.away!.district)?.requires;

@@ -326,7 +326,8 @@ for kind, x, z, r in [('house_a', -86, -318, 0), ('chapel', -66, -319, 0), ('smo
     building(kind, x, z, r)
 emitters.append([-27.6, 11.5, -319.2])  # the smokehouse stack
 prop('fish_market', -57, -283, 90, collide=(3.8, 1.2, 6.2))
-prop('fog_light', -90, -382, 0, collide=(4.2, 14, 4.2))
+prop('fog_light', -90, -382, 0, collide=(4.2, 4.2, 11.3))  # up to the gallery, which can be stood on
+colliders.append({'pos': [-90, 12.65, -382], 'size': [2.4, 2.7, 2.4]})  # and the lantern room on top of it
 for x, z, r in [(-34, -328, 0), (-30, -331.6, 0), (-22, -328, 0), (-76, -286, 90)]:
     prop('drying_rack', x, z, r, collide=(3.6, 2.0, 0.4) if r == 0 else (0.4, 2.0, 3.6))
 for x, z in [(-12.5, -298), (-12.6, -316), (-14, -326)]:

@@ -757,6 +757,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       town.setSun(sky.sunDir, sun.color, (0.25 + 0.55 * glow) * (1 - sky.night) * (1 - sky.mist));
       town.setFog(sky.fog, sky.mist);
       dressing.setPlan(state.plan, fogSky);
+      dressing.setTide(state.plan?.story?.tide ?? 0, time);
       streamer.setFogLight(restored.includes('fog_light'));
       streamer.update(dt, focus);
       const wantFog = streamer.inside(focus.x, focus.z) === 'fogpoint' ? (restored.includes('fog_light') ? 0.8 : 0.6) : 1;

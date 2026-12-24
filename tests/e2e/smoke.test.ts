@@ -3973,12 +3973,31 @@ describe('Story mode (framework)', () => {
     expect(await page.$$eval('#story-page .st-fold .st-trail li', (els) => els.length)).toBe(5);
     await page.click('#st-close');
     await evening();
+    // Day 7: a climb, and a run against the water.
+    await morning();
+    await meet('ronja_maja', 'Maja');
+    await meet('ronja_torsti', 'Torsti', ['There isn']);
+    expect(await story((r) => r.state.choices.order)).toBe('spared');
+    await expect.poll(() => page.evaluate(() => document.querySelector('#story-question b')!.textContent)).toBe('3 days left');
+    await meet('ronja_greta', 'Greta');
+    await page.waitForSelector('#story-timer', { state: 'visible' });
+    for (const id of ['lens_1', 'lens_2', 'lens_3']) {
+      const [x, y, z] = await page.evaluate((n) => (window as any).__onni.world.story.content.scenes.find((s: any) => s.id === n).spot, id);
+      await teleport(page, x, y + 0.97, z);
+      await page.waitForFunction((n) => (window as any).__onni.world.story.run.state.seen[n], id, { timeout: 10_000 });
+      expect(await story((r) => Boolean(r.talk))).toBe(false);
+    }
+    expect(await page.evaluate(() => (window as any).__onni.world.state.plan.story.tide)).toBeGreaterThan(0);
+    await snap(page, '119-story-tide');
+    await spot('lens_4');
+    expect(await story((r) => Boolean(r.state.facts.lens_whole) && !r.timer)).toBe(true);
+    await evening();
     await page.waitForSelector('#story-ending[data-ending]');
     expect(await page.$$eval('#story-ending .st-so', (els) => els.length)).toBeGreaterThan(5); // what the choices led to
     await snap(page, '119-story-end');
     const save = await page.evaluate(() => (window as any).__onni.save().story.ronja);
     expect(save.ended).toBeTruthy();
-    expect(save.past).toHaveLength(6);
+    expect(save.past).toHaveLength(7);
     expect(errors).toEqual([]);
     await page.close();
   }, 900_000);

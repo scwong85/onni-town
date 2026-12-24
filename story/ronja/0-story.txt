@@ -126,6 +126,25 @@ stand you_sea 60.9 0.72 -314.2 -90: the boat
 stand np_sea 62.4 0.72 -313.8 90: the boat
 stand lamp_sea 62.9 1.25 -313.1 0: the boat
 stand fp_lamp -89 12.1 -380.5 0: the lighthouse
+# On the gallery of the lighthouse, 11.3 m up. The rail side looks over the point, to the road and the sea.
+stand top_torsti -91.1 11.3 -379.2 60: the top of the lighthouse
+stand top_you -89.2 11.3 -378.7 -100: the top of the lighthouse
+stand top_lens -89.9 11.3 -380.3 0: the top of the lighthouse
+stand top_lamp -90 12.2 -380.7 0: the top of the lighthouse
+stand rock_you -87.4 0 -375.6 20: the lighthouse rock
+stand rock_torsti -89.4 0 -374.8 100: the lighthouse rock
+stand rock_lens -87.4 1.62 -375.6 0: the lighthouse rock
+stand smoke_lens -30.2 0 -311 0: the smokehouse
+stand greta_road -37 0 -311 -90: the road
+stand greta_far -58 0 -334 -120: the road
+stand timo_shore -84.6 0 -353 -160: the shore by the lighthouse
+stand greta_shore -80.4 0 -352.4 -150: the shore by the lighthouse
+stand maja_shore -86.8 0 -351.8 -170: the shore by the lighthouse
+stand sanna_shore -82.6 0 -351 -160: the shore by the lighthouse
+stand loft_you -16.8 0 -308.2 0: the net loft
+stand loft_who -18.5 0 -307 120: the net loft
+stand aarne_out -86.4 7.5 -62.4 -150: the lighthouse in Onni
+stand np_pier 10 0 -310.8 -90: the pier
 stand beam_onni -90 18.8 -66 0: the lighthouse in Onni
 stand vote_halla 12.5 0 -11.4 0: the post office
 stand vote_you 13.4 0 -9 200: the post office
@@ -235,7 +254,8 @@ trail if fact m_child: Who is M., who asked before you? = The child who wrote th
 question by 10 six o'clock if fact asked_back: Why does Fog Point send every letter back?
 trail if fact all_signed: WHO sends them back? = All of them. Every house in Fog Point has signed the same rule: nothing from Onni crosses the doorstep.
 trail if fact m_knows: WHAT do they think happened? = That Onni read all forty-one of their letters, and didn't care. Maja knows that the town was never told. She has kept it to herself for nine years.
-trail: WHY has Maja never told them?
+trail if fact lamp_letter: WHY has Maja never told them? = Torsti put his lamp out that winter, and a ship full of flour turned back. He had an order from Onni. His own cousin wrote it, so he asked Maja not to say.
+trail: WHERE are the forty-one letters?
 
 # What you did that mattered, and what came of it. The replies and letters that lead here are marked when they are on offer.
 deed if fact saved: You got Mrs Saari's pills to her in time.
@@ -305,12 +325,24 @@ deed if chose bag islands: You let Fog Point think that you come from the island
   so: Greta gave you breakfast. Timo had to lie for you.
   so if fact read_them: When they said that all of Onni had read their letters, you couldn't tell them that it isn't true.
   so if fact seen_through: Maja knows. She says that the others will find out too.
+  so if seen lamp_dawn: Greta had known from the first minute. There is no old Sune. She was waiting for you to say it, and Timo had to lie.
 deed if fact caught_all: You caught all seven letters out of the wind.
   so: All of Fog Point saw it. Somebody clapped, once.
 deed if fact lost_one: One of the seven letters fell in the harbour.
   so: Maja fished it out. So she had it in her hand after all.
 deed if fact read_out: You read Timo his letter from the lane, so it never crossed the step.
   so: He knows it by heart now.
+
+deed if chose order told: You told Torsti that his own cousin sent the order.
+  so: He knew. Nobody had ever said it to him. He gave you the order, to take back to Onni.
+  so if seen lamp_dusk: That night he told Aarne so, with the lamp. Aarne left his light on till morning.
+deed if chose order spared: You told Torsti that there was no name on the order.
+  so: He knew that there was, and he saw that you knew. He has put the order back under the tea.
+  so if seen lamp_dusk: He and Aarne said good night across the water, and neither of them said the rest.
+deed if fact lens_whole: You got the lens up the lighthouse before the tide.
+  so if seen lamp_dusk: The light goes all the way to Onni.
+deed if fact lens_chipped: The tide got to the lighthouse before you did, and the lens lost a corner.
+  so if seen lamp_dusk: Torsti came down for it himself, in front of everybody. The light has a small gap in it.
 
 # Known, and kept in the notes, under the rest.
 fact cup: Every day for twenty years Mrs Saari has put out coffee for Grandpa. He keeps handing it back.
@@ -387,7 +419,19 @@ fact caught_all: You caught all seven letters.
 fact lost_one: The letter to M. fell in the harbour, and Maja fished it out.
 fact read_out: You read Timo his letter without breaking the rule.
 
+fact flour_ship: That winter a ship with 212 sacks of flour came as far as the point. There was no light on it, and the ship turned back.
+fact said_himself: Torsti told everybody that he had put the lamp out himself. "It was my lamp, and I could please myself."
+fact lamp_letter: "To the keeper, Fog Point. Lamp out from tonight. Nobody is to be told why. Burn this." Torsti never burned it.
+fact order_paper: You have the order that put the lamp out, in your front pocket.
+fact basket: Greta has carried food to the lighthouse every day for forty years. She says that nobody lives there.
+fact lens_hid: When people came to smash the lens, Greta got there first, and hid it among the haddock.
+fact lens_whole: The lens is back in the lighthouse.
+fact lens_chipped: The lens is back in the lighthouse, with one corner missing.
+fact three_sacks: There were three sacks of letters. N.P. hid one of them himself. He can't remember where.
+
 # Remembered, never shown.
+flag fp_truth
+flag tide
 flag greeted
 flag asked_back
 flag blowing
@@ -597,11 +641,11 @@ letter grain: The brown letter
     > You shut the bag. The buckle takes you two goes.
     pip (sad): You know where I live, dear.
 
-ending candle: Somebody is up there
+ending three_sacks: The good place
   more
-  > You slept in the net loft, on something that Greta would have called a haddock.
-  > Two short, one long. You kept seeing it. It's ten o'clock at night, he's all alone up there, and he still says good night back.
-  [if chose bag onni] > In the morning there was a herring on the step outside. Nobody had knocked.
-  [if chose bag islands] > In the morning Greta brought you breakfast. She'd been asking around about old Sune.
-  > You know where you're going tomorrow. There aren't any stairs left in that lighthouse. You looked.
+  > You slept in the boat, under the blanket. It is mostly dog.
+  [if chose order told] > There was a piece of paper in your front pocket. You kept putting your hand on it, to see if it was still there.
+  [if chose order spared] > You'd told an old man something that wasn't true, to be kind. It had taken him about a second.
+  > Forty-one letters, and the flaps still down. If Fog Point could see that, it would only have to look.
+  > And the one person who knows where they are had asked you your name twice since the lighthouse.
   > The rest comes with the next post.
