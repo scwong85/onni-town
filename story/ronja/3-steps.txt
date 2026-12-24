@@ -14,7 +14,7 @@ day granary question: Wednesday: number four
   goal if fact where: The canal steps, on this side of the water, right by the big bridge. Go and look.
   goal if fact flood: RUN! Mrs Pip has the key. Over the boats, it's quicker!
   goal if fact got_key: RUN BACK! Open the iron door!
-  goal if seen steps_after: Something yellow has floated out from under the iron door. Have a look.
+  goal if seen steps_after: Something yellow has floated out from under the iron door, and along the wall. Have a look.
   goal if fact m_wall: Mrs Pip lied to you, and then she gave you the key. Go and see her. You have a letter for her.
   goal if fact m_wall, letter old held or letter old delivered or letter old returned: Lindqvist is standing by the canal, near the iron door. He's got his pen out.
   goal if seen lind_canal, letter old held or letter old delivered or letter old returned: That was a long day. Finish it whenever you like.
@@ -316,10 +316,10 @@ scene steps_after at call
   @ put halla halla_home
   > When she'd gone I looked across the water. Mrs Pip's curtain moved.
 
-scene m_wall at spot -1.6 0 -22 letterbox
+scene m_wall at spot 2.6 0 -21.4 letterbox
   day: granary
   if: seen steps_after
-  > It's come out with the water, under the iron door: a little yellow shell, with wet paper round it.
+  > It's come out with the water, under the iron door, and stopped here: a little yellow shell, with wet paper round it.
   > "So you've found it as well. It was FULL. I sat down on the floor in there, and I couldn't get up again for a bit. M."
   > "We ate our seed potatoes that winter. Dad said it must be the post. He said the post was slow."
   you (sad): M. was one of them.

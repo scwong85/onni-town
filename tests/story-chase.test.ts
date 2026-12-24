@@ -124,3 +124,11 @@ describe('the runs of the other days, with no skills', () => {
     expect(r.slow).toBeGreaterThanOrEqual(slow);
   });
 });
+
+it('nothing to be found lies where a scene leaves the courier: it would open by itself', () => {
+  const at = (id: string) => book.scenes.find((s) => s.id === id)!.spot!, stand = book.stands!;
+  for (const [find, left] of [['m_wall', 'steps_you'], ['m_second', 'roadside'], ['m_boat', 'steps_you'], ['noon_real', 'gate_you'], ['gull_raft', 'you_rail']] as const) {
+    const p = stand[left]!.pos, q = at(find);
+    expect(Math.hypot(p[0] - q[0], p[2] - q[2]), `${find} from ${left}`).toBeGreaterThan(3);
+  }
+});

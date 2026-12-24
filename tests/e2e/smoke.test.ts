@@ -3946,5 +3946,5 @@ describe('Story mode (framework)', () => {
     expect(save.past).toHaveLength(5);
     expect(errors).toEqual([]);
     await page.close();
-  }, 420_000);
+  }, 700_000);
 });

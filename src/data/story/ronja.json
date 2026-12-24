@@ -671,7 +671,7 @@
       "k": "seen",
       "id": "steps_after"
      },
-     "text": "Something yellow has floated out from under the iron door. Have a look."
+     "text": "Something yellow has floated out from under the iron door, and along the wall. Have a look."
     },
     {
      "if": {
@@ -10345,9 +10345,9 @@
    "at": "spot",
    "src": "ronja/3-steps.txt:319",
    "spot": [
-    -1.6,
+    2.6,
     0,
-    -22
+    -21.4
    ],
    "look": "letterbox",
    "days": [
@@ -10362,7 +10362,7 @@
      "steps": [
       {
        "who": "",
-       "text": "It's come out with the water, under the iron door: a little yellow shell, with wet paper round it."
+       "text": "It's come out with the water, under the iron door, and stopped here: a little yellow shell, with wet paper round it."
       },
       {
        "who": "",
