@@ -4,9 +4,10 @@ day granary question: Number four
   start: harbour
   place vesa: clock_square_e
   goal: Find 4 Granary Steps. Try people who remember streets: Rasmus, Hilda, Vesa. Or Juho, by the canal.
-  goal if fact where: Look at the canal steps, on this side of the water, west of the post office.
+  goal if fact where: Look at the canal steps, on this side of the water, just right of the big bridge.
   goal if seen the_steps: Miss H. Pip. Cross the canal and ask Mrs Pip about the blue letter.
   goal if seen the_steps, letter old held or letter old delivered or letter old returned: Go by the post office. Halla has seen your knees.
+  goal if seen halla_ask, letter old held or letter old delivered or letter old returned: Enough for one day. Call it a day whenever you like.
   until: seen halla_ask, letter old held or letter old delivered or letter old returned
 
 scene granary_dawn at dawn
@@ -91,6 +92,7 @@ scene eino_steps with eino
   day: granary
   if: fact where
   eino: Mm. Granary.
+  [if trust eino 1, animal seal] eino: Your seal came by for breakfast. We didn't talk.
   * You remember it?
     eino: My father carried sacks there. Eleven steps. He said the last one was always the heaviest.
     > He looks at his net, but he isn't mending it.
@@ -119,7 +121,7 @@ scene pip_never with pip
   > She waters a geranium. It is already standing in water.
   pip: Was there anything else?
 
-scene the_steps at spot -30.4 0 -19.6 mark
+scene the_steps at spot -6.2 0 -19.4 mark
   day: granary
   if: fact where
   > Eleven stone steps, going down to the canal. Boats tie up here. Nobody looks twice at it.

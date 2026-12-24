@@ -15,6 +15,7 @@ scene hill_dawn at dawn
   > Fog. Somewhere inside it the clock strikes, a minute early.
   > There are wet boot prints on the harbour stones. They start at the canal steps. They go past your door.
   > At your door they stopped. Both feet, side by side, as if somebody had been about to knock. Then they went on, east.
+  [if fact write_timo] > Timo has answered. It is an empty envelope. He has drawn a very big ship on it, in case you haven't seen one.
   [if letter tin delivered] > Through Hilda's window you hear her humming. She has put the kettle on twice.
   [if letter tin returned] > In Old Town, Hilda is sorting very loudly.
 
@@ -146,6 +147,7 @@ scene rasmus_form with rasmus
 scene bram_fog with bram
   day: hill
   bram: Fog like this, you steer by smell. I've done it. Six hours, once, with the whole coast's post in the hold.
+  [if trust bram 1] bram: You asked me which sea was best, and I told you. Nobody ever waits for the answer.
   * [if fact boat] And then she stopped.
     > He doesn't look for a mark on the step this time.
     bram: You tie a boat up with two knots. The first one is so she'll stay. The second is so you'll stay.

@@ -3,7 +3,6 @@
 day cliffs climb: It will not let go
   task: meri
   place henrik: cl_ropewalk
-  place kerttu: cl_herbbank
   goal: Find Henrik at the rope walk, under the cliffs in the west.
   goal if seen henrik_hook: Pick up the jam for Meri and take it up the cliffs. Use the hook.
   goal if passed or failed: Talk to Meri. Then have a look by the wind vane, up on top.
@@ -94,21 +93,10 @@ scene aarne_lamp with aarne
   * Can you see far from here?
     aarne: Twenty miles, with a clean lens. There used to be another light, straight across. We'd say goodnight to each other.
   * Is it lonely?
-    aarne: No, no. There's the sea. We get along. There used to be a lamp across the bay. My cousin's.
+    aarne: There's the sea. We get along. There used to be a lamp across the bay, too. My cousin's.
   aarne: Then it was put... It went out. One winter. They do go out.
   > He polishes a clean piece of brass until you can see both your faces in it. His looks away first.
   ! fact lamp
-
-scene kerttu_night with kerttu
-  day: cliffs
-  kerttu: Mint for tempers, yarrow for scrapes. You'll be wanting the yarrow, if Henrik's given you that thing.
-  * What have you got for a bad conscience?
-    kerttu: Digging. It isn't a herb, but it works.
-    > She gives you the yarrow anyway.
-    ! trust kerttu +1
-  * Does anyone else pick up here?
-    kerttu: Somebody comes by at night, with a covered lamp. They never step on anything. I put a white stone by the seedlings for them.
-    kerttu: Next morning there was a white stone by my door. That's manners.
 
 scene cliffs_dusk at dusk
   day: cliffs

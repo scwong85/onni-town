@@ -28,9 +28,6 @@ scene halla_first with halla
     > She looks at the half for tea. Then it is yours.
     ! trust halla +1
     ! fact fed
-  * My grandfather had one road for forty years.
-    halla: Then you'll know. It isn't the walking. It's the gates.
-    halla: The far roads have been shut since one bad winter. Boat, bus and bridge. I mean to have them open again.
   ! fact routes
   [if letter notice bag] halla: That one in your bag isn't ours. That's a company envelope.
   [if letter notice bag] halla: If it's bad news, it can go up on tonight's coast van. If it's yours, it can stay.

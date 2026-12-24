@@ -17,7 +17,6 @@ cast ilmari = ilmari_clock
 cast henrik = henrik_ropes
 cast meri = meri_painter
 cast aarne = aarne_keeper
-cast kerttu = kerttu_herbs
 cast liisa = liisa_hill
 cast veikko = veikko_carver
 

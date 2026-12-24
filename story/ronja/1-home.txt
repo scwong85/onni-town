@@ -190,6 +190,8 @@ scene aatos_last with aatos
     ! fact saucer
   * Mm.
     aatos: You said that like a professional.
+  [if letter notice bag] aatos: You've got something in there that you haven't shown me. All right. I wouldn't have, either.
+  [if letter notice returned] aatos: Young Halme read me his letter. He got as far as "valued", and then I had to give him coffee.
   aatos: So. Onni. I looked it up. A square, a fountain and a clock. They want a courier who can walk.
   aatos: They had a boat once, that took the post out to the islands. I'd have liked that. All the letterboxes wet.
   > He sweeps the oven, which is clean.

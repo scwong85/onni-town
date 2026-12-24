@@ -690,7 +690,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       streamer.setFogLight(restored.includes('fog_light'));
       streamer.update(dt, focus);
       const wantFog = streamer.inside(focus.x, focus.z) === 'fogpoint' ? (restored.includes('fog_light') ? 0.8 : 0.6) : 1;
-      regionFog += (wantFog - regionFog) * Math.min(1, dt * 0.8);
+      const storyFog = state.plan?.story && !state.plan.story.late && state.plan.weather === 'fog' ? STORY_FOG : 1; // it lifts towards evening
+      regionFog += (wantFog * storyFog - regionFog) * Math.min(1, dt * 0.8);
       sky.setFogScale(baseFog * regionFog);
       dressing.update(dt, time, focus);
       dressing.setBroken(state.broken ?? []);
@@ -938,7 +939,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
             // Over the gate's sign (graphics PR 2: signs stand on the approach side, from data), else over the gate.
             const [sx, , sz] = dd.signs?.[gi] ?? [x, y, z];
             if (Math.hypot(sx - focus.x, sz - focus.z) > 18) return;
-            labels.show(`gate-${dd.id}-${gi}`, { x: sx, y: y + 2.4, z: sz }, `🔒 ${dd.name}${dd.inside ? `: ${dd.inside}` : ''}`, gateRule(dd.rank), 'wait');
+            labels.show(`gate-${dd.id}-${gi}`, { x: sx, y: y + 2.4, z: sz }, ...(state.plan?.story ? [`🔒 ${dd.name}`, 'closed'] as const : [`🔒 ${dd.name}${dd.inside ? `: ${dd.inside}` : ''}`, gateRule(dd.rank)] as const), 'wait');
           });
         }
       }
@@ -1164,6 +1165,8 @@ const parts = (kit: Kit, g: THREE.Group): PartFn => (geo, hex, x, y, z) => {
 
 /** Story mode: how far the sun is once a scene has turned the day to evening. */
 const STORY_EVENING = 0.93;
+/** Story mode: a foggy day is one you can see from close by. */
+const STORY_FOG = 0.4;
 const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿', mark: '🪨' };
 
 /** A quest's spot to visit: a red letterbox on a post, or a flower, shell, feather or sprig to pick up. */
