@@ -2676,9 +2676,10 @@ describe('M22: every courier\'s throw', () => {
     await page.waitForSelector('#briefing');
     await page.click('#start-day');
     await page.waitForFunction(() => (window as any).__onni.world?.state.day.phase === 'playing' && (window as any).__onni.world.state.plan.round);
-    // Make her a Dispatcher (the sim reads the perk), with mail waiting with a sender.
+    // Make her a Dispatcher, with mail waiting with a sender. The Stamp too: a delivery works the perks out from the Stamps again.
     const ok = await page.evaluate(() => {
       const s = (window as any).__onni.world.state;
+      s.players[0].stamps = ['wilma_sub_a', 'good_boy', 'adoption_day', 'long_leash'];
       s.players[0].perks.dispatch = 1;
       return s.pets.some((p: any) => p.owner === 0) && s.parcels.some((q: any) => !q.delivered && q.withSender);
     });
