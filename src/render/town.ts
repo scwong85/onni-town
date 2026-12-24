@@ -249,7 +249,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
       waterUniforms.uSun.value.copy(color);
       waterUniforms.uGlint.value = strength;
     },
-    update(dt: number, focus: THREE.Vector3, glow: number, style: import('./styles').StyleDef, simSeconds?: number, crowdDay?: CrowdDay) {
+    update(dt: number, focus: THREE.Vector3, glow: number, style: import('./styles').StyleDef, simSeconds?: number, crowdDay?: CrowdDay, noCrowd = false) {
       t += dt;
       waterUniforms.uTime.value = t;
       for (const b of boats) {
@@ -299,7 +299,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
       }
       // villagers: positions come from the sim's clock (Secret parcels care who is watching)
       // M24: the Lantern Market's extra walkers (and its dragon parade) only on a market day.
-      const live = new Set(crowdLive(crowdDay));
+      const live = new Set(noCrowd ? [] : crowdLive(crowdDay)); // (a film has its own cast)
       villagers.forEach((v, i) => {
         if (!live.has(i)) { v.c.setDetail(0); return; }
         const c = crowdAt(i, simSeconds ?? t);

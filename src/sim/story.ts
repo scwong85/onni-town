@@ -1,4 +1,6 @@
 import skillData from '../data/storyskills.json';
+import { TICK_RATE } from './constants';
+import type { Cue } from './stage';
 import { taskDefs, type TaskKind } from './tasks';
 import { getNpcDef, npcDefs, type NpcDef, type PetKind } from './content';
 import { planDay, type DayPlan, type Weather } from './dayplan';
@@ -39,18 +41,22 @@ export type Effect =
   | { k: 'animal'; id: string }
   /** The light turns to evening for the rest of a day without a clock. */
   | { k: 'evening' }
+  /** Another scene follows at once; this scene may be opened again; seconds to do something in, or `scene` plays. */
+  | { k: 'then'; id: string } | { k: 'again' } | { k: 'timer'; s: number; id: string; text: string } | { k: 'timerOff' }
   | { k: 'endDay' } | { k: 'endStory' };
 
-export interface Line { who: string; text: string }
+/** `beat`: nothing said, the picture has the floor for so long; or a title. */
+export interface Line { who: string; text: string; beat?: { s?: number; who?: string; title?: true } }
 /** One step of a conversation: something said, something that changes, or a jump. */
-export type Step = { if?: Cond } & (Line | { do: Effect } | { go: number });
+export type Step = { if?: Cond } & (Line | { do: Effect } | { go: number } | { cue: Cue });
 export interface Reply { text: string; if?: Cond; to: number; big?: { id: string; is: string } }
 /** `next` is another node, or -1 for the end. With `ask`, the replies say where it goes. */
 export interface Node { steps: Step[]; ask?: Reply[]; next: number }
 export type Body = Node[];
 
-export type SceneAt = 'talk' | 'dawn' | 'dusk' | 'spot';
-export type SpotLook = 'letterbox' | 'flower' | 'shell' | 'feather' | 'herb' | 'mark';
+/** `call`: only another scene or a timer opens it. */
+export type SceneAt = 'talk' | 'dawn' | 'dusk' | 'spot' | 'call';
+export type SpotLook = 'letterbox' | 'flower' | 'shell' | 'feather' | 'herb' | 'mark' | 'beacon';
 export interface Scene extends StoryTalk {
   at: SceneAt;
   /** Days it may play on (any day without). */
@@ -170,6 +176,13 @@ export interface StoryRun {
   storyOver: boolean;
   /** The light has turned to evening. */
   late?: boolean;
+  /** Cut scenes (stage.ts): whether a film runs, and the cues the world has yet to carry out. */
+  film?: boolean;
+  cues: Cue[];
+  /** The scene that follows this conversation. */
+  next?: string;
+  /** Ticks left to do something in, and the scene that plays when they run out. */
+  timer?: { left: number; total: number; id: string; text: string };
 }
 
 const CALM: StoryEnv = { weather: 'clear', fraction: 0 };
@@ -178,7 +191,7 @@ export const newStory = (c: StoryContent, seed: number): StoryState => ({
   story: c.id, seed, n: 1, day: c.days[0]!.id, past: [], facts: {}, trust: {}, sides: {}, clocks: {}, letters: {}, seen: {}, choices: {}, tasks: {},
   points: 0, taught: [], skills: [], ...(c.animal ? { animal: c.animal } : {}),
 });
-export const newRun = (state: StoryState): StoryRun => ({ state: structuredCloneOf(state), talk: null, queue: [], asked: [], dawned: false, dayOver: false, storyOver: false });
+export const newRun = (state: StoryState): StoryRun => ({ state: structuredCloneOf(state), talk: null, queue: [], asked: [], cues: [], dawned: false, dayOver: false, storyOver: false });
 const structuredCloneOf = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
 /** Every animal a story can bring along. */
@@ -261,6 +274,10 @@ function apply(c: StoryContent, run: StoryRun, e: Effect, from: string): void {
       break;
     }
     case 'evening': run.late = true; break;
+    case 'then': run.next = e.id; break;
+    case 'again': { const [kind, id] = run.talk?.body.split(':') ?? []; if (kind === 'scene' && id) delete s.seen[id]; break; }
+    case 'timer': { const n = Math.round(e.s * TICK_RATE); run.timer = { left: n, total: n, id: e.id, text: e.text }; break; }
+    case 'timerOff': delete run.timer; break;
     case 'endDay': run.dayOver = true; break;
     case 'endStory': run.dayOver = run.storyOver = true; break;
   }
@@ -346,6 +363,15 @@ function pump(c: StoryContent, run: StoryRun, env: StoryEnv): void {
       if ('do' in step) { apply(c, run, step.do, from); t.step++; continue; }
       if ('go' in step) { t.node = step.go; t.step = 0; continue; }
       if (said) return; // there is more to say after this line
+      if ('cue' in step) {
+        t.step++;
+        const q = step.cue;
+        if (q.c === 'film') run.film = true;
+        if (q.c === 'wait' || q.c === 'title') { t.line = { who: '', text: q.c === 'title' ? q.text : '', beat: q.c === 'title' ? { title: true } : { ...(q.s ? { s: q.s } : {}), ...(q.who ? { who: q.who } : {}) } }; said = true; }
+        else run.cues.push(q);
+        if (q.c === 'live') delete run.film;
+        continue;
+      }
       t.line = { who: step.who, text: step.text };
       t.step++;
       said = true;
@@ -368,6 +394,9 @@ function finish(c: StoryContent, run: StoryRun, env: StoryEnv, said: boolean): v
 }
 function close(c: StoryContent, run: StoryRun, env: StoryEnv): void {
   run.talk = null;
+  delete run.film;
+  run.cues.push({ c: 'live' });
+  if (run.next) { const id = run.next; delete run.next; openScene(c, run, env, id); return; }
   const next = run.queue.shift();
   if (next !== undefined && run.state.letters[next]?.at === 'bag') askLetter(run, next);
 }
@@ -461,7 +490,7 @@ export const thingsLeft = (c: StoryContent, run: StoryRun, env: StoryEnv): boole
 
 /** May the courier call it a day? */
 export function canCallIt(c: StoryContent, run: StoryRun, env: StoryEnv, taskOpen = false): boolean {
-  if (run.talk || run.dayOver || !run.dawned) return false;
+  if (run.talk || run.timer || run.dayOver || !run.dawned) return false;
   const day = dayOf(c, run.state);
   if (day.until && holds(day.until, run.state, env)) return true;
   return !taskOpen && !thingsLeft(c, run, env);

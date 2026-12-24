@@ -25,11 +25,13 @@ const STOP_NAMES: Record<string, string> = { town: 'town', harbour: 'the Harbour
 import { crowdAt, crowdLive } from '../sim/crowd';
 import { crowdDayOf } from '../sim/dayplan';
 import { greetings, pairChats, talkAt } from '../sim/dialogue';
-import { describeStop, npcAt, NPC_WALK_SPEED } from '../sim/routines';
+import { describeStop, npcAt, NPC_WALK_SPEED, type NpcPose } from '../sim/routines';
 import type { Vec3 } from '../sim/types';
 import type { ViewState } from '../sim/view';
 import type { Assets } from './assets';
-import { FollowCamera, talkShot } from './camera';
+import { eyeOf, FollowCamera, talkShot } from './camera';
+import { makeStageProp } from './stageprops';
+import { actorPose, isProp, type Actor, type View } from '../sim/stage';
 import { Character, type Outfit } from './character';
 import { Kit } from './kit';
 import { Post } from './post';
@@ -410,6 +412,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     }
     return true;
   };
+  // Cut scenes (sim/stage.ts): the things on the stage, and where the camera has got to.
+  const stageProps = new Map<string, THREE.Group>();
+  let filmShot = -1;
   let chainGlow = false;
   // Kai's aim arc (M18): dots along the throw he is charging, in his colour.
   const ARC_DOTS = 18;
@@ -627,12 +632,26 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       time += dt;
 
       const present = new Set<number>();
+      const stage = state.plan?.story?.stage, filming = Boolean(stage?.film && stage.view);
+      const tickNow = stage?.t ?? 0;
+      for (const [id, g] of stageProps) g.visible = Boolean(stage?.actors[id]);
+      for (const [id, a] of Object.entries(stage?.actors ?? {})) {
+        if (!isProp(id)) continue;
+        let g = stageProps.get(id);
+        if (!g) { g = makeStageProp(kit, id); scene.add(g); stageProps.set(id, g); }
+        const q = actorPose(a, tickNow), afloat = id === 'boat';
+        g.visible = true;
+        g.position.lerp(tmpStage.set(q.x, q.y + (afloat ? Math.sin(time * 1.3) * 0.06 : q.moving && id === 'van' ? Math.abs(Math.sin(time * 14)) * 0.05 : 0), q.z), g.position.distanceTo(tmpStage) > 4 ? 1 : Math.min(1, dt * 18));
+        g.rotation.y += Math.atan2(Math.sin(q.yaw - g.rotation.y), Math.cos(q.yaw - g.rotation.y)) * Math.min(1, dt * (afloat ? 1.5 : 7));
+        if (afloat) g.rotation.z = Math.sin(time * 0.9) * 0.04;
+        if (id === 'box' && q.moving) g.rotation.x += dt * 7; else g.rotation.x = 0;
+      }
       state.players.forEach((p, i) => {
         const pos = positions[i] ?? p.pos;
         present.add(p.id);
         const c = characterFor(p.id, p.look ?? {}, p.courier || undefined);
         // On the post bus (M15): out of sight until it pulls in at the other stop.
-        c.group.visible = !p.ride;
+        c.group.visible = !p.ride && !stage?.gone.includes('you');
         // Graphics PR 7: straining under a heavy or shared parcel, or winding up a throw.
         c.effort = (p.throwCharge ?? 0) > 0.05 || state.parcels.some((q) => !q.delivered && (q.holder === p.id || q.holder2 === p.id) && isHeavy(q.defId));
         c.update(p, pos, dt);
@@ -651,12 +670,27 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (p.id === localId) {
           const duo = state.parcels.some((q) => !q.delivered && (q.holder === localId || q.holder2 === localId) && isDuo(q.defId));
           // A conversation with something to answer is seen from over the courier's shoulder, the two face to face.
-          const talk = p.scene && (p.scene.story || (p.scene.talk && talkAt(p.scene.talk.convo)?.choices?.length)) ? p.scene : null;
+          const talk = !stage?.film && p.scene && (p.scene.story || (p.scene.talk && talkAt(p.scene.talk.convo)?.choices?.length)) ? p.scene : null;
           const other = talk ? npcs.find((n) => n.def.id === talk.npcId) : undefined, them = other?.pose?.walking ? other.hold ?? other.last ?? other.pose : other?.pose; // (they step back to their spot to talk)
           const near = them && other!.character.group.visible && Math.hypot(them.x - pos.x, them.z - pos.z) < 5; // someone else may be speaking from afar
           if (near) c.group.rotation.y = Math.atan2(them.x - pos.x, them.z - pos.z);
           if (!near || reduceMotion) { if (talkWith) { talkWith = ''; follow.setShot(null); } }
           else if (talkWith !== talk!.npcId) { talkWith = talk!.npcId; follow.setShot(talkShot(pos, { x: them.x, y: them.y + CAPSULE_CENTER_Y, z: them.z }, follow.yawTarget, inView)); }
+          // A film has the camera: a new shot is a cut, or a glide from the one before.
+          if (!filming) { if (follow.filming) follow.setFilm(null); filmShot = -1; } else if (stage!.shot !== filmShot) {
+            filmShot = stage!.shot;
+            const viewOf = (view: View) => filmView(view, (who) => {
+              if (who === 'you') return { x: pos.x, y: pos.y - CAPSULE_CENTER_Y, z: pos.z, yaw: p.facing };
+              const a = stage!.actors[who];
+              if (a) return actorPose(a, tickNow);
+              const n = npcs.find((m) => m.def.id === who);
+              return n?.pose ?? { x: 0, y: 0, z: 0, yaw: 0 };
+            }, inView);
+            const over = reduceMotion ? 0 : stage!.over;
+            if (over && stage!.prev) follow.setFilm({ ...viewOf(stage!.prev), over: 0 });
+            follow.setFilm({ ...viewOf(stage!.view!), over });
+          }
+          kit.occ.uOn.value = filming ? 0 : 1; // no hole through the houses towards the courier
           follow.update(pos, p.mode === 'gliding' || duo, frameDt);
           scarfGlow.visible = chainGlow && !p.ride;
           if (scarfGlow.visible) { scarfGlow.position.set(pos.x, pos.y + 0.42, pos.z); scarfGlow.scale.setScalar(1.1 + Math.sin(time * 6) * 0.12); }
@@ -695,12 +729,14 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       veil.classList.toggle('on', Boolean(state.players[me]?.ride));
       const mp = positions[me] ?? state.players[me]?.pos;
       if (mp) focus.set(mp.x, mp.y, mp.z);
+      // In a film the picture is somewhere else: shadows and detail go along with it.
+      if (filming) { const c = follow.camera, d = c.getWorldDirection(tmpStage); focus.set(c.position.x + d.x * 7, 0.9, c.position.z + d.z * 7); }
       const restored = state.plan?.restored ?? [];
-      const glow = sky.update(forcedTod ?? (state.plan?.story?.late ? STORY_EVENING : dayFraction(state.tick, state.day.dayLength)), focus, follow.camera, dt);
+      const glow = sky.update(forcedTod ?? stage?.light ?? (state.plan?.story?.late ? STORY_EVENING : dayFraction(state.tick, state.day.dayLength)), focus, follow.camera, dt);
       kit.setGlow(glow);
       kit.occ.uCam.value.copy(follow.camera.position);
       kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
-      town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined, crowdDayOf(state.plan));
+      town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined, crowdDayOf(state.plan), filming);
       town.setSun(sky.sunDir, sun.color, (0.25 + 0.55 * glow) * (1 - sky.night));
       dressing.setPlan(state.plan, fogSky);
       streamer.setFogLight(restored.includes('fog_light'));
@@ -795,7 +831,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const pos = positions[i] ?? p.pos;
         talkingTo.set(p.scene.npcId, { x: pos.x, z: pos.z, local: p.id === localId });
       });
-      for (const n of npcs) n.pose = npcAt(level, n.def.id, secs, schedule, state.day.dayLength);
+      for (const n of npcs) {
+        const a = stage?.actors[n.def.id];
+        n.pose = a ? stagePose(a, tickNow) : npcAt(level, n.def.id, secs, schedule, state.day.dayLength);
+      }
       // Pairs chatting together: a line each, taking turns (render only).
       const chatLine = new Map<string, string>();
       const listening = new Set<string>();
@@ -808,11 +847,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       }
       for (const n of npcs) {
         const def = getNpcDef(n.def.id);
-        n.character.group.visible = isAvailable(def, restored) && (!state.plan?.story?.place || Boolean(schedule?.[n.def.id]));
+        n.character.group.visible = isAvailable(def, restored) && (!state.plan?.story?.place || Boolean(schedule?.[n.def.id] || stage?.actors[n.def.id])) && !stage?.gone.includes(n.def.id);
+        const acting = stage?.actors[n.def.id];
         if (!n.character.group.visible) continue;
         const pose = n.pose!;
         const at = { x: pose.x, y: pose.y, z: pose.z };
-        const listener = talkingTo.get(def.id);
+        const listener = acting ? undefined : talkingTo.get(def.id);
         let want = pose.yaw;
         if (listener) want = Math.atan2(listener.x - at.x, listener.z - at.z);
         else if (!pose.walking && chatLine.size) {
@@ -821,9 +861,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           if (other) want = Math.atan2(other.x - at.x, other.z - at.z);
         }
         // At a stop: busy with what the routine says (activity.ts), stepping about a little in front of the spot.
-        const act: Activity = pose.walking ? 'idle' : listener ? 'idle' : chatLine.has(def.id) || listening.has(def.id) ? 'chat' : activityOf(pose.stop?.doing);
+        const act: Activity = acting ? (acting.act as Activity | undefined) ?? 'idle' : pose.walking ? 'idle' : listener ? 'idle' : chatLine.has(def.id) || listening.has(def.id) ? 'chat' : activityOf(pose.stop?.doing);
         let moving = false;
-        if (!pose.walking && !listener) {
+        if (acting) { n.off.x = n.off.z = 0; n.hold = null; }
+        else if (!pose.walking && !listener) {
           const r = WANDER[act];
           const slot = Math.floor((secs + n.seed) / 9);
           const h1 = Math.sin(slot * 12.9898 + n.seed * 78.233) * 43758.5453, h2 = Math.sin(slot * 39.346 + n.seed * 11.135) * 24634.6345;
@@ -863,12 +904,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (n.character.shown) {
           if (catching) n.character.placeWalking(at, n.yaw, NPC_WALK_SPEED * 1.5 * 2.6, dt);
           else if (listener) n.character.placeIdle(at, n.yaw, dt);
-          else if (pose.walking) n.character.placeWalking(at, n.yaw, NPC_WALK_SPEED * 2.6, dt);
+          else if (pose.walking) n.character.placeWalking(at, n.yaw, (acting?.speed ?? NPC_WALK_SPEED) * (acting && acting.speed > 3 ? 1.6 : 2.6), dt);
           else if (moving) n.character.placeWalking(at, n.yaw, 0.7 * 2.6, dt);
           else if (listener) n.character.placeIdle(at, n.yaw, dt);
           else n.character.placeActivity(at, n.yaw, act, dt, n.seed);
         }
-        if (!state.plan) continue;
+        if (!state.plan || stage?.film) continue;
         const top = { x: at.x, y: at.y + n.head, z: at.z };
         const k = sending.get(def.id) ?? 0;
         const doing = schedule ? describeStop(pose.stop, pose.walking) : '';
@@ -920,7 +961,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       for (const sp of visitSpots) {
         const o = spotFor(sp);
         o.visible = true;
-        const still = sp.item === 'letterbox' || sp.item === 'mark';
+        const still = sp.item === 'letterbox' || sp.item === 'mark' || sp.item === 'beacon';
         const bob = still ? 0 : 0.12 + Math.sin(time * 2.4 + sp.pos[0]) * 0.08;
         o.position.y = sp.pos[1] + bob;
         if (!still) o.rotation.y = time * 0.8;
@@ -976,7 +1017,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         });
       }
       for (const gi of gallery) labels.show(gi.id, gi.pos, gi.name, gi.id.slice(8), 'plain');
-      labels.end();
+      labels.end(filming || Boolean(talkWith)); // (nobody's name hangs in the picture of a film or a conversation)
+      if (filming) { // whoever stands at the lens is left out of the picture
+        const eye = follow.camera.position, near = (g: THREE.Object3D) => Math.hypot(g.position.x - eye.x, g.position.z - eye.z) < 1.25 && Math.abs(g.position.y - eye.y) < 2.5;
+        for (const n of npcs) if (near(n.character.group)) n.character.group.visible = false;
+        for (const c of characters.values()) if (near(c.group)) c.group.visible = false;
+      }
       state.players.forEach((p, i) => {
         const r = ringFor(p.id);
         r.visible = p.boosting;
@@ -1162,6 +1208,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         m.rotation.y = time * 1.5 + i;
       });
       renderer.info.reset();
+      if (filming) for (const b of beacons.values()) b.visible = false;
       if (post) post.render(time); else renderer.render(scene, follow.camera);
     },
   };
@@ -1179,11 +1226,33 @@ const parts = (kit: Kit, g: THREE.Group): PartFn => (geo, hex, x, y, z) => {
   return m;
 };
 
+const tmpStage = new THREE.Vector3();
+const stagePose = (a: Actor, tick: number): NpcPose => { const q = actorPose(a, tick); return { x: q.x, y: q.y, z: q.z, yaw: q.yaw, walking: q.moving, stop: null }; };
+
+/** Where the camera of a film goes: as written, close on somebody's face, or over one shoulder at another. */
+function filmView(v: View, where: (who: string) => { x: number; y: number; z: number; yaw: number }, clear: (a: Vec3, b: Vec3) => boolean): { from: Vec3; look: Vec3 } {
+  const v3 = (a: readonly number[]): Vec3 => ({ x: a[0]!, y: a[1]!, z: a[2]! });
+  if ('from' in v) return { from: v3(v.from), look: v3(v.look) };
+  if ('a' in v) {
+    const up = (p: { x: number; y: number; z: number }): Vec3 => ({ x: p.x, y: p.y + CAPSULE_CENTER_Y, z: p.z });
+    const s = talkShot(up(where(v.a)), up(where(v.b)), 0, clear);
+    return { from: eyeOf(s), look: s.at };
+  }
+  const p = where(v.who), thing = isProp(v.who), high = thing ? 1.2 : 1.12, far = thing ? 7 : 2.5;
+  const look = { x: p.x, y: p.y + high, z: p.z };
+  let from = look;
+  for (const turn of [0.5, -0.5, 1, -1, 0]) {
+    from = { x: p.x + Math.sin(p.yaw + turn) * far, y: p.y + high + (thing ? 1.4 : 0.22), z: p.z + Math.cos(p.yaw + turn) * far };
+    if (clear(from, look)) break;
+  }
+  return { from, look: { ...look, y: look.y - (thing ? 0 : 0.12) } };
+}
+
 /** Story mode: how far the sun is once a scene has turned the day to evening. */
 const STORY_EVENING = 0.93;
 /** Story mode: a foggy day is one you can see from close by. */
 const STORY_FOG = 0.4;
-const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿', mark: '🪨' };
+const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿', mark: '🪨', beacon: '📍' };
 
 /** A quest's spot to visit: a red letterbox on a post, or a flower, shell, feather or sprig to pick up. */
 function makeVisitItem(kit: Kit, item: VisitItem): THREE.Group {
@@ -1210,6 +1279,11 @@ function makeVisitItem(kit: Kit, item: VisitItem): THREE.Group {
     add(new THREE.DodecahedronGeometry(0.42, 0).scale(1, 0.75, 0.8), '#9a958c', 0, 0.3, 0);
     add(new THREE.BoxGeometry(0.34, 0.22, 0.04), '#e8e2d4', 0, 0.38, 0.33);
     add(new THREE.ConeGeometry(0.06, 0.16, 3).rotateZ(-Math.PI / 2), '#d9506a', 0.26, 0.38, 0.33);
+  } else if (item === 'beacon') {
+    // Somewhere to get to: a pillar of light, seen over the houses.
+    const light = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 26, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#ffd34d', transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    light.position.y = 13;
+    g.add(light);
   } else if (item === 'feather') {
     add(new THREE.SphereGeometry(0.2, 6, 4).scale(0.25, 0.06, 1), '#f4f4f0', 0, 0.12, 0);
     add(new THREE.CylinderGeometry(0.01, 0.01, 0.42, 4).rotateX(Math.PI / 2), '#b8b0a0', 0, 0.12, 0);

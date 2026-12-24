@@ -599,7 +599,7 @@ export class Hud {
       const said = this.story?.(device);
       this.chat = said?.next ? 'next' : 'none'; // a tap beside the box never answers for you here
       this.set(this.dialogue, 'dlg', said?.html ?? '');
-      this.dialogue.style.display = said ? 'block' : 'none';
+      this.dialogue.style.display = said?.html ? 'block' : 'none'; // (a film shows its own words)
     } else if (playing && p?.scene?.talk) {
       const npc = getNpcDef(p.scene.npcId);
       const { convo, about, choice } = p.scene.talk;

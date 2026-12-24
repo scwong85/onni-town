@@ -24,18 +24,16 @@ cast veikko = veikko_carver
 person aatos: Aatos, your grandfather
   look: torsti_light
   coat: 7a4a3a
-person lehto: Mrs Lehto, at the gate
-  look: liisa_hill
-  coat: 5f7f63
-person saari: Widow Saari, of the eleven newspapers
-  look: hilda_sorter
+person saari: Mrs Saari, eighty-one and not finished
+  look: mrs_pip
   coat: 6b5b8a
-person timo: Timo, who should be at school
+person timo: Timo, nine years old
   look: juho_net
   coat: c98a3a
-person halme: Halme, with the van
-  look: jonne_nets
-  coat: b5403a
+  size: 0.72
+person halme: Halme, who drives the company's van
+  look: vesa_teacher
+  coat: 4a6272
 # Never met in this part: names on envelopes.
 person maja: Somebody, at Fog Point
   look: maja_market
@@ -44,17 +42,53 @@ person lempi: Somebody, on your grandfather's road
 person np: N.P., whoever that is
   look: torsti_light
 
-stand oven -36 0 -290 0: the bread oven
-stand gate -49.5 0 -287 -90: the Lehtos' gate
-stand papers -50 0 -296 180: widow Saari's step
-stand jetty 8 0 -310 90: the end of the jetty
-stand van -42.5 0 -277 90: the van
-stand yard -34 0 -287 0: Grandpa's yard
+# Koivu Bay: the road runs along x = -45, the van comes from z = -250, the breakwater ends at x = 22.
+stand roadside -45.4 0 -289.6 0: the road
+stand meet -45.4 0 -287.8 180: the road
+stand yard -20 0 -318 0: the way to the breakwater
+stand door -30.4 0 -285.6 -90: Grandpa's front door
+stand you_tell -32.2 0 -286.6 60: Grandpa's front door
+stand halme_from -39 0 -283.6 90: the path
+stand halme_tell -32.4 0 -284.6 110: Grandpa's front door
+stand road_far -45 0 -334 0: the road
+stand road_near -45 0 -304 0: the road
+stand road_wave -45 0 -283 0: the road
+stand lane -58.5 0 -310 90: the lane
+stand saari_door -65 0 -307.6 180: Mrs Saari's front door
+stand saari_down -65 -0.42 -307.6 180: Mrs Saari's front door
+stand saari_you -63.7 0 -308.9 -45: Mrs Saari's front door
+stand aatos_saari -66.6 0 -309.4 45: Mrs Saari's front door
+stand timo_saari -65.2 0 -310.4 0: Mrs Saari's front door
+stand halme_saari -62.6 0 -308 -90: Mrs Saari's front door
+stand van_far -45 0 -240 180: the coast road
+stand van_stop -45 0 -280 180: the van
+stand van_side -43 0 -283.6 90: the van
+stand halfway -38.8 0 -283.6 90: the path
+stand you_van -41.8 0 -283.2 -100: the van
+stand aatos_van -39.6 0 -283.6 -90: the van
+stand timo_from -44.6 0 -304 0: the road
+stand timo_van -42.6 0 -285.4 20: the van
+stand van_from -45 0 -311 -90: the lane
+stand van_saari -59.5 0 -310.6 -90: the lane
+stand van_corner -45 0 -304 0: the coast road
+stand van_away -45 0 -240 0: the coast road
+stand van_leave -45 0 -277 0: the coast road
+stand point 20.4 0 -326.2 80: the end of the breakwater
+stand boat_moor 13.5 -0.35 -311 100: the pier
+stand boat_turn 23 -0.35 -315 180: the water
+stand boat_point 25.6 -0.35 -326 160: the water
+stand boat_far 60 -0.35 -352 120: the water
+stand box_boat 24.6 2 -326 0: the boat
+stand box_you 20.8 1.1 -326.2 0: the end of the breakwater
 
 # Known, and kept on the story page.
-fact cup: Widow Saari has put coffee on her gatepost for Grandpa for twenty winters. He thinks she makes too much.
-fact round_closed: From Friday there is no round on Grandpa's road.
-fact depot: Letters for Grandpa's road will wait at a depot, 140 kilometres away, "until called for".
+fact cup: Every day for twenty years Mrs Saari has put out coffee for Grandpa. He thinks it's a mistake.
+fact round_closed: The company closes Grandpa's road on Friday. Then there is no post there, for anyone.
+fact refusal: Forty years ago Grandpa asked Onni to take over his road. "The answer is no. Please don't ask me why." Signed: R., Postmaster, 9 December.
+fact saved: Mrs Saari got her pills in time. On Saturday there is nobody to bring them.
+fact hospital: Mrs Saari is in hospital for a week. Her pills were sent back, because a computer said the road was closed.
+fact bus: The school bus to Koivu Bay stopped in autumn. It is the same company.
+fact depot: Letters for Grandpa's road will wait at a depot, 140 kilometres away.
 fact routes: Onni's far routes all broke in one winter, forty years ago: the boat, the bus and the bridge.
 fact grain_letter: A letter from that winter turned up behind a rack: "To the one who keeps the grain, 4 Granary Steps".
 fact stamped: It is stamped "Received, 9 December". Hilda emptied the last sack in November.
@@ -78,48 +112,20 @@ fact keeper: Mr Pip kept the granary. Mrs Pip still has the key.
 fact maja: Maja, seven and a half, of Fog Point, wrote to ask for one sack of flour. Nobody answered.
 
 # Remembered, never shown.
-flag saucer
 flag write_timo
+flag faced
+flag running
+flag got_pills
+flag too_late
+flag found_out
+flag left_home
 flag stamp_given
-flag posted
 flag fed
 flag left_tin
 flag pipe
 flag wax
 flag salt
 flag drank
-
-letter notice: The company's letter
-  from: halme
-  to: aatos
-  cover: To Mr A. Koivu, Road 11. "Final notice." It has a coffee ring on it.
-  say deliver: Give it to Grandpa
-  say return: Make Halme do it himself
-  on deliver:
-    > He wipes his hands, finds his glasses and reads it standing up.
-    [if letter notice opened] aatos: You've opened it. Good. Then neither of us has to read it out.
-    aatos: "The company thanks you." Four times. Somebody there has manners and nowhere to use them.
-    aatos: They want the satchel back. Company property.
-    > You both look at the satchel. By now it is mostly fishing line.
-    aatos: Tell them it was stolen. By a girl with very good boots.
-    ! fact round_closed
-    ! trust aatos +1
-  on return:
-    > Halme looks at the envelope, then at the oven, then at you.
-    halme: No, that's fair. It's got my coffee ring on it.
-    > He walks over. You can't hear them. You see your grandfather put a hand on his shoulder.
-    > From here it is hard to say which of them needed it.
-    ! fact round_closed
-    ! trust halme +1
-  on open:
-    > "Route 11 ends on Friday. All property is to be returned, including one (1) satchel, leather."
-    > There is more at the bottom, very small. "Letters for this road will be kept at the depot until called for."
-    > The depot is a hundred and forty kilometres away. Widow Saari doesn't drive.
-    ! fact round_closed
-    ! fact depot
-  on hold:
-    > You push it down behind the flap, where he won't look.
-    > He looks at the flap. He doesn't say anything.
 
 letter old: The blue letter
   from: lempi
@@ -257,9 +263,10 @@ ending shell: A shell on the windowsill
   [if letter old delivered] > On Halla's top shelf stands a letter for Lempi, over the pass. That shelf has been empty for forty years.
   [if chose told yes] > Halla has left half a sandwich in your pigeonhole. No note. Discipline.
   [if chose told no] > "All in order?" says Halla. "All in order," you say. She has seen the windowsill. So have you.
-  [if chose leaving promise] > You count the days to midsummer. There are enough of them. There were enough yesterday, too.
+  [if chose leaving promise] > It is Friday. You promised Grandpa a yes. You have a "not yet", and you post it to him yourself.
   [if chose leaving honest] > You write to Grandpa. "I still don't know," it says, "but I know more about what I don't know."
   [if chose leaving ask] > You write to Grandpa: "Would you have said it?" You post it before you can turn round.
+  [if fact refusal] > The company closed Road 11 at noon. At ten past nine Grandpa had knocked on every door all the same.
   > Out past the breakwater somebody is rowing home, and it isn't anyone from here.
   > The rest will come with the next post.
 ending drawer: A drawer with a small key
@@ -270,9 +277,10 @@ ending drawer: A drawer with a small key
   [if fact maja] > You know how old she was. You can't put that back in an envelope.
   [if not fact maja] > You never read it. All day you find you are listening for somebody to tell you what it said.
   [if letter old delivered] > Mrs Pip has written to her sister. You carry it to the shelf marked "Over the pass", and dust the shelf first.
-  [if chose leaving promise] > You count the days to midsummer. A promise is a sort of drawer too, you think. You wish you hadn't.
+  [if chose leaving promise] > It is Friday. You promised Grandpa a yes. Halla says, "Soon." You know what that word is worth now.
   [if chose leaving honest] > You write to Grandpa: "I did what I was asked. I still don't know." He'll know which bit that goes with.
   [if chose leaving ask] > You write to Grandpa: "You could have said stay." Then you write a nicer one, and post that.
+  [if fact refusal] > The company closed Road 11 at noon. At ten past nine Grandpa had knocked on every door all the same.
   > Out past the breakwater somebody is rowing home, and it isn't anyone from here.
   > The rest will come with the next post.
 ending bag: Nineteen grams
@@ -283,8 +291,9 @@ ending bag: Nineteen grams
   [if not fact maja] > You haven't read it. You know only how hard somebody pressed the pencil.
   [if letter old delivered] > Mrs Pip waves from her window. She has ink on her fingers. She doesn't ask about your bag.
   [if letter old returned] > Mrs Pip waves from her window, the way you wave at a courier. Nothing for you today. Nothing for me either.
-  [if chose leaving promise] > You count the days to midsummer. That makes two things you are carrying for somebody.
+  [if chose leaving promise] > It is Friday. You promised Grandpa a yes. That makes two things you are carrying for somebody.
   [if chose leaving honest] > You write to Grandpa: "How did you know when to knock?" He'll take a week over that.
   [if chose leaving ask] > You write to Grandpa: "I see now why you didn't say it." You keep that one in the bag as well.
+  [if fact refusal] > The company closed Road 11 at noon. At ten past nine Grandpa had knocked on every door all the same.
   > Out past the breakwater somebody is rowing home, and it isn't anyone from here.
   > The rest will come with the next post.

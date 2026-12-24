@@ -14,6 +14,7 @@ import { planSchedule, type Stop } from './routines';
 import { trophyBoxes, type Trophy } from './trophies';
 import { BEACHES, BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, planShift, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 import { pickGiftGivers, planFinds, type PlannedFind } from './home';
+import type { Stage } from './stage';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
 export type DayEvent = 'none' | 'market' | 'bridge' | 'lanterns' | 'lantern_market' | 'kites' | 'ice_fair';
@@ -193,7 +194,7 @@ export interface DayPlan {
   /** Stamp drafts happen (off for the fixed test days). */
   drafts: boolean;
   /** A day of story mode; without a clock, only the courier (or the story) ends it. */
-  story?: { clock: boolean; /** The day is somewhere else, under this name. */ place?: string; /** The light has turned to evening. */ late?: boolean };
+  story?: { clock: boolean; /** The day is somewhere else, under this name. */ place?: string; /** The light has turned to evening. */ late?: boolean; /** A cut scene, and the things it left standing. */ stage?: Stage };
   /** F2: today is a Festival (free play). */
   festival?: { id: string; name: string };
   /** Pets that came along today, one per courier at most (M13). */

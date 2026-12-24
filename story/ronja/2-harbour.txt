@@ -10,7 +10,9 @@ day harbour round: Stamp straight, address clear
 
 scene harbour_dawn at dawn
   day: harbour
+  [if fact refusal] > Tuesday. Three days to Friday.
   > Onni. A square, a fountain, and a clock that is one minute ahead of yours.
+  [if letter notice bag] ! post notice
   [if animal corgi] > The corgi reads the whole square in four minutes and comes back with somebody's bun.
   [if animal cat] > The cat has found the one warm step in the harbour. It looks at you as if you were late.
   [if animal seal] > In the canal, the Inspector is going from boat to boat. She makes it twelve. She goes round again.
@@ -29,15 +31,13 @@ scene halla_first with halla
     ! trust halla +1
     ! fact fed
   ! fact routes
-  [if letter notice bag] halla: That one in your bag isn't ours. That's a company envelope.
-  [if letter notice bag] halla: If it's bad news, it can go up on tonight's coast van. If it's yours, it can stay.
-  * [if letter notice bag] It's my grandfather's. Post it.
-    > She stamps it straight. You watch it go into the tray, and then you watch the tray.
-    ! post notice
-    ! fact posted
-  * [if letter notice bag] I'll keep it a bit longer.
-    halla: As you like. They don't get lighter. People always think they will.
-  * [if not letter notice bag] Anything else I should know?
+  [if fact refusal] you: There's a road on that route. Road 11, my grandfather's. It closes on Friday. You could take it over.
+  [if fact refusal] halla: No.
+  [if fact refusal] you: You didn't even think about it!
+  [if fact refusal] halla: I can't run a road at the end of a route that's shut. Open the route, and I'll take the road. Not before.
+  [if fact refusal] you: Then who shut it?
+  [if fact refusal] > She looks at her sandwich. For the first time this morning, she has no answer ready.
+  * Anything else I should know?
     halla: Mind the gull. Mind Rasmus. He's my nephew, he's very thorough, and he's been up since four with a rack.
   halla: Off you go. A busy courier is a happy town.
 
@@ -115,7 +115,8 @@ scene hilda_stamp with hilda
   if: fact grain_letter
   hilda: Mind the cobbles. You walk like somebody from a gravel road. It'll be the left boot that goes first.
   > You show her the brown envelope. She holds it well away from her. There is nothing wrong with her eyes.
-  hilda: That's Ragnar's stamp. He always leaned on the nine.
+  hilda: That's Ragnar's stamp. He was the postmaster. He always leaned on the nine.
+  [if fact refusal] you: I've seen that nine! It's on the letter that told my grandfather no. The same day!
   hilda: But I emptied the last sack myself. The end of November. After that there was no boat, so there was no sack.
   * Then what came on the ninth of December?
     hilda: Nothing did.
@@ -148,4 +149,3 @@ scene harbour_dusk at dusk
   [if not letter grain bag] ! fact grain_letter
   [if not letter grain bag] ! letter grain
   [if fact write_timo] > Before bed you write to Timo. "There is a gull here that a grown man is afraid of." You post it by accident.
-  [if fact posted] > Somewhere up the coast, the white envelope is on its way to the oven. It will be there before the coffee.

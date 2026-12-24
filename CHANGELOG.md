@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24 — Story mode: cut scenes, and day 1 written anew
+
+- **Cut scenes.** The camera moves between set places with bars above and below, people walk and turn, a vehicle or a boat arrives, the light changes, and the words are captions. They read on by themselves; a press goes on sooner, and one button skips as far as the next question. *Reduce motion* cuts in place of gliding.
+- **Something to play against the clock.** A story scene can start a countdown, shown at the top of the screen. When it runs out the story goes on a different way: nobody loses the day. A pillar of light marks where to go.
+- **Day 1 of `?story=ronja` is new**: a clear goal from the first scene, fewer people, plain speech, choices that come back, a film to open and to close it, and a playable set piece. Days 2 to 5 have small changes so that they fit; their text is otherwise as it was. Start the story again to see it.
+- No name tags hang in the picture during a conversation or a film, and passers-by stay out of films.
+- For writers: cues (`@ film`, `@ shot`, `@ go` …), `! then`, `! again`, `! timer`, `at call`, `beacon`, and a `size` for people (`docs/story-writing.md`).
+- No save or protocol change.
+
 ## 2026-12-24 — Conversations up close (play test)
 
 - **A conversation with something to answer is seen from over the courier's shoulder**, 45° to the side and close, with the two face to face. If a wall is in the way the camera takes the other side, or goes higher. Afterwards the view glides back to where the player had it. In story mode and for townsfolk's chats with replies; short thank-yous don't move it, and *Reduce motion* turns it off.

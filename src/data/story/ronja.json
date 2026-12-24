@@ -3,9 +3,13 @@
  "title": "The Long Round",
  "courier": "ronja",
  "facts": {
-  "cup": "Widow Saari has put coffee on her gatepost for Grandpa for twenty winters. He thinks she makes too much.",
-  "round_closed": "From Friday there is no round on Grandpa's road.",
-  "depot": "Letters for Grandpa's road will wait at a depot, 140 kilometres away, \"until called for\".",
+  "cup": "Every day for twenty years Mrs Saari has put out coffee for Grandpa. He thinks it's a mistake.",
+  "round_closed": "The company closes Grandpa's road on Friday. Then there is no post there, for anyone.",
+  "refusal": "Forty years ago Grandpa asked Onni to take over his road. \"The answer is no. Please don't ask me why.\" Signed: R., Postmaster, 9 December.",
+  "saved": "Mrs Saari got her pills in time. On Saturday there is nobody to bring them.",
+  "hospital": "Mrs Saari is in hospital for a week. Her pills were sent back, because a computer said the road was closed.",
+  "bus": "The school bus to Koivu Bay stopped in autumn. It is the same company.",
+  "depot": "Letters for Grandpa's road will wait at a depot, 140 kilometres away.",
   "routes": "Onni's far routes all broke in one winter, forty years ago: the boat, the bus and the bridge.",
   "grain_letter": "A letter from that winter turned up behind a rack: \"To the one who keeps the grain, 4 Granary Steps\".",
   "stamped": "It is stamped \"Received, 9 December\". Hilda emptied the last sack in November.",
@@ -27,10 +31,14 @@
   "flask": "At the closed gate to the pass someone left warm coffee and two cups. The note was signed N.P.",
   "keeper": "Mr Pip kept the granary. Mrs Pip still has the key.",
   "maja": "Maja, seven and a half, of Fog Point, wrote to ask for one sack of flour. Nobody answered.",
-  "saucer": "",
   "write_timo": "",
+  "faced": "",
+  "running": "",
+  "got_pills": "",
+  "too_late": "",
+  "found_out": "",
+  "left_home": "",
   "stamp_given": "",
-  "posted": "",
   "fed": "",
   "left_tin": "",
   "pipe": "",
@@ -44,74 +52,80 @@
   {
    "id": "home",
    "shape": "quiet",
-   "title": "Eleven kilometres",
-   "src": "ronja/1-home.txt:3",
-   "goal": "Your last day on Grandpa's road. He is waiting by the oven.",
+   "title": "Monday: the red van",
+   "src": "ronja/1-home.txt:4",
+   "goal": "A van has come up Grandpa's road. No van ever comes up Grandpa's road.",
    "goals": [
-    {
-     "if": {
-      "k": "seen",
-      "id": "aatos_morning"
-     },
-     "text": "Three stops: Mrs Lehto at the gate, widow Saari, and Timo out on the jetty."
-    },
     {
      "if": {
       "k": "all",
       "of": [
        {
-        "k": "seen",
-        "id": "lehto_gate"
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
        },
        {
-        "k": "seen",
-        "id": "saari_step"
-       },
-       {
-        "k": "seen",
-        "id": "timo_jetty"
+        "k": "not",
+        "c": {
+         "k": "seen",
+         "id": "aatos_morning"
+        }
        }
       ]
      },
-     "text": "That was the round. There is a badly parked van by the road."
+     "text": "Go to Grandpa, by his front door. You have the company's letter."
     },
     {
      "if": {
       "k": "seen",
-      "id": "halme_van"
+      "id": "aatos_morning"
      },
-     "text": "Go back to Grandpa at the oven."
+     "text": "Get Mrs Saari's heart pills from Halme's van."
+    },
+    {
+     "if": {
+      "k": "seen",
+      "id": "halme_pills"
+     },
+     "text": "RUN! Catch the boat at the end of the breakwater."
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "got_pills"
+     },
+     "text": "RUN! Bring the pills to Mrs Saari."
+    },
+    {
+     "if": {
+      "k": "seen",
+      "id": "after_run"
+     },
+     "text": "Halme can take you to Onni today. First, talk to Grandpa."
     },
     {
      "if": {
       "k": "seen",
       "id": "aatos_last"
      },
-     "text": "Say goodbye to anyone you like. Then find Halme at the van."
-    },
-    {
-     "if": {
-      "k": "seen",
-      "id": "halme_lift"
-     },
-     "text": "Your lift is ready when you are."
+     "text": "Say goodbye to anyone you like. Halme is waiting at the van."
     }
    ],
    "away": {
     "district": "fogpoint",
     "name": "Koivu Bay"
    },
-   "start": "yard",
+   "start": "roadside",
    "until": {
-    "k": "seen",
-    "id": "halme_lift"
+    "k": "fact",
+    "id": "left_home"
    },
    "places": {
-    "ronja_aatos": "oven",
-    "ronja_lehto": "gate",
-    "ronja_saari": "papers",
-    "ronja_timo": "jetty",
-    "ronja_halme": "van"
+    "ronja_aatos": "door",
+    "ronja_saari": "saari_door",
+    "ronja_timo": "lane",
+    "ronja_halme": "van_side"
    }
   },
   {
@@ -380,7 +394,7 @@
    "id": "home_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "ronja/1-home.txt:19",
+   "src": "ronja/1-home.txt:20",
    "days": [
     "home"
    ],
@@ -388,12 +402,569 @@
     {
      "steps": [
       {
-       "who": "",
-       "text": "Not quite five in the morning. Somebody has lit the stove, buttered the bread and polished your boots."
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.03
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_halme"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_aatos",
+        "at": "road_far"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "roadside"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_moor"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         26,
+         8,
+         -284
+        ],
+        "look": [
+         -28,
+         2,
+         -310
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         6,
+         6,
+         -290
+        ],
+        "look": [
+         -36,
+         2,
+         -308
+        ],
+        "over": 9
+       }
       },
       {
        "who": "",
-       "text": "The same somebody is outside, pretending not to wait."
+       "text": "Koivu Bay. One road, nineteen front doors, one postman."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -49.4,
+         1.4,
+         -308
+        ],
+        "look": [
+         -45,
+         1.2,
+         -322
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "ronja_aatos",
+        "to": [
+         "road_near"
+        ],
+        "speed": 1.9
+       }
+      },
+      {
+       "who": "",
+       "text": "The postman is my grandfather. He has walked this road for forty years, and he has never lost a letter."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -49.6,
+         3.2,
+         -304.4
+        ],
+        "look": [
+         -44.6,
+         1.6,
+         -318
+        ],
+        "over": 5
+       }
+      },
+      {
+       "cue": {
+        "c": "title",
+        "text": "The Long Round"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_aatos",
+        "at": "door"
+       }
+      },
+      {
+       "cue": {
+        "c": "do",
+        "who": "ronja_aatos",
+        "act": "read"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "van",
+        "at": "van_far"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -49.5,
+         1,
+         -266
+        ],
+        "look": [
+         -45,
+         1.3,
+         -250
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "van",
+        "to": [
+         "van_stop"
+        ],
+        "speed": 11
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "van"
+       }
+      },
+      {
+       "who": "",
+       "text": "On Monday morning, the company sent a van."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -39,
+         2.4,
+         -273
+        ],
+        "look": [
+         -45,
+         1,
+         -281
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "who": "van"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_halme",
+        "at": "van_side"
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "ronja_halme",
+        "to": [
+         "halfway"
+        ],
+        "speed": 1.9
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -36.6,
+         1.9,
+         -281.6
+        ],
+        "look": [
+         -41,
+         1.1,
+         -283.6
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "The driver looked at my grandfather. He got halfway. Then he turned round and came to me instead."
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "ronja_halme",
+        "to": [
+         "meet"
+        ],
+        "speed": 1.9
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -48.2,
+         1.6,
+         -292.6
+        ],
+        "look": [
+         -45,
+         1.1,
+         -287.4
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "who": "ronja_halme"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_halme",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_halme"
+       }
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_halme"
+       }
+      },
+      {
+       "who": "ronja_halme",
+       "text": "Are you Ronja? The granddaughter? Please say yes."
+      },
+      {
+       "who": "you",
+       "text": "Who's asking?"
+      },
+      {
+       "who": "ronja_halme",
+       "text": "Halme. I drive the van. I can't give him this. You do it."
+      },
+      {
+       "who": "you",
+       "text": "What is it?"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_halme"
+       }
+      },
+      {
+       "who": "ronja_halme",
+       "text": "They're closing the road. Friday. No more post out here, for anyone."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "He's walked it for forty years, and you're telling him with a LETTER?"
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_halme"
+       }
+      },
+      {
+       "who": "ronja_halme",
+       "text": "I was supposed to tell him nine days ago."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Give it here. I'll tell him.",
+       "to": 2
+      },
+      {
+       "text": "You tell him. I'll stand next to you.",
+       "to": 3
+      },
+      {
+       "text": "Nobody tells him. Not until I've tried to stop it.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_halme",
+       "text": "Thank you. Sorry. Thank you."
+      },
+      {
+       "do": {
+        "k": "letter",
+        "id": "notice"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_halme",
+       "text": "I'm going to be sick."
+      },
+      {
+       "who": "you",
+       "text": "Be sick afterwards."
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "halme_tells"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_halme",
+       "text": "But I have to write down that he got it."
+      },
+      {
+       "who": "you",
+       "text": "Then write down that he got it."
+      },
+      {
+       "do": {
+        "k": "letter",
+        "id": "notice"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_halme",
+        "by": -1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "halme_tells",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/1-home.txt:81",
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_tell"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_halme",
+        "at": "halme_from"
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "ronja_halme",
+        "to": [
+         "halme_tell"
+        ],
+        "speed": 1.9
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -35,
+         1.9,
+         -285.4
+        ],
+        "look": [
+         -30.6,
+         0.95,
+         -285.6
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "who": "ronja_halme"
+       }
+      },
+      {
+       "who": "ronja_halme",
+       "text": "Mr Koivu. Sir. The company is closing your road. On Friday. I'm so sorry."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_aatos"
+       }
+      },
+      {
+       "who": "",
+       "text": "My grandfather looked at Halme's hands. They were shaking."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "You came and said it to my face. That's more than your company did."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_halme"
+       }
+      },
+      {
+       "who": "ronja_halme",
+       "text": "I've had it in the van for nine days."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_aatos"
+       }
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "Then you've had a worse week than me. There's coffee in the pot."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "round_closed"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "faced"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_halme",
+        "by": 1
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_aatos",
+        "by": 1
+       }
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "aatos_morning"
+       }
       }
      ],
      "next": -1
@@ -402,80 +973,70 @@
   },
   {
    "id": "aatos_morning",
-   "npc": "ronja_aatos",
-   "at": "talk",
-   "src": "ronja/1-home.txt:24",
-   "days": [
-    "home"
-   ],
+   "npc": "",
+   "at": "call",
+   "src": "ronja/1-home.txt:132",
    "body": [
     {
      "steps": [
       {
+       "if": {
+        "k": "fact",
+        "id": "round_closed"
+       },
        "who": "ronja_aatos",
-       "text": "You're late. It's four minutes to five."
+       "text": "So. Who brings Mrs Saari her heart pills after Friday?"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "round_closed"
+       },
+       "who": "you",
+       "text": "Somebody will."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "round_closed"
+       },
+       "who": "ronja_aatos",
+       "text": "I've walked this road for forty years, and I've never once met Somebody."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "round_closed"
+        }
+       },
+       "who": "ronja_aatos",
+       "text": "Well, you're up, so you can work. It's Monday. Mrs Saari's heart pills come on a Monday."
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_halme",
+        "at": "van_side"
+       }
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "They'll be in his van. A little white box. She takes one at eight, and it's ten to."
       }
      ],
      "next": -1,
      "ask": [
       {
-       "text": "You were up at three, Grandpa. I heard you.",
+       "text": "I'll be quick.",
        "to": 2
       },
       {
-       "text": "You polished my boots.",
+       "text": "What happens if she takes it late?",
        "to": 3
       }
      ]
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_aatos",
-       "text": "One road. Eleven kilometres. Forty years. And today it's three stops."
-      },
-      {
-       "who": "ronja_aatos",
-       "text": "The rest have moved to the city or the churchyard. Neither takes the local paper."
-      },
-      {
-       "who": "",
-       "text": "He gives you the satchel. The buckle has been mended with fishing line so often that it is mostly fishing line."
-      },
-      {
-       "who": "ronja_aatos",
-       "text": "The Lehtos. Widow Saari. And Timo on the jetty, who never gets any post. Take him a biscuit."
-      }
-     ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "Walk it with me. Last time.",
-       "to": 5
-      },
-      {
-       "text": "And after that?",
-       "to": 6
-      }
-     ]
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_aatos",
-       "text": "That was the kettle. The kettle gets up at three."
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_aatos",
-       "text": "Somebody had to, and I was passing. In the dark. With a brush."
-      }
-     ],
-     "next": 1
     },
     {
      "steps": [],
@@ -485,30 +1046,19 @@
      "steps": [
       {
        "who": "ronja_aatos",
-       "text": "On these knees? We'd be there on Thursday. Go on. I'll listen for the letterboxes."
-      },
-      {
-       "who": "",
-       "text": "All the letterboxes on this road squeak. He says he knows them apart. You have never caught him out."
-      },
-      {
-       "do": {
-        "k": "trust",
-        "id": "ronja_aatos",
-        "by": 1
-       }
+       "text": "Be careful first. Then be quick."
       }
      ],
-     "next": 4
+     "next": 1
     },
     {
      "steps": [
       {
        "who": "ronja_aatos",
-       "text": "After that there's coffee. Never plan past the coffee."
+       "text": "I don't know. In forty years I've never been late."
       }
      ],
-     "next": 4
+     "next": 1
     }
    ]
   },
@@ -516,7 +1066,7 @@
    "id": "aatos_wait",
    "npc": "ronja_aatos",
    "at": "talk",
-   "src": "ronja/1-home.txt:42",
+   "src": "ronja/1-home.txt:144",
    "days": [
     "home"
    ],
@@ -531,7 +1081,7 @@
       "k": "not",
       "c": {
        "k": "seen",
-       "id": "halme_van"
+       "id": "halme_pills"
       }
      }
     ]
@@ -542,7 +1092,7 @@
      "steps": [
       {
        "who": "ronja_aatos",
-       "text": "I heard the Lehtos' gate, and I heard you stop to look at the sea. Don't let me hurry you."
+       "text": "Little white box. In the van. Why are you still talking to me?"
       }
      ],
      "next": -1
@@ -550,245 +1100,38 @@
    ]
   },
   {
-   "id": "lehto_gate",
-   "npc": "ronja_lehto",
+   "id": "halme_wait",
+   "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/1-home.txt:48",
+   "src": "ronja/1-home.txt:150",
    "days": [
     "home"
    ],
    "if": {
-    "k": "seen",
-    "id": "aatos_morning"
-   },
-   "body": [
-    {
-     "steps": [
-      {
-       "who": "",
-       "text": "A sign on the gate says BEWARE OF THE DOG. Under it, smaller: HE MEANS WELL."
-      },
-      {
-       "who": "ronja_lehto",
-       "text": "Stand still. He's only reading you."
-      },
-      {
-       "who": "",
-       "text": "A corgi goes twice round your boots and stops at the pocket with the biscuit in it."
-      },
-      {
-       "who": "ronja_lehto",
-       "text": "His great-great-grandfather bit your grandfather. Nineteen seventy-nine. We still send a card."
-      },
-      {
-       "who": "",
-       "text": "You give her the post: a seed catalogue, and an envelope from the city with a window in it."
-      },
-      {
-       "who": "ronja_lehto",
-       "text": "That'll be the flat. My son's found us one. It has a lift. I've nothing against lifts."
-      }
-     ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "And the garden?",
-       "to": 2
-      },
-      {
-       "text": "And the dog?",
-       "to": 3
-      }
-     ]
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_lehto",
-       "text": "He'd follow you, you know. He'd say it was his idea."
-      }
-     ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "Come on, then. If you're coming.",
-       "to": 5
-      },
-      {
-       "text": "I'll think about it.",
-       "to": 6
-      }
-     ]
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_lehto",
-       "text": "There's a balcony. I've measured it. It will take one tomato, if the tomato is reasonable."
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_lehto",
-       "text": "They've a rule about dogs. I was hoping somebody with legs would ask me that."
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [],
-     "next": -1
-    },
-    {
-     "steps": [
-      {
-       "who": "",
-       "text": "He is through the gate before you've finished the sentence."
-      },
-      {
-       "who": "ronja_lehto",
-       "text": "Well! He might have looked back. No. Good. That's how it should be."
-      },
-      {
-       "do": {
-        "k": "animal",
-        "id": "corgi"
-       }
-      }
-     ],
-     "next": 4
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_lehto",
-       "text": "Think, then. He'll be here. Reading people."
-      }
-     ],
-     "next": 4
+    "k": "not",
+    "c": {
+     "k": "seen",
+     "id": "aatos_morning"
     }
-   ]
-  },
-  {
-   "id": "lehto_again",
-   "npc": "ronja_lehto",
-   "at": "talk",
-   "src": "ronja/1-home.txt:69",
-   "days": [
-    "home"
-   ],
-   "if": {
-    "k": "seen",
-    "id": "lehto_gate"
    },
    "repeat": true,
    "body": [
     {
      "steps": [
       {
-       "if": {
-        "k": "animal",
-        "id": "corgi"
-       },
-       "who": "ronja_lehto",
-       "text": "Is he behaving? Don't tell me. I'd rather believe it."
-      },
-      {
-       "if": {
-        "k": "not",
-        "c": {
-         "k": "animal",
-         "id": "corgi"
-        }
-       },
-       "who": "ronja_lehto",
-       "text": "He's still here. He's pretending he hasn't been watching you."
+       "who": "ronja_halme",
+       "text": "Have you told him? You haven't told him. I can see him from here, and he's whistling."
       }
      ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "I'd like him to come with me.",
-       "if": {
-        "k": "not",
-        "c": {
-         "k": "animal",
-         "id": "corgi"
-        }
-       },
-       "to": 2
-      },
-      {
-       "text": "I can't take him after all.",
-       "if": {
-        "k": "animal",
-        "id": "corgi"
-       },
-       "to": 3
-      },
-      {
-       "text": "Good luck with the tomato.",
-       "to": 4
-      }
-     ]
-    },
-    {
-     "steps": [],
      "next": -1
-    },
-    {
-     "steps": [
-      {
-       "who": "",
-       "text": "The corgi has already packed. It turns out to be a stick."
-      },
-      {
-       "do": {
-        "k": "animal",
-        "id": "corgi"
-       }
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "",
-       "text": "He walks back in and sits down behind the sign, very straight."
-      },
-      {
-       "who": "ronja_lehto",
-       "text": "Never mind him. He's proud of that sign."
-      },
-      {
-       "do": {
-        "k": "animal",
-        "id": ""
-       }
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_lehto",
-       "text": "I'll send your grandfather a photograph. He'll say it's small."
-      }
-     ],
-     "next": 1
     }
    ]
   },
   {
-   "id": "saari_step",
-   "npc": "ronja_saari",
+   "id": "halme_pills",
+   "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/1-home.txt:85",
+   "src": "ronja/1-home.txt:156",
    "days": [
     "home"
    ],
@@ -800,491 +1143,321 @@
     {
      "steps": [
       {
-       "who": "",
-       "text": "On the gatepost stands a cup of coffee, with the saucer on top to keep it warm."
+       "who": "you",
+       "text": "I need Mrs Saari's pills. A little white box."
       },
       {
-       "who": "ronja_saari",
-       "text": "That's his. Twenty winters. He thinks I make too much by mistake."
-      }
-     ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "Why don't you tell him?",
-       "to": 2
-      },
-      {
-       "text": "I could tell him.",
-       "to": 3
-      }
-     ]
-    },
-    {
-     "steps": [
-      {
-       "who": "",
-       "text": "Behind her, a grey cat is asleep on several hundred newspapers."
-      },
-      {
-       "who": "ronja_saari",
-       "text": "I take eleven papers. I read one. But a person with eleven papers gets a postman every day."
-      },
-      {
-       "who": "",
-       "text": "You give her all eleven. She signs for them, which nobody has to do for newspapers."
-      },
-      {
-       "who": "ronja_saari",
-       "text": "The cat came with them. I don't know which one. She's been looking for somebody who goes further."
-      }
-     ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "She can come as far as she likes.",
-       "to": 5
-      },
-      {
-       "text": "She looks settled here.",
-       "to": 6
-      }
-     ]
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_saari",
-       "text": "And have him say \"no, thank you\"? At my age?"
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_saari",
-       "text": "You will not. You will carry the cup, and say nothing, like a professional."
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "do": {
-        "k": "fact",
-        "id": "cup"
-       }
-      }
-     ],
-     "next": -1
-    },
-    {
-     "steps": [
-      {
-       "who": "",
-       "text": "The cat stands up, stretches at both ends, and walks out past you as if you were holding the door."
-      },
-      {
-       "do": {
-        "k": "animal",
-        "id": "cat"
-       }
-      }
-     ],
-     "next": 4
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_saari",
-       "text": "She looks settled everywhere. It's a gift. I haven't got it."
-      }
-     ],
-     "next": 4
-    }
-   ]
-  },
-  {
-   "id": "saari_again",
-   "npc": "ronja_saari",
-   "at": "talk",
-   "src": "ronja/1-home.txt:105",
-   "days": [
-    "home"
-   ],
-   "if": {
-    "k": "seen",
-    "id": "saari_step"
-   },
-   "repeat": true,
-   "body": [
-    {
-     "steps": [
-      {
-       "who": "ronja_saari",
-       "text": "Has he drunk it? No, don't say. Did he say anything about the saucer?"
-      }
-     ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "Is the cat still free?",
-       "if": {
-        "k": "not",
-        "c": {
-         "k": "animal",
-         "id": "cat"
-        }
-       },
-       "to": 2
-      },
-      {
-       "text": "The cat ought to stay with you.",
-       "if": {
-        "k": "animal",
-        "id": "cat"
-       },
-       "to": 3
-      },
-      {
-       "text": "He says you never learned to measure.",
-       "to": 4
-      }
-     ]
-    },
-    {
-     "steps": [],
-     "next": -1
-    },
-    {
-     "steps": [
-      {
-       "who": "",
-       "text": "The cat opens one eye, checks a clock you can't see, and comes."
-      },
-      {
-       "do": {
-        "k": "animal",
-        "id": "cat"
-       }
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "",
-       "text": "The cat is back on the sports pages before you have finished saying it."
-      },
-      {
-       "who": "ronja_saari",
-       "text": "There. You see? She was only being polite to one of us."
-      },
-      {
-       "do": {
-        "k": "animal",
-        "id": ""
-       }
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_saari",
-       "text": "Does he. Forty years in houses other than his own, and that's what he's noticed."
-      }
-     ],
-     "next": 1
-    }
-   ]
-  },
-  {
-   "id": "timo_jetty",
-   "npc": "ronja_timo",
-   "at": "talk",
-   "src": "ronja/1-home.txt:120",
-   "days": [
-    "home"
-   ],
-   "if": {
-    "k": "seen",
-    "id": "aatos_morning"
-   },
-   "body": [
-    {
-     "steps": [
-      {
-       "who": "ronja_timo",
-       "text": "Anything for me?"
-      }
-     ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "A biscuit.",
-       "to": 2
-      },
-      {
-       "text": "Not today, Timo.",
-       "to": 3
-      }
-     ]
-    },
-    {
-     "steps": [
-      {
-       "who": "",
-       "text": "Beside the jetty a round grey head comes up. It looks at you like somebody at a border."
-      },
-      {
-       "who": "ronja_timo",
-       "text": "That's the Inspector. She wants to know if you've anything to declare."
-      },
-      {
-       "who": "ronja_timo",
-       "text": "She never comes up for the van. I think it's the boots. She likes a person with boots."
-      },
-      {
-       "who": "ronja_timo",
-       "text": "Would you write to me? From there? It doesn't have to say anything."
-      }
-     ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "I'll write.",
-       "to": 5
-      },
-      {
-       "text": "I'm not very good at letters.",
-       "to": 6
-      }
-     ]
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_timo",
-       "text": "Who from?"
+       "who": "ronja_halme",
+       "text": "For Road 11?"
       },
       {
        "who": "you",
-       "text": "The Post Office."
+       "text": "Yes, for Road 11! Where do you think we are?"
+      },
+      {
+       "who": "ronja_halme",
+       "text": "The computer says Road 11 is closed. When a road is closed, it says \"send back\". So I..."
+      },
+      {
+       "who": "you",
+       "text": "Halme. Where is the box?"
+      },
+      {
+       "who": "ronja_halme",
+       "text": "On the boat. With everything else that goes back."
+      },
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_moor"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "horn"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -4,
+         2.6,
+         -305
+        ],
+        "look": [
+         13,
+         1,
+         -311
+        ]
+       }
       },
       {
        "who": "",
-       "text": "He reads the biscuit on both sides before he eats it."
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
+       "text": "That boat."
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "boat",
+        "to": [
+         "boat_turn",
+         "boat_point"
+        ],
+        "speed": 3.2
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.6
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_van"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_halme",
+        "at": "van_side"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_aatos",
+        "at": "aatos_van"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_timo",
+        "at": "timo_from"
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "ronja_timo",
+        "to": [
+         "timo_van"
+        ],
+        "speed": 5.5
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -38.6,
+         1.7,
+         -281.2
+        ],
+        "look": [
+         -43,
+         1.1,
+         -287
+        ]
+       }
+      },
       {
        "who": "ronja_timo",
-       "text": "That's what he says too. Then he gives me a biscuit."
+       "text": "RONJA! Mrs Saari's sitting on the ground! She NEVER sits on the ground!"
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_saari",
+        "at": "saari_down"
+       }
+      },
+      {
+       "cue": {
+        "c": "do",
+        "who": "ronja_saari",
+        "act": "doze"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "heart"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -62.6,
+         1.7,
+         -311.6
+        ],
+        "look": [
+         -65,
+         0.7,
+         -307.6
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -63.8,
+         1.2,
+         -310
+        ],
+        "look": [
+         -65,
+         0.7,
+         -307.6
+        ],
+        "over": 5
+       }
       },
       {
        "who": "",
-       "text": "You give him the biscuit."
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_timo",
-       "text": "She could go too, you know. It's sea all the way. But you'd have to ask her properly."
-      }
-     ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "Would the Inspector care to come to Onni?",
-       "to": 8
+       "text": "She was eighty-one. She'd had one heart attack already. The doctor had told her not to have another."
       },
       {
-       "text": "She has a bay to look after.",
-       "to": 9
-      }
-     ]
-    },
-    {
-     "steps": [
+       "cue": {
+        "c": "close",
+        "who": "ronja_aatos"
+       }
+      },
       {
-       "who": "ronja_timo",
-       "text": "You don't have to promise. Everybody promises. Just do it by accident."
+       "who": "ronja_aatos",
+       "text": "The boat slows down to turn, at the end of the breakwater. My knees won't get there. Yours will."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_halme"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "faced"
+       },
+       "who": "ronja_halme",
+       "text": "I'll radio them! I'll make them wait! GO!"
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "faced"
+        }
+       },
+       "who": "ronja_halme",
+       "text": "I'm sorry. I'm so sorry. I just pressed what it said."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -12,
+         7,
+         -313
+        ],
+        "look": [
+         18,
+         0.5,
+         -326
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -4,
+         3,
+         -319
+        ],
+        "look": [
+         22,
+         0.6,
+         -327
+        ],
+        "over": 2.4
+       }
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "RUN, Ronja!"
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "yard"
+       }
       },
       {
        "do": {
         "k": "fact",
-        "id": "write_timo"
+        "id": "running"
        }
       },
       {
+       "if": {
+        "k": "fact",
+        "id": "faced"
+       },
        "do": {
-        "k": "trust",
-        "id": "ronja_timo",
-        "by": 1
+        "k": "timer",
+        "s": 38,
+        "id": "pills_late",
+        "text": "The boat is turning"
        }
-      }
-     ],
-     "next": 4
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_timo",
-       "text": "Then just send the envelope."
-      }
-     ],
-     "next": 4
-    },
-    {
-     "steps": [],
-     "next": -1
-    },
-    {
-     "steps": [
-      {
-       "who": "",
-       "text": "She considers it. She goes under, and comes up on the other side of the jetty, facing the right way."
       },
       {
-       "do": {
-        "k": "animal",
-        "id": "seal"
-       }
-      }
-     ],
-     "next": 7
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_timo",
-       "text": "That's true. Somebody has to."
-      }
-     ],
-     "next": 7
-    }
-   ]
-  },
-  {
-   "id": "timo_again",
-   "npc": "ronja_timo",
-   "at": "talk",
-   "src": "ronja/1-home.txt:148",
-   "days": [
-    "home"
-   ],
-   "if": {
-    "k": "seen",
-    "id": "timo_jetty"
-   },
-   "repeat": true,
-   "body": [
-    {
-     "steps": [
-      {
-       "who": "ronja_timo",
-       "text": "If you see a really big ship, would you put it in the letter? If there is a letter."
-      }
-     ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "Is the Inspector still open to offers?",
        "if": {
         "k": "not",
         "c": {
-         "k": "animal",
-         "id": "seal"
+         "k": "fact",
+         "id": "faced"
         }
        },
-       "to": 2
-      },
-      {
-       "text": "The Inspector should stay with you.",
-       "if": {
-        "k": "animal",
-        "id": "seal"
-       },
-       "to": 3
-      },
-      {
-       "text": "I'll look out for ships.",
-       "to": 4
+       "do": {
+        "k": "timer",
+        "s": 30,
+        "id": "pills_late",
+        "text": "The boat is turning"
+       }
       }
-     ]
-    },
-    {
-     "steps": [],
+     ],
      "next": -1
-    },
-    {
-     "steps": [
-      {
-       "who": "",
-       "text": "A round head comes up at once. Somebody has been listening."
-      },
-      {
-       "do": {
-        "k": "animal",
-        "id": "seal"
-       }
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_timo",
-       "text": "Really?"
-      },
-      {
-       "who": "",
-       "text": "He tries very hard to look like somebody it doesn't matter to."
-      },
-      {
-       "do": {
-        "k": "animal",
-        "id": ""
-       }
-      },
-      {
-       "do": {
-        "k": "trust",
-        "id": "ronja_timo",
-        "by": 1
-       }
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_timo",
-       "text": "Big ones."
-      }
-     ],
-     "next": 1
     }
    ]
   },
   {
-   "id": "halme_van",
-   "npc": "ronja_halme",
-   "at": "talk",
-   "src": "ronja/1-home.txt:164",
+   "id": "point_catch",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/1-home.txt:198",
+   "spot": [
+    20,
+    0,
+    -326
+   ],
+   "look": "beacon",
    "days": [
     "home"
    ],
@@ -1292,137 +1465,760 @@
     "k": "all",
     "of": [
      {
-      "k": "seen",
-      "id": "lehto_gate"
+      "k": "fact",
+      "id": "running"
      },
      {
-      "k": "seen",
-      "id": "saari_step"
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "got_pills"
+      }
      },
      {
-      "k": "seen",
-      "id": "timo_jetty"
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "too_late"
+      }
      }
     ]
    },
+   "priority": 5,
    "body": [
     {
      "steps": [
       {
-       "who": "",
-       "text": "A little red van, parked so badly that it must have been on purpose."
-      },
-      {
-       "who": "ronja_halme",
-       "text": "Oh good, it's you. I mean, good morning. Is your grandfather in?"
-      },
-      {
-       "who": "you",
-       "text": "He's by the oven. You can see him from here."
-      },
-      {
-       "who": "ronja_halme",
-       "text": "Yes. He waved. He waves every day, at ten past nine."
-      },
-      {
-       "who": "",
-       "text": "He takes a stiff white envelope out of the glovebox. It has a coffee ring on it."
-      },
-      {
-       "who": "ronja_halme",
-       "text": "I'm supposed to hand him this. I've been supposed to for nine days."
-      },
-      {
-       "who": "ronja_halme",
-       "text": "But he keeps giving me coffee. You can't give a man that when he has just given you coffee."
-      }
-     ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "What is it?",
-       "to": 2
-      },
-      {
-       "text": "You want me to do it.",
-       "to": 3
-      }
-     ]
-    },
-    {
-     "steps": [
-      {
-       "do": {
-        "k": "letter",
-        "id": "notice"
+       "cue": {
+        "c": "film"
        }
       },
       {
-       "who": "ronja_halme",
-       "text": "I can run you to the Onni road after. I go past it. I go past everything. That's the job, now."
+       "do": {
+        "k": "timerOff"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "point"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_point"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "box",
+        "at": "box_boat"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         15.5,
+         1.7,
+         -322.6
+        ],
+        "look": [
+         23,
+         1.3,
+         -326.6
+        ]
+       }
+      },
+      {
+       "who": "you",
+       "text": "THE WHITE BOX! ROAD ELEVEN! THROW IT!"
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "box",
+        "to": [
+         "box_you"
+        ],
+        "speed": 11,
+        "hop": 3
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "who": "box"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "catch"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "box"
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "boat",
+        "to": [
+         "boat_far"
+        ],
+        "speed": 3.2
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "Got it!"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "got_pills"
+       }
+      },
+      {
+       "do": {
+        "k": "timer",
+        "s": 28,
+        "id": "pills_late",
+        "text": "Mrs Saari is waiting"
+       }
       }
      ],
      "next": -1
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_halme",
-       "text": "Company paper. It says thank you in four places. That's how you can tell."
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_halme",
-       "text": "I want nobody to do it. But you're family, and I'm parked on a flowerbed."
-      }
-     ],
-     "next": 1
     }
    ]
   },
   {
-   "id": "aatos_last",
-   "npc": "ronja_aatos",
-   "at": "talk",
-   "src": "ronja/1-home.txt:181",
+   "id": "pills_safe",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/1-home.txt:219",
+   "spot": [
+    -63.8,
+    0,
+    -309.4
+   ],
+   "look": "beacon",
    "days": [
     "home"
    ],
    "if": {
-    "k": "seen",
-    "id": "halme_van"
+    "k": "all",
+    "of": [
+     {
+      "k": "fact",
+      "id": "got_pills"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "too_late"
+      }
+     }
+    ]
    },
-   "priority": 2,
+   "priority": 5,
    "body": [
     {
      "steps": [
       {
-       "who": "",
-       "text": "You put widow Saari's coffee down beside him. It is still just warm."
+       "cue": {
+        "c": "film"
+       }
       },
       {
-       "who": "ronja_aatos",
-       "text": "She's made too much again. Twenty winters, and never learned to measure."
+       "do": {
+        "k": "timerOff"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "saari_you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_aatos",
+        "at": "aatos_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_aatos",
+        "to": "ronja_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_timo",
+        "at": "timo_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_timo",
+        "to": "ronja_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "heart"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -61.6,
+         1.3,
+         -311.4
+        ],
+        "look": [
+         -64.8,
+         0.8,
+         -308.2
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "One pill. One glass of water. Then we waited, and nobody said a word. Not even Timo."
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.6
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_saari"
+       }
+      },
+      {
+       "who": "ronja_saari",
+       "text": "You're late."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "I KNOW I'm late!"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_saari"
+       }
+      },
+      {
+       "who": "ronja_saari",
+       "text": "Don't shout, girl. I'm ill, I'm not deaf."
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_saari"
+       }
+      },
+      {
+       "who": "",
+       "text": "Then she took hold of my sleeve, and she didn't let go of it for a long time."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "saved"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_saari",
+        "by": 2
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_saari",
+        "at": "saari_door"
+       }
+      },
+      {
+       "cue": {
+        "c": "do",
+        "who": "ronja_saari",
+        "act": "idle"
+       }
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "after_run"
+       }
       }
      ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "I think she can measure, Grandpa.",
-       "to": 2
-      },
-      {
-       "text": "Mm.",
-       "to": 3
-      }
-     ]
-    },
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "pills_late",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/1-home.txt:249",
+   "body": [
     {
      "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "too_late"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "got_pills"
+        }
+       },
+       "cue": {
+        "c": "go",
+        "who": "boat",
+        "to": [
+         "boat_far"
+        ],
+        "speed": 3.2
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "got_pills"
+        }
+       },
+       "cue": {
+        "c": "shot",
+        "from": [
+         14,
+         2,
+         -321
+        ],
+        "look": [
+         30,
+         0.6,
+         -332
+        ]
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "got_pills"
+        }
+       },
+       "who": "",
+       "text": "I watched the boat get smaller. The little white box was on it."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "got_pills"
+       },
+       "cue": {
+        "c": "sound",
+        "id": "heart"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "got_pills"
+       },
+       "cue": {
+        "c": "shot",
+        "from": [
+         -61.6,
+         1.3,
+         -311.4
+        ],
+        "look": [
+         -64.8,
+         0.8,
+         -308.2
+        ]
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "got_pills"
+       },
+       "who": "",
+       "text": "I had the box in my hand. When I got there, she couldn't hold the glass."
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "saari_you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_aatos",
+        "at": "aatos_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_aatos",
+        "to": "ronja_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_timo",
+        "at": "timo_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_timo",
+        "to": "ronja_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_halme",
+        "at": "halme_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "van",
+        "at": "van_from"
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "van",
+        "to": [
+         "van_saari"
+        ],
+        "speed": 11
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "van"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -58.6,
+         2.4,
+         -314.4
+        ],
+        "look": [
+         -66,
+         0.9,
+         -309
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "who": "van"
+       }
+      },
+      {
+       "who": "ronja_halme",
+       "text": "Get her in! Mind her head! Hold on, Mrs Saari, I drive really badly!"
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_halme"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "van",
+        "at": "van_corner"
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "van",
+        "to": [
+         "van_away"
+        ],
+        "speed": 11
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "van"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -49.4,
+         1.9,
+         -302
+        ],
+        "look": [
+         -45.6,
+         1,
+         -284
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "He took her to hospital in a mail van. There is one red light on the way. He drove straight through it."
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.4
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "van",
+        "at": "van_stop"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_halme",
+        "at": "van_side"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_timo",
+        "at": "lane"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -39.4,
+         2.2,
+         -279
+        ],
+        "look": [
+         -44,
+         1.1,
+         -283.4
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "At noon he came back. She was alive. She was already telling the doctors what they were doing wrong."
+      },
+      {
+       "who": "ronja_halme",
+       "text": "She'll have to stay for a week. If I'd just looked at the name on that box..."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "hospital"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_halme",
+        "by": 1
+       }
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "after_run"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "after_run",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/1-home.txt:292",
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.55
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_tell"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_aatos",
+        "at": "door"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_timo",
+        "at": "lane"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_halme",
+        "at": "van_side"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_aatos"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_aatos",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_aatos"
+       }
+      },
       {
        "if": {
         "k": "letter",
@@ -1430,55 +2226,304 @@
         "is": "bag"
        },
        "who": "ronja_aatos",
-       "text": "You've got something in there that you haven't shown me. All right. I wouldn't have, either."
+       "text": "Halme says he's sorry about the road. He thought I knew."
       },
       {
        "if": {
         "k": "letter",
         "id": "notice",
-        "is": "returned"
+        "is": "bag"
+       },
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "who": "you",
+       "text": "Grandpa, I..."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "cue": {
+        "c": "close",
+        "who": "ronja_aatos"
+       }
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
        },
        "who": "ronja_aatos",
-       "text": "Young Halme read me his letter. He got as far as \"valued\", and then I had to give him coffee."
+       "text": "How long have you known?"
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "who": "you",
+       "text": "Since this morning."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "who": "ronja_aatos",
+       "text": "I've carried bad news to every door on this road. I never once hid it in my bag."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "who": "",
+       "text": "He held out his hand, and I gave him the letter. I'd rather have given him my boots."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "do": {
+        "k": "trust",
+        "id": "ronja_aatos",
+        "by": -2
+       }
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "do": {
+        "k": "fact",
+        "id": "found_out"
+       }
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "do": {
+        "k": "fact",
+        "id": "round_closed"
+       }
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "do": {
+        "k": "post",
+        "id": "notice"
+       }
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_aatos"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "saved"
+       },
+       "who": "ronja_aatos",
+       "text": "If you'd been five minutes later, we'd have lost her. On Saturday nobody comes at all."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "hospital"
+       },
+       "who": "ronja_aatos",
+       "text": "Timo saw her today. On Saturday there's no post, and nobody passes. Who sees her then?"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "Then the road stays open. Onni has its own post office. They could take over our road!"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_aatos"
+       }
       },
       {
        "who": "ronja_aatos",
-       "text": "So. Onni. I looked it up. A square, a fountain and a clock. They want a courier who can walk."
+       "text": "I asked them once. The winter I started."
+      },
+      {
+       "who": "you",
+       "text": "And?"
       },
       {
        "who": "ronja_aatos",
-       "text": "They had a boat once, that took the post out to the islands. I'd have liked that. All the letterboxes wet."
+       "text": "They said no. They wouldn't say why."
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
       },
       {
        "who": "",
-       "text": "He sweeps the oven, which is clean."
+       "text": "He went in, and came back with a letter. It was forty years old, and he'd folded it so often that it was nearly in four pieces."
+      },
+      {
+       "who": "",
+       "text": "\"Dear Mr Koivu. The answer is no. I am sorry. Please don't ask me why. R., Postmaster. 9 December.\""
+      },
+      {
+       "who": "",
+       "text": "Whoever wrote it had pressed so hard on the 9 that the pen went through the paper."
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "He says no, he says he's sorry, and he won't say WHY?"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_aatos"
+       }
       },
       {
        "who": "ronja_aatos",
-       "text": "I'm not going to ask when you're coming back."
+       "text": "I never found out."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "Then they can say it to my face."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "refusal"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "aatos_last",
+   "npc": "ronja_aatos",
+   "at": "talk",
+   "src": "ronja/1-home.txt:337",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "after_run"
+   },
+   "priority": 2,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "fact",
+        "id": "found_out"
+       },
+       "who": "ronja_aatos",
+       "text": "I'm still angry with you. I'll be angry until about supper. Come here."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "Take my satchel. It belongs to the company, so you'd be stealing it."
+      },
+      {
+       "who": "you",
+       "text": "Good."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "It's two hours to Onni in the van. They close the road on Friday. That gives you four days."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "So. When are you coming back? And don't tell me what I want to hear."
       }
      ],
      "next": -1,
      "ask": [
       {
-       "text": "Midsummer. I promise.",
-       "to": 5,
+       "text": "On Friday, with a yes. I promise.",
+       "to": 2,
        "big": {
         "id": "leaving",
         "is": "promise"
        }
       },
       {
-       "text": "I don't know when, Grandpa.",
-       "to": 6,
+       "text": "I don't know if I can do this, Grandpa.",
+       "to": 3,
        "big": {
         "id": "leaving",
         "is": "honest"
        }
       },
       {
-       "text": "Say \"stay\", and I'll stay.",
-       "to": 7,
+       "text": "Tell me to stay, and I'll stay.",
+       "to": 4,
        "big": {
         "id": "leaving",
         "is": "ask"
@@ -1488,47 +2533,6 @@
     },
     {
      "steps": [
-      {
-       "who": "",
-       "text": "He looks into the cup for some time."
-      },
-      {
-       "who": "ronja_aatos",
-       "text": "I'll take the saucer back myself, then. It's only up the road."
-      },
-      {
-       "do": {
-        "k": "fact",
-        "id": "saucer"
-       }
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_aatos",
-       "text": "You said that like a professional."
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "who": "ronja_aatos",
-       "text": "Take somebody with you. A road is too long for one. I had the Lehtos' dog, in a way."
-      },
-      {
-       "who": "",
-       "text": "The light has gone long and yellow. It does that here, all at once, as if somebody had been waiting for you to finish."
-      },
-      {
-       "do": {
-        "k": "evening"
-       }
-      },
       {
        "do": {
         "k": "point",
@@ -1549,14 +2553,21 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "Midsummer."
+       "text": "That's a big promise. I'll hold you to it."
       },
       {
        "who": "",
-       "text": "He chalks it on the oven wall, where he counts the loaves. He goes over it twice."
+       "text": "He takes a piece of chalk and writes FRIDAY on his own front door, in letters as long as his arm."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_aatos",
+        "by": 1
+       }
       }
      ],
-     "next": 4
+     "next": 1
     },
     {
      "steps": [
@@ -1569,14 +2580,14 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "Good. That's the first thing anyone has told me this week that wasn't printed."
+       "text": "Neither do I. But I know you'd rather break your nose on a door than walk past it."
       },
       {
-       "who": "",
-       "text": "He means it. It takes him a moment, but he means it."
+       "who": "ronja_aatos",
+       "text": "Write to me. Even if it's bad. Especially if it's bad."
       }
      ],
-     "next": 4
+     "next": 1
     },
     {
      "steps": [
@@ -1589,18 +2600,18 @@
       },
       {
        "who": "",
-       "text": "He opens his mouth. He shuts it. He picks up the brush again."
+       "text": "He opens his mouth. Nothing comes out. He shuts it again."
       },
       {
        "who": "ronja_aatos",
-       "text": "That's no parcel to hand to an old man."
+       "text": "I want to. That's why I won't."
       },
       {
        "who": "ronja_aatos",
-       "text": "Go. And if you're ever cross that I didn't say it, be cross. I'll keep it on the shelf with the others."
+       "text": "Now go, before I turn out to be a selfish old man."
       }
      ],
-     "next": 4
+     "next": 1
     }
    ]
   },
@@ -1608,7 +2619,7 @@
    "id": "aatos_bye",
    "npc": "ronja_aatos",
    "at": "talk",
-   "src": "ronja/1-home.txt:214",
+   "src": "ronja/1-home.txt:359",
    "days": [
     "home"
    ],
@@ -1622,15 +2633,541 @@
      "steps": [
       {
        "who": "ronja_aatos",
-       "text": "Still here? You'll be late. I've never been so pleased with anyone for being late."
+       "text": "Ask for whoever runs the place. Ask nicely. If that doesn't work, ask loudly."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "saari_sick",
+   "npc": "ronja_saari",
+   "at": "talk",
+   "src": "ronja/1-home.txt:365",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "aatos_morning"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "seen",
+       "id": "halme_pills"
+      }
+     }
+    ]
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_saari",
+       "text": "Where's your grandfather? Where are my pills? Why are you standing there with your mouth open?"
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "saari_last",
+   "npc": "ronja_saari",
+   "at": "talk",
+   "src": "ronja/1-home.txt:371",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "after_run"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_saari",
+       "text": "So you're going to Onni to shout at people. Good. You're good at it."
+      },
+      {
+       "who": "ronja_saari",
+       "text": "Listen. The pills I can sort out. My nephew can post me pills. But every day at ten past nine there's a knock."
+      },
+      {
+       "who": "ronja_saari",
+       "text": "That's your grandfather. Some weeks it's the only knock I get. Who's going to post me that?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Have you ever told him that?",
+       "to": 2
+      },
+      {
+       "text": "I'll get you your knock back.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "cup"
+       }
+      },
+      {
+       "who": "ronja_saari",
+       "text": "One more thing. This cat. She sleeps on my newspapers, and she likes everybody. It's embarrassing. Take her."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "All right. Come on, cat.",
+       "to": 5
+      },
+      {
+       "text": "No. You need somebody here.",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_saari",
+       "text": "Told him! He thinks the coffee on my gatepost is a mistake. Every day for twenty years, a mistake!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_saari",
+       "text": "Don't promise me things. Do them, and then tell me about it."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_saari",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The cat goes with you as if it had been her idea."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "cat"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_saari",
+       "text": "I do NOT need... Well. Leave her, then. If she insists."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "saari_empty",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/1-home.txt:390",
+   "spot": [
+    -63.8,
+    0,
+    -309.2
+   ],
+   "look": "letterbox",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "after_run"
+     },
+     {
+      "k": "fact",
+      "id": "hospital"
+     }
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Mrs Saari's door is still open. On the gatepost there's a cup of coffee, stone cold, with a saucer on top."
+      },
+      {
+       "who": "",
+       "text": "It says AATOS on the cup. She painted it herself. It looks about twenty years old."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "cup"
+       }
+      },
+      {
+       "who": "",
+       "text": "A grey cat is sitting on a pile of newspapers, looking at the road where the van went."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Come with me. She'd want you to be fed.",
+       "to": 2
+      },
+      {
+       "text": "Wait here for her. Somebody should.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "animal",
+        "id": "cat"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The cat wasn't going anywhere."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "timo_early",
+   "npc": "ronja_timo",
+   "at": "talk",
+   "src": "ronja/1-home.txt:402",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "seen",
+     "id": "halme_pills"
+    }
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "Did you know a seal can hold its breath for half an hour? I can do forty-one seconds. I'll be able to do more when I'm ten."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Where did you learn that?",
+       "to": 2
+      },
+      {
+       "text": "Aren't you supposed to be at school?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "Your grandpa gives me the magazines nobody collects. I've read all of them. I've read the one about drains."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "The school bus stopped coming in autumn. It's the same company. Didn't you know?"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bus"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "timo_last",
+   "npc": "ronja_timo",
+   "at": "talk",
+   "src": "ronja/1-home.txt:412",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "after_run"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "fact",
+        "id": "saved"
+       },
+       "who": "ronja_timo",
+       "text": "Is Mrs Saari going to die?"
       },
       {
        "if": {
         "k": "fact",
-        "id": "saucer"
+        "id": "saved"
        },
-       "who": "ronja_aatos",
-       "text": "I've washed the saucer. I washed it twice. Do you think that's too much?"
+       "who": "you",
+       "text": "Not today."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "hospital"
+       },
+       "who": "ronja_timo",
+       "text": "Is Mrs Saari going to come back?"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "hospital"
+       },
+       "who": "you",
+       "text": "Yes. She's shouting at the doctors. That's a good sign."
+      },
+      {
+       "who": "ronja_timo",
+       "text": "It was me who saw her. I ran the whole way. Did you see how fast I was?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I've never seen anyone run that fast.",
+       "to": 2
+      },
+      {
+       "text": "You saved her, Timo. That was you.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "When the road closes, will I still get letters? I've never had one. But I COULD get one."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I'll write to you from Onni.",
+       "to": 5
+      },
+      {
+       "text": "I'll try. I'm bad at letters.",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "I know!"
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_timo",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He doesn't say anything for a while, which for Timo is a record."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_timo",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "You can borrow the Inspector if you want. She's a seal. She checks all the boats. She could swim behind you."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I'd like that. Tell her we're leaving.",
+       "to": 8
+      },
+      {
+       "text": "No, she's got boats to check.",
+       "to": 9
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "Really? With a stamp and everything?"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "write_timo"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "That's all right. I'm bad at waiting."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Timo whistles. Out by the pier, a round grey head comes up and looks at you as if you'd forgotten your passport."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "seal"
+       }
+      }
+     ],
+     "next": 7
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "That's true. She's very busy."
+      }
+     ],
+     "next": 7
+    }
+   ]
+  },
+  {
+   "id": "halme_early",
+   "npc": "ronja_halme",
+   "at": "talk",
+   "src": "ronja/1-home.txt:439",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "after_run"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "seen",
+       "id": "aatos_last"
+      }
+     }
+    ]
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_halme",
+       "text": "I can take you. I'm going past Onni anyway. But talk to your grandfather first. I'm not in a hurry. I'm never in a hurry again."
       }
      ],
      "next": -1
@@ -1641,7 +3178,7 @@
    "id": "halme_lift",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/1-home.txt:221",
+   "src": "ronja/1-home.txt:445",
    "days": [
     "home"
    ],
@@ -1654,198 +3191,69 @@
      "steps": [
       {
        "who": "ronja_halme",
-       "text": "Mind the seat, it's parcels. Mind the floor, it's also parcels."
+       "text": "Two hours to Onni. I've cleaned the seat. Well, I've moved what was on it."
       },
       {
        "if": {
-        "k": "animal",
-        "id": "corgi"
-       },
-       "who": "",
-       "text": "The corgi is already in the passenger seat. It has the look of somebody who booked."
-      },
-      {
-       "if": {
-        "k": "animal",
-        "id": "cat"
-       },
-       "who": "",
-       "text": "The cat is on the bonnet, over the warm bit. It isn't clear who has invited whom."
-      },
-      {
-       "if": {
-        "k": "animal",
-        "id": "seal"
-       },
-       "who": "",
-       "text": "In the back there is a fish crate full of seawater, and in the crate, the Inspector."
-      },
-      {
-       "if": {
-        "k": "all",
-        "of": [
-         {
-          "k": "not",
-          "c": {
-           "k": "animal",
-           "id": "corgi"
-          }
-         },
-         {
-          "k": "not",
-          "c": {
-           "k": "animal",
-           "id": "cat"
-          }
-         },
-         {
-          "k": "not",
-          "c": {
-           "k": "animal",
-           "id": "seal"
-          }
-         }
-        ]
+        "k": "not",
+        "c": {
+         "k": "animal",
+         "id": "corgi"
+        }
        },
        "who": "ronja_halme",
-       "text": "Just you? There are three animals looking at my van."
+       "text": "That's Pomo in the front. The company gave him to me. He's a guard dog. He's afraid of letterboxes."
       }
      ],
      "next": -1,
      "ask": [
       {
-       "text": "The corgi can come.",
+       "text": "He should come with me. I know about letterboxes.",
        "if": {
-        "k": "all",
-        "of": [
-         {
-          "k": "not",
-          "c": {
-           "k": "animal",
-           "id": "corgi"
-          }
-         },
-         {
-          "k": "not",
-          "c": {
-           "k": "animal",
-           "id": "cat"
-          }
-         },
-         {
-          "k": "not",
-          "c": {
-           "k": "animal",
-           "id": "seal"
-          }
-         }
-        ]
+        "k": "not",
+        "c": {
+         "k": "animal",
+         "id": "corgi"
+        }
        },
        "to": 2
       },
       {
-       "text": "The cat can come.",
-       "if": {
-        "k": "all",
-        "of": [
-         {
-          "k": "not",
-          "c": {
-           "k": "animal",
-           "id": "corgi"
-          }
-         },
-         {
-          "k": "not",
-          "c": {
-           "k": "animal",
-           "id": "cat"
-          }
-         },
-         {
-          "k": "not",
-          "c": {
-           "k": "animal",
-           "id": "seal"
-          }
-         }
-        ]
-       },
+       "text": "Drive. Before I change my mind.",
        "to": 3
       },
       {
-       "text": "The seal can come.",
-       "if": {
-        "k": "all",
-        "of": [
-         {
-          "k": "not",
-          "c": {
-           "k": "animal",
-           "id": "corgi"
-          }
-         },
-         {
-          "k": "not",
-          "c": {
-           "k": "animal",
-           "id": "cat"
-          }
-         },
-         {
-          "k": "not",
-          "c": {
-           "k": "animal",
-           "id": "seal"
-          }
-         }
-        ]
-       },
+       "text": "Give me a minute.",
        "to": 4
-      },
-      {
-       "text": "That's everybody.",
-       "if": {
-        "k": "any",
-        "of": [
-         {
-          "k": "animal",
-          "id": "corgi"
-         },
-         {
-          "k": "animal",
-          "id": "cat"
-         },
-         {
-          "k": "animal",
-          "id": "seal"
-         }
-        ]
-       },
-       "to": 5
       }
      ]
     },
     {
      "steps": [
       {
-       "who": "ronja_halme",
-       "text": "Whenever you're ready. If you want to swap, swap now. After the bend I can't turn round."
+       "go": -1
       }
      ],
-     "next": -1
+     "next": 5
     },
     {
      "steps": [
       {
        "who": "",
-       "text": "It is in the passenger seat before the door is open. Nobody sees how."
+       "text": "Pomo has already moved over."
+      },
+      {
+       "who": "ronja_halme",
+       "text": "You'd be doing him a favour. Don't tell the company. I'll say he was stolen. Everything else is."
       },
       {
        "do": {
         "k": "animal",
         "id": "corgi"
        }
+      },
+      {
+       "go": 5
       }
      ],
      "next": 1
@@ -1853,13 +3261,14 @@
     {
      "steps": [
       {
-       "who": "",
-       "text": "The cat takes the bonnet, over the warm bit, and shuts its eyes."
+       "do": {
+        "k": "fact",
+        "id": "left_home"
+       }
       },
       {
        "do": {
-        "k": "animal",
-        "id": "cat"
+        "k": "endDay"
        }
       }
      ],
@@ -1869,12 +3278,11 @@
      "steps": [
       {
        "who": "ronja_halme",
-       "text": "I've a fish crate. I never thought I'd say that and have it be the answer."
+       "text": "Take ten. Take all of them."
       },
       {
        "do": {
-        "k": "animal",
-        "id": "seal"
+        "k": "again"
        }
       }
      ],
@@ -1884,10 +3292,54 @@
      "steps": [
       {
        "who": "ronja_halme",
-       "text": "One animal to a van. It isn't a rule. I just think there'd be politics."
+       "text": "Ready?"
       }
      ],
-     "next": 1
+     "next": -1,
+     "ask": [
+      {
+       "text": "Drive. Before I change my mind.",
+       "to": 7
+      },
+      {
+       "text": "Give me a minute.",
+       "to": 8
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "left_home"
+       }
+      },
+      {
+       "do": {
+        "k": "endDay"
+       }
+      }
+     ],
+     "next": 6
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_halme",
+       "text": "Take ten. Take all of them."
+      },
+      {
+       "do": {
+        "k": "again"
+       }
+      }
+     ],
+     "next": 6
     }
    ]
   },
@@ -1895,7 +3347,7 @@
    "id": "home_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/1-home.txt:242",
+   "src": "ronja/1-home.txt:471",
    "days": [
     "home"
    ],
@@ -1903,12 +3355,89 @@
     {
      "steps": [
       {
-       "who": "",
-       "text": "The road goes by backwards. You have never seen it from a seat."
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.86
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_halme"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_aatos",
+        "at": "road_wave"
+       }
+      },
+      {
+       "cue": {
+        "c": "do",
+        "who": "ronja_aatos",
+        "act": "look"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "van",
+        "at": "van_leave"
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "van",
+        "to": [
+         "van_away"
+        ],
+        "speed": 11
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "van"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -41,
+         1.5,
+         -279
+        ],
+        "look": [
+         -45,
+         1.2,
+         -262
+        ]
+       }
       },
       {
        "who": "",
-       "text": "At the gate somebody is waving. It isn't ten past nine."
+       "text": "I'd never seen the road from a car before. It goes by so fast that you can't read the names on the letterboxes."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_aatos"
+       }
       },
       {
        "if": {
@@ -1917,7 +3446,7 @@
         "is": "promise"
        },
        "who": "",
-       "text": "Behind him, on the oven wall, you can still read it. He has underlined it."
+       "text": "He stood in the road until we were gone. Behind him, on the front door, it said FRIDAY."
       },
       {
        "if": {
@@ -1926,7 +3455,7 @@
         "is": "honest"
        },
        "who": "",
-       "text": "He keeps it up until the bend. He doesn't know when, either."
+       "text": "He stood in the road until we were gone. He looked like somebody who didn't know either."
       },
       {
        "if": {
@@ -1935,25 +3464,68 @@
         "is": "ask"
        },
        "who": "",
-       "text": "You watch his mouth, in case. He is only counting the letterboxes."
+       "text": "He stood in the road until we were gone. He said something. I think it was \"stay\". I didn't ask Halme to stop."
       },
       {
        "if": {
-        "k": "trust",
-        "id": "ronja_halme",
-        "min": 1
-       },
-       "who": "ronja_halme",
-       "text": "He'll wave tomorrow as well. I'll slow down for it. The van can tell them what it likes."
-      },
-      {
-       "if": {
-        "k": "letter",
-        "id": "notice",
-        "is": "bag"
+        "k": "fact",
+        "id": "found_out"
        },
        "who": "",
-       "text": "The company's letter is still behind the flap. It weighs nothing. You can feel exactly where it is."
+       "text": "He was still holding the letter I'd hidden from him."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -36,
+         12,
+         -292
+        ],
+        "look": [
+         -45,
+         0,
+         -250
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -36,
+         18,
+         -300
+        ],
+        "look": [
+         -45,
+         6,
+         -240
+        ],
+        "over": 9
+       }
+      },
+      {
+       "who": "",
+       "text": "Forty years ago a postmaster wrote no, and was sorry, and wouldn't say why. What had they done?"
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.8
+       }
+      },
+      {
+       "cue": {
+        "c": "title",
+        "text": "Four days to Friday"
+       }
       }
      ],
      "next": -1
@@ -1972,8 +3544,27 @@
     {
      "steps": [
       {
+       "if": {
+        "k": "fact",
+        "id": "refusal"
+       },
+       "who": "",
+       "text": "Tuesday. Three days to Friday."
+      },
+      {
        "who": "",
        "text": "Onni. A square, a fountain, and a clock that is one minute ahead of yours."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "notice",
+        "is": "bag"
+       },
+       "do": {
+        "k": "post",
+        "id": "notice"
+       }
       },
       {
        "if": {
@@ -2008,7 +3599,7 @@
    "id": "halla_first",
    "npc": "halla_post",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:18",
+   "src": "ronja/2-harbour.txt:20",
    "days": [
     "harbour"
    ],
@@ -2046,54 +3637,58 @@
       },
       {
        "if": {
-        "k": "letter",
-        "id": "notice",
-        "is": "bag"
+        "k": "fact",
+        "id": "refusal"
        },
-       "who": "halla_post",
-       "text": "That one in your bag isn't ours. That's a company envelope."
+       "who": "you",
+       "text": "There's a road on that route. Road 11, my grandfather's. It closes on Friday. You could take it over."
       },
       {
        "if": {
-        "k": "letter",
-        "id": "notice",
-        "is": "bag"
+        "k": "fact",
+        "id": "refusal"
        },
        "who": "halla_post",
-       "text": "If it's bad news, it can go up on tonight's coast van. If it's yours, it can stay."
+       "text": "No."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "refusal"
+       },
+       "who": "you",
+       "text": "You didn't even think about it!"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "refusal"
+       },
+       "who": "halla_post",
+       "text": "I can't run a road at the end of a route that's shut. Open the route, and I'll take the road. Not before."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "refusal"
+       },
+       "who": "you",
+       "text": "Then who shut it?"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "refusal"
+       },
+       "who": "",
+       "text": "She looks at her sandwich. For the first time this morning, she has no answer ready."
       }
      ],
      "next": -1,
      "ask": [
       {
-       "text": "It's my grandfather's. Post it.",
-       "if": {
-        "k": "letter",
-        "id": "notice",
-        "is": "bag"
-       },
-       "to": 5
-      },
-      {
-       "text": "I'll keep it a bit longer.",
-       "if": {
-        "k": "letter",
-        "id": "notice",
-        "is": "bag"
-       },
-       "to": 6
-      },
-      {
        "text": "Anything else I should know?",
-       "if": {
-        "k": "not",
-        "c": {
-         "k": "letter",
-         "id": "notice",
-         "is": "bag"
-        }
-       },
-       "to": 7
+       "to": 5
       }
      ]
     },
@@ -2148,36 +3743,6 @@
       }
      ],
      "next": -1
-    },
-    {
-     "steps": [
-      {
-       "who": "",
-       "text": "She stamps it straight. You watch it go into the tray, and then you watch the tray."
-      },
-      {
-       "do": {
-        "k": "post",
-        "id": "notice"
-       }
-      },
-      {
-       "do": {
-        "k": "fact",
-        "id": "posted"
-       }
-      }
-     ],
-     "next": 4
-    },
-    {
-     "steps": [
-      {
-       "who": "halla_post",
-       "text": "As you like. They don't get lighter. People always think they will."
-      }
-     ],
-     "next": 4
     },
     {
      "steps": [
@@ -2641,7 +4206,15 @@
       },
       {
        "who": "hilda_sorter",
-       "text": "That's Ragnar's stamp. He always leaned on the nine."
+       "text": "That's Ragnar's stamp. He was the postmaster. He always leaned on the nine."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "refusal"
+       },
+       "who": "you",
+       "text": "I've seen that nine! It's on the letter that told my grandfather no. The same day!"
       },
       {
        "who": "hilda_sorter",
@@ -2710,7 +4283,7 @@
    "id": "eino_hello",
    "npc": "eino_fisher",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:129",
+   "src": "ronja/2-harbour.txt:130",
    "days": [
     "harbour"
    ],
@@ -2798,7 +4371,7 @@
    "id": "harbour_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/2-harbour.txt:143",
+   "src": "ronja/2-harbour.txt:144",
    "days": [
     "harbour"
    ],
@@ -2868,14 +4441,6 @@
        },
        "who": "",
        "text": "Before bed you write to Timo. \"There is a gull here that a grown man is afraid of.\" You post it by accident."
-      },
-      {
-       "if": {
-        "k": "fact",
-        "id": "posted"
-       },
-       "who": "",
-       "text": "Somewhere up the coast, the white envelope is on its way to the oven. It will be there before the coffee."
       }
      ],
      "next": -1
@@ -2908,7 +4473,7 @@
         "is": "promise"
        },
        "who": "",
-       "text": "\"Mrs Saari asks when midsummer is. I said it's on the wall. I look the other way when I bake.\""
+       "text": "\"It still says FRIDAY on my door. The neighbours have started asking what happens on Friday.\""
       },
       {
        "if": {
@@ -2931,22 +4496,22 @@
       {
        "if": {
         "k": "fact",
-        "id": "posted"
+        "id": "saved"
        },
        "who": "",
-       "text": "\"The company wrote. Four thank-yous. I've put it under the short leg of the table.\""
+       "text": "\"Mrs Saari takes her pills at eight. She says you shout too much, and that you're to eat properly.\""
       },
       {
        "if": {
         "k": "fact",
-        "id": "saucer"
+        "id": "hospital"
        },
        "who": "",
-       "text": "\"P.S. She says she can measure. She has always been able to measure. What do you say to that?\""
+       "text": "\"Mrs Saari is still in hospital. She has told them how to make coffee. They're letting her out early.\""
       },
       {
        "who": "",
-       "text": "\"This was in the attic. It came back to me in 1974, and I never could read who sent it. You're in a harbour. Post it on.\""
+       "text": "\"This was in the attic when I took over the road. It was sent back in 1974, and nobody could read who wrote it. Post it on.\""
       },
       {
        "who": "",
@@ -5829,151 +7394,6 @@
  ],
  "letters": [
   {
-   "id": "notice",
-   "name": "The company's letter",
-   "from": "ronja_halme",
-   "to": "ronja_aatos",
-   "cover": "To Mr A. Koivu, Road 11. \"Final notice.\" It has a coffee ring on it.",
-   "say": {
-    "deliver": "Give it to Grandpa",
-    "return": "Make Halme do it himself"
-   },
-   "on": {
-    "deliver": [
-     {
-      "steps": [
-       {
-        "who": "",
-        "text": "He wipes his hands, finds his glasses and reads it standing up."
-       },
-       {
-        "if": {
-         "k": "letter",
-         "id": "notice",
-         "is": "opened"
-        },
-        "who": "ronja_aatos",
-        "text": "You've opened it. Good. Then neither of us has to read it out."
-       },
-       {
-        "who": "ronja_aatos",
-        "text": "\"The company thanks you.\" Four times. Somebody there has manners and nowhere to use them."
-       },
-       {
-        "who": "ronja_aatos",
-        "text": "They want the satchel back. Company property."
-       },
-       {
-        "who": "",
-        "text": "You both look at the satchel. By now it is mostly fishing line."
-       },
-       {
-        "who": "ronja_aatos",
-        "text": "Tell them it was stolen. By a girl with very good boots."
-       },
-       {
-        "do": {
-         "k": "fact",
-         "id": "round_closed"
-        }
-       },
-       {
-        "do": {
-         "k": "trust",
-         "id": "ronja_aatos",
-         "by": 1
-        }
-       }
-      ],
-      "next": -1
-     }
-    ],
-    "return": [
-     {
-      "steps": [
-       {
-        "who": "",
-        "text": "Halme looks at the envelope, then at the oven, then at you."
-       },
-       {
-        "who": "ronja_halme",
-        "text": "No, that's fair. It's got my coffee ring on it."
-       },
-       {
-        "who": "",
-        "text": "He walks over. You can't hear them. You see your grandfather put a hand on his shoulder."
-       },
-       {
-        "who": "",
-        "text": "From here it is hard to say which of them needed it."
-       },
-       {
-        "do": {
-         "k": "fact",
-         "id": "round_closed"
-        }
-       },
-       {
-        "do": {
-         "k": "trust",
-         "id": "ronja_halme",
-         "by": 1
-        }
-       }
-      ],
-      "next": -1
-     }
-    ],
-    "open": [
-     {
-      "steps": [
-       {
-        "who": "",
-        "text": "\"Route 11 ends on Friday. All property is to be returned, including one (1) satchel, leather.\""
-       },
-       {
-        "who": "",
-        "text": "There is more at the bottom, very small. \"Letters for this road will be kept at the depot until called for.\""
-       },
-       {
-        "who": "",
-        "text": "The depot is a hundred and forty kilometres away. Widow Saari doesn't drive."
-       },
-       {
-        "do": {
-         "k": "fact",
-         "id": "round_closed"
-        }
-       },
-       {
-        "do": {
-         "k": "fact",
-         "id": "depot"
-        }
-       }
-      ],
-      "next": -1
-     }
-    ],
-    "hold": [
-     {
-      "steps": [
-       {
-        "who": "",
-        "text": "You push it down behind the flap, where he won't look."
-       },
-       {
-        "who": "",
-        "text": "He looks at the flap. He doesn't say anything."
-       }
-      ],
-      "next": -1
-     }
-    ]
-   },
-   "src": "ronja/0-story.txt:92"
-  },
-  {
    "id": "old",
    "name": "The blue letter",
    "from": "ronja_lempi",
@@ -6204,7 +7624,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:124"
+   "src": "ronja/0-story.txt:130"
   },
   {
    "id": "tin",
@@ -6362,7 +7782,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:170"
+   "src": "ronja/0-story.txt:176"
   },
   {
    "id": "grain",
@@ -6601,7 +8021,159 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:203"
+   "src": "ronja/0-story.txt:209"
+  },
+  {
+   "id": "notice",
+   "name": "The company's letter",
+   "from": "ronja_halme",
+   "to": "ronja_aatos",
+   "cover": "To Mr A. Koivu, Road 11. It has a coffee stain on it.",
+   "say": {
+    "deliver": "Give it to Grandpa",
+    "return": "Call Halme over. He has to say it himself",
+    "hold": "Lie. Say nothing about it"
+   },
+   "on": {
+    "deliver": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "He reads it standing up. It isn't long."
+       },
+       {
+        "if": {
+         "k": "letter",
+         "id": "notice",
+         "is": "opened"
+        },
+        "who": "ronja_aatos",
+        "text": "This has been opened."
+       },
+       {
+        "if": {
+         "k": "letter",
+         "id": "notice",
+         "is": "opened"
+        },
+        "who": "you",
+        "text": "I wanted to know how bad it was."
+       },
+       {
+        "who": "ronja_aatos",
+        "text": "Friday. Forty years, and they can't even give me a whole week."
+       },
+       {
+        "who": "you",
+        "text": "I'm sorry, Grandpa."
+       },
+       {
+        "who": "ronja_aatos",
+        "text": "You didn't write it. You brought it straight to me. That's the job."
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "round_closed"
+        }
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "ronja_aatos",
+         "by": 1
+        }
+       },
+       {
+        "if": {
+         "k": "not",
+         "c": {
+          "k": "seen",
+          "id": "aatos_morning"
+         }
+        },
+        "do": {
+         "k": "then",
+         "id": "aatos_morning"
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "return": [
+     {
+      "steps": [
+       {
+        "do": {
+         "k": "then",
+         "id": "halme_tells"
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "open": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "\"Road 11 closes on Friday. After that date, letters for the road can be collected from our depot.\""
+       },
+       {
+        "who": "",
+        "text": "The depot is 140 kilometres away. Mrs Saari is eighty-one, and she doesn't have a car."
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "depot"
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "hold": [
+     {
+      "steps": [
+       {
+        "who": "ronja_aatos",
+        "text": "What did the lad in the van want?"
+       },
+       {
+        "who": "you",
+        "text": "Directions."
+       },
+       {
+        "who": "ronja_aatos",
+        "text": "Directions? There's only one road."
+       },
+       {
+        "who": "",
+        "text": "He looks at you a moment too long."
+       },
+       {
+        "if": {
+         "k": "not",
+         "c": {
+          "k": "seen",
+          "id": "aatos_morning"
+         }
+        },
+        "do": {
+         "k": "then",
+         "id": "aatos_morning"
+        }
+       }
+      ],
+      "next": -1
+     }
+    ]
+   },
+   "src": "ronja/1-home.txt:102"
   }
  ],
  "endings": [
@@ -6641,7 +8213,7 @@
       "id": "leaving",
       "is": "promise"
      },
-     "text": "You count the days to midsummer. There are enough of them. There were enough yesterday, too."
+     "text": "It is Friday. You promised Grandpa a yes. You have a \"not yet\", and you post it to him yourself."
     },
     {
      "if": {
@@ -6659,6 +8231,13 @@
      },
      "text": "You write to Grandpa: \"Would you have said it?\" You post it before you can turn round."
     },
+    {
+     "if": {
+      "k": "fact",
+      "id": "refusal"
+     },
+     "text": "The company closed Road 11 at noon. At ten past nine Grandpa had knocked on every door all the same."
+    },
     "Out past the breakwater somebody is rowing home, and it isn't anyone from here.",
     "The rest will come with the next post."
    ],
@@ -6668,7 +8247,7 @@
     "id": "grain",
     "is": "delivered"
    },
-   "src": "ronja/0-story.txt:252"
+   "src": "ronja/0-story.txt:258"
   },
   {
    "id": "drawer",
@@ -6707,7 +8286,7 @@
       "id": "leaving",
       "is": "promise"
      },
-     "text": "You count the days to midsummer. A promise is a sort of drawer too, you think. You wish you hadn't."
+     "text": "It is Friday. You promised Grandpa a yes. Halla says, \"Soon.\" You know what that word is worth now."
     },
     {
      "if": {
@@ -6725,6 +8304,13 @@
      },
      "text": "You write to Grandpa: \"You could have said stay.\" Then you write a nicer one, and post that."
     },
+    {
+     "if": {
+      "k": "fact",
+      "id": "refusal"
+     },
+     "text": "The company closed Road 11 at noon. At ten past nine Grandpa had knocked on every door all the same."
+    },
     "Out past the breakwater somebody is rowing home, and it isn't anyone from here.",
     "The rest will come with the next post."
    ],
@@ -6734,7 +8320,7 @@
     "id": "grain",
     "is": "returned"
    },
-   "src": "ronja/0-story.txt:265"
+   "src": "ronja/0-story.txt:272"
   },
   {
    "id": "bag",
@@ -6781,7 +8367,7 @@
       "id": "leaving",
       "is": "promise"
      },
-     "text": "You count the days to midsummer. That makes two things you are carrying for somebody."
+     "text": "It is Friday. You promised Grandpa a yes. That makes two things you are carrying for somebody."
     },
     {
      "if": {
@@ -6799,67 +8385,353 @@
      },
      "text": "You write to Grandpa: \"I see now why you didn't say it.\" You keep that one in the bag as well."
     },
+    {
+     "if": {
+      "k": "fact",
+      "id": "refusal"
+     },
+     "text": "The company closed Road 11 at noon. At ten past nine Grandpa had knocked on every door all the same."
+    },
     "Out past the breakwater somebody is rowing home, and it isn't anyone from here.",
     "The rest will come with the next post."
    ],
    "more": true,
-   "src": "ronja/0-story.txt:278"
+   "src": "ronja/0-story.txt:286"
   }
  ],
  "stands": {
-  "oven": {
+  "roadside": {
    "pos": [
-    -36,
+    -45.4,
     0,
-    -290
+    -289.6
    ],
    "yaw": 0.0,
-   "name": "the bread oven"
+   "name": "the road"
   },
-  "gate": {
+  "meet": {
    "pos": [
-    -49.5,
+    -45.4,
     0,
-    -287
-   ],
-   "yaw": -1.5708,
-   "name": "the Lehtos' gate"
-  },
-  "papers": {
-   "pos": [
-    -50,
-    0,
-    -296
+    -287.8
    ],
    "yaw": 3.1416,
-   "name": "widow Saari's step"
+   "name": "the road"
   },
-  "jetty": {
+  "yard": {
    "pos": [
-    8,
+    -20,
+    0,
+    -318
+   ],
+   "yaw": 0.0,
+   "name": "the way to the breakwater"
+  },
+  "door": {
+   "pos": [
+    -30.4,
+    0,
+    -285.6
+   ],
+   "yaw": -1.5708,
+   "name": "Grandpa's front door"
+  },
+  "you_tell": {
+   "pos": [
+    -32.2,
+    0,
+    -286.6
+   ],
+   "yaw": 1.0472,
+   "name": "Grandpa's front door"
+  },
+  "halme_from": {
+   "pos": [
+    -39,
+    0,
+    -283.6
+   ],
+   "yaw": 1.5708,
+   "name": "the path"
+  },
+  "halme_tell": {
+   "pos": [
+    -32.4,
+    0,
+    -284.6
+   ],
+   "yaw": 1.9199,
+   "name": "Grandpa's front door"
+  },
+  "road_far": {
+   "pos": [
+    -45,
+    0,
+    -334
+   ],
+   "yaw": 0.0,
+   "name": "the road"
+  },
+  "road_near": {
+   "pos": [
+    -45,
+    0,
+    -304
+   ],
+   "yaw": 0.0,
+   "name": "the road"
+  },
+  "road_wave": {
+   "pos": [
+    -45,
+    0,
+    -283
+   ],
+   "yaw": 0.0,
+   "name": "the road"
+  },
+  "lane": {
+   "pos": [
+    -58.5,
     0,
     -310
    ],
    "yaw": 1.5708,
-   "name": "the end of the jetty"
+   "name": "the lane"
   },
-  "van": {
+  "saari_door": {
    "pos": [
-    -42.5,
+    -65,
     0,
-    -277
+    -307.6
+   ],
+   "yaw": 3.1416,
+   "name": "Mrs Saari's front door"
+  },
+  "saari_down": {
+   "pos": [
+    -65,
+    -0.42,
+    -307.6
+   ],
+   "yaw": 3.1416,
+   "name": "Mrs Saari's front door"
+  },
+  "saari_you": {
+   "pos": [
+    -63.7,
+    0,
+    -308.9
+   ],
+   "yaw": -0.7854,
+   "name": "Mrs Saari's front door"
+  },
+  "aatos_saari": {
+   "pos": [
+    -66.6,
+    0,
+    -309.4
+   ],
+   "yaw": 0.7854,
+   "name": "Mrs Saari's front door"
+  },
+  "timo_saari": {
+   "pos": [
+    -65.2,
+    0,
+    -310.4
+   ],
+   "yaw": 0.0,
+   "name": "Mrs Saari's front door"
+  },
+  "halme_saari": {
+   "pos": [
+    -62.6,
+    0,
+    -308
+   ],
+   "yaw": -1.5708,
+   "name": "Mrs Saari's front door"
+  },
+  "van_far": {
+   "pos": [
+    -45,
+    0,
+    -240
+   ],
+   "yaw": 3.1416,
+   "name": "the coast road"
+  },
+  "van_stop": {
+   "pos": [
+    -45,
+    0,
+    -280
+   ],
+   "yaw": 3.1416,
+   "name": "the van"
+  },
+  "van_side": {
+   "pos": [
+    -43,
+    0,
+    -283.6
    ],
    "yaw": 1.5708,
    "name": "the van"
   },
-  "yard": {
+  "halfway": {
    "pos": [
-    -34,
+    -38.8,
     0,
-    -287
+    -283.6
+   ],
+   "yaw": 1.5708,
+   "name": "the path"
+  },
+  "you_van": {
+   "pos": [
+    -41.8,
+    0,
+    -283.2
+   ],
+   "yaw": -1.7453,
+   "name": "the van"
+  },
+  "aatos_van": {
+   "pos": [
+    -39.6,
+    0,
+    -283.6
+   ],
+   "yaw": -1.5708,
+   "name": "the van"
+  },
+  "timo_from": {
+   "pos": [
+    -44.6,
+    0,
+    -304
    ],
    "yaw": 0.0,
-   "name": "Grandpa's yard"
+   "name": "the road"
+  },
+  "timo_van": {
+   "pos": [
+    -42.6,
+    0,
+    -285.4
+   ],
+   "yaw": 0.3491,
+   "name": "the van"
+  },
+  "van_from": {
+   "pos": [
+    -45,
+    0,
+    -311
+   ],
+   "yaw": -1.5708,
+   "name": "the lane"
+  },
+  "van_saari": {
+   "pos": [
+    -59.5,
+    0,
+    -310.6
+   ],
+   "yaw": -1.5708,
+   "name": "the lane"
+  },
+  "van_corner": {
+   "pos": [
+    -45,
+    0,
+    -304
+   ],
+   "yaw": 0.0,
+   "name": "the coast road"
+  },
+  "van_away": {
+   "pos": [
+    -45,
+    0,
+    -240
+   ],
+   "yaw": 0.0,
+   "name": "the coast road"
+  },
+  "van_leave": {
+   "pos": [
+    -45,
+    0,
+    -277
+   ],
+   "yaw": 0.0,
+   "name": "the coast road"
+  },
+  "point": {
+   "pos": [
+    20.4,
+    0,
+    -326.2
+   ],
+   "yaw": 1.3963,
+   "name": "the end of the breakwater"
+  },
+  "boat_moor": {
+   "pos": [
+    13.5,
+    -0.35,
+    -311
+   ],
+   "yaw": 1.7453,
+   "name": "the pier"
+  },
+  "boat_turn": {
+   "pos": [
+    23,
+    -0.35,
+    -315
+   ],
+   "yaw": 3.1416,
+   "name": "the water"
+  },
+  "boat_point": {
+   "pos": [
+    25.6,
+    -0.35,
+    -326
+   ],
+   "yaw": 2.7925,
+   "name": "the water"
+  },
+  "boat_far": {
+   "pos": [
+    60,
+    -0.35,
+    -352
+   ],
+   "yaw": 2.0944,
+   "name": "the water"
+  },
+  "box_boat": {
+   "pos": [
+    24.6,
+    2,
+    -326
+   ],
+   "yaw": 0.0,
+   "name": "the boat"
+  },
+  "box_you": {
+   "pos": [
+    20.8,
+    1.1,
+    -326.2
+   ],
+   "yaw": 0.0,
+   "name": "the end of the breakwater"
   }
  },
  "people": [
@@ -6898,69 +8770,46 @@
    }
   },
   {
-   "id": "ronja_lehto",
-   "name": "Mrs Lehto",
-   "title": "at the gate",
+   "id": "ronja_saari",
+   "name": "Mrs Saari",
+   "title": "eighty-one and not finished",
    "look": {
-    "hair": "#b5651d",
-    "coat": "#5f7f63",
-    "skin": "#f6d2b8",
+    "hair": "#b0a0c8",
+    "coat": "#6b5b8a",
+    "skin": "#ffe0c8",
     "hat": {
-     "id": "straw",
+     "id": "bun",
      "colors": [
-      "#e8c872",
-      "#7fb069"
+      "#b0a0c8",
+      "#d9506a"
      ]
     },
-    "height": 0.98,
-    "build": 1.0,
+    "extras": [
+     {
+      "id": "glasses",
+      "color": "#6a4a3a"
+     }
+    ],
+    "height": 0.86,
+    "build": 1.05,
     "figure": "f",
-    "hairStyle": "braids",
-    "skirt": "#a0784a",
+    "hairStyle": "bob",
+    "skirt": "#8a6a8a",
     "face": {
      "eyes": "smile",
      "brows": "thin",
-     "mouth": "grin",
+     "mouth": "cat",
      "lashes": true,
-     "freckles": true,
+     "lips": "#c06070",
+     "wrinkles": true,
      "blush": true
-    }
-   }
-  },
-  {
-   "id": "ronja_saari",
-   "name": "Widow Saari",
-   "title": "of the eleven newspapers",
-   "look": {
-    "hair": "#e6e2dc",
-    "coat": "#6b5b8a",
-    "skin": "#f2d2bc",
-    "hat": {
-     "id": "headscarf",
-     "colors": [
-      "#b84a5a",
-      "#b84a5a"
-     ]
-    },
-    "height": 0.9,
-    "build": 1.0,
-    "figure": "f",
-    "hairStyle": "bun",
-    "skirt": "#3f3550",
-    "face": {
-     "eyes": "narrow",
-     "brows": "thin",
-     "mouth": "smirk",
-     "lashes": true,
-     "lips": "#b06070",
-     "wrinkles": true
     }
    }
   },
   {
    "id": "ronja_timo",
    "name": "Timo",
-   "title": "who should be at school",
+   "title": "nine years old",
    "look": {
     "hair": "#8a4a2a",
     "coat": "#c98a3a",
@@ -6972,7 +8821,7 @@
       "#3a6a8a"
      ]
     },
-    "height": 0.92,
+    "height": 0.72,
     "build": 0.9,
     "figure": "m",
     "hairStyle": "crop",
@@ -6987,31 +8836,32 @@
   {
    "id": "ronja_halme",
    "name": "Halme",
-   "title": "with the van",
+   "title": "who drives the company's van",
    "look": {
-    "hair": "#c8a870",
-    "coat": "#b5403a",
-    "skin": "#d8a078",
-    "height": 1.06,
-    "build": 1.12,
-    "figure": "m",
-    "hairStyle": "crop",
+    "hair": "#3f2f2f",
+    "coat": "#4a6272",
+    "skin": "#d8a888",
     "hat": {
-     "id": "cap",
+     "id": "hat_beret",
      "colors": [
-      "#2a3a4a",
-      "#2a3a4a"
+      "#556b2f",
+      "#556b2f"
      ]
     },
     "extras": [
      {
-      "id": "beard",
-      "color": "#c8a870"
+      "id": "glasses",
+      "color": "#2a2a2a"
      }
     ],
+    "height": 1.12,
+    "build": 0.95,
+    "figure": "m",
+    "hairStyle": "crop",
     "face": {
-     "eyes": "narrow",
-     "brows": "bushy",
+     "eyes": "round",
+     "iris": "#3a2a2a",
+     "brows": "thick",
      "mouth": "flat",
      "nose": true,
      "stubble": true

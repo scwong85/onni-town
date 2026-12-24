@@ -1,13 +1,15 @@
 import type { PetKind } from './content';
 import { dayFraction, hasEnded } from './day';
+import { TICK_RATE } from './constants';
 import { CAPSULE_CENTER_Y } from './physics';
 import type { PlayerState } from './players';
 import {
   advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, openScene, SHAPES, sceneAt, sceneWith,
   type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
+import { actorPose, arrived, cueStage, isProp, newStage, readTime, type ActorPose, type Stage } from './stage';
 import type { StoryHook } from './storyhook';
-import { giveLetter, refreshPerks, syncPets, type World } from './world';
+import { giveLetter, refreshPerks, syncPets, teleportPlayer, townNow, type World } from './world';
 
 /** How close (m) the courier walks to a spot for its scene to begin. */
 export const SPOT_REACH = 1.8;
@@ -26,12 +28,65 @@ export interface StoryPlay extends StoryHook {
 export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const run = newRun(state);
   let known = run.state.skills.length;
+  /** The line up now, and since when: a film reads on by itself. */
+  let beat = '', beatAt = 0, clock = 0;
   const clocked = SHAPES[dayOf(content, state).shape].clock;
   const env = (w: World): StoryEnv => ({
     weather: w.state.plan.weather, fraction: clocked ? dayFraction(w.state.tick, w.state.day.dayLength) : 0,
   });
+  /** Carry out the cues: people, things, the camera and the light. When it is over, everyone stays where they ended up. */
+  const perform = (w: World, p: PlayerState, hurry = false): void => {
+    const plan = w.state.plan.story;
+    if (!plan || (!run.cues.length && !hurry)) return;
+    if (!plan.stage && run.cues.every((q) => q.c === 'live')) { run.cues = []; return; } // an ordinary conversation
+    const tick = w.state.tick;
+    const where = (who: string): ActorPose => {
+      if (who === 'you') return { x: p.pos.x, y: p.pos.y - CAPSULE_CENTER_Y, z: p.pos.z, yaw: p.facing, moving: false };
+      const n = townNow(w.level, w.state.plan, tick / TICK_RATE, w.state.day.dayLength).folk.find((x) => x.id === who);
+      return { x: n?.x ?? 0, y: n?.y ?? 0, z: n?.z ?? 0, yaw: 0, moving: false };
+    };
+    let s: Stage = plan.stage ?? { ...newStage(), t: clock };
+    for (const q of run.cues.splice(0)) {
+      if (q.c === 'live') { s = leave(w, p, s); if (run.dayOver) continue; } // the evening card comes over the last picture
+      s = cueStage(s, q, where);
+    }
+    if (hurry) s = { ...s, actors: Object.fromEntries(Object.entries(s.actors).map(([id, a]) => [id, { ...a, start: -1e6 }])) };
+    w.state.plan.story = { ...w.state.plan.story!, stage: s };
+  };
+  const leave = (w: World, p: PlayerState, s: Stage): Stage => {
+    const schedule = { ...w.state.plan.schedule }, actors: Stage['actors'] = {};
+    for (const [id, a] of Object.entries(s.actors)) {
+      const end = a.path[a.path.length - 1]!;
+      if (isProp(id)) actors[id] = a;
+      else if (id === 'you') { teleportPlayer(w, p.id, { x: end.x, y: end.y + CAPSULE_CENTER_Y + 0.05, z: end.z }); p.facing = a.yaw; }
+      else if (a.at) schedule[id] = [{ at: 0, haunt: a.at, doing: 'taking a moment' }];
+    }
+    for (const id of s.gone) if (!isProp(id)) delete schedule[id];
+    if (s.gone.length || Object.keys(s.actors).length) w.state.plan.schedule = schedule;
+    return { ...s, actors, gone: [] };
+  };
+  /** The courier's own part in a film: they are moved, not steered. */
+  const actYou = (w: World, p: PlayerState): void => {
+    const a = w.state.plan.story?.stage?.actors.you;
+    if (!a || !run.talk) return;
+    const q = actorPose(a, clock);
+    teleportPlayer(w, p.id, { x: q.x, y: q.y + CAPSULE_CENTER_Y + 0.02, z: q.z });
+    p.facing = q.yaw;
+    if (q.moving) p.vel = { x: Math.sin(q.yaw) * a.speed, y: 0, z: Math.cos(q.yaw) * a.speed };
+  };
+  /** Has the line of a film been up long enough? */
+  const readOn = (w: World): boolean => {
+    const t = run.talk;
+    if (!run.film || !t?.line || t.replies || askedLetter(run)) { beat = ''; return false; }
+    const key = `${t.body}/${t.node}/${t.step}/${t.line.text}`;
+    if (key !== beat) { beat = key; beatAt = clock; return false; }
+    const b = t.line.beat, up = (clock - beatAt) / TICK_RATE;
+    if (b?.who) return up > 15 || arrived(w.state.plan.story?.stage?.actors[b.who], clock);
+    return up >= (b?.s ?? readTime(t.line.text, b?.title));
+  };
   /** Keep the world in step with the story: the scene the courier is in, and the letters in the bag. */
   const sync = (w: World, p: PlayerState): void => {
+    perform(w, p);
     for (const [id, l] of Object.entries(run.state.letters)) {
       const uid = w.state.plan.parcels.findIndex((q) => q.letter?.id === id);
       const parcel = uid < 0 ? undefined : w.state.parcels[uid];
@@ -73,18 +128,34 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     morning: () => nextMorning(content, run),
     step(w, p, did) {
       if (p.id !== 0) return false;
+      clock++;
+      if (w.state.plan.story?.stage) w.state.plan.story.stage.t = clock;
       animalNow(w);
       const e = env(w), was = Boolean(p.scene?.story);
       if (run.talk) {
         const letter = askedLetter(run);
+        // Drop skips a film, as far as the next thing to answer.
+        if (did.drop && run.film && !run.talk.replies) {
+          const over = run.dayOver;
+          for (let k = 0; k < 500 && run.talk && run.film && !run.talk.replies; k++) advance(content, run, e);
+          perform(w, p, !over && Boolean(run.film));
+        }
         // Drop keeps a letter in the bag: the fourth thing to do with one, where a reply has only three buttons.
-        if (did.drop && letter) choose(content, run, e, letterChoices(run.state, letter).indexOf('hold'));
+        else if (did.drop && letter) choose(content, run, e, letterChoices(run.state, letter).indexOf('hold'));
         else if (did.picked >= 0) choose(content, run, e, did.picked);
-        else if (did.next) advance(content, run, e);
+        else if (did.next || readOn(w)) advance(content, run, e);
         sync(w, p);
+        actYou(w, p);
         return true;
       }
       if (p.scene || p.away || run.dayOver) return was;
+      if (run.timer && --run.timer.left <= 0) {
+        const { id } = run.timer;
+        delete run.timer;
+        openScene(content, run, e, id);
+        sync(w, p);
+        return Boolean(p.scene);
+      }
       taskNow(w);
       if (!run.dawned) {
         run.dawned = true;

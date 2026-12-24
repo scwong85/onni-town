@@ -14,12 +14,12 @@ scene granary_dawn at dawn
   day: granary
   > There is a parcel on the step. Brown paper, string, four stamps, all of them straight. Grandpa.
   > Rye bread. Socks. A note.
-  [if chose leaving promise] > "Mrs Saari asks when midsummer is. I said it's on the wall. I look the other way when I bake."
+  [if chose leaving promise] > "It still says FRIDAY on my door. The neighbours have started asking what happens on Friday."
   [if chose leaving honest] > "I've told people you don't know when you're coming. They say it's a good answer. They're jealous."
   [if chose leaving ask] > "I nearly said it. I'm telling you by post, because by post you can't turn round."
-  [if fact posted] > "The company wrote. Four thank-yous. I've put it under the short leg of the table."
-  [if fact saucer] > "P.S. She says she can measure. She has always been able to measure. What do you say to that?"
-  > "This was in the attic. It came back to me in 1974, and I never could read who sent it. You're in a harbour. Post it on."
+  [if fact saved] > "Mrs Saari takes her pills at eight. She says you shout too much, and that you're to eat properly."
+  [if fact hospital] > "Mrs Saari is still in hospital. She has told them how to make coffee. They're letting her out early."
+  > "This was in the attic when I took over the road. It was sent back in 1974, and nobody could read who wrote it. Post it on."
   > It is a small blue envelope. "Miss H. Pip, 4 Granary Steps, Onni." Across it, in another hand: "Moved away".
   > You put it down on the table, next to the brown one.
   > Thirteen years apart. The same street. The same number.

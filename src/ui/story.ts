@@ -12,7 +12,9 @@ import {
 import { playStory, type StoryPlay } from '../sim/storyworld';
 import type { Device } from '../input';
 import { keyIs } from '../input/keymap';
-import { pageTurn } from './audio';
+import { TICK_RATE } from '../sim/constants';
+import { streaming } from '../render/regions';
+import { pageTurn, stageSound } from './audio';
 import { leave } from './feel';
 import { type Hud, first, glyph, pickKeys, pressButton } from './hud';
 import { icon } from './icons';
@@ -106,7 +108,7 @@ export function openStory(o: StoryOptions): StoryMode {
       ? `<h2>Skills</h2>${skillsHtml(state, true)}<div class="sticky-foot st-foot"><button class="btn" id="st-skills-done" data-back>Done</button></div>`
       : `<p class="muted st-kind">${esc(c.title)} · day ${state.n} · ${SHAPES[day.shape].name.toLowerCase()}</p><h2>${esc(day.title)}</h2>
         ${day.goal ? `<p class="st-goal">${words(day.goal)}</p>` : ''}
-        <p class="muted">${SHAPES[day.shape].clock ? 'The sun moves today.' : 'No clock today. Take your time.'}</p>
+        <p class="muted">${SHAPES[day.shape].clock ? 'The sun moves today.' : 'No clock today.'}</p>
         <div class="sticky-foot st-foot"><button class="btn secondary" id="st-title" data-back>Back to title</button>${skills ? `<button class="btn secondary" id="st-skills">Skills${left ? ` (${left})` : ''}</button>` : ''}<button class="btn" id="st-start" data-pad-start>Start the day</button></div>
         ${state.n > 1 ? '<p class="st-again"><button class="btn tiny" id="st-again">Start this story again</button></p>' : ''}`);
     on(root, '#st-start', () => void start());
@@ -169,6 +171,7 @@ export function openStory(o: StoryOptions): StoryMode {
   hud.story = (device: Device) => {
     const run = play?.run, t = run?.talk;
     if (!run || !t) return null;
+    if (run.film && !t.replies && !askedLetter(run)) return { html: '', next: true }; // a tap reads on
     const keys = pickKeys(device), asked = askedLetter(run);
     if (asked) {
       const l = letterById(c, asked)!, first = (id: string) => esc(name(id));
@@ -236,6 +239,22 @@ export function openStory(o: StoryOptions): StoryMode {
   goalChip.className = 'ui';
   goalChip.style.display = 'none';
   document.body.appendChild(goalChip);
+  // A cut scene: bars above and below, the words on the lower one, a title, a way past it, and black.
+  const film = document.createElement('div');
+  film.id = 'story-film';
+  film.innerHTML = '<i class="bar top"></i><i class="bar low"></i><div class="black"></div><div class="title"></div><div class="said"></div><button class="ui btn tiny" id="story-skip"></button>';
+  document.body.appendChild(film);
+  const filmPart = (sel: string) => film.querySelector<HTMLElement>(sel)!;
+  const [filmBlack, filmTitle, filmSaid, skip] = ['.black', '.title', '.said', '#story-skip'].map(filmPart) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+  skip.addEventListener('click', (e) => { e.stopPropagation(); pressButton(Button.DROP); });
+  let heard = 0, builtBy = 0; // (the picture waits for the place to be built, 6 s at most)
+  // Something to do before it is too late.
+  const timer = document.createElement('div');
+  timer.id = 'story-timer';
+  timer.className = 'ui';
+  timer.style.display = 'none';
+  document.body.appendChild(timer);
+  const put = (el: HTMLElement, html: string) => { if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } };
   window.addEventListener('keydown', (e) => {
     if (!keyIs(e.code, 'quests') || (e.target as HTMLElement)?.tagName === 'INPUT') return;
     e.preventDefault();
@@ -269,6 +288,26 @@ export function openStory(o: StoryOptions): StoryMode {
       // Any conversation, the thank-you after a delivery too (play test: the label below lay over it).
       const talking = on_ && Boolean(play?.run.talk || host.world.state.players[0]?.scene);
       document.body.classList.toggle('story-talk', talking);
+      const run = on_ ? play?.run : undefined, stage = on_ ? host.world.state.plan.story?.stage : undefined, t = run?.talk;
+      const rolling = Boolean(stage?.film && t), captions = rolling && !t!.replies;
+      document.body.classList.toggle('story-film', rolling);
+      film.classList.toggle('on', rolling);
+      if (!rolling) builtBy = 0; else if (!builtBy) builtBy = performance.now() + 6000;
+      filmBlack.classList.toggle('on', Boolean(stage?.black) || (rolling && streaming.busy && performance.now() < builtBy));
+      const line = captions ? t!.line : null, who = line?.who;
+      put(filmTitle, line?.beat?.title ? words(line.text) : '');
+      put(filmSaid, line?.text && !line.beat ? `${who ? `<b>${esc(who === 'you' ? me : name(who))}</b> ` : ''}<span class="${who ? '' : 'told'}">${words(line.text)}</span>` : '');
+      if (captions) put(skip, device === 'touch' ? 'Skip ▸▸' : `${glyph(device, 'drop')} skip`);
+      skip.style.display = captions ? '' : 'none';
+      if (stage?.sound && stage.sound.n !== heard) { heard = stage.sound.n; stageSound(stage.sound.id); }
+      const left = run?.timer && !talking ? run.timer : undefined;
+      timer.style.display = left ? '' : 'none';
+      document.body.classList.toggle('story-run', Boolean(left)); // one thing to look at while it runs
+      if (left) {
+        const s = Math.ceil(left.left / TICK_RATE);
+        put(timer, `<b>${s}</b><span>${words(left.text)}</span><i style="width:${Math.round((left.left / left.total) * 200) / 2}%"></i>`);
+        timer.classList.toggle('soon', s <= 10);
+      }
       const over = on_ && !page && !talking && !play!.run.dayOver && play!.canCallIt(host.world);
       if ((done.style.display !== 'none') !== over) done.style.display = over ? '' : 'none';
       if (over) {

@@ -137,5 +137,18 @@ Fate of the blue letter: delivered (Helmi writes to Lempi and needs somebody to 
 
 **Slips made in part 1** (each is true): Bram "tied three knots" on the mail boat; Aarne "it was put... it went out"; Ilmari "late *again*"; Eino's father carried no sacks one year; Marit's box is three harbours down the coast and she will bring it.
 
-**Home.** Koivu Bay, Road 11, looks like Fog Point (it is the same map). When the player reaches Fog Point, let Ronja notice: "it looks like home". The company with the van is Coast Line. The road's letters wait at a depot, 140 km away. Halme slows down for the wave. Widow Saari can measure. Timo's big ship.
-Facts and choices to pick up: `leaving` (promise, honest, ask), `told` (yes, no), letters `notice`, `old`, `tin`, `grain`, flags `write_timo`, `saucer`, `stamp_given`, `left_tin`, and the animal.
+**Home.** Koivu Bay, Road 11, looks like Fog Point (it is the same map). When the player reaches Fog Point, let Ronja notice: "it looks like home". The company with the van is Coast Line. The road's letters wait at a depot, 140 km away.
+Facts and choices to pick up: `leaving` (promise, honest, ask), `told` (yes, no), letters `notice`, `old`, `tin`, `grain`, flags `write_timo`, `stamp_given`, `left_tin`, and the animal.
+
+## 12. Day 1 written anew (2026-12-24): clear stakes, plain speech
+The owner found the first version boring and incoherent. The rules since then: a clear goal from the first scene; about eight people who matter; each day answers one question, raises a bigger one, and something goes wrong; choices cost something the next day shows; **people say what they mean unless they are lying**; a film at the start and end of a day and one thing to play against the odds.
+
+**The engine of the story:** the company closes Road 11 on **Friday** (day 5). Day 1 is Monday. Ronja goes to Onni to get it to take the road over. Halla's no (day 2) has a condition: the far routes are shut, and a road can't hang on a shut route. So the road is saved by the mystery: open the Night Post's routes. On Friday the road closes all the same, and Aatos walks it anyway (first line of the endings).
+
+**The refusal.** Aatos asked Onni in the winter he started, forty years ago. "The answer is no. I am sorry. Please don't ask me why. R., Postmaster. 9 December." It is Ragnar's, written the day he stamped the letter behind the rack: he couldn't take on a new road after what the post had done that week. Hilda's scene on day 2 joins the two nines.
+
+**The pills.** The company's computer sent Mrs Saari's heart pills back because the road counts as closed. `saved` or `hospital`: both go on; in hospital she is out within days (Grandpa's postcard, day 3). She puts coffee out for Aatos every morning; he thinks it's a mistake (`cup`).
+
+**The letter.** `faced` (Halme told Aatos himself, and radios the boat: eight more seconds), delivered, or hidden: then `found_out`, and it costs trust.
+
+New facts: `refusal`, `saved`, `hospital`, `bus`; flags `faced`, `found_out`, `left_home`. Gone: Mrs Lehto, the flags `saucer` and `posted`. **Days 2 to 5 are only joined to this; their text is still the first version.**

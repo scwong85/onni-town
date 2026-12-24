@@ -63,9 +63,43 @@ At most three replies at once, and always at least one. A line is at most 180 le
 
 - `scene id with aino`: when the courier talks to them. They wear a **!** while they have one.
 - `scene id at dawn` or `at dusk`: by itself when the day begins or ends.
-- `scene id at spot 4 0 9 shell`: when the courier walks up to that place (x, y, z). It looks like a `flower`, `shell`, `feather`, `herb`, `letterbox` or `mark` (a stone).
+- `scene id at spot 4 0 9 shell`: when the courier walks up to that place (x, y, z). It looks like a `flower`, `shell`, `feather`, `herb`, `letterbox`, `mark` (a stone) or `beacon` (a pillar of light, seen over the houses: somewhere to run to).
+- `scene id at call`: only when another scene (`! then id`) or a countdown opens it.
 
 Under it, before the first spoken line, all optional: `day: first, second` · `if: …` · `priority: 2` (higher goes first; then the one that asks for more) · `again: daily` (else once in the whole story) · `time: morning, evening` · `weather: fog`.
+
+## Cut scenes
+
+Lines that begin with `@` are for the stage: they happen in between the spoken ones, and take no time unless they say `wait`.
+
+```
+scene arrival at dawn
+  @ film                                    # bars above and below; words become captions; it reads on by itself
+  @ put aino gate                           # she stands there (a `stand`), now
+  @ shot 6 6 -290 look -36 2 -308           # the camera there, looking there (x y z)
+  @ shot 2 4 -296 look -36 2 -308 over 6    # and glides on from that picture, in six seconds
+  @ go aino road shed                       # she walks, by the road, to the shed
+  > That was the morning she came.
+  @ wait aino                               # until she is there (or `wait 1.5`: seconds)
+  @ two you aino                            # over your shoulder, at her
+  aino: Don't look so surprised.
+  @ close you                               # your face
+  * I'm not surprised.
+```
+
+| Cue | What it does |
+|---|---|
+| `@ film` | a film begins. It ends with the scene, or at `@ live`. A film may ask something: it waits for the answer |
+| `@ shot … look … [over s]`, `@ close who`, `@ two who whom` | the camera. Until the first one it stays where it was |
+| `@ put who stand` · `@ go who stand [stand…]` · `@ run …` · `@ throw box stand` | being, walking, running and flying somewhere |
+| `@ face who whom` · `@ do who act` · `@ gone who` | turn to · `idle sweep knit read chat eat work look doze` · leave the picture |
+| `@ light 0.5` (0 morning, 1 night) · `@ light off` · `@ black on`, `off` · `@ sound van` | also `horn bell catch paper heart` |
+| `@ title The Long Round` | big letters in the middle |
+| `@ wait 2`, `@ wait who` | take that long |
+
+`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`. `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
+
+Keep a film under twenty seconds or so between two things to answer or do.
 
 ## Conditions and changes
 
@@ -80,6 +114,8 @@ In `if:`, `until:` and `[if …]`. A comma means *and*, ` or ` means *or* (and b
 | `chose who friend` | `! big who=friend` |
 | `seen sceneid`, `skill dash` | `! point`, `! teach hook` (may be bought from tomorrow), `! learn hook` (known at once, its point included) |
 | `animal corgi` (it is with you) | `! animal corgi` (comes along, in the place of any other), `! animal none` |
+| | `! then sceneid` (that scene follows at once), `! again` (this scene may be opened again) |
+| | `! timer 30 sceneid: The boat is turning` (30 seconds, with those words on screen; at zero the scene opens), `! timer off` |
 | `passed`, `failed` (today's climb, storm or hand-over), `passed dayid` | `! end day`, `! end story`, `! evening` (the light turns, on a day without a clock; fog lifts) |
 
 A story has its own animal, one at a time: `animal: corgi` at the top of the story for one that is there from the first day, or `! animal corgi` where it joins. With neither, the courier walks alone. The animals the player has met in the town never come along.
@@ -108,6 +144,7 @@ Under it, all optional: `goal:` · `goal if <condition>:` (what to do next, in i
 person kaisa: Kaisa, who sells rope
   look: eino_fisher         # whose looks they borrow (npcs.json)
   coat: 7a4a3a              # optional
+  size: 0.72                # optional: 0.6 (a small child) to 1.2
 stand shed -36 0 -290 0: the rope shed      # x, y, z, and the way they face in degrees
 ```
 
@@ -143,4 +180,4 @@ The first one whose `if:` holds is told. The last must have no `if:`. A line may
 
 ## For programmers
 
-`src/sim/story.ts` has the rules (add a condition, a change or a kind of day there, and in `tools/story.py`), `storyworld.ts` runs them in the town, `storycheck.ts` checks and plays stories, `src/ui/story.ts` shows them. Skills are in `src/data/storyskills.json`: each one switches on Stamps the game already has. A saved story is `save.story[<id>]`, as it was at the last dawn.
+`src/sim/story.ts` has the rules (add a condition, a change or a kind of day there, and in `tools/story.py`), `stage.ts` who stands where in a cut scene, `storyworld.ts` runs them in the town, `storycheck.ts` checks and plays stories, `src/ui/story.ts` shows them. Skills are in `src/data/storyskills.json`: each one switches on Stamps the game already has. A saved story is `save.story[<id>]`, as it was at the last dawn.

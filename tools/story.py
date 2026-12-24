@@ -20,10 +20,14 @@ SHAPES = ["round", "climb", "storm", "handover", "question", "quiet", "follow"]
 TASK_SHAPES = ["climb", "storm", "handover"]
 TIMES = ["morning", "midday", "afternoon", "evening"]
 WEATHERS = ["clear", "fog", "snow", "gale"]
-LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark"]
+LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon"]
+PROPS = ["van", "boat", "box"]
+SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart"]
+ACTS = ["idle", "sweep", "knit", "read", "chat", "eat", "work", "look", "doze"]
+WALK, RUN, DRIVE = 1.9, 5.5, 11
 LETTER_IS = ["bag", "held", "opened", "delivered", "returned"]
 CHOICES = ["deliver", "return", "open", "hold"]
-RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more"}
+RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box"}
 MAX_LINE, MAX_REPLY, MAX_REPLIES = 180, 70, 3
 ID = r"[a-z][a-z0-9_]*"
 
@@ -160,14 +164,14 @@ class Story:
             self.one_of(at, "kind of day", m[2], SHAPES)
         elif m := re.fullmatch(rf"(letter|ending)\s+({ID}):\s*(.+)", t):
             self.name(at, m[1], m[2])
-        elif m := re.fullmatch(rf"scene\s+({ID})\s+(?:with\s+{ID}|at\s+(?:dawn|dusk|spot\s+.+))", t):
+        elif m := re.fullmatch(rf"scene\s+({ID})\s+(?:with\s+{ID}|at\s+(?:dawn|dusk|call|spot\s+.+))", t):
             self.name(at, "scene", m[1])
         else:
             word = t.split()[0].rstrip(":")
             hint = {"story": "`story: Title`", "courier": "`courier: ronja`", "animal": "`animal: corgi`", "town": "`town: lighthouse`", "cast": "`cast aino = aino_baker`", "person": "`person aatos: Aatos, the old postman`", "stand": "`stand gate -66 0 -308 180: the gate` (x, y, z, and the way they face in degrees)", "fact": "`fact id: What you know.`",
                     "flag": "`flag id`", "side": "`side id: Name`", "clock": "`clock id 4: Name`", "day": "`day id quiet: Title`", "letter": "`letter id: Name`", "ending": "`ending id: Title`",
-                    "scene": "`scene id with aino`, `scene id at dawn`, `scene id at dusk` or `scene id at spot x y z shell`"}.get(word)
-            raise Mistake(at, f"write it like this: {hint}" if hint else f"I don't know what `{t[:40]}` is" + (" (should it be indented?)" if re.match(rf"({ID}:|[>*!=\[]|->)", t) else ""))
+                    "scene": "`scene id with aino`, `scene id at dawn`, `scene id at dusk`, `scene id at call` or `scene id at spot x y z shell`"}.get(word)
+            raise Mistake(at, f"write it like this: {hint}" if hint else f"I don't know what `{t[:40]}` is" + (" (should it be indented?)" if re.match(rf"({ID}:|[>*!=@\[]|->)", t) else ""))
         if body and not re.match(r"(day|letter|ending|scene|person)\b", t):
             raise Mistake(body[0].at, f"nothing belongs under `{t.split()[0]}`")
 
@@ -238,11 +242,66 @@ class Story:
             return {"k": "evening"}
         if m := re.fullmatch(rf"animal\s+({ID})", t):
             return {"k": "animal", "id": "" if m[1] == "none" else self.one_of(at, "kind of animal", m[1], self.known["animals"])}
+        if m := re.fullmatch(rf"then\s+({ID})", t):
+            return {"k": "then", "id": self.need(at, "scene", m[1])}
+        if t == "again":
+            return {"k": "again"}
+        if t == "timer off":
+            return {"k": "timerOff"}
+        if m := re.fullmatch(rf"timer\s+(\d+)\s+({ID}):\s*(.+)", t):
+            return {"k": "timer", "s": int(m[1]), "id": self.need(at, "scene", m[2]), "text": m[3]}
         if t == "end day":
             return {"k": "endDay"}
         if t == "end story":
             return {"k": "endStory"}
         raise Mistake(at, f"I can't read the effect `{t}`")
+
+    # ---- cut scenes ----
+
+    def actor(self, at, who):
+        return who if who == "you" or who in PROPS else self.person(at, who)
+
+    def place(self, at, name):
+        return self.one_of(at, "place to stand", name, list(self.out.get("stands", {})) + self.known["haunts"])
+
+    def cue(self, at, t):
+        num = r"(-?\d+(?:\.\d+)?)"
+        n = lambda x: float(x) if "." in x else int(x)
+        if t in ("film", "live"):
+            return {"c": t}
+        if m := re.fullmatch(rf"shot\s+{num}\s+{num}\s+{num}\s+look\s+{num}\s+{num}\s+{num}(?:\s+over\s+{num})?", t):
+            return {"c": "shot", "from": [n(m[k]) for k in (1, 2, 3)], "look": [n(m[k]) for k in (4, 5, 6)], **({"over": n(m[7])} if m[7] else {})}
+        if m := re.fullmatch(rf"close\s+({ID})", t):
+            return {"c": "close", "who": self.actor(at, m[1])}
+        if m := re.fullmatch(rf"two\s+({ID})\s+({ID})", t):
+            return {"c": "two", "a": self.actor(at, m[1]), "b": self.actor(at, m[2])}
+        if m := re.fullmatch(rf"put\s+({ID})\s+({ID})", t):
+            return {"c": "put", "who": self.actor(at, m[1]), "at": self.place(at, m[2])}
+        if m := re.fullmatch(rf"(go|run|throw)\s+({ID})\s+(.+)", t):
+            who = self.actor(at, m[2])
+            to = [self.place(at, x) for x in m[3].split()]
+            speed = DRIVE if m[1] == "throw" or who == "van" else 3.2 if who == "boat" else RUN if m[1] == "run" else WALK
+            return {"c": "go", "who": who, "to": to, "speed": speed, **({"hop": 3} if m[1] == "throw" else {})}
+        if m := re.fullmatch(rf"face\s+({ID})\s+({ID})", t):
+            to = m[2] if m[2] in self.out.get("stands", {}) or m[2] in self.known["haunts"] else self.actor(at, m[2])
+            return {"c": "face", "who": self.actor(at, m[1]), "to": to}
+        if m := re.fullmatch(rf"do\s+({ID})\s+({ID})", t):
+            return {"c": "do", "who": self.actor(at, m[1]), "act": self.one_of(at, "gesture", m[2], ACTS)}
+        if m := re.fullmatch(rf"gone\s+({ID})", t):
+            return {"c": "gone", "who": self.actor(at, m[1])}
+        if m := re.fullmatch(rf"light\s+(off|{num})", t):
+            return {"c": "light", "at": None if m[1] == "off" else n(m[1])}
+        if m := re.fullmatch(r"black\s+(on|off)", t):
+            return {"c": "black", "on": m[1] == "on"}
+        if m := re.fullmatch(rf"sound\s+({ID})", t):
+            return {"c": "sound", "id": self.one_of(at, "sound", m[1], SOUNDS)}
+        if m := re.fullmatch(rf"wait\s+{num}", t):
+            return {"c": "wait", "s": n(m[1])}
+        if m := re.fullmatch(rf"wait\s+({ID})", t):
+            return {"c": "wait", "who": self.actor(at, m[1])}
+        if m := re.fullmatch(r"title\s+(.+)", t):
+            return {"c": "title", "text": m[1]}
+        raise Mistake(at, f"I can't read the cue `@ {t}`")
 
     # ---- conversations ----
 
@@ -330,13 +389,15 @@ class Story:
                     labels[label], cur, jumped = nxt, nxt, None
                 elif t.startswith("!"):
                     nodes[cur]["steps"].append({**given, "do": self.effect(at, t[1:].strip())})
+                elif t.startswith("@"):
+                    nodes[cur]["steps"].append({**given, "cue": self.cue(at, t[1:].strip())})
                 elif t.startswith(">"):
                     nodes[cur]["steps"].append({**given, "who": "", "text": said(at, t[1:].strip(), MAX_LINE, "line")})
                 elif m := re.fullmatch(rf"({ID}):\s*(.+)", t):
                     who = "you" if m[1] == "you" else self.person(at, m[1])
                     nodes[cur]["steps"].append({**given, "who": who, "text": said(at, m[2], MAX_LINE, "line")})
                 else:
-                    raise Mistake(at, f"I can't read `{t[:40]}`: a line starts with a name and a colon, or with > * ! = or ->")
+                    raise Mistake(at, f"I can't read `{t[:40]}`: a line starts with a name and a colon, or with > * ! @ = or ->")
                 i += 1
 
         run(lines, new(-1), -1)
@@ -376,14 +437,18 @@ class Story:
     def block(self, line, body):
         t, at = line.text, line.at
         if m := re.fullmatch(rf"person\s+({ID}):\s*([^,]+),\s*(.+)", t):
-            got, rest = self.props(body, ["look", "coat"])
+            got, rest = self.props(body, ["look", "coat", "size"])
             if rest or "look" not in got:
-                raise Mistake(rest[0].at if rest else at, "a person has `look:` (whose looks from npcs.json they borrow) and, if you like, `coat:` a colour")
+                raise Mistake(rest[0].at if rest else at, "a person has `look:` (whose looks from npcs.json they borrow) and, if you like, `coat:` a colour and `size:` how tall (0.6 to 1.2)")
             look = dict(self.known["looks"][self.one_of(got["look"][0][0], "townsperson", got["look"][0][2], self.known["npcs"])])
             if "coat" in got:
                 if not re.fullmatch(r"[0-9a-f]{6}", got["coat"][0][2]):
                     raise Mistake(got["coat"][0][0], "a colour is six letters and digits, like 8a3f36")
                 look["coat"] = "#" + got["coat"][0][2]
+            if "size" in got:
+                if not re.fullmatch(r"(0\.[6-9]|1|1\.[01])\d?|1\.2", got["size"][0][2]):
+                    raise Mistake(got["size"][0][0], "a size is between 0.6 (a small child) and 1.2 (very tall)")
+                look["height"] = float(got["size"][0][2])
             self.out.setdefault("people", []).append({"id": self.cast[m[1]], "name": m[2], "title": m[3], "look": look})
         elif m := re.fullmatch(rf"day\s+({ID})\s+({ID}):\s*(.+)", t):
             if m[2] not in SHAPES:

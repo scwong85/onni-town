@@ -46,3 +46,24 @@ body.touch.story-talk #touch, body.touch.story-talk #map-btn, body.touch.story-t
 body.touch.story-talk #dialogue { top:auto; bottom:calc(10px + env(safe-area-inset-bottom)); }
 body.touch #dialogue .replies { display:grid; grid-template-columns:1fr 1fr; } body.touch #dialogue .replies:has(> :nth-child(3):last-child) { grid-template-columns:1fr; }
 body.touch.story-mode:has(> .screen) #touch, body.touch.story-mode:has(> .screen) #map-btn, body.touch.story-mode:has(> #story-page) #settings-btn { display:none !important; }
+
+/* A cut scene. */
+#story-film { position:fixed; inset:0; z-index:14; pointer-events:none; }
+#story-film .bar { position:absolute; left:0; right:0; height:0; background:#14121a; transition:height .35s ease; }
+#story-film .top { top:0; } #story-film .low { bottom:0; }
+#story-film.on .top { height:9vh; } #story-film.on .low { height:max(17vh, 76px); }
+#story-film .black { position:absolute; inset:0; background:#14121a; opacity:0; transition:opacity .7s ease; } #story-film .black.on { opacity:1; }
+#story-film .title { position:absolute; left:0; right:0; top:38%; text-align:center; color:#fff8ea; font:400 clamp(30px, 6.4vw, 74px)/1.05 'Lilita One', sans-serif; text-shadow:0 3px 22px rgba(20,18,26,.65); padding:0 6vw; }
+#story-film .title:not(:empty), #story-film .said:not(:empty) { animation:story-in .5s ease both; }
+#story-film .said { position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:min(900px, 88vw); height:max(17vh, 76px); display:flex; align-items:center; justify-content:center; gap:.6em; text-align:center; color:#fff8ea; font-size:clamp(16px, 2.3vw, 25px); line-height:1.3; }
+#story-film .said b { color:#ffc98a; flex:none; } #story-film .said .told { font-style:italic; }
+#story-skip { position:absolute; right:14px; top:1.2vh; margin:0; pointer-events:auto; opacity:.85; }
+@keyframes story-in { from { opacity:0; } }
+/* Only the film and the replies are to be seen. */
+body.story-film > .ui:not(#dialogue), body.story-film #edge-arrows, body.story-film #find-arrow, body.story-run #objective, body.story-run #deliveries, body.story-run #edge-arrows, body.story-film #hud > *:not(#dialogue) { visibility:hidden !important; }
+body.story-film #dialogue, body.touch.story-film #dialogue { bottom:calc(max(17vh, 76px) * .18 + env(safe-area-inset-bottom)); z-index:16; }
+#story-timer { position:fixed; left:50%; top:calc(12px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:31; min-width:200px; padding:4px 18px 10px; text-align:center; background:var(--card); color:var(--ink); border-radius:14px; box-shadow:0 6px 24px rgba(51,65,92,.25); pointer-events:none; }
+#story-timer b { display:block; font-size:34px; line-height:1; } #story-timer span { font-size:14px; }
+#story-timer i { position:absolute; left:0; bottom:0; height:5px; border-radius:0 5px 5px 14px; background:var(--courier, #3f8f5a); }
+#story-timer.soon b { color:#c8402f; } #story-timer.soon i { background:#c8402f; }
+@media (prefers-reduced-motion: reduce) { #story-film .black, #story-film .bar { transition:none; } }

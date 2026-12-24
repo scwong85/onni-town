@@ -60,6 +60,9 @@ const rectDist = (b: readonly number[], x: number, z: number) =>
 /** True when a point is within `pad` metres of any region (the town keeps its horizon hills out of the way). */
 export const nearRegion = (x: number, z: number, pad: number) => regions.some((r) => rectDist(r.bounds, x, z) < pad);
 
+/** Whether the place around the camera is still being built: a film keeps the picture black until it stands. */
+export const streaming = { busy: false };
+
 export class RegionStreamer {
   private slots: Slot[];
   private timer = 0;
@@ -120,6 +123,7 @@ export class RegionStreamer {
       if (!s.jobs.length) { s.state = 'loaded'; s.silhouette.visible = false; }
     }
     for (const s of this.slots) if (s.built) this.animate(s.built, focus);
+    streaming.busy = this.slots.some((s) => s.state !== 'loaded' && s.dist < 5);
   }
 
   /** For the E2E hook and the dev overlay. */

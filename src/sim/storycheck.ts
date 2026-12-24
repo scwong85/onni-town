@@ -180,6 +180,8 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
     let task = Boolean(shape.task);
     for (let k = 0; !run.dayOver; k++) {
       if (k > BUSY) throw new Error(`${c.id}: ${day.id} never ends (seed ${seed})`);
+      // Something to do against the clock: too late now and then.
+      if (run.timer && rng() < 0.25) { const { id } = run.timer; delete run.timer; start(id); continue; }
       const todo: { id: string; go: () => void }[] = [];
       for (const who of people) {
         const x = sceneWith(c, run, env, who), l = letterDue(c, run, who, rng() < 0.1);

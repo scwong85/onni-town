@@ -89,6 +89,19 @@ export class FollowCamera {
   /** The conversation shot, or null to glide back to the player's own view (which is kept as it was). */
   setShot(s: Shot | null): void { this.shotOn = s !== null; if (s) { if (this.blend < 0.01) this.shot = { ...s }; this.shotTo = s; } }
   get talking(): boolean { return this.shotOn; }
+  /** A cut scene has the camera: where it is and looks. `over`: seconds to glide there; without, a cut. Null gives it back. */
+  setFilm(v: { from: Vec3; look: Vec3; over: number } | null): void {
+    if (v) { this.filmFrom = v.over && this.film ? this.filmNow() : { from: v.from, look: v.look }; this.filmT = 0; }
+    this.film = v;
+  }
+  get filming(): boolean { return this.film !== null; }
+  private film: { from: Vec3; look: Vec3; over: number } | null = null;
+  private filmFrom: { from: Vec3; look: Vec3 } | null = null; private filmT = 0;
+  private filmNow(): { from: Vec3; look: Vec3 } {
+    const a = this.filmFrom!, b = this.film!, t = b.over ? Math.min(1, this.filmT / b.over) : 1, k = t * t * (3 - 2 * t);
+    const mix = (p: Vec3, q: Vec3): Vec3 => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, z: p.z + (q.z - p.z) * k });
+    return { from: mix(a.from, b.from), look: mix(a.look, b.look) };
+  }
   private shotOn = false; private shot: Shot | null = null; private shotTo: Shot | null = null;
   private blend = 0; private blendVel = 0;
 
@@ -124,6 +137,12 @@ export class FollowCamera {
       const e = eyeOf({ yaw: this.yaw + turn * b, pitch: this.pitch + (s.pitch - this.pitch) * b, distance: dist + (s.distance - dist) * b, at });
       this.camera.position.set(e.x, e.y, e.z);
       lx = at.x; ly = at.y; lz = at.z;
+    }
+    if (this.film) {
+      this.filmT += dt;
+      const n = this.filmNow();
+      this.camera.position.set(n.from.x, n.from.y, n.from.z);
+      lx = n.look.x; ly = n.look.y; lz = n.look.z;
     }
     this.camera.lookAt(lx, ly, lz);
   }

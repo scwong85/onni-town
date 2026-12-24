@@ -3753,10 +3753,10 @@ describe('Story mode (framework)', () => {
     const reading = () => page.evaluate(() => Boolean((window as any).__onni.world.state.players[0].scene));
     const talking = () => page.evaluate(() => (window as any).__onni.camera().talking as boolean);
     await expect.poll(reading).toBe(true);
-    for (let i = 0; i < 20 && await reading(); i++) { await page.keyboard.press('KeyE', { delay: 60 }); await page.waitForTimeout(150); }
+    for (let i = 0; i < 40 && await reading(); i++) { await page.keyboard.press(await page.$('#dialogue [data-reply]') ? 'Digit1' : 'KeyQ', { delay: 60 }); await page.waitForTimeout(150); }
     expect(await talking()).toBe(false);
     const at = await page.evaluate(() => (window as any).__onni.folk().find((f: any) => f.id === 'ronja_aatos'));
-    await teleport(page, at.x + 0.9, at.y + 0.95, at.z + 0.9);
+    await teleport(page, at.x - 0.9, at.y + 0.95, at.z - 0.9); // from the yard (between him and his wall the camera goes higher)
     await page.waitForFunction(() => document.querySelector('#prompt')?.textContent?.includes('Aatos'));
     await page.keyboard.press('KeyE', { delay: 60 });
     await expect.poll(talking).toBe(true);
@@ -3765,7 +3765,7 @@ describe('Story mode (framework)', () => {
     for (let i = 0; i < 40 && await reading(); i++) { await page.keyboard.press(await page.$('#dialogue [data-reply]') ? 'Digit1' : 'KeyE', { delay: 60 }); await page.waitForTimeout(150); }
     await expect.poll(talking).toBe(false);
     // The day may end, and somebody thanks the courier for a parcel: the label waits until they are done.
-    await page.evaluate(() => { const s = (window as any).__onni.world.story.run.state; for (const x of ['lehto_gate', 'saari_step', 'timo_jetty', 'halme_van', 'aatos_last', 'halme_lift']) s.seen[x] = 1; });
+    await page.evaluate(() => { const s = (window as any).__onni.world.story.run.state; s.facts.left_home = { n: 1 }; });
     await page.waitForSelector('#story-done', { state: 'visible' });
     await page.evaluate(() => { (window as any).__onni.world.state.players[0].scene = { npcId: 'ronja_aatos', stars: 3, line: 0, lineCount: 1 }; });
     await page.waitForSelector('#dialogue', { state: 'visible' });
@@ -3776,13 +3776,44 @@ describe('Story mode (framework)', () => {
     expect(errors).toEqual([]);
     await page.close();
   });
+  it('a cut scene has bars and captions, hides the rest, can be skipped, and a countdown that runs out goes on with the story', async () => {
+    const { page, errors } = await open(`${BASE}?story=ronja&seed=5`);
+    await page.click('#st-start');
+    await page.waitForSelector('#story-dawn', { state: 'detached' });
+    const story = <T>(f: (run: any) => T) => page.evaluate(`(${f.toString()})(window.__onni.world.story.run)`) as Promise<T>;
+    // Bars, words and a way past it; it reads on by itself.
+    await page.waitForFunction(() => document.querySelector('#story-film.on .said')?.textContent);
+    const first = await page.textContent('#story-film .said');
+    expect(await page.isVisible('#story-goal')).toBe(false);
+    expect(await page.isVisible('#dialogue')).toBe(false);
+    await expect.poll(() => page.evaluate(() => document.querySelector('#story-film .low')!.getBoundingClientRect().height)).toBeGreaterThan(70);
+    await page.waitForFunction((t) => { const x = document.querySelector('#story-film .said')!.textContent; return x && x !== t; }, first, { timeout: 30_000 });
+    // Skipping stops at the question.
+    await page.click('#story-skip');
+    await page.waitForSelector('#dialogue [data-reply]', { state: 'visible' });
+    expect(await page.isVisible('#story-skip')).toBe(false);
+    await page.keyboard.press('Digit1', { delay: 60 });
+    for (let i = 0; i < 20 && await story((x) => Boolean(x.talk)); i++) { await page.keyboard.press('KeyQ', { delay: 60 }); await page.waitForTimeout(150); }
+    await page.waitForSelector('#story-film.on', { state: 'detached' });
+    await page.waitForSelector('#story-goal', { state: 'visible' });
+    // A countdown: in view, and what it leads to comes by itself.
+    await page.evaluate(() => { (window as any).__onni.world.story.run.timer = { left: 200, total: 1800, id: 'pills_late', text: 'Quick' }; });
+    await page.waitForSelector('#story-timer.soon', { state: 'visible' });
+    expect(await page.textContent('#story-timer')).toContain('Quick');
+    await page.waitForSelector('#story-film.on', { timeout: 20_000 });
+    expect(await page.isVisible('#story-timer')).toBe(false);
+    for (let i = 0; i < 20 && await story((x) => Boolean(x.talk)); i++) { await page.keyboard.press('KeyQ', { delay: 60 }); await page.waitForTimeout(150); }
+    expect(await story((x) => Boolean(x.state.facts.hospital))).toBe(true);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
   it('?story=ronja plays from the first morning to the end card of part 1', async () => {
     const { page, errors } = await open(`${BASE}?story=ronja&seed=5`);
     const story = <T>(f: (run: any) => T) => page.evaluate(`(${f.toString()})(window.__onni.world.story.run)`) as Promise<T>;
     /** Read to the end of the conversation: the first reply, unless one of `say` is on offer. */
     const read = async (say: readonly string[] = []) => {
       await page.waitForFunction(() => Boolean((window as any).__onni.world.story?.run.talk), undefined, { timeout: 20_000 });
-      for (let i = 0; i < 90; i++) {
+      for (let i = 0; i < 200; i++) {
         if (!await story((r) => Boolean(r.talk))) return;
         const replies = await page.$$eval('#dialogue [data-reply]', (els) => els.map((e) => e.textContent ?? ''));
         const k = Math.max(0, replies.findIndex((t) => say.some((x) => t.includes(x))));
@@ -3828,18 +3859,23 @@ describe('Story mode (framework)', () => {
     };
     // Day 1: only the people the day places are there; the animal is the courier's choice.
     await morning();
-    expect(await page.evaluate(() => (window as any).__onni.folk().length)).toBe(5);
-    await meet('ronja_aatos', 'Aatos');
-    await meet('ronja_lehto', 'Lehto', ['think about it']);
-    await meet('ronja_saari', 'Saari', ['settled']);
-    await meet('ronja_timo', 'Timo', ['Inspector care']);
-    expect(await story((r) => r.state.animal)).toBe('seal');
-    await meet('ronja_halme', 'Halme');
+    expect(await page.evaluate(() => (window as any).__onni.folk().length)).toBe(4);
     await meet('ronja_aatos', 'Aatos'); // the first letter is decided before anything else is said
     expect(await story((r) => r.state.letters.notice.at)).toBe('delivered');
-    await meet('ronja_aatos', 'Aatos');
     await meet('ronja_halme', 'Halme');
-    await evening();
+    await page.waitForSelector('#story-timer', { state: 'visible' });
+    await spot('point_catch');
+    await spot('pills_safe');
+    expect(await story((r) => Boolean(r.state.facts.saved))).toBe(true);
+    await meet('ronja_aatos', 'Aatos');
+    await meet('ronja_saari', 'Saari');
+    expect(await story((r) => r.state.animal)).toBe('cat');
+    await meet('ronja_timo', 'Timo', ['Tell her']);
+    expect(await story((r) => r.state.animal)).toBe('seal');
+    await meet('ronja_halme', 'Halme', ['Drive']); // and the day is over
+    await page.waitForSelector('#story-evening', { timeout: 15_000 });
+    await snap(page, '118-story-evening-1');
+    await page.click('#st-next');
     // Day 2: a point to spend, then the round.
     await page.click('#st-skills');
     await page.click('[data-skill="double_jump"]');
