@@ -27,7 +27,7 @@ import { createPlayer, KEEP, LEAPFROG, MOVEMENT, ROLL, SKIP, updatePlayer, type 
 import { mulberry32 } from './rng';
 import { hashSeed, stampDefs } from './stamps';
 import { inFreePool, landPick, resolvePick } from './free';
-import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryDayScale, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, type Perks } from './stamps';
+import { convertible, drawStamps, getStampDef, keepsakeDefs, styleOf, subclassBadge, LEGENDARY_CHANCE, legendaryDayScale, legendaryPool, MAX_RANK, nextLocked, usable, perksFor, personalOffers, roundPerks, roundPool, sharedOffer, withEffects, type Perks, type StampEffect } from './stamps';
 import type { Vec3 } from './types';
 import type { ViewState } from './view';
 import { CHALLENGE_DISTANCE, CHALLENGE_HEIGHT, getHappening, getSnack, letterSpots, POCKETS, SHIFT, type HappeningId, type PlannedHappening } from './surprises';
@@ -3110,9 +3110,10 @@ function roofNear(world: World, pos: Vec3, r: () => number): Vec3 {
 
 /** A courier's perks: in a round their signature, skills and book (M17); otherwise rank, Stamps and the team's. */
 export function perksOf(
-  shared: readonly string[], p: { courier?: string; stamps: readonly string[]; skills?: readonly string[]; rank: number; gear?: readonly string[]; free?: unknown },
+  shared: readonly string[], p: { courier?: string; stamps: readonly string[]; skills?: readonly string[]; rank: number; gear?: readonly string[]; free?: unknown; talents?: readonly StampEffect[] },
 ): Perks {
   // Free play: hired kits bring their verbs but not their costs.
+  if (p.talents?.length) return withEffects(roundPerks(p.courier ?? '', p.stamps, p.skills ?? [], p.gear ?? []), p.talents);
   return p.courier ? roundPerks(p.courier, p.stamps, p.skills ?? [], p.gear ?? []) : perksFor([...p.stamps, ...shared], p.rank, p.gear ?? [], Boolean(p.free));
 }
 
@@ -3327,6 +3328,8 @@ export interface CourierInfo {
   questsDone?: readonly string[];
   /** M17 rounds: the courier played, their Stamp book so far and the skills bought. */
   courier?: string; stamps?: readonly string[]; skills?: readonly string[];
+  /** Story mode: what the skills learned there change. */
+  talents?: readonly StampEffect[];
   /** M17b: Snacks in the pockets at dawn. */
   snacks?: readonly string[];
   /** F2 free play: the persistent collection (`stamps` then holds the hired couriers' kit and the equipped Stamps). */
@@ -3337,6 +3340,7 @@ function applyRound(p: PlayerState, info: CourierInfo): void {
   if (info.courier !== undefined) p.courier = info.courier;
   if (info.stamps) p.stamps = [...info.stamps];
   if (info.skills) p.skills = [...info.skills];
+  if (info.talents) p.talents = [...info.talents];
   if (info.snacks) p.snacks = info.snacks.filter((x) => getSnack(x)).slice(0, POCKETS);
   if (info.free !== undefined) p.free = info.free ? { couriers: [...info.free.couriers], owned: [...info.free.owned], equipped: [...info.free.equipped], slots: info.free.slots } : undefined;
 }

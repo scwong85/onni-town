@@ -4,7 +4,7 @@ import { TICK_RATE } from './constants';
 import { CAPSULE_CENTER_Y } from './physics';
 import type { PlayerState } from './players';
 import {
-  advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, openScene, SHAPES, sceneAt, sceneWith,
+  advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, learnSkill, mailOver, openScene, taskOver, SHAPES, sceneAt, sceneWith,
   type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
 import { actorPose, arrived, cueStage, isProp, newStage, readTime, type ActorPose, type Stage } from './stage';
@@ -20,6 +20,8 @@ export interface StoryPlay extends StoryHook {
   env(world: World): StoryEnv;
   /** May the courier call it a day now? */
   canCallIt(world: World): boolean;
+  /** Learn the next rank of a skill, in the middle of the day. */
+  learn(world: World, id: string): void;
   /** Once the day is over: the next morning, or the ending. */
   morning(): StoryState;
 }
@@ -27,9 +29,10 @@ export interface StoryPlay extends StoryHook {
 /** Story mode for one day: put it on the world (`world.story`) before the first tick. */
 export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const run = newRun(state);
-  let known = run.state.skills.length;
+  let known = JSON.stringify(run.state.skills), mailed = 0;
   /** The line up now, and since when: a film reads on by itself. */
   let beat = '', beatAt = 0, clock = 0;
+  const tree = skillTree(content.courier);
   const clocked = SHAPES[dayOf(content, state).shape].clock;
   const env = (w: World): StoryEnv => ({
     weather: w.state.plan.weather, fraction: clocked ? dayFraction(w.state.tick, w.state.day.dayLength) : 0,
@@ -99,10 +102,10 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       else if (l.at !== 'bag' && parcel && !parcel.delivered) { parcel.delivered = true; parcel.bag = false; parcel.petOf = -1; }
     }
     // Learned in the middle of the day: the courier can do it from this moment.
-    if (run.state.skills.length !== known) {
-      known = run.state.skills.length;
-      const kit = skillKit(skillTree(content.courier), run.state);
-      p.stamps = kit.stamps; p.skills = kit.skills;
+    const has = JSON.stringify(run.state.skills);
+    if (has !== known) {
+      known = has;
+      p.talents = skillKit(tree, run.state).talents;
       refreshPerks(w.state, p);
     }
     if (run.late && w.state.plan.story && !w.state.plan.story.late) w.state.plan.story = { ...w.state.plan.story, late: true };
@@ -120,11 +123,15 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   };
   const taskNow = (w: World): void => {
     const r = w.state.task?.result;
-    if (r && r !== 'open') run.state.tasks[run.state.day] = r;
+    if (r && r !== 'open') taskOver(run, r);
+    const n = w.state.parcels.filter((q, i) => q.delivered && !w.state.plan.parcels[i]?.letter && !w.state.plan.parcels[i]?.task).length;
+    mailOver(run, n - mailed);
+    mailed = Math.max(mailed, n);
   };
   return {
     content, run, env,
     canCallIt: (w) => canCallIt(content, run, env(w)),
+    learn(w, id) { run.state = learnSkill(tree, run.state, id); sync(w, w.state.players[0]!); },
     morning: () => nextMorning(content, run),
     step(w, p, did) {
       if (p.id !== 0) return false;
@@ -190,7 +197,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
         run.dayOver = true;
       }
       // A climb, storm or hand-over left undone is one that did not come off.
-      if (w.state.task?.result === 'open') run.state.tasks[run.state.day] = 'failed';
+      if (w.state.task?.result === 'open') taskOver(run, 'failed');
       if (p.scene && !p.scene.story) return 'wait';
       const done = closing(content, run, env(w));
       sync(w, p);

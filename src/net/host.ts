@@ -296,6 +296,6 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
 const courierInfo = (p: Profile | undefined): CourierInfo =>
   p ? {
     rank: p.rank, look: p.look ?? {}, unlocked: stampUnlocksOf(p.unlocks ?? []), gear: p.gear ?? [], questsDone: p.questsDone ?? [],
-    ...(p.round ? { courier: p.round.courier, stamps: p.round.stamps, skills: p.round.skills, snacks: p.round.snacks ?? [] }
+    ...(p.round ? { courier: p.round.courier, stamps: p.round.stamps, skills: p.round.skills, snacks: p.round.snacks ?? [], ...(p.round.talents ? { talents: p.round.talents } : {}) }
       : p.free ? { courier: '', stamps: simStamps(p.free), ...(p.free.snacks ? { snacks: p.free.snacks } : {}), free: { couriers: p.free.couriers, owned: p.free.stamps, equipped: p.free.equipped, slots: p.free.slots } } : { courier: '' }),
   } : {};

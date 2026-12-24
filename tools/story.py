@@ -191,8 +191,8 @@ class Story:
             return {"k": "fact", "id": self.need(at, "fact", m[1])}
         if m := re.fullmatch(rf"seen\s+({ID})", t):
             return {"k": "seen", "id": self.need(at, "scene", m[1])}
-        if m := re.fullmatch(rf"skill\s+({ID})", t):
-            return {"k": "skill", "id": self.skill(at, m[1])}
+        if m := re.fullmatch(rf"skill\s+({ID})(?:\s+([1-3]))?", t):
+            return {"k": "skill", "id": self.skill(at, m[1]), **({"min": int(m[2])} if m[2] and m[2] != "1" else {})}
         if m := re.fullmatch(rf"animal\s+({ID})", t):
             return {"k": "animal", "id": self.one_of(at, "kind of animal", m[1], self.known["animals"])}
         if m := re.fullmatch(rf"(trust|side|clock)\s+({ID})\s+(?:(at least|at most|over|under)\s+)?([+-]?\d+)", t):
@@ -236,6 +236,8 @@ class Story:
             return {"k": "big", **self.big(m[1], m[2])}
         if m := re.fullmatch(r"point(?:\s+(\d))?", t):
             return {"k": "point", "by": int(m[1] or 1)}
+        if m := re.fullmatch(r"xp\s+(\d+)\s+(.+)", t):
+            return {"k": "xp", "by": int(m[1]), "why": m[2]}
         if m := re.fullmatch(rf"(teach|learn)\s+({ID})", t):
             return {"k": m[1], "id": self.skill(at, m[2])}
         if t == "evening":
@@ -393,9 +395,9 @@ class Story:
                     nodes[cur]["steps"].append({**given, "cue": self.cue(at, t[1:].strip())})
                 elif t.startswith(">"):
                     nodes[cur]["steps"].append({**given, "who": "", "text": said(at, t[1:].strip(), MAX_LINE, "line")})
-                elif m := re.fullmatch(rf"({ID}):\s*(.+)", t):
+                elif m := re.fullmatch(rf"({ID})(?:\s+(\(hides\)))?:\s*(.+)", t):
                     who = "you" if m[1] == "you" else self.person(at, m[1])
-                    nodes[cur]["steps"].append({**given, "who": who, "text": said(at, m[2], MAX_LINE, "line")})
+                    nodes[cur]["steps"].append({**given, "who": who, "text": said(at, m[3], MAX_LINE, "line"), **({"hides": True} if m[2] else {})})
                 else:
                     raise Mistake(at, f"I can't read `{t[:40]}`: a line starts with a name and a colon, or with > * ! @ = or ->")
                 i += 1

@@ -1,7 +1,7 @@
 import { mulberry32 } from './rng';
 import {
   advance, animalsOf, askedLetter, askLetter, bodyOf, canCallIt, hereOn, choose, closing, dayOf, holds, learnSkill, letterById, letterChoices, letterDue, newRun, newStory,
-  nextMorning, openScene, sceneAt, sceneWith, SHAPES, skillBlock, skillTree,
+  nextMorning, openScene, sceneAt, sceneWith, SHAPES, skillBlock, skillTree, taskOver,
   type Body, type Cond, type Effect, type LetterChoice, type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
 
@@ -52,7 +52,7 @@ export function replyRange(c: StoryContent, conds: readonly (Cond | undefined)[]
     const none: Set1 = () => {};
     if (a.k === 'fact') vars.set(key, [none, (s) => { s.facts[id] = { from: '', n: 1 }; }]);
     else if (a.k === 'seen') vars.set(key, [none, (s) => { s.seen[id] = 1; }]);
-    else if (a.k === 'skill') vars.set(key, [none, (s) => { s.skills.push(id); }]);
+    else if (a.k === 'skill') vars.set(key, [none, ...[1, 2, 3].map((n): Set1 => (s) => { s.skills[id] = n; })]);
     else if (a.k === 'animal') vars.set('animal:', [none, ...animalsOf(c).map((x): Set1 => (s) => { s.animal = x; })]); // one at a time
     else if (a.k === 'trust') vars.set(key, [-3, -2, -1, 0, 1, 2, 3].map((n) => (s) => { s.trust[id] = n; }));
     else if (a.k === 'side') vars.set(key, [-3, -2, -1, 0, 1, 2, 3].map((n) => (s) => { s.sides[id] = n; }));
@@ -134,6 +134,7 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
   /** One of these, mostly one not met before. */
   const fresh = <T>(xs: readonly T[], met: (x: T) => boolean): T => { const news = xs.filter((x) => !met(x)); return pick(news.length && rng() < 0.7 ? news : xs); };
   const tree = skillTree(c.courier);
+  const liking = rng() < 0.7 ? pick(['', ...new Set(tree.map((x) => x.branch))]) : '';
   const problems: string[] = [], days: string[] = [];
   let s = newStory(c, seed);
 
@@ -169,8 +170,11 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
     const day = dayOf(c, s), shape = SHAPES[day.shape], people = hereOn(c, day);
     days.push(day.id);
     seen.days.add(day.id);
-    const open = tree.filter((x) => skillBlock(tree, s, x.id) === null);
-    if (open.length && rng() < 0.7) s = learnSkill(tree, s, pick(open).id);
+    // Half of them keep to one branch, so that somebody gets to the top of each.
+    for (let open; (open = tree.filter((x) => skillBlock(tree, s, x.id) === null)).length && rng() < 0.9;) {
+      const mine = open.filter((x) => x.branch === liking);
+      s = learnSkill(tree, s, pick(mine.length ? mine : open).id);
+    }
     const run = newRun(s);
     const env: StoryEnv = { weather: day.weather ?? 'clear', fraction: 0 };
     const start = (id: string) => { seen.scenes.add(id); openScene(c, run, env, id); talk(run, env); };
@@ -189,13 +193,13 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
         else if (x) todo.push({ id: x.id, go: () => start(x.id) });
       }
       for (const x of c.scenes) if (x.at === 'spot' && sceneAt(c, run, env, 'spot', (q) => q === x)) todo.push({ id: x.id, go: () => start(x.id) });
-      if (task) todo.push({ id: '', go: () => { task = false; run.state.tasks[day.id] = rng() < 0.6 ? 'passed' : 'failed'; } });
+      if (task) todo.push({ id: '', go: () => { task = false; taskOver(run, rng() < 0.6 ? 'passed' : 'failed'); } });
       if (canCallIt(c, run, env) && (!todo.length || rng() < 0.25)) { run.dayOver = true; break; }
       if (shape.clock) { env.fraction += 0.05 + rng() * 0.1; if (env.fraction >= 1) { run.dayOver = true; break; } }
       if (todo.length) fresh(todo, (x) => seen.scenes.has(x.id)).go();
       else if (!shape.clock) throw new Error(`${c.id}: nothing to do on ${day.id}, and no way to end it (seed ${seed})`);
     }
-    if (task) run.state.tasks[day.id] = 'failed';
+    if (task) taskOver(run, 'failed');
     for (let k = 0; !closing(c, run, env); k++) {
       if (k > BUSY) throw new Error(`${c.id}: the evening of ${day.id} never ends (seed ${seed})`);
       if (run.talk?.body.startsWith('scene:')) seen.scenes.add(run.talk.body.slice(6));

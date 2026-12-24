@@ -4,7 +4,7 @@ import { TICK_RATE } from '../src/sim/constants';
 import { Button } from '../src/sim/input';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
 import {
-  askedLetter, canForget, forgetSkill, learnSkill, letterChoices, newStory, nextMorning, planStoryDay, skillBlock, skillKit, skillTree, storyDayLength,
+  askedLetter, askLetter, canForget, choose, forgetSkill, learnSkill, letterChoices, levelOf, newRun, newStory, openScene, pointsLeft, nextMorning, planStoryDay, skillBlock, skillKit, skillTree, storyDayLength,
   type ShapeId, type StoryContent, type StoryState,
 } from '../src/sim/story';
 import { playStory, type StoryPlay } from '../src/sim/storyworld';
@@ -203,35 +203,68 @@ describe('kinds of day', () => {
 
 describe('skills', () => {
   const tree = skillTree('ronja');
-  const rich = (): StoryState => ({ ...newStory(demo, 1), points: 20 });
+  const rich = (): StoryState => ({ ...newStory(demo, 1), points: 40 });
   const learn = (s: StoryState, ...ids: string[]) => ids.reduce((x, id) => learnSkill(tree, x, id), s);
-  it('cost points, rest on others, and some must be taught', () => {
-    expect(skillBlock(tree, newStory(demo, 1), 'double_jump')).toBe('points');
-    expect(skillBlock(tree, rich(), 'dash')).toBe('needs');
+  it('cost points, come in ranks, rest on others, and some must be taught', () => {
+    expect(skillBlock(tree, newStory(demo, 1), 'legs')).toBe('points');
+    expect(skillBlock(tree, rich(), 'double_jump')).toBe('needs');
     expect(skillBlock(tree, rich(), 'hook')).toBe('taught');
     expect(skillBlock(tree, { ...rich(), taught: ['hook'] }, 'hook')).toBeNull();
-    expect(learn(rich(), 'dash').skills).toEqual([]);
-    expect(learn(rich(), 'double_jump', 'dash').skills).toEqual(['double_jump', 'dash']);
+    expect(learn(rich(), 'dash').skills).toEqual({});
+    const s = learn(rich(), 'legs', 'double_jump', 'dash', 'dash', 'dash', 'dash');
+    expect(s.skills).toEqual({ legs: 1, double_jump: 1, dash: 3 });
+    expect(skillBlock(tree, s, 'dash')).toBe('full');
+    expect(pointsLeft(tree, s)).toBe(35);
+    expect(skillBlock(tree, s, 'rooftops')).toBe('needs'); // a second rank further down
+    expect(pointsLeft(tree, learn(s, 'double_jump', 'rooftops'))).toBe(32); // the top costs two
   });
-  it('the tops of the two branches close each other, and points can be moved on a quiet day only', () => {
-    const s = learn(rich(), 'quick_sort', 'hand_off', 'momentum', 'express', 'big_bag', 'folding', 'long_post');
+  it('a level is worth a point, and each takes a little more than the last', () => {
+    expect([0, 99, 100, 214, 215].map(levelOf)).toEqual([1, 1, 2, 2, 3]);
+    expect(pointsLeft(tree, { ...newStory(demo, 1), xp: 215 })).toBe(2);
+  });
+  it('the two tops of a branch close each other, and ranks are taken back on a quiet day only', () => {
+    const s = learn(rich(), 'big_bag', 'big_bag', 'hands', 'folding', 'long_post', 'quick_sort', 'express');
     expect(skillBlock(tree, s, 'route')).toBe('closed');
     expect(canForget(tree, s, 'express', 'round')).toBe(false);
-    expect(canForget(tree, s, 'hand_off', 'quiet')).toBe(false); // express rests on it
-    const back = forgetSkill(tree, s, 'express', 'quiet');
-    expect(skillBlock(tree, back, 'route')).toBeNull();
+    expect(canForget(tree, s, 'quick_sort', 'quiet')).toBe(false); // express rests on it
+    expect(canForget(tree, s, 'big_bag', 'quiet')).toBe(true); // the second rank carries nothing
+    expect(canForget(tree, forgetSkill(tree, s, 'big_bag', 'quiet'), 'big_bag', 'quiet')).toBe(false);
+    expect(skillBlock(tree, learn(forgetSkill(tree, s, 'express', 'quiet')), 'route')).toBeNull();
   });
-  it('switch on what the game already has', async () => {
+  it('each rank does what it says', async () => {
     const plain = (await start(demo, rich())).w.state.players[0]!.perks;
     const perks = async (...ids: string[]) => (await start(demo, learn({ ...rich(), taught: ['hook'] }, ...ids))).w.state.players[0]!.perks;
-    expect(plain).toMatchObject({ canAirJump: 0, satchel: 2 });
-    expect((await perks('double_jump')).canAirJump).toBeGreaterThanOrEqual(1);
-    expect((await perks('double_jump', 'dash')).canDash).toBeTruthy();
-    expect((await perks('hook')).canHook).toBeTruthy();
-    expect((await perks('big_bag')).satchel).toBe(plain.satchel + 1);
-    expect((await perks('quick_sort')).quickSort).toBeGreaterThan(0);
-    expect((await perks('quick_sort', 'hand_off', 'momentum', 'express')).express).toBeTruthy();
-    expect((await perks('big_bag', 'folding', 'long_post', 'route')).route).toBeTruthy();
+    expect(plain).toMatchObject({ canAirJump: 0, satchel: 2, walk: 1 });
+    expect((await perks('legs')).walk).toBeCloseTo(1.1);
+    expect((await perks('legs', 'legs', 'legs')).walk).toBeCloseTo(1.33, 2);
+    expect(await perks('legs', 'double_jump', 'double_jump', 'dash', 'dash', 'dash')).toMatchObject({ canAirJump: 1, airJumps: 2, canDash: 1, dashes: 2, swoop: 1 });
+    expect(await perks('hook', 'hook')).toMatchObject({ canHook: 1, hookReach: 1.35 });
+    expect((await perks('big_bag', 'big_bag')).satchel).toBe(plain.satchel + 2);
+    expect(await perks('big_bag', 'big_bag', 'folding', 'quick_sort', 'route')).toMatchObject({ route: 4, sortingOffice: 1, envelope: 1 });
+    expect((await perks('hands', 'long_post', 'big_bag', 'folding', 'quick_sort', 'express')).express).toBe(1);
+  });
+  it('one learned in the middle of a day works from that moment, and is still there the next morning', async () => {
+    const { w, play } = await start(demo, rich());
+    read(w, play);
+    play.learn(w, 'legs');
+    expect(w.state.players[0]!.perks.walk).toBeCloseTo(1.1);
+    play.learn(w, 'dash'); // not without the jump
+    expect(play.morning().skills).toEqual({ legs: 1 });
+  });
+  it('what they change about the story: longer countdowns, warmer hearts, a letter read against the light', () => {
+    const c = JSON.parse(JSON.stringify(demo)) as StoryContent, env = { weather: 'clear', fraction: 0 };
+    c.scenes[0]!.body = [{ steps: [{ do: { k: 'timer', s: 10, id: c.scenes[0]!.id, text: '' } }, { do: { k: 'trust', id: 'aino_baker', by: 1 } }, { who: 'aino_baker', text: 'Nothing.', hides: true }], next: -1 }];
+    const run = newRun(learn(rich(), 'ear', 'heart', 'eyes', 'eyes', 'talk', 'talk', 'nerve', 'fool'));
+    openScene(c, run, env, c.scenes[0]!.id);
+    expect(run.timer!.total).toBe(12 * TICK_RATE);
+    expect(run.state.trust.aino_baker).toBe(2);
+    expect(run.gained.map((g) => g.why)).toContain('Seeing through people');
+    const l = c.letters[0]!;
+    run.talk = null; run.queue = []; run.state.letters[l.id] = { at: 'bag' };
+    askLetter(run, l.id);
+    choose(c, run, env, letterChoices(run.state, l.id).indexOf('open'));
+    expect(run.state.letters[l.id]).toEqual({ at: 'bag', peeked: true });
+    expect(letterChoices(run.state, l.id)).not.toContain('open');
   });
 });
 

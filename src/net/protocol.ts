@@ -1,3 +1,4 @@
+import type { StampEffect } from '../sim/stamps';
 import type { TaskState } from '../sim/tasks';
 import { PET_KINDS } from '../sim/content';
 import type { ViewWild } from '../sim/view';
@@ -30,7 +31,7 @@ export interface Profile {
   /** Quests finished on earlier days (M14): which story step a townsperson offers. */
   questsDone?: string[];
   /** A round (M17, solo only; never sent by guests): the courier played, the Stamp book and skills bought. */
-  round?: { courier: string; stamps: string[]; skills: string[]; snacks?: string[] };
+  round?: { courier: string; stamps: string[]; skills: string[]; snacks?: string[]; talents?: StampEffect[] };
   /** F2 free play: the couriers hired, every Stamp owned, the ones equipped and the slots (the host checks the ids). */
   free?: { couriers: string[]; stamps: string[]; equipped: string[]; slots: number; /** M27: Snacks cooked at home (host and solo). */ snacks?: string[] };
 }

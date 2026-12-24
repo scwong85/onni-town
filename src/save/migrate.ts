@@ -176,6 +176,13 @@ export function migrate(raw: unknown): PlayerSave {
   if (r.version === 26) r = { ...r, version: 27, postmarks: [] };
   // v27 -> v28: story mode, with no story begun.
   if (r.version === 27) r = { ...r, version: 28, story: {} };
+  // v28 -> v29: story skills have ranks and come from experience. A skill known is its first rank; the days played count.
+  if (r.version === 28) {
+    const was = (typeof r.story === 'object' && r.story && !Array.isArray(r.story) ? r.story : {}) as Record<string, Raw | null>;
+    const slot = (x: Raw | null) => (x && typeof x === 'object' && !Array.isArray(x)
+      ? { ...x, xp: Math.max(0, num(x.n, 1) - 1) * 150, ...(Array.isArray(x.skills) ? { skills: Object.fromEntries(strs(x.skills).map((id) => [id, 1])) } : {}) } : x);
+    r = { ...r, version: 29, story: Object.fromEntries(Object.entries(was).map(([k, x]) => [k, slot(x)])) };
+  }
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -221,7 +228,7 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 28,
+    version: 29,
     story: readSlots(r.story),
     postmarks: strs(r.postmarks).filter((id) => Boolean(taskDef(id)?.challenge)),
     animals: bookOf(r.animals, ownedPets),

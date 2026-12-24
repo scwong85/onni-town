@@ -10,6 +10,8 @@ export interface LetterState {
   held?: boolean;
   /** The seal is broken. */
   opened?: boolean;
+  /** Read against the light: the seal is whole. */
+  peeked?: boolean;
 }
 
 /** A story as it stands at a dawn: plain data, saved as it is. */
@@ -34,10 +36,12 @@ export interface StoryState {
   choices: Record<string, string>;
   /** How each day's climb, storm or hand-over went. */
   tasks: Record<string, 'passed' | 'failed'>;
-  /** Skill points earned in all; skills someone has taught; skills learned. */
+  /** Experience (a level is worth a skill point: `storyskills.ts`), and points the story itself gave. */
+  xp: number;
   points: number;
+  /** Skills someone has taught, and the ranks learned. */
   taught: string[];
-  skills: string[];
+  skills: Record<string, number>;
   /** The animal that comes along, if any. */
   animal?: string;
   /** The ending reached, once there is one. */
@@ -66,11 +70,12 @@ export function readSlot(x: unknown): StoryState | null {
     trust: only(x.trust, mark), sides: only(x.sides, mark),
     clocks: only(x.clocks, (v) => (whole(v) && v > 0 ? v : undefined)),
     letters: only(x.letters, (v) => (isObj(v) && (v.at === 'bag' || v.at === 'delivered' || v.at === 'returned')
-      ? { at: v.at, ...(v.held === true ? { held: true } : {}), ...(v.opened === true ? { opened: true } : {}) } : undefined)),
+      ? { at: v.at, ...(v.held === true ? { held: true } : {}), ...(v.opened === true ? { opened: true } : {}), ...(v.peeked === true ? { peeked: true } : {}) } : undefined)),
     seen: only(x.seen, (v) => (whole(v) && v > 0 ? v : undefined)),
     choices: only(x.choices, (v) => (typeof v === 'string' ? v : undefined)),
     tasks: only(x.tasks, (v) => (v === 'passed' || v === 'failed' ? v : undefined)),
-    points: whole(x.points) ? Math.max(0, x.points) : 0, taught: strings(x.taught), skills: strings(x.skills),
+    xp: whole(x.xp) ? Math.max(0, x.xp) : 0, points: whole(x.points) ? Math.max(0, x.points) : 0, taught: strings(x.taught),
+    skills: only(x.skills, (v) => (whole(v) && v > 0 ? v : undefined)),
     ...(typeof x.animal === 'string' && x.animal ? { animal: x.animal } : {}),
     ...(typeof x.ended === 'string' ? { ended: x.ended } : {}),
   };

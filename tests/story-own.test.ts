@@ -141,7 +141,7 @@ describe('what a story brings with it', () => {
     expect(w.state.players[0]!.perks.canHook).toBe(0);
     expect(goalNow(c, play.run.state)).toBe('First.');
     goTo(w, 'own_guest'); read(w, play);
-    expect(play.run.state).toMatchObject({ skills: ['hook'], taught: ['hook'], points: 1 });
+    expect(play.run.state).toMatchObject({ skills: { hook: 1 }, taught: ['hook'], points: 1 });
     expect(w.state.players[0]!.perks.canHook).toBeGreaterThan(0);
     expect(w.state.plan.story?.late).toBe(true);
     expect(goalNow(c, play.run.state)).toBe('Second.');
@@ -175,7 +175,7 @@ describe('what a story brings with it', () => {
 
   it('a slot at the end of a part goes on once there are later days, also when that ending is gone', () => {
     const more: StoryContent = JSON.parse(JSON.stringify(c)) as StoryContent;
-    const s: StoryState = { ...newStory(c, 1), day: 'town', n: 2, past: ['away', 'town'], ended: 'one', points: 1, taught: ['hook'], skills: ['hook'] };
+    const s: StoryState = { ...newStory(c, 1), day: 'town', n: 2, past: ['away', 'town'], ended: 'one', points: 1, taught: ['hook'], skills: { hook: 1 } };
     expect(fitSlot(c, s)).toEqual(s); // nothing after it yet: it stays at its ending
     more.days.push({ id: 'later', shape: 'quiet', title: 'Later', src: 'x:1' });
     const on = { ...s, day: 'later', n: 3 };

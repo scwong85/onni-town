@@ -4,7 +4,7 @@ import { CAPSULE_CENTER_Y, type PlayerBody } from './physics';
 import type { Look } from './content';
 import type { MoveId } from './lines';
 import type { Vec3 } from './types';
-import { BASE_PERKS, MAX_RANK, perksFor, type Perks } from './stamps';
+import { BASE_PERKS, MAX_RANK, perksFor, type Perks, type StampEffect } from './stamps';
 import type { QuestProgress } from './quests';
 
 /** Single place for movement tuning; Stamps (M5) will modify these. */
@@ -305,6 +305,8 @@ export interface PlayerState {
   /** M17 rounds: the courier being played ('' outside a round), movement skills bought this round. */
   courier: string;
   skills: string[];
+  /** Story mode: what the skills learned there change. */
+  talents?: StampEffect[];
   /** Chain (M12, per courier since M17): tick after which it breaks (-1: no chain), links so far, its length in seconds. */
   chainEnds: number;
   chainLinks: number;

@@ -1,4 +1,3 @@
-import skillData from '../data/storyskills.json';
 import { TICK_RATE } from './constants';
 import type { Cue } from './stage';
 import { taskDefs, type TaskKind } from './tasks';
@@ -9,7 +8,9 @@ import { districtAt, districtStart, level as baseLevel } from './level';
 import { haunts, routineDefs, type Haunt } from './routines';
 import { hashSeed, MAX_RANK } from './stamps';
 import type { LetterPlace, LetterState, StoryState } from './storyslot';
+import { learnSkill, moreTime, rankOf, skillBlock, skillTree, XP } from './storyskills';
 
+export * from './storyskills';
 export type { LetterPlace, LetterState, StoryState };
 
 /**
@@ -21,7 +22,7 @@ export type { LetterPlace, LetterState, StoryState };
 // ---- Content (compiled from story/<id>/*.txt) ------------------------------------------------------
 
 export type Cond =
-  | { k: 'fact'; id: string } | { k: 'seen'; id: string } | { k: 'skill'; id: string } | { k: 'animal'; id: string }
+  | { k: 'fact'; id: string } | { k: 'seen'; id: string } | { k: 'skill'; id: string; min?: number } | { k: 'animal'; id: string }
   | { k: 'trust' | 'side' | 'clock'; id: string; min?: number; max?: number }
   | { k: 'letter'; id: string; is: 'bag' | 'held' | 'opened' | 'delivered' | 'returned' }
   | { k: 'chose'; id: string; is: string }
@@ -36,7 +37,7 @@ export type Effect =
   | { k: 'letter' | 'decide' | 'post'; id: string }
   | { k: 'big'; id: string; is: string }
   /** `learn`: shown and known at once, with the point it costs (`teach`: it can be bought from tomorrow). */
-  | { k: 'point'; by: number } | { k: 'teach' | 'learn'; id: string }
+  | { k: 'point'; by: number } | { k: 'xp'; by: number; why: string } | { k: 'teach' | 'learn'; id: string }
   /** This animal comes along from now on, in the place of any other ('': none does). */
   | { k: 'animal'; id: string }
   /** The light turns to evening for the rest of a day without a clock. */
@@ -46,7 +47,8 @@ export type Effect =
   | { k: 'endDay' } | { k: 'endStory' };
 
 /** `beat`: nothing said, the picture has the floor for so long; or a title. */
-export interface Line { who: string; text: string; beat?: { s?: number; who?: string; title?: true } }
+/** `hides`: they aren't telling everything, and a courier with a good ear notices. */
+export interface Line { who: string; text: string; hides?: boolean; beat?: { s?: number; who?: string; title?: true } }
 /** One step of a conversation: something said, something that changes, or a jump. */
 export type Step = { if?: Cond } & (Line | { do: Effect } | { go: number } | { cue: Cue });
 export interface Reply { text: string; if?: Cond; to: number; big?: { id: string; is: string } }
@@ -181,6 +183,8 @@ export interface StoryRun {
   cues: Cue[];
   /** The scene that follows this conversation. */
   next?: string;
+  /** Experience gained today, and what for. */
+  gained: { n: number; why: string }[];
   /** Ticks left to do something in, and the scene that plays when they run out. */
   timer?: { left: number; total: number; id: string; text: string };
 }
@@ -189,9 +193,9 @@ const CALM: StoryEnv = { weather: 'clear', fraction: 0 };
 
 export const newStory = (c: StoryContent, seed: number): StoryState => ({
   story: c.id, seed, n: 1, day: c.days[0]!.id, past: [], facts: {}, trust: {}, sides: {}, clocks: {}, letters: {}, seen: {}, choices: {}, tasks: {},
-  points: 0, taught: [], skills: [], ...(c.animal ? { animal: c.animal } : {}),
+  xp: 0, points: 0, taught: [], skills: {}, ...(c.animal ? { animal: c.animal } : {}),
 });
-export const newRun = (state: StoryState): StoryRun => ({ state: structuredCloneOf(state), talk: null, queue: [], asked: [], cues: [], dawned: false, dayOver: false, storyOver: false });
+export const newRun = (state: StoryState): StoryRun => ({ state: structuredCloneOf(state), talk: null, queue: [], asked: [], cues: [], gained: [], dawned: false, dayOver: false, storyOver: false });
 const structuredCloneOf = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
 /** Every animal a story can bring along. */
@@ -213,12 +217,12 @@ export function fitSlot(c: StoryContent, s: StoryState): StoryState | null {
   const out: StoryState = {
     ...structuredCloneOf(s), facts: keep(s.facts, (id) => id in c.facts), sides: keep(s.sides, (id) => id in c.sides), clocks: keep(s.clocks, (id) => id in c.clocks),
     letters: keep(s.letters, (id) => c.letters.some((l) => l.id === id)), seen: keep(s.seen, (id) => c.scenes.some((x) => x.id === id)),
-    taught: s.taught.filter((id) => tree.some((x) => x.id === id)), skills: [],
+    taught: s.taught.filter((id) => tree.some((x) => x.id === id)), skills: {},
   };
-  // Skills are learned again one by one, so a tree that changed never leaves more than the points allow.
+  // Skills are learned again rank by rank, so a tree that changed never leaves more than the points allow.
   for (let more = true; more;) {
     more = false;
-    for (const id of s.skills) if (!out.skills.includes(id) && skillBlock(tree, out, id) === null) { out.skills.push(id); more = true; }
+    for (const [id, n] of Object.entries(s.skills)) if (rankOf(out, id) < n && skillBlock(tree, out, id) === null) { out.skills = learnSkill(tree, out, id).skills; more = true; }
   }
   if (on) { out.day = on.id; out.n += 1; delete out.ended; }
   if (out.animal && !animalsOf(c).includes(out.animal)) { if (c.animal) out.animal = c.animal; else delete out.animal; }
@@ -233,7 +237,7 @@ export function holds(c: Cond | undefined, s: StoryState, env: StoryEnv): boolea
   switch (c.k) {
     case 'fact': return c.id in s.facts;
     case 'seen': return c.id in s.seen;
-    case 'skill': return s.skills.includes(c.id);
+    case 'skill': return rankOf(s, c.id) >= (c.min ?? 1);
     case 'animal': return s.animal === c.id;
     case 'trust': case 'side': case 'clock': {
       const n = (c.k === 'trust' ? s.trust : c.k === 'side' ? s.sides : s.clocks)[c.id] ?? 0;
@@ -253,11 +257,27 @@ export function holds(c: Cond | undefined, s: StoryState, env: StoryEnv): boolea
 }
 const parts = (c: Cond | undefined): number => (!c ? 0 : c.k === 'all' ? c.of.reduce((n, x) => n + parts(x), 0) : 1);
 
+/** Experience, and what it was for. */
+function gain(run: StoryRun, n: number, why: string): void {
+  run.state.xp += n;
+  run.gained.push({ n, why });
+}
+/** Has a day's climb, storm or hand-over come off? Either way something was learned. */
+export function taskOver(run: StoryRun, result: 'passed' | 'failed'): void {
+  if (run.state.tasks[run.state.day]) return;
+  run.state.tasks[run.state.day] = result;
+  gain(run, XP[result], result === 'passed' ? 'It came off' : 'It went wrong, and now you know how');
+}
+export const mailOver = (run: StoryRun, parcels: number): void => { if (parcels > 0) gain(run, parcels * XP.parcel, 'Mail handed over'); };
+
 function apply(c: StoryContent, run: StoryRun, e: Effect, from: string): void {
   const s = run.state;
   switch (e.k) {
-    case 'fact': s.facts[e.id] ??= { from, n: s.n }; break;
-    case 'trust': s.trust[e.id] = limit((s.trust[e.id] ?? 0) + e.by, -3, 3); break;
+    case 'fact':
+      if (!(e.id in s.facts) && c.facts[e.id]) gain(run, XP.fact, 'Things you found out');
+      s.facts[e.id] ??= { from, n: s.n };
+      break;
+    case 'trust': s.trust[e.id] = limit((s.trust[e.id] ?? 0) + (e.by > 0 && rankOf(s, 'heart') ? e.by * 2 : e.by), -3, 3); break;
     case 'side': s.sides[e.id] = limit((s.sides[e.id] ?? 0) + e.by, -3, 3); break;
     case 'clock': s.clocks[e.id] = limit((s.clocks[e.id] ?? 0) + e.by, 0, c.clocks[e.id]!.size); break;
     case 'letter': s.letters[e.id] ??= { at: 'bag' }; break;
@@ -265,18 +285,19 @@ function apply(c: StoryContent, run: StoryRun, e: Effect, from: string): void {
     case 'post': if (s.letters[e.id]?.at === 'bag') s.letters[e.id] = { ...s.letters[e.id]!, at: 'delivered' }; break;
     case 'big': s.choices[e.id] = e.is; break;
     case 'point': s.points += e.by; break;
+    case 'xp': gain(run, e.by, e.why); break;
     case 'teach': if (!s.taught.includes(e.id)) s.taught.push(e.id); break;
     case 'animal': if (e.id) s.animal = e.id; else delete s.animal; break;
     case 'learn': {
       const d = skillTree(c.courier).find((x) => x.id === e.id)!;
       if (!s.taught.includes(e.id)) s.taught.push(e.id);
-      if (!s.skills.includes(e.id)) { s.points += d.cost; s.skills.push(e.id); }
+      if (!rankOf(s, e.id)) { s.points += d.cost ?? 1; s.skills = { ...s.skills, [e.id]: 1 }; }
       break;
     }
     case 'evening': run.late = true; break;
     case 'then': run.next = e.id; break;
     case 'again': { const [kind, id] = run.talk?.body.split(':') ?? []; if (kind === 'scene' && id) delete s.seen[id]; break; }
-    case 'timer': { const n = Math.round(e.s * TICK_RATE); run.timer = { left: n, total: n, id: e.id, text: e.text }; break; }
+    case 'timer': { const n = Math.round(e.s * moreTime(skillTree(c.courier), s) * TICK_RATE); run.timer = { left: n, total: n, id: e.id, text: e.text }; break; }
     case 'timerOff': delete run.timer; break;
     case 'endDay': run.dayOver = true; break;
     case 'endStory': run.dayOver = run.storyOver = true; break;
@@ -333,7 +354,13 @@ export function sceneAt(c: StoryContent, run: StoryRun, env: StoryEnv, at: Scene
 }
 
 export function openScene(c: StoryContent, run: StoryRun, env: StoryEnv, id: string): void {
-  run.state.seen[id] = run.state.n;
+  const s = run.state, x = sceneById(c, id);
+  if (x && !(id in s.seen) && !x.repeat) {
+    if (x.npc && rankOf(s, 'friend') && s.trust[x.npc] === undefined && !c.scenes.some((q) => q.npc === x.npc && q.id in s.seen)) s.trust[x.npc] = 1;
+    if (x.at === 'talk') gain(run, XP.meet, 'People you talked to');
+    else if (x.at === 'spot') gain(run, XP.meet, 'Places you looked at');
+  }
+  s.seen[id] = s.n;
   begin(c, run, env, `scene:${id}`);
 }
 function begin(c: StoryContent, run: StoryRun, env: StoryEnv, body: string, you?: string): void {
@@ -345,7 +372,7 @@ export function askLetter(run: StoryRun, id: string): void {
   run.talk = { body: `ask:${id}`, node: 0, step: 0, line: null, last: false };
 }
 /** What can be done with a letter, in the order the reply buttons show it. An opened one can't be opened again. */
-export const letterChoices = (s: StoryState, id: string): LetterChoice[] => ['deliver', 'return', ...(s.letters[id]?.opened ? [] : ['open'] as const), 'hold'];
+export const letterChoices = (s: StoryState, id: string): LetterChoice[] => ['deliver', 'return', ...(s.letters[id]?.opened || s.letters[id]?.peeked ? [] : ['open'] as const), 'hold'];
 
 /** More steps than this without a word said is a loop in the text. */
 const LOOP = 500;
@@ -372,7 +399,8 @@ function pump(c: StoryContent, run: StoryRun, env: StoryEnv): void {
         if (q.c === 'live') delete run.film;
         continue;
       }
-      t.line = { who: step.who, text: step.text };
+      t.line = { who: step.who, text: step.text, ...(step.hides ? { hides: true } : {}) };
+      if (step.hides && rankOf(run.state, 'fool')) gain(run, XP.seenThrough, 'Seeing through people');
       t.step++;
       said = true;
       continue;
@@ -435,7 +463,7 @@ function decide(c: StoryContent, run: StoryRun, env: StoryEnv, id: string, what:
   const again = what === 'hold' && st.held;
   if (what === 'deliver') st.at = 'delivered';
   else if (what === 'return') st.at = 'returned';
-  else if (what === 'open') { st.opened = true; run.queue.unshift(id); } // read, and still to be decided
+  else if (what === 'open') { if (rankOf(run.state, 'eyes') > 1) st.peeked = true; else st.opened = true; run.queue.unshift(id); } // read, and still to be decided
   else st.held = true;
   if (l.big && what !== 'open') run.state.choices[`letter:${id}`] = what;
   // Putting it off a second time needs no words.
@@ -513,6 +541,7 @@ function dayAfter(c: StoryContent, s: StoryState): StoryDay | undefined {
 /** The day after this one, or the ending: what is saved overnight. No two days in a row are of one kind. */
 export function nextMorning(c: StoryContent, run: StoryRun): StoryState {
   const s = structuredCloneOf(run.state);
+  s.xp += XP.day;
   const next = run.storyOver ? undefined : dayAfter(c, s);
   s.past.push(s.day);
   if (next) { s.day = next.id; s.n += 1; } else s.ended = (c.endings.find((e) => holds(e.if, s, CALM)) ?? c.endings[c.endings.length - 1]!).id;
@@ -542,49 +571,3 @@ export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
   };
 }
 export const storyDayLength = (c: StoryContent, s: StoryState): number => (SHAPES[dayOf(c, s).shape].clock ? STORY_DAY.clock : STORY_DAY.calm);
-
-// ---- Skills ----------------------------------------------------------------------------------------------
-
-/**
- * A skill is a switch for things the game already has: `skills` and `stamps` are Stamp ids, handed to the courier the
- * way a round hands over theirs, so `perksFor` stays the only place that knows what they do.
- */
-export interface SkillDef {
-  id: string; branch: string; name: string; blurb: string; cost: number;
-  needs?: string[];
-  /** Learning this closes these for good (until the point is moved): the tops of the two branches. */
-  closes?: string[];
-  /** Someone has to teach it first. */
-  taught?: boolean;
-  stamps?: string[]; skills?: string[];
-}
-export interface SkillBranch { id: string; name: string }
-const trees = skillData as unknown as Record<string, { branches: SkillBranch[]; skills: SkillDef[] }>;
-export const skillTree = (courier: string): readonly SkillDef[] => trees[courier]?.skills ?? [];
-export const skillBranches = (courier: string): readonly SkillBranch[] => trees[courier]?.branches ?? [];
-
-export const pointsLeft = (tree: readonly SkillDef[], s: StoryState): number => s.points - tree.filter((x) => s.skills.includes(x.id)).reduce((n, x) => n + x.cost, 0);
-export type SkillBlock = 'known' | 'closed' | 'taught' | 'needs' | 'points';
-/** Why a skill can't be learned now (null: it can). */
-export function skillBlock(tree: readonly SkillDef[], s: StoryState, id: string): SkillBlock | null {
-  const d = tree.find((x) => x.id === id);
-  if (!d) return 'needs';
-  if (s.skills.includes(id)) return 'known';
-  if (tree.some((x) => s.skills.includes(x.id) && x.closes?.includes(id)) || d.closes?.some((x) => s.skills.includes(x))) return 'closed';
-  if (d.taught && !s.taught.includes(id)) return 'taught';
-  if (d.needs?.some((x) => !s.skills.includes(x))) return 'needs';
-  return pointsLeft(tree, s) < d.cost ? 'points' : null;
-}
-export const learnSkill = (tree: readonly SkillDef[], s: StoryState, id: string): StoryState =>
-  (skillBlock(tree, s, id) === null ? { ...s, skills: [...s.skills, id] } : s);
-/** Points move on the morning of a quiet day, and only from a skill nothing else rests on. */
-export const canForget = (tree: readonly SkillDef[], s: StoryState, id: string, shape: ShapeId): boolean =>
-  shape === 'quiet' && s.skills.includes(id) && !tree.some((x) => s.skills.includes(x.id) && x.needs?.includes(id));
-export const forgetSkill = (tree: readonly SkillDef[], s: StoryState, id: string, shape: ShapeId): StoryState =>
-  (canForget(tree, s, id, shape) ? { ...s, skills: s.skills.filter((x) => x !== id) } : s);
-/** The Stamps and Skill Stamps to hand the courier (`perksFor` does the rest). */
-export function skillKit(tree: readonly SkillDef[], s: StoryState): { stamps: string[]; skills: string[] } {
-  const mine = tree.filter((x) => s.skills.includes(x.id));
-  return { stamps: mine.flatMap((x) => x.stamps ?? []), skills: mine.flatMap((x) => x.skills ?? []) };
-}
-
