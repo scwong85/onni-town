@@ -3877,6 +3877,14 @@ describe('Story mode (framework)', () => {
     await meet('ronja_timo', 'Timo', ['Tell her']);
     expect(await story((r) => r.state.animal)).toBe('seal');
     await spot('m_second');
+    // A step nearer the answer has a card of its own; the page shows that step, and the one that is open now.
+    await page.waitForSelector('#story-found.on', { timeout: 20_000 });
+    await page.click('#story-btn');
+    expect(await page.$$eval('#story-page .st-trail li', (els) => els.map((e) => e.className))).toEqual(['ok', 'open']);
+    expect(await page.$('#story-page .st-fold')).toBeNull(); // small things are folded away
+    await page.click('#st-more-notes');
+    expect(await page.$$eval('#story-page .st-fold li', (els) => els.length)).toBeGreaterThan(2);
+    await page.click('#st-close');
     await meet('ronja_aatos', 'Aatos');
     await meet('ronja_saari', 'Saari');
     expect(await story((r) => r.state.animal)).toBe('cat'); // one at a time
@@ -3940,6 +3948,7 @@ describe('Story mode (framework)', () => {
     expect(await story((r) => r.state.letters.grain.at)).toBe('delivered');
     await evening();
     await page.waitForSelector('#story-ending[data-ending]');
+    expect(await page.$$eval('#story-ending .st-so', (els) => els.length)).toBeGreaterThan(5); // what the choices led to
     await snap(page, '119-story-part-1');
     const save = await page.evaluate(() => (window as any).__onni.save().story.ronja);
     expect(save.ended).toBeTruthy();

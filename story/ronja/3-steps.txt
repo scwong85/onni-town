@@ -3,6 +3,7 @@
 # In the evening Lindqvist buys the first half of the answer, if Ronja will sell it.
 
 day granary question: Wednesday: number four
+  recap: Halla said no: she can't take the road while no post leaves Onni. But she's hiding something. She went pale at the brown letter, and it's addressed to a street that nobody will talk about.
   start: harbour
   place np: nowhere
   place lindqvist: nowhere

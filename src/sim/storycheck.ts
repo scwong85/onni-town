@@ -26,6 +26,8 @@ function conditions(c: StoryContent): { src: string; c: Cond }[] {
   for (const x of c.scenes) add(x.src, x.if);
   for (const x of c.days) { add(x.src, x.if); add(x.src, x.until); x.goals?.forEach((g) => add(x.src, g.if)); }
   for (const x of c.letters) add(x.src, x.ready);
+  for (const x of c.trail ?? []) add(`${c.id}: the trail`, x.if);
+  for (const x of c.deeds ?? []) { add(`${c.id}: a deed`, x.if); for (const y of x.so) add(`${c.id}: a deed`, y.if); }
   for (const x of c.endings) { add(x.src, x.if); for (const t of x.text) if (typeof t !== 'string') add(x.src, t.if); }
   return out;
 }

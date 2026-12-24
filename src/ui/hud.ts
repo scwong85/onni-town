@@ -776,7 +776,7 @@ export class Hud {
         const npc = getNpcDef(act.npcId);
         const pose = npcAt(level, act.npcId, secs, state.plan?.schedule, state.day.dayLength);
         const mark = this.marks.get(act.npcId);
-        const q = mark === '!' ? ` · <b class="qmark">!</b> has ${state.plan?.story ? 'something to say' : `a ${this.roundDay ? 'favour' : 'quest'} for you`}` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : '';
+        const q = mark === '!' ? ` · <b class="qmark">!</b> has ${state.plan?.story ? 'something to say' : `a ${this.roundDay ? 'favour' : 'quest'} for you`}` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : mark === '…' ? ' · just a chat' : '';
         html = `<b>${glyph(device, 'interact')}</b> Talk to ${npc.name} <span class="muted">${describeStop(pose.stop, pose.walking) || npc.title}</span>${q}`;
       }
       else if (!act && state.task?.result === 'open' && taskDef(state.task.id)?.kind === 'handover' && p.mode === 'grounded' && !chainReady(taskDef(state.task.id)!, state.task.helpers, chainLink(state.pets ?? []))) {

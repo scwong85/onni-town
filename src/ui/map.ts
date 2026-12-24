@@ -238,7 +238,7 @@ export class MapPanel {
     for (const [id, m] of marks) {
       const p = now.posOf(id);
       g.font = "22px 'Lilita One', sans-serif";
-      g.fillStyle = '#d9506a';
+      g.fillStyle = m === '…' ? '#7a8196' : '#d9506a';
       g.fillText(m, px(p.x), pz(p.z) - 4);
     }
     // M27 step 6: today's gift-givers (🎁 over their homes) and the finds the pinned project needs (a soft glow).

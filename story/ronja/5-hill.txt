@@ -3,6 +3,7 @@
 # The town clock is a minute fast (days 2 and 3 say so): noon strikes, and there is one minute left.
 
 day hill quiet: Friday: the road closes at noon
+  recap: Grandpa's road closes today, at noon. The man with the lantern knows why the post stopped. Get the answer out of him, and be at the post office before noon.
   weather: fog
   start: fog_you
   place np: nowhere
@@ -473,7 +474,9 @@ scene hill_dusk at dusk
   @ shot 6 6 -290 look -36 2 -308
   @ wait 2.5
   @ black off
-  > I wasn't there on Friday. Grandpa told me about it on the telephone. He holds it a long way off, and shouts.
+  > I never got home on Friday. I had to be in Onni at noon, it's two hours by road, and the only van had left before it was light.
+  > So I rang Grandpa, and he told me all about it. He holds the telephone a long way off, and shouts.
+  [if chose leaving promise] > He'd rubbed FRIDAY off the door before I rang. "You were busy," he shouted. "I'll write it up again when you know."
   @ go aatos meet road_near saari_you
   @ shot -39 2.4 -276 look -44.6 1.1 -285
   [if chose boxes lost] > Halme had come for the letterboxes, but he'd lost his screwdriver. He looked for it for four hours. He looked in the glove box twice.

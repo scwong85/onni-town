@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-24 — Story mode: what matters, and what a choice leads to
+
+After the play test of all five days: the notes were too long, nothing showed how they belong together, and nobody could tell which choices had consequences.
+
+- **The story page is a short chain**: the question, the steps to the answer that are found, and the one that is open now. Small notes are folded away.
+- **A step nearer the answer has a card of its own.** Small notes no longer pop up.
+- **A choice that will be remembered says so** when it is on offer. What came of it is told when it happens, on the evening card, on the story page and at the end of the part.
+- **Each morning begins with where things stand**, in two or three sentences.
+- **`!` is only for people who take the story further.** Somebody who only wants a chat has `…`.
+- **Friday's last scene** says why Ronja wasn't there.
+- For writers: `trail`, `deed` with `so`, and `recap`, in `docs/story-writing.md`. No save or protocol change: a story already begun shows all of it.
+
 ## 2026-12-24 — Story mode: days 2 to 5 rebuilt round the question
 
 After the play test of day 1, which worked.

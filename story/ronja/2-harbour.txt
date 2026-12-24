@@ -3,6 +3,7 @@
 # Will Onni take the road? No, unless a route is open again.
 
 day harbour round: Tuesday: the answer is no
+  recap: The company closes Grandpa's road on Friday, at noon. Two things can stop it. Halla, Onni's postmaster, takes the road over. Or you find out why Onni's post stopped, and tell Lindqvist.
   start: you_arrive
   place lindqvist: nowhere
   block raft: 33.5 0 -25.6 4 0.5 4

@@ -29,7 +29,7 @@ MOODS = ["calm", "warm", "happy", "sad", "crying", "angry", "worried", "shocked"
 WALK, RUN, DRIVE = 1.9, 5.5, 11
 LETTER_IS = ["bag", "held", "opened", "delivered", "returned"]
 CHOICES = ["deliver", "return", "open", "hold"]
-RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "block", "question"}
+RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "block", "question", "trail", "deed", "so", "recap"}
 MAX_LINE, MAX_REPLY, MAX_REPLIES = 180, 70, 3
 ID = r"[a-z][a-z0-9_]*"
 
@@ -167,6 +167,21 @@ class Story:
                 if m[3]:
                     self.out["question"]["if"] = self.cond(at, m[3])
             self.late.append(late)
+        elif m := re.fullmatch(r"trail\s+if\s+([^:]+):\s*([^=]+\?)\s*=\s*(.+)", t):
+            step = {"ask": m[2], "told": m[3]}
+            self.out.setdefault("trail", []).append(step)
+            self.late.append(lambda m=m: step.update({"if": self.cond(at, m[1])}))
+        elif m := re.fullmatch(r"deed\s+if\s+([^:]+):\s*(.+)", t):
+            deed = {"text": m[2], "so": []}
+            self.out.setdefault("deeds", []).append(deed)
+            def later(m=m):
+                deed["if"] = self.cond(at, m[1])
+                for x in body:
+                    y = re.fullmatch(r"so(?:\s+if\s+([^:]+))?:\s*(.+)", x.text)
+                    if not y:
+                        raise Mistake(x.at, "under a deed come lines like `so if seen halla_noon: What came of it.`")
+                    deed["so"].append({"text": y[2], **({"if": self.cond(x.at, y[1])} if y[1] else {})})
+            self.late.append(later)
         elif m := re.fullmatch(rf"clock\s+({ID})\s+(\d+):\s*(.+)", t):
             self.name(at, "clock", m[1])
             self.out["clocks"][m[1]] = {"name": m[3], "size": int(m[2])}
@@ -180,10 +195,10 @@ class Story:
         else:
             word = t.split()[0].rstrip(":")
             hint = {"story": "`story: Title`", "courier": "`courier: ronja`", "animal": "`animal: corgi`", "town": "`town: lighthouse`", "cast": "`cast aino = aino_baker`", "person": "`person aatos: Aatos, the old postman`", "stand": "`stand gate -66 0 -308 180: the gate` (x, y, z, and the way they face in degrees)", "fact": "`fact id: What you know.`",
-                    "flag": "`flag id`", "question": "`question by friday noon if fact asked: Why did it stop?`", "side": "`side id: Name`", "clock": "`clock id 4: Name`", "day": "`day id quiet: Title`", "letter": "`letter id: Name`", "ending": "`ending id: Title`",
+                    "flag": "`flag id`", "question": "`question by friday noon if fact asked: Why did it stop?`", "trail": "`trail if fact a: What broke? = Nothing did.`", "deed": "`deed if chose who friend: You stood by her.`", "side": "`side id: Name`", "clock": "`clock id 4: Name`", "day": "`day id quiet: Title`", "letter": "`letter id: Name`", "ending": "`ending id: Title`",
                     "scene": "`scene id with aino`, `scene id at dawn`, `scene id at dusk`, `scene id at call`, `scene id at spot x y z shell` or `scene id at air x y z beacon`"}.get(word)
             raise Mistake(at, f"write it like this: {hint}" if hint else f"I don't know what `{t[:40]}` is" + (" (should it be indented?)" if re.match(rf"({ID}:|[>*!=@\[]|->)", t) else ""))
-        if body and not re.match(r"(day|letter|ending|scene|person)\b", t):
+        if body and not re.match(r"(day|letter|ending|scene|person|deed)\b", t):
             raise Mistake(body[0].at, f"nothing belongs under `{t.split()[0]}`")
 
     # ---- conditions and effects ----
@@ -474,12 +489,14 @@ class Story:
         elif m := re.fullmatch(rf"day\s+({ID})\s+({ID}):\s*(.+)", t):
             if m[2] not in SHAPES:
                 return
-            got, rest = self.props(body, ["goal", "weather", "start", "task", "if", "until", "place", "elsewhere", "block"])
+            got, rest = self.props(body, ["goal", "recap", "weather", "start", "task", "if", "until", "place", "elsewhere", "block"])
             if rest:
-                raise Mistake(rest[0].at, f"a day has no `{rest[0].text[:30]}`: it has goal, weather, start, task, if, until, place, block and elsewhere")
+                raise Mistake(rest[0].at, f"a day has no `{rest[0].text[:30]}`: it has goal, recap, weather, start, task, if, until, place, block and elsewhere")
             day = {"id": m[1], "shape": m[2], "title": m[3], "src": at}
             if "goal" in got:
                 day["goal"] = got["goal"][0][2]
+            if "recap" in got:
+                day["recap"] = got["recap"][0][2]
             if "goals" in got:
                 day["goals"] = [{"if": self.cond(pat, c), "text": text} for pat, c, text in got["goals"]]
             if "elsewhere" in got:

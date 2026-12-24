@@ -180,7 +180,75 @@ stand lamp_door -32 0.75 -286.1 0: Grandpa's front door
 # Always in view, with the days that are left.
 question by hill noon if fact asked, not fact answered: Why did Onni's post stop?
 
-# Known, and kept on the story page.
+# The way to the answer, a step at a time: the story page shows the steps that are found, and the next one that isn't.
+trail if fact m_day: WHEN did the post stop? = On the ninth of December, forty years ago.
+trail if fact stopped or fact why: WHAT broke? = Nothing. The boat, the bus and the bridge were all fine. Somebody told them to stop.
+trail if fact full or fact m_wall or fact why: What did Onni have to hide? = A granary, full to the roof, in the winter when everybody says the town was starving.
+trail if fact why: So WHY stop the post? = Hungry people all along the coast wrote to ask for grain. Nobody could bear to write back "no". So five people voted to stop the letters.
+trail if fact m_child: Who is M., who asked before you? = The child who wrote the brown letter. M. asked Onni for one sack, got no answer, and came back years later to find out why.
+
+# What you did that mattered, and what came of it. The replies and letters that lead here are marked when they are on offer.
+deed if fact saved: You got Mrs Saari's pills to her in time.
+deed if fact hospital: You were too late with Mrs Saari's pills.
+  so: She had to go to hospital.
+  so if seen hill_dusk: They let her out on Friday.
+deed if fact owned: You told Grandpa that you had signed the sheet.
+  so if seen harbour_dawn: He told Halla himself, so Lindqvist couldn't use it. She asked you for three parcels, not four.
+deed if fact hid: You didn't tell Grandpa that you had signed the sheet.
+  so if seen harbour_dawn: Lindqvist showed it to Halla, and she asked you for five parcels, not four.
+  so if seen granary_dawn: Grandpa had blamed number nine. He had to go and say sorry.
+deed if chose leaving promise: You promised Grandpa to be home on Friday, with a yes.
+  so if seen hill_dusk: You couldn't keep it. At noon you had to be in Onni, and the only van had gone. You rang him instead.
+deed if chose leaving honest: You told Grandpa that you didn't know if you could do it.
+  so if seen granary_dawn: He tells people on the road that he doesn't know when you're back. So nobody is waiting at the door.
+deed if chose leaving ask: You asked Grandpa to tell you to stay.
+  so if seen granary_dawn: He couldn't say it. But he wrote: "Do not come home yet."
+deed if fact told_cup: You wrote to Grandpa that Mrs Saari's coffee is for him.
+  so if seen hill_dusk: On Friday he sat down and drank it, after twenty years.
+deed if fact juho_safe: You got Juho out of the granary in time.
+deed if fact juho_ill: You were too late for Juho at the granary.
+  so: He nearly drowned. He was in bed for two days before he could say what he had seen in there.
+deed if chose told yes: You told Halla what you saw behind the wall.
+  so: She trusts you. She has a paper from that winter, and she'll read it out when the routes are open.
+deed if chose told no: You told Halla that it was only a wet cellar.
+  so if seen halla_noon: She knew that you were lying, and she told you so on Friday.
+deed if letter old delivered: You gave Mrs Pip her sister's letter.
+  so if seen pip_evening: She has written back, after all those years.
+deed if letter old returned: You didn't tell Mrs Pip about her sister's letter.
+  so if seen pip_evening: She heard about it from Rasmus.
+deed if letter old held: You still have Mrs Pip's blue letter in your bag.
+  so if seen pip_evening: She has seen it in there.
+deed if fact half_sold: You told Lindqvist about the granary, and he told you where Timo lives.
+  so if fact answered: On Friday he already had half of the answer.
+deed if seen lind_canal, not fact half_sold: You didn't tell Lindqvist about the granary.
+  so if fact address: He told you where Timo lives all the same.
+  so if not fact address: So you don't know where Timo lives.
+deed if letter tin delivered: You gave Hilda the letter from the tin.
+  so if seen cliffs_dusk: The man with the lantern came to read it that night, and the tin was empty.
+deed if letter tin returned: You put Hilda's letter back in the tin.
+  so if seen cliffs_dusk: The man with the lantern thanked you for it.
+deed if chose boxes lost: You talked Halme into losing his screwdriver.
+  so if seen hill_dusk: He looked for it for four hours. The letterboxes are still up.
+deed if chose boxes kept: You asked Halme to keep the letterboxes safe.
+  so if seen hill_dusk: He took them down himself, and wrapped every one in a towel.
+deed if chose boxes refused: You talked Halme into saying no to the company.
+  so if seen hill_dusk: He lost his job. The letterboxes are still up.
+deed if chose answer sold: You told Lindqvist why the post stopped.
+  so if not fact until_spring: Grandpa's road stays open.
+  so if fact until_spring: You were a minute late, so Grandpa's road only stays open until spring.
+  so if seen halla_noon: Lindqvist will read it out to the town, and then they vote on selling the post office.
+deed if chose answer kept: You didn't tell Lindqvist why the post stopped.
+  so: Grandpa's road is closed. But the company has nothing to use against Onni.
+deed if chose answer halla: You left the answer to Halla.
+  so: She couldn't say it. Grandpa's road is closed.
+deed if letter grain delivered: You gave Mrs Pip the brown letter.
+  so: She knows now that people wrote to her for help, and that nobody told her.
+deed if letter grain returned: You gave the brown letter to Halla, to lock away.
+  so: Mrs Pip had seen it in your bag. She still doesn't know what it says.
+deed if letter grain held: You kept the brown letter from Mrs Pip.
+  so: She knows that you have something for her.
+
+# Known, and kept in the notes, under the rest.
 fact cup: Every day for twenty years Mrs Saari has put out coffee for Grandpa. He keeps handing it back.
 fact round_closed: The company closes Grandpa's road on Friday. Then there is no post there, for anyone.
 fact signed: You signed for Grandpa's new boots. Your name went through to the sheet underneath, and that sheet closes his road.

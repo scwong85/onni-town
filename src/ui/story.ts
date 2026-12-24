@@ -5,7 +5,7 @@ import { getNpcDef, getPetDef } from '../sim/content';
 import { Button } from '../sim/input';
 import { courierTheme } from '../sim/round';
 import {
-  askedLetter, bodyOf, castOf, dayOf, endingText, fitSlot, goalNow, questionNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
+  askedLetter, bodyOf, deedsNow, matters, notesOf, trailNow, weighs, type TrailStep, castOf, dayOf, endingText, fitSlot, goalNow, questionNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
   SHAPES, levelOf, rankOf, skillKit, XP, skillTree, storyDayLength,
   type Cond, type LetterChoice, type Line, type StoryContent, type StoryState,
 } from '../sim/story';
@@ -81,11 +81,18 @@ export function openStory(o: StoryOptions): StoryMode {
   let play: StoryPlay | null = null;
   let card: HTMLElement | null = null;
   let page: HTMLElement | null = null;
-  let told: { facts: number; letters: number; taught: number; canEnd: boolean; animal?: string; level: number; gained: number } = { facts: 0, letters: 0, taught: 0, canEnd: false, level: 1, gained: 0 };
+  let told: { steps: string[]; deeds: string[]; letters: number; taught: number; canEnd: boolean; animal?: string; level: number; gained: number } = { steps: [], deeds: [], letters: 0, taught: 0, canEnd: false, level: 1, gained: 0 };
 
   const name = (id: string) => (id ? getNpcDef(id).name : '');
   const me = theme.name; // the story is about them, whoever is playing
   const words = (s: string) => esc(s.replace(/\{name\}/g, me));
+
+  /** The steps to the answer that are found, and what was done and came of it, one key for each line. */
+  const foundIn = (s: StoryState): TrailStep[] => trailNow(c, s).filter((x) => x.told);
+  const deedLines = (s: StoryState) => deedsNow(c, s).flatMap((d) => [{ key: d.text, text: d.text, so: '' }, ...d.so.map((so) => ({ key: `${d.text}|${so}`, text: d.text, so }))]);
+  const trailHtml = (steps: TrailStep[]) => steps.map((x) => `<li class="${x.told ? 'ok' : x.missed ? 'gone' : 'open'}"><b>${words(x.ask)}</b> ${x.told ? words(x.told) : x.missed ? 'You never found that out.' : 'Still to find out.'}</li>`).join('');
+  const deedHtml = (list: { text: string; so: string[] }[]) => list.map((d) => `<li>${words(d.text)}${d.so.map((x) => `<span class="st-so">${words(x)}</span>`).join('')}</li>`).join('');
+  const part = (title: string, list: string, kind = 'st-facts') => (list ? `<section><h3>${title}</h3><ul class="${kind}">${list}</ul></section>` : '');
 
   // ---- Cards ----
 
@@ -107,7 +114,7 @@ export function openStory(o: StoryOptions): StoryMode {
     const root = show('story-dawn', tab === 'skills'
       ? `<div id="st-tree"></div><div class="sticky-foot st-foot">${shape === 'quiet' && Object.keys(state.skills).length ? '<span class="muted">A quiet day: you may take ranks back this morning.</span>' : ''}<button class="btn" id="st-skills-done" data-back>Done</button></div>`
       : `<p class="muted st-kind">${esc(c.title)} · day ${state.n} · ${SHAPES[day.shape].name.toLowerCase()}</p><h2>${esc(day.title)}</h2>
-        ${asked(state)}${day.goal ? `<p class="st-goal">${words(day.goal)}</p>` : ''}
+        ${day.recap ? `<p class="st-recap">${words(day.recap)}</p>` : ''}${asked(state)}${day.goal ? `<p class="st-goal">${words(day.goal)}</p>` : ''}
         <p class="muted">${SHAPES[day.shape].clock ? 'The sun moves today.' : 'No clock today.'}</p>
         ${tree.length ? levelBar(state.xp) : ''}
         <div class="sticky-foot st-foot"><button class="btn secondary" id="st-title" data-back>Back to title</button>${tree.length ? `<button class="btn secondary${left ? ' st-some' : ''}" id="st-skills">Skills${left ? ` (${left})` : ''}</button>` : ''}<button class="btn" id="st-start" data-pad-start>Start the day</button></div>
@@ -132,7 +139,7 @@ export function openStory(o: StoryOptions): StoryMode {
     const next = playStory(c, state);
     await o.begin(planStoryDay(c, state), storyDayLength(c, state));
     host.world.story = play = next;
-    told = { facts: Object.keys(state.facts).length, letters: Object.keys(state.letters).length, taught: state.taught.length, canEnd: false, animal: state.animal, level: levelOf(state.xp), gained: 0 };
+    told = { steps: foundIn(state).map((x) => x.ask), deeds: deedLines(state).map((x) => x.key), letters: Object.keys(state.letters).length, taught: state.taught.length, canEnd: false, animal: state.animal, level: levelOf(state.xp), gained: 0 };
     document.body.classList.toggle('story-calm', !SHAPES[dayOf(c, state).shape].clock);
     if (card) leave(card);
     card = null;
@@ -141,13 +148,16 @@ export function openStory(o: StoryOptions): StoryMode {
 
   /** After a day: what it brought. */
   const evening = (was: StoryState, now: StoryState, gained: { n: number; why: string }[]) => {
-    const learned = Object.entries(now.facts).filter(([id, f]) => f.n === was.n && c.facts[id]).map(([id]) => `<li>${words(c.facts[id]!)}</li>`).join('');
+    // Only what the story hangs on: the rest stays in the notes (play test: nobody could tell what mattered).
+    const before = new Set(foundIn(was).map((x) => x.ask)), steps = trailNow(c, now), fresh = steps.filter((x) => x.told && !before.has(x.ask)), open = steps.find((x) => !x.told && !x.missed);
+    const old = new Set(deedLines(was).map((x) => x.key)), deeds = deedsNow(c, now).map((d) => ({ text: d.text, so: d.so.filter((x) => !old.has(`${d.text}|${x}`)) })).filter((d) => !old.has(d.text) || d.so.length);
     const why = new Map<string, number>();
     for (const g of [...gained, { n: XP.day, why: 'Another day done' }]) why.set(g.why, (why.get(g.why) ?? 0) + g.n);
     const up = levelOf(now.xp) - levelOf(was.xp), left = pointsLeft(tree, now), taught = now.taught.filter((id) => !was.taught.includes(id)).map((id) => tree.find((x) => x.id === id)!.name);
     const bag = Object.entries(now.letters).filter(([, l]) => l.at === 'bag').map(([id]) => letterById(c, id)!.name);
     const root = show('story-evening', `<p class="muted st-kind">Evening of day ${was.n}</p><h2>${esc(dayOf(c, was).title)}</h2>
-      ${learned ? `<h3>What you learned</h3><ul class="st-facts">${learned}</ul>` : '<p>A calm day. Nothing new in your notes.</p>'}
+      ${part(fresh.length ? 'You found out' : open ? 'Still the question' : '', trailHtml([...fresh, ...(open ? [open] : [])]), 'st-trail')}
+      ${part('What you did, and what came of it', deedHtml(deeds), 'st-deeds')}${fresh.length || open || deeds.length ? '' : '<p>A calm day.</p>'}
       ${tree.length ? `<h3>${up ? `⭐ Level ${levelOf(now.xp)}!` : 'Experience'}</h3><ul class="st-gains">${[...why].map(([w, n]) => `<li><span>${words(w)}</span><b>+${n}</b></li>`).join('')}</ul>${levelBar(now.xp)}${left ? `<p>🧭 ${left} skill point${left === 1 ? '' : 's'} to spend.</p>` : ''}` : ''}
       ${taught.map((x) => `<p>🎓 You were shown: <b>${esc(x)}</b>.</p>`).join('')}
       ${bag.map((x) => `<p>✉️ Still in your bag: <b>${esc(x)}</b>.</p>`).join('')}
@@ -157,6 +167,7 @@ export function openStory(o: StoryOptions): StoryMode {
   const ending = () => {
     const e = c.endings.find((x) => x.id === state.ended)!;
     const root = show('story-ending', `<p class="muted st-kind">${esc(c.title)}</p><h2>${esc(e.title)}</h2>${endingText(e, state).map((x) => `<p class="st-goal">${words(x)}</p>`).join('')}
+      ${part('What you did, and what came of it', deedHtml(deedsNow(c, state)), 'st-deeds')}
       ${e.more ? '<p class="muted st-kind">Your story is kept. It goes on from here when the next part is ready.</p>' : ''}
       <div class="sticky-foot st-foot"><button class="btn secondary" id="st-replay">Play it again</button><button class="btn" id="st-title" data-back data-pad-start>Back to title</button></div>`);
     root.dataset.ending = e.id;
@@ -167,6 +178,7 @@ export function openStory(o: StoryOptions): StoryMode {
   // ---- The conversation, in the HUD's dialogue box ----
 
   const replyHtml = (i: number, key: string, text: string, skill?: string) => { const d = tree.find((x) => x.id === skill); return `<div class="reply${d ? ' st-by' : ''}" data-reply="${i}">${key ? `<b class="key">${key}</b> ` : ''}${d ? `<i class="st-tag">${d.icon} ${esc(d.name)}</i> ` : ''}${text}</div>`; };
+  const weight = () => (play && weighs(c, play.run) ? '<div class="st-weigh">📌 What you choose here will be remembered</div>' : '');
   const CHOICE: Record<LetterChoice, (to: string, from: string) => string> = {
     deliver: (to) => `Hand it to ${to}`, return: (_, from) => `Take it back to ${from}`, open: () => (play && rankOf(play.run.state, 'eyes') > 1 ? 'Read it against the light' : 'Open it and read it'), hold: () => 'Keep it for now',
   };
@@ -182,28 +194,32 @@ export function openStory(o: StoryOptions): StoryMode {
       const all = letterChoices(run.state, asked);
       const replies = all.map((x, i) => (i < 3 ? replyHtml(i, keys[i]!, words(l.say?.[x] ?? CHOICE[x](first(l.to), first(l.from)))) : replyHtml(3, device === 'touch' ? '' : glyph(device, 'drop'), words(l.say?.[x] ?? CHOICE[x]('', ''))))).join('');
       return { next: false, html: `<div class="st-letter"><div class="name">✉️ ${esc(l.name)} <span class="muted">${l.cover ? words(l.cover) : `from ${first(l.from)} to ${first(l.to)}`}</span></div>
-        <div class="text">${peeked ? 'You read it against the light. The seal is whole. What now?' : opened ? 'The seal is broken. What now?' : 'It is sealed. What will you do with it?'}</div><div class="replies st-two">${replies}</div></div>` };
+        <div class="text">${peeked ? 'You read it against the light. The seal is whole. What now?' : opened ? 'The seal is broken. What now?' : 'It is sealed. What will you do with it?'}</div>${weight()}<div class="replies st-two">${replies}</div></div>` };
     }
     const line = t.line ?? { who: '', text: '' };
     const who = line.who === 'you' ? `<div class="name">${esc(me)} <span class="muted">you</span></div>` : line.who ? `<div class="name">${esc(name(line.who))} <span class="muted">${esc(getNpcDef(line.who).title)}</span>${hidden(line)}</div>` : '';
     const ask = t.replies ? bodyOf(c, t.body)[t.node]!.ask! : [];
-    const replies = t.replies ? `<div class="replies">${t.replies.map((k, i) => replyHtml(i, keys[i]!, words(ask[k]!.text), bySkill(ask[k]!.if))).join('')}</div>` : '';
+    const replies = t.replies ? `${weight()}<div class="replies">${t.replies.map((k, i) => replyHtml(i, keys[i]!, words(ask[k]!.text), bySkill(ask[k]!.if))).join('')}</div>` : '';
     return { next: !t.replies, html: `${who}${t.you ? `<div class="you">“${words(t.you)}”</div>` : ''}<div class="text${line.who ? '' : ' st-told'}">${words(line.text)}</div>${replies}${t.replies ? '' : `<div class="next">${glyph(device, 'interact')} next</div>`}` };
   };
 
   // ---- The story page ----
 
+  const opened = new Set<string>();
   const pageHtml = (): string => {
     const run = play!.run, s = run.state, day = dayOf(c, s), end = play!.canCallIt(host.world), goal = goalNow(c, s, play!.env(host.world));
-    const facts = Object.entries(s.facts).filter(([id]) => c.facts[id]).reverse().map(([id, f]) => `<li>${words(c.facts[id]!)}${f.from ? ` <span class="muted">${esc(name(f.from))}, day ${f.n}</span>` : ''}</li>`).join('');
+    const notes = notesOf(c, s).reverse(), days = [...new Set(notes.map((id) => s.facts[id]!.n))];
+    const facts = days.map((n) => `<h4>Day ${n}</h4><ul class="st-facts">${notes.filter((id) => s.facts[id]!.n === n).map((id) => `<li>${words(c.facts[id]!)}</li>`).join('')}</ul>`).join('');
     const met = castOf(c).filter((id) => s.trust[id] !== undefined || c.scenes.some((x) => x.npc === id && x.id in s.seen));
     const people = met.map((id) => `<li><b>${esc(name(id))}</b> ${TRUST[String(s.trust[id] ?? 0)]}.</li>`).join('') + Object.entries(c.sides).filter(([id]) => s.sides[id] !== undefined).map(([id, x]) => `<li><b>${esc(x)}</b>: ${SIDE[String(s.sides[id])]}.</li>`).join('');
     const clocks = Object.entries(c.clocks).filter(([id]) => s.clocks[id]).map(([id, x]) => `<li><b>${esc(x.name)}</b> ${'●'.repeat(s.clocks[id]!)}${'○'.repeat(x.size - s.clocks[id]!)}</li>`).join('');
     const letters = Object.entries(s.letters).filter(([, l]) => l.at === 'bag').map(([id, l]) => { const d = letterById(c, id)!; return `<li>✉️ <b>${esc(d.name)}</b>${letterReady(d, s) ? ` for ${esc(name(d.to))}` : ''} <span class="muted">${l.opened ? 'opened' : l.peeked ? 'read against the light' : 'sealed'}${l.held ? ', put off once' : ''}</span></li>`; }).join('');
     const mine = tree.filter((x) => rankOf(s, x.id)).map((x) => `<li>${x.icon} <b>${esc(x.name)}</b>${x.ranks.length > 1 ? ` <span class="muted">rank ${rankOf(s, x.id)}</span>` : ''}</li>`).join('');
-    const left = pointsLeft(tree, s), part = (title: string, list: string, none = '') => (list || none ? `<section><h3>${title}</h3>${list ? `<ul class="st-facts">${list}</ul>` : `<p class="muted">${none}</p>`}</section>` : '');
-    return `<div class="card wide st-card st-page"><p class="muted st-kind">${esc(c.title)} · day ${s.n}</p><h2>${esc(day.title)}</h2>${asked(s)}${goal ? `<p class="st-goal">${words(goal)}</p>` : ''}${tree.length ? levelBar(s.xp) : ''}
-      <div class="st-cols">${part('What I know', facts, 'Nothing yet. Talk to people: look for <b class="qmark">!</b>')}${part('People', people + clocks)}${part('With you', s.animal ? `<li>🐾 <b>${esc(getPetDef(s.animal as PetKind).name)}</b></li>` : '')}${part('In my bag', letters)}${part('Skills', mine, 'None yet.')}</div>
+    const left = pointsLeft(tree, s), steps = trailNow(c, s);
+    const fold = (id: string, title: string, html: string) => (html ? `<button class="btn tiny secondary st-more" id="st-more-${id}" aria-expanded="${opened.has(id)}">${opened.has(id) ? '▾' : '▸'} ${title}</button>${opened.has(id) ? `<div class="st-fold">${html}</div>` : ''}` : '');
+    return `<div class="card wide st-card st-page"><p class="muted st-kind">${esc(c.title)} · day ${s.n}</p><h2>${esc(day.title)}</h2>${asked(s)}${part('What I have found out', trailHtml(steps), 'st-trail')}${goal ? `<section><h3>What to do now</h3><p class="st-goal">${words(goal)}</p></section>` : ''}
+      ${part('What I did, and what came of it', deedHtml(deedsNow(c, s)), 'st-deeds')}${part('In my bag', letters)}
+      ${fold('notes', `Small things I noted (${notes.length})`, facts)}${fold('people', 'People and skills', `${tree.length ? levelBar(s.xp) : ''}<div class="st-cols">${part('People', people + clocks)}${part('With you', s.animal ? `<li>🐾 <b>${esc(getPetDef(s.animal as PetKind).name)}</b></li>` : '')}${part('Skills', mine)}</div>`)}
       <div class="sticky-foot st-foot"><button class="btn secondary" id="st-quit">Back to title</button>${tree.length ? `<button class="btn secondary${left ? ' st-some' : ''}" id="st-skills">Skills${left ? ` (${left})` : ''}</button>` : ''}<button class="btn${end ? ' secondary' : ''}" id="st-close" data-back${end ? '' : ' data-pad-start'}>Close</button>${end ? '<button class="btn" id="st-end" data-pad-start>Call it a day</button>' : ''}</div></div>`;
   };
   const closePage = () => { if (page) leave(page); page = null; };
@@ -222,6 +238,7 @@ export function openStory(o: StoryOptions): StoryMode {
     if (!page || !play) return;
     page.innerHTML = pageHtml();
     on(page, '#st-close', closePage);
+    on(page, '.st-more', (b) => { const id = b.id.slice(8); if (!opened.delete(id)) opened.add(id); fillPage(); });
     on(page, '#st-end', () => { closePage(); pressButton(Button.CALL_IT); });
     on(page, '#st-quit', (b) => { if (b.dataset.sure) o.toTitle(); else { b.dataset.sure = '1'; b.textContent = 'Sure? Today starts again.'; } });
     on(page, '#st-skills', () => {
@@ -275,6 +292,13 @@ export function openStory(o: StoryOptions): StoryMode {
   const asking = document.createElement('div');
   asking.id = 'story-question';
   goalChip.after(asking);
+  // A step nearer the answer, or what a choice has led to: a card of its own, one at a time, long enough to read.
+  const found = document.createElement('div');
+  found.id = 'story-found';
+  found.className = 'ui';
+  document.body.appendChild(found);
+  const finds: string[] = [];
+  let foundLeft = 0, foundAt = 0;
   let chased = -1e9, speed = 1;
   const leaping = () => Boolean(play && !card && play.leaping(host.world));
   const daysTo = (q: { left: number; when: string }) => (q.left > 1 ? `${q.left} days left` : q.left ? '1 day left' : `Today, by ${esc(q.when)}`);
@@ -307,7 +331,7 @@ export function openStory(o: StoryOptions): StoryMode {
         const env = play.env(w);
         for (const id of castOf(c)) {
           if (letterDue(c, play.run, id, false)) marks.set(id, '?');
-          else if (sceneWith(c, play.run, env, id)) marks.set(id, '!');
+          else { const x = sceneWith(c, play.run, env, id); if (x) marks.set(id, matters(c, play.run.state, x) ? '!' : '…'); }
         }
         for (const x of c.scenes) if (x.at === 'spot' && x.spot && sceneOpen(c, play.run, x, env)) spots.push({ key: `story:${x.id}`, item: x.look ?? 'flower', pos: x.spot });
       }
@@ -365,10 +389,18 @@ export function openStory(o: StoryOptions): StoryMode {
       const q = goal ? questionNow(c, play!.run.state, play!.env(host.world)) : undefined;
       asking.style.display = q ? '' : 'none';
       put(asking, q ? `<span>${words(q.text)}</span><b>${daysTo(q)}</b>` : '');
+      const now = performance.now(), quiet = on_ && !page && !talking && !left;
+      if (quiet && foundLeft > 0) foundLeft -= Math.min(100, now - foundAt);
+      foundAt = now;
+      if (quiet && foundLeft <= 0 && finds.length) { put(found, finds.shift()!); foundLeft = 6500; }
+      found.classList.toggle('on', quiet && foundLeft > 0);
       if (!on_ || !play || play.run.talk) return;
       // Between conversations: what went into the notes and the bag, and when there is nothing left to do.
-      const s = play.run.state, facts = Object.keys(s.facts), letters = Object.keys(s.letters);
-      const news = facts.slice(told.facts).filter((id) => c.facts[id]).map((id) => `📖 ${words(c.facts[id]!)}`);
+      const s = play.run.state, letters = Object.keys(s.letters), steps = foundIn(s), deeds = deedLines(s);
+      // A step nearer the answer is said out loud, and so is what a choice led to. Small things only go into the notes.
+      const news: string[] = [];
+      for (const x of steps) if (!told.steps.includes(x.ask)) { finds.push(`<small>🔎 A step nearer the answer</small><b>${words(x.ask)}</b><span>${words(x.told!)}</span>`); chime(); }
+      for (const d of deeds) if (d.so && !told.deeds.includes(d.key)) finds.push(`<small>📌 What came of it</small><span>${words(d.text)}</span><b>${words(d.so)}</b>`);
       news.push(...letters.slice(told.letters).map((id) => `✉️ <b>${esc(letterById(c, id)!.name)}</b> is in your bag.`));
       for (const id of s.taught.slice(told.taught)) if (rankOf(s, id)) { const d = tree.find((x) => x.id === id)!; news.push(`🎓 You know the <b>${esc(d.name)}</b> now${id === 'hook' ? `: press <b>${first('hook', device)}</b>` : ''}. <span class="muted">${esc(d.ranks[0]!.text)}</span>`); }
       if (s.animal !== told.animal) news.push(s.animal ? `🐾 <b>${esc(getPetDef(s.animal as PetKind).name)}</b> comes along with you.` : `🐾 <b>${esc(getPetDef(told.animal as PetKind).name)}</b> goes its own way.`);
@@ -380,11 +412,13 @@ export function openStory(o: StoryOptions): StoryMode {
       for (const n of news) hud.toast(n, 3600);
       const canEnd = !play.run.dayOver && play.canCallIt(host.world);
       if (canEnd !== told.canEnd) button.classList.toggle('ready', canEnd);
-      told = { facts: facts.length, letters: letters.length, taught: s.taught.length, canEnd, animal: s.animal, level, gained: play.run.gained.length };
+      told = { steps: steps.map((x) => x.ask), deeds: deeds.map((x) => x.key), letters: letters.length, taught: s.taught.length, canEnd, animal: s.animal, level, gained: play.run.gained.length };
     },
     ended() {
       if (!play) return;
       closePage();
+      finds.length = foundLeft = 0;
+      found.classList.remove('on');
       const was = state;
       const gained = play.run.gained;
       state = play.morning();

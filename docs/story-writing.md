@@ -20,7 +20,7 @@ courier: ronja
 cast aino = aino_baker            # your short name = the id in npcs.json
 cast saga = saga_florist
 
-fact missing: Aino's recipe card has gone missing.     # shown on the story page once known
+fact missing: Aino's recipe card has gone missing.     # in the notes on the story page once known
 flag asked_nicely                                      # remembered, never shown
 
 day first quiet: A morning without buns
@@ -62,6 +62,8 @@ At most three replies at once, and always at least one. A line is at most 180 le
 ## The question, and things in the way
 
 - `question by friday noon if fact asked: Why did the post stop?` (at the top of the story, once): the one thing the player wants to know. While its condition holds it stands on screen under the goal, on the morning card and on the story page, with the days left until the day `friday`, and on that day "Today, by noon". Ask it in a scene of its own: said once in a long talk, it was missed.
+- `trail if fact ninth: WHEN did it stop? = On the ninth of December.` (at the top, in order, four to six of them): the way to the answer. The story page and the evening card show the steps that are found and the next open one, and finding one has a card of its own. Everything that is only a `fact` is folded away under "Small things I noted", so whatever the player must know goes here.
+- `deed if chose who friend: You stood by her.`, with indented `so if seen the_vote: She voted for you.` lines: something the courier did, and what came of it. Every choice with a consequence needs one, with at least one `so` that has come true by the end. A choice or a letter that leads to a deed says "What you choose here will be remembered" when it is on offer, without saying which reply does what.
 - Under a day, `block raft: 26.8 0 -326 4 0.5 4`: something to jump on or over, only that day (`crate`, `raft`, `skiff`; the middle of its **top**, then how wide, high and deep). A plain jump at a run crosses about 3 metres; `tests/story-chase.test.ts` plays such a run.
 - A countdown has its own music. Falling into the water while one runs puts the courier back where they stood a moment before. The last leap to an `air` spot is seen in slow motion (not with *Reduce motion*).
 
@@ -172,7 +174,7 @@ A story must make sense to a courier with none of them.
 | `quiet` | no mail, no clock; skill points may be moved that morning |
 | `follow` | planned; the checker does not let you use it yet |
 
-Under it, all optional: `goal:` · `goal if <condition>:` (what to do next, in its place: the last one that holds; it is always on screen, so write one for every step) · `until:` (the courier may call it a day once this holds, or when nothing is left) · `if:` (left out otherwise) · `weather:` · `start:` a district or a `stand` · `task:` · `place aino: bench_w` (a haunt from `routines.json`). Everyone else in the story is at home. Without a clock it is always `morning`.
+Under it, all optional: `recap:` (where things stand that morning, in two or three plain sentences: it is on the morning card) · `goal:` · `goal if <condition>:` (what to do next, in its place: the last one that holds; it is always on screen, so write one for every step) · `until:` (the courier may call it a day once this holds, or when nothing is left) · `if:` (left out otherwise) · `weather:` · `start:` a district or a `stand` · `task:` · `place aino: bench_w` (a haunt from `routines.json`). Everyone else in the story is at home. Without a clock it is always `morning`.
 
 `elsewhere fogpoint: Sample Bay` plays the day in that district under another name: only the people you `place` are there, and there is no bus out. It is for places Onni's people don't know.
 

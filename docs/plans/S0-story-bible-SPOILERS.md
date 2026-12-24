@@ -209,3 +209,11 @@ The owner played section 15's day 1: knows the question, the chase and the endin
 - **N.P.** told M. everything. On Thursday he forgets the question while answering it; Friday is a good day. He says "they", and looks at his own right hand.
 - **Last picture:** Timo's letter, carried by the Night Post from Fog Point. His neighbour sells fish and gave him a yellow shell. Grandpa reads it twice and sits down on his step, as M. did.
 - **For part 2:** the one route to open is Fog Point: Timo, Maja, Torsti's lamp. Maja has never been told that her letter was found. After `sold` the vote comes at once; after `kept` it is still spring.
+
+## 17. Clarity pass on days 1 to 5 (2026-12-24)
+
+Play test: the player never guessed the answer (good), but could not tell which threads mattered, how the notes joined up, or which choices had consequences.
+
+- **The trail** (`0-story.txt`): when (9 December) → what broke (nothing) → what was there to hide (the full granary) → why (nobody could say no) → who is M. Part 2 needs a trail of its own for its question.
+- **Deeds**: every big choice, the two old letters, Lindqvist's offer on day 3, the sheet, the coffee and the two rescues, each with what came of it by Friday night. A new choice needs a deed.
+- **Why Ronja isn't home on Friday**: she must be in Onni at noon, it is two hours by road, and Halme's van left before light. She rings Grandpa instead. With `leaving promise` he rubs FRIDAY off the door.

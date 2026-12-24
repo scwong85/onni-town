@@ -2,6 +2,7 @@
 # The answer: he belongs to a post that goes at night, and he told M. why the post stopped. M. never told anybody. What was it?
 
 day cliffs climb: Thursday: where there isn't any path
+  recap: There was a granary behind the iron door, and that winter it was full. So why did Onni stop its post? M. thinks that an old man with a lantern knows. He climbs the cliffs every night.
   task: meri
   start: ropewalk_you
   place henrik: ropewalk
