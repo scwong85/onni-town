@@ -72,7 +72,6 @@ scene juho_rye with juho
 
 scene hilda_row with hilda
   day: granary
-  if: seen hilda_stamp or fact two_letters
   priority: 2
   [if animal cat] hilda: Your cat is in my sorting frame. No, leave it. It has chosen a slot. I respect that.
   [if animal cat] > The cat is asleep across row three. Under its chin is a label somebody has scratched at, but not well: GRAN.
@@ -96,8 +95,8 @@ scene eino_steps with eino
     eino: My father carried sacks there. Eleven steps. He said the last one was always the heaviest.
     > He looks at his net, but he isn't mending it.
     eino: There was a year he didn't carry any. He was heavier that year.
-  * Have you lost something in the canal?
-    eino: Mm. Everybody has.
+  * Eleven?
+    eino: Count them.
 
 scene ilmari_minute with ilmari
   day: granary, cliffs
@@ -148,7 +147,7 @@ scene pip_after with pip
   [if letter old returned] pip: I had a sister, you know, dear. I don't know why I say so. It's Thursday, I suppose.
   [if not letter old returned] pip: You've plaster on your sleeve. I used to have a dress that colour. It didn't start out that colour.
   * Did you never go back over there?
-    pip: It's forty metres, dear. You'd be surprised how far that is.
+    pip: It's only across the water, dear. You'd be surprised how far that is.
   * Your tea has gone cold.
     pip: So it has. That's the trouble with a window. You look up and it's evening.
 

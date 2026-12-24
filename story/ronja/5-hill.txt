@@ -128,7 +128,7 @@ scene pip_late with pip
   day: hill
   if: seen pip_evening
   again: daily
-  [if letter grain delivered] pip: Seven and a half. She'd be nearly as old as I was, dear. As I was then.
+  [if letter grain delivered] pip: Seven and a half. She'd be older now, dear, than I was then. Fancy that.
   [if letter grain returned] pip: Mind how you go, dear. It's darker than it was.
   [if letter grain held] pip: I'll leave the second lamp on. It's no trouble.
 

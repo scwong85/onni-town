@@ -7,7 +7,8 @@ day cliffs climb: It will not let go
   goal: Find Henrik at the rope walk, under the cliffs in the west.
   goal if seen henrik_hook: Pick up the jam for Meri and take it up the cliffs. Use the hook.
   goal if passed or failed: Talk to Meri. Then have a look by the wind vane, up on top.
-  goal if seen the_tin: Go down to Hilda in Old Town, or just call it a day.
+  goal if seen the_tin: That is enough climbing. Call it a day whenever you like.
+  goal if letter tin bag: Go down to Hilda in Old Town with the letter from the tin. Or keep it, and call it a day.
   until: seen the_tin
 
 scene cliffs_dawn at dawn
@@ -16,7 +17,7 @@ scene cliffs_dawn at dawn
   [if animal corgi] > The corgi has brought its own rope. It is somebody's washing line.
   [if animal cat] > The cat looks up at the cliffs, then at you, and offers no opinion.
   [if animal seal] > The Inspector looks up at the cliffs for some time. She will be supervising from below.
-  [if seen lehto_gate, trust halme 1] > And a postcard from Halme. "Slowed down for the wave. Four minutes late. Nobody died."
+  [if trust halme 1] > And a postcard from Halme. "Slowed down for the wave. Four minutes late. Nobody died."
 
 scene henrik_hook with henrik
   day: cliffs
@@ -108,17 +109,6 @@ scene kerttu_night with kerttu
   * Does anyone else pick up here?
     kerttu: Somebody comes by at night, with a covered lamp. They never step on anything. I put a white stone by the seedlings for them.
     kerttu: Next morning there was a white stone by my door. That's manners.
-
-scene hilda_wait with hilda
-  day: cliffs
-  if: seen the_tin, not letter tin bag, not letter tin delivered, not letter tin returned
-  hilda: You've been up to the vane. You've got the wind in your hair. Did you see anything?
-  * A tin of ginger biscuits.
-    > She stops, with a letter in the air above row two.
-    hilda: He could never keep the lid on them. Ragnar. They went soft.
-    > The letter goes into its slot. It is the wrong slot. She doesn't notice, and you don't say.
-  * Only a bird.
-    hilda: A round one? They follow the post, those. Or they did.
 
 scene cliffs_dusk at dusk
   day: cliffs

@@ -18,7 +18,7 @@ day home quiet: Eleven kilometres
 
 scene home_dawn at dawn
   day: home
-  > Five in the morning. Somebody has lit the stove, buttered the bread and polished your boots.
+  > Not quite five in the morning. Somebody has lit the stove, buttered the bread and polished your boots.
   > The same somebody is outside, pretending not to wait.
 
 scene aatos_morning with aatos
@@ -38,7 +38,6 @@ scene aatos_morning with aatos
     ! trust aatos +1
   * And after that?
     aatos: After that there's coffee. Never plan past the coffee.
-  ! fact three_stops
 
 scene aatos_wait with aatos
   day: home
@@ -178,12 +177,6 @@ scene halme_van with halme
     halme: I want nobody to do it. But you're family, and I'm parked on a flowerbed.
   ! letter notice
   halme: I can run you to the Onni road after. I go past it. I go past everything. That's the job, now.
-
-scene halme_wait with halme
-  day: home
-  if: seen halme_van, not seen aatos_last
-  again: daily
-  halme: No hurry. I'm only eleven minutes behind. The van tells them, you know. It rings them up itself.
 
 scene aatos_last with aatos
   day: home

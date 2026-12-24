@@ -30,7 +30,7 @@ scene halla_first with halla
     ! fact fed
   * My grandfather had one road for forty years.
     halla: Then you'll know. It isn't the walking. It's the gates.
-    halla: We had roads like that. Boat, bus, bridge. One winter, and all of them broken.
+    halla: The far roads have been shut since one bad winter. Boat, bus and bridge. I mean to have them open again.
   ! fact routes
   [if letter notice bag] halla: That one in your bag isn't ours. That's a company envelope.
   [if letter notice bag] halla: If it's bad news, it can go up on tonight's coast van. If it's yours, it can stay.

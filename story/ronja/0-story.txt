@@ -53,7 +53,6 @@ stand van -42.5 0 -277 90: the van
 stand yard -34 0 -287 0: Grandpa's yard
 
 # Known, and kept on the story page.
-fact three_stops: Three stops on the last round: the Lehtos, widow Saari, and Timo on the jetty.
 fact cup: Widow Saari has put coffee on her gatepost for Grandpa for twenty winters. He thinks she makes too much.
 fact round_closed: From Friday there is no round on Grandpa's road.
 fact depot: Letters for Grandpa's road will wait at a depot, 140 kilometres away, "until called for".
@@ -158,7 +157,7 @@ letter old: The blue letter
     pip: That's a blue corner sticking out of your bag, dear.
     you: It's nothing.
     pip: No. They usually are nothing.
-    > That evening it goes back up the road to Grandpa. "Moved away," it says. Now it is true twice.
+    > That evening it goes back up the road to Grandpa. "Moved away," it says. Now somebody has said it twice.
     ! trust pip -1
   on open:
     > "Helmi. Keep the dish. I never liked it, I only liked having it."
@@ -280,7 +279,7 @@ ending drawer: A drawer with a small key
 ending bag: Nineteen grams
   more
   > The brown letter weighs nineteen grams. You tried it on Rasmus's scales while he was looking out for the gull.
-  > Nineteen grams, and you have carried pianos that went up the stairs more easily.
+  > Nineteen grams, and you have carried sofas that went up the stairs more easily.
   [if fact maja] > Somewhere there is someone who used to be seven and a half. You wonder if she still looks up when a boat comes in.
   [if not fact maja] > You haven't read it. You know only how hard somebody pressed the pencil.
   [if letter old delivered] > Mrs Pip waves from her window. She has ink on her fingers. She doesn't ask about your bag.

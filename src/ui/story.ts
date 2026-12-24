@@ -72,7 +72,8 @@ export function openStory(o: StoryOptions): StoryMode {
   let told: { facts: number; letters: number; taught: number; canEnd: boolean; animal?: string } = { facts: 0, letters: 0, taught: 0, canEnd: false };
 
   const name = (id: string) => (id ? getNpcDef(id).name : '');
-  const words = (s: string) => esc(s.replace(/\{name\}/g, host.world.state.players[0]!.name));
+  const me = theme.name; // the story is about them, whoever is playing
+  const words = (s: string) => esc(s.replace(/\{name\}/g, me));
 
   // ---- Cards ----
 
@@ -178,7 +179,7 @@ export function openStory(o: StoryOptions): StoryMode {
         <div class="text">${opened ? 'The seal is broken. What now?' : 'It is sealed. What will you do with it?'}</div><div class="replies st-two">${replies}</div></div>` };
     }
     const line = t.line ?? { who: '', text: '' };
-    const who = line.who === 'you' ? `<div class="name">${esc(host.world.state.players[0]!.name)} <span class="muted">you</span></div>` : line.who ? `<div class="name">${esc(name(line.who))} <span class="muted">${esc(getNpcDef(line.who).title)}</span></div>` : '';
+    const who = line.who === 'you' ? `<div class="name">${esc(me)} <span class="muted">you</span></div>` : line.who ? `<div class="name">${esc(name(line.who))} <span class="muted">${esc(getNpcDef(line.who).title)}</span></div>` : '';
     const ask = t.replies ? bodyOf(c, t.body)[t.node]!.ask! : [];
     const replies = t.replies ? `<div class="replies">${t.replies.map((k, i) => replyHtml(i, keys[i]!, words(ask[k]!.text))).join('')}</div>` : '';
     return { next: !t.replies, html: `${who}${t.you ? `<div class="you">“${words(t.you)}”</div>` : ''}<div class="text${line.who ? '' : ' st-told'}">${words(line.text)}</div>${replies}${t.replies ? '' : `<div class="next">${glyph(device, 'interact')} next</div>`}` };
@@ -272,7 +273,7 @@ export function openStory(o: StoryOptions): StoryMode {
         const text = `Day ${play!.run.state.n} can end here. ${device === 'touch' ? 'Tap' : `Press ${first('quests', device)}`} to go on`;
         if (done.dataset.text !== text) { done.dataset.text = text; done.innerHTML = text; }
       }
-      const goal = on_ && !page && !play!.run.talk && !over && !play!.run.dayOver ? goalNow(c, play!.run.state) : undefined;
+      const goal = on_ && !page && !play!.run.talk && !play!.run.dayOver ? goalNow(c, play!.run.state) : undefined;
       if ((goalChip.style.display !== 'none') !== Boolean(goal)) goalChip.style.display = goal ? '' : 'none';
       if (goal && goalChip.dataset.text !== goal) { goalChip.dataset.text = goal; goalChip.innerHTML = words(goal); }
       if (!on_ || !play || play.run.talk) return;
