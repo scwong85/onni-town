@@ -37,6 +37,12 @@ async function open(url: string): Promise<{ page: Page; errors: string[] }> {
     navigator.getGamepads = () => {
       const s = (window as any).__pad;
       if (!s) return [];
+      // A tap lasts until the first look after 120 ms. Held by the test's own clock it could last long enough on a slow
+      // machine for the menu to repeat the move.
+      if (s.tap && s.pressed.length) {
+        s.since ??= performance.now();
+        if (performance.now() - s.since > 120) { s.pressed = []; s.done = true; }
+      }
       return [{
         connected: true, id: 'mock', index: 0, mapping: 'standard', axes: s.axes,
         buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: s.pressed.includes(i), touched: false, value: s.pressed.includes(i) ? 1 : 0 })),
@@ -65,9 +71,8 @@ async function phoneContext(opts: Parameters<Browser['newContext']>[0]) {
 const setPad = (page: Page, axes: number[], pressed: number[] = []) =>
   page.evaluate(([a, b]) => { (window as any).__pad = { axes: a, pressed: b }; }, [axes, pressed] as const);
 const tap = async (page: Page, button: number) => {
-  await setPad(page, [0, 0, 0, 0], [button]);
-  await page.waitForTimeout(150);
-  await setPad(page, [0, 0, 0, 0]);
+  await page.evaluate((b) => { (window as any).__pad = { axes: [0, 0, 0, 0], pressed: [b], tap: true }; }, button);
+  await page.waitForFunction(() => (window as any).__pad?.done, undefined, { timeout: 15_000 });
   await page.waitForTimeout(150);
 };
 const snap = async (page: Page, name: string) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
