@@ -1804,7 +1804,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 29, name: 'Onni', rank: 1, coins: 0 }); // M30: friendship is not kept
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 30, name: 'Onni', rank: 1, coins: 0 }); // M30: friendship is not kept
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -2891,7 +2891,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(29);
+    expect(saved.version).toBe(30);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -3024,7 +3024,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(29);
+    expect(s.version).toBe(30);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -3262,7 +3262,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(29);
+    expect(s.version).toBe(30);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });
@@ -3982,4 +3982,119 @@ describe('Story mode (framework)', () => {
     expect(errors).toEqual([]);
     await page.close();
   }, 900_000);
+});
+
+describe('M41: three more animals, a trick taught, and five more challenges', () => {
+  /** A save with animals in the field book, the goat's page full. */
+  const withBook = async (page: Page) => {
+    await page.evaluate(() => {
+      const s = (window as any).__onni.save();
+      const leaf = (name: string, done: string[]) => ({ name, day: 2, district: 'hill', done, count: done.length, matched: 0, places: [], moments: [] });
+      s.animals = { cat: leaf('Misu', []), goat: leaf('Pukki', ['match', 'fog', 'snow', 'gale', 'golden']) };
+      s.pets = { ...s.pets, owned: ['cat', 'goat'], along: ['cat'] };
+      localStorage.setItem('onni.save', JSON.stringify(s));
+    });
+    await page.goto(BASE);
+    await page.waitForFunction(() => (window as any).__onni);
+  };
+
+  it('the cat learns from the goat with mouse, keyboard, pad and touch, and it is kept', async () => {
+    const { page, errors } = await open(`${BASE}?mode=endless&seed=4`);
+    const reset = () => page.evaluate(() => { const s = (window as any).__onni.save(); delete s.animals.cat.trick; localStorage.setItem('onni.save', JSON.stringify(s)); });
+    const trick = () => page.evaluate(() => (window as any).__onni.save().animals.cat.trick);
+    await withBook(page);
+    // Mouse. Only the cat can learn: nobody else's page is full, so the goat has no teacher.
+    await page.click('#fieldbook-btn');
+    expect(await page.$('[data-learn="goat"]')).toBeNull();
+    await page.click('[data-learn="cat"]');
+    await snap(page, '117-teach');
+    await page.click('[data-teach="cat"][data-from="goat"]');
+    expect(await trick()).toBe('goat');
+    expect(await page.textContent('#fb-cat .fb-trick')).toContain('Learned from Pukki: Pulls its weight');
+    // Keyboard.
+    await reset(); await page.reload(); await page.waitForFunction(() => (window as any).__onni);
+    expect(await trick()).toBeUndefined();
+    await page.focus('#fieldbook-btn'); await page.keyboard.press('Enter');
+    await page.focus('[data-learn="cat"]'); await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => (document.activeElement as HTMLElement).dataset.teach)).toBe('cat');
+    await page.keyboard.press('Enter');
+    await expect.poll(trick).toBe('goat');
+    // Controller: down the page to the button, then A twice.
+    await reset(); await page.reload(); await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#fieldbook-btn');
+    await page.waitForSelector('#fieldbook');
+    for (let i = 0; i < 25 && !await page.$('[data-learn="cat"].pad-focus'); i++) await tap(page, 13);
+    await tap(page, 0);
+    await page.waitForSelector('[data-teach="cat"].pad-focus', { timeout: 15_000 });
+    await tap(page, 0);
+    await expect.poll(trick).toBe('goat');
+    await tap(page, 1); // B closes the book
+    await page.waitForSelector('#fieldbook', { state: 'detached', timeout: 15_000 });
+    expect(errors).toEqual([]);
+
+    const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+    const small = await phone.newPage();
+    await small.goto(`${BASE}?mode=endless&seed=4`);
+    await small.waitForFunction(() => (window as any).__onni);
+    await withBook(small);
+    await small.tap('#fieldbook-btn');
+    await small.tap('[data-learn="cat"]');
+    await small.waitForSelector('[data-teach="cat"]');
+    // The list is not under the Back button.
+    expect(await small.evaluate(() => {
+      const r = document.querySelector('[data-teach="cat"]')!.getBoundingClientRect();
+      return (document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) as HTMLElement).closest('[data-teach]') !== null;
+    })).toBe(true);
+    await snap(small, '117-teach-phone');
+    await small.tap('[data-teach="cat"]');
+    expect(await small.evaluate(() => (window as any).__onni.save().animals.cat.trick)).toBe('goat');
+    // It walks along with what it knows.
+    await small.goto(`${BASE}?mode=endless&seed=4&wild=1`);
+    await small.waitForFunction(() => (window as any).__onni);
+    await small.tap('#start-day');
+    await small.waitForFunction(() => (window as any).__onni.world.state.pets.length === 1);
+    expect(await small.evaluate(() => (window as any).__onni.world.state.pets[0].trick)).toBe('goat');
+  }, 240_000);
+
+  it('eight challenges are listed, and one far from the harbour begins there', async () => {
+    const { page, errors } = await open(BASE);
+    await page.click('#challenges-btn');
+    expect(await page.$$eval('[data-challenge]', (els) => els.map((e) => (e as HTMLElement).dataset.challenge))).toEqual(['meri', 'olli', 'mei', 'halla', 'mrs_pip', 'liisa', 'maja', 'brynja']);
+    await snap(page, '117-challenges');
+    await Promise.all([page.waitForURL(/challenge=brynja/), page.click('[data-challenge="brynja"]')]);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.click('#start-day');
+    await page.waitForSelector('#task-line', { state: 'visible' });
+    const s = await page.evaluate(() => { const w = (window as any).__onni.world.state; return { pos: w.players[0].pos, weather: w.plan.weather, open: w.plan.open.includes('skerries') }; });
+    expect(Math.hypot(s.pos.x - 22, s.pos.z - 178)).toBeLessThan(2);
+    expect(s).toMatchObject({ weather: 'gale', open: true });
+    await page.waitForTimeout(1500);
+    await snap(page, '117-brynja');
+    expect(errors).toEqual([]);
+  }, 240_000);
+
+  it('the owl is won over in the fog by standing still when it looks, and shows its page', async () => {
+    const { page, errors } = await open(`${BASE}?mode=endless&seed=4&day=600&weather=fog&wild=1`);
+    await page.click('#start-day');
+    await page.waitForFunction(() => { const d = document.querySelector('#draft [data-pick="0"]') as HTMLElement | null; return !d || d.offsetParent !== null; });
+    if (await page.isVisible('#draft [data-pick="0"]')) await page.click('#draft [data-pick="0"]');
+    await page.evaluate(() => {
+      const w = (window as any).__onni.world.state;
+      w.plan.open = [...w.plan.open, 'cliffs'];
+      if (!w.wild.some((q: any) => q.kind === 'owl')) w.wild.push({ kind: 'owl', pos: { x: -94, y: 7.5, z: -76 }, facing: 0, step: 0, t: 0, moving: false });
+    });
+    await teleport(page, -93.2, 8.45, -76);
+    // Dropped beside it, still at once: it may fly off the first time; then come beside it again where it sits.
+    for (let i = 0; i < 6 && !await page.$('#fb-ask'); i++) {
+      const at = await page.evaluate(() => (window as any).__onni.world.state.wild.find((q: any) => q.kind === 'owl')?.pos);
+      if (at) await teleport(page, at.x + 1, 8.45, at.z);
+      await page.waitForTimeout(3000);
+    }
+    await page.waitForSelector('#fb-ask-ok', { timeout: 15_000 });
+    await snap(page, '117-owl');
+    await page.waitForTimeout(600);
+    await page.click('#fb-ask-ok');
+    expect(await page.evaluate(() => (window as any).__onni.save().animals.owl)).toMatchObject({ district: 'cliffs', count: 0 });
+    expect(errors).toEqual([]);
+  }, 240_000);
 });
