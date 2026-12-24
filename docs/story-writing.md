@@ -100,15 +100,15 @@ Also: `side id: Name` and `clock id 4: Name` make a side and a clock of four ste
 
 Under it, all optional: `goal:` · `goal if <condition>:` (what to do next, in its place: the last one that holds; it is always on screen, so write one for every step) · `until:` (the courier may call it a day once this holds, or when nothing is left) · `if:` (left out otherwise) · `weather:` · `start:` a district or a `stand` · `task:` · `place aino: bench_w` (a haunt from `routines.json`). Everyone else in the story is at home. Without a clock it is always `morning`.
 
-`elsewhere fogpoint: Koivu Bay` plays the day in that district under another name: only the people you `place` are there, and there is no bus out. It is for places Onni's people don't know.
+`elsewhere fogpoint: Sample Bay` plays the day in that district under another name: only the people you `place` are there, and there is no bus out. It is for places Onni's people don't know.
 
 ## People and places of the story's own
 
 ```
-person aatos: Aatos, your grandfather
-  look: torsti_light        # whose looks they borrow (npcs.json)
+person kaisa: Kaisa, who sells rope
+  look: eino_fisher         # whose looks they borrow (npcs.json)
   coat: 7a4a3a              # optional
-stand oven -36 0 -290 0: the bread oven      # x, y, z, and the way they face in degrees
+stand shed -36 0 -290 0: the rope shed      # x, y, z, and the way they face in degrees
 ```
 
 A `person` is in the cast, and in town only on days that `place` them (at a haunt or at a `stand`). One who is never placed can still be the sender of a letter. No other part of the game ever meets them. Check with the game that a stand isn't in a wall.

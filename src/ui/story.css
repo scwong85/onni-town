@@ -6,7 +6,7 @@ body.story-mode:has(> .screen) #objective, body.story-mode:has(> .screen) #deliv
 .st-card h2 { margin-top:0; }
 .st-kind { text-align:center; margin:0 0 2px; font-size:13px; }
 .st-goal { font-size:18px; text-align:center; }
-#story-ending .st-goal { font-size:16px; line-height:1.35; margin:7px 0; }
+#story-ending .st-goal { font-size:16px; line-height:1.3; margin:5px 0; }
 #story-dawn .muted:not(.st-skill .muted), #story-evening p { text-align:center; }
 .st-foot { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px; bottom:-20px; margin-bottom:-20px; padding-bottom:20px; }
 .st-foot .btn { margin-top:0; }

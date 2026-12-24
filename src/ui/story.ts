@@ -153,7 +153,7 @@ export function openStory(o: StoryOptions): StoryMode {
   const ending = () => {
     const e = c.endings.find((x) => x.id === state.ended)!;
     const root = show('story-ending', `<p class="muted st-kind">${esc(c.title)}</p><h2>${esc(e.title)}</h2>${endingText(e, state).map((x) => `<p class="st-goal">${words(x)}</p>`).join('')}
-      ${e.more ? '<p class="muted">Your story is kept. It goes on from here when the next part is ready.</p>' : ''}
+      ${e.more ? '<p class="muted st-kind">Your story is kept. It goes on from here when the next part is ready.</p>' : ''}
       <div class="sticky-foot st-foot"><button class="btn secondary" id="st-replay">Play it again</button><button class="btn" id="st-title" data-back data-pad-start>Back to title</button></div>`);
     root.dataset.ending = e.id;
     on(root, '#st-replay', (b) => { if (!e.more || b.dataset.sure) again(); else { b.dataset.sure = '1'; b.textContent = 'Sure? This one is forgotten.'; } });

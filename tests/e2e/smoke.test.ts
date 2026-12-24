@@ -3765,7 +3765,7 @@ describe('Story mode (framework)', () => {
       await snap(page, `118-story-evening-${await page.evaluate(() => document.querySelector('#story-evening .st-kind')!.textContent!.replace(/\D/g, ''))}`);
       await page.click('#st-next');
     };
-    // Day 1: somewhere else, with nobody from the town; the animal is the courier's choice.
+    // Day 1: only the people the day places are there; the animal is the courier's choice.
     await morning();
     expect(await page.evaluate(() => (window as any).__onni.folk().length)).toBe(5);
     await meet('ronja_aatos', 'Aatos');
@@ -3787,7 +3787,7 @@ describe('Story mode (framework)', () => {
     await meet('halla_post', 'Halla');
     await meet('rasmus_clerk', 'Rasmus');
     await evening();
-    // Day 3: without the corgi the place has to be asked for.
+    // Day 3.
     await morning();
     await meet('juho_net', 'Juho');
     await spot('the_steps');
@@ -3801,7 +3801,7 @@ describe('Story mode (framework)', () => {
     await spot('the_tin');
     await meet('hilda_sorter', 'Hilda');
     await evening();
-    // Day 5: up the hill and back, and the last letter.
+    // Day 5: the last letter.
     await morning();
     await spot('track_foot');
     await spot('track_meadow');
