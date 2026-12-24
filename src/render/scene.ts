@@ -417,8 +417,6 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   };
   // Cut scenes (sim/stage.ts): the things on the stage, and where the camera has got to.
   const stageProps = new Map<string, THREE.Group>();
-  /** The days on the company's board on the first morning; and for how long it still shows yesterday's number after that. */
-  const BOARD_FIRST = 4, BOARD_TICKS = 100;
   let filmShot = -1;
   let chainGlow = false;
   // Kai's aim arc (M18): dots along the throw he is charging, in his colour.
@@ -657,12 +655,6 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         g.rotation.y += Math.atan2(Math.sin(q.yaw - g.rotation.y), Math.cos(q.yaw - g.rotation.y)) * Math.min(1, dt * (afloat ? 1.5 : 7));
         if (afloat) g.rotation.z = Math.sin(time * 0.9) * 0.04;
         (g.userData.pose as ((moving: boolean, t: number, dt: number) => void) | undefined)?.(q.moving || q.y > 5, time, dt);
-        // The board: this morning's number goes up while they look at it.
-        if (id === 'board') {
-          const s = state.plan!.story!, n = s.left ?? 0;
-          if (follow.camera.position.distanceTo(g.position) < 2.6) g.visible = false; // not across the lens of a conversation
-          (g.userData.paint as (left: number, asked: boolean) => void)(n + (n < BOARD_FIRST && tickNow - a.start < BOARD_TICKS ? 1 : 0), Boolean(s.asked));
-        }
         if (id === 'box' && q.moving) g.rotation.x += dt * 7; else g.rotation.x = 0;
       }
       state.players.forEach((p, i) => {

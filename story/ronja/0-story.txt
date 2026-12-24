@@ -73,8 +73,6 @@ stand van_saari -59.5 0 -310.6 -90: the lane
 stand van_corner -45 0 -304 0: the coast road
 stand van_away -45 0 -240 0: the coast road
 stand van_leave -45 0 -277 0: the coast road
-stand board_road -48.2 0 -291 66: the road
-stand board_onni 7.4 0 -9.6 0: the post office
 stand boat_out 40 -0.35 -314 90: the water
 stand timo_deck 14.6 0.72 -311 90: the boat
 stand point 20.4 0 -326.2 80: the end of the breakwater

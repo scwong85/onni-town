@@ -78,5 +78,4 @@ it('the question stays in view from the moment it is asked until Friday, with th
   s.facts.asked = { from: '', n: 1 };
   const left = book.days.map((d) => questionNow(book, { ...s, day: d.id })?.left);
   expect(left).toEqual([4, 3, 2, 1, 0]);
-  expect(planStoryDay(book, s).story).toMatchObject({ left: 4, asked: true });
 });

@@ -6,10 +6,10 @@ import type { Vec3 } from './types';
  * Cut scenes of story mode: the `@` lines of a story (docs/story-writing.md). A cue moves someone, the camera or the
  * light; what stands on the stage is a pure function of its clock, so the picture never has to be saved or sent.
  */
-export const STAGE_PROPS = ['van', 'boat', 'box', 'gull', 'envelope', 'lantern', 'wall', 'hole', 'board'] as const;
+export const STAGE_PROPS = ['van', 'boat', 'box', 'gull', 'envelope', 'lantern', 'wall', 'hole'] as const;
 export type StageProp = (typeof STAGE_PROPS)[number];
 export const isProp = (id: string): id is StageProp => (STAGE_PROPS as readonly string[]).includes(id);
-export type StageSound = 'van' | 'horn' | 'bell' | 'catch' | 'paper' | 'heart' | 'gull' | 'splash' | 'hammer';
+export type StageSound = 'van' | 'horn' | 'bell' | 'catch' | 'paper' | 'heart' | 'gull' | 'splash';
 type At = [number, number, number];
 /** What a face can show in a story: `name (sad): …` on a line, or the cue `@ feel name sad` for somebody who only listens. */
 export const MOODS = ['calm', 'warm', 'happy', 'sad', 'crying', 'angry', 'worried', 'shocked', 'stern', 'sly', 'thinking', 'shy', 'brave', 'tired', 'doubt', 'wince'] as const;

@@ -450,34 +450,25 @@ scene lind_offer with lindqvist
   ! fact bargain
   ! then the_question
 
-# The question has a scene to itself, and stands on a board with the days under it: it was missed when it was only said.
+# The question has a scene to itself, and then stands on screen with the days that are left: it was missed when it was only said.
 scene the_question at call
   @ film
-  @ black on
   @ put lindqvist meet
   @ put you roadside
-  @ sound hammer
-  @ wait 1.4
-  @ put board board_road
-  @ shot -44.4 1.7 -289.3 look -48.2 1.6 -291
-  @ black off
-  @ wait 1.2
-  > He'd one more thing in the van. A board, and a hammer.
+  @ face you lindqvist
+  @ face lindqvist you
   @ close lindqvist
-  lindqvist (warm): I put one up on every road I close, so that nobody can say they weren't told. Tomorrow it'll say three.
-  lindqvist (calm): There's one outside the post office in Onni too. I wouldn't like you to lose count.
+  lindqvist (calm): Four days, Ronja. I wouldn't like you to lose count.
   @ close you
   @ feel you angry
-  > He put the hammer back in its case. He forgot the chalk.
-  @ face you board_road
+  > I still had the sheet for the boots. I turned it over. And I still had his pen.
   @ sound paper
   ! fact asked
-  @ shot -44.4 1.7 -289.3 look -48.2 1.6 -291
-  @ shot -46 1.6 -290 look -48.2 1.5 -291 over 5
-  > So I used it.
-  @ wait 1.6
+  > I pressed really hard.
+  @ close lindqvist
+  lindqvist (doubt): What are you writing?
   @ close you
-  you (brave): That's what I'm going to find out.
+  you (brave): What I'm going to find out.
   @ title Why did Onni's post stop?
 
 scene lind_after with lindqvist
@@ -591,7 +582,7 @@ scene timo_last with timo
     ! trust timo +1
   timo (happy): And I've got a thing to show you but I didn't want to do it if it was a sad day.
   > He keeps a jam jar under the step, for what he finds. Two keys. A fish hook. The eye of a doll. And a bit of paper, folded very small.
-  timo (thinking): It was in the pier wall behind a stone and it's really old and it says what you wrote on the board.
+  timo (thinking): It was in the pier wall behind a stone and it's really old and it says the same as your bit of paper.
   > "WHY DID THE POST STOP? If you've found this, you want to know it too. Don't ask them why. You'll get a bun. Ask them what DAY. M."
   you (shocked): Somebody's asked before me.
   timo (happy): There's a back! Read the back!

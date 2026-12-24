@@ -3252,12 +3252,6 @@
       },
       {
        "cue": {
-        "c": "black",
-        "on": true
-       }
-      },
-      {
-       "cue": {
         "c": "put",
         "who": "ronja_lindqvist",
         "at": "meet"
@@ -3272,53 +3266,17 @@
       },
       {
        "cue": {
-        "c": "sound",
-        "id": "hammer"
+        "c": "face",
+        "who": "you",
+        "to": "ronja_lindqvist"
        }
       },
       {
        "cue": {
-        "c": "wait",
-        "s": 1.4
+        "c": "face",
+        "who": "ronja_lindqvist",
+        "to": "you"
        }
-      },
-      {
-       "cue": {
-        "c": "put",
-        "who": "board",
-        "at": "board_road"
-       }
-      },
-      {
-       "cue": {
-        "c": "shot",
-        "from": [
-         -44.4,
-         1.7,
-         -289.3
-        ],
-        "look": [
-         -48.2,
-         1.6,
-         -291
-        ]
-       }
-      },
-      {
-       "cue": {
-        "c": "black",
-        "on": false
-       }
-      },
-      {
-       "cue": {
-        "c": "wait",
-        "s": 1.2
-       }
-      },
-      {
-       "who": "",
-       "text": "He'd one more thing in the van. A board, and a hammer."
       },
       {
        "cue": {
@@ -3328,12 +3286,7 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "I put one up on every road I close, so that nobody can say they weren't told. Tomorrow it'll say three.",
-       "mood": "warm"
-      },
-      {
-       "who": "ronja_lindqvist",
-       "text": "There's one outside the post office in Onni too. I wouldn't like you to lose count.",
+       "text": "Four days, Ronja. I wouldn't like you to lose count.",
        "mood": "calm"
       },
       {
@@ -3351,14 +3304,7 @@
       },
       {
        "who": "",
-       "text": "He put the hammer back in its case. He forgot the chalk."
-      },
-      {
-       "cue": {
-        "c": "face",
-        "who": "you",
-        "to": "board_road"
-       }
+       "text": "I still had the sheet for the boots. I turned it over. And I still had his pen."
       },
       {
        "cue": {
@@ -3373,45 +3319,19 @@
        }
       },
       {
-       "cue": {
-        "c": "shot",
-        "from": [
-         -44.4,
-         1.7,
-         -289.3
-        ],
-        "look": [
-         -48.2,
-         1.6,
-         -291
-        ]
-       }
-      },
-      {
-       "cue": {
-        "c": "shot",
-        "from": [
-         -46,
-         1.6,
-         -290
-        ],
-        "look": [
-         -48.2,
-         1.5,
-         -291
-        ],
-        "over": 5
-       }
-      },
-      {
        "who": "",
-       "text": "So I used it."
+       "text": "I pressed really hard."
       },
       {
        "cue": {
-        "c": "wait",
-        "s": 1.6
+        "c": "close",
+        "who": "ronja_lindqvist"
        }
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "What are you writing?",
+       "mood": "doubt"
       },
       {
        "cue": {
@@ -3421,7 +3341,7 @@
       },
       {
        "who": "you",
-       "text": "That's what I'm going to find out.",
+       "text": "What I'm going to find out.",
        "mood": "brave"
       },
       {
@@ -3439,7 +3359,7 @@
    "id": "lind_after",
    "npc": "ronja_lindqvist",
    "at": "talk",
-   "src": "ronja/1-home.txt:483",
+   "src": "ronja/1-home.txt:474",
    "days": [
     "home"
    ],
@@ -3465,7 +3385,7 @@
    "id": "aatos_last",
    "npc": "ronja_aatos",
    "at": "talk",
-   "src": "ronja/1-home.txt:489",
+   "src": "ronja/1-home.txt:480",
    "days": [
     "home"
    ],
@@ -3694,7 +3614,7 @@
    "id": "aatos_bye",
    "npc": "ronja_aatos",
    "at": "talk",
-   "src": "ronja/1-home.txt:521",
+   "src": "ronja/1-home.txt:512",
    "days": [
     "home"
    ],
@@ -3720,7 +3640,7 @@
    "id": "saari_sick",
    "npc": "ronja_saari",
    "at": "talk",
-   "src": "ronja/1-home.txt:527",
+   "src": "ronja/1-home.txt:518",
    "days": [
     "home"
    ],
@@ -3749,7 +3669,7 @@
    "id": "saari_last",
    "npc": "ronja_saari",
    "at": "talk",
-   "src": "ronja/1-home.txt:533",
+   "src": "ronja/1-home.txt:524",
    "days": [
     "home"
    ],
@@ -3889,7 +3809,7 @@
    "id": "saari_empty",
    "npc": "",
    "at": "spot",
-   "src": "ronja/1-home.txt:553",
+   "src": "ronja/1-home.txt:544",
    "spot": [
     -63.8,
     0,
@@ -3976,7 +3896,7 @@
    "id": "timo_early",
    "npc": "ronja_timo",
    "at": "talk",
-   "src": "ronja/1-home.txt:565",
+   "src": "ronja/1-home.txt:556",
    "days": [
     "home"
    ],
@@ -4044,7 +3964,7 @@
    "id": "timo_last",
    "npc": "ronja_timo",
    "at": "talk",
-   "src": "ronja/1-home.txt:575",
+   "src": "ronja/1-home.txt:566",
    "days": [
     "home"
    ],
@@ -4127,7 +4047,7 @@
       },
       {
        "who": "ronja_timo",
-       "text": "It was in the pier wall behind a stone and it's really old and it says what you wrote on the board.",
+       "text": "It was in the pier wall behind a stone and it's really old and it says the same as your bit of paper.",
        "mood": "thinking"
       },
       {
@@ -4304,7 +4224,7 @@
    "id": "timo_after",
    "npc": "ronja_timo",
    "at": "talk",
-   "src": "ronja/1-home.txt:615",
+   "src": "ronja/1-home.txt:606",
    "days": [
     "home"
    ],
@@ -4330,7 +4250,7 @@
    "id": "m_second",
    "npc": "",
    "at": "spot",
-   "src": "ronja/1-home.txt:621",
+   "src": "ronja/1-home.txt:612",
    "spot": [
     -47,
     0,
@@ -4405,7 +4325,7 @@
    "id": "halme_early",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/1-home.txt:635",
+   "src": "ronja/1-home.txt:626",
    "days": [
     "home"
    ],
@@ -4443,7 +4363,7 @@
    "id": "halme_lift",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/1-home.txt:641",
+   "src": "ronja/1-home.txt:632",
    "days": [
     "home"
    ],
@@ -4618,7 +4538,7 @@
    "id": "home_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/1-home.txt:667",
+   "src": "ronja/1-home.txt:658",
    "days": [
     "home"
    ],
@@ -5179,44 +5099,6 @@
       },
       {
        "cue": {
-        "c": "put",
-        "who": "board",
-        "at": "board_onni"
-       }
-      },
-      {
-       "cue": {
-        "c": "shot",
-        "from": [
-         7,
-         1.8,
-         -5.4
-        ],
-        "look": [
-         7.4,
-         1.6,
-         -9.6
-        ]
-       }
-      },
-      {
-       "cue": {
-        "c": "wait",
-        "s": 1.8
-       }
-      },
-      {
-       "cue": {
-        "c": "sound",
-        "id": "hammer"
-       }
-      },
-      {
-       "who": "",
-       "text": "His board was there before me. Three."
-      },
-      {
-       "cue": {
         "c": "shot",
         "from": [
          17.4,
@@ -5760,7 +5642,7 @@
    "id": "rasmus_rack",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:103",
+   "src": "ronja/2-harbour.txt:98",
    "days": [
     "harbour"
    ],
@@ -6089,7 +5971,7 @@
    "id": "gull_market",
    "npc": "",
    "at": "spot",
-   "src": "ronja/2-harbour.txt:151",
+   "src": "ronja/2-harbour.txt:146",
    "spot": [
     7.6,
     0,
@@ -6270,7 +6152,7 @@
    "id": "gull_quay",
    "npc": "",
    "at": "spot",
-   "src": "ronja/2-harbour.txt:175",
+   "src": "ronja/2-harbour.txt:170",
    "spot": [
     38.7,
     0,
@@ -6458,7 +6340,7 @@
    "id": "gull_lost",
    "npc": "",
    "at": "call",
-   "src": "ronja/2-harbour.txt:202",
+   "src": "ronja/2-harbour.txt:197",
    "days": [
     "harbour"
    ],
@@ -6598,7 +6480,7 @@
    "id": "letter_mine",
    "npc": "",
    "at": "call",
-   "src": "ronja/2-harbour.txt:224",
+   "src": "ronja/2-harbour.txt:219",
    "days": [
     "harbour"
    ],
@@ -6657,7 +6539,7 @@
    "id": "hilda_stamp",
    "npc": "hilda_sorter",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:235",
+   "src": "ronja/2-harbour.txt:230",
    "days": [
     "harbour",
     "granary"
@@ -6828,7 +6710,7 @@
    "id": "bram_step",
    "npc": "old_bram",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:262",
+   "src": "ronja/2-harbour.txt:257",
    "days": [
     "harbour"
    ],
@@ -6966,7 +6848,7 @@
    "id": "pip_boats",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:283",
+   "src": "ronja/2-harbour.txt:278",
    "days": [
     "harbour"
    ],
@@ -7103,7 +6985,7 @@
    "id": "rasmus_after",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:303",
+   "src": "ronja/2-harbour.txt:298",
    "days": [
     "harbour"
    ],
@@ -7130,7 +7012,7 @@
    "id": "harbour_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/2-harbour.txt:309",
+   "src": "ronja/2-harbour.txt:304",
    "days": [
     "harbour"
    ],
@@ -7703,47 +7585,9 @@
       },
       {
        "cue": {
-        "c": "put",
-        "who": "board",
-        "at": "board_onni"
-       }
-      },
-      {
-       "cue": {
-        "c": "shot",
-        "from": [
-         7,
-         1.8,
-         -5.4
-        ],
-        "look": [
-         7.4,
-         1.6,
-         -9.6
-        ]
-       }
-      },
-      {
-       "cue": {
         "c": "black",
         "on": false
        }
-      },
-      {
-       "cue": {
-        "c": "wait",
-        "s": 1.8
-       }
-      },
-      {
-       "cue": {
-        "c": "sound",
-        "id": "hammer"
-       }
-      },
-      {
-       "who": "",
-       "text": "Two. Nobody ever saw who changed it."
       },
       {
        "cue": {
@@ -8028,7 +7872,7 @@
    "id": "pip_never",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/3-steps.txt:71",
+   "src": "ronja/3-steps.txt:66",
    "days": [
     "granary"
    ],
@@ -8162,7 +8006,7 @@
    "id": "rasmus_maps",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "ronja/3-steps.txt:91",
+   "src": "ronja/3-steps.txt:86",
    "days": [
     "granary"
    ],
@@ -8236,7 +8080,7 @@
    "id": "vesa_rhyme",
    "npc": "vesa_teacher",
    "at": "talk",
-   "src": "ronja/3-steps.txt:102",
+   "src": "ronja/3-steps.txt:97",
    "days": [
     "granary"
    ],
@@ -8333,7 +8177,7 @@
    "id": "hilda_row",
    "npc": "hilda_sorter",
    "at": "talk",
-   "src": "ronja/3-steps.txt:118",
+   "src": "ronja/3-steps.txt:113",
    "days": [
     "granary"
    ],
@@ -8458,7 +8302,7 @@
    "id": "the_steps",
    "npc": "",
    "at": "spot",
-   "src": "ronja/3-steps.txt:137",
+   "src": "ronja/3-steps.txt:132",
    "spot": [
     -1.6,
     0,
@@ -8845,7 +8689,7 @@
    "id": "pip_key",
    "npc": "",
    "at": "spot",
-   "src": "ronja/3-steps.txt:189",
+   "src": "ronja/3-steps.txt:184",
    "spot": [
     0,
     0,
@@ -8956,7 +8800,7 @@
    "id": "steps_back",
    "npc": "",
    "at": "spot",
-   "src": "ronja/3-steps.txt:206",
+   "src": "ronja/3-steps.txt:201",
    "spot": [
     -1.6,
     0,
@@ -9160,7 +9004,7 @@
    "id": "steps_late",
    "npc": "",
    "at": "call",
-   "src": "ronja/3-steps.txt:237",
+   "src": "ronja/3-steps.txt:232",
    "days": [
     "granary"
    ],
@@ -9378,7 +9222,7 @@
    "id": "steps_after",
    "npc": "",
    "at": "call",
-   "src": "ronja/3-steps.txt:270",
+   "src": "ronja/3-steps.txt:265",
    "days": [
     "granary"
    ],
@@ -9730,7 +9574,7 @@
    "id": "juho_window",
    "npc": "juho_net",
    "at": "talk",
-   "src": "ronja/3-steps.txt:317",
+   "src": "ronja/3-steps.txt:312",
    "days": [
     "granary"
    ],
@@ -9811,7 +9655,7 @@
    "id": "eino_door",
    "npc": "eino_fisher",
    "at": "talk",
-   "src": "ronja/3-steps.txt:328",
+   "src": "ronja/3-steps.txt:323",
    "days": [
     "granary"
    ],
@@ -9931,7 +9775,7 @@
    "id": "pip_wait",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/3-steps.txt:343",
+   "src": "ronja/3-steps.txt:338",
    "days": [
     "granary"
    ],
@@ -9992,7 +9836,7 @@
    "id": "granary_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/3-steps.txt:350",
+   "src": "ronja/3-steps.txt:345",
    "days": [
     "granary"
    ],
@@ -10373,47 +10217,9 @@
       },
       {
        "cue": {
-        "c": "put",
-        "who": "board",
-        "at": "board_onni"
-       }
-      },
-      {
-       "cue": {
-        "c": "shot",
-        "from": [
-         7,
-         1.8,
-         -5.4
-        ],
-        "look": [
-         7.4,
-         1.6,
-         -9.6
-        ]
-       }
-      },
-      {
-       "cue": {
         "c": "black",
         "on": false
        }
-      },
-      {
-       "cue": {
-        "c": "wait",
-        "s": 1.8
-       }
-      },
-      {
-       "cue": {
-        "c": "sound",
-        "id": "hammer"
-       }
-      },
-      {
-       "who": "",
-       "text": "One."
       },
       {
        "cue": {
@@ -10648,7 +10454,7 @@
    "id": "henrik_below",
    "npc": "henrik_ropes",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:67",
+   "src": "ronja/4-cliffs.txt:62",
    "days": [
     "cliffs"
    ],
@@ -10736,7 +10542,7 @@
    "id": "meri_top",
    "npc": "meri_painter",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:78",
+   "src": "ronja/4-cliffs.txt:73",
    "days": [
     "cliffs"
    ],
@@ -10873,7 +10679,7 @@
    "id": "the_tin",
    "npc": "",
    "at": "spot",
-   "src": "ronja/4-cliffs.txt:96",
+   "src": "ronja/4-cliffs.txt:91",
    "spot": [
     -82,
     7.5,
@@ -11012,7 +10818,7 @@
    "id": "aarne_lamp",
    "npc": "aarne_keeper",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:116",
+   "src": "ronja/4-cliffs.txt:111",
    "days": [
     "cliffs"
    ],
@@ -11169,7 +10975,7 @@
    "id": "halme_news",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:139",
+   "src": "ronja/4-cliffs.txt:134",
    "days": [
     "cliffs"
    ],
@@ -11521,7 +11327,7 @@
    "id": "cliffs_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/4-cliffs.txt:188",
+   "src": "ronja/4-cliffs.txt:183",
    "days": [
     "cliffs"
    ],
@@ -12118,47 +11924,9 @@
       },
       {
        "cue": {
-        "c": "put",
-        "who": "board",
-        "at": "board_onni"
-       }
-      },
-      {
-       "cue": {
-        "c": "shot",
-        "from": [
-         7,
-         1.8,
-         -5.4
-        ],
-        "look": [
-         7.4,
-         1.6,
-         -9.6
-        ]
-       }
-      },
-      {
-       "cue": {
         "c": "black",
         "on": false
        }
-      },
-      {
-       "cue": {
-        "c": "wait",
-        "s": 1.8
-       }
-      },
-      {
-       "cue": {
-        "c": "sound",
-        "id": "hammer"
-       }
-      },
-      {
-       "who": "",
-       "text": "Noon."
       },
       {
        "cue": {
@@ -12270,7 +12038,7 @@
    "id": "fog_1",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:47",
+   "src": "ronja/5-hill.txt:42",
    "spot": [
     57,
     0,
@@ -12413,7 +12181,7 @@
    "id": "fog_2",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:65",
+   "src": "ronja/5-hill.txt:60",
    "spot": [
     71,
     1.8,
@@ -12535,7 +12303,7 @@
    "id": "fog_lost",
    "npc": "",
    "at": "call",
-   "src": "ronja/5-hill.txt:82",
+   "src": "ronja/5-hill.txt:77",
    "days": [
     "hill"
    ],
@@ -12659,7 +12427,7 @@
    "id": "gate_met",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:103",
+   "src": "ronja/5-hill.txt:98",
    "spot": [
     94.4,
     0,
@@ -13022,7 +12790,7 @@
    "id": "gate_note",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:158",
+   "src": "ronja/5-hill.txt:153",
    "spot": [
     94.4,
     0,
@@ -13225,7 +12993,7 @@
    "id": "noon",
    "npc": "",
    "at": "call",
-   "src": "ronja/5-hill.txt:187",
+   "src": "ronja/5-hill.txt:182",
    "days": [
     "hill"
    ],
@@ -13303,7 +13071,7 @@
    "id": "liisa_after",
    "npc": "liisa_hill",
    "at": "talk",
-   "src": "ronja/5-hill.txt:199",
+   "src": "ronja/5-hill.txt:194",
    "days": [
     "hill"
    ],
@@ -13378,7 +13146,7 @@
    "id": "halla_noon",
    "npc": "halla_post",
    "at": "talk",
-   "src": "ronja/5-hill.txt:209",
+   "src": "ronja/5-hill.txt:204",
    "days": [
     "hill"
    ],
@@ -13618,7 +13386,7 @@
    "id": "bram_friday",
    "npc": "old_bram",
    "at": "talk",
-   "src": "ronja/5-hill.txt:244",
+   "src": "ronja/5-hill.txt:239",
    "days": [
     "hill"
    ],
@@ -13768,7 +13536,7 @@
    "id": "juho_friday",
    "npc": "juho_net",
    "at": "talk",
-   "src": "ronja/5-hill.txt:266",
+   "src": "ronja/5-hill.txt:261",
    "days": [
     "hill"
    ],
@@ -13861,7 +13629,7 @@
    "id": "pip_evening",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/5-hill.txt:279",
+   "src": "ronja/5-hill.txt:274",
    "days": [
     "hill"
    ],
@@ -14119,7 +13887,7 @@
    "id": "pip_late",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/5-hill.txt:318",
+   "src": "ronja/5-hill.txt:313",
    "days": [
     "hill"
    ],
@@ -14170,7 +13938,7 @@
    "id": "hill_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/5-hill.txt:326",
+   "src": "ronja/5-hill.txt:321",
    "days": [
     "hill"
    ],
@@ -14930,7 +14698,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:245"
+   "src": "ronja/0-story.txt:243"
   },
   {
    "id": "tin",
@@ -15115,7 +14883,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:288"
+   "src": "ronja/0-story.txt:286"
   },
   {
    "id": "grain",
@@ -15722,7 +15490,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:322"
+   "src": "ronja/0-story.txt:320"
   },
   {
    "id": "notice",
@@ -16077,7 +15845,7 @@
     "id": "grain",
     "is": "delivered"
    },
-   "src": "ronja/0-story.txt:416"
+   "src": "ronja/0-story.txt:414"
   },
   {
    "id": "drawer",
@@ -16147,7 +15915,7 @@
     "id": "grain",
     "is": "returned"
    },
-   "src": "ronja/0-story.txt:426"
+   "src": "ronja/0-story.txt:424"
   },
   {
    "id": "bag",
@@ -16212,7 +15980,7 @@
     "The rest comes with the next post."
    ],
    "more": true,
-   "src": "ronja/0-story.txt:436"
+   "src": "ronja/0-story.txt:434"
   }
  ],
  "stands": {
@@ -16476,24 +16244,6 @@
    ],
    "yaw": 0.0,
    "name": "the coast road"
-  },
-  "board_road": {
-   "pos": [
-    -48.2,
-    0,
-    -291
-   ],
-   "yaw": 1.1519,
-   "name": "the road"
-  },
-  "board_onni": {
-   "pos": [
-    7.4,
-    0,
-    -9.6
-   ],
-   "yaw": 0.0,
-   "name": "the post office"
   },
   "boat_out": {
    "pos": [

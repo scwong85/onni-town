@@ -25,12 +25,7 @@ scene hill_dawn at dawn
   @ put lantern fog_a_lamp
   @ face np you
   @ wait 0.8
-  @ put board board_onni
-  @ shot 7 1.8 -5.4 look 7.4 1.6 -9.6
   @ black off
-  @ wait 1.8
-  @ sound hammer
-  > Noon.
   @ shot 26 3 1 look 36 1 -8
   @ feel you sad
   > Friday. The company shuts my grandfather's road at noon. I had a hook, two odd socks, and no route.

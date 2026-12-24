@@ -4,7 +4,7 @@ import { TICK_RATE } from './constants';
 import { CAPSULE_CENTER_Y } from './physics';
 import type { PlayerState } from './players';
 import {
-  advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, learnSkill, mailOver, openScene, taskOver, SHAPES, sceneAt, sceneOpen, sceneWith, questionNow,
+  advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, learnSkill, mailOver, openScene, taskOver, SHAPES, sceneAt, sceneOpen, sceneWith,
   type Line, type StoryContent, type StoryEnv, type StoryRun, type StoryState, type Talking,
 } from './story';
 import type { Box } from './level';
@@ -144,8 +144,6 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       p.talents = skillKit(tree, run.state).talents;
       refreshPerks(w.state, p);
     }
-    const asked = Boolean(questionNow(content, run.state, env(w)));
-    if (w.state.plan.story && asked !== Boolean(w.state.plan.story.asked)) w.state.plan.story = { ...w.state.plan.story, asked };
     if (run.late && w.state.plan.story && !w.state.plan.story.late) w.state.plan.story = { ...w.state.plan.story, late: true };
     const t = run.talk;
     const who = t?.line?.who;

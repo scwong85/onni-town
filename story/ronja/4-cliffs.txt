@@ -25,12 +25,7 @@ scene cliffs_dawn at dawn
   @ put you ropewalk_you
   @ do henrik work
   @ wait 0.8
-  @ put board board_onni
-  @ shot 7 1.8 -5.4 look 7.4 1.6 -9.6
   @ black off
-  @ wait 1.8
-  @ sound hammer
-  > One.
   @ shot -50 4 -24 look -72 6 -48
   @ feel you brave
   > Thursday. The light had gone up the cliffs, so I went to see the man who knows about ropes.

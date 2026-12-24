@@ -5,7 +5,7 @@ import type { Kit } from './kit';
 import { paintSculpt, sculptGeometry, type Prim, type V3 } from './petsculpt';
 
 /** The things of a cut scene: the company's little red van, the mail boat that takes back what was not delivered, a small white box, a gull, an old envelope, a lantern,
- * a doorway that was bricked up, its little iron door shut (`wall`) or open (`hole`), and the company's board with the days on it. They face +z. */
+ * and a doorway that was bricked up, its little iron door shut (`wall`) or open (`hole`). They face +z. */
 export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
   const g = new THREE.Group();
   const part = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, rot = 0) => {
@@ -55,8 +55,6 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
       part(box(0.94, 0.94, 0.02), '#14121a', 0, 0.52, 0.14);
       part(box(0.94, 0.94, 0.08), '#4c5a63', 1.02, 0.52, 0.26);
     }
-  } else if (id === 'board') {
-    makeBoard(kit, g);
   } else if (id === 'lantern') {
     part(new THREE.CylinderGeometry(0.1, 0.13, 0.05, 12), '#4a4038', 0, 0, 0);
     part(new THREE.CylinderGeometry(0.03, 0.12, 0.1, 12), '#4a4038', 0, 0.3, 0);
@@ -71,43 +69,6 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
     part(box(0.04, 0.05, 0.12), '#d8402f', 0, 0.11, 0);
   }
   return g;
-}
-
-/** What the company puts up on a road it closes: the days that are left, large; and under them, once somebody has chalked it there, the question. */
-function makeBoard(kit: Kit, g: THREE.Group): void {
-  const part = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number) => {
-    const m = new THREE.Mesh(geo, kit.variant(hex));
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    m.add(new THREE.Mesh(kit.hull(geo), kit.outlineMaterial(0.9)));
-    g.add(m);
-  };
-  for (const x of [-0.66, 0.66]) part(new THREE.BoxGeometry(0.12, 2.5, 0.12), '#6d5138', x, 1.25, -0.05);
-  part(new THREE.BoxGeometry(1.7, 1.9, 0.08), '#c8402f', 0, 1.65, 0);
-  const canvas = document.createElement('canvas');
-  canvas.width = 512; canvas.height = 576;
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 4;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.56, 1.755), new THREE.MeshBasicMaterial({ map }));
-  face.position.set(0, 1.65, 0.05);
-  g.add(face);
-  let shown = '';
-  g.userData.paint = (left: number, asked: boolean) => {
-    const key = `${left} ${asked}`;
-    if (key === shown) return;
-    shown = key;
-    const c = canvas.getContext('2d')!;
-    c.fillStyle = '#26302f'; c.fillRect(0, 0, 512, 576);
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    const say = (text: string, y: number, font: string, fill: string, tilt = 0) => { c.save(); c.translate(256, y); c.rotate(tilt); c.font = font; c.fillStyle = fill; c.fillText(text, 0, 0, 480); c.restore(); };
-    say('ROAD 11 CLOSES', 46, "44px 'Lilita One', sans-serif", '#fff6e4');
-    say(left > 0 ? String(left) : 'NOON', left > 0 ? 218 : 230, `${left > 0 ? 300 : 170}px 'Lilita One', sans-serif`, left > 1 ? '#fff6e4' : '#ff8a6a');
-    say(left > 1 ? 'DAYS LEFT' : left ? 'DAY LEFT' : 'TODAY', left > 0 ? 382 : 370, "50px 'Lilita One', sans-serif", '#fff6e4');
-    if (asked) { say('WHY DID THE', 462, "italic 700 50px 'Segoe Print', 'Comic Sans MS', cursive", '#ffd27a', -0.05); say('POST STOP?', 522, "italic 700 50px 'Segoe Print', 'Comic Sans MS', cursive", '#ffd27a', -0.05); }
-    map.needsUpdate = true;
-  };
-  g.userData.paint(4, false);
 }
 
 /** Something to run and jump over on one day of a story: fish crates, a raft of planks on barrels, a flat fishing boat at anchor. */

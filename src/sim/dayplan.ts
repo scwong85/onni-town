@@ -198,7 +198,7 @@ export interface DayPlan {
   drafts: boolean;
   /** A day of story mode; without a clock, only the courier (or the story) ends it. */
   story?: { clock: boolean; /** The day is somewhere else, under this name. */ place?: string; /** The light has turned to evening. */ late?: boolean; /** A cut scene, and the things it left standing. */ stage?: Stage; /** The faces of the talk going on. */ cast?: Cast;
-    /** Things to run and jump over, only today. */ blocks?: StoryBlock[]; /** Days until the story's question has to be answered, and whether it has been asked. */ left?: number; asked?: boolean };
+    /** Things to run and jump over, only today. */ blocks?: StoryBlock[]; };
   /** F2: today is a Festival (free play). */
   festival?: { id: string; name: string };
   /** Pets that came along today, one per courier at most (M13). */
