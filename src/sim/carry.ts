@@ -182,7 +182,8 @@ export function movementMods(
   const mods: MoveMods = {
     ...NO_MODS, speedMul, noGlide, jumpSpeed: cart ? 0 : jumpSpeed * perks.jump, tether,
     glideSpeed: MOVEMENT.glideSpeed * perks.glideSpeed, glideFall: MOVEMENT.glideFall * perks.glideFall,
-    grip: thin ? Math.min(env.grip, THIN_ICE.grip) : snow && !env.snow ? 1 : env.grip, wind: env.wind,
+    // M41: a reindeer at your side knows where to put your feet in the snow.
+    grip: thin ? Math.min(env.grip, THIN_ICE.grip) : (snow && !env.snow) || pets.some((q) => q.owner === self.id && getPetDef(q.kind).surefoot) ? 1 : env.grip, wind: env.wind,
     // M31 Mantle: no climbing with a two-person parcel or the cart; a stack on the hands climbs slower.
     mantle: held && (isDuo(held.defId) || held.cart) ? 0
       : parcels.some((q) => q.stack && !q.delivered && q.petOf === self.id) ? CLIMB.stackTime : CLIMB.time,

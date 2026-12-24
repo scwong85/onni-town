@@ -79,6 +79,8 @@ export interface DeliveryRecord {
   pet?: PetKind;
   /** M38: the animal along that suited this mail. */
   paws?: PetKind;
+  /** M41: ... because of a trick another animal taught it. */
+  taught?: true;
 }
 
 export type WorldEvent =
@@ -177,6 +179,8 @@ export interface SurpriseState { next: number; seal: boolean; live: LiveHappenin
 /** A courier's pet; `slot` tells a courier's pets apart (0 first; play test after M14: up to four each). */
 export interface PetState {
   owner: number; slot: number; kind: PetKind; pos: Vec3; vel: Vec3; facing: number; fetching: number;
+  /** M41: the animal whose trick it has learned: it is good with that one's mail too. */
+  trick?: PetKind;
   /** M18: sent off to deliver this parcel (uid; -1: at heel). M22: -2, running back to its courier afterwards. */
   errand?: number;
   /** M22 Dispatcher's capstone: back from a 3-star errand, it runs home at double speed. */
@@ -301,7 +305,7 @@ export function beginDay(world: World, plan: DayPlan): void {
   for (const dp of plan.pets ?? []) {
     const owner = s.players[dp.owner];
     const slot = s.pets.filter((q) => q.owner === dp.owner).length;
-    if (owner?.active && slot < MAX_PETS) s.pets.push(newPet(owner, dp.kind, slot));
+    if (owner?.active && slot < MAX_PETS) s.pets.push(newPet(owner, dp.kind, slot, dp.trick));
   }
   // Round days (M17) have no dawn draft: day 1's dawn pick is made before the day, the rest come every 3rd delivery.
   if (plan.drafts && !plan.round) openDraftRound(world);
@@ -309,14 +313,18 @@ export function beginDay(world: World, plan: DayPlan): void {
   s.surprise = { next: 0, seal: false, live: [] };
 }
 
+/** M41: which animal's trick each of a courier's animals knows. */
+export type Tricks = Partial<Record<PetKind, PetKind>>;
+
 /**
  * F2: in free play a pet bought or switched on in a shop comes along at once (and one switched off goes home);
  * pets that stay keep their place. Rounds change pets only between days.
  */
-export function syncPets(world: World, id: number, kinds: readonly PetKind[]): void {
+export function syncPets(world: World, id: number, kinds: readonly PetKind[], tricks: Tricks = {}): void {
   const s = world.state;
   const owner = s.players[id];
   if (!owner?.active || s.plan?.round) return;
+  for (const q of s.pets) if (q.owner === id) { if (tricks[q.kind]) q.trick = tricks[q.kind]; else delete q.trick; }
   const want = [...kinds].slice(0, MAX_PETS);
   const mine = s.pets.filter((q) => q.owner === id && !isOut(q));
   if (mine.length !== s.pets.filter((q) => q.owner === id).length) return; // one is on an errand: wait for it
@@ -327,12 +335,12 @@ export function syncPets(world: World, id: number, kinds: readonly PetKind[]): v
   for (const kind of left) {
     let slot = 0;
     while (s.pets.some((q) => q.owner === id && q.slot === slot)) slot++;
-    s.pets.push(newPet(owner, kind, slot));
+    s.pets.push(newPet(owner, kind, slot, tricks[kind]));
   }
 }
 
-const newPet = (owner: PlayerState, kind: PetKind, slot = 0): PetState =>
-  ({ owner: owner.id, slot, kind, pos: { x: owner.pos.x - 1 - slot * 0.6, y: owner.pos.y - CAPSULE_CENTER_Y, z: owner.pos.z + 1 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, fetching: -1, errand: -1 });
+const newPet = (owner: PlayerState, kind: PetKind, slot = 0, trick?: PetKind): PetState =>
+  ({ ...(trick ? { trick } : {}), owner: owner.id, slot, kind, pos: { x: owner.pos.x - 1 - slot * 0.6, y: owner.pos.y - CAPSULE_CENTER_Y, z: owner.pos.z + 1 }, vel: { x: 0, y: 0, z: 0 }, facing: 0, fetching: -1, errand: -1 });
 
 /** Pets one courier may bring (M18: Wilma's pack, with Kennels). */
 export const MAX_PETS = 6;
@@ -500,7 +508,7 @@ function stepAnimals(world: World): void {
   const s = world.state;
   if (!s.wild.length) return;
   const open = s.plan.open ?? [], fraction = dayFraction(s.tick, s.day.dayLength);
-  const seekers = s.players.filter((p) => p.active).map((p) => ({ id: p.id, x: p.pos.x, z: p.pos.z, speed: Math.hypot(p.vel.x, p.vel.z), grounded: p.grounded }));
+  const seekers = s.players.filter((p) => p.active).map((p) => ({ id: p.id, x: p.pos.x, y: p.pos.y - CAPSULE_CENTER_Y, z: p.pos.z, speed: Math.hypot(p.vel.x, p.vel.z), grounded: p.grounded, landed: p.landed }));
   const thrown = s.parcels.filter((q) => q.flying && !q.delivered && q.thrownBy >= 0).map((q) => ({ x: q.pos.x, y: q.pos.y, z: q.pos.z, by: q.thrownBy }));
   for (const w of [...s.wild]) {
     if (!isAbroad(animalDef(w.kind)!, s.plan.weather, fraction, open)) continue;
@@ -1027,12 +1035,14 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // The goat at heel (M22 Wilma's pet jobs): her parcels, in hand, satchel or on a pet, drift less.
     const keeper = holder ?? (parcel.pet ? s.players[parcel.petOf ?? -1] : undefined);
     const goat = keeper ? Math.max(0, 1 - JOB.goatDrift * jobOf(s, keeper, 'goat')) : 1;
+    // M41: hot mail beside a reindeer cools slower, whoever carries it for her.
+    const coat = keeper && s.pets.length && getParcelDef(parcel.defId).traits.includes('hot') ? Math.min(1, ...heelPets(s.pets, keeper.id).map((q) => getPetDef(q.kind).warms ?? 1)) : 1;
     // Ring (M23c Shepherd): what the herd carries inside its circle drifts less.
     const ring = parcel.pet && keeper && keeper.perks.formation && keeper.formation === 2 ? 1 - (1 - HERD.ringDrift) * keeper.perks.formationBoost : 1;
     // R3 Fell Valley: the deep cold speeds the drift of hot and cold parcels (Stove Warm and its kin cut how much of it they feel).
     const air = coldAt(parcel.pos.x, parcel.pos.z);
     const chill = air === 1 ? 1 : 1 + (air - 1) * (holder ? holder.perks.cold : 1);
-    driftTemperature(parcel, dt, chill * (holder?.perks.hotCoals ? (Math.hypot(holder.vel.x, holder.vel.z) > 1 ? 0 : 3) : 1) * (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * ring * shift);
+    driftTemperature(parcel, dt, chill * (holder?.perks.hotCoals ? (Math.hypot(holder.vel.x, holder.vel.z) > 1 ? 0 : 3) : 1) * (holder ? holder.perks.drift : s.shared.includes('thermos') ? 0.5 : 1) * rain * potato * flask * pouch * goat * coat * ring * shift);
     if (parcel.flying) {
       const thrower = parcel.thrownBy >= 0 ? s.players[parcel.thrownBy] : undefined;
       if (thrower?.perks.homing) steer(parcel, now.posOf(parcel.recipientId), thrower.perks.homing, dt);
@@ -1289,7 +1299,8 @@ function softLanding(s: WorldState, p: PlayerState, dt: number): void {
     }
   }
   if (p.landed <= 0 || p.perks.sturdy) return;
-  const jump = Boolean(p.jumped) && !p.perks.fragileAir && p.landed > SOFT.hop;
+  // M41: a puffin at heel softens a jump's landing (not a real fall).
+  const jump = Boolean(p.jumped) && !p.perks.fragileAir && p.landed > SOFT.hop && !heelPets(s.pets, p.id).some((q) => getPetDef(q.kind).softens);
   // Below zero marks a jump's landing, which reaches the satchel too.
   if (jump || p.landed > PARCEL.hardLandingSpeed) { p.crackIn = SKIP.within + 1e-6; p.crackAt = jump ? -p.landed : p.landed; }
 }
@@ -2643,10 +2654,14 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const herdWarmth = (parcel.pet && via !== 'pet' ? k.petBackWarmth : 0) + (herdPass && k.tossLead && k.herdHandOver && (parcel.petSlot ?? 0) === p.lead ? 1 : 0) + piper;
   // Stopwatch (M23b Rush): due mail beaten by 30 s or more.
   const early = k.stopwatch && onTime && due !== undefined && due - dayNow >= EXPRESS.stopwatch / s.day.dayLength ? 1 : 0;
-  const paws = s.plan.paws && stars > 0 && (p.paws ?? 0) < PAWS_A_DAY ? s.pets.find((q) => q.owner === p.id && matches(q.kind, {
+  const suits = s.plan.paws && stars > 0 && (p.paws ?? 0) < PAWS_A_DAY ? {
     traits: def.traits, size: def.size, distance: trip, riddle: Boolean(s.plan.parcels[parcel.uid]?.quest), dropped: Boolean(parcel.down),
-    thrown: via === 'throw' || via === 'drop' || via === 'slot', due: due !== undefined,
-  }))?.kind : undefined;
+    thrown: via === 'throw' || via === 'drop' || via === 'slot', due: due !== undefined, night: golden || s.plan.weather === 'fog',
+  } : undefined;
+  const atHeel = suits ? s.pets.filter((q) => q.owner === p.id) : [];
+  const born = atHeel.find((q) => matches(q.kind, suits!))?.kind;
+  // M41: or one that learned the trick from another.
+  const paws = born ?? atHeel.find((q) => q.trick && matches(q.trick, suits!))?.kind;
   if (paws) p.paws = (p.paws ?? 0) + 1;
   if (via !== 'pet' && via !== 'chain') { if (stars > 0) payLine(p); else p.line = 0; }
   const extraWarmth = stars > 0 ? (paws ? 1 : 0) + (fine ? 1 : 0) + k.bargainStars + (stop > 0 ? 1 : 0) + early + herdWarmth + kaiWarmth + smashWarmth + towerWarmth + leanWarmth + runWarmth + (onTime ? k.dueWarmth : 0) + (warm ? k.warmWarmth : 0) + (via === 'throw' && k.airMail ? SIGNATURE_WARMTH.airMail : 0) + (via === 'drop' && k.airDrop ? SIGNATURE_WARMTH.airDrop : 0) + (parcel.bag && !parcel.stack ? k.satchelWarmth : 0) + (myPets >= 3 ? k.kindWords : 0) + (def.size === 'duo' ? k.removals : 0) : 0;
@@ -2705,7 +2720,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
     playerId: p.id, defId: parcel.defId, urgentBonus, forPlayer: parcel.forPlayer, streak, tipParts, trip: Math.round(trip), ...(run >= 2 ? { run } : {}), ...(juggles >= 2 ? { juggle: juggles } : {}), ...(express ? { express: true } : {}), ...(stop ? { route: stop } : {}), ...(late ? { late: true } : {}),
     ...(flourishes.length ? { flourishes } : {}),
     ...(stars < 3 ? { why: shortfallReasons({ stars, condition: parcel.condition, quality: temperatureQuality(parcel.defId, parcel.temperature), traits: def.traits, late }) } : {}),
-    ...(via ? { via } : {}), ...(distance ? { distance: Math.round(distance * 10) / 10 } : {}), ...(petKind ? { pet: petKind } : {}), ...(paws ? { paws } : {}),
+    ...(via ? { via } : {}), ...(distance ? { distance: Math.round(distance * 10) / 10 } : {}), ...(petKind ? { pet: petKind } : {}), ...(paws ? { paws } : {}), ...(paws && !born ? { taught: true as const } : {}),
   };
   s.deliveries.push(record);
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });

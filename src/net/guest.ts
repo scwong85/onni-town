@@ -206,11 +206,11 @@ export class GuestSession implements Session {
     return (idx ?? []).flatMap((i) => (all[i]?.breakable ? [all[i]!.breakable!] : []));
   }
 
-  /** The snapshot's pets with their kind: a courier's pets are in the plan in slot order (the sim numbers them the same way). */
-  private petsWith<P extends { owner: number; slot?: number }>(list: readonly P[]): (P & { kind: PetKind })[] {
+  /** The snapshot's pets with their kind, which it carries since M41; without one, a courier's pets are in the plan in slot order (the sim numbers them the same way). */
+  private petsWith<P extends { owner: number; slot?: number; kind?: PetKind }>(list: readonly P[]): (P & { kind: PetKind })[] {
     const kinds = new Map<string, PetKind>();
     for (const p of this.plan?.pets ?? []) { let k = 0; while (kinds.has(`${p.owner}:${k}`)) k++; kinds.set(`${p.owner}:${k}`, p.kind); }
-    return list.flatMap((p) => { const kind = kinds.get(`${p.owner}:${p.slot ?? 0}`); return kind ? [{ ...p, kind }] : []; });
+    return list.flatMap((p) => { const kind = p.kind ?? kinds.get(`${p.owner}:${p.slot ?? 0}`); return kind ? [{ ...p, kind }] : []; });
   }
 
   view(alpha: number): FrameView {

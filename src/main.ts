@@ -9,7 +9,7 @@ import { InputManager } from './input';
 import { isTouchDevice, TouchControls, touchOrbit } from './input/touch';
 import { createFixedLoop } from './loop';
 import { GuestSession } from './net/guest';
-import { HostSession } from './net/host';
+import { cleanTricks, HostSession } from './net/host';
 import { createTransport } from './net/create';
 import type { Profile } from './net/protocol';
 import type { Session } from './net/session';
@@ -22,7 +22,7 @@ import { showChallenges } from './ui/challenges';
 import { taskDef } from './sim/tasks';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
-import { applyDay, applyRoundDay, meetAnimal, nameAnimal, addPostmark, recordOuting, finishRound, recordEventSeen, storyDue, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { applyDay, applyRoundDay, meetAnimal, nameAnimal, addPostmark, recordOuting, finishRound, recordEventSeen, storyDue, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, tricksOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { addMaterials, bondHas, bondLevels, emptyHome, fetchWish, getMaterial, pinnedProject, stillNeeds } from './sim/home';
 import { icon } from './ui/icons';
 import { districtLabel } from './ui/places';
@@ -41,7 +41,7 @@ import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK, perksFor, stampDefs, type Perks } from './sim/stamps';
 import type { ViewState } from './sim/view';
 import { districtAt, level as baseLevel, regionMusic } from './sim/level';
-import { animalDef } from './sim/animals';
+import { animalDef, pageFull } from './sim/animals';
 import type { DeliveryRecord } from './sim/world';
 import { breakables, createWorld, letterboxOf, perksOf, smashAhead, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { bottleStories, FIND_CHIME, findsLying, nearestFind } from './sim/finds';
@@ -177,7 +177,7 @@ async function boot() {
     }
     : {
       // F2: free play keeps a persistent book; Stamps that stories unlocked join the pool like a round's.
-      rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), gear: [...s.gear], pets: petsOf(s),
+      rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), gear: [...s.gear], pets: petsOf(s), tricks: tricksOf(s),
       questsDone: [...s.quests.done],
       free: { couriers: [...s.free.couriers], stamps: [...s.free.stamps], equipped: [...s.free.equipped], slots: FREE.slots, snacks: [...s.home.snacks] },
     });
@@ -222,7 +222,7 @@ async function boot() {
       teamRank: Math.max(1, ...profiles.map((p) => p.profile.rank)),
       // Everyone brings the pets they chose (M13), as many as their rank and harness allow.
       pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petCap(p.profile.rank, p.profile.gear ?? [], p.profile.free?.couriers))
-        .map((kind) => ({ owner: p.id, kind }))),
+        .map((kind) => ({ owner: p.id, kind, ...(cleanTricks(p.profile.tricks)[kind] ? { trick: cleanTricks(p.profile.tricks)[kind]! } : {}) }))),
       trophies: save.meta.trophies,
       // M38: today may hold an animal you have not met, and the right one along pays a star.
       ...(wildOn ? { known: Object.keys(save.animals) as PetKind[], paws: true } : {}),
@@ -635,11 +635,15 @@ async function boot() {
     const along = state.pets.filter((q) => q.owner === session.localId).map((q) => q.kind);
     if (!along.length || !state.plan) return;
     if (record.paws) hud.toast(`🐾 Just the right paws! <b>+1 ★</b> <span class="muted">${(save.animals[record.paws]?.name || getPetDef(record.paws).name)}</span>`, 2600);
-    const npc = baseLevel.npcs.find((n) => n.id === record.npcId);
+    const npc = baseLevel.npcs.find((n) => n.id === record.npcId), before = save.animals;
     persist(recordOuting(save, along, {
       day: state.plan.round ? state.plan.round.day : dayNumber, weather: state.plan.weather, golden: record.golden,
       district: npc ? districtAt(npc.pos[0], npc.pos[2]) : 'harbour', what: getParcelDef(record.defId).name, to: getNpcDef(record.npcId).name,
-    }, record.paws));
+    }, record.taught ? undefined : record.paws));
+    // M41: a page just filled: that animal can teach now.
+    for (const k of new Set(along)) if (save.animals[k] && pageFull(save.animals[k]!) && !(before[k] && pageFull(before[k]!))) {
+      hud.toast(`📖 ${save.animals[k]!.name || getPetDef(k).name}'s page is full! <span class="muted">It can teach another animal its trick: see the field book.</span>`, 4500);
+    }
   };
   const saveDay = (state: ViewState) => {
     if (saved || fixed || storyMode || !state.plan) return;
@@ -977,7 +981,7 @@ async function boot() {
     renderer.setChainGlow(hud.chainFull);
     // M38: once a day, what people have noticed about an animal that is out in this weather.
     if (state.plan?.wild?.length && hinted !== state.plan.seed) {
-      const a = animalDef(state.plan.wild[0]!);
+      const a = animalDef(state.plan.wild[state.plan.seed % state.plan.wild.length]!); // M41: any of them, so the newer ones are heard of too
       if (a) { hinted = state.plan.seed; window.setTimeout(() => hud.toast(`🐾 ${a.hint}`, 6000), 2500); }
     }
     {

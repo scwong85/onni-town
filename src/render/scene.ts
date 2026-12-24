@@ -15,7 +15,7 @@ import { THROW } from '../sim/flight';
 import { createDressing } from './dressing';
 import { createFinds } from './finds';
 import { createHooks } from './hooks';
-import { dayFraction } from '../sim/day';
+import { dayFraction, isGoldenHour } from '../sim/day';
 import { TICK_RATE } from '../sim/constants';
 import { CAPSULE_CENTER_Y } from '../sim/physics';
 import { level } from '../sim/level';
@@ -48,6 +48,8 @@ import { createHandoffFx } from './reactions';
 import { reactionFor, type ReactionPose } from '../ui/reactions';
 import { courierDefs } from '../sim/round';
 import { PetView } from './pets';
+import { animalDef } from '../sim/animals';
+import { createLichen } from './lichen';
 import { activityOf, WANDER, type Activity } from './activity';
 import { RANK_COST, RANK_NAMES } from '../save/save';
 import { getPetDef, parcelDefs, shopDefs, type PetKind } from '../sim/content';
@@ -220,6 +222,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const petLooks = new Map<number, string>();
   /** M38: one view per wild animal: the animal, a faint ring under it and the part of the ring you have filled. */
   const RING_SEGMENTS = 32;
+  /** M41: where the reindeer wants to go. */
+  let lichen: THREE.Group | null = null;
   const wildViews = new Map<PetKind, { view: PetView; ring: THREE.Mesh; back: THREE.Mesh }>();
   const wildFor = (kind: PetKind) => {
     let w = wildViews.get(kind);
@@ -761,7 +765,9 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       streamer.update(dt, focus);
       const wantFog = streamer.inside(focus.x, focus.z) === 'fogpoint' ? (restored.includes('fog_light') ? 0.8 : 0.6) : 1;
       const storyFog = state.plan?.story && !state.plan.story.late && state.plan.weather === 'fog' ? STORY_FOG : 1; // it lifts towards evening
-      regionFog += (wantFog * storyFog - regionFog) * Math.min(1, dt * 0.8);
+      // M41: an owl along sees further in fog.
+      const owl = state.pets?.some((q) => q.owner === localId && getPetDef(q.kind).sees) ? OWL_FOG : 1;
+      regionFog += (Math.min(1 / baseFog, wantFog * owl) * storyFog - regionFog) * Math.min(1, dt * 0.8);
       sky.setFogScale(baseFog * regionFog);
       dressing.update(dt, time, focus);
       dressing.setBroken(state.broken ?? []);
@@ -796,6 +802,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         v.back.position.copy(v.ring.position);
       }
       for (const [k, w] of wildViews) w.back.visible = w.view.group.visible && Boolean(state.wild?.some((x) => x.kind === k));
+      {
+        const out = state.wild?.some((x) => x.kind === 'reindeer') ?? false;
+        if (out && !lichen) scene.add(lichen = createLichen(kit, animalDef('reindeer')!.points.at(-1)!));
+        if (lichen) lichen.visible = out;
+      }
       // M39 hand-over: the neighbours who came to stand, and the line between them.
       showLine(state);
       for (const pet of state.pets ?? []) {
@@ -806,8 +817,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const loaded = state.parcels.some((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
         v.setBond(state.plan?.pets.find((x) => x.owner === pet.owner && x.kind === pet.kind)?.bond ?? 0);
         v.update(pet.pos, pet.facing, pet.moving, loaded, dt, time);
-        if (pet.kind === 'corgi' && pet.owner === localId) {
-          const q = state.parcels.find((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
+        const dark = getPetDef(pet.kind).sees && (state.plan?.weather === 'fog' || isGoldenHour(dayFraction(state.tick, state.day.dayLength), state.plan?.goldenFraction));
+        if ((pet.kind === 'corgi' || dark) && pet.owner === localId) {
+          // The corgi's own parcel; for an owl, the one in its courier's hands (a secret letter stays a riddle).
+          const q = dark ? state.parcels.find((x) => x.holder === localId && !x.delivered && !getParcelDef(x.defId).traits.includes('secret')) : state.parcels.find((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
           const npc = q ? npcs.find((n) => n.def.id === q.recipientId) : undefined;
           if (npc) {
             const at = npc.pose ?? { x: npc.def.pos[0], y: npc.def.pos[1], z: npc.def.pos[2] };
@@ -1275,6 +1288,8 @@ function filmView(v: View, where: (who: string) => { x: number; y: number; z: nu
 const STORY_EVENING = 0.93;
 /** Story mode: a foggy day is one you can see from close by. */
 const STORY_FOG = 0.4;
+/** M41: how much further you see in fog with an owl along. */
+const OWL_FOG = 1.6;
 const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿', mark: '🪨', beacon: '📍', letter: '✉️' };
 
 /** A quest's spot to visit: a red letterbox on a post, or a flower, shell, feather or sprig to pick up. */

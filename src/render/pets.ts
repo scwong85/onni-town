@@ -39,6 +39,9 @@ const GAIT: Record<PetKind, { freq: number; swing: number; bounce: number; roll:
   seal: { freq: 4.5, swing: 0.8, bounce: 0.06, roll: 0.05, pitch: 0.22 },
   fox: { freq: 11, swing: 0.85, bounce: 0.04, roll: 0.03, pitch: 0.04 },
   otter: { freq: 10, swing: 0.7, bounce: 0.07, roll: 0.06, pitch: 0.16 },
+  puffin: { freq: 9, swing: 0.6, bounce: 0.03, roll: 0.2, pitch: 0.04 },
+  owl: { freq: 7, swing: 0.5, bounce: 0.05, roll: 0.12, pitch: 0.03 },
+  reindeer: { freq: 7.5, swing: 0.7, bounce: 0.06, roll: 0.02, pitch: 0.06 },
 };
 
 export class PetView {
@@ -55,6 +58,8 @@ export class PetView {
   private tints: Tint[];
   private tintVersion: number;
   private lie = 0;
+  /** M41: how far off the ground a flying one is (0 to 1). */
+  private air = 0;
   /** M27: seconds to the next blink, and how far into one it is (s). */
   private blinkIn = 2;
   private blinkT = -1;
@@ -183,7 +188,7 @@ export class PetView {
 
     const r = this.rig, w = this.walk, s = Math.sin(this.phase), k = this.seed;
     // Sitting down after standing a while (four-legged pets), else standing tall.
-    const sit = this.kind !== 'seal' && this.kind !== 'pelican' ? smooth(Math.min(1, Math.max(0, (this.still - 2.5) / 0.6))) * (carrying ? 0 : 1) : 0;
+    const sit = this.kind !== 'seal' && !TWO_LEGS.has(this.kind) ? smooth(Math.min(1, Math.max(0, (this.still - 2.5) / 0.6))) * (carrying ? 0 : 1) : 0;
     r.body.position.y = Math.abs(s) * g.bounce * w * (this.kind === 'goat' ? 1.6 : 1) - sit * 0.06;
     r.body.rotation.z = Math.sin(this.phase * 0.5) * g.roll * w - Math.max(-0.25, Math.min(0.25, this.yawRate * 0.06));
     r.body.rotation.x = Math.cos(this.phase) * g.pitch * w - sit * 0.35;
@@ -192,12 +197,12 @@ export class PetView {
       leg.pivot.rotation.x = swing + (leg.back ? sit * 1.2 : -sit * 0.25);
     }
     // Graphics PR 8: lying down after 6 s (four-legged pets), legs tucked under.
-    const four = this.kind !== 'seal' && this.kind !== 'pelican';
+    const four = this.kind !== 'seal' && !TWO_LEGS.has(this.kind);
     const lieTo = four && !carrying && this.still > 6 ? 1 : 0;
     this.lie += (lieTo - this.lie) * Math.min(1, dt * 3);
     const lie = smooth(Math.min(1, Math.max(0, this.lie)));
     if (lie > 0.01) {
-      r.body.position.y -= lie * (this.kind === 'goat' ? 0.2 : 0.1);
+      r.body.position.y -= lie * (this.kind === 'goat' ? 0.2 : this.kind === 'reindeer' ? 0.28 : 0.1);
       r.body.rotation.x *= 1 - lie;
       for (const leg of r.legs) leg.pivot.rotation.x += ((leg.back ? 1.5 : -1.5) - leg.pivot.rotation.x) * lie;
     }
@@ -212,23 +217,24 @@ export class PetView {
     // The head looks about while idle, bobs with the gait while walking, and stays up while carrying.
     const look = Math.sin(time * 0.37 + k) * 0.6 * (1 - w) * (this.still > 1 ? 1 : 0.4) * (1 - trick);
     const preen = this.kind === 'pelican' && !carrying && w < 0.1 ? Math.max(0, Math.sin(time * 0.5 + k)) ** 8 : 0;
-    let nod = 0;
+    let nod = 0, spin = 0;
     if (trick > 0 && !own) nod = 0.55 * trick + Math.sin(time * 18) * 0.05 * trick; // a sniff along the ground
     if (trick > 0 && own) {
       switch (this.kind) {
         case 'otter': case 'cat': nod = 0.45 * trick; if (r.legs[0]) r.legs[0].pivot.rotation.x = -1.7 * trick + Math.sin(time * 9) * 0.25 * trick; break;
         case 'fox': case 'corgi': r.body.rotation.x += 0.35 * trick; r.body.position.y -= 0.04 * trick; if (r.tail) r.tail.rotation.y = Math.sin(time * 22) * 0.8; break;
-        case 'goat': nod = 0.1 + Math.sin(time * 11) * 0.08 * trick; break;
-        case 'pelican': r.wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * 1.2 * trick; }); break;
+        case 'reindeer': case 'goat': nod = 0.1 + Math.sin(time * 11) * 0.08 * trick; break;
+        case 'puffin': case 'pelican': r.wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * 1.2 * trick; }); break;
         case 'seal': r.flippers.forEach((f, i) => { f.rotation.z = (i ? -1 : 1) * Math.abs(Math.sin(time * 12)) * 0.9 * trick; }); nod = -0.3 * trick; break;
+        case 'owl': spin = Math.sin(trick * Math.PI / 2) * 2.4 * (Math.floor(cycle) % 4 === 1 ? 1 : -1); break; // all the way round to look behind it
       }
     }
     if (lie > 0.01) nod += lie * (this.kind === 'cat' ? 0.15 : 0.3);
-    r.head.rotation.set((carrying ? -0.18 : 0) + Math.sin(this.phase * 2) * 0.06 * w + preen * 0.9 + sit * 0.25 + nod, look + preen * 0.8, 0);
+    r.head.rotation.set((carrying ? -0.18 : 0) + Math.sin(this.phase * 2) * 0.06 * w + preen * 0.9 + sit * 0.25 + nod, look + spin + preen * 0.8, 0);
     if (r.tail) {
       const wag = this.kind === 'corgi' ? Math.sin(time * 14) * 0.6 * (1 - 0.6 * w)
         : this.kind === 'cat' || this.kind === 'fox' || this.kind === 'otter' ? Math.sin(time * 1.6 + k) * 0.35
-        : this.kind === 'goat' ? Math.sin(time * 9) * 0.3 * (this.still > 0.5 ? 1 : 0.3)
+        : this.kind === 'goat' || this.kind === 'reindeer' ? Math.sin(time * 9) * 0.3 * (this.still > 0.5 ? 1 : 0.3)
         : Math.sin(this.phase) * 0.4 * w;
       r.tail.rotation.y = wag;
     }
@@ -237,6 +243,20 @@ export class PetView {
       r.wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * (0.05 + Math.max(0, Math.sin(this.phase * 2)) * 0.6 * Math.max(0, w - 0.6)); });
       r.flippers.forEach((f) => { f.rotation.z = 0; });
     }
+    // M41: the puffin and the owl take wing when they hurry: up off the ground, beating, legs tucked back.
+    if (FLIES.has(this.kind)) {
+      this.air += ((moving && speed > 3.6 ? 1 : 0) - this.air) * Math.min(1, dt * 7);
+      const a = this.air;
+      if (a > 0.01) {
+        const beat = Math.sin(time * (this.kind === 'puffin' ? 26 : 13));
+        r.body.position.y += a * (0.5 + beat * 0.04);
+        r.body.rotation.x += a * 0.55;
+        r.body.rotation.z *= 1 - a;
+        r.head.rotation.x -= a * 0.5;
+        r.wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * (0.1 * (1 - a) + a * (1.35 + beat * 0.65)) * -1; });
+        for (const leg of r.legs) leg.pivot.rotation.x += (1.2 - leg.pivot.rotation.x) * a;
+      }
+    }
     r.flippers.forEach((f, i) => { f.rotation.x = Math.sin(this.phase + (i % 2) * 0.4) * 0.7 * w + Math.sin(time * 1.3 + k) * 0.1; });
   }
 }
@@ -244,12 +264,16 @@ export class PetView {
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /** Graphics PR 8: each kind's own idle trick (for tests and the idle name). */
-const KIND_TRICK: Record<PetKind, string> = { cat: 'wash', corgi: 'bow', goat: 'chew', pelican: 'stretch', seal: 'clap', fox: 'bow', otter: 'wash' };
+const KIND_TRICK: Record<PetKind, string> = { cat: 'wash', corgi: 'bow', goat: 'chew', pelican: 'stretch', seal: 'clap', fox: 'bow', otter: 'wash', puffin: 'stretch', owl: 'turn', reindeer: 'chew' };
+
+/** M41: the kinds that stand on two legs (they never sit or lie down), and the two that fly when they hurry. */
+const TWO_LEGS: ReadonlySet<PetKind> = new Set(['pelican', 'puffin', 'owl']);
+const FLIES: ReadonlySet<PetKind> = new Set(['puffin', 'owl']);
 
 /** Where a carried parcel rides: body-local (the pelican's: head-local, in the pouch). */
 const RIDE: Record<PetKind, [number, number, number]> = {
   corgi: [0, 0.6, -0.04], cat: [0, 0.55, -0.02], goat: [0, 0.9, -0.08], seal: [0, 0.55, -0.08], pelican: [0, -0.12, 0.2],
-  fox: [0, 0.55, -0.03], otter: [0, 0.45, -0.05],
+  fox: [0, 0.55, -0.03], otter: [0, 0.45, -0.05], puffin: [0, 0.82, 0.02], owl: [0, 0.98, 0], reindeer: [0, 1.02, -0.08],
 };
 
 /** A collar in the owner's colour with a brass tag, round the neck (body-local; tilted along the neck). */
@@ -257,6 +281,7 @@ const COLLAR_AT: Record<PetKind, [number, number, number, number, number]> = { /
   corgi: [0, 0.4, 0.25, 0.12, 0.9], cat: [0, 0.4, 0.2, 0.1, 0.8], goat: [0, 0.74, 0.3, 0.1, 0.5],
   pelican: [0, 0.7, 0.14, 0.075, 0.3], seal: [0, 0.32, 0.22, 0.15, 1.0],
   fox: [0, 0.4, 0.21, 0.1, 0.8], otter: [0, 0.32, 0.26, 0.1, 0.9],
+  puffin: [0, 0.44, 0.06, 0.12, 0.25], owl: [0, 0.5, 0.03, 0.16, 0.15], reindeer: [0, 0.84, 0.37, 0.12, 0.6],
 };
 function addCollar(kit: Kit, kind: PetKind, rig: Rig, hex: string): void {
   const [x, y, z, r, tilt] = COLLAR_AT[kind];
@@ -477,6 +502,73 @@ function build(kit: Kit, kind: PetKind, root: THREE.Group, coat: PetCoat = {}): 
     trotPaws(0.09, 0.14, 0.18, -0.18, 0.13, 0.038, dark);
     const tail = rig.tail = pivot(body, 0, 0.17, -0.3);
     sculpt(tail, [C([0, 0, 0], [0, -0.06, -0.36], 0.085, 0.022, 0, 0.04)], [fur]);
+  } else if (kind === 'puffin') {
+    const dark = c('dark', '#2b2d36'), white = c('white', '#fbf7ee'), bill = c('bill', '#e8622c'), band = c('band', '#f3c04a');
+    sculpt(body, [
+      E(0, 0.33, 0, 0.16, 0.19, 0.17, 0, 0.05, [-0.15, 0, 0]), E(0, 0.24, -0.17, 0.07, 0.035, 0.08, 0, 0.05),
+      C([0, 0.42, 0.02], [0, 0.5, 0.04], 0.12, 0.11, 0, 0.06),
+      paint(0, 0.27, 0.14, 0.135, 0.17, 0.12, 1, 0.3),
+    ], [dark, white]);
+    const head = rig.head = pivot(body, 0, 0.55, 0.04);
+    // The bill is tall and thin, in bands: slate at the root, yellow, then orange.
+    sculpt(head, [
+      E(0, 0.05, 0.0, 0.125, 0.125, 0.125), ...both((sx) => [paint(sx * 0.1, 0.045, 0.06, 0.07, 0.085, 0.09, 1, 0.25)]),
+      E(0, 0.02, 0.14, 0.03, 0.075, 0.05, 2, 0.02), E(0, 0.015, 0.185, 0.027, 0.066, 0.03, 3, 0.012), E(0, 0.0, 0.23, 0.024, 0.052, 0.05, 4, 0.012),
+    ], [dark, white, '#5d6472', band, bill]);
+    for (const sx of [-1, 1]) {
+      eye(head, sx, 0.074, 0.07, 0.092, 0.026, '#241a18', '');
+      const wing = pivot(body, sx * 0.145, 0.43, 0);
+      part(wing, new THREE.SphereGeometry(0.15, 16, 12).scale(0.24, 0.95, 0.6), dark, sx * 0.015, -0.11, -0.02);
+      rig.wings.push(wing);
+      rig.legs.push(leg(sx * 0.07, 0.16, 0.02, 0.15, 0.022, bill, sx < 0 ? 0 : Math.PI, false));
+      part(rig.legs[rig.legs.length - 1]!.pivot, new THREE.SphereGeometry(0.055, 12, 6).scale(1, 0.25, 1.35), bill, 0, -0.145, 0.04); // webbed foot
+    }
+  } else if (kind === 'owl') {
+    const fur = c('fur', '#a9794d'), light = c('light', '#f0dfc2'), dark = c('dark', '#5f4029');
+    sculpt(body, [
+      E(0, 0.35, 0, 0.2, 0.25, 0.18), E(0, 0.5, 0.0, 0.17, 0.12, 0.15, 0, 0.06), E(0, 0.17, -0.17, 0.09, 0.04, 0.1, 0, 0.05),
+      paint(0, 0.33, 0.15, 0.15, 0.21, 0.1, 1, 0.35),
+      // Streaks down its front.
+      ...([[-0.07, 0.42], [0.07, 0.42], [0, 0.36], [-0.09, 0.3], [0.09, 0.3], [0, 0.24]] as const).map(([x, y]) => paint(x, y, 0.17, 0.022, 0.04, 0.12, 2, 0.3)),
+    ], [fur, light, dark]);
+    const head = rig.head = pivot(body, 0, 0.6, 0.01);
+    sculpt(head, [
+      E(0, 0.07, 0.0, 0.175, 0.145, 0.15),
+      ...both((sx) => [paint(sx * 0.07, 0.075, 0.14, 0.078, 0.09, 0.07, 1, 0.18), C([sx * 0.1, 0.17, 0], [sx * 0.135, 0.26, -0.01], 0.045, 0.01, 0, 0.03)]),
+      paint(0, 0.19, 0.12, 0.03, 0.08, 0.06, 2, 0.4), C([0, 0.055, 0.145], [0, 0.015, 0.17], 0.022, 0.008, 3, 0.01),
+    ], [fur, light, dark, '#e0a63a']);
+    for (const sx of [-1, 1]) {
+      eye(head, sx, 0.07, 0.085, 0.142, 0.036, '#241a18', '');
+      const wing = pivot(body, sx * 0.18, 0.5, 0);
+      part(wing, new THREE.SphereGeometry(0.2, 16, 12).scale(0.24, 1, 0.65), dark, sx * 0.015, -0.16, -0.02);
+      rig.wings.push(wing);
+      rig.legs.push(leg(sx * 0.08, 0.12, 0.03, 0.11, 0.032, light, sx < 0 ? 0 : Math.PI, false));
+      part(rig.legs[rig.legs.length - 1]!.pivot, new THREE.SphereGeometry(0.05, 12, 6).scale(1, 0.4, 1.3), light, 0, -0.1, 0.03);
+    }
+  } else if (kind === 'reindeer') {
+    const fleece = c('coat', '#8a6547'), light = c('light', '#eadfce'), dark = c('dark', '#4d382a'), horn = '#c9ae8a';
+    sculpt(body, [
+      E(0, 0.68, 0, 0.2, 0.19, 0.34), E(0, 0.7, 0.22, 0.17, 0.19, 0.16), E(0, 0.71, -0.25, 0.18, 0.17, 0.14),
+      C([0, 0.74, 0.27], [0, 0.93, 0.42], 0.125, 0.095, 0, 0.07),
+      paint(0, 0.82, 0.42, 0.12, 0.15, 0.1, 1, 0.45), paint(0, 0.54, 0, 0.13, 0.1, 0.3, 1, 0.45), paint(0, 0.72, -0.4, 0.12, 0.12, 0.05, 1, 0.45),
+    ], [fleece, light]);
+    const head = rig.head = pivot(body, 0, 0.98, 0.44);
+    sculpt(head, [
+      E(0, 0.05, 0.03, 0.115, 0.115, 0.125), C([0, 0.02, 0.09], [0, -0.05, 0.24], 0.085, 0.065, 0, 0.05),
+      paint(0, -0.05, 0.27, 0.075, 0.07, 0.06, 1, 0.4), E(0, -0.025, 0.3, 0.032, 0.024, 0.018, 2, 0.01),
+      ...both((sx) => [E(sx * 0.15, 0.07, -0.01, 0.075, 0.028, 0.04, 0, 0.02, [0, 0, sx * 0.3])]),
+    ], [fleece, light, dark]);
+    // Antlers: a beam curving back and up, a brow tine and two points at the top.
+    const antler = (sx: number) => [
+      C([sx * 0.05, 0.14, 0.02], [sx * 0.13, 0.3, -0.09], 0.023, 0.02, 0, 0.012), C([sx * 0.13, 0.3, -0.09], [sx * 0.17, 0.47, -0.03], 0.02, 0.015, 0, 0.012),
+      C([sx * 0.17, 0.47, -0.03], [sx * 0.13, 0.57, 0.06], 0.015, 0.009, 0, 0.012), C([sx * 0.07, 0.19, 0.0], [sx * 0.065, 0.26, 0.13], 0.017, 0.01, 0, 0.012),
+      C([sx * 0.15, 0.39, -0.06], [sx * 0.23, 0.47, -0.11], 0.015, 0.009, 0, 0.012),
+    ];
+    sculpt(head, both(antler), [horn], 0.009);
+    for (const sx of [-1, 1]) eye(head, sx, 0.077, 0.075, 0.13, 0.03, '#2a1d1a', '');
+    trotPaws(0.12, 0.54, 0.25, -0.25, 0.54, 0.05, fleece, dark);
+    const tail = rig.tail = pivot(body, 0, 0.78, -0.39);
+    part(tail, new THREE.SphereGeometry(0.055, 14, 10).scale(1, 1.3, 0.8), light, 0, 0.02, -0.02);
   } else {
     // The seal pup: a long grey body that humps along on its fore-flippers, the tail flippers trailing.
     const grey = c('grey', '#9aa6ad'), belly = c('belly', '#d8dee0');
@@ -506,4 +598,4 @@ function build(kit: Kit, kind: PetKind, root: THREE.Group, coat: PetCoat = {}): 
 }
 
 /** M27: how much bigger each kind's head is drawn than its build above (the couriers are chibi). */
-const HEAD_SCALE: Record<PetKind, number> = { corgi: 1.3, cat: 1.3, goat: 1.2, pelican: 1.15, seal: 1.15, fox: 1.3, otter: 1.25 };
+const HEAD_SCALE: Record<PetKind, number> = { corgi: 1.3, cat: 1.3, goat: 1.2, pelican: 1.15, seal: 1.15, fox: 1.3, otter: 1.25, puffin: 1.15, owl: 1.15, reindeer: 1.15 };

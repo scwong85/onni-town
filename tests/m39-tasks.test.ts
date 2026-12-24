@@ -23,8 +23,11 @@ const mine = (w: World) => w.state.parcels.filter((q) => q.task);
 const take = (w: World, i: number) => { const q = mine(w)[i]!; at(w, q.pos.x, q.pos.y, q.pos.z - 0.8); press(w); expect(q.holder, q.defId).toBe(0); };
 
 describe('M39 task days', () => {
-  it('has three for rounds and three district challenges, one of each kind', () => {
-    for (const set of [challengeDefs, taskDefs.filter((t) => !t.challenge)]) expect(set.map((t) => t.kind).sort()).toEqual(['climb', 'handover', 'storm']);
+  it('has three for rounds, one of each kind, and one challenge for each district with a post keeper', () => {
+    const kinds = ['climb', 'handover', 'storm'];
+    expect(taskDefs.filter((t) => !t.challenge).map((t) => t.kind).sort()).toEqual(kinds);
+    expect([...new Set(challengeDefs.map((t) => t.kind))].sort()).toEqual(kinds);
+    expect(challengeDefs.map((t) => t.district).sort()).toEqual(['cliffs', 'fell', 'fogpoint', 'harbour', 'hill', 'island', 'oldtown', 'skerries']);
   });
 
   for (const def of taskDefs) {

@@ -1,4 +1,5 @@
 import data from '../data/tasks.json';
+import type { Weather } from './dayplan';
 
 /** M39: a day that is not a round — climb to the top, save what you can from a storm, or pass it down a line. */
 export type TaskKind = 'climb' | 'storm' | 'handover';
@@ -23,6 +24,9 @@ export interface TaskDef {
   first?: number;
   step?: number;
   need?: number;
+  /** M41: where the courier begins the day, for a challenge far from the harbour, and its weather. */
+  from?: [number, number, number];
+  weather?: Weather;
 }
 
 export const taskDefs = data as unknown as TaskDef[];
