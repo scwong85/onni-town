@@ -3722,4 +3722,98 @@ describe('Story mode (framework)', () => {
     expect(errors).toEqual([]);
     await page.close();
   }, 240_000);
+
+  it('?story=ronja plays from the first morning to the end card of part 1', async () => {
+    const { page, errors } = await open(`${BASE}?story=ronja&seed=5`);
+    const story = <T>(f: (run: any) => T) => page.evaluate(`(${f.toString()})(window.__onni.world.story.run)`) as Promise<T>;
+    /** Read to the end of the conversation: the first reply, unless one of `say` is on offer. */
+    const read = async (say: readonly string[] = []) => {
+      await page.waitForFunction(() => Boolean((window as any).__onni.world.story?.run.talk), undefined, { timeout: 20_000 });
+      for (let i = 0; i < 90; i++) {
+        if (!await story((r) => Boolean(r.talk))) return;
+        const replies = await page.$$eval('#dialogue [data-reply]', (els) => els.map((e) => e.textContent ?? ''));
+        const k = Math.max(0, replies.findIndex((t) => say.some((x) => t.includes(x))));
+        await page.keyboard.press(replies.length ? `Digit${k + 1}` : 'KeyE', { delay: 60 });
+        await page.waitForTimeout(100);
+      }
+      throw new Error('the conversation never ended');
+    };
+    const meet = async (id: string, name: string, say?: readonly string[]) => {
+      const at = await page.evaluate((n) => { const f = (window as any).__onni.folk().find((x: any) => x.id === n); return { x: f.x, y: f.y, z: f.z }; }, id);
+      await teleport(page, at.x + 0.9, at.y + 0.95, at.z + 0.9);
+      await page.waitForFunction((n) => { const el = document.querySelector<HTMLElement>('#prompt'); return el?.style.display === 'block' && el.textContent!.includes(n); }, name, { timeout: 10_000 });
+      await page.keyboard.press('KeyE', { delay: 60 });
+      await read(say);
+    };
+    const spot = async (id: string, say?: readonly string[]) => {
+      const [x, y, z] = await page.evaluate((n) => (window as any).__onni.world.story.content.scenes.find((s: any) => s.id === n).spot, id);
+      await teleport(page, x, y + 0.97, z);
+      await read(say);
+    };
+    const morning = async () => {
+      await page.click('#st-start');
+      await page.waitForSelector('#story-dawn', { state: 'detached' });
+      await read();
+      await page.waitForFunction(() => document.querySelector<HTMLElement>('#story-goal')?.offsetHeight, undefined, { timeout: 10_000 }); // what to do is in view
+    };
+    const evening = async () => {
+      await page.click('#story-done');
+      await page.click('#st-end');
+      await read(); // every day of this part ends with a scene
+      await page.waitForSelector('#story-evening', { timeout: 15_000 });
+      await snap(page, `118-story-evening-${await page.evaluate(() => document.querySelector('#story-evening .st-kind')!.textContent!.replace(/\D/g, ''))}`);
+      await page.click('#st-next');
+    };
+    // Day 1: somewhere else, with nobody from the town; the animal is the courier's choice.
+    await morning();
+    expect(await page.evaluate(() => (window as any).__onni.folk().length)).toBe(5);
+    await meet('ronja_aatos', 'Aatos');
+    await meet('ronja_lehto', 'Lehto', ['think about it']);
+    await meet('ronja_saari', 'Saari', ['settled']);
+    await meet('ronja_timo', 'Timo', ['Inspector care']);
+    expect(await story((r) => r.state.animal)).toBe('seal');
+    await meet('ronja_halme', 'Halme');
+    await meet('ronja_aatos', 'Aatos'); // the first letter is decided before anything else is said
+    expect(await story((r) => r.state.letters.notice.at)).toBe('delivered');
+    await meet('ronja_aatos', 'Aatos');
+    await meet('ronja_halme', 'Halme');
+    await evening();
+    // Day 2: a point to spend, then the round.
+    await page.click('#st-skills');
+    await page.click('[data-skill="double_jump"]');
+    await page.click('#st-skills-done');
+    await morning();
+    await meet('halla_post', 'Halla');
+    await meet('rasmus_clerk', 'Rasmus');
+    await evening();
+    // Day 3: without the corgi the place has to be asked for.
+    await morning();
+    await meet('juho_net', 'Juho');
+    await spot('the_steps');
+    await meet('mrs_pip', 'Pip');
+    await meet('halla_post', 'Halla');
+    await evening();
+    // Day 4: the hook works from the moment it is taught.
+    await morning();
+    await meet('henrik_ropes', 'Henrik');
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.canHook)).toBeGreaterThan(0);
+    await spot('the_tin');
+    await meet('hilda_sorter', 'Hilda');
+    await evening();
+    // Day 5: up the hill and back, and the last letter.
+    await morning();
+    await spot('track_foot');
+    await spot('track_meadow');
+    await spot('the_flask');
+    await meet('mrs_pip', 'Pip');
+    expect(await story((r) => r.state.letters.grain.at)).toBe('delivered');
+    await evening();
+    await page.waitForSelector('#story-ending[data-ending]');
+    await snap(page, '119-story-part-1');
+    const save = await page.evaluate(() => (window as any).__onni.save().story.ronja);
+    expect(save.ended).toBeTruthy();
+    expect(save.past).toHaveLength(5);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 420_000);
 });

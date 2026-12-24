@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24 — Story mode, part 1 (behind `?story=ronja`; no button)
+
+- **The first five days of Ronja's story**, about 9,200 words over all branches: a day somewhere else, a round, a question, a climb and a day in the fog. Two big choices, four letters to decide about, one animal out of three, about three skills, and three end cards that change with what you did. No spoilers here.
+- **What to do next is always on screen** in story mode, and changes as the day goes on.
+- **New for writers** (`docs/story-writing.md`): people and places of a story's own, days somewhere else, letters nobody can place yet, own words on envelopes and buttons, a skill that works the moment it is taught, evening light, ending lines for some, and parts: a slot that finished part 1 goes on when part 2 has days.
+- In story mode the signs at closed gates say *closed* (not a rank), a foggy day looks foggy from close by, and the player's lines carry the courier's name.
+- Fix: *Start this story again* was half hidden behind the buttons above it.
+- No save or protocol change. Rounds and free play are as they were.
+
 ## 2026-12-24 — Checks: the browser suite in three parts; the guest left in the lobby
 
 - The browser suite runs in three parts on three machines (`E2E_PART=1/3`); in one piece it took up to 74 minutes and ran out of time.

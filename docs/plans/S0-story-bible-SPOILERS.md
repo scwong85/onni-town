@@ -120,3 +120,22 @@ What the scene must do: the choice is about the person and not about points, Tor
 1. **Ragnar:** alive and forgetting.
 2. **The granary vote** is the guilt.
 3. **Four outcomes** at the Moot. The endings must differ in warmth, driven by the player's choices, with none marked as right.
+
+## 11. Decided while writing part 1 (days 1 to 5)
+**The calendar.** The Quiet Winter is 1987 to 1988, forty years ago. Hilda emptied the last sack in late November; the council stopped the mail after that. The three sacks already in were hidden, but at least one letter came later still: stamped **Received, 9 December**, in Ragnar's hand ("he always leaned on the nine"). So he went on taking letters in after the vote. That is the crack he couldn't live with; he set this one upright behind the big rack, where someone would find it.
+
+**4 Granary Steps.** The Pips' granary, at the canal steps by the bridge. After the winter the council had the door bricked up, the street sign taken down (Veikko, paid in cash, the same week he carved the post office sign) and the label cut out of the sorting frame (Hilda, who didn't ask). The painted GRANARY letters were left; Mrs Pip paid Meri in geraniums to cover them last spring. Three streets have lost their numbers; the other two are innocent.
+
+**Mrs Pip is Helmi.** She was born Pip and grew up over the granary with her taller sister **Lempi**. Mr Pip took her name and ran the granary. In 1974 Lempi went over the pass after a quarrel about a pudding dish. She wrote; Helmi sent the letter back herself, unopened, marked "Moved away", standing in her own doorway. It lay in Aatos's attic because the sender's name couldn't be read. Lempi may still be over the pass (part of the Chinatown act). Hilda's letters that come back unopened are the same thing the other way round.
+Fate of the blue letter: delivered (Helmi writes to Lempi and needs somebody to carry it), returned (Helmi knows; Aatos has it), held.
+
+**The brown letter is Maja's**, seven and a half then, now the fish seller at Fog Point: one sack of flour, paid in shells. Fate: delivered (the shell stands on the windowsill, where the boats see it, and people begin to ask), returned (in Halla's drawer, next to the council paper), held. If the player opened or delivered it they have the fact `maja`. Mrs Pip says "We had..." and stops at the key: she knows the granary was full.
+
+**N.P. is the Night Post.** Its walker in part 1 is old, has a patched boot and a stick, smells of pipe tobacco, came up from a boat, and dips the lantern "like a hat". It is **Ragnar**, on one of his good days, brought over by Brynja. Never say so before section 6 allows it; the player may guess. He keeps one of Hilda's letters in the biscuit tin under the wind vane, with "Not yet" on the back. He re-hung the iron 4, and he stood at the player's door and didn't knock. The mail hook Henrik gives away was his; the N.P. was burned in later. Thirteen boats: one more at night than in the morning.
+
+**Halla** has guessed what the brown letter is. She asks for "open first, questions after". `told` yes or no decides whether she trusts the player with the drawer.
+
+**Slips made in part 1** (each is true): Bram "tied three knots" on the mail boat; Aarne "it was put... it went out"; Ilmari "late *again*"; Eino's father carried no sacks one year; Marit's box is three harbours down the coast and she will bring it.
+
+**Home.** Koivu Bay, Road 11, looks like Fog Point (it is the same map). When the player reaches Fog Point, let Ronja notice: "it looks like home". The company with the van is Coast Line. The road's letters wait at a depot, 140 km away. Halme slows down for the wave. Widow Saari can measure. Timo's big ship.
+Facts and choices to pick up: `leaving` (promise, honest, ask), `told` (yes, no), letters `notice`, `old`, `tin`, `grain`, flags `write_timo`, `saucer`, `stamp_given`, `left_tin`, and the animal.
