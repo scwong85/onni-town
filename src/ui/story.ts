@@ -5,7 +5,7 @@ import { getNpcDef, getPetDef } from '../sim/content';
 import { Button } from '../sim/input';
 import { courierTheme } from '../sim/round';
 import {
-  askedLetter, bodyOf, deedsNow, matters, notesOf, trailNow, weighs, type TrailStep, castOf, dayOf, endingText, fitSlot, goalNow, questionNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
+  askedLetter, bodyOf, deedsNow, matters, notesOf, trailBefore, trailNow, weighs, type TrailStep, castOf, dayOf, endingText, fitSlot, goalNow, questionNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
   SHAPES, levelOf, rankOf, skillKit, XP, skillTree, storyDayLength,
   type Cond, type LetterChoice, type Line, type StoryContent, type StoryState,
 } from '../sim/story';
@@ -88,7 +88,7 @@ export function openStory(o: StoryOptions): StoryMode {
   const words = (s: string) => esc(s.replace(/\{name\}/g, me));
 
   /** The steps to the answer that are found, and what was done and came of it, one key for each line. */
-  const foundIn = (s: StoryState): TrailStep[] => trailNow(c, s).filter((x) => x.told);
+  const foundIn = (s: StoryState): TrailStep[] => [...trailBefore(c, s).flatMap((q) => q.steps), ...trailNow(c, s)].filter((x) => x.told);
   const deedLines = (s: StoryState) => deedsNow(c, s).flatMap((d) => [{ key: d.text, text: d.text, so: '' }, ...d.so.map((so) => ({ key: `${d.text}|${so}`, text: d.text, so }))]);
   const trailHtml = (steps: TrailStep[]) => steps.map((x) => `<li class="${x.told ? 'ok' : x.missed ? 'gone' : 'open'}"><b>${words(x.ask)}</b> ${x.told ? words(x.told) : x.missed ? 'You never found that out.' : 'Still to find out.'}</li>`).join('');
   const deedHtml = (list: { text: string; so: string[] }[]) => list.map((d) => `<li>${words(d.text)}${d.so.map((x) => `<span class="st-so">${words(x)}</span>`).join('')}</li>`).join('');
@@ -149,7 +149,7 @@ export function openStory(o: StoryOptions): StoryMode {
   /** After a day: what it brought. */
   const evening = (was: StoryState, now: StoryState, gained: { n: number; why: string }[]) => {
     // Only what the story hangs on: the rest stays in the notes (play test: nobody could tell what mattered).
-    const before = new Set(foundIn(was).map((x) => x.ask)), steps = trailNow(c, now), fresh = steps.filter((x) => x.told && !before.has(x.ask)), open = steps.find((x) => !x.told && !x.missed);
+    const before = new Set(foundIn(was).map((x) => x.ask)), steps = trailNow(c, now), fresh = foundIn(now).filter((x) => !before.has(x.ask)), open = steps.find((x) => !x.told && !x.missed);
     const old = new Set(deedLines(was).map((x) => x.key)), deeds = deedsNow(c, now).map((d) => ({ text: d.text, so: d.so.filter((x) => !old.has(`${d.text}|${x}`)) })).filter((d) => !old.has(d.text) || d.so.length);
     const why = new Map<string, number>();
     for (const g of [...gained, { n: XP.day, why: 'Another day done' }]) why.set(g.why, (why.get(g.why) ?? 0) + g.n);
@@ -219,7 +219,7 @@ export function openStory(o: StoryOptions): StoryMode {
     const fold = (id: string, title: string, html: string) => (html ? `<button class="btn tiny secondary st-more" id="st-more-${id}" aria-expanded="${opened.has(id)}">${opened.has(id) ? '▾' : '▸'} ${title}</button>${opened.has(id) ? `<div class="st-fold">${html}</div>` : ''}` : '');
     return `<div class="card wide st-card st-page"><p class="muted st-kind">${esc(c.title)} · day ${s.n}</p><h2>${esc(day.title)}</h2>${asked(s)}${part('What I have found out', trailHtml(steps), 'st-trail')}${goal ? `<section><h3>What to do now</h3><p class="st-goal">${words(goal)}</p></section>` : ''}
       ${part('What I did, and what came of it', deedHtml(deedsNow(c, s)), 'st-deeds')}${part('In my bag', letters)}
-      ${fold('notes', `Small things I noted (${notes.length})`, facts)}${fold('people', 'People and skills', `${tree.length ? levelBar(s.xp) : ''}<div class="st-cols">${part('People', people + clocks)}${part('With you', s.animal ? `<li>🐾 <b>${esc(getPetDef(s.animal as PetKind).name)}</b></li>` : '')}${part('Skills', mine)}</div>`)}
+      ${fold('before', 'What I found out before', trailBefore(c, s).map((q) => `<h4>${words(q.text)}</h4><ul class="st-trail">${trailHtml(q.steps)}</ul>`).join(''))}${fold('notes', `Small things I noted (${notes.length})`, facts)}${fold('people', 'People and skills', `${tree.length ? levelBar(s.xp) : ''}<div class="st-cols">${part('People', people + clocks)}${part('With you', s.animal ? `<li>🐾 <b>${esc(getPetDef(s.animal as PetKind).name)}</b></li>` : '')}${part('Skills', mine)}</div>`)}
       <div class="sticky-foot st-foot"><button class="btn secondary" id="st-quit">Back to title</button>${tree.length ? `<button class="btn secondary${left ? ' st-some' : ''}" id="st-skills">Skills${left ? ` (${left})` : ''}</button>` : ''}<button class="btn${end ? ' secondary' : ''}" id="st-close" data-back${end ? '' : ' data-pad-start'}>Close</button>${end ? '<button class="btn" id="st-end" data-pad-start>Call it a day</button>' : ''}</div></div>`;
   };
   const closePage = () => { if (page) leave(page); page = null; };
@@ -364,7 +364,7 @@ export function openStory(o: StoryOptions): StoryMode {
         const s = Math.ceil(left.left / TICK_RATE);
         // Where to: the way there turns with the camera, and the metres run down (play test: the gull was never found).
         const at = host.world.state.players[0]!.pos, env = play!.env(host.world);
-        const goals = c.scenes.filter((x) => x.at === 'spot' && x.look === 'beacon' && x.spot && sceneOpen(c, run!, x, env)).map((x) => ({ p: x.spot!, d: Math.hypot(x.spot![0] - at.x, x.spot![2] - at.z) })).sort((a, b) => a.d - b.d);
+        const goals = c.scenes.filter((x) => x.at === 'spot' && (x.look === 'beacon' || x.look === 'letter') && x.spot && sceneOpen(c, run!, x, env)).map((x) => ({ p: x.spot!, d: Math.hypot(x.spot![0] - at.x, x.spot![2] - at.z) })).sort((a, b) => a.d - b.d);
         const to = goals[0];
         put(timer, `<b>${s}</b><span>${words(left.text)}</span>${to ? '<em><u>➤</u> <q></q></em>' : ''}<i></i>`);
         (timer.lastElementChild as HTMLElement).style.width = `${Math.round((left.left / left.total) * 200) / 2}%`;
@@ -380,7 +380,7 @@ export function openStory(o: StoryOptions): StoryMode {
       const over = on_ && !page && !talking && !play!.run.dayOver && play!.canCallIt(host.world);
       if ((done.style.display !== 'none') !== over) done.style.display = over ? '' : 'none';
       if (over) {
-        const text = `Day ${play!.run.state.n} can end here. ${device === 'touch' ? 'Tap' : `Press ${first('quests', device)}`} to go on`;
+        const text = `Day ${play!.run.state.n} can end here. ${device === 'touch' ? 'Tap here' : `Press ${first('quests', device)}`} to go on`;
         if (done.dataset.text !== text) { done.dataset.text = text; done.innerHTML = text; }
       }
       const goal = on_ && !page && !talking && !play!.run.dayOver ? goalNow(c, play!.run.state, play!.env(host.world)) : undefined;

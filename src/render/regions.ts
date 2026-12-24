@@ -36,6 +36,7 @@ interface Built {
   smoke: THREE.InstancedMesh | null;
   lamp: THREE.Object3D | null;
   beam: THREE.Object3D | null;
+  dark?: THREE.Object3D;
 }
 
 interface Slot {
@@ -225,6 +226,12 @@ export class RegionStreamer {
           b.geos.push(lampGeo, beamGeo);
           b.mats.push(lampMat, beamMat);
           b.lamp = lamp; b.beam = beam;
+          // Until it is mended the lantern room is dark: its panes are of the material that glows at night.
+          const paneGeo = new THREE.CylinderGeometry(1.23, 1.23, 1.62, 16);
+          b.dark = new THREE.Mesh(paneGeo, this.kit.variant('#4a525c'));
+          b.dark.position.copy(lamp.position);
+          b.group.add(b.dark);
+          b.geos.push(paneGeo);
         }
       }
       // Grass tufts and wildflowers, and chimney smoke.
@@ -280,6 +287,7 @@ export class RegionStreamer {
     }
     if (b.lamp && b.beam) {
       b.lamp.visible = b.beam.visible = this.fogLight;
+      if (b.dark) b.dark.visible = !this.fogLight;
       b.beam.rotation.y = t * 0.6;
     }
     const smoke = b.smoke;

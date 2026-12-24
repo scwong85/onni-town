@@ -60,7 +60,7 @@ export type Body = Node[];
 
 /** `call`: only another scene or a timer opens it. */
 export type SceneAt = 'talk' | 'dawn' | 'dusk' | 'spot' | 'call';
-export type SpotLook = 'letterbox' | 'flower' | 'shell' | 'feather' | 'herb' | 'mark' | 'beacon';
+export type SpotLook = 'letterbox' | 'flower' | 'shell' | 'feather' | 'herb' | 'mark' | 'beacon' | 'letter';
 export interface Scene extends StoryTalk {
   at: SceneAt;
   /** Days it may play on (any day without). */
@@ -115,6 +115,8 @@ export interface StoryDay {
 export interface Ending { id: string; title: string; text: (string | { if: Cond; text: string })[]; if?: Cond; more?: boolean; src: string }
 /** Someone or somewhere of the story's own, not in the town's files: see `openBook`. */
 export type StoryPerson = Pick<NpcDef, 'id' | 'name' | 'title' | 'look'>;
+/** `trail`: the way to its answer, in order: a smaller question, and what the courier knows once `if` holds (without one the answer is in a part still to come). */
+export interface Question { text: string; by: number; when: string; if?: Cond; trail: { ask: string; told?: string; if?: Cond }[] }
 export interface StoryContent {
   id: string; title: string; courier: string;
   /** The animal along from the first day. A story has its own: the ones the player has met in the town stay there. */
@@ -128,10 +130,8 @@ export interface StoryContent {
   people?: StoryPerson[];
   stands?: Record<string, Haunt>;
   days: StoryDay[]; scenes: Scene[]; letters: StoryLetter[]; endings: Ending[];
-  /** The one thing the player wants to know: always in view while `if` holds, with the days left until the day `by`. */
-  question?: { text: string; by: string; when: string; if?: Cond };
-  /** The way to its answer, in order: a smaller question, and what the courier knows once `if` holds. */
-  trail?: { ask: string; told: string; if: Cond }[];
+  /** The one thing the player wants to know, one for each part: always in view while `if` holds, with the days left until day number `by`. */
+  questions?: Question[];
   /** What the courier did that mattered, and what came of it. */
   deeds?: { text: string; if: Cond; so: { text: string; if?: Cond }[] }[];
 }
@@ -511,15 +511,23 @@ export const goalNow = (c: StoryContent, s: StoryState, env: StoryEnv = CALM): s
 };
 /** The story's question, while it is open, and how many days are left. */
 export const questionNow = (c: StoryContent, s: StoryState, env: StoryEnv = CALM): { text: string; left: number; when: string } | undefined => {
-  const q = c.question;
-  return q && holds(q.if, s, env) && daysLeft(c, s) >= 0 ? { text: q.text, left: daysLeft(c, s), when: q.when } : undefined;
+  const day = c.days.findIndex((d) => d.id === s.day) + 1, q = c.questions?.filter((x) => holds(x.if, s, env) && x.by >= day).pop();
+  return q && { text: q.text, left: q.by - day, when: q.when };
 };
 export interface TrailStep { ask: string; told?: string; missed?: boolean }
+const knows = (x: Question['trail'][number], s: StoryState): boolean => Boolean(x.told) && holds(x.if, s, CALM);
+/** Which question the courier is on: the last one that was asked, or that something is known about already. */
+const questionOn = (c: StoryContent, s: StoryState): number => (c.questions ?? []).reduce((n, q, i) => (holds(q.if, s, CALM) || q.trail.some((x) => knows(x, s)) ? i : n), -1);
+/** What was found out for the questions before this one. */
+export const trailBefore = (c: StoryContent, s: StoryState): { text: string; steps: TrailStep[] }[] =>
+  (c.questions ?? []).slice(0, Math.max(0, questionOn(c, s))).map((q) => ({ text: q.text, steps: q.trail.map((x) => ({ ask: x.ask, ...(knows(x, s) ? { told: x.told } : { missed: true }) })) }));
+const trailOf = (c: StoryContent) => (c.questions ?? []).flatMap((q) => q.trail);
 /** The way to the answer as far as it is known, and the one question that is open now. */
 export function trailNow(c: StoryContent, s: StoryState): TrailStep[] {
-  const all = (c.trail ?? []).map((x) => ({ ask: x.ask, told: holds(x.if, s, CALM) ? x.told : undefined }));
+  const q = c.questions?.[questionOn(c, s)];
+  if (!q) return [];
+  const all = q.trail.map((x) => ({ ask: x.ask, told: knows(x, s) ? x.told : undefined }));
   const last = all.reduce((n, x, i) => (x.told ? i : n), -1);
-  if (last < 0 && !questionNow(c, s)) return [];
   return all.slice(0, last + 2).map((x, i) => ({ ask: x.ask, ...(x.told ? { told: x.told } : i < last ? { missed: true } : {}) }));
 }
 /** What the courier did that mattered, and what has come of it by now. */
@@ -538,7 +546,7 @@ export function weighs(c: StoryContent, run: StoryRun): boolean {
 }
 /** What the courier wrote down that is neither on the trail nor a deed. */
 export const notesOf = (c: StoryContent, s: StoryState): string[] => {
-  const told = new Set([...deedFacts(c), ...(c.trail ?? []).flatMap((x) => atomsOf(x.if)).flatMap((q) => (q.k === 'fact' ? [q.id] : []))]);
+  const told = new Set([...deedFacts(c), ...trailOf(c).flatMap((x) => atomsOf(x.if)).flatMap((q) => (q.k === 'fact' ? [q.id] : []))]);
   return Object.keys(s.facts).filter((id) => c.facts[id] && !told.has(id));
 };
 /** Does a scene take the day or the question further (so not only small talk)? */
@@ -547,14 +555,13 @@ export function matters(c: StoryContent, s: StoryState, x: Scene): boolean {
   const need = (q: Cond | undefined): void => { for (const a of atomsOf(q)) if (a.k === 'fact' || a.k === 'seen' || a.k === 'letter') want.add(`${a.k}:${a.id}`); };
   need(day.until);
   day.goals?.forEach((g) => need(g.if));
-  c.trail?.forEach((t) => { if (!holds(t.if, s, CALM)) need(t.if); });
+  trailOf(c).forEach((t) => { if (!knows(t, s)) need(t.if); });
   // A scene that leads on to another one matters for what comes there.
   const chain = [x];
   for (const y of chain) for (const n of y.body) for (const q of n.steps) if ('do' in q && q.do.k === 'then') { const id = q.do.id, z = c.scenes.find((k) => k.id === id); if (z && !chain.includes(z)) chain.push(z); }
   return chain.some((y) => want.has(`seen:${y.id}`) || y.body.some((n) => n.ask?.some((r) => r.big)
     || n.steps.some((q) => 'do' in q && ((q.do.k === 'fact' && !(q.do.id in s.facts)) || (q.do.k === 'letter' && !(q.do.id in s.letters))) && want.has(`${q.do.k}:${q.do.id}`))));
 }
-const daysLeft = (c: StoryContent, s: StoryState): number => c.days.findIndex((d) => d.id === c.question?.by) - c.days.findIndex((d) => d.id === s.day);
 /** An ending as it reads for this courier. */
 export const endingText = (e: Ending, s: StoryState): string[] => e.text.flatMap((x) => (typeof x === 'string' ? [x] : holds(x.if, s, CALM) ? [x.text] : []));
 

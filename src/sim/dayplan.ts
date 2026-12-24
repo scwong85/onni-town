@@ -171,7 +171,7 @@ export const FAR_DUE_SECONDS = 120;
 
 /** Everything about a day that the seed decides. Plain data: the host sends it to guests as is. */
 /** Something put in the way for a day of a story: `pos` is the middle of its top. */
-export interface StoryBlock { kind: 'crate' | 'raft' | 'skiff'; pos: [number, number, number]; size: [number, number, number] }
+export interface StoryBlock { kind: 'crate' | 'raft' | 'skiff' | 'pole'; pos: [number, number, number]; size: [number, number, number] }
 
 export interface DayPlan {
   /** M32: the district the day dawns in and where couriers stand (a respawn, a join and the first frame use it); absent: the Harbour spawn. */

@@ -76,7 +76,7 @@ it('the question stays in view from the moment it is asked until Friday, with th
   const env = { weather: 'clear', fraction: 0 };
   openScene(book, play.run, env, 'the_question');
   s.facts.asked = { from: '', n: 1 };
-  const left = book.days.map((d) => questionNow(book, { ...s, day: d.id })?.left);
+  const left = book.days.slice(0, 5).map((d) => questionNow(book, { ...s, day: d.id })?.left);
   expect(left).toEqual([4, 3, 2, 1, 0]);
 });
 
@@ -131,4 +131,47 @@ it('nothing to be found lies where a scene leaves the courier: it would open by 
     const p = stand[left]!.pos, q = at(find);
     expect(Math.hypot(p[0] - q[0], p[2] - q[2]), `${find} from ${left}`).toBeGreaterThan(3);
   }
+});
+
+describe('the run of day 6', () => {
+  /** Along the pier, over raft, poles and boat, with a jump `late` metres before each edge. */
+  async function harbour(late: number, glide = true) {
+    const s = { ...newStory(book, 5), day: 'fogpoint', n: 6 }, w = await createWorld(1, 1, { plan: planStoryDay(book, s), dayLength: 600 });
+    setCourier(w, 0, { courier: 'ronja', ...skillKit(skillTree('ronja'), s), snacks: [] });
+    const play = playStory(book, s), p = w.state.players[0]!, blocks = book.days[5]!.blocks!;
+    w.story = play;
+    play.run.dawned = true;
+    play.run.state.facts.blowing = { from: '', n: 6 };
+    play.run.timer = { left: 18 * TICK_RATE, total: 18 * TICK_RATE, id: 'letters_lost', text: '' };
+    teleportPlayer(w, 0, { x: -10.6, y: CAPSULE_CENTER_Y + 0.05, z: -310 });
+    const ground = [{ pos: [7.6, 0, -309.6], size: [2.4, 0, 1.8] }, ...blocks];
+    let held = 0, ticks = 0, slow = 0, k = -1, spare = Infinity;
+    const passed = () => ['catch_1', 'catch_2', 'catch_3', 'catch_4', 'catch_5'].filter((id) => play.run.state.seen[id]).length;
+    let got = 0;
+    for (; ticks < 90 * TICK_RATE && !play.run.talk; ticks++) {
+      if (passed() > got) got = passed();
+      if (play.run.timer) spare = Math.min(spare, play.run.timer.left / TICK_RATE);
+      const here = ground.findIndex((b) => Math.abs(p.pos.x - b.pos[0]!) < b.size[0]! / 2 + 0.3 && Math.abs(p.pos.z - b.pos[2]!) < b.size[2]! / 2 + 0.3 && Math.abs(p.pos.y - CAPSULE_CENTER_Y - b.pos[1]!) < 0.3);
+      if (p.grounded && here >= 0) k = here;
+      const to = k < 0 ? ground[0]!.pos : k + 1 < ground.length ? ground[k + 1]!.pos : [17.2, 0, -327];
+      const dx = to[0]! - p.pos.x, dz = to[2]! - p.pos.z, d = Math.hypot(dx, dz) || 1, on = k >= 0 ? ground[k]! : undefined;
+      const edge = on && p.grounded && (Math.abs(p.pos.x + (dx / d) * late - on.pos[0]!) > on.size[0]! / 2 || Math.abs(p.pos.z + (dz / d) * late - on.pos[2]!) > on.size[2]! / 2);
+      if (edge) held = k + 1 < ground.length ? 24 : glide ? 200 : 12;
+      if (play.leaping(w)) slow++;
+      run(w, 1, frame({ moveX: dx / d, moveZ: dz / d, buttons: held-- > 0 ? Button.JUMP : 0 }));
+    }
+    return { all: Boolean(play.run.state.seen.catch_5), got, secs: ticks / TICK_RATE, spare, slow: slow / TICK_RATE };
+  }
+  it('can be won with no skills, by an early jumper and a late one', async () => {
+    for (const late of [0.9, 0.5]) {
+      const r = await harbour(late);
+      expect(r, `${late}: ${JSON.stringify(r)}`).toMatchObject({ all: true });
+      expect(r.spare, JSON.stringify(r)).toBeGreaterThan(5);
+      expect(r.slow).toBeGreaterThan(0.3);
+    }
+  });
+  it('needs the glide at its end', async () => {
+    const r = await harbour(0.5, false);
+    expect(r).toMatchObject({ all: false });
+  });
 });

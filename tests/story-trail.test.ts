@@ -1,24 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import data from '../src/data/story/ronja.json';
 import { playBot, combinations } from '../src/sim/storycheck';
-import { deedsNow, matters, newRun, newStory, notesOf, openScene, trailNow, weighs, type StoryContent, type StoryState } from '../src/sim/story';
+import { deedsNow, matters, newRun, newStory, notesOf, openScene, questionNow, trailBefore, trailNow, weighs, type StoryContent, type StoryState } from '../src/sim/story';
 
 const c = data as unknown as StoryContent;
 const with_ = (facts: string[], more: Partial<StoryState> = {}): StoryState => ({ ...newStory(c, 1), facts: Object.fromEntries(facts.map((id) => [id, { from: '', n: 1 }])), ...more });
+const first = c.questions![0]!.trail;
 const env = { weather: 'clear', fraction: 0 };
 
 /** Play test: "I don't know which choice has consequences", and the page with everything on it was too long to read. */
 describe('the way to the answer', () => {
   it('starts with the question, and shows one open step at a time', () => {
     expect(trailNow(c, newStory(c, 1))).toEqual([]);
-    expect(trailNow(c, with_(['asked']))).toEqual([{ ask: c.trail![0]!.ask }]);
+    expect(trailNow(c, with_(['asked']))).toEqual([{ ask: first[0]!.ask }]);
     const one = trailNow(c, with_(['asked', 'm_day']));
     expect(one).toHaveLength(2);
-    expect(one[0]!.told).toBe(c.trail![0]!.told);
-    expect(one[1]).toEqual({ ask: c.trail![1]!.ask });
+    expect(one[0]!.told).toBe(first[0]!.told);
+    expect(one[1]).toEqual({ ask: first[1]!.ask });
   });
   it('says so when a step was passed over', () => {
     expect(trailNow(c, with_(['asked', 'm_day', 'full'])).map((x) => (x.told ? 'told' : x.missed ? 'missed' : 'open'))).toEqual(['told', 'missed', 'told', 'open']);
+  });
+  it('a second question has a way of its own, and the first one is kept', () => {
+    const s = with_(['asked', 'm_day', 'full', 'why', 'answered', 'asked_back', 'all_signed'], { day: 'fogpoint', n: 6 });
+    expect(questionNow(c, s)!.text).toBe(c.questions![1]!.text);
+    expect(trailNow(c, s)[0]).toEqual({ ask: c.questions![1]!.trail[0]!.ask, told: c.questions![1]!.trail[0]!.told });
+    expect(trailBefore(c, s).map((q) => q.text)).toEqual([c.questions![0]!.text]);
+    expect(trailBefore(c, with_(['asked', 'm_day']))).toEqual([]);
   });
   it('keeps what is on it, and what was done, out of the small notes', () => {
     expect(notesOf(c, with_(['m_day', 'owned', 'cup', 'asked']))).toEqual(['cup']);
@@ -36,9 +44,12 @@ describe('what was done, and what came of it', () => {
       const s = playBot(c, i + 1, { forced }).state, deeds = deedsNow(c, s);
       expect(deeds.length).toBeGreaterThan(5);
       for (const d of deeds) if (!/in time\.$/.test(d.text)) expect(d.so.length, `${d.text} (${JSON.stringify(forced)})`).toBeGreaterThan(0);
-      expect(trailNow(c, s).slice(0, 4).every((x) => x.told)).toBe(true);
+      expect(trailBefore(c, s)[0]!.steps.every((x) => x.told), 'the first question is answered in full').toBe(true);
+      // The second one is on its way: an answer that isn't written yet stays open.
+      expect(trailNow(c, s).map((x) => Boolean(x.told))).toEqual([true, true, false]);
+      expect(questionNow(c, s)?.left).toBe(4);
     }
-  });
+  }, 60_000); // every combination of choices, played to the end
   it('a choice that will be remembered says so, and small talk does not', () => {
     const at = (id: string, day: string) => {
       const run = newRun({ ...with_(['m_day', 'm_wall']), day });

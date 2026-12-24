@@ -52,4 +52,5 @@ N.P. is still never named: he takes Ronja over, he has a bad day, and he counts 
 
 ## Order of work
 1. **Day 6 alone**, as the test, the way day 1 was. It has to make somebody want day 7.
+   **As built (2026-12-24), for days 7 to 10 to follow:** Maja has known for nine years that the town was never told: N.P. told her when she went to Onni to ask. She won't say so, because people would ask who else got an order (the third step, still open). N.P. forgets that he promised to fetch Ronja, and the boat doesn't come: she wakes up in Fog Point on day 7. Aarne's nightly "two short, one long" is answered with a candle from the dark lighthouse. The bag was called Onni's or the islands' (`bag`); if it was a lie, Maja knows. No letter is delivered yet.
 2. Its play test, then days 7 to 10.

@@ -1275,7 +1275,7 @@ function filmView(v: View, where: (who: string) => { x: number; y: number; z: nu
 const STORY_EVENING = 0.93;
 /** Story mode: a foggy day is one you can see from close by. */
 const STORY_FOG = 0.4;
-const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿', mark: '🪨', beacon: '📍' };
+const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿', mark: '🪨', beacon: '📍', letter: '✉️' };
 
 /** A quest's spot to visit: a red letterbox on a post, or a flower, shell, feather or sprig to pick up. */
 function makeVisitItem(kit: Kit, item: VisitItem): THREE.Group {
@@ -1302,7 +1302,17 @@ function makeVisitItem(kit: Kit, item: VisitItem): THREE.Group {
     add(new THREE.DodecahedronGeometry(0.42, 0).scale(1, 0.75, 0.8), '#9a958c', 0, 0.3, 0);
     add(new THREE.BoxGeometry(0.34, 0.22, 0.04), '#e8e2d4', 0, 0.38, 0.33);
     add(new THREE.ConeGeometry(0.06, 0.16, 3).rotateZ(-Math.PI / 2), '#d9506a', 0.26, 0.38, 0.33);
-  } else if (item === 'beacon') {
+  } else if (item === 'beacon' || item === 'letter') {
+    if (item === 'letter') {
+      // One that blew away: white, and big enough to be seen across a harbour.
+      const e = add(new THREE.BoxGeometry(0.62, 0.42, 0.05), '#fffdf6', 0, 0.95, 0);
+      e.rotation.x = -0.3;
+      const flap = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.2, 3).rotateZ(Math.PI).scale(1, 1, 0.12), kit.variant('#e2d4b8'));
+      flap.position.set(0, 0.1, 0.03);
+      const seal = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.02), kit.variant('#c8402f'));
+      seal.position.set(-0.2, 0.1, -0.035);
+      e.add(flap, seal);
+    }
     // Somewhere to get to: a pillar of light, seen over the houses.
     const light = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 26, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#ffd34d', transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide, fog: false }));
     light.position.y = 13;

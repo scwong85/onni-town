@@ -3810,7 +3810,7 @@ describe('Story mode (framework)', () => {
     expect(errors).toEqual([]);
     await page.close();
   });
-  it('?story=ronja plays from the first morning to the end card of part 1', async () => {
+  it('?story=ronja plays from the first morning to the last card there is', async () => {
     const { page, errors } = await open(`${BASE}?story=ronja&seed=5`);
     const story = <T>(f: (run: any) => T) => page.evaluate(`(${f.toString()})(window.__onni.world.story.run)`) as Promise<T>;
     /** Read to the end of the conversation: the first reply, unless one of `say` is on offer. */
@@ -3947,13 +3947,39 @@ describe('Story mode (framework)', () => {
     await meet('mrs_pip', 'Pip');
     expect(await story((r) => r.state.letters.grain.at)).toBe('delivered');
     await evening();
+    // Day 6: the second question, and seven letters in the wind.
+    await morning();
+    expect(await page.evaluate(() => document.querySelector<HTMLElement>('#story-question')!.offsetHeight)).toBe(0);
+    await meet('ronja_greta', 'Greta', ['Onni']);
+    expect(await story((r) => r.state.choices.bag)).toBe('onni');
+    await meet('ronja_timo', 'Timo');
+    await expect.poll(() => page.evaluate(() => document.querySelector('#story-question b')!.textContent)).toBe('4 days left');
+    await meet('ronja_maja', 'Maja');
+    await page.waitForSelector('#story-timer', { state: 'visible' });
+    // Each one that is caught starts the clock again, without a word.
+    for (const id of ['catch_1', 'catch_2', 'catch_3', 'catch_4']) {
+      const [x, y, z] = await page.evaluate((n) => (window as any).__onni.world.story.content.scenes.find((s: any) => s.id === n).spot, id);
+      await teleport(page, x, y + 0.97, z);
+      await page.waitForFunction((n) => (window as any).__onni.world.story.run.state.seen[n], id, { timeout: 10_000 });
+      expect(await story((r) => Boolean(r.talk))).toBe(false);
+    }
+    await snap(page, '119-story-letters');
+    await spot('catch_5');
+    expect(await story((r) => Boolean(r.state.facts.caught_all && r.state.facts.m_knows))).toBe(true);
+    await meet('ronja_timo', 'Timo', ['read it out']);
+    await page.click('#story-btn');
+    expect(await page.$$eval('#story-page .st-trail li', (els) => els.map((e) => e.className))).toEqual(['ok', 'ok', 'open']);
+    await page.click('#st-more-before'); // the first question's answers are kept
+    expect(await page.$$eval('#story-page .st-fold .st-trail li', (els) => els.length)).toBe(5);
+    await page.click('#st-close');
+    await evening();
     await page.waitForSelector('#story-ending[data-ending]');
     expect(await page.$$eval('#story-ending .st-so', (els) => els.length)).toBeGreaterThan(5); // what the choices led to
-    await snap(page, '119-story-part-1');
+    await snap(page, '119-story-end');
     const save = await page.evaluate(() => (window as any).__onni.save().story.ronja);
     expect(save.ended).toBeTruthy();
-    expect(save.past).toHaveLength(5);
+    expect(save.past).toHaveLength(6);
     expect(errors).toEqual([]);
     await page.close();
-  }, 700_000);
+  }, 900_000);
 });

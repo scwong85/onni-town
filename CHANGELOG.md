@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-24 — Story mode: day 6
+
+The first day of part 2, on its own, to see whether the style of days 1 to 5 carries on. The story then waits for day 7.
+
+- **A finished story goes straight on to it**, with everything it knew, its bag, its animal and its skills. The endings of part 1 are now one card at the end of day 6.
+- **A new question** takes over from the first one, with its own days left and its own steps. What was found out before is kept in a fold on the story page.
+- **A run of its own**, in several stages, with things to catch. A test plays it with no skills.
+- Fog Point's lighthouse no longer glows at night before its lamp is mended.
+- For writers: several questions, a step whose answer isn't written yet, `letter` spots, `pole` blocks, and the things `mail` and `flash`, in `docs/story-writing.md`. No save or protocol change.
+
 ## 2026-12-24 — Story mode: what matters, and what a choice leads to
 
 After the play test of all five days: the notes were too long, nothing showed how they belong together, and nobody could tell which choices had consequences.

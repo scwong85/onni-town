@@ -37,9 +37,17 @@ person np: N.P., with a lantern
 person lindqvist: Lindqvist, from the company
   look: pastor_leo
   coat: 8fa8c8
-# Never met in this part: names on envelopes.
-person maja: Somebody, long ago
+# Fog Point (part 2).
+person maja: Maja, who sells fish and counts them
   look: maja_market
+person greta: Greta, who keeps the smokehouse
+  look: greta_smoke
+person sanna: Sanna, Timo's mum
+  look: noora_barista
+  coat: 6f8f86
+person torsti: Torsti, out by the lighthouse
+  look: torsti_light
+# Never met so far: a name on an envelope.
 person lempi: Somebody, over the pass
   look: hilda_sorter
 
@@ -85,6 +93,42 @@ stand box_deck 59.5 1.3 -327.6 0: the boat
 stand boat_far 90 -0.35 -352 120: the water
 stand box_boat 24.6 2 -326 0: the boat
 stand box_you 20.8 1.1 -326.2 0: the end of the breakwater
+
+# Fog Point: Koivu Bay's map again. The smokehouse is at -30 -318, Timo lives at -66 -342, the lighthouse stands at -90 -382 on its rock.
+stand fp_you 7.4 0 -310.2 -90: the pier
+stand np_moor 9.2 0 -310.6 -90: the pier
+stand fp_road_you -45.6 0 -309 0: the road
+stand greta_door -29 0 -312.6 60: the smokehouse
+stand greta_you -27.2 0 -311.8 -120: the smokehouse
+stand timo_run0 -45 0 -312.6 90: the road
+stand timo_run1 -32.6 0 -311.4 90: the smokehouse
+stand sanna_door -67.8 0 -336.8 0: the second house from the lighthouse
+stand sanna_near -66 0 -336 60: the second house from the lighthouse
+stand timo_box -64.4 0 -336.2 0: the second house from the lighthouse
+stand timo_step -65.6 0 -336.6 0: the second house from the lighthouse
+stand timo_you -63.8 0 -334.4 -160: the second house from the lighthouse
+stand lane_you -57.4 0 -334 60: the lane
+stand torsti_rock -88.8 0 -353.6 200: the way out to the lighthouse
+stand maja_stall -50.4 0 -286.4 110: the fish stall
+stand maja_you -48.4 0 -287.4 -70: the fish stall
+stand env_stall -48.6 1.1 -287 0: the fish stall
+stand env_blown -40 6 -300 0: the sky
+stand env_far 15 3 -308 0: the sky
+stand pier_you -10.6 0 -310 90: the pier
+stand pier_end 9 0 -310 90: the end of the pier
+stand you_catch 17.4 0 -325.2 20: the breakwater
+stand env_top 17.6 1.5 -324.6 0: the breakwater
+stand env_water2 18 0.3 -319 0: the harbour
+stand quay_you 16.2 0 -325.6 -90: the breakwater
+stand quay_maja 14.6 0 -326.4 60: the breakwater
+stand boat_sea 60 -0.35 -314 90: the water
+stand you_sea 60.9 0.72 -314.2 -90: the boat
+stand np_sea 62.4 0.72 -313.8 90: the boat
+stand lamp_sea 62.9 1.25 -313.1 0: the boat
+stand fp_lamp -89 12.1 -380.5 0: the lighthouse
+stand beam_onni -90 18.8 -66 0: the lighthouse in Onni
+stand vote_halla 12.5 0 -11.4 0: the post office
+stand vote_you 13.4 0 -9 200: the post office
 
 # Onni. The post office is at x 12, the canal runs along z -24 to -34 with the big bridge at x -9, Mrs Pip lives at 0 -52.
 stand nowhere 0 -60 0 0: somewhere else
@@ -187,6 +231,12 @@ trail if fact full or fact m_wall or fact why: What did Onni have to hide? = A g
 trail if fact why: So WHY stop the post? = Hungry people all along the coast wrote to ask for grain. Nobody could bear to write back "no". So five people voted to stop the letters.
 trail if fact m_child: Who is M., who asked before you? = The child who wrote the brown letter. M. asked Onni for one sack, got no answer, and came back years later to find out why.
 
+# Part 2. The vote is on day 10, a Wednesday. An answer that isn't written yet has no `=`.
+question by 10 six o'clock if fact asked_back: Why does Fog Point send every letter back?
+trail if fact all_signed: WHO sends them back? = All of them. Every house in Fog Point has signed the same rule: nothing from Onni crosses the doorstep.
+trail if fact m_knows: WHAT do they think happened? = That Onni read all forty-one of their letters, and didn't care. Maja knows that the town was never told. She has kept it to herself for nine years.
+trail: WHY has Maja never told them?
+
 # What you did that mattered, and what came of it. The replies and letters that lead here are marked when they are on offer.
 deed if fact saved: You got Mrs Saari's pills to her in time.
 deed if fact hospital: You were too late with Mrs Saari's pills.
@@ -247,6 +297,20 @@ deed if letter grain returned: You gave the brown letter to Halla, to lock away.
   so: Mrs Pip had seen it in your bag. She still doesn't know what it says.
 deed if letter grain held: You kept the brown letter from Mrs Pip.
   so: She knows that you have something for her.
+
+deed if chose bag onni: You told Fog Point that you come from Onni.
+  so: Greta took her herring back, and they shut their doors.
+  so if fact m_knows: Maja heard you say it. She wants to see you tomorrow, no charge.
+deed if chose bag islands: You let Fog Point think that you come from the islands.
+  so: Greta gave you breakfast. Timo had to lie for you.
+  so if fact read_them: When they said that all of Onni had read their letters, you couldn't tell them that it isn't true.
+  so if fact seen_through: Maja knows. She says that the others will find out too.
+deed if fact caught_all: You caught all seven letters out of the wind.
+  so: All of Fog Point saw it. Somebody clapped, once.
+deed if fact lost_one: One of the seven letters fell in the harbour.
+  so: Maja fished it out. So she had it in her hand after all.
+deed if fact read_out: You read Timo his letter from the lane, so it never crossed the step.
+  so: He knows it by heart now.
 
 # Known, and kept in the notes, under the rest.
 fact cup: Every day for twenty years Mrs Saari has put out coffee for Grandpa. He keeps handing it back.
@@ -312,7 +376,22 @@ fact nobody_asked: That winter Mr Pip told his wife: "Nobody has asked us for an
 fact maja: Maja, seven and a half, wrote to ask for one sack of flour. She paid with a shell. Nobody answered.
 fact child: A child of seven and a half wrote to ask for one sack of flour. She paid with a shell. Her name has washed out.
 
+fact all_signed: Every house in Fog Point has signed the rule. Timo's family got their house on that one condition.
+fact rule: The rule hangs on the chapel wall: "We wrote to Onni forty-one times. Nothing from Onni crosses this step again."
+fact scratched: One name on that rule has been scratched out. Nobody has ever filled the gap.
+fact read_them: Forty-one people in Fog Point wrote to Onni that winter. They think that the whole town read their letters.
+fact m_knows: Maja is M. She knows that Onni was never told about the letters. She won't say so, because then they'd ask "who else got an order".
+fact nobody_there: Greta says that nobody lives at the lighthouse. There's washing on the line.
+fact good_morning: Nobody in Fog Point says good morning to the old man by the lighthouse.
+fact caught_all: You caught all seven letters.
+fact lost_one: The letter to M. fell in the harbour, and Maja fished it out.
+fact read_out: You read Timo his letter without breaking the rule.
+
 # Remembered, never shown.
+flag greeted
+flag asked_back
+flag blowing
+flag seen_through
 flag write_timo
 flag asked
 flag answered
@@ -518,38 +597,11 @@ letter grain: The brown letter
     > You shut the bag. The buckle takes you two goes.
     pip (sad): You know where I live, dear.
 
-ending shell: A shell in the window
-  if: letter grain delivered
+ending candle: Somebody is up there
   more
-  > On Saturday there's a small yellow shell in Mrs Pip's window. By noon three people have stopped to ask about it.
-  > She tells them. All three of them go home the long way round.
-  [if letter old delivered] > She has written to her sister, too. One word, on a card. Somebody has to carry it over the pass.
-  [if fact juho_ill] > Juho is up. Eino has taken the nails out of the iron door himself.
-  [if chose boxes refused] > Halme has lost his job. He's bought a bicycle.
-  [if fact kept] > Road 11 is closed. There was a letter at every door this morning all the same.
-  [if fact sold] > Road 11 is open. And there's a notice on the post office door: the town votes in nine days, not in spring.
-  > Timo's letter is up on the wall over your bed. One route. It only takes one. And you know which one it's going to be.
-  > The rest comes with the next post.
-ending drawer: A drawer with a small key
-  if: letter grain returned
-  more
-  > On Saturday Halla says good morning, and you say good morning. Neither of you looks at the drawer.
-  [if fact maja or fact child] > Seven and a half. You keep doing the sum. She'd be forty-seven.
-  [if not fact maja, not fact child] > You never read it. You ask Rasmus what he thinks was in it, and he has to go and lie down.
-  [if letter old delivered] > Mrs Pip has written to her sister. One word, on a card. Somebody has to carry it over the pass.
-  [if chose boxes refused] > Halme has lost his job. He's bought a bicycle.
-  [if fact kept] > Road 11 is closed. There was a letter at every door this morning all the same.
-  [if fact sold] > Road 11 is open. And there's a notice on the post office door: the town votes in nine days, not in spring.
-  > Timo's letter is up on the wall over your bed. One route. It only takes one. And you know which one it's going to be.
-  > The rest comes with the next post.
-ending bag: Nineteen grams
-  more
-  > The brown letter weighs nineteen grams. You've tried it on Rasmus's scales.
-  [if fact maja or fact child] > Seven and a half. "I look for the boat every day." You've looked at the harbour yourself, twice.
-  [if not fact maja, not fact child] > You haven't read it. You've held it up to the window, once.
-  [if letter old delivered] > Mrs Pip has written to her sister. One word, on a card. Somebody has to carry it over the pass.
-  [if chose boxes refused] > Halme has lost his job. He's bought a bicycle.
-  [if fact kept] > Road 11 is closed. There was a letter at every door this morning all the same.
-  [if fact sold] > Road 11 is open. And there's a notice on the post office door: the town votes in nine days, not in spring.
-  > Timo's letter is up on the wall over your bed. One route. It only takes one. And you know which one it's going to be.
+  > You slept in the net loft, on something that Greta would have called a haddock.
+  > Two short, one long. You kept seeing it. It's ten o'clock at night, he's all alone up there, and he still says good night back.
+  [if chose bag onni] > In the morning there was a herring on the step outside. Nobody had knocked.
+  [if chose bag islands] > In the morning Greta brought you breakfast. She'd been asking around about old Sune.
+  > You know where you're going tomorrow. There aren't any stairs left in that lighthouse. You looked.
   > The rest comes with the next post.

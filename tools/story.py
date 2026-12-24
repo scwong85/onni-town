@@ -20,16 +20,16 @@ SHAPES = ["round", "climb", "storm", "handover", "question", "quiet", "follow"]
 TASK_SHAPES = ["climb", "storm", "handover"]
 TIMES = ["morning", "midday", "afternoon", "evening"]
 WEATHERS = ["clear", "fog", "snow", "gale"]
-LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon"]
-PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole"]
-BLOCKS = ["crate", "raft", "skiff"]
+LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon", "letter"]
+PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash"]
+BLOCKS = ["crate", "raft", "skiff", "pole"]
 SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart", "gull", "splash"]
 ACTS = ["idle", "sweep", "knit", "read", "chat", "eat", "work", "look", "doze"]
 MOODS = ["calm", "warm", "happy", "sad", "crying", "angry", "worried", "shocked", "stern", "sly", "thinking", "shy", "brave", "tired", "doubt", "wince"]
 WALK, RUN, DRIVE = 1.9, 5.5, 11
 LETTER_IS = ["bag", "held", "opened", "delivered", "returned"]
 CHOICES = ["deliver", "return", "open", "hold"]
-RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "block", "question", "trail", "deed", "so", "recap"}
+RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "block", "question", "trail", "deed", "so", "recap"}
 MAX_LINE, MAX_REPLY, MAX_REPLIES = 180, 70, 3
 ID = r"[a-z][a-z0-9_]*"
 
@@ -158,18 +158,25 @@ class Story:
         elif m := re.fullmatch(rf"side\s+({ID}):\s*(.+)", t):
             self.name(at, "side", m[1])
             self.out["sides"][m[1]] = m[2]
-        elif m := re.fullmatch(rf"question\s+by\s+({ID})\s+([^:]+?)(?:\s+if\s+([^:]+))?:\s*(.+)", t):
-            if "question" in self.out:
-                raise Mistake(at, "the story already has a question")
-            self.out["question"] = {"text": m[4], "by": m[1], "when": m[2]}
-            def late(m=m):
-                self.need(at, "day", m[1])
+        elif m := re.fullmatch(rf"question\s+by\s+({ID}|\d+)\s+([^:]+?)(?:\s+if\s+([^:]+))?:\s*(.+)", t):
+            q = {"text": m[4], "by": 0, "when": m[2], "trail": []}
+            self.out.setdefault("questions", []).append(q)
+            def late(m=m, q=q):
+                # A day that isn't written yet goes by its number.
+                q["by"] = int(m[1]) if m[1].isdigit() else [d["id"] for d in self.out["days"]].index(self.need(at, "day", m[1])) + 1
                 if m[3]:
-                    self.out["question"]["if"] = self.cond(at, m[3])
+                    q["if"] = self.cond(at, m[3])
             self.late.append(late)
+        elif m := re.fullmatch(r"trail:\s*([^=]+\?)", t):
+            # Its answer comes in a part that isn't written yet.
+            if not self.out.get("questions"):
+                raise Mistake(at, "a trail comes after the question that it answers")
+            self.out["questions"][-1]["trail"].append({"ask": m[1]})
         elif m := re.fullmatch(r"trail\s+if\s+([^:]+):\s*([^=]+\?)\s*=\s*(.+)", t):
             step = {"ask": m[2], "told": m[3]}
-            self.out.setdefault("trail", []).append(step)
+            if not self.out.get("questions"):
+                raise Mistake(at, "a trail comes after the question that it answers")
+            self.out["questions"][-1]["trail"].append(step)
             self.late.append(lambda m=m: step.update({"if": self.cond(at, m[1])}))
         elif m := re.fullmatch(r"deed\s+if\s+([^:]+):\s*(.+)", t):
             deed = {"text": m[2], "so": []}
@@ -310,7 +317,7 @@ class Story:
         if m := re.fullmatch(rf"(go|run|throw)\s+({ID})\s+(.+)", t):
             who = self.actor(at, m[2])
             to = [self.place(at, x) for x in m[3].split()]
-            speed = DRIVE if m[1] == "throw" or who in ("van", "gull", "envelope") else 3.2 if who == "boat" else RUN if m[1] == "run" else WALK
+            speed = DRIVE if m[1] == "throw" or who in ("van", "gull", "envelope", "mail") else 3.2 if who == "boat" else RUN if m[1] == "run" else WALK
             return {"c": "go", "who": who, "to": to, "speed": speed, **({"hop": 3} if m[1] == "throw" else {})}
         if m := re.fullmatch(rf"face\s+({ID})\s+({ID})", t):
             to = m[2] if m[2] in self.out.get("stands", {}) or m[2] in self.known["haunts"] else self.actor(at, m[2])

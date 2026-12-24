@@ -61,17 +61,17 @@ At most three replies at once, and always at least one. A line is at most 180 le
 
 ## The question, and things in the way
 
-- `question by friday noon if fact asked: Why did the post stop?` (at the top of the story, once): the one thing the player wants to know. While its condition holds it stands on screen under the goal, on the morning card and on the story page, with the days left until the day `friday`, and on that day "Today, by noon". Ask it in a scene of its own: said once in a long talk, it was missed.
-- `trail if fact ninth: WHEN did it stop? = On the ninth of December.` (at the top, in order, four to six of them): the way to the answer. The story page and the evening card show the steps that are found and the next open one, and finding one has a card of its own. Everything that is only a `fact` is folded away under "Small things I noted", so whatever the player must know goes here.
+- `question by friday noon if fact asked: Why did the post stop?` (at the top of the story): the one thing the player wants to know. While its condition holds it stands on screen under the goal, on the morning card and on the story page, with the days left until the day `friday`, and on that day "Today, by noon". Ask it in a scene of its own: said once in a long talk, it was missed. A story may have several: write the next one after the first, with its own condition, and it takes over once that holds. Its day may also be a number (`by 10`), for a day that isn't written yet.
+- `trail if fact ninth: WHEN did it stop? = On the ninth of December.` (at the top, in order, four to six of them): the way to the answer. The story page and the evening card show the steps that are found and the next open one, and finding one has a card of its own. Everything that is only a `fact` is folded away under "Small things I noted", so whatever the player must know goes here. The `trail` lines belong to the `question` above them; what was found out for earlier questions stays on the story page in a fold. `trail: WHY?` with no `=` is a step whose answer isn't written yet: it stays open.
 - `deed if chose who friend: You stood by her.`, with indented `so if seen the_vote: She voted for you.` lines: something the courier did, and what came of it. Every choice with a consequence needs one, with at least one `so` that has come true by the end. A choice or a letter that leads to a deed says "What you choose here will be remembered" when it is on offer, without saying which reply does what.
-- Under a day, `block raft: 26.8 0 -326 4 0.5 4`: something to jump on or over, only that day (`crate`, `raft`, `skiff`; the middle of its **top**, then how wide, high and deep). A plain jump at a run crosses about 3 metres; `tests/story-chase.test.ts` plays such a run.
+- Under a day, `block raft: 26.8 0 -326 4 0.5 4`: something to jump on or over, only that day (`crate`, `raft`, `skiff`, `pole`; the middle of its **top**, then how wide, high and deep). A plain jump at a run crosses about 3 metres; `tests/story-chase.test.ts` plays such a run.
 - A countdown has its own music. Falling into the water while one runs puts the courier back where they stood a moment before. The last leap to an `air` spot is seen in slow motion (not with *Reduce motion*).
 
 ## Scenes
 
 - `scene id with aino`: when the courier talks to them. They wear a **!** while they have one.
 - `scene id at dawn` or `at dusk`: by itself when the day begins or ends.
-- `scene id at spot 4 0 9 shell`: when the courier walks up to that place (x, y, z). It looks like a `flower`, `shell`, `feather`, `herb`, `letterbox`, `mark` (a stone) or `beacon` (a pillar of light, seen over the houses: somewhere to run to).
+- `scene id at spot 4 0 9 shell`: when the courier walks up to that place (x, y, z). It looks like a `flower`, `shell`, `feather`, `herb`, `letterbox`, `mark` (a stone), `letter` (a big envelope in a pillar of light, for a chase) or `beacon` (a pillar of light, seen over the houses: somewhere to run to).
 - `scene id at air 59 0.6 -326 beacon`: the same, but reached in the air: they have to jump, or glide, to it. A plain jump at a run carries about 4 metres, a glide with no skills about 10 at the same height. Say in the goal how it is done, and leave time for a second try.
 - `scene id at call`: only when another scene (`! then id`) or a countdown opens it.
 
@@ -107,7 +107,7 @@ scene arrival at dawn
 | `@ title The Long Round` | big letters in the middle |
 | `@ wait 2`, `@ wait who` | take that long |
 
-`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`, `gull`, `envelope`, `lantern`, `wall` (a bricked-up doorway with a small iron door), `hole` (the same, open). `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). People find their own way round houses, benches, a parked van and each other, so a walk may take longer than the straight line; a `lantern` sent off together with somebody stays at their side. `tests/story-walks.test.ts` fails when somebody would stand in or walk through something. The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
+`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`, `gull`, `envelope`, `lantern`, `wall` (a bricked-up doorway with a small iron door), `hole` (the same, open), `mail` (a new white letter), `flash` (a lighthouse lamp, seen from far off). `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). People find their own way round houses, benches, a parked van and each other, so a walk may take longer than the straight line; a `lantern` sent off together with somebody stays at their side. `tests/story-walks.test.ts` fails when somebody would stand in or walk through something. The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
 
 Keep a film under twenty seconds or so between two things to answer or do.
 
@@ -125,7 +125,7 @@ In `if:`, `until:` and `[if …]`. A comma means *and*, ` or ` means *or* (and b
 | `seen sceneid`, `skill ear` (learned), `skill ear 2` (its second rank) | `! xp 40 You caught the boat` (experience; the words are shown), `! point` (a whole skill point, for something rare), `! teach hook` (may be bought from tomorrow), `! learn hook` (known at once, its point included) |
 | `animal corgi` (it is with you) | `! animal corgi` (comes along, in the place of any other), `! animal none` |
 | | `! then sceneid` (that scene follows at once), `! again` (this scene may be opened again) |
-| | `! timer 30 sceneid: The boat is turning` (30 seconds, with those words on screen; at zero the scene opens), `! timer off`. While it runs, an arrow and the metres point at the nearest open `beacon` spot, so give every countdown one, say the place in its words, and allow about the metres ÷ 6 × 2 + 15 seconds |
+| | `! timer 30 sceneid: The boat is turning` (30 seconds, with those words on screen; at zero the scene opens), `! timer off`. While it runs, an arrow and the metres point at the nearest open `beacon` or `letter` spot, so give every countdown one, say the place in its words, and allow about the metres ÷ 6 × 2 + 15 seconds |
 | `mail 4` (so many parcels handed over today, on a round) | |
 | `passed`, `failed` (today's climb, storm or hand-over), `passed dayid` | `! end day`, `! end story`, `! evening` (the light turns, on a day without a clock; fog lifts) |
 
