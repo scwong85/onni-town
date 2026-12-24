@@ -91,6 +91,8 @@ stand nowhere 0 -60 0 0: somewhere else
 stand you_arrive 21 0 0 200: the harbour
 stand you_halla 12.6 0 -8.9 180: the post office
 stand lind_halla 10.2 0 -8.4 130: the post office
+stand lind_canal 6.3 0 -21.6 -90: the canal
+stand you_canal 4.4 0 -21.6 90: the canal
 stand you_rasmus 25 0 -9.8 180: the post office
 stand rasmus_door 25 0 -12 0: the post office
 stand env_hand 25.2 1.2 -10.9 0: the post office
@@ -102,6 +104,14 @@ stand gull_up 26 9 40 0: the sky
 stand gull_rail 39.6 0.27 -22.15 200: the east quay
 stand env_rail 39.15 0.3 -22.15 20: the east quay
 stand gull_far 60 12 -40 0: the sky
+stand gull_raft 20 0.1 -30 90: the canal
+stand env_raft 20.4 0.15 -29.8 20: the canal
+stand gull_air 3.5 1.6 -29 -90: the canal
+stand env_air 3.9 1.4 -29 0: the canal
+stand you_air 4.6 1 -29 -90: the canal
+stand env_catch 4.3 2 -29 0: the canal
+stand gull_gone -40 12 -29 0: the sky
+stand mail_boat -20 -0.35 -25.4 90: the canal
 stand env_you 38.8 1.1 -20.6 0: the east quay
 stand env_water 40.8 -0.3 -25.4 40: the canal
 stand you_market 7.6 0 31.6 0: the market
@@ -131,6 +141,10 @@ stand ropewalk_you -59.4 0 -42.4 -120: the rope walk
 stand halme_cliff -52.6 0 -31.6 40: the foot of the cliffs
 stand van_cliff -55.6 0 -30.6 160: the foot of the cliffs
 stand you_cliff -51.4 0 -30 -140: the foot of the cliffs
+stand you_roof -55.6 1.95 -30.6 90: the roof of the van
+stand note_tin -82 8.3 -50.2 0: the cliffs
+stand note_edge -74 9.5 -44 0: the cliffs
+stand note_air -64 5.6 -43 0: the air
 stand vane_you -81 7.5 -50.6 -110: the wind vane
 stand vane_np -83.2 7.5 -51.4 70: the wind vane
 stand vane_lamp -83 8.2 -50.8 0: the wind vane
@@ -164,7 +178,7 @@ stand lamp_meet -44.9 0.75 -287.5 0: the road
 stand lamp_door -32 0.75 -286.1 0: Grandpa's front door
 
 # Always in view, with the days that are left.
-question by hill noon if fact asked, not seen halla_noon: Why did Onni's post stop?
+question by hill noon if fact asked, not fact answered: Why did Onni's post stop?
 
 # Known, and kept on the story page.
 fact cup: Every day for twenty years Mrs Saari has put out coffee for Grandpa. He keeps handing it back.
@@ -176,7 +190,19 @@ fact bargain: Lindqvist from the company will tear up that sheet, if by Friday n
 fact m_first: Somebody who signs "M." asked the same question, years ago. The first note: "Don't ask them why. You'll get a bun. Ask them what DAY."
 fact m_day: M.'s second note led to Grandpa's own drawer. The day to ask about is the ninth of December.
 fact m_hilda: M.'s next clue is in Onni: "Start with the woman who sorted the letters. Say the ninth, and watch her hands."
-fact timo_gone: Timo has moved away. The company paid for it. Nobody knows where to write to.
+fact timo_gone: Timo has moved away. The company paid for it.
+fact m_third: Nine years ago M. said "the ninth" to Hilda as well, and left a note under the butter dish: go and LOOK at the mail boat.
+fact stopped: M. looked at the boat, the bus and the bridge. Nothing ever broke. Somebody told them to stop.
+fact m_wall: M. got as far as the granary, and it was full. "We ate our seed potatoes that winter." M. was one of the hungry ones.
+fact m_last: M. found out why the post stopped, and never told anybody.
+fact address: Timo lives in Fog Point now. No post has gone there for forty years.
+fact half_sold: You told Lindqvist what is behind the wall by the canal. He paid with an address.
+fact why: Only Onni had grain that winter. Letters came, asking for some. Nobody could bear to write back "no". So five people voted to stop the post.
+fact sold: You told Lindqvist why the post stopped. Grandpa's road stays open. The company knows what Onni did.
+fact until_spring: You were a minute late, so Grandpa's road only stays open until spring.
+fact kept: You had the answer, and you didn't sell it. Grandpa's road is closed.
+fact halla_silent: At noon on Friday Halla could have said it herself. She said they were closed for lunch.
+fact m_child: M. is the child who wrote the brown letter. Thirty years later M. came to Onni to find out why nobody had answered.
 fact refusal: Forty years ago Grandpa asked Onni to take over his road. "The answer is no. Please don't ask me why." Signed: R., Postmaster, 9 December.
 fact saved: Mrs Saari got her pills in time. On Saturday there is nobody to bring them.
 fact hospital: Mrs Saari is in hospital for a week. Her pills were sent back, because a computer said the road was closed.
@@ -221,6 +247,9 @@ fact child: A child of seven and a half wrote to ask for one sack of flour. She 
 # Remembered, never shown.
 flag write_timo
 flag asked
+flag answered
+flag racing
+flag late
 flag card
 flag enough
 flag running
@@ -228,6 +257,7 @@ flag got_pills
 flag too_late
 flag left_home
 flag chasing
+flag blown
 flag refused
 flag lied
 flag stamp_given
@@ -349,6 +379,9 @@ letter grain: The brown letter
     @ close you
     @ feel you crying
     > The shell had rolled up against the sugar bowl. She didn't touch it.
+    > I knew that shell. I'd had one just like it in my hand, with a note from M. wrapped round it.
+    you (shocked): It's M.! M. wrote this! She was SEVEN! She came back to find out why nobody ever answered!
+    ! fact m_child
     @ close pip
     pip (sad): "Nobody has asked us, Helmi." And it was in the post office. It was only over the bridge.
     @ two you pip
@@ -379,6 +412,7 @@ letter grain: The brown letter
     @ close halla
     [if chose told yes] halla (warm): You told me about the wall, and now you bring me this. Thank you, Ronja.
     [if chose told no] halla (tired): "A wet cellar," you said. And now you bring me this. I do not know what to do with you.
+    [if fact sold] halla (tired): He has your word for it, on paper. He has not got this.
     halla (sad): When the routes are open I will take it to her myself. I've signed for it. There.
     > She went in. There's a drawer, with a small key. I stood outside and listened to it turn.
     ! trust halla +1
@@ -398,6 +432,11 @@ letter grain: The brown letter
     > "I can pay with shells. This is the second best. Please write back. I look for the boat every day."
     @ close pip
     pip (worried): You've gone quiet, dear.
+    @ close you
+    @ feel you shocked
+    > And a yellow shell. I'd had one just like it in my hand, with a note from M. wrapped round it.
+    > M. had asked for one sack. Nobody answered. So when M. was big enough, M. came here to ask why.
+    ! fact m_child
     [if not fact wet] ! fact maja
     [if fact wet] ! fact child
   on hold:
@@ -419,7 +458,9 @@ ending shell: A shell in the window
   [if letter old delivered] > She has written to her sister, too. One word, on a card. Somebody has to carry it over the pass.
   [if fact juho_ill] > Juho is up. Eino has taken the nails out of the iron door himself.
   [if chose boxes refused] > Halme has lost his job. He's bought a bicycle.
-  > Road 11 is closed. There was a letter at every door this morning all the same.
+  [if fact kept] > Road 11 is closed. There was a letter at every door this morning all the same.
+  [if fact sold] > Road 11 is open. And there's a notice on the post office door: the town votes in nine days, not in spring.
+  > Timo's letter is up on the wall over your bed. One route. It only takes one. And you know which one it's going to be.
   > The rest comes with the next post.
 ending drawer: A drawer with a small key
   if: letter grain returned
@@ -429,7 +470,9 @@ ending drawer: A drawer with a small key
   [if not fact maja, not fact child] > You never read it. You ask Rasmus what he thinks was in it, and he has to go and lie down.
   [if letter old delivered] > Mrs Pip has written to her sister. One word, on a card. Somebody has to carry it over the pass.
   [if chose boxes refused] > Halme has lost his job. He's bought a bicycle.
-  > Road 11 is closed. There was a letter at every door this morning all the same.
+  [if fact kept] > Road 11 is closed. There was a letter at every door this morning all the same.
+  [if fact sold] > Road 11 is open. And there's a notice on the post office door: the town votes in nine days, not in spring.
+  > Timo's letter is up on the wall over your bed. One route. It only takes one. And you know which one it's going to be.
   > The rest comes with the next post.
 ending bag: Nineteen grams
   more
@@ -438,5 +481,7 @@ ending bag: Nineteen grams
   [if not fact maja, not fact child] > You haven't read it. You've held it up to the window, once.
   [if letter old delivered] > Mrs Pip has written to her sister. One word, on a card. Somebody has to carry it over the pass.
   [if chose boxes refused] > Halme has lost his job. He's bought a bicycle.
-  > Road 11 is closed. There was a letter at every door this morning all the same.
+  [if fact kept] > Road 11 is closed. There was a letter at every door this morning all the same.
+  [if fact sold] > Road 11 is open. And there's a notice on the post office door: the town votes in nine days, not in spring.
+  > Timo's letter is up on the wall over your bed. One route. It only takes one. And you know which one it's going to be.
   > The rest comes with the next post.

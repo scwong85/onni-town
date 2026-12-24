@@ -188,8 +188,24 @@ The owner: "story is alright, I still don't know why it does not catch my attent
 The owner, after playing section 14: better; faces fit; but "did not notice any big question", and no difference in the chase. The last game that hooked them: Expedition 33 (a number everybody can see, somebody lost early, a mission in one sentence, notes from those who tried before). Still cosy: nobody dies. **Where this differs from section 14, this holds.**
 
 - **The question** (`question by hill`, flag `asked`): "Why did Onni's post stop?" Lindqvist puts up his board; Ronja chalks the question on it with the chalk he forgot (`the_question`).
-- **The board:** 4, 3, 2, 1, NOON. A second one stands outside the post office; nobody ever sees who changes it (open: use it).
+- **The board** (taken out again: too bright, and the line on screen is enough). Ronja writes the question on the back of the boots sheet.
 - **The loss:** Timo (number three). He shows the way over the rafts, finds the first note, has never had a letter. That evening his family is on the boat: the company pays for the moving if you go before Friday. It cannot be prevented, whatever was saved. `write_timo`: the letter comes to Grandpa, who puts it in the drawer. Grandpa still knocks: "Nothing today, sir." **Later:** a letter for Timo has to arrive somewhere, some day. He is the reason the far routes matter.
 - **M.** asked the same question nine or ten years ago: **Maja**, who wrote for a sack of flour at seven and a half and sells fish at Fog Point. Grandpa: "Smelled of fish." Two notes on day 1: ask what *day*, not why (`m_first`, Timo's jam jar); the day is in a postman's drawer, the ninth of December (`m_day`, last letterbox); start with Hilda, watch her hands (`m_hilda`). Whoever reads the brown letter on day 2 can put the two together. Hilda's sacks ended on 28 November; the ninth is the day of the refusal and of the last stamp, so the notes say "the day to ask about", not "the day it stopped". **Days 2 to 5 should each hold one more of M.'s notes.**
 - **The run:** three crates on the breakwater, raft, skiff, raft, skiff, glide. 38 s; a clean run takes about 21.
 - **To do when the owner likes it:** days 2 to 5 round the same question, with the bargain really on offer (see 14).
+
+## 16. Days 2 to 5 rebuilt round the question (2026-12-24)
+The owner played section 15's day 1: knows the question, the chase and the ending land, went straight on to day 2. **Where this differs from sections 13 to 15, this holds.** Every day now has a piece of the answer, a find of M.'s (always round a yellow shell) and a run with its own shape.
+
+| Day | Piece of the answer | M. | The run |
+|---|---|---|---|
+| 2 | `stopped`: nothing broke, somebody told them to stop | under Hilda's butter dish (`m_third`), then in the mail boat (`m_boat`; both also on day 3) | the gull: market, quay, rafts, caught in the air |
+| 3 | the granary was full | out from under the iron door (`m_wall`): "We ate our seed potatoes that winter" | boats across the canal, quicker than the bridge |
+| 4 | M. found out and told nobody (`m_last`) | in the tin; the wind takes it | off the cliff, on to Halme's van |
+| 5 | `why`: letters asked for one sack; nobody could bear to say no; five voted to stop the post | the brown letter is M.'s (`m_child`, the shell) | the clock is a minute fast: from the gate to the post office |
+
+- **The bargain is real.** Wednesday (`lind_canal`): what is behind the wall, for Timo's address, Fog Point (`half_sold`, `address`). He never lies: there is no post there. With Straight talk he gives it away.
+- **Friday, `answer`:** `sold` (the road stays open, `until_spring` if late; the vote is in nine days; he stops using Ronja's name), `kept` (the road closes), `halla` (asked to say it herself: "closed for lunch", `halla_silent`; the road closes). `night` is gone; telling Halla about the Night Post (`halla_knows`) is a plain reply.
+- **N.P.** told M. everything. On Thursday he forgets the question while answering it; Friday is a good day. He says "they", and looks at his own right hand.
+- **Last picture:** Timo's letter, carried by the Night Post from Fog Point. His neighbour sells fish and gave him a yellow shell. Grandpa reads it twice and sits down on his step, as M. did.
+- **For part 2:** the one route to open is Fog Point: Timo, Maja, Torsti's lamp. Maja has never been told that her letter was found. After `sold` the vote comes at once; after `kept` it is still spring.

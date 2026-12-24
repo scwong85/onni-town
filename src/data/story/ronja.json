@@ -12,7 +12,19 @@
   "m_first": "Somebody who signs \"M.\" asked the same question, years ago. The first note: \"Don't ask them why. You'll get a bun. Ask them what DAY.\"",
   "m_day": "M.'s second note led to Grandpa's own drawer. The day to ask about is the ninth of December.",
   "m_hilda": "M.'s next clue is in Onni: \"Start with the woman who sorted the letters. Say the ninth, and watch her hands.\"",
-  "timo_gone": "Timo has moved away. The company paid for it. Nobody knows where to write to.",
+  "timo_gone": "Timo has moved away. The company paid for it.",
+  "m_third": "Nine years ago M. said \"the ninth\" to Hilda as well, and left a note under the butter dish: go and LOOK at the mail boat.",
+  "stopped": "M. looked at the boat, the bus and the bridge. Nothing ever broke. Somebody told them to stop.",
+  "m_wall": "M. got as far as the granary, and it was full. \"We ate our seed potatoes that winter.\" M. was one of the hungry ones.",
+  "m_last": "M. found out why the post stopped, and never told anybody.",
+  "address": "Timo lives in Fog Point now. No post has gone there for forty years.",
+  "half_sold": "You told Lindqvist what is behind the wall by the canal. He paid with an address.",
+  "why": "Only Onni had grain that winter. Letters came, asking for some. Nobody could bear to write back \"no\". So five people voted to stop the post.",
+  "sold": "You told Lindqvist why the post stopped. Grandpa's road stays open. The company knows what Onni did.",
+  "until_spring": "You were a minute late, so Grandpa's road only stays open until spring.",
+  "kept": "You had the answer, and you didn't sell it. Grandpa's road is closed.",
+  "halla_silent": "At noon on Friday Halla could have said it herself. She said they were closed for lunch.",
+  "m_child": "M. is the child who wrote the brown letter. Thirty years later M. came to Onni to find out why nobody had answered.",
   "refusal": "Forty years ago Grandpa asked Onni to take over his road. \"The answer is no. Please don't ask me why.\" Signed: R., Postmaster, 9 December.",
   "saved": "Mrs Saari got her pills in time. On Saturday there is nobody to bring them.",
   "hospital": "Mrs Saari is in hospital for a week. Her pills were sent back, because a computer said the road was closed.",
@@ -55,6 +67,9 @@
   "child": "A child of seven and a half wrote to ask for one sack of flour. She paid with a shell. Her name has washed out.",
   "write_timo": "",
   "asked": "",
+  "answered": "",
+  "racing": "",
+  "late": "",
   "card": "",
   "enough": "",
   "running": "",
@@ -62,6 +77,7 @@
   "too_late": "",
   "left_home": "",
   "chasing": "",
+  "blown": "",
   "refused": "",
   "lied": "",
   "stamp_given": "",
@@ -248,7 +264,7 @@
    "id": "harbour",
    "shape": "round",
    "title": "Tuesday: the answer is no",
-   "src": "ronja/2-harbour.txt:4",
+   "src": "ronja/2-harbour.txt:5",
    "goal": "Hand over 4 parcels before sunset. Then Halla has to listen to you.",
    "goals": [
     {
@@ -357,6 +373,25 @@
       "k": "all",
       "of": [
        {
+        "k": "fact",
+        "id": "m_third"
+       },
+       {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "stopped"
+        }
+       }
+      ]
+     },
+     "text": "The mail boat is tied up in the canal, on this side, just past the big bridge. M. says: go and LOOK at her."
+    },
+    {
+     "if": {
+      "k": "all",
+      "of": [
+       {
         "k": "mail",
         "min": 3
        },
@@ -440,6 +475,58 @@
       ]
      },
      "text": "That's all of Halla's parcels, in one piece. What does Rasmus want?"
+    },
+    {
+     "if": {
+      "k": "all",
+      "of": [
+       {
+        "k": "mail",
+        "min": 3
+       },
+       {
+        "k": "any",
+        "of": [
+         {
+          "k": "mail",
+          "min": 4
+         },
+         {
+          "k": "fact",
+          "id": "owned"
+         }
+        ]
+       },
+       {
+        "k": "any",
+        "of": [
+         {
+          "k": "mail",
+          "min": 5
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "fact",
+           "id": "hid"
+          }
+         }
+        ]
+       },
+       {
+        "k": "fact",
+        "id": "m_third"
+       },
+       {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "stopped"
+        }
+       }
+      ]
+     },
+     "text": "That's all of Halla's parcels. Now go and LOOK at the mail boat, in the canal, just past the big bridge."
     }
    ],
    "start": "you_arrive",
@@ -488,13 +575,67 @@
    },
    "places": {
     "ronja_lindqvist": "nowhere"
-   }
+   },
+   "blocks": [
+    {
+     "kind": "raft",
+     "pos": [
+      33.5,
+      0,
+      -25.6
+     ],
+     "size": [
+      4,
+      0.5,
+      4
+     ]
+    },
+    {
+     "kind": "skiff",
+     "pos": [
+      27,
+      0.5,
+      -29
+     ],
+     "size": [
+      5,
+      1,
+      3
+     ]
+    },
+    {
+     "kind": "raft",
+     "pos": [
+      20,
+      0,
+      -30
+     ],
+     "size": [
+      4,
+      0.5,
+      4
+     ]
+    },
+    {
+     "kind": "skiff",
+     "pos": [
+      13,
+      0.5,
+      -28.6
+     ],
+     "size": [
+      4,
+      1,
+      3
+     ]
+    }
+   ]
   },
   {
    "id": "granary",
    "shape": "question",
    "title": "Wednesday: number four",
-   "src": "ronja/3-steps.txt:4",
+   "src": "ronja/3-steps.txt:5",
    "goal": "Two letters for the same door: 4 Granary Steps. Ask Mrs Pip, over the bridge. One of them has her name on it.",
    "goals": [
     {
@@ -516,7 +657,7 @@
       "k": "fact",
       "id": "flood"
      },
-     "text": "RUN! Mrs Pip has the key. Over the bridge!"
+     "text": "RUN! Mrs Pip has the key. Over the boats, it's quicker!"
     },
     {
      "if": {
@@ -530,6 +671,13 @@
       "k": "seen",
       "id": "steps_after"
      },
+     "text": "Something yellow has floated out from under the iron door. Have a look."
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "m_wall"
+     },
      "text": "Mrs Pip lied to you, and then she gave you the key. Go and see her. You have a letter for her."
     },
     {
@@ -537,8 +685,40 @@
       "k": "all",
       "of": [
        {
+        "k": "fact",
+        "id": "m_wall"
+       },
+       {
+        "k": "any",
+        "of": [
+         {
+          "k": "letter",
+          "id": "old",
+          "is": "held"
+         },
+         {
+          "k": "letter",
+          "id": "old",
+          "is": "delivered"
+         },
+         {
+          "k": "letter",
+          "id": "old",
+          "is": "returned"
+         }
+        ]
+       }
+      ]
+     },
+     "text": "Lindqvist is standing by the canal, near the iron door. He's got his pen out."
+    },
+    {
+     "if": {
+      "k": "all",
+      "of": [
+       {
         "k": "seen",
-        "id": "steps_after"
+        "id": "lind_canal"
        },
        {
         "k": "any",
@@ -597,8 +777,37 @@
    },
    "places": {
     "ronja_np": "nowhere",
+    "ronja_lindqvist": "nowhere",
     "eino_fisher": "eino_net"
-   }
+   },
+   "blocks": [
+    {
+     "kind": "skiff",
+     "pos": [
+      4.5,
+      0.5,
+      -25.8
+     ],
+     "size": [
+      3.6,
+      1,
+      3
+     ]
+    },
+    {
+     "kind": "raft",
+     "pos": [
+      4.5,
+      0,
+      -31
+     ],
+     "size": [
+      4,
+      0.5,
+      3.6
+     ]
+    }
+   ]
   },
   {
    "id": "cliffs",
@@ -632,8 +841,24 @@
     },
     {
      "if": {
-      "k": "seen",
-      "id": "the_tin"
+      "k": "fact",
+      "id": "blown"
+     },
+     "text": "M.'s last note! Off the cliff after it, towards the town. Jump, and hold it to glide!"
+    },
+    {
+     "if": {
+      "k": "any",
+      "of": [
+       {
+        "k": "seen",
+        "id": "note_catch"
+       },
+       {
+        "k": "seen",
+        "id": "note_lost"
+       }
+      ]
      },
      "text": "A red van has stopped at the foot of the cliffs. That can't be good."
     },
@@ -687,7 +912,7 @@
    "id": "hill",
    "shape": "quiet",
    "title": "Friday: the road closes at noon",
-   "src": "ronja/5-hill.txt:4",
+   "src": "ronja/5-hill.txt:5",
    "goal": "DON'T LOSE THE LANTERN!",
    "goals": [
     {
@@ -699,19 +924,17 @@
     },
     {
      "if": {
-      "k": "any",
-      "of": [
-       {
-        "k": "seen",
-        "id": "gate_met"
-       },
-       {
-        "k": "seen",
-        "id": "gate_note"
-       }
-      ]
+      "k": "fact",
+      "id": "racing"
      },
-     "text": "It's noon. Halla is standing outside the post office, as if she's waiting for you."
+     "text": "RUN! The clock's a minute fast. Lindqvist is at the post office, and he's never early!"
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "answered"
+     },
+     "text": "Halla is standing outside the post office. She wants to say something."
     },
     {
      "if": {
@@ -725,7 +948,7 @@
       "k": "seen",
       "id": "pip_evening"
      },
-     "text": "The road is closed. Finish the day when you're ready."
+     "text": "That was Friday. Finish the day when you're ready."
     }
    ],
    "weather": "fog",
@@ -738,8 +961,50 @@
     "ronja_np": "nowhere",
     "ronja_aatos": "door",
     "ronja_saari": "saari_door",
-    "ronja_halme": "van_side"
-   }
+    "ronja_halme": "van_side",
+    "ronja_lindqvist": "nowhere"
+   },
+   "blocks": [
+    {
+     "kind": "crate",
+     "pos": [
+      80,
+      0.9,
+      4.6
+     ],
+     "size": [
+      1.1,
+      0.9,
+      7
+     ]
+    },
+    {
+     "kind": "crate",
+     "pos": [
+      71,
+      0.9,
+      4.6
+     ],
+     "size": [
+      1.1,
+      0.9,
+      7
+     ]
+    },
+    {
+     "kind": "crate",
+     "pos": [
+      53.5,
+      0.9,
+      -2
+     ],
+     "size": [
+      1.1,
+      0.9,
+      7
+     ]
+    }
+   ]
   }
  ],
  "scenes": [
@@ -4994,7 +5259,7 @@
    "id": "harbour_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "ronja/2-harbour.txt:19",
+   "src": "ronja/2-harbour.txt:26",
    "days": [
     "harbour"
    ],
@@ -5034,6 +5299,13 @@
         "c": "put",
         "who": "you",
         "at": "you_arrive"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "mail_boat"
        }
       },
       {
@@ -5642,7 +5914,7 @@
    "id": "rasmus_rack",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:98",
+   "src": "ronja/2-harbour.txt:106",
    "days": [
     "harbour"
    ],
@@ -5971,7 +6243,7 @@
    "id": "gull_market",
    "npc": "",
    "at": "spot",
-   "src": "ronja/2-harbour.txt:146",
+   "src": "ronja/2-harbour.txt:154",
    "spot": [
     7.6,
     0,
@@ -6152,7 +6424,7 @@
    "id": "gull_quay",
    "npc": "",
    "at": "spot",
-   "src": "ronja/2-harbour.txt:170",
+   "src": "ronja/2-harbour.txt:178",
    "spot": [
     38.7,
     0,
@@ -6236,6 +6508,295 @@
        }
       },
       {
+       "who": "you",
+       "text": "Got you!",
+       "mood": "angry"
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "gull"
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "gull",
+        "to": [
+         "gull_raft"
+        ],
+        "speed": 11
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "envelope",
+        "to": [
+         "env_raft"
+        ],
+        "speed": 11
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         39.6,
+         3,
+         -26
+        ],
+        "look": [
+         22,
+         0,
+         -29.4
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "It flapped out over the canal and sat down on a raft in the middle, where it thought I couldn't come."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "It doesn't know where I'm FROM.",
+       "mood": "sly"
+      },
+      {
+       "do": {
+        "k": "timer",
+        "s": 24,
+        "id": "gull_lost",
+        "text": "Over the rafts and the boats, to the gull"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "gull_raft",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/2-harbour.txt:199",
+   "spot": [
+    20,
+    0,
+    -30
+   ],
+   "look": "beacon",
+   "days": [
+    "harbour"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "gull_quay"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "seen",
+       "id": "gull_lost"
+      }
+     }
+    ]
+   },
+   "priority": 5,
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "do": {
+        "k": "timerOff"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "gull",
+        "at": "gull_raft"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "envelope",
+        "at": "env_raft"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         24,
+         2.6,
+         -33.6
+        ],
+        "look": [
+         18,
+         0.6,
+         -29.6
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "gull"
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "gull",
+        "to": [
+         "gull_air"
+        ],
+        "speed": 11
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "envelope",
+        "to": [
+         "env_air"
+        ],
+        "speed": 11
+       }
+      },
+      {
+       "who": "",
+       "text": "It took off again. But that envelope was heavy, and it couldn't get up over the bridge."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "NOW!",
+       "mood": "brave"
+      },
+      {
+       "do": {
+        "k": "timer",
+        "s": 18,
+        "id": "gull_lost",
+        "text": "One more boat, then jump, and hold it to glide"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "gull_air",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/2-harbour.txt:216",
+   "air": true,
+   "spot": [
+    3.5,
+    0.8,
+    -29
+   ],
+   "look": "beacon",
+   "days": [
+    "harbour"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "gull_raft"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "seen",
+       "id": "gull_lost"
+      }
+     }
+    ]
+   },
+   "priority": 5,
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "do": {
+        "k": "timerOff"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "gull",
+        "at": "gull_air"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "envelope",
+        "at": "env_air"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_air"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "gull_air"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         6.6,
+         1.8,
+         -33.4
+        ],
+        "look": [
+         4,
+         1.6,
+         -29
+        ]
+       }
+      },
+      {
        "who": "",
        "text": "I didn't have a sandwich. I shouted it anyway."
       },
@@ -6253,22 +6814,22 @@
       {
        "cue": {
         "c": "go",
-        "who": "gull",
+        "who": "envelope",
         "to": [
-         "gull_far"
+         "env_catch"
         ],
-        "speed": 11
+        "speed": 11,
+        "hop": 3
        }
       },
       {
        "cue": {
         "c": "go",
-        "who": "envelope",
+        "who": "gull",
         "to": [
-         "env_you"
+         "gull_gone"
         ],
-        "speed": 11,
-        "hop": 3
+        "speed": 11
        }
       },
       {
@@ -6307,6 +6868,47 @@
        "text": "It opened its beak. I got the letter, and it got nothing, and it's never forgiven me."
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "Then I looked down."
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "splash"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "steps_you"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "happy"
+       }
+      },
+      {
+       "who": "",
+       "text": "I held it over my head the whole way to the steps. There isn't a drop on it."
+      },
+      {
        "do": {
         "k": "letter",
         "id": "grain"
@@ -6321,8 +6923,8 @@
       {
        "do": {
         "k": "xp",
-        "by": 60,
-        "why": "You got the letter back"
+        "by": 80,
+        "why": "You got the letter back, in the air"
        }
       },
       {
@@ -6340,7 +6942,7 @@
    "id": "gull_lost",
    "npc": "",
    "at": "call",
-   "src": "ronja/2-harbour.txt:197",
+   "src": "ronja/2-harbour.txt:250",
    "days": [
     "harbour"
    ],
@@ -6480,7 +7082,7 @@
    "id": "letter_mine",
    "npc": "",
    "at": "call",
-   "src": "ronja/2-harbour.txt:219",
+   "src": "ronja/2-harbour.txt:272",
    "days": [
     "harbour"
    ],
@@ -6539,7 +7141,7 @@
    "id": "hilda_stamp",
    "npc": "hilda_sorter",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:230",
+   "src": "ronja/2-harbour.txt:283",
    "days": [
     "harbour",
     "granary"
@@ -6618,6 +7220,35 @@
     },
     {
      "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "You're the second one to come in here and say the ninth to me. The first was nine years ago. Smelled of what?",
+       "mood": "thinking"
+      },
+      {
+       "who": "you",
+       "text": "FISH!",
+       "mood": "shocked"
+      },
+      {
+       "who": "hilda_sorter",
+       "text": "Fish. Correct. And left this, \"for the next one who asks\". I hadn't got a slot for it, either.",
+       "mood": "calm"
+      },
+      {
+       "who": "",
+       "text": "She lifts the butter dish. There's a bit of paper under it, folded very small, round a little yellow shell."
+      },
+      {
+       "who": "",
+       "text": "\"Did her hands stop? Good. Now ask the captain what broke on his boat. Then don't listen. Go and LOOK at her. M.\""
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "m_third"
+       }
+      },
       {
        "who": "hilda_sorter",
        "text": "As for Granary Steps, I can't help you.",
@@ -6710,7 +7341,7 @@
    "id": "bram_step",
    "npc": "old_bram",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:257",
+   "src": "ronja/2-harbour.txt:316",
    "days": [
     "harbour"
    ],
@@ -6845,10 +7476,75 @@
    ]
   },
   {
+   "id": "m_boat",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/2-harbour.txt:337",
+   "spot": [
+    -20,
+    0,
+    -21.4
+   ],
+   "look": "letterbox",
+   "days": [
+    "harbour",
+    "granary"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "m_third"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The old mail boat. She's been tied up here for forty years, because she broke. You climb down and look for the place."
+      },
+      {
+       "who": "",
+       "text": "There isn't one. No hole, no crack. The engine's been wrapped up in a blanket, and somebody has oiled it. This spring."
+      },
+      {
+       "who": "",
+       "text": "Under the captain's seat there's a yellow shell, and a note. It's M.'s."
+      },
+      {
+       "who": "",
+       "text": "\"NOTHING BROKE. I've been on the boat. I've sat in the bus. I've walked over the bridge. Somebody TOLD them all to stop. M.\""
+      },
+      {
+       "who": "you",
+       "text": "Somebody did it on PURPOSE?",
+       "mood": "shocked"
+      },
+      {
+       "who": "",
+       "text": "\"Next: find four steps that aren't on any map. Take a lamp.\""
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "stopped"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 40,
+        "why": "You looked, when nobody else had"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
    "id": "pip_boats",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:278",
+   "src": "ronja/2-harbour.txt:349",
    "days": [
     "harbour"
    ],
@@ -6985,7 +7681,7 @@
    "id": "rasmus_after",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:298",
+   "src": "ronja/2-harbour.txt:369",
    "days": [
     "harbour"
    ],
@@ -7012,7 +7708,7 @@
    "id": "harbour_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/2-harbour.txt:304",
+   "src": "ronja/2-harbour.txt:375",
    "days": [
     "harbour"
    ],
@@ -7267,6 +7963,64 @@
        }
       },
       {
+       "if": {
+        "k": "fact",
+        "id": "stopped"
+       },
+       "who": "you",
+       "text": "But NOTHING BROKE! I've been on the boat! Somebody TOLD them to stop!",
+       "mood": "angry"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "stopped"
+       },
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "stopped"
+       },
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "shocked"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "stopped"
+       },
+       "who": "",
+       "text": "She looked at the window before she looked at me."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "stopped"
+       },
+       "who": "halla_post",
+       "text": "You've been talking to... Keep your voice down, please.",
+       "hides": true,
+       "mood": "worried"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "stopped"
+       },
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
        "who": "you",
        "text": "So it's no.",
        "mood": "sad"
@@ -7403,6 +8157,14 @@
        "text": "Her light was on when I went to bed. It was on when I got up, too."
       },
       {
+       "if": {
+        "k": "fact",
+        "id": "stopped"
+       },
+       "who": "",
+       "text": "A boat, a bus and a bridge, and not one of them broken. Somebody had stopped the post on purpose, and everybody I'd met that day knew it."
+      },
+      {
        "cue": {
         "c": "black",
         "on": true
@@ -7525,7 +8287,7 @@
    "id": "granary_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "ronja/3-steps.txt:17",
+   "src": "ronja/3-steps.txt:23",
    "days": [
     "granary"
    ],
@@ -7575,6 +8337,13 @@
         "c": "put",
         "who": "box",
         "at": "box_bench"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "mail_boat"
        }
       },
       {
@@ -7872,7 +8641,7 @@
    "id": "pip_never",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/3-steps.txt:66",
+   "src": "ronja/3-steps.txt:73",
    "days": [
     "granary"
    ],
@@ -8006,7 +8775,7 @@
    "id": "rasmus_maps",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "ronja/3-steps.txt:86",
+   "src": "ronja/3-steps.txt:93",
    "days": [
     "granary"
    ],
@@ -8080,7 +8849,7 @@
    "id": "vesa_rhyme",
    "npc": "vesa_teacher",
    "at": "talk",
-   "src": "ronja/3-steps.txt:97",
+   "src": "ronja/3-steps.txt:104",
    "days": [
     "granary"
    ],
@@ -8177,7 +8946,7 @@
    "id": "hilda_row",
    "npc": "hilda_sorter",
    "at": "talk",
-   "src": "ronja/3-steps.txt:113",
+   "src": "ronja/3-steps.txt:120",
    "days": [
     "granary"
    ],
@@ -8302,7 +9071,7 @@
    "id": "the_steps",
    "npc": "",
    "at": "spot",
-   "src": "ronja/3-steps.txt:132",
+   "src": "ronja/3-steps.txt:139",
    "spot": [
     -1.6,
     0,
@@ -8609,7 +9378,7 @@
        },
        "do": {
         "k": "timer",
-        "s": 16,
+        "s": 17,
         "id": "steps_late",
         "text": "The water is rising"
        }
@@ -8689,7 +9458,7 @@
    "id": "pip_key",
    "npc": "",
    "at": "spot",
-   "src": "ronja/3-steps.txt:184",
+   "src": "ronja/3-steps.txt:191",
    "spot": [
     0,
     0,
@@ -8800,7 +9569,7 @@
    "id": "steps_back",
    "npc": "",
    "at": "spot",
-   "src": "ronja/3-steps.txt:201",
+   "src": "ronja/3-steps.txt:208",
    "spot": [
     -1.6,
     0,
@@ -9004,7 +9773,7 @@
    "id": "steps_late",
    "npc": "",
    "at": "call",
-   "src": "ronja/3-steps.txt:232",
+   "src": "ronja/3-steps.txt:239",
    "days": [
     "granary"
    ],
@@ -9222,7 +9991,7 @@
    "id": "steps_after",
    "npc": "",
    "at": "call",
-   "src": "ronja/3-steps.txt:265",
+   "src": "ronja/3-steps.txt:272",
    "days": [
     "granary"
    ],
@@ -9571,10 +10340,425 @@
    ]
   },
   {
+   "id": "m_wall",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/3-steps.txt:319",
+   "spot": [
+    -1.6,
+    0,
+    -22
+   ],
+   "look": "letterbox",
+   "days": [
+    "granary"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "steps_after"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "It's come out with the water, under the iron door: a little yellow shell, with wet paper round it."
+      },
+      {
+       "who": "",
+       "text": "\"So you've found it as well. It was FULL. I sat down on the floor in there, and I couldn't get up again for a bit. M.\""
+      },
+      {
+       "who": "",
+       "text": "\"We ate our seed potatoes that winter. Dad said it must be the post. He said the post was slow.\""
+      },
+      {
+       "who": "you",
+       "text": "M. was one of them.",
+       "mood": "sad"
+      },
+      {
+       "who": "",
+       "text": "And at the bottom: \"There's an old man who comes here at night and puts his hand on the wall. He keeps a tin. I think he knows WHY.\""
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "m_wall"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 40,
+        "why": "You found how far M. got"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_lindqvist",
+        "at": "lind_canal"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "lind_canal",
+   "npc": "ronja_lindqvist",
+   "at": "talk",
+   "src": "ronja/3-steps.txt:331",
+   "days": [
+    "granary"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "m_wall"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_lindqvist",
+        "at": "lind_canal"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_canal"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_lindqvist"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_lindqvist",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_lindqvist"
+       }
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "Ronja. I heard that a boy was shut in. Is he all right?",
+       "mood": "worried"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "juho_safe"
+       },
+       "who": "you",
+       "text": "He's fine. He's doing sums.",
+       "mood": "tired"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "juho_ill"
+       },
+       "who": "you",
+       "text": "He's in bed. He can't stop shaking.",
+       "mood": "tired"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "juho_safe"
+       },
+       "who": "ronja_lindqvist",
+       "text": "I'm glad.",
+       "mood": "warm"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "juho_ill"
+       },
+       "who": "ronja_lindqvist",
+       "text": "I'm sorry.",
+       "mood": "sad"
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "I won't ask you for all of it today. Only for what is behind that wall. I'd pay you now, and separately.",
+       "mood": "calm"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "With WHAT?",
+       "mood": "angry"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "With an address. Number three, Road 11. I booked the boat for them myself.",
+       "mood": "calm"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "Timo."
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_lindqvist"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It's a granary. That winter it was full.",
+       "to": 2
+      },
+      {
+       "text": "Look for yourself. It's lovely and wet in there.",
+       "to": 3
+      },
+      {
+       "text": "You'd have told me for nothing, if you weren't at work.",
+       "if": {
+        "k": "skill",
+        "id": "talk"
+       },
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_lindqvist"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shy"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "who": "",
+       "text": "He wrote it down. Then he tore off the bottom of the page, wrote on that as well, and gave it to me."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "Fog Point. The second house after the lighthouse. I am never wrong about an address.",
+       "mood": "warm"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "Then I can WRITE to him!",
+       "mood": "happy"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "You can write, Ronja. No post has gone to Fog Point for forty years.",
+       "mood": "calm"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "wince"
+       }
+      },
+      {
+       "who": "",
+       "text": "He never lies. I keep having to find that out."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "half_sold"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "address"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "I've only the one pair of shoes with me.",
+       "mood": "sly"
+      },
+      {
+       "who": "",
+       "text": "He put the cap back on his pen. \"Friday, then,\" he said."
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 20,
+        "why": "You kept it to yourself"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_lindqvist",
+        "mood": "doubt"
+       }
+      },
+      {
+       "who": "",
+       "text": "He looked at the canal for a while."
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "He asked me, on the boat, whether there'd be a letterbox. I said I'd find out.",
+       "mood": "tired"
+      },
+      {
+       "who": "you",
+       "text": "And?",
+       "mood": "doubt"
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "It's Fog Point. There isn't one.",
+       "mood": "sad"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "address"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 40,
+        "why": "You said it straight"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
    "id": "juho_window",
    "npc": "juho_net",
    "at": "talk",
-   "src": "ronja/3-steps.txt:312",
+   "src": "ronja/3-steps.txt:386",
    "days": [
     "granary"
    ],
@@ -9655,7 +10839,7 @@
    "id": "eino_door",
    "npc": "eino_fisher",
    "at": "talk",
-   "src": "ronja/3-steps.txt:323",
+   "src": "ronja/3-steps.txt:397",
    "days": [
     "granary"
    ],
@@ -9775,7 +10959,7 @@
    "id": "pip_wait",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/3-steps.txt:338",
+   "src": "ronja/3-steps.txt:412",
    "days": [
     "granary"
    ],
@@ -9836,7 +11020,7 @@
    "id": "granary_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/3-steps.txt:345",
+   "src": "ronja/3-steps.txt:419",
    "days": [
     "granary"
    ],
@@ -10101,6 +11285,14 @@
        }
       },
       {
+       "if": {
+        "k": "fact",
+        "id": "m_wall"
+       },
+       "who": "",
+       "text": "M. was right. Every night. And M. thought he knew why."
+      },
+      {
        "who": "",
        "text": "Then he walked off over the bridge. He walked, and I ran, and I couldn't catch him."
       },
@@ -10157,7 +11349,7 @@
    "id": "cliffs_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "ronja/4-cliffs.txt:18",
+   "src": "ronja/4-cliffs.txt:19",
    "days": [
     "cliffs"
    ],
@@ -10454,7 +11646,7 @@
    "id": "henrik_below",
    "npc": "henrik_ropes",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:62",
+   "src": "ronja/4-cliffs.txt:63",
    "days": [
     "cliffs"
    ],
@@ -10542,7 +11734,7 @@
    "id": "meri_top",
    "npc": "meri_painter",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:73",
+   "src": "ronja/4-cliffs.txt:74",
    "days": [
     "cliffs"
    ],
@@ -10679,7 +11871,7 @@
    "id": "the_tin",
    "npc": "",
    "at": "spot",
-   "src": "ronja/4-cliffs.txt:91",
+   "src": "ronja/4-cliffs.txt:92",
    "spot": [
     -82,
     7.5,
@@ -10702,7 +11894,7 @@
       },
       {
        "who": "",
-       "text": "A pencil, half a candle, and a letter. \"To Ragnar.\" It has never been opened."
+       "text": "A pencil, half a candle, a yellow shell with a note round it, and a letter. \"To Ragnar.\" It has never been opened."
       },
       {
        "who": "",
@@ -10712,20 +11904,6 @@
        "do": {
         "k": "fact",
         "id": "tin"
-       }
-      },
-      {
-       "cue": {
-        "c": "put",
-        "who": "van",
-        "at": "van_cliff"
-       }
-      },
-      {
-       "cue": {
-        "c": "put",
-        "who": "ronja_halme",
-        "at": "halme_cliff"
        }
       },
       {
@@ -10779,7 +11957,14 @@
      ]
     },
     {
-     "steps": [],
+     "steps": [
+      {
+       "do": {
+        "k": "then",
+        "id": "note_wind"
+       }
+      }
+     ],
      "next": -1
     },
     {
@@ -10801,7 +11986,7 @@
      "steps": [
       {
        "who": "",
-       "text": "You put everything back the way it was. Even the pencil."
+       "text": "You put it back the way it was, next to the pencil."
       },
       {
        "do": {
@@ -10815,10 +12000,436 @@
    ]
   },
   {
+   "id": "note_wind",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/4-cliffs.txt:111",
+   "days": [
+    "cliffs"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "van",
+        "at": "van_cliff"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_halme",
+        "at": "halme_cliff"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "vane_you"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "envelope",
+        "at": "note_tin"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "brave"
+       }
+      },
+      {
+       "who": "",
+       "text": "Then I unfolded the one with the shell. \"I KNOW WHY NOW,\" it said. It was M.'s last one."
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "gull"
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "envelope",
+        "to": [
+         "note_edge",
+         "note_air"
+        ],
+        "speed": 11
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -86,
+         9.6,
+         -54
+        ],
+        "look": [
+         -76,
+         8.4,
+         -45
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "And the wind took it."
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.6
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "NO! No no no no no!",
+       "mood": "shocked"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "blown"
+       }
+      },
+      {
+       "do": {
+        "k": "timer",
+        "s": 24,
+        "id": "note_lost",
+        "text": "Off the edge, and hold jump to glide after the note"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "note_catch",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/4-cliffs.txt:132",
+   "air": true,
+   "spot": [
+    -64,
+    5,
+    -43
+   ],
+   "look": "beacon",
+   "days": [
+    "cliffs"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "fact",
+      "id": "blown"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "seen",
+       "id": "note_lost"
+      }
+     }
+    ]
+   },
+   "priority": 5,
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "do": {
+        "k": "timerOff"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "envelope"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "catch"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_halme",
+        "at": "halme_cliff"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "van",
+        "at": "van_cliff"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_roof"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -49.6,
+         2.6,
+         -26.4
+        ],
+        "look": [
+         -55.4,
+         2,
+         -30.8
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_halme",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "I got it. It was only then that I thought about the ground. But somebody had parked a van there."
+      },
+      {
+       "who": "ronja_halme",
+       "text": "That's, um. Hi. That's the roof.",
+       "mood": "wince"
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_cliff"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "thinking"
+       }
+      },
+      {
+       "who": "",
+       "text": "\"I KNOW WHY NOW. I wish I didn't. I was going to stand in the square and shout it.\""
+      },
+      {
+       "who": "",
+       "text": "\"Then somebody gave me a bun, and asked if I was warm enough. And I couldn't. I've never told anybody.\""
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "\"If you've come this far, go home. Or be braver than me. M.\""
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "m_last"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 80,
+        "why": "You jumped off a cliff for a bit of paper"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "note_lost",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/4-cliffs.txt:158",
+   "days": [
+    "cliffs"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "envelope"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "van",
+        "at": "van_cliff"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_halme",
+        "at": "halme_cliff"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_cliff"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_halme"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_halme",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_halme"
+       }
+      },
+      {
+       "who": "ronja_halme",
+       "text": "Was this yours? It sort of came down on the windscreen. And then I, um. I put the wipers on.",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "Half of it was still there. \"I KNOW WHY NOW. I wish I didn't. I was going to stand in the square and shout it.\""
+      },
+      {
+       "who": "",
+       "text": "\"Then somebody gave me a bun, and asked if I was warm enough. And I...\" The rest was wiper."
+      },
+      {
+       "who": "you",
+       "text": "M. never told anybody.",
+       "mood": "sad"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "m_last"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 40,
+        "why": "You went after it"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
    "id": "aarne_lamp",
    "npc": "aarne_keeper",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:111",
+   "src": "ronja/4-cliffs.txt:177",
    "days": [
     "cliffs"
    ],
@@ -10975,13 +12586,22 @@
    "id": "halme_news",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:134",
+   "src": "ronja/4-cliffs.txt:200",
    "days": [
     "cliffs"
    ],
    "if": {
-    "k": "seen",
-    "id": "the_tin"
+    "k": "any",
+    "of": [
+     {
+      "k": "seen",
+      "id": "note_catch"
+     },
+     {
+      "k": "seen",
+      "id": "note_lost"
+     }
+    ]
    },
    "body": [
     {
@@ -11327,7 +12947,7 @@
    "id": "cliffs_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/4-cliffs.txt:183",
+   "src": "ronja/4-cliffs.txt:249",
    "days": [
     "cliffs"
    ],
@@ -11673,6 +13293,61 @@
       {
        "cue": {
         "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "There was a note from M. in your tin. You told M. why the post stopped. Tell ME!",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_np"
+       }
+      },
+      {
+       "who": "ronja_np",
+       "text": "The one with the shells. Yes. They sat where you're sitting. I told them all of it, and they didn't... they never said a word. They shook my hand.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_np",
+        "mood": "doubt"
+       }
+      },
+      {
+       "who": "",
+       "text": "He looked at the hand. Then he looked at me, as if I'd only just sat down."
+      },
+      {
+       "who": "ronja_np",
+       "text": "Good evening, miss. What was it you asked?",
+       "mood": "warm"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "I didn't know what to say. So he said something instead."
+      },
+      {
+       "cue": {
+        "c": "close",
         "who": "ronja_np"
        }
       },
@@ -11799,7 +13474,7 @@
       },
       {
        "who": "",
-       "text": "There was only the sea down there. And tomorrow was Friday."
+       "text": "There was only the sea down there. He knew my road, and he knew why. And tomorrow was Friday."
       },
       {
        "cue": {
@@ -11864,7 +13539,7 @@
    "id": "hill_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "ronja/5-hill.txt:18",
+   "src": "ronja/5-hill.txt:24",
    "days": [
     "hill"
    ],
@@ -12038,7 +13713,7 @@
    "id": "fog_1",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:42",
+   "src": "ronja/5-hill.txt:48",
    "spot": [
     57,
     0,
@@ -12181,7 +13856,7 @@
    "id": "fog_2",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:60",
+   "src": "ronja/5-hill.txt:66",
    "spot": [
     71,
     1.8,
@@ -12253,14 +13928,6 @@
        "text": "There was a goat in the way, eating a carrot. He'd brought it a CARROT. In the middle of being chased!"
       },
       {
-       "if": {
-        "k": "fact",
-        "id": "card"
-       },
-       "who": "",
-       "text": "I gave it Lindqvist's card as well. I'd nearly rung him twice."
-      },
-      {
        "cue": {
         "c": "shot",
         "from": [
@@ -12303,7 +13970,7 @@
    "id": "fog_lost",
    "npc": "",
    "at": "call",
-   "src": "ronja/5-hill.txt:77",
+   "src": "ronja/5-hill.txt:82",
    "days": [
     "hill"
    ],
@@ -12427,7 +14094,7 @@
    "id": "gate_met",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:98",
+   "src": "ronja/5-hill.txt:103",
    "spot": [
     94.4,
     0,
@@ -12645,30 +14312,92 @@
         "a": "you",
         "b": "ronja_np"
        }
-      }
-     ],
-     "next": -1,
-     "ask": [
+      },
       {
-       "text": "Then I won't tell anybody. Not even Halla.",
-       "to": 2,
-       "big": {
-        "id": "night",
-        "is": "keep"
+       "who": "you",
+       "text": "You know what I asked you last night. Do you know it today?",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_np"
        }
       },
       {
-       "text": "I can't promise that. My road needs a real post, in daylight.",
-       "to": 3,
-       "big": {
-        "id": "night",
-        "is": "open"
+       "who": "ronja_np",
+       "text": "I do. It's a good day. You had better be quick.",
+       "mood": "calm"
+      },
+      {
+       "who": "",
+       "text": "He put his cup down, so that he could use both hands."
+      },
+      {
+       "who": "ronja_np",
+       "text": "The harvest failed that year, all along the coast. Everywhere but here. So the letters began to come. They all asked for the same thing. One sack.",
+       "mood": "sad"
+      },
+      {
+       "who": "ronja_np",
+       "text": "If you send to one, you must send to all. If you send to all, you go hungry too. So somebody had to write back to them, and say no.",
+       "mood": "sad"
+      },
+      {
+       "who": "ronja_np",
+       "text": "Nobody would. They were kind people, miss. They voted on it. Not to say no. Only to stop the post.",
+       "mood": "tired"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_np",
+        "mood": "sad"
        }
-      }
-     ]
-    },
-    {
-     "steps": [
+      },
+      {
+       "who": "",
+       "text": "\"If no letter comes,\" he said, \"nobody has to refuse one.\""
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "They stopped the post so they wouldn't have to ANSWER?",
+       "mood": "shocked"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_np"
+       }
+      },
+      {
+       "who": "ronja_np",
+       "text": "Five hands went up. It was very quiet. Then somebody asked if anyone would like a bun.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_np",
+        "mood": "wince"
+       }
+      },
+      {
+       "who": "",
+       "text": "He was looking at his own right hand."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "why"
+       }
+      },
       {
        "cue": {
         "c": "close",
@@ -12749,40 +14478,6 @@
       }
      ],
      "next": -1
-    },
-    {
-     "steps": [
-      {
-       "do": {
-        "k": "big",
-        "id": "night",
-        "is": "keep"
-       }
-      },
-      {
-       "who": "ronja_np",
-       "text": "I'm obliged to you, miss. It isn't a light one.",
-       "mood": "warm"
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "do": {
-        "k": "big",
-        "id": "night",
-        "is": "open"
-       }
-      },
-      {
-       "who": "ronja_np",
-       "text": "Yes. So it does.",
-       "mood": "sad"
-      }
-     ],
-     "next": 1
     }
    ]
   },
@@ -12790,7 +14485,7 @@
    "id": "gate_note",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:153",
+   "src": "ronja/5-hill.txt:170",
    "spot": [
     94.4,
     0,
@@ -12886,13 +14581,42 @@
        "text": "\"Take the brown letter to the one with the key. I have been. I get to the door. N.P.\""
       },
       {
-       "who": "",
-       "text": "On the back he'd written the whole thing out again."
-      },
-      {
        "who": "you",
        "text": "Night... Post. NIGHT POST!",
        "mood": "shocked"
+      },
+      {
+       "who": "",
+       "text": "I turned it over. \"You asked me why the post stopped. Today I remember it, so I am writing it down.\""
+      },
+      {
+       "who": "",
+       "text": "\"The harvest failed, everywhere but here. So letters came. They all asked for one sack. If you send to one, you must send to all.\""
+      },
+      {
+       "who": "",
+       "text": "\"Somebody had to write back and say no, and nobody could bear to. So they voted, five of them, to stop the post. If no letter comes, nobody has to refuse one.\""
+      },
+      {
+       "who": "",
+       "text": "\"Then somebody asked if anyone would like a bun.\""
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "I read it again. They'd stopped the post so they wouldn't have to ANSWER."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "why"
+       }
       },
       {
        "do": {
@@ -12912,30 +14636,7 @@
         "by": 40,
         "why": "You found the Night Post"
        }
-      }
-     ],
-     "next": -1,
-     "ask": [
-      {
-       "text": "Burn the note. Nobody will hear it from me.",
-       "to": 2,
-       "big": {
-        "id": "night",
-        "is": "keep"
-       }
       },
-      {
-       "text": "Keep the note. My road needs a real post, in daylight.",
-       "to": 3,
-       "big": {
-        "id": "night",
-        "is": "open"
-       }
-      }
-     ]
-    },
-    {
-     "steps": [
       {
        "cue": {
         "c": "sound",
@@ -12954,38 +14655,6 @@
       }
      ],
      "next": -1
-    },
-    {
-     "steps": [
-      {
-       "do": {
-        "k": "big",
-        "id": "night",
-        "is": "keep"
-       }
-      },
-      {
-       "who": "",
-       "text": "I lit it with his candle end, and stood on the ashes."
-      }
-     ],
-     "next": 1
-    },
-    {
-     "steps": [
-      {
-       "do": {
-        "k": "big",
-        "id": "night",
-        "is": "open"
-       }
-      },
-      {
-       "who": "",
-       "text": "I put it in my inside pocket, and did up the button."
-      }
-     ],
-     "next": 1
     }
    ]
   },
@@ -12993,7 +14662,7 @@
    "id": "noon",
    "npc": "",
    "at": "call",
-   "src": "ronja/5-hill.txt:182",
+   "src": "ronja/5-hill.txt:201",
    "days": [
     "hill"
    ],
@@ -13033,7 +14702,7 @@
       },
       {
        "who": "",
-       "text": "Twelve. I counted them. That was Road 11."
+       "text": "Twelve. I counted them. I had the answer in my hand, and I was eighty metres and one minute too late."
       },
       {
        "if": {
@@ -13042,7 +14711,7 @@
         "is": "promise"
        },
        "who": "",
-       "text": "\"On Friday, with a yes,\" I'd told him. What I had was a cup of somebody else's coffee."
+       "text": "\"On Friday, with a yes,\" I'd told him."
       },
       {
        "if": {
@@ -13051,7 +14720,7 @@
         "is": "honest"
        },
        "who": "",
-       "text": "\"Write anyway,\" he'd told me. \"If it's bad, write sooner.\" I hadn't got any paper."
+       "text": "\"If it's bad, write sooner,\" he'd told me. I hadn't got any paper."
       },
       {
        "if": {
@@ -13061,6 +14730,75 @@
        },
        "who": "",
        "text": "He'd be out on the road now. He'd be at about number twelve."
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "doubt"
+       }
+      },
+      {
+       "who": "",
+       "text": "One minute."
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "That clock's a minute FAST. Nobody has ever fixed it!"
+      },
+      {
+       "who": "you",
+       "text": "And Lindqvist is never EARLY!",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_lindqvist",
+        "at": "lind_halla"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         84,
+         6,
+         9
+        ],
+        "look": [
+         50,
+         0,
+         -3
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "heart"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "racing"
+       }
+      },
+      {
+       "do": {
+        "k": "timer",
+        "s": 26,
+        "id": "noon_late",
+        "text": "One minute to noon! Lindqvist is at the post office"
+       }
       }
      ],
      "next": -1
@@ -13068,10 +14806,672 @@
    ]
   },
   {
+   "id": "noon_real",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/5-hill.txt:223",
+   "spot": [
+    12.8,
+    0,
+    -7.6
+   ],
+   "look": "beacon",
+   "days": [
+    "hill"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "fact",
+      "id": "racing"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "late"
+      }
+     }
+    ]
+   },
+   "priority": 5,
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "do": {
+        "k": "timerOff"
+       }
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "the_answer"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "noon_late",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/5-hill.txt:231",
+   "days": [
+    "hill"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "late"
+       }
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "the_answer"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "the_answer",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/5-hill.txt:237",
+   "days": [
+    "hill"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_lindqvist",
+        "at": "lind_halla"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_halla"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_lindqvist"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_lindqvist",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "halla_post",
+        "to": "ronja_lindqvist"
+       }
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_lindqvist"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "wince"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "late"
+        }
+       },
+       "who": "ronja_lindqvist",
+       "text": "Eleven fifty-nine and forty seconds. Do get your breath back, Ronja. That clock has been wrong since I came.",
+       "mood": "warm"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "late"
+       },
+       "who": "ronja_lindqvist",
+       "text": "It's a minute past, Ronja. I'd like to say I would have waited.",
+       "mood": "calm"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "late"
+       },
+       "who": "you",
+       "text": "I RAN!",
+       "mood": "crying"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "late"
+       },
+       "who": "ronja_lindqvist",
+       "text": "You did. Then I can still give you half. Not for good. Until spring.",
+       "mood": "thinking"
+      },
+      {
+       "who": "",
+       "text": "He had the sheet ready, and I could read my own name from there."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "Why did Onni's post stop?",
+       "mood": "calm"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "Halla had come out on the step. She had a pencil in her hand, and she'd forgotten about it."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "thinking"
+       }
+      },
+      {
+       "who": "",
+       "text": "One sentence, and Grandpa had his road. One sentence, and he'd read it out to the whole town, in that nice voice, and buy the place."
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_lindqvist"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "They couldn't bear to say no. So they stopped the post.",
+       "to": 2,
+       "big": {
+        "id": "answer",
+        "is": "sold"
+       }
+      },
+      {
+       "text": "I don't know.",
+       "to": 3,
+       "big": {
+        "id": "answer",
+        "is": "kept"
+       }
+      },
+      {
+       "text": "Ask the postmaster. She's standing right there.",
+       "to": 4,
+       "big": {
+        "id": "answer",
+        "is": "halla"
+       }
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "answered"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_lindqvist"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "answer",
+        "is": "sold"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "It only took one line. He wrote it down, and he read it back to me. I'd got it right."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "half_sold"
+       },
+       "who": "ronja_lindqvist",
+       "text": "Four walls full of grain, and that. Yes. Thank you.",
+       "mood": "thinking"
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "half_sold"
+        }
+       },
+       "who": "ronja_lindqvist",
+       "text": "That's all it was? ...Yes. It would be. Thank you.",
+       "mood": "thinking"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "doubt"
+       }
+      },
+      {
+       "who": "",
+       "text": "He hadn't said \"Ronja\". He always says \"Ronja\"."
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "late"
+        }
+       },
+       "who": "",
+       "text": "He gave me the sheet and I tore it up. It was good paper. It took me three goes."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "late"
+       },
+       "who": "",
+       "text": "He crossed out \"Friday\" and wrote \"until 1 April\". He left my name where it was."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "who": "halla_post",
+       "text": "Well. It's been said, then.",
+       "mood": "tired"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "She went in. She didn't shut the door. She's never once left that door open."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "sold"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "late"
+       },
+       "do": {
+        "k": "fact",
+        "id": "until_spring"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "halla_post",
+        "by": -1
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 40,
+        "why": "You saved the road"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "answer",
+        "is": "kept"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "You do, though. It's all over your face.",
+       "mood": "sly"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "half_sold"
+       },
+       "who": "ronja_lindqvist",
+       "text": "I have half of it already, from Wednesday. I'd have liked the rest from you.",
+       "mood": "calm"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "I've never found anything so hard as not saying that. I held on to my own sleeve."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "who": "",
+       "text": "There isn't a bell for the real noon. He just looked at his watch."
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "Thank you for running, Ronja.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "crying"
+       }
+      },
+      {
+       "who": "",
+       "text": "He folded the sheet along the old crease, and put it away. That was Road 11."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "kept"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "halla_post",
+        "by": 1
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 40,
+        "why": "You kept it"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "answer",
+        "is": "halla"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "Postmaster?",
+       "mood": "doubt"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "worried"
+       }
+      },
+      {
+       "who": "",
+       "text": "She opened her mouth. I really thought she would."
+      },
+      {
+       "who": "halla_post",
+       "text": "We're... We're closed for lunch.",
+       "hides": true,
+       "mood": "shy"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "The post office has never been closed for lunch. She turned the sign round herself, and she got it upside down."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "who": "",
+       "text": "There isn't a bell for the real noon. He just looked at his watch, and folded the sheet, and put it away."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "crying"
+       }
+      },
+      {
+       "who": "",
+       "text": "That was Road 11."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "kept"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "halla_silent"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 40,
+        "why": "You gave her the chance"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
    "id": "liisa_after",
    "npc": "liisa_hill",
    "at": "talk",
-   "src": "ronja/5-hill.txt:194",
+   "src": "ronja/5-hill.txt:320",
    "days": [
     "hill"
    ],
@@ -13146,22 +15546,13 @@
    "id": "halla_noon",
    "npc": "halla_post",
    "at": "talk",
-   "src": "ronja/5-hill.txt:204",
+   "src": "ronja/5-hill.txt:330",
    "days": [
     "hill"
    ],
    "if": {
-    "k": "any",
-    "of": [
-     {
-      "k": "seen",
-      "id": "gate_met"
-     },
-     {
-      "k": "seen",
-      "id": "gate_note"
-     }
-    ]
+    "k": "fact",
+    "id": "answered"
    },
    "priority": 3,
    "body": [
@@ -13194,9 +15585,22 @@
        }
       },
       {
+       "if": {
+        "k": "fact",
+        "id": "kept"
+       },
        "who": "halla_post",
-       "text": "It is noon. I am sorry about your road, Ronja.",
+       "text": "I am sorry about your road, Ronja.",
        "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "sold"
+       },
+       "who": "halla_post",
+       "text": "I am glad for your grandfather. I've been standing here trying to mean it.",
+       "mood": "tired"
       },
       {
        "cue": {
@@ -13205,9 +15609,22 @@
        }
       },
       {
+       "if": {
+        "k": "fact",
+        "id": "kept"
+       },
        "who": "you",
        "text": "You only had to SIGN it!",
        "mood": "angry"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "sold"
+       },
+       "who": "you",
+       "text": "And what happens to you?",
+       "mood": "sad"
       },
       {
        "cue": {
@@ -13217,9 +15634,27 @@
       },
       {
        "if": {
-        "k": "chose",
-        "id": "told",
-        "is": "yes"
+        "k": "fact",
+        "id": "sold"
+       },
+       "who": "halla_post",
+       "text": "He will ask for the vote next week, instead of in spring. He will read one sentence out. It will be quite enough.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "fact",
+          "id": "kept"
+         },
+         {
+          "k": "chose",
+          "id": "told",
+          "is": "yes"
+         }
+        ]
        },
        "who": "halla_post",
        "text": "And on Monday nineteen houses would have waited for a post that I cannot send. This office has done that once.",
@@ -13227,9 +15662,18 @@
       },
       {
        "if": {
-        "k": "chose",
-        "id": "told",
-        "is": "no"
+        "k": "all",
+        "of": [
+         {
+          "k": "fact",
+          "id": "kept"
+         },
+         {
+          "k": "chose",
+          "id": "told",
+          "is": "no"
+         }
+        ]
        },
        "who": "halla_post",
        "text": "And you had only to tell me what was behind that wall. Eino talks in his sleep, I am informed.",
@@ -13259,20 +15703,38 @@
      "ask": [
       {
        "text": "There's a post that still goes there, Halla. At night.",
-       "if": {
-        "k": "chose",
-        "id": "night",
-        "is": "open"
-       },
        "to": 2
       },
       {
-       "text": "You kept your side. I didn't bring you a route.",
+       "text": "Would YOU have let them close his road?",
+       "if": {
+        "k": "chose",
+        "id": "answer",
+        "is": "sold"
+       },
        "to": 3
       },
       {
-       "text": "I'm not finished with you.",
+       "text": "You could have said it. He ASKED you.",
+       "if": {
+        "k": "chose",
+        "id": "answer",
+        "is": "halla"
+       },
        "to": 4
+      },
+      {
+       "text": "You heard. I didn't tell him.",
+       "if": {
+        "k": "chose",
+        "id": "answer",
+        "is": "kept"
+       },
+       "to": 5
+      },
+      {
+       "text": "I'm not finished with you.",
+       "to": 6
       }
      ]
     },
@@ -13286,7 +15748,12 @@
       },
       {
        "who": "halla_post",
-       "text": "The brown letter. I would like it here, unopened, until the routes are running. I will lock it up, and I will sign for it.",
+       "text": "My offer has no closing date. One route, Ronja. Open one, and I'll take your grandfather's road for good.",
+       "mood": "calm"
+      },
+      {
+       "who": "halla_post",
+       "text": "Now, the brown letter. I would like it here, unopened, until the routes are running. I will lock it up, and I will sign for it.",
        "mood": "calm"
       },
       {
@@ -13356,9 +15823,58 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "She took a long time over it."
+      },
+      {
        "who": "halla_post",
-       "text": "No. My offer has no closing date, Ronja.",
+       "text": "I've been asking myself since noon. I don't know.",
+       "mood": "tired"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "shy"
+       }
+      },
+      {
+       "who": "",
+       "text": "The sign on the door was still upside down. She put it right."
+      },
+      {
+       "who": "halla_post",
+       "text": "Yes. I'd got the first word.",
        "mood": "sad"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "I heard you not telling him, Ronja. I think they heard it at the harbour.",
+       "mood": "warm"
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "halla_post",
+        "by": 1
+       }
       }
      ],
      "next": 1
@@ -13386,7 +15902,7 @@
    "id": "bram_friday",
    "npc": "old_bram",
    "at": "talk",
-   "src": "ronja/5-hill.txt:239",
+   "src": "ronja/5-hill.txt:378",
    "days": [
     "hill"
    ],
@@ -13536,7 +16052,7 @@
    "id": "juho_friday",
    "npc": "juho_net",
    "at": "talk",
-   "src": "ronja/5-hill.txt:261",
+   "src": "ronja/5-hill.txt:400",
    "days": [
     "hill"
    ],
@@ -13629,7 +16145,7 @@
    "id": "pip_evening",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/5-hill.txt:274",
+   "src": "ronja/5-hill.txt:413",
    "days": [
     "hill"
    ],
@@ -13705,8 +16221,21 @@
        "mood": "warm"
       },
       {
+       "if": {
+        "k": "fact",
+        "id": "kept"
+       },
        "who": "you",
        "text": "They closed my grandfather's road today.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "sold"
+       },
+       "who": "you",
+       "text": "They aren't closing my grandfather's road.",
        "mood": "sad"
       },
       {
@@ -13716,9 +16245,22 @@
        }
       },
       {
+       "if": {
+        "k": "fact",
+        "id": "kept"
+       },
        "who": "mrs_pip",
        "text": "Oh. And after all your running about.",
        "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "sold"
+       },
+       "who": "mrs_pip",
+       "text": "Oh, but that's lovely, dear. Then what's the face for?",
+       "mood": "worried"
       },
       {
        "if": {
@@ -13839,7 +16381,7 @@
       },
       {
        "who": "",
-       "text": "I had a letter in my bag, to the one who keeps the grain. \"Received, 9 December.\""
+       "text": "Nobody had asked. And I had a letter in my bag, to the one who keeps the grain. \"Received, 9 December.\""
       },
       {
        "cue": {
@@ -13887,7 +16429,7 @@
    "id": "pip_late",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/5-hill.txt:313",
+   "src": "ronja/5-hill.txt:454",
    "days": [
     "hill"
    ],
@@ -13938,7 +16480,7 @@
    "id": "hill_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/5-hill.txt:321",
+   "src": "ronja/5-hill.txt:462",
    "days": [
     "hill"
    ],
@@ -14077,6 +16619,24 @@
        },
        "who": "",
        "text": "Halme took the letterboxes down, and wrapped every one in a towel. He'd brought nineteen towels."
+      },
+      {
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "chose",
+          "id": "boxes",
+          "is": "kept"
+         },
+         {
+          "k": "fact",
+          "id": "sold"
+         }
+        ]
+       },
+       "who": "",
+       "text": "Then the radio told him to put them all back. It took him till dark. He'd forgotten whose was whose."
       },
       {
        "if": {
@@ -14403,8 +16963,21 @@
        }
       },
       {
+       "if": {
+        "k": "fact",
+        "id": "kept"
+       },
        "who": "ronja_aatos",
        "text": "Road's closed.",
+       "mood": "stern"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "sold"
+       },
+       "who": "ronja_aatos",
+       "text": "We've got post. She got it for us.",
        "mood": "stern"
       },
       {
@@ -14414,9 +16987,22 @@
        }
       },
       {
+       "if": {
+        "k": "fact",
+        "id": "kept"
+       },
        "who": "ronja_np",
        "text": "Yes. So I understand.",
        "mood": "warm"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "sold"
+       },
+       "who": "ronja_np",
+       "text": "Yes. So I understand. I know what she paid for it.",
+       "mood": "sad"
       },
       {
        "cue": {
@@ -14443,6 +17029,144 @@
       {
        "who": "",
        "text": "Grandpa looked at him for a good while. Then he looked through the letters, to see that they were in the right order. \"Kettle's on,\" he said. \"Mind the step.\""
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_np"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "lantern"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_aatos",
+        "at": "door"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.8
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -34.6,
+         1.7,
+         -285.6
+        ],
+        "look": [
+         -30.6,
+         1,
+         -285.7
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_aatos",
+        "mood": "doubt"
+       }
+      },
+      {
+       "who": "",
+       "text": "One of them had no stamp on it. \"TO THE POSTMAN, ROAD 11.\" He put his glasses on for that one."
+      },
+      {
+       "who": "",
+       "text": "\"Dear postman it's me from number three and we live in Fog Point now and there isn't any post here so I gave this to a man with a lantern.\""
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "write_timo"
+       },
+       "who": "",
+       "text": "\"Ronja said she'd write to me and I check every day.\""
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "write_timo"
+        }
+       },
+       "who": "",
+       "text": "\"I made a letterbox and I check it every day.\""
+      },
+      {
+       "who": "",
+       "text": "\"The lady next door sells fish and she gave me a yellow shell and she says nobody in Onni ever writes back.\""
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_aatos"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_aatos",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "\"P.S. I say it to myself now. Nothing today, sir. Thank you, postman.\""
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -36.4,
+         1.9,
+         -287.8
+        ],
+        "look": [
+         -30.4,
+         1,
+         -285.6
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "Grandpa read it twice, and then he sat down on his step."
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.2
+       }
       },
       {
        "cue": {
@@ -14698,7 +17422,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:243"
+   "src": "ronja/0-story.txt:273"
   },
   {
    "id": "tin",
@@ -14883,7 +17607,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:286"
+   "src": "ronja/0-story.txt:316"
   },
   {
    "id": "grain",
@@ -15060,6 +17784,21 @@
        {
         "who": "",
         "text": "The shell had rolled up against the sugar bowl. She didn't touch it."
+       },
+       {
+        "who": "",
+        "text": "I knew that shell. I'd had one just like it in my hand, with a note from M. wrapped round it."
+       },
+       {
+        "who": "you",
+        "text": "It's M.! M. wrote this! She was SEVEN! She came back to find out why nobody ever answered!",
+        "mood": "shocked"
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "m_child"
+        }
        },
        {
         "cue": {
@@ -15283,6 +18022,15 @@
         "mood": "tired"
        },
        {
+        "if": {
+         "k": "fact",
+         "id": "sold"
+        },
+        "who": "halla_post",
+        "text": "He has your word for it, on paper. He has not got this.",
+        "mood": "tired"
+       },
+       {
         "who": "halla_post",
         "text": "When the routes are open I will take it to her myself. I've signed for it. There.",
         "mood": "sad"
@@ -15403,6 +18151,33 @@
         "mood": "worried"
        },
        {
+        "cue": {
+         "c": "close",
+         "who": "you"
+        }
+       },
+       {
+        "cue": {
+         "c": "feel",
+         "who": "you",
+         "mood": "shocked"
+        }
+       },
+       {
+        "who": "",
+        "text": "And a yellow shell. I'd had one just like it in my hand, with a note from M. wrapped round it."
+       },
+       {
+        "who": "",
+        "text": "M. had asked for one sack. Nobody answered. So when M. was big enough, M. came here to ask why."
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "m_child"
+        }
+       },
+       {
         "if": {
          "k": "not",
          "c": {
@@ -15490,7 +18265,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:320"
+   "src": "ronja/0-story.txt:350"
   },
   {
    "id": "notice",
@@ -15836,7 +18611,21 @@
      },
      "text": "Halme has lost his job. He's bought a bicycle."
     },
-    "Road 11 is closed. There was a letter at every door this morning all the same.",
+    {
+     "if": {
+      "k": "fact",
+      "id": "kept"
+     },
+     "text": "Road 11 is closed. There was a letter at every door this morning all the same."
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "sold"
+     },
+     "text": "Road 11 is open. And there's a notice on the post office door: the town votes in nine days, not in spring."
+    },
+    "Timo's letter is up on the wall over your bed. One route. It only takes one. And you know which one it's going to be.",
     "The rest comes with the next post."
    ],
    "more": true,
@@ -15845,7 +18634,7 @@
     "id": "grain",
     "is": "delivered"
    },
-   "src": "ronja/0-story.txt:414"
+   "src": "ronja/0-story.txt:453"
   },
   {
    "id": "drawer",
@@ -15906,7 +18695,21 @@
      },
      "text": "Halme has lost his job. He's bought a bicycle."
     },
-    "Road 11 is closed. There was a letter at every door this morning all the same.",
+    {
+     "if": {
+      "k": "fact",
+      "id": "kept"
+     },
+     "text": "Road 11 is closed. There was a letter at every door this morning all the same."
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "sold"
+     },
+     "text": "Road 11 is open. And there's a notice on the post office door: the town votes in nine days, not in spring."
+    },
+    "Timo's letter is up on the wall over your bed. One route. It only takes one. And you know which one it's going to be.",
     "The rest comes with the next post."
    ],
    "more": true,
@@ -15915,7 +18718,7 @@
     "id": "grain",
     "is": "returned"
    },
-   "src": "ronja/0-story.txt:424"
+   "src": "ronja/0-story.txt:465"
   },
   {
    "id": "bag",
@@ -15976,11 +18779,25 @@
      },
      "text": "Halme has lost his job. He's bought a bicycle."
     },
-    "Road 11 is closed. There was a letter at every door this morning all the same.",
+    {
+     "if": {
+      "k": "fact",
+      "id": "kept"
+     },
+     "text": "Road 11 is closed. There was a letter at every door this morning all the same."
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "sold"
+     },
+     "text": "Road 11 is open. And there's a notice on the post office door: the town votes in nine days, not in spring."
+    },
+    "Timo's letter is up on the wall over your bed. One route. It only takes one. And you know which one it's going to be.",
     "The rest comes with the next post."
    ],
    "more": true,
-   "src": "ronja/0-story.txt:434"
+   "src": "ronja/0-story.txt:477"
   }
  ],
  "stands": {
@@ -16389,6 +19206,24 @@
    "yaw": 2.2689,
    "name": "the post office"
   },
+  "lind_canal": {
+   "pos": [
+    6.3,
+    0,
+    -21.6
+   ],
+   "yaw": -1.5708,
+   "name": "the canal"
+  },
+  "you_canal": {
+   "pos": [
+    4.4,
+    0,
+    -21.6
+   ],
+   "yaw": 1.5708,
+   "name": "the canal"
+  },
   "you_rasmus": {
    "pos": [
     25,
@@ -16487,6 +19322,78 @@
    ],
    "yaw": 0.0,
    "name": "the sky"
+  },
+  "gull_raft": {
+   "pos": [
+    20,
+    0.1,
+    -30
+   ],
+   "yaw": 1.5708,
+   "name": "the canal"
+  },
+  "env_raft": {
+   "pos": [
+    20.4,
+    0.15,
+    -29.8
+   ],
+   "yaw": 0.3491,
+   "name": "the canal"
+  },
+  "gull_air": {
+   "pos": [
+    3.5,
+    1.6,
+    -29
+   ],
+   "yaw": -1.5708,
+   "name": "the canal"
+  },
+  "env_air": {
+   "pos": [
+    3.9,
+    1.4,
+    -29
+   ],
+   "yaw": 0.0,
+   "name": "the canal"
+  },
+  "you_air": {
+   "pos": [
+    4.6,
+    1,
+    -29
+   ],
+   "yaw": -1.5708,
+   "name": "the canal"
+  },
+  "env_catch": {
+   "pos": [
+    4.3,
+    2,
+    -29
+   ],
+   "yaw": 0.0,
+   "name": "the canal"
+  },
+  "gull_gone": {
+   "pos": [
+    -40,
+    12,
+    -29
+   ],
+   "yaw": 0.0,
+   "name": "the sky"
+  },
+  "mail_boat": {
+   "pos": [
+    -20,
+    -0.35,
+    -25.4
+   ],
+   "yaw": 1.5708,
+   "name": "the canal"
   },
   "env_you": {
    "pos": [
@@ -16748,6 +19655,42 @@
    ],
    "yaw": -2.4435,
    "name": "the foot of the cliffs"
+  },
+  "you_roof": {
+   "pos": [
+    -55.6,
+    1.95,
+    -30.6
+   ],
+   "yaw": 1.5708,
+   "name": "the roof of the van"
+  },
+  "note_tin": {
+   "pos": [
+    -82,
+    8.3,
+    -50.2
+   ],
+   "yaw": 0.0,
+   "name": "the cliffs"
+  },
+  "note_edge": {
+   "pos": [
+    -74,
+    9.5,
+    -44
+   ],
+   "yaw": 0.0,
+   "name": "the cliffs"
+  },
+  "note_air": {
+   "pos": [
+    -64,
+    5.6,
+    -43
+   ],
+   "yaw": 0.0,
+   "name": "the air"
   },
   "vane_you": {
    "pos": [
@@ -17043,8 +19986,8 @@
     {
      "k": "not",
      "c": {
-      "k": "seen",
-      "id": "halla_noon"
+      "k": "fact",
+      "id": "answered"
      }
     }
    ]

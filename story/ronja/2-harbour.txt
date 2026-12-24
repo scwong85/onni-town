@@ -1,9 +1,14 @@
 # ---- Day 2, Tuesday: a round. Onni says no ----
-# The question: will Onni take the road? No, unless a route is open again. The new one: what happened on 9 December?
+# The question: did the boat, the bus and the bridge really break? No: somebody told them to stop. The new one: who, and why?
+# Will Onni take the road? No, unless a route is open again.
 
 day harbour round: Tuesday: the answer is no
   start: you_arrive
   place lindqvist: nowhere
+  block raft: 33.5 0 -25.6 4 0.5 4
+  block skiff: 27 0.5 -29 5 1 3
+  block raft: 20 0 -30 4 0.5 4
+  block skiff: 13 0.5 -28.6 4 1 3
   goal: Hand over 4 parcels before sunset. Then Halla has to listen to you.
   goal if not seen rasmus_rack: Hand over 4 parcels before sunset. And Rasmus, Halla's clerk, is waving at you.
   goal if fact owned: Hand over 3 parcels before sunset. Then Halla has to listen to you.
@@ -12,8 +17,10 @@ day harbour round: Tuesday: the answer is no
   goal if fact hid, not seen rasmus_rack: Hand over 5 parcels before sunset. And Rasmus, Halla's clerk, is waving at you.
   goal if fact chasing, not fact grain_letter: GET THAT LETTER BACK!
   goal if letter grain bag, not seen hilda_stamp: Hand over Halla's parcels. Old Hilda over the bridge sorted the post for 30 years: show her the letter.
+  goal if fact m_third, not fact stopped: The mail boat is tied up in the canal, on this side, just past the big bridge. M. says: go and LOOK at her.
   goal if mail 3, mail 4 or fact owned, mail 5 or not fact hid: That's all of Halla's parcels, in one piece. Finish the day, and then make Halla listen.
   goal if mail 3, mail 4 or fact owned, mail 5 or not fact hid, not seen rasmus_rack: That's all of Halla's parcels, in one piece. What does Rasmus want?
+  goal if mail 3, mail 4 or fact owned, mail 5 or not fact hid, fact m_third, not fact stopped: That's all of Halla's parcels. Now go and LOOK at the mail boat, in the canal, just past the big bridge.
   until: mail 3, mail 4 or fact owned, mail 5 or not fact hid, letter grain bag
 
 scene harbour_dawn at dawn
@@ -23,6 +30,7 @@ scene harbour_dawn at dawn
   @ black on
   @ light 0.04
   @ put you you_arrive
+  @ put boat mail_boat
   @ shot 34 15 34 look 0 1 -16
   @ wait 0.8
   @ black off
@@ -178,20 +186,65 @@ scene gull_quay at spot 38.7 0 -20.4 beacon
   @ put gull gull_rail
   @ put envelope env_rail
   @ shot 37.4 1.3 -24.9 look 39.5 0.75 -21.9
+  you (angry): Got you!
+  @ sound gull
+  @ go gull gull_raft
+  @ go envelope env_raft
+  @ shot 39.6 3 -26 look 22 0 -29.4
+  > It flapped out over the canal and sat down on a raft in the middle, where it thought I couldn't come.
+  @ close you
+  you (sly): It doesn't know where I'm FROM.
+  ! timer 24 gull_lost: Over the rafts and the boats, to the gull
+
+scene gull_raft at spot 20 0 -30 beacon
+  day: harbour
+  if: seen gull_quay, not seen gull_lost
+  priority: 5
+  @ film
+  ! timer off
+  @ put gull gull_raft
+  @ put envelope env_raft
+  @ shot 24 2.6 -33.6 look 18 0.6 -29.6
+  @ sound gull
+  @ go gull gull_air
+  @ go envelope env_air
+  > It took off again. But that envelope was heavy, and it couldn't get up over the bridge.
+  @ close you
+  you (brave): NOW!
+  ! timer 18 gull_lost: One more boat, then jump, and hold it to glide
+
+scene gull_air at air 3.5 0.8 -29 beacon
+  day: harbour
+  if: seen gull_raft, not seen gull_lost
+  priority: 5
+  @ film
+  ! timer off
+  @ put gull gull_air
+  @ put envelope env_air
+  @ put you you_air
+  @ face you gull_air
+  @ shot 6.6 1.8 -33.4 look 4 1.6 -29
   > I didn't have a sandwich. I shouted it anyway.
   you (brave): SANDWICH!
   @ sound gull
-  @ go gull gull_far
-  @ throw envelope env_you
+  @ throw envelope env_catch
+  @ go gull gull_gone
   @ wait envelope
   @ sound catch
   @ gone envelope
   @ close you
   @ feel you happy
   > It opened its beak. I got the letter, and it got nothing, and it's never forgiven me.
+  @ feel you shocked
+  > Then I looked down.
+  @ sound splash
+  @ put you steps_you
+  @ close you
+  @ feel you happy
+  > I held it over my head the whole way to the steps. There isn't a drop on it.
   ! letter grain
   ! fact grain_letter
-  ! xp 60 You got the letter back
+  ! xp 80 You got the letter back, in the air
   ! then letter_mine
 
 scene gull_lost at call
@@ -250,6 +303,12 @@ scene hilda_stamp with hilda
     hilda (doubt): I noticed that the post stopped on a Friday, at closing time. What sort of storm does that?
     ! xp 20 You heard what she nearly said
     ! trust hilda +1
+  hilda (thinking): You're the second one to come in here and say the ninth to me. The first was nine years ago. Smelled of what?
+  you (shocked): FISH!
+  hilda (calm): Fish. Correct. And left this, "for the next one who asks". I hadn't got a slot for it, either.
+  > She lifts the butter dish. There's a bit of paper under it, folded very small, round a little yellow shell.
+  > "Did her hands stop? Good. Now ask the captain what broke on his boat. Then don't listen. Go and LOOK at her. M."
+  ! fact m_third
   hilda (calm): As for Granary Steps, I can't help you.
   you (doubt): Why?
   hilda (hides, shy): It isn't in the frame.
@@ -274,6 +333,18 @@ scene bram_step with bram
   * What was it like, on Tuesdays?
     bram (happy): They'd be on the pier already! Dogs, prams, the priest. A lad at Skerries swam out once, to get his letter sooner. Two lads, it was. One of them had a cow.
     ! trust bram +1
+
+scene m_boat at spot -20 0 -21.4 letterbox
+  day: harbour, granary
+  if: fact m_third
+  > The old mail boat. She's been tied up here for forty years, because she broke. You climb down and look for the place.
+  > There isn't one. No hole, no crack. The engine's been wrapped up in a blanket, and somebody has oiled it. This spring.
+  > Under the captain's seat there's a yellow shell, and a note. It's M.'s.
+  > "NOTHING BROKE. I've been on the boat. I've sat in the bus. I've walked over the bridge. Somebody TOLD them all to stop. M."
+  you (shocked): Somebody did it on PURPOSE?
+  > "Next: find four steps that aren't on any map. Take a lamp."
+  ! fact stopped
+  ! xp 40 You looked, when nobody else had
 
 scene pip_boats with pip
   day: harbour
@@ -331,6 +402,12 @@ scene harbour_dusk at dusk
   halla (worried): If I sign for a road that I cannot reach, they will read it out at the meeting. Then there will be no post office here either.
   ! fact offer
   @ close you
+  [if fact stopped] you (angry): But NOTHING BROKE! I've been on the boat! Somebody TOLD them to stop!
+  [if fact stopped] @ close halla
+  [if fact stopped] @ feel halla shocked
+  [if fact stopped] > She looked at the window before she looked at me.
+  [if fact stopped] halla (hides, worried): You've been talking to... Keep your voice down, please.
+  [if fact stopped] @ close you
   you (sad): So it's no.
   @ close halla
   halla (brave): Open a route. The boat, the bus or the bridge, it makes no difference. On the day that one is open, I will take your nineteen houses.
@@ -367,5 +444,6 @@ scene harbour_dusk at dusk
   @ gone you
   @ wait 0.8
   > Her light was on when I went to bed. It was on when I got up, too.
+  [if fact stopped] > A boat, a bus and a bridge, and not one of them broken. Somebody had stopped the post on purpose, and everybody I'd met that day knew it.
   @ black on
   @ title Three days to Friday

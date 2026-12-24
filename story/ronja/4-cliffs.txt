@@ -1,5 +1,5 @@
 # ---- Day 4, Thursday: a climb. Who is the man with the lantern? ----
-# The answer: he belongs to a post that goes at night. The new question: how does he know Grandpa's road?
+# The answer: he belongs to a post that goes at night, and he told M. why the post stopped. M. never told anybody. What was it?
 
 day cliffs climb: Thursday: where there isn't any path
   task: meri
@@ -10,7 +10,8 @@ day cliffs climb: Thursday: where there isn't any path
   goal: Take the food up to Meri, on top of the cliffs. Use the hook. And don't break the jar!
   goal if passed or failed: Talk to Meri. She has seen the man with the lantern.
   goal if seen meri_top: He leaves something under the wind vane, up here on top. Go and look.
-  goal if seen the_tin: A red van has stopped at the foot of the cliffs. That can't be good.
+  goal if fact blown: M.'s last note! Off the cliff after it, towards the town. Jump, and hold it to glide!
+  goal if seen note_catch or seen note_lost: A red van has stopped at the foot of the cliffs. That can't be good.
   goal if seen halme_news: Stay up tonight, and wait for the man with the lantern. Finish the day when you're ready.
   goal if seen halme_news, letter tin bag: Old Hilda wrote that letter. Take it to her in Old Town, or keep it. Then wait for the lantern.
   until: seen the_tin, seen halme_news
@@ -92,11 +93,9 @@ scene the_tin at spot -82 7.5 -51 letterbox
   day: cliffs
   if: seen meri_top
   > Behind a stone, under the wind vane, there's a biscuit tin. It's old, but there's no rust on the lid.
-  > A pencil, half a candle, and a letter. "To Ragnar." It has never been opened.
+  > A pencil, half a candle, a yellow shell with a note round it, and a letter. "To Ragnar." It has never been opened.
   > It's Hilda's writing. On the back somebody else has put, in pencil: "Not yet."
   ! fact tin
-  @ put van van_cliff
-  @ put halme halme_cliff
   [if skill eyes] > There's something scratched on the inside of the lid. It's a list, like a timetable.
   [if skill eyes] > "TUE Skerries. WED Fog Point. FRI Koivu Bay." And two letters: N.P.
   [if skill eyes] ! fact timetable
@@ -105,8 +104,75 @@ scene the_tin at spot -82 7.5 -51 letterbox
     > You put the stone back. The tin hardly weighs anything now.
     ! letter tin
   * Leave it here. It's his.
-    > You put everything back the way it was. Even the pencil.
+    > You put it back the way it was, next to the pencil.
     ! fact left_tin
+  ! then note_wind
+
+scene note_wind at call
+  day: cliffs
+  @ film
+  @ put van van_cliff
+  @ put halme halme_cliff
+  @ put you vane_you
+  @ put envelope note_tin
+  @ close you
+  @ feel you brave
+  > Then I unfolded the one with the shell. "I KNOW WHY NOW," it said. It was M.'s last one.
+  @ sound gull
+  @ go envelope note_edge note_air
+  @ shot -86 9.6 -54 look -76 8.4 -45
+  @ feel you shocked
+  > And the wind took it.
+  @ wait 0.6
+  @ close you
+  you (shocked): NO! No no no no no!
+  ! fact blown
+  ! timer 24 note_lost: Off the edge, and hold jump to glide after the note
+
+scene note_catch at air -64 5 -43 beacon
+  day: cliffs
+  if: fact blown, not seen note_lost
+  priority: 5
+  @ film
+  ! timer off
+  @ gone envelope
+  @ sound catch
+  @ put halme halme_cliff
+  @ put van van_cliff
+  @ put you you_roof
+  @ shot -49.6 2.6 -26.4 look -55.4 2 -30.8
+  @ feel you shocked
+  @ feel halme shocked
+  > I got it. It was only then that I thought about the ground. But somebody had parked a van there.
+  halme (wince): That's, um. Hi. That's the roof.
+  @ put you you_cliff
+  @ close you
+  @ feel you thinking
+  > "I KNOW WHY NOW. I wish I didn't. I was going to stand in the square and shout it."
+  > "Then somebody gave me a bun, and asked if I was warm enough. And I couldn't. I've never told anybody."
+  @ feel you sad
+  > "If you've come this far, go home. Or be braver than me. M."
+  ! fact m_last
+  ! xp 80 You jumped off a cliff for a bit of paper
+
+scene note_lost at call
+  day: cliffs
+  @ film
+  @ gone envelope
+  @ put van van_cliff
+  @ put halme halme_cliff
+  @ put you you_cliff
+  @ face you halme
+  @ face halme you
+  @ two you halme
+  halme (worried): Was this yours? It sort of came down on the windscreen. And then I, um. I put the wipers on.
+  @ close you
+  @ feel you sad
+  > Half of it was still there. "I KNOW WHY NOW. I wish I didn't. I was going to stand in the square and shout it."
+  > "Then somebody gave me a bun, and asked if I was warm enough. And I..." The rest was wiper.
+  you (sad): M. never told anybody.
+  ! fact m_last
+  ! xp 40 You went after it
 
 scene aarne_lamp with aarne
   day: cliffs
@@ -133,7 +199,7 @@ scene aarne_lamp with aarne
 
 scene halme_news with halme
   day: cliffs
-  if: seen the_tin
+  if: seen note_catch or seen note_lost
   @ film
   @ put halme halme_cliff
   @ put van van_cliff
@@ -231,6 +297,16 @@ scene cliffs_dusk at dusk
     ! xp 20 You put it together
   * [if fact hook_np] N.P. The hook. That was yours.
     np (shy): Was it? Yes. Yes, it was. That's a good hook. I came down on the knee.
+  @ close you
+  you (brave): There was a note from M. in your tin. You told M. why the post stopped. Tell ME!
+  @ close np
+  np (sad): The one with the shells. Yes. They sat where you're sitting. I told them all of it, and they didn't... they never said a word. They shook my hand.
+  @ feel np doubt
+  > He looked at the hand. Then he looked at me, as if I'd only just sat down.
+  np (warm): Good evening, miss. What was it you asked?
+  @ close you
+  @ feel you sad
+  > I didn't know what to say. So he said something instead.
   @ close np
   np (warm): Does your grandfather still do his doors? Ten past nine?
   @ close you
@@ -250,6 +326,6 @@ scene cliffs_dusk at dusk
   > He dipped the lantern, and went down over the edge of the cliff, stick first.
   @ close you
   you (shocked): WAIT! What do you mean, FRIDAYS?
-  > There was only the sea down there. And tomorrow was Friday.
+  > There was only the sea down there. He knew my road, and he knew why. And tomorrow was Friday.
   @ black on
   @ title One day to Friday

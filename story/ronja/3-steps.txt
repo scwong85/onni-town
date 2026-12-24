@@ -1,17 +1,23 @@
 # ---- Day 3, Wednesday: a question. What was at 4 Granary Steps? ----
-# The answer: a granary, and that winter it was full. The new question: so why did nobody send any grain?
+# The answer: a granary, and that winter it was full, while M. was starving. The new question: so why did nobody send any grain?
+# In the evening Lindqvist buys the first half of the answer, if Ronja will sell it.
 
 day granary question: Wednesday: number four
   start: harbour
   place np: nowhere
+  place lindqvist: nowhere
+  block skiff: 4.5 0.5 -25.8 3.6 1 3
+  block raft: 4.5 0 -31 4 0.5 3.6
   place eino: eino_net
   goal: Two letters for the same door: 4 Granary Steps. Ask Mrs Pip, over the bridge. One of them has her name on it.
   goal if seen pip_never: Somebody must remember where it was. Try Rasmus's maps, old Hilda, or Vesa's class in Old Town.
   goal if fact where: The canal steps, on this side of the water, right by the big bridge. Go and look.
-  goal if fact flood: RUN! Mrs Pip has the key. Over the bridge!
+  goal if fact flood: RUN! Mrs Pip has the key. Over the boats, it's quicker!
   goal if fact got_key: RUN BACK! Open the iron door!
-  goal if seen steps_after: Mrs Pip lied to you, and then she gave you the key. Go and see her. You have a letter for her.
-  goal if seen steps_after, letter old held or letter old delivered or letter old returned: That was a long day. Finish it whenever you like.
+  goal if seen steps_after: Something yellow has floated out from under the iron door. Have a look.
+  goal if fact m_wall: Mrs Pip lied to you, and then she gave you the key. Go and see her. You have a letter for her.
+  goal if fact m_wall, letter old held or letter old delivered or letter old returned: Lindqvist is standing by the canal, near the iron door. He's got his pen out.
+  goal if seen lind_canal, letter old held or letter old delivered or letter old returned: That was a long day. Finish it whenever you like.
   until: seen steps_after, letter old held or letter old delivered or letter old returned
 
 scene granary_dawn at dawn
@@ -23,6 +29,7 @@ scene granary_dawn at dawn
   @ put you you_bench
   @ do you eat
   @ put box box_bench
+  @ put boat mail_boat
   @ wait 0.8
   @ black off
   @ shot -0.6 1.9 25.6 look -3.4 0.8 29
@@ -179,7 +186,7 @@ scene the_steps at spot -1.6 0 -22 mark
   @ face you pip_front
   ! fact flood
   [if fact careful] ! timer 22 steps_late: The water is rising
-  [if not fact careful] ! timer 16 steps_late: The water is rising
+  [if not fact careful] ! timer 17 steps_late: The water is rising
 
 scene pip_key at spot 0 0 -49.6 beacon
   day: granary
@@ -309,6 +316,73 @@ scene steps_after at call
   @ put halla halla_home
   > When she'd gone I looked across the water. Mrs Pip's curtain moved.
 
+scene m_wall at spot -1.6 0 -22 letterbox
+  day: granary
+  if: seen steps_after
+  > It's come out with the water, under the iron door: a little yellow shell, with wet paper round it.
+  > "So you've found it as well. It was FULL. I sat down on the floor in there, and I couldn't get up again for a bit. M."
+  > "We ate our seed potatoes that winter. Dad said it must be the post. He said the post was slow."
+  you (sad): M. was one of them.
+  > And at the bottom: "There's an old man who comes here at night and puts his hand on the wall. He keeps a tin. I think he knows WHY."
+  ! fact m_wall
+  ! xp 40 You found how far M. got
+  @ put lindqvist lind_canal
+
+scene lind_canal with lindqvist
+  day: granary
+  if: fact m_wall
+  @ film
+  @ put lindqvist lind_canal
+  @ put you you_canal
+  @ face you lindqvist
+  @ face lindqvist you
+  @ two you lindqvist
+  lindqvist (worried): Ronja. I heard that a boy was shut in. Is he all right?
+  [if fact juho_safe] you (tired): He's fine. He's doing sums.
+  [if fact juho_ill] you (tired): He's in bed. He can't stop shaking.
+  @ close lindqvist
+  [if fact juho_safe] lindqvist (warm): I'm glad.
+  [if fact juho_ill] lindqvist (sad): I'm sorry.
+  lindqvist (calm): I won't ask you for all of it today. Only for what is behind that wall. I'd pay you now, and separately.
+  @ close you
+  you (angry): With WHAT?
+  @ close lindqvist
+  lindqvist (calm): With an address. Number three, Road 11. I booked the boat for them myself.
+  @ close you
+  @ feel you shocked
+  > Timo.
+  @ two you lindqvist
+  * It's a granary. That winter it was full.
+    @ feel you shy
+    @ sound paper
+    > He wrote it down. Then he tore off the bottom of the page, wrote on that as well, and gave it to me.
+    @ close lindqvist
+    lindqvist (warm): Fog Point. The second house after the lighthouse. I am never wrong about an address.
+    @ close you
+    you (happy): Then I can WRITE to him!
+    @ close lindqvist
+    lindqvist (calm): You can write, Ronja. No post has gone to Fog Point for forty years.
+    @ close you
+    @ feel you wince
+    > He never lies. I keep having to find that out.
+    ! fact half_sold
+    ! fact address
+  * Look for yourself. It's lovely and wet in there.
+    @ close lindqvist
+    lindqvist (sly): I've only the one pair of shoes with me.
+    > He put the cap back on his pen. "Friday, then," he said.
+    ! xp 20 You kept it to yourself
+  * [if skill talk] You'd have told me for nothing, if you weren't at work.
+    @ close lindqvist
+    @ feel lindqvist doubt
+    > He looked at the canal for a while.
+    lindqvist (tired): He asked me, on the boat, whether there'd be a letterbox. I said I'd find out.
+    you (doubt): And?
+    lindqvist (sad): It's Fog Point. There isn't one.
+    ! fact address
+    ! xp 40 You said it straight
+  @ gone lindqvist
+
 scene juho_window with juho
   day: granary
   if: fact juho_safe, seen steps_after
@@ -378,6 +452,7 @@ scene granary_dusk at dusk
   @ shot 5.4 2.2 -25 look -7.6 1 -22.4
   @ wait 1.6
   @ feel you shocked
+  [if fact m_wall] > M. was right. Every night. And M. thought he knew why.
   > Then he walked off over the bridge. He walked, and I ran, and I couldn't catch him.
   @ gone np
   @ put lantern lamp_cliff

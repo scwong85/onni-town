@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-24 — Story mode: days 2 to 5 rebuilt round the question
+
+After the play test of day 1, which worked.
+
+- **The countdown sign is gone.** It was too bright to read, and the line on screen says the same.
+- **Every day gives a piece of the answer** to the big question, and it is answered on Friday.
+- **Somebody's old notes go on** through days 2, 3 and 4.
+- **A run with its own shape on every day**: over rafts, over boats, off a height, and against the clock. Two of them end in a slow-motion leap.
+- **New choices that cost something**, on days 3 and 5, and a new last scene. The endings follow from them.
+- A test plays every new run with no skills. To see it all, begin the story again. No save or protocol change.
+
 ## 2026-12-24 — Story mode: day 1, second rebuild
 
 After the play test: the day did better, but nobody noticed its big question, and the chase did not stand out.

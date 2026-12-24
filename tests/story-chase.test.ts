@@ -79,3 +79,48 @@ it('the question stays in view from the moment it is asked until Friday, with th
   const left = book.days.map((d) => questionNow(book, { ...s, day: d.id })?.left);
   expect(left).toEqual([4, 3, 2, 1, 0]);
 });
+
+/** Day `n` in the middle of a run: along the way points, a jump where one has a third number (ticks held), and over whatever is in front of them. */
+async function along(n: number, from: [number, number, number], way: [number, number, number?][], seen: string[], facts: string[], end: string) {
+  const day = book.days[n - 1]!.id, s = { ...newStory(book, 5), day, n };
+  const w = await createWorld(1, 1, { plan: planStoryDay(book, s), dayLength: 600 });
+  setCourier(w, 0, { courier: 'ronja', ...skillKit(skillTree('ronja'), s), snacks: [] });
+  const play = playStory(book, s), p = w.state.players[0]!;
+  w.story = play;
+  play.run.dawned = true;
+  for (const id of seen) play.run.state.seen[id] = 1;
+  for (const id of facts) play.run.state.facts[id] = { from: '', n: 1 };
+  play.run.timer = { left: 3000, total: 3000, id: end, text: '' };
+  teleportPlayer(w, 0, { x: from[0], y: from[1] + CAPSULE_CENTER_Y + 0.05, z: from[2] });
+  let k = 0, held = 0, ticks = 0, slow = 0, still = 0, last = { x: 0, z: 0 };
+  for (; ticks < 40 * TICK_RATE && !play.run.talk; ticks++) {
+    const dx = way[k]![0] - p.pos.x, dz = way[k]![1] - p.pos.z, d = Math.hypot(dx, dz) || 1;
+    if (d < 1 && k < way.length - 1) held = way[++k]![2] ?? 0;
+    still = Math.hypot(p.pos.x - last.x, p.pos.z - last.z) < 0.02 ? still + 1 : 0;
+    last = { x: p.pos.x, z: p.pos.z };
+    if (still > 4 && p.grounded) held = 14;
+    if (play.leaping(w)) slow++;
+    run(w, 1, frame({ moveX: dx / d, moveZ: dz / d, buttons: held-- > 0 ? Button.JUMP : 0 }));
+  }
+  return { won: Boolean(play.run.state.seen[end]), secs: ticks / TICK_RATE, slow: slow / TICK_RATE };
+}
+/** The seconds the story gives for whatever ends in this scene when they run out. */
+const given = (id: string) => [...JSON.stringify(book).matchAll(/"k":"timer","s":(\d+),"id":"(\w+)"/g)].filter((m) => m[2] === id).map((m) => Number(m[1]));
+
+describe('the runs of the other days, with no skills', () => {
+  it.each([
+    ['day 2, over the canal', 2, [38.7, 0, -20.4], [[35.2, -22.6], [34.5, -24.6, 14], [32, -26.4], [29, -28.6, 14], [25.2, -29.3], [21, -30, 14]], ['gull_market', 'gull_quay'], ['chasing'], 'gull_raft', 'gull_lost', 0],
+    ['day 2, the leap', 2, [20, 0, -30], [[18.4, -29.6], [14, -28.8, 14], [11.4, -28.7], [3, -29, 200]], ['gull_market', 'gull_quay', 'gull_raft'], ['chasing'], 'gull_air', 'gull_lost', 0.5],
+    ['day 3, over the boats', 3, [-2.4, 0, -22.2], [[4.5, -22.4], [4.5, -24.6, 14], [4.5, -26.9], [4.5, -30, 14], [4.5, -32.3], [4, -36.5, 20], [0, -49.6]], [], ['flood'], 'pip_key', 'steps_late', 0],
+    ['day 3, by the bridge', 3, [-2.4, 0, -22.2], [[-9, -21.6], [-9, -37], [-1, -47], [0, -49.6]], [], ['flood'], 'pip_key', 'steps_late', 0],
+    ['day 3, and back', 3, [0, 0, -49.6], [[4.5, -36], [4.5, -32, 14], [4.5, -29.6], [4.5, -26.8, 14], [4.5, -24.7], [4, -21.6, 20], [-1.6, -22]], ['pip_key'], ['flood', 'got_key'], 'steps_back', 'steps_late', 0],
+    ['day 4, off the edge', 4, [-81, 7.5, -50.6], [[-76.4, -46], [-60, -42.5, 200]], ['the_tin'], ['blown'], 'note_catch', 'note_lost', 0.5],
+    ['day 5, the last minute', 5, [94, 0, 4.4], [[81.3, 4.6], [78, 4.6, 14], [72.4, 4.6], [69, 4.6, 14], [54.8, -1], [51, -3, 14], [36, -6], [20, -7], [12.8, -7.6]], [], ['racing', 'why'], 'noon_real', 'noon_late', 0],
+  ] as [string, number, [number, number, number], [number, number, number?][], string[], string[], string, string, number][])('%s: can be won with time to spare', async (_, n, from, way, seen, facts, end, late, slow) => {
+    const r = await along(n, from, way, seen, facts, end), times = given(late);
+    expect(r, JSON.stringify(r)).toMatchObject({ won: true });
+    expect(times.length).toBeGreaterThan(0);
+    expect(r.secs * 1.5).toBeLessThan(Math.min(...times));
+    expect(r.slow).toBeGreaterThanOrEqual(slow);
+  });
+});

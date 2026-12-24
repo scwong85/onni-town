@@ -3894,8 +3894,11 @@ describe('Story mode (framework)', () => {
     await meet('rasmus_clerk', 'Rasmus');
     await spot('gull_market');
     await spot('gull_quay');
+    await spot('gull_raft');
+    await spot('gull_air');
     expect(await story((r) => r.state.letters.grain.at)).toBe('bag');
     await meet('hilda_sorter', 'Hilda');
+    await spot('m_boat');
     await meet('old_bram', 'Bram');
     await meet('mrs_pip', 'Pip');
     await meet('rasmus_clerk', 'Rasmus');
@@ -3910,6 +3913,8 @@ describe('Story mode (framework)', () => {
     expect(await story((r) => Boolean(r.state.facts.juho_safe))).toBe(true);
     await meet('mrs_pip', 'Pip');
     expect(await story((r) => r.state.letters.old.at)).toBe('delivered');
+    await spot('m_wall');
+    await meet('ronja_lindqvist', 'Lindqvist');
     await evening();
     // Day 4: the hook works from the moment it is taught, and the climb is over.
     await morning();
@@ -3918,14 +3923,18 @@ describe('Story mode (framework)', () => {
     await expect.poll(() => story((r) => r.state.tasks.cliffs)).toBe('passed');
     await meet('meri_painter', 'Meri');
     await spot('the_tin', ['Take the letter']);
+    await spot('note_catch');
     await meet('ronja_halme', 'Halme');
     await meet('hilda_sorter', 'Hilda');
     await evening();
-    // Day 5: a chase in the fog, and the last letter.
+    // Day 5: a chase in the fog, the last minute, and the last letter.
     await morning();
     await spot('fog_1');
     await spot('fog_2');
     await spot('gate_met');
+    await spot('noon_real', ['I don']);
+    expect(await story((r) => r.state.choices.answer)).toBe('kept');
+    expect(await page.evaluate(() => document.querySelector<HTMLElement>('#story-question')!.offsetHeight)).toBe(0);
     await meet('halla_post', 'Halla');
     await meet('mrs_pip', 'Pip');
     expect(await story((r) => r.state.letters.grain.at)).toBe('delivered');
