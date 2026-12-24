@@ -150,7 +150,7 @@ stand lamp_meet -44.9 0.75 -287.5 0: the road
 stand lamp_door -32 0.75 -286.1 0: Grandpa's front door
 
 # Known, and kept on the story page.
-fact cup: Every day for twenty years Mrs Saari has put out coffee for Grandpa. He thinks it's a mistake.
+fact cup: Every day for twenty years Mrs Saari has put out coffee for Grandpa. He keeps handing it back.
 fact round_closed: The company closes Grandpa's road on Friday. Then there is no post there, for anyone.
 fact refusal: Forty years ago Grandpa asked Onni to take over his road. "The answer is no. Please don't ask me why." Signed: R., Postmaster, 9 December.
 fact saved: Mrs Saari got her pills in time. On Saturday there is nobody to bring them.
@@ -173,16 +173,16 @@ fact full: The granary was full that December: 412 sacks. And everybody says the
 fact hungry: Eino was six that winter. His father carried sacks for a living, and they were hungry all the same.
 fact juho_safe: You got Juho out of the granary in time.
 fact juho_ill: Juho nearly drowned in the granary. He saw numbers on the wall, but he was too ill to say what they meant.
-fact marks: Two children were measured on the door frame in there: H and L. L was always taller.
+fact marks: Two people were measured on the door frame in there, H and L. L was always taller.
 fact paper: Halla has a paper from that winter. She'll read it out loud when the routes are open. Not before.
-fact five: Five people decided something that winter. Three of them are still alive.
+fact five: Five people signed something that winter. Three of them are still alive.
 fact sister: Mrs Pip is Miss H. Pip: Helmi. Her sister Lempi went over the pass in 1974, and waited for an answer.
 fact hook_np: Henrik's hook used to belong to somebody. Two letters are burned into the handle: N.P.
 fact lantern: Every night an old man with a lantern climbs the cliffs. He opens a tin, sits there for a while, and goes.
 fact tin: In his tin was one of Hilda's letters to Ragnar. Unopened. Somebody had written on it: "Not yet."
 fact timetable: In the lid of the tin there is a timetable: "TUE Skerries. WED Fog Point. FRI Koivu Bay."
 fact lamp: The lighthouse at Fog Point went dark that same winter. Aarne won't say why.
-fact lamp_order: Aarne's cousin put his own lighthouse out, because a letter told him to. Aarne knows who was behind it.
+fact lamp_order: Aarne's cousin put his own lighthouse out, because a letter told him to. Aarne knows who was behind it, and hasn't told him.
 fact boxes: The company wants the letterboxes on Grandpa's road taken down.
 fact knows_road: The man with the lantern knows Grandpa's road. He counts the doors from the water, every Friday.
 fact night_post: N.P. is the Night Post. When a road is closed, they go there anyway. At night, in secret.
@@ -222,39 +222,39 @@ letter old: The blue letter
   say deliver: Give her the blue letter
   say return: Don't tell her. Send it back to Grandpa
   on deliver:
-    > She doesn't look at the name. She looks at the two words that somebody has written across it.
-    [if letter old opened] pip: You've opened it. That's all right, dear. One of us had to.
-    pip: "Moved away." That's my handwriting.
+    > She doesn't look at the name. She looks at the two words written across it.
+    [if letter old opened] pip: It's been opened. Well. Somebody had to, dear. I never did.
+    pip: "Moved away." That's my writing.
     you: YOU sent it back?
-    pip: I was standing in the doorway when it came. I hadn't moved a yard. I was just so angry with her.
+    pip: The postman was standing just there. I said, she's moved. I wrote it on for him, and I gave him his pencil back.
     * What had she done?
-      pip: She wanted Mother's pudding dish. That's all. I'd like it to have been something bigger. It wasn't.
+      pip: She wanted Mother's pudding dish. It's in that cupboard. I've never made a pudding in it.
     * Read it. I'll stay with you.
-      pip: Will you? Then sit there, dear. In the other chair. It's never been used.
+      pip: Would you? Have that chair, dear. I'll move the cushions.
       ! trust pip +1
-    > She opens it with a butter knife. It takes her fifty years and about one minute.
-    pip: "Keep the dish. I'm going over the pass in the autumn. If you don't write, I'll know." ...Lempi.
-    pip: And I didn't write. So she knew.
-    [if fact stamp_given] pip: I've got a stamp, haven't I? You gave me one. I think I know what it's for now.
-    [if not fact stamp_given] pip: Is there any post over the pass? No. Of course not. There hasn't been for forty years.
-    > She closes her hand around the key, the big one, and she doesn't let go of it.
+    > She opens it with a butter knife, very slowly, so as not to tear anything.
+    pip: "Keep the dish. I'm going over the pass in the autumn. If you don't write, I'll know." And then it's Lempi. She's done a great big L.
+    pip: I didn't write.
+    [if fact stamp_given] pip: I've got that stamp of yours, haven't I? It's in with the buttons.
+    [if not fact stamp_given] pip: There's no post over the pass, is there? No. There wouldn't be.
+    > She's still holding the big key. She hasn't put it down since noon.
     ! fact sister
     ! trust pip +1
     ! xp 40 A letter got there after all
   on return:
-    pip: There's a blue corner sticking out of your bag, dear.
-    you: It's nothing.
-    pip: No. It never is.
-    > That evening you send it back to Grandpa. "Moved away," it says. Now two people have lied about that.
+    pip: What's that blue, dear? In your bag?
+    you: Nothing.
+    pip: Ah.
+    > That evening you post it back to Grandpa. "Moved away", it still says.
     ! trust pip -1
   on open:
     > "Helmi. Keep the dish. I never liked it, I only wanted to win."
     > "I'm going over the pass in the autumn. If you don't write, I'll know. Your taller sister, Lempi."
-    > It had never been opened. Whoever wrote "Moved away" didn't want to know what they were sending back.
+    > You're the first one to open it. Whoever wrote "Moved away" never looked inside.
     ! fact sister
   on hold:
-    pip: You look like somebody with something in their bag, dear.
-    pip: Well. It'll keep. Most things do. That's what's wrong with them.
+    pip: You're carrying that bag very carefully, dear.
+    pip: Well. I'm in all evening.
 
 letter tin: The letter from the tin
   from: np
@@ -263,29 +263,29 @@ letter tin: The letter from the tin
   say deliver: Give it back to Hilda
   say return: Say nothing. Put it back in the tin
   on deliver:
-    > She knows it before it's out of the bag.
-    [if letter tin opened] hilda: You've read it. Was it any good? I can never tell.
-    hilda: That's from two winters ago. All the others came back. This one didn't, and I thought: he's kept one!
-    * Somebody did keep it. In a tin on the cliff. He opens it every night.
-      hilda: Every night.
-      > She says it as if it were the nicest thing anybody had ever told her.
+    > She knows the envelope before it's out of the bag.
+    [if letter tin opened] hilda: Opened. Recently, and with a thumb. Were there any spelling mistakes?
+    hilda: This is the one from two Christmases ago. The others all came back. This one didn't. So was it lost, or was it kept? Which would you have said?
+    * Kept. It's in a tin on the cliff. He opens it every night.
+      hilda: Every night. The tin?
+      > You nod. She writes that down on the edge of her crossword.
       ! trust hilda +1
     * Turn it over.
-      > She reads two words for as long as other people read a page.
-    hilda: "Not yet." I sorted post for thirty years, Ronja. I know what "no" looks like. That isn't "no".
+      > She reads the two words. Then she turns the envelope round, and reads them again.
+    hilda: "Not yet." Well, where does that go? It isn't "refused". It isn't "unknown". I haven't got a slot for it.
     ! trust hilda +1
     ! xp 40 A letter came home
   on return:
-    hilda: You look as if you want to tell me something.
+    hilda: Something for me?
     you: It's nothing.
-    hilda: I sorted post for thirty years. I know how thick "nothing" is.
+    hilda: I see. About twenty grams of it, by the way you're standing.
     > You climb back up with it, and put it in the tin. Then the stone, just as it was.
     ! trust hilda -1
   on open:
-    > "Dear Ragnar. It snowed. I've saved you the crosswords. That makes nine hundred and four."
-    > "I'm not angry any more. I'm only curious. Your place at the table is still yours. Hilda."
+    > "Dear Ragnar. First: it has snowed. Second: I've kept you the crosswords. That makes 904."
+    > "Third: I'm not angry any more, I'm curious. Your chair is where it was. Hilda."
   on hold:
-    hilda: You're not going to tell me what's in your bag? All right. I've had practice.
+    hilda: You've a letter in there that you're not telling me about. Which street?
 
 letter grain: The brown letter
   from: maja
@@ -302,28 +302,28 @@ letter grain: The brown letter
     @ face you pip
     @ face pip you
     @ two you pip
-    > She puts her glasses on. She takes them off, cleans them, and puts them on again.
-    [if letter grain opened] pip: You've read it. No, don't tell me, dear. Let it tell me.
+    > She finds her glasses. She cleans them. Then she cleans them again.
+    [if letter grain opened] pip: You've had a look. Don't say, dear.
     @ close pip
-    [if not fact wet] pip: "To the one who keeps the grain. My name is Maja, and I'm seven and a half."
-    [if fact wet] pip: "To the one who keeps the grain. My name is..." It's all run, dear. "...and I'm seven and a half."
-    pip: "Mummy says you have a lot. We have nothing. We only need one sack."
-    pip: "I can pay with shells. I'm sending one, so you can see how good they are."
+    [if not fact wet] pip: "To the one who keeps the grain. My name is Maja and I am seven and a half."
+    [if fact wet] pip: "To the one who keeps the grain. My name is..." That's all run, dear. "...and I am seven and a half."
+    pip: "Mummy says you have a lot. We had potatoes but they are finished. One sack is enough. We are only four."
+    pip: "I can pay with shells. I am sending one so you can see. This is the second best."
     @ shot 4.4 2 -46.6 look 0.2 1 -51
     @ sound paper
     > A small yellow shell rolls out on the tablecloth.
     @ close pip
-    pip: "Please write back. I'll wait for the boat."
+    pip: "Please write back. I look for the boat every day."
     @ close you
-    > For a long time she doesn't say anything at all.
+    > The shell had rolled up against the sugar bowl. She didn't touch it.
     @ close pip
-    pip: "Nobody has asked us, Helmi." That's what he told me. And here she is, and she's seven and a half.
+    pip: "Nobody has asked us, Helmi." And it was in the post office. It was only over the bridge.
     @ two you pip
     * It isn't your fault. You didn't know.
-      pip: No. But I had the key.
+      pip: I had the key, dear. It was on the hook by the stove.
     * She'd be forty-seven now. We could find her.
-      > Mrs Pip looks up.
-      pip: Yes. Yes, we could, couldn't we? I'd have to bring a sack.
+      > Mrs Pip looks at the shell.
+      pip: She'll want that back. If it's the second best.
       ! trust pip +1
     [if not fact wet] ! fact maja
     [if fact wet] ! fact child
@@ -337,15 +337,15 @@ letter grain: The brown letter
     @ face pip you
     @ two you pip
     > You say good night. She sees the brown corner go back into your bag.
-    pip: It was for me, dear. Wasn't it?
+    pip: Is that one for me, dear?
     @ gone you
     @ shot 17.4 1.9 -4.4 look 12.6 1.1 -10.8
-    > Halla's light is still on. She doesn't read it. She only looks at how hard the pencil was pressed.
+    > Halla's light was on. She didn't read it. She held it flat, in both hands, till I'd finished talking.
     @ close halla
-    [if chose told yes] halla: You told me the truth, and now you've brought me this. I won't forget that.
-    [if chose told no] halla: "A wet cellar," you said. You lied to me, and still you've brought it. I don't understand you.
-    halla: When the routes are open, I'll give it to her myself. I promise.
-    > There's a drawer with a small key. I'd thought I'd feel better when I heard it turn.
+    [if chose told yes] halla: You told me about the wall, and now you bring me this. Thank you, Ronja.
+    [if chose told no] halla: "A wet cellar," you said. And now you bring me this. I do not know what to do with you.
+    halla: When the routes are open I will take it to her myself. I've signed for it. There.
+    > She went in. There's a drawer, with a small key. I stood outside and listened to it turn.
     ! trust halla +1
     ! trust pip -1
     ! xp 40 You kept the peace
@@ -356,12 +356,12 @@ letter grain: The brown letter
     @ face you pip
     @ face pip you
     @ close you
-    > You turn towards the lamp. Inside is a page from a school book, and a small yellow shell.
-    [if not fact wet] > "My name is Maja, and I'm seven and a half. Mummy says you have a lot. We only need one sack."
-    [if fact wet] > The name has run. "...and I'm seven and a half. Mummy says you have a lot. We only need one sack."
-    > "I can pay with shells. Please write back. I'll wait for the boat."
+    > You turn towards the lamp. It's a page from a school book, and a small yellow shell.
+    [if not fact wet] > "My name is Maja and I am seven and a half. Mummy says you have a lot. One sack is enough. We are only four."
+    [if fact wet] > The name has run. "...and I am seven and a half. Mummy says you have a lot. One sack is enough. We are only four."
+    > "I can pay with shells. This is the second best. Please write back. I look for the boat every day."
     @ close pip
-    pip: You've gone very quiet, dear.
+    pip: You've gone quiet, dear.
     [if not fact wet] ! fact maja
     [if fact wet] ! fact child
   on hold:
@@ -372,35 +372,35 @@ letter grain: The brown letter
     @ face pip you
     @ two you pip
     you: It's nothing.
-    > You close the bag. It takes you two tries.
-    pip: When you're ready, dear. I'm not going anywhere. That's been the trouble, really.
+    > You shut the bag. The buckle takes you two goes.
+    pip: You know where I live, dear.
 
 ending shell: A shell in the window
   if: letter grain delivered
   more
-  > On Saturday there is a small yellow shell in Mrs Pip's window, where the whole harbour can see it. By noon three people have asked about it.
-  > For forty years, nobody asked. This is how it starts.
-  [if letter old delivered] > And Mrs Pip has written to her sister. One word. Now somebody has to carry it over the pass.
-  [if fact juho_ill] > Juho is up again. Eino has taken the nails out of the little iron door.
-  [if chose boxes refused] > Halme has lost his job. He says he sleeps like a baby.
-  > Road 11 is closed. But there was a letter in every box this morning, and nobody can explain it.
-  > You know who can. The rest comes with the next post.
+  > On Saturday there's a small yellow shell in Mrs Pip's window. By noon three people have stopped to ask about it.
+  > She tells them. All three of them go home the long way round.
+  [if letter old delivered] > She has written to her sister, too. One word, on a card. Somebody has to carry it over the pass.
+  [if fact juho_ill] > Juho is up. Eino has taken the nails out of the iron door himself.
+  [if chose boxes refused] > Halme has lost his job. He's bought a bicycle.
+  > Road 11 is closed. There was a letter at every door this morning all the same.
+  > The rest comes with the next post.
 ending drawer: A drawer with a small key
   if: letter grain returned
   more
-  > On Saturday Halla says good morning, and you say good morning. You both know what's in the drawer.
-  [if fact maja or fact child] > You know how old she was. You can't put that back in an envelope.
-  [if not fact maja, not fact child] > You never read it. You catch yourself listening, all day, for somebody to say what was in it.
-  [if letter old delivered] > Mrs Pip has written to her sister. One word. Now somebody has to carry it over the pass.
-  [if chose boxes refused] > Halme has lost his job. He says he sleeps like a baby.
-  > Road 11 is closed. But there was a letter in every box this morning, and nobody can explain it.
-  > You know who can. The rest comes with the next post.
+  > On Saturday Halla says good morning, and you say good morning. Neither of you looks at the drawer.
+  [if fact maja or fact child] > Seven and a half. You keep doing the sum. She'd be forty-seven.
+  [if not fact maja, not fact child] > You never read it. You ask Rasmus what he thinks was in it, and he has to go and lie down.
+  [if letter old delivered] > Mrs Pip has written to her sister. One word, on a card. Somebody has to carry it over the pass.
+  [if chose boxes refused] > Halme has lost his job. He's bought a bicycle.
+  > Road 11 is closed. There was a letter at every door this morning all the same.
+  > The rest comes with the next post.
 ending bag: Nineteen grams
   more
-  > The brown letter weighs nineteen grams. You've tried it on Rasmus's scales. You've carried sofas that were lighter.
-  [if fact maja or fact child] > Somewhere there is a woman who was once seven and a half, and waited for a boat. You're the only one who knows.
-  [if not fact maja, not fact child] > You haven't read it. You only know how hard somebody pressed the pencil.
-  [if letter old delivered] > Mrs Pip has written to her sister. One word. Now somebody has to carry it over the pass.
-  [if chose boxes refused] > Halme has lost his job. He says he sleeps like a baby.
-  > Road 11 is closed. But there was a letter in every box this morning, and nobody can explain it.
-  > You know who can. The rest comes with the next post.
+  > The brown letter weighs nineteen grams. You've tried it on Rasmus's scales.
+  [if fact maja or fact child] > Seven and a half. "I look for the boat every day." You've looked at the harbour yourself, twice.
+  [if not fact maja, not fact child] > You haven't read it. You've held it up to the window, once.
+  [if letter old delivered] > Mrs Pip has written to her sister. One word, on a card. Somebody has to carry it over the pass.
+  [if chose boxes refused] > Halme has lost his job. He's bought a bicycle.
+  > Road 11 is closed. There was a letter at every door this morning all the same.
+  > The rest comes with the next post.

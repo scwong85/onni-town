@@ -22,76 +22,76 @@ scene harbour_dawn at dawn
   @ wait 0.8
   @ black off
   @ shot 26 9 20 look 6 1 -14 over 9
-  > Tuesday. Onni. Two hundred front doors, and a clock that is one minute fast.
+  > Tuesday. Onni. Two hundred front doors, and a clock that's a minute fast. Nobody has fixed it.
   @ go you you_halla
-  > And one post office. The one that said no.
+  > I went straight to the post office. I'd practised in the van.
   @ shot 17.4 1.9 -4.4 look 12.6 1.1 -10.8
   @ wait you
   @ face you halla
   @ two you halla
   you: Are you the postmaster?
-  halla: Halla. Yes. We open at eight.
-  you: I'm Ronja Koivu. On Friday the company closes my grandfather's road. Nineteen houses. I want you to take it over.
+  halla: I am. We open at eight. It is four minutes to.
+  you: I'm Ronja Koivu, Koivu Bay. The company's shutting my grandfather's road on Friday. Nineteen houses. I want you to take it over.
   @ close halla
   halla: No.
   @ close you
   you: You didn't even THINK about it!
   @ close halla
-  halla: I've thought about that road for years. It's out past Fog Point. Our post doesn't go to Fog Point. It doesn't go anywhere.
+  halla: I do not need to. Your road is beyond Fog Point. Our post does not go to Fog Point. It does not leave this town.
   @ close you
   you: Why not?
   @ close halla
-  halla (hides): The boat, the bus and the bridge. They all broke. It was a bad winter, forty years ago.
+  halla (hides): There was a boat, a bus and a bridge. They broke. It was a hard winter, forty years ago.
   ! fact routes
   @ two you halla
   * All three? In ONE winter? And nobody fixed them?
-    > She straightened a stamp that was already straight.
-    halla: You ask a lot of questions for someone who came here to beg.
+    > She straightened the letterbox by the door. It had been straight.
+    halla: The letterbox is for customers, Miss Koivu. Are you posting something?
   * He's walked that road for forty years. Have you ever met him?
-    halla: No. He wrote to us once. Before my time.
+    halla: No. He wrote to this office once. That was before my time.
     you: And you said no then, too.
-    halla: ...Yes. We did.
+    halla: The office did. Yes.
     ! trust halla +1
   * [if skill talk] You're not telling me no. You're telling me you're scared.
-    > Nobody had spoken to her like that for a long time. I could see that she almost liked it.
-    halla: I'm tired. It looks the same from outside.
+    > She looked at me over her glasses for about as long as it takes to sell a stamp.
+    halla: I am tired, Miss Koivu. I was up at four.
     ! trust halla +1
     ! xp 20 You said it straight
   @ close halla
-  halla: I'm one courier short today. Carry my post until sunset. Four parcels, in one piece. Then I'll listen to you for five minutes.
+  halla: I am one courier short. Carry four parcels before sunset, all of them whole, and you may have five minutes of my time.
   @ close you
   you: And if I do ten?
   @ close halla
-  halla: Then I'll listen for five minutes, and be impressed.
+  halla: Then you will have carried ten parcels.
   @ shot 17.4 1.9 -4.4 look 12.6 1.1 -10.8
 
 scene rasmus_rack with rasmus
   day: harbour
-  rasmus: You're the new courier! Good. I've found something, and I don't know who to tell. Can you keep a secret? I can't.
+  rasmus: Okay, you're the new one, good. Are you good with secrets? I'm not. I'm really not. That's sort of the problem.
   @ film
   @ put you you_rasmus
   @ face you rasmus
   @ face rasmus you
   @ two you rasmus
-  rasmus: I moved the big rack yesterday. This was behind it. Not dropped. Somebody had stood it there, very carefully.
+  rasmus: So I moved the big rack, because of the mouse, and this was behind it. Standing up! Like somebody stood it there. On purpose!
   @ sound paper
   @ close you
-  > It was a brown envelope. The address was in pencil: "To the one who keeps the grain, 4 Granary Steps."
-  > And there was a stamp on it. "Received, 9 December." Forty years ago.
+  > A brown envelope, addressed in pencil. "To the one who keeps the grain, 4 Granary Steps."
+  > It was stamped, too. "Received, 9 December." Forty years ago.
   @ close rasmus
-  rasmus: Received! And nobody ever delivered it. That's the worst thing I've ever seen in a post office.
+  rasmus: Received! It got HERE! It got all the way here, and then it was behind a RACK!
   @ close you
-  you: The ninth of December? That's the day they said no to my grandfather! The SAME DAY!
+  you: The ninth of December? That's the day they wrote to my grandfather! It's the SAME DAY!
   @ two you rasmus
   * Did you show it to Halla?
-    rasmus: She went white. She said, "Put it back." Halla never says that. She says, "Deliver it!"
+    rasmus: She went white. And she said put it back. She never says put it back! She says deliver it! She says it in her sleep, I've got the next room!
   * Give it to me. I'll deliver it.
-    rasmus: But there is no Granary Steps! I've got every map of this town, and it isn't on any of them.
+    rasmus: You can't, though! There's no Granary Steps! I've got eleven maps and I looked on all of them. I looked on the back.
     you: Then I'll find it.
   * You did the right thing.
-    rasmus: Did I? I haven't slept.
+    rasmus: Did I? Okay. Okay, good. I've eaten a whole loaf since.
     ! trust rasmus +1
-  rasmus: Take it. Please. Quickly, before I start thinking.
+  rasmus: Take it. Go on, take it, before I start thinking about it.
   @ put envelope env_hand
   @ put gull gull_roof
   @ shot 21.6 1.9 -6.4 look 25.4 1.6 -11.4
@@ -102,12 +102,12 @@ scene rasmus_rack with rasmus
   @ go envelope gull_off
   @ sound gull
   @ close rasmus
-  rasmus: NO! NOT THE LETTER! It takes SANDWICHES! It has NEVER taken POST!
+  rasmus: NO! Not the LETTER! It takes sandwiches, it took a whole pie once, it's never taken POST!
   @ gone rasmus
   @ put gull gull_market
   @ put envelope env_market
   @ shot 5.6 1.1 30.6 look 7.7 0.4 33.4
-  > It landed in the market, and started looking for the end that opens.
+  > It came down in the market, and started looking for the end that opens.
   @ put rasmus rasmus_door
   ! fact chasing
   ! timer 17 gull_lost: The gull has the letter
@@ -133,7 +133,7 @@ scene gull_market at spot 7.6 0 32 beacon
   @ put gull gull_rail
   @ put envelope env_rail
   @ shot 35.4 2 -28 look 39.4 1 -21.5
-  > It went to the east quay. If it dropped the letter there, it would drop it in the water.
+  > The east quay. It sat down on the rail, right over the water, and tried to get a better grip.
   ! timer 18 gull_lost: The gull is over the water
 
 scene gull_quay at spot 38.7 0 -20.4 beacon
@@ -147,7 +147,7 @@ scene gull_quay at spot 38.7 0 -20.4 beacon
   @ put gull gull_rail
   @ put envelope env_rail
   @ shot 35.4 2 -28 look 39.4 1 -21.5
-  > I didn't have a sandwich. So I shouted the only thing I could think of.
+  > I didn't have a sandwich. I shouted it anyway.
   you: SANDWICH!
   @ sound gull
   @ go gull gull_far
@@ -156,7 +156,7 @@ scene gull_quay at spot 38.7 0 -20.4 beacon
   @ sound catch
   @ gone envelope
   @ close you
-  > It opened its beak to look for one. And I caught the letter.
+  > It opened its beak. I got the letter, and it got nothing, and it's never forgiven me.
   ! letter grain
   ! fact grain_letter
   ! xp 60 You got the letter back
@@ -171,11 +171,11 @@ scene gull_lost at call
   @ face you env_water
   @ sound splash
   @ shot 35.4 2 -28 look 39.6 0.7 -22.4
-  > I saw it fall. It floated for a moment, and then it began to drink.
+  > I saw it go in. It floated for a bit, and then one corner went under.
   @ wait 0.8
   @ gone envelope
   @ close you
-  > I got it out with a boat hook. The paper held. But the ink had run, and at the bottom, where the name was, there was only blue.
+  > I got it out with a boat hook. The paper held. But the ink had run, and at the bottom, where a name should be, it was just blue.
   ! letter grain
   ! fact grain_letter
   ! fact wet
@@ -186,77 +186,80 @@ scene letter_mine at call
   day: harbour
   @ film
   @ close you
-  > "To the one who keeps the grain." Received on the ninth of December.
-  > The same day somebody wrote to my grandfather: "The answer is no. Please don't ask me why."
-  you: So I'm asking.
+  > "Received, 9 December." I got out Grandpa's letter and held it next to the envelope.
+  > "The answer is no. Please don't ask me why. R., Postmaster. 9 December."
+  you: The nines. Look at the NINES.
   @ gone gull
   @ gone envelope
 
 scene hilda_stamp with hilda
   day: harbour, granary
   if: letter grain bag
-  hilda: I sorted the post in this town for thirty years. Put it on the table. I don't touch things that are wet.
-  > You show her the stamp. She doesn't need her glasses for it.
-  hilda: That's Ragnar's hand. He always leaned on his nines. He was postmaster before Halla.
+  hilda: Thirty years I sorted the post here. On the table, please. No, that end. This end is for dry.
+  > You put it down. She doesn't reach for her glasses.
+  hilda: The date is written in by hand. Whose hand? Look at the nine. He leaned on every nine he ever wrote.
+  hilda: Ragnar. He was postmaster before Halla.
   you: R! He signed my grandfather's letter with an R!
   ! fact ragnar
-  hilda: But this is wrong. I emptied the last sack at the end of November. After that no post came. Not one letter.
-  * Then what's this?
-    hilda: Then this is a letter that nobody told me about.
-    > She sat down. I don't think she'd meant to.
+  hilda: Now, what's wrong with it? I emptied the last sack on the 28th of November. After that, none. So what's it doing with a December date?
+  * Somebody didn't tell you about it.
+    hilda: No. Somebody didn't.
+    > She moves the butter dish two inches. Then she moves it back.
   * Where is Ragnar now?
-    hilda: He went out that winter to mend the routes. He took his stick and his pipe, and he never came back.
-    hilda: I write to him every Christmas. They come back unopened. Somebody must be sending them back, mustn't they?
+    hilda: He went out that winter to mend the routes. He took his stick, his pipe, and the good scarf. That's the last I have.
+    hilda: I write to him at Christmas. They come back. Unopened, correct postage, very neatly done. Now, who does that?
     ! trust hilda +1
   * [if skill ear] You noticed something, that winter.
-    hilda: I noticed that the post stopped very neatly. Storms aren't neat.
+    hilda: I noticed that the post stopped on a Friday, at closing time. What sort of storm does that?
     ! xp 20 You heard what she nearly said
     ! trust hilda +1
-  hilda: Granary Steps... No. I'd leave that alone, if I were you.
+  hilda: As for Granary Steps, I can't help you.
   you: Why?
-  hilda (hides): Because I did.
+  hilda (hides): It isn't in the frame.
 
 scene bram_step with bram
   day: harbour
-  bram: Koivu Bay? I know Koivu Bay! I was captain of the mail boat. Every Tuesday, eleven o'clock.
+  bram: Koivu Bay! Eleven o'clock, Tuesdays, mail boat, me at the wheel. Lovely place. Thirty houses!
+  you: Nineteen.
+  bram: It was a big nineteen.
   you: Halla says the mail boat broke.
-  bram (hides): Does she? Well. Yes. Boats do that.
+  bram (hides): Boats do.
   * What broke on it?
-    > He looks at a rope for a long time. There is nothing wrong with the rope.
-    bram (hides): I'm an old man. I forget.
-  * [if skill ear 2] You remember the day and the hour. You haven't forgotten anything.
-    > He looks along the quay, both ways, before he answers.
-    bram: She never broke. I was told to tie her up, and I tied her up. Don't ask me who. I still have to live here.
+    > He picks up a rope and looks at it. It's a perfectly good rope.
+    bram (hides): Can't recall.
+  * [if skill ear 2] You know what time she sailed. So you know what broke.
+    > He looks along the quay, one way and then the other.
+    bram: Nothing broke. Soundest boat on this coast. I was told to tie her up, and I tied her up. And that's all I'm saying with that window open.
     ! fact boat
     ! xp 30 You heard what he nearly said
   * What was it like, on Tuesdays?
-    bram: People ran down to the pier. Not for me. For the sack. But they ran, and I was the one standing there.
+    bram: They'd be on the pier already! Dogs, prams, the priest. A lad at Skerries swam out once, to get his letter sooner. Two lads, it was. One of them had a cow.
     ! trust bram +1
 
 scene pip_boats with pip
   day: harbour
-  pip: Oh, you're new, dear. I'm Mrs Pip. I count the boats. Twelve this morning, and thirteen last night.
+  pip: Oh, you're new, dear. I'm Mrs Pip. I've just done the boats. Twelve this morning, and thirteen last night.
   you: So one of them sailed?
-  pip: One of them is only there at night. I don't sleep very well. So I sit in the window and count.
+  pip: No, dear. One's only here at night. I don't sleep, you see, it's the hip, so I do the boats.
   * Whose boat is it?
-    pip (hides): I'm sure I don't know, dear.
+    pip (hides): Oh, I wouldn't know, dear. Is that rain?
   * Did you ask anyone?
-    pip: Once. Everybody looked at their shoes.
+    pip: I did ask Eino. He said eleven.
   ! fact boats
-  pip: You couldn't spare a stamp? I've nobody to write to. I just like to have one in the house.
-  * Here. Have this one, with the gull on it.
-    > She puts it in a tin with her best buttons.
+  pip: You haven't a stamp on you, have you? I've nobody to write to. It's only to have one in.
+  * Here. This one's got a gull on it.
+    > She puts it in the button tin, with the good buttons.
     ! fact stamp_given
     ! trust pip +1
   * Who would you write to, if you could?
-    pip: My sister. We had a quarrel. It was only about a dish, and it's been fifty years.
+    pip: My sister, I should think. We fell out over a pudding dish. Fifty years in March.
     ! fact quarrel
 
 scene rasmus_after with rasmus
   day: harbour
   if: letter grain bag
   again: daily
-  rasmus: Is it safe? Is the gull gone? Don't tell me. If I don't know, I can't tell Aunt Halla.
+  rasmus: Is it safe? Don't tell me. Nod. No, don't nod, then I'd know!
 
 scene harbour_dusk at dusk
   day: harbour
@@ -273,50 +276,50 @@ scene harbour_dusk at dusk
   @ wait 0.7
   @ black off
   @ two you halla
-  [if mail 4] halla: Nothing broken, nothing late, and Mrs Pip says you were nice to her. All right. Five minutes.
+  [if mail 4] halla: Four parcels, no breakages. Mrs Pip has been in to say that you are polite. You have five minutes.
   [if mail 4] ! trust halla +1
   [if mail 4] ! xp 40 Halla has to listen
-  [if not mail 4] halla: I asked for four parcels. You can have two minutes, because you still look so angry.
-  [if not letter grain bag] > Behind her stood Rasmus, holding a brown envelope as if it were on fire. He pushed it into my hands and ran.
+  [if not mail 4] halla: I asked for four. You may have two minutes, as you are standing there already.
+  [if not letter grain bag] > Rasmus was behind her, holding a brown envelope by one corner. He put it in my hand and left. I think he left the building.
   [if not letter grain bag] ! letter grain
   [if not letter grain bag] ! fact grain_letter
   @ close you
-  you: Take the road. Please. I'll walk it myself.
+  you: Take the road. Please. I'll walk it myself. You wouldn't have to do a thing.
   @ close halla
-  halla: The company wants to buy us, too. Did you know that? The whole town votes on it in spring.
-  halla: If I take on a road that I can't even get to, they'll laugh at me. And then they'll sell.
+  halla: The company has made an offer for this office as well. The town votes on it in spring.
+  halla: If I sign for a road that I cannot reach, they will read it out at the meeting. Then there will be no post office here either.
   ! fact offer
   @ close you
   you: So it's no.
   @ close halla
-  halla: Open one route. The boat, the bus, the bridge, I don't care which. Open one, and I'll take your road the same day.
+  halla: Open a route. The boat, the bus or the bridge, it makes no difference. On the day that one is open, I will take your nineteen houses.
   ! fact deal
   @ two you halla
   you: By FRIDAY?
-  halla: I didn't close the road, Ronja. I'm telling you what would open it.
+  halla: I did not choose Friday, Miss Koivu.
   @ close you
-  > Then I showed her the brown letter. And everything in her face shut.
+  > Then I got out the brown letter. She put both her hands behind her back.
   @ close halla
-  halla: Where did you get that? Put it back where it was.
+  halla: Where did you... That goes back where it was.
   @ two you halla
-  * No. It has an address on it. I'm going to deliver it.
-    halla: There's nobody there to deliver it to.
-    you: So you know where "there" is.
-    > She didn't answer that.
+  * No. It's got an address on it. I'm going to deliver it.
+    halla: There is nobody there.
+    you: So you know where it is.
+    > She turned the sign on the door to CLOSED. Then she had to turn it back, because it wasn't time yet.
     ! trust halla -1
     ! fact refused
     ! xp 20 You said no to the postmaster
   * All right. I'll put it back.
-    > I put it back in my bag. I didn't say where I'd put it back.
+    > I put it back in my bag. She didn't ask, "Back where?"
     ! fact lied
   * [if skill talk 2] What happened on the ninth of December, Halla?
-    > She looked at the door. Then she looked at me, for a long time.
-    halla: Something I wasn't here for, and have to live with. That's all you're getting. It's more than anyone else has got.
+    > She was so long about it that I heard the clock strike. A minute early.
+    halla: I was eleven years old, and two hundred kilometres away. And it's still in my desk. Good night.
     ! fact refused
     ! xp 40 You said it straight
   @ shot 17.4 1.9 -4.4 look 12.6 1.1 -10.8
   @ gone you
   @ wait 0.8
-  > From the street I saw her light. It stayed on all night.
+  > Her light was on when I went to bed. It was on when I got up, too.
   @ black on
   @ title Three days to Friday

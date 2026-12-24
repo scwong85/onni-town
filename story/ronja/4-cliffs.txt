@@ -27,104 +27,104 @@ scene cliffs_dawn at dawn
   @ wait 0.8
   @ black off
   @ shot -50 4 -24 look -72 6 -48
-  > Thursday. The light had gone up the cliffs. So I went to the one man in Onni who knows about ropes.
+  > Thursday. The light had gone up the cliffs, so I went to see the man who knows about ropes.
   @ face henrik you
   @ do henrik idle
   @ two you henrik
   you: Are you Henrik? I need to get up there.
   @ close henrik
-  henrik: Good. Then you can save Meri's life while you're at it.
+  henrik: Good. You can take her the jam.
   @ close you
   you: ...What?
   @ close henrik
-  henrik: The painter. She climbed up yesterday, and my ladder broke behind her. She has diabetes. She needs to eat, and she hasn't.
-  henrik: I'm too heavy for the rope. You're not. Here. It's jam. It's in a glass jar, so don't fall on it.
+  henrik: Meri. She paints. She went up yesterday, and the ladder broke after her. She's diabetic. She's got to eat.
+  henrik: The rope won't hold me. It'll hold you. This is the jam. It's glass. Don't land on it.
   @ shot -57.4 1.8 -46.5 look -61 1.2 -43
   @ sound catch
-  > And he threw me a hook on a line. He didn't ask if I could use one.
-  henrik: Look at the edge you want. Throw. Then let the rope do the work. People fall when they try to help it.
+  > Then he threw me a hook on a line, and I caught it, so that was decided.
+  henrik: Look at the edge you want. Throw. Wait till it bites. Then let it pull. Don't help it. People help it.
   ! learn hook
   @ two you henrik
   * Whose hook was it?
-    henrik: No idea. It hung on my ladder one morning. There are two letters burned into the handle. N.P.
+    henrik: Don't know. It was hanging on my ladder one morning. There's letters in the handle. N.P.
     ! fact hook_np
   * [if skill ear] Who else goes up there, Henrik?
-    henrik: At night? An old man with one bad knee. I found his footprints on my ladder. I didn't tell anyone. Nobody asked me.
+    henrik: Old fellow. Nights. Bad left knee, you can see it in the prints. I keep the bottom rung dry for him.
     ! fact hook_np
     ! xp 20 You heard what he nearly said
   * What if I fall?
-    henrik: Then fall on your back, and hold the jar up.
+    henrik: On your back. Jam up.
     ! trust henrik +1
-  henrik: Go. She's sixty kilos of paint and bad temper, and I'm very fond of her.
+  henrik: Go on. She's short with people when she's hungry. She's short with people anyway. She once... I've coiled this wrong.
 
 scene henrik_below with henrik
   day: cliffs
   if: passed or failed
-  [if passed] henrik: She waved! I saw it! I've mended the ladder. I'm going to marry that woman one day. Don't tell her.
-  [if failed] henrik: Aarne got some sugar into her, from the lighthouse. She'll be all right. You climbed well. You landed badly.
-  * You should tell her.
-    henrik: I've been going to tell her for eleven years. There's no hurry.
+  [if passed] henrik: She waved. Did you see? That'll have been at you. Ladder's mended.
+  [if failed] henrik: Aarne had sugar in the lighthouse. She's all right. You let go too early. Everybody does.
+  * You like her. You should tell her.
+    henrik: I made her a ladder. ...Pass me that splice.
     ! trust henrik +1
   * I'm never climbing anything again.
-    henrik: You will. You've got the look.
+    henrik: Next time, elbow in.
 
 scene meri_top with meri
   day: cliffs
   if: passed or failed
-  [if passed] > She eats the jam with a paintbrush. After half the jar, her hands stop shaking.
-  [if passed] meri: Thank you. I was starting to see two of everything, and I only paint one of everything.
+  [if passed] > She eats the jam with a paintbrush. Half a jar, and her hands stop shaking.
+  [if passed] meri: Cloudberry. It wants to be lingonberry, in this light. Stand over there. No, there, you're in front of the sea.
   [if passed] ! trust meri +1
-  [if failed] > There is jam all over the rocks. Aarne, the lighthouse keeper, is holding a cup of sugar water to her mouth.
-  [if failed] meri: It's all right. I'm all right. It's a very good red, that. What a waste.
+  [if failed] > There's jam all over the rocks. Aarne from the lighthouse is holding a cup of sugar water for her.
+  [if failed] meri: Don't wipe it! Leave it! Look at that orange on the grey. I could never mix that.
   you: Did you see a man with a lantern last night?
-  meri: Him? He comes every night! Straight up the cliff, with a stick, at his age! He never says a word.
+  meri: Him? Every night. Straight up the cliff, with a stick. Wonderful coat. It's four different greens.
   * Did you talk to him?
-    meri: I said, "Good evening." He took a step back, as if I'd thrown something. I don't think people talk to him much.
+    meri: I said good evening, and he went behind a rock. So I painted the rock.
   * What does he look like?
-    meri: Like someone who's sorry. I tried to paint him. It came out as a coat with a light in it.
+    meri: I've tried. That's the coat, that's the lantern. I can't get the face, he keeps it down. Chin up! You're doing it now.
     ! trust meri +1
-  meri: He goes to the wind vane, and he opens a tin, and he sits there. Then he shuts it, and he goes. Go and look. It's just over there.
+  meri: He's got a tin, by the wind vane. He opens it, he sits, he shuts it, he goes. It's just there. Go round. Not through my light.
   ! fact lantern
 
 scene the_tin at spot -82 7.5 -51 letterbox
   day: cliffs
   if: seen meri_top
-  > Under the wind vane, behind a stone, there is a biscuit tin. It is old, but the lid has no rust. Somebody opens it often.
-  > Inside: a pencil, half a candle, and a letter. "To Ragnar." It has never been opened.
-  > You know that handwriting. It's Hilda's. And on the back, in pencil, somebody else has written: "Not yet."
+  > Behind a stone, under the wind vane, there's a biscuit tin. It's old, but there's no rust on the lid.
+  > A pencil, half a candle, and a letter. "To Ragnar." It has never been opened.
+  > It's Hilda's writing. On the back somebody else has put, in pencil: "Not yet."
   ! fact tin
   @ put van van_cliff
   @ put halme halme_cliff
-  [if skill eyes] > Then you turn the lid over. Somebody has scratched a list on the inside. It looks like a timetable.
-  [if skill eyes] > "TUE Skerries. WED Fog Point. FRI Koivu Bay." At the bottom are two letters: N.P.
+  [if skill eyes] > There's something scratched on the inside of the lid. It's a list, like a timetable.
+  [if skill eyes] > "TUE Skerries. WED Fog Point. FRI Koivu Bay." And two letters: N.P.
   [if skill eyes] ! fact timetable
   [if skill eyes] ! xp 30 You saw what others would have missed
   * Take the letter. Hilda should know where it ended up.
-    > You put the stone back. The tin is much lighter now.
+    > You put the stone back. The tin hardly weighs anything now.
     ! letter tin
   * Leave it here. It's his.
-    > You put it all back, just as it was. Even the pencil.
+    > You put everything back the way it was. Even the pencil.
     ! fact left_tin
 
 scene aarne_lamp with aarne
   day: cliffs
   if: passed or failed
-  aarne: On a clear night I can see twenty miles. There used to be another lighthouse, over at Fog Point. My cousin's.
-  aarne: We used to blink goodnight to each other. Two short, one long.
+  aarne: Visibility twenty miles. Wind north-west, light. You'd see Fog Point from here, if it was lit. That was my cousin's.
+  aarne: We signed off to each other. Two short, one long. Twenty-two hundred, every night.
   you: What happened to it?
-  aarne (hides): It went out. That winter. They do go out.
+  aarne (hides): Went out. That winter.
   * A lighthouse doesn't just "go out".
-    > He polishes the brass. It is already so clean that you can see him not looking at you.
-    aarne: No. It doesn't.
+    > He writes the time in the log, and gets it wrong, and crosses it out.
+    aarne: No.
   * [if skill ear 2] Who put it out, Aarne?
-    aarne: He did. Because he got a letter that told him to. And I've never told him who made them send it.
-    > He puts down the cloth. He looks about a hundred years old.
-    aarne: Now you know more than he does. Please be kind with it.
+    aarne: He did. He had a letter telling him to. I know who was behind that letter. I've not told him.
+    > He opens the log at a page near the front, and turns it so you can see. It's blank.
+    aarne: You'll not tell him either. Not before I do.
     ! fact lamp_order
     ! trust aarne +1
     ! xp 40 You heard what he couldn't say
   * Do you still blink goodnight?
-    aarne: Every night. In case somebody's looking.
+    aarne: Twenty-two hundred. Two short, one long. It's in the log.
     ! trust aarne +1
   ! fact lamp
 
@@ -138,37 +138,38 @@ scene halme_news with halme
   @ face you halme
   @ face halme you
   @ shot -48.4 2.2 -26.4 look -52.8 1.1 -31.4
-  > Halme. He was standing next to his van with a screwdriver in his hand, and he looked as if he'd been sick again.
+  > Halme was standing next to his van with a screwdriver. That was as far as he'd got.
   @ two you halme
-  halme: They've sent me to take down the letterboxes. On your grandfather's road. All nineteen. Tomorrow at noon.
+  halme: They want the letterboxes. Off your grandad's road. All nineteen, by noon tomorrow. I've got a, um. There's a work order.
   @ close you
   you: The LETTERBOXES?
   @ close halme
-  halme: They belong to the company. I looked it up. I looked it up three times.
-  [if fact saved] halme: Mrs Saari has already told me what she'll do with the screwdriver.
-  [if fact hospital] halme: Mrs Saari comes home from the hospital tomorrow. She's going to come home, and I'll be unscrewing her letterbox.
+  halme: They're "company property". I looked it up. I kept looking it up, in case it changed.
+  [if fact saved] halme: I rang Mrs Saari, to sort of warn her. She had some ideas about the screwdriver.
+  [if fact hospital] halme: And Mrs Saari's coming home tomorrow. From the hospital. And I'll be there, unscrewing her, um.
   @ two you halme
-  * [big boxes=lost] You're so clumsy, Halme. You could drop that screwdriver in the sea.
-    > He looked at the screwdriver. He looked at the sea.
-    halme: I AM clumsy. Everybody says so.
+  * [big boxes=lost] You're so clumsy, Halme. You might drop that in the sea.
+    > He looked at the screwdriver. Then he looked at the sea.
+    halme: I am clumsy. It's in my file.
     @ sound splash
-    > He threw it further than I'd thought he could throw anything.
+    > He threw it overarm. It went a really long way.
     ! trust halme +1
-  * [big boxes=kept] Do it, gently. But keep them safe for us. Not for the company.
-    halme: Nineteen letterboxes? Where? ...Under my bed. There's room under my bed.
+  * [big boxes=kept] Do it, but gently. And keep them safe for us, not for the company.
+    halme: Where, though? Nineteen? I suppose if I moved the... yeah. Under the bed. They'd go under the bed.
     you: Thank you, Halme.
-    halme: I've never stolen anything before. My heart's going like a sewing machine.
+    halme: Is this stealing? It feels like stealing. Oh, help.
     ! trust halme +1
   * [big boxes=refused] [if skill talk] No. You're going to tell them no. Out loud, with your name.
-    halme: I can't do that. I've got rent. I've got a dog. I had a dog.
-    you: You told my grandfather the truth on Monday, or you wished you had. How did it feel?
-    > He stood quite still. Then he picked up the radio in the van.
-    halme: This is Halme, van six. I'm not doing Road 11. ...Because it's wrong. ...Yes. H, A, L, M, E.
+    halme: I can't, though. I've got rent. And I live in the van, some of the time, and it's their van.
+    you: What if it was your grandad's road?
+    > He thought about it for so long that a gull sat down on the roof. Then he picked up the radio.
+    halme: Van six. It's Halme. I'm not doing Road 11. ...No, I'm not ill. ...H, A, L, M, E.
     ! trust halme +2
     ! fact halme_free
     ! xp 40 You talked him into being brave
   @ close halme
-  halme: Your grandfather sends his love. He didn't say so. He gave me a list of the things you've forgotten to pack.
+  halme: Oh, and your grandad gave me this. For you.
+  > It was a list of what I'd forgotten to pack. "COMB. VEST. OTHER VEST. SCARF (FROM FOURTEEN)."
   ! fact boxes
 
 scene cliffs_dusk at dusk
@@ -186,7 +187,7 @@ scene cliffs_dusk at dusk
   @ wait 0.8
   @ black off
   @ shot -78 9.2 -45.6 look -84 8.2 -52
-  > I waited by the wind vane until midnight. I'd fallen asleep twice. And then the edge of the cliff began to glow.
+  > I waited by the wind vane till midnight. I fell asleep twice. Then there was a light coming up over the edge.
   @ go np vane_np
   @ go lantern vane_lamp
   @ do you idle
@@ -194,40 +195,41 @@ scene cliffs_dusk at dusk
   @ face np you
   @ face you np
   @ two you np
-  you: Don't run. Please. My knees are dead.
+  you: Don't run. Please. My knees are finished.
   @ close np
-  np: Mine died in 1994.
-  [if fact left_tin] np: You found the tin. And you put it back. Even the stone. Nobody ever gets the stone right.
-  [if letter tin returned] np: You took her letter, and you brought it back. I watched you with it. I know how much they weigh.
-  [if letter tin delivered] np: The tin is empty. You gave it to her. ...Was she angry? No. Don't tell me.
-  [if letter tin bag] np: You've got her letter in your bag. It's all right. I couldn't open it, either.
+  np: Mine went in 1994, miss.
+  [if fact left_tin] np: You've been at the... at the tin. And you put the stone back the right way round. That was civil of you.
+  [if letter tin returned] np: You took her letter, and then you fetched it back. I'm obliged to you, miss.
+  [if letter tin delivered] np: The tin's empty. She has it, then. Was she... No. Don't say.
+  [if letter tin bag] np: You have her letter with you. Keep it dry, if you please.
   @ close you
   you: Who ARE you?
   @ close np
-  np: Tonight? I'm the post.
+  np: The post, miss.
   @ two you np
   * There is no post at night.
-    np: No. There isn't. That's what's so good about it.
-  * [if fact timetable] I saw the list in the lid. "Friday, Koivu Bay." You go to MY road!
-    np: You've got good eyes. She'll like you.
-    you: WHO will?
+    np: No, miss. That's quite correct.
+  * [if fact timetable] "Friday, Koivu Bay." It's in your lid. That's MY road!
+    np: You read that? It's only so that I... It's in case I should need it.
+    you: You GO there?
     ! xp 20 You put it together
   * [if fact hook_np] N.P. The hook. That was yours.
-    np: It was. I'm glad somebody's using it. I always landed on the knee.
+    np: Was it? Yes. Yes, it was. That's a good hook. I came down on the knee.
   @ close np
-  np: Does your grandfather still knock on the doors? At ten past nine?
+  np: Does your grandfather still do his doors? Ten past nine?
   @ close you
-  > I couldn't say anything for a moment. I'd never told anybody in Onni about that.
+  > I'd never told anybody in Onni about that.
   you: How do you know about my GRANDFATHER?
   @ close np
-  np: Nineteen doors. I count them from the water, every Friday. He's never left one out.
+  np: Nineteen doors, from the water up. I count them, Fridays. Does he still do his doors? Ten past nine?
+  > He'd asked me that already. I said yes.
   ! fact knows_road
   @ shot -78 9.2 -45.6 look -84 8.2 -52
   @ go np np_below
   @ go lantern lamp_below
-  > And he dipped the lantern, and went over the edge of the cliff as other people go down to breakfast.
+  > He dipped the lantern, and went down over the edge of the cliff, stick first.
   @ close you
-  you: WAIT! What do you mean, every Friday?
-  > But there was only the sea. And tomorrow was Friday.
+  you: WAIT! What do you mean, FRIDAYS?
+  > There was only the sea down there. And tomorrow was Friday.
   @ black on
   @ title One day to Friday

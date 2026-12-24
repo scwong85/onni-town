@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24 — Story mode: everybody has their own voice
+
+- **All the dialogue of days 1 to 5 of `?story=ronja` is rewritten** after some reading about how people really talk, and about what makes machine-written stories sound alike. Each of the 18 people has a voice sheet: how they build a sentence, what they notice, what they never say, and how you can hear that something is wrong. The events, choices and playable parts are the same.
+- Nobody sums up the story any more, and far fewer scenes end on a clever line.
+- For writers: a *Voices* section in `docs/story-writing.md`, and `tools/voices.py`, which puts one person's lines in a row and counts them.
+- No save or protocol change. A story already begun goes on with the new words.
+
 ## 2026-12-24 — Story mode: a skill tree with levels, and days 2 to 5 written anew
 
 - **Skills are a tree now**, with three branches (the road, the post, people), 20 skills and up to three ranks each. A skill opens when the ones before it are learned; two pairs at the top close each other, so a courier has to choose. Learn one on the morning card or on the story page, at any time of day.

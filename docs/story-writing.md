@@ -123,6 +123,15 @@ A story has its own animal, one at a time: `animal: corgi` at the top of the sto
 
 Also: `side id: Name` and `clock id 4: Name` make a side and a clock of four steps.
 
+## Voices
+
+Cover the names: you should still know who is talking. Before you write a person, fill in one row: how they build a sentence, what they notice, what they never say, in which one way they are funny, and **how you can hear that something is wrong** (Halla stops saying "I do not" and says "I don't"). `python3 tools/voices.py ronja` compares everybody's numbers; `python3 tools/voices.py ronja halla` prints one person's lines in a row. The rows for Ronja's story are in `docs/plans/S0-voices-SPOILERS.md`.
+
+- Nobody says what the story is about. If the last line of a speech explains it, cut that line.
+- An answer may miss the question.
+- Things have a name and a number: "Six asks what happens on Friday", not "people ask".
+- What to do next, and where, is said plainly all the same.
+
 ## Skills
 
 The tree is in `src/data/storyskills.json`: a skill has a branch, up to three ranks, what it `needs`, and sometimes one it `closes`. Every level is a point to spend. Experience comes by itself for people met, facts with a text, places looked at, parcels, the day's climb and the day itself; `! xp` adds the special moments (20 for a good reply, 40 to 80 for a countdown kept). Aim for about two levels a day.
