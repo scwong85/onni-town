@@ -172,3 +172,14 @@ Same rules. **Where this differs from section 11, this holds.** Each day: questi
 **Big choices to pick up:** `leaving`, `told` (yes, no), `night` (keep, open), `boxes` (lost: he threw the screwdriver in the sea; kept: under his bed; refused: he has lost his job), letters `old`, `tin`, `grain`. Also: `told_cup` (Aatos knows whose coffee it is), `halla_knows` (she has "not heard" of the Night Post, but wrote down nineteen), `timetable` (TUE Skerries, WED Fog Point, FRI Koivu Bay), `lied` / `refused` to Halla on day 2.
 
 **Dropped from section 11:** the painted letters under Meri's geraniums, Veikko, Ilmari, Marit's box, the lost street numbers. **The old gate** east of the Hill is Chinatown's; nobody says what is behind it yet.
+
+## 14. Day 1 rebuilt as a trial (2026-12-24)
+The owner: "story is alright, I still don't know why it does not catch my attention". My reading: Ronja had nothing of their own at stake, nobody was against them, the question was too quiet, choices cost little, and one mostly watched. **Where this differs from sections 12 and 13, this holds.** If the trial works, days 2 to 5 get the same treatment; if not, `git log story/ronja/1-home.txt` has the old day.
+
+- **Ronja closed the road.** They signed for a surprise (new boots for Grandpa's forty years) without reading; the name went through to the consent underneath (`signed`). The pills go back *because* of it. Echo: R. Koivu pressed hard, and so did R., Postmaster, on the 9: two signatures that shut out a road. The five on the council's paper are the same thing again.
+- **Lindqvist** closes roads for Coast Line. **He never lies**; he answers exactly what he is asked, and lets people hurry. Asked what is being signed, he says so.
+- **Who signed?** Grandpa asks outright. `owned` (told him), or `hid` (letter given back, or hidden): then Grandpa goes to accuse number nine, and Lindqvist's copy tells him on Tuesday.
+- **The bargain** (`bargain`; `card` if his card was taken): the paper torn up, if by Friday noon Ronja tells him why Onni's post stopped. He wants the town's secret so as to buy the office cheaper before the vote. It turns every answer on days 2 to 5 into something that could be sold, and is the way to the Coast Line ending at the Moot.
+- **Day 2:** he is at the post office first. `owned`: Grandpa has telephoned ahead, three parcels. `hid`: Halla reads the name aloud, five parcels, trust -1.
+- **Still to do if it works:** days 3 to 5 must let the player really ring him (412 sacks on Wednesday; the lantern on Thursday; noon on Friday). For now, whoever has the card gives it to a goat.
+- Gone: `faced`, `found_out`, Halme's letter.

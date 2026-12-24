@@ -164,13 +164,13 @@ class Story:
             self.one_of(at, "kind of day", m[2], SHAPES)
         elif m := re.fullmatch(rf"(letter|ending)\s+({ID}):\s*(.+)", t):
             self.name(at, m[1], m[2])
-        elif m := re.fullmatch(rf"scene\s+({ID})\s+(?:with\s+{ID}|at\s+(?:dawn|dusk|call|spot\s+.+))", t):
+        elif m := re.fullmatch(rf"scene\s+({ID})\s+(?:with\s+{ID}|at\s+(?:dawn|dusk|call|(?:spot|air)\s+.+))", t):
             self.name(at, "scene", m[1])
         else:
             word = t.split()[0].rstrip(":")
             hint = {"story": "`story: Title`", "courier": "`courier: ronja`", "animal": "`animal: corgi`", "town": "`town: lighthouse`", "cast": "`cast aino = aino_baker`", "person": "`person aatos: Aatos, the old postman`", "stand": "`stand gate -66 0 -308 180: the gate` (x, y, z, and the way they face in degrees)", "fact": "`fact id: What you know.`",
                     "flag": "`flag id`", "side": "`side id: Name`", "clock": "`clock id 4: Name`", "day": "`day id quiet: Title`", "letter": "`letter id: Name`", "ending": "`ending id: Title`",
-                    "scene": "`scene id with aino`, `scene id at dawn`, `scene id at dusk`, `scene id at call` or `scene id at spot x y z shell`"}.get(word)
+                    "scene": "`scene id with aino`, `scene id at dawn`, `scene id at dusk`, `scene id at call`, `scene id at spot x y z shell` or `scene id at air x y z beacon`"}.get(word)
             raise Mistake(at, f"write it like this: {hint}" if hint else f"I don't know what `{t[:40]}` is" + (" (should it be indented?)" if re.match(rf"({ID}:|[>*!=@\[]|->)", t) else ""))
         if body and not re.match(r"(day|letter|ending|scene|person)\b", t):
             raise Mistake(body[0].at, f"nothing belongs under `{t.split()[0]}`")
@@ -528,8 +528,10 @@ class Story:
                 scene["npc"] = self.person(at, m[3])
             else:
                 where = m[3].split()
-                scene["at"] = where[0]
-                if where[0] == "spot":
+                scene["at"] = "spot" if where[0] == "air" else where[0]
+                if where[0] == "air":
+                    scene["air"] = True
+                if scene["at"] == "spot":
                     try:
                         scene["spot"] = [float(x) if "." in x else int(x) for x in where[1:4]]
                         look, = where[4:] or ["flower"]

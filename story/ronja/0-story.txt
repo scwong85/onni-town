@@ -34,6 +34,9 @@ person halme: Halme, who drives the company's van
 person np: N.P., with a lantern
   look: ole_boats
   coat: 3a4438
+person lindqvist: Lindqvist, from the company
+  look: pastor_leo
+  coat: 8fa8c8
 # Never met in this part: names on envelopes.
 person maja: Somebody, long ago
   look: maja_market
@@ -46,9 +49,8 @@ stand meet -45.4 0 -287.8 180: the road
 stand yard -20 0 -318 0: the way to the breakwater
 stand door -30.4 0 -285.6 -90: Grandpa's front door
 stand you_tell -32.2 0 -286.6 60: Grandpa's front door
-stand halme_from -39 0 -283.6 90: the path
-stand halme_tell -32.4 0 -284.6 110: Grandpa's front door
 stand road_far -45 0 -334 0: the road
+stand road_mid -45 0 -321 0: the road
 stand road_near -45 0 -304 0: the road
 stand road_wave -45 0 -283 0: the road
 stand lane -58.5 0 -310 90: the lane
@@ -61,10 +63,10 @@ stand halme_saari -62.6 0 -308 -90: Mrs Saari's front door
 stand van_far -45 0 -240 180: the coast road
 stand van_stop -45 0 -280 180: the van
 stand van_side -43 0 -283.6 90: the van
-stand halfway -38.8 0 -283.6 90: the path
+stand lind_door -32.6 0 -284.4 100: Grandpa's front door
 stand you_van -41.8 0 -283.2 -100: the van
 stand aatos_van -39.6 0 -283.6 -90: the van
-stand timo_from -44.6 0 -304 0: the road
+stand timo_from -44.6 0 -301 0: the road
 stand timo_van -42.6 0 -285.4 20: the van
 stand van_from -45 0 -311 -90: the lane
 stand van_saari -59.5 0 -310.6 -90: the lane
@@ -75,6 +77,9 @@ stand point 20.4 0 -326.2 80: the end of the breakwater
 stand boat_moor 13.5 -0.35 -311 100: the pier
 stand boat_turn 23 -0.35 -315 180: the water
 stand boat_point 25.6 -0.35 -326 160: the water
+stand boat_catch 29.6 -0.35 -326 180: the water
+stand you_deck 29.6 0.75 -326.5 90: the boat
+stand box_deck 30.1 1.3 -327.6 0: the boat
 stand boat_far 60 -0.35 -352 120: the water
 stand box_boat 24.6 2 -326 0: the boat
 stand box_you 20.8 1.1 -326.2 0: the end of the breakwater
@@ -83,6 +88,7 @@ stand box_you 20.8 1.1 -326.2 0: the end of the breakwater
 stand nowhere 0 -60 0 0: somewhere else
 stand you_arrive 21 0 0 200: the harbour
 stand you_halla 12.6 0 -8.9 180: the post office
+stand lind_halla 10.2 0 -8.4 130: the post office
 stand you_rasmus 25 0 -9.8 180: the post office
 stand rasmus_door 25 0 -12 0: the post office
 stand env_hand 25.2 1.2 -10.9 0: the post office
@@ -158,6 +164,10 @@ stand lamp_door -32 0.75 -286.1 0: Grandpa's front door
 # Known, and kept on the story page.
 fact cup: Every day for twenty years Mrs Saari has put out coffee for Grandpa. He keeps handing it back.
 fact round_closed: The company closes Grandpa's road on Friday. Then there is no post there, for anyone.
+fact signed: You signed for Grandpa's new boots. Your name went through to the sheet underneath, and that sheet closes his road.
+fact owned: You told Grandpa it was you.
+fact hid: Grandpa asked who had signed. You didn't tell him.
+fact bargain: Lindqvist from the company will tear up that sheet, if by Friday noon you tell him why Onni's post stopped.
 fact refusal: Forty years ago Grandpa asked Onni to take over his road. "The answer is no. Please don't ask me why." Signed: R., Postmaster, 9 December.
 fact saved: Mrs Saari got her pills in time. On Saturday there is nobody to bring them.
 fact hospital: Mrs Saari is in hospital for a week. Her pills were sent back, because a computer said the road was closed.
@@ -201,11 +211,11 @@ fact child: A child of seven and a half wrote to ask for one sack of flour. She 
 
 # Remembered, never shown.
 flag write_timo
-flag faced
+flag card
+flag enough
 flag running
 flag got_pills
 flag too_late
-flag found_out
 flag left_home
 flag chasing
 flag refused

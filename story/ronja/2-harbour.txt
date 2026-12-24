@@ -3,13 +3,18 @@
 
 day harbour round: Tuesday: the answer is no
   start: you_arrive
+  place lindqvist: nowhere
   goal: Hand over 4 parcels before sunset. Then Halla has to listen to you.
   goal if not seen rasmus_rack: Hand over 4 parcels before sunset. And Rasmus, Halla's clerk, is waving at you.
+  goal if fact owned: Hand over 3 parcels before sunset. Then Halla has to listen to you.
+  goal if fact owned, not seen rasmus_rack: Hand over 3 parcels before sunset. And Rasmus, Halla's clerk, is waving at you.
+  goal if fact hid: Hand over 5 parcels before sunset. Then Halla has to listen to you.
+  goal if fact hid, not seen rasmus_rack: Hand over 5 parcels before sunset. And Rasmus, Halla's clerk, is waving at you.
   goal if fact chasing, not fact grain_letter: GET THAT LETTER BACK!
-  goal if letter grain bag, not seen hilda_stamp: Hand over 4 parcels. Old Hilda over the bridge sorted the post for 30 years: show her the letter.
-  goal if mail 4: Four parcels, all in one piece. Finish the day, and then make Halla listen.
-  goal if mail 4, not seen rasmus_rack: Four parcels, all in one piece. What does Rasmus want?
-  until: mail 4, letter grain bag
+  goal if letter grain bag, not seen hilda_stamp: Hand over Halla's parcels. Old Hilda over the bridge sorted the post for 30 years: show her the letter.
+  goal if mail 3, mail 4 or fact owned, mail 5 or not fact hid: That's all of Halla's parcels, in one piece. Finish the day, and then make Halla listen.
+  goal if mail 3, mail 4 or fact owned, mail 5 or not fact hid, not seen rasmus_rack: That's all of Halla's parcels, in one piece. What does Rasmus want?
+  until: mail 3, mail 4 or fact owned, mail 5 or not fact hid, letter grain bag
 
 scene harbour_dawn at dawn
   day: harbour
@@ -32,6 +37,26 @@ scene harbour_dawn at dawn
   you: Are you the postmaster?
   halla: I am. We open at eight. It is four minutes to.
   you: I'm Ronja Koivu, Koivu Bay. The company's shutting my grandfather's road on Friday. Nineteen houses. I want you to take it over.
+  [if fact hid or fact owned] @ put lindqvist lind_halla
+  [if fact hid or fact owned] @ face lindqvist halla
+  [if fact hid or fact owned] @ close lindqvist
+  [if fact hid or fact owned] lindqvist: Good morning, Ronja. Good morning, Halla. Shall I tell her who closed the road?
+  [if fact owned] @ close halla
+  [if fact owned] halla: There is no need. Mr Koivu telephoned at seven. "She'll tell you herself," he said. "It was for my boots."
+  [if fact owned] @ close you
+  [if fact owned] you: It was me. I signed it.
+  [if fact owned] @ close lindqvist
+  [if fact owned] > Lindqvist had the paper halfway out of his pocket. He put it back.
+  [if fact hid] > He had the paper out already. Halla put on her glasses, and she read my name aloud. There was a queue.
+  [if fact hid] @ close halla
+  [if fact hid] halla: This is your own signature, Miss Koivu.
+  [if fact hid] @ close lindqvist
+  [if fact hid] lindqvist: Your grandfather's copy went by the early van. I thought he ought to have one.
+  [if fact hid] @ close you
+  [if fact hid] > He'd be reading it about now. After he'd been to number nine.
+  [if fact hid] ! trust halla -1
+  @ two you halla
+  you: Will you take the road? Yes or no?
   @ close halla
   halla: No.
   @ close you
@@ -58,8 +83,11 @@ scene harbour_dawn at dawn
     ! trust halla +1
     ! xp 20 You said it straight
   @ close halla
-  halla: I am one courier short. Carry four parcels before sunset, all of them whole, and you may have five minutes of my time.
+  [if fact owned] halla: I am one courier short, and you do not hide what you break. Carry three parcels before sunset, all of them whole, and you may have five minutes.
+  [if fact hid] halla: I am one courier short. I ask a new one for four parcels. I ask you for five, before sunset, all of them whole. Then you may have five minutes.
+  [if not fact owned, not fact hid] halla: I am one courier short. Carry four parcels before sunset, all of them whole, and you may have five minutes of my time.
   @ close you
+  @ gone lindqvist
   you: And if I do ten?
   @ close halla
   halla: Then you will have carried ten parcels.
@@ -276,10 +304,11 @@ scene harbour_dusk at dusk
   @ wait 0.7
   @ black off
   @ two you halla
-  [if mail 4] halla: Four parcels, no breakages. Mrs Pip has been in to say that you are polite. You have five minutes.
-  [if mail 4] ! trust halla +1
-  [if mail 4] ! xp 40 Halla has to listen
-  [if not mail 4] halla: I asked for four. You may have two minutes, as you are standing there already.
+  [if mail 3, mail 4 or fact owned, mail 5 or not fact hid] ! fact enough
+  [if fact enough] halla: No breakages. Mrs Pip has been in to say that you are polite. You have five minutes.
+  [if fact enough] ! trust halla +1
+  [if fact enough] ! xp 40 Halla has to listen
+  [if not fact enough] halla: I asked for more than that. You may have two minutes, as you are standing there already.
   [if not letter grain bag] > Rasmus was behind her, holding a brown envelope by one corner. He put it in my hand and left. I think he left the building.
   [if not letter grain bag] ! letter grain
   [if not letter grain bag] ! fact grain_letter

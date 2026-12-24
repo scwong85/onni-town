@@ -3859,15 +3859,15 @@ describe('Story mode (framework)', () => {
     };
     // Day 1: only the people the day places are there; the animal is the courier's choice.
     await morning();
-    expect(await page.evaluate(() => (window as any).__onni.folk().length)).toBe(4);
-    await meet('ronja_aatos', 'Aatos'); // the first letter is decided before anything else is said
-    expect(await story((r) => r.state.letters.notice.at)).toBe('delivered');
-    await meet('ronja_halme', 'Halme');
+    expect(await page.evaluate(() => (window as any).__onni.folk().length)).toBe(5);
+    await meet('ronja_aatos', 'Aatos');
     await page.waitForSelector('#story-timer', { state: 'visible' });
     await expect.poll(() => page.textContent('#story-timer q')).toMatch(/^\d+ m$/); // which way, and how far
-    await spot('point_catch');
+    await spot('boat_catch'); // in the air: dropped on to it
     await spot('pills_safe');
     expect(await story((r) => Boolean(r.state.facts.saved))).toBe(true);
+    expect(await story((r) => r.state.letters.notice.at)).toBe('delivered'); // decided in the film that follows
+    await meet('ronja_lindqvist', 'Lindqvist');
     await meet('ronja_aatos', 'Aatos');
     await meet('ronja_saari', 'Saari');
     expect(await story((r) => r.state.animal)).toBe('cat');

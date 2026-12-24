@@ -16,6 +16,8 @@ import { giveLetter, refreshPerks, syncPets, teleportPlayer, townNow, type World
 
 /** How close (m) the courier walks to a spot for its scene to begin. */
 export const SPOT_REACH = 1.8;
+/** ...and to one they have to fly to: a little more, and any height on the way down on to it. */
+export const AIR_REACH = 2.4, AIR_HEIGHT = 3;
 
 export interface StoryPlay extends StoryHook {
   readonly content: StoryContent;
@@ -194,8 +196,9 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
         if (dawn) openScene(content, run, e, dawn.id);
       } else if (did.callIt && canCallIt(content, run, e)) run.dayOver = true;
       else {
-        const spot = sceneAt(content, run, e, 'spot', (x) => Boolean(x.spot) && Math.hypot(p.pos.x - x.spot![0], p.pos.z - x.spot![2]) <= SPOT_REACH && Math.abs(p.pos.y - CAPSULE_CENTER_Y - x.spot![1]) < 1.5);
-        if (spot && p.grounded) openScene(content, run, e, spot.id);
+        const spot = sceneAt(content, run, e, 'spot', (x) => Boolean(x.spot) && Boolean(x.air) === !p.grounded
+          && Math.hypot(p.pos.x - x.spot![0], p.pos.z - x.spot![2]) <= (x.air ? AIR_REACH : SPOT_REACH) && Math.abs(p.pos.y - CAPSULE_CENTER_Y - x.spot![1]) < (x.air ? AIR_HEIGHT : 1.5));
+        if (spot) openScene(content, run, e, spot.id);
       }
       sync(w, p);
       return Boolean(p.scene);

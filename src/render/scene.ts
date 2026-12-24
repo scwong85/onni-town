@@ -1003,7 +1003,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         }
       }
       // Passers-by greet a courier who walks close.
-      if (state.plan && state.day.phase === 'playing') {
+      if (state.plan && !state.plan.story?.place && state.day.phase === 'playing') {
         for (const i of crowdLive(crowdDayOf(state.plan))) {
           const c = crowdAt(i, secs);
           if (Math.hypot(c.x - focus.x, c.z - focus.z) > 2.6 || Math.abs(focus.y) > 2.5) continue;

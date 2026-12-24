@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24 — Story mode: day 1 rebuilt, as a trial
+
+- **Day 1 of Ronja's story is new**: another opening, somebody who wants something, and a question that is asked out loud. What you answer decides how day 2 begins and how much Halla asks of you. Days 2 to 5 are otherwise as they were, with a few lines that remember day 1.
+- **Its chase is played, not only run**: a place to go to can now be in the air (`at air` in a story file), reached by jumping and gliding. A test plays it with no skills, and checks that there is room to spare.
+- In a story's own places the passers-by of Onni no longer call out their greetings.
+- A story in progress goes on as it was; begin a new one to see the new day. No save or protocol change.
+
 ## 2026-12-24 — Story mode: play-test fixes after days 1 to 5
 
 - **People in a cut scene walk round things**: houses, benches, stalls, the parked van and each other (they went in a straight line). They follow the ground on steps, and a carried lantern stays with whoever carries it. A new test walks every film of the story and fails if anybody goes through something.

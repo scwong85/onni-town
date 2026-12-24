@@ -64,6 +64,7 @@ At most three replies at once, and always at least one. A line is at most 180 le
 - `scene id with aino`: when the courier talks to them. They wear a **!** while they have one.
 - `scene id at dawn` or `at dusk`: by itself when the day begins or ends.
 - `scene id at spot 4 0 9 shell`: when the courier walks up to that place (x, y, z). It looks like a `flower`, `shell`, `feather`, `herb`, `letterbox`, `mark` (a stone) or `beacon` (a pillar of light, seen over the houses: somewhere to run to).
+- `scene id at air 29.6 0.6 -326 beacon`: the same, but reached in the air: they have to jump, or glide, to it. A plain jump at a run carries about 4 metres, a glide with no skills about 10 at the same height. Say in the goal how it is done, and leave time for a second try.
 - `scene id at call`: only when another scene (`! then id`) or a countdown opens it.
 
 Under it, before the first spoken line, all optional: `day: first, second` · `if: …` · `priority: 2` (higher goes first; then the one that asks for more) · `again: daily` (else once in the whole story) · `time: morning, evening` · `weather: fog`.

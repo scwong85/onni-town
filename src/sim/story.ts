@@ -69,6 +69,8 @@ export interface Scene extends StoryTalk {
   /** Once a day instead of once in the story. */
   repeat?: boolean;
   spot?: [number, number, number];
+  /** Reached in the air, by jumping and gliding to it (the deck of a boat, say). */
+  air?: true;
   look?: SpotLook;
   body: Body;
   /** Where it was written, for the checker's messages. */

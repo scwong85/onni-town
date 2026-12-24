@@ -67,6 +67,7 @@ scene fog_2 at spot 71 1.8 -44 beacon
   @ put lantern fog_c_lamp
   @ close you
   > There was a goat in the way, eating a carrot. He'd brought it a CARROT. In the middle of being chased!
+  [if fact card] > I gave it Lindqvist's card as well. I'd nearly rung him twice.
   @ shot 84 4 6 look 95.6 1 5
   > The light was down at the old gate. And the old gate's shut. He had nowhere to go.
   ! timer 38 fog_lost: The lantern is getting away
@@ -325,7 +326,8 @@ scene hill_dusk at dusk
   @ put aatos meet
   @ go aatos road_near
   @ shot -41.4 1.9 -301 look -45 1 -291
-  > And at ten past nine my grandfather put on his cap and did his doors. All nineteen.
+  [if not fact signed] > And at ten past nine my grandfather put on his cap and did his doors. All nineteen.
+  [if fact signed] > And at ten past nine my grandfather put on his cap, laced up his new boots, and did his doors. All nineteen.
   @ put aatos saari_you
   @ face aatos saari
   @ two aatos saari
