@@ -3354,7 +3354,8 @@ describe('A7 town trophies', () => {
 
 describe('Play test: menus pause the day', () => {
   it('solo: the clock stops while settings or the map are open, and runs again when they close', async () => {
-    const { page, errors } = await open(`${BASE}?seed=5&day=8`);
+    // A long day: a slow machine would use up a short one before the menus open, and a day that is over has no clock to stop.
+    const { page, errors } = await open(`${BASE}?seed=5&day=600`);
     await page.evaluate(() => { localStorage.removeItem('onni.save'); localStorage.removeItem('onni.courier'); });
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
