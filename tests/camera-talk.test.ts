@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { eyeOf, FollowCamera, TALK_SHOT, talkShot } from '../src/render/camera';
 
-const me = { x: 0, y: 1, z: 0 }, them = { x: 0, y: 1, z: -1.5 };
+const me = { x: 0, y: 1, z: 0 }, them = { x: 0, y: 1, z: -2.8 };
 const open = () => true;
 /** How far off the line between the two the camera stands, seen from above (radians). */
 const off = (yaw: number) => Math.abs(Math.atan2(Math.sin(yaw), Math.cos(yaw))); // straight behind the courier is yaw 0 here
@@ -15,6 +15,11 @@ describe('the conversation shot', () => {
       expect(eyeOf(s).z).toBeGreaterThan(me.z); // the courier's back, the other one's face
       expect(s.pitch).toBe(TALK_SHOT.pitch);
     }
+  });
+  it('comes further round when the two stand nearly nose to nose, so that neither hides the other', () => {
+    const s = talkShot(me, { ...them, z: -1.1 }, 0.4, open);
+    expect(off(s.yaw)).toBeGreaterThan(Math.PI / 3);
+    expect(off(s.yaw)).toBeLessThan(Math.PI / 2); // still from behind the courier
   });
   it('takes the other side when a wall is in the way, and goes higher when both are blocked', () => {
     expect(talkShot(me, them, 0.4, (from) => from.x < 0).yaw).toBeCloseTo(-Math.PI / 4);

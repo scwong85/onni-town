@@ -1447,12 +1447,12 @@ const courierOpts = (s: WorldState, p: PlayerState) => {
 
 /** A courier's own ways of picking up and handing over (M18), for the sim and the UI's prompts alike. */
 export function courierOptsFor(
-  k: Perks, s: { parcels: readonly { delivered: boolean; stack?: boolean; petOf?: number }[] }, id: number, grounded: boolean,
+  k: Perks, s: { parcels: readonly { delivered: boolean; stack?: boolean; petOf?: number }[]; plan?: { story?: unknown } | null }, id: number, grounded: boolean,
 ): Partial<import('./parcels').InteractOpts> {
   return {
     ...(k.stack > 0 ? { stackRoom: Math.max(0, Math.round(k.stack) - stackedBy(s, id)) } : {}),
     ...(k.juggle ? { juggle: true } : {}), ...(k.duoSolo ? { duoSolo: true } : {}), ...(k.noCart ? { noCart: true } : {}), ...(k.noHeavy ? { noHeavy: true } : {}),
-    ...(k.airDrop ? { airDrop: true, airborne: !grounded } : {}), ...(k.hotStash ? { hotStash: true } : {}),
+    ...(k.airDrop ? { airDrop: true, airborne: !grounded } : {}), ...(k.hotStash ? { hotStash: true } : {}), ...(s.plan?.story ? { handFar: true } : {}),
   };
 }
 

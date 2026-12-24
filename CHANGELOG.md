@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24 — Talk to people from a few steps away
+
+- **A conversation starts from 3.4 m** (it was 1.8 m, nearly touching), and from 3.8 m with someone walking past. Not through a house. In story mode a letter is handed over from as far, because it begins a conversation too.
+- Beyond arm's length a shop, a bus stop or a parcel to pick up goes first, and somebody you have mail for, or who has mail waiting, is still walked up to. On a normal day the hand-over distance is as before (2.2 m).
+- If you do stand right up against somebody, the conversation camera comes further round to the side, so the two no longer hide each other.
+- No save or protocol change.
+
 ## 2026-12-24 — Story mode: everybody has their own voice
 
 - **All the dialogue of days 1 to 5 of `?story=ronja` is rewritten** after some reading about how people really talk, and about what makes machine-written stories sound alike. Each of the 18 people has a voice sheet: how they build a sentence, what they notice, what they never say, and how you can hear that something is wrong. The events, choices and playable parts are the same.

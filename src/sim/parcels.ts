@@ -276,6 +276,8 @@ export interface InteractOpts {
   /** M18 Siri: in the air, a parcel can be let go over its recipient (`airborne`: not on the ground now). */
   airDrop?: boolean;
   airborne?: boolean;
+  /** Story days: a letter is handed over from as far as you can talk (it begins a conversation). */
+  handFar?: boolean;
   /** M29 step 4: hot mail rides in the satchel, on the stack or juggle, or with a pet (Hot Pocket). Otherwise hands only. */
   hotStash?: boolean;
 }
@@ -298,12 +300,27 @@ export const isGoatLoad = (defId: string): boolean => isHeavy(defId);
 export const haulsHeavy = (kind: string, duo: boolean, heavyHerd = false): boolean => duo || (heavyHerd && kind === 'seal');
 export const petTakes = (defId: string, goatRoom: boolean): boolean => (isGoatLoad(defId) ? goatRoom : isThrowable(defId));
 
-/** How close (horizontally) a courier must be to chat with a townsperson. */
+/** How close (horizontally) a courier must be to chat with a townsperson: arm's length, whatever else is near. */
 export const TALK_RADIUS = 1.8;
+/** From this far you can call out to someone (play test: the two stood nearly touching when the camera came in). */
+export const HAIL_RADIUS = 3.4;
 /** Someone walking past can be stopped from a little further away. */
-export const WALKER_TALK_RADIUS = 2.2;
+export const WALKER_EXTRA = 0.4;
+/** A parcel this close to a townsperson is theirs to hand over: walk up to them for it, no calling out. */
+const WAITING_BY = 1.6;
 
 const horizontal = horizontalDist;
+
+/** Nothing as tall as a face between two people (feet positions): stalls and crates don't count, houses do. */
+function canHail(level: Level, a: Vec3, b: Vec3): boolean {
+  const gap = horizontal(a, b), steps = Math.ceil(gap / 0.25);
+  for (let k = 1; k < steps; k++) {
+    const t = k / steps, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t + 1.3, z = a.z + (b.z - a.z) * t;
+    if (gap * (1 - t) < 0.6) break; // the other one's own body
+    if (level.boxes.some((q) => !q.visual && Math.abs(x - q.pos[0]) < q.size[0] / 2 && Math.abs(y - q.pos[1]) < q.size[1] / 2 && Math.abs(z - q.pos[2]) < q.size[2] / 2)) return false;
+  }
+  return true;
+}
 
 /** Midpoint (feet level) of a parcel's carriers, or the single carrier's feet. */
 export function carryPoint(parcel: ViewParcel, players: readonly { id: number; pos: Vec3 }[]): Vec3 | null {
@@ -330,18 +347,24 @@ export function findInteraction<P extends ViewParcel>(
     const npcPos = opts.npcPos ? opts.npcPos(npc.id) : { x: npc.pos[0], y: npc.pos[1], z: npc.pos[2] };
     const reach = PARCEL.deliverRadius * (opts.deliverReach ?? 1);
     if (horizontal(at, npcPos) <= reach && Math.abs(at.y - npcPos.y) < 2) return { kind: 'deliver', parcel, npcId: npc.id };
+    if (opts.handFar && horizontal(at, npcPos) <= HAIL_RADIUS && Math.abs(at.y - npcPos.y) < 1.5 && canHail(level, at, npcPos)) return { kind: 'deliver', parcel, npcId: npc.id };
     // A drop-off (M18 Siri): from anywhere above them, a little wider.
     const dy = at.y - npcPos.y;
     return opts.airDrop && opts.airborne && dy >= 0 && dy <= DROP.above && horizontal(at, npcPos) <= reach * DROP.reach ? { kind: 'deliver', parcel, npcId: npc.id } : null;
   };
-  const talk = (): Interaction<P> | null => {
-    let id: string | null = null, bestT = TALK_RADIUS;
+  const talk = (radius: number, ok: (t: { id: string } & Vec3) => boolean = () => true): Interaction<P> | null => {
+    let id: string | null = null, bestT = radius;
     for (const t of opts.talkable ?? []) {
-      const d = horizontal(feet, t) - (t.walking ? WALKER_TALK_RADIUS - TALK_RADIUS : 0);
-      if (d <= bestT && Math.abs(feet.y - t.y) < 1.5) { id = t.id; bestT = d; }
+      const d = horizontal(feet, t) - (t.walking ? WALKER_EXTRA : 0);
+      if (d <= bestT && Math.abs(feet.y - t.y) < 1.5 && ok(t)) { id = t.id; bestT = d; }
     }
     return id ? { kind: 'talk', npcId: id } : null;
   };
+  /** Mine to hand over: in the hands, the satchel, or with my pet. */
+  const mail = (pr: P) => pr.holder === p.id || pr.holder2 === p.id || ((pr.pet || pr.bag) && (pr.petOf === p.id || (pr.petOf === undefined && opts.petOwner)));
+  /** From further off: only someone in view, and not someone with mail to give or get (for that you walk up). */
+  const hail = () => talk(HAIL_RADIUS, (t) => !parcels.some((pr) => !pr.delivered && (mail(pr) ? pr.recipientId === t.id
+    : pr.holder === null && !pr.flying && !pr.pet && !pr.bag && horizontal(pr.pos, t) <= WAITING_BY)) && canHail(level, feet, t));
   const shop = (): Interaction<P> | null => {
     for (const sh of opts.shops ?? []) if (horizontal(feet, sh) <= SHOP_RADIUS && Math.abs(feet.y - sh.y) < 1.5) return { kind: 'shop', shopId: sh.id };
     for (const st of opts.stops ?? []) if (horizontal(feet, st) <= STOP_RADIUS && Math.abs(feet.y - st.y) < 1.5) return { kind: 'travel', to: st.to };
@@ -420,7 +443,7 @@ export function findInteraction<P extends ViewParcel>(
       if (pr) return { kind: 'swap', parcel: pr, stash: toBag ? 'bag' : 'pet' };
     }
     // Two couriers on one sofa: Interact means "set it down together". On your own cart you can still chat.
-    return together ? null : talk() ?? shop();
+    return together ? null : talk(TALK_RADIUS) ?? shop() ?? hail();
   }
   const viaKept = keptNear();
   if (viaKept) return viaKept;
@@ -446,7 +469,7 @@ export function findInteraction<P extends ViewParcel>(
     const d = horizontal(feet, pr.pos);
     if (d <= PARCEL.pickupRadius && Math.abs(feet.y - pr.pos.y) < 1.5 && d < bestD) { best = pr; bestD = d; }
   }
-  return best ? { kind: 'pickup', parcel: best } : talk() ?? shop();
+  return best ? { kind: 'pickup', parcel: best } : talk(TALK_RADIUS) ?? shop() ?? hail();
 }
 
 export const recipientName = (parcel: ViewParcel): string => getNpcDef(parcel.recipientId).name;

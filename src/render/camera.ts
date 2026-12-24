@@ -22,7 +22,10 @@ export const CAMERA = {
 
 /** The conversation shot: over the courier's shoulder, 45° off the line between the two, low and close. */
 export const TALK_SHOT = {
-  angle: Math.PI / 4, pitch: THREE.MathUtils.degToRad(16), distance: 4.4,
+  angle: Math.PI / 4,
+  /** Standing nearly nose to nose (`near` m apart), the camera comes round to the side, or one hides the other; from `apart` m it is 45°. */
+  closeAngle: THREE.MathUtils.degToRad(78), near: 1.1, apart: 2.6,
+  pitch: THREE.MathUtils.degToRad(16), distance: 4.4,
   /** Higher views, tried in turn where something stands in the way from both sides. */
   higher: [30, 48].map((d) => THREE.MathUtils.degToRad(d)),
   /** Seconds to glide in and back. */
@@ -31,14 +34,15 @@ export const TALK_SHOT = {
 export interface Shot { yaw: number; pitch: number; at: Vec3; distance: number }
 
 /**
- * Where the camera goes for a conversation: behind the courier, 45° to the side that is nearer to where the player was
+ * Where the camera goes for a conversation: behind the courier, 45° (more when they stand very close) to the side that is nearer to where the player was
  * looking from; the other side, then higher up, if a wall is in the way (`clear`: can this point be seen from that one?).
  */
 export function talkShot(me: Vec3, them: Vec3, yawNow: number, clear: (from: Vec3, to: Vec3) => boolean): Shot {
   const back = Math.atan2(me.x - them.x, me.z - them.z), gap = Math.hypot(me.x - them.x, me.z - them.z);
   const at = { x: (me.x + them.x) / 2, y: (me.y + them.y) / 2, z: (me.z + them.z) / 2 };
   const turn = (yaw: number) => Math.abs(Math.atan2(Math.sin(yaw - yawNow), Math.cos(yaw - yawNow)));
-  const sides = [back + TALK_SHOT.angle, back - TALK_SHOT.angle].sort((a, b) => turn(a) - turn(b));
+  const close = THREE.MathUtils.clamp((TALK_SHOT.apart - gap) / (TALK_SHOT.apart - TALK_SHOT.near), 0, 1), angle = THREE.MathUtils.lerp(TALK_SHOT.angle, TALK_SHOT.closeAngle, close);
+  const sides = [back + angle, back - angle].sort((a, b) => turn(a) - turn(b));
   const distance = TALK_SHOT.distance + gap * 0.4;
   for (const pitch of [TALK_SHOT.pitch, ...TALK_SHOT.higher]) for (const yaw of sides) {
     const from = eyeOf({ yaw, pitch, at, distance });
