@@ -14,6 +14,8 @@ export type Befriend = 'follow' | 'still' | 'hop' | 'throw' | 'lead' | 'distance
 export type Match = 'far' | 'dropped' | 'wetCold' | 'thrown' | 'heavy' | 'secret' | 'urgent';
 export interface AnimalDef {
   id: PetKind; match: Match; good: string; place: string; district: string; befriend: Befriend;
+  /** Names to suggest when it is won over (nobody has to type one on a controller). */
+  names: string[];
   points: [number, number, number][]; weather?: Weather[]; from: number; to: number; hint: string; how: string;
 }
 export const animalDefs = data as unknown as AnimalDef[];

@@ -14,7 +14,7 @@ import type { Device } from '../input';
 import { keyIs } from '../input/keymap';
 import { pageTurn } from './audio';
 import { leave } from './feel';
-import { type Hud, glyph, pickKeys, pressButton } from './hud';
+import { type Hud, first, glyph, pickKeys, pressButton } from './hud';
 import { icon } from './icons';
 import type { QuestView } from './quests';
 import css from './story.css?raw';
@@ -45,7 +45,7 @@ export interface StoryMode {
   togglePage(): void;
   /** Who has something to say, and the spots to visit. */
   view(): QuestView;
-  frame(): void;
+  frame(device: Device): void;
   /** The sun is down. */
   ended(): void;
 }
@@ -196,7 +196,7 @@ export function openStory(o: StoryOptions): StoryMode {
     const left = pointsLeft(tree, s), part = (title: string, list: string, none = '') => (list || none ? `<section><h3>${title}</h3>${list ? `<ul class="st-facts">${list}</ul>` : `<p class="muted">${none}</p>`}</section>` : '');
     return `<div class="card wide st-card st-page"><p class="muted st-kind">${esc(c.title)} · day ${s.n}</p><h2>${esc(day.title)}</h2>${day.goal ? `<p class="st-goal">${words(day.goal)}</p>` : ''}
       <div class="st-cols">${part('What I know', facts, 'Nothing yet. Talk to people: look for <b class="qmark">!</b>')}${part('People', people + clocks)}${part('With you', s.animal ? `<li>🐾 <b>${esc(getPetDef(s.animal as PetKind).name)}</b></li>` : '')}${part('In my bag', letters)}${part('Skills', mine, left ? `${left} point${left === 1 ? '' : 's'} to spend tomorrow morning.` : '')}</div>
-      <div class="sticky-foot st-foot"><button class="btn secondary" id="st-quit">Back to title</button>${end ? '<button class="btn secondary" id="st-end">Call it a day</button>' : ''}<button class="btn" id="st-close" data-back data-pad-start>Close</button></div></div>`;
+      <div class="sticky-foot st-foot"><button class="btn secondary" id="st-quit">Back to title</button><button class="btn${end ? ' secondary' : ''}" id="st-close" data-back${end ? '' : ' data-pad-start'}>Close</button>${end ? '<button class="btn" id="st-end" data-pad-start>Call it a day</button>' : ''}</div></div>`;
   };
   const closePage = () => { if (page) leave(page); page = null; };
   const togglePage = () => {
@@ -221,6 +221,13 @@ export function openStory(o: StoryOptions): StoryMode {
   button.style.display = 'none';
   document.body.appendChild(button);
   button.addEventListener('click', togglePage);
+  // Play test: a finished day looked like a finished story. This stays up until the day is over.
+  const done = document.createElement('button');
+  done.id = 'story-done';
+  done.className = 'ui btn';
+  done.style.display = 'none';
+  document.body.appendChild(done);
+  done.addEventListener('click', togglePage);
   window.addEventListener('keydown', (e) => {
     if (!keyIs(e.code, 'quests') || (e.target as HTMLElement)?.tagName === 'INPUT') return;
     e.preventDefault();
@@ -248,10 +255,16 @@ export function openStory(o: StoryOptions): StoryMode {
       }
       return { marks, spots, story: new Set() };
     },
-    frame() {
+    frame(device) {
       const on_ = Boolean(play) && !card && host.world.state.day.phase === 'playing';
       if ((button.style.display !== 'none') !== on_) button.style.display = on_ ? 'flex' : 'none';
       document.body.classList.toggle('story-talk', on_ && Boolean(play?.run.talk));
+      const over = on_ && !page && !play!.run.talk && !play!.run.dayOver && play!.canCallIt(host.world);
+      if ((done.style.display !== 'none') !== over) done.style.display = over ? '' : 'none';
+      if (over) {
+        const text = `Day ${play!.run.state.n} can end here. ${device === 'touch' ? 'Tap' : `Press ${first('quests', device)}`} to go on`;
+        if (done.dataset.text !== text) { done.dataset.text = text; done.innerHTML = text; }
+      }
       if (!on_ || !play || play.run.talk) return;
       // Between conversations: what went into the notes and the bag, and when there is nothing left to do.
       const s = play.run.state, facts = Object.keys(s.facts), letters = Object.keys(s.letters);
@@ -260,7 +273,6 @@ export function openStory(o: StoryOptions): StoryMode {
       if (s.animal !== told.animal) news.push(s.animal ? `🐾 <b>${esc(getPetDef(s.animal as PetKind).name)}</b> comes along with you.` : `🐾 <b>${esc(getPetDef(told.animal as PetKind).name)}</b> goes its own way.`);
       for (const n of news) hud.toast(n, 3600);
       const canEnd = !play.run.dayOver && play.canCallIt(host.world);
-      if (canEnd && !told.canEnd) hud.toast(`${icon('book')} You can <b>call it a day</b> whenever you like.`, 4200);
       if (canEnd !== told.canEnd) button.classList.toggle('ready', canEnd);
       told = { facts: facts.length, letters: letters.length, canEnd, animal: s.animal };
     },

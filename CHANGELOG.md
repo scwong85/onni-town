@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 — Play test: naming with a controller, Siri's speed, the end of a story day
+
+- **Naming an animal works with a controller.** The question takes the pad, *Suggest a name* offers one (nobody has to type), and the game waits meanwhile. A jump still being pressed when it opens is no answer.
+- **Siri's Stay up is felt.** The first touch gives 2.5 m/s, the next two 1 each (it was 1.5 three times; the total is the same). Each touch has a puff and a rising note, and a wind trail grows behind her.
+- **Story mode says when a day can end.** A label stays on screen until you go on (it was a message for four seconds), and *Call it a day* is the highlighted button on the story page.
+
 ## 2026-12-24 — Fix: Talk is offered only when it works
 
 - For three quarters of a second after a conversation the game takes no Talk (so a tap on the last line can't start another), but the prompt already said *Talk to Saga*, and the press was lost. The prompt now waits too.

@@ -46,10 +46,10 @@ export const VAULT = { speed: 4, launch: 10, up: 6.5, rise: 13, time: 0.2, reach
 export const ROLL = { time: 1.2, top: 10, through: 0.5, turn: 3, aim: 0.3, hard: 4, bump: 6, accel: 14, hold: 0.8, per: 0.5, most: 4, speed: 4 } as const;
 /**
  * Siri's Stay up: every touch above the street (landing on something at least `above` m over it at `speed` m/s or more, a
- * wall kick, a hook) makes her `step` m/s faster, `most` times, up to `top` m/s, until she is back on the street. Her wall
+ * wall kick, a hook) makes her faster by the next of `steps` (m/s; the first is the big one, so it is felt), up to `top` m/s, until she is back on the street. Her wall
  * kick goes up at `kick` m/s.
  */
-export const STAY = { step: 1.5, most: 3, top: 10, kick: 10, above: 0.8, speed: 3 } as const;
+export const STAY = { steps: [2.5, 1, 1], most: 3, top: 10, kick: 10, above: 0.8, speed: 3 } as const;
 /**
  * Wilma's Leapfrog: coming down within `reach` m of the pet that ran ahead, feet at most `high` m over its paws, she
  * bounces off its back (how high: `bounce` in pets.json) and on at `speed` m/s the way she steers.
@@ -719,7 +719,7 @@ function steer(vel: Vec3, dx: number, dz: number, most: number): number {
 }
 
 /** Siri's Stay up: `speed` with what her touches above the street add. */
-const upSpeed = (p: PlayerState, speed: number): number => (p.up ? Math.max(speed, Math.min(STAY.top, speed + p.up * STAY.step)) : speed);
+const upSpeed = (p: PlayerState, speed: number): number => (p.up ? Math.max(speed, Math.min(STAY.top, speed + STAY.steps.slice(0, p.up).reduce((a, b) => a + b, 0))) : speed);
 
 /** Siri's Stay up: a touch above the street. Air moves come back (a wall kick leaves the dash to Tailspin) and she is off faster at once. */
 function touch(p: PlayerState, kick = false): void {
@@ -729,7 +729,7 @@ function touch(p: PlayerState, kick = false): void {
   if (kick) return;
   p.dashUsed = false; p.dashCount = 0;
   if (p.dashTime <= 0) p.dashTime = DASH_READY;
-  const v = Math.hypot(p.vel.x, p.vel.z), k = v > 1 ? Math.max(1, Math.min(STAY.top, v + STAY.step) / v) : 1;
+  const v = Math.hypot(p.vel.x, p.vel.z), k = v > 1 ? Math.max(1, Math.min(STAY.top, v + STAY.steps[p.up - 1]!) / v) : 1;
   p.vel.x *= k; p.vel.z *= k;
 }
 

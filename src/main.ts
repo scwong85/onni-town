@@ -45,7 +45,7 @@ import { animalDef } from './sim/animals';
 import type { DeliveryRecord } from './sim/world';
 import { breakables, createWorld, letterboxOf, perksOf, smashAhead, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { bottleStories, FIND_CHIME, findsLying, nearestFind } from './sim/finds';
-import { Music, boing, chime, findChime, hookZip, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
+import { Music, boing, chime, findChime, hookZip, deliverJingle, dropBlip, pickupBlip, reactionSound, stepUp, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
 import { Hud, pressButton } from './ui/hud';
@@ -376,6 +376,8 @@ async function boot() {
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
     // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
     { root: () => document.getElementById('tomorrow'), close: () => document.getElementById('tmr-back')?.click() },
+    // Naming an animal just won over: B keeps it as it is.
+    { root: () => document.getElementById('fb-ask'), close: () => document.getElementById('fb-ask-ok')?.click() },
     // The evening at home sits over the post-office shop (both are screens): it takes the controller first; B goes back.
     { root: () => document.getElementById('home'), close: () => document.getElementById('home-done')?.click() },
     // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).
@@ -417,7 +419,8 @@ async function boot() {
 
   // The sim is cheap (well under 1 ms a tick), so slow frames catch up: the day clock keeps real time down to
   // about 2 fps instead of slowing whenever rendering drops below 12 fps.
-  const menuOpen = () => Boolean(story?.open) || settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen);
+  const menuOpen = () => Boolean(story?.open) || Boolean(document.getElementById('fb-ask')) || settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen);
+  let upWas = 0;
   let onTick: (() => void) | null = null; // dev/e2e probe: runs after every sim tick
   const loop = createFixedLoop(() => {
     session.tick((t) => {
@@ -897,7 +900,11 @@ async function boot() {
     if (questFrame % 3 === 0 || map.isBoard) map.update(state, session.localId, questMarks.marks, questMarks.spots);
     if (touch) { const show = session.started && state.day.phase === 'playing'; if ((mapBtn.style.display !== 'none') !== show) mapBtn.style.display = show ? '' : 'none'; }
     questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts) && (!state.plan?.round || Boolean(state.plan.favour)));
-    story?.frame();
+    story?.frame(input.lastDevice);
+    // Siri's Stay up: you hear each touch, a step higher every time.
+    const upNow = state.players.find((q) => q.id === session.localId)?.up ?? 0;
+    if (upNow > upWas) { stepUp(upNow); buzz('pickup'); }
+    upWas = upNow;
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);

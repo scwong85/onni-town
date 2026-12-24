@@ -76,7 +76,7 @@ The pillars:
 
 **Roll on (Bruno)**: keep running and he builds up to 10 m/s in about a second and a half; the *Roll on* bar shows it. Rolling, he turns wide (a sharp turn slows him down), crowds make way and he goes straight through crates and stalls (**Roll through!** shows over the next one). Let go to stop; the roll waits a moment for him, longer for each parcel he carries, so he picks his speed up again after a hand-over. Tower gives up breaking things, garden fences stay for Juggernaut, and the hand cart is too heavy to roll with.
 
-**Stay up (Siri)**: every touch above the street (a roof, a stall, a crate, a wall kick, a hook) makes her 1.5 m/s faster, three times, up to 10 m/s, and gives back her double jump (and her dash, except from a wall). Her wall kick goes higher too; when **Kick!** shows, press Jump. Landing in the street ends it. Not with heavy mail.
+**Stay up (Siri)**: every touch above the street (a roof, a stall, a crate, a wall kick, a hook) makes her faster, three times (2.5 m/s, then 1 and 1), up to 10 m/s, and gives back her double jump (and her dash, except from a wall). Her wall kick goes higher too; when **Kick!** shows, press Jump. Landing in the street ends it. Not with heavy mail.
 
 **A fine line**: the moves you make since picking the mail up show on the Deliver-to card (*Vault · Skip · Hook*). Three different ones, without standing still for a second, make a fine line: that delivery scores +1 ★. Three a day at most, and each needs a move the paid ones did not have. The moves: Vault, Skip, Pass, Hook, Climb, Glide, Dash, Double jump, Wall kick, Sled, Spring, Dive, Leapfrog, Roll on, Stay up.
 

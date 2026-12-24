@@ -3626,6 +3626,32 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
   }, 60_000);
 });
 
+describe('An animal won over, with a controller (play test)', () => {
+  it('jump three times by the seal; the name question takes the pad, suggests a name, and the day waits', async () => {
+    const { page, errors } = await open(`${BASE}?mode=endless&seed=4&day=600&weather=snow&wild=1`);
+    await page.click('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.wild.length === 1);
+    await page.waitForFunction(() => { const d = document.querySelector('#draft [data-pick="0"]') as HTMLElement | null; return !d || d.offsetParent !== null; });
+    if (await page.isVisible('#draft [data-pick="0"]')) await tap(page, 14);
+    await teleport(page, 15.5, 0.95, -3);
+    for (let i = 0; i < 12 && !await page.$('#fb-ask'); i++) { await page.waitForFunction(() => (window as any).__onni.world.state.players[0].grounded, undefined, { timeout: 15_000 }); await tap(page, 0); }
+    await page.waitForSelector('#fb-ask-ok.pad-focus', { timeout: 15_000 });
+    await page.waitForTimeout(600);
+    const at = await page.evaluate(() => (window as any).__onni.world.state.tick);
+    await tap(page, 14); // the button beside it
+    await page.waitForSelector('#fb-ask-idea.pad-focus', { timeout: 15_000 });
+    await tap(page, 0);
+    const name = await page.inputValue('#fb-ask-name');
+    expect(name).not.toBe('');
+    expect(await page.evaluate(() => (window as any).__onni.world.state.tick)).toBe(at);
+    await snap(page, '116-name-pad');
+    await tap(page, 1); // B is done, too
+    await page.waitForSelector('#fb-ask', { state: 'detached', timeout: 15_000 });
+    expect(await page.evaluate(() => (window as any).__onni.save().animals.seal.name)).toBe(name);
+    expect(errors).toEqual([]);
+  }, 90_000);
+});
+
 describe('Story mode (framework)', () => {
   it('?story=demo plays from the first morning to an ending, and writes only its own slot', async () => {
     const { page, errors } = await open(`${BASE}?story=demo&seed=5`);
@@ -3648,7 +3674,7 @@ describe('Story mode (framework)', () => {
       await read();
     };
     const evening = async () => {
-      await page.click('#story-btn');
+      await page.click('#story-done'); // it says the day can end, and stays
       await page.click('#st-end');
       await page.waitForFunction(() => document.querySelector('#story-evening') || (window as any).__onni.world.story.run.talk, undefined, { timeout: 15_000 });
       if (!await page.$('#story-evening')) await read();

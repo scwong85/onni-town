@@ -44,6 +44,8 @@ export const findChime = (): void => [1318.5, 1760, 1568].forEach((f, i) => tone
 export const hookZip = (): void => [392, 784].forEach((f, i) => tone(f, i * 0.05, 0.12, 0.07, 'triangle'));
 /** Wilma off a pet's back. */
 export const boing = (): void => [262, 392, 587].forEach((f, i) => tone(f, i * 0.045, 0.14, 0.08, 'triangle'));
+/** Siri's Stay up: a whoosh and a note, higher with every touch (1 to 3). */
+export const stepUp = (n: number): void => { noise(0, 0.22, 0.05, 'bandpass', 900 + n * 500, 0.8); tone(440 * 2 ** ((n * 4) / 12), 0.02, 0.16, 0.07, 'triangle'); };
 export const pickupBlip = (): void => { tone(660, 0, 0.12); tone(880, 0.08, 0.14); };
 export const dropBlip = (): void => tone(330, 0, 0.14, 0.1, 'triangle');
 /** The hand-off jingle: one note per star, a whole tone higher for each link of the chain (M16). */

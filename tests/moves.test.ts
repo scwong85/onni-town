@@ -393,6 +393,14 @@ describe("Siri's Stay up", () => {
     expect(she.did).toContain('stayUp');
     expect(she.secs).toBeLessThan(plain.secs * 0.75);
   });
+  it('the first touch is the one you feel, and three add up to 4.5 m/s', () => {
+    const after = (n: number) => speed(drive([], 1, () => at(1), { ...NO_MODS, stay: { perch: true, kick: STAY.kick } }, (q) => { q.up = n; }).p);
+    const run = after(0);
+    expect(after(1) - run).toBeGreaterThan(2.3);
+    expect(after(2)).toBeGreaterThan(after(1) + 0.7);
+    expect(after(3)).toBeLessThanOrEqual(STAY.top + 0.01);
+    expect(STAY.steps.reduce((a, b) => a + b, 0)).toBe(4.5);
+  });
   it('the street ends it', () => {
     const mods = (perch: boolean) => ({ ...NO_MODS, stay: { perch, kick: STAY.kick } });
     const p = drive([], 0.3, () => at(1), mods(false), (q) => { q.up = 3; }).p;

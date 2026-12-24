@@ -81,6 +81,9 @@ export function showFieldBook(o: FieldBookOptions): { close: () => void } {
 }
 
 /** The moment an animal is won over: a small card to name it, over the town. */
+/** How long (ms) the question stays up before it takes an answer. */
+const ASK_WAIT = 500;
+
 export function askName(kind: PetKind, done: (name: string) => void): void {
   const a = animalDef(kind)!, species = getPetDef(kind).name;
   const root = document.createElement('div');
@@ -89,11 +92,15 @@ export function askName(kind: PetKind, done: (name: string) => void): void {
   root.innerHTML = `<div class="card" role="dialog" aria-label="A new friend"><h2>${icon('paw', 24)} ${esc(species)} is with you</h2>
     <p class="muted">Good with ${esc(a.good.toLowerCase())}. It has a page in your field book now.</p>
     <label class="fb-name">What will you call it? <input id="fb-ask-name" maxlength="16" placeholder="${esc(species)}" autocomplete="off"></label>
-    <button class="btn" id="fb-ask-ok" data-nav>That's it</button></div>`;
+    <div class="fb-ask-row"><button class="btn secondary" id="fb-ask-idea" data-nav>Suggest a name</button><button class="btn" id="fb-ask-ok" data-nav data-pad-start>That's it</button></div></div>`;
   document.body.appendChild(root);
   const input = root.querySelector('input')!;
   keepKeys(input);
-  const close = () => { done(input.value); leave(root); };
+  const opened = performance.now();
+  let idea = Math.floor(Math.random() * a.names.length);
+  root.querySelector('#fb-ask-idea')!.addEventListener('click', () => { input.value = a.names[idea++ % a.names.length]!; });
+  // It opens in the middle of play (the third jump beside the seal): a button still being tapped then is no answer.
+  const close = () => { if (performance.now() - opened < ASK_WAIT || !root.isConnected) return; done(input.value); leave(root); };
   root.querySelector('#fb-ask-ok')!.addEventListener('click', close);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') close(); });
 }
