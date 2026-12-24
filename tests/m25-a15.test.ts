@@ -31,7 +31,7 @@ describe('M25: the second courier legendaries (A15)', () => {
   it('save v17 -> v18: a courier already at A15 opens them', () => {
     const old = { ...freshSave(), version: 17, meta: { ...freshSave().meta, couriers: { ronja: { ascension: 15, rounds: 3, wins: 1, bestScore: 5 } }, stampsUnlocked: [] } };
     const m = migrate(old as never);
-    expect(m.version).toBe(29);
+    expect(m.version).toBe(30);
     for (const id of SECOND) expect(m.meta.stampsUnlocked).toContain(id);
     const low = migrate({ ...old, meta: { ...old.meta, couriers: { ronja: { ascension: 10, rounds: 1, wins: 0, bestScore: 1 } } } } as never);
     expect(low.meta.stampsUnlocked).not.toContain('platinum_post');

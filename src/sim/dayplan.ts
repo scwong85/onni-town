@@ -298,7 +298,7 @@ export function starterDay(R: RoundDay, open: readonly string[]): RoundDay {
   return { ...R, focus: limit, limit };
 }
 
-export interface DayPet { owner: number; kind: PetKind; /** The evening at home: how well bonded this pet is (0 to 5); a bonded pet walks a little faster. */ bond?: number }
+export interface DayPet { owner: number; kind: PetKind; /** M41: the animal whose trick this one has learned. */ trick?: PetKind; /** The evening at home: how well bonded this pet is (0 to 5); a bonded pet walks a little faster. */ bond?: number }
 
 /** Districts the given rank opens (the Harbour is always open). A region also needs its route restored (M15). */
 export const openDistricts = (rank: number, level: Level = baseLevel, restored: readonly string[] = []): string[] =>
@@ -329,7 +329,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   // makes a townsperson available everywhere. Their own random stream, so nothing else about the day shifts.
   const ferry = mulberry32(hashSeed(o.seed, 0xfe44));
   for (const n of npcDefs) if (n.visitor && !restored.includes(`visitor:${n.id}`) && ferry() < VISITOR_CHANCE) restored.push(`visitor:${n.id}`);
-  const weather = o.weather ?? pickWeighted(rng, WEATHERS, (w) => (w === 'clear' ? 4 : 2));
+  // M41: some challenges bring their own weather.
+  const weather = (taskDef(o.task)?.challenge ? taskDef(o.task)!.weather : undefined) ?? o.weather ?? pickWeighted(rng, WEATHERS, (w) => (w === 'clear' ? 4 : 2));
   const intro = !o.round && o.intro !== undefined ? INTRO[o.intro] : undefined;
   // Intro days (M29): no event, or the day's own; the bridge only once Old Town is open (else a quiet day). The roll
   // is drawn whenever no event is given (so an intro day's mail matches the same day without the intro).
@@ -350,6 +351,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   if (R?.startPref) {
     if (R.day <= EARLY_DAYS) startD = R.day === 1 ? 'harbour' : R.limit?.find((d) => d !== 'harbour') ?? 'harbour';
     else startD = R.startPref.find((d) => open.includes(d) && canReach(d)) ?? 'harbour';
+  } else if (taskDef(o.task)?.from) {
+    startD = 'harbour'; // M41: this challenge says itself where it begins (`start`, below)
   } else if (!o.round && !intro && !o.festival && (o.dayNumber ?? 1) > 5) {
     const cands = open.filter((d) => d !== 'harbour');
     const rr = mulberry32(hashSeed(o.seed, 0x5747));
@@ -574,6 +577,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     schedule,
     stream: later,
     mailTarget: task?.challenge ? 0 : R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
+    ...(task?.from ? { start: { district: task.district, pos: [...task.from] as [number, number, number] } } : {}),
     ...(rotating ? { start: { district: startD, pos: districtStart(startD, level.busStops) }, post: POST } : {}),
     ...(R ? { round: { ...R, focus: ring && R.generic ? [...ring] : [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
     ...(o.festival ? { festival: { id: o.festival.id, name: o.festival.name } } : {}),

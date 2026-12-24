@@ -3,6 +3,7 @@ import type { MoveMode, Scene } from '../sim/players';
 import type { Vec3 } from '../sim/types';
 import { TICK_RATE } from '../sim/constants';
 import type { SnapParcel, SnapPlayer, Snapshot } from './protocol';
+import type { PetKind } from '../sim/content';
 
 export const INTERP_DELAY_MS = 100;
 const WINDOW = 40; // snapshots (~2 s) used to estimate the least-delayed arrival and the jitter
@@ -20,7 +21,7 @@ export interface InterpPlayer {
 export interface InterpParcel {
   uid: number; holder: number | null; holder2: number | null; delivered: boolean; flying: boolean; pet: boolean; bag?: boolean; pouch?: boolean; stack?: boolean; expressDue?: number; route?: number; routeOf?: number; pass?: boolean; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; condition: number; temperature: number; pos: Vec3;
 }
-export interface InterpPet { owner: number; slot?: number; pos: Vec3; facing: number; moving: boolean; out?: boolean; to?: string; frog?: boolean }
+export interface InterpPet { owner: number; slot?: number; pos: Vec3; facing: number; moving: boolean; out?: boolean; to?: string; frog?: boolean; kind?: PetKind }
 export interface Interpolated { tick: number; ended: boolean; players: InterpPlayer[]; parcels: InterpParcel[]; pets: InterpPet[]; wild: ViewWild[]; task?: Snapshot['task'] }
 
 /**
@@ -102,7 +103,7 @@ export class SnapshotInterpolator {
     const pets = b.pets.map((pb) => {
       const same = (q: InterpPet) => q.owner === pb.owner && (q.slot ?? 0) === (pb.slot ?? 0);
       const pa = a.pets.find(same);
-      return pa ? { owner: pb.owner, slot: pb.slot, pos: lerpVec(pa.pos, pb.pos, t), facing: lerpAngle(pa.facing, pb.facing, t), moving: nearest.pets.find(same)?.moving ?? false, out: pb.out, to: pb.to, ...(pb.frog ? { frog: true } : {}) } : pb;
+      return pa ? { owner: pb.owner, slot: pb.slot, pos: lerpVec(pa.pos, pb.pos, t), facing: lerpAngle(pa.facing, pb.facing, t), moving: nearest.pets.find(same)?.moving ?? false, out: pb.out, to: pb.to, ...(pb.frog ? { frog: true } : {}), ...(pb.kind ? { kind: pb.kind } : {}) } : pb;
     });
     const wild = (b.wild ?? []).map((wb) => { const wa = a.wild?.find((q) => q.kind === wb.kind); return wa ? { ...wb, pos: lerpVec(wa.pos, wb.pos, t), facing: lerpAngle(wa.facing, wb.facing, t) } : wb; });
     return { tick: lerp(a.tick, b.tick, t), ended: nearest.ended, players, parcels, pets, wild, ...(b.task ? { task: b.task } : {}) };

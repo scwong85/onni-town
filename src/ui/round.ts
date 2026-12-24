@@ -1,3 +1,5 @@
+import { animalDefs } from '../sim/animals';
+import { challengeDefs } from '../sim/tasks';
 import { stampWords } from './words';
 import { getMaterial } from '../sim/home';
 import { getQuestDef } from '../sim/quests';
@@ -146,8 +148,8 @@ export function showTitle(o: TitleOptions): Closable {
     <div class="menu-tiles" id="menu-keep">
       <button class="tile" id="wardrobe-btn"><b>Wardrobe</b><span class="muted">${s.meta.postStamps} ✉</span></button>
       ${o.onHome ? `<button class="tile" id="home-btn"><b>Home</b><span class="muted">${Object.values(s.home.mats).reduce((a, b) => a + b, 0)} 🧺 · ${Object.keys(s.home.placed).length} in the room</span></button>` : ''}
-      ${o.onFieldBook ? `<button class="tile" id="fieldbook-btn"><b>Field book</b><span class="muted">${Object.keys(s.animals).length} of 7 met</span></button>` : ''}
-      ${o.onChallenges ? `<button class="tile" id="challenges-btn"><b>Challenges</b><span class="muted">${s.postmarks.length} of 3 postmarks</span></button>` : ''}
+      ${o.onFieldBook ? `<button class="tile" id="fieldbook-btn"><b>Field book</b><span class="muted">${Object.keys(s.animals).length} of ${animalDefs.length} met</span></button>` : ''}
+      ${o.onChallenges ? `<button class="tile" id="challenges-btn"><b>Challenges</b><span class="muted">${s.postmarks.length} of ${challengeDefs.length} postmarks</span></button>` : ''}
       ${o.onAlbum ? `<button class="tile" id="album-btn"><b>Album</b><span class="muted">Stamps &amp; more</span></button><button class="tile" id="board-btn"><b>Commissions</b><span class="muted">${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length}</span></button>` : ''}
     </div>
     <div class="menu-foot">

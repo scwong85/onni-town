@@ -1,7 +1,7 @@
 import { readSlots } from '../sim/storyslot';
 import { emptyHome, FURNITURE, HOME, getMaterial, KITCHEN, MAX_BOND, rescaleBond, SLOTS, type HomeState } from '../sim/home';
 import { emptyFree, FREE, slotsUsed, type FreeBook } from '../sim/free';
-import { getGear, getParcelDef, getPetDef, isPetKind, npcDefs } from '../sim/content';
+import { getGear, getParcelDef, getPetDef, isPetKind, npcDefs, type PetKind } from '../sim/content';
 import { courierDefs, dayCards, festivalDefs, ROUND, type DaySummary, type RunState } from '../sim/round';
 import { eventDefs, isSnack, POCKETS } from '../sim/surprises';
 import { baseId, comboDefs, getStampDef, levelUnlocks, stampDefs, rareLocks } from '../sim/stamps';
@@ -12,7 +12,7 @@ import { getLetter, getQuestDef } from '../sim/quests';
 import { MAX_RANK } from '../sim/stamps';
 import { MAX_ASCENSION } from '../sim/ascension';
 import { taskDef } from '../sim/tasks';
-import { cleanName, MOMENTS_KEPT, newPage, TASKS, type FieldBook } from '../sim/animals';
+import { cleanName, MOMENTS_KEPT, newPage, TASKS, teachersFor, type FieldBook } from '../sim/animals';
 import { freshSave, ROUND_LOG_MAX, SAVE_VERSION, type AlbumFirst, type PlayerSave, type RoundLogEntry } from './types';
 
 /** Combos renamed since they shipped (balancing: Tailwind + Quick Step was Slipstream, the name of a Siri Stamp). */
@@ -51,6 +51,11 @@ function bookOf(raw: unknown, owned: readonly string[]): FieldBook {
       done: [...new Set(list(p.done).filter((id) => TASKS.some((t) => t.id === id)))], count: count(p.count), matched: count(p.matched),
       places: [...new Set(list(p.places))], moments: list(p.moments).slice(-MOMENTS_KEPT),
     };
+  }
+  // M41: a trick stays only while its teacher is here with a full page.
+  for (const k of owned.filter(isPetKind)) {
+    const t = ((raw as Record<string, unknown> | undefined)?.[k] as Record<string, unknown> | undefined)?.trick;
+    if (typeof t === 'string' && teachersFor(out, k).includes(t as PetKind)) out[k]!.trick = t as PetKind;
   }
   return out;
 }
@@ -183,6 +188,8 @@ export function migrate(raw: unknown): PlayerSave {
       ? { ...x, xp: Math.max(0, num(x.n, 1) - 1) * 150, ...(Array.isArray(x.skills) ? { skills: Object.fromEntries(strs(x.skills).map((id) => [id, 1])) } : {}) } : x);
     r = { ...r, version: 29, story: Object.fromEntries(Object.entries(was).map(([k, x]) => [k, slot(x)])) };
   }
+  // v29 -> v30 (M41): a page in the field book may hold a trick learned from another animal. None yet.
+  if (r.version === 29) r = { ...r, version: 30 };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -228,7 +235,7 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 29,
+    version: 30,
     story: readSlots(r.story),
     postmarks: strs(r.postmarks).filter((id) => Boolean(taskDef(id)?.challenge)),
     animals: bookOf(r.animals, ownedPets),

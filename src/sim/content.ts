@@ -78,7 +78,7 @@ export const gearDefs = gearData as GearDef[];
 export const getGear = (id: string): GearDef | undefined => gearDefs.find((g) => g.id === id);
 
 /** Pets from the pet shop (M13). */
-export type PetKind = 'cat' | 'seal' | 'pelican' | 'corgi' | 'goat' | 'fox' | 'otter';
+export type PetKind = 'cat' | 'seal' | 'pelican' | 'corgi' | 'goat' | 'fox' | 'otter' | 'puffin' | 'owl' | 'reindeer';
 export interface PetDef {
   id: PetKind; name: string; blurb: string; cost: number;
   /** Parcels it can carry for you (the cat carries only what it fetched). */
@@ -91,6 +91,13 @@ export interface PetDef {
   sniff?: boolean;
   /** Can pull a two-person parcel alone. */
   duo?: boolean;
+  /** M41 puffin: with it at heel a jump's landing does not crack fragile mail (a hard fall still does). */
+  softens?: boolean;
+  /** M41 owl (render only): fog thins round its courier, and in fog and at dusk it points to who the mail in hand is for. */
+  sees?: boolean;
+  /** M41 reindeer: how much of its cooling hot mail near it still feels (0.5: half), and its courier keeps their footing on snow. */
+  warms?: number;
+  surefoot?: boolean;
   /** Trot speed (m/s). */
   speed: number;
   /** Leapfrog (Wilma): how fast (m/s) its back sends her up. */

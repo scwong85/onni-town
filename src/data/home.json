@@ -15,7 +15,7 @@
   "giftChance": 0.35,
   "souvenirs": { "count": [2, 3], "win": 2 },
   "_fetch": "M28: what each pet may wish to be brought home (one pet's wish a night, known in the morning). A wished find is always on that day; a wished gift is what that day's gift-givers give.",
-  "fetch": { "cat": ["fish", "wool"], "corgi": ["driftwood", "berries"], "pelican": ["shell", "fish"], "goat": ["flower", "berries"], "seal": ["sea_glass", "shell"] },
+  "fetch": { "cat": ["fish", "wool"], "corgi": ["driftwood", "berries"], "pelican": ["shell", "fish"], "goat": ["flower", "berries"], "seal": ["sea_glass", "shell"], "puffin": ["fish", "sea_glass"], "owl": ["wool", "driftwood"], "reindeer": ["berries", "flower"] },
   "points": { "base": 3, "perPieces": [4, 7] },
   "slots": [
     { "id": "floor1", "kind": "floor", "label": "Floor, left", "at": [-1.7, 0, -0.9], "face": 0.3 },
