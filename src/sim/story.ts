@@ -1,10 +1,10 @@
 import skillData from '../data/storyskills.json';
 import { taskDefs, type TaskKind } from './tasks';
-import { getNpcDef, type PetKind } from './content';
+import { getNpcDef, npcDefs, type NpcDef, type PetKind } from './content';
 import { planDay, type DayPlan, type Weather } from './dayplan';
 import { pickTalk, type StoryTalk, type StoryTalks } from './dialogue';
-import { districtStart, level as baseLevel } from './level';
-import { routineDefs } from './routines';
+import { districtAt, districtStart, level as baseLevel } from './level';
+import { haunts, routineDefs, type Haunt } from './routines';
 import { hashSeed, MAX_RANK } from './stamps';
 import type { LetterPlace, LetterState, StoryState } from './storyslot';
 
@@ -32,9 +32,12 @@ export type Effect =
   /** A letter goes in the bag; `decide` asks what to do with it as soon as this conversation is over. */
   | { k: 'letter' | 'decide'; id: string }
   | { k: 'big'; id: string; is: string }
-  | { k: 'point'; by: number } | { k: 'teach'; id: string }
+  /** `learn`: shown and known at once, with the point it costs (`teach`: it can be bought from tomorrow). */
+  | { k: 'point'; by: number } | { k: 'teach' | 'learn'; id: string }
   /** This animal comes along from now on, in the place of any other ('': none does). */
   | { k: 'animal'; id: string }
+  /** The light turns to evening for the rest of a day without a clock. */
+  | { k: 'evening' }
   | { k: 'endDay' } | { k: 'endStory' };
 
 export interface Line { who: string; text: string }
@@ -46,7 +49,7 @@ export interface Node { steps: Step[]; ask?: Reply[]; next: number }
 export type Body = Node[];
 
 export type SceneAt = 'talk' | 'dawn' | 'dusk' | 'spot';
-export type SpotLook = 'letterbox' | 'flower' | 'shell' | 'feather' | 'herb';
+export type SpotLook = 'letterbox' | 'flower' | 'shell' | 'feather' | 'herb' | 'mark';
 export interface Scene extends StoryTalk {
   at: SceneAt;
   /** Days it may play on (any day without). */
@@ -65,6 +68,12 @@ export interface StoryLetter {
   id: string; name: string; from: string; to: string;
   /** A big choice: the checker plays every combination of these. */
   big?: boolean;
+  /** What is written on the envelope, in place of "from … to …". */
+  cover?: string;
+  /** Until this holds nobody knows who it is for: it rides in the bag, and no one is waiting for it. */
+  ready?: Cond;
+  /** Own words for the choices. */
+  say?: Partial<Record<LetterChoice, string>>;
   on: Partial<Record<LetterChoice, Body>>;
   src: string;
 }
@@ -72,6 +81,10 @@ export type ShapeId = 'round' | 'climb' | 'storm' | 'handover' | 'question' | 'q
 export interface StoryDay {
   id: string; shape: ShapeId; title: string;
   goal?: string;
+  /** What to do next as the day goes on, in place of `goal`: the last one that holds. */
+  goals?: { if: Cond; text: string }[];
+  /** The day is somewhere else: a district played under another name, with only the story's people in it and no way out. */
+  away?: { district: string; name: string };
   weather?: Weather; start?: string; task?: string;
   /** Left out of the story unless this holds when its turn comes. */
   if?: Cond;
@@ -81,7 +94,10 @@ export interface StoryDay {
   places?: Record<string, string>;
   src: string;
 }
-export interface Ending { id: string; title: string; text: string[]; if?: Cond; src: string }
+/** `more`: the end of a part, not of the story. Once there are later days, a slot that ended here goes on with them. */
+export interface Ending { id: string; title: string; text: (string | { if: Cond; text: string })[]; if?: Cond; more?: boolean; src: string }
+/** Someone or somewhere of the story's own, not in the town's files: see `openBook`. */
+export type StoryPerson = Pick<NpcDef, 'id' | 'name' | 'title' | 'look'>;
 export interface StoryContent {
   id: string; title: string; courier: string;
   /** The animal along from the first day. A story has its own: the ones the player has met in the town stay there. */
@@ -92,6 +108,8 @@ export interface StoryContent {
   facts: Record<string, string>;
   clocks: Record<string, { name: string; size: number }>;
   sides: Record<string, string>;
+  people?: StoryPerson[];
+  stands?: Record<string, Haunt>;
   days: StoryDay[]; scenes: Scene[]; letters: StoryLetter[]; endings: Ending[];
 }
 
@@ -149,7 +167,11 @@ export interface StoryRun {
   dawned: boolean;
   dayOver: boolean;
   storyOver: boolean;
+  /** The light has turned to evening. */
+  late?: boolean;
 }
+
+const CALM: StoryEnv = { weather: 'clear', fraction: 0 };
 
 export const newStory = (c: StoryContent, seed: number): StoryState => ({
   story: c.id, seed, n: 1, day: c.days[0]!.id, past: [], facts: {}, trust: {}, sides: {}, clocks: {}, letters: {}, seen: {}, choices: {}, tasks: {},
@@ -168,7 +190,10 @@ export const animalsOf = (c: StoryContent): string[] => {
 /** A saved slot made to fit the story as it is written now (a scene or a day may have gone). Null: it can't be continued. */
 export function fitSlot(c: StoryContent, s: StoryState): StoryState | null {
   if (s.story !== c.id || !c.days.some((d) => d.id === s.day)) return null;
-  if (s.ended !== undefined && !c.endings.some((e) => e.id === s.ended)) return null;
+  // The end of a part, and there are days after it now (the ending itself may have been written out): go on from there.
+  const end = s.ended === undefined ? undefined : c.endings.find((e) => e.id === s.ended);
+  const on = s.ended !== undefined && s.past[s.past.length - 1] === s.day && (!end || end.more) ? dayAfter(c, s) : undefined;
+  if (s.ended !== undefined && !end && !on) return null;
   const keep = <T>(r: Record<string, T>, ok: (id: string) => boolean) => Object.fromEntries(Object.entries(r).filter(([id]) => ok(id)));
   const tree = skillTree(c.courier);
   const out: StoryState = {
@@ -181,6 +206,7 @@ export function fitSlot(c: StoryContent, s: StoryState): StoryState | null {
     more = false;
     for (const id of s.skills) if (!out.skills.includes(id) && skillBlock(tree, out, id) === null) { out.skills.push(id); more = true; }
   }
+  if (on) { out.day = on.id; out.n += 1; delete out.ended; }
   if (out.animal && !animalsOf(c).includes(out.animal)) { if (c.animal) out.animal = c.animal; else delete out.animal; }
   return out;
 }
@@ -226,6 +252,13 @@ function apply(c: StoryContent, run: StoryRun, e: Effect, from: string): void {
     case 'point': s.points += e.by; break;
     case 'teach': if (!s.taught.includes(e.id)) s.taught.push(e.id); break;
     case 'animal': if (e.id) s.animal = e.id; else delete s.animal; break;
+    case 'learn': {
+      const d = skillTree(c.courier).find((x) => x.id === e.id)!;
+      if (!s.taught.includes(e.id)) s.taught.push(e.id);
+      if (!s.skills.includes(e.id)) { s.points += d.cost; s.skills.push(e.id); }
+      break;
+    }
+    case 'evening': run.late = true; break;
     case 'endDay': run.dayOver = true; break;
     case 'endStory': run.dayOver = run.storyOver = true; break;
   }
@@ -379,18 +412,48 @@ function decide(c: StoryContent, run: StoryRun, env: StoryEnv, id: string, what:
   else close(c, run, env);
 }
 
+/** Does the courier know who a letter is for? (No weather or time in it: it is asked everywhere.) */
+export const letterReady = (l: StoryLetter, s: StoryState): boolean => holds(l.ready, s, CALM);
 /** The letter in the bag that this person is waiting for. `again`: also one already put off today. */
 export const letterDue = (c: StoryContent, run: StoryRun, npcId: string, again: boolean): string | undefined =>
-  c.letters.find((l) => l.to === npcId && run.state.letters[l.id]?.at === 'bag' && (again || !run.asked.includes(l.id)))?.id;
+  c.letters.find((l) => l.to === npcId && letterReady(l, run.state) && run.state.letters[l.id]?.at === 'bag' && (again || !run.asked.includes(l.id)))?.id;
 
 // ---- A day, start to end -------------------------------------------------------------------------------
 
 /** Everyone the story may need in town. */
 export const castOf = (c: StoryContent): string[] => [...new Set([...c.scenes.map((x) => x.npc), ...c.letters.flatMap((l) => [l.from, l.to]), ...c.days.flatMap((d) => Object.keys(d.places ?? {}))])].filter(Boolean);
+/** What to do now: the day's goal, or the last of its later ones that holds. */
+export const goalNow = (c: StoryContent, s: StoryState, env: StoryEnv = CALM): string | undefined => {
+  const d = dayOf(c, s);
+  return d.goals?.filter((g) => holds(g.if, s, env)).pop()?.text ?? d.goal;
+};
+/** An ending as it reads for this courier. */
+export const endingText = (e: Ending, s: StoryState): string[] => e.text.flatMap((x) => (typeof x === 'string' ? [x] : holds(x.if, s, CALM) ? [x.text] : []));
+
+/** Who a letter seems to be for while nobody knows (`ready`): never in town. */
+export const NOBODY = 'story_nobody';
+const personNeeds = (id: string) => `story:${id}`;
+/**
+ * The story's own people and places join the town's, before the town is built. They are in no list a round or free play
+ * looks at: each needs a "restored place" that only a story day which places them has.
+ */
+export function openBook(c: StoryContent): void {
+  Object.assign(haunts, c.stands ?? {});
+  const nobody: StoryPerson = { id: NOBODY, name: 'Somebody', title: 'who, nobody knows', look: getNpcDef('hilda_sorter').look };
+  for (const p of [...(c.people ?? []), ...(c.letters.some((l) => l.ready) ? [nobody] : [])]) {
+    if (npcDefs.some((n) => n.id === p.id)) continue;
+    const first = c.days.map((d) => d.places?.[p.id]).find(Boolean), at = first ? haunts[first] : undefined;
+    npcDefs.push({ district: '', homeSpawn: '', likes: [], lines: [], stories: [], ...p, requires: personNeeds(p.id) });
+    baseLevel.npcs.push({ id: p.id, pos: at ? [...at.pos] : [0, -60, 0], yaw: at?.yaw ?? 0 });
+  }
+}
+/** Who of the story is about on a day: on a day away only who is placed there, else everyone but its own people, who need a place too. */
+export const hereOn = (c: StoryContent, day: StoryDay): string[] =>
+  castOf(c).filter((id) => (day.away || c.people?.some((p) => p.id === id) ? id in (day.places ?? {}) : true));
 
 /** Something is still waiting today: someone with a scene, a spot, or a letter not yet asked about. */
 export const thingsLeft = (c: StoryContent, run: StoryRun, env: StoryEnv): boolean =>
-  Boolean(sceneAt(c, run, env, 'spot')) || castOf(c).some((id) => sceneWith(c, run, env, id) || letterDue(c, run, id, false));
+  Boolean(sceneAt(c, run, env, 'spot')) || hereOn(c, dayOf(c, run.state)).some((id) => sceneWith(c, run, env, id) || letterDue(c, run, id, false));
 
 /** May the courier call it a day? */
 export function canCallIt(c: StoryContent, run: StoryRun, env: StoryEnv, taskOpen = false): boolean {
@@ -409,14 +472,16 @@ export function closing(c: StoryContent, run: StoryRun, env: StoryEnv): boolean 
   return !run.talk && closing(c, run, env);
 }
 
-const CALM: StoryEnv = { weather: 'clear', fraction: 0 };
-
+/** The next day that can come: not of the same kind as this one. */
+function dayAfter(c: StoryContent, s: StoryState): StoryDay | undefined {
+  const at = c.days.findIndex((d) => d.id === s.day);
+  return c.days.slice(at + 1).find((d) => d.shape !== c.days[at]!.shape && holds(d.if, s, CALM));
+}
 /** The day after this one, or the ending: what is saved overnight. No two days in a row are of one kind. */
 export function nextMorning(c: StoryContent, run: StoryRun): StoryState {
   const s = structuredCloneOf(run.state);
-  const at = c.days.findIndex((d) => d.id === s.day);
+  const next = run.storyOver ? undefined : dayAfter(c, s);
   s.past.push(s.day);
-  const next = run.storyOver ? undefined : c.days.slice(at + 1).find((d) => d.shape !== c.days[at]!.shape && holds(d.if, s, CALM));
   if (next) { s.day = next.id; s.n += 1; } else s.ended = (c.endings.find((e) => holds(e.if, s, CALM)) ?? c.endings[c.endings.length - 1]!).id;
   return s;
 }
@@ -425,18 +490,22 @@ export function nextMorning(c: StoryContent, run: StoryRun): StoryState {
 export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
   const day = dayOf(c, s), shape = SHAPES[day.shape];
   const task = shape.task ? day.task ?? taskDefs.find((t) => t.kind === shape.task && t.challenge)!.id : undefined;
-  const needs = castOf(c).map((id) => getNpcDef(id)).flatMap((n) => [...(n.requires ? [n.requires] : []), ...(n.visitor ? [`visitor:${n.id}`] : [])]);
+  const here = hereOn(c, day);
+  const needs = here.map((id) => getNpcDef(id)).flatMap((n) => [...(n.requires ? [n.requires] : []), ...(n.visitor ? [`visitor:${n.id}`] : [])]);
+  const route = day.away && baseLevel.districts.find((d) => d.id === day.away!.district)?.requires;
   const plan = planDay({
     seed: hashSeed(s.seed, 0x5709, s.n), players: 1, dayNumber: Math.min(5, s.n), weather: day.weather ?? 'clear', event: 'none', teamRank: MAX_RANK,
-    restored: [...new Set([...(c.town ?? []), ...needs])], pets: s.animal ? [{ owner: 0, kind: s.animal as PetKind }] : [], ...(task ? { task } : {}),
+    restored: [...new Set([...(c.town ?? []), ...needs, ...(route ? [route] : [])])], pets: s.animal ? [{ owner: 0, kind: s.animal as PetKind }] : [], ...(task ? { task } : {}),
   });
   const keeper = taskDefs.find((t) => t.id === task)?.keeper;
-  const schedule = { ...plan.schedule };
-  for (const id of castOf(c)) if (id !== keeper) schedule[id] = [{ at: 0, haunt: day.places?.[id] ?? 'home', doing: day.places?.[id] ? 'taking a moment' : routineDefs[id]?.find((r) => r.haunt === 'home')?.doing ?? 'at work' }];
+  const schedule = day.away ? {} : { ...plan.schedule };
+  for (const id of here) if (id !== keeper) schedule[id] = [{ at: 0, haunt: day.places?.[id] ?? 'home', doing: day.places?.[id] ? 'taking a moment' : routineDefs[id]?.find((r) => r.haunt === 'home')?.doing ?? 'at work' }];
+  const at = day.start !== undefined ? c.stands?.[day.start] : undefined, district = at ? districtAt(at.pos[0], at.pos[2]) : day.start;
   return {
-    ...plan, drafts: false, schedule, story: { clock: shape.clock },
+    ...plan, drafts: false, schedule, story: { clock: shape.clock, ...(day.away ? { place: day.away.name } : {}) },
     ...(shape.mail ? {} : { parcels: plan.parcels.filter((p) => p.task), stream: [], mailTarget: 0 }),
-    ...(day.start ? { start: { district: day.start, pos: districtStart(day.start, baseLevel.busStops) } } : {}),
+    ...(day.away ? { open: [day.away.district] } : {}),
+    ...(district ? { start: { district, pos: at ? [at.pos[0], at.pos[1] + 1, at.pos[2]] : districtStart(district, baseLevel.busStops) } } : {}),
   };
 }
 export const storyDayLength = (c: StoryContent, s: StoryState): number => (SHAPES[dayOf(c, s).shape].clock ? STORY_DAY.clock : STORY_DAY.calm);

@@ -158,6 +158,7 @@ async function boot() {
   }
   await initPhysics();
   let story: StoryMode | null = null;
+  let storyText: StoryContent | null = null;
 
   let save: PlayerSave = loadSave();
   const playerName = (params.get('name') || save.name || 'Courier').slice(0, 20);
@@ -192,6 +193,8 @@ async function boot() {
     guest = new GuestSession(transport, { name: playerName, now: () => performance.now(), profile: profileOf(save) });
     session = guest;
   } else {
+    // A story's own people are in the town from the start, so they have to be known before it is built.
+    if (storyMode) { storyText = (await storyFile!()).default as StoryContent; (await import('./sim/story')).openBook(storyText); }
     const world = await createWorld(seedFor(dayNumber), 1, { dayLength: roundMode ? roundLength : dayLength, parcels: fixed ? parcelIds : ['cake'] });
     host = new HostSession(world, { name: playerName, profile: profileOf(save) });
     session = host;
@@ -826,9 +829,8 @@ async function boot() {
   }
 
   let last = performance.now();
-  if (storyMode && host) {
-    const [{ openStory }, text] = await Promise.all([import('./ui/story'), storyFile!()]);
-    const content = text.default as StoryContent;
+  if (storyText && host) {
+    const { openStory } = await import('./ui/story'), content: StoryContent = storyText;
     story = openStory({
       content, host, hud, saved: save.story[content.id],
       keep: (s) => persist({ ...save, story: { ...save.story, [content.id]: s } }),

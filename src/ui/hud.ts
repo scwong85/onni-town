@@ -530,7 +530,7 @@ export class Hud {
     document.body.classList.toggle('hud-quiet', moving);
     // M32: a day that starts away from the Harbour says where, and what the air is like there.
     const st = state.plan?.start;
-    if (playing && st && st.district !== 'harbour' && state.plan && this.dawnFor !== state.plan.seed && state.tick > 20) {
+    if (playing && st && st.district !== 'harbour' && state.plan && !state.plan.story && this.dawnFor !== state.plan.seed && state.tick > 20) {
       this.dawnFor = state.plan.seed;
       this.toast(`🌅 Dawn ${DAWN_AT[st.district] ?? 'in ' + (DISTRICT_NAMES[st.district] ?? st.district)}. <span class="muted">${DAWN_RULE[st.district] ?? ''}</span>`, 4200);
     }

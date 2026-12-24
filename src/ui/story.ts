@@ -5,7 +5,7 @@ import { getNpcDef, getPetDef } from '../sim/content';
 import { Button } from '../sim/input';
 import { courierTheme } from '../sim/round';
 import {
-  askedLetter, bodyOf, canForget, castOf, dayOf, fitSlot, forgetSkill, learnSkill, letterById, letterChoices, letterDue, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
+  askedLetter, bodyOf, canForget, castOf, dayOf, endingText, fitSlot, goalNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
   SHAPES, skillBlock, skillBranches, skillKit, skillTree, storyDayLength,
   type LetterChoice, type StoryContent, type StoryState,
 } from '../sim/story';
@@ -69,7 +69,7 @@ export function openStory(o: StoryOptions): StoryMode {
   let play: StoryPlay | null = null;
   let card: HTMLElement | null = null;
   let page: HTMLElement | null = null;
-  let told: { facts: number; letters: number; canEnd: boolean; animal?: string } = { facts: 0, letters: 0, canEnd: false };
+  let told: { facts: number; letters: number; taught: number; canEnd: boolean; animal?: string } = { facts: 0, letters: 0, taught: 0, canEnd: false };
 
   const name = (id: string) => (id ? getNpcDef(id).name : '');
   const words = (s: string) => esc(s.replace(/\{name\}/g, host.world.state.players[0]!.name));
@@ -129,7 +129,7 @@ export function openStory(o: StoryOptions): StoryMode {
     const next = playStory(c, state);
     await o.begin(planStoryDay(c, state), storyDayLength(c, state));
     host.world.story = play = next;
-    told = { facts: Object.keys(state.facts).length, letters: Object.keys(state.letters).length, canEnd: false, animal: state.animal };
+    told = { facts: Object.keys(state.facts).length, letters: Object.keys(state.letters).length, taught: state.taught.length, canEnd: false, animal: state.animal };
     document.body.classList.toggle('story-calm', !SHAPES[dayOf(c, state).shape].clock);
     if (card) leave(card);
     card = null;
@@ -151,10 +151,11 @@ export function openStory(o: StoryOptions): StoryMode {
   };
   const ending = () => {
     const e = c.endings.find((x) => x.id === state.ended)!;
-    const root = show('story-ending', `<p class="muted st-kind">${esc(c.title)}</p><h2>${esc(e.title)}</h2>${e.text.map((x) => `<p class="st-goal">${words(x)}</p>`).join('')}
+    const root = show('story-ending', `<p class="muted st-kind">${esc(c.title)}</p><h2>${esc(e.title)}</h2>${endingText(e, state).map((x) => `<p class="st-goal">${words(x)}</p>`).join('')}
+      ${e.more ? '<p class="muted">Your story is kept. It goes on from here when the next part is ready.</p>' : ''}
       <div class="sticky-foot st-foot"><button class="btn secondary" id="st-replay">Play it again</button><button class="btn" id="st-title" data-back data-pad-start>Back to title</button></div>`);
     root.dataset.ending = e.id;
-    on(root, '#st-replay', again);
+    on(root, '#st-replay', (b) => { if (!e.more || b.dataset.sure) again(); else { b.dataset.sure = '1'; b.textContent = 'Sure? This one is forgotten.'; } });
     on(root, '#st-title', o.toTitle);
   };
 
@@ -172,8 +173,8 @@ export function openStory(o: StoryOptions): StoryMode {
       const l = letterById(c, asked)!, first = (id: string) => esc(name(id));
       const opened = run.state.letters[asked]!.opened;
       const all = letterChoices(run.state, asked);
-      const replies = all.map((x, i) => (i < 3 ? replyHtml(i, keys[i]!, CHOICE[x](first(l.to), first(l.from))) : replyHtml(3, device === 'touch' ? '' : glyph(device, 'drop'), CHOICE[x]('', '')))).join('');
-      return { next: false, html: `<div class="st-letter"><div class="name">✉️ ${esc(l.name)} <span class="muted">from ${first(l.from)} to ${first(l.to)}</span></div>
+      const replies = all.map((x, i) => (i < 3 ? replyHtml(i, keys[i]!, words(l.say?.[x] ?? CHOICE[x](first(l.to), first(l.from)))) : replyHtml(3, device === 'touch' ? '' : glyph(device, 'drop'), words(l.say?.[x] ?? CHOICE[x]('', ''))))).join('');
+      return { next: false, html: `<div class="st-letter"><div class="name">✉️ ${esc(l.name)} <span class="muted">${l.cover ? words(l.cover) : `from ${first(l.from)} to ${first(l.to)}`}</span></div>
         <div class="text">${opened ? 'The seal is broken. What now?' : 'It is sealed. What will you do with it?'}</div><div class="replies st-two">${replies}</div></div>` };
     }
     const line = t.line ?? { who: '', text: '' };
@@ -186,15 +187,15 @@ export function openStory(o: StoryOptions): StoryMode {
   // ---- The story page ----
 
   const pageHtml = (): string => {
-    const run = play!.run, s = run.state, day = dayOf(c, s), end = play!.canCallIt(host.world);
+    const run = play!.run, s = run.state, day = dayOf(c, s), end = play!.canCallIt(host.world), goal = goalNow(c, s);
     const facts = Object.entries(s.facts).filter(([id]) => c.facts[id]).reverse().map(([id, f]) => `<li>${words(c.facts[id]!)}${f.from ? ` <span class="muted">${esc(name(f.from))}, day ${f.n}</span>` : ''}</li>`).join('');
     const met = castOf(c).filter((id) => s.trust[id] !== undefined || c.scenes.some((x) => x.npc === id && x.id in s.seen));
     const people = met.map((id) => `<li><b>${esc(name(id))}</b> ${TRUST[String(s.trust[id] ?? 0)]}.</li>`).join('') + Object.entries(c.sides).filter(([id]) => s.sides[id] !== undefined).map(([id, x]) => `<li><b>${esc(x)}</b>: ${SIDE[String(s.sides[id])]}.</li>`).join('');
     const clocks = Object.entries(c.clocks).filter(([id]) => s.clocks[id]).map(([id, x]) => `<li><b>${esc(x.name)}</b> ${'●'.repeat(s.clocks[id]!)}${'○'.repeat(x.size - s.clocks[id]!)}</li>`).join('');
-    const letters = Object.entries(s.letters).filter(([, l]) => l.at === 'bag').map(([id, l]) => { const d = letterById(c, id)!; return `<li>✉️ <b>${esc(d.name)}</b> for ${esc(name(d.to))} <span class="muted">${l.opened ? 'opened' : 'sealed'}${l.held ? ', put off once' : ''}</span></li>`; }).join('');
+    const letters = Object.entries(s.letters).filter(([, l]) => l.at === 'bag').map(([id, l]) => { const d = letterById(c, id)!; return `<li>✉️ <b>${esc(d.name)}</b>${letterReady(d, s) ? ` for ${esc(name(d.to))}` : ''} <span class="muted">${l.opened ? 'opened' : 'sealed'}${l.held ? ', put off once' : ''}</span></li>`; }).join('');
     const mine = tree.filter((x) => s.skills.includes(x.id)).map((x) => `<li><b>${esc(x.name)}</b> <span class="muted">${esc(x.blurb)}</span></li>`).join('');
     const left = pointsLeft(tree, s), part = (title: string, list: string, none = '') => (list || none ? `<section><h3>${title}</h3>${list ? `<ul class="st-facts">${list}</ul>` : `<p class="muted">${none}</p>`}</section>` : '');
-    return `<div class="card wide st-card st-page"><p class="muted st-kind">${esc(c.title)} · day ${s.n}</p><h2>${esc(day.title)}</h2>${day.goal ? `<p class="st-goal">${words(day.goal)}</p>` : ''}
+    return `<div class="card wide st-card st-page"><p class="muted st-kind">${esc(c.title)} · day ${s.n}</p><h2>${esc(day.title)}</h2>${goal ? `<p class="st-goal">${words(goal)}</p>` : ''}
       <div class="st-cols">${part('What I know', facts, 'Nothing yet. Talk to people: look for <b class="qmark">!</b>')}${part('People', people + clocks)}${part('With you', s.animal ? `<li>🐾 <b>${esc(getPetDef(s.animal as PetKind).name)}</b></li>` : '')}${part('In my bag', letters)}${part('Skills', mine, left ? `${left} point${left === 1 ? '' : 's'} to spend tomorrow morning.` : '')}</div>
       <div class="sticky-foot st-foot"><button class="btn secondary" id="st-quit">Back to title</button><button class="btn${end ? ' secondary' : ''}" id="st-close" data-back${end ? '' : ' data-pad-start'}>Close</button>${end ? '<button class="btn" id="st-end" data-pad-start>Call it a day</button>' : ''}</div></div>`;
   };
@@ -228,6 +229,12 @@ export function openStory(o: StoryOptions): StoryMode {
   done.style.display = 'none';
   document.body.appendChild(done);
   done.addEventListener('click', togglePage);
+  // What to do now, always in view between conversations.
+  const goalChip = document.createElement('div');
+  goalChip.id = 'story-goal';
+  goalChip.className = 'ui';
+  goalChip.style.display = 'none';
+  document.body.appendChild(goalChip);
   window.addEventListener('keydown', (e) => {
     if (!keyIs(e.code, 'quests') || (e.target as HTMLElement)?.tagName === 'INPUT') return;
     e.preventDefault();
@@ -265,16 +272,20 @@ export function openStory(o: StoryOptions): StoryMode {
         const text = `Day ${play!.run.state.n} can end here. ${device === 'touch' ? 'Tap' : `Press ${first('quests', device)}`} to go on`;
         if (done.dataset.text !== text) { done.dataset.text = text; done.innerHTML = text; }
       }
+      const goal = on_ && !page && !play!.run.talk && !over && !play!.run.dayOver ? goalNow(c, play!.run.state) : undefined;
+      if ((goalChip.style.display !== 'none') !== Boolean(goal)) goalChip.style.display = goal ? '' : 'none';
+      if (goal && goalChip.dataset.text !== goal) { goalChip.dataset.text = goal; goalChip.innerHTML = words(goal); }
       if (!on_ || !play || play.run.talk) return;
       // Between conversations: what went into the notes and the bag, and when there is nothing left to do.
       const s = play.run.state, facts = Object.keys(s.facts), letters = Object.keys(s.letters);
       const news = facts.slice(told.facts).filter((id) => c.facts[id]).map((id) => `📖 ${words(c.facts[id]!)}`);
       news.push(...letters.slice(told.letters).map((id) => `✉️ <b>${esc(letterById(c, id)!.name)}</b> is in your bag.`));
+      for (const id of s.taught.slice(told.taught)) if (s.skills.includes(id)) { const d = tree.find((x) => x.id === id)!; news.push(`🎓 You know the <b>${esc(d.name)}</b> now${id === 'hook' ? `: press <b>${first('hook', device)}</b>` : ''}. <span class="muted">${esc(d.blurb)}</span>`); }
       if (s.animal !== told.animal) news.push(s.animal ? `🐾 <b>${esc(getPetDef(s.animal as PetKind).name)}</b> comes along with you.` : `🐾 <b>${esc(getPetDef(told.animal as PetKind).name)}</b> goes its own way.`);
       for (const n of news) hud.toast(n, 3600);
       const canEnd = !play.run.dayOver && play.canCallIt(host.world);
       if (canEnd !== told.canEnd) button.classList.toggle('ready', canEnd);
-      told = { facts: facts.length, letters: letters.length, canEnd, animal: s.animal };
+      told = { facts: facts.length, letters: letters.length, taught: s.taught.length, canEnd, animal: s.animal };
     },
     ended() {
       if (!play) return;

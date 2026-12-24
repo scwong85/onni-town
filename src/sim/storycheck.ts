@@ -1,6 +1,6 @@
 import { mulberry32 } from './rng';
 import {
-  advance, animalsOf, askedLetter, askLetter, bodyOf, canCallIt, castOf, choose, closing, dayOf, holds, learnSkill, letterById, letterChoices, letterDue, newRun, newStory,
+  advance, animalsOf, askedLetter, askLetter, bodyOf, canCallIt, hereOn, choose, closing, dayOf, holds, learnSkill, letterById, letterChoices, letterDue, newRun, newStory,
   nextMorning, openScene, sceneAt, sceneWith, SHAPES, skillBlock, skillTree,
   type Body, type Cond, type Effect, type LetterChoice, type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
@@ -24,8 +24,9 @@ function conditions(c: StoryContent): { src: string; c: Cond }[] {
   const add = (src: string, x: Cond | undefined) => { for (const a of atoms(x)) out.push({ src, c: a }); };
   for (const p of places(c)) for (const n of p.body) { n.steps.forEach((s) => add(p.src, s.if)); n.ask?.forEach((r) => add(p.src, r.if)); }
   for (const x of c.scenes) add(x.src, x.if);
-  for (const x of c.days) { add(x.src, x.if); add(x.src, x.until); }
-  for (const x of c.endings) add(x.src, x.if);
+  for (const x of c.days) { add(x.src, x.if); add(x.src, x.until); x.goals?.forEach((g) => add(x.src, g.if)); }
+  for (const x of c.letters) add(x.src, x.ready);
+  for (const x of c.endings) { add(x.src, x.if); for (const t of x.text) if (typeof t !== 'string') add(x.src, t.if); }
   return out;
 }
 const effects = (c: StoryContent): Effect[] => places(c).flatMap((p) => p.body.flatMap((n) => n.steps.flatMap((s) => ('do' in s ? [s.do] : []))));
@@ -132,7 +133,7 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
   const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rng() * xs.length)]!;
   /** One of these, mostly one not met before. */
   const fresh = <T>(xs: readonly T[], met: (x: T) => boolean): T => { const news = xs.filter((x) => !met(x)); return pick(news.length && rng() < 0.7 ? news : xs); };
-  const tree = skillTree(c.courier), people = castOf(c);
+  const tree = skillTree(c.courier);
   const problems: string[] = [], days: string[] = [];
   let s = newStory(c, seed);
 
@@ -165,7 +166,7 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
 
   while (s.ended === undefined) {
     if (days.length > c.days.length) throw new Error(`${c.id}: the days go round in circles (seed ${seed})`);
-    const day = dayOf(c, s), shape = SHAPES[day.shape];
+    const day = dayOf(c, s), shape = SHAPES[day.shape], people = hereOn(c, day);
     days.push(day.id);
     seen.days.add(day.id);
     const open = tree.filter((x) => skillBlock(tree, s, x.id) === null);

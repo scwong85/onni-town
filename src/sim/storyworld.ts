@@ -3,11 +3,11 @@ import { dayFraction, hasEnded } from './day';
 import { CAPSULE_CENTER_Y } from './physics';
 import type { PlayerState } from './players';
 import {
-  advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, newRun, nextMorning, openScene, SHAPES, sceneAt, sceneWith,
+  advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterReady, newRun, NOBODY, skillKit, skillTree, nextMorning, openScene, SHAPES, sceneAt, sceneWith,
   type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
 import type { StoryHook } from './storyhook';
-import { giveLetter, syncPets, type World } from './world';
+import { giveLetter, refreshPerks, syncPets, type World } from './world';
 
 /** How close (m) the courier walks to a spot for its scene to begin. */
 export const SPOT_REACH = 1.8;
@@ -25,6 +25,7 @@ export interface StoryPlay extends StoryHook {
 /** Story mode for one day: put it on the world (`world.story`) before the first tick. */
 export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const run = newRun(state);
+  let known = run.state.skills.length;
   const clocked = SHAPES[dayOf(content, state).shape].clock;
   const env = (w: World): StoryEnv => ({
     weather: w.state.plan.weather, fraction: clocked ? dayFraction(w.state.tick, w.state.day.dayLength) : 0,
@@ -34,9 +35,22 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     for (const [id, l] of Object.entries(run.state.letters)) {
       const uid = w.state.plan.parcels.findIndex((q) => q.letter?.id === id);
       const parcel = uid < 0 ? undefined : w.state.parcels[uid];
-      if (l.at === 'bag' && !parcel) giveLetter(w, p, letterById(content, id)!);
+      const letter = letterById(content, id)!, ready = letterReady(letter, run.state);
+      if (l.at === 'bag' && !parcel) giveLetter(w, p, { id, name: letter.name, ...(ready ? { to: letter.to } : { to: NOBODY, hint: letter.cover ?? letter.name }) });
+      else if (l.at === 'bag' && ready && parcel!.recipientId === NOBODY) {
+        parcel!.recipientId = letter.to;
+        w.state.plan.parcels[uid] = { ...w.state.plan.parcels[uid]!, recipientId: letter.to, letter: { id, name: letter.name } };
+      }
       else if (l.at !== 'bag' && parcel && !parcel.delivered) { parcel.delivered = true; parcel.bag = false; parcel.petOf = -1; }
     }
+    // Learned in the middle of the day: the courier can do it from this moment.
+    if (run.state.skills.length !== known) {
+      known = run.state.skills.length;
+      const kit = skillKit(skillTree(content.courier), run.state);
+      p.stamps = kit.stamps; p.skills = kit.skills;
+      refreshPerks(w.state, p);
+    }
+    if (run.late && w.state.plan.story && !w.state.plan.story.late) w.state.plan.story = { ...w.state.plan.story, late: true };
     const t = run.talk;
     const who = t?.line?.who;
     if (t) p.scene = { npcId: (who !== 'you' && who) || p.scene?.npcId || '', stars: 0, line: 0, lineCount: 1, story: true };

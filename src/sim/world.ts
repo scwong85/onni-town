@@ -568,9 +568,9 @@ function addParcel(world: World, planned: PlannedParcel): number {
 }
 
 /** Story mode: a letter goes in the courier's bag, where it takes a place until they decide about it. */
-export function giveLetter(world: World, p: PlayerState, letter: { id: string; name: string; from: string; to: string }): void {
+export function giveLetter(world: World, p: PlayerState, letter: { id: string; name: string; to: string; hint?: string }): void {
   const s = world.state;
-  const planned: PlannedParcel = { defId: 'odd_letter', recipientId: letter.to, spawn: [p.pos.x, p.pos.y, p.pos.z], letter: { id: letter.id, name: letter.name } };
+  const planned: PlannedParcel = { defId: 'odd_letter', recipientId: letter.to, spawn: [p.pos.x, p.pos.y, p.pos.z], letter: { id: letter.id, name: letter.name, ...(letter.hint ? { hint: letter.hint } : {}) } };
   const uid = s.plan.parcels.length;
   s.plan.parcels.push(planned);
   s.parcels.push({ ...parcelsFromPlan({ parcels: [planned] })[0]!, uid, since: s.tick, takenAt: s.tick, bag: true, petOf: p.id });
@@ -2340,7 +2340,7 @@ export const stopFront = (stop: readonly number[], out: number): Vec3 => {
 
 /** Post bus stops running today (M15): both ends of the line once Fog Point is open. */
 export const openStops = (plan: DayPlan | null | undefined, level: Level = baseLevel): { id: string; to: string; x: number; y: number; z: number }[] => {
-  if (!plan?.drafts && !plan?.story) return [];
+  if ((!plan?.drafts && !plan?.story) || plan.story?.place) return []; // a story day somewhere else has no way out
   const open = plan.open ?? [];
   const out: { id: string; to: string; x: number; y: number; z: number }[] = [];
   // R2: a line (town and Fog Point by bus, the Island and the Skerries by ferry) runs once the region at one end is open.

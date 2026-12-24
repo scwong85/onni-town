@@ -222,7 +222,7 @@ export class MapPanel {
     // The map follows you: in Fog Point (or on the coast road) it shows the village.
     const me = state.players.find((p) => p.id === localId);
     const here: ViewId = me && me.pos.x > VIEWS.town[2] + 2 ? 'fell' : me && me.pos.z < VIEWS.town[1] + 4 ? 'fogpoint' : me && me.pos.z > VIEWS.skerries[1] + 4 ? 'skerries' : 'town';
-    const avail = VIEW_IDS.filter((v) => v === 'town' || (state.plan?.open ?? []).includes(v));
+    const avail = state.plan?.story?.place ? [here] : VIEW_IDS.filter((v) => v === 'town' || (state.plan?.open ?? []).includes(v));
     const want: ViewId = this.pick && avail.includes(this.pick) ? this.pick : here;
     this.drawTabs(avail, want);
     if (want !== view) { view = want; this.baseKey = ''; this.resize(); }

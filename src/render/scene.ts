@@ -680,7 +680,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const mp = positions[me] ?? state.players[me]?.pos;
       if (mp) focus.set(mp.x, mp.y, mp.z);
       const restored = state.plan?.restored ?? [];
-      const glow = sky.update(forcedTod ?? dayFraction(state.tick, state.day.dayLength), focus, follow.camera, dt);
+      const glow = sky.update(forcedTod ?? (state.plan?.story?.late ? STORY_EVENING : dayFraction(state.tick, state.day.dayLength)), focus, follow.camera, dt);
       kit.setGlow(glow);
       kit.occ.uCam.value.copy(follow.camera.position);
       kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
@@ -791,7 +791,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       }
       for (const n of npcs) {
         const def = getNpcDef(n.def.id);
-        n.character.group.visible = isAvailable(def, restored);
+        n.character.group.visible = isAvailable(def, restored) && (!state.plan?.story?.place || Boolean(schedule?.[n.def.id]));
         if (!n.character.group.visible) continue;
         const pose = n.pose!;
         const at = { x: pose.x, y: pose.y, z: pose.z };
@@ -1162,6 +1162,8 @@ const parts = (kit: Kit, g: THREE.Group): PartFn => (geo, hex, x, y, z) => {
   return m;
 };
 
+/** Story mode: how far the sun is once a scene has turned the day to evening. */
+const STORY_EVENING = 0.93;
 const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿', mark: '🪨' };
 
 /** A quest's spot to visit: a red letterbox on a post, or a flower, shell, feather or sprig to pick up. */

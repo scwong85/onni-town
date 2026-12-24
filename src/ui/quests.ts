@@ -59,7 +59,7 @@ export function questView(state: ViewState, localId: number, mine: { done: reado
 
 /** A riddle parcel's note while nobody has told its courier who it is for (null otherwise). */
 export const riddleFor = (state: ViewState, uid: number): string | null =>
-  parcelRiddle(state.plan?.parcels[uid]?.quest, state.quests) ?? (blindHidden(uid) ? 'someone you have not placed yet' : null);
+  parcelRiddle(state.plan?.parcels[uid]?.quest, state.quests) ?? state.plan?.parcels[uid]?.letter?.hint ?? (blindHidden(uid) ? 'someone you have not placed yet' : null);
 
 /** One line on where a quest is at. */
 export function stepLine(q: QuestProgress): string {

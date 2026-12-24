@@ -91,7 +91,7 @@ export interface PlannedParcel {
   /** A message in a bottle: which story its note tells (surprises.json). */
   story?: number;
   /** A letter of story mode: it stays in the bag until its courier decides what to do with it. */
-  letter?: { id: string; name: string };
+  letter?: { id: string; name: string; /** Nobody knows who it is for yet: what is on the envelope. */ hint?: string };
 }
 
 /** Tip multiple per parcel tier (M17). */
@@ -193,7 +193,7 @@ export interface DayPlan {
   /** Stamp drafts happen (off for the fixed test days). */
   drafts: boolean;
   /** A day of story mode; without a clock, only the courier (or the story) ends it. */
-  story?: { clock: boolean };
+  story?: { clock: boolean; /** The day is somewhere else, under this name. */ place?: string; /** The light has turned to evening. */ late?: boolean };
   /** F2: today is a Festival (free play). */
   festival?: { id: string; name: string };
   /** Pets that came along today, one per courier at most (M13). */
