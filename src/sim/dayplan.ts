@@ -170,6 +170,9 @@ export interface RoundDay {
 export const FAR_DUE_SECONDS = 120;
 
 /** Everything about a day that the seed decides. Plain data: the host sends it to guests as is. */
+/** Something put in the way for a day of a story: `pos` is the middle of its top. */
+export interface StoryBlock { kind: 'crate' | 'raft' | 'skiff'; pos: [number, number, number]; size: [number, number, number] }
+
 export interface DayPlan {
   /** M32: the district the day dawns in and where couriers stand (a respawn, a join and the first frame use it); absent: the Harbour spawn. */
   start?: { district: string; pos: [number, number, number] };
@@ -194,7 +197,8 @@ export interface DayPlan {
   /** Stamp drafts happen (off for the fixed test days). */
   drafts: boolean;
   /** A day of story mode; without a clock, only the courier (or the story) ends it. */
-  story?: { clock: boolean; /** The day is somewhere else, under this name. */ place?: string; /** The light has turned to evening. */ late?: boolean; /** A cut scene, and the things it left standing. */ stage?: Stage; /** The faces of the talk going on. */ cast?: Cast };
+  story?: { clock: boolean; /** The day is somewhere else, under this name. */ place?: string; /** The light has turned to evening. */ late?: boolean; /** A cut scene, and the things it left standing. */ stage?: Stage; /** The faces of the talk going on. */ cast?: Cast;
+    /** Things to run and jump over, only today. */ blocks?: StoryBlock[]; /** Days until the story's question has to be answered, and whether it has been asked. */ left?: number; asked?: boolean };
   /** F2: today is a Festival (free play). */
   festival?: { id: string; name: string };
   /** Pets that came along today, one per courier at most (M13). */
@@ -637,7 +641,7 @@ export function fixedPlan(seed: number, ids: readonly string[], rng: () => numbe
   };
 }
 
-type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule' | 'round' | 'trophies'>>;
+type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule' | 'round' | 'trophies' | 'story'>>;
 
 /**
  * Extra colliders for the day: ice on the canal, festival stalls, bridge barriers, the walls of closed
@@ -660,6 +664,7 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   for (const id of plan.shortcuts ?? []) for (const b of level.shortcuts[id]?.boxes ?? []) out.push(b);
   for (const id of plan.restored ?? []) for (const b of level.projectBoxes[id] ?? []) out.push(b);
   out.push(...trophyBoxes(plan.trophies ?? []));
+  for (const b of plan.story?.blocks ?? []) out.push({ pos: [b.pos[0], b.pos[1] - b.size[1] / 2, b.pos[2]], size: b.size, color: '#000000', hidden: true });
   if (plan.weather === 'snow') out.push({ pos: [0, -0.55, -29], size: [100, 0.5, 14], color: '#e8f4fb', mat: 'ice' });
   // R2: "the winter the ice was good": on a snow day the sea freezes between the Skerries and across the strait, so they can be walked to.
   if (plan.weather === 'snow') for (const z of regionIce(plan.open ?? [])) out.push({ pos: z.pos, size: z.size, color: '#e8f4fb', mat: 'ice' });

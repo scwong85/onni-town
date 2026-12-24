@@ -183,3 +183,13 @@ The owner: "story is alright, I still don't know why it does not catch my attent
 - **Day 2:** he is at the post office first. `owned`: Grandpa has telephoned ahead, three parcels. `hid`: Halla reads the name aloud, five parcels, trust -1.
 - **Still to do if it works:** days 3 to 5 must let the player really ring him (412 sacks on Wednesday; the lantern on Thursday; noon on Friday). For now, whoever has the card gives it to a goat.
 - Gone: `faced`, `found_out`, Halme's letter.
+
+## 15. Day 1, second rebuild (2026-12-24)
+The owner, after playing section 14: better; faces fit; but "did not notice any big question", and no difference in the chase. The last game that hooked them: Expedition 33 (a number everybody can see, somebody lost early, a mission in one sentence, notes from those who tried before). Still cosy: nobody dies. **Where this differs from section 14, this holds.**
+
+- **The question** (`question by hill`, flag `asked`): "Why did Onni's post stop?" Lindqvist puts up his board; Ronja chalks the question on it with the chalk he forgot (`the_question`).
+- **The board:** 4, 3, 2, 1, NOON. A second one stands outside the post office; nobody ever sees who changes it (open: use it).
+- **The loss:** Timo (number three). He shows the way over the rafts, finds the first note, has never had a letter. That evening his family is on the boat: the company pays for the moving if you go before Friday. It cannot be prevented, whatever was saved. `write_timo`: the letter comes to Grandpa, who puts it in the drawer. Grandpa still knocks: "Nothing today, sir." **Later:** a letter for Timo has to arrive somewhere, some day. He is the reason the far routes matter.
+- **M.** asked the same question nine or ten years ago: **Maja**, who wrote for a sack of flour at seven and a half and sells fish at Fog Point. Grandpa: "Smelled of fish." Two notes on day 1: ask what *day*, not why (`m_first`, Timo's jam jar); the day is in a postman's drawer, the ninth of December (`m_day`, last letterbox); start with Hilda, watch her hands (`m_hilda`). Whoever reads the brown letter on day 2 can put the two together. Hilda's sacks ended on 28 November; the ninth is the day of the refusal and of the last stamp, so the notes say "the day to ask about", not "the day it stopped". **Days 2 to 5 should each hold one more of M.'s notes.**
+- **The run:** three crates on the breakwater, raft, skiff, raft, skiff, glide. 38 s; a clean run takes about 21.
+- **To do when the owner likes it:** days 2 to 5 round the same question, with the bargain really on offer (see 14).

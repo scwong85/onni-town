@@ -4,7 +4,7 @@ import { TICK_RATE } from './constants';
 import { CAPSULE_CENTER_Y } from './physics';
 import type { PlayerState } from './players';
 import {
-  advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, learnSkill, mailOver, openScene, taskOver, SHAPES, sceneAt, sceneWith,
+  advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, learnSkill, mailOver, openScene, taskOver, SHAPES, sceneAt, sceneOpen, sceneWith, questionNow,
   type Line, type StoryContent, type StoryEnv, type StoryRun, type StoryState, type Talking,
 } from './story';
 import type { Box } from './level';
@@ -27,9 +27,16 @@ export interface StoryPlay extends StoryHook {
   canCallIt(world: World): boolean;
   /** Learn the next rank of a skill, in the middle of the day. */
   learn(world: World, id: string): void;
+  /** The last leap of a run: the picture slows down for it. */
+  leaping(world: World): boolean;
   /** Once the day is over: the next morning, or the ending. */
   morning(): StoryState;
 }
+
+/** Ticks on their feet to go back after a fall: far enough from the edge to stop. */
+const ASHORE = 24;
+/** Metres from a spot in the air at which the last leap begins. */
+const LEAP = 9;
 
 /** Story mode for one day: put it on the world (`world.story`) before the first tick. */
 /** People in a film walk round houses, benches, the van and each other. Where there is no way at all, they go as written. */
@@ -58,6 +65,8 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   let known = JSON.stringify(run.state.skills), mailed = 0;
   /** The line up now, and since when: a film reads on by itself. */
   let beat = '', beatAt = 0, clock = 0;
+  /** Where they stood while a countdown runs, the newest last: a fall into the water costs a second or two, not the race. */
+  let stood: Vec3[] = [];
   const tree = skillTree(content.courier);
   const clocked = SHAPES[dayOf(content, state).shape].clock;
   const env = (w: World): StoryEnv => ({
@@ -135,6 +144,8 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       p.talents = skillKit(tree, run.state).talents;
       refreshPerks(w.state, p);
     }
+    const asked = Boolean(questionNow(content, run.state, env(w)));
+    if (w.state.plan.story && asked !== Boolean(w.state.plan.story.asked)) w.state.plan.story = { ...w.state.plan.story, asked };
     if (run.late && w.state.plan.story && !w.state.plan.story.late) w.state.plan.story = { ...w.state.plan.story, late: true };
     const t = run.talk;
     const who = t?.line?.who;
@@ -164,6 +175,13 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   return {
     content, run, env,
     canCallIt: (w) => canCallIt(content, run, env(w)),
+    ashore: () => stood[0],
+    leaping(w) {
+      const p = w.state.players[0]!;
+      if (!run.timer || run.talk || p.grounded || p.pos.y < 0) return false;
+      const e = env(w), ahead = (q: readonly number[]) => (q[0]! - p.pos.x) * p.vel.x + (q[2]! - p.pos.z) * p.vel.z > 0;
+      return content.scenes.some((x) => x.air && x.spot && Math.hypot(x.spot[0] - p.pos.x, x.spot[2] - p.pos.z) < LEAP && ahead(x.spot) && sceneOpen(content, run, x, e));
+    },
     learn(w, id) { run.state = learnSkill(tree, run.state, id); sync(w, w.state.players[0]!); },
     morning: () => nextMorning(content, run),
     step(w, p, did) {
@@ -189,6 +207,8 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
         return true;
       }
       if (p.scene || p.away || run.dayOver) return was;
+      if (!run.timer) stood = [];
+      else if (p.grounded) stood = [...stood.slice(-ASHORE), { ...p.pos }];
       if (run.timer && --run.timer.left <= 0) {
         const { id } = run.timer;
         delete run.timer;

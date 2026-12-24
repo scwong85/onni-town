@@ -21,14 +21,15 @@ TASK_SHAPES = ["climb", "storm", "handover"]
 TIMES = ["morning", "midday", "afternoon", "evening"]
 WEATHERS = ["clear", "fog", "snow", "gale"]
 LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon"]
-PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole"]
-SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart", "gull", "splash"]
+PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "board"]
+BLOCKS = ["crate", "raft", "skiff"]
+SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart", "gull", "splash", "hammer"]
 ACTS = ["idle", "sweep", "knit", "read", "chat", "eat", "work", "look", "doze"]
 MOODS = ["calm", "warm", "happy", "sad", "crying", "angry", "worried", "shocked", "stern", "sly", "thinking", "shy", "brave", "tired", "doubt", "wince"]
 WALK, RUN, DRIVE = 1.9, 5.5, 11
 LETTER_IS = ["bag", "held", "opened", "delivered", "returned"]
 CHOICES = ["deliver", "return", "open", "hold"]
-RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole"}
+RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "board", "block", "question"}
 MAX_LINE, MAX_REPLY, MAX_REPLIES = 180, 70, 3
 ID = r"[a-z][a-z0-9_]*"
 
@@ -157,6 +158,15 @@ class Story:
         elif m := re.fullmatch(rf"side\s+({ID}):\s*(.+)", t):
             self.name(at, "side", m[1])
             self.out["sides"][m[1]] = m[2]
+        elif m := re.fullmatch(rf"question\s+by\s+({ID})\s+([^:]+?)(?:\s+if\s+([^:]+))?:\s*(.+)", t):
+            if "question" in self.out:
+                raise Mistake(at, "the story already has a question")
+            self.out["question"] = {"text": m[4], "by": m[1], "when": m[2]}
+            def late(m=m):
+                self.need(at, "day", m[1])
+                if m[3]:
+                    self.out["question"]["if"] = self.cond(at, m[3])
+            self.late.append(late)
         elif m := re.fullmatch(rf"clock\s+({ID})\s+(\d+):\s*(.+)", t):
             self.name(at, "clock", m[1])
             self.out["clocks"][m[1]] = {"name": m[3], "size": int(m[2])}
@@ -170,7 +180,7 @@ class Story:
         else:
             word = t.split()[0].rstrip(":")
             hint = {"story": "`story: Title`", "courier": "`courier: ronja`", "animal": "`animal: corgi`", "town": "`town: lighthouse`", "cast": "`cast aino = aino_baker`", "person": "`person aatos: Aatos, the old postman`", "stand": "`stand gate -66 0 -308 180: the gate` (x, y, z, and the way they face in degrees)", "fact": "`fact id: What you know.`",
-                    "flag": "`flag id`", "side": "`side id: Name`", "clock": "`clock id 4: Name`", "day": "`day id quiet: Title`", "letter": "`letter id: Name`", "ending": "`ending id: Title`",
+                    "flag": "`flag id`", "question": "`question by friday noon if fact asked: Why did it stop?`", "side": "`side id: Name`", "clock": "`clock id 4: Name`", "day": "`day id quiet: Title`", "letter": "`letter id: Name`", "ending": "`ending id: Title`",
                     "scene": "`scene id with aino`, `scene id at dawn`, `scene id at dusk`, `scene id at call`, `scene id at spot x y z shell` or `scene id at air x y z beacon`"}.get(word)
             raise Mistake(at, f"write it like this: {hint}" if hint else f"I don't know what `{t[:40]}` is" + (" (should it be indented?)" if re.match(rf"({ID}:|[>*!=@\[]|->)", t) else ""))
         if body and not re.match(r"(day|letter|ending|scene|person)\b", t):
@@ -428,7 +438,7 @@ class Story:
             m = re.fullmatch(r"([a-z]+)(?:\s+(" + ID + r"))?(?::\s*(.*))?", line.text)
             if not m or m[1] not in keys or line.indent != body[0].indent or (m[3] is None and m[1] not in ("big", "more")):
                 return got, body[i:]
-            if m[1] in got and m[1] not in ("place", "say"):
+            if m[1] in got and m[1] not in ("place", "say", "block"):
                 raise Mistake(line.at, f"`{m[1]}` is here twice")
             got.setdefault(m[1], []).append((line.at, m[2], (m[3] or "").strip()))
         return got, []
@@ -464,9 +474,9 @@ class Story:
         elif m := re.fullmatch(rf"day\s+({ID})\s+({ID}):\s*(.+)", t):
             if m[2] not in SHAPES:
                 return
-            got, rest = self.props(body, ["goal", "weather", "start", "task", "if", "until", "place", "elsewhere"])
+            got, rest = self.props(body, ["goal", "weather", "start", "task", "if", "until", "place", "elsewhere", "block"])
             if rest:
-                raise Mistake(rest[0].at, f"a day has no `{rest[0].text[:30]}`: it has goal, weather, start, task, if, until, place and elsewhere")
+                raise Mistake(rest[0].at, f"a day has no `{rest[0].text[:30]}`: it has goal, weather, start, task, if, until, place, block and elsewhere")
             day = {"id": m[1], "shape": m[2], "title": m[3], "src": at}
             if "goal" in got:
                 day["goal"] = got["goal"][0][2]
@@ -490,6 +500,11 @@ class Story:
                     day[key] = self.cond(got[key][0][0], got[key][0][2])
             for pat, alias, haunt in got.get("place", []):
                 day.setdefault("places", {})[self.person(pat, alias or "")] = self.one_of(pat, "place to stand (routines.json)", haunt, self.known["haunts"] + list(self.out.get("stands", {})))
+            for pat, kind, where in got.get("block", []):
+                if not re.fullmatch(r"(-?\d+(\.\d+)?\s+){5}\d+(\.\d+)?", where):
+                    raise Mistake(pat, "write it like this: `block raft: 26 0 -326 4 0.5 4` (the middle of its top: x y z, then how wide, high and deep)")
+                v = [float(x) if "." in x else int(x) for x in where.split()]
+                day.setdefault("blocks", []).append({"kind": self.one_of(pat, "thing to put in the way", kind or "", BLOCKS), "pos": v[:3], "size": v[3:]})
             self.out["days"].append(day)
         elif m := re.fullmatch(rf"letter\s+({ID}):\s*(.+)", t):
             got, rest = self.props(body, ["from", "to", "big", "cover", "ready", "say"])

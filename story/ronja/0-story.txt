@@ -73,14 +73,18 @@ stand van_saari -59.5 0 -310.6 -90: the lane
 stand van_corner -45 0 -304 0: the coast road
 stand van_away -45 0 -240 0: the coast road
 stand van_leave -45 0 -277 0: the coast road
+stand board_road -48.2 0 -291 66: the road
+stand board_onni 7.4 0 -9.6 0: the post office
+stand boat_out 40 -0.35 -314 90: the water
+stand timo_deck 14.6 0.72 -311 90: the boat
 stand point 20.4 0 -326.2 80: the end of the breakwater
 stand boat_moor 13.5 -0.35 -311 100: the pier
 stand boat_turn 23 -0.35 -315 180: the water
 stand boat_point 25.6 -0.35 -326 160: the water
-stand boat_catch 29.6 -0.35 -326 180: the water
-stand you_deck 29.6 0.75 -326.5 90: the boat
-stand box_deck 30.1 1.3 -327.6 0: the boat
-stand boat_far 60 -0.35 -352 120: the water
+stand boat_catch 59 -0.35 -326 180: the water
+stand you_deck 59 0.75 -326.5 90: the boat
+stand box_deck 59.5 1.3 -327.6 0: the boat
+stand boat_far 90 -0.35 -352 120: the water
 stand box_boat 24.6 2 -326 0: the boat
 stand box_you 20.8 1.1 -326.2 0: the end of the breakwater
 
@@ -161,6 +165,9 @@ stand lamp_road -44.6 0.75 -304 0: the road
 stand lamp_meet -44.9 0.75 -287.5 0: the road
 stand lamp_door -32 0.75 -286.1 0: Grandpa's front door
 
+# Always in view, with the days that are left.
+question by hill noon if fact asked, not seen halla_noon: Why did Onni's post stop?
+
 # Known, and kept on the story page.
 fact cup: Every day for twenty years Mrs Saari has put out coffee for Grandpa. He keeps handing it back.
 fact round_closed: The company closes Grandpa's road on Friday. Then there is no post there, for anyone.
@@ -168,6 +175,10 @@ fact signed: You signed for Grandpa's new boots. Your name went through to the s
 fact owned: You told Grandpa it was you.
 fact hid: Grandpa asked who had signed. You didn't tell him.
 fact bargain: Lindqvist from the company will tear up that sheet, if by Friday noon you tell him why Onni's post stopped.
+fact m_first: Somebody who signs "M." asked the same question, years ago. The first note: "Don't ask them why. You'll get a bun. Ask them what DAY."
+fact m_day: M.'s second note led to Grandpa's own drawer. The day to ask about is the ninth of December.
+fact m_hilda: M.'s next clue is in Onni: "Start with the woman who sorted the letters. Say the ninth, and watch her hands."
+fact timo_gone: Timo has moved away. The company paid for it. Nobody knows where to write to.
 fact refusal: Forty years ago Grandpa asked Onni to take over his road. "The answer is no. Please don't ask me why." Signed: R., Postmaster, 9 December.
 fact saved: Mrs Saari got her pills in time. On Saturday there is nobody to bring them.
 fact hospital: Mrs Saari is in hospital for a week. Her pills were sent back, because a computer said the road was closed.
@@ -211,6 +222,7 @@ fact child: A child of seven and a half wrote to ask for one sack of flour. She 
 
 # Remembered, never shown.
 flag write_timo
+flag asked
 flag card
 flag enough
 flag running

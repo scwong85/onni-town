@@ -24,12 +24,18 @@ scene granary_dawn at dawn
   @ do you eat
   @ put box box_bench
   @ wait 0.8
+  @ put board board_onni
+  @ shot 7 1.8 -5.4 look 7.4 1.6 -9.6
   @ black off
+  @ wait 1.8
+  @ sound hammer
+  > Two. Nobody ever saw who changed it.
   @ shot -0.6 1.9 25.6 look -3.4 0.8 29
   > Wednesday. There was a parcel from home: rye bread, socks, and a note. Grandpa writes in capitals, like an address.
   [if chose leaving promise] > "FRIDAY STILL ON DOOR. NUMBER SIX ASKS WHAT HAPPENS FRIDAY. TOLD HIM ASK RONJA."
   [if chose leaving honest] > "PEOPLE ASK WHEN YOU ARE BACK. I SAY NOT KNOWN. WEAR THE SOCKS."
   [if chose leaving ask] > "BACK DOOR STICKS WITHOUT YOU SLAMMING IT. DO NOT COME HOME YET."
+  [if fact write_timo] > "YOUR LETTER FOR TIMO CAME. HAVE PUT IT IN THE DRAWER. STILL KNOCK."
   [if fact saved] > "FOURTEEN TAKES HER PILLS AT EIGHT. SAYS YOU SHOUT. SAYS COME BACK AND DO IT PROPERLY."
   [if fact hospital] > "FOURTEEN STILL IN HOSPITAL. HAS REARRANGED THE WARD."
   [if fact owned] > "BOOTS GOOD. NINE ASKED WHERE I GOT THEM."

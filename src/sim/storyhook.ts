@@ -1,4 +1,5 @@
 import type { PlayerState } from './players';
+import type { Vec3 } from './types';
 import type { World } from './world';
 
 /** What the world asks of story mode. The work is in `storyworld.ts`, which is only fetched when a story is opened. */
@@ -9,4 +10,6 @@ export interface StoryHook {
   meet(world: World, p: PlayerState, npcId: string): boolean;
   /** `run`: the day's own clock counts; `wait`: it stands still; `end`: the day is over now. */
   clock(world: World): 'run' | 'wait' | 'end';
+  /** Fallen into the water: where they climb out, when it is not at the start of the day. */
+  ashore?(): Vec3 | undefined;
 }

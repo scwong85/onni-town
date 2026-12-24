@@ -30,6 +30,11 @@ scene harbour_dawn at dawn
   > Tuesday. Onni. Two hundred front doors, and a clock that's a minute fast. Nobody has fixed it.
   @ go you you_halla
   > I went straight to the post office. I'd practised in the van.
+  @ put board board_onni
+  @ shot 7 1.8 -5.4 look 7.4 1.6 -9.6
+  @ wait 1.8
+  @ sound hammer
+  > His board was there before me. Three.
   @ shot 17.4 1.9 -4.4 look 12.6 1.1 -10.8
   @ wait you
   @ face you halla
@@ -233,6 +238,7 @@ scene hilda_stamp with hilda
   hilda (stern): Thirty years I sorted the post here. On the table, please. No, that end. This end is for dry.
   > You put it down. She doesn't reach for her glasses.
   hilda (thinking): The date is written in by hand. Whose hand? Look at the nine. He leaned on every nine he ever wrote.
+  [if fact m_hilda] > "The ninth," you say, and you watch her hands, as M. told you to. They've stopped.
   hilda (stern): Ragnar. He was postmaster before Halla.
   you (shocked): R! He signed my grandfather's letter with an R!
   ! fact ragnar

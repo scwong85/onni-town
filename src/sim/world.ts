@@ -2368,7 +2368,7 @@ function arrive(world: World, p: PlayerState): void {
 function respawn(world: World, p: PlayerState): void {
   const held = heldParcel(world.state.parcels, p.id);
   if (held) { resetParcel(held, THROW.lostDamage); world.state.events.push({ tick: world.state.tick, type: 'splash', parcelUid: held.uid }); }
-  teleportPlayer(world, p.id, spawnFor(p.id, world.state.plan));
+  teleportPlayer(world, p.id, (p.id === 0 && world.story?.ashore?.()) || spawnFor(p.id, world.state.plan));
 }
 
 /** Before noon. */

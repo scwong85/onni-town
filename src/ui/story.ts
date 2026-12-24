@@ -5,7 +5,7 @@ import { getNpcDef, getPetDef } from '../sim/content';
 import { Button } from '../sim/input';
 import { courierTheme } from '../sim/round';
 import {
-  askedLetter, bodyOf, castOf, dayOf, endingText, fitSlot, goalNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
+  askedLetter, bodyOf, castOf, dayOf, endingText, fitSlot, goalNow, questionNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
   SHAPES, levelOf, rankOf, skillKit, XP, skillTree, storyDayLength,
   type Cond, type LetterChoice, type Line, type StoryContent, type StoryState,
 } from '../sim/story';
@@ -48,6 +48,11 @@ export interface StoryMode {
   togglePage(): void;
   /** Who has something to say, and the spots to visit. */
   view(): QuestView;
+  /** A countdown runs, or has only just stopped: it has its own music. */
+  readonly chasing: boolean;
+  /** The slow moment of a last leap; and how fast time goes now (1: as ever). */
+  readonly slow: boolean;
+  pace(dt: number): number;
   frame(device: Device, project?: (x: number, y: number, z: number) => { x: number; y: number; behind: boolean }): void;
   /** The sun is down. */
   ended(): void;
@@ -102,7 +107,7 @@ export function openStory(o: StoryOptions): StoryMode {
     const root = show('story-dawn', tab === 'skills'
       ? `<div id="st-tree"></div><div class="sticky-foot st-foot">${shape === 'quiet' && Object.keys(state.skills).length ? '<span class="muted">A quiet day: you may take ranks back this morning.</span>' : ''}<button class="btn" id="st-skills-done" data-back>Done</button></div>`
       : `<p class="muted st-kind">${esc(c.title)} · day ${state.n} · ${SHAPES[day.shape].name.toLowerCase()}</p><h2>${esc(day.title)}</h2>
-        ${day.goal ? `<p class="st-goal">${words(day.goal)}</p>` : ''}
+        ${asked(state)}${day.goal ? `<p class="st-goal">${words(day.goal)}</p>` : ''}
         <p class="muted">${SHAPES[day.shape].clock ? 'The sun moves today.' : 'No clock today.'}</p>
         ${tree.length ? levelBar(state.xp) : ''}
         <div class="sticky-foot st-foot"><button class="btn secondary" id="st-title" data-back>Back to title</button>${tree.length ? `<button class="btn secondary${left ? ' st-some' : ''}" id="st-skills">Skills${left ? ` (${left})` : ''}</button>` : ''}<button class="btn" id="st-start" data-pad-start>Start the day</button></div>
@@ -115,6 +120,8 @@ export function openStory(o: StoryOptions): StoryMode {
     const at = root.querySelector<HTMLElement>('#st-tree');
     if (at) skillScreen(at, { courier: c.courier, get: () => state, morning: shape, learn: (id) => { state = learnSkill(tree, state, id); }, forget: (id) => { state = forgetSkill(tree, state, id, shape); } });
   };
+  /** The question, on the cards. */
+  const asked = (s: StoryState) => { const q = questionNow(c, s); return q ? `<p class="st-ask"><span>${words(q.text)}</span><b>${daysTo(q)}</b></p>` : ''; };
   const again = () => { state = newStory(c, Math.floor(Math.random() * 2 ** 31)); o.keep(state); dawn(); };
 
   let starting = false;
@@ -195,7 +202,7 @@ export function openStory(o: StoryOptions): StoryMode {
     const letters = Object.entries(s.letters).filter(([, l]) => l.at === 'bag').map(([id, l]) => { const d = letterById(c, id)!; return `<li>✉️ <b>${esc(d.name)}</b>${letterReady(d, s) ? ` for ${esc(name(d.to))}` : ''} <span class="muted">${l.opened ? 'opened' : l.peeked ? 'read against the light' : 'sealed'}${l.held ? ', put off once' : ''}</span></li>`; }).join('');
     const mine = tree.filter((x) => rankOf(s, x.id)).map((x) => `<li>${x.icon} <b>${esc(x.name)}</b>${x.ranks.length > 1 ? ` <span class="muted">rank ${rankOf(s, x.id)}</span>` : ''}</li>`).join('');
     const left = pointsLeft(tree, s), part = (title: string, list: string, none = '') => (list || none ? `<section><h3>${title}</h3>${list ? `<ul class="st-facts">${list}</ul>` : `<p class="muted">${none}</p>`}</section>` : '');
-    return `<div class="card wide st-card st-page"><p class="muted st-kind">${esc(c.title)} · day ${s.n}</p><h2>${esc(day.title)}</h2>${goal ? `<p class="st-goal">${words(goal)}</p>` : ''}${tree.length ? levelBar(s.xp) : ''}
+    return `<div class="card wide st-card st-page"><p class="muted st-kind">${esc(c.title)} · day ${s.n}</p><h2>${esc(day.title)}</h2>${asked(s)}${goal ? `<p class="st-goal">${words(goal)}</p>` : ''}${tree.length ? levelBar(s.xp) : ''}
       <div class="st-cols">${part('What I know', facts, 'Nothing yet. Talk to people: look for <b class="qmark">!</b>')}${part('People', people + clocks)}${part('With you', s.animal ? `<li>🐾 <b>${esc(getPetDef(s.animal as PetKind).name)}</b></li>` : '')}${part('In my bag', letters)}${part('Skills', mine, 'None yet.')}</div>
       <div class="sticky-foot st-foot"><button class="btn secondary" id="st-quit">Back to title</button>${tree.length ? `<button class="btn secondary${left ? ' st-some' : ''}" id="st-skills">Skills${left ? ` (${left})` : ''}</button>` : ''}<button class="btn${end ? ' secondary' : ''}" id="st-close" data-back${end ? '' : ' data-pad-start'}>Close</button>${end ? '<button class="btn" id="st-end" data-pad-start>Call it a day</button>' : ''}</div></div>`;
   };
@@ -243,9 +250,12 @@ export function openStory(o: StoryOptions): StoryMode {
   // What to do now, always in view between conversations.
   const goalChip = document.createElement('div');
   goalChip.id = 'story-goal';
-  goalChip.className = 'ui';
   goalChip.style.display = 'none';
-  document.body.appendChild(goalChip);
+  const notes = document.createElement('div');
+  notes.id = 'story-notes';
+  notes.className = 'ui';
+  notes.append(goalChip);
+  document.body.appendChild(notes);
   // A cut scene: bars above and below, the words on the lower one, a title, a way past it, and black.
   const film = document.createElement('div');
   film.id = 'story-film';
@@ -261,6 +271,13 @@ export function openStory(o: StoryOptions): StoryMode {
   timer.className = 'ui';
   timer.style.display = 'none';
   document.body.appendChild(timer);
+  // The question of the story, under what to do now: said once in a talk, it was missed (play test).
+  const asking = document.createElement('div');
+  asking.id = 'story-question';
+  goalChip.after(asking);
+  let chased = -1e9, speed = 1;
+  const leaping = () => Boolean(play && !card && play.leaping(host.world));
+  const daysTo = (q: { left: number; when: string }) => (q.left > 1 ? `${q.left} days left` : q.left ? '1 day left' : `Today, by ${esc(q.when)}`);
   const put = (el: HTMLElement, html: string) => { if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } };
   window.addEventListener('keydown', (e) => {
     if (!keyIs(e.code, 'quests') || (e.target as HTMLElement)?.tagName === 'INPUT') return;
@@ -276,6 +293,13 @@ export function openStory(o: StoryOptions): StoryMode {
     round: () => ({ courier: c.courier, ...skillKit(tree, state), snacks: [] }),
     get open() { return Boolean(card || page); },
     togglePage,
+    get chasing() { return Boolean(play) && !card && performance.now() - chased < 3500; },
+    get slow() { return speed < 0.8; },
+    pace(dt) {
+      const to = leaping() && !document.body.classList.contains('reduce-motion') ? 0.4 : 1;
+      speed += (to - speed) * Math.min(1, dt * (to < 1 ? 14 : 9));
+      return speed > 0.985 ? 1 : speed;
+    },
     view() {
       const marks: QuestView['marks'] = new Map(), spots: QuestView['spots'] = [];
       const w = host.world;
@@ -308,6 +332,8 @@ export function openStory(o: StoryOptions): StoryMode {
       skip.style.display = captions ? '' : 'none';
       if (stage?.sound && stage.sound.n !== heard) { heard = stage.sound.n; stageSound(stage.sound.id); }
       const left = run?.timer && !talking ? run.timer : undefined;
+      if (left) chased = performance.now();
+      document.body.classList.toggle('story-leap', speed < 0.8);
       timer.style.display = left ? '' : 'none';
       document.body.classList.toggle('story-run', Boolean(left)); // one thing to look at while it runs
       if (left) {
@@ -336,6 +362,9 @@ export function openStory(o: StoryOptions): StoryMode {
       const goal = on_ && !page && !talking && !play!.run.dayOver ? goalNow(c, play!.run.state, play!.env(host.world)) : undefined;
       if ((goalChip.style.display !== 'none') !== Boolean(goal)) goalChip.style.display = goal ? '' : 'none';
       if (goal && goalChip.dataset.text !== goal) { goalChip.dataset.text = goal; goalChip.innerHTML = words(goal); }
+      const q = goal ? questionNow(c, play!.run.state, play!.env(host.world)) : undefined;
+      asking.style.display = q ? '' : 'none';
+      put(asking, q ? `<span>${words(q.text)}</span><b>${daysTo(q)}</b>` : '');
       if (!on_ || !play || play.run.talk) return;
       // Between conversations: what went into the notes and the bag, and when there is nothing left to do.
       const s = play.run.state, facts = Object.keys(s.facts), letters = Object.keys(s.letters);

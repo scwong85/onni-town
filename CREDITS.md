@@ -45,6 +45,7 @@ Background music (M16), in `src/assets/music/`, re-encoded to Ogg Vorbis (stereo
 | `skerries.ogg` | The Skerries (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-14); used as supplied, about −15.4 LUFS |
 | `chinatown.ogg` | Chinatown (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-14); used as supplied, about −15.8 LUFS |
 | `snow.ogg` | [Snow Theme](https://opengameart.org/content/snow-theme) (slowed loop) | CleytonKauffman | CC0 |
+| `chase.ogg` | [Outrunners](https://opengameart.org/content/outrunners), 72 seconds of it (from 3:01), levelled to −14.5 LUFS, re-encoded | OOG37 | CC0 (OpenGameArt, 2022; page checked 2026-12-24) |
 | `night.ogg` | Night (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
 
 CC0 asks for no credit; it is given anyway, with thanks.

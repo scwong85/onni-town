@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-24 — Story mode: day 1, second rebuild
+
+After the play test: the day did better, but nobody noticed its big question, and the chase did not stand out.
+
+- **The question has a scene of its own**, and then stays on screen under the goal, with the days that are left. It is on the morning card and the story page too.
+- **The deadline stands in the world**: something you walk past, and that changes every morning of days 1 to 5.
+- **The chase is a set piece**: three crates, four things to jump on, and a last glide in slow motion, with its own music (CC0, see `CREDITS.md`). Falling into the water costs a moment, not the race. The other countdowns of the story have the music too.
+- **There is more to find on day 1**, and the end of the day is new. Days 2 to 5 have only the few lines that follow from it.
+- For writers: `question by …`, `block raft: …` and the `board`, in `docs/story-writing.md`. A test plays the chase with no skills.
+- To see it, begin the story again. No save or protocol change.
+
 ## 2026-12-24 — Story mode: faces that go with the story
 
 - **Sixteen moods on every face**: calm, warm, happy, sad, crying, tired, shy, angry, stern, brave, worried, shocked, wincing, sly, doubtful and thinking. Before, a townsperson had one painted face for the whole game, and Ronja's five were never used in the story. Everybody keeps their own eyes, brows and lips; the head goes with the mood too.

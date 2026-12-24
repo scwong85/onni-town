@@ -538,6 +538,7 @@ async function boot() {
   const situationOf = (state: ViewState): Situation => {
     if (!session.started) return 'title';
     if (roundScreen === 'shop') return 'shop';
+    if (story?.chasing) return 'chase';
     if (roundScreen === 'title') return 'title';
     if (state.day.phase === 'ended') return 'night';
     if (shop.isOpen) return 'shop';
@@ -862,7 +863,7 @@ async function boot() {
     renderer.follow.orbit(-input.padLook.x * 2.6 * dt, -input.padLook.y * 1.6 * dt);
 
     let alpha = 1;
-    if (session.started) alpha = loop.advance(Math.min(MAX_CATCH_UP, elapsed));
+    if (session.started) alpha = loop.advance(Math.min(MAX_CATCH_UP, elapsed) * (story?.pace(dt) ?? 1));
     else if (host && input.sample(0, 0).buttons & Button.INTERACT) morning.start();
     session.frame(now, dt * 1000);
 
@@ -992,6 +993,7 @@ async function boot() {
       trackBlind(state, session.localId, Boolean(k?.blindPost), townNow(baseLevel, state.plan, state.tick / TICK_RATE, state.day.dayLength).posOf);
     }
     music.setSwell(hud.chainFull && state.day.phase === 'playing');
+    music.setHush(Boolean(story?.slow));
     music.update(state, dt, situationOf(state));
     roundBar.update(roundMode ? run : null, state.deliveries.filter((d) => d.playerId === session.localId).reduce((a, d) => a + d.warmth, 0), session.started && state.day.phase === 'playing' && roundScreen === null);
 

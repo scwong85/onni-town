@@ -9,6 +9,10 @@
   "owned": "You told Grandpa it was you.",
   "hid": "Grandpa asked who had signed. You didn't tell him.",
   "bargain": "Lindqvist from the company will tear up that sheet, if by Friday noon you tell him why Onni's post stopped.",
+  "m_first": "Somebody who signs \"M.\" asked the same question, years ago. The first note: \"Don't ask them why. You'll get a bun. Ask them what DAY.\"",
+  "m_day": "M.'s second note led to Grandpa's own drawer. The day to ask about is the ninth of December.",
+  "m_hilda": "M.'s next clue is in Onni: \"Start with the woman who sorted the letters. Say the ninth, and watch her hands.\"",
+  "timo_gone": "Timo has moved away. The company paid for it. Nobody knows where to write to.",
   "refusal": "Forty years ago Grandpa asked Onni to take over his road. \"The answer is no. Please don't ask me why.\" Signed: R., Postmaster, 9 December.",
   "saved": "Mrs Saari got her pills in time. On Saturday there is nobody to bring them.",
   "hospital": "Mrs Saari is in hospital for a week. Her pills were sent back, because a computer said the road was closed.",
@@ -50,6 +54,7 @@
   "maja": "Maja, seven and a half, wrote to ask for one sack of flour. She paid with a shell. Nobody answered.",
   "child": "A child of seven and a half wrote to ask for one sack of flour. She paid with a shell. Her name has washed out.",
   "write_timo": "",
+  "asked": "",
   "card": "",
   "enough": "",
   "running": "",
@@ -84,7 +89,7 @@
       "k": "fact",
       "id": "running"
      },
-     "text": "RUN! Jump off the end of the breakwater, hold jump to glide, and land on the boat!"
+     "text": "RUN! Down the breakwater, over the rafts, hold jump to glide, and land on the boat!"
     },
     {
      "if": {
@@ -102,10 +107,24 @@
     },
     {
      "if": {
-      "k": "seen",
-      "id": "lind_offer"
+      "k": "fact",
+      "id": "asked"
      },
-     "text": "Halme can take you to Onni today. First, talk to Grandpa."
+     "text": "Timo is in the lane, by Mrs Saari's. He's found something, and he can't keep still."
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "m_first"
+     },
+     "text": "There's another note, behind the very last letterbox. Follow the road away from the van, to the end."
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "m_day"
+     },
+     "text": "The ninth of December. That's the date on Grandpa's old letter! Go and talk to him."
     },
     {
      "if": {
@@ -130,7 +149,100 @@
     "ronja_timo": "lane",
     "ronja_halme": "van_side",
     "ronja_lindqvist": "meet"
-   }
+   },
+   "blocks": [
+    {
+     "kind": "crate",
+     "pos": [
+      -4,
+      0.9,
+      -326
+     ],
+     "size": [
+      1.1,
+      0.9,
+      4
+     ]
+    },
+    {
+     "kind": "crate",
+     "pos": [
+      5,
+      0.9,
+      -326
+     ],
+     "size": [
+      1.1,
+      0.9,
+      4
+     ]
+    },
+    {
+     "kind": "crate",
+     "pos": [
+      14,
+      0.9,
+      -326
+     ],
+     "size": [
+      1.1,
+      0.9,
+      4
+     ]
+    },
+    {
+     "kind": "raft",
+     "pos": [
+      26.8,
+      0,
+      -326
+     ],
+     "size": [
+      4,
+      0.5,
+      4
+     ]
+    },
+    {
+     "kind": "skiff",
+     "pos": [
+      34.3,
+      0.6,
+      -328
+     ],
+     "size": [
+      5,
+      1,
+      3
+     ]
+    },
+    {
+     "kind": "raft",
+     "pos": [
+      42,
+      0.1,
+      -325.6
+     ],
+     "size": [
+      4,
+      0.5,
+      4
+     ]
+    },
+    {
+     "kind": "skiff",
+     "pos": [
+      49,
+      0.7,
+      -327
+     ],
+     "size": [
+      4,
+      1,
+      3
+     ]
+    }
+   ]
   },
   {
    "id": "harbour",
@@ -626,7 +738,6 @@
     "ronja_np": "nowhere",
     "ronja_aatos": "door",
     "ronja_saari": "saari_door",
-    "ronja_timo": "lane",
     "ronja_halme": "van_side"
    }
   }
@@ -636,7 +747,7 @@
    "id": "home_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "ronja/1-home.txt:21",
+   "src": "ronja/1-home.txt:30",
    "days": [
     "home"
    ],
@@ -1153,7 +1264,7 @@
    "id": "lind_wait",
    "npc": "ronja_lindqvist",
    "at": "talk",
-   "src": "ronja/1-home.txt:156",
+   "src": "ronja/1-home.txt:165",
    "days": [
     "home"
    ],
@@ -1182,7 +1293,7 @@
    "id": "halme_first",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/1-home.txt:162",
+   "src": "ronja/1-home.txt:171",
    "days": [
     "home"
    ],
@@ -1251,7 +1362,7 @@
    "id": "aatos_boots",
    "npc": "ronja_aatos",
    "at": "talk",
-   "src": "ronja/1-home.txt:172",
+   "src": "ronja/1-home.txt:181",
    "days": [
     "home"
    ],
@@ -1431,6 +1542,7 @@
         "who": "boat",
         "to": [
          "boat_turn",
+         "boat_out",
          "boat_catch"
         ],
         "speed": 3.2
@@ -1585,21 +1697,32 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "That boat goes slow round the end of the breakwater. Go off the end with your coat open. You've done it often enough when you thought I wasn't looking.",
+       "text": "That boat goes slow round the end of the breakwater. She's got the whole bay to turn in.",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_timo"
+       }
+      },
+      {
+       "who": "ronja_timo",
+       "text": "The rafts! Go over the rafts! I do it every day! I'm not ALLOWED to but I do it every day!",
        "mood": "brave"
       },
       {
        "cue": {
         "c": "shot",
         "from": [
-         -12,
+         -8,
          7,
-         -313
+         -312
         ],
         "look": [
-         18,
-         0.5,
-         -326
+         30,
+         0,
+         -327
         ]
        }
       },
@@ -1607,16 +1730,43 @@
        "cue": {
         "c": "shot",
         "from": [
-         6,
-         4,
-         -319
+         22,
+         5.5,
+         -315
         ],
         "look": [
-         29,
-         0.6,
+         56,
+         0.5,
          -327
         ],
-        "over": 2.4
+        "over": 2.6
+       }
+      },
+      {
+       "who": "",
+       "text": "Down the breakwater. Over the rafts and the fishing boats. And then off the last one, with my coat open."
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_out"
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "boat",
+        "to": [
+         "boat_catch"
+        ],
+        "speed": 3.2
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_aatos"
        }
       },
       {
@@ -1642,7 +1792,7 @@
         "k": "timer",
         "s": 38,
         "id": "pills_late",
-        "text": "Jump, hold jump to glide, land on the boat"
+        "text": "Over the rafts, then hold jump to glide on to the boat"
        }
       }
      ],
@@ -1674,10 +1824,10 @@
    "id": "boat_catch",
    "npc": "",
    "at": "spot",
-   "src": "ronja/1-home.txt:231",
+   "src": "ronja/1-home.txt:246",
    "air": true,
    "spot": [
-    29.6,
+    59,
     0.6,
     -326
    ],
@@ -1753,12 +1903,12 @@
        "cue": {
         "c": "shot",
         "from": [
-         26,
+         55.4,
          2.3,
          -330.4
         ],
         "look": [
-         29.7,
+         59.1,
          1.2,
          -326.6
         ]
@@ -1830,7 +1980,7 @@
       },
       {
        "who": "",
-       "text": "Then I had to jump back. I very nearly made it."
+       "text": "The captain took me back past the breakwater, and he didn't stop, so I had to jump. I very nearly made it."
       },
       {
        "do": {
@@ -1862,7 +2012,7 @@
    "id": "pills_safe",
    "npc": "",
    "at": "spot",
-   "src": "ronja/1-home.txt:256",
+   "src": "ronja/1-home.txt:271",
    "spot": [
     -63.8,
     0,
@@ -2096,7 +2246,7 @@
    "id": "pills_late",
    "npc": "",
    "at": "call",
-   "src": "ronja/1-home.txt:291",
+   "src": "ronja/1-home.txt:306",
    "body": [
     {
      "steps": [
@@ -2145,14 +2295,14 @@
        "cue": {
         "c": "shot",
         "from": [
-         14,
-         2,
-         -321
+         40,
+         2.4,
+         -320
         ],
         "look": [
-         30,
+         62,
          0.6,
-         -332
+         -330
         ]
        }
       },
@@ -2454,7 +2604,7 @@
    "id": "after_run",
    "npc": "",
    "at": "call",
-   "src": "ronja/1-home.txt:335",
+   "src": "ronja/1-home.txt:350",
    "body": [
     {
      "steps": [
@@ -2654,7 +2804,7 @@
    "id": "after_told",
    "npc": "",
    "at": "call",
-   "src": "ronja/1-home.txt:366",
+   "src": "ronja/1-home.txt:381",
    "body": [
     {
      "steps": [
@@ -2839,7 +2989,7 @@
    "id": "lind_offer",
    "npc": "ronja_lindqvist",
    "at": "talk",
-   "src": "ronja/1-home.txt:397",
+   "src": "ronja/1-home.txt:412",
    "days": [
     "home"
    ],
@@ -3018,6 +3168,12 @@
         "k": "fact",
         "id": "bargain"
        }
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "the_question"
+       }
       }
      ],
      "next": -1
@@ -3082,10 +3238,208 @@
    ]
   },
   {
+   "id": "the_question",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/1-home.txt:454",
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_lindqvist",
+        "at": "meet"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "roadside"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "hammer"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.4
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "board",
+        "at": "board_road"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -44.4,
+         1.7,
+         -289.3
+        ],
+        "look": [
+         -48.2,
+         1.6,
+         -291
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.2
+       }
+      },
+      {
+       "who": "",
+       "text": "He'd one more thing in the van. A board, and a hammer."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "I put one up on every road I close, so that nobody can say they weren't told. Tomorrow it'll say three.",
+       "mood": "warm"
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "There's one outside the post office in Onni too. I wouldn't like you to lose count.",
+       "mood": "calm"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "angry"
+       }
+      },
+      {
+       "who": "",
+       "text": "He put the hammer back in its case. He forgot the chalk."
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "board_road"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "asked"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -44.4,
+         1.7,
+         -289.3
+        ],
+        "look": [
+         -48.2,
+         1.6,
+         -291
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -46,
+         1.6,
+         -290
+        ],
+        "look": [
+         -48.2,
+         1.5,
+         -291
+        ],
+        "over": 5
+       }
+      },
+      {
+       "who": "",
+       "text": "So I used it."
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.6
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "That's what I'm going to find out.",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "title",
+        "text": "Why did Onni's post stop?"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
    "id": "lind_after",
    "npc": "ronja_lindqvist",
    "at": "talk",
-   "src": "ronja/1-home.txt:437",
+   "src": "ronja/1-home.txt:483",
    "days": [
     "home"
    ],
@@ -3111,18 +3465,43 @@
    "id": "aatos_last",
    "npc": "ronja_aatos",
    "at": "talk",
-   "src": "ronja/1-home.txt:443",
+   "src": "ronja/1-home.txt:489",
    "days": [
     "home"
    ],
    "if": {
-    "k": "seen",
-    "id": "lind_offer"
+    "k": "fact",
+    "id": "m_day"
    },
    "priority": 2,
    "body": [
     {
      "steps": [
+      {
+       "who": "you",
+       "text": "Grandpa? Did anybody ever come here and ask about your letter? The one in the drawer?",
+       "mood": "doubt"
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "There was one. Nine, ten years back. Stood where you're standing. Smelled of fish.",
+       "mood": "thinking"
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "Read it twice, and then sat down on my step.",
+       "mood": "calm"
+      },
+      {
+       "who": "you",
+       "text": "And you never told me? You never asked WHY?",
+       "mood": "shocked"
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "I made a sandwich.",
+       "mood": "shy"
+      },
       {
        "if": {
         "k": "fact",
@@ -3315,7 +3694,7 @@
    "id": "aatos_bye",
    "npc": "ronja_aatos",
    "at": "talk",
-   "src": "ronja/1-home.txt:470",
+   "src": "ronja/1-home.txt:521",
    "days": [
     "home"
    ],
@@ -3341,7 +3720,7 @@
    "id": "saari_sick",
    "npc": "ronja_saari",
    "at": "talk",
-   "src": "ronja/1-home.txt:476",
+   "src": "ronja/1-home.txt:527",
    "days": [
     "home"
    ],
@@ -3370,7 +3749,7 @@
    "id": "saari_last",
    "npc": "ronja_saari",
    "at": "talk",
-   "src": "ronja/1-home.txt:482",
+   "src": "ronja/1-home.txt:533",
    "days": [
     "home"
    ],
@@ -3510,7 +3889,7 @@
    "id": "saari_empty",
    "npc": "",
    "at": "spot",
-   "src": "ronja/1-home.txt:502",
+   "src": "ronja/1-home.txt:553",
    "spot": [
     -63.8,
     0,
@@ -3597,7 +3976,7 @@
    "id": "timo_early",
    "npc": "ronja_timo",
    "at": "talk",
-   "src": "ronja/1-home.txt:514",
+   "src": "ronja/1-home.txt:565",
    "days": [
     "home"
    ],
@@ -3665,14 +4044,15 @@
    "id": "timo_last",
    "npc": "ronja_timo",
    "at": "talk",
-   "src": "ronja/1-home.txt:524",
+   "src": "ronja/1-home.txt:575",
    "days": [
     "home"
    ],
    "if": {
-    "k": "seen",
-    "id": "after_told"
+    "k": "fact",
+    "id": "asked"
    },
+   "priority": 2,
    "body": [
     {
      "steps": [
@@ -3738,8 +4118,51 @@
      "steps": [
       {
        "who": "ronja_timo",
-       "text": "When the road's shut do I still get letters? I haven't had one yet. But I could get one.",
-       "mood": "worried"
+       "text": "And I've got a thing to show you but I didn't want to do it if it was a sad day.",
+       "mood": "happy"
+      },
+      {
+       "who": "",
+       "text": "He keeps a jam jar under the step, for what he finds. Two keys. A fish hook. The eye of a doll. And a bit of paper, folded very small."
+      },
+      {
+       "who": "ronja_timo",
+       "text": "It was in the pier wall behind a stone and it's really old and it says what you wrote on the board.",
+       "mood": "thinking"
+      },
+      {
+       "who": "",
+       "text": "\"WHY DID THE POST STOP? If you've found this, you want to know it too. Don't ask them why. You'll get a bun. Ask them what DAY. M.\""
+      },
+      {
+       "who": "you",
+       "text": "Somebody's asked before me.",
+       "mood": "shocked"
+      },
+      {
+       "who": "ronja_timo",
+       "text": "There's a back! Read the back!",
+       "mood": "happy"
+      },
+      {
+       "who": "",
+       "text": "\"There's more, behind the last letterbox on the road. The one with no name on it.\""
+      },
+      {
+       "who": "ronja_timo",
+       "text": "I know which one that is! It's right down at the end! I never looked because it isn't mine.",
+       "mood": "happy"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "m_first"
+       }
+      },
+      {
+       "who": "ronja_timo",
+       "text": "Do you know I've never had a letter? I check every day. Your grandpa knocks and he says \"Nothing today, sir,\" and I say \"Thank you, postman.\"",
+       "mood": "thinking"
       }
      ],
      "next": -1,
@@ -3841,7 +4264,13 @@
      "next": 4
     },
     {
-     "steps": [],
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "When you find out what day it was you have to tell me FIRST.",
+       "mood": "happy"
+      }
+     ],
      "next": -1
     },
     {
@@ -3872,10 +4301,111 @@
    ]
   },
   {
+   "id": "timo_after",
+   "npc": "ronja_timo",
+   "at": "talk",
+   "src": "ronja/1-home.txt:615",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "timo_last"
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_timo",
+       "text": "Did you look? Is it there? What does it say? No don't tell me! No, do!",
+       "mood": "happy"
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "m_second",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/1-home.txt:621",
+   "spot": [
+    -47,
+    0,
+    -346
+   ],
+   "look": "letterbox",
+   "days": [
+    "home"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "m_first"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The last letterbox on the road has no name on it. You put your hand in behind it, and there's the paper."
+      },
+      {
+       "who": "",
+       "text": "\"I asked thirty people in Onni what day it was. 'That winter,' they said, all thirty of them. You only forget a day that well if you know which one it is.\""
+      },
+      {
+       "who": "",
+       "text": "\"So I went out along the roads and asked there. There's a postman on this one who has the day in a drawer. He doesn't know what he's got. M.\""
+      },
+      {
+       "who": "you",
+       "text": "A drawer.",
+       "mood": "thinking"
+      },
+      {
+       "who": "",
+       "text": "The string. The good scissors. \"Please don't ask me why. R., Postmaster.\""
+      },
+      {
+       "who": "you",
+       "text": "The NINTH of DECEMBER!",
+       "mood": "shocked"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "m_day"
+       }
+      },
+      {
+       "who": "",
+       "text": "And at the bottom, very small: \"The rest is in Onni. Start with the woman who sorted the letters. Say the ninth, and watch her hands.\""
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "m_hilda"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 40,
+        "why": "You found what M. left behind"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
    "id": "halme_early",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/1-home.txt:553",
+   "src": "ronja/1-home.txt:635",
    "days": [
     "home"
    ],
@@ -3913,7 +4443,7 @@
    "id": "halme_lift",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/1-home.txt:559",
+   "src": "ronja/1-home.txt:641",
    "days": [
     "home"
    ],
@@ -4088,7 +4618,7 @@
    "id": "home_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/1-home.txt:585",
+   "src": "ronja/1-home.txt:667",
    "days": [
     "home"
    ],
@@ -4286,16 +4816,37 @@
       },
       {
        "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_moor"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_timo",
+        "at": "timo_deck"
+       }
+      },
+      {
+       "cue": {
+        "c": "do",
+        "who": "ronja_timo",
+        "act": "idle"
+       }
+      },
+      {
+       "cue": {
         "c": "shot",
         "from": [
-         -36,
-         12,
-         -292
+         -14,
+         3,
+         -300
         ],
         "look": [
-         -45,
-         0,
-         -250
+         13,
+         0.8,
+         -311
         ]
        }
       },
@@ -4303,16 +4854,170 @@
        "cue": {
         "c": "shot",
         "from": [
-         -36,
-         18,
-         -300
+         0,
+         2.6,
+         -304
         ],
         "look": [
-         -45,
-         6,
-         -240
+         13.6,
+         1,
+         -311
         ],
-        "over": 9
+        "over": 6
+       }
+      },
+      {
+       "who": "",
+       "text": "Where the road turns you can see the pier. The mail boat was in again. There were boxes on it, and they weren't post."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         18.4,
+         1.9,
+         -309
+        ],
+        "look": [
+         14.6,
+         1.3,
+         -311
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_timo",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "And behind the boxes there was somebody small."
+      },
+      {
+       "who": "",
+       "text": "\"That's, um. That's number three,\" Halme said. \"If they move out before Friday, the company pays for it. I think they told him at tea.\""
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_timo"
+       }
+      },
+      {
+       "who": "",
+       "text": "I got the window down, and I shouted. He shouted something back."
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_timo",
+        "mood": "crying"
+       }
+      },
+      {
+       "who": "",
+       "text": "I couldn't hear it. He tried it again. Then he stopped trying."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "write_timo"
+       },
+       "who": "",
+       "text": "I'd promised him a letter, and I didn't know where to send it."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "write_timo"
+        }
+       },
+       "who": "",
+       "text": "I'd told him I was bad at letters."
+      },
+      {
+       "if": {
+        "k": "animal",
+        "id": "seal"
+       },
+       "who": "",
+       "text": "The Inspector had her nose against the back window. She looked at that boat for as long as there was a boat to look at."
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_timo"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "boat"
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.1
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_aatos",
+        "at": "lane"
+       }
+      },
+      {
+       "cue": {
+        "c": "do",
+        "who": "ronja_aatos",
+        "act": "look"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_aatos",
+        "to": "saari_door"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -54.4,
+         1.8,
+         -306.4
+        ],
+        "look": [
+         -58.6,
+         1.1,
+         -310
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
        }
       },
       {
@@ -4324,7 +5029,23 @@
       },
       {
        "who": "",
-       "text": "I read Halme the old letter on the way. \"The answer is no. I am sorry.\" Halme thought about it for a kilometre. \"Sorry for what?\" he said."
+       "text": "Grandpa stopped at number three all the same, the next morning. \"Nothing today, sir,\" he told the letterbox."
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.6
+       }
+      },
+      {
+       "who": "",
+       "text": "And then he waited a bit."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "timo_gone"
+       }
       },
       {
        "cue": {
@@ -4455,6 +5176,44 @@
       {
        "who": "",
        "text": "I went straight to the post office. I'd practised in the van."
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "board",
+        "at": "board_onni"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         7,
+         1.8,
+         -5.4
+        ],
+        "look": [
+         7.4,
+         1.6,
+         -9.6
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.8
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "hammer"
+       }
+      },
+      {
+       "who": "",
+       "text": "His board was there before me. Three."
       },
       {
        "cue": {
@@ -5001,7 +5760,7 @@
    "id": "rasmus_rack",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:98",
+   "src": "ronja/2-harbour.txt:103",
    "days": [
     "harbour"
    ],
@@ -5330,7 +6089,7 @@
    "id": "gull_market",
    "npc": "",
    "at": "spot",
-   "src": "ronja/2-harbour.txt:146",
+   "src": "ronja/2-harbour.txt:151",
    "spot": [
     7.6,
     0,
@@ -5511,7 +6270,7 @@
    "id": "gull_quay",
    "npc": "",
    "at": "spot",
-   "src": "ronja/2-harbour.txt:170",
+   "src": "ronja/2-harbour.txt:175",
    "spot": [
     38.7,
     0,
@@ -5699,7 +6458,7 @@
    "id": "gull_lost",
    "npc": "",
    "at": "call",
-   "src": "ronja/2-harbour.txt:197",
+   "src": "ronja/2-harbour.txt:202",
    "days": [
     "harbour"
    ],
@@ -5839,7 +6598,7 @@
    "id": "letter_mine",
    "npc": "",
    "at": "call",
-   "src": "ronja/2-harbour.txt:219",
+   "src": "ronja/2-harbour.txt:224",
    "days": [
     "harbour"
    ],
@@ -5898,7 +6657,7 @@
    "id": "hilda_stamp",
    "npc": "hilda_sorter",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:230",
+   "src": "ronja/2-harbour.txt:235",
    "days": [
     "harbour",
     "granary"
@@ -5924,6 +6683,14 @@
        "who": "hilda_sorter",
        "text": "The date is written in by hand. Whose hand? Look at the nine. He leaned on every nine he ever wrote.",
        "mood": "thinking"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "m_hilda"
+       },
+       "who": "",
+       "text": "\"The ninth,\" you say, and you watch her hands, as M. told you to. They've stopped."
       },
       {
        "who": "hilda_sorter",
@@ -6061,7 +6828,7 @@
    "id": "bram_step",
    "npc": "old_bram",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:256",
+   "src": "ronja/2-harbour.txt:262",
    "days": [
     "harbour"
    ],
@@ -6199,7 +6966,7 @@
    "id": "pip_boats",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:277",
+   "src": "ronja/2-harbour.txt:283",
    "days": [
     "harbour"
    ],
@@ -6336,7 +7103,7 @@
    "id": "rasmus_after",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:297",
+   "src": "ronja/2-harbour.txt:303",
    "days": [
     "harbour"
    ],
@@ -6363,7 +7130,7 @@
    "id": "harbour_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/2-harbour.txt:303",
+   "src": "ronja/2-harbour.txt:309",
    "days": [
     "harbour"
    ],
@@ -6936,9 +7703,47 @@
       },
       {
        "cue": {
+        "c": "put",
+        "who": "board",
+        "at": "board_onni"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         7,
+         1.8,
+         -5.4
+        ],
+        "look": [
+         7.4,
+         1.6,
+         -9.6
+        ]
+       }
+      },
+      {
+       "cue": {
         "c": "black",
         "on": false
        }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.8
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "hammer"
+       }
+      },
+      {
+       "who": "",
+       "text": "Two. Nobody ever saw who changed it."
       },
       {
        "cue": {
@@ -6985,6 +7790,14 @@
        },
        "who": "",
        "text": "\"BACK DOOR STICKS WITHOUT YOU SLAMMING IT. DO NOT COME HOME YET.\""
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "write_timo"
+       },
+       "who": "",
+       "text": "\"YOUR LETTER FOR TIMO CAME. HAVE PUT IT IN THE DRAWER. STILL KNOCK.\""
       },
       {
        "if": {
@@ -7215,7 +8028,7 @@
    "id": "pip_never",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/3-steps.txt:65",
+   "src": "ronja/3-steps.txt:71",
    "days": [
     "granary"
    ],
@@ -7349,7 +8162,7 @@
    "id": "rasmus_maps",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "ronja/3-steps.txt:85",
+   "src": "ronja/3-steps.txt:91",
    "days": [
     "granary"
    ],
@@ -7423,7 +8236,7 @@
    "id": "vesa_rhyme",
    "npc": "vesa_teacher",
    "at": "talk",
-   "src": "ronja/3-steps.txt:96",
+   "src": "ronja/3-steps.txt:102",
    "days": [
     "granary"
    ],
@@ -7520,7 +8333,7 @@
    "id": "hilda_row",
    "npc": "hilda_sorter",
    "at": "talk",
-   "src": "ronja/3-steps.txt:112",
+   "src": "ronja/3-steps.txt:118",
    "days": [
     "granary"
    ],
@@ -7645,7 +8458,7 @@
    "id": "the_steps",
    "npc": "",
    "at": "spot",
-   "src": "ronja/3-steps.txt:131",
+   "src": "ronja/3-steps.txt:137",
    "spot": [
     -1.6,
     0,
@@ -8032,7 +8845,7 @@
    "id": "pip_key",
    "npc": "",
    "at": "spot",
-   "src": "ronja/3-steps.txt:183",
+   "src": "ronja/3-steps.txt:189",
    "spot": [
     0,
     0,
@@ -8143,7 +8956,7 @@
    "id": "steps_back",
    "npc": "",
    "at": "spot",
-   "src": "ronja/3-steps.txt:200",
+   "src": "ronja/3-steps.txt:206",
    "spot": [
     -1.6,
     0,
@@ -8347,7 +9160,7 @@
    "id": "steps_late",
    "npc": "",
    "at": "call",
-   "src": "ronja/3-steps.txt:231",
+   "src": "ronja/3-steps.txt:237",
    "days": [
     "granary"
    ],
@@ -8565,7 +9378,7 @@
    "id": "steps_after",
    "npc": "",
    "at": "call",
-   "src": "ronja/3-steps.txt:264",
+   "src": "ronja/3-steps.txt:270",
    "days": [
     "granary"
    ],
@@ -8917,7 +9730,7 @@
    "id": "juho_window",
    "npc": "juho_net",
    "at": "talk",
-   "src": "ronja/3-steps.txt:311",
+   "src": "ronja/3-steps.txt:317",
    "days": [
     "granary"
    ],
@@ -8998,7 +9811,7 @@
    "id": "eino_door",
    "npc": "eino_fisher",
    "at": "talk",
-   "src": "ronja/3-steps.txt:322",
+   "src": "ronja/3-steps.txt:328",
    "days": [
     "granary"
    ],
@@ -9118,7 +9931,7 @@
    "id": "pip_wait",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/3-steps.txt:337",
+   "src": "ronja/3-steps.txt:343",
    "days": [
     "granary"
    ],
@@ -9179,7 +9992,7 @@
    "id": "granary_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/3-steps.txt:344",
+   "src": "ronja/3-steps.txt:350",
    "days": [
     "granary"
    ],
@@ -9560,9 +10373,47 @@
       },
       {
        "cue": {
+        "c": "put",
+        "who": "board",
+        "at": "board_onni"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         7,
+         1.8,
+         -5.4
+        ],
+        "look": [
+         7.4,
+         1.6,
+         -9.6
+        ]
+       }
+      },
+      {
+       "cue": {
         "c": "black",
         "on": false
        }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.8
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "hammer"
+       }
+      },
+      {
+       "who": "",
+       "text": "One."
       },
       {
        "cue": {
@@ -9797,7 +10648,7 @@
    "id": "henrik_below",
    "npc": "henrik_ropes",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:62",
+   "src": "ronja/4-cliffs.txt:67",
    "days": [
     "cliffs"
    ],
@@ -9885,7 +10736,7 @@
    "id": "meri_top",
    "npc": "meri_painter",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:73",
+   "src": "ronja/4-cliffs.txt:78",
    "days": [
     "cliffs"
    ],
@@ -10022,7 +10873,7 @@
    "id": "the_tin",
    "npc": "",
    "at": "spot",
-   "src": "ronja/4-cliffs.txt:91",
+   "src": "ronja/4-cliffs.txt:96",
    "spot": [
     -82,
     7.5,
@@ -10161,7 +11012,7 @@
    "id": "aarne_lamp",
    "npc": "aarne_keeper",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:111",
+   "src": "ronja/4-cliffs.txt:116",
    "days": [
     "cliffs"
    ],
@@ -10318,7 +11169,7 @@
    "id": "halme_news",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:134",
+   "src": "ronja/4-cliffs.txt:139",
    "days": [
     "cliffs"
    ],
@@ -10670,7 +11521,7 @@
    "id": "cliffs_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/4-cliffs.txt:183",
+   "src": "ronja/4-cliffs.txt:188",
    "days": [
     "cliffs"
    ],
@@ -11207,7 +12058,7 @@
    "id": "hill_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "ronja/5-hill.txt:19",
+   "src": "ronja/5-hill.txt:18",
    "days": [
     "hill"
    ],
@@ -11267,9 +12118,47 @@
       },
       {
        "cue": {
+        "c": "put",
+        "who": "board",
+        "at": "board_onni"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         7,
+         1.8,
+         -5.4
+        ],
+        "look": [
+         7.4,
+         1.6,
+         -9.6
+        ]
+       }
+      },
+      {
+       "cue": {
         "c": "black",
         "on": false
        }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.8
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "hammer"
+       }
+      },
+      {
+       "who": "",
+       "text": "Noon."
       },
       {
        "cue": {
@@ -11381,7 +12270,7 @@
    "id": "fog_1",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:43",
+   "src": "ronja/5-hill.txt:47",
    "spot": [
     57,
     0,
@@ -11524,7 +12413,7 @@
    "id": "fog_2",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:61",
+   "src": "ronja/5-hill.txt:65",
    "spot": [
     71,
     1.8,
@@ -11646,7 +12535,7 @@
    "id": "fog_lost",
    "npc": "",
    "at": "call",
-   "src": "ronja/5-hill.txt:78",
+   "src": "ronja/5-hill.txt:82",
    "days": [
     "hill"
    ],
@@ -11770,7 +12659,7 @@
    "id": "gate_met",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:99",
+   "src": "ronja/5-hill.txt:103",
    "spot": [
     94.4,
     0,
@@ -12133,7 +13022,7 @@
    "id": "gate_note",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:154",
+   "src": "ronja/5-hill.txt:158",
    "spot": [
     94.4,
     0,
@@ -12336,7 +13225,7 @@
    "id": "noon",
    "npc": "",
    "at": "call",
-   "src": "ronja/5-hill.txt:183",
+   "src": "ronja/5-hill.txt:187",
    "days": [
     "hill"
    ],
@@ -12414,7 +13303,7 @@
    "id": "liisa_after",
    "npc": "liisa_hill",
    "at": "talk",
-   "src": "ronja/5-hill.txt:195",
+   "src": "ronja/5-hill.txt:199",
    "days": [
     "hill"
    ],
@@ -12489,7 +13378,7 @@
    "id": "halla_noon",
    "npc": "halla_post",
    "at": "talk",
-   "src": "ronja/5-hill.txt:205",
+   "src": "ronja/5-hill.txt:209",
    "days": [
     "hill"
    ],
@@ -12729,7 +13618,7 @@
    "id": "bram_friday",
    "npc": "old_bram",
    "at": "talk",
-   "src": "ronja/5-hill.txt:240",
+   "src": "ronja/5-hill.txt:244",
    "days": [
     "hill"
    ],
@@ -12879,7 +13768,7 @@
    "id": "juho_friday",
    "npc": "juho_net",
    "at": "talk",
-   "src": "ronja/5-hill.txt:262",
+   "src": "ronja/5-hill.txt:266",
    "days": [
     "hill"
    ],
@@ -12972,7 +13861,7 @@
    "id": "pip_evening",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/5-hill.txt:275",
+   "src": "ronja/5-hill.txt:279",
    "days": [
     "hill"
    ],
@@ -13230,7 +14119,7 @@
    "id": "pip_late",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/5-hill.txt:314",
+   "src": "ronja/5-hill.txt:318",
    "days": [
     "hill"
    ],
@@ -13281,7 +14170,7 @@
    "id": "hill_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/5-hill.txt:322",
+   "src": "ronja/5-hill.txt:326",
    "days": [
     "hill"
    ],
@@ -13334,13 +14223,6 @@
       {
        "cue": {
         "c": "put",
-        "who": "ronja_timo",
-        "at": "lane"
-       }
-      },
-      {
-       "cue": {
-        "c": "put",
         "who": "ronja_halme",
         "at": "van_side"
        }
@@ -13381,7 +14263,7 @@
       },
       {
        "who": "",
-       "text": "I wasn't there on Friday. Timo wrote to me about it, with eleven spelling mistakes and a drawing of the van."
+       "text": "I wasn't there on Friday. Grandpa told me about it on the telephone. He holds it a long way off, and shouts."
       },
       {
        "cue": {
@@ -13478,7 +14360,7 @@
         }
        },
        "who": "",
-       "text": "And at ten past nine my grandfather put on his cap and did his doors. All nineteen."
+       "text": "And at ten past nine my grandfather put on his cap and did his doors. All nineteen, and Timo's too."
       },
       {
        "if": {
@@ -13486,7 +14368,7 @@
         "id": "signed"
        },
        "who": "",
-       "text": "And at ten past nine my grandfather put on his cap, laced up his new boots, and did his doors. All nineteen."
+       "text": "And at ten past nine my grandfather put on his cap, laced up his new boots, and did his doors. All nineteen, and Timo's too."
       },
       {
        "cue": {
@@ -13604,12 +14486,6 @@
        "cue": {
         "c": "gone",
         "who": "ronja_halme"
-       }
-      },
-      {
-       "cue": {
-        "c": "gone",
-        "who": "ronja_timo"
        }
       },
       {
@@ -14054,7 +14930,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:233"
+   "src": "ronja/0-story.txt:245"
   },
   {
    "id": "tin",
@@ -14239,7 +15115,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:276"
+   "src": "ronja/0-story.txt:288"
   },
   {
    "id": "grain",
@@ -14846,7 +15722,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:310"
+   "src": "ronja/0-story.txt:322"
   },
   {
    "id": "notice",
@@ -15159,7 +16035,7 @@
      }
     ]
    },
-   "src": "ronja/1-home.txt:98"
+   "src": "ronja/1-home.txt:107"
   }
  ],
  "endings": [
@@ -15201,7 +16077,7 @@
     "id": "grain",
     "is": "delivered"
    },
-   "src": "ronja/0-story.txt:404"
+   "src": "ronja/0-story.txt:416"
   },
   {
    "id": "drawer",
@@ -15271,7 +16147,7 @@
     "id": "grain",
     "is": "returned"
    },
-   "src": "ronja/0-story.txt:414"
+   "src": "ronja/0-story.txt:426"
   },
   {
    "id": "bag",
@@ -15336,7 +16212,7 @@
     "The rest comes with the next post."
    ],
    "more": true,
-   "src": "ronja/0-story.txt:424"
+   "src": "ronja/0-story.txt:436"
   }
  ],
  "stands": {
@@ -15601,6 +16477,42 @@
    "yaw": 0.0,
    "name": "the coast road"
   },
+  "board_road": {
+   "pos": [
+    -48.2,
+    0,
+    -291
+   ],
+   "yaw": 1.1519,
+   "name": "the road"
+  },
+  "board_onni": {
+   "pos": [
+    7.4,
+    0,
+    -9.6
+   ],
+   "yaw": 0.0,
+   "name": "the post office"
+  },
+  "boat_out": {
+   "pos": [
+    40,
+    -0.35,
+    -314
+   ],
+   "yaw": 1.5708,
+   "name": "the water"
+  },
+  "timo_deck": {
+   "pos": [
+    14.6,
+    0.72,
+    -311
+   ],
+   "yaw": 1.5708,
+   "name": "the boat"
+  },
   "point": {
    "pos": [
     20.4,
@@ -15639,7 +16551,7 @@
   },
   "boat_catch": {
    "pos": [
-    29.6,
+    59,
     -0.35,
     -326
    ],
@@ -15648,7 +16560,7 @@
   },
   "you_deck": {
    "pos": [
-    29.6,
+    59,
     0.75,
     -326.5
    ],
@@ -15657,7 +16569,7 @@
   },
   "box_deck": {
    "pos": [
-    30.1,
+    59.5,
     1.3,
     -327.6
    ],
@@ -15666,7 +16578,7 @@
   },
   "boat_far": {
    "pos": [
-    60,
+    90,
     -0.35,
     -352
    ],
@@ -16365,6 +17277,27 @@
    ],
    "yaw": 0.0,
    "name": "Grandpa's front door"
+  }
+ },
+ "question": {
+  "text": "Why did Onni's post stop?",
+  "by": "hill",
+  "when": "noon",
+  "if": {
+   "k": "all",
+   "of": [
+    {
+     "k": "fact",
+     "id": "asked"
+    },
+    {
+     "k": "not",
+     "c": {
+      "k": "seen",
+      "id": "halla_noon"
+     }
+    }
+   ]
   }
  },
  "people": [

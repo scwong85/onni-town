@@ -7,7 +7,6 @@ day hill quiet: Friday: the road closes at noon
   place np: nowhere
   place aatos: door
   place saari: saari_door
-  place timo: lane
   place halme: van_side
   goal: DON'T LOSE THE LANTERN!
   goal if seen fog_lost: He got away. But Liisa says he always stops at the old gate, east of the Hill.
@@ -26,7 +25,12 @@ scene hill_dawn at dawn
   @ put lantern fog_a_lamp
   @ face np you
   @ wait 0.8
+  @ put board board_onni
+  @ shot 7 1.8 -5.4 look 7.4 1.6 -9.6
   @ black off
+  @ wait 1.8
+  @ sound hammer
+  > Noon.
   @ shot 26 3 1 look 36 1 -8
   @ feel you sad
   > Friday. The company shuts my grandfather's road at noon. I had a hook, two odd socks, and no route.
@@ -328,13 +332,12 @@ scene hill_dusk at dusk
   @ gone lantern
   @ put aatos door
   @ put saari saari_door
-  @ put timo lane
   @ put halme van_side
   @ put van van_stop
   @ shot 6 6 -290 look -36 2 -308
   @ wait 2.5
   @ black off
-  > I wasn't there on Friday. Timo wrote to me about it, with eleven spelling mistakes and a drawing of the van.
+  > I wasn't there on Friday. Grandpa told me about it on the telephone. He holds it a long way off, and shouts.
   @ go aatos meet road_near saari_you
   @ shot -39 2.4 -276 look -44.6 1.1 -285
   [if chose boxes lost] > Halme had come for the letterboxes, but he'd lost his screwdriver. He looked for it for four hours. He looked in the glove box twice.
@@ -343,8 +346,8 @@ scene hill_dusk at dusk
   @ put aatos meet
   @ go aatos road_near
   @ shot -41.4 1.9 -301 look -45 1 -291
-  [if not fact signed] > And at ten past nine my grandfather put on his cap and did his doors. All nineteen.
-  [if fact signed] > And at ten past nine my grandfather put on his cap, laced up his new boots, and did his doors. All nineteen.
+  [if not fact signed] > And at ten past nine my grandfather put on his cap and did his doors. All nineteen, and Timo's too.
+  [if fact signed] > And at ten past nine my grandfather put on his cap, laced up his new boots, and did his doors. All nineteen, and Timo's too.
   @ put aatos saari_you
   @ face aatos saari
   @ two aatos saari
@@ -360,7 +363,6 @@ scene hill_dusk at dusk
   @ do aatos doze
   @ gone van
   @ gone halme
-  @ gone timo
   @ put boat boat_far
   @ wait 0.8
   @ black off

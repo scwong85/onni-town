@@ -59,12 +59,18 @@ Lines under a scene, a day, a letter or an ending are indented with spaces. Line
 
 At most three replies at once, and always at least one. A line is at most 180 letters, a reply 70.
 
+## The question, and things in the way
+
+- `question by friday noon if fact asked: Why did the post stop?` (at the top of the story, once): the one thing the player wants to know. While its condition holds it stands on screen under the goal, on the morning card and on the story page, with the days left until the day `friday`, and on that day "Today, by noon". Ask it in a scene of its own: said once in a long talk, it was missed.
+- Under a day, `block raft: 26.8 0 -326 4 0.5 4`: something to jump on or over, only that day (`crate`, `raft`, `skiff`; the middle of its **top**, then how wide, high and deep). A plain jump at a run crosses about 3 metres; `tests/story-chase.test.ts` plays such a run.
+- A countdown has its own music. Falling into the water while one runs puts the courier back where they stood a moment before. The last leap to an `air` spot is seen in slow motion (not with *Reduce motion*).
+
 ## Scenes
 
 - `scene id with aino`: when the courier talks to them. They wear a **!** while they have one.
 - `scene id at dawn` or `at dusk`: by itself when the day begins or ends.
 - `scene id at spot 4 0 9 shell`: when the courier walks up to that place (x, y, z). It looks like a `flower`, `shell`, `feather`, `herb`, `letterbox`, `mark` (a stone) or `beacon` (a pillar of light, seen over the houses: somewhere to run to).
-- `scene id at air 29.6 0.6 -326 beacon`: the same, but reached in the air: they have to jump, or glide, to it. A plain jump at a run carries about 4 metres, a glide with no skills about 10 at the same height. Say in the goal how it is done, and leave time for a second try.
+- `scene id at air 59 0.6 -326 beacon`: the same, but reached in the air: they have to jump, or glide, to it. A plain jump at a run carries about 4 metres, a glide with no skills about 10 at the same height. Say in the goal how it is done, and leave time for a second try.
 - `scene id at call`: only when another scene (`! then id`) or a countdown opens it.
 
 Under it, before the first spoken line, all optional: `day: first, second` · `if: …` · `priority: 2` (higher goes first; then the one that asks for more) · `again: daily` (else once in the whole story) · `time: morning, evening` · `weather: fog`.
@@ -95,11 +101,11 @@ scene arrival at dawn
 | `@ put who stand` · `@ go who stand [stand…]` · `@ run …` · `@ throw box stand` | being, walking, running and flying somewhere |
 | `@ face who whom` · `@ do who act` · `@ gone who` | turn to · `idle sweep knit read chat eat work look doze` · leave the picture |
 | `@ feel who sad` | how somebody looks from now on: see *Faces* |
-| `@ light 0.5` (0 morning, 1 night) · `@ light off` · `@ black on`, `off` · `@ sound van` | also `horn bell catch paper heart gull splash` |
+| `@ light 0.5` (0 morning, 1 night) · `@ light off` · `@ black on`, `off` · `@ sound van` | also `horn bell catch paper heart gull splash hammer` |
 | `@ title The Long Round` | big letters in the middle |
 | `@ wait 2`, `@ wait who` | take that long |
 
-`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`, `gull`, `envelope`, `lantern`, `wall` (a bricked-up doorway with a small iron door), `hole` (the same, open). `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). People find their own way round houses, benches, a parked van and each other, so a walk may take longer than the straight line; a `lantern` sent off together with somebody stays at their side. `tests/story-walks.test.ts` fails when somebody would stand in or walk through something. The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
+`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`, `gull`, `envelope`, `lantern`, `wall` (a bricked-up doorway with a small iron door), `hole` (the same, open), `board` (the company's: the days left until the question's day, and the question once it is asked; in the first seconds after `@ put` it still shows yesterday's number). `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). People find their own way round houses, benches, a parked van and each other, so a walk may take longer than the straight line; a `lantern` sent off together with somebody stays at their side. `tests/story-walks.test.ts` fails when somebody would stand in or walk through something. The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
 
 Keep a film under twenty seconds or so between two things to answer or do.
 

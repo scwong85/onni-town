@@ -3870,12 +3870,16 @@ describe('Story mode (framework)', () => {
     await spot('pills_safe');
     expect(await story((r) => Boolean(r.state.facts.saved))).toBe(true);
     expect(await story((r) => r.state.letters.notice.at)).toBe('delivered'); // decided in the film that follows
+    expect(await page.evaluate(() => document.querySelector<HTMLElement>('#story-question')?.offsetHeight ?? 0)).toBe(0);
     await meet('ronja_lindqvist', 'Lindqvist');
-    await meet('ronja_aatos', 'Aatos');
-    await meet('ronja_saari', 'Saari');
-    expect(await story((r) => r.state.animal)).toBe('cat');
+    // The story's question stays in view from here on, with the days that are left.
+    await expect.poll(() => page.evaluate(() => { const q = document.querySelector<HTMLElement>('#story-question')!; return q.offsetHeight ? q.querySelector('b')!.textContent : ''; })).toBe('4 days left');
     await meet('ronja_timo', 'Timo', ['Tell her']);
     expect(await story((r) => r.state.animal)).toBe('seal');
+    await spot('m_second');
+    await meet('ronja_aatos', 'Aatos');
+    await meet('ronja_saari', 'Saari');
+    expect(await story((r) => r.state.animal)).toBe('cat'); // one at a time
     await meet('ronja_halme', 'Halme', ['Drive']); // and the day is over
     await page.waitForSelector('#story-evening', { timeout: 15_000 });
     await snap(page, '118-story-evening-1');

@@ -2,7 +2,7 @@ import { TICK_RATE } from './constants';
 import type { Cue, Mood } from './stage';
 import { taskDefs, type TaskKind } from './tasks';
 import { getNpcDef, npcDefs, type NpcDef, type PetKind } from './content';
-import { planDay, type DayPlan, type Weather } from './dayplan';
+import { planDay, type DayPlan, type StoryBlock, type Weather } from './dayplan';
 import { pickStory, type StoryTalk, type StoryTalks } from './dialogue';
 import { districtAt, districtStart, level as baseLevel } from './level';
 import { haunts, routineDefs, type Haunt } from './routines';
@@ -103,6 +103,8 @@ export interface StoryDay {
   if?: Cond;
   /** You may call it a day once this holds. Without it: once there is nothing left to do. */
   until?: Cond;
+  /** Things to run and jump over, only on this day. */
+  blocks?: StoryBlock[];
   /** Who stands where all day (npc id to haunt); everyone else in the story is at home. */
   places?: Record<string, string>;
   src: string;
@@ -124,6 +126,8 @@ export interface StoryContent {
   people?: StoryPerson[];
   stands?: Record<string, Haunt>;
   days: StoryDay[]; scenes: Scene[]; letters: StoryLetter[]; endings: Ending[];
+  /** The one thing the player wants to know: always in view while `if` holds, with the days left until the day `by`. */
+  question?: { text: string; by: string; when: string; if?: Cond };
 }
 
 // ---- Kinds of day ----------------------------------------------------------------------------------
@@ -499,6 +503,12 @@ export const goalNow = (c: StoryContent, s: StoryState, env: StoryEnv = CALM): s
   const d = dayOf(c, s);
   return d.goals?.filter((g) => holds(g.if, s, env)).pop()?.text ?? d.goal;
 };
+/** The story's question, while it is open, and how many days are left. */
+export const questionNow = (c: StoryContent, s: StoryState, env: StoryEnv = CALM): { text: string; left: number; when: string } | undefined => {
+  const q = c.question;
+  return q && holds(q.if, s, env) && daysLeft(c, s) >= 0 ? { text: q.text, left: daysLeft(c, s), when: q.when } : undefined;
+};
+const daysLeft = (c: StoryContent, s: StoryState): number => c.days.findIndex((d) => d.id === c.question?.by) - c.days.findIndex((d) => d.id === s.day);
 /** An ending as it reads for this courier. */
 export const endingText = (e: Ending, s: StoryState): string[] => e.text.flatMap((x) => (typeof x === 'string' ? [x] : holds(x.if, s, CALM) ? [x.text] : []));
 
@@ -575,7 +585,7 @@ export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
   for (const id of here) if (id !== keeper) schedule[id] = [{ at: 0, haunt: day.places?.[id] ?? 'home', doing: day.places?.[id] ? 'taking a moment' : routineDefs[id]?.find((r) => r.haunt === 'home')?.doing ?? 'at work' }];
   const at = day.start !== undefined ? c.stands?.[day.start] : undefined, district = at ? districtAt(at.pos[0], at.pos[2]) : day.start;
   return {
-    ...plan, drafts: false, schedule, story: { clock: shape.clock, ...(day.away ? { place: day.away.name } : {}) },
+    ...plan, drafts: false, schedule, story: { clock: shape.clock, ...(day.away ? { place: day.away.name } : {}), ...(day.blocks ? { blocks: day.blocks } : {}), ...(c.question && daysLeft(c, s) >= 0 ? { left: daysLeft(c, s), asked: Boolean(questionNow(c, s)) } : {}) },
     ...(shape.mail ? {} : { parcels: plan.parcels.filter((p) => p.task), stream: [], mailTarget: 0 }),
     ...(day.away ? { open: [day.away.district] } : {}),
     ...(district ? { start: { district, pos: at ? [at.pos[0], at.pos[1] + 1, at.pos[2]] : districtStart(district, baseLevel.busStops) } } : {}),

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { storyBlock } from './stageprops';
 import { BRIDGE_WORKS, KITE_UPDRAFTS, KITES, THIN_ICE_ZONES, LANTERN_STALLS, LANTERN_ZONES, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
 import { shopDefs } from '../sim/content';
 import { getTrophy } from '../sim/trophies';
@@ -289,6 +290,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
           day.add(m);
         }
       }
+      for (const b of plan.story?.blocks ?? []) day.add(storyBlock(kit, b));
       // Closed districts: a rope line along the wall, and a barrier with a signpost on each path in.
       const postGeo = new THREE.CylinderGeometry(0.09, 0.09, 1.1, 6);
       for (const d of level.districts) {
