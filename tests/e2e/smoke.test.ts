@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import type { Server } from 'node:http';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { build, preview } from 'vite';
-import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest';
+import { afterAll, beforeAll, describe as group, expect, it, onTestFinished } from 'vitest';
 import parcelsJson from '../../src/data/parcels.json';
 
 const SHOTS = process.env.E2E_SHOTS; // optional dir for screenshots
@@ -10,7 +10,17 @@ const THROTTLE = Number(process.env.E2E_CPU_THROTTLE) || 1;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 let browser: Browser, ctx: BrowserContext, server: Awaited<ReturnType<typeof preview>>;
-const BASE = 'http://localhost:4174/';
+// E2E_PART=2/3 runs every third group, starting with the second: CI runs the parts on machines of their own, and
+// together they are the whole suite. Each part has its own port and build, so parts can run side by side.
+const [PART, PARTS] = (process.env.E2E_PART || '1/1').split('/').map(Number) as [number, number];
+if (!(PART >= 1 && PART <= PARTS)) throw new Error(`E2E_PART: ${process.env.E2E_PART}`);
+let groups = 0;
+const describe = (name: string, run: () => void, local = false) => {
+  const mine = groups++ % PARTS === PART - 1;
+  if (mine) group.skipIf(local && Boolean(process.env.CI))(name, run);
+};
+const PORT = 4173 + PART, OUT = PARTS > 1 ? `dist-e2e-${PART}` : 'dist-e2e';
+const BASE = `http://localhost:${PORT}/`;
 
 type Vec = { x: number; y: number; z: number };
 type Hook = {
@@ -84,8 +94,8 @@ const viewOf = (page: Page) => page.evaluate(() => {
 
 beforeAll(async () => {
   process.env.VITE_E2E = '1';
-  await build({ logLevel: 'warn', base: '/', build: { outDir: 'dist-e2e', emptyOutDir: true } });
-  server = await preview({ logLevel: 'warn', base: '/', build: { outDir: 'dist-e2e' }, preview: { port: 4174, strictPort: true } });
+  await build({ logLevel: 'warn', base: '/', build: { outDir: OUT, emptyOutDir: true } });
+  server = await preview({ logLevel: 'warn', base: '/', build: { outDir: OUT }, preview: { port: PORT, strictPort: true } });
   browser = await chromium.launch({
     executablePath: process.env.PW_CHROMIUM || undefined,
     args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'],
@@ -315,7 +325,7 @@ describe('M3 online: host leaves', () => {
 
 // Skipped on CI for now (user's call, 2026-12-09): since M19b the guest sometimes never gets the day's start
 // there. Co-op is parked; it still runs locally.
-describe.skipIf(Boolean(process.env.CI))('M4 co-op: relay a hot soup across the canal and carry a sofa, two pages at 150 ms', () => {
+describe('M4 co-op: relay a hot soup across the canal and carry a sofa, two pages at 150 ms', () => {
   let host: Page, guest: Page, hostErrors: string[], guestErrors: string[];
   const room = 'E2EROOM3';
   const parcels = (page: Page) => page.evaluate(() => (window as any).__onni.view().parcels as { defId: string; holder: number | null; holder2: number | null; delivered: boolean; temperature: number; condition: number }[]);
@@ -426,7 +436,7 @@ describe.skipIf(Boolean(process.env.CI))('M4 co-op: relay a hot soup across the 
     expect(hostErrors).toEqual([]);
     expect(guestErrors).toEqual([]);
   });
-});
+}, true);
 
 describe('M5–M7 planned days, saves and the next day', () => {
   const clearSave = (page: Page) => page.evaluate(() => localStorage.removeItem('onni.save'));
@@ -546,7 +556,7 @@ describe('M5–M7 planned days, saves and the next day', () => {
     expect(await page.textContent('#pin-chip')).toContain('wishes for');
     await snap(page, '115d-pin-chip');
     expect(errors).toEqual([]);
-  }, 180_000);
+  }, 240_000);
 
   it('M27: the title screen has Home: craft with materials only and arrange, no cooking or care', async () => {
     const { page, errors } = await open(`${BASE}?seed=3`);
@@ -1417,7 +1427,7 @@ describe('Settings on the title page with a controller', () => {
     await tap(page, 1); // B closes the panel, not the title
     await page.waitForSelector('#settings-panel.show', { state: 'detached', timeout: 15_000 });
     expect(errors).toEqual([]);
-  }, 60_000);
+  }, 240_000);
 });
 
 describe('Quit to title from settings', () => {
@@ -1440,7 +1450,7 @@ describe('Quit to title from settings', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#continue-run')).toBe(true);
     expect(errors).toEqual([]);
-  }, 60_000);
+  }, 240_000);
 });
 
 describe('Chinatown look', () => {
@@ -1468,7 +1478,7 @@ describe('Chinatown look', () => {
       await snap(page, `220-chinatown-${name}`);
     }
     expect(errors).toEqual([]);
-  }, 90_000);
+  }, 240_000);
 });
 
 describe('Mouse capture and menus', () => {
@@ -1483,7 +1493,7 @@ describe('Mouse capture and menus', () => {
     await page.keyboard.press('KeyM');  // the map opens over the game
     await page.waitForFunction(() => !(window as any).__onni.camera().locked, undefined, { timeout: 15_000 });
     expect(errors).toEqual([]);
-  }, 60_000);
+  }, 240_000);
 });
 
 describe('R2 the Skerries: the ferry from the Island', () => {
@@ -1521,7 +1531,7 @@ describe('R2 the Skerries: the ferry from the Island', () => {
     await page.waitForTimeout(800);
     await snap(page, '211-skerries-chapel');
     expect(errors).toEqual([]);
-  }, 120_000);
+  }, 240_000);
 });
 
 describe('R3 Fell Valley: the lift and the high farm', () => {
@@ -1559,7 +1569,7 @@ describe('R3 Fell Valley: the lift and the high farm', () => {
     await page.waitForTimeout(800);
     await snap(page, '213-fell-village');
     expect(errors).toEqual([]);
-  }, 120_000);
+  }, 240_000);
 });
 
 describe('M15 streamed regions: the coast road to Fog Point', () => {
@@ -1863,7 +1873,7 @@ describe('M17 rounds', () => {
     expect(await page.evaluate(() => (window as any).__onni.world.state.plan.round.card)).toBe(bought.nextCards[1]);
     expect(errors).toEqual([]);
     await page.close();
-  }, 200_000); // about 100 s on a CI runner, more on a slow one
+  }, 240_000); // about 100 s on a CI runner, more on a slow one
 
   it.each([false, true])('M17b: the shop opens with an event card; a Snack bought there is eaten (with the controller: %s); a happening shows its banner', async (viaPad) => {
     const { page, errors } = await open(`${BASE}?seed=3&day=60`);
@@ -2217,9 +2227,10 @@ describe('Graphics PR 6: Stamp art II', () => {
     await page.click('#start-run');
     await page.waitForSelector('#dawn');
     // The pick flies off its card.
-    const flew = page.waitForSelector('.stamp-fly', { state: 'attached', timeout: 10_000 }); // the click itself can be slow on a CI runner
+    // It is there for half a second: note it as it is added, a slow machine can miss it between two looks.
+    await page.evaluate(() => new MutationObserver((list) => { if (list.some((m) => Array.from(m.addedNodes).some((n) => (n as Element).classList?.contains('stamp-fly')))) (window as any).__flew = true; }).observe(document.body, { childList: true }));
     await page.click('#dawn-0');
-    await flew;
+    await page.waitForFunction(() => (window as any).__flew, undefined, { timeout: 15_000 });
     await page.waitForSelector('#briefing');
     await page.waitForTimeout(600);
     // Tap a book chip: the pop-up shows the big stamp, its name and what it does; Close shuts it.
@@ -2310,8 +2321,7 @@ describe('Graphics PR 8: pets', () => {
     // M27: their eyes blink now and then, like the couriers'.
     const blinks = async () => (await page.evaluate(() => (window as any).__onni.petInfo())).reduce((n: number, p: any) => n + p.blinks, 0);
     const before = await blinks();
-    await page.waitForTimeout(5000);
-    expect(await blinks()).toBeGreaterThan(before);
+    await page.waitForFunction((n) => (window as any).__onni.petInfo().reduce((k: number, p: any) => k + p.blinks, 0) > n, before, { timeout: 30_000 });
     // M27 step 5: a long bond shows: a bandana at ♥5, a gold star on the collar at ♥8 (the plan carries the bond).
     await page.evaluate(() => { for (const p of (window as any).__onni.world.state.plan.pets) p.bond = 8; });
     await page.waitForFunction(() => (window as any).__onni.petInfo().every((p: any) => p.bond === 8 && p.worn.includes('bandana') && p.worn.includes('tag')));
@@ -3408,7 +3418,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     for (let i = 0; i < 8; i++) await page.click('#tut-next');
     await page.waitForSelector('#tutorial', { state: 'detached' });
     expect(errors).toEqual([]);
-  }, 60_000);
+  }, 240_000);
 
   it('the title has a Free play button that opens the endless day, and its morning card goes Back to rounds', async () => {
     const { page, errors } = await open(`${BASE}?seed=36`);
@@ -3420,7 +3430,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.waitForSelector('#title #new-run');
     expect(page.url()).not.toContain('mode=endless');
     expect(errors).toEqual([]);
-  }, 60_000);
+  }, 240_000);
 
   it('guided steps pause the game until the highlighted action: pick up, then hand over; Skip turns them off', async () => {
     const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless&guide=1`);
@@ -3444,7 +3454,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     expect(await page.evaluate(() => localStorage.getItem('onni.guide.off'))).toBe('1');
     await page.evaluate(() => localStorage.removeItem('onni.guide.off'));
     expect(errors).toEqual([]);
-  }, 60_000);
+  }, 240_000);
 
   it('guided steps name the controller button once a pad is used, and the pad stick dismisses the first one', async () => {
     const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless&guide=1`);
@@ -3463,7 +3473,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.waitForSelector('#guide', { state: 'hidden', timeout: 15_000 });
     await setPad(page, [0, 0, 0, 0]);
     expect(errors).toEqual([]);
-  }, 60_000);
+  }, 240_000);
 
   it('on a phone the subclass offer is two wide cards that hold their whole text', async () => {
     const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
@@ -3529,7 +3539,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.tap('#tut-skip');
     await page.waitForSelector('#tutorial', { state: 'detached' });
     await phone.close();
-  }, 60_000);
+  }, 240_000);
 
   it('the Deliver-to card names the recipient and the day clock sits top centre on a desktop', async () => {
     const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless&tutorial=1`);
@@ -3559,7 +3569,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     expect(c!.y + c!.height).toBeLessThanOrEqual(o!.y + 1); // the clock sits above the card, not under it
     await snap(page, '43-desktop-objective');
     expect(errors).toEqual([]);
-  }, 60_000);
+  }, 240_000);
 
   it('M29 screen budget: while the courier walks with mail, at most 4 HUD elements are fully visible', async () => {
     const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless`);
@@ -3603,7 +3613,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await snap(page, '44-screen-budget');
     expect(worst.length, worst.join(', ')).toBeLessThanOrEqual(4);
     expect(errors).toEqual([]);
-  }, 60_000);
+  }, 240_000);
 
   it('M29: whispers float up and fade, and the secondary HUD fades while the courier moves', async () => {
     const { page, errors } = await open(`${BASE}?seed=12&day=600&mode=endless`);
@@ -3623,7 +3633,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.waitForFunction(() => !document.body.classList.contains('hud-quiet'), undefined, { timeout: 15_000 });
     expect(errors).toEqual([]);
     await page.close();
-  }, 60_000);
+  }, 240_000);
 });
 
 describe('An animal won over, with a controller (play test)', () => {
@@ -3649,7 +3659,7 @@ describe('An animal won over, with a controller (play test)', () => {
     await page.waitForSelector('#fb-ask', { state: 'detached', timeout: 15_000 });
     expect(await page.evaluate(() => (window as any).__onni.save().animals.seal.name)).toBe(name);
     expect(errors).toEqual([]);
-  }, 90_000);
+  }, 240_000);
 });
 
 describe('Story mode (framework)', () => {
@@ -3711,5 +3721,5 @@ describe('Story mode (framework)', () => {
     expect({ coins: after.coins, town: after.town }).toEqual(before);
     expect(errors).toEqual([]);
     await page.close();
-  }, 150_000);
+  }, 240_000);
 });

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-24 — Checks: the browser suite in three parts; the guest left in the lobby
+
+- The browser suite runs in three parts on three machines (`E2E_PART=1/3`); in one piece it took up to 74 minutes and ran out of time.
+- Co-op tests: the test-only connection could swap two messages when a page had been busy, so a guest heard *start* before *welcome* and stayed in the lobby. The real connection keeps them in order.
+
 ## 2026-12-24 — Play test: naming with a controller, Siri's speed, the end of a story day
 
 - **Naming an animal works with a controller.** The question takes the pad, *Suggest a name* offers one (nobody has to type), and the game waits meanwhile. A jump still being pressed when it opens is no answer.
