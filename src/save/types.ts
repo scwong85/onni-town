@@ -1,3 +1,4 @@
+import type { StoryState } from '../sim/storyslot';
 import type { FieldBook } from '../sim/animals';
 import type { DaySummary, RunState } from '../sim/round';
 import { emptyFree, type FreeBook } from '../sim/free';
@@ -29,7 +30,7 @@ export interface Album {
  * and the town's day stay for the endless day reached by URL (co-op links, fixed test days).
  */
 export interface PlayerSave {
-  version: 27;
+  version: 28;
   name: string;
   /** 1 Trainee, 2 Courier (glide), 3 Senior Courier (kick-sled), 4 Postmaster's Pick (double jump, wall kick), 5 Wind Rider (gale dash). */
   rank: number;
@@ -48,6 +49,8 @@ export interface PlayerSave {
   animals: FieldBook;
   /** M39: the district challenges passed (tasks.json ids). */
   postmarks: string[];
+  /** Story mode (v28): one slot per story, apart from rounds and free play. Each is the story at its last dawn. */
+  story: Record<string, StoryState>;
   /** Adopted pets (M13), and the ones who come along tomorrow (save v5: several, see petLimit). */
   pets: { owned: string[]; along: string[]; coats: Record<string, string> }; // v13: pet kind -> chosen coat (variant name)
   /** Quests finished (M14; story chains carry on from here) and the letters they gave, to read again in the quest log. */
@@ -99,11 +102,11 @@ export interface RoundLogEntry {
 /** How many rounds the log keeps. */
 export const ROUND_LOG_MAX = 20;
 
-export const SAVE_VERSION = 27;
+export const SAVE_VERSION = 28;
 export const SAVE_KEY = 'onni.save';
 
 export const freshSave = (name = 'Courier'): PlayerSave => ({
-  version: 27, animals: {}, postmarks: [], name, rank: 1, rankTest: false, warmth: 0, coins: 0,
+  version: 28, animals: {}, postmarks: [], story: {}, name, rank: 1, rankTest: false, warmth: 0, coins: 0,
   cosmetics: { owned: [], equipped: {}, outfits: {} }, gear: [], pets: { owned: [], along: [], coats: {} }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
   meta: { postStamps: 0, stampsUnlocked: [], couriers: {}, combos: [], roundLog: [], stampSeals: {}, commissions: [], trophies: [] }, album: { parcels: {}, cards: [], festivals: [], favours: {}, events: [], badges: {}, told: {} }, free: emptyFree(), home: emptyHome(),
 });

@@ -321,6 +321,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   // Gale dash: a short wind trail behind the courier.
   const trailMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5, depthWrite: false });
   const trails = new Map<number, THREE.Mesh>();
+  const upWas = new Map<number, number>();
   const trailFor = (id: number) => {
     let t = trails.get(id);
     if (!t) { t = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.4, 10, 1, true).rotateX(-Math.PI / 2), trailMat); scene.add(t); trails.set(id, t); }
@@ -628,11 +629,19 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         sled.visible = p.mode === 'sledding';
         if (sled.visible) { sled.position.set(pos.x, pos.y - 0.86, pos.z); sled.rotation.y = c.group.rotation.y; }
         const trail = trailFor(p.id);
-        trail.visible = p.mode === 'dashing';
-        if (trail.visible) { trail.position.set(pos.x - Math.sin(p.facing) * 1.3, pos.y, pos.z - Math.cos(p.facing) * 1.3); trail.rotation.y = p.facing; }
+        // Siri's Stay up: a wind trail while she is on the move, longer with every touch, and a puff at each.
+        const up = p.up ?? 0, gust = up > 0 && Math.hypot(p.vel.x, p.vel.z) > 3;
+        if (up > (upWas.get(p.id) ?? 0)) fx.puff({ x: pos.x, y: pos.y - 0.6, z: pos.z });
+        upWas.set(p.id, up);
+        trail.visible = p.mode === 'dashing' || (p.roll ?? 0) >= 1 || gust;
+        const long = gust && p.mode !== 'dashing' ? 0.45 + up * 0.25 : 1;
+        trail.scale.set(0.6 + long * 0.4, 0.6 + long * 0.4, long);
+        if (trail.visible) { const back = 0.1 + 1.2 * long; trail.position.set(pos.x - Math.sin(p.facing) * back, pos.y, pos.z - Math.cos(p.facing) * back); trail.rotation.y = p.facing; }
         if (p.id === localId) {
           const duo = state.parcels.some((q) => !q.delivered && (q.holder === localId || q.holder2 === localId) && isDuo(q.defId));
-          follow.update(pos, p.mode === 'gliding' || duo, frameDt);
+          const facing = p.scene?.story && !reduceMotion ? npcs.find((n) => n.def.id === p.scene!.npcId)?.pose : undefined;
+          const partner = facing && Math.hypot(facing.x - pos.x, facing.z - pos.z) < 5 ? facing : undefined; // someone else may be speaking from afar
+          follow.update(pos, p.mode === 'gliding' || duo, frameDt, partner);
           scarfGlow.visible = chainGlow && !p.ride;
           if (scarfGlow.visible) { scarfGlow.position.set(pos.x, pos.y + 0.42, pos.z); scarfGlow.scale.setScalar(1.1 + Math.sin(time * 6) * 0.12); }
         }
@@ -765,7 +774,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const schedule = state.plan?.schedule;
       const talkingTo = new Map<string, { x: number; z: number; local: boolean }>();
       state.players.forEach((p, i) => {
-        if (!p.scene?.talk) return;
+        if (!p.scene?.talk && !p.scene?.story) return;
         const pos = positions[i] ?? p.pos;
         talkingTo.set(p.scene.npcId, { x: pos.x, z: pos.z, local: p.id === localId });
       });

@@ -8,6 +8,8 @@ import type { Vec3 } from './types';
 import type { ViewParcel } from './view';
 
 export interface ParcelState {
+  /** A letter of story mode (sim/story.ts): it never leaves the bag but by a decision. */
+  letter?: boolean;
   uid: number; defId: string; recipientId: string;
   /** 0..1 */
   condition: number;
@@ -112,7 +114,7 @@ export function parcelsFromPlan(plan: Pick<DayPlan, 'parcels'>): ParcelState[] {
       uid, defId: pp.defId, recipientId: pp.recipientId, condition: 1, temperature: def.startTemp ?? 0.5,
       holder: null, holder2: null, flying: false, vel: { x: 0, y: 0, z: 0 }, thrownBy: -1, thrownTick: 0,
       delivered: false, pos: { x, y, z }, spawn: { x, y, z }, groundTime: 0, late: Boolean(pp.late), forPlayer: pp.forPlayer ?? -1,
-      wiggle: 8, pet: false, cart: false, withSender: Boolean(pp.senderId), ...(pp.streamed ? { streamed: true } : {}), ...(pp.surprise ? { surprise: pp.surprise } : {}), ...(pp.task ? { task: true } : {}),
+      wiggle: 8, pet: false, cart: false, withSender: Boolean(pp.senderId), ...(pp.streamed ? { streamed: true } : {}), ...(pp.surprise ? { surprise: pp.surprise } : {}), ...(pp.task ? { task: true } : {}), ...(pp.letter ? { letter: true } : {}),
     };
   });
 }

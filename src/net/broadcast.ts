@@ -30,16 +30,20 @@ export function createBroadcastTransport(room: string, opts: { latencyMs?: numbe
   let closed = false;
   const latency = opts.latencyMs ?? 0;
   const jitter = opts.jitterMs ?? 0;
-  const lastAt = new Map<PeerId, number>();
+  const waiting = new Map<PeerId, { at: number; due: (() => void)[] }>();
 
   const post = (m: Wire) => { if (!closed) chan.postMessage(m); };
   const seen = (from: PeerId) => {
     if (!peers.has(from)) { peers.set(from, performance.now()); joinCb?.(from); } else peers.set(from, performance.now());
   };
   const later = (from: PeerId, fn: () => void) => {
-    const at = Math.max(performance.now() + latency + (Math.random() * 2 - 1) * jitter, lastAt.get(from) ?? 0);
-    lastAt.set(from, at);
-    setTimeout(fn, Math.max(0, at - performance.now()));
+    let q = waiting.get(from);
+    if (!q) waiting.set(from, (q = { at: 0, due: [] }));
+    q.at = Math.max(performance.now() + latency + (Math.random() * 2 - 1) * jitter, q.at);
+    q.due.push(fn);
+    // In order, like the real channel: two timers due in the same millisecond may fire either way round, so each one
+    // takes the message that has waited longest (a guest that heard "start" before "welcome" never left the lobby).
+    setTimeout(() => q.due.shift()?.(), Math.max(0, q.at - performance.now()));
   };
 
   chan.onmessage = (ev: MessageEvent<Wire>) => {

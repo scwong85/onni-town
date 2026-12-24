@@ -1,5 +1,9 @@
+import type { StoryContent } from './sim/story';
+import type { StoryMode } from './ui/story';
 import { trackBlind } from './ui/blind';
-import { HookMark } from './ui/hookmark';
+import { HookMark, type Mark } from './ui/hookmark';
+import type { ViewParcel, ViewPlayer } from './sim/view';
+import { ROLL } from './sim/players';
 import { setRoundWords } from './ui/words';
 import { InputManager } from './input';
 import { isTouchDevice, TouchControls, touchOrbit } from './input/touch';
@@ -32,16 +36,16 @@ import { QuestLog, questView } from './ui/quests';
 import { Button } from './sim/input';
 import { getNpcDef, getParcelDef, getPetDef, parcelDefs } from './sim/content';
 import { dayFraction, isGoldenHour } from './sim/day';
-import { CARD_EVENTS, EVENTS, introDay, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
+import { CARD_EVENTS, EVENTS, introDay, levelFor, planDay, SCALING, WEATHERS, type DayEvent, type DayPlan, type Weather } from './sim/dayplan';
 import { initPhysics } from './sim/physics';
-import { hashSeed, MAX_RANK, perksFor, stampDefs } from './sim/stamps';
+import { hashSeed, MAX_RANK, perksFor, stampDefs, type Perks } from './sim/stamps';
 import type { ViewState } from './sim/view';
 import { districtAt, level as baseLevel, regionMusic } from './sim/level';
 import { animalDef } from './sim/animals';
 import type { DeliveryRecord } from './sim/world';
-import { createWorld, letterboxOf, perksOf, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
+import { breakables, createWorld, letterboxOf, perksOf, smashAhead, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { bottleStories, FIND_CHIME, findsLying, nearestFind } from './sim/finds';
-import { Music, chime, findChime, hookZip, deliverJingle, dropBlip, pickupBlip, reactionSound, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
+import { Music, boing, chime, findChime, hookZip, deliverJingle, dropBlip, pickupBlip, reactionSound, stepUp, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
 import { Hud, pressButton } from './ui/hud';
@@ -78,6 +82,39 @@ const forceEvent = ([...EVENTS, ...CARD_EVENTS] as readonly string[]).includes(p
 const chimed = new Set<string>();
 let wasOnLine = false;
 const hookMark = new HookMark();
+const passMark = new HookMark('pass-mark');
+
+/** Kai's Pass in the air and not yet jumped for: a jump now catches it and bounces him. */
+function passToCatch(state: { parcels: readonly ViewParcel[] }, me: ViewPlayer | undefined, can: boolean): ViewParcel | undefined {
+  if (!me || !can || me.scene || me.mode !== 'grounded') return undefined;
+  return state.parcels.find((q) => q.pass && q.flying && Math.hypot(q.pos.x - me.pos.x, q.pos.z - me.pos.z) < 3.5);
+}
+/** The day's crates and stalls that a barge or a roll breaks, worked out once a day. */
+const crates = ((): ((plan: ViewState['plan']) => ReturnType<typeof breakables>) => {
+  let of: ViewState['plan'] | undefined, list: ReturnType<typeof breakables> = [];
+  return (plan) => { if (plan !== of) { of = plan; list = breakables(plan ? levelFor(plan) : baseLevel); } return list; };
+})();
+/** What to point at for the couriers' own moves (the hook has its own marker): a pass to jump for, a pet to bounce off, a wall to kick, a crate to roll through. */
+function moveMark(state: ViewState, me: ViewPlayer | undefined, k: Perks | null): Mark | undefined {
+  if (!me || !k || me.scene || state.day.phase !== 'playing') return undefined;
+  const pass = passToCatch(state, me, k.pass >= 1);
+  if (pass) return { kind: 'jump', ...pass.pos };
+  // Going up with a double jump left, Jump is still that.
+  const spare = k.canAirJump >= 1 && !me.airJumpUsed;
+  if (k.leapfrog >= 1 && !me.frogWant && (me.vel.y < 0 || !spare)) {
+    const pet = state.pets?.find((q) => q.owner === me.id && q.frog);
+    if (pet) return { kind: 'jump', x: pet.pos.x, y: pet.pos.y + 0.6, z: pet.pos.z };
+  }
+  if (k.stayUp >= 1 && k.canWallKick >= 1 && !spare && (me.wallTime ?? 0) > 0 && (me.mode === 'airborne' || me.mode === 'gliding')) return { kind: 'kick', x: me.pos.x, y: me.pos.y + 1, z: me.pos.z };
+  if (k.rollOn >= 1 && k.bargeTime > 0 && (me.roll ?? 0) >= ROLL.through) {
+    const list = crates(state.plan);
+    for (let d = 1; d <= 8; d++) {
+      const b = smashAhead(list, (id) => state.broken?.includes(id) ?? false, me, true, false, d);
+      if (b) return { kind: 'through', x: b.pos[0], y: b.pos[1] + b.size[1] / 2 + 0.3, z: b.pos[2] };
+    }
+  }
+  return undefined;
+}
 /** M38: the day whose animal hint has been said. */
 let hinted = -1;
 const e2e = Boolean(import.meta.env.VITE_E2E);
@@ -94,7 +131,14 @@ const isGuest = Boolean(roomParam) && !(e2e && params.get('host') === '1');
  * reached by URL: a co-op link (`?room=`, co-op is hidden for now), a fixed test day (`?parcels=`) or
  * `?mode=endless` (the older browser tests).
  */
-const roundMode = !fixed && !roomParam && params.get('mode') !== 'endless';
+/**
+ * Story mode, still being built: only `?story=<id>` opens it, and only then are its text, rules and screens fetched.
+ * Solo only: with a room in the link it says so.
+ */
+const stories = import.meta.glob<{ default: unknown }>('./data/story/*.json');
+const storyFile = stories[`./data/story/${params.get('story') ?? ''}.json`];
+const storyMode = Boolean(storyFile) && !fixed;
+const roundMode = !fixed && !roomParam && !storyMode && params.get('mode') !== 'endless';
 setRoundWords(roundMode); // M30: Stamp text in stars for rounds, Warmth in free play
 const roundLength = params.get('day') ? dayLength : ROUND.dayLength;
 
@@ -108,12 +152,19 @@ async function boot() {
   installStampDetail();
   // Graphics PR 5: ?gallery=stamps (DEV and E2E builds) lays every Stamp out for review, over the game.
   if ((import.meta.env.DEV || import.meta.env.VITE_E2E) && new URLSearchParams(location.search).get('gallery') === 'stamps') showStampGallery(stampDefs);
+  if (storyMode && roomParam) {
+    showNotice('One courier for this one', 'Stories are for one courier for now. You can still do the rounds together.', 'Back to menu', () => { location.href = menuUrl(); }, 'story-solo');
+    return;
+  }
   await initPhysics();
+  let story: StoryMode | null = null;
 
   let save: PlayerSave = loadSave();
   const playerName = (params.get('name') || save.name || 'Courier').slice(0, 20);
   if (params.get('name')) save = { ...save, name: playerName };
-  const profileOf = (s: PlayerSave): Profile => (fixed
+  const profileOf = (s: PlayerSave): Profile => (story
+    ? { rank: MAX_RANK, rankTest: false, look: lookOf(s, story.round().courier), unlocks: [], gear: [], pets: story.pets(), questsDone: [], round: story.round() }
+    : fixed
     ? { rank: MAX_RANK, rankTest: false, look: lookOf(s) }
     : roundMode
     ? {
@@ -325,6 +376,8 @@ async function boot() {
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
     // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
     { root: () => document.getElementById('tomorrow'), close: () => document.getElementById('tmr-back')?.click() },
+    // Naming an animal just won over: B keeps it as it is.
+    { root: () => document.getElementById('fb-ask'), close: () => document.getElementById('fb-ask-ok')?.click() },
     // The evening at home sits over the post-office shop (both are screens): it takes the controller first; B goes back.
     { root: () => document.getElementById('home'), close: () => document.getElementById('home-done')?.click() },
     // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).
@@ -348,7 +401,7 @@ async function boot() {
     settings: settings.toggle,
     map: () => map.toggle(),
     // D-pad ▼ is also Skip on the Stamp choice: it must not open the quest log then.
-    questLog: () => { if (!draftWaiting && document.getElementById('quest-btn')?.style.display !== 'none') questLog.toggle(); },
+    questLog: () => { if (story) story.togglePage(); else if (!draftWaiting && document.getElementById('quest-btn')?.style.display !== 'none') questLog.toggle(); },
     seeThrough: settings.toggleSee,
     zoom: (f) => renderer.follow.dolly(f),
     follow: () => { if (!draftWaiting) deliveries.cycle(); },
@@ -366,14 +419,17 @@ async function boot() {
 
   // The sim is cheap (well under 1 ms a tick), so slow frames catch up: the day clock keeps real time down to
   // about 2 fps instead of slowing whenever rendering drops below 12 fps.
-  const menuOpen = () => settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen);
+  const menuOpen = () => Boolean(story?.open) || Boolean(document.getElementById('fb-ask')) || settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen);
+  let upWas = 0;
   let onTick: (() => void) | null = null; // dev/e2e probe: runs after every sim tick
   const loop = createFixedLoop(() => {
     session.tick((t) => {
       // Play test after A7: with a menu open the courier waits (and in solo, the day): no movement or buttons reach
       // the sim, only AWAY.
       if (menuOpen()) { input.sample(t, renderer.follow.yawTarget); return { tick: t, moveX: 0, moveZ: 0, buttons: Button.AWAY }; }
-      return guide.filter(input.sample(t, renderer.follow.yawTarget));
+      const f = input.sample(t, renderer.follow.yawTarget);
+      // The Dispatch board is worked with Send alone: a click on it is no throw, and Q sets nothing down.
+      return guide.filter(map.isBoard ? { ...f, moveX: 0, moveZ: 0, buttons: f.buttons & Button.SEND } : f);
     });
     onTick?.();
   }, TICK_DT, Math.ceil(MAX_CATCH_UP / TICK_DT));
@@ -403,7 +459,7 @@ async function boot() {
     } : undefined,
   });
   const noMorning: MorningUi = { done: new Promise<void>(() => {}), start: () => {}, setRoster: () => {}, setStatus: () => {} };
-  let morning = roundMode ? noMorning : openMorning(dayNumber, true);
+  let morning = roundMode || storyMode ? noMorning : openMorning(dayNumber, true);
   const startFirstDay = () => {
     unlockAudio();
     if (host) host.start(fixed ? fixedParcels(host.roster.length) : { plan: makePlan(dayNumber) });
@@ -511,6 +567,7 @@ async function boot() {
     else if (e.type === 'drop' || e.type === 'throw') dropBlip();
     else if ((e.type === 'scatter' || e.type === 'smash') && e.playerId === session.localId) buzz('drop');
     else if (e.type === 'catch' || e.type === 'petFetch') pickupBlip();
+    else if (e.type === 'leapfrog') { boing(); if (e.playerId === session.localId) buzz('pickup'); }
     else if (e.type === 'delivered') {
       deliverJingle(e.record.stars, e.record.streak ?? 0);
       // The hand-off (M16): your own deliveries get the stamp; everyone's recipient reacts.
@@ -569,6 +626,7 @@ async function boot() {
   };
   /** M38: what a delivery writes in the field book, and the word for a good match. */
   const walked = (record: DeliveryRecord, state: ViewState) => {
+    if (storyMode) return; // a story writes nothing but its own slot
     const along = state.pets.filter((q) => q.owner === session.localId).map((q) => q.kind);
     if (!along.length || !state.plan) return;
     if (record.paws) hud.toast(`🐾 Just the right paws! <b>+1 ★</b> <span class="muted">${(save.animals[record.paws]?.name || getPetDef(record.paws).name)}</span>`, 2600);
@@ -579,7 +637,7 @@ async function boot() {
     }, record.paws));
   };
   const saveDay = (state: ViewState) => {
-    if (saved || fixed || !state.plan) return;
+    if (saved || fixed || storyMode || !state.plan) return;
     saved = true;
     const r = applyDay(save, state, session.localId, Boolean(host));
     summary = r.summary;
@@ -611,6 +669,7 @@ async function boot() {
     });
   };
   const showEndOfDay = (state: ViewState) => {
+    if (story) { story.ended(); return; }
     if (roundMode) { endRoundDay(); return; }
     saveDay(state);
     if (fixed) {
@@ -767,6 +826,17 @@ async function boot() {
   }
 
   let last = performance.now();
+  if (storyMode && host) {
+    const [{ openStory }, text] = await Promise.all([import('./ui/story'), storyFile!()]);
+    const content = text.default as StoryContent;
+    story = openStory({
+      content, host, hud, saved: save.story[content.id],
+      keep: (s) => persist({ ...save, story: { ...save.story, [content.id]: s } }),
+      begin: async (plan, length) => { unlockAudio(); await host!.nextDay(plan, params.get('day') ? dayLength : length); resetDay(); },
+      toTitle: () => { location.href = menuUrl(); },
+    });
+    host.setLocalProfile(profileOf(save));
+  }
   let frames = 0, fpsStart = last;
   const connectStart = last;
 
@@ -820,7 +890,7 @@ async function boot() {
     while (seen < ev.length) onEvent(ev[seen++]!, state);
 
     if (questFrame++ % 10 === 0) {
-      const qv = questView(state, session.localId, { done: save.quests.done });
+      const qv = story ? story.view() : questView(state, session.localId, { done: save.quests.done });
       renderer.setQuests(qv);
       hud.marks = qv.marks;
       questMarks = qv;
@@ -830,6 +900,11 @@ async function boot() {
     if (questFrame % 3 === 0 || map.isBoard) map.update(state, session.localId, questMarks.marks, questMarks.spots);
     if (touch) { const show = session.started && state.day.phase === 'playing'; if ((mapBtn.style.display !== 'none') !== show) mapBtn.style.display = show ? '' : 'none'; }
     questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts) && (!state.plan?.round || Boolean(state.plan.favour)));
+    story?.frame(input.lastDevice);
+    // Siri's Stay up: you hear each touch, a step higher every time.
+    const upNow = state.players.find((q) => q.id === session.localId)?.up ?? 0;
+    if (upNow > upWas) { stepUp(upNow); buzz('pickup'); }
+    upWas = upNow;
     renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);
@@ -893,7 +968,7 @@ async function boot() {
     if (touchUi) {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
-      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), hook: Boolean(k?.canHook), hookReady: Boolean(me?.hookAim && !me.scene), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
+      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), hook: Boolean(k?.canHook), hookReady: Boolean(me?.hookAim && !me.scene), jumpReady: ['jump', 'kick'].includes(moveMark(state, me, k)?.kind ?? ''), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
     }
     renderer.setChainGlow(hud.chainFull);
     // M38: once a day, what people have noticed about an animal that is out in this weather.
@@ -910,6 +985,7 @@ async function boot() {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
       hookMark.update(state.day.phase === 'playing' && me && !me.scene ? me.hookAim : undefined, (x, y, z) => renderer.project(x, y, z), input.lastDevice);
+      passMark.update(moveMark(state, me, k), (x, y, z) => renderer.project(x, y, z), input.lastDevice);
       trackBlind(state, session.localId, Boolean(k?.blindPost), townNow(baseLevel, state.plan, state.tick / TICK_RATE, state.day.dayLength).posOf);
     }
     music.setSwell(hud.chainFull && state.day.phase === 'playing');

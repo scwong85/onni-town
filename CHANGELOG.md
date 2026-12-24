@@ -1,5 +1,78 @@
 # Changelog
 
+## 2026-12-24 — Checks: the browser suite in three parts; the guest left in the lobby
+
+- The browser suite runs in three parts on three machines (`E2E_PART=1/3`); in one piece it took up to 74 minutes and ran out of time.
+- Co-op tests: the test-only connection could swap two messages when a page had been busy, so a guest heard *start* before *welcome* and stayed in the lobby. The real connection keeps them in order.
+
+## 2026-12-24 — Play test: naming with a controller, Siri's speed, the end of a story day
+
+- **Naming an animal works with a controller.** The question takes the pad, *Suggest a name* offers one (nobody has to type), and the game waits meanwhile. A jump still being pressed when it opens is no answer.
+- **Siri's Stay up is felt.** The first touch gives 2.5 m/s, the next two 1 each (it was 1.5 three times; the total is the same). Each touch has a puff and a rising note, and a wind trail grows behind her.
+- **Story mode says when a day can end.** A label stays on screen until you go on (it was a message for four seconds), and *Call it a day* is the highlighted button on the story page.
+
+## 2026-12-24 — Fix: Talk is offered only when it works
+
+- For three quarters of a second after a conversation the game takes no Talk (so a tap on the last line can't start another), but the prompt already said *Talk to Saga*, and the press was lost. The prompt now waits too.
+- *Wriggled free!* floats up over the courier instead of filling a second box beside *Catch!*.
+
+## 2026-12-23 — A story has its own animal
+
+- The animals the player has met stay in the town. A story brings its own, one at a time: from the first day (`animal: corgi`) or where it joins (`! animal corgi`). It walks with you at once and is there again the next morning.
+- In the demo a corgi joins at Old Bram's bench. The checker finds a story that asks for an animal that never comes.
+- The story screens are checked with a controller.
+
+## 2026-12-23 — Story mode framework (M40, first part; not visible yet)
+
+- **The tools for story mode, not the story.** Nothing changes for players: there is no button. `?story=demo` opens a three-day placeholder about a lost bun recipe, for one courier (a link with a room says so).
+- **Writing:** stories are text files in `story/`, turned into JSON by `tools/story.py` (`--check` in the tests). How to: `docs/story-writing.md`.
+- **What it can do:** scenes with branching replies, facts, trust and sides in words, letters to deliver, return, open or hold (a held one keeps its place in the bag), days of several kinds (never two alike in a row, a clock only on rounds and storms), a skill tree for Ronja that switches on Stamps the game already has, a story page, and a camera that moves in a little when two people talk (not with reduced motion).
+- **The checker** (`tests/story-check.test.ts`) finds scenes nobody reaches, facts nobody sets and dead ends, and plays every combination of the big choices; a bot plays many seeds to an ending.
+- **Not built yet:** the *follow* day, skill trees for the other couriers, story mode online, the story itself.
+- Save 28: a `story` slot for each story, apart from rounds, coins and Stamps. No protocol change.
+
+## 2026-12-23 — Fix: the HUD stays quiet on a slow device
+
+- On a device that runs the game slower than the clock, a walk counted as standing still and the whole HUD came back. The courier's speed is now measured in the game's own time.
+- Browser tests wait longer for things to appear, for slow CI machines; what they check is the same.
+
+## 2026-12-23 — Small fixes: animals, golden hour, zoom
+
+- **Animals say how to win them over:** within 10 m of one you have not met, its line shows in the prompt ("Jump beside it three times").
+- **The clock says *Golden hour* when it starts:** in a round that is the last sixth of the day, not the last fifth; twice as long on Lantern night, and from midday with Night Owl.
+- **Zooming no longer sends a pet:** on a controller LB is Send, and LB with the right stick zooms. A press with the stick is now only a zoom. A tap of Send counts as you let go, a hold after 0.2 s.
+
+## 2026-12-23 — Fix: closing the Dispatch board put mail down in front of you (play test)
+
+- **The cause:** B closes a panel and is also Drop. Still held a moment after the panel shut, it counted as a new Drop: what you held, or the next parcel from your satchel or a pet (even one far off on its errand), landed at your feet. It happened with the Dispatch board, the map, the settings and every other panel closed with B.
+- **The fix:** a controller press made in a panel belongs to it until you let go.
+- **Drop leaves pets on an errand alone:** with empty hands it takes the next parcel from your satchel or a pet at heel, no longer from one that is off delivering.
+- **Keyboard and mouse on the board:** a click on it no longer throws the parcel in your hands, Q no longer sets it down, and Send (X) closes the board for good (letting go of the key opened it again).
+
+## 2026-12-23 — Tutorials, tips and guides brought up to date
+
+- **How to play and tips:** subclasses (you convert at three Stamps, and the other style's Stamps go dormant), when Stamp picks come, how fragile, hot and cold mail loses stars, and the Mail Hook as it works now, also on the controls page.
+- **Keys:** tips name the button of the device in your hands (controller and phone showed the keyboard's), and the quest log, shop, briefing, morning and delivery list show your own bindings.
+- **Blurbs:** Ronja's Vault, Siri's kit, the pet shop, the rank 2 unlock and the commissions say what the game does.
+- `HELP.md`, `README.md`, `DESIGN.md`, `CREDITS.md` and the plans' status lines match the build. No rule, save or protocol change.
+
+## 2026-12-23 — Moves, slice 2: Leapfrog, Roll on, Stay up
+
+- **Wilma's Leapfrog:** when she jumps at a run, a pet runs ahead to where she comes down; Jump again bounces her off its back. A corgi sends her 3.9 m up and a goat 4.7 m (a jump is 1.6 m), at 9.5 m/s. Not with heavy or fragile mail. Each pet's `bounce` is in `pets.json`.
+- **Bruno's Roll on:** running on builds up to 10 m/s with wide turns, through crowds and crates. 40 m take 4.4 s instead of 6.7 s. The more he carries, the longer the roll waits for him when he stops.
+- **Siri's Stay up:** each roof, crate, wall or hook she touches without landing in the street makes her 1.5 m/s faster, three times, and gives back the double jump. 46 m over roofs take 5.8 s instead of 7.7 s. Her wall kick goes higher.
+- **You can see them:** *Jump!*, *Kick!* and *Roll through!* markers, a glowing Jump button on a phone, and a bar by the purse for the roll and for Siri's touches. Each has a one-time tip.
+- All three count in the fine line (15 moves).
+- **Fixed for guests online:** a guest who was in the lobby when the day began was not told anyone's Stamps, so the game did not predict their courier's own moves. The start message now carries them.
+- Protocol 38 (one more byte per courier, only while a move is in use). No save change.
+
+## 2026-12-23 — Climb, Vault and Pass (play test)
+
+- **Climbing starts almost at once:** about 0.2 s from the push to the top (was 0.6 s).
+- **Vault now pays:** Ronja springs off the obstacle into a long leap at 10 m/s. New crate rows stand along the streets in every district.
+- **Pass can be seen:** a **Jump!** marker (and a glowing Jump button on a phone) shows while a passed parcel is in the air, and a tap of up to 0.35 s now counts (was 0.2 s).
+- Protocol 37.
+
 ## 2026-12-23 — The Mail Hook slings you on (play test)
 
 - **It used to stop you:** a roof hook set you down slower than a run, a post only popped you up. Now, with the stick held, the hook slings you on at 10 m/s the way you steer, over the roof or round a corner. Let go of the stick to land on the roof as before.

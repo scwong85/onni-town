@@ -15,14 +15,15 @@ import {
 import { routineDefs, townsfolkAt, type NpcPose } from './routines';
 import type { Look } from './content';
 import { isFineLine, payLine, trackLine } from './lines';
-import { CARRY, carryLocks, isDuo, isThrowable, movementMods, tipCareOf, tipDistanceOf, tipWeightOf } from './carry';
+import { CARRY, carryLocks, isDuo, isThrowable, mayLeapfrog, movementMods, tipCareOf, tipDistanceOf, tipWeightOf } from './carry';
 import { aimThrow, stepFlight, THROW } from './flight';
 import {
   carryPoint, driftTemperature, findInteraction, haulsHeavy, heldParcel, isGoatLoad, BROKEN_BELOW, isHot, isSmall, landingDamage, PARCEL, parcelsFromPlan, petTakes, puffsOf, resetParcel, REWARDS, rewardsFor, scoreDelivery,
   temperatureQuality, shortfallReasons, type ParcelState,
 } from './parcels';
 import { createPhysics, initPhysics, type PhysicsWorld, type PlayerBody, CAPSULE_CENTER_Y, CAPSULE_RADIUS } from './physics';
-import { createPlayer, KEEP, MOVEMENT, SKIP, updatePlayer, type PlayerState } from './players';
+import type { StoryHook } from './storyhook';
+import { createPlayer, KEEP, LEAPFROG, MOVEMENT, ROLL, SKIP, updatePlayer, type PlayerState } from './players';
 import { mulberry32 } from './rng';
 import { hashSeed, stampDefs } from './stamps';
 import { inFreePool, landPick, resolvePick } from './free';
@@ -149,6 +150,8 @@ export type WorldEvent =
   | { tick: number; type: 'board'; playerId: number; open: boolean }
   | { tick: number; type: 'brace'; playerId: number }
   | { tick: number; type: 'ram'; playerId: number }
+  /** Wilma jumped off a pet's back (`slot`: which of hers). */
+  | { tick: number; type: 'leapfrog'; playerId: number; slot: number }
   | { tick: number; type: 'dispatch'; playerId: number; slot: number; senderId: string }
   /** M23b Ronja's Rush: a parcel stamped Express. */
   | { tick: number; type: 'express'; playerId: number; parcelUid: number }
@@ -199,6 +202,9 @@ export interface PetState {
   heelYaw?: number;
   spd?: number;
   settled?: boolean;
+  /** Leapfrog: running ahead of its jumping courier; `frog`: there, ready to be jumped off. */
+  ahead?: boolean;
+  frog?: boolean;
 }
 
 /** Plain data the renderer and UI read. No engine objects. Events are append-only. */
@@ -246,6 +252,8 @@ export interface World {
   begun: boolean;
   /** Ticks of the day a ride skips (travel is instant; the clock moves on at the end of the tick). */
   skip: number;
+  /** Story mode (storyworld.ts), when a story is being played. */
+  story?: StoryHook;
 }
 
 export interface WorldOptions { dayLength?: number; parcels?: readonly string[]; plan?: DayPlan }
@@ -345,10 +353,10 @@ export function dueOf(s: { plan: { parcels: Record<number, { due?: number } | un
 /** M23b Ronja's Rush: seconds an Express parcel without a due time gets; Photo Finish's last seconds; Stopwatch's lead. */
 export const EXPRESS = { fresh: 40, finish: 5, stopwatch: 30 } as const;
 /** The parcel Send would stamp Express: the one in her hands, else the first in her satchel (not one already late). */
-export function expressTarget<Q extends { uid: number; defId: string; delivered: boolean; holder: number | null; bag?: boolean; stack?: boolean; petOf?: number; pouch?: boolean; expressDue?: number }>(
+export function expressTarget<Q extends { letter?: boolean; uid: number; defId: string; delivered: boolean; holder: number | null; bag?: boolean; stack?: boolean; petOf?: number; pouch?: boolean; expressDue?: number }>(
   s: { parcels: readonly Q[]; plan: { parcels: Record<number, { due?: number } | undefined> }; day: { dayLength: number }; tick: number }, id: number,
 ): Q | undefined {
-  const mine = s.parcels.filter((q) => !q.delivered && (q.holder === id && !q.bag ? true : Boolean(q.bag && !q.stack && q.petOf === id)));
+  const mine = s.parcels.filter((q) => !q.delivered && !q.letter && (q.holder === id && !q.bag ? true : Boolean(q.bag && !q.stack && q.petOf === id)));
   const pick = mine.find((q) => q.holder === id && !q.bag) ?? mine.find((q) => q.bag);
   if (!pick || pick.expressDue !== undefined) return undefined;
   const due = dueOf(s, pick);
@@ -364,9 +372,9 @@ function stampExpress(s: WorldState, p: PlayerState): void {
   s.events.push({ tick: s.tick, type: 'express', playerId: p.id, parcelUid: q.uid });
 }
 /** M23b Postbag: what Ronja carries for a Route (hands, then satchel, in the order taken). */
-const routeCandidates = <Q extends { delivered: boolean; holder: number | null; bag?: boolean; stack?: boolean; pet?: boolean; petOf?: number; takenAt?: number; uid: number }>(parcels: readonly Q[], id: number): Q[] => [
+const routeCandidates = <Q extends { letter?: boolean; delivered: boolean; holder: number | null; bag?: boolean; stack?: boolean; pet?: boolean; petOf?: number; takenAt?: number; uid: number }>(parcels: readonly Q[], id: number): Q[] => [
   ...parcels.filter((q) => !q.delivered && q.holder === id && !q.bag),
-  ...parcels.filter((q) => !q.delivered && q.bag && !q.stack && !q.pet && q.petOf === id).sort((a, b) => (a.takenAt ?? a.uid) - (b.takenAt ?? b.uid)),
+  ...parcels.filter((q) => !q.delivered && !q.letter && q.bag && !q.stack && !q.pet && q.petOf === id).sort((a, b) => (a.takenAt ?? a.uid) - (b.takenAt ?? b.uid)),
 ];
 /**
  * The order Send would mark a Route in: nearest recipient next, from where she stands, up to `max` stops.
@@ -559,6 +567,15 @@ function addParcel(world: World, planned: PlannedParcel): number {
   return uid;
 }
 
+/** Story mode: a letter goes in the courier's bag, where it takes a place until they decide about it. */
+export function giveLetter(world: World, p: PlayerState, letter: { id: string; name: string; from: string; to: string }): void {
+  const s = world.state;
+  const planned: PlannedParcel = { defId: 'odd_letter', recipientId: letter.to, spawn: [p.pos.x, p.pos.y, p.pos.z], letter: { id: letter.id, name: letter.name } };
+  const uid = s.plan.parcels.length;
+  s.plan.parcels.push(planned);
+  s.parcels.push({ ...parcelsFromPlan({ parcels: [planned] })[0]!, uid, since: s.tick, takenAt: s.tick, bag: true, petOf: p.id });
+}
+
 const PICKS = [Button.PICK1, Button.PICK2, Button.PICK3] as const;
 
 /** Where the townsfolk are this tick (M11). */
@@ -617,6 +634,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     const snack = edge(Button.SNACK);
     const giveBackNow = edge(Button.RETURN);
     const send = edge(Button.SEND);
+    const callIt = edge(Button.CALL_IT);
     const throwHeld = isDown(raw, Button.THROW);
     const throwReleased = p.throwPrev && !throwHeld;
     p.throwPrev = throwHeld;
@@ -668,7 +686,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
         p.sendHeld = 0;
         if (!playing || p.scene) p.board = false;
         else if (send && raw.target !== undefined) dispatchPet(s, p, npcDefs[raw.target]?.id ?? '');
-        else if (send) { p.board = false; s.events.push({ tick: s.tick, type: 'board', playerId: p.id, open: false }); }
+        // The press that closes it is spent: letting go of it opens nothing, and holding it on sends no pet.
+        else if (send) { p.board = false; p.sendHeld = HERD.hold; s.events.push({ tick: s.tick, type: 'board', playerId: p.id, open: false }); }
       } else if (isDown(raw, Button.SEND) && playing && !p.scene) {
         const was = p.sendHeld;
         p.sendHeld += dt;
@@ -703,7 +722,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     }
     const locked = !playing || p.scene !== null || p.ride > 0 || onBreak(s, p);
     const active = s.players.filter((q) => q.active);
-    const mods = movementMods(p, active, s.parcels, p.perks, world.env, level, s.plan?.drafts ? s.tick / TICK_RATE : undefined, now.folk);
+    const mods = movementMods(p, active, s.parcels, p.perks, world.env, level, s.plan?.drafts ? s.tick / TICK_RATE : undefined, now.folk, s.pets);
     // M17b: coffee, and the downpour's wind under a glider.
     if (p.coffeeEnds > s.tick) mods.speedMul *= COFFEE_WALK;
     if (happening(s, 'downpour')) { mods.glideSpeed *= 1.2; mods.glideFall *= 0.8; }
@@ -723,7 +742,9 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
     // The Ram (M23c Bulldozer): straight ahead, through walkers, breaking what is in the way.
     const ramming = p.ram > 0 && !locked;
     if (ramming) { mods.ramSpeed = p.perks.ram * p.perks.ramFar / RAM.time; mods.push = { x: 0, z: 0 }; mods.solid = []; }
-    if ((charged || ramming) && playing && !locked) smash(world, p, ramming);
+    // Roll on (Bruno): once he rolls he goes through what a barge breaks (Tower has given that up).
+    const rolling = Boolean(mods.roll) && p.perks.bargeTime > 0 && (p.roll ?? 0) >= ROLL.through;
+    if ((charged || ramming || rolling) && playing && !locked) smash(world, p, ramming, rolling);
     // A brace (M23c Tower): he stands stock still for half a second.
     const stock = !locked && braced(s, p) && p.grounded;
     const ahead = { ...raw, moveX: Math.sin(p.facing), moveZ: Math.cos(p.facing) };
@@ -738,6 +759,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       if (q && at) mods.hookGive = { id: q.recipientId, x: at.x, y: at.y + 1, z: at.z, reach: mods.hook.reach };
     }
     updatePlayer(p, locked ? emptyInput(s.tick) : stock ? { ...raw, moveX: 0, moveZ: 0, buttons: raw.buttons & ~Button.JUMP } : ramming ? ahead : raw, dt, world.bodies[i]!, mods);
+    if (p.did?.includes('leapfrog')) s.events.push({ tick: s.tick, type: 'leapfrog', playerId: p.id, slot: s.pets.find((q) => q.owner === p.id && q.frog)?.slot ?? 0 });
     if (stock) { p.vel.x = 0; p.vel.z = 0; }
     if (ramming) {
       p.ram = Math.max(0, p.ram - dt);
@@ -866,7 +888,8 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       ...courierOpts(s, p),
     });
     const hadScene = p.scene !== null;
-    if (p.scene?.talk) {
+    if (playing && world.story?.step(world, p, { next: interact, drop, picked, callIt })) { /* a story scene has the courier */ }
+    else if (p.scene?.talk) {
       if (drop) p.scene = null;
       else if (interact && !choosing) {
         p.scene.line += 1;
@@ -954,7 +977,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       release(s, held, p.id, active);
       scatter(world, p);
     } else if (drop) {
-      // Empty hands: set down what the satchel and the pets carry, one per press (play test after M15).
+      // Empty hands: set down what the satchel and the pets at heel carry, one per press (play test after M15).
       const kept = nextKept(s, p.id);
       if (kept) setDown(s, kept, p);
     }
@@ -1051,7 +1074,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
   world.physics.step(dt);
   s.tick += 1 + world.skip;
   world.skip = 0;
-  advanceClock(s);
+  advanceClock(world);
 }
 
 /**
@@ -1116,7 +1139,7 @@ export const PAPER_ROUND = { reach: 2, tip: 0.25 };
 
 /** M23b Postbag's rank II: the first letter in her satchel whose recipient is home, letterbox in reach, is delivered too. */
 function slotPair(world: World, p: PlayerState, from: Vec3, now: TownNow): void {
-  const q = world.state.parcels.find((x) => !x.delivered && x.bag && !x.stack && !x.pet && x.petOf === p.id && slotsIn(x.defId)
+  const q = world.state.parcels.find((x) => !x.delivered && !x.letter && x.bag && !x.stack && !x.pet && x.petOf === p.id && slotsIn(x.defId)
     && (() => { const box = letterboxOf(world.level, x.recipientId); return Boolean(box) && Math.hypot(from.x - box!.x, from.z - box!.z) <= slotReachOf(world.state, p) + LETTERBOX.reach; })()
     && atHome(world.level, x.recipientId, now.posOf(x.recipientId)));
   if (!q) return;
@@ -1204,7 +1227,7 @@ function throwParcel(world: World, p: PlayerState, parcel: ParcelState, now: Tow
  * close ahead gets a plain throw instead. The lob goes `ahead` m/s faster than he runs and `up` m/s up. Caught in the air
  * within `reach` m it sends him up at `bounce` m/s, `gain` m/s faster, once per air time.
  */
-export const PASS = { tap: 0.2, speed: 3, near: 10, cone: 0.7, ahead: 1, up: 10, reach: 1.8, high: 1.6, low: 0.6, bounce: 9.5, gain: 1 } as const;
+export const PASS = { tap: 0.35, speed: 3, near: 10, cone: 0.7, ahead: 1, up: 10, reach: 1.8, high: 1.6, low: 0.6, bounce: 9.5, gain: 1 } as const;
 
 function passing(p: PlayerState, parcel: ParcelState, now: TownNow): boolean {
   if ((p.tapFor ?? 0) > PASS.tap || Math.hypot(p.vel.x, p.vel.z) < PASS.speed || isDuo(parcel.defId) || parcel.stack) return false;
@@ -1506,18 +1529,22 @@ export const SMASH = { secs: 20, warmSecs: 10, warmth: 2, reach: 0.45 } as const
 /** The boxes Bruno can break today (town props plus the day's event ones). */
 export const breakables = (level: Level): Box[] => level.boxes.filter((b) => b.breakable);
 
-/** M22 Bruno at full charge: break the breakable box just ahead of him. */
-function smash(world: World, p: PlayerState, ram = false): void {
-  const s = world.state;
-  const r = CAPSULE_RADIUS + SMASH.reach;
+/** The breakable box just ahead of him (`reach` m on), if it still stands. `wide`: rolling, his shoulders count too. Guests predict with it. */
+export function smashAhead(list: readonly Box[], isBroken: (id: string) => boolean, p: { pos: Vec3; facing: number }, wide = false, fences = false, reach: number = SMASH.reach): Box | undefined {
+  const r = CAPSULE_RADIUS + reach, w = wide ? CAPSULE_RADIUS : 0;
   const ax = p.pos.x + Math.sin(p.facing) * r, az = p.pos.z + Math.cos(p.facing) * r, feet = p.pos.y - CAPSULE_CENTER_Y;
-  for (const b of breakables(world.level)) {
+  return list.find((b) => !isBroken(b.breakable!) && (fences || !ramOnly(b.breakable!))
+    && Math.abs(ax - b.pos[0]) <= b.size[0] / 2 + w && Math.abs(az - b.pos[2]) <= b.size[2] / 2 + w
+    && feet <= b.pos[1] + b.size[1] / 2 - 0.2 && p.pos.y + CAPSULE_CENTER_Y >= b.pos[1] - b.size[1] / 2);
+}
+
+/** M22 Bruno at full charge, or rolling: break the breakable box just ahead of him. */
+function smash(world: World, p: PlayerState, ram: boolean, rolling: boolean): void {
+  const s = world.state;
+  // Fences and hedges: only Juggernaut's Ram (M23c).
+  const b = smashAhead(breakables(world.level), (id) => s.broken[id] !== undefined, p, rolling, ram && p.perks.juggernaut > 0);
+  if (b) {
     const id = b.breakable!;
-    if (s.broken[id] !== undefined) continue;
-    // Fences and hedges: only Juggernaut's Ram (M23c).
-    if (ramOnly(id) && !(ram && p.perks.juggernaut)) continue;
-    if (Math.abs(ax - b.pos[0]) > b.size[0] / 2 || Math.abs(az - b.pos[2]) > b.size[2] / 2) continue;
-    if (feet > b.pos[1] + b.size[1] / 2 - 0.2 || p.pos.y + CAPSULE_CENTER_Y < b.pos[1] - b.size[1] / 2) continue;
     s.broken[id] = p.perks.clearTheWay ? -1 : s.tick + SMASH.secs * TICK_RATE;
     world.physics.setBroken(id, true);
     p.smashedAt = s.tick;
@@ -1525,9 +1552,8 @@ function smash(world: World, p: PlayerState, ram = false): void {
     // Road Works (M23c): what a Ram breaks leaves a speed strip behind.
     if (ram && p.perks.roadWorks) (s.strips = (s.strips ?? []).filter((q) => s.tick < q.until)).push({ x: b.pos[0], y: b.pos[1] - b.size[1] / 2, z: b.pos[2], until: s.tick + RAM.strip * TICK_RATE });
     // Bulldozer's cost: every hit at full charge knocks the top parcel loose.
-    const top = p.perks.bargeKnock ? topOfStack(s, p.id) : undefined;
+    const top = p.perks.bargeKnock && (ram || p.charge >= 1) ? topOfStack(s, p.id) : undefined;
     if (top) slideOff(s, p, top);
-    return;
   }
 }
 
@@ -1737,11 +1763,15 @@ function release(s: WorldState, parcel: ParcelState, playerId: number, active: r
   s.events.push({ tick: s.tick, type: 'drop', playerId, parcelUid: parcel.uid });
 }
 
-/** What Drop with empty hands sets down next: the satchel first, then the pets, last slot first (the same order everywhere). */
-export function nextKept<Q extends { uid: number; delivered: boolean; pet: boolean; bag?: boolean; petOf?: number; petSlot?: number }>(
-  s: { parcels: readonly Q[] }, id: number,
+/**
+ * What Drop with empty hands sets down next: the satchel first, then the pets, last slot first (the same order everywhere).
+ * Only pets at heel (play test): one that is off somewhere keeps what it carries, or a stray Drop undoes its delivery.
+ */
+export function nextKept<Q extends { letter?: boolean; uid: number; delivered: boolean; pet: boolean; bag?: boolean; petOf?: number; petSlot?: number }>(
+  s: { parcels: readonly Q[]; pets?: readonly { owner: number; slot?: number; errand?: number; fetching?: number; out?: boolean }[] }, id: number,
 ): Q | undefined {
-  const mine = s.parcels.filter((q) => !q.delivered && (q.pet || q.bag) && (q.petOf ?? 0) === id);
+  const away = new Set((s.pets ?? []).filter((q) => q.owner === id && (q.out || (q.errand ?? -1) !== -1 || (q.fetching ?? -1) >= 0)).map((q) => q.slot ?? 0));
+  const mine = s.parcels.filter((q) => !q.delivered && !q.letter && (q.bag || (q.pet && !away.has(q.petSlot ?? 0))) && (q.petOf ?? 0) === id);
   return mine.sort((a, b) => Number(Boolean(b.bag)) - Number(Boolean(a.bag)) || (b.petSlot ?? 0) - (a.petSlot ?? 0) || b.uid - a.uid)[0];
 }
 
@@ -1755,11 +1785,11 @@ function setDown(s: WorldState, parcel: ParcelState, p: PlayerState): void {
 
 /** Can this courier give this parcel back? It must be theirs (hands, cart, satchel or pet), and no quest's. */
 export function canGiveBack(
-  s: { parcels: readonly { uid: number; delivered: boolean; holder: number | null; holder2: number | null; pet: boolean; bag?: boolean; petOf?: number }[]; plan?: { parcels: readonly { quest?: unknown }[] } | null },
+  s: { parcels: readonly { uid: number; delivered: boolean; holder: number | null; holder2: number | null; pet: boolean; bag?: boolean; petOf?: number }[]; plan?: { parcels: readonly { quest?: unknown; letter?: unknown }[] } | null },
   id: number, uid: number,
 ): boolean {
   const q = s.parcels.find((x) => x.uid === uid);
-  if (!q || q.delivered || s.plan?.parcels[uid]?.quest) return false;
+  if (!q || q.delivered || s.plan?.parcels[uid]?.quest || s.plan?.parcels[uid]?.letter) return false;
   return q.holder === id || q.holder2 === id || ((q.pet || Boolean(q.bag)) && (q.petOf ?? 0) === id);
 }
 
@@ -2063,6 +2093,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   const owner = s.players[pet.owner];
   if (!owner || !owner.active) return;
   const def = getPetDef(pet.kind);
+  if ((pet.errand ?? -1) !== -1 || pet.fetching >= 0) { delete pet.ahead; delete pet.frog; }
   const carrying = keptByPet(s, pet);
   const cap = carryOf(pet.kind, owner.perks.petCarry, owner.perks.heavyHerd > 0);
   // Kennel Club (M23c Dispatcher): errands go quicker while 2 or more pets are out.
@@ -2174,6 +2205,7 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
     }
     return;
   }
+  if (runAhead(world, pet, owner, dt)) return;
   dropRoute(pet);
   // M27: the pet feels its courier's turns a moment late (the spot behind them swings round, not jumps).
   const yaw = owner.facing;
@@ -2238,6 +2270,44 @@ function updatePet(world: World, pet: PetState, dt: number, now: TownNow): void 
   if (speed > 0.2) pet.facing = Math.atan2(dx, dz);
 }
 
+/** Leapfrog: how fast a pet runs ahead (m/s), the steps it takes on the way (m), how near the spot it is ready, and the slowest jump it runs for (m/s). */
+export const AHEAD = { run: 16, step: 1, ready: 1, speed: 3 } as const;
+/** Where a pet standing at height `y` can meet its courier's back on the way down, if they are jumping on (Leapfrog); null if not, or if no pet can stand there. */
+function meetAt(world: World, p: PlayerState, y: number): { x: number; z: number; t: number } | null {
+  if (p.grounded || !p.jumped || p.mode === 'mantling' || p.mode === 'hooking' || p.scene || Math.hypot(p.vel.x, p.vel.z) < AHEAD.speed) return null;
+  let at: { x: number; z: number; t: number } | null = null;
+  // The ground under the spot may lie higher or lower than under the pet: once more from there.
+  for (let i = 0, floor = y; i < 2; i++) {
+    const h = p.pos.y - CAPSULE_CENTER_Y - floor - LEAPFROG.high / 2, g = MOVEMENT.gravity, d = p.vel.y * p.vel.y + 2 * g * h;
+    if (d < 0) return null;
+    const t = Math.max(0, p.mode === 'gliding' && p.vel.y < 0 ? h / -p.vel.y : (p.vel.y + Math.sqrt(d)) / g);
+    at = { x: p.pos.x + p.vel.x * t, z: p.pos.z + p.vel.z * t, t };
+    if (t > 1.6 || petBlocked(world.level, at.x, at.z, y, AHEAD.step, world.state.broken)) return null;
+    floor = petGroundY(world.level, at.x, at.z, y, AHEAD.step);
+  }
+  return at;
+}
+/** Leapfrog (Wilma): when she jumps on the run, the pet at heel that bounces highest of those that can make it runs to where she comes down. */
+function runAhead(world: World, pet: PetState, owner: PlayerState, dt: number): boolean {
+  const s = world.state;
+  const spotFor = (q: PetState) => {
+    const at = meetAt(world, owner, q.pos.y);
+    return at && Math.hypot(at.x - q.pos.x, at.z - q.pos.z) <= AHEAD.run * at.t + AHEAD.ready ? at : null;
+  };
+  const at = mayLeapfrog(s.parcels, owner.id, owner.perks) ? spotFor(pet) : null;
+  const rank = (q: PetState) => getPetDef(q.kind).bounce + (q.ahead ? 100 : 0) - q.slot / 100;
+  if (!at || heelPets(s.pets, owner.id).some((q) => q !== pet && rank(q) > rank(pet) && spotFor(q))) { delete pet.ahead; delete pet.frog; return false; }
+  dropRoute(pet);
+  const x = at.x - pet.pos.x, z = at.z - pet.pos.z, d = Math.hypot(x, z), speed = Math.min(AHEAD.run, d / dt);
+  pet.ahead = true; pet.settled = false; pet.spd = 0;
+  pet.vel = d > 1e-3 ? { x: (x / d) * speed, y: 0, z: (z / d) * speed } : { x: 0, y: 0, z: 0 };
+  pet.pos = stepPet(world.level, pet, dt, AHEAD.step, s.broken, false);
+  if (d > 0.2) pet.facing = Math.atan2(x, z);
+  pet.heelYaw = owner.facing;
+  if (Math.hypot(at.x - pet.pos.x, at.z - pet.pos.z) <= AHEAD.ready) pet.frog = true; else delete pet.frog;
+  return true;
+}
+
 /** What a courier's pets and satchel can still take, from what the renderer and UI see (same rules as the sim). */
 export function keeperRoom(
   state: { pets?: readonly { owner: number; slot?: number; kind: PetKind; errand?: number }[]; parcels: readonly { delivered: boolean; pet: boolean; bag?: boolean; stack?: boolean; petOf?: number; petSlot?: number }[] },
@@ -2270,7 +2340,7 @@ export const stopFront = (stop: readonly number[], out: number): Vec3 => {
 
 /** Post bus stops running today (M15): both ends of the line once Fog Point is open. */
 export const openStops = (plan: DayPlan | null | undefined, level: Level = baseLevel): { id: string; to: string; x: number; y: number; z: number }[] => {
-  if (!plan?.drafts) return [];
+  if (!plan?.drafts && !plan?.story) return [];
   const open = plan.open ?? [];
   const out: { id: string; to: string; x: number; y: number; z: number }[] = [];
   // R2: a line (town and Fog Point by bus, the Island and the Skerries by ferry) runs once the region at one end is open.
@@ -2391,6 +2461,7 @@ export const isMorning = (tick: number, dayLength: number) => dayFraction(tick, 
 
 function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: string, now: TownNow, via?: DeliveryRecord['via']): void {
   const s = world.state;
+  if (parcel.letter) { world.story?.meet(world, p, npcId); return; } // story mode: what to do with it is the courier's choice
   const remote = via !== undefined && via !== 'chain';
   // M37 Night Owl: golden hour from midday.
   const golden = isGoldenHour(dayFraction(s.tick, s.day.dayLength), p.perks.nightOwl ? Math.max(0.5, s.plan.goldenFraction) : s.plan.goldenFraction);
@@ -2669,6 +2740,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
 
 function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): void {
   const s = world.state;
+  if (world.story?.meet(world, p, npcId)) return;
   const count = p.talkCount[npcId] ?? 0;
   const held = heldParcel(s.parcels, p.id);
   const pose = now.folk.find((f) => f.id === npcId);
@@ -2688,7 +2760,7 @@ function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): v
     return;
   }
   // M21: on a round day only today's favour (sim/favours.ts) is on offer, from its giver, once.
-  const offer = s.plan.round ? roundFavour(s, p, npcId) : questOffer({
+  const offer = s.plan.story ? null : s.plan.round ? roundFavour(s, p, npcId) : questOffer({
     seed: s.plan.seed, npcId, rank: p.rank, weather: s.plan.weather, restored: s.plan.restored,
     done: p.questsDone, today: p.questsToday, active: p.quests, inTown: inTownToday(s, now),
   });
@@ -3158,8 +3230,12 @@ export function offerSubclass(s: WorldState, p: PlayerState): void {
   s.events.push({ tick: s.tick, type: 'draft', playerId: p.id, round: -1, offers });
 }
 
-function advanceClock(s: WorldState): void {
+function advanceClock(world: World): void {
+  const s = world.state;
   if (s.day.phase !== 'playing') return;
+  const story = world.story?.clock(world) ?? 'run';
+  if (story === 'wait') return;
+  if (story === 'end') { sunset(s); return; }
   const f = dayFraction(s.tick, s.day.dayLength);
   if (!s.day.goldenAnnounced && f >= 1 - s.plan.goldenFraction) {
     s.day.goldenAnnounced = true;
@@ -3173,11 +3249,12 @@ function advanceClock(s: WorldState): void {
     && s.players.some((p) => p.active && p.perks.nightShift > 0 && s.pets.some((q) => q.owner === p.id && isOut(q)));
   if (night) s.day.nightShift = (s.day.nightShift ?? 0) + 1;
   else if (waits) s.day.overtime = (s.day.overtime ?? 0) + 1;
-  else if (hasEnded(f)) {
-    s.day.phase = 'ended';
-    s.players.forEach((p) => { p.scene = null; });
-    s.events.push({ tick: s.tick, type: 'sunset' });
-  }
+  else if (hasEnded(f)) sunset(s);
+}
+function sunset(s: WorldState): void {
+  s.day.phase = 'ended';
+  s.players.forEach((p) => { p.scene = null; });
+  s.events.push({ tick: s.tick, type: 'sunset' });
 }
 
 export interface DayResults {

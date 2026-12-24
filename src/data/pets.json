@@ -7,6 +7,7 @@
   "carry": 0,
   "fetch": true,
   "speed": 7.5,
+  "bounce": 11,
   "variants": [
    {
     "name": "Ginger",
@@ -48,6 +49,7 @@
   "cost": 800,
   "carry": 1,
   "speed": 7.5,
+  "bounce": 12,
   "variants": [
    {
     "name": "Grey",
@@ -74,6 +76,7 @@
   "carry": 1,
   "catches": true,
   "speed": 8,
+  "bounce": 11,
   "variants": [
    {
     "name": "White",
@@ -101,6 +104,7 @@
   "carry": 2,
   "sniff": true,
   "speed": 8,
+  "bounce": 11.5,
   "variants": [
    {
     "name": "Red",
@@ -127,6 +131,7 @@
   "carry": 1,
   "duo": true,
   "speed": 6.5,
+  "bounce": 13,
   "variants": [
    {
     "name": "White",
@@ -159,6 +164,7 @@
   "cost": 0,
   "carry": 1,
   "speed": 8,
+  "bounce": 11.5,
   "wild": true,
   "variants": [
    {
@@ -186,6 +192,7 @@
   "cost": 0,
   "carry": 1,
   "speed": 8,
+  "bounce": 11.5,
   "wild": true,
   "variants": [
    {

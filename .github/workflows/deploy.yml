@@ -1,13 +1,13 @@
 name: CI and deploy
 
-# Pull requests run every check. Main is only ever updated by merging a pull request that has already passed them,
-# so a push to main just builds and deploys (no second round of tests). A manual run on main redeploys the same way.
-# A change that touches only Markdown files (docs, plans, the changelog, the README) runs nothing: no checks on the
-# pull request, and no build or deploy when it lands on main. Any other file in the change runs everything as before.
+# Pull requests run every check. Publishing to GitHub Pages on merge is switched off for now (the game is hosted
+# elsewhere): a push to main runs nothing. A manual run on main still builds and publishes to Pages.
+# To publish on every merge again, uncomment the three `push` lines below.
+# A change that touches only Markdown files (docs, plans, the changelog, the README) runs no checks.
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['**/*.md']
+  # push:
+  #   branches: [main]
+  #   paths-ignore: ['**/*.md']
   pull_request:
     paths-ignore: ['**/*.md']
   workflow_dispatch:
@@ -28,6 +28,26 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # Prove the production build works too, so a broken build is caught before the merge.
+      - run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+
+  # The browser suite in three parts, each on a machine of its own: in one piece it took over an hour on a slow one.
+  browser:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       # The browser download alone took 14 minutes on one run: cache it, keyed by the Playwright version.
       - id: pw
         run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -41,10 +61,8 @@ jobs:
       - if: steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
       - run: npm run test:e2e
-      # Prove the production build works too, so a broken build is caught before the merge.
-      - run: npm run build
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/
+          E2E_PART: ${{ matrix.part }}/3
 
   build:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

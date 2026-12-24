@@ -1,6 +1,6 @@
 # The gameplay plan: one loop for story, animals and rounds (for review)
 
-Status: **M37, M38 and M39 built (2026-12-23), waiting for play tests**; the moves slice (`R-platformer-moves.md`) comes before M40; M40 onwards not started. Plan written 2026-12-22. No spoilers. What differs from this plan is listed in `CHANGELOG.md`.
+Status: **M37, M38 and M39 built (2026-12-23), waiting for play tests**; the moves slice (`R-platformer-moves.md`) comes before M40; of M40 only the framework is built (`docs/story-writing.md`, no story text yet); M41 onwards not started. Plan written 2026-12-22. No spoilers. What differs from this plan is listed in `CHANGELOG.md`.
 
 This replaces the gameplay parts and the milestone lists of `S0-story-mode.md` and `R-collect-loop-research.md`. Those two stay as background: the research, the sources and the technical detail. Where they disagree with this file, this file wins.
 

@@ -11,6 +11,8 @@ export const IGNORE_ERROR = 0.02;
 export const SOFT_MAX = 0.3;
 const SOFT_FRACTION = 0.5;
 const HISTORY = 240;
+/** Snapshots (a second's worth) a crate broken here waits for the host to say so. */
+const BREAK_WAIT = 20;
 const VIS_DECAY_MS = 120;
 
 interface Entry { pos: Vec3; frame: InputFrame; locked: boolean; mods: MoveMods }
@@ -44,10 +46,21 @@ export class Predictor {
   /** M22: switch the broken breakables' colliders off (and mended ones back on), as the host has them. */
   syncBroken(ids: readonly string[]): void {
     const now = new Set(ids);
+    for (const [id, left] of this.ahead) if (now.has(id) || left <= 0) this.ahead.delete(id); else { this.ahead.set(id, left - 1); now.add(id); }
     for (const id of now) if (!this.broken.has(id)) this.physics.setBroken(id, true);
     for (const id of this.broken) if (!now.has(id)) this.physics.setBroken(id, false);
     this.broken = now;
   }
+
+  /** Bruno goes through a crate at speed: it gives way here at once, and stands again if the host does not agree within a second. */
+  private ahead = new Map<string, number>();
+  breakAhead(id: string): void {
+    if (this.broken.has(id)) return;
+    this.ahead.set(id, BREAK_WAIT);
+    this.broken.add(id);
+    this.physics.setBroken(id, true);
+  }
+  isBroken(id: string): boolean { return this.broken.has(id); }
 
   private applySnapshot(s: SnapPlayer): void {
     const p = this.state;
@@ -67,6 +80,7 @@ export class Predictor {
     p.burst = s.burst ?? 0; p.slide = s.slide ?? 0; p.slideCd = s.slideCd ?? 0;
     p.mantle = s.mantle ?? 0; p.mantleLen = s.mantleLen ?? 0; if (s.mantleTo) p.mantleTo = { ...s.mantleTo }; else delete p.mantleTo;
     p.vault = s.vault ?? 0; p.sinceLand = s.sinceLand ?? 1; p.hop = s.hop ?? false; p.jumped = s.jumped ?? false; p.passUsed = s.passUsed ?? false; p.downhill = s.downhill ?? false;
+    p.roll = s.roll ?? 0; p.up = s.up ?? 0; p.frogWant = s.frogWant ?? false;
     p.hookT = s.hookT ?? 0; p.hookLast = s.hookLast ?? -1; p.hookHeldPrev = s.hookHeldPrev ?? false; if (s.hookTo) p.hookTo = { ...s.hookTo }; else delete p.hookTo;
     this.body.teleport(p.pos);
   }

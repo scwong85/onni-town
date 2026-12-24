@@ -97,9 +97,10 @@ export class TouchControls {
   }
 
   /** Show only the buttons that do something for this courier right now (a Trainee has no sled). */
-  setAbilities(a: { sled: boolean; dash: boolean; hook?: boolean; hookReady?: boolean; send?: boolean; sendIcon?: 'paw' | 'express' | 'route' | 'herd' | 'board' | 'brace' | 'ram' }): void {
+  setAbilities(a: { sled: boolean; dash: boolean; hook?: boolean; hookReady?: boolean; jumpReady?: boolean; send?: boolean; sendIcon?: 'paw' | 'express' | 'route' | 'herd' | 'board' | 'brace' | 'ram' }): void {
     this.padEls.get('sled')!.style.display = a.sled ? '' : 'none';
     this.padEls.get('dash')!.style.display = a.dash ? '' : 'none';
+    this.padEls.get('jump')!.classList.toggle('ready', Boolean(a.jumpReady));
     const hook = this.padEls.get('hook')!;
     hook.style.display = a.hook ? '' : 'none';
     // It lights up while there is something to catch.

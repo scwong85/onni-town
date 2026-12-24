@@ -1,6 +1,6 @@
 # M32: Dawn in a different district
 
-Status: **plan for review.** Asked for on 2026-12-21: "Right now every day starts in Harbour. Harbour + Old Town + the Hill + the lighthouse is a good run... The Island/Skerries, Fog Point and Chinatown are underutilized, even with the transit. Plan so that each day starts at a different district. Do the research to improve gameplay and flow. If needed, those regions can be expanded too, for example make Chinatown more houses and happenings."
+Status: **built** (see `CHANGELOG.md`). Asked for on 2026-12-21: "Right now every day starts in Harbour. Harbour + Old Town + the Hill + the lighthouse is a good run... The Island/Skerries, Fog Point and Chinatown are underutilized, even with the transit. Plan so that each day starts at a different district. Do the research to improve gameplay and flow. If needed, those regions can be expanded too, for example make Chinatown more houses and happenings."
 
 Written against `main` after M31 (save v25, protocol 32). Everything marked *proposal* is a recommendation, not an existing rule.
 

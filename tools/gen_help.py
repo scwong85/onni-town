@@ -162,8 +162,8 @@ def sec_cards():
 
 def sec_gear_pets():
     g = table(["Gear", "Cost (Coins)", "Effect"], [[x["name"], x["cost"], x["blurb"]] for x in J("gear")])
-    p = table(["Pet", "Cost (Coins)", "Carries", "Ability"],
-              [[x["name"], x["cost"], x.get("carry", 0), x["blurb"]] for x in J("pets")])
+    p = table(["Pet", "Carries", "Ability"],
+              [[x["name"], x.get("carry", 0), x["blurb"]] for x in J("pets")])
     return g + "\n\n" + p
 
 

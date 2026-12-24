@@ -27,7 +27,7 @@
   "id": "pets",
   "name": "The pet shop",
   "icon": "🐾",
-  "blurb": "Adopt a helper; choose who comes along each morning.",
+  "blurb": "Choose who comes along. Animals are met around town, not bought.",
   "counter": [
    -15.6,
    0,

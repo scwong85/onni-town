@@ -200,14 +200,16 @@ body.touch, body.touch canvas { touch-action:none; }
 .bargain { color:#b0432e; }
 #touch .pad-hook { right:82px; bottom:144px; width:52px; height:52px; font-size:13px; background:rgba(244,197,120,.92); }
 #touch .pad-hook.idle { opacity:.45; }
+#touch .pad-jump.ready { box-shadow:0 0 0 4px #fff, 0 0 18px 7px rgba(255,196,61,.95); animation:hookready .35s ease-in-out infinite alternate; }
+body.reduce-motion #touch .pad-jump.ready { animation:none; }
 #touch .pad-hook.ready { background:#ffd34d; box-shadow:0 0 0 4px #fff, 0 0 18px 7px rgba(255,196,61,.95); animation:hookready .7s ease-in-out infinite alternate; }
 @keyframes hookready { from { transform:scale(1); } to { transform:scale(1.14); } }
 body.reduce-motion #touch .pad-hook.ready { animation:none; }
-#hook-mark { position:fixed; left:0; top:0; display:none; align-items:center; gap:6px; padding:3px 10px 3px 5px; border-radius:99px; background:#ffe08a; border:2px solid #8a6414; color:#4a3508; font:800 14px var(--body); white-space:nowrap; pointer-events:none; z-index:9; box-shadow:0 2px 8px rgba(51,65,92,.35); }
-#hook-mark.on { display:inline-flex; }
-#hook-mark i { font-style:normal; margin-left:4px; } #hook-mark kbd { margin:0; }
-body.touch #hook-mark { font-size:11px; padding:2px 8px; }
-body:has(> .screen) #hook-mark { display:none; }
+.mark { position:fixed; left:0; top:0; display:none; align-items:center; gap:6px; padding:3px 10px 3px 5px; border-radius:99px; background:#ffe08a; border:2px solid #8a6414; color:#4a3508; font:800 14px var(--body); white-space:nowrap; pointer-events:none; z-index:9; box-shadow:0 2px 8px rgba(51,65,92,.35); }
+.mark.on { display:inline-flex; }
+.mark i { font-style:normal; margin-left:4px; } .mark kbd { margin:0; }
+body.touch .mark { font-size:11px; padding:2px 8px; }
+body:has(> .screen) .mark { display:none; }
 #touch .pad-send { right:196px; bottom:122px; width:48px; height:48px; font-size:22px; background:rgba(147,196,125,.9); }
 body.touch #prompt { left:50%; transform:translateX(-50%); bottom:auto; top:64px; font-size:15px; max-width:70vw; text-align:center; }
 body.touch #charge { bottom:auto; top:110px; }
@@ -563,6 +565,7 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span { anima
 .fb-page { border:2px solid var(--line); border-radius:10px; padding:8px 10px; text-align:left; font-size:13px; } .fb-page h3 { margin:0 0 4px; font-size:16px; } .fb-page.unmet { border-style:dashed; } .fb-page.full { border-color:#e0a030; }
 .fb-tasks { list-style:none; padding:0; margin:6px 0; } .fb-tasks li.done { font-weight:600; } .fb-name input { font:inherit; width:9em; margin:2px 6px 2px 4px; padding:2px 6px; border-radius:6px; border:2px solid var(--line); }
 .fb-first { text-align:center; margin-bottom:10px; } .fb-first .btn { margin:4px; }
+.fb-ask-row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
 .ui.fb-ask { position:fixed; left:0; right:0; bottom:18vh; display:flex; justify-content:center; z-index:30; pointer-events:none; } .ui.fb-ask .card { pointer-events:auto; max-width:360px; text-align:center; }
 .album { max-width:760px; } .album-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:8px; }
 .album-cell { font:inherit; border:0; background:transparent; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11px; color:inherit; cursor:pointer; padding:4px; border-radius:8px; text-align:center; } .album-cell:hover, .album-cell:focus-visible { background:#33415c10; }

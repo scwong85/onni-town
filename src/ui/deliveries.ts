@@ -1,5 +1,6 @@
 import { isFineLine, LINE, movesIn } from '../sim/lines';
 import { icon } from './icons';
+import { bindingLabel } from '../input/keymap';
 import { getNpcDef, getParcelDef } from '../sim/content';
 import { cracksOf, puffsOf } from '../sim/parcels';
 import { TICK_RATE } from '../sim/constants';
@@ -15,8 +16,9 @@ import type { Device } from '../input';
 /** The list's help line, in the device's own words (graphics PR 1: phones had keyboard and pad keys). */
 export const deliveryHelp = (device: Device): string =>
   device === 'touch' ? 'tap a row to follow · ✕ return to sender'
-  : device === 'gamepad' ? 'd-pad ▲: follow · hold: return · ✕ return to sender'
-  : 'R: follow · hold R: return · ✕ return to sender';
+  : followHelp(device === 'gamepad' ? padName(bindingLabel('follow', 'gamepad')) : bindingLabel('follow'));
+const padName = (k: string): string => (/^[▲▼◀▶]$/.test(k) ? `d-pad ${k}` : k);
+const followHelp = (k: string): string => `${k ? `${k}: follow · hold: return · ` : ''}✕ return to sender`;
 
 /** Where a point is on screen: x, y in pixels; `behind` when it is behind the camera. */
 export type Project = (x: number, y: number, z: number) => { x: number; y: number; behind: boolean };
@@ -272,7 +274,7 @@ export class DeliveryList {
       rows.push({
         uid: q.uid,
         open: `<div class="row${strong ? ' follow' : ''}" data-uid="${q.uid}" style="--tint:${tint}">${numbered ? `<span class="num">${i + 1}</span>` : ''}<span class="ico">${ICON[where]}</span>`,
-        what: `${q.route && q.routeOf === localId ? `<b class="route-no">${q.route}</b> ` : ''}<b>${getParcelDef(q.defId).name}</b>${heavy ? ` <span class="heavy" title="Heavy: tips more">${icon('weight')}</span>` : ''} → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${q.expressDue !== undefined ? ` · <span class="due">Express ${Math.max(0, Math.ceil((q.expressDue - f) * state.day.dayLength))} s</span>` : due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span>`,
+        what: `${q.route && q.routeOf === localId ? `<b class="route-no">${q.route}</b> ` : ''}<b>${state.plan?.parcels[q.uid]?.letter?.name ?? getParcelDef(q.defId).name}</b>${heavy ? ` <span class="heavy" title="Heavy: tips more">${icon('weight')}</span>` : ''} → ${riddle ? `<i>${riddle}</i>` : `<b>${to.name}</b>`}<br><span class="muted">${doing}${q.expressDue !== undefined ? ` · <span class="due">Express ${Math.max(0, Math.ceil((q.expressDue - f) * state.day.dayLength))} s</span>` : due !== undefined ? ` · <span class="due">${dueWords(due - f)}</span>` : ''}</span>`,
         dir: riddle ? '' : `<i style="transform:rotate(${(angle - Math.PI / 2).toFixed(2)}rad)">➤</i>${Math.round(dist)} m`,
         ret: canGiveBack(state, localId, q.uid) ? `<button class="ret" data-uid="${q.uid}" title="Return to sender">✕</button>` : '',
       });

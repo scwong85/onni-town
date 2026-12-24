@@ -171,7 +171,7 @@ export function showHome(o: HomeOptions): { close: () => void } {
       <div><button class="btn tiny" id="cook-${k.id}" ${ok ? '' : 'disabled'}>${full ? 'Pockets full' : 'Cook · 1 🌙'}</button> ${pinBtn(k.id)}</div></div>`;
   }).join('')}</div><p class="muted">Pockets: ${o.snacks.length} / ${POCKETS}. Gifts from the people you deliver to, and things you find, become tomorrow's snacks.</p>`;
   const petsPane = () => !o.pets.length
-    ? '<p class="muted hm-nopet">No pet walks with you yet. Buy one in a pet shop in town and it will be waiting here tonight.</p>'
+    ? '<p class="muted hm-nopet">No pet walks with you yet. Meet an animal around town and it will be waiting here in the evening.</p>'
     : `<div class="hm-pets">${o.pets.map((k, slot) => {
       const d = getPetDef(k as PetKind);
       const pts = h.bonds[k] ?? 0, lv = bondOf(h, k), prog = bondProgress(pts);

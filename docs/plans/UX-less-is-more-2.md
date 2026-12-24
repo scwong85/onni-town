@@ -1,6 +1,6 @@
 # Less is more, part 2: fewer interruptions, more play
 
-Status: **research for review, 2026-12-20. Nothing here is built.** Part 1 (`UX-less-is-more.md`, M29) cleared the screen
+Status: **research for review, 2026-12-20. The cuts agreed from it were built as M30 (`M30-stars-only-rounds.md`).** Part 1 (`UX-less-is-more.md`, M29) cleared the screen
 while walking. This part looks at the next layer of load: how often the game stops you, how many numbers it asks you to
 track, and how many screens sit between two days. It also asks the other half of the question: what makes a day *fun*,
 not only calm.

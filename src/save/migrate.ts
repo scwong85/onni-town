@@ -1,3 +1,4 @@
+import { readSlots } from '../sim/storyslot';
 import { emptyHome, FURNITURE, HOME, getMaterial, KITCHEN, MAX_BOND, rescaleBond, SLOTS, type HomeState } from '../sim/home';
 import { emptyFree, FREE, slotsUsed, type FreeBook } from '../sim/free';
 import { getGear, getParcelDef, getPetDef, isPetKind, npcDefs } from '../sim/content';
@@ -173,6 +174,8 @@ export function migrate(raw: unknown): PlayerSave {
     r = { ...r, version: 26, animals: Object.fromEntries(owned.map((k) => [k, newPage(0, '')])) };
   }
   if (r.version === 26) r = { ...r, version: 27, postmarks: [] };
+  // v27 -> v28: story mode, with no story begun.
+  if (r.version === 27) r = { ...r, version: 28, story: {} };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -218,7 +221,8 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 27,
+    version: 28,
+    story: readSlots(r.story),
     postmarks: strs(r.postmarks).filter((id) => Boolean(taskDef(id)?.challenge)),
     animals: bookOf(r.animals, ownedPets),
     free,

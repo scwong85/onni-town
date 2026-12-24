@@ -93,6 +93,8 @@ export interface PetDef {
   duo?: boolean;
   /** Trot speed (m/s). */
   speed: number;
+  /** Leapfrog (Wilma): how fast (m/s) its back sends her up. */
+  bounce: number;
   /** M38: only met in the town, never sold. */
   wild?: boolean;
   /** Graphics PR 8 (render only): coats to choose from; the renderer picks one per pet, deterministically. */

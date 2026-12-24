@@ -84,8 +84,33 @@ const fits = (w: TalkCondition | undefined, c: TalkContext): boolean => {
 };
 const specificity = (w: TalkCondition | undefined) => (w ? Object.keys(w).length : 0);
 
-/** Pick today's conversation: a hint about who you carry for first, then the most fitting unheard one. */
-export function pickTalk(c: TalkContext): { convo: number; about: number } {
+/** A scene of story mode, as far as picking goes: `when` as for any talk, and what the story itself asks (`StoryTalks.open`). */
+export interface StoryTalk { id: string; npc: string; when?: TalkCondition; priority?: number }
+export interface StoryTalks {
+  talks: readonly StoryTalk[];
+  /** The story's own conditions hold (facts, trust, seen or not, the day). */
+  open: (t: StoryTalk) => boolean;
+  /** How particular those conditions are, on top of `when`. */
+  weight: (t: StoryTalk) => number;
+}
+
+/** The story scene that fits best: priority first, then the most particular, then by the day's seed. */
+function pickStory(c: TalkContext, story: StoryTalks): string | undefined {
+  const own = story.talks.filter((t) => t.npc === c.npcId && fits(t.when, c) && story.open(t));
+  if (!own.length) return undefined;
+  const score = (t: StoryTalk) => (t.priority ?? 0) * 1000 + specificity(t.when) + story.weight(t);
+  const best = Math.max(...own.map(score)), top = own.filter((t) => score(t) === best);
+  const rng = mulberry32(hashSeed(c.seed, 0x5ce7e, npcDefs.findIndex((n) => n.id === c.npcId) + 1));
+  return top[Math.floor(rng() * top.length)]!.id;
+}
+
+/**
+ * Pick today's conversation: a hint about who you carry for first, then the most fitting unheard one. In story mode a
+ * scene of the story comes before all of it (`scene`); with none to play, they chat as on any other day.
+ */
+export function pickTalk(c: TalkContext, story?: StoryTalks): { convo: number; about: number; scene?: string } {
+  const scene = story && pickStory(c, story);
+  if (scene !== undefined) return { convo: 0, about: NO_ABOUT, scene };
   const rng = mulberry32(hashSeed(c.seed, 0x7a1c, c.playerId, npcDefs.findIndex((n) => n.id === c.npcId), c.count));
   const others = c.inTown.filter((id) => id !== c.npcId);
   const gossip = talks.map((t, i) => ({ t, i })).filter(({ t }) => t.npc === '*');

@@ -55,7 +55,7 @@ describe('M39 task days', () => {
       }
       expect(w.state.task!.result).toBe('passed');
       if (def.kind === 'storm') expect(w.state.task!.lost).toBe(def.parcels.length - def.need!);
-    });
+    }, 20_000); // the storm runs 100 s of the game
   }
 
   it('a storm left alone is lost', async () => {

@@ -146,6 +146,8 @@ export function createHandoffFx(scene: THREE.Scene, makeParcel: (defId: string) 
       }
       if (confetti.instanceColor) confetti.instanceColor.needsUpdate = true;
     },
+    /** A small puff of air (Siri's Stay up). */
+    puff(at: { x: number; y: number; z: number }): void { const v = new THREE.Vector3(at.x, at.y, at.z); for (let k = 0; k < 6; k++) emit('steam', v, k); },
     /** The recipient holds the parcel and reacts for a couple of seconds. */
     react(npcId: string, defId: string, r: Reaction): void {
       const old = held.findIndex((h) => h.npcId === npcId);

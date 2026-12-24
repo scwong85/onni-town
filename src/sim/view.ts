@@ -70,6 +70,12 @@ export interface ViewPlayer {
   braceAt?: number;
   /** M23c Bulldozer: ramming now (guests), or seconds of Ram left (host and solo). */
   ramming?: boolean;
+  /** Bruno's Roll on (0..1); Siri's touches above the street (Stay up); Wilma has pressed for the pet below. How long a wall can still be kicked, and the spent double jump: the local courier's only. */
+  roll?: number;
+  up?: number;
+  frogWant?: boolean;
+  wallTime?: number;
+  airJumpUsed?: boolean;
   ram?: number;
   /** M17b (host only): Snacks in the pockets, coffee's end tick, a bun eaten, the map eaten, the lucky postbox found. */
   snacks?: readonly string[];
@@ -80,12 +86,13 @@ export interface ViewPlayer {
 }
 
 export interface ViewPet { owner: number; slot?: number; kind: PetKind; pos: Vec3; facing: number; moving: boolean; /** M18: the parcel it is taking on an errand (-1 or absent: none). */ errand?: number;
+  /** Leapfrog: waiting ahead to be jumped off. */ frog?: boolean;
   /** M23c: out on an errand or a pickup, and who it is going to. */ out?: boolean; to?: string }
 
 /** M38: an animal out in town, not yet won over. */
 export interface ViewWild { kind: PetKind; pos: Vec3; facing: number; moving: boolean; progress: number }
 
-export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { bag?: boolean; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; streamed?: boolean; surprise?: ParcelState['surprise']; stack?: boolean; pouch?: boolean; expressDue?: number; route?: number; routeOf?: number };
+export type ViewParcel = Pick<ParcelState, 'uid' | 'defId' | 'recipientId' | 'condition' | 'temperature' | 'holder' | 'holder2' | 'flying' | 'delivered' | 'pos' | 'pet' | 'late' | 'forPlayer'> & { bag?: boolean; petOf?: number; petSlot?: number; cart?: boolean; withSender?: boolean; streamed?: boolean; surprise?: ParcelState['surprise']; stack?: boolean; pouch?: boolean; expressDue?: number; route?: number; routeOf?: number; pass?: boolean; letter?: boolean };
 
 export interface ViewState {
   /** May be fractional on a guest (interpolated). */

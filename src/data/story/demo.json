@@ -1,0 +1,879 @@
+{
+ "id": "demo",
+ "title": "The missing bun recipe",
+ "courier": "ronja",
+ "facts": {
+  "missing": "Aino's bun recipe card has gone missing.",
+  "bookmark": "Old Bram saw the card in a gardening book.",
+  "pot": "Saga used the card to line a flowerpot, by mistake.",
+  "card": "You found the card. Half of it has washed away.",
+  "asked_nicely": ""
+ },
+ "clocks": {},
+ "sides": {
+  "bakery": "The bakery regulars"
+ },
+ "days": [
+  {
+   "id": "first",
+   "shape": "quiet",
+   "title": "A morning without buns",
+   "src": "demo/1-story.txt:19",
+   "goal": "See who is up in the square.",
+   "until": {
+    "k": "seen",
+    "id": "saga_note"
+   },
+   "places": {
+    "saga_florist": "bench_w"
+   }
+  },
+  {
+   "id": "second",
+   "shape": "question",
+   "title": "Where did the card go?",
+   "src": "demo/1-story.txt:24",
+   "goal": "Find out who had the recipe card last.",
+   "weather": "fog",
+   "until": {
+    "k": "fact",
+    "id": "card"
+   },
+   "places": {
+    "saga_florist": "flowerbeds"
+   }
+  },
+  {
+   "id": "third",
+   "shape": "quiet",
+   "title": "Something in the oven",
+   "src": "demo/1-story.txt:30",
+   "goal": "Take what you found to Aino.",
+   "until": {
+    "k": "seen",
+    "id": "baking"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "morning",
+   "npc": "",
+   "at": "dawn",
+   "src": "demo/2-scenes.txt:3",
+   "days": [
+    "first"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The town is waking up. Something is missing. It takes you a moment."
+      },
+      {
+       "who": "you",
+       "text": "No smell of buns."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "aino_missing",
+   "npc": "aino_baker",
+   "at": "talk",
+   "src": "demo/2-scenes.txt:8",
+   "days": [
+    "first"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "No buns today, I'm afraid. My recipe card is gone."
+      },
+      {
+       "who": "aino_baker",
+       "text": "It was my grandmother's. I had it on Sunday, right here."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Who was in on Sunday?",
+       "to": 3
+      },
+      {
+       "text": "Could the corgi sniff it out?",
+       "if": {
+        "k": "animal",
+        "id": "corgi"
+       },
+       "to": 4
+      },
+      {
+       "text": "I'll keep my eyes open.",
+       "to": 5
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "missing"
+       }
+      },
+      {
+       "do": {
+        "k": "point",
+        "by": 1
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Bram, for his rye. And Saga, for a bit of everything."
+      }
+     ],
+     "next": 2
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The corgi sniffs the counter, then your pocket."
+      },
+      {
+       "who": "aino_baker",
+       "text": "Good idea. Wrong biscuit."
+      },
+      {
+       "go": 1
+      }
+     ],
+     "next": 2
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "That's kind. Ask gently, will you? I don't want a fuss."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "asked_nicely"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "aino_baker",
+        "by": 1
+       }
+      }
+     ],
+     "next": 2
+    }
+   ]
+  },
+  {
+   "id": "saga_note",
+   "npc": "saga_florist",
+   "at": "talk",
+   "src": "demo/2-scenes.txt:26",
+   "days": [
+    "first"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "missing"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "The recipe card? Oh. Oh dear."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "asked_nicely"
+       },
+       "who": "saga_florist",
+       "text": "Aino isn't cross? You're sure?"
+      },
+      {
+       "who": "",
+       "text": "Saga folds a piece of paper, small, and then smaller."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Is everything all right?",
+       "to": 2
+      },
+      {
+       "text": "Do you know where it is?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "letter",
+        "id": "note"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "It will be. Would you take her this?"
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "saga_florist",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Take her this note. Please don't read it."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_early",
+   "npc": "saga_florist",
+   "at": "talk",
+   "src": "demo/2-scenes.txt:39",
+   "days": [
+    "first"
+   ],
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "fact",
+     "id": "missing"
+    }
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Lovely morning. Have you been to the bakery yet?"
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "bram_day1",
+   "npc": "old_bram",
+   "at": "talk",
+   "src": "demo/2-scenes.txt:45",
+   "days": [
+    "first"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "No buns? I was married to a baker once. It passes."
+      },
+      {
+       "who": "",
+       "text": "A corgi comes out from under his bench and sits down on your foot."
+      },
+      {
+       "who": "old_bram",
+       "text": "He isn't mine. He just goes where the buns are."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "corgi"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "evening",
+   "npc": "",
+   "at": "dusk",
+   "src": "demo/2-scenes.txt:52",
+   "days": [
+    "first"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The lamps come on. The bakery window stays dark a little longer than usual."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "note",
+        "is": "bag"
+       },
+       "who": "",
+       "text": "Saga's note is still in your bag."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "bram_book",
+   "npc": "old_bram",
+   "at": "talk",
+   "src": "demo/2-scenes.txt:59",
+   "days": [
+    "second"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "A card? Small, brown, jam on the corner? I saw it in a gardening book."
+      },
+      {
+       "who": "old_bram",
+       "text": "Marking the page on tulips."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bookmark"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Whose book was it?",
+       "to": 2
+      },
+      {
+       "text": "You climb well for your age, Bram.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Now, who do we know that grows tulips?"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Ha! Come here. I'll show you how to throw a line."
+      },
+      {
+       "do": {
+        "k": "teach",
+        "id": "hook"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_pot",
+   "npc": "saga_florist",
+   "at": "talk",
+   "src": "demo/2-scenes.txt:70",
+   "days": [
+    "second"
+   ],
+   "if": {
+    "k": "any",
+    "of": [
+     {
+      "k": "fact",
+      "id": "bookmark"
+     },
+     {
+      "k": "fact",
+      "id": "pot"
+     }
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "It's in a flowerpot. One of mine, by the fountain. I'm so sorry."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It was an honest mistake.",
+       "to": 2
+      },
+      {
+       "text": "You should have said so.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "pot"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "You're kinder than I would be."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "saga_florist",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "I know. I did try."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_shy",
+   "npc": "saga_florist",
+   "at": "talk",
+   "src": "demo/2-scenes.txt:81",
+   "days": [
+    "second"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "bookmark"
+      }
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "pot"
+      }
+     }
+    ]
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Sorry, I can't stop. So many tulips."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "the_pot",
+   "npc": "",
+   "at": "spot",
+   "src": "demo/2-scenes.txt:87",
+   "spot": [
+    4,
+    0,
+    9
+   ],
+   "look": "flower",
+   "days": [
+    "second"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "pot"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "A flowerpot, and under the tulips, a brown card. Half the ink has run."
+      },
+      {
+       "who": "you",
+       "text": "\"Butter, sugar, and then plenty of...\" Plenty of what?"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "card"
+       }
+      },
+      {
+       "do": {
+        "k": "point",
+        "by": 1
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "aino_waiting",
+   "npc": "aino_baker",
+   "at": "talk",
+   "src": "demo/2-scenes.txt:95",
+   "days": [
+    "second"
+   ],
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Any luck? No, don't tell me. Tell me."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "baking",
+   "npc": "aino_baker",
+   "at": "talk",
+   "src": "demo/2-scenes.txt:102",
+   "days": [
+    "third"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "That's it! Or half of it, anyway."
+      },
+      {
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "fact",
+          "id": "pot"
+         },
+         {
+          "k": "trust",
+          "id": "saga_florist",
+          "min": 1
+         }
+        ]
+       },
+       "who": "aino_baker",
+       "text": "Saga came by. We're fine. She brought tulips."
+      },
+      {
+       "who": "aino_baker",
+       "text": "So. Do we guess what's missing, or start again?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Guess. Your grandmother would.",
+       "to": 2,
+       "big": {
+        "id": "recipe",
+        "is": "old"
+       }
+      },
+      {
+       "text": "Start again. Your own card this time.",
+       "to": 3,
+       "big": {
+        "id": "recipe",
+        "is": "new"
+       }
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "endDay"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "recipe",
+        "is": "old"
+       }
+      },
+      {
+       "who": "aino_baker",
+       "text": "She guessed at everything."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "recipe",
+        "is": "new"
+       }
+      },
+      {
+       "who": "aino_baker",
+       "text": "Mine. All right. Fetch me a pen."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_last",
+   "npc": "saga_florist",
+   "at": "talk",
+   "src": "demo/2-scenes.txt:113",
+   "days": [
+    "third"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "I've labelled all my flowerpots now. Every one."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  }
+ ],
+ "letters": [
+  {
+   "id": "note",
+   "name": "Saga's note",
+   "from": "saga_florist",
+   "to": "aino_baker",
+   "big": true,
+   "on": {
+    "deliver": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "Aino reads it twice, then laughs out loud."
+       },
+       {
+        "who": "aino_baker",
+        "text": "A flowerpot! Oh, Saga. She could have just said."
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "pot"
+        }
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "saga_florist",
+         "by": 1
+        }
+       },
+       {
+        "do": {
+         "k": "side",
+         "id": "bakery",
+         "by": 1
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "return": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "You take the note back to Saga, seal and all."
+       },
+       {
+        "who": "saga_florist",
+        "text": "You are right. I should tell her myself, not in a note."
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "saga_florist",
+         "by": 1
+        }
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "aino_baker",
+         "by": -1
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "open": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "\"Aino, I am so sorry. I lined a flowerpot with your card. I thought it was a shopping list. Saga\""
+       },
+       {
+        "do": {
+         "k": "fact",
+         "id": "pot"
+        }
+       },
+       {
+        "do": {
+         "k": "trust",
+         "id": "saga_florist",
+         "by": -1
+        }
+       }
+      ],
+      "next": -1
+     }
+    ],
+    "hold": [
+     {
+      "steps": [
+       {
+        "who": "",
+        "text": "You keep the note in your bag. It can wait."
+       }
+      ],
+      "next": -1
+     }
+    ]
+   },
+   "src": "demo/1-story.txt:34"
+  }
+ ],
+ "endings": [
+  {
+   "id": "old",
+   "title": "The old buns",
+   "text": [
+    "Aino bakes from the half that is left and guesses the rest.",
+    "They taste nearly the same. Nobody says \"nearly\"."
+   ],
+   "if": {
+    "k": "chose",
+    "id": "recipe",
+    "is": "old"
+   },
+   "src": "demo/1-story.txt:56"
+  },
+  {
+   "id": "new",
+   "title": "A new bun",
+   "text": [
+    "You write a new card together. It has jam on it before it is dry.",
+    "By noon the square smells of something nobody has a name for yet."
+   ],
+   "src": "demo/1-story.txt:60"
+  }
+ ]
+}

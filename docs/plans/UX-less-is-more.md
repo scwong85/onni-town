@@ -1,6 +1,6 @@
 # Less is more: a streamlining study
 
-Status: **agreed 2026-12-19; M29 in progress.** Decisions are in section 10.
+Status: **agreed 2026-12-19; built as M29 (2026-12-20).** Decisions are in section 10.
 
 ## 1. The feedback
 

@@ -1,4 +1,5 @@
 import { stampWords } from './words';
+import { bindingLabel } from '../input/keymap';
 import { bottleStories } from '../sim/finds';
 import { bindTryOn, bindWardrobe, clothesHtml, gearHtml, liveStage, petsHtml, type WardrobeTab } from './wardrobe';
 import { keepFocus, leave } from './feel';
@@ -71,7 +72,7 @@ export function showMorning(o: MorningOptions): MorningUi {
     <p>Parcels: <b>${o.parcelName}</b></p>
     ${o.fetchWish ? `<p id="fetch-wish">💭 ${o.fetchWish}</p>` : ''}
     ${o.giftGivers?.length ? `<p id="gift-givers">🎁 Feeling generous today: <b>${o.giftGivers.map(esc).join(', ')}</b> <span class="muted">A 2-star delivery to them always brings a gift home.</span></p>` : ''}
-    <p class="muted">The day lasts about ${o.dayMinutes} minute${o.dayMinutes === 1 ? '' : 's'}. Read the time from the sky.${f ? ' A Stamp draft opens as you set off (keys 1 / 2 / 3).' : ''}</p>
+    <p class="muted">The day lasts about ${o.dayMinutes} minute${o.dayMinutes === 1 ? '' : 's'}. The clock at the top shows how it goes.${f ? ` A Stamp pick opens as you set off (${(['pick1', 'pick2', 'pick3'] as const).map((a) => bindingLabel(a)).filter(Boolean).join(' / ')}, or tap a card).` : ''}</p>
     <p id="lobby-status" class="muted"></p>
     <div id="invite" style="display:none">
       <p class="muted">Share this link with up to 3 friends:</p>
@@ -82,7 +83,7 @@ export function showMorning(o: MorningOptions): MorningUi {
     ${host ? `<button class="btn" id="start-day">Start day</button>
     ${o.onInvite ? '<button class="btn" id="invite-btn" style="background:#6fa8dc;margin-left:8px">Invite friends</button>' : ''}
     ${o.onRounds ? '<button class="btn small secondary" id="to-rounds" style="margin-left:8px">Back to rounds</button>' : ''}
-    <p class="muted">Enter, F or controller X also starts</p>` : ''}
+    <p class="muted">${['Enter', bindingLabel('interact')].filter(Boolean).join(' or ')} also starts</p>` : ''}
   </div>`;
   const root = el(html, 'ui screen', 'morning');
   document.body.appendChild(root);
