@@ -3742,7 +3742,8 @@ describe('Story mode (framework)', () => {
       const at = await page.evaluate((n) => { const f = (window as any).__onni.folk().find((x: any) => x.id === n); return { x: f.x, y: f.y, z: f.z }; }, id);
       await teleport(page, at.x + 0.9, at.y + 0.95, at.z + 0.9);
       await page.waitForFunction((n) => { const el = document.querySelector<HTMLElement>('#prompt'); return el?.style.display === 'block' && el.textContent!.includes(n); }, name, { timeout: 10_000 });
-      await page.keyboard.press('KeyE', { delay: 60 });
+      // (On a round the first press may take the parcel they are holding out.)
+      for (let i = 0; i < 4 && !await story((r) => Boolean(r.talk)); i++) { await page.keyboard.press('KeyE', { delay: 60 }); await page.waitForTimeout(900); }
       await read(say);
     };
     const spot = async (id: string, say?: readonly string[]) => {

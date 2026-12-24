@@ -6,6 +6,7 @@ body.story-mode:has(> .screen) #objective, body.story-mode:has(> .screen) #deliv
 .st-card h2 { margin-top:0; }
 .st-kind { text-align:center; margin:0 0 2px; font-size:13px; }
 .st-goal { font-size:18px; text-align:center; }
+#story-ending .st-goal { font-size:16px; line-height:1.35; margin:7px 0; }
 #story-dawn .muted:not(.st-skill .muted), #story-evening p { text-align:center; }
 .st-foot { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px; bottom:-20px; margin-bottom:-20px; padding-bottom:20px; }
 .st-foot .btn { margin-top:0; }
@@ -36,7 +37,7 @@ body:has(> .screen) #story-done { display:none !important; }
 body.touch #story-btn { right:auto; left:calc(58px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); }
 body.touch:has(> .screen) #story-btn { display:none !important; }
 @media (max-height: 460px) {
-  .st-goal { font-size:16px; margin:3px 0; } .st-page h3 { font-size:15px; } .st-facts li { font-size:13px; margin:2px 0; }
+  .st-goal { font-size:16px; margin:3px 0; } #story-ending .st-goal { font-size:14px; margin:3px 0; } .st-page h3 { font-size:15px; } .st-facts li { font-size:13px; margin:2px 0; }
   .st-skill { padding:4px 8px; } .st-skill .muted { font-size:11px; }
   #dialogue .replies { gap:5px; margin-top:4px; }
 }
