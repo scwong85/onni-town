@@ -3878,31 +3878,47 @@ describe('Story mode (framework)', () => {
     await page.click('#st-next');
     // Day 2: a point to spend, then the round.
     await page.click('#st-skills');
-    await page.click('[data-skill="double_jump"]');
+    await page.click('[data-skill="legs"]');
+    await page.click('#st-learn');
     await page.click('#st-skills-done');
     await morning();
-    await meet('halla_post', 'Halla');
+    expect(await story((r) => r.state.skills.legs)).toBe(1);
+    await meet('rasmus_clerk', 'Rasmus');
+    await spot('gull_market');
+    await spot('gull_quay');
+    expect(await story((r) => r.state.letters.grain.at)).toBe('bag');
+    await meet('hilda_sorter', 'Hilda');
+    await meet('old_bram', 'Bram');
+    await meet('mrs_pip', 'Pip');
     await meet('rasmus_clerk', 'Rasmus');
     await evening();
-    // Day 3.
+    // Day 3: the second countdown of a day comes out of the first.
     await morning();
-    await meet('juho_net', 'Juho');
-    await spot('the_steps');
     await meet('mrs_pip', 'Pip');
-    await meet('halla_post', 'Halla');
+    await meet('rasmus_clerk', 'Rasmus');
+    await spot('the_steps');
+    await spot('pip_key');
+    await spot('steps_back');
+    expect(await story((r) => Boolean(r.state.facts.juho_safe))).toBe(true);
+    await meet('mrs_pip', 'Pip');
+    expect(await story((r) => r.state.letters.old.at)).toBe('delivered');
     await evening();
-    // Day 4: the hook works from the moment it is taught.
+    // Day 4: the hook works from the moment it is taught, and the climb is over.
     await morning();
-    await meet('henrik_ropes', 'Henrik');
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].perks.canHook)).toBeGreaterThan(0);
-    await spot('the_tin');
+    await page.evaluate(() => { (window as any).__onni.world.state.task.result = 'passed'; });
+    await expect.poll(() => story((r) => r.state.tasks.cliffs)).toBe('passed');
+    await meet('meri_painter', 'Meri');
+    await spot('the_tin', ['Take the letter']);
+    await meet('ronja_halme', 'Halme');
     await meet('hilda_sorter', 'Hilda');
     await evening();
-    // Day 5: the last letter.
+    // Day 5: a chase in the fog, and the last letter.
     await morning();
-    await spot('track_foot');
-    await spot('track_meadow');
-    await spot('the_flask');
+    await spot('fog_1');
+    await spot('fog_2');
+    await spot('gate_met');
+    await meet('halla_post', 'Halla');
     await meet('mrs_pip', 'Pip');
     expect(await story((r) => r.state.letters.grain.at)).toBe('delivered');
     await evening();

@@ -151,4 +151,24 @@ The owner found the first version boring and incoherent. The rules since then: a
 
 **The letter.** `faced` (Halme told Aatos himself, and radios the boat: eight more seconds), delivered, or hidden: then `found_out`, and it costs trust.
 
-New facts: `refusal`, `saved`, `hospital`, `bus`; flags `faced`, `found_out`, `left_home`. Gone: Mrs Lehto, the flags `saucer` and `posted`. **Days 2 to 5 are only joined to this; their text is still the first version.**
+New facts: `refusal`, `saved`, `hospital`, `bus`; flags `faced`, `found_out`, `left_home`. Gone: Mrs Lehto, the flags `saucer` and `posted`.
+
+## 13. Days 2 to 5 written anew (2026-12-24)
+Same rules. **Where this differs from section 11, this holds.** Each day: question, answer, bigger question, what goes wrong, what is played.
+
+| Day | Question → answer → next | Goes wrong | Played |
+|---|---|---|---|
+| 2 Tue | Will Onni take the road? → No, unless a route opens → what happened on 9 December? | the gull takes the brown letter | two countdowns, market and quay (`wet` if lost: the name has run, fact `child` in place of `maja`) |
+| 3 Wed | Where is 4 Granary Steps? → a granary, full that winter (412 sacks) → why did nobody send any? | Juho is shut in while the canal rises | to Mrs Pip for the key and back (`juho_safe` / `juho_ill`; ill, he tells the number on Friday) |
+| 4 Thu | Who is the man with the lantern? → he belongs to a post that goes at night → how does he know Road 11? | Meri stuck without food; Halme must take the letterboxes down | the climb |
+| 5 Fri | Will the road be saved? → No; but the Night Post goes there anyway → who stopped the real post? (open) | the road closes at noon | the lantern in the fog, three countdowns (lost: Liisa helps, and a note says what he would have) |
+
+**The deal** (`deal`): Halla takes Road 11 the same day *any one* route opens. It "doesn't stop on Fridays": this is the player's goal for the next part. **The offer** (`offer`): the company wants to buy Onni's post too; the town votes in spring (the Moot).
+
+**What people now say.** Bram: the boat never broke, he was told to tie her up, by five people round a table, and he was one (`boat`, `five`). Halla: found a paper her first year, five signed, three alive (`paper`). Aarne: his cousin put his own light out because a letter told him to; Aarne knows who was behind it (`lamp_order`, behind Good ear 2). Hilda cut the label out herself, on the council's word. Eino was six and hungry though his father carried sacks (`hungry`). Mrs Pip: her husband said "Nobody has asked us, Helmi" (`nobody_asked`): the brown letter proves somebody had. She has the key; Mr Pip ran the granary.
+
+**N.P.** speaks twice (day 4 at the vane, day 5 at the gate). He counts the nineteen doors from the water every Friday. He has tried to deliver the brown letter himself and "gets as far as her door". Still never named. In the last film he brings the post to Aatos: two old men who once wrote each other a letter, and neither says so.
+
+**Big choices to pick up:** `leaving`, `told` (yes, no), `night` (keep, open), `boxes` (lost: he threw the screwdriver in the sea; kept: under his bed; refused: he has lost his job), letters `old`, `tin`, `grain`. Also: `told_cup` (Aatos knows whose coffee it is), `halla_knows` (she has "not heard" of the Night Post, but wrote down nineteen), `timetable` (TUE Skerries, WED Fog Point, FRI Koivu Bay), `lied` / `refused` to Halla on day 2.
+
+**Dropped from section 11:** the painted letters under Meri's geraniums, Veikko, Ilmari, Marit's box, the lost street numbers. **The old gate** east of the Hill is Chinatown's; nobody says what is behind it yet.

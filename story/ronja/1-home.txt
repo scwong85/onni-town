@@ -95,6 +95,7 @@ scene halme_tells at call
   aatos: Then you've had a worse week than me. There's coffee in the pot.
   ! fact round_closed
   ! fact faced
+  ! xp 20 You made him say it himself
   ! trust halme +1
   ! trust aatos +1
   ! then aatos_morning
@@ -214,6 +215,7 @@ scene point_catch at spot 20 0 -326 beacon
   @ close you
   you: Got it!
   ! fact got_pills
+  ! xp 30 You caught the boat
   ! timer 28 pills_late: Mrs Saari is waiting
 
 scene pills_safe at spot -63.8 0 -309.4 beacon
@@ -241,6 +243,7 @@ scene pills_safe at spot -63.8 0 -309.4 beacon
   @ two you saari
   > Then she took hold of my sleeve, and she didn't let go of it for a long time.
   ! fact saved
+  ! xp 60 You were in time
   ! trust saari +2
   @ put saari saari_door
   @ do saari idle
@@ -286,6 +289,7 @@ scene pills_late at call
   > At noon he came back. She was alive. She was already telling the doctors what they were doing wrong.
   halme: She'll have to stay for a week. If I'd just looked at the name on that box...
   ! fact hospital
+  ! xp 40 You ran as fast as you could
   ! trust halme +1
   ! then after_run
 
@@ -354,7 +358,7 @@ scene aatos_last with aatos
     > He opens his mouth. Nothing comes out. He shuts it again.
     aatos: I want to. That's why I won't.
     aatos: Now go, before I turn out to be a selfish old man.
-  ! point
+  ! xp 40 Grandpa's satchel
 
 scene aatos_bye with aatos
   day: home

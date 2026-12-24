@@ -21,13 +21,13 @@ TASK_SHAPES = ["climb", "storm", "handover"]
 TIMES = ["morning", "midday", "afternoon", "evening"]
 WEATHERS = ["clear", "fog", "snow", "gale"]
 LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon"]
-PROPS = ["van", "boat", "box"]
-SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart"]
+PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole"]
+SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart", "gull", "splash"]
 ACTS = ["idle", "sweep", "knit", "read", "chat", "eat", "work", "look", "doze"]
 WALK, RUN, DRIVE = 1.9, 5.5, 11
 LETTER_IS = ["bag", "held", "opened", "delivered", "returned"]
 CHOICES = ["deliver", "return", "open", "hold"]
-RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box"}
+RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole"}
 MAX_LINE, MAX_REPLY, MAX_REPLIES = 180, 70, 3
 ID = r"[a-z][a-z0-9_]*"
 
@@ -198,6 +198,8 @@ class Story:
         if m := re.fullmatch(rf"(trust|side|clock)\s+({ID})\s+(?:(at least|at most|over|under)\s+)?([+-]?\d+)", t):
             n = int(m[4]) + {"over": 1, "under": -1}.get(m[3], 0)
             return {"k": m[1], "id": self.meter(at, m[1], m[2]), ("max" if m[3] in ("at most", "under") else "min"): n}
+        if m := re.fullmatch(r"mail\s+(\d+)", t):
+            return {"k": "mail", "min": int(m[1])}
         if m := re.fullmatch(rf"letter\s+({ID})\s+({ID})", t):
             return {"k": "letter", "id": self.need(at, "letter", m[1]), "is": self.one_of(at, "thing a letter can be", m[2], LETTER_IS)}
         if m := re.fullmatch(rf"chose\s+({ID})\s+({ID})", t):
@@ -282,7 +284,7 @@ class Story:
         if m := re.fullmatch(rf"(go|run|throw)\s+({ID})\s+(.+)", t):
             who = self.actor(at, m[2])
             to = [self.place(at, x) for x in m[3].split()]
-            speed = DRIVE if m[1] == "throw" or who == "van" else 3.2 if who == "boat" else RUN if m[1] == "run" else WALK
+            speed = DRIVE if m[1] == "throw" or who in ("van", "gull", "envelope") else 3.2 if who == "boat" else RUN if m[1] == "run" else WALK
             return {"c": "go", "who": who, "to": to, "speed": speed, **({"hop": 3} if m[1] == "throw" else {})}
         if m := re.fullmatch(rf"face\s+({ID})\s+({ID})", t):
             to = m[2] if m[2] in self.out.get("stands", {}) or m[2] in self.known["haunts"] else self.actor(at, m[2])

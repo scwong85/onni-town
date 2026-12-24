@@ -91,8 +91,10 @@ export function skillScreen(root: HTMLElement, o: TreeOptions, picked?: string):
     b.classList.add('new');
     setTimeout(() => b.classList.remove('new'), 700);
   };
-  const pick = (id: string) => { if (id === sel) return; sel = id; sure = ''; draw(); };
+  /** The skill the player has pointed at: the one that is open from the start is not, so a first click never spends a point. */
+  let shown = '';
+  const pick = (id: string) => { shown = id; if (id === sel) return; sel = id; sure = ''; draw(); };
   // A click shows a skill, and a second one learns it. A controller shows it on the way there, so one press does.
-  nodes.forEach((b) => { b.addEventListener('padfocus', () => pick(b.dataset.skill!)); b.addEventListener('click', () => (b.dataset.skill === sel ? learn() : pick(b.dataset.skill!))); });
+  nodes.forEach((b) => { b.addEventListener('padfocus', () => pick(b.dataset.skill!)); b.addEventListener('click', () => (b.dataset.skill === shown ? learn() : pick(b.dataset.skill!))); });
   draw();
 }

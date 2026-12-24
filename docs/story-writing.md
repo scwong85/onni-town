@@ -93,11 +93,11 @@ scene arrival at dawn
 | `@ shot … look … [over s]`, `@ close who`, `@ two who whom` | the camera. Until the first one it stays where it was |
 | `@ put who stand` · `@ go who stand [stand…]` · `@ run …` · `@ throw box stand` | being, walking, running and flying somewhere |
 | `@ face who whom` · `@ do who act` · `@ gone who` | turn to · `idle sweep knit read chat eat work look doze` · leave the picture |
-| `@ light 0.5` (0 morning, 1 night) · `@ light off` · `@ black on`, `off` · `@ sound van` | also `horn bell catch paper heart` |
+| `@ light 0.5` (0 morning, 1 night) · `@ light off` · `@ black on`, `off` · `@ sound van` | also `horn bell catch paper heart gull splash` |
 | `@ title The Long Round` | big letters in the middle |
 | `@ wait 2`, `@ wait who` | take that long |
 
-`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`. `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
+`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`, `gull`, `envelope`, `lantern`, `wall` (a bricked-up doorway with a small iron door), `hole` (the same, open). `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
 
 Keep a film under twenty seconds or so between two things to answer or do.
 
@@ -112,15 +112,26 @@ In `if:`, `until:` and `[if …]`. A comma means *and*, ` or ` means *or* (and b
 | `side id 1`, `clock id at least 2` | `! side id -1`, `! clock id +1` |
 | `letter id bag`, `held`, `opened`, `delivered`, `returned` | `! letter id` (into the bag), `! decide id` (ask at once), `! post id` (it goes off without a word: for a letter whose reader is not in town) |
 | `chose who friend` | `! big who=friend` |
-| `seen sceneid`, `skill dash` | `! point`, `! teach hook` (may be bought from tomorrow), `! learn hook` (known at once, its point included) |
+| `seen sceneid`, `skill ear` (learned), `skill ear 2` (its second rank) | `! xp 40 You caught the boat` (experience; the words are shown), `! point` (a whole skill point, for something rare), `! teach hook` (may be bought from tomorrow), `! learn hook` (known at once, its point included) |
 | `animal corgi` (it is with you) | `! animal corgi` (comes along, in the place of any other), `! animal none` |
 | | `! then sceneid` (that scene follows at once), `! again` (this scene may be opened again) |
 | | `! timer 30 sceneid: The boat is turning` (30 seconds, with those words on screen; at zero the scene opens), `! timer off` |
+| `mail 4` (so many parcels handed over today, on a round) | |
 | `passed`, `failed` (today's climb, storm or hand-over), `passed dayid` | `! end day`, `! end story`, `! evening` (the light turns, on a day without a clock; fog lifts) |
 
 A story has its own animal, one at a time: `animal: corgi` at the top of the story for one that is there from the first day, or `! animal corgi` where it joins. With neither, the courier walks alone. The animals the player has met in the town never come along.
 
 Also: `side id: Name` and `clock id 4: Name` make a side and a clock of four steps.
+
+## Skills
+
+The tree is in `src/data/storyskills.json`: a skill has a branch, up to three ranks, what it `needs`, and sometimes one it `closes`. Every level is a point to spend. Experience comes by itself for people met, facts with a text, places looked at, parcels, the day's climb and the day itself; `! xp` adds the special moments (20 for a good reply, 40 to 80 for a countdown kept). Aim for about two levels a day.
+
+- **A reply for a skill:** `* [if skill talk] You're lying.` It gets the skill's name in front by itself. Two to four of them a day. Leave at least one reply without a condition, and never more than three at once.
+- **A line that leaves something out:** `halla (hides): They all broke.` With *Good ear* the player is told so. Use it for real lies and half-truths only.
+- `skill eyes` is for lines about things in a place: `[if skill eyes] > Somebody has scratched a list on the inside.`
+
+A story must make sense to a courier with none of them.
 
 ## Days
 

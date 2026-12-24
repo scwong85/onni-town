@@ -86,6 +86,7 @@ body.touch.story-mode:has(> .screen) #touch, body.touch.story-mode:has(> .screen
 /* Only the film and the replies are to be seen. */
 body.story-film > .ui:not(#dialogue), body.story-film #edge-arrows, body.story-film #find-arrow, body.story-run #objective, body.story-run #deliveries, body.story-run #edge-arrows, body.story-film #hud > *:not(#dialogue) { visibility:hidden !important; }
 body.story-film #dialogue, body.touch.story-film #dialogue { bottom:calc(max(17vh, 76px) * .18 + env(safe-area-inset-bottom)); z-index:16; }
+body.story-run #hud-clock { visibility:hidden !important; }
 #story-timer { position:fixed; left:50%; top:calc(12px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:31; min-width:200px; padding:4px 18px 10px; text-align:center; background:var(--card); color:var(--ink); border-radius:14px; box-shadow:0 6px 24px rgba(51,65,92,.25); pointer-events:none; }
 #story-timer b { display:block; font-size:34px; line-height:1; } #story-timer span { font-size:14px; }
 #story-timer i { position:absolute; left:0; bottom:0; height:5px; border-radius:0 5px 5px 14px; background:var(--courier, #3f8f5a); }

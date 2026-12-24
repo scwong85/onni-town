@@ -35,7 +35,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const tree = skillTree(content.courier);
   const clocked = SHAPES[dayOf(content, state).shape].clock;
   const env = (w: World): StoryEnv => ({
-    weather: w.state.plan.weather, fraction: clocked ? dayFraction(w.state.tick, w.state.day.dayLength) : 0,
+    weather: w.state.plan.weather, fraction: clocked ? dayFraction(w.state.tick, w.state.day.dayLength) : 0, mail: mailed,
   });
   /** Carry out the cues: people, things, the camera and the light. When it is over, everyone stays where they ended up. */
   const perform = (w: World, p: PlayerState, hurry = false): void => {

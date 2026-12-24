@@ -124,6 +124,8 @@ export const stageSound = (id: StageSound): void => {
   else if (id === 'horn') { tone(146.8, 0, 1.5, 0.12, 'sawtooth'); tone(110, 0.02, 1.5, 0.1, 'sawtooth'); }
   else if (id === 'bell') [0, 0.45, 0.9].forEach((t) => { tone(1174.7, t, 0.9, 0.08); tone(2349, t, 0.5, 0.03); });
   else if (id === 'catch') { noise(0, 0.06, 0.1, 'lowpass', 700, 0.8); tone(660, 0.05, 0.12); tone(990, 0.13, 0.2); }
+  else if (id === 'gull') [0, 0.26, 0.5].forEach((t) => glide(1250, 760, t, 0.2, 0.09, 'sawtooth'));
+  else if (id === 'splash') { noise(0, 0.5, 0.16, 'lowpass', 900, 0.6); noise(0.18, 0.6, 0.07, 'bandpass', 2400, 0.8); }
   else if (id === 'heart') [0, 0.24, 1, 1.24].forEach((t, i) => tone(i % 2 ? 52 : 62, t, 0.16, 0.24));
   else noise(0, 0.16, 0.05, 'highpass', 2600, 0.7);
 };

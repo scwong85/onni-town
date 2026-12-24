@@ -104,6 +104,7 @@ In the story, no two days in a row are the same kind, and at most half are round
 | Mei, Chinatown | Hand-over | Hot |
 
 ### 5.5 Skills (story)
+Built 2026-12-24 as a tree with ranks, prerequisites, experience and levels: see the note in `S0-story-mode.md`, 5.2b.
 - Three branches: the courier's two subclasses, and shared moves (glide, double jump, dash, Hook).
 - About 12 skills, about 8 points in one origin, every one a new thing you can do.
 - Moves are taught by people. Points can be moved freely on a quiet day.

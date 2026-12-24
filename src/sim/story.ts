@@ -26,6 +26,8 @@ export type Cond =
   | { k: 'trust' | 'side' | 'clock'; id: string; min?: number; max?: number }
   | { k: 'letter'; id: string; is: 'bag' | 'held' | 'opened' | 'delivered' | 'returned' }
   | { k: 'chose'; id: string; is: string }
+  /** So many parcels handed over today (a round). */
+  | { k: 'mail'; min: number }
   /** How a climb, storm or hand-over went: today's, or another day's. */
   | { k: 'task'; is: 'passed' | 'failed'; day?: string }
   | { k: 'not'; c: Cond } | { k: 'all' | 'any'; of: Cond[] };
@@ -152,6 +154,8 @@ export const STORY_DAY = { clock: 300, calm: 3600 } as const;
 /** What the conditions can ask about besides the story itself. */
 export interface StoryEnv {
   weather: string; fraction: number;
+  /** Parcels handed over today. */
+  mail?: number;
 }
 export interface Talking {
   /** `scene:<id>`, `letter:<id>:<choice>`, or `ask:<id>` for the choice itself. */
@@ -249,6 +253,7 @@ export function holds(c: Cond | undefined, s: StoryState, env: StoryEnv): boolea
       return c.is === 'opened' ? Boolean(l.opened) : c.is === 'held' ? l.at === 'bag' && Boolean(l.held) : l.at === c.is;
     }
     case 'chose': return s.choices[c.id] === c.is;
+    case 'mail': return (env.mail ?? 0) >= c.min;
     case 'task': return s.tasks[c.day ?? s.day] === c.is;
     case 'not': return !holds(c.c, s, env);
     case 'all': return c.of.every((x) => holds(x, s, env));

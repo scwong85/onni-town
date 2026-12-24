@@ -917,7 +917,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const mark = questMarks.get(def.id);
         // M29 step 5: words near (and only the few that matter most), a small icon far (render/labelpick.ts).
         if (carrying.has(def.id)) labels.ask(def.id, top, `${stopOf.has(def.id) ? `${stopOf.get(def.id)} · ` : '✉ '}${def.name}`, doing ? `deliver here · ${doing}` : 'deliver here', 'to', tagBob, { d, rank: LABEL_RANK.to, icon: stopOf.has(def.id) ? `✉ ${stopOf.get(def.id)}` : '✉', near: 30 });
-        else if (mark && d < (mark === '?' ? 70 : 40)) labels.ask(def.id, top, `${mark} ${def.name}`, mark === '?' ? 'bring it back here' : questStory.has(def.id) ? 'has something to ask you' : 'has a favour to ask', 'quest', tagBob, { d, rank: LABEL_RANK.quest, icon: mark });
+        else if (mark && d < (mark === '?' ? 70 : 40)) labels.ask(def.id, top, `${mark} ${def.name}`, mark === '?' ? 'bring it back here' : questStory.has(def.id) ? 'has something to ask you' : state.plan?.story ? 'wants a word' : 'has a favour to ask', 'quest', tagBob, { d, rank: LABEL_RANK.quest, icon: mark });
         else if (chatLine.has(def.id) && d < 22) labels.ask(def.id, top, chatLine.get(def.id)!, def.name, 'speech', 0, { d, rank: LABEL_RANK.speech, icon: '💬', near: 12 });
         else if (listening.has(def.id) && d < 22) continue; // their friend has the floor (tags would overlap)
         else if (k > 0 && d < 45) {
@@ -960,13 +960,13 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       for (const [k, o] of spotViews) if (!wanted.has(k)) o.visible = false;
       for (const sp of visitSpots) {
         const o = spotFor(sp);
-        o.visible = true;
+        o.visible = !state.plan?.story?.stage?.film;
         const still = sp.item === 'letterbox' || sp.item === 'mark' || sp.item === 'beacon';
         const bob = still ? 0 : 0.12 + Math.sin(time * 2.4 + sp.pos[0]) * 0.08;
         o.position.y = sp.pos[1] + bob;
         if (!still) o.rotation.y = time * 0.8;
         const d = Math.hypot(sp.pos[0] - focus.x, sp.pos[2] - focus.z);
-        if (d < 45 && d > 2) labels.show(`spot-${sp.key}`, { x: sp.pos[0], y: sp.pos[1] + 1.7, z: sp.pos[2] }, VISIT_ICONS[sp.item], '', 'quest');
+        if (o.visible && d < 45 && d > 2) labels.show(`spot-${sp.key}`, { x: sp.pos[0], y: sp.pos[1] + 1.7, z: sp.pos[2] }, VISIT_ICONS[sp.item], '', 'quest');
       }
       // Shop counters (M13): a sign over each; the pet shop opens with Old Town.
       if (state.plan?.drafts && !state.plan.round) {

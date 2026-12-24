@@ -1,10 +1,20 @@
 # Changelog
 
+## 2026-12-24 — Story mode: a skill tree with levels, and days 2 to 5 written anew
+
+- **Skills are a tree now**, with three branches (the road, the post, people), 20 skills and up to three ranks each. A skill opens when the ones before it are learned; two pairs at the top close each other, so a courier has to choose. Learn one on the morning card or on the story page, at any time of day.
+- **Experience and levels.** Talking to people, finding things out, handing over parcels, keeping up with a countdown and getting through a day all give experience. Every level is a skill point, about two a day. The evening card shows where it came from.
+- **Skills change conversations.** Some replies are there only with the right skill, and carry its name. *Good ear* tells you when somebody is leaving something out.
+- **Days 2 to 5 of `?story=ronja` are new**, in the way of day 1: a film to open and to close each day, plain speech, one thing to play on every day, and choices that later days remember. The end cards are new too. No spoilers here. Start the story again to see it.
+- A first click on a skill never spends a point; the day's clock makes way for a countdown; people with something to say in the story *want a word* (it said *has a favour to ask*).
+- For writers: `! xp`, `skill id 2`, `(hides)`, `mail 4`, more things and sounds for the stage (`docs/story-writing.md`).
+- Save version 29: skills learned before stay, at their first rank, and days already played count as experience. No protocol change.
+
 ## 2026-12-24 — Story mode: cut scenes, and day 1 written anew
 
 - **Cut scenes.** The camera moves between set places with bars above and below, people walk and turn, a vehicle or a boat arrives, the light changes, and the words are captions. They read on by themselves; a press goes on sooner, and one button skips as far as the next question. *Reduce motion* cuts in place of gliding.
 - **Something to play against the clock.** A story scene can start a countdown, shown at the top of the screen. When it runs out the story goes on a different way: nobody loses the day. A pillar of light marks where to go.
-- **Day 1 of `?story=ronja` is new**: a clear goal from the first scene, fewer people, plain speech, choices that come back, a film to open and to close it, and a playable set piece. Days 2 to 5 have small changes so that they fit; their text is otherwise as it was. Start the story again to see it.
+- **Day 1 of `?story=ronja` is new**: a clear goal from the first scene, fewer people, plain speech, choices that come back, a film to open and to close it, and a playable set piece. Days 2 to 5 have small changes so that they fit. Start the story again to see it.
 - No name tags hang in the picture during a conversation or a film, and passers-by stay out of films.
 - For writers: cues (`@ film`, `@ shot`, `@ go` …), `! then`, `! again`, `! timer`, `at call`, `beacon`, and a `size` for people (`docs/story-writing.md`).
 - No save or protocol change.

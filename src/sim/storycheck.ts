@@ -39,12 +39,13 @@ export function bigChoices(c: StoryContent): Record<string, string[]> {
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v]]));
 }
 
+type Vary = (s: StoryState, env: StoryEnv) => void;
 const CALM: StoryEnv = { weather: 'clear', fraction: 0 };
 const MAX_COMBOS = 20_000;
 
 /** How few and how many of these replies can be on offer at once, over everything their conditions ask about. Null: too much to try. */
 export function replyRange(c: StoryContent, conds: readonly (Cond | undefined)[]): { min: number; max: number } | null {
-  type Set1 = (s: StoryState) => void;
+  type Set1 = Vary;
   const vars = new Map<string, Set1[]>();
   for (const a of conds.flatMap(atoms)) {
     const id = 'id' in a ? a.id : '', key = `${a.k}:${id}`;
@@ -60,6 +61,7 @@ export function replyRange(c: StoryContent, conds: readonly (Cond | undefined)[]
     else if (a.k === 'letter') {
       vars.set(key, [none, ...(['bag', 'delivered', 'returned'] as const).flatMap((at) => [false, true].flatMap((held) => [false, true].map((opened): Set1 => (s) => { s.letters[id] = { at, held, opened }; })))]);
     } else if (a.k === 'chose') vars.set(key, [none, ...(bigChoices(c)[id] ?? []).map((is): Set1 => (s) => { s.choices[id] = is; })]);
+    else if (a.k === 'mail') vars.set(`${key}${a.min}`, [none, (_, env) => { env.mail = 99; }]);
     else if (a.k === 'task') vars.set(`task:${a.day ?? ''}`, [none, ...(['passed', 'failed'] as const).map((r): Set1 => (s) => { s.tasks[a.day ?? s.day] = r; })]);
   }
   const all = [...vars.values()];
@@ -67,11 +69,11 @@ export function replyRange(c: StoryContent, conds: readonly (Cond | undefined)[]
   if (total > MAX_COMBOS) return null;
   let min = Infinity, max = 0;
   for (let i = 0; i < total; i++) {
-    const s = newStory(c, 1);
+    const s = newStory(c, 1), env: StoryEnv = { ...CALM };
     delete s.animal;
     let k = i;
-    for (const v of all) { v[k % v.length]!(s); k = Math.floor(k / v.length); }
-    const n = conds.filter((x) => holds(x, s, CALM)).length;
+    for (const v of all) { v[k % v.length]!(s, env); k = Math.floor(k / v.length); }
+    const n = conds.filter((x) => holds(x, s, env)).length;
     min = Math.min(min, n); max = Math.max(max, n);
   }
   return { min, max };
@@ -176,7 +178,7 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
       s = learnSkill(tree, s, pick(mine.length ? mine : open).id);
     }
     const run = newRun(s);
-    const env: StoryEnv = { weather: day.weather ?? 'clear', fraction: 0 };
+    const env: StoryEnv = { weather: day.weather ?? 'clear', fraction: 0, mail: 0 }, brisk = rng() < 0.6;
     const start = (id: string) => { seen.scenes.add(id); openScene(c, run, env, id); talk(run, env); };
     run.dawned = true;
     const dawn = sceneAt(c, run, env, 'dawn');
@@ -195,7 +197,7 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
       for (const x of c.scenes) if (x.at === 'spot' && sceneAt(c, run, env, 'spot', (q) => q === x)) todo.push({ id: x.id, go: () => start(x.id) });
       if (task) todo.push({ id: '', go: () => { task = false; taskOver(run, rng() < 0.6 ? 'passed' : 'failed'); } });
       if (canCallIt(c, run, env) && (!todo.length || rng() < 0.25)) { run.dayOver = true; break; }
-      if (shape.clock) { env.fraction += 0.05 + rng() * 0.1; if (env.fraction >= 1) { run.dayOver = true; break; } }
+      if (shape.clock) { env.fraction += 0.05 + rng() * 0.1; if (shape.mail && brisk) env.mail! += 1; if (env.fraction >= 1) { run.dayOver = true; break; } }
       if (todo.length) fresh(todo, (x) => seen.scenes.has(x.id)).go();
       else if (!shape.clock) throw new Error(`${c.id}: nothing to do on ${day.id}, and no way to end it (seed ${seed})`);
     }

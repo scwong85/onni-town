@@ -118,7 +118,9 @@ At some deliveries (about 25 in the whole story), Interact opens a choice:
 | **What I know** | A page of facts and who told you. Facts are what you can say at the Moot. Two facts can contradict each other. |
 | **Losing** | You can't. Missing a delivery or a deadline is remembered and the story goes on. |
 
-### 5.2b Skills: a tree in the story, Stamps in rounds (proposed)
+### 5.2b Skills: a tree in the story, Stamps in rounds (built, 2026-12-24)
+> **As built** (the owner asked for an RPG's tree with prerequisites and progress): three branches (road, post, people), 20 skills with one to three ranks, prerequisites by rank, two pairs that close each other, **experience and levels** (this replaces "no XP" below; nothing can be ground, as everything gives it once), about two points a day. The people branch opens replies and shows who leaves something out; the ways of section 5 are folded into it. No Stamp slots. Rules: `src/sim/storyskills.ts`; the tree: `src/data/storyskills.json`. What follows is the proposal.
+
 Asked: should story mode unlock skills like a normal RPG, or the way rounds do?
 
 **A tree.** Stamps are drawn by luck and lost at the end of a round, which suits a run you replay. A story is one long character: progress should stay, and be chosen.
