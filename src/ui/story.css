@@ -90,5 +90,7 @@ body.story-run #hud-clock { visibility:hidden !important; }
 #story-timer { position:fixed; left:50%; top:calc(12px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:31; min-width:200px; padding:4px 18px 10px; text-align:center; background:var(--card); color:var(--ink); border-radius:14px; box-shadow:0 6px 24px rgba(51,65,92,.25); pointer-events:none; }
 #story-timer b { display:block; font-size:34px; line-height:1; } #story-timer span { font-size:14px; }
 #story-timer i { position:absolute; left:0; bottom:0; height:5px; border-radius:0 5px 5px 14px; background:var(--courier, #3f8f5a); }
+#story-timer em { display:flex; align-items:center; justify-content:center; gap:8px; font-style:normal; font-weight:700; font-size:20px; line-height:1.2; }
+#story-timer u { display:inline-block; text-decoration:none; color:var(--courier, #3f8f5a); font-size:26px; line-height:1; } #story-timer q { quotes:none; }
 #story-timer.soon b { color:#c8402f; } #story-timer.soon i { background:#c8402f; }
 @media (prefers-reduced-motion: reduce) { #story-film .black, #story-film .bar { transition:none; } }

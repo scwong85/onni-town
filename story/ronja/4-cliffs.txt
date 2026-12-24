@@ -187,7 +187,14 @@ scene cliffs_dusk at dusk
   @ wait 0.8
   @ black off
   @ shot -78 9.2 -45.6 look -84 8.2 -52
-  > I waited by the wind vane till midnight. I fell asleep twice. Then there was a light coming up over the edge.
+  > I waited by the wind vane till midnight. I fell asleep twice.
+  @ shot -91.5 9 -63.4 look -100 7.7 -70
+  @ go np np_lip np_top
+  @ go lantern lamp_lip lamp_top
+  > Then there was a light coming up over the edge.
+  @ put np np_near
+  @ put lantern lamp_near
+  @ shot -78 9.2 -45.6 look -84 8.2 -52
   @ go np vane_np
   @ go lantern vane_lamp
   @ do you idle
@@ -224,9 +231,11 @@ scene cliffs_dusk at dusk
   np: Nineteen doors, from the water up. I count them, Fridays. Does he still do his doors? Ten past nine?
   > He'd asked me that already. I said yes.
   ! fact knows_road
-  @ shot -78 9.2 -45.6 look -84 8.2 -52
-  @ go np np_below
-  @ go lantern lamp_below
+  @ put np np_top
+  @ put lantern lamp_top
+  @ shot -91.5 9 -63.4 look -100 7.7 -70
+  @ go np np_lip np_below
+  @ go lantern lamp_lip lamp_below
   > He dipped the lantern, and went down over the edge of the cliff, stick first.
   @ close you
   you: WAIT! What do you mean, FRIDAYS?

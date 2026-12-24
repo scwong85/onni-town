@@ -37,7 +37,7 @@ scene hill_dawn at dawn
   @ close you
   you: Oh no you DON'T.
   ! fact hunt
-  ! timer 15 fog_lost: The lantern is getting away
+  ! timer 28 fog_lost: The lantern is getting away
 
 scene fog_1 at spot 57 0 -27 beacon
   day: hill
@@ -55,7 +55,7 @@ scene fog_1 at spot 57 0 -27 beacon
   [if animal seal] > The Inspector was barking from the canal. I took it to mean left.
   @ go np fog_c0 fog_c
   @ go lantern lamp_c0 fog_c_lamp
-  ! timer 15 fog_lost: The lantern is getting away
+  ! timer 36 fog_lost: The lantern is getting away
 
 scene fog_2 at spot 71 1.8 -44 beacon
   day: hill
@@ -69,7 +69,7 @@ scene fog_2 at spot 71 1.8 -44 beacon
   > There was a goat in the way, eating a carrot. He'd brought it a CARROT. In the middle of being chased!
   @ shot 84 4 6 look 95.6 1 5
   > The light was down at the old gate. And the old gate's shut. He had nowhere to go.
-  ! timer 20 fog_lost: The lantern is getting away
+  ! timer 38 fog_lost: The lantern is getting away
 
 scene fog_lost at call
   day: hill

@@ -3864,6 +3864,7 @@ describe('Story mode (framework)', () => {
     expect(await story((r) => r.state.letters.notice.at)).toBe('delivered');
     await meet('ronja_halme', 'Halme');
     await page.waitForSelector('#story-timer', { state: 'visible' });
+    await expect.poll(() => page.textContent('#story-timer q')).toMatch(/^\d+ m$/); // which way, and how far
     await spot('point_catch');
     await spot('pills_safe');
     expect(await story((r) => Boolean(r.state.facts.saved))).toBe(true);

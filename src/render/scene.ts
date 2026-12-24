@@ -644,6 +644,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         g.position.lerp(tmpStage.set(q.x, q.y + (afloat ? Math.sin(time * 1.3) * 0.06 : q.moving && id === 'van' ? Math.abs(Math.sin(time * 14)) * 0.05 : 0), q.z), g.position.distanceTo(tmpStage) > 4 ? 1 : Math.min(1, dt * 18));
         g.rotation.y += Math.atan2(Math.sin(q.yaw - g.rotation.y), Math.cos(q.yaw - g.rotation.y)) * Math.min(1, dt * (afloat ? 1.5 : 7));
         if (afloat) g.rotation.z = Math.sin(time * 0.9) * 0.04;
+        (g.userData.pose as ((moving: boolean, t: number, dt: number) => void) | undefined)?.(q.moving || q.y > 5, time, dt);
         if (id === 'box' && q.moving) g.rotation.x += dt * 7; else g.rotation.x = 0;
       }
       state.players.forEach((p, i) => {
@@ -737,7 +738,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       kit.occ.uCam.value.copy(follow.camera.position);
       kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
       town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined, crowdDayOf(state.plan), filming);
-      town.setSun(sky.sunDir, sun.color, (0.25 + 0.55 * glow) * (1 - sky.night));
+      town.setSun(sky.sunDir, sun.color, (0.25 + 0.55 * glow) * (1 - sky.night) * (1 - sky.mist));
+      town.setFog(sky.fog, sky.mist);
       dressing.setPlan(state.plan, fogSky);
       streamer.setFogLight(restored.includes('fog_light'));
       streamer.update(dt, focus);

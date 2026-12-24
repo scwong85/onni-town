@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { StageProp } from '../sim/stage';
 import type { Kit } from './kit';
+import { paintSculpt, sculptGeometry, type Prim, type V3 } from './petsculpt';
 
 /** The things of a cut scene: the company's little red van, the mail boat that takes back what was not delivered, a small white box, a gull, an old envelope, a lantern,
  * and a doorway that was bricked up, its little iron door shut (`wall`) or open (`hole`). They face +z. */
@@ -35,15 +36,7 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
     part(new THREE.CylinderGeometry(0.2, 0.24, 1, 12), '#c8402f', 0, 3, -1);
     for (const [x, z] of [[-0.4, 1.5], [0.35, 1.7], [0, 2.3]] as const) part(box(0.62, 0.5, 0.62), '#b88a54', x, 1.3, z, x);
   } else if (id === 'gull') {
-    part(new THREE.SphereGeometry(0.2, 14, 10).scale(1, 0.85, 1.7), '#fffdf6', 0, 0.32, 0);
-    part(new THREE.SphereGeometry(0.13, 12, 10), '#fffdf6', 0, 0.5, 0.32);
-    part(new THREE.ConeGeometry(0.05, 0.2, 8).rotateX(Math.PI / 2), '#f0a030', 0, 0.48, 0.5);
-    for (const x of [-1, 1]) {
-      part(box(0.62, 0.05, 0.26), '#b9c2cc', x * 0.42, 0.42, -0.02).rotation.z = x * 0.28;
-      part(new THREE.SphereGeometry(0.025, 8, 6), '#22222a', x * 0.1, 0.54, 0.38);
-      part(new THREE.CylinderGeometry(0.018, 0.018, 0.2, 6), '#f0a030', x * 0.08, 0.1, 0);
-    }
-    part(box(0.2, 0.04, 0.24), '#5a6470', 0, 0.36, -0.42);
+    makeGull(kit, g);
   } else if (id === 'envelope') {
     part(box(0.42, 0.04, 0.28), '#b08a5c', 0, 0, 0);
     part(box(0.08, 0.05, 0.08), '#a83a2c', 0.13, 0.005, -0.06);
@@ -75,4 +68,98 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
     part(box(0.04, 0.05, 0.12), '#d8402f', 0, 0.11, 0);
   }
   return g;
+}
+
+/**
+ * The gull: a big herring gull, sculpted like the animals (render/petsculpt.ts). White, with a grey mantle, black wing
+ * tips, a hooked yellow bill with its red spot, pink webbed feet and a scowl. On the ground the wings lie folded and it
+ * looks about; in the air they are spread and beat. `userData.pose` moves it.
+ */
+function makeGull(kit: Kit, g: THREE.Group): void {
+  const pivot = (parent: THREE.Object3D, x: number, y: number, z: number) => { const o = new THREE.Group(); o.position.set(x, y, z); parent.add(o); return o; };
+  const E = (c: V3, r: V3, col = 0, k = 0.05, rot?: V3): Prim => ({ t: 'ell', c, r, col, k, rot });
+  const C = (a: V3, b: V3, ra: number, rb: number, col = 0, k = 0.04): Prim => ({ t: 'cap', a, b, ra, rb, col, k });
+  const P = (c: V3, r: V3, col: number, soft = 0.3): Prim => ({ t: 'paint', c, r, col, soft });
+  const sculpt = (parent: THREE.Object3D, prims: Prim[], hexes: string[]) => {
+    const geo = sculptGeometry({ prims, step: 0.012 });
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position!.count * 3), 3));
+    paintSculpt(geo, hexes.map((h) => kit.tone(h)));
+    const m = new THREE.Mesh(geo, kit.characterMaterial());
+    m.castShadow = true;
+    m.add(new THREE.Mesh(geo, kit.outlineMaterial(0.8)));
+    parent.add(m);
+    return m;
+  };
+  const solid = (parent: THREE.Object3D, geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, line = true) => {
+    const m = new THREE.Mesh(geo, kit.variant(hex));
+    m.position.set(x, y, z);
+    if (line) m.add(new THREE.Mesh(geo, kit.outlineMaterial(0.6)));
+    parent.add(m);
+    return m;
+  };
+  const WHITE = '#fbf8f0', GREY = '#8e9dab', BLACK = '#2a2d36', BILL = '#f5b12e', RED = '#d8402f', FEET = '#e79a92';
+  const bird = pivot(g, 0, 0, 0);
+  bird.scale.setScalar(1.25);
+  const body = pivot(bird, 0, 0.3, 0);
+  // Body: deep breast, tapering to the tail.
+  sculpt(body, [
+    E([0, 0, 0.03], [0.15, 0.15, 0.22]), E([0, 0.03, 0.13], [0.125, 0.14, 0.12]), C([0, 0.02, -0.12], [0, 0.04, -0.34], 0.1, 0.045),
+    E([0, 0.045, -0.4], [0.075, 0.018, 0.1], 0, 0.04), C([0, 0.08, 0.15], [0, 0.2, 0.2], 0.09, 0.075, 0, 0.06),
+    P([0, 0.17, -0.07], [0.13, 0.1, 0.2], 1, 0.35),
+  ], [WHITE, GREY]);
+  const head = pivot(body, 0, 0.25, 0.21);
+  sculpt(head, [
+    E([0, 0.02, 0.01], [0.092, 0.088, 0.105]), C([0, 0, 0.09], [0, -0.005, 0.21], 0.036, 0.024, 1, 0.02),
+    C([0, -0.002, 0.205], [0, -0.034, 0.228], 0.022, 0.009, 1, 0.012), E([0, -0.028, 0.175], [0.017, 0.013, 0.024], 2, 0.008),
+  ], [WHITE, BILL, RED]);
+  for (const sx of [-1, 1]) {
+    // A pale eye with a dark middle, under a brow that has made up its mind.
+    const eye = pivot(head, sx * 0.079, 0.042, 0.058);
+    eye.rotation.y = sx * 0.75;
+    solid(eye, new THREE.SphereGeometry(0.026, 12, 10).scale(1, 1, 0.5), '#ffd94a', 0, 0, 0, false);
+    solid(eye, new THREE.SphereGeometry(0.015, 10, 8).scale(1, 1, 0.5), '#17151c', 0, 0, 0.009, false);
+    const brow = solid(eye, new THREE.CapsuleGeometry(0.008, 0.046, 4, 8).rotateZ(Math.PI / 2), BLACK, 0, 0.026, 0.006, false);
+    brow.rotation.z = sx * 0.42;
+  }
+  // Legs and webbed feet.
+  const legs = pivot(body, 0, -0.11, 0.02);
+  for (const sx of [-1, 1]) {
+    solid(legs, new THREE.CylinderGeometry(0.014, 0.014, 0.2, 8), FEET, sx * 0.065, -0.08, 0, true);
+    const web = new THREE.Shape();
+    web.moveTo(0, -0.03); web.lineTo(-0.065, 0.085); web.lineTo(-0.028, 0.07); web.lineTo(0, 0.1); web.lineTo(0.028, 0.07); web.lineTo(0.065, 0.085); web.closePath();
+    solid(legs, new THREE.ExtrudeGeometry(web, { depth: 0.014, bevelEnabled: false }).rotateX(Math.PI / 2), FEET, sx * 0.065, -0.172, 0, true);
+  }
+  // Wings folded along the back, the black tips crossed over the tail.
+  const folded = pivot(body, 0, 0, 0);
+  for (const sx of [-1, 1]) sculpt(folded, [
+    E([sx * 0.125, 0.045, -0.02], [0.042, 0.095, 0.2], 0, 0.04, [0.12, 0, 0]), C([sx * 0.12, 0.05, -0.15], [sx * 0.035, 0.075, -0.46], 0.052, 0.014, 0, 0.05),
+    P([sx * 0.05, 0.07, -0.42], [0.09, 0.08, 0.13], 1, 0.15), P([sx * 0.13, -0.045, -0.04], [0.05, 0.022, 0.17], 2, 0.2),
+  ], [GREY, BLACK, WHITE]);
+  // Wings spread: an arm and a hand that beats a little after it.
+  const wings = [-1, 1].map((sx) => {
+    const arm = pivot(body, sx * 0.09, 0.09, 0.05);
+    sculpt(arm, [E([sx * 0.2, 0, -0.02], [0.22, 0.026, 0.115], 0, 0.03), P([sx * 0.2, 0, -0.13], [0.24, 0.05, 0.045], 1, 0.15)], [GREY, WHITE]);
+    const hand = pivot(arm, sx * 0.37, 0, 0);
+    sculpt(hand, [C([0, 0, -0.01], [sx * 0.42, 0, -0.13], 0.1, 0.02, 0, 0.03), P([sx * 0.4, 0, -0.12], [0.17, 0.12, 0.14], 1, 0.12)].map((q) => q), [GREY, BLACK]).scale.y = 0.3;
+    return { sx, arm, hand };
+  });
+  let air = 0;
+  g.userData.pose = (flying: boolean, t: number, dt: number) => {
+    air += ((flying ? 1 : 0) - air) * Math.min(1, dt * 9);
+    const up = air > 0.4;
+    folded.visible = !up; legs.rotation.x = up ? 1.3 : 0;
+    for (const w of wings) {
+      w.arm.visible = up;
+      const beat = Math.sin(t * 13), late = Math.sin(t * 13 - 0.9);
+      w.arm.rotation.z = w.sx * (0.12 + beat * 0.55);
+      w.hand.rotation.z = w.sx * (-0.08 + late * 0.5);
+    }
+    body.rotation.x = up ? 0.18 : -0.12;
+    body.position.y = 0.3 + (up ? -Math.sin(t * 13) * 0.035 : 0);
+    // On the ground: a look to one side, a look to the other, and a peck now and then.
+    const look = Math.sin(t * 0.9) + Math.sin(t * 2.3) * 0.5, peck = up ? 0 : Math.max(0, Math.sin(t * 1.15)) ** 14;
+    head.rotation.set(0.12 + peck * 0.9, up ? 0 : Math.sign(look) * Math.min(1, Math.abs(look) * 2) * 0.55, 0);
+    body.rotation.x += peck * 0.45;
+  };
+  (g.userData.pose as (f: boolean, t: number, dt: number) => void)(false, 0, 0);
 }

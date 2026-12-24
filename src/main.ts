@@ -902,7 +902,7 @@ async function boot() {
     if (questFrame % 3 === 0 || map.isBoard) map.update(state, session.localId, questMarks.marks, questMarks.spots);
     if (touch) { const show = session.started && state.day.phase === 'playing'; if ((mapBtn.style.display !== 'none') !== show) mapBtn.style.display = show ? '' : 'none'; }
     questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts) && (!state.plan?.round || Boolean(state.plan.favour)));
-    story?.frame(input.lastDevice);
+    story?.frame(input.lastDevice, renderer.project);
     // Siri's Stay up: you hear each touch, a step higher every time.
     const upNow = state.players.find((q) => q.id === session.localId)?.up ?? 0;
     if (upNow > upWas) { stepUp(upNow); buzz('pickup'); }

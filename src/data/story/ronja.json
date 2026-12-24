@@ -4298,9 +4298,9 @@
       {
        "do": {
         "k": "timer",
-        "s": 17,
+        "s": 34,
         "id": "gull_lost",
-        "text": "The gull has the letter"
+        "text": "The gull is in the market"
        }
       }
      ],
@@ -4422,14 +4422,14 @@
        "cue": {
         "c": "shot",
         "from": [
-         10.6,
-         1.7,
-         29.8
+         4.4,
+         1.3,
+         33.6
         ],
         "look": [
-         7.4,
+         7.8,
          0.8,
-         33
+         32.5
         ]
        }
       },
@@ -4497,27 +4497,27 @@
        "cue": {
         "c": "shot",
         "from": [
-         35.4,
-         2,
-         -28
+         37.4,
+         1.3,
+         -24.9
         ],
         "look": [
-         39.4,
-         1,
-         -21.5
+         39.5,
+         0.75,
+         -21.9
         ]
        }
       },
       {
        "who": "",
-       "text": "The east quay. It sat down on the rail, right over the water, and tried to get a better grip."
+       "text": "The east quay. It sat down on the edge, right over the water, and tried to get a better grip."
       },
       {
        "do": {
         "k": "timer",
-        "s": 18,
+        "s": 38,
         "id": "gull_lost",
-        "text": "The gull is over the water"
+        "text": "The gull is on the east quay"
        }
       }
      ],
@@ -4601,14 +4601,14 @@
        "cue": {
         "c": "shot",
         "from": [
-         35.4,
-         2,
-         -28
+         37.4,
+         1.3,
+         -24.9
         ],
         "look": [
-         39.4,
-         1,
-         -21.5
+         39.5,
+         0.75,
+         -21.9
         ]
        }
       },
@@ -9323,7 +9323,77 @@
       },
       {
        "who": "",
-       "text": "I waited by the wind vane till midnight. I fell asleep twice. Then there was a light coming up over the edge."
+       "text": "I waited by the wind vane till midnight. I fell asleep twice."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -91.5,
+         9,
+         -63.4
+        ],
+        "look": [
+         -100,
+         7.7,
+         -70
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "ronja_np",
+        "to": [
+         "np_lip",
+         "np_top"
+        ],
+        "speed": 1.9
+       }
+      },
+      {
+       "cue": {
+        "c": "go",
+        "who": "lantern",
+        "to": [
+         "lamp_lip",
+         "lamp_top"
+        ],
+        "speed": 1.9
+       }
+      },
+      {
+       "who": "",
+       "text": "Then there was a light coming up over the edge."
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_np",
+        "at": "np_near"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "lantern",
+        "at": "lamp_near"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -78,
+         9.2,
+         -45.6
+        ],
+        "look": [
+         -84,
+         8.2,
+         -52
+        ]
+       }
       },
       {
        "cue": {
@@ -9528,16 +9598,30 @@
       },
       {
        "cue": {
+        "c": "put",
+        "who": "ronja_np",
+        "at": "np_top"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "lantern",
+        "at": "lamp_top"
+       }
+      },
+      {
+       "cue": {
         "c": "shot",
         "from": [
-         -78,
-         9.2,
-         -45.6
+         -91.5,
+         9,
+         -63.4
         ],
         "look": [
-         -84,
-         8.2,
-         -52
+         -100,
+         7.7,
+         -70
         ]
        }
       },
@@ -9546,6 +9630,7 @@
         "c": "go",
         "who": "ronja_np",
         "to": [
+         "np_lip",
          "np_below"
         ],
         "speed": 1.9
@@ -9556,6 +9641,7 @@
         "c": "go",
         "who": "lantern",
         "to": [
+         "lamp_lip",
          "lamp_below"
         ],
         "speed": 1.9
@@ -9790,7 +9876,7 @@
       {
        "do": {
         "k": "timer",
-        "s": 15,
+        "s": 28,
         "id": "fog_lost",
         "text": "The lantern is getting away"
        }
@@ -9933,7 +10019,7 @@
       {
        "do": {
         "k": "timer",
-        "s": 15,
+        "s": 36,
         "id": "fog_lost",
         "text": "The lantern is getting away"
        }
@@ -10033,7 +10119,7 @@
       {
        "do": {
         "k": "timer",
-        "s": 20,
+        "s": 38,
         "id": "fog_lost",
         "text": "The lantern is getting away"
        }
@@ -12253,7 +12339,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:217"
+   "src": "ronja/0-story.txt:223"
   },
   {
    "id": "tin",
@@ -12409,7 +12495,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:259"
+   "src": "ronja/0-story.txt:265"
   },
   {
    "id": "grain",
@@ -12958,7 +13044,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:290"
+   "src": "ronja/0-story.txt:296"
   },
   {
    "id": "notice",
@@ -13152,7 +13238,7 @@
     "id": "grain",
     "is": "delivered"
    },
-   "src": "ronja/0-story.txt:378"
+   "src": "ronja/0-story.txt:384"
   },
   {
    "id": "drawer",
@@ -13222,7 +13308,7 @@
     "id": "grain",
     "is": "returned"
    },
-   "src": "ronja/0-story.txt:388"
+   "src": "ronja/0-story.txt:394"
   },
   {
    "id": "bag",
@@ -13287,7 +13373,7 @@
     "The rest comes with the next post."
    ],
    "more": true,
-   "src": "ronja/0-story.txt:398"
+   "src": "ronja/0-story.txt:404"
   }
  ],
  "stands": {
@@ -13716,9 +13802,9 @@
   },
   "gull_up": {
    "pos": [
-    20,
-    8,
-    14
+    26,
+    9,
+    40
    ],
    "yaw": 0.0,
    "name": "the sky"
@@ -13726,17 +13812,17 @@
   "gull_rail": {
    "pos": [
     39.6,
-    1.05,
-    -23.2
+    0.27,
+    -22.15
    ],
-   "yaw": 3.1416,
+   "yaw": 3.4907,
    "name": "the east quay"
   },
   "env_rail": {
    "pos": [
-    39.5,
-    1.35,
-    -22.7
+    39.15,
+    0.3,
+    -22.15
    ],
    "yaw": 0.3491,
    "name": "the east quay"
@@ -14040,18 +14126,72 @@
   },
   "np_below": {
    "pos": [
-    -89,
-    6,
-    -51.6
+    -100.6,
+    5.2,
+    -70.5
    ],
    "yaw": 1.5708,
    "name": "the edge of the cliff"
   },
+  "np_lip": {
+   "pos": [
+    -100.5,
+    7.5,
+    -70.5
+   ],
+   "yaw": 1.5708,
+   "name": "the edge of the cliff"
+  },
+  "np_top": {
+   "pos": [
+    -96,
+    7.5,
+    -66.5
+   ],
+   "yaw": 0.7854,
+   "name": "the edge of the cliff"
+  },
+  "np_near": {
+   "pos": [
+    -88,
+    7.5,
+    -56.6
+   ],
+   "yaw": 0.7854,
+   "name": "the edge of the cliff"
+  },
   "lamp_below": {
    "pos": [
-    -88.8,
-    6.6,
-    -51
+    -100.4,
+    5.9,
+    -69.9
+   ],
+   "yaw": 0.0,
+   "name": "the edge of the cliff"
+  },
+  "lamp_lip": {
+   "pos": [
+    -100.3,
+    8.2,
+    -69.9
+   ],
+   "yaw": 0.0,
+   "name": "the edge of the cliff"
+  },
+  "lamp_top": {
+   "pos": [
+    -95.8,
+    8.2,
+    -65.9
+   ],
+   "yaw": 0.0,
+   "name": "the edge of the cliff"
+  },
+  "lamp_near": {
+   "pos": [
+    -87.8,
+    8.2,
+    -56
    ],
    "yaw": 0.0,
    "name": "the edge of the cliff"

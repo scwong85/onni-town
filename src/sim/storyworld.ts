@@ -7,8 +7,11 @@ import {
   advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, learnSkill, mailOver, openScene, taskOver, SHAPES, sceneAt, sceneWith,
   type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
-import { actorPose, arrived, cueStage, isProp, newStage, readTime, type ActorPose, type Stage } from './stage';
+import type { Box } from './level';
+import { PATH, walkRoute } from './petpath';
+import { actorPose, arrived, cueStage, isProp, newStage, readTime, type ActorPose, type Route, type Stage } from './stage';
 import type { StoryHook } from './storyhook';
+import type { Vec3 } from './types';
 import { giveLetter, refreshPerks, syncPets, teleportPlayer, townNow, type World } from './world';
 
 /** How close (m) the courier walks to a spot for its scene to begin. */
@@ -27,6 +30,27 @@ export interface StoryPlay extends StoryHook {
 }
 
 /** Story mode for one day: put it on the world (`world.story`) before the first tick. */
+/** People in a film walk round houses, benches, the van and each other. Where there is no way at all, they go as written. */
+export const filmRoute = (w: World, s: Stage, where: (who: string) => ActorPose): Route => (who, from, to) => {
+  const solid: Box[] = [];
+  const stand = (id: string, q: Vec3, size: [number, number, number]) => {
+    const r = Math.max(size[0], size[2]) / 2 + PATH.radius + 0.1;
+    if ([from, to].every((e) => Math.hypot(e.x - q.x, e.z - q.z) > r)) solid.push({ pos: [q.x, q.y + size[1] / 2, q.z], size, color: '' }); // (not when that is where they come from or go)
+  };
+  const van = s.actors.van;
+  if (van) {
+    const q = actorPose(van, s.t), along = Math.abs(Math.cos(q.yaw)) > 0.7;
+    if (!q.moving) stand('van', q, along ? [2, 2, 4] : [4, 2, 2]);
+  }
+  const folk = townNow(w.level, w.state.plan, w.state.tick / TICK_RATE, w.state.day.dayLength).folk.map((f) => f.id);
+  for (const id of new Set(['you', ...folk, ...Object.keys(s.actors).filter((k) => !isProp(k))])) {
+    if (id === who || s.gone.includes(id)) continue;
+    const a = s.actors[id], q = a ? actorPose(a, s.t) : where(id);
+    if (!q.moving && Math.hypot(q.x - from.x, q.z - from.z) < 60) stand(id, q, [0.5, 1.6, 0.5]);
+  }
+  return walkRoute(w.level, from, to, solid) ?? [from, to];
+};
+
 export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const run = newRun(state);
   let known = JSON.stringify(run.state.skills), mailed = 0;
@@ -51,7 +75,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     let s: Stage = plan.stage ?? { ...newStage(), t: clock };
     for (const q of run.cues.splice(0)) {
       if (q.c === 'live') { s = leave(w, p, s); if (run.dayOver) continue; } // the evening card comes over the last picture
-      s = cueStage(s, q, where);
+      s = cueStage(s, q, where, filmRoute(w, s, where));
     }
     if (hurry) s = { ...s, actors: Object.fromEntries(Object.entries(s.actors).map(([id, a]) => [id, { ...a, start: -1e6 }])) };
     w.state.plan.story = { ...w.state.plan.story!, stage: s };

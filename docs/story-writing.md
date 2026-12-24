@@ -97,7 +97,7 @@ scene arrival at dawn
 | `@ title The Long Round` | big letters in the middle |
 | `@ wait 2`, `@ wait who` | take that long |
 
-`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`, `gull`, `envelope`, `lantern`, `wall` (a bricked-up doorway with a small iron door), `hole` (the same, open). `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
+`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`, `gull`, `envelope`, `lantern`, `wall` (a bricked-up doorway with a small iron door), `hole` (the same, open). `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). People find their own way round houses, benches, a parked van and each other, so a walk may take longer than the straight line; a `lantern` sent off together with somebody stays at their side. `tests/story-walks.test.ts` fails when somebody would stand in or walk through something. The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
 
 Keep a film under twenty seconds or so between two things to answer or do.
 
@@ -115,7 +115,7 @@ In `if:`, `until:` and `[if …]`. A comma means *and*, ` or ` means *or* (and b
 | `seen sceneid`, `skill ear` (learned), `skill ear 2` (its second rank) | `! xp 40 You caught the boat` (experience; the words are shown), `! point` (a whole skill point, for something rare), `! teach hook` (may be bought from tomorrow), `! learn hook` (known at once, its point included) |
 | `animal corgi` (it is with you) | `! animal corgi` (comes along, in the place of any other), `! animal none` |
 | | `! then sceneid` (that scene follows at once), `! again` (this scene may be opened again) |
-| | `! timer 30 sceneid: The boat is turning` (30 seconds, with those words on screen; at zero the scene opens), `! timer off` |
+| | `! timer 30 sceneid: The boat is turning` (30 seconds, with those words on screen; at zero the scene opens), `! timer off`. While it runs, an arrow and the metres point at the nearest open `beacon` spot, so give every countdown one, say the place in its words, and allow about the metres ÷ 6 × 2 + 15 seconds |
 | `mail 4` (so many parcels handed over today, on a round) | |
 | `passed`, `failed` (today's climb, storm or hand-over), `passed dayid` | `! end day`, `! end story`, `! evening` (the light turns, on a day without a clock; fog lifts) |
 

@@ -209,3 +209,36 @@ export function findPetPath(level: Level, from: PathPoint, fromY: number, to: Pa
 export function petCanWalk(level: Level, from: PathPoint, fromY: number, to: PathPoint, step = 0.6, broken: Readonly<Record<string, number>> = {}): boolean {
   return clearLine(index(level), from, fromY, to, step, broken) !== null;
 }
+
+/**
+ * A person's way on foot (cut scenes): round whatever stands between, over the ground as it lies. Null when there is
+ * none, or only one so long that it is no longer the same walk. The first point is `from`, the last is `to`.
+ */
+export function walkRoute(level: Level, from: PathPoint & { y: number }, to: PathPoint & { y: number }, solid: readonly Box[] = []): (PathPoint & { y: number })[] | null {
+  const here = solid.length ? { ...level, boxes: [...level.boxes, ...solid] } : level;
+  const ix = index(here), straight = Math.hypot(to.x - from.x, to.z - from.z);
+  const legs = findPetPath(here, from, from.y, to);
+  if (!legs) return null;
+  const last = legs.at(-1)!, off = Math.hypot(last.x - to.x, last.z - to.z);
+  if (off > PATH.reach + 0.05) return null;
+  if (off > 0.01) legs.push({ x: to.x, z: to.z }); // the last step up to a wall or a bench, closer than a pet would go
+  const out: (PathPoint & { y: number })[] = [{ ...from }];
+  let at: PathPoint = from, y = from.y, total = 0;
+  for (const p of legs) {
+    const d = Math.hypot(p.x - at.x, p.z - at.z), n = Math.max(1, Math.ceil(d / 0.4));
+    total += d;
+    for (let i = 1; i <= n; i++) {
+      const x = at.x + (p.x - at.x) * (i / n), z = at.z + (p.z - at.z) * (i / n), f = floorAt(ix, x, z, y + 0.6);
+      const next = f === -Infinity || f < y - PATH.drop ? y : f;
+      // On the level only the corners are kept; where the ground climbs, every step of it.
+      if (next < y - 0.35) out.push({ x: x - ((p.x - at.x) / n) * 0.1, y, z: z - ((p.z - at.z) / n) * 0.1 }, { x, y: next, z }); // off a ledge: down, not aslant through it
+      else if (i === n) out.push({ x, y: next, z });
+      else if (Math.abs(next - y) > 0.01) out.push({ x: at.x + (p.x - at.x) * ((i - 1) / n), y, z: at.z + (p.z - at.z) * ((i - 1) / n) }, { x, y: next, z });
+      y = next;
+    }
+    at = p;
+  }
+  if (total > straight * 2.5 + 8) return null;
+  out[out.length - 1] = { ...to };
+  return out;
+}

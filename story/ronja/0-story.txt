@@ -90,9 +90,9 @@ stand gull_roof 32 7 -3 200: the roof
 stand gull_off 8 9 14 0: the sky
 stand gull_market 7.6 0.05 33.5 200: the market
 stand env_market 7.5 0.12 33 20: the market
-stand gull_up 20 8 14 0: the sky
-stand gull_rail 39.6 1.05 -23.2 180: the east quay
-stand env_rail 39.5 1.35 -22.7 20: the east quay
+stand gull_up 26 9 40 0: the sky
+stand gull_rail 39.6 0.27 -22.15 200: the east quay
+stand env_rail 39.15 0.3 -22.15 20: the east quay
 stand gull_far 60 12 -40 0: the sky
 stand env_you 38.8 1.1 -20.6 0: the east quay
 stand env_water 40.8 -0.3 -25.4 40: the canal
@@ -126,8 +126,14 @@ stand you_cliff -51.4 0 -30 -140: the foot of the cliffs
 stand vane_you -81 7.5 -50.6 -110: the wind vane
 stand vane_np -83.2 7.5 -51.4 70: the wind vane
 stand vane_lamp -83 8.2 -50.8 0: the wind vane
-stand np_below -89 6 -51.6 90: the edge of the cliff
-stand lamp_below -88.8 6.6 -51 0: the edge of the cliff
+stand np_below -100.6 5.2 -70.5 90: the edge of the cliff
+stand np_lip -100.5 7.5 -70.5 90: the edge of the cliff
+stand np_top -96 7.5 -66.5 45: the edge of the cliff
+stand np_near -88 7.5 -56.6 45: the edge of the cliff
+stand lamp_below -100.4 5.9 -69.9 0: the edge of the cliff
+stand lamp_lip -100.3 8.2 -69.9 0: the edge of the cliff
+stand lamp_top -95.8 8.2 -65.9 0: the edge of the cliff
+stand lamp_near -87.8 8.2 -56 0: the edge of the cliff
 stand fog_you 31 0 -5 115: the harbour
 stand fog_a 40.4 0 -7.6 -100: the foot of the Hill
 stand fog_a_lamp 39.9 0.75 -7.4 0: the foot of the Hill

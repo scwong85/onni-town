@@ -48,7 +48,7 @@ export interface StoryMode {
   togglePage(): void;
   /** Who has something to say, and the spots to visit. */
   view(): QuestView;
-  frame(device: Device): void;
+  frame(device: Device, project?: (x: number, y: number, z: number) => { x: number; y: number; behind: boolean }): void;
   /** The sun is down. */
   ended(): void;
 }
@@ -289,7 +289,7 @@ export function openStory(o: StoryOptions): StoryMode {
       }
       return { marks, spots, story: new Set() };
     },
-    frame(device) {
+    frame(device, project) {
       const on_ = Boolean(play) && !card && host.world.state.day.phase === 'playing';
       if ((button.style.display !== 'none') !== on_) button.style.display = on_ ? 'flex' : 'none';
       // Any conversation, the thank-you after a delivery too (play test: the label below lay over it).
@@ -312,7 +312,19 @@ export function openStory(o: StoryOptions): StoryMode {
       document.body.classList.toggle('story-run', Boolean(left)); // one thing to look at while it runs
       if (left) {
         const s = Math.ceil(left.left / TICK_RATE);
-        put(timer, `<b>${s}</b><span>${words(left.text)}</span><i style="width:${Math.round((left.left / left.total) * 200) / 2}%"></i>`);
+        // Where to: the way there turns with the camera, and the metres run down (play test: the gull was never found).
+        const at = host.world.state.players[0]!.pos, env = play!.env(host.world);
+        const goals = c.scenes.filter((x) => x.at === 'spot' && x.look === 'beacon' && x.spot && sceneOpen(c, run!, x, env)).map((x) => ({ p: x.spot!, d: Math.hypot(x.spot![0] - at.x, x.spot![2] - at.z) })).sort((a, b) => a.d - b.d);
+        const to = goals[0];
+        put(timer, `<b>${s}</b><span>${words(left.text)}</span>${to ? '<em><u>➤</u> <q></q></em>' : ''}<i></i>`);
+        (timer.lastElementChild as HTMLElement).style.width = `${Math.round((left.left / left.total) * 200) / 2}%`;
+        if (to && project) {
+          const me = project(at.x, at.y, at.z), there = project(to.p[0], to.p[1] + 1, to.p[2]), flip = there.behind ? -1 : 1;
+          const turn = Math.atan2((there.y - me.y) * flip, (there.x - me.x) * flip);
+          timer.querySelector('u')!.style.transform = `rotate(${turn.toFixed(2)}rad)`;
+          const m = `${Math.round(to.d)} m`, q = timer.querySelector('q')!;
+          if (q.textContent !== m) q.textContent = m;
+        }
         timer.classList.toggle('soon', s <= 10);
       }
       const over = on_ && !page && !talking && !play!.run.dayOver && play!.canCallIt(host.world);

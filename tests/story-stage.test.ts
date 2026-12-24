@@ -123,7 +123,7 @@ describe('a cut scene in the world', () => {
     run(w, 60, frame({ moveX: 1 })); // steering does nothing in a film
     expect(w.state.players[0]!.pos.x).toBeCloseTo(-30, 1);
     expect(actorPose(stage(w).actors.film_guest!, stage(w).t).moving).toBe(true);
-    run(w, 8 * TICK_RATE, frame());
+    run(w, 12 * TICK_RATE, frame()); // (they walk round what stands between the two places)
     expect(play.run.talk!.line!.text).toBe('First.');
     run(w, 4 * TICK_RATE, frame());
     expect(play.run.talk!.line!.text).toBe('Second.');

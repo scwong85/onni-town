@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24 — Story mode: play-test fixes after days 1 to 5
+
+- **People in a cut scene walk round things**: houses, benches, stalls, the parked van and each other (they went in a straight line). They follow the ground on steps, and a carried lantern stays with whoever carries it. A new test walks every film of the story and fails if anybody goes through something.
+- **The gull is a proper gull**, sculpted like the animals: grey back, black wing tips, hooked bill, webbed feet and a scowl. It looks about and pecks on the ground, and beats its wings in the air. Its scenes are filmed from closer.
+- **A countdown shows the way**: an arrow and the metres to go, under the seconds. The usual arrow was hidden while one ran. The chases on days 2 and 5 allow about twice the time, and the words say where to run.
+- **Foggy days are foggy, not glaring**: the fog was painted brighter than the sky, and the sky, the sea and the ink lines ignored it. Now all of them go into one soft grey. This is so on every foggy day, in rounds too.
+- No save or protocol change.
+
 ## 2026-12-24 — Talk to people from a few steps away
 
 - **A conversation starts from 3.4 m** (it was 1.8 m, nearly touching), and from 3.8 m with someone walking past. Not through a house. In story mode a letter is handed over from as far, because it begins a conversation too.

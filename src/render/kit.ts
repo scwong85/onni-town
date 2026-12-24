@@ -295,7 +295,7 @@ bool occluded(vec3 p) {
 
   outlineMaterial(scale = 1): THREE.MeshBasicMaterial {
     const uniform = { value: (this.style.outline?.thickness ?? 0) * scale };
-    const m = new THREE.MeshBasicMaterial({ color: this.style.outline?.color ?? '#000', side: THREE.BackSide, fog: false });
+    const m = new THREE.MeshBasicMaterial({ color: this.style.outline?.color ?? '#000', side: THREE.BackSide });
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uThick = uniform;
       shader.vertexShader = shader.vertexShader

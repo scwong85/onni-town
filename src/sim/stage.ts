@@ -86,8 +86,10 @@ export function actorPose(a: Actor, tick: number): ActorPose {
   return { ...end, yaw: a.yaw, moving: false };
 }
 
-/** The stage after a cue. `where` says where someone is who has not been on it yet. */
-export function cueStage(s: Stage, cue: Cue, where: (who: string) => ActorPose): Stage {
+/** How somebody gets from one place to another on foot, both ends included. */
+export type Route = (who: string, from: Vec3, to: Vec3) => Vec3[];
+/** The stage after a cue. `where` says where someone is who has not been on it yet; `route` finds a way round things. */
+export function cueStage(s: Stage, cue: Cue, where: (who: string) => ActorPose, route: Route = (_who, from, to) => [from, to]): Stage {
   const tick = s.t;
   const now = (who: string): ActorPose => (s.actors[who] ? actorPose(s.actors[who]!, tick) : where(who));
   const actor = (who: string, a: Actor): Stage => ({ ...s, actors: { ...s.actors, [who]: a }, gone: s.gone.filter((g) => g !== who) });
@@ -102,7 +104,15 @@ export function cueStage(s: Stage, cue: Cue, where: (who: string) => ActorPose):
     case 'put': { const p = placeOf(cue.at); return actor(cue.who, { path: [p.pos], yaw: p.yaw, at: cue.at, start: tick, speed: 0 }); }
     case 'go': {
       const p = now(cue.who), to = cue.to.map(placeOf), last = to[to.length - 1]!;
-      return actor(cue.who, { path: [{ x: p.x, y: p.y, z: p.z }, ...to.map((q) => q.pos)], yaw: last.yaw, at: cue.to[cue.to.length - 1]!, start: tick, speed: cue.speed, ...(cue.hop ? { hop: cue.hop } : {}) });
+      const path: Vec3[] = [{ x: p.x, y: p.y, z: p.z }];
+      // A lantern whose bearer sets off in the same breath goes the way they go, at their side.
+      const bearer = cue.who === 'lantern' ? Object.entries(s.actors).find(([k, a]) => !isProp(k) && a.start === tick && a.speed === cue.speed && a.path.length > 1)?.[1] : undefined;
+      if (bearer) {
+        const end = bearer.path[bearer.path.length - 1]!, by = { x: last.pos.x - end.x, y: last.pos.y - end.y, z: last.pos.z - end.z };
+        if (Math.hypot(by.x, by.z) < 1.5) return actor(cue.who, { ...bearer, act: undefined, yaw: last.yaw, at: cue.to[cue.to.length - 1]!, path: bearer.path.map((q) => ({ x: q.x + by.x, y: q.y + by.y, z: q.z + by.z })) });
+      }
+      for (const q of to) { const from = path[path.length - 1]!; path.push(...(isProp(cue.who) ? [q.pos] : route(cue.who, from, q.pos).slice(1))); }
+      return actor(cue.who, { path, yaw: last.yaw, at: cue.to[cue.to.length - 1]!, start: tick, speed: cue.speed, ...(cue.hop ? { hop: cue.hop } : {}) });
     }
     case 'face': {
       const a = s.actors[cue.who] ?? still(cue.who), me = now(cue.who), to = haunts[cue.to] ? placeOf(cue.to).pos : now(cue.to);
