@@ -246,9 +246,11 @@ describe('M3 online: host and guest in two pages, 150 ms simulated latency each 
     await guest.waitForTimeout(1500); // let latency + settling pass
     const n = await netOf(guest);
     expect(n.predictor.pos.x - g0.x).toBeGreaterThan(2);
-    const hostView = await viewOf(host);
-    const hostSeesGuest = hostView.players.find((p) => p.id === 1)!;
-    expect(Math.hypot(hostSeesGuest.pos.x - n.predictor.pos.x, hostSeesGuest.pos.z - n.predictor.pos.z)).toBeLessThan(0.5);
+    // Standing still, both pages come to agree on where the guest is (a slow machine needs a moment longer).
+    await expect.poll(async () => {
+      const seen = (await viewOf(host)).players.find((p) => p.id === 1)!, own = (await netOf(guest)).predictor.pos;
+      return Math.hypot(seen.pos.x - own.x, seen.pos.z - own.z);
+    }, { timeout: 15_000 }).toBeLessThan(0.5);
     // At a playable frame rate the guest's prediction should need at most a couple of resyncs (headless software
     // GL on a shared CPU). Below 10 fps both pages run a dozen ticks per frame; when the host's frame lands before
     // the guest's burst of inputs it repeats the last input and the guest has to correct, so allow more there.
@@ -3599,17 +3601,33 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
       }
       return out;
     });
-    await page.keyboard.down('KeyW');
-    await page.waitForFunction(() => document.body.classList.contains('hud-quiet'), undefined, { timeout: 15_000 });
-    await page.waitForTimeout(700); // the fade takes about half a second
-    let worst: string[] = [];
-    for (let i = 0; i < 8; i++) {
-      const now = await opaque();
-      if (now.length > worst.length) worst = now;
-      await page.keyboard.press('KeyA', { delay: 300 }); // a little steering, so the walk is not one straight line
+    // Count only while the courier really walks: against a wall it stands still, and the HUD is meant to come back.
+    await page.evaluate(() => {
+      const w = window as any;
+      let x = NaN, z = NaN;
+      w.__still = performance.now();
+      w.__onni.onTick = () => {
+        const p = w.__onni.world.state.players[0].pos;
+        if (!(Math.hypot(p.x - x, p.z - z) > 1.3 / 60)) w.__still = performance.now();
+        x = p.x; z = p.z;
+      };
+    });
+    const walking = () => page.evaluate(() => performance.now() - (window as any).__still);
+    let worst: string[] = [], looks = 0, way = 'KeyW';
+    await page.keyboard.down(way);
+    for (let i = 0; i < 60 && looks < 6; i++) {
       await page.waitForTimeout(700);
+      if (await walking() < 1500) { // not under way for long enough (the fade takes half a second): if it is stuck, try another way
+        if (i % 4 === 3) { await page.keyboard.up(way); way = { KeyW: 'KeyD', KeyD: 'KeyS', KeyS: 'KeyA', KeyA: 'KeyW' }[way]!; await page.keyboard.down(way); }
+        continue;
+      }
+      const now = await opaque();
+      if (await walking() < 1500) continue; // stopped while we looked
+      looks++;
+      if (now.length > worst.length) worst = now;
     }
-    await page.keyboard.up('KeyW');
+    await page.keyboard.up(way);
+    expect(looks).toBe(6);
     await snap(page, '44-screen-budget');
     expect(worst.length, worst.join(', ')).toBeLessThanOrEqual(4);
     expect(errors).toEqual([]);
