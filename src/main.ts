@@ -501,7 +501,7 @@ async function boot() {
       /** Streamed regions (M15): state per region and GPU memory. */
       regions: () => renderer.regions(),
       set onTick(f: (() => void) | null) { onTick = f; },
-      camera: () => ({ yaw: renderer.follow.yawTarget, free: renderer.follow.free, locked: document.pointerLockElement === canvas }),
+      camera: () => ({ talking: renderer.follow.talking, eye: renderer.follow.camera.position.toArray(), yaw: renderer.follow.yawTarget, free: renderer.follow.free, locked: document.pointerLockElement === canvas }),
       device: () => input.lastDevice,
       /** Graphics PR 3: post a note as the game would, and where the local courier is on screen. */
       notify: (html: string, ms?: number, priority?: 'critical' | 'normal' | 'low', merge?: string) => hud.toast(html, ms, priority, merge),

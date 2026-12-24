@@ -17,18 +17,19 @@ import { createFinds } from './finds';
 import { createHooks } from './hooks';
 import { dayFraction } from '../sim/day';
 import { TICK_RATE } from '../sim/constants';
+import { CAPSULE_CENTER_Y } from '../sim/physics';
 import { level } from '../sim/level';
 
 /** Where each stop goes, in words. */
 const STOP_NAMES: Record<string, string> = { town: 'town', harbour: 'the Harbour', oldtown: 'Old Town', hill: 'the Hill', island: 'the Island', fogpoint: 'Fog Point', skerries: 'the Skerries', fell: 'the lower street', fell_high: 'the high tea garden' };
 import { crowdAt, crowdLive } from '../sim/crowd';
 import { crowdDayOf } from '../sim/dayplan';
-import { greetings, pairChats } from '../sim/dialogue';
+import { greetings, pairChats, talkAt } from '../sim/dialogue';
 import { describeStop, npcAt, NPC_WALK_SPEED } from '../sim/routines';
 import type { Vec3 } from '../sim/types';
 import type { ViewState } from '../sim/view';
 import type { Assets } from './assets';
-import { FollowCamera } from './camera';
+import { FollowCamera, talkShot } from './camera';
 import { Character, type Outfit } from './character';
 import { Kit } from './kit';
 import { Post } from './post';
@@ -399,6 +400,16 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const fx = createHandoffFx(scene, makeParcel);
   let hitStop = 0;
   let reduceMotion = false;
+  /** Who the conversation shot is on, if anyone. */
+  let talkWith = '';
+  /** Is nothing solid of the town between two points? (Low things don't count: kerbs, steps, benches.) */
+  const inView = (a: Vec3, b: Vec3): boolean => {
+    for (let k = 0; k <= 12; k++) {
+      const t = (k / 12) * 0.85, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, z = a.z + (b.z - a.z) * t;
+      if (level.boxes.some((q) => !q.visual && Math.abs(x - q.pos[0]) < q.size[0] / 2 + 0.2 && Math.abs(y - q.pos[1]) < q.size[1] / 2 + 0.1 && Math.abs(z - q.pos[2]) < q.size[2] / 2 + 0.2)) return false;
+    }
+    return true;
+  };
   let chainGlow = false;
   // Kai's aim arc (M18): dots along the throw he is charging, in his colour.
   const ARC_DOTS = 18;
@@ -639,9 +650,14 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (trail.visible) { const back = 0.1 + 1.2 * long; trail.position.set(pos.x - Math.sin(p.facing) * back, pos.y, pos.z - Math.cos(p.facing) * back); trail.rotation.y = p.facing; }
         if (p.id === localId) {
           const duo = state.parcels.some((q) => !q.delivered && (q.holder === localId || q.holder2 === localId) && isDuo(q.defId));
-          const facing = p.scene?.story && !reduceMotion ? npcs.find((n) => n.def.id === p.scene!.npcId)?.pose : undefined;
-          const partner = facing && Math.hypot(facing.x - pos.x, facing.z - pos.z) < 5 ? facing : undefined; // someone else may be speaking from afar
-          follow.update(pos, p.mode === 'gliding' || duo, frameDt, partner);
+          // A conversation with something to answer is seen from over the courier's shoulder, the two face to face.
+          const talk = p.scene && (p.scene.story || (p.scene.talk && talkAt(p.scene.talk.convo)?.choices?.length)) ? p.scene : null;
+          const other = talk ? npcs.find((n) => n.def.id === talk.npcId) : undefined, them = other?.pose?.walking ? other.hold ?? other.last ?? other.pose : other?.pose; // (they step back to their spot to talk)
+          const near = them && other!.character.group.visible && Math.hypot(them.x - pos.x, them.z - pos.z) < 5; // someone else may be speaking from afar
+          if (near) c.group.rotation.y = Math.atan2(them.x - pos.x, them.z - pos.z);
+          if (!near || reduceMotion) { if (talkWith) { talkWith = ''; follow.setShot(null); } }
+          else if (talkWith !== talk!.npcId) { talkWith = talk!.npcId; follow.setShot(talkShot(pos, { x: them.x, y: them.y + CAPSULE_CENTER_Y, z: them.z }, follow.yawTarget, inView)); }
+          follow.update(pos, p.mode === 'gliding' || duo, frameDt);
           scarfGlow.visible = chainGlow && !p.ride;
           if (scarfGlow.visible) { scarfGlow.position.set(pos.x, pos.y + 0.42, pos.z); scarfGlow.scale.setScalar(1.1 + Math.sin(time * 6) * 0.12); }
         }

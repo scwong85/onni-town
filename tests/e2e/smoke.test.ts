@@ -3746,6 +3746,36 @@ describe('Story mode (framework)', () => {
     await page.close();
   }, 240_000);
 
+  it('a conversation is seen from over the shoulder, and no label lies over the thank-you after a delivery (play test)', async () => {
+    const { page, errors } = await open(`${BASE}?story=ronja&seed=5`);
+    await page.click('#st-start');
+    await page.waitForSelector('#story-dawn', { state: 'detached' });
+    const reading = () => page.evaluate(() => Boolean((window as any).__onni.world.state.players[0].scene));
+    const talking = () => page.evaluate(() => (window as any).__onni.camera().talking as boolean);
+    await expect.poll(reading).toBe(true);
+    for (let i = 0; i < 20 && await reading(); i++) { await page.keyboard.press('KeyE', { delay: 60 }); await page.waitForTimeout(150); }
+    expect(await talking()).toBe(false);
+    const at = await page.evaluate(() => (window as any).__onni.folk().find((f: any) => f.id === 'ronja_aatos'));
+    await teleport(page, at.x + 0.9, at.y + 0.95, at.z + 0.9);
+    await page.waitForFunction(() => document.querySelector('#prompt')?.textContent?.includes('Aatos'));
+    await page.keyboard.press('KeyE', { delay: 60 });
+    await expect.poll(talking).toBe(true);
+    await expect.poll(async () => (await page.evaluate(() => (window as any).__onni.camera().eye[1] as number)) - at.y).toBeLessThan(3); // low and close
+    await snap(page, '120-conversation-shot');
+    for (let i = 0; i < 40 && await reading(); i++) { await page.keyboard.press(await page.$('#dialogue [data-reply]') ? 'Digit1' : 'KeyE', { delay: 60 }); await page.waitForTimeout(150); }
+    await expect.poll(talking).toBe(false);
+    // The day may end, and somebody thanks the courier for a parcel: the label waits until they are done.
+    await page.evaluate(() => { const s = (window as any).__onni.world.story.run.state; for (const x of ['lehto_gate', 'saari_step', 'timo_jetty', 'halme_van', 'aatos_last', 'halme_lift']) s.seen[x] = 1; });
+    await page.waitForSelector('#story-done', { state: 'visible' });
+    await page.evaluate(() => { (window as any).__onni.world.state.players[0].scene = { npcId: 'ronja_aatos', stars: 3, line: 0, lineCount: 1 }; });
+    await page.waitForSelector('#dialogue', { state: 'visible' });
+    await page.waitForSelector('#story-done', { state: 'hidden' });
+    await page.waitForSelector('#story-goal', { state: 'hidden' });
+    await page.keyboard.press('KeyE', { delay: 60 });
+    await page.waitForSelector('#story-done', { state: 'visible' });
+    expect(errors).toEqual([]);
+    await page.close();
+  });
   it('?story=ronja plays from the first morning to the end card of part 1', async () => {
     const { page, errors } = await open(`${BASE}?story=ronja&seed=5`);
     const story = <T>(f: (run: any) => T) => page.evaluate(`(${f.toString()})(window.__onni.world.story.run)`) as Promise<T>;

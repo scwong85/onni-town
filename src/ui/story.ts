@@ -203,7 +203,7 @@ export function openStory(o: StoryOptions): StoryMode {
   const closePage = () => { if (page) leave(page); page = null; };
   const togglePage = () => {
     if (page) { closePage(); return; }
-    if (!play || card || play.run.talk || host.world.state.day.phase !== 'playing') return;
+    if (!play || card || play.run.talk || host.world.state.players[0]?.scene || host.world.state.day.phase !== 'playing') return;
     pageTurn();
     page = document.createElement('div');
     page.id = 'story-page';
@@ -266,14 +266,16 @@ export function openStory(o: StoryOptions): StoryMode {
     frame(device) {
       const on_ = Boolean(play) && !card && host.world.state.day.phase === 'playing';
       if ((button.style.display !== 'none') !== on_) button.style.display = on_ ? 'flex' : 'none';
-      document.body.classList.toggle('story-talk', on_ && Boolean(play?.run.talk));
-      const over = on_ && !page && !play!.run.talk && !play!.run.dayOver && play!.canCallIt(host.world);
+      // Any conversation, the thank-you after a delivery too (play test: the label below lay over it).
+      const talking = on_ && Boolean(play?.run.talk || host.world.state.players[0]?.scene);
+      document.body.classList.toggle('story-talk', talking);
+      const over = on_ && !page && !talking && !play!.run.dayOver && play!.canCallIt(host.world);
       if ((done.style.display !== 'none') !== over) done.style.display = over ? '' : 'none';
       if (over) {
         const text = `Day ${play!.run.state.n} can end here. ${device === 'touch' ? 'Tap' : `Press ${first('quests', device)}`} to go on`;
         if (done.dataset.text !== text) { done.dataset.text = text; done.innerHTML = text; }
       }
-      const goal = on_ && !page && !play!.run.talk && !play!.run.dayOver ? goalNow(c, play!.run.state) : undefined;
+      const goal = on_ && !page && !talking && !play!.run.dayOver ? goalNow(c, play!.run.state) : undefined;
       if ((goalChip.style.display !== 'none') !== Boolean(goal)) goalChip.style.display = goal ? '' : 'none';
       if (goal && goalChip.dataset.text !== goal) { goalChip.dataset.text = goal; goalChip.innerHTML = words(goal); }
       if (!on_ || !play || play.run.talk) return;

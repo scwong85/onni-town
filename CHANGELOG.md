@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-24 — Conversations up close (play test)
+
+- **A conversation with something to answer is seen from over the courier's shoulder**, 45° to the side and close, with the two face to face. If a wall is in the way the camera takes the other side, or goes higher. Afterwards the view glides back to where the player had it. In story mode and for townsfolk's chats with replies; short thank-yous don't move it, and *Reduce motion* turns it off.
+- Fix: in story mode the *Day can end here* label lay over the thank-you after a delivery. It and the goal now wait until any conversation is over.
+
 ## 2026-12-24 — Story mode, part 1 (behind `?story=ronja`; no button)
 
 - **The first five days of Ronja's story**, about 9,200 words over all branches, with choices, letters to decide about, an animal, skills, and end cards that change with what you did. No spoilers here.
