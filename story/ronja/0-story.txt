@@ -238,29 +238,30 @@ letter old: The blue letter
   say deliver: Give her the blue letter
   say return: Don't tell her. Send it back to Grandpa
   on deliver:
+    @ feel pip shocked
     > She doesn't look at the name. She looks at the two words written across it.
-    [if letter old opened] pip: It's been opened. Well. Somebody had to, dear. I never did.
-    pip: "Moved away." That's my writing.
-    you: YOU sent it back?
-    pip: The postman was standing just there. I said, she's moved. I wrote it on for him, and I gave him his pencil back.
+    [if letter old opened] pip (tired): It's been opened. Well. Somebody had to, dear. I never did.
+    pip (shy): "Moved away." That's my writing.
+    you (shocked): YOU sent it back?
+    pip (sad): The postman was standing just there. I said, she's moved. I wrote it on for him, and I gave him his pencil back.
     * What had she done?
-      pip: She wanted Mother's pudding dish. It's in that cupboard. I've never made a pudding in it.
+      pip (sad): She wanted Mother's pudding dish. It's in that cupboard. I've never made a pudding in it.
     * Read it. I'll stay with you.
-      pip: Would you? Have that chair, dear. I'll move the cushions.
+      pip (warm): Would you? Have that chair, dear. I'll move the cushions.
       ! trust pip +1
     > She opens it with a butter knife, very slowly, so as not to tear anything.
-    pip: "Keep the dish. I'm going over the pass in the autumn. If you don't write, I'll know." And then it's Lempi. She's done a great big L.
-    pip: I didn't write.
-    [if fact stamp_given] pip: I've got that stamp of yours, haven't I? It's in with the buttons.
-    [if not fact stamp_given] pip: There's no post over the pass, is there? No. There wouldn't be.
+    pip (warm): "Keep the dish. I'm going over the pass in the autumn. If you don't write, I'll know." And then it's Lempi. She's done a great big L.
+    pip (sad): I didn't write.
+    [if fact stamp_given] pip (shy): I've got that stamp of yours, haven't I? It's in with the buttons.
+    [if not fact stamp_given] pip (doubt): There's no post over the pass, is there? No. There wouldn't be.
     > She's still holding the big key. She hasn't put it down since noon.
     ! fact sister
     ! trust pip +1
     ! xp 40 A letter got there after all
   on return:
-    pip: What's that blue, dear? In your bag?
-    you: Nothing.
-    pip: Ah.
+    pip (doubt): What's that blue, dear? In your bag?
+    you (shy): Nothing.
+    pip (sad): Ah.
     > That evening you post it back to Grandpa. "Moved away", it still says.
     ! trust pip -1
   on open:
@@ -269,8 +270,8 @@ letter old: The blue letter
     > You're the first one to open it. Whoever wrote "Moved away" never looked inside.
     ! fact sister
   on hold:
-    pip: You're carrying that bag very carefully, dear.
-    pip: Well. I'm in all evening.
+    pip (doubt): You're carrying that bag very carefully, dear.
+    pip (tired): Well. I'm in all evening.
 
 letter tin: The letter from the tin
   from: np
@@ -279,29 +280,32 @@ letter tin: The letter from the tin
   say deliver: Give it back to Hilda
   say return: Say nothing. Put it back in the tin
   on deliver:
+    @ feel hilda shocked
     > She knows the envelope before it's out of the bag.
-    [if letter tin opened] hilda: Opened. Recently, and with a thumb. Were there any spelling mistakes?
-    hilda: This is the one from two Christmases ago. The others all came back. This one didn't. So was it lost, or was it kept? Which would you have said?
+    [if letter tin opened] hilda (stern): Opened. Recently, and with a thumb. Were there any spelling mistakes?
+    hilda (thinking): This is the one from two Christmases ago. The others all came back. This one didn't. So was it lost, or was it kept? Which would you have said?
     * Kept. It's in a tin on the cliff. He opens it every night.
-      hilda: Every night. The tin?
+      hilda (shocked): Every night. The tin?
+      @ feel hilda sad
       > You nod. She writes that down on the edge of her crossword.
       ! trust hilda +1
     * Turn it over.
+      @ feel hilda doubt
       > She reads the two words. Then she turns the envelope round, and reads them again.
-    hilda: "Not yet." Well, where does that go? It isn't "refused". It isn't "unknown". I haven't got a slot for it.
+    hilda (sad): "Not yet." Well, where does that go? It isn't "refused". It isn't "unknown". I haven't got a slot for it.
     ! trust hilda +1
     ! xp 40 A letter came home
   on return:
-    hilda: Something for me?
-    you: It's nothing.
-    hilda: I see. About twenty grams of it, by the way you're standing.
+    hilda (doubt): Something for me?
+    you (shy): It's nothing.
+    hilda (sly): I see. About twenty grams of it, by the way you're standing.
     > You climb back up with it, and put it in the tin. Then the stone, just as it was.
     ! trust hilda -1
   on open:
     > "Dear Ragnar. First: it has snowed. Second: I've kept you the crosswords. That makes 904."
     > "Third: I'm not angry any more, I'm curious. Your chair is where it was. Hilda."
   on hold:
-    hilda: You've a letter in there that you're not telling me about. Which street?
+    hilda (stern): You've a letter in there that you're not telling me about. Which street?
 
 letter grain: The brown letter
   from: maja
@@ -318,28 +322,32 @@ letter grain: The brown letter
     @ face you pip
     @ face pip you
     @ two you pip
+    @ feel you worried
+    @ feel pip worried
     > She finds her glasses. She cleans them. Then she cleans them again.
-    [if letter grain opened] pip: You've had a look. Don't say, dear.
+    [if letter grain opened] pip (sad): You've had a look. Don't say, dear.
     @ close pip
-    [if not fact wet] pip: "To the one who keeps the grain. My name is Maja and I am seven and a half."
-    [if fact wet] pip: "To the one who keeps the grain. My name is..." That's all run, dear. "...and I am seven and a half."
-    pip: "Mummy says you have a lot. We had potatoes but they are finished. One sack is enough. We are only four."
-    pip: "I can pay with shells. I am sending one so you can see. This is the second best."
+    [if not fact wet] pip (calm): "To the one who keeps the grain. My name is Maja and I am seven and a half."
+    [if fact wet] pip (doubt): "To the one who keeps the grain. My name is..." That's all run, dear. "...and I am seven and a half."
+    pip (worried): "Mummy says you have a lot. We had potatoes but they are finished. One sack is enough. We are only four."
+    pip (sad): "I can pay with shells. I am sending one so you can see. This is the second best."
     @ shot 4.4 2 -46.6 look 0.2 1 -51
     @ sound paper
     > A small yellow shell rolls out on the tablecloth.
     @ close pip
-    pip: "Please write back. I look for the boat every day."
+    pip (crying): "Please write back. I look for the boat every day."
     @ close you
+    @ feel you crying
     > The shell had rolled up against the sugar bowl. She didn't touch it.
     @ close pip
-    pip: "Nobody has asked us, Helmi." And it was in the post office. It was only over the bridge.
+    pip (sad): "Nobody has asked us, Helmi." And it was in the post office. It was only over the bridge.
     @ two you pip
     * It isn't your fault. You didn't know.
-      pip: I had the key, dear. It was on the hook by the stove.
+      pip (crying): I had the key, dear. It was on the hook by the stove.
     * She'd be forty-seven now. We could find her.
+      @ feel pip thinking
       > Mrs Pip looks at the shell.
-      pip: She'll want that back. If it's the second best.
+      pip (warm): She'll want that back. If it's the second best.
       ! trust pip +1
     [if not fact wet] ! fact maja
     [if fact wet] ! fact child
@@ -352,15 +360,16 @@ letter grain: The brown letter
     @ face you pip
     @ face pip you
     @ two you pip
+    @ feel pip worried
     > You say good night. She sees the brown corner go back into your bag.
-    pip: Is that one for me, dear?
+    pip (sad): Is that one for me, dear?
     @ gone you
     @ shot 17.4 1.9 -4.4 look 12.6 1.1 -10.8
     > Halla's light was on. She didn't read it. She held it flat, in both hands, till I'd finished talking.
     @ close halla
-    [if chose told yes] halla: You told me about the wall, and now you bring me this. Thank you, Ronja.
-    [if chose told no] halla: "A wet cellar," you said. And now you bring me this. I do not know what to do with you.
-    halla: When the routes are open I will take it to her myself. I've signed for it. There.
+    [if chose told yes] halla (warm): You told me about the wall, and now you bring me this. Thank you, Ronja.
+    [if chose told no] halla (tired): "A wet cellar," you said. And now you bring me this. I do not know what to do with you.
+    halla (sad): When the routes are open I will take it to her myself. I've signed for it. There.
     > She went in. There's a drawer, with a small key. I stood outside and listened to it turn.
     ! trust halla +1
     ! trust pip -1
@@ -372,12 +381,13 @@ letter grain: The brown letter
     @ face you pip
     @ face pip you
     @ close you
+    @ feel you sad
     > You turn towards the lamp. It's a page from a school book, and a small yellow shell.
     [if not fact wet] > "My name is Maja and I am seven and a half. Mummy says you have a lot. One sack is enough. We are only four."
     [if fact wet] > The name has run. "...and I am seven and a half. Mummy says you have a lot. One sack is enough. We are only four."
     > "I can pay with shells. This is the second best. Please write back. I look for the boat every day."
     @ close pip
-    pip: You've gone quiet, dear.
+    pip (worried): You've gone quiet, dear.
     [if not fact wet] ! fact maja
     [if fact wet] ! fact child
   on hold:
@@ -387,9 +397,9 @@ letter grain: The brown letter
     @ face you pip
     @ face pip you
     @ two you pip
-    you: It's nothing.
+    you (shy): It's nothing.
     > You shut the bag. The buckle takes you two goes.
-    pip: You know where I live, dear.
+    pip (sad): You know where I live, dear.
 
 ending shell: A shell in the window
   if: letter grain delivered

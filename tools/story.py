@@ -24,6 +24,7 @@ LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon"]
 PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole"]
 SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart", "gull", "splash"]
 ACTS = ["idle", "sweep", "knit", "read", "chat", "eat", "work", "look", "doze"]
+MOODS = ["calm", "warm", "happy", "sad", "crying", "angry", "worried", "shocked", "stern", "sly", "thinking", "shy", "brave", "tired", "doubt", "wince"]
 WALK, RUN, DRIVE = 1.9, 5.5, 11
 LETTER_IS = ["bag", "held", "opened", "delivered", "returned"]
 CHOICES = ["deliver", "return", "open", "hold"]
@@ -291,6 +292,8 @@ class Story:
             return {"c": "face", "who": self.actor(at, m[1]), "to": to}
         if m := re.fullmatch(rf"do\s+({ID})\s+({ID})", t):
             return {"c": "do", "who": self.actor(at, m[1]), "act": self.one_of(at, "gesture", m[2], ACTS)}
+        if m := re.fullmatch(rf"feel\s+({ID})\s+({ID})", t):
+            return {"c": "feel", "who": "you" if m[1] == "you" else self.person(at, m[1]), "mood": self.one_of(at, "mood", m[2], MOODS)}
         if m := re.fullmatch(rf"gone\s+({ID})", t):
             return {"c": "gone", "who": self.actor(at, m[1])}
         if m := re.fullmatch(rf"light\s+(off|{num})", t):
@@ -397,9 +400,13 @@ class Story:
                     nodes[cur]["steps"].append({**given, "cue": self.cue(at, t[1:].strip())})
                 elif t.startswith(">"):
                     nodes[cur]["steps"].append({**given, "who": "", "text": said(at, t[1:].strip(), MAX_LINE, "line")})
-                elif m := re.fullmatch(rf"({ID})(?:\s+(\(hides\)))?:\s*(.+)", t):
+                elif m := re.fullmatch(rf"({ID})(?:\s+\(([a-z, ]+)\))?:\s*(.+)", t):
+                    notes = re.split(r"[ ,]+", m[2].strip()) if m[2] else []
+                    moods = [self.one_of(at, "mood", x, MOODS) for x in notes if x != "hides"]
+                    if len(moods) > 1:
+                        raise Mistake(at, "one mood for a line: split it into two")
                     who = "you" if m[1] == "you" else self.person(at, m[1])
-                    nodes[cur]["steps"].append({**given, "who": who, "text": said(at, m[3], MAX_LINE, "line"), **({"hides": True} if m[2] else {})})
+                    nodes[cur]["steps"].append({**given, "who": who, "text": said(at, m[3], MAX_LINE, "line"), **({"hides": True} if "hides" in notes else {}), **({"mood": moods[0]} if moods else {})})
                 else:
                     raise Mistake(at, f"I can't read `{t[:40]}`: a line starts with a name and a colon, or with > * ! @ = or ->")
                 i += 1

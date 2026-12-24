@@ -35,23 +35,29 @@ scene granary_dawn at dawn
   [if fact owned] > "BOOTS GOOD. NINE ASKED WHERE I GOT THEM."
   [if fact hid] > "COMPANY SENT A COPY. KNOW THAT R ANYWHERE. SHOULD HAVE SAID. HAVE TOLD NINE SORRY."
   @ close you
+  @ feel you doubt
   > "FOUND THIS IN THE ATTIC. CAME BACK IN 1974. CAN'T READ WHO SENT IT. IS THERE STILL A PIP."
   @ sound paper
   > A small blue envelope. "Miss H. Pip, 4 Granary Steps, Onni." And across it, in another hand: "Moved away".
   ! letter old
   ! fact two_letters
-  you: Four Granary Steps. AGAIN?
+  you (angry): Four Granary Steps. AGAIN?
   > Rasmus had eleven maps, and no such street. And now two different people had written to it, years apart.
+  @ feel you thinking
   > There was one Pip in this town, as far as I knew. She counted boats.
   [if fact cup] > And I owed Grandpa a letter back. I'd been chewing the pencil over it since Monday.
   * [if fact cup] "The coffee on Mrs Saari's gatepost isn't a mistake. It's for you."
+    @ feel you happy
     > I posted it fast, before I could read it again.
     ! fact told_cup
   * [if fact cup] "Ask Mrs Saari about the coffee." He should hear it from her.
+    @ feel you warm
     > I know him. He'll think about it for a week, and then he'll ask her about the weather.
   * [if not fact cup] "Thank you for the socks. Did you run out of wool?"
+    @ feel you warm
     > One was longer than the other. I wore them both.
   * "I'm fine. I ate the bread."
+    @ feel you shy
     > I'd eaten all of it. It was meant to last till Friday.
   @ gone box
   @ do you idle
@@ -59,44 +65,46 @@ scene granary_dawn at dawn
 scene pip_never with pip
   day: granary
   if: not fact flood
-  you: Mrs Pip, are you Miss H. Pip? Of 4 Granary Steps?
+  you (brave): Mrs Pip, are you Miss H. Pip? Of 4 Granary Steps?
+  @ feel pip shocked
   > She's watering a geranium. The can stops.
-  pip (hides): Granary Steps? No, dear. Never heard of it. Is it at the harbour?
+  pip (hides, worried): Granary Steps? No, dear. Never heard of it. Is it at the harbour?
+  @ feel pip worried
   > She goes on pouring. The pot is full. It's running over her shoes.
   * You're watering your shoes, Mrs Pip.
-    pip: So I am. I'll get a cloth.
+    pip (shy): So I am. I'll get a cloth.
   * [if skill talk] That's a lie. A nice one, but a lie.
-    pip: Yes.
-    pip: I've something in the oven, dear. Come another day.
+    pip (sad): Yes.
+    pip (shy): I've something in the oven, dear. Come another day.
     ! trust pip +1
     ! xp 20 You said it straight
   * I'm sorry. I didn't mean to upset you.
-    pip: You haven't, dear. Mind the puddle.
+    pip (sad): You haven't, dear. Mind the puddle.
     ! trust pip +1
 
 scene rasmus_maps with rasmus
   day: granary
-  rasmus: Okay, so I was up till eleven. Twelve. Look! This map's from before that winter. By the canal, see? Granary Steps!
-  rasmus: And this one's the year after. Same streets, same streets, same streets, HOLE! Somebody cut it out! With a knife! They did all of them, they did the one in the TOILET!
+  rasmus (happy): Okay, so I was up till eleven. Twelve. Look! This map's from before that winter. By the canal, see? Granary Steps!
+  rasmus (shocked): And this one's the year after. Same streets, same streets, same streets, HOLE! Somebody cut it out! With a knife! They did all of them, they did the one in the TOILET!
   * A whole street can't just disappear.
-    rasmus: No! The stones can't! The stones will still be there. By the canal, right where the big bridge starts.
+    rasmus (happy): No! The stones can't! The stones will still be there. By the canal, right where the big bridge starts.
   * Does Halla know?
-    rasmus: She saw them on my table. She picked up the butter knife, and washed it, and dried it, and went to bed. It was seven o'clock.
+    rasmus (worried): She saw them on my table. She picked up the butter knife, and washed it, and dried it, and went to bed. It was seven o'clock.
   ! fact where
   ! trust rasmus +1
 
 scene vesa_rhyme with vesa
   day: granary
-  vesa: An old street? No idea. I've only been here nine... Elli, shoes... nine years. Ask that lot, they know everything.
+  vesa (tired): An old street? No idea. I've only been here nine... Elli, shoes... nine years. Ask that lot, they know everything.
   > Two girls are skipping, and a whole class sings:
   > "One for the baker and two for the mill, three for the widow who lives on the hill..."
   > "...four Granary Steps, where the bridge meets the wall, and nobody, nobody asks them at all!"
-  you: Where the bridge meets the wall!
-  vesa: Every break. Every single, down from there, please, Otto, every single break, and I've never listened to the words.
+  you (shocked): Where the bridge meets the wall!
+  vesa (tired): Every break. Every single, down from there, please, Otto, every single break, and I've never listened to the words.
   * Who taught them the rhyme?
-    vesa: Their mothers, I think. So the mothers would've been small that winter, and they'd have... Otto. What did I say?
+    vesa (stern): Their mothers, I think. So the mothers would've been small that winter, and they'd have... Otto. What did I say?
   * Vesa, full marks.
-    vesa: Oh. Thank you. That's very... OTTO.
+    vesa (shy): Oh. Thank you. That's very... OTTO.
     ! trust vesa +1
   ! fact where
   ! fact rhyme
@@ -105,19 +113,19 @@ scene hilda_row with hilda
   day: granary
   priority: 2
   if: seen pip_never, not fact flood
-  hilda: My old sorting frame. One slot, one street. Read me row three, from the left.
-  you: Fish Lane, Mill Street, then one without a name, then Bell Yard...
+  hilda (stern): My old sorting frame. One slot, one street. Read me row three, from the left.
+  you (thinking): Fish Lane, Mill Street, then one without a name, then Bell Yard...
   [if animal cat] > The cat gets into the slot with no name, and turns round twice.
   * What was the one without a name?
-    hilda: Granary Steps. They handed me a knife, and I took the label off.
-    you: Who handed you a knife?
-    hilda (hides): The council. Don't ask me who.
+    hilda (sad): Granary Steps. They handed me a knife, and I took the label off.
+    you (doubt): Who handed you a knife?
+    hilda (hides, shy): The council. Don't ask me who.
   * You took the name off, didn't you?
-    hilda: I did. What gave it away?
-    you: It's so neat.
-    hilda: Yes. I was always neat.
+    hilda (doubt): I did. What gave it away?
+    you (warm): It's so neat.
+    hilda (sad): Yes. I was always neat.
     ! trust hilda +1
-  hilda: By the canal, on this side, where the big bridge starts. I go round by Mill Street myself.
+  hilda (stern): By the canal, on this side, where the big bridge starts. I go round by Mill Street myself.
   ! fact where
 
 scene the_steps at spot -1.6 0 -22 mark
@@ -132,19 +140,19 @@ scene the_steps at spot -1.6 0 -22 mark
   @ shot 2.6 1.9 -25 look -1.4 1 -20.8
   > A doorway, bricked up and plastered over. Low down there was a little iron door, and in front of it a boy with a lamp and a notebook.
   @ two you juho
-  juho: Careful, that's my chalk. Are you here about the rye? There's rye growing out of this wall. It's done it three summers running.
+  juho (worried): Careful, that's my chalk. Are you here about the rye? There's rye growing out of this wall. It's done it three summers running.
   > Juho. Eino the fisherman's son. The iron door was open about as wide as he was.
-  juho: There's a room behind it. My theory is it's big, because of the echo. I'm going in to measure. Can you hold the lamp?
+  juho (happy): There's a room behind it. My theory is it's big, because of the echo. I'm going in to measure. Can you hold the lamp?
   * No! Wait, Juho. We'll get somebody first.
-    juho: If we get somebody, it'll be Dad. Two minutes.
+    juho (worried): If we get somebody, it'll be Dad. Two minutes.
     ! fact warned
   * I'll hold the lamp. Be quick.
-    juho: Thanks. You're the first grown-up who's said yes.
-    you: I'm TWENTY!
-    juho: That's a grown-up.
+    juho (happy): Thanks. You're the first grown-up who's said yes.
+    you (angry): I'm TWENTY!
+    juho (calm): That's a grown-up.
     ! trust juho +1
   * [if skill eyes] Look at the wall. It's wet, up to here.
-    juho: Hang on. That's the lock. They open it at noon, and the canal comes up by... that much. Good point. I'll wedge the door.
+    juho (thinking): Hang on. That's the lock. They open it at noon, and the canal comes up by... that much. Good point. I'll wedge the door.
     ! fact careful
     ! xp 20 You saw it in time
   @ go juho steps_in
@@ -152,16 +160,18 @@ scene the_steps at spot -1.6 0 -22 mark
   @ wait juho
   @ gone juho
   @ close you
-  juho: Ronja, it's HUGE! It's eleven metres at least! And there's writing, it's numbers, it's all the way down the...
+  juho (happy): Ronja, it's HUGE! It's eleven metres at least! And there's writing, it's numbers, it's all the way down the...
   @ sound bell
+  @ feel you shocked
   > The clock struck noon. A minute early.
   @ sound splash
   @ shot 7 3.4 -27.4 look -1.4 0.4 -21
   > At noon they open the lock under the big bridge. The canal came up, and it pushed the iron door shut.
   @ sound heart
   @ shot -0.4 1.2 -22.6 look -1 0.6 -20.6
-  juho: Ronja? It's shut. I can't, it won't push. There's water coming in. There's quite a lot. RONJA!
+  juho (crying): Ronja? It's shut. I can't, it won't push. There's water coming in. There's quite a lot. RONJA!
   @ close you
+  @ feel you wince
   > There was a keyhole as long as my hand. I pulled at that door till I had no skin on my fingers.
   @ shot -3.6 2 -21.6 look 0 1.8 -50 
   > Then I looked across the water. Mrs Pip was at her window, and she was holding up a key.
@@ -179,11 +189,11 @@ scene pip_key at spot 0 0 -49.6 beacon
   @ put you pip_front
   @ face you pip
   @ two you pip
-  pip: Twice round. It sticks. It's always stuck.
+  pip (brave): Twice round. It sticks. It's always stuck.
   @ close you
-  you: You said you'd never HEARD of it!
+  you (angry): You said you'd never HEARD of it!
   @ close pip
-  pip: I lied. Run!
+  pip (brave): I lied. Run!
   ! fact got_key
   ! timer 14 steps_late: The water is rising
 
@@ -205,13 +215,13 @@ scene steps_back at spot -1.6 0 -22 beacon
   @ put juho steps_out
   @ face juho you
   @ two you juho
-  juho: I'm fine. I'm fine. I swallowed some canal. Is my notebook dry?
+  juho (wince): I'm fine. I'm fine. I swallowed some canal. Is my notebook dry?
   @ close juho
-  juho: They're sacks. The marks. Somebody's counted sacks, all down the wall, and at the bottom it says, "December, all full: 412."
+  juho (shocked): They're sacks. The marks. Somebody's counted sacks, all down the wall, and at the bottom it says, "December, all full: 412."
   @ close you
-  you: December? THAT December?
+  you (shocked): December? THAT December?
   @ close juho
-  juho: But Dad was hungry that winter. Everybody was, he says. So that's... hang on. That doesn't work.
+  juho (doubt): But Dad was hungry that winter. Everybody was, he says. So that's... hang on. That doesn't work.
   ! fact full
   ! fact juho_safe
   ! xp 80 You got Juho out
@@ -235,12 +245,13 @@ scene steps_late at call
   @ put juho steps_out
   @ do juho doze
   @ close eino
-  eino: Breathe. Breathe. There.
+  eino (worried): Breathe. Breathe. There.
   @ shot -1.2 1.7 -25.6 look -0.8 0.9 -21.6
+  @ feel eino sad
   > He breathed. He was cold right through, and he couldn't stop shaking.
-  juho: There's... numbers. On the wall. Write it down...
+  juho (tired): There's... numbers. On the wall. Write it down...
   @ close eino
-  eino: Home. Bed. And that hole gets nailed shut. You keep off him.
+  eino (angry): Home. Bed. And that hole gets nailed shut. You keep off him.
   @ gone juho
   @ put eino eino_net
   @ gone hole
@@ -263,30 +274,32 @@ scene steps_after at call
   @ face you halla
   @ face halla you
   @ two you halla
-  halla: Is he alive?
-  you: Yes.
+  halla (worried): Is he alive?
+  you (tired): Yes.
   @ close halla
-  [if fact juho_safe] halla: Good. That's... Good.
-  [if fact juho_ill] halla: Eino walked straight past me. I should've had that room filled in years ago.
+  [if fact juho_safe] halla (sad): Good. That's... Good.
+  [if fact juho_ill] halla (tired): Eino walked straight past me. I should've had that room filled in years ago.
+  @ feel halla shocked
   > She'd run all the way from the post office, and she'd lost a shoe. She looked at the wall. She didn't ask what was behind it.
-  halla: What did you see in there?
+  halla (stern): What did you see in there?
   @ two you halla
   * [big told=yes] It's a granary. And I think you knew that.
     @ close halla
-    halla: Yes. There is a paper. I found it in my first year here, and I have shown it to nobody.
-    halla: I will read it to the whole town when the routes are open. If they hear it before that, they will never agree to open them.
-    halla: I am asking you for time, Ronja.
+    halla (sad): Yes. There is a paper. I found it in my first year here, and I have shown it to nobody.
+    halla (worried): I will read it to the whole town when the routes are open. If they hear it before that, they will never agree to open them.
+    halla (sad): I am asking you for time, Ronja.
     ! fact paper
     ! trust halla +1
   * [big told=no] Nothing. A wet cellar.
     @ close halla
-    halla: A wet cellar.
+    halla (doubt): A wet cellar.
+    @ feel halla calm
     > She wrote it down in her book. Then she thanked me.
     ! trust halla -1
   * [big told=yes] [if skill talk 2] Your turn. What do YOU think is in there?
     @ close halla
-    halla: I've never looked. I've read about it. Five people signed a paper, and three of them still buy stamps from me.
-    halla: If I read it out now, they'll never agree on anything again. Let me get the routes open first. Please.
+    halla (shy): I've never looked. I've read about it. Five people signed a paper, and three of them still buy stamps from me.
+    halla (worried): If I read it out now, they'll never agree on anything again. Let me get the routes open first. Please.
     ! fact paper
     ! fact five
     ! trust halla +1
@@ -298,35 +311,35 @@ scene steps_after at call
 scene juho_window with juho
   day: granary
   if: fact juho_safe, seen steps_after
-  juho: Dad's going to shout, and then he's going to hug me. It'll be about forty minutes of each.
+  juho (warm): Dad's going to shout, and then he's going to hug me. It'll be about forty minutes of each.
   * What else did you see in there?
-    juho: Pencil lines, on the door frame. How tall they were. Two people, H and L, with dates. L's always taller. By about four centimetres.
+    juho (happy): Pencil lines, on the door frame. How tall they were. Two people, H and L, with dates. L's always taller. By about four centimetres.
     ! fact marks
   * Never do that again.
-    juho: No. Next time we'd need a better wedge.
+    juho (thinking): No. Next time we'd need a better wedge.
     ! trust juho +1
 
 scene eino_door with eino
   day: granary
   if: seen steps_after
-  [if fact juho_safe] eino: You got him out.
+  [if fact juho_safe] eino (warm): You got him out.
   [if fact juho_safe] > He holds out his hand, sees there's fish on it, and wipes it on his trousers first.
   [if fact juho_safe] ! trust eino +1
-  [if fact juho_ill] eino: Asleep. Hot. Says numbers.
-  [if fact juho_ill, fact warned] eino: Says you told him no.
+  [if fact juho_ill] eino (tired): Asleep. Hot. Says numbers.
+  [if fact juho_ill, fact warned] eino (sad): Says you told him no.
   * I'm sorry, Eino.
-    eino: Mm. You're cold. Go in.
+    eino (calm): Mm. You're cold. Go in.
   * Do you remember that winter?
-    eino: Six, I was. Hungry.
-    eino: Father carried sacks that autumn. Sacks and sacks. I never could work that out.
+    eino (sad): Six, I was. Hungry.
+    eino (doubt): Father carried sacks that autumn. Sacks and sacks. I never could work that out.
     ! fact hungry
 
 scene pip_wait with pip
   day: granary
   if: seen steps_after, letter old delivered or letter old returned
   again: daily
-  [if letter old delivered] pip: I'm only sitting, dear. I've read it four times. She's got shocking handwriting.
-  [if letter old returned] pip: Not tonight, dear. I haven't done the boats.
+  [if letter old delivered] pip (warm): I'm only sitting, dear. I've read it four times. She's got shocking handwriting.
+  [if letter old returned] pip (sad): Not tonight, dear. I haven't done the boats.
 
 scene granary_dusk at dusk
   day: granary
@@ -350,11 +363,12 @@ scene granary_dusk at dusk
   [if letter old returned] > Mrs Pip's window was dark, so I counted the boats for her. Thirteen.
   [if letter old held] > Mrs Pip's lamp was on. I still had her letter in my bag. I walked on the other side of the canal.
   @ shot 5.4 2 -25.6 look -1.6 1.1 -21.6
+  @ feel you doubt
   > I couldn't sleep, so I went back to the wall. Somebody had got there first.
   @ wait 1.4
   > An old man with a lantern. He had his hand flat on the plaster.
   @ close you
-  you: HEY!
+  you (angry): HEY!
   @ face np you
   @ shot -4.4 1.7 -23 look -1.4 1.2 -21.6
   > He lifted the lantern and dipped it, once, the way you'd lift your hat.
@@ -362,6 +376,7 @@ scene granary_dusk at dusk
   @ go lantern lamp_bridge
   @ shot 5.4 2.2 -25 look -7.6 1 -22.4
   @ wait 1.6
+  @ feel you shocked
   > Then he walked off over the bridge. He walked, and I ran, and I couldn't catch him.
   @ gone np
   @ put lantern lamp_cliff

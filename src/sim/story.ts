@@ -1,5 +1,5 @@
 import { TICK_RATE } from './constants';
-import type { Cue } from './stage';
+import type { Cue, Mood } from './stage';
 import { taskDefs, type TaskKind } from './tasks';
 import { getNpcDef, npcDefs, type NpcDef, type PetKind } from './content';
 import { planDay, type DayPlan, type Weather } from './dayplan';
@@ -50,7 +50,7 @@ export type Effect =
 
 /** `beat`: nothing said, the picture has the floor for so long; or a title. */
 /** `hides`: they aren't telling everything, and a courier with a good ear notices. */
-export interface Line { who: string; text: string; hides?: boolean; beat?: { s?: number; who?: string; title?: true } }
+export interface Line { who: string; text: string; hides?: boolean; mood?: Mood; beat?: { s?: number; who?: string; title?: true } }
 /** One step of a conversation: something said, something that changes, or a jump. */
 export type Step = { if?: Cond } & (Line | { do: Effect } | { go: number } | { cue: Cue });
 export interface Reply { text: string; if?: Cond; to: number; big?: { id: string; is: string } }
@@ -171,6 +171,8 @@ export interface Talking {
   replies?: number[];
   /** Nothing follows the line showing. */
   last: boolean;
+  /** How everybody looks: a mood stays until the next one, or the end of the talk. */
+  moods?: Record<string, Mood>;
 }
 export interface StoryRun {
   state: StoryState;
@@ -400,6 +402,7 @@ function pump(c: StoryContent, run: StoryRun, env: StoryEnv): void {
       if ('cue' in step) {
         t.step++;
         const q = step.cue;
+        if (q.c === 'feel') { t.moods = { ...t.moods, [q.who]: q.mood }; continue; }
         if (q.c === 'film') run.film = true;
         if (q.c === 'wait' || q.c === 'title') { t.line = { who: '', text: q.c === 'title' ? q.text : '', beat: q.c === 'title' ? { title: true } : { ...(q.s ? { s: q.s } : {}), ...(q.who ? { who: q.who } : {}) } }; said = true; }
         else run.cues.push(q);
@@ -407,6 +410,7 @@ function pump(c: StoryContent, run: StoryRun, env: StoryEnv): void {
         continue;
       }
       t.line = { who: step.who, text: step.text, ...(step.hides ? { hides: true } : {}) };
+      if (step.mood) t.moods = { ...t.moods, [step.who]: step.mood };
       if (step.hides && rankOf(run.state, 'fool')) gain(run, XP.seenThrough, 'Seeing through people');
       t.step++;
       said = true;

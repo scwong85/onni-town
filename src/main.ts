@@ -485,6 +485,7 @@ async function boot() {
       toggle: (i: number, on: boolean) => renderer.toggle(i, on),
       shadows: (on: boolean) => renderer.shadows(on),
       courierInfo: (id?: number) => renderer.courierInfo(id ?? session.localId),
+      moodOf: (npcId: string) => renderer.moodOf(npcId),
       petInfo: () => renderer.petInfo(),
       /** M27: a pet on its own little stage in `canvas` (the Home pets tab's view; for screenshots). */
       petStage: (cv: HTMLCanvasElement, kind: PetKind, courier = 'wilma', slot = 0) => renderer.petStage(cv, kind, courier, slot),

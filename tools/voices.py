@@ -10,7 +10,7 @@ said = defaultdict(list)
 for f in sorted((Path(__file__).parent.parent / "story" / story).glob("*.txt")):
     for line in f.read_text(encoding="utf-8").splitlines():
         s = re.sub(r"^\s*(\[[^\]]*\]\s*)*", "", line)
-        m = re.match(r"([a-z]+)(?: \(hides\))?: (.+)", s)
+        m = re.match(r"([a-z]+)(?: \([a-z, ]+\))?: (.+)", s)
         if m and line.startswith(" ") and m[1] not in ("goal", "from", "to", "if", "day", "again", "look", "coat", "size", "until", "cover", "ready", "start", "weather", "task", "priority"): said[m[1]].append(m[2])
         elif s.startswith("> "): said["(narrator)"].append(s[2:])
 if who: print("\n".join(said[who]))

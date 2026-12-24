@@ -11,6 +11,11 @@ export type StageProp = (typeof STAGE_PROPS)[number];
 export const isProp = (id: string): id is StageProp => (STAGE_PROPS as readonly string[]).includes(id);
 export type StageSound = 'van' | 'horn' | 'bell' | 'catch' | 'paper' | 'heart' | 'gull' | 'splash';
 type At = [number, number, number];
+/** What a face can show in a story: `name (sad): …` on a line, or the cue `@ feel name sad` for somebody who only listens. */
+export const MOODS = ['calm', 'warm', 'happy', 'sad', 'crying', 'angry', 'worried', 'shocked', 'stern', 'sly', 'thinking', 'shy', 'brave', 'tired', 'doubt', 'wince'] as const;
+export type Mood = (typeof MOODS)[number];
+/** The faces of a conversation, for the picture: everybody's mood, who is speaking, and for how many seconds their mouth moves. `n` counts the lines. */
+export interface Cast { moods: Record<string, Mood>; who: string; n: number; secs: number }
 
 export type Cue =
   /** The film begins (bars, captions that read on by themselves), and ends. */
@@ -24,6 +29,8 @@ export type Cue =
   | { c: 'face'; who: string; to: string }
   | { c: 'do'; who: string; act: string }
   | { c: 'gone'; who: string }
+  /** How somebody looks from now on, until they get another mood or the talk is over. */
+  | { c: 'feel'; who: string; mood: Mood }
   /** How far the sun is (0 dawn … 1 night), whatever the clock says; null: the day's own light again. */
   | { c: 'light'; at: number | null }
   | { c: 'black'; on: boolean }
@@ -127,5 +134,7 @@ export function cueStage(s: Stage, cue: Cue, where: (who: string) => ActorPose, 
   }
 }
 
+/** Seconds a mouth moves for a line. */
+export const sayTime = (text: string): number => Math.min(6, 0.35 + text.length * 0.045);
 /** Seconds a line stays up in a film before the next: time to read it, and a breath. */
 export const readTime = (text: string, title = false): number => (title ? 3.6 : Math.max(2.2, 1.3 + text.length * 0.058));

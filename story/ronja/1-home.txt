@@ -47,50 +47,52 @@ scene home_dawn at dawn
   @ face lindqvist you
   @ face you lindqvist
   @ two you lindqvist
-  lindqvist: Good morning. One pair of boots, size forty-four. Do you live on this road?
-  you: YES! Shh! They're for my grandfather. He doesn't know!
+  lindqvist (warm): Good morning. One pair of boots, size forty-four. Do you live on this road?
+  you (happy): YES! Shh! They're for my grandfather. He doesn't know!
   @ close lindqvist
-  lindqvist: Then we'll be quick. Here, please, on the line. Press hard, it's a bad pen.
+  lindqvist (warm): Then we'll be quick. Here, please, on the line. Press hard, it's a bad pen.
   @ two you lindqvist
   * Here?
-    lindqvist: Just there.
+    lindqvist (warm): Just there.
   * What am I signing?
-    lindqvist: The top sheet is for the boots. There's another one under it. I'd read them both, if I were you.
+    lindqvist (sly): The top sheet is for the boots. There's another one under it. I'd read them both, if I were you.
     > I heard Grandpa's gate go. He was nearly home.
   @ sound paper
   @ close you
+  @ feel you brave
   > "R. Koivu." I pressed really hard.
   @ close lindqvist
-  lindqvist: Thank you, Ronja. Do keep the pen.
+  lindqvist (warm): Thank you, Ronja. Do keep the pen.
   @ two you lindqvist
   > He gave me the top sheet. My name had gone right through, on to the one underneath.
-  you: What's that one?
+  you (doubt): What's that one?
   @ close lindqvist
-  lindqvist: That one closes Road 11. The last post is on Friday, at noon. Somebody who lives here has to agree to it. And now you have.
+  lindqvist (calm): That one closes Road 11. The last post is on Friday, at noon. Somebody who lives here has to agree to it. And now you have.
   @ close you
-  you: I signed for BOOTS!
+  you (shocked): I signed for BOOTS!
   @ close lindqvist
-  lindqvist: For the boots as well.
+  lindqvist (calm): For the boots as well.
   ! fact signed
   ! fact round_closed
   @ black on
   @ title The Long Round
   @ black off
   @ two you lindqvist
-  lindqvist: It's a very clear signature. You'd be surprised how many aren't.
+  lindqvist (warm): It's a very clear signature. You'd be surprised how many aren't.
   * Give it back!
-    lindqvist: I can't. You can complain in writing, and I'd advise it. It takes six weeks.
-    you: The road shuts in FOUR DAYS!
-    lindqvist: Yes.
+    lindqvist (calm): I can't. You can complain in writing, and I'd advise it. It takes six weeks.
+    you (angry): The road shuts in FOUR DAYS!
+    lindqvist (calm): Yes.
   * You tricked me.
-    lindqvist: I let you hurry. You were very good at it.
+    lindqvist (warm): I let you hurry. You were very good at it.
   * Nobody has to know about this.
-    lindqvist: Two people do. I'm not a gossip. I can't speak for you.
+    lindqvist (sly): Two people do. I'm not a gossip. I can't speak for you.
   @ close lindqvist
-  lindqvist: This is your grandfather's copy. It has your name on it, so I thought you'd like to give it to him yourself.
+  lindqvist (warm): This is your grandfather's copy. It has your name on it, so I thought you'd like to give it to him yourself.
   ! letter notice
   @ put aatos door
   @ shot -36.4 1.9 -287.8 look -30.4 1 -285.6
+  @ feel you worried
   > I had the boots under one arm, and the letter behind my back.
 
 letter notice: The company's letter
@@ -108,16 +110,18 @@ letter notice: The company's letter
   on deliver:
     @ film
     @ two you aatos
-    you: It was me.
+    you (sad): It was me.
+    @ feel aatos calm
     > I held it out. He read it standing up, both sides. Then he put his thumb on the place where I'd signed.
     @ close aatos
-    aatos: That's your R.
+    aatos (thinking): That's your R.
     @ close you
-    you: I thought it was for the boots.
+    you (sad): I thought it was for the boots.
     @ shot -33.6 1.1 -287 look -30.6 0.5 -285.6
+    @ feel aatos shy
     > He looked down at them. He had them on.
     @ close aatos
-    aatos: They're good boots.
+    aatos (sad): They're good boots.
     ! fact owned
     ! trust aatos +1
     ! xp 40 You told him
@@ -125,23 +129,25 @@ letter notice: The company's letter
   on return:
     @ film
     @ two you lindqvist
+    @ feel you shy
     > I held the letter out to Lindqvist. I didn't say anything, and nor did he. He put it away in his inside pocket.
     @ close aatos
-    aatos: What's that?
+    aatos (doubt): What's that?
     @ close lindqvist
-    lindqvist: Something I'm keeping for somebody.
+    lindqvist (sly): Something I'm keeping for somebody.
     @ close aatos
-    aatos: Who'd sign a thing like that? It'll be nine. Nine's never liked me.
+    aatos (angry): Who'd sign a thing like that? It'll be nine. Nine's never liked me.
     ! fact hid
     ! trust aatos -1
     ! then after_told
   on hold:
     @ film
     @ two you aatos
-    you: I don't know, Grandpa.
+    you (shy): I don't know, Grandpa.
     @ close aatos
+    @ feel aatos thinking
     > He went down the whole road in his head, door by door. I watched him do it. He got all the way to the end, and he hadn't thought of me.
-    aatos: It'll be nine. Nine's never liked me.
+    aatos (stern): It'll be nine. Nine's never liked me.
     ! post notice
     ! fact hid
     ! trust aatos -1
@@ -151,42 +157,45 @@ scene lind_wait with lindqvist
   day: home
   if: not seen aatos_boots
   again: daily
-  lindqvist: I'd start with the boots, Ronja. It's easier to tell people things when their feet are dry.
+  lindqvist (warm): I'd start with the boots, Ronja. It's easier to tell people things when their feet are dry.
 
 scene halme_first with halme
   day: home
   if: not seen aatos_boots
-  halme: Hi. Halme. I only drive it. I was going to say something. I was sort of, um. I was going to cough.
+  halme (shy): Hi. Halme. I only drive it. I was going to say something. I was sort of, um. I was going to cough.
   * Why DIDN'T you?
-    halme: I know. I had the cough all ready.
+    halme (shy): I know. I had the cough all ready.
   * You KNEW?
-    halme: He does it on every road. It's usually a parcel. Once it was a cake.
+    halme (sad): He does it on every road. It's usually a parcel. Once it was a cake.
     ! trust halme +1
 
 scene aatos_boots with aatos
   day: home
+  @ feel aatos doubt
   > He takes one boot out of the box. He bends the sole, and he smells it.
-  aatos: What are these for?
-  you: For your forty years. For the road.
+  aatos (doubt): What are these for?
+  you (happy): For your forty years. For the road.
+  @ feel aatos thinking
   > He sits down on the step, puts them on, and laces them right up to the top.
-  aatos: They'll do me another twenty.
+  aatos (warm): They'll do me another twenty.
   * Grandpa, I've got to tell you something.
-    aatos: Tell me on the way. It's Monday.
+    aatos (calm): Tell me on the way. It's Monday.
   * They suit you.
-    aatos: They're boots.
-  aatos: Fourteen gets her heart pills, Mondays. Little white box. She takes one at eight, and it's ten to. Which of them's got it?
+    aatos (shy): They're boots.
+  aatos (worried): Fourteen gets her heart pills, Mondays. Little white box. She takes one at eight, and it's ten to. Which of them's got it?
   @ film
   @ put you you_van
   @ put aatos aatos_van
   @ put halme van_side
   @ face you halme
   @ two you halme
-  halme: The white one? That's, um. It beeped. It says "road closed, return to sender". It never used to say that. It's only said it for ten minutes.
+  halme (worried): The white one? That's, um. It beeped. It says "road closed, return to sender". It never used to say that. It's only said it for ten minutes.
+  @ feel halme shy
   > He knew who'd signed. He looked at his shoes.
   @ close you
-  you: Halme. WHERE is the box?
+  you (shocked): Halme. WHERE is the box?
   @ close halme
-  halme: On the boat. With the rest of the returns.
+  halme (wince): On the boat. With the rest of the returns.
   @ put boat boat_moor
   @ sound horn
   @ shot -4 2.6 -305 look 13 1 -311
@@ -198,7 +207,7 @@ scene aatos_boots with aatos
   @ shot -48.6 1.6 -291.5 look -44.4 0.7 -298
   @ wait timo
   @ close timo
-  timo: RONJA! Mrs Saari's sitting on the ground and she's a funny colour and she told me to go away but not in the normal way!
+  timo (crying): RONJA! Mrs Saari's sitting on the ground and she's a funny colour and she told me to go away but not in the normal way!
   @ put saari saari_down
   @ do saari doze
   @ sound heart
@@ -207,13 +216,14 @@ scene aatos_boots with aatos
   > She was eighty-one, and she'd already had one heart attack. And ten minutes ago I'd signed for the boots.
   @ put lindqvist meet
   @ face lindqvist you
+  @ feel lindqvist worried
   @ close lindqvist
   lindqvist: I can have the box sent back here. It would come on Thursday.
   @ close aatos
-  aatos: That boat goes slow round the end of the breakwater. Go off the end with your coat open. You've done it often enough when you thought I wasn't looking.
+  aatos (brave): That boat goes slow round the end of the breakwater. Go off the end with your coat open. You've done it often enough when you thought I wasn't looking.
   @ shot -12 7 -313 look 18 0.5 -326
   @ shot 6 4 -319 look 29 0.6 -327 over 2.4
-  aatos: Well, RUN!
+  aatos (brave): Well, RUN!
   @ face you yard
   ! fact running
   ! timer 38 pills_late: Jump, hold jump to glide, land on the boat
@@ -230,10 +240,10 @@ scene boat_catch at air 29.6 0.6 -326 beacon
   @ sound catch
   @ shot 26 2.3 -330.4 look 29.7 1.2 -326.6
   > I came down on the mail sacks. The captain said a word I'm not allowed to write.
-  you: ROAD ELEVEN! WHITE BOX! WHERE IS IT?
+  you (brave): ROAD ELEVEN! WHITE BOX! WHERE IS IT?
   @ gone box
   @ close you
-  you: Got it! Got it got it got it!
+  you (happy): Got it! Got it got it got it!
   @ put you point
   @ go boat boat_far
   @ sound splash
@@ -257,15 +267,19 @@ scene pills_safe at spot -63.8 0 -309.4 beacon
   @ face timo saari
   @ sound heart
   @ shot -61.6 1.3 -311.4 look -64.8 0.8 -308.2
+  @ feel timo wince
+  @ feel saari tired
+  @ feel aatos worried
   > One pill and a glass of water. Then we stood there. Timo held his breath the whole time. I could hear him doing it.
   @ wait 1.6
   @ close saari
-  saari: You're late. And you're wet.
+  saari (tired): You're late. And you're wet.
   @ close you
-  you: I KNOW I'm late!
+  you (crying): I KNOW I'm late!
   @ close saari
-  saari: Don't shout. And get off that step, I've just washed it.
+  saari (stern): Don't shout. And get off that step, I've just washed it.
   @ two you saari
+  @ feel saari sad
   > She had hold of my sleeve while she said it. She didn't let go for a long time.
   ! fact saved
   ! xp 60 You were in time
@@ -296,7 +310,7 @@ scene pills_late at call
   @ sound van
   @ shot -58.6 2.4 -314.4 look -66 0.9 -309
   @ wait van
-  halme: In, in, get her in, mind her head! Mrs Saari, I should probably say, I'm not a very good driver!
+  halme (worried): In, in, get her in, mind her head! Mrs Saari, I should probably say, I'm not a very good driver!
   @ gone saari
   @ gone halme
   @ put van van_corner
@@ -312,7 +326,7 @@ scene pills_late at call
   @ black off
   @ shot -39.4 2.2 -279 look -44 1.1 -283.4
   > He was back by noon. She was alive. She'd already had a row with a doctor about the pillows.
-  halme: They're keeping her in for a week. She asked me who'd closed the road. I said I, um. I said I only drive.
+  halme (shy): They're keeping her in for a week. She asked me who'd closed the road. I said I, um. I said I only drive.
   ! fact hospital
   ! xp 40 You ran as fast as you could
   ! trust halme +1
@@ -330,17 +344,21 @@ scene after_run at call
   @ face aatos lindqvist
   @ face lindqvist aatos
   @ shot -35.6 1.9 -287.8 look -31 1 -285.4
+  @ feel aatos doubt
+  @ feel you worried
+  @ feel lindqvist calm
   > Lindqvist was at Grandpa's door before us. He'd wiped his feet.
   @ close lindqvist
-  lindqvist: Mr Koivu, my name is Lindqvist. Your road closes on Friday, at noon. I didn't know about the pills. I'm sorry about the pills.
+  lindqvist (calm): Mr Koivu, my name is Lindqvist. Your road closes on Friday, at noon. I didn't know about the pills. I'm sorry about the pills.
   @ close aatos
-  aatos: Closed. Who says so?
+  aatos (stern): Closed. Who says so?
   @ close lindqvist
-  lindqvist: Somebody who lives here signed for it this morning.
+  lindqvist (calm): Somebody who lives here signed for it this morning.
   @ close aatos
-  aatos: Who?
+  aatos (angry): Who?
   @ face lindqvist you
   @ close lindqvist
+  @ feel you wince
   > He could have just said it. He looked at me, and waited.
   @ close you
   ! decide notice
@@ -354,14 +372,14 @@ scene after_told at call
   @ face you aatos
   @ face aatos you
   @ two you aatos
-  [if fact saved] aatos: Five minutes more, and that was fourteen gone. Saturday there's nobody walking past at all.
-  [if fact hospital] aatos: Timo saw her because Timo's always about. Saturday there's nobody walking past at all.
+  [if fact saved] aatos (tired): Five minutes more, and that was fourteen gone. Saturday there's nobody walking past at all.
+  [if fact hospital] aatos (tired): Timo saw her because Timo's always about. Saturday there's nobody walking past at all.
   @ close you
-  you: So somebody else takes the road! There's a post office in Onni, a proper one. I'll go and ask them!
+  you (brave): So somebody else takes the road! There's a post office in Onni, a proper one. I'll go and ask them!
   @ close aatos
-  aatos: Asked them once. My first winter.
-  you: And?
-  aatos: They wrote back. No.
+  aatos (calm): Asked them once. My first winter.
+  you (worried): And?
+  aatos (sad): They wrote back. No.
   @ black on
   @ sound paper
   > He went in and got the letter. He keeps it in the drawer with the string and the good scissors. It's forty years old, and it's coming apart at the folds.
@@ -369,11 +387,11 @@ scene after_told at call
   > Another R. And the 9 had gone right through the paper. Whoever wrote it had pressed as hard as I did.
   @ black off
   @ close you
-  you: "Please don't ask me why"? And you never ASKED?
+  you (shocked): "Please don't ask me why"? And you never ASKED?
   @ close aatos
-  aatos: It said not to.
+  aatos (calm): It said not to.
   @ close you
-  you: Well, I'm asking.
+  you (brave): Well, I'm asking.
   ! fact refusal
 
 scene lind_offer with lindqvist
@@ -386,32 +404,33 @@ scene lind_offer with lindqvist
   @ face you lindqvist
   @ face lindqvist you
   @ two you lindqvist
-  [if fact owned] lindqvist: You told him. Hardly anybody does. I've closed thirty-one roads.
-  [if fact hid] lindqvist: You didn't tell him. Hardly anybody does. I've closed thirty-one roads.
+  [if fact owned] lindqvist (thinking): You told him. Hardly anybody does. I've closed thirty-one roads.
+  [if fact hid] lindqvist (sly): You didn't tell him. Hardly anybody does. I've closed thirty-one roads.
   @ close you
-  you: Tear it up.
+  you (angry): Tear it up.
   @ close lindqvist
-  lindqvist: All right. What will you give me for it?
+  lindqvist (warm): All right. What will you give me for it?
   @ close you
-  you: ...What do you WANT?
+  you (doubt): ...What do you WANT?
   @ two you lindqvist
-  lindqvist: You're going to Onni. They have a boat there, and a bus, and a bridge. Forty years ago, all three stopped in the same week. No letter has left that town since.
+  lindqvist (calm): You're going to Onni. They have a boat there, and a bus, and a bridge. Forty years ago, all three stopped in the same week. No letter has left that town since.
   @ close lindqvist
-  lindqvist: I've asked everybody there why. They say it was a hard winter, and then they give me a bun. I have had eleven buns.
-  lindqvist: Somebody did something. Find out what it was, and tell me by Friday noon. Then you may tear this up yourself.
+  lindqvist (doubt): I've asked everybody there why. They say it was a hard winter, and then they give me a bun. I have had eleven buns.
+  lindqvist (sly): Somebody did something. Find out what it was, and tell me by Friday noon. Then you may tear this up yourself.
   @ close you
+  @ feel you shocked
   > I had Grandpa's old letter in my hand. Forty years ago. The ninth of December.
   @ two you lindqvist
   * Why do you need to know?
-    lindqvist: There's something in Onni that I want to buy. I think that what they did would make it cheaper.
+    lindqvist (calm): There's something in Onni that I want to buy. I think that what they did would make it cheaper.
     > He gave me his card. I took it.
     ! fact card
   * What if it's something terrible?
-    lindqvist: Then I'd have a better road to pay you with, wouldn't I? But I've only the one. Here's my card.
+    lindqvist (sly): Then I'd have a better road to pay you with, wouldn't I? But I've only the one. Here's my card.
     > I took it.
     ! fact card
   * I'd sooner eat your pen.
-    lindqvist: It's a very bad pen. You know where the telephone is, Ronja.
+    lindqvist (warm): It's a very bad pen. You know where the telephone is, Ronja.
     ! xp 20 You said it to his face
   ! fact bargain
 
@@ -419,64 +438,66 @@ scene lind_after with lindqvist
   day: home
   if: seen lind_offer
   again: daily
-  lindqvist: Friday, at noon. I'm never late, I'm afraid.
+  lindqvist (warm): Friday, at noon. I'm never late, I'm afraid.
 
 scene aatos_last with aatos
   day: home
   if: seen lind_offer
   priority: 2
-  [if fact owned] aatos: I'm cross with you. I'll be done by supper. Come here.
-  [if fact hid] aatos: I'll go round and see nine, once you're off. Ask him to his face.
+  [if fact owned] aatos (sad): I'm cross with you. I'll be done by supper. Come here.
+  [if fact hid] aatos (brave): I'll go round and see nine, once you're off. Ask him to his face.
+  [if fact hid] @ feel you wince
   [if fact hid] > You look at the boots. They've got mud on them already.
-  aatos: Take the satchel. Strap's been mended, so don't swing it about. It's company property, mind.
-  you: So I'm stealing it.
-  aatos: Looks like it.
-  aatos: Two hours to Onni in the van. It's Monday today, and they shut the road on Friday.
-  aatos: When will you be back? And don't give me the nice answer.
+  aatos (calm): Take the satchel. Strap's been mended, so don't swing it about. It's company property, mind.
+  you (sly): So I'm stealing it.
+  aatos (warm): Looks like it.
+  aatos (calm): Two hours to Onni in the van. It's Monday today, and they shut the road on Friday.
+  aatos (worried): When will you be back? And don't give me the nice answer.
   * [big leaving=promise] On Friday, with a yes. I promise.
-    aatos: Friday. I'll write that down.
+    aatos (warm): Friday. I'll write that down.
     > He finds a stump of chalk in his pocket and writes FRIDAY on his own front door. Then he goes over the F again.
     ! trust aatos +1
   * [big leaving=honest] I don't know if I can do this, Grandpa.
-    aatos: No.
-    aatos: Write anyway. If it's bad, write sooner. Stamps are in the side pocket.
+    aatos (calm): No.
+    aatos (warm): Write anyway. If it's bad, write sooner. Stamps are in the side pocket.
   * [big leaving=ask] Tell me to stay, and I'll stay.
+    @ feel aatos sad
     > He opens his mouth, and shuts it. He undoes the buckle on the satchel, and does it up again.
-    aatos: There's sandwiches in there. Egg.
-    aatos: Eat them today.
+    aatos (shy): There's sandwiches in there. Egg.
+    aatos (sad): Eat them today.
   ! xp 40 Grandpa's satchel
 
 scene aatos_bye with aatos
   day: home
   if: seen aatos_last
   again: daily
-  aatos: Ask for whoever's in charge. Wipe your feet first.
+  aatos (warm): Ask for whoever's in charge. Wipe your feet first.
 
 scene saari_sick with saari
   day: home
   if: not seen aatos_boots
   again: daily
-  saari: Where's the postman? Where are my pills? What are you looking at? Shut the gate.
+  saari (angry): Where's the postman? Where are my pills? What are you looking at? Shut the gate.
 
 scene saari_last with saari
   day: home
   if: seen after_told
-  saari: So you're off to Onni to shout at them. Take a scarf. You go hoarse.
-  [if fact owned] saari: He told me it was you. Never sign standing up. My husband bought a horse that way.
-  [if fact hid] saari: When I find out who signed that thing, I'll have them wash my step every morning till they're sixty.
-  saari: Ten past nine there's a knock. Every day, there's a knock. You ask them in Onni who's going to do that.
+  saari (stern): So you're off to Onni to shout at them. Take a scarf. You go hoarse.
+  [if fact owned] saari (stern): He told me it was you. Never sign standing up. My husband bought a horse that way.
+  [if fact hid] saari (angry): When I find out who signed that thing, I'll have them wash my step every morning till they're sixty.
+  saari (sad): Ten past nine there's a knock. Every day, there's a knock. You ask them in Onni who's going to do that.
   * Have you ever told him that?
-    saari: I put coffee out for that man! On the gatepost! Twenty years! He hands it back! "You've left this out, Mrs Saari."
+    saari (angry): I put coffee out for that man! On the gatepost! Twenty years! He hands it back! "You've left this out, Mrs Saari."
   * I'll get you your knock back.
-    saari: Don't promise. I had a husband who promised. Do it, and then come and say.
+    saari (sad): Don't promise. I had a husband who promised. Do it, and then come and say.
     ! trust saari +1
   ! fact cup
-  saari: And take this cat. It isn't mine. It lies on my newspapers. Take it.
+  saari (stern): And take this cat. It isn't mine. It lies on my newspapers. Take it.
   * All right. Come on, cat.
     > The cat is already halfway down the path.
     ! animal cat
   * No. You need somebody here.
-    saari: What I need is my newspapers. Leave it, then. It's had its breakfast.
+    saari (stern): What I need is my newspapers. Leave it, then. It's had its breakfast.
 
 scene saari_empty at spot -63.8 0 -309.2 letterbox
   day: home
@@ -493,71 +514,72 @@ scene saari_empty at spot -63.8 0 -309.2 letterbox
 scene timo_early with timo
   day: home
   if: not seen aatos_boots
-  timo: Did you know a seal can hold its breath for half an hour? I can do forty-one seconds and then I see spots and then Mum says stop it.
+  timo (happy): Did you know a seal can hold its breath for half an hour? I can do forty-one seconds and then I see spots and then Mum says stop it.
   * Where did you learn that?
-    timo: Your grandpa gives me the magazines nobody picks up. There's one about drains. It's really good.
+    timo (happy): Your grandpa gives me the magazines nobody picks up. There's one about drains. It's really good.
   * Aren't you supposed to be at school?
-    timo: There isn't a bus. It was the van people's bus and they stopped it in autumn and now Mum does maths with me and she gets it wrong.
+    timo (sad): There isn't a bus. It was the van people's bus and they stopped it in autumn and now Mum does maths with me and she gets it wrong.
     ! fact bus
 
 scene timo_last with timo
   day: home
   if: seen after_told
-  [if fact saved] timo: Is Mrs Saari going to die?
-  [if fact saved] you: No. She's all right.
-  [if fact hospital] timo: Is Mrs Saari coming back?
-  [if fact hospital] you: Yes. In a week. She's shouting at the doctors.
-  timo: I ran the whole way to get you and I only fell over once and look.
+  [if fact saved] timo (worried): Is Mrs Saari going to die?
+  [if fact saved] you (warm): No. She's all right.
+  [if fact hospital] timo (worried): Is Mrs Saari coming back?
+  [if fact hospital] you (warm): Yes. In a week. She's shouting at the doctors.
+  timo (brave): I ran the whole way to get you and I only fell over once and look.
   > He shows you the knee.
   * That's a really good one.
-    timo: You can see INSIDE.
+    timo (happy): You can see INSIDE.
     ! trust timo +1
   * You saved her, Timo. You did that.
+    @ feel timo shy
     > He goes red, and looks at his knee instead.
     ! trust timo +1
-  timo: When the road's shut do I still get letters? I haven't had one yet. But I could get one.
+  timo (worried): When the road's shut do I still get letters? I haven't had one yet. But I could get one.
   * I'll write to you from Onni.
-    timo: With a stamp? With MY name on it?
+    timo (happy): With a stamp? With MY name on it?
     ! fact write_timo
   * I'll try. I'm bad at letters.
-    timo: That's okay I'm bad at spelling.
-  timo: You can have the Inspector if you want. She's a seal and she checks all the boats and she'd go with you if I ask her.
+    timo (happy): That's okay I'm bad at spelling.
+  timo (thinking): You can have the Inspector if you want. She's a seal and she checks all the boats and she'd go with you if I ask her.
   * I'd like that. Tell her we're leaving.
     > Timo whistles. Out by the pier a round grey head comes up, with a fish in it.
     ! animal seal
   * No, she's got boats to check.
-    timo: Yeah. And it's Monday and Monday's the big ones.
+    timo (sad): Yeah. And it's Monday and Monday's the big ones.
 
 scene halme_early with halme
   day: home
   if: seen after_told, not seen aatos_last
   again: daily
-  halme: I can give you a lift. I go right past Onni. He's taking the boat, so it'd be just us. You should probably say goodbye first, though.
+  halme (worried): I can give you a lift. I go right past Onni. He's taking the boat, so it'd be just us. You should probably say goodbye first, though.
 
 scene halme_lift with halme
   day: home
   if: seen aatos_last
-  halme: So it's about two hours. I've cleaned the seat. I've moved the stuff that was on it.
-  [if not animal corgi] halme: That's Pomo, in your seat. They gave him to me for security. He's scared of, well. Letterboxes. And gulls. And me, a bit.
+  halme (shy): So it's about two hours. I've cleaned the seat. I've moved the stuff that was on it.
+  [if not animal corgi] halme (worried): That's Pomo, in your seat. They gave him to me for security. He's scared of, well. Letterboxes. And gulls. And me, a bit.
   * [if not animal corgi] He should come with me. I know about letterboxes.
     > Pomo is already sitting on your feet.
-    halme: Could he? I'll put him down as, I don't know. Lost in transit.
+    halme (thinking): Could he? I'll put him down as, I don't know. Lost in transit.
     ! animal corgi
     -> go
   * Drive. Before I change my mind.
     ! fact left_home
     ! end day
   * Give me a minute.
-    halme: Take ten. Honestly. I've got crisps.
+    halme (warm): Take ten. Honestly. I've got crisps.
     ! again
   -> end
   = go
-  halme: Okay. Ready?
+  halme (brave): Okay. Ready?
   * Drive. Before I change my mind.
     ! fact left_home
     ! end day
   * Give me a minute.
-    halme: Take ten. Honestly. I've got crisps.
+    halme (warm): Take ten. Honestly. I've got crisps.
     ! again
 
 scene home_dusk at dusk
@@ -575,6 +597,8 @@ scene home_dusk at dusk
   @ shot -41 1.5 -279 look -45 1.2 -262
   > I'd never seen the road from a car before. It goes by so fast that you can't read the letterboxes.
   @ close aatos
+  @ feel aatos sad
+  [if chose leaving promise] @ feel aatos warm
   [if chose leaving promise] > He stood in the road till we were round the bend. You could read FRIDAY from the bend.
   [if chose leaving honest] > He stood in the road till we were round the bend. He had his hand up, and he'd forgotten to take it down.
   [if chose leaving ask] > He stood in the road till we were round the bend. He said something. I couldn't hear it through the glass, and I didn't ask Halme to stop.
@@ -584,6 +608,7 @@ scene home_dusk at dusk
   [if fact hid] > Then he turned round and walked up to number nine, in his new boots, to ask who had done it.
   @ shot -36 12 -292 look -45 0 -250
   @ shot -36 18 -300 look -45 6 -240 over 9
+  @ feel aatos sad
   > I read Halme the old letter on the way. "The answer is no. I am sorry." Halme thought about it for a kilometre. "Sorry for what?" he said.
   @ black on
   @ wait 0.8

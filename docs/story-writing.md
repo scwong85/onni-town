@@ -94,6 +94,7 @@ scene arrival at dawn
 | `@ shot … look … [over s]`, `@ close who`, `@ two who whom` | the camera. Until the first one it stays where it was |
 | `@ put who stand` · `@ go who stand [stand…]` · `@ run …` · `@ throw box stand` | being, walking, running and flying somewhere |
 | `@ face who whom` · `@ do who act` · `@ gone who` | turn to · `idle sweep knit read chat eat work look doze` · leave the picture |
+| `@ feel who sad` | how somebody looks from now on: see *Faces* |
 | `@ light 0.5` (0 morning, 1 night) · `@ light off` · `@ black on`, `off` · `@ sound van` | also `horn bell catch paper heart gull splash` |
 | `@ title The Long Round` | big letters in the middle |
 | `@ wait 2`, `@ wait who` | take that long |
@@ -132,6 +133,16 @@ Cover the names: you should still know who is talking. Before you write a person
 - An answer may miss the question.
 - Things have a name and a number: "Six asks what happens on Friday", not "people ask".
 - What to do next, and where, is said plainly all the same.
+
+## Faces
+
+`saari (tired): You're late.` The word after the name is how they look while they say it. They go on looking like that until their next mood, or until the talk is over; everybody starts out `calm`. With another note: `halla (hides, tired): …`. For somebody who only listens, or while the text tells: `@ feel you worried`, on the line *before* the one it belongs to.
+
+`calm` `warm` `happy` · `sad` `crying` `tired` `shy` · `angry` `stern` `brave` · `worried` `shocked` `wince` · `sly` `doubt` `thinking`
+
+- The face may say what the words don't: "Good boots" with `sad`. If it only repeats the words, try another.
+- Change it where something changes. The strong ones (`crying`, `shocked`, `wince`) wear out: a few a day.
+- Everybody keeps their own eyes, brows and lips; the paintings are in `MOOD_PAINT` in `src/render/facepaint.ts`. The mouth moves by itself while a line is said, and in `@ two` the camera goes over to whoever is speaking.
 
 ## Skills
 

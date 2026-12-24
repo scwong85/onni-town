@@ -158,6 +158,8 @@ export function createHandoffFx(scene: THREE.Scene, makeParcel: (defId: string) 
     },
     /** Whether this townsperson is holding something just now. */
     holding: (npcId: string) => held.some((h) => h.npcId === npcId),
+    /** How they are holding it, if they are. */
+    poseOf: (npcId: string): string | undefined => held.find((h) => h.npcId === npcId)?.r.pose,
     get busy() { return held.length > 0 || bits.some((b) => b.life > 0) || sprites.some((s) => s.life > 0); },
     update(dt: number, holderOf: (npcId: string) => Holder | null): void {
       // Confetti

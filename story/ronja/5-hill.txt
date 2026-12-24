@@ -28,6 +28,7 @@ scene hill_dawn at dawn
   @ wait 0.8
   @ black off
   @ shot 26 3 1 look 36 1 -8
+  @ feel you sad
   > Friday. The company shuts my grandfather's road at noon. I had a hook, two odd socks, and no route.
   [if letter tin delivered] > In Old Town, Hilda had cut a new label for her sorting frame. It said NOT YET. She hadn't put anything in it.
   @ shot 28.4 2.3 -3.6 look 41 1 -8.2
@@ -35,7 +36,7 @@ scene hill_dawn at dawn
   @ go np fog_b0 fog_b
   @ go lantern lamp_b0 fog_b_lamp
   @ close you
-  you: Oh no you DON'T.
+  you (brave): Oh no you DON'T.
   ! fact hunt
   ! timer 28 fog_lost: The lantern is getting away
 
@@ -66,9 +67,11 @@ scene fog_2 at spot 71 1.8 -44 beacon
   @ put np fog_c
   @ put lantern fog_c_lamp
   @ close you
+  @ feel you angry
   > There was a goat in the way, eating a carrot. He'd brought it a CARROT. In the middle of being chased!
   [if fact card] > I gave it Lindqvist's card as well. I'd nearly rung him twice.
   @ shot 84 4 6 look 95.6 1 5
+  @ feel you sly
   > The light was down at the old gate. And the old gate's shut. He had nowhere to go.
   ! timer 38 fog_lost: The lantern is getting away
 
@@ -79,17 +82,18 @@ scene fog_lost at call
   @ gone lantern
   @ light off
   @ close you
+  @ feel you sad
   > Then it was just fog. I'd lost him.
   @ put liisa fog_liisa
   @ put you fog_lost_you
   @ face you liisa
   @ face liisa you
   @ two you liisa
-  liisa: Whose are you, then? You'll be after the polite lantern, eh?
-  you: The WHAT?
+  liisa (thinking): Whose are you, then? You'll be after the polite lantern, eh?
+  you (shocked): The WHAT?
   @ close liisa
-  liisa: It bobs at you, going by, so I bob back. He's done my wall, you know. Twice. Have you eaten today?
-  liisa: He'll be down at the old gate, he rests his knee there. You walk, eh? You've gone all red.
+  liisa (warm): It bobs at you, going by, so I bob back. He's done my wall, you know. Twice. Have you eaten today?
+  liisa (warm): He'll be down at the old gate, he rests his knee there. You walk, eh? You've gone all red.
   @ put liisa liisa_home
 
 scene gate_met at spot 94.4 0 4.6 beacon
@@ -105,37 +109,40 @@ scene gate_met at spot 94.4 0 4.6 beacon
   @ face np you
   @ face you np
   @ two you np
+  @ feel you wince
   > He was sitting by the gate with a flask and two cups. He'd poured both.
   @ close np
-  np: You're very quick, miss. Do sit. I can't do that again.
+  np (tired): You're very quick, miss. Do sit. I can't do that again.
   @ close you
-  you: You go to Koivu Bay. On Fridays. HOW? There's no route!
+  you (brave): You go to Koivu Bay. On Fridays. HOW? There's no route!
   @ close np
-  np: There's a boat. There are some... some people with good knees, and there's me. If a road is closed, we go regardless. At night.
+  np (calm): There's a boat. There are some... some people with good knees, and there's me. If a road is closed, we go regardless. At night.
   @ two you np
-  you: N.P. Night Post.
-  np: Yes. It wanted a better name. We never got round to it.
+  you (shocked): N.P. Night Post.
+  np (shy): Yes. It wanted a better name. We never got round to it.
   ! fact night_post
   ! xp 80 You caught the lantern
   @ close you
-  you: Then there IS a route! I can tell Halla! She promised...
+  you (happy): Then there IS a route! I can tell Halla! She promised...
   @ close np
-  np: If your postmaster is told, she must stop us. It isn't lawful, miss. And that boat takes the medicine out to the islands.
+  np (worried): If your postmaster is told, she must stop us. It isn't lawful, miss. And that boat takes the medicine out to the islands.
   @ close you
+  @ feel you worried
   > I thought about a little white box.
   @ close np
-  np: Tonight it's Koivu Bay. Nineteen doors. Tonight I can promise you. I don't promise further than that now.
+  np (sad): Tonight it's Koivu Bay. Nineteen doors. Tonight I can promise you. I don't promise further than that now.
   @ two you np
   * [big night=keep] Then I won't tell anybody. Not even Halla.
-    np: I'm obliged to you, miss. It isn't a light one.
+    np (warm): I'm obliged to you, miss. It isn't a light one.
   * [big night=open] I can't promise that. My road needs a real post, in daylight.
-    np: Yes. So it does.
+    np (sad): Yes. So it does.
   @ close np
-  np: You've a brown letter there. Your postmaster will want it put away. Take it to the one with the key.
+  np (calm): You've a brown letter there. Your postmaster will want it put away. Take it to the one with the key.
   @ close you
-  you: Why don't YOU take it?
+  you (doubt): Why don't YOU take it?
   @ close np
-  np: I've been. I get to the door.
+  np (sad): I've been. I get to the door.
+  @ feel np doubt
   > He looked at the cup in his hand for a while. Then he seemed to remember what it was for, and drank it.
   ! fact his_letter
   @ sound bell
@@ -155,12 +162,13 @@ scene gate_note at spot 94.4 0 4.6 mark
   > There was nobody at the gate. There was a flask on the wall, and two cups. One was empty. One was full, and still warm.
   @ sound paper
   @ close you
+  @ feel you sad
   > Under it was a page from a notebook. "Miss. You nearly had me. The coffee is yours."
   > "We go at night, to the roads that have been closed. Tonight the boat is for Koivu Bay. Nineteen doors."
   > "If your postmaster is told, she must stop us. That boat takes the medicine out to the islands."
   > "Take the brown letter to the one with the key. I have been. I get to the door. N.P."
   > On the back he'd written the whole thing out again.
-  you: Night... Post. NIGHT POST!
+  you (shocked): Night... Post. NIGHT POST!
   ! fact night_post
   ! fact his_letter
   ! xp 40 You found the Night Post
@@ -178,6 +186,7 @@ scene noon at call
   @ light 0.42
   @ put you gate_you
   @ close you
+  @ feel you crying
   > Twelve. I counted them. That was Road 11.
   [if chose leaving promise] > "On Friday, with a yes," I'd told him. What I had was a cup of somebody else's coffee.
   [if chose leaving honest] > "Write anyway," he'd told me. "If it's bad, write sooner." I hadn't got any paper.
@@ -186,11 +195,11 @@ scene noon at call
 scene liisa_after with liisa
   day: hill
   if: seen gate_met or seen gate_note
-  liisa: Did you find him? Did you say about the wall?
+  liisa (happy): Did you find him? Did you say about the wall?
   * I forgot.
-    liisa: Never mind. I'll leave him a cheese. Is he a cheese man, would you say?
+    liisa (warm): Never mind. I'll leave him a cheese. Is he a cheese man, would you say?
   * Aren't you afraid of him?
-    liisa: Of him? What for? It's my brother-in-law wants watching.
+    liisa (sly): Of him? What for? It's my brother-in-law wants watching.
     ! trust liisa +1
 
 scene halla_noon with halla
@@ -201,60 +210,66 @@ scene halla_noon with halla
   @ put you you_halla
   @ face you halla
   @ two you halla
-  halla: It is noon. I am sorry about your road, Ronja.
+  halla (sad): It is noon. I am sorry about your road, Ronja.
   @ close you
-  you: You only had to SIGN it!
+  you (angry): You only had to SIGN it!
   @ close halla
-  [if chose told yes] halla: And on Monday nineteen houses would have waited for a post that I cannot send. This office has done that once.
-  [if chose told no] halla: And you had only to tell me what was behind that wall. Eino talks in his sleep, I am informed.
+  [if chose told yes] halla (tired): And on Monday nineteen houses would have waited for a post that I cannot send. This office has done that once.
+  [if chose told no] halla (stern): And you had only to tell me what was behind that wall. Eino talks in his sleep, I am informed.
   [if chose told no] ! trust halla -1
   @ two you halla
   * [if chose night open] There's a post that still goes there, Halla. At night.
+    @ feel halla shocked
     > She closed her book.
-    halla: I have not heard that. If I had heard it, I would have to stop it.
+    halla (stern): I have not heard that. If I had heard it, I would have to stop it.
+    @ feel halla thinking
     > Then she opened it again. "How many doors?" she said. "Nineteen," I said. She wrote it down, tore out the page, and put it in her pocket.
     ! fact halla_knows
     ! trust halla +1
   * You kept your side. I didn't bring you a route.
-    halla: No. My offer has no closing date, Ronja.
+    halla (sad): No. My offer has no closing date, Ronja.
   * I'm not finished with you.
-    halla: We open at eight.
+    halla (calm): We open at eight.
     ! trust halla +1
   @ close halla
-  halla: The brown letter. I would like it here, unopened, until the routes are running. I will lock it up, and I will sign for it.
-  halla: I know who has the key to that granary, and so do you. She's eighty-four. She brings me buns.
+  halla (calm): The brown letter. I would like it here, unopened, until the routes are running. I will lock it up, and I will sign for it.
+  halla (sad): I know who has the key to that granary, and so do you. She's eighty-four. She brings me buns.
+  @ feel you worried
   > I wanted her to be wrong about that. I tried all the way over the bridge.
 
 scene bram_friday with bram
   day: hill
   if: seen halla_noon
-  bram: Noon! On a Tuesday I'd be coming about at Koivu Bay now, sack aboard, a bun in each pocket. Six pockets, that coat had.
+  bram (happy): Noon! On a Tuesday I'd be coming about at Koivu Bay now, sack aboard, a bun in each pocket. Six pockets, that coat had.
   * [if not fact boat] Captain, the boat never broke, did it?
+    @ feel bram shy
     > He looks for something wrong with the rope. There isn't anything.
-    bram: No. She never broke. I was told to tie her up. One knot does it. I did three.
+    bram (sad): No. She never broke. I was told to tie her up. One knot does it. I did three.
     ! fact boat
   * [if fact boat] Who told you to tie her up?
-    bram: Five of us, round a table. I say us.
+    bram (shy): Five of us, round a table. I say us.
+    @ feel bram sad
     > You wait for the rest of the story. With Bram there's always a rest of the story. He picks up his rope.
     ! fact five
     ! trust bram +1
     ! xp 40 He told you himself
   * You miss it.
-    bram: The buns.
+    bram (shy): The buns.
+    @ feel bram sad
     > He's looking at where she's tied up.
     ! trust bram +1
 
 scene juho_friday with juho
   day: hill
   if: seen halla_noon
-  [if fact juho_safe] juho: I'm banned from the canal till I'm forty. So I'm doing it on paper.
-  [if fact juho_ill] juho: I'm allowed to sit up. "December, all full: 412." I kept saying it over and over, so I wouldn't lose it.
+  [if fact juho_safe] juho (stern): I'm banned from the canal till I'm forty. So I'm doing it on paper.
+  [if fact juho_ill] juho (tired): I'm allowed to sit up. "December, all full: 412." I kept saying it over and over, so I wouldn't lose it.
   [if fact juho_ill] ! fact full
   * What do you think happened?
-    juho: I've only got the sum. 412 sacks, seventy kilos each. That's bread for six hundred people until April.
+    juho (thinking): I've only got the sum. 412 sacks, seventy kilos each. That's bread for six hundred people until April.
     > He's underlined April.
   * Get some rest, Juho.
-    juho: This is resting. It's only long division.
+    juho (tired): This is resting. It's only long division.
     ! trust juho +1
 
 scene pip_evening with pip
@@ -269,27 +284,29 @@ scene pip_evening with pip
   @ shot 4.4 2 -46.6 look 0.2 1 -51
   > There were two chairs out, and two cups. They'd been out on Wednesday as well.
   @ two you pip
-  pip: Sit down, dear. You've had no lunch.
-  you: They closed my grandfather's road today.
+  pip (warm): Sit down, dear. You've had no lunch.
+  you (sad): They closed my grandfather's road today.
   @ close pip
-  pip: Oh. And after all your running about.
-  [if letter old delivered] pip: I've written to Lempi, dear. I did six pages about the dish. Then I put them in the stove and wrote "Sorry", and it all went on one card.
-  [if letter old returned] pip: Rasmus told me about a blue letter, dear. He didn't mean to. I know what it says on it. It's my writing.
-  [if letter old held] pip: There's still something blue in that bag, dear. I only mention it.
+  pip (sad): Oh. And after all your running about.
+  [if letter old delivered] pip (shy): I've written to Lempi, dear. I did six pages about the dish. Then I put them in the stove and wrote "Sorry", and it all went on one card.
+  [if letter old returned] pip (sad): Rasmus told me about a blue letter, dear. He didn't mean to. I know what it says on it. It's my writing.
+  [if letter old held] pip (worried): There's still something blue in that bag, dear. I only mention it.
   @ two you pip
-  you: Mrs Pip. Who kept the grain?
+  you (worried): Mrs Pip. Who kept the grain?
   @ close pip
-  pip: Mr Pip did. When he died I waited for somebody to come about the key. It's a great big thing. It ruins a pocket.
+  pip (sad): Mr Pip did. When he died I waited for somebody to come about the key. It's a great big thing. It ruins a pocket.
   [if fact full] @ close you
-  [if fact full] you: There were four hundred and twelve sacks in there. And people were hungry.
+  [if fact full] you (sad): There were four hundred and twelve sacks in there. And people were hungry.
   [if fact full] @ close pip
-  pip: I said to him, that winter, shouldn't we send some over to the others? He was doing his boots. "Nobody has asked us, Helmi," he said.
-  pip: So I thought, well, then they can't be so badly off. I thought that for years.
+  pip (sad): I said to him, that winter, shouldn't we send some over to the others? He was doing his boots. "Nobody has asked us, Helmi," he said.
+  pip (crying): So I thought, well, then they can't be so badly off. I thought that for years.
   ! fact keeper
   ! fact nobody_asked
   @ close you
+  @ feel you sad
   > I had a letter in my bag, to the one who keeps the grain. "Received, 9 December."
   @ shot 4.4 2 -46.6 look 0.2 1 -51
+  @ feel pip tired
   > The kettle boiled. Neither of us got up.
   ! evening
   ! decide grain
@@ -298,9 +315,9 @@ scene pip_late with pip
   day: hill
   if: seen pip_evening
   again: daily
-  [if letter grain delivered] pip: You go on, dear. I'm going to sit up a bit.
-  [if letter grain returned] pip: Was that one for me, dear? No. You go to bed. Good night.
-  [if letter grain held] pip: I'll leave the lamp, dear. I'm up anyway.
+  [if letter grain delivered] pip (sad): You go on, dear. I'm going to sit up a bit.
+  [if letter grain returned] pip (sad): Was that one for me, dear? No. You go to bed. Good night.
+  [if letter grain held] pip (tired): I'll leave the lamp, dear. I'm up anyway.
 
 scene hill_dusk at dusk
   day: hill
@@ -331,12 +348,12 @@ scene hill_dusk at dusk
   @ put aatos saari_you
   @ face aatos saari
   @ two aatos saari
-  [if fact saved] saari: You're late.
-  [if fact hospital] saari: They let me out. The pillows were a disgrace. You're late.
-  [if fact told_cup] aatos: Mrs Saari. Is that coffee for me?
-  [if fact told_cup] saari: It's been for you for TWENTY YEARS. Sit. Not there.
+  [if fact saved] saari (stern): You're late.
+  [if fact hospital] saari (stern): They let me out. The pillows were a disgrace. You're late.
+  [if fact told_cup] aatos (shocked): Mrs Saari. Is that coffee for me?
+  [if fact told_cup] saari (angry): It's been for you for TWENTY YEARS. Sit. Not there.
   [if not fact told_cup] > There was a cup on the gatepost. "You've left this out, Mrs Saari," he said, and he held it out to her.
-  [if not fact told_cup] saari: Oh, for... Sit DOWN, Aatos.
+  [if not fact told_cup] saari (angry): Oh, for... Sit DOWN, Aatos.
   @ black on
   @ light 0.98
   @ put aatos door
@@ -360,12 +377,13 @@ scene hill_dusk at dusk
   @ face aatos np
   @ face np aatos
   @ two np aatos
-  np: Post.
+  np (calm): Post.
   @ close aatos
-  aatos: Road's closed.
+  aatos (stern): Road's closed.
   @ close np
-  np: Yes. So I understand.
+  np (warm): Yes. So I understand.
   @ shot -35 1.9 -285.4 look -30.9 1 -286
+  @ feel aatos thinking
   > Grandpa looked at him for a good while. Then he looked through the letters, to see that they were in the right order. "Kettle's on," he said. "Mind the step."
   @ black on
   @ title End of the first part

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Mood } from '../sim/stage';
 import type { Face } from './face';
 
 /**
@@ -18,7 +19,38 @@ const INK = '#2a2236';
 const EY = -0.07, EX = 0.175, MY = -0.215;
 
 /** What a cell shows: a face (already changed for its expression), a shocked look (oops), eyes closed (a blink). */
-interface CellSpec { face: Face; shock?: boolean; closed?: boolean }
+interface CellSpec { face: Face; shock?: boolean; closed?: boolean; mood?: MoodPaint; talk?: boolean }
+
+type MoodMouth = 'warm' | 'frown' | 'wobble' | 'tight' | 'scowl' | 'gasp' | 'smirk' | 'side' | 'skew' | 'grit' | 'firm' | 'grin' | 'laugh' | 'say' | 'saysad' | 'shout';
+/**
+ * A mood on top of somebody's own face: their eyes, brows and lips stay theirs, and this moves them. Lengths are in
+ * face metres; `lid` is how much of the eye the upper lid covers (0-1), `slope` lowers it at the nose (+) or at the
+ * temple (-); `brow` is [at the nose, at the temple], `cock` lifts only their left one. `nod` and `tilt` turn the head
+ * (radians; a nod is down).
+ */
+export interface MoodPaint {
+  shut?: 'laugh' | 'wince'; shock?: boolean; lid?: number; under?: number; slope?: number; gaze?: [number, number];
+  brow?: [number, number]; cock?: number; mouth?: MoodMouth; talk?: MoodMouth;
+  tears?: boolean; sweat?: boolean; blush?: boolean; bags?: boolean; nod?: number; tilt?: number;
+}
+export const MOOD_PAINT: Record<Mood, MoodPaint> = {
+  calm: {},
+  warm: { under: 0.16, brow: [0.01, 0.004], mouth: 'warm', talk: 'grin', tilt: 0.07 },
+  happy: { shut: 'laugh', brow: [0.016, 0.01], mouth: 'grin', talk: 'laugh', nod: -0.08 },
+  sad: { lid: 0.2, slope: -0.03, gaze: [0, -0.016], brow: [0.03, -0.016], mouth: 'frown', talk: 'saysad', nod: 0.16, tilt: 0.05 },
+  crying: { lid: 0.24, slope: -0.035, gaze: [0, -0.008], brow: [0.038, -0.018], mouth: 'wobble', talk: 'saysad', tears: true, blush: true, nod: 0.12 },
+  angry: { lid: 0.2, slope: 0.045, brow: [-0.042, 0.018], mouth: 'scowl', talk: 'shout', nod: 0.05 },
+  worried: { gaze: [0.012, -0.004], brow: [0.032, -0.012], mouth: 'wobble', talk: 'saysad', sweat: true, nod: 0.03, tilt: -0.05 },
+  shocked: { shock: true, brow: [0.034, 0.026], mouth: 'gasp', talk: 'gasp', nod: -0.1 },
+  stern: { lid: 0.24, slope: 0.014, brow: [-0.024, 0.002], mouth: 'tight', talk: 'say', nod: 0.04 },
+  sly: { lid: 0.3, gaze: [0.022, 0], brow: [-0.012, 0.006], cock: 0.026, mouth: 'smirk', talk: 'say', tilt: 0.09 },
+  thinking: { gaze: [0.024, 0.022], brow: [0.004, 0.002], cock: 0.016, mouth: 'side', talk: 'say', nod: -0.08, tilt: 0.1 },
+  shy: { lid: 0.16, gaze: [-0.022, -0.02], brow: [0.026, -0.006], mouth: 'wobble', talk: 'say', blush: true, nod: 0.12, tilt: -0.09 },
+  brave: { brow: [-0.026, 0.018], mouth: 'firm', talk: 'shout', nod: -0.06 },
+  tired: { lid: 0.42, slope: -0.012, gaze: [0, -0.012], brow: [0.006, -0.014], mouth: 'tight', talk: 'say', bags: true, nod: 0.13 },
+  doubt: { lid: 0.28, gaze: [0.012, 0], brow: [-0.02, 0.002], cock: 0.036, mouth: 'skew', talk: 'say', tilt: -0.09 },
+  wince: { shut: 'wince', brow: [-0.034, 0.004], mouth: 'grit', talk: 'grit', sweat: true, nod: 0.1 },
+};
 
 /** The courier atlas, 4 x 2 cells: the cell for each expression, and for its blink. */
 export const ATLAS_COLS = 4, ATLAS_ROWS = 2;
@@ -99,7 +131,7 @@ const arc = (cx: number, cy: number, w: number, h: number, n: number, a0: number
 
 /** An open anime eye: a shaped white, a gradient iris with a rim and pupil, lash shadow, a thick upper lash with a
  * flick at the outer corner, a short lower lash and highlights. */
-function eyeOpen(c: Cell, f: Face, cx: number, sx: number, style: string, shock: boolean): void {
+function eyeOpen(c: Cell, f: Face, cx: number, sx: number, style: string, shock: boolean, mood: MoodPaint = {}): void {
   const wide = style === 'wide' || shock;
   let ew = wide ? 0.145 : 0.13, eh = wide ? 0.17 : 0.155;
   if (style === 'narrow') { ew = 0.12; eh = 0.065; }
@@ -115,6 +147,13 @@ function eyeOpen(c: Cell, f: Face, cx: number, sx: number, style: string, shock:
     if (top) y -= 0.012 * (((x - cx) * sx) / (ew / 2)) * s; // the outer side lower
     pts.push([x, y]);
   }
+  if (mood.lid || mood.slope || mood.under) {
+    const low = cy - eh / 2 + eh * 0.92 * (mood.under ?? 0);
+    pts = pts.map(([x, y]) => {
+      const lidAt = cy + eh / 2 - eh * (mood.lid ?? 0) + (mood.slope ?? 0) * (((x - cx) * sx) / (ew / 2)) * (eh / 0.155);
+      return [x, Math.max(low, Math.min(y, Math.max(lidAt, cy - eh * 0.2)))] as Pt;
+    });
+  }
   const lid = cy + (eh / 2) * 0.05;
   if (style === 'sleepy') pts = pts.map(([x, y]) => [x, Math.min(y, lid)] as Pt);
   const iris = rgb(f.iris ?? '#5a4a3a');
@@ -124,12 +163,12 @@ function eyeOpen(c: Cell, f: Face, cx: number, sx: number, style: string, shock:
   g.clip();
   c.poly(pts, '#fffbf7');
   if (style === 'dot') {
-    c.ellipse(cx, cy - 0.004, ew * 0.42, eh * 0.45, INK);
+    c.ellipse(cx + (mood.gaze?.[0] ?? 0) * 0.5, cy - 0.004 + (mood.gaze?.[1] ?? 0) * 0.5, ew * 0.42, eh * 0.45, INK);
   } else {
     let irx = ew * 0.36, iry = eh * 0.43;
     if (shock) { irx = ew * 0.24; iry = eh * 0.28; }
     if (style === 'narrow') { irx = ew * 0.26; iry = eh * 0.55; }
-    const icx = cx - sx * 0.004, icy = cy - eh * 0.06;
+    const k = eh / 0.155, icx = cx - sx * 0.004 + (mood.gaze?.[0] ?? 0), icy = cy - eh * 0.06 + (mood.gaze?.[1] ?? 0) * k;
     const [, top] = c.P(icx, icy + iry), [, bot] = c.P(icx, icy - iry);
     const grad = g.createLinearGradient(0, top, 0, bot);
     grad.addColorStop(0, css(mul(iris, 0.38)));
@@ -164,7 +203,7 @@ function eyeOpen(c: Cell, f: Face, cx: number, sx: number, style: string, shock:
   }
   g.restore();
   // the upper lash line: along the top edge, thicker toward the outer corner, with a flick
-  let topEdge = pts.filter(([, y]) => y >= cy - 0.004).sort((a, b) => (a[0] - cx) * sx - (b[0] - cx) * sx);
+  let topEdge = (mood.lid || mood.slope ? pts.slice(0, 21) : pts.filter(([, y]) => y >= cy - 0.004)).sort((a, b) => (a[0] - cx) * sx - (b[0] - cx) * sx);
   if (style === 'sleepy') topEdge = [[cx - (sx * ew) / 2, lid], [cx, lid + 0.004], [cx + (sx * ew) / 2, lid - 0.004]];
   const lash = css(mix(rgb(INK), [0, 0, 0], 0.2));
   if (topEdge.length < 3) return;
@@ -205,16 +244,91 @@ function eyeClosed(c: Cell, f: Face, cx: number, sx: number): void {
   if (f.lashes) c.stroke([[cx + sx * 0.035, EY - 0.012], [cx + sx * 0.045, EY - 0.03]], 0.006, 0.002);
 }
 
-function brows(c: Cell, style: string, cx: number, sx: number, hair: RGB): void {
-  if (style === 'none') return;
+/** Eyes squeezed shut: > <. */
+function eyeWince(c: Cell, cx: number, sx: number): void {
+  c.stroke([[cx + sx * 0.055, EY + 0.034], [cx - sx * 0.05, EY - 0.004], [cx + sx * 0.05, EY - 0.036]], 0.008, 0.008, INK, 0.018);
+}
+
+function brows(c: Cell, style: string, cx: number, sx: number, hair: RGB, mood?: MoodPaint): void {
+  if (style === 'none') { if (!mood?.brow) return; style = 'thin'; }
   const col = css(mul(hair, 0.75));
   const y = EY + 0.135;
   let pts: Pt[] = style === 'worried'
     ? [[cx - sx * 0.055, y + 0.012], [cx, y + 0.002], [cx + sx * 0.06, y - 0.018]]
     : [[cx - sx * 0.055, y - 0.004], [cx, y + 0.012], [cx + sx * 0.06, y + 0.002]];
   if (style === 'arched') pts = [[cx - sx * 0.055, y - 0.006], [cx + sx * 0.005, y + 0.024], [cx + sx * 0.065, y - 0.004]];
-  const w = style === 'thick' ? 0.022 : style === 'bushy' ? 0.034 : 0.011;
+  if (mood?.brow) {
+    const [inner, outer] = mood.brow, up = sx > 0 ? mood.cock ?? 0 : 0;
+    // An angry brow comes down on the eye and in towards the nose; the raised one arches.
+    pts = [[cx - sx * (0.055 - Math.min(0, inner) * 0.25), y - 0.002 + inner + up * 0.7], [cx, y + 0.01 + (inner + outer) * 0.4 + up * 1.15], [cx + sx * 0.062, y + outer + up * 0.8]];
+  }
+  const w = style === 'thick' ? 0.022 : style === 'bushy' ? 0.034 : mood?.brow ? 0.017 : 0.011;
   c.stroke(pts, w, w * 0.35, col, w);
+}
+
+/** The mouths of moods. */
+function moodMouth(c: Cell, f: Face, style: MoodMouth): void {
+  const lip = f.lips ? css(mul(rgb(f.lips), 0.75)) : 'rgb(106,58,58)';
+  const dark = 'rgb(120,40,56)', tongue = 'rgb(240,128,140)';
+  const line = (pts: Pt[], w = 0.009) => c.stroke(pts, 0.004, 0.004, lip, w);
+  /** An open mouth: `w` half wide, from `up` above the middle to `down` below it; its corners at `edge`. */
+  const open = (w: number, up: number, down: number, edge: number, teeth = false) => {
+    const pts: Pt[] = [...arc(0, MY + edge, w, up - edge, 12, Math.PI, 0), ...arc(0, MY + edge, w, -(down + edge), 14, 0, Math.PI).slice(1, -1)];
+    c.poly(pts, dark);
+    c.g.save(); c.path(pts); c.g.clip();
+    c.ellipse(0, MY - down, w * 0.62, (up + down) * 0.32, tongue);
+    if (teeth) c.poly([[-w, MY + up + 0.01], [w, MY + up + 0.01], [w, MY + up - 0.012], [-w, MY + up - 0.012]], '#ffffff');
+    c.g.restore();
+    c.stroke([...pts, pts[0]!], 0.006, 0.006, f.lips ? lip : INK);
+  };
+  // Larger than a resting mouth: a mood has to read from across a street.
+  const [mx, my] = c.P(0, MY);
+  c.g.save(); c.g.translate(mx, my); c.g.scale(1.4, 1.4); c.g.translate(-mx, -my);
+  switch (style) {
+    case 'warm': line(arc(0, MY + 0.03, 0.05, 0.038, 14, Math.PI * 1.1, Math.PI * 1.9), 0.01); break;
+    case 'frown': line(arc(0, MY - 0.03, 0.044, 0.034, 14, Math.PI * 0.88, Math.PI * 0.12), 0.01); break;
+    case 'scowl': line([[-0.05, MY - 0.018], [-0.03, MY + 0.002], [0, MY + 0.007], [0.03, MY + 0.002], [0.05, MY - 0.018]], 0.013); break;
+    case 'wobble': line(Array.from({ length: 21 }, (_, i) => { const t = i / 20 - 0.5; return [t * 0.085, MY + Math.sin(t * 19) * 0.007 - t * t * 0.05] as Pt; }), 0.009); break;
+    case 'tight': line([[-0.042, MY - 0.005], [0, MY + 0.001], [0.042, MY - 0.005]], 0.01); break;
+    case 'firm': line([[-0.044, MY + 0.002], [0, MY - 0.004], [0.034, MY + 0.002], [0.046, MY + 0.012]], 0.012); break;
+    case 'side': line([[0.008, MY], [0.03, MY + 0.004], [0.052, MY - 0.002]], 0.01); break;
+    case 'skew': line([[-0.042, MY - 0.012], [0, MY - 0.002], [0.044, MY + 0.012]], 0.01); break;
+    case 'smirk': line([[-0.036, MY - 0.004], [0, MY - 0.01], [0.034, MY + 0.004], [0.052, MY + 0.024]], 0.011); c.stroke([[0.052, MY + 0.032], [0.06, MY + 0.014]], 0.004, 0.003, lip); break;
+    case 'grit': {
+      const box: Pt[] = [[-0.048, MY + 0.016], [0.048, MY + 0.016], [0.042, MY - 0.02], [-0.042, MY - 0.02]];
+      c.poly(box, '#ffffff');
+      c.stroke([[-0.044, MY - 0.002], [0.044, MY - 0.002]], 0.004);
+      for (const x of [-0.022, 0, 0.022]) c.stroke([[x, MY + 0.015], [x, MY - 0.019]], 0.003);
+      c.stroke([...box, box[0]!], 0.007);
+      break;
+    }
+    case 'gasp': open(0.027, 0.026, 0.04, 0); break;
+    case 'say': open(0.03, 0.01, 0.022, 0.002); break;
+    case 'saysad': open(0.034, 0.014, 0.018, -0.012); break;
+    case 'grin': open(0.045, 0.016, 0.03, 0.014, true); break;
+    case 'laugh': open(0.056, 0.018, 0.052, 0.016, true); break;
+    case 'shout': open(0.05, 0.022, 0.036, -0.004, true); break;
+  }
+  c.g.restore();
+}
+
+/** What a mood adds to the skin: a deep blush, tired eyes, tears, a drop of sweat. */
+function moodMarks(c: Cell, mood: MoodPaint, skin: RGB): void {
+  if (mood.blush) for (const sx of [-1, 1]) c.soft(sx * 0.225, -0.165, 0.1, 0.055, [255, 95, 110], 0.6);
+  if (mood.bags) for (const sx of [-1, 1]) c.stroke(arc(sx * EX, EY - 0.07, 0.05, 0.022, 12, Math.PI * 1.1, Math.PI * 1.9), 0.003, 0.003, css(mul(skin, 0.66), 0.8), 0.009);
+}
+function moodDrops(c: Cell, mood: MoodPaint): void {
+  const water = 'rgba(150,212,250,0.95)', rim = 'rgba(70,130,190,0.9)';
+  const drop = (x: number, y: number, r: number) => {
+    const pts: Pt[] = [[x, y + r * 2.3], ...arc(x, y, r, r, 14, Math.PI * 0.12, -Math.PI * 1.12)];
+    c.poly(pts, water); c.stroke([...pts, pts[0]!], 0.004, 0.004, rim);
+    c.ellipse(x - r * 0.3, y, r * 0.25, r * 0.4, '#ffffff');
+  };
+  if (mood.tears) for (const sx of [-1, 1]) {
+    c.stroke([[sx * (EX + 0.02), EY - 0.07], [sx * (EX + 0.028), EY - 0.12], [sx * (EX + 0.03), EY - 0.165]], 0.014, 0.018, water);
+    drop(sx * (EX + 0.03), EY - 0.185, 0.016);
+  }
+  if (mood.sweat) drop(0.285, 0.03, 0.016);
 }
 
 function mouth(c: Cell, f: Face): void {
@@ -274,15 +388,21 @@ function paintCell(c: Cell, spec: CellSpec, skinHex: string, hairHex: string): v
   const f = spec.face, skin = rgb(skinHex), hair = rgb(hairHex);
   c.g.fillStyle = css(skin);
   c.g.fillRect(c.ox, c.oy, c.C, c.C);
+  const m = spec.mood;
   cheeks(c, f, skin, hair);
+  if (m) moodMarks(c, m, skin);
   for (const sx of [-1, 1]) {
     const cx = sx * EX;
-    if (spec.closed) eyeClosed(c, f, cx, sx);
+    if (m?.shut === 'laugh') eyeSmile(c, f, cx, sx);
+    else if (m?.shut === 'wince') eyeWince(c, cx, sx);
+    else if (spec.closed) eyeClosed(c, f, cx, sx);
     else if (f.eyes === 'smile') eyeSmile(c, f, cx, sx);
-    else eyeOpen(c, f, cx, sx, f.eyes, !!spec.shock);
-    brows(c, f.brows ?? 'thin', cx, sx, hair);
+    else eyeOpen(c, f, cx, sx, f.eyes, !!spec.shock, m);
+    brows(c, f.brows ?? 'thin', cx, sx, hair, m);
   }
-  mouth(c, f);
+  const lips = spec.talk ? m?.talk ?? 'say' : m?.mouth;
+  if (lips) moodMouth(c, f, lips); else mouth(c, f);
+  if (m) moodDrops(c, m);
 }
 
 const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): THREE.Texture => {
@@ -306,6 +426,22 @@ export function faceTexture(f: Face, skin: string, hair: string): { key: string;
   let t = cache.get(key);
   if (!t) {
     t = canvasTex(TOWN_CELL, TOWN_CELL, (g) => paintCell(new Cell(g, 0, 0, TOWN_CELL), { face: f }, skin, hair));
+    cache.set(key, t);
+  }
+  return { key, texture: t };
+}
+
+/** Somebody's face in a mood: painted when it is first wanted, and kept. A blink and a moving mouth are pictures of their own. */
+export function moodTexture(f: Face, skin: string, hair: string, mood: Mood, closed = false, talk = false): { key: string; texture: THREE.Texture } {
+  const m = MOOD_PAINT[mood];
+  if (m.shut) closed = false;
+  const key = `mood|${mood}|${closed ? 1 : 0}${talk ? 1 : 0}|${keyOf(f, skin, hair)}`;
+  let t = cache.get(key);
+  if (!t) {
+    // Laughing or half-shut eyes can't show what they feel: those people open them for it.
+    const eyes = mood === 'calm' ? f.eyes : f.eyes === 'smile' || (m.shock && f.eyes === 'narrow') || (f.eyes === 'sleepy' && mood !== 'tired') ? 'round' : f.eyes;
+    const C = COURIER_CELL;
+    t = canvasTex(C, C, (g) => paintCell(new Cell(g, 0, 0, C), { face: { ...f, eyes }, shock: m.shock, closed, talk, mood: m }, skin, hair));
     cache.set(key, t);
   }
   return { key, texture: t };

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24 — Story mode: faces that go with the story
+
+- **Sixteen moods on every face**: calm, warm, happy, sad, crying, tired, shy, angry, stern, brave, worried, shocked, wincing, sly, doubtful and thinking. Before, a townsperson had one painted face for the whole game, and Ronja's five were never used in the story. Everybody keeps their own eyes, brows and lips; the head goes with the mood too.
+- **Every line of days 1 to 5 has its mood**, and people who only listen react as well. A mouth moves while its line is said, and people blink.
+- **You see who is speaking**: in a shot of two the camera goes over to the speaker (it stayed behind Ronja's back), and people in a cut scene look at each other instead of about them.
+- Outside the story: townsfolk nearby blink, and somebody who gets a parcel looks happy, touched, startled or cold with it.
+- For writers: `name (sad): …` and `@ feel name sad`, under *Faces* in `docs/story-writing.md`. No save or protocol change.
+
 ## 2026-12-24 — Story mode: day 1 rebuilt, as a trial
 
 - **Day 1 of Ronja's story is new**: another opening, somebody who wants something, and a question that is asked out loud. What you answer decides how day 2 begins and how much Halla asks of you. Days 2 to 5 are otherwise as they were, with a few lines that remember day 1.

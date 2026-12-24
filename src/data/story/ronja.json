@@ -845,11 +845,13 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "Good morning. One pair of boots, size forty-four. Do you live on this road?"
+       "text": "Good morning. One pair of boots, size forty-four. Do you live on this road?",
+       "mood": "warm"
       },
       {
        "who": "you",
-       "text": "YES! Shh! They're for my grandfather. He doesn't know!"
+       "text": "YES! Shh! They're for my grandfather. He doesn't know!",
+       "mood": "happy"
       },
       {
        "cue": {
@@ -859,7 +861,8 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "Then we'll be quick. Here, please, on the line. Press hard, it's a bad pen."
+       "text": "Then we'll be quick. Here, please, on the line. Press hard, it's a bad pen.",
+       "mood": "warm"
       },
       {
        "cue": {
@@ -896,6 +899,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "brave"
+       }
+      },
+      {
        "who": "",
        "text": "\"R. Koivu.\" I pressed really hard."
       },
@@ -907,7 +917,8 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "Thank you, Ronja. Do keep the pen."
+       "text": "Thank you, Ronja. Do keep the pen.",
+       "mood": "warm"
       },
       {
        "cue": {
@@ -922,7 +933,8 @@
       },
       {
        "who": "you",
-       "text": "What's that one?"
+       "text": "What's that one?",
+       "mood": "doubt"
       },
       {
        "cue": {
@@ -932,7 +944,8 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "That one closes Road 11. The last post is on Friday, at noon. Somebody who lives here has to agree to it. And now you have."
+       "text": "That one closes Road 11. The last post is on Friday, at noon. Somebody who lives here has to agree to it. And now you have.",
+       "mood": "calm"
       },
       {
        "cue": {
@@ -942,7 +955,8 @@
       },
       {
        "who": "you",
-       "text": "I signed for BOOTS!"
+       "text": "I signed for BOOTS!",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -952,7 +966,8 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "For the boots as well."
+       "text": "For the boots as well.",
+       "mood": "calm"
       },
       {
        "do": {
@@ -993,7 +1008,8 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "It's a very clear signature. You'd be surprised how many aren't."
+       "text": "It's a very clear signature. You'd be surprised how many aren't.",
+       "mood": "warm"
       }
      ],
      "next": -1,
@@ -1016,7 +1032,8 @@
      "steps": [
       {
        "who": "ronja_lindqvist",
-       "text": "Just there."
+       "text": "Just there.",
+       "mood": "warm"
       }
      ],
      "next": 1
@@ -1025,7 +1042,8 @@
      "steps": [
       {
        "who": "ronja_lindqvist",
-       "text": "The top sheet is for the boots. There's another one under it. I'd read them both, if I were you."
+       "text": "The top sheet is for the boots. There's another one under it. I'd read them both, if I were you.",
+       "mood": "sly"
       },
       {
        "who": "",
@@ -1044,7 +1062,8 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "This is your grandfather's copy. It has your name on it, so I thought you'd like to give it to him yourself."
+       "text": "This is your grandfather's copy. It has your name on it, so I thought you'd like to give it to him yourself.",
+       "mood": "warm"
       },
       {
        "do": {
@@ -1075,6 +1094,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "worried"
+       }
+      },
+      {
        "who": "",
        "text": "I had the boots under one arm, and the letter behind my back."
       }
@@ -1085,15 +1111,18 @@
      "steps": [
       {
        "who": "ronja_lindqvist",
-       "text": "I can't. You can complain in writing, and I'd advise it. It takes six weeks."
+       "text": "I can't. You can complain in writing, and I'd advise it. It takes six weeks.",
+       "mood": "calm"
       },
       {
        "who": "you",
-       "text": "The road shuts in FOUR DAYS!"
+       "text": "The road shuts in FOUR DAYS!",
+       "mood": "angry"
       },
       {
        "who": "ronja_lindqvist",
-       "text": "Yes."
+       "text": "Yes.",
+       "mood": "calm"
       }
      ],
      "next": 4
@@ -1102,7 +1131,8 @@
      "steps": [
       {
        "who": "ronja_lindqvist",
-       "text": "I let you hurry. You were very good at it."
+       "text": "I let you hurry. You were very good at it.",
+       "mood": "warm"
       }
      ],
      "next": 4
@@ -1111,7 +1141,8 @@
      "steps": [
       {
        "who": "ronja_lindqvist",
-       "text": "Two people do. I'm not a gossip. I can't speak for you."
+       "text": "Two people do. I'm not a gossip. I can't speak for you.",
+       "mood": "sly"
       }
      ],
      "next": 4
@@ -1122,7 +1153,7 @@
    "id": "lind_wait",
    "npc": "ronja_lindqvist",
    "at": "talk",
-   "src": "ronja/1-home.txt:150",
+   "src": "ronja/1-home.txt:156",
    "days": [
     "home"
    ],
@@ -1139,7 +1170,8 @@
      "steps": [
       {
        "who": "ronja_lindqvist",
-       "text": "I'd start with the boots, Ronja. It's easier to tell people things when their feet are dry."
+       "text": "I'd start with the boots, Ronja. It's easier to tell people things when their feet are dry.",
+       "mood": "warm"
       }
      ],
      "next": -1
@@ -1150,7 +1182,7 @@
    "id": "halme_first",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/1-home.txt:156",
+   "src": "ronja/1-home.txt:162",
    "days": [
     "home"
    ],
@@ -1166,7 +1198,8 @@
      "steps": [
       {
        "who": "ronja_halme",
-       "text": "Hi. Halme. I only drive it. I was going to say something. I was sort of, um. I was going to cough."
+       "text": "Hi. Halme. I only drive it. I was going to say something. I was sort of, um. I was going to cough.",
+       "mood": "shy"
       }
      ],
      "next": -1,
@@ -1189,7 +1222,8 @@
      "steps": [
       {
        "who": "ronja_halme",
-       "text": "I know. I had the cough all ready."
+       "text": "I know. I had the cough all ready.",
+       "mood": "shy"
       }
      ],
      "next": 1
@@ -1198,7 +1232,8 @@
      "steps": [
       {
        "who": "ronja_halme",
-       "text": "He does it on every road. It's usually a parcel. Once it was a cake."
+       "text": "He does it on every road. It's usually a parcel. Once it was a cake.",
+       "mood": "sad"
       },
       {
        "do": {
@@ -1216,7 +1251,7 @@
    "id": "aatos_boots",
    "npc": "ronja_aatos",
    "at": "talk",
-   "src": "ronja/1-home.txt:166",
+   "src": "ronja/1-home.txt:172",
    "days": [
     "home"
    ],
@@ -1224,16 +1259,32 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_aatos",
+        "mood": "doubt"
+       }
+      },
+      {
        "who": "",
        "text": "He takes one boot out of the box. He bends the sole, and he smells it."
       },
       {
        "who": "ronja_aatos",
-       "text": "What are these for?"
+       "text": "What are these for?",
+       "mood": "doubt"
       },
       {
        "who": "you",
-       "text": "For your forty years. For the road."
+       "text": "For your forty years. For the road.",
+       "mood": "happy"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_aatos",
+        "mood": "thinking"
+       }
       },
       {
        "who": "",
@@ -1241,7 +1292,8 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "They'll do me another twenty."
+       "text": "They'll do me another twenty.",
+       "mood": "warm"
       }
      ],
      "next": -1,
@@ -1260,7 +1312,8 @@
      "steps": [
       {
        "who": "ronja_aatos",
-       "text": "Fourteen gets her heart pills, Mondays. Little white box. She takes one at eight, and it's ten to. Which of them's got it?"
+       "text": "Fourteen gets her heart pills, Mondays. Little white box. She takes one at eight, and it's ten to. Which of them's got it?",
+       "mood": "worried"
       },
       {
        "cue": {
@@ -1304,7 +1357,15 @@
       },
       {
        "who": "ronja_halme",
-       "text": "The white one? That's, um. It beeped. It says \"road closed, return to sender\". It never used to say that. It's only said it for ten minutes."
+       "text": "The white one? That's, um. It beeped. It says \"road closed, return to sender\". It never used to say that. It's only said it for ten minutes.",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_halme",
+        "mood": "shy"
+       }
       },
       {
        "who": "",
@@ -1318,7 +1379,8 @@
       },
       {
        "who": "you",
-       "text": "Halme. WHERE is the box?"
+       "text": "Halme. WHERE is the box?",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -1328,7 +1390,8 @@
       },
       {
        "who": "ronja_halme",
-       "text": "On the boat. With the rest of the returns."
+       "text": "On the boat. With the rest of the returns.",
+       "mood": "wince"
       },
       {
        "cue": {
@@ -1425,7 +1488,8 @@
       },
       {
        "who": "ronja_timo",
-       "text": "RONJA! Mrs Saari's sitting on the ground and she's a funny colour and she told me to go away but not in the normal way!"
+       "text": "RONJA! Mrs Saari's sitting on the ground and she's a funny colour and she told me to go away but not in the normal way!",
+       "mood": "crying"
       },
       {
        "cue": {
@@ -1498,6 +1562,13 @@
       },
       {
        "cue": {
+        "c": "feel",
+        "who": "ronja_lindqvist",
+        "mood": "worried"
+       }
+      },
+      {
+       "cue": {
         "c": "close",
         "who": "ronja_lindqvist"
        }
@@ -1514,7 +1585,8 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "That boat goes slow round the end of the breakwater. Go off the end with your coat open. You've done it often enough when you thought I wasn't looking."
+       "text": "That boat goes slow round the end of the breakwater. Go off the end with your coat open. You've done it often enough when you thought I wasn't looking.",
+       "mood": "brave"
       },
       {
        "cue": {
@@ -1549,7 +1621,8 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "Well, RUN!"
+       "text": "Well, RUN!",
+       "mood": "brave"
       },
       {
        "cue": {
@@ -1579,7 +1652,8 @@
      "steps": [
       {
        "who": "ronja_aatos",
-       "text": "Tell me on the way. It's Monday."
+       "text": "Tell me on the way. It's Monday.",
+       "mood": "calm"
       }
      ],
      "next": 1
@@ -1588,7 +1662,8 @@
      "steps": [
       {
        "who": "ronja_aatos",
-       "text": "They're boots."
+       "text": "They're boots.",
+       "mood": "shy"
       }
      ],
      "next": 1
@@ -1599,7 +1674,7 @@
    "id": "boat_catch",
    "npc": "",
    "at": "spot",
-   "src": "ronja/1-home.txt:221",
+   "src": "ronja/1-home.txt:231",
    "air": true,
    "spot": [
     29.6,
@@ -1695,7 +1770,8 @@
       },
       {
        "who": "you",
-       "text": "ROAD ELEVEN! WHITE BOX! WHERE IS IT?"
+       "text": "ROAD ELEVEN! WHITE BOX! WHERE IS IT?",
+       "mood": "brave"
       },
       {
        "cue": {
@@ -1711,7 +1787,8 @@
       },
       {
        "who": "you",
-       "text": "Got it! Got it got it got it!"
+       "text": "Got it! Got it got it got it!",
+       "mood": "happy"
       },
       {
        "cue": {
@@ -1785,7 +1862,7 @@
    "id": "pills_safe",
    "npc": "",
    "at": "spot",
-   "src": "ronja/1-home.txt:246",
+   "src": "ronja/1-home.txt:256",
    "spot": [
     -63.8,
     0,
@@ -1889,6 +1966,27 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_timo",
+        "mood": "wince"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_saari",
+        "mood": "tired"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_aatos",
+        "mood": "worried"
+       }
+      },
+      {
        "who": "",
        "text": "One pill and a glass of water. Then we stood there. Timo held his breath the whole time. I could hear him doing it."
       },
@@ -1906,7 +2004,8 @@
       },
       {
        "who": "ronja_saari",
-       "text": "You're late. And you're wet."
+       "text": "You're late. And you're wet.",
+       "mood": "tired"
       },
       {
        "cue": {
@@ -1916,7 +2015,8 @@
       },
       {
        "who": "you",
-       "text": "I KNOW I'm late!"
+       "text": "I KNOW I'm late!",
+       "mood": "crying"
       },
       {
        "cue": {
@@ -1926,13 +2026,21 @@
       },
       {
        "who": "ronja_saari",
-       "text": "Don't shout. And get off that step, I've just washed it."
+       "text": "Don't shout. And get off that step, I've just washed it.",
+       "mood": "stern"
       },
       {
        "cue": {
         "c": "two",
         "a": "you",
         "b": "ronja_saari"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_saari",
+        "mood": "sad"
        }
       },
       {
@@ -1988,7 +2096,7 @@
    "id": "pills_late",
    "npc": "",
    "at": "call",
-   "src": "ronja/1-home.txt:277",
+   "src": "ronja/1-home.txt:291",
    "body": [
     {
      "steps": [
@@ -2191,7 +2299,8 @@
       },
       {
        "who": "ronja_halme",
-       "text": "In, in, get her in, mind her head! Mrs Saari, I should probably say, I'm not a very good driver!"
+       "text": "In, in, get her in, mind her head! Mrs Saari, I should probably say, I'm not a very good driver!",
+       "mood": "worried"
       },
       {
        "cue": {
@@ -2307,7 +2416,8 @@
       },
       {
        "who": "ronja_halme",
-       "text": "They're keeping her in for a week. She asked me who'd closed the road. I said I, um. I said I only drive."
+       "text": "They're keeping her in for a week. She asked me who'd closed the road. I said I, um. I said I only drive.",
+       "mood": "shy"
       },
       {
        "do": {
@@ -2344,7 +2454,7 @@
    "id": "after_run",
    "npc": "",
    "at": "call",
-   "src": "ronja/1-home.txt:321",
+   "src": "ronja/1-home.txt:335",
    "body": [
     {
      "steps": [
@@ -2431,6 +2541,27 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_aatos",
+        "mood": "doubt"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "worried"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_lindqvist",
+        "mood": "calm"
+       }
+      },
+      {
        "who": "",
        "text": "Lindqvist was at Grandpa's door before us. He'd wiped his feet."
       },
@@ -2442,7 +2573,8 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "Mr Koivu, my name is Lindqvist. Your road closes on Friday, at noon. I didn't know about the pills. I'm sorry about the pills."
+       "text": "Mr Koivu, my name is Lindqvist. Your road closes on Friday, at noon. I didn't know about the pills. I'm sorry about the pills.",
+       "mood": "calm"
       },
       {
        "cue": {
@@ -2452,7 +2584,8 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "Closed. Who says so?"
+       "text": "Closed. Who says so?",
+       "mood": "stern"
       },
       {
        "cue": {
@@ -2462,7 +2595,8 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "Somebody who lives here signed for it this morning."
+       "text": "Somebody who lives here signed for it this morning.",
+       "mood": "calm"
       },
       {
        "cue": {
@@ -2472,7 +2606,8 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "Who?"
+       "text": "Who?",
+       "mood": "angry"
       },
       {
        "cue": {
@@ -2485,6 +2620,13 @@
        "cue": {
         "c": "close",
         "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "wince"
        }
       },
       {
@@ -2512,7 +2654,7 @@
    "id": "after_told",
    "npc": "",
    "at": "call",
-   "src": "ronja/1-home.txt:348",
+   "src": "ronja/1-home.txt:366",
    "body": [
     {
      "steps": [
@@ -2575,7 +2717,8 @@
         "id": "saved"
        },
        "who": "ronja_aatos",
-       "text": "Five minutes more, and that was fourteen gone. Saturday there's nobody walking past at all."
+       "text": "Five minutes more, and that was fourteen gone. Saturday there's nobody walking past at all.",
+       "mood": "tired"
       },
       {
        "if": {
@@ -2583,7 +2726,8 @@
         "id": "hospital"
        },
        "who": "ronja_aatos",
-       "text": "Timo saw her because Timo's always about. Saturday there's nobody walking past at all."
+       "text": "Timo saw her because Timo's always about. Saturday there's nobody walking past at all.",
+       "mood": "tired"
       },
       {
        "cue": {
@@ -2593,7 +2737,8 @@
       },
       {
        "who": "you",
-       "text": "So somebody else takes the road! There's a post office in Onni, a proper one. I'll go and ask them!"
+       "text": "So somebody else takes the road! There's a post office in Onni, a proper one. I'll go and ask them!",
+       "mood": "brave"
       },
       {
        "cue": {
@@ -2603,15 +2748,18 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "Asked them once. My first winter."
+       "text": "Asked them once. My first winter.",
+       "mood": "calm"
       },
       {
        "who": "you",
-       "text": "And?"
+       "text": "And?",
+       "mood": "worried"
       },
       {
        "who": "ronja_aatos",
-       "text": "They wrote back. No."
+       "text": "They wrote back. No.",
+       "mood": "sad"
       },
       {
        "cue": {
@@ -2651,7 +2799,8 @@
       },
       {
        "who": "you",
-       "text": "\"Please don't ask me why\"? And you never ASKED?"
+       "text": "\"Please don't ask me why\"? And you never ASKED?",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -2661,7 +2810,8 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "It said not to."
+       "text": "It said not to.",
+       "mood": "calm"
       },
       {
        "cue": {
@@ -2671,7 +2821,8 @@
       },
       {
        "who": "you",
-       "text": "Well, I'm asking."
+       "text": "Well, I'm asking.",
+       "mood": "brave"
       },
       {
        "do": {
@@ -2688,7 +2839,7 @@
    "id": "lind_offer",
    "npc": "ronja_lindqvist",
    "at": "talk",
-   "src": "ronja/1-home.txt:379",
+   "src": "ronja/1-home.txt:397",
    "days": [
     "home"
    ],
@@ -2746,7 +2897,8 @@
         "id": "owned"
        },
        "who": "ronja_lindqvist",
-       "text": "You told him. Hardly anybody does. I've closed thirty-one roads."
+       "text": "You told him. Hardly anybody does. I've closed thirty-one roads.",
+       "mood": "thinking"
       },
       {
        "if": {
@@ -2754,7 +2906,8 @@
         "id": "hid"
        },
        "who": "ronja_lindqvist",
-       "text": "You didn't tell him. Hardly anybody does. I've closed thirty-one roads."
+       "text": "You didn't tell him. Hardly anybody does. I've closed thirty-one roads.",
+       "mood": "sly"
       },
       {
        "cue": {
@@ -2764,7 +2917,8 @@
       },
       {
        "who": "you",
-       "text": "Tear it up."
+       "text": "Tear it up.",
+       "mood": "angry"
       },
       {
        "cue": {
@@ -2774,7 +2928,8 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "All right. What will you give me for it?"
+       "text": "All right. What will you give me for it?",
+       "mood": "warm"
       },
       {
        "cue": {
@@ -2784,7 +2939,8 @@
       },
       {
        "who": "you",
-       "text": "...What do you WANT?"
+       "text": "...What do you WANT?",
+       "mood": "doubt"
       },
       {
        "cue": {
@@ -2795,7 +2951,8 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "You're going to Onni. They have a boat there, and a bus, and a bridge. Forty years ago, all three stopped in the same week. No letter has left that town since."
+       "text": "You're going to Onni. They have a boat there, and a bus, and a bridge. Forty years ago, all three stopped in the same week. No letter has left that town since.",
+       "mood": "calm"
       },
       {
        "cue": {
@@ -2805,16 +2962,25 @@
       },
       {
        "who": "ronja_lindqvist",
-       "text": "I've asked everybody there why. They say it was a hard winter, and then they give me a bun. I have had eleven buns."
+       "text": "I've asked everybody there why. They say it was a hard winter, and then they give me a bun. I have had eleven buns.",
+       "mood": "doubt"
       },
       {
        "who": "ronja_lindqvist",
-       "text": "Somebody did something. Find out what it was, and tell me by Friday noon. Then you may tear this up yourself."
+       "text": "Somebody did something. Find out what it was, and tell me by Friday noon. Then you may tear this up yourself.",
+       "mood": "sly"
       },
       {
        "cue": {
         "c": "close",
         "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
        }
       },
       {
@@ -2860,7 +3026,8 @@
      "steps": [
       {
        "who": "ronja_lindqvist",
-       "text": "There's something in Onni that I want to buy. I think that what they did would make it cheaper."
+       "text": "There's something in Onni that I want to buy. I think that what they did would make it cheaper.",
+       "mood": "calm"
       },
       {
        "who": "",
@@ -2879,7 +3046,8 @@
      "steps": [
       {
        "who": "ronja_lindqvist",
-       "text": "Then I'd have a better road to pay you with, wouldn't I? But I've only the one. Here's my card."
+       "text": "Then I'd have a better road to pay you with, wouldn't I? But I've only the one. Here's my card.",
+       "mood": "sly"
       },
       {
        "who": "",
@@ -2898,7 +3066,8 @@
      "steps": [
       {
        "who": "ronja_lindqvist",
-       "text": "It's a very bad pen. You know where the telephone is, Ronja."
+       "text": "It's a very bad pen. You know where the telephone is, Ronja.",
+       "mood": "warm"
       },
       {
        "do": {
@@ -2916,7 +3085,7 @@
    "id": "lind_after",
    "npc": "ronja_lindqvist",
    "at": "talk",
-   "src": "ronja/1-home.txt:418",
+   "src": "ronja/1-home.txt:437",
    "days": [
     "home"
    ],
@@ -2930,7 +3099,8 @@
      "steps": [
       {
        "who": "ronja_lindqvist",
-       "text": "Friday, at noon. I'm never late, I'm afraid."
+       "text": "Friday, at noon. I'm never late, I'm afraid.",
+       "mood": "warm"
       }
      ],
      "next": -1
@@ -2941,7 +3111,7 @@
    "id": "aatos_last",
    "npc": "ronja_aatos",
    "at": "talk",
-   "src": "ronja/1-home.txt:424",
+   "src": "ronja/1-home.txt:443",
    "days": [
     "home"
    ],
@@ -2959,7 +3129,8 @@
         "id": "owned"
        },
        "who": "ronja_aatos",
-       "text": "I'm cross with you. I'll be done by supper. Come here."
+       "text": "I'm cross with you. I'll be done by supper. Come here.",
+       "mood": "sad"
       },
       {
        "if": {
@@ -2967,7 +3138,19 @@
         "id": "hid"
        },
        "who": "ronja_aatos",
-       "text": "I'll go round and see nine, once you're off. Ask him to his face."
+       "text": "I'll go round and see nine, once you're off. Ask him to his face.",
+       "mood": "brave"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "hid"
+       },
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "wince"
+       }
       },
       {
        "if": {
@@ -2979,23 +3162,28 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "Take the satchel. Strap's been mended, so don't swing it about. It's company property, mind."
+       "text": "Take the satchel. Strap's been mended, so don't swing it about. It's company property, mind.",
+       "mood": "calm"
       },
       {
        "who": "you",
-       "text": "So I'm stealing it."
+       "text": "So I'm stealing it.",
+       "mood": "sly"
       },
       {
        "who": "ronja_aatos",
-       "text": "Looks like it."
+       "text": "Looks like it.",
+       "mood": "warm"
       },
       {
        "who": "ronja_aatos",
-       "text": "Two hours to Onni in the van. It's Monday today, and they shut the road on Friday."
+       "text": "Two hours to Onni in the van. It's Monday today, and they shut the road on Friday.",
+       "mood": "calm"
       },
       {
        "who": "ronja_aatos",
-       "text": "When will you be back? And don't give me the nice answer."
+       "text": "When will you be back? And don't give me the nice answer.",
+       "mood": "worried"
       }
      ],
      "next": -1,
@@ -3049,7 +3237,8 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "Friday. I'll write that down."
+       "text": "Friday. I'll write that down.",
+       "mood": "warm"
       },
       {
        "who": "",
@@ -3076,11 +3265,13 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "No."
+       "text": "No.",
+       "mood": "calm"
       },
       {
        "who": "ronja_aatos",
-       "text": "Write anyway. If it's bad, write sooner. Stamps are in the side pocket."
+       "text": "Write anyway. If it's bad, write sooner. Stamps are in the side pocket.",
+       "mood": "warm"
       }
      ],
      "next": 1
@@ -3095,16 +3286,25 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_aatos",
+        "mood": "sad"
+       }
+      },
+      {
        "who": "",
        "text": "He opens his mouth, and shuts it. He undoes the buckle on the satchel, and does it up again."
       },
       {
        "who": "ronja_aatos",
-       "text": "There's sandwiches in there. Egg."
+       "text": "There's sandwiches in there. Egg.",
+       "mood": "shy"
       },
       {
        "who": "ronja_aatos",
-       "text": "Eat them today."
+       "text": "Eat them today.",
+       "mood": "sad"
       }
      ],
      "next": 1
@@ -3115,7 +3315,7 @@
    "id": "aatos_bye",
    "npc": "ronja_aatos",
    "at": "talk",
-   "src": "ronja/1-home.txt:449",
+   "src": "ronja/1-home.txt:470",
    "days": [
     "home"
    ],
@@ -3129,7 +3329,8 @@
      "steps": [
       {
        "who": "ronja_aatos",
-       "text": "Ask for whoever's in charge. Wipe your feet first."
+       "text": "Ask for whoever's in charge. Wipe your feet first.",
+       "mood": "warm"
       }
      ],
      "next": -1
@@ -3140,7 +3341,7 @@
    "id": "saari_sick",
    "npc": "ronja_saari",
    "at": "talk",
-   "src": "ronja/1-home.txt:455",
+   "src": "ronja/1-home.txt:476",
    "days": [
     "home"
    ],
@@ -3157,7 +3358,8 @@
      "steps": [
       {
        "who": "ronja_saari",
-       "text": "Where's the postman? Where are my pills? What are you looking at? Shut the gate."
+       "text": "Where's the postman? Where are my pills? What are you looking at? Shut the gate.",
+       "mood": "angry"
       }
      ],
      "next": -1
@@ -3168,7 +3370,7 @@
    "id": "saari_last",
    "npc": "ronja_saari",
    "at": "talk",
-   "src": "ronja/1-home.txt:461",
+   "src": "ronja/1-home.txt:482",
    "days": [
     "home"
    ],
@@ -3181,7 +3383,8 @@
      "steps": [
       {
        "who": "ronja_saari",
-       "text": "So you're off to Onni to shout at them. Take a scarf. You go hoarse."
+       "text": "So you're off to Onni to shout at them. Take a scarf. You go hoarse.",
+       "mood": "stern"
       },
       {
        "if": {
@@ -3189,7 +3392,8 @@
         "id": "owned"
        },
        "who": "ronja_saari",
-       "text": "He told me it was you. Never sign standing up. My husband bought a horse that way."
+       "text": "He told me it was you. Never sign standing up. My husband bought a horse that way.",
+       "mood": "stern"
       },
       {
        "if": {
@@ -3197,11 +3401,13 @@
         "id": "hid"
        },
        "who": "ronja_saari",
-       "text": "When I find out who signed that thing, I'll have them wash my step every morning till they're sixty."
+       "text": "When I find out who signed that thing, I'll have them wash my step every morning till they're sixty.",
+       "mood": "angry"
       },
       {
        "who": "ronja_saari",
-       "text": "Ten past nine there's a knock. Every day, there's a knock. You ask them in Onni who's going to do that."
+       "text": "Ten past nine there's a knock. Every day, there's a knock. You ask them in Onni who's going to do that.",
+       "mood": "sad"
       }
      ],
      "next": -1,
@@ -3226,7 +3432,8 @@
       },
       {
        "who": "ronja_saari",
-       "text": "And take this cat. It isn't mine. It lies on my newspapers. Take it."
+       "text": "And take this cat. It isn't mine. It lies on my newspapers. Take it.",
+       "mood": "stern"
       }
      ],
      "next": -1,
@@ -3245,7 +3452,8 @@
      "steps": [
       {
        "who": "ronja_saari",
-       "text": "I put coffee out for that man! On the gatepost! Twenty years! He hands it back! \"You've left this out, Mrs Saari.\""
+       "text": "I put coffee out for that man! On the gatepost! Twenty years! He hands it back! \"You've left this out, Mrs Saari.\"",
+       "mood": "angry"
       }
      ],
      "next": 1
@@ -3254,7 +3462,8 @@
      "steps": [
       {
        "who": "ronja_saari",
-       "text": "Don't promise. I had a husband who promised. Do it, and then come and say."
+       "text": "Don't promise. I had a husband who promised. Do it, and then come and say.",
+       "mood": "sad"
       },
       {
        "do": {
@@ -3289,7 +3498,8 @@
      "steps": [
       {
        "who": "ronja_saari",
-       "text": "What I need is my newspapers. Leave it, then. It's had its breakfast."
+       "text": "What I need is my newspapers. Leave it, then. It's had its breakfast.",
+       "mood": "stern"
       }
      ],
      "next": 4
@@ -3300,7 +3510,7 @@
    "id": "saari_empty",
    "npc": "",
    "at": "spot",
-   "src": "ronja/1-home.txt:481",
+   "src": "ronja/1-home.txt:502",
    "spot": [
     -63.8,
     0,
@@ -3387,7 +3597,7 @@
    "id": "timo_early",
    "npc": "ronja_timo",
    "at": "talk",
-   "src": "ronja/1-home.txt:493",
+   "src": "ronja/1-home.txt:514",
    "days": [
     "home"
    ],
@@ -3403,7 +3613,8 @@
      "steps": [
       {
        "who": "ronja_timo",
-       "text": "Did you know a seal can hold its breath for half an hour? I can do forty-one seconds and then I see spots and then Mum says stop it."
+       "text": "Did you know a seal can hold its breath for half an hour? I can do forty-one seconds and then I see spots and then Mum says stop it.",
+       "mood": "happy"
       }
      ],
      "next": -1,
@@ -3426,7 +3637,8 @@
      "steps": [
       {
        "who": "ronja_timo",
-       "text": "Your grandpa gives me the magazines nobody picks up. There's one about drains. It's really good."
+       "text": "Your grandpa gives me the magazines nobody picks up. There's one about drains. It's really good.",
+       "mood": "happy"
       }
      ],
      "next": 1
@@ -3435,7 +3647,8 @@
      "steps": [
       {
        "who": "ronja_timo",
-       "text": "There isn't a bus. It was the van people's bus and they stopped it in autumn and now Mum does maths with me and she gets it wrong."
+       "text": "There isn't a bus. It was the van people's bus and they stopped it in autumn and now Mum does maths with me and she gets it wrong.",
+       "mood": "sad"
       },
       {
        "do": {
@@ -3452,7 +3665,7 @@
    "id": "timo_last",
    "npc": "ronja_timo",
    "at": "talk",
-   "src": "ronja/1-home.txt:503",
+   "src": "ronja/1-home.txt:524",
    "days": [
     "home"
    ],
@@ -3469,7 +3682,8 @@
         "id": "saved"
        },
        "who": "ronja_timo",
-       "text": "Is Mrs Saari going to die?"
+       "text": "Is Mrs Saari going to die?",
+       "mood": "worried"
       },
       {
        "if": {
@@ -3477,7 +3691,8 @@
         "id": "saved"
        },
        "who": "you",
-       "text": "No. She's all right."
+       "text": "No. She's all right.",
+       "mood": "warm"
       },
       {
        "if": {
@@ -3485,7 +3700,8 @@
         "id": "hospital"
        },
        "who": "ronja_timo",
-       "text": "Is Mrs Saari coming back?"
+       "text": "Is Mrs Saari coming back?",
+       "mood": "worried"
       },
       {
        "if": {
@@ -3493,11 +3709,13 @@
         "id": "hospital"
        },
        "who": "you",
-       "text": "Yes. In a week. She's shouting at the doctors."
+       "text": "Yes. In a week. She's shouting at the doctors.",
+       "mood": "warm"
       },
       {
        "who": "ronja_timo",
-       "text": "I ran the whole way to get you and I only fell over once and look."
+       "text": "I ran the whole way to get you and I only fell over once and look.",
+       "mood": "brave"
       },
       {
        "who": "",
@@ -3520,7 +3738,8 @@
      "steps": [
       {
        "who": "ronja_timo",
-       "text": "When the road's shut do I still get letters? I haven't had one yet. But I could get one."
+       "text": "When the road's shut do I still get letters? I haven't had one yet. But I could get one.",
+       "mood": "worried"
       }
      ],
      "next": -1,
@@ -3539,7 +3758,8 @@
      "steps": [
       {
        "who": "ronja_timo",
-       "text": "You can see INSIDE."
+       "text": "You can see INSIDE.",
+       "mood": "happy"
       },
       {
        "do": {
@@ -3553,6 +3773,13 @@
     },
     {
      "steps": [
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_timo",
+        "mood": "shy"
+       }
+      },
       {
        "who": "",
        "text": "He goes red, and looks at his knee instead."
@@ -3571,7 +3798,8 @@
      "steps": [
       {
        "who": "ronja_timo",
-       "text": "You can have the Inspector if you want. She's a seal and she checks all the boats and she'd go with you if I ask her."
+       "text": "You can have the Inspector if you want. She's a seal and she checks all the boats and she'd go with you if I ask her.",
+       "mood": "thinking"
       }
      ],
      "next": -1,
@@ -3590,7 +3818,8 @@
      "steps": [
       {
        "who": "ronja_timo",
-       "text": "With a stamp? With MY name on it?"
+       "text": "With a stamp? With MY name on it?",
+       "mood": "happy"
       },
       {
        "do": {
@@ -3605,7 +3834,8 @@
      "steps": [
       {
        "who": "ronja_timo",
-       "text": "That's okay I'm bad at spelling."
+       "text": "That's okay I'm bad at spelling.",
+       "mood": "happy"
       }
      ],
      "next": 4
@@ -3633,7 +3863,8 @@
      "steps": [
       {
        "who": "ronja_timo",
-       "text": "Yeah. And it's Monday and Monday's the big ones."
+       "text": "Yeah. And it's Monday and Monday's the big ones.",
+       "mood": "sad"
       }
      ],
      "next": 7
@@ -3644,7 +3875,7 @@
    "id": "halme_early",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/1-home.txt:531",
+   "src": "ronja/1-home.txt:553",
    "days": [
     "home"
    ],
@@ -3670,7 +3901,8 @@
      "steps": [
       {
        "who": "ronja_halme",
-       "text": "I can give you a lift. I go right past Onni. He's taking the boat, so it'd be just us. You should probably say goodbye first, though."
+       "text": "I can give you a lift. I go right past Onni. He's taking the boat, so it'd be just us. You should probably say goodbye first, though.",
+       "mood": "worried"
       }
      ],
      "next": -1
@@ -3681,7 +3913,7 @@
    "id": "halme_lift",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/1-home.txt:537",
+   "src": "ronja/1-home.txt:559",
    "days": [
     "home"
    ],
@@ -3694,7 +3926,8 @@
      "steps": [
       {
        "who": "ronja_halme",
-       "text": "So it's about two hours. I've cleaned the seat. I've moved the stuff that was on it."
+       "text": "So it's about two hours. I've cleaned the seat. I've moved the stuff that was on it.",
+       "mood": "shy"
       },
       {
        "if": {
@@ -3705,7 +3938,8 @@
         }
        },
        "who": "ronja_halme",
-       "text": "That's Pomo, in your seat. They gave him to me for security. He's scared of, well. Letterboxes. And gulls. And me, a bit."
+       "text": "That's Pomo, in your seat. They gave him to me for security. He's scared of, well. Letterboxes. And gulls. And me, a bit.",
+       "mood": "worried"
       }
      ],
      "next": -1,
@@ -3747,7 +3981,8 @@
       },
       {
        "who": "ronja_halme",
-       "text": "Could he? I'll put him down as, I don't know. Lost in transit."
+       "text": "Could he? I'll put him down as, I don't know. Lost in transit.",
+       "mood": "thinking"
       },
       {
        "do": {
@@ -3781,7 +4016,8 @@
      "steps": [
       {
        "who": "ronja_halme",
-       "text": "Take ten. Honestly. I've got crisps."
+       "text": "Take ten. Honestly. I've got crisps.",
+       "mood": "warm"
       },
       {
        "do": {
@@ -3795,7 +4031,8 @@
      "steps": [
       {
        "who": "ronja_halme",
-       "text": "Okay. Ready?"
+       "text": "Okay. Ready?",
+       "mood": "brave"
       }
      ],
      "next": -1,
@@ -3834,7 +4071,8 @@
      "steps": [
       {
        "who": "ronja_halme",
-       "text": "Take ten. Honestly. I've got crisps."
+       "text": "Take ten. Honestly. I've got crisps.",
+       "mood": "warm"
       },
       {
        "do": {
@@ -3850,7 +4088,7 @@
    "id": "home_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/1-home.txt:563",
+   "src": "ronja/1-home.txt:585",
    "days": [
     "home"
    ],
@@ -3946,6 +4184,25 @@
        "cue": {
         "c": "close",
         "who": "ronja_aatos"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_aatos",
+        "mood": "sad"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "leaving",
+        "is": "promise"
+       },
+       "cue": {
+        "c": "feel",
+        "who": "ronja_aatos",
+        "mood": "warm"
        }
       },
       {
@@ -4056,6 +4313,13 @@
          -240
         ],
         "over": 9
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_aatos",
+        "mood": "sad"
        }
       },
       {
@@ -4229,15 +4493,18 @@
       },
       {
        "who": "you",
-       "text": "Are you the postmaster?"
+       "text": "Are you the postmaster?",
+       "mood": "brave"
       },
       {
        "who": "halla_post",
-       "text": "I am. We open at eight. It is four minutes to."
+       "text": "I am. We open at eight. It is four minutes to.",
+       "mood": "stern"
       },
       {
        "who": "you",
-       "text": "I'm Ronja Koivu, Koivu Bay. The company's shutting my grandfather's road on Friday. Nineteen houses. I want you to take it over."
+       "text": "I'm Ronja Koivu, Koivu Bay. The company's shutting my grandfather's road on Friday. Nineteen houses. I want you to take it over.",
+       "mood": "brave"
       },
       {
        "if": {
@@ -4313,7 +4580,8 @@
         ]
        },
        "who": "ronja_lindqvist",
-       "text": "Good morning, Ronja. Good morning, Halla. Shall I tell her who closed the road?"
+       "text": "Good morning, Ronja. Good morning, Halla. Shall I tell her who closed the road?",
+       "mood": "warm"
       },
       {
        "if": {
@@ -4331,7 +4599,8 @@
         "id": "owned"
        },
        "who": "halla_post",
-       "text": "There is no need. Mr Koivu telephoned at seven. \"She'll tell you herself,\" he said. \"It was for my boots.\""
+       "text": "There is no need. Mr Koivu telephoned at seven. \"She'll tell you herself,\" he said. \"It was for my boots.\"",
+       "mood": "stern"
       },
       {
        "if": {
@@ -4349,7 +4618,8 @@
         "id": "owned"
        },
        "who": "you",
-       "text": "It was me. I signed it."
+       "text": "It was me. I signed it.",
+       "mood": "shy"
       },
       {
        "if": {
@@ -4393,7 +4663,8 @@
         "id": "hid"
        },
        "who": "halla_post",
-       "text": "This is your own signature, Miss Koivu."
+       "text": "This is your own signature, Miss Koivu.",
+       "mood": "stern"
       },
       {
        "if": {
@@ -4411,7 +4682,8 @@
         "id": "hid"
        },
        "who": "ronja_lindqvist",
-       "text": "Your grandfather's copy went by the early van. I thought he ought to have one."
+       "text": "Your grandfather's copy went by the early van. I thought he ought to have one.",
+       "mood": "warm"
       },
       {
        "if": {
@@ -4451,7 +4723,8 @@
       },
       {
        "who": "you",
-       "text": "Will you take the road? Yes or no?"
+       "text": "Will you take the road? Yes or no?",
+       "mood": "worried"
       },
       {
        "cue": {
@@ -4461,7 +4734,8 @@
       },
       {
        "who": "halla_post",
-       "text": "No."
+       "text": "No.",
+       "mood": "stern"
       },
       {
        "cue": {
@@ -4471,7 +4745,8 @@
       },
       {
        "who": "you",
-       "text": "You didn't even THINK about it!"
+       "text": "You didn't even THINK about it!",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -4481,7 +4756,8 @@
       },
       {
        "who": "halla_post",
-       "text": "I do not need to. Your road is beyond Fog Point. Our post does not go to Fog Point. It does not leave this town."
+       "text": "I do not need to. Your road is beyond Fog Point. Our post does not go to Fog Point. It does not leave this town.",
+       "mood": "stern"
       },
       {
        "cue": {
@@ -4491,7 +4767,8 @@
       },
       {
        "who": "you",
-       "text": "Why not?"
+       "text": "Why not?",
+       "mood": "doubt"
       },
       {
        "cue": {
@@ -4502,7 +4779,8 @@
       {
        "who": "halla_post",
        "text": "There was a boat, a bus and a bridge. They broke. It was a hard winter, forty years ago.",
-       "hides": true
+       "hides": true,
+       "mood": "tired"
       },
       {
        "do": {
@@ -4552,7 +4830,8 @@
         "id": "owned"
        },
        "who": "halla_post",
-       "text": "I am one courier short, and you do not hide what you break. Carry three parcels before sunset, all of them whole, and you may have five minutes."
+       "text": "I am one courier short, and you do not hide what you break. Carry three parcels before sunset, all of them whole, and you may have five minutes.",
+       "mood": "thinking"
       },
       {
        "if": {
@@ -4560,7 +4839,8 @@
         "id": "hid"
        },
        "who": "halla_post",
-       "text": "I am one courier short. I ask a new one for four parcels. I ask you for five, before sunset, all of them whole. Then you may have five minutes."
+       "text": "I am one courier short. I ask a new one for four parcels. I ask you for five, before sunset, all of them whole. Then you may have five minutes.",
+       "mood": "stern"
       },
       {
        "if": {
@@ -4583,7 +4863,8 @@
         ]
        },
        "who": "halla_post",
-       "text": "I am one courier short. Carry four parcels before sunset, all of them whole, and you may have five minutes of my time."
+       "text": "I am one courier short. Carry four parcels before sunset, all of them whole, and you may have five minutes of my time.",
+       "mood": "stern"
       },
       {
        "cue": {
@@ -4599,7 +4880,8 @@
       },
       {
        "who": "you",
-       "text": "And if I do ten?"
+       "text": "And if I do ten?",
+       "mood": "brave"
       },
       {
        "cue": {
@@ -4609,7 +4891,8 @@
       },
       {
        "who": "halla_post",
-       "text": "Then you will have carried ten parcels."
+       "text": "Then you will have carried ten parcels.",
+       "mood": "thinking"
       },
       {
        "cue": {
@@ -4632,12 +4915,20 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "shy"
+       }
+      },
+      {
        "who": "",
        "text": "She straightened the letterbox by the door. It had been straight."
       },
       {
        "who": "halla_post",
-       "text": "The letterbox is for customers, Miss Koivu. Are you posting something?"
+       "text": "The letterbox is for customers, Miss Koivu. Are you posting something?",
+       "mood": "stern"
       }
      ],
      "next": 1
@@ -4646,15 +4937,18 @@
      "steps": [
       {
        "who": "halla_post",
-       "text": "No. He wrote to this office once. That was before my time."
+       "text": "No. He wrote to this office once. That was before my time.",
+       "mood": "calm"
       },
       {
        "who": "you",
-       "text": "And you said no then, too."
+       "text": "And you said no then, too.",
+       "mood": "angry"
       },
       {
        "who": "halla_post",
-       "text": "The office did. Yes."
+       "text": "The office did. Yes.",
+       "mood": "sad"
       },
       {
        "do": {
@@ -4669,12 +4963,20 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "stern"
+       }
+      },
+      {
        "who": "",
        "text": "She looked at me over her glasses for about as long as it takes to sell a stamp."
       },
       {
        "who": "halla_post",
-       "text": "I am tired, Miss Koivu. I was up at four."
+       "text": "I am tired, Miss Koivu. I was up at four.",
+       "mood": "tired"
       },
       {
        "do": {
@@ -4699,7 +5001,7 @@
    "id": "rasmus_rack",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:96",
+   "src": "ronja/2-harbour.txt:98",
    "days": [
     "harbour"
    ],
@@ -4708,7 +5010,8 @@
      "steps": [
       {
        "who": "rasmus_clerk",
-       "text": "Okay, you're the new one, good. Are you good with secrets? I'm not. I'm really not. That's sort of the problem."
+       "text": "Okay, you're the new one, good. Are you good with secrets? I'm not. I'm really not. That's sort of the problem.",
+       "mood": "worried"
       },
       {
        "cue": {
@@ -4745,7 +5048,8 @@
       },
       {
        "who": "rasmus_clerk",
-       "text": "So I moved the big rack, because of the mouse, and this was behind it. Standing up! Like somebody stood it there. On purpose!"
+       "text": "So I moved the big rack, because of the mouse, and this was behind it. Standing up! Like somebody stood it there. On purpose!",
+       "mood": "worried"
       },
       {
        "cue": {
@@ -4757,6 +5061,13 @@
        "cue": {
         "c": "close",
         "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "thinking"
        }
       },
       {
@@ -4775,7 +5086,8 @@
       },
       {
        "who": "rasmus_clerk",
-       "text": "Received! It got HERE! It got all the way here, and then it was behind a RACK!"
+       "text": "Received! It got HERE! It got all the way here, and then it was behind a RACK!",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -4785,7 +5097,8 @@
       },
       {
        "who": "you",
-       "text": "The ninth of December? That's the day they wrote to my grandfather! It's the SAME DAY!"
+       "text": "The ninth of December? That's the day they wrote to my grandfather! It's the SAME DAY!",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -4815,7 +5128,8 @@
      "steps": [
       {
        "who": "rasmus_clerk",
-       "text": "Take it. Go on, take it, before I start thinking about it."
+       "text": "Take it. Go on, take it, before I start thinking about it.",
+       "mood": "worried"
       },
       {
        "cue": {
@@ -4902,7 +5216,8 @@
       },
       {
        "who": "rasmus_clerk",
-       "text": "NO! Not the LETTER! It takes sandwiches, it took a whole pie once, it's never taken POST!"
+       "text": "NO! Not the LETTER! It takes sandwiches, it took a whole pie once, it's never taken POST!",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -4971,7 +5286,8 @@
      "steps": [
       {
        "who": "rasmus_clerk",
-       "text": "She went white. And she said put it back. She never says put it back! She says deliver it! She says it in her sleep, I've got the next room!"
+       "text": "She went white. And she said put it back. She never says put it back! She says deliver it! She says it in her sleep, I've got the next room!",
+       "mood": "worried"
       }
      ],
      "next": 1
@@ -4980,11 +5296,13 @@
      "steps": [
       {
        "who": "rasmus_clerk",
-       "text": "You can't, though! There's no Granary Steps! I've got eleven maps and I looked on all of them. I looked on the back."
+       "text": "You can't, though! There's no Granary Steps! I've got eleven maps and I looked on all of them. I looked on the back.",
+       "mood": "worried"
       },
       {
        "who": "you",
-       "text": "Then I'll find it."
+       "text": "Then I'll find it.",
+       "mood": "brave"
       }
      ],
      "next": 1
@@ -4993,7 +5311,8 @@
      "steps": [
       {
        "who": "rasmus_clerk",
-       "text": "Did I? Okay. Okay, good. I've eaten a whole loaf since."
+       "text": "Did I? Okay. Okay, good. I've eaten a whole loaf since.",
+       "mood": "warm"
       },
       {
        "do": {
@@ -5011,7 +5330,7 @@
    "id": "gull_market",
    "npc": "",
    "at": "spot",
-   "src": "ronja/2-harbour.txt:143",
+   "src": "ronja/2-harbour.txt:146",
    "spot": [
     7.6,
     0,
@@ -5096,7 +5415,8 @@
       },
       {
        "who": "you",
-       "text": "Give me that!"
+       "text": "Give me that!",
+       "mood": "angry"
       },
       {
        "cue": {
@@ -5138,7 +5458,8 @@
       },
       {
        "who": "you",
-       "text": "That is FORTY YEARS OLD, you horrible chicken!"
+       "text": "That is FORTY YEARS OLD, you horrible chicken!",
+       "mood": "angry"
       },
       {
        "cue": {
@@ -5190,7 +5511,7 @@
    "id": "gull_quay",
    "npc": "",
    "at": "spot",
-   "src": "ronja/2-harbour.txt:167",
+   "src": "ronja/2-harbour.txt:170",
    "spot": [
     38.7,
     0,
@@ -5279,7 +5600,8 @@
       },
       {
        "who": "you",
-       "text": "SANDWICH!"
+       "text": "SANDWICH!",
+       "mood": "brave"
       },
       {
        "cue": {
@@ -5333,6 +5655,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "happy"
+       }
+      },
+      {
        "who": "",
        "text": "It opened its beak. I got the letter, and it got nothing, and it's never forgiven me."
       },
@@ -5370,7 +5699,7 @@
    "id": "gull_lost",
    "npc": "",
    "at": "call",
-   "src": "ronja/2-harbour.txt:193",
+   "src": "ronja/2-harbour.txt:197",
    "days": [
     "harbour"
    ],
@@ -5431,6 +5760,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
        "who": "",
        "text": "I saw it go in. It floated for a bit, and then one corner went under."
       },
@@ -5450,6 +5786,13 @@
        "cue": {
         "c": "close",
         "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "sad"
        }
       },
       {
@@ -5496,7 +5839,7 @@
    "id": "letter_mine",
    "npc": "",
    "at": "call",
-   "src": "ronja/2-harbour.txt:213",
+   "src": "ronja/2-harbour.txt:219",
    "days": [
     "harbour"
    ],
@@ -5515,6 +5858,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "thinking"
+       }
+      },
+      {
        "who": "",
        "text": "\"Received, 9 December.\" I got out Grandpa's letter and held it next to the envelope."
       },
@@ -5524,7 +5874,8 @@
       },
       {
        "who": "you",
-       "text": "The nines. Look at the NINES."
+       "text": "The nines. Look at the NINES.",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -5547,7 +5898,7 @@
    "id": "hilda_stamp",
    "npc": "hilda_sorter",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:223",
+   "src": "ronja/2-harbour.txt:230",
    "days": [
     "harbour",
     "granary"
@@ -5562,7 +5913,8 @@
      "steps": [
       {
        "who": "hilda_sorter",
-       "text": "Thirty years I sorted the post here. On the table, please. No, that end. This end is for dry."
+       "text": "Thirty years I sorted the post here. On the table, please. No, that end. This end is for dry.",
+       "mood": "stern"
       },
       {
        "who": "",
@@ -5570,15 +5922,18 @@
       },
       {
        "who": "hilda_sorter",
-       "text": "The date is written in by hand. Whose hand? Look at the nine. He leaned on every nine he ever wrote."
+       "text": "The date is written in by hand. Whose hand? Look at the nine. He leaned on every nine he ever wrote.",
+       "mood": "thinking"
       },
       {
        "who": "hilda_sorter",
-       "text": "Ragnar. He was postmaster before Halla."
+       "text": "Ragnar. He was postmaster before Halla.",
+       "mood": "stern"
       },
       {
        "who": "you",
-       "text": "R! He signed my grandfather's letter with an R!"
+       "text": "R! He signed my grandfather's letter with an R!",
+       "mood": "shocked"
       },
       {
        "do": {
@@ -5588,7 +5943,8 @@
       },
       {
        "who": "hilda_sorter",
-       "text": "Now, what's wrong with it? I emptied the last sack on the 28th of November. After that, none. So what's it doing with a December date?"
+       "text": "Now, what's wrong with it? I emptied the last sack on the 28th of November. After that, none. So what's it doing with a December date?",
+       "mood": "doubt"
       }
      ],
      "next": -1,
@@ -5615,16 +5971,19 @@
      "steps": [
       {
        "who": "hilda_sorter",
-       "text": "As for Granary Steps, I can't help you."
+       "text": "As for Granary Steps, I can't help you.",
+       "mood": "calm"
       },
       {
        "who": "you",
-       "text": "Why?"
+       "text": "Why?",
+       "mood": "doubt"
       },
       {
        "who": "hilda_sorter",
        "text": "It isn't in the frame.",
-       "hides": true
+       "hides": true,
+       "mood": "shy"
       }
      ],
      "next": -1
@@ -5633,7 +5992,15 @@
      "steps": [
       {
        "who": "hilda_sorter",
-       "text": "No. Somebody didn't."
+       "text": "No. Somebody didn't.",
+       "mood": "stern"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "hilda_sorter",
+        "mood": "sad"
+       }
       },
       {
        "who": "",
@@ -5646,11 +6013,13 @@
      "steps": [
       {
        "who": "hilda_sorter",
-       "text": "He went out that winter to mend the routes. He took his stick, his pipe, and the good scarf. That's the last I have."
+       "text": "He went out that winter to mend the routes. He took his stick, his pipe, and the good scarf. That's the last I have.",
+       "mood": "sad"
       },
       {
        "who": "hilda_sorter",
-       "text": "I write to him at Christmas. They come back. Unopened, correct postage, very neatly done. Now, who does that?"
+       "text": "I write to him at Christmas. They come back. Unopened, correct postage, very neatly done. Now, who does that?",
+       "mood": "doubt"
       },
       {
        "do": {
@@ -5666,7 +6035,8 @@
      "steps": [
       {
        "who": "hilda_sorter",
-       "text": "I noticed that the post stopped on a Friday, at closing time. What sort of storm does that?"
+       "text": "I noticed that the post stopped on a Friday, at closing time. What sort of storm does that?",
+       "mood": "doubt"
       },
       {
        "do": {
@@ -5691,7 +6061,7 @@
    "id": "bram_step",
    "npc": "old_bram",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:248",
+   "src": "ronja/2-harbour.txt:256",
    "days": [
     "harbour"
    ],
@@ -5700,24 +6070,29 @@
      "steps": [
       {
        "who": "old_bram",
-       "text": "Koivu Bay! Eleven o'clock, Tuesdays, mail boat, me at the wheel. Lovely place. Thirty houses!"
+       "text": "Koivu Bay! Eleven o'clock, Tuesdays, mail boat, me at the wheel. Lovely place. Thirty houses!",
+       "mood": "happy"
       },
       {
        "who": "you",
-       "text": "Nineteen."
+       "text": "Nineteen.",
+       "mood": "calm"
       },
       {
        "who": "old_bram",
-       "text": "It was a big nineteen."
+       "text": "It was a big nineteen.",
+       "mood": "warm"
       },
       {
        "who": "you",
-       "text": "Halla says the mail boat broke."
+       "text": "Halla says the mail boat broke.",
+       "mood": "doubt"
       },
       {
        "who": "old_bram",
        "text": "Boats do.",
-       "hides": true
+       "hides": true,
+       "mood": "shy"
       }
      ],
      "next": -1,
@@ -5748,13 +6123,21 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "old_bram",
+        "mood": "shy"
+       }
+      },
+      {
        "who": "",
        "text": "He picks up a rope and looks at it. It's a perfectly good rope."
       },
       {
        "who": "old_bram",
        "text": "Can't recall.",
-       "hides": true
+       "hides": true,
+       "mood": "shy"
       }
      ],
      "next": 1
@@ -5762,12 +6145,20 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "old_bram",
+        "mood": "worried"
+       }
+      },
+      {
        "who": "",
        "text": "He looks along the quay, one way and then the other."
       },
       {
        "who": "old_bram",
-       "text": "Nothing broke. Soundest boat on this coast. I was told to tie her up, and I tied her up. And that's all I'm saying with that window open."
+       "text": "Nothing broke. Soundest boat on this coast. I was told to tie her up, and I tied her up. And that's all I'm saying with that window open.",
+       "mood": "sad"
       },
       {
        "do": {
@@ -5789,7 +6180,8 @@
      "steps": [
       {
        "who": "old_bram",
-       "text": "They'd be on the pier already! Dogs, prams, the priest. A lad at Skerries swam out once, to get his letter sooner. Two lads, it was. One of them had a cow."
+       "text": "They'd be on the pier already! Dogs, prams, the priest. A lad at Skerries swam out once, to get his letter sooner. Two lads, it was. One of them had a cow.",
+       "mood": "happy"
       },
       {
        "do": {
@@ -5807,7 +6199,7 @@
    "id": "pip_boats",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:267",
+   "src": "ronja/2-harbour.txt:277",
    "days": [
     "harbour"
    ],
@@ -5816,15 +6208,18 @@
      "steps": [
       {
        "who": "mrs_pip",
-       "text": "Oh, you're new, dear. I'm Mrs Pip. I've just done the boats. Twelve this morning, and thirteen last night."
+       "text": "Oh, you're new, dear. I'm Mrs Pip. I've just done the boats. Twelve this morning, and thirteen last night.",
+       "mood": "warm"
       },
       {
        "who": "you",
-       "text": "So one of them sailed?"
+       "text": "So one of them sailed?",
+       "mood": "shocked"
       },
       {
        "who": "mrs_pip",
-       "text": "No, dear. One's only here at night. I don't sleep, you see, it's the hip, so I do the boats."
+       "text": "No, dear. One's only here at night. I don't sleep, you see, it's the hip, so I do the boats.",
+       "mood": "warm"
       }
      ],
      "next": -1,
@@ -5849,7 +6244,8 @@
       },
       {
        "who": "mrs_pip",
-       "text": "You haven't a stamp on you, have you? I've nobody to write to. It's only to have one in."
+       "text": "You haven't a stamp on you, have you? I've nobody to write to. It's only to have one in.",
+       "mood": "shy"
       }
      ],
      "next": -1,
@@ -5869,7 +6265,8 @@
       {
        "who": "mrs_pip",
        "text": "Oh, I wouldn't know, dear. Is that rain?",
-       "hides": true
+       "hides": true,
+       "mood": "shy"
       }
      ],
      "next": 1
@@ -5878,7 +6275,8 @@
      "steps": [
       {
        "who": "mrs_pip",
-       "text": "I did ask Eino. He said eleven."
+       "text": "I did ask Eino. He said eleven.",
+       "mood": "calm"
       }
      ],
      "next": 1
@@ -5889,6 +6287,13 @@
     },
     {
      "steps": [
+      {
+       "cue": {
+        "c": "feel",
+        "who": "mrs_pip",
+        "mood": "happy"
+       }
+      },
       {
        "who": "",
        "text": "She puts it in the button tin, with the good buttons."
@@ -5913,7 +6318,8 @@
      "steps": [
       {
        "who": "mrs_pip",
-       "text": "My sister, I should think. We fell out over a pudding dish. Fifty years in March."
+       "text": "My sister, I should think. We fell out over a pudding dish. Fifty years in March.",
+       "mood": "sad"
       },
       {
        "do": {
@@ -5930,7 +6336,7 @@
    "id": "rasmus_after",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "ronja/2-harbour.txt:286",
+   "src": "ronja/2-harbour.txt:297",
    "days": [
     "harbour"
    ],
@@ -5945,7 +6351,8 @@
      "steps": [
       {
        "who": "rasmus_clerk",
-       "text": "Is it safe? Don't tell me. Nod. No, don't nod, then I'd know!"
+       "text": "Is it safe? Don't tell me. Nod. No, don't nod, then I'd know!",
+       "mood": "worried"
       }
      ],
      "next": -1
@@ -5956,7 +6363,7 @@
    "id": "harbour_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/2-harbour.txt:292",
+   "src": "ronja/2-harbour.txt:303",
    "days": [
     "harbour"
    ],
@@ -6094,7 +6501,8 @@
         "id": "enough"
        },
        "who": "halla_post",
-       "text": "No breakages. Mrs Pip has been in to say that you are polite. You have five minutes."
+       "text": "No breakages. Mrs Pip has been in to say that you are polite. You have five minutes.",
+       "mood": "stern"
       },
       {
        "if": {
@@ -6127,7 +6535,8 @@
         }
        },
        "who": "halla_post",
-       "text": "I asked for more than that. You may have two minutes, as you are standing there already."
+       "text": "I asked for more than that. You may have two minutes, as you are standing there already.",
+       "mood": "stern"
       },
       {
        "if": {
@@ -6177,7 +6586,8 @@
       },
       {
        "who": "you",
-       "text": "Take the road. Please. I'll walk it myself. You wouldn't have to do a thing."
+       "text": "Take the road. Please. I'll walk it myself. You wouldn't have to do a thing.",
+       "mood": "sad"
       },
       {
        "cue": {
@@ -6187,11 +6597,13 @@
       },
       {
        "who": "halla_post",
-       "text": "The company has made an offer for this office as well. The town votes on it in spring."
+       "text": "The company has made an offer for this office as well. The town votes on it in spring.",
+       "mood": "tired"
       },
       {
        "who": "halla_post",
-       "text": "If I sign for a road that I cannot reach, they will read it out at the meeting. Then there will be no post office here either."
+       "text": "If I sign for a road that I cannot reach, they will read it out at the meeting. Then there will be no post office here either.",
+       "mood": "worried"
       },
       {
        "do": {
@@ -6207,7 +6619,8 @@
       },
       {
        "who": "you",
-       "text": "So it's no."
+       "text": "So it's no.",
+       "mood": "sad"
       },
       {
        "cue": {
@@ -6217,7 +6630,8 @@
       },
       {
        "who": "halla_post",
-       "text": "Open a route. The boat, the bus or the bridge, it makes no difference. On the day that one is open, I will take your nineteen houses."
+       "text": "Open a route. The boat, the bus or the bridge, it makes no difference. On the day that one is open, I will take your nineteen houses.",
+       "mood": "brave"
       },
       {
        "do": {
@@ -6234,16 +6648,32 @@
       },
       {
        "who": "you",
-       "text": "By FRIDAY?"
+       "text": "By FRIDAY?",
+       "mood": "shocked"
       },
       {
        "who": "halla_post",
-       "text": "I did not choose Friday, Miss Koivu."
+       "text": "I did not choose Friday, Miss Koivu.",
+       "mood": "sad"
       },
       {
        "cue": {
         "c": "close",
         "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "shocked"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "brave"
        }
       },
       {
@@ -6258,7 +6688,8 @@
       },
       {
        "who": "halla_post",
-       "text": "Where did you... That goes back where it was."
+       "text": "Where did you... That goes back where it was.",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -6341,11 +6772,20 @@
      "steps": [
       {
        "who": "halla_post",
-       "text": "There is nobody there."
+       "text": "There is nobody there.",
+       "mood": "stern"
       },
       {
        "who": "you",
-       "text": "So you know where it is."
+       "text": "So you know where it is.",
+       "mood": "sly"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "worried"
+       }
       },
       {
        "who": "",
@@ -6377,6 +6817,13 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "worried"
+       }
+      },
+      {
        "who": "",
        "text": "I put it back in my bag. She didn't ask, \"Back where?\""
       },
@@ -6392,12 +6839,20 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "sad"
+       }
+      },
+      {
        "who": "",
        "text": "She was so long about it that I heard the clock strike. A minute early."
       },
       {
        "who": "halla_post",
-       "text": "I was eleven years old, and two hundred kilometres away. And it's still in my desk. Good night."
+       "text": "I was eleven years old, and two hundred kilometres away. And it's still in my desk. Good night.",
+       "mood": "sad"
       },
       {
        "do": {
@@ -6570,6 +7025,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "doubt"
+       }
+      },
+      {
        "who": "",
        "text": "\"FOUND THIS IN THE ATTIC. CAME BACK IN 1974. CAN'T READ WHO SENT IT. IS THERE STILL A PIP.\""
       },
@@ -6597,11 +7059,19 @@
       },
       {
        "who": "you",
-       "text": "Four Granary Steps. AGAIN?"
+       "text": "Four Granary Steps. AGAIN?",
+       "mood": "angry"
       },
       {
        "who": "",
        "text": "Rasmus had eleven maps, and no such street. And now two different people had written to it, years apart."
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "thinking"
+       }
       },
       {
        "who": "",
@@ -6672,6 +7142,13 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "happy"
+       }
+      },
+      {
        "who": "",
        "text": "I posted it fast, before I could read it again."
       },
@@ -6687,6 +7164,13 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "warm"
+       }
+      },
+      {
        "who": "",
        "text": "I know him. He'll think about it for a week, and then he'll ask her about the weather."
       }
@@ -6696,6 +7180,13 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "warm"
+       }
+      },
+      {
        "who": "",
        "text": "One was longer than the other. I wore them both."
       }
@@ -6704,6 +7195,13 @@
     },
     {
      "steps": [
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shy"
+       }
+      },
       {
        "who": "",
        "text": "I'd eaten all of it. It was meant to last till Friday."
@@ -6717,7 +7215,7 @@
    "id": "pip_never",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/3-steps.txt:59",
+   "src": "ronja/3-steps.txt:65",
    "days": [
     "granary"
    ],
@@ -6733,7 +7231,15 @@
      "steps": [
       {
        "who": "you",
-       "text": "Mrs Pip, are you Miss H. Pip? Of 4 Granary Steps?"
+       "text": "Mrs Pip, are you Miss H. Pip? Of 4 Granary Steps?",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "mrs_pip",
+        "mood": "shocked"
+       }
       },
       {
        "who": "",
@@ -6742,7 +7248,15 @@
       {
        "who": "mrs_pip",
        "text": "Granary Steps? No, dear. Never heard of it. Is it at the harbour?",
-       "hides": true
+       "hides": true,
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "mrs_pip",
+        "mood": "worried"
+       }
       },
       {
        "who": "",
@@ -6777,7 +7291,8 @@
      "steps": [
       {
        "who": "mrs_pip",
-       "text": "So I am. I'll get a cloth."
+       "text": "So I am. I'll get a cloth.",
+       "mood": "shy"
       }
      ],
      "next": 1
@@ -6786,11 +7301,13 @@
      "steps": [
       {
        "who": "mrs_pip",
-       "text": "Yes."
+       "text": "Yes.",
+       "mood": "sad"
       },
       {
        "who": "mrs_pip",
-       "text": "I've something in the oven, dear. Come another day."
+       "text": "I've something in the oven, dear. Come another day.",
+       "mood": "shy"
       },
       {
        "do": {
@@ -6813,7 +7330,8 @@
      "steps": [
       {
        "who": "mrs_pip",
-       "text": "You haven't, dear. Mind the puddle."
+       "text": "You haven't, dear. Mind the puddle.",
+       "mood": "sad"
       },
       {
        "do": {
@@ -6831,7 +7349,7 @@
    "id": "rasmus_maps",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "ronja/3-steps.txt:77",
+   "src": "ronja/3-steps.txt:85",
    "days": [
     "granary"
    ],
@@ -6840,11 +7358,13 @@
      "steps": [
       {
        "who": "rasmus_clerk",
-       "text": "Okay, so I was up till eleven. Twelve. Look! This map's from before that winter. By the canal, see? Granary Steps!"
+       "text": "Okay, so I was up till eleven. Twelve. Look! This map's from before that winter. By the canal, see? Granary Steps!",
+       "mood": "happy"
       },
       {
        "who": "rasmus_clerk",
-       "text": "And this one's the year after. Same streets, same streets, same streets, HOLE! Somebody cut it out! With a knife! They did all of them, they did the one in the TOILET!"
+       "text": "And this one's the year after. Same streets, same streets, same streets, HOLE! Somebody cut it out! With a knife! They did all of them, they did the one in the TOILET!",
+       "mood": "shocked"
       }
      ],
      "next": -1,
@@ -6881,7 +7401,8 @@
      "steps": [
       {
        "who": "rasmus_clerk",
-       "text": "No! The stones can't! The stones will still be there. By the canal, right where the big bridge starts."
+       "text": "No! The stones can't! The stones will still be there. By the canal, right where the big bridge starts.",
+       "mood": "happy"
       }
      ],
      "next": 1
@@ -6890,7 +7411,8 @@
      "steps": [
       {
        "who": "rasmus_clerk",
-       "text": "She saw them on my table. She picked up the butter knife, and washed it, and dried it, and went to bed. It was seven o'clock."
+       "text": "She saw them on my table. She picked up the butter knife, and washed it, and dried it, and went to bed. It was seven o'clock.",
+       "mood": "worried"
       }
      ],
      "next": 1
@@ -6901,7 +7423,7 @@
    "id": "vesa_rhyme",
    "npc": "vesa_teacher",
    "at": "talk",
-   "src": "ronja/3-steps.txt:88",
+   "src": "ronja/3-steps.txt:96",
    "days": [
     "granary"
    ],
@@ -6910,7 +7432,8 @@
      "steps": [
       {
        "who": "vesa_teacher",
-       "text": "An old street? No idea. I've only been here nine... Elli, shoes... nine years. Ask that lot, they know everything."
+       "text": "An old street? No idea. I've only been here nine... Elli, shoes... nine years. Ask that lot, they know everything.",
+       "mood": "tired"
       },
       {
        "who": "",
@@ -6926,11 +7449,13 @@
       },
       {
        "who": "you",
-       "text": "Where the bridge meets the wall!"
+       "text": "Where the bridge meets the wall!",
+       "mood": "shocked"
       },
       {
        "who": "vesa_teacher",
-       "text": "Every break. Every single, down from there, please, Otto, every single break, and I've never listened to the words."
+       "text": "Every break. Every single, down from there, please, Otto, every single break, and I've never listened to the words.",
+       "mood": "tired"
       }
      ],
      "next": -1,
@@ -6966,7 +7491,8 @@
      "steps": [
       {
        "who": "vesa_teacher",
-       "text": "Their mothers, I think. So the mothers would've been small that winter, and they'd have... Otto. What did I say?"
+       "text": "Their mothers, I think. So the mothers would've been small that winter, and they'd have... Otto. What did I say?",
+       "mood": "stern"
       }
      ],
      "next": 1
@@ -6975,7 +7501,8 @@
      "steps": [
       {
        "who": "vesa_teacher",
-       "text": "Oh. Thank you. That's very... OTTO."
+       "text": "Oh. Thank you. That's very... OTTO.",
+       "mood": "shy"
       },
       {
        "do": {
@@ -6993,7 +7520,7 @@
    "id": "hilda_row",
    "npc": "hilda_sorter",
    "at": "talk",
-   "src": "ronja/3-steps.txt:104",
+   "src": "ronja/3-steps.txt:112",
    "days": [
     "granary"
    ],
@@ -7019,11 +7546,13 @@
      "steps": [
       {
        "who": "hilda_sorter",
-       "text": "My old sorting frame. One slot, one street. Read me row three, from the left."
+       "text": "My old sorting frame. One slot, one street. Read me row three, from the left.",
+       "mood": "stern"
       },
       {
        "who": "you",
-       "text": "Fish Lane, Mill Street, then one without a name, then Bell Yard..."
+       "text": "Fish Lane, Mill Street, then one without a name, then Bell Yard...",
+       "mood": "thinking"
       },
       {
        "if": {
@@ -7050,7 +7579,8 @@
      "steps": [
       {
        "who": "hilda_sorter",
-       "text": "By the canal, on this side, where the big bridge starts. I go round by Mill Street myself."
+       "text": "By the canal, on this side, where the big bridge starts. I go round by Mill Street myself.",
+       "mood": "stern"
       },
       {
        "do": {
@@ -7065,16 +7595,19 @@
      "steps": [
       {
        "who": "hilda_sorter",
-       "text": "Granary Steps. They handed me a knife, and I took the label off."
+       "text": "Granary Steps. They handed me a knife, and I took the label off.",
+       "mood": "sad"
       },
       {
        "who": "you",
-       "text": "Who handed you a knife?"
+       "text": "Who handed you a knife?",
+       "mood": "doubt"
       },
       {
        "who": "hilda_sorter",
        "text": "The council. Don't ask me who.",
-       "hides": true
+       "hides": true,
+       "mood": "shy"
       }
      ],
      "next": 1
@@ -7083,15 +7616,18 @@
      "steps": [
       {
        "who": "hilda_sorter",
-       "text": "I did. What gave it away?"
+       "text": "I did. What gave it away?",
+       "mood": "doubt"
       },
       {
        "who": "you",
-       "text": "It's so neat."
+       "text": "It's so neat.",
+       "mood": "warm"
       },
       {
        "who": "hilda_sorter",
-       "text": "Yes. I was always neat."
+       "text": "Yes. I was always neat.",
+       "mood": "sad"
       },
       {
        "do": {
@@ -7109,7 +7645,7 @@
    "id": "the_steps",
    "npc": "",
    "at": "spot",
-   "src": "ronja/3-steps.txt:123",
+   "src": "ronja/3-steps.txt:131",
    "spot": [
     -1.6,
     0,
@@ -7194,7 +7730,8 @@
       },
       {
        "who": "juho_net",
-       "text": "Careful, that's my chalk. Are you here about the rye? There's rye growing out of this wall. It's done it three summers running."
+       "text": "Careful, that's my chalk. Are you here about the rye? There's rye growing out of this wall. It's done it three summers running.",
+       "mood": "worried"
       },
       {
        "who": "",
@@ -7202,7 +7739,8 @@
       },
       {
        "who": "juho_net",
-       "text": "There's a room behind it. My theory is it's big, because of the echo. I'm going in to measure. Can you hold the lamp?"
+       "text": "There's a room behind it. My theory is it's big, because of the echo. I'm going in to measure. Can you hold the lamp?",
+       "mood": "happy"
       }
      ],
      "next": -1,
@@ -7272,12 +7810,20 @@
       },
       {
        "who": "juho_net",
-       "text": "Ronja, it's HUGE! It's eleven metres at least! And there's writing, it's numbers, it's all the way down the..."
+       "text": "Ronja, it's HUGE! It's eleven metres at least! And there's writing, it's numbers, it's all the way down the...",
+       "mood": "happy"
       },
       {
        "cue": {
         "c": "sound",
         "id": "bell"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
        }
       },
       {
@@ -7332,12 +7878,20 @@
       },
       {
        "who": "juho_net",
-       "text": "Ronja? It's shut. I can't, it won't push. There's water coming in. There's quite a lot. RONJA!"
+       "text": "Ronja? It's shut. I can't, it won't push. There's water coming in. There's quite a lot. RONJA!",
+       "mood": "crying"
       },
       {
        "cue": {
         "c": "close",
         "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "wince"
        }
       },
       {
@@ -7410,7 +7964,8 @@
      "steps": [
       {
        "who": "juho_net",
-       "text": "If we get somebody, it'll be Dad. Two minutes."
+       "text": "If we get somebody, it'll be Dad. Two minutes.",
+       "mood": "worried"
       },
       {
        "do": {
@@ -7425,15 +7980,18 @@
      "steps": [
       {
        "who": "juho_net",
-       "text": "Thanks. You're the first grown-up who's said yes."
+       "text": "Thanks. You're the first grown-up who's said yes.",
+       "mood": "happy"
       },
       {
        "who": "you",
-       "text": "I'm TWENTY!"
+       "text": "I'm TWENTY!",
+       "mood": "angry"
       },
       {
        "who": "juho_net",
-       "text": "That's a grown-up."
+       "text": "That's a grown-up.",
+       "mood": "calm"
       },
       {
        "do": {
@@ -7449,7 +8007,8 @@
      "steps": [
       {
        "who": "juho_net",
-       "text": "Hang on. That's the lock. They open it at noon, and the canal comes up by... that much. Good point. I'll wedge the door."
+       "text": "Hang on. That's the lock. They open it at noon, and the canal comes up by... that much. Good point. I'll wedge the door.",
+       "mood": "thinking"
       },
       {
        "do": {
@@ -7473,7 +8032,7 @@
    "id": "pip_key",
    "npc": "",
    "at": "spot",
-   "src": "ronja/3-steps.txt:173",
+   "src": "ronja/3-steps.txt:183",
    "spot": [
     0,
     0,
@@ -7536,7 +8095,8 @@
       },
       {
        "who": "mrs_pip",
-       "text": "Twice round. It sticks. It's always stuck."
+       "text": "Twice round. It sticks. It's always stuck.",
+       "mood": "brave"
       },
       {
        "cue": {
@@ -7546,7 +8106,8 @@
       },
       {
        "who": "you",
-       "text": "You said you'd never HEARD of it!"
+       "text": "You said you'd never HEARD of it!",
+       "mood": "angry"
       },
       {
        "cue": {
@@ -7556,7 +8117,8 @@
       },
       {
        "who": "mrs_pip",
-       "text": "I lied. Run!"
+       "text": "I lied. Run!",
+       "mood": "brave"
       },
       {
        "do": {
@@ -7581,7 +8143,7 @@
    "id": "steps_back",
    "npc": "",
    "at": "spot",
-   "src": "ronja/3-steps.txt:190",
+   "src": "ronja/3-steps.txt:200",
    "spot": [
     -1.6,
     0,
@@ -7708,7 +8270,8 @@
       },
       {
        "who": "juho_net",
-       "text": "I'm fine. I'm fine. I swallowed some canal. Is my notebook dry?"
+       "text": "I'm fine. I'm fine. I swallowed some canal. Is my notebook dry?",
+       "mood": "wince"
       },
       {
        "cue": {
@@ -7718,7 +8281,8 @@
       },
       {
        "who": "juho_net",
-       "text": "They're sacks. The marks. Somebody's counted sacks, all down the wall, and at the bottom it says, \"December, all full: 412.\""
+       "text": "They're sacks. The marks. Somebody's counted sacks, all down the wall, and at the bottom it says, \"December, all full: 412.\"",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -7728,7 +8292,8 @@
       },
       {
        "who": "you",
-       "text": "December? THAT December?"
+       "text": "December? THAT December?",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -7738,7 +8303,8 @@
       },
       {
        "who": "juho_net",
-       "text": "But Dad was hungry that winter. Everybody was, he says. So that's... hang on. That doesn't work."
+       "text": "But Dad was hungry that winter. Everybody was, he says. So that's... hang on. That doesn't work.",
+       "mood": "doubt"
       },
       {
        "do": {
@@ -7781,7 +8347,7 @@
    "id": "steps_late",
    "npc": "",
    "at": "call",
-   "src": "ronja/3-steps.txt:221",
+   "src": "ronja/3-steps.txt:231",
    "days": [
     "granary"
    ],
@@ -7893,7 +8459,8 @@
       },
       {
        "who": "eino_fisher",
-       "text": "Breathe. Breathe. There."
+       "text": "Breathe. Breathe. There.",
+       "mood": "worried"
       },
       {
        "cue": {
@@ -7911,12 +8478,20 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "eino_fisher",
+        "mood": "sad"
+       }
+      },
+      {
        "who": "",
        "text": "He breathed. He was cold right through, and he couldn't stop shaking."
       },
       {
        "who": "juho_net",
-       "text": "There's... numbers. On the wall. Write it down..."
+       "text": "There's... numbers. On the wall. Write it down...",
+       "mood": "tired"
       },
       {
        "cue": {
@@ -7926,7 +8501,8 @@
       },
       {
        "who": "eino_fisher",
-       "text": "Home. Bed. And that hole gets nailed shut. You keep off him."
+       "text": "Home. Bed. And that hole gets nailed shut. You keep off him.",
+       "mood": "angry"
       },
       {
        "cue": {
@@ -7989,7 +8565,7 @@
    "id": "steps_after",
    "npc": "",
    "at": "call",
-   "src": "ronja/3-steps.txt:253",
+   "src": "ronja/3-steps.txt:264",
    "days": [
     "granary"
    ],
@@ -8083,11 +8659,13 @@
       },
       {
        "who": "halla_post",
-       "text": "Is he alive?"
+       "text": "Is he alive?",
+       "mood": "worried"
       },
       {
        "who": "you",
-       "text": "Yes."
+       "text": "Yes.",
+       "mood": "tired"
       },
       {
        "cue": {
@@ -8101,7 +8679,8 @@
         "id": "juho_safe"
        },
        "who": "halla_post",
-       "text": "Good. That's... Good."
+       "text": "Good. That's... Good.",
+       "mood": "sad"
       },
       {
        "if": {
@@ -8109,7 +8688,15 @@
         "id": "juho_ill"
        },
        "who": "halla_post",
-       "text": "Eino walked straight past me. I should've had that room filled in years ago."
+       "text": "Eino walked straight past me. I should've had that room filled in years ago.",
+       "mood": "tired"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "shocked"
+       }
       },
       {
        "who": "",
@@ -8117,7 +8704,8 @@
       },
       {
        "who": "halla_post",
-       "text": "What did you see in there?"
+       "text": "What did you see in there?",
+       "mood": "stern"
       },
       {
        "cue": {
@@ -8199,15 +8787,18 @@
       },
       {
        "who": "halla_post",
-       "text": "Yes. There is a paper. I found it in my first year here, and I have shown it to nobody."
+       "text": "Yes. There is a paper. I found it in my first year here, and I have shown it to nobody.",
+       "mood": "sad"
       },
       {
        "who": "halla_post",
-       "text": "I will read it to the whole town when the routes are open. If they hear it before that, they will never agree to open them."
+       "text": "I will read it to the whole town when the routes are open. If they hear it before that, they will never agree to open them.",
+       "mood": "worried"
       },
       {
        "who": "halla_post",
-       "text": "I am asking you for time, Ronja."
+       "text": "I am asking you for time, Ronja.",
+       "mood": "sad"
       },
       {
        "do": {
@@ -8242,7 +8833,15 @@
       },
       {
        "who": "halla_post",
-       "text": "A wet cellar."
+       "text": "A wet cellar.",
+       "mood": "doubt"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "calm"
+       }
       },
       {
        "who": "",
@@ -8275,11 +8874,13 @@
       },
       {
        "who": "halla_post",
-       "text": "I've never looked. I've read about it. Five people signed a paper, and three of them still buy stamps from me."
+       "text": "I've never looked. I've read about it. Five people signed a paper, and three of them still buy stamps from me.",
+       "mood": "shy"
       },
       {
        "who": "halla_post",
-       "text": "If I read it out now, they'll never agree on anything again. Let me get the routes open first. Please."
+       "text": "If I read it out now, they'll never agree on anything again. Let me get the routes open first. Please.",
+       "mood": "worried"
       },
       {
        "do": {
@@ -8316,7 +8917,7 @@
    "id": "juho_window",
    "npc": "juho_net",
    "at": "talk",
-   "src": "ronja/3-steps.txt:298",
+   "src": "ronja/3-steps.txt:311",
    "days": [
     "granary"
    ],
@@ -8338,7 +8939,8 @@
      "steps": [
       {
        "who": "juho_net",
-       "text": "Dad's going to shout, and then he's going to hug me. It'll be about forty minutes of each."
+       "text": "Dad's going to shout, and then he's going to hug me. It'll be about forty minutes of each.",
+       "mood": "warm"
       }
      ],
      "next": -1,
@@ -8361,7 +8963,8 @@
      "steps": [
       {
        "who": "juho_net",
-       "text": "Pencil lines, on the door frame. How tall they were. Two people, H and L, with dates. L's always taller. By about four centimetres."
+       "text": "Pencil lines, on the door frame. How tall they were. Two people, H and L, with dates. L's always taller. By about four centimetres.",
+       "mood": "happy"
       },
       {
        "do": {
@@ -8376,7 +8979,8 @@
      "steps": [
       {
        "who": "juho_net",
-       "text": "No. Next time we'd need a better wedge."
+       "text": "No. Next time we'd need a better wedge.",
+       "mood": "thinking"
       },
       {
        "do": {
@@ -8394,7 +8998,7 @@
    "id": "eino_door",
    "npc": "eino_fisher",
    "at": "talk",
-   "src": "ronja/3-steps.txt:309",
+   "src": "ronja/3-steps.txt:322",
    "days": [
     "granary"
    ],
@@ -8411,7 +9015,8 @@
         "id": "juho_safe"
        },
        "who": "eino_fisher",
-       "text": "You got him out."
+       "text": "You got him out.",
+       "mood": "warm"
       },
       {
        "if": {
@@ -8438,7 +9043,8 @@
         "id": "juho_ill"
        },
        "who": "eino_fisher",
-       "text": "Asleep. Hot. Says numbers."
+       "text": "Asleep. Hot. Says numbers.",
+       "mood": "tired"
       },
       {
        "if": {
@@ -8455,7 +9061,8 @@
         ]
        },
        "who": "eino_fisher",
-       "text": "Says you told him no."
+       "text": "Says you told him no.",
+       "mood": "sad"
       }
      ],
      "next": -1,
@@ -8478,7 +9085,8 @@
      "steps": [
       {
        "who": "eino_fisher",
-       "text": "Mm. You're cold. Go in."
+       "text": "Mm. You're cold. Go in.",
+       "mood": "calm"
       }
      ],
      "next": 1
@@ -8487,11 +9095,13 @@
      "steps": [
       {
        "who": "eino_fisher",
-       "text": "Six, I was. Hungry."
+       "text": "Six, I was. Hungry.",
+       "mood": "sad"
       },
       {
        "who": "eino_fisher",
-       "text": "Father carried sacks that autumn. Sacks and sacks. I never could work that out."
+       "text": "Father carried sacks that autumn. Sacks and sacks. I never could work that out.",
+       "mood": "doubt"
       },
       {
        "do": {
@@ -8508,7 +9118,7 @@
    "id": "pip_wait",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/3-steps.txt:324",
+   "src": "ronja/3-steps.txt:337",
    "days": [
     "granary"
    ],
@@ -8547,7 +9157,8 @@
         "is": "delivered"
        },
        "who": "mrs_pip",
-       "text": "I'm only sitting, dear. I've read it four times. She's got shocking handwriting."
+       "text": "I'm only sitting, dear. I've read it four times. She's got shocking handwriting.",
+       "mood": "warm"
       },
       {
        "if": {
@@ -8556,7 +9167,8 @@
         "is": "returned"
        },
        "who": "mrs_pip",
-       "text": "Not tonight, dear. I haven't done the boats."
+       "text": "Not tonight, dear. I haven't done the boats.",
+       "mood": "sad"
       }
      ],
      "next": -1
@@ -8567,7 +9179,7 @@
    "id": "granary_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/3-steps.txt:331",
+   "src": "ronja/3-steps.txt:344",
    "days": [
     "granary"
    ],
@@ -8726,6 +9338,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "doubt"
+       }
+      },
+      {
        "who": "",
        "text": "I couldn't sleep, so I went back to the wall. Somebody had got there first."
       },
@@ -8747,7 +9366,8 @@
       },
       {
        "who": "you",
-       "text": "HEY!"
+       "text": "HEY!",
+       "mood": "angry"
       },
       {
        "cue": {
@@ -8814,6 +9434,13 @@
        "cue": {
         "c": "wait",
         "s": 1.6
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
        }
       },
       {
@@ -8953,6 +9580,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "brave"
+       }
+      },
+      {
        "who": "",
        "text": "Thursday. The light had gone up the cliffs, so I went to see the man who knows about ropes."
       },
@@ -8979,7 +9613,8 @@
       },
       {
        "who": "you",
-       "text": "Are you Henrik? I need to get up there."
+       "text": "Are you Henrik? I need to get up there.",
+       "mood": "brave"
       },
       {
        "cue": {
@@ -8989,7 +9624,8 @@
       },
       {
        "who": "henrik_ropes",
-       "text": "Good. You can take her the jam."
+       "text": "Good. You can take her the jam.",
+       "mood": "calm"
       },
       {
        "cue": {
@@ -8999,7 +9635,8 @@
       },
       {
        "who": "you",
-       "text": "...What?"
+       "text": "...What?",
+       "mood": "doubt"
       },
       {
        "cue": {
@@ -9009,11 +9646,13 @@
       },
       {
        "who": "henrik_ropes",
-       "text": "Meri. She paints. She went up yesterday, and the ladder broke after her. She's diabetic. She's got to eat."
+       "text": "Meri. She paints. She went up yesterday, and the ladder broke after her. She's diabetic. She's got to eat.",
+       "mood": "worried"
       },
       {
        "who": "henrik_ropes",
-       "text": "The rope won't hold me. It'll hold you. This is the jam. It's glass. Don't land on it."
+       "text": "The rope won't hold me. It'll hold you. This is the jam. It's glass. Don't land on it.",
+       "mood": "stern"
       },
       {
        "cue": {
@@ -9037,12 +9676,20 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
        "who": "",
        "text": "Then he threw me a hook on a line, and I caught it, so that was decided."
       },
       {
        "who": "henrik_ropes",
-       "text": "Look at the edge you want. Throw. Wait till it bites. Then let it pull. Don't help it. People help it."
+       "text": "Look at the edge you want. Throw. Wait till it bites. Then let it pull. Don't help it. People help it.",
+       "mood": "thinking"
       },
       {
        "do": {
@@ -9082,7 +9729,8 @@
      "steps": [
       {
        "who": "henrik_ropes",
-       "text": "Go on. She's short with people when she's hungry. She's short with people anyway. She once... I've coiled this wrong."
+       "text": "Go on. She's short with people when she's hungry. She's short with people anyway. She once... I've coiled this wrong.",
+       "mood": "shy"
       }
      ],
      "next": -1
@@ -9091,7 +9739,8 @@
      "steps": [
       {
        "who": "henrik_ropes",
-       "text": "Don't know. It was hanging on my ladder one morning. There's letters in the handle. N.P."
+       "text": "Don't know. It was hanging on my ladder one morning. There's letters in the handle. N.P.",
+       "mood": "calm"
       },
       {
        "do": {
@@ -9106,7 +9755,8 @@
      "steps": [
       {
        "who": "henrik_ropes",
-       "text": "Old fellow. Nights. Bad left knee, you can see it in the prints. I keep the bottom rung dry for him."
+       "text": "Old fellow. Nights. Bad left knee, you can see it in the prints. I keep the bottom rung dry for him.",
+       "mood": "warm"
       },
       {
        "do": {
@@ -9128,7 +9778,8 @@
      "steps": [
       {
        "who": "henrik_ropes",
-       "text": "On your back. Jam up."
+       "text": "On your back. Jam up.",
+       "mood": "calm"
       },
       {
        "do": {
@@ -9146,7 +9797,7 @@
    "id": "henrik_below",
    "npc": "henrik_ropes",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:60",
+   "src": "ronja/4-cliffs.txt:62",
    "days": [
     "cliffs"
    ],
@@ -9172,7 +9823,8 @@
         "is": "passed"
        },
        "who": "henrik_ropes",
-       "text": "She waved. Did you see? That'll have been at you. Ladder's mended."
+       "text": "She waved. Did you see? That'll have been at you. Ladder's mended.",
+       "mood": "shy"
       },
       {
        "if": {
@@ -9180,7 +9832,8 @@
         "is": "failed"
        },
        "who": "henrik_ropes",
-       "text": "Aarne had sugar in the lighthouse. She's all right. You let go too early. Everybody does."
+       "text": "Aarne had sugar in the lighthouse. She's all right. You let go too early. Everybody does.",
+       "mood": "calm"
       }
      ],
      "next": -1,
@@ -9203,7 +9856,8 @@
      "steps": [
       {
        "who": "henrik_ropes",
-       "text": "I made her a ladder. ...Pass me that splice."
+       "text": "I made her a ladder. ...Pass me that splice.",
+       "mood": "shy"
       },
       {
        "do": {
@@ -9219,7 +9873,8 @@
      "steps": [
       {
        "who": "henrik_ropes",
-       "text": "Next time, elbow in."
+       "text": "Next time, elbow in.",
+       "mood": "calm"
       }
      ],
      "next": 1
@@ -9230,7 +9885,7 @@
    "id": "meri_top",
    "npc": "meri_painter",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:71",
+   "src": "ronja/4-cliffs.txt:73",
    "days": [
     "cliffs"
    ],
@@ -9264,7 +9919,8 @@
         "is": "passed"
        },
        "who": "meri_painter",
-       "text": "Cloudberry. It wants to be lingonberry, in this light. Stand over there. No, there, you're in front of the sea."
+       "text": "Cloudberry. It wants to be lingonberry, in this light. Stand over there. No, there, you're in front of the sea.",
+       "mood": "thinking"
       },
       {
        "if": {
@@ -9291,15 +9947,18 @@
         "is": "failed"
        },
        "who": "meri_painter",
-       "text": "Don't wipe it! Leave it! Look at that orange on the grey. I could never mix that."
+       "text": "Don't wipe it! Leave it! Look at that orange on the grey. I could never mix that.",
+       "mood": "happy"
       },
       {
        "who": "you",
-       "text": "Did you see a man with a lantern last night?"
+       "text": "Did you see a man with a lantern last night?",
+       "mood": "calm"
       },
       {
        "who": "meri_painter",
-       "text": "Him? Every night. Straight up the cliff, with a stick. Wonderful coat. It's four different greens."
+       "text": "Him? Every night. Straight up the cliff, with a stick. Wonderful coat. It's four different greens.",
+       "mood": "happy"
       }
      ],
      "next": -1,
@@ -9318,7 +9977,8 @@
      "steps": [
       {
        "who": "meri_painter",
-       "text": "He's got a tin, by the wind vane. He opens it, he sits, he shuts it, he goes. It's just there. Go round. Not through my light."
+       "text": "He's got a tin, by the wind vane. He opens it, he sits, he shuts it, he goes. It's just there. Go round. Not through my light.",
+       "mood": "thinking"
       },
       {
        "do": {
@@ -9333,7 +9993,8 @@
      "steps": [
       {
        "who": "meri_painter",
-       "text": "I said good evening, and he went behind a rock. So I painted the rock."
+       "text": "I said good evening, and he went behind a rock. So I painted the rock.",
+       "mood": "warm"
       }
      ],
      "next": 1
@@ -9342,7 +10003,8 @@
      "steps": [
       {
        "who": "meri_painter",
-       "text": "I've tried. That's the coat, that's the lantern. I can't get the face, he keeps it down. Chin up! You're doing it now."
+       "text": "I've tried. That's the coat, that's the lantern. I can't get the face, he keeps it down. Chin up! You're doing it now.",
+       "mood": "stern"
       },
       {
        "do": {
@@ -9360,7 +10022,7 @@
    "id": "the_tin",
    "npc": "",
    "at": "spot",
-   "src": "ronja/4-cliffs.txt:89",
+   "src": "ronja/4-cliffs.txt:91",
    "spot": [
     -82,
     7.5,
@@ -9499,7 +10161,7 @@
    "id": "aarne_lamp",
    "npc": "aarne_keeper",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:109",
+   "src": "ronja/4-cliffs.txt:111",
    "days": [
     "cliffs"
    ],
@@ -9521,20 +10183,24 @@
      "steps": [
       {
        "who": "aarne_keeper",
-       "text": "Visibility twenty miles. Wind north-west, light. You'd see Fog Point from here, if it was lit. That was my cousin's."
+       "text": "Visibility twenty miles. Wind north-west, light. You'd see Fog Point from here, if it was lit. That was my cousin's.",
+       "mood": "calm"
       },
       {
        "who": "aarne_keeper",
-       "text": "We signed off to each other. Two short, one long. Twenty-two hundred, every night."
+       "text": "We signed off to each other. Two short, one long. Twenty-two hundred, every night.",
+       "mood": "warm"
       },
       {
        "who": "you",
-       "text": "What happened to it?"
+       "text": "What happened to it?",
+       "mood": "calm"
       },
       {
        "who": "aarne_keeper",
        "text": "Went out. That winter.",
-       "hides": true
+       "hides": true,
+       "mood": "sad"
       }
      ],
      "next": -1,
@@ -9572,12 +10238,20 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "aarne_keeper",
+        "mood": "sad"
+       }
+      },
+      {
        "who": "",
        "text": "He writes the time in the log, and gets it wrong, and crosses it out."
       },
       {
        "who": "aarne_keeper",
-       "text": "No."
+       "text": "No.",
+       "mood": "sad"
       }
      ],
      "next": 1
@@ -9586,7 +10260,8 @@
      "steps": [
       {
        "who": "aarne_keeper",
-       "text": "He did. He had a letter telling him to. I know who was behind that letter. I've not told him."
+       "text": "He did. He had a letter telling him to. I know who was behind that letter. I've not told him.",
+       "mood": "stern"
       },
       {
        "who": "",
@@ -9594,7 +10269,8 @@
       },
       {
        "who": "aarne_keeper",
-       "text": "You'll not tell him either. Not before I do."
+       "text": "You'll not tell him either. Not before I do.",
+       "mood": "worried"
       },
       {
        "do": {
@@ -9623,7 +10299,8 @@
      "steps": [
       {
        "who": "aarne_keeper",
-       "text": "Twenty-two hundred. Two short, one long. It's in the log."
+       "text": "Twenty-two hundred. Two short, one long. It's in the log.",
+       "mood": "warm"
       },
       {
        "do": {
@@ -9641,7 +10318,7 @@
    "id": "halme_news",
    "npc": "ronja_halme",
    "at": "talk",
-   "src": "ronja/4-cliffs.txt:131",
+   "src": "ronja/4-cliffs.txt:134",
    "days": [
     "cliffs"
    ],
@@ -9708,6 +10385,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_halme",
+        "mood": "shy"
+       }
+      },
+      {
        "who": "",
        "text": "Halme was standing next to his van with a screwdriver. That was as far as he'd got."
       },
@@ -9720,7 +10404,8 @@
       },
       {
        "who": "ronja_halme",
-       "text": "They want the letterboxes. Off your grandad's road. All nineteen, by noon tomorrow. I've got a, um. There's a work order."
+       "text": "They want the letterboxes. Off your grandad's road. All nineteen, by noon tomorrow. I've got a, um. There's a work order.",
+       "mood": "worried"
       },
       {
        "cue": {
@@ -9730,7 +10415,8 @@
       },
       {
        "who": "you",
-       "text": "The LETTERBOXES?"
+       "text": "The LETTERBOXES?",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -9740,7 +10426,8 @@
       },
       {
        "who": "ronja_halme",
-       "text": "They're \"company property\". I looked it up. I kept looking it up, in case it changed."
+       "text": "They're \"company property\". I looked it up. I kept looking it up, in case it changed.",
+       "mood": "sad"
       },
       {
        "if": {
@@ -9748,7 +10435,8 @@
         "id": "saved"
        },
        "who": "ronja_halme",
-       "text": "I rang Mrs Saari, to sort of warn her. She had some ideas about the screwdriver."
+       "text": "I rang Mrs Saari, to sort of warn her. She had some ideas about the screwdriver.",
+       "mood": "wince"
       },
       {
        "if": {
@@ -9756,7 +10444,8 @@
         "id": "hospital"
        },
        "who": "ronja_halme",
-       "text": "And Mrs Saari's coming home tomorrow. From the hospital. And I'll be there, unscrewing her, um."
+       "text": "And Mrs Saari's coming home tomorrow. From the hospital. And I'll be there, unscrewing her, um.",
+       "mood": "crying"
       },
       {
        "cue": {
@@ -9808,7 +10497,15 @@
       },
       {
        "who": "ronja_halme",
-       "text": "Oh, and your grandad gave me this. For you."
+       "text": "Oh, and your grandad gave me this. For you.",
+       "mood": "shy"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "wince"
+       }
       },
       {
        "who": "",
@@ -9833,17 +10530,32 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_halme",
+        "mood": "shocked"
+       }
+      },
+      {
        "who": "",
        "text": "He looked at the screwdriver. Then he looked at the sea."
       },
       {
        "who": "ronja_halme",
-       "text": "I am clumsy. It's in my file."
+       "text": "I am clumsy. It's in my file.",
+       "mood": "thinking"
       },
       {
        "cue": {
         "c": "sound",
         "id": "splash"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_halme",
+        "mood": "brave"
        }
       },
       {
@@ -9871,15 +10583,18 @@
       },
       {
        "who": "ronja_halme",
-       "text": "Where, though? Nineteen? I suppose if I moved the... yeah. Under the bed. They'd go under the bed."
+       "text": "Where, though? Nineteen? I suppose if I moved the... yeah. Under the bed. They'd go under the bed.",
+       "mood": "thinking"
       },
       {
        "who": "you",
-       "text": "Thank you, Halme."
+       "text": "Thank you, Halme.",
+       "mood": "warm"
       },
       {
        "who": "ronja_halme",
-       "text": "Is this stealing? It feels like stealing. Oh, help."
+       "text": "Is this stealing? It feels like stealing. Oh, help.",
+       "mood": "worried"
       },
       {
        "do": {
@@ -9902,11 +10617,20 @@
       },
       {
        "who": "ronja_halme",
-       "text": "I can't, though. I've got rent. And I live in the van, some of the time, and it's their van."
+       "text": "I can't, though. I've got rent. And I live in the van, some of the time, and it's their van.",
+       "mood": "worried"
       },
       {
        "who": "you",
-       "text": "What if it was your grandad's road?"
+       "text": "What if it was your grandad's road?",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_halme",
+        "mood": "thinking"
+       }
       },
       {
        "who": "",
@@ -9914,7 +10638,8 @@
       },
       {
        "who": "ronja_halme",
-       "text": "Van six. It's Halme. I'm not doing Road 11. ...No, I'm not ill. ...H, A, L, M, E."
+       "text": "Van six. It's Halme. I'm not doing Road 11. ...No, I'm not ill. ...H, A, L, M, E.",
+       "mood": "brave"
       },
       {
        "do": {
@@ -9945,7 +10670,7 @@
    "id": "cliffs_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/4-cliffs.txt:175",
+   "src": "ronja/4-cliffs.txt:183",
    "days": [
     "cliffs"
    ],
@@ -10040,6 +10765,13 @@
          8.2,
          -52
         ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "tired"
        }
       },
       {
@@ -10172,7 +10904,8 @@
       },
       {
        "who": "you",
-       "text": "Don't run. Please. My knees are finished."
+       "text": "Don't run. Please. My knees are finished.",
+       "mood": "tired"
       },
       {
        "cue": {
@@ -10182,7 +10915,8 @@
       },
       {
        "who": "ronja_np",
-       "text": "Mine went in 1994, miss."
+       "text": "Mine went in 1994, miss.",
+       "mood": "warm"
       },
       {
        "if": {
@@ -10190,7 +10924,8 @@
         "id": "left_tin"
        },
        "who": "ronja_np",
-       "text": "You've been at the... at the tin. And you put the stone back the right way round. That was civil of you."
+       "text": "You've been at the... at the tin. And you put the stone back the right way round. That was civil of you.",
+       "mood": "worried"
       },
       {
        "if": {
@@ -10199,7 +10934,8 @@
         "is": "returned"
        },
        "who": "ronja_np",
-       "text": "You took her letter, and then you fetched it back. I'm obliged to you, miss."
+       "text": "You took her letter, and then you fetched it back. I'm obliged to you, miss.",
+       "mood": "warm"
       },
       {
        "if": {
@@ -10208,7 +10944,8 @@
         "is": "delivered"
        },
        "who": "ronja_np",
-       "text": "The tin's empty. She has it, then. Was she... No. Don't say."
+       "text": "The tin's empty. She has it, then. Was she... No. Don't say.",
+       "mood": "sad"
       },
       {
        "if": {
@@ -10217,7 +10954,8 @@
         "is": "bag"
        },
        "who": "ronja_np",
-       "text": "You have her letter with you. Keep it dry, if you please."
+       "text": "You have her letter with you. Keep it dry, if you please.",
+       "mood": "worried"
       },
       {
        "cue": {
@@ -10227,7 +10965,8 @@
       },
       {
        "who": "you",
-       "text": "Who ARE you?"
+       "text": "Who ARE you?",
+       "mood": "doubt"
       },
       {
        "cue": {
@@ -10237,7 +10976,8 @@
       },
       {
        "who": "ronja_np",
-       "text": "The post, miss."
+       "text": "The post, miss.",
+       "mood": "calm"
       },
       {
        "cue": {
@@ -10281,7 +11021,8 @@
       },
       {
        "who": "ronja_np",
-       "text": "Does your grandfather still do his doors? Ten past nine?"
+       "text": "Does your grandfather still do his doors? Ten past nine?",
+       "mood": "warm"
       },
       {
        "cue": {
@@ -10290,12 +11031,20 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
        "who": "",
        "text": "I'd never told anybody in Onni about that."
       },
       {
        "who": "you",
-       "text": "How do you know about my GRANDFATHER?"
+       "text": "How do you know about my GRANDFATHER?",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -10305,7 +11054,15 @@
       },
       {
        "who": "ronja_np",
-       "text": "Nineteen doors, from the water up. I count them, Fridays. Does he still do his doors? Ten past nine?"
+       "text": "Nineteen doors, from the water up. I count them, Fridays. Does he still do his doors? Ten past nine?",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_np",
+        "mood": "doubt"
+       }
       },
       {
        "who": "",
@@ -10380,7 +11137,8 @@
       },
       {
        "who": "you",
-       "text": "WAIT! What do you mean, FRIDAYS?"
+       "text": "WAIT! What do you mean, FRIDAYS?",
+       "mood": "shocked"
       },
       {
        "who": "",
@@ -10405,7 +11163,8 @@
      "steps": [
       {
        "who": "ronja_np",
-       "text": "No, miss. That's quite correct."
+       "text": "No, miss. That's quite correct.",
+       "mood": "warm"
       }
      ],
      "next": 1
@@ -10414,11 +11173,13 @@
      "steps": [
       {
        "who": "ronja_np",
-       "text": "You read that? It's only so that I... It's in case I should need it."
+       "text": "You read that? It's only so that I... It's in case I should need it.",
+       "mood": "shy"
       },
       {
        "who": "you",
-       "text": "You GO there?"
+       "text": "You GO there?",
+       "mood": "shocked"
       },
       {
        "do": {
@@ -10434,7 +11195,8 @@
      "steps": [
       {
        "who": "ronja_np",
-       "text": "Was it? Yes. Yes, it was. That's a good hook. I came down on the knee."
+       "text": "Was it? Yes. Yes, it was. That's a good hook. I came down on the knee.",
+       "mood": "shy"
       }
      ],
      "next": 1
@@ -10525,6 +11287,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "sad"
+       }
+      },
+      {
        "who": "",
        "text": "Friday. The company shuts my grandfather's road at noon. I had a hook, two odd socks, and no route."
       },
@@ -10586,7 +11355,8 @@
       },
       {
        "who": "you",
-       "text": "Oh no you DON'T."
+       "text": "Oh no you DON'T.",
+       "mood": "brave"
       },
       {
        "do": {
@@ -10611,7 +11381,7 @@
    "id": "fog_1",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:42",
+   "src": "ronja/5-hill.txt:43",
    "spot": [
     57,
     0,
@@ -10754,7 +11524,7 @@
    "id": "fog_2",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:60",
+   "src": "ronja/5-hill.txt:61",
    "spot": [
     71,
     1.8,
@@ -10815,6 +11585,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "angry"
+       }
+      },
+      {
        "who": "",
        "text": "There was a goat in the way, eating a carrot. He'd brought it a CARROT. In the middle of being chased!"
       },
@@ -10842,6 +11619,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "sly"
+       }
+      },
+      {
        "who": "",
        "text": "The light was down at the old gate. And the old gate's shut. He had nowhere to go."
       },
@@ -10862,7 +11646,7 @@
    "id": "fog_lost",
    "npc": "",
    "at": "call",
-   "src": "ronja/5-hill.txt:75",
+   "src": "ronja/5-hill.txt:78",
    "days": [
     "hill"
    ],
@@ -10896,6 +11680,13 @@
        "cue": {
         "c": "close",
         "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "sad"
        }
       },
       {
@@ -10939,11 +11730,13 @@
       },
       {
        "who": "liisa_hill",
-       "text": "Whose are you, then? You'll be after the polite lantern, eh?"
+       "text": "Whose are you, then? You'll be after the polite lantern, eh?",
+       "mood": "thinking"
       },
       {
        "who": "you",
-       "text": "The WHAT?"
+       "text": "The WHAT?",
+       "mood": "shocked"
       },
       {
        "cue": {
@@ -10953,11 +11746,13 @@
       },
       {
        "who": "liisa_hill",
-       "text": "It bobs at you, going by, so I bob back. He's done my wall, you know. Twice. Have you eaten today?"
+       "text": "It bobs at you, going by, so I bob back. He's done my wall, you know. Twice. Have you eaten today?",
+       "mood": "warm"
       },
       {
        "who": "liisa_hill",
-       "text": "He'll be down at the old gate, he rests his knee there. You walk, eh? You've gone all red."
+       "text": "He'll be down at the old gate, he rests his knee there. You walk, eh? You've gone all red.",
+       "mood": "warm"
       },
       {
        "cue": {
@@ -10975,7 +11770,7 @@
    "id": "gate_met",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:95",
+   "src": "ronja/5-hill.txt:99",
    "spot": [
     94.4,
     0,
@@ -11064,6 +11859,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "wince"
+       }
+      },
+      {
        "who": "",
        "text": "He was sitting by the gate with a flask and two cups. He'd poured both."
       },
@@ -11075,7 +11877,8 @@
       },
       {
        "who": "ronja_np",
-       "text": "You're very quick, miss. Do sit. I can't do that again."
+       "text": "You're very quick, miss. Do sit. I can't do that again.",
+       "mood": "tired"
       },
       {
        "cue": {
@@ -11085,7 +11888,8 @@
       },
       {
        "who": "you",
-       "text": "You go to Koivu Bay. On Fridays. HOW? There's no route!"
+       "text": "You go to Koivu Bay. On Fridays. HOW? There's no route!",
+       "mood": "brave"
       },
       {
        "cue": {
@@ -11095,7 +11899,8 @@
       },
       {
        "who": "ronja_np",
-       "text": "There's a boat. There are some... some people with good knees, and there's me. If a road is closed, we go regardless. At night."
+       "text": "There's a boat. There are some... some people with good knees, and there's me. If a road is closed, we go regardless. At night.",
+       "mood": "calm"
       },
       {
        "cue": {
@@ -11106,11 +11911,13 @@
       },
       {
        "who": "you",
-       "text": "N.P. Night Post."
+       "text": "N.P. Night Post.",
+       "mood": "shocked"
       },
       {
        "who": "ronja_np",
-       "text": "Yes. It wanted a better name. We never got round to it."
+       "text": "Yes. It wanted a better name. We never got round to it.",
+       "mood": "shy"
       },
       {
        "do": {
@@ -11133,7 +11940,8 @@
       },
       {
        "who": "you",
-       "text": "Then there IS a route! I can tell Halla! She promised..."
+       "text": "Then there IS a route! I can tell Halla! She promised...",
+       "mood": "happy"
       },
       {
        "cue": {
@@ -11143,12 +11951,20 @@
       },
       {
        "who": "ronja_np",
-       "text": "If your postmaster is told, she must stop us. It isn't lawful, miss. And that boat takes the medicine out to the islands."
+       "text": "If your postmaster is told, she must stop us. It isn't lawful, miss. And that boat takes the medicine out to the islands.",
+       "mood": "worried"
       },
       {
        "cue": {
         "c": "close",
         "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "worried"
        }
       },
       {
@@ -11163,7 +11979,8 @@
       },
       {
        "who": "ronja_np",
-       "text": "Tonight it's Koivu Bay. Nineteen doors. Tonight I can promise you. I don't promise further than that now."
+       "text": "Tonight it's Koivu Bay. Nineteen doors. Tonight I can promise you. I don't promise further than that now.",
+       "mood": "sad"
       },
       {
        "cue": {
@@ -11203,7 +12020,8 @@
       },
       {
        "who": "ronja_np",
-       "text": "You've a brown letter there. Your postmaster will want it put away. Take it to the one with the key."
+       "text": "You've a brown letter there. Your postmaster will want it put away. Take it to the one with the key.",
+       "mood": "calm"
       },
       {
        "cue": {
@@ -11213,7 +12031,8 @@
       },
       {
        "who": "you",
-       "text": "Why don't YOU take it?"
+       "text": "Why don't YOU take it?",
+       "mood": "doubt"
       },
       {
        "cue": {
@@ -11223,7 +12042,15 @@
       },
       {
        "who": "ronja_np",
-       "text": "I've been. I get to the door."
+       "text": "I've been. I get to the door.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_np",
+        "mood": "doubt"
+       }
       },
       {
        "who": "",
@@ -11277,7 +12104,8 @@
       },
       {
        "who": "ronja_np",
-       "text": "I'm obliged to you, miss. It isn't a light one."
+       "text": "I'm obliged to you, miss. It isn't a light one.",
+       "mood": "warm"
       }
      ],
      "next": 1
@@ -11293,7 +12121,8 @@
       },
       {
        "who": "ronja_np",
-       "text": "Yes. So it does."
+       "text": "Yes. So it does.",
+       "mood": "sad"
       }
      ],
      "next": 1
@@ -11304,7 +12133,7 @@
    "id": "gate_note",
    "npc": "",
    "at": "spot",
-   "src": "ronja/5-hill.txt:147",
+   "src": "ronja/5-hill.txt:154",
    "spot": [
     94.4,
     0,
@@ -11377,6 +12206,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "sad"
+       }
+      },
+      {
        "who": "",
        "text": "Under it was a page from a notebook. \"Miss. You nearly had me. The coffee is yours.\""
       },
@@ -11398,7 +12234,8 @@
       },
       {
        "who": "you",
-       "text": "Night... Post. NIGHT POST!"
+       "text": "Night... Post. NIGHT POST!",
+       "mood": "shocked"
       },
       {
        "do": {
@@ -11499,7 +12336,7 @@
    "id": "noon",
    "npc": "",
    "at": "call",
-   "src": "ronja/5-hill.txt:175",
+   "src": "ronja/5-hill.txt:183",
    "days": [
     "hill"
    ],
@@ -11528,6 +12365,13 @@
        "cue": {
         "c": "close",
         "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "crying"
        }
       },
       {
@@ -11570,7 +12414,7 @@
    "id": "liisa_after",
    "npc": "liisa_hill",
    "at": "talk",
-   "src": "ronja/5-hill.txt:186",
+   "src": "ronja/5-hill.txt:195",
    "days": [
     "hill"
    ],
@@ -11592,7 +12436,8 @@
      "steps": [
       {
        "who": "liisa_hill",
-       "text": "Did you find him? Did you say about the wall?"
+       "text": "Did you find him? Did you say about the wall?",
+       "mood": "happy"
       }
      ],
      "next": -1,
@@ -11615,7 +12460,8 @@
      "steps": [
       {
        "who": "liisa_hill",
-       "text": "Never mind. I'll leave him a cheese. Is he a cheese man, would you say?"
+       "text": "Never mind. I'll leave him a cheese. Is he a cheese man, would you say?",
+       "mood": "warm"
       }
      ],
      "next": 1
@@ -11624,7 +12470,8 @@
      "steps": [
       {
        "who": "liisa_hill",
-       "text": "Of him? What for? It's my brother-in-law wants watching."
+       "text": "Of him? What for? It's my brother-in-law wants watching.",
+       "mood": "sly"
       },
       {
        "do": {
@@ -11642,7 +12489,7 @@
    "id": "halla_noon",
    "npc": "halla_post",
    "at": "talk",
-   "src": "ronja/5-hill.txt:196",
+   "src": "ronja/5-hill.txt:205",
    "days": [
     "hill"
    ],
@@ -11691,7 +12538,8 @@
       },
       {
        "who": "halla_post",
-       "text": "It is noon. I am sorry about your road, Ronja."
+       "text": "It is noon. I am sorry about your road, Ronja.",
+       "mood": "sad"
       },
       {
        "cue": {
@@ -11701,7 +12549,8 @@
       },
       {
        "who": "you",
-       "text": "You only had to SIGN it!"
+       "text": "You only had to SIGN it!",
+       "mood": "angry"
       },
       {
        "cue": {
@@ -11716,7 +12565,8 @@
         "is": "yes"
        },
        "who": "halla_post",
-       "text": "And on Monday nineteen houses would have waited for a post that I cannot send. This office has done that once."
+       "text": "And on Monday nineteen houses would have waited for a post that I cannot send. This office has done that once.",
+       "mood": "tired"
       },
       {
        "if": {
@@ -11725,7 +12575,8 @@
         "is": "no"
        },
        "who": "halla_post",
-       "text": "And you had only to tell me what was behind that wall. Eino talks in his sleep, I am informed."
+       "text": "And you had only to tell me what was behind that wall. Eino talks in his sleep, I am informed.",
+       "mood": "stern"
       },
       {
        "if": {
@@ -11778,11 +12629,20 @@
       },
       {
        "who": "halla_post",
-       "text": "The brown letter. I would like it here, unopened, until the routes are running. I will lock it up, and I will sign for it."
+       "text": "The brown letter. I would like it here, unopened, until the routes are running. I will lock it up, and I will sign for it.",
+       "mood": "calm"
       },
       {
        "who": "halla_post",
-       "text": "I know who has the key to that granary, and so do you. She's eighty-four. She brings me buns."
+       "text": "I know who has the key to that granary, and so do you. She's eighty-four. She brings me buns.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "worried"
+       }
       },
       {
        "who": "",
@@ -11794,12 +12654,27 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "shocked"
+       }
+      },
+      {
        "who": "",
        "text": "She closed her book."
       },
       {
        "who": "halla_post",
-       "text": "I have not heard that. If I had heard it, I would have to stop it."
+       "text": "I have not heard that. If I had heard it, I would have to stop it.",
+       "mood": "stern"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "thinking"
+       }
       },
       {
        "who": "",
@@ -11825,7 +12700,8 @@
      "steps": [
       {
        "who": "halla_post",
-       "text": "No. My offer has no closing date, Ronja."
+       "text": "No. My offer has no closing date, Ronja.",
+       "mood": "sad"
       }
      ],
      "next": 1
@@ -11834,7 +12710,8 @@
      "steps": [
       {
        "who": "halla_post",
-       "text": "We open at eight."
+       "text": "We open at eight.",
+       "mood": "calm"
       },
       {
        "do": {
@@ -11852,7 +12729,7 @@
    "id": "bram_friday",
    "npc": "old_bram",
    "at": "talk",
-   "src": "ronja/5-hill.txt:228",
+   "src": "ronja/5-hill.txt:240",
    "days": [
     "hill"
    ],
@@ -11865,7 +12742,8 @@
      "steps": [
       {
        "who": "old_bram",
-       "text": "Noon! On a Tuesday I'd be coming about at Koivu Bay now, sack aboard, a bun in each pocket. Six pockets, that coat had."
+       "text": "Noon! On a Tuesday I'd be coming about at Koivu Bay now, sack aboard, a bun in each pocket. Six pockets, that coat had.",
+       "mood": "happy"
       }
      ],
      "next": -1,
@@ -11902,12 +12780,20 @@
     {
      "steps": [
       {
+       "cue": {
+        "c": "feel",
+        "who": "old_bram",
+        "mood": "shy"
+       }
+      },
+      {
        "who": "",
        "text": "He looks for something wrong with the rope. There isn't anything."
       },
       {
        "who": "old_bram",
-       "text": "No. She never broke. I was told to tie her up. One knot does it. I did three."
+       "text": "No. She never broke. I was told to tie her up. One knot does it. I did three.",
+       "mood": "sad"
       },
       {
        "do": {
@@ -11922,7 +12808,15 @@
      "steps": [
       {
        "who": "old_bram",
-       "text": "Five of us, round a table. I say us."
+       "text": "Five of us, round a table. I say us.",
+       "mood": "shy"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "old_bram",
+        "mood": "sad"
+       }
       },
       {
        "who": "",
@@ -11955,7 +12849,15 @@
      "steps": [
       {
        "who": "old_bram",
-       "text": "The buns."
+       "text": "The buns.",
+       "mood": "shy"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "old_bram",
+        "mood": "sad"
+       }
       },
       {
        "who": "",
@@ -11977,7 +12879,7 @@
    "id": "juho_friday",
    "npc": "juho_net",
    "at": "talk",
-   "src": "ronja/5-hill.txt:247",
+   "src": "ronja/5-hill.txt:262",
    "days": [
     "hill"
    ],
@@ -11994,7 +12896,8 @@
         "id": "juho_safe"
        },
        "who": "juho_net",
-       "text": "I'm banned from the canal till I'm forty. So I'm doing it on paper."
+       "text": "I'm banned from the canal till I'm forty. So I'm doing it on paper.",
+       "mood": "stern"
       },
       {
        "if": {
@@ -12002,7 +12905,8 @@
         "id": "juho_ill"
        },
        "who": "juho_net",
-       "text": "I'm allowed to sit up. \"December, all full: 412.\" I kept saying it over and over, so I wouldn't lose it."
+       "text": "I'm allowed to sit up. \"December, all full: 412.\" I kept saying it over and over, so I wouldn't lose it.",
+       "mood": "tired"
       },
       {
        "if": {
@@ -12035,7 +12939,8 @@
      "steps": [
       {
        "who": "juho_net",
-       "text": "I've only got the sum. 412 sacks, seventy kilos each. That's bread for six hundred people until April."
+       "text": "I've only got the sum. 412 sacks, seventy kilos each. That's bread for six hundred people until April.",
+       "mood": "thinking"
       },
       {
        "who": "",
@@ -12048,7 +12953,8 @@
      "steps": [
       {
        "who": "juho_net",
-       "text": "This is resting. It's only long division."
+       "text": "This is resting. It's only long division.",
+       "mood": "tired"
       },
       {
        "do": {
@@ -12066,7 +12972,7 @@
    "id": "pip_evening",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/5-hill.txt:260",
+   "src": "ronja/5-hill.txt:275",
    "days": [
     "hill"
    ],
@@ -12138,11 +13044,13 @@
       },
       {
        "who": "mrs_pip",
-       "text": "Sit down, dear. You've had no lunch."
+       "text": "Sit down, dear. You've had no lunch.",
+       "mood": "warm"
       },
       {
        "who": "you",
-       "text": "They closed my grandfather's road today."
+       "text": "They closed my grandfather's road today.",
+       "mood": "sad"
       },
       {
        "cue": {
@@ -12152,7 +13060,8 @@
       },
       {
        "who": "mrs_pip",
-       "text": "Oh. And after all your running about."
+       "text": "Oh. And after all your running about.",
+       "mood": "sad"
       },
       {
        "if": {
@@ -12161,7 +13070,8 @@
         "is": "delivered"
        },
        "who": "mrs_pip",
-       "text": "I've written to Lempi, dear. I did six pages about the dish. Then I put them in the stove and wrote \"Sorry\", and it all went on one card."
+       "text": "I've written to Lempi, dear. I did six pages about the dish. Then I put them in the stove and wrote \"Sorry\", and it all went on one card.",
+       "mood": "shy"
       },
       {
        "if": {
@@ -12170,7 +13080,8 @@
         "is": "returned"
        },
        "who": "mrs_pip",
-       "text": "Rasmus told me about a blue letter, dear. He didn't mean to. I know what it says on it. It's my writing."
+       "text": "Rasmus told me about a blue letter, dear. He didn't mean to. I know what it says on it. It's my writing.",
+       "mood": "sad"
       },
       {
        "if": {
@@ -12179,7 +13090,8 @@
         "is": "held"
        },
        "who": "mrs_pip",
-       "text": "There's still something blue in that bag, dear. I only mention it."
+       "text": "There's still something blue in that bag, dear. I only mention it.",
+       "mood": "worried"
       },
       {
        "cue": {
@@ -12190,7 +13102,8 @@
       },
       {
        "who": "you",
-       "text": "Mrs Pip. Who kept the grain?"
+       "text": "Mrs Pip. Who kept the grain?",
+       "mood": "worried"
       },
       {
        "cue": {
@@ -12200,7 +13113,8 @@
       },
       {
        "who": "mrs_pip",
-       "text": "Mr Pip did. When he died I waited for somebody to come about the key. It's a great big thing. It ruins a pocket."
+       "text": "Mr Pip did. When he died I waited for somebody to come about the key. It's a great big thing. It ruins a pocket.",
+       "mood": "sad"
       },
       {
        "if": {
@@ -12218,7 +13132,8 @@
         "id": "full"
        },
        "who": "you",
-       "text": "There were four hundred and twelve sacks in there. And people were hungry."
+       "text": "There were four hundred and twelve sacks in there. And people were hungry.",
+       "mood": "sad"
       },
       {
        "if": {
@@ -12232,11 +13147,13 @@
       },
       {
        "who": "mrs_pip",
-       "text": "I said to him, that winter, shouldn't we send some over to the others? He was doing his boots. \"Nobody has asked us, Helmi,\" he said."
+       "text": "I said to him, that winter, shouldn't we send some over to the others? He was doing his boots. \"Nobody has asked us, Helmi,\" he said.",
+       "mood": "sad"
       },
       {
        "who": "mrs_pip",
-       "text": "So I thought, well, then they can't be so badly off. I thought that for years."
+       "text": "So I thought, well, then they can't be so badly off. I thought that for years.",
+       "mood": "crying"
       },
       {
        "do": {
@@ -12257,6 +13174,13 @@
        }
       },
       {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "sad"
+       }
+      },
+      {
        "who": "",
        "text": "I had a letter in my bag, to the one who keeps the grain. \"Received, 9 December.\""
       },
@@ -12273,6 +13197,13 @@
          1,
          -51
         ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "mrs_pip",
+        "mood": "tired"
        }
       },
       {
@@ -12299,7 +13230,7 @@
    "id": "pip_late",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "ronja/5-hill.txt:297",
+   "src": "ronja/5-hill.txt:314",
    "days": [
     "hill"
    ],
@@ -12318,7 +13249,8 @@
         "is": "delivered"
        },
        "who": "mrs_pip",
-       "text": "You go on, dear. I'm going to sit up a bit."
+       "text": "You go on, dear. I'm going to sit up a bit.",
+       "mood": "sad"
       },
       {
        "if": {
@@ -12327,7 +13259,8 @@
         "is": "returned"
        },
        "who": "mrs_pip",
-       "text": "Was that one for me, dear? No. You go to bed. Good night."
+       "text": "Was that one for me, dear? No. You go to bed. Good night.",
+       "mood": "sad"
       },
       {
        "if": {
@@ -12336,7 +13269,8 @@
         "is": "held"
        },
        "who": "mrs_pip",
-       "text": "I'll leave the lamp, dear. I'm up anyway."
+       "text": "I'll leave the lamp, dear. I'm up anyway.",
+       "mood": "tired"
       }
      ],
      "next": -1
@@ -12347,7 +13281,7 @@
    "id": "hill_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/5-hill.txt:305",
+   "src": "ronja/5-hill.txt:322",
    "days": [
     "hill"
    ],
@@ -12581,7 +13515,8 @@
         "id": "saved"
        },
        "who": "ronja_saari",
-       "text": "You're late."
+       "text": "You're late.",
+       "mood": "stern"
       },
       {
        "if": {
@@ -12589,7 +13524,8 @@
         "id": "hospital"
        },
        "who": "ronja_saari",
-       "text": "They let me out. The pillows were a disgrace. You're late."
+       "text": "They let me out. The pillows were a disgrace. You're late.",
+       "mood": "stern"
       },
       {
        "if": {
@@ -12597,7 +13533,8 @@
         "id": "told_cup"
        },
        "who": "ronja_aatos",
-       "text": "Mrs Saari. Is that coffee for me?"
+       "text": "Mrs Saari. Is that coffee for me?",
+       "mood": "shocked"
       },
       {
        "if": {
@@ -12605,7 +13542,8 @@
         "id": "told_cup"
        },
        "who": "ronja_saari",
-       "text": "It's been for you for TWENTY YEARS. Sit. Not there."
+       "text": "It's been for you for TWENTY YEARS. Sit. Not there.",
+       "mood": "angry"
       },
       {
        "if": {
@@ -12627,7 +13565,8 @@
         }
        },
        "who": "ronja_saari",
-       "text": "Oh, for... Sit DOWN, Aatos."
+       "text": "Oh, for... Sit DOWN, Aatos.",
+       "mood": "angry"
       },
       {
        "cue": {
@@ -12810,7 +13749,8 @@
       },
       {
        "who": "ronja_np",
-       "text": "Post."
+       "text": "Post.",
+       "mood": "calm"
       },
       {
        "cue": {
@@ -12820,7 +13760,8 @@
       },
       {
        "who": "ronja_aatos",
-       "text": "Road's closed."
+       "text": "Road's closed.",
+       "mood": "stern"
       },
       {
        "cue": {
@@ -12830,7 +13771,8 @@
       },
       {
        "who": "ronja_np",
-       "text": "Yes. So I understand."
+       "text": "Yes. So I understand.",
+       "mood": "warm"
       },
       {
        "cue": {
@@ -12845,6 +13787,13 @@
          1,
          -286
         ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_aatos",
+        "mood": "thinking"
        }
       },
       {
@@ -12889,6 +13838,13 @@
      {
       "steps": [
        {
+        "cue": {
+         "c": "feel",
+         "who": "mrs_pip",
+         "mood": "shocked"
+        }
+       },
+       {
         "who": "",
         "text": "She doesn't look at the name. She looks at the two words written across it."
        },
@@ -12899,19 +13855,23 @@
          "is": "opened"
         },
         "who": "mrs_pip",
-        "text": "It's been opened. Well. Somebody had to, dear. I never did."
+        "text": "It's been opened. Well. Somebody had to, dear. I never did.",
+        "mood": "tired"
        },
        {
         "who": "mrs_pip",
-        "text": "\"Moved away.\" That's my writing."
+        "text": "\"Moved away.\" That's my writing.",
+        "mood": "shy"
        },
        {
         "who": "you",
-        "text": "YOU sent it back?"
+        "text": "YOU sent it back?",
+        "mood": "shocked"
        },
        {
         "who": "mrs_pip",
-        "text": "The postman was standing just there. I said, she's moved. I wrote it on for him, and I gave him his pencil back."
+        "text": "The postman was standing just there. I said, she's moved. I wrote it on for him, and I gave him his pencil back.",
+        "mood": "sad"
        }
       ],
       "next": -1,
@@ -12934,11 +13894,13 @@
        },
        {
         "who": "mrs_pip",
-        "text": "\"Keep the dish. I'm going over the pass in the autumn. If you don't write, I'll know.\" And then it's Lempi. She's done a great big L."
+        "text": "\"Keep the dish. I'm going over the pass in the autumn. If you don't write, I'll know.\" And then it's Lempi. She's done a great big L.",
+        "mood": "warm"
        },
        {
         "who": "mrs_pip",
-        "text": "I didn't write."
+        "text": "I didn't write.",
+        "mood": "sad"
        },
        {
         "if": {
@@ -12946,7 +13908,8 @@
          "id": "stamp_given"
         },
         "who": "mrs_pip",
-        "text": "I've got that stamp of yours, haven't I? It's in with the buttons."
+        "text": "I've got that stamp of yours, haven't I? It's in with the buttons.",
+        "mood": "shy"
        },
        {
         "if": {
@@ -12957,7 +13920,8 @@
          }
         },
         "who": "mrs_pip",
-        "text": "There's no post over the pass, is there? No. There wouldn't be."
+        "text": "There's no post over the pass, is there? No. There wouldn't be.",
+        "mood": "doubt"
        },
        {
         "who": "",
@@ -12990,7 +13954,8 @@
       "steps": [
        {
         "who": "mrs_pip",
-        "text": "She wanted Mother's pudding dish. It's in that cupboard. I've never made a pudding in it."
+        "text": "She wanted Mother's pudding dish. It's in that cupboard. I've never made a pudding in it.",
+        "mood": "sad"
        }
       ],
       "next": 1
@@ -12999,7 +13964,8 @@
       "steps": [
        {
         "who": "mrs_pip",
-        "text": "Would you? Have that chair, dear. I'll move the cushions."
+        "text": "Would you? Have that chair, dear. I'll move the cushions.",
+        "mood": "warm"
        },
        {
         "do": {
@@ -13017,15 +13983,18 @@
       "steps": [
        {
         "who": "mrs_pip",
-        "text": "What's that blue, dear? In your bag?"
+        "text": "What's that blue, dear? In your bag?",
+        "mood": "doubt"
        },
        {
         "who": "you",
-        "text": "Nothing."
+        "text": "Nothing.",
+        "mood": "shy"
        },
        {
         "who": "mrs_pip",
-        "text": "Ah."
+        "text": "Ah.",
+        "mood": "sad"
        },
        {
         "who": "",
@@ -13072,11 +14041,13 @@
       "steps": [
        {
         "who": "mrs_pip",
-        "text": "You're carrying that bag very carefully, dear."
+        "text": "You're carrying that bag very carefully, dear.",
+        "mood": "doubt"
        },
        {
         "who": "mrs_pip",
-        "text": "Well. I'm in all evening."
+        "text": "Well. I'm in all evening.",
+        "mood": "tired"
        }
       ],
       "next": -1
@@ -13100,6 +14071,13 @@
      {
       "steps": [
        {
+        "cue": {
+         "c": "feel",
+         "who": "hilda_sorter",
+         "mood": "shocked"
+        }
+       },
+       {
         "who": "",
         "text": "She knows the envelope before it's out of the bag."
        },
@@ -13110,11 +14088,13 @@
          "is": "opened"
         },
         "who": "hilda_sorter",
-        "text": "Opened. Recently, and with a thumb. Were there any spelling mistakes?"
+        "text": "Opened. Recently, and with a thumb. Were there any spelling mistakes?",
+        "mood": "stern"
        },
        {
         "who": "hilda_sorter",
-        "text": "This is the one from two Christmases ago. The others all came back. This one didn't. So was it lost, or was it kept? Which would you have said?"
+        "text": "This is the one from two Christmases ago. The others all came back. This one didn't. So was it lost, or was it kept? Which would you have said?",
+        "mood": "thinking"
        }
       ],
       "next": -1,
@@ -13133,7 +14113,8 @@
       "steps": [
        {
         "who": "hilda_sorter",
-        "text": "\"Not yet.\" Well, where does that go? It isn't \"refused\". It isn't \"unknown\". I haven't got a slot for it."
+        "text": "\"Not yet.\" Well, where does that go? It isn't \"refused\". It isn't \"unknown\". I haven't got a slot for it.",
+        "mood": "sad"
        },
        {
         "do": {
@@ -13156,7 +14137,15 @@
       "steps": [
        {
         "who": "hilda_sorter",
-        "text": "Every night. The tin?"
+        "text": "Every night. The tin?",
+        "mood": "shocked"
+       },
+       {
+        "cue": {
+         "c": "feel",
+         "who": "hilda_sorter",
+         "mood": "sad"
+        }
        },
        {
         "who": "",
@@ -13175,6 +14164,13 @@
      {
       "steps": [
        {
+        "cue": {
+         "c": "feel",
+         "who": "hilda_sorter",
+         "mood": "doubt"
+        }
+       },
+       {
         "who": "",
         "text": "She reads the two words. Then she turns the envelope round, and reads them again."
        }
@@ -13187,15 +14183,18 @@
       "steps": [
        {
         "who": "hilda_sorter",
-        "text": "Something for me?"
+        "text": "Something for me?",
+        "mood": "doubt"
        },
        {
         "who": "you",
-        "text": "It's nothing."
+        "text": "It's nothing.",
+        "mood": "shy"
        },
        {
         "who": "hilda_sorter",
-        "text": "I see. About twenty grams of it, by the way you're standing."
+        "text": "I see. About twenty grams of it, by the way you're standing.",
+        "mood": "sly"
        },
        {
         "who": "",
@@ -13232,14 +14231,15 @@
       "steps": [
        {
         "who": "hilda_sorter",
-        "text": "You've a letter in there that you're not telling me about. Which street?"
+        "text": "You've a letter in there that you're not telling me about. Which street?",
+        "mood": "stern"
        }
       ],
       "next": -1
      }
     ]
    },
-   "src": "ronja/0-story.txt:275"
+   "src": "ronja/0-story.txt:276"
   },
   {
    "id": "grain",
@@ -13300,6 +14300,20 @@
         }
        },
        {
+        "cue": {
+         "c": "feel",
+         "who": "you",
+         "mood": "worried"
+        }
+       },
+       {
+        "cue": {
+         "c": "feel",
+         "who": "mrs_pip",
+         "mood": "worried"
+        }
+       },
+       {
         "who": "",
         "text": "She finds her glasses. She cleans them. Then she cleans them again."
        },
@@ -13310,7 +14324,8 @@
          "is": "opened"
         },
         "who": "mrs_pip",
-        "text": "You've had a look. Don't say, dear."
+        "text": "You've had a look. Don't say, dear.",
+        "mood": "sad"
        },
        {
         "cue": {
@@ -13327,7 +14342,8 @@
          }
         },
         "who": "mrs_pip",
-        "text": "\"To the one who keeps the grain. My name is Maja and I am seven and a half.\""
+        "text": "\"To the one who keeps the grain. My name is Maja and I am seven and a half.\"",
+        "mood": "calm"
        },
        {
         "if": {
@@ -13335,15 +14351,18 @@
          "id": "wet"
         },
         "who": "mrs_pip",
-        "text": "\"To the one who keeps the grain. My name is...\" That's all run, dear. \"...and I am seven and a half.\""
+        "text": "\"To the one who keeps the grain. My name is...\" That's all run, dear. \"...and I am seven and a half.\"",
+        "mood": "doubt"
        },
        {
         "who": "mrs_pip",
-        "text": "\"Mummy says you have a lot. We had potatoes but they are finished. One sack is enough. We are only four.\""
+        "text": "\"Mummy says you have a lot. We had potatoes but they are finished. One sack is enough. We are only four.\"",
+        "mood": "worried"
        },
        {
         "who": "mrs_pip",
-        "text": "\"I can pay with shells. I am sending one so you can see. This is the second best.\""
+        "text": "\"I can pay with shells. I am sending one so you can see. This is the second best.\"",
+        "mood": "sad"
        },
        {
         "cue": {
@@ -13378,12 +14397,20 @@
        },
        {
         "who": "mrs_pip",
-        "text": "\"Please write back. I look for the boat every day.\""
+        "text": "\"Please write back. I look for the boat every day.\"",
+        "mood": "crying"
        },
        {
         "cue": {
          "c": "close",
          "who": "you"
+        }
+       },
+       {
+        "cue": {
+         "c": "feel",
+         "who": "you",
+         "mood": "crying"
         }
        },
        {
@@ -13398,7 +14425,8 @@
        },
        {
         "who": "mrs_pip",
-        "text": "\"Nobody has asked us, Helmi.\" And it was in the post office. It was only over the bridge."
+        "text": "\"Nobody has asked us, Helmi.\" And it was in the post office. It was only over the bridge.",
+        "mood": "sad"
        },
        {
         "cue": {
@@ -13466,7 +14494,8 @@
       "steps": [
        {
         "who": "mrs_pip",
-        "text": "I had the key, dear. It was on the hook by the stove."
+        "text": "I had the key, dear. It was on the hook by the stove.",
+        "mood": "crying"
        }
       ],
       "next": 1
@@ -13474,12 +14503,20 @@
      {
       "steps": [
        {
+        "cue": {
+         "c": "feel",
+         "who": "mrs_pip",
+         "mood": "thinking"
+        }
+       },
+       {
         "who": "",
         "text": "Mrs Pip looks at the shell."
        },
        {
         "who": "mrs_pip",
-        "text": "She'll want that back. If it's the second best."
+        "text": "She'll want that back. If it's the second best.",
+        "mood": "warm"
        },
        {
         "do": {
@@ -13535,12 +14572,20 @@
         }
        },
        {
+        "cue": {
+         "c": "feel",
+         "who": "mrs_pip",
+         "mood": "worried"
+        }
+       },
+       {
         "who": "",
         "text": "You say good night. She sees the brown corner go back into your bag."
        },
        {
         "who": "mrs_pip",
-        "text": "Is that one for me, dear?"
+        "text": "Is that one for me, dear?",
+        "mood": "sad"
        },
        {
         "cue": {
@@ -13580,7 +14625,8 @@
          "is": "yes"
         },
         "who": "halla_post",
-        "text": "You told me about the wall, and now you bring me this. Thank you, Ronja."
+        "text": "You told me about the wall, and now you bring me this. Thank you, Ronja.",
+        "mood": "warm"
        },
        {
         "if": {
@@ -13589,11 +14635,13 @@
          "is": "no"
         },
         "who": "halla_post",
-        "text": "\"A wet cellar,\" you said. And now you bring me this. I do not know what to do with you."
+        "text": "\"A wet cellar,\" you said. And now you bring me this. I do not know what to do with you.",
+        "mood": "tired"
        },
        {
         "who": "halla_post",
-        "text": "When the routes are open I will take it to her myself. I've signed for it. There."
+        "text": "When the routes are open I will take it to her myself. I've signed for it. There.",
+        "mood": "sad"
        },
        {
         "who": "",
@@ -13666,6 +14714,13 @@
         }
        },
        {
+        "cue": {
+         "c": "feel",
+         "who": "you",
+         "mood": "sad"
+        }
+       },
+       {
         "who": "",
         "text": "You turn towards the lamp. It's a page from a school book, and a small yellow shell."
        },
@@ -13700,7 +14755,8 @@
        },
        {
         "who": "mrs_pip",
-        "text": "You've gone quiet, dear."
+        "text": "You've gone quiet, dear.",
+        "mood": "worried"
        },
        {
         "if": {
@@ -13773,7 +14829,8 @@
        },
        {
         "who": "you",
-        "text": "It's nothing."
+        "text": "It's nothing.",
+        "mood": "shy"
        },
        {
         "who": "",
@@ -13781,14 +14838,15 @@
        },
        {
         "who": "mrs_pip",
-        "text": "You know where I live, dear."
+        "text": "You know where I live, dear.",
+        "mood": "sad"
        }
       ],
       "next": -1
      }
     ]
    },
-   "src": "ronja/0-story.txt:306"
+   "src": "ronja/0-story.txt:310"
   },
   {
    "id": "notice",
@@ -13844,7 +14902,15 @@
        },
        {
         "who": "you",
-        "text": "It was me."
+        "text": "It was me.",
+        "mood": "sad"
+       },
+       {
+        "cue": {
+         "c": "feel",
+         "who": "ronja_aatos",
+         "mood": "calm"
+        }
        },
        {
         "who": "",
@@ -13858,7 +14924,8 @@
        },
        {
         "who": "ronja_aatos",
-        "text": "That's your R."
+        "text": "That's your R.",
+        "mood": "thinking"
        },
        {
         "cue": {
@@ -13868,7 +14935,8 @@
        },
        {
         "who": "you",
-        "text": "I thought it was for the boots."
+        "text": "I thought it was for the boots.",
+        "mood": "sad"
        },
        {
         "cue": {
@@ -13886,6 +14954,13 @@
         }
        },
        {
+        "cue": {
+         "c": "feel",
+         "who": "ronja_aatos",
+         "mood": "shy"
+        }
+       },
+       {
         "who": "",
         "text": "He looked down at them. He had them on."
        },
@@ -13897,7 +14972,8 @@
        },
        {
         "who": "ronja_aatos",
-        "text": "They're good boots."
+        "text": "They're good boots.",
+        "mood": "sad"
        },
        {
         "do": {
@@ -13945,6 +15021,13 @@
         }
        },
        {
+        "cue": {
+         "c": "feel",
+         "who": "you",
+         "mood": "shy"
+        }
+       },
+       {
         "who": "",
         "text": "I held the letter out to Lindqvist. I didn't say anything, and nor did he. He put it away in his inside pocket."
        },
@@ -13956,7 +15039,8 @@
        },
        {
         "who": "ronja_aatos",
-        "text": "What's that?"
+        "text": "What's that?",
+        "mood": "doubt"
        },
        {
         "cue": {
@@ -13966,7 +15050,8 @@
        },
        {
         "who": "ronja_lindqvist",
-        "text": "Something I'm keeping for somebody."
+        "text": "Something I'm keeping for somebody.",
+        "mood": "sly"
        },
        {
         "cue": {
@@ -13976,7 +15061,8 @@
        },
        {
         "who": "ronja_aatos",
-        "text": "Who'd sign a thing like that? It'll be nine. Nine's never liked me."
+        "text": "Who'd sign a thing like that? It'll be nine. Nine's never liked me.",
+        "mood": "angry"
        },
        {
         "do": {
@@ -14018,7 +15104,8 @@
        },
        {
         "who": "you",
-        "text": "I don't know, Grandpa."
+        "text": "I don't know, Grandpa.",
+        "mood": "shy"
        },
        {
         "cue": {
@@ -14027,12 +15114,20 @@
         }
        },
        {
+        "cue": {
+         "c": "feel",
+         "who": "ronja_aatos",
+         "mood": "thinking"
+        }
+       },
+       {
         "who": "",
         "text": "He went down the whole road in his head, door by door. I watched him do it. He got all the way to the end, and he hadn't thought of me."
        },
        {
         "who": "ronja_aatos",
-        "text": "It'll be nine. Nine's never liked me."
+        "text": "It'll be nine. Nine's never liked me.",
+        "mood": "stern"
        },
        {
         "do": {
@@ -14064,7 +15159,7 @@
      }
     ]
    },
-   "src": "ronja/1-home.txt:96"
+   "src": "ronja/1-home.txt:98"
   }
  ],
  "endings": [
@@ -14106,7 +15201,7 @@
     "id": "grain",
     "is": "delivered"
    },
-   "src": "ronja/0-story.txt:394"
+   "src": "ronja/0-story.txt:404"
   },
   {
    "id": "drawer",
@@ -14176,7 +15271,7 @@
     "id": "grain",
     "is": "returned"
    },
-   "src": "ronja/0-story.txt:404"
+   "src": "ronja/0-story.txt:414"
   },
   {
    "id": "bag",
@@ -14241,7 +15336,7 @@
     "The rest comes with the next post."
    ],
    "more": true,
-   "src": "ronja/0-story.txt:414"
+   "src": "ronja/0-story.txt:424"
   }
  ],
  "stands": {

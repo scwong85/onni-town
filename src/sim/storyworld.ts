@@ -5,11 +5,11 @@ import { CAPSULE_CENTER_Y } from './physics';
 import type { PlayerState } from './players';
 import {
   advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, learnSkill, mailOver, openScene, taskOver, SHAPES, sceneAt, sceneWith,
-  type StoryContent, type StoryEnv, type StoryRun, type StoryState,
+  type Line, type StoryContent, type StoryEnv, type StoryRun, type StoryState, type Talking,
 } from './story';
 import type { Box } from './level';
 import { PATH, walkRoute } from './petpath';
-import { actorPose, arrived, cueStage, isProp, newStage, readTime, type ActorPose, type Route, type Stage } from './stage';
+import { actorPose, arrived, cueStage, isProp, newStage, readTime, sayTime, type ActorPose, type Route, type Stage } from './stage';
 import type { StoryHook } from './storyhook';
 import type { Vec3 } from './types';
 import { giveLetter, refreshPerks, syncPets, teleportPlayer, townNow, type World } from './world';
@@ -113,6 +113,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     if (b?.who) return up > 15 || arrived(w.state.plan.story?.stage?.actors[b.who], clock);
     return up >= (b?.s ?? readTime(t.line.text, b?.title));
   };
+  const cast: { line: Line | null; moods?: Talking['moods']; n: number } = { line: null, n: 0 };
   /** Keep the world in step with the story: the scene the courier is in, and the letters in the bag. */
   const sync = (w: World, p: PlayerState): void => {
     perform(w, p);
@@ -137,6 +138,12 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     if (run.late && w.state.plan.story && !w.state.plan.story.late) w.state.plan.story = { ...w.state.plan.story, late: true };
     const t = run.talk;
     const who = t?.line?.who;
+    const plan = w.state.plan.story;
+    if (plan && t && (t.line !== cast.line || t.moods !== cast.moods)) {
+      if (t.line !== cast.line) cast.n++;
+      cast.line = t.line; cast.moods = t.moods;
+      plan.cast = { moods: t.moods ?? {}, who: who ?? '', n: cast.n, secs: who ? sayTime(t.line!.text) : 0 };
+    } else if (plan?.cast && !t) { delete plan.cast; cast.line = null; cast.moods = undefined; }
     if (t) p.scene = { npcId: (who !== 'you' && who) || p.scene?.npcId || '', stars: 0, line: 0, lineCount: 1, story: true };
     else if (p.scene?.story) p.scene = null;
   };

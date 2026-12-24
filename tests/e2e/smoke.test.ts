@@ -3765,7 +3765,8 @@ describe('Story mode (framework)', () => {
     for (let i = 0; i < 40 && await reading(); i++) { await page.keyboard.press(await page.$('#dialogue [data-reply]') ? 'Digit1' : 'KeyE', { delay: 60 }); await page.waitForTimeout(150); }
     await expect.poll(talking).toBe(false);
     // The day may end, and somebody thanks the courier for a parcel: the label waits until they are done.
-    await page.evaluate(() => { const s = (window as any).__onni.world.story.run.state; s.facts.left_home = { n: 1 }; });
+    // (The talk set a countdown going, and nobody is asked to end the day while one runs.)
+    await page.evaluate(() => { const r = (window as any).__onni.world.story.run; delete r.timer; r.state.facts.left_home = { n: 1 }; });
     await page.waitForSelector('#story-done', { state: 'visible' });
     await page.evaluate(() => { (window as any).__onni.world.state.players[0].scene = { npcId: 'ronja_aatos', stars: 3, line: 0, lineCount: 1 }; });
     await page.waitForSelector('#dialogue', { state: 'visible' });
@@ -3792,8 +3793,10 @@ describe('Story mode (framework)', () => {
     await page.click('#story-skip');
     await page.waitForSelector('#dialogue [data-reply]', { state: 'visible' });
     expect(await page.isVisible('#story-skip')).toBe(false);
-    await page.keyboard.press('Digit1', { delay: 60 });
-    for (let i = 0; i < 20 && await story((x) => Boolean(x.talk)); i++) { await page.keyboard.press('KeyQ', { delay: 60 }); await page.waitForTimeout(150); }
+    // Everybody in the talk has the face the story gives them.
+    await expect.poll(() => page.evaluate(() => { const o = (window as any).__onni, m = o.world.state.plan.story.cast.moods; return [o.courierInfo().mood === m.you, o.moodOf('ronja_lindqvist') === m.ronja_lindqvist, Object.keys(m).sort().join()]; })).toEqual([true, true, 'ronja_lindqvist,you']);
+    const skipAll = async () => { for (let i = 0; i < 40 && await story((x) => Boolean(x.talk)); i++) { await page.keyboard.press(await page.$('#dialogue [data-reply]') ? 'Digit1' : 'KeyQ', { delay: 60 }); await page.waitForTimeout(150); } };
+    await skipAll();
     await page.waitForSelector('#story-film.on', { state: 'detached' });
     await page.waitForSelector('#story-goal', { state: 'visible' });
     // A countdown: in view, and what it leads to comes by itself.
@@ -3802,7 +3805,7 @@ describe('Story mode (framework)', () => {
     expect(await page.textContent('#story-timer')).toContain('Quick');
     await page.waitForSelector('#story-film.on', { timeout: 20_000 });
     expect(await page.isVisible('#story-timer')).toBe(false);
-    for (let i = 0; i < 20 && await story((x) => Boolean(x.talk)); i++) { await page.keyboard.press('KeyQ', { delay: 60 }); await page.waitForTimeout(150); }
+    await skipAll();
     expect(await story((x) => Boolean(x.state.facts.hospital))).toBe(true);
     expect(errors).toEqual([]);
     await page.close();

@@ -31,7 +31,7 @@ import type { ViewState } from '../sim/view';
 import type { Assets } from './assets';
 import { eyeOf, FollowCamera, talkShot } from './camera';
 import { makeStageProp } from './stageprops';
-import { actorPose, isProp, type Actor, type View } from '../sim/stage';
+import { actorPose, isProp, type Actor, type Mood, type View } from '../sim/stage';
 import { Character, type Outfit } from './character';
 import { Kit } from './kit';
 import { Post } from './post';
@@ -45,7 +45,7 @@ import { LABEL_NEAR, LABEL_RANK } from './labelpick';
 import { BalanceMeter } from './meter';
 import { parcelBuilder } from './parcels';
 import { createHandoffFx } from './reactions';
-import { reactionFor } from '../ui/reactions';
+import { reactionFor, type ReactionPose } from '../ui/reactions';
 import { courierDefs } from '../sim/round';
 import { PetView } from './pets';
 import { activityOf, WANDER, type Activity } from './activity';
@@ -115,6 +115,9 @@ function wispTexture(): THREE.Texture {
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return (wispTex = new THREE.CanvasTexture(c));
 }
+
+/** The face for each way of holding a parcel just delivered (render/reactions.ts). */
+const HELD_MOOD: Record<ReactionPose, Mood> = { lift: 'happy', hug: 'warm', cradle: 'warm', blow: 'warm', shiver: 'wince', recoil: 'shocked', play: 'happy', peek: 'thinking' };
 
 export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const high = opts.quality === 'high';
@@ -458,6 +461,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   resize();
 
   let time = 0;
+  let castLine: number | undefined, castFor = 0, turned = false;
   let portraitCache: Record<string, string> | undefined;
   const dressedCache = new Map<string, string>();
   const parcelShotCache: Record<string, string> = {};
@@ -561,8 +565,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       if (!c) return null;
       let meshes = 0;
       c.group.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
-      return { face: c.face, meshes };
+      return { face: c.face, mood: c.mood, meshes };
     },
+    /** The mood on a townsperson's face (E2E hook). */
+    moodOf: (npcId: string): string | null => npcs.find((n) => n.def.id === npcId)?.character.mood ?? null,
     /** Draw calls and triangles of the last frame (dev hook). */
     /** Dev: what the scene holds, by top-level group (visible meshes and their triangles), to find what costs the frame. */
     breakdown: () => scene.children.map((c, i) => {
@@ -634,6 +640,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const present = new Set<number>();
       const stage = state.plan?.story?.stage, filming = Boolean(stage?.film && stage.view);
       const tickNow = stage?.t ?? 0;
+      // Story mode: everybody's face, and whose mouth moves for the line showing.
+      const cast = state.plan?.story?.cast;
+      if (cast?.n !== castLine) { castLine = cast?.n; castFor = 0; } else castFor += dt;
+      const speaking = (who: string) => Boolean(cast && cast.who === who && castFor < cast.secs);
       for (const [id, g] of stageProps) g.visible = Boolean(stage?.actors[id]);
       for (const [id, a] of Object.entries(stage?.actors ?? {})) {
         if (!isProp(id)) continue;
@@ -656,6 +666,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         // Graphics PR 7: straining under a heavy or shared parcel, or winding up a throw.
         c.effort = (p.throwCharge ?? 0) > 0.05 || state.parcels.some((q) => !q.delivered && (q.holder === p.id || q.holder2 === p.id) && isHeavy(q.defId));
         c.update(p, pos, dt);
+        c.feel(p.id === localId && cast ? cast.moods.you ?? 'calm' : null, p.id === localId && speaking('you'), dt);
         const sled = sledFor(p.id, p.look);
         sled.visible = p.mode === 'sledding';
         if (sled.visible) { sled.position.set(pos.x, pos.y - 0.86, pos.z); sled.rotation.y = c.group.rotation.y; }
@@ -678,18 +689,23 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           if (!near || reduceMotion) { if (talkWith) { talkWith = ''; follow.setShot(null); } }
           else if (talkWith !== talk!.npcId) { talkWith = talk!.npcId; follow.setShot(talkShot(pos, { x: them.x, y: them.y + CAPSULE_CENTER_Y, z: them.z }, follow.yawTarget, inView)); }
           // A film has the camera: a new shot is a cut, or a glide from the one before.
-          if (!filming) { if (follow.filming) follow.setFilm(null); filmShot = -1; } else if (stage!.shot !== filmShot) {
-            filmShot = stage!.shot;
-            const viewOf = (view: View) => filmView(view, (who) => {
-              if (who === 'you') return { x: pos.x, y: pos.y - CAPSULE_CENTER_Y, z: pos.z, yaw: p.facing };
-              const a = stage!.actors[who];
-              if (a) return actorPose(a, tickNow);
-              const n = npcs.find((m) => m.def.id === who);
-              return n?.pose ?? { x: 0, y: 0, z: 0, yaw: 0 };
-            }, inView);
-            const over = reduceMotion ? 0 : stage!.over;
-            if (over && stage!.prev) follow.setFilm({ ...viewOf(stage!.prev), over: 0 });
-            follow.setFilm({ ...viewOf(stage!.view!), over });
+          if (!filming) { if (follow.filming) follow.setFilm(null); filmShot = -1; turned = false; } else {
+            const v = stage!.view!, cut = stage!.shot !== filmShot;
+            // Over the shoulder of the one who listens: when the other answers, the camera is behind the first, on the same side of the two.
+            const turn = 'a' in v ? (cast?.who === v.a ? true : cast?.who === v.b || cut ? false : turned) : false;
+            if (cut || turn !== turned) {
+              filmShot = stage!.shot; turned = turn;
+              const viewOf = (view: View, back = false) => filmView(view, (who) => {
+                if (who === 'you') return { x: pos.x, y: pos.y - CAPSULE_CENTER_Y, z: pos.z, yaw: p.facing };
+                const a = stage!.actors[who];
+                if (a) return actorPose(a, tickNow);
+                const n = npcs.find((m) => m.def.id === who);
+                return n?.pose ?? { x: 0, y: 0, z: 0, yaw: 0 };
+              }, inView, back);
+              const over = reduceMotion ? 0 : stage!.over;
+              if (over && stage!.prev) follow.setFilm({ ...viewOf(stage!.prev), over: 0 });
+              follow.setFilm({ ...viewOf(v, turn), over });
+            }
           }
           kit.occ.uOn.value = filming ? 0 : 1; // no hole through the houses towards the courier
           follow.update(pos, p.mode === 'gliding' || duo, frameDt);
@@ -909,7 +925,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           else if (pose.walking) n.character.placeWalking(at, n.yaw, (acting?.speed ?? NPC_WALK_SPEED) * (acting && acting.speed > 3 ? 1.6 : 2.6), dt);
           else if (moving) n.character.placeWalking(at, n.yaw, 0.7 * 2.6, dt);
           else if (listener) n.character.placeIdle(at, n.yaw, dt);
+          // On stage with nothing to do, they look at whoever they were turned to, not about them.
+          else if (acting && cast && act === 'idle') n.character.placeIdle(at, n.yaw, dt);
           else n.character.placeActivity(at, n.yaw, act, dt, n.seed);
+          const held = fx.poseOf(def.id);
+          n.character.feel(cast ? cast.moods[def.id] ?? (cast.who === def.id ? 'calm' : null) : held ? HELD_MOOD[held as ReactionPose] : null, speaking(def.id), dt);
         }
         if (!state.plan || stage?.film) continue;
         const top = { x: at.x, y: at.y + n.head, z: at.z };
@@ -1232,12 +1252,13 @@ const tmpStage = new THREE.Vector3();
 const stagePose = (a: Actor, tick: number): NpcPose => { const q = actorPose(a, tick); return { x: q.x, y: q.y, z: q.z, yaw: q.yaw, walking: q.moving, stop: null }; };
 
 /** Where the camera of a film goes: as written, close on somebody's face, or over one shoulder at another. */
-function filmView(v: View, where: (who: string) => { x: number; y: number; z: number; yaw: number }, clear: (a: Vec3, b: Vec3) => boolean): { from: Vec3; look: Vec3 } {
+function filmView(v: View, where: (who: string) => { x: number; y: number; z: number; yaw: number }, clear: (a: Vec3, b: Vec3) => boolean, back = false): { from: Vec3; look: Vec3 } {
   const v3 = (a: readonly number[]): Vec3 => ({ x: a[0]!, y: a[1]!, z: a[2]! });
   if ('from' in v) return { from: v3(v.from), look: v3(v.look) };
   if ('a' in v) {
     const up = (p: { x: number; y: number; z: number }): Vec3 => ({ x: p.x, y: p.y + CAPSULE_CENTER_Y, z: p.z });
-    const s = talkShot(up(where(v.a)), up(where(v.b)), 0, clear);
+    let s = talkShot(up(where(v.a)), up(where(v.b)), 0, clear);
+    if (back) s = talkShot(up(where(v.b)), up(where(v.a)), s.yaw, clear);
     return { from: eyeOf(s), look: s.at };
   }
   const p = where(v.who), thing = isProp(v.who), high = thing ? 1.2 : 1.12, far = thing ? 7 : 2.5;
