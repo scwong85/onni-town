@@ -20,7 +20,9 @@ void main(){
   if (uNight > 0.0 && d.y > 0.0) {
     vec3 cell = floor(d * 140.0);
     float h = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-    float star = step(0.9965, h) * smoothstep(0.0, 0.25, d.y) * (0.55 + 0.45 * fract(h * 97.0));
+    // A round dot in the middle of its cell, a little brighter to make up for the corners.
+    float dotted = 1.25 * smoothstep(0.42, 0.12, length(fract(d * 140.0) - 0.5));
+    float star = step(0.9965, h) * min(1.0, dotted) * smoothstep(0.0, 0.25, d.y) * (0.55 + 0.45 * fract(h * 97.0));
     col = mix(col, vec3(0.8, 0.78, 0.7), star * uNight);
     float m = dot(d, uMoonDir);
     float moon = smoothstep(0.9989, 0.9993, m);

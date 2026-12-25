@@ -19,7 +19,7 @@ const describe = (name: string, run: () => void, local = false) => {
   const mine = groups++ % PARTS === PART - 1;
   if (mine) group.skipIf(local && Boolean(process.env.CI))(name, run);
 };
-const PORT = 4173 + PART, OUT = PARTS > 1 ? `dist-e2e-${PART}` : 'dist-e2e';
+const PORT = Number(process.env.E2E_PORT) || 4173 + PART, OUT = PARTS > 1 ? `dist-e2e-${PART}` : 'dist-e2e';
 const BASE = `http://localhost:${PORT}/`;
 
 type Vec = { x: number; y: number; z: number };
@@ -3851,11 +3851,20 @@ describe('Story mode (framework)', () => {
   /** What a player does in a story, for the two parts of it. */
   const teller = (page: Page) => {
     const story = <T>(f: (run: any) => T) => page.evaluate(`(${f.toString()})(window.__onni.world.story.run)`) as Promise<T>;
+    /**
+     * A film also reads on by itself, so on a slow machine the last key press can land just after its end, and start a
+     * chat with whoever stands next to the courier (Wilma's neighbour, on her first morning). Read that to its end too.
+     */
+    const hush = async () => {
+      const chat = () => page.evaluate(() => { const o = (window as any).__onni, c = o.world.state.players[0].scene; return Boolean(c && !c.story && !o.world.story.run.talk); });
+      await page.waitForTimeout(150);
+      for (let i = 0; i < 20 && await chat(); i++) { await page.keyboard.press('KeyE', { delay: 60 }); await page.waitForTimeout(150); }
+    };
     /** Read to the end of the conversation: the first reply, unless one of `say` is on offer. */
     const read = async (say: readonly string[] = []) => {
       await page.waitForFunction(() => Boolean((window as any).__onni.world.story?.run.talk), undefined, { timeout: 20_000 });
       for (let i = 0; i < 200; i++) {
-        if (!await story((r) => Boolean(r.talk))) return;
+        if (!await story((r) => Boolean(r.talk))) { await hush(); return; }
         const replies = await page.$$eval('#dialogue [data-reply]', (els) => els.map((e) => e.textContent ?? ''));
         const k = Math.max(0, replies.findIndex((t) => say.some((x) => t.includes(x))));
         await page.keyboard.press(replies.length ? `Digit${k + 1}` : 'KeyE', { delay: 60 });
@@ -4304,5 +4313,241 @@ describe('M41: three more animals, a trick taught, and five more challenges', ()
     await page.click('#fb-ask-ok');
     expect(await page.evaluate(() => (window as any).__onni.save().animals.owl)).toMatchObject({ district: 'cliffs', count: 0 });
     expect(errors).toEqual([]);
+  }, 240_000);
+});
+
+// "How Wilma moves": the dialog opens by itself only with ?moves=1 here (main.ts), so that no other test meets it.
+describe('Courier moves: the live dialog', () => {
+  const fresh = async (page: Page, more: Record<string, string> = {}) => {
+    await page.evaluate((m) => {
+      for (const k of ['onni.save', 'onni.courier', 'onni.moves', 'onni.keys']) localStorage.removeItem(k);
+      for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v);
+    }, more);
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__onni);
+  };
+  const seen = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('onni.moves') ?? '[]') as string[]);
+  /** The picture is alive: its clock runs, and it is not blank. */
+  const plays = async (page: Page, clip: string) => {
+    await page.waitForFunction((c) => (document.querySelector('#mv-canvas') as HTMLElement | null)?.dataset.clip === c, clip);
+    const t = () => page.evaluate(() => Number((document.querySelector('#mv-canvas') as HTMLElement).dataset.t));
+    const a = await t();
+    await expect.poll(t).not.toBe(a);
+  };
+  const shopRun = (stamps: string[]) => JSON.stringify({ version: 7, name: 'Onni', rank: 1, rankTest: false, warmth: 0, coins: 0, friendship: {}, cosmetics: { owned: [], equipped: {} }, gear: [],
+    pets: { owned: [], along: [] }, quests: { done: [] }, letters: [], town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0, rounds: 0 },
+    meta: { postStamps: 0, stampsUnlocked: [], couriers: {} }, album: { parcels: {}, cards: [], festivals: [] },
+    run: { seed: 77, courier: 'wilma', ascension: 0, options: { slots: false }, day: 3, card: 'sunny_rounds', festival: 'midsummer', nextCards: ['sunny_rounds', 'lantern_night'], goodwill: 10, stamps, skills: [], gear: [], coins: 140, score: 20,
+      removeCount: 0, rerollCount: 0, lateMail: [], history: [], snacks: [], shop: { stock: [{ kind: 'snack', id: 'coffee', price: 25 }], bought: [] } } });
+
+  it('opens over the dawn pick the first time a courier is picked, plays each move with the keys as bound, and not the second time', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=60&moves=1`);
+    await fresh(page, { 'onni.keys': JSON.stringify({ keys: { send: ['KeyV', ''] } }) });
+    await page.click('#new-run');
+    await page.click('#courier-wilma');
+    await page.click('#start-run');
+    await page.waitForSelector('#moves');
+    expect(await page.isVisible('#dawn')).toBe(true); // the pick is not held up: it waits underneath
+    expect(await page.textContent('#mv-title')).toBe('How Wilma moves');
+    expect(await page.textContent('#moves .mv-btn kbd')).toBe('V');
+    await plays(page, 'send');
+    expect(await page.locator('#moves canvas').count()).toBe(1);
+    await page.click('#mv-next');
+    await plays(page, 'fetch');
+    await page.keyboard.press('ArrowRight');
+    await plays(page, 'leapfrog');
+    expect(await page.textContent('#mv-words')).toContain('Leapfrog');
+    await snap(page, '140-moves-leapfrog');
+    // The button in the words lights up as she presses it.
+    await page.waitForFunction(() => document.querySelector('.mv-btn[data-action="jump"].down'));
+    await page.keyboard.press('ArrowLeft');
+    await plays(page, 'fetch');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#moves', { state: 'detached' });
+    expect(await page.evaluate(() => (window as any).__onni.moves())).toBeNull(); // the picture is gone with it
+    expect(await page.isVisible('#settings-panel.show')).toBe(false);
+    expect(await seen(page)).toEqual(['wilma']);
+    await page.click('#dawn-0');
+    await page.waitForSelector('#briefing');
+    // The same courier again: straight to the dawn pick. Another one: theirs.
+    for (const [who, shows] of [['wilma', false], ['bruno', true]] as const) {
+      await page.reload();
+      await page.waitForFunction(() => (window as any).__onni);
+      await page.click('#new-run');
+      await page.click(`#courier-${who}`);
+      await page.click('#start-run');
+      await page.waitForSelector('#dawn');
+      expect(await page.locator('#moves').count(), who).toBe(shows ? 1 : 0);
+    }
+    await page.click('#mv-skip');
+    await page.waitForSelector('#moves', { state: 'detached' });
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 240_000);
+
+  it('See moves on the courier select, by controller alone: A opens and goes on, B closes; a subclass has its own button', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=60`); // (the buttons need no ?moves=1)
+    await fresh(page);
+    await page.click('#new-run');
+    await page.click('#courier-kai');
+    await setPad(page, [0, 0, 0, 0]);
+    const focus = () => page.evaluate(() => document.querySelector('.pad-focus')?.id ?? '');
+    await expect.poll(focus).toBe('courier-kai');
+    // Under the strip on a small screen, over it on a large one: one step either way.
+    await tap(page, 13);
+    expect(await focus()).toBe('see-moves');
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.waitForTimeout(300);
+    await tap(page, 13);
+    expect(await focus()).toMatch(/^courier-/);
+    await tap(page, 12);
+    expect(await focus()).toBe('see-moves');
+    await page.setViewportSize({ width: 640, height: 400 });
+    await page.click('#courier-kai'); // (passing over the strip picked whoever was nearest)
+    expect(await focus()).toBe('see-moves');
+    await tap(page, 0);
+    await page.waitForSelector('#moves');
+    await expect.poll(focus).toBe('mv-next');
+    // The controller is what they hold, so its buttons are what is shown.
+    await expect.poll(async () => await page.textContent('#moves .mv-btn kbd')).toBe('RT');
+    await plays(page, 'air_mail');
+    await tap(page, 0);
+    await plays(page, 'pass');
+    await tap(page, 1);
+    await page.waitForSelector('#moves', { state: 'detached' });
+    expect(await page.isVisible('#new-run')).toBe(true); // B closed the dialog, not the screen under it
+    expect(await page.getAttribute('#courier-kai', 'class')).toContain('on');
+    await page.click('#see-move-a');
+    await page.waitForSelector('#moves');
+    expect(await page.textContent('#mv-title')).toContain('Sharpshooter');
+    expect(await page.textContent('#mv-cost')).toContain('No throws while running');
+    await plays(page, 'aim');
+    await tap(page, 0); // one scene: Got it
+    await page.waitForSelector('#moves', { state: 'detached' });
+    await page.click('#start-run');
+    await page.waitForSelector('#dawn');
+    expect(await page.$('#moves')).toBeNull(); // not by itself in a test that did not ask
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 240_000);
+
+  it('a subclass taken in the shop shows what changed, once; the shop keys rest under it; See the move brings it back', async () => {
+    const { page, errors } = await open(`${BASE}?seed=3&day=60&moves=1`);
+    await fresh(page, { 'onni.save': shopRun(['tailwind', 'good_boy', 'whistle_stop', 'treat_pouch']) });
+    await page.click('#continue-run');
+    await page.click('#tab-book');
+    await page.click('#convert-a');
+    await page.waitForSelector('#moves');
+    expect(await page.textContent('#mv-title')).toContain('Dispatcher');
+    expect(await page.textContent('#mv-cost')).toContain('25% less');
+    await plays(page, 'dispatch');
+    await page.keyboard.press('KeyR');
+    await page.keyboard.press('KeyT');
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => (window as any).__onni.run().rerollCount)).toBe(0);
+    expect(await page.$('#tomorrow')).toBeNull();
+    await page.click('#mv-next');
+    await page.waitForSelector('#moves', { state: 'detached' });
+    expect(await seen(page)).toEqual(['wilma.a']);
+    expect(await page.textContent('#subclass-panel')).toContain('Wilma is a Dispatcher');
+    await page.click('#see-move');
+    await page.waitForSelector('#moves');
+    await page.click('#mv-x');
+    await page.waitForSelector('#moves', { state: 'detached' });
+    // Taken again later: no dialog.
+    await fresh(page, { 'onni.save': shopRun(['tailwind', 'good_boy', 'whistle_stop', 'treat_pouch']), 'onni.moves': '["wilma.a"]' });
+    await page.click('#continue-run');
+    await page.click('#tab-book');
+    await page.click('#convert-a');
+    await page.waitForSelector('#see-move');
+    expect(await page.$('#moves')).toBeNull();
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 240_000);
+
+  it('on a phone: a subclass taken in the middle of the day stops the day; everything fits 740x360', async () => {
+    const phone = await phoneContext({ viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const page = await phone.newPage();
+    await page.goto(`${BASE}?seed=4242&day=300&touch=1&moves=1`);
+    await page.waitForFunction(() => (window as any).__onni);
+    await page.tap('#new-run');
+    await page.tap('#courier-ronja');
+    await page.tap('#start-run');
+    await page.waitForSelector('#moves');
+    const fits = () => page.evaluate(() => {
+      const card = document.querySelector('.mv-card')!, b = card.getBoundingClientRect(), n = document.querySelector('#mv-next')!.getBoundingClientRect(), s = document.querySelector('#mv-stage')!.getBoundingClientRect();
+      return { right: b.right, bottom: n.bottom, scrolls: card.scrollHeight > card.clientHeight + 1, stage: Math.min(s.width / 300, s.height / 150) };
+    });
+    for (const last of [false, true]) {
+      const f = await fits();
+      expect(f.right).toBeLessThanOrEqual(740); expect(f.bottom).toBeLessThanOrEqual(360); expect(f.scrolls).toBe(false); expect(f.stage).toBeGreaterThanOrEqual(1);
+      expect(await page.$$eval('#moves kbd', (k) => k.map((x) => x.textContent))).not.toContain('Space');
+      await page.tap('#mv-next');
+      if (last) await page.waitForSelector('#moves', { state: 'detached' });
+    }
+    await page.tap('#dawn-0');
+    await page.tap('#start-day');
+    await page.waitForFunction(() => (window as any).__onni.world.state.day.phase === 'playing');
+    await page.evaluate(() => { const p = (window as any).__onni.world.state.players[0]; p.drafts.push({ round: -1, offers: ['ronja_sub_a', 'ronja_sub_b'] }); });
+    await page.waitForSelector('#draft .stamp.subclass');
+    await page.tap('#draft [data-pick="0"]');
+    await page.waitForSelector('#moves');
+    expect(await page.textContent('#mv-title')).toContain('Rush');
+    expect(await page.locator('#moves kbd .ic-express').count()).toBe(1); // the button as it now looks on the screen
+    const tick = () => page.evaluate(() => (window as any).__onni.world.state.tick as number);
+    await page.waitForTimeout(300);
+    const t0 = await tick();
+    await page.waitForTimeout(700);
+    expect(await tick()).toBe(t0); // the day waits
+    const f = await fits();
+    expect(f.bottom).toBeLessThanOrEqual(360); expect(f.scrolls).toBe(false);
+    await snap(page, '141-moves-phone');
+    await page.tap('#mv-next');
+    await page.waitForSelector('#moves', { state: 'detached' });
+    await expect.poll(tick).toBeGreaterThan(t0);
+  }, 240_000);
+
+  it('hiring a courier in free play shows their moves once, over the evening', async () => {
+    const { page, errors } = await open(`${BASE}?seed=6&day=6&mode=endless&moves=1`);
+    await fresh(page, { 'onni.save': JSON.stringify({ version: 6, name: 'Onni', rank: 2, rankTest: false, warmth: 60, coins: 900, friendship: {}, cosmetics: { owned: [], equipped: {} },
+      town: { restored: [], day: 0, lateMail: [] }, stats: { days: 0, deliveries: 0, stars: 0 } }) });
+    await page.evaluate(() => localStorage.setItem('onni.moves', '["kai"]'));
+    await page.click('#start-day');
+    await page.keyboard.press('Digit4');
+    await page.waitForSelector('#results', { timeout: 30_000 });
+    await page.click('#play-again');
+    await page.click('[data-eve-tab="couriers"]');
+    await page.click('#hire-siri');
+    await page.waitForSelector('#moves');
+    expect(await page.textContent('#mv-title')).toBe('How Siri moves');
+    await plays(page, 'drop');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#moves', { state: 'detached' });
+    expect(await page.isVisible('#evening')).toBe(true);
+    await page.click('#hire-kai'); // seen before
+    await page.waitForSelector('#hire-kai', { state: 'detached' });
+    expect(await page.$('#moves')).toBeNull();
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 240_000);
+
+  it('with reduced motion: a still that holds, one moment after another by hand', async () => {
+    const { page, errors } = await open(`${BASE}?seed=5&day=60`);
+    await fresh(page);
+    await page.click('#new-run');
+    await page.evaluate(() => document.body.classList.add('reduce-motion'));
+    await page.click('#see-moves');
+    const t = () => page.evaluate(() => (document.querySelector('#mv-canvas') as HTMLElement).dataset.t);
+    await expect.poll(t).toBeTruthy();
+    const a = await t();
+    await page.waitForTimeout(600);
+    expect(await t()).toBe(a);
+    await page.click('#mv-step');
+    await expect.poll(t).not.toBe(a);
+    await page.evaluate(() => document.body.classList.remove('reduce-motion'));
+    await plays(page, 'post_slot'); // turned off again: it plays
+    await page.keyboard.press('Escape');
+    expect(errors).toEqual([]);
+    await page.close();
   }, 240_000);
 });

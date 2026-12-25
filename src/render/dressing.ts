@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createLightBeam } from './beam';
 import { storyBlock } from './stageprops';
 import { BRIDGE_WORKS, KITE_UPDRAFTS, KITES, THIN_ICE_ZONES, LANTERN_STALLS, LANTERN_ZONES, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
 import { shopDefs } from '../sim/content';
@@ -104,6 +105,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       }
     }
   }
+  const lighthouse = createLightBeam();
   const places = new Map<string, { before: THREE.Group; after: THREE.Group }>();
   const placeGroup = (id: string) => {
     const at = level.places[id] ?? [0, -50, 0];
@@ -155,11 +157,9 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.8, 14, 10), new THREE.MeshBasicMaterial({ color: '#fff2b0' }));
     lamp.position.y = 11.3;
     after.add(lamp);
-    const beam = new THREE.Mesh(new THREE.ConeGeometry(3, 40, 16, 1, true).translate(0, -20, 0).rotateZ(Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }));
-    beam.position.y = 11.3;
-    beam.name = 'beam';
-    after.add(beam);
+    lighthouse.group.position.y = 11.3;
+    lighthouse.group.name = 'beam';
+    after.add(lighthouse.group);
   }
   {
     // Ferry pier: the boardwalk itself is a collider (drawn with the day's boxes); here, the moored ferry.
@@ -433,11 +433,9 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       gulls.push({ mesh, t: 0, from: new THREE.Vector3(from.x, from.y + 0.6, from.z), to: new THREE.Vector3(from.x + Math.cos(a) * 30, from.y + 18, from.z + Math.sin(a) * 30) });
     },
 
-    update(dt: number, time: number, focus: THREE.Vector3) {
+    update(dt: number, time: number, focus: THREE.Vector3, night: number) {
       lastFocus.copy(focus);
-      const lh = places.get('lighthouse');
-      const beam = lh?.after.getObjectByName('beam');
-      if (beam && lh!.after.visible) beam.rotation.y = time * 0.6;
+      if (places.get('lighthouse')?.after.visible) lighthouse.update(time, night);
       for (const k of kiteObjs) {
         if (!k.g.visible) continue;
         const sx = Math.sin(time * 0.9 + k.ph) * 1.6, sy = Math.sin(time * 1.3 + k.ph * 2) * 0.8;

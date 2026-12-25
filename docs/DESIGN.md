@@ -1,12 +1,12 @@
 # Onni town — Design & Implementation Doc
 
-6 Dec 2026 · @Swee
+6 Dec 2026
 
 ## Overview
 
 Onni town is a browser-based 3D cozy delivery roguelite for 1–4 players: chibi anime couriers deliver parcels around a windy Nordic harbour town before sunset, online over WebRTC, with keyboard or controller.
 
-> **This is the original design (6 Dec 2026) and it is partly superseded.** What the game is today (a *round* of five 5-minute days with a book of Stamps, five couriers, ascension, three streamed outer regions) is in `docs/HELP.md`; what shipped and when is in `CHANGELOG.md`; what comes next is in `docs/plans/G1-gameplay-plan.md`; the open question of co-op is in `docs/plans/F1-free-play-and-co-op.md`. Passages below that describe a single 15-minute day, one-day Stamps and 3-minute test days are the original plan, kept for history.
+> **This is the original design (6 Dec 2026) and it is partly superseded.** What the game is today (a *round* of five 5-minute days with a book of Stamps, five couriers, ascension, three streamed outer regions, free play and five stories) is in `docs/HELP.md`, and each courier in `docs/COURIERS.md`; what shipped and when is in `CHANGELOG.md`; what comes next is in `docs/plans/G1-gameplay-plan.md`; the open question of co-op is in `docs/plans/F1-free-play-and-co-op.md`. Passages below that describe a single 15-minute day, one-day Stamps and 3-minute test days are the original plan, kept for history.
 
 **Pitch:** PlateUp's run structure meets A Short Hike's movement, in a cozy anime harbour town.
 
@@ -468,10 +468,10 @@ Milestones M0–M7 were the original plan; M8 onward were added as the game grew
 37. **M38 — Seven animals.** Met in the world rather than bought, one along at a time (Wilma four), matchups worth a star, naming and a field book. Save 26.
 38. **M39 — Days that are not rounds.** Climb, storm and hand-over: one on day three of each round, and three district challenges with postmarks. Save 27, protocol 35.
 39. **Moves slice (before M40).** Speed above running pace fades instead of being braked; hop, skip; Ronja's Vault and Kai's Pass; fragile mail may jump but must land softly (changes M29 step 4); the *fine line*: three different moves on the way, +1 ★, three a day (`src/sim/lines.ts`). Low crate rows in the Harbour and Old Town. Protocol 36, no save change. Plan: `docs/plans/R-platformer-moves.md`. The Mail Hook slings the courier on and chains. Slice 2: Wilma's Leapfrog, Bruno's Roll on, Siri's Stay up (protocol 38).
-40. **M40 — Story mode.** Rules, writing format, checker, letters, day kinds, skills, story page and a placeholder (`?story=demo`); The title's *Story* button lists five stories: Ronja's (six parts, thirty days) and one each for Kai, Wilma, Bruno and Siri (six parts, twelve days). Each has its own save slot. Save 29. Skills are a tree with ranks, prerequisites, experience and levels (`sim/storyskills.ts`, `data/storyskills.json`). Cut scenes and countdowns are part of a scene (`sim/stage.ts`). How to write one: `docs/story-writing.md`.
+40. **M40 — Story mode.** Rules, writing format, checker, letters, day kinds, skills, story page and a short example (`?story=demo`). The title's *Story* button lists five stories: Ronja's (six parts, thirty days) and one each for Kai, Wilma, Bruno and Siri (six parts, twelve days). Each has its own save slot. Save 29. Skills are a tree with ranks, prerequisites, experience and levels (`sim/storyskills.ts`, `data/storyskills.json`). Cut scenes and countdowns are part of a scene (`sim/stage.ts`). How to write one: `docs/story-writing.md`.
 41. **M41 — Three more animals, teaching, five challenges** (without the plan's swing, put off by the owner). Puffin, owl and reindeer, each with a way to be won (`land`, `creep`, `trail` in `sim/animals.ts`), a matchup and a use at your heel; an animal with a full page teaches its trick to another; a challenge for every district, with `weather` and `from` (where the day begins) in `tasks.json`. Free play only. Save 30, protocol 39.
 
-*Next:* M40 onwards in `docs/plans/G1-gameplay-plan.md`; co-op catch-up (`docs/plans/F1-free-play-and-co-op.md`) waits for the owner.
+*Next:* M42 onwards in `docs/plans/G1-gameplay-plan.md`; co-op catch-up (`docs/plans/F1-free-play-and-co-op.md`) waits for the owner.
 
 ## Risks, open questions and Claude Code notes
 

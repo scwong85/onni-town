@@ -1,6 +1,6 @@
 # Research: more varied, more fun play than fetch quests (no implementation)
 
-Status: research for review, 2026-12-17. Nothing here is built.
+Status: research, 2026-12-17. Followed by `R-evening-loop-research.md` and `G1-gameplay-plan.md`, where the later building came from.
 
 ## 1. Why M26 failed
 

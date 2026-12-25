@@ -322,10 +322,10 @@ export const MAX_RANK = 5;
 
 /**
  * Free play (F2): a hired courier's kit brings the verb without the courier's trade-off. These are the costs a signature
- * carries (no hand cart, no heavy parcels in hands, no satchel, no glide, slower walking); free play leaves them out.
+ * carries (no hand cart, no heavy parcels in hands, no satchel, no glide, slower walking, short throws); free play leaves them out.
  */
 export const isKitCost = (e: StampEffect): boolean =>
-  ((e.stat === 'noCart' || e.stat === 'noHeavy' || e.stat === 'noSatchel') && e.value > 0)
+  ((e.stat === 'noCart' || e.stat === 'noHeavy' || e.stat === 'noSatchel' || e.stat === 'throwCap') && e.value > 0)
   || (e.stat === 'walk' && e.op === 'mul' && e.value < 1) || (e.stat === 'hookReach' && e.value < 1) || (e.stat === 'canGlide' && e.op === 'flag' && e.value === 0);
 
 export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: readonly string[] = [], freeKit = false): Perks {

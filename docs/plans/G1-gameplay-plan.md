@@ -1,6 +1,6 @@
 # The gameplay plan: one loop for story, animals and rounds (for review)
 
-Status: **M37, M38 and M39 built (2026-12-23) and M41 built without the swing (2026-12-24), waiting for play tests**; the moves slice (`R-platformer-moves.md`) comes before M40; **M40 is built (2026-12-25): all six parts of Ronja's story and of the four other couriers' own**, from the title's *Story* button, waiting for play tests (`docs/story-writing.md`); M42 onwards not started. Plan written 2026-12-22. No spoilers. What differs from this plan is listed in `CHANGELOG.md`.
+Status: **M37, M38 and M39 built (2026-12-23) and M41 built without the swing (2026-12-24), waiting for play tests**; the first two moves slices (`R-platformer-moves.md`) are built; **M40 is built (2026-12-25): all six parts of Ronja's story and of the four other couriers' own**, from the title's *Story* button, waiting for play tests (`docs/story-writing.md`); M42 onwards not started. Plan written 2026-12-22. No spoilers. What differs from this plan is listed in `CHANGELOG.md`.
 
 This replaces the gameplay parts and the milestone lists of `S0-story-mode.md` and `R-collect-loop-research.md`. Those two stay as background: the research, the sources and the technical detail. Where they disagree with this file, this file wins.
 

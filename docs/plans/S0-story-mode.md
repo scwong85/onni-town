@@ -2,7 +2,7 @@
 
 > **Superseded for gameplay and milestones by `G1-gameplay-plan.md`.** Kept for the research, sources and technical detail.
 
-Status: **plan, nothing built.** 2026-12-22. The questions in section 12 are answered; the skill tree in 5.2b waits for a yes. Asked for: "Every day feels the same and the stamps don't feel different from each other. Moves that allow grappling sound good too. ... enriched into a story mode with RPG elements, deep lore between districts, mystery, meaning of life, stories between couriers intertwined. Something like Dragon Age: Origins, with great lore, flexible gameplay, politics, choices."
+Status: **built as M40 (2026-12-25)**, in the shape that `G1-gameplay-plan.md` gave it. Plan written 2026-12-22. The questions in section 12 are answered; the skill tree in 5.2b waits for a yes. Asked for: "Every day feels the same and the stamps don't feel different from each other. Moves that allow grappling sound good too. ... enriched into a story mode with RPG elements, deep lore between districts, mystery, meaning of life, stories between couriers intertwined. Something like Dragon Age: Origins, with great lore, flexible gameplay, politics, choices."
 
 **This file has no story spoilers.** The mystery's answer, the choices and the endings are in `S0-story-bible-SPOILERS.md`. You can review the plan without reading it.
 

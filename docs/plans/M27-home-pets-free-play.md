@@ -1,6 +1,6 @@
 # M27: Home and pets in free play, pet polish, clearer Send verbs
 
-Status: agreed with the designer on 2026-12-18 after play test 1 of the evening prototype (see
+Status: **built** (see `CHANGELOG.md`); agreed with the designer on 2026-12-18 after play test 1 of the evening prototype (see
 `R-evening-loop-research.md` §10). Built in the order below, one commit per step.
 
 ## Decisions

@@ -1,11 +1,13 @@
 # Background music: public-domain candidates and a generation prompt
 
-The game's music is synthesised at runtime today (`src/ui/audio.ts`: a pentatonic loop, sea waves and gull calls). This document lists:
+> **History.** This was written before the game had recorded music. Today it plays 11 tracks from `src/assets/music/`, listed in `CREDITS.md`; the sea, the gulls and the sound effects are still synthesised in `src/ui/audio.ts`.
+
+This document lists:
 - public-domain and CC0 music that fits the game;
 - three rules for using it safely;
 - a prompt for generating new tracks.
 
-Nothing is added to the game yet. Any track that gets added needs a `CREDITS.md` line, as the project rules require.
+Any track that gets added needs a `CREDITS.md` line, as the project rules require.
 
 ## What the music needs to do
 - **The mood:** cosy Nordic harbour town. Warm, light, a little whimsical; never epic, never tense.

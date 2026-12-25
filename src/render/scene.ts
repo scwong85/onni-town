@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { isDuo, isHeavy } from '../sim/carry';
 import { renderParcelStrips } from './parcelshots';
 import { createTurntable } from './turntable';
+import { createMoveStage } from './movestage';
+import type { MovePress } from './movetrack';
 import { createPetStage } from './petstage';
 import { createHomeRoom, type RoomSlot } from './homeroom';
 import { bondHas } from '../sim/home';
@@ -527,6 +529,17 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const coat = variants.length ? variants[hashStr(`${courier}|0|${slot}|${kind}`) % variants.length]!.colors : {};
       return createPetStage(canvas, kit, kind, coat, courierDefs.find((d) => d.id === courier)?.color);
     },
+    /** "How Wilma moves": the courier's moves played as little scenes on the canvas given (ui/moves.ts). */
+    moveStage(canvas: HTMLCanvasElement, courier: string, look: Look, onPress?: (down: readonly MovePress[]) => void) {
+      const collar = courierDefs.find((d) => d.id === courier)?.color;
+      return createMoveStage(canvas, kit, opts.assets, {
+        courier: lookOutfit(0, look, courier), npc: npcOutfit, parcel: parcelBuilder(kit, false), ...(onPress ? { onPress } : {}),
+        pet: (kind, slot) => {
+          const variants = getPetDef(kind).variants ?? [];
+          return { coat: variants.length ? variants[hashStr(`${courier}|0|${slot}|${kind}`) % variants.length]!.colors : {}, ...(collar ? { collar } : {}) };
+        },
+      });
+    },
     /** M27: the Home screen's room on the canvas given, with the courier's pets in their usual coats and collar. */
     homeRoom(canvas: HTMLCanvasElement, slots: readonly RoomSlot[], pets: readonly { kind: PetKind; courier: string; slot: number }[]) {
       return createHomeRoom(canvas, kit, slots, pets.map((p) => {
@@ -767,14 +780,14 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       dressing.setPlan(state.plan, fogSky);
       dressing.setTide(state.plan?.story?.tide ?? 0, time);
       streamer.setFogLight(restored.includes('fog_light'));
-      streamer.update(dt, focus);
+      streamer.update(dt, focus, sky.night);
       const wantFog = streamer.inside(focus.x, focus.z) === 'fogpoint' ? (restored.includes('fog_light') ? 0.8 : 0.6) : 1;
       const storyFog = state.plan?.story && !state.plan.story.late && state.plan.weather === 'fog' ? STORY_FOG : 1; // it lifts towards evening
       // M41: an owl along sees further in fog.
       const owl = state.pets?.some((q) => q.owner === localId && getPetDef(q.kind).sees) ? OWL_FOG : 1;
       regionFog += (Math.min(1 / baseFog, wantFog * owl) * storyFog - regionFog) * Math.min(1, dt * 0.8);
       sky.setFogScale(baseFog * regionFog);
-      dressing.update(dt, time, focus);
+      dressing.update(dt, time, focus, sky.night);
       dressing.setBroken(state.broken ?? []);
       finds.update(state.plan?.finds, state.found, time);
       hooks.update(state.players, positions, me, time, follow.camera);

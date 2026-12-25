@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createLightBeam, type LightBeam } from './beam';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { level, regions, type RegionData } from '../sim/level';
@@ -35,7 +36,7 @@ interface Built {
   boats: { obj: THREE.Object3D; base: number; phase: number }[];
   smoke: THREE.InstancedMesh | null;
   lamp: THREE.Object3D | null;
-  beam: THREE.Object3D | null;
+  beam: LightBeam | null;
   dark?: THREE.Object3D;
 }
 
@@ -71,6 +72,7 @@ export class RegionStreamer {
   private readonly loadR: number;
   private readonly unloadR: number;
   private fogLight = false;
+  private night = 0;
 
   constructor(private scene: THREE.Scene, private kit: Kit, private assets: Assets, private opts: { shadows: boolean; mobile?: boolean }) {
     this.loadR = opts.mobile ? 70 : 90;
@@ -105,8 +107,10 @@ export class RegionStreamer {
     return null;
   }
 
-  update(dt: number, focus: THREE.Vector3) {
+  /** `night`: how far into the night it is (0..1), for the light's beam. */
+  update(dt: number, focus: THREE.Vector3, night = 0) {
     this.t += dt;
+    this.night = night;
     this.timer -= dt;
     if (this.timer <= 0) {
       this.timer = CHECK_EVERY;
@@ -218,13 +222,11 @@ export class RegionStreamer {
           const lampMat = new THREE.MeshBasicMaterial({ color: '#fff2b0' });
           const lamp = new THREE.Mesh(lampGeo, lampMat);
           lamp.position.set(p.pos[0], y, p.pos[2]);
-          const beamGeo = new THREE.ConeGeometry(3, 40, 16, 1, true).translate(0, -20, 0).rotateZ(Math.PI / 2);
-          const beamMat = new THREE.MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
-          const beam = new THREE.Mesh(beamGeo, beamMat);
-          beam.position.copy(lamp.position);
-          b.group.add(lamp, beam);
-          b.geos.push(lampGeo, beamGeo);
-          b.mats.push(lampMat, beamMat);
+          const beam = createLightBeam();
+          beam.group.position.copy(lamp.position);
+          b.group.add(lamp, beam.group);
+          b.geos.push(lampGeo, ...beam.geos);
+          b.mats.push(lampMat, ...beam.mats);
           b.lamp = lamp; b.beam = beam;
           // Until it is mended the lantern room is dark: its panes are of the material that glows at night.
           const paneGeo = new THREE.CylinderGeometry(1.23, 1.23, 1.62, 16);
@@ -286,9 +288,9 @@ export class RegionStreamer {
       bt.obj.rotation.z = Math.sin(t * 0.9 + bt.phase) * 0.03;
     }
     if (b.lamp && b.beam) {
-      b.lamp.visible = b.beam.visible = this.fogLight;
+      b.lamp.visible = b.beam.group.visible = this.fogLight;
       if (b.dark) b.dark.visible = !this.fogLight;
-      b.beam.rotation.y = t * 0.6;
+      b.beam.update(t, this.night);
     }
     const smoke = b.smoke;
     if (smoke && rectDistToFocus(smoke, focus) < 120) {

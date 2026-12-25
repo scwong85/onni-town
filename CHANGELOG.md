@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026-12-25 — The lighthouse's light, and round stars
+
+- **A mended lighthouse throws a long, soft beam** with a glow round its lamp, as in the trailer: faint by day, full at night. Fog Point's light has the same one. It was a short solid cone.
+- **Stars are round dots**, not little squares.
+- For developers: `src/render/beam.ts`, shared by both lights. Looks only: no save, protocol or sim change.
+
+## 2026-12-25 — A trailer
+
+- Two cuts, 76 and 17 seconds, made after `docs/plans/T1-trailer.md`. The videos are kept outside the repository. No game code changed.
+
+## 2026-12-25 — "How Wilma moves": every courier's moves, played live
+
+- **Pick a courier for the first time and a dialog plays their moves**: two or three short scenes on a loop with the real models, beside a few words and the buttons as you have them bound (keyboard, controller or touch). The buttons light up as the scene presses them. It lies over the dawn pick, so nothing waits for it: Skip, ✕, Esc or B closes it.
+- **The first time you take a subclass, one scene shows the new move and what you give up.** In the middle of a day the day waits.
+- **See them again** with *See moves* under the courier on the select screen, *See the move* at each subclass there and on your subclass card in the shop. Hiring a courier in free play shows their moves once too. Settings' replay of the guided steps brings the dialogs back.
+- With reduced motion the scenes are stills, stepped through by hand.
+- For developers: the scenes are data in `src/data/moves.json`, worked out by `render/movetrack.ts` (no Three.js) and drawn by `render/movestage.ts`; tests hold them to the sim's speeds, distances and gravity. Browser tests get the dialog by itself only with `?moves=1`. `E2E_PORT` picks the port. No save or protocol change (`onni.moves` in local storage keeps what was seen).
+
+## 2026-12-25 — Story skills that did nothing
+
+- **Seven story skills now do what they say.** Kai's Long slide and Wilma's Big shawl bring the glide they improve. Bruno's No brakes gets him up to speed in half the time and stops him slipping. Siri's Hurdler and The long one bring the momentum they need. Wilma's Room at heel is now *At your heel* (what an animal does there, it does half as well again), and The flock lets her walk through crowds. Points already spent count.
+- **Bruno's Dumb waiter** hands over any parcel in the stack, as it said. Seven other skills now say what they really do.
+- **Free play:** hiring Bruno no longer shortens your throws to 3 m.
+- `tests/story-skills.test.ts`: every rank of every skill changes something, and has what it needs to work.
+
+## 2026-12-25 — Documentation brought up to date
+
+Every claim was checked against the code. What that check found in the game is fixed below.
+
+- **New: `docs/COURIERS.md`**, a guide to the five couriers. For each one: signature, trade-off, kit, own move, both subclasses with what the button does, the hybrid set, and how to play them well. Buttons are given for keyboard, controller and phone. It also has the shared moves with their numbers, the *fine line* rule, what differs between the modes, and every story skill, without spoilers. `README.md` and `docs/HELP.md` link to it.
+- **`docs/HELP.md`**: the three modes up front, a controls table with a phone column, real co-op verbs, how story mode's days and skills work, ranks and hired couriers in free play. Out-of-date numbers are fixed (save version, mail per player, legendary odds, Bruno's roll).
+- **`README.md`**: three ways to play, all eight challenges, save 30 and protocol 39, what CI runs. **`docs/DESIGN.md`**: what comes next is M42.
+- **`docs/story-writing.md`**: every example is now made up, so it spoils nothing. New: `town:`, `gate`, `opengate`, and which skill effects need something else to work.
+- `CREDITS.md`, `docs/music.md` and the Status lines of seven plans.
+
 ## 2026-12-25 — Story mode: all six parts, for all five couriers
 
 - **Ronja's story is complete**: parts 3 to 6, days 11 to 30. A story that stopped at day 10 goes straight on.
